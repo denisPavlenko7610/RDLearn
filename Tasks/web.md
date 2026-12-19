@@ -4,7 +4,7 @@
 
 ## Каркас и UI
 
-- CF-013 [P0] Настроить TypeScript strict — typecheck проходит
+- CF-013 **done** · [P0] Настроить TypeScript strict — typecheck проходит. [Результат](../Docs/STATUS.md#cf-013--typescript-strict)
 - CF-014 [P0] Настроить lint и форматирование — единые правила
 - CF-015 [P0] Создать app bootstrap — providers и router подключены
 - CF-016 [P0] Создать design tokens — цвета и размеры централизованы
