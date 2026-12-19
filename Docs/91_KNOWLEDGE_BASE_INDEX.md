@@ -1,0 +1,19 @@
+# Независимая база знаний
+Статья отвечает на конкретный вопрос, не требует прохождения урока, не содержит сюжет и не начисляет обязательный прогресс. Один canonical ID на понятие и версионную ветку, ссылки из всех курсов. Поиск по русским и английским терминам, алиасам, тегам и коду.
+
+| Раздел | Стартовые темы |
+|---|---|
+| C#/.NET | типы, nullable, LINQ, async, GC, generics, exceptions, collections |
+| Unity | lifecycle, сцены, компоненты, input, physics, assets, serialization |
+| Git | commit, branch, merge, rebase, reset, restore, conflict |
+| Math/Physics | векторы, dot, углы, lerp, силы, импульс, столкновения |
+| Architecture | SOLID, DI, FSM, ECS, Observer, Command, save migration |
+| Algorithms | Big O, sorting, hash, tree, graph, A*, DP |
+| Python/AI | typing, asyncio, embeddings, RAG, tools, MCP, eval, injection |
+| C++/Unreal | RAII, move, STL, UObject, reflection, Gameplay Framework |
+| Verse | failure, effects, concurrency; UE6 API только после проверки |
+| Web | JS scope, event loop, TS narrowing, React hooks, HTTP, CORS |
+| Backend | DI, EF Core, SQL, auth, transactions, SignalR |
+| Rendering/UI | URP, HLSL, UV, PBR, UXML, USS, binding, virtualization |
+
+MVP: 15 статей, выбранных по зависимостям первых уроков. Шаблон: определение → когда применять → минимальный пример → ошибки → версия/источники → связанные статьи и уроки. Метаданные: id, slug, locale, revision, status, tags, aliases, relatedIds, verifiedVersion, sourceLinks. Не копировать Metanit или JavaRush. Индекс генерируется ContentTool; проверять уникальность slug, битые ссылки и исключение draft. Поиск: локальный индекс, ленивые разделы, точное совпадение термина выше полнотекстового.

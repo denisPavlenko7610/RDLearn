@@ -1,0 +1,32 @@
+{
+  "name": "rdlearn",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "workspaces": [
+    "apps/web",
+    "apps/runner"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n web,runner,api -c blue,magenta,green \"npm:dev:web\" \"npm:dev:runner\" \"npm:dev:api\"",
+    "dev:web": "npm --workspace apps/web run dev -- --host 127.0.0.1",
+    "dev:runner": "npm --workspace apps/runner run dev -- --host 127.0.0.1",
+    "dev:api": "dotnet run --project src/RDLearn.Api/RDLearn.Api.csproj -- --urls http://127.0.0.1:5180",
+    "build": "npm run build --workspace apps/runner && npm run build --workspace apps/web",
+    "preview:web": "npm --workspace apps/web run preview -- --host 127.0.0.1",
+    "preview:runner": "npm --workspace apps/runner run preview -- --host 127.0.0.1",
+    "publish:api": "npm run build && dotnet publish src/RDLearn.Api/RDLearn.Api.csproj --configuration Release",
+    "content:validate": "node tools/content/validate.mjs",
+    "content:verify-dotnet": "node tools/content/verify-dotnet.mjs && npm run content:verify-dotnet-boundaries",
+    "content:verify-wasm": "npm run build --workspace apps/runner && node tools/content/verify-wasm-production.mjs",
+    "typecheck": "npm run build --workspace apps/runner && npm run build --workspace apps/web",
+    "content:verify-dotnet-boundaries": "node tools/content/verify-dotnet-boundaries.mjs"
+  },
+  "devDependencies": {
+    "ajv": "^8.20.0",
+    "concurrently": "^9.2.1"
+  }
+}
