@@ -29,7 +29,6 @@ function App() {
   const [busy, setBusy] = useState(false);
   const [ready, setReady] = useState(false);
   const [isolated, setIsolated] = useState(false);
-  const [activeNav, setActiveNav] = useState('Практика');
   const frameRef = useRef<HTMLIFrameElement>(null);
   const activeRequest = useRef<string | null>(null);
   const progressDatabase = useMemo(() => new ProgressDatabase(), []);
@@ -122,16 +121,16 @@ function App() {
         <a className="brand" href="#home"><span className="brand-mark">✦</span><span>RD<span className="brand-accent">Learn</span></span></a>
         <div className="side-label">РАБОЧЕЕ ПРОСТРАНСТВО</div>
         <nav aria-label="Основная навигация">
-          {['Обзор', 'Обучение', 'Практика', 'База знаний', 'Мои проекты'].map((label, index) => <button key={label} onClick={() => setActiveNav(label)} className={`nav-item ${activeNav === label ? 'active' : ''}`}><span className="nav-icon">{['◫', '▤', '⌘', '⌕', '◇'][index]}</span>{label}{label === 'Практика' && <span className="nav-dot" />}</button>)}
+          {['Обзор', 'Обучение', 'Практика', 'База знаний', 'Мои проекты'].map((label, index) => <button key={label} disabled={label !== 'Практика'} title={label === 'Практика' ? undefined : 'Раздел в разработке'} className={`nav-item ${label === 'Практика' ? 'active' : ''}`}><span className="nav-icon">{['◫', '▤', '⌘', '⌕', '◇'][index]}</span>{label}{label === 'Практика' && <span className="nav-dot" />}</button>)}
         </nav>
         <div className="sidebar-spacer" />
         <div className="runtime-card"><div className="runtime-orb">◉</div><div><strong>{ready ? 'Runner готов' : 'Загрузка runtime'}</strong><small>{isolated ? 'Origin изолирован · .NET 10 · Roslyn' : '.NET 10 · Roslyn · WASM'}</small></div><span className={`status-dot ${ready ? 'online' : ''}`} /></div>
-        <button className="nav-item muted"><span className="nav-icon">⚙</span>Настройки</button>
+        <button className="nav-item muted" disabled title="Настройки в разработке"><span className="nav-icon">⚙</span>Настройки</button>
         <div className="sidebar-foot">Браузерная лаборатория<br/><span>Код выполняется на вашем устройстве</span></div>
       </aside>
 
       <main className="main-content">
-        <header className="topbar"><div className="breadcrumb">Практика <span>/</span> <strong>C# · основы</strong></div><div className="top-actions"><span className="version-pill"><i /> .NET 10</span><button className="icon-button" aria-label="Сменить тему">◐</button><div className="avatar">RD</div></div></header>
+        <header className="topbar"><div className="breadcrumb">Практика <span>/</span> <strong>C# · основы</strong></div><div className="top-actions"><span className="version-pill"><i /> .NET 10</span><button className="icon-button" aria-label="Сменить тему" disabled title="Смена темы в разработке">◐</button><div className="avatar">RD</div></div></header>
         <section className="page-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> ТЕХНИЧЕСКИЙ ПРОТОТИП <span className="tag">ЭТАП 0</span></div><h1>Песочница C#</h1><p>Скомпилируйте и запустите настоящий C# код прямо в браузере.</p></div><div className="heading-meta"><span className="live-pulse" />Выполнение локально</div></section>
 
         <section className="workspace-grid">
