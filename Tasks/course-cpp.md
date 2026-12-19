@@ -1,0 +1,116 @@
+# C++
+
+[Реестр](README.md) · [Порядок работ](ROADMAP.md)
+
+[Программа курса](../content/courses/cpp/57_CPP_COURSE.md). Перенесено из строк CSV для 58_BACKLOG_CF1071-1180.md. Для общего критерия из CSV уточни проверяемый результат по программе перед реализацией.
+
+- CF-1071 Аудит существующего runner API
+- CF-1072 Spike компилятора C++ в браузере
+- CF-1073 Изоляция origin и CSP
+- CF-1074 Протокол stdin stdout diagnostics
+- CF-1075 Таймаут и лимиты ресурсов
+- CF-1076 Локальный CMake шаблон
+- CF-1077 Матрица GCC Clang MSVC
+- CF-1078 Схема контента и идентификаторы
+- CF-1079 Шаблон тестов и sanitizers
+- CF-1080 Навигация и прогресс курса
+- CF-1081 CPP-001: Hello World и main
+- CF-1082 CPP-002: Компиляция и линковка
+- CF-1083 CPP-003: Комментарии и диагностика
+- CF-1084 CPP-004: Стандартная библиотека и namespace
+- CF-1085 CPP-005: Ввод и вывод
+- CF-1086 CPP-006: Целые типы и диапазоны
+- CF-1087 CPP-007: Floating point
+- CF-1088 CPP-008: bool и сравнения
+- CF-1089 CPP-009: Преобразования и narrowing
+- CF-1090 CPP-010: Операторы и переполнение
+- CF-1091 CPP-011: if и else
+- CF-1092 CPP-012: switch
+- CF-1093 CPP-013: for
+- CF-1094 CPP-014: while
+- CF-1095 CPP-015: break continue и вложенные циклы
+- CF-1096 CPP-016: Параметры и return
+- CF-1097 CPP-017: Перегрузка
+- CF-1098 CPP-018: Области видимости
+- CF-1099 CPP-019: Заголовки и ODR
+- CF-1100 CPP-020: constexpr
+- CF-1101 CPP-021: std::array
+- CF-1102 CPP-022: std::vector
+- CF-1103 CPP-023: std::string
+- CF-1104 CPP-024: std::string_view
+- CF-1105 CPP-025: std::span
+- CF-1106 CPP-026: Адреса и указатели
+- CF-1107 CPP-027: Ссылки и const
+- CF-1108 CPP-028: Автоматическая и динамическая память
+- CF-1109 CPP-029: new delete и ошибки владения
+- CF-1110 CPP-030: Dangling и UB
+- CF-1111 CPP-031: Конструкторы
+- CF-1112 CPP-032: Деструкторы
+- CF-1113 CPP-033: RAII
+- CF-1114 CPP-034: Rule of Zero
+- CF-1115 CPP-035: Исключения и гарантии
+- CF-1116 CPP-036: struct и class
+- CF-1117 CPP-037: Инкапсуляция
+- CF-1118 CPP-038: const методы
+- CF-1119 CPP-039: static члены
+- CF-1120 CPP-040: Операторы
+- CF-1121 CPP-041: Наследование
+- CF-1122 CPP-042: virtual и override
+- CF-1123 CPP-043: Абстрактный интерфейс
+- CF-1124 CPP-044: Виртуальный деструктор и slicing
+- CF-1125 CPP-045: Композиция
+- CF-1126 CPP-046: Копирование
+- CF-1127 CPP-047: Value categories
+- CF-1128 CPP-048: Move constructor
+- CF-1129 CPP-049: Move assignment и noexcept
+- CF-1130 CPP-050: Rule of Five и copy elision
+- CF-1131 CPP-051: unique_ptr
+- CF-1132 CPP-052: shared_ptr
+- CF-1133 CPP-053: weak_ptr
+- CF-1134 CPP-054: Невладеющие ссылки
+- CF-1135 CPP-055: Циклы владения
+- CF-1136 CPP-056: vector и invalidation
+- CF-1137 CPP-057: deque и list
+- CF-1138 CPP-058: map и unordered_map
+- CF-1139 CPP-059: set и unordered_set
+- CF-1140 CPP-060: optional variant tuple
+- CF-1141 CPP-061: Итераторы
+- CF-1142 CPP-062: sort и find_if
+- CF-1143 CPP-063: Лямбды и capture
+- CF-1144 CPP-064: Ranges и views
+- CF-1145 CPP-065: Сложность алгоритмов
+- CF-1146 CPP-066: Function templates
+- CF-1147 CPP-067: Class templates
+- CF-1148 CPP-068: Специализация
+- CF-1149 CPP-069: Concepts
+- CF-1150 CPP-070: Variadic templates и fold
+- CF-1151 CPP-071: Исключения и error codes
+- CF-1152 CPP-072: assert и инварианты
+- CF-1153 CPP-073: Unit tests
+- CF-1154 CPP-074: Debugger
+- CF-1155 CPP-075: Sanitizers
+- CF-1156 CPP-076: thread и jthread
+- CF-1157 CPP-077: mutex и scoped_lock
+- CF-1158 CPP-078: condition_variable
+- CF-1159 CPP-079: atomic и memory model
+- CF-1160 CPP-080: future и отмена
+- CF-1161 CPP-081: CMake targets
+- CF-1162 CPP-082: Зависимости и presets
+- CF-1163 CPP-083: Профилирование
+- CF-1164 CPP-084: Cache locality
+- CF-1165 CPP-085: C++23 и переносимость
+- CF-1166 CPP-086: Game Loop
+- CF-1167 CPP-087: Компоненты
+- CF-1168 CPP-088: Object Pool
+- CF-1169 CPP-089: Переход к Unreal
+- CF-1170 CPP-090: Итоговый проект
+- CF-1171 Проверить 90 уроков и 180 заданий
+- CF-1172 Собрать эталонные решения
+- CF-1173 Проверить sanitizers локально
+- CF-1174 Проверить переносимость C++20
+- CF-1175 Проверить ограничения C++23
+- CF-1176 Проверить изоляцию runner
+- CF-1177 Проверить отмену и лимиты
+- CF-1178 Проверить доступность UI
+- CF-1179 Проверить итоговый проект
+- CF-1180 Обновить каталог и STATUS.md

@@ -20,5 +20,3 @@ public sealed record RunnerResult(
     long DurationMilliseconds);
 
 public sealed record RunnerDiagnostic(string Id, string Message, int Line, int Column, string Severity);
-
-\n

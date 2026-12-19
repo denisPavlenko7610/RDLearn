@@ -1,0 +1,66 @@
+# Паттерны C#
+
+[Реестр](README.md) · [Порядок работ](ROADMAP.md)
+
+[Программа курса](../content/courses/design-patterns/45_CSHARP_DESIGN_PATTERNS.md). Перенесено из строк CSV для 46_BACKLOG_CF741-800.md. Для общего критерия из CSV уточни проверяемый результат по программе перед реализацией.
+
+- CF-741 Аудит существующих курсов
+- CF-742 Схема курса DP
+- CF-743 Шаблон урока
+- CF-744 Проверка среды
+- CF-745 Диаграммы
+- CF-746 DP-001: Связность и зацепление
+- CF-747 DP-002: SRP
+- CF-748 DP-003: OCP
+- CF-749 DP-004: LSP
+- CF-750 DP-005: ISP
+- CF-751 DP-006: DIP
+- CF-752 DP-007: Композиция вместо наследования
+- CF-753 DP-008: Контракты и инварианты
+- CF-754 DP-009: Factory Method
+- CF-755 DP-010: Abstract Factory
+- CF-756 DP-011: Builder
+- CF-757 DP-012: Prototype
+- CF-758 DP-013: Singleton
+- CF-759 DP-014: Adapter
+- CF-760 DP-015: Bridge
+- CF-761 DP-016: Composite
+- CF-762 DP-017: Decorator
+- CF-763 DP-018: Facade
+- CF-764 DP-019: Flyweight
+- CF-765 DP-020: Proxy
+- CF-766 DP-021: Chain of Responsibility
+- CF-767 DP-022: Command
+- CF-768 DP-023: Interpreter
+- CF-769 DP-024: Iterator
+- CF-770 DP-025: Mediator
+- CF-771 DP-026: Memento
+- CF-772 DP-027: Observer
+- CF-773 DP-028: State
+- CF-774 DP-029: Strategy
+- CF-775 DP-030: Template Method
+- CF-776 DP-031: Visitor
+- CF-777 DP-032: Dependency Injection
+- CF-778 DP-033: Repository
+- CF-779 DP-034: Unit of Work
+- CF-780 DP-035: Specification
+- CF-781 DP-036: CQRS
+- CF-782 DP-037: Result
+- CF-783 DP-038: Ports and Adapters
+- CF-784 DP-039: God Object
+- CF-785 DP-040: Service Locator
+- CF-786 DP-041: Overengineering
+- CF-787 DP-042: Характеризационные тесты
+- CF-788 DP-043: Выбор паттерна
+- CF-789 DP-044: Проект: система уведомлений
+- CF-790 DP-045: Проект: обработка заказов
+- CF-791 Ревью GoF
+- CF-792 Ревью SOLID
+- CF-793 Ревью архитектуры
+- CF-794 Компиляция
+- CF-795 Тесты
+- CF-796 Проверка браузера
+- CF-797 Доступность
+- CF-798 Связи справочника
+- CF-799 Проверка прогресса
+- CF-800 Публикация

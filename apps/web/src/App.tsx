@@ -1,4 +1,7 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createDebouncedSave } from './infrastructure/progress/debounced-save';
+import { ProgressDatabase } from './infrastructure/progress/database';
+import { DraftRepository } from './infrastructure/progress/draft-repository';
 import './App.css';
 
 type RunnerResult = { id: string; status: string; stdout: string; stderr: string; diagnostics: { id: string; message: string; line: number; column: number; severity: string }[]; tests: { name: string; passed: boolean; expected: number | string; actual: number | string | null; error?: string }[]; durationMs: number };
@@ -16,9 +19,12 @@ const starterCode = `public static class Solution
     public static int Add(int left, int right) => left + right;
 }`;
 const runnerOrigin = import.meta.env.VITE_RUNNER_ORIGIN || (import.meta.env.DEV ? 'http://127.0.0.1:5174' : '');
+const draftExerciseId = 'prototype-csharp-add';
 
 function App() {
   const [source, setSource] = useState(starterCode);
+  const [draftLoaded, setDraftLoaded] = useState(false);
+  const [saveStatus, setSaveStatus] = useState<'idle' | 'pending' | 'saving' | 'saved' | 'error'>('idle');
   const [result, setResult] = useState<RunnerResult | null>(null);
   const [busy, setBusy] = useState(false);
   const [ready, setReady] = useState(false);
@@ -26,6 +32,45 @@ function App() {
   const [activeNav, setActiveNav] = useState('Практика');
   const frameRef = useRef<HTMLIFrameElement>(null);
   const activeRequest = useRef<string | null>(null);
+  const progressDatabase = useMemo(() => new ProgressDatabase(), []);
+  const draftRepository = useMemo(() => new DraftRepository(progressDatabase), [progressDatabase]);
+  const debouncedSave = useMemo(() => createDebouncedSave(async (draft: {
+    source: string;
+    onStatus: (status: 'saving' | 'saved' | 'error') => void;
+  }) => {
+    draft.onStatus('saving');
+    try {
+      await draftRepository.save(draftExerciseId, 1, draft.source);
+      draft.onStatus('saved');
+    } catch {
+      draft.onStatus('error');
+    }
+  }), [draftRepository]);
+
+  useEffect(() => {
+    let active = true;
+    void draftRepository.get(draftExerciseId).then((draft) => {
+      if (active && draft) setSource(draft.source);
+    }).catch(() => {
+      if (active) setSaveStatus('error');
+    }).finally(() => {
+      if (active) setDraftLoaded(true);
+    });
+    return () => { active = false; };
+  }, [draftRepository]);
+
+  useEffect(() => {
+    if (!draftLoaded) return;
+    let active = true;
+    const cancel = debouncedSave.schedule({
+      source,
+      onStatus: (status) => { if (active) setSaveStatus(status); },
+    });
+    return () => {
+      active = false;
+      cancel();
+    };
+  }, [debouncedSave, draftLoaded, source]);
 
   useLayoutEffect(() => {
     const handleMessage = (event: MessageEvent<RunnerMessage>) => {
@@ -104,10 +149,10 @@ function App() {
           </div>
 
           <div className="editor-panel panel">
-            <div className="editor-header"><div className="editor-tabs"><span className="file-icon">C#</span><strong>Solution.cs</strong><span className="unsaved-dot" /></div><span className="editor-status">C# · .NET 10</span></div>
-            <div className="editor-wrap"><div className="line-numbers" aria-hidden="true">{source.split('\n').map((_, i) => <span key={i}>{i + 1}</span>)}</div><textarea aria-label="Редактор кода C sharp" spellCheck={false} value={source} onChange={(event) => setSource(event.target.value)} /></div>
-            <div className="editor-footer"><span><kbd>Ctrl</kbd> + <kbd>Enter</kbd> Запуск</span><span>{source.length.toLocaleString('ru-RU')} / 32 000</span></div>
-            <div className="action-row"><button className="button-secondary" onClick={() => setSource(starterCode)} disabled={busy}>Сбросить</button><div className="action-spacer" />{busy ? <button className="button-stop" onClick={stop}><span>■</span> Остановить</button> : <><button className="button-secondary" onClick={() => start('run')} disabled={!ready}><span>▶</span> Запустить</button><button className="button-primary" onClick={() => start('check')} disabled={!ready}><span>✓</span> Проверить</button></>}</div>
+            <div className="editor-header"><div className="editor-tabs"><span className="file-icon">C#</span><strong>Solution.cs</strong><span className={`unsaved-dot ${saveStatus === 'saved' ? 'saved' : ''}`} /></div><span className="editor-status">C# · .NET 10</span></div>
+            <div className="editor-wrap"><div className="line-numbers" aria-hidden="true">{source.split('\n').map((_, i) => <span key={i}>{i + 1}</span>)}</div><textarea aria-label="Редактор кода C sharp" spellCheck={false} value={source} disabled={!draftLoaded} onChange={(event) => { setSource(event.target.value); setSaveStatus('pending'); }} /></div>
+            <div className="editor-footer"><span>{saveStatus === 'pending' || saveStatus === 'saving' ? 'Сохранение…' : saveStatus === 'saved' ? 'Сохранено локально' : saveStatus === 'error' ? 'Не удалось сохранить' : 'Черновик загружается…'}</span><span>{source.length.toLocaleString('ru-RU')} / 32 000</span></div>
+            <div className="action-row"><button className="button-secondary" onClick={() => setSource(starterCode)} disabled={busy || !draftLoaded}>Сбросить</button><div className="action-spacer" />{busy ? <button className="button-stop" onClick={stop}><span>■</span> Остановить</button> : <><button className="button-secondary" onClick={() => start('run')} disabled={!ready || !draftLoaded}><span>▶</span> Запустить</button><button className="button-primary" onClick={() => start('check')} disabled={!ready || !draftLoaded}><span>✓</span> Проверить</button></>}</div>
           </div>
         </section>
 
@@ -124,12 +169,3 @@ function App() {
 }
 
 export default App;
-
-
-
-
-
-
-
-
-\n

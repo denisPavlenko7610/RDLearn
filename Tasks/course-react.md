@@ -1,0 +1,106 @@
+# React
+
+[Реестр](README.md) · [Порядок работ](ROADMAP.md)
+
+[Программа курса](../content/courses/react/66_REACT_COURSE.md). Перенесено из строк CSV для 67_BACKLOG_CF1361-1460.md. Для общего критерия из CSV уточни проверяемый результат по программе перед реализацией.
+
+- CF-1361 Схема контента WEB
+- CF-1362 Граф зависимостей уроков
+- CF-1363 Vite и TypeScript strict шаблон
+- CF-1364 Изолированный preview HTML/CSS/JS
+- CF-1365 Ограничения iframe и CSP
+- CF-1366 Mock HTTP fixtures
+- CF-1367 Шаблон React и тестов
+- CF-1368 Схема IndexedDB
+- CF-1369 Компоненты учебных демонстраций
+- CF-1370 CI и правила публикации
+- CF-1371 WEB-001: HTTP и устройство страницы
+- CF-1372 WEB-002: Семантический HTML
+- CF-1373 WEB-003: Ссылки и медиа
+- CF-1374 WEB-004: Формы HTML
+- CF-1375 WEB-005: Доступность HTML
+- CF-1376 WEB-006: Каскад и специфичность
+- CF-1377 WEB-007: Box model
+- CF-1378 WEB-008: Flexbox
+- CF-1379 WEB-009: Grid
+- CF-1380 WEB-010: Адаптивность
+- CF-1381 WEB-011: Переменные и типы
+- CF-1382 WEB-012: Операторы и преобразования
+- CF-1383 WEB-013: Условия
+- CF-1384 WEB-014: Циклы
+- CF-1385 WEB-015: Функции
+- CF-1386 WEB-016: Объекты
+- CF-1387 WEB-017: Массивы
+- CF-1388 WEB-018: Замыкания
+- CF-1389 WEB-019: Map и Set
+- CF-1390 WEB-020: Модули и классы
+- CF-1391 WEB-021: DOM
+- CF-1392 WEB-022: События
+- CF-1393 WEB-023: Формы и FormData
+- CF-1394 WEB-024: Storage
+- CF-1395 WEB-025: URL и History
+- CF-1396 WEB-026: Event loop
+- CF-1397 WEB-027: Promise
+- CF-1398 WEB-028: Async await
+- CF-1399 WEB-029: Fetch и HTTP
+- CF-1400 WEB-030: AbortController
+- CF-1401 WEB-031: Типы и inference
+- CF-1402 WEB-032: Interface и type
+- CF-1403 WEB-033: Union и narrowing
+- CF-1404 WEB-034: Generics
+- CF-1405 WEB-035: Strict null checks
+- CF-1406 WEB-036: Utility types
+- CF-1407 WEB-037: keyof и indexed access
+- CF-1408 WEB-038: Mapped types
+- CF-1409 WEB-039: Conditional types
+- CF-1410 WEB-040: Runtime validation
+- CF-1411 WEB-041: Vite и JSX
+- CF-1412 WEB-042: Компоненты и props
+- CF-1413 WEB-043: State
+- CF-1414 WEB-044: Списки и keys
+- CF-1415 WEB-045: Композиция
+- CF-1416 WEB-046: useState
+- CF-1417 WEB-047: useEffect
+- CF-1418 WEB-048: useRef
+- CF-1419 WEB-049: useMemo и useCallback
+- CF-1420 WEB-050: Custom hooks
+- CF-1421 WEB-051: React Router
+- CF-1422 WEB-052: Вложенные маршруты
+- CF-1423 WEB-053: Search params
+- CF-1424 WEB-054: Controlled forms
+- CF-1425 WEB-055: Навигация и доступность
+- CF-1426 WEB-056: Локальное и глобальное состояние
+- CF-1427 WEB-057: Context
+- CF-1428 WEB-058: Zustand
+- CF-1429 WEB-059: Derived state
+- CF-1430 WEB-060: Persistence
+- CF-1431 WEB-061: Tailwind CSS
+- CF-1432 WEB-062: Design tokens
+- CF-1433 WEB-063: Компоненты UI
+- CF-1434 WEB-064: Типографика
+- CF-1435 WEB-065: Responsive UI
+- CF-1436 WEB-066: Feature-Sliced Design
+- CF-1437 WEB-067: Repository и adapters
+- CF-1438 WEB-068: Контент Markdown и JSON
+- CF-1439 WEB-069: Error boundaries
+- CF-1440 WEB-070: Web Workers
+- CF-1441 WEB-071: Vitest
+- CF-1442 WEB-072: React Testing Library
+- CF-1443 WEB-073: Playwright
+- CF-1444 WEB-074: Безопасность
+- CF-1445 WEB-075: Производительность
+- CF-1446 WEB-076: IndexedDB и Dexie
+- CF-1447 WEB-077: Экспорт и импорт
+- CF-1448 WEB-078: Service Worker
+- CF-1449 WEB-079: CI и статический хостинг
+- CF-1450 WEB-080: Итоговый проект
+- CF-1451 Проверка всех идентификаторов
+- CF-1452 Проверка эталонов TypeScript
+- CF-1453 Тесты React
+- CF-1454 E2E маршрутов
+- CF-1455 Аудит доступности
+- CF-1456 Аудит XSS и изоляции
+- CF-1457 Проверка offline и миграций
+- CF-1458 Проверка размеров bundle
+- CF-1459 Проверка статического деплоя
+- CF-1460 Релиз и STATUS.md

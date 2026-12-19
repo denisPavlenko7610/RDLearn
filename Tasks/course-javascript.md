@@ -1,0 +1,96 @@
+# JavaScript
+
+[Реестр](README.md) · [Порядок работ](ROADMAP.md)
+
+[Программа курса](../content/courses/javascript/81_JAVASCRIPT_COURSE.md). Перенесено из строк CSV для 82_BACKLOG_CF1811-1900.md. Для общего критерия из CSV уточни проверяемый результат по программе перед реализацией.
+
+- CF-1811 Зафиксировать ECMAScript baseline и Node LTS
+- CF-1812 Создать схему JS-уроков и стабильные ID
+- CF-1813 Проверить Worker runner с таймаутом и лимитами
+- CF-1814 Спроектировать изолированный DOM preview на отдельном origin
+- CF-1815 Определить протокол сообщений и запрет доступа к прогрессу
+- CF-1816 Создать локальные Node шаблоны и lockfile
+- CF-1817 Подготовить mock HTTP и WebSocket fixtures
+- CF-1818 Создать тестовый harness для чистых функций
+- CF-1819 Спроектировать визуализации scope, prototype и event loop
+- CF-1820 Проверить доступность редактора и режим ручной проверки
+- CF-1821 JS-001: Среды выполнения
+- CF-1822 JS-002: let const var
+- CF-1823 JS-003: Операторы
+- CF-1824 JS-004: Строки и шаблоны
+- CF-1825 JS-005: Отладка
+- CF-1826 JS-006: Примитивы и typeof
+- CF-1827 JS-007: Number BigInt NaN
+- CF-1828 JS-008: Преобразования
+- CF-1829 JS-009: Равенство
+- CF-1830 JS-010: Truthy nullish optional chaining
+- CF-1831 JS-011: if и switch
+- CF-1832 JS-012: Циклы
+- CF-1833 JS-013: for of и for in
+- CF-1834 JS-014: Ошибки try catch finally
+- CF-1835 JS-015: Декомпозиция
+- CF-1836 JS-016: Объявления и стрелочные функции
+- CF-1837 JS-017: Параметры rest и default
+- CF-1838 JS-018: Scope Hoisting TDZ
+- CF-1839 JS-019: Замыкания
+- CF-1840 JS-020: this bind call apply
+- CF-1841 JS-021: Свойства и ключи
+- CF-1842 JS-022: Деструктуризация и spread
+- CF-1843 JS-023: Дескрипторы и getters
+- CF-1844 JS-024: Копирование и идентичность
+- CF-1845 JS-025: Proxy и Reflect
+- CF-1846 JS-026: Массивы
+- CF-1847 JS-027: map filter reduce
+- CF-1848 JS-028: Сортировка и поиск
+- CF-1849 JS-029: Map и Set
+- CF-1850 JS-030: WeakMap и WeakSet
+- CF-1851 JS-031: Цепочка прототипов
+- CF-1852 JS-032: Конструкторы и new
+- CF-1853 JS-033: class и private fields
+- CF-1854 JS-034: extends и super
+- CF-1855 JS-035: Композиция
+- CF-1856 JS-036: Iterable и Iterator
+- CF-1857 JS-037: Генераторы yield
+- CF-1858 JS-038: Ленивые вычисления
+- CF-1859 JS-039: Async iterators
+- CF-1860 JS-040: Symbol и протоколы
+- CF-1861 JS-041: Event Loop
+- CF-1862 JS-042: Promise
+- CF-1863 JS-043: async await
+- CF-1864 JS-044: Promise combinators
+- CF-1865 JS-045: Отмена и конкурентность
+- CF-1866 JS-046: DOM
+- CF-1867 JS-047: События и делегирование
+- CF-1868 JS-048: Формы и доступность
+- CF-1869 JS-049: Storage и IndexedDB
+- CF-1870 JS-050: Web Workers
+- CF-1871 JS-051: HTTP и JSON
+- CF-1872 JS-052: Fetch
+- CF-1873 JS-053: AbortController и гонки
+- CF-1874 JS-054: WebSocket
+- CF-1875 JS-055: CORS и безопасность
+- CF-1876 JS-056: Node.js и CLI
+- CF-1877 JS-057: ESM и CommonJS
+- CF-1878 JS-058: npm и package.json
+- CF-1879 JS-059: Файлы и path
+- CF-1880 JS-060: Streams и локальный HTTP
+- CF-1881 JS-061: Unit tests
+- CF-1882 JS-062: Интеграционные тесты
+- CF-1883 JS-063: Память и GC
+- CF-1884 JS-064: Профилирование
+- CF-1885 JS-065: Безопасность зависимостей
+- CF-1886 JS-066: Модули и чистые функции
+- CF-1887 JS-067: Observer и Event Bus
+- CF-1888 JS-068: Strategy и Adapter
+- CF-1889 JS-069: Horizon Desk: модель
+- CF-1890 JS-070: Horizon Desk: интерфейс
+- CF-1891 Проверить все 70 ID и 140 упражнений
+- CF-1892 Запустить эталонные решения и негативные тесты
+- CF-1893 Проверить изоляцию runner и прекращение бесконечного цикла
+- CF-1894 Проверить DOM preview и XSS сценарии
+- CF-1895 Проверить Node шаблоны на чистой установке
+- CF-1896 Проверить mock сеть и отмену запросов
+- CF-1897 Проверить доступность и мобильную вёрстку
+- CF-1898 Проверить миграции прогресса и офлайн режим
+- CF-1899 Провести редактуру и аудит лицензий
+- CF-1900 Собрать релиз курса и обновить STATUS.md

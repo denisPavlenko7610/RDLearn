@@ -1,0 +1,126 @@
+# Unreal
+
+[Реестр](README.md) · [Порядок работ](ROADMAP.md)
+
+[Программа курса](../content/courses/unreal/60_UNREAL_COURSE.md). Перенесено из строк CSV для 61_BACKLOG_CF1181-1300.md. Для общего критерия из CSV уточни проверяемый результат по программе перед реализацией.
+
+- CF-1181 Зафиксировать версию UE и платформы
+- CF-1182 Проверить лицензии ассетов
+- CF-1183 Создать шаблон Blueprint проекта
+- CF-1184 Создать шаблон C++ проекта
+- CF-1185 Определить формат локальных заданий
+- CF-1186 Создать каталог уроков UE
+- CF-1187 Добавить схемы Blueprint с текстовой альтернативой
+- CF-1188 Настроить импорт прогресса без фиктивной автопроверки
+- CF-1189 Подготовить тестовую карту и fixtures
+- CF-1190 Зафиксировать матрицу плагинов и сборки
+- CF-1191 UE-001: Интерфейс редактора
+- CF-1192 UE-002: Трансформации
+- CF-1193 UE-003: Content Browser
+- CF-1194 UE-004: Levels и PIE
+- CF-1195 UE-005: Настройки проекта
+- CF-1196 UE-006: Переменные
+- CF-1197 UE-007: Ветвления
+- CF-1198 UE-008: Циклы
+- CF-1199 UE-009: Функции
+- CF-1200 UE-010: Events
+- CF-1201 UE-011: Blueprint Interfaces
+- CF-1202 UE-012: Event Dispatchers
+- CF-1203 UE-013: Arrays Maps Sets
+- CF-1204 UE-014: Timers
+- CF-1205 UE-015: Blueprint Debugger
+- CF-1206 UE-016: Модули и Build.cs
+- CF-1207 UE-017: Actor lifecycle
+- CF-1208 UE-018: Компоненты C++
+- CF-1209 UE-019: Blueprint exposure
+- CF-1210 UE-020: Логирование и сборка
+- CF-1211 UE-021: UObject и Outer
+- CF-1212 UE-022: UPROPERTY
+- CF-1213 UE-023: UFUNCTION
+- CF-1214 UE-024: Garbage Collection
+- CF-1215 UE-025: Object pointers
+- CF-1216 UE-026: GameMode
+- CF-1217 UE-027: GameState
+- CF-1218 UE-028: PlayerController
+- CF-1219 UE-029: Pawn и Character
+- CF-1220 UE-030: PlayerState и GameInstance
+- CF-1221 UE-031: Enhanced Input
+- CF-1222 UE-032: Камера
+- CF-1223 UE-033: CharacterMovement
+- CF-1224 UE-034: Прыжок
+- CF-1225 UE-035: Взаимодействие
+- CF-1226 UE-036: ActorComponent
+- CF-1227 UE-037: SceneComponent
+- CF-1228 UE-038: Delegates
+- CF-1229 UE-039: Subsystems
+- CF-1230 UE-040: Композиция
+- CF-1231 UE-041: Material Graph
+- CF-1232 UE-042: Material Instances
+- CF-1233 UE-043: Текстуры
+- CF-1234 UE-044: UV
+- CF-1235 UE-045: Material Functions
+- CF-1236 UE-046: Источники света
+- CF-1237 UE-047: Lumen
+- CF-1238 UE-048: Nanite
+- CF-1239 UE-049: Niagara
+- CF-1240 UE-050: Post Process
+- CF-1241 UE-051: Skeleton и импорт
+- CF-1242 UE-052: Animation Blueprint
+- CF-1243 UE-053: Blend Space
+- CF-1244 UE-054: State Machine
+- CF-1245 UE-055: Montage и Notifies
+- CF-1246 UE-056: Collision Channels
+- CF-1247 UE-057: Rigid Bodies
+- CF-1248 UE-058: Constraints
+- CF-1249 UE-059: Physical Materials
+- CF-1250 UE-060: Chaos Destruction
+- CF-1251 UE-061: NavMesh
+- CF-1252 UE-062: AIController
+- CF-1253 UE-063: Blackboard
+- CF-1254 UE-064: Behavior Tree
+- CF-1255 UE-065: EQS и Perception
+- CF-1256 UE-066: Ability System Component
+- CF-1257 UE-067: Attributes
+- CF-1258 UE-068: Gameplay Effects
+- CF-1259 UE-069: Gameplay Abilities
+- CF-1260 UE-070: Gameplay Tags и Cues
+- CF-1261 UE-071: UMG
+- CF-1262 UE-072: Widgets
+- CF-1263 UE-073: Навигация
+- CF-1264 UE-074: Common UI
+- CF-1265 UE-075: UI Architecture
+- CF-1266 UE-076: Authority
+- CF-1267 UE-077: Replication
+- CF-1268 UE-078: RPC
+- CF-1269 UE-079: Ownership и relevancy
+- CF-1270 UE-080: Prediction и latency
+- CF-1271 UE-081: Landscape
+- CF-1272 UE-082: Foliage
+- CF-1273 UE-083: World Partition
+- CF-1274 UE-084: Data Layers
+- CF-1275 UE-085: PCG
+- CF-1276 UE-086: Data Assets
+- CF-1277 UE-087: Data Tables
+- CF-1278 UE-088: Soft References
+- CF-1279 UE-089: Asset Manager
+- CF-1280 UE-090: SaveGame
+- CF-1281 UE-091: Модули и плагины
+- CF-1282 UE-092: Automation Tests
+- CF-1283 UE-093: Unreal Insights
+- CF-1284 UE-094: Оптимизация
+- CF-1285 UE-095: Packaging
+- CF-1286 UE-096: Вертикальный срез
+- CF-1287 UE-097: Инвентарь и квест
+- CF-1288 UE-098: Бой и AI
+- CF-1289 UE-099: Сохранение и сеть
+- CF-1290 UE-100: Релиз
+- CF-1291 Проверить все Blueprint графы
+- CF-1292 Собрать C++ примеры
+- CF-1293 Проверить GC и жизненный цикл
+- CF-1294 Проверить физику и анимации
+- CF-1295 Проверить AI и GAS
+- CF-1296 Проверить сеть на сервере и двух клиентах
+- CF-1297 Проверить сохранения и миграции
+- CF-1298 Проверить производительность и упаковку
+- CF-1299 Проверить доступность и ссылки
+- CF-1300 Опубликовать курс после ревью

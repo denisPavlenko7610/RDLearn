@@ -1,0 +1,116 @@
+# ASP.NET Core (курс)
+
+[Реестр](README.md) · [Порядок работ](ROADMAP.md)
+
+[Программа курса](../content/courses/aspnet/69_ASPNET_COURSE.md). Перенесено из строк CSV для 70_BACKLOG_CF1461-1570.md. Для общего критерия из CSV уточни проверяемый результат по программе перед реализацией.
+
+- CF-1461 Зафиксировать SDK и пакеты
+- CF-1462 Создать шаблон Minimal API
+- CF-1463 Создать шаблон Controllers
+- CF-1464 Подготовить SQLite fixtures
+- CF-1465 Подготовить PostgreSQL локально
+- CF-1466 Определить формат заданий API
+- CF-1467 Настроить тестовый harness
+- CF-1468 Определить модель угроз
+- CF-1469 Подготовить клиентские шаблоны
+- CF-1470 Добавить каталог курса без изменения прогресса
+- CF-1471 ASP-001: Клиент и сервер
+- CF-1472 ASP-002: HTTP методы
+- CF-1473 ASP-003: Статусы HTTP
+- CF-1474 ASP-004: Заголовки и JSON
+- CF-1475 ASP-005: REST ресурсы
+- CF-1476 ASP-006: Первый endpoint
+- CF-1477 ASP-007: Маршруты
+- CF-1478 ASP-008: Binding
+- CF-1479 ASP-009: CRUD
+- CF-1480 ASP-010: OpenAPI
+- CF-1481 ASP-011: ApiController
+- CF-1482 ASP-012: ActionResult
+- CF-1483 ASP-013: Model binding
+- CF-1484 ASP-014: Фильтры
+- CF-1485 ASP-015: Версионирование
+- CF-1486 ASP-016: Pipeline
+- CF-1487 ASP-017: DI lifetimes
+- CF-1488 ASP-018: Конфигурация
+- CF-1489 ASP-019: Логирование
+- CF-1490 ASP-020: Обработка исключений
+- CF-1491 ASP-021: Таблицы и ключи
+- CF-1492 ASP-022: SELECT
+- CF-1493 ASP-023: JOIN
+- CF-1494 ASP-024: GROUP BY
+- CF-1495 ASP-025: Транзакции
+- CF-1496 ASP-026: SQLite
+- CF-1497 ASP-027: PostgreSQL
+- CF-1498 ASP-028: Индексы
+- CF-1499 ASP-029: Конкурентность
+- CF-1500 ASP-030: Миграции SQL
+- CF-1501 ASP-031: DbContext
+- CF-1502 ASP-032: Relationships
+- CF-1503 ASP-033: Migrations
+- CF-1504 ASP-034: Tracking
+- CF-1505 ASP-035: Concurrency token
+- CF-1506 ASP-036: Projection
+- CF-1507 ASP-037: Filtering
+- CF-1508 ASP-038: Pagination
+- CF-1509 ASP-039: N+1
+- CF-1510 ASP-040: Query performance
+- CF-1511 ASP-041: DTO
+- CF-1512 ASP-042: FluentValidation
+- CF-1513 ASP-043: Result
+- CF-1514 ASP-044: ProblemDetails
+- CF-1515 ASP-045: Контракты
+- CF-1516 ASP-046: Идентификация
+- CF-1517 ASP-047: Claims
+- CF-1518 ASP-048: Policies
+- CF-1519 ASP-049: Resource authorization
+- CF-1520 ASP-050: CORS
+- CF-1521 ASP-051: Identity
+- CF-1522 ASP-052: Пароли
+- CF-1523 ASP-053: Cookies
+- CF-1524 ASP-054: JWT
+- CF-1525 ASP-055: CSRF и refresh
+- CF-1526 ASP-056: Слои
+- CF-1527 ASP-057: Use cases
+- CF-1528 ASP-058: DDD value objects
+- CF-1529 ASP-059: Aggregates
+- CF-1530 ASP-060: Ports and adapters
+- CF-1531 ASP-061: Commands
+- CF-1532 ASP-062: Queries
+- CF-1533 ASP-063: Vertical Slice
+- CF-1534 ASP-064: Pipeline behavior
+- CF-1535 ASP-065: Outbox
+- CF-1536 ASP-066: Hub
+- CF-1537 ASP-067: Groups
+- CF-1538 ASP-068: Auth hub
+- CF-1539 ASP-069: Reconnect
+- CF-1540 ASP-070: Game lobby
+- CF-1541 ASP-071: BackgroundService
+- CF-1542 ASP-072: Channel
+- CF-1543 ASP-073: Периодические задачи
+- CF-1544 ASP-074: Memory cache
+- CF-1545 ASP-075: Distributed cache
+- CF-1546 ASP-076: Unit tests
+- CF-1547 ASP-077: Integration tests
+- CF-1548 ASP-078: Security tests
+- CF-1549 ASP-079: Rate limiting
+- CF-1550 ASP-080: Observability
+- CF-1551 ASP-081: Dockerfile
+- CF-1552 ASP-082: Compose
+- CF-1553 ASP-083: CI
+- CF-1554 ASP-084: Secrets
+- CF-1555 ASP-085: Release
+- CF-1556 ASP-086: React client
+- CF-1557 ASP-087: Unity client
+- CF-1558 ASP-088: Game backend
+- CF-1559 ASP-089: Horizon Hub
+- CF-1560 ASP-090: Финал
+- CF-1561 Проверить сборку всех примеров
+- CF-1562 Проверить интеграционные тесты SQLite
+- CF-1563 Проверить PostgreSQL и миграции
+- CF-1564 Проверить авторизацию и IDOR
+- CF-1565 Проверить CSRF CORS и JWT
+- CF-1566 Проверить SignalR двух клиентов
+- CF-1567 Проверить Docker и CI
+- CF-1568 Проверить доступность и навигацию
+- CF-1569 Проверить итоговый Horizon Hub
+- CF-1570 Проверить каталог и публикацию

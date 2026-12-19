@@ -1,0 +1,86 @@
+# Unity Shaders
+
+[Реестр](README.md) · [Порядок работ](ROADMAP.md)
+
+[Программа курса](../content/courses/unity-shaders/75_UNITY_SHADERS_COURSE.md). Перенесено из строк CSV для 76_BACKLOG_CF1661-1740.md. Для общего критерия из CSV уточни проверяемый результат по программе перед реализацией.
+
+- CF-1661 Зафиксировать Unity LTS и URP
+- CF-1662 Создать шаблон проекта
+- CF-1663 Определить схему метаданных уроков
+- CF-1664 Подготовить примитивы и текстуры
+- CF-1665 Создать шаблон Shader Graph
+- CF-1666 Создать шаблон ShaderLab HLSL
+- CF-1667 Спроектировать математические визуализации
+- CF-1668 Определить ручную приемку сцен
+- CF-1669 Настроить локальную сборку и тесты
+- CF-1670 Проверить лицензии и бюджет ресурсов
+- CF-1671 SHD-001: CPU и GPU
+- CF-1672 SHD-002: Графический конвейер
+- CF-1673 SHD-003: Mesh и атрибуты
+- CF-1674 SHD-004: Материал и шейдер
+- CF-1675 SHD-005: URP HDRP Built-in
+- CF-1676 SHD-006: Скаляр и вектор
+- CF-1677 SHD-007: Диапазоны и clamp
+- CF-1678 SHD-008: Lerp и smoothstep
+- CF-1679 SHD-009: Dot и нормализация
+- CF-1680 SHD-010: Sin cos и время
+- CF-1681 SHD-011: Первый Unlit Graph
+- CF-1682 SHD-012: Properties и Blackboard
+- CF-1683 SHD-013: Nodes и Sub Graph
+- CF-1684 SHD-014: Lit Graph
+- CF-1685 SHD-015: Отладка графа
+- CF-1686 SHD-016: UV координаты
+- CF-1687 SHD-017: Sampling и tiling
+- CF-1688 SHD-018: Panning и rotation
+- CF-1689 SHD-019: Wrap и filtering
+- CF-1690 SHD-020: Mipmaps и атлас
+- CF-1691 SHD-021: Linear и sRGB
+- CF-1692 SHD-022: Alpha и blending
+- CF-1693 SHD-023: Маски и градиенты
+- CF-1694 SHD-024: Noise
+- CF-1695 SHD-025: Dissolve
+- CF-1696 SHD-026: Properties и SubShader
+- CF-1697 SHD-027: Pass и Tags
+- CF-1698 SHD-028: Cull ZWrite ZTest
+- CF-1699 SHD-029: Blend и Queue
+- CF-1700 SHD-030: Keywords и варианты
+- CF-1701 SHD-031: Типы float half
+- CF-1702 SHD-032: Функции и структуры
+- CF-1703 SHD-033: Texture и sampler
+- CF-1704 SHD-034: Ветвления и циклы
+- CF-1705 SHD-035: Include и Custom Function
+- CF-1706 SHD-036: Attributes и Varyings
+- CF-1707 SHD-037: Пространства координат
+- CF-1708 SHD-038: Vertex displacement
+- CF-1709 SHD-039: Fragment и derivatives
+- CF-1710 SHD-040: Depth и screen position
+- CF-1711 SHD-041: Нормали
+- CF-1712 SHD-042: Lambert и toon
+- CF-1713 SHD-043: Specular и Fresnel
+- CF-1714 SHD-044: Normal map и TBN
+- CF-1715 SHD-045: PBR и тени
+- CF-1716 SHD-046: Вода
+- CF-1717 SHD-047: Лава и снег
+- CF-1718 SHD-048: Голограмма и щит
+- CF-1719 SHD-049: Outline и hit flash
+- CF-1720 SHD-050: Растительность
+- CF-1721 SHD-051: Fullscreen pass
+- CF-1722 SHD-052: Renderer Feature
+- CF-1723 SHD-053: Render Graph
+- CF-1724 SHD-054: Depth и normals
+- CF-1725 SHD-055: Post-processing
+- CF-1726 SHD-056: GPU profiling
+- CF-1727 SHD-057: Overdraw и bandwidth
+- CF-1728 SHD-058: SRP Batcher и instancing
+- CF-1729 SHD-059: Shader variants и сборка
+- CF-1730 SHD-060: Horizon Shader Library
+- CF-1731 Проверить 60 уроков и 120 заданий
+- CF-1732 Проверить компиляцию Shader Graph
+- CF-1733 Проверить компиляцию HLSL
+- CF-1734 Проверить player build
+- CF-1735 Проверить разные графические API на доступных устройствах
+- CF-1736 Проверить прозрачность и тени
+- CF-1737 Проверить GPU профилирование
+- CF-1738 Проверить доступность и текстовые альтернативы
+- CF-1739 Проверить итоговую библиотеку и лицензии
+- CF-1740 Опубликовать проверенный курс и обновить STATUS

@@ -1,0 +1,76 @@
+# UI Toolkit
+
+[Реестр](README.md) · [Порядок работ](ROADMAP.md)
+
+[Программа курса](../content/courses/unity-ui-toolkit/78_UI_TOOLKIT_COURSE.md). Перенесено из строк CSV для 79_BACKLOG_CF1741-1810.md. Для общего критерия из CSV уточни проверяемый результат по программе перед реализацией.
+
+- CF-1741 Проверить версию Unity и матрицу API
+- CF-1742 Создать Runtime шаблон UIDocument
+- CF-1743 Создать Editor шаблон и asmdef
+- CF-1744 Определить схему контента и ID
+- CF-1745 Подготовить бесплатные ресурсы и лицензии
+- CF-1746 Создать шаблон UXML/USS/C# примеров
+- CF-1747 Спроектировать браузерные демонстрации без имитации Unity
+- CF-1748 Определить проверку заданий локально
+- CF-1749 Связать курс с C#, Unity и React
+- CF-1750 Подготовить тестовую матрицу разрешений и ввода
+- CF-1751 UIT-001: Runtime UI и Editor UI
+- CF-1752 UIT-002: Panel Settings
+- CF-1753 UIT-003: UI Builder
+- CF-1754 UIT-004: Visual Tree и Debugger
+- CF-1755 UIT-005: UI Toolkit и uGUI
+- CF-1756 UIT-006: UXML и атрибуты
+- CF-1757 UIT-007: Контейнеры и контролы
+- CF-1758 UIT-008: Templates и Instance
+- CF-1759 UIT-009: ListView
+- CF-1760 UIT-010: TreeView и MultiColumnListView
+- CF-1761 UIT-011: Селекторы и специфичность
+- CF-1762 UIT-012: Псевдоклассы
+- CF-1763 UIT-013: Цвета и типографика
+- CF-1764 UIT-014: Переменные USS
+- CF-1765 UIT-015: Переиспользуемые стили
+- CF-1766 UIT-016: Оси Flexbox
+- CF-1767 UIT-017: Grow, Shrink и Basis
+- CF-1768 UIT-018: Align и Justify
+- CF-1769 UIT-019: Размеры и позиционирование
+- CF-1770 UIT-020: Адаптивность и safe area
+- CF-1771 UIT-021: Q и Query
+- CF-1772 UIT-022: Динамическое дерево
+- CF-1773 UIT-023: Классы USS из C#
+- CF-1774 UIT-024: Custom VisualElement
+- CF-1775 UIT-025: Жизненный цикл
+- CF-1776 UIT-026: Event propagation
+- CF-1777 UIT-027: Pointer и Keyboard events
+- CF-1778 UIT-028: Manipulators и pointer capture
+- CF-1779 UIT-029: Focus и навигация
+- CF-1780 UIT-030: USS transitions и scheduler
+- CF-1781 UIT-031: Runtime Data Binding
+- CF-1782 UIT-032: Property Bags и конвертеры
+- CF-1783 UIT-033: MVVM и Presenter
+- CF-1784 UIT-034: Команды и состояние
+- CF-1785 UIT-035: Навигация между экранами
+- CF-1786 UIT-036: HUD
+- CF-1787 UIT-037: Инвентарь
+- CF-1788 UIT-038: Меню и настройки
+- CF-1789 UIT-039: Квесты и дерево навыков
+- CF-1790 UIT-040: Геймпад и локализация
+- CF-1791 UIT-041: EditorWindow
+- CF-1792 UIT-042: Custom Inspector
+- CF-1793 UIT-043: SerializedObject и binding
+- CF-1794 UIT-044: PropertyDrawer
+- CF-1795 UIT-045: Инструмент редактора
+- CF-1796 UIT-046: Виртуализация и pooling
+- CF-1797 UIT-047: Profiler и layout
+- CF-1798 UIT-048: Тестирование и доступность
+- CF-1799 UIT-049: Horizon UI Kit: Runtime
+- CF-1800 UIT-050: Horizon UI Kit: Editor и релиз
+- CF-1801 Проверить 50 уроков и 100 упражнений
+- CF-1802 Проверить UXML и USS в редакторе
+- CF-1803 Проверить Runtime Data Binding
+- CF-1804 Проверить Editor binding, Undo и prefab overrides
+- CF-1805 Проверить виртуализацию и подписки
+- CF-1806 Проверить клавиатуру, геймпад и локализацию
+- CF-1807 Проверить профилирование и адаптивность
+- CF-1808 Собрать Player без Editor зависимостей
+- CF-1809 Проверить ссылки, прогресс и лицензии
+- CF-1810 Провести финальный аудит и публикацию

@@ -1,0 +1,86 @@
+# TypeScript
+
+[Реестр](README.md) · [Порядок работ](ROADMAP.md)
+
+[Программа курса](../content/courses/typescript/84_TYPESCRIPT_COURSE.md). Перенесено из строк CSV для 85_BACKLOG_CF1901-1980.md. Для общего критерия из CSV уточни проверяемый результат по программе перед реализацией.
+
+- CF-1901 Зафиксировать стабильные версии TypeScript и Node LTS
+- CF-1902 Проверить браузерный tsc в Worker и локальный fallback
+- CF-1903 Определить формат диагностик и тестов типов
+- CF-1904 Подготовить изолированное выполнение JS
+- CF-1905 Настроить strict tsconfig и шаблоны ESM
+- CF-1906 Подготовить шаблон урока и контент-схему
+- CF-1907 Создать mock HTTP и fixtures JSON
+- CF-1908 Подготовить шаблон библиотеки и consumer fixture
+- CF-1909 Настроить Vitest и CI для tsc
+- CF-1910 Зарегистрировать курс и стабильные ID
+- CF-1911 TS-001: Зачем TypeScript
+- CF-1912 TS-002: Установка и tsc
+- CF-1913 TS-003: tsconfig и strict
+- CF-1914 TS-004: Вывод типов
+- CF-1915 TS-005: any, unknown, never
+- CF-1916 TS-006: Примитивы и литералы
+- CF-1917 TS-007: Массивы и кортежи
+- CF-1918 TS-008: Type alias и interface
+- CF-1919 TS-009: Optional и readonly
+- CF-1920 TS-010: Функции и перегрузки
+- CF-1921 TS-011: Union и Intersection
+- CF-1922 TS-012: Narrowing
+- CF-1923 TS-013: Type Guards
+- CF-1924 TS-014: Discriminated Unions
+- CF-1925 TS-015: Exhaustiveness и assertions
+- CF-1926 TS-016: Generic functions
+- CF-1927 TS-017: Generic interfaces и classes
+- CF-1928 TS-018: Constraints
+- CF-1929 TS-019: keyof и indexed access
+- CF-1930 TS-020: Generic defaults и inference
+- CF-1931 TS-021: Классы и модификаторы
+- CF-1932 TS-022: Структурная совместимость
+- CF-1933 TS-023: Абстрактные классы и интерфейсы
+- CF-1934 TS-024: Variance и функции
+- CF-1935 TS-025: Композиция и DI
+- CF-1936 TS-026: Partial и Required
+- CF-1937 TS-027: Pick и Omit
+- CF-1938 TS-028: Readonly и Record
+- CF-1939 TS-029: Exclude, Extract, NonNullable
+- CF-1940 TS-030: ReturnType, Parameters, Awaited
+- CF-1941 TS-031: Основы mapped types
+- CF-1942 TS-032: Модификаторы + и
+- CF-1943 TS-033: Key remapping
+- CF-1944 TS-034: Глубокие преобразования
+- CF-1945 TS-035: Mapped types на практике
+- CF-1946 TS-036: Условные типы
+- CF-1947 TS-037: Distributive conditional types
+- CF-1948 TS-038: infer
+- CF-1949 TS-039: Рекурсивные типы
+- CF-1950 TS-040: Ограничения сложности типов
+- CF-1951 TS-041: Template Literal Types
+- CF-1952 TS-042: Строковые преобразования
+- CF-1953 TS-043: Branded Types
+- CF-1954 TS-044: as const и satisfies
+- CF-1955 TS-045: Типобезопасные конечные автоматы
+- CF-1956 TS-046: Граница unknown и JSON
+- CF-1957 TS-047: Схемы и Zod
+- CF-1958 TS-048: Result и ошибки
+- CF-1959 TS-049: Типизированный HTTP клиент
+- CF-1960 TS-050: Контракты OpenAPI
+- CF-1961 TS-051: ESM и moduleResolution
+- CF-1962 TS-052: Declaration files
+- CF-1963 TS-053: Публичный API библиотеки
+- CF-1964 TS-054: Типизированный Event Bus
+- CF-1965 TS-055: Пакетирование и project references
+- CF-1966 TS-056: Тестирование типов
+- CF-1967 TS-057: Runtime тесты
+- CF-1968 TS-058: Производительность компилятора
+- CF-1969 TS-059: Horizon Contracts: ядро
+- CF-1970 TS-060: Horizon Contracts: релиз
+- CF-1971 Проверить уникальность ID и ссылки
+- CF-1972 Проверить все 120 спецификаций и тесты типов
+- CF-1973 Проверить runtime-тесты и негативные fixtures
+- CF-1974 Проверить изоляцию Runner и таймауты
+- CF-1975 Проверить локальный fallback
+- CF-1976 Проверить доступность и мобильный интерфейс
+- CF-1977 Проверить экспорт и импорт прогресса
+- CF-1978 Проверить сборку библиотеки и consumer fixture
+- CF-1979 Проверить лицензии и версии зависимостей
+- CF-1980 Провести итоговый аудит и публикацию

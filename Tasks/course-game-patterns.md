@@ -1,0 +1,86 @@
+# Игровые паттерны
+
+[Реестр](README.md) · [Порядок работ](ROADMAP.md)
+
+[Программа курса](../content/courses/game-patterns/48_GAME_PATTERNS_COURSE.md). Перенесено из строк CSV для 49_BACKLOG_CF801-880.md. Для общего критерия из CSV уточни проверяемый результат по программе перед реализацией.
+
+- CF-801 Аудит существующих курсов и устранение дублирования
+- CF-802 Зафиксировать версии Unity и Entities
+- CF-803 Добавить метаданные GA и зависимости уроков
+- CF-804 Подготовить чистый C# шаблон
+- CF-805 Подготовить Unity шаблон с asmdef
+- CF-806 Настроить EditMode и PlayMode тесты
+- CF-807 Добавить схемы зависимостей с текстовым эквивалентом
+- CF-808 Подготовить симулятор FSM и событий
+- CF-809 Подготовить формат скачиваемых проектов
+- CF-810 Проверить лимиты размещения и лицензии
+- CF-811 GA-001: Границы систем
+- CF-812 GA-002: Композиция
+- CF-813 GA-003: Контракты систем
+- CF-814 GA-004: Зависимости и DI
+- CF-815 GA-005: Assembly Definitions
+- CF-816 GA-006: Game Loop
+- CF-817 GA-007: Update Method
+- CF-818 GA-008: Fixed Timestep
+- CF-819 GA-009: Scheduler
+- CF-820 GA-010: Dirty Flag
+- CF-821 GA-011: Object Pool
+- CF-822 GA-012: Factory
+- CF-823 GA-013: Prototype
+- CF-824 GA-014: Flyweight
+- CF-825 GA-015: Resource Lifetime
+- CF-826 GA-016: Observer
+- CF-827 GA-017: Event Bus
+- CF-828 GA-018: Event Queue
+- CF-829 GA-019: Command
+- CF-830 GA-020: Blackboard
+- CF-831 GA-021: FSM
+- CF-832 GA-022: Hierarchical FSM
+- CF-833 GA-023: Behavior Tree
+- CF-834 GA-024: Utility AI
+- CF-835 GA-025: AI Navigation Adapter
+- CF-836 GA-026: Component Pattern
+- CF-837 GA-027: Type Object
+- CF-838 GA-028: ECS модель
+- CF-839 GA-029: Data Locality
+- CF-840 GA-030: Unity Entities
+- CF-841 GA-031: ScriptableObject конфигурации
+- CF-842 GA-032: Runtime Sets
+- CF-843 GA-033: Data Validation
+- CF-844 GA-034: Баланс и таблицы
+- CF-845 GA-035: Модификаторы характеристик
+- CF-846 GA-036: Item Definition и Instance
+- CF-847 GA-037: Inventory Slots
+- CF-848 GA-038: Stacking
+- CF-849 GA-039: Equipment
+- CF-850 GA-040: Inventory Transactions
+- CF-851 GA-041: Damage Pipeline
+- CF-852 GA-042: Ability System
+- CF-853 GA-043: Status Effects
+- CF-854 GA-044: Targeting
+- CF-855 GA-045: Combat Resolution
+- CF-856 GA-046: MVC
+- CF-857 GA-047: MVP
+- CF-858 GA-048: MVVM
+- CF-859 GA-049: UI Navigation
+- CF-860 GA-050: UI Lifecycle
+- CF-861 GA-051: Save DTO
+- CF-862 GA-052: Save Migration
+- CF-863 GA-053: Scene Loading
+- CF-864 GA-054: Game Session
+- CF-865 GA-055: Checkpoint
+- CF-866 GA-056: Quest System
+- CF-867 GA-057: Feature Modules
+- CF-868 GA-058: Composition Root
+- CF-869 GA-059: Архитектурное ревью
+- CF-870 GA-060: Horizon Station
+- CF-871 Проверить 60 уроков и 120 упражнений по схеме
+- CF-872 Запустить тесты чистых моделей
+- CF-873 Запустить Unity EditMode тесты
+- CF-874 Запустить Unity PlayMode тесты
+- CF-875 Проверить отмену и освобождение ресурсов
+- CF-876 Проверить миграции сохранений и поврежденные данные
+- CF-877 Проверить граф зависимостей и отсутствие циклов
+- CF-878 Проверить доступность схем и мобильный интерфейс
+- CF-879 Провести сквозной сценарий Horizon Station
+- CF-880 Опубликовать только проверенный контент и обновить STATUS

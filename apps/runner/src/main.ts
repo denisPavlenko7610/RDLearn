@@ -33,6 +33,3 @@ window.addEventListener('message', (event: MessageEvent) => {
   }
   worker?.postMessage({ id: message.id, action: message.type, source: message.source, tests: message.tests });
 });
-
-
-\n
