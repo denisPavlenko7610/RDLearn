@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createDebouncedSave } from './infrastructure/progress/debounced-save';
-import { ProgressDatabase } from './infrastructure/progress/database';
+import { useProgressDatabase } from './progress-provider';
 import { DraftRepository } from './infrastructure/progress/draft-repository';
 import './App.css';
 
@@ -31,7 +31,7 @@ function App() {
   const [isolated, setIsolated] = useState(false);
   const frameRef = useRef<HTMLIFrameElement>(null);
   const activeRequest = useRef<string | null>(null);
-  const progressDatabase = useMemo(() => new ProgressDatabase(), []);
+  const progressDatabase = useProgressDatabase();
   const draftRepository = useMemo(() => new DraftRepository(progressDatabase), [progressDatabase]);
   const debouncedSave = useMemo(() => createDebouncedSave(async (draft: {
     source: string;
@@ -118,7 +118,7 @@ function App() {
   return (
     <div className="app-shell">
       <aside className="sidebar">
-        <a className="brand" href="#home"><span className="brand-mark">✦</span><span>RD<span className="brand-accent">Learn</span></span></a>
+        <a className="brand" href="/"><span className="brand-mark">✦</span><span>RD<span className="brand-accent">Learn</span></span></a>
         <div className="side-label">РАБОЧЕЕ ПРОСТРАНСТВО</div>
         <nav aria-label="Основная навигация">
           {['Обзор', 'Обучение', 'Практика', 'База знаний', 'Мои проекты'].map((label, index) => <button key={label} disabled={label !== 'Практика'} title={label === 'Практика' ? undefined : 'Раздел в разработке'} className={`nav-item ${label === 'Практика' ? 'active' : ''}`}><span className="nav-icon">{['◫', '▤', '⌘', '⌕', '◇'][index]}</span>{label}{label === 'Практика' && <span className="nav-dot" />}</button>)}

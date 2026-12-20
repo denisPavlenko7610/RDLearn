@@ -6,7 +6,7 @@
 
 - CF-013 **done** · [P0] Настроить TypeScript strict — typecheck проходит. [Результат](../Docs/STATUS.md#cf-013--typescript-strict)
 - CF-014 [P0] Настроить lint и форматирование — единые правила
-- CF-015 [P0] Создать app bootstrap — providers и router подключены
+- CF-015 **done** · [P0] Создать app bootstrap — providers и router подключены. [Результат](../Docs/STATUS.md#cf-015--запуск-приложения)
 - CF-016 [P0] Создать design tokens — цвета и размеры централизованы
 - CF-017 [P0] Реализовать светлую и тёмную темы — переключение сохраняется
 - CF-018 [P0] Создать базовые UI компоненты — состояния disabled/focus доступны
