@@ -6,6 +6,7 @@ COPY apps/runner/package.json apps/runner/package.json
 RUN npm ci
 
 COPY apps/web/ apps/web/
+COPY content/courses/csharp/basic/course.json content/courses/csharp/basic/course.json
 COPY tools/deployment/ tools/deployment/
 ARG VITE_RUNNER_ORIGIN
 RUN test -n "$VITE_RUNNER_ORIGIN" && npm run build --workspace apps/web

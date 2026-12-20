@@ -137,7 +137,11 @@ function App() {
         <a className="brand" href="/"><span className="brand-mark">✦</span><span>RD<span className="brand-accent">Learn</span></span></a>
         <div className="side-label">РАБОЧЕЕ ПРОСТРАНСТВО</div>
         <nav aria-label="Основная навигация">
-          {['Обзор', 'Обучение', 'Практика', 'База знаний', 'Мои проекты'].map((label, index) => <button key={label} disabled={label !== 'Практика'} title={label === 'Практика' ? undefined : 'Раздел в разработке'} className={`nav-item ${label === 'Практика' ? 'active' : ''}`}><span className="nav-icon">{['◫', '▤', '⌘', '⌕', '◇'][index]}</span>{label}{label === 'Практика' && <span className="nav-dot" />}</button>)}
+          {['Обзор', 'Обучение', 'Практика', 'База знаний', 'Мои проекты'].map((label, index) =>
+            label === 'Обучение'
+              ? <a key={label} className="nav-item" href="/learn"><span className="nav-icon" aria-hidden="true">▤</span>Обучение</a>
+              : <button key={label} disabled={label !== 'Практика'} title={label === 'Практика' ? undefined : 'Раздел в разработке'} className={`nav-item ${label === 'Практика' ? 'active' : ''}`}><span className="nav-icon">{['◫', '▤', '⌘', '⌕', '◇'][index]}</span>{label}{label === 'Практика' && <span className="nav-dot" />}</button>
+          )}
         </nav>
         <div className="sidebar-spacer" />
         <div className="runtime-card"><div className="runtime-orb">◉</div><div><strong>{ready ? 'Runner готов' : startupFailed ? 'Ошибка загрузки' : 'Загрузка среды C#'}</strong><small>{isolated ? 'Origin изолирован · .NET 10 · Roslyn' : '.NET 10 · Roslyn · WASM'}</small></div><span className={`status-dot ${ready ? 'online' : ''}`} /></div>
