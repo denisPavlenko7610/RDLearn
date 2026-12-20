@@ -28,6 +28,7 @@ function App() {
   const [result, setResult] = useState<RunnerResult | null>(null);
   const [busy, setBusy] = useState(false);
   const [ready, setReady] = useState(false);
+  const [startupFailed, setStartupFailed] = useState(false);
   const [isolated, setIsolated] = useState(false);
   const frameRef = useRef<HTMLIFrameElement>(null);
   const activeRequest = useRef<string | null>(null);
@@ -74,13 +75,23 @@ function App() {
   useLayoutEffect(() => {
     const handleMessage = (event: MessageEvent<RunnerMessage>) => {
       if (event.source !== frameRef.current?.contentWindow || event.origin !== runnerOrigin || event.data?.channel !== 'rdlearn-runner-v1') return;
-      if (event.data.type === 'ready') { setReady(true); setIsolated(Boolean((event.data as RunnerMessage & { parentStorageBlocked?: boolean }).parentStorageBlocked)); return; }
+      if (event.data.type === 'loading' || event.data.type === 'startup-failure') {
+        setReady(false);
+        setStartupFailed(event.data.type === 'startup-failure');
+        return;
+      }
+      if (event.data.type === 'ready') {
+        setReady(true);
+        setStartupFailed(false);
+        setIsolated(Boolean((event.data as RunnerMessage & { parentStorageBlocked?: boolean }).parentStorageBlocked));
+        return;
+      }
       if (event.data.type === 'result' && event.data.id === activeRequest.current) {
         setResult(event.data as RunnerResult);
         activeRequest.current = null;
         setBusy(false);
       }
-      if (event.data.type === 'failure') {
+      if (event.data.type === 'failure' && activeRequest.current && event.data.id === activeRequest.current) {
         setResult({ id: event.data.id ?? '', status: 'runtime-error', stdout: '', stderr: event.data.message ?? 'Ошибка runner', diagnostics: [], tests: [], durationMs: 0 });
         activeRequest.current = null;
         setBusy(false);
@@ -89,6 +100,11 @@ function App() {
     window.addEventListener('message', handleMessage);
     return () => window.removeEventListener('message', handleMessage);
   }, []);
+
+  const connectRunner = () => {
+    setStartupFailed(false);
+    frameRef.current?.contentWindow?.postMessage({ channel: 'rdlearn-runner-v1', type: 'hello' }, runnerOrigin);
+  };
 
   const start = (action: 'run' | 'check') => {
     if (!ready || busy) return;
@@ -124,7 +140,7 @@ function App() {
           {['Обзор', 'Обучение', 'Практика', 'База знаний', 'Мои проекты'].map((label, index) => <button key={label} disabled={label !== 'Практика'} title={label === 'Практика' ? undefined : 'Раздел в разработке'} className={`nav-item ${label === 'Практика' ? 'active' : ''}`}><span className="nav-icon">{['◫', '▤', '⌘', '⌕', '◇'][index]}</span>{label}{label === 'Практика' && <span className="nav-dot" />}</button>)}
         </nav>
         <div className="sidebar-spacer" />
-        <div className="runtime-card"><div className="runtime-orb">◉</div><div><strong>{ready ? 'Runner готов' : 'Загрузка runtime'}</strong><small>{isolated ? 'Origin изолирован · .NET 10 · Roslyn' : '.NET 10 · Roslyn · WASM'}</small></div><span className={`status-dot ${ready ? 'online' : ''}`} /></div>
+        <div className="runtime-card"><div className="runtime-orb">◉</div><div><strong>{ready ? 'Runner готов' : startupFailed ? 'Ошибка загрузки' : 'Загрузка среды C#'}</strong><small>{isolated ? 'Origin изолирован · .NET 10 · Roslyn' : '.NET 10 · Roslyn · WASM'}</small></div><span className={`status-dot ${ready ? 'online' : ''}`} /></div>
         <button className="nav-item muted" disabled title="Настройки в разработке"><span className="nav-icon">⚙</span>Настройки</button>
         <div className="sidebar-foot">Браузерная лаборатория<br/><span>Код выполняется на вашем устройстве</span></div>
       </aside>
@@ -156,13 +172,18 @@ function App() {
         </section>
 
         <section className="output-panel panel" aria-live="polite"><div className="output-header"><div><span className="terminal-icon">›_</span><strong>Результат</strong></div><span className={`result-state ${result?.status === 'passed' || result?.status === 'success' ? 'success' : ''}`}>{busy ? 'ВЫПОЛНЯЕТСЯ' : result ? result.status.toUpperCase().replace('-', ' ') : 'ОЖИДАНИЕ'}</span></div>
-          {!result && !busy && <div className="output-empty"><span className="prompt">›</span> Нажми «Запустить» или «Проверить», чтобы выполнить код.</div>}
+          {!ready && runnerOrigin && <div className="output-empty">
+            {startupFailed ? <>Не удалось загрузить среду C#.
+              <button className="button-secondary" onClick={connectRunner}>Повторить загрузку</button>
+            </> : 'Загрузка среды C#…'}
+          </div>}
+          {ready && !result && !busy && <div className="output-empty"><span className="prompt">›</span> Нажми «Запустить» или «Проверить», чтобы выполнить код.</div>}
           {busy && <div className="output-empty"><span className="spinner" /> Компиляция Roslyn и запуск в WebAssembly…</div>}
           {result && <div className="result-body">{result.stdout && <pre className="stdout">{result.stdout}</pre>}{result.diagnostics.map((diagnostic, i) => <div className="diagnostic" key={i}><strong>{diagnostic.id}</strong> Строка {diagnostic.line}, столбец {diagnostic.column}: {diagnostic.message}</div>)}{result.tests.map((test) => <div className={`case-result ${test.passed ? 'pass' : 'fail'}`} key={test.name}><span>{test.passed ? '✓' : '×'}</span>{test.name}<code>{test.error ? `ошибка: ${test.error}` : `ожидалось ${test.expected}, получено ${test.actual ?? 'нет результата'}`}</code></div>)}{result.stderr && <pre className="stderr">{result.stderr}</pre>}<div className="duration">{result.durationMs} мс · {result.status}</div></div>}
         </section>
         <footer className="page-footer"><span>RDLearn · браузерная лаборатория</span><span>Код не отправляется на сервер</span></footer>
       </main>
-      {runnerOrigin && <iframe ref={frameRef} className="runner-frame" title="Изолированная среда выполнения C#" src={runnerOrigin} onLoad={() => frameRef.current?.contentWindow?.postMessage({ channel: 'rdlearn-runner-v1', type: 'hello' }, runnerOrigin)} />}
+      {runnerOrigin && <iframe ref={frameRef} className="runner-frame" title="Изолированная среда выполнения C#" src={runnerOrigin} onLoad={connectRunner} />}
     </div>
   );
 }

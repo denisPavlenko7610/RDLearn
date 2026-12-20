@@ -7,11 +7,11 @@ type RunnerTest = ArithmeticTest | ConsoleOutputTest;
 type Request = { id: string; action: 'run' | 'check'; source: string; tests?: RunnerTest[] };
 type Response = { id: string; status: string; stdout: string; stderr: string; diagnostics: { id: string; message: string; line: number; column: number; severity: string }[]; tests: { name: string; passed: boolean; expected: number | string; actual: number | string | null; error?: string }[]; durationMs: number };
 
-let runtime: WasmSharpModule | undefined;
-async function getRuntime() {
-  runtime ??= await WasmSharpModule.initializeAsync({ disableWebWorker: true });
-  return runtime;
-}
+const runtimeReady = WasmSharpModule.initializeAsync({ disableWebWorker: true });
+void runtimeReady.then(
+  () => self.postMessage({ type: 'startup-ready' }),
+  () => self.postMessage({ type: 'startup-failure' }),
+);
 
 function getPosition(source: string, offset: number) {
   const lines = source.slice(0, offset).split('\n');
@@ -23,7 +23,7 @@ self.onmessage = async (event: MessageEvent<Request>) => {
   const start = performance.now();
   const result: Response = { id: request.id, status: 'failed', stdout: '', stderr: '', diagnostics: [], tests: [], durationMs: 0 };
   try {
-    const runtime = await getRuntime();
+    const runtime = await runtimeReady;
     const tests = request.tests ?? [];
     const isConsoleOutputCheck = request.action === 'check' && tests.length > 0 && tests.every((test): test is ConsoleOutputTest => 'expectedStdout' in test);
     const harness = request.action === 'check' && !isConsoleOutputCheck
