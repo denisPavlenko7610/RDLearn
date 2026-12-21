@@ -25,10 +25,10 @@ self.onmessage = async (event: MessageEvent<Request>) => {
   try {
     const runtime = await runtimeReady;
     const tests = request.tests ?? [];
-    const isConsoleOutputCheck = request.action === 'check' && tests.length > 0 && tests.every((test): test is ConsoleOutputTest => 'expectedStdout' in test);
-    const harness = request.action === 'check' && !isConsoleOutputCheck
+    const isConsoleProgram = tests.length > 0 && tests.every((test): test is ConsoleOutputTest => 'expectedStdout' in test);
+    const harness = request.action === 'check' && !isConsoleProgram
       ? `using System;\nvar __cases = new (string Name, int A, int B, int Expected)[] { ${tests.filter((test): test is ArithmeticTest => 'left' in test).map((t) => `(${JSON.stringify(t.name)}, ${t.left}, ${t.right}, ${t.expected})`).join(', ')} };\nforeach (var __case in __cases) { try { var __actual = Solution.Add(__case.A, __case.B); Console.WriteLine($"{__case.Name}|{__actual}"); } catch (Exception __error) { Console.WriteLine($"{__case.Name}|EX:{__error.GetType().Name}:{__error.Message}"); } }\n`
-      : isConsoleOutputCheck ? 'using System;\n'
+      : isConsoleProgram ? 'using System;\n'
       : 'using System;\nConsole.WriteLine("Hello, World!");\ntry { Console.WriteLine($"RDL:RUN:OK:{Solution.Add(19, 23)}"); } catch (Exception __error) { Console.WriteLine($"RDL:RUN:EX:{__error.GetType().Name}:{__error.Message}"); }\n';
     const program = `${harness}${request.source}`;
     const compilation = await runtime.createCompilationAsync(program);
@@ -46,7 +46,7 @@ self.onmessage = async (event: MessageEvent<Request>) => {
         const outputLines = runResult.stdOut.split(/\r?\n/);
         result.stderr = runResult.stdErr.slice(0, 4_096);
         if (request.action === 'check') {
-          if (isConsoleOutputCheck) {
+          if (isConsoleProgram) {
             const normalizeNewlines = (value: string) => value.replace(/\r\n/g, '\n');
             result.stdout = runResult.stdOut.slice(0, 16_384);
             result.tests = tests.map((test) => ({
@@ -64,6 +64,9 @@ self.onmessage = async (event: MessageEvent<Request>) => {
             return { name: test.name, passed: actual === test.expected && !error, expected: test.expected, actual, ...(error ? { error } : {}) };
           });
           result.status = result.tests.every((test) => test.passed) ? 'passed' : 'failed-tests';
+        } else if (isConsoleProgram) {
+          result.status = 'success';
+          result.stdout = runResult.stdOut.slice(0, 16_384);
         } else {
           const failure = outputLines.find((line) => line.startsWith('RDL:RUN:EX:'));
           const success = outputLines.find((line) => line.startsWith('RDL:RUN:OK:'));

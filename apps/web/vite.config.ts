@@ -1,6 +1,7 @@
 import react from '@vitejs/plugin-react';
 import {defineConfig, loadEnv} from 'vite';
 import {cspOrigin, pagesHeaders} from '../../tools/deployment/vite-headers.ts';
+import {lessonPreviewManifest} from '../../tools/content/preview-manifest.ts';
 
 export default defineConfig(({mode}) => {
     const runnerOrigin = cspOrigin(loadEnv(mode, process.cwd()).VITE_RUNNER_ORIGIN, 'VITE_RUNNER_ORIGIN');
@@ -12,7 +13,7 @@ export default defineConfig(({mode}) => {
     };
 
     return {
-        plugins: [react(), pagesHeaders(headers)],
+        plugins: [react(), pagesHeaders(headers), lessonPreviewManifest()],
         server: {
             port: 5173,
             strictPort: true,

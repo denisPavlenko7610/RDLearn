@@ -1,3 +1,5 @@
+using System.Text.Json;
+
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddProblemDetails();
 
@@ -33,7 +35,7 @@ app.Use((context, next) =>
 app.UseWhen(
 	context => context.Request.Path.StartsWithSegments("/api"),
 	api =>
-		api.UseStatusCodePages(status =>
+		api.UseExceptionHandler().UseStatusCodePages(status =>
 			Results.Problem(statusCode: status.HttpContext.Response.StatusCode).ExecuteAsync(status.HttpContext)
 		)
 );
@@ -58,10 +60,43 @@ app.MapGet(
 	)
 );
 
+const string catalogPath = "content/courses.json";
+var courses = app.MapGroup("/api/v1/courses");
+courses.MapGet("", (IWebHostEnvironment environment) => ReadCatalog(environment, catalogPath));
+courses.MapGet("/{id}", async (string id, IWebHostEnvironment environment, CancellationToken cancellationToken) =>
+{
+	var manifest = environment.WebRootFileProvider.GetFileInfo(catalogPath);
+	if (!manifest.Exists)
+	{
+		return Results.Problem(statusCode: 503, title: "Course catalog is unavailable");
+	}
+
+	await using var stream = manifest.CreateReadStream();
+	using var document = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken);
+	foreach (var course in document.RootElement.GetProperty("courses").EnumerateArray())
+	{
+		var courseId = course.GetProperty("id").GetString();
+		if (string.Equals(courseId, id, StringComparison.Ordinal))
+		{
+			return ReadCatalog(environment, $"content/courses/{courseId}.json");
+		}
+	}
+
+	return Results.Problem(statusCode: 404, title: "Course not found");
+});
+
 // API paths and Vite assets keep their HTTP errors instead of receiving the SPA shell.
 app.MapFallbackToFile("{*path:nonfile:regex(^(?!api(?:/|$)|assets(?:/|$)).*$)}", "index.html");
 
 app.Run();
+
+static IResult ReadCatalog(IWebHostEnvironment environment, string path)
+{
+	var file = environment.WebRootFileProvider.GetFileInfo(path);
+	return file.Exists
+		? Results.Stream(file.CreateReadStream(), "application/json")
+		: Results.Problem(statusCode: 503, title: "Course content is unavailable");
+}
 
 internal sealed record ApiHealthResponse(string Status, string Product, string Runtime);
 

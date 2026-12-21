@@ -1,8 +1,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import App from './App';
+import resolveRoute from './App';
 import {AppRouter} from './AppRouter';
-import {CourseCatalog} from './CourseCatalog';
 import {ProgressDatabase} from './infrastructure/progress/database';
 import {ProgressProvider} from './progress-provider';
 import './index.css';
@@ -17,9 +16,3 @@ ReactDOM.createRoot(root).render(
         </ProgressProvider>
     </React.StrictMode>,
 );
-
-function resolveRoute(path: string) {
-    if (path === '/learn') return <CourseCatalog />;
-    if (path === '/' || path === '/practice') return <App />;
-    return null;
-}
