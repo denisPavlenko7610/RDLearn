@@ -6,7 +6,7 @@ export function createDebouncedSave<T>(
     save: (value: T) => void,
     delayMs = 500,
     scheduleTimer: Schedule = (callback, delay) => setTimeout(callback, delay),
-    cancelTimer: Cancel = (handle) => clearTimeout(handle),
+    cancelTimer: Cancel = handle => clearTimeout(handle),
 ): {schedule: (value: T) => () => void} {
     let pending: TimerHandle | undefined;
     return {

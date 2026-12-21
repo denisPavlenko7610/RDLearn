@@ -8,7 +8,7 @@ export interface ExerciseCompletionResult {
 }
 
 const exerciseXp: Record<ExerciseDifficulty, number> = {easy: 10, medium: 20, hard: 40};
-const completionEventType = 'exercise-completed';
+export const EXERCISE_COMPLETION_EVENT_TYPE = 'exercise-completed';
 
 export class CompletionRepository {
     private readonly database: ProgressDatabase;
@@ -29,8 +29,20 @@ export class CompletionRepository {
         const {exerciseProgress, achievementEvents} = this.database;
         return this.database.transaction('rw', exerciseProgress, achievementEvents, async () => {
             const progress: ExerciseProgress | undefined = await exerciseProgress.get(exerciseId);
-            const eventKey: [string, string] = [completionEventType, exerciseId];
-            if (progress?.completedAt !== undefined || await achievementEvents.get(eventKey)) {
+            const eventKey: [string, string] = [EXERCISE_COMPLETION_EVENT_TYPE, exerciseId];
+            const eventAlreadyAwarded = await achievementEvents.get(eventKey);
+            if (progress?.completedAt !== undefined || eventAlreadyAwarded) {
+                const previousCompletedRevision = progress?.completedRevision ?? progress?.contentRevision;
+                if (
+                    progress?.completedAt !== undefined &&
+                    progress.completionSource !== 'manual' &&
+                    previousCompletedRevision !== undefined &&
+                    contentRevision > previousCompletedRevision
+                ) {
+                    progress.contentRevision = Math.max(progress.contentRevision, contentRevision);
+                    progress.completedRevision = contentRevision;
+                    await exerciseProgress.put(progress);
+                }
                 return {newlyCompleted: false, awardedXp: 0};
             }
 
@@ -42,10 +54,11 @@ export class CompletionRepository {
             };
             updatedProgress.contentRevision = Math.max(updatedProgress.contentRevision, contentRevision);
             updatedProgress.completedAt = completedAt;
+            updatedProgress.completedRevision = contentRevision;
             updatedProgress.completionSource = 'checked';
 
             await achievementEvents.add({
-                type: completionEventType,
+                type: EXERCISE_COMPLETION_EVENT_TYPE,
                 objectId: exerciseId,
                 occurredAt: completedAt,
                 xp,

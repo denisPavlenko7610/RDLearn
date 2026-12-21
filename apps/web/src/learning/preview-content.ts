@@ -1,7 +1,18 @@
 import type {ExerciseDifficulty} from '../infrastructure/progress/completion-repository';
+import type {AchievementModule} from '../infrastructure/progress/achievement-repository';
 
-export interface ExerciseLink {id: string; title: string}
-export interface PreviewExercise extends ExerciseLink {
+export type ExerciseLanguage = 'csharp' | 'python' | 'javascript' | 'typescript';
+
+export interface PreviewExerciseLink {
+    id: string;
+    title: string;
+    revision: number;
+    language: ExerciseLanguage;
+    difficulty: ExerciseDifficulty;
+}
+
+export interface PreviewExercise extends PreviewExerciseLink {
+    schemaVersion: 1;
     courseId: string;
     lessonSlug: string;
     revision: number;
@@ -9,27 +20,51 @@ export interface PreviewExercise extends ExerciseLink {
     starterCode: string;
     tests: {id: string; expectedStdout: string}[];
     hints: string[];
-    difficulty: ExerciseDifficulty;
+    solution: string;
+    module: AchievementModule;
 }
-export interface CourseSummary {
+
+export interface LessonPreview {
+    schemaVersion: 1;
+    course: {id: string; title: string};
+    id: string;
+    slug: string;
+    revision: number;
+    title: string;
+    status: string;
+    markdown: string;
+    exercises: PreviewExerciseLink[];
+}
+
+export interface CoursePreview {
     id: string;
     title: string;
     description: string;
     availability: 'available' | 'preview' | 'in-preparation';
 }
-export interface CoursePreview extends CourseSummary {
-    modules: {id: string; title: string; lessons: {id: string; title: string; slug: string; exercises: ExerciseLink[]}[]}[];
+
+export interface CoursePackage extends CoursePreview {
+    schemaVersion: 1;
+    modules: {
+        id: string;
+        title: string;
+        lessons: {id: string; slug: string; title: string; exercises: PreviewExerciseLink[]}[];
+    }[];
 }
-export interface CourseManifest {schemaVersion: 1; courses: CourseSummary[]}
-export interface LessonPreview {
-    course: CourseSummary;
-    id: string;
-    title: string;
-    slug: string;
-    revision: number;
-    status: string;
-    markdown: string;
-    exercises: ExerciseLink[];
+
+export interface CourseManifest {
+    schemaVersion: 1;
+    courses: CoursePreview[];
 }
-export const lessonPath = (course: string, slug: string) => '/learn/' + course + '/' + slug;
-export const exercisePath = (exercise: ExerciseLink) => '/practice/' + exercise.id;
+export interface PracticeManifest {
+    schemaVersion: 1;
+    exercises: PreviewExerciseLink[];
+}
+
+export function lessonPath(courseId: string, slug: string): string {
+    return '/learn/' + courseId + '/' + slug;
+}
+
+export function exercisePath(exercise: PreviewExerciseLink): string {
+    return '/practice/' + exercise.id;
+}

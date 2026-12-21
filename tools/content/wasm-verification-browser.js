@@ -5,7 +5,7 @@ const worker = new Worker(workerUrl, { type: 'module' });
 const results = [];
 window.__rdlearnReport = { state: 'running', results };
 
-function runCheck(id, source, tests, variant) {
+function runRequest(id, action, source, tests, variant, stdin = '') {
   return new Promise((resolve, reject) => {
     const requestId = `cf-wasm-${id}-${variant}`;
     const timeout = setTimeout(() => reject(new Error(`WASM request timed out: ${id}`)), 90_000);
@@ -24,11 +24,16 @@ function runCheck(id, source, tests, variant) {
     worker.addEventListener('error', onError, { once: true });
     worker.postMessage({
       id: requestId,
-      action: 'check',
+      action,
       source,
+      stdin,
       tests,
     });
   });
+}
+
+function runCheck(id, source, tests, variant, stdin = '') {
+  return runRequest(id, 'check', source, tests, variant, stdin);
 }
 
 function runExercise(exercise, source, variant) {
@@ -72,6 +77,103 @@ try {
     status: boundaryResponse.status,
     tests: boundaryResponse.tests,
     passed: boundaryResponse.status === 'passed' && boundaryResponse.tests.length === boundaryTests.length && boundaryResponse.tests.every((test) => test.passed),
+  };
+  const expectedStdinOutput = 'first\n\nlast\n';
+  const stdinResponse = await runCheck(
+    'stdin-lines',
+    'Console.WriteLine(Console.ReadLine()); Console.WriteLine(Console.ReadLine()); Console.WriteLine(Console.ReadLine());',
+    [{ name: 'stdin', expectedStdout: expectedStdinOutput }],
+    'stdin',
+    'first\r\n\r\nlast\r\n',
+  );
+  window.__rdlearnReport.stdin = {
+    status: stdinResponse.status,
+    stdout: stdinResponse.stdout,
+    stderr: stdinResponse.stderr,
+    diagnostics: stdinResponse.diagnostics,
+    tests: stdinResponse.tests,
+    passed: stdinResponse.status === 'passed' && stdinResponse.tests?.length === 1 && stdinResponse.tests[0].passed,
+  };
+  const repeatedRunSource = 'public static class Solution { private static int _runCount; public static int Add(int left, int right) { _runCount++; Console.WriteLine(_runCount); return left + right; } }';
+  const firstRepeatedRun = await runRequest('repeat-run-first', 'run', repeatedRunSource, [], 'first');
+  const secondRepeatedRun = await runRequest('repeat-run-second', 'run', repeatedRunSource, [], 'second');
+  const expectedRepeatedRunOutput = 'Hello, World!\n1\n42\n';
+  window.__rdlearnReport.repeatedRun = {
+    first: { id: firstRepeatedRun.id, status: firstRepeatedRun.status, stdout: firstRepeatedRun.stdout },
+    second: { id: secondRepeatedRun.id, status: secondRepeatedRun.status, stdout: secondRepeatedRun.stdout },
+    passed: firstRepeatedRun.id !== secondRepeatedRun.id
+      && [firstRepeatedRun, secondRepeatedRun].every((response) => response.status === 'success'
+        && response.stdout === expectedRepeatedRunOutput
+        && response.stderr === ''
+        && response.diagnostics.length === 0),
+  };
+  const outputCapResponse = await runRequest(
+    'output-cap',
+    'run',
+    "public static class Solution { static Solution() { Console.WriteLine(new string('x', 20000)); } public static int Add(int left, int right) => left + right; }",
+    [],
+    'output-cap',
+  );
+  const stderrCapResponse = await runRequest(
+    'stderr-cap',
+    'run',
+    "public static class Solution { public static int Add(int left, int right) { throw new Exception(new string('e', 6000)); } }",
+    [],
+    'stderr-cap',
+  );
+  const streamSource =
+    'Console.WriteLine("stdout-channel"); Console.Error.WriteLine("stderr-channel"); public static class Solution { public static int Add(int left, int right) => left + right; }';
+  const streamResponse = await runRequest(
+    'stream-separation',
+    'run',
+    streamSource,
+    [],
+    'stream-separation',
+  );
+  const streamCheckResponse = await runCheck(
+    'stream-separation-check',
+    streamSource,
+    [{ name: 'stdout', expectedStdout: 'stdout-channel\n' }],
+    'stream-check',
+  );
+  window.__rdlearnReport.streamSeparation = {
+    run: {status: streamResponse.status, stdout: streamResponse.stdout, stderr: streamResponse.stderr},
+    check: {status: streamCheckResponse.status, stdout: streamCheckResponse.stdout, stderr: streamCheckResponse.stderr},
+    diagnostics: [...streamResponse.diagnostics, ...streamCheckResponse.diagnostics],
+    passed: streamResponse.status === 'success'
+      && streamResponse.stdout === 'Hello, World!\n42\nstdout-channel\n'
+      && streamResponse.stderr === 'stderr-channel\n'
+      && streamCheckResponse.status === 'passed'
+      && streamCheckResponse.stdout === 'stdout-channel\n'
+      && streamCheckResponse.stderr === 'stderr-channel\n'
+      && streamResponse.diagnostics.length === 0
+      && streamCheckResponse.diagnostics.length === 0,
+  };
+  const diagnosticSource = 'public static class Solution\n{\n    public static int Add(int left, int right) => left + missingValue;\n}';
+  const diagnosticResponse = await runRequest('compile-diagnostic-position', 'run', diagnosticSource, [], 'diagnostic');
+  const diagnosticLine = diagnosticSource.split('\n')[2];
+  const diagnosticColumn = diagnosticLine.indexOf('missingValue') + 1;
+  window.__rdlearnReport.diagnosticPosition = {
+    status: diagnosticResponse.status,
+    diagnostics: diagnosticResponse.diagnostics,
+    expected: {line: 3, column: diagnosticColumn},
+    passed: diagnosticResponse.status === 'compile-error'
+      && diagnosticResponse.diagnostics.some(diagnostic => diagnostic.id === 'CS0103'
+        && diagnostic.line === 3
+        && diagnostic.column === diagnosticColumn),
+  };
+  window.__rdlearnReport.outputCap = {
+    status: outputCapResponse.status,
+    stdoutLength: outputCapResponse.stdout.length,
+    stderrStatus: stderrCapResponse.status,
+    stderrLength: stderrCapResponse.stderr.length,
+    diagnostics: outputCapResponse.diagnostics,
+    passed: outputCapResponse.status === 'success'
+      && outputCapResponse.stdout.length <= 16384
+      && outputCapResponse.stdout.includes('[output truncated]')
+      && stderrCapResponse.status === 'runtime-error'
+      && stderrCapResponse.stderr.length <= 4096
+      && stderrCapResponse.stderr.endsWith('[output truncated]'),
   };
   window.__rdlearnReport.state = 'complete';
   status.textContent = `Complete: ${results.filter((result) => result.passed).length} / ${results.length}`;

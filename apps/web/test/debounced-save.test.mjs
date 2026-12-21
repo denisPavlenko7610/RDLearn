@@ -7,7 +7,7 @@ test('debounces rapid edits and saves only the last value after the quiet period
     const saved = [];
     let nextHandle = 1;
     const debounced = createDebouncedSave(
-        (value) => saved.push(value),
+        value => saved.push(value),
         500,
         (callback, delayMs) => {
             assert.equal(delayMs, 500);
@@ -15,7 +15,7 @@ test('debounces rapid edits and saves only the last value after the quiet period
             timers.set(handle, callback);
             return handle;
         },
-        (handle) => timers.delete(handle),
+        handle => timers.delete(handle),
     );
 
     debounced.schedule('a');

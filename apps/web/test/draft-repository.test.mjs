@@ -4,7 +4,7 @@ import 'fake-indexeddb/auto';
 import {ProgressDatabase} from '../src/infrastructure/progress/database.ts';
 import {DraftRepository} from '../src/infrastructure/progress/draft-repository.ts';
 
-test('restores the latest saved code by exercise ID after reopening the database', async (t) => {
+test('restores the latest saved code by exercise ID after reopening the database', async t => {
     const database = new ProgressDatabase(`rdlearn-draft-${crypto.randomUUID()}`);
     const reopened = new ProgressDatabase(database.name);
     t.after(async () => {
@@ -23,12 +23,15 @@ test('restores the latest saved code by exercise ID after reopening the database
 
     const restoredDrafts = new DraftRepository(reopened);
     assert.deepEqual(await restoredDrafts.get(exerciseId), {
-        exerciseId, contentRevision: 2, source: 'return 42;', updatedAt: 2000,
+        exerciseId,
+        contentRevision: 2,
+        source: 'return 42;',
+        updatedAt: 2000,
     });
     assert.equal(await restoredDrafts.get('cs-ex-002'), undefined);
 });
 
-test('deletes only the requested exercise draft', async (t) => {
+test('deletes only the requested exercise draft', async t => {
     const database = new ProgressDatabase(`rdlearn-draft-delete-${crypto.randomUUID()}`);
     t.after(() => database.delete());
     const drafts = new DraftRepository(database);
@@ -39,6 +42,9 @@ test('deletes only the requested exercise draft', async (t) => {
 
     assert.equal(await drafts.get('cs-ex-001'), undefined);
     assert.deepEqual(await drafts.get('cs-ex-002'), {
-        exerciseId: 'cs-ex-002', contentRevision: 1, source: 'return 2;', updatedAt: 1000,
+        exerciseId: 'cs-ex-002',
+        contentRevision: 1,
+        source: 'return 2;',
+        updatedAt: 1000,
     });
 });

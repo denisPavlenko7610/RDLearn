@@ -18,6 +18,7 @@ export interface ExerciseProgress {
     attempts: number;
     solutionViewed: boolean;
     completedAt?: number;
+    completedRevision?: number;
     completionSource?: 'checked' | 'manual';
     bestResult?: ExerciseTestResult;
 }
@@ -38,17 +39,34 @@ export interface Draft {
     updatedAt: number;
 }
 
-interface Bookmark {
-    targetType: 'lesson' | 'exercise' | 'article';
+export type BookmarkTargetType = 'lesson' | 'exercise' | 'article';
+
+export interface Bookmark {
+    targetType: BookmarkTargetType;
     targetId: string;
     createdAt: number;
 }
 
-interface AchievementEvent {
+export interface AchievementEvent {
     type: string;
     objectId: string;
     occurredAt: number;
     xp?: number;
+}
+
+export interface ProgressExport {
+    schemaVersion: 1;
+    exportedAt: string;
+    records: {
+        lessonProgress: LessonProgress[];
+        exerciseProgress: ExerciseProgress[];
+        exerciseAttempts: ExerciseAttempt[];
+        drafts: Draft[];
+        bookmarks: Bookmark[];
+        settings: KeyValueRecord[];
+        achievementEvents: AchievementEvent[];
+        metadata: KeyValueRecord[];
+    };
 }
 
 interface KeyValueRecord {

@@ -1,0 +1,157 @@
+import {useEffect, useRef} from 'react';
+import EditorWorker from 'monaco-editor/editor/editor.worker.js?worker';
+import * as monaco from 'monaco-editor/editor/editor.api.js';
+import 'monaco-editor/languages/definitions/csharp/register.js';
+import 'monaco-editor/min/vs/editor/editor.main.css';
+import type {EditorFontSize} from '../learning/editor-font-size';
+import {shouldRejectEditorValue} from '../learning/editor-limits';
+import {revealDiagnostic, type DiagnosticPosition} from '../learning/editor-navigation';
+import {messages} from '../locales/index.ts';
+
+type CodeEditorProps = {
+    value: string;
+    disabled: boolean;
+    theme: 'dark' | 'light';
+    fontSize: EditorFontSize;
+    diagnosticNavigation: DiagnosticPosition | null;
+    onChange: (value: string) => void;
+};
+
+globalThis.MonacoEnvironment = {
+    getWorker: () => new EditorWorker(),
+};
+
+monaco.editor.defineTheme('rdlearn-dark', {
+    base: 'vs-dark',
+    inherit: true,
+    rules: [],
+    colors: {
+        'editor.background': '#111925',
+        'editor.foreground': '#c9d6e8',
+        'editorLineNumber.foreground': '#556177',
+        'editorCursor.foreground': '#54c7df',
+        'editor.selectionBackground': '#264f78',
+    },
+});
+
+monaco.editor.defineTheme('rdlearn-light', {
+    base: 'vs',
+    inherit: true,
+    rules: [],
+    colors: {
+        'editor.background': '#ffffff',
+        'editor.foreground': '#1e293b',
+        'editorLineNumber.foreground': '#64748b',
+        'editorCursor.foreground': '#0e7490',
+        'editor.selectionBackground': '#bfdbfe',
+    },
+});
+
+function CodeEditor({value, disabled, theme, fontSize, diagnosticNavigation, onChange}: CodeEditorProps) {
+    const hostRef = useRef<HTMLDivElement>(null);
+    const editorRef = useRef<monaco.editor.IStandaloneCodeEditor | null>(null);
+    const acceptedValueRef = useRef(value);
+    const onChangeRef = useRef(onChange);
+    const editorOptionsRef = useRef({value, disabled, theme, fontSize});
+    const suppressChangeRef = useRef(false);
+
+    useEffect(() => {
+        onChangeRef.current = onChange;
+        editorOptionsRef.current = {value, disabled, theme, fontSize};
+    }, [disabled, fontSize, onChange, theme, value]);
+
+    useEffect(() => {
+        if (!hostRef.current) return;
+
+        const options = editorOptionsRef.current;
+        const editor = monaco.editor.create(hostRef.current, {
+            value: options.value,
+            language: 'csharp',
+            theme: options.theme === 'light' ? 'rdlearn-light' : 'rdlearn-dark',
+            ariaLabel: messages.editor.ariaLabel,
+            automaticLayout: true,
+            minimap: {enabled: false},
+            lineNumbers: 'on',
+            readOnly: options.disabled,
+            fontFamily: "'DM Mono', monospace",
+            fontSize: options.fontSize,
+            lineHeight: 25,
+            tabSize: 4,
+            insertSpaces: true,
+            scrollBeyondLastLine: false,
+            wordWrap: 'off',
+            padding: {top: 14, bottom: 14},
+        });
+        editorRef.current = editor;
+
+        const changeListener = editor.onDidChangeModelContent(() => {
+            if (suppressChangeRef.current) return;
+
+            const nextValue = editor.getValue();
+            if (shouldRejectEditorValue(nextValue, acceptedValueRef.current)) {
+                const model = editor.getModel();
+                const selection = editor.getSelection();
+                const selectionOffsets =
+                    model && selection
+                        ? [
+                              model.getOffsetAt(selection.getStartPosition()),
+                              model.getOffsetAt(selection.getEndPosition()),
+                          ]
+                        : undefined;
+                const acceptedValue = acceptedValueRef.current;
+                suppressChangeRef.current = true;
+                editor.setValue(acceptedValue);
+                const restoredModel = editor.getModel();
+                if (restoredModel && selectionOffsets) {
+                    const start = restoredModel.getPositionAt(Math.min(selectionOffsets[0], acceptedValue.length));
+                    const end = restoredModel.getPositionAt(Math.min(selectionOffsets[1], acceptedValue.length));
+                    editor.setSelection(
+                        new monaco.Selection(start.lineNumber, start.column, end.lineNumber, end.column),
+                    );
+                }
+                suppressChangeRef.current = false;
+                return;
+            }
+
+            acceptedValueRef.current = nextValue;
+            onChangeRef.current(nextValue);
+        });
+
+        return () => {
+            changeListener.dispose();
+            editor.dispose();
+            editorRef.current = null;
+        };
+    }, []);
+
+    useEffect(() => {
+        const editor = editorRef.current;
+        if (!editor || editor.getValue() === value) return;
+
+        acceptedValueRef.current = value;
+        suppressChangeRef.current = true;
+        editor.setValue(value);
+        suppressChangeRef.current = false;
+    }, [value]);
+
+    useEffect(() => {
+        editorRef.current?.updateOptions({readOnly: disabled});
+    }, [disabled]);
+
+    useEffect(() => {
+        editorRef.current?.updateOptions({fontSize});
+    }, [fontSize]);
+
+    useEffect(() => {
+        monaco.editor.setTheme(theme === 'light' ? 'rdlearn-light' : 'rdlearn-dark');
+    }, [theme]);
+
+    useEffect(() => {
+        const editor = editorRef.current;
+        if (diagnosticNavigation && editor) revealDiagnostic(editor, diagnosticNavigation);
+    }, [diagnosticNavigation]);
+
+    return <div className="code-editor" ref={hostRef} />;
+}
+
+export default CodeEditor;

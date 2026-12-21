@@ -1,0 +1,103 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://rdlearn.local/schemas/project-v1.json",
+  "title": "RDLearn project manifest v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "id", "slug", "locale", "revision", "status", "title", "goal", "prerequisites", "starterFiles", "requirements", "optionalTasks", "rubric", "solution", "platforms", "links"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "id": { "$ref": "#/$defs/id" },
+    "slug": { "$ref": "#/$defs/id" },
+    "locale": { "$ref": "#/$defs/locale" },
+    "revision": { "type": "integer", "minimum": 1 },
+    "status": { "enum": ["draft", "review", "published", "archived"] },
+    "title": { "$ref": "#/$defs/nonEmpty" },
+    "goal": { "$ref": "#/$defs/nonEmpty" },
+    "prerequisites": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/id" },
+      "uniqueItems": true
+    },
+    "starterFiles": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/starterFile" },
+      "uniqueItems": true
+    },
+    "requirements": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/nonEmpty" }
+    },
+    "optionalTasks": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/nonEmpty" }
+    },
+    "rubric": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/rubricCriterion" }
+    },
+    "solution": { "$ref": "#/$defs/nonEmpty" },
+    "platforms": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "#/$defs/id" },
+      "additionalProperties": { "$ref": "#/$defs/platform" }
+    },
+    "links": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/link" },
+      "uniqueItems": true
+    }
+  },
+  "$defs": {
+    "nonEmpty": { "type": "string", "minLength": 1 },
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+    "locale": { "type": "string", "pattern": "^[a-z]{2}(?:-[A-Z]{2})?$" },
+    "starterFile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "content"],
+      "properties": {
+        "path": { "type": "string", "minLength": 1, "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))[^\\\\]+$" },
+        "content": { "type": "string" }
+      }
+    },
+    "rubricCriterion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "description", "weight", "evaluation"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "description": { "$ref": "#/$defs/nonEmpty" },
+        "weight": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "evaluation": { "enum": ["automated", "self-check"] }
+      }
+    },
+    "platform": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["environment", "browserLimitations"],
+      "properties": {
+        "environment": { "$ref": "#/$defs/nonEmpty" },
+        "browserLimitations": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/nonEmpty" },
+          "uniqueItems": true
+        }
+      }
+    },
+    "link": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "label", "url"],
+      "properties": {
+        "kind": { "enum": ["repository", "demo", "documentation", "download", "other"] },
+        "label": { "$ref": "#/$defs/nonEmpty" },
+        "url": { "type": "string", "pattern": "^https?://[^\\s]+$" }
+      }
+    }
+  }
+}

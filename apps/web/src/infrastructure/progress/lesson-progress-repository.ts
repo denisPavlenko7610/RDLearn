@@ -27,7 +27,7 @@ export class LessonProgressRepository {
     ): Promise<LessonProgress> {
         const {lessonProgress} = this.database;
         return this.database.transaction('rw', lessonProgress, async () => {
-            const progress = await lessonProgress.get(lessonId) ?? {
+            const progress = (await lessonProgress.get(lessonId)) ?? {
                 lessonId,
                 contentRevision,
                 lastOpenedAt: timestamp,

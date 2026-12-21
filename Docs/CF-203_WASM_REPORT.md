@@ -1,6 +1,6 @@
 # CF-203 — C# эталоны в браузерном WASM runner
 
-Проверено: 2026-12-19T16:21:11.006Z. Microsoft Edge headless загрузил production preview runner; задания отправлены в собранный runtime Worker через контракт Check. stdout сравнивался с эталоном CF-202 (.NET 10); нормализованы только CRLF/LF.
+Проверено: 2026-12-21T07:42:55.557Z. Microsoft Edge headless загрузил production preview runner; задания отправлены в собранный runtime Worker через контракт Check. stdout сравнивался с эталоном CF-202 (.NET 10); нормализованы только CRLF/LF.
 
 | ID | Результат | Статус runner | Ожидалось | Получено |
 |---|---|---|---|---|
@@ -8,7 +8,7 @@
 | cs-ex-002 | PASS | passed | `ONLINE\nSYSTEM OK\n` | `ONLINE\nSYSTEM OK\n` |
 | cs-ex-003 | PASS | passed | `75\n` | `75\n` |
 | cs-ex-004 | PASS | passed | `35\n` | `35\n` |
-| cs-ex-005 | PASS | passed | `A7\n80\n` | `A7\n80\n` |
+| cs-ex-005 | PASS | passed | `A7\n80\nTrue\n` | `A7\n80\nTrue\n` |
 | cs-ex-006 | PASS | passed | `2.5\n` | `2.5\n` |
 | cs-ex-007 | PASS | passed | `65\n` | `65\n` |
 | cs-ex-008 | PASS | passed | `3\n` | `3\n` |

@@ -37,6 +37,19 @@ npm run dev
 
 `npm run dev` поднимает три процесса: ASP.NET Core API (`127.0.0.1:5180`), React/Vite (`127.0.0.1:5173`) и runner
 (`127.0.0.1:5174`). Vite проксирует `/api` к ASP.NET. API health endpoint: `http://127.0.0.1:5180/api/v1/health`.
+Локальный API предоставляет `GET /api/v1/health`, `GET /api/v1/courses`, `GET /api/v1/courses/{id}` и
+OpenAPI-контракт по `/openapi/v1.json`.
+
+ASP.NET Core не требуется для работы web-клиента: списки и материалы загружаются из статических файлов `/content/`,
+а запуск C# выполняется отдельным runner в браузере. Чтобы работать без API, запусти web и runner в двух терминалах:
+
+```powershell
+npm run dev:web
+npm run dev:runner
+```
+
+Web откроется на `http://127.0.0.1:5173`, runner — на `http://127.0.0.1:5174`. В этом режиме API-маршруты недоступны;
+для полного локального сценария с API используй `npm run dev`.
 
 Команды для сборки и проверки production-версии на отдельных origin приведены
 в [инструкции по размещению](Docs/17_DEPLOYMENT.md#локальная-проверка-production).

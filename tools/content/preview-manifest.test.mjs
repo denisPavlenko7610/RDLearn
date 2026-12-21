@@ -1,0 +1,239 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import {
+  generateAssets,
+  generateSeoFiles,
+  generateStaticPages,
+  lessonPreviewManifest,
+} from "./preview-manifest.ts";
+
+const pageTemplate =
+  '<!doctype html><html><head><title>RDLearn</title><meta name="description" content="Обучение программированию"></head><body><div id="root"></div></body></html>';
+
+function parseAsset(assets, path) {
+  const content = assets.get(path);
+  assert.ok(content, `Expected generated asset ${path}`);
+  return JSON.parse(content);
+}
+
+test("publishes small course and exercise indexes separately from route content", () => {
+  const assets = generateAssets();
+  const courseIndex = parseAsset(assets, "content/courses.json");
+  const exerciseIndex = parseAsset(assets, "content/exercises.json");
+  const course = parseAsset(assets, "content/courses/csharp-basic.json");
+  const lesson = parseAsset(
+    assets,
+    "content/lessons/csharp-basic/cs-lesson-001.json",
+  );
+
+  assert.deepEqual(Object.keys(courseIndex.courses[0]).sort(), [
+    "availability",
+    "description",
+    "id",
+    "title",
+  ]);
+  assert.deepEqual(Object.keys(exerciseIndex.exercises[0]).sort(), [
+    "difficulty",
+    "id",
+    "language",
+    "revision",
+    "title",
+  ]);
+  assert.equal(course.schemaVersion, 1);
+  assert.equal(course.modules[0].lessons[0].slug, "cs-lesson-001");
+  assert.equal("markdown" in course, false);
+  assert.equal("starterCode" in course, false);
+  assert.equal("tests" in course, false);
+  assert.match(lesson.markdown, /READY/);
+  assert.equal(exerciseIndex.exercises.length, 2);
+
+  for (const exercise of exerciseIndex.exercises) {
+    const content = parseAsset(assets, `content/exercises/${exercise.id}.json`);
+    assert.equal(exercise.revision, content.revision);
+    assert.equal(content.module.id, course.modules[0].id);
+    assert.deepEqual(
+      content.module.exercises.map(({ id, revision }) => ({ id, revision })),
+      course.modules[0].lessons[0].exercises.map(({ id, revision }) => ({
+        id,
+        revision,
+      })),
+    );
+    assert.ok(content.statement);
+    assert.ok(content.starterCode);
+    assert.ok(content.tests.length > 0);
+  }
+});
+
+test("publishes a searchable text-and-tags index without embedding exercise code", () => {
+  const assets = generateAssets();
+  const searchIndex = parseAsset(assets, "content/search-index.json");
+  const items = new Map(
+    searchIndex.items.map((item) => [`${item.type}:${item.id}`, item]),
+  );
+
+  assert.equal(searchIndex.schemaVersion, 1);
+  assert.equal(searchIndex.items.length, 4);
+  assert.equal(items.get("course:csharp-basic").title, "C# с нуля");
+  assert.equal(items.get("course:csharp-basic").url, "/learn/csharp-basic");
+
+  const lesson = items.get("lesson:cs-lesson-001");
+  assert.equal(lesson.url, "/learn/csharp-basic/cs-lesson-001");
+  assert.ok(lesson.text.includes("Console.WriteLine"));
+  assert.deepEqual(lesson.tags, ["csharp"]);
+
+  const exercise = items.get("exercise:cs-ex-001");
+  assert.equal(exercise.url, "/practice/cs-ex-001");
+  assert.ok(exercise.text.includes("READY"));
+  assert.deepEqual(exercise.tags, ["csharp"]);
+  assert.equal(exercise.language, "csharp");
+  assert.equal(exercise.revision, 2);
+
+  const serializedIndex = JSON.stringify(searchIndex);
+  assert.doesNotMatch(
+    serializedIndex,
+    /starterCode|solution|Console\.WriteLine\("READY"\)/,
+  );
+});
+
+test("pre-renders educational text for published course, lesson, and exercise routes", () => {
+  const pages = generateStaticPages(pageTemplate);
+
+  const coursePage = pages.get("learn/csharp-basic/index.html");
+  assert.ok(coursePage);
+  assert.match(coursePage, /C# с нуля/);
+  assert.match(coursePage, /Первый вывод/);
+
+  const lessonPage = pages.get("learn/csharp-basic/cs-lesson-001/index.html");
+  assert.ok(lessonPage);
+  assert.match(lessonPage, /Console\.WriteLine/);
+
+  const exercisePage = pages.get("practice/cs-ex-001/index.html");
+  assert.ok(exercisePage);
+  assert.match(exercisePage, /READY/);
+  assert.doesNotMatch(exercisePage, /solution|starterCode|expectedStdout/i);
+  assert.match(exercisePage, /<div id="root"><main/);
+});
+
+test("adds unique page titles and descriptions to every published route", () => {
+  const pages = generateStaticPages(
+    '<html><head><title>web</title><meta name="description" content="Default description"></head><body><div id="root"></div></body></html>',
+  );
+  const metadata = [...pages.values()].map((page) => {
+    const title = page.match(/<title>(.*?)<\/title>/)?.[1];
+    const description = page.match(
+      /<meta name="description" content="(.*?)"\s*\/?\s*>/,
+    )?.[1];
+
+    assert.ok(title);
+    assert.ok(description);
+    assert.ok(description.length <= 160);
+    return { title, description };
+  });
+
+  assert.equal(new Set(metadata.map(({ title }) => title)).size, pages.size);
+  assert.equal(
+    new Set(metadata.map(({ description }) => description)).size,
+    pages.size,
+  );
+});
+
+test("generates a sitemap and robots.txt for the public site origin", () => {
+  const pages = generateStaticPages(pageTemplate);
+  const seoFiles = generateSeoFiles(pages, "https://rdlearn.example");
+  const sitemap = seoFiles.get("sitemap.xml");
+  const robots = seoFiles.get("robots.txt");
+
+  assert.ok(sitemap);
+  assert.ok(robots);
+  const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(
+    ([, url]) => url,
+  );
+  assert.equal(urls.length, pages.size + 1);
+  assert.equal(new Set(urls).size, urls.length);
+  assert.ok(urls.includes("https://rdlearn.example/"));
+  assert.ok(urls.includes("https://rdlearn.example/learn"));
+  assert.ok(urls.includes("https://rdlearn.example/learn/csharp-basic"));
+  assert.ok(
+    urls.includes("https://rdlearn.example/learn/csharp-basic/cs-lesson-001"),
+  );
+  assert.ok(urls.includes("https://rdlearn.example/practice"));
+  assert.ok(urls.includes("https://rdlearn.example/practice/cs-ex-001"));
+  assert.doesNotMatch(sitemap, /index\.html/);
+  assert.match(robots, /^User-agent: \*\nAllow: \/$/m);
+  assert.match(robots, /Disallow: \/api\//);
+  assert.match(robots, /Disallow: \/progress/);
+  assert.match(robots, /Sitemap: https:\/\/rdlearn\.example\/sitemap\.xml/);
+});
+
+test("rejects a site URL that is not an HTTPS origin", () => {
+  const pages = generateStaticPages(pageTemplate);
+
+  assert.throws(() => generateSeoFiles(pages, "http://rdlearn.example"));
+  assert.throws(() => generateSeoFiles(pages, "https://rdlearn.example/path"));
+});
+
+test("escapes authored markup in pre-rendered educational text", () => {
+  const assets = generateAssets();
+  const lessonPath = "content/lessons/csharp-basic/cs-lesson-001.json";
+  const lesson = parseAsset(assets, lessonPath);
+  assets.set(
+    lessonPath,
+    JSON.stringify({ ...lesson, markdown: "<script>alert(1)</script>" }),
+  );
+  const pages = generateStaticPages(pageTemplate, assets);
+  const lessonPage = pages.get("learn/csharp-basic/cs-lesson-001/index.html");
+
+  assert.ok(lessonPage);
+  assert.match(lessonPage, /&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
+  assert.doesNotMatch(lessonPage, /<script>alert\(1\)<\/script>/);
+  assert.match(
+    lessonPage,
+    /<meta name="description" content="[^\"]*&lt;script&gt;alert\(1\)&lt;\/script&gt;/,
+  );
+});
+
+test("emits pre-rendered routes as Vite build assets", () => {
+  const emitted = [];
+  const plugin = lessonPreviewManifest("https://rdlearn.example");
+  const template =
+    '<html><head><title>RDLearn</title><meta name="description" content="Обучение программированию"></head><body><div id="root"></div><script src="/assets/app.js"></script></body></html>';
+
+  assert.equal(plugin.generateBundle.order, "post");
+  plugin.generateBundle.handler.call(
+    { emitFile: (asset) => emitted.push(asset) },
+    {},
+    {
+      "index.html": {
+        type: "asset",
+        fileName: "index.html",
+        source: template,
+      },
+    },
+  );
+
+  const pages = new Map(
+    emitted.map((asset) => [asset.fileName, asset.source.toString()]),
+  );
+  assert.match(
+    pages.get("learn/csharp-basic/cs-lesson-001/index.html"),
+    /Console\.WriteLine/,
+  );
+  assert.match(pages.get("practice/cs-ex-001/index.html"), /READY/);
+  assert.match(
+    pages.get("learn/csharp-basic/cs-lesson-001/index.html"),
+    /src="\/assets\/app\.js"/,
+  );
+  assert.match(
+    pages.get("learn/csharp-basic/cs-lesson-001/index.html"),
+    /<title>Первый вывод — урок курса C# с нуля \| RDLearn<\/title>/,
+  );
+  assert.match(
+    pages.get("learn/csharp-basic/cs-lesson-001/index.html"),
+    /<meta name="description" content="Урок «Первый вывод»/,
+  );
+  assert.match(pages.get("sitemap.xml"), /https:\/\/rdlearn\.example\/learn/);
+  assert.match(
+    pages.get("robots.txt"),
+    /Sitemap: https:\/\/rdlearn\.example\/sitemap\.xml/,
+  );
+});

@@ -1,0 +1,252 @@
+import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
+import {cp, mkdtemp, mkdir, readFile, rm, writeFile} from 'node:fs/promises';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {test} from 'node:test';
+
+const repositoryRoot = fileURLToPath(new URL('../..', import.meta.url));
+const validatorPath = path.join(repositoryRoot, 'tools', 'content', 'validate.mjs');
+
+async function withCourseFixture(run) {
+  const fixtureRoot = await mkdtemp(path.join(repositoryRoot, '.content-validate-test-'));
+  try {
+    const contentRoot = path.join(fixtureRoot, 'content');
+    await mkdir(contentRoot, {recursive: true});
+    await cp(path.join(repositoryRoot, 'content', 'schemas'), path.join(contentRoot, 'schemas'), {recursive: true});
+    await cp(path.join(repositoryRoot, 'content', 'courses', 'csharp', 'basic'),
+      path.join(contentRoot, 'courses', 'csharp', 'basic'), {recursive: true});
+    await cp(path.join(repositoryRoot, 'content', 'tracks'), path.join(contentRoot, 'tracks'), {recursive: true});
+    await run(fixtureRoot);
+  } finally {
+    await rm(fixtureRoot, {recursive: true, force: true});
+  }
+}
+
+function runValidator(cwd) {
+  return spawnSync(process.execPath, [validatorPath], {cwd, encoding: 'utf8'});
+}
+
+test('validates the course package successfully', async () => {
+  await withCourseFixture((fixtureRoot) => {
+    const result = runValidator(fixtureRoot);
+    assert.equal(result.status, 0, result.error?.message ?? result.stderr);
+    assert.match(result.stdout, /Validated content v1:/);
+  });
+});
+
+test('returns a failing exit code for malformed content JSON', async () => {
+  await withCourseFixture(async (fixtureRoot) => {
+    const exercisePath = path.join(fixtureRoot, 'content', 'courses', 'csharp', 'basic',
+      'cs-lesson-001', 'cs-ex-001.json');
+    await writeFile(exercisePath, '{ invalid json', 'utf8');
+
+    const result = runValidator(fixtureRoot);
+    assert.equal(result.status, 1, result.error?.message ?? result.stdout);
+    assert.match(result.stderr, /Content validation failed/);
+    assert.match(result.stderr, /invalid JSON/);
+  });
+});
+
+test('rejects a track manifest without courses', async () => {
+  await withCourseFixture(async (fixtureRoot) => {
+    const trackPath = path.join(fixtureRoot, 'content', 'tracks', 'csharp-beginner.json');
+    await writeFile(trackPath, JSON.stringify({
+      schemaVersion: 1,
+      id: 'csharp-beginner',
+      locale: 'ru',
+      title: 'C# с нуля',
+      courseIds: [],
+    }), 'utf8');
+
+    const result = runValidator(fixtureRoot);
+    assert.equal(result.status, 1, result.error?.message ?? result.stdout);
+    assert.match(result.stderr, /Content validation failed/);
+  });
+});
+
+test('rejects a track manifest that references an unknown course', async () => {
+  await withCourseFixture(async (fixtureRoot) => {
+    const trackPath = path.join(fixtureRoot, 'content', 'tracks', 'csharp-beginner.json');
+    await writeFile(trackPath, JSON.stringify({
+      schemaVersion: 1,
+      id: 'csharp-beginner',
+      locale: 'ru',
+      title: 'C# с нуля',
+      courseIds: ['missing-course'],
+    }), 'utf8');
+
+    const result = runValidator(fixtureRoot);
+    assert.equal(result.status, 1, result.error?.message ?? result.stdout);
+    assert.match(result.stderr, /track csharp-beginner references unknown course missing-course/);
+  });
+});
+
+test('rejects duplicate track IDs', async () => {
+  await withCourseFixture(async (fixtureRoot) => {
+    const duplicatePath = path.join(fixtureRoot, 'content', 'tracks', 'duplicate.json');
+    await writeFile(duplicatePath, JSON.stringify({
+      schemaVersion: 1,
+      id: 'csharp-beginner',
+      locale: 'ru',
+      title: 'Другой трек',
+      courseIds: ['csharp-basic'],
+    }), 'utf8');
+
+    const result = runValidator(fixtureRoot);
+    assert.equal(result.status, 1, result.error?.message ?? result.stdout);
+    assert.match(result.stderr, /duplicate track id: csharp-beginner/);
+  });
+});
+
+test('rejects duplicate module IDs', async () => {
+  await withCourseFixture(async (fixtureRoot) => {
+    const coursePath = path.join(fixtureRoot, 'content', 'courses', 'csharp', 'basic', 'course.json');
+    const course = JSON.parse(await readFile(coursePath, 'utf8'));
+    course.modules[1].id = course.modules[0].id;
+    await writeFile(coursePath, JSON.stringify(course), 'utf8');
+
+    const result = runValidator(fixtureRoot);
+    assert.equal(result.status, 1, result.error?.message ?? result.stdout);
+    assert.match(result.stderr, /duplicate module id: awakening/);
+  });
+});
+
+test('rejects duplicate lesson IDs', async () => {
+  await withCourseFixture(async (fixtureRoot) => {
+    const lessonRoot = path.join(fixtureRoot, 'content', 'courses', 'csharp', 'basic');
+    const firstPath = path.join(lessonRoot, 'cs-lesson-001', 'lesson.json');
+    const secondPath = path.join(lessonRoot, 'cs-lesson-002', 'lesson.json');
+    const firstLesson = JSON.parse(await readFile(firstPath, 'utf8'));
+    const secondLesson = JSON.parse(await readFile(secondPath, 'utf8'));
+    secondLesson.id = firstLesson.id;
+    await writeFile(secondPath, JSON.stringify(secondLesson), 'utf8');
+
+    const result = runValidator(fixtureRoot);
+    assert.equal(result.status, 1, result.error?.message ?? result.stdout);
+    assert.match(result.stderr, /duplicate lesson id: cs-lesson-001/);
+  });
+});
+
+test('rejects duplicate lesson slugs within the same locale', async () => {
+  await withCourseFixture(async (fixtureRoot) => {
+    const lessonRoot = path.join(fixtureRoot, 'content', 'courses', 'csharp', 'basic');
+    const firstPath = path.join(lessonRoot, 'cs-lesson-001', 'lesson.json');
+    const secondPath = path.join(lessonRoot, 'cs-lesson-002', 'lesson.json');
+    const firstLesson = JSON.parse(await readFile(firstPath, 'utf8'));
+    const secondLesson = JSON.parse(await readFile(secondPath, 'utf8'));
+    secondLesson.slug = firstLesson.slug;
+    await writeFile(secondPath, JSON.stringify(secondLesson), 'utf8');
+
+    const result = runValidator(fixtureRoot);
+    assert.equal(result.status, 1, result.error?.message ?? result.stdout);
+    assert.match(result.stderr, new RegExp(`duplicate lesson slug: ${firstLesson.locale}:${firstLesson.slug}`));
+  });
+});
+
+test('rejects duplicate exercise IDs', async () => {
+  await withCourseFixture(async (fixtureRoot) => {
+    const exerciseRoot = path.join(fixtureRoot, 'content', 'courses', 'csharp', 'basic', 'cs-lesson-001');
+    const firstPath = path.join(exerciseRoot, 'cs-ex-001.json');
+    const secondPath = path.join(exerciseRoot, 'cs-ex-002.json');
+    const firstExercise = JSON.parse(await readFile(firstPath, 'utf8'));
+    const secondExercise = JSON.parse(await readFile(secondPath, 'utf8'));
+    secondExercise.id = firstExercise.id;
+    await writeFile(secondPath, JSON.stringify(secondExercise), 'utf8');
+
+    const result = runValidator(fixtureRoot);
+    assert.equal(result.status, 1, result.error?.message ?? result.stdout);
+    assert.match(result.stderr, /duplicate exercise id: cs-ex-001/);
+  });
+});
+
+test('rejects a course module that references a missing lesson', async () => {
+  await withCourseFixture(async (fixtureRoot) => {
+    const coursePath = path.join(fixtureRoot, 'content', 'courses', 'csharp', 'basic', 'course.json');
+    const course = JSON.parse(await readFile(coursePath, 'utf8'));
+    course.modules[0].lessonIds.push('missing-lesson');
+    await writeFile(coursePath, JSON.stringify(course), 'utf8');
+
+    const result = runValidator(fixtureRoot);
+    assert.equal(result.status, 1, result.error?.message ?? result.stdout);
+    assert.match(result.stderr, /module awakening references missing lesson missing-lesson/);
+  });
+});
+
+test('rejects a lesson that references a missing exercise', async () => {
+  await withCourseFixture(async (fixtureRoot) => {
+    const lessonPath = path.join(fixtureRoot, 'content', 'courses', 'csharp', 'basic', 'cs-lesson-001', 'lesson.json');
+    const lesson = JSON.parse(await readFile(lessonPath, 'utf8'));
+    lesson.exerciseIds.push('missing-exercise');
+    await writeFile(lessonPath, JSON.stringify(lesson), 'utf8');
+
+    const result = runValidator(fixtureRoot);
+    assert.equal(result.status, 1, result.error?.message ?? result.stdout);
+    assert.match(result.stderr, /cs-lesson-001 references missing exercise missing-exercise/);
+  });
+});
+
+test('rejects a lesson that references a missing prerequisite', async () => {
+  await withCourseFixture(async (fixtureRoot) => {
+    const lessonPath = path.join(fixtureRoot, 'content', 'courses', 'csharp', 'basic', 'cs-lesson-002', 'lesson.json');
+    const lesson = JSON.parse(await readFile(lessonPath, 'utf8'));
+    lesson.prerequisites = ['missing-prerequisite'];
+    await writeFile(lessonPath, JSON.stringify(lesson), 'utf8');
+
+    const result = runValidator(fixtureRoot);
+    assert.equal(result.status, 1, result.error?.message ?? result.stdout);
+    assert.match(result.stderr, /cs-lesson-002 references missing prerequisite missing-prerequisite/);
+  });
+});
+
+test('rejects cyclic lesson prerequisites', async () => {
+  await withCourseFixture(async (fixtureRoot) => {
+    const lessonPath = path.join(fixtureRoot, 'content', 'courses', 'csharp', 'basic', 'cs-lesson-001', 'lesson.json');
+    const lesson = JSON.parse(await readFile(lessonPath, 'utf8'));
+    lesson.prerequisites = ['cs-lesson-002'];
+    await writeFile(lessonPath, JSON.stringify(lesson), 'utf8');
+
+    const result = runValidator(fixtureRoot);
+    assert.equal(result.status, 1, result.error?.message ?? result.stdout);
+    assert.match(result.stderr, /prerequisite cycle includes cs-lesson-001/);
+  });
+});
+
+test('rejects a lesson that references an unknown course', async () => {
+  await withCourseFixture(async (fixtureRoot) => {
+    const lessonPath = path.join(fixtureRoot, 'content', 'courses', 'csharp', 'basic', 'cs-lesson-001', 'lesson.json');
+    const lesson = JSON.parse(await readFile(lessonPath, 'utf8'));
+    lesson.courseId = 'missing-course';
+    await writeFile(lessonPath, JSON.stringify(lesson), 'utf8');
+
+    const result = runValidator(fixtureRoot);
+    assert.equal(result.status, 1, result.error?.message ?? result.stdout);
+    assert.match(result.stderr, /cs-lesson-001 references unknown course missing-course/);
+  });
+});
+
+test('rejects a lesson assigned to a different module than its course listing', async () => {
+  await withCourseFixture(async (fixtureRoot) => {
+    const lessonPath = path.join(fixtureRoot, 'content', 'courses', 'csharp', 'basic', 'cs-lesson-001', 'lesson.json');
+    const lesson = JSON.parse(await readFile(lessonPath, 'utf8'));
+    lesson.moduleId = 'missing-module';
+    await writeFile(lessonPath, JSON.stringify(lesson), 'utf8');
+
+    const result = runValidator(fixtureRoot);
+    assert.equal(result.status, 1, result.error?.message ?? result.stdout);
+    assert.match(result.stderr, /cs-lesson-001 declares module missing-module, expected awakening/);
+  });
+});
+
+test('rejects an exercise that is not assigned to a lesson', async () => {
+  await withCourseFixture(async (fixtureRoot) => {
+    const lessonPath = path.join(fixtureRoot, 'content', 'courses', 'csharp', 'basic', 'cs-lesson-001', 'lesson.json');
+    const lesson = JSON.parse(await readFile(lessonPath, 'utf8'));
+    lesson.exerciseIds = lesson.exerciseIds.filter((id) => id !== 'cs-ex-001');
+    await writeFile(lessonPath, JSON.stringify(lesson), 'utf8');
+
+    const result = runValidator(fixtureRoot);
+    assert.equal(result.status, 1, result.error?.message ?? result.stdout);
+    assert.match(result.stderr, /cs-ex-001 must belong to exactly one lesson \(found 0\)/);
+  });
+});

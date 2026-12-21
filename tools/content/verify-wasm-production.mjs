@@ -170,13 +170,27 @@ try {
   const deadline = Date.now() + 300_000;
   let results;
   let boundaryReport;
+  let stdinReport;
+  let repeatedRunReport;
+  let outputCapReport;
+  let streamSeparationReport;
+  let diagnosticPositionReport;
   while (Date.now() < deadline) {
     const evaluation = await pageConnection.command('Runtime.evaluate', {
       expression: 'window.__rdlearnReport',
       returnByValue: true,
     });
     const reportState = evaluation.result?.value;
-    if (reportState?.state === 'complete') { results = reportState.results; boundaryReport = reportState.boundaries; break; }
+    if (reportState?.state === 'complete') {
+      results = reportState.results;
+      boundaryReport = reportState.boundaries;
+      stdinReport = reportState.stdin;
+      repeatedRunReport = reportState.repeatedRun;
+      outputCapReport = reportState.outputCap;
+      streamSeparationReport = reportState.streamSeparation;
+      diagnosticPositionReport = reportState.diagnosticPosition;
+      break;
+    }
     if (reportState?.state === 'error') throw new Error(reportState.error);
     if (browserProcess.exitCode !== null && browserProcess.exitCode !== 0) throw new Error('Edge exited: ' + browserOutput);
     await new Promise((resolve) => setTimeout(resolve, 500));
@@ -186,6 +200,11 @@ try {
   const positiveFailures = results.filter((result) => !result.passed);
   const negativeFailures = results.filter((result) => !result.negativeRejected);
   const boundariesPassed = boundaryReport?.passed === true;
+  const stdinPassed = stdinReport?.passed === true;
+  const repeatedRunPassed = repeatedRunReport?.passed === true;
+  const outputCapPassed = outputCapReport?.passed === true;
+  const streamSeparationPassed = streamSeparationReport?.passed === true;
+  const diagnosticPositionPassed = diagnosticPositionReport?.passed === true;
   for (const result of results) {
     const positive = result.passed ? 'reference PASS' : 'reference FAIL';
     const negative = result.negativeRejected ? 'negative REJECTED' : 'negative ACCEPTED';
@@ -195,6 +214,15 @@ try {
   console.log('CF-203: ' + (results.length - positiveFailures.length) + '/' + exercises.length + ' WASM reference solutions passed.');
   console.log('CF-204: ' + (results.length - negativeFailures.length) + '/' + exercises.length + ' intentionally wrong solutions rejected.');
   console.log('CF-205: ' + (boundaryReport?.tests?.filter((test) => test.passed).length ?? 0) + '/' + (boundaryReport?.tests?.length ?? 0) + ' integer boundary tests passed.');
+  console.log('CF-079: ' + (stdinPassed ? 'PASS' : 'FAIL') + ' — ' + JSON.stringify(stdinReport ?? null));
+  console.log('CF-095: ' + (repeatedRunPassed ? 'PASS' : 'FAIL') + ' — repeated runs in one Worker reset static state.');
+  if (!repeatedRunPassed) console.error('CF-095 diagnostics: ' + JSON.stringify(repeatedRunReport ?? null));
+  console.log('CF-086: ' + (outputCapPassed ? 'PASS' : 'FAIL') + ' — status ' + (outputCapReport?.status ?? 'n/a') + ', stdout ' + (outputCapReport?.stdoutLength ?? 'n/a') + '/16384 chars, stderr ' + (outputCapReport?.stderrLength ?? 'n/a') + '/4096 chars.');
+  if (!outputCapPassed) console.error('CF-086 diagnostics: ' + JSON.stringify(outputCapReport?.diagnostics ?? []));
+  console.log('CF-080: ' + (streamSeparationPassed ? 'PASS' : 'FAIL') + ' — Run and Check preserve separate stdout/stderr channels.');
+  if (!streamSeparationPassed) console.error('CF-080 diagnostics: ' + JSON.stringify(streamSeparationReport ?? null));
+  console.log('CF-081: ' + (diagnosticPositionPassed ? 'PASS' : 'FAIL') + ' — compile diagnostics point to their source line and column.');
+  if (!diagnosticPositionPassed) console.error('CF-081 diagnostics: ' + JSON.stringify(diagnosticPositionReport ?? null));
   const tick = String.fromCharCode(96);
   const escapeCell = (value) => String(value ?? '').replaceAll(tick, '\\' + tick).replaceAll('|', '\\|').replaceAll('\n', '\\n');
   const wasmReport = [
@@ -223,8 +251,10 @@ try {
     '',
     'Повторить: `npm run content:verify-wasm`.',
   ].join('\n');
-  await writeFile(path.join(root, 'Docs', 'CF-203_WASM_REPORT.md'), wasmReport, 'utf8');
-  await writeFile(path.join(root, 'Docs', 'CF-204_NEGATIVE_REPORT.md'), negativeReport, 'utf8');
+  if (process.env.RDLEARN_SKIP_WASM_REPORTS !== '1') {
+    await writeFile(path.join(root, 'Docs', 'CF-203_WASM_REPORT.md'), wasmReport, 'utf8');
+    await writeFile(path.join(root, 'Docs', 'CF-204_NEGATIVE_REPORT.md'), negativeReport, 'utf8');
+  }
   const boundaryMarkdown = [
     '# CF-205 — Граничные тесты Add',
     '',
@@ -238,8 +268,10 @@ try {
     '',
     'Пустые значения для `Add(int, int)` неприменимы: контракт принимает только два `int`.',
   ].join('\n');
-  await writeFile(path.join(root, 'Docs', 'CF-205_BOUNDARIES_REPORT.md'), boundaryMarkdown, 'utf8');
-  if (results.length !== 40 || positiveFailures.length > 0 || negativeFailures.length > 0 || !boundariesPassed || boundaryReport.tests.length !== 3) process.exitCode = 1;
+  if (process.env.RDLEARN_SKIP_WASM_REPORTS !== '1') {
+    await writeFile(path.join(root, 'Docs', 'CF-205_BOUNDARIES_REPORT.md'), boundaryMarkdown, 'utf8');
+  }
+  if (results.length !== 40 || positiveFailures.length > 0 || negativeFailures.length > 0 || !boundariesPassed || boundaryReport.tests.length !== 3 || !stdinPassed || !repeatedRunPassed || !outputCapPassed || !streamSeparationPassed || !diagnosticPositionPassed) process.exitCode = 1;
 } catch (error) {
   console.error(error instanceof Error ? error.stack : String(error));
   process.exitCode = 1;

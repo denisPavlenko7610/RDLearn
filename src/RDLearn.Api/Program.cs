@@ -1,7 +1,10 @@
-using System.Text.Json;
+using RDLearn.Api.Courses;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddProblemDetails();
+builder.Services.AddOpenApi();
+builder.Services.AddSingleton<ICourseContentSource, WebRootCourseContentSource>();
+builder.Services.AddScoped<ICourseCatalog, CourseCatalog>();
 
 string? runnerOrigin = builder.Configuration["VITE_RUNNER_ORIGIN"];
 if (!string.IsNullOrEmpty(runnerOrigin) &&
@@ -49,6 +52,8 @@ app.UseWhen(
 	}
 );
 
+app.MapOpenApi();
+
 app.MapGet(
 	"/api/v1/health",
 	() => TypedResults.Ok(
@@ -60,42 +65,42 @@ app.MapGet(
 	)
 );
 
-const string catalogPath = "content/courses.json";
 var courses = app.MapGroup("/api/v1/courses");
-courses.MapGet("", (IWebHostEnvironment environment) => ReadCatalog(environment, catalogPath));
-courses.MapGet("/{id}", async (string id, IWebHostEnvironment environment, CancellationToken cancellationToken) =>
-{
-	var manifest = environment.WebRootFileProvider.GetFileInfo(catalogPath);
-	if (!manifest.Exists)
-	{
-		return Results.Problem(statusCode: 503, title: "Course catalog is unavailable");
-	}
+courses.MapGet(
+	"",
+	async (ICourseCatalog catalog, CancellationToken cancellationToken) =>
+		MapContentResult(await catalog.GetCatalogAsync(cancellationToken))
+);
 
-	await using var stream = manifest.CreateReadStream();
-	using var document = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken);
-	foreach (var course in document.RootElement.GetProperty("courses").EnumerateArray())
-	{
-		var courseId = course.GetProperty("id").GetString();
-		if (string.Equals(courseId, id, StringComparison.Ordinal))
-		{
-			return ReadCatalog(environment, $"content/courses/{courseId}.json");
-		}
-	}
-
-	return Results.Problem(statusCode: 404, title: "Course not found");
-});
+courses.MapGet(
+	"/{id}",
+	async (string id, ICourseCatalog catalog, CancellationToken cancellationToken) =>
+		MapContentResult(await catalog.GetCoursePackageAsync(id, cancellationToken))
+);
 
 // API paths and Vite assets keep their HTTP errors instead of receiving the SPA shell.
 app.MapFallbackToFile("{*path:nonfile:regex(^(?!api(?:/|$)|assets(?:/|$)).*$)}", "index.html");
 
 app.Run();
 
-static IResult ReadCatalog(IWebHostEnvironment environment, string path)
+static IResult MapContentResult(CourseContentResult result)
 {
-	var file = environment.WebRootFileProvider.GetFileInfo(path);
-	return file.Exists
-		? Results.Stream(file.CreateReadStream(), "application/json")
-		: Results.Problem(statusCode: 503, title: "Course content is unavailable");
+	if (result.Content is not null)
+	{
+		return Results.Stream(result.Content, "application/json");
+	}
+
+	var (statusCode, title) = result.Error switch
+	{
+		CourseContentError.CatalogUnavailable =>
+			(StatusCodes.Status503ServiceUnavailable, "Course catalog is unavailable"),
+		CourseContentError.CourseNotFound => (StatusCodes.Status404NotFound, "Course not found"),
+		CourseContentError.PackageUnavailable =>
+			(StatusCodes.Status503ServiceUnavailable, "Course package is unavailable"),
+		_ => throw new InvalidOperationException("Course content result has no content or error.")
+	};
+
+	return Results.Problem(statusCode: statusCode, title: title);
 }
 
 internal sealed record ApiHealthResponse(string Status, string Product, string Runtime);

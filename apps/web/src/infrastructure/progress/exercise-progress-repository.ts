@@ -24,12 +24,13 @@ export class ExerciseProgressRepository {
 
             validateTestResult(status, testResult);
 
-            const progress: ExerciseProgress = await exerciseProgress.get(exerciseId) ?? {
+            const progress: ExerciseProgress = (await exerciseProgress.get(exerciseId)) ?? {
                 exerciseId,
                 contentRevision,
                 attempts: 0,
                 solutionViewed: false,
             };
+            preserveCompletionRevision(progress);
             progress.contentRevision = Math.max(progress.contentRevision, contentRevision);
             progress.attempts += 1;
 
@@ -47,6 +48,29 @@ export class ExerciseProgressRepository {
             await exerciseProgress.put(progress);
         });
     }
+
+    async markSolutionViewed(exerciseId: string, contentRevision: number): Promise<ExerciseProgress> {
+        const {exerciseProgress} = this.database;
+        return this.database.transaction('rw', exerciseProgress, async () => {
+            const progress: ExerciseProgress = (await exerciseProgress.get(exerciseId)) ?? {
+                exerciseId,
+                contentRevision,
+                attempts: 0,
+                solutionViewed: false,
+            };
+            preserveCompletionRevision(progress);
+            progress.contentRevision = Math.max(progress.contentRevision, contentRevision);
+            progress.solutionViewed = true;
+            await exerciseProgress.put(progress);
+            return progress;
+        });
+    }
+}
+
+function preserveCompletionRevision(progress: ExerciseProgress): void {
+    if (progress.completedAt !== undefined && progress.completedRevision === undefined) {
+        progress.completedRevision = progress.contentRevision;
+    }
 }
 
 function validateTestResult(status: ExerciseAttempt['status'], result: ExerciseTestResult | undefined): void {
@@ -56,8 +80,13 @@ function validateTestResult(status: ExerciseAttempt['status'], result: ExerciseT
     }
     if (result) {
         const {passedTests, totalTests} = result;
-        if (!Number.isSafeInteger(totalTests) || totalTests < 1 ||
-            !Number.isSafeInteger(passedTests) || passedTests < 0 || passedTests > totalTests) {
+        if (
+            !Number.isSafeInteger(totalTests) ||
+            totalTests < 1 ||
+            !Number.isSafeInteger(passedTests) ||
+            passedTests < 0 ||
+            passedTests > totalTests
+        ) {
             throw new RangeError('Invalid attempt test counts.');
         }
         if ((status === 'passed') !== (passedTests === totalTests)) {

@@ -1,3 +1,8 @@
 /// <reference types="vite/client" />
-interface ImportMetaEnv { readonly VITE_RUNNER_ORIGIN?: string; readonly VITE_APP_ORIGIN?: string }
-interface ImportMeta { readonly env: ImportMetaEnv }
+interface ImportMetaEnv {
+    readonly VITE_RUNNER_ORIGIN?: string;
+    readonly VITE_APP_ORIGIN?: string;
+}
+interface ImportMeta {
+    readonly env: ImportMetaEnv;
+}

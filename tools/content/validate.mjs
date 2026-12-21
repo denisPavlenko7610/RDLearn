@@ -5,23 +5,27 @@ import Ajv from 'ajv';
 const root = process.cwd();
 const contentRoot = path.join(root, 'content', 'courses', 'csharp', 'basic');
 const schemaRoot = path.join(root, 'content', 'schemas');
+const tracksRoot = path.join(root, 'content', 'tracks');
 const ajv = new Ajv({ allErrors: true, strict: true });
 const schemas = {
   course: JSON.parse(await readFile(path.join(schemaRoot, 'course.schema.json'), 'utf8')),
   lesson: JSON.parse(await readFile(path.join(schemaRoot, 'lesson.schema.json'), 'utf8')),
   exercise: JSON.parse(await readFile(path.join(schemaRoot, 'exercise.schema.json'), 'utf8')),
+  track: JSON.parse(await readFile(path.join(schemaRoot, 'track.schema.json'), 'utf8')),
 };
 const validators = Object.fromEntries(Object.entries(schemas).map(([name, schema]) => [name, ajv.compile(schema)]));
 const course = JSON.parse(await readFile(path.join(contentRoot, 'course.json'), 'utf8'));
 const errors = [];
 const lessons = [];
 const exercises = [];
+const tracks = [];
 
 function validate(kind, value, file) {
-  if (validators[kind](value)) return;
+  if (validators[kind](value)) return true;
   for (const issue of validators[kind].errors ?? []) {
     errors.push(`${path.relative(root, file)} ${issue.instancePath || '/'} ${issue.message}`);
   }
+  return false;
 }
 
 async function walk(directory) {
@@ -54,6 +58,21 @@ async function walk(directory) {
 
 validate('course', course, path.join(contentRoot, 'course.json'));
 await walk(contentRoot);
+
+const trackEntries = await readdir(tracksRoot, { withFileTypes: true }).catch(() => []);
+const trackFiles = trackEntries.filter((entry) => entry.isFile() && entry.name.endsWith('.json'));
+if (trackFiles.length === 0) errors.push('content/tracks must contain at least one Track manifest');
+for (const entry of trackFiles) {
+  const fullPath = path.join(tracksRoot, entry.name);
+  let value;
+  try {
+    value = JSON.parse(await readFile(fullPath, 'utf8'));
+  } catch (error) {
+    errors.push(`${path.relative(root, fullPath)} invalid JSON: ${error.message}`);
+    continue;
+  }
+  if (validate('track', value, fullPath)) tracks.push({ value, file: fullPath });
+}
 
 const lessonById = new Map();
 const exerciseById = new Map();
@@ -100,6 +119,14 @@ for (const exercise of exercises) {
   const owners = lessons.filter((lesson) => lesson.value.exerciseIds.includes(exercise.value.id));
   if (owners.length !== 1) errors.push(`${exercise.value.id} must belong to exactly one lesson (found ${owners.length})`);
 }
+const trackById = new Map();
+for (const track of tracks) {
+  if (trackById.has(track.value.id)) errors.push(`duplicate track id: ${track.value.id}`);
+  trackById.set(track.value.id, track);
+  for (const courseId of track.value.courseIds) {
+    if (courseId !== course.id) errors.push(`track ${track.value.id} references unknown course ${courseId}`);
+  }
+}
 
 const visiting = new Set();
 const visited = new Set();
@@ -121,5 +148,5 @@ if (errors.length) {
   for (const error of errors) console.error(`- ${error}`);
   process.exitCode = 1;
 } else {
-  console.log(`Validated course v1: 1 course, ${lessons.length} lessons, ${exercises.length} exercises; all references and body files resolve.`);
+  console.log(`Validated content v1: ${tracks.length} tracks, 1 course, ${lessons.length} lessons, ${exercises.length} exercises; all references and body files resolve.`);
 }
