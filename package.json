@@ -14,7 +14,7 @@
     "dev": "concurrently -k -n web,runner,api -c blue,magenta,green \"npm:dev:web\" \"npm:dev:runner\" \"npm:dev:api\"",
     "dev:web": "npm --workspace apps/web run dev -- --host 127.0.0.1",
     "dev:runner": "npm --workspace apps/runner run dev -- --host 127.0.0.1",
-    "dev:api": "dotnet run --project src/RDLearn.Api/RDLearn.Api.csproj -- --urls http://127.0.0.1:5180",
+    "dev:api": "node tools/content/write-dev-content.mjs && dotnet run --project src/RDLearn.Api/RDLearn.Api.csproj -- --urls http://127.0.0.1:5180 --webroot obj/dev-webroot",
     "build": "npm run build --workspace apps/runner && npm run build --workspace apps/web",
     "preview:web": "npm --workspace apps/web run preview -- --host 127.0.0.1",
     "preview:runner": "npm --workspace apps/runner run preview -- --host 127.0.0.1",

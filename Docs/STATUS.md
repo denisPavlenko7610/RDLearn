@@ -1880,3 +1880,14 @@ Pages.
   HTTP 200; ошибок страницы и failed requests не было.
 - Проверен опубликованный профиль Render + Pages; отдельная публикация `apps/web/dist` как автономного статического сайта,
   полный набор Run/Check/Stop, экспорт/импорт и откат не проверялись. Полный release smoke и rollback остаются в CF-165/166.
+## Контент API в `npm run dev`
+
+2026-12-22, **выполнено**. `/api/v1/courses` и `/api/v1/exercises` отвечали 503 без web-сборки. Теперь `dev:api`
+генерирует JSON тем же `preview-manifest.ts` в `src/RDLearn.Api/obj/dev-webroot` и использует его как web root;
+`publish:api` и Dockerfile не менялись. Playwright запускает API обычным `dev:api`, без предварительной сборки.
+
+Проверено на Windows с убранным `apps/web/dist`: `npm run dev` — 200 для каталогов, курса и задания `cs-ex-001`
+напрямую и через Vite proxy; `npm run publish:api` прошёл; E2E в Edge — 8/8. Firefox, WebKit, Docker-сборка и CI
+не запускались.
+
+Ограничение: JSON создаётся при старте API, после правки `content/` перезапусти `npm run dev`.

@@ -97,7 +97,8 @@ test("learner completes the first C# exercise in the browser runtime", async ({
   await expect(editor).toBeVisible();
   await editor.click();
   await page.keyboard.press("Control+A");
-  await page.keyboard.type('Console.WriteLine("READY");');
+  // insertText skips Monaco's suggestions, which can rewrite typed code.
+  await page.keyboard.insertText('Console.WriteLine("READY");');
   await checkButton.click();
 
   await expect(page.locator(".result-state")).toHaveText("ПРОВЕРКА ПРОЙДЕНА");
@@ -263,6 +264,10 @@ test("runner startup failure offers a retry that restores the runtime", async ({
   const runnerOrigin = "http://127.0.0.1:5174";
   await page.goto("/practice/cs-ex-001");
   await expect(page.locator("iframe.runner-frame")).toBeAttached();
+  // A late "ready" would clear the simulated failure, so let startup finish first.
+  await expect(page.getByRole("button", { name: /Проверить/ })).toBeEnabled({
+    timeout: 180_000,
+  });
   await page.evaluate((origin) => {
     const frame = document.querySelector("iframe.runner-frame");
     const event = new MessageEvent("message", {
