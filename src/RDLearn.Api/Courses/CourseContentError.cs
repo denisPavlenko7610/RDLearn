@@ -4,5 +4,8 @@ public enum CourseContentError
 {
 	CatalogUnavailable,
 	CourseNotFound,
-	PackageUnavailable
+	PackageUnavailable,
+	LessonNotFound,
+	ExerciseCatalogUnavailable,
+	ExerciseNotFound
 }

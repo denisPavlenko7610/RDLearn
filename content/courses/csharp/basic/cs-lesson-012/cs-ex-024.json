@@ -2,22 +2,23 @@
   "schemaVersion": 1,
   "id": "cs-ex-024",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Фильтр",
-  "statement": "Добавь положительные числа в новый список и выведи его элементы.",
-  "starterCode": "int[] values = { -2, 0, 4, 7 };",
+  "title": "Фильтрация положительных чисел",
+  "statement": "Для каждого массива создай отдельный List<int>, добавь в него только значения строго больше нуля. Для каждого списка выведи сначала Count, затем его элементы по одному на строку; обрабатывай массивы по порядку. Второй массив не содержит положительных значений, поэтому его список должен остаться пустым.",
+  "starterCode": "int[] values = { -2, 0, 4, 7 };\nint[] noPositiveValues = { -3, 0 };\n// Создай для каждого массива отдельный список и выведи Count и его элементы.",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "4\n7\n"
+      "expectedStdout": "2\n4\n7\n0\n"
     }
   ],
   "hints": [
-    "Перечитай пример урока и определи необходимые операции.",
-    "Проверь вывод через Console.WriteLine."
+    "Для каждого исходного массива создай новый List<int>, чтобы результаты не смешивались.",
+    "Обойди значения через foreach и добавляй в список только те, для которых value > 0.",
+    "Выведи Count, затем элементы результата; у второго списка Count будет 0, а цикл вывода не напечатает элементов."
   ],
-  "solution": "int[] values = { -2, 0, 4, 7 };\nvar result = new System.Collections.Generic.List<int>();\nforeach (int v in values) if (v > 0) result.Add(v);\nforeach (int v in result) Console.WriteLine(v);",
+  "solution": "int[] values = { -2, 0, 4, 7 };\nint[] noPositiveValues = { -3, 0 };\nvar positiveValues = new System.Collections.Generic.List<int>();\nforeach (int value in values)\n{\n    if (value > 0) positiveValues.Add(value);\n}\nConsole.WriteLine(positiveValues.Count);\nforeach (int value in positiveValues)\n{\n    Console.WriteLine(value);\n}\nvar noPositiveResult = new System.Collections.Generic.List<int>();\nforeach (int value in noPositiveValues)\n{\n    if (value > 0) noPositiveResult.Add(value);\n}\nConsole.WriteLine(noPositiveResult.Count);\nforeach (int value in noPositiveResult)\n{\n    Console.WriteLine(value);\n}",
   "difficulty": "medium"
 }

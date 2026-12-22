@@ -8,6 +8,15 @@ public sealed class WebRootCourseContentSource(IWebHostEnvironment environment) 
 	public ValueTask<Stream?> OpenCoursePackageAsync(string courseId, CancellationToken cancellationToken) =>
 		ValueTask.FromResult(OpenFile($"content/courses/{courseId}.json"));
 
+	public ValueTask<Stream?> OpenLessonAsync(string courseId, string lessonId, CancellationToken cancellationToken) =>
+		ValueTask.FromResult(OpenFile($"content/lessons/{courseId}/{lessonId}.json"));
+
+	public ValueTask<Stream?> OpenExerciseCatalogAsync(CancellationToken cancellationToken) =>
+		ValueTask.FromResult(OpenFile("content/exercises.json"));
+
+	public ValueTask<Stream?> OpenExerciseAsync(string exerciseId, CancellationToken cancellationToken) =>
+		ValueTask.FromResult(OpenFile($"content/exercises/{exerciseId}.json"));
+
 	private Stream? OpenFile(string path)
 	{
 		var file = environment.WebRootFileProvider.GetFileInfo(path);

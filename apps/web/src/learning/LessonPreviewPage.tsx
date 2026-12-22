@@ -4,12 +4,16 @@ import {messages} from '../locales/index.ts';
 import {LessonProgressRepository} from '../infrastructure/progress/lesson-progress-repository';
 import {getProgressStorageErrorMessage} from '../infrastructure/progress/storage-error';
 import {BookmarkToggle} from './BookmarkToggle';
+import {LessonTableOfContents} from './LessonTableOfContents';
 import {exercisePath, type LessonPreview} from './preview-content';
 import {SafeMarkdown} from './SafeMarkdown';
+import {getVisibleLessonMarkdown} from './LessonBody';
+import {readStoryEnabled} from './story-mode';
 
 export function LessonPreviewPage({content}: {content: LessonPreview}) {
     const database = useProgressDatabase();
     const [progressError, setProgressError] = useState<string | null>(null);
+    const [storyEnabled, setStoryEnabled] = useState(true);
     useEffect(() => {
         let active = true;
         void new LessonProgressRepository(database).recordOpened(content.id, content.revision).catch(error => {
@@ -21,6 +25,10 @@ export function LessonPreviewPage({content}: {content: LessonPreview}) {
             active = false;
         };
     }, [database, content.id, content.revision]);
+    useEffect(() => {
+        setStoryEnabled(readStoryEnabled());
+    }, []);
+    const markdown = getVisibleLessonMarkdown(content.markdown, storyEnabled, messages.settings.storySectionHeading);
 
     return (
         <main className="lesson-preview">
@@ -31,8 +39,9 @@ export function LessonPreviewPage({content}: {content: LessonPreview}) {
             {progressError && <p role="alert">{progressError}</p>}
             {content.status === 'draft' && <p>{messages.lesson.preview}</p>}
             <BookmarkToggle targetType="lesson" targetId={content.id} />
+            <LessonTableOfContents markdown={markdown} />
             <article>
-                <SafeMarkdown>{content.markdown}</SafeMarkdown>
+                <SafeMarkdown>{markdown}</SafeMarkdown>
             </article>
             <h2>{messages.lesson.exercises}</h2>
             <ul>

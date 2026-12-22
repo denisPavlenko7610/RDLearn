@@ -1,0 +1,40 @@
+import { defineConfig } from "@playwright/test";
+
+const primaryBrowserProject =
+  process.platform === "win32"
+    ? {
+        name: "edge",
+        use: { browserName: "chromium" as const, channel: "msedge" },
+      }
+    : { name: "chromium", use: { browserName: "chromium" as const } };
+
+export default defineConfig({
+  testDir: "./e2e",
+  fullyParallel: false,
+  reporter: "list",
+  timeout: 240_000,
+  expect: { timeout: 120_000 },
+  projects: [
+    primaryBrowserProject,
+    { name: "firefox", use: { browserName: "firefox" } },
+    { name: "webkit", use: { browserName: "webkit" } },
+  ],
+  use: {
+    baseURL: "http://127.0.0.1:5173",
+    trace: "retain-on-failure",
+  },
+  webServer: [
+    {
+      command: "npm run dev:web",
+      url: "http://127.0.0.1:5173",
+      reuseExistingServer: false,
+      timeout: 120_000,
+    },
+    {
+      command: "npm run dev:runner",
+      url: "http://127.0.0.1:5174",
+      reuseExistingServer: false,
+      timeout: 120_000,
+    },
+  ],
+});

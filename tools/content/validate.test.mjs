@@ -17,6 +17,7 @@ async function withCourseFixture(run) {
     await cp(path.join(repositoryRoot, 'content', 'courses', 'csharp', 'basic'),
       path.join(contentRoot, 'courses', 'csharp', 'basic'), {recursive: true});
     await cp(path.join(repositoryRoot, 'content', 'tracks'), path.join(contentRoot, 'tracks'), {recursive: true});
+    await cp(path.join(repositoryRoot, 'content', 'articles'), path.join(contentRoot, 'articles'), {recursive: true});
     await run(fixtureRoot);
   } finally {
     await rm(fixtureRoot, {recursive: true, force: true});
@@ -32,6 +33,26 @@ test('validates the course package successfully', async () => {
     const result = runValidator(fixtureRoot);
     assert.equal(result.status, 0, result.error?.message ?? result.stderr);
     assert.match(result.stdout, /Validated content v1:/);
+  });
+});
+
+test('rejects empty course prerequisite labels', async () => {
+  await withCourseFixture(async (fixtureRoot) => {
+    const coursePath = path.join(
+      fixtureRoot,
+      'content',
+      'courses',
+      'csharp',
+      'basic',
+      'course.json',
+    );
+    const course = JSON.parse(await readFile(coursePath, 'utf8'));
+    course.prerequisites = [''];
+    await writeFile(coursePath, JSON.stringify(course), 'utf8');
+
+    const result = runValidator(fixtureRoot);
+    assert.equal(result.status, 1, result.error?.message ?? result.stdout);
+    assert.match(result.stderr, /Content validation failed/);
   });
 });
 
@@ -62,6 +83,79 @@ test('rejects a track manifest without courses', async () => {
     const result = runValidator(fixtureRoot);
     assert.equal(result.status, 1, result.error?.message ?? result.stdout);
     assert.match(result.stderr, /Content validation failed/);
+  });
+});
+
+test('rejects an article that references an unknown lesson or article', async () => {
+  await withCourseFixture(async (fixtureRoot) => {
+    const articlePath = path.join(fixtureRoot, 'content', 'articles', 'csharp-types', 'article.json');
+    const article = JSON.parse(await readFile(articlePath, 'utf8'));
+    article.relatedIds = ['missing-lesson'];
+    await writeFile(articlePath, JSON.stringify(article), 'utf8');
+
+    const result = runValidator(fixtureRoot);
+    assert.equal(result.status, 1, result.error?.message ?? result.stdout);
+    assert.match(result.stderr, /article kb-csharp-types references unknown related content missing-lesson/);
+  });
+});
+
+test('accepts article prerequisites that reference an existing article', async () => {
+  await withCourseFixture(async (fixtureRoot) => {
+    const articlePath = path.join(
+      fixtureRoot,
+      'content',
+      'articles',
+      'csharp-types',
+      'article.json',
+    );
+    const article = JSON.parse(await readFile(articlePath, 'utf8'));
+    article.prerequisites = ['kb-csharp-operators'];
+    await writeFile(articlePath, JSON.stringify(article), 'utf8');
+
+    const result = runValidator(fixtureRoot);
+    assert.equal(result.status, 0, result.error?.message ?? result.stderr);
+  });
+});
+
+test('rejects an article prerequisite that references an unknown article', async () => {
+  await withCourseFixture(async (fixtureRoot) => {
+    const articlePath = path.join(
+      fixtureRoot,
+      'content',
+      'articles',
+      'csharp-types',
+      'article.json',
+    );
+    const article = JSON.parse(await readFile(articlePath, 'utf8'));
+    article.prerequisites = ['missing-article'];
+    await writeFile(articlePath, JSON.stringify(article), 'utf8');
+
+    const result = runValidator(fixtureRoot);
+    assert.equal(result.status, 1, result.error?.message ?? result.stdout);
+    assert.match(
+      result.stderr,
+      /article kb-csharp-types references unknown prerequisite missing-article/,
+    );
+  });
+});
+
+test('rejects cyclic article prerequisites', async () => {
+  await withCourseFixture(async (fixtureRoot) => {
+    const typesPath = path.join(fixtureRoot, 'content', 'articles', 'csharp-types', 'article.json');
+    const operatorsPath = path.join(fixtureRoot, 'content', 'articles', 'csharp-operators', 'article.json');
+    const types = JSON.parse(await readFile(typesPath, 'utf8'));
+    const operators = JSON.parse(await readFile(operatorsPath, 'utf8'));
+    types.prerequisites = ['kb-csharp-operators'];
+    operators.prerequisites = ['kb-csharp-types'];
+    await writeFile(typesPath, JSON.stringify(types), 'utf8');
+    await writeFile(operatorsPath, JSON.stringify(operators), 'utf8');
+
+    const result = runValidator(fixtureRoot);
+    assert.equal(result.status, 1, result.error?.message ?? result.stdout);
+    assert.match(
+      result.stderr,
+      /article prerequisite cycle includes kb-csharp-(types|operators)/,
+    );
   });
 });
 

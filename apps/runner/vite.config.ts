@@ -1,15 +1,11 @@
 import {resolve} from 'node:path';
 import {defineConfig, loadEnv} from 'vite';
 import wasmSharp from '@wasmsharp/vite-plugin';
-import {cspOrigin, pagesHeaders} from '../../tools/deployment/vite-headers.ts';
+import {cspOrigin, pagesHeaders, runnerSecurityHeaders} from '../../tools/deployment/vite-headers.ts';
 
 export default defineConfig(({mode}) => {
     const appOrigin = cspOrigin(loadEnv(mode, process.cwd()).VITE_APP_ORIGIN, 'VITE_APP_ORIGIN');
-    const headers = {
-        'Content-Security-Policy': `default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors ${appOrigin}`,
-        'X-Content-Type-Options': 'nosniff',
-        'Referrer-Policy': 'no-referrer',
-    };
+    const headers = runnerSecurityHeaders(appOrigin);
 
     return {
         // The .NET runtime loader needs WasmSharp to serve its .wasm binary as an asset URL.

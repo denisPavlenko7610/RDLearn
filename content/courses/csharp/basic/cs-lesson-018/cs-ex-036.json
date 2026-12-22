@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "id": "cs-ex-036",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Ошибка",
-  "statement": "Перехвати FormatException при int.Parse и выведи INVALID.",
-  "starterCode": "string input = \"bad\";",
+  "title": "Обработка ошибки формата",
+  "statement": "Вызови int.Parse для строки \"bad\" внутри try. Перехвати именно FormatException и выведи INVALID. Не добавляй вывод при успешном разборе и не скрывай другие типы исключений.",
+  "starterCode": "string input = \"bad\";\n// Вызови int.Parse(input) внутри try.\n// Перехвати FormatException и выведи INVALID.",
   "tests": [
     {
       "id": "output",
@@ -15,9 +15,10 @@
     }
   ],
   "hints": [
-    "Перечитай пример урока и определи необходимые операции.",
-    "Проверь вывод через Console.WriteLine."
+    "Помести вызов int.Parse в блок, который может перехватить ошибку.",
+    "Перехвати только исключение формата, которое возникает для строки bad.",
+    "В блоке catch (FormatException) выведи INVALID."
   ],
-  "solution": "string input = \"bad\";\ntry { Console.WriteLine(int.Parse(input)); } catch (FormatException) { Console.WriteLine(\"INVALID\"); }",
+  "solution": "string input = \"bad\";\n\ntry\n{\n    Console.WriteLine(int.Parse(input));\n}\ncatch (FormatException)\n{\n    Console.WriteLine(\"INVALID\");\n}",
   "difficulty": "medium"
 }

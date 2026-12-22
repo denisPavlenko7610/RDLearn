@@ -4,6 +4,7 @@ import Ajv from 'ajv';
 
 const root = process.cwd();
 const contentRoot = path.join(root, 'content', 'courses', 'csharp', 'basic');
+const articlesRoot = path.join(root, 'content', 'articles');
 const schemaRoot = path.join(root, 'content', 'schemas');
 const tracksRoot = path.join(root, 'content', 'tracks');
 const ajv = new Ajv({ allErrors: true, strict: true });
@@ -12,6 +13,7 @@ const schemas = {
   lesson: JSON.parse(await readFile(path.join(schemaRoot, 'lesson.schema.json'), 'utf8')),
   exercise: JSON.parse(await readFile(path.join(schemaRoot, 'exercise.schema.json'), 'utf8')),
   track: JSON.parse(await readFile(path.join(schemaRoot, 'track.schema.json'), 'utf8')),
+  article: JSON.parse(await readFile(path.join(schemaRoot, 'article.schema.json'), 'utf8')),
 };
 const validators = Object.fromEntries(Object.entries(schemas).map(([name, schema]) => [name, ajv.compile(schema)]));
 const course = JSON.parse(await readFile(path.join(contentRoot, 'course.json'), 'utf8'));
@@ -19,6 +21,7 @@ const errors = [];
 const lessons = [];
 const exercises = [];
 const tracks = [];
+const articles = [];
 
 function validate(kind, value, file) {
   if (validators[kind](value)) return true;
@@ -74,9 +77,34 @@ for (const entry of trackFiles) {
   if (validate('track', value, fullPath)) tracks.push({ value, file: fullPath });
 }
 
+const articleEntries = await readdir(articlesRoot, { withFileTypes: true }).catch(() => []);
+const articleDirectories = articleEntries.filter((entry) => entry.isDirectory());
+if (articleDirectories.length === 0) errors.push('content/articles must contain at least one Article manifest');
+for (const entry of articleDirectories) {
+  const articleDirectory = path.join(articlesRoot, entry.name);
+  const fullPath = path.join(articleDirectory, 'article.json');
+  let value;
+  try {
+    value = JSON.parse(await readFile(fullPath, 'utf8'));
+  } catch (error) {
+    errors.push(`${path.relative(root, fullPath)} invalid or missing JSON: ${error.message}`);
+    continue;
+  }
+  if (!validate('article', value, fullPath)) continue;
+  articles.push({ value, file: fullPath });
+  const bodyPath = path.resolve(articleDirectory, value.body);
+  if (!bodyPath.startsWith(`${path.resolve(articlesRoot)}${path.sep}`)) {
+    errors.push(`${value.id} article body escapes its directory`);
+  } else if (!(await stat(bodyPath).catch(() => null))?.isFile()) {
+    errors.push(`${value.id} article body file is missing: ${value.body}`);
+  }
+}
+
 const lessonById = new Map();
 const exerciseById = new Map();
 const lessonSlugs = new Set();
+const articleById = new Map();
+const articleSlugs = new Set();
 for (const lesson of lessons) {
   if (lessonById.has(lesson.value.id)) errors.push(`duplicate lesson id: ${lesson.value.id}`);
   lessonById.set(lesson.value.id, lesson);
@@ -87,6 +115,29 @@ for (const lesson of lessons) {
   if (!bodyPath.startsWith(`${path.resolve(contentRoot)}${path.sep}`)) errors.push(`${lesson.value.id} body escapes its package directory`);
   else if (!(await stat(bodyPath).catch(() => null))?.isFile()) errors.push(`${lesson.value.id} body file is missing: ${lesson.value.body}`);
   if (lesson.value.courseId !== course.id) errors.push(`${lesson.value.id} references unknown course ${lesson.value.courseId}`);
+}
+for (const article of articles) {
+  if (articleById.has(article.value.id)) errors.push(`duplicate article id: ${article.value.id}`);
+  articleById.set(article.value.id, article);
+  const slugKey = `${article.value.locale}:${article.value.slug}`;
+  if (articleSlugs.has(slugKey)) errors.push(`duplicate article slug: ${slugKey}`);
+  articleSlugs.add(slugKey);
+}
+for (const article of articles) {
+  for (const relatedId of article.value.relatedIds) {
+    if (relatedId === article.value.id) {
+      errors.push(`article ${article.value.id} cannot reference itself`);
+    } else if (!articleById.has(relatedId) && !lessonById.has(relatedId)) {
+      errors.push(`article ${article.value.id} references unknown related content ${relatedId}`);
+    }
+  }
+  for (const prerequisite of article.value.prerequisites ?? []) {
+    if (!articleById.has(prerequisite)) {
+      errors.push(
+        `article ${article.value.id} references unknown prerequisite ${prerequisite}`,
+      );
+    }
+  }
 }
 for (const exercise of exercises) {
   if (exerciseById.has(exercise.value.id)) errors.push(`duplicate exercise id: ${exercise.value.id}`);
@@ -143,10 +194,27 @@ function visit(id) {
 }
 for (const id of lessonById.keys()) visit(id);
 
+const visitingArticles = new Set();
+const visitedArticles = new Set();
+function visitArticle(id) {
+  if (visitingArticles.has(id)) {
+    errors.push(`article prerequisite cycle includes ${id}`);
+    return;
+  }
+  if (visitedArticles.has(id)) return;
+  visitingArticles.add(id);
+  for (const dependency of articleById.get(id)?.value.prerequisites ?? []) {
+    if (articleById.has(dependency)) visitArticle(dependency);
+  }
+  visitingArticles.delete(id);
+  visitedArticles.add(id);
+}
+for (const id of articleById.keys()) visitArticle(id);
+
 if (errors.length) {
   console.error(`Content validation failed with ${errors.length} error(s):`);
   for (const error of errors) console.error(`- ${error}`);
   process.exitCode = 1;
 } else {
-  console.log(`Validated content v1: ${tracks.length} tracks, 1 course, ${lessons.length} lessons, ${exercises.length} exercises; all references and body files resolve.`);
+  console.log(`Validated content v1: ${tracks.length} tracks, 1 course, ${lessons.length} lessons, ${exercises.length} exercises, ${articles.length} articles; all references and body files resolve.`);
 }

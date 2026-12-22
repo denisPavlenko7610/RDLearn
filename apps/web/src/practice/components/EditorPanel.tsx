@@ -1,0 +1,141 @@
+import {lazy, Suspense} from 'react';
+import {Button} from '../../components/ui';
+import {messages, currentLocale} from '../../locales/index.ts';
+import {readEditorFontSize} from '../../learning/editor-font-size';
+import {maxEditorSourceLength} from '../../learning/editor-limits';
+import {maxStdinLength} from '../../learning/runner-input';
+import type {DiagnosticPosition} from '../../learning/editor-navigation';
+import type {SaveStatus} from '../hooks/useDraft';
+import {confirmSourceReset} from '../../learning/source-reset';
+
+const CodeEditor = lazy(() => import('../../components/CodeEditor'));
+
+export interface EditorPanelProps {
+    source: string;
+    stdin: string;
+    theme: 'dark' | 'light';
+    saveStatus: SaveStatus;
+    draftLoaded: boolean;
+    busy: boolean;
+    ready: boolean;
+    diagnosticNavigation: DiagnosticPosition | null;
+    onSourceChange: (source: string) => void;
+    onStdinChange: (stdin: string) => void;
+    onRun: () => void;
+    onCheck: () => void;
+    onStop: () => void;
+    onReset: () => void;
+    initialCode: string;
+}
+
+export function EditorPanel({
+    source,
+    stdin,
+    theme,
+    saveStatus,
+    draftLoaded,
+    busy,
+    ready,
+    diagnosticNavigation,
+    onSourceChange,
+    onStdinChange,
+    onRun,
+    onCheck,
+    onStop,
+    onReset,
+    initialCode,
+}: EditorPanelProps) {
+    const editorFontSize = readEditorFontSize();
+
+    const handleReset = () => {
+        if (confirmSourceReset(source, initialCode, message => window.confirm(message))) {
+            onReset();
+        }
+    };
+
+    return (
+        <div className="editor-panel panel">
+            <div className="editor-header">
+                <div className="editor-tabs">
+                    <span className="file-icon">C#</span>
+                    <strong>Solution.cs</strong>
+                    <span className={`unsaved-dot ${saveStatus === 'saved' ? 'saved' : ''}`} />
+                </div>
+                <span className="editor-status">C# · .NET 10</span>
+            </div>
+            <div className="editor-wrap">
+                <Suspense
+                    fallback={
+                        <div className="editor-loading" role="status">
+                            {messages.practice.loadingEditor}
+                        </div>
+                    }
+                >
+                    <CodeEditor
+                        value={source}
+                        theme={theme}
+                        fontSize={editorFontSize}
+                        disabled={!draftLoaded || busy}
+                        diagnosticNavigation={diagnosticNavigation}
+                        onChange={onSourceChange}
+                    />
+                </Suspense>
+            </div>
+            <div className="stdin-panel">
+                <div className="stdin-panel-header">
+                    <label htmlFor="runner-stdin">{messages.practice.standardInput}</label>
+                    <span>
+                        {stdin.length.toLocaleString(currentLocale)} /{' '}
+                        {maxStdinLength.toLocaleString(currentLocale)}
+                    </span>
+                </div>
+                <textarea
+                    id="runner-stdin"
+                    rows={2}
+                    value={stdin}
+                    maxLength={maxStdinLength}
+                    disabled={!draftLoaded || busy}
+                    placeholder={messages.practice.stdinPlaceholder}
+                    onChange={event => onStdinChange(event.currentTarget.value)}
+                />
+            </div>
+            <div className="editor-footer">
+                <span>
+                    {saveStatus === 'pending' || saveStatus === 'saving'
+                        ? messages.practice.saving
+                        : saveStatus === 'saved'
+                          ? messages.practice.savedLocally
+                          : saveStatus === 'quota-exceeded'
+                            ? messages.storage.quotaExceeded
+                            : saveStatus === 'error'
+                              ? messages.practice.saveError
+                              : messages.practice.loadingDraft}
+                </span>
+                <span>
+                    {source.length.toLocaleString(currentLocale)} /{' '}
+                    {maxEditorSourceLength.toLocaleString(currentLocale)}
+                </span>
+            </div>
+            <div className="action-row">
+                <Button onClick={handleReset} disabled={busy || !draftLoaded}>
+                    {messages.practice.reset}
+                </Button>
+                <div className="action-spacer" />
+                {busy ? (
+                    <Button variant="stop" onClick={onStop}>
+                        <span>■</span> {messages.practice.stop}
+                    </Button>
+                ) : (
+                    <>
+                        <Button onClick={onRun} disabled={!ready || !draftLoaded}>
+                            <span>▶</span> {messages.practice.run}
+                        </Button>
+                        <Button variant="primary" onClick={onCheck} disabled={!ready || !draftLoaded}>
+                            <span>✓</span> {messages.practice.check}
+                        </Button>
+                    </>
+                )}
+            </div>
+        </div>
+    );
+}

@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "id": "cs-ex-030",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Границы",
-  "statement": "Создай setter, ограничивающий Energy диапазоном 0..100; проверь -1 и 150.",
-  "starterCode": "// Твой код",
+  "title": "Границы свойства",
+  "statement": "Объяви класс Battery со свойством Energy, ограничивающим заряд диапазоном от 0 до 100 включительно. Установи значения -1 и 150 по очереди и выведи свойство после каждого присваивания. Не выводи дополнительный текст.",
+  "starterCode": "// Создай Battery и проверь значения Energy: -1 и 150.\n// Свойство должно удерживать значение в диапазоне 0..100.\n// Объяви класс Battery после исполняемых инструкций.",
   "tests": [
     {
       "id": "output",
@@ -15,9 +15,10 @@
     }
   ],
   "hints": [
-    "Перечитай пример урока и определи необходимые операции.",
-    "Проверь вывод через Console.WriteLine."
+    "Добавь закрытое поле для хранения значения свойства.",
+    "В set используй value — новое присваиваемое значение.",
+    "Ограничь его через Math.Clamp(value, 0, 100), сохрани в поле и прочитай свойство."
   ],
-  "solution": "var b = new Battery(); b.Energy = -1; Console.WriteLine(b.Energy); b.Energy = 150; Console.WriteLine(b.Energy);\nclass Battery { private int energy; public int Energy { get => energy; set => energy = Math.Clamp(value, 0, 100); } }",
+  "solution": "var battery = new Battery();\nbattery.Energy = -1;\nConsole.WriteLine(battery.Energy);\nbattery.Energy = 150;\nConsole.WriteLine(battery.Energy);\n\nclass Battery\n{\n    private int energy;\n\n    public int Energy\n    {\n        get => energy;\n        set => energy = Math.Clamp(value, 0, 100);\n    }\n}",
   "difficulty": "medium"
 }

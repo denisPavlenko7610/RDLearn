@@ -48,4 +48,35 @@ public sealed class CourseCatalog(ICourseContentSource contentSource) : ICourseC
 			? CourseContentResult.Success(package)
 			: CourseContentResult.Failure(CourseContentError.PackageUnavailable);
 	}
+
+	public async Task<CourseContentResult> GetLessonAsync(
+		string courseId,
+		string lessonId,
+		CancellationToken cancellationToken
+	)
+	{
+		var lesson = await contentSource.OpenLessonAsync(courseId, lessonId, cancellationToken);
+		return lesson is not null
+			? CourseContentResult.Success(lesson)
+			: CourseContentResult.Failure(CourseContentError.LessonNotFound);
+	}
+
+	public async Task<CourseContentResult> GetExerciseCatalogAsync(CancellationToken cancellationToken)
+	{
+		var catalog = await contentSource.OpenExerciseCatalogAsync(cancellationToken);
+		return catalog is not null
+			? CourseContentResult.Success(catalog)
+			: CourseContentResult.Failure(CourseContentError.ExerciseCatalogUnavailable);
+	}
+
+	public async Task<CourseContentResult> GetExerciseAsync(
+		string exerciseId,
+		CancellationToken cancellationToken
+	)
+	{
+		var exercise = await contentSource.OpenExerciseAsync(exerciseId, cancellationToken);
+		return exercise is not null
+			? CourseContentResult.Success(exercise)
+			: CourseContentResult.Failure(CourseContentError.ExerciseNotFound);
+	}
 }

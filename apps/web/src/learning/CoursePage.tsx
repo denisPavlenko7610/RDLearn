@@ -47,6 +47,20 @@ export function CoursePage({course}: {course: CoursePackage}) {
             </nav>
             <h1>{course.title}</h1>
             <p>{messages.course.preview}</p>
+            <section aria-labelledby="course-prerequisites-title">
+                <h2 id="course-prerequisites-title">{messages.course.prerequisitesTitle}</h2>
+                {course.prerequisites === undefined ? (
+                    <p>{messages.course.prerequisitesUnspecified}</p>
+                ) : course.prerequisites.length === 0 ? (
+                    <p>{messages.course.noPrerequisites}</p>
+                ) : (
+                    <ul>
+                        {course.prerequisites.map(prerequisite => (
+                            <li key={prerequisite}>{prerequisite}</li>
+                        ))}
+                    </ul>
+                )}
+            </section>
             <p role={progressFailed ? 'alert' : 'status'}>
                 {progressFailed
                     ? messages.course.progressError

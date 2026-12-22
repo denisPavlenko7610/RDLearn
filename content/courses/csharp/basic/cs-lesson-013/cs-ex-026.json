@@ -2,22 +2,23 @@
   "schemaVersion": 1,
   "id": "cs-ex-026",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Частота",
-  "statement": "Подсчитай количество A и B через словарь.",
-  "starterCode": "string[] signals = { \"A\", \"B\", \"A\" };",
+  "title": "Подсчёт частот сигналов",
+  "statement": "Для массива signals подсчитай, сколько раз встречается каждый сигнал, используя Dictionary<string, int>. Выведи количество A, B и C именно в этом порядке; если сигнал не встретился, выведи 0. Не обращайся к отсутствующему ключу через индексатор.",
+  "starterCode": "string[] signals = { \"A\", \"B\", \"A\" };\n// Подсчитай частоты и выведи количество A, B и C; для отсутствующего сигнала выведи 0.",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "2\n1\n"
+      "expectedStdout": "2\n1\n0\n"
     }
   ],
   "hints": [
-    "Перечитай пример урока и определи необходимые операции.",
-    "Проверь вывод через Console.WriteLine."
+    "Создай пустой словарь и обойди массив signals через foreach.",
+    "Для каждого сигнала получи текущую частоту через TryGetValue, затем запиши обратно значение на единицу больше.",
+    "Для вывода A, B и C тоже используй TryGetValue: у сигнала C частота будет 0."
   ],
-  "solution": "string[] signals = { \"A\", \"B\", \"A\" };\nvar counts = new System.Collections.Generic.Dictionary<string,int>();\nforeach (string s in signals) { counts.TryGetValue(s, out int n); counts[s] = n + 1; }\nConsole.WriteLine(counts[\"A\"]); Console.WriteLine(counts[\"B\"]);",
+  "solution": "string[] signals = { \"A\", \"B\", \"A\" };\nvar counts = new System.Collections.Generic.Dictionary<string, int>();\nforeach (string signal in signals)\n{\n    counts.TryGetValue(signal, out int currentCount);\n    counts[signal] = currentCount + 1;\n}\nConsole.WriteLine(counts.TryGetValue(\"A\", out int aCount) ? aCount : 0);\nConsole.WriteLine(counts.TryGetValue(\"B\", out int bCount) ? bCount : 0);\nConsole.WriteLine(counts.TryGetValue(\"C\", out int cCount) ? cCount : 0);",
   "difficulty": "medium"
 }

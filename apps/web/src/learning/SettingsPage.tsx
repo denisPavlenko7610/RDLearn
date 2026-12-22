@@ -1,12 +1,18 @@
-import {useState} from 'react';
+import {useEffect, useState} from 'react';
 import {messages} from '../locales/index.ts';
 import {editorFontSizes, readEditorFontSize, saveEditorFontSize, type EditorFontSize} from './editor-font-size';
 import {applyTheme, readTheme, saveTheme, type Theme} from '../theme';
+import {readStoryEnabled, saveStoryEnabled} from './story-mode';
 import './settings-page.css';
 
 export function SettingsPage() {
     const [theme, setTheme] = useState(readTheme);
     const [fontSize, setFontSize] = useState(readEditorFontSize);
+    const [storyEnabled, setStoryEnabled] = useState(true);
+
+    useEffect(() => {
+        setStoryEnabled(readStoryEnabled());
+    }, []);
 
     function selectTheme(nextTheme: Theme) {
         setTheme(nextTheme);
@@ -17,6 +23,11 @@ export function SettingsPage() {
     function selectFontSize(nextFontSize: EditorFontSize) {
         setFontSize(nextFontSize);
         saveEditorFontSize(nextFontSize);
+    }
+
+    function selectStoryEnabled(enabled: boolean) {
+        setStoryEnabled(enabled);
+        saveStoryEnabled(enabled);
     }
 
     return (
@@ -81,7 +92,18 @@ export function SettingsPage() {
 
             <section className="settings-section" aria-labelledby="settings-story-title">
                 <h2 id="settings-story-title">{messages.settings.story}</h2>
-                <p>{messages.settings.storyUnavailable}</p>
+                <div className="settings-options">
+                    <label>
+                        <input
+                            type="checkbox"
+                            name="story-mode"
+                            checked={storyEnabled}
+                            onChange={event => selectStoryEnabled(event.currentTarget.checked)}
+                        />
+                        {messages.settings.storyEnabled}
+                    </label>
+                </div>
+                <p>{messages.settings.storyDescription}</p>
             </section>
 
             <section className="settings-section" aria-labelledby="settings-data-title">

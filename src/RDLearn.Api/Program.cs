@@ -78,6 +78,25 @@ courses.MapGet(
 		MapContentResult(await catalog.GetCoursePackageAsync(id, cancellationToken))
 );
 
+var lessons = app.MapGroup("/api/v1/lessons");
+lessons.MapGet(
+	"/{courseId}/{lessonId}",
+	async (string courseId, string lessonId, ICourseCatalog catalog, CancellationToken cancellationToken) =>
+		MapContentResult(await catalog.GetLessonAsync(courseId, lessonId, cancellationToken))
+);
+
+var exercises = app.MapGroup("/api/v1/exercises");
+exercises.MapGet(
+	"",
+	async (ICourseCatalog catalog, CancellationToken cancellationToken) =>
+		MapContentResult(await catalog.GetExerciseCatalogAsync(cancellationToken))
+);
+exercises.MapGet(
+	"/{id}",
+	async (string id, ICourseCatalog catalog, CancellationToken cancellationToken) =>
+		MapContentResult(await catalog.GetExerciseAsync(id, cancellationToken))
+);
+
 // API paths and Vite assets keep their HTTP errors instead of receiving the SPA shell.
 app.MapFallbackToFile("{*path:nonfile:regex(^(?!api(?:/|$)|assets(?:/|$)).*$)}", "index.html");
 
@@ -97,6 +116,10 @@ static IResult MapContentResult(CourseContentResult result)
 		CourseContentError.CourseNotFound => (StatusCodes.Status404NotFound, "Course not found"),
 		CourseContentError.PackageUnavailable =>
 			(StatusCodes.Status503ServiceUnavailable, "Course package is unavailable"),
+		CourseContentError.LessonNotFound => (StatusCodes.Status404NotFound, "Lesson not found"),
+		CourseContentError.ExerciseCatalogUnavailable =>
+			(StatusCodes.Status503ServiceUnavailable, "Exercise catalog is unavailable"),
+		CourseContentError.ExerciseNotFound => (StatusCodes.Status404NotFound, "Exercise not found"),
 		_ => throw new InvalidOperationException("Course content result has no content or error.")
 	};
 

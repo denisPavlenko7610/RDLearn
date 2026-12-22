@@ -23,7 +23,7 @@ export function HomePage({courses}: {courses: CoursePreview[]}) {
 
         void Promise.all(
             publishedCourses.map(async course => {
-                const response = await fetch('/content/courses/' + encodeURIComponent(course.id) + '.json');
+                const response = await fetch('/api/v1/courses/' + encodeURIComponent(course.id));
                 if (!response.ok) return null;
                 return (await response.json()) as CoursePackage;
             }),

@@ -45,6 +45,7 @@ export interface CoursePreview {
 
 export interface CoursePackage extends CoursePreview {
     schemaVersion: 1;
+    prerequisites?: string[];
     modules: {
         id: string;
         title: string;

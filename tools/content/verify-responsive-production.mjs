@@ -266,6 +266,25 @@ try {
         (value) => value?.ready && value.hasHeading,
         route + " at " + width + "px",
       );
+      if (route === "/learn/csharp-basic") {
+        await waitForEvaluation(
+          `(() => ({
+                        prerequisites: document.querySelector('#course-prerequisites-title')?.textContent?.trim() ?? null,
+                        prerequisiteText: document.querySelector('[aria-labelledby="course-prerequisites-title"] p')?.textContent?.trim() ?? null,
+                        progress: document.querySelector('progress[aria-label="Прогресс курса"]')?.value ?? null,
+                        modules: [...document.querySelectorAll('#root section h2')].map((heading) => heading.textContent?.trim()),
+                        lesson: document.querySelector('#root a[href="/learn/csharp-basic/cs-lesson-001"]')?.textContent?.trim() ?? null,
+                    }))()`,
+          (value) =>
+            value?.prerequisites === "Перед началом курса" &&
+            value?.prerequisiteText ===
+              "Предварительные знания не требуются." &&
+            value?.progress === 0 &&
+            value?.modules?.includes("Пробуждение") &&
+            value?.lesson === "Первый вывод",
+          "course requirements, module, and progress at " + width + "px",
+        );
+      }
       const result = await evaluate(`(() => ({
                 route: document.location.pathname,
                 viewport: window.innerWidth,
@@ -285,6 +304,83 @@ try {
       results.push(result);
     }
   }
+  await pageConnection.command("Emulation.setDeviceMetricsOverride", {
+    width: 360,
+    height: 900,
+    deviceScaleFactor: 1,
+    mobile: true,
+  });
+  const storySettingsUrl = "/settings";
+  const publishedLessonUrl = "/learn/csharp-basic/cs-lesson-001";
+  const lessonPresentation = `(() => ({
+            ready: document.readyState === 'complete' && document.location.pathname === ${JSON.stringify(publishedLessonUrl)},
+            theory: [...document.querySelectorAll('#root article h2')].some((heading) => heading.textContent?.trim() === 'Теория'),
+            practice: [...document.querySelectorAll('#root article h2')].some((heading) => heading.textContent?.trim().startsWith('Практика')),
+            exerciseCount: document.querySelectorAll('.lesson-preview > ul a').length,
+        }))()`;
+  await pageConnection.command("Page.navigate", {
+    url: appUrl + storySettingsUrl,
+  });
+  await waitForEvaluation(
+    `(() => ({
+                ready: document.readyState === 'complete' && document.location.pathname === ${JSON.stringify(storySettingsUrl)},
+                enabled: document.querySelector('input[name="story-mode"]')?.checked ?? null,
+            }))()`,
+    (value) => value?.ready && value.enabled === true,
+    "story mode enabled by default",
+  );
+  await evaluate(`(() => {
+            const input = document.querySelector('input[name="story-mode"]');
+            if (!input) throw new Error('Story mode setting is missing.');
+            input.click();
+            return true;
+        })()`);
+  await waitForEvaluation(
+    `localStorage.getItem('rdlearn.story-mode')`,
+    (value) => value === "false",
+    "story mode disabled preference",
+  );
+  await pageConnection.command("Page.navigate", {
+    url: appUrl + publishedLessonUrl,
+  });
+  await waitForEvaluation(
+    lessonPresentation,
+    (value) =>
+      value?.ready && value.theory && value.practice && value.exerciseCount > 0,
+    "published lesson preserves theory and practice with story mode disabled",
+  );
+  await pageConnection.command("Page.navigate", {
+    url: appUrl + storySettingsUrl,
+  });
+  await waitForEvaluation(
+    `(() => ({
+                ready: document.readyState === 'complete' && document.location.pathname === ${JSON.stringify(storySettingsUrl)},
+                enabled: document.querySelector('input[name="story-mode"]')?.checked ?? null,
+            }))()`,
+    (value) => value?.ready && value.enabled === false,
+    "disabled story mode setting after navigation",
+  );
+  await evaluate(`(() => {
+            const input = document.querySelector('input[name="story-mode"]');
+            if (!input) throw new Error('Story mode setting is missing.');
+            input.click();
+            return true;
+        })()`);
+  await waitForEvaluation(
+    `localStorage.getItem('rdlearn.story-mode')`,
+    (value) => value === "true",
+    "story mode enabled preference",
+  );
+  await pageConnection.command("Page.navigate", {
+    url: appUrl + publishedLessonUrl,
+  });
+  await waitForEvaluation(
+    lessonPresentation,
+    (value) =>
+      value?.ready && value.theory && value.practice && value.exerciseCount > 0,
+    "published lesson preserves theory and practice with story mode enabled",
+  );
+  const storyModeResult = await evaluate(lessonPresentation);
   await pageConnection.command("Emulation.setDeviceMetricsOverride", {
     width: 360,
     height: 900,
@@ -475,6 +571,12 @@ try {
       " -> " +
       bookmarkLink.href +
       "; toggle persisted after reload and the link opened the lesson.",
+  );
+  console.log(
+    "Story mode production smoke passed: " +
+      "preference persisted; lesson theory, practice, and " +
+      storyModeResult.exerciseCount +
+      " exercises remained available in both modes.",
   );
   for (const result of results) {
     console.log(

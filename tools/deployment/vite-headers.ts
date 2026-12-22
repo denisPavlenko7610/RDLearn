@@ -9,6 +9,23 @@ export function cspOrigin(value: string | undefined, name: string): string {
     return value;
 }
 
+export function webSecurityHeaders(runnerOrigin: string): Record<string, string> {
+    return {
+        'Content-Security-Policy': `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src ${runnerOrigin}; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'`,
+        'X-Content-Type-Options': 'nosniff',
+        'Referrer-Policy': 'no-referrer',
+        'X-Frame-Options': 'DENY',
+    };
+}
+
+export function runnerSecurityHeaders(appOrigin: string): Record<string, string> {
+    return {
+        'Content-Security-Policy': `default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors ${appOrigin}`,
+        'X-Content-Type-Options': 'nosniff',
+        'Referrer-Policy': 'no-referrer',
+    };
+}
+
 export function pagesHeaders(headers: Record<string, string>): Plugin {
     return {
         name: 'rdlearn-pages-headers',

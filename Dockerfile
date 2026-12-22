@@ -7,6 +7,8 @@ RUN npm ci
 
 COPY apps/web/ apps/web/
 COPY content/courses/csharp/basic/ content/courses/csharp/basic/
+COPY content/tracks/ content/tracks/
+COPY content/articles/ content/articles/
 COPY content/schemas/ content/schemas/
 COPY tools/content/validate.mjs tools/content/preview-manifest.ts tools/content/
 COPY tools/deployment/ tools/deployment/

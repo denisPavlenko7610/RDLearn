@@ -2,22 +2,32 @@
 
 ## Команды из корня репозитория
 
-| Проверка                                                                                | Команда                                            |
-| --------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| Реестр задач и внутренние ссылки                                                        | `node tools/docs/validate.mjs`                     |
-| Установка по корневому lockfile                                                         | `npm ci`                                           |
-| TypeScript и production-сборка                                                          | `npm run build`                                    |
-| Линтер React-приложения                                                                 | `npm --workspace apps/web run lint`                |
-| Форматирование web-кода и тестов                                                        | `npm --workspace apps/web run format:check`        |
-| IndexedDB и репозитории прогресса                                                       | `npm --workspace apps/web run test:progress`       |
-| Схемы и связи чернового пакета                                                          | `npm run content:validate`                         |
-| .NET solution                                                                           | `dotnet build RDLearn.sln --configuration Release` |
-| ASP.NET Core integration tests                                                          | `dotnet test RDLearn.sln --configuration Release`  |
-| Эталоны и границы на .NET 10                                                            | `npm run content:verify-dotnet`                    |
-| Эталоны, неверные ответы, границы, stdin, координаты диагностики и лимиты вывода в WASM | `npm run content:verify-wasm`                      |
-| Monaco, C#-подсветка, ввод и lazy-load в production Edge                                | `npm run web:verify-editor`                        |
-| Адаптивность страниц, сохранение прогресса и переход по закладке в production Edge      | `npm run web:verify-responsive`                    |
-| Зависимости                                                                             | `npm audit`                                        |
+| Проверка                                                                                | Команда                                                    |
+| --------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Реестр задач и внутренние ссылки                                                        | `node tools/docs/validate.mjs`                             |
+| Установка по корневому lockfile                                                         | `npm ci`                                                   |
+| TypeScript и production-сборка                                                          | `npm run build`                                            |
+| Линтер React-приложения                                                                 | `npm --workspace apps/web run lint`                        |
+| Форматирование web-кода и тестов                                                        | `npm --workspace apps/web run format:check`                |
+| Frontend unit tests, включая прогресс и логику интерфейса                               | `npm run test:web`                                         |
+| CSP origins и заголовки production-сборок web/runner                                    | `npm run test:deployment`                                  |
+| Playwright E2E: браузеры, навигация, runner, offline и backup/restore                   | `npm run test:e2e`                                         |
+| Контраст текстовых пар тёмной и светлой тем по WCAG AA                                  | `npm run test:web`                                         |
+| Схемы и связи чернового пакета                                                          | `npm run content:validate`                                 |
+| Схемы Article v1 и C#-примеры статей на .NET 10                                         | `npm run test:content` и `npm run content:verify-articles` |
+| .NET solution                                                                           | `dotnet build RDLearn.sln --configuration Release`         |
+| ASP.NET Core integration tests                                                          | `dotnet test RDLearn.sln --configuration Release`          |
+| Эталоны и границы на .NET 10                                                            | `npm run content:verify-dotnet`                            |
+| Эталоны, неверные ответы, границы, stdin, координаты диагностики и лимиты вывода в WASM | `npm run content:verify-wasm`                              |
+| Monaco, C#-подсветка, ввод и lazy-load в production Edge                                | `npm run web:verify-editor`                                |
+| Адаптивность страниц, сохранение прогресса и переход по закладке в production Edge      | `npm run web:verify-responsive`                            |
+| Количество и максимальный размер статических файлов сайтов                              | `npm run verify:static-artifacts`                          |
+| Зависимости                                                                             | `npm audit`                                                |
+
+GitHub Actions workflow `.github/workflows/web-tests.yml` запускается на `push` и `pull_request`: web quality включает
+сборку, линтер, unit/content/deployment tests и лимиты статических артефактов; отдельные jobs выполняют проверку примеров статей,
+.NET build/integration tests и Playwright E2E в Chromium, Firefox и WebKit. Ошибка любого job делает workflow неуспешным. Чтобы запретить merge без
+зелёного CI, требуемые status checks нужно включить в branch protection или repository rulesets GitHub.
 
 Проверка WASM читает отчёт CF-202, поэтому при изменении эталонов сначала запусти .NET-проверку. Обе команды обновляют
 отчёты CF-202–205 в `Docs/`. Для ручного production smoke
@@ -27,15 +37,27 @@
 `web:verify-responsive` также запускается после production-сборки и в Edge проверяет отсутствие горизонтального overflow
 на основных маршрутах при viewport 360, 768 и 1440 px; затем проверяет сохранение прогресса и закладки в IndexedDB после
 перезагрузки, а также переход по ссылке с `/bookmarks` к опубликованному уроку.
+`test:e2e` самостоятельно запускает Vite web и runner dev-серверы во всех трёх проектах: Microsoft Edge на Windows
+(Chromium на других платформах), Firefox и WebKit. Негативная проверка runner отправляет в обработчик синтетический
+`MessageEvent` с `source` родительского окна и origin третьего сайта, проверяя отказ до запуска runtime. Перед запуском установи браузеры Playwright командой
+`npx playwright install chromium firefox webkit`; на Windows системный Edge устанавливать через Playwright не нужно.
+Клавиатурный сценарий подтверждает видимый focus на учебных ссылках в Edge и Firefox и на мобильных панелях во всех
+трёх движках. В установленном Playwright WebKit клавиша Tab не переводит focus на ссылки, поэтому навигация там
+проверяется на панельных кнопках при прямом открытии упражнения. Сценарий потери сети блокирует загрузку локальных
+WASM runtime-ресурсов, проверяет сообщение об ошибке и кнопку повтора, затем восстанавливает загрузку и подтверждает
+готовность runner. Сценарий backup/restore скачивает экспорт, проверяет preview без записи и сравнивает все восемь
+таблиц IndexedDB после подтверждённого восстановления.
 
 ## Целевое покрытие
 
 Unit: расчёт XP, merge, нормализация вывода, фильтры, контент, переход редактора к диагностике. Integration: IndexedDB транзакции,
-миграции, API, runner protocol. E2E Playwright: открыть курс, решить задачу, перезагрузить, проверить прогресс, экспортировать, импортировать,
-сменить тему, открыть статью по прямой ссылке.
+миграции, API, runner protocol. E2E Playwright smoke запускает C#-задание и проверяет прямые маршруты каталога, курса,
+урока и упражнения после открытия URL и reload в Edge/Chromium, Firefox и WebKit. Backup/restore сравнивает все восемь
+таблиц IndexedDB; тема и прямая ссылка на статью остаются отдельными сценариями.
 Матрица: Chromium, Firefox, WebKit; desktop/mobile; slow network, offline после загрузки (если поддерживается), пустое
 хранилище, отказ записи. Реальный runtime тестировать отдельно от mock. Контент: все эталоны проходят тесты, заведомо
-неверные решения не проходят. Accessibility: клавиатура, focus, контраст, aria-live.
+неверные решения не проходят. Accessibility: клавиатурные переходы, видимый focus и reduced motion покрыты E2E;
+контраст текстовых пар обеих тем проверяется на WCAG AA в unit-тесте. Screen reader и aria-live остаются отдельными проверками.
 Release gate: build, lint, typecheck, unit, integration, e2e smoke, content validation, размер артефактов. Непроверенное
 помечать явно. Не отключать тест ради зелёной сборки.
 

@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "id": "cs-ex-034",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Два датчика",
-  "statement": "Реализуй два датчика с показаниями 3 и 8 и перебери массив ISensor[].",
-  "starterCode": "// Твой код",
+  "title": "Разные датчики",
+  "statement": "Объяви ISensor с методом int Read() и реализуй его в двух классах: SensorA возвращает 3, а SensorB — 8. Помести оба объекта в массив ISensor[], перебери его через foreach и выведи показание каждого датчика. Вводных данных нет; дополнительный текст не выводи.",
+  "starterCode": "// Объяви ISensor и два класса с показаниями 3 и 8.\n// Помести их в ISensor[] и выведи Read() в цикле foreach.\n// Объяви типы после исполняемых инструкций.",
   "tests": [
     {
       "id": "output",
@@ -15,9 +15,10 @@
     }
   ],
   "hints": [
-    "Перечитай пример урока и определи необходимые операции.",
-    "Проверь вывод через Console.WriteLine."
+    "Пусть оба класса реализуют один и тот же интерфейс.",
+    "Создай массив ISensor[] с экземплярами обоих классов.",
+    "Вызови Read() для каждого элемента в foreach и выведи результат."
   ],
-  "solution": "ISensor[] sensors = { new A(), new B() }; foreach (var s in sensors) Console.WriteLine(s.Read());\ninterface ISensor { int Read(); }\nclass A : ISensor { public int Read() => 3; }\nclass B : ISensor { public int Read() => 8; }",
+  "solution": "ISensor[] sensors =\n{\n    new SensorA(),\n    new SensorB()\n};\n\nforeach (ISensor sensor in sensors)\n{\n    Console.WriteLine(sensor.Read());\n}\n\ninterface ISensor\n{\n    int Read();\n}\n\nclass SensorA : ISensor\n{\n    public int Read() => 3;\n}\n\nclass SensorB : ISensor\n{\n    public int Read() => 8;\n}",
   "difficulty": "medium"
 }

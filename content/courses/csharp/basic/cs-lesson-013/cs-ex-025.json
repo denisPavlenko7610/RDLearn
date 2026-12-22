@@ -2,22 +2,23 @@
   "schemaVersion": 1,
   "id": "cs-ex-025",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Ресурс",
-  "statement": "Выведи количество Ore, либо 0 при отсутствии.",
-  "starterCode": "var stock = new System.Collections.Generic.Dictionary<string,int> { [\"Ore\"] = 4 };",
+  "title": "Поиск ресурса по ключу",
+  "statement": "В словаре stock хранится ресурс Ore. Выведи его количество, затем количество ресурса Water; если ключа нет, выведи 0. Строки должны идти именно в этом порядке.",
+  "starterCode": "var stock = new System.Collections.Generic.Dictionary<string, int> { [\"Ore\"] = 4 };\n// Выведи количество Ore, затем Water; для отсутствующего ключа выведи 0.",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "4\n"
+      "expectedStdout": "4\n0\n"
     }
   ],
   "hints": [
-    "Перечитай пример урока и определи необходимые операции.",
-    "Проверь вывод через Console.WriteLine."
+    "TryGetValue проверяет наличие ключа и записывает найденное значение в переменную out.",
+    "Используй условное выражение, чтобы при неудачном поиске выбрать 0.",
+    "Выведи результат поиска Ore перед результатом поиска Water."
   ],
-  "solution": "var stock = new System.Collections.Generic.Dictionary<string,int> { [\"Ore\"] = 4 };\nConsole.WriteLine(stock.TryGetValue(\"Ore\", out int count) ? count : 0);",
+  "solution": "var stock = new System.Collections.Generic.Dictionary<string, int> { [\"Ore\"] = 4 };\nConsole.WriteLine(stock.TryGetValue(\"Ore\", out int oreCount) ? oreCount : 0);\nConsole.WriteLine(stock.TryGetValue(\"Water\", out int waterCount) ? waterCount : 0);",
   "difficulty": "medium"
 }

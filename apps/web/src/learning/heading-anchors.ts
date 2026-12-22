@@ -1,9 +1,20 @@
+import remarkParse from 'remark-parse';
+import {unified} from 'unified';
+
 interface MarkdownNode {
     type: string;
     tagName?: string;
     value?: string;
+    alt?: string;
+    depth?: number;
     properties?: Record<string, unknown>;
     children?: MarkdownNode[];
+}
+
+export interface MarkdownHeading {
+    id: string;
+    text: string;
+    depth: number;
 }
 
 function getText(node: MarkdownNode): string {
@@ -33,6 +44,30 @@ function uniqueSlug(base: string, used: Set<string>): string {
 
     used.add(candidate);
     return candidate;
+}
+
+function getMarkdownText(node: MarkdownNode): string {
+    if (node.type === 'text' || node.type === 'inlineCode') return node.value ?? '';
+    if (node.type === 'image' || node.type === 'imageReference') return node.alt ?? '';
+    if (node.type === 'break') return ' ';
+    return (node.children ?? []).map(getMarkdownText).join('');
+}
+
+export function getMarkdownHeadings(markdown: string): MarkdownHeading[] {
+    const tree = unified().use(remarkParse).parse(markdown) as unknown as MarkdownNode;
+    const headings: MarkdownHeading[] = [];
+    const used = new Set<string>();
+    const visit = (node: MarkdownNode) => {
+        if (node.type === 'heading' && node.depth) {
+            const text = getMarkdownText(node);
+            headings.push({id: uniqueSlug(headingSlug(text), used), text, depth: node.depth});
+        }
+
+        node.children?.forEach(visit);
+    };
+
+    visit(tree);
+    return headings;
 }
 
 export function rehypeHeadingAnchors() {

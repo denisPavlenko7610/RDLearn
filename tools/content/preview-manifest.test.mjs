@@ -40,6 +40,7 @@ test("publishes small course and exercise indexes separately from route content"
     "title",
   ]);
   assert.equal(course.schemaVersion, 1);
+  assert.deepEqual(course.prerequisites, []);
   assert.equal(course.modules[0].lessons[0].slug, "cs-lesson-001");
   assert.equal("markdown" in course, false);
   assert.equal("starterCode" in course, false);
@@ -101,6 +102,7 @@ test("pre-renders educational text for published course, lesson, and exercise ro
   const coursePage = pages.get("learn/csharp-basic/index.html");
   assert.ok(coursePage);
   assert.match(coursePage, /C# с нуля/);
+  assert.match(coursePage, /Предварительные знания не требуются\./);
   assert.match(coursePage, /Первый вывод/);
 
   const lessonPage = pages.get("learn/csharp-basic/cs-lesson-001/index.html");
@@ -112,6 +114,20 @@ test("pre-renders educational text for published course, lesson, and exercise ro
   assert.match(exercisePage, /READY/);
   assert.doesNotMatch(exercisePage, /solution|starterCode|expectedStdout/i);
   assert.match(exercisePage, /<div id="root"><main/);
+});
+
+test("pre-renders an explicit message when a legacy course omits prerequisites", () => {
+  const assets = generateAssets();
+  const coursePath = "content/courses/csharp-basic.json";
+  const { prerequisites, ...legacyCourse } = parseAsset(assets, coursePath);
+  assert.deepEqual(prerequisites, []);
+  assets.set(coursePath, JSON.stringify(legacyCourse));
+
+  const pages = generateStaticPages(pageTemplate, assets);
+  const coursePage = pages.get("learn/csharp-basic/index.html");
+
+  assert.ok(coursePage);
+  assert.match(coursePage, /Предварительные требования не указаны\./);
 });
 
 test("adds unique page titles and descriptions to every published route", () => {
@@ -190,6 +206,22 @@ test("escapes authored markup in pre-rendered educational text", () => {
     lessonPage,
     /<meta name="description" content="[^\"]*&lt;script&gt;alert\(1\)&lt;\/script&gt;/,
   );
+});
+
+test("escapes course prerequisite labels in the pre-rendered course page", () => {
+  const assets = generateAssets();
+  const coursePath = "content/courses/csharp-basic.json";
+  const course = parseAsset(assets, coursePath);
+  assets.set(
+    coursePath,
+    JSON.stringify({ ...course, prerequisites: ["<script>alert(1)</script>"] }),
+  );
+  const pages = generateStaticPages(pageTemplate, assets);
+  const coursePage = pages.get("learn/csharp-basic/index.html");
+
+  assert.ok(coursePage);
+  assert.match(coursePage, /&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
+  assert.doesNotMatch(coursePage, /<script>alert\(1\)<\/script>/);
 });
 
 test("emits pre-rendered routes as Vite build assets", () => {

@@ -74,6 +74,28 @@ public sealed class CourseCatalogIntegrationTests
 		Assert.Equal(new[] { "catalog", "package:test-course" }, source.Requests);
 	}
 
+	[Fact]
+	public async Task HealthResponse_IncludesSecurityHeadersAndRestrictiveContentSecurityPolicy()
+	{
+		var runnerOrigin = Environment.GetEnvironmentVariable("VITE_RUNNER_ORIGIN");
+		var frameSource = string.IsNullOrEmpty(runnerOrigin) ? "'none'" : runnerOrigin;
+		var source = new InMemoryCourseContentSource(null, null);
+		await using var factory = new TestApiFactory(source);
+		using var client = factory.CreateClient();
+
+		using var response = await client.GetAsync("/api/v1/health");
+
+		Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+		var contentSecurityPolicy = response.Headers.GetValues("Content-Security-Policy").Single();
+		Assert.Contains("default-src 'self'", contentSecurityPolicy);
+		Assert.Contains($"frame-src {frameSource}", contentSecurityPolicy);
+		Assert.Contains("object-src 'none'", contentSecurityPolicy);
+		Assert.Contains("frame-ancestors 'none'", contentSecurityPolicy);
+		Assert.Equal("nosniff", response.Headers.GetValues("X-Content-Type-Options").Single());
+		Assert.Equal("no-referrer", response.Headers.GetValues("Referrer-Policy").Single());
+		Assert.Equal("DENY", response.Headers.GetValues("X-Frame-Options").Single());
+	}
+
 	private static async Task AssertProblemDetails(HttpResponseMessage response, HttpStatusCode statusCode, string title)
 	{
 		Assert.Equal(statusCode, response.StatusCode);
@@ -112,6 +134,24 @@ public sealed class CourseCatalogIntegrationTests
 		{
 			requests.Enqueue($"package:{courseId}");
 			return ValueTask.FromResult(CreateStream(package));
+		}
+
+		public ValueTask<Stream?> OpenLessonAsync(string courseId, string lessonId, CancellationToken cancellationToken)
+		{
+			requests.Enqueue($"lesson:{courseId}/{lessonId}");
+			return ValueTask.FromResult(CreateStream(null));
+		}
+
+		public ValueTask<Stream?> OpenExerciseCatalogAsync(CancellationToken cancellationToken)
+		{
+			requests.Enqueue("exercise-catalog");
+			return ValueTask.FromResult(CreateStream(null));
+		}
+
+		public ValueTask<Stream?> OpenExerciseAsync(string exerciseId, CancellationToken cancellationToken)
+		{
+			requests.Enqueue($"exercise:{exerciseId}");
+			return ValueTask.FromResult(CreateStream(null));
 		}
 
 		private static Stream? CreateStream(string? content) =>

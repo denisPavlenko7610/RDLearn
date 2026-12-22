@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {test} from 'node:test';
+import {LessonTableOfContents} from '../src/learning/LessonTableOfContents.ts';
 import {SafeMarkdown} from '../src/learning/SafeMarkdown.ts';
 
 function renderMarkdown(markdown) {
@@ -50,4 +51,21 @@ test('disambiguates repeated heading anchors without collisions', () => {
     assert.match(html, /<h2 id="topic">Topic<\/h2>/);
     assert.match(html, /<h2 id="topic-1">Topic<\/h2>/);
     assert.match(html, /<h2 id="topic-1-1">Topic-1<\/h2>/);
+});
+
+test('lesson table of contents links to rendered Markdown headings', () => {
+    const markdown = '# Lesson\n\n## C# Basics\n\n### Use **variables**\n\n## Topic\n\n## Topic';
+    const html = renderToStaticMarkup(React.createElement(LessonTableOfContents, {markdown}));
+
+    assert.match(html, /<nav [^>]*aria-label="Содержание урока"[^>]*class="lesson-toc"/);
+    assert.match(html, /<a href="#c-basics">C# Basics<\/a>/);
+    assert.match(html, /<a href="#use-variables">Use variables<\/a>/);
+    assert.match(html, /<a href="#topic-1">Topic<\/a>/);
+    assert.doesNotMatch(html, /href="#lesson"/);
+});
+
+test('lesson table of contents is omitted when Markdown has no sections', () => {
+    const html = renderToStaticMarkup(React.createElement(LessonTableOfContents, {markdown: 'Plain text.'}));
+
+    assert.equal(html, '');
 });

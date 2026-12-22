@@ -1,9 +1,9 @@
 # RDLearn
 
 RDLearn — образовательная платформа для практического изучения программирования и разработки игр. Основной стек
-приложения — ASP.NET Core Minimal API на C#/.NET 10 и React/TypeScript. Лаборатория C# остаётся браузерной: Roslyn
-компилирует пользовательский исходник внутри .NET WebAssembly, а отдельный Web Worker выполняет программу и тесты.
-Исходный код не отправляется API.
+приложения — ASP.NET Core Minimal API на C#/.NET 10 и React/TypeScript. ASP.NET Core является единственным источником
+учебного контента для web-клиента. Лаборатория C# остаётся браузерной: Roslyn компилирует пользовательский исходник
+внутри .NET WebAssembly, а отдельный Web Worker выполняет программу и тесты. Исходный код не отправляется API.
 
 ## Требования
 
@@ -37,38 +37,44 @@ npm run dev
 
 `npm run dev` поднимает три процесса: ASP.NET Core API (`127.0.0.1:5180`), React/Vite (`127.0.0.1:5173`) и runner
 (`127.0.0.1:5174`). Vite проксирует `/api` к ASP.NET. API health endpoint: `http://127.0.0.1:5180/api/v1/health`.
-Локальный API предоставляет `GET /api/v1/health`, `GET /api/v1/courses`, `GET /api/v1/courses/{id}` и
-OpenAPI-контракт по `/openapi/v1.json`.
 
-ASP.NET Core не требуется для работы web-клиента: списки и материалы загружаются из статических файлов `/content/`,
-а запуск C# выполняется отдельным runner в браузере. Чтобы работать без API, запусти web и runner в двух терминалах:
+API предоставляет следующие endpoint'ы:
+- `GET /api/v1/health` — состояние сервиса
+- `GET /api/v1/courses` — каталог курсов
+- `GET /api/v1/courses/{id}` — пакет курса
+- `GET /api/v1/lessons/{courseId}/{lessonId}` — урок
+- `GET /api/v1/exercises` — каталог упражнений
+- `GET /api/v1/exercises/{id}` — упражнение
+- OpenAPI-контракт по `/openapi/v1.json`
 
-```powershell
-npm run dev:web
-npm run dev:runner
-```
+ASP.NET Core обязателен для работы web-клиента — весь контент загружается через API.
 
-Web откроется на `http://127.0.0.1:5173`, runner — на `http://127.0.0.1:5174`. В этом режиме API-маршруты недоступны;
-для полного локального сценария с API используй `npm run dev`.
-
-Команды для сборки и проверки production-версии на отдельных origin приведены
+Команды для сборки и проверки production-версии приведены
 в [инструкции по размещению](Docs/17_DEPLOYMENT.md#локальная-проверка-production).
 
-## Статическая публикация
+## Добавление урока
 
-Для автономной лаборатории достаточно двух статических каталогов: `apps/web/dist` и `apps/runner/dist`. Сборка для
-ASP.NET Core дополнительно включает сайт в публикацию API. Настройка адресов и CSP описана
-в [инструкции по размещению](Docs/17_DEPLOYMENT.md).
+Учебный контент C# находится в `content/courses/csharp/basic`. Используй [пример урока](content/courses/csharp/basic/cs-lesson-001)
+и [контракт контента v1](Docs/13_CONTENT_FORMAT.md) как основу:
+
+1. Создай каталог урока с `lesson.json`, Markdown-файлом из поля `body` и JSON-файлами заданий. Назначь уроку и заданиям
+   уникальные стабильные ID; укажи в манифесте урока `courseId`, `moduleId`, `order` и `exerciseIds`.
+2. Добавь ID урока в `lessonIds` соответствующего модуля в `course.json`. При изменении существующего материала сохраняй
+   его ID и увеличивай `revision`.
+3. Подготовь измеримую цель, объяснение с работающим примером и ожидаемым результатом, типичную ошибку и два разных
+   задания с подсказками и эталонным решением. Следуй [редакционному стандарту](Docs/18_CONTENT_GUIDELINES.md); новый
+   контент оставляй `draft` до ревью.
+4. Проверь структуру и связи командой `npm run content:validate`. Для эталонных решений запусти
+   `npm run content:verify-dotnet` и `npm run content:verify-wasm`.
 
 ## Структура
 
-- `apps/web` — интерфейс и редактор.
-- `apps/runner` — изолированная оболочка и worker для .NET/Roslyn runtime.
+- `apps/web` — интерфейс и редактор (React/TypeScript, загружает контент через API).
+- `apps/runner` — изолированная оболочка и worker для .NET/Roslyn runtime (browser WASM).
 - `src/RDLearn.Runner.CSharp` — C# контракт данных runner.
-- `src/RDLearn.Api` — ASP.NET Core Minimal API на .NET 10; сейчас предоставляет health endpoint.
+- `src/RDLearn.Api` — ASP.NET Core Minimal API на .NET 10; единственный источник учебного контента.
 - `content` — исходный учебный контент; статус черновиков отражён в документации.
 - `content/schemas` и `tools/content/validate.mjs` — JSON Schema v1 и проверка связей пакета C#.
-- `Docs` — требования, ADR и результаты проверок.
-- `Tasks` — единый реестр CF-задач и порядок работ.
+- `Docs` — требования, ADR, задачи и результаты проверок.
 
-[Задачи](Tasks/README.md) · [Оглавление документации](Docs/README.md) · [Текущий статус](Docs/STATUS.md) · [Правила проекта](AGENTS.md)
+[Задачи](Docs/Tasks.md) · [Оглавление документации](Docs/README.md) · [Текущий статус](Docs/STATUS.md) · [Правила проекта](AGENTS.md)

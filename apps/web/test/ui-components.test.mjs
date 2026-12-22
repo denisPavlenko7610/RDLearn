@@ -36,3 +36,99 @@ test('keyboard focus styles cover buttons and form controls', () => {
     assert.match(styles, /button:disabled/);
     assert.match(styles, /\.ui-input:disabled/);
 });
+
+function parseColorTokens(css) {
+    return Object.fromEntries(
+        [...css.matchAll(/(--[\w-]+):\s*(#[\da-f]{3,8})/gi)].map(([, name, value]) => [name, value]),
+    );
+}
+
+function relativeLuminance(color) {
+    const hex = color.slice(1);
+    const normalized = hex.length === 3 ? [...hex].map(channel => channel.repeat(2)).join('') : hex;
+    const channels = normalized.match(/.{2}/g).map(channel => Number.parseInt(channel, 16) / 255);
+    const linear = channels.map(channel => (channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4));
+
+    return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+}
+
+function contrastRatio(foreground, background) {
+    const foregroundLuminance = relativeLuminance(foreground);
+    const backgroundLuminance = relativeLuminance(background);
+    const lighter = Math.max(foregroundLuminance, backgroundLuminance);
+    const darker = Math.min(foregroundLuminance, backgroundLuminance);
+
+    return (lighter + 0.05) / (darker + 0.05);
+}
+
+test('main theme text and action colors meet WCAG AA contrast', () => {
+    const styles = readFileSync(new URL('../src/index.css', import.meta.url), 'utf8');
+    const lightThemeStart = styles.indexOf(":root[data-theme='light']");
+    const lightThemeEnd = styles.indexOf('* {', lightThemeStart);
+    const darkTokens = parseColorTokens(styles.slice(0, lightThemeStart));
+    const themes = [
+        {
+            name: 'dark',
+            tokens: darkTokens,
+            pairs: [
+                ['--color-text-primary', '--color-surface'],
+                ['--color-text-secondary', '--color-surface'],
+                ['--color-text-navigation', '--color-surface'],
+                ['--color-text-muted', '--color-surface'],
+                ['--color-text-link', '--color-surface'],
+                ['--color-text-description', '--color-surface'],
+                ['--color-text-meta', '--color-surface'],
+                ['--color-text-line-number', '--color-background-editor'],
+                ['--color-text-editor-status', '--color-background-editor'],
+                ['--color-text-duration', '--color-surface'],
+                ['--color-text-footer', '--color-surface'],
+                ['--color-on-accent', '--color-background-active-tab'],
+                ['--color-on-accent', '--color-accent-violet-strong'],
+                ['--color-on-accent', '--color-accent-blue'],
+                ['--color-on-accent', '--color-accent-cyan'],
+                ['--color-on-accent', '--color-primary-start'],
+                ['--color-on-accent', '--color-primary-middle'],
+                ['--color-on-accent', '--color-primary-end'],
+                ['--color-on-accent', '--color-brand-start'],
+                ['--color-on-accent', '--color-brand-end'],
+            ],
+        },
+        {
+            name: 'light',
+            tokens: {
+                ...darkTokens,
+                ...parseColorTokens(styles.slice(lightThemeStart, lightThemeEnd)),
+            },
+            pairs: [
+                ['--color-text-primary', '--color-surface'],
+                ['--color-text-secondary', '--color-surface'],
+                ['--color-text-navigation', '--color-surface'],
+                ['--color-text-muted', '--color-surface'],
+                ['--color-text-link', '--color-surface'],
+                ['--color-text-description', '--color-surface'],
+                ['--color-text-meta', '--color-surface'],
+                ['--color-text-line-number', '--color-background-editor'],
+                ['--color-text-editor-status', '--color-background-editor'],
+                ['--color-text-duration', '--color-surface'],
+                ['--color-text-footer', '--color-surface'],
+                ['--color-on-accent', '--color-background-active-tab'],
+                ['--color-on-accent', '--color-accent-violet-strong'],
+                ['--color-on-accent', '--color-accent-blue'],
+                ['--color-on-accent', '--color-accent-cyan'],
+                ['--color-on-accent', '--color-primary-start'],
+                ['--color-on-accent', '--color-primary-middle'],
+                ['--color-on-accent', '--color-primary-end'],
+                ['--color-on-accent', '--color-brand-start'],
+                ['--color-on-accent', '--color-brand-end'],
+            ],
+        },
+    ];
+
+    for (const theme of themes) {
+        for (const [foreground, background] of theme.pairs) {
+            const ratio = contrastRatio(theme.tokens[foreground], theme.tokens[background]);
+
+            assert.ok(ratio >= 4.5, `${theme.name}: ${foreground} on ${background} has contrast ${ratio.toFixed(2)}:1`);
+        }
+    }
+});

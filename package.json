@@ -21,14 +21,20 @@
     "publish:api": "npm run build && dotnet publish src/RDLearn.Api/RDLearn.Api.csproj --configuration Release",
     "content:validate": "node tools/content/validate.mjs",
     "test:content": "node --test tools/content/validate.test.mjs tools/content/preview-manifest.test.mjs tools/content/article-schema.test.mjs tools/content/project-schema.test.mjs",
+    "test:web": "npm --workspace apps/web run test:progress",
+    "test:deployment": "node --test tools/deployment/vite-headers.test.mjs",
+    "test:e2e": "playwright test",
+    "content:verify-articles": "node tools/content/verify-article-examples.mjs",
     "content:verify-dotnet": "node tools/content/verify-dotnet.mjs && npm run content:verify-dotnet-boundaries",
     "content:verify-wasm": "npm run build --workspace apps/runner && node tools/content/verify-wasm-production.mjs",
     "web:verify-editor": "node tools/content/verify-editor-production.mjs",
     "typecheck": "npm run build --workspace apps/runner && npm run build --workspace apps/web",
     "content:verify-dotnet-boundaries": "node tools/content/verify-dotnet-boundaries.mjs",
-    "web:verify-responsive": "node tools/content/verify-responsive-production.mjs"
+    "web:verify-responsive": "node tools/content/verify-responsive-production.mjs",
+    "verify:static-artifacts": "node tools/deployment/verify-static-artifacts.mjs"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "ajv": "^8.20.0",
     "concurrently": "^9.2.1"
   }

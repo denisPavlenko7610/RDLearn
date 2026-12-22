@@ -2,22 +2,23 @@
   "schemaVersion": 1,
   "id": "cs-ex-022",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Ограничение",
-  "statement": "Реализуй ClampEnergy: ограничь значение диапазоном 0..100.",
-  "starterCode": "int ClampEnergy(int value) => value;\nConsole.WriteLine(ClampEnergy(-5));\nConsole.WriteLine(ClampEnergy(40));\nConsole.WriteLine(ClampEnergy(120));",
+  "title": "Ограничение энергии",
+  "statement": "Реализуй ClampEnergy(int value): возвращай 0 для значений ниже 0, 100 для значений выше 100, а остальные значения возвращай без изменения. Проверь отрицательное число, обе границы включительно, значение внутри диапазона и число выше верхней границы.",
+  "starterCode": "int ClampEnergy(int value) => value;\nConsole.WriteLine(ClampEnergy(-5));\nConsole.WriteLine(ClampEnergy(0));\nConsole.WriteLine(ClampEnergy(40));\nConsole.WriteLine(ClampEnergy(100));\nConsole.WriteLine(ClampEnergy(120));",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "0\n40\n100\n"
+      "expectedStdout": "0\n0\n40\n100\n100\n"
     }
   ],
   "hints": [
-    "Перечитай пример урока и определи необходимые операции.",
-    "Проверь вывод через Console.WriteLine."
+    "Если значение меньше нижней границы, верни 0.",
+    "Иначе проверь, не превышает ли оно 100.",
+    "Если ни одно условие не сработало, верни исходное значение."
   ],
-  "solution": "int ClampEnergy(int value) => Math.Clamp(value, 0, 100);\nConsole.WriteLine(ClampEnergy(-5));\nConsole.WriteLine(ClampEnergy(40));\nConsole.WriteLine(ClampEnergy(120));",
+  "solution": "int ClampEnergy(int value)\n{\n    if (value < 0) return 0;\n    if (value > 100) return 100;\n    return value;\n}\nConsole.WriteLine(ClampEnergy(-5));\nConsole.WriteLine(ClampEnergy(0));\nConsole.WriteLine(ClampEnergy(40));\nConsole.WriteLine(ClampEnergy(100));\nConsole.WriteLine(ClampEnergy(120));",
   "difficulty": "medium"
 }

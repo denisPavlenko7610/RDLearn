@@ -153,6 +153,7 @@ export function generateAssets(): Map<string, string> {
   };
   const coursePackage = {
     ...courseSummary,
+    prerequisites: course.prerequisites,
     modules: [
       {
         id: module.id,
@@ -215,6 +216,16 @@ function paragraphs(text: string): string {
     .filter(Boolean)
     .map((paragraph) => `<p>${escapeHtml(paragraph).replace(/\n/g, " ")}</p>`)
     .join("");
+}
+
+function coursePrerequisites(prerequisites: string[] | undefined): string {
+  const content =
+    prerequisites === undefined
+      ? "<p>Предварительные требования не указаны.</p>"
+      : prerequisites.length === 0
+        ? "<p>Предварительные знания не требуются.</p>"
+        : `<ul>${prerequisites.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>`;
+  return `<section aria-labelledby="course-prerequisites-title"><h2 id="course-prerequisites-title">Перед началом курса</h2>${content}</section>`;
 }
 
 function staticPage(
@@ -291,6 +302,7 @@ export function generateStaticPages(
       id: string;
       title: string;
       description: string;
+      prerequisites?: string[];
       modules: {
         title: string;
         lessons: { id: string; slug: string; title: string }[];
@@ -298,6 +310,7 @@ export function generateStaticPages(
     }>(assets, `content/courses/${summary.id}.json`);
     const courseContent = [
       paragraphs(course.description),
+      coursePrerequisites(course.prerequisites),
       ...course.modules.map(
         (module) =>
           `<section><h2>${escapeHtml(module.title)}</h2><ul>${module.lessons
