@@ -8,6 +8,7 @@ export interface ResultPanelProps {
     ready: boolean;
     startupFailed: boolean;
     runnerOrigin: string;
+    canCheck: boolean;
     onNavigateToDiagnostic: (diagnostic: RunnerDiagnostic) => void;
     onConnectRunner: () => void;
     panel: 'task' | 'code' | 'result';
@@ -19,6 +20,7 @@ export function ResultPanel({
     ready,
     startupFailed,
     runnerOrigin,
+    canCheck,
     onNavigateToDiagnostic,
     onConnectRunner,
     panel,
@@ -54,7 +56,7 @@ export function ResultPanel({
             )}
             {ready && !result && !busy && (
                 <div className="output-empty">
-                    <span className="prompt">›</span> {messages.practice.runOrCheckPrompt}
+                    <span className="prompt">›</span> {canCheck ? messages.practice.runOrCheckPrompt : messages.practice.runPrompt}
                 </div>
             )}
             {busy && (

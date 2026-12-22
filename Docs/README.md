@@ -7,6 +7,7 @@
 | ------------------------- | --------- |
 | Продукт и границы выпуска | [GDD](01_GDD.md) |
 | Задачи и roadmap          | [Tasks](Tasks.md) |
+| Что осталось до релиза    | [План завершения разработки](COMPLETION_PLAN.md) |
 | Запуск, проверки и релиз  | [README](../README.md) · [Тестирование](16_TESTING.md) · [Публикация](17_DEPLOYMENT.md) · [Качество релиза](28_RELEASE_QUALITY.md) |
 | Интерфейс и данные        | [UI/UX](05_UI_UX.md) · [Тексты](06_SITE_TEXTS.md) · [Прогресс](14_PROGRESSION.md) |
 | Архитектура               | [Обзор](04_ARCHITECTURE.md) · [Runner](15_CODE_RUNNER.md) · [Runner v2](23_RUNNER_V2.md) · [Языки](93_RUNNER_ARCHITECTURE.md) |

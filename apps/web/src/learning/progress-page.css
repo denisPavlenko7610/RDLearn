@@ -1,80 +1,53 @@
 .progress-page {
     display: grid;
     gap: var(--space-8);
-    max-width: var(--width-content-wide);
-    margin: 0 auto;
-    padding: clamp(var(--space-4), 4vw, var(--space-12));
-    color: var(--color-text-primary);
-    line-height: 1.55;
 }
 
-.progress-page h1,
-.progress-page h2,
-.progress-page h3,
-.progress-page p {
-    margin-top: 0;
+.progress-page > .page-header {
+    margin: 0;
 }
 
-.progress-page a {
-    color: var(--color-text-link);
-}
-
-.progress-page-header {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: var(--space-4);
-}
-
-.progress-page-header h1 {
-    margin-bottom: var(--space-2);
-    font-size: clamp(2rem, 5vw, 3rem);
-}
-
-.progress-page-header p {
-    color: var(--color-text-secondary);
-}
-
-.progress-page-eyebrow {
-    margin-bottom: var(--space-2);
-    color: var(--color-eyebrow) !important;
-    font-weight: 700;
-}
-
-.progress-page h2 {
-    margin-bottom: var(--space-4);
+.progress-page section > h2 {
+    margin: 0 0 var(--space-4);
+    font-size: 1.375rem;
 }
 
 .progress-stat-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
     gap: var(--space-3);
     margin: 0;
 }
 
 .progress-stat-card {
-    display: grid;
-    gap: var(--space-2);
-    min-height: 7rem;
-    align-content: center;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    padding: var(--space-4);
-    background: var(--color-surface-raised);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--space-3);
+}
+
+.progress-stat-card:first-child {
+    border-color: var(--color-border-hint);
+    background: linear-gradient(110deg, var(--color-hint-start), var(--color-hint-end));
 }
 
 .progress-stat-card dt {
-    color: var(--color-text-secondary);
+    color: var(--color-text-description);
+    font-size: 0.875rem;
 }
 
 .progress-stat-card dd {
     margin: 0;
+    color: var(--color-text-title);
     font-size: 1.75rem;
     font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
 }
 
 .progress-achievement-list {
     display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
     gap: var(--space-3);
     margin: 0;
     padding: 0;
@@ -82,71 +55,38 @@
 }
 
 .progress-achievement-list li {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-4);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    padding: var(--space-4);
-    background: var(--color-surface-raised);
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-3) var(--space-4);
+}
+
+.progress-achievement-list li > .badge {
+    grid-column: 2;
+    justify-self: start;
+}
+
+.progress-achievement-list li:not(.earned) .icon-tile {
+    border-color: var(--color-border-result);
+    color: var(--color-text-result);
+    background: var(--color-background-result);
 }
 
 .progress-achievement-list li.earned {
-    border-color: var(--color-success);
+    border-color: var(--color-border-success);
 }
 
 .progress-achievement-list h3 {
     margin-bottom: var(--space-1);
+    font-size: 1.0625rem;
 }
 
-.progress-achievement-list p,
 .progress-page-note {
-    margin-bottom: 0;
-    color: var(--color-text-secondary);
-}
-
-.progress-achievement-list span {
-    flex: 0 0 auto;
-    color: var(--color-text-secondary);
+    margin: 0;
+    color: var(--color-text-description);
     font-size: 0.875rem;
-    font-weight: 700;
 }
 
-.progress-achievement-list .earned span {
-    color: var(--color-success);
-}
-
-.progress-page-message {
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    padding: var(--space-5);
-    background: var(--color-surface-raised);
-}
-
-.progress-page-message p {
-    margin-bottom: var(--space-3);
-}
-
-.progress-page-message button {
-    min-height: var(--height-control);
-    border: 1px solid var(--color-border-button);
-    border-radius: var(--radius-md);
-    padding: var(--space-2) var(--space-4);
-    background: var(--color-background-button);
-    color: var(--color-text-primary);
-    cursor: pointer;
-}
-
-.progress-page :focus-visible {
-    outline: 3px solid var(--color-focus);
-    outline-offset: 3px;
-}
-
-@media (max-width: 520px) {
-    .progress-page-header,
-    .progress-achievement-list li {
-        flex-direction: column;
-        align-items: flex-start;
-    }
+.progress-page-note a {
+    color: var(--color-text-link);
 }

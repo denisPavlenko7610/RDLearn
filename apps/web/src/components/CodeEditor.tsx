@@ -73,7 +73,7 @@ function CodeEditor({value, disabled, theme, fontSize, diagnosticNavigation, onC
             minimap: {enabled: false},
             lineNumbers: 'on',
             readOnly: options.disabled,
-            fontFamily: "'DM Mono', monospace",
+            fontFamily: "'Cascadia Code', 'JetBrains Mono', Consolas, Menlo, monospace",
             fontSize: options.fontSize,
             lineHeight: 25,
             tabSize: 4,

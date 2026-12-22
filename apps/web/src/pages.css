@@ -1,0 +1,384 @@
+/* Building blocks shared by every page. */
+.page {
+    padding-top: var(--space-8);
+    line-height: 1.55;
+}
+
+.page h1,
+.page h2,
+.page h3 {
+    text-wrap: balance;
+}
+
+.icon {
+    flex: none;
+}
+
+.page-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-bottom: var(--space-8);
+}
+
+.page-header h1 {
+    margin: 0;
+    font-size: clamp(1.75rem, 4vw, 2.375rem);
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+}
+
+.page-eyebrow {
+    margin: 0 0 var(--space-1-5);
+    color: var(--color-eyebrow);
+    font-size: 0.875rem;
+    font-weight: 700;
+}
+
+.page-lead {
+    max-width: 65ch;
+    margin: var(--space-2) 0 0;
+    color: var(--color-text-description);
+}
+
+.card {
+    position: relative;
+    border: 1px solid var(--color-border-panel);
+    border-radius: var(--radius-panel);
+    padding: var(--space-5);
+    background: linear-gradient(145deg, var(--color-panel-start), var(--color-panel-end));
+    box-shadow: 0 10px 28px var(--color-panel-shadow);
+}
+
+.card h2,
+.card h3 {
+    margin: 0 0 var(--space-2);
+    font-size: 1.1875rem;
+    line-height: 1.3;
+}
+
+.card p {
+    margin: 0;
+    color: var(--color-text-description);
+}
+
+.card p.page-eyebrow {
+    color: var(--color-eyebrow);
+}
+
+.card-grid,
+.catalog-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.card-grid > .card,
+.catalog-list > .card {
+    display: flex;
+    flex-direction: column;
+}
+
+.card-top {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-bottom: var(--space-4);
+}
+
+.card-top .icon-tile {
+    margin-right: auto;
+}
+
+.icon-tile {
+    width: 2.75rem;
+    height: 2.75rem;
+    display: grid;
+    flex: none;
+    place-items: center;
+    border: 1px solid var(--color-border-badge);
+    border-radius: var(--radius-lg);
+    color: var(--color-text-badge);
+    background: var(--color-background-badge);
+}
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--color-border-result);
+    border-radius: var(--radius-pill);
+    padding: var(--space-0-5) var(--space-3);
+    color: var(--color-text-result);
+    background: var(--color-background-result);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.badge-available,
+.badge-easy {
+    border-color: var(--color-border-success);
+    color: var(--color-text-success);
+    background: var(--color-background-success);
+}
+
+.badge-preview,
+.badge-medium {
+    border-color: var(--color-border-badge);
+    color: var(--color-text-badge);
+    background: var(--color-background-badge);
+}
+
+.badge-hard {
+    border-color: var(--color-border-stop);
+    color: var(--color-text-stop);
+    background: var(--color-background-stop);
+}
+
+.card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: auto;
+    padding-top: var(--space-5);
+}
+
+.card-more {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-top: auto;
+    padding-top: var(--space-4);
+    font-weight: 600;
+}
+
+.card-more,
+.state-card > a:not([class]) {
+    color: var(--color-text-link);
+    text-decoration: none;
+}
+
+/* The whole card is clickable while the accessible link stays short. */
+.card-link a::after,
+.row-list a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+}
+
+.card-link,
+.row-list li {
+    transition:
+        border-color 0.15s,
+        background-color 0.15s;
+}
+
+.card-link:hover {
+    border-color: var(--color-accent-violet);
+}
+
+a.button-primary,
+a.button-secondary {
+    text-decoration: none;
+}
+
+.button-primary,
+.button-secondary,
+.button-stop {
+    min-height: 2.5rem;
+    justify-content: center;
+    border-radius: var(--radius-md);
+    padding: var(--space-1-5) var(--space-4);
+    font-size: 0.875rem;
+}
+
+.button-large {
+    min-height: 3rem;
+    padding-inline: var(--space-5);
+    font-size: 1rem;
+}
+
+.row-list {
+    display: grid;
+    gap: var(--space-2);
+    margin: var(--space-4) 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.row-list li {
+    position: relative;
+    min-height: 3.25rem;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    border: 1px solid var(--color-border-panel);
+    border-radius: var(--radius-nav);
+    padding: var(--space-2) var(--space-3);
+    background: var(--color-surface);
+}
+
+.row-list li:hover {
+    border-color: var(--color-accent-violet);
+}
+
+.row-list a {
+    flex: 1;
+    min-width: 0;
+    border-radius: inherit;
+    color: var(--color-text-primary);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.row-list .icon {
+    color: var(--color-text-description);
+}
+
+.row-marker {
+    width: 1.875rem;
+    height: 1.875rem;
+    display: grid;
+    flex: none;
+    place-items: center;
+    border-radius: 50%;
+    color: var(--color-text-badge);
+    background: var(--color-background-badge);
+    font-size: 0.8125rem;
+    font-weight: 700;
+}
+
+.row-marker.done,
+.row-marker.done .icon {
+    color: var(--color-text-success);
+    background: var(--color-background-success);
+}
+
+.row-meta {
+    color: var(--color-text-description);
+    font-size: 0.8125rem;
+}
+
+.state-card {
+    max-width: 32rem;
+    display: grid;
+    justify-items: center;
+    gap: var(--space-4);
+    margin: clamp(var(--space-4), 8vh, 5rem) auto;
+    border: 1px solid var(--color-border-panel);
+    border-radius: var(--radius-panel);
+    padding: var(--space-10) var(--space-6);
+    background: linear-gradient(145deg, var(--color-panel-start), var(--color-panel-end));
+    text-align: center;
+}
+
+.state-card h1,
+.state-card h2,
+.state-card p {
+    margin: 0;
+}
+
+.state-card p {
+    color: var(--color-text-description);
+}
+
+.loading-state {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3);
+    margin: 20vh 0;
+    color: var(--color-text-description);
+}
+
+.loading-ring {
+    width: 1.125rem;
+    height: 1.125rem;
+    border: 2px solid var(--color-spinner);
+    border-top-color: var(--color-spinner-accent);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+}
+
+.page [role='alert'] {
+    color: var(--color-warning);
+}
+
+/* Practice and playground: spacing on top of the panel rules in App.css. */
+.practice-page .page-heading {
+    padding: 0 0 var(--space-6);
+}
+
+.practice-page .page-heading h1 {
+    margin: 0;
+    font-size: clamp(1.75rem, 4vw, 2.375rem);
+    line-height: 1.15;
+}
+
+.practice-page .page-heading a {
+    display: inline-block;
+    margin-bottom: var(--space-2);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.practice-page .page-heading a:hover {
+    text-decoration: underline;
+}
+
+.practice-page .page-heading p {
+    max-width: 65ch;
+    margin-top: var(--space-2);
+    font-size: 1rem;
+}
+
+.practice-page .exercise-card {
+    padding: var(--space-5);
+}
+
+.practice-page .exercise-card h2 {
+    margin-top: 0;
+}
+
+.practice-page .task-copy {
+    font-size: 0.9375rem;
+    line-height: 1.65;
+}
+
+.practice-page .exercise-card details {
+    margin-top: var(--space-4);
+    border: 1px solid var(--color-border-hint);
+    border-radius: var(--radius-md);
+    background: linear-gradient(110deg, var(--color-hint-start), var(--color-hint-end));
+    font-size: 0.875rem;
+}
+
+.practice-page .exercise-card summary {
+    border-radius: inherit;
+    padding: var(--space-2) var(--space-3);
+    color: var(--color-text-hint-title);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.practice-page .exercise-card details ul {
+    margin: 0;
+    padding: 0 var(--space-4) var(--space-3) var(--space-8);
+    color: var(--color-text-hint-body);
+}
+
+.practice-page .exercise-card [aria-live] {
+    color: var(--color-text-description);
+    font-size: 0.875rem;
+}
+
+.bookmark-toggle {
+    flex: none;
+}

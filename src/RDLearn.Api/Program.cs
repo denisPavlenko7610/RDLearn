@@ -47,10 +47,13 @@ app.UseWhen(
 	context => !context.Request.Path.StartsWithSegments("/api"),
 	web =>
 	{
-		web.UseDefaultFiles();
+		web.UseDefaultFiles(new DefaultFilesOptions { RedirectToAppendTrailingSlash = false });
 		web.UseStaticFiles();
 	}
 );
+
+// Static files skip requests that already have an endpoint, so generated pages must be served before routing.
+app.UseRouting();
 
 app.MapOpenApi();
 
@@ -97,8 +100,26 @@ exercises.MapGet(
 		MapContentResult(await catalog.GetExerciseAsync(id, cancellationToken))
 );
 
-// API paths and Vite assets keep their HTTP errors instead of receiving the SPA shell.
-app.MapFallbackToFile("{*path:nonfile:regex(^(?!api(?:/|$)|assets(?:/|$)).*$)}", "index.html");
+// These pages have no generated HTML of their own.
+foreach (var clientRoute in new[] { "/playground", "/progress", "/bookmarks", "/settings" })
+{
+	app.MapFallbackToFile(clientRoute, "index.html");
+}
+
+// Unknown pages get the SPA shell with a 404; API paths and Vite assets keep their plain HTTP errors.
+app.MapFallback(
+	"{*path:nonfile:regex(^(?!api(?:/|$)|assets(?:/|$)).*$)}",
+	async (HttpContext context, IWebHostEnvironment environment) =>
+	{
+		context.Response.StatusCode = StatusCodes.Status404NotFound;
+		var shell = environment.WebRootFileProvider.GetFileInfo("index.html");
+		if (shell.Exists)
+		{
+			context.Response.ContentType = "text/html";
+			await context.Response.SendFileAsync(shell, context.RequestAborted);
+		}
+	}
+).WithMetadata(new HttpMethodMetadata([HttpMethods.Get, HttpMethods.Head]));
 
 app.Run();
 

@@ -1,5 +1,8 @@
 import {useEffect, useState} from 'react';
 import {useProgressDatabase} from '../progress-provider';
+import {Icon} from '../components/Icon';
+import {LoadingState, Page, PageHeader, StateCard} from '../components/Page';
+import {Button} from '../components/ui';
 import {messages} from '../locales/index.ts';
 import type {ProgressDatabase} from '../infrastructure/progress/database';
 import {summarizeProgress, type ProgressSummary} from './progress-summary';
@@ -42,53 +45,45 @@ export function ProgressPage() {
     }, [database, retry]);
 
     return (
-        <main className="progress-page">
-            <header className="progress-page-header">
-                <div>
-                    <p className="progress-page-eyebrow">{messages.progress.eyebrow}</p>
-                    <h1>{messages.progress.title}</h1>
-                    <p>{messages.progress.localNote}</p>
-                </div>
-                <a href="/">{messages.progress.homePage}</a>
-            </header>
+        <Page className="progress-page" crumbs={[{label: messages.progress.title}]}>
+            <PageHeader
+                eyebrow={messages.progress.eyebrow}
+                title={messages.progress.title}
+                description={messages.progress.localNote}
+            />
 
             {state.status === 'loading' ? (
-                <p className="progress-page-message" role="status">
-                    {messages.progress.loading}
-                </p>
+                <LoadingState label={messages.progress.loading} />
             ) : state.status === 'error' ? (
-                <section className="progress-page-message" role="alert">
-                    <p>{messages.progress.readError}</p>
-                    <button type="button" onClick={() => setRetry(value => value + 1)}>
-                        {messages.progress.retry}
-                    </button>
-                </section>
+                <StateCard icon="chart" role="alert" title={<p>{messages.progress.readError}</p>}>
+                    <Button onClick={() => setRetry(value => value + 1)}>{messages.progress.retry}</Button>
+                </StateCard>
             ) : (
                 <>
                     <section aria-labelledby="progress-stats-title">
                         <h2 id="progress-stats-title">{messages.progress.statistics}</h2>
                         <dl className="progress-stat-grid">
-                            <div className="progress-stat-card">
+                            <div className="card progress-stat-card">
                                 <dt>{messages.progress.level}</dt>
                                 <dd>{state.summary.level}</dd>
                             </div>
-                            <div className="progress-stat-card">
+                            <div className="card progress-stat-card">
                                 <dt>{messages.progress.experience}</dt>
                                 <dd>{state.summary.totalXp} XP</dd>
                             </div>
-                            <div className="progress-stat-card">
+                            <div className="card progress-stat-card">
                                 <dt>{messages.progress.completedLessons}</dt>
                                 <dd>{state.summary.completedLessons}</dd>
                             </div>
-                            <div className="progress-stat-card">
+                            <div className="card progress-stat-card">
                                 <dt>{messages.progress.successfulExercises}</dt>
                                 <dd>{state.summary.successfulExercises}</dd>
                             </div>
-                            <div className="progress-stat-card">
+                            <div className="card progress-stat-card">
                                 <dt>{messages.progress.attempts}</dt>
                                 <dd>{state.summary.attempts}</dd>
                             </div>
-                            <div className="progress-stat-card">
+                            <div className="card progress-stat-card">
                                 <dt>{messages.progress.openedLessons}</dt>
                                 <dd>{state.summary.openedLessons}</dd>
                             </div>
@@ -101,12 +96,15 @@ export function ProgressPage() {
                             {Object.entries(messages.achievements).map(([id, definition]) => {
                                 const earned = state.summary.earnedAchievements.find(item => item.id === id);
                                 return (
-                                    <li className={earned ? 'earned' : ''} key={id}>
+                                    <li className={'card' + (earned ? ' earned' : '')} key={id}>
+                                        <span className="icon-tile">
+                                            <Icon name="trophy" size={22} />
+                                        </span>
                                         <div>
                                             <h3>{definition.title}</h3>
                                             <p>{definition.description}</p>
                                         </div>
-                                        <span>
+                                        <span className={'badge' + (earned ? ' badge-available' : '')}>
                                             {earned ? messages.progress.earned : messages.progress.notYetEarned}
                                         </span>
                                     </li>
@@ -120,6 +118,6 @@ export function ProgressPage() {
                     </p>
                 </>
             )}
-        </main>
+        </Page>
     );
 }

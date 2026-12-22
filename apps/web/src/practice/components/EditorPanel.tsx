@@ -22,7 +22,7 @@ export interface EditorPanelProps {
     onSourceChange: (source: string) => void;
     onStdinChange: (stdin: string) => void;
     onRun: () => void;
-    onCheck: () => void;
+    onCheck?: () => void;
     onStop: () => void;
     onReset: () => void;
     initialCode: string;
@@ -127,12 +127,14 @@ export function EditorPanel({
                     </Button>
                 ) : (
                     <>
-                        <Button onClick={onRun} disabled={!ready || !draftLoaded}>
+                        <Button variant={onCheck ? undefined : 'primary'} onClick={onRun} disabled={!ready || !draftLoaded}>
                             <span>▶</span> {messages.practice.run}
                         </Button>
-                        <Button variant="primary" onClick={onCheck} disabled={!ready || !draftLoaded}>
-                            <span>✓</span> {messages.practice.check}
-                        </Button>
+                        {onCheck && (
+                            <Button variant="primary" onClick={onCheck} disabled={!ready || !draftLoaded}>
+                                <span>✓</span> {messages.practice.check}
+                            </Button>
+                        )}
                     </>
                 )}
             </div>

@@ -34,7 +34,7 @@ function getPosition(source: string, offset: number) {
     return {line: lines.length, column: (lines.at(-1)?.length ?? 0) + 1};
 }
 
-function createStdinCompatibilitySource(stdin: string, stderrMarker: string): string {
+function createConsoleCompatibilitySource(stdin: string, stdoutMarker: string, stderrMarker: string): string {
     const encodedLines = splitStdinLines(stdin).map(line => `"${encodeStdinLine(line)}"`).join(', ');
     return `
 internal static class __RDLearnInput
@@ -50,10 +50,10 @@ internal static class __RDLearnInput
     }
 }
 
-internal sealed class __RDLearnErrorWriter : global::System.IO.TextWriter
+internal sealed class __RDLearnRecordWriter : global::System.IO.TextWriter
 {
     private readonly string _marker;
-    public __RDLearnErrorWriter(string marker) => _marker = marker;
+    public __RDLearnRecordWriter(string marker) => _marker = marker;
     public override global::System.Text.Encoding Encoding => global::System.Text.Encoding.UTF8;
     private void WriteRecord(string value)
     {
@@ -68,28 +68,43 @@ internal sealed class __RDLearnErrorWriter : global::System.IO.TextWriter
 
 internal static class __RDLearnConsole
 {
-    public static global::System.IO.TextWriter Error { get; } = new __RDLearnErrorWriter(${JSON.stringify(stderrMarker)});
+    public static global::System.IO.TextWriter Error { get; } = new __RDLearnRecordWriter(${JSON.stringify(stderrMarker)});
     public static string ReadLine() => __RDLearnInput.ReadLine();
     public static void WriteLine() => global::System.Console.WriteLine(string.Empty);
     public static void WriteLine(string value) => global::System.Console.WriteLine(value);
     public static void WriteLine<T>(T value) =>
         global::System.Console.WriteLine(value is null ? string.Empty : value.ToString());
+    public static void WriteLine(string format, params object[] args) =>
+        global::System.Console.WriteLine(string.Format(format, args));
+    // The browser .NET build has no Console.Write, so such output travels as records.
+    private static readonly global::System.IO.TextWriter Partial = new __RDLearnRecordWriter(${JSON.stringify(stdoutMarker)});
+    public static void Write(string value) => Partial.Write(value);
+    public static void Write<T>(T value) => Partial.Write(value is null ? string.Empty : value.ToString());
+    public static void Write(string format, params object[] args) => Partial.Write(string.Format(format, args));
 }
 `;
 }
 
-function separateStderr(stdout: string, stderr: string, marker: string): {stdout: string; stderr: string} {
+function decodeRecord(encoded: string): string {
+    const bytes = Uint8Array.from(atob(encoded), character => character.charCodeAt(0));
+    return new TextDecoder().decode(bytes);
+}
+
+function separateStreams(
+    stdout: string,
+    stderr: string,
+    stdoutMarker: string,
+    stderrMarker: string,
+): {stdout: string; stderr: string} {
     let capturedStderr = '';
     const lines = stdout.split(/(\r\n|\n|\r)/);
     const cleanStdout: string[] = [];
     for (let index = 0; index < lines.length; index += 2) {
         const line = lines[index];
         const lineEnding = lines[index + 1] ?? '';
-        if (line.startsWith(marker)) {
-            const binary = atob(line.slice(marker.length));
-            const bytes = Uint8Array.from(binary, character => character.charCodeAt(0));
-            capturedStderr += new TextDecoder().decode(bytes);
-        } else cleanStdout.push(line, lineEnding);
+        if (line.startsWith(stderrMarker)) capturedStderr += decodeRecord(line.slice(stderrMarker.length));
+        else if (line.startsWith(stdoutMarker)) cleanStdout.push(decodeRecord(line.slice(stdoutMarker.length)));
+        else cleanStdout.push(line, lineEnding);
     }
     return {stdout: cleanStdout.join(''), stderr: stderr + capturedStderr};
 }
@@ -109,14 +124,14 @@ self.onmessage = async (event: MessageEvent<Request>) => {
     try {
         const runtime = await runtimeReady;
         const tests = request.tests ?? [];
-        const isConsoleProgram = tests.length > 0 && tests.every((test): test is ConsoleOutputTest => 'expectedStdout' in test);
+        const isConsoleProgram = tests.length > 0 && tests.every((test) => 'expectedStdout' in test);
+        const stdoutMarker = `__RDLEARN_STDOUT_${crypto.randomUUID()}__:`;
         const stderrMarker = `__RDLEARN_STDERR_${crypto.randomUUID()}__:`;
         const harness = request.action === 'check' && !isConsoleProgram
             ? `using System;\nvar __cases = new (string Name, int A, int B, int Expected)[] { ${tests.filter((test): test is ArithmeticTest => 'left' in test).map((t) => `(${JSON.stringify(t.name)}, ${t.left}, ${t.right}, ${t.expected})`).join(', ')} };\nforeach (var __case in __cases) { try { var __actual = Solution.Add(__case.A, __case.B); Console.WriteLine($"{__case.Name}|{__actual}"); } catch (Exception __error) { Console.WriteLine($"{__case.Name}|EX:{__error.GetType().Name}:{__error.Message}"); } }\n`
-            : isConsoleProgram ? 'using System;\n'
-                : 'using System;\nConsole.WriteLine("Hello, World!");\ntry { Console.WriteLine($"RDL:RUN:OK:{Solution.Add(19, 23)}"); } catch (Exception __error) { Console.WriteLine($"RDL:RUN:EX:{__error.GetType().Name}:{__error.Message}"); }\n';
+            : 'using System;\n';
         const consoleAlias = 'using Console = __RDLearnConsole;\n';
-        const program = `${consoleAlias}${harness}${request.source}${createStdinCompatibilitySource(request.stdin ?? '', stderrMarker)}`;
+        const program = `${consoleAlias}${harness}${request.source}${createConsoleCompatibilitySource(request.stdin ?? '', stdoutMarker, stderrMarker)}`;
         const userSourceOffset = consoleAlias.length + harness.length;
         const compilation = await runtime.createCompilationAsync(program);
         const diagnostics = await compilation.getDiagnosticsAsync();
@@ -140,7 +155,7 @@ self.onmessage = async (event: MessageEvent<Request>) => {
                     severity: d.severity
                 }));
             } else {
-                const streams = separateStderr(runResult.stdOut, runResult.stdErr, stderrMarker);
+                const streams = separateStreams(runResult.stdOut, runResult.stdErr, stdoutMarker, stderrMarker);
                 const cappedStdout = capOutput(streams.stdout, maxStdoutLength);
                 const outputLines = cappedStdout.split(/\r?\n/);
                 result.stderr = capOutput(streams.stderr, maxStderrLength);
@@ -168,20 +183,10 @@ self.onmessage = async (event: MessageEvent<Request>) => {
                         };
                     });
                     result.status = result.tests.every((test) => test.passed) ? 'passed' : 'failed-tests';
-                } else if (isConsoleProgram) {
-                    result.status = 'success';
-                    result.stdout = cappedStdout;
                 } else {
-                    const failure = outputLines.find((line) => line.startsWith('RDL:RUN:EX:'));
-                    const success = outputLines.find((line) => line.startsWith('RDL:RUN:OK:'));
-                    if (failure) {
-                        result.status = 'runtime-error';
-                        result.stderr = capOutput(failure.slice('RDL:RUN:EX:'.length), maxStderrLength);
-                    } else {
-                        result.status = 'success';
-                        const displayLines = outputLines.filter((line) => line.length > 0).map((line) => line.startsWith('RDL:RUN:OK:') ? line.slice('RDL:RUN:OK:'.length) : line);
-                        result.stdout = capOutput(success ? `${displayLines.join('\n')}\n` : cappedStdout, maxStdoutLength);
-                    }
+                    // Console.Error is captured separately, so raw stderr means an unhandled exception.
+                    result.status = runResult.stdErr ? 'runtime-error' : 'success';
+                    result.stdout = cappedStdout;
                 }
             }
         }

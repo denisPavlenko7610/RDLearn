@@ -1,4 +1,6 @@
 import {useState} from 'react';
+import {Icon} from './components/Icon';
+import {Page, PageHeader, StateCard} from './components/Page';
 import {Button, TextInput} from './components/ui';
 import {currentLocale, messages} from './locales/index.ts';
 import type {CoursePreview} from './learning/preview-content';
@@ -21,11 +23,8 @@ export function CourseCatalog({courses}: {courses: CoursePreview[]}) {
     }
 
     return (
-        <main className="course-catalog">
-            <nav aria-label={messages.courseCatalog.navigation}>
-                <a href="/">{messages.app.home}</a>
-            </nav>
-            <h1>{messages.courseCatalog.title}</h1>
+        <Page className="course-catalog" crumbs={[{label: messages.courseCatalog.title}]}>
+            <PageHeader title={messages.courseCatalog.title} description={messages.courseCatalog.description} />
             <div className="catalog-filters">
                 <label>
                     {messages.courseCatalog.search}
@@ -45,27 +44,41 @@ export function CourseCatalog({courses}: {courses: CoursePreview[]}) {
                     </select>
                 </div>
             </div>
-            <p role="status">{messages.courseCatalog.found(filteredCourses.length)}</p>
+            <p className="catalog-count" role="status">
+                {messages.courseCatalog.found(filteredCourses.length)}
+            </p>
             {filteredCourses.length ? (
                 <ul className="catalog-list">
                     {filteredCourses.map(course => (
-                        <li className="panel catalog-card" key={course.id}>
-                            <p className="catalog-availability">{messages.home.availability[course.availability]}</p>
+                        <li className="card" key={course.id}>
+                            <div className="card-top">
+                                <span className="icon-tile">
+                                    <Icon name="book" size={22} />
+                                </span>
+                                <span className={'badge badge-' + course.availability}>
+                                    {messages.home.availability[course.availability]}
+                                </span>
+                            </div>
                             <h2>{course.title}</h2>
                             <p>{course.description}</p>
-                            {course.availability !== 'in-preparation' && (
-                                <a href={'/learn/' + course.id}>{messages.courseCatalog.openCourse}</a>
-                            )}
-                            <a href="/practice">{messages.courseCatalog.openPractice}</a>
+                            <div className="card-actions">
+                                {course.availability !== 'in-preparation' && (
+                                    <a className="button-primary" href={'/learn/' + course.id}>
+                                        {messages.courseCatalog.openCourse}
+                                    </a>
+                                )}
+                                <a className="button-secondary" href="/practice">
+                                    {messages.courseCatalog.openPractice}
+                                </a>
+                            </div>
                         </li>
                     ))}
                 </ul>
             ) : (
-                <div className="panel catalog-card">
-                    <h2>{messages.courseCatalog.empty}</h2>
+                <StateCard icon="search" title={<h2>{messages.courseCatalog.empty}</h2>}>
                     <Button onClick={resetFilters}>{messages.courseCatalog.resetFilters}</Button>
-                </div>
+                </StateCard>
             )}
-        </main>
+        </Page>
     );
 }

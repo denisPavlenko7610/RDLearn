@@ -1,5 +1,7 @@
 import {useEffect, useState} from 'react';
 import {useProgressDatabase} from '../progress-provider';
+import {Icon} from '../components/Icon';
+import {Page} from '../components/Page';
 import {Button} from '../components/ui';
 import {messages} from '../locales/index.ts';
 import {resetProgress} from '../infrastructure/progress/progress-reset';
@@ -67,23 +69,27 @@ export function HomePage({courses}: {courses: CoursePreview[]}) {
     }
 
     return (
-        <main className="home-page">
+        <Page
+            className="home-page"
+            crumbs={[{label: messages.shell.overview}]}
+            documentTitle={messages.app.documentTitle}
+        >
             <section className="home-hero" aria-labelledby="home-title">
                 <div>
-                    <p className="home-eyebrow">{messages.home.eyebrow}</p>
+                    <p className="page-eyebrow">{messages.home.eyebrow}</p>
                     <h1 id="home-title">{messages.home.title}</h1>
                     <p className="home-intro">{messages.home.intro}</p>
                     <div className="home-actions">
-                        <a className="home-primary-link" href="/learn">
+                        <a className="button-primary button-large" href="/learn">
                             {messages.home.startLearning}
+                            <Icon name="arrow" size={18} />
                         </a>
-                        <a href="/practice">{messages.home.openPractice}</a>
-                        <a href="/progress">{messages.home.myProgress}</a>
-                        <a href="/bookmarks">{messages.home.bookmarks}</a>
-                        <a href="/settings">{messages.home.settings}</a>
+                        <a className="button-secondary button-large" href="/practice">
+                            {messages.home.openPractice}
+                        </a>
                     </div>
                 </div>
-                <section className="home-continue" aria-labelledby="continue-title">
+                <section className="card home-continue" aria-labelledby="continue-title">
                     <h2 id="continue-title">{messages.home.continueLearning}</h2>
                     {continueState.status === 'loading' ? (
                         <p role="status">{messages.home.checkingLastLesson}</p>
@@ -91,12 +97,10 @@ export function HomePage({courses}: {courses: CoursePreview[]}) {
                         <>
                             <p>
                                 {destination.resumed ? messages.home.lastOpenedLesson : messages.home.startFirstLesson}
-                                <br />
                                 <strong>{destination.lessonTitle}</strong>
-                                <br />
                                 {destination.courseTitle}
                             </p>
-                            <a className="home-primary-link" href={destination.href}>
+                            <a className="button-primary" href={destination.href}>
                                 {destination.resumed ? messages.home.continue : messages.home.startLesson}
                             </a>
                         </>
@@ -107,7 +111,7 @@ export function HomePage({courses}: {courses: CoursePreview[]}) {
                                     ? messages.home.restoreLessonError
                                     : messages.home.chooseCoursePrompt}
                             </p>
-                            <a className="home-primary-link" href="/learn">
+                            <a className="button-primary" href="/learn">
                                 {messages.home.chooseCourse}
                             </a>
                         </>
@@ -117,32 +121,64 @@ export function HomePage({courses}: {courses: CoursePreview[]}) {
 
             <section aria-labelledby="home-directions-title">
                 <h2 id="home-directions-title">{messages.home.chooseDirection}</h2>
-                <div className="home-cards">
+                <div className="card-grid">
                     {courses.map(course => (
-                        <article className="home-card" key={course.id}>
-                            <p className="home-card-status">{messages.home.availability[course.availability]}</p>
+                        <article className="card card-link" key={course.id}>
+                            <div className="card-top">
+                                <span className="icon-tile">
+                                    <Icon name="book" size={22} />
+                                </span>
+                                <span className={'badge badge-' + course.availability}>
+                                    {messages.home.availability[course.availability]}
+                                </span>
+                            </div>
                             <h3>{course.title}</h3>
                             <p>{course.description}</p>
-                            {course.availability === 'in-preparation' ? (
-                                <a href="/learn">{messages.home.courseCatalog}</a>
-                            ) : (
-                                <a href={'/learn/' + course.id}>{messages.home.openCourse}</a>
-                            )}
+                            <a
+                                className="card-more"
+                                href={course.availability === 'in-preparation' ? '/learn' : '/learn/' + course.id}
+                            >
+                                {course.availability === 'in-preparation'
+                                    ? messages.home.courseCatalog
+                                    : messages.home.openCourse}
+                                <Icon name="arrow" size={18} />
+                            </a>
                         </article>
                     ))}
-                    <article className="home-card">
-                        <p className="home-card-status">{messages.home.browserCode}</p>
-                        <h3>{messages.home.practiceAndPlayground}</h3>
+                    <article className="card card-link">
+                        <div className="card-top">
+                            <span className="icon-tile">
+                                <Icon name="code" size={22} />
+                            </span>
+                        </div>
+                        <h3>{messages.home.practiceTitle}</h3>
                         <p>{messages.home.practiceDescription}</p>
-                        <a href="/practice">{messages.home.openPracticeCatalog}</a>
-                        <a href="/playground">{messages.home.openPlayground}</a>
+                        <a className="card-more" href="/practice">
+                            {messages.home.openPracticeCatalog}
+                            <Icon name="arrow" size={18} />
+                        </a>
+                    </article>
+                    <article className="card card-link">
+                        <div className="card-top">
+                            <span className="icon-tile">
+                                <Icon name="terminal" size={22} />
+                            </span>
+                        </div>
+                        <h3>{messages.home.playgroundTitle}</h3>
+                        <p>{messages.home.playgroundDescription}</p>
+                        <a className="card-more" href="/playground">
+                            {messages.home.openPlayground}
+                            <Icon name="arrow" size={18} />
+                        </a>
                     </article>
                 </div>
             </section>
 
-            <section className="home-data" aria-labelledby="home-data-title">
+            <section className="card home-data" aria-labelledby="home-data-title">
                 <h2 id="home-data-title">{messages.home.backupTitle}</h2>
-                <p>{messages.home.backupDescription}</p>
+                <p>
+                    {messages.home.localNote} {messages.home.backupDescription}
+                </p>
                 <ProgressExportButton />
                 <ProgressImportControl />
                 <div className="home-progress-reset">
@@ -158,8 +194,6 @@ export function HomePage({courses}: {courses: CoursePreview[]}) {
                     {resetState === 'error' && <p role="alert">{messages.home.resetError}</p>}
                 </div>
             </section>
-
-            <p className="home-local-note">{messages.home.localNote}</p>
-        </main>
+        </Page>
     );
 }

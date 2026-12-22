@@ -1,11 +1,12 @@
 import {useState} from 'react';
+import {Icon} from './components/Icon';
+import {Page, PageHeader, StateCard} from './components/Page';
 import {Button} from './components/ui';
 import {messages} from './locales/index.ts';
 import type {ExerciseDifficulty} from './infrastructure/progress/completion-repository';
 import {exercisePath, type ExerciseLanguage, type PreviewExerciseLink} from './learning/preview-content';
 import {filterPracticeExercises} from './learning/practice-catalog-filter';
 import './course-catalog.css';
-import './practice-catalog.css';
 
 const languageLabels: Record<ExerciseLanguage, string> = {
     csharp: 'C#',
@@ -26,11 +27,17 @@ export function PracticeCatalog({exercises}: {exercises: PreviewExerciseLink[]})
     }
 
     return (
-        <main className="course-catalog practice-catalog">
-            <nav aria-label={messages.courseCatalog.navigation}>
-                <a href="/">{messages.app.home}</a>
-            </nav>
-            <h1>{messages.practiceCatalog.title}</h1>
+        <Page className="course-catalog practice-catalog" crumbs={[{label: messages.practiceCatalog.title}]}>
+            <PageHeader
+                title={messages.practiceCatalog.title}
+                description={messages.practiceCatalog.description}
+                actions={
+                    <a className="button-secondary" href="/playground">
+                        <Icon name="terminal" size={18} />
+                        {messages.home.openPlayground}
+                    </a>
+                }
+            />
             <div className="catalog-filters">
                 <div>
                     <label htmlFor="practice-language">{messages.practiceCatalog.language}</label>
@@ -63,26 +70,35 @@ export function PracticeCatalog({exercises}: {exercises: PreviewExerciseLink[]})
                     </select>
                 </div>
             </div>
-            <p role="status">{messages.practiceCatalog.found(filteredExercises.length)}</p>
+            <p className="catalog-count" role="status">
+                {messages.practiceCatalog.found(filteredExercises.length)}
+            </p>
             {filteredExercises.length ? (
                 <ul className="catalog-list">
                     {filteredExercises.map(exercise => (
-                        <li className="panel catalog-card" key={exercise.id}>
-                            <p className="practice-catalog-meta">
-                                <span>{languageLabels[exercise.language]}</span>
-                                <span>{messages.practiceCatalog.difficultyLabels[exercise.difficulty]}</span>
-                            </p>
+                        <li className="card card-link" key={exercise.id}>
+                            <div className="card-top">
+                                <span className="icon-tile">
+                                    <Icon name="code" size={22} />
+                                </span>
+                                <span className={'badge badge-' + exercise.difficulty}>
+                                    {messages.practiceCatalog.difficultyLabels[exercise.difficulty]}
+                                </span>
+                                <span className="badge">{languageLabels[exercise.language]}</span>
+                            </div>
                             <h2>{exercise.title}</h2>
-                            <a href={exercisePath(exercise)}>{messages.practiceCatalog.openExercise}</a>
+                            <a className="card-more" href={exercisePath(exercise)}>
+                                {messages.practiceCatalog.openExercise}
+                                <Icon name="arrow" size={18} />
+                            </a>
                         </li>
                     ))}
                 </ul>
             ) : (
-                <div className="panel catalog-card">
-                    <h2>{messages.practiceCatalog.empty}</h2>
+                <StateCard icon="search" title={<h2>{messages.practiceCatalog.empty}</h2>}>
                     <Button onClick={resetFilters}>{messages.practiceCatalog.resetFilters}</Button>
-                </div>
+                </StateCard>
             )}
-        </main>
+        </Page>
     );
 }

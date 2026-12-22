@@ -12,6 +12,8 @@ export interface UseDraftOptions {
     exerciseId: string;
     revision: number;
     initialCode: string;
+    /** A saved draft equal to this text is replaced by initialCode. */
+    obsoleteCode?: string;
 }
 
 export interface UseDraftReturn {
@@ -24,7 +26,7 @@ export interface UseDraftReturn {
 }
 
 export function useDraft(options: UseDraftOptions): UseDraftReturn {
-    const {database, exerciseId, revision, initialCode} = options;
+    const {database, exerciseId, revision, initialCode, obsoleteCode} = options;
 
     const [source, setSourceState] = useState(initialCode);
     const [draftLoaded, setDraftLoaded] = useState(false);
@@ -58,7 +60,7 @@ export function useDraft(options: UseDraftOptions): UseDraftReturn {
         void draftRepository
             .get(exerciseId)
             .then(draft => {
-                if (active && draft) setSourceState(draft.source);
+                if (active && draft && draft.source !== obsoleteCode) setSourceState(draft.source);
             })
             .catch(error => {
                 if (active) {
@@ -72,7 +74,7 @@ export function useDraft(options: UseDraftOptions): UseDraftReturn {
         return () => {
             active = false;
         };
-    }, [draftRepository, exerciseId]);
+    }, [draftRepository, exerciseId, obsoleteCode]);
 
     // Autosave on source change
     useEffect(() => {

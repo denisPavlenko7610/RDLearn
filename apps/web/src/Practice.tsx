@@ -1,49 +1,38 @@
 import {useCallback, useState} from 'react';
 import {useProgressDatabase} from './progress-provider';
-import {readTheme} from './theme';
+import {useTheme} from './use-theme';
 import type {PreviewExercise} from './learning/preview-content';
 import type {RunnerResult, RunnerDiagnostic} from './learning/language-runner';
 import type {DiagnosticPosition} from './learning/editor-navigation';
 import type {ExerciseAttempt} from './infrastructure/progress/database';
 import {messages} from './locales/index.ts';
+import {Page} from './components/Page';
 import {Button} from './components/ui';
 import {useRunner} from './practice/hooks/useRunner';
 import {useDraft} from './practice/hooks/useDraft';
 import {useExerciseProgress} from './practice/hooks/useExerciseProgress';
 import {usePanel} from './practice/hooks/usePanel';
-import {PracticeSidebar} from './practice/components/PracticeSidebar';
-import {PracticeTopbar} from './practice/components/PracticeTopbar';
-import {ExercisePanel} from './practice/components/ExercisePanel';
+import {ExercisePanel, PracticeHeading} from './practice/components/ExercisePanel';
 import {EditorPanel} from './practice/components/EditorPanel';
 import {ResultPanel} from './practice/components/ResultPanel';
 import './App.css';
 
-const starterCode = `public static class Solution
+const playgroundStarterCode = `string name = "RDLearn";
+Console.WriteLine($"Hello, {name}!");`;
+
+// The former demo starter has no entry point; replace it when it was autosaved unchanged.
+const formerPlaygroundStarterCode = `public static class Solution
 {
     public static int Add(int left, int right) => left + right;
 }`;
 
-const defaultTests = [
-    {name: messages.practice.positiveNumbers, left: 19, right: 23, expected: 42},
-    {name: messages.practice.zeroValues, left: 0, right: 0, expected: 0},
-    {name: messages.practice.negativeNumbers, left: -8, right: 3, expected: -5},
-    {name: messages.practice.minimumInteger, left: -2_147_483_648, right: 0, expected: -2_147_483_648},
-    {name: messages.practice.maximumInteger, left: 2_147_483_647, right: 0, expected: 2_147_483_647},
-    {
-        name: messages.practice.oppositeIntegerBounds,
-        left: -2_147_483_648,
-        right: 2_147_483_647,
-        expected: -1,
-    },
-];
-
 function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHref?: string}) {
     const draftExerciseId = exercise?.id ?? 'prototype-csharp-add';
     const revision = exercise?.revision ?? 1;
-    const initialCode = exercise?.starterCode ?? starterCode;
+    const initialCode = exercise?.starterCode ?? playgroundStarterCode;
 
     const progressDatabase = useProgressDatabase();
-    const [theme] = useState(readTheme);
+    const [theme] = useTheme();
     const [stdin, setStdin] = useState('');
     const [result, setResult] = useState<RunnerResult | null>(null);
     const [diagnosticNavigation, setDiagnosticNavigation] = useState<DiagnosticPosition | null>(null);
@@ -55,6 +44,7 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
         exerciseId: draftExerciseId,
         revision,
         initialCode,
+        obsoleteCode: exercise ? undefined : formerPlaygroundStarterCode,
     });
 
     const exerciseProgress = useExerciseProgress({
@@ -105,8 +95,7 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
             exercise?.tests.map(test => ({
                 name: test.id,
                 expectedStdout: test.expectedStdout,
-            })) ??
-            defaultTests.map(t => ({name: t.name, expectedStdout: String(t.expected)})),
+            })) ?? [],
     });
 
     const handleNavigateToDiagnostic = useCallback(
@@ -129,36 +118,41 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
     }, [draft]);
 
     return (
-        <div className="app-shell">
-            <PracticeSidebar
-                ready={runner.ready}
-                startupFailed={runner.startupFailed}
-                isolated={runner.isolated}
-            />
-
-            <main className="main-content">
-                <PracticeTopbar />
-
-                <ExercisePanel
-                    exercise={exercise}
-                    lessonHref={lessonHref}
-                    savedCheck={exerciseProgress.savedCheck}
-                    solutionVisible={exerciseProgress.solutionVisible}
-                    solutionProgressLoaded={exerciseProgress.solutionProgressLoaded}
-                    progressError={exerciseProgress.progressError || draft.progressError}
-                    onRevealSolution={exerciseProgress.revealSolution}
-                    onHideSolution={exerciseProgress.hideSolution}
-                />
+        <>
+            <Page
+                className="practice-page"
+                crumbs={
+                    exercise
+                        ? [{label: messages.shell.practice, href: '/practice'}, {label: exercise.title}]
+                        : [{label: messages.shell.playground}]
+                }
+                status={
+                    <span
+                        className={'runtime-status' + (runner.ready ? ' online' : '')}
+                        title={runner.isolated ? messages.practice.isolatedRuntime : messages.practice.standardRuntime}
+                    >
+                        {runner.ready
+                            ? messages.practice.runnerReady
+                            : runner.startupFailed
+                              ? messages.practice.startupError
+                              : messages.practice.loadingDotnet}
+                    </span>
+                }
+            >
+                <PracticeHeading exercise={exercise} lessonHref={lessonHref} />
+                {!exercise && draft.progressError && <p role="alert">{draft.progressError}</p>}
 
                 <div className="practice-panel-controls" role="group" aria-label={messages.practice.panels}>
-                    <Button
-                        type="button"
-                        aria-pressed={panel === 'task'}
-                        aria-controls="practice-workspace"
-                        onClick={() => setPanel('task')}
-                    >
-                        {messages.practice.task}
-                    </Button>
+                    {exercise && (
+                        <Button
+                            type="button"
+                            aria-pressed={panel === 'task'}
+                            aria-controls="practice-workspace"
+                            onClick={() => setPanel('task')}
+                        >
+                            {messages.practice.task}
+                        </Button>
+                    )}
                     <Button
                         type="button"
                         aria-pressed={panel === 'code'}
@@ -177,7 +171,22 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
                     </Button>
                 </div>
 
-                <section id="practice-workspace" className="workspace-grid" data-panel={panel}>
+                <section
+                    id="practice-workspace"
+                    className={exercise ? 'workspace-grid' : 'workspace-grid workspace-grid-single'}
+                    data-panel={panel}
+                >
+                    {exercise && (
+                        <ExercisePanel
+                            exercise={exercise}
+                            savedCheck={exerciseProgress.savedCheck}
+                            solutionVisible={exerciseProgress.solutionVisible}
+                            solutionProgressLoaded={exerciseProgress.solutionProgressLoaded}
+                            progressError={exerciseProgress.progressError || draft.progressError}
+                            onRevealSolution={exerciseProgress.revealSolution}
+                            onHideSolution={exerciseProgress.hideSolution}
+                        />
+                    )}
                     <EditorPanel
                         source={draft.source}
                         stdin={stdin}
@@ -190,7 +199,7 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
                         onSourceChange={handleSourceChange}
                         onStdinChange={setStdin}
                         onRun={() => runner.start('run')}
-                        onCheck={() => runner.start('check')}
+                        onCheck={exercise ? () => runner.start('check') : undefined}
                         onStop={runner.stop}
                         onReset={handleReset}
                         initialCode={initialCode}
@@ -203,6 +212,7 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
                     ready={runner.ready}
                     startupFailed={runner.startupFailed}
                     runnerOrigin={runner.runnerOrigin}
+                    canCheck={exercise !== undefined}
                     onNavigateToDiagnostic={handleNavigateToDiagnostic}
                     onConnectRunner={runner.connectRunner}
                     panel={panel}
@@ -212,7 +222,7 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
                     <span>{messages.practice.footer}</span>
                     <span>{messages.practice.codeNotSent}</span>
                 </footer>
-            </main>
+            </Page>
 
             {runner.runnerOrigin && (
                 <iframe
@@ -223,7 +233,7 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
                     onLoad={runner.connectRunner}
                 />
             )}
-        </div>
+        </>
     );
 }
 

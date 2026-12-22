@@ -1,6 +1,8 @@
 import {lazy, Suspense} from 'react';
 import './App.css';
+import './pages.css';
 import {ContentRoute} from './components/ContentRoute';
+import {LoadingState, Page} from './components/Page';
 import {messages} from './locales/index.ts';
 import {
     lessonPath,
@@ -24,7 +26,12 @@ const BookmarksPage = lazy(() => import('./learning/BookmarksPage').then(m => ({
 const SettingsPage = lazy(() => import('./learning/SettingsPage').then(m => ({default: m.SettingsPage})));
 
 function withSuspense(node: React.ReactNode) {
-    return <Suspense fallback={<div role="status">{messages.app.loadingMaterial}</div>}>{node}</Suspense>;
+    const fallback = (
+        <Page>
+            <LoadingState label={messages.app.loadingMaterial} />
+        </Page>
+    );
+    return <Suspense fallback={fallback}>{node}</Suspense>;
 }
 
 export default function resolveRoute(path: string) {
@@ -87,7 +94,12 @@ export default function resolveRoute(path: string) {
             <ContentRoute<PreviewExercise>
                 url={url}
                 render={exercise =>
-                    withSuspense(<Practice exercise={exercise} lessonHref={lessonPath(exercise.courseId, exercise.lessonSlug)} />)
+                    withSuspense(
+                        <Practice
+                            exercise={exercise}
+                            lessonHref={lessonPath(exercise.courseId, exercise.lessonSlug)}
+                        />,
+                    )
                 }
             />
         );

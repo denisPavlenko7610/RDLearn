@@ -1,0 +1,296 @@
+.shell {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: var(--width-sidebar) minmax(0, 1fr);
+    background: radial-gradient(ellipse at 78% 12rem, var(--color-glow) 0, transparent 42rem), var(--color-shell);
+}
+
+.shell-sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    overflow-y: auto;
+    border-right: 1px solid var(--color-border);
+    padding: var(--space-6) var(--space-4);
+    background: var(--color-surface);
+}
+
+.shell-brand {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: 0 var(--space-2);
+    color: var(--color-text-primary);
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    text-decoration: none;
+}
+
+.shell-brand-mark {
+    width: 2.125rem;
+    height: 2.125rem;
+    display: grid;
+    place-items: center;
+    border-radius: 11px;
+    color: var(--color-on-accent);
+    background: linear-gradient(135deg, var(--color-brand-start), var(--color-brand-end));
+    box-shadow: 0 5px 18px var(--color-brand-shadow);
+}
+
+.shell-brand-accent {
+    color: var(--color-accent-violet);
+}
+
+.shell-nav,
+.shell-nav-group {
+    display: grid;
+    gap: var(--space-1);
+}
+
+.shell-nav {
+    gap: var(--space-6);
+}
+
+.shell-nav-title {
+    margin: 0 0 var(--space-1);
+    padding: 0 var(--space-3);
+    color: var(--color-text-muted);
+    font-size: 0.8125rem;
+    font-weight: 700;
+}
+
+.shell-nav-item {
+    height: 2.75rem;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    border-radius: var(--radius-nav);
+    padding: 0 var(--space-3);
+    color: var(--color-text-navigation);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.15s;
+}
+
+.shell-nav-item:hover {
+    color: var(--color-text-hover);
+    background: var(--color-surface-hover);
+}
+
+.shell-nav-item[aria-current] {
+    color: var(--color-on-accent);
+    background: linear-gradient(
+        100deg,
+        var(--color-accent-violet-strong),
+        var(--color-accent-blue) 65%,
+        var(--color-accent-cyan)
+    );
+    box-shadow: 0 6px 22px var(--color-active-shadow);
+}
+
+.shell-note {
+    margin: auto 0 0;
+    border: 1px solid var(--color-runtime-border);
+    border-radius: var(--radius-lg);
+    padding: var(--space-3) var(--space-4);
+    color: var(--color-text-runtime-meta);
+    background: linear-gradient(135deg, var(--color-runtime-surface-start), var(--color-runtime-surface-end));
+    font-size: 0.8125rem;
+    line-height: 1.5;
+}
+
+.shell-note strong {
+    display: block;
+    color: var(--color-text-primary);
+}
+
+.shell-body {
+    min-width: 0;
+    padding: 0 clamp(var(--space-4), 3vw, var(--space-10)) var(--space-12);
+}
+
+.shell-topbar,
+.page {
+    width: 100%;
+    max-width: var(--width-page);
+    margin-inline: auto;
+}
+
+.shell-topbar {
+    height: 4.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.shell-crumbs {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--color-text-breadcrumb);
+    font-size: 0.875rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.shell-crumbs > * {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.shell-crumbs a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.shell-crumbs a:focus-visible {
+    overflow: visible;
+}
+
+.shell-crumbs a:hover {
+    color: var(--color-text-hover);
+}
+
+.shell-crumbs strong {
+    color: var(--color-text-breadcrumb-current);
+    font-weight: 600;
+}
+
+.shell-actions {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.shell-icon-button {
+    width: 2.5rem;
+    height: 2.5rem;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--color-border-icon);
+    border-radius: var(--radius-nav);
+    padding: 0;
+    color: var(--color-text-icon);
+    background: var(--color-surface-raised);
+}
+
+.shell-icon-button:hover {
+    color: var(--color-text-hover);
+    background: var(--color-surface-hover);
+}
+
+.shell .mobile-only {
+    display: none;
+}
+
+.runtime-status {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    border: 1px solid var(--color-border-version);
+    border-radius: var(--radius-pill);
+    padding: var(--space-1-5) var(--space-3);
+    color: var(--color-text-version);
+    background: var(--color-surface-input);
+    font-size: 0.8125rem;
+    white-space: nowrap;
+}
+
+.runtime-status::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--color-warning);
+}
+
+.runtime-status.online::before {
+    background: var(--color-success);
+}
+
+@media (max-width: 1050px) {
+    .shell {
+        --width-sidebar: 13rem;
+    }
+}
+
+/* On narrow screens the sidebar becomes a bottom tab bar, so content keeps the full width. */
+@media (max-width: 780px) {
+    .shell {
+        display: block;
+    }
+
+    .shell-sidebar {
+        position: fixed;
+        z-index: 10;
+        inset: auto 0 0;
+        height: auto;
+        display: block;
+        overflow: visible;
+        border-top: 1px solid var(--color-border);
+        border-right: 0;
+        padding: var(--space-1) var(--space-2) calc(var(--space-1) + env(safe-area-inset-bottom, 0px));
+    }
+
+    .shell-brand,
+    .shell-nav-title,
+    .shell-note,
+    .shell-nav-item.desktop-only {
+        display: none;
+    }
+
+    .shell-nav,
+    .shell-nav-group {
+        display: contents;
+    }
+
+    .shell-sidebar {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+
+    .shell-nav-item {
+        height: 3.25rem;
+        flex-direction: column;
+        justify-content: center;
+        gap: var(--space-0-5);
+        padding: 0;
+        font-size: 0.75rem;
+    }
+
+    .shell-nav-item[aria-current] {
+        color: var(--color-text-link);
+        background: none;
+        box-shadow: none;
+    }
+
+    .shell-body {
+        padding-bottom: 6rem;
+    }
+
+    .shell-topbar {
+        height: 4rem;
+    }
+
+    /* Keep the parent link and the current page; deeper paths do not fit. */
+    .shell-crumbs > :not(:nth-last-child(-n + 3)) {
+        display: none;
+    }
+
+    .shell-crumbs a {
+        flex: none;
+    }
+
+    .shell .mobile-only {
+        display: grid;
+    }
+}

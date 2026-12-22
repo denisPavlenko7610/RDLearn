@@ -430,3 +430,25 @@ test("runner ignores parent messages carrying a third-party origin", async ({
     "[]",
   );
 });
+
+test("playground runs the starter and the learner's own program", async ({
+  page,
+}) => {
+  await page.goto("/playground");
+  const runButton = page.getByRole("button", { name: /Запустить/ });
+  await expect(runButton).toBeEnabled({ timeout: 180_000 });
+  await expect(page.getByRole("button", { name: /Проверить/ })).toHaveCount(0);
+
+  await runButton.click();
+  await expect(page.locator(".stdout")).toHaveText("Hello, RDLearn!");
+
+  await page.locator(".monaco-editor .view-lines").click();
+  // Monaco follows the browser's user agent, and Playwright WebKit reports macOS.
+  const isMac = await page.evaluate(() => navigator.userAgent.includes("Macintosh"));
+  await page.keyboard.press(isMac ? "Meta+A" : "Control+A");
+  await page.keyboard.insertText(
+    'Console.Write("Сумма: "); Console.WriteLine(19 + 23);',
+  );
+  await runButton.click();
+  await expect(page.locator(".stdout")).toHaveText("Сумма: 42");
+});

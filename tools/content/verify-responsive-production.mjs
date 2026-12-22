@@ -29,7 +29,7 @@ const routes = [
   "/settings",
   "/unknown-route",
 ];
-const viewports = [360, 768, 1440];
+const viewports = [360, 768, 1024, 1440, 1920];
 const temporaryRoot = await mkdtemp(
   path.join(os.tmpdir(), "rdlearn-responsive-"),
 );
@@ -49,6 +49,53 @@ async function getFreePort() {
     server.close((error) => (error ? reject(error) : resolve())),
   );
   return address.port;
+}
+
+async function verifyWorkspace(route, width) {
+  const hasTask = route !== "/playground";
+  const panels = width <= 600 ? [...(hasTask ? ["Задание"] : []), "Код", "Результат"] : [null];
+  for (const panel of panels) {
+    const layout = await evaluate(`(async () => {
+      const panel = ${JSON.stringify(panel)};
+      if (panel) {
+        [...document.querySelectorAll('.practice-panel-controls button')]
+          .find((button) => button.textContent.trim() === panel).click();
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      }
+      const visible = (selector) => {
+        const element = document.querySelector(selector);
+        return Boolean(element && element.getClientRects().length);
+      };
+      const grid = document.querySelector('.workspace-grid').getBoundingClientRect();
+      const editor = document.querySelector('.editor-panel').getBoundingClientRect();
+      return {
+        task: visible('.exercise-card'),
+        editor: visible('.editor-panel'),
+        result: visible('.output-panel'),
+        editorShare: editor.width / grid.width,
+        clippedButtons: [...document.querySelectorAll('.action-row button')]
+          .filter((button) => button.getClientRects().length)
+          .filter((button) => button.getBoundingClientRect().right > editor.right + 1)
+          .map((button) => button.textContent.trim()),
+      };
+    })()`);
+    const expected = {
+      task: hasTask && (panel === null || panel === "Задание"),
+      editor: panel === null || panel === "Код",
+      result: panel === null || panel === "Результат",
+    };
+    const wrongPanel = Object.keys(expected).some((key) => layout[key] !== expected[key]);
+    const minimumShare = hasTask && width > 900 ? 0.55 : 0.95;
+    if (
+      wrongPanel ||
+      layout.clippedButtons.length > 0 ||
+      (layout.editor && layout.editorShare < minimumShare)
+    ) {
+      throw new Error(
+        `Broken practice layout on ${route} at ${width}px, panel ${panel}: ${JSON.stringify(layout)}`,
+      );
+    }
+  }
 }
 
 async function waitForHttp(url, child) {
@@ -301,6 +348,9 @@ try {
           "Horizontal overflow at " + width + "px: " + JSON.stringify(result),
         );
       }
+      if (route === "/playground" || route.startsWith("/practice/")) {
+        await verifyWorkspace(route, width);
+      }
       results.push(result);
     }
   }
@@ -316,7 +366,7 @@ try {
             ready: document.readyState === 'complete' && document.location.pathname === ${JSON.stringify(publishedLessonUrl)},
             theory: [...document.querySelectorAll('#root article h2')].some((heading) => heading.textContent?.trim() === 'Теория'),
             practice: [...document.querySelectorAll('#root article h2')].some((heading) => heading.textContent?.trim().startsWith('Практика')),
-            exerciseCount: document.querySelectorAll('.lesson-preview > ul a').length,
+            exerciseCount: document.querySelectorAll('.lesson-exercises a').length,
         }))()`;
   await pageConnection.command("Page.navigate", {
     url: appUrl + storySettingsUrl,

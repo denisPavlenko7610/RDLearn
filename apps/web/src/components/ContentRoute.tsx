@@ -1,4 +1,5 @@
 import {useEffect, useState, type ReactNode} from 'react';
+import {LoadingState, Page, StateCard} from './Page';
 import {Button} from './ui';
 import {messages} from '../locales/index.ts';
 
@@ -6,10 +7,13 @@ type LoadState<T> = {status: 'loading' | 'missing' | 'error'} | {status: 'ready'
 
 function MissingContent() {
     return (
-        <main className="lesson-preview">
-            <h1>{messages.app.materialNotFound}</h1>
-            <a href="/learn">{messages.app.catalogLink}</a>
-        </main>
+        <Page>
+            <StateCard icon="search" title={<h1>{messages.app.materialNotFound}</h1>}>
+                <a className="button-primary" href="/learn">
+                    {messages.app.catalogLink}
+                </a>
+            </StateCard>
+        </Page>
     );
 }
 
@@ -51,24 +55,24 @@ export function ContentRoute<T>({
     if (state.status === 'missing') return <MissingContent />;
     if (state.status === 'error')
         return (
-            <main className="lesson-preview">
-                <p role="alert">{messages.app.loadMaterialError}</p>
-                <Button
-                    onClick={() => {
-                        setState({status: 'loading'});
-                        setRetry(value => value + 1);
-                    }}
-                >
-                    {messages.app.retry}
-                </Button>
-                <p>
+            <Page>
+                <StateCard icon="book" title={<p role="alert">{messages.app.loadMaterialError}</p>}>
+                    <Button
+                        variant="primary"
+                        onClick={() => {
+                            setState({status: 'loading'});
+                            setRetry(value => value + 1);
+                        }}
+                    >
+                        {messages.app.retry}
+                    </Button>
                     <a href={fallbackHref}>{fallbackLabel}</a>
-                </p>
-            </main>
+                </StateCard>
+            </Page>
         );
     return (
-        <main className="lesson-preview" role="status">
-            {messages.app.loadingMaterial}
-        </main>
+        <Page>
+            <LoadingState label={messages.app.loadingMaterial} />
+        </Page>
     );
 }

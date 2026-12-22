@@ -1,5 +1,8 @@
 import {useEffect, useState} from 'react';
 import {useProgressDatabase} from '../progress-provider';
+import {Icon} from '../components/Icon';
+import {LoadingState, Page, PageHeader, StateCard} from '../components/Page';
+import {Button} from '../components/ui';
 import {messages} from '../locales/index.ts';
 import type {Bookmark, ProgressDatabase} from '../infrastructure/progress/database';
 import {resolveBookmarkItems, type BookmarkListItem} from './bookmark-page-model';
@@ -48,47 +51,50 @@ export function BookmarksPage() {
     }, [database, retry]);
 
     return (
-        <main className="bookmarks-page">
-            <header className="bookmarks-page-header">
-                <div>
-                    <p className="bookmarks-page-eyebrow">{messages.bookmarks.eyebrow}</p>
-                    <h1>{messages.bookmarks.title}</h1>
-                    <p>{messages.bookmarks.localNote}</p>
-                </div>
-                <a href="/">{messages.progress.homePage}</a>
-            </header>
+        <Page className="bookmarks-page" crumbs={[{label: messages.bookmarks.title}]}>
+            <PageHeader
+                eyebrow={messages.bookmarks.eyebrow}
+                title={messages.bookmarks.title}
+                description={messages.bookmarks.localNote}
+            />
 
             {state.status === 'loading' ? (
-                <p className="bookmarks-page-message" role="status">
-                    {messages.bookmarks.loading}
-                </p>
+                <LoadingState label={messages.bookmarks.loading} />
             ) : state.status === 'error' ? (
-                <section className="bookmarks-page-message" role="alert">
-                    <p>{messages.bookmarks.loadError}</p>
-                    <button type="button" onClick={() => setRetry(value => value + 1)}>
-                        {messages.bookmarks.retry}
-                    </button>
-                </section>
+                <StateCard icon="bookmark" role="alert" title={<p>{messages.bookmarks.loadError}</p>}>
+                    <Button onClick={() => setRetry(value => value + 1)}>{messages.bookmarks.retry}</Button>
+                </StateCard>
             ) : state.items.length === 0 ? (
-                <section className="bookmarks-empty">
-                    <h2>{messages.bookmarks.emptyTitle}</h2>
+                <StateCard icon="bookmark" title={<h2>{messages.bookmarks.emptyTitle}</h2>}>
                     <p>{messages.bookmarks.emptyDescription}</p>
-                    <a href="/learn">{messages.bookmarks.courseCatalog}</a>
-                </section>
+                    <a className="button-primary" href="/learn">
+                        {messages.bookmarks.courseCatalog}
+                    </a>
+                </StateCard>
             ) : (
                 <ul className="bookmarks-list">
                     {state.items.map(item => (
-                        <li key={`${item.targetType}:${item.targetId}`}>
-                            <p className="bookmarks-item-type">{item.typeLabel}</p>
-                            <h2>{item.href ? <a href={item.href}>{item.title}</a> : item.title}</h2>
-                            <p>{item.detail}</p>
-                            {!item.href && (
-                                <span className="bookmarks-item-unavailable">{messages.bookmarks.unavailable}</span>
+                        <li
+                            className={'card' + (item.href ? ' card-link' : '')}
+                            key={`${item.targetType}:${item.targetId}`}
+                        >
+                            <span className="icon-tile">
+                                <Icon name={item.targetType === 'exercise' ? 'code' : 'book'} size={22} />
+                            </span>
+                            <div>
+                                <p className="page-eyebrow">{item.typeLabel}</p>
+                                <h2>{item.href ? <a href={item.href}>{item.title}</a> : item.title}</h2>
+                                <p>{item.detail}</p>
+                            </div>
+                            {item.href ? (
+                                <Icon name="arrow" size={18} />
+                            ) : (
+                                <span className="badge">{messages.bookmarks.unavailable}</span>
                             )}
                         </li>
                     ))}
                 </ul>
             )}
-        </main>
+        </Page>
     );
 }

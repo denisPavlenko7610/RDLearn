@@ -94,10 +94,10 @@ try {
     tests: stdinResponse.tests,
     passed: stdinResponse.status === 'passed' && stdinResponse.tests?.length === 1 && stdinResponse.tests[0].passed,
   };
-  const repeatedRunSource = 'public static class Solution { private static int _runCount; public static int Add(int left, int right) { _runCount++; Console.WriteLine(_runCount); return left + right; } }';
+  const repeatedRunSource = 'Counter.Count++; Console.WriteLine(Counter.Count); static class Counter { public static int Count; }';
   const firstRepeatedRun = await runRequest('repeat-run-first', 'run', repeatedRunSource, [], 'first');
   const secondRepeatedRun = await runRequest('repeat-run-second', 'run', repeatedRunSource, [], 'second');
-  const expectedRepeatedRunOutput = 'Hello, World!\n1\n42\n';
+  const expectedRepeatedRunOutput = '1\n';
   window.__rdlearnReport.repeatedRun = {
     first: { id: firstRepeatedRun.id, status: firstRepeatedRun.status, stdout: firstRepeatedRun.stdout },
     second: { id: secondRepeatedRun.id, status: secondRepeatedRun.status, stdout: secondRepeatedRun.stdout },
@@ -107,22 +107,46 @@ try {
         && response.stderr === ''
         && response.diagnostics.length === 0),
   };
+  const freeProgramResponse = await runRequest(
+    'free-program',
+    'run',
+    'string name = "RDLearn";\nConsole.Write("Hello, ");\nConsole.Error.WriteLine("note");\nConsole.WriteLine($"{name}!");\nConsole.WriteLine("{0} + {1}", 1, 2);',
+    [],
+    'free-program',
+  );
+  const crashResponse = await runRequest(
+    'crash',
+    'run',
+    'Console.WriteLine("before"); throw new InvalidOperationException("boom");',
+    [],
+    'crash',
+  );
+  window.__rdlearnReport.freeProgram = {
+    program: freeProgramResponse,
+    crash: crashResponse,
+    passed: freeProgramResponse.status === 'success'
+      && freeProgramResponse.stdout === 'Hello, RDLearn!\n1 + 2\n'
+      && freeProgramResponse.stderr === 'note\n'
+      && crashResponse.status === 'runtime-error'
+      && crashResponse.stdout === 'before\n'
+      && crashResponse.stderr.includes('boom'),
+  };
   const outputCapResponse = await runRequest(
     'output-cap',
     'run',
-    "public static class Solution { static Solution() { Console.WriteLine(new string('x', 20000)); } public static int Add(int left, int right) => left + right; }",
+    "Console.WriteLine(new string('x', 20000));",
     [],
     'output-cap',
   );
   const stderrCapResponse = await runRequest(
     'stderr-cap',
     'run',
-    "public static class Solution { public static int Add(int left, int right) { throw new Exception(new string('e', 6000)); } }",
+    "throw new Exception(new string('e', 6000));",
     [],
     'stderr-cap',
   );
   const streamSource =
-    'Console.WriteLine("stdout-channel"); Console.Error.WriteLine("stderr-channel"); public static class Solution { public static int Add(int left, int right) => left + right; }';
+    'Console.WriteLine("stdout-channel"); Console.Error.WriteLine("stderr-channel");';
   const streamResponse = await runRequest(
     'stream-separation',
     'run',
@@ -141,7 +165,7 @@ try {
     check: {status: streamCheckResponse.status, stdout: streamCheckResponse.stdout, stderr: streamCheckResponse.stderr},
     diagnostics: [...streamResponse.diagnostics, ...streamCheckResponse.diagnostics],
     passed: streamResponse.status === 'success'
-      && streamResponse.stdout === 'Hello, World!\n42\nstdout-channel\n'
+      && streamResponse.stdout === 'stdout-channel\n'
       && streamResponse.stderr === 'stderr-channel\n'
       && streamCheckResponse.status === 'passed'
       && streamCheckResponse.stdout === 'stdout-channel\n'
@@ -149,7 +173,7 @@ try {
       && streamResponse.diagnostics.length === 0
       && streamCheckResponse.diagnostics.length === 0,
   };
-  const diagnosticSource = 'public static class Solution\n{\n    public static int Add(int left, int right) => left + missingValue;\n}';
+  const diagnosticSource = 'int left = 1;\n\nConsole.WriteLine(left + missingValue);';
   const diagnosticResponse = await runRequest('compile-diagnostic-position', 'run', diagnosticSource, [], 'diagnostic');
   const diagnosticLine = diagnosticSource.split('\n')[2];
   const diagnosticColumn = diagnosticLine.indexOf('missingValue') + 1;

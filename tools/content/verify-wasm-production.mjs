@@ -174,6 +174,7 @@ try {
   let repeatedRunReport;
   let outputCapReport;
   let streamSeparationReport;
+  let freeProgramReport;
   let diagnosticPositionReport;
   while (Date.now() < deadline) {
     const evaluation = await pageConnection.command('Runtime.evaluate', {
@@ -188,6 +189,7 @@ try {
       repeatedRunReport = reportState.repeatedRun;
       outputCapReport = reportState.outputCap;
       streamSeparationReport = reportState.streamSeparation;
+      freeProgramReport = reportState.freeProgram;
       diagnosticPositionReport = reportState.diagnosticPosition;
       break;
     }
@@ -204,6 +206,7 @@ try {
   const repeatedRunPassed = repeatedRunReport?.passed === true;
   const outputCapPassed = outputCapReport?.passed === true;
   const streamSeparationPassed = streamSeparationReport?.passed === true;
+  const freeProgramPassed = freeProgramReport?.passed === true;
   const diagnosticPositionPassed = diagnosticPositionReport?.passed === true;
   for (const result of results) {
     const positive = result.passed ? 'reference PASS' : 'reference FAIL';
@@ -223,6 +226,8 @@ try {
   if (!streamSeparationPassed) console.error('CF-080 diagnostics: ' + JSON.stringify(streamSeparationReport ?? null));
   console.log('CF-081: ' + (diagnosticPositionPassed ? 'PASS' : 'FAIL') + ' — compile diagnostics point to their source line and column.');
   if (!diagnosticPositionPassed) console.error('CF-081 diagnostics: ' + JSON.stringify(diagnosticPositionReport ?? null));
+  console.log('CF-2220: ' + (freeProgramPassed ? 'PASS' : 'FAIL') + ' — free program runs without tests and an unhandled exception is a runtime error.');
+  if (!freeProgramPassed) console.error('CF-2220 diagnostics: ' + JSON.stringify(freeProgramReport ?? null));
   const tick = String.fromCharCode(96);
   const escapeCell = (value) => String(value ?? '').replaceAll(tick, '\\' + tick).replaceAll('|', '\\|').replaceAll('\n', '\\n');
   const wasmReport = [
@@ -271,7 +276,7 @@ try {
   if (process.env.RDLEARN_SKIP_WASM_REPORTS !== '1') {
     await writeFile(path.join(root, 'Docs', 'CF-205_BOUNDARIES_REPORT.md'), boundaryMarkdown, 'utf8');
   }
-  if (results.length !== 40 || positiveFailures.length > 0 || negativeFailures.length > 0 || !boundariesPassed || boundaryReport.tests.length !== 3 || !stdinPassed || !repeatedRunPassed || !outputCapPassed || !streamSeparationPassed || !diagnosticPositionPassed) process.exitCode = 1;
+  if (results.length !== 40 || positiveFailures.length > 0 || negativeFailures.length > 0 || !boundariesPassed || boundaryReport.tests.length !== 3 || !stdinPassed || !repeatedRunPassed || !outputCapPassed || !streamSeparationPassed || !freeProgramPassed || !diagnosticPositionPassed) process.exitCode = 1;
 } catch (error) {
   console.error(error instanceof Error ? error.stack : String(error));
   process.exitCode = 1;

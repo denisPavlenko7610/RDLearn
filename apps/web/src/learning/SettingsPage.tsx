@@ -1,24 +1,19 @@
 import {useEffect, useState} from 'react';
+import {Page, PageHeader} from '../components/Page';
 import {messages} from '../locales/index.ts';
 import {editorFontSizes, readEditorFontSize, saveEditorFontSize, type EditorFontSize} from './editor-font-size';
-import {applyTheme, readTheme, saveTheme, type Theme} from '../theme';
+import {useTheme} from '../use-theme';
 import {readStoryEnabled, saveStoryEnabled} from './story-mode';
 import './settings-page.css';
 
 export function SettingsPage() {
-    const [theme, setTheme] = useState(readTheme);
+    const [theme, setTheme] = useTheme();
     const [fontSize, setFontSize] = useState(readEditorFontSize);
     const [storyEnabled, setStoryEnabled] = useState(true);
 
     useEffect(() => {
         setStoryEnabled(readStoryEnabled());
     }, []);
-
-    function selectTheme(nextTheme: Theme) {
-        setTheme(nextTheme);
-        applyTheme(nextTheme);
-        saveTheme(nextTheme);
-    }
 
     function selectFontSize(nextFontSize: EditorFontSize) {
         setFontSize(nextFontSize);
@@ -31,17 +26,14 @@ export function SettingsPage() {
     }
 
     return (
-        <main className="settings-page">
-            <header className="settings-page-header">
-                <div>
-                    <p className="settings-page-eyebrow">{messages.settings.eyebrow}</p>
-                    <h1>{messages.settings.title}</h1>
-                    <p>{messages.settings.description}</p>
-                </div>
-                <a href="/">{messages.progress.homePage}</a>
-            </header>
+        <Page className="settings-page" crumbs={[{label: messages.settings.title}]}>
+            <PageHeader
+                eyebrow={messages.settings.eyebrow}
+                title={messages.settings.title}
+                description={messages.settings.description}
+            />
 
-            <section className="settings-section" aria-labelledby="settings-theme-title">
+            <section className="card settings-section" aria-labelledby="settings-theme-title">
                 <h2 id="settings-theme-title">{messages.settings.theme}</h2>
                 <div className="settings-options">
                     <label>
@@ -50,7 +42,7 @@ export function SettingsPage() {
                             name="theme"
                             value="dark"
                             checked={theme === 'dark'}
-                            onChange={() => selectTheme('dark')}
+                            onChange={() => setTheme('dark')}
                         />
                         {messages.settings.dark}
                     </label>
@@ -60,14 +52,14 @@ export function SettingsPage() {
                             name="theme"
                             value="light"
                             checked={theme === 'light'}
-                            onChange={() => selectTheme('light')}
+                            onChange={() => setTheme('light')}
                         />
                         {messages.settings.light}
                     </label>
                 </div>
             </section>
 
-            <section className="settings-section" aria-labelledby="settings-font-title">
+            <section className="card settings-section" aria-labelledby="settings-font-title">
                 <h2 id="settings-font-title">{messages.settings.editorFontSize}</h2>
                 <div className="settings-options">
                     {editorFontSizes.map(size => (
@@ -85,12 +77,12 @@ export function SettingsPage() {
                 </div>
             </section>
 
-            <section className="settings-section" aria-labelledby="settings-language-title">
+            <section className="card settings-section" aria-labelledby="settings-language-title">
                 <h2 id="settings-language-title">{messages.settings.language}</h2>
                 <p>{messages.settings.languageUnavailable}</p>
             </section>
 
-            <section className="settings-section" aria-labelledby="settings-story-title">
+            <section className="card settings-section" aria-labelledby="settings-story-title">
                 <h2 id="settings-story-title">{messages.settings.story}</h2>
                 <div className="settings-options">
                     <label>
@@ -106,11 +98,13 @@ export function SettingsPage() {
                 <p>{messages.settings.storyDescription}</p>
             </section>
 
-            <section className="settings-section" aria-labelledby="settings-data-title">
+            <section className="card settings-section" aria-labelledby="settings-data-title">
                 <h2 id="settings-data-title">{messages.settings.data}</h2>
                 <p>{messages.settings.dataDescription}</p>
-                <a href="/">{messages.settings.manageData}</a>
+                <a className="button-secondary" href="/">
+                    {messages.settings.manageData}
+                </a>
             </section>
-        </main>
+        </Page>
     );
 }

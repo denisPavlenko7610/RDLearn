@@ -1,82 +1,75 @@
 .settings-page {
     display: grid;
-    gap: var(--space-5);
-    max-width: var(--width-content);
-    margin: 0 auto;
-    padding: clamp(var(--space-4), 4vw, var(--space-12));
-    color: var(--color-text-primary);
-    line-height: 1.55;
-}
-
-.settings-page h1,
-.settings-page h2,
-.settings-page p {
-    margin-top: 0;
-}
-
-.settings-page a {
-    color: var(--color-text-link);
-}
-
-.settings-page-header {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
     gap: var(--space-4);
 }
 
-.settings-page-header h1 {
-    margin-bottom: var(--space-2);
-    font-size: clamp(2rem, 5vw, 3rem);
-}
-
-.settings-page-header p,
-.settings-section p {
-    color: var(--color-text-secondary);
-}
-
-.settings-page-eyebrow {
-    margin-bottom: var(--space-2);
-    color: var(--color-eyebrow) !important;
-    font-weight: 700;
+.settings-page > .page-header {
+    margin-bottom: var(--space-4);
 }
 
 .settings-section {
     display: grid;
-    gap: var(--space-3);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    padding: var(--space-5);
-    background: var(--color-surface-raised);
+    grid-template-columns: minmax(12rem, 1fr) minmax(0, 2fr);
+    align-items: center;
+    gap: var(--space-2) var(--space-6);
 }
 
-.settings-section h2,
-.settings-section p {
-    margin-bottom: 0;
+.settings-section h2 {
+    margin: 0;
+    font-size: 1.0625rem;
+}
+
+.settings-section > :not(h2) {
+    grid-column: 2;
+}
+
+.settings-section > a {
+    justify-self: start;
+    margin-top: var(--space-2);
 }
 
 .settings-options {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-3) var(--space-5);
+    gap: var(--space-2);
 }
 
 .settings-options label {
+    min-height: var(--height-control);
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);
-    min-height: var(--height-control);
+    border: 1px solid var(--color-border-button);
+    border-radius: var(--radius-md);
+    padding: var(--space-2) var(--space-4);
+    background: var(--color-background-button);
+    font-weight: 600;
     cursor: pointer;
 }
 
-.settings-page :focus-visible {
-    outline: 3px solid var(--color-focus);
-    outline-offset: 3px;
+.settings-options label:hover {
+    border-color: var(--color-border-button-hover);
 }
 
-@media (max-width: 520px) {
-    .settings-page-header {
-        flex-direction: column;
-        align-items: flex-start;
+.settings-options label:has(input:checked) {
+    border-color: var(--color-accent-violet);
+    color: var(--color-text-tag);
+    background: var(--color-background-tag);
+}
+
+.settings-options input {
+    width: 1.125rem;
+    height: 1.125rem;
+    margin: 0;
+    accent-color: var(--color-accent-violet);
+}
+
+@media (max-width: 640px) {
+    .settings-section {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .settings-section > :not(h2) {
+        grid-column: 1;
     }
 }
