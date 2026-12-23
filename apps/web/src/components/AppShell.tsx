@@ -1,5 +1,6 @@
 import type {ReactNode} from 'react';
 import {messages} from '../locales/index.ts';
+import {Footer} from './Footer';
 import {Icon, type IconName} from './Icon';
 import '../shell.css';
 
@@ -70,7 +71,10 @@ export function AppShell({path, children}: {path: string; children: ReactNode}) 
                     {messages.shell.noteText}
                 </p>
             </aside>
-            <div className="shell-body">{children}</div>
+            <div className="shell-body">
+                {children}
+                <Footer />
+            </div>
         </div>
     );
 }

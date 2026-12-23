@@ -2,23 +2,23 @@
   "schemaVersion": 1,
   "id": "cs-ex-019",
   "locale": "ru",
-  "revision": 2,
+  "revision": 3,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Сумма показаний",
-  "statement": "В массиве readings найди сумму всех значений и выведи её. Затем выведи сумму массива standbyReadings, который пуст. Получай суммы обходом массивов, а не вписывай готовые числа.",
-  "starterCode": "int[] readings = { 2, 5, 8 };\nint[] standbyReadings = { };",
+  "title": "Журнал недели",
+  "statement": "В журнале семь показаний. Выведи их сумму, а на следующей строке — сколько дней показание было больше 20.",
+  "starterCode": "int[] readings = { 18, 22, 19, 25, 21, 17, 23 };\n\n// Посчитай сумму и число дней с показанием больше 20\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "15\n0\n"
+      "expectedStdout": "145\n4\n"
     }
   ],
   "hints": [
-    "Заведи накопитель, начав его с нуля.",
-    "Для каждого массива прибавляй элементы в цикле.",
-    "У пустого массива тело foreach не выполнится, поэтому сумма останется нулевой."
+    "Сколько переменных нужно, чтобы запомнить два ответа?",
+    "Один `foreach` может и складывать, и считать.",
+    "Внутри цикла: `sum += reading;`, а `days++` — только при `reading > 20`."
   ],
-  "solution": "int[] readings = { 2, 5, 8 };\nint[] standbyReadings = { };\nint sum = 0;\nforeach (int reading in readings) sum += reading;\nConsole.WriteLine(sum);\n\nint standbySum = 0;\nforeach (int reading in standbyReadings) standbySum += reading;\nConsole.WriteLine(standbySum);",
+  "solution": "int[] readings = { 18, 22, 19, 25, 21, 17, 23 };\nint sum = 0;\nint days = 0;\n\nforeach (int reading in readings)\n{\n    sum += reading;\n    if (reading > 20)\n    {\n        days++;\n    }\n}\n\nConsole.WriteLine(sum);\nConsole.WriteLine(days);\n",
   "difficulty": "easy"
 }

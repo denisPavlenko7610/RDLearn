@@ -1,14 +1,17 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import type { Plugin } from "vite";
 
 const courseRoot = new URL(
   "../../content/courses/csharp/basic/",
   import.meta.url,
 );
+const articlesRoot = new URL("../../content/articles/", import.meta.url);
 
 export interface GenerateOptions {
   /** Drafts are visible to authors in dev; production publishes reviewed lessons only. */
   includeDrafts?: boolean;
+  /** Lessons link to articles only once `/knowledge/:slug` exists (CF-2251). */
+  articlePages?: boolean;
 }
 
 interface CourseModule {
@@ -48,6 +51,25 @@ function readLesson(module: CourseModule, lessonId: string, courseId: string) {
   return { module, lesson, exercises, markdown };
 }
 
+interface ArticleManifest {
+  slug: string;
+  title: string;
+  status: string;
+  relatedIds: string[];
+}
+
+function readArticles(): ArticleManifest[] {
+  return readdirSync(articlesRoot, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map(({ name }) => name)
+    .sort()
+    .map((name) =>
+      JSON.parse(
+        readFileSync(new URL(`${name}/article.json`, articlesRoot), "utf8"),
+      ),
+    );
+}
+
 function exerciseLink(exercise: Record<string, unknown>) {
   const { id, title, revision, language, difficulty } = exercise;
   return { id, title, revision, language, difficulty };
@@ -55,6 +77,7 @@ function exerciseLink(exercise: Record<string, unknown>) {
 
 export function generateAssets({
   includeDrafts = false,
+  articlePages = false,
 }: GenerateOptions = {}): Map<string, string> {
   const course = JSON.parse(
     readFileSync(new URL("course.json", courseRoot), "utf8"),
@@ -71,6 +94,9 @@ export function generateAssets({
     throw new Error("The course has no lessons ready for publication.");
   }
 
+  const articles = articlePages
+    ? readArticles().filter(({ status }) => visibleStatuses.includes(status))
+    : [];
   const assets = new Map<string, string>();
   const lessonLink = (entry: (typeof entries)[number] | undefined) =>
     entry && {
@@ -115,6 +141,9 @@ export function generateAssets({
         next: nextLesson,
         markdown,
         exercises: exercises.map(exerciseLink),
+        articles: articles
+          .filter(({ relatedIds }) => relatedIds.includes(lesson.id))
+          .map(({ slug, title }) => ({ title, href: `/knowledge/${slug}` })),
       }),
     );
     searchItems.push({
@@ -388,6 +417,7 @@ export function generateStaticPages(
           title: string;
           markdown: string;
           exercises: { id: string; title: string }[];
+          articles: { title: string; href: string }[];
         }>(assets, `content/lessons/${course.id}/${lessonLink.slug}.json`);
         const lessonContent = [
           paragraphs(markdownText(lesson.markdown)),
@@ -396,6 +426,14 @@ export function generateStaticPages(
                 .map(
                   (exercise) =>
                     `<li><a href="/practice/${escapeHtml(exercise.id)}">${escapeHtml(exercise.title)}</a></li>`,
+                )
+                .join("")}</ul>`
+            : "",
+          lesson.articles.length
+            ? `<h2>Статьи по теме</h2><ul>${lesson.articles
+                .map(
+                  (article) =>
+                    `<li><a href="${escapeHtml(article.href)}">${escapeHtml(article.title)}</a></li>`,
                 )
                 .join("")}</ul>`
             : "",

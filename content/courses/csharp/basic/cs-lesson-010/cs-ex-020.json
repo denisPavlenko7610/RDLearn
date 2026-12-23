@@ -2,23 +2,23 @@
   "schemaVersion": 1,
   "id": "cs-ex-020",
   "locale": "ru",
-  "revision": 2,
+  "revision": 3,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Максимум показаний",
-  "statement": "Для каждого из двух непустых массивов выведи максимальное значение отдельной строкой. Оба массива содержат отрицательные значения, а singleReading состоит из одного элемента. Не вписывай ответы вручную.",
-  "starterCode": "int[] readings = { -7, -2, -9 };\nint[] singleReading = { -4 };",
+  "title": "Самый тёплый день",
+  "statement": "Зимой на станции всегда мороз. Программа ищет самый тёплый день и его номер, но отвечает `Day 0: 0`. Найди ошибку и исправь.",
+  "starterCode": "int[] temperatures = { -12, -7, -9, -3, -15, -8, -5 };\nint max = 0;\nint day = 0;\n\nfor (int i = 0; i < temperatures.Length; i++)\n{\n    if (temperatures[i] > max)\n    {\n        max = temperatures[i];\n        day = i + 1;\n    }\n}\n\nConsole.WriteLine($\"Day {day}: {max}\");\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "-2\n-4\n"
+      "expectedStdout": "Day 4: -3\n"
     }
   ],
   "hints": [
-    "Для каждого массива установи начальный максимум по первому элементу.",
-    "Сравни начальное значение с остальными элементами массива.",
-    "Не начинай с нуля: тогда максимум массива из отрицательных чисел будет неверным."
+    "Есть ли в массиве число больше нуля?",
+    "Начинать сравнение стоит с настоящего показания.",
+    "Возьми за начало первый день: `max = temperatures[0]`, `day = 1`."
   ],
-  "solution": "int[] readings = { -7, -2, -9 };\nint[] singleReading = { -4 };\nint max = readings[0];\nforeach (int reading in readings) if (reading > max) max = reading;\nConsole.WriteLine(max);\n\nint singleMax = singleReading[0];\nforeach (int reading in singleReading) if (reading > singleMax) singleMax = reading;\nConsole.WriteLine(singleMax);",
-  "difficulty": "easy"
+  "solution": "int[] temperatures = { -12, -7, -9, -3, -15, -8, -5 };\nint max = temperatures[0];\nint day = 1;\n\nfor (int i = 0; i < temperatures.Length; i++)\n{\n    if (temperatures[i] > max)\n    {\n        max = temperatures[i];\n        day = i + 1;\n    }\n}\n\nConsole.WriteLine($\"Day {day}: {max}\");\n",
+  "difficulty": "medium"
 }

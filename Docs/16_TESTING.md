@@ -14,6 +14,7 @@
 | Playwright E2E: браузеры, навигация, runner, offline и backup/restore                   | `npm run test:e2e`                                         |
 | Контраст текстовых пар тёмной и светлой тем по WCAG AA                                  | `npm run test:web`                                         |
 | Схемы и связи чернового пакета                                                          | `npm run content:validate`                                 |
+| Нужна ли миграция манифестов (dry-run, файлы не меняются)                              | `npm run content:migrate`                                  |
 | Схемы Article v1 и C#-примеры статей на .NET 10                                         | `npm run test:content` и `npm run content:verify-articles` |
 | .NET solution                                                                           | `dotnet build RDLearn.sln --configuration Release`         |
 | ASP.NET Core integration tests                                                          | `dotnet test RDLearn.sln --configuration Release`          |
@@ -26,10 +27,12 @@
 
 GitHub Actions workflow `.github/workflows/web-tests.yml` запускается на `push` и `pull_request`: web quality включает
 сборку, линтер, unit/content/deployment tests и лимиты статических артефактов; отдельные jobs выполняют проверку примеров статей,
-.NET build/integration tests и Playwright E2E в Chromium, Firefox и WebKit. Ошибка любого job делает workflow неуспешным. Чтобы запретить merge без
+.NET build/integration tests, эталоны и неверные решения в .NET и WASM и Playwright E2E в Chromium, Firefox и WebKit. Ошибка любого job делает workflow неуспешным. Чтобы запретить merge без
 зелёного CI, требуемые status checks нужно включить в branch protection или repository rulesets GitHub.
 
-Проверка WASM читает отчёт CF-202, поэтому при изменении эталонов сначала запусти .NET-проверку. Обе команды обновляют
+После всех проверок commit из `master` попадает в ветку `production`, см. [публикацию после CI](17_DEPLOYMENT.md#публикация-после-ci).
+
+Проверка WASM запускает Edge на Windows и Chromium из Playwright на других системах; другой браузер задаёт `RDLEARN_EDGE_PATH`. Она читает отчёт CF-202, поэтому при изменении эталонов сначала запусти .NET-проверку. Обе команды обновляют
 отчёты CF-202–205 в `Docs/`. Для ручного production smoke
 используй [инструкцию по размещению](17_DEPLOYMENT.md#локальная-проверка-production).
 `web:verify-editor` запускается после `npm run build --workspace apps/web`; требуется Microsoft Edge (или путь через

@@ -1,6 +1,6 @@
 # CF-204 — Отклонение неверных решений
 
-Проверено: 2026-12-23T15:10:17.523Z. Для каждого задания отправлен C# вариант, печатающий уникальную строку `INTENTIONALLY_WRONG_<ID>`. Ожидаемый вывод задания при этом не менялся; production runner обязан вернуть `failed-tests`.
+Проверено: 2026-12-23T20:39:10.817Z. Для каждого задания отправлен C# вариант, печатающий уникальную строку `INTENTIONALLY_WRONG_<ID>`. Ожидаемый вывод задания при этом не менялся; production runner обязан вернуть `failed-tests`.
 
 | ID | Результат | Статус runner | Ожидалось | Неверный вывод |
 |---|---|---|---|---|
@@ -22,8 +22,8 @@
 | cs-ex-016 | REJECTED | failed-tests | `1 OK\n2 OK\n3 CHECK\n4 OK\n5 OK\n6 CHECK\n7 OK\n8 OK\n9 CHECK\n10 OK\n11 OK\n12 CHECK\n` | `INTENTIONALLY_WRONG_cs-ex-016\n` |
 | cs-ex-017 | REJECTED | failed-tests | `70\n40\n10\n` | `INTENTIONALLY_WRONG_cs-ex-017\n` |
 | cs-ex-018 | REJECTED | failed-tests | `10\n` | `INTENTIONALLY_WRONG_cs-ex-018\n` |
-| cs-ex-019 | REJECTED | failed-tests | `15\n0\n` | `INTENTIONALLY_WRONG_cs-ex-019\n` |
-| cs-ex-020 | REJECTED | failed-tests | `-2\n-4\n` | `INTENTIONALLY_WRONG_cs-ex-020\n` |
+| cs-ex-019 | REJECTED | failed-tests | `145\n4\n` | `INTENTIONALLY_WRONG_cs-ex-019\n` |
+| cs-ex-020 | REJECTED | failed-tests | `Day 4: -3\n` | `INTENTIONALLY_WRONG_cs-ex-020\n` |
 | cs-ex-021 | REJECTED | failed-tests | `42\n0\n7\n` | `INTENTIONALLY_WRONG_cs-ex-021\n` |
 | cs-ex-022 | REJECTED | failed-tests | `0\n0\n40\n100\n100\n` | `INTENTIONALLY_WRONG_cs-ex-022\n` |
 | cs-ex-023 | REJECTED | failed-tests | `2\nBolt\nGear\n` | `INTENTIONALLY_WRONG_cs-ex-023\n` |

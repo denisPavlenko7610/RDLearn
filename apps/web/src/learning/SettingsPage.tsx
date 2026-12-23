@@ -77,11 +77,6 @@ export function SettingsPage() {
                 </div>
             </section>
 
-            <section className="card settings-section" aria-labelledby="settings-language-title">
-                <h2 id="settings-language-title">{messages.settings.language}</h2>
-                <p>{messages.settings.languageUnavailable}</p>
-            </section>
-
             <section className="card settings-section" aria-labelledby="settings-story-title">
                 <h2 id="settings-story-title">{messages.settings.story}</h2>
                 <div className="settings-options">

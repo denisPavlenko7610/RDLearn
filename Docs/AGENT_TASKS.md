@@ -424,6 +424,9 @@ Runner использует урезанную библиотеку .NET. Код
 **Зависит от:** CF-2249. Оглавление, текст через `SafeMarkdown`, версия, источники, «Где потренироваться», закладка (`targetType: 'article'` уже есть в базе). Обновить `bookmark-page-model.ts`: сейчас там
 надпись о недоступных статьях. Примеры `csharp run` работают через тот же `LessonArticle`.
 
+Когда страница открывается, удалить параметр `articlePages` из `generateAssets` в `tools/content/preview-manifest.ts`, чтобы связи были включены всегда, и поправить тест рядом. В уроках появится блок «Статьи по теме»; проверить
+переход из урока 8 в `csharp-for-loop`, затем закрыть CF-2241.
+
 ### CF-2321 · M · Переписать 16 статей
 
 **Стандарт статьи.** Читатель пришёл из поиска и хочет ответ за 20 секунд.
@@ -486,8 +489,8 @@ Runner использует урезанную библиотеку .NET. Код
 
 ### CF-2261, CF-2262 · CI
 
-Сначала отдельным изменением `npm --workspace apps/web run format`. Затем в `.github/workflows/web-tests.yml`: `format:check`, `content:verify-dotnet`, `content:verify-wasm`. Последней нужен Edge на Windows-машине либо Chromium через
-`RDLEARN_EDGE_PATH`. Отчёты в CI не писать в `Docs`: есть переменная `RDLEARN_SKIP_WASM_REPORTS=1`.
+Сначала отдельным изменением `npm --workspace apps/web run format`. Затем в `.github/workflows/web-tests.yml`: `format:check`, и остальное из CF-2261.
+Проверка решений (CF-2262) уже добавлена job `solutions`; осталось увидеть её зелёной на GitHub.
 
 ### CF-2264 · M · E2E главного пути
 

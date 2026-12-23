@@ -29,6 +29,20 @@ export const ru = {
         enableLightTheme: 'Включить светлую тему',
         enableDarkTheme: 'Включить тёмную тему',
     },
+    footer: {
+        navigation: 'Ссылки сайта',
+        links: {
+            learning: 'Обучение',
+            practice: 'Практика',
+            knowledge: 'Справочник',
+            projects: 'Проекты автора',
+            about: 'О платформе',
+            privacy: 'Приватность',
+            licenses: 'Лицензии',
+            youtube: 'YouTube',
+            discord: 'Discord',
+        },
+    },
     courseCatalog: {
         navigation: 'Навигация',
         title: 'Каталог курсов',
@@ -161,6 +175,8 @@ export const ru = {
         contents: 'Содержание урока',
         exercises: 'Задания',
         exercisesHint: 'Теперь твоя очередь: напиши код сам.',
+        articles: 'Статьи по теме',
+        articlesHint: 'Короткие ответы, если нужно вспомнить синтаксис.',
     },
     progress: {
         eyebrow: 'Твои результаты',
@@ -190,8 +206,6 @@ export const ru = {
         dark: 'Тёмная',
         light: 'Светлая',
         editorFontSize: 'Размер шрифта кода',
-        language: 'Язык интерфейса',
-        languageUnavailable: 'Сейчас доступен только русский язык; переключение появится вместе с переводами.',
         story: 'Сюжет',
         storySectionHeading: 'Архив Горизонта',
         storyEnabled: 'Показывать сюжетные вводные',

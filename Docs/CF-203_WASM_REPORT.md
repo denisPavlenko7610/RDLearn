@@ -1,6 +1,6 @@
 # CF-203 — C# эталоны в браузерном WASM runner
 
-Проверено: 2026-12-23T15:10:17.522Z. Microsoft Edge headless загрузил production preview runner; задания отправлены в собранный runtime Worker через контракт Check. stdout сравнивался с эталоном CF-202 (.NET 10); нормализованы только CRLF/LF.
+Проверено: 2026-12-23T20:39:10.816Z. Microsoft Edge headless загрузил production preview runner; задания отправлены в собранный runtime Worker через контракт Check. stdout сравнивался с эталоном CF-202 (.NET 10); нормализованы только CRLF/LF.
 
 | ID | Результат | Статус runner | Ожидалось | Получено |
 |---|---|---|---|---|
@@ -22,8 +22,8 @@
 | cs-ex-016 | PASS | passed | `1 OK\n2 OK\n3 CHECK\n4 OK\n5 OK\n6 CHECK\n7 OK\n8 OK\n9 CHECK\n10 OK\n11 OK\n12 CHECK\n` | `1 OK\n2 OK\n3 CHECK\n4 OK\n5 OK\n6 CHECK\n7 OK\n8 OK\n9 CHECK\n10 OK\n11 OK\n12 CHECK\n` |
 | cs-ex-017 | PASS | passed | `70\n40\n10\n` | `70\n40\n10\n` |
 | cs-ex-018 | PASS | passed | `10\n` | `10\n` |
-| cs-ex-019 | PASS | passed | `15\n0\n` | `15\n0\n` |
-| cs-ex-020 | PASS | passed | `-2\n-4\n` | `-2\n-4\n` |
+| cs-ex-019 | PASS | passed | `145\n4\n` | `145\n4\n` |
+| cs-ex-020 | PASS | passed | `Day 4: -3\n` | `Day 4: -3\n` |
 | cs-ex-021 | PASS | passed | `42\n0\n7\n` | `42\n0\n7\n` |
 | cs-ex-022 | PASS | passed | `0\n0\n40\n100\n100\n` | `0\n0\n40\n100\n100\n` |
 | cs-ex-023 | PASS | passed | `2\nBolt\nGear\n` | `2\nBolt\nGear\n` |
@@ -47,4 +47,4 @@
 
 Итог: **40/40**.
 
-Повторить: `npm run content:verify-wasm` (требуется установленный Microsoft Edge и отчёт CF-202).
+Повторить: `npm run content:verify-wasm` (нужны отчёт CF-202 и браузер: Microsoft Edge на Windows, Chromium из Playwright на других системах).

@@ -72,6 +72,20 @@ export function LessonPreviewPage({content}: {content: LessonPreview}) {
                     ))}
                 </ol>
             </section>
+            {content.articles && content.articles.length > 0 && (
+                <section className="lesson-exercises" aria-labelledby="lesson-articles-title">
+                    <h2 id="lesson-articles-title">{messages.lesson.articles}</h2>
+                    <p>{messages.lesson.articlesHint}</p>
+                    <ul className="row-list">
+                        {content.articles.map(article => (
+                            <li key={article.href}>
+                                <a href={article.href}>{article.title}</a>
+                                <Icon name="arrow" size={18} />
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+            )}
             {(content.previous || content.next) && (
                 <nav className="lesson-navigation" aria-label={messages.lesson.lessonNavigation}>
                     {content.previous && (

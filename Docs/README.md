@@ -17,7 +17,7 @@
 | Учебные маршруты          | [Зависимости курсов](88_COURSE_DEPENDENCY_GRAPH.md) · [Маршруты](90_LEARNING_PATHS.md) · [Программы](../content/courses) · [Проекты и оценивание](27_PROJECTS_AND_ASSESSMENT.md) |
 | Справочник                | [Темы MVP](11_KNOWLEDGE_BASE.md) · [Поиск и версии](25_KNOWLEDGE_V2.md) · [Темы других курсов](91_KNOWLEDGE_BASE_INDEX.md) |
 | Сюжет                     | [Вводные MVP](07_STORY.md) · [Библия мира](98_HORIZON_STORY_BIBLE.md) · [Stone Automation](99_STONE_AUTOMATION_GDD.md) · [Narrative RPG](100_HORIZON_NARRATIVE_RPG.md) |
-| Факты и принятые решения  | [STATUS](STATUS.md) · [Аудит](AUDIT.md) · ADR-001–007 |
+| Факты и принятые решения  | [STATUS](STATUS.md) · [Аудит](AUDIT.md) · ADR-001–008 |
 
 Программы MVP хранятся в [C#](08_CSHARP_COURSE.md) и [Unity](09_UNITY_COURSE.md). Опубликованность определяется данными и проверками, а состояние чернового пакета — в [STATUS](STATUS.md). [Пример урока](20_SAMPLE_LESSON.md) служит материалом для чтения. Исходники уроков и задач лежат в [content](../content).
 

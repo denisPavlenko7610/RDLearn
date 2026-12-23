@@ -1,9 +1,8 @@
 import { spawn } from 'node:child_process';
-import { existsSync } from 'node:fs';
-import { copyFile, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { copyFile, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import http from 'node:http';
-import os from 'node:os';
 import path from 'node:path';
+import { chromium } from '@playwright/test';
 import { readExamples } from './lesson-blocks.mjs';
 
 const root = process.cwd();
@@ -13,17 +12,15 @@ const pagePath = path.join(distRoot, 'wasm-verification.html');
 const browserScriptPath = path.join(distRoot, 'wasm-verification-browser.js');
 const casesPath = path.join(distRoot, 'wasm-verification-cases.json');
 const contentRoot = path.join(root, 'content', 'courses', 'csharp', 'basic');
-const edgePath = process.env.RDLEARN_EDGE_PATH ?? path.join(process.env['ProgramFiles(x86)'] ?? 'C:\\Program Files (x86)', 'Microsoft', 'Edge', 'Application', 'msedge.exe');
-const temporaryRoot = await mkdtemp(path.join(os.tmpdir(), 'rdlearn-cf203-'));
+const isWindows = process.platform === 'win32';
+const browserName = isWindows ? 'Microsoft Edge' : 'Chromium';
+const launchOptions = process.env.RDLEARN_EDGE_PATH
+  ? { executablePath: process.env.RDLEARN_EDGE_PATH }
+  : isWindows ? { channel: 'msedge' } : {};
 const exercises = [];
-let previewPort;
-let browserPort;
 let previewProcess;
-let browserProcess;
-let browserConnection;
-let pageConnection;
+let browser;
 let previewOutput = '';
-let browserOutput = '';
 
 async function getFreePort() {
   const server = http.createServer();
@@ -65,78 +62,7 @@ async function waitForHttp(url, child, name, getOutput) {
   throw new Error('Timed out waiting for ' + name + '\n' + getOutput());
 }
 
-async function waitForBrowserWebSocket() {
-  const endpoint = 'http://127.0.0.1:' + browserPort + '/json/version';
-  const deadline = Date.now() + 20_000;
-  while (Date.now() < deadline) {
-    try {
-      const version = await (await fetch(endpoint)).json();
-      if (version.webSocketDebuggerUrl) return version.webSocketDebuggerUrl;
-    } catch { /* wait for Edge */ }
-    if (browserProcess.exitCode !== null && browserProcess.exitCode !== 0) throw new Error('Edge exited: ' + browserProcess.exitCode + '\n' + browserOutput);
-    await new Promise((resolve) => setTimeout(resolve, 250));
-  }
-  throw new Error('Timed out waiting for Edge DevTools.\n' + browserOutput);
-}
-
-async function waitForPageWebSocket() {
-  const endpoint = 'http://127.0.0.1:' + browserPort + '/json/list';
-  const deadline = Date.now() + 10_000;
-  while (Date.now() < deadline) {
-    try {
-      const targets = await (await fetch(endpoint)).json();
-      const page = targets.find((target) => target.type === 'page');
-      if (page?.webSocketDebuggerUrl) return page.webSocketDebuggerUrl;
-    } catch { /* wait for initial page */ }
-    await new Promise((resolve) => setTimeout(resolve, 250));
-  }
-  throw new Error('No Edge page target found.');
-}
-
-function connect(url) {
-  return new Promise((resolve, reject) => {
-    const socket = new WebSocket(url);
-    const pending = new Map();
-    let nextId = 0;
-    const timeout = setTimeout(() => reject(new Error('Timed out connecting to Edge DevTools')), 10_000);
-    socket.addEventListener('open', () => {
-      clearTimeout(timeout);
-      resolve({
-        socket,
-        command(method, params = {}) {
-          const id = ++nextId;
-          return new Promise((commandResolve, commandReject) => {
-            const commandTimeout = setTimeout(() => {
-              pending.delete(id);
-              commandReject(new Error('DevTools command timed out: ' + method));
-            }, 10_000);
-            pending.set(id, {
-              resolve: (value) => { clearTimeout(commandTimeout); commandResolve(value); },
-              reject: (error) => { clearTimeout(commandTimeout); commandReject(error); },
-            });
-            socket.send(JSON.stringify({ id, method, params }));
-          });
-        },
-      });
-    }, { once: true });
-    socket.addEventListener('error', () => {
-      clearTimeout(timeout);
-      reject(new Error('Could not connect to Edge DevTools WebSocket'));
-    }, { once: true });
-    socket.addEventListener('message', (event) => {
-      let message;
-      try { message = JSON.parse(String(event.data)); } catch { return; }
-      const request = pending.get(message.id);
-      if (!request) return;
-      pending.delete(message.id);
-      if (message.error) request.reject(new Error(message.error.message));
-      else request.resolve(message.result);
-    });
-  });
-}
-
 try {
-  if (!existsSync(edgePath)) throw new Error('Microsoft Edge not found at ' + edgePath + '; set RDLEARN_EDGE_PATH.');
   const dotnetReport = await readFile(path.join(root, 'Docs', 'CF-202_DOTNET_REPORT.md'), 'utf8');
   await collect(contentRoot);
   exercises.sort((left, right) => left.id.localeCompare(right.id, 'en'));
@@ -154,8 +80,7 @@ try {
   const workerFiles = await readdir(path.join(distRoot, 'assets'));
   const workerAsset = workerFiles.find((name) => /^runtime\.worker-[^.]+\.js$/.test(name));
   if (!workerAsset) throw new Error('Production runner worker asset is missing; build the runner first.');
-  previewPort = await getFreePort();
-  browserPort = await getFreePort();
+  const previewPort = await getFreePort();
   await copyFile(path.join(root, 'tools', 'content', 'wasm-verification.html'), pagePath);
   await copyFile(path.join(root, 'tools', 'content', 'wasm-verification-browser.js'), browserScriptPath);
   await writeFile(casesPath, JSON.stringify({ exercises, examples }).replaceAll('<', '\\u003c'), 'utf8');
@@ -169,54 +94,24 @@ try {
   const testUrl = 'http://127.0.0.1:' + previewPort + '/wasm-verification.html?worker=' + encodeURIComponent('/assets/' + workerAsset);
   await waitForHttp(testUrl, previewProcess, 'Vite preview', () => previewOutput.slice(-2_000));
 
-  browserProcess = spawn(edgePath, [
-    '--headless=new', '--disable-gpu', '--disable-background-networking', '--no-first-run',
-    '--remote-allow-origins=*', '--remote-debugging-port=' + browserPort,
-    '--user-data-dir=' + path.join(temporaryRoot, 'edge-profile'), 'about:blank',
-  ], { windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
-  browserProcess.stdout.setEncoding('utf8').on('data', (chunk) => { browserOutput += chunk; });
-  browserProcess.stderr.setEncoding('utf8').on('data', (chunk) => { browserOutput += chunk; });
-  browserConnection = await connect(await waitForBrowserWebSocket());
-  pageConnection = await connect(await waitForPageWebSocket());
-  await pageConnection.command('Page.enable');
-  await pageConnection.command('Runtime.enable');
-  await pageConnection.command('Page.navigate', { url: testUrl });
-
-  const deadline = Date.now() + 300_000;
-  let results;
-  let exampleReport;
-  let boundaryReport;
-  let stdinReport;
-  let repeatedRunReport;
-  let outputCapReport;
-  let streamSeparationReport;
-  let freeProgramReport;
-  let diagnosticPositionReport;
-  let testInputsReport;
-  while (Date.now() < deadline) {
-    const evaluation = await pageConnection.command('Runtime.evaluate', {
-      expression: 'window.__rdlearnReport',
-      returnByValue: true,
-    });
-    const reportState = evaluation.result?.value;
-    if (reportState?.state === 'complete') {
-      results = reportState.results;
-      exampleReport = reportState.examples;
-      boundaryReport = reportState.boundaries;
-      stdinReport = reportState.stdin;
-      repeatedRunReport = reportState.repeatedRun;
-      outputCapReport = reportState.outputCap;
-      streamSeparationReport = reportState.streamSeparation;
-      freeProgramReport = reportState.freeProgram;
-      diagnosticPositionReport = reportState.diagnosticPosition;
-      testInputsReport = reportState.testInputs;
-      break;
-    }
-    if (reportState?.state === 'error') throw new Error(reportState.error);
-    if (browserProcess.exitCode !== null && browserProcess.exitCode !== 0) throw new Error('Edge exited: ' + browserOutput);
-    await new Promise((resolve) => setTimeout(resolve, 500));
-  }
-  if (!Array.isArray(results)) throw new Error('Timed out waiting for browser WASM results.');
+  browser = await chromium.launch(launchOptions);
+  const page = await browser.newPage();
+  await page.goto(testUrl);
+  await page.waitForFunction(() => ['complete', 'error'].includes(window.__rdlearnReport?.state), undefined, { timeout: 300_000, polling: 500 });
+  const report = await page.evaluate(() => window.__rdlearnReport);
+  if (report.state === 'error') throw new Error(report.error);
+  const {
+    results,
+    examples: exampleReport,
+    boundaries: boundaryReport,
+    stdin: stdinReport,
+    repeatedRun: repeatedRunReport,
+    outputCap: outputCapReport,
+    streamSeparation: streamSeparationReport,
+    freeProgram: freeProgramReport,
+    diagnosticPosition: diagnosticPositionReport,
+    testInputs: testInputsReport,
+  } = report;
 
   const positiveFailures = results.filter((result) => !result.passed);
   const negativeFailures = results.filter((result) => !result.negativeRejected);
@@ -258,7 +153,7 @@ try {
   const wasmReport = [
     '# CF-203 — C# эталоны в браузерном WASM runner',
     '',
-    'Проверено: ' + new Date().toISOString() + '. Microsoft Edge headless загрузил production preview runner; задания отправлены в собранный runtime Worker через контракт Check. stdout сравнивался с эталоном CF-202 (.NET 10); нормализованы только CRLF/LF.',
+    'Проверено: ' + new Date().toISOString() + '. ' + browserName + ' headless загрузил production preview runner; задания отправлены в собранный runtime Worker через контракт Check. stdout сравнивался с эталоном CF-202 (.NET 10); нормализованы только CRLF/LF.',
     '',
     '| ID | Результат | Статус runner | Ожидалось | Получено |',
     '|---|---|---|---|---|',
@@ -266,7 +161,7 @@ try {
     '',
     'Итог: **' + (results.length - positiveFailures.length) + '/' + exercises.length + '**.',
     '',
-    'Повторить: `npm run content:verify-wasm` (требуется установленный Microsoft Edge и отчёт CF-202).',
+    'Повторить: `npm run content:verify-wasm` (нужны отчёт CF-202 и браузер: Microsoft Edge на Windows, Chromium из Playwright на других системах).',
   ].join('\n');
   const negativeReport = [
     '# CF-204 — Отклонение неверных решений',
@@ -306,22 +201,15 @@ try {
   console.error(error instanceof Error ? error.stack : String(error));
   process.exitCode = 1;
 } finally {
-  try { pageConnection?.socket.close(); } catch { /* already closed */ }
-  if (browserConnection?.socket.readyState === WebSocket.OPEN) {
-    try { await browserConnection.command('Browser.close'); } catch { /* Edge may already be closing */ }
-    try { browserConnection.socket.close(); } catch { /* already closed */ }
-  }
-  for (const child of [browserProcess, previewProcess]) {
-    if (!child || child.exitCode !== null) continue;
-    child.kill();
+  await browser?.close();
+  if (previewProcess && previewProcess.exitCode === null) {
+    previewProcess.kill();
     await Promise.race([
-      new Promise((resolve) => child.once('exit', resolve)),
+      new Promise((resolve) => previewProcess.once('exit', resolve)),
       new Promise((resolve) => setTimeout(resolve, 5_000)),
     ]);
   }
   await rm(pagePath, { force: true });
   await rm(browserScriptPath, { force: true });
   await rm(casesPath, { force: true });
-  try { await rm(temporaryRoot, { recursive: true, force: true, maxRetries: 8, retryDelay: 250 }); }
-  catch (error) { console.error('Could not remove temporary browser profile: ' + (error instanceof Error ? error.message : String(error))); }
 }

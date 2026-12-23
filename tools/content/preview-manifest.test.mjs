@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
   generateAssets,
@@ -152,6 +152,63 @@ test("links lessons and exercises into one route through the course", () => {
   }
   assert.deepEqual(visited, authoredExerciseIds);
   assert.equal(next.kind, "course");
+});
+
+test("links lessons to articles that name them, once article pages exist", () => {
+  const lessonArticles = (options) => {
+    const assets = generateAssets(options);
+    return authoredLessonIds.flatMap((id) => {
+      const asset = assets.get(`content/lessons/csharp-basic/${id}.json`);
+      return asset ? JSON.parse(asset).articles.map(({ href }) => `${id} ${href}`) : [];
+    });
+  };
+
+  const articlesRoot = new URL("../../content/articles/", import.meta.url);
+  const manifests = readdirSync(articlesRoot).map((name) =>
+    JSON.parse(readFileSync(new URL(`${name}/article.json`, articlesRoot), "utf8")),
+  );
+  const expected = (statuses, lessonIds) =>
+    manifests
+      .filter(({ status }) => statuses.includes(status))
+      .flatMap(({ slug, relatedIds }) =>
+        relatedIds
+          .filter((id) => lessonIds.includes(id))
+          .map((id) => `${id} /knowledge/${slug}`),
+      )
+      .sort();
+
+  const preview = lessonArticles({ includeDrafts: true, articlePages: true });
+  assert.ok(preview.includes("cs-lesson-008 /knowledge/csharp-for-loop"));
+  assert.deepEqual(
+    [...preview].sort(),
+    expected(["draft", "review", "published"], authoredLessonIds),
+  );
+  const visibleLessonIds = authoredLessonIds.filter(
+    (id) => readCourseFile(`${id}/lesson.json`).status !== "draft",
+  );
+  assert.deepEqual(
+    lessonArticles({ articlePages: true }).sort(),
+    expected(["review", "published"], visibleLessonIds),
+  );
+  assert.deepEqual(lessonArticles({ includeDrafts: true }), []);
+});
+
+test("pre-renders escaped article links in the lesson page", () => {
+  const assets = generateAssets();
+  const lessonPath = "content/lessons/csharp-basic/cs-lesson-001.json";
+  const lesson = parseAsset(assets, lessonPath);
+  const render = (articles) => {
+    assets.set(lessonPath, JSON.stringify({ ...lesson, articles }));
+    return generateStaticPages(pageTemplate, assets).get(
+      "learn/csharp-basic/cs-lesson-001/index.html",
+    );
+  };
+
+  assert.match(
+    render([{ title: "List<T>", href: "/knowledge/csharp-list" }]),
+    /<h2>Статьи по теме<\/h2><ul><li><a href="\/knowledge\/csharp-list">List&lt;T&gt;<\/a>/,
+  );
+  assert.doesNotMatch(render([]), /Статьи по теме/);
 });
 
 test("pre-renders educational text for published course, lesson, and exercise routes", () => {

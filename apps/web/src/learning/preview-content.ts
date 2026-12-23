@@ -47,6 +47,7 @@ export interface LessonPreview {
     status: string;
     markdown: string;
     exercises: PreviewExerciseLink[];
+    articles?: ContentLink[];
 }
 
 export interface CoursePreview {
