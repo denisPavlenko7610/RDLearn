@@ -1,4 +1,5 @@
 import type {ExerciseDifficulty} from '../infrastructure/progress/completion-repository';
+import type {InputReplacement} from './language-runner';
 import type {AchievementModule} from '../infrastructure/progress/achievement-repository';
 
 export type ExerciseLanguage = 'csharp' | 'python' | 'javascript' | 'typescript';
@@ -11,6 +12,11 @@ export interface PreviewExerciseLink {
     difficulty: ExerciseDifficulty;
 }
 
+export interface ContentLink {
+    title: string;
+    href: string;
+}
+
 export interface PreviewExercise extends PreviewExerciseLink {
     schemaVersion: 1;
     courseId: string;
@@ -18,15 +24,22 @@ export interface PreviewExercise extends PreviewExerciseLink {
     revision: number;
     statement: string;
     starterCode: string;
-    tests: {id: string; expectedStdout: string}[];
+    tests: {id: string; expectedStdout: string; replace?: InputReplacement[]}[];
     hints: string[];
     solution: string;
     module: AchievementModule;
+    lesson: {id: string; revision: number; exercises: AchievementModule['exercises']};
+    next?: ContentLink & {kind: 'exercise' | 'lesson' | 'course'};
 }
 
 export interface LessonPreview {
     schemaVersion: 1;
     course: {id: string; title: string};
+    module?: {id: string; title: string};
+    position?: number;
+    lessonCount?: number;
+    previous?: ContentLink;
+    next?: ContentLink;
     id: string;
     slug: string;
     revision: number;

@@ -23,6 +23,7 @@ jobs:
       - run: npm run content:validate
       - run: npm run test:content
       - run: npm run test:web
+      - run: npm run test:runner
       - run: npm run test:deployment
 
       - run: npm run build
@@ -44,6 +45,7 @@ jobs:
           dotnet-version: 10.0.x
       - run: npm ci
       - run: npm run content:verify-articles
+      - run: npm run content:verify-lessons
       - run: dotnet build RDLearn.sln --configuration Release
       - run: dotnet test RDLearn.sln --configuration Release
 
@@ -63,3 +65,5 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm run test:e2e
+      - run: npm run build
+      - run: npm run runner:verify-sandbox

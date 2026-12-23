@@ -7,6 +7,8 @@
 | ------------------------- | --------- |
 | Продукт и границы выпуска | [GDD](01_GDD.md) |
 | Задачи и roadmap          | [Tasks](Tasks.md) |
+| Почему и как меняется обучение | [Аудит обучения](LEARNING_AUDIT.md) |
+| Как выполнять задачи (для агента) | [Карточки](AGENT_TASKS.md) · [Уроки 10–20](AGENT_TASKS_LESSONS.md) |
 | Что осталось до релиза    | [План завершения разработки](COMPLETION_PLAN.md) |
 | Запуск, проверки и релиз  | [README](../README.md) · [Тестирование](16_TESTING.md) · [Публикация](17_DEPLOYMENT.md) · [Качество релиза](28_RELEASE_QUALITY.md) |
 | Интерфейс и данные        | [UI/UX](05_UI_UX.md) · [Тексты](06_SITE_TEXTS.md) · [Прогресс](14_PROGRESSION.md) |
@@ -15,8 +17,8 @@
 | Учебные маршруты          | [Зависимости курсов](88_COURSE_DEPENDENCY_GRAPH.md) · [Маршруты](90_LEARNING_PATHS.md) · [Программы](../content/courses) · [Проекты и оценивание](27_PROJECTS_AND_ASSESSMENT.md) |
 | Справочник                | [Темы MVP](11_KNOWLEDGE_BASE.md) · [Поиск и версии](25_KNOWLEDGE_V2.md) · [Темы других курсов](91_KNOWLEDGE_BASE_INDEX.md) |
 | Сюжет                     | [Вводные MVP](07_STORY.md) · [Библия мира](98_HORIZON_STORY_BIBLE.md) · [Stone Automation](99_STONE_AUTOMATION_GDD.md) · [Narrative RPG](100_HORIZON_NARRATIVE_RPG.md) |
-| Факты и принятые решения  | [STATUS](STATUS.md) · [Аудит](AUDIT.md) · ADR-001–006 |
+| Факты и принятые решения  | [STATUS](STATUS.md) · [Аудит](AUDIT.md) · ADR-001–007 |
 
-Программы MVP хранятся в [C#](08_CSHARP_COURSE.md) и [Unity](09_UNITY_COURSE.md). Опубликованность определяется данными и проверками, а состояние чернового пакета — в [STATUS](STATUS.md). [Сводка C#](CSHARP_BEGINNER_READABLE.md) и [пример урока](20_SAMPLE_LESSON.md) служат материалами для чтения. Исходники уроков и задач лежат в [content](../content).
+Программы MVP хранятся в [C#](08_CSHARP_COURSE.md) и [Unity](09_UNITY_COURSE.md). Опубликованность определяется данными и проверками, а состояние чернового пакета — в [STATUS](STATUS.md). [Пример урока](20_SAMPLE_LESSON.md) служит материалом для чтения. Исходники уроков и задач лежат в [content](../content).
 
 Раннюю инвентаризацию сохраняет [исторический аудит](96_FINAL_PROJECT_AUDIT.md). Отчёты CF-202–205 связаны из [STATUS](STATUS.md#cf-200--аудит-реализации-cf-001199).

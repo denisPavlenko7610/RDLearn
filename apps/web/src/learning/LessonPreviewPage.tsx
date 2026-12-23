@@ -6,9 +6,9 @@ import {messages} from '../locales/index.ts';
 import {LessonProgressRepository} from '../infrastructure/progress/lesson-progress-repository';
 import {getProgressStorageErrorMessage} from '../infrastructure/progress/storage-error';
 import {BookmarkToggle} from './BookmarkToggle';
+import {LessonArticle} from './LessonArticle';
 import {LessonTableOfContents} from './LessonTableOfContents';
 import {exercisePath, type LessonPreview} from './preview-content';
-import {SafeMarkdown} from './SafeMarkdown';
 import {getVisibleLessonMarkdown} from './LessonBody';
 import {readStoryEnabled} from './story-mode';
 import './lesson-page.css';
@@ -43,14 +43,17 @@ export function LessonPreviewPage({content}: {content: LessonPreview}) {
             ]}
         >
             <div className="lesson-toolbar">
+                {content.module && content.position && content.lessonCount && (
+                    <span className="lesson-position">
+                        {messages.lesson.position(content.module.title, content.position, content.lessonCount)}
+                    </span>
+                )}
                 {content.status === 'draft' && <span className="badge badge-preview">{messages.lesson.preview}</span>}
                 <BookmarkToggle targetType="lesson" targetId={content.id} />
             </div>
             {progressError && <p role="alert">{progressError}</p>}
             <LessonTableOfContents markdown={markdown} />
-            <article className="lesson-article">
-                <SafeMarkdown>{markdown}</SafeMarkdown>
-            </article>
+            <LessonArticle markdown={markdown} />
             <section className="lesson-exercises" aria-labelledby="lesson-exercises-title">
                 <h2 id="lesson-exercises-title">{messages.lesson.exercises}</h2>
                 <p>{messages.lesson.exercisesHint}</p>
@@ -69,6 +72,20 @@ export function LessonPreviewPage({content}: {content: LessonPreview}) {
                     ))}
                 </ol>
             </section>
+            {(content.previous || content.next) && (
+                <nav className="lesson-navigation" aria-label={messages.lesson.lessonNavigation}>
+                    {content.previous && (
+                        <a className="button-secondary" href={content.previous.href}>
+                            ← {content.previous.title}
+                        </a>
+                    )}
+                    {content.next && (
+                        <a className="button-secondary lesson-navigation-next" href={content.next.href}>
+                            {content.next.title} →
+                        </a>
+                    )}
+                </nav>
+            )}
         </Page>
     );
 }

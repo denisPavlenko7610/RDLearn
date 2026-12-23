@@ -4,6 +4,7 @@ import { copyFile, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/pro
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
+import { readExamples } from './lesson-blocks.mjs';
 
 const root = process.cwd();
 const runnerRoot = path.join(root, 'apps', 'runner');
@@ -40,6 +41,15 @@ async function collect(directory) {
       exercises.push(JSON.parse(await readFile(file, 'utf8')));
     }
   }
+}
+
+async function collectLessonExamples() {
+  const examples = [];
+  for (const lesson of (await readdir(contentRoot)).filter((name) => name.startsWith('cs-lesson-')).sort()) {
+    const markdown = await readFile(path.join(contentRoot, lesson, 'lesson.md'), 'utf8');
+    readExamples(markdown).forEach((example, index) => examples.push({ ...example, name: lesson + '-' + (index + 1) }));
+  }
+  return examples;
 }
 
 async function waitForHttp(url, child, name, getOutput) {
@@ -130,10 +140,15 @@ try {
   const dotnetReport = await readFile(path.join(root, 'Docs', 'CF-202_DOTNET_REPORT.md'), 'utf8');
   await collect(contentRoot);
   exercises.sort((left, right) => left.id.localeCompare(right.id, 'en'));
-  if (exercises.length !== 40) throw new Error('Expected 40 C# exercises; found ' + exercises.length + '.');
+  if (exercises.length === 0) throw new Error('No C# exercises found.');
+  const lessonExamples = await collectLessonExamples();
+  const examples = lessonExamples.filter((example) => example.mode !== 'endless');
   for (const exercise of exercises) {
-    if (exercise.kind !== 'ConsoleOutput' || exercise.tests.length !== 1) throw new Error('Unsupported contract in ' + exercise.id + '.');
-    if (!dotnetReport.includes('| ' + exercise.id + ' | PASS |')) throw new Error('Missing passing .NET result for ' + exercise.id + '; run npm run content:verify-dotnet first.');
+    if (exercise.kind !== 'ConsoleOutput') throw new Error('Unsupported contract in ' + exercise.id + '.');
+    exercise.tests.forEach((test, index) => {
+      const id = index === 0 ? exercise.id : exercise.id + '/' + test.id;
+      if (!dotnetReport.includes('| ' + id + ' | PASS |')) throw new Error('Missing passing .NET result for ' + id + '; run npm run content:verify-dotnet first.');
+    });
   }
 
   const workerFiles = await readdir(path.join(distRoot, 'assets'));
@@ -143,7 +158,7 @@ try {
   browserPort = await getFreePort();
   await copyFile(path.join(root, 'tools', 'content', 'wasm-verification.html'), pagePath);
   await copyFile(path.join(root, 'tools', 'content', 'wasm-verification-browser.js'), browserScriptPath);
-  await writeFile(casesPath, JSON.stringify(exercises).replaceAll('<', '\\u003c'), 'utf8');
+  await writeFile(casesPath, JSON.stringify({ exercises, examples }).replaceAll('<', '\\u003c'), 'utf8');
 
   const viteEntry = path.join(root, 'node_modules', 'vite', 'bin', 'vite.js');
   previewProcess = spawn(process.execPath, [viteEntry, 'preview', '--host', '127.0.0.1', '--port', String(previewPort), '--strictPort'], {
@@ -169,6 +184,7 @@ try {
 
   const deadline = Date.now() + 300_000;
   let results;
+  let exampleReport;
   let boundaryReport;
   let stdinReport;
   let repeatedRunReport;
@@ -176,6 +192,7 @@ try {
   let streamSeparationReport;
   let freeProgramReport;
   let diagnosticPositionReport;
+  let testInputsReport;
   while (Date.now() < deadline) {
     const evaluation = await pageConnection.command('Runtime.evaluate', {
       expression: 'window.__rdlearnReport',
@@ -184,6 +201,7 @@ try {
     const reportState = evaluation.result?.value;
     if (reportState?.state === 'complete') {
       results = reportState.results;
+      exampleReport = reportState.examples;
       boundaryReport = reportState.boundaries;
       stdinReport = reportState.stdin;
       repeatedRunReport = reportState.repeatedRun;
@@ -191,6 +209,7 @@ try {
       streamSeparationReport = reportState.streamSeparation;
       freeProgramReport = reportState.freeProgram;
       diagnosticPositionReport = reportState.diagnosticPosition;
+      testInputsReport = reportState.testInputs;
       break;
     }
     if (reportState?.state === 'error') throw new Error(reportState.error);
@@ -216,6 +235,9 @@ try {
   }
   console.log('CF-203: ' + (results.length - positiveFailures.length) + '/' + exercises.length + ' WASM reference solutions passed.');
   console.log('CF-204: ' + (results.length - negativeFailures.length) + '/' + exercises.length + ' intentionally wrong solutions rejected.');
+  const exampleFailures = exampleReport.filter((example) => !example.passed);
+  for (const example of exampleFailures) console.error('FAIL ' + example.name + ' (' + example.mode + ') — ' + JSON.stringify(example));
+  console.log('CF-2333: ' + (exampleReport.length - exampleFailures.length) + '/' + examples.length + ' lesson examples behave as shown; ' + (lessonExamples.length - examples.length) + ' endless skipped.');
   console.log('CF-205: ' + (boundaryReport?.tests?.filter((test) => test.passed).length ?? 0) + '/' + (boundaryReport?.tests?.length ?? 0) + ' integer boundary tests passed.');
   console.log('CF-079: ' + (stdinPassed ? 'PASS' : 'FAIL') + ' — ' + JSON.stringify(stdinReport ?? null));
   console.log('CF-095: ' + (repeatedRunPassed ? 'PASS' : 'FAIL') + ' — repeated runs in one Worker reset static state.');
@@ -228,6 +250,9 @@ try {
   if (!diagnosticPositionPassed) console.error('CF-081 diagnostics: ' + JSON.stringify(diagnosticPositionReport ?? null));
   console.log('CF-2220: ' + (freeProgramPassed ? 'PASS' : 'FAIL') + ' — free program runs without tests and an unhandled exception is a runtime error.');
   if (!freeProgramPassed) console.error('CF-2220 diagnostics: ' + JSON.stringify(freeProgramReport ?? null));
+  const testInputsPassed = testInputsReport?.passed === true;
+  console.log('CF-2231: ' + (testInputsPassed ? 'PASS' : 'FAIL') + ' — every data set runs separately; check time for one, two and three sets: ' + testInputsReport?.durationsMs?.join(' / ') + ' ms.');
+  if (!testInputsPassed) console.error('CF-2231 diagnostics: ' + JSON.stringify(testInputsReport ?? null));
   const tick = String.fromCharCode(96);
   const escapeCell = (value) => String(value ?? '').replaceAll(tick, '\\' + tick).replaceAll('|', '\\|').replaceAll('\n', '\\n');
   const wasmReport = [
@@ -276,7 +301,7 @@ try {
   if (process.env.RDLEARN_SKIP_WASM_REPORTS !== '1') {
     await writeFile(path.join(root, 'Docs', 'CF-205_BOUNDARIES_REPORT.md'), boundaryMarkdown, 'utf8');
   }
-  if (results.length !== 40 || positiveFailures.length > 0 || negativeFailures.length > 0 || !boundariesPassed || boundaryReport.tests.length !== 3 || !stdinPassed || !repeatedRunPassed || !outputCapPassed || !streamSeparationPassed || !freeProgramPassed || !diagnosticPositionPassed) process.exitCode = 1;
+  if (results.length !== exercises.length || exampleReport.length !== examples.length || exampleFailures.length > 0 || positiveFailures.length > 0 || negativeFailures.length > 0 || !boundariesPassed || boundaryReport.tests.length !== 3 || !stdinPassed || !repeatedRunPassed || !outputCapPassed || !streamSeparationPassed || !freeProgramPassed || !diagnosticPositionPassed || !testInputsPassed) process.exitCode = 1;
 } catch (error) {
   console.error(error instanceof Error ? error.stack : String(error));
   process.exitCode = 1;

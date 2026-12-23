@@ -50,8 +50,10 @@ function bootWorker() {
             fail();
         } else if (activeId && typeof data === 'object' && data !== null && 'id' in data && data.id === activeId) {
             activeId = undefined;
-            if (isWorkerResult(data)) report('result', data);
-            else
+            if (isWorkerResult(data)) {
+                report('result', data);
+                if (data.restartRequired) bootWorker();
+            } else
                 report('failure', {
                     id: data.id,
                     message: 'Некорректный ответ среды выполнения C#.',

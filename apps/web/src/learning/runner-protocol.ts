@@ -1,6 +1,6 @@
 import type {RunnerDiagnostic, RunnerResult, RunnerStatus, RunnerTestResult} from './language-runner';
 
-export const runnerChannel = 'rdlearn-runner-v1';
+export const runnerChannel = 'rdlearn-runner-v2';
 
 type RunnerMessage =
     | {channel: typeof runnerChannel; type: 'loading' | 'startup-failure'}
@@ -13,6 +13,7 @@ const runnerStatuses: RunnerStatus[] = [
     'success',
     'passed',
     'failed-tests',
+    'input-changed',
     'compile-error',
     'runtime-error',
     'timeout',
@@ -51,7 +52,8 @@ function isRunnerTestResult(value: unknown): value is RunnerTestResult {
         typeof value.passed === 'boolean' &&
         isNumberOrString(value.expected) &&
         (value.actual === null || isNumberOrString(value.actual)) &&
-        (value.error === undefined || typeof value.error === 'string')
+        (value.error === undefined || typeof value.error === 'string') &&
+        (value.input === undefined || typeof value.input === 'string')
     );
 }
 
@@ -61,6 +63,7 @@ function isRunnerResult(value: unknown): value is RunnerResult {
         isNonEmptyString(value.id) &&
         typeof value.status === 'string' &&
         runnerStatuses.includes(value.status as RunnerStatus) &&
+        (value.status === 'input-changed') === isNonEmptyString(value.changedInput) &&
         typeof value.stdout === 'string' &&
         typeof value.stderr === 'string' &&
         Array.isArray(value.diagnostics) &&

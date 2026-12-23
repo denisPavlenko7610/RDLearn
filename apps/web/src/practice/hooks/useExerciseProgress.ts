@@ -1,6 +1,11 @@
 import {useEffect, useState} from 'react';
 import type {ProgressDatabase, ExerciseAttempt} from '../../infrastructure/progress/database';
-import {loadLessonCheck, markExerciseSolutionViewed, saveLessonCheck} from '../../learning/lesson-progress';
+import {
+    loadLessonCheck,
+    markExerciseSolutionViewed,
+    saveLessonCheck,
+    type CheckAward,
+} from '../../learning/lesson-progress';
 import {getProgressStorageErrorMessage} from '../../infrastructure/progress/storage-error';
 import type {PreviewExercise} from '../../learning/preview-content';
 import {messages} from '../../locales/index.ts';
@@ -11,6 +16,7 @@ export interface UseExerciseProgressOptions {
 }
 
 export interface SavedCheck {
+    awarded?: CheckAward;
     latest?: ExerciseAttempt;
     xp: number;
     attempts: number;
@@ -77,6 +83,7 @@ export function useExerciseProgress(options: UseExerciseProgressOptions): UseExe
         void markExerciseSolutionViewed(database, exercise)
             .then(progress => {
                 setSavedCheck(current => ({
+                    awarded: current?.awarded,
                     latest: current?.latest,
                     xp: current?.xp ?? 0,
                     attempts: progress.attempts,
@@ -90,9 +97,7 @@ export function useExerciseProgress(options: UseExerciseProgressOptions): UseExe
 
     const hideSolution = () => {
         if (!exercise) return;
-        setSolutionProgress(current =>
-            current?.exerciseId === exercise.id ? {...current, viewed: false} : current,
-        );
+        setSolutionProgress(current => (current?.exerciseId === exercise.id ? {...current, viewed: false} : current));
     };
 
     const recordAttempt = async (attempt: ExerciseAttempt, source: string) => {

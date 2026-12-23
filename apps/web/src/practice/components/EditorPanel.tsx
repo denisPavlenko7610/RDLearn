@@ -81,12 +81,13 @@ export function EditorPanel({
                     />
                 </Suspense>
             </div>
-            <div className="stdin-panel">
+            {/* Exercises have fixed data, so the input stays folded unless the learner needs it. */}
+            <details className="stdin-panel" open={!onCheck}>
+                <summary>{messages.practice.standardInput}</summary>
                 <div className="stdin-panel-header">
-                    <label htmlFor="runner-stdin">{messages.practice.standardInput}</label>
+                    <label htmlFor="runner-stdin">{messages.practice.stdinLabel}</label>
                     <span>
-                        {stdin.length.toLocaleString(currentLocale)} /{' '}
-                        {maxStdinLength.toLocaleString(currentLocale)}
+                        {stdin.length.toLocaleString(currentLocale)} / {maxStdinLength.toLocaleString(currentLocale)}
                     </span>
                 </div>
                 <textarea
@@ -98,7 +99,7 @@ export function EditorPanel({
                     placeholder={messages.practice.stdinPlaceholder}
                     onChange={event => onStdinChange(event.currentTarget.value)}
                 />
-            </div>
+            </details>
             <div className="editor-footer">
                 <span>
                     {saveStatus === 'pending' || saveStatus === 'saving'
@@ -127,7 +128,11 @@ export function EditorPanel({
                     </Button>
                 ) : (
                     <>
-                        <Button variant={onCheck ? undefined : 'primary'} onClick={onRun} disabled={!ready || !draftLoaded}>
+                        <Button
+                            variant={onCheck ? undefined : 'primary'}
+                            onClick={onRun}
+                            disabled={!ready || !draftLoaded}
+                        >
                             <span>▶</span> {messages.practice.run}
                         </Button>
                         {onCheck && (

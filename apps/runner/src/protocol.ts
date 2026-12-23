@@ -1,15 +1,16 @@
 import {isStdinWithinLimit} from './stdin.ts';
+import {isReplacement, type Replacement} from './test-inputs.ts';
 
-export const runnerChannel = 'rdlearn-runner-v1';
+export const runnerChannel = 'rdlearn-runner-v2';
 
-type ArithmeticTest = {
+export type ArithmeticTest = {
     name: string;
     left: number;
     right: number;
     expected: number;
 };
-type ConsoleOutputTest = {name: string; expectedStdout: string};
-type RunnerTest = ArithmeticTest | ConsoleOutputTest;
+export type ConsoleOutputTest = {name: string; expectedStdout: string; replace?: Replacement[]};
+export type RunnerTest = ArithmeticTest | ConsoleOutputTest;
 
 type RunnerRequest =
     | {channel: typeof runnerChannel; type: 'hello'}
@@ -31,11 +32,20 @@ type RunnerRequest =
           tests: RunnerTest[];
       };
 
-type WorkerStatus = 'success' | 'passed' | 'failed-tests' | 'compile-error' | 'runtime-error' | 'timeout' | 'cancelled';
+const workerStatuses = [
+    'success',
+    'passed',
+    'failed-tests',
+    'input-changed',
+    'compile-error',
+    'runtime-error',
+    'timeout',
+    'cancelled',
+] as const;
 
-type WorkerResult = {
+export type WorkerResult = {
     id: string;
-    status: WorkerStatus;
+    status: (typeof workerStatuses)[number];
     stdout: string;
     stderr: string;
     diagnostics: {
@@ -51,7 +61,13 @@ type WorkerResult = {
         expected: number | string;
         actual: number | string | null;
         error?: string;
+        /** Lines the check put into the learner's code before this run. */
+        input?: string;
     }[];
+    /** The line with data that the learner has to restore; set for input-changed. */
+    changedInput?: string;
+    /** The runtime is damaged; the frame replaces the worker before the next request. */
+    restartRequired?: true;
     durationMs: number;
 };
 
@@ -74,7 +90,12 @@ function isArithmeticTest(value: unknown): value is ArithmeticTest {
 }
 
 function isConsoleOutputTest(value: unknown): value is ConsoleOutputTest {
-    return isRecord(value) && typeof value.name === 'string' && typeof value.expectedStdout === 'string';
+    return (
+        isRecord(value) &&
+        typeof value.name === 'string' &&
+        typeof value.expectedStdout === 'string' &&
+        (value.replace === undefined || (Array.isArray(value.replace) && value.replace.every(isReplacement)))
+    );
 }
 
 function isRunnerTest(value: unknown): value is RunnerTest {
@@ -88,7 +109,8 @@ function isRunnerTestResult(value: unknown): boolean {
         typeof value.passed === 'boolean' &&
         (typeof value.expected === 'string' || typeof value.expected === 'number') &&
         (value.actual === null || typeof value.actual === 'string' || typeof value.actual === 'number') &&
-        (value.error === undefined || typeof value.error === 'string')
+        (value.error === undefined || typeof value.error === 'string') &&
+        (value.input === undefined || typeof value.input === 'string')
     );
 }
 
@@ -113,9 +135,9 @@ export function isWorkerResult(value: unknown): value is WorkerResult {
         isRecord(value) &&
         isNonEmptyString(value.id) &&
         typeof value.status === 'string' &&
-        ['success', 'passed', 'failed-tests', 'compile-error', 'runtime-error', 'timeout', 'cancelled'].includes(
-            value.status,
-        ) &&
+        (workerStatuses as readonly string[]).includes(value.status) &&
+        (value.status === 'input-changed') === isNonEmptyString(value.changedInput) &&
+        (value.restartRequired === undefined || value.restartRequired === true) &&
         typeof value.stdout === 'string' &&
         typeof value.stderr === 'string' &&
         Array.isArray(value.diagnostics) &&

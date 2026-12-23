@@ -17,6 +17,24 @@ export interface AchievementModule {
     exercises: readonly {id: string; revision: number}[];
 }
 
+/** True when every listed exercise passed an automatic check at its current revision. */
+export async function areExercisesComplete(
+    database: ProgressDatabase,
+    exercises: AchievementModule['exercises'],
+): Promise<boolean> {
+    if (exercises.length === 0) return false;
+    const records = await database.exerciseProgress.bulkGet(exercises.map(exercise => exercise.id));
+    return exercises.every((exercise, index) => {
+        const progress = records[index];
+        const completedRevision = progress?.completedRevision ?? progress?.contentRevision;
+        return (
+            progress?.completionSource === 'checked' &&
+            progress.completedAt !== undefined &&
+            completedRevision === exercise.revision
+        );
+    });
+}
+
 export class AchievementRepository {
     private readonly database: ProgressDatabase;
 
@@ -50,7 +68,7 @@ export class AchievementRepository {
                 if (completionEvents.length > 0) eligible.push('first-solution');
                 if (completionEvents.length >= 10) eligible.push('ten-solutions');
                 if (previousFailedAttempt) eligible.push('solution-after-error');
-                if (await this.isModuleComplete(module)) eligible.push('first-module');
+                if (await areExercisesComplete(this.database, module.exercises)) eligible.push('first-module');
 
                 const earned: AchievementId[] = [];
                 for (const id of eligible) {
@@ -69,20 +87,6 @@ export class AchievementRepository {
             })
             .map(event => ({...event, id: event.objectId as AchievementId}))
             .sort((left, right) => left.occurredAt - right.occurredAt || left.id.localeCompare(right.id));
-    }
-
-    private async isModuleComplete(module: AchievementModule): Promise<boolean> {
-        if (module.exercises.length === 0) return false;
-        const records = await this.database.exerciseProgress.bulkGet(module.exercises.map(exercise => exercise.id));
-        return module.exercises.every((exercise, index) => {
-            const progress = records[index];
-            const completedRevision = progress?.completedRevision ?? progress?.contentRevision;
-            return (
-                progress?.completionSource === 'checked' &&
-                progress.completedAt !== undefined &&
-                completedRevision === exercise.revision
-            );
-        });
     }
 
     private async award(id: AchievementId, occurredAt: number): Promise<boolean> {

@@ -363,7 +363,7 @@ while (collected < quota && GetTileInfo(GetPosition()).BerryCount > 0)
 
 ## 14. План задач CF-2051–2150
 
-Критерии и задачи — в [Tasks](../Tasks/stone-automation.md).
+Критерии и задачи — в [Tasks](../Tasks_archive/stone-automation.md).
 
 ## 15. Инструкция Codex
 Прочитать AGENTS.md, 87–98 и этот документ. Сначала аудит CF-2051–2060; не начинать массовое производство миссий до вертикального среза. Предложить ADR по общему target, sandbox и визуализатору. Не менять старые ID, не переписывать работающий сайт. Добавить apps/web feature stone-automation, чистое ядро в src/RDLearn.Game.Core (имя предварительное), content/game/missions, tests/game и отдельный Unity-проект только после spike. Все новые пути согласовать с фактическим репозиторием. Обновлять STATUS.md после каждой задачи. Не заявлять, что компиляция, безопасность или WebGL проверены, если не было реального запуска.

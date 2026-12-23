@@ -6,37 +6,33 @@ const courseRoot = new URL(
   import.meta.url,
 );
 
-export function generateAssets(): Map<string, string> {
-  const course = JSON.parse(
-    readFileSync(new URL("course.json", courseRoot), "utf8"),
-  );
-  const lessonRoot = new URL("cs-lesson-001/", courseRoot);
-  const lesson = JSON.parse(
-    readFileSync(new URL("lesson.json", lessonRoot), "utf8"),
-  );
-  const module = course.modules.find(
-    (item: { id: string; lessonIds: string[] }) =>
-      item.id === lesson.moduleId && item.lessonIds.includes(lesson.id),
-  );
-  if (lesson.courseId !== course.id || !module) {
+export interface GenerateOptions {
+  /** Drafts are visible to authors in dev; production publishes reviewed lessons only. */
+  includeDrafts?: boolean;
+}
+
+interface CourseModule {
+  id: string;
+  title: string;
+  lessonIds: string[];
+}
+
+function readLesson(module: CourseModule, lessonId: string, courseId: string) {
+  const root = new URL(lessonId + "/", courseRoot);
+  const lesson = JSON.parse(readFileSync(new URL("lesson.json", root), "utf8"));
+  if (
+    lesson.id !== lessonId ||
+    lesson.courseId !== courseId ||
+    lesson.moduleId !== module.id
+  ) {
     throw new Error(
-      "The preview lesson must belong to the selected course and module.",
+      "The lesson must belong to the selected course and module: " + lessonId,
     );
   }
 
-  const exerciseLinks: {
-    id: string;
-    title: string;
-    revision: number;
-    language: "csharp";
-    difficulty: "easy" | "medium" | "hard";
-  }[] = [];
-  const exerciseAssets: Record<string, unknown>[] = [];
-  const searchItems: Record<string, unknown>[] = [];
-  const assets = new Map<string, string>();
-  for (const id of lesson.exerciseIds as string[]) {
+  const exercises = (lesson.exerciseIds as string[]).map((id) => {
     const exercise = JSON.parse(
-      readFileSync(new URL(id + ".json", lessonRoot), "utf8"),
+      readFileSync(new URL(id + ".json", root), "utf8"),
     );
     if (
       exercise.id !== id ||
@@ -44,138 +40,191 @@ export function generateAssets(): Map<string, string> {
       exercise.kind !== "ConsoleOutput" ||
       !exercise.tests.length
     ) {
-      throw new Error("Unsupported lesson preview exercise: " + id);
+      throw new Error("Unsupported lesson exercise: " + id);
     }
+    return exercise;
+  });
+  const markdown = readFileSync(new URL(lesson.body, root), "utf8");
+  return { module, lesson, exercises, markdown };
+}
 
-    const {
-      revision,
-      title,
-      statement,
-      starterCode,
-      tests,
-      hints,
-      solution,
-      difficulty,
-    } = exercise;
-    const language = exercise.language as "csharp";
-    exerciseLinks.push({ id, title, revision, language, difficulty });
-    searchItems.push({
-      type: "exercise",
-      id,
-      locale: exercise.locale,
-      revision,
-      title,
-      text: `${course.title}\n${module.title}\n${lesson.title}\n${title}\n${statement}`,
-      tags: lesson.tags,
-      language,
-      difficulty,
-      url: `/practice/${id}`,
-    });
-    exerciseAssets.push({
-      schemaVersion: 1,
-      id,
-      revision,
-      title,
-      statement,
-      starterCode,
-      tests,
-      hints,
-      solution,
-      language,
-      difficulty,
-      courseId: course.id,
-      lessonSlug: lesson.slug,
-    });
-  }
+function exerciseLink(exercise: Record<string, unknown>) {
+  const { id, title, revision, language, difficulty } = exercise;
+  return { id, title, revision, language, difficulty };
+}
 
-  const moduleExercises = exerciseLinks.map(({ id, revision }) => ({
-    id,
-    revision,
-  }));
-  for (const exercise of exerciseAssets) {
-    const id = exercise.id as string;
-    assets.set(
-      "content/exercises/" + id + ".json",
-      JSON.stringify({
-        ...exercise,
-        module: { id: module.id, exercises: moduleExercises },
-      }),
-    );
-  }
-
-  const { id, slug, revision, title, status, body } = lesson;
-  const markdown = readFileSync(new URL(body, lessonRoot), "utf8");
-  assets.set(
-    "content/lessons/" + course.id + "/" + slug + ".json",
-    JSON.stringify({
-      schemaVersion: 1,
-      id,
-      slug,
-      revision,
-      title,
-      status,
-      course: { id: course.id, title: course.title },
-      markdown,
-      exercises: exerciseLinks,
-    }),
+export function generateAssets({
+  includeDrafts = false,
+}: GenerateOptions = {}): Map<string, string> {
+  const course = JSON.parse(
+    readFileSync(new URL("course.json", courseRoot), "utf8"),
   );
+  const visibleStatuses = includeDrafts
+    ? ["draft", "review", "published"]
+    : ["review", "published"];
+  const entries = (course.modules as CourseModule[])
+    .flatMap((module) =>
+      module.lessonIds.map((id) => readLesson(module, id, course.id)),
+    )
+    .filter(({ lesson }) => visibleStatuses.includes(lesson.status));
+  if (entries.length === 0) {
+    throw new Error("The course has no lessons ready for publication.");
+  }
+
+  const assets = new Map<string, string>();
+  const lessonLink = (entry: (typeof entries)[number] | undefined) =>
+    entry && {
+      title: entry.lesson.title,
+      href: `/learn/${course.id}/${entry.lesson.slug}`,
+    };
   const courseSummary = {
     id: course.id,
     title: course.title,
     description:
-      "Первый вывод, переменные, условия, циклы, методы и классы на C#.",
+      "Почини станцию «Горизонт» кодом: от первого сообщения в терминале до собственных классов.",
     availability: "preview",
   };
-  const searchIndex = {
-    schemaVersion: 1,
-    items: [
-      {
-        type: "course",
-        id: course.id,
-        locale: course.locale,
-        title: course.title,
-        text: `${course.title}\n${courseSummary.description}`,
-        tags: [],
-        url: `/learn/${course.id}`,
-      },
-      {
-        type: "lesson",
-        id,
-        locale: lesson.locale,
-        revision,
-        title,
-        text: `${course.title}\n${module.title}\n${title}\n${markdown}`,
+  const searchItems: Record<string, unknown>[] = [
+    {
+      type: "course",
+      id: course.id,
+      locale: course.locale,
+      title: course.title,
+      text: `${course.title}\n${courseSummary.description}`,
+      tags: [],
+      url: `/learn/${course.id}`,
+    },
+  ];
+
+  entries.forEach(({ module, lesson, exercises, markdown }, index) => {
+    const nextLesson = lessonLink(entries[index + 1]);
+    assets.set(
+      `content/lessons/${course.id}/${lesson.slug}.json`,
+      JSON.stringify({
+        schemaVersion: 1,
+        id: lesson.id,
+        slug: lesson.slug,
+        revision: lesson.revision,
+        title: lesson.title,
+        status: lesson.status,
+        course: { id: course.id, title: course.title },
+        module: { id: module.id, title: module.title },
+        position: index + 1,
+        lessonCount: entries.length,
+        previous: lessonLink(entries[index - 1]),
+        next: nextLesson,
+        markdown,
+        exercises: exercises.map(exerciseLink),
+      }),
+    );
+    searchItems.push({
+      type: "lesson",
+      id: lesson.id,
+      locale: lesson.locale,
+      revision: lesson.revision,
+      title: lesson.title,
+      text: `${course.title}\n${module.title}\n${lesson.title}\n${withoutQuizzes(markdown)}`,
+      tags: lesson.tags,
+      url: `/learn/${course.id}/${lesson.slug}`,
+    });
+
+    const moduleExercises = entries
+      .filter((entry) => entry.module.id === module.id)
+      .flatMap((entry) =>
+        entry.exercises.map(({ id, revision }) => ({ id, revision })),
+      );
+    exercises.forEach((exercise, exerciseIndex) => {
+      const { statement, starterCode, tests, hints, solution } = exercise;
+      const following = exercises[exerciseIndex + 1];
+      const next = following
+        ? {
+            kind: "exercise",
+            title: following.title,
+            href: "/practice/" + following.id,
+          }
+        : nextLesson
+          ? { kind: "lesson", ...nextLesson }
+          : {
+              kind: "course",
+              title: course.title,
+              href: "/learn/" + course.id,
+            };
+      assets.set(
+        `content/exercises/${exercise.id}.json`,
+        JSON.stringify({
+          schemaVersion: 1,
+          ...exerciseLink(exercise),
+          statement,
+          starterCode,
+          tests,
+          hints,
+          solution,
+          courseId: course.id,
+          lessonSlug: lesson.slug,
+          next,
+          module: { id: module.id, exercises: moduleExercises },
+          lesson: {
+            id: lesson.id,
+            revision: lesson.revision,
+            exercises: exercises.map(({ id, revision }) => ({ id, revision })),
+          },
+        }),
+      );
+      searchItems.push({
+        type: "exercise",
+        ...exerciseLink(exercise),
+        locale: exercise.locale,
+        text: `${course.title}\n${module.title}\n${lesson.title}\n${exercise.title}\n${statement}`,
         tags: lesson.tags,
-        url: `/learn/${course.id}/${slug}`,
-      },
-      ...searchItems,
-    ],
-  };
-  const coursePackage = {
-    ...courseSummary,
-    prerequisites: course.prerequisites,
-    modules: [
-      {
-        id: module.id,
-        title: module.title,
-        lessons: [{ id, slug, title, exercises: exerciseLinks }],
-      },
-    ],
-  };
+        url: `/practice/${exercise.id}`,
+      });
+    });
+  });
+
+  const modules = (course.modules as CourseModule[])
+    .map((module) => ({
+      id: module.id,
+      title: module.title,
+      lessons: entries
+        .filter((entry) => entry.module.id === module.id)
+        .map(({ lesson, exercises }) => ({
+          id: lesson.id,
+          slug: lesson.slug,
+          title: lesson.title,
+          exercises: exercises.map(exerciseLink),
+        })),
+    }))
+    .filter((module) => module.lessons.length > 0);
   assets.set(
     "content/courses.json",
     JSON.stringify({ schemaVersion: 1, courses: [courseSummary] }),
   );
   assets.set(
     "content/courses/" + course.id + ".json",
-    JSON.stringify({ schemaVersion: 1, ...coursePackage }),
+    JSON.stringify({
+      schemaVersion: 1,
+      ...courseSummary,
+      prerequisites: course.prerequisites,
+      modules,
+    }),
   );
   assets.set(
     "content/exercises.json",
-    JSON.stringify({ schemaVersion: 1, exercises: exerciseLinks }),
+    JSON.stringify({
+      schemaVersion: 1,
+      exercises: entries.flatMap((entry) => entry.exercises.map(exerciseLink)),
+    }),
   );
-  assets.set("content/search-index.json", JSON.stringify(searchIndex));
+  assets.set(
+    "content/search-index.json",
+    JSON.stringify({ schemaVersion: 1, items: searchItems }),
+  );
   return assets;
+}
+
+/** Quiz answers must not leak into search results or pre-rendered text. */
+function withoutQuizzes(markdown: string): string {
+  return markdown.replace(/^```quiz\r?\n[\s\S]*?^```[ \t]*$/gm, "");
 }
 
 function escapeHtml(value: string): string {
@@ -196,7 +245,7 @@ function escapeHtml(value: string): string {
 }
 
 function markdownText(markdown: string): string {
-  return markdown
+  return withoutQuizzes(markdown)
     .replace(/```[^\n]*\n([\s\S]*?)```/g, "$1")
     .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
     .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
@@ -468,7 +517,7 @@ export function lessonPreviewManifest(
     configureServer(server) {
       server.middlewares.use("/content", (request, response, next) => {
         const path = "content" + request.url?.split("?")[0];
-        const asset = generateAssets().get(path);
+        const asset = generateAssets({ includeDrafts: true }).get(path);
         if (asset === undefined) return next();
         response.setHeader("Content-Type", "application/json; charset=utf-8");
         response.end(asset);
@@ -488,7 +537,9 @@ export function lessonPreviewManifest(
           );
         }
 
-        const assets = generateAssets();
+        const assets = generateAssets({
+          includeDrafts: process.env.RDLEARN_INCLUDE_DRAFTS === "1",
+        });
         for (const [fileName, source] of assets) {
           this.emitFile({ type: "asset", fileName, source });
         }

@@ -37,4 +37,4 @@ saveDraft, export, import. Runner: initialize, run, check, cancel, dispose. Ка
 См. `Docs/ADR-NNN-*.md`. ADR-001 описывает browser runner, ADR-004 — разделение ASP.NET API и браузерного исполнения.
 Архитектурные решения фиксировать до изменения границ компонентов.
 
-[План работ](../Tasks/ROADMAP.md) · [Публикация](17_DEPLOYMENT.md)
+[План работ](../Tasks_archive/ROADMAP.md) · [Публикация](17_DEPLOYMENT.md)

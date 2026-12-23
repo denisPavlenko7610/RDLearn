@@ -72,21 +72,20 @@ test('lesson rendering keeps story visible when story mode is enabled', () => {
     assert.match(html, /Мира: проверь сигнал\./);
 });
 
-test('preserves actual lesson theory and practice while removing all story sections', async () => {
+test('hides the story but keeps the rest of every actual lesson', async () => {
     const entries = await readdir(lessonsDirectory, {withFileTypes: true});
-    let storySectionCount = 0;
 
     for (const entry of entries.filter(entry => entry.isDirectory())) {
         const lessonPath = path.join(lessonsDirectory, entry.name, 'lesson.md');
         const markdown = await readFile(lessonPath, 'utf8');
         const stripped = stripStorySections(markdown, storySectionHeading);
+        const headings = text => text.match(/^## .+$/gm) ?? [];
 
-        if (/^## Архив Горизонта$/m.test(markdown)) storySectionCount += 1;
-
-        assert.doesNotMatch(stripped, /^## Архив Горизонта$/m, entry.name);
-        assert.match(stripped, /^## Теория$/m, entry.name);
-        assert.match(stripped, /^## Практика/m, entry.name);
+        assert.deepEqual(
+            headings(stripped),
+            headings(markdown).filter(heading => heading !== '## Архив Горизонта'),
+            entry.name,
+        );
+        assert.match(stripped, /^```csharp run$/m, entry.name);
     }
-
-    assert.equal(storySectionCount, 12);
 });

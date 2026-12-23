@@ -1,16 +1,19 @@
-import {useCallback, useLayoutEffect, useRef, useState} from 'react';
-import type {RunnerAction, RunnerResult} from '../../learning/language-runner';
+import {useCallback, useEffect, useLayoutEffect, useRef, useState} from 'react';
+import type {ConsoleOutputTest, RunnerAction, RunnerResult} from '../../learning/language-runner';
 import {isRunnerMessage, runnerChannel} from '../../learning/runner-protocol';
 import {isCurrentRunnerResponse} from '../../learning/runner-response';
 import {messages} from '../../locales/index.ts';
 
+/** The frame answers hello at once; silence means that it did not load or speaks another protocol version. */
+const helloRetryMs = 5_000;
+const handshakeTimeoutMs = 15_000;
 const runnerOrigin = import.meta.env.VITE_RUNNER_ORIGIN || (import.meta.env.DEV ? 'http://127.0.0.1:5174' : '');
 
 export interface UseRunnerOptions {
     onResult: (result: RunnerResult) => void;
     getSource: () => string;
     getStdin: () => string;
-    getTests: () => {name: string; expectedStdout: string}[];
+    getTests: () => ConsoleOutputTest[];
 }
 
 export interface UseRunnerReturn {
@@ -19,7 +22,8 @@ export interface UseRunnerReturn {
     isolated: boolean;
     busy: boolean;
     runnerOrigin: string;
-    frameRef: React.RefObject<HTMLIFrameElement | null>;
+    /** The iframe's ref; attaching it starts the wait for the runner. */
+    attachFrame: (frame: HTMLIFrameElement | null) => void;
     connectRunner: () => void;
     start: (action: RunnerAction) => void;
     stop: () => void;
@@ -36,6 +40,7 @@ export function useRunner(options: UseRunnerOptions): UseRunnerReturn {
     const frameRef = useRef<HTMLIFrameElement>(null);
     const activeRequest = useRef<{id: string; action: RunnerAction; source: string} | null>(null);
     const requestTimeout = useRef<number | undefined>(undefined);
+    const handshakeTimeout = useRef<number | undefined>(undefined);
 
     const acceptResult = useCallback(
         (message: RunnerResult) => {
@@ -49,6 +54,11 @@ export function useRunner(options: UseRunnerOptions): UseRunnerReturn {
         [onResult],
     );
 
+    const acceptLatestResult = useRef(acceptResult);
+    useLayoutEffect(() => {
+        acceptLatestResult.current = acceptResult;
+    }, [acceptResult]);
+
     useLayoutEffect(() => {
         const handleMessage = (event: MessageEvent<unknown>) => {
             if (
@@ -58,6 +68,7 @@ export function useRunner(options: UseRunnerOptions): UseRunnerReturn {
             )
                 return;
             const message = event.data;
+            window.clearTimeout(handshakeTimeout.current);
             if (message.type === 'loading' || message.type === 'startup-failure') {
                 setReady(false);
                 setStartupFailed(message.type === 'startup-failure');
@@ -84,16 +95,47 @@ export function useRunner(options: UseRunnerOptions): UseRunnerReturn {
             }
         };
         window.addEventListener('message', handleMessage);
-        return () => {
-            window.removeEventListener('message', handleMessage);
-            window.clearTimeout(requestTimeout.current);
-        };
+        return () => window.removeEventListener('message', handleMessage);
     }, [acceptResult]);
+
+    // Separate from the listener: that one is replaced on every render, which must not cancel the timers.
+    useEffect(
+        () => () => {
+            window.clearTimeout(requestTimeout.current);
+            window.clearTimeout(handshakeTimeout.current);
+        },
+        [],
+    );
+
+    const sendHello = useCallback(() => {
+        frameRef.current?.contentWindow?.postMessage({channel: runnerChannel, type: 'hello'}, runnerOrigin);
+    }, []);
+
+    // WebKit sometimes does not report that the iframe has loaded, so the wait does not depend on that event.
+    const awaitRunner = useCallback(() => {
+        window.clearTimeout(handshakeTimeout.current);
+        handshakeTimeout.current = window.setTimeout(() => {
+            sendHello();
+            handshakeTimeout.current = window.setTimeout(
+                () => setStartupFailed(true),
+                handshakeTimeoutMs - helloRetryMs,
+            );
+        }, helloRetryMs);
+    }, [sendHello]);
+
+    const attachFrame = useCallback(
+        (frame: HTMLIFrameElement | null) => {
+            frameRef.current = frame;
+            if (frame) awaitRunner();
+        },
+        [awaitRunner],
+    );
 
     const connectRunner = useCallback(() => {
         setStartupFailed(false);
-        frameRef.current?.contentWindow?.postMessage({channel: runnerChannel, type: 'hello'}, runnerOrigin);
-    }, []);
+        sendHello();
+        awaitRunner();
+    }, [sendHello, awaitRunner]);
 
     const start = useCallback(
         (action: RunnerAction) => {
@@ -123,7 +165,7 @@ export function useRunner(options: UseRunnerOptions): UseRunnerReturn {
                     },
                     runnerOrigin,
                 );
-                acceptResult({
+                acceptLatestResult.current({
                     id,
                     status: 'timeout',
                     stdout: '',
@@ -134,7 +176,7 @@ export function useRunner(options: UseRunnerOptions): UseRunnerReturn {
                 });
             }, 30_000);
         },
-        [ready, busy, getSource, getStdin, getTests, acceptResult],
+        [ready, busy, getSource, getStdin, getTests],
     );
 
     const stop = useCallback(() => {
@@ -158,7 +200,7 @@ export function useRunner(options: UseRunnerOptions): UseRunnerReturn {
         isolated,
         busy,
         runnerOrigin,
-        frameRef,
+        attachFrame,
         connectRunner,
         start,
         stop,

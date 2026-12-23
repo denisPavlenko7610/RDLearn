@@ -1,3 +1,5 @@
+import {useState} from 'react';
+import {SafeMarkdown} from '../../learning/SafeMarkdown';
 import {BookmarkToggle} from '../../learning/BookmarkToggle';
 import {Button} from '../../components/ui';
 import {messages} from '../../locales/index.ts';
@@ -35,19 +37,51 @@ export function ExercisePanel({
     onRevealSolution,
     onHideSolution,
 }: ExercisePanelProps) {
+    const [shownHints, setShownHints] = useState(0);
+    const attempts = savedCheck?.attempts ?? 0;
+    const expectedStdout = exercise.tests[0]?.expectedStdout.replace(/\n$/, '');
+
+    const replacedLines = [
+        ...new Set(exercise.tests.flatMap(test => test.replace?.map(replacement => replacement.from) ?? [])),
+    ];
+
     return (
         <div className="exercise-card panel">
             <h2>{messages.practice.condition}</h2>
-            <p className="task-copy">{exercise.statement}</p>
-            <BookmarkToggle targetType="exercise" targetId={exercise.id} />
-            <details>
-                <summary>{messages.practice.hints}</summary>
-                <ul>
-                    {exercise.hints.map(hint => (
-                        <li key={hint}>{hint}</li>
-                    ))}
-                </ul>
-            </details>
+            <div className="task-copy">
+                <SafeMarkdown>{exercise.statement}</SafeMarkdown>
+                {expectedStdout && (
+                    <>
+                        <h3>{messages.practice.expectedOutput}</h3>
+                        <pre>{expectedStdout}</pre>
+                    </>
+                )}
+                {replacedLines.length > 0 && (
+                    <>
+                        <p>{messages.practice.otherInputs}</p>
+                        <pre>{replacedLines.join('\n')}</pre>
+                    </>
+                )}
+            </div>
+            {exercise.hints.length > 0 && (
+                <div className="task-hints">
+                    <ol aria-live="polite">
+                        {exercise.hints.slice(0, shownHints).map(hint => (
+                            <li key={hint}>
+                                <SafeMarkdown>{hint}</SafeMarkdown>
+                            </li>
+                        ))}
+                    </ol>
+                    <Button
+                        disabled={shownHints >= exercise.hints.length}
+                        onClick={() => setShownHints(count => count + 1)}
+                    >
+                        {shownHints < exercise.hints.length
+                            ? messages.practice.nextHint(shownHints + 1, exercise.hints.length)
+                            : messages.practice.noMoreHints}
+                    </Button>
+                </div>
+            )}
             <Button
                 className="solution-toggle"
                 type="button"
@@ -63,10 +97,15 @@ export function ExercisePanel({
                     <code>{exercise.solution}</code>
                 </pre>
             </div>
-            <div className="task-divider" />
+            <BookmarkToggle targetType="exercise" targetId={exercise.id} />
+            {attempts > 0 && <div className="task-divider" />}
             <div aria-live="polite">
-                <div>{messages.practice.xpForTask(savedCheck?.xp ?? 0)}</div>
-                <div>{messages.practice.attempts(savedCheck?.attempts ?? 0)}</div>
+                {attempts > 0 && (
+                    <>
+                        <div>{messages.practice.xpForTask(savedCheck?.xp ?? 0)}</div>
+                        <div>{messages.practice.attempts(attempts)}</div>
+                    </>
+                )}
                 {savedCheck?.latest && (
                     <p>
                         {messages.practice.latestSavedCheck}{' '}

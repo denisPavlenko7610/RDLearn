@@ -71,7 +71,8 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
                 status === 'passed' || status === 'failed-tests'
                     ? {
                           passedTests: message.tests.filter((t: {passed: boolean}) => t.passed).length,
-                          totalTests: message.tests.length,
+                          // The check stops at the first failure, so the result may not list every test.
+                          totalTests: exercise.tests.length,
                       }
                     : undefined;
             const attempt: ExerciseAttempt = {
@@ -95,6 +96,7 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
             exercise?.tests.map(test => ({
                 name: test.id,
                 expectedStdout: test.expectedStdout,
+                replace: test.replace,
             })) ?? [],
     });
 
@@ -213,9 +215,16 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
                     startupFailed={runner.startupFailed}
                     runnerOrigin={runner.runnerOrigin}
                     canCheck={exercise !== undefined}
+                    testCount={exercise?.tests.length}
                     onNavigateToDiagnostic={handleNavigateToDiagnostic}
                     onConnectRunner={runner.connectRunner}
                     panel={panel}
+                    next={exercise?.next}
+                    awarded={
+                        exerciseProgress.savedCheck?.latest?.requestId === result?.id
+                            ? exerciseProgress.savedCheck?.awarded
+                            : undefined
+                    }
                 />
 
                 <footer className="page-footer">
@@ -226,7 +235,7 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
 
             {runner.runnerOrigin && (
                 <iframe
-                    ref={runner.frameRef}
+                    ref={runner.attachFrame}
                     className="runner-frame"
                     title={messages.practice.frameTitle}
                     src={runner.runnerOrigin}

@@ -19,6 +19,8 @@ let pageConnection;
 let previewOutput = '';
 let browserOutput = '';
 const browserErrors = [];
+// Absent from the starter code, so finding it proves that the typed text arrived.
+const typedMarker = 'qzxj';
 
 async function getFreePort() {
     const server = net.createServer();
@@ -175,6 +177,9 @@ try {
     await pageConnection.command('Runtime.enable');
     await pageConnection.command('DOM.enable');
 
+    // On a slow device the first page is left while it still creates the database. The browser then freezes that page,
+    // and without openProgressDatabase the next one waits for the draft forever.
+    await pageConnection.command('Emulation.setCPUThrottlingRate', {rate: 10});
     await pageConnection.command('Page.navigate', {url: appUrl + '/'});
     await waitForEvaluation(
         'document.readyState === "complete" && document.querySelector("#root")?.children.length > 0',
@@ -189,6 +194,7 @@ try {
     }))()`);
 
     await pageConnection.command('Page.navigate', {url: appUrl + '/playground'});
+    await pageConnection.command('Emulation.setCPUThrottlingRate', {rate: 1});
     const playground = await waitForEvaluation(
         `(() => {
             const editor = document.querySelector('.monaco-editor');
@@ -216,6 +222,10 @@ try {
     const databaseInfo = await evaluate(
         'indexedDB.databases ? indexedDB.databases().then(databases => databases.map(database => ({name: database.name, version: database.version}))) : "unsupported"',
     );
+    // The editor is read-only until the saved draft loads and silently drops earlier key presses.
+    // The stdin field uses the same flag; two frames let the editor apply it.
+    await waitForEvaluation('document.querySelector("#runner-stdin")?.disabled === false', Boolean, 'loaded draft');
+    await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))');
     const documentResult = await pageConnection.command('DOM.getDocument', {depth: -1});
     const inputArea = await pageConnection.command('DOM.querySelector', {
         nodeId: documentResult.root.nodeId,
@@ -245,41 +255,39 @@ try {
         activeClass: document.activeElement?.className ?? null,
         activeReadOnly: document.activeElement?.readOnly ?? null,
     }))()`);
-    await pageConnection.command('Input.dispatchKeyEvent', {
-        type: 'keyDown',
-        key: 'x',
-        code: 'KeyX',
-        windowsVirtualKeyCode: 88,
-    });
-    await pageConnection.command('Input.dispatchKeyEvent', {
-        type: 'char',
-        key: 'x',
-        code: 'KeyX',
-        text: 'x',
-        unmodifiedText: 'x',
-        windowsVirtualKeyCode: 88,
-    });
-    await pageConnection.command('Input.dispatchKeyEvent', {
-        type: 'keyUp',
-        key: 'x',
-        code: 'KeyX',
-        windowsVirtualKeyCode: 88,
-    });
+    for (const key of typedMarker) {
+        const event = {key, code: 'Key' + key.toUpperCase(), windowsVirtualKeyCode: key.toUpperCase().charCodeAt(0)};
+        await pageConnection.command('Input.dispatchKeyEvent', {...event, type: 'keyDown'});
+        await pageConnection.command('Input.dispatchKeyEvent', {...event, type: 'char', text: key, unmodifiedText: key});
+        await pageConnection.command('Input.dispatchKeyEvent', {...event, type: 'keyUp'});
+    }
     const editable = await waitForEvaluation(
-        `document.querySelector('.monaco-editor .view-lines')?.textContent?.includes('x')`,
+        `document.querySelector('.monaco-editor .view-lines')?.textContent?.includes('${typedMarker}')`,
         Boolean,
         'Monaco text editing',
     );
 
     const draftSaved = await waitForEvaluation(
-        `document.querySelector('.editor-footer')?.textContent?.includes('Сохранено локально')`,
+        `new Promise((resolve, reject) => {
+            const opening = indexedDB.open('rdlearn-progress');
+            opening.onerror = () => reject(opening.error);
+            opening.onsuccess = () => {
+                const database = opening.result;
+                const reading = database.transaction('drafts').objectStore('drafts').getAll();
+                reading.onerror = () => reject(reading.error);
+                reading.onsuccess = () => {
+                    database.close();
+                    resolve(reading.result.some(draft => draft.source.includes('${typedMarker}')));
+                };
+            };
+        })`,
         Boolean,
         'playground draft saved locally',
     );
     const previousTimeOrigin = await evaluate('performance.timeOrigin');
     await pageConnection.command('Page.navigate', {url: appUrl + '/playground'});
     const draftRestored = await waitForEvaluation(
-        `performance.timeOrigin !== ${previousTimeOrigin} && document.querySelector('.monaco-editor .view-lines')?.textContent?.includes('x')`,
+        `performance.timeOrigin !== ${previousTimeOrigin} && document.querySelector('.monaco-editor .view-lines')?.textContent?.includes('${typedMarker}')`,
         Boolean,
         'playground draft restored after reload',
     );

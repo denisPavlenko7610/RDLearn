@@ -1,10 +1,11 @@
-import {useEffect, useRef} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import EditorWorker from 'monaco-editor/editor/editor.worker.js?worker';
 import * as monaco from 'monaco-editor/editor/editor.api.js';
 import 'monaco-editor/languages/definitions/csharp/register.js';
 import 'monaco-editor/min/vs/editor/editor.main.css';
 import type {EditorFontSize} from '../learning/editor-font-size';
 import {shouldRejectEditorValue} from '../learning/editor-limits';
+import {createEditorSync} from '../learning/editor-sync';
 import {revealDiagnostic, type DiagnosticPosition} from '../learning/editor-navigation';
 import {messages} from '../locales/index.ts';
 
@@ -54,6 +55,7 @@ function CodeEditor({value, disabled, theme, fontSize, diagnosticNavigation, onC
     const onChangeRef = useRef(onChange);
     const editorOptionsRef = useRef({value, disabled, theme, fontSize});
     const suppressChangeRef = useRef(false);
+    const [sync] = useState(createEditorSync);
 
     useEffect(() => {
         onChangeRef.current = onChange;
@@ -114,6 +116,7 @@ function CodeEditor({value, disabled, theme, fontSize, diagnosticNavigation, onC
             }
 
             acceptedValueRef.current = nextValue;
+            sync.typed(nextValue);
             onChangeRef.current(nextValue);
         });
 
@@ -122,17 +125,17 @@ function CodeEditor({value, disabled, theme, fontSize, diagnosticNavigation, onC
             editor.dispose();
             editorRef.current = null;
         };
-    }, []);
+    }, [sync]);
 
     useEffect(() => {
         const editor = editorRef.current;
-        if (!editor || editor.getValue() === value) return;
+        if (!editor || !sync.isExternal(value) || editor.getValue() === value) return;
 
         acceptedValueRef.current = value;
         suppressChangeRef.current = true;
         editor.setValue(value);
         suppressChangeRef.current = false;
-    }, [value]);
+    }, [sync, value]);
 
     useEffect(() => {
         editorRef.current?.updateOptions({readOnly: disabled});

@@ -1,6 +1,8 @@
 import { readFile, readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
 import Ajv from 'ajv';
+import { findExerciseProblems } from './exercise-tests.mjs';
+import { findLessonProblems } from './lesson-blocks.mjs';
 
 const root = process.cwd();
 const contentRoot = path.join(root, 'content', 'courses', 'csharp', 'basic');
@@ -51,7 +53,9 @@ async function walk(directory) {
       validate('lesson', value, fullPath);
       lessons.push({ value, file: fullPath });
     } else if (entry.name.startsWith('cs-ex-')) {
-      validate('exercise', value, fullPath);
+      if (validate('exercise', value, fullPath)) {
+        for (const problem of findExerciseProblems(value)) errors.push(`${value.id} ${problem}`);
+      }
       exercises.push({ value, file: fullPath });
     } else {
       errors.push(`${path.relative(root, fullPath)} unexpected JSON file in v1 course package`);
@@ -114,6 +118,7 @@ for (const lesson of lessons) {
   const bodyPath = path.resolve(path.dirname(lesson.file), lesson.value.body);
   if (!bodyPath.startsWith(`${path.resolve(contentRoot)}${path.sep}`)) errors.push(`${lesson.value.id} body escapes its package directory`);
   else if (!(await stat(bodyPath).catch(() => null))?.isFile()) errors.push(`${lesson.value.id} body file is missing: ${lesson.value.body}`);
+  else for (const problem of findLessonProblems(await readFile(bodyPath, 'utf8'), lesson.value.status)) errors.push(`${lesson.value.id} ${problem}`);
   if (lesson.value.courseId !== course.id) errors.push(`${lesson.value.id} references unknown course ${lesson.value.courseId}`);
 }
 for (const article of articles) {

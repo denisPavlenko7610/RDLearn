@@ -1,27 +1,27 @@
 # CF-202 — .NET эталонные решения
 
-Проверено: 2026-12-21T14:45:10.157Z. Цель: .NET 10, отдельный временный console-проект для каждого упражнения. Сравнение stdout точное, с нормализацией только CRLF/LF.
+Проверено: 2026-12-23T14:58:12.439Z. Цель: .NET 10, отдельный временный console-проект для каждого упражнения. Сравнение stdout точное, с нормализацией только CRLF/LF.
 
 | ID | Результат | Ожидаемый stdout |
 |---|---|---|
 | cs-ex-001 | PASS | `READY\n` |
 | cs-ex-002 | PASS | `ONLINE\nSYSTEM OK\n` |
-| cs-ex-003 | PASS | `75\n` |
-| cs-ex-004 | PASS | `35\n` |
-| cs-ex-005 | PASS | `A7\n80\nTrue\n` |
-| cs-ex-006 | PASS | `2.5\n` |
-| cs-ex-007 | PASS | `65\n` |
-| cs-ex-008 | PASS | `3\n` |
-| cs-ex-009 | PASS | `True\n` |
-| cs-ex-010 | PASS | `False\n` |
-| cs-ex-011 | PASS | `OPEN\nCLOSED\n` |
-| cs-ex-012 | PASS | `ECO\nNORMAL\n` |
-| cs-ex-013 | PASS | `Robot: R2\n` |
-| cs-ex-014 | PASS | `Route Delta: 5\nBackup signal length: 0\n` |
-| cs-ex-015 | PASS | `1\n2\n3\n4\n` |
-| cs-ex-016 | PASS | `15\n1\n` |
-| cs-ex-017 | PASS | `3\n2\n1\n` |
-| cs-ex-018 | PASS | `3\n` |
+| cs-ex-003 | PASS | `75\n45\n` |
+| cs-ex-004 | PASS | `90\n12\n` |
+| cs-ex-005 | PASS | `A7\n85\nTrue\n` |
+| cs-ex-006 | PASS | `1.5\nFalse\n` |
+| cs-ex-007 | PASS | `75\n` |
+| cs-ex-008 | PASS | `4\n3\n` |
+| cs-ex-009 | PASS | `True\nFalse\n` |
+| cs-ex-010 | PASS | `False\nTrue\n` |
+| cs-ex-011 | PASS | `CLOSED\n` |
+| cs-ex-012 | PASS | `BOOST\n` |
+| cs-ex-013 | PASS | `Robot R2: 64% charged\n` |
+| cs-ex-014 | PASS | `DELTA (5)\n` |
+| cs-ex-015 | PASS | `5\n4\n3\n2\n1\nLAUNCH\n` |
+| cs-ex-016 | PASS | `1 OK\n2 OK\n3 CHECK\n4 OK\n5 OK\n6 CHECK\n7 OK\n8 OK\n9 CHECK\n10 OK\n11 OK\n12 CHECK\n` |
+| cs-ex-017 | PASS | `70\n40\n10\n` |
+| cs-ex-018 | PASS | `10\n` |
 | cs-ex-019 | PASS | `15\n0\n` |
 | cs-ex-020 | PASS | `-2\n-4\n` |
 | cs-ex-021 | PASS | `42\n0\n7\n` |

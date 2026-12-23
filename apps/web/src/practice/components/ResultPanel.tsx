@@ -1,6 +1,9 @@
+import {ProgramError} from '../../components/ProgramError';
 import {Button} from '../../components/ui';
 import {messages} from '../../locales/index.ts';
+import type {PreviewExercise} from '../../learning/preview-content';
 import type {RunnerResult, RunnerDiagnostic} from '../../learning/language-runner';
+import type {CheckAward} from '../../learning/lesson-progress';
 
 export interface ResultPanelProps {
     result: RunnerResult | null;
@@ -9,9 +12,13 @@ export interface ResultPanelProps {
     startupFailed: boolean;
     runnerOrigin: string;
     canCheck: boolean;
+    /** Above one, the report tells the public test from the additional ones. */
+    testCount?: number;
     onNavigateToDiagnostic: (diagnostic: RunnerDiagnostic) => void;
     onConnectRunner: () => void;
     panel: 'task' | 'code' | 'result';
+    next?: PreviewExercise['next'];
+    awarded?: CheckAward;
 }
 
 export function ResultPanel({
@@ -21,10 +28,15 @@ export function ResultPanel({
     startupFailed,
     runnerOrigin,
     canCheck,
+    testCount = 0,
     onNavigateToDiagnostic,
     onConnectRunner,
     panel,
+    next,
+    awarded,
 }: ResultPanelProps) {
+    const failedInput = result?.tests.find(test => !test.passed)?.input;
+
     return (
         <section id="practice-output" className="output-panel panel" data-panel={panel} aria-live="polite">
             <div className="output-header">
@@ -56,7 +68,8 @@ export function ResultPanel({
             )}
             {ready && !result && !busy && (
                 <div className="output-empty">
-                    <span className="prompt">›</span> {canCheck ? messages.practice.runOrCheckPrompt : messages.practice.runPrompt}
+                    <span className="prompt">›</span>{' '}
+                    {canCheck ? messages.practice.runOrCheckPrompt : messages.practice.runPrompt}
                 </div>
             )}
             {busy && (
@@ -66,34 +79,86 @@ export function ResultPanel({
             )}
             {result && (
                 <div className="result-body">
-                    {result.stdout && <pre className="stdout">{result.stdout}</pre>}
+                    {result.status === 'passed' && (
+                        <div className="task-passed">
+                            <strong>{messages.practice.taskPassed}</strong>
+                            {awarded && awarded.exercise + awarded.lesson + awarded.module > 0 && (
+                                <span>
+                                    {messages.practice.awarded(awarded.exercise, awarded.lesson, awarded.module)}
+                                </span>
+                            )}
+                            {next && (
+                                <a className="button-primary" href={next.href}>
+                                    {messages.practice.nextStep[next.kind](next.title)}
+                                </a>
+                            )}
+                        </div>
+                    )}
+                    {result.status === 'failed-tests' && (
+                        <p>
+                            {failedInput === undefined
+                                ? messages.practice.taskFailed
+                                : messages.practice.otherInputFailed}
+                        </p>
+                    )}
+                    {result.changedInput && (
+                        <>
+                            <p>{messages.practice.restoreInput}</p>
+                            <pre className="stdout">{result.changedInput}</pre>
+                        </>
+                    )}
+                    {result.tests.every(test => test.passed) && result.stdout && (
+                        <pre className="stdout">{result.stdout}</pre>
+                    )}
                     {result.diagnostics.map((diagnostic, i) => (
                         <button
                             className="diagnostic"
                             key={i}
                             type="button"
-                            aria-label={messages.practice.diagnosticLocation(
-                                diagnostic.line,
-                                diagnostic.column,
-                            )}
+                            aria-label={messages.practice.diagnosticLocation(diagnostic.line, diagnostic.column)}
                             onClick={() => onNavigateToDiagnostic(diagnostic)}
                         >
                             <strong>{diagnostic.id}</strong> {messages.practice.line} {diagnostic.line},{' '}
                             {messages.practice.column} {diagnostic.column}: {diagnostic.message}
                         </button>
                     ))}
-                    {result.tests.map(test => (
-                        <div className={`case-result ${test.passed ? 'pass' : 'fail'}`} key={test.name}>
-                            <span>{test.passed ? '✓' : '×'}</span>
-                            {test.name}
-                            <code>
-                                {test.error
-                                    ? messages.practice.testError(test.error)
-                                    : messages.practice.testExpected(test.expected, test.actual)}
-                            </code>
-                        </div>
-                    ))}
-                    {result.stderr && <pre className="stderr">{result.stderr}</pre>}
+                    {result.tests
+                        .filter(test => !test.passed)
+                        .map(test => (
+                            <div key={test.name}>
+                                {testCount > 1 && (
+                                    <h3 className="case-kind">
+                                        {test.input ? messages.practice.additionalTest : messages.practice.publicTest}
+                                    </h3>
+                                )}
+                                <div className="case-result">
+                                    {test.input && (
+                                        <div>
+                                            {messages.practice.input}
+                                            <pre>{test.input}</pre>
+                                        </div>
+                                    )}
+                                    {test.error ? (
+                                        messages.practice.testError(test.error)
+                                    ) : (
+                                        <>
+                                            <div>
+                                                {messages.practice.expected}
+                                                <pre>{test.expected}</pre>
+                                            </div>
+                                            <div>
+                                                {messages.practice.actual}
+                                                <pre>{test.actual || messages.practice.noOutput}</pre>
+                                            </div>
+                                        </>
+                                    )}
+                                </div>
+                            </div>
+                        ))}
+                    {testCount > 1 && result.tests.some(test => !test.passed && !test.input) && (
+                        <p>{messages.practice.additionalNotRun}</p>
+                    )}
+                    <ProgramError result={result} />
                     <div className="duration">
                         {result.durationMs} {messages.practice.milliseconds} ·{' '}
                         {messages.practice.resultStatuses[result.status]}

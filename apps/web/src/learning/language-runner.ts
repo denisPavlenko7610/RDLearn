@@ -1,5 +1,12 @@
 export type RunnerStatus =
-    'success' | 'passed' | 'failed-tests' | 'compile-error' | 'runtime-error' | 'timeout' | 'cancelled';
+    | 'success'
+    | 'passed'
+    | 'failed-tests'
+    | 'input-changed'
+    | 'compile-error'
+    | 'runtime-error'
+    | 'timeout'
+    | 'cancelled';
 
 export type RunnerAction = 'run' | 'check';
 
@@ -17,6 +24,8 @@ export interface RunnerTestResult {
     expected: number | string;
     actual: number | string | null;
     error?: string;
+    /** Lines the check put into the learner's code before this run. */
+    input?: string;
 }
 
 export interface RunnerResult {
@@ -26,6 +35,8 @@ export interface RunnerResult {
     stderr: string;
     diagnostics: RunnerDiagnostic[];
     tests: RunnerTestResult[];
+    /** The line with data that the learner has to restore; set for input-changed. */
+    changedInput?: string;
     durationMs: number;
 }
 
@@ -42,9 +53,15 @@ export interface ArithmeticTest {
     expected: number;
 }
 
+export interface InputReplacement {
+    from: string;
+    to: string;
+}
+
 export interface ConsoleOutputTest {
     name: string;
     expectedStdout: string;
+    replace?: InputReplacement[];
 }
 
 export type RunnerTest = ArithmeticTest | ConsoleOutputTest;

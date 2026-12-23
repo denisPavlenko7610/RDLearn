@@ -1,27 +1,27 @@
 # CF-203 — C# эталоны в браузерном WASM runner
 
-Проверено: 2026-12-21T14:45:28.921Z. Microsoft Edge headless загрузил production preview runner; задания отправлены в собранный runtime Worker через контракт Check. stdout сравнивался с эталоном CF-202 (.NET 10); нормализованы только CRLF/LF.
+Проверено: 2026-12-23T15:10:17.522Z. Microsoft Edge headless загрузил production preview runner; задания отправлены в собранный runtime Worker через контракт Check. stdout сравнивался с эталоном CF-202 (.NET 10); нормализованы только CRLF/LF.
 
 | ID | Результат | Статус runner | Ожидалось | Получено |
 |---|---|---|---|---|
 | cs-ex-001 | PASS | passed | `READY\n` | `READY\n` |
 | cs-ex-002 | PASS | passed | `ONLINE\nSYSTEM OK\n` | `ONLINE\nSYSTEM OK\n` |
-| cs-ex-003 | PASS | passed | `75\n` | `75\n` |
-| cs-ex-004 | PASS | passed | `35\n` | `35\n` |
-| cs-ex-005 | PASS | passed | `A7\n80\nTrue\n` | `A7\n80\nTrue\n` |
-| cs-ex-006 | PASS | passed | `2.5\n` | `2.5\n` |
-| cs-ex-007 | PASS | passed | `65\n` | `65\n` |
-| cs-ex-008 | PASS | passed | `3\n` | `3\n` |
-| cs-ex-009 | PASS | passed | `True\n` | `True\n` |
-| cs-ex-010 | PASS | passed | `False\n` | `False\n` |
-| cs-ex-011 | PASS | passed | `OPEN\nCLOSED\n` | `OPEN\nCLOSED\n` |
-| cs-ex-012 | PASS | passed | `ECO\nNORMAL\n` | `ECO\nNORMAL\n` |
-| cs-ex-013 | PASS | passed | `Robot: R2\n` | `Robot: R2\n` |
-| cs-ex-014 | PASS | passed | `Route Delta: 5\nBackup signal length: 0\n` | `Route Delta: 5\nBackup signal length: 0\n` |
-| cs-ex-015 | PASS | passed | `1\n2\n3\n4\n` | `1\n2\n3\n4\n` |
-| cs-ex-016 | PASS | passed | `15\n1\n` | `15\n1\n` |
-| cs-ex-017 | PASS | passed | `3\n2\n1\n` | `3\n2\n1\n` |
-| cs-ex-018 | PASS | passed | `3\n` | `3\n` |
+| cs-ex-003 | PASS | passed | `75\n45\n` | `75\n45\n` |
+| cs-ex-004 | PASS | passed | `90\n12\n` | `90\n12\n` |
+| cs-ex-005 | PASS | passed | `A7\n85\nTrue\n` | `A7\n85\nTrue\n` |
+| cs-ex-006 | PASS | passed | `1.5\nFalse\n` | `1.5\nFalse\n` |
+| cs-ex-007 | PASS | passed | `75\n` | `75\n` |
+| cs-ex-008 | PASS | passed | `4\n3\n` | `4\n3\n` |
+| cs-ex-009 | PASS | passed | `True\nFalse\n` | `True\nFalse\n` |
+| cs-ex-010 | PASS | passed | `False\nTrue\n` | `False\nTrue\n` |
+| cs-ex-011 | PASS | passed | `CLOSED\n` | `CLOSED\n` |
+| cs-ex-012 | PASS | passed | `BOOST\n` | `BOOST\n` |
+| cs-ex-013 | PASS | passed | `Robot R2: 64% charged\n` | `Robot R2: 64% charged\n` |
+| cs-ex-014 | PASS | passed | `DELTA (5)\n` | `DELTA (5)\n` |
+| cs-ex-015 | PASS | passed | `5\n4\n3\n2\n1\nLAUNCH\n` | `5\n4\n3\n2\n1\nLAUNCH\n` |
+| cs-ex-016 | PASS | passed | `1 OK\n2 OK\n3 CHECK\n4 OK\n5 OK\n6 CHECK\n7 OK\n8 OK\n9 CHECK\n10 OK\n11 OK\n12 CHECK\n` | `1 OK\n2 OK\n3 CHECK\n4 OK\n5 OK\n6 CHECK\n7 OK\n8 OK\n9 CHECK\n10 OK\n11 OK\n12 CHECK\n` |
+| cs-ex-017 | PASS | passed | `70\n40\n10\n` | `70\n40\n10\n` |
+| cs-ex-018 | PASS | passed | `10\n` | `10\n` |
 | cs-ex-019 | PASS | passed | `15\n0\n` | `15\n0\n` |
 | cs-ex-020 | PASS | passed | `-2\n-4\n` | `-2\n-4\n` |
 | cs-ex-021 | PASS | passed | `42\n0\n7\n` | `42\n0\n7\n` |

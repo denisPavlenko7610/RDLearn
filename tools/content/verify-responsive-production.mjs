@@ -1,4 +1,4 @@
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import net from "node:net";
@@ -6,7 +6,15 @@ import os from "node:os";
 import path from "node:path";
 
 const root = process.cwd();
-const webRoot = path.join(root, "apps", "web");
+const webDist = path.join(root, "apps", "web", "dist");
+const apiProject = path.join(root, "src", "RDLearn.Api", "RDLearn.Api.csproj");
+const apiAssembly = path.join(
+  path.dirname(apiProject),
+  "bin",
+  "Release",
+  "net10.0",
+  "RDLearn.Api.dll",
+);
 const edgePath =
   process.env.RDLEARN_EDGE_PATH ??
   path.join(
@@ -103,18 +111,18 @@ async function waitForHttp(url, child) {
   while (Date.now() - started < 30_000) {
     if (child.exitCode !== null && child.exitCode !== 0) {
       throw new Error(
-        "Vite preview exited: " + child.exitCode + "\n" + previewOutput,
+        "Production server exited: " + child.exitCode + "\n" + previewOutput,
       );
     }
     try {
       const response = await fetch(url);
       if (response.ok) return;
     } catch {
-      // Wait for Vite preview to become available.
+      // Wait for the production server to become available.
     }
     await new Promise((resolve) => setTimeout(resolve, 250));
   }
-  throw new Error("Timed out waiting for Vite preview.\n" + previewOutput);
+  throw new Error("Timed out waiting for the production server.\n" + previewOutput);
 }
 
 async function waitForPageWebSocket() {
@@ -240,27 +248,24 @@ try {
       "Microsoft Edge not found at " + edgePath + "; set RDLEARN_EDGE_PATH.",
     );
 
-  const viteEntries = [
-    path.join(root, "node_modules", "vite", "bin", "vite.js"),
-    path.join(webRoot, "node_modules", "vite", "bin", "vite.js"),
-  ];
-  const viteEntry = viteEntries.find(existsSync);
-  if (!viteEntry)
-    throw new Error(
-      "Vite entry not found at " + viteEntries.join(" or ") + ".",
-    );
+  if (!existsSync(path.join(webDist, "index.html")))
+    throw new Error("Web build not found; run npm run build first.");
+  const apiBuild = spawnSync(
+    "dotnet",
+    ["build", apiProject, "--configuration", "Release", "--nologo"],
+    { cwd: root, encoding: "utf8", windowsHide: true },
+  );
+  if (apiBuild.status !== 0)
+    throw new Error("API build failed.\n" + apiBuild.stdout + apiBuild.stderr);
+  const appUrl = "http://127.0.0.1:" + previewPort;
   previewProcess = spawn(
-    process.execPath,
-    [
-      viteEntry,
-      "preview",
-      "--host",
-      "127.0.0.1",
-      "--port",
-      String(previewPort),
-      "--strictPort",
-    ],
-    { cwd: webRoot, windowsHide: true, stdio: ["ignore", "pipe", "pipe"] },
+    "dotnet",
+    [apiAssembly, "--urls", appUrl, "--webroot", webDist],
+    {
+      cwd: path.dirname(apiProject),
+      windowsHide: true,
+      stdio: ["ignore", "pipe", "pipe"],
+    },
   );
   previewProcess.stdout
     .setEncoding("utf8")
@@ -268,8 +273,7 @@ try {
   previewProcess.stderr
     .setEncoding("utf8")
     .on("data", (chunk) => (previewOutput += chunk));
-  const appUrl = "http://127.0.0.1:" + previewPort;
-  await waitForHttp(appUrl, previewProcess);
+  await waitForHttp(appUrl + "/api/v1/health", previewProcess);
 
   browserProcess = spawn(
     edgePath,
@@ -364,8 +368,8 @@ try {
   const publishedLessonUrl = "/learn/csharp-basic/cs-lesson-001";
   const lessonPresentation = `(() => ({
             ready: document.readyState === 'complete' && document.location.pathname === ${JSON.stringify(publishedLessonUrl)},
-            theory: [...document.querySelectorAll('#root article h2')].some((heading) => heading.textContent?.trim() === 'Теория'),
-            practice: [...document.querySelectorAll('#root article h2')].some((heading) => heading.textContent?.trim().startsWith('Практика')),
+            theory: document.querySelectorAll('.lesson-article h2').length > 1 && Boolean(document.querySelector('.lesson-example')),
+            practice: Boolean(document.querySelector('#lesson-exercises-title')),
             exerciseCount: document.querySelectorAll('.lesson-exercises a').length,
         }))()`;
   await pageConnection.command("Page.navigate", {

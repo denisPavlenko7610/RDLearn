@@ -1,4 +1,4 @@
-const cases = await (await fetch('/wasm-verification-cases.json')).json();
+const { exercises: cases, examples } = await (await fetch('/wasm-verification-cases.json')).json();
 const workerUrl = new URLSearchParams(location.search).get('worker');
 const status = document.querySelector('#status');
 const worker = new Worker(workerUrl, { type: 'module' });
@@ -37,19 +37,22 @@ function runCheck(id, source, tests, variant, stdin = '') {
 }
 
 function runExercise(exercise, source, variant) {
-  return runCheck(exercise.id, source, [{ name: 'output', expectedStdout: exercise.tests[0].expectedStdout }], variant);
+  const tests = exercise.tests.map(({ id, expectedStdout, replace }) => ({ name: id, expectedStdout, replace }));
+  return runCheck(exercise.id, source, tests, variant);
 }
 
 try {
   for (const exercise of cases) {
     const response = await runExercise(exercise, exercise.solution, 'reference');
-    const test = response.tests?.[0];
-    const wrongSource = `Console.WriteLine("INTENTIONALLY_WRONG_${exercise.id}");`;
+    const test = response.tests?.find((candidate) => !candidate.passed) ?? response.tests?.[0];
+    // Data lines stay as comments; without them the check would ask to restore them instead of judging the answer.
+    const dataLines = [...new Set(exercise.tests.flatMap((item) => item.replace?.map(({ from }) => `// ${from}\n`) ?? []))];
+    const wrongSource = dataLines.join('') + `Console.WriteLine("INTENTIONALLY_WRONG_${exercise.id}");`;
     const negativeResponse = await runExercise(exercise, wrongSource, 'negative');
     const negativeTest = negativeResponse.tests?.[0];
     results.push({
       id: exercise.id,
-      passed: response.status === 'passed' && test?.passed === true,
+      passed: response.status === 'passed' && response.tests.length === exercise.tests.length && test?.passed === true,
       expected: test?.expected ?? exercise.tests[0].expectedStdout,
       actual: test?.actual ?? response.stdout,
       status: response.status,
@@ -62,6 +65,21 @@ try {
     window.__rdlearnReport.results = results;
     status.textContent = `Verified ${results.length} / ${cases.length}`;
   }
+  const expectedStatus = { run: 'success', broken: 'compile-error', crash: 'runtime-error' };
+  const exampleResults = [];
+  for (const { name, mode, source, expected } of examples) {
+    const response = await runRequest(name, 'run', source, [], 'example');
+    exampleResults.push({
+      name,
+      mode,
+      passed: response.status === expectedStatus[mode] && (mode !== 'run' || response.stdout === expected),
+      status: response.status,
+      stdout: response.stdout,
+      stderr: response.stderr,
+      diagnostics: response.diagnostics,
+    });
+  }
+  window.__rdlearnReport.examples = exampleResults;
   const boundaryTests = [
     { name: 'int minimum', left: -2147483648, right: 0, expected: -2147483648 },
     { name: 'int maximum', left: 2147483647, right: 0, expected: 2147483647 },
@@ -121,7 +139,16 @@ try {
     [],
     'crash',
   );
+  const crashCheckResponse = await runCheck(
+    'crash-check',
+    'Console.WriteLine("before"); throw new InvalidOperationException("boom");',
+    [{ name: 'output', expectedStdout: 'before\n' }],
+    'crash-check',
+  );
+  const misspelledResponse = await runRequest('misspelled', 'run', 'Console.Writeline("A");', [], 'misspelled');
   window.__rdlearnReport.freeProgram = {
+    crashCheck: crashCheckResponse,
+    misspelled: misspelledResponse,
     program: freeProgramResponse,
     crash: crashResponse,
     passed: freeProgramResponse.status === 'success'
@@ -129,7 +156,9 @@ try {
       && freeProgramResponse.stderr === 'note\n'
       && crashResponse.status === 'runtime-error'
       && crashResponse.stdout === 'before\n'
-      && crashResponse.stderr.includes('boom'),
+      && crashResponse.stderr.includes('boom')
+      && crashCheckResponse.status === 'runtime-error'
+      && misspelledResponse.diagnostics[0]?.message.startsWith("'Console' does not contain"),
   };
   const outputCapResponse = await runRequest(
     'output-cap',
@@ -185,6 +214,35 @@ try {
       && diagnosticResponse.diagnostics.some(diagnostic => diagnostic.id === 'CS0103'
         && diagnostic.line === 3
         && diagnostic.column === diagnosticColumn),
+  };
+  const energyTests = [
+    { name: 'output', expectedStdout: 'NORMAL\n' },
+    { name: 'low', expectedStdout: 'ECO\n', replace: [{ from: 'int energy = 60;', to: 'int energy = 10;' }] },
+    { name: 'high', expectedStdout: 'BOOST\n', replace: [{ from: 'int energy = 60;', to: 'int energy = 95;' }] },
+  ];
+  const energySource = 'int energy = 60;\nif (energy < 20) Console.WriteLine("ECO");\nelse if (energy >= 80) Console.WriteLine("BOOST");\nelse Console.WriteLine("NORMAL");';
+  const checkEnergy = (variant, source, tests = energyTests) => runCheck('test-inputs', source, tests, variant);
+  const solved = [];
+  for (const count of [1, 2, 3]) solved.push(await checkEnergy('solved-' + count, energySource, energyTests.slice(0, count)));
+  const constant = await checkEnergy('constant', 'int energy = 60;\nConsole.WriteLine("NORMAL");');
+  const changed = await checkEnergy('changed', energySource.replace('60', '61'));
+  const broken = await checkEnergy('broken', 'int energy = 60;\nConsole.WriteLine(mode);');
+  const crashing = await checkEnergy('crashing', 'int energy = 60;\nint[] modes = new int[energy - 20];\nConsole.WriteLine("NORMAL");');
+  window.__rdlearnReport.testInputs = {
+    durationsMs: solved.map((response) => response.durationMs),
+    constant, changed, broken, crashing,
+    passed: solved.every((response, index) => response.status === 'passed' && response.tests.length === index + 1 && response.stdout === 'NORMAL\n')
+      && constant.status === 'failed-tests'
+      && constant.tests.length === 2
+      && constant.tests[1].input === 'int energy = 10;'
+      && constant.tests[1].actual === 'NORMAL\n'
+      && changed.status === 'input-changed'
+      && changed.changedInput === 'int energy = 60;'
+      && broken.status === 'compile-error'
+      && broken.diagnostics[0]?.line === 2
+      && broken.tests.length === 0
+      && crashing.status === 'runtime-error'
+      && crashing.tests[1]?.input === 'int energy = 10;',
   };
   window.__rdlearnReport.outputCap = {
     status: outputCapResponse.status,

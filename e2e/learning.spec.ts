@@ -105,6 +105,9 @@ test("learner completes the first C# exercise in the browser runtime", async ({
   await expect(page.locator(".stdout")).toHaveText("READY");
   await expect(page.getByText("Попыток: 1")).toBeVisible();
   await expect(page.getByText("XP за задачу: 10")).toBeVisible();
+
+  await page.getByRole("link", { name: "Следующее задание: Журнал" }).click();
+  await expect(page.getByRole("heading", { name: "Журнал" })).toBeVisible();
 });
 
 test("deep links open directly and survive reload", async ({ page }) => {
@@ -271,7 +274,7 @@ test("runner startup failure offers a retry that restores the runtime", async ({
   await page.evaluate((origin) => {
     const frame = document.querySelector("iframe.runner-frame");
     const event = new MessageEvent("message", {
-      data: { channel: "rdlearn-runner-v1", type: "startup-failure" },
+      data: { channel: "rdlearn-runner-v2", type: "startup-failure" },
       origin,
     });
     Object.defineProperty(event, "source", { value: frame?.contentWindow });
@@ -418,7 +421,7 @@ test("runner ignores parent messages carrying a third-party origin", async ({
   await runnerFrame.waitForLoadState();
   await runnerFrame.evaluate(() => {
     const message = new MessageEvent("message", {
-      data: { channel: "rdlearn-runner-v1", type: "hello" },
+      data: { channel: "rdlearn-runner-v2", type: "hello" },
       origin: "http://127.0.0.1:5175",
     });
     Object.defineProperty(message, "source", { value: window.parent });
@@ -451,4 +454,228 @@ test("playground runs the starter and the learner's own program", async ({
   );
   await runButton.click();
   await expect(page.locator(".stdout")).toHaveText("Сумма: 42");
+});
+
+test("lesson example runs, can be edited, and quiz explains the answer", async ({
+  browser,
+}) => {
+  // A Russian browser must still print decimals the way the lesson shows them.
+  const context = await browser.newContext({ locale: "ru-RU" });
+  const page = await context.newPage();
+  await page.goto("http://127.0.0.1:5173/learn/csharp-basic/cs-lesson-003");
+  await expect(page.locator("iframe.runner-frame")).toHaveCount(0);
+
+  const example = page.locator(".lesson-example").first();
+  await example.getByRole("button", { name: /Запустить/ }).click();
+  await expect(example.locator(".lesson-example-output")).toHaveText(
+    "A7\n80\n2.5\nTrue",
+    { timeout: 180_000 },
+  );
+
+  await example.getByRole("button", { name: "Изменить" }).click();
+  await example.getByRole("textbox").fill("Console.WriteLine(1.5 + 1);");
+  await example.getByRole("button", { name: /Запустить/ }).click();
+  await expect(example.locator(".lesson-example-output")).toHaveText("2.5");
+
+  await example.getByRole("textbox").fill('Console.WriteLine(int.Parse("12a"));');
+  await example.getByRole("button", { name: /Запустить/ }).click();
+  await expect(
+    example.getByText("Текст не получилось превратить в число."),
+  ).toBeVisible();
+  await expect(example.locator(".program-error pre")).toBeHidden();
+  await example.getByText("Техническое сообщение").click();
+  await expect(example.locator(".program-error pre")).toContainText(
+    "FormatException",
+  );
+
+  const quiz = page.locator(".lesson-quiz");
+  await quiz.getByRole("button", { name: "double" }).click();
+  await expect(quiz.getByText(/Не совсем/)).toBeVisible();
+  await quiz.getByRole("button", { name: "string" }).click();
+  await expect(quiz.getByText(/Верно/)).toBeVisible();
+  await context.close();
+});
+
+test("a constant answer fails with other data and a changed data line is explained", async ({
+  page,
+}) => {
+  const dataLine = "int energy = 95;";
+  await page.route("**/api/v1/exercises/cs-ex-012", async (route) => {
+    const response = await route.fetch();
+    const exercise = await response.json();
+    exercise.tests.push({
+      id: "low",
+      replace: [{ from: dataLine, to: "int energy = 10;" }],
+      expectedStdout: "ECO\n",
+    });
+    await route.fulfill({ response, json: exercise });
+  });
+  await page.goto("/practice/cs-ex-012");
+  const checkButton = page.getByRole("button", { name: /Проверить/ });
+  await expect(checkButton).toBeEnabled({ timeout: 180_000 });
+  await expect(page.locator(".task-copy")).toContainText(dataLine);
+
+  const isMac = await page.evaluate(() => navigator.userAgent.includes("Macintosh"));
+  const check = async (source: string) => {
+    await page.locator(".monaco-editor .view-lines").click();
+    await page.keyboard.press(isMac ? "Meta+A" : "Control+A");
+    await page.keyboard.insertText(source);
+    await checkButton.click();
+  };
+  const output = page.locator("#practice-output");
+
+  await check(dataLine + ' Console.WriteLine("BOOST");');
+  await expect(output.locator(".result-state")).toHaveText("ЕСТЬ РАСХОЖДЕНИЯ");
+  await expect(output.locator(".case-result")).toContainText("int energy = 10;");
+  await expect(output.locator(".case-kind")).toHaveText("Дополнительный тест: другие данные");
+  await expect(page.locator(".exercise-card")).toContainText("1/2");
+
+  await check('int energy = 96; Console.WriteLine("BOOST");');
+  await expect(output.locator(".result-state")).toHaveText("ВЕРНИ ИСХОДНЫЕ ДАННЫЕ");
+  await expect(output).toContainText(dataLine);
+  await expect(page.locator(".exercise-card")).toContainText("Попыток: 1");
+
+  await check(dataLine + ' Console.WriteLine(energy < 20 ? "ECO" : "BOOST");');
+  await expect(output.locator(".task-passed")).toBeVisible();
+  await expect(page.locator(".exercise-card")).toContainText("2/2");
+
+  await check(dataLine + ' Console.WriteLine("ECO");');
+  await expect(output.locator(".case-kind")).toHaveText("Основной тест: твой код как есть");
+  await expect(output).toContainText("Дополнительные тесты не запускались");
+});
+
+async function runInPlayground(page: Page, source: string) {
+  await page.locator(".monaco-editor .view-lines").click();
+  const isMac = await page.evaluate(() => navigator.userAgent.includes("Macintosh"));
+  await page.keyboard.press(isMac ? "Meta+A" : "Control+A");
+  await page.keyboard.insertText(source);
+  const runButton = page.getByRole("button", { name: /Запустить/ });
+  await expect(runButton).toBeEnabled({ timeout: 180_000 });
+  await runButton.click();
+}
+
+test("runner works again after endless recursion and endless output", async ({
+  page,
+}) => {
+  await page.goto("/playground");
+  const output = page.locator("#practice-output");
+
+  await runInPlayground(page, "void Again() { Again(); } Again();");
+  await expect(output).toContainText("Программа остановила среду C#");
+  await runInPlayground(page, 'Console.WriteLine("alive 1");');
+  await expect(output.locator(".stdout")).toHaveText("alive 1");
+
+  await runInPlayground(page, "while (true) { Console.WriteLine(1); }");
+  await expect(output).toContainText("Программа вывела слишком много текста");
+  await runInPlayground(page, 'Console.WriteLine("alive 2");');
+  await expect(output.locator(".stdout")).toHaveText("alive 2");
+});
+
+test("stopped and timed out checks do not complete the exercise", async ({
+  browserName,
+  page,
+}) => {
+  await page.goto("/practice/cs-ex-001");
+  const checkButton = page.getByRole("button", { name: /Проверить/ });
+  const state = page.locator("#practice-output .result-state");
+  const saved = () =>
+    page.evaluate(async () => {
+      const database = await new Promise<IDBDatabase>((resolve, reject) => {
+        const opening = indexedDB.open("rdlearn-progress");
+        opening.onsuccess = () => resolve(opening.result);
+        opening.onerror = () => reject(opening.error);
+      });
+      const read = (store: string) =>
+        new Promise<Record<string, unknown>[]>((resolve, reject) => {
+          const reading = database.transaction(store).objectStore(store).getAll();
+          reading.onsuccess = () => resolve(reading.result);
+          reading.onerror = () => reject(reading.error);
+        });
+      const result = {
+        attempts: (await read("exerciseAttempts")).map(({ status }) => status),
+        completed: (await read("exerciseProgress")).filter(
+          ({ completedAt }) => completedAt,
+        ).length,
+        events: (await read("achievementEvents")).filter(
+          ({ type }) => type === "exercise-completed",
+        ).length,
+      };
+      database.close();
+      return result;
+    });
+  await expect(checkButton).toBeEnabled({ timeout: 180_000 });
+  await page.locator(".monaco-editor .view-lines").click();
+  const isMac = await page.evaluate(() => navigator.userAgent.includes("Macintosh"));
+  await page.keyboard.press(isMac ? "Meta+A" : "Control+A");
+  await page.keyboard.insertText('Console.WriteLine("READY"); while (true) { }');
+
+  await checkButton.click();
+  await page.getByRole("button", { name: /Остановить/ }).click();
+  await expect(state).toHaveText("ОСТАНОВЛЕНО");
+  expect(await saved()).toEqual({ attempts: [], completed: 0, events: 0 });
+  await expect(checkButton).toBeEnabled({ timeout: 180_000 });
+
+  // The timeout takes 30 real seconds and does not depend on the browser.
+  if (browserName !== "chromium") return;
+  await checkButton.click();
+  await expect(state).toHaveText("ТАЙМ-АУТ", { timeout: 45_000 });
+  await expect.poll(saved).toEqual({ attempts: ["timeout"], completed: 0, events: 0 });
+  await expect(checkButton).toBeEnabled({ timeout: 180_000 });
+});
+
+test("a runner with another protocol version is reported instead of loading forever", async ({
+  page,
+}) => {
+  await page.route("http://127.0.0.1:5174/", (route) =>
+    route.fulfill({
+      contentType: "text/html",
+      body: `<script>onmessage = () => parent.postMessage({ channel: "rdlearn-runner-v1", type: "ready" }, "*")</script>`,
+    }),
+  );
+  await page.goto("/practice/cs-ex-001");
+  await expect(page.getByText("Не удалось загрузить среду C#.")).toBeVisible({
+    timeout: 30_000,
+  });
+  await expect(page.getByRole("button", { name: /Проверить/ })).toBeDisabled();
+});
+
+test("runner connects even when the iframe load event is lost", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    // Load events of elements reach the document, but never the window.
+    document.addEventListener(
+      "load",
+      (event) => {
+        if (event.target instanceof HTMLIFrameElement) event.stopImmediatePropagation();
+      },
+      { capture: true },
+    );
+  });
+  await page.goto("/practice/cs-ex-001");
+  await expect(page.getByRole("button", { name: /Проверить/ })).toBeEnabled({
+    timeout: 180_000,
+  });
+});
+
+test("fast typing keeps every character in order", async ({ page }) => {
+  await page.goto("/playground");
+  const editor = page.locator(".monaco-editor .view-lines");
+  await expect(page.locator("#runner-stdin")).toBeEnabled();
+  await editor.click();
+  const isMac = await page.evaluate(() => navigator.userAgent.includes("Macintosh"));
+  await page.keyboard.press(isMac ? "Meta+A" : "Control+A");
+  await page.keyboard.insertText("// ");
+  // Without a pause between keys React returns older text while newer keys arrive.
+  const text = "abcdefghijklmnopqrstuvwxyz0123456789".repeat(4);
+  await Promise.all(
+    [...text].map(async (character, index) => {
+      await new Promise((resolve) => setTimeout(resolve, index * 12));
+      await page.keyboard.press(character);
+    }),
+  );
+  await expect(page.locator(".editor-footer")).toContainText(String(text.length + 3), {
+    timeout: 10_000,
+  });
+  await expect(editor).toContainText(text, { timeout: 10_000 });
 });

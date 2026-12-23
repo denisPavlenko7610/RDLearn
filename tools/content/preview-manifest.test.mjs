@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
   generateAssets,
@@ -6,6 +7,16 @@ import {
   generateStaticPages,
   lessonPreviewManifest,
 } from "./preview-manifest.ts";
+
+const courseRoot = new URL("../../content/courses/csharp/basic/", import.meta.url);
+const readCourseFile = (name) =>
+  JSON.parse(readFileSync(new URL(name, courseRoot), "utf8"));
+const authoredLessonIds = readCourseFile("course.json").modules.flatMap(
+  (module) => module.lessonIds,
+);
+const authoredExerciseIds = authoredLessonIds.flatMap(
+  (id) => readCourseFile(`${id}/lesson.json`).exerciseIds,
+);
 
 const pageTemplate =
   '<!doctype html><html><head><title>RDLearn</title><meta name="description" content="Обучение программированию"></head><body><div id="root"></div></body></html>';
@@ -45,19 +56,25 @@ test("publishes small course and exercise indexes separately from route content"
   assert.equal("markdown" in course, false);
   assert.equal("starterCode" in course, false);
   assert.equal("tests" in course, false);
-  assert.match(lesson.markdown, /READY/);
-  assert.equal(exerciseIndex.exercises.length, 2);
+  assert.match(lesson.markdown, /Console\.WriteLine/);
+  assert.equal(
+    exerciseIndex.exercises.length,
+    course.modules.flatMap((module) =>
+      module.lessons.flatMap((item) => item.exercises),
+    ).length,
+  );
 
   for (const exercise of exerciseIndex.exercises) {
     const content = parseAsset(assets, `content/exercises/${exercise.id}.json`);
     assert.equal(exercise.revision, content.revision);
-    assert.equal(content.module.id, course.modules[0].id);
+    assert.ok(content.lesson.exercises.some(({ id }) => id === exercise.id));
+    const module = course.modules.find(({ id }) => id === content.module.id);
+    assert.ok(module);
     assert.deepEqual(
       content.module.exercises.map(({ id, revision }) => ({ id, revision })),
-      course.modules[0].lessons[0].exercises.map(({ id, revision }) => ({
-        id,
-        revision,
-      })),
+      module.lessons
+        .flatMap((item) => item.exercises)
+        .map(({ id, revision }) => ({ id, revision })),
     );
     assert.ok(content.statement);
     assert.ok(content.starterCode);
@@ -73,7 +90,7 @@ test("publishes a searchable text-and-tags index without embedding exercise code
   );
 
   assert.equal(searchIndex.schemaVersion, 1);
-  assert.equal(searchIndex.items.length, 4);
+  assert.equal(items.size, searchIndex.items.length);
   assert.equal(items.get("course:csharp-basic").title, "C# с нуля");
   assert.equal(items.get("course:csharp-basic").url, "/learn/csharp-basic");
 
@@ -92,8 +109,49 @@ test("publishes a searchable text-and-tags index without embedding exercise code
   const serializedIndex = JSON.stringify(searchIndex);
   assert.doesNotMatch(
     serializedIndex,
-    /starterCode|solution|Console\.WriteLine\("READY"\)/,
+    /starterCode|solution|- \[x\]/,
   );
+});
+
+test("publishes drafts for authors only", () => {
+  const lessonIds = (assets) =>
+    parseAsset(assets, "content/courses/csharp-basic.json").modules.flatMap(
+      (module) => module.lessons.map(({ id }) => id),
+    );
+  const statusOf = (assets, id) =>
+    parseAsset(assets, `content/lessons/csharp-basic/${id}.json`).status;
+
+  const published = generateAssets();
+  for (const id of lessonIds(published)) {
+    assert.notEqual(statusOf(published, id), "draft");
+  }
+  const preview = generateAssets({ includeDrafts: true });
+  assert.deepEqual(lessonIds(preview), authoredLessonIds);
+  assert.equal(
+    parseAsset(preview, "content/exercises.json").exercises.length,
+    authoredExerciseIds.length,
+  );
+});
+
+test("links lessons and exercises into one route through the course", () => {
+  const assets = generateAssets({ includeDrafts: true });
+  const visited = [];
+  let next = { href: "/practice/cs-ex-001" };
+  while (next.href.startsWith("/practice/")) {
+    const id = next.href.slice("/practice/".length);
+    visited.push(id);
+    next = parseAsset(assets, `content/exercises/${id}.json`).next;
+    if (next.kind === "lesson") {
+      const lesson = parseAsset(
+        assets,
+        `content/lessons${next.href.slice("/learn".length)}.json`,
+      );
+      assert.equal(lesson.title, next.title);
+      next = { href: "/practice/" + lesson.exercises[0].id };
+    }
+  }
+  assert.deepEqual(visited, authoredExerciseIds);
+  assert.equal(next.kind, "course");
 });
 
 test("pre-renders educational text for published course, lesson, and exercise routes", () => {

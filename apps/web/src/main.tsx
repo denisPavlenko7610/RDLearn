@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client';
 import resolveRoute from './App';
 import {AppRouter} from './AppRouter';
 import {ProgressDatabase} from './infrastructure/progress/database';
+import {openProgressDatabase} from './infrastructure/progress/open-database';
 import {ProgressProvider} from './progress-provider';
 import {applyTheme, readTheme} from './theme';
 import './index.css';
@@ -14,6 +15,7 @@ if (!root) throw new Error('RDLearn root element is missing.');
 applyTheme(readTheme());
 
 const progressDatabase = new ProgressDatabase();
+openProgressDatabase(progressDatabase);
 
 ReactDOM.createRoot(root).render(
     <React.StrictMode>

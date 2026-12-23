@@ -2,23 +2,23 @@
   "schemaVersion": 1,
   "id": "cs-ex-012",
   "locale": "ru",
-  "revision": 2,
+  "revision": 3,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Режим",
-  "statement": "Для lowEnergy = 12 и thresholdEnergy = 20 выведи ECO, если значение строго меньше 20, иначе NORMAL. Выведи по одной строке для каждого значения.",
-  "starterCode": "int lowEnergy = 12;\nint thresholdEnergy = 20;",
+  "title": "Режим станции",
+  "statement": "У станции три режима: `ECO` при энергии меньше 20, `BOOST` при 80 и больше, а между ними `NORMAL`. Программа выбирает режим для `energy = 95`, но ошибается. Разберись почему и исправь.",
+  "starterCode": "int energy = 95;\n\nif (energy < 20)\n{\n    Console.WriteLine(\"ECO\");\n}\nelse if (energy >= 20)\n{\n    Console.WriteLine(\"NORMAL\");\n}\nelse if (energy >= 80)\n{\n    Console.WriteLine(\"BOOST\");\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "ECO\nNORMAL\n"
+      "expectedStdout": "BOOST\n"
     }
   ],
   "hints": [
-    "Определи, какая ветка подходит для числа строго меньше 20, а какая — для остальных значений.",
-    "Ровно 20 не меньше 20, поэтому оно должно попасть в ветку else.",
-    "Используй if (value < 20) для ECO, иначе выведи NORMAL."
+    "Пройди цепочку сверху вниз с числом 95. На какой проверке программа остановится?",
+    "Срабатывает только первое подходящее условие, поэтому более строгое должно стоять раньше.",
+    "Проверь `energy >= 80` до `NORMAL`, а для `NORMAL` оставь простой `else`."
   ],
-  "solution": "int lowEnergy = 12;\nint thresholdEnergy = 20;\nif (lowEnergy < 20)\n{\n    Console.WriteLine(\"ECO\");\n}\nelse\n{\n    Console.WriteLine(\"NORMAL\");\n}\nif (thresholdEnergy < 20)\n{\n    Console.WriteLine(\"ECO\");\n}\nelse\n{\n    Console.WriteLine(\"NORMAL\");\n}",
+  "solution": "int energy = 95;\n\nif (energy < 20)\n{\n    Console.WriteLine(\"ECO\");\n}\nelse if (energy >= 80)\n{\n    Console.WriteLine(\"BOOST\");\n}\nelse\n{\n    Console.WriteLine(\"NORMAL\");\n}",
   "difficulty": "easy"
 }
