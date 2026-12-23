@@ -87,24 +87,3 @@ jobs:
       - run: npm run content:verify-wasm
         env:
           RDLEARN_SKIP_WASM_REPORTS: '1'
-
-  # Hosting deploys the production branch, so a commit with a failed check is never published.
-  promote:
-    name: Move production to the checked commit
-    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
-    needs: [web-quality, dotnet, e2e, solutions]
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    concurrency: production
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - run: |
-          if git merge-base --is-ancestor HEAD origin/production 2>/dev/null; then
-            echo "production already contains this commit"
-          else
-            git push origin HEAD:refs/heads/production
-          fi
