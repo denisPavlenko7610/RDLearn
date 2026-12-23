@@ -2,11 +2,14 @@ import {useEffect, useState} from 'react';
 import {Page, PageHeader} from '../components/Page';
 import {messages} from '../locales/index.ts';
 import {editorFontSizes, readEditorFontSize, saveEditorFontSize, type EditorFontSize} from './editor-font-size';
+import {looks} from '../look';
+import {useLook} from '../use-look';
 import {useTheme} from '../use-theme';
 import {readStoryEnabled, saveStoryEnabled} from './story-mode';
 import './settings-page.css';
 
 export function SettingsPage() {
+    const [look, setLook] = useLook();
     const [theme, setTheme] = useTheme();
     const [fontSize, setFontSize] = useState(readEditorFontSize);
     const [storyEnabled, setStoryEnabled] = useState(true);
@@ -32,6 +35,25 @@ export function SettingsPage() {
                 title={messages.settings.title}
                 description={messages.settings.description}
             />
+
+            <section className="card settings-section" aria-labelledby="settings-look-title">
+                <h2 id="settings-look-title">{messages.settings.look}</h2>
+                <div className="settings-options settings-looks">
+                    {looks.map(option => (
+                        <label key={option}>
+                            <span className={'look-preview look-preview-' + option} aria-hidden="true" />
+                            <input
+                                type="radio"
+                                name="look"
+                                value={option}
+                                checked={look === option}
+                                onChange={() => setLook(option)}
+                            />
+                            {messages.settings.looks[option]}
+                        </label>
+                    ))}
+                </div>
+            </section>
 
             <section className="card settings-section" aria-labelledby="settings-theme-title">
                 <h2 id="settings-theme-title">{messages.settings.theme}</h2>

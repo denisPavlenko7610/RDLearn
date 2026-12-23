@@ -25,6 +25,10 @@ test('Footer is omitted when no link is filled', () => {
 
 test('configured links point only to existing routes or HTTPS addresses', () => {
     for (const {label, href} of siteLinks) {
-        assert.ok(['', '/learn', '/practice'].includes(href) || href.startsWith('https://'), `${label}: ${href}`);
+        assert.ok(
+            ['', '/learn', '/practice', '/projects', '/about', '/privacy', '/licenses'].includes(href) ||
+                href.startsWith('https://'),
+            `${label}: ${href}`,
+        );
     }
 });

@@ -101,7 +101,8 @@ exercises.MapGet(
 );
 
 // These pages have no generated HTML of their own.
-foreach (var clientRoute in new[] { "/playground", "/progress", "/bookmarks", "/settings" })
+foreach (var clientRoute in new[]
+	{ "/playground", "/progress", "/bookmarks", "/settings", "/projects", "/about", "/privacy", "/licenses" })
 {
 	app.MapFallbackToFile(clientRoute, "index.html");
 }

@@ -51,6 +51,7 @@ export function CoursePage({course}: {course: CoursePackage}) {
             crumbs={[{label: messages.course.courseCatalog, href: '/learn'}, {label: course.title}]}
         >
             <PageHeader
+                character="ren"
                 eyebrow={course.availability === 'preview' ? messages.course.preview : undefined}
                 title={course.title}
                 description={course.description}

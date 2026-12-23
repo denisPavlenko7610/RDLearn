@@ -2,6 +2,7 @@ import {Fragment, useEffect, type ReactNode} from 'react';
 import {messages} from '../locales/index.ts';
 import {toggleTheme} from '../theme';
 import {useTheme} from '../use-theme';
+import {CharacterArt, type CharacterName} from './CharacterArt';
 import {Icon, type IconName} from './Icon';
 
 export interface Crumb {
@@ -75,17 +76,20 @@ export interface PageHeaderProps {
     title: string;
     description?: ReactNode;
     actions?: ReactNode;
+    /** Story character shown beside the title in the anime looks. */
+    character?: CharacterName;
 }
 
-export function PageHeader({eyebrow, title, description, actions}: PageHeaderProps) {
+export function PageHeader({eyebrow, title, description, actions, character}: PageHeaderProps) {
     return (
         <header className="page-header">
-            <div>
+            <div className="page-header-copy">
                 {eyebrow && <p className="page-eyebrow">{eyebrow}</p>}
                 <h1>{title}</h1>
                 {description && <p className="page-lead">{description}</p>}
             </div>
             {actions && <div className="page-header-actions">{actions}</div>}
+            {character && <CharacterArt name={character} />}
         </header>
     );
 }

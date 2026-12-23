@@ -24,7 +24,11 @@ export function CourseCatalog({courses}: {courses: CoursePreview[]}) {
 
     return (
         <Page className="course-catalog" crumbs={[{label: messages.courseCatalog.title}]}>
-            <PageHeader title={messages.courseCatalog.title} description={messages.courseCatalog.description} />
+            <PageHeader
+                title={messages.courseCatalog.title}
+                description={messages.courseCatalog.description}
+                character="mira"
+            />
             <div className="catalog-filters">
                 <label>
                     {messages.courseCatalog.search}

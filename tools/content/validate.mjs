@@ -2,6 +2,7 @@ import { readFile, readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
 import Ajv from 'ajv';
 import { findExerciseProblems } from './exercise-tests.mjs';
+import { createIdRegistry } from './id-registry.mjs';
 import { findLessonProblems } from './lesson-blocks.mjs';
 
 const root = process.cwd();
@@ -109,8 +110,15 @@ const exerciseById = new Map();
 const lessonSlugs = new Set();
 const articleById = new Map();
 const articleSlugs = new Set();
+const idRegistry = createIdRegistry();
+function registerId(kind, id, file) {
+  const problem = idRegistry.register(kind, id, path.relative(root, file).replaceAll(path.sep, '/'));
+  if (problem) errors.push(problem);
+}
+const courseFile = path.join(contentRoot, 'course.json');
+registerId('course', course.id, courseFile);
 for (const lesson of lessons) {
-  if (lessonById.has(lesson.value.id)) errors.push(`duplicate lesson id: ${lesson.value.id}`);
+  registerId('lesson', lesson.value.id, lesson.file);
   lessonById.set(lesson.value.id, lesson);
   const slugKey = `${lesson.value.locale}:${lesson.value.slug}`;
   if (lessonSlugs.has(slugKey)) errors.push(`duplicate lesson slug: ${slugKey}`);
@@ -122,7 +130,7 @@ for (const lesson of lessons) {
   if (lesson.value.courseId !== course.id) errors.push(`${lesson.value.id} references unknown course ${lesson.value.courseId}`);
 }
 for (const article of articles) {
-  if (articleById.has(article.value.id)) errors.push(`duplicate article id: ${article.value.id}`);
+  registerId('article', article.value.id, article.file);
   articleById.set(article.value.id, article);
   const slugKey = `${article.value.locale}:${article.value.slug}`;
   if (articleSlugs.has(slugKey)) errors.push(`duplicate article slug: ${slugKey}`);
@@ -145,15 +153,13 @@ for (const article of articles) {
   }
 }
 for (const exercise of exercises) {
-  if (exerciseById.has(exercise.value.id)) errors.push(`duplicate exercise id: ${exercise.value.id}`);
+  registerId('exercise', exercise.value.id, exercise.file);
   exerciseById.set(exercise.value.id, exercise);
 }
 
 const listedLessonIds = [];
-const moduleById = new Map();
 for (const module of course.modules) {
-  if (moduleById.has(module.id)) errors.push(`duplicate module id: ${module.id}`);
-  moduleById.set(module.id, module);
+  registerId('module', module.id, courseFile);
   for (const id of module.lessonIds) {
     listedLessonIds.push(id);
     const lesson = lessonById.get(id);
@@ -175,10 +181,8 @@ for (const exercise of exercises) {
   const owners = lessons.filter((lesson) => lesson.value.exerciseIds.includes(exercise.value.id));
   if (owners.length !== 1) errors.push(`${exercise.value.id} must belong to exactly one lesson (found ${owners.length})`);
 }
-const trackById = new Map();
 for (const track of tracks) {
-  if (trackById.has(track.value.id)) errors.push(`duplicate track id: ${track.value.id}`);
-  trackById.set(track.value.id, track);
+  registerId('track', track.value.id, track.file);
   for (const courseId of track.value.courseIds) {
     if (courseId !== course.id) errors.push(`track ${track.value.id} references unknown course ${courseId}`);
   }

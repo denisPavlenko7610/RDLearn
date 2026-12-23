@@ -35,6 +35,10 @@ const routes = [
   "/progress",
   "/bookmarks",
   "/settings",
+  "/projects",
+  "/about",
+  "/privacy",
+  "/licenses",
   "/unknown-route",
 ];
 const viewports = [360, 768, 1024, 1440, 1920];

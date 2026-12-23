@@ -344,3 +344,16 @@ test('rejects an exercise that is not assigned to a lesson', async () => {
     assert.match(result.stderr, /cs-ex-001 must belong to exactly one lesson \(found 0\)/);
   });
 });
+
+test('rejects an ID shared by two content kinds', async () => {
+  await withCourseFixture(async (fixtureRoot) => {
+    const trackPath = path.join(fixtureRoot, 'content', 'tracks', 'csharp-beginner.json');
+    const track = JSON.parse(await readFile(trackPath, 'utf8'));
+    track.id = 'cs-lesson-001';
+    await writeFile(trackPath, JSON.stringify(track), 'utf8');
+
+    const result = runValidator(fixtureRoot);
+    assert.equal(result.status, 1, result.error?.message ?? result.stdout);
+    assert.match(result.stderr, /duplicate id across kinds: cs-lesson-001 \(lesson in .*lesson\.json, track in content\/tracks\/csharp-beginner\.json\)/);
+  });
+});

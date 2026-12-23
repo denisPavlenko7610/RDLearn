@@ -29,6 +29,7 @@ export function PracticeCatalog({exercises}: {exercises: PreviewExerciseLink[]})
     return (
         <Page className="course-catalog practice-catalog" crumbs={[{label: messages.practiceCatalog.title}]}>
             <PageHeader
+                character="ren"
                 title={messages.practiceCatalog.title}
                 description={messages.practiceCatalog.description}
                 actions={

@@ -29,6 +29,10 @@ public sealed class WebPagesIntegrationTests : IDisposable
 	[InlineData("/bookmarks", "shell")]
 	[InlineData("/settings", "shell")]
 	[InlineData("/settings/", "shell")]
+	[InlineData("/projects", "shell")]
+	[InlineData("/about", "shell")]
+	[InlineData("/privacy", "shell")]
+	[InlineData("/licenses", "shell")]
 	public async Task KnownPage_ReturnsItsHtmlWithoutRedirect(string path, string expected)
 	{
 		using var client = CreateClient();

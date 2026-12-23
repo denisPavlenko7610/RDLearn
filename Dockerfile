@@ -6,6 +6,7 @@ COPY apps/runner/package.json apps/runner/package.json
 RUN npm ci
 
 COPY apps/web/ apps/web/
+COPY NOTICE ./
 COPY content/courses/csharp/basic/ content/courses/csharp/basic/
 COPY content/tracks/ content/tracks/
 COPY content/articles/ content/articles/

@@ -1,5 +1,6 @@
 import {useEffect, useState} from 'react';
 import {useProgressDatabase} from '../progress-provider';
+import {CharacterArt} from '../components/CharacterArt';
 import {Icon} from '../components/Icon';
 import {Page} from '../components/Page';
 import {Button} from '../components/ui';
@@ -75,7 +76,7 @@ export function HomePage({courses}: {courses: CoursePreview[]}) {
             documentTitle={messages.app.documentTitle}
         >
             <section className="home-hero" aria-labelledby="home-title">
-                <div>
+                <div className="home-hero-copy">
                     <p className="page-eyebrow">{messages.home.eyebrow}</p>
                     <h1 id="home-title">{messages.home.title}</h1>
                     <p className="home-intro">{messages.home.intro}</p>
@@ -89,6 +90,7 @@ export function HomePage({courses}: {courses: CoursePreview[]}) {
                         </a>
                     </div>
                 </div>
+                <CharacterArt name="mira" />
                 <section className="card home-continue" aria-labelledby="continue-title">
                     <h2 id="continue-title">{messages.home.continueLearning}</h2>
                     {continueState.status === 'loading' ? (

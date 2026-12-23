@@ -25,6 +25,12 @@ const ProgressPage = lazy(() => import('./learning/ProgressPage').then(m => ({de
 const BookmarksPage = lazy(() => import('./learning/BookmarksPage').then(m => ({default: m.BookmarksPage})));
 const SettingsPage = lazy(() => import('./learning/SettingsPage').then(m => ({default: m.SettingsPage})));
 
+const ProjectsPage = lazy(() => import('./learning/ProjectsPage').then(m => ({default: m.ProjectsPage})));
+
+const AboutPage = lazy(() => import('./learning/InfoPages').then(m => ({default: m.AboutPage})));
+const PrivacyPage = lazy(() => import('./learning/InfoPages').then(m => ({default: m.PrivacyPage})));
+const LicensesPage = lazy(() => import('./learning/InfoPages').then(m => ({default: m.LicensesPage})));
+
 function withSuspense(node: React.ReactNode) {
     const fallback = (
         <Page>
@@ -49,6 +55,10 @@ export default function resolveRoute(path: string) {
     if (path === '/progress') return withSuspense(<ProgressPage />);
     if (path === '/bookmarks') return withSuspense(<BookmarksPage />);
     if (path === '/settings') return withSuspense(<SettingsPage />);
+    if (path === '/projects') return withSuspense(<ProjectsPage />);
+    if (path === '/about') return withSuspense(<AboutPage />);
+    if (path === '/privacy') return withSuspense(<PrivacyPage />);
+    if (path === '/licenses') return withSuspense(<LicensesPage />);
     if (path === '/practice') {
         return (
             <ContentRoute<PracticeManifest>
