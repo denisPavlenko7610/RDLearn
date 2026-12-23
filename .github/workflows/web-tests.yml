@@ -29,6 +29,8 @@ jobs:
       - run: npm run build
       - run: npm --workspace apps/web run lint
       - run: npm run verify:static-artifacts
+      # Render builds this image; without this step a broken Dockerfile only shows up as a stale site.
+      - run: docker build --build-arg VITE_RUNNER_ORIGIN=https://runner.example.com .
 
   dotnet:
     name: .NET build and integration tests
