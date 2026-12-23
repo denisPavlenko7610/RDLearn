@@ -490,7 +490,7 @@ Runner использует урезанную библиотеку .NET. Код
 ### CF-2261, CF-2262 · CI
 
 Сначала отдельным изменением `npm --workspace apps/web run format`. Затем в `.github/workflows/web-tests.yml`: `format:check`, и остальное из CF-2261.
-Проверка решений (CF-2262) уже добавлена job `solutions`; осталось увидеть её зелёной на GitHub.
+CF-2262 выполнена: job `solutions` зелёный на GitHub.
 
 ### CF-2264 · M · E2E главного пути
 
