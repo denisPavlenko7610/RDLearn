@@ -1,8 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import 'fake-indexeddb/auto';
-import {ProgressDatabase} from '../src/infrastructure/progress/database.ts';
-import {mergeProgressImport, mergeProgressRecords} from '../src/infrastructure/progress/progress-import-merge.ts';
+import {mergeProgressRecords} from '../src/infrastructure/progress/progress-import-merge.ts';
 
 function emptyRecords() {
     return {
@@ -15,10 +13,6 @@ function emptyRecords() {
         achievementEvents: [],
         metadata: [],
     };
-}
-
-function progressExport(records) {
-    return {schemaVersion: 1, exportedAt: '2026-12-20T12:00:00.000Z', records};
 }
 
 test('merges stores without losing completions or duplicating XP and preserves draft conflict choice', () => {
@@ -119,40 +113,4 @@ test('merges stores without losing completions or duplicating XP and preserves d
         keepLocal.achievementEvents.reduce((total, event) => total + (event.xp ?? 0), 0),
         30,
     );
-});
-
-test('applies the merge atomically and reports XP recalculated from unique events', async t => {
-    const database = new ProgressDatabase(`rdlearn-merge-test-${crypto.randomUUID()}`);
-    t.after(() => database.delete());
-    await database.lessonProgress.add({lessonId: 'local-lesson', contentRevision: 1, lastOpenedAt: 10});
-
-    const imported = emptyRecords();
-    imported.lessonProgress = [{lessonId: 'file-lesson', contentRevision: 1, lastOpenedAt: 20}];
-    imported.achievementEvents = [{type: 'exercise-completed', objectId: 'exercise-1', occurredAt: 30, xp: 20}];
-    const result = await mergeProgressImport(database, progressExport(imported), 'keep-local');
-
-    assert.equal(result.totalXp, 20);
-    assert.deepEqual((await database.lessonProgress.toArray()).map(record => record.lessonId).sort(), [
-        'file-lesson',
-        'local-lesson',
-    ]);
-    assert.equal(await database.achievementEvents.count(), 1);
-});
-
-test('rolls back all stores when a merge write fails', async t => {
-    const database = new ProgressDatabase(`rdlearn-merge-rollback-${crypto.randomUUID()}`);
-    t.after(() => database.delete());
-    await database.lessonProgress.add({lessonId: 'local-lesson', contentRevision: 1, lastOpenedAt: 10});
-    database.bookmarks.hook('creating', () => {
-        throw new Error('Storage unavailable');
-    });
-    const imported = emptyRecords();
-    imported.lessonProgress = [{lessonId: 'file-lesson', contentRevision: 1, lastOpenedAt: 20}];
-    imported.bookmarks = [{targetType: 'lesson', targetId: 'file-lesson', createdAt: 30}];
-
-    await assert.rejects(mergeProgressImport(database, progressExport(imported), 'keep-local'), /Storage unavailable/);
-    assert.deepEqual(await database.lessonProgress.toArray(), [
-        {lessonId: 'local-lesson', contentRevision: 1, lastOpenedAt: 10},
-    ]);
-    assert.equal(await database.bookmarks.count(), 0);
 });

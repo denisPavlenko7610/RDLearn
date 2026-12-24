@@ -38,7 +38,7 @@ test('cancelled reset leaves all progress stores unchanged', async t => {
     });
 
     assert.equal(reset, false);
-    assert.match(confirmationMessage, /резервн/i);
+    assert.match(confirmationMessage, /нельзя отменить/);
     assert.deepEqual(
         await Promise.all([
             database.lessonProgress.count(),

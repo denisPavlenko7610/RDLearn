@@ -64,9 +64,6 @@ function AccountDetails({account, state}: {account: CloudAccount; state: Account
     return (
         <>
             <p role={state.error ? 'alert' : 'status'}>{describeState(state)}</p>
-            <Button disabled={busy} onClick={() => void account.sync()}>
-                {text.saveNow}
-            </Button>
             <Button disabled={busy} onClick={() => void account.signOut()}>
                 {text.signOut}
             </Button>

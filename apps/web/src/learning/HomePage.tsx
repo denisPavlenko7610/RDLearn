@@ -9,8 +9,6 @@ import {messages} from '../locales/index.ts';
 import {resetProgress} from '../infrastructure/progress/progress-reset';
 import type {CoursePackage, CoursePreview} from './preview-content';
 import {findContinueLearningDestination, type ContinueLearningDestination} from './home-page-model';
-import {ProgressExportButton} from './ProgressExportButton';
-import {ProgressImportControl} from './ProgressImportControl';
 import './home-page.css';
 
 type ContinueState =
@@ -186,12 +184,10 @@ export function HomePage({courses}: {courses: CoursePreview[]}) {
             </section>
 
             <section className="card home-data" aria-labelledby="home-data-title">
-                <h2 id="home-data-title">{messages.home.backupTitle}</h2>
+                <h2 id="home-data-title">{messages.home.dataTitle}</h2>
                 <p>
-                    {messages.home.localNote} {messages.home.backupDescription}
+                    {messages.home.localNote} {messages.home.cloudNote}
                 </p>
-                <ProgressExportButton />
-                <ProgressImportControl />
                 <div className="home-progress-reset">
                     <p>{messages.home.resetDescription}</p>
                     <Button

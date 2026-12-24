@@ -2,8 +2,7 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import 'fake-indexeddb/auto';
 import {ProgressDatabase} from '../src/infrastructure/progress/database.ts';
-import {createProgressExport} from '../src/infrastructure/progress/progress-export.ts';
-import {mergeProgressImport} from '../src/infrastructure/progress/progress-import-merge.ts';
+import {mergeProgressRecords} from '../src/infrastructure/progress/progress-import-merge.ts';
 import {saveLessonCheck} from '../src/learning/lesson-progress.ts';
 
 const lesson = {
@@ -61,6 +60,12 @@ test('awards the module with its last lesson and merging the same copy adds noth
     assert.deepEqual((await check(database, 'c', otherLesson)).awarded, {exercise: 10, lesson: 5, module: 50});
     assert.equal(await totalXp(database), 90);
 
-    const copy = await createProgressExport(database);
-    assert.deepEqual(await mergeProgressImport(database, copy, 'keep-local'), {totalXp: 90});
+    const records = Object.fromEntries(
+        await Promise.all(database.tables.map(async table => [table.name, await table.toArray()])),
+    );
+    const merged = mergeProgressRecords(records, structuredClone(records), 'keep-local');
+    assert.equal(
+        merged.achievementEvents.reduce((total, event) => total + (event.xp ?? 0), 0),
+        90,
+    );
 });

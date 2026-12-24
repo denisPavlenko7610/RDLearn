@@ -117,7 +117,7 @@ export function ProgressPage() {
                     </section>
 
                     <p className="progress-page-note">
-                        {messages.progress.backupNote} <a href="/">{messages.progress.homePage}</a>.
+                        {messages.progress.dataNote} <a href="/">{messages.progress.homePage}</a>.
                     </p>
                 </>
             )}

@@ -42,9 +42,16 @@ interface SavedAccount {
 type AccountStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
 const storageKey = 'rdlearn.cloud-account';
-/** At most one save a minute keeps the free quota sufficient. */
-const saveIntervalMs = 60_000;
-const saveDelayMs = 3_000;
+const defaultDelays = {
+    /** Collects the changes made together. A finished exercise is saved after this delay. */
+    save: 3_000,
+    /** Other changes are saved at most once a minute, which keeps the free quota sufficient. */
+    interval: 60_000,
+    /** The free quota returns once a day, so frequent attempts would not help. */
+    quotaRetry: 15 * 60_000,
+};
+/** These failures pass by themselves; the others need the learner or a new version of the site. */
+const temporaryErrors: readonly AccountErrorKind[] = ['conflict', 'offline', 'quota', 'unknown'];
 const refreshIntervalMs = 5 * 60_000;
 
 function readSaved(storage: AccountStorage | undefined): SavedAccount | null {
@@ -82,8 +89,17 @@ export class CloudAccount {
     private timer: ReturnType<typeof setTimeout> | undefined;
     private lastAttemptAt = 0;
     private running = false;
+    /** Something was finished since the last save. */
+    private urgent = false;
+    private readonly delays: typeof defaultDelays;
 
-    constructor(database: ProgressDatabase, loadClient: () => Promise<CloudClient>, storage?: AccountStorage) {
+    constructor(
+        database: ProgressDatabase,
+        loadClient: () => Promise<CloudClient>,
+        storage?: AccountStorage,
+        delays = defaultDelays,
+    ) {
+        this.delays = delays;
         this.database = database;
         this.loadClient = loadClient;
         this.storage = storage;
@@ -108,12 +124,15 @@ export class CloudAccount {
     /** Follows changes of the local database until the returned function is called. */
     start(): () => void {
         const markDirty = () => this.markDirty();
+        const markFinished = () => this.markFinished();
         const tables = cloudTables(this.database);
         for (const table of tables) {
             table.hook('creating', markDirty);
             table.hook('updating', markDirty);
             table.hook('deleting', markDirty);
         }
+        // Every finished exercise, lesson and module adds an achievement event.
+        this.database.achievementEvents.hook('creating', markFinished);
         const saveNow = () => {
             if (this.state.dirty) void this.sync();
         };
@@ -134,6 +153,7 @@ export class CloudAccount {
                 table.hook('updating').unsubscribe(markDirty);
                 table.hook('deleting').unsubscribe(markDirty);
             }
+            this.database.achievementEvents.hook('creating').unsubscribe(markFinished);
             if (typeof window !== 'undefined') {
                 window.removeEventListener('online', saveNow);
                 document.removeEventListener('visibilitychange', saveBeforeLeaving);
@@ -213,12 +233,14 @@ export class CloudAccount {
                 localRevision: this.state.localRevision + (localChanged ? 1 : 0),
             });
         } catch (error) {
+            this.urgent = false;
             this.setDirty(true);
             this.update({status: 'idle', error: error instanceof CloudError ? error.kind : 'unknown'});
         } finally {
             this.running = false;
         }
-        if (this.state.dirty && !this.state.error) this.schedule();
+        const {dirty, error} = this.state;
+        if (dirty && (!error || temporaryErrors.includes(error))) this.schedule();
     };
 
     /** Removes the cloud copy but keeps the account; used before erasing the local progress. */
@@ -268,16 +290,29 @@ export class CloudAccount {
         this.schedule();
     }
 
+    private markFinished() {
+        if (!this.saved) return;
+        this.urgent = true;
+        // A save planned for later must not hold back a finished exercise.
+        clearTimeout(this.timer);
+        this.timer = undefined;
+        this.markDirty();
+    }
+
     private schedule() {
         if (this.timer !== undefined || !this.saved) return;
-        const wait = Math.max(saveDelayMs, this.lastAttemptAt + saveIntervalMs - Date.now());
+        const interval = this.state.error === 'quota' ? this.delays.quotaRetry : this.delays.interval;
+        const wait = this.urgent
+            ? this.delays.save
+            : Math.max(this.delays.save, this.lastAttemptAt + interval - Date.now());
         this.timer = setTimeout(() => {
             this.timer = undefined;
-            void this.sync();
+            if (this.state.dirty) void this.sync();
         }, wait);
     }
 
     private setDirty(dirty: boolean) {
+        if (!dirty) this.urgent = false;
         if (!this.saved || this.state.dirty === dirty) return;
         this.remember({...this.saved, dirty});
         this.update({dirty});

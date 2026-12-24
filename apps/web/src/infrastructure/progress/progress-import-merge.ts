@@ -1,12 +1,8 @@
-import type {ProgressDatabase, ProgressExport} from './database';
+import type {ProgressExport} from './database';
 
 type ProgressRecords = ProgressExport['records'];
 
 export type DraftConflictPolicy = 'keep-local' | 'use-file';
-
-export interface ProgressMergeResult {
-    totalXp: number;
-}
 
 function earliest(left: number | undefined, right: number | undefined): number | undefined {
     if (left === undefined) return right;
@@ -158,48 +154,4 @@ export function mergeProgressRecords(
             current => current,
         ),
     };
-}
-
-export async function mergeProgressImport(
-    database: ProgressDatabase,
-    imported: ProgressExport,
-    draftConflictPolicy: DraftConflictPolicy,
-): Promise<ProgressMergeResult> {
-    const tables = [
-        database.lessonProgress,
-        database.exerciseProgress,
-        database.exerciseAttempts,
-        database.drafts,
-        database.bookmarks,
-        database.settings,
-        database.achievementEvents,
-        database.metadata,
-    ];
-
-    return database.transaction('rw', tables, async () => {
-        const local: ProgressRecords = {
-            lessonProgress: await database.lessonProgress.toArray(),
-            exerciseProgress: await database.exerciseProgress.toArray(),
-            exerciseAttempts: await database.exerciseAttempts.toArray(),
-            drafts: await database.drafts.toArray(),
-            bookmarks: await database.bookmarks.toArray(),
-            settings: await database.settings.toArray(),
-            achievementEvents: await database.achievementEvents.toArray(),
-            metadata: await database.metadata.toArray(),
-        };
-        const records = mergeProgressRecords(local, imported.records, draftConflictPolicy);
-
-        await Promise.all([
-            database.lessonProgress.bulkPut(records.lessonProgress),
-            database.exerciseProgress.bulkPut(records.exerciseProgress),
-            database.exerciseAttempts.bulkPut(records.exerciseAttempts),
-            database.drafts.bulkPut(records.drafts),
-            database.bookmarks.bulkPut(records.bookmarks),
-            database.settings.bulkPut(records.settings),
-            database.achievementEvents.bulkPut(records.achievementEvents),
-            database.metadata.bulkPut(records.metadata),
-        ]);
-
-        return {totalXp: records.achievementEvents.reduce((total, event) => total + (event.xp ?? 0), 0)};
-    });
 }

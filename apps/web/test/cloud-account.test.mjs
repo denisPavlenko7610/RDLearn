@@ -20,7 +20,7 @@ function createStorage(entries = {}) {
     };
 }
 
-function setup(context, {user = null, next = alice, storage = createStorage()} = {}) {
+function setup(context, {user = null, next = alice, storage = createStorage(), delays} = {}) {
     const database = new ProgressDatabase(`account-${(databaseNumber += 1)}`);
     const copies = new Map();
     const calls = [];
@@ -61,6 +61,7 @@ function setup(context, {user = null, next = alice, storage = createStorage()} =
             return client;
         },
         storage,
+        delays,
     );
     const stop = account.start();
     context.after(() => {
@@ -119,6 +120,47 @@ test('without a connection changes wait on the device', async context => {
     server.failure = null;
     await account.sync();
     assert.deepEqual([state().status, state().error, state().dirty], ['idle', null, false]);
+});
+
+async function until(condition) {
+    for (const deadline = Date.now() + 5_000; !condition();) {
+        assert.ok(Date.now() < deadline, 'nothing was saved in time');
+        await new Promise(resolve => setTimeout(resolve, 5));
+    }
+}
+
+test('a finished exercise is saved by itself without waiting for the interval', async context => {
+    const delays = {save: 10, interval: 60_000, quotaRetry: 60_000};
+    const {account, database, copies, state} = setup(context, {delays});
+    await account.signIn();
+    await database.lessonProgress.put(lesson('one'));
+    await new Promise(resolve => setTimeout(resolve, 60));
+    assert.equal(state().dirty, true, 'an opened lesson waits for the interval');
+
+    await database.achievementEvents.put({type: 'exercise-completed', objectId: 'a', occurredAt: 1, xp: 10});
+    await until(() => !state().dirty && state().status === 'idle');
+    assert.equal(copies.get('alice').revision, 2);
+});
+
+test('a failed save is repeated by itself, a rejected one is not', async context => {
+    const delays = {save: 10, interval: 20, quotaRetry: 20};
+    const {account, database, server, state} = setup(context, {delays});
+    await account.signIn();
+    for (const failure of ['offline', 'quota', 'conflict', 'unknown']) {
+        server.failure = failure;
+        await database.lessonProgress.put(lesson(failure));
+        await until(() => state().error === failure);
+        server.failure = null;
+        await until(() => !state().dirty && state().status === 'idle');
+        assert.equal(state().error, null);
+    }
+
+    server.failure = 'denied';
+    await database.lessonProgress.put(lesson('denied'));
+    await until(() => state().error === 'denied');
+    server.failure = null;
+    await new Promise(resolve => setTimeout(resolve, 100));
+    assert.deepEqual([state().error, state().dirty], ['denied', true]);
 });
 
 test('signing out keeps local progress, and an ended session is noticed', async context => {
