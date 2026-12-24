@@ -1,0 +1,79 @@
+// Turns apps/web/dist into a site that Cloudflare Pages can serve without ASP.NET (ADR-012).
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = fileURLToPath(new URL("../../", import.meta.url));
+export const webDist = path.join(root, "apps/web/dist");
+export const staticSite = path.join(root, "dist/static-site");
+
+/** Pages without generated HTML of their own; must match the list in Program.cs. */
+export const clientRoutes = [
+  "/playground",
+  "/progress",
+  "/bookmarks",
+  "/settings",
+  "/projects",
+  "/about",
+  "/privacy",
+  "/licenses",
+];
+
+/** The same content paths as in ASP.NET, answered with the prebuilt JSON. */
+const redirects = `/api/v1/courses /content/courses.json 200
+/api/v1/exercises /content/exercises.json 200
+/api/v1/courses/:id /content/courses/:id.json 200
+/api/v1/lessons/:course/:lesson /content/lessons/:course/:lesson.json 200
+/api/v1/exercises/:id /content/exercises/:id.json 200
+`;
+
+const plainNotFound = "<!doctype html><title>404</title><p>Not found</p>\n";
+
+export function buildStaticSite(source = webDist, target = staticSite) {
+  const shellPath = path.join(source, "index.html");
+  if (!existsSync(shellPath)) {
+    throw new Error("Build apps/web first: its index.html is missing.");
+  }
+  const shell = readFileSync(shellPath, "utf8");
+  rmSync(target, { recursive: true, force: true });
+  cpSync(source, target, { recursive: true });
+
+  // Pages answers /learn with learn.html, but redirects it to /learn/ when only learn/index.html exists.
+  for (const entry of readdirSync(target, {
+    recursive: true,
+    withFileTypes: true,
+  })) {
+    if (!entry.isFile() || entry.name !== "index.html") continue;
+    if (path.resolve(entry.parentPath) === path.resolve(target)) continue;
+    renameSync(
+      path.join(entry.parentPath, entry.name),
+      `${entry.parentPath}.html`,
+    );
+  }
+
+  for (const route of clientRoutes) {
+    writeFileSync(path.join(target, `${route}.html`), shell);
+  }
+
+  // A root 404.html also turns off the Pages fallback that answers unknown paths with 200.
+  writeFileSync(path.join(target, "404.html"), shell);
+  for (const directory of ["api", "assets", "content"]) {
+    mkdirSync(path.join(target, directory), { recursive: true });
+    writeFileSync(path.join(target, directory, "404.html"), plainNotFound);
+  }
+  writeFileSync(path.join(target, "_redirects"), redirects);
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  buildStaticSite();
+  console.log(`Static site: ${path.relative(root, staticSite)}`);
+}

@@ -24,6 +24,34 @@ npm run preview:web
 - Автономный профиль публикует `apps/web/dist` и `apps/runner/dist` на разных origin. При смене origin сайта перенос IndexedDB возможен через экспорт и импорт.
 - В публичном smoke проверь прямые ссылки и assets, CSP обоих origin, MIME `application/wasm`, кэширование, Run/Check/Stop, черновики и прогресс. Для ASP.NET-профиля дополнительно проверь `/api/v1/health` и 404 API; статический профиль не требует API. Запиши версии обоих артефактов, размер и холодный старт. При сбое верни совместимую пару сборок. Храни секреты в настройках CI вне переменных `VITE_*`.
 
+## Статический сайт на Cloudflare Pages
+
+Решение — [ADR-012](ADR-012-static-hosting.md), публичный адрес ещё не переключён. `npm run build:static` собирает `dist/static-site`.
+
+| Настройка | Сайт | Второй runner |
+|---|---|---|
+| Репозиторий и ветка | этот, `master` | этот, `master` |
+| Build command | `npm run build:static` | `npm run build --workspace apps/runner` |
+| Output directory | `dist/static-site` | `apps/runner/dist` |
+| `NODE_VERSION` | `24` | `24` |
+| `VITE_SITE_URL` | адрес сайта | — |
+| `VITE_RUNNER_ORIGIN` | адрес второго runner | — |
+| `VITE_APP_ORIGIN` | — | адрес сайта |
+
+Адреса — без `/` в конце. Нынешний проект `rdlearn-runner` не трогай: он обслуживает сайт на Render.
+
+Проверка на своём компьютере. Переменные обязательны: сверка сравнивает CSP.
+
+```powershell
+$env:VITE_RUNNER_ORIGIN = 'http://127.0.0.1:5174'
+npm run build:static
+dotnet build RDLearn.sln --configuration Release
+npm run verify:static-site
+npm run test:e2e:static
+```
+
+Первый запуск скачивает эмулятор Wrangler через `npx`; вход в Cloudflare не нужен.
+
 ## Публикация и CI
 
 Отдельной ветки для выпуска нет: всё идёт в `master`, хостинги публикуют из неё. CI проверяет те же commit, но Cloudflare Pages его не ждёт,

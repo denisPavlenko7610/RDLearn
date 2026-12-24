@@ -6,9 +6,10 @@
 | Область                   | Куда идти |
 | ------------------------- | --------- |
 | Продукт и границы выпуска | [GDD](01_GDD.md) |
+| Как курс ведёт и поддерживает ученика | [Опыт ученика](02_LEARNING_EXPERIENCE.md) |
 | Задачи и roadmap          | [Tasks](Tasks.md) |
 | Почему и как меняется обучение | [Аудит обучения](LEARNING_AUDIT.md) |
-| Как выполнять задачи (для агента) | [Карточки](AGENT_TASKS.md) · [Уроки 10–20](AGENT_TASKS_LESSONS.md) |
+| Как выполнять задачи (для агента) | [Карточки](AGENT_TASKS.md) · [Уроки 10–20](AGENT_TASKS_LESSONS.md) · [Ведущий курс и история](AGENT_TASKS_JOURNEY.md) · [Посещаемость и доход](AGENT_TASKS_GROWTH.md) |
 | Что осталось до релиза    | [План завершения разработки](COMPLETION_PLAN.md) |
 | Запуск, проверки и релиз  | [README](../README.md) · [Тестирование](16_TESTING.md) · [Публикация](17_DEPLOYMENT.md) · [Качество релиза](28_RELEASE_QUALITY.md) |
 | Интерфейс и данные        | [UI/UX](05_UI_UX.md) · [Тексты](06_SITE_TEXTS.md) · [Прогресс](14_PROGRESSION.md) |
@@ -16,8 +17,8 @@
 | Подготовка контента       | [Схема](13_CONTENT_FORMAT.md) · [Стандарт](18_CONTENT_GUIDELINES.md) · [Форматы заданий](12_EXERCISES.md) · [Пакет C#](21_CONTENT_INTEGRATION.md) |
 | Учебные маршруты          | [Зависимости курсов](88_COURSE_DEPENDENCY_GRAPH.md) · [Маршруты](90_LEARNING_PATHS.md) · [Программы](../content/courses) · [Проекты и оценивание](27_PROJECTS_AND_ASSESSMENT.md) |
 | Справочник                | [Темы MVP](11_KNOWLEDGE_BASE.md) · [Поиск и версии](25_KNOWLEDGE_V2.md) · [Темы других курсов](91_KNOWLEDGE_BASE_INDEX.md) |
-| Сюжет                     | [Вводные MVP](07_STORY.md) · [Библия мира](98_HORIZON_STORY_BIBLE.md) · [Stone Automation](99_STONE_AUTOMATION_GDD.md) · [Narrative RPG](100_HORIZON_NARRATIVE_RPG.md) |
-| Факты и принятые решения  | [STATUS](STATUS.md) · [Аудит](AUDIT.md) · ADR-001–008 |
+| Сюжет                     | [Ночная смена «Горизонта»](07_STORY.md) · После релиза, не канон: [Библия мира](98_HORIZON_STORY_BIBLE.md) · [Stone Automation](99_STONE_AUTOMATION_GDD.md) · [Narrative RPG](100_HORIZON_NARRATIVE_RPG.md) |
+| Факты и принятые решения  | [STATUS](STATUS.md) · [Аудит](AUDIT.md) · ADR-001–010, [012](ADR-012-static-hosting.md), [013](ADR-013-audience-and-income.md) |
 
 Программы MVP хранятся в [C#](08_CSHARP_COURSE.md) и [Unity](09_UNITY_COURSE.md). Опубликованность определяется данными и проверками, а состояние чернового пакета — в [STATUS](STATUS.md). [Пример урока](20_SAMPLE_LESSON.md) служит материалом для чтения. Исходники уроков и задач лежат в [content](../content).
 

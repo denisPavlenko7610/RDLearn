@@ -1,0 +1,25 @@
+import { defineConfig } from "@playwright/test";
+import baseConfig from "./playwright.config";
+
+// The same scenarios against production builds served without ASP.NET (ADR-012).
+process.env.VITE_RUNNER_ORIGIN = "http://127.0.0.1:5174";
+process.env.VITE_APP_ORIGIN = "http://127.0.0.1:5173";
+
+export default defineConfig({
+  ...baseConfig,
+  webServer: [
+    {
+      command: "npm run build:static && npm run preview:static -- --port 5173",
+      url: "http://127.0.0.1:5173",
+      reuseExistingServer: false,
+      timeout: 240_000,
+    },
+    {
+      command:
+        "npm run build --workspace apps/runner && npm run preview:runner -- --port 5174",
+      url: "http://127.0.0.1:5174",
+      reuseExistingServer: false,
+      timeout: 240_000,
+    },
+  ],
+});

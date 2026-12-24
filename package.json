@@ -17,6 +17,8 @@
     "dev:api": "node tools/content/write-dev-content.mjs && dotnet run --project src/RDLearn.Api/RDLearn.Api.csproj -- --urls http://127.0.0.1:5180 --webroot obj/dev-webroot",
     "dev:content": "node tools/content/write-dev-content.mjs --watch",
     "build": "npm run build --workspace apps/runner && npm run build --workspace apps/web",
+    "build:static": "npm run build --workspace apps/web && node tools/deployment/static-site.mjs",
+    "preview:static": "npx --yes wrangler@4.177.0 pages dev dist/static-site --ip 127.0.0.1",
     "preview:web": "npm --workspace apps/web run preview -- --host 127.0.0.1",
     "preview:runner": "npm --workspace apps/runner run preview -- --host 127.0.0.1",
     "publish:api": "npm run build && dotnet publish src/RDLearn.Api/RDLearn.Api.csproj --configuration Release",
@@ -25,8 +27,9 @@
     "test:content": "node --test tools/content/validate.test.mjs tools/content/preview-manifest.test.mjs tools/content/article-schema.test.mjs tools/content/project-schema.test.mjs tools/content/lesson-blocks.test.mjs tools/content/exercise-tests.test.mjs tools/content/migrate.test.mjs",
     "test:web": "npm --workspace apps/web run test:progress",
     "test:runner": "npm --workspace apps/runner run test",
-    "test:deployment": "node --test tools/deployment/vite-headers.test.mjs",
+    "test:deployment": "node --test tools/deployment/vite-headers.test.mjs tools/deployment/static-site.test.mjs",
     "test:e2e": "playwright test",
+    "test:e2e:static": "playwright test --config playwright.static.config.ts",
     "content:verify-articles": "node tools/content/verify-article-examples.mjs",
     "content:verify-lessons": "node tools/content/verify-lesson-examples.mjs",
     "content:verify-dotnet": "node tools/content/verify-dotnet.mjs && npm run content:verify-dotnet-boundaries",
@@ -36,7 +39,8 @@
     "typecheck": "npm run build --workspace apps/runner && npm run build --workspace apps/web",
     "content:verify-dotnet-boundaries": "node tools/content/verify-dotnet-boundaries.mjs",
     "web:verify-responsive": "node tools/content/verify-responsive-production.mjs",
-    "verify:static-artifacts": "node tools/deployment/verify-static-artifacts.mjs"
+    "verify:static-artifacts": "node tools/deployment/verify-static-artifacts.mjs",
+    "verify:static-site": "node tools/deployment/verify-static-site.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",

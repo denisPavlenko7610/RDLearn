@@ -50,6 +50,10 @@ jobs:
       - run: npm run content:verify-lessons
       - run: dotnet build RDLearn.sln --configuration Release
       - run: dotnet test RDLearn.sln --configuration Release
+      # The static site must answer every public address like ASP.NET (ADR-012).
+      - run: npm run build:static && npm run verify:static-site
+        env:
+          VITE_RUNNER_ORIGIN: https://runner.example.com
 
   e2e:
     name: Playwright E2E
@@ -67,6 +71,7 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm run test:e2e
+      - run: npm run test:e2e:static -- --project=chromium
       - run: npm run build
       - run: npm run runner:verify-sandbox
 
