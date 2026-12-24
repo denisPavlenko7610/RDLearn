@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Net;
 using System.Text;
+using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
@@ -17,15 +18,15 @@ public sealed class CourseCatalogIntegrationTests
 	{
 		const string catalogJson = "{\"schemaVersion\":1,\"courses\":[{\"id\":\"test-course\"}]}";
 		const string packageJson = "{\"id\":\"test-course\",\"title\":\"Injected course\"}";
-		var source = new InMemoryCourseContentSource(catalogJson, packageJson);
-		await using var factory = new TestApiFactory(source);
-		using var client = factory.CreateClient();
+		InMemoryCourseContentSource source = new InMemoryCourseContentSource(catalogJson, packageJson);
+		await using TestApiFactory factory = new TestApiFactory(source);
+		using HttpClient client = factory.CreateClient();
 
-		using var catalogResponse = await client.GetAsync("/api/v1/courses");
+		using HttpResponseMessage catalogResponse = await client.GetAsync("/api/v1/courses");
 		Assert.Equal(HttpStatusCode.OK, catalogResponse.StatusCode);
 		Assert.Equal(catalogJson, await catalogResponse.Content.ReadAsStringAsync());
 
-		using var packageResponse = await client.GetAsync("/api/v1/courses/test-course");
+		using HttpResponseMessage packageResponse = await client.GetAsync("/api/v1/courses/test-course");
 		Assert.Equal(HttpStatusCode.OK, packageResponse.StatusCode);
 		Assert.Equal(packageJson, await packageResponse.Content.ReadAsStringAsync());
 		Assert.Equal(new[] { "catalog", "catalog", "package:test-course" }, source.Requests);
@@ -35,11 +36,11 @@ public sealed class CourseCatalogIntegrationTests
 	public async Task UnknownCourse_ReturnsNotFoundProblemDetails()
 	{
 		const string catalogJson = "{\"schemaVersion\":1,\"courses\":[]}";
-		var source = new InMemoryCourseContentSource(catalogJson, null);
-		await using var factory = new TestApiFactory(source);
-		using var client = factory.CreateClient();
+		InMemoryCourseContentSource source = new InMemoryCourseContentSource(catalogJson, null);
+		await using TestApiFactory factory = new TestApiFactory(source);
+		using HttpClient client = factory.CreateClient();
 
-		using var response = await client.GetAsync("/api/v1/courses/unknown-course");
+		using HttpResponseMessage response = await client.GetAsync("/api/v1/courses/unknown-course");
 
 		await AssertProblemDetails(response, HttpStatusCode.NotFound, "Course not found");
 		Assert.Equal(new[] { "catalog" }, source.Requests);
@@ -48,14 +49,14 @@ public sealed class CourseCatalogIntegrationTests
 	[Fact]
 	public async Task UnavailableCatalog_ReturnsServiceUnavailableProblemDetails()
 	{
-		var source = new InMemoryCourseContentSource(null, null);
-		await using var factory = new TestApiFactory(source);
-		using var client = factory.CreateClient();
+		InMemoryCourseContentSource source = new InMemoryCourseContentSource(null, null);
+		await using TestApiFactory factory = new TestApiFactory(source);
+		using HttpClient client = factory.CreateClient();
 
-		using var catalogResponse = await client.GetAsync("/api/v1/courses");
+		using HttpResponseMessage catalogResponse = await client.GetAsync("/api/v1/courses");
 		await AssertProblemDetails(catalogResponse, HttpStatusCode.ServiceUnavailable, "Course catalog is unavailable");
 
-		using var courseResponse = await client.GetAsync("/api/v1/courses/test-course");
+		using HttpResponseMessage courseResponse = await client.GetAsync("/api/v1/courses/test-course");
 		await AssertProblemDetails(courseResponse, HttpStatusCode.ServiceUnavailable, "Course catalog is unavailable");
 		Assert.Equal(new[] { "catalog", "catalog" }, source.Requests);
 	}
@@ -64,11 +65,11 @@ public sealed class CourseCatalogIntegrationTests
 	public async Task UnavailableCoursePackage_ReturnsServiceUnavailableProblemDetails()
 	{
 		const string catalogJson = "{\"schemaVersion\":1,\"courses\":[{\"id\":\"test-course\"}]}";
-		var source = new InMemoryCourseContentSource(catalogJson, null);
-		await using var factory = new TestApiFactory(source);
-		using var client = factory.CreateClient();
+		InMemoryCourseContentSource source = new InMemoryCourseContentSource(catalogJson, null);
+		await using TestApiFactory factory = new TestApiFactory(source);
+		using HttpClient client = factory.CreateClient();
 
-		using var response = await client.GetAsync("/api/v1/courses/test-course");
+		using HttpResponseMessage response = await client.GetAsync("/api/v1/courses/test-course");
 
 		await AssertProblemDetails(response, HttpStatusCode.ServiceUnavailable, "Course package is unavailable");
 		Assert.Equal(new[] { "catalog", "package:test-course" }, source.Requests);
@@ -77,18 +78,20 @@ public sealed class CourseCatalogIntegrationTests
 	[Fact]
 	public async Task HealthResponse_IncludesSecurityHeadersAndRestrictiveContentSecurityPolicy()
 	{
-		var runnerOrigin = Environment.GetEnvironmentVariable("VITE_RUNNER_ORIGIN");
-		var frameSource = string.IsNullOrEmpty(runnerOrigin) ? "'none'" : runnerOrigin;
-		var source = new InMemoryCourseContentSource(null, null);
-		await using var factory = new TestApiFactory(source);
-		using var client = factory.CreateClient();
+		string? runnerOrigin = Environment.GetEnvironmentVariable("VITE_RUNNER_ORIGIN");
+		const string FirebaseFrame = "https://rdlearn-f57a1.firebaseapp.com";
+		string frameSource = string.IsNullOrEmpty(runnerOrigin) ? FirebaseFrame : $"{runnerOrigin} {FirebaseFrame}";
+		InMemoryCourseContentSource source = new InMemoryCourseContentSource(null, null);
+		await using TestApiFactory factory = new TestApiFactory(source);
+		using HttpClient client = factory.CreateClient();
 
-		using var response = await client.GetAsync("/api/v1/health");
+		using HttpResponseMessage response = await client.GetAsync("/api/v1/health");
 
 		Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-		var contentSecurityPolicy = response.Headers.GetValues("Content-Security-Policy").Single();
+		string contentSecurityPolicy = response.Headers.GetValues("Content-Security-Policy").Single();
 		Assert.Contains("default-src 'self'", contentSecurityPolicy);
-		Assert.Contains($"frame-src {frameSource}", contentSecurityPolicy);
+		Assert.Contains($"frame-src {frameSource};", contentSecurityPolicy);
+		Assert.Contains("script-src 'self' https://apis.google.com;", contentSecurityPolicy);
 		Assert.Contains("object-src 'none'", contentSecurityPolicy);
 		Assert.Contains("frame-ancestors 'none'", contentSecurityPolicy);
 		Assert.Equal("nosniff", response.Headers.GetValues("X-Content-Type-Options").Single());
@@ -100,7 +103,7 @@ public sealed class CourseCatalogIntegrationTests
 	{
 		Assert.Equal(statusCode, response.StatusCode);
 		Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
-		using var document = System.Text.Json.JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+		using JsonDocument document = System.Text.Json.JsonDocument.Parse(await response.Content.ReadAsStringAsync());
 		Assert.Equal(title, document.RootElement.GetProperty("title").GetString());
 		Assert.Equal((int)statusCode, document.RootElement.GetProperty("status").GetInt32());
 	}

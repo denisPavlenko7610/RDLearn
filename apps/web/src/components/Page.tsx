@@ -2,6 +2,7 @@ import {Fragment, useEffect, type ReactNode} from 'react';
 import {messages} from '../locales/index.ts';
 import {toggleTheme} from '../theme';
 import {useTheme} from '../use-theme';
+import {CloudAccountMenu} from './CloudAccountMenu';
 import {CharacterArt, type CharacterName} from './CharacterArt';
 import {Icon, type IconName} from './Icon';
 
@@ -47,6 +48,7 @@ export function Page({crumbs = [], status, documentTitle, className, children}: 
                 </nav>
                 <div className="shell-actions">
                     {status}
+                    <CloudAccountMenu />
                     <button
                         type="button"
                         className="shell-icon-button"

@@ -1,3 +1,5 @@
+using Microsoft.Extensions.FileProviders;
+
 namespace RDLearn.Api.Courses;
 
 public sealed class WebRootCourseContentSource(IWebHostEnvironment environment) : ICourseContentSource
@@ -19,7 +21,7 @@ public sealed class WebRootCourseContentSource(IWebHostEnvironment environment) 
 
 	private Stream? OpenFile(string path)
 	{
-		var file = environment.WebRootFileProvider.GetFileInfo(path);
+		IFileInfo file = environment.WebRootFileProvider.GetFileInfo(path);
 		return file.Exists ? file.CreateReadStream() : null;
 	}
 }

@@ -1,4 +1,5 @@
 import {useEffect, useState} from 'react';
+import {useProgressRevision} from '../cloud-provider';
 import {useProgressDatabase} from '../progress-provider';
 import {Icon} from '../components/Icon';
 import {LoadingState, Page, PageHeader, StateCard} from '../components/Page';
@@ -32,6 +33,7 @@ async function loadBookmarks(database: ProgressDatabase): Promise<BookmarkListIt
 
 export function BookmarksPage() {
     const database = useProgressDatabase();
+    const progressRevision = useProgressRevision();
     const [state, setState] = useState<BookmarksState>({status: 'loading'});
     const [retry, setRetry] = useState(0);
 
@@ -48,7 +50,7 @@ export function BookmarksPage() {
         return () => {
             active = false;
         };
-    }, [database, retry]);
+    }, [database, retry, progressRevision]);
 
     return (
         <Page className="bookmarks-page" crumbs={[{label: messages.bookmarks.title}]}>

@@ -8,7 +8,7 @@ import type {ExerciseAttempt} from './infrastructure/progress/database';
 import {messages} from './locales/index.ts';
 import {Page} from './components/Page';
 import {Button} from './components/ui';
-import {useRunner} from './practice/hooks/useRunner';
+import {useLazyRunner} from './practice/hooks/useLazyRunner';
 import {useDraft} from './practice/hooks/useDraft';
 import {useExerciseProgress} from './practice/hooks/useExerciseProgress';
 import {usePanel} from './practice/hooks/usePanel';
@@ -88,7 +88,7 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
         [exercise, revision, exerciseProgress, draft.source, setPanel],
     );
 
-    const runner = useRunner({
+    const runner = useLazyRunner({
         onResult: handleRunnerResult,
         getSource: () => draft.source,
         getStdin: () => stdin,
@@ -133,11 +133,13 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
                         className={'runtime-status' + (runner.ready ? ' online' : '')}
                         title={runner.isolated ? messages.practice.isolatedRuntime : messages.practice.standardRuntime}
                     >
-                        {runner.ready
-                            ? messages.practice.runnerReady
-                            : runner.startupFailed
-                              ? messages.practice.startupError
-                              : messages.practice.loadingDotnet}
+                        {!runner.requested
+                            ? messages.practice.runnerIdle
+                            : runner.ready
+                              ? messages.practice.runnerReady
+                              : runner.startupFailed
+                                ? messages.practice.startupError
+                                : messages.practice.loadingDotnet}
                     </span>
                 }
             >
@@ -196,7 +198,8 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
                         saveStatus={draft.saveStatus}
                         draftLoaded={draft.draftLoaded}
                         busy={runner.busy}
-                        ready={runner.ready}
+                        runnerAvailable={Boolean(runner.runnerOrigin) && !runner.startupFailed}
+                        onEngage={runner.load}
                         diagnosticNavigation={diagnosticNavigation}
                         onSourceChange={handleSourceChange}
                         onStdinChange={setStdin}
@@ -213,7 +216,7 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
                     busy={runner.busy}
                     ready={runner.ready}
                     startupFailed={runner.startupFailed}
-                    runnerOrigin={runner.runnerOrigin}
+                    requested={runner.requested}
                     canCheck={exercise !== undefined}
                     testCount={exercise?.tests.length}
                     onNavigateToDiagnostic={handleNavigateToDiagnostic}
@@ -233,7 +236,7 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
                 </footer>
             </Page>
 
-            {runner.runnerOrigin && (
+            {runner.requested && runner.runnerOrigin && (
                 <iframe
                     ref={runner.attachFrame}
                     className="runner-frame"

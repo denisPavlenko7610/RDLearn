@@ -1,4 +1,5 @@
 import {useEffect, useState} from 'react';
+import {useProgressRevision} from '../cloud-provider';
 import {useProgressDatabase} from '../progress-provider';
 import {Icon} from '../components/Icon';
 import {LoadingState, Page, PageHeader, StateCard} from '../components/Page';
@@ -26,6 +27,7 @@ async function loadProgress(database: ProgressDatabase): Promise<ProgressSummary
 
 export function ProgressPage() {
     const database = useProgressDatabase();
+    const progressRevision = useProgressRevision();
     const [state, setState] = useState<ProgressState>({status: 'loading'});
     const [retry, setRetry] = useState(0);
 
@@ -42,7 +44,7 @@ export function ProgressPage() {
         return () => {
             active = false;
         };
-    }, [database, retry]);
+    }, [database, retry, progressRevision]);
 
     return (
         <Page className="progress-page" crumbs={[{label: messages.progress.title}]}>

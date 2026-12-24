@@ -18,7 +18,7 @@ test("client routes match the ASP.NET host", () => {
     "utf8",
   );
   const list = program.match(
-    /foreach \(var clientRoute in new\[\]\s*\{([^}]*)\}/,
+    /foreach \((?:var|string) clientRoute in new\[\]\s*\{([^}]*)\}/,
   );
   assert.ok(list, "The client route list was not found in Program.cs.");
   assert.deepEqual(

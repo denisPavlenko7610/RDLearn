@@ -1,5 +1,7 @@
 // Requests every public address from ASP.NET and from the local Cloudflare Pages emulator and compares them.
 // Needs `npm run build:static` and a Release build of RDLearn.sln with the same VITE_RUNNER_ORIGIN.
+// With an address (`npm run verify:static-site -- https://rdlearn.pages.dev`) it checks that live site instead;
+// the local build must come from the published commit.
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
@@ -14,6 +16,7 @@ for (const file of [apiAssembly, path.join(staticSite, "_redirects")]) {
   if (!existsSync(file)) throw new Error(`Build it first: ${file}`);
 }
 
+const liveOrigin = process.argv[2] && new URL(process.argv[2]).origin;
 const wranglerVersion = JSON.parse(
   readFileSync("package.json", "utf8"),
 ).scripts["preview:static"].match(/wrangler@[\d.]+/)[0];
@@ -113,7 +116,7 @@ function publicPaths() {
 const apiPort = await freePort();
 const staticPort = await freePort();
 const apiOrigin = `http://127.0.0.1:${apiPort}`;
-const staticOrigin = `http://127.0.0.1:${staticPort}`;
+const staticOrigin = liveOrigin ?? `http://127.0.0.1:${staticPort}`;
 const servers = [];
 const get = (origin, url) => fetch(origin + url, { redirect: "manual" });
 /** The hosts prefer different but equally valid names for JavaScript and XML. */
@@ -130,15 +133,17 @@ try {
       `dotnet "${apiAssembly}" --urls ${apiOrigin} --webroot "${webDist}"`,
       { cwd: path.dirname(apiAssembly) },
     ),
-    start(
-      `npx --yes ${wranglerVersion} pages dev "${staticSite}" --ip 127.0.0.1 --port ${staticPort}`,
-      { env: { ...process.env, WRANGLER_SEND_METRICS: "false" } },
-    ),
   );
-  await Promise.all([
-    waitFor(apiOrigin, servers[0]),
-    waitFor(staticOrigin, servers[1]),
-  ]);
+  if (!liveOrigin) {
+    servers.push(
+      start(
+        `npx --yes ${wranglerVersion} pages dev "${staticSite}" --ip 127.0.0.1 --port ${staticPort}`,
+        { env: { ...process.env, WRANGLER_SEND_METRICS: "false" } },
+      ),
+    );
+    await waitFor(staticOrigin, servers[1]);
+  }
+  await waitFor(apiOrigin, servers[0]);
 
   const { json, pages, files, missingPages, missingData } = publicPaths();
   assert.ok(json.length > 4 && pages.length > clientRoutes.length + 1);
@@ -169,6 +174,14 @@ try {
   for (const url of files) await compare(url, 200, same);
   for (const url of missingPages) await compare(url, 404, same);
   for (const url of missingData) await compare(url, 404, {});
+
+  // Returning visitors must not download unchanged files again.
+  const etag = (await get(staticOrigin, files.at(-1))).headers.get("etag");
+  const repeated = await fetch(staticOrigin + files.at(-1), {
+    headers: { "if-none-match": etag ?? "" },
+  });
+  if (repeated.status !== 304)
+    failures.push(`${files.at(-1)}: got ${repeated.status} instead of 304`);
 
   // ASP.NET answers a trailing slash directly; Pages redirects it to the address without the slash.
   for (const url of ["/learn/", "/learn/csharp-basic/", "/settings/"]) {

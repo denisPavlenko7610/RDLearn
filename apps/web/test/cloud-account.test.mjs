@@ -1,0 +1,184 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import 'fake-indexeddb/auto';
+import {dismissSignInOffer, shouldOfferSignIn} from '../src/cloud-prompt.ts';
+import {CloudAccount} from '../src/infrastructure/cloud/cloud-account.ts';
+import {CloudError} from '../src/infrastructure/cloud/progress-cloud.ts';
+import {ProgressDatabase} from '../src/infrastructure/progress/database.ts';
+
+const alice = {uid: 'alice', name: 'Alice'};
+const bob = {uid: 'bob', name: 'Bob'};
+let databaseNumber = 0;
+
+function createStorage(entries = {}) {
+    const values = new Map(Object.entries(entries));
+    return {
+        getItem: key => values.get(key) ?? null,
+        setItem: (key, value) => values.set(key, value),
+        removeItem: key => values.delete(key),
+        values,
+    };
+}
+
+function setup(context, {user = null, next = alice, storage = createStorage()} = {}) {
+    const database = new ProgressDatabase(`account-${(databaseNumber += 1)}`);
+    const copies = new Map();
+    const calls = [];
+    const server = {user, next, failure: null, signInError: null, loads: 0};
+    const client = {
+        currentUser: async () => server.user,
+        async signIn() {
+            if (server.signInError) throw server.signInError;
+            return (server.user = server.next);
+        },
+        async signOut() {
+            server.user = null;
+        },
+        confirmRecentSignIn: async () => calls.push('confirm'),
+        async deleteUser() {
+            calls.push('delete-user');
+            server.user = null;
+        },
+        progress: uid => ({
+            async load() {
+                if (server.failure) throw new CloudError(server.failure);
+                return copies.get(uid) ?? null;
+            },
+            async save(baseRevision, snapshot) {
+                copies.set(uid, {schemaVersion: 1, revision: baseRevision + 1, lastSeenAt: Date.now(), snapshot});
+            },
+            async markSeen() {},
+            async remove() {
+                calls.push('remove');
+                copies.delete(uid);
+            },
+        }),
+    };
+    const account = new CloudAccount(
+        database,
+        async () => {
+            server.loads += 1;
+            return client;
+        },
+        storage,
+    );
+    const stop = account.start();
+    context.after(() => {
+        stop();
+        return database.delete();
+    });
+    return {account, database, copies, calls, server, storage, state: () => account.getState()};
+}
+
+const lesson = lessonId => ({lessonId, contentRevision: 1, lastOpenedAt: 1});
+
+test('a guest never loads the cloud client', async context => {
+    const {database, server, state} = setup(context);
+    await database.lessonProgress.put(lesson('one'));
+    assert.equal(state().status, 'signed-out');
+    assert.equal(state().dirty, false);
+    assert.equal(server.loads, 0);
+});
+
+test('sign-in saves guest progress and remembers the account for the next page', async context => {
+    const {account, database, copies, storage, state} = setup(context);
+    await database.lessonProgress.put(lesson('one'));
+    await account.signIn();
+    assert.equal(state().status, 'idle');
+    assert.equal(state().name, 'Alice');
+    assert.equal(state().dirty, false);
+    assert.ok(state().savedAt);
+    assert.equal(copies.get('alice').revision, 1);
+
+    await database.lessonProgress.put(lesson('two'));
+    assert.equal(state().dirty, true);
+    assert.equal(JSON.parse(storage.getItem('rdlearn.cloud-account')).dirty, true);
+
+    await account.sync();
+    assert.equal(state().dirty, false);
+    assert.equal(copies.get('alice').revision, 2);
+});
+
+test('a closed Google window is not an error, a blocked one is explained', async context => {
+    const {account, server, state} = setup(context);
+    server.signInError = Object.assign(new Error('closed'), {code: 'auth/popup-closed-by-user'});
+    await account.signIn();
+    assert.deepEqual([state().status, state().error], ['signed-out', null]);
+    server.signInError = Object.assign(new Error('blocked'), {code: 'auth/popup-blocked'});
+    await account.signIn();
+    assert.deepEqual([state().status, state().error], ['signed-out', 'popup-blocked']);
+});
+
+test('without a connection changes wait on the device', async context => {
+    const {account, database, server, state} = setup(context);
+    await account.signIn();
+    await database.lessonProgress.put(lesson('one'));
+    server.failure = 'offline';
+    await account.sync();
+    assert.deepEqual([state().status, state().error, state().dirty], ['idle', 'offline', true]);
+    server.failure = null;
+    await account.sync();
+    assert.deepEqual([state().status, state().error, state().dirty], ['idle', null, false]);
+});
+
+test('signing out keeps local progress, and an ended session is noticed', async context => {
+    const {account, database, storage, server, state} = setup(context);
+    await database.lessonProgress.put(lesson('one'));
+    await account.signIn();
+    await account.signOut();
+    assert.equal(state().status, 'signed-out');
+    assert.equal(storage.values.size, 0);
+    assert.equal(await database.lessonProgress.count(), 1);
+
+    await account.signIn();
+    server.user = null;
+    await account.sync();
+    assert.equal(state().status, 'signed-out');
+});
+
+test('another account is not mixed in without an answer', async context => {
+    const {account, database, copies, server, state} = setup(context);
+    await database.lessonProgress.put(lesson('one'));
+    await account.signIn();
+    await account.signOut();
+    server.next = bob;
+    await account.signIn();
+    assert.equal(state().status, 'other-account');
+    assert.equal(copies.has('bob'), false);
+
+    await account.resolveOtherAccount('discard');
+    assert.equal(state().status, 'idle');
+    assert.equal(copies.has('bob'), true);
+    assert.equal(await database.lessonProgress.count(), 0);
+
+    await account.signOut();
+    server.next = alice;
+    await account.signIn();
+    await account.resolveOtherAccount('merge');
+    assert.equal(await database.lessonProgress.count(), 1);
+});
+
+test('deleting the account confirms the sign-in first and keeps local progress', async context => {
+    const {account, database, calls, copies, state} = setup(context);
+    await database.lessonProgress.put(lesson('one'));
+    await account.signIn();
+    await account.deleteAccount();
+    assert.deepEqual(calls, ['confirm', 'remove', 'delete-user']);
+    assert.equal(copies.size, 0);
+    assert.equal(state().status, 'signed-out');
+    assert.equal(await database.lessonProgress.count(), 1);
+});
+
+test('the sign-in offer stays away from code and after a refusal', () => {
+    const storage = createStorage();
+    const now = 1_800_000_000_000;
+    for (const path of ['/', '/learn', '/learn/csharp-basic', '/practice', '/progress']) {
+        assert.equal(shouldOfferSignIn(path, storage, now), true, path);
+    }
+    for (const path of ['/practice/cs-ex-001', '/playground/', '/learn/csharp-basic/cs-lesson-001']) {
+        assert.equal(shouldOfferSignIn(path, storage, now), false, path);
+    }
+    dismissSignInOffer(storage, now);
+    assert.equal(shouldOfferSignIn('/', storage, now + 6 * 24 * 60 * 60 * 1000), false);
+    assert.equal(shouldOfferSignIn('/', storage, now + 8 * 24 * 60 * 60 * 1000), true);
+});

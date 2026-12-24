@@ -17,7 +17,10 @@ export interface EditorPanelProps {
     saveStatus: SaveStatus;
     draftLoaded: boolean;
     busy: boolean;
-    ready: boolean;
+    /** False only when nothing can run the code; the runner may still be loading. */
+    runnerAvailable: boolean;
+    /** The learner started working in the editor. */
+    onEngage: () => void;
     diagnosticNavigation: DiagnosticPosition | null;
     onSourceChange: (source: string) => void;
     onStdinChange: (stdin: string) => void;
@@ -35,7 +38,8 @@ export function EditorPanel({
     saveStatus,
     draftLoaded,
     busy,
-    ready,
+    runnerAvailable,
+    onEngage,
     diagnosticNavigation,
     onSourceChange,
     onStdinChange,
@@ -54,7 +58,7 @@ export function EditorPanel({
     };
 
     return (
-        <div className="editor-panel panel">
+        <div className="editor-panel panel" onFocus={onEngage}>
             <div className="editor-header">
                 <div className="editor-tabs">
                     <span className="file-icon">C#</span>
@@ -131,12 +135,12 @@ export function EditorPanel({
                         <Button
                             variant={onCheck ? undefined : 'primary'}
                             onClick={onRun}
-                            disabled={!ready || !draftLoaded}
+                            disabled={!runnerAvailable || !draftLoaded}
                         >
                             <span>▶</span> {messages.practice.run}
                         </Button>
                         {onCheck && (
-                            <Button variant="primary" onClick={onCheck} disabled={!ready || !draftLoaded}>
+                            <Button variant="primary" onClick={onCheck} disabled={!runnerAvailable || !draftLoaded}>
                                 <span>✓</span> {messages.practice.check}
                             </Button>
                         )}

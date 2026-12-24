@@ -11,6 +11,7 @@
 | Почему и как меняется обучение | [Аудит обучения](LEARNING_AUDIT.md) |
 | Как выполнять задачи (для агента) | [Карточки](AGENT_TASKS.md) · [Уроки 10–20](AGENT_TASKS_LESSONS.md) · [Ведущий курс и история](AGENT_TASKS_JOURNEY.md) · [Посещаемость и доход](AGENT_TASKS_GROWTH.md) |
 | Что осталось до релиза    | [План завершения разработки](COMPLETION_PLAN.md) |
+| Посетители и доход        | [Итоги по месяцам](METRICS.md) |
 | Запуск, проверки и релиз  | [README](../README.md) · [Тестирование](16_TESTING.md) · [Публикация](17_DEPLOYMENT.md) · [Качество релиза](28_RELEASE_QUALITY.md) |
 | Интерфейс и данные        | [UI/UX](05_UI_UX.md) · [Тексты](06_SITE_TEXTS.md) · [Прогресс](14_PROGRESSION.md) |
 | Архитектура               | [Обзор](04_ARCHITECTURE.md) · [Runner](15_CODE_RUNNER.md) · [Runner v2](23_RUNNER_V2.md) · [Языки](93_RUNNER_ARCHITECTURE.md) |

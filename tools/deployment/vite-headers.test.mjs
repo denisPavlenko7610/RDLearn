@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
   cspOrigin,
@@ -35,11 +36,23 @@ test("CSP origins accept only canonical HTTP(S) origins", () => {
 test("web CSP allows only the configured runner frame and applies security headers", () => {
   assert.deepEqual(webSecurityHeaders("https://runner.example.test"), {
     "Content-Security-Policy":
-      "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src https://runner.example.test; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
+      "default-src 'self'; script-src 'self' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; frame-src https://runner.example.test https://rdlearn-f57a1.firebaseapp.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "no-referrer",
     "X-Frame-Options": "DENY",
   });
+});
+
+test("ASP.NET sends the same Firebase sources as the static build", () => {
+  const program = readFileSync(
+    new URL("../../src/RDLearn.Api/Program.cs", import.meta.url),
+    "utf8",
+  );
+  const policy = webSecurityHeaders("'none'")["Content-Security-Policy"];
+  const sources = policy.match(/https:\/\/[^\s;]+/g);
+  assert.equal(sources.length, 5);
+  for (const source of sources) assert.ok(program.includes(source), source);
+  assert.match(policy, /frame-src https:\/\/rdlearn-f57a1\.firebaseapp\.com;/);
 });
 
 test("runner CSP permits WASM and framing only by the configured app", () => {

@@ -1,6 +1,7 @@
+using Microsoft.Extensions.FileProviders;
 using RDLearn.Api.Courses;
 
-var builder = WebApplication.CreateBuilder(args);
+WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
 builder.Services.AddSingleton<ICourseContentSource, WebRootCourseContentSource>();
@@ -8,7 +9,7 @@ builder.Services.AddScoped<ICourseCatalog, CourseCatalog>();
 
 string? runnerOrigin = builder.Configuration["VITE_RUNNER_ORIGIN"];
 if (!string.IsNullOrEmpty(runnerOrigin) &&
-	(!Uri.TryCreate(runnerOrigin, UriKind.Absolute, out var runnerUri) ||
+	(!Uri.TryCreate(runnerOrigin, UriKind.Absolute, out Uri? runnerUri) ||
 		runnerUri.Scheme is not ("http" or "https") ||
 		runnerUri.HostNameType is not (UriHostNameType.Dns or UriHostNameType.IPv4 or UriHostNameType.IPv6) ||
 		runnerUri.UserInfo.Length != 0 ||
@@ -19,11 +20,16 @@ if (!string.IsNullOrEmpty(runnerOrigin) &&
 	);
 }
 
-var frameSource = string.IsNullOrEmpty(runnerOrigin) ? "'none'" : runnerOrigin;
-var contentSecurityPolicy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; " +
-	$"img-src 'self' data:; connect-src 'self'; frame-src {frameSource}; worker-src 'self' blob:; " +
+// Google sign-in and the cloud copy of the progress (ADR-010); keep in step with tools/deployment/vite-headers.ts.
+const string FirebaseFrame = "https://rdlearn-f57a1.firebaseapp.com";
+const string FirebaseConnections = "https://identitytoolkit.googleapis.com https://securetoken.googleapis.com " +
+	"https://firestore.googleapis.com";
+string frameSource = string.IsNullOrEmpty(runnerOrigin) ? FirebaseFrame : $"{runnerOrigin} {FirebaseFrame}";
+string contentSecurityPolicy = "default-src 'self'; script-src 'self' https://apis.google.com; " +
+	"style-src 'self' 'unsafe-inline'; img-src 'self' data:; " +
+	$"connect-src 'self' {FirebaseConnections}; frame-src {frameSource}; worker-src 'self' blob:; " +
 	"object-src 'none'; base-uri 'self'; frame-ancestors 'none'";
-var app = builder.Build();
+WebApplication app = builder.Build();
 
 app.Use((context, next) =>
 	{
@@ -68,7 +74,7 @@ app.MapGet(
 	)
 );
 
-var courses = app.MapGroup("/api/v1/courses");
+RouteGroupBuilder courses = app.MapGroup("/api/v1/courses");
 courses.MapGet(
 	"",
 	async (ICourseCatalog catalog, CancellationToken cancellationToken) =>
@@ -81,14 +87,14 @@ courses.MapGet(
 		MapContentResult(await catalog.GetCoursePackageAsync(id, cancellationToken))
 );
 
-var lessons = app.MapGroup("/api/v1/lessons");
+RouteGroupBuilder lessons = app.MapGroup("/api/v1/lessons");
 lessons.MapGet(
 	"/{courseId}/{lessonId}",
 	async (string courseId, string lessonId, ICourseCatalog catalog, CancellationToken cancellationToken) =>
 		MapContentResult(await catalog.GetLessonAsync(courseId, lessonId, cancellationToken))
 );
 
-var exercises = app.MapGroup("/api/v1/exercises");
+RouteGroupBuilder exercises = app.MapGroup("/api/v1/exercises");
 exercises.MapGet(
 	"",
 	async (ICourseCatalog catalog, CancellationToken cancellationToken) =>
@@ -101,7 +107,7 @@ exercises.MapGet(
 );
 
 // These pages have no generated HTML of their own.
-foreach (var clientRoute in new[]
+foreach (string clientRoute in new[]
 	{ "/playground", "/progress", "/bookmarks", "/settings", "/projects", "/about", "/privacy", "/licenses" })
 {
 	app.MapFallbackToFile(clientRoute, "index.html");
@@ -113,7 +119,7 @@ app.MapFallback(
 	async (HttpContext context, IWebHostEnvironment environment) =>
 	{
 		context.Response.StatusCode = StatusCodes.Status404NotFound;
-		var shell = environment.WebRootFileProvider.GetFileInfo("index.html");
+		IFileInfo shell = environment.WebRootFileProvider.GetFileInfo("index.html");
 		if (shell.Exists)
 		{
 			context.Response.ContentType = "text/html";
@@ -131,7 +137,7 @@ static IResult MapContentResult(CourseContentResult result)
 		return Results.Stream(result.Content, "application/json");
 	}
 
-	var (statusCode, title) = result.Error switch
+	(int statusCode, string title) = result.Error switch
 	{
 		CourseContentError.CatalogUnavailable =>
 			(StatusCodes.Status503ServiceUnavailable, "Course catalog is unavailable"),

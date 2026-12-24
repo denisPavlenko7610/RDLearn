@@ -248,6 +248,7 @@ test("runner reports a network failure and recovers when runtime assets return",
   });
 
   await page.goto("/practice/cs-ex-001");
+  await page.locator(".monaco-editor .view-lines").click();
   await expect(page.getByText("Не удалось загрузить среду C#.")).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Повторить загрузку" }),
@@ -256,9 +257,7 @@ test("runner reports a network failure and recovers when runtime assets return",
 
   networkUnavailable = false;
   await page.getByRole("button", { name: "Повторить загрузку" }).click();
-  await expect(page.getByRole("button", { name: /Проверить/ })).toBeEnabled({
-    timeout: 180_000,
-  });
+  await expect(page.locator(".runtime-status.online")).toBeVisible({ timeout: 180_000 });
 });
 
 test("runner startup failure offers a retry that restores the runtime", async ({
@@ -266,11 +265,9 @@ test("runner startup failure offers a retry that restores the runtime", async ({
 }) => {
   const runnerOrigin = "http://127.0.0.1:5174";
   await page.goto("/practice/cs-ex-001");
-  await expect(page.locator("iframe.runner-frame")).toBeAttached();
+  await expect(page.locator("iframe.runner-frame")).toHaveCount(0);
   // A late "ready" would clear the simulated failure, so let startup finish first.
-  await expect(page.getByRole("button", { name: /Проверить/ })).toBeEnabled({
-    timeout: 180_000,
-  });
+  await loadRunner(page);
   await page.evaluate((origin) => {
     const frame = document.querySelector("iframe.runner-frame");
     const event = new MessageEvent("message", {
@@ -283,9 +280,7 @@ test("runner startup failure offers a retry that restores the runtime", async ({
 
   await expect(page.getByText("Не удалось загрузить среду C#.")).toBeVisible();
   await page.getByRole("button", { name: "Повторить загрузку" }).click();
-  await expect(page.getByRole("button", { name: /Проверить/ })).toBeEnabled({
-    timeout: 180_000,
-  });
+  await expect(page.locator(".runtime-status.online")).toBeVisible({ timeout: 180_000 });
 });
 
 test("progress export can be restored with all browser records intact", async ({
@@ -544,6 +539,12 @@ test("a constant answer fails with other data and a changed data line is explain
   await expect(output).toContainText("Дополнительные тесты не запускались");
 });
 
+// The runner is downloaded only after the learner starts working with code.
+async function loadRunner(page: Page) {
+  await page.locator(".monaco-editor .view-lines").click();
+  await expect(page.locator(".runtime-status.online")).toBeVisible({ timeout: 180_000 });
+}
+
 async function runInPlayground(page: Page, source: string) {
   await page.locator(".monaco-editor .view-lines").click();
   const isMac = await page.evaluate(() => navigator.userAgent.includes("Macintosh"));
@@ -603,8 +604,7 @@ test("stopped and timed out checks do not complete the exercise", async ({
       database.close();
       return result;
     });
-  await expect(checkButton).toBeEnabled({ timeout: 180_000 });
-  await page.locator(".monaco-editor .view-lines").click();
+  await loadRunner(page);
   const isMac = await page.evaluate(() => navigator.userAgent.includes("Macintosh"));
   await page.keyboard.press(isMac ? "Meta+A" : "Control+A");
   await page.keyboard.insertText('Console.WriteLine("READY"); while (true) { }');
@@ -633,6 +633,7 @@ test("a runner with another protocol version is reported instead of loading fore
     }),
   );
   await page.goto("/practice/cs-ex-001");
+  await page.locator(".monaco-editor .view-lines").click();
   await expect(page.getByText("Не удалось загрузить среду C#.")).toBeVisible({
     timeout: 30_000,
   });
@@ -653,9 +654,7 @@ test("runner connects even when the iframe load event is lost", async ({
     );
   });
   await page.goto("/practice/cs-ex-001");
-  await expect(page.getByRole("button", { name: /Проверить/ })).toBeEnabled({
-    timeout: 180_000,
-  });
+  await loadRunner(page);
 });
 
 test("fast typing keeps every character in order", async ({ page }) => {
@@ -678,4 +677,33 @@ test("fast typing keeps every character in order", async ({ page }) => {
     timeout: 10_000,
   });
   await expect(editor).toContainText(text, { timeout: 10_000 });
+});
+
+test("guests are offered to sign in, may refuse, and never download Firebase", async ({
+  page,
+}) => {
+  const requests: string[] = [];
+  page.on("request", (request) => requests.push(request.url()));
+  const panel = page.locator(".cloud-account-panel");
+
+  await page.goto("/playground");
+  await expect(page.getByRole("button", { name: "Войти", exact: true })).toBeVisible();
+  await expect(panel).toBeHidden();
+
+  await page.goto("/");
+  await expect(
+    panel.getByRole("button", { name: "Войти через Google" }),
+  ).toBeVisible();
+  await panel.getByRole("button", { name: "Закрыть" }).click();
+  await expect(panel).toBeHidden();
+
+  await page.goto("/learn");
+  await expect(page.getByRole("heading", { name: "Каталог курсов" })).toBeVisible();
+  await expect(panel).toBeHidden();
+  await page.getByRole("button", { name: "Войти", exact: true }).click();
+  await expect(panel).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+
+  expect(requests.filter((url) => /firebase|googleapis|apis\.google/.test(url))).toEqual([]);
 });

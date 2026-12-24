@@ -1,0 +1,148 @@
+// Runs against the emulator: npm run test:firestore
+import assert from 'node:assert/strict';
+import {after, beforeEach, test} from 'node:test';
+import {deleteApp, initializeApp} from 'firebase/app';
+import {
+    Bytes,
+    Timestamp,
+    collection,
+    collectionGroup,
+    connectFirestoreEmulator,
+    deleteDoc,
+    doc,
+    getDoc,
+    getDocs,
+    getFirestore,
+    serverTimestamp,
+    setDoc,
+    setLogLevel,
+    updateDoc,
+} from 'firebase/firestore/lite';
+import {createFirestoreCloud} from '../apps/web/src/infrastructure/cloud/firestore-cloud.ts';
+
+const emulator = process.env.FIRESTORE_EMULATOR_HOST;
+// Rejected requests are expected here.
+setLogLevel('silent');
+assert.ok(emulator, 'Start the tests with npm run test:firestore');
+const [host, port] = emulator.split(':');
+const projectId = process.env.GCLOUD_PROJECT;
+const apps = [];
+
+function connect(mockUserToken) {
+    const app = initializeApp({projectId, apiKey: 'emulator'}, `client-${apps.length}`);
+    apps.push(app);
+    const firestore = getFirestore(app);
+    connectFirestoreEmulator(firestore, host, Number(port), mockUserToken ? {mockUserToken} : undefined);
+    return firestore;
+}
+
+const admin = connect('owner');
+const alice = connect({sub: 'alice'});
+const bob = connect({sub: 'bob'});
+const guest = connect();
+
+const copyOf = (firestore, uid = 'alice') => doc(firestore, 'users', uid, 'progress', 'main');
+const snapshot = size => Bytes.fromUint8Array(new Uint8Array(size).fill(1));
+const copy = fields => ({
+    schemaVersion: 1,
+    revision: 1,
+    updatedAt: serverTimestamp(),
+    lastSeenAt: serverTimestamp(),
+    snapshot: snapshot(10),
+    ...fields,
+});
+const daysAgo = days => Timestamp.fromMillis(Date.now() - days * 24 * 60 * 60 * 1000);
+const stored = fields => copy({updatedAt: daysAgo(40), lastSeenAt: daysAgo(40), ...fields});
+const denied = action => assert.rejects(action, error => error.code === 'permission-denied');
+
+beforeEach(async () => {
+    const url = `http://${emulator}/emulator/v1/projects/${projectId}/databases/(default)/documents`;
+    assert.ok((await fetch(url, {method: 'DELETE'})).ok);
+});
+after(() => Promise.all(apps.map(deleteApp)));
+
+test('the owner creates, reads, replaces and deletes the copy', async () => {
+    await setDoc(copyOf(alice), copy());
+    await setDoc(copyOf(alice), copy({revision: 2}));
+    assert.equal((await getDoc(copyOf(alice))).data().revision, 2);
+    await deleteDoc(copyOf(alice));
+    assert.equal((await getDoc(copyOf(alice))).exists(), false);
+});
+
+test('nobody else can read, write or delete the copy', async () => {
+    await setDoc(copyOf(admin), stored());
+    for (const other of [bob, guest]) {
+        await denied(getDoc(copyOf(other)));
+        await denied(setDoc(copyOf(other), copy({revision: 2})));
+        await denied(updateDoc(copyOf(other), {lastSeenAt: serverTimestamp()}));
+        await denied(deleteDoc(copyOf(other)));
+    }
+    await denied(setDoc(copyOf(guest, 'bob'), copy()));
+});
+
+test('learners cannot be listed and other paths are closed', async () => {
+    await setDoc(copyOf(admin), stored());
+    await denied(getDocs(collection(alice, 'users')));
+    await denied(getDocs(collection(alice, 'users', 'alice', 'progress')));
+    await denied(getDocs(collectionGroup(alice, 'progress')));
+    await denied(setDoc(doc(alice, 'users', 'alice'), copy()));
+    await denied(setDoc(doc(alice, 'users', 'alice', 'progress', 'second'), copy()));
+});
+
+test('a new copy with a wrong shape is rejected', async () => {
+    const withoutSnapshot = copy();
+    delete withoutSnapshot.snapshot;
+    for (const wrong of [
+        withoutSnapshot,
+        copy({email: 'alice@example.com'}),
+        copy({revision: 2}),
+        copy({revision: '1'}),
+        copy({schemaVersion: 0}),
+        copy({snapshot: 'text'}),
+        copy({snapshot: snapshot(0)}),
+        copy({snapshot: snapshot(204_801)}),
+        copy({updatedAt: Timestamp.now()}),
+        copy({lastSeenAt: Timestamp.now()}),
+    ]) {
+        await denied(setDoc(copyOf(alice), wrong));
+    }
+    await setDoc(copyOf(alice), copy({snapshot: snapshot(204_800)}));
+});
+
+test('a replacement needs the next revision and no older schema', async () => {
+    await setDoc(copyOf(admin), stored({revision: 5, schemaVersion: 2}));
+    for (const revision of [1, 4, 5, 7]) {
+        await denied(setDoc(copyOf(alice), copy({revision, schemaVersion: 2})));
+    }
+    await denied(setDoc(copyOf(alice), copy({revision: 6, schemaVersion: 1})));
+    await setDoc(copyOf(alice), copy({revision: 6, schemaVersion: 2}));
+});
+
+test('a visit is marked with server time, alone and at most once in 30 days', async () => {
+    await setDoc(copyOf(admin), stored({lastSeenAt: daysAgo(29)}));
+    await denied(updateDoc(copyOf(alice), {lastSeenAt: serverTimestamp()}));
+
+    await setDoc(copyOf(admin), stored({lastSeenAt: daysAgo(31)}));
+    await denied(updateDoc(copyOf(alice), {lastSeenAt: Timestamp.now()}));
+    await denied(updateDoc(copyOf(alice), {lastSeenAt: serverTimestamp(), snapshot: snapshot(5)}));
+    await updateDoc(copyOf(alice), {lastSeenAt: serverTimestamp()});
+    await denied(updateDoc(copyOf(alice), {lastSeenAt: serverTimestamp()}));
+});
+
+test('the adapter works within the rules and reports a conflict', async () => {
+    const phone = createFirestoreCloud(alice, 'alice');
+    const laptop = createFirestoreCloud(alice, 'alice');
+    assert.equal(await phone.load(), null);
+    await phone.save(0, new Uint8Array([1, 2]));
+    const loaded = await laptop.load();
+    assert.equal(loaded.revision, 1);
+    assert.deepEqual([...loaded.snapshot], [1, 2]);
+    await laptop.save(1, new Uint8Array([3]));
+    await assert.rejects(phone.save(1, new Uint8Array([4])), {kind: 'conflict'});
+    await assert.rejects(createFirestoreCloud(bob, 'alice').load(), {kind: 'denied'});
+
+    await setDoc(copyOf(admin), stored({lastSeenAt: daysAgo(31)}));
+    await phone.markSeen();
+    await phone.remove();
+    assert.equal(await phone.load(), null);
+});

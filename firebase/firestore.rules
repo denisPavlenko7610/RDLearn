@@ -1,0 +1,42 @@
+rules_version = '2';
+
+// One document per learner (ADR-010). Everything not listed here is denied.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid}/progress/main {
+      function isOwner() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+
+      function isValidCopy() {
+        let data = request.resource.data;
+        return data.keys().hasOnly(['schemaVersion', 'revision', 'updatedAt', 'lastSeenAt', 'snapshot'])
+          && data.keys().hasAll(['schemaVersion', 'revision', 'updatedAt', 'lastSeenAt', 'snapshot'])
+          && data.schemaVersion is int
+          && data.schemaVersion >= 1
+          && data.revision is int
+          && data.updatedAt == request.time
+          && data.lastSeenAt == request.time
+          && data.snapshot is bytes
+          && data.snapshot.size() > 0
+          && data.snapshot.size() <= 204800;
+      }
+
+      // An older page must not overwrite a copy written by a newer one.
+      function isNextRevision() {
+        return request.resource.data.revision == resource.data.revision + 1
+          && request.resource.data.schemaVersion >= resource.data.schemaVersion;
+      }
+
+      function isVisitMark() {
+        return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastSeenAt'])
+          && request.resource.data.lastSeenAt == request.time
+          && request.time > resource.data.lastSeenAt + duration.value(30, 'd');
+      }
+
+      allow get, delete: if isOwner();
+      allow create: if isOwner() && isValidCopy() && request.resource.data.revision == 1;
+      allow update: if isOwner() && ((isValidCopy() && isNextRevision()) || isVisitMark());
+    }
+  }
+}

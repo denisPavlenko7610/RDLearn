@@ -35,9 +35,9 @@ public sealed class WebPagesIntegrationTests : IDisposable
 	[InlineData("/licenses", "shell")]
 	public async Task KnownPage_ReturnsItsHtmlWithoutRedirect(string path, string expected)
 	{
-		using var client = CreateClient();
+		using HttpClient client = CreateClient();
 
-		using var response = await client.GetAsync(path);
+		using HttpResponseMessage response = await client.GetAsync(path);
 
 		Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 		Assert.Equal("text/html", response.Content.Headers.ContentType?.MediaType);
@@ -49,9 +49,9 @@ public sealed class WebPagesIntegrationTests : IDisposable
 	[InlineData("/learn/test-course/unknown-lesson")]
 	public async Task UnknownPage_ReturnsShellWithNotFoundStatus(string path)
 	{
-		using var client = CreateClient();
+		using HttpClient client = CreateClient();
 
-		using var response = await client.GetAsync(path);
+		using HttpResponseMessage response = await client.GetAsync(path);
 
 		Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
 		Assert.Equal("text/html", response.Content.Headers.ContentType?.MediaType);
@@ -64,9 +64,9 @@ public sealed class WebPagesIntegrationTests : IDisposable
 	[InlineData("/assets/unknown")]
 	public async Task UnknownApiPathOrAsset_DoesNotReturnShell(string path)
 	{
-		using var client = CreateClient();
+		using HttpClient client = CreateClient();
 
-		using var response = await client.GetAsync(path);
+		using HttpResponseMessage response = await client.GetAsync(path);
 
 		Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
 		Assert.DoesNotContain("shell", await response.Content.ReadAsStringAsync());
@@ -83,7 +83,7 @@ public sealed class WebPagesIntegrationTests : IDisposable
 
 	private void WritePage(string path, string content)
 	{
-		var file = Path.Combine(webRoot, path);
+		string file = Path.Combine(webRoot, path);
 		Directory.CreateDirectory(Path.GetDirectoryName(file)!);
 		File.WriteAllText(file, content);
 	}

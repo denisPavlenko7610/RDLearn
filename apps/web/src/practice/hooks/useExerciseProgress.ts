@@ -1,4 +1,5 @@
 import {useEffect, useState} from 'react';
+import {useProgressRevision} from '../../cloud-provider';
 import type {ProgressDatabase, ExerciseAttempt} from '../../infrastructure/progress/database';
 import {
     loadLessonCheck,
@@ -41,6 +42,7 @@ export interface UseExerciseProgressReturn {
 
 export function useExerciseProgress(options: UseExerciseProgressOptions): UseExerciseProgressReturn {
     const {database, exercise} = options;
+    const progressRevision = useProgressRevision();
 
     const [savedCheck, setSavedCheck] = useState<SavedCheck>();
     const [solutionProgress, setSolutionProgress] = useState<{
@@ -74,7 +76,7 @@ export function useExerciseProgress(options: UseExerciseProgressOptions): UseExe
         return () => {
             active = false;
         };
-    }, [exercise, database]);
+    }, [exercise, database, progressRevision]);
 
     const revealSolution = () => {
         if (!exercise || !solutionProgressLoaded || solutionVisible) return;

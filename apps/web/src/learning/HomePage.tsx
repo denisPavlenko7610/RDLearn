@@ -1,4 +1,5 @@
 import {useEffect, useState} from 'react';
+import {useCloudAccount, useProgressRevision} from '../cloud-provider';
 import {useProgressDatabase} from '../progress-provider';
 import {CharacterArt} from '../components/CharacterArt';
 import {Icon} from '../components/Icon';
@@ -17,6 +18,8 @@ type ContinueState =
 
 export function HomePage({courses}: {courses: CoursePreview[]}) {
     const database = useProgressDatabase();
+    const progressRevision = useProgressRevision();
+    const cloud = useCloudAccount();
     const [continueState, setContinueState] = useState<ContinueState>({status: 'loading'});
     const [resetState, setResetState] = useState<'idle' | 'resetting' | 'done' | 'error'>('idle');
 
@@ -50,18 +53,24 @@ export function HomePage({courses}: {courses: CoursePreview[]}) {
         return () => {
             active = false;
         };
-    }, [courses, database]);
+    }, [courses, database, progressRevision]);
 
     const destination = continueState.status === 'ready' ? continueState.destination : null;
 
     async function resetLocalProgress() {
         setResetState('resetting');
         try {
-            const reset = await resetProgress(database, message => window.confirm(message));
-            if (!reset) {
+            // The cloud copy goes first: otherwise the next sync would bring everything back.
+            const signedIn = cloud !== null && cloud.state.name !== null;
+            const confirmed = window.confirm(
+                signedIn ? messages.storage.resetConfirmationWithCloud : messages.storage.resetConfirmation,
+            );
+            if (!confirmed) {
                 setResetState('idle');
                 return;
             }
+            if (signedIn) await cloud.account.deleteCopy();
+            await resetProgress(database, () => true);
             setContinueState({status: 'ready', destination: null});
             setResetState('done');
         } catch {

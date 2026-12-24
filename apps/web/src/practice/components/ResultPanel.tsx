@@ -10,7 +10,8 @@ export interface ResultPanelProps {
     busy: boolean;
     ready: boolean;
     startupFailed: boolean;
-    runnerOrigin: string;
+    /** The runner is downloaded only after the learner starts working with code. */
+    requested: boolean;
     canCheck: boolean;
     /** Above one, the report tells the public test from the additional ones. */
     testCount?: number;
@@ -26,7 +27,7 @@ export function ResultPanel({
     busy,
     ready,
     startupFailed,
-    runnerOrigin,
+    requested,
     canCheck,
     testCount = 0,
     onNavigateToDiagnostic,
@@ -54,7 +55,7 @@ export function ResultPanel({
                           : messages.practice.waiting}
                 </span>
             </div>
-            {!ready && runnerOrigin && (
+            {requested && !ready && (
                 <div className="output-empty">
                     {startupFailed ? (
                         <>
@@ -66,13 +67,13 @@ export function ResultPanel({
                     )}
                 </div>
             )}
-            {ready && !result && !busy && (
+            {(ready || !requested) && !result && !busy && (
                 <div className="output-empty">
                     <span className="prompt">›</span>{' '}
                     {canCheck ? messages.practice.runOrCheckPrompt : messages.practice.runPrompt}
                 </div>
             )}
-            {busy && (
+            {busy && ready && (
                 <div className="output-empty">
                     <span className="spinner" /> {messages.practice.compiling}
                 </div>

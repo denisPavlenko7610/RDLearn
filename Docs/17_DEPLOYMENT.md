@@ -26,19 +26,23 @@ npm run preview:web
 
 ## Статический сайт на Cloudflare Pages
 
-Решение — [ADR-012](ADR-012-static-hosting.md), публичный адрес ещё не переключён. `npm run build:static` собирает `dist/static-site`.
+Решение — [ADR-012](ADR-012-static-hosting.md), сайт опубликован на `https://rdlearn.pages.dev`, но код пока запускается только на Render. `npm run build:static` собирает `dist/static-site`.
 
-| Настройка | Сайт | Второй runner |
-|---|---|---|
-| Репозиторий и ветка | этот, `master` | этот, `master` |
-| Build command | `npm run build:static` | `npm run build --workspace apps/runner` |
-| Output directory | `dist/static-site` | `apps/runner/dist` |
-| `NODE_VERSION` | `24` | `24` |
-| `VITE_SITE_URL` | адрес сайта | — |
-| `VITE_RUNNER_ORIGIN` | адрес второго runner | — |
-| `VITE_APP_ORIGIN` | — | адрес сайта |
+Cloudflare → Workers & Pages → Create → Pages → Connect to Git, репозиторий этот:
 
-Адреса — без `/` в конце. Нынешний проект `rdlearn-runner` не трогай: он обслуживает сайт на Render.
+| Настройка | Значение |
+|---|---|
+| Project name | `rdlearn` |
+| Production branch | `master` |
+| Framework preset | None |
+| Build command | `npm run build:static` |
+| Build output directory | `dist/static-site` |
+| `VITE_RUNNER_ORIGIN` | `https://rdlearn-runner.pages.dev` |
+| `VITE_SITE_URL` | адрес сайта, ожидаемый — `https://rdlearn.pages.dev` |
+
+Адреса — без `/` в конце. Если имя занято, Cloudflare добавит к адресу суффикс: исправь `VITE_SITE_URL` и пересобери. Версию Node берут из `.node-version`. Проект `rdlearn-runner` меняй только на шаге 3 [переключения](ADR-012-static-hosting.md#переключение).
+
+Проверка опубликованного сайта, собранного из того же commit: `npm run verify:static-site -- https://rdlearn.pages.dev`. Она сравнивает все адреса с ASP.NET и требует ответ 304 для уже загруженного файла.
 
 Проверка на своём компьютере. Переменные обязательны: сверка сравнивает CSP.
 
@@ -51,6 +55,10 @@ npm run test:e2e:static
 ```
 
 Первый запуск скачивает эмулятор Wrangler через `npx`; вход в Cloudflare не нужен.
+
+## Будильник Render
+
+Render Free засыпает после 15 минут без запросов. Cloudflare Worker `rdlearn-keepalive` по расписанию `*/10 * * * *` запрашивает `/api/v1/health`; код — `tools/deployment/keep-alive-worker.js`, вставлен в панели Cloudflare вручную. 750 бесплатных часов хватает на один круглосуточный сервис: второй бесплатный сервис в этом аккаунте Render не заводить: при исчерпании часов Render останавливает все бесплатные сервисы до следующего месяца. Прямого запрета на такие запросы в [описании бесплатного плана](https://render.com/docs/free), [правилах](https://render.com/acceptable-use) и [условиях](https://render.com/terms) нет, но нет и разрешения, а обход ограничений использования запрещён общей формулировкой: Render может остановить сервис (проверено 24.12.2026). После переезда на Pages будильник удаляется. От перезапусков и долгого деплоя будильник не защищает.
 
 ## Публикация и CI
 

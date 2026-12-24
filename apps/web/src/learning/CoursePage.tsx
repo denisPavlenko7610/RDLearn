@@ -1,4 +1,5 @@
 import {useEffect, useMemo, useState} from 'react';
+import {useProgressRevision} from '../cloud-provider';
 import {useProgressDatabase} from '../progress-provider';
 import {Icon} from '../components/Icon';
 import {Page, PageHeader} from '../components/Page';
@@ -12,6 +13,7 @@ type ProgressState =
 
 export function CoursePage({course}: {course: CoursePackage}) {
     const database = useProgressDatabase();
+    const progressRevision = useProgressRevision();
     const exerciseIds = useMemo(
         () => [
             ...new Set(
@@ -41,7 +43,7 @@ export function CoursePage({course}: {course: CoursePackage}) {
         return () => {
             active = false;
         };
-    }, [course, database, exerciseIds]);
+    }, [course, database, exerciseIds, progressRevision]);
 
     const completion = courseProgress?.percentage ?? null;
 
