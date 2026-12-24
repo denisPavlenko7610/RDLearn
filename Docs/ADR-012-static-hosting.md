@@ -1,6 +1,6 @@
 # ADR-012: публичный сайт раздаётся статикой
 
-- Статус: принят, адрес ещё не переключён. **Решение (24.12.2026, владелец):** учеников пока нет, поэтому переезжаем на Cloudflare Pages. Это отменяет решение того же дня остаться на `rdlearn.onrender.com`. До переключения Render будит Cloudflare Worker `rdlearn-keepalive`.
+- Статус: принят, публичный адрес — `https://rdlearn.pages.dev`; Render ещё не выключен. **Решение (24.12.2026, владелец):** учеников пока нет, поэтому переезжаем на Cloudflare Pages. Это отменяет решение того же дня остаться на `rdlearn.onrender.com`. До переключения Render будит Cloudflare Worker `rdlearn-keepalive`.
 - Дата: 2026-12-24.
 
 ## Контекст
@@ -46,9 +46,9 @@ ASP.NET сейчас ничего не вычисляет на запрос: к�
 
 1. ✅ Создать один проект Pages для сайта ([настройки](17_DEPLOYMENT.md#статический-сайт-на-cloudflare-pages)). Второй runner не нужен: старым адресом никто не пользуется.
 2. ✅ Проверить страницы и данные: `npm run verify:static-site -- <адрес>`. Код на новом адресе ещё не запускается, runner доверяет только Render.
-3. В проекте `rdlearn-runner` заменить `VITE_APP_ORIGIN` на новый адрес (он задан прямо в Build command) и пересобрать. С этого момента код запускается на новом сайте и не запускается на старом.
+3. ✅ В проекте `rdlearn-runner` заменить `VITE_APP_ORIGIN` на новый адрес (он задан прямо в Build command) и пересобрать. С этого момента код запускается на новом сайте и не запускается на старом.
 4. Пройти чек-лист выпуска, замерить первое открытие после часа тишины: не дольше 3 секунд.
-5. Заменить адрес по умолчанию в `apps/web/vite.config.ts` и `tools/content/preview-manifest.ts`, README и `AGENTS.md`; добавить его в разрешённые домены Firebase. Остановить сервис Render, удалить Worker и `tools/deployment/keep-alive-worker.js`.
+5. Заменить адрес по умолчанию в `apps/web/vite.config.ts` и `tools/content/preview-manifest.ts` и `AGENTS.md`. Домен уже добавлен в Firebase. Остановить сервис Render, удалить Worker и `tools/deployment/keep-alive-worker.js`.
 
 **Откат.** До шага 5: вернуть `VITE_APP_ORIGIN` у runner на `https://rdlearn.onrender.com` и пересобрать его. После шага 5 — ещё включить сервис Render.
 

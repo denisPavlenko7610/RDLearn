@@ -548,7 +548,7 @@ function escapeXml(value: string): string {
 }
 
 export function lessonPreviewManifest(
-  siteOrigin = "https://rdlearn.onrender.com",
+  siteOrigin = "https://rdlearn.pages.dev",
 ): Plugin {
   return {
     name: "rdlearn-lesson-preview",

@@ -96,7 +96,9 @@ test("learner completes the first C# exercise in the browser runtime", async ({
   const editor = page.locator(".monaco-editor .view-lines");
   await expect(editor).toBeVisible();
   await editor.click();
-  await page.keyboard.press("Control+A");
+  // Monaco follows the browser's user agent, and Playwright WebKit reports macOS.
+  const isMac = await page.evaluate(() => navigator.userAgent.includes("Macintosh"));
+  await page.keyboard.press(isMac ? "Meta+A" : "Control+A");
   // insertText skips Monaco's suggestions, which can rewrite typed code.
   await page.keyboard.insertText('Console.WriteLine("READY");');
   await checkButton.click();

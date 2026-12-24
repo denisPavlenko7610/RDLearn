@@ -7,7 +7,7 @@ import {lessonPreviewManifest} from '../../tools/content/preview-manifest.ts';
 export default defineConfig(({mode}) => {
     const env = loadEnv(mode, process.cwd());
     const runnerOrigin = cspOrigin(env.VITE_RUNNER_ORIGIN, 'VITE_RUNNER_ORIGIN');
-    const siteOrigin = env.VITE_SITE_URL || 'https://rdlearn.onrender.com';
+    const siteOrigin = env.VITE_SITE_URL || 'https://rdlearn.pages.dev';
     const headers = webSecurityHeaders(runnerOrigin);
 
     return {

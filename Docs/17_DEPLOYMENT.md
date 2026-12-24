@@ -17,16 +17,16 @@ npm run preview:web
 
 ## Публичное размещение
 
-Основной профиль — ASP.NET Core и React с одного адреса, runner на отдельном HTTPS-origin. Текущий публичный target: `https://rdlearn.onrender.com` на Render Free и `https://rdlearn-runner.pages.dev` на Cloudflare Pages. Перед выпуском повторно проверь лимиты, квоты, холодный старт и стоимость: бесплатный план Render не гарантирует постоянную доступность. [Render](https://render.com/docs/free) · [Cloudflare Pages](https://developers.cloudflare.com/pages/platform/limits/)
+Публичный сайт — [статика на Cloudflare Pages](#статический-сайт-на-cloudflare-pages): `https://rdlearn.pages.dev`, runner — `https://rdlearn-runner.pages.dev`. Прежний сервис `https://rdlearn.onrender.com` на Render Free ещё включён для отката. ASP.NET Core остаётся поддерживаемым профилем с React на одном адресе. Перед выпуском повторно проверь лимиты, квоты, холодный старт и стоимость: бесплатный план Render не гарантирует постоянную доступность. [Render](https://render.com/docs/free) · [Cloudflare Pages](https://developers.cloudflare.com/pages/platform/limits/)
 
-- Явно задай `VITE_APP_ORIGIN` и `VITE_RUNNER_ORIGIN` при сборке. `VITE_SITE_URL` задаёт канонический HTTPS-origin для sitemap; если переменная не задана, используется `https://rdlearn.onrender.com`. Сборка также генерирует `robots.txt` с адресом sitemap. Конфигурация Vite генерирует `dist/_headers` для Pages. Для другого статического хоста настрой эквивалентные заголовки. [Правила Pages](https://developers.cloudflare.com/pages/configuration/headers/)
+- Явно задай `VITE_APP_ORIGIN` и `VITE_RUNNER_ORIGIN` при сборке. `VITE_SITE_URL` задаёт канонический HTTPS-origin для sitemap; если переменная не задана, используется `https://rdlearn.pages.dev`. Сборка также генерирует `robots.txt` с адресом sitemap. Конфигурация Vite генерирует `dist/_headers` для Pages. Для другого статического хоста настрой эквивалентные заголовки. [Правила Pages](https://developers.cloudflare.com/pages/configuration/headers/)
 - `npm run publish:api` собирает оба приложения и включает web-артефакты в ASP.NET-публикацию. Dockerfile содержит сборку основного хоста. Runner выкладывается отдельно из того же коммита. Для CSP основного хоста задай `VITE_RUNNER_ORIGIN` и при запуске ASP.NET.
 - Автономный профиль публикует `apps/web/dist` и `apps/runner/dist` на разных origin. При смене origin сайта перенос IndexedDB возможен через экспорт и импорт.
 - В публичном smoke проверь прямые ссылки и assets, CSP обоих origin, MIME `application/wasm`, кэширование, Run/Check/Stop, черновики и прогресс. Для ASP.NET-профиля дополнительно проверь `/api/v1/health` и 404 API; статический профиль не требует API. Запиши версии обоих артефактов, размер и холодный старт. При сбое верни совместимую пару сборок. Храни секреты в настройках CI вне переменных `VITE_*`.
 
 ## Статический сайт на Cloudflare Pages
 
-Решение — [ADR-012](ADR-012-static-hosting.md), сайт опубликован на `https://rdlearn.pages.dev`, но код пока запускается только на Render. `npm run build:static` собирает `dist/static-site`.
+Решение — [ADR-012](ADR-012-static-hosting.md), публичный адрес — `https://rdlearn.pages.dev`. На старом адресе Render код больше не запускается. `npm run build:static` собирает `dist/static-site`.
 
 Cloudflare → Workers & Pages → Create → Pages → Connect to Git, репозиторий этот:
 
