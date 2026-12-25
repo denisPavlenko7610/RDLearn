@@ -164,5 +164,15 @@ export function mergeProgressRecords(
                     ? imported
                     : current,
         ),
+        // The latest decision wins; of two simultaneous ones, the removed mark.
+        moduleChecks: mergeByKey(
+            local.moduleChecks,
+            file.moduleChecks,
+            record => JSON.stringify([record.courseId, record.moduleId]),
+            (current, imported) =>
+                imported.updatedAt > current.updatedAt || (imported.updatedAt === current.updatedAt && !imported.passed)
+                    ? imported
+                    : current,
+        ),
     };
 }

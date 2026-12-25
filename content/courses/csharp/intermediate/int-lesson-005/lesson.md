@@ -76,5 +76,3 @@ record R(int N);
 - `init` запрещает менять свойство после создания.
 - `with` создаёт изменённую копию record.
 - Неизменяемость внешнего объекта не защищает вложенный список.
-
-Подробнее: [records](https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/record).

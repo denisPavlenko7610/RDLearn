@@ -59,5 +59,3 @@ print(sum(abs(r - g) for r, g in zip([10, 10], [8, 13])) / 2)
 - Регрессия предсказывает число.
 - `y = wx + b` — простейшая модель.
 - MAE — средний промах.
-
-Подробнее: [линейная регрессия](https://developers.google.com/machine-learning/crash-course/linear-regression).

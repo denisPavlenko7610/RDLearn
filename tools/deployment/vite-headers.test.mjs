@@ -43,6 +43,21 @@ test("web CSP allows only the configured runner frame and applies security heade
   });
 });
 
+test("the visit counter adds exactly its two addresses", () => {
+  const plain = webSecurityHeaders("'none'")["Content-Security-Policy"];
+  const counted = webSecurityHeaders("'none'", {
+    scriptUrl: "https://cloud.umami.is/script.js",
+    collectUrl: "https://gateway.umami.is/api/send",
+  })["Content-Security-Policy"];
+  assert.doesNotMatch(plain, /umami/);
+  assert.equal(
+    counted
+      .replace(" https://cloud.umami.is/script.js;", ";")
+      .replace(" https://gateway.umami.is/api/send;", ";"),
+    plain,
+  );
+});
+
 test("ASP.NET sends the same Firebase sources as the static build", () => {
   const program = readFileSync(
     new URL("../../src/RDLearn.Api/Program.cs", import.meta.url),

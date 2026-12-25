@@ -1,5 +1,6 @@
 import notice from '../../../../NOTICE?raw';
 import type {ReactNode} from 'react';
+import {analyticsConfig} from '../analytics';
 import {InfoSections, type InfoSection} from '../components/InfoSections.ts';
 import {Page, PageHeader} from '../components/Page';
 import {messages} from '../locales/index.ts';
@@ -27,10 +28,18 @@ export function AboutPage() {
 }
 
 export function PrivacyPage() {
+    const {sections, counter, counterPolicy, hostingPolicies} = messages.privacy;
     return (
-        <InfoPage {...messages.privacy}>
+        <InfoPage
+            {...messages.privacy}
+            sections={
+                analyticsConfig
+                    ? sections.map(section => (section.title === counter.title ? counter : section))
+                    : sections
+            }
+        >
             <ul>
-                {messages.privacy.hostingPolicies.map(({label, href}) => (
+                {(analyticsConfig ? [...hostingPolicies, counterPolicy] : hostingPolicies).map(({label, href}) => (
                     <li key={href}>
                         <a href={href} rel="noreferrer">
                             {label}

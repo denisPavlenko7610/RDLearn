@@ -10,13 +10,15 @@ export interface CompanionTalk {
     speaker: CompanionName;
     /** Lines the current speaker has said in a row. */
     said: number;
+    /** Lesson steps opened so far on this page. */
+    steps?: number;
     /** Next chatter line of each character. It is kept between visits, so stories do not start over. */
     positions: Partial<Record<CompanionName, number>>;
     reaction?: CompanionEvent;
     reactionCounts: Partial<Record<CompanionEvent, number>>;
 }
 
-export type CompanionAction = {type: 'next'} | {type: 'another'} | {type: 'react'; event: CompanionEvent};
+export type CompanionAction = {type: 'next'} | {type: 'step'} | {type: 'react'; event: CompanionEvent};
 
 export interface CompanionLine {
     mood: CompanionMood;
@@ -26,7 +28,13 @@ export interface CompanionLine {
 type TalkStorage = Pick<Storage, 'getItem' | 'setItem'>;
 
 const storageKey = 'rdlearn.companion';
+const seenKey = 'rdlearn.companion-seen';
+const absenceMs = 7 * 24 * 60 * 60 * 1000;
+/** So many failed checks in a row mean the learner is stuck. */
+export const failuresToStruggle = 3;
 const linesPerSpeaker = 3;
+/** A new line on every step would pull the eyes away from the lesson. */
+const stepsPerLine = 3;
 
 export const companionNames = Object.keys(crew) as CompanionName[];
 
@@ -37,6 +45,9 @@ const reactionMoods: Record<CompanionEvent, CompanionMood> = {
     broken: 'surprised',
     crashed: 'surprised',
     stuck: 'shy',
+    struggle: 'worried',
+    fixed: 'proud',
+    returned: 'happy',
 };
 
 function getBrowserStorage(): TalkStorage | undefined {
@@ -70,6 +81,24 @@ export function saveTalkPositions({speaker, positions}: CompanionTalk, storage =
     }
 }
 
+/** True on the first visit of a study page after a week away. */
+export function takeReturn(now = Date.now(), storage = getBrowserStorage()): boolean {
+    try {
+        const seen = Number(storage?.getItem(seenKey));
+        storage?.setItem(seenKey, String(now));
+        return seen > 0 && now - seen >= absenceMs;
+    } catch {
+        return false;
+    }
+}
+
+/** What a check means after `failures` failed ones in a row. */
+export function followCheck(failures: number, event: CompanionEvent): {failures: number; event: CompanionEvent} {
+    if (event === 'passed') return {failures: 0, event: failures > 0 ? 'fixed' : 'passed'};
+    const next = failures + 1;
+    return {failures: next, event: next % failuresToStruggle === 0 ? 'struggle' : event};
+}
+
 /** The companion belongs to the study pages: a lesson, an exercise and the playground. */
 export function hasCompanion(path: string): boolean {
     return path === '/playground' || /^\/(?:practice|learn\/[^/]+)\/[^/]+$/.test(path);
@@ -98,13 +127,19 @@ export function continueTalk(talk: CompanionTalk, action: CompanionAction): Comp
         };
     }
 
+    if (action.type === 'step') {
+        const steps = (talk.steps ?? 0) + 1;
+        const quiet: CompanionTalk = {...talk, steps, reaction: undefined};
+        return steps % stepsPerLine === 0 ? continueTalk(quiet, {type: 'next'}) : quiet;
+    }
+
     const {speaker} = talk;
     const heard: CompanionTalk = {
         ...talk,
         reaction: undefined,
         positions: {...talk.positions, [speaker]: (talk.positions[speaker] ?? 0) + 1},
     };
-    if (action.type === 'another' || talk.said >= linesPerSpeaker) return callNext(heard);
+    if (talk.said >= linesPerSpeaker) return callNext(heard);
     return {...heard, said: talk.said + 1};
 }
 

@@ -1,4 +1,5 @@
 import {useEffect, useState} from 'react';
+import {analyticsConfig, readAnalyticsEnabled, saveAnalyticsEnabled} from '../analytics';
 import {Page, PageHeader} from '../components/Page';
 import {messages} from '../locales/index.ts';
 import {editorFontSizes, readEditorFontSize, saveEditorFontSize, type EditorFontSize} from './editor-font-size';
@@ -6,6 +7,8 @@ import {looks} from '../look';
 import {useLook} from '../use-look';
 import {useMotionSetting} from '../use-motion';
 import {useTheme} from '../use-theme';
+import {ByteSettings} from './ByteSettings';
+import {NeonSettings} from './NeonSettings';
 import {readWholeLesson, saveWholeLesson} from './lesson-view';
 import {readStoryEnabled, saveStoryEnabled} from './story-mode';
 import './settings-page.css';
@@ -17,6 +20,7 @@ export function SettingsPage() {
     const [fontSize, setFontSize] = useState(readEditorFontSize);
     const [storyEnabled, setStoryEnabled] = useState(true);
     const [wholeLesson, setWholeLesson] = useState(readWholeLesson);
+    const [analyticsEnabled, setAnalyticsEnabled] = useState(readAnalyticsEnabled);
 
     useEffect(() => {
         setStoryEnabled(readStoryEnabled());
@@ -35,6 +39,11 @@ export function SettingsPage() {
     function selectWholeLesson(whole: boolean) {
         setWholeLesson(whole);
         saveWholeLesson(whole);
+    }
+
+    function selectAnalyticsEnabled(enabled: boolean) {
+        setAnalyticsEnabled(enabled);
+        saveAnalyticsEnabled(enabled);
     }
 
     return (
@@ -90,6 +99,10 @@ export function SettingsPage() {
                     </label>
                 </div>
             </section>
+
+            {look === 'neon' && <NeonSettings />}
+
+            <ByteSettings />
 
             <section className="card settings-section" aria-labelledby="settings-motion-title">
                 <h2 id="settings-motion-title">{messages.settings.motion}</h2>
@@ -163,6 +176,26 @@ export function SettingsPage() {
                     {messages.start.reopen}
                 </a>
             </section>
+
+            {analyticsConfig && (
+                <section className="card settings-section" aria-labelledby="settings-analytics-title">
+                    <h2 id="settings-analytics-title">{messages.settings.analytics}</h2>
+                    <div className="settings-options">
+                        <label>
+                            <input
+                                type="checkbox"
+                                name="analytics"
+                                checked={analyticsEnabled}
+                                onChange={event => selectAnalyticsEnabled(event.currentTarget.checked)}
+                            />
+                            {messages.settings.analyticsEnabled}
+                        </label>
+                    </div>
+                    <p>
+                        {messages.settings.analyticsDescription} <a href="/privacy">{messages.settings.analyticsLink}</a>
+                    </p>
+                </section>
+            )}
 
             <section className="card settings-section" aria-labelledby="settings-data-title">
                 <h2 id="settings-data-title">{messages.settings.data}</h2>

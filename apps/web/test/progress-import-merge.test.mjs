@@ -13,6 +13,7 @@ function emptyRecords() {
         achievementEvents: [],
         metadata: [],
         questionReviews: [],
+        moduleChecks: [],
     };
 }
 

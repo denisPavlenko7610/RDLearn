@@ -8,6 +8,7 @@ import {calculateCourseProgress, type CourseProgress} from './course-progress';
 import {findNextStep, loadNextStepProgress, type NextStep} from './next-step';
 import {buildCourseMap, type MapDistrict} from './course-map';
 import {CourseMap} from './CourseMap';
+import {currentModuleId, sceneOfModule} from './scene';
 import type {CoursePackage} from './preview-content';
 import {readStoryEnabled} from './story-mode';
 import './course-page.css';
@@ -62,6 +63,7 @@ export function CoursePage({course}: {course: CoursePackage}) {
     return (
         <Page
             className="course-page"
+            scene={sceneOfModule(currentModuleId(districts))}
             crumbs={[{label: messages.course.courseCatalog, href: '/learn'}, {label: course.title}]}
         >
             <PageHeader
@@ -115,7 +117,12 @@ export function CoursePage({course}: {course: CoursePackage}) {
                         )}
                     </section>
                 </div>
-                <CourseMap course={course} districts={districts} storyEnabled={storyEnabled} openFirst={progressFailed} />
+                <CourseMap
+                    course={course}
+                    districts={districts}
+                    storyEnabled={storyEnabled}
+                    openFirst={progressFailed}
+                />
             </div>
         </Page>
     );

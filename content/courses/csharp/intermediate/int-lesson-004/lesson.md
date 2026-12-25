@@ -71,5 +71,3 @@ Console.WriteLine(value);
 - Значимый тип в `object` копируется в новый объект.
 - Распаковка требует того же типа.
 - `is` безопаснее приведения, `List<T>` не упаковывает.
-
-Подробнее: [boxing и unboxing](https://learn.microsoft.com/dotnet/csharp/programming-guide/types/boxing-and-unboxing).

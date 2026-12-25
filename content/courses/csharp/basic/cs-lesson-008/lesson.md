@@ -90,5 +90,3 @@ Console.WriteLine(total);
 - `for (старт; условие; шаг)` подходит, когда число повторов известно заранее.
 - `<=` включает границу, `<` — нет. Ошибка на единицу встречается чаще всех остальных.
 - Копилку создают до цикла, а внутри только пополняют.
-
-Подробнее: [оператор for](https://learn.microsoft.com/dotnet/csharp/language-reference/statements/iteration-statements#the-for-statement).

@@ -147,6 +147,7 @@ test('endless conflicts end with an error', async context => {
                 bookmarks: [],
                 achievementEvents: [],
                 questionReviews: [],
+                moduleChecks: [],
             })
         ).snapshot;
     };
@@ -285,6 +286,7 @@ test('an oversized snapshot drops the oldest attempts only', async () => {
         })),
         bookmarks: [{targetType: 'lesson', targetId: 'one', createdAt: 1}],
         questionReviews: [],
+        moduleChecks: [],
         achievementEvents: [],
     };
     const {snapshot} = await encodeSnapshot(records, 8_000);

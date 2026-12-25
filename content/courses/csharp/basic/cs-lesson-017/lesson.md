@@ -60,8 +60,3 @@ class SoundSensor : ISensor
 ## Что запомнить
 
 Интерфейс задаёт общий контракт, а классы реализуют его каждый по-своему. Ссылка типа `ISensor` позволяет вызывать общий метод у разных объектов; в следующем уроке разберём обработку исключений.
-
-## Подробнее
-
-- [Интерфейсы в C#](https://learn.microsoft.com/dotnet/csharp/fundamentals/types/interfaces)
-- [Полиморфизм](https://learn.microsoft.com/dotnet/csharp/fundamentals/object-oriented/polymorphism)

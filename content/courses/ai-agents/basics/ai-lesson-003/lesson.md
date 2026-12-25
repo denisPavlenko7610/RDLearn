@@ -69,5 +69,3 @@ True
 - Train и test не пересекаются.
 - `seed` делает разбиение повторяемым.
 - Оценка на обучающих данных завышена.
-
-Подробнее: [разделение данных](https://developers.google.com/machine-learning/crash-course/overfitting/dividing-datasets).

@@ -109,25 +109,30 @@ export function EditorPanel({
                     />
                 </div>
             </Suspense>
-            {/* Exercises have fixed data, so the input stays folded unless the learner needs it. */}
-            <details className="stdin-panel" open={!onCheck}>
-                <summary>{messages.practice.standardInput}</summary>
-                <div className="stdin-panel-header">
-                    <label htmlFor="runner-stdin">{messages.practice.stdinLabel(python ? 'python' : 'csharp')}</label>
-                    <span>
-                        {stdin.length.toLocaleString(currentLocale)} / {maxStdinLength.toLocaleString(currentLocale)}
-                    </span>
-                </div>
-                <textarea
-                    id="runner-stdin"
-                    rows={2}
-                    value={stdin}
-                    maxLength={maxStdinLength}
-                    disabled={!draftLoaded || busy}
-                    placeholder={messages.practice.stdinPlaceholder(python ? 'python' : 'csharp')}
-                    onChange={event => onStdinChange(event.currentTarget.value)}
-                />
-            </details>
+            {/* Exercises bring their own data, so only the playground takes input. */}
+            {!onCheck && (
+                <details className="stdin-panel" open>
+                    <summary>{messages.practice.standardInput}</summary>
+                    <div className="stdin-panel-header">
+                        <label htmlFor="runner-stdin">
+                            {messages.practice.stdinLabel(python ? 'python' : 'csharp')}
+                        </label>
+                        <span>
+                            {stdin.length.toLocaleString(currentLocale)} /{' '}
+                            {maxStdinLength.toLocaleString(currentLocale)}
+                        </span>
+                    </div>
+                    <textarea
+                        id="runner-stdin"
+                        rows={2}
+                        value={stdin}
+                        maxLength={maxStdinLength}
+                        disabled={!draftLoaded || busy}
+                        placeholder={messages.practice.stdinPlaceholder(python ? 'python' : 'csharp')}
+                        onChange={event => onStdinChange(event.currentTarget.value)}
+                    />
+                </details>
+            )}
             <div className="editor-footer">
                 <span>
                     {saveStatus === 'pending' || saveStatus === 'saving'
@@ -148,25 +153,20 @@ export function EditorPanel({
                 </span>
             </div>
             <div className="action-row">
+                {/* The check also shows what the program printed, so an exercise needs no separate run. */}
                 {busy ? (
-                    <Button variant="stop" onClick={onStop}>
+                    <Button key="stop" variant="stop" onClick={onStop}>
                         <span>■</span> {messages.practice.stop}
                     </Button>
                 ) : (
-                    <>
-                        {onCheck && (
-                            <Button variant="primary" onClick={onCheck} disabled={!runnerAvailable || !draftLoaded}>
-                                <span>✓</span> {messages.practice.check}
-                            </Button>
-                        )}
-                        <Button
-                            variant={onCheck ? undefined : 'primary'}
-                            onClick={onRun}
-                            disabled={!runnerAvailable || !draftLoaded}
-                        >
-                            <span>▶</span> {messages.practice.run}
-                        </Button>
-                    </>
+                    <Button
+                        key="main"
+                        variant="primary"
+                        onClick={onCheck ?? onRun}
+                        disabled={!runnerAvailable || !draftLoaded}
+                    >
+                        <span>{onCheck ? '✓' : '▶'}</span> {onCheck ? messages.practice.check : messages.practice.run}
+                    </Button>
                 )}
                 <MoreMenu>
                     <Button onClick={handleReset} disabled={busy || !draftLoaded}>

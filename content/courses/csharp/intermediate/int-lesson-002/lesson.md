@@ -86,5 +86,3 @@ struct Unit { public int Power; }
 - `=` и передача в метод копируют структуру.
 - Изменённую копию нужно сохранить обратно.
 - Маленькие неизменяемые структуры безопаснее всего.
-
-Подробнее: [struct](https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/struct).

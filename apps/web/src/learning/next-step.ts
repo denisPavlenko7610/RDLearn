@@ -1,12 +1,20 @@
-import type {Draft, ExerciseProgress, LessonProgress, ProgressDatabase} from '../infrastructure/progress/database';
+import type {
+    Draft,
+    ExerciseProgress,
+    LessonProgress,
+    ModuleCheck,
+    ProgressDatabase,
+} from '../infrastructure/progress/database';
 import {messages} from '../locales/index.ts';
 import {exerciseState} from './course-progress.ts';
+import {findKnownModules, moduleKey} from './module-check.ts';
 import {exercisePath, lessonPath, type CoursePackage, type PreviewExerciseLink} from './preview-content.ts';
 
 export interface NextStepProgress {
     lessons: readonly LessonProgress[];
     exercises: readonly ExerciseProgress[];
     drafts: readonly Pick<Draft, 'exerciseId' | 'updatedAt'>[];
+    checks?: readonly ModuleCheck[];
 }
 
 export type NextStepReason =
@@ -16,6 +24,7 @@ export type NextStepReason =
     | 'review'
     | 'next-lesson'
     | 'next-module'
+    | 'after-known'
     | 'skipped-lesson'
     | 'course-complete';
 
@@ -34,12 +43,13 @@ const reviewMinutes = 2;
 const exerciseMinutes: Record<PreviewExerciseLink['difficulty'], number> = {easy: 4, medium: 7, hard: 12};
 
 export async function loadNextStepProgress(database: ProgressDatabase): Promise<NextStepProgress> {
-    const [lessons, exercises, drafts] = await Promise.all([
+    const [lessons, exercises, drafts, checks] = await Promise.all([
         database.lessonProgress.toArray(),
         database.exerciseProgress.toArray(),
         database.drafts.toArray(),
+        database.moduleChecks.toArray(),
     ]);
-    return {lessons, exercises, drafts};
+    return {lessons, exercises, drafts, checks};
 }
 
 /**
@@ -47,8 +57,18 @@ export async function loadNextStepProgress(database: ProgressDatabase): Promise<
  * `reviewReady` is for a learner who has just arrived; a review never interrupts started work.
  */
 export function findNextStep(course: CoursePackage, progress: NextStepProgress, reviewReady = false): NextStep | null {
-    const lessons = course.modules.flatMap(module => module.lessons);
-    if (lessons.length === 0) return null;
+    if (course.modules.every(module => module.lessons.length === 0)) return null;
+    // A module the learner already knows is never offered.
+    const known = findKnownModules(progress.checks ?? [], progress.exercises);
+    const isKnown = (module: CoursePackage['modules'][number]) => known.has(moduleKey(course.id, module.id));
+    const lessons = course.modules.filter(module => !isKnown(module)).flatMap(module => module.lessons);
+    const courseStep: NextStep = {
+        kind: 'course',
+        href: '/learn/' + course.id,
+        title: course.title,
+        reason: 'course-complete',
+    };
+    if (lessons.length === 0) return courseStep;
 
     const state = indexProgress(progress);
     const pending = (lesson: CourseLesson) => pendingExercises(lesson, state);
@@ -79,7 +99,9 @@ export function findNextStep(course: CoursePackage, progress: NextStepProgress, 
     });
 
     const current = findCurrentLesson(lessons, state);
-    if (!current) return lessonStep(lessons[0], 'first-lesson');
+    if (!current) {
+        return lessonStep(lessons[0], course.modules.some(isKnown) ? 'after-known' : 'first-lesson');
+    }
 
     // The current lesson goes first, so a hard exercise left behind does not pull the learner out of it.
     const started = findStarted([current]);
@@ -106,7 +128,7 @@ export function findNextStep(course: CoursePackage, progress: NextStepProgress, 
     }
     const skipped = lessons.find(lesson => !isDone(lesson));
     if (skipped) return lessonStep(skipped, 'skipped-lesson');
-    return {kind: 'course', href: '/learn/' + course.id, title: course.title, reason: 'course-complete'};
+    return courseStep;
 }
 
 /** Whether the step is the lesson itself or one of its exercises. */

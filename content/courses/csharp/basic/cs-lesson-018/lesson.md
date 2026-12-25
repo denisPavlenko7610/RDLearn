@@ -63,8 +63,3 @@ catch (FormatException)
 ## Что запомнить
 
 `TryParse` сообщает об ожидаемой ошибке преобразования через `false`, а `try/catch` позволяет обработать конкретное исключение. Выбирай способ по ситуации и не подавляй ошибки без обработки. Далее: «LINQ».
-
-## Подробнее
-
-- [Int32.TryParse](https://learn.microsoft.com/dotnet/api/system.int32.tryparse)
-- [Обработка исключений в C#](https://learn.microsoft.com/dotnet/csharp/language-reference/statements/exception-handling-statements)

@@ -2,7 +2,6 @@ import {useEffect, useState} from 'react';
 import {
     getCompanionLine,
     saveTalkPositions,
-    type CompanionAction,
     type CompanionTalk,
 } from '../learning/companion-talk';
 import {messages} from '../locales/index.ts';
@@ -10,7 +9,7 @@ import {CharacterArt} from './CharacterArt';
 import './companion.css';
 
 /** A character who keeps the learner company: tells stories, jokes and reacts to the code. */
-export function Companion({talk, onAction}: {talk: CompanionTalk; onAction: (action: CompanionAction) => void}) {
+export function Companion({talk}: {talk: CompanionTalk}) {
     // Only narrow screens fold the line, so that it does not take space from the lesson.
     const [expanded, setExpanded] = useState(false);
     useEffect(() => saveTalkPositions(talk), [talk]);
@@ -34,14 +33,6 @@ export function Companion({talk, onAction}: {talk: CompanionTalk; onAction: (act
                 <p className="companion-text" aria-live="polite">
                     {line.text}
                 </p>
-                <div className="companion-actions">
-                    <button type="button" onClick={() => onAction({type: 'next'})}>
-                        {messages.companions.more}
-                    </button>
-                    <button type="button" onClick={() => onAction({type: 'another'})}>
-                        {messages.companions.another}
-                    </button>
-                </div>
             </div>
             <button
                 type="button"

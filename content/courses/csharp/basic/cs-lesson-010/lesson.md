@@ -101,5 +101,3 @@ for (int i = 0; i <= readings.Length; i++)
 - Массив хранит несколько значений одного типа, счёт ячеек начинается с нуля.
 - Последний индекс равен `Length - 1`, поэтому в цикле пиши `i < Length`.
 - `foreach` — когда нужны только значения, `for` — когда нужен и номер.
-
-Подробнее: [массивы](https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/arrays) и [оператор foreach](https://learn.microsoft.com/dotnet/csharp/language-reference/statements/iteration-statements#the-foreach-statement).

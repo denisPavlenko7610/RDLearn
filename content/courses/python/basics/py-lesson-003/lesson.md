@@ -60,5 +60,3 @@ print(minutes // 60, minutes % 60)
 - `//` — целая часть, `%` — остаток.
 - `/` всегда даёт `float`.
 - Скобки меняют порядок.
-
-Подробнее: [числа](https://docs.python.org/3/tutorial/introduction.html#numbers).

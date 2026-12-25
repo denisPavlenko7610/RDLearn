@@ -15,6 +15,10 @@ async function tabTo(page: Page, target: Locator) {
   throw new Error("Keyboard navigation did not reach the expected control.");
 }
 
+function nextButton(page: Page) {
+  return page.getByRole("button", { name: "Дальше", exact: true });
+}
+
 async function openAllSteps(page: Page) {
   const nextButton = page.getByRole("button", { name: "Дальше", exact: true });
   await expect(nextButton).toBeVisible();
@@ -357,9 +361,11 @@ test("lesson example runs, can be edited, and quiz explains the answer", async (
     "FormatException",
   );
 
-  await openAllSteps(page);
-  // Opening a step must not reset the example above it.
+  // Leaving a step must not reset its example.
+  await nextButton(page).click();
+  await page.getByRole("button", { name: "Назад" }).click();
   await expect(example.getByRole("textbox")).toHaveValue(/12a/);
+  await page.getByRole("button", { name: "Показать урок целиком" }).click();
   const quiz = page.locator(".lesson-quiz");
   await quiz.getByRole("button", { name: "double" }).click();
   await expect(quiz.getByText(/Не совсем/)).toBeVisible();
@@ -383,7 +389,12 @@ test("a lesson opens step by step and remembers the place", async ({ page }) => 
   await nextButton.click();
   await expect(heading("Коробка с подписью")).toBeFocused();
   await expect(heading("Коробка с подписью")).toBeInViewport();
+  // One step on the screen: the next one takes the place of the previous.
+  await expect(heading("Архив Горизонта")).toBeHidden();
+  await page.getByRole("button", { name: "Назад" }).click();
   await expect(heading("Архив Горизонта")).toBeVisible();
+  await expect(heading("Коробка с подписью")).toBeHidden();
+  await nextButton.click();
   await nextButton.click();
   await expect(heading("Знак = не значит «равно»")).toBeFocused();
 
@@ -647,10 +658,11 @@ test("a character stays beside the learner and reacts to the code", async ({ pag
   await expect(companion.locator("img")).toBeVisible();
 
   const firstLine = await line.innerText();
-  await page.getByRole("button", { name: "Дальше", exact: true }).click();
+  // The line changes on every third step, not on each one.
+  for (let step = 0; step < 3; step += 1) {
+    await page.getByRole("button", { name: "Дальше", exact: true }).click();
+  }
   await expect(line).not.toHaveText(firstLine);
-  await companion.getByRole("button", { name: "Позвать другого" }).click();
-  await expect(companion).toHaveAttribute("data-speaker", "ren");
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   await expect(companion).toBeInViewport();
 
@@ -665,7 +677,7 @@ test("a character stays beside the learner and reacts to the code", async ({ pag
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(companion).toBeInViewport();
   await companion.getByRole("button", { name: "Послушать" }).click();
-  await expect(companion.getByRole("button", { name: "А ещё?" })).toBeVisible();
+  await expect(companion.getByRole("button", { name: "Свернуть" })).toBeVisible();
 
   await page.goto("/settings");
   await page.getByRole("checkbox", { name: "Показывать сюжет и героев" }).uncheck();
@@ -797,7 +809,7 @@ test("introduction runs the first program by mouse and is not shown twice", asyn
 
   await page.getByRole("button", { name: /Запустить/ }).click({ timeout: 180_000 });
   await expect(page.locator(".lesson-example-output")).toHaveText("Привет, станция!", { timeout: 180_000 });
-  await expect(page.getByRole("button", { name: "Посмотреть весь курс" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Проверить первый модуль" })).toBeVisible();
   await page.getByRole("button", { name: "Перейти к уроку 1" }).click();
   await expect(page.getByRole("heading", { name: "Первый вывод", exact: true })).toBeVisible();
 
@@ -1104,7 +1116,7 @@ test("practice keeps one main action, help in one place and rare actions in a me
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/practice/cs-ex-002");
   const checkButton = page.getByRole("button", { name: /Проверить/ });
-  const runButton = page.getByRole("button", { name: /Запустить/ });
+  await expect(page.getByRole("button", { name: /Запустить/ })).toHaveCount(0);
   await expect(page.locator(".exercise-card .byte-dragon")).toBeVisible();
   await expect(page.locator(".task-purpose")).toContainText("Зачем это");
   await expect(page.locator("main .button-primary")).toHaveCount(1);
@@ -1117,8 +1129,6 @@ test("practice keeps one main action, help in one place and rare actions in a me
   await expect(help.getByRole("button", { name: "Показать решение" })).toBeFocused();
   await expect(checkButton).toBeEnabled({ timeout: 180_000 });
   await checkButton.focus();
-  await page.keyboard.press("Tab");
-  await expect(runButton).toBeFocused();
   await page.keyboard.press("Tab");
   const more = page.getByRole("button", { name: "Ещё", exact: true });
   await expect(more).toBeFocused();
@@ -1183,11 +1193,8 @@ test("the course map shows the place, the way ahead and works without the story"
   await page.keyboard.press("Enter");
   await expect(map.locator("details[open]")).toHaveCount(2);
 
-  const soon = map.locator('[data-state="soon"]');
-  await expect(soon).toHaveCount(2);
-  await expect(soon.first()).toContainText("Скоро");
-  await expect(soon.locator("a")).toHaveCount(0);
-  await expect(map.getByText("В разработке", { exact: true })).toHaveCount(2);
+  // Every module of the course has lessons now, so nothing is announced as coming.
+  await expect(map.locator('[data-state="soon"]')).toHaveCount(0);
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(360);
@@ -1226,4 +1233,19 @@ test("the story line of a lesson is said once, when the lesson is completed", as
   await solve("cs-ex-002", second);
   await expect(page.getByText("Попыток: 2")).toBeVisible();
   await expect(line).toHaveCount(0);
+});
+
+test("after three failed checks the hero stays and a hint is offered", async ({ page }) => {
+  await page.goto("/practice/cs-ex-002");
+  const check = page.getByRole("button", { name: /Проверить/ });
+  const offer = page.getByRole("button", { name: "Открыть подсказку" });
+  await expect(check).toBeEnabled({ timeout: 180_000 });
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    await expect(offer).toHaveCount(0);
+    await check.click();
+    await expect(page.locator(".result-state")).toHaveText("ОШИБКА КОМПИЛЯЦИИ", { timeout: 180_000 });
+    await expect(check).toBeEnabled();
+  }
+  await offer.click();
+  await expect(page.getByRole("button", { name: "Подсказка (2 из 3)" })).toBeVisible();
 });

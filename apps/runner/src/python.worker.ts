@@ -4,6 +4,9 @@ import {capOutput, maxProducedLength, maxProducedLines, maxStderrLength, maxStdo
 import type {ConsoleOutputTest} from './protocol';
 import harness from './python-harness.py?raw';
 
+/** Set by vite.config.ts. */
+declare const __PYODIDE_URL__: string;
+
 const runtimeStoppedMessage =
     'Программа остановила среду Python, поэтому среда запускается заново. ' +
     'Частая причина: очень глубокая рекурсия или слишком большие данные.';
@@ -21,7 +24,7 @@ type RunProgram = ((source: string, stdin: string) => {toJs(options: object): Pr
 };
 
 async function initialize(): Promise<RunProgram> {
-    const pyodide = await loadPyodide({indexURL: '/pyodide/'});
+    const pyodide = await loadPyodide({indexURL: __PYODIDE_URL__});
     const globals = pyodide.toPy({max_length: maxProducedLength, max_lines: maxProducedLines});
     pyodide.runPython(harness, {globals});
     return globals.get('run_program');

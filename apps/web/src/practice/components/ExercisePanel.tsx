@@ -1,4 +1,3 @@
-import {useState} from 'react';
 import {SafeMarkdown} from '../../learning/SafeMarkdown';
 import {ByteDragon} from '../../components/ByteDragon';
 import {Button} from '../../components/ui';
@@ -26,6 +25,8 @@ export interface ExercisePanelProps {
     progressError: string | null;
     onRevealSolution: () => void;
     onHideSolution: () => void;
+    shownHints: number;
+    onShowHint: () => void;
 }
 
 export function ExercisePanel({
@@ -36,8 +37,9 @@ export function ExercisePanel({
     progressError,
     onRevealSolution,
     onHideSolution,
+    shownHints,
+    onShowHint,
 }: ExercisePanelProps) {
-    const [shownHints, setShownHints] = useState(0);
     const attempts = savedCheck?.attempts ?? 0;
     const expectedStdout = exercise.tests[0]?.expectedStdout.replace(/\n$/, '');
 
@@ -70,7 +72,9 @@ export function ExercisePanel({
                 )}
             </div>
             <section className="task-help" aria-labelledby="task-help-title">
-                <h3 id="task-help-title">{messages.practice.help}</h3>
+                <h3 id="task-help-title" tabIndex={-1}>
+                    {messages.practice.help}
+                </h3>
                 <p>{messages.practice.helpNote}</p>
                 <ol aria-live="polite">
                     {exercise.hints.slice(0, shownHints).map(hint => (
@@ -81,10 +85,7 @@ export function ExercisePanel({
                 </ol>
                 <div className="task-help-actions">
                     {exercise.hints.length > 0 && (
-                        <Button
-                            disabled={shownHints >= exercise.hints.length}
-                            onClick={() => setShownHints(count => count + 1)}
-                        >
+                        <Button disabled={shownHints >= exercise.hints.length} onClick={onShowHint}>
                             {shownHints < exercise.hints.length
                                 ? messages.practice.nextHint(shownHints + 1, exercise.hints.length)
                                 : messages.practice.noMoreHints}

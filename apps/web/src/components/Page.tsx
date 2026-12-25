@@ -19,10 +19,12 @@ export interface PageProps {
     /** Overrides the browser tab title derived from the last crumb. */
     documentTitle?: string;
     className?: string;
+    /** Sky behind the page, see learning/scene.ts. */
+    scene?: string;
     children: ReactNode;
 }
 
-export function Page({crumbs = [], status, documentTitle, className, children}: PageProps) {
+export function Page({crumbs = [], status, documentTitle, className, scene, children}: PageProps) {
     const [theme, setTheme] = useTheme();
     const themeLabel = theme === 'dark' ? messages.shell.enableLightTheme : messages.shell.enableDarkTheme;
 
@@ -69,7 +71,9 @@ export function Page({crumbs = [], status, documentTitle, className, children}: 
                     </a>
                 </div>
             </header>
-            <main className={'page' + (className ? ' ' + className : '')}>{children}</main>
+            <main className={'page' + (className ? ' ' + className : '')} data-scene={scene}>
+                {children}
+            </main>
         </>
     );
 }

@@ -64,5 +64,3 @@ print(tp / (tp + fn))
 - Precision — доля верных тревог.
 - Recall — доля найденных случаев.
 - Нулевой знаменатель обрабатывают явно.
-
-Подробнее: [accuracy, precision и recall](https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall).

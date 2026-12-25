@@ -221,15 +221,40 @@
     gap: var(--space-1);
 }
 
-.lesson-steps-bar span {
-    height: 0.375rem;
+.lesson-steps-bar button {
     flex: 1;
+    height: 1.5rem;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+.lesson-steps-bar button::before {
+    content: '';
+    display: block;
+    height: 0.375rem;
     border-radius: var(--radius-pill);
     background: var(--color-background-result);
 }
 
-.lesson-steps-bar .open {
+.lesson-steps-bar .open::before {
     background: var(--color-accent-violet);
+}
+
+.lesson-steps-bar [aria-current]::before {
+    height: 0.75rem;
+}
+
+.lesson-steps-bar button:disabled {
+    cursor: default;
+}
+
+.lesson-steps-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
 }
 
 .lesson-next-step {
@@ -259,6 +284,7 @@
         grid-template-columns: minmax(0, 1fr);
     }
 
+    .lesson-steps-actions,
     .lesson-steps .button-primary,
     .lesson-next-step > :is(.button-primary, .button-secondary) {
         width: 100%;

@@ -88,5 +88,3 @@ False
 - У классов `==` и `Equals` по умолчанию сравнивают ссылки.
 - `record` сравнивает значения свойств.
 - `ReferenceEquals` всегда спрашивает про сам объект.
-
-Подробнее: [равенство в C#](https://learn.microsoft.com/dotnet/csharp/fundamentals/expressions/equality).

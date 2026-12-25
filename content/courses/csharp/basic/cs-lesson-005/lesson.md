@@ -91,5 +91,3 @@ Console.WriteLine(ready);
 - Результат сравнения — значение типа `bool`, его можно сохранить в переменную.
 - `=` записывает, `==` сравнивает.
 - «Не меньше» — это `>=`, «не больше» — `<=`.
-
-Подробнее: [операторы сравнения C#](https://learn.microsoft.com/dotnet/csharp/language-reference/operators/comparison-operators).

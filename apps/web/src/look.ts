@@ -1,5 +1,5 @@
 /** Visual style of the site, chosen separately from the light or dark theme. */
-export const looks = ['anime', 'manga', 'classic'] as const;
+export const looks = ['anime', 'manga', 'neon', 'classic'] as const;
 
 export type Look = (typeof looks)[number];
 

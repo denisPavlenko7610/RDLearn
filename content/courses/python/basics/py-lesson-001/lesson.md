@@ -63,5 +63,3 @@ print("Свет включён)
 - `print()` выводит значения.
 - Текст пишут в кавычках.
 - Пробел между значениями ставится сам.
-
-Подробнее: [print](https://docs.python.org/3/builtins/functions.html#print).

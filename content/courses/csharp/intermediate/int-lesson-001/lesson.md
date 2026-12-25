@@ -85,5 +85,3 @@ Console.WriteLine(original[0]);
 - Значимый тип при присваивании копируется целиком.
 - Ссылочный тип копирует ссылку, объект остаётся один.
 - Отдельный массив даёт `Clone()`.
-
-Подробнее: [значимые типы](https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/value-types).

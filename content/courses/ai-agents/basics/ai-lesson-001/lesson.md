@@ -69,5 +69,3 @@ print(sum((t > 40) != hot for t, hot in data))
 - В правиле числа выбирает человек.
 - При обучении их подбирают по примерам.
 - Качество считают ошибками на данных.
-
-Подробнее: [что такое машинное обучение](https://developers.google.com/machine-learning/intro-to-ml/what-is-ml).

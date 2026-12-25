@@ -1,9 +1,11 @@
 import {exerciseState} from './course-progress.ts';
+import {findKnownModules, moduleKey, planModuleCheck} from './module-check.ts';
 import {indexProgress, isLessonDone, lessonHoldsStep, type NextStep, type NextStepProgress} from './next-step.ts';
 import type {CoursePackage} from './preview-content.ts';
 
 /** 'caught-up': every ready lesson is done, the rest of the module is still being written. */
-export type DistrictState = 'done' | 'now' | 'ahead' | 'caught-up' | 'soon';
+/** 'known': passed by the module check, the lessons stay open. */
+export type DistrictState = 'done' | 'known' | 'now' | 'ahead' | 'caught-up' | 'soon';
 
 type CourseModule = CoursePackage['modules'][number];
 
@@ -29,6 +31,8 @@ export interface MapDistrict {
     /** Undefined when nothing in the module has a time yet. */
     minutes?: number;
     moreSoon: boolean;
+    /** The module has enough material for the check. */
+    checkable: boolean;
     doneCount: number;
     lessons: MapLesson[];
 }
@@ -40,6 +44,7 @@ export function buildCourseMap(
     step: NextStep | null = null,
 ): MapDistrict[] {
     const index = indexProgress(progress);
+    const known = findKnownModules(progress.checks ?? [], progress.exercises);
     return course.modules.map(module => {
         const lessons = module.lessons.map((lesson): MapLesson => {
             const states = lesson.exercises.map(exercise => exerciseState(exercise, index.exercises.get(exercise.id)));
@@ -60,7 +65,8 @@ export function buildCourseMap(
             id: module.id,
             title: module.title,
             description: module.description,
-            state: districtState(module, lessons),
+            state: districtState(module, lessons, known.has(moduleKey(course.id, module.id))),
+            checkable: planModuleCheck(module) !== null,
             minutes: minutes || undefined,
             moreSoon: module.moreSoon === true,
             doneCount: lessons.filter(lesson => lesson.done).length,
@@ -69,9 +75,9 @@ export function buildCourseMap(
     });
 }
 
-function districtState(module: CourseModule, lessons: readonly MapLesson[]): DistrictState {
+function districtState(module: CourseModule, lessons: readonly MapLesson[], known: boolean): DistrictState {
     if (lessons.length === 0) return 'soon';
     if (lessons.some(lesson => lesson.here)) return 'now';
-    if (!lessons.every(lesson => lesson.done)) return 'ahead';
+    if (!lessons.every(lesson => lesson.done)) return known ? 'known' : 'ahead';
     return module.moreSoon ? 'caught-up' : 'done';
 }

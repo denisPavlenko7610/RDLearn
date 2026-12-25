@@ -118,5 +118,3 @@ if (oxygen < 20)
 - `if` выбирает дорогу по значению `true` или `false`.
 - В цепочке `else if` побеждает первое подходящее условие.
 - После `if (...)` точка с запятой не нужна.
-
-Подробнее: [if и else в C#](https://learn.microsoft.com/dotnet/csharp/language-reference/statements/selection-statements).

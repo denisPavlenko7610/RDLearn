@@ -1,6 +1,7 @@
 import {fileURLToPath} from 'node:url';
 import react from '@vitejs/plugin-react';
 import {defineConfig, loadEnv} from 'vite';
+import {parseAnalyticsConfig} from './src/analytics-config.ts';
 import {cspOrigin, pagesHeaders, webSecurityHeaders} from '../../tools/deployment/vite-headers.ts';
 import {lessonPreviewManifest} from '../../tools/content/preview-manifest.ts';
 
@@ -8,7 +9,8 @@ export default defineConfig(({mode}) => {
     const env = loadEnv(mode, process.cwd());
     const runnerOrigin = cspOrigin(env.VITE_RUNNER_ORIGIN, 'VITE_RUNNER_ORIGIN');
     const siteOrigin = env.VITE_SITE_URL || 'https://rdlearn.pages.dev';
-    const headers = webSecurityHeaders(runnerOrigin);
+    const analytics = parseAnalyticsConfig(env.VITE_ANALYTICS_SRC, env.VITE_ANALYTICS_ID);
+    const headers = webSecurityHeaders(runnerOrigin, analytics);
 
     return {
         plugins: [react(), pagesHeaders(headers), lessonPreviewManifest(siteOrigin)],

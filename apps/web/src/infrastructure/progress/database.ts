@@ -62,6 +62,17 @@ export interface QuestionReview {
     reviewedAt: number;
 }
 
+/** The module check: its questions of a module were answered. It counts together with the solved `exerciseId`. */
+export interface ModuleCheck {
+    courseId: string;
+    moduleId: string;
+    exerciseId: string;
+    exerciseRevision: number;
+    /** False after the learner removed the mark; the record stays so a sync does not bring it back. */
+    passed: boolean;
+    updatedAt: number;
+}
+
 export interface ProgressExport {
     schemaVersion: 1;
     exportedAt: string;
@@ -75,6 +86,7 @@ export interface ProgressExport {
         achievementEvents: AchievementEvent[];
         metadata: KeyValueRecord[];
         questionReviews: QuestionReview[];
+        moduleChecks: ModuleCheck[];
     };
 }
 
@@ -93,6 +105,7 @@ export class ProgressDatabase extends Dexie {
     declare achievementEvents: Table<AchievementEvent, [AchievementEvent['type'], AchievementEvent['objectId']]>;
     declare metadata: Table<KeyValueRecord, KeyValueRecord['key']>;
     declare questionReviews: Table<QuestionReview, QuestionReview['questionId']>;
+    declare moduleChecks: Table<ModuleCheck, [ModuleCheck['courseId'], ModuleCheck['moduleId']]>;
 
     constructor(name = 'rdlearn-progress') {
         super(name);
@@ -110,6 +123,9 @@ export class ProgressDatabase extends Dexie {
         });
         this.version(3).stores({
             questionReviews: 'questionId',
+        });
+        this.version(4).stores({
+            moduleChecks: '[courseId+moduleId]',
         });
     }
 }

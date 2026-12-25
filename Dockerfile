@@ -14,6 +14,8 @@ COPY content/schemas/ content/schemas/
 COPY tools/content/*.mjs tools/content/*.ts tools/content/
 COPY tools/deployment/ tools/deployment/
 ARG VITE_RUNNER_ORIGIN
+ARG VITE_ANALYTICS_SRC
+ARG VITE_ANALYTICS_ID
 RUN test -n "$VITE_RUNNER_ORIGIN" && npm run build --workspace apps/web
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS publish
@@ -37,8 +39,12 @@ RUN dotnet publish src/RDLearn.Api/RDLearn.Api.csproj --no-restore --configurati
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 WORKDIR /app
 ARG VITE_RUNNER_ORIGIN
+ARG VITE_ANALYTICS_SRC
+ARG VITE_ANALYTICS_ID
 ENV ASPNETCORE_HTTP_PORTS=10000 \
-    VITE_RUNNER_ORIGIN=$VITE_RUNNER_ORIGIN
+    VITE_RUNNER_ORIGIN=$VITE_RUNNER_ORIGIN \
+    VITE_ANALYTICS_SRC=$VITE_ANALYTICS_SRC \
+    VITE_ANALYTICS_ID=$VITE_ANALYTICS_ID
 EXPOSE 10000
 COPY --from=publish /publish/ ./
 USER $APP_UID

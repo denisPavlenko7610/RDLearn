@@ -36,6 +36,16 @@ function validExport() {
             achievementEvents: [{type: 'first-run', objectId: 'app', occurredAt: 700, xp: 0}],
             metadata: [{key: 'last-export', value: {source: 'manual', count: 1}}],
             questionReviews: [{questionId: 'cs-q-001', step: 2, reviewedAt: 800}],
+            moduleChecks: [
+                {
+                    courseId: 'csharp-basic',
+                    moduleId: 'awakening',
+                    exerciseId: 'exercise-1',
+                    exerciseRevision: 1,
+                    passed: true,
+                    updatedAt: 900,
+                },
+            ],
         },
     };
 }

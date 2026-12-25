@@ -235,6 +235,7 @@ export function generateAssets({
             id: lesson.id,
             slug: lesson.slug,
             title: lesson.title,
+            canDo: lesson.canDo,
             minutes: estimateLessonMinutes(markdown, exercises),
             exercises: exercises.map(exerciseLink),
             questionIds: readQuestionIds(markdown),

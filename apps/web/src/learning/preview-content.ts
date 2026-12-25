@@ -105,6 +105,8 @@ export interface CoursePackage extends CoursePreview {
             id: string;
             slug: string;
             title: string;
+            /** One concrete action the learner can do after the lesson. */
+            canDo?: string;
             minutes?: number;
             exercises: PreviewExerciseLink[];
             /** Questions of the lesson that come back for review. */

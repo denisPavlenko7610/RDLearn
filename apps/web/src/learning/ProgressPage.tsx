@@ -7,6 +7,7 @@ import {Button} from '../components/ui';
 import {messages} from '../locales/index.ts';
 import type {ProgressDatabase} from '../infrastructure/progress/database';
 import {summarizeProgress, type ProgressSummary} from './progress-summary';
+import {SkillList} from './SkillList';
 import './progress-page.css';
 
 type ProgressState = {status: 'loading'} | {status: 'error'} | {status: 'ready'; summary: ProgressSummary};
@@ -63,6 +64,8 @@ export function ProgressPage() {
                 </StateCard>
             ) : (
                 <>
+                    <SkillList />
+
                     <section aria-labelledby="progress-stats-title">
                         <h2 id="progress-stats-title">{messages.progress.statistics}</h2>
                         <dl className="progress-stat-grid">

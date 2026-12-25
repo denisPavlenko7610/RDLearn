@@ -75,5 +75,3 @@ print(level => 3)
 - Сравнение даёт `True` или `False`.
 - `and`, `or`, `not` соединяют условия.
 - `>=`, а не `=>`.
-
-Подробнее: [булевы операции](https://docs.python.org/3/builtins/stdtypes.html#boolean-operations-and-or-not).

@@ -59,5 +59,3 @@ except ValueError:
 - `split()` делит строку на части.
 - `int()` бросает `ValueError` на неверном тексте.
 - `try`/`except` перехватывает конкретную ошибку.
-
-Подробнее: [обработка ошибок](https://docs.python.org/3/tutorial/errors.html).

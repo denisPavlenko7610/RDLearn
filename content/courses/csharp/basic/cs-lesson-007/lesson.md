@@ -90,5 +90,3 @@ Console.WriteLine(call.[[Length|Length()|Trim()]]);
 - `$"Robot {name}"` подставляет значение прямо в текст.
 - Методы строки возвращают новую строку, поэтому результат нужно сохранить.
 - `Length` пишется без скобок, `Trim()` и `ToUpper()` — со скобками.
-
-Подробнее: [интерполяция строк](https://learn.microsoft.com/dotnet/csharp/language-reference/tokens/interpolated) и [работа со строками](https://learn.microsoft.com/dotnet/csharp/programming-guide/strings/).

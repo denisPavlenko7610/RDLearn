@@ -31,6 +31,8 @@ export interface ResultPanelProps {
     offerPause?: boolean;
     /** The author's solution, shown for comparison only after the learner's own one has passed. */
     solution?: string;
+    /** Set after several failed checks while the exercise still has a closed hint. */
+    onOpenHint?: () => void;
 }
 
 export function ResultPanel({
@@ -50,6 +52,7 @@ export function ResultPanel({
     storyAfter,
     offerPause = false,
     solution,
+    onOpenHint,
 }: ResultPanelProps) {
     const section = useRef<HTMLElement>(null);
 
@@ -103,7 +106,7 @@ export function ResultPanel({
                     <p>{messages.practice.beforeFirstRun.intro}</p>
                     <ul>
                         {canCheck && <li>{messages.practice.beforeFirstRun.check}</li>}
-                        <li>{messages.practice.beforeFirstRun.run}</li>
+                        {!canCheck && <li>{messages.practice.beforeFirstRun.run}</li>}
                         <li>{messages.practice.beforeFirstRun.errors(language)}</li>
                     </ul>
                 </div>
@@ -194,6 +197,9 @@ export function ResultPanel({
                         <p>{messages.practice.additionalNotRun}</p>
                     )}
                     <ProgramError result={result} />
+                    {onOpenHint && result.status !== 'passed' && (
+                        <Button onClick={onOpenHint}>{messages.practice.openHint}</Button>
+                    )}
                     {result.status === 'passed' && solution && (
                         <details key={result.id} className="compare-solution">
                             <summary>{messages.practice.compareSolution}</summary>

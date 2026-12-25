@@ -48,9 +48,3 @@ class Robot
 ## Что запомнить
 
 Класс задаёт тип и поля, а `new` создаёт его экземпляры. Поле экземпляра хранит состояние конкретного объекта; следующее занятие расширит этот пример свойствами `get` и `set`.
-
-## Подробнее
-
-- [Классы в C#](https://learn.microsoft.com/dotnet/csharp/fundamentals/types/classes)
-- [Поля](https://learn.microsoft.com/dotnet/csharp/programming-guide/classes-and-structs/fields)
-- [Оператор `new`](https://learn.microsoft.com/dotnet/csharp/language-reference/operators/new-operator)

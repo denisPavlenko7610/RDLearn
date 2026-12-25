@@ -20,14 +20,35 @@ if (!string.IsNullOrEmpty(runnerOrigin) &&
 	);
 }
 
+// Visit counter (CF-2383); keep in step with apps/web/src/analytics-config.ts.
+string? analyticsSrc = builder.Configuration["VITE_ANALYTICS_SRC"];
+string? analyticsId = builder.Configuration["VITE_ANALYTICS_ID"];
+string analyticsScript = "";
+string analyticsCollect = "";
+if (!string.IsNullOrEmpty(analyticsSrc) && !string.IsNullOrEmpty(analyticsId))
+{
+	if (!Uri.TryCreate(analyticsSrc, UriKind.Absolute, out Uri? analyticsUri) ||
+		analyticsUri.Scheme != Uri.UriSchemeHttps ||
+		analyticsUri.AbsoluteUri != analyticsSrc ||
+		analyticsSrc.IndexOfAny([';', ',', '?', '#', '@']) >= 0)
+	{
+		throw new InvalidOperationException("VITE_ANALYTICS_SRC must be a canonical HTTPS script address.");
+	}
+
+	string analyticsOrigin = analyticsUri.GetLeftPart(UriPartial.Authority);
+	string analyticsHost = analyticsOrigin == "https://cloud.umami.is" ? "https://gateway.umami.is" : analyticsOrigin;
+	analyticsScript = $" {analyticsSrc}";
+	analyticsCollect = $" {analyticsHost}/api/send";
+}
+
 // Google sign-in and the cloud copy of the progress (ADR-010); keep in step with tools/deployment/vite-headers.ts.
 const string FirebaseFrame = "https://rdlearn-f57a1.firebaseapp.com";
 const string FirebaseConnections = "https://identitytoolkit.googleapis.com https://securetoken.googleapis.com " +
 	"https://firestore.googleapis.com";
 string frameSource = string.IsNullOrEmpty(runnerOrigin) ? FirebaseFrame : $"{runnerOrigin} {FirebaseFrame}";
-string contentSecurityPolicy = "default-src 'self'; script-src 'self' https://apis.google.com; " +
+string contentSecurityPolicy = $"default-src 'self'; script-src 'self' https://apis.google.com{analyticsScript}; " +
 	"style-src 'self' 'unsafe-inline'; img-src 'self' data:; " +
-	$"connect-src 'self' {FirebaseConnections}; frame-src {frameSource}; worker-src 'self' blob:; " +
+	$"connect-src 'self' {FirebaseConnections}{analyticsCollect}; frame-src {frameSource}; worker-src 'self' blob:; " +
 	"object-src 'none'; base-uri 'self'; frame-ancestors 'none'";
 WebApplication app = builder.Build();
 
@@ -112,6 +133,8 @@ foreach (string clientRoute in new[]
 {
 	app.MapFallbackToFile(clientRoute, "index.html");
 }
+
+app.MapFallbackToFile("/check/{course}/{module}", "index.html");
 
 // Unknown pages get the SPA shell with a 404; API paths and Vite assets keep their plain HTTP errors.
 app.MapFallback(

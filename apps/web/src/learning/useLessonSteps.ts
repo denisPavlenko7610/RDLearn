@@ -21,12 +21,14 @@ function readLinkedHeading(): string {
     }
 }
 
-/** Opens a lesson step by step. `steps` must stay the same object while the lesson does not change. */
+/** Shows a lesson one step at a time. `steps` must stay the same object while the lesson does not change. */
 export function useLessonSteps(lessonId: string, steps: readonly LessonStep[]) {
     const database = useProgressDatabase();
     const [whole, setWhole] = useState(readWholeLesson);
-    /** Index of the furthest opened step; the steps before it stay on the page. */
+    /** Index of the furthest opened step; the learner can return to any step up to it. */
     const [current, setCurrent] = useState(0);
+    /** Index of the step on the screen. */
+    const [shown, setShown] = useState(0);
     const [target, setTarget] = useState<ScrollTarget | null>(null);
     const [saveError, setSaveError] = useState<string | null>(null);
 
@@ -34,6 +36,7 @@ export function useLessonSteps(lessonId: string, steps: readonly LessonStep[]) {
         let active = true;
         const open = (index: number, next: ScrollTarget) => {
             setCurrent(previous => Math.max(previous, index));
+            setShown(index);
             setTarget(next);
         };
         const openLinked = (focus: boolean) => {
@@ -69,15 +72,25 @@ export function useLessonSteps(lessonId: string, steps: readonly LessonStep[]) {
         heading.scrollIntoView({block: 'start', behavior: isMotionAllowed() ? target.behavior : 'instant'});
     }, [target]);
 
-    function next() {
-        const step = steps[current + 1];
+    /** Puts another step on the screen in place of this one. */
+    function show(index: number) {
+        const step = steps[index];
         if (!step) return;
-        setCurrent(current + 1);
+        setShown(index);
         setTarget({id: step.id, behavior: 'smooth', focus: true});
         // An old section link would win over the saved place after a reload.
         if (window.location.hash) {
             window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
         }
+    }
+
+    function next() {
+        const step = steps[shown + 1];
+        if (!step) return;
+        show(shown + 1);
+        // Going forward again after a return does not move the saved place.
+        if (shown < current) return;
+        setCurrent(shown + 1);
         void new LessonPlaceRepository(database).save(lessonId, step.id).then(
             () => setSaveError(null),
             error => setSaveError(getProgressStorageErrorMessage(error, messages.lesson.steps.saveError)),
@@ -89,5 +102,5 @@ export function useLessonSteps(lessonId: string, steps: readonly LessonStep[]) {
         saveWholeLesson(enabled);
     }
 
-    return {current, whole, saveError, next, showWhole};
+    return {current, shown, whole, saveError, show, next, showWhole};
 }

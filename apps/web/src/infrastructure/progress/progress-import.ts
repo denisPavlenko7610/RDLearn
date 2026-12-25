@@ -6,6 +6,7 @@ import type {
     ExerciseProgress,
     ExerciseTestResult,
     LessonProgress,
+    ModuleCheck,
     ProgressExport,
     QuestionReview,
 } from './database';
@@ -145,6 +146,19 @@ function isQuestionReview(value: unknown): value is QuestionReview {
     );
 }
 
+function isModuleCheck(value: unknown): value is ModuleCheck {
+    return (
+        isRecord(value) &&
+        hasExactKeys(value, ['courseId', 'moduleId', 'exerciseId', 'exerciseRevision', 'passed', 'updatedAt']) &&
+        isNonEmptyString(value.courseId) &&
+        isNonEmptyString(value.moduleId) &&
+        isNonEmptyString(value.exerciseId) &&
+        isNonNegativeInteger(value.exerciseRevision) &&
+        typeof value.passed === 'boolean' &&
+        isNonNegativeNumber(value.updatedAt)
+    );
+}
+
 function isJsonValue(value: unknown): boolean {
     const pending = [value];
     while (pending.length > 0) {
@@ -207,11 +221,12 @@ export function parseProgressImport(source: string): ProgressExport {
         'achievementEvents',
         'metadata',
     ];
-    if (!isRecord(records) || !hasExactKeys(records, stores, ['questionReviews'])) {
+    if (!isRecord(records) || !hasExactKeys(records, stores, ['questionReviews', 'moduleChecks'])) {
         reject(messages.progressImport.validation.invalidStores);
     }
     // Copies made before the review existed have no such table.
     records.questionReviews ??= [];
+    records.moduleChecks ??= [];
 
     assertRecordArray(records.lessonProgress, 'lessonProgress', isLessonProgress, record => record.lessonId);
     assertRecordArray(records.exerciseProgress, 'exerciseProgress', isExerciseProgress, record => record.exerciseId);
@@ -226,6 +241,9 @@ export function parseProgressImport(source: string): ProgressExport {
     );
     assertRecordArray(records.metadata, 'metadata', isKeyValueRecord, record => record.key);
     assertRecordArray(records.questionReviews, 'questionReviews', isQuestionReview, record => record.questionId);
+    assertRecordArray(records.moduleChecks, 'moduleChecks', isModuleCheck, record =>
+        JSON.stringify([record.courseId, record.moduleId]),
+    );
 
     return value as unknown as ProgressExport;
 }

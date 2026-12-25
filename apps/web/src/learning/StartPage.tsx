@@ -11,6 +11,7 @@ import {getProgressStorageErrorMessage} from '../infrastructure/progress/storage
 import {messages} from '../locales/index.ts';
 import {useProgressDatabase} from '../progress-provider';
 import {LessonArticle} from './LessonArticle';
+import {moduleCheckPath, planModuleCheck} from './module-check';
 import {lessonPath, type CoursePackage} from './preview-content';
 import {readStoryEnabled, saveStoryEnabled} from './story-mode';
 import './lesson-page.css';
@@ -31,6 +32,8 @@ export function StartPage({course}: {course: CoursePackage}) {
     const text = messages.start;
     const firstLesson = course.modules.flatMap(module => module.lessons)[0];
     const lessonHref = firstLesson ? lessonPath(course.id, firstLesson.slug) : '/learn/' + course.id;
+    const checkModule = course.modules[0] && planModuleCheck(course.modules[0]) ? course.modules[0] : undefined;
+    const otherLanguageHref = checkModule ? moduleCheckPath(course.id, checkModule.id) : '/learn/' + course.id;
 
     useEffect(() => {
         document.title = text.documentTitle;
@@ -160,7 +163,9 @@ export function StartPage({course}: {course: CoursePackage}) {
                         <>
                             <Button onClick={() => void leave(lessonHref)}>{text.toLesson}</Button>
                             {answers.experience === 'other-language' && (
-                                <Button onClick={() => void leave('/learn/' + course.id)}>{text.toCourse}</Button>
+                                <Button onClick={() => void leave(otherLanguageHref)}>
+                                    {checkModule ? text.toCheck : text.toCourse}
+                                </Button>
                             )}
                         </>
                     )}

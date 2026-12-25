@@ -96,5 +96,3 @@ speaker: ren
 - `while (условие)` повторяет блок, пока ответ `true`.
 - Внутри цикла должно меняться то, что проверяет условие.
 - Программа зависла? Первым делом смотри на условия циклов.
-
-Подробнее: [оператор while](https://learn.microsoft.com/dotnet/csharp/language-reference/statements/iteration-statements#the-while-statement).

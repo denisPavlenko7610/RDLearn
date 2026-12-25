@@ -1,6 +1,6 @@
 import {useEffect, useReducer, type ReactNode} from 'react';
 import {trackActivity} from '../learning/study-pause';
-import {continueTalk, hasCompanion, readTalkPositions, startTalk} from '../learning/companion-talk';
+import {continueTalk, hasCompanion, readTalkPositions, startTalk, takeReturn} from '../learning/companion-talk';
 import {useActiveCoursePath} from '../learning/useActiveCoursePath';
 import {messages} from '../locales/index.ts';
 import {useCharactersVisible} from './CharacterArt';
@@ -67,6 +67,9 @@ export function AppShell({path, children}: {path: string; children: ReactNode}) 
     const charactersVisible = useCharactersVisible();
     const coursePath = useActiveCoursePath();
     useEffect(trackActivity, []);
+    useEffect(() => {
+        if (hasCompanion(path) && takeReturn()) dispatchTalk({type: 'react', event: 'returned'});
+    }, [path]);
 
     return (
         <div className="shell">
@@ -84,7 +87,7 @@ export function AppShell({path, children}: {path: string; children: ReactNode}) 
                     <NavGroup title={messages.shell.personalGroup} items={personalItems} path={path} />
                 </nav>
                 {charactersVisible && hasCompanion(path) ? (
-                    <Companion talk={talk} onAction={dispatchTalk} />
+                    <Companion talk={talk} />
                 ) : (
                     <p className="shell-note">
                         <strong>{messages.shell.noteTitle}</strong>

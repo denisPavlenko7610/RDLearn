@@ -48,8 +48,3 @@ Gear
 ## Что запомнить
 
 `List<T>` хранит упорядоченное число элементов, которое может меняться: `Add` добавляет, `Remove` удаляет первое совпадение, `Count` показывает текущий размер. Далее, в уроке «Dictionary», ты научишься хранить значения по уникальным ключам — это удобно, когда важно искать значение по имени, а не по позиции.
-
-## Подробнее
-
-- [Класс `List<T>` в .NET 10](https://learn.microsoft.com/dotnet/api/system.collections.generic.list-1?view=net-10.0)
-- [Коллекции в C#](https://learn.microsoft.com/dotnet/csharp/programming-guide/concepts/collections)

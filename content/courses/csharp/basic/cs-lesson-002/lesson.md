@@ -89,5 +89,3 @@ Console.WriteLine(charge);
 - `int charge = 75;` создаёт переменную, `charge = 55;` меняет её.
 - Сначала вычисляется правая часть, потом результат записывается влево.
 - Имя без кавычек — значение переменной, в кавычках — просто текст.
-
-Подробнее: [объявление переменных в C#](https://learn.microsoft.com/dotnet/csharp/language-reference/statements/declarations).

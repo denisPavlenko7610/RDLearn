@@ -41,8 +41,3 @@ Console.WriteLine(total);
 ## Что запомнить
 
 Параметры позволяют передавать методу разные входные значения, а `return` возвращает вычисленный результат. Один метод можно вызывать многократно; следующий урок покажет коллекцию `List<T>` для хранения изменяемого списка значений.
-
-## Подробнее
-
-- [Методы в C#](https://learn.microsoft.com/dotnet/csharp/methods)
-- [Локальные функции в C#](https://learn.microsoft.com/dotnet/csharp/programming-guide/classes-and-structs/local-functions)

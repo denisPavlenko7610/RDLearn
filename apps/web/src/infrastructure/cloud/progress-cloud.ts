@@ -1,5 +1,5 @@
 /** 2 added the question reviews: pages of version 1 would take such a copy for a damaged one. */
-export const cloudSchemaVersion = 2;
+export const cloudSchemaVersion = 3;
 /** The same limit is enforced by firebase/firestore.rules. */
 export const maxSnapshotBytes = 200 * 1024;
 

@@ -1,6 +1,7 @@
 import {DistrictArt} from '../components/DistrictArt';
 import {Icon} from '../components/Icon';
 import {messages} from '../locales/index.ts';
+import {moduleCheckPath} from './module-check';
 import type {MapDistrict, MapLesson} from './course-map';
 import {lessonPath, type CoursePackage} from './preview-content';
 
@@ -70,9 +71,9 @@ function District({courseId, district, number, storyEnabled, open}: DistrictProp
                 {district.description && <p>{district.description}</p>}
                 <p className="district-facts">
                     <span className="badge district-state">
-                        {(district.state === 'done' || district.state === 'caught-up') && (
-                            <Icon name="check" size={16} />
-                        )}
+                        {(district.state === 'done' ||
+                            district.state === 'caught-up' ||
+                            district.state === 'known') && <Icon name="check" size={16} />}
                         {district.state === 'now' && <Icon name="arrow" size={16} />}
                         {text.states[district.state]}
                     </span>
@@ -97,6 +98,15 @@ function District({courseId, district, number, storyEnabled, open}: DistrictProp
                             <LessonRow key={lesson.id} courseId={courseId} lesson={lesson} number={index + 1} />
                         ))}
                     </ol>
+                    {district.checkable && district.state !== 'done' && district.state !== 'caught-up' && (
+                        <p className="district-more">
+                            <a href={moduleCheckPath(courseId, district.id)}>
+                                {district.state === 'known'
+                                    ? messages.moduleCheck.openKnown
+                                    : messages.moduleCheck.open}
+                            </a>
+                        </p>
+                    )}
                     {district.moreSoon && <p className="district-more">{text.moreSoon}</p>}
                 </details>
             )}

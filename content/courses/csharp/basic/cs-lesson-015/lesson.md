@@ -54,9 +54,3 @@ class Battery
 ## Что запомнить
 
 Автосвойство удобно для простого чтения и записи, а явные аксессоры позволяют поддерживать инварианты. В следующем уроке конструкторы помогут задавать начальное состояние объекта.
-
-## Подробнее
-
-- [Свойства в C#](https://learn.microsoft.com/dotnet/csharp/properties)
-- [Использование свойств](https://learn.microsoft.com/dotnet/csharp/programming-guide/classes-and-structs/using-properties)
-- [`Math.Clamp`](https://learn.microsoft.com/dotnet/api/system.math.clamp?view=net-10.0)

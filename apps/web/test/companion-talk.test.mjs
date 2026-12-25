@@ -4,6 +4,8 @@ import {test} from 'node:test';
 import {
     companionNames,
     continueTalk,
+    followCheck,
+    takeReturn,
     getCompanionLine,
     hasCompanion,
     readTalkPositions,
@@ -13,7 +15,7 @@ import {
 import {messages} from '../src/locales/index.ts';
 
 const {crew} = messages.companions;
-const events = ['ran', 'passed', 'failed', 'broken', 'crashed', 'stuck'];
+const events = ['ran', 'passed', 'failed', 'broken', 'crashed', 'stuck', 'struggle', 'fixed', 'returned'];
 const moods = ['neutral', 'happy', 'laugh', 'thinking', 'surprised', 'worried', 'proud', 'shy'];
 
 function createStorage(value = null) {
@@ -81,11 +83,6 @@ test('characters take turns and never repeat a line until all of them are told',
     assert.deepEqual(speakers.slice(0, 7), ['mira', 'mira', 'mira', 'ren', 'ren', 'ren', 'iona']);
 });
 
-test('another character can be called at once', () => {
-    const talk = continueTalk(startTalk('/practice/cs-ex-001'), {type: 'another'});
-    assert.equal(talk.speaker, 'ren');
-});
-
 test('the character on the screen reacts, and the same result does not repeat the line', () => {
     let talk = startTalk('/practice/cs-ex-005');
     for (const event of events) {
@@ -132,4 +129,31 @@ test('a character accompanies only the study pages', () => {
     for (const path of ['/', '/learn', '/learn/csharp-basic', '/practice', '/progress', '/settings']) {
         assert.ok(!hasCompanion(path), path);
     }
+});
+
+test('a lesson step changes the line only every third time', () => {
+    const start = startTalk('/learn/csharp-basic/cs-lesson-001');
+    let talk = continueTalk(continueTalk(start, {type: 'step'}), {type: 'step'});
+    assert.equal(getCompanionLine(talk).text, getCompanionLine(start).text);
+    talk = continueTalk(talk, {type: 'step'});
+    assert.notEqual(getCompanionLine(talk).text, getCompanionLine(start).text);
+});
+
+test('the third failure in a row and the fix after failures are noticed', () => {
+    let state = {failures: 0};
+    const seen = [];
+    for (const event of ['failed', 'broken', 'crashed', 'failed', 'passed', 'passed']) {
+        state = followCheck(state.failures, event);
+        seen.push(state.event);
+    }
+    assert.deepEqual(seen, ['failed', 'broken', 'struggle', 'failed', 'fixed', 'passed']);
+});
+
+test('a return is noticed once and only after a week away', () => {
+    const day = 24 * 60 * 60 * 1000;
+    const storage = createStorage();
+    assert.ok(!takeReturn(day, storage));
+    assert.ok(!takeReturn(3 * day, storage));
+    assert.ok(takeReturn(11 * day, storage));
+    assert.ok(!takeReturn(11 * day + 1, storage));
 });

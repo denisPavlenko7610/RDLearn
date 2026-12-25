@@ -3,7 +3,7 @@ import {test} from 'node:test';
 import 'fake-indexeddb/auto';
 import {ProgressDatabase} from '../src/infrastructure/progress/database.ts';
 
-test('creates the version 3 stores with stable keys and query indexes', async t => {
+test('creates the version 4 stores with stable keys and query indexes', async t => {
     const database = new ProgressDatabase(`rdlearn-schema-test-${crypto.randomUUID()}`);
     t.after(() => database.delete());
     await database.open();
@@ -19,9 +19,10 @@ test('creates the version 3 stores with stable keys and query indexes', async t 
         achievementEvents: {key: ['type', 'objectId'], indexes: ['occurredAt']},
         metadata: {key: 'key', indexes: []},
         questionReviews: {key: 'questionId', indexes: []},
+        moduleChecks: {key: ['courseId', 'moduleId'], indexes: []},
     };
 
-    assert.equal(database.verno, 3);
+    assert.equal(database.verno, 4);
     assert.deepEqual(Array.from(nativeDatabase.objectStoreNames).sort(), Object.keys(expected).sort());
     const transaction = nativeDatabase.transaction(Object.keys(expected));
     for (const [name, {key, indexes}] of Object.entries(expected)) {

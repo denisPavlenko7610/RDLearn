@@ -38,9 +38,3 @@ Console.WriteLine(stock.TryGetValue("Water", out int waterCount) ? waterCount : 
 ## Что запомнить
 
 `Dictionary<TKey, TValue>` связывает уникальный ключ со значением. `TryGetValue` проверяет наличие ключа без исключения, а повторная запись через индексатор обновляет значение. Далее, в уроке «Классы», ты научишься объединять данные и поведение в собственном типе.
-
-## Подробнее
-
-- [Класс `Dictionary<TKey, TValue>` в .NET 10](https://learn.microsoft.com/dotnet/api/system.collections.generic.dictionary-2?view=net-10.0)
-- [Метод `TryGetValue`](https://learn.microsoft.com/dotnet/api/system.collections.generic.dictionary-2.trygetvalue?view=net-10.0)
-- [Коллекции в C#](https://learn.microsoft.com/dotnet/csharp/programming-guide/concepts/collections)

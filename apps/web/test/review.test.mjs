@@ -162,7 +162,7 @@ test('a version 2 database keeps its records and gets the questions of old lesso
     for (const [store, record] of Object.entries(records)) {
         assert.deepEqual(await current.table(store).toArray(), [record], store);
     }
-    assert.equal(current.verno, 3);
+    assert.equal(current.verno, 4);
     assert.equal((await loadDueQuestions(current, course, at(5, 2))).length, 1);
 });
 

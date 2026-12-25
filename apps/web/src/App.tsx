@@ -25,6 +25,7 @@ const StartPage = lazy(() => import('./learning/StartPage').then(m => ({default:
 const ProgressPage = lazy(() => import('./learning/ProgressPage').then(m => ({default: m.ProgressPage})));
 const BookmarksPage = lazy(() => import('./learning/BookmarksPage').then(m => ({default: m.BookmarksPage})));
 const ReviewPage = lazy(() => import('./learning/ReviewPage').then(m => ({default: m.ReviewPage})));
+const ModuleCheckPage = lazy(() => import('./learning/ModuleCheckPage').then(m => ({default: m.ModuleCheckPage})));
 const SettingsPage = lazy(() => import('./learning/SettingsPage').then(m => ({default: m.SettingsPage})));
 
 const ProjectsPage = lazy(() => import('./learning/ProjectsPage').then(m => ({default: m.ProjectsPage})));
@@ -100,6 +101,16 @@ export default function resolveRoute(path: string) {
             <ContentRoute<CoursePackage>
                 url={'/api/v1/courses/' + courseMatch[1]}
                 render={course => withSuspense(<CoursePage course={course} />)}
+            />
+        );
+    }
+
+    const checkMatch = /^\/check\/([a-z0-9-]+)\/([a-z0-9-]+)$/.exec(path);
+    if (checkMatch) {
+        return (
+            <ContentRoute<CoursePackage>
+                url={'/api/v1/courses/' + checkMatch[1]}
+                render={course => withSuspense(<ModuleCheckPage course={course} moduleId={checkMatch[2]} />)}
             />
         );
     }

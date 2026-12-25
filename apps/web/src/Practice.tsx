@@ -1,4 +1,4 @@
-import {useCallback, useState} from 'react';
+import {useCallback, useEffect, useRef, useState} from 'react';
 import {takePauseOffer} from './learning/study-pause';
 import {getStoryAfter} from './learning/story-after';
 import {readStoryEnabled} from './learning/story-mode';
@@ -7,7 +7,7 @@ import {useTheme} from './use-theme';
 import type {PreviewExercise} from './learning/preview-content';
 import type {RunnerResult, RunnerDiagnostic} from './learning/language-runner';
 import type {DiagnosticPosition} from './learning/editor-navigation';
-import type {CompanionEvent} from './learning/companion-talk';
+import {failuresToStruggle, followCheck, type CompanionEvent} from './learning/companion-talk';
 import type {ExerciseAttempt} from './infrastructure/progress/database';
 import {messages} from './locales/index.ts';
 import {useCompanion} from './components/companion-context';
@@ -17,6 +17,7 @@ import {useLazyRunner} from './practice/hooks/useLazyRunner';
 import {useDraft} from './practice/hooks/useDraft';
 import {useExerciseProgress} from './practice/hooks/useExerciseProgress';
 import {BookmarkToggle} from './learning/BookmarkToggle';
+import {sceneOfModule} from './learning/scene';
 import {useNextStep} from './learning/useNextStep';
 import {useOpenSnippets} from './learning/useOpenSnippets';
 import {usePanel} from './practice/hooks/usePanel';
@@ -88,12 +89,30 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
     /** The passed check under which a break is offered. */
     const [pauseId, setPauseId] = useState<string>();
 
+    /** Failed checks in a row on this visit; the companion follows them. */
+    const failures = useRef(0);
+    const [struggling, setStruggling] = useState(false);
+    const [shownHints, setShownHints] = useState(0);
+
+    const openHint = useCallback(() => {
+        setShownHints(count => count + 1);
+        setPanel('task');
+        // The task panel may be folded away on a phone until the next frame.
+        requestAnimationFrame(() => document.getElementById('task-help-title')?.focus());
+    }, [setPanel]);
+
     const handleRunnerResult = useCallback(
         (message: RunnerResult) => {
             setResult(message);
             setPanel('result');
             const status = message.status;
-            const event = companionEvents[status];
+            let event = companionEvents[status];
+            if (exercise && event) {
+                const followed = followCheck(failures.current, event);
+                failures.current = followed.failures;
+                event = followed.event;
+                setStruggling(followed.failures >= failuresToStruggle);
+            }
             if (event) tellCompanion({type: 'react', event});
             if (
                 !exercise ||
@@ -142,6 +161,12 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
             })) ?? [],
     });
 
+    // Python is small enough to load as soon as its exercise opens, so the first run does not wait for it.
+    const loadRunner = runner.load;
+    useEffect(() => {
+        if (language === 'python') loadRunner();
+    }, [language, loadRunner]);
+
     const handleNavigateToDiagnostic = useCallback(
         (diagnostic: RunnerDiagnostic) => {
             setPanel('code');
@@ -165,6 +190,7 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
         <>
             <Page
                 className="practice-page"
+                scene={sceneOfModule(exercise?.module.id)}
                 crumbs={
                     exercise
                         ? [{label: messages.shell.practice, href: '/practice'}, {label: exercise.title}]
@@ -235,6 +261,8 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
                             progressError={exerciseProgress.progressError || draft.progressError}
                             onRevealSolution={exerciseProgress.revealSolution}
                             onHideSolution={exerciseProgress.hideSolution}
+                            shownHints={shownHints}
+                            onShowHint={() => setShownHints(count => count + 1)}
                         />
                     )}
                     <EditorPanel
@@ -276,8 +304,21 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
                     awarded={awarded}
                     storyAfter={getStoryAfter(exercise?.lesson.after, awarded, readStoryEnabled())}
                     solution={exercise?.solution}
+                    onOpenHint={struggling && exercise && shownHints < exercise.hints.length ? openHint : undefined}
                     offerPause={pauseId !== undefined && pauseId === result?.id}
                 />
+
+                {exercise && (
+                    <nav className="practice-navigation" aria-label={messages.practice.navigation}>
+                        {lessonHref && <a href={lessonHref}>{messages.practice.backToLesson}</a>}
+                        {/* The order of the course: it stays open even when nothing is solved on this visit. */}
+                        {exercise.next && result?.status !== 'passed' && (
+                            <a className="button-secondary practice-navigation-next" href={exercise.next.href}>
+                                {messages.practice.onward(exercise.next.title)}
+                            </a>
+                        )}
+                    </nav>
+                )}
 
                 <footer className="page-footer">
                     <span>{messages.practice.footer}</span>

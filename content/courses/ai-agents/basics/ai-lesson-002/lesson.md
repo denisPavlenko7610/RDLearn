@@ -54,5 +54,3 @@ print([[int|str|bool]](damaged))
 - Признак — число, описывающее объект.
 - Булевы значения переводят в 0 и 1.
 - Категории без порядка кодируют one-hot.
-
-Подробнее: [категориальные данные](https://developers.google.com/machine-learning/crash-course/categorical-data).

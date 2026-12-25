@@ -44,9 +44,3 @@ M5
 ## Что запомнить
 
 `Where` выбирает элементы по условию, а `Select` преобразует каждый выбранный элемент. Запрос обычно вычисляется при перечислении, например в `foreach`. Далее: «Мини-проект станции».
-
-## Подробнее
-
-- [LINQ в C#](https://learn.microsoft.com/dotnet/csharp/linq/)
-- [Enumerable.Where](https://learn.microsoft.com/dotnet/api/system.linq.enumerable.where)
-- [Enumerable.Select](https://learn.microsoft.com/dotnet/api/system.linq.enumerable.select)

@@ -17,6 +17,7 @@ import {getVisibleLessonMarkdown} from './LessonBody';
 import {readStoryEnabled} from './story-mode';
 import {useLessonSteps} from './useLessonSteps';
 import {useNextStep} from './useNextStep';
+import {sceneOfModule} from './scene';
 import './lesson-page.css';
 
 export function LessonPreviewPage({content}: {content: LessonPreview}) {
@@ -46,11 +47,11 @@ export function LessonPreviewPage({content}: {content: LessonPreview}) {
     }, [database, content.id, content.revision]);
     const markdown = getVisibleLessonMarkdown(content.markdown, storyEnabled, messages.settings.storySectionHeading);
     const steps = useMemo(() => getLessonSteps(markdown), [markdown]);
-    const {current, whole, saveError, next, showWhole} = useLessonSteps(content.id, steps);
-    const finished = current === steps.length - 1;
+    const {current, shown, whole, saveError, show, next, showWhole} = useLessonSteps(content.id, steps);
+    const finished = shown === steps.length - 1;
     const hiddenSteps = useMemo(
-        () => new Set(whole ? [] : steps.slice(current + 1).map(step => step.id)),
-        [current, steps, whole],
+        () => new Set(whole ? [] : steps.filter((_, index) => index !== shown).map(step => step.id)),
+        [shown, steps, whole],
     );
     const stopForToday = (
         <>
@@ -64,6 +65,7 @@ export function LessonPreviewPage({content}: {content: LessonPreview}) {
     return (
         <Page
             className="lesson-preview"
+            scene={sceneOfModule(content.module?.id)}
             crumbs={[
                 {label: messages.lesson.catalog, href: '/learn'},
                 {label: content.course.title, href: '/learn/' + content.course.id},
@@ -88,23 +90,34 @@ export function LessonPreviewPage({content}: {content: LessonPreview}) {
             <LessonArticle markdown={markdown} hiddenSteps={hiddenSteps} />
             {!whole && (
                 <div className="lesson-steps">
-                    <p>{messages.lesson.steps.progress(current + 1, steps.length)}</p>
-                    <div className="lesson-steps-bar" aria-hidden="true">
+                    <p>{messages.lesson.steps.progress(shown + 1, steps.length)}</p>
+                    <div className="lesson-steps-bar">
                         {steps.map((step, index) => (
-                            <span key={step.id} className={index <= current ? 'open' : undefined} />
+                            <button
+                                key={step.id}
+                                type="button"
+                                className={index <= current ? 'open' : undefined}
+                                aria-label={messages.lesson.steps.step(index + 1)}
+                                aria-current={index === shown ? 'step' : undefined}
+                                disabled={index > current}
+                                onClick={() => show(index)}
+                            />
                         ))}
                     </div>
-                    {!finished && (
-                        <Button
-                            variant="primary"
-                            onClick={() => {
-                                next();
-                                tellCompanion({type: 'next'});
-                            }}
-                        >
-                            {messages.lesson.steps.next}
-                        </Button>
-                    )}
+                    <div className="lesson-steps-actions">
+                        {shown > 0 && <Button onClick={() => show(shown - 1)}>{messages.lesson.steps.back}</Button>}
+                        {!finished && (
+                            <Button
+                                variant="primary"
+                                onClick={() => {
+                                    next();
+                                    tellCompanion({type: 'step'});
+                                }}
+                            >
+                                {messages.lesson.steps.next}
+                            </Button>
+                        )}
+                    </div>
                     {saveError && <p role="alert">{saveError}</p>}
                 </div>
             )}

@@ -66,6 +66,16 @@ export function buildStaticSite(source = webDist, target = staticSite) {
     writeFileSync(path.join(target, `${route}.html`), shell);
   }
 
+  // «Уже знаю» has one address per module, so its shells follow the published courses.
+  const courses = path.join(source, "content", "courses");
+  for (const file of existsSync(courses) ? readdirSync(courses) : []) {
+    const course = JSON.parse(readFileSync(path.join(courses, file), "utf8"));
+    mkdirSync(path.join(target, "check", course.id), { recursive: true });
+    for (const module of course.modules) {
+      writeFileSync(path.join(target, "check", course.id, `${module.id}.html`), shell);
+    }
+  }
+
   // A root 404.html also turns off the Pages fallback that answers unknown paths with 200.
   writeFileSync(path.join(target, "404.html"), shell);
   for (const directory of ["api", "assets", "content"]) {

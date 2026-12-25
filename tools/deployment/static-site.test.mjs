@@ -41,6 +41,7 @@ test("nested pages become extensionless files and unknown paths get a 404 page",
   write("learn/index.html", "catalog");
   write("learn/course/index.html", "course");
   write("learn/course/lesson/index.html", "lesson");
+  write("content/courses/c1.json", '{"id":"c1","modules":[{"id":"m1"}]}');
 
   mkdirSync(target);
   writeFileSync(path.join(target, "stale.html"), "old");
@@ -52,6 +53,7 @@ test("nested pages become extensionless files and unknown paths get a 404 page",
   assert.equal(read("learn/course/lesson.html"), "lesson");
   assert.equal(existsSync(path.join(target, "learn/index.html")), false);
   assert.equal(existsSync(path.join(target, "stale.html")), false);
+  assert.equal(read("check/c1/m1.html"), "shell");
   for (const route of clientRoutes)
     assert.equal(read(`${route}.html`), "shell");
   assert.equal(read("404.html"), "shell");
