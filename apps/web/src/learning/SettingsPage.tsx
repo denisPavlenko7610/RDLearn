@@ -5,6 +5,7 @@ import {editorFontSizes, readEditorFontSize, saveEditorFontSize, type EditorFont
 import {looks} from '../look';
 import {useLook} from '../use-look';
 import {useTheme} from '../use-theme';
+import {readWholeLesson, saveWholeLesson} from './lesson-view';
 import {readStoryEnabled, saveStoryEnabled} from './story-mode';
 import './settings-page.css';
 
@@ -13,6 +14,7 @@ export function SettingsPage() {
     const [theme, setTheme] = useTheme();
     const [fontSize, setFontSize] = useState(readEditorFontSize);
     const [storyEnabled, setStoryEnabled] = useState(true);
+    const [wholeLesson, setWholeLesson] = useState(readWholeLesson);
 
     useEffect(() => {
         setStoryEnabled(readStoryEnabled());
@@ -28,12 +30,18 @@ export function SettingsPage() {
         saveStoryEnabled(enabled);
     }
 
+    function selectWholeLesson(whole: boolean) {
+        setWholeLesson(whole);
+        saveWholeLesson(whole);
+    }
+
     return (
         <Page className="settings-page" crumbs={[{label: messages.settings.title}]}>
             <PageHeader
                 eyebrow={messages.settings.eyebrow}
                 title={messages.settings.title}
                 description={messages.settings.description}
+                character="sam"
             />
 
             <section className="card settings-section" aria-labelledby="settings-look-title">
@@ -99,6 +107,22 @@ export function SettingsPage() {
                 </div>
             </section>
 
+            <section className="card settings-section" aria-labelledby="settings-lesson-title">
+                <h2 id="settings-lesson-title">{messages.settings.lesson}</h2>
+                <div className="settings-options">
+                    <label>
+                        <input
+                            type="checkbox"
+                            name="whole-lesson"
+                            checked={wholeLesson}
+                            onChange={event => selectWholeLesson(event.currentTarget.checked)}
+                        />
+                        {messages.settings.wholeLesson}
+                    </label>
+                </div>
+                <p>{messages.settings.lessonDescription}</p>
+            </section>
+
             <section className="card settings-section" aria-labelledby="settings-story-title">
                 <h2 id="settings-story-title">{messages.settings.story}</h2>
                 <div className="settings-options">
@@ -113,6 +137,13 @@ export function SettingsPage() {
                     </label>
                 </div>
                 <p>{messages.settings.storyDescription}</p>
+            </section>
+
+            <section className="card settings-section" aria-labelledby="settings-start-title">
+                <h2 id="settings-start-title">{messages.settings.start}</h2>
+                <a className="button-secondary" href="/start">
+                    {messages.start.reopen}
+                </a>
             </section>
 
             <section className="card settings-section" aria-labelledby="settings-data-title">

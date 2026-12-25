@@ -21,6 +21,7 @@ const CoursePage = lazy(() => import('./learning/CoursePage').then(m => ({defaul
 const LessonPreviewPage = lazy(() =>
     import('./learning/LessonPreviewPage').then(m => ({default: m.LessonPreviewPage})),
 );
+const StartPage = lazy(() => import('./learning/StartPage').then(m => ({default: m.StartPage})));
 const ProgressPage = lazy(() => import('./learning/ProgressPage').then(m => ({default: m.ProgressPage})));
 const BookmarksPage = lazy(() => import('./learning/BookmarksPage').then(m => ({default: m.BookmarksPage})));
 const SettingsPage = lazy(() => import('./learning/SettingsPage').then(m => ({default: m.SettingsPage})));
@@ -48,6 +49,14 @@ export default function resolveRoute(path: string) {
                 fallbackHref="/learn"
                 fallbackLabel={messages.app.courseCatalog}
                 render={({courses}) => withSuspense(<HomePage courses={courses} />)}
+            />
+        );
+    }
+    if (path === '/start') {
+        return (
+            <ContentRoute<CoursePackage>
+                url="/api/v1/courses/csharp-basic"
+                render={course => withSuspense(<StartPage course={course} />)}
             />
         );
     }

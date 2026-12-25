@@ -15,6 +15,8 @@ export interface MarkdownHeading {
     id: string;
     text: string;
     depth: number;
+    /** The heading stands inside a quote or a list and does not start a lesson section. */
+    nested?: true;
 }
 
 function getText(node: MarkdownNode): string {
@@ -60,7 +62,8 @@ export function getMarkdownHeadings(markdown: string): MarkdownHeading[] {
     const visit = (node: MarkdownNode) => {
         if (node.type === 'heading' && node.depth) {
             const text = getMarkdownText(node);
-            headings.push({id: uniqueSlug(headingSlug(text), used), text, depth: node.depth});
+            const heading: MarkdownHeading = {id: uniqueSlug(headingSlug(text), used), text, depth: node.depth};
+            headings.push(tree.children?.includes(node) ? heading : {...heading, nested: true});
         }
 
         node.children?.forEach(visit);
@@ -87,5 +90,28 @@ export function rehypeHeadingAnchors() {
         };
 
         visit(tree);
+    };
+}
+
+/** Wraps every top-level `##` section, so a lesson can hide the ones that are not open yet. Needs the anchors. */
+export function rehypeLessonSections() {
+    return (tree: MarkdownNode) => {
+        const children: MarkdownNode[] = [];
+        let section: MarkdownNode | undefined;
+        for (const node of tree.children ?? []) {
+            if (node.type === 'element' && node.tagName === 'h2') {
+                section = {
+                    type: 'element',
+                    tagName: 'section',
+                    properties: {dataStep: node.properties?.id},
+                    children: [],
+                };
+                children.push(section);
+                // The heading receives focus when its step opens.
+                node.properties = {...node.properties, tabIndex: -1};
+            }
+            (section?.children ?? children).push(node);
+        }
+        tree.children = children;
     };
 }

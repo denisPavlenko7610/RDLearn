@@ -1,7 +1,8 @@
 import {ProgramError} from '../../components/ProgramError';
 import {Button} from '../../components/ui';
+import {PauseOffer} from './PauseOffer';
 import {messages} from '../../locales/index.ts';
-import type {PreviewExercise} from '../../learning/preview-content';
+import type {NextStep} from '../../learning/next-step';
 import type {RunnerResult, RunnerDiagnostic} from '../../learning/language-runner';
 import type {CheckAward} from '../../learning/lesson-progress';
 
@@ -18,8 +19,10 @@ export interface ResultPanelProps {
     onNavigateToDiagnostic: (diagnostic: RunnerDiagnostic) => void;
     onConnectRunner: () => void;
     panel: 'task' | 'code' | 'result';
-    next?: PreviewExercise['next'];
+    next?: Pick<NextStep, 'kind' | 'href' | 'title'>;
     awarded?: CheckAward;
+    /** Set for the one passed check after which a break is offered. */
+    offerPause?: boolean;
 }
 
 export function ResultPanel({
@@ -35,6 +38,7 @@ export function ResultPanel({
     panel,
     next,
     awarded,
+    offerPause = false,
 }: ResultPanelProps) {
     const failedInput = result?.tests.find(test => !test.passed)?.input;
 
@@ -88,13 +92,14 @@ export function ResultPanel({
                                     {messages.practice.awarded(awarded.exercise, awarded.lesson, awarded.module)}
                                 </span>
                             )}
-                            {next && (
+                            {next && !offerPause && (
                                 <a className="button-primary" href={next.href}>
                                     {messages.practice.nextStep[next.kind](next.title)}
                                 </a>
                             )}
                         </div>
                     )}
+                    {result.status === 'passed' && offerPause && !busy && <PauseOffer key={result.id} next={next} />}
                     {result.status === 'failed-tests' && (
                         <p>
                             {failedInput === undefined

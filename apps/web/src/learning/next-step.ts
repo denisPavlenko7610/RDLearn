@@ -1,0 +1,189 @@
+import type {Draft, ExerciseProgress, LessonProgress, ProgressDatabase} from '../infrastructure/progress/database';
+import {exerciseState} from './course-progress.ts';
+import {exercisePath, lessonPath, type CoursePackage, type PreviewExerciseLink} from './preview-content.ts';
+
+export interface NextStepProgress {
+    lessons: readonly LessonProgress[];
+    exercises: readonly ExerciseProgress[];
+    drafts: readonly Pick<Draft, 'exerciseId' | 'updatedAt'>[];
+}
+
+export type NextStepReason =
+    | 'first-lesson'
+    | 'unfinished-exercise'
+    | 'next-exercise'
+    | 'next-lesson'
+    | 'next-module'
+    | 'skipped-lesson'
+    | 'course-complete';
+
+export interface NextStep {
+    kind: 'exercise' | 'lesson' | 'course';
+    href: string;
+    title: string;
+    /** Key of the explanation in messages.nextStep.reasons. */
+    reason: NextStepReason;
+    minutes?: number;
+}
+
+type CourseLesson = CoursePackage['modules'][number]['lessons'][number];
+
+const exerciseMinutes: Record<PreviewExerciseLink['difficulty'], number> = {easy: 4, medium: 7, hard: 12};
+
+export async function loadNextStepProgress(database: ProgressDatabase): Promise<NextStepProgress> {
+    const [lessons, exercises, drafts] = await Promise.all([
+        database.lessonProgress.toArray(),
+        database.exerciseProgress.toArray(),
+        database.drafts.toArray(),
+    ]);
+    return {lessons, exercises, drafts};
+}
+
+/** The only answer to "what now?": pages must not choose a next step themselves. */
+export function findNextStep(course: CoursePackage, progress: NextStepProgress): NextStep | null {
+    const lessons = course.modules.flatMap(module => module.lessons);
+    if (lessons.length === 0) return null;
+
+    const state = indexProgress(progress);
+    const pending = (lesson: CourseLesson) => pendingExercises(lesson, state);
+    const isDone = (lesson: CourseLesson) => isLessonDone(lesson, state);
+    // Only the learner's own work counts: 0 means the exercise was never tried.
+    const startedAt = (exercise: PreviewExerciseLink, lesson: CourseLesson) =>
+        state.drafts.get(exercise.id) ??
+        (state.exercises.get(exercise.id)?.attempts ? (state.lessons.get(lesson.id)?.lastOpenedAt ?? 1) : 0);
+    const findStarted = (candidates: readonly CourseLesson[]) =>
+        candidates
+            .flatMap(lesson => pending(lesson).map(exercise => ({exercise, at: startedAt(exercise, lesson)})))
+            .filter(({at}) => at > 0)
+            .sort((left, right) => right.at - left.at)[0]?.exercise;
+
+    const lessonStep = (lesson: CourseLesson, reason: NextStepReason): NextStep => ({
+        kind: 'lesson',
+        href: lessonPath(course.id, lesson.slug),
+        title: lesson.title,
+        reason,
+        minutes: lesson.minutes,
+    });
+    const exerciseStep = (exercise: PreviewExerciseLink, reason: NextStepReason): NextStep => ({
+        kind: 'exercise',
+        href: exercisePath(exercise),
+        title: exercise.title,
+        reason,
+        minutes: exerciseMinutes[exercise.difficulty],
+    });
+
+    const current = findCurrentLesson(lessons, state);
+    if (!current) return lessonStep(lessons[0], 'first-lesson');
+
+    // The current lesson goes first, so a hard exercise left behind does not pull the learner out of it.
+    const started = findStarted([current]);
+    if (started) return exerciseStep(started, 'unfinished-exercise');
+    const [nextExercise] = pending(current);
+    if (nextExercise) return exerciseStep(nextExercise, 'next-exercise');
+    const startedElsewhere = findStarted(lessons);
+    if (startedElsewhere) return exerciseStep(startedElsewhere, 'unfinished-exercise');
+
+    const following = lessons.slice(lessons.indexOf(current) + 1).find(lesson => !isDone(lesson));
+    if (following) {
+        const module = course.modules.find(({lessons}) => lessons.includes(current));
+        const moduleFinished = module?.lessons.every(isDone) === true;
+        return lessonStep(following, moduleFinished ? 'next-module' : 'next-lesson');
+    }
+    const skipped = lessons.find(lesson => !isDone(lesson));
+    if (skipped) return lessonStep(skipped, 'skipped-lesson');
+    return {kind: 'course', href: '/learn/' + course.id, title: course.title, reason: 'course-complete'};
+}
+
+export interface StepModule {
+    title: string;
+    lessons: {id: string; title: string; href: string; done: boolean; current: boolean}[];
+}
+
+/** The module that holds the next step, for the map under it. */
+export function findStepModule(course: CoursePackage, step: NextStep, progress: NextStepProgress): StepModule | null {
+    const holdsStep = (lesson: CourseLesson) =>
+        lessonPath(course.id, lesson.slug) === step.href ||
+        lesson.exercises.some(exercise => exercisePath(exercise) === step.href);
+    const module = course.modules.find(({lessons}) => lessons.some(holdsStep));
+    if (!module) return null;
+
+    const state = indexProgress(progress);
+    return {
+        title: module.title,
+        lessons: module.lessons.map(lesson => ({
+            id: lesson.id,
+            title: lesson.title,
+            href: lessonPath(course.id, lesson.slug),
+            done: isLessonDone(lesson, state),
+            current: holdsStep(lesson),
+        })),
+    };
+}
+
+/** The course the learner worked on last, or the first one. */
+export function findActiveCourse(
+    courses: readonly CoursePackage[],
+    progress: NextStepProgress,
+): CoursePackage | undefined {
+    const state = indexProgress(progress);
+    const activity = (course: CoursePackage) =>
+        Math.max(0, ...course.modules.flatMap(module => module.lessons.map(lesson => lastActivity(lesson, state))));
+    return courses.reduce<CoursePackage | undefined>(
+        (best, course) => (best && activity(best) >= activity(course) ? best : course),
+        undefined,
+    );
+}
+
+/** The lesson the learner worked on last. */
+export function findLastLesson(course: CoursePackage, progress: NextStepProgress) {
+    return findCurrentLesson(
+        course.modules.flatMap(module => module.lessons),
+        indexProgress(progress),
+    );
+}
+
+export function indexProgress(progress: NextStepProgress) {
+    return {
+        lessons: new Map(progress.lessons.map(record => [record.lessonId, record])),
+        exercises: new Map(progress.exercises.map(record => [record.exerciseId, record])),
+        drafts: new Map(progress.drafts.map(draft => [draft.exerciseId, draft.updatedAt])),
+    };
+}
+
+export type ProgressIndex = ReturnType<typeof indexProgress>;
+
+function pendingExercises(lesson: CourseLesson, state: ProgressIndex): PreviewExerciseLink[] {
+    return lesson.exercises.filter(
+        exercise => !exercise.optional && exerciseState(exercise, state.exercises.get(exercise.id)) === 'unsolved',
+    );
+}
+
+export function isLessonDone(lesson: CourseLesson, state: ProgressIndex): boolean {
+    return lesson.exercises.some(exercise => !exercise.optional)
+        ? pendingExercises(lesson, state).length === 0
+        : state.lessons.has(lesson.id);
+}
+
+/** Exercises also open without their lesson, from the practice catalog. */
+function lastActivity(lesson: CourseLesson, state: ProgressIndex): number {
+    return Math.max(
+        state.lessons.get(lesson.id)?.lastOpenedAt ?? 0,
+        ...lesson.exercises.map(({id}) => {
+            const record = state.exercises.get(id);
+            return Math.max(state.drafts.get(id) ?? 0, record?.completedAt ?? 0, record?.attempts ? 1 : 0);
+        }),
+    );
+}
+
+function findCurrentLesson(lessons: readonly CourseLesson[], state: ProgressIndex): CourseLesson | undefined {
+    let current: CourseLesson | undefined;
+    let latest = 0;
+    for (const lesson of lessons) {
+        const at = lastActivity(lesson, state);
+        if (at > latest) {
+            current = lesson;
+            latest = at;
+        }
+    }
+    return current;
+}

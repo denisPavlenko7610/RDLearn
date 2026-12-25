@@ -15,11 +15,17 @@ async function tabTo(page: Page, target: Locator) {
   throw new Error("Keyboard navigation did not reach the expected control.");
 }
 
+async function openAllSteps(page: Page) {
+  const nextButton = page.getByRole("button", { name: "Дальше", exact: true });
+  await expect(nextButton).toBeVisible();
+  while (await nextButton.isVisible()) await nextButton.click();
+}
+
 test("learner completes the first C# exercise in the browser runtime", async ({
   page,
 }) => {
   await page.goto("/learn");
-  await page.locator('a[href="/learn/csharp-basic"]').click();
+  await page.locator('main a[href="/learn/csharp-basic"]').click();
   await expect(page.getByRole("heading", { name: "C# с нуля" })).toBeVisible();
 
   await page.getByRole("link", { name: "Первый вывод" }).click();
@@ -27,7 +33,10 @@ test("learner completes the first C# exercise in the browser runtime", async ({
     page.getByRole("heading", { name: "Первый вывод" }),
   ).toBeVisible();
 
-  await page.getByRole("link", { name: "Сигнал", exact: true }).click();
+  const exerciseLink = page.getByRole("link", { name: "Сигнал", exact: true });
+  await expect(exerciseLink).toBeHidden();
+  await openAllSteps(page);
+  await exerciseLink.click();
   await expect(page.getByRole("heading", { name: "Сигнал" })).toBeVisible();
 
   const checkButton = page.getByRole("button", { name: /Проверить/ });
@@ -49,6 +58,24 @@ test("learner completes the first C# exercise in the browser runtime", async ({
 
   await page.getByRole("link", { name: "Следующее задание: Журнал" }).click();
   await expect(page.getByRole("heading", { name: "Журнал" })).toBeVisible();
+
+  // Every page must give the same answer to "what now?".
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Журнал");
+  await expect(page.locator("main .button-primary")).toHaveAttribute("href", "/practice/cs-ex-002");
+
+  for (const path of [
+    "/learn/csharp-basic",
+    "/learn/csharp-basic/cs-lesson-001",
+  ]) {
+    await page.goto(path);
+    const step = page.getByRole("region", { name: "Следующий шаг" });
+    await expect(step.locator("strong")).toHaveText("Журнал");
+    await expect(step.getByRole("link")).toHaveAttribute(
+      "href",
+      "/practice/cs-ex-002",
+    );
+  }
 });
 
 test("deep links open directly and survive reload", async ({ page }) => {
@@ -86,7 +113,7 @@ test("keyboard navigation keeps visible focus through learning controls", async 
 
   if (!isWebKit) {
     const catalogLink = page.getByRole("link", {
-      name: "Каталог курсов",
+      name: "Все курсы",
       exact: true,
     });
     await tabTo(page, catalogLink);
@@ -99,6 +126,13 @@ test("keyboard navigation keeps visible focus through learning controls", async 
     await expect(
       page.getByRole("heading", { name: "Первый вывод", exact: true }),
     ).toBeVisible();
+
+    const nextButton = page.getByRole("button", { name: "Дальше", exact: true });
+    while (await nextButton.isVisible()) {
+      await tabTo(page, nextButton);
+      await page.keyboard.press("Enter");
+      await expect(page.locator("h2:focus")).toBeVisible();
+    }
 
     const exerciseLink = page.getByRole("link", {
       name: "Сигнал",
@@ -299,6 +333,7 @@ test("lesson example runs, can be edited, and quiz explains the answer", async (
   await page.goto("http://127.0.0.1:5173/learn/csharp-basic/cs-lesson-003");
   await expect(page.locator("iframe.runner-frame")).toHaveCount(0);
 
+  await page.getByRole("button", { name: "Дальше", exact: true }).click();
   const example = page.locator(".lesson-example").first();
   await example.getByRole("button", { name: /Запустить/ }).click();
   await expect(example.locator(".lesson-example-output")).toHaveText(
@@ -322,12 +357,69 @@ test("lesson example runs, can be edited, and quiz explains the answer", async (
     "FormatException",
   );
 
+  await openAllSteps(page);
+  // Opening a step must not reset the example above it.
+  await expect(example.getByRole("textbox")).toHaveValue(/12a/);
   const quiz = page.locator(".lesson-quiz");
   await quiz.getByRole("button", { name: "double" }).click();
   await expect(quiz.getByText(/Не совсем/)).toBeVisible();
   await quiz.getByRole("button", { name: "string" }).click();
   await expect(quiz.getByText(/Верно/)).toBeVisible();
   await context.close();
+});
+
+test("a lesson opens step by step and remembers the place", async ({ page }) => {
+  const lesson = "/learn/csharp-basic/cs-lesson-002";
+  const heading = (name: string) =>
+    page.getByRole("heading", { name, exact: true });
+  const nextButton = page.getByRole("button", { name: "Дальше", exact: true });
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto(lesson);
+
+  await expect(page.getByText("Шаг 1 из 6")).toBeVisible();
+  await expect(heading("Коробка с подписью")).toBeHidden();
+  await expect(heading("Задания")).toBeHidden();
+
+  await nextButton.click();
+  await expect(heading("Коробка с подписью")).toBeFocused();
+  await expect(heading("Коробка с подписью")).toBeInViewport();
+  await expect(heading("Архив Горизонта")).toBeVisible();
+  await nextButton.click();
+  await expect(heading("Знак = не значит «равно»")).toBeFocused();
+
+  await page.reload();
+  await expect(page.getByText("Шаг 3 из 6")).toBeVisible();
+  await expect(heading("Знак = не значит «равно»")).toBeInViewport();
+  await expect(heading("Сломай и почини")).toBeHidden();
+
+  // A link to a section opens it, both on load and on the open page.
+  await page.goto(lesson + "#" + encodeURIComponent("сломай-и-почини"));
+  await expect(page.getByText("Шаг 4 из 6")).toBeVisible();
+  await expect(heading("Сломай и почини")).toBeInViewport();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page
+    .getByRole("navigation", { name: "Содержание урока" })
+    .getByRole("link", { name: "Что запомнить" })
+    .click();
+  await expect(heading("Что запомнить")).toBeFocused();
+  await expect(heading("Что запомнить")).toBeInViewport();
+
+  await nextButton.click();
+  await expect(heading("Задания")).toBeFocused();
+  await expect(nextButton).toHaveCount(0);
+  await page.getByRole("button", { name: "На сегодня хватит" }).click();
+  await expect(page.getByText(/сайт запомнит место/)).toBeVisible();
+  await page.reload();
+  await expect(page.getByText("Шаг 6 из 6")).toBeVisible();
+
+  // The whole view is a preference for every lesson.
+  await page.getByRole("button", { name: "Показать урок целиком" }).click();
+  await page.goto("/learn/csharp-basic/cs-lesson-003");
+  await expect(heading("Что запомнить")).toBeVisible();
+  await expect(heading("Задания")).toBeVisible();
+  await expect(nextButton).toHaveCount(0);
+  await page.getByRole("button", { name: "Показывать по шагам" }).click();
+  await expect(page.getByText("Шаг 1 из 6")).toBeVisible();
 });
 
 test("a constant answer fails with other data and a changed data line is explained", async ({
@@ -545,4 +637,234 @@ test("guests are offered to sign in, may refuse, and never download Firebase", a
   await expect(panel).toBeHidden();
 
   expect(requests.filter((url) => /firebase|googleapis|apis\.google/.test(url))).toEqual([]);
+});
+
+test("a character stays beside the learner and reacts to the code", async ({ page }) => {
+  await page.goto("/learn/csharp-basic/cs-lesson-001");
+  const companion = page.locator(".companion");
+  const line = companion.locator(".companion-text");
+  await expect(companion).toHaveAttribute("data-speaker", "mira");
+  await expect(companion.locator("img")).toBeVisible();
+
+  const firstLine = await line.innerText();
+  await page.getByRole("button", { name: "Дальше", exact: true }).click();
+  await expect(line).not.toHaveText(firstLine);
+  await companion.getByRole("button", { name: "Позвать другого" }).click();
+  await expect(companion).toHaveAttribute("data-speaker", "ren");
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await expect(companion).toBeInViewport();
+
+  await page.goto("/practice/cs-ex-005");
+  await expect(companion).toHaveAttribute("data-speaker", "kai");
+  const checkButton = page.getByRole("button", { name: /Проверить/ });
+  await expect(checkButton).toBeEnabled({ timeout: 180_000 });
+  await checkButton.click();
+  await expect(page.locator(".result-state")).toHaveText("ОШИБКА КОМПИЛЯЦИИ");
+  await expect(line).toHaveText("Сборка не прошла. Город в безопасности.");
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(companion).toBeInViewport();
+  await companion.getByRole("button", { name: "Послушать" }).click();
+  await expect(companion.getByRole("button", { name: "А ещё?" })).toBeVisible();
+
+  await page.goto("/settings");
+  await page.getByRole("checkbox", { name: "Показывать сюжет и героев" }).uncheck();
+  await page.goto("/practice/cs-ex-001");
+  await expect(page.getByRole("heading", { name: "Сигнал" })).toBeVisible();
+  await expect(companion).toHaveCount(0);
+});
+
+test("learned blocks open after their lesson and are inserted as one undo step", async ({ page }) => {
+  await page.goto("/practice/cs-ex-002");
+  const blocks = page.getByRole("group", { name: "Мои блоки" });
+  await expect(page.locator(".monaco-editor .view-lines")).toBeVisible();
+  await expect(blocks).toHaveCount(0);
+
+  // Lessons 1 and 8 are finished, lesson 6 is only half done.
+  await page.evaluate(async () => {
+    const database = await new Promise<IDBDatabase>((resolve, reject) => {
+      const opening = indexedDB.open("rdlearn-progress");
+      opening.onsuccess = () => resolve(opening.result);
+      opening.onerror = () => reject(opening.error);
+    });
+    const writing = database.transaction("exerciseProgress", "readwrite");
+    for (const number of ["001", "002", "011", "015", "016"]) {
+      writing.objectStore("exerciseProgress").put({
+        exerciseId: "cs-ex-" + number,
+        contentRevision: 1,
+        attempts: 1,
+        solutionViewed: false,
+        completedAt: 1,
+        completedRevision: 1,
+        completionSource: "checked",
+      });
+    }
+    await new Promise((resolve, reject) => {
+      writing.oncomplete = resolve;
+      writing.onerror = () => reject(writing.error);
+    });
+    database.close();
+  });
+  // A direct link to an exercise of the unfinished lesson must not reveal its block.
+  await page.goto("/practice/cs-ex-012");
+  await expect(blocks.getByRole("button")).toHaveText(["Вывод", "for"]);
+
+  await page.goto("/playground");
+  await expect(blocks.getByRole("button")).toHaveText(["Вывод", "for"]);
+  const lines = () =>
+    page.locator(".monaco-editor .view-line").evaluateAll((elements) =>
+      elements
+        .map((element) => ({
+          top: Number.parseFloat((element as HTMLElement).style.top),
+          text: (element.textContent ?? "").replaceAll("\u00a0", " "),
+        }))
+        .sort((left, right) => left.top - right.top)
+        .map(({ text }) => text),
+    );
+  const isMac = await page.evaluate(() => navigator.userAgent.includes("Macintosh"));
+  await page.locator(".monaco-editor .view-lines").click();
+  await page.keyboard.press(isMac ? "Meta+A" : "Control+A");
+  await page.keyboard.insertText("int total = 0;");
+
+  await blocks.getByRole("button", { name: "for" }).click();
+  await expect
+    .poll(lines)
+    .toEqual([
+      "int total = 0;",
+      "for (int i = 0; i < 5; i++)",
+      "{",
+      "    // действие",
+      "}",
+    ]);
+  // The first place is selected and repeated; Tab goes through the others.
+  await page.keyboard.insertText("n");
+  await page.keyboard.press("Tab");
+  await page.keyboard.insertText("1");
+  await page.keyboard.press("Tab");
+  await page.keyboard.insertText("3");
+  await page.keyboard.press("Tab");
+  await page.keyboard.insertText("total += n;");
+  const filled = ["int total = 0;", "for (int n = 1; n < 3; n++)", "{", "    total += n;", "}"];
+  await expect.poll(lines).toEqual(filled);
+  await page.keyboard.press("Tab");
+
+  await blocks.getByRole("button", { name: "Вывод" }).click();
+  await expect.poll(lines).toEqual([...filled, 'Console.WriteLine("текст");']);
+  await page.keyboard.press(isMac ? "Meta+Z" : "Control+Z");
+  await expect.poll(lines).toEqual(filled);
+  await blocks.getByRole("button", { name: "Вывод" }).click();
+  await page.keyboard.insertText("total");
+  await page.getByRole("button", { name: /Запустить/ }).click({ timeout: 180_000 });
+  await expect(page.locator(".stdout")).toHaveText("3", { timeout: 180_000 });
+});
+
+test("home shows one main button on the first screen and leads to the next step", async ({ page }) => {
+  for (const viewport of [{ width: 360, height: 740 }, { width: 1440, height: 900 }]) {
+    await page.setViewportSize(viewport);
+    await page.goto("/");
+    const action = page.locator("main .button-primary");
+    await expect(action).toHaveText("Начать");
+    await expect(action).toHaveCount(1);
+    await expect(action).toBeInViewport({ ratio: 1 });
+  }
+  const path = page.getByRole("navigation", { name: "Основная навигация" }).getByRole("link", { name: "Мой путь" });
+  await expect(path).toHaveAttribute("href", "/learn/csharp-basic");
+
+  await page.locator("main .button-primary").focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/start$/);
+  await page.getByRole("button", { name: "Пропустить" }).click();
+  await expect(page.getByRole("heading", { name: "Первый вывод", exact: true })).toBeVisible();
+  await page.goto("/");
+  await expect(page.locator("main .button-primary")).toHaveText("Продолжить");
+});
+
+test("introduction runs the first program by mouse and is not shown twice", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Начать" }).click();
+  await expect(page.getByRole("navigation")).toHaveCount(0);
+
+  const next = page.getByRole("button", { name: "Дальше", exact: true });
+  await next.click();
+  await page.getByLabel("Знаю другой язык").check();
+  await next.click();
+  await page.getByLabel("20 минут").check();
+  await page.getByRole("button", { name: "Назад" }).click();
+  await expect(page.getByLabel("Знаю другой язык")).toBeChecked();
+  await next.click();
+  await expect(page.getByLabel("20 минут")).toBeChecked();
+  await next.click();
+
+  await page.getByRole("button", { name: /Запустить/ }).click({ timeout: 180_000 });
+  await expect(page.locator(".lesson-example-output")).toHaveText("Привет, станция!", { timeout: 180_000 });
+  await expect(page.getByRole("button", { name: "Посмотреть весь курс" })).toBeVisible();
+  await page.getByRole("button", { name: "Перейти к уроку 1" }).click();
+  await expect(page.getByRole("heading", { name: "Первый вывод", exact: true })).toBeVisible();
+
+  await page.goto("/settings");
+  await page.getByRole("link", { name: "Открыть знакомство" }).click();
+  await expect(page.getByRole("heading", { name: "Привет", exact: true })).toBeVisible();
+});
+
+test("introduction works by keyboard when C# cannot be loaded", async ({ page }) => {
+  await page.route("http://127.0.0.1:5174/**", (route) => route.abort());
+  await page.goto("/start");
+
+  const next = page.getByRole("button", { name: "Дальше", exact: true });
+  for (let screen = 0; screen < 3; screen += 1) {
+    await tabTo(page, next);
+    await page.keyboard.press("Enter");
+  }
+
+  await expect(page.getByRole("button", { name: "Повторить загрузку" })).toBeVisible({ timeout: 60_000 });
+  await tabTo(page, page.getByRole("button", { name: "Перейти к уроку 1" }));
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { name: "Первый вывод", exact: true })).toBeVisible();
+});
+
+test("a week away brings a welcome with the last lesson and no day count", async ({ page }) => {
+  await page.goto("/learn/csharp-basic/cs-lesson-004");
+  await expect(page.getByRole("heading", { name: "Арифметика", level: 1 })).toBeVisible();
+  await page.goto("/");
+  await expect(page.locator("main .button-primary")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "С возвращением" })).toBeHidden();
+
+  await page.clock.install({ time: Date.now() + 8 * 24 * 60 * 60 * 1000 });
+  for (const story of ["true", "false"]) {
+    await page.evaluate((value) => localStorage.setItem("rdlearn.story-mode", value), story);
+    await page.goto("/");
+    const welcome = page.getByRole("region", { name: "С возвращением" });
+    await expect(welcome.getByRole("link", { name: "Арифметика" })).toBeVisible();
+    await expect(welcome.getByText("Из него:")).toBeVisible();
+    await expect(welcome.getByText("Сэм:")).toHaveCount(story === "true" ? 1 : 0);
+    await expect(welcome).not.toContainText("дней");
+  }
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.getByRole("button", { name: "n % 2 равно 0" }).click();
+  await expect(page.getByText("У чётного числа нет остатка")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
+test("a long sitting offers a break only under a solved exercise", async ({ page }) => {
+  await page.goto("/practice/cs-ex-001");
+  await page.evaluate(() =>
+    sessionStorage.setItem(
+      "rdlearn.sitting",
+      JSON.stringify({ activeMs: 31 * 60 * 1000, lastActiveAt: Date.now(), offered: false }),
+    ),
+  );
+  const offer = page.getByRole("button", { name: "На сегодня хватит" });
+  const editor = page.locator(".monaco-editor .view-lines");
+  await expect(editor).toBeVisible({ timeout: 180_000 });
+  await editor.click();
+  const isMac = await page.evaluate(() => navigator.userAgent.includes("Macintosh"));
+  await page.keyboard.press(isMac ? "Meta+A" : "Control+A");
+  await page.keyboard.insertText('Console.WriteLine("READY");');
+  await expect(offer).toBeHidden();
+  await page.getByRole("button", { name: /Проверить/ }).click({ timeout: 180_000 });
+
+  await expect(offer).toBeVisible({ timeout: 180_000 });
+  await expect(page.getByRole("link", { name: "Дальше" })).toHaveAttribute("href", "/practice/cs-ex-002");
+  await offer.click();
+  await expect(page.getByText("До встречи!")).toBeVisible();
 });

@@ -36,7 +36,11 @@ export interface UseExerciseProgressReturn {
     progressError: string | null;
     revealSolution: () => void;
     hideSolution: () => void;
-    recordAttempt: (attempt: ExerciseAttempt, source: string) => Promise<void>;
+    /** Resolves to the saved check, or to nothing when it could not be saved. */
+    recordAttempt: (
+        attempt: ExerciseAttempt,
+        source: string,
+    ) => Promise<Awaited<ReturnType<typeof saveLessonCheck>> | undefined>;
     clearProgressError: () => void;
 }
 
@@ -108,6 +112,7 @@ export function useExerciseProgress(options: UseExerciseProgressOptions): UseExe
         try {
             const check = await saveLessonCheck(database, exercise, attempt, source);
             setSavedCheck(check);
+            return check;
         } catch (error) {
             setProgressError(getProgressStorageErrorMessage(error, messages.practice.saveCheckError));
         }

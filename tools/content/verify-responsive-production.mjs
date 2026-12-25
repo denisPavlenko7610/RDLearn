@@ -65,6 +65,11 @@ async function getFreePort() {
 
 async function verifyWorkspace(route, width) {
   const hasTask = route !== "/playground";
+  await waitForEvaluation(
+    `Boolean(document.querySelector('.workspace-grid') && document.querySelector('.practice-panel-controls button'))`,
+    (value) => value === true,
+    `practice workspace on ${route} at ${width}px`,
+  );
   const panels = width <= 600 ? [...(hasTask ? ["Задание"] : []), "Код", "Результат"] : [null];
   for (const panel of panels) {
     const layout = await evaluate(`(async () => {
@@ -328,7 +333,7 @@ try {
                         prerequisiteText: document.querySelector('[aria-labelledby="course-prerequisites-title"] p')?.textContent?.trim() ?? null,
                         progress: document.querySelector('progress[aria-label="Прогресс курса"]')?.value ?? null,
                         modules: [...document.querySelectorAll('#root section h2')].map((heading) => heading.textContent?.trim()),
-                        lesson: document.querySelector('#root a[href="/learn/csharp-basic/cs-lesson-001"]')?.textContent?.trim() ?? null,
+                        lesson: document.querySelector('.course-modules a[href="/learn/csharp-basic/cs-lesson-001"]')?.textContent?.trim() ?? null,
                     }))()`,
           (value) =>
             value?.prerequisites === "Перед началом курса" &&

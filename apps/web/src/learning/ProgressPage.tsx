@@ -49,7 +49,7 @@ export function ProgressPage() {
     return (
         <Page className="progress-page" crumbs={[{label: messages.progress.title}]}>
             <PageHeader
-                character="mira"
+                character="kai"
                 eyebrow={messages.progress.eyebrow}
                 title={messages.progress.title}
                 description={messages.progress.localNote}

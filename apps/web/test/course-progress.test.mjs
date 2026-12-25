@@ -58,8 +58,15 @@ test('course progress counts only completed exercises at the current content rev
             totalCount: progress.totalCount,
             percentage: progress.percentage,
             completedExerciseIds: [...progress.completedExerciseIds],
+            updatedExerciseIds: [...progress.updatedExerciseIds],
         },
-        {completedCount: 1, totalCount: 2, percentage: 50, completedExerciseIds: ['exercise-2']},
+        {
+            completedCount: 1,
+            totalCount: 2,
+            percentage: 50,
+            completedExerciseIds: ['exercise-2'],
+            updatedExerciseIds: ['exercise-1'],
+        },
     );
 });
 

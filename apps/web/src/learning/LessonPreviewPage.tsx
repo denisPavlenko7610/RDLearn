@@ -1,37 +1,65 @@
-import {useEffect, useState} from 'react';
+import {useEffect, useMemo, useState} from 'react';
 import {useProgressDatabase} from '../progress-provider';
 import {Icon} from '../components/Icon';
+import {useCompanion} from '../components/companion-context';
+import {NextStepCard} from '../components/NextStepCard';
 import {Page} from '../components/Page';
+import {Button} from '../components/ui';
 import {messages} from '../locales/index.ts';
 import {LessonProgressRepository} from '../infrastructure/progress/lesson-progress-repository';
 import {getProgressStorageErrorMessage} from '../infrastructure/progress/storage-error';
 import {BookmarkToggle} from './BookmarkToggle';
 import {LessonArticle} from './LessonArticle';
 import {LessonTableOfContents} from './LessonTableOfContents';
+import {exercisesStepId, getLessonSteps} from './lesson-steps';
 import {exercisePath, type LessonPreview} from './preview-content';
 import {getVisibleLessonMarkdown} from './LessonBody';
 import {readStoryEnabled} from './story-mode';
+import {useLessonSteps} from './useLessonSteps';
+import {useNextStep} from './useNextStep';
 import './lesson-page.css';
 
 export function LessonPreviewPage({content}: {content: LessonPreview}) {
     const database = useProgressDatabase();
     const [progressError, setProgressError] = useState<string | null>(null);
-    const [storyEnabled, setStoryEnabled] = useState(true);
+    // The step depends on this lesson being the last opened one, so it waits for the record.
+    const [openedLesson, setOpenedLesson] = useState<string>();
+    const nextStep = useNextStep(content.course.id, openedLesson);
+    const [storyEnabled] = useState(readStoryEnabled);
+    const [stopped, setStopped] = useState(false);
+    const tellCompanion = useCompanion();
     useEffect(() => {
         let active = true;
-        void new LessonProgressRepository(database).recordOpened(content.id, content.revision).catch(error => {
-            if (active) {
-                setProgressError(getProgressStorageErrorMessage(error, messages.lesson.progressSaveError));
-            }
-        });
+        void new LessonProgressRepository(database)
+            .recordOpened(content.id, content.revision)
+            .then(() => {
+                if (active) setOpenedLesson(content.id);
+            })
+            .catch(error => {
+                if (active) {
+                    setProgressError(getProgressStorageErrorMessage(error, messages.lesson.progressSaveError));
+                }
+            });
         return () => {
             active = false;
         };
     }, [database, content.id, content.revision]);
-    useEffect(() => {
-        setStoryEnabled(readStoryEnabled());
-    }, []);
     const markdown = getVisibleLessonMarkdown(content.markdown, storyEnabled, messages.settings.storySectionHeading);
+    const steps = useMemo(() => getLessonSteps(markdown), [markdown]);
+    const {current, whole, saveError, next, showWhole} = useLessonSteps(content.id, steps);
+    const finished = current === steps.length - 1;
+    const hiddenSteps = useMemo(
+        () => new Set(whole ? [] : steps.slice(current + 1).map(step => step.id)),
+        [current, steps, whole],
+    );
+    const stopForToday = (
+        <>
+            <Button onClick={() => setStopped(true)}>{messages.lesson.stop}</Button>
+            <p className="lesson-stopped" role="status">
+                {stopped && (progressError || saveError ? messages.lesson.stoppedUnsaved : messages.lesson.stopped)}
+            </p>
+        </>
+    );
 
     return (
         <Page
@@ -50,56 +78,92 @@ export function LessonPreviewPage({content}: {content: LessonPreview}) {
                 )}
                 {content.status === 'draft' && <span className="badge badge-preview">{messages.lesson.preview}</span>}
                 <BookmarkToggle targetType="lesson" targetId={content.id} />
+                <Button onClick={() => showWhole(!whole)}>
+                    {whole ? messages.lesson.steps.showSteps : messages.lesson.steps.showWhole}
+                </Button>
             </div>
             {progressError && <p role="alert">{progressError}</p>}
             <LessonTableOfContents markdown={markdown} />
-            <LessonArticle markdown={markdown} />
-            <section className="lesson-exercises" aria-labelledby="lesson-exercises-title">
-                <h2 id="lesson-exercises-title">{messages.lesson.exercises}</h2>
-                <p>{messages.lesson.exercisesHint}</p>
-                <ol className="row-list">
-                    {content.exercises.map((exercise, index) => (
-                        <li key={exercise.id}>
-                            <span className="row-marker" aria-hidden="true">
-                                {index + 1}
-                            </span>
-                            <a href={exercisePath(exercise)}>{exercise.title}</a>
-                            <span className="row-meta">
-                                {messages.practiceCatalog.difficultyLabels[exercise.difficulty]}
-                            </span>
-                            <Icon name="arrow" size={18} />
-                        </li>
-                    ))}
-                </ol>
-            </section>
-            {content.articles && content.articles.length > 0 && (
-                <section className="lesson-exercises" aria-labelledby="lesson-articles-title">
-                    <h2 id="lesson-articles-title">{messages.lesson.articles}</h2>
-                    <p>{messages.lesson.articlesHint}</p>
-                    <ul className="row-list">
-                        {content.articles.map(article => (
-                            <li key={article.href}>
-                                <a href={article.href}>{article.title}</a>
+            <LessonArticle markdown={markdown} hiddenSteps={hiddenSteps} />
+            {!whole && (
+                <div className="lesson-steps">
+                    <p>{messages.lesson.steps.progress(current + 1, steps.length)}</p>
+                    <div className="lesson-steps-bar" aria-hidden="true">
+                        {steps.map((step, index) => (
+                            <span key={step.id} className={index <= current ? 'open' : undefined} />
+                        ))}
+                    </div>
+                    {!finished && (
+                        <Button
+                            variant="primary"
+                            onClick={() => {
+                                next();
+                                tellCompanion({type: 'next'});
+                            }}
+                        >
+                            {messages.lesson.steps.next}
+                        </Button>
+                    )}
+                    {saveError && <p role="alert">{saveError}</p>}
+                </div>
+            )}
+            <div className="lesson-finish" hidden={!whole && !finished}>
+                <section className="lesson-exercises" aria-labelledby={exercisesStepId}>
+                    <h2 id={exercisesStepId} tabIndex={-1}>
+                        {messages.lesson.exercises}
+                    </h2>
+                    <p>{messages.lesson.exercisesHint}</p>
+                    <ol className="row-list">
+                        {content.exercises.map((exercise, index) => (
+                            <li key={exercise.id}>
+                                <span className="row-marker" aria-hidden="true">
+                                    {index + 1}
+                                </span>
+                                <a href={exercisePath(exercise)}>{exercise.title}</a>
+                                <span className="row-meta">
+                                    {messages.practiceCatalog.difficultyLabels[exercise.difficulty]}
+                                </span>
                                 <Icon name="arrow" size={18} />
                             </li>
                         ))}
-                    </ul>
+                    </ol>
                 </section>
-            )}
-            {(content.previous || content.next) && (
-                <nav className="lesson-navigation" aria-label={messages.lesson.lessonNavigation}>
-                    {content.previous && (
-                        <a className="button-secondary" href={content.previous.href}>
-                            ← {content.previous.title}
-                        </a>
-                    )}
-                    {content.next && (
-                        <a className="button-secondary lesson-navigation-next" href={content.next.href}>
-                            {content.next.title} →
-                        </a>
-                    )}
-                </nav>
-            )}
+                {content.articles && content.articles.length > 0 && (
+                    <section className="lesson-exercises" aria-labelledby="lesson-articles-title">
+                        <h2 id="lesson-articles-title">{messages.lesson.articles}</h2>
+                        <p>{messages.lesson.articlesHint}</p>
+                        <ul className="row-list">
+                            {content.articles.map(article => (
+                                <li key={article.href}>
+                                    <a href={article.href}>{article.title}</a>
+                                    <Icon name="arrow" size={18} />
+                                </li>
+                            ))}
+                        </ul>
+                    </section>
+                )}
+                {nextStep.status === 'ready' && nextStep.step ? (
+                    <NextStepCard className="lesson-next-step" step={nextStep.step}>
+                        {stopForToday}
+                    </NextStepCard>
+                ) : (
+                    <div className="card next-step lesson-next-step">{stopForToday}</div>
+                )}
+                {(content.previous || content.next) && (
+                    <nav className="lesson-navigation" aria-label={messages.lesson.lessonNavigation}>
+                        {content.previous && (
+                            <a className="button-secondary" href={content.previous.href}>
+                                ← {content.previous.title}
+                            </a>
+                        )}
+                        {content.next && (
+                            <a className="button-secondary lesson-navigation-next" href={content.next.href}>
+                                {content.next.title} →
+                            </a>
+                        )}
+                    </nav>
+                )}
+            </div>
         </Page>
     );
 }

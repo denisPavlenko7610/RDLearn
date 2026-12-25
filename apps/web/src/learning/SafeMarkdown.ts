@@ -1,15 +1,26 @@
 import {createElement} from 'react';
 import rehypeHighlight from 'rehype-highlight';
 import Markdown, {defaultUrlTransform, type Components} from 'react-markdown';
-import {rehypeHeadingAnchors} from './heading-anchors.ts';
+import {rehypeHeadingAnchors, rehypeLessonSections} from './heading-anchors.ts';
 
-export function SafeMarkdown({children, components}: {children: string; components?: Components}) {
+interface SafeMarkdownProps {
+    children: string;
+    components?: Components;
+    /** Wrap `##` sections in elements with `data-step`. */
+    sections?: boolean;
+}
+
+export function SafeMarkdown({children, components, sections = false}: SafeMarkdownProps) {
     return createElement(
         Markdown,
         {
             skipHtml: true,
             urlTransform: defaultUrlTransform,
-            rehypePlugins: [[rehypeHighlight, {plainText: ['text', 'quiz']}], rehypeHeadingAnchors],
+            rehypePlugins: [
+                [rehypeHighlight, {plainText: ['text', 'quiz']}],
+                rehypeHeadingAnchors,
+                ...(sections ? [rehypeLessonSections] : []),
+            ],
             components,
         },
         children,

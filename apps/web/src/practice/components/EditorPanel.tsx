@@ -1,12 +1,15 @@
-import {lazy, Suspense} from 'react';
+import {lazy, Suspense, useRef} from 'react';
+import type {CodeEditorHandle} from '../../components/CodeEditor';
 import {Button} from '../../components/ui';
 import {messages, currentLocale} from '../../locales/index.ts';
 import {readEditorFontSize} from '../../learning/editor-font-size';
 import {maxEditorSourceLength} from '../../learning/editor-limits';
 import {maxStdinLength} from '../../learning/runner-input';
 import type {DiagnosticPosition} from '../../learning/editor-navigation';
+import type {CodeSnippet} from '../../learning/preview-content';
 import type {SaveStatus} from '../hooks/useDraft';
 import {confirmSourceReset} from '../../learning/source-reset';
+import {SnippetBar} from './SnippetBar';
 
 const CodeEditor = lazy(() => import('../../components/CodeEditor'));
 
@@ -15,6 +18,7 @@ export interface EditorPanelProps {
     stdin: string;
     theme: 'dark' | 'light';
     saveStatus: SaveStatus;
+    snippets: readonly CodeSnippet[];
     draftLoaded: boolean;
     busy: boolean;
     /** False only when nothing can run the code; the runner may still be loading. */
@@ -36,6 +40,7 @@ export function EditorPanel({
     stdin,
     theme,
     saveStatus,
+    snippets,
     draftLoaded,
     busy,
     runnerAvailable,
@@ -50,6 +55,7 @@ export function EditorPanel({
     initialCode,
 }: EditorPanelProps) {
     const editorFontSize = readEditorFontSize();
+    const editorRef = useRef<CodeEditorHandle>(null);
 
     const handleReset = () => {
         if (confirmSourceReset(source, initialCode, message => window.confirm(message))) {
@@ -67,15 +73,23 @@ export function EditorPanel({
                 </div>
                 <span className="editor-status">C# · .NET 10</span>
             </div>
-            <div className="editor-wrap">
-                <Suspense
-                    fallback={
+            <Suspense
+                fallback={
+                    <div className="editor-wrap">
                         <div className="editor-loading" role="status">
                             {messages.practice.loadingEditor}
                         </div>
-                    }
-                >
+                    </div>
+                }
+            >
+                <SnippetBar
+                    snippets={snippets}
+                    disabled={!draftLoaded || busy}
+                    onInsert={code => editorRef.current?.insertSnippet(code)}
+                />
+                <div className="editor-wrap">
                     <CodeEditor
+                        ref={editorRef}
                         value={source}
                         theme={theme}
                         fontSize={editorFontSize}
@@ -83,8 +97,8 @@ export function EditorPanel({
                         diagnosticNavigation={diagnosticNavigation}
                         onChange={onSourceChange}
                     />
-                </Suspense>
-            </div>
+                </div>
+            </Suspense>
             {/* Exercises have fixed data, so the input stays folded unless the learner needs it. */}
             <details className="stdin-panel" open={!onCheck}>
                 <summary>{messages.practice.standardInput}</summary>
@@ -114,7 +128,9 @@ export function EditorPanel({
                             ? messages.storage.quotaExceeded
                             : saveStatus === 'error'
                               ? messages.practice.saveError
-                              : messages.practice.loadingDraft}
+                              : draftLoaded
+                                ? messages.practice.draftReady
+                                : messages.practice.loadingDraft}
                 </span>
                 <span>
                     {source.length.toLocaleString(currentLocale)} /{' '}

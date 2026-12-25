@@ -1,41 +1,39 @@
-import {useEffect, useMemo, useState} from 'react';
+import {useEffect, useState} from 'react';
 import {useProgressRevision} from '../cloud-provider';
 import {useProgressDatabase} from '../progress-provider';
 import {Icon} from '../components/Icon';
+import {NextStepCard} from '../components/NextStepCard';
 import {Page, PageHeader} from '../components/Page';
 import {messages} from '../locales/index.ts';
 import {calculateCourseProgress, type CourseProgress} from './course-progress';
+import {findNextStep, loadNextStepProgress, type NextStep} from './next-step';
 import {lessonPath, type CoursePackage} from './preview-content';
 import './course-page.css';
 
 type ProgressState =
-    {course: CoursePackage; status: 'ready'; progress: CourseProgress} | {course: CoursePackage; status: 'error'};
+    | {course: CoursePackage; status: 'ready'; progress: CourseProgress; nextStep: NextStep | null}
+    | {course: CoursePackage; status: 'error'};
 
 export function CoursePage({course}: {course: CoursePackage}) {
     const database = useProgressDatabase();
     const progressRevision = useProgressRevision();
-    const exerciseIds = useMemo(
-        () => [
-            ...new Set(
-                course.modules.flatMap(module =>
-                    module.lessons.flatMap(lesson => lesson.exercises.map(exercise => exercise.id)),
-                ),
-            ),
-        ],
-        [course],
-    );
     const [progressState, setProgressState] = useState<ProgressState>();
     const currentProgressState = progressState?.course === course ? progressState : undefined;
     const courseProgress = currentProgressState?.status === 'ready' ? currentProgressState.progress : undefined;
+    const nextStep = currentProgressState?.status === 'ready' ? currentProgressState.nextStep : null;
     const progressFailed = currentProgressState?.status === 'error';
 
     useEffect(() => {
         let active = true;
-        void database.exerciseProgress
-            .bulkGet(exerciseIds)
-            .then(records => {
-                if (active)
-                    setProgressState({course, status: 'ready', progress: calculateCourseProgress(course, records)});
+        void loadNextStepProgress(database)
+            .then(progress => {
+                if (!active) return;
+                setProgressState({
+                    course,
+                    status: 'ready',
+                    progress: calculateCourseProgress(course, progress.exercises),
+                    nextStep: findNextStep(course, progress),
+                });
             })
             .catch(() => {
                 if (active) setProgressState({course, status: 'error'});
@@ -43,7 +41,7 @@ export function CoursePage({course}: {course: CoursePackage}) {
         return () => {
             active = false;
         };
-    }, [course, database, exerciseIds, progressRevision]);
+    }, [course, database, progressRevision]);
 
     const completion = courseProgress?.percentage ?? null;
 
@@ -60,6 +58,7 @@ export function CoursePage({course}: {course: CoursePackage}) {
             />
             <div className="course-layout">
                 <div className="course-aside">
+                    {nextStep && <NextStepCard step={nextStep} />}
                     <section className="card" aria-labelledby="course-progress-title">
                         <h2 id="course-progress-title">{messages.course.progressLabel}</h2>
                         {completion !== null && (
@@ -108,6 +107,9 @@ export function CoursePage({course}: {course: CoursePackage}) {
                                     ).length;
                                     const completed =
                                         lesson.exercises.length > 0 && completedCount === lesson.exercises.length;
+                                    const updated = lesson.exercises.some(exercise =>
+                                        courseProgress?.updatedExerciseIds.has(exercise.id),
+                                    );
                                     return (
                                         <li key={lesson.id}>
                                             <span
@@ -123,6 +125,7 @@ export function CoursePage({course}: {course: CoursePackage}) {
                                                         completedCount,
                                                         lesson.exercises.length,
                                                     )}
+                                                    {updated && ' · ' + messages.course.exercisesUpdated}
                                                 </span>
                                             )}
                                             <Icon name="arrow" size={18} />

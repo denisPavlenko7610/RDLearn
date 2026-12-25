@@ -5,6 +5,7 @@ import {CloudError, cloudSchemaVersion} from '../src/infrastructure/cloud/progre
 import {decodeSnapshot, encodeSnapshot, serializeCloudRecords} from '../src/infrastructure/cloud/progress-snapshot.ts';
 import {belongsToAnotherAccount, syncProgress} from '../src/infrastructure/cloud/progress-sync.ts';
 import {ProgressDatabase} from '../src/infrastructure/progress/database.ts';
+import {LessonPlaceRepository} from '../src/infrastructure/progress/lesson-place-repository.ts';
 
 const day = 24 * 60 * 60 * 1000;
 let databaseNumber = 0;
@@ -236,7 +237,12 @@ test('another account is recognised and can start without the old progress', asy
     assert.equal(await belongsToAnotherAccount(phone, 'bob'), true);
 
     await phone.drafts.put({exerciseId: 'exercise-1', contentRevision: 1, source: 'alice code', updatedAt: 1});
+    const places = new LessonPlaceRepository(phone);
+    await places.save('lesson-1', 'alice-step');
+    await phone.settings.put({key: 'other', value: 1});
     await syncProgress(phone, bobCloud, 'bob', {discardLocal: true});
+    assert.equal(await places.get('lesson-1'), undefined);
+    assert.equal(await phone.settings.count(), 1);
     assert.deepEqual(await completedIds(phone), []);
     assert.equal(await phone.drafts.count(), 0);
     assert.deepEqual((await decodeSnapshot(bobCloud.copy.snapshot)).exerciseProgress, []);

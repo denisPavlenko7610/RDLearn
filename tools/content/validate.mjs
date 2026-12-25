@@ -4,6 +4,7 @@ import Ajv from 'ajv';
 import { findExerciseProblems } from './exercise-tests.mjs';
 import { createIdRegistry } from './id-registry.mjs';
 import { findLessonProblems } from './lesson-blocks.mjs';
+import { findSnippetProblems } from './snippets.ts';
 
 const root = process.cwd();
 const contentRoot = path.join(root, 'content', 'courses', 'csharp', 'basic');
@@ -16,6 +17,7 @@ const schemas = {
   lesson: JSON.parse(await readFile(path.join(schemaRoot, 'lesson.schema.json'), 'utf8')),
   exercise: JSON.parse(await readFile(path.join(schemaRoot, 'exercise.schema.json'), 'utf8')),
   track: JSON.parse(await readFile(path.join(schemaRoot, 'track.schema.json'), 'utf8')),
+  snippets: JSON.parse(await readFile(path.join(schemaRoot, 'snippets.schema.json'), 'utf8')),
   article: JSON.parse(await readFile(path.join(schemaRoot, 'article.schema.json'), 'utf8')),
 };
 const validators = Object.fromEntries(Object.entries(schemas).map(([name, schema]) => [name, ajv.compile(schema)]));
@@ -25,6 +27,7 @@ const lessons = [];
 const exercises = [];
 const tracks = [];
 const articles = [];
+const snippets = [];
 
 function validate(kind, value, file) {
   if (validators[kind](value)) return true;
@@ -58,6 +61,8 @@ async function walk(directory) {
         for (const problem of findExerciseProblems(value)) errors.push(`${value.id} ${problem}`);
       }
       exercises.push({ value, file: fullPath });
+    } else if (fullPath === path.join(contentRoot, 'snippets.json')) {
+      if (validate('snippets', value, fullPath)) snippets.push({ value, file: fullPath });
     } else {
       errors.push(`${path.relative(root, fullPath)} unexpected JSON file in v1 course package`);
     }
@@ -181,6 +186,19 @@ for (const exercise of exercises) {
   const owners = lessons.filter((lesson) => lesson.value.exerciseIds.includes(exercise.value.id));
   if (owners.length !== 1) errors.push(`${exercise.value.id} must belong to exactly one lesson (found ${owners.length})`);
 }
+if (snippets.length === 0) errors.push('snippets.json is missing or invalid');
+for (const { value, file } of snippets) {
+  if (value.courseId !== course.id) errors.push(`snippets reference unknown course ${value.courseId}`);
+  let previousLesson = -1;
+  for (const snippet of value.snippets) {
+    registerId('snippet', snippet.id, file);
+    for (const problem of findSnippetProblems(snippet)) errors.push(`${snippet.id} ${problem}`);
+    const lessonIndex = listedLessonIds.indexOf(snippet.lessonId);
+    if (lessonIndex < 0) errors.push(`${snippet.id} references missing lesson ${snippet.lessonId}`);
+    else if (lessonIndex < previousLesson) errors.push(`${snippet.id} must follow the order of lessons`);
+    previousLesson = Math.max(previousLesson, lessonIndex);
+  }
+}
 for (const track of tracks) {
   registerId('track', track.value.id, track.file);
   for (const courseId of track.value.courseIds) {
@@ -225,5 +243,5 @@ if (errors.length) {
   for (const error of errors) console.error(`- ${error}`);
   process.exitCode = 1;
 } else {
-  console.log(`Validated content v1: ${tracks.length} tracks, 1 course, ${lessons.length} lessons, ${exercises.length} exercises, ${articles.length} articles; all references and body files resolve.`);
+  console.log(`Validated content v1: ${tracks.length} tracks, 1 course, ${lessons.length} lessons, ${exercises.length} exercises, ${snippets[0].value.snippets.length} code blocks, ${articles.length} articles; all references and body files resolve.`);
 }

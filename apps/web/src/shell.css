@@ -304,7 +304,26 @@
     }
 
     .shell-topbar {
-        height: 4rem;
+        height: auto;
+        min-height: 4rem;
+        flex-wrap: wrap;
+        gap: var(--space-2);
+        padding-block: var(--space-2);
+    }
+
+    .shell-crumbs {
+        flex: 1 1 0;
+    }
+
+    /* The runtime status does not fit next to the buttons, so it takes its own line below them. */
+    .shell-actions {
+        display: contents;
+    }
+
+    .shell-topbar .runtime-status {
+        order: 1;
+        flex: 1 0 100%;
+        box-sizing: border-box;
     }
 
     /* Keep the parent link and the current page; deeper paths do not fit. */
@@ -318,5 +337,14 @@
 
     .shell .mobile-only {
         display: grid;
+    }
+}
+
+/* «Продолжить» must fit a fifth of a narrow phone in every look. */
+@media (max-width: 400px) {
+    :root .shell .shell-sidebar .shell-nav-item {
+        width: 100%;
+        font-size: 0.6875rem;
+        white-space: nowrap;
     }
 }

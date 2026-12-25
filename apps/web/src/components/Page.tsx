@@ -3,7 +3,8 @@ import {messages} from '../locales/index.ts';
 import {toggleTheme} from '../theme';
 import {useTheme} from '../use-theme';
 import {CloudAccountMenu} from './CloudAccountMenu';
-import {CharacterArt, type CharacterName} from './CharacterArt';
+import type {CompanionName} from '../learning/companion-talk';
+import {CharacterArt} from './CharacterArt';
 import {Icon, type IconName} from './Icon';
 
 export interface Crumb {
@@ -79,7 +80,7 @@ export interface PageHeaderProps {
     description?: ReactNode;
     actions?: ReactNode;
     /** Story character shown beside the title in the anime looks. */
-    character?: CharacterName;
+    character?: CompanionName;
 }
 
 export function PageHeader({eyebrow, title, description, actions, character}: PageHeaderProps) {

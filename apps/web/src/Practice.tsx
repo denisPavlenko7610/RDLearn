@@ -1,16 +1,21 @@
 import {useCallback, useState} from 'react';
+import {takePauseOffer} from './learning/study-pause';
 import {useProgressDatabase} from './progress-provider';
 import {useTheme} from './use-theme';
 import type {PreviewExercise} from './learning/preview-content';
 import type {RunnerResult, RunnerDiagnostic} from './learning/language-runner';
 import type {DiagnosticPosition} from './learning/editor-navigation';
+import type {CompanionEvent} from './learning/companion-talk';
 import type {ExerciseAttempt} from './infrastructure/progress/database';
 import {messages} from './locales/index.ts';
+import {useCompanion} from './components/companion-context';
 import {Page} from './components/Page';
 import {Button} from './components/ui';
 import {useLazyRunner} from './practice/hooks/useLazyRunner';
 import {useDraft} from './practice/hooks/useDraft';
 import {useExerciseProgress} from './practice/hooks/useExerciseProgress';
+import {useNextStep} from './learning/useNextStep';
+import {useOpenSnippets} from './learning/useOpenSnippets';
 import {usePanel} from './practice/hooks/usePanel';
 import {ExercisePanel, PracticeHeading} from './practice/components/ExercisePanel';
 import {EditorPanel} from './practice/components/EditorPanel';
@@ -26,12 +31,23 @@ const formerPlaygroundStarterCode = `public static class Solution
     public static int Add(int left, int right) => left + right;
 }`;
 
+/** A stopped run and a changed input line are not worth a comment. */
+const companionEvents: Partial<Record<RunnerResult['status'], CompanionEvent>> = {
+    success: 'ran',
+    passed: 'passed',
+    'failed-tests': 'failed',
+    'compile-error': 'broken',
+    'runtime-error': 'crashed',
+    timeout: 'stuck',
+};
+
 function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHref?: string}) {
     const draftExerciseId = exercise?.id ?? 'prototype-csharp-add';
     const revision = exercise?.revision ?? 1;
     const initialCode = exercise?.starterCode ?? playgroundStarterCode;
 
     const progressDatabase = useProgressDatabase();
+    const tellCompanion = useCompanion();
     const [theme] = useTheme();
     const [stdin, setStdin] = useState('');
     const [result, setResult] = useState<RunnerResult | null>(null);
@@ -52,11 +68,29 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
         exercise,
     });
 
+    const savedRequestId = exerciseProgress.savedCheck?.latest?.requestId;
+    const resultSaved = result?.status === 'passed' && savedRequestId === result.id;
+    const nextStep = useNextStep(exercise?.courseId, resultSaved ? result.id : undefined);
+    const snippets = useOpenSnippets(exercise?.courseId, resultSaved ? result.id : undefined);
+    // Without saved progress the order of the course is the best answer left.
+    const next =
+        nextStep.status === 'ready'
+            ? (nextStep.step ?? undefined)
+            : nextStep.status === 'error' || exerciseProgress.progressError
+              ? exercise?.next
+              : undefined;
+
+    const awarded = savedRequestId === result?.id ? exerciseProgress.savedCheck?.awarded : undefined;
+    /** The passed check under which a break is offered. */
+    const [pauseId, setPauseId] = useState<string>();
+
     const handleRunnerResult = useCallback(
         (message: RunnerResult) => {
             setResult(message);
             setPanel('result');
             const status = message.status;
+            const event = companionEvents[status];
+            if (event) tellCompanion({type: 'react', event});
             if (
                 !exercise ||
                 (status !== 'passed' &&
@@ -83,9 +117,12 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
                 status,
                 testResult,
             };
-            void exerciseProgress.recordAttempt(attempt, draft.source);
+            void exerciseProgress.recordAttempt(attempt, draft.source).then(check => {
+                if (status !== 'passed' || !check) return;
+                if (takePauseOffer(check.awarded.module > 0)) setPauseId(message.id);
+            });
         },
-        [exercise, revision, exerciseProgress, draft.source, setPanel],
+        [exercise, revision, exerciseProgress, draft.source, setPanel, tellCompanion],
     );
 
     const runner = useLazyRunner({
@@ -196,6 +233,7 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
                         stdin={stdin}
                         theme={theme}
                         saveStatus={draft.saveStatus}
+                        snippets={snippets}
                         draftLoaded={draft.draftLoaded}
                         busy={runner.busy}
                         runnerAvailable={Boolean(runner.runnerOrigin) && !runner.startupFailed}
@@ -222,12 +260,9 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
                     onNavigateToDiagnostic={handleNavigateToDiagnostic}
                     onConnectRunner={runner.connectRunner}
                     panel={panel}
-                    next={exercise?.next}
-                    awarded={
-                        exerciseProgress.savedCheck?.latest?.requestId === result?.id
-                            ? exerciseProgress.savedCheck?.awarded
-                            : undefined
-                    }
+                    next={next}
+                    awarded={awarded}
+                    offerPause={pauseId !== undefined && pauseId === result?.id}
                 />
 
                 <footer className="page-footer">

@@ -10,6 +10,8 @@ export interface PreviewExerciseLink {
     revision: number;
     language: ExerciseLanguage;
     difficulty: ExerciseDifficulty;
+    /** Extra exercises never hold the learner back. */
+    optional?: boolean;
 }
 
 export interface ContentLink {
@@ -57,14 +59,23 @@ export interface CoursePreview {
     availability: 'available' | 'preview' | 'in-preparation';
 }
 
+/** A construct the learner already knows; `code` marks the places to fill as `${1:text}`. */
+export interface CodeSnippet {
+    id: string;
+    title: string;
+    lessonId: string;
+    code: string;
+}
+
 export interface CoursePackage extends CoursePreview {
     schemaVersion: 1;
     prerequisites?: string[];
     modules: {
         id: string;
         title: string;
-        lessons: {id: string; slug: string; title: string; exercises: PreviewExerciseLink[]}[];
+        lessons: {id: string; slug: string; title: string; minutes?: number; exercises: PreviewExerciseLink[]}[];
     }[];
+    snippets: CodeSnippet[];
 }
 
 export interface CourseManifest {

@@ -1,4 +1,4 @@
-import {useEffect, useId, useRef, useState} from 'react';
+import {useCallback, useEffect, useId, useRef, useState} from 'react';
 import {dismissSignInOffer, shouldOfferSignIn} from '../cloud-prompt';
 import {useCloudAccount} from '../cloud-provider';
 import type {AccountState, CloudAccount} from '../infrastructure/cloud/cloud-account';
@@ -88,6 +88,7 @@ export function CloudAccountMenu() {
     const cloud = useCloudAccount();
     const [open, setOpen] = useState(false);
     const panelId = useId();
+    const root = useRef<HTMLDivElement>(null);
     const toggle = useRef<HTMLButtonElement>(null);
     const signedOut = cloud?.state.status === 'signed-out';
     const needsAnswer = cloud?.state.status === 'other-account';
@@ -104,24 +105,31 @@ export function CloudAccountMenu() {
         if (needsAnswer) setOpen(true);
     }, [needsAnswer]);
 
-    if (!cloud) return null;
-    const {account, state} = cloud;
-    const guest = state.status === 'signed-out' || state.status === 'signing-in';
+    const guest = signedOut || cloud?.state.status === 'signing-in';
 
-    function close() {
+    const close = useCallback(() => {
         setOpen(false);
         if (guest) dismissSignInOffer();
-    }
+    }, [guest]);
+
+    // Safari does not focus a clicked button, so Escape has to be heard on the whole page.
+    useEffect(() => {
+        if (!open) return;
+        const closeOnEscape = (event: KeyboardEvent) => {
+            if (event.key !== 'Escape' || event.defaultPrevented) return;
+            const focused = document.activeElement;
+            close();
+            if (!focused || focused === document.body || root.current?.contains(focused)) toggle.current?.focus();
+        };
+        document.addEventListener('keydown', closeOnEscape);
+        return () => document.removeEventListener('keydown', closeOnEscape);
+    }, [open, close]);
+
+    if (!cloud) return null;
+    const {account, state} = cloud;
 
     return (
-        <div
-            className="cloud-account"
-            onKeyDown={event => {
-                if (event.key !== 'Escape' || !open) return;
-                close();
-                toggle.current?.focus();
-            }}
-        >
+        <div className="cloud-account" ref={root}>
             <button
                 type="button"
                 ref={toggle}

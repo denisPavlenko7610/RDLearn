@@ -65,7 +65,7 @@ try {
     window.__rdlearnReport.results = results;
     status.textContent = `Verified ${results.length} / ${cases.length}`;
   }
-  const expectedStatus = { run: 'success', broken: 'compile-error', crash: 'runtime-error' };
+  const expectedStatus = { run: 'success', broken: 'compile-error', crash: 'runtime-error', snippet: 'success' };
   const exampleResults = [];
   for (const { name, mode, source, expected } of examples) {
     const response = await runRequest(name, 'run', source, [], 'example');

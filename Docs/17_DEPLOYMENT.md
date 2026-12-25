@@ -17,7 +17,7 @@ npm run preview:web
 
 ## Публичное размещение
 
-Публичный сайт — [статика на Cloudflare Pages](#статический-сайт-на-cloudflare-pages): `https://rdlearn.pages.dev`, runner — `https://rdlearn-runner.pages.dev`. Прежний сервис `https://rdlearn.onrender.com` на Render Free ещё включён для отката. ASP.NET Core остаётся поддерживаемым профилем с React на одном адресе. Перед выпуском повторно проверь лимиты, квоты, холодный старт и стоимость: бесплатный план Render не гарантирует постоянную доступность. [Render](https://render.com/docs/free) · [Cloudflare Pages](https://developers.cloudflare.com/pages/platform/limits/)
+Публичный сайт — [статика на Cloudflare Pages](#статический-сайт-на-cloudflare-pages): `https://rdlearn.pages.dev`, runner — `https://rdlearn-runner.pages.dev`. Прежний сервис `https://rdlearn.onrender.com` на Render приостановлен 24.12.2026 и отвечает 503. ASP.NET Core остаётся поддерживаемым профилем с React на одном адресе. Перед выпуском повторно проверь лимиты, квоты, холодный старт и стоимость: бесплатный план Render не гарантирует постоянную доступность. [Render](https://render.com/docs/free) · [Cloudflare Pages](https://developers.cloudflare.com/pages/platform/limits/)
 
 - Явно задай `VITE_APP_ORIGIN` и `VITE_RUNNER_ORIGIN` при сборке. `VITE_SITE_URL` задаёт канонический HTTPS-origin для sitemap; если переменная не задана, используется `https://rdlearn.pages.dev`. Сборка также генерирует `robots.txt` с адресом sitemap. Конфигурация Vite генерирует `dist/_headers` для Pages. Для другого статического хоста настрой эквивалентные заголовки. [Правила Pages](https://developers.cloudflare.com/pages/configuration/headers/)
 - `npm run publish:api` собирает оба приложения и включает web-артефакты в ASP.NET-публикацию. Dockerfile содержит сборку основного хоста. Runner выкладывается отдельно из того же коммита. Для CSP основного хоста задай `VITE_RUNNER_ORIGIN` и при запуске ASP.NET.
@@ -56,14 +56,10 @@ npm run test:e2e:static
 
 Первый запуск скачивает эмулятор Wrangler через `npx`; вход в Cloudflare не нужен.
 
-## Будильник Render
-
-Render Free засыпает после 15 минут без запросов. Cloudflare Worker `rdlearn-keepalive` по расписанию `*/10 * * * *` запрашивает `/api/v1/health`; код — `tools/deployment/keep-alive-worker.js`, вставлен в панели Cloudflare вручную. 750 бесплатных часов хватает на один круглосуточный сервис: второй бесплатный сервис в этом аккаунте Render не заводить: при исчерпании часов Render останавливает все бесплатные сервисы до следующего месяца. Прямого запрета на такие запросы в [описании бесплатного плана](https://render.com/docs/free), [правилах](https://render.com/acceptable-use) и [условиях](https://render.com/terms) нет, но нет и разрешения, а обход ограничений использования запрещён общей формулировкой: Render может остановить сервис (проверено 24.12.2026). После переезда на Pages будильник удаляется. От перезапусков и долгого деплоя будильник не защищает.
-
 ## Публикация и CI
 
 Отдельной ветки для выпуска нет: всё идёт в `master`, хостинги публикуют из неё. CI проверяет те же commit, но Cloudflare Pages его не ждёт,
-поэтому commit с красным CI может быть опубликован. Для Render ожидание включается настройкой Settings → Build & Deploy → Auto-Deploy →
+поэтому commit с красным CI может быть опубликован. Если вернуть Render, ожидание включается настройкой Settings → Build & Deploy → Auto-Deploy →
 After CI Checks Pass.
 
 ## Чек-лист выпуска (CF-165)

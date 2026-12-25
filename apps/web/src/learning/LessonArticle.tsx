@@ -1,9 +1,10 @@
-import {useContext, useId, useState, type ReactNode} from 'react';
+import {createContext, useContext, useEffect, useId, useMemo, useState, type ReactNode} from 'react';
 import type {Components, ExtraProps} from 'react-markdown';
 import {ProgramError} from '../components/ProgramError';
 import {Button} from '../components/ui';
 import {messages} from '../locales/index.ts';
-import {parseQuiz, type Quiz} from './quiz.ts';
+import {LessonQuiz} from './LessonQuiz';
+import {parseQuiz} from './quiz.ts';
 import {SafeMarkdown} from './SafeMarkdown';
 import {LessonRunnerContext, useLessonRunner} from './useLessonRunner';
 
@@ -13,11 +14,6 @@ function getText(node: MarkdownElement): string {
     return node.children
         .map(child => (child.type === 'text' ? child.value : child.type === 'element' ? getText(child) : ''))
         .join('');
-}
-
-/** Renders `inline code` in quiz text, which is not parsed as Markdown. */
-function InlineText({children}: {children: string}) {
-    return children.split('`').map((part, index) => (index % 2 === 1 ? <code key={index}>{part}</code> : part));
 }
 
 function RunnableExample({source, broken, children}: {source: string; broken: boolean; children: ReactNode}) {
@@ -100,43 +96,19 @@ function RunnableExample({source, broken, children}: {source: string; broken: bo
     );
 }
 
-function LessonQuiz({quiz}: {quiz: Quiz}) {
-    const [selected, setSelected] = useState<number | null>(null);
-    const questionId = useId();
-    const solved = selected !== null && quiz.options[selected].correct;
+const noHiddenSteps: ReadonlySet<string> = new Set();
+const HiddenStepsContext = createContext(noHiddenSteps);
 
-    return (
-        <section className="lesson-quiz" aria-labelledby={questionId}>
-            <p className="lesson-quiz-label">{messages.lesson.quiz}</p>
-            <p className="lesson-quiz-question" id={questionId}>
-                <InlineText>{quiz.question}</InlineText>
-            </p>
-            <div className="lesson-quiz-options">
-                {quiz.options.map((option, index) => (
-                    <button
-                        key={option.text}
-                        type="button"
-                        aria-pressed={selected === index}
-                        className={selected === index ? (option.correct ? 'correct' : 'wrong') : undefined}
-                        onClick={() => setSelected(index)}
-                    >
-                        <InlineText>{option.text}</InlineText>
-                    </button>
-                ))}
-            </div>
-            <div aria-live="polite">
-                {selected !== null && (
-                    <p className="lesson-quiz-answer">
-                        <strong>{solved ? messages.lesson.quizCorrect : messages.lesson.quizWrong}</strong>{' '}
-                        {solved && <InlineText>{quiz.explanation}</InlineText>}
-                    </p>
-                )}
-            </div>
-        </section>
-    );
+/** Steps that are not open yet stay in the page, so their examples and answers keep their state. */
+function LessonSection({step, children}: {step: string; children: ReactNode}) {
+    const hiddenSteps = useContext(HiddenStepsContext);
+    return <section hidden={hiddenSteps.has(step)}>{children}</section>;
 }
 
 const lessonComponents: Components = {
+    section({node, children}) {
+        return <LessonSection step={String(node?.properties.dataStep)}>{children}</LessonSection>;
+    },
     pre({node, children}) {
         const code = node?.children[0];
         if (code?.type !== 'element') return <pre>{children}</pre>;
@@ -168,12 +140,47 @@ const lessonComponents: Components = {
     },
 };
 
-export function LessonArticle({markdown}: {markdown: string}) {
+export function LessonArticle({
+    markdown,
+    hiddenSteps = noHiddenSteps,
+    preload = false,
+}: {
+    markdown: string;
+    hiddenSteps?: ReadonlySet<string>;
+    /** Loads C# right away and shows how the loading goes. */
+    preload?: boolean;
+}) {
     const {lessonRunner, frame} = useLessonRunner();
+    const preloadRunner = lessonRunner.preload;
+    useEffect(() => {
+        if (preload) preloadRunner();
+    }, [preload, preloadRunner]);
+    const body = useMemo(
+        () => (
+            <SafeMarkdown components={lessonComponents} sections>
+                {markdown}
+            </SafeMarkdown>
+        ),
+        [markdown],
+    );
     return (
         <LessonRunnerContext value={lessonRunner}>
+            {preload && !lessonRunner.ready && (
+                <div className="lesson-runner-loading" role="status">
+                    {lessonRunner.startupFailed ? (
+                        <p>
+                            {messages.practice.runnerLoadError}{' '}
+                            <Button onClick={lessonRunner.retry}>{messages.practice.retryRunner}</Button>
+                        </p>
+                    ) : (
+                        <p>
+                            <span className="loading-ring" aria-hidden="true" /> {messages.lesson.exampleLoading}
+                        </p>
+                    )}
+                </div>
+            )}
             <article className="lesson-article">
-                <SafeMarkdown components={lessonComponents}>{markdown}</SafeMarkdown>
+                <HiddenStepsContext value={hiddenSteps}>{body}</HiddenStepsContext>
             </article>
             {frame && (
                 <iframe

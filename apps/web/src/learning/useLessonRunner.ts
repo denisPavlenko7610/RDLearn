@@ -11,6 +11,8 @@ export interface LessonRunner {
     run: (id: string, source: string) => void;
     stop: () => void;
     retry: () => void;
+    /** Downloads the runner before the first run. */
+    preload: () => void;
 }
 
 export const LessonRunnerContext = createContext<LessonRunner | null>(null);
@@ -57,9 +59,11 @@ export function useLessonRunner() {
         setActiveId(null);
     }, [stopRunner]);
 
+    const preload = useCallback(() => setMounted(true), []);
+
     const lessonRunner = useMemo<LessonRunner>(
-        () => ({activeId, results, ready, startupFailed, run, stop, retry: connectRunner}),
-        [activeId, results, ready, startupFailed, run, stop, connectRunner],
+        () => ({activeId, results, ready, startupFailed, run, stop, retry: connectRunner, preload}),
+        [activeId, results, ready, startupFailed, run, stop, connectRunner, preload],
     );
     return {
         lessonRunner,

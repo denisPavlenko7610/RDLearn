@@ -30,6 +30,8 @@ export function useDraft(options: UseDraftOptions): UseDraftReturn {
 
     const [source, setSourceState] = useState(initialCode);
     const [draftLoaded, setDraftLoaded] = useState(false);
+    // Opening an exercise is not work: only an edited draft marks it as started.
+    const [edited, setEdited] = useState(false);
     const [saveStatus, setSaveStatus] = useState<SaveStatus>('idle');
     const [progressError, setProgressError] = useState<string | null>(null);
 
@@ -78,7 +80,7 @@ export function useDraft(options: UseDraftOptions): UseDraftReturn {
 
     // Autosave on source change
     useEffect(() => {
-        if (!draftLoaded) return;
+        if (!draftLoaded || !edited) return;
         let active = true;
         const cancel = debouncedSave.schedule({
             source,
@@ -90,15 +92,17 @@ export function useDraft(options: UseDraftOptions): UseDraftReturn {
             active = false;
             cancel();
         };
-    }, [debouncedSave, draftLoaded, source]);
+    }, [debouncedSave, draftLoaded, edited, source]);
 
     const setSource = (newSource: string) => {
         setSourceState(newSource);
+        setEdited(true);
         setSaveStatus('pending');
     };
 
     const resetToInitial = () => {
         setSourceState(initialCode);
+        setEdited(true);
         setSaveStatus('pending');
     };
 

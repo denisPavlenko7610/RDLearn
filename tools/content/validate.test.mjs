@@ -357,3 +357,21 @@ test('rejects an ID shared by two content kinds', async () => {
     assert.match(result.stderr, /duplicate id across kinds: cs-lesson-001 \(lesson in .*lesson\.json, track in content\/tracks\/csharp-beginner\.json\)/);
   });
 });
+
+test('rejects a code block with a broken place, lesson or ID', async () => {
+  await withCourseFixture(async (fixtureRoot) => {
+    const snippetsPath = path.join(fixtureRoot, 'content', 'courses', 'csharp', 'basic', 'snippets.json');
+    const manifest = JSON.parse(await readFile(snippetsPath, 'utf8'));
+    const [first, second, third] = manifest.snippets;
+    first.code = 'Console.WriteLine();';
+    second.lessonId = 'cs-lesson-404';
+    third.id = first.id;
+    await writeFile(snippetsPath, JSON.stringify(manifest), 'utf8');
+
+    const result = runValidator(fixtureRoot);
+    assert.equal(result.status, 1, result.error?.message ?? result.stdout);
+    assert.match(result.stderr, /cs-block-output needs at least one place to fill/);
+    assert.match(result.stderr, /cs-block-variable references missing lesson cs-lesson-404/);
+    assert.match(result.stderr, /duplicate snippet id: cs-block-output/);
+  });
+});

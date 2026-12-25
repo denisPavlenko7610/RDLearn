@@ -1,5 +1,11 @@
-import type {ReactNode} from 'react';
+import {useEffect, useReducer, type ReactNode} from 'react';
+import {trackActivity} from '../learning/study-pause';
+import {continueTalk, hasCompanion, readTalkPositions, startTalk} from '../learning/companion-talk';
+import {useActiveCoursePath} from '../learning/useActiveCoursePath';
 import {messages} from '../locales/index.ts';
+import {useCharactersVisible} from './CharacterArt';
+import {Companion} from './Companion';
+import {CompanionContext} from './companion-context';
 import {Footer} from './Footer';
 import {Icon, type IconName} from './Icon';
 import '../shell.css';
@@ -9,14 +15,18 @@ interface NavItem {
     label: string;
     icon: IconName;
     desktopOnly?: boolean;
+    /** Path prefix that marks the item as current when it is wider than the link. */
+    section?: string;
 }
 
-const learningItems: NavItem[] = [
-    {href: '/', label: messages.shell.overview, icon: 'home'},
-    {href: '/learn', label: messages.shell.learning, icon: 'book'},
-    {href: '/practice', label: messages.shell.practice, icon: 'code'},
-    {href: '/playground', label: messages.shell.playground, icon: 'terminal', desktopOnly: true},
-];
+function getLearningItems(coursePath: string): NavItem[] {
+    return [
+        {href: '/', label: messages.shell.overview, icon: 'home'},
+        {href: coursePath, label: messages.shell.learning, icon: 'book', section: '/learn'},
+        {href: '/practice', label: messages.shell.practice, icon: 'code'},
+        {href: '/playground', label: messages.shell.playground, icon: 'terminal', desktopOnly: true},
+    ];
+}
 
 const personalItems: NavItem[] = [
     {href: '/progress', label: messages.shell.progress, icon: 'chart'},
@@ -33,7 +43,7 @@ function NavGroup({title, items, path}: {title: string; items: NavItem[]; path: 
         <div className="shell-nav-group">
             <p className="shell-nav-title">{title}</p>
             {items.map(item => {
-                const current = isCurrentSection(item.href, path);
+                const current = isCurrentSection(item.section ?? item.href, path);
                 return (
                     <a
                         key={item.href}
@@ -51,6 +61,13 @@ function NavGroup({title, items, path}: {title: string; items: NavItem[]; path: 
 }
 
 export function AppShell({path, children}: {path: string; children: ReactNode}) {
+    const [talk, dispatchTalk] = useReducer(continueTalk, path, initialPath =>
+        startTalk(initialPath, readTalkPositions()),
+    );
+    const charactersVisible = useCharactersVisible();
+    const coursePath = useActiveCoursePath();
+    useEffect(trackActivity, []);
+
     return (
         <div className="shell">
             <aside className="shell-sidebar">
@@ -63,16 +80,20 @@ export function AppShell({path, children}: {path: string; children: ReactNode}) 
                     </span>
                 </a>
                 <nav className="shell-nav" aria-label={messages.shell.mainNavigation}>
-                    <NavGroup title={messages.shell.learningGroup} items={learningItems} path={path} />
+                    <NavGroup title={messages.shell.learningGroup} items={getLearningItems(coursePath)} path={path} />
                     <NavGroup title={messages.shell.personalGroup} items={personalItems} path={path} />
                 </nav>
-                <p className="shell-note">
-                    <strong>{messages.shell.noteTitle}</strong>
-                    {messages.shell.noteText}
-                </p>
+                {charactersVisible && hasCompanion(path) ? (
+                    <Companion talk={talk} onAction={dispatchTalk} />
+                ) : (
+                    <p className="shell-note">
+                        <strong>{messages.shell.noteTitle}</strong>
+                        {messages.shell.noteText}
+                    </p>
+                )}
             </aside>
             <div className="shell-body">
-                {children}
+                <CompanionContext value={dispatchTalk}>{children}</CompanionContext>
                 <Footer />
             </div>
         </div>

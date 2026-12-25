@@ -58,6 +58,7 @@ export function BookmarksPage() {
                 eyebrow={messages.bookmarks.eyebrow}
                 title={messages.bookmarks.title}
                 description={messages.bookmarks.localNote}
+                character="iona"
             />
 
             {state.status === 'loading' ? (

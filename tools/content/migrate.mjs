@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url';
 import Ajv from 'ajv';
 import { migrations, upgradeManifest } from './migrations.mjs';
 
-const kinds = ['course', 'lesson', 'exercise', 'article', 'track', 'project'];
+const kinds = ['course', 'lesson', 'exercise', 'article', 'track', 'project', 'snippets'];
 
 function kindOf(relativePath) {
   const [area, ...rest] = relativePath.split(path.sep);
@@ -14,6 +14,7 @@ function kindOf(relativePath) {
   if (area === 'projects' && name === 'project.json') return 'project';
   if (area === 'courses' && name === 'course.json') return 'course';
   if (area === 'courses' && name === 'lesson.json') return 'lesson';
+  if (area === 'courses' && name === 'snippets.json') return 'snippets';
   if (area === 'courses' && /-ex-\d+\.json$/.test(name)) return 'exercise';
   return null;
 }

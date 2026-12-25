@@ -1,4 +1,5 @@
 import type {Bookmark, ProgressDatabase} from '../progress/database';
+import {LessonPlaceRepository} from '../progress/lesson-place-repository.ts';
 import {mergeProgressRecords} from '../progress/progress-import-merge.ts';
 import {CloudError, cloudSchemaVersion, type ProgressCloud} from './progress-cloud.ts';
 import {
@@ -73,8 +74,11 @@ async function mergeIntoDevice(
     discardLocal: boolean,
 ): Promise<{records: CloudRecords; changed: boolean}> {
     const tables = cloudTables(database);
-    return database.transaction('rw', [...tables, database.drafts, database.metadata], async () => {
-        if (discardLocal) await Promise.all([...tables, database.drafts].map(table => table.clear()));
+    return database.transaction('rw', [...tables, database.drafts, database.settings, database.metadata], async () => {
+        if (discardLocal) {
+            await Promise.all([...tables, database.drafts].map(table => table.clear()));
+            await new LessonPlaceRepository(database).clear();
+        }
         const state = discardLocal ? undefined : await readState(database);
         const local: CloudRecords = {
             lessonProgress: await database.lessonProgress.toArray(),

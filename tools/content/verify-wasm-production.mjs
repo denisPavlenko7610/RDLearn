@@ -2,8 +2,10 @@ import { spawn } from 'node:child_process';
 import { copyFile, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import http from 'node:http';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { chromium } from '@playwright/test';
 import { readExamples } from './lesson-blocks.mjs';
+import { readSnippets, snippetProgram } from './snippets.ts';
 
 const root = process.cwd();
 const runnerRoot = path.join(root, 'apps', 'runner');
@@ -68,7 +70,11 @@ try {
   exercises.sort((left, right) => left.id.localeCompare(right.id, 'en'));
   if (exercises.length === 0) throw new Error('No C# exercises found.');
   const lessonExamples = await collectLessonExamples();
-  const examples = lessonExamples.filter((example) => example.mode !== 'endless');
+  const snippets = readSnippets(pathToFileURL(contentRoot + path.sep));
+  const examples = [
+    ...lessonExamples.filter((example) => example.mode !== 'endless'),
+    ...snippets.map((snippet) => ({ name: snippet.id, mode: 'snippet', source: snippetProgram(snippet) })),
+  ];
   for (const exercise of exercises) {
     if (exercise.kind !== 'ConsoleOutput') throw new Error('Unsupported contract in ' + exercise.id + '.');
     exercise.tests.forEach((test, index) => {
@@ -132,7 +138,10 @@ try {
   console.log('CF-204: ' + (results.length - negativeFailures.length) + '/' + exercises.length + ' intentionally wrong solutions rejected.');
   const exampleFailures = exampleReport.filter((example) => !example.passed);
   for (const example of exampleFailures) console.error('FAIL ' + example.name + ' (' + example.mode + ') — ' + JSON.stringify(example));
-  console.log('CF-2333: ' + (exampleReport.length - exampleFailures.length) + '/' + examples.length + ' lesson examples behave as shown; ' + (lessonExamples.length - examples.length) + ' endless skipped.');
+  const failedSnippets = exampleFailures.filter((example) => example.mode === 'snippet').length;
+  const lessonTotal = examples.length - snippets.length;
+  console.log('CF-2333: ' + (lessonTotal - exampleFailures.length + failedSnippets) + '/' + lessonTotal + ' lesson examples behave as shown; ' + (lessonExamples.length - lessonTotal) + ' endless skipped.');
+  console.log('CF-2360: ' + (snippets.length - failedSnippets) + '/' + snippets.length + ' code blocks compile and run.');
   console.log('CF-205: ' + (boundaryReport?.tests?.filter((test) => test.passed).length ?? 0) + '/' + (boundaryReport?.tests?.length ?? 0) + ' integer boundary tests passed.');
   console.log('CF-079: ' + (stdinPassed ? 'PASS' : 'FAIL') + ' — ' + JSON.stringify(stdinReport ?? null));
   console.log('CF-095: ' + (repeatedRunPassed ? 'PASS' : 'FAIL') + ' — repeated runs in one Worker reset static state.');

@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import type { Plugin } from "vite";
+import { readSnippets } from "./snippets.ts";
 
 const courseRoot = new URL(
   "../../content/courses/csharp/basic/",
@@ -224,6 +225,11 @@ export function generateAssets({
         })),
     }))
     .filter((module) => module.lessons.length > 0);
+  // Blocks of unpublished lessons stay out; `check` is only for the content tools.
+  const publishedLessonIds = entries.map(({ lesson }) => lesson.id);
+  const snippets = readSnippets(courseRoot)
+    .filter(({ lessonId }) => publishedLessonIds.includes(lessonId))
+    .map(({ id, title, lessonId, code }) => ({ id, title, lessonId, code }));
   assets.set(
     "content/courses.json",
     JSON.stringify({ schemaVersion: 1, courses: [courseSummary] }),
@@ -235,6 +241,7 @@ export function generateAssets({
       ...courseSummary,
       prerequisites: course.prerequisites,
       modules,
+      snippets,
     }),
   );
   assets.set(

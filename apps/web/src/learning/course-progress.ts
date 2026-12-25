@@ -1,8 +1,20 @@
 import type {ExerciseProgress} from '../infrastructure/progress/database';
-import type {CoursePackage} from './preview-content';
+import type {CoursePackage, PreviewExerciseLink} from './preview-content';
+
+/** 'updated': solved before the exercise got a new revision. */
+export type ExerciseState = 'solved' | 'updated' | 'unsolved';
+
+export function exerciseState(
+    exercise: Pick<PreviewExerciseLink, 'revision'>,
+    record: ExerciseProgress | undefined,
+): ExerciseState {
+    if (record?.completedAt === undefined) return 'unsolved';
+    return (record.completedRevision ?? record.contentRevision) === exercise.revision ? 'solved' : 'updated';
+}
 
 export interface CourseProgress {
     completedExerciseIds: Set<string>;
+    updatedExerciseIds: Set<string>;
     completedCount: number;
     totalCount: number;
     percentage: number | null;
@@ -24,18 +36,19 @@ export function calculateCourseProgress(
         if (record) recordsById.set(record.exerciseId, record);
     }
 
-    const completedExerciseIds = new Set(
-        requiredExercises.flatMap(exercise => {
-            const record = recordsById.get(exercise.id);
-            const completedRevision = record?.completedRevision ?? record?.contentRevision;
-            return record?.completedAt !== undefined && completedRevision === exercise.revision ? [exercise.id] : [];
-        }),
-    );
+    const idsInState = (state: ExerciseState) =>
+        new Set(
+            requiredExercises
+                .filter(exercise => exerciseState(exercise, recordsById.get(exercise.id)) === state)
+                .map(exercise => exercise.id),
+        );
+    const completedExerciseIds = idsInState('solved');
     const totalCount = requiredExercises.length;
     const completedCount = completedExerciseIds.size;
 
     return {
         completedExerciseIds,
+        updatedExerciseIds: idsInState('updated'),
         completedCount,
         totalCount,
         percentage: totalCount === 0 ? null : Math.round((completedCount / totalCount) * 100),

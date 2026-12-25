@@ -113,6 +113,26 @@ test("publishes a searchable text-and-tags index without embedding exercise code
   );
 });
 
+test("publishes learned blocks of visible lessons without their check programs", () => {
+  const authored = readCourseFile("snippets.json").snippets;
+  const snippetsOf = (assets) =>
+    parseAsset(assets, "content/courses/csharp-basic.json").snippets;
+
+  assert.deepEqual(
+    snippetsOf(generateAssets({ includeDrafts: true })).map(({ id }) => id),
+    authored.map(({ id }) => id),
+  );
+  const published = snippetsOf(generateAssets());
+  assert.ok(published.length > 0);
+  for (const snippet of published) {
+    assert.deepEqual(Object.keys(snippet), ["id", "title", "lessonId", "code"]);
+    assert.notEqual(
+      readCourseFile(`${snippet.lessonId}/lesson.json`).status,
+      "draft",
+    );
+  }
+});
+
 test("publishes drafts for authors only", () => {
   const lessonIds = (assets) =>
     parseAsset(assets, "content/courses/csharp-basic.json").modules.flatMap(

@@ -18,6 +18,7 @@ export const staticSite = path.join(root, "dist/static-site");
 
 /** Pages without generated HTML of their own; must match the list in Program.cs. */
 export const clientRoutes = [
+  "/start",
   "/playground",
   "/progress",
   "/bookmarks",

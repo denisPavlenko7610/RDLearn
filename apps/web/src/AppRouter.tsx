@@ -5,6 +5,8 @@ import {messages} from './locales/index.ts';
 
 export function AppRouter({resolveRoute}: {resolveRoute: (path: string) => ReactNode}) {
     const path = window.location.pathname.replace(/\/+$/, '') || '/';
+    // The introduction has no menu: until the first program nothing else is offered.
+    if (path === '/start') return resolveRoute(path);
     return (
         <AppShell path={path}>
             {resolveRoute(path) ?? (

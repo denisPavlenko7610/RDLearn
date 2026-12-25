@@ -7,12 +7,36 @@ import {Page} from '../components/Page';
 import {Button} from '../components/ui';
 import {messages} from '../locales/index.ts';
 import {resetProgress} from '../infrastructure/progress/progress-reset';
-import type {CoursePackage, CoursePreview} from './preview-content';
-import {findContinueLearningDestination, type ContinueLearningDestination} from './home-page-model';
+import {StartRepository} from '../infrastructure/progress/start-repository';
+import {
+    findActiveCourse,
+    findNextStep,
+    findStepModule,
+    loadNextStepProgress,
+    type NextStep,
+    type StepModule,
+} from './next-step';
+import {findReturnVisit, type ReturnVisit} from './return-visit';
+import {WelcomeBack} from './WelcomeBack';
+import type {CoursePreview} from './preview-content';
+import {fetchCourse} from './useNextStep';
 import './home-page.css';
 
 type ContinueState =
-    {status: 'loading'} | {status: 'ready'; destination: ContinueLearningDestination | null} | {status: 'error'};
+    | {status: 'loading'}
+    | {
+          status: 'ready';
+          destination: NextStep | null;
+          module: StepModule | null;
+          introduce: boolean;
+          visit: ReturnVisit | null;
+      }
+    | {status: 'error'};
+
+function getActionLabel({reason}: NextStep): string {
+    if (reason === 'first-lesson') return messages.home.start;
+    return reason === 'course-complete' ? messages.nextStep.actions[reason] : messages.home.continue;
+}
 
 export function HomePage({courses}: {courses: CoursePreview[]}) {
     const database = useProgressDatabase();
@@ -25,24 +49,20 @@ export function HomePage({courses}: {courses: CoursePreview[]}) {
         let active = true;
         const publishedCourses = courses.filter(course => course.availability !== 'in-preparation');
 
-        void Promise.all(
-            publishedCourses.map(async course => {
-                const response = await fetch('/api/v1/courses/' + encodeURIComponent(course.id));
-                if (!response.ok) return null;
-                return (await response.json()) as CoursePackage;
-            }),
-        )
-            .then(async coursePackages => {
-                const openedLessons = await database.lessonProgress.orderBy('lastOpenedAt').toArray();
-                if (active) {
-                    setContinueState({
-                        status: 'ready',
-                        destination: findContinueLearningDestination(
-                            coursePackages.filter((course): course is CoursePackage => course !== null),
-                            openedLessons,
-                        ),
-                    });
-                }
+        void Promise.all([
+            Promise.all(publishedCourses.map(course => fetchCourse(course.id))),
+            loadNextStepProgress(database),
+            new StartRepository(database).read(),
+            database.exerciseAttempts.toArray(),
+        ])
+            .then(([coursePackages, progress, start, attempts]) => {
+                if (!active) return;
+                const course = findActiveCourse(coursePackages, progress);
+                const step = course ? findNextStep(course, progress) : null;
+                const module = course && step ? findStepModule(course, step, progress) : null;
+                const introduce = step?.reason === 'first-lesson' && !start.done;
+                const visit = findReturnVisit(coursePackages, progress, attempts, Date.now());
+                setContinueState({status: 'ready', destination: step, module, introduce, visit});
             })
             .catch(() => {
                 if (active) setContinueState({status: 'error'});
@@ -54,6 +74,10 @@ export function HomePage({courses}: {courses: CoursePreview[]}) {
     }, [courses, database, progressRevision]);
 
     const destination = continueState.status === 'ready' ? continueState.destination : null;
+    const module = continueState.status === 'ready' ? continueState.module : null;
+    const introduce = continueState.status === 'ready' && continueState.introduce;
+
+    const visit = continueState.status === 'ready' ? continueState.visit : null;
 
     async function resetLocalProgress() {
         setResetState('resetting');
@@ -69,7 +93,7 @@ export function HomePage({courses}: {courses: CoursePreview[]}) {
             }
             if (signedIn) await cloud.account.deleteCopy();
             await resetProgress(database, () => true);
-            setContinueState({status: 'ready', destination: null});
+            setContinueState({status: 'ready', destination: null, module: null, introduce: false, visit: null});
             setResetState('done');
         } catch {
             setResetState('error');
@@ -84,49 +108,64 @@ export function HomePage({courses}: {courses: CoursePreview[]}) {
         >
             <section className="home-hero" aria-labelledby="home-title">
                 <div className="home-hero-copy">
-                    <p className="page-eyebrow">{messages.home.eyebrow}</p>
-                    <h1 id="home-title">{messages.home.title}</h1>
-                    <p className="home-intro">{messages.home.intro}</p>
-                    <div className="home-actions">
-                        <a className="button-primary button-large" href="/learn">
-                            {messages.home.startLearning}
-                            <Icon name="arrow" size={18} />
-                        </a>
-                        <a className="button-secondary button-large" href="/practice">
-                            {messages.home.openPractice}
-                        </a>
-                    </div>
-                </div>
-                <CharacterArt name="mira" />
-                <section className="card home-continue" aria-labelledby="continue-title">
-                    <h2 id="continue-title">{messages.home.continueLearning}</h2>
-                    {continueState.status === 'loading' ? (
-                        <p role="status">{messages.home.checkingLastLesson}</p>
-                    ) : destination ? (
+                    <p className="page-eyebrow">{messages.nextStep.title}</p>
+                    {destination ? (
                         <>
-                            <p>
-                                {destination.resumed ? messages.home.lastOpenedLesson : messages.home.startFirstLesson}
-                                <strong>{destination.lessonTitle}</strong>
-                                {destination.courseTitle}
-                            </p>
-                            <a className="button-primary" href={destination.href}>
-                                {destination.resumed ? messages.home.continue : messages.home.startLesson}
+                            <h1 id="home-title">{destination.title}</h1>
+                            <p className="home-intro">{messages.nextStep.reasons[destination.reason]}</p>
+                            {destination.minutes !== undefined && (
+                                <p className="home-minutes">{messages.nextStep.minutes(destination.minutes)}</p>
+                            )}
+                            <a className="button-primary button-large" href={introduce ? '/start' : destination.href}>
+                                {getActionLabel(destination)}
+                                <Icon name="arrow" size={18} />
                             </a>
                         </>
+                    ) : continueState.status === 'loading' ? (
+                        <h1 id="home-title" role="status">
+                            {messages.nextStep.loading}
+                        </h1>
                     ) : (
                         <>
-                            <p role={continueState.status === 'error' ? 'alert' : 'status'}>
+                            <h1 id="home-title">{messages.home.chooseCourse}</h1>
+                            <p className="home-intro" role={continueState.status === 'error' ? 'alert' : 'status'}>
                                 {continueState.status === 'error'
                                     ? messages.home.restoreLessonError
                                     : messages.home.chooseCoursePrompt}
                             </p>
-                            <a className="button-primary" href="/learn">
+                            <a className="button-primary button-large" href="/learn">
                                 {messages.home.chooseCourse}
                             </a>
                         </>
                     )}
-                </section>
+                </div>
+                <CharacterArt name="mira" mood="happy" />
             </section>
+
+            {visit && <WelcomeBack visit={visit} />}
+
+            {module && (
+                <section aria-labelledby="home-module-title">
+                    <h2 id="home-module-title">{module.title}</h2>
+                    <ol className="row-list">
+                        {module.lessons.map((lesson, index) => (
+                            <li key={lesson.id}>
+                                <span className={'row-marker' + (lesson.done ? ' done' : '')} aria-hidden="true">
+                                    {lesson.done ? <Icon name="check" size={16} /> : index + 1}
+                                </span>
+                                <a href={lesson.href} aria-current={lesson.current ? 'step' : undefined}>
+                                    {lesson.title}
+                                </a>
+                                {(lesson.current || lesson.done) && (
+                                    <span className="row-meta">
+                                        {lesson.current ? messages.home.youAreHere : messages.home.lessonDone}
+                                    </span>
+                                )}
+                            </li>
+                        ))}
+                    </ol>
+                </section>
+            )}
 
             <section aria-labelledby="home-directions-title">
                 <h2 id="home-directions-title">{messages.home.chooseDirection}</h2>
