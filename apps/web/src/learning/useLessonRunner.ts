@@ -1,8 +1,9 @@
 import {createContext, useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {useRunner} from '../practice/hooks/useRunner';
-import type {RunnerResult} from './language-runner';
+import type {RunnerLanguage, RunnerResult} from './language-runner';
 
 export interface LessonRunner {
+    language: RunnerLanguage;
     /** The example that is loading or running now; only one runs at a time. */
     activeId: string | null;
     results: Readonly<Record<string, RunnerResult>>;
@@ -21,7 +22,7 @@ const noStdin = () => '';
 const noTests = () => [];
 
 /** Runs lesson examples in one shared runner, which is not downloaded until the first run. */
-export function useLessonRunner() {
+export function useLessonRunner(language: RunnerLanguage) {
     const [mounted, setMounted] = useState(false);
     const [activeId, setActiveId] = useState<string | null>(null);
     const [results, setResults] = useState<Record<string, RunnerResult>>({});
@@ -35,7 +36,7 @@ export function useLessonRunner() {
         setActiveId(null);
         setResults(previous => ({...previous, [id]: result}));
     }, []);
-    const runner = useRunner({onResult, getSource, getStdin: noStdin, getTests: noTests});
+    const runner = useRunner({onResult, getSource, getStdin: noStdin, getTests: noTests, language});
     const {ready, startupFailed, start, stop: stopRunner, connectRunner} = runner;
 
     useEffect(() => {
@@ -62,8 +63,8 @@ export function useLessonRunner() {
     const preload = useCallback(() => setMounted(true), []);
 
     const lessonRunner = useMemo<LessonRunner>(
-        () => ({activeId, results, ready, startupFailed, run, stop, retry: connectRunner, preload}),
-        [activeId, results, ready, startupFailed, run, stop, connectRunner, preload],
+        () => ({language, activeId, results, ready, startupFailed, run, stop, retry: connectRunner, preload}),
+        [language, activeId, results, ready, startupFailed, run, stop, connectRunner, preload],
     );
     return {
         lessonRunner,

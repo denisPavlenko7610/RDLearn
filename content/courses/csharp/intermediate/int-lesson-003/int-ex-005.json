@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-005",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Пропуск по данным",
+  "purpose": "record даёт сравнение по значениям.",
+  "statement": "Сделай так, чтобы два пропуска с одинаковыми кодом и уровнем считались равными.",
+  "starterCode": "var a = new Pass(\"A7\", 2);\nvar b = new Pass(\"A7\", 2);\nConsole.WriteLine(a == b);\n\nclass Pass\n{\n    public Pass(string code, int level) { }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "True\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "var b = new Pass(\"A7\", 2);",
+          "to": "var b = new Pass(\"A7\", 3);"
+        }
+      ],
+      "expectedStdout": "False\n"
+    }
+  ],
+  "hints": [
+    "Какой вид типа сравнивает данные сам?",
+    "Весь класс можно заменить одной строкой.",
+    "`record Pass(string Code, int Level);`"
+  ],
+  "solution": "var a = new Pass(\"A7\", 2);\nvar b = new Pass(\"A7\", 2);\nConsole.WriteLine(a == b);\n\nrecord Pass(string Code, int Level);\n",
+  "difficulty": "easy"
+}

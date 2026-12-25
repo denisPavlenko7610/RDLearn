@@ -35,6 +35,7 @@ function validExport() {
             settings: [{key: 'theme', value: 'dark'}],
             achievementEvents: [{type: 'first-run', objectId: 'app', occurredAt: 700, xp: 0}],
             metadata: [{key: 'last-export', value: {source: 'manual', count: 1}}],
+            questionReviews: [{questionId: 'cs-q-001', step: 2, reviewedAt: 800}],
         },
     };
 }
@@ -43,6 +44,18 @@ test('accepts a complete version 1 progress export', () => {
     const exported = validExport();
 
     assert.deepEqual(parseProgressImport(JSON.stringify(exported)), exported);
+});
+
+test('accepts a file made before the reviews existed and rejects damaged reviews', () => {
+    const old = validExport();
+    delete old.records.questionReviews;
+    assert.deepEqual(parseProgressImport(JSON.stringify(old)).records.questionReviews, []);
+
+    for (const change of [{step: -1}, {step: 1.5}, {reviewedAt: '1'}, {questionId: ''}, {extra: 1}]) {
+        const damaged = validExport();
+        Object.assign(damaged.records.questionReviews[0], change);
+        assert.throws(() => parseProgressImport(JSON.stringify(damaged)), /questionReviews/);
+    }
 });
 
 test('rejects malformed JSON and unsupported schema versions', () => {

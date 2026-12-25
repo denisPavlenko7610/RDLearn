@@ -1,12 +1,14 @@
 import {useEffect, useState} from 'react';
 import {messages} from '../locales/index.ts';
-import {InlineText, LessonQuiz} from './LessonQuiz';
+import {LessonQuiz} from './LessonQuiz';
+import {InlineText} from './LessonStepFrame';
 import type {LessonPreview} from './preview-content';
 import {getLessonRecall, type LessonRecall, type ReturnVisit} from './return-visit';
 import {readStoryEnabled} from './story-mode';
 import './lesson-page.css';
 
-export function WelcomeBack({visit}: {visit: ReturnVisit}) {
+/** `withQuestion` is off when the next step already offers a review. */
+export function WelcomeBack({visit, withQuestion}: {visit: ReturnVisit; withQuestion: boolean}) {
     const [recall, setRecall] = useState<LessonRecall>({});
     const [storyEnabled] = useState(readStoryEnabled);
 
@@ -37,7 +39,8 @@ export function WelcomeBack({visit}: {visit: ReturnVisit}) {
                     {messages.home.welcomeBack.skill} <InlineText>{recall.skill}</InlineText>
                 </p>
             )}
-            {recall.quiz ? <LessonQuiz quiz={recall.quiz} /> : <p>{messages.home.welcomeBack.question}</p>}
+            {withQuestion &&
+                (recall.quiz ? <LessonQuiz quiz={recall.quiz} /> : <p>{messages.home.welcomeBack.question}</p>)}
         </section>
     );
 }

@@ -12,6 +12,7 @@ function emptyRecords() {
         settings: [],
         achievementEvents: [],
         metadata: [],
+        questionReviews: [],
     };
 }
 
@@ -113,4 +114,24 @@ test('merges stores without losing completions or duplicating XP and preserves d
         keepLocal.achievementEvents.reduce((total, event) => total + (event.xp ?? 0), 0),
         30,
     );
+});
+
+test('the latest review of a question wins in either direction', () => {
+    const review = (questionId, step, reviewedAt) => ({questionId, step, reviewedAt});
+    const phone = {...emptyRecords(), questionReviews: [review('q1', 2, 10), review('q2', 0, 30), review('q3', 1, 40)]};
+    const laptop = {
+        ...emptyRecords(),
+        questionReviews: [review('q1', 0, 20), review('q2', 1, 30), review('q4', 1, 50)],
+    };
+    const expected = [review('q1', 0, 20), review('q2', 0, 30), review('q3', 1, 40), review('q4', 1, 50)];
+    for (const [local, file] of [
+        [phone, laptop],
+        [laptop, phone],
+    ]) {
+        const merged = mergeProgressRecords(local, file, 'keep-local').questionReviews;
+        assert.deepEqual(
+            merged.sort((left, right) => left.questionId.localeCompare(right.questionId)),
+            expected,
+        );
+    }
 });

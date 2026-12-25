@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-003",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Сохранить изменение",
+  "purpose": "Изменённую структуру нужно записать обратно.",
+  "statement": "`Heat` возвращает новую копию. Исправь вызов, чтобы вывелось увеличенное значение.",
+  "starterCode": "Room room = new Room { Temperature = 15 };\nHeat(room);\nConsole.WriteLine(room.Temperature);\n\nstatic Room Heat(Room r) { r.Temperature += 5; return r; }\nstruct Room { public int Temperature; }\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "20\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Temperature = 15",
+          "to": "Temperature = -5"
+        }
+      ],
+      "expectedStdout": "0\n"
+    }
+  ],
+  "hints": [
+    "Что происходит с тем, что вернул метод?",
+    "Результат нужно положить в переменную.",
+    "`room = Heat(room);`"
+  ],
+  "solution": "Room room = new Room { Temperature = 15 };\nroom = Heat(room);\nConsole.WriteLine(room.Temperature);\n\nstatic Room Heat(Room r) { r.Temperature += 5; return r; }\nstruct Room { public int Temperature; }\n",
+  "difficulty": "easy"
+}

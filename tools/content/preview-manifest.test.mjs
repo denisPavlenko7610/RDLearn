@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
+import { estimateLessonMinutes } from "./lesson-minutes.ts";
 import {
   generateAssets,
   generateSeoFiles,
@@ -59,16 +60,18 @@ test("publishes small course and exercise indexes separately from route content"
   assert.match(lesson.markdown, /Console\.WriteLine/);
   assert.equal(
     exerciseIndex.exercises.length,
-    course.modules.flatMap((module) =>
-      module.lessons.flatMap((item) => item.exercises),
-    ).length,
+    courseIndex.courses
+      .flatMap(({ id }) => parseAsset(assets, `content/courses/${id}.json`).modules)
+      .flatMap((module) => module.lessons.flatMap((item) => item.exercises))
+      .length,
   );
 
   for (const exercise of exerciseIndex.exercises) {
     const content = parseAsset(assets, `content/exercises/${exercise.id}.json`);
     assert.equal(exercise.revision, content.revision);
     assert.ok(content.lesson.exercises.some(({ id }) => id === exercise.id));
-    const module = course.modules.find(({ id }) => id === content.module.id);
+    const module = parseAsset(assets, `content/courses/${content.courseId}.json`)
+      .modules.find(({ id }) => id === content.module.id);
     assert.ok(module);
     assert.deepEqual(
       content.module.exercises.map(({ id, revision }) => ({ id, revision })),
@@ -147,10 +150,9 @@ test("publishes drafts for authors only", () => {
   }
   const preview = generateAssets({ includeDrafts: true });
   assert.deepEqual(lessonIds(preview), authoredLessonIds);
-  assert.equal(
-    parseAsset(preview, "content/exercises.json").exercises.length,
-    authoredExerciseIds.length,
-  );
+  const basicExercises = parseAsset(preview, "content/exercises.json").exercises
+    .filter(({ id }) => id.startsWith("cs-ex-"));
+  assert.equal(basicExercises.length, authoredExerciseIds.length);
 });
 
 test("links lessons and exercises into one route through the course", () => {
@@ -403,4 +405,65 @@ test("emits pre-rendered routes as Vite build assets", () => {
     pages.get("robots.txt"),
     /Sitemap: https:\/\/rdlearn\.example\/sitemap\.xml/,
   );
+});
+
+test("announces unfinished modules without titles or addresses of their drafts", () => {
+  const assets = generateAssets();
+  const source = readCourseFile("course.json");
+  const course = parseAsset(assets, "content/courses/csharp-basic.json");
+  assert.equal(course.outcome, source.outcome);
+  assert.equal(course.modules.length, source.modules.length);
+
+  const drafts = authoredLessonIds
+    .map((id) => readCourseFile(`${id}/lesson.json`))
+    .filter(({ status }) => status === "draft");
+  assert.ok(drafts.length > 0, "nothing to hide: update this test");
+  const page = generateStaticPages(pageTemplate, assets).get(
+    "learn/csharp-basic/index.html",
+  );
+  const visible = new Set(
+    course.modules.flatMap(({ lessons }) => lessons.map(({ id }) => id)),
+  );
+  for (const { id, slug } of drafts) {
+    assert.equal(visible.has(id), false);
+    assert.equal(page.includes(slug), false);
+  }
+  for (const [index, module] of course.modules.entries()) {
+    const { description, lessonIds } = source.modules[index];
+    const ready = module.lessons.length;
+    assert.equal(module.description, description);
+    assert.equal(module.comingSoon === true, ready === 0);
+    assert.equal(
+      module.moreSoon === true,
+      ready > 0 && ready < lessonIds.length,
+    );
+  }
+  assert.match(page, /Скоро/);
+});
+
+test("estimates lesson time from text, examples, steps and required exercises", () => {
+  const words = (count) => "слово ".repeat(count);
+  const example = "\n```csharp run\nConsole.WriteLine(1);\n```\n";
+  const quiz = "\n```quiz cs-q-001\nОдин два три?\n```\n";
+  const easy = { difficulty: "easy" };
+  const estimate = estimateLessonMinutes;
+  assert.equal(estimate(words(150), [easy]), 5);
+  assert.equal(estimate(words(151), [easy]), 10);
+  assert.equal(estimate(words(150) + example, [easy]), 10);
+  assert.equal(estimate(words(75) + quiz, [easy]), 5);
+  assert.equal(estimate(words(75) + quiz + quiz, [easy]), 10);
+  assert.equal(estimate("", [easy, { ...easy, optional: true }]), 5);
+  assert.equal(estimate("\n```csharp\n" + words(900) + "\n```\n", [easy]), 5);
+});
+
+test("lists every course with drafts also without drafts once their lessons are reviewed", () => {
+  const ids = (assets) => parseAsset(assets, "content/courses.json").courses.map(({ id }) => id);
+
+  assert.deepEqual(ids(generateAssets({ includeDrafts: true })), [
+    "csharp-basic",
+    "csharp-intermediate",
+    "python-basics",
+    "ai-agents",
+  ]);
+  assert.deepEqual(ids(generateAssets()), ids(generateAssets({ includeDrafts: true })));
 });

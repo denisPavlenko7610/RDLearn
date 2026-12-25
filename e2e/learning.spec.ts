@@ -845,6 +845,80 @@ test("a week away brings a welcome with the last lesson and no day count", async
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
+test("a review returns the next day, takes five questions at most and can be skipped", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("main .button-primary")).toHaveText("Начать");
+  await page.goto("/review");
+  await expect(page.getByRole("heading", { name: "Сейчас вспоминать нечего" })).toBeVisible();
+
+  // Six lessons finished today, as if their exercises were solved.
+  await page.evaluate(async () => {
+    const course = await (await fetch("/api/v1/courses/csharp-basic")).json();
+    const lessons = course.modules.flatMap((module: { lessons: unknown[] }) => module.lessons).slice(0, 6);
+    const database = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open("rdlearn-progress");
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const transaction = database.transaction(["lessonProgress", "exerciseProgress"], "readwrite");
+    const now = Date.now();
+    for (const [index, lesson] of lessons.entries()) {
+      transaction.objectStore("lessonProgress").put({
+        lessonId: lesson.id, contentRevision: 1, lastOpenedAt: now + index, completedAt: now + index,
+      });
+      for (const { id, revision } of lesson.exercises) {
+        transaction.objectStore("exerciseProgress").put({
+          exerciseId: id, contentRevision: revision, attempts: 1, solutionViewed: false,
+          completedAt: now, completedRevision: revision, completionSource: "checked",
+        });
+      }
+    }
+    await new Promise((resolve) => { transaction.oncomplete = resolve; });
+    database.close();
+  });
+
+  const action = page.locator("main .button-primary");
+  await page.goto("/");
+  await expect(action).toHaveText("Продолжить");
+  await expect(action).toHaveAttribute("href", /\/learn\//);
+
+  const day = 24 * 60 * 60 * 1000;
+  await page.clock.install({ time: Date.now() + day });
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto("/");
+  await expect(action).toHaveText("Вспомнить");
+  await expect(action).toHaveCount(1);
+  await expect(page.getByRole("link", { name: /^Пропустить и перейти дальше/ })).toHaveAttribute("href", /\/learn\//);
+  await page.screenshot({ path: test.info().outputPath("review-home.png") });
+  await action.click();
+
+  await expect(page.getByText("Вопрос 1 из 5")).toBeVisible();
+  await expect(action).toHaveCount(0);
+  await page.getByRole("button", { name: "Пропустить вопрос" }).press("Enter");
+  await expect(page.getByRole("group", { name: "Вопрос 2 из 5" })).toBeFocused();
+
+  // Options of a question to choose from, or the field of a question about the output.
+  const answer = page.locator(".lesson-quiz-options button, .lesson-predict textarea");
+  for (let position = 2; position <= 5; position += 1) {
+    await expect(page.getByText(`Вопрос ${position} из 5`)).toBeVisible();
+    await answer.first().focus();
+    if (await page.locator(".lesson-predict textarea").count()) await page.keyboard.type("42");
+    await page.keyboard.press("Enter");
+    await expect(page.locator(".lesson-step-answer")).toBeVisible();
+    await expect(page.locator(".review-actions a")).toHaveAttribute("href", /\/learn\/csharp-basic\//);
+    if (position === 2) await page.screenshot({ path: test.info().outputPath("review-question.png"), fullPage: true });
+    await action.press("Enter");
+  }
+  await expect(page.getByRole("heading", { name: "На сегодня всё" })).toBeFocused();
+  await expect(page.getByRole("link", { name: "Перейти к уроку" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  await page.screenshot({ path: test.info().outputPath("review-done.png"), fullPage: true });
+
+  // One place of the daily five is left: the skipped question is still there.
+  await page.goto("/review");
+  await expect(page.getByText("Вопрос 1 из 1")).toBeVisible();
+});
+
 test("a long sitting offers a break only under a solved exercise", async ({ page }) => {
   await page.goto("/practice/cs-ex-001");
   await page.evaluate(() =>
@@ -867,4 +941,289 @@ test("a long sitting offers a break only under a solved exercise", async ({ page
   await expect(page.getByRole("link", { name: "Дальше" })).toHaveAttribute("href", "/practice/cs-ex-002");
   await offer.click();
   await expect(page.getByText("До встречи!")).toBeVisible();
+});
+
+test("predict and order steps work from the keyboard and announce the result", async ({
+  page,
+}) => {
+  // No lesson has these blocks yet (CF-2359), so they are added to a real one.
+  const blocks = [
+    "```predict\nЧто выведет программа?\n---\nConsole.WriteLine(2 + 3);\n= 5\n> Числа складываются.\n```",
+    "```order\nСобери программу.\n1. int a = 1;\n2. int b = a + 1;\n3. Console.WriteLine(b);\n> Переменную сначала создают.\n```",
+  ].join("\n\n");
+  await page.route("**/api/v1/lessons/csharp-basic/*", async (route) => {
+    const response = await route.fetch();
+    const lesson = await response.json();
+    lesson.markdown = `# Шаги\n\n${blocks}\n`;
+    await route.fulfill({ response, json: lesson });
+  });
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/learn/csharp-basic/cs-lesson-002");
+
+  const predict = page.locator(".lesson-predict");
+  const field = predict.getByLabel("Что выведет программа");
+  await field.focus();
+  await page.keyboard.type("23");
+  await page.keyboard.press("Enter");
+  await expect(predict.locator("[aria-live]")).toContainText("Вывод будет другим");
+  await field.fill("5  ");
+  await page.keyboard.press("Enter");
+  await expect(predict.locator("[aria-live]")).toContainText(
+    "Верно. Числа складываются.",
+  );
+
+  const order = page.locator(".lesson-order");
+  const check = order.getByRole("button", { name: "Проверить порядок" });
+  await check.focus();
+  await page.keyboard.press("Enter");
+  await expect(order.getByText(/Порядок пока другой/)).toBeVisible();
+
+  const lines = ["int a = 1;", "int b = a + 1;", "Console.WriteLine(b);"];
+  for (const [target, line] of lines.entries()) {
+    const up = order.getByRole("button", { name: `Выше: ${line}`, exact: true });
+    while ((await order.locator("li code").allTextContents()).indexOf(line) > target) {
+      await up.focus();
+      await page.keyboard.press("Enter");
+      await expect(up).toBeFocused();
+    }
+  }
+  await expect(order.locator("li code")).toHaveText(lines);
+  await check.press("Enter");
+  await expect(order.getByText(/Верно\. Переменную сначала создают/)).toBeVisible();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(360);
+  await page.screenshot({
+    path: test.info().outputPath("light-steps.png"),
+    fullPage: true,
+  });
+});
+
+test("pairs and talk steps work from the keyboard", async ({ page }) => {
+  // No lesson has these blocks yet (CF-2359), so they are added to a real one.
+  const blocks = [
+    "```pairs\nСоедини.\nтекст = \"A7\"\nчисло = 80\nприсваивание = int a = 1;\n> Кавычки делают текст.\n```",
+    "```talk\nspeaker: ren\nЭкран погас. Что делаем?\n- Проверить код => Открываю.\n- Подождать => Жду.\n```",
+  ].join("\n\n");
+  await page.route("**/api/v1/lessons/csharp-basic/*", async (route) => {
+    const response = await route.fetch();
+    const lesson = await response.json();
+    lesson.markdown = `# Шаги\n\n${blocks}\n`;
+    await route.fulfill({ response, json: lesson });
+  });
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/learn/csharp-basic/cs-lesson-002");
+
+  const pairs = page.locator(".lesson-pairs");
+  const press = (name: string) =>
+    pairs.getByRole("button", { name }).press("Enter");
+  await press("текст");
+  await press('"A7"');
+  await expect(pairs.getByText("Пара 1")).toHaveCount(2);
+  await press("текст");
+  await expect(pairs.getByText("Пара 1")).toHaveCount(0);
+  for (const [concept, example] of [
+    ["текст", '"A7"'],
+    ["число", "80"],
+    ["присваивание", "int a = 1;"],
+  ]) {
+    await press(concept);
+    await press(example);
+  }
+  await expect(pairs).toContainText("Верно. Кавычки делают текст.");
+
+  const talk = page.locator(".lesson-talk");
+  await expect(talk.locator(".lesson-talk-speaker")).toContainText("Рен");
+  await talk.getByRole("button", { name: "Подождать" }).press("Enter");
+  await expect(talk.locator("[aria-live]")).toHaveText("Жду.");
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(360);
+  await page.screenshot({
+    path: test.info().outputPath("pairs-talk.png"),
+    fullPage: true,
+  });
+
+  await page.evaluate(() =>
+    localStorage.setItem("rdlearn.story-mode", "false"),
+  );
+  await page.reload();
+  await expect(talk.getByRole("button", { name: "Подождать" })).toBeVisible();
+  await expect(talk.locator(".lesson-talk-speaker")).toHaveCount(0);
+});
+
+test("fill and bug steps work from the keyboard and keep the code as written", async ({
+  page,
+}) => {
+  // No lesson has these blocks yet (CF-2359), so they are added to a real one.
+  const blocks = [
+    "```fill\nЧто вставить?\n---\nint a = 1;\nif (a  [[<|>]]  2)\n    Console.WriteLine(\"<b>\");\n> Один меньше двух.\n```",
+    "```bug\nГде ошибка?\n---\nint[] a = { 1 };\n\n    Console.WriteLine(a[1]);   <-\n> Счёт начинается с нуля.\n```",
+  ].join("\n\n");
+  await page.route("**/api/v1/lessons/csharp-basic/*", async (route) => {
+    const response = await route.fetch();
+    const lesson = await response.json();
+    lesson.markdown = `# Шаги\n\n${blocks}\n`;
+    await route.fulfill({ response, json: lesson });
+  });
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/learn/csharp-basic/cs-lesson-002");
+
+  const fill = page.locator(".lesson-fill");
+  await fill.getByRole("button", { name: ">", exact: true }).press("Enter");
+  await expect(fill.locator("[aria-live]")).toContainText("не получится");
+  await fill.getByRole("button", { name: "<", exact: true }).press("Enter");
+  await expect(fill.locator("[aria-live]")).toContainText(
+    "Верно. Один меньше двух.",
+  );
+  expect(await fill.locator("pre code").textContent()).toBe(
+    'int a = 1;\nif (a  <  2)\n    Console.WriteLine("<b>");',
+  );
+
+  const bug = page.locator(".lesson-bug");
+  await expect(bug.getByRole("button")).toHaveCount(3);
+  await bug.getByRole("button", { name: /^1 / }).press("Enter");
+  await expect(bug.locator("[aria-live]")).toContainText("в другой строке");
+  await bug.getByRole("button", { name: /^3 / }).press("Enter");
+  await expect(bug.locator("[aria-live]")).toContainText(
+    "Верно. Счёт начинается с нуля.",
+  );
+  expect(await bug.locator("code").nth(2).textContent()).toBe(
+    "    Console.WriteLine(a[1]);",
+  );
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(360);
+  await page.screenshot({
+    path: test.info().outputPath("fill-bug.png"),
+    fullPage: true,
+  });
+});
+
+test("practice keeps one main action, help in one place and rare actions in a menu", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/practice/cs-ex-002");
+  const checkButton = page.getByRole("button", { name: /Проверить/ });
+  const runButton = page.getByRole("button", { name: /Запустить/ });
+  await expect(page.locator(".exercise-card .byte-dragon")).toBeVisible();
+  await expect(page.locator(".task-purpose")).toContainText("Зачем это");
+  await expect(page.locator("main .button-primary")).toHaveCount(1);
+  await expect(page.locator("#practice-output")).toContainText("Здесь появится ответ на твой код");
+
+  // Tab goes through the help, then the actions. The editor in between takes Tab for itself.
+  const help = page.getByRole("region", { name: "Если нужна помощь" });
+  await help.getByRole("button", { name: "Подсказка (1 из 3)" }).focus();
+  await page.keyboard.press("Tab");
+  await expect(help.getByRole("button", { name: "Показать решение" })).toBeFocused();
+  await expect(checkButton).toBeEnabled({ timeout: 180_000 });
+  await checkButton.focus();
+  await page.keyboard.press("Tab");
+  await expect(runButton).toBeFocused();
+  await page.keyboard.press("Tab");
+  const more = page.getByRole("button", { name: "Ещё", exact: true });
+  await expect(more).toBeFocused();
+  const reset = page.getByRole("button", { name: "Вернуть начальный код" });
+  await expect(reset).toBeHidden();
+  await page.keyboard.press("Enter");
+  await expect(reset).toBeVisible();
+  await page.getByRole("button", { name: "В закладки" }).click();
+  await expect(page.getByRole("button", { name: "Убрать из закладок" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(reset).toBeHidden();
+  await expect(more).toBeFocused();
+
+  // On a phone the result opens by itself and the code stays.
+  await page.setViewportSize({ width: 360, height: 800 });
+  const output = page.locator("#practice-output");
+  const code = 'Console.WriteLine("ONLINE"); Console.WriteLine("SYSTEM OK");';
+  await page.getByRole("button", { name: "Код", exact: true }).click();
+  await page.locator(".monaco-editor .view-lines").click();
+  const isMac = await page.evaluate(() => navigator.userAgent.includes("Macintosh"));
+  await page.keyboard.press(isMac ? "Meta+A" : "Control+A");
+  await page.keyboard.insertText(code);
+  await checkButton.click({ timeout: 180_000 });
+  await expect(output.locator(".task-passed")).toBeVisible({ timeout: 180_000 });
+  await expect(output).toBeFocused();
+  await expect(page.locator(".editor-panel")).toBeHidden();
+
+  // The result, the comparison and the next step follow each other.
+  await page.keyboard.press("Tab");
+  await expect(output.getByText("Сравнить с решением автора")).toBeFocused();
+  const nextLink = output.locator("a.button-primary");
+  await expect(nextLink).toBeVisible();
+  // WebKit skips links on Tab by default.
+  if (!isMac) {
+    await page.keyboard.press("Tab");
+    await expect(nextLink).toBeFocused();
+  }
+
+  await page.getByRole("button", { name: "Код", exact: true }).click();
+  await expect(page.locator(".monaco-editor .view-lines")).toContainText("SYSTEM");
+});
+
+test("the course map shows the place, the way ahead and works without the story", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.goto("/learn/csharp-basic");
+  const map = page.getByRole("region", { name: "Карта курса" });
+  const current = map.locator('[data-state="now"]');
+  await expect(current).toHaveCount(1);
+  await expect(current.getByText("Сейчас", { exact: true })).toBeVisible();
+  await expect(current.getByText("Модуль 1 · Терминал")).toBeVisible();
+  await expect(current.getByText("Ты здесь", { exact: true })).toBeVisible();
+  await expect(
+    current.getByRole("link", { name: "Первый вывод", exact: true }),
+  ).toHaveAttribute("aria-current", "step");
+  await expect(map.locator("details[open]")).toHaveCount(1);
+
+  const second = map.locator("summary").nth(1);
+  await expect(second).toContainText("Впереди");
+  await second.focus();
+  await page.keyboard.press("Enter");
+  await expect(map.locator("details[open]")).toHaveCount(2);
+
+  const soon = map.locator('[data-state="soon"]');
+  await expect(soon).toHaveCount(2);
+  await expect(soon.first()).toContainText("Скоро");
+  await expect(soon.locator("a")).toHaveCount(0);
+  await expect(map.getByText("В разработке", { exact: true })).toHaveCount(2);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(360);
+
+  await page.evaluate(() =>
+    localStorage.setItem("rdlearn.story-mode", "false"),
+  );
+  await page.reload();
+  await expect(current.getByText("Ты здесь", { exact: true })).toBeVisible();
+  await expect(map.getByText("Терминал")).toHaveCount(0);
+  await expect(map.locator(".district-art")).toHaveCount(0);
+
+  await current.getByRole("link", { name: "Первый вывод" }).click();
+  await expect(page.getByText(/урок 1 из \d+ · около \d+ минут/)).toBeVisible();
+});
+
+test("the story line of a lesson is said once, when the lesson is completed", async ({ page }) => {
+  const solve = async (id: string, source: string) => {
+    await page.goto("/practice/" + id);
+    const checkButton = page.getByRole("button", { name: /Проверить/ });
+    await expect(checkButton).toBeEnabled({ timeout: 180_000 });
+    await page.locator(".monaco-editor .view-lines").click();
+    const isMac = await page.evaluate(() => navigator.userAgent.includes("Macintosh"));
+    await page.keyboard.press(isMac ? "Meta+A" : "Control+A");
+    await page.keyboard.insertText(source);
+    await checkButton.click();
+    await expect(page.locator(".result-state")).toHaveText("ПРОВЕРКА ПРОЙДЕНА");
+  };
+  const line = page.locator(".story-after");
+
+  await solve("cs-ex-001", 'Console.WriteLine("READY");');
+  await expect(line).toHaveCount(0);
+  const second = 'Console.WriteLine("ONLINE");\nConsole.WriteLine("SYSTEM OK");';
+  await solve("cs-ex-002", second);
+  await expect(line).toContainText("Есть ответ!");
+  await solve("cs-ex-002", second);
+  await expect(page.getByText("Попыток: 2")).toBeVisible();
+  await expect(line).toHaveCount(0);
 });

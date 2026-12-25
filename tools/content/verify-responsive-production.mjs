@@ -34,6 +34,7 @@ const routes = [
   "/playground",
   "/progress",
   "/bookmarks",
+  "/review",
   "/settings",
   "/projects",
   "/about",

@@ -86,6 +86,7 @@ async function mergeIntoDevice(
             exerciseAttempts: await database.exerciseAttempts.toArray(),
             bookmarks: await database.bookmarks.toArray(),
             achievementEvents: await database.achievementEvents.toArray(),
+            questionReviews: await database.questionReviews.toArray(),
         };
         const base = state?.uid === uid ? state.bookmarks : [];
         const records = mergeRecords(local, remote, new Set(base));
@@ -99,6 +100,7 @@ async function mergeIntoDevice(
             await database.bookmarks.bulkPut(records.bookmarks);
             await database.bookmarks.bulkDelete(removed.map(({targetType, targetId}) => [targetType, targetId]));
             await database.achievementEvents.bulkPut(records.achievementEvents);
+            await database.questionReviews.bulkPut(records.questionReviews);
         }
         // The owner is recorded with the first merged record; the bookmark base only once the cloud has them.
         await database.metadata.put({key: stateKey, value: {uid, bookmarks: base} satisfies SyncState});

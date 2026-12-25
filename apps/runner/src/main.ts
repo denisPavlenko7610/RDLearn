@@ -1,13 +1,22 @@
 import './style.css';
 import RuntimeWorker from './runtime.worker?worker';
+import PythonWorker from './python.worker?worker';
 import {isSourceWithinLimit} from './source-limit';
-import {isRunnerRequest, isWorkerLifecycleMessage, isWorkerResult, runnerChannel} from './protocol';
+import {
+    isRunnerRequest,
+    isWorkerLifecycleMessage,
+    isWorkerResult,
+    runnerChannel,
+    type RunnerLanguage,
+} from './protocol';
 
 const appOrigin = import.meta.env.VITE_APP_ORIGIN || (import.meta.env.DEV ? 'http://127.0.0.1:5173' : '');
 const channel = runnerChannel;
 const startupTimeoutMs = 120_000;
 
 let worker: Worker | undefined;
+/** A page works with one language; only its runtime is downloaded. */
+let language: RunnerLanguage = 'csharp';
 let ready = false;
 let parentStorageBlocked = false;
 let activeId: string | undefined;
@@ -23,7 +32,7 @@ function bootWorker() {
     ready = false;
     report('loading');
 
-    const current = new RuntimeWorker();
+    const current = language === 'python' ? new PythonWorker() : new RuntimeWorker();
     worker = current;
 
     const fail = () => {
@@ -34,7 +43,7 @@ function bootWorker() {
         ready = false;
         const id = activeId;
         activeId = undefined;
-        if (id) report('failure', {id, message: 'Ошибка среды выполнения C#.'});
+        if (id) report('failure', {id, message: 'Ошибка среды выполнения.'});
         report('startup-failure');
     };
 
@@ -56,7 +65,7 @@ function bootWorker() {
             } else
                 report('failure', {
                     id: data.id,
-                    message: 'Некорректный ответ среды выполнения C#.',
+                    message: 'Некорректный ответ среды выполнения.',
                 });
         }
     };
@@ -73,7 +82,10 @@ window.addEventListener('message', (event: MessageEvent) => {
         } catch {
             parentStorageBlocked = true;
         }
-        if (!worker) bootWorker();
+        const requested = message.language ?? 'csharp';
+        const changed = requested !== language;
+        language = requested;
+        if (!worker || changed) bootWorker();
         else if (ready) report('ready', {parentStorageBlocked});
         else report('loading');
         return;
@@ -96,7 +108,7 @@ window.addEventListener('message', (event: MessageEvent) => {
         return;
     }
     if (!worker || !ready || activeId) {
-        report('failure', {id: message.id, message: 'Среда C# пока недоступна.'});
+        report('failure', {id: message.id, message: 'Среда выполнения пока недоступна.'});
         return;
     }
     activeId = message.id;

@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-010",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Метод вместо правки",
+  "purpose": "Операция возвращает новый объект.",
+  "statement": "Напиши метод `Spend`: он возвращает новый `Fuel` с уменьшенным остатком.",
+  "starterCode": "var full = new Fuel(100);\nvar left = Spend(full, 25);\nConsole.WriteLine(full.Amount);\nConsole.WriteLine(left.Amount);\n\nstatic Fuel Spend(Fuel fuel, int used) => fuel;\nrecord Fuel(int Amount);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "100\n75\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Spend(full, 25)",
+          "to": "Spend(full, 100)"
+        }
+      ],
+      "expectedStdout": "100\n0\n"
+    }
+  ],
+  "hints": [
+    "Что должен вернуть метод?",
+    "Копию с новым `Amount`.",
+    "`fuel with { Amount = fuel.Amount - used }`"
+  ],
+  "solution": "var full = new Fuel(100);\nvar left = Spend(full, 25);\nConsole.WriteLine(full.Amount);\nConsole.WriteLine(left.Amount);\n\nstatic Fuel Spend(Fuel fuel, int used) => fuel with { Amount = fuel.Amount - used };\nrecord Fuel(int Amount);\n",
+  "difficulty": "medium"
+}

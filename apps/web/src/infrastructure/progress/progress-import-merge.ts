@@ -153,5 +153,16 @@ export function mergeProgressRecords(
             record => record.key,
             current => current,
         ),
+        // The latest answer wins; of two simultaneous ones, the one that asks again sooner.
+        questionReviews: mergeByKey(
+            local.questionReviews,
+            file.questionReviews,
+            record => record.questionId,
+            (current, imported) =>
+                imported.reviewedAt > current.reviewedAt ||
+                (imported.reviewedAt === current.reviewedAt && imported.step < current.step)
+                    ? imported
+                    : current,
+        ),
     };
 }

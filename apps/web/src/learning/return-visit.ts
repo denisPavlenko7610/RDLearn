@@ -48,6 +48,6 @@ export function getLessonRecall(markdown: string): LessonRecall {
     const bullet = /^- (.+)$/m.exec(summary)?.[1];
     const sentence = /^.+?[.!?](?=\s|$)/.exec(summary.split('\n')[0])?.[0];
     const skill = (bullet ?? sentence)?.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/\*\*/g, '');
-    const quiz = /^```quiz\n([\s\S]*?)^```/m.exec(text)?.[1];
+    const quiz = /^```quiz(?:[ \t][^\n]*)?\n([\s\S]*?)^```/m.exec(text)?.[1];
     return {skill, quiz: (quiz === undefined ? null : parseQuiz(quiz)) ?? undefined};
 }

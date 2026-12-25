@@ -24,6 +24,7 @@ const LessonPreviewPage = lazy(() =>
 const StartPage = lazy(() => import('./learning/StartPage').then(m => ({default: m.StartPage})));
 const ProgressPage = lazy(() => import('./learning/ProgressPage').then(m => ({default: m.ProgressPage})));
 const BookmarksPage = lazy(() => import('./learning/BookmarksPage').then(m => ({default: m.BookmarksPage})));
+const ReviewPage = lazy(() => import('./learning/ReviewPage').then(m => ({default: m.ReviewPage})));
 const SettingsPage = lazy(() => import('./learning/SettingsPage').then(m => ({default: m.SettingsPage})));
 
 const ProjectsPage = lazy(() => import('./learning/ProjectsPage').then(m => ({default: m.ProjectsPage})));
@@ -63,6 +64,14 @@ export default function resolveRoute(path: string) {
     if (path === '/playground') return withSuspense(<Practice />);
     if (path === '/progress') return withSuspense(<ProgressPage />);
     if (path === '/bookmarks') return withSuspense(<BookmarksPage />);
+    if (path === '/review') {
+        return (
+            <ContentRoute<CourseManifest>
+                url="/api/v1/courses"
+                render={({courses}) => withSuspense(<ReviewPage courses={courses} />)}
+            />
+        );
+    }
     if (path === '/settings') return withSuspense(<SettingsPage />);
     if (path === '/projects') return withSuspense(<ProjectsPage />);
     if (path === '/about') return withSuspense(<AboutPage />);

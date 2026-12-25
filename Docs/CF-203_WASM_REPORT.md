@@ -1,6 +1,6 @@
 # CF-203 — C# эталоны в браузерном WASM runner
 
-Проверено: 2026-12-23T20:39:10.816Z. Microsoft Edge headless загрузил production preview runner; задания отправлены в собранный runtime Worker через контракт Check. stdout сравнивался с эталоном CF-202 (.NET 10); нормализованы только CRLF/LF.
+Проверено: 2026-12-25T20:52:12.149Z. Microsoft Edge headless загрузил production preview runner; задания отправлены в собранный runtime Worker через контракт Check. stdout сравнивался с эталоном CF-202 (.NET 10); нормализованы только CRLF/LF.
 
 | ID | Результат | Статус runner | Ожидалось | Получено |
 |---|---|---|---|---|
@@ -44,7 +44,17 @@
 | cs-ex-038 | PASS | passed | `M1\nM2\n` | `M1\nM2\n` |
 | cs-ex-039 | PASS | passed | `5\n5\n5\n8\n` | `5\n5\n5\n8\n` |
 | cs-ex-040 | PASS | passed | `Energy: 75\n` | `Energy: 75\n` |
+| int-ex-001 | PASS | passed | `4\n100\n` | `4\n100\n` |
+| int-ex-002 | PASS | passed | `30\n45\n` | `30\n45\n` |
+| int-ex-003 | PASS | passed | `20\n` | `20\n` |
+| int-ex-004 | PASS | passed | `5\n` | `5\n` |
+| int-ex-005 | PASS | passed | `True\n` | `True\n` |
+| int-ex-006 | PASS | passed | `True\nFalse\n` | `True\nFalse\n` |
+| int-ex-007 | PASS | passed | `15\n` | `15\n` |
+| int-ex-008 | PASS | passed | `42\n` | `42\n` |
+| int-ex-009 | PASS | passed | `30\n40\n` | `30\n40\n` |
+| int-ex-010 | PASS | passed | `100\n75\n` | `100\n75\n` |
 
-Итог: **40/40**.
+Итог: **50/50**.
 
 Повторить: `npm run content:verify-wasm` (нужны отчёт CF-202 и браузер: Microsoft Edge на Windows, Chromium из Playwright на других системах).

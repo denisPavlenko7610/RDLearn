@@ -74,6 +74,7 @@ export function LessonPreviewPage({content}: {content: LessonPreview}) {
                 {content.module && content.position && content.lessonCount && (
                     <span className="lesson-position">
                         {messages.lesson.position(content.module.title, content.position, content.lessonCount)}
+                        {content.minutes !== undefined && ` · ${messages.course.duration(content.minutes)}`}
                     </span>
                 )}
                 {content.status === 'draft' && <span className="badge badge-preview">{messages.lesson.preview}</span>}

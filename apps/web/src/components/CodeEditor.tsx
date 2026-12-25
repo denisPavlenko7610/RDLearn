@@ -3,6 +3,7 @@ import EditorWorker from 'monaco-editor/editor/editor.worker.js?worker';
 import * as monaco from 'monaco-editor/editor/editor.api.js';
 import 'monaco-editor/features/snippet/register.js';
 import 'monaco-editor/languages/definitions/csharp/register.js';
+import 'monaco-editor/languages/definitions/python/register.js';
 import 'monaco-editor/min/vs/editor/editor.main.css';
 import type {EditorFontSize} from '../learning/editor-font-size';
 import {shouldRejectEditorValue} from '../learning/editor-limits';
@@ -18,6 +19,7 @@ export type CodeEditorHandle = {
 type CodeEditorProps = {
     ref?: Ref<CodeEditorHandle>;
     value: string;
+    language: 'csharp' | 'python';
     disabled: boolean;
     theme: 'dark' | 'light';
     fontSize: EditorFontSize;
@@ -55,20 +57,29 @@ monaco.editor.defineTheme('rdlearn-light', {
     },
 });
 
-function CodeEditor({ref, value, disabled, theme, fontSize, diagnosticNavigation, onChange}: CodeEditorProps) {
+function CodeEditor({
+    ref,
+    value,
+    language,
+    disabled,
+    theme,
+    fontSize,
+    diagnosticNavigation,
+    onChange,
+}: CodeEditorProps) {
     const hostRef = useRef<HTMLDivElement>(null);
     const editorRef = useRef<monaco.editor.IStandaloneCodeEditor | null>(null);
     const acceptedValueRef = useRef(value);
     const onChangeRef = useRef(onChange);
-    const editorOptionsRef = useRef({value, disabled, theme, fontSize});
+    const editorOptionsRef = useRef({value, language, disabled, theme, fontSize});
     const suppressChangeRef = useRef(false);
     const cursorPlacedRef = useRef(false);
     const [sync] = useState(createEditorSync);
 
     useEffect(() => {
         onChangeRef.current = onChange;
-        editorOptionsRef.current = {value, disabled, theme, fontSize};
-    }, [disabled, fontSize, onChange, theme, value]);
+        editorOptionsRef.current = {value, language, disabled, theme, fontSize};
+    }, [disabled, fontSize, language, onChange, theme, value]);
 
     useEffect(() => {
         if (!hostRef.current) return;
@@ -76,7 +87,7 @@ function CodeEditor({ref, value, disabled, theme, fontSize, diagnosticNavigation
         const options = editorOptionsRef.current;
         const editor = monaco.editor.create(hostRef.current, {
             value: options.value,
-            language: 'csharp',
+            language: options.language,
             theme: options.theme === 'light' ? 'rdlearn-light' : 'rdlearn-dark',
             ariaLabel: messages.editor.ariaLabel,
             automaticLayout: true,

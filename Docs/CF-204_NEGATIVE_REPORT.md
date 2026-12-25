@@ -1,6 +1,6 @@
 # CF-204 — Отклонение неверных решений
 
-Проверено: 2026-12-23T20:39:10.817Z. Для каждого задания отправлен C# вариант, печатающий уникальную строку `INTENTIONALLY_WRONG_<ID>`. Ожидаемый вывод задания при этом не менялся; production runner обязан вернуть `failed-tests`.
+Проверено: 2026-12-25T20:52:12.149Z. Для каждого задания отправлен C# вариант, печатающий уникальную строку `INTENTIONALLY_WRONG_<ID>`. Ожидаемый вывод задания при этом не менялся; production runner обязан вернуть `failed-tests`.
 
 | ID | Результат | Статус runner | Ожидалось | Неверный вывод |
 |---|---|---|---|---|
@@ -44,7 +44,17 @@
 | cs-ex-038 | REJECTED | failed-tests | `M1\nM2\n` | `INTENTIONALLY_WRONG_cs-ex-038\n` |
 | cs-ex-039 | REJECTED | failed-tests | `5\n5\n5\n8\n` | `INTENTIONALLY_WRONG_cs-ex-039\n` |
 | cs-ex-040 | REJECTED | failed-tests | `Energy: 75\n` | `INTENTIONALLY_WRONG_cs-ex-040\n` |
+| int-ex-001 | REJECTED | failed-tests | `4\n100\n` | `INTENTIONALLY_WRONG_int-ex-001\n` |
+| int-ex-002 | REJECTED | failed-tests | `30\n45\n` | `INTENTIONALLY_WRONG_int-ex-002\n` |
+| int-ex-003 | REJECTED | failed-tests | `20\n` | `INTENTIONALLY_WRONG_int-ex-003\n` |
+| int-ex-004 | REJECTED | failed-tests | `5\n` | `INTENTIONALLY_WRONG_int-ex-004\n` |
+| int-ex-005 | REJECTED | failed-tests | `True\n` | `INTENTIONALLY_WRONG_int-ex-005\n` |
+| int-ex-006 | REJECTED | failed-tests | `True\nFalse\n` | `INTENTIONALLY_WRONG_int-ex-006\n` |
+| int-ex-007 | REJECTED | failed-tests | `15\n` | `INTENTIONALLY_WRONG_int-ex-007\n` |
+| int-ex-008 | REJECTED | failed-tests | `42\n` | `INTENTIONALLY_WRONG_int-ex-008\n` |
+| int-ex-009 | REJECTED | failed-tests | `30\n40\n` | `INTENTIONALLY_WRONG_int-ex-009\n` |
+| int-ex-010 | REJECTED | failed-tests | `100\n75\n` | `INTENTIONALLY_WRONG_int-ex-010\n` |
 
-Итог: **40/40** неверных вариантов отклонено.
+Итог: **50/50** неверных вариантов отклонено.
 
 Повторить: `npm run content:verify-wasm`.

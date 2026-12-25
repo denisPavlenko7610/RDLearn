@@ -1,7 +1,36 @@
-import {resolve} from 'node:path';
-import {defineConfig, loadEnv} from 'vite';
+import {readFileSync} from 'node:fs';
+import {dirname, resolve} from 'node:path';
+import {createRequire} from 'node:module';
+import {defineConfig, loadEnv, type Plugin} from 'vite';
 import wasmSharp from '@wasmsharp/vite-plugin';
 import {cspOrigin, pagesHeaders, runnerSecurityHeaders} from '../../tools/deployment/vite-headers.ts';
+
+/** Serves the Python runtime from the runner's own origin: CSP forbids a CDN. */
+function pyodideAssets(): Plugin {
+    const root = dirname(createRequire(import.meta.url).resolve('pyodide'));
+    const files: Record<string, string> = {
+        'pyodide.asm.mjs': 'text/javascript',
+        'pyodide.asm.wasm': 'application/wasm',
+        'python_stdlib.zip': 'application/zip',
+        'pyodide-lock.json': 'application/json',
+    };
+    return {
+        name: 'rdlearn-pyodide',
+        configureServer(server) {
+            server.middlewares.use('/pyodide', (request, response, next) => {
+                const name = request.url?.slice(1).split('?')[0] ?? '';
+                if (!Object.hasOwn(files, name)) return next();
+                response.setHeader('Content-Type', files[name]);
+                response.end(readFileSync(resolve(root, name)));
+            });
+        },
+        generateBundle() {
+            for (const name of Object.keys(files)) {
+                this.emitFile({type: 'asset', fileName: `pyodide/${name}`, source: readFileSync(resolve(root, name))});
+            }
+        },
+    };
+}
 
 export default defineConfig(({mode}) => {
     const appOrigin = cspOrigin(loadEnv(mode, process.cwd()).VITE_APP_ORIGIN, 'VITE_APP_ORIGIN');
@@ -9,7 +38,7 @@ export default defineConfig(({mode}) => {
 
     return {
         // The .NET runtime loader needs WasmSharp to serve its .wasm binary as an asset URL.
-        plugins: [wasmSharp(), pagesHeaders(headers)],
+        plugins: [wasmSharp(), pyodideAssets(), pagesHeaders(headers)],
         resolve: {
             alias: [{
                 find: 'https://unpkg.com/comlink/dist/esm/comlink.mjs',
@@ -17,6 +46,8 @@ export default defineConfig(({mode}) => {
             }],
         },
         optimizeDeps: {noDiscovery: true, include: []},
+        // The Python worker is an ES module: Pyodide imports its own parts at run time.
+        worker: {format: 'es'},
         server: {port: 5174, strictPort: true},
         preview: {port: 4174, strictPort: true, headers},
         build: {sourcemap: false, target: 'esnext'},

@@ -1,16 +1,9 @@
 import {WasmSharpModule} from '@wasmsharp/core';
 import type {RunResult} from '@wasmsharp/core';
 import {capOutput, maxProducedLength, maxProducedLines, maxStderrLength, maxStdoutLength} from './output-cap';
-import type {ArithmeticTest, ConsoleOutputTest, RunnerTest, WorkerResult} from './protocol';
+import {checkOutput, serve, type Execution, type Outcome, type Request} from './check';
+import type {ArithmeticTest, ConsoleOutputTest} from './protocol';
 import {encodeStdinLine, splitStdinLines} from './stdin';
-import {findUnusableInput, replaceInputs} from './test-inputs';
-
-type Request = { id: string; action: 'run' | 'check'; source: string; stdin?: string; tests?: RunnerTest[] };
-type Execution = Pick<WorkerResult, 'stdout' | 'stderr' | 'diagnostics'> & {
-    /** Output before it was shortened for display; comparisons need all of it. */
-    fullStdout: string;
-    outcome: 'completed' | 'compile-error' | 'runtime-error';
-};
 
 const runtimeStoppedMessage =
     'Программа остановила среду C#, поэтому среда запускается заново. ' +
@@ -174,45 +167,9 @@ async function execute(source: string, stdin: string, harness = 'using System;\n
     };
 }
 
-type Outcome = Omit<WorkerResult, 'id' | 'durationMs'>;
-
 async function run(source: string, stdin: string): Promise<Outcome> {
     const {outcome, stdout, stderr, diagnostics} = await execute(source, stdin);
     return {status: outcome === 'completed' ? 'success' : outcome, stdout, stderr, diagnostics, tests: []};
-}
-
-/** Runs the program once per test and stops at the first failure. */
-async function checkOutput(source: string, stdin: string, tests: ConsoleOutputTest[]): Promise<Outcome> {
-    const changedInput = findUnusableInput(source, tests.flatMap((test) => test.replace ?? []));
-    if (changedInput) {
-        return {status: 'input-changed', changedInput, stdout: '', stderr: '', diagnostics: [], tests: []};
-    }
-
-    const normalizeNewlines = (value: string) => value.replace(/\r\n/g, '\n');
-    const results: WorkerResult['tests'] = [];
-    let first: Execution | undefined;
-    for (const {name, expectedStdout, replace} of tests) {
-        const execution = await execute(replaceInputs(source, replace ?? []), stdin);
-        const {outcome, stdout, fullStdout, stderr, diagnostics} = execution;
-        first ??= execution;
-        const passed =
-            outcome === 'completed' && normalizeNewlines(fullStdout) === normalizeNewlines(expectedStdout);
-        // A program that fails as written has nothing to compare yet; with other data the learner needs to see which.
-        if (outcome === 'completed' || replace) {
-            results.push({
-                name,
-                passed,
-                expected: expectedStdout,
-                actual: stdout,
-                ...(replace ? {input: replace.map(({to}) => to).join('\n')} : {}),
-            });
-        }
-        if (!passed) {
-            const status = outcome === 'completed' ? 'failed-tests' : outcome;
-            return {status, stdout, stderr, diagnostics, tests: results};
-        }
-    }
-    return {status: 'passed', stdout: first?.stdout ?? '', stderr: first?.stderr ?? '', diagnostics: [], tests: results};
 }
 
 async function checkArithmetic(source: string, stdin: string, tests: ArithmeticTest[]): Promise<Outcome> {
@@ -243,27 +200,8 @@ async function checkArithmetic(source: string, stdin: string, tests: ArithmeticT
 async function handle({action, source, stdin = '', tests = []}: Request): Promise<Outcome> {
     if (action === 'run') return run(source, stdin);
     const outputTests = tests.filter((test): test is ConsoleOutputTest => 'expectedStdout' in test);
-    if (tests.length > 0 && outputTests.length === tests.length) return checkOutput(source, stdin, outputTests);
+    if (tests.length > 0 && outputTests.length === tests.length) return checkOutput(source, outputTests, code => execute(code, stdin));
     return checkArithmetic(source, stdin, tests.filter((test): test is ArithmeticTest => 'left' in test));
 }
 
-self.onmessage = async ({data: request}: MessageEvent<Request>) => {
-    const start = performance.now();
-    let outcome: Outcome;
-    try {
-        outcome = await handle(request);
-    } catch (error) {
-        // Exceptions of the program are part of its result. An error here means that the runtime itself stopped, for
-        // example after endless recursion. It may hang or lose output later, so the frame has to replace this worker.
-        console.error('C# runtime stopped', error);
-        outcome = {
-            status: 'runtime-error',
-            stdout: '',
-            stderr: runtimeStoppedMessage,
-            diagnostics: [],
-            tests: [],
-            restartRequired: true,
-        };
-    }
-    self.postMessage({...outcome, id: request.id, durationMs: Math.round(performance.now() - start)});
-};
+serve(handle, 'C# runtime stopped', runtimeStoppedMessage);

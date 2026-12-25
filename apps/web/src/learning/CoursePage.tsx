@@ -1,17 +1,25 @@
 import {useEffect, useState} from 'react';
 import {useProgressRevision} from '../cloud-provider';
 import {useProgressDatabase} from '../progress-provider';
-import {Icon} from '../components/Icon';
 import {NextStepCard} from '../components/NextStepCard';
 import {Page, PageHeader} from '../components/Page';
 import {messages} from '../locales/index.ts';
 import {calculateCourseProgress, type CourseProgress} from './course-progress';
 import {findNextStep, loadNextStepProgress, type NextStep} from './next-step';
-import {lessonPath, type CoursePackage} from './preview-content';
+import {buildCourseMap, type MapDistrict} from './course-map';
+import {CourseMap} from './CourseMap';
+import type {CoursePackage} from './preview-content';
+import {readStoryEnabled} from './story-mode';
 import './course-page.css';
 
 type ProgressState =
-    | {course: CoursePackage; status: 'ready'; progress: CourseProgress; nextStep: NextStep | null}
+    | {
+          course: CoursePackage;
+          status: 'ready';
+          progress: CourseProgress;
+          nextStep: NextStep | null;
+          districts: MapDistrict[];
+      }
     | {course: CoursePackage; status: 'error'};
 
 export function CoursePage({course}: {course: CoursePackage}) {
@@ -28,11 +36,13 @@ export function CoursePage({course}: {course: CoursePackage}) {
         void loadNextStepProgress(database)
             .then(progress => {
                 if (!active) return;
+                const step = findNextStep(course, progress);
                 setProgressState({
                     course,
                     status: 'ready',
                     progress: calculateCourseProgress(course, progress.exercises),
-                    nextStep: findNextStep(course, progress),
+                    nextStep: step,
+                    districts: buildCourseMap(course, progress, step),
                 });
             })
             .catch(() => {
@@ -42,6 +52,10 @@ export function CoursePage({course}: {course: CoursePackage}) {
             active = false;
         };
     }, [course, database, progressRevision]);
+
+    const [storyEnabled] = useState(readStoryEnabled);
+    const districts =
+        currentProgressState?.status === 'ready' ? currentProgressState.districts : buildCourseMap(course);
 
     const completion = courseProgress?.percentage ?? null;
 
@@ -59,6 +73,12 @@ export function CoursePage({course}: {course: CoursePackage}) {
             <div className="course-layout">
                 <div className="course-aside">
                     {nextStep && <NextStepCard step={nextStep} />}
+                    {course.outcome && (
+                        <section className="card" aria-labelledby="course-outcome-title">
+                            <h2 id="course-outcome-title">{messages.course.outcomeTitle}</h2>
+                            <p>{course.outcome}</p>
+                        </section>
+                    )}
                     <section className="card" aria-labelledby="course-progress-title">
                         <h2 id="course-progress-title">{messages.course.progressLabel}</h2>
                         {completion !== null && (
@@ -95,47 +115,7 @@ export function CoursePage({course}: {course: CoursePackage}) {
                         )}
                     </section>
                 </div>
-                <div className="course-modules">
-                    {course.modules.map((module, moduleIndex) => (
-                        <section className="card course-module" key={module.id}>
-                            <p className="page-eyebrow">{messages.course.moduleNumber(moduleIndex + 1)}</p>
-                            <h2>{module.title}</h2>
-                            <ol className="row-list">
-                                {module.lessons.map((lesson, lessonIndex) => {
-                                    const completedCount = lesson.exercises.filter(exercise =>
-                                        courseProgress?.completedExerciseIds.has(exercise.id),
-                                    ).length;
-                                    const completed =
-                                        lesson.exercises.length > 0 && completedCount === lesson.exercises.length;
-                                    const updated = lesson.exercises.some(exercise =>
-                                        courseProgress?.updatedExerciseIds.has(exercise.id),
-                                    );
-                                    return (
-                                        <li key={lesson.id}>
-                                            <span
-                                                className={'row-marker' + (completed ? ' done' : '')}
-                                                aria-hidden="true"
-                                            >
-                                                {completed ? <Icon name="check" size={16} /> : lessonIndex + 1}
-                                            </span>
-                                            <a href={lessonPath(course.id, lesson.slug)}>{lesson.title}</a>
-                                            {courseProgress && (
-                                                <span className="row-meta">
-                                                    {messages.course.exerciseCount(
-                                                        completedCount,
-                                                        lesson.exercises.length,
-                                                    )}
-                                                    {updated && ' · ' + messages.course.exercisesUpdated}
-                                                </span>
-                                            )}
-                                            <Icon name="arrow" size={18} />
-                                        </li>
-                                    );
-                                })}
-                            </ol>
-                        </section>
-                    ))}
-                </div>
+                <CourseMap course={course} districts={districts} storyEnabled={storyEnabled} openFirst={progressFailed} />
             </div>
         </Page>
     );

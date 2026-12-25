@@ -2,10 +2,10 @@ import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promis
 import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
+import { csharpCourseDirectories } from './courses.ts';
 import { replaceInputs } from '../../apps/runner/src/test-inputs.ts';
 
 const repoRoot = process.cwd();
-const packageRoot = path.join(repoRoot, 'content', 'courses', 'csharp', 'basic');
 const temporaryRoot = await mkdtemp(path.join(os.tmpdir(), 'rdlearn-cf202-'));
 const entries = [];
 
@@ -30,14 +30,14 @@ async function collectExercises(directory) {
     const fullPath = path.join(directory, entry.name);
     if (entry.isDirectory()) {
       await collectExercises(fullPath);
-    } else if (entry.isFile() && entry.name.startsWith('cs-ex-') && entry.name.endsWith('.json')) {
+    } else if (entry.isFile() && /-ex-\d+\.json$/.test(entry.name) && entry.name.endsWith('.json')) {
       entries.push({ file: fullPath, value: JSON.parse(await readFile(fullPath, 'utf8')) });
     }
   }
 }
 
 try {
-  await collectExercises(packageRoot);
+  for (const directory of csharpCourseDirectories) await collectExercises(path.join(repoRoot, 'content', 'courses', directory));
   entries.sort((a, b) => a.value.id.localeCompare(b.value.id, 'en'));
   const cases = entries.flatMap(({ value }) => value.tests.map((test, index) => ({
     // The first test keeps the exercise id, which verify-wasm looks up in the report.
@@ -46,7 +46,8 @@ try {
     expected: test.expectedStdout,
   })));
   async function verify({ id, source, expected }) {
-    const projectDirectory = path.join(temporaryRoot, id);
+    // Not nested: a project would compile the sources of a directory inside it.
+    const projectDirectory = path.join(temporaryRoot, id.replace('/', '-'));
     const projectFile = path.join(projectDirectory, 'solution.csproj');
     const sourceFile = path.join(projectDirectory, 'Program.cs');
     await mkdir(projectDirectory, { recursive: true });

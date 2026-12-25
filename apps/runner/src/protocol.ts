@@ -3,6 +3,8 @@ import {isReplacement, type Replacement} from './test-inputs.ts';
 
 export const runnerChannel = 'rdlearn-runner-v2';
 
+export type RunnerLanguage = 'csharp' | 'python';
+
 export type ArithmeticTest = {
     name: string;
     left: number;
@@ -13,7 +15,7 @@ export type ConsoleOutputTest = {name: string; expectedStdout: string; replace?:
 export type RunnerTest = ArithmeticTest | ConsoleOutputTest;
 
 type RunnerRequest =
-    | {channel: typeof runnerChannel; type: 'hello'}
+    | {channel: typeof runnerChannel; type: 'hello'; language?: RunnerLanguage}
     | {channel: typeof runnerChannel; type: 'cancel'; id: string}
     | {
           channel: typeof runnerChannel;
@@ -117,7 +119,9 @@ function isRunnerTestResult(value: unknown): boolean {
 export function isRunnerRequest(value: unknown): value is RunnerRequest {
     if (!isRecord(value) || value.channel !== runnerChannel || typeof value.type !== 'string') return false;
 
-    if (value.type === 'hello') return true;
+    if (value.type === 'hello') {
+        return value.language === undefined || value.language === 'csharp' || value.language === 'python';
+    }
     if (value.type === 'cancel') return isNonEmptyString(value.id);
     if (value.type !== 'run' && value.type !== 'check') return false;
     if (!isNonEmptyString(value.id) || typeof value.source !== 'string') return false;

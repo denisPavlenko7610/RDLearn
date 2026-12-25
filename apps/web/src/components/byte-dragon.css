@@ -1,0 +1,320 @@
+/* Byte the dragon: white with red accents in every look. Flat cel shading, so the drawing has no image files. */
+.byte-dragon {
+    --byte-ink: #1c1420;
+    --byte-skin: #f6f4f6;
+    --byte-shade: #c3bccb;
+    --byte-belly: #dcd6e0;
+    --byte-membrane: #d3202f;
+    --byte-membrane-dark: #7f1020;
+    --byte-horn: #a59eae;
+    --byte-iris: #ffb52e;
+    --byte-flame: #ff8a2a;
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    pointer-events: none;
+    user-select: none;
+}
+
+.byte-dragon :is(path, circle) {
+    stroke: var(--byte-ink);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.byte-dragon :is(.byte-line, .byte-line-soft, .byte-bone, .byte-puff, .byte-eye-closed) {
+    fill: none;
+}
+
+.byte-dragon .byte-line-soft {
+    stroke-width: 1.25;
+    opacity: 0.6;
+}
+
+.byte-dragon .byte-bone {
+    stroke: var(--byte-membrane-dark);
+    stroke-width: 4;
+}
+
+.byte-dragon .byte-claw {
+    stroke-width: 1.25;
+}
+
+.byte-dragon .byte-eye-closed {
+    stroke-width: 2.5;
+}
+
+.byte-dragon .byte-puff {
+    stroke: var(--color-text-secondary);
+}
+
+.byte-dragon :is(.byte-shade, .byte-pupil, .byte-flame, .byte-flame-core) {
+    stroke: none;
+}
+
+.byte-shadow {
+    fill: var(--byte-ink);
+    opacity: 0.22;
+}
+
+.byte-skin {
+    fill: var(--byte-skin);
+}
+
+.byte-shade {
+    fill: var(--byte-shade);
+}
+
+.byte-belly {
+    fill: var(--byte-belly);
+}
+
+.byte-membrane,
+.byte-brow,
+.byte-fin {
+    fill: var(--byte-membrane);
+}
+
+.byte-membrane-dark {
+    fill: var(--byte-membrane-dark);
+}
+
+.byte-horn,
+.byte-claw {
+    fill: var(--byte-horn);
+}
+
+.byte-mouth {
+    fill: #3d0713;
+}
+
+.byte-iris-color {
+    fill: var(--byte-iris);
+}
+
+.byte-pupil {
+    fill: var(--byte-ink);
+}
+
+.byte-flame {
+    fill: var(--byte-flame);
+}
+
+.byte-flame-core {
+    fill: #ffe9a8;
+}
+
+/* Joints. */
+.byte-dragon g {
+    transform-box: view-box;
+}
+
+.byte-head {
+    transform-origin: 90px 80px;
+}
+
+.byte-jaw {
+    transform-origin: 78px 70px;
+}
+
+.byte-tail {
+    transform-origin: 126px 164px;
+}
+
+.byte-wing {
+    transform-origin: 108px 112px;
+}
+
+.byte-arm-raised {
+    transform-origin: 82px 132px;
+}
+
+.byte-head,
+.byte-jaw,
+.byte-tail,
+.byte-wing {
+    transition: transform 0.35s ease-out;
+}
+
+/* Poses. Resting is the default one. */
+.byte-dragon:is([data-pose='rest'], [data-pose='joy']) .byte-arm-raised,
+.byte-dragon:is([data-pose='hint'], [data-pose='support']) .byte-arm-rest,
+.byte-dragon:not([data-pose='joy']) .byte-breath,
+.byte-eye-closed,
+.byte-puff {
+    display: none;
+}
+
+.byte-dragon[data-pose='rest'] .byte-wing-front {
+    transform: rotate(12deg) scale(0.88);
+}
+
+.byte-dragon[data-pose='rest'] .byte-wing-back {
+    transform: rotate(12deg) scale(0.86);
+}
+
+/* The dragon offers a small light. */
+.byte-dragon[data-pose='hint'] .byte-head {
+    transform: translateY(-3px) rotate(5deg);
+}
+
+.byte-dragon[data-pose='hint'] .byte-wing {
+    transform: rotate(6deg) scale(0.92);
+}
+
+/* Head up, wings open, a breath of fire: pride without confetti. */
+.byte-dragon[data-pose='joy'] .byte-head {
+    transform: translateY(-3px) rotate(14deg);
+}
+
+.byte-dragon[data-pose='joy'] .byte-jaw {
+    transform: rotate(-16deg);
+}
+
+.byte-dragon[data-pose='joy'] .byte-wing-front {
+    transform: rotate(-10deg) scale(1.06);
+}
+
+.byte-dragon[data-pose='joy'] .byte-wing-back {
+    transform: rotate(-14deg) scale(1.06);
+}
+
+.byte-dragon[data-pose='joy'] .byte-tail {
+    transform: rotate(-8deg);
+}
+
+/* Head down, wings folded, the light stays near: calm company without pity. */
+.byte-dragon[data-pose='support'] .byte-head {
+    transform: translateY(4px) rotate(-6deg);
+}
+
+.byte-dragon[data-pose='support'] .byte-arm-raised {
+    transform: rotate(-10deg);
+}
+
+.byte-dragon[data-pose='support'] .byte-wing {
+    transform: rotate(20deg) scale(0.78);
+}
+
+/* A raised brow keeps the strict face friendly after a result. */
+.byte-dragon:not([data-pose='rest']) .byte-brow {
+    transform: translateY(-3px) rotate(9deg);
+    transform-box: view-box;
+    transform-origin: 69px 45px;
+}
+
+/* Rare actions at rest. The attribute appears only while motion is allowed and the tab is visible. */
+.byte-dragon:is([data-action='blink'], [data-action='yawn'], [data-action='stretch']) {
+    & .byte-eye-open {
+        display: none;
+    }
+
+    & .byte-eye-closed {
+        display: inline;
+    }
+}
+
+.byte-dragon[data-action='look'] {
+    & .byte-iris {
+        animation: byte-look 2.6s ease-in-out;
+    }
+
+    & .byte-head {
+        animation: byte-tilt 2.6s ease-in-out;
+    }
+}
+
+.byte-dragon[data-action='tail'] .byte-tail {
+    animation: byte-tail 0.9s ease-in-out 2;
+}
+
+.byte-dragon[data-action='yawn'] {
+    & .byte-jaw {
+        animation: byte-yawn 2.4s ease-in-out;
+    }
+
+    & .byte-head {
+        animation: byte-tilt 2.4s ease-in-out;
+    }
+}
+
+.byte-dragon[data-action='stretch'] {
+    & .byte-wing-front {
+        animation: byte-stretch-front 2.2s ease-in-out;
+    }
+
+    & .byte-wing-back {
+        animation: byte-stretch-back 2.2s ease-in-out;
+    }
+}
+
+.byte-dragon[data-action='puff'] .byte-puff {
+    display: inline;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: byte-puff 2.6s ease-out both;
+}
+
+@keyframes byte-look {
+    20%,
+    45% {
+        transform: translateX(-4px);
+    }
+
+    60%,
+    85% {
+        transform: translateX(4px);
+    }
+}
+
+@keyframes byte-tilt {
+    35%,
+    70% {
+        transform: rotate(6deg);
+    }
+}
+
+@keyframes byte-tail {
+    50% {
+        transform: rotate(-12deg);
+    }
+}
+
+@keyframes byte-yawn {
+    35%,
+    70% {
+        transform: rotate(-18deg);
+    }
+}
+
+@keyframes byte-stretch-front {
+    35%,
+    65% {
+        transform: rotate(-6deg) scale(1.02);
+    }
+}
+
+@keyframes byte-stretch-back {
+    35%,
+    65% {
+        transform: rotate(-10deg) scale(1.02);
+    }
+}
+
+@keyframes byte-puff {
+    from {
+        opacity: 0;
+        transform: scale(0.3);
+    }
+
+    25% {
+        opacity: 0.9;
+    }
+
+    to {
+        opacity: 0;
+        transform: translate(-8px, -44px) scale(1.7);
+    }
+}

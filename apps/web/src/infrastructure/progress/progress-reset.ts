@@ -18,6 +18,7 @@ export async function resetProgress(
         database.settings,
         database.achievementEvents,
         database.metadata,
+        database.questionReviews,
     ];
 
     await database.transaction('rw', tables, async () => {

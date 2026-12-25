@@ -1,5 +1,7 @@
 import {useCallback, useState} from 'react';
 import {takePauseOffer} from './learning/study-pause';
+import {getStoryAfter} from './learning/story-after';
+import {readStoryEnabled} from './learning/story-mode';
 import {useProgressDatabase} from './progress-provider';
 import {useTheme} from './use-theme';
 import type {PreviewExercise} from './learning/preview-content';
@@ -14,6 +16,7 @@ import {Button} from './components/ui';
 import {useLazyRunner} from './practice/hooks/useLazyRunner';
 import {useDraft} from './practice/hooks/useDraft';
 import {useExerciseProgress} from './practice/hooks/useExerciseProgress';
+import {BookmarkToggle} from './learning/BookmarkToggle';
 import {useNextStep} from './learning/useNextStep';
 import {useOpenSnippets} from './learning/useOpenSnippets';
 import {usePanel} from './practice/hooks/usePanel';
@@ -44,6 +47,7 @@ const companionEvents: Partial<Record<RunnerResult['status'], CompanionEvent>> =
 function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHref?: string}) {
     const draftExerciseId = exercise?.id ?? 'prototype-csharp-add';
     const revision = exercise?.revision ?? 1;
+    const language = exercise?.language === 'python' ? 'python' : 'csharp';
     const initialCode = exercise?.starterCode ?? playgroundStarterCode;
 
     const progressDatabase = useProgressDatabase();
@@ -126,6 +130,7 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
     );
 
     const runner = useLazyRunner({
+        language,
         onResult: handleRunnerResult,
         getSource: () => draft.source,
         getStdin: () => stdin,
@@ -168,15 +173,19 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
                 status={
                     <span
                         className={'runtime-status' + (runner.ready ? ' online' : '')}
-                        title={runner.isolated ? messages.practice.isolatedRuntime : messages.practice.standardRuntime}
+                        title={
+                            runner.isolated
+                                ? messages.practice.isolatedRuntime(language)
+                                : messages.practice.standardRuntime(language)
+                        }
                     >
                         {!runner.requested
-                            ? messages.practice.runnerIdle
+                            ? messages.practice.runnerIdle(language)
                             : runner.ready
-                              ? messages.practice.runnerReady
+                              ? messages.practice.runnerReady(language)
                               : runner.startupFailed
                                 ? messages.practice.startupError
-                                : messages.practice.loadingDotnet}
+                                : messages.practice.loadingRuntime(language)}
                     </span>
                 }
             >
@@ -230,6 +239,7 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
                     )}
                     <EditorPanel
                         source={draft.source}
+                        language={exercise?.language}
                         stdin={stdin}
                         theme={theme}
                         saveStatus={draft.saveStatus}
@@ -246,10 +256,12 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
                         onStop={runner.stop}
                         onReset={handleReset}
                         initialCode={initialCode}
+                        menu={exercise && <BookmarkToggle targetType="exercise" targetId={exercise.id} />}
                     />
                 </section>
 
                 <ResultPanel
+                    language={language}
                     result={result}
                     busy={runner.busy}
                     ready={runner.ready}
@@ -262,6 +274,8 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
                     panel={panel}
                     next={next}
                     awarded={awarded}
+                    storyAfter={getStoryAfter(exercise?.lesson.after, awarded, readStoryEnabled())}
+                    solution={exercise?.solution}
                     offerPause={pauseId !== undefined && pauseId === result?.id}
                 />
 
@@ -275,7 +289,7 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
                 <iframe
                     ref={runner.attachFrame}
                     className="runner-frame"
-                    title={messages.practice.frameTitle}
+                    title={messages.practice.frameTitle(language)}
                     src={runner.runnerOrigin}
                     onLoad={runner.connectRunner}
                 />

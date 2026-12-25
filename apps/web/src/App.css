@@ -129,16 +129,66 @@ h2 {
     font: 13px var(--font-mono);
 }
 
-.solution-toggle {
-    margin-top: 12px;
-}
-
 .bookmark-control {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 8px;
     margin-top: 12px;
+}
+
+/* The text flows around the dragon, so it takes no height of its own. */
+.exercise-card .byte-dragon {
+    width: 92px;
+    float: right;
+    margin: 0 0 6px 12px;
+}
+
+.task-purpose {
+    margin: 0 0 12px;
+    color: var(--color-text-description);
+    font-size: 14px;
+    line-height: 1.55;
+}
+
+.task-purpose strong {
+    display: block;
+    color: var(--color-text-link);
+    font-size: 13px;
+}
+
+.task-help {
+    clear: both;
+    margin-top: 16px;
+    border-top: 1px solid var(--color-divider);
+    padding-top: 14px;
+}
+
+.task-help h3 {
+    margin: 0;
+    font-size: 14px;
+}
+
+.task-help > p {
+    margin: 4px 0 10px;
+    color: var(--color-text-description);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.task-help ol {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.task-help li p {
+    margin: 0 0 8px;
+}
+
+.task-help-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
 }
 
 .bookmark-control [role='alert'] {
@@ -230,8 +280,8 @@ h2 {
 }
 
 .editor-header {
-    height: 46px;
-    flex: 0 0 46px;
+    min-height: 46px;
+    flex: 0 0 auto;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -334,7 +384,7 @@ h2 {
 }
 
 .editor-footer {
-    height: 30px;
+    min-height: 30px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -356,14 +406,45 @@ kbd {
 .action-row {
     min-height: 51px;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 8px;
     border-top: 1px solid var(--color-border-action);
-    padding: 0 12px;
+    padding: 5px 12px;
 }
 
-.action-spacer {
-    flex: 1;
+.more-menu {
+    position: relative;
+    margin-left: auto;
+}
+
+/* Opens upwards: the editor panel clips everything below its edge. */
+.more-menu-panel {
+    position: absolute;
+    z-index: 5;
+    right: 0;
+    bottom: calc(100% + 8px);
+    width: max-content;
+    max-width: 280px;
+    display: grid;
+    gap: 8px;
+    border: 1px solid var(--color-border-panel);
+    border-radius: var(--radius-md);
+    padding: 10px;
+    background: var(--color-surface-raised);
+    box-shadow: 0 10px 26px var(--color-panel-shadow);
+}
+
+.more-menu-panel[hidden] {
+    display: none;
+}
+
+.more-menu-panel .bookmark-control {
+    margin: 0;
+}
+
+.more-menu-panel button {
+    width: 100%;
 }
 
 .button-secondary,
@@ -415,7 +496,7 @@ kbd {
 }
 
 .output-header {
-    height: 41px;
+    min-height: 41px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -453,6 +534,28 @@ kbd {
     background: var(--color-background-success);
 }
 
+.output-panel {
+    scroll-margin-block: 16px;
+}
+
+.output-intro {
+    padding: 12px 16px;
+    color: var(--color-text-description);
+    font-size: 14px;
+    line-height: 1.55;
+}
+
+.output-intro p {
+    margin: 0;
+}
+
+.output-intro ul {
+    display: grid;
+    gap: 4px;
+    margin: 6px 0 0;
+    padding-left: 20px;
+}
+
 .output-empty {
     min-height: 67px;
     display: flex;
@@ -461,11 +564,6 @@ kbd {
     padding: 0 16px;
     color: var(--color-text-output-empty);
     font: 13px var(--font-mono);
-}
-
-.prompt {
-    color: var(--color-prompt);
-    font-size: 14px;
 }
 
 .spinner {
@@ -552,14 +650,56 @@ kbd {
     overflow-wrap: anywhere;
 }
 
+.story-after {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+    margin-block: var(--space-3);
+}
+
+.story-after .character-art {
+    width: 4.5rem;
+    height: auto;
+}
+
+.story-after p {
+    margin: 0;
+}
+
 .task-passed {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
+    gap: 4px 16px;
     margin-bottom: 10px;
     color: var(--color-success);
+}
+
+.compare-solution {
+    margin: 10px 0 14px;
+    font-size: 14px;
+}
+
+.compare-solution summary {
+    width: fit-content;
+    color: var(--color-text-link);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.compare-solution p {
+    margin: 8px 0;
+    color: var(--color-text-description);
+}
+
+.compare-solution pre {
+    margin: 0;
+    border-radius: var(--radius-sm);
+    padding: 8px 12px;
+    color: var(--color-text-editor);
+    background: var(--color-background-editor);
+    font: 13px/1.6 var(--font-mono);
+    overflow-x: auto;
 }
 
 .pause-offer {
@@ -595,15 +735,6 @@ kbd {
     background: var(--color-background-editor);
     font: 13px/1.6 var(--font-mono);
     overflow-x: auto;
-}
-
-.task-hints ol {
-    margin: 0;
-    padding-left: 20px;
-}
-
-.task-hints li p {
-    margin: 0 0 8px;
 }
 
 .stdin-panel > summary {
@@ -642,9 +773,18 @@ kbd {
     .exercise-card {
         padding: 16px 14px 13px;
     }
+
+    .exercise-card .byte-dragon {
+        width: 72px;
+    }
 }
 
 @media (max-width: 780px) {
+    /* The bottom bar with the companion covers the end of the screen. */
+    .output-panel {
+        scroll-margin-bottom: 10rem;
+    }
+
     .editor-wrap {
         min-height: 210px;
     }
@@ -678,11 +818,6 @@ kbd {
         font-size: 12px;
     }
 
-    .action-row {
-        gap: 6px;
-        padding: 0 8px;
-    }
-
     .button-secondary,
     .button-primary,
     .button-stop {
@@ -698,12 +833,12 @@ kbd {
 
 @media (max-width: 480px) {
     .action-row {
-        flex-wrap: wrap;
+        gap: 6px;
         padding: 8px;
     }
 
-    .action-spacer {
-        display: none;
+    .action-row > .button-primary {
+        flex-basis: 100%;
     }
 
     .button-secondary,

@@ -1,4 +1,4 @@
-import {lazy, Suspense, useRef} from 'react';
+import {lazy, Suspense, useRef, type ReactNode} from 'react';
 import type {CodeEditorHandle} from '../../components/CodeEditor';
 import {Button} from '../../components/ui';
 import {messages, currentLocale} from '../../locales/index.ts';
@@ -6,9 +6,10 @@ import {readEditorFontSize} from '../../learning/editor-font-size';
 import {maxEditorSourceLength} from '../../learning/editor-limits';
 import {maxStdinLength} from '../../learning/runner-input';
 import type {DiagnosticPosition} from '../../learning/editor-navigation';
-import type {CodeSnippet} from '../../learning/preview-content';
+import type {CodeSnippet, ExerciseLanguage} from '../../learning/preview-content';
 import type {SaveStatus} from '../hooks/useDraft';
 import {confirmSourceReset} from '../../learning/source-reset';
+import {MoreMenu} from './MoreMenu';
 import {SnippetBar} from './SnippetBar';
 
 const CodeEditor = lazy(() => import('../../components/CodeEditor'));
@@ -18,6 +19,8 @@ export interface EditorPanelProps {
     stdin: string;
     theme: 'dark' | 'light';
     saveStatus: SaveStatus;
+    /** Picks the highlighting and the file name. */
+    language?: ExerciseLanguage;
     snippets: readonly CodeSnippet[];
     draftLoaded: boolean;
     busy: boolean;
@@ -33,6 +36,8 @@ export interface EditorPanelProps {
     onStop: () => void;
     onReset: () => void;
     initialCode: string;
+    /** Rare actions shown in the menu under the reset. */
+    menu?: ReactNode;
 }
 
 export function EditorPanel({
@@ -40,6 +45,7 @@ export function EditorPanel({
     stdin,
     theme,
     saveStatus,
+    language = 'csharp',
     snippets,
     draftLoaded,
     busy,
@@ -53,9 +59,12 @@ export function EditorPanel({
     onStop,
     onReset,
     initialCode,
+    menu,
 }: EditorPanelProps) {
     const editorFontSize = readEditorFontSize();
     const editorRef = useRef<CodeEditorHandle>(null);
+
+    const python = language === 'python';
 
     const handleReset = () => {
         if (confirmSourceReset(source, initialCode, message => window.confirm(message))) {
@@ -67,11 +76,11 @@ export function EditorPanel({
         <div className="editor-panel panel" onFocus={onEngage}>
             <div className="editor-header">
                 <div className="editor-tabs">
-                    <span className="file-icon">C#</span>
-                    <strong>Solution.cs</strong>
+                    <span className="file-icon">{python ? 'Py' : 'C#'}</span>
+                    <strong>{python ? 'solution.py' : 'Solution.cs'}</strong>
                     <span className={`unsaved-dot ${saveStatus === 'saved' ? 'saved' : ''}`} />
                 </div>
-                <span className="editor-status">C# · .NET 10</span>
+                <span className="editor-status">{python ? 'Python' : 'C# · .NET 10'}</span>
             </div>
             <Suspense
                 fallback={
@@ -90,6 +99,7 @@ export function EditorPanel({
                 <div className="editor-wrap">
                     <CodeEditor
                         ref={editorRef}
+                        language={python ? 'python' : 'csharp'}
                         value={source}
                         theme={theme}
                         fontSize={editorFontSize}
@@ -103,7 +113,7 @@ export function EditorPanel({
             <details className="stdin-panel" open={!onCheck}>
                 <summary>{messages.practice.standardInput}</summary>
                 <div className="stdin-panel-header">
-                    <label htmlFor="runner-stdin">{messages.practice.stdinLabel}</label>
+                    <label htmlFor="runner-stdin">{messages.practice.stdinLabel(python ? 'python' : 'csharp')}</label>
                     <span>
                         {stdin.length.toLocaleString(currentLocale)} / {maxStdinLength.toLocaleString(currentLocale)}
                     </span>
@@ -114,7 +124,7 @@ export function EditorPanel({
                     value={stdin}
                     maxLength={maxStdinLength}
                     disabled={!draftLoaded || busy}
-                    placeholder={messages.practice.stdinPlaceholder}
+                    placeholder={messages.practice.stdinPlaceholder(python ? 'python' : 'csharp')}
                     onChange={event => onStdinChange(event.currentTarget.value)}
                 />
             </details>
@@ -138,16 +148,17 @@ export function EditorPanel({
                 </span>
             </div>
             <div className="action-row">
-                <Button onClick={handleReset} disabled={busy || !draftLoaded}>
-                    {messages.practice.reset}
-                </Button>
-                <div className="action-spacer" />
                 {busy ? (
                     <Button variant="stop" onClick={onStop}>
                         <span>■</span> {messages.practice.stop}
                     </Button>
                 ) : (
                     <>
+                        {onCheck && (
+                            <Button variant="primary" onClick={onCheck} disabled={!runnerAvailable || !draftLoaded}>
+                                <span>✓</span> {messages.practice.check}
+                            </Button>
+                        )}
                         <Button
                             variant={onCheck ? undefined : 'primary'}
                             onClick={onRun}
@@ -155,13 +166,14 @@ export function EditorPanel({
                         >
                             <span>▶</span> {messages.practice.run}
                         </Button>
-                        {onCheck && (
-                            <Button variant="primary" onClick={onCheck} disabled={!runnerAvailable || !draftLoaded}>
-                                <span>✓</span> {messages.practice.check}
-                            </Button>
-                        )}
                     </>
                 )}
+                <MoreMenu>
+                    <Button onClick={handleReset} disabled={busy || !draftLoaded}>
+                        {messages.practice.reset}
+                    </Button>
+                    {menu}
+                </MoreMenu>
             </div>
         </div>
     );

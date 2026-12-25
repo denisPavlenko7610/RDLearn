@@ -7,11 +7,11 @@ RUN npm ci
 
 COPY apps/web/ apps/web/
 COPY NOTICE ./
-COPY content/courses/csharp/basic/ content/courses/csharp/basic/
+COPY content/courses/ content/courses/
 COPY content/tracks/ content/tracks/
 COPY content/articles/ content/articles/
 COPY content/schemas/ content/schemas/
-COPY tools/content/*.mjs tools/content/preview-manifest.ts tools/content/
+COPY tools/content/*.mjs tools/content/preview-manifest.ts tools/content/courses.ts tools/content/
 COPY tools/deployment/ tools/deployment/
 ARG VITE_RUNNER_ORIGIN
 RUN test -n "$VITE_RUNNER_ORIGIN" && npm run build --workspace apps/web

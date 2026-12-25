@@ -1,4 +1,5 @@
 import type {Draft, ExerciseProgress, LessonProgress, ProgressDatabase} from '../infrastructure/progress/database';
+import {messages} from '../locales/index.ts';
 import {exerciseState} from './course-progress.ts';
 import {exercisePath, lessonPath, type CoursePackage, type PreviewExerciseLink} from './preview-content.ts';
 
@@ -12,13 +13,14 @@ export type NextStepReason =
     | 'first-lesson'
     | 'unfinished-exercise'
     | 'next-exercise'
+    | 'review'
     | 'next-lesson'
     | 'next-module'
     | 'skipped-lesson'
     | 'course-complete';
 
 export interface NextStep {
-    kind: 'exercise' | 'lesson' | 'course';
+    kind: 'exercise' | 'review' | 'lesson' | 'course';
     href: string;
     title: string;
     /** Key of the explanation in messages.nextStep.reasons. */
@@ -28,6 +30,7 @@ export interface NextStep {
 
 type CourseLesson = CoursePackage['modules'][number]['lessons'][number];
 
+const reviewMinutes = 2;
 const exerciseMinutes: Record<PreviewExerciseLink['difficulty'], number> = {easy: 4, medium: 7, hard: 12};
 
 export async function loadNextStepProgress(database: ProgressDatabase): Promise<NextStepProgress> {
@@ -39,8 +42,11 @@ export async function loadNextStepProgress(database: ProgressDatabase): Promise<
     return {lessons, exercises, drafts};
 }
 
-/** The only answer to "what now?": pages must not choose a next step themselves. */
-export function findNextStep(course: CoursePackage, progress: NextStepProgress): NextStep | null {
+/**
+ * The only answer to "what now?": pages must not choose a next step themselves.
+ * `reviewReady` is for a learner who has just arrived; a review never interrupts started work.
+ */
+export function findNextStep(course: CoursePackage, progress: NextStepProgress, reviewReady = false): NextStep | null {
     const lessons = course.modules.flatMap(module => module.lessons);
     if (lessons.length === 0) return null;
 
@@ -82,6 +88,15 @@ export function findNextStep(course: CoursePackage, progress: NextStepProgress):
     if (nextExercise) return exerciseStep(nextExercise, 'next-exercise');
     const startedElsewhere = findStarted(lessons);
     if (startedElsewhere) return exerciseStep(startedElsewhere, 'unfinished-exercise');
+    if (reviewReady) {
+        return {
+            kind: 'review',
+            href: '/review',
+            title: messages.review.title,
+            reason: 'review',
+            minutes: reviewMinutes,
+        };
+    }
 
     const following = lessons.slice(lessons.indexOf(current) + 1).find(lesson => !isDone(lesson));
     if (following) {
@@ -94,6 +109,14 @@ export function findNextStep(course: CoursePackage, progress: NextStepProgress):
     return {kind: 'course', href: '/learn/' + course.id, title: course.title, reason: 'course-complete'};
 }
 
+/** Whether the step is the lesson itself or one of its exercises. */
+export function lessonHoldsStep(course: Pick<CoursePackage, 'id'>, lesson: CourseLesson, step: NextStep): boolean {
+    return (
+        lessonPath(course.id, lesson.slug) === step.href ||
+        lesson.exercises.some(exercise => exercisePath(exercise) === step.href)
+    );
+}
+
 export interface StepModule {
     title: string;
     lessons: {id: string; title: string; href: string; done: boolean; current: boolean}[];
@@ -101,9 +124,7 @@ export interface StepModule {
 
 /** The module that holds the next step, for the map under it. */
 export function findStepModule(course: CoursePackage, step: NextStep, progress: NextStepProgress): StepModule | null {
-    const holdsStep = (lesson: CourseLesson) =>
-        lessonPath(course.id, lesson.slug) === step.href ||
-        lesson.exercises.some(exercise => exercisePath(exercise) === step.href);
+    const holdsStep = (lesson: CourseLesson) => lessonHoldsStep(course, lesson, step);
     const module = course.modules.find(({lessons}) => lessons.some(holdsStep));
     if (!module) return null;
 

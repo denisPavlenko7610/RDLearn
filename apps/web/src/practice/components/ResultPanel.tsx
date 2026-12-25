@@ -1,12 +1,16 @@
+import {useEffect, useRef} from 'react';
 import {ProgramError} from '../../components/ProgramError';
 import {Button} from '../../components/ui';
 import {PauseOffer} from './PauseOffer';
+import {StoryAfter} from './StoryAfter';
 import {messages} from '../../locales/index.ts';
 import type {NextStep} from '../../learning/next-step';
-import type {RunnerResult, RunnerDiagnostic} from '../../learning/language-runner';
+import type {StoryLine} from '../../learning/preview-content';
+import type {RunnerLanguage, RunnerResult, RunnerDiagnostic} from '../../learning/language-runner';
 import type {CheckAward} from '../../learning/lesson-progress';
 
 export interface ResultPanelProps {
+    language?: RunnerLanguage;
     result: RunnerResult | null;
     busy: boolean;
     ready: boolean;
@@ -21,11 +25,16 @@ export interface ResultPanelProps {
     panel: 'task' | 'code' | 'result';
     next?: Pick<NextStep, 'kind' | 'href' | 'title'>;
     awarded?: CheckAward;
+    /** The story line of the lesson that this very check has completed. */
+    storyAfter?: StoryLine;
     /** Set for the one passed check after which a break is offered. */
     offerPause?: boolean;
+    /** The author's solution, shown for comparison only after the learner's own one has passed. */
+    solution?: string;
 }
 
 export function ResultPanel({
+    language = 'csharp',
     result,
     busy,
     ready,
@@ -38,48 +47,71 @@ export function ResultPanel({
     panel,
     next,
     awarded,
+    storyAfter,
     offerPause = false,
+    solution,
 }: ResultPanelProps) {
+    const section = useRef<HTMLElement>(null);
+
+    // The pressed button is replaced while the code runs, so the focus would be lost and Tab would start from the top.
+    useEffect(() => {
+        const output = section.current;
+        if (!result || !output) return;
+        if (!document.activeElement || document.activeElement === document.body) output.focus({preventScroll: true});
+        output.scrollIntoView({block: 'nearest'});
+    }, [result]);
+
     const failedInput = result?.tests.find(test => !test.passed)?.input;
 
     return (
-        <section id="practice-output" className="output-panel panel" data-panel={panel} aria-live="polite">
+        <section
+            ref={section}
+            id="practice-output"
+            className="output-panel panel"
+            data-panel={panel}
+            aria-label={messages.practice.result}
+            aria-live="polite"
+            tabIndex={-1}
+        >
             <div className="output-header">
                 <div>
                     <span className="terminal-icon">›_</span>
                     <strong>{messages.practice.result}</strong>
                 </div>
-                <span
-                    className={`result-state ${result?.status === 'passed' || result?.status === 'success' ? 'success' : ''}`}
-                >
-                    {busy
-                        ? messages.practice.running
-                        : result
-                          ? messages.practice.resultStatuses[result.status]
-                          : messages.practice.waiting}
-                </span>
+                {(busy || result) && (
+                    <span
+                        className={`result-state ${result?.status === 'passed' || result?.status === 'success' ? 'success' : ''}`}
+                    >
+                        {busy ? messages.practice.running : result && messages.practice.resultStatuses[result.status]}
+                    </span>
+                )}
             </div>
             {requested && !ready && (
                 <div className="output-empty">
                     {startupFailed ? (
                         <>
-                            {messages.practice.runnerLoadError}
+                            {messages.practice.runnerLoadError(language)}
                             <Button onClick={onConnectRunner}>{messages.practice.retryRunner}</Button>
                         </>
                     ) : (
-                        messages.practice.runnerLoading
+                        messages.practice.runnerLoading(language)
                     )}
                 </div>
             )}
-            {(ready || !requested) && !result && !busy && (
-                <div className="output-empty">
-                    <span className="prompt">›</span>{' '}
-                    {canCheck ? messages.practice.runOrCheckPrompt : messages.practice.runPrompt}
+            {!result && !busy && !startupFailed && (
+                <div className="output-intro">
+                    <p>{messages.practice.beforeFirstRun.intro}</p>
+                    <ul>
+                        {canCheck && <li>{messages.practice.beforeFirstRun.check}</li>}
+                        <li>{messages.practice.beforeFirstRun.run}</li>
+                        <li>{messages.practice.beforeFirstRun.errors(language)}</li>
+                    </ul>
                 </div>
             )}
             {busy && ready && (
                 <div className="output-empty">
-                    <span className="spinner" /> {messages.practice.compiling}
+                    <span className="spinner" />{' '}
+                    {language === 'python' ? messages.practice.running : messages.practice.compiling}
                 </div>
             )}
             {result && (
@@ -92,14 +124,8 @@ export function ResultPanel({
                                     {messages.practice.awarded(awarded.exercise, awarded.lesson, awarded.module)}
                                 </span>
                             )}
-                            {next && !offerPause && (
-                                <a className="button-primary" href={next.href}>
-                                    {messages.practice.nextStep[next.kind](next.title)}
-                                </a>
-                            )}
                         </div>
                     )}
-                    {result.status === 'passed' && offerPause && !busy && <PauseOffer key={result.id} next={next} />}
                     {result.status === 'failed-tests' && (
                         <p>
                             {failedInput === undefined
@@ -114,7 +140,10 @@ export function ResultPanel({
                         </>
                     )}
                     {result.tests.every(test => test.passed) && result.stdout && (
-                        <pre className="stdout">{result.stdout}</pre>
+                        <>
+                            <h3 className="case-kind">{messages.practice.programOutput}</h3>
+                            <pre className="stdout">{result.stdout}</pre>
+                        </>
                     )}
                     {result.diagnostics.map((diagnostic, i) => (
                         <button
@@ -165,9 +194,24 @@ export function ResultPanel({
                         <p>{messages.practice.additionalNotRun}</p>
                     )}
                     <ProgramError result={result} />
+                    {result.status === 'passed' && solution && (
+                        <details key={result.id} className="compare-solution">
+                            <summary>{messages.practice.compareSolution}</summary>
+                            <p>{messages.practice.compareSolutionNote}</p>
+                            <pre>
+                                <code>{solution}</code>
+                            </pre>
+                        </details>
+                    )}
+                    {result.status === 'passed' && storyAfter && <StoryAfter line={storyAfter} />}
+                    {result.status === 'passed' && next && !offerPause && (
+                        <a className="button-primary result-next" href={next.href}>
+                            {messages.practice.nextStep[next.kind](next.title)}
+                        </a>
+                    )}
+                    {result.status === 'passed' && offerPause && !busy && <PauseOffer key={result.id} next={next} />}
                     <div className="duration">
-                        {result.durationMs} {messages.practice.milliseconds} ·{' '}
-                        {messages.practice.resultStatuses[result.status]}
+                        {result.durationMs} {messages.practice.milliseconds}
                     </div>
                 </div>
             )}

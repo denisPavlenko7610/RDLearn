@@ -1,6 +1,7 @@
 import {useEffect, useState} from 'react';
 import {useCloudAccount, useProgressRevision} from '../cloud-provider';
 import {useProgressDatabase} from '../progress-provider';
+import {ByteDragon} from '../components/ByteDragon';
 import {CharacterArt} from '../components/CharacterArt';
 import {Icon} from '../components/Icon';
 import {Page} from '../components/Page';
@@ -16,6 +17,7 @@ import {
     type NextStep,
     type StepModule,
 } from './next-step';
+import {findDueQuestions, hasJustArrived} from './review';
 import {findReturnVisit, type ReturnVisit} from './return-visit';
 import {WelcomeBack} from './WelcomeBack';
 import type {CoursePreview} from './preview-content';
@@ -27,6 +29,8 @@ type ContinueState =
     | {
           status: 'ready';
           destination: NextStep | null;
+          /** Where to go instead of the review. */
+          afterReview: NextStep | null;
           module: StepModule | null;
           introduce: boolean;
           visit: ReturnVisit | null;
@@ -35,7 +39,9 @@ type ContinueState =
 
 function getActionLabel({reason}: NextStep): string {
     if (reason === 'first-lesson') return messages.home.start;
-    return reason === 'course-complete' ? messages.nextStep.actions[reason] : messages.home.continue;
+    return reason === 'course-complete' || reason === 'review'
+        ? messages.nextStep.actions[reason]
+        : messages.home.continue;
 }
 
 export function HomePage({courses}: {courses: CoursePreview[]}) {
@@ -54,15 +60,23 @@ export function HomePage({courses}: {courses: CoursePreview[]}) {
             loadNextStepProgress(database),
             new StartRepository(database).read(),
             database.exerciseAttempts.toArray(),
+            database.questionReviews.toArray(),
         ])
-            .then(([coursePackages, progress, start, attempts]) => {
+            .then(([coursePackages, progress, start, attempts, reviews]) => {
                 if (!active) return;
                 const course = findActiveCourse(coursePackages, progress);
+                const now = Date.now();
                 const step = course ? findNextStep(course, progress) : null;
+                const reviewReady =
+                    course !== undefined &&
+                    hasJustArrived(progress, now) &&
+                    findDueQuestions(course, progress.lessons, reviews, now).length > 0;
+                const destination = course && reviewReady ? findNextStep(course, progress, true) : step;
+                const afterReview = destination?.kind === 'review' ? step : null;
                 const module = course && step ? findStepModule(course, step, progress) : null;
                 const introduce = step?.reason === 'first-lesson' && !start.done;
-                const visit = findReturnVisit(coursePackages, progress, attempts, Date.now());
-                setContinueState({status: 'ready', destination: step, module, introduce, visit});
+                const visit = findReturnVisit(coursePackages, progress, attempts, now);
+                setContinueState({status: 'ready', destination, afterReview, module, introduce, visit});
             })
             .catch(() => {
                 if (active) setContinueState({status: 'error'});
@@ -74,6 +88,7 @@ export function HomePage({courses}: {courses: CoursePreview[]}) {
     }, [courses, database, progressRevision]);
 
     const destination = continueState.status === 'ready' ? continueState.destination : null;
+    const afterReview = continueState.status === 'ready' ? continueState.afterReview : null;
     const module = continueState.status === 'ready' ? continueState.module : null;
     const introduce = continueState.status === 'ready' && continueState.introduce;
 
@@ -93,7 +108,14 @@ export function HomePage({courses}: {courses: CoursePreview[]}) {
             }
             if (signedIn) await cloud.account.deleteCopy();
             await resetProgress(database, () => true);
-            setContinueState({status: 'ready', destination: null, module: null, introduce: false, visit: null});
+            setContinueState({
+                status: 'ready',
+                destination: null,
+                afterReview: null,
+                module: null,
+                introduce: false,
+                visit: null,
+            });
             setResetState('done');
         } catch {
             setResetState('error');
@@ -116,10 +138,17 @@ export function HomePage({courses}: {courses: CoursePreview[]}) {
                             {destination.minutes !== undefined && (
                                 <p className="home-minutes">{messages.nextStep.minutes(destination.minutes)}</p>
                             )}
-                            <a className="button-primary button-large" href={introduce ? '/start' : destination.href}>
-                                {getActionLabel(destination)}
-                                <Icon name="arrow" size={18} />
-                            </a>
+                            <div className="home-hero-action">
+                                <a
+                                    className="button-primary button-large"
+                                    href={introduce ? '/start' : destination.href}
+                                >
+                                    {getActionLabel(destination)}
+                                    <Icon name="arrow" size={18} />
+                                </a>
+                                <ByteDragon />
+                            </div>
+                            {afterReview && <a href={afterReview.href}>{messages.review.skipTo(afterReview.title)}</a>}
                         </>
                     ) : continueState.status === 'loading' ? (
                         <h1 id="home-title" role="status">
@@ -133,16 +162,19 @@ export function HomePage({courses}: {courses: CoursePreview[]}) {
                                     ? messages.home.restoreLessonError
                                     : messages.home.chooseCoursePrompt}
                             </p>
-                            <a className="button-primary button-large" href="/learn">
-                                {messages.home.chooseCourse}
-                            </a>
+                            <div className="home-hero-action">
+                                <a className="button-primary button-large" href="/learn">
+                                    {messages.home.chooseCourse}
+                                </a>
+                                <ByteDragon />
+                            </div>
                         </>
                     )}
                 </div>
                 <CharacterArt name="mira" mood="happy" />
             </section>
 
-            {visit && <WelcomeBack visit={visit} />}
+            {visit && <WelcomeBack visit={visit} withQuestion={afterReview === null} />}
 
             {module && (
                 <section aria-labelledby="home-module-title">

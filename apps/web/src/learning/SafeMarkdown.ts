@@ -17,7 +17,7 @@ export function SafeMarkdown({children, components, sections = false}: SafeMarkd
             skipHtml: true,
             urlTransform: defaultUrlTransform,
             rehypePlugins: [
-                [rehypeHighlight, {plainText: ['text', 'quiz']}],
+                [rehypeHighlight, {plainText: ['text', 'quiz', 'predict', 'order', 'fill', 'bug', 'pairs', 'talk']}],
                 rehypeHeadingAnchors,
                 ...(sections ? [rehypeLessonSections] : []),
             ],

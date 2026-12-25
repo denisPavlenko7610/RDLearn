@@ -10,6 +10,9 @@ export type RunnerStatus =
 
 export type RunnerAction = 'run' | 'check';
 
+/** The languages the runner can execute. */
+export type RunnerLanguage = 'csharp' | 'python';
+
 export interface RunnerDiagnostic {
     id: string;
     message: string;

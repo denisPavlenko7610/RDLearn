@@ -1,4 +1,6 @@
 // Fenced blocks with a special meaning in lesson Markdown. See Docs/13_CONTENT_FORMAT.md.
+import { parseBug, parseFill, parseOrder, parsePairs, parsePredict, parseTalk } from '../../apps/web/src/learning/light-steps.ts';
+import { readQuestionBlocks } from '../../apps/web/src/learning/question-blocks.ts';
 import { parseQuiz } from '../../apps/web/src/learning/quiz.ts';
 
 const fencePattern = /^```([^\n]*)\n([\s\S]*?)^```[ \t]*$/gm;
@@ -10,11 +12,11 @@ export function readBlocks(markdown) {
   });
 }
 
-/** Returns runnable C# examples: mode is run, broken (must not compile), crash (throws at run time) or endless (never exits). */
+/** Returns runnable C# and Python examples: mode is run, broken (must not compile), crash (throws at run time) or endless (never exits). */
 export function readExamples(markdown) {
   const blocks = readBlocks(markdown);
   return blocks.flatMap((block, index) => {
-    if (block.language !== 'csharp' || !block.flags.includes('run')) return [];
+    if (!['csharp', 'python'].includes(block.language) || !block.flags.includes('run')) return [];
     const following = blocks[index + 1];
     return {
       source: block.source,
@@ -37,6 +39,28 @@ export function findLessonProblems(markdown, status) {
   const quizzes = readBlocks(text).filter((block) => block.language === 'quiz');
   if (quizzes.some((quiz) => !parseQuiz(quiz.source))) {
     problems.push('has a quiz without a question, explanation or exactly one correct answer');
+  }
+  const blocks = readBlocks(text);
+  if (blocks.some((block) => block.language === 'predict' && !parsePredict(block.source))) {
+    problems.push('has a predict step without a question, "---", code, "= output" or explanation');
+  }
+  if (blocks.some((block) => block.language === 'order' && !parseOrder(block.source))) {
+    problems.push('has an order step without a question, lines numbered from 1 or explanation');
+  }
+  if (blocks.some((block) => block.language === 'fill' && !parseFill(block.source))) {
+    problems.push('has a fill step without a question, "---", code with one [[right|wrong]] blank or explanation');
+  }
+  if (blocks.some((block) => block.language === 'bug' && !parseBug(block.source))) {
+    problems.push('has a bug step without a question, "---", code with one line marked "<-" or explanation');
+  }
+  if (blocks.some((block) => block.language === 'pairs' && !parsePairs(block.source))) {
+    problems.push('has a pairs step without a question, 3-5 different "concept = example" lines or explanation');
+  }
+  if (blocks.some((block) => block.language === 'talk' && !parseTalk(block.source))) {
+    problems.push('has a talk step without a known speaker, a line or two "- answer => reaction" options');
+  }
+  if (readQuestionBlocks(text).some((block) => block.id === undefined)) {
+    problems.push('has a quiz, predict or fill block without a permanent ID such as "cs-q-001" after its name');
   }
   const examples = readExamples(text);
   if (examples.some((example) => example.mode === 'run' && example.expected === undefined)) {

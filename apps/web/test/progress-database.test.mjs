@@ -3,7 +3,7 @@ import {test} from 'node:test';
 import 'fake-indexeddb/auto';
 import {ProgressDatabase} from '../src/infrastructure/progress/database.ts';
 
-test('creates the version 2 stores with stable keys and query indexes', async t => {
+test('creates the version 3 stores with stable keys and query indexes', async t => {
     const database = new ProgressDatabase(`rdlearn-schema-test-${crypto.randomUUID()}`);
     t.after(() => database.delete());
     await database.open();
@@ -18,9 +18,10 @@ test('creates the version 2 stores with stable keys and query indexes', async t 
         settings: {key: 'key', indexes: []},
         achievementEvents: {key: ['type', 'objectId'], indexes: ['occurredAt']},
         metadata: {key: 'key', indexes: []},
+        questionReviews: {key: 'questionId', indexes: []},
     };
 
-    assert.equal(database.verno, 2);
+    assert.equal(database.verno, 3);
     assert.deepEqual(Array.from(nativeDatabase.objectStoreNames).sort(), Object.keys(expected).sort());
     const transaction = nativeDatabase.transaction(Object.keys(expected));
     for (const [name, {key, indexes}] of Object.entries(expected)) {
@@ -86,6 +87,7 @@ test('all progress stores persist after closing and reopening the database', asy
         settings: {key: 'theme', value: 'dark'},
         achievementEvents: {type: 'exercise-completed', objectId: 'cs-ex-001', occurredAt: 30, xp: 10},
         metadata: {key: 'last-opened-course', value: 'csharp-basic'},
+        questionReviews: {questionId: 'cs-q-001', step: 1, reviewedAt: 40},
     };
 
     await Promise.all(Object.entries(records).map(([store, record]) => database[store].add(record)));
@@ -100,6 +102,7 @@ test('all progress stores persist after closing and reopening the database', asy
         reopened.settings.get('theme'),
         reopened.achievementEvents.get(['exercise-completed', 'cs-ex-001']),
         reopened.metadata.get('last-opened-course'),
+        reopened.questionReviews.get('cs-q-001'),
     ]);
 
     assert.deepEqual(persistedRecords, Object.values(records));

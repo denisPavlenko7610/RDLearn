@@ -4,6 +4,7 @@ import {messages} from '../locales/index.ts';
 import {editorFontSizes, readEditorFontSize, saveEditorFontSize, type EditorFontSize} from './editor-font-size';
 import {looks} from '../look';
 import {useLook} from '../use-look';
+import {useMotionSetting} from '../use-motion';
 import {useTheme} from '../use-theme';
 import {readWholeLesson, saveWholeLesson} from './lesson-view';
 import {readStoryEnabled, saveStoryEnabled} from './story-mode';
@@ -12,6 +13,7 @@ import './settings-page.css';
 export function SettingsPage() {
     const [look, setLook] = useLook();
     const [theme, setTheme] = useTheme();
+    const [motionEnabled, setMotionEnabled] = useMotionSetting();
     const [fontSize, setFontSize] = useState(readEditorFontSize);
     const [storyEnabled, setStoryEnabled] = useState(true);
     const [wholeLesson, setWholeLesson] = useState(readWholeLesson);
@@ -87,6 +89,22 @@ export function SettingsPage() {
                         {messages.settings.light}
                     </label>
                 </div>
+            </section>
+
+            <section className="card settings-section" aria-labelledby="settings-motion-title">
+                <h2 id="settings-motion-title">{messages.settings.motion}</h2>
+                <div className="settings-options">
+                    <label>
+                        <input
+                            type="checkbox"
+                            name="motion"
+                            checked={motionEnabled}
+                            onChange={event => setMotionEnabled(event.currentTarget.checked)}
+                        />
+                        {messages.settings.motionEnabled}
+                    </label>
+                </div>
+                <p>{messages.settings.motionDescription}</p>
             </section>
 
             <section className="card settings-section" aria-labelledby="settings-font-title">

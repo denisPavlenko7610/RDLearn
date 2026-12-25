@@ -54,6 +54,14 @@ export interface AchievementEvent {
     xp?: number;
 }
 
+/** The last review of a lesson question. The day of the next one is calculated, never stored. */
+export interface QuestionReview {
+    questionId: string;
+    /** Repetitions remembered in a row; 0 after a mistake. */
+    step: number;
+    reviewedAt: number;
+}
+
 export interface ProgressExport {
     schemaVersion: 1;
     exportedAt: string;
@@ -66,6 +74,7 @@ export interface ProgressExport {
         settings: KeyValueRecord[];
         achievementEvents: AchievementEvent[];
         metadata: KeyValueRecord[];
+        questionReviews: QuestionReview[];
     };
 }
 
@@ -83,6 +92,7 @@ export class ProgressDatabase extends Dexie {
     declare settings: Table<KeyValueRecord, KeyValueRecord['key']>;
     declare achievementEvents: Table<AchievementEvent, [AchievementEvent['type'], AchievementEvent['objectId']]>;
     declare metadata: Table<KeyValueRecord, KeyValueRecord['key']>;
+    declare questionReviews: Table<QuestionReview, QuestionReview['questionId']>;
 
     constructor(name = 'rdlearn-progress') {
         super(name);
@@ -97,6 +107,9 @@ export class ProgressDatabase extends Dexie {
         });
         this.version(2).stores({
             exerciseAttempts: 'requestId, exerciseId',
+        });
+        this.version(3).stores({
+            questionReviews: 'questionId',
         });
     }
 }

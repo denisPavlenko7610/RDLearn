@@ -3,7 +3,7 @@ import {test} from 'node:test';
 import 'fake-indexeddb/auto';
 import {dismissSignInOffer, shouldOfferSignIn} from '../src/cloud-prompt.ts';
 import {CloudAccount} from '../src/infrastructure/cloud/cloud-account.ts';
-import {CloudError} from '../src/infrastructure/cloud/progress-cloud.ts';
+import {CloudError, cloudSchemaVersion} from '../src/infrastructure/cloud/progress-cloud.ts';
 import {ProgressDatabase} from '../src/infrastructure/progress/database.ts';
 
 const alice = {uid: 'alice', name: 'Alice'};
@@ -45,7 +45,12 @@ function setup(context, {user = null, next = alice, storage = createStorage(), d
                 return copies.get(uid) ?? null;
             },
             async save(baseRevision, snapshot) {
-                copies.set(uid, {schemaVersion: 1, revision: baseRevision + 1, lastSeenAt: Date.now(), snapshot});
+                copies.set(uid, {
+                    schemaVersion: cloudSchemaVersion,
+                    revision: baseRevision + 1,
+                    lastSeenAt: Date.now(),
+                    snapshot,
+                });
             },
             async markSeen() {},
             async remove() {

@@ -19,9 +19,30 @@
     "prerequisites": { "type": "array", "items": { "$ref": "#/$defs/id" }, "uniqueItems": true },
     "tags": { "type": "array", "items": { "$ref": "#/$defs/id" }, "uniqueItems": true },
     "body": { "type": "string", "minLength": 1, "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))[^\\\\]+\\.md$" },
-    "exerciseIds": { "type": "array", "items": { "$ref": "#/$defs/id" }, "uniqueItems": true }
+    "exerciseIds": { "type": "array", "items": { "$ref": "#/$defs/id" }, "uniqueItems": true },
+    "story": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["speaker", "mood"],
+      "properties": {
+        "speaker": { "$ref": "#/$defs/speaker" },
+        "mood": { "$ref": "#/$defs/mood" },
+        "after": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["speaker", "mood", "text"],
+          "properties": {
+            "speaker": { "$ref": "#/$defs/speaker" },
+            "mood": { "$ref": "#/$defs/mood" },
+            "text": { "$ref": "#/$defs/nonEmpty" }
+          }
+        }
+      }
+    }
   },
   "$defs": {
+    "speaker": { "enum": ["mira", "ren", "iona", "kai", "sam", "delta"] },
+    "mood": { "enum": ["neutral", "happy", "laugh", "thinking", "surprised", "worried", "proud", "shy"] },
     "nonEmpty": { "type": "string", "minLength": 1 },
     "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
     "locale": { "type": "string", "pattern": "^[a-z]{2}(?:-[A-Z]{2})?$" }

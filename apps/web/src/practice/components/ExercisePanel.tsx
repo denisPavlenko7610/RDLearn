@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import {SafeMarkdown} from '../../learning/SafeMarkdown';
-import {BookmarkToggle} from '../../learning/BookmarkToggle';
+import {ByteDragon} from '../../components/ByteDragon';
 import {Button} from '../../components/ui';
 import {messages} from '../../locales/index.ts';
 import type {PreviewExercise} from '../../learning/preview-content';
@@ -47,6 +47,12 @@ export function ExercisePanel({
 
     return (
         <div className="exercise-card panel">
+            <ByteDragon solving />
+            {exercise.purpose && (
+                <p className="task-purpose">
+                    <strong>{messages.practice.purpose}</strong> {exercise.purpose}
+                </p>
+            )}
             <h2>{messages.practice.condition}</h2>
             <div className="task-copy">
                 <SafeMarkdown>{exercise.statement}</SafeMarkdown>
@@ -63,41 +69,42 @@ export function ExercisePanel({
                     </>
                 )}
             </div>
-            {exercise.hints.length > 0 && (
-                <div className="task-hints">
-                    <ol aria-live="polite">
-                        {exercise.hints.slice(0, shownHints).map(hint => (
-                            <li key={hint}>
-                                <SafeMarkdown>{hint}</SafeMarkdown>
-                            </li>
-                        ))}
-                    </ol>
+            <section className="task-help" aria-labelledby="task-help-title">
+                <h3 id="task-help-title">{messages.practice.help}</h3>
+                <p>{messages.practice.helpNote}</p>
+                <ol aria-live="polite">
+                    {exercise.hints.slice(0, shownHints).map(hint => (
+                        <li key={hint}>
+                            <SafeMarkdown>{hint}</SafeMarkdown>
+                        </li>
+                    ))}
+                </ol>
+                <div className="task-help-actions">
+                    {exercise.hints.length > 0 && (
+                        <Button
+                            disabled={shownHints >= exercise.hints.length}
+                            onClick={() => setShownHints(count => count + 1)}
+                        >
+                            {shownHints < exercise.hints.length
+                                ? messages.practice.nextHint(shownHints + 1, exercise.hints.length)
+                                : messages.practice.noMoreHints}
+                        </Button>
+                    )}
                     <Button
-                        disabled={shownHints >= exercise.hints.length}
-                        onClick={() => setShownHints(count => count + 1)}
+                        aria-expanded={solutionVisible}
+                        aria-controls="exercise-solution"
+                        disabled={!solutionProgressLoaded}
+                        onClick={solutionVisible ? onHideSolution : onRevealSolution}
                     >
-                        {shownHints < exercise.hints.length
-                            ? messages.practice.nextHint(shownHints + 1, exercise.hints.length)
-                            : messages.practice.noMoreHints}
+                        {solutionVisible ? messages.practice.hideSolution : messages.practice.showSolution}
                     </Button>
                 </div>
-            )}
-            <Button
-                className="solution-toggle"
-                type="button"
-                aria-expanded={solutionVisible}
-                aria-controls="exercise-solution"
-                disabled={!solutionProgressLoaded}
-                onClick={solutionVisible ? onHideSolution : onRevealSolution}
-            >
-                {solutionVisible ? messages.practice.hideSolution : messages.practice.showSolution}
-            </Button>
-            <div id="exercise-solution" className="solution-answer" hidden={!solutionVisible}>
-                <pre>
-                    <code>{exercise.solution}</code>
-                </pre>
-            </div>
-            <BookmarkToggle targetType="exercise" targetId={exercise.id} />
+                <div id="exercise-solution" className="solution-answer" hidden={!solutionVisible}>
+                    <pre>
+                        <code>{exercise.solution}</code>
+                    </pre>
+                </div>
+            </section>
             {attempts > 0 && <div className="task-divider" />}
             <div aria-live="polite">
                 {attempts > 0 && (

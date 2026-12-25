@@ -1,3 +1,4 @@
+import { csharpCourseDirectories } from './courses.ts';
 import { spawn } from 'node:child_process';
 import { copyFile, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import http from 'node:http';
@@ -36,7 +37,7 @@ async function collect(directory) {
   for (const entry of await readdir(directory, { withFileTypes: true })) {
     const file = path.join(directory, entry.name);
     if (entry.isDirectory()) await collect(file);
-    else if (entry.isFile() && entry.name.startsWith('cs-ex-') && entry.name.endsWith('.json')) {
+    else if (entry.isFile() && /-ex-\d+\.json$/.test(entry.name) && entry.name.endsWith('.json')) {
       exercises.push(JSON.parse(await readFile(file, 'utf8')));
     }
   }
@@ -44,9 +45,12 @@ async function collect(directory) {
 
 async function collectLessonExamples() {
   const examples = [];
-  for (const lesson of (await readdir(contentRoot)).filter((name) => name.startsWith('cs-lesson-')).sort()) {
-    const markdown = await readFile(path.join(contentRoot, lesson, 'lesson.md'), 'utf8');
-    readExamples(markdown).forEach((example, index) => examples.push({ ...example, name: lesson + '-' + (index + 1) }));
+  for (const directory of csharpCourseDirectories) {
+    const courseRoot = path.join(root, 'content', 'courses', directory);
+    for (const lesson of (await readdir(courseRoot)).filter((name) => name.includes('-lesson-')).sort()) {
+      const markdown = await readFile(path.join(courseRoot, lesson, 'lesson.md'), 'utf8');
+      readExamples(markdown).forEach((example, index) => examples.push({ ...example, name: lesson + '-' + (index + 1) }));
+    }
   }
   return examples;
 }
@@ -66,7 +70,7 @@ async function waitForHttp(url, child, name, getOutput) {
 
 try {
   const dotnetReport = await readFile(path.join(root, 'Docs', 'CF-202_DOTNET_REPORT.md'), 'utf8');
-  await collect(contentRoot);
+  for (const directory of csharpCourseDirectories) await collect(path.join(root, 'content', 'courses', directory));
   exercises.sort((left, right) => left.id.localeCompare(right.id, 'en'));
   if (exercises.length === 0) throw new Error('No C# exercises found.');
   const lessonExamples = await collectLessonExamples();

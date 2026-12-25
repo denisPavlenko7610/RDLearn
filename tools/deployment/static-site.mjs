@@ -22,6 +22,7 @@ export const clientRoutes = [
   "/playground",
   "/progress",
   "/bookmarks",
+  "/review",
   "/settings",
   "/projects",
   "/about",

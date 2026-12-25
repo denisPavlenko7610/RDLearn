@@ -101,7 +101,7 @@ export const ru = {
             {
                 title: 'Что здесь есть',
                 paragraphs: [
-                    'Уроки C#, задания с проверкой тестами и песочница. Код компилируется и запускается прямо в браузере.',
+                    'Уроки C#, Python и основ AI, задания с проверкой тестами и песочница C#. Код запускается прямо в браузере.',
                     'Учиться можно без аккаунта. Вход через Google нужен, чтобы сохранять прогресс в облаке и продолжать на другом устройстве.',
                 ],
             },
@@ -125,14 +125,14 @@ export const ru = {
             {
                 title: 'Твой код',
                 paragraphs: [
-                    'C# компилируется и запускается в браузере, в отдельной изолированной странице. На сервер код не отправляется.',
+                    'C# и Python запускаются в браузере, в отдельной изолированной странице. На сервер код не отправляется.',
                 ],
             },
             {
                 title: 'Вход и копия прогресса',
                 paragraphs: [
                     'Вход необязателен. Если войти через Google, аккаунт создаётся в Firebase, сервисе Google: там хранятся адрес почты, имя, ссылка на фото профиля и время входа.',
-                    'В облачную копию попадают открытые и пройденные уроки, результаты и время попыток, закладки и достижения. Код и черновики туда не отправляются. База размещена в Европейском союзе; данные входа Google может обрабатывать и в других странах.',
+                    'В облачную копию попадают открытые и пройденные уроки, результаты и время попыток, ответы в повторении, закладки и достижения. Код и черновики туда не отправляются. База размещена в Европейском союзе; данные входа Google может обрабатывать и в других странах.',
                     'Аккаунт вместе с копией можно удалить в меню «Аккаунт» вверху страницы. Если не заходить больше года, копию можем удалить сами. Прогресс в браузере при этом остаётся.',
                 ],
             },
@@ -287,6 +287,10 @@ export const ru = {
         unpublished: 'Материал больше не опубликован.',
         articlesUnavailable: 'Справочник ещё не публикует статьи.',
     },
+    story: {
+        /** The robot has no portrait and is not one of the companions. */
+        delta: 'Дельта',
+    },
     nextStep: {
         title: 'Следующий шаг',
         loading: 'Ищем следующий шаг…',
@@ -295,6 +299,7 @@ export const ru = {
             'first-lesson': 'Начни отсюда. Сломать здесь ничего нельзя.',
             'unfinished-exercise': 'Работа уже начата, осталось довести её до конца.',
             'next-exercise': 'Попробуй то, о чём рассказал урок, на настоящем коде.',
+            review: 'Короткие вопросы о пройденном, чтобы оно не забылось.',
             'next-lesson': 'Задания предыдущего урока решены, можно идти дальше.',
             'next-module': 'Модуль пройден. Начинается следующий.',
             'skipped-lesson': 'Этот урок остался позади. С ним курс станет полным.',
@@ -304,11 +309,30 @@ export const ru = {
             'first-lesson': 'Начать урок',
             'unfinished-exercise': 'Продолжить задание',
             'next-exercise': 'Перейти к заданию',
+            review: 'Вспомнить',
             'next-lesson': 'Перейти к уроку',
             'next-module': 'Перейти к уроку',
             'skipped-lesson': 'Перейти к уроку',
             'course-complete': 'Посмотреть курс',
         },
+    },
+    review: {
+        title: 'Повторение',
+        description: 'Вопросы из пройденных уроков. Ошибаться можно: такой вопрос просто вернётся завтра.',
+        loading: 'Собираем вопросы…',
+        loadError: 'Не удалось загрузить вопросы.',
+        saveError: 'Не удалось сохранить ответ. Этот вопрос появится ещё раз.',
+        position: (position: number, total: number) => `Вопрос ${position} из ${total}`,
+        fromLesson: 'Из урока',
+        skipQuestion: 'Пропустить вопрос',
+        next: 'Дальше',
+        finish: 'Закончить',
+        doneTitle: 'На сегодня всё',
+        done: 'Ответы сохранены. Вопросы вернутся позже, когда пройденное начнёт забываться.',
+        skipped: 'Вопросы подождут, ничего не потеряно.',
+        emptyTitle: 'Сейчас вспоминать нечего',
+        empty: 'Вопросы появляются на следующий день после завершённого урока.',
+        skipTo: (title: string) => `Пропустить и перейти дальше: ${title}`,
     },
     course: {
         navigation: 'Навигация',
@@ -325,6 +349,41 @@ export const ru = {
         progressLabel: 'Прогресс курса',
         exercisesUpdated: 'обновилось',
         exerciseCount: (completed: number, total: number) => `${completed} из ${total} заданий`,
+        outcomeTitle: 'К чему ведёт курс',
+        duration: (minutes: number) => {
+            const rest = minutes % 60;
+            if (minutes < 60) return `около ${minutes} минут`;
+            return `около ${Math.floor(minutes / 60)} ч${rest ? ` ${rest} мин` : ''}`;
+        },
+        map: {
+            title: 'Карта курса',
+            here: 'Ты здесь',
+            lessonsDone: (done: number, total: number) => `пройдено уроков: ${done} из ${total}`,
+            lessonDone: 'урок пройден',
+            moreSoon: 'Остальные уроки модуля готовятся.',
+            states: {
+                done: 'Готово',
+                now: 'Сейчас',
+                ahead: 'Впереди',
+                'caught-up': 'Пройдено всё, что готово',
+                soon: 'Скоро',
+            },
+            /** Names from the story, by the module ID. */
+            districts: {
+                awakening: 'Терминал',
+                control: 'Шлюзы и антенна',
+                data: 'Склад',
+                objects: 'Ангар',
+                recovery: 'Пульт',
+            } as Readonly<Record<string, string>>,
+            forkTitle: 'Развилка после курса',
+            forkDescription: 'Дальше можно выбрать направление. Оба маршрута пока в разработке, открыть их ещё нельзя.',
+            forkState: 'В разработке',
+            routes: [
+                {id: 'backend', title: 'Backend .NET', description: 'Серверы, API и базы данных.'},
+                {id: 'unity', title: 'Unity', description: 'Игры и симуляторы на C#.'},
+            ],
+        },
     },
     lesson: {
         navigation: 'Навигация',
@@ -338,7 +397,8 @@ export const ru = {
         exampleCode: 'Код примера',
         editExample: 'Изменить',
         restoreExample: 'Вернуть как было',
-        exampleLoading: 'Загружаем C# в браузер. Первый запуск дольше остальных…',
+        exampleLoading: (language: 'csharp' | 'python') =>
+            `Загружаем ${language === 'python' ? 'Python' : 'C#'} в браузер. Первый запуск дольше остальных…`,
         exampleRunning: 'Выполняем…',
         exampleNoOutput: 'Программа выполнилась, но ничего не вывела.',
         exampleDiagnostic: (line: number, message: string) => `Строка ${line}: ${message}`,
@@ -346,6 +406,39 @@ export const ru = {
         quiz: 'Проверь догадку',
         quizCorrect: 'Верно.',
         quizWrong: 'Не совсем. Подумай ещё раз и выбери другой вариант.',
+        predict: {
+            label: 'Предскажи вывод',
+            field: 'Что выведет программа',
+            check: 'Проверить ответ',
+            wrong: 'Вывод будет другим. Можно исправить ответ и проверить снова.',
+        },
+        order: {
+            label: 'Собери порядок',
+            upShort: 'Выше',
+            downShort: 'Ниже',
+            up: (line: string) => `Выше: ${line}`,
+            down: (line: string) => `Ниже: ${line}`,
+            moved: (position: number, total: number) => `Строка теперь на месте ${position} из ${total}`,
+            check: 'Проверить порядок',
+            wrong: 'Порядок пока другой. Можно переставить строки и проверить снова.',
+        },
+        fill: {
+            label: 'Заполни пропуск',
+            blank: 'пропуск',
+            wrong: 'С этим словом не получится. Можно выбрать другое.',
+        },
+        bug: {
+            label: 'Найди ошибку',
+            wrong: 'Ошибка в другой строке. Можно выбрать ещё раз.',
+        },
+        pairs: {
+            label: 'Соедини пары',
+            number: (pair: number) => `Пара ${pair}`,
+            done: (concept: string, example: string) => `Соединено: ${concept} и ${example}`,
+            undone: 'Пара разобрана',
+            wrong: 'Пары пока не сходятся. Нажми на соединённый вариант, чтобы разобрать пару.',
+        },
+        talk: 'Что дальше?',
         contents: 'Содержание урока',
         steps: {
             progress: (current: number, total: number) => `Шаг ${current} из ${total}`,
@@ -386,7 +479,7 @@ export const ru = {
     settings: {
         eyebrow: 'Персональные настройки',
         title: 'Настройки',
-        description: 'Выбор стиля, темы, размера редактора, вида урока и сюжета сохраняется в этом браузере.',
+        description: 'Выбор стиля, темы, анимаций, размера редактора, вида урока и сюжета сохраняется в этом браузере.',
         look: 'Стиль',
         looks: {
             anime: 'Аниме-город',
@@ -398,6 +491,10 @@ export const ru = {
         light: 'Светлая',
         editorFontSize: 'Размер шрифта кода',
         lesson: 'Урок',
+        motion: 'Движение',
+        motionEnabled: 'Показывать анимации',
+        motionDescription:
+            'Дракон Байт и герои иногда двигаются. Без анимаций они остаются на месте, а страница работает так же.',
         wholeLesson: 'Показывать урок целиком',
         lessonDescription:
             'Обычно урок открывается по шагам и помнит место. Целиком удобнее искать по странице и повторять.',
@@ -442,12 +539,15 @@ export const ru = {
         ariaLabel: 'Редактор кода C#',
     },
     practice: {
-        runnerReady: 'C# готов',
-        runnerIdle: 'C# загрузится, когда начнёшь писать',
+        runnerReady: (language: 'csharp' | 'python') => `${language === 'python' ? 'Python' : 'C#'} готов`,
+        runnerIdle: (language: 'csharp' | 'python') =>
+            `${language === 'python' ? 'Python' : 'C#'} загрузится, когда начнёшь писать`,
         startupError: 'Ошибка загрузки',
-        loadingDotnet: 'Загрузка среды C#',
-        isolatedRuntime: 'Origin изолирован · .NET 10 · Roslyn',
-        standardRuntime: '.NET 10 · Roslyn · WASM',
+        loadingRuntime: (language: 'csharp' | 'python') => `Загрузка среды ${language === 'python' ? 'Python' : 'C#'}`,
+        isolatedRuntime: (language: 'csharp' | 'python') =>
+            `Origin изолирован · ${language === 'python' ? 'CPython · Pyodide' : '.NET 10 · Roslyn'}`,
+        standardRuntime: (language: 'csharp' | 'python') =>
+            language === 'python' ? 'CPython · Pyodide · WASM' : '.NET 10 · Roslyn · WASM',
         backToLesson: 'К уроку',
         playgroundTitle: 'Песочница C#',
         playgroundDescription: 'Напиши программу на C# и запусти её прямо в браузере.',
@@ -455,8 +555,11 @@ export const ru = {
         task: 'Задание',
         code: 'Код',
         result: 'Результат',
+        purpose: 'Зачем это',
         condition: 'Условие',
         expectedOutput: 'Что должно получиться',
+        help: 'Если нужна помощь',
+        helpNote: 'Открывай в любой момент: XP от этого не уменьшится.',
         nextHint: (shown: number, total: number) => `Подсказка (${shown} из ${total})`,
         noMoreHints: 'Подсказки закончились',
         hideSolution: 'Скрыть решение',
@@ -465,8 +568,10 @@ export const ru = {
         attempts: (count: number) => `Попыток: ${count}`,
         latestSavedCheck: 'Последняя сохранённая проверка:',
         standardInput: 'Входные данные программы',
-        stdinLabel: 'Текст для Console.ReadLine()',
-        stdinPlaceholder: 'Каждая строка — один вызов Console.ReadLine().',
+        stdinLabel: (language: 'csharp' | 'python') =>
+            `Текст для ${language === 'python' ? 'input()' : 'Console.ReadLine()'}`,
+        stdinPlaceholder: (language: 'csharp' | 'python') =>
+            `Каждая строка — один вызов ${language === 'python' ? 'input()' : 'Console.ReadLine()'}.`,
         saving: 'Сохранение…',
         savedLocally: 'Сохранено локально',
         saveError: 'Не удалось сохранить',
@@ -475,17 +580,23 @@ export const ru = {
         loadingEditor: 'Загрузка редактора…',
         snippets: 'Мои блоки',
         insertSnippet: 'Вставить в код. Tab переходит к следующему месту',
-        reset: 'Сбросить',
+        more: 'Ещё',
+        reset: 'Вернуть начальный код',
         stop: 'Остановить',
         run: 'Запустить',
         check: 'Проверить',
         running: 'ВЫПОЛНЯЕТСЯ',
-        waiting: 'ОЖИДАНИЕ',
-        runnerLoadError: 'Не удалось загрузить среду C#.',
+        runnerLoadError: (language: 'csharp' | 'python') =>
+            `Не удалось загрузить среду ${language === 'python' ? 'Python' : 'C#'}.`,
         retryRunner: 'Повторить загрузку',
-        runnerLoading: 'Загрузка среды C#…',
-        runOrCheckPrompt: 'Нажми «Запустить» или «Проверить», чтобы выполнить код.',
-        runPrompt: 'Нажми «Запустить», чтобы выполнить код.',
+        runnerLoading: (language: 'csharp' | 'python') => `Загрузка среды ${language === 'python' ? 'Python' : 'C#'}…`,
+        beforeFirstRun: {
+            intro: 'Здесь появится ответ на твой код.',
+            check: '«Проверить» сравнит вывод программы с тем, что должно получиться, и покажет, где они расходятся.',
+            run: '«Запустить» просто выполнит код и покажет вывод. Это не проверка, пробуй сколько угодно.',
+            errors: (language: 'csharp' | 'python') =>
+                `Если ${language === 'python' ? 'Python' : 'C#'} чего-то не поймёт, здесь будет номер строки. Нажми на сообщение, чтобы перейти к ней.`,
+        },
         compiling: 'Компиляция Roslyn и запуск в WebAssembly…',
         diagnosticLocation: (line: number, column: number) => `Перейти к строке ${line}, столбцу ${column}`,
         line: 'Строка',
@@ -495,6 +606,9 @@ export const ru = {
         actual: 'Получено',
         noOutput: '(пусто)',
         taskPassed: 'Все тесты пройдены. Задание завершено!',
+        programOutput: 'Твоя программа вывела',
+        compareSolution: 'Сравнить с решением автора',
+        compareSolutionNote: 'Это один из вариантов. Если твой код выглядит иначе и прошёл проверку, он тоже верный.',
         pause: {
             line: 'Сэм: Хорошее место для перерыва. Всё сохранено.',
             plain: 'Можно сделать паузу: всё сохранено.',
@@ -524,6 +638,7 @@ export const ru = {
             exercise: (title: string) => `Следующее задание: ${title}`,
             lesson: (title: string) => `Следующий урок: ${title}`,
             course: () => 'Вернуться к курсу',
+            review: () => 'Короткое повторение',
         },
         errorDetails: 'Техническое сообщение',
         ownErrorMessage: (message: string) => `Программа остановилась с сообщением: «${message}».`,
@@ -543,7 +658,8 @@ export const ru = {
         milliseconds: 'мс',
         footer: 'RDLearn · браузерная лаборатория',
         codeNotSent: 'Код не отправляется на сервер',
-        frameTitle: 'Изолированная среда выполнения C#',
+        frameTitle: (language: 'csharp' | 'python') =>
+            `Изолированная среда выполнения ${language === 'python' ? 'Python' : 'C#'}`,
         timeoutError: 'Время выполнения истекло за 30 секунд. Worker остановлен.',
         cancelledError: 'Выполнение остановлено пользователем.',
         loadDraftError: 'Не удалось загрузить сохранённый результат.',

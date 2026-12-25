@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { findLessonProblems, readExamples } from './lesson-blocks.mjs';
 
-const quiz = '```quiz\nЧто выведет `1 + 1`?\n- [ ] 11\n- [x] 2\n> Это числа.\n```\n';
+const quiz = '```quiz cs-q-001\nЧто выведет `1 + 1`?\n- [ ] 11\n- [x] 2\n> Это числа.\n```\n';
 const example = '```csharp run\nConsole.WriteLine(1);\n```\n\n```text output\n1\n```\n';
 const lesson = `# Урок\n\n## Архив Горизонта\n\nСигнал.\n\n${example}\n${quiz}`;
 
@@ -31,4 +31,34 @@ test('pairs runnable examples with their output and reads modes', () => {
   assert.deepEqual(readExamples(crash), [{ source: 'int.Parse("x");\n', mode: 'crash', expected: undefined }]);
   assert.deepEqual(findLessonProblems(crash, 'draft'), []);
   assert.match(findLessonProblems('```csharp run\nConsole.WriteLine(1);\n```\n', 'draft')[0], /output/);
+});
+
+test('rejects invalid predict and order steps in any status', () => {
+  const predict = '```predict cs-q-002\nЧто выведет?\n---\nConsole.WriteLine(1);\n= 1\n> Это число.\n```\n';
+  const order = '```order\nСобери.\n1. a();\n2. b();\n> Сначала a.\n```\n';
+  assert.deepEqual(findLessonProblems(`${predict}\n${order}`, 'draft'), []);
+  assert.match(findLessonProblems(predict.replace('= 1\n', ''), 'draft')[0], /predict/);
+  assert.match(findLessonProblems(order.replace('2.', '3.'), 'draft')[0], /order/);
+});
+
+test('rejects invalid fill and bug steps in any status', () => {
+  const fill = '```fill cs-q-003\nЧто вставить?\n---\nint a = [[1|"1"]];\n> Это число.\n```\n';
+  const bug = '```bug\nГде ошибка?\n---\nint a = 1;\na = "2"; <-\n> Это строка.\n```\n';
+  assert.deepEqual(findLessonProblems(`${fill}\n${bug}`, 'draft'), []);
+  assert.match(findLessonProblems(fill.replace('[[1|"1"]]', '1'), 'draft')[0], /fill/);
+  assert.match(findLessonProblems(bug.replace(' <-', ''), 'draft')[0], /bug/);
+});
+
+test('rejects invalid pairs and talk steps in any status', () => {
+  const pairs = '```pairs\nСоедини.\na = 1\nb = 2\nc = 3\n> Так.\n```\n';
+  const talk = '```talk\nspeaker: ren\nЧто дальше?\n- чай => Идём.\n- код => Пишем.\n```\n';
+  assert.deepEqual(findLessonProblems(`${pairs}\n${talk}`, 'draft'), []);
+  assert.match(findLessonProblems(pairs.replace('c = 3\n', ''), 'draft')[0], /pairs/);
+  assert.match(findLessonProblems(talk.replace('ren', 'bob'), 'draft')[0], /talk/);
+});
+
+test('questions that come back for review need a permanent ID', () => {
+  for (const broken of [' ', ' cs-ex-001', ' cs-q-1', ' cs-q-001 extra']) {
+    assert.match(findLessonProblems(quiz.replace(' cs-q-001', broken), 'draft')[0], /permanent ID/);
+  }
 });

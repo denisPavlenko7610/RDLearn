@@ -146,6 +146,7 @@ test('endless conflicts end with an error', async context => {
                 exerciseAttempts: [],
                 bookmarks: [],
                 achievementEvents: [],
+                questionReviews: [],
             })
         ).snapshot;
     };
@@ -213,6 +214,31 @@ test('failures, damaged copies and newer versions leave both sides untouched', a
     assert.deepEqual(await completedIds(phone), ['exercise-1']);
 });
 
+test('reviews travel between devices, and a copy from before them is still read', async context => {
+    const cloud = createMemoryCloud();
+    const phone = createDevice(context);
+    const laptop = createDevice(context);
+    await complete(phone, 'exercise-1');
+    await syncProgress(phone, cloud, 'alice');
+    const {questionReviews, ...old} = await decodeSnapshot(cloud.copy.snapshot);
+    assert.deepEqual(questionReviews, []);
+    const packed = new Blob([JSON.stringify(old)]).stream().pipeThrough(new CompressionStream('gzip'));
+    cloud.copy = {
+        ...cloud.copy,
+        schemaVersion: 1,
+        snapshot: new Uint8Array(await new Response(packed).arrayBuffer()),
+    };
+
+    const answer = {questionId: 'cs-q-001', step: 1, reviewedAt: 100};
+    await laptop.questionReviews.put(answer);
+    await syncProgress(laptop, cloud, 'alice');
+    assert.equal(cloud.copy.schemaVersion, cloudSchemaVersion);
+    assert.deepEqual(await completedIds(laptop), ['exercise-1']);
+
+    assert.equal((await syncProgress(phone, cloud, 'alice')).localChanged, true);
+    assert.deepEqual(await phone.questionReviews.toArray(), [answer]);
+});
+
 test('code, settings and metadata are never sent', async context => {
     const cloud = createMemoryCloud();
     const phone = createDevice(context);
@@ -258,6 +284,7 @@ test('an oversized snapshot drops the oldest attempts only', async () => {
             requestId: crypto.randomUUID(),
         })),
         bookmarks: [{targetType: 'lesson', targetId: 'one', createdAt: 1}],
+        questionReviews: [],
         achievementEvents: [],
     };
     const {snapshot} = await encodeSnapshot(records, 8_000);

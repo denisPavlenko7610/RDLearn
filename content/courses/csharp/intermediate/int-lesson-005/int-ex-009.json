@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-009",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Новая версия настроек",
+  "purpose": "with меняет копию, а не оригинал.",
+  "statement": "Создай `next` из `current` с лимитом на 10 больше. Выведи оба лимита.",
+  "starterCode": "var current = new Config(\"Юг\", 30);\n// Создай next\n\nrecord Config(string Name, int Limit);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "30\n40\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"Юг\", 30",
+          "to": "\"Юг\", 5"
+        }
+      ],
+      "expectedStdout": "5\n15\n"
+    }
+  ],
+  "hints": [
+    "Как получить копию record с одним другим свойством?",
+    "Нужно выражение `with`.",
+    "`current with { Limit = current.Limit + 10 }`"
+  ],
+  "solution": "var current = new Config(\"Юг\", 30);\nvar next = current with { Limit = current.Limit + 10 };\nConsole.WriteLine(current.Limit);\nConsole.WriteLine(next.Limit);\n\nrecord Config(string Name, int Limit);\n",
+  "difficulty": "easy"
+}

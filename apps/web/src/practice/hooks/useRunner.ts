@@ -1,5 +1,5 @@
 import {useCallback, useEffect, useLayoutEffect, useRef, useState} from 'react';
-import type {ConsoleOutputTest, RunnerAction, RunnerResult} from '../../learning/language-runner';
+import type {ConsoleOutputTest, RunnerAction, RunnerLanguage, RunnerResult} from '../../learning/language-runner';
 import {isRunnerMessage, runnerChannel} from '../../learning/runner-protocol';
 import {isCurrentRunnerResponse} from '../../learning/runner-response';
 import {messages} from '../../locales/index.ts';
@@ -14,6 +14,7 @@ export interface UseRunnerOptions {
     getSource: () => string;
     getStdin: () => string;
     getTests: () => ConsoleOutputTest[];
+    language?: RunnerLanguage;
 }
 
 export interface UseRunnerReturn {
@@ -30,7 +31,7 @@ export interface UseRunnerReturn {
 }
 
 export function useRunner(options: UseRunnerOptions): UseRunnerReturn {
-    const {onResult, getSource, getStdin, getTests} = options;
+    const {onResult, getSource, getStdin, getTests, language = 'csharp'} = options;
 
     const [ready, setReady] = useState(false);
     const [startupFailed, setStartupFailed] = useState(false);
@@ -108,8 +109,8 @@ export function useRunner(options: UseRunnerOptions): UseRunnerReturn {
     );
 
     const sendHello = useCallback(() => {
-        frameRef.current?.contentWindow?.postMessage({channel: runnerChannel, type: 'hello'}, runnerOrigin);
-    }, []);
+        frameRef.current?.contentWindow?.postMessage({channel: runnerChannel, type: 'hello', language}, runnerOrigin);
+    }, [language]);
 
     // WebKit sometimes does not report that the iframe has loaded, so the wait does not depend on that event.
     const awaitRunner = useCallback(() => {
@@ -149,6 +150,7 @@ export function useRunner(options: UseRunnerOptions): UseRunnerReturn {
                     channel: runnerChannel,
                     type: action,
                     id,
+                    language,
                     source,
                     stdin: getStdin(),
                     tests: getTests(),
@@ -176,7 +178,7 @@ export function useRunner(options: UseRunnerOptions): UseRunnerReturn {
                 });
             }, 30_000);
         },
-        [ready, busy, getSource, getStdin, getTests],
+        [ready, busy, getSource, getStdin, getTests, language],
     );
 
     const stop = useCallback(() => {

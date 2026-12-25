@@ -1,13 +1,18 @@
+import { existsSync } from 'node:fs';
 import { readFile, readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
 import Ajv from 'ajv';
+import { courseDirectories } from './courses.ts';
 import { findExerciseProblems } from './exercise-tests.mjs';
 import { createIdRegistry } from './id-registry.mjs';
+import { readQuestionIds } from '../../apps/web/src/learning/question-blocks.ts';
 import { findLessonProblems } from './lesson-blocks.mjs';
 import { findSnippetProblems } from './snippets.ts';
 
 const root = process.cwd();
-const contentRoot = path.join(root, 'content', 'courses', 'csharp', 'basic');
+const coursesRoot = path.join(root, 'content', 'courses');
+// Tests validate a fixture with the default course only.
+const contentRoots = courseDirectories.map((directory) => path.join(coursesRoot, directory)).filter((directory) => existsSync(directory));
 const articlesRoot = path.join(root, 'content', 'articles');
 const schemaRoot = path.join(root, 'content', 'schemas');
 const tracksRoot = path.join(root, 'content', 'tracks');
@@ -21,7 +26,7 @@ const schemas = {
   article: JSON.parse(await readFile(path.join(schemaRoot, 'article.schema.json'), 'utf8')),
 };
 const validators = Object.fromEntries(Object.entries(schemas).map(([name, schema]) => [name, ajv.compile(schema)]));
-const course = JSON.parse(await readFile(path.join(contentRoot, 'course.json'), 'utf8'));
+const courses = [];
 const errors = [];
 const lessons = [];
 const exercises = [];
@@ -37,12 +42,12 @@ function validate(kind, value, file) {
   return false;
 }
 
-async function walk(directory) {
+async function walk(directory, contentRoot) {
   const entries = await readdir(directory, { withFileTypes: true });
   for (const entry of entries) {
     const fullPath = path.join(directory, entry.name);
     if (entry.isDirectory()) {
-      await walk(fullPath);
+      await walk(fullPath, contentRoot);
       continue;
     }
     if (!entry.isFile() || !entry.name.endsWith('.json') || fullPath === path.join(contentRoot, 'course.json')) continue;
@@ -55,8 +60,8 @@ async function walk(directory) {
     }
     if (entry.name === 'lesson.json') {
       validate('lesson', value, fullPath);
-      lessons.push({ value, file: fullPath });
-    } else if (entry.name.startsWith('cs-ex-')) {
+      lessons.push({ value, file: fullPath, contentRoot });
+    } else if (/-ex-\d+\.json$/.test(entry.name)) {
       if (validate('exercise', value, fullPath)) {
         for (const problem of findExerciseProblems(value)) errors.push(`${value.id} ${problem}`);
       }
@@ -69,8 +74,14 @@ async function walk(directory) {
   }
 }
 
-validate('course', course, path.join(contentRoot, 'course.json'));
-await walk(contentRoot);
+for (const contentRoot of contentRoots) {
+  const file = path.join(contentRoot, 'course.json');
+  const course = JSON.parse(await readFile(file, 'utf8'));
+  validate('course', course, file);
+  courses.push({ value: course, file });
+  await walk(contentRoot, contentRoot);
+}
+const courseIds = new Set(courses.map(({ value }) => value.id));
 
 const trackEntries = await readdir(tracksRoot, { withFileTypes: true }).catch(() => []);
 const trackFiles = trackEntries.filter((entry) => entry.isFile() && entry.name.endsWith('.json'));
@@ -120,8 +131,7 @@ function registerId(kind, id, file) {
   const problem = idRegistry.register(kind, id, path.relative(root, file).replaceAll(path.sep, '/'));
   if (problem) errors.push(problem);
 }
-const courseFile = path.join(contentRoot, 'course.json');
-registerId('course', course.id, courseFile);
+for (const { value, file } of courses) registerId('course', value.id, file);
 for (const lesson of lessons) {
   registerId('lesson', lesson.value.id, lesson.file);
   lessonById.set(lesson.value.id, lesson);
@@ -129,10 +139,15 @@ for (const lesson of lessons) {
   if (lessonSlugs.has(slugKey)) errors.push(`duplicate lesson slug: ${slugKey}`);
   lessonSlugs.add(slugKey);
   const bodyPath = path.resolve(path.dirname(lesson.file), lesson.value.body);
-  if (!bodyPath.startsWith(`${path.resolve(contentRoot)}${path.sep}`)) errors.push(`${lesson.value.id} body escapes its package directory`);
+  if (!bodyPath.startsWith(`${path.resolve(lesson.contentRoot)}${path.sep}`)) errors.push(`${lesson.value.id} body escapes its package directory`);
   else if (!(await stat(bodyPath).catch(() => null))?.isFile()) errors.push(`${lesson.value.id} body file is missing: ${lesson.value.body}`);
-  else for (const problem of findLessonProblems(await readFile(bodyPath, 'utf8'), lesson.value.status)) errors.push(`${lesson.value.id} ${problem}`);
-  if (lesson.value.courseId !== course.id) errors.push(`${lesson.value.id} references unknown course ${lesson.value.courseId}`);
+  else {
+    const markdown = await readFile(bodyPath, 'utf8');
+    for (const problem of findLessonProblems(markdown, lesson.value.status)) errors.push(`${lesson.value.id} ${problem}`);
+    for (const id of readQuestionIds(markdown)) registerId('question', id, bodyPath);
+  }
+  const owner = courses.find(({ file }) => path.dirname(file) === lesson.contentRoot);
+  if (lesson.value.courseId !== owner.value.id) errors.push(`${lesson.value.id} references unknown course ${lesson.value.courseId}`);
 }
 for (const article of articles) {
   registerId('article', article.value.id, article.file);
@@ -163,20 +178,26 @@ for (const exercise of exercises) {
 }
 
 const listedLessonIds = [];
-for (const module of course.modules) {
-  registerId('module', module.id, courseFile);
-  for (const id of module.lessonIds) {
-    listedLessonIds.push(id);
-    const lesson = lessonById.get(id);
-    if (!lesson) errors.push(`module ${module.id} references missing lesson ${id}`);
-    else if (lesson.value.moduleId !== module.id) errors.push(`${id} declares module ${lesson.value.moduleId}, expected ${module.id}`);
+for (const { value: course, file: courseFile } of courses) {
+  for (const module of course.modules) {
+    registerId('module', module.id, courseFile);
+    for (const id of module.lessonIds) {
+      listedLessonIds.push(id);
+      const lesson = lessonById.get(id);
+      if (!lesson) errors.push(`module ${module.id} references missing lesson ${id}`);
+      else if (lesson.value.moduleId !== module.id) errors.push(`${id} declares module ${lesson.value.moduleId}, expected ${module.id}`);
+    }
   }
 }
 for (const lesson of lessons) {
   const declaredCount = listedLessonIds.filter((id) => id === lesson.value.id).length;
   if (declaredCount !== 1) errors.push(`${lesson.value.id} must appear in exactly one course module (found ${declaredCount})`);
   for (const exerciseId of lesson.value.exerciseIds) {
-    if (!exerciseById.has(exerciseId)) errors.push(`${lesson.value.id} references missing exercise ${exerciseId}`);
+    const exercise = exerciseById.get(exerciseId);
+    if (!exercise) errors.push(`${lesson.value.id} references missing exercise ${exerciseId}`);
+    else if (['review', 'published'].includes(lesson.value.status) && !exercise.value.purpose) {
+      errors.push(`${exerciseId} needs "purpose": one line about why the exercise is worth doing`);
+    }
   }
   for (const prerequisite of lesson.value.prerequisites) {
     if (!lessonById.has(prerequisite)) errors.push(`${lesson.value.id} references missing prerequisite ${prerequisite}`);
@@ -188,7 +209,7 @@ for (const exercise of exercises) {
 }
 if (snippets.length === 0) errors.push('snippets.json is missing or invalid');
 for (const { value, file } of snippets) {
-  if (value.courseId !== course.id) errors.push(`snippets reference unknown course ${value.courseId}`);
+  if (!courseIds.has(value.courseId)) errors.push(`snippets reference unknown course ${value.courseId}`);
   let previousLesson = -1;
   for (const snippet of value.snippets) {
     registerId('snippet', snippet.id, file);
@@ -202,7 +223,7 @@ for (const { value, file } of snippets) {
 for (const track of tracks) {
   registerId('track', track.value.id, track.file);
   for (const courseId of track.value.courseIds) {
-    if (courseId !== course.id) errors.push(`track ${track.value.id} references unknown course ${courseId}`);
+    if (!courseIds.has(courseId)) errors.push(`track ${track.value.id} references unknown course ${courseId}`);
   }
 }
 
@@ -243,5 +264,5 @@ if (errors.length) {
   for (const error of errors) console.error(`- ${error}`);
   process.exitCode = 1;
 } else {
-  console.log(`Validated content v1: ${tracks.length} tracks, 1 course, ${lessons.length} lessons, ${exercises.length} exercises, ${snippets[0].value.snippets.length} code blocks, ${articles.length} articles; all references and body files resolve.`);
+  console.log(`Validated content v1: ${tracks.length} tracks, ${courses.length} courses, ${lessons.length} lessons, ${exercises.length} exercises, ${snippets[0].value.snippets.length} code blocks, ${articles.length} articles; all references and body files resolve.`);
 }

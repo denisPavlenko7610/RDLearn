@@ -56,6 +56,22 @@ test('rejects empty course prerequisite labels', async () => {
   });
 });
 
+test('accepts a lesson without a story and rejects an unknown character', async () => {
+  await withCourseFixture(async (fixtureRoot) => {
+    const lessonPath = path.join(fixtureRoot, 'content', 'courses', 'csharp', 'basic', 'cs-lesson-001', 'lesson.json');
+    const {story, ...lesson} = JSON.parse(await readFile(lessonPath, 'utf8'));
+
+    await writeFile(lessonPath, JSON.stringify(lesson), 'utf8');
+    const withoutStory = runValidator(fixtureRoot);
+    assert.equal(withoutStory.status, 0, withoutStory.stderr);
+
+    await writeFile(lessonPath, JSON.stringify({...lesson, story: {...story, speaker: 'nora'}}), 'utf8');
+    const unknown = runValidator(fixtureRoot);
+    assert.equal(unknown.status, 1, unknown.stdout);
+    assert.match(unknown.stderr, /story\/speaker/);
+  });
+});
+
 test('returns a failing exit code for malformed content JSON', async () => {
   await withCourseFixture(async (fixtureRoot) => {
     const exercisePath = path.join(fixtureRoot, 'content', 'courses', 'csharp', 'basic',
@@ -373,5 +389,19 @@ test('rejects a code block with a broken place, lesson or ID', async () => {
     assert.match(result.stderr, /cs-block-output needs at least one place to fill/);
     assert.match(result.stderr, /cs-block-variable references missing lesson cs-lesson-404/);
     assert.match(result.stderr, /duplicate snippet id: cs-block-output/);
+  });
+});
+
+test('requires a purpose for exercises of lessons that are ready for learners', async () => {
+  await withCourseFixture(async (fixtureRoot) => {
+    const exercisePath = path.join(fixtureRoot, 'content', 'courses', 'csharp', 'basic',
+      'cs-lesson-001', 'cs-ex-001.json');
+    const exercise = JSON.parse(await readFile(exercisePath, 'utf8'));
+    delete exercise.purpose;
+    await writeFile(exercisePath, JSON.stringify(exercise), 'utf8');
+
+    const result = runValidator(fixtureRoot);
+    assert.equal(result.status, 1, result.error?.message ?? result.stdout);
+    assert.match(result.stderr, /cs-ex-001 needs "purpose"/);
   });
 });

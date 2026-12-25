@@ -23,6 +23,7 @@ async function createDatabase(t) {
         database.settings.add({key: 'theme', value: 'dark'}),
         database.achievementEvents.add({type: 'first-launch', objectId: 'app', occurredAt: 10}),
         database.metadata.add({key: 'migration', value: 1}),
+        database.questionReviews.add({questionId: 'cs-q-001', step: 1, reviewedAt: 10}),
     ]);
 
     return database;
@@ -49,8 +50,9 @@ test('cancelled reset leaves all progress stores unchanged', async t => {
             database.settings.count(),
             database.achievementEvents.count(),
             database.metadata.count(),
+            database.questionReviews.count(),
         ]),
-        [1, 1, 1, 1, 1, 1, 1, 1],
+        [1, 1, 1, 1, 1, 1, 1, 1, 1],
     );
 });
 
@@ -70,8 +72,9 @@ test('confirmed reset clears every store and keeps the database usable', async t
             database.settings.count(),
             database.achievementEvents.count(),
             database.metadata.count(),
+            database.questionReviews.count(),
         ]),
-        [0, 0, 0, 0, 0, 0, 0, 0],
+        [0, 0, 0, 0, 0, 0, 0, 0, 0],
     );
 
     await database.settings.add({key: 'theme', value: 'light'});

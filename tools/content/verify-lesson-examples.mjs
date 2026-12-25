@@ -5,6 +5,7 @@ import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promis
 import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { csharpCourseDirectories } from './courses.ts';
 import { readExamples } from './lesson-blocks.mjs';
 import { readSnippets, snippetProgram } from './snippets.ts';
 
@@ -47,9 +48,12 @@ async function verify({ name, mode, source, expected }) {
 
 try {
   const examples = [];
-  for (const lesson of (await readdir(courseRoot)).filter((name) => name.startsWith('cs-lesson-')).sort()) {
-    const markdown = await readFile(path.join(courseRoot, lesson, 'lesson.md'), 'utf8');
-    readExamples(markdown).forEach((example, index) => examples.push({ ...example, name: `${lesson}-${index + 1}` }));
+  for (const directory of csharpCourseDirectories) {
+    const root = path.join(process.cwd(), 'content', 'courses', directory);
+    for (const lesson of (await readdir(root)).filter((name) => name.includes('-lesson-')).sort()) {
+      const markdown = await readFile(path.join(root, lesson, 'lesson.md'), 'utf8');
+      readExamples(markdown).forEach((example, index) => examples.push({ ...example, name: `${lesson}-${index + 1}` }));
+    }
   }
   const snippets = readSnippets(pathToFileURL(`${courseRoot}${path.sep}`));
   for (const snippet of snippets) examples.push({ name: snippet.id, mode: 'snippet', source: snippetProgram(snippet) });

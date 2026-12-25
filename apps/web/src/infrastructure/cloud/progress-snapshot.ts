@@ -11,6 +11,7 @@ const cloudStores = [
     'exerciseAttempts',
     'bookmarks',
     'achievementEvents',
+    'questionReviews',
 ] as const satisfies (keyof ProgressRecords)[];
 
 export type CloudRecords = Pick<ProgressRecords, (typeof cloudStores)[number]>;
@@ -26,6 +27,7 @@ export function toCloudRecords(records: CloudRecords): CloudRecords {
         exerciseAttempts: records.exerciseAttempts,
         bookmarks: records.bookmarks,
         achievementEvents: records.achievementEvents,
+        questionReviews: records.questionReviews,
     };
 }
 

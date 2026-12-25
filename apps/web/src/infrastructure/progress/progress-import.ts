@@ -7,6 +7,7 @@ import type {
     ExerciseTestResult,
     LessonProgress,
     ProgressExport,
+    QuestionReview,
 } from './database';
 import {messages} from '../../locales/index.ts';
 
@@ -134,6 +135,16 @@ function isAchievementEvent(value: unknown): value is AchievementEvent {
     );
 }
 
+function isQuestionReview(value: unknown): value is QuestionReview {
+    return (
+        isRecord(value) &&
+        hasExactKeys(value, ['questionId', 'step', 'reviewedAt']) &&
+        isNonEmptyString(value.questionId) &&
+        isNonNegativeInteger(value.step) &&
+        isNonNegativeNumber(value.reviewedAt)
+    );
+}
+
 function isJsonValue(value: unknown): boolean {
     const pending = [value];
     while (pending.length > 0) {
@@ -196,7 +207,11 @@ export function parseProgressImport(source: string): ProgressExport {
         'achievementEvents',
         'metadata',
     ];
-    if (!isRecord(records) || !hasExactKeys(records, stores)) reject(messages.progressImport.validation.invalidStores);
+    if (!isRecord(records) || !hasExactKeys(records, stores, ['questionReviews'])) {
+        reject(messages.progressImport.validation.invalidStores);
+    }
+    // Copies made before the review existed have no such table.
+    records.questionReviews ??= [];
 
     assertRecordArray(records.lessonProgress, 'lessonProgress', isLessonProgress, record => record.lessonId);
     assertRecordArray(records.exerciseProgress, 'exerciseProgress', isExerciseProgress, record => record.exerciseId);
@@ -210,6 +225,7 @@ export function parseProgressImport(source: string): ProgressExport {
         JSON.stringify([record.type, record.objectId]),
     );
     assertRecordArray(records.metadata, 'metadata', isKeyValueRecord, record => record.key);
+    assertRecordArray(records.questionReviews, 'questionReviews', isQuestionReview, record => record.questionId);
 
     return value as unknown as ProgressExport;
 }

@@ -7,6 +7,7 @@ import {CloudAccount} from './infrastructure/cloud/cloud-account';
 import {ProgressDatabase} from './infrastructure/progress/database';
 import {openProgressDatabase} from './infrastructure/progress/open-database';
 import {applyLook, readLook} from './look';
+import {applyMotion, readMotionEnabled} from './motion';
 import {ProgressProvider} from './progress-provider';
 import {applyTheme, readTheme} from './theme';
 import './index.css';
@@ -18,6 +19,7 @@ if (!root) throw new Error('RDLearn root element is missing.');
 
 applyTheme(readTheme());
 applyLook(readLook());
+applyMotion(readMotionEnabled());
 
 const progressDatabase = new ProgressDatabase();
 openProgressDatabase(progressDatabase);

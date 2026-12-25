@@ -1,6 +1,6 @@
 # CF-202 — .NET эталонные решения
 
-Проверено: 2026-12-24T12:41:54.728Z. Цель: .NET 10, отдельный временный console-проект для каждого упражнения. Сравнение stdout точное, с нормализацией только CRLF/LF.
+Проверено: 2026-12-25T21:06:16.217Z. Цель: .NET 10, отдельный временный console-проект для каждого упражнения. Сравнение stdout точное, с нормализацией только CRLF/LF.
 
 | ID | Результат | Ожидаемый stdout |
 |---|---|---|
@@ -44,7 +44,27 @@
 | cs-ex-038 | PASS | `M1\nM2\n` |
 | cs-ex-039 | PASS | `5\n5\n5\n8\n` |
 | cs-ex-040 | PASS | `Energy: 75\n` |
+| int-ex-001 | PASS | `4\n100\n` |
+| int-ex-001/other-data | PASS | `7\n100\n` |
+| int-ex-002 | PASS | `30\n45\n` |
+| int-ex-002/other-data | PASS | `10\n15\n` |
+| int-ex-003 | PASS | `20\n` |
+| int-ex-003/other-data | PASS | `0\n` |
+| int-ex-004 | PASS | `5\n` |
+| int-ex-004/other-data | PASS | `13\n` |
+| int-ex-005 | PASS | `True\n` |
+| int-ex-005/other-data | PASS | `False\n` |
+| int-ex-006 | PASS | `True\nFalse\n` |
+| int-ex-006/other-data | PASS | `True\nTrue\n` |
+| int-ex-007 | PASS | `15\n` |
+| int-ex-007/other-data | PASS | `1\n` |
+| int-ex-008 | PASS | `42\n` |
+| int-ex-008/other-data | PASS | `200\n` |
+| int-ex-009 | PASS | `30\n40\n` |
+| int-ex-009/other-data | PASS | `5\n15\n` |
+| int-ex-010 | PASS | `100\n75\n` |
+| int-ex-010/other-data | PASS | `100\n0\n` |
 
-Итог: **40/40**.
+Итог: **60/60**.
 
 Повторить: `npm run content:verify-dotnet`.

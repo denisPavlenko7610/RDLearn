@@ -3,7 +3,14 @@ import type {Components, ExtraProps} from 'react-markdown';
 import {ProgramError} from '../components/ProgramError';
 import {Button} from '../components/ui';
 import {messages} from '../locales/index.ts';
+import {LessonBug} from './LessonBug';
+import {LessonFill} from './LessonFill';
+import {LessonOrder} from './LessonOrder';
+import {LessonPairs} from './LessonPairs';
+import {LessonPredict} from './LessonPredict';
 import {LessonQuiz} from './LessonQuiz';
+import {LessonTalk} from './LessonTalk';
+import {parseBug, parseFill, parseOrder, parsePairs, parsePredict, parseTalk} from './light-steps.ts';
 import {parseQuiz} from './quiz.ts';
 import {SafeMarkdown} from './SafeMarkdown';
 import {LessonRunnerContext, useLessonRunner} from './useLessonRunner';
@@ -73,11 +80,15 @@ function RunnableExample({source, broken, children}: {source: string; broken: bo
                 {active &&
                     (runner.startupFailed ? (
                         <p>
-                            {messages.practice.runnerLoadError}{' '}
+                            {messages.practice.runnerLoadError(runner.language)}{' '}
                             <Button onClick={runner.retry}>{messages.practice.retryRunner}</Button>
                         </p>
                     ) : (
-                        <p>{runner.ready ? messages.lesson.exampleRunning : messages.lesson.exampleLoading}</p>
+                        <p>
+                            {runner.ready
+                                ? messages.lesson.exampleRunning
+                                : messages.lesson.exampleLoading(runner.language)}
+                        </p>
                     ))}
                 {result && (
                     <>
@@ -121,7 +132,34 @@ const lessonComponents: Components = {
             const quiz = parseQuiz(source);
             return quiz && <LessonQuiz quiz={quiz} />;
         }
-        if (classNames.includes('language-csharp') && meta.includes('run')) {
+        if (classNames.includes('language-predict')) {
+            const predict = parsePredict(source);
+            return predict && <LessonPredict predict={predict} />;
+        }
+        if (classNames.includes('language-order')) {
+            const step = parseOrder(source);
+            return step && <LessonOrder step={step} />;
+        }
+        if (classNames.includes('language-fill')) {
+            const fill = parseFill(source);
+            return fill && <LessonFill fill={fill} />;
+        }
+        if (classNames.includes('language-bug')) {
+            const step = parseBug(source);
+            return step && <LessonBug step={step} />;
+        }
+        if (classNames.includes('language-pairs')) {
+            const step = parsePairs(source);
+            return step && <LessonPairs step={step} />;
+        }
+        if (classNames.includes('language-talk')) {
+            const talk = parseTalk(source);
+            return talk && <LessonTalk talk={talk} />;
+        }
+        if (
+            (classNames.includes('language-csharp') || classNames.includes('language-python')) &&
+            meta.includes('run')
+        ) {
             return (
                 <RunnableExample source={source} broken={meta.includes('broken') || meta.includes('crash')}>
                     {children}
@@ -150,7 +188,9 @@ export function LessonArticle({
     /** Loads C# right away and shows how the loading goes. */
     preload?: boolean;
 }) {
-    const {lessonRunner, frame} = useLessonRunner();
+    // A lesson teaches one language, so one runner serves all its examples.
+    const python = /^```python run/m.test(markdown);
+    const {lessonRunner, frame} = useLessonRunner(python ? 'python' : 'csharp');
     const preloadRunner = lessonRunner.preload;
     useEffect(() => {
         if (preload) preloadRunner();
@@ -169,12 +209,13 @@ export function LessonArticle({
                 <div className="lesson-runner-loading" role="status">
                     {lessonRunner.startupFailed ? (
                         <p>
-                            {messages.practice.runnerLoadError}{' '}
+                            {messages.practice.runnerLoadError(lessonRunner.language)}{' '}
                             <Button onClick={lessonRunner.retry}>{messages.practice.retryRunner}</Button>
                         </p>
                     ) : (
                         <p>
-                            <span className="loading-ring" aria-hidden="true" /> {messages.lesson.exampleLoading}
+                            <span className="loading-ring" aria-hidden="true" />{' '}
+                            {messages.lesson.exampleLoading(lessonRunner.language)}
                         </p>
                     )}
                 </div>
@@ -186,7 +227,7 @@ export function LessonArticle({
                 <iframe
                     ref={frame.ref}
                     className="runner-frame"
-                    title={messages.practice.frameTitle}
+                    title={messages.practice.frameTitle(lessonRunner.language)}
                     src={frame.src}
                     onLoad={frame.onLoad}
                 />

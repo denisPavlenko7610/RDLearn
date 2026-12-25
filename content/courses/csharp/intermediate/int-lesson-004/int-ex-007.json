@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-007",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Сумма из журнала",
+  "purpose": "Проверка типа защищает от падения.",
+  "statement": "Сложи в `sum` только целые числа из журнала.",
+  "starterCode": "object[] log = { 10, \"пауза\", 5 };\nint sum = 0;\n// Сложи только числа\nConsole.WriteLine(sum);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "15\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ 10, \"пауза\", 5 }",
+          "to": "{ \"a\", 1, 2.5 }"
+        }
+      ],
+      "expectedStdout": "1\n"
+    }
+  ],
+  "hints": [
+    "Как узнать, что лежит в `object`?",
+    "`is` проверяет тип и даёт значение.",
+    "`if (item is int number) sum += number;`"
+  ],
+  "solution": "object[] log = { 10, \"пауза\", 5 };\nint sum = 0;\nforeach (object item in log)\n{\n    if (item is int number) sum += number;\n}\nConsole.WriteLine(sum);\n",
+  "difficulty": "medium"
+}

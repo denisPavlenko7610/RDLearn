@@ -2,6 +2,7 @@ import {useEffect, useState} from 'react';
 import {LessonPlaceRepository} from '../infrastructure/progress/lesson-place-repository';
 import {getProgressStorageErrorMessage} from '../infrastructure/progress/storage-error';
 import {messages} from '../locales/index.ts';
+import {isMotionAllowed} from '../use-motion';
 import {useProgressDatabase} from '../progress-provider';
 import {findStepIndex, type LessonStep} from './lesson-steps';
 import {readWholeLesson, saveWholeLesson} from './lesson-view';
@@ -65,8 +66,7 @@ export function useLessonSteps(lessonId: string, steps: readonly LessonStep[]) {
         const heading = target && document.getElementById(target.id);
         if (!heading) return;
         if (target.focus) heading.focus({preventScroll: true});
-        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        heading.scrollIntoView({block: 'start', behavior: reducedMotion ? 'instant' : target.behavior});
+        heading.scrollIntoView({block: 'start', behavior: isMotionAllowed() ? target.behavior : 'instant'});
     }, [target]);
 
     function next() {

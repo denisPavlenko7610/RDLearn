@@ -66,8 +66,245 @@
         grid-template-columns: minmax(0, 1fr);
     }
 
-    .course-aside,
     .course-modules {
         grid-area: auto;
+        order: 1;
+    }
+
+    /* The next step stays first, the map follows it, the rest of the aside goes last. */
+    .course-aside {
+        display: contents;
+    }
+
+    .course-aside > .card:not(.next-step) {
+        order: 2;
+    }
+}
+
+/* The way: a line on the left that joins the districts. */
+.course-modules {
+    position: relative;
+}
+
+.district {
+    position: relative;
+}
+
+.district:not(:has(+ .course-fork))::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: var(--space-8);
+    width: 4px;
+    height: var(--space-4);
+    background: var(--color-border-panel);
+}
+
+.district:is([data-state='done'], [data-state='caught-up'])::after {
+    background: var(--color-success-dot);
+}
+
+.district[data-state='now'] {
+    border-color: var(--color-text-link);
+}
+
+.district[data-state='soon'] {
+    border-style: dashed;
+}
+
+.district-head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-4);
+}
+
+summary.district-head {
+    border-radius: var(--radius-md);
+    list-style: none;
+    cursor: pointer;
+}
+
+summary.district-head::-webkit-details-marker {
+    display: none;
+}
+
+summary.district-head::after {
+    content: '';
+    width: 0.625rem;
+    height: 0.625rem;
+    grid-column: 3;
+    margin-right: var(--space-1);
+    border: solid var(--color-text-description);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+details[open] > summary.district-head::after {
+    transform: rotate(-135deg);
+}
+
+.district-copy {
+    grid-column: 2;
+}
+
+.district-head:not(:has(.district-art)) .district-copy {
+    grid-column: 1 / 3;
+}
+
+.district-copy p {
+    margin: 0;
+}
+
+.district-copy h2 {
+    margin: var(--space-0-5) 0 var(--space-1);
+}
+
+.district-eyebrow {
+    color: var(--color-text-link);
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+.district-copy .district-facts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
+    margin-top: var(--space-2);
+    font-size: 0.875rem;
+}
+
+.district-state {
+    gap: var(--space-1);
+    white-space: normal;
+}
+
+.district:is([data-state='done'], [data-state='caught-up']) .district-state {
+    border-color: var(--color-border-success);
+    color: var(--color-text-success);
+    background: var(--color-background-success);
+}
+
+.district[data-state='now'] .district-state,
+.map-here {
+    border-color: var(--color-border-button-primary);
+    color: var(--color-on-accent);
+    background: var(--color-background-active-tab);
+}
+
+.map-here {
+    flex: none;
+    border-radius: var(--radius-pill);
+    padding: var(--space-0-5) var(--space-3);
+    font-size: 0.8125rem;
+    font-weight: 700;
+}
+
+.district-more {
+    margin: var(--space-3) 0 0;
+    font-size: 0.875rem;
+}
+
+.map-lesson {
+    min-width: 0;
+    display: grid;
+    flex: 1;
+    gap: var(--space-0-5);
+}
+
+.row-list li.here {
+    border-width: 2px;
+    border-color: var(--color-text-link);
+}
+
+.district-art {
+    width: 7.5rem;
+    height: auto;
+    display: block;
+}
+
+.district-art path,
+.district-art circle {
+    stroke: var(--color-text-description);
+    stroke-width: 2;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+
+.district-body {
+    fill: var(--color-surface-raised);
+}
+
+.district-art :is(.district-line, .district-ground, .district-ink) {
+    fill: none;
+}
+
+.district-art .district-ink {
+    stroke-width: 3;
+}
+
+.district-art .lit {
+    fill: var(--color-surface);
+}
+
+.district:is([data-state='done'], [data-state='caught-up'], [data-state='now']) .lit {
+    fill: var(--color-background-active-tab);
+}
+
+.district:is([data-state='done'], [data-state='caught-up'], [data-state='now']) .district-ink {
+    stroke: var(--color-surface);
+}
+
+.district[data-state='soon'] .district-art {
+    opacity: 0.55;
+}
+
+.course-fork {
+    border: 1px solid var(--color-border-panel);
+    border-radius: var(--radius-panel);
+    padding: var(--space-5);
+    background: var(--color-surface);
+}
+
+.course-fork h2,
+.course-fork h3 {
+    margin: 0;
+}
+
+.course-fork p {
+    margin: var(--space-1) 0 0;
+    color: var(--color-text-description);
+}
+
+.course-fork ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: var(--space-3);
+    margin: var(--space-4) 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.course-fork h3 {
+    margin-top: var(--space-2);
+}
+
+@media (max-width: 600px) {
+    .district-head {
+        gap: var(--space-3);
+    }
+
+    .district-art {
+        width: 4.5rem;
+        align-self: start;
+    }
+
+    .map-here {
+        padding-inline: var(--space-2);
+    }
+
+    .course-modules .row-list li > .icon {
+        display: none;
     }
 }

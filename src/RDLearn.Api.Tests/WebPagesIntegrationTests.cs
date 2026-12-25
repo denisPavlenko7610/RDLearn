@@ -27,6 +27,7 @@ public sealed class WebPagesIntegrationTests : IDisposable
 	[InlineData("/playground", "shell")]
 	[InlineData("/progress", "shell")]
 	[InlineData("/bookmarks", "shell")]
+	[InlineData("/review", "shell")]
 	[InlineData("/settings", "shell")]
 	[InlineData("/settings/", "shell")]
 	[InlineData("/projects", "shell")]
