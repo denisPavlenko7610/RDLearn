@@ -5,7 +5,7 @@ async function replaceSource(page: Page, source: string) {
     await page.locator(".monaco-editor .view-lines").click();
     const isMac = await page.evaluate(() => navigator.userAgent.includes("Macintosh"));
     await page.keyboard.press(isMac ? "Meta+A" : "Control+A");
-    await page.keyboard.insertText(source);
+    await page.keyboard.press("Backspace").then(() => page.keyboard.insertText(source));
 }
 
 const exercises = [
