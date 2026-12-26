@@ -1,0 +1,1052 @@
+/*
+ * Anime looks. The classic look is the base stylesheet itself, so nothing here applies to it.
+ * Each look and theme pair sets a short palette; the semantic color tokens are derived from it.
+ */
+@font-face {
+    font-family: 'Rubik Display';
+    font-style: italic;
+    font-weight: 900;
+    font-display: swap;
+    src: url('../assets/fonts/rubik-black-italic.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Rubik Display';
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url('../assets/fonts/rubik-bold.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Dela Gothic One';
+    font-display: swap;
+    src: url('../assets/fonts/dela-gothic-one.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Tektur';
+    font-weight: 800;
+    font-display: swap;
+    src: url('../assets/fonts/tektur-extrabold.woff2') format('woff2');
+}
+
+:root[data-look='anime'] {
+    --look-bg: #0c1020;
+    --look-surface: #161c31;
+    --look-surface-2: #1e2640;
+    --look-surface-3: #28324f;
+    --look-line: #3a4770;
+    --look-control: #6b7bab;
+    --look-text: #eef2ff;
+    --look-text-2: #c3cce4;
+    --look-text-3: #a5b0d0;
+    --look-accent: #4fd8ff;
+    --look-accent-hover: #7be3ff;
+    --look-on-accent: #03202b;
+    --look-accent-text: #74e1ff;
+    --look-accent-soft: #1b3249;
+    --look-accent-line: #2f7d9c;
+    --look-livery: #ff4f9a;
+    --look-scene: url('../assets/backgrounds/city/city-night.webp');
+}
+
+:root[data-look='anime'][data-theme='light'] {
+    --look-bg: #ced9e8;
+    --look-surface: #f1f5fb;
+    --look-surface-2: #e1e9f4;
+    --look-surface-3: #cfdbeb;
+    --look-line: #a9bcd6;
+    --look-control: #64799a;
+    --look-text: #121d30;
+    --look-text-2: #33435c;
+    --look-text-3: #42526b;
+    --look-accent: #1550c4;
+    --look-accent-hover: #1043a6;
+    --look-on-accent: #f5f9ff;
+    --look-accent-text: #1348b2;
+    --look-accent-soft: #dbe6fa;
+    --look-accent-line: #86a6e0;
+    --look-livery: #e0357f;
+    --look-scene: url('../assets/backgrounds/city/city-day.webp');
+}
+
+/* The sky moves with the module (learning/scene.ts). Only the scene and the livery change, text keeps its colors. */
+:root[data-look='anime'][data-theme='dark'] .shell:has([data-scene='ocean']) {
+    --look-scene: url('../assets/backgrounds/city/city-ocean.webp');
+    --look-livery: #3fe0c0;
+}
+
+:root[data-look='anime'][data-theme='dark'] .shell:has([data-scene='dusk']) {
+    --look-scene: url('../assets/backgrounds/city/city-dusk.webp');
+    --look-livery: #ff7d8f;
+}
+
+:root[data-look='anime'][data-theme='dark'] .shell:has([data-scene='ember']) {
+    --look-scene: url('../assets/backgrounds/city/city-ember.webp');
+    --look-livery: #ff9c45;
+}
+
+:root[data-look='anime'][data-theme='dark'] .shell:has([data-scene='sunrise']) {
+    --look-scene: url('../assets/backgrounds/city/city-sunrise.webp');
+    --look-livery: #ff9db0;
+}
+
+/* The light theme keeps the day sky until the last module. */
+:root[data-look='anime'][data-theme='light'] .shell:has([data-scene='sunrise']) {
+    --look-scene: url('../assets/backgrounds/city/city-sunrise.webp');
+    --look-livery: #d63a66;
+}
+
+:root[data-look='manga'] {
+    --look-bg: #0f0f13;
+    --look-surface: #18181e;
+    --look-surface-2: #22222a;
+    --look-surface-3: #2e2e38;
+    --look-line: #f4f4f6;
+    --look-control: #b9b9c4;
+    --look-text: #f4f4f6;
+    --look-text-2: #d2d2da;
+    --look-text-3: #b4b4c0;
+    --look-accent: #ff6570;
+    --look-accent-hover: #ff8790;
+    --look-on-accent: #1d0306;
+    --look-accent-text: #ff8d95;
+    --look-accent-soft: #38191e;
+    --look-accent-line: #ff6570;
+    --look-livery: #ff6570;
+}
+
+:root[data-look='manga'][data-theme='light'] {
+    --look-bg: #e4e4e7;
+    --look-surface: #fbfbfc;
+    --look-surface-2: #efeff2;
+    --look-surface-3: #dfdfe4;
+    --look-line: #14161a;
+    --look-control: #14161a;
+    --look-text: #14161a;
+    --look-text-2: #33363d;
+    --look-text-3: #494d55;
+    --look-accent: #c4161f;
+    --look-accent-hover: #a3111b;
+    --look-on-accent: #ffffff;
+    --look-accent-text: #a8121b;
+    --look-accent-soft: #fbe6e7;
+    --look-accent-line: #c4161f;
+    --look-livery: #c4161f;
+}
+
+:root[data-look='neon'] {
+    --look-bg: #05060d;
+    --look-surface: #10121f;
+    --look-surface-2: #181b2d;
+    --look-surface-3: #232742;
+    --look-line: #353d68;
+    --look-control: #6f79ab;
+    --look-text: #eef0fb;
+    --look-text-2: #c3c8e2;
+    --look-text-3: #a4aacb;
+    --look-accent: #6fe3ee;
+    --look-accent-hover: #9aedf4;
+    --look-on-accent: #042226;
+    --look-accent-text: #7fe7f1;
+    --look-accent-soft: #14303f;
+    --look-accent-line: #357f95;
+    --look-livery: #c786f5;
+    --look-scene: url('../assets/backgrounds/neon/neon-midnight.webp');
+}
+
+:root[data-look='neon'][data-theme='light'] {
+    --look-bg: #b9b6d4;
+    --look-surface: #d6d3e8;
+    --look-surface-2: #cac7e0;
+    --look-surface-3: #bfbbd8;
+    --look-line: #9692bb;
+    --look-control: #55557c;
+    --look-text: #151528;
+    --look-text-2: #2c2c46;
+    --look-text-3: #37374f;
+    --look-accent: #52259f;
+    --look-accent-hover: #431c85;
+    --look-on-accent: #fbf9ff;
+    --look-accent-text: #46198a;
+    --look-accent-soft: #c7bde6;
+    --look-accent-line: #8a74bf;
+    --look-livery: #8f1f6d;
+}
+
+/* Choices of the neon look (neon.ts). Palettes keep the luminance of midnight, so contrast is the same. */
+:root[data-look='neon'][data-theme='light'][data-neon-panels='white'] {
+    --look-bg: #dcdcea;
+    --look-surface: #f7f7fc;
+    --look-surface-2: #ebebf5;
+    --look-surface-3: #dbdbec;
+    --look-line: #adadcd;
+    --look-control: #66668f;
+    --look-text: #17172b;
+    --look-text-2: #383853;
+    --look-text-3: #484864;
+    --look-accent: #5b2bb5;
+    --look-accent-hover: #4a2196;
+    --look-on-accent: #fbf9ff;
+    --look-accent-text: #55279f;
+    --look-accent-soft: #e8e0f8;
+    --look-accent-line: #a58fd6;
+    --look-livery: #a3277f;
+}
+
+:root[data-look='neon'][data-neon-color='ocean'] {
+    --look-bg: #030708;
+    --look-surface: #0b1416;
+    --look-surface-2: #111e21;
+    --look-surface-3: #192c2f;
+    --look-line: #26444a;
+    --look-control: #52838d;
+    --look-text: #e1f4f8;
+    --look-text-2: #abcfd7;
+    --look-text-3: #88b3bb;
+    --look-accent: #47e9d4;
+    --look-accent-hover: #86f2e3;
+    --look-accent-text: #5cedda;
+    --look-accent-soft: #10322e;
+    --look-accent-line: #2f8378;
+    --look-livery: #61a5f2;
+    --look-scene: url('../assets/backgrounds/neon/neon-ocean.webp');
+}
+
+:root[data-look='neon'][data-theme='light'][data-neon-color='ocean'] {
+    --look-bg: #9ebfc6;
+    --look-surface: #c1dadf;
+    --look-surface-2: #b2cfd4;
+    --look-surface-3: #a3c4ca;
+    --look-line: #719ea7;
+    --look-control: #435d62;
+    --look-text: #0e191b;
+    --look-text-2: #213134;
+    --look-text-3: #2c3c3f;
+    --look-accent: #124a4f;
+    --look-accent-hover: #0e3c40;
+    --look-accent-text: #0c3d42;
+    --look-accent-soft: #8cced4;
+    --look-accent-line: #438b91;
+    --look-livery: #1e508a;
+}
+
+:root[data-look='neon'][data-theme='light'][data-neon-color='ocean'][data-neon-panels='white'] {
+    --look-bg: #d0e0e3;
+    --look-surface: #f2f9fa;
+    --look-surface-2: #e2eef0;
+    --look-surface-3: #cce0e4;
+    --look-line: #92b6bd;
+    --look-control: #536e74;
+    --look-text: #101b1d;
+    --look-text-2: #2c3d41;
+    --look-text-3: #3b4e52;
+    --look-accent: #15545a;
+    --look-accent-hover: #104449;
+    --look-accent-text: #144c51;
+    --look-accent-soft: #beecf0;
+    --look-accent-line: #41a8b2;
+    --look-livery: #265e9d;
+}
+
+:root[data-look='neon'][data-neon-color='forest'] {
+    --look-bg: #030804;
+    --look-surface: #0b150d;
+    --look-surface-2: #111f13;
+    --look-surface-3: #182e1c;
+    --look-line: #24472a;
+    --look-control: #4f8859;
+    --look-text: #ddf7e2;
+    --look-text-2: #a6d4ae;
+    --look-text-3: #83b88c;
+    --look-accent: #aae520;
+    --look-accent-hover: #c5ee64;
+    --look-accent-text: #b3e935;
+    --look-accent-soft: #27310f;
+    --look-accent-line: #667f2d;
+    --look-livery: #0fb87f;
+    --look-scene: url('../assets/backgrounds/neon/neon-forest.webp');
+}
+
+:root[data-look='neon'][data-theme='light'][data-neon-color='forest'] {
+    --look-bg: #9ac3a1;
+    --look-surface: #beddc3;
+    --look-surface-2: #afd3b5;
+    --look-surface-3: #9fc8a6;
+    --look-line: #6ca375;
+    --look-control: #426047;
+    --look-text: #0d1a10;
+    --look-text-2: #203323;
+    --look-text-3: #2b3e2e;
+    --look-accent: #124e21;
+    --look-accent-hover: #0d3f1a;
+    --look-accent-text: #0c4019;
+    --look-accent-soft: #8ad39c;
+    --look-accent-line: #429055;
+    --look-livery: #145a43;
+}
+
+:root[data-look='neon'][data-theme='light'][data-neon-color='forest'][data-neon-panels='white'] {
+    --look-bg: #cfe2d2;
+    --look-surface: #f1faf2;
+    --look-surface-2: #e1f0e3;
+    --look-surface-3: #cae3ce;
+    --look-line: #8eba96;
+    --look-control: #517156;
+    --look-text: #0f1c11;
+    --look-text-2: #2b3f2e;
+    --look-text-3: #39503d;
+    --look-accent: #155826;
+    --look-accent-hover: #10471e;
+    --look-accent-text: #134f22;
+    --look-accent-soft: #bcf0c9;
+    --look-accent-line: #40af5c;
+    --look-livery: #19694e;
+}
+
+:root[data-look='neon'][data-neon-color='ember'] {
+    --look-bg: #0a0604;
+    --look-surface: #1a110d;
+    --look-surface-2: #261914;
+    --look-surface-3: #37251d;
+    --look-line: #57392c;
+    --look-control: #9f715d;
+    --look-text: #faeee9;
+    --look-text-2: #ddc4b9;
+    --look-text-3: #c4a598;
+    --look-accent: #f5caa9;
+    --look-accent-hover: #f8dac2;
+    --look-accent-text: #f7d0b2;
+    --look-accent-soft: #402714;
+    --look-accent-line: #a4683a;
+    --look-livery: #f47aa3;
+    --look-scene: url('../assets/backgrounds/neon/neon-ember.webp');
+}
+
+:root[data-look='neon'][data-theme='light'][data-neon-color='ember'] {
+    --look-bg: #cdb4aa;
+    --look-surface: #e3d2ca;
+    --look-surface-2: #dac6bd;
+    --look-surface-3: #d1b9af;
+    --look-line: #b08f81;
+    --look-control: #6b5449;
+    --look-text: #1f1510;
+    --look-text-2: #3a2b25;
+    --look-text-3: #453630;
+    --look-accent: #712f1a;
+    --look-accent-hover: #5d2514;
+    --look-accent-text: #612412;
+    --look-accent-soft: #e1baaf;
+    --look-accent-line: #b36f5a;
+    --look-livery: #952047;
+}
+
+:root[data-look='neon'][data-theme='light'][data-neon-color='ember'][data-neon-panels='white'] {
+    --look-bg: #e6dbd6;
+    --look-surface: #fbf7f5;
+    --look-surface-2: #f3eae6;
+    --look-surface-3: #e8dad3;
+    --look-line: #c5aa9f;
+    --look-control: #7e645a;
+    --look-text: #211712;
+    --look-text-2: #473730;
+    --look-text-3: #58473f;
+    --look-accent: #80351e;
+    --look-accent-hover: #692a17;
+    --look-accent-text: #73301c;
+    --look-accent-soft: #f6dfd8;
+    --look-accent-line: #cd8a76;
+    --look-livery: #aa2954;
+}
+
+:root[data-look='neon'][data-neon-color='dusk'] {
+    --look-bg: #0a050c;
+    --look-surface: #190f1d;
+    --look-surface-2: #25172a;
+    --look-surface-3: #36213e;
+    --look-line: #563262;
+    --look-control: #996aa8;
+    --look-text: #f7edfb;
+    --look-text-2: #d9c1e1;
+    --look-text-3: #bfa1c9;
+    --look-accent: #f8c5cc;
+    --look-accent-hover: #fbd7db;
+    --look-accent-text: #f9ccd2;
+    --look-accent-soft: #521a21;
+    --look-accent-line: #c15160;
+    --look-livery: #f36fdd;
+    --look-scene: url('../assets/backgrounds/neon/neon-dusk.webp');
+}
+
+:root[data-look='neon'][data-theme='light'][data-neon-color='dusk'] {
+    --look-bg: #c9b1d1;
+    --look-surface: #e1d0e6;
+    --look-surface-2: #d7c3de;
+    --look-surface-3: #ceb7d5;
+    --look-line: #ac8bb7;
+    --look-control: #6a4f73;
+    --look-text: #1f1223;
+    --look-text-2: #3a2840;
+    --look-text-3: #44334a;
+    --look-accent: #7d1d40;
+    --look-accent-hover: #671634;
+    --look-accent-text: #6b1333;
+    --look-accent-soft: #e4b7c7;
+    --look-accent-line: #b96785;
+    --look-livery: #8c1e7a;
+}
+
+:root[data-look='neon'][data-theme='light'][data-neon-color='dusk'][data-neon-panels='white'] {
+    --look-bg: #e5d9e8;
+    --look-surface: #faf6fc;
+    --look-surface-2: #f1e9f4;
+    --look-surface-3: #e6d8ea;
+    --look-line: #c1a7c9;
+    --look-control: #7c6086;
+    --look-text: #211426;
+    --look-text-2: #47344d;
+    --look-text-3: #57445e;
+    --look-accent: #8d2249;
+    --look-accent-hover: #741a3b;
+    --look-accent-text: #7f1f42;
+    --look-accent-soft: #f7dde7;
+    --look-accent-line: #d283a0;
+    --look-livery: #a0268c;
+}
+
+:root[data-look='neon'][data-neon-color='lavender'] {
+    --look-bg: #08050d;
+    --look-surface: #16101f;
+    --look-surface-2: #20182e;
+    --look-surface-3: #2f2342;
+    --look-line: #49366a;
+    --look-control: #8771ac;
+    --look-text: #f3eefb;
+    --look-text-2: #cfc4e3;
+    --look-text-3: #b3a5cc;
+    --look-accent: #e6c7f8;
+    --look-accent-hover: #eed8fb;
+    --look-accent-text: #e9cdfa;
+    --look-accent-soft: #411c57;
+    --look-accent-line: #9c58c4;
+    --look-livery: #c99b11;
+    --look-scene: url('../assets/backgrounds/neon/neon-lavender.webp');
+}
+
+:root[data-look='neon'][data-theme='light'][data-neon-color='lavender'] {
+    --look-bg: #bfb4d3;
+    --look-surface: #dad2e7;
+    --look-surface-2: #cfc6df;
+    --look-surface-3: #c4b9d7;
+    --look-line: #9f8fb9;
+    --look-control: #605278;
+    --look-text: #1a1426;
+    --look-text-2: #332a43;
+    --look-text-3: #3e354c;
+    --look-accent: #5a2398;
+    --look-accent-hover: #491b7f;
+    --look-accent-text: #4b1885;
+    --look-accent-soft: #cebbe5;
+    --look-accent-line: #9470bd;
+    --look-livery: #604d15;
+}
+
+:root[data-look='neon'][data-theme='light'][data-neon-color='lavender'][data-neon-panels='white'] {
+    --look-bg: #e0dbe9;
+    --look-surface: #f9f7fc;
+    --look-surface-2: #eeeaf5;
+    --look-surface-3: #e0daeb;
+    --look-line: #b6aacb;
+    --look-control: #72638b;
+    --look-text: #1d1628;
+    --look-text-2: #403650;
+    --look-text-3: #504661;
+    --look-accent: #6529ab;
+    --look-accent-hover: #531f8d;
+    --look-accent-text: #5b2599;
+    --look-accent-soft: #ebdff8;
+    --look-accent-line: #ae8cd5;
+    --look-livery: #6f5a1b;
+}
+
+:root[data-look='neon'][data-neon-city='dim'] .shell:not(:has(.lesson-preview, .practice-page))::before {
+    opacity: 0.35;
+}
+
+:root[data-look='neon'][data-neon-city='bright'] .shell::before {
+    filter: brightness(1.9) saturate(1.2);
+}
+
+:root:is([data-look='anime'], [data-look='manga'], [data-look='neon']):is([data-theme='dark'], [data-theme='light']) {
+    --look-font: 'Rubik Display', Inter, 'Segoe UI', sans-serif;
+    --look-frame: 1px;
+    --look-hard-shadow: 0 10px 28px var(--color-panel-shadow);
+    --radius-panel: 4px 20px 4px 20px;
+    --radius-nav: 3px 12px 3px 12px;
+    --radius-button: 3px 12px 3px 12px;
+    --color-canvas: var(--look-bg);
+    --color-shell: var(--look-bg);
+    --color-surface: var(--look-surface);
+    --color-surface-raised: var(--look-surface-2);
+    --color-surface-hover: var(--look-surface-3);
+    --color-surface-input: var(--look-surface);
+    --color-border: var(--look-line);
+    --color-border-subtle: var(--look-line);
+    --color-border-control: var(--look-control);
+    --color-text-primary: var(--look-text);
+    --color-text-secondary: var(--look-text-2);
+    --color-text-navigation: var(--look-text-2);
+    --color-text-hover: var(--look-text);
+    --color-text-version: var(--look-text-2);
+    --color-text-muted: var(--look-text-3);
+    --color-text-link: var(--look-accent-text);
+    --color-focus: var(--look-accent);
+    --color-accent-violet: var(--look-accent);
+    --color-accent-violet-strong: var(--look-accent);
+    --color-accent-blue: var(--look-accent);
+    --color-accent-cyan: var(--look-accent);
+    --color-on-accent: var(--look-on-accent);
+    --color-glow: transparent;
+    --color-brand-start: var(--look-accent);
+    --color-brand-end: var(--look-accent);
+    --color-brand-shadow: transparent;
+    --color-active-shadow: transparent;
+    --color-runtime-border: var(--look-line);
+    --color-runtime-surface-start: var(--look-surface-2);
+    --color-runtime-surface-end: var(--look-surface-2);
+    --color-text-runtime-meta: var(--look-text-3);
+    --color-text-breadcrumb: var(--look-text-3);
+    --color-text-breadcrumb-current: var(--look-text);
+    --color-border-version: var(--look-line);
+    --color-border-icon: var(--look-line);
+    --color-text-icon: var(--look-text-2);
+    --color-eyebrow: var(--look-accent-text);
+    --color-gradient-violet: var(--look-livery);
+    --color-gradient-cyan: var(--look-accent);
+    --color-border-tag: var(--look-accent-line);
+    --color-text-tag: var(--look-accent-text);
+    --color-background-tag: var(--look-accent-soft);
+    --color-text-title: var(--look-text);
+    --color-text-description: var(--look-text-2);
+    --color-text-meta: var(--look-text-3);
+    --color-border-panel: var(--look-line);
+    --color-panel-start: var(--look-surface);
+    --color-panel-end: var(--look-surface);
+    --color-border-badge: var(--look-accent-line);
+    --color-text-badge: var(--look-accent-text);
+    --color-background-badge: var(--look-accent-soft);
+    --color-text-difficulty: var(--look-text-3);
+    --color-text-task: var(--look-text-2);
+    --color-text-inline-code: var(--look-accent-text);
+    --color-background-inline-code: var(--look-accent-soft);
+    --color-background-solution: var(--look-surface-2);
+    --color-text-solution: var(--look-text);
+    --color-divider: var(--look-surface-3);
+    --color-border-test-row: var(--look-surface-3);
+    --color-border-action: var(--look-surface-3);
+    --color-text-test-meta: var(--look-text-3);
+    --color-border-hint: var(--look-accent-line);
+    --color-text-hint: var(--look-accent-text);
+    --color-hint-start: var(--look-accent-soft);
+    --color-hint-end: var(--look-accent-soft);
+    --color-text-hint-title: var(--look-accent-text);
+    --color-text-hint-body: var(--look-text-2);
+    --color-background-editor-header: var(--look-surface-2);
+    --color-text-editor-tabs: var(--look-text-2);
+    --color-unsaved: var(--look-livery);
+    --color-border-editor-footer: var(--look-surface-3);
+    --color-text-editor-status: var(--look-text-3);
+    --color-border-button: var(--look-control);
+    --color-background-button: var(--look-surface-2);
+    --color-border-button-hover: var(--look-accent);
+    --color-background-button-hover: var(--look-surface-3);
+    --color-border-button-primary: var(--look-accent);
+    --color-primary-start: var(--look-accent);
+    --color-primary-middle: var(--look-accent);
+    --color-primary-end: var(--look-accent);
+    --color-primary-shadow: transparent;
+    --color-border-output: var(--look-surface-3);
+    --color-border-result: var(--look-control);
+    --color-text-result: var(--look-text-2);
+    --color-background-result: var(--look-surface-3);
+    --color-text-output-empty: var(--look-text-3);
+    --color-spinner-accent: var(--look-accent);
+    --color-text-case: var(--look-text-2);
+    --color-text-case-meta: var(--look-text-3);
+    --color-text-duration: var(--look-text-3);
+    --color-text-footer: var(--look-text-2);
+    --color-background-code: var(--look-surface-2);
+    --color-background-active-tab: var(--look-accent);
+}
+
+:root[data-look='manga']:is([data-theme='dark'], [data-theme='light']) {
+    --look-font: 'Dela Gothic One', 'Arial Black', sans-serif;
+    --look-frame: 2px;
+    --look-hard-shadow: 5px 5px 0 var(--look-line);
+    --radius-sm: 2px;
+    --radius-md: 3px;
+    --radius-lg: 3px;
+    --radius-nav: 3px;
+    --radius-panel: 3px;
+    --radius-button: 3px;
+}
+
+:root:is([data-look='anime'], [data-look='manga'], [data-look='neon']) {
+    /* Scene behind the whole page. Every text block below has its own solid surface. */
+    & .shell {
+        isolation: isolate;
+        background: none;
+    }
+
+    & .shell::before {
+        content: '';
+        position: fixed;
+        z-index: -1;
+        inset: 0;
+        background: var(--look-scene) 60% 100% / cover var(--look-bg);
+    }
+
+    /* Reading and coding stay calm: the scene is almost hidden there. */
+    & .shell:has(.lesson-preview, .practice-page)::before {
+        opacity: 0.16;
+    }
+
+    & .shell-sidebar {
+        border-color: var(--look-accent-line);
+    }
+
+    & .shell-brand,
+    & .page-header h1,
+    & .home-hero h1 {
+        font-family: var(--look-font);
+        font-style: italic;
+        font-weight: 900;
+        letter-spacing: -0.02em;
+    }
+
+    & .page h2,
+    & .page h3,
+    & .shell-nav-item,
+    & .button-primary,
+    & .page-eyebrow,
+    & .progress-stat-card dd,
+    & .course-percentage {
+        font-family: var(--look-font);
+        font-weight: 700;
+        letter-spacing: 0;
+    }
+
+    & .shell-topbar {
+        height: auto;
+        min-height: 3.25rem;
+        margin-top: var(--space-4);
+        border: var(--look-frame) solid var(--look-line);
+        border-radius: var(--radius-panel);
+        padding: var(--space-1-5) var(--space-3) var(--space-1-5) var(--space-4);
+        background: var(--look-surface);
+    }
+
+    & .page {
+        padding-top: var(--space-4);
+    }
+
+    & .shell-footer {
+        border: var(--look-frame) solid var(--look-line);
+        border-radius: var(--radius-panel);
+        padding: var(--space-2) var(--space-4);
+        background: var(--look-surface);
+    }
+
+    & .card,
+    & .panel,
+    & .state-card {
+        border-width: var(--look-frame);
+        box-shadow: var(--look-hard-shadow);
+    }
+
+    & .card-link,
+    & .button-primary,
+    & .button-secondary {
+        transition:
+            transform 0.15s,
+            border-color 0.15s,
+            background-color 0.15s;
+    }
+
+    & .card-link:hover {
+        transform: translateY(-3px);
+    }
+
+    & .button-primary,
+    & .button-secondary {
+        border-radius: var(--radius-button);
+    }
+
+    & .button-primary:hover {
+        border-color: var(--look-accent-hover);
+        background: var(--look-accent-hover);
+        filter: none;
+    }
+
+    & .page-eyebrow {
+        width: fit-content;
+        border-radius: 2px 10px 2px 10px;
+        padding: var(--space-0-5) var(--space-3);
+        color: var(--look-accent-text);
+        background: var(--look-accent-soft);
+        font-size: 0.8125rem;
+    }
+
+    /* Text that normally lies on the page background gets a surface of its own. */
+    & .catalog-filters,
+    & .info-section,
+    & .info-page > p,
+    & .info-page > ul,
+    & .info-notice,
+    & .loading-state,
+    & .progress-page-note,
+    & .practice-page .page-heading {
+        border: var(--look-frame) solid var(--look-line);
+        border-radius: var(--radius-panel);
+        padding: var(--space-4);
+        background: var(--look-surface);
+    }
+
+    & .practice-page .page-footer {
+        margin-top: var(--space-3);
+        border-radius: var(--radius-nav);
+        padding: var(--space-2) var(--space-4);
+        background: var(--look-surface);
+    }
+
+    & .info-section > :last-child {
+        margin-bottom: 0;
+    }
+
+    & .info-section > h2 {
+        margin-top: 0;
+    }
+
+    & .practice-page .page-heading {
+        margin-bottom: var(--space-4);
+    }
+
+    & .loading-state {
+        width: fit-content;
+        margin-inline: auto;
+    }
+
+    & .catalog-count {
+        width: fit-content;
+        border-radius: var(--radius-nav);
+        padding: var(--space-1) var(--space-3);
+        background: var(--look-surface);
+    }
+
+    & .home-page > section:not(.home-data) > h2,
+    & .progress-page section > h2 {
+        width: fit-content;
+        border-left: 0.5rem solid var(--look-livery);
+        border-radius: 0 12px 0 0;
+        padding: var(--space-1-5) var(--space-5) var(--space-1-5) var(--space-3);
+        background: var(--look-surface);
+    }
+
+    & .lesson-preview {
+        border: var(--look-frame) solid var(--look-line);
+        border-radius: var(--radius-panel);
+        margin-top: var(--space-4);
+        padding: clamp(var(--space-4), 3vw, var(--space-8));
+        background: var(--look-surface);
+    }
+
+    & .lesson-toc,
+    & .lesson-example,
+    & .lesson-step {
+        background: var(--look-surface-2);
+    }
+
+    /* Page banner: scene, livery stripes and a character beside the title. */
+    & .page-header,
+    & .home-hero {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        border: var(--look-frame) solid var(--look-line);
+        border-radius: var(--radius-panel);
+        background: var(--look-scene) 75% 35% / cover var(--look-surface-3);
+        box-shadow: var(--look-hard-shadow);
+    }
+
+    & .page-header {
+        min-height: 13rem;
+        align-items: center;
+        justify-content: flex-start;
+        margin-bottom: var(--space-5);
+        padding: var(--space-5);
+    }
+
+    & .page-header::after,
+    & .home-hero::after {
+        content: '';
+        position: absolute;
+        z-index: -2;
+        inset: 0 0 0 40%;
+        background:
+            linear-gradient(118deg, transparent 58%, var(--look-livery) 58% 60%, transparent 60% 62%),
+            linear-gradient(118deg, transparent 66%, var(--look-accent) 66% 70%, transparent 70%),
+            radial-gradient(circle, var(--look-text) 1px, transparent 1.5px) 0 0 / 9px 9px;
+        opacity: 0.45;
+        mask-image: linear-gradient(90deg, transparent, #000 60%);
+    }
+
+    & .page-header-copy,
+    & .home-hero-copy {
+        border-radius: var(--radius-panel);
+        padding: var(--space-5) var(--space-6);
+        background: var(--look-surface);
+    }
+
+    & .page-header-copy {
+        max-width: min(100%, 36rem);
+    }
+
+    & .character-art {
+        height: auto;
+        pointer-events: none;
+        user-select: none;
+    }
+
+    & .page-header .character-art {
+        position: absolute;
+        z-index: -1;
+        top: var(--space-3);
+        right: clamp(var(--space-4), 6%, 5rem);
+        width: 15rem;
+    }
+
+    & .page-header .character-mira {
+        width: 11rem;
+    }
+
+    & .home-hero {
+        grid-template-rows: minmax(12rem, 1fr) auto;
+        gap: 0 var(--space-6);
+        padding: var(--space-6);
+    }
+
+    & .home-hero-copy {
+        grid-row: 1 / -1;
+        align-self: center;
+        padding: clamp(var(--space-5), 3vw, var(--space-8));
+    }
+
+    & .home-hero h1 {
+        max-width: none;
+        font-size: clamp(2rem, 4vw, 3.25rem);
+    }
+
+    & .home-hero .character-art {
+        grid-column: 2;
+        grid-row: 1;
+        align-self: end;
+        justify-self: center;
+        width: min(100%, 17rem);
+        margin-top: calc(var(--space-3) * -1);
+    }
+}
+
+:root[data-look='manga'] {
+    /* Plain paper: a dot screen over the whole page distracts from the content. */
+    & .shell::before,
+    & .shell:has(.lesson-preview, .practice-page)::before {
+        opacity: 1;
+        background: var(--look-bg);
+    }
+
+    & .shell-brand,
+    & .page-header h1,
+    & .home-hero h1,
+    & .page h2,
+    & .page h3,
+    & .shell-nav-item,
+    & .button-primary,
+    & .page-eyebrow,
+    & .progress-stat-card dd,
+    & .course-percentage {
+        font-style: normal;
+        font-weight: 400;
+    }
+
+    & .home-hero h1 {
+        font-size: clamp(1.625rem, 3.2vw, 2.5rem);
+        line-height: 1.2;
+    }
+
+    & .page-header h1 {
+        font-size: clamp(1.375rem, 3vw, 1.875rem);
+        line-height: 1.25;
+    }
+
+    & .page h2 {
+        font-size: 1.125rem;
+        line-height: 1.4;
+    }
+
+    & .page h3 {
+        font-size: 1rem;
+    }
+
+    & .shell-nav-item,
+    & .button-primary {
+        font-size: 0.8125rem;
+    }
+
+    & .button-primary {
+        border: 2px solid var(--look-text);
+    }
+
+    & .page-header,
+    & .home-hero {
+        background: var(--look-surface);
+    }
+
+    /* Speed lines converge behind the character. */
+    & .page-header::after,
+    & .home-hero::after {
+        inset: 0;
+        background: repeating-conic-gradient(
+            from 0deg at 82% 50%,
+            var(--look-text) 0 0.5deg,
+            transparent 0.6deg 2.6deg,
+            var(--look-text) 2.6deg 3.6deg,
+            transparent 3.7deg 7deg
+        );
+        opacity: 0.9;
+        mask-image: radial-gradient(circle at 82% 50%, transparent 7rem, #000 22rem);
+    }
+
+    & .page-header-copy,
+    & .home-hero-copy {
+        border: 2px solid var(--look-line);
+    }
+}
+
+/* Neon: flat panels with thin edges, no shadows or stripes over the city. */
+:root[data-look='neon']:is([data-theme='dark'], [data-theme='light']) {
+    --look-font: 'Tektur', 'Segoe UI', sans-serif;
+    --look-frame: 1px;
+    --look-hard-shadow: none;
+    --radius-sm: 2px;
+    --radius-md: 3px;
+    --radius-lg: 3px;
+    --radius-nav: 3px;
+    --radius-panel: 3px;
+    --radius-button: 3px;
+
+    & .shell-brand,
+    & .page-header h1,
+    & .home-hero h1,
+    & .page h2,
+    & .page h3,
+    & .shell-nav-item,
+    & .button-primary,
+    & .page-eyebrow,
+    & .progress-stat-card dd,
+    & .course-percentage {
+        font-style: normal;
+        font-weight: 800;
+        letter-spacing: 0;
+    }
+
+    /* Tektur is wider than the other display faces. */
+    & .home-hero h1 {
+        font-size: clamp(1.75rem, 3.4vw, 2.75rem);
+        line-height: 1.15;
+    }
+
+    & .shell-nav-item,
+    & .button-primary {
+        font-size: 0.875rem;
+    }
+
+    & .page-header::after,
+    & .home-hero::after {
+        content: none;
+    }
+
+    & .page-header-copy,
+    & .home-hero-copy {
+        border: 1px solid var(--look-accent-line);
+    }
+}
+
+@media (max-width: 960px) {
+    :root:is([data-look='anime'], [data-look='manga'], [data-look='neon']) {
+        & .home-hero {
+            grid-template-rows: none;
+            gap: var(--space-4);
+        }
+
+        & .home-hero > * {
+            grid-area: auto;
+        }
+
+        /* A small portrait keeps the button on the first screen of a phone. */
+        & .home-hero .character-art {
+            grid-area: auto;
+            width: 6rem;
+            justify-self: start;
+            order: -1;
+        }
+    }
+}
+
+/* Characters leave before the text has to shrink. */
+@media (max-width: 1050px) {
+    :root:is([data-look='anime'], [data-look='manga'], [data-look='neon']) .page-header .character-art {
+        width: 11rem;
+        right: var(--space-3);
+    }
+}
+
+@media (max-width: 780px) {
+    :root:is([data-look='anime'], [data-look='manga'], [data-look='neon']) {
+        & .page-header .character-art {
+            display: none;
+        }
+
+        & .shell-nav-item[aria-current] {
+            color: var(--look-accent-text);
+            background: none;
+        }
+
+        & .shell-nav-item {
+            font-family: inherit;
+            font-size: 0.75rem;
+        }
+
+        & .page-header {
+            min-height: 0;
+            padding: var(--space-3);
+        }
+
+        & .page-header-copy {
+            padding: var(--space-4);
+        }
+
+        & .home-hero {
+            padding: var(--space-3);
+        }
+
+        & .home-hero h1 {
+            overflow-wrap: anywhere;
+        }
+    }
+
+    :root[data-look='neon']:is([data-theme='dark'], [data-theme='light']) .shell-nav-item {
+        font-weight: 600;
+        font-size: 0.75rem;
+    }
+}

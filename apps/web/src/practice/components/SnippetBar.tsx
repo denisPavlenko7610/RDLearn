@@ -1,5 +1,5 @@
 import {messages} from '../../locales/index.ts';
-import type {CodeSnippet} from '../../learning/preview-content';
+import type {CodeSnippet} from '../../learning/content/preview-content';
 import './snippet-bar.css';
 
 export interface SnippetBarProps {

@@ -125,7 +125,7 @@ for name, source in cast.items():
 
 `Opus / Astra`. **Почему.** Сейчас `findContinueLearningDestination` открывает последний открытый урок, даже если он давно решён.
 
-**Сделать.** Чистая функция `findNextStep(course, progress, now)` в `apps/web/src/learning/next-step.ts`. Порядок правил — [Курс ведёт](02_LEARNING_EXPERIENCE.md#курс-ведёт). Возвращает вид шага, адрес, название, причину (ключ сообщения) и минуты. Её используют главная, страница курса, успех в практике и конец урока.
+**Сделать.** Чистая функция `findNextStep(course, progress, now)` в `apps/web/src/learning/journey/next-step.ts`. Порядок правил — [Курс ведёт](02_LEARNING_EXPERIENCE.md#курс-ведёт). Возвращает вид шага, адрес, название, причину (ключ сообщения) и минуты. Её используют главная, страница курса, успех в практике и конец урока.
 Необязательные задания не задерживают путь. Устаревшая ревизия решённого задания не возвращает человека назад насильно: показать как «обновилось».
 
 **Готово, когда** тесты покрывают новичка, середину урока, урок решён, модуль завершён, курс завершён, прыжок вперёд, пустой курс и новую ревизию; две страницы не дают разных ответов.
@@ -478,7 +478,7 @@ Files are in apps/web/src/assets/sounds, converted from OGG to MP3.
 
 ## J8. Живая компания
 
-Тексты лежат в `apps/web/src/locales/ru-companions.ts`, выбор реплики — в `apps/web/src/learning/companion-talk.ts`, показ — в `apps/web/src/components/Companion.tsx`. Правила — [разговоры рядом с учеником](07_STORY.md#разговоры-рядом-с-учеником), их проверяет `companion-talk.test.mjs`.
+Тексты лежат в `apps/web/src/locales/ru-companions.ts`, выбор реплики — в `apps/web/src/learning/story/companion-talk.ts`, показ — в `apps/web/src/components/companions/Companion.tsx`. Правила — [разговоры рядом с учеником](07_STORY.md#разговоры-рядом-с-учеником), их проверяет `companion-talk.test.mjs`.
 
 ### CF-2397 · M · Дельта в команде
 

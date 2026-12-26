@@ -1,8 +1,8 @@
-import {SafeMarkdown} from '../../learning/SafeMarkdown';
-import {ByteDragon} from '../../components/ByteDragon';
+import {SafeMarkdown} from '../../learning/content/SafeMarkdown';
+import {ByteDragon} from '../../components/companions/ByteDragon';
 import {Button} from '../../components/ui';
 import {messages} from '../../locales/index.ts';
-import type {PreviewExercise} from '../../learning/preview-content';
+import type {PreviewExercise} from '../../learning/content/preview-content';
 import type {SavedCheck} from '../hooks/useExerciseProgress';
 
 export function PracticeHeading({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHref?: string}) {

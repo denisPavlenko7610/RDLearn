@@ -1,0 +1,209 @@
+import {useEffect, useState} from 'react';
+import {analyticsConfig, readAnalyticsEnabled, saveAnalyticsEnabled} from '../../infrastructure/analytics/analytics';
+import {Page, PageHeader} from '../../components/Page';
+import {messages} from '../../locales/index.ts';
+import {editorFontSizes, readEditorFontSize, saveEditorFontSize, type EditorFontSize} from '../../practice/editor/editor-font-size';
+import {looks} from '../../appearance/look';
+import {useLook} from '../../appearance/use-look';
+import {useMotionSetting} from '../../appearance/use-motion';
+import {useTheme} from '../../appearance/use-theme';
+import {ByteSettings} from './ByteSettings';
+import {NeonSettings} from './NeonSettings';
+import {readWholeLesson, saveWholeLesson} from '../lessons/lesson-view';
+import {readStoryEnabled, saveStoryEnabled} from '../story/story-mode';
+import './settings-page.css';
+
+export function SettingsPage() {
+    const [look, setLook] = useLook();
+    const [theme, setTheme] = useTheme();
+    const [motionEnabled, setMotionEnabled] = useMotionSetting();
+    const [fontSize, setFontSize] = useState(readEditorFontSize);
+    const [storyEnabled, setStoryEnabled] = useState(true);
+    const [wholeLesson, setWholeLesson] = useState(readWholeLesson);
+    const [analyticsEnabled, setAnalyticsEnabled] = useState(readAnalyticsEnabled);
+
+    useEffect(() => {
+        setStoryEnabled(readStoryEnabled());
+    }, []);
+
+    function selectFontSize(nextFontSize: EditorFontSize) {
+        setFontSize(nextFontSize);
+        saveEditorFontSize(nextFontSize);
+    }
+
+    function selectStoryEnabled(enabled: boolean) {
+        setStoryEnabled(enabled);
+        saveStoryEnabled(enabled);
+    }
+
+    function selectWholeLesson(whole: boolean) {
+        setWholeLesson(whole);
+        saveWholeLesson(whole);
+    }
+
+    function selectAnalyticsEnabled(enabled: boolean) {
+        setAnalyticsEnabled(enabled);
+        saveAnalyticsEnabled(enabled);
+    }
+
+    return (
+        <Page className="settings-page" crumbs={[{label: messages.settings.title}]}>
+            <PageHeader
+                eyebrow={messages.settings.eyebrow}
+                title={messages.settings.title}
+                description={messages.settings.description}
+                character="sam"
+            />
+
+            <section className="card settings-section" aria-labelledby="settings-look-title">
+                <h2 id="settings-look-title">{messages.settings.look}</h2>
+                <div className="settings-options settings-looks">
+                    {looks.map(option => (
+                        <label key={option}>
+                            <span className={'look-preview look-preview-' + option} aria-hidden="true" />
+                            <input
+                                type="radio"
+                                name="look"
+                                value={option}
+                                checked={look === option}
+                                onChange={() => setLook(option)}
+                            />
+                            {messages.settings.looks[option]}
+                        </label>
+                    ))}
+                </div>
+            </section>
+
+            <section className="card settings-section" aria-labelledby="settings-theme-title">
+                <h2 id="settings-theme-title">{messages.settings.theme}</h2>
+                <div className="settings-options">
+                    <label>
+                        <input
+                            type="radio"
+                            name="theme"
+                            value="dark"
+                            checked={theme === 'dark'}
+                            onChange={() => setTheme('dark')}
+                        />
+                        {messages.settings.dark}
+                    </label>
+                    <label>
+                        <input
+                            type="radio"
+                            name="theme"
+                            value="light"
+                            checked={theme === 'light'}
+                            onChange={() => setTheme('light')}
+                        />
+                        {messages.settings.light}
+                    </label>
+                </div>
+            </section>
+
+            {look === 'neon' && <NeonSettings />}
+
+            <ByteSettings />
+
+            <section className="card settings-section" aria-labelledby="settings-motion-title">
+                <h2 id="settings-motion-title">{messages.settings.motion}</h2>
+                <div className="settings-options">
+                    <label>
+                        <input
+                            type="checkbox"
+                            name="motion"
+                            checked={motionEnabled}
+                            onChange={event => setMotionEnabled(event.currentTarget.checked)}
+                        />
+                        {messages.settings.motionEnabled}
+                    </label>
+                </div>
+                <p>{messages.settings.motionDescription}</p>
+            </section>
+
+            <section className="card settings-section" aria-labelledby="settings-font-title">
+                <h2 id="settings-font-title">{messages.settings.editorFontSize}</h2>
+                <div className="settings-options">
+                    {editorFontSizes.map(size => (
+                        <label key={size}>
+                            <input
+                                type="radio"
+                                name="editor-font-size"
+                                value={size}
+                                checked={fontSize === size}
+                                onChange={() => selectFontSize(size)}
+                            />
+                            {size} px
+                        </label>
+                    ))}
+                </div>
+            </section>
+
+            <section className="card settings-section" aria-labelledby="settings-lesson-title">
+                <h2 id="settings-lesson-title">{messages.settings.lesson}</h2>
+                <div className="settings-options">
+                    <label>
+                        <input
+                            type="checkbox"
+                            name="whole-lesson"
+                            checked={wholeLesson}
+                            onChange={event => selectWholeLesson(event.currentTarget.checked)}
+                        />
+                        {messages.settings.wholeLesson}
+                    </label>
+                </div>
+                <p>{messages.settings.lessonDescription}</p>
+            </section>
+
+            <section className="card settings-section" aria-labelledby="settings-story-title">
+                <h2 id="settings-story-title">{messages.settings.story}</h2>
+                <div className="settings-options">
+                    <label>
+                        <input
+                            type="checkbox"
+                            name="story-mode"
+                            checked={storyEnabled}
+                            onChange={event => selectStoryEnabled(event.currentTarget.checked)}
+                        />
+                        {messages.settings.storyEnabled}
+                    </label>
+                </div>
+                <p>{messages.settings.storyDescription}</p>
+            </section>
+
+            <section className="card settings-section" aria-labelledby="settings-start-title">
+                <h2 id="settings-start-title">{messages.settings.start}</h2>
+                <a className="button-secondary" href="/start">
+                    {messages.start.reopen}
+                </a>
+            </section>
+
+            {analyticsConfig && (
+                <section className="card settings-section" aria-labelledby="settings-analytics-title">
+                    <h2 id="settings-analytics-title">{messages.settings.analytics}</h2>
+                    <div className="settings-options">
+                        <label>
+                            <input
+                                type="checkbox"
+                                name="analytics"
+                                checked={analyticsEnabled}
+                                onChange={event => selectAnalyticsEnabled(event.currentTarget.checked)}
+                            />
+                            {messages.settings.analyticsEnabled}
+                        </label>
+                    </div>
+                    <p>
+                        {messages.settings.analyticsDescription} <a href="/privacy">{messages.settings.analyticsLink}</a>
+                    </p>
+                </section>
+            )}
+
+            <section className="card settings-section" aria-labelledby="settings-data-title">
+                <h2 id="settings-data-title">{messages.settings.data}</h2>
+                <p>{messages.settings.dataDescription}</p>
+                <a className="button-secondary" href="/">
+                    {messages.settings.manageData}
+                </a>
+            </section>
+        </Page>
+    );
+}

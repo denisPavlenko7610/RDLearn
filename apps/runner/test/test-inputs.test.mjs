@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {findUnusableInput, replaceInputs} from '../src/test-inputs.ts';
+import {findUnusableInput, replaceInputs} from '../src/workers/test-inputs.ts';
 
 const energy = {from: 'int energy = 95;', to: 'int energy = 10;'};
 

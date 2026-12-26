@@ -1,7 +1,7 @@
 // Fenced blocks with a special meaning in lesson Markdown. See Docs/13_CONTENT_FORMAT.md.
-import { parseBug, parseFill, parseOrder, parsePairs, parsePredict, parseTalk } from '../../apps/web/src/learning/light-steps.ts';
-import { readQuestionBlocks } from '../../apps/web/src/learning/question-blocks.ts';
-import { parseQuiz } from '../../apps/web/src/learning/quiz.ts';
+import { parseBug, parseFill, parseOrder, parsePairs, parsePredict, parseTalk } from '../../apps/web/src/learning/lessons/activities/light-steps.ts';
+import { readQuestionBlocks } from '../../apps/web/src/learning/lessons/activities/question-blocks.ts';
+import { parseQuiz } from '../../apps/web/src/learning/lessons/activities/quiz.ts';
 
 const fencePattern = /^```([^\n]*)\n([\s\S]*?)^```[ \t]*$/gm;
 

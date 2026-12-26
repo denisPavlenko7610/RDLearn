@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {capOutput, maxStderrLength, maxStdoutLength, outputTruncatedMarker} from '../src/output-cap.ts';
+import {capOutput, maxStderrLength, maxStdoutLength, outputTruncatedMarker} from '../src/workers/output-cap.ts';
 
 test('preserves output below and at the configured cap', () => {
     const output = 'x'.repeat(maxStdoutLength);

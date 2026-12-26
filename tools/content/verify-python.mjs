@@ -7,9 +7,9 @@ import path from 'node:path';
 import { promisify } from 'node:util';
 import Ajv from 'ajv';
 import { pythonCourseDirectories } from './courses.ts';
-import { replaceInputs } from '../../apps/runner/src/test-inputs.ts';
-import { readQuestionIds } from '../../apps/web/src/learning/question-blocks.ts';
-import { parsePredict } from '../../apps/web/src/learning/light-steps.ts';
+import { replaceInputs } from '../../apps/runner/src/workers/test-inputs.ts';
+import { readQuestionIds } from '../../apps/web/src/learning/lessons/activities/question-blocks.ts';
+import { parsePredict } from '../../apps/web/src/learning/lessons/activities/light-steps.ts';
 import { findExerciseProblems } from './exercise-tests.mjs';
 import { findLessonProblems, readBlocks } from './lesson-blocks.mjs';
 

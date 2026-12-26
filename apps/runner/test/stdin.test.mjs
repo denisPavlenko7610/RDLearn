@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {encodeStdinLine, isStdinWithinLimit, maxStdinLength, splitStdinLines} from '../src/stdin.ts';
+import {encodeStdinLine, isStdinWithinLimit, maxStdinLength, splitStdinLines} from '../src/workers/stdin.ts';
 
 test('splits input into lines while preserving blank lines and treating a trailing newline as EOF', () => {
     assert.deepEqual(splitStdinLines('first\r\n\rsecond\n'), ['first', '', 'second']);

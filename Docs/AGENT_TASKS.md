@@ -45,11 +45,11 @@
 | Схемы JSON | `content/schemas/` |
 | Генератор контента, страниц и sitemap | `tools/content/preview-manifest.ts` |
 | Правила и разбор блоков урока | `tools/content/validate.mjs`, `tools/content/lesson-blocks.mjs` |
-| Маршруты сайта | `apps/web/src/App.tsx`, меню — `components/AppShell.tsx` |
-| Страница урока | `apps/web/src/learning/LessonPreviewPage.tsx`, `LessonArticle.tsx` |
-| Страница задания | `apps/web/src/Practice.tsx`, `practice/components/`, `practice/hooks/` |
+| Маршруты сайта | `apps/web/src/app/App.tsx`, меню — `components/AppShell.tsx` |
+| Страница урока | `apps/web/src/learning/lessons/LessonPreviewPage.tsx`, `LessonArticle.tsx` |
+| Страница задания | `apps/web/src/practice/pages/Practice.tsx`, `practice/components/`, `practice/hooks/` |
 | Прогресс в браузере | `apps/web/src/infrastructure/progress/`, правила — [14_PROGRESSION](14_PROGRESSION.md) |
-| Запуск C# | `apps/runner/src/runtime.worker.ts`, протокол — `protocol.ts` |
+| Запуск C# | `apps/runner/src/workers/runtime.worker.ts`, протокол — `protocol.ts` |
 | API | `src/RDLearn.Api/Program.cs`, `Courses/`, тесты — `src/RDLearn.Api.Tests/` |
 
 ### Проверка урока
@@ -142,7 +142,7 @@ Runner использует урезанную библиотеку .NET. Код
 1. `tools/content/lesson-blocks.mjs`: добавить `crash` в список режимов `readExamples`. Блок пишется как
    `csharp run crash`.
 2. `tools/content/verify-lesson-examples.mjs`: для `crash` успех — ненулевой код, нет `error CS`, в stderr есть `Unhandled exception`.
-3. `apps/web/src/learning/LessonArticle.tsx`: показывать подпись «Сломанный пример», как у `broken`.
+3. `apps/web/src/learning/lessons/LessonArticle.tsx`: показывать подпись «Сломанный пример», как у `broken`.
 4. `Docs/13_CONTENT_FORMAT.md`: строка в таблице блоков.
 5. Тесты в `lesson-blocks.test.mjs`: режим распознан, блок вывода после `crash` не обязателен.
 
@@ -179,7 +179,7 @@ Runner использует урезанную библиотеку .NET. Код
 А опечатка `Console.Writeline` даёт `'__RDLearnConsole' does not contain a definition…`, внутреннее имя платформы.
 
 **Сделать.**
-1. Чистая функция `explainRuntimeError(stderr)` в новом `apps/web/src/learning/runtime-error.ts`. Берёт последнее исключение после `--->`, возвращает тип и русское пояснение или
+1. Чистая функция `explainRuntimeError(stderr)` в новом `apps/web/src/practice/runtime/runtime-error.ts`. Берёт последнее исключение после `--->`, возвращает тип и русское пояснение или
    `null`, если тип неизвестен. Тексты — в `ru.ts`.
 2. Показать пояснение над исходным текстом в `ResultPanel.tsx` и `LessonArticle.tsx`. Исходный текст убрать в `details`.
 3. `runtime.worker.ts`: в сообщениях диагностики заменить `__RDLearnConsole` на `Console`.

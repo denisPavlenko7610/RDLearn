@@ -1,5 +1,5 @@
 import {createElement} from 'react';
-import type {AuthorProject} from '../author-projects.ts';
+import type {AuthorProject} from '../learning/projects/author-projects.ts';
 import {messages} from '../locales/index.ts';
 
 function projectCard({id, title, status, description, platforms, href, image}: AuthorProject) {

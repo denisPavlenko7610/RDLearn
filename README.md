@@ -39,6 +39,7 @@ npm run dev
 (`127.0.0.1:5174`). Vite проксирует `/api` к ASP.NET. API health endpoint: `http://127.0.0.1:5180/api/v1/health`.
 
 API предоставляет следующие endpoint'ы:
+
 - `GET /api/v1/health` — состояние сервиса
 - `GET /api/v1/courses` — каталог курсов
 - `GET /api/v1/courses/{id}` — пакет курса
@@ -54,7 +55,8 @@ ASP.NET Core обязателен для работы web-клиента — в�
 
 ## Добавление урока
 
-Учебный контент C# находится в `content/courses/csharp/basic`. Используй [пример урока](content/courses/csharp/basic/cs-lesson-001)
+Учебный контент C# находится в `content/courses/csharp/basic`.
+Используй [пример урока](content/courses/csharp/basic/cs-lesson-001)
 и [контракт контента v1](Docs/13_CONTENT_FORMAT.md) как основу:
 
 1. Создай каталог урока с `lesson.json`, Markdown-файлом из поля `body` и JSON-файлами заданий. Назначь уроку и заданиям
@@ -69,9 +71,13 @@ ASP.NET Core обязателен для работы web-клиента — в�
 
 ## Структура
 
-- `apps/web` — интерфейс и редактор (React/TypeScript, загружает контент через API).
-- `apps/runner` — изолированная оболочка и worker для .NET/Roslyn runtime (browser WASM).
-- `src/RDLearn.Runner.CSharp` — C# контракт данных runner.
+- `apps/web/src/app` — маршруты и сборка оболочки. В `appearance`, `styles` и `components` лежат темы, общие стили и компоненты.
+- `apps/web/src/learning` — функции обучения по разделам: каталог, курсы, уроки, повторение, прогресс и настройки.
+- `apps/web/src/practice` — страницы практики, редактор и адаптер runner. В `infrastructure` — IndexedDB, Firebase и аналитика.
+- `apps/web/src/assets` — фоны в `backgrounds`, персонажи по именам в `characters`, шрифты в `fonts` и звуки в `sounds`.
+- `apps/web/test` — модульные проверки по функциям. `e2e` — сквозные сценарии.
+- `apps/runner/src` — точка входа iframe, стили и ограничения рамки в `frame`, C# и Python Workers в `workers`.
+- `packages/runner-protocol` — общий TypeScript-контракт сообщений web и runner.
 - `src/RDLearn.Api` — ASP.NET Core Minimal API на .NET 10; единственный источник учебного контента.
 - `content` — исходный учебный контент; статус черновиков отражён в документации.
 - `content/schemas` и `tools/content/validate.mjs` — JSON Schema v1 и проверка связей пакета C#.

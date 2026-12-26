@@ -1,5 +1,5 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
-import type {RunnerAction} from '../../learning/language-runner';
+import type {RunnerAction} from '../../../../../packages/runner-protocol/protocol.ts';
 import {useRunner} from './useRunner';
 
 /**

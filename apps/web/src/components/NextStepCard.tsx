@@ -1,6 +1,6 @@
 import type {ReactNode} from 'react';
 import {messages} from '../locales/index.ts';
-import type {NextStep} from '../learning/next-step';
+import type {NextStep} from '../learning/journey/next-step';
 import './next-step-card.css';
 
 interface NextStepCardProps {

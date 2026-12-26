@@ -28,19 +28,9 @@ npm run preview:web
 
 Решение — [ADR-012](ADR-012-static-hosting.md), публичный адрес — `https://rdlearn.pages.dev`. На старом адресе Render код больше не запускается. `npm run build:static` собирает `dist/static-site`.
 
-Cloudflare → Workers & Pages → Create → Pages → Connect to Git, репозиторий этот:
-
-| Настройка | Значение |
-|---|---|
-| Project name | `rdlearn` |
-| Production branch | `master` |
-| Framework preset | None |
-| Build command | `npm run build:static` |
-| Build output directory | `dist/static-site` |
-| `VITE_RUNNER_ORIGIN` | `https://rdlearn-runner.pages.dev` |
-| `VITE_SITE_URL` | адрес сайта, ожидаемый — `https://rdlearn.pages.dev` |
-
-Адреса — без `/` в конце. Если имя занято, Cloudflare добавит к адресу суффикс: исправь `VITE_SITE_URL` и пересобери. Версию Node берут из `.node-version`. Проект `rdlearn-runner` меняй только на шаге 3 [переключения](ADR-012-static-hosting.md#переключение).
+Существующие проекты Pages используют production-ветку `master`. GitHub Actions собирает
+`dist/static-site` для `rdlearn` и `apps/runner/dist` для `rdlearn-runner`. Адреса production заданы в workflow.
+Для сверки на локальной машине используй те же значения `VITE_APP_ORIGIN`, `VITE_RUNNER_ORIGIN` и `VITE_SITE_URL`.
 
 Проверка опубликованного сайта, собранного из того же commit: `npm run verify:static-site -- https://rdlearn.pages.dev`. Она сравнивает все адреса с ASP.NET и требует ответ 304 для уже загруженного файла.
 
@@ -56,11 +46,33 @@ npm run test:e2e:static
 
 Первый запуск скачивает эмулятор Wrangler через `npx`; вход в Cloudflare не нужен.
 
-## Публикация и CI
+## Публикация после CI
 
-Отдельной ветки для выпуска нет: всё идёт в `master`, хостинги публикуют из неё. CI проверяет те же commit, но Cloudflare Pages его не ждёт,
-поэтому commit с красным CI может быть опубликован. Если вернуть Render, ожидание включается настройкой Settings → Build & Deploy → Auto-Deploy →
-After CI Checks Pass.
+Workflow [CI](../.github/workflows/web-tests.yml) собирает оба приложения из текущего SHA, проверяет комплект,
+записывает `/release.json` и сохраняет один архив артефактов. Job `publish-pages` допускается только для `master`
+после `web-quality`, `dotnet`, `e2e` и `solutions`. При публикации он заново проверяет вершину `master`
+и передаёт Wrangler этот архив. Сборки из pull request не публикуются. Одновременно выполняется одна публикация.
+
+### Однократное подключение владельцем
+
+1. В GitHub открой **Settings → Secrets and variables → Actions** и добавь два секрета репозитория:
+   `CLOUDFLARE_ACCOUNT_ID` и `CLOUDFLARE_API_TOKEN`. Ограничь токен нужным аккаунтом и правом Cloudflare Pages Edit.
+   [Настройка токена и GitHub Actions](https://developers.cloudflare.com/pages/how-to/use-direct-upload-with-continuous-integration/).
+2. Если в текущей сборке web включён Umami, перенеси публичные значения `VITE_ANALYTICS_SRC` и `VITE_ANALYTICS_ID`
+   в переменные репозитория GitHub. При отсутствии обеих настроек счётчик выключен.
+3. Для обоих проектов Pages отключи автоматическую публикацию production из Git через
+   **Settings → Build → Branch control → Enable automatic production branch deployments**. Оставь production-ветку
+   `master`. Сделай это до отправки workflow в `master`. При наличии ранее запущенной сборки дождись её завершения.
+   [Управление Git-публикацией Pages](https://developers.cloudflare.com/pages/configuration/git-integration/#disable-automatic-deployments).
+4. Отправь workflow в `master`, задай переменную репозитория `PAGES_RELEASE_ENABLED=true` и запусти **CI → Run workflow → master**. Подтверди,
+   что `https://rdlearn.pages.dev/release.json` и `https://rdlearn-runner.pages.dev/release.json` содержат одинаковые
+   commit, protocol и contentVersion от зелёного workflow. Затем пройди публичный smoke ниже.
+
+Cloudflare публикует два проекта последовательными операциями. Workflow сохраняет ID предыдущих production
+версий, загружает runner, затем web, и проверяет оба опубликованных манифеста. При ошибке он пытается восстановить
+затронутую пару. Если восстановление не прошло, в логе есть ID для ручного отката. Между двумя загрузками возможен
+короткий промежуток со смешанными версиями, поэтому изменения протокола должны поддерживать переход между релизами.
+[Откат Pages](https://developers.cloudflare.com/api/pages/deployments/methods/rollback/).
 
 ## Чек-лист выпуска (CF-165)
 

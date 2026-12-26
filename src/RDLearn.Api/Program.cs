@@ -20,7 +20,7 @@ if (!string.IsNullOrEmpty(runnerOrigin) &&
 	);
 }
 
-// Visit counter (CF-2383); keep in step with apps/web/src/analytics-config.ts.
+// Visit counter (CF-2383); keep in step with apps/web/src/infrastructure/analytics/analytics-config.ts.
 string? analyticsSrc = builder.Configuration["VITE_ANALYTICS_SRC"];
 string? analyticsId = builder.Configuration["VITE_ANALYTICS_ID"];
 string analyticsScript = "";

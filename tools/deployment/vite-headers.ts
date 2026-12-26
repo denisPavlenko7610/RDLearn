@@ -1,5 +1,5 @@
 import type {Plugin} from 'vite';
-import type {AnalyticsConfig} from '../../apps/web/src/analytics-config.ts';
+import type {AnalyticsConfig} from '../../apps/web/src/infrastructure/analytics/analytics-config.ts';
 
 export function cspOrigin(value: string | undefined, name: string): string {
     if (!value) return "'none'";

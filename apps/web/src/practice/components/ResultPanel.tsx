@@ -4,10 +4,10 @@ import {Button} from '../../components/ui';
 import {PauseOffer} from './PauseOffer';
 import {StoryAfter} from './StoryAfter';
 import {messages} from '../../locales/index.ts';
-import type {NextStep} from '../../learning/next-step';
-import type {StoryLine} from '../../learning/preview-content';
-import type {RunnerLanguage, RunnerResult, RunnerDiagnostic} from '../../learning/language-runner';
-import type {CheckAward} from '../../learning/lesson-progress';
+import type {NextStep} from '../../learning/journey/next-step';
+import type {StoryLine} from '../../learning/content/preview-content';
+import type {RunnerLanguage, RunnerResult, RunnerDiagnostic} from '../../../../../packages/runner-protocol/protocol.ts';
+import type {CheckAward} from '../../learning/lessons/lesson-progress';
 
 export interface ResultPanelProps {
     language?: RunnerLanguage;

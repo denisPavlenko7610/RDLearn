@@ -1,14 +1,14 @@
 import {useEffect, useState} from 'react';
-import {useProgressRevision} from '../../cloud-provider';
+import {useProgressRevision} from '../../infrastructure/cloud/cloud-provider';
 import type {ProgressDatabase, ExerciseAttempt} from '../../infrastructure/progress/database';
 import {
     loadLessonCheck,
     markExerciseSolutionViewed,
     saveLessonCheck,
     type CheckAward,
-} from '../../learning/lesson-progress';
+} from '../../learning/lessons/lesson-progress';
 import {getProgressStorageErrorMessage} from '../../infrastructure/progress/storage-error';
-import type {PreviewExercise} from '../../learning/preview-content';
+import type {PreviewExercise} from '../../learning/content/preview-content';
 import {messages} from '../../locales/index.ts';
 
 export interface UseExerciseProgressOptions {

@@ -26,9 +26,9 @@
 
 ## Transport и runtime-схемы (CF-075)
 
-На web-стороне [`runner-protocol.ts`](../apps/web/src/learning/runner-protocol.ts) проверяет channel, тип сообщения и обязательные поля каждого ответа iframe, включая все поля результата, diagnostics и test results. В [`apps/runner/src/protocol.ts`](../apps/runner/src/protocol.ts) iframe отклоняет запросы с неверным channel/type, пустым ID, неправильным исходником, stdin длиннее 32 000 UTF-16 единиц или некорректными тестами; Worker-ответ проверяется по схеме до отправки web. Проверки origin и `event.source` выполняются дополнительно к schema guards. Ответы принимаются только для активного ID, иначе игнорируются.
+На web-стороне [`runner-protocol.ts`](../apps/web/src/learning/runner-protocol.ts) проверяет channel, тип сообщения и обязательные поля каждого ответа iframe, включая все поля результата, diagnostics и test results. В [`apps/runner/src/workers/protocol.ts`](../apps/runner/src/workers/protocol.ts) iframe отклоняет запросы с неверным channel/type, пустым ID, неправильным исходником, stdin длиннее 32 000 UTF-16 единиц или некорректными тестами; Worker-ответ проверяется по схеме до отправки web. Проверки origin и `event.source` выполняются дополнительно к schema guards. Ответы принимаются только для активного ID, иначе игнорируются.
 
-Исходники протокола — [web](../apps/web/src/Practice.tsx), [iframe](../apps/runner/src/main.ts) и [Worker](../apps/runner/src/runtime.worker.ts). CSP для production задаётся [при размещении](17_DEPLOYMENT.md). Границу доступа к данным web обеспечивает отдельный origin. Worker даёт механизм отмены.
+Исходники протокола — [web](../apps/web/src/practice/pages/Practice.tsx), [iframe](../apps/runner/src/main.ts) и [Worker](../apps/runner/src/workers/runtime.worker.ts). CSP для production задаётся [при размещении](17_DEPLOYMENT.md). Границу доступа к данным web обеспечивает отдельный origin. Worker даёт механизм отмены.
 
 ## Следующие требования
 

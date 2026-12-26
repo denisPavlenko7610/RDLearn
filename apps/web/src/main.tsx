@@ -1,21 +1,21 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import {startAnalytics} from './analytics';
-import resolveRoute from './App';
-import {AppRouter} from './AppRouter';
-import {applyByteSkin, readByteSkin} from './byte-skin';
-import {CloudAccountProvider} from './cloud-provider';
+import {startAnalytics} from './infrastructure/analytics/analytics';
+import resolveRoute from './app/App';
+import {AppRouter} from './app/AppRouter';
+import {applyByteSkin, readByteSkin} from './appearance/byte-skin';
+import {CloudAccountProvider} from './infrastructure/cloud/cloud-provider';
 import {CloudAccount} from './infrastructure/cloud/cloud-account';
 import {ProgressDatabase} from './infrastructure/progress/database';
 import {openProgressDatabase} from './infrastructure/progress/open-database';
-import {applyLook, readLook} from './look';
-import {applyMotion, readMotionEnabled} from './motion';
-import {applyNeon, neonSettings, readNeon} from './neon';
-import {ProgressProvider} from './progress-provider';
-import {applyTheme, readTheme} from './theme';
-import './index.css';
-import './markdown-highlight.css';
-import './look.css';
+import {applyLook, readLook} from './appearance/look';
+import {applyMotion, readMotionEnabled} from './appearance/motion';
+import {applyNeon, neonSettings, readNeon} from './appearance/neon';
+import {ProgressProvider} from './infrastructure/progress/progress-provider';
+import {applyTheme, readTheme} from './appearance/theme';
+import './styles/index.css';
+import './styles/markdown-highlight.css';
+import './appearance/look.css';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('RDLearn root element is missing.');
@@ -47,7 +47,7 @@ ReactDOM.createRoot(root).render(
     <React.StrictMode>
         <ProgressProvider database={progressDatabase}>
             <CloudAccountProvider account={cloudAccount}>
-                <AppRouter resolveRoute={resolveRoute} />
+                <AppRouter resolveRoute={resolveRoute}/>
             </CloudAccountProvider>
         </ProgressProvider>
     </React.StrictMode>,

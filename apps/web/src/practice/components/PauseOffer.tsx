@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import {Button} from '../../components/ui';
-import {readStoryEnabled} from '../../learning/story-mode';
+import {readStoryEnabled} from '../../learning/story/story-mode';
 import {messages} from '../../locales/index.ts';
 
 /** Offered under a solved exercise; going on keeps the usual next step. */

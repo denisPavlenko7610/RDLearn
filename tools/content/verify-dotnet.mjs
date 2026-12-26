@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { csharpCourseDirectories } from './courses.ts';
-import { replaceInputs } from '../../apps/runner/src/test-inputs.ts';
+import { replaceInputs } from '../../apps/runner/src/workers/test-inputs.ts';
 
 const repoRoot = process.cwd();
 const temporaryRoot = await mkdtemp(path.join(os.tmpdir(), 'rdlearn-cf202-'));

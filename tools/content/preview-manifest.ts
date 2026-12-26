@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import type { Plugin } from "vite";
-import { readQuestionIds } from "../../apps/web/src/learning/question-blocks.ts";
+import { readQuestionIds } from "../../apps/web/src/learning/lessons/activities/question-blocks.ts";
 import { courseDirectories } from "./courses.ts";
 import { estimateLessonMinutes } from "./lesson-minutes.ts";
 import { readSnippets } from "./snippets.ts";

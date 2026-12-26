@@ -1,17 +1,16 @@
-import './style.css';
-import RuntimeWorker from './runtime.worker?worker';
-import PythonWorker from './python.worker?worker';
-import {isSourceWithinLimit} from './source-limit';
+import './frame/style.css';
+import RuntimeWorker from './workers/runtime.worker?worker';
+import PythonWorker from './workers/python.worker?worker';
+import {isSourceWithinLimit} from './frame/source-limit';
 import {
     isRunnerRequest,
-    isWorkerLifecycleMessage,
-    isWorkerResult,
     runnerChannel,
     type RunnerLanguage,
-} from './protocol';
+    type RunnerReply
+} from '../../../packages/runner-protocol/protocol.ts';
+import {isWorkerLifecycleMessage, isWorkerResult} from './workers/protocol';
 
 const appOrigin = import.meta.env.VITE_APP_ORIGIN || (import.meta.env.DEV ? 'http://127.0.0.1:5173' : '');
-const channel = runnerChannel;
 const startupTimeoutMs = 120_000;
 
 let worker: Worker | undefined;
@@ -22,15 +21,15 @@ let parentStorageBlocked = false;
 let activeId: string | undefined;
 let startupTimer: number | undefined;
 
-function report(type: string, payload: object = {}) {
-    parent.postMessage({...payload, channel, type}, appOrigin);
+function report(message: RunnerReply) {
+    parent.postMessage({...message, channel: runnerChannel}, appOrigin);
 }
 
 function bootWorker() {
     worker?.terminate();
     window.clearTimeout(startupTimer);
     ready = false;
-    report('loading');
+    report({type: 'loading'});
 
     const current = language === 'python' ? new PythonWorker() : new RuntimeWorker();
     worker = current;
@@ -43,8 +42,8 @@ function bootWorker() {
         ready = false;
         const id = activeId;
         activeId = undefined;
-        if (id) report('failure', {id, message: 'Ошибка среды выполнения.'});
-        report('startup-failure');
+        if (id) report({type: 'failure', id, message: 'Ошибка среды выполнения.'});
+        report({type: 'startup-failure'});
     };
 
     startupTimer = window.setTimeout(fail, startupTimeoutMs);
@@ -54,17 +53,19 @@ function bootWorker() {
         if (isWorkerLifecycleMessage(data) && data.type === 'startup-ready') {
             window.clearTimeout(startupTimer);
             ready = true;
-            report('ready', {parentStorageBlocked});
+            report({type: 'ready', parentStorageBlocked});
         } else if (isWorkerLifecycleMessage(data) && data.type === 'startup-failure') {
             fail();
         } else if (activeId && typeof data === 'object' && data !== null && 'id' in data && data.id === activeId) {
+            const activeRequestId = activeId;
             activeId = undefined;
             if (isWorkerResult(data)) {
-                report('result', data);
+                report({...data, type: 'result'});
                 if (data.restartRequired) bootWorker();
             } else
-                report('failure', {
-                    id: data.id,
+                report({
+                    type: 'failure',
+                    id: activeRequestId,
                     message: 'Некорректный ответ среды выполнения.',
                 });
         }
@@ -86,29 +87,30 @@ window.addEventListener('message', (event: MessageEvent) => {
         const changed = requested !== language;
         language = requested;
         if (!worker || changed) bootWorker();
-        else if (ready) report('ready', {parentStorageBlocked});
-        else report('loading');
+        else if (ready) report({type: 'ready', parentStorageBlocked});
+        else report({type: 'loading'});
         return;
     }
     if (message.type === 'cancel') {
         if (activeId && activeId === message.id) {
             activeId = undefined;
             bootWorker();
-            report('cancelled', {id: message.id});
+            report({type: 'cancelled', id: message.id});
         }
         return;
     }
     if (message.type !== 'run' && message.type !== 'check') return;
     if (typeof message.id !== 'string') return;
     if (!isSourceWithinLimit(message.source)) {
-        report('failure', {
+        report({
+            type: 'failure',
             id: message.id,
             message: 'Запрос слишком большой или некорректный.',
         });
         return;
     }
     if (!worker || !ready || activeId) {
-        report('failure', {id: message.id, message: 'Среда выполнения пока недоступна.'});
+        report({type: 'failure', id: message.id, message: 'Среда выполнения пока недоступна.'});
         return;
     }
     activeId = message.id;

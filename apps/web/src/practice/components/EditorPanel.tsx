@@ -1,18 +1,18 @@
 import {lazy, Suspense, useRef, type ReactNode} from 'react';
-import type {CodeEditorHandle} from '../../components/CodeEditor';
+import type {CodeEditorHandle} from '../editor/CodeEditor';
 import {Button} from '../../components/ui';
 import {messages, currentLocale} from '../../locales/index.ts';
-import {readEditorFontSize} from '../../learning/editor-font-size';
-import {maxEditorSourceLength} from '../../learning/editor-limits';
-import {maxStdinLength} from '../../learning/runner-input';
-import type {DiagnosticPosition} from '../../learning/editor-navigation';
-import type {CodeSnippet, ExerciseLanguage} from '../../learning/preview-content';
+import {readEditorFontSize} from '../editor/editor-font-size';
+import {maxEditorSourceLength} from '../editor/editor-limits';
+import {maxStdinLength} from '../editor/runner-input';
+import type {DiagnosticPosition} from '../editor/editor-navigation';
+import type {CodeSnippet, ExerciseLanguage} from '../../learning/content/preview-content';
 import type {SaveStatus} from '../hooks/useDraft';
-import {confirmSourceReset} from '../../learning/source-reset';
+import {confirmSourceReset} from '../editor/source-reset';
 import {MoreMenu} from './MoreMenu';
 import {SnippetBar} from './SnippetBar';
 
-const CodeEditor = lazy(() => import('../../components/CodeEditor'));
+const CodeEditor = lazy(() => import('../editor/CodeEditor'));
 
 export interface EditorPanelProps {
     source: string;

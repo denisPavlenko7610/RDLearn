@@ -1,6 +1,6 @@
-import {CharacterArt} from '../../components/CharacterArt';
+import {CharacterArt} from '../../components/companions/CharacterArt';
 import {messages} from '../../locales/index.ts';
-import type {StoryLine} from '../../learning/preview-content';
+import type {StoryLine} from '../../learning/content/preview-content';
 
 export function StoryAfter({line}: {line: StoryLine}) {
     return (

@@ -1,5 +1,5 @@
-import type {RunnerResult} from '../learning/language-runner';
-import {explainRuntimeError} from '../learning/runtime-error.ts';
+import type {RunnerResult} from '../../../../packages/runner-protocol/protocol.ts';
+import {explainRuntimeError} from '../practice/runtime/runtime-error.ts';
 import {messages} from '../locales/index.ts';
 
 /** Shows what went wrong in plain words first and keeps the original text available. */

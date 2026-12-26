@@ -24,6 +24,6 @@
 
 ## Когда пересмотреть
 
-Тест `apps/web/test/monaco-dompurify.test.mjs` падает, если Monaco или приложение начинают использовать `SAFE_FOR_TEMPLATES`. Пересмотреть также при
+Тест `apps/web/test/practice/monaco-dompurify.test.mjs` падает, если Monaco или приложение начинают использовать `SAFE_FOR_TEMPLATES`. Пересмотреть также при
 обновлении Monaco с DOMPurify не ниже 3.5.0 (тогда документ и тест удалить) и при новом предупреждении audit: эта оценка покрывает только два
 перечисленных.

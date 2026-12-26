@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {isRunnerRequest, isWorkerResult} from '../src/protocol.ts';
+import {isRunnerRequest} from '../../../packages/runner-protocol/protocol.ts';
+import {isWorkerResult} from '../src/workers/protocol.ts';
 
 const arithmeticTest = {name: 'sum', left: 19, right: 23, expected: 42};
 const result = {

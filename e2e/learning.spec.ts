@@ -655,7 +655,9 @@ test("a character stays beside the learner and reacts to the code", async ({ pag
   const companion = page.locator(".companion");
   const line = companion.locator(".companion-text");
   await expect(companion).toHaveAttribute("data-speaker", "mira");
-  await expect(companion.locator("img")).toBeVisible();
+  const portrait = companion.locator("img");
+  await expect(portrait).toBeVisible();
+  await expect.poll(() => portrait.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
 
   const firstLine = await line.innerText();
   // The line changes on every third step, not on each one.
@@ -1216,10 +1218,12 @@ test("the story line of a lesson is said once, when the lesson is completed", as
     await page.goto("/practice/" + id);
     const checkButton = page.getByRole("button", { name: /Проверить/ });
     await expect(checkButton).toBeEnabled({ timeout: 180_000 });
-    await page.locator(".monaco-editor .view-lines").click();
+    const editor = page.locator(".monaco-editor .view-lines");
+    await editor.click();
     const isMac = await page.evaluate(() => navigator.userAgent.includes("Macintosh"));
     await page.keyboard.press(isMac ? "Meta+A" : "Control+A");
     await page.keyboard.insertText(source);
+    await expect(editor).toHaveText(source);
     await checkButton.click();
     await expect(page.locator(".result-state")).toHaveText("ПРОВЕРКА ПРОЙДЕНА");
   };
@@ -1227,7 +1231,7 @@ test("the story line of a lesson is said once, when the lesson is completed", as
 
   await solve("cs-ex-001", 'Console.WriteLine("READY");');
   await expect(line).toHaveCount(0);
-  const second = 'Console.WriteLine("ONLINE");\nConsole.WriteLine("SYSTEM OK");';
+  const second = 'Console.WriteLine("ONLINE"); Console.WriteLine("SYSTEM OK");';
   await solve("cs-ex-002", second);
   await expect(line).toContainText("Есть ответ!");
   await solve("cs-ex-002", second);

@@ -5,7 +5,7 @@ import Ajv from 'ajv';
 import { courseDirectories } from './courses.ts';
 import { findExerciseProblems } from './exercise-tests.mjs';
 import { createIdRegistry } from './id-registry.mjs';
-import { readQuestionIds } from '../../apps/web/src/learning/question-blocks.ts';
+import { readQuestionIds } from '../../apps/web/src/learning/lessons/activities/question-blocks.ts';
 import { findLessonProblems } from './lesson-blocks.mjs';
 import { findSnippetProblems } from './snippets.ts';
 

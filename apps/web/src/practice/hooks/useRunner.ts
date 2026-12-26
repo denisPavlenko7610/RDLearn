@@ -1,7 +1,14 @@
 import {useCallback, useEffect, useLayoutEffect, useRef, useState} from 'react';
-import type {ConsoleOutputTest, RunnerAction, RunnerLanguage, RunnerResult} from '../../learning/language-runner';
-import {isRunnerMessage, runnerChannel} from '../../learning/runner-protocol';
-import {isCurrentRunnerResponse} from '../../learning/runner-response';
+import {
+    isRunnerMessage,
+    runnerChannel,
+    type ConsoleOutputTest,
+    type RunnerAction,
+    type RunnerLanguage,
+    type RunnerRequest,
+    type RunnerResult,
+} from '../../../../../packages/runner-protocol/protocol.ts';
+import {isCurrentRunnerResponse} from '../runtime/runner-response';
 import {messages} from '../../locales/index.ts';
 
 /** The frame answers hello at once; silence means that it did not load or speaks another protocol version. */
@@ -39,7 +46,7 @@ export function useRunner(options: UseRunnerOptions): UseRunnerReturn {
     const [busy, setBusy] = useState(false);
 
     const frameRef = useRef<HTMLIFrameElement>(null);
-    const activeRequest = useRef<{id: string; action: RunnerAction; source: string} | null>(null);
+    const activeRequest = useRef<{ id: string; action: RunnerAction; source: string } | null>(null);
     const requestTimeout = useRef<number | undefined>(undefined);
     const handshakeTimeout = useRef<number | undefined>(undefined);
 
@@ -109,7 +116,8 @@ export function useRunner(options: UseRunnerOptions): UseRunnerReturn {
     );
 
     const sendHello = useCallback(() => {
-        frameRef.current?.contentWindow?.postMessage({channel: runnerChannel, type: 'hello', language}, runnerOrigin);
+        const request: RunnerRequest = {channel: runnerChannel, type: 'hello', language};
+        frameRef.current?.contentWindow?.postMessage(request, runnerOrigin);
     }, [language]);
 
     // WebKit sometimes does not report that the iframe has loaded, so the wait does not depend on that event.
@@ -150,11 +158,10 @@ export function useRunner(options: UseRunnerOptions): UseRunnerReturn {
                     channel: runnerChannel,
                     type: action,
                     id,
-                    language,
                     source,
                     stdin: getStdin(),
                     tests: getTests(),
-                },
+                } satisfies RunnerRequest,
                 runnerOrigin,
             );
             requestTimeout.current = window.setTimeout(() => {
@@ -164,7 +171,7 @@ export function useRunner(options: UseRunnerOptions): UseRunnerReturn {
                         channel: runnerChannel,
                         type: 'cancel',
                         id,
-                    },
+                    } satisfies RunnerRequest,
                     runnerOrigin,
                 );
                 acceptLatestResult.current({
@@ -178,13 +185,14 @@ export function useRunner(options: UseRunnerOptions): UseRunnerReturn {
                 });
             }, 30_000);
         },
-        [ready, busy, getSource, getStdin, getTests, language],
+        [ready, busy, getSource, getStdin, getTests],
     );
 
     const stop = useCallback(() => {
         const id = activeRequest.current?.id;
         if (!id) return;
-        frameRef.current?.contentWindow?.postMessage({channel: runnerChannel, type: 'cancel', id}, runnerOrigin);
+        const request: RunnerRequest = {channel: runnerChannel, type: 'cancel', id};
+        frameRef.current?.contentWindow?.postMessage(request, runnerOrigin);
         acceptResult({
             id,
             status: 'cancelled',

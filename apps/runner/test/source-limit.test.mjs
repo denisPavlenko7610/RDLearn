@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {isSourceWithinLimit, maxSourceLength} from '../src/source-limit.ts';
+import {isSourceWithinLimit, maxSourceLength} from '../src/frame/source-limit.ts';
 
 test('accepts source at the configured length limit', () => {
     assert.equal(isSourceWithinLimit('x'.repeat(maxSourceLength)), true);

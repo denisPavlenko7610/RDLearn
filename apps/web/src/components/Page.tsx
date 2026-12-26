@@ -1,10 +1,10 @@
 import {Fragment, useEffect, type ReactNode} from 'react';
 import {messages} from '../locales/index.ts';
-import {toggleTheme} from '../theme';
-import {useTheme} from '../use-theme';
-import {CloudAccountMenu} from './CloudAccountMenu';
-import type {CompanionName} from '../learning/companion-talk';
-import {CharacterArt} from './CharacterArt';
+import {toggleTheme} from '../appearance/theme';
+import {useTheme} from '../appearance/use-theme';
+import {CloudAccountMenu} from './shell/CloudAccountMenu';
+import type {CompanionName} from '../learning/story/companion-talk';
+import {CharacterArt} from './companions/CharacterArt';
 import {Icon, type IconName} from './Icon';
 
 export interface Crumb {

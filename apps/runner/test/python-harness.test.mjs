@@ -3,7 +3,7 @@ import {spawnSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
 
-const harness = readFileSync(new URL('../src/python-harness.py', import.meta.url), 'utf8');
+const harness = readFileSync(new URL('../src/workers/python-harness.py', import.meta.url), 'utf8');
 
 /** Runs the programs one after another in one interpreter, as the worker does. */
 function run(...programs) {
