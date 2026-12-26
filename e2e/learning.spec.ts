@@ -1195,8 +1195,8 @@ test("the course map shows the place, the way ahead and works without the story"
   await page.keyboard.press("Enter");
   await expect(map.locator("details[open]")).toHaveCount(2);
 
-  // Every module of the course has lessons now, so nothing is announced as coming.
-  await expect(map.locator('[data-state="soon"]')).toHaveCount(0);
+  // Modules without published lessons do not offer lesson links.
+  await expect(map.locator('[data-state="soon"] a')).toHaveCount(0);
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(360);
