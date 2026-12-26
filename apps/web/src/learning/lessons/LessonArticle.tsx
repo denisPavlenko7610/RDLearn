@@ -16,6 +16,7 @@ import {SafeMarkdown} from '../content/SafeMarkdown';
 import {LessonRunnerContext, useLessonRunner} from './useLessonRunner';
 
 type MarkdownElement = NonNullable<ExtraProps['node']>;
+const PreloadContext = createContext(false);
 
 function getText(node: MarkdownElement): string {
     return node.children
@@ -25,6 +26,7 @@ function getText(node: MarkdownElement): string {
 
 function RunnableExample({source, broken, children}: {source: string; broken: boolean; children: ReactNode}) {
     const runner = useContext(LessonRunnerContext);
+    const waitForPreload = useContext(PreloadContext);
     const id = useId();
     const [code, setCode] = useState(source);
     const [editing, setEditing] = useState(false);
@@ -59,7 +61,7 @@ function RunnableExample({source, broken, children}: {source: string; broken: bo
                         {messages.practice.stop}
                     </Button>
                 ) : (
-                    <Button variant="primary" disabled={runner.activeId !== null} onClick={() => runner.run(id, code)}>
+                    <Button variant="primary" disabled={runner.activeId !== null || (waitForPreload && !runner.ready)} onClick={() => runner.run(id, code)}>
                         <span aria-hidden="true">▶</span> {messages.practice.run}
                     </Button>
                 )}
@@ -220,9 +222,11 @@ export function LessonArticle({
                     )}
                 </div>
             )}
-            <article className="lesson-article">
-                <HiddenStepsContext value={hiddenSteps}>{body}</HiddenStepsContext>
-            </article>
+            <PreloadContext value={preload}>
+                <article className="lesson-article">
+                    <HiddenStepsContext value={hiddenSteps}>{body}</HiddenStepsContext>
+                </article>
+            </PreloadContext>
             {frame && (
                 <iframe
                     ref={frame.ref}

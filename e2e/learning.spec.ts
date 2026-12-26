@@ -793,6 +793,28 @@ test("home shows one main button on the first screen and leads to the next step"
   await expect(page.locator("main .button-primary")).toHaveText("Продолжить");
 });
 
+test("introduction waits for the preloaded runner before enabling Run", async ({ page }) => {
+  let releaseRunner!: () => void;
+  const runnerReleased = new Promise<void>((resolve) => { releaseRunner = resolve; });
+  await page.route("http://127.0.0.1:5174/**", async (route) => {
+    await runnerReleased;
+    await route.continue();
+  });
+  try {
+    await page.goto("/start");
+    const next = page.getByRole("button", { name: "Дальше", exact: true });
+    for (let screen = 0; screen < 3; screen++) await next.click();
+    const run = page.locator(".lesson-example").getByRole("button", { name: /Запустить/ });
+    await expect(run).toBeDisabled();
+    releaseRunner();
+    await expect(run).toBeEnabled({ timeout: 150_000 });
+    await run.click();
+    await expect(page.locator(".lesson-example-output")).toHaveText("Привет, станция!", { timeout: 45_000 });
+  } finally {
+    releaseRunner();
+  }
+});
+
 test("introduction runs the first program by mouse and is not shown twice", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "Начать" }).click();
@@ -809,8 +831,15 @@ test("introduction runs the first program by mouse and is not shown twice", asyn
   await expect(page.getByLabel("20 минут")).toBeChecked();
   await next.click();
 
-  await page.getByRole("button", { name: /Запустить/ }).click({ timeout: 180_000 });
-  await expect(page.locator(".lesson-example-output")).toHaveText("Привет, станция!", { timeout: 180_000 });
+  const run = page.locator(".lesson-example").getByRole("button", { name: /Запустить/ });
+  const retryStartup = page.locator(".lesson-runner-loading button");
+  // The introduction preloads C# while the learner answers the first screens.
+  // A failed startup exposes a retry before the example can run.
+  await expect.poll(async () => (await run.isEnabled()) || (await retryStartup.isVisible()), { timeout: 150_000 }).toBe(true);
+  if (await retryStartup.isVisible()) await retryStartup.click();
+  await expect(run).toBeEnabled({ timeout: 150_000 });
+  await run.click();
+  await expect(page.locator(".lesson-example-output")).toHaveText("Привет, станция!", { timeout: 45_000 });
   await expect(page.getByRole("button", { name: "Проверить первый модуль" })).toBeVisible();
   await page.getByRole("button", { name: "Перейти к уроку 1" }).click();
   await expect(page.getByRole("heading", { name: "Первый вывод", exact: true })).toBeVisible();
@@ -839,6 +868,18 @@ test("introduction works by keyboard when C# cannot be loaded", async ({ page })
 test("a week away brings a welcome with the last lesson and no day count", async ({ page }) => {
   await page.goto("/learn/csharp-basic/cs-lesson-004");
   await expect(page.getByRole("heading", { name: "Арифметика", level: 1 })).toBeVisible();
+  // The page renders before IndexedDB records the visit. Finish that write before
+  // navigating away or advancing the clock.
+  await expect.poll(() => page.evaluate(() => new Promise<boolean>((resolve, reject) => {
+    const open = indexedDB.open("rdlearn-progress");
+    open.onerror = () => reject(open.error);
+    open.onsuccess = () => {
+      const db = open.result;
+      const read = db.transaction("lessonProgress").objectStore("lessonProgress").get("cs-lesson-004");
+      read.onsuccess = () => { db.close(); resolve(Boolean(read.result?.lastOpenedAt)); };
+      read.onerror = () => { db.close(); reject(read.error); };
+    };
+  }))).toBe(true);
   await page.goto("/");
   await expect(page.locator("main .button-primary")).toBeVisible();
   await expect(page.getByRole("heading", { name: "С возвращением" })).toBeHidden();
@@ -856,7 +897,10 @@ test("a week away brings a welcome with the last lesson and no day count", async
   await page.setViewportSize({ width: 360, height: 740 });
   await page.getByRole("button", { name: "n % 2 равно 0" }).click();
   await expect(page.getByText("У чётного числа нет остатка")).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  // Compare the scrollable area with the layout viewport, which excludes scrollbars.
+  await expect.poll(() => page.evaluate(() =>
+    document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  )).toBeLessThanOrEqual(0);
 });
 
 test("a review returns the next day, takes five questions at most and can be skipped", async ({ page }) => {

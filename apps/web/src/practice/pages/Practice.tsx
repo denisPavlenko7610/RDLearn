@@ -103,7 +103,9 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
 
     const handleRunnerResult = useCallback(
         (message: RunnerResult) => {
-            setResult(message);
+            // A successful result can lead straight to the next exercise. Publish it
+            // after the progress transaction so navigation cannot interrupt the save.
+            if (message.status !== 'passed' || !exercise) setResult(message);
             setPanel('result');
             const status = message.status;
             let event = companionEvents[status];
@@ -141,7 +143,9 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
                 testResult,
             };
             void exerciseProgress.recordAttempt(attempt, draft.source).then(check => {
-                if (status !== 'passed' || !check) return;
+                if (status !== 'passed') return;
+                setResult(message);
+                if (!check) return;
                 if (takePauseOffer(check.awarded.module > 0)) setPauseId(message.id);
             });
         },
