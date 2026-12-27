@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { readFile } from "node:fs/promises";
+import { replaceSource } from "./monaco-helper";
 
 test("shows module summary after the module is completed", async ({ page }) => {
   let solution = "";
@@ -47,13 +48,7 @@ test("shows module summary after the module is completed", async ({ page }) => {
 
   const checkButton = page.getByRole("button", { name: /Проверить/ });
   await expect(checkButton).toBeEnabled({ timeout: 180_000 });
-  const editor = page.locator(".monaco-editor .view-lines");
-  const isMac = await page.evaluate(() =>
-    navigator.userAgent.includes("Macintosh"),
-  );
-  await editor.click();
-  await page.keyboard.press(isMac ? "Meta+A" : "Control+A");
-  await page.keyboard.insertText(solution);
+  await replaceSource(page, solution);
   await checkButton.click();
 
   await expect(output.locator(".result-state")).toHaveText("ПРОВЕРКА ПРОЙДЕНА");
@@ -145,13 +140,7 @@ test("keeps the final scene message as plain text in local settings", async ({
   await page.goto("/practice/cs-ex-043");
   const checkButton = page.getByRole("button", { name: /Проверить/ });
   await expect(checkButton).toBeEnabled({ timeout: 180_000 });
-  const editor = page.locator(".monaco-editor .view-lines");
-  const isMac = await page.evaluate(() =>
-    navigator.userAgent.includes("Macintosh"),
-  );
-  await editor.click();
-  await page.keyboard.press(isMac ? "Meta+A" : "Control+A");
-  await page.keyboard.insertText(solution);
+  await replaceSource(page, solution);
   await checkButton.click();
 
   await expect(page.locator(".module-completion")).toHaveCount(1, {

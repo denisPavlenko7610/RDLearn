@@ -12,6 +12,11 @@ import {insertSnippet} from './editor-snippets';
 import {revealDiagnostic, type DiagnosticPosition} from './editor-navigation';
 import {messages} from '../../locales/index.ts';
 
+// Expose Monaco to development E2E helpers.
+if (import.meta.env.DEV) {
+  (window as unknown as { monaco: typeof monaco }).monaco = monaco;
+}
+
 export type CodeEditorHandle = {
     insertSnippet: (code: string) => void;
 };

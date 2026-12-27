@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { replaceSource } from "./monaco-helper";
 
 test("shows exercise explanation only after success", async ({ page }) => {
   let solution = "";
@@ -18,14 +19,8 @@ test("shows exercise explanation only after success", async ({ page }) => {
 
   const checkButton = page.getByRole("button", { name: /Проверить/ });
   await expect(checkButton).toBeEnabled({ timeout: 180_000 });
-  const editor = page.locator(".monaco-editor .view-lines");
-  const isMac = await page.evaluate(() =>
-    navigator.userAgent.includes("Macintosh"),
-  );
   const replaceCode = async (source: string) => {
-    await editor.click();
-    await page.keyboard.press(isMac ? "Meta+A" : "Control+A");
-    await page.keyboard.insertText(source);
+    await replaceSource(page, source);
     await checkButton.click();
   };
 

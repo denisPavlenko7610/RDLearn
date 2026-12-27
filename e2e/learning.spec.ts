@@ -706,20 +706,27 @@ test("learned blocks open after their lesson and are inserted as one undo step",
 
   // Lessons 1 and 8 are finished, lesson 6 is only half done.
   await page.evaluate(async () => {
+      type Lesson = { id: string; exercises: { id: string; revision: number }[] };
+      const course: { modules: { lessons: Lesson[] }[] } = await (await fetch("/api/v1/courses/csharp-basic")).json();
+      const completedExercises = course.modules.flatMap((module) => module.lessons).flatMap((lesson) =>
+      ["cs-lesson-001", "cs-lesson-008"].includes(lesson.id)
+      ? lesson.exercises
+      : lesson.id === "cs-lesson-006" ? lesson.exercises.slice(0, 1) : [],
+          );
     const database = await new Promise<IDBDatabase>((resolve, reject) => {
       const opening = indexedDB.open("rdlearn-progress");
       opening.onsuccess = () => resolve(opening.result);
       opening.onerror = () => reject(opening.error);
     });
     const writing = database.transaction("exerciseProgress", "readwrite");
-    for (const number of ["001", "002", "011", "015", "016"]) {
+    for (const { id, revision } of completedExercises) {
       writing.objectStore("exerciseProgress").put({
-        exerciseId: "cs-ex-" + number,
-        contentRevision: 1,
+        exerciseId: id,
+        contentRevision: revision,
         attempts: 1,
         solutionViewed: false,
         completedAt: 1,
-        completedRevision: 1,
+        completedRevision: revision,
         completionSource: "checked",
       });
     }
@@ -1206,6 +1213,7 @@ test("practice keeps one main action, help in one place and rare actions in a me
   await page.locator(".monaco-editor .view-lines").click();
   const isMac = await page.evaluate(() => navigator.userAgent.includes("Macintosh"));
   await page.keyboard.press(isMac ? "Meta+A" : "Control+A");
+  await page.keyboard.press("Backspace");
   await page.keyboard.insertText(code);
   await checkButton.click({ timeout: 180_000 });
   await expect(output.locator(".task-passed")).toBeVisible({ timeout: 180_000 });
@@ -1214,7 +1222,7 @@ test("practice keeps one main action, help in one place and rare actions in a me
 
   // The result, the comparison and the next step follow each other.
   await page.keyboard.press("Tab");
-  await expect(output.getByText("Сравнить с решением автора")).toBeFocused();
+  await expect(output.getByText("Как решили мы")).toBeFocused();
   const nextLink = output.locator("a.button-primary");
   await expect(nextLink).toBeVisible();
   // WebKit skips links on Tab by default.

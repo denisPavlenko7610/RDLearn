@@ -1,12 +1,10 @@
 import { expect, test } from "@playwright/test";
+import { replaceSource } from "./monaco-helper";
 
 test("the robot replays C# output and offers manual steps with reduced motion", async ({ page }) => {
   await page.goto("/practice/cs-ex-044");
-  await page.locator(".monaco-editor .view-lines").click();
   await expect(page.locator(".runtime-status.online")).toBeVisible();
-  const shortcut = await page.evaluate(() => navigator.userAgent.includes("Macintosh") ? "Meta+A" : "Control+A");
-  await page.keyboard.press(shortcut);
-  await page.keyboard.insertText('for (int step = 0; step < 5; step++) Console.WriteLine("RIGHT"); Console.WriteLine("TAKE");');
+  await replaceSource(page, 'for (int step = 0; step < 5; step++) Console.WriteLine("RIGHT"); Console.WriteLine("TAKE");');
 
   const check = page.getByRole("button", { name: /Проверить/ });
   const replay = page.getByRole("region", { name: "Карта робота" });
@@ -28,17 +26,10 @@ test("the robot replays C# output and offers manual steps with reduced motion", 
 test("Delta checks each station map and replays the first failed route", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/practice/cs-ex-046");
-  const editor = page.locator(".monaco-editor .view-lines");
-  await editor.click();
   await expect(page.locator(".runtime-status.online")).toBeVisible();
 
   const exercise = await page.request.get("/api/v1/exercises/cs-ex-046").then(response => response.json());
-  const replaceCode = async (source: string) => {
-    await editor.click();
-    const selectAll = await page.evaluate(() => navigator.userAgent.includes("Macintosh") ? "Meta+A" : "Control+A");
-    await page.keyboard.press(selectAll);
-    await page.keyboard.insertText(source);
-  };
+  const replaceCode = (source: string) => replaceSource(page, source);
 
   const check = page.getByRole("button", { name: /Проверить/ });
   const replay = page.getByRole("region", { name: "Карта робота" });

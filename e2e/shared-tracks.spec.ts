@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { replaceSource } from "./monaco-helper";
 
 test("one completed lesson counts in both pilot directions and is stored once", async ({ page }) => {
   await page.goto("/learn");
@@ -19,12 +20,8 @@ test("one completed lesson counts in both pilot directions and is stored once", 
     const response = await page.request.get("/api/v1/exercises/" + id);
     expect(response.ok()).toBeTruthy();
     const { solution } = await response.json();
-    const editor = page.locator(".monaco-editor .view-lines");
-    await editor.click();
     await expect(page.locator(".runtime-status.online")).toBeVisible();
-    const selectAll = await page.evaluate(() => navigator.userAgent.includes("Macintosh") ? "Meta+A" : "Control+A");
-    await page.keyboard.press(selectAll);
-    await page.keyboard.insertText(solution);
+    await replaceSource(page, solution);
     await page.getByRole("button", { name: /Проверить$/ }).click();
     await expect(page.locator(".result-state")).toHaveText("ПРОВЕРКА ПРОЙДЕНА");
     await expect(page.getByText("Попыток: 1", { exact: true })).toBeVisible();
