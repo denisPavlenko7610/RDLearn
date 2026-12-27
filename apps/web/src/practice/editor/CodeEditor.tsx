@@ -12,8 +12,8 @@ import {insertSnippet} from './editor-snippets';
 import {revealDiagnostic, type DiagnosticPosition} from './editor-navigation';
 import {messages} from '../../locales/index.ts';
 
-// Expose Monaco to development E2E helpers.
-if (import.meta.env.DEV) {
+// Expose Monaco to E2E helpers; playwright.static.config.ts sets the flag for its production build.
+if (import.meta.env.DEV || import.meta.env.VITE_E2E === 'true') {
   (window as unknown as { monaco: typeof monaco }).monaco = monaco;
 }
 

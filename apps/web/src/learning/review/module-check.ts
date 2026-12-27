@@ -51,6 +51,11 @@ export function isCheckExerciseSolved(check: ModuleCheck, record: ExerciseProgre
     );
 }
 
+export function isExerciseChecked(exercise: Pick<PreviewExerciseLink, 'id' | 'revision'>, record: ExerciseProgress | undefined) {
+    return record?.completionSource === 'checked' && record.completedAt !== undefined &&
+        (record.completedRevision ?? record.contentRevision) === exercise.revision;
+}
+
 /** Keys of the modules marked as known: the questions are passed and the exercise is really solved. */
 export function findKnownModules(checks: readonly ModuleCheck[], exercises: readonly ExerciseProgress[]): Set<string> {
     const records = new Map(exercises.map(record => [record.exerciseId, record]));
@@ -68,6 +73,7 @@ export function saveModuleCheck(
     exercise: Pick<PreviewExerciseLink, 'id' | 'revision'>,
     passed: boolean,
     now = Date.now(),
+    revisions?: Pick<ModuleCheck, 'assessmentRevision' | 'creditRevision'>,
 ) {
     return database.moduleChecks.put({
         courseId,
@@ -76,5 +82,6 @@ export function saveModuleCheck(
         exerciseRevision: exercise.revision,
         passed,
         updatedAt: now,
+        ...revisions,
     });
 }

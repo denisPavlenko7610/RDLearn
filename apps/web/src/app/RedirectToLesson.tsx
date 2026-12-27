@@ -4,7 +4,8 @@ import {messages} from '../locales/index.ts';
 
 export function RedirectToLesson({href}: {href: string}) {
     useEffect(() => {
-        window.location.replace(href);
+        // Old links to a lesson section must still open that section.
+        window.location.replace(href + window.location.hash);
     }, [href]);
 
     return (

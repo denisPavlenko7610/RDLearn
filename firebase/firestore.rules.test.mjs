@@ -1,6 +1,7 @@
 // Runs against the emulator: npm run test:firestore
 import assert from 'node:assert/strict';
 import {after, beforeEach, test} from 'node:test';
+import 'fake-indexeddb/auto';
 import {deleteApp, initializeApp} from 'firebase/app';
 import {
     Bytes,
@@ -19,6 +20,8 @@ import {
     updateDoc,
 } from 'firebase/firestore/lite';
 import {createFirestoreCloud} from '../apps/web/src/infrastructure/cloud/firestore-cloud.ts';
+import {syncProgress} from '../apps/web/src/infrastructure/cloud/progress-sync.ts';
+import {ProgressDatabase} from '../apps/web/src/infrastructure/progress/database.ts';
 
 const emulator = process.env.FIRESTORE_EMULATOR_HOST;
 // Rejected requests are expected here.
@@ -145,4 +148,39 @@ test('the adapter works within the rules and reports a conflict', async () => {
     await phone.markSeen();
     await phone.remove();
     assert.equal(await phone.load(), null);
+});
+
+test('two devices saving at once share their progress within the rules', async context => {
+    // Separate connections, as on two real devices.
+    const devices = [alice, connect({sub: 'alice'})].map((firestore, index) => {
+        const database = new ProgressDatabase(`rules-device-${index}`);
+        context.after(() => database.delete());
+        return {database, cloud: createFirestoreCloud(firestore, 'alice')};
+    });
+    const sync = ({database, cloud}) => syncProgress(database, cloud, 'alice');
+    const finish = async ({database}, objectId) => {
+        await database.lessonProgress.put({lessonId: objectId, contentRevision: 1, lastOpenedAt: 1, completedAt: 2});
+        await database.achievementEvents.put({type: 'lesson-completed', objectId, occurredAt: 2, xp: 10});
+    };
+    const lessons = async ({database}) => (await database.lessonProgress.toArray()).map(({lessonId}) => lessonId);
+    const [phone, laptop] = devices;
+
+    await finish(phone, 'one');
+    await finish(laptop, 'two');
+    await Promise.all(devices.map(sync));
+    await Promise.all(devices.map(sync));
+    for (const device of devices) {
+        assert.deepEqual((await lessons(device)).sort(), ['one', 'two']);
+        const events = await device.database.achievementEvents.toArray();
+        assert.equal(events.reduce((total, {xp}) => total + xp, 0), 20);
+    }
+    const {revision} = await phone.cloud.load();
+    await sync(phone);
+    assert.equal((await phone.cloud.load()).revision, revision, 'nothing changed, nothing is written');
+
+    // The copy is deleted on one device: the other one restores it and loses nothing.
+    await phone.cloud.remove();
+    await sync(laptop);
+    assert.equal((await phone.cloud.load()).revision, 1);
+    assert.deepEqual((await lessons(laptop)).sort(), ['one', 'two']);
 });

@@ -12,6 +12,7 @@ import {LessonQuiz} from '../lessons/activities/LessonQuiz';
 import {
     checkPassCount,
     findKnownModules,
+    isExerciseChecked,
     moduleKey,
     planModuleCheck,
     saveModuleCheck,
@@ -54,10 +55,10 @@ async function loadQuestions(courseId: string, plan: ModuleCheckPlan): Promise<C
     });
 }
 
-function QuestionStep({question, onAnswer}: {question: ReviewQuestion; onAnswer: (correct: boolean) => void}) {
-    if (question.kind === 'quiz') return <LessonQuiz quiz={question.quiz} onAnswer={onAnswer} />;
-    if (question.kind === 'predict') return <LessonPredict predict={question.predict} onAnswer={onAnswer} />;
-    return <LessonFill fill={question.fill} onAnswer={onAnswer} />;
+function QuestionStep({question, onAnswer}: { question: ReviewQuestion; onAnswer: (correct: boolean) => void }) {
+    if (question.kind === 'quiz') return <LessonQuiz quiz={question.quiz} onAnswer={onAnswer}/>;
+    if (question.kind === 'predict') return <LessonPredict predict={question.predict} onAnswer={onAnswer}/>;
+    return <LessonFill fill={question.fill} onAnswer={onAnswer}/>;
 }
 
 interface QuestionsProps {
@@ -137,7 +138,7 @@ function Questions({course, questions, onPassed}: QuestionsProps) {
     );
 }
 
-export function ModuleCheckPage({course, moduleId}: {course: CoursePackage; moduleId: string}) {
+export function ModuleCheckPage({course, moduleId}: { course: CoursePackage; moduleId: string }) {
     const database = useProgressDatabase();
     const progressRevision = useProgressRevision();
     const module = course.modules.find(({id}) => id === moduleId);
@@ -167,9 +168,20 @@ export function ModuleCheckPage({course, moduleId}: {course: CoursePackage; modu
         void Promise.all([loadNextStepProgress(database), database.moduleChecks.get([course.id, moduleId])])
             .then(([progress, check]) => {
                 if (!active) return;
-                const known = findKnownModules(progress.checks ?? [], progress.exercises);
+                const current = check?.passed === true && (
+                    course.assessmentRevision === undefined || (
+                        check.assessmentRevision === course.assessmentRevision &&
+                        check.creditRevision === course.creditRevision &&
+                        plan !== null &&
+                        check.exerciseId === plan.exercise.id &&
+                        check.exerciseRevision === plan.exercise.revision
+                    )
+                );
+                const known = course.assessmentRevision !== undefined && plan
+                    ? isExerciseChecked(plan.exercise, progress.exercises.find(record => record.exerciseId === plan.exercise.id))
+                    : findKnownModules(progress.checks ?? [], progress.exercises).has(moduleKey(course.id, moduleId));
                 setMark({
-                    state: known.has(moduleKey(course.id, moduleId)) ? 'known' : check?.passed ? 'passed' : 'none',
+                    state: current ? (known ? 'known' : 'passed') : 'none',
                     nextStep: findNextStep(course, progress),
                 });
             })
@@ -179,20 +191,23 @@ export function ModuleCheckPage({course, moduleId}: {course: CoursePackage; modu
         return () => {
             active = false;
         };
-    }, [course, database, moduleId, progressRevision, saved]);
+    }, [course, database, moduleId, plan, progressRevision, saved]);
 
     async function save(passed: boolean) {
         if (!plan) return;
-        await saveModuleCheck(database, course.id, moduleId, plan.exercise, passed);
+        const revisions = course.assessmentRevision !== undefined && course.creditRevision !== undefined
+            ? {assessmentRevision: course.assessmentRevision, creditRevision: course.creditRevision}
+            : undefined;
+        await saveModuleCheck(database, course.id, moduleId, plan.exercise, passed, Date.now(), revisions);
         setSaved(value => value + 1);
     }
 
     function content() {
-        if (!plan) return <StateCard icon="search" title={<p>{text.unavailable}</p>} />;
-        if (failed) return <StateCard icon="book" role="alert" title={<p>{text.loadError}</p>} />;
-        if (!mark || !questions) return <LoadingState label={text.loading} />;
+        if (!plan) return <StateCard icon="search" title={<p>{text.unavailable}</p>}/>;
+        if (failed) return <StateCard icon="book" role="alert" title={<p>{text.loadError}</p>}/>;
+        if (!mark || !questions) return <LoadingState label={text.loading}/>;
         if (mark.state === 'none') {
-            return <Questions course={course} questions={questions} onPassed={() => save(true)} />;
+            return <Questions course={course} questions={questions} onPassed={() => save(true)}/>;
         }
         const remove = <Button onClick={() => void save(false).catch(() => setFailed(true))}>{text.remove}</Button>;
         if (mark.state === 'passed') {
@@ -210,9 +225,10 @@ export function ModuleCheckPage({course, moduleId}: {course: CoursePackage; modu
             <>
                 <StateCard icon="check" title={<h2>{text.knownTitle}</h2>}>
                     <p>{text.known}</p>
+                    {course.assessmentRevision !== undefined && <a href="/learn#course-tracks-title">{messages.courseCatalog.direction.back}</a>}
                     {remove}
                 </StateCard>
-                {mark.nextStep && <NextStepCard step={mark.nextStep} />}
+                {mark.nextStep && <NextStepCard step={mark.nextStep}/>}
             </>
         );
     }

@@ -21,6 +21,7 @@ async function withCourseFixture(run) {
   try {
     const contentRoot = path.join(fixtureRoot, "content");
     await mkdir(contentRoot, { recursive: true });
+    await cp(path.join(repositoryRoot, "content", "planned-courses.json"), path.join(contentRoot, "planned-courses.json"));
     await cp(
       path.join(repositoryRoot, "content", "schemas"),
       path.join(contentRoot, "schemas"),
@@ -57,6 +58,19 @@ function runValidator(cwd) {
     encoding: "utf8",
   });
 }
+
+test("rejects a cyclic direction dependency", async () => {
+    await withCourseFixture(async (fixtureRoot) => {
+        const trackPath = path.join(fixtureRoot, "content", "tracks", "backend-dotnet.json");
+        const track = JSON.parse(await readFile(trackPath, "utf8"));
+        track.courses[0].prerequisiteCourseIds = [track.courses[1].courseId];
+        await writeFile(trackPath, JSON.stringify(track), "utf8");
+        const result = runValidator(fixtureRoot);
+        assert.equal(result.status, 1);
+        assert.match(result.stderr, /backend-dotnet: cycle/);
+    });
+});
+
 
 test("validates the course package successfully", async () => {
   await withCourseFixture((fixtureRoot) => {

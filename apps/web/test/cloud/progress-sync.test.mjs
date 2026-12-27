@@ -247,6 +247,28 @@ test('reviews travel between devices, and a copy from before them is still read'
     assert.deepEqual(await phone.questionReviews.toArray(), [answer]);
 });
 
+test('module checks keep their revisions and are marked as a newer copy', async context => {
+    const cloud = createMemoryCloud();
+    const phone = createDevice(context);
+    const laptop = createDevice(context);
+    const check = {
+        courseId: 'csharp-basic',
+        moduleId: 'module-1',
+        exerciseId: 'exercise-1',
+        exerciseRevision: 1,
+        assessmentRevision: 2,
+        creditRevision: 3,
+        passed: true,
+        updatedAt: 100,
+    };
+    await phone.moduleChecks.put(check);
+    await syncProgress(phone, cloud, 'alice');
+    await syncProgress(laptop, cloud, 'alice');
+    assert.deepEqual(await laptop.moduleChecks.toArray(), [check]);
+    // Pages of version 3 do not know the revisions: they must ask for an update, not report damage.
+    assert.ok(cloud.copy.schemaVersion > 3);
+});
+
 test('code, settings and metadata are never sent', async context => {
     const cloud = createMemoryCloud();
     const phone = createDevice(context);

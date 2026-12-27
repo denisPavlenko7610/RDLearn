@@ -45,6 +45,7 @@ export async function planMigration(contentRoot, steps = migrations) {
 
   for (const file of files) {
     const relativePath = path.relative(contentRoot, file);
+    if (relativePath === 'planned-courses.json') continue;
     const kind = kindOf(relativePath);
     if (!kind) {
       errors.push(`${relativePath}: unknown manifest kind`);

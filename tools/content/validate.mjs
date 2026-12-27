@@ -224,11 +224,40 @@ for (const { value, file } of snippets) {
     previousLesson = Math.max(previousLesson, lessonIndex);
   }
 }
+const plannedCourses = JSON.parse(await readFile(path.join(root, 'content', 'planned-courses.json'), 'utf8'));
 for (const track of tracks) {
-  registerId('track', track.value.id, track.file);
-  for (const courseId of track.value.courseIds) {
-    if (!courseIds.has(courseId)) errors.push(`track ${track.value.id} references unknown course ${courseId}`);
-  }
+    registerId('track', track.value.id, track.file);
+    const nodes = track.value.courses;
+    for (const courseId of track.value.courseIds ?? nodes.map(node => node.courseId)) {
+        if (!courseIds.has(courseId) && !(nodes && Object.hasOwn(plannedCourses, courseId))) {
+            errors.push(`track ${track.value.id} references unknown course ${courseId}`);
+        }
+    }
+    if (!nodes) continue;
+    const byId = new Map(nodes.map(node => [node.courseId, node]));
+    if (byId.size !== nodes.length) errors.push(`track ${track.value.id} repeats a course`);
+    for (const node of nodes) {
+        for (const dependency of node.prerequisiteCourseIds) {
+            const prerequisite = byId.get(dependency);
+            if (!prerequisite || (node.required && !prerequisite.required)) {
+                errors.push(`track ${track.value.id}: invalid prerequisite ${dependency} for ${node.courseId}`);
+            }
+        }
+    }
+    const settled = new Set();
+    const active = new Set();
+    function visitCourse(id) {
+        if (settled.has(id) || !byId.has(id)) return;
+        if (active.has(id)) {
+            errors.push(`track ${track.value.id}: cycle at ${id}`);
+            return;
+        }
+        active.add(id);
+        for (const dependency of byId.get(id).prerequisiteCourseIds) visitCourse(dependency);
+        active.delete(id);
+        settled.add(id);
+    }
+    for (const id of byId.keys()) visitCourse(id);
 }
 
 const visiting = new Set();

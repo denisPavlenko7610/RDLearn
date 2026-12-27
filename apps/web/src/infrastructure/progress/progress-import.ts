@@ -13,7 +13,7 @@ import type {
 import {messages} from '../../locales/index.ts';
 
 type UnknownRecord = Record<string, unknown>;
-type KeyValueRecord = {key: string; value: unknown};
+type KeyValueRecord = { key: string; value: unknown };
 
 function isRecord(value: unknown): value is UnknownRecord {
     return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -150,7 +150,11 @@ function isQuestionReview(value: unknown): value is QuestionReview {
 function isModuleCheck(value: unknown): value is ModuleCheck {
     return (
         isRecord(value) &&
-        hasExactKeys(value, ['courseId', 'moduleId', 'exerciseId', 'exerciseRevision', 'passed', 'updatedAt']) &&
+        hasExactKeys(value, ['courseId', 'moduleId', 'exerciseId', 'exerciseRevision', 'passed', 'updatedAt'], [
+            'assessmentRevision', 'creditRevision',
+        ]) &&
+        (value.assessmentRevision === undefined || isNonNegativeInteger(value.assessmentRevision)) &&
+        (value.creditRevision === undefined || isNonNegativeInteger(value.creditRevision)) &&
         isNonEmptyString(value.courseId) &&
         isNonEmptyString(value.moduleId) &&
         isNonEmptyString(value.exerciseId) &&

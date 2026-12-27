@@ -66,6 +66,8 @@ export interface QuestionReview {
 /** The module check: its questions of a module were answered. It counts together with the solved `exerciseId`. */
 export interface ModuleCheck {
     courseId: string;
+    assessmentRevision?: number;
+    creditRevision?: number;
     moduleId: string;
     exerciseId: string;
     exerciseRevision: number;

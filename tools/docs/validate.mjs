@@ -21,7 +21,15 @@ function report(path, error) {
     errors.push(relative(root, path) + ': ' + error);
 }
 
+const taskIndex = resolve(root, 'Docs/Tasks.md');
+if (!existsSync(taskIndex)) {
+    report(taskIndex, 'task catalog is missing');
+} else if (!/\bCF-\d+\b/.test(markdown(taskIndex))) {
+    report(taskIndex, 'task catalog contains no task IDs');
+}
+
 const headingCache = new Map();
+
 function anchors(path) {
     if (!headingCache.has(path)) {
         const ids = new Set();

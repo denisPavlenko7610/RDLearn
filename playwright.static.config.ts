@@ -4,6 +4,7 @@ import baseConfig from "./playwright.config";
 // The same scenarios against production builds served without ASP.NET (ADR-012).
 process.env.VITE_RUNNER_ORIGIN = "http://127.0.0.1:5174";
 process.env.VITE_APP_ORIGIN = "http://127.0.0.1:5173";
+process.env.VITE_E2E = "true";
 
 export default defineConfig({
   ...baseConfig,

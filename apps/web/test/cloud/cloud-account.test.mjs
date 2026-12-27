@@ -4,6 +4,7 @@ import 'fake-indexeddb/auto';
 import {dismissSignInOffer, shouldOfferSignIn} from '../../src/infrastructure/cloud/cloud-prompt.ts';
 import {CloudAccount} from '../../src/infrastructure/cloud/cloud-account.ts';
 import {CloudError, cloudSchemaVersion} from '../../src/infrastructure/cloud/progress-cloud.ts';
+import {decodeSnapshot} from '../../src/infrastructure/cloud/progress-snapshot.ts';
 import {ProgressDatabase} from '../../src/infrastructure/progress/database.ts';
 
 const alice = {uid: 'alice', name: 'Alice'};
@@ -20,9 +21,8 @@ function createStorage(entries = {}) {
     };
 }
 
-function setup(context, {user = null, next = alice, storage = createStorage(), delays} = {}) {
-    const database = new ProgressDatabase(`account-${(databaseNumber += 1)}`);
-    const copies = new Map();
+function setup(context, {user = null, next = alice, storage = createStorage(), delays, name, copies = new Map()} = {}) {
+    const database = new ProgressDatabase(name ?? `account-${(databaseNumber += 1)}`);
     const calls = [];
     const server = {user, next, failure: null, signInError: null, loads: 0};
     const client = {
@@ -45,6 +45,7 @@ function setup(context, {user = null, next = alice, storage = createStorage(), d
                 return copies.get(uid) ?? null;
             },
             async save(baseRevision, snapshot) {
+                if ((copies.get(uid)?.revision ?? 0) !== baseRevision) throw new CloudError('conflict');
                 copies.set(uid, {
                     schemaVersion: cloudSchemaVersion,
                     revision: baseRevision + 1,
@@ -181,6 +182,31 @@ test('signing out keeps local progress, and an ended session is noticed', async 
     server.user = null;
     await account.sync();
     assert.equal(state().status, 'signed-out');
+});
+
+test('two tabs save changes made at once and stay signed in together', async context => {
+    const shared = {name: 'account-two-tabs', copies: new Map(), storage: createStorage()};
+    const first = setup(context, shared);
+    await first.account.signIn();
+    const second = setup(context, {...shared, user: alice});
+    assert.equal(second.state().name, 'Alice');
+
+    await first.database.lessonProgress.put(lesson('one'));
+    await second.database.lessonProgress.put(lesson('two'));
+    await Promise.all([first.account.sync(), second.account.sync()]);
+    for (const tab of [first, second]) {
+        assert.deepEqual([tab.state().status, tab.state().error, tab.state().dirty], ['idle', null, false]);
+    }
+    const saved = await decodeSnapshot(shared.copies.get('alice').snapshot);
+    assert.deepEqual(saved.lessonProgress.map(record => record.lessonId).sort(), ['one', 'two']);
+
+    // Firebase ends the session for every tab; the other one must notice instead of saving on.
+    await first.account.signOut();
+    second.server.user = null;
+    await second.database.lessonProgress.put(lesson('three'));
+    await second.account.sync();
+    assert.equal(second.state().status, 'signed-out');
+    assert.equal(await second.database.lessonProgress.count(), 3);
 });
 
 test('another account is not mixed in without an answer', async context => {

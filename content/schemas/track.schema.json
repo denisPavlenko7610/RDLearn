@@ -4,22 +4,105 @@
   "title": "RDLearn track manifest v1",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schemaVersion", "id", "locale", "title", "courseIds"],
+  "required": [
+    "schemaVersion",
+    "id",
+    "locale",
+    "title"
+  ],
+  "oneOf": [
+    {
+      "properties": {
+        "courseIds": true,
+        "courses": false
+      },
+      "required": [
+        "courseIds"
+      ]
+    },
+    {
+      "properties": {
+        "courses": true,
+        "courseIds": false
+      },
+      "required": [
+        "courses"
+      ]
+    }
+  ],
   "properties": {
-    "schemaVersion": { "const": 1 },
-    "id": { "$ref": "#/$defs/id" },
-    "locale": { "$ref": "#/$defs/locale" },
-    "title": { "$ref": "#/$defs/nonEmpty" },
+    "schemaVersion": {
+      "const": 1
+    },
+    "id": {
+      "$ref": "#/$defs/id"
+    },
+    "locale": {
+      "$ref": "#/$defs/locale"
+    },
+    "title": {
+      "$ref": "#/$defs/nonEmpty"
+    },
+    "courses": {
+      "type": "array",
+      "minItems": 1,
+      "contains": {
+        "type": "object",
+        "properties": {
+          "required": {
+            "const": true
+          }
+        },
+        "required": [
+          "required"
+        ]
+      },
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "courseId",
+          "required",
+          "prerequisiteCourseIds"
+        ],
+        "properties": {
+          "courseId": {
+            "$ref": "#/$defs/id"
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "prerequisiteCourseIds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/id"
+            },
+            "uniqueItems": true
+          }
+        }
+      }
+    },
     "courseIds": {
       "type": "array",
       "minItems": 1,
-      "items": { "$ref": "#/$defs/id" },
+      "items": {
+        "$ref": "#/$defs/id"
+      },
       "uniqueItems": true
     }
   },
   "$defs": {
-    "nonEmpty": { "type": "string", "minLength": 1 },
-    "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
-    "locale": { "type": "string", "pattern": "^[a-z]{2}(?:-[A-Z]{2})?$" }
+    "nonEmpty": {
+      "type": "string",
+      "minLength": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "locale": {
+      "type": "string",
+      "pattern": "^[a-z]{2}(?:-[A-Z]{2})?$"
+    }
   }
 }

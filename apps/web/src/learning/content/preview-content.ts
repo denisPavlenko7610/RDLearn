@@ -23,7 +23,7 @@ export interface StoryLine {
     text: string;
 }
 
-export type CompletionSceneEntry = StoryLine | {action: string};
+export type CompletionSceneEntry = StoryLine | { action: string };
 
 export interface LessonStory {
     speaker: StorySpeaker;
@@ -39,8 +39,8 @@ export interface ContentLink {
 
 export interface PreviewModule extends AchievementModule {
     title: string;
-    completion?: {story: string; skills: string[]; scene?: CompletionSceneEntry[]};
-    nextModule: ContentLink & {kind: 'module' | 'course'};
+    completion?: { story: string; skills: string[]; scene?: CompletionSceneEntry[] };
+    nextModule: ContentLink & { kind: 'module' | 'course' };
 }
 
 export interface PreviewExercise extends PreviewExerciseLink {
@@ -55,19 +55,19 @@ export interface PreviewExercise extends PreviewExerciseLink {
     purpose?: string;
     statement: string;
     starterCode: string;
-    tests: {id: string; expectedStdout: string; replace?: InputReplacement[]; grid?: string[]}[];
+    tests: { id: string; expectedStdout: string; replace?: InputReplacement[]; grid?: string[] }[];
     hints: string[];
     solution: string;
     explanation?: string;
     module: PreviewModule;
-    lesson: {id: string; revision: number; exercises: AchievementModule['exercises']; after?: StoryLine};
-    next?: ContentLink & {kind: 'exercise' | 'lesson' | 'course'};
+    lesson: { id: string; revision: number; exercises: AchievementModule['exercises']; after?: StoryLine };
+    next?: ContentLink & { kind: 'exercise' | 'lesson' | 'course' };
 }
 
 export interface LessonPreview {
     schemaVersion: 1;
-    course: {id: string; title: string};
-    module?: {id: string; title: string};
+    course: { id: string; title: string };
+    module?: { id: string; title: string };
     position?: number;
     lessonCount?: number;
     minutes?: number;
@@ -102,6 +102,8 @@ export interface CodeSnippet {
 
 export interface CoursePackage extends CoursePreview {
     schemaVersion: 1;
+    creditRevision?: number;
+    assessmentRevision?: number;
     /** What the learner is able to build in the end. */
     outcome?: string;
     prerequisites?: string[];
@@ -135,6 +137,15 @@ export interface TrackPreview {
     title: string;
     courseIds: string[];
     lessonIds: string[];
+    courses?: TrackCourse[];
+}
+
+export interface TrackCourse {
+    courseId: string;
+    required: boolean;
+    prerequisiteCourseIds: string[];
+    title: string;
+    hasPackage: boolean;
 }
 
 export interface CourseManifest {
@@ -142,6 +153,7 @@ export interface CourseManifest {
     courses: CoursePreview[];
     tracks?: TrackPreview[];
 }
+
 export interface PracticeManifest {
     schemaVersion: 1;
     exercises: PreviewExerciseLink[];

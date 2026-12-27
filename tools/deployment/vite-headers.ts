@@ -28,7 +28,7 @@ export function webSecurityHeaders(
     const script = analytics ? ` ${analytics.scriptUrl}` : '';
     const collect = analytics ? ` ${analytics.collectUrl}` : '';
     return {
-        'Content-Security-Policy': `default-src 'self'; script-src 'self' ${firebaseSources.script}${script}; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' ${firebaseSources.connect}${collect}; frame-src ${[runnerOrigin, firebaseSources.frame].filter(source => source !== "'none'").join(' ')}; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'`,
+        'Content-Security-Policy': `default-src 'self'; script-src 'self' ${firebaseSources.script}${script}; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' ${firebaseSources.connect}${collect}; frame-src ${[runnerOrigin, firebaseSources.frame].filter(source => source !== "'none'").join(' ')}; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'`,
         'X-Content-Type-Options': 'nosniff',
         'Referrer-Policy': 'no-referrer',
         'X-Frame-Options': 'DENY',

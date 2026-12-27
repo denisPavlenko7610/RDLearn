@@ -1,5 +1,8 @@
-/** 2 added the question reviews: pages of version 1 would take such a copy for a damaged one. */
-export const cloudSchemaVersion = 3;
+/**
+ * Raise it whenever a record gets a new field: older pages read copies strictly and would call such a copy damaged.
+ * 2 added the question reviews, 3 the module checks, 4 their assessment and credit revisions.
+ */
+export const cloudSchemaVersion = 4;
 /** The same limit is enforced by firebase/firestore.rules. */
 export const maxSnapshotBytes = 200 * 1024;
 

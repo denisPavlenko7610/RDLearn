@@ -66,10 +66,15 @@ function readLesson(
 }
 
 interface TrackManifest {
-  id: string;
-  title: string;
-  courseIds: string[];
+    id: string;
+    title: string;
+    courseIds?: string[];
+    courses?: { courseId: string; required: boolean; prerequisiteCourseIds: string[] }[];
 }
+
+const plannedCourses: Record<string, string> = JSON.parse(
+    readFileSync(new URL("../../content/planned-courses.json", import.meta.url), "utf8"),
+);
 
 function readTracks(): TrackManifest[] {
   return readdirSync(tracksRoot, { withFileTypes: true })
@@ -362,6 +367,8 @@ export function generateAssets({
         ...courseSummary,
         outcome: course.outcome,
         prerequisites: course.prerequisites,
+        creditRevision: course.creditRevision,
+        assessmentRevision: course.assessmentRevision,
         modules,
         snippets,
       }),
@@ -371,19 +378,27 @@ export function generateAssets({
   if (courseSummaries.length === 0) {
     throw new Error("No course has lessons ready for publication.");
   }
-  const tracks = readTracks().flatMap(({ id, title, courseIds }) => {
-    const visibleCourseIds = courseIds.filter((courseId) =>
-      visibleLessonsByCourse.has(courseId),
-    );
-    if (visibleCourseIds.length === 0) return [];
-    const lessonIds = [
-      ...new Set(
-        visibleCourseIds.flatMap(
-          (courseId) => visibleLessonsByCourse.get(courseId) ?? [],
-        ),
-      ),
-    ];
-    return [{ id, title, courseIds: visibleCourseIds, lessonIds }];
+  const courseTitles = new Map(packages.map(({course}) => [course.id, course.title as string]));
+  const tracks = readTracks().flatMap(({id, title, courseIds, courses}) => {
+      const visibleCourseIds = (courseIds ?? courses?.map(node => node.courseId) ?? []).filter((courseId) =>
+          visibleLessonsByCourse.has(courseId),
+      );
+      if (!courses && visibleCourseIds.length === 0) return [];
+      const lessonIds = [
+          ...new Set(
+              visibleCourseIds.flatMap(
+                  (courseId) => visibleLessonsByCourse.get(courseId) ?? [],
+              ),
+          ),
+      ];
+      return [{
+          id, title, courseIds: visibleCourseIds, lessonIds,
+          courses: courses?.map(node => ({
+              ...node,
+              title: courseTitles.get(node.courseId) ?? plannedCourses[node.courseId],
+              hasPackage: visibleLessonsByCourse.has(node.courseId),
+          })),
+      }];
   });
   assets.set(
     "content/courses.json",

@@ -3,6 +3,8 @@ import { replaceSource } from "./monaco-helper";
 
 test("the robot replays C# output and offers manual steps with reduced motion", async ({ page }) => {
   await page.goto("/practice/cs-ex-044");
+  // The runner loads only after the editor gets focus.
+  await page.locator(".monaco-editor .view-lines").click();
   await expect(page.locator(".runtime-status.online")).toBeVisible();
   await replaceSource(page, 'for (int step = 0; step < 5; step++) Console.WriteLine("RIGHT"); Console.WriteLine("TAKE");');
 
@@ -18,6 +20,8 @@ test("the robot replays C# output and offers manual steps with reduced motion", 
 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await check.click();
+  // Wait for the new result first: the short timeout is for the replay, not for running C#.
+  await expect(replay).not.toContainText("столбец 2");
   await expect(replay).toContainText("Детали: 1 из 1.", { timeout: 1000 });
   await expect(replay.getByRole("button", { name: "Шаг" })).toBeDisabled();
 });
@@ -26,6 +30,8 @@ test("the robot replays C# output and offers manual steps with reduced motion", 
 test("Delta checks each station map and replays the first failed route", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/practice/cs-ex-046");
+  // The runner loads only after the editor gets focus.
+  await page.locator(".monaco-editor .view-lines").click();
   await expect(page.locator(".runtime-status.online")).toBeVisible();
 
   const exercise = await page.request.get("/api/v1/exercises/cs-ex-046").then(response => response.json());

@@ -47,7 +47,7 @@ const string FirebaseConnections = "https://identitytoolkit.googleapis.com https
 	"https://firestore.googleapis.com";
 string frameSource = string.IsNullOrEmpty(runnerOrigin) ? FirebaseFrame : $"{runnerOrigin} {FirebaseFrame}";
 string contentSecurityPolicy = $"default-src 'self'; script-src 'self' https://apis.google.com{analyticsScript}; " +
-	"style-src 'self' 'unsafe-inline'; img-src 'self' data:; " +
+	"style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; " +
 	$"connect-src 'self' {FirebaseConnections}{analyticsCollect}; frame-src {frameSource}; worker-src 'self' blob:; " +
 	"object-src 'none'; base-uri 'self'; frame-ancestors 'none'";
 WebApplication app = builder.Build();

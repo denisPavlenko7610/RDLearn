@@ -4,4 +4,4 @@
 |--------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | Beginner     | [Пакет уроков и заданий](basic) · [проверки и статус публикации](../../../Docs/21_CONTENT_INTEGRATION.md)                                                        |
 | Intermediate | [План на 50 уроков](../../../Docs/24_CSHARP_INTERMEDIATE.md)                                                                                                     |
-| Advanced     | [План на 60 уроков и 120 заданий](advanced/30_CSHARP_ADVANCED.md) · [заметки автора](advanced/32_AUTHORING_AND_CODEX.md) · [CF-326–395](../../../Tasks/course-csharp-advanced.md) |
+| Advanced     | [План на 60 уроков и 120 заданий](advanced/30_CSHARP_ADVANCED.md) · [заметки автора](advanced/32_AUTHORING_AND_CODEX.md) · [CF-326–395](../../../Docs/Tasks.md) |

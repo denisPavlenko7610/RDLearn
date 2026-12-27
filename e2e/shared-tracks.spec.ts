@@ -20,6 +20,8 @@ test("one completed lesson counts in both pilot directions and is stored once", 
     const response = await page.request.get("/api/v1/exercises/" + id);
     expect(response.ok()).toBeTruthy();
     const { solution } = await response.json();
+    // The runner loads only after the editor gets focus.
+    await page.locator(".monaco-editor .view-lines").click();
     await expect(page.locator(".runtime-status.online")).toBeVisible();
     await replaceSource(page, solution);
     await page.getByRole("button", { name: /Проверить$/ }).click();

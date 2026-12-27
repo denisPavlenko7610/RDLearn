@@ -66,7 +66,7 @@ test("shows module summary after the module is completed", async ({ page }) => {
   );
   await expect(output.locator(".result-next, .pause-offer a")).toHaveAttribute(
     "href",
-    "/learn/csharp-basic/cs-lesson-005",
+    "/learn/csharp-basic/comparisons",
   );
   const scene = page.getByRole("dialog", {
     name: "Сцена после модуля «Пробуждение»",
@@ -120,6 +120,7 @@ test("shows module summary after the module is completed", async ({ page }) => {
   await page.context().setOffline(false);
 
   await page.reload();
+  await expect(checkButton).toBeVisible();
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 
@@ -187,6 +188,7 @@ test("keeps the final scene message as plain text in local settings", async ({
   await scene.getByRole("button", { name: "Пропустить" }).click();
   await expect(scene).toHaveCount(0);
   await page.reload();
+  await expect(checkButton).toBeVisible();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect.poll(readSavedMessage).toBe(message);
 });

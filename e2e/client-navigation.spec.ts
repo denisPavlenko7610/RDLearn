@@ -43,7 +43,7 @@ test("navigation preserves an edited draft when leaving immediately", async ({
     .getByRole("link", { name: /К уроку/ })
     .first()
     .click();
-  await expect(page).toHaveURL(/cs-lesson-001/);
+  await expect(page).toHaveURL(/\/learn\/csharp-basic\/first-output$/);
   await page.goBack();
   await expect(page.locator(".monaco-editor .view-lines")).toContainText(
     "SAVED",
