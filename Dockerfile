@@ -8,6 +8,7 @@ RUN npm ci
 COPY apps/web/ apps/web/
 COPY packages/runner-protocol/ packages/runner-protocol/
 COPY NOTICE ./
+COPY content/planned-courses.json content/
 COPY content/courses/ content/courses/
 COPY content/tracks/ content/tracks/
 COPY content/articles/ content/articles/
