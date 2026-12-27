@@ -1,4 +1,5 @@
 import {useEffect, useReducer, type ReactNode} from 'react';
+import {supportUrl} from '../../app/site-links.ts';
 import {trackActivity} from '../../learning/journey/study-pause';
 import {continueTalk, hasCompanion, readTalkPositions, startTalk, takeReturn} from '../../learning/story/companion-talk';
 import {useActiveCoursePath} from '../../learning/courses/useActiveCoursePath';
@@ -33,6 +34,9 @@ const personalItems: NavItem[] = [
     {href: '/bookmarks', label: messages.shell.bookmarks, icon: 'bookmark'},
     {href: '/settings', label: messages.shell.settings, icon: 'settings', desktopOnly: true},
 ];
+
+/** Kept off the study screens; on phones the footer link is enough. */
+const supportItem: NavItem = {href: '/support', label: messages.shell.support, icon: 'heart', desktopOnly: true};
 
 function isCurrentSection(href: string, path: string): boolean {
     return href === '/' ? path === '/' : path === href || path.startsWith(href + '/');
@@ -84,7 +88,11 @@ export function AppShell({path, children}: {path: string; children: ReactNode}) 
                 </a>
                 <nav className="shell-nav" aria-label={messages.shell.mainNavigation}>
                     <NavGroup title={messages.shell.learningGroup} items={getLearningItems(coursePath)} path={path} />
-                    <NavGroup title={messages.shell.personalGroup} items={personalItems} path={path} />
+                    <NavGroup
+                        title={messages.shell.personalGroup}
+                        items={supportUrl && !hasCompanion(path) ? [...personalItems, supportItem] : personalItems}
+                        path={path}
+                    />
                 </nav>
                 {charactersVisible && hasCompanion(path) && (path === '/playground' || talk.lessonResolved) ? (
                     <Companion talk={talk} />

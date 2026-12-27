@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import {defineConfig, loadEnv} from 'vite';
 import {parseAnalyticsConfig} from './src/infrastructure/analytics/analytics-config.ts';
 import {cspOrigin, pagesHeaders, webSecurityHeaders} from '../../tools/deployment/vite-headers.ts';
+import {thirdPartyLicensesPlugin} from '../../tools/deployment/third-party-licenses.ts';
 import {lessonPreviewManifest} from '../../tools/content/preview-manifest.ts';
 
 export default defineConfig(({mode}) => {
@@ -13,7 +14,7 @@ export default defineConfig(({mode}) => {
     const headers = webSecurityHeaders(runnerOrigin, analytics);
 
     return {
-        plugins: [react(), pagesHeaders(headers), lessonPreviewManifest(siteOrigin)],
+        plugins: [react(), pagesHeaders(headers), lessonPreviewManifest(siteOrigin), thirdPartyLicensesPlugin()],
         resolve: {
             alias: {
                 'monaco-editor/min/vs/editor/editor.main.css': fileURLToPath(

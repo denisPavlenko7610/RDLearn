@@ -403,7 +403,7 @@ test("adds unique page titles and descriptions to every published route", () => 
 
 test("generates a sitemap and robots.txt for the public site origin", () => {
   const pages = generateStaticPages(pageTemplate);
-  const seoFiles = generateSeoFiles(pages, "https://rdlearn.example");
+  const seoFiles = generateSeoFiles(pages, "https://rdlearn.example", "");
   const sitemap = seoFiles.get("sitemap.xml");
   const robots = seoFiles.get("robots.txt");
 
@@ -427,6 +427,15 @@ test("generates a sitemap and robots.txt for the public site origin", () => {
   assert.match(robots, /Disallow: \/api\//);
   assert.match(robots, /Disallow: \/progress/);
   assert.match(robots, /Sitemap: https:\/\/rdlearn\.example\/sitemap\.xml/);
+});
+
+test("lists /support in the sitemap only with a Donatello address", () => {
+  const pages = generateStaticPages(pageTemplate);
+  const sitemap = (supportUrl) =>
+    generateSeoFiles(pages, "https://rdlearn.example", supportUrl).get("sitemap.xml");
+
+  assert.match(sitemap("https://donatello.to/example"), /rdlearn\.example\/support</);
+  assert.doesNotMatch(sitemap(""), /\/support</);
 });
 
 test("rejects a site URL that is not an HTTPS origin", () => {

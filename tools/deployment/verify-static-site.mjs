@@ -93,6 +93,7 @@ function publicPaths() {
       "/robots.txt",
       "/sitemap.xml",
       "/favicon.svg",
+      "/third-party-licenses.txt",
       ...readdirSync(path.join(webDist, "assets")).map(
         (name) => `/assets/${name}`,
       ),

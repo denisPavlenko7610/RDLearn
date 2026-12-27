@@ -187,6 +187,8 @@
 
 ## CF-2398 — новые лица станции
 
+2026-12-27: Герман убран по решению владельца из-за артефактов в портретах; записи ниже описывают прежнее состояние.
+
 2026-12-27, **done**, исполнитель `Opus / Astra`.
 
 - К существующей команде добавлены Зоя, Тимур и Герман. Для портретов использованы два набора LinXueLian, автора части
@@ -3783,4 +3785,288 @@ IndexedDB v4, ревизии упражнений и импорт. Реализ�
 - Прошли `test:web` (272), `test:content` (106), `test:deployment` (14), 27 тестов API в Debug, `tsc -b` и сборка web.
 - Не проверено: вид страницы с заполненным адресом в браузере, клавиатура и ширина 360 px.
 - До публикации адреса нужны CF-2386 (лицензии) и CF-2387 (аккаунт владельца).
-- Замечено: `messages.privacy` всё ещё называет хостингом Render, а сайт размещён на Cloudflare Pages.
+- Исправлено 27.12.2026 (не закоммичено): `messages.privacy` называет хостингом только Cloudflare Pages.
+- 27.12.2026: вписан адрес `https://donatello.to/RDragon` (не закоммичено). Страница проверена на dev-сервере, при ширине 360 px
+  горизонтальной прокрутки нет; клавиатуру не проверяли. Подписан ли договор на Donatello (CF-2387), не проверено.
+- 27.12.2026, кабинет Donatello (только чтение): статус «Початківець», регулярные подписки выключены. Включены только
+  Trustypay EU (карты ЕС, выплата в USDT) и Whitepay (крипта): гривневой картой задонатить нельзя. Партнёрская
+  программа требует статус «Базовий» (от 4000 ₴ выплат). Монобанка не подключена.
+- 27.12.2026, позже: владелец подключил Монобанку и принял платные сообщения (3 ₴ за донат с привязанной карты,
+  донаты остаются в банке). На странице проверено: есть оплата гривной, картами ЕС и криптой. Настоящий донат не
+  проверялся. Договор партнёрской программы для этого не нужен: CF-2387 закрыта.
+
+## CF-2386 — лицензии для проекта с донатами
+
+2026-12-27, **done**: проверка проведена, замены заведены — CF-2426 (значок сайта и `icons.svg`) и CF-2427 (указание авторства и тексты лицензий). Обе закрыты в тот же день (раздел ниже); таблица описывает состояние на момент проверки. Это не юридическая консультация.
+
+Как проверено:
+
+- Страницы 6 наборов портретов, профиль LinXueLian, 2 набора звуков и репозитории 3 шрифтов открыты 27.12.2026; все доступны. Недоступных источников нет.
+- Для npm открыта запись каждого пакета в `registry.npmjs.org` и прочитаны файлы лицензий из `node_modules`: запретов на коммерцию и условий об ИИ нет. GitHub-страницы по одной не открывались. У `firebase`, `@firebase/*` и `pyodide` файла лицензии в пакете нет, лицензия взята из реестра.
+- В lockfile 217 разных пар «пакет — версия» (NOTICE называет 223 записи, считая повторы).
+- Замечание LinXueLian в профиле: не раздавать их файлы спрайтов со своего сайта и не перепродавать. Сайт отдаёт только обработанные портреты, не исходные наборы; CC BY 4.0 это разрешает.
+
+### Графика, шрифты, звуки
+
+| Ассет | Автор | Источник | Лицензия | Коммерческий проект | Указывать автора | Условия об ИИ |
+|---|---|---|---|---|---|---|
+| Портреты Миры и Рена, все настроения | Klast Halc | https://klast-halc.itch.io/vndev-pack | CC0 1.0 | да | нет | нет; «No generative AI was used» — сведения об авторе, не запрет |
+| Портреты Ионы | LinXueLian | https://linxuelian.itch.io/charres-modn-lilia-bag | CC BY 4.0 | да | да: имя, ссылка на лицензию, пометка о правках | нет; «No generative AI was used» — сведения об авторе, не запрет |
+| Портреты Сэма | LinXueLian | https://linxuelian.itch.io/charres-modn-sam-shopkeeper | CC BY 4.0 | да | да: имя, ссылка на лицензию, пометка о правках | нет; «No generative AI was used» — сведения об авторе, не запрет |
+| Портреты Аравинда | LinXueLian | https://linxuelian.itch.io/charres-modn-avd-moderncasual | CC BY 4.0 | да | да: имя, ссылка на лицензию, пометка о правках | нет; «No generative AI was used» — сведения об авторе, не запрет |
+| Портреты Кая, Тимура, Марка, Арсена | LinXueLian | https://linxuelian.itch.io/customchar-hmlf001-malebust | CC BY 4.0 | да | да: имя, ссылка на лицензию, пометка о правках | нет; «No generative AI was used» — сведения об авторе, не запрет |
+| Портреты Зои, Веры, Лады, Дины | LinXueLian | https://linxuelian.itch.io/customchar-fbfffm001-fullbodyfemale | CC BY 4.0 | да | да: имя, ссылка на лицензию, пометка о правках | нет; «No generative AI was used» — сведения об авторе, не запрет |
+| Портреты Дельты (SVG) | проект RDLearn | внешней страницы нет (по NOTICE) | все права у RDLearn | да | нет | нет |
+| Сцены `backgrounds/city` (6) и `neon` (6) | автор проекта | внешней страницы нет (по NOTICE) | собственная работа, нарисована кодом | да | нет | нет |
+| Шрифт Tektur ExtraBold | The Tektur Project Authors | https://github.com/hyvyys/Tektur | SIL OFL 1.1, без Reserved Font Name | да, не продавать шрифт отдельно | да: copyright и текст лицензии | нет |
+| Шрифты Rubik Bold и Black Italic | The Rubik Project Authors | https://github.com/googlefonts/rubik | SIL OFL 1.1, без Reserved Font Name | да, не продавать шрифт отдельно | да: copyright и текст лицензии | нет |
+| Шрифт Dela Gothic One | The Dela Gothic Project Authors | https://github.com/syakuzen/DelaGothic | SIL OFL 1.1, без Reserved Font Name | да, не продавать шрифт отдельно | да: copyright и текст лицензии | нет |
+| Звуки `success.mp3`, `hint.mp3` | Kenney | https://opengameart.org/content/interface-sounds | CC0 1.0 | да | нет | нет |
+| Звуки `lesson.mp3`, `module.mp3` | Kenney | https://opengameart.org/content/85-short-music-jingles | CC0 1.0 | да | нет | нет |
+| Значки Codicons внутри Monaco (**нет в NOTICE**) | Microsoft | https://github.com/microsoft/vscode-codicons | CC BY 4.0 (значки) | да | да: имя, ссылка на лицензию, пометка о правках — **сейчас не указан**, CF-2427 | нет |
+| `favicon.svg` из шаблона Vite (**нет в NOTICE**) | VoidZero и авторы Vite | https://github.com/vitejs/vite/tree/main/packages/create-vite | файл под MIT, но это знак Vite: **неясно** | **неясно**, CF-2426 | да: copyright и текст лицензии | нет |
+| `icons.svg` из того же шаблона (**нет в NOTICE**, не используется) | авторы Vite; знаки Bluesky, Discord, GitHub, X | https://github.com/vitejs/vite/tree/main/packages/create-vite | файл под MIT, на товарные знаки лицензии нет: **неясно** | **неясно**, CF-2426 | да: copyright и текст лицензии | нет |
+
+### Компоненты .NET и runner
+
+| Ассет | Автор | Источник | Лицензия | Коммерческий проект | Указывать автора | Условия об ИИ |
+|---|---|---|---|---|---|---|
+| .NET WebAssembly runtime 10 | .NET Foundation and Contributors | https://github.com/dotnet/runtime/blob/main/LICENSE.TXT | MIT | да | да: copyright и текст лицензии | нет |
+| ICU-данные `icudt_*.dat` из того же runtime | Unicode, Inc. | https://github.com/dotnet/runtime/blob/main/THIRD-PARTY-NOTICES.TXT | Unicode License (уведомления runtime) | да | да: copyright и текст лицензии | нет |
+| Roslyn и `Microsoft.DiaSymReader`, `Microsoft.Extensions.*` | .NET Foundation, Microsoft | https://github.com/dotnet/roslyn/blob/main/License.txt | MIT | да | да: copyright и текст лицензии | нет |
+| Humanizer | .NET Foundation and Contributors | https://github.com/Humanizr/Humanizer/blob/main/license.txt | MIT | да | да: copyright и текст лицензии | нет |
+| Microsoft.AspNetCore.OpenApi 10.0.16 | Microsoft | https://www.nuget.org/packages/Microsoft.AspNetCore.OpenApi/10.0.16 | MIT | да | да: copyright и текст лицензии | нет |
+| Microsoft.OpenApi 2.13.0 | Microsoft | https://github.com/Microsoft/OpenAPI.NET | MIT | да | да: copyright и текст лицензии | нет |
+| CPython 3.14 и его встроенные библиотеки (внутри Pyodide) | Python Software Foundation и авторы библиотек | https://docs.python.org/3.14/license.html | PSF License; у библиотек свои разрешительные | да | да: copyright и текст лицензии | нет |
+
+### Пакеты npm
+
+| Ассет | Автор | Источник | Лицензия | Коммерческий проект | Указывать автора | Условия об ИИ |
+|---|---|---|---|---|---|---|
+| @firebase/ai 3.2.0 | Firebase | https://github.com/firebase/firebase-js-sdk | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @firebase/analytics 0.10.27 | Firebase | https://github.com/firebase/firebase-js-sdk | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @firebase/analytics-compat 0.2.33 | Firebase | https://github.com/firebase/firebase-js-sdk | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @firebase/analytics-types 0.8.5 | Firebase | https://github.com/firebase/firebase-js-sdk | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @firebase/app 0.16.8 | Firebase | https://github.com/firebase/firebase-js-sdk | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @firebase/app-check 0.14.0 | Firebase | https://github.com/firebase/firebase-js-sdk | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @firebase/app-check-compat 0.5.0 | Firebase | https://github.com/firebase/firebase-js-sdk | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @firebase/app-check-interop-types 0.3.6 | Firebase | https://github.com/firebase/firebase-js-sdk | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @firebase/app-check-types 0.6.0 | Firebase | https://github.com/firebase/firebase-js-sdk | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @firebase/app-compat 0.5.24 | Firebase | https://github.com/firebase/firebase-js-sdk | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @firebase/app-types 0.9.6 | Firebase | https://github.com/firebase/firebase-js-sdk | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @firebase/auth 1.13.13 | Firebase | https://github.com/firebase/firebase-js-sdk | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @firebase/auth-compat 0.6.18 | Firebase | https://github.com/firebase/firebase-js-sdk | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @firebase/auth-interop-types 0.2.6 | Firebase | https://github.com/firebase/firebase-js-sdk | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @firebase/auth-types 0.13.2 | Firebase | https://github.com/firebase/firebase-js-sdk | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @firebase/component 0.7.6 | Firebase | https://github.com/firebase/firebase-js-sdk | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @firebase/crashlytics 0.2.1 | Firebase | https://github.com/firebase/firebase-js-sdk | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @firebase/data-connect 0.7.5 | Firebase | https://github.com/firebase/firebase-js-sdk | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @firebase/database 1.1.8 | Firebase | https://github.com/firebase/firebase-js-sdk | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @firebase/database-compat 2.1.10 | Firebase | https://github.com/firebase/firebase-js-sdk | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @firebase/database-types 1.0.23 | Firebase | https://github.com/firebase/firebase-js-sdk | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @firebase/firestore 4.21.0 | Firebase | https://github.com/firebase/firebase-js-sdk | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @firebase/firestore-compat 0.4.19 | Firebase | https://github.com/firebase/firebase-js-sdk | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @firebase/firestore-types 3.0.5 | Firebase | https://github.com/firebase/firebase-js-sdk | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @firebase/functions 0.15.0 | Firebase | https://github.com/firebase/firebase-js-sdk | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @firebase/functions-compat 0.5.1 | Firebase | https://github.com/firebase/firebase-js-sdk | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @firebase/functions-types 0.6.5 | Firebase | https://github.com/firebase/firebase-js-sdk | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @firebase/installations 0.6.25 | Firebase | https://github.com/firebase/firebase-js-sdk | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @firebase/installations-compat 0.2.25 | Firebase | https://github.com/firebase/firebase-js-sdk | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @firebase/installations-types 0.5.5 | Firebase | https://github.com/firebase/firebase-js-sdk | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @firebase/logger 0.5.2 | Firebase | https://github.com/firebase/firebase-js-sdk | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @firebase/messaging 0.13.4 | Firebase | https://github.com/firebase/firebase-js-sdk | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @firebase/messaging-compat 0.2.31 | Firebase | https://github.com/firebase/firebase-js-sdk | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @firebase/messaging-interop-types 0.2.6 | Firebase | https://github.com/firebase/firebase-js-sdk | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @firebase/performance 0.7.15 | Firebase | https://github.com/firebase/firebase-js-sdk | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @firebase/performance-compat 0.2.28 | Firebase | https://github.com/firebase/firebase-js-sdk | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @firebase/performance-types 0.2.5 | Firebase | https://github.com/firebase/firebase-js-sdk | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @firebase/remote-config 0.10.1 | Firebase | https://github.com/firebase/firebase-js-sdk | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @firebase/remote-config-compat 0.2.32 | Firebase | https://github.com/firebase/firebase-js-sdk | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @firebase/remote-config-types 0.5.2 | Firebase | https://github.com/firebase/firebase-js-sdk | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @firebase/storage 0.14.7 | Firebase | https://github.com/firebase/firebase-js-sdk | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @firebase/storage-compat 0.4.7 | Firebase | https://github.com/firebase/firebase-js-sdk | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @firebase/storage-types 0.8.5 | Firebase | https://github.com/firebase/firebase-js-sdk | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @firebase/util 1.15.4 | Firebase | https://github.com/firebase/firebase-js-sdk | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @firebase/webchannel-wrapper 1.0.7 | Firebase | https://github.com/firebase/firebase-js-sdk | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @grpc/grpc-js 1.14.7 | Google Inc. | https://github.com/grpc/grpc-node.git#master | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @grpc/proto-loader 0.8.1 | Google Inc. | https://github.com/grpc/grpc-node | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @js-sdsl/ordered-map 4.4.2 | ZLY201 | https://github.com/js-sdsl/js-sdsl | MIT | да | да: copyright и текст лицензии | нет |
+| @opentelemetry/api 1.10.0 | OpenTelemetry Authors | https://github.com/open-telemetry/opentelemetry-js | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @opentelemetry/api-logs 0.223.0 | OpenTelemetry Authors | https://github.com/open-telemetry/opentelemetry-js | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @opentelemetry/browser-api 0.1.0 | OpenTelemetry Authors | https://github.com/open-telemetry/opentelemetry-browser | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @opentelemetry/browser-instrumentation 0.11.0 | OpenTelemetry Authors | https://github.com/open-telemetry/opentelemetry-browser | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @opentelemetry/core 3.1.1 | OpenTelemetry Authors | https://github.com/open-telemetry/opentelemetry-js | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @opentelemetry/core 3.2.0 | OpenTelemetry Authors | https://github.com/open-telemetry/opentelemetry-js | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @opentelemetry/instrumentation 0.301.2 | OpenTelemetry Authors | https://github.com/open-telemetry/opentelemetry-js | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @opentelemetry/instrumentation-document-load 0.70.1 | OpenTelemetry Authors | https://github.com/open-telemetry/opentelemetry-js-contrib | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @opentelemetry/instrumentation-fetch 0.301.2 | OpenTelemetry Authors | https://github.com/open-telemetry/opentelemetry-js | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @opentelemetry/instrumentation-xml-http-request 0.301.2 | OpenTelemetry Authors | https://github.com/open-telemetry/opentelemetry-js | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @opentelemetry/otlp-exporter-base 0.301.2 | OpenTelemetry Authors | https://github.com/open-telemetry/opentelemetry-js | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @opentelemetry/otlp-transformer 0.301.2 | OpenTelemetry Authors | https://github.com/open-telemetry/opentelemetry-js | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @opentelemetry/resources 3.2.0 | OpenTelemetry Authors | https://github.com/open-telemetry/opentelemetry-js | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @opentelemetry/resources 3.1.1 | OpenTelemetry Authors | https://github.com/open-telemetry/opentelemetry-js | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @opentelemetry/sdk-logs 3.2.0 | OpenTelemetry Authors | https://github.com/open-telemetry/opentelemetry-js | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @opentelemetry/sdk-logs 3.1.1 | OpenTelemetry Authors | https://github.com/open-telemetry/opentelemetry-js | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @opentelemetry/sdk-metrics 3.1.1 | OpenTelemetry Authors | https://github.com/open-telemetry/opentelemetry-js | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @opentelemetry/sdk-trace 3.2.0 | OpenTelemetry Authors | https://github.com/open-telemetry/opentelemetry-js | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @opentelemetry/sdk-trace 3.1.1 | OpenTelemetry Authors | https://github.com/open-telemetry/opentelemetry-js | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @opentelemetry/semantic-conventions 1.45.0 | OpenTelemetry Authors | https://github.com/open-telemetry/opentelemetry-js | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @opentelemetry/web-common 0.301.2 | OpenTelemetry Authors | https://github.com/open-telemetry/opentelemetry-js | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| @protobufjs/aspromise 1.1.2 | Daniel Wirtz | https://github.com/dcodeIO/protobuf.js | BSD-3-Clause | да | да: copyright и текст лицензии | нет |
+| @protobufjs/base64 1.1.2 | Daniel Wirtz | https://github.com/dcodeIO/protobuf.js | BSD-3-Clause | да | да: copyright и текст лицензии | нет |
+| @protobufjs/codegen 2.0.5 | Daniel Wirtz | https://github.com/dcodeIO/protobuf.js | BSD-3-Clause | да | да: copyright и текст лицензии | нет |
+| @protobufjs/eventemitter 1.1.1 | Daniel Wirtz | https://github.com/dcodeIO/protobuf.js | BSD-3-Clause | да | да: copyright и текст лицензии | нет |
+| @protobufjs/fetch 1.1.1 | Daniel Wirtz | https://github.com/dcodeIO/protobuf.js | BSD-3-Clause | да | да: copyright и текст лицензии | нет |
+| @protobufjs/float 1.0.2 | Daniel Wirtz | https://github.com/dcodeIO/protobuf.js | BSD-3-Clause | да | да: copyright и текст лицензии | нет |
+| @protobufjs/path 1.1.2 | Daniel Wirtz | https://github.com/dcodeIO/protobuf.js | BSD-3-Clause | да | да: copyright и текст лицензии | нет |
+| @protobufjs/pool 1.1.0 | Daniel Wirtz | https://github.com/dcodeIO/protobuf.js | BSD-3-Clause | да | да: copyright и текст лицензии | нет |
+| @protobufjs/utf8 1.1.2 | Daniel Wirtz | https://github.com/protobufjs/protobuf.js | BSD-3-Clause | да | да: copyright и текст лицензии | нет |
+| @types/debug 4.1.13 | участники DefinitelyTyped | https://github.com/DefinitelyTyped/DefinitelyTyped | MIT | да | да: copyright и текст лицензии | нет |
+| @types/emscripten 1.41.6 | участники DefinitelyTyped | https://github.com/DefinitelyTyped/DefinitelyTyped | MIT | да | да: copyright и текст лицензии | нет |
+| @types/estree 1.0.11 | участники DefinitelyTyped | https://github.com/DefinitelyTyped/DefinitelyTyped | MIT | да | да: copyright и текст лицензии | нет |
+| @types/estree-jsx 1.0.5 | участники DefinitelyTyped | https://github.com/DefinitelyTyped/DefinitelyTyped | MIT | да | да: copyright и текст лицензии | нет |
+| @types/hast 3.0.5 | участники DefinitelyTyped | https://github.com/DefinitelyTyped/DefinitelyTyped | MIT | да | да: copyright и текст лицензии | нет |
+| @types/mdast 4.0.4 | участники DefinitelyTyped | https://github.com/DefinitelyTyped/DefinitelyTyped | MIT | да | да: copyright и текст лицензии | нет |
+| @types/ms 2.1.0 | участники DefinitelyTyped | https://github.com/DefinitelyTyped/DefinitelyTyped | MIT | да | да: copyright и текст лицензии | нет |
+| @types/node 26.6.12 | участники DefinitelyTyped | https://github.com/DefinitelyTyped/DefinitelyTyped | MIT | да | да: copyright и текст лицензии | нет |
+| @types/react 19.3.4 | участники DefinitelyTyped | https://github.com/DefinitelyTyped/DefinitelyTyped | MIT | да | да: copyright и текст лицензии | нет |
+| @types/trusted-types 2.0.7 | участники DefinitelyTyped | https://github.com/DefinitelyTyped/DefinitelyTyped | MIT | да | да: copyright и текст лицензии | нет |
+| @types/unist 2.0.11 | участники DefinitelyTyped | https://github.com/DefinitelyTyped/DefinitelyTyped | MIT | да | да: copyright и текст лицензии | нет |
+| @types/unist 3.0.3 | участники DefinitelyTyped | https://github.com/DefinitelyTyped/DefinitelyTyped | MIT | да | да: copyright и текст лицензии | нет |
+| @ungap/structured-clone 1.4.0 | Andrea Giammarchi | https://github.com/ungap/structured-clone | ISC | да | да: copyright и текст лицензии | нет |
+| @vscode/diff 0.0.2-145 | Microsoft Corporation | https://github.com/microsoft/vscode-packages | MIT | да | да: copyright и текст лицензии | нет |
+| @wasmsharp/core 0.10.0 | JakeYallop | https://github.com/JakeYallop/WasmSharp | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| ansi-regex 5.0.1 | Sindre Sorhus | https://github.com/chalk/ansi-regex | MIT | да | да: copyright и текст лицензии | нет |
+| ansi-styles 4.3.0 | Sindre Sorhus | https://github.com/chalk/ansi-styles | MIT | да | да: copyright и текст лицензии | нет |
+| bail 2.0.2 | Titus Wormer | https://github.com/wooorm/bail | MIT | да | да: copyright и текст лицензии | нет |
+| ccount 2.0.1 | Titus Wormer | https://github.com/wooorm/ccount | MIT | да | да: copyright и текст лицензии | нет |
+| character-entities 2.0.2 | Titus Wormer | https://github.com/wooorm/character-entities | MIT | да | да: copyright и текст лицензии | нет |
+| character-entities-html4 2.1.0 | Titus Wormer | https://github.com/wooorm/character-entities-html4 | MIT | да | да: copyright и текст лицензии | нет |
+| character-entities-legacy 3.0.0 | Titus Wormer | https://github.com/wooorm/character-entities-legacy | MIT | да | да: copyright и текст лицензии | нет |
+| character-reference-invalid 2.0.1 | Titus Wormer | https://github.com/wooorm/character-reference-invalid | MIT | да | да: copyright и текст лицензии | нет |
+| cjs-module-lexer 2.3.0 | Guy Bedford | https://github.com/nodejs/cjs-module-lexer | MIT | да | да: copyright и текст лицензии | нет |
+| cliui 8.0.1 | Ben Coe | https://github.com/yargs/cliui | ISC | да | да: copyright и текст лицензии | нет |
+| color-convert 2.0.1 | Heather Arthur | https://github.com/Qix-/color-convert | MIT | да | да: copyright и текст лицензии | нет |
+| color-name 1.1.4 | DY | https://github.com/colorjs/color-name | MIT | да | да: copyright и текст лицензии | нет |
+| comlink 4.4.2 | Surma | https://github.com/GoogleChromeLabs/comlink | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| comma-separated-tokens 2.0.3 | Titus Wormer | https://github.com/wooorm/comma-separated-tokens | MIT | да | да: copyright и текст лицензии | нет |
+| csstype 3.2.4 | Fredrik Nicol | https://github.com/frenic/csstype | MIT | да | да: copyright и текст лицензии | нет |
+| debug 4.4.3 | Josh Junon | https://github.com/debug-js/debug | MIT | да | да: copyright и текст лицензии | нет |
+| decode-named-character-reference 1.3.0 | Titus Wormer | https://github.com/wooorm/decode-named-character-reference | MIT | да | да: copyright и текст лицензии | нет |
+| dequal 2.0.3 | Luke Edwards | https://github.com/lukeed/dequal | MIT | да | да: copyright и текст лицензии | нет |
+| devlop 1.1.0 | Titus Wormer | https://github.com/wooorm/devlop | MIT | да | да: copyright и текст лицензии | нет |
+| dexie 4.4.7 | David Fahlander | https://github.com/dexie/Dexie.js | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| dompurify 3.4.17 | Dr.-Ing. Mario Heiderich, Cure53 | https://github.com/cure53/DOMPurify | MPL-2.0 OR Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| emoji-regex 8.0.0 | Mathias Bynens | https://github.com/mathiasbynens/emoji-regex | MIT | да | да: copyright и текст лицензии | нет |
+| es-module-lexer 3.0.6 | Guy Bedford | https://github.com/guybedford/es-module-lexer | MIT | да | да: copyright и текст лицензии | нет |
+| escalade 3.2.0 | Luke Edwards | https://github.com/lukeed/escalade | MIT | да | да: copyright и текст лицензии | нет |
+| estree-util-is-identifier-name 3.0.0 | Titus Wormer | https://github.com/syntax-tree/estree-util-is-identifier-name | MIT | да | да: copyright и текст лицензии | нет |
+| extend 3.0.2 | Stefan Thomas | https://github.com/justmoon/node-extend | MIT | да | да: copyright и текст лицензии | нет |
+| faye-websocket 0.11.4 | James Coglan | https://github.com/faye/faye-websocket-node | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| firebase 13.5.1 | Firebase | https://github.com/firebase/firebase-js-sdk | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| get-caller-file 2.0.5 | Stefan Penner | https://github.com/stefanpenner/get-caller-file | ISC | да | да: copyright и текст лицензии | нет |
+| hast-util-to-jsx-runtime 2.3.7 | Titus Wormer | https://github.com/syntax-tree/hast-util-to-jsx-runtime | MIT | да | да: copyright и текст лицензии | нет |
+| hast-util-to-text 4.0.5 | Titus Wormer | https://github.com/syntax-tree/hast-util-to-text | MIT | да | да: copyright и текст лицензии | нет |
+| hast-util-whitespace 3.0.0 | Titus Wormer | https://github.com/syntax-tree/hast-util-whitespace | MIT | да | да: copyright и текст лицензии | нет |
+| highlight.js 11.11.2 | Josh Goebel | https://github.com/highlightjs/highlight.js | BSD-3-Clause | да | да: copyright и текст лицензии | нет |
+| html-url-attributes 3.0.1 | Titus Wormer | https://github.com/rehypejs/rehype-minify.git#main | MIT | да | да: copyright и текст лицензии | нет |
+| http-parser-js 0.5.10 | Tim Caswell | https://github.com/creationix/http-parser-js | MIT | да | да: copyright и текст лицензии | нет |
+| idb 7.1.1 | Jake Archibald | https://github.com/jakearchibald/idb | ISC | да | да: copyright и текст лицензии | нет |
+| import-in-the-middle 3.7.2 | Bryan English | https://github.com/nodejs/import-in-the-middle | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| inline-style-parser 0.2.9 | TJ Holowaychuk | https://github.com/remarkablemark/inline-style-parser | MIT | да | да: copyright и текст лицензии | нет |
+| is-alphabetical 2.0.1 | Titus Wormer | https://github.com/wooorm/is-alphabetical | MIT | да | да: copyright и текст лицензии | нет |
+| is-alphanumerical 2.0.1 | Titus Wormer | https://github.com/wooorm/is-alphanumerical | MIT | да | да: copyright и текст лицензии | нет |
+| is-decimal 2.0.1 | Titus Wormer | https://github.com/wooorm/is-decimal | MIT | да | да: copyright и текст лицензии | нет |
+| is-fullwidth-code-point 3.0.0 | Sindre Sorhus | https://github.com/sindresorhus/is-fullwidth-code-point | MIT | да | да: copyright и текст лицензии | нет |
+| is-hexadecimal 2.0.1 | Titus Wormer | https://github.com/wooorm/is-hexadecimal | MIT | да | да: copyright и текст лицензии | нет |
+| is-plain-obj 4.1.0 | Sindre Sorhus | https://github.com/sindresorhus/is-plain-obj | MIT | да | да: copyright и текст лицензии | нет |
+| lodash.camelcase 4.3.0 | John-David Dalton | https://github.com/lodash/lodash | MIT | да | да: copyright и текст лицензии | нет |
+| long 5.3.2 | Daniel Wirtz | https://github.com/dcodeIO/long.js | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| longest-streak 3.1.0 | Titus Wormer | https://github.com/wooorm/longest-streak | MIT | да | да: copyright и текст лицензии | нет |
+| lowlight 3.3.0 | Titus Wormer | https://github.com/wooorm/lowlight | MIT | да | да: copyright и текст лицензии | нет |
+| marked 14.0.0 | Christopher Jeffrey | https://github.com/markedjs/marked | MIT | да | да: copyright и текст лицензии | нет |
+| mdast-util-from-markdown 2.1.0 | Titus Wormer | https://github.com/syntax-tree/mdast-util-from-markdown | MIT | да | да: copyright и текст лицензии | нет |
+| mdast-util-mdx-expression 2.0.1 | Titus Wormer | https://github.com/syntax-tree/mdast-util-mdx-expression | MIT | да | да: copyright и текст лицензии | нет |
+| mdast-util-mdx-jsx 3.2.2 | Titus Wormer | https://github.com/syntax-tree/mdast-util-mdx-jsx | MIT | да | да: copyright и текст лицензии | нет |
+| mdast-util-mdxjs-esm 2.0.1 | Titus Wormer | https://github.com/syntax-tree/mdast-util-mdxjs-esm | MIT | да | да: copyright и текст лицензии | нет |
+| mdast-util-phrasing 4.1.0 | Victor Felder | https://github.com/syntax-tree/mdast-util-phrasing | MIT | да | да: copyright и текст лицензии | нет |
+| mdast-util-to-hast 13.2.2 | Titus Wormer | https://github.com/syntax-tree/mdast-util-to-hast | MIT | да | да: copyright и текст лицензии | нет |
+| mdast-util-to-markdown 2.2.6 | Titus Wormer | https://github.com/syntax-tree/mdast-util-to-markdown | MIT | да | да: copyright и текст лицензии | нет |
+| mdast-util-to-string 4.0.0 | Titus Wormer | https://github.com/syntax-tree/mdast-util-to-string | MIT | да | да: copyright и текст лицензии | нет |
+| micromark 4.0.3 | Titus Wormer | https://github.com/micromark/micromark.git#main | MIT | да | да: copyright и текст лицензии | нет |
+| micromark-core-commonmark 2.0.4 | Titus Wormer | https://github.com/micromark/micromark.git#main | MIT | да | да: copyright и текст лицензии | нет |
+| micromark-factory-destination 2.0.1 | Titus Wormer | https://github.com/micromark/micromark.git#main | MIT | да | да: copyright и текст лицензии | нет |
+| micromark-factory-label 2.0.1 | Titus Wormer | https://github.com/micromark/micromark.git#main | MIT | да | да: copyright и текст лицензии | нет |
+| micromark-factory-space 2.1.0 | Titus Wormer | https://github.com/micromark/micromark.git#main | MIT | да | да: copyright и текст лицензии | нет |
+| micromark-factory-title 2.0.1 | Titus Wormer | https://github.com/micromark/micromark.git#main | MIT | да | да: copyright и текст лицензии | нет |
+| micromark-factory-whitespace 2.0.1 | Titus Wormer | https://github.com/micromark/micromark.git#main | MIT | да | да: copyright и текст лицензии | нет |
+| micromark-util-character 2.1.1 | Titus Wormer | https://github.com/micromark/micromark.git#main | MIT | да | да: copyright и текст лицензии | нет |
+| micromark-util-chunked 2.0.1 | Titus Wormer | https://github.com/micromark/micromark.git#main | MIT | да | да: copyright и текст лицензии | нет |
+| micromark-util-classify-character 2.0.1 | Titus Wormer | https://github.com/micromark/micromark.git#main | MIT | да | да: copyright и текст лицензии | нет |
+| micromark-util-combine-extensions 2.0.1 | Titus Wormer | https://github.com/micromark/micromark.git#main | MIT | да | да: copyright и текст лицензии | нет |
+| micromark-util-decode-numeric-character-reference 2.0.2 | Titus Wormer | https://github.com/micromark/micromark.git#main | MIT | да | да: copyright и текст лицензии | нет |
+| micromark-util-decode-string 2.0.1 | Titus Wormer | https://github.com/micromark/micromark.git#main | MIT | да | да: copyright и текст лицензии | нет |
+| micromark-util-edit-map 1.0.0 | Titus Wormer | https://github.com/micromark/micromark.git#main | MIT | да | да: copyright и текст лицензии | нет |
+| micromark-util-encode 2.0.1 | Titus Wormer | https://github.com/micromark/micromark.git#main | MIT | да | да: copyright и текст лицензии | нет |
+| micromark-util-html-tag-name 2.0.1 | Titus Wormer | https://github.com/micromark/micromark.git#main | MIT | да | да: copyright и текст лицензии | нет |
+| micromark-util-normalize-identifier 2.0.1 | Titus Wormer | https://github.com/micromark/micromark.git#main | MIT | да | да: copyright и текст лицензии | нет |
+| micromark-util-resolve-all 2.0.1 | Titus Wormer | https://github.com/micromark/micromark.git#main | MIT | да | да: copyright и текст лицензии | нет |
+| micromark-util-sanitize-uri 2.0.1 | Titus Wormer | https://github.com/micromark/micromark.git#main | MIT | да | да: copyright и текст лицензии | нет |
+| micromark-util-subtokenize 2.1.0 | Titus Wormer | https://github.com/micromark/micromark.git#main | MIT | да | да: copyright и текст лицензии | нет |
+| micromark-util-symbol 2.0.1 | Titus Wormer | https://github.com/micromark/micromark.git#main | MIT | да | да: copyright и текст лицензии | нет |
+| micromark-util-types 2.0.3 | Titus Wormer | https://github.com/micromark/micromark.git#main | MIT | да | да: copyright и текст лицензии | нет |
+| module-details-from-path 1.0.4 | Thomas Watson | https://github.com/watson/module-details-from-path | MIT | да | да: copyright и текст лицензии | нет |
+| monaco-editor 0.58.0 | Microsoft Corporation | https://github.com/microsoft/monaco-editor | MIT | да | да: copyright и текст лицензии | нет |
+| ms 2.1.3 | Vercel, Inc. | https://github.com/vercel/ms | MIT | да | да: copyright и текст лицензии | нет |
+| parse-entities 4.0.2 | Titus Wormer | https://github.com/wooorm/parse-entities | MIT | да | да: copyright и текст лицензии | нет |
+| property-information 7.2.0 | Titus Wormer | https://github.com/wooorm/property-information | MIT | да | да: copyright и текст лицензии | нет |
+| protobufjs 7.6.6 | Daniel Wirtz | https://github.com/protobufjs/protobuf.js | BSD-3-Clause | да | да: copyright и текст лицензии | нет |
+| pyodide 314.0.8 | Pyodide contributors | https://github.com/pyodide/pyodide | MPL-2.0 | да | да: copyright и текст лицензии | нет |
+| re2js 2.13.0 | Oleksii Vasyliev | https://github.com/le0pard/re2js | MIT | да | да: copyright и текст лицензии | нет |
+| react 19.3.1 | Meta Platforms, Inc. | https://github.com/react/react | MIT | да | да: copyright и текст лицензии | нет |
+| react-dom 19.3.1 | Meta Platforms, Inc. | https://github.com/react/react | MIT | да | да: copyright и текст лицензии | нет |
+| react-markdown 10.1.0 | Espen Hovlandsdal | https://github.com/remarkjs/react-markdown | MIT | да | да: copyright и текст лицензии | нет |
+| rehype-highlight 7.0.2 | Titus Wormer | https://github.com/rehypejs/rehype-highlight | MIT | да | да: copyright и текст лицензии | нет |
+| remark-parse 11.0.0 | Titus Wormer | https://github.com/remarkjs/remark.git#main | MIT | да | да: copyright и текст лицензии | нет |
+| remark-rehype 11.1.2 | Titus Wormer | https://github.com/remarkjs/remark-rehype | MIT | да | да: copyright и текст лицензии | нет |
+| require-directory 2.1.1 | Troy Goode | https://github.com/troygoode/node-require-directory | MIT | да | да: copyright и текст лицензии | нет |
+| require-in-the-middle 8.0.1 | Thomas Watson Steen | https://github.com/nodejs/require-in-the-middle | MIT | да | да: copyright и текст лицензии | нет |
+| safe-buffer 5.2.1 | Feross Aboukhadijeh | https://github.com/feross/safe-buffer | MIT | да | да: copyright и текст лицензии | нет |
+| scheduler 0.28.0 | Meta Platforms, Inc. | https://github.com/react/react | MIT | да | да: copyright и текст лицензии | нет |
+| space-separated-tokens 2.0.2 | Titus Wormer | https://github.com/wooorm/space-separated-tokens | MIT | да | да: copyright и текст лицензии | нет |
+| string-width 4.2.3 | Sindre Sorhus | https://github.com/sindresorhus/string-width | MIT | да | да: copyright и текст лицензии | нет |
+| stringify-entities 4.0.5 | Titus Wormer | https://github.com/wooorm/stringify-entities | MIT | да | да: copyright и текст лицензии | нет |
+| strip-ansi 6.0.1 | Sindre Sorhus | https://github.com/chalk/strip-ansi | MIT | да | да: copyright и текст лицензии | нет |
+| style-to-object 2.0.2 | Mark | https://github.com/remarkablemark/style-to-object | MIT | да | да: copyright и текст лицензии | нет |
+| trim-lines 3.0.1 | Titus Wormer | https://github.com/wooorm/trim-lines | MIT | да | да: copyright и текст лицензии | нет |
+| trough 2.2.0 | Titus Wormer | https://github.com/wooorm/trough | MIT | да | да: copyright и текст лицензии | нет |
+| tslib 2.9.1 | Microsoft Corp. | https://github.com/Microsoft/tslib | 0BSD | да | нет | нет |
+| undici-types 8.9.0 | участники nodejs/undici | https://github.com/nodejs/undici | MIT | да | да: copyright и текст лицензии | нет |
+| unified 11.0.5 | Titus Wormer | https://github.com/unifiedjs/unified | MIT | да | да: copyright и текст лицензии | нет |
+| unist-util-is 6.0.1 | Titus Wormer | https://github.com/syntax-tree/unist-util-is | MIT | да | да: copyright и текст лицензии | нет |
+| unist-util-position 5.0.0 | Titus Wormer | https://github.com/syntax-tree/unist-util-position | MIT | да | да: copyright и текст лицензии | нет |
+| unist-util-stringify-position 4.0.0 | Titus Wormer | https://github.com/syntax-tree/unist-util-stringify-position | MIT | да | да: copyright и текст лицензии | нет |
+| unist-util-visit 5.2.0 | Titus Wormer | https://github.com/syntax-tree/unist-util-visit | MIT | да | да: copyright и текст лицензии | нет |
+| unist-util-visit-parents 6.1.0 | Titus Wormer | https://github.com/syntax-tree/unist-util-visit-parents | MIT | да | да: copyright и текст лицензии | нет |
+| vfile 6.0.3 | Titus Wormer | https://github.com/vfile/vfile | MIT | да | да: copyright и текст лицензии | нет |
+| vfile-message 4.0.4 | Titus Wormer | https://github.com/vfile/vfile-message | MIT | да | да: copyright и текст лицензии | нет |
+| web-vitals 4.2.4 | Philip Walton | https://github.com/GoogleChrome/web-vitals | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| web-vitals 6.2.3 | Philip Walton | https://github.com/GoogleChrome/web-vitals | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| websocket-driver 0.8.3 | James Coglan | https://github.com/faye/websocket-driver-node | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| websocket-extensions 0.3.0 | James Coglan | https://github.com/faye/websocket-extensions-node | Apache-2.0 | да | да: copyright и текст лицензии | нет |
+| wrap-ansi 7.0.0 | Sindre Sorhus | https://github.com/chalk/wrap-ansi | MIT | да | да: copyright и текст лицензии | нет |
+| ws 8.23.4 | Einar Otto Stangvik | https://github.com/websockets/ws | MIT | да | да: copyright и текст лицензии | нет |
+| y18n 5.0.8 | Ben Coe | https://github.com/yargs/y18n | ISC | да | да: copyright и текст лицензии | нет |
+| yargs 17.7.2 | James Halliday; Modified work Copyright 2014 Contributors | https://github.com/yargs/yargs | MIT | да | да: copyright и текст лицензии | нет |
+| yargs-parser 21.1.1 | Ben Coe | https://github.com/yargs/yargs-parser | ISC | да | да: copyright и текст лицензии | нет |
+| zwitch 2.0.4 | Titus Wormer | https://github.com/wooorm/zwitch | MIT | да | да: copyright и текст лицензии | нет |
+
+## CF-2426 и CF-2427 — значок и тексты лицензий
+
+2026-12-27, **done**.
+
+- У web и runner свой `favicon.svg` (горизонт Архива с полосой ливреи). Файлы шаблона Vite удалены: `icons.svg`, оба каталога `assets/template`, `apps/runner/src/counter.ts`.
+- Codicons и значок записаны в `NOTICE`.
+- Сборка web создаёт `/third-party-licenses.txt` (около 1,9 МБ): `NOTICE`, тексты всех production-пакетов из lockfile и компонентов из `licenses/`. Тексты в `licenses/` взяты 27.12.2026 из официальных репозиториев. Ссылка на файл есть на `/licenses`. Пакет без текста роняет сборку.
+- Прошли `test:web` (272), `test:runner` (18), `test:deployment` (16), сборка, `verify:static-site` (статика совпадает с ASP.NET), `verify:static-artifacts`. В браузере открыты `/licenses` и файл, значок проверен на 16 px.
+- Не проверено: сборка Docker-образа (в `Dockerfile` и `.dockerignore` добавлен каталог `licenses/`).

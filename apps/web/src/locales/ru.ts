@@ -27,6 +27,7 @@ export const ru = {
         progress: 'Прогресс',
         bookmarks: 'Закладки',
         settings: 'Настройки',
+        support: 'Поддержать',
         noteTitle: 'Код остаётся у тебя',
         noteText: 'Он запускается в браузере и никуда не отправляется.',
         enableLightTheme: 'Включить светлую тему',
@@ -161,7 +162,7 @@ export const ru = {
             {
                 title: 'Хостинг и журналы',
                 paragraphs: [
-                    'Сайт и API размещены на Render, страница запуска кода — на Cloudflare Pages. Как любой хостинг, они получают IP-адрес и сведения о запросе и могут вести технические журналы по своим правилам.',
+                    'Сайт и страница запуска кода размещены на Cloudflare Pages. Как любой хостинг, он получает IP-адрес и сведения о запросе и может вести технические журналы по своим правилам.',
                 ],
             },
             {
@@ -189,7 +190,6 @@ export const ru = {
         hostingPolicies: [
             {label: 'Приватность и безопасность Firebase', href: 'https://firebase.google.com/support/privacy'},
             {label: 'Политика приватности Google', href: 'https://policies.google.com/privacy'},
-            {label: 'Политика приватности Render', href: 'https://render.com/privacy'},
             {label: 'Политика приватности Cloudflare', href: 'https://www.cloudflare.com/privacypolicy/'},
         ],
     },
@@ -203,6 +203,7 @@ export const ru = {
             },
         ],
         thirdParty: 'Сторонние компоненты',
+        fullTexts: 'Полные тексты лицензий (один файл)',
     },
     courseCatalog: {
         direction: {

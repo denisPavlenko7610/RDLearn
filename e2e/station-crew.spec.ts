@@ -9,7 +9,6 @@ test("the new station crew uses the same portrait layout as existing characters"
     ["/practice/cs-ex-001", "mira"],
     ["/practice/cs-ex-007", "zoya"],
     ["/practice/cs-ex-008", "timur"],
-    ["/practice/cs-ex-009", "german"],
   ] as const;
   for (const [route, name] of cases) {
     await page.goto(route);
@@ -27,6 +26,6 @@ test("the new station crew uses the same portrait layout as existing characters"
   await page.goto("/licenses");
   await expect(page.locator(".info-notice")).toContainText("characters/zoya/");
   await expect(page.locator(".info-notice")).toContainText(
-    "characters/timur/ and characters/german/",
+    "characters/timur/",
   );
 });

@@ -68,6 +68,11 @@ export function LicensesPage() {
         <InfoPage {...messages.licenses}>
             <section className="info-section">
                 <h2>{messages.licenses.thirdParty}</h2>
+                <p>
+                    <a href="/third-party-licenses.txt" target="_blank" rel="noopener">
+                        {messages.licenses.fullTexts}
+                    </a>
+                </p>
                 <pre className="info-notice" lang="en">
                     {notice}
                 </pre>
