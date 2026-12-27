@@ -56,6 +56,18 @@ test('accepts a complete version 1 progress export', () => {
     assert.deepEqual(parseProgressImport(JSON.stringify(exported)), exported);
 });
 
+test('accepts an optional non-negative hint view count and rejects invalid counts', () => {
+    const exported = validExport();
+    exported.records.exerciseProgress[0].hintsViewed = 2;
+    assert.deepEqual(parseProgressImport(JSON.stringify(exported)), exported);
+
+    for (const hintsViewed of [-1, 1.5, '2', Number.MAX_SAFE_INTEGER + 1]) {
+        const damaged = validExport();
+        damaged.records.exerciseProgress[0].hintsViewed = hintsViewed;
+        assert.throws(() => parseProgressImport(JSON.stringify(damaged)), /exerciseProgress/);
+    }
+});
+
 test('accepts a file made before the reviews existed and rejects damaged reviews', () => {
     const old = validExport();
     delete old.records.questionReviews;

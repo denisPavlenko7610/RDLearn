@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "cs-ex-043",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Утренний отчёт",
+  "purpose": "Найти детали, которые нужно пополнить перед новой сменой.",
+  "statement": "Утром Рен хочет видеть, чего осталось меньше 5. Допиши LowStock: названия таких деталей по алфавиту.",
+  "starterCode": "using System.Collections.Generic;\nusing System.Linq;\n\nWarehouse warehouse = new Warehouse();\nstring[] commands = { \"add bolt 12\", \"add wire 2\", \"add gear 4\", \"take bolt 1\" };\n\nforeach (string command in commands)\n{\n    Execute(command);\n}\n\nConsole.WriteLine(\"LOW STOCK\");\n\nforeach (string part in warehouse.LowStock())\n{\n    Console.WriteLine($\"{part}: {warehouse.Count(part)}\");\n}\n\nstring Execute(string command)\n{\n    string[] words = command.Split(' ');\n    if (words.Length != 3 || (words[0] != \"add\" && words[0] != \"take\"))\n    {\n        return \"BAD COMMAND\";\n    }\n    if (!int.TryParse(words[2], out int amount) || amount < 1)\n    {\n        return \"BAD AMOUNT\";\n    }\n\n    if (words[0] == \"add\")\n    {\n        warehouse.Add(words[1], amount);\n        return \"OK\";\n    }\n    if (warehouse.Take(words[1], amount))\n    {\n        return \"OK\";\n    }\n    return \"NO\";\n}\n\nclass Warehouse\n{\n    private Dictionary<string, int> stock = new Dictionary<string, int>();\n\n    public int Count(string part)\n    {\n        if (stock.ContainsKey(part))\n        {\n            return stock[part];\n        }\n        return 0;\n    }\n\n    public void Add(string part, int amount)\n    {\n        stock[part] = Count(part) + amount;\n    }\n\n    public bool Take(string part, int amount)\n    {\n        if (Count(part) < amount)\n        {\n            return false;\n        }\n        stock[part] -= amount;\n        return true;\n    }\n\n    public List<string> LowStock()\n    {\n        return new List<string>();\n    }\n}",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "LOW STOCK\ngear: 4\nwire: 2\n"
+    }
+  ],
+  "hints": [
+    "Warehouse хранит детали в словаре stock.",
+    "Выбери ключи, для которых stock[part] < 5, и отсортируй их по алфавиту.",
+    "Верни список: stock.Keys.Where(...).OrderBy(...).ToList()."
+  ],
+  "solution": "using System.Collections.Generic;\nusing System.Linq;\n\nWarehouse warehouse = new Warehouse();\nstring[] commands = { \"add bolt 12\", \"add wire 2\", \"add gear 4\", \"take bolt 1\" };\n\nforeach (string command in commands)\n{\n    Execute(command);\n}\n\nConsole.WriteLine(\"LOW STOCK\");\n\nforeach (string part in warehouse.LowStock())\n{\n    Console.WriteLine($\"{part}: {warehouse.Count(part)}\");\n}\n\nstring Execute(string command)\n{\n    string[] words = command.Split(' ');\n    if (words.Length != 3 || (words[0] != \"add\" && words[0] != \"take\"))\n    {\n        return \"BAD COMMAND\";\n    }\n    if (!int.TryParse(words[2], out int amount) || amount < 1)\n    {\n        return \"BAD AMOUNT\";\n    }\n\n    if (words[0] == \"add\")\n    {\n        warehouse.Add(words[1], amount);\n        return \"OK\";\n    }\n    if (warehouse.Take(words[1], amount))\n    {\n        return \"OK\";\n    }\n    return \"NO\";\n}\n\nclass Warehouse\n{\n    private Dictionary<string, int> stock = new Dictionary<string, int>();\n\n    public int Count(string part)\n    {\n        if (stock.ContainsKey(part))\n        {\n            return stock[part];\n        }\n        return 0;\n    }\n\n    public void Add(string part, int amount)\n    {\n        stock[part] = Count(part) + amount;\n    }\n\n    public bool Take(string part, int amount)\n    {\n        if (Count(part) < amount)\n        {\n            return false;\n        }\n        stock[part] -= amount;\n        return true;\n    }\n\n    public List<string> LowStock()\n    {\n        return stock.Keys.Where(part => stock[part] < 5).OrderBy(part => part).ToList();\n    }\n}",
+  "difficulty": "medium"
+}

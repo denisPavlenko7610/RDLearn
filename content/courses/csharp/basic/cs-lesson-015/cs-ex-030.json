@@ -2,23 +2,24 @@
   "schemaVersion": 1,
   "id": "cs-ex-030",
   "locale": "ru",
-  "revision": 2,
+  "revision": 3,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Границы свойства",
-  "statement": "Объяви класс Battery со свойством Energy, ограничивающим заряд диапазоном от 0 до 100 включительно. Установи значения -1 и 150 по очереди и выведи свойство после каждого присваивания. Не выводи дополнительный текст.",
-  "starterCode": "// Создай Battery и проверь значения Energy: -1 и 150.\n// Свойство должно удерживать значение в диапазоне 0..100.\n// Объяви класс Battery после исполняемых инструкций.",
+  "title": "Больше ста не бывает",
+  "purpose": "Сделать заряд батареи корректным при каждом присваивании.",
+  "statement": "Батарея верит любому числу. Исправь set: больше 100 превращай в 100, меньше 0 — в 0.",
+  "starterCode": "Battery battery = new Battery();\n\nbattery.Charge = 150;\nConsole.WriteLine(battery.Charge);\n\nbattery.Charge = -20;\nConsole.WriteLine(battery.Charge);\n\nbattery.Charge = 60;\nConsole.WriteLine(battery.Charge);\n\nclass Battery\n{\n    private int charge;\n\n    public int Charge\n    {\n        get { return charge; }\n        set { charge = value; }\n    }\n}",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "0\n100\n"
+      "expectedStdout": "100\n0\n60\n"
     }
   ],
   "hints": [
-    "Добавь закрытое поле для хранения значения свойства.",
-    "В set используй value — новое присваиваемое значение.",
-    "Ограничь его через Math.Clamp(value, 0, 100), сохрани в поле и прочитай свойство."
+    "Новое присваиваемое значение находится в value.",
+    "Случаев три: слишком много, слишком мало и допустимое значение.",
+    "Используй if, else if и else; в каждом случае присвой обработанное значение полю charge."
   ],
-  "solution": "var battery = new Battery();\nbattery.Energy = -1;\nConsole.WriteLine(battery.Energy);\nbattery.Energy = 150;\nConsole.WriteLine(battery.Energy);\n\nclass Battery\n{\n    private int energy;\n\n    public int Energy\n    {\n        get => energy;\n        set => energy = Math.Clamp(value, 0, 100);\n    }\n}",
+  "solution": "Battery battery = new Battery();\n\nbattery.Charge = 150;\nConsole.WriteLine(battery.Charge);\n\nbattery.Charge = -20;\nConsole.WriteLine(battery.Charge);\n\nbattery.Charge = 60;\nConsole.WriteLine(battery.Charge);\n\nclass Battery\n{\n    private int charge;\n\n    public int Charge\n    {\n        get { return charge; }\n        set\n        {\n            if (value > 100)\n            {\n                charge = 100;\n            }\n            else if (value < 0)\n            {\n                charge = 0;\n            }\n            else\n            {\n                charge = value;\n            }\n        }\n    }\n}",
   "difficulty": "medium"
 }

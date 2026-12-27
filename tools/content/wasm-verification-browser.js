@@ -278,6 +278,72 @@ try {
             && crashing.status === 'runtime-error'
             && crashing.tests[1]?.input === 'int energy = 10;',
     };
+    const replayExercise = cases.find(({id}) => id === 'cs-ex-045');
+    const seedResponse = await runRequest(
+        'cf2312-frequency-seed',
+        'run',
+        'Console.WriteLine(new Random(2312).Next(1, 11));',
+        [],
+        'target',
+    );
+    const target = Number(seedResponse.stdout.trim());
+    const replaySource = replayExercise.solution;
+    const gameOutput = 'Настраиваем сигнал Дельты. Частота от 1 до 10.\nПриёмник готов к поиску.\n';
+    const replayInputs = [];
+    const replayDurationsMs = [];
+    const replayResponses = [];
+    for (let index = 0; index < 5; index++) {
+        replayInputs.push('0');
+        const startedAt = performance.now();
+        const response = await runRequest(
+            'cf2312-frequency-replay',
+            'run',
+            replaySource,
+            [],
+            `answer-${index + 1}`,
+            replayInputs.join('\n'),
+        );
+        replayDurationsMs.push(Number((performance.now() - startedAt).toFixed(1)));
+        replayResponses.push(response);
+    }
+    const lowerInputs = [...replayInputs, String(target + 1)];
+    const startedAt = performance.now();
+    const lowerResponse = await runRequest(
+        'cf2312-frequency-replay',
+        'run',
+        replaySource,
+        [],
+        'lower-answer',
+        lowerInputs.join('\n'),
+    );
+    replayDurationsMs.push(Number((performance.now() - startedAt).toFixed(1)));
+    const winningStartedAt = performance.now();
+    const winningResponse = await runRequest(
+        'cf2312-frequency-replay',
+        'run',
+        replaySource,
+        [],
+        'winning-answer',
+        [...lowerInputs, String(target)].join('\n'),
+    );
+    replayDurationsMs.push(Number((performance.now() - winningStartedAt).toFixed(1)));
+    const allReplayResponses = [...replayResponses, lowerResponse, winningResponse];
+    window.__rdlearnReport.replayPrototype = {
+        answerCount: allReplayResponses.length,
+        durationsMs: replayDurationsMs,
+        maxDurationMs: Math.max(...replayDurationsMs),
+        outputs: allReplayResponses.map((response) => response.stdout),
+        passed: seedResponse.status === 'success'
+            && Number.isInteger(target)
+            && target >= 1 && target <= 10
+            && replayResponses.every((response, index) =>
+            response.status === 'success'
+            && response.stdout === gameOutput + 'Выше.\n'.repeat(index + 1))
+            && lowerResponse.status === 'success'
+            && lowerResponse.stdout === gameOutput + 'Выше.\n'.repeat(5) + 'Ниже.\n'
+            && winningResponse.status === 'success'
+            && winningResponse.stdout === gameOutput + 'Выше.\n'.repeat(5) + 'Ниже.\nСигнал Дельты пойман.\n',
+    };
     window.__rdlearnReport.outputCap = {
         status: outputCapResponse.status,
         stdoutLength: outputCapResponse.stdout.length,

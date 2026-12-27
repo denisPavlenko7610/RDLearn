@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "cs-ex-045",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "inputMode": "replay",
+  "title": "Угадай частоту",
+  "purpose": "Настроить сигнал Дельты, сравнивая догадки с частотой.",
+  "statement": "Дельта снова на связи, но нужно точно настроить приёмник. Напиши программу, которая выбирает целую частоту от 1 до 10 с фиксированным seed, читает догадки через Console.ReadLine и использует while и if: подсказывает «Выше» или «Ниже», пока сигнал не совпадёт. Перед приёмом догадок выведи «Приёмник готов к поиску.». После каждой догадки программа запускается заново с тем же seed и всеми прошлыми ответами. Для первой проверки введи 0: сигнал точно будет выше.",
+  "starterCode": "int frequency = new Random(2312).Next(1, 11);\nConsole.WriteLine(\"Настраиваем сигнал Дельты. Частота от 1 до 10.\");\nstring? answer = Console.ReadLine();\n\nwhile (answer != null)\n{\n    int guess = int.Parse(answer);\n    Console.WriteLine($\"Получена догадка: {guess}.\");\n\n    // Выведи сообщение о готовности до цикла.\n    // Сравни догадку с частотой и подскажи направление.\n    // При совпадении выведи «Сигнал Дельты пойман.» и останови цикл.\n\n    answer = Console.ReadLine();\n}\n",
+  "tests": [
+    {
+      "id": "ready",
+      "expectedStdout": "Настраиваем сигнал Дельты. Частота от 1 до 10.\nПриёмник готов к поиску.\n"
+    }
+  ],
+  "hints": [
+    "Одинаковый seed 2312 создаёт ту же частоту при каждом повторном запуске.",
+    "Сначала проверь guess == frequency. При совпадении выведи сообщение и выполни break.",
+    "Если guess меньше frequency, подскажи «Выше». Иначе подскажи «Ниже»."
+  ],
+  "solution": "int frequency = new Random(2312).Next(1, 11);\nConsole.WriteLine(\"Настраиваем сигнал Дельты. Частота от 1 до 10.\");\nConsole.WriteLine(\"Приёмник готов к поиску.\");\nstring? answer = Console.ReadLine();\n\nwhile (answer != null)\n{\n    int guess = int.Parse(answer);\n\n    if (guess == frequency)\n    {\n        Console.WriteLine(\"Сигнал Дельты пойман.\");\n        break;\n    }\n    else if (guess < frequency)\n    {\n        Console.WriteLine(\"Выше.\");\n    }\n    else\n    {\n        Console.WriteLine(\"Ниже.\");\n    }\n\n    answer = Console.ReadLine();\n}\n",
+  "difficulty": "medium"
+}

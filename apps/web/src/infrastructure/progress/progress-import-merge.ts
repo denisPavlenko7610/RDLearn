@@ -66,6 +66,7 @@ function mergeExerciseProgress(
             (revision, record) => Math.max(revision ?? 0, record.completedRevision ?? record.contentRevision),
             undefined,
         );
+        const hintsViewed = Math.max(current.hintsViewed ?? 0, imported.hintsViewed ?? 0);
         const completedAt = completionRecords.reduce<number | undefined>(
             (date, record) => earliest(date, record.completedAt),
             undefined,
@@ -76,6 +77,7 @@ function mergeExerciseProgress(
             contentRevision: Math.max(current.contentRevision, imported.contentRevision),
             attempts: Math.max(current.attempts, imported.attempts, attemptsByExercise.get(imported.exerciseId) ?? 0),
             solutionViewed: current.solutionViewed || imported.solutionViewed,
+            ...(hintsViewed > 0 ? {hintsViewed} : {}),
             ...(completedAt === undefined ? {} : {completedAt}),
             ...(completedRevision === undefined ? {} : {completedRevision}),
             ...(checkedCompletions.length > 0

@@ -1,11 +1,21 @@
 import {useEffect, useState} from 'react';
 import {analyticsConfig, readAnalyticsEnabled, saveAnalyticsEnabled} from '../../infrastructure/analytics/analytics';
 import {Page, PageHeader} from '../../components/Page';
+import {Button} from '../../components/ui';
+import {useCloudAccount} from '../../infrastructure/cloud/cloud-provider';
+import {resetProgress} from '../../infrastructure/progress/progress-reset';
+import {useProgressDatabase} from '../../infrastructure/progress/progress-provider';
 import {messages} from '../../locales/index.ts';
-import {editorFontSizes, readEditorFontSize, saveEditorFontSize, type EditorFontSize} from '../../practice/editor/editor-font-size';
+import {
+    editorFontSizes,
+    readEditorFontSize,
+    saveEditorFontSize,
+    type EditorFontSize,
+} from '../../practice/editor/editor-font-size';
 import {looks} from '../../appearance/look';
 import {useLook} from '../../appearance/use-look';
 import {useMotionSetting} from '../../appearance/use-motion';
+import {readSoundEnabled, saveSoundEnabled} from '../../appearance/sound';
 import {useTheme} from '../../appearance/use-theme';
 import {ByteSettings} from './ByteSettings';
 import {NeonSettings} from './NeonSettings';
@@ -14,13 +24,17 @@ import {readStoryEnabled, saveStoryEnabled} from '../story/story-mode';
 import './settings-page.css';
 
 export function SettingsPage() {
+    const database = useProgressDatabase();
+    const cloud = useCloudAccount();
     const [look, setLook] = useLook();
     const [theme, setTheme] = useTheme();
     const [motionEnabled, setMotionEnabled] = useMotionSetting();
+    const [soundEnabled, setSoundEnabled] = useState(readSoundEnabled);
     const [fontSize, setFontSize] = useState(readEditorFontSize);
     const [storyEnabled, setStoryEnabled] = useState(true);
     const [wholeLesson, setWholeLesson] = useState(readWholeLesson);
     const [analyticsEnabled, setAnalyticsEnabled] = useState(readAnalyticsEnabled);
+    const [resetState, setResetState] = useState<'idle' | 'resetting' | 'done' | 'error'>('idle');
 
     useEffect(() => {
         setStoryEnabled(readStoryEnabled());
@@ -44,6 +58,31 @@ export function SettingsPage() {
     function selectAnalyticsEnabled(enabled: boolean) {
         setAnalyticsEnabled(enabled);
         saveAnalyticsEnabled(enabled);
+    }
+
+    function selectSoundEnabled(enabled: boolean) {
+        setSoundEnabled(enabled);
+        saveSoundEnabled(enabled);
+    }
+
+    async function resetLocalProgress() {
+        setResetState('resetting');
+        try {
+            // The cloud copy goes first: otherwise the next sync would bring everything back.
+            const signedIn = cloud !== null && cloud.state.name !== null;
+            const confirmed = window.confirm(
+                signedIn ? messages.storage.resetConfirmationWithCloud : messages.storage.resetConfirmation,
+            );
+            if (!confirmed) {
+                setResetState('idle');
+                return;
+            }
+            if (signedIn) await cloud.account.deleteCopy();
+            await resetProgress(database, () => true);
+            setResetState('done');
+        } catch {
+            setResetState('error');
+        }
     }
 
     return (
@@ -120,6 +159,21 @@ export function SettingsPage() {
                 <p>{messages.settings.motionDescription}</p>
             </section>
 
+            <section className="card settings-section" aria-labelledby="settings-sound-title">
+                <h2 id="settings-sound-title">{messages.settings.sound}</h2>
+                <div className="settings-options">
+                    <label>
+                        <input
+                            type="checkbox"
+                            name="sound"
+                            checked={soundEnabled}
+                            onChange={event => selectSoundEnabled(event.currentTarget.checked)}
+                        />
+                        {messages.settings.soundEnabled}
+                    </label>
+                </div>
+            </section>
+
             <section className="card settings-section" aria-labelledby="settings-font-title">
                 <h2 id="settings-font-title">{messages.settings.editorFontSize}</h2>
                 <div className="settings-options">
@@ -192,7 +246,8 @@ export function SettingsPage() {
                         </label>
                     </div>
                     <p>
-                        {messages.settings.analyticsDescription} <a href="/privacy">{messages.settings.analyticsLink}</a>
+                        {messages.settings.analyticsDescription}{' '}
+                        <a href="/privacy">{messages.settings.analyticsLink}</a>
                     </p>
                 </section>
             )}
@@ -200,9 +255,11 @@ export function SettingsPage() {
             <section className="card settings-section" aria-labelledby="settings-data-title">
                 <h2 id="settings-data-title">{messages.settings.data}</h2>
                 <p>{messages.settings.dataDescription}</p>
-                <a className="button-secondary" href="/">
-                    {messages.settings.manageData}
-                </a>
+                <Button variant="stop" disabled={resetState === 'resetting'} onClick={() => void resetLocalProgress()}>
+                    {resetState === 'resetting' ? messages.home.resetting : messages.home.reset}
+                </Button>
+                {resetState === 'done' && <p role="status">{messages.home.resetDone}</p>}
+                {resetState === 'error' && <p role="alert">{messages.home.resetError}</p>}
             </section>
         </Page>
     );

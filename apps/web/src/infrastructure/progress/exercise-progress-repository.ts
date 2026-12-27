@@ -65,6 +65,27 @@ export class ExerciseProgressRepository {
             return progress;
         });
     }
+
+    async markHintsViewed(exerciseId: string, contentRevision: number, hintsViewed: number): Promise<ExerciseProgress> {
+        if (!Number.isSafeInteger(hintsViewed) || hintsViewed < 0) {
+            throw new RangeError('The number of viewed hints must be a non-negative integer.');
+        }
+
+        const {exerciseProgress} = this.database;
+        return this.database.transaction('rw', exerciseProgress, async () => {
+            const progress: ExerciseProgress = (await exerciseProgress.get(exerciseId)) ?? {
+                exerciseId,
+                contentRevision,
+                attempts: 0,
+                solutionViewed: false,
+            };
+            preserveCompletionRevision(progress);
+            progress.contentRevision = Math.max(progress.contentRevision, contentRevision);
+            progress.hintsViewed = Math.max(progress.hintsViewed ?? 0, hintsViewed);
+            await exerciseProgress.put(progress);
+            return progress;
+        });
+    }
 }
 
 function preserveCompletionRevision(progress: ExerciseProgress): void {

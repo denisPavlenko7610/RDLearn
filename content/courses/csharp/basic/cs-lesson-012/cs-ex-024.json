@@ -2,23 +2,24 @@
   "schemaVersion": 1,
   "id": "cs-ex-024",
   "locale": "ru",
-  "revision": 2,
+  "revision": 3,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Фильтрация положительных чисел",
-  "statement": "Для каждого массива создай отдельный List<int>, добавь в него только значения строго больше нуля. Для каждого списка выведи сначала Count, затем его элементы по одному на строку; обрабатывай массивы по порядку. Второй массив не содержит положительных значений, поэтому его список должен остаться пустым.",
-  "starterCode": "int[] values = { -2, 0, 4, 7 };\nint[] noPositiveValues = { -3, 0 };\n// Создай для каждого массива отдельный список и выведи Count и его элементы.",
+  "title": "Кто готов к выезду",
+  "purpose": "Отобрать подходящие заряды, не меняя коллекцию во время обхода.",
+  "statement": "Нужны только роботы с зарядом не меньше 50. Программа удаляет остальных прямо во время обхода и падает. Собери подходящие заряды в новый список ready, выведи их количество и сами значения.",
+  "starterCode": "using System.Collections.Generic;\n\nList<int> charges = new List<int> { 15, 80, 5, 60, 95 };\n\nforeach (int charge in charges)\n{\n    if (charge < 50)\n    {\n        charges.Remove(charge);\n    }\n}\n\nConsole.WriteLine(charges.Count);",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "2\n4\n7\n0\n"
+      "expectedStdout": "3\n80\n60\n95\n"
     }
   ],
   "hints": [
-    "Для каждого исходного массива создай новый List<int>, чтобы результаты не смешивались.",
-    "Обойди значения через foreach и добавляй в список только те, для которых value > 0.",
-    "Выведи Count, затем элементы результата; у второго списка Count будет 0, а цикл вывода не напечатает элементов."
+    "Можно ли ничего не удалять?",
+    "Создай пустой список и добавляй в него подходящие значения.",
+    "Проверь условие charge >= 50, затем выведи Count и элементы нового списка."
   ],
-  "solution": "int[] values = { -2, 0, 4, 7 };\nint[] noPositiveValues = { -3, 0 };\nvar positiveValues = new System.Collections.Generic.List<int>();\nforeach (int value in values)\n{\n    if (value > 0) positiveValues.Add(value);\n}\nConsole.WriteLine(positiveValues.Count);\nforeach (int value in positiveValues)\n{\n    Console.WriteLine(value);\n}\nvar noPositiveResult = new System.Collections.Generic.List<int>();\nforeach (int value in noPositiveValues)\n{\n    if (value > 0) noPositiveResult.Add(value);\n}\nConsole.WriteLine(noPositiveResult.Count);\nforeach (int value in noPositiveResult)\n{\n    Console.WriteLine(value);\n}",
+  "solution": "using System.Collections.Generic;\n\nList<int> charges = new List<int> { 15, 80, 5, 60, 95 };\nList<int> ready = new List<int>();\n\nforeach (int charge in charges)\n{\n    if (charge >= 50)\n    {\n        ready.Add(charge);\n    }\n}\n\nConsole.WriteLine(ready.Count);\n\nforeach (int charge in ready)\n{\n    Console.WriteLine(charge);\n}",
   "difficulty": "medium"
 }

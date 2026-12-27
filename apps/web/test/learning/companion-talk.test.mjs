@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {existsSync} from 'node:fs';
+import {existsSync, readFileSync} from 'node:fs';
 import {test} from 'node:test';
 import {
     companionNames,
@@ -30,7 +30,7 @@ function createStorage(value = null) {
 test('every character has a portrait for every mood', () => {
     for (const name of companionNames) {
         for (const mood of moods) {
-            const file = new URL(`../../src/assets/characters/${name}/${name}-${mood}.webp`, import.meta.url);
+            const file = new URL(`../../src/assets/characters/${name}/${name}-${mood}.${name === 'delta' ? 'svg' : 'webp'}`, import.meta.url);
             assert.ok(existsSync(file), `${name}-${mood}`);
         }
     }
@@ -62,10 +62,11 @@ test('English words stay rare: no more than one line in ten', () => {
 });
 
 test('neighbouring lessons open with different characters', () => {
-    const speakers = companionNames.map(
+    const earlyCompanions = companionNames.filter(name => name !== 'delta');
+    const speakers = earlyCompanions.map(
         (_, index) => startTalk(`/learn/csharp-basic/cs-lesson-00${index + 1}`).speaker,
     );
-    assert.deepEqual(speakers, companionNames);
+    assert.deepEqual(speakers, earlyCompanions);
 });
 
 test('characters take turns and never repeat a line until all of them are told', () => {
@@ -156,4 +157,37 @@ test('a return is noticed once and only after a week away', () => {
     assert.ok(!takeReturn(3 * day, storage));
     assert.ok(takeReturn(11 * day, storage));
     assert.ok(!takeReturn(11 * day + 1, storage));
+});
+
+test('Delta can join only on lessons after methods and their exercises', () => {
+    let talk = startTalk('/learn/csharp-basic/cs-lesson-007', {delta: 12});
+    const walk = (state) => {
+        const names = new Set();
+        for (let i = 0; i < 42; i++) {
+            names.add(state.speaker);
+            state = continueTalk(state, {type: 'next'});
+        }
+        return names;
+    };
+    for (const lessonId of ['cs-lesson-001', 'cs-lesson-010', 'cs-lesson-011', 'py-lesson-012', undefined]) {
+        talk = continueTalk(talk, {type: 'lesson', lessonId});
+        assert.ok(!walk(talk).has('delta'), lessonId);
+    }
+    talk = continueTalk(talk, {type: 'lesson', lessonId: 'cs-lesson-012'});
+    assert.ok(walk(talk).has('delta'));
+    talk = continueTalk(talk, {type: 'lesson', lessonId: 'cs-lesson-010'});
+    assert.ok(!walk(talk).has('delta'));
+});
+
+test('Delta uses a single shell and eight distinct screens and speaks in short uppercase lines', () => {
+    const portraits = moods.map(mood => readFileSync(
+        new URL(`../../src/assets/characters/delta/delta-${mood}.svg`, import.meta.url), 'utf8',
+    ));
+    assert.equal(new Set(portraits).size, moods.length);
+    assert.equal(new Set(portraits.map(svg => svg.replace(/<path data-screen[^>]+>/, ''))).size, 1);
+    const {chatter, reactions} = crew.delta;
+    for (const line of [...chatter.map(({text}) => text), ...Object.values(reactions).flat()]) {
+        assert.equal(line, line.toUpperCase());
+        assert.ok(line.split(/\s+/).length >= 3 && line.split(/\s+/).length <= 8, line);
+    }
 });

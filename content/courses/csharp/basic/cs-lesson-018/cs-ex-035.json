@@ -2,23 +2,24 @@
   "schemaVersion": 1,
   "id": "cs-ex-035",
   "locale": "ru",
-  "revision": 2,
+  "revision": 3,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Безопасный разбор",
-  "statement": "Для каждой строки в массиве попробуй получить целое число с помощью int.TryParse. Выведи число, если преобразование удалось; иначе выведи INVALID. Учти строку, которая не является числом, и целое число за пределами диапазона int. Не выводи поясняющий текст.",
-  "starterCode": "string[] inputs = { \"42\", \"bad\", \"999999999999999999999999\" };\n// Для каждого элемента используй int.TryParse.\n// Выведи число или INVALID.",
+  "title": "Повреждённая телеметрия",
+  "purpose": "Продолжить расчёт телеметрии, даже если часть пакетов повреждена.",
+  "statement": "Часть пакетов повреждена, и программа падает. Сложи целые пакеты, повреждённые посчитай отдельно и выведи оба числа.",
+  "starterCode": "string[] packets = { \"40\", \"x7\", \"35\" };\nint sum = 0;\nint damaged = 0;\n\nforeach (string packet in packets)\n{\n    sum += int.Parse(packet);\n}\n\nConsole.WriteLine($\"Sum: {sum}\");\nConsole.WriteLine($\"Damaged: {damaged}\");",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "42\nINVALID\nINVALID\n"
+      "expectedStdout": "Sum: 75\nDamaged: 1\n"
     }
   ],
   "hints": [
-    "Как проверить, удалось ли преобразование, не вызывая исключение?",
-    "int.TryParse возвращает bool и записывает число в параметр out.",
-    "Перебери inputs и выведи value при true; при false выведи INVALID."
+    "Плохие пакеты здесь ожидаемы: лучше спросить заранее.",
+    "int.TryParse(packet, out int value) отвечает true или false.",
+    "В if прибавляй value, а в else увеличивай damaged."
   ],
-  "solution": "string[] inputs = { \"42\", \"bad\", \"999999999999999999999999\" };\n\nforeach (string input in inputs)\n{\n    if (int.TryParse(input, out int value))\n    {\n        Console.WriteLine(value);\n    }\n    else\n    {\n        Console.WriteLine(\"INVALID\");\n    }\n}",
-  "difficulty": "medium"
+  "solution": "string[] packets = { \"40\", \"x7\", \"35\" };\nint sum = 0;\nint damaged = 0;\n\nforeach (string packet in packets)\n{\n    if (int.TryParse(packet, out int value))\n    {\n        sum += value;\n    }\n    else\n    {\n        damaged++;\n    }\n}\n\nConsole.WriteLine($\"Sum: {sum}\");\nConsole.WriteLine($\"Damaged: {damaged}\");",
+  "difficulty": "easy"
 }

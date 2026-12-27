@@ -9,7 +9,6 @@ import { applyMigration, planMigration, runMigration } from './migrate.mjs';
 import { upgradeManifest } from './migrations.mjs';
 
 const repositoryRoot = fileURLToPath(new URL('../..', import.meta.url));
-const trackFile = path.join('tracks', 'csharp-beginner.json');
 const addSummary = { kind: 'track', from: 1, migrate: (track) => ({ ...track, summary: 'Маршрут' }) };
 
 /** Копия настоящего контента, где схема трека уже перешла на v2 с новым обязательным полем. */
@@ -70,10 +69,14 @@ test('--write changes only migrated manifests and a second run does nothing', as
     const before = await snapshot(contentRoot);
     assert.equal((await migrate(contentRoot, ['--write'], [addSummary])).code, 0);
     const after = await snapshot(contentRoot);
-    const track = JSON.parse(await readFile(path.join(contentRoot, trackFile), 'utf8'));
-    assert.equal(track.schemaVersion, 2);
-    assert.equal(track.summary, 'Маршрут');
-    assert.deepEqual({ ...after, [trackFile]: null }, { ...before, [trackFile]: null });
+    const trackFiles = Object.keys(before).filter((file) => path.dirname(file) === 'tracks' && file.endsWith('.json'));
+    for (const file of trackFiles) {
+      const track = JSON.parse(await readFile(path.join(contentRoot, file), 'utf8'));
+      assert.equal(track.schemaVersion, 2);
+      assert.equal(track.summary, 'Маршрут');
+    }
+    const withoutTracks = (files) => Object.fromEntries(Object.entries(files).filter(([file]) => !trackFiles.includes(file)));
+    assert.deepEqual(withoutTracks(after), withoutTracks(before));
 
     assert.match((await migrate(contentRoot, ['--write'], [addSummary])).output, /0 to migrate/);
     assert.deepEqual(await snapshot(contentRoot), after);
@@ -113,14 +116,14 @@ test('a mistyped flag is rejected', async () => {
 test('a failed write restores the files that were already replaced', async () => {
   await withTrackV2(async (contentRoot) => {
     const plan = await planMigration(contentRoot, [addSummary]);
-    const original = plan.changes[0].before;
+    const trackChanges = [...plan.changes];
     const courseFile = path.join(contentRoot, 'courses', 'csharp', 'basic', 'course.json');
     // Второй файл изменили после расчёта плана: запись останавливается на нём.
     plan.changes.push({ file: courseFile, relativePath: 'course.json', before: 'stale', after: '{}' });
     const course = await readFile(courseFile, 'utf8');
 
     await assert.rejects(applyMigration(plan), /course\.json changed after the plan was built/);
-    assert.equal(await readFile(path.join(contentRoot, trackFile), 'utf8'), original);
+    for (const {file, before} of trackChanges) assert.equal(await readFile(file, 'utf8'), before);
     assert.equal(await readFile(courseFile, 'utf8'), course);
     const leftovers = (await readdir(contentRoot, { recursive: true })).filter((name) => name.endsWith('.migrating'));
     assert.deepEqual(leftovers, []);

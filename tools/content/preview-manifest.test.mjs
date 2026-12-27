@@ -37,6 +37,7 @@ test("publishes small course and exercise indexes separately from route content"
     assets,
     "content/lessons/csharp-basic/cs-lesson-001.json",
   );
+  const replayExercise = parseAsset(assets, "content/exercises/cs-ex-045.json");
 
   assert.deepEqual(Object.keys(courseIndex.courses[0]).sort(), [
     "availability",
@@ -58,6 +59,7 @@ test("publishes small course and exercise indexes separately from route content"
   assert.equal("starterCode" in course, false);
   assert.equal("tests" in course, false);
   assert.match(lesson.markdown, /Console\.WriteLine/);
+  assert.equal(replayExercise.inputMode, "replay");
   assert.equal(
     exerciseIndex.exercises.length,
     courseIndex.courses
@@ -82,6 +84,62 @@ test("publishes small course and exercise indexes separately from route content"
     assert.ok(content.statement);
     assert.ok(content.starterCode);
     assert.ok(content.tests.length > 0);
+  }
+});
+
+test(
+  "includes module completion details and directs to the next module",
+  () => {
+    const assets = generateAssets();
+    const firstModuleExercise = parseAsset(
+      assets,
+      "content/exercises/cs-ex-001.json",
+    );
+    const lastModuleExercise = parseAsset(
+      assets,
+      "content/exercises/cs-ex-043.json",
+    );
+
+    assert.deepEqual(firstModuleExercise.module.completion, {
+      story: "Терминал отвечает, батареи посчитаны",
+      skills: ["вывод", "переменные и типы", "вычисления"],
+    });
+    assert.deepEqual(firstModuleExercise.module.nextModule, {
+      kind: "module",
+      title: "Управление станцией",
+      href: "/learn/csharp-basic/cs-lesson-005",
+    });
+    assert.deepEqual(lastModuleExercise.module.nextModule, {
+      kind: "course",
+      title: "C# с нуля",
+      href: "/learn/csharp-basic",
+    });
+  },
+);
+
+test("publishes exercise explanations outside of the searchable index", () => {
+  const assets = generateAssets();
+  const explanations = [
+    "cs-ex-002",
+    "cs-ex-004",
+    "cs-ex-008",
+    "cs-ex-012",
+    "cs-ex-016",
+    "cs-ex-018",
+  ].map(
+    (id) => parseAsset(assets, `content/exercises/${id}.json`).explanation,
+  );
+  const searchIndex = parseAsset(assets, "content/search-index.json");
+  const serializedIndex = JSON.stringify(searchIndex);
+
+  assert.ok(
+    explanations.every(
+      (explanation) => typeof explanation === "string" && explanation.length > 0,
+    ),
+  );
+  assert.ok(searchIndex.items.every((item) => !("explanation" in item)));
+  for (const explanation of explanations) {
+    assert.equal(serializedIndex.includes(explanation), false);
   }
 });
 
@@ -110,10 +168,7 @@ test("publishes a searchable text-and-tags index without embedding exercise code
   assert.equal(exercise.revision, 2);
 
   const serializedIndex = JSON.stringify(searchIndex);
-  assert.doesNotMatch(
-    serializedIndex,
-    /starterCode|solution|- \[x\]/,
-  );
+  assert.doesNotMatch(serializedIndex, /starterCode|solution|- \[x\]/);
 });
 
 test("publishes learned blocks of visible lessons without their check programs", () => {
@@ -150,8 +205,10 @@ test("publishes drafts for authors only", () => {
   }
   const preview = generateAssets({ includeDrafts: true });
   assert.deepEqual(lessonIds(preview), authoredLessonIds);
-  const basicExercises = parseAsset(preview, "content/exercises.json").exercises
-    .filter(({ id }) => id.startsWith("cs-ex-"));
+  const basicExercises = parseAsset(
+    preview,
+    "content/exercises.json",
+  ).exercises.filter(({ id }) => id.startsWith("cs-ex-"));
   assert.equal(basicExercises.length, authoredExerciseIds.length);
 });
 
@@ -407,7 +464,7 @@ test("emits pre-rendered routes as Vite build assets", () => {
   );
 });
 
-test("announces unfinished modules without titles or addresses of their drafts", () => {
+test("lists the fully reviewed basic course without unfinished modules", () => {
   const assets = generateAssets();
   const source = readCourseFile("course.json");
   const course = parseAsset(assets, "content/courses/csharp-basic.json");
@@ -417,28 +474,26 @@ test("announces unfinished modules without titles or addresses of their drafts",
   const drafts = authoredLessonIds
     .map((id) => readCourseFile(`${id}/lesson.json`))
     .filter(({ status }) => status === "draft");
-  assert.ok(drafts.length > 0, "nothing to hide: update this test");
+  assert.equal(drafts.length, 0);
   const page = generateStaticPages(pageTemplate, assets).get(
     "learn/csharp-basic/index.html",
   );
   const visible = new Set(
     course.modules.flatMap(({ lessons }) => lessons.map(({ id }) => id)),
   );
-  for (const { id, slug } of drafts) {
-    assert.equal(visible.has(id), false);
-    assert.equal(page.includes(slug), false);
+  for (const id of authoredLessonIds) {
+    assert.equal(visible.has(id), true);
+    assert.ok(page.includes(readCourseFile(`${id}/lesson.json`).slug));
   }
   for (const [index, module] of course.modules.entries()) {
     const { description, lessonIds } = source.modules[index];
     const ready = module.lessons.length;
     assert.equal(module.description, description);
-    assert.equal(module.comingSoon === true, ready === 0);
-    assert.equal(
-      module.moreSoon === true,
-      ready > 0 && ready < lessonIds.length,
-    );
+    assert.equal(ready, lessonIds.length);
+    assert.notEqual(module.comingSoon, true);
+    assert.notEqual(module.moreSoon, true);
   }
-  assert.match(page, /Скоро/);
+  assert.doesNotMatch(page, /Скоро/);
 });
 
 test("estimates lesson time from text, examples, steps and required exercises", () => {
@@ -466,4 +521,22 @@ test("lists every course with drafts also without drafts once their lessons are 
     "ai-agents",
   ]);
   assert.deepEqual(ids(generateAssets()), ids(generateAssets({ includeDrafts: true })));
+});
+
+
+test("shares existing course and lesson IDs in both pilot tracks", () => {
+  const assets = generateAssets();
+  const { tracks } = parseAsset(assets, "content/courses.json");
+  const courseIds = ["csharp-basic", "csharp-intermediate"];
+  const expected = courseIds.flatMap((id) =>
+    parseAsset(assets, `content/courses/${id}.json`).modules.flatMap((module) =>
+      module.lessons.map((lesson) => lesson.id),
+    ),
+  );
+  for (const id of ["backend-dotnet", "unity-developer"]) {
+    const track = tracks.find((entry) => entry.id === id);
+    assert.deepEqual(track?.courseIds, courseIds);
+    assert.deepEqual(track?.lessonIds, [...new Set(expected)]);
+    assert.equal(track.lessonIds.filter((id) => id === "cs-lesson-001").length, 1);
+  }
 });

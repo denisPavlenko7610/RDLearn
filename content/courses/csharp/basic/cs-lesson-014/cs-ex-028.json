@@ -2,23 +2,24 @@
   "schemaVersion": 1,
   "id": "cs-ex-028",
   "locale": "ru",
-  "revision": 2,
+  "revision": 3,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Независимые экземпляры",
-  "statement": "Объяви класс Robot с публичным полем int Energy. Создай два отдельных экземпляра: установи первому заряд 10, второму — 20. Выведи значения в этом порядке, каждое с новой строки.",
-  "starterCode": "// Создай два отдельных экземпляра Robot.\n// Установи Energy: 10 первому и 20 второму; выведи оба значения.\n// Объяви класс Robot после исполняемых инструкций.",
+  "title": "Не ниже нуля",
+  "purpose": "Сохранить корректный заряд робота после работы.",
+  "statement": "Час работы стоит 10 единиц. Допиши Work, чтобы робот тратил заряд, но никогда не уходил ниже нуля.",
+  "starterCode": "Robot robot = new Robot();\nrobot.Energy = 50;\n\nrobot.Work(3);\nConsole.WriteLine(robot.Energy);\n\nrobot.Work(5);\nConsole.WriteLine(robot.Energy);\n\nclass Robot\n{\n    public int Energy;\n\n    public void Work(int hours)\n    {\n    }\n}",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "10\n20\n"
+      "expectedStdout": "20\n0\n"
     }
   ],
   "hints": [
-    "Создай два экземпляра вызовом new Robot().",
-    "Присвой каждому собственное значение через поле Energy.",
-    "Выведи сначала значение первого робота, затем второго."
+    "Метод видит поле Energy своего робота.",
+    "Сначала вычти расход, затем проверь, не ушёл ли заряд ниже нуля.",
+    "Вычти hours * 10, а если Energy < 0, присвой полю 0."
   ],
-  "solution": "var firstRobot = new Robot();\nvar secondRobot = new Robot();\nfirstRobot.Energy = 10;\nsecondRobot.Energy = 20;\nConsole.WriteLine(firstRobot.Energy);\nConsole.WriteLine(secondRobot.Energy);\n\nclass Robot\n{\n    public int Energy;\n}",
+  "solution": "Robot robot = new Robot();\nrobot.Energy = 50;\n\nrobot.Work(3);\nConsole.WriteLine(robot.Energy);\n\nrobot.Work(5);\nConsole.WriteLine(robot.Energy);\n\nclass Robot\n{\n    public int Energy;\n\n    public void Work(int hours)\n    {\n        Energy -= hours * 10;\n        if (Energy < 0)\n        {\n            Energy = 0;\n        }\n    }\n}",
   "difficulty": "medium"
 }

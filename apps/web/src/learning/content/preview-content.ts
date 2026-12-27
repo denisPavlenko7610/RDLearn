@@ -15,8 +15,7 @@ export interface PreviewExerciseLink {
     optional?: boolean;
 }
 
-/** Delta is a robot of the story and has no portrait. */
-export type StorySpeaker = Exclude<CompanionName, 'aravind'> | 'delta';
+export type StorySpeaker = Exclude<CompanionName, 'aravind'>;
 
 export interface StoryLine {
     speaker: StorySpeaker;
@@ -36,8 +35,17 @@ export interface ContentLink {
     href: string;
 }
 
+export interface PreviewModule extends AchievementModule {
+    title: string;
+    completion?: {story: string; skills: string[]};
+    nextModule: ContentLink & {kind: 'module' | 'course'};
+}
+
 export interface PreviewExercise extends PreviewExerciseLink {
     schemaVersion: 1;
+    kind?: 'ConsoleOutput' | 'VisualSimulation';
+    inputMode?: 'replay';
+    grid?: string[];
     courseId: string;
     lessonSlug: string;
     revision: number;
@@ -45,10 +53,11 @@ export interface PreviewExercise extends PreviewExerciseLink {
     purpose?: string;
     statement: string;
     starterCode: string;
-    tests: {id: string; expectedStdout: string; replace?: InputReplacement[]}[];
+    tests: {id: string; expectedStdout: string; replace?: InputReplacement[]; grid?: string[]}[];
     hints: string[];
     solution: string;
-    module: AchievementModule;
+    explanation?: string;
+    module: PreviewModule;
     lesson: {id: string; revision: number; exercises: AchievementModule['exercises']; after?: StoryLine};
     next?: ContentLink & {kind: 'exercise' | 'lesson' | 'course'};
 }
@@ -116,9 +125,17 @@ export interface CoursePackage extends CoursePreview {
     snippets: CodeSnippet[];
 }
 
+export interface TrackPreview {
+    id: string;
+    title: string;
+    courseIds: string[];
+    lessonIds: string[];
+}
+
 export interface CourseManifest {
     schemaVersion: 1;
     courses: CoursePreview[];
+    tracks?: TrackPreview[];
 }
 export interface PracticeManifest {
     schemaVersion: 1;

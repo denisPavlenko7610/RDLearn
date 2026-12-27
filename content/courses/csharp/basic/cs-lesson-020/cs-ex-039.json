@@ -2,23 +2,24 @@
   "schemaVersion": 1,
   "id": "cs-ex-039",
   "locale": "ru",
-  "revision": 2,
+  "revision": 3,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Инвентарь",
-  "statement": "Реализуй Inventory с целочисленным свойством Count и методом Add(int count). Метод должен увеличивать количество только при положительном count; ноль и отрицательные значения не должны менять состояние. После каждого вызова Add выведи Count отдельной строкой.",
-  "starterCode": "var inventory = new Inventory();\ninventory.Add(5);\nConsole.WriteLine(inventory.Count);\ninventory.Add(-2);\nConsole.WriteLine(inventory.Count);\ninventory.Add(0);\nConsole.WriteLine(inventory.Count);\ninventory.Add(3);\nConsole.WriteLine(inventory.Count);\n\nclass Inventory\n{\n    public int Count { get; private set; }\n\n    public void Add(int count)\n    {\n        // Увеличь Count только для положительного count.\n    }\n}",
+  "title": "Склад",
+  "purpose": "Сохранять корректные остатки при добавлении и выдаче деталей.",
+  "statement": "Собери склад. Add добавляет детали, Count отвечает, сколько их, Take забирает и возвращает true. Если деталей не хватает, Take возвращает false и ничего не меняет.",
+  "starterCode": "using System.Collections.Generic;\n\nWarehouse warehouse = new Warehouse();\nwarehouse.Add(\"bolt\", 5);\nwarehouse.Add(\"bolt\", 3);\n\nConsole.WriteLine(warehouse.Take(\"bolt\", 6));\nConsole.WriteLine(warehouse.Take(\"bolt\", 6));\nConsole.WriteLine(warehouse.Take(\"gear\", 1));\nConsole.WriteLine(warehouse.Count(\"bolt\"));\n\nclass Warehouse\n{\n    private Dictionary<string, int> stock = new Dictionary<string, int>();\n\n    public int Count(string part)\n    {\n        return 0;\n    }\n\n    public void Add(string part, int amount)\n    {\n    }\n\n    public bool Take(string part, int amount)\n    {\n        return false;\n    }\n}",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "5\n5\n5\n8\n"
+      "expectedStdout": "True\nFalse\nFalse\n2\n"
     }
   ],
   "hints": [
-    "Какое условие отличает добавляемое количество от нуля и отрицательных значений?",
-    "Изменение свойства разрешено внутри самого класса.",
-    "Проверь count > 0 и только тогда прибавляй его к Count."
+    "Count возвращает число деталей, а для неизвестного названия — 0.",
+    "Add запиши по ключу сумму прежнего остатка и amount.",
+    "Take сначала сравни остаток с amount; при нехватке верни false без изменений."
   ],
-  "solution": "var inventory = new Inventory();\ninventory.Add(5);\nConsole.WriteLine(inventory.Count);\ninventory.Add(-2);\nConsole.WriteLine(inventory.Count);\ninventory.Add(0);\nConsole.WriteLine(inventory.Count);\ninventory.Add(3);\nConsole.WriteLine(inventory.Count);\n\nclass Inventory\n{\n    public int Count { get; private set; }\n\n    public void Add(int count)\n    {\n        if (count > 0)\n        {\n            Count += count;\n        }\n    }\n}",
+  "solution": "using System.Collections.Generic;\n\nWarehouse warehouse = new Warehouse();\nwarehouse.Add(\"bolt\", 5);\nwarehouse.Add(\"bolt\", 3);\n\nConsole.WriteLine(warehouse.Take(\"bolt\", 6));\nConsole.WriteLine(warehouse.Take(\"bolt\", 6));\nConsole.WriteLine(warehouse.Take(\"gear\", 1));\nConsole.WriteLine(warehouse.Count(\"bolt\"));\n\nclass Warehouse\n{\n    private Dictionary<string, int> stock = new Dictionary<string, int>();\n\n    public int Count(string part)\n    {\n        if (stock.ContainsKey(part))\n        {\n            return stock[part];\n        }\n        return 0;\n    }\n\n    public void Add(string part, int amount)\n    {\n        stock[part] = Count(part) + amount;\n    }\n\n    public bool Take(string part, int amount)\n    {\n        if (Count(part) < amount)\n        {\n            return false;\n        }\n        stock[part] -= amount;\n        return true;\n    }\n}",
   "difficulty": "medium"
 }

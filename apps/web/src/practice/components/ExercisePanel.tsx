@@ -22,6 +22,7 @@ export interface ExercisePanelProps {
     savedCheck?: SavedCheck;
     solutionVisible: boolean;
     solutionProgressLoaded: boolean;
+    hintProgressLoaded: boolean;
     progressError: string | null;
     onRevealSolution: () => void;
     onHideSolution: () => void;
@@ -34,6 +35,7 @@ export function ExercisePanel({
     savedCheck,
     solutionVisible,
     solutionProgressLoaded,
+    hintProgressLoaded,
     progressError,
     onRevealSolution,
     onHideSolution,
@@ -85,7 +87,10 @@ export function ExercisePanel({
                 </ol>
                 <div className="task-help-actions">
                     {exercise.hints.length > 0 && (
-                        <Button disabled={shownHints >= exercise.hints.length} onClick={onShowHint}>
+                        <Button
+                            disabled={!hintProgressLoaded || shownHints >= exercise.hints.length}
+                            onClick={onShowHint}
+                        >
                             {shownHints < exercise.hints.length
                                 ? messages.practice.nextHint(shownHints + 1, exercise.hints.length)
                                 : messages.practice.noMoreHints}

@@ -2,23 +2,24 @@
   "schemaVersion": 1,
   "id": "cs-ex-026",
   "locale": "ru",
-  "revision": 2,
+  "revision": 3,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Подсчёт частот сигналов",
-  "statement": "Для массива signals подсчитай, сколько раз встречается каждый сигнал, используя Dictionary<string, int>. Выведи количество A, B и C именно в этом порядке; если сигнал не встретился, выведи 0. Не обращайся к отсутствующему ключу через индексатор.",
-  "starterCode": "string[] signals = { \"A\", \"B\", \"A\" };\n// Подсчитай частоты и выведи количество A, B и C; для отсутствующего сигнала выведи 0.",
+  "title": "Самый частый сигнал",
+  "purpose": "Найти наиболее частое сообщение среди сигналов за смену.",
+  "statement": "Антенна записала сигналы за ночь. Посчитай, сколько раз пришёл каждый, и выведи самый частый сигнал и его количество через двоеточие.",
+  "starterCode": "using System.Collections.Generic;\n\nstring[] signals = { \"PING\", \"SOS\", \"ACK\", \"SOS\", \"PING\", \"SOS\" };\nDictionary<string, int> counts = new Dictionary<string, int>();\n\n// Заполни counts, затем найди сигнал с наибольшим количеством",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "2\n1\n0\n"
+      "expectedStdout": "SOS: 3\n"
     }
   ],
   "hints": [
-    "Создай пустой словарь и обойди массив signals через foreach.",
-    "Для каждого сигнала получи текущую частоту через TryGetValue, затем запиши обратно значение на единицу больше.",
-    "Для вывода A, B и C тоже используй TryGetValue: у сигнала C частота будет 0."
+    "Задача из двух частей: сначала посчитай сигналы, потом выбери самый частый.",
+    "При первой встрече положи в словарь 0, затем в любом случае прибавь 1.",
+    "Найди максимум так же, как самый тёплый день в уроке про массивы."
   ],
-  "solution": "string[] signals = { \"A\", \"B\", \"A\" };\nvar counts = new System.Collections.Generic.Dictionary<string, int>();\nforeach (string signal in signals)\n{\n    counts.TryGetValue(signal, out int currentCount);\n    counts[signal] = currentCount + 1;\n}\nConsole.WriteLine(counts.TryGetValue(\"A\", out int aCount) ? aCount : 0);\nConsole.WriteLine(counts.TryGetValue(\"B\", out int bCount) ? bCount : 0);\nConsole.WriteLine(counts.TryGetValue(\"C\", out int cCount) ? cCount : 0);",
+  "solution": "using System.Collections.Generic;\n\nstring[] signals = { \"PING\", \"SOS\", \"ACK\", \"SOS\", \"PING\", \"SOS\" };\nDictionary<string, int> counts = new Dictionary<string, int>();\n\nforeach (string signal in signals)\n{\n    if (!counts.ContainsKey(signal))\n    {\n        counts[signal] = 0;\n    }\n    counts[signal]++;\n}\n\nstring top = signals[0];\n\nforeach (string signal in counts.Keys)\n{\n    if (counts[signal] > counts[top])\n    {\n        top = signal;\n    }\n}\n\nConsole.WriteLine($\"{top}: {counts[top]}\");",
   "difficulty": "medium"
 }

@@ -1,6 +1,6 @@
 # CF-203 — C# эталоны в браузерном WASM runner
 
-Проверено: 2026-12-25T20:52:12.149Z. Microsoft Edge headless загрузил production preview runner; задания отправлены в собранный runtime Worker через контракт Check. stdout сравнивался с эталоном CF-202 (.NET 10); нормализованы только CRLF/LF.
+Проверено: 2026-12-26T18:21:21.976Z. Microsoft Edge headless загрузил production preview runner; задания отправлены в собранный runtime Worker через контракт Check. stdout сравнивался с эталоном CF-202 (.NET 10); нормализованы только CRLF/LF.
 
 | ID | Результат | Статус runner | Ожидалось | Получено |
 |---|---|---|---|---|
@@ -24,26 +24,31 @@
 | cs-ex-018 | PASS | passed | `10\n` | `10\n` |
 | cs-ex-019 | PASS | passed | `145\n4\n` | `145\n4\n` |
 | cs-ex-020 | PASS | passed | `Day 4: -3\n` | `Day 4: -3\n` |
-| cs-ex-021 | PASS | passed | `42\n0\n7\n` | `42\n0\n7\n` |
-| cs-ex-022 | PASS | passed | `0\n0\n40\n100\n100\n` | `0\n0\n40\n100\n100\n` |
-| cs-ex-023 | PASS | passed | `2\nBolt\nGear\n` | `2\nBolt\nGear\n` |
-| cs-ex-024 | PASS | passed | `2\n4\n7\n0\n` | `2\n4\n7\n0\n` |
-| cs-ex-025 | PASS | passed | `4\n0\n` | `4\n0\n` |
-| cs-ex-026 | PASS | passed | `2\n1\n0\n` | `2\n1\n0\n` |
-| cs-ex-027 | PASS | passed | `30\n` | `30\n` |
-| cs-ex-028 | PASS | passed | `10\n20\n` | `10\n20\n` |
-| cs-ex-029 | PASS | passed | `25\n` | `25\n` |
-| cs-ex-030 | PASS | passed | `0\n100\n` | `0\n100\n` |
-| cs-ex-031 | PASS | passed | `60\n` | `60\n` |
-| cs-ex-032 | PASS | passed | `100\n` | `100\n` |
-| cs-ex-033 | PASS | passed | `12\n` | `12\n` |
-| cs-ex-034 | PASS | passed | `3\n8\n` | `3\n8\n` |
-| cs-ex-035 | PASS | passed | `42\nINVALID\nINVALID\n` | `42\nINVALID\nINVALID\n` |
-| cs-ex-036 | PASS | passed | `INVALID\n` | `INVALID\n` |
-| cs-ex-037 | PASS | passed | `3\n5\n` | `3\n5\n` |
-| cs-ex-038 | PASS | passed | `M1\nM2\n` | `M1\nM2\n` |
-| cs-ex-039 | PASS | passed | `5\n5\n5\n8\n` | `5\n5\n5\n8\n` |
-| cs-ex-040 | PASS | passed | `Energy: 75\n` | `Energy: 75\n` |
+| cs-ex-021 | PASS | passed | `70\n35\n45\n` | `70\n35\n45\n` |
+| cs-ex-022 | PASS | passed | `90\n100\n0\n` | `90\n100\n0\n` |
+| cs-ex-023 | PASS | passed | `3\nB2\nC3\nD4\n` | `3\nB2\nC3\nD4\n` |
+| cs-ex-024 | PASS | passed | `3\n80\n60\n95\n` | `3\n80\n60\n95\n` |
+| cs-ex-025 | PASS | passed | `35\n0\n` | `35\n0\n` |
+| cs-ex-026 | PASS | passed | `SOS: 3\n` | `SOS: 3\n` |
+| cs-ex-027 | PASS | passed | `A7 has 80\nB2 has 35\n` | `A7 has 80\nB2 has 35\n` |
+| cs-ex-028 | PASS | passed | `20\n0\n` | `20\n0\n` |
+| cs-ex-029 | PASS | passed | `3\n` | `3\n` |
+| cs-ex-030 | PASS | passed | `100\n0\n60\n` | `100\n0\n60\n` |
+| cs-ex-031 | PASS | passed | `A7: 80\n` | `A7: 80\n` |
+| cs-ex-032 | PASS | passed | `A7: 40\nB2: 100\n` | `A7: 40\nB2: 100\n` |
+| cs-ex-033 | PASS | passed | `21 C\n45 %\n` | `21 C\n45 %\n` |
+| cs-ex-034 | PASS | passed | `50\n` | `50\n` |
+| cs-ex-035 | PASS | passed | `Sum: 75\nDamaged: 1\n` | `Sum: 75\nDamaged: 1\n` |
+| cs-ex-036 | PASS | passed | `10\nBlock 2 is damaged\n30\n` | `10\nBlock 2 is damaged\n30\n` |
+| cs-ex-037 | PASS | passed | `60\n80\n95\n` | `60\n80\n95\n` |
+| cs-ex-038 | PASS | passed | `ANTENNA\nBOLT\nGEAR\n` | `ANTENNA\nBOLT\nGEAR\n` |
+| cs-ex-039 | PASS | passed | `True\nFalse\nFalse\n2\n` | `True\nFalse\nFalse\n2\n` |
+| cs-ex-040 | PASS | passed | `True\nFalse\nTrue\nFalse\nEnergy: 10\nBolts: 2\n` | `True\nFalse\nTrue\nFalse\nEnergy: 10\nBolts: 2\n` |
+| cs-ex-041 | PASS | passed | `OK\nOK\nNO\nbolt: 3\n` | `OK\nOK\nNO\nbolt: 3\n` |
+| cs-ex-042 | PASS | passed | `OK\nBAD AMOUNT\nBAD COMMAND\nBAD AMOUNT\nBAD COMMAND\nOK\nbolt: 3\n` | `OK\nBAD AMOUNT\nBAD COMMAND\nBAD AMOUNT\nBAD COMMAND\nOK\nbolt: 3\n` |
+| cs-ex-043 | PASS | passed | `LOW STOCK\ngear: 4\nwire: 2\n` | `LOW STOCK\ngear: 4\nwire: 2\n` |
+| cs-ex-044 | PASS | passed | `RIGHT\nRIGHT\nRIGHT\nRIGHT\nRIGHT\nTAKE\n` | `RIGHT\nRIGHT\nRIGHT\nRIGHT\nRIGHT\nTAKE\n` |
+| cs-ex-045 | PASS | passed | `Настраиваем сигнал Дельты. Частота от 1 до 10.\nПриёмник готов к поиску.\n` | `Настраиваем сигнал Дельты. Частота от 1 до 10.\nПриёмник готов к поиску.\n` |
 | int-ex-001 | PASS | passed | `4\n100\n` | `4\n100\n` |
 | int-ex-002 | PASS | passed | `30\n45\n` | `30\n45\n` |
 | int-ex-003 | PASS | passed | `20\n` | `20\n` |
@@ -55,6 +60,6 @@
 | int-ex-009 | PASS | passed | `30\n40\n` | `30\n40\n` |
 | int-ex-010 | PASS | passed | `100\n75\n` | `100\n75\n` |
 
-Итог: **50/50**.
+Итог: **55/55**.
 
 Повторить: `npm run content:verify-wasm` (нужны отчёт CF-202 и браузер: Microsoft Edge на Windows, Chromium из Playwright на других системах).

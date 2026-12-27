@@ -4,13 +4,16 @@ import type {CompanionMood, CompanionName} from '../../learning/story/companion-
 import {readStoryEnabled} from '../../learning/story/story-mode';
 import {useLook} from '../../appearance/use-look';
 
-const portraits = import.meta.glob<string>('../../assets/characters/*/*-*.webp', {
+const portraits = import.meta.glob<string>('../../assets/characters/*/*-*.{webp,svg}', {
     eager: true,
     import: 'default',
     query: '?url',
 });
 
 function getPortrait(name: CompanionName, mood: CompanionMood) {
+    if (name === 'delta') {
+        return {src: portraits[`../../assets/characters/delta/delta-${mood}.svg`], width: 128, height: 128};
+    }
     return {src: portraits[`../../assets/characters/${name}/${name}-${mood}.webp`], width: 360, height: 360};
 }
 

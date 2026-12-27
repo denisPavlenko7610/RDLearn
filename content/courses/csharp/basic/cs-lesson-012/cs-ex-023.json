@@ -2,23 +2,24 @@
   "schemaVersion": 1,
   "id": "cs-ex-023",
   "locale": "ru",
-  "revision": 2,
+  "revision": 3,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Добавление и удаление деталей",
-  "statement": "Создай List<string> parts, добавь в указанном порядке Gear, Bolt и Gear, затем удали один элемент Gear методом Remove. Выведи Count, а после него оставшиеся детали по одной на строку. Не подменяй работу со списком готовыми ответами.",
-  "starterCode": "var parts = new System.Collections.Generic.List<string>();\n// Добавь детали, удали один Gear и выведи количество и оставшиеся детали.\nConsole.WriteLine(parts.Count);\nforeach (string part in parts) Console.WriteLine(part);",
+  "title": "Очередь ремонта",
+  "purpose": "Изменить очередь и сохранить правильный порядок ожидания.",
+  "statement": "Рен починил A7, и робот уехал. Следом приехал D4. Обнови очередь, выведи её длину и всех, кто ждёт, по одному на строке.",
+  "starterCode": "using System.Collections.Generic;\n\nList<string> queue = new List<string> { \"A7\", \"B2\", \"C3\" };\n\n// Обнови очередь и выведи её",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "2\nBolt\nGear\n"
+      "expectedStdout": "3\nB2\nC3\nD4\n"
     }
   ],
   "hints": [
-    "Метод Add добавляет элемент в конец списка; выполни его для каждой детали в нужном порядке.",
-    "Вызови Remove(\"Gear\") один раз: при совпадающих значениях удаляется первое.",
-    "Сначала выведи Count, затем пройди по оставшимся элементам через foreach."
+    "Какой метод убирает, а какой добавляет?",
+    "Длина списка — queue.Count, без скобок.",
+    "Сначала Remove и Add, потом Count и foreach."
   ],
-  "solution": "var parts = new System.Collections.Generic.List<string>();\nparts.Add(\"Gear\");\nparts.Add(\"Bolt\");\nparts.Add(\"Gear\");\nparts.Remove(\"Gear\");\nConsole.WriteLine(parts.Count);\nforeach (string part in parts)\n{\n    Console.WriteLine(part);\n}",
-  "difficulty": "medium"
+  "solution": "using System.Collections.Generic;\n\nList<string> queue = new List<string> { \"A7\", \"B2\", \"C3\" };\nqueue.Remove(\"A7\");\nqueue.Add(\"D4\");\n\nConsole.WriteLine(queue.Count);\n\nforeach (string robot in queue)\n{\n    Console.WriteLine(robot);\n}",
+  "difficulty": "easy"
 }

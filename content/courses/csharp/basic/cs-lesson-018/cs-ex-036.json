@@ -2,23 +2,24 @@
   "schemaVersion": 1,
   "id": "cs-ex-036",
   "locale": "ru",
-  "revision": 2,
+  "revision": 3,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Обработка ошибки формата",
-  "statement": "Вызови int.Parse для строки \"bad\" внутри try. Перехвати именно FormatException и выведи INVALID. Не добавляй вывод при успешном разборе и не скрывай другие типы исключений.",
-  "starterCode": "string input = \"bad\";\n// Вызови int.Parse(input) внутри try.\n// Перехвати FormatException и выведи INVALID.",
+  "title": "Битый блок",
+  "purpose": "Продолжить чтение следующих блоков после одной ошибки.",
+  "statement": "Метод ReadBlock менять нельзя: он принадлежит спутнику. Второй блок повреждён, и чтение обрывается. Сделай так, чтобы вместо него выводилось сообщение ошибки, а третий блок всё равно прочитался.",
+  "starterCode": "for (int number = 1; number <= 3; number++)\n{\n    Console.WriteLine(ReadBlock(number));\n}\n\nint ReadBlock(int number)\n{\n    if (number == 2)\n    {\n        throw new InvalidOperationException(\"Block 2 is damaged\");\n    }\n    return number * 10;\n}",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "INVALID\n"
+      "expectedStdout": "10\nBlock 2 is damaged\n30\n"
     }
   ],
   "hints": [
-    "Помести вызов int.Parse в блок, который может перехватить ошибку.",
-    "Перехвати только исключение формата, которое возникает для строки bad.",
-    "В блоке catch (FormatException) выведи INVALID."
+    "Что должно повторяться после ошибки: весь цикл или один шаг?",
+    "Поставь try внутри цикла.",
+    "Перехвати InvalidOperationException в переменную error и выведи error.Message."
   ],
-  "solution": "string input = \"bad\";\n\ntry\n{\n    Console.WriteLine(int.Parse(input));\n}\ncatch (FormatException)\n{\n    Console.WriteLine(\"INVALID\");\n}",
+  "solution": "for (int number = 1; number <= 3; number++)\n{\n    try\n    {\n        Console.WriteLine(ReadBlock(number));\n    }\n    catch (InvalidOperationException error)\n    {\n        Console.WriteLine(error.Message);\n    }\n}\n\nint ReadBlock(int number)\n{\n    if (number == 2)\n    {\n        throw new InvalidOperationException(\"Block 2 is damaged\");\n    }\n    return number * 10;\n}",
   "difficulty": "medium"
 }

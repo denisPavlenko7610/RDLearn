@@ -5,6 +5,7 @@ import { courseDirectories } from "./courses.ts";
 import { estimateLessonMinutes } from "./lesson-minutes.ts";
 import { readSnippets } from "./snippets.ts";
 
+const tracksRoot = new URL("../../content/tracks/", import.meta.url);
 const articlesRoot = new URL("../../content/articles/", import.meta.url);
 
 export interface GenerateOptions {
@@ -18,6 +19,7 @@ interface CourseModule {
   id: string;
   title: string;
   description: string;
+  completion?: { story: string; skills: string[] };
   lessonIds: string[];
 }
 
@@ -41,7 +43,7 @@ function readLesson(courseRoot: URL, module: CourseModule, lessonId: string, cou
     if (
       exercise.id !== id ||
       !["csharp", "python"].includes(exercise.language) ||
-      exercise.kind !== "ConsoleOutput" ||
+      !["ConsoleOutput", "VisualSimulation"].includes(exercise.kind) ||
       !exercise.tests.length
     ) {
       throw new Error("Unsupported lesson exercise: " + id);
@@ -50,6 +52,20 @@ function readLesson(courseRoot: URL, module: CourseModule, lessonId: string, cou
   });
   const markdown = readFileSync(new URL(lesson.body, root), "utf8");
   return { module, lesson, exercises, markdown };
+}
+
+interface TrackManifest {
+  id: string;
+  title: string;
+  courseIds: string[];
+}
+
+function readTracks(): TrackManifest[] {
+  return readdirSync(tracksRoot, { withFileTypes: true })
+    .filter((entry) => entry.isFile() && entry.name.endsWith(".json"))
+    .map(({ name }) => name)
+    .sort()
+    .map((name) => JSON.parse(readFileSync(new URL(name, tracksRoot), "utf8")));
 }
 
 interface ArticleManifest {
@@ -88,6 +104,7 @@ export function generateAssets({
     : [];
   const assets = new Map<string, string>();
   const courseSummaries: Record<string, unknown>[] = [];
+  const visibleLessonsByCourse = new Map<string, string[]>();
   const searchItems: Record<string, unknown>[] = [];
   const exerciseLinks: ReturnType<typeof exerciseLink>[] = [];
 
@@ -96,7 +113,8 @@ export function generateAssets({
     const course = JSON.parse(
       readFileSync(new URL("course.json", courseRoot), "utf8"),
     );
-    const entries = (course.modules as CourseModule[])
+    const courseModules = course.modules as CourseModule[];
+    const entries = courseModules
       .flatMap((module) =>
         module.lessonIds.map((id) => readLesson(courseRoot, module, id, course.id)),
       )
@@ -168,9 +186,39 @@ export function generateAssets({
         .flatMap((entry) =>
           entry.exercises.map(({ id, revision }) => ({ id, revision })),
         );
+      const moduleIndex = courseModules.findIndex(
+        (candidate) => candidate.id === module.id,
+      );
+      const nextModuleEntry = courseModules
+        .slice(moduleIndex + 1)
+        .map((nextModule) =>
+          entries.find((entry) => entry.module.id === nextModule.id),
+        )
+        .find((entry) => entry !== undefined);
+      const nextModule = nextModuleEntry
+        ? {
+            kind: "module",
+            title: nextModuleEntry.module.title,
+            href: `/learn/${course.id}/${nextModuleEntry.lesson.slug}`,
+          }
+        : {
+            kind: "course",
+            title: course.title,
+            href: `/learn/${course.id}`,
+          };
       exercises.forEach((exercise, exerciseIndex) => {
-        const { purpose, statement, starterCode, tests, hints, solution } =
-          exercise;
+        const {
+          kind,
+          inputMode,
+          grid,
+          purpose,
+          statement,
+          starterCode,
+          tests,
+          hints,
+          solution,
+          explanation,
+        } = exercise;
         const following = exercises[exerciseIndex + 1];
         const next = following
           ? {
@@ -190,16 +238,26 @@ export function generateAssets({
           JSON.stringify({
             schemaVersion: 1,
             ...exerciseLink(exercise),
+            kind,
+            inputMode,
+            grid,
             purpose,
             statement,
             starterCode,
             tests,
             hints,
             solution,
+            explanation,
             courseId: course.id,
             lessonSlug: lesson.slug,
             next,
-            module: { id: module.id, exercises: moduleExercises },
+            module: {
+              id: module.id,
+              title: module.title,
+              completion: module.completion,
+              nextModule,
+              exercises: moduleExercises,
+            },
             lesson: {
               id: lesson.id,
               revision: lesson.revision,
@@ -243,7 +301,8 @@ export function generateAssets({
       };
     });
     // Blocks of unpublished lessons stay out; `check` is only for the content tools.
-    const publishedLessonIds = entries.map(({ lesson }) => lesson.id);
+    const publishedLessonIds = entries.map(({ lesson }) => lesson.id as string);
+    visibleLessonsByCourse.set(course.id, publishedLessonIds);
     const snippets = (existsSync(new URL("snippets.json", courseRoot)) ? readSnippets(courseRoot) : [])
       .filter(({ lessonId }) => publishedLessonIds.includes(lessonId))
       .map(({ id, title, lessonId, code }) => ({ id, title, lessonId, code }));
@@ -265,9 +324,15 @@ export function generateAssets({
   if (courseSummaries.length === 0) {
     throw new Error("No course has lessons ready for publication.");
   }
+  const tracks = readTracks().flatMap(({ id, title, courseIds }) => {
+    const visibleCourseIds = courseIds.filter((courseId) => visibleLessonsByCourse.has(courseId));
+    if (visibleCourseIds.length === 0) return [];
+    const lessonIds = [...new Set(visibleCourseIds.flatMap((courseId) => visibleLessonsByCourse.get(courseId) ?? []))];
+    return [{ id, title, courseIds: visibleCourseIds, lessonIds }];
+  });
   assets.set(
     "content/courses.json",
-    JSON.stringify({ schemaVersion: 1, courses: courseSummaries }),
+    JSON.stringify({ schemaVersion: 1, courses: courseSummaries, tracks }),
   );
   assets.set(
     "content/exercises.json",

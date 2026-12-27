@@ -2,23 +2,24 @@
   "schemaVersion": 1,
   "id": "cs-ex-033",
   "locale": "ru",
-  "revision": 2,
+  "revision": 3,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Один датчик",
-  "statement": "Объяви интерфейс ISensor с методом int Read(). Реализуй его в классе Sensor: метод должен возвращать 12. Создай датчик через переменную типа ISensor и выведи показание. Вводных данных нет; выведи только число.",
-  "starterCode": "// Объяви ISensor с методом int Read().\n// Реализуй контракт в Sensor, создай датчик и выведи показание.\n// Объяви типы после исполняемых инструкций.",
+  "title": "Новый датчик",
+  "purpose": "Добавить датчик, не меняя существующий цикл обработки показаний.",
+  "statement": "На станцию привезли датчик влажности. Опиши класс Hygrometer, который отвечает 45 %. Цикл и интерфейс не меняй.",
+  "starterCode": "ISensor[] sensors = { new Thermometer(), new Hygrometer() };\n\nforeach (ISensor sensor in sensors)\n{\n    Console.WriteLine(sensor.Read());\n}\n\ninterface ISensor\n{\n    string Read();\n}\n\nclass Thermometer : ISensor\n{\n    public string Read()\n    {\n        return \"21 C\";\n    }\n}",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "12\n"
+      "expectedStdout": "21 C\n45 %\n"
     }
   ],
   "hints": [
-    "Объяви в интерфейсе сигнатуру int Read().",
-    "Укажи : ISensor у класса и реализуй публичный метод Read().",
-    "Создай Sensor через переменную ISensor и выведи результат Read()."
+    "Посмотри, как устроен Thermometer.",
+    "После имени класса укажи : ISensor.",
+    "Метод public string Read() должен вернуть строку \"45 %\"."
   ],
-  "solution": "ISensor sensor = new Sensor();\nConsole.WriteLine(sensor.Read());\n\ninterface ISensor\n{\n    int Read();\n}\n\nclass Sensor : ISensor\n{\n    public int Read() => 12;\n}",
-  "difficulty": "medium"
+  "solution": "ISensor[] sensors = { new Thermometer(), new Hygrometer() };\n\nforeach (ISensor sensor in sensors)\n{\n    Console.WriteLine(sensor.Read());\n}\n\ninterface ISensor\n{\n    string Read();\n}\n\nclass Thermometer : ISensor\n{\n    public string Read()\n    {\n        return \"21 C\";\n    }\n}\n\nclass Hygrometer : ISensor\n{\n    public string Read()\n    {\n        return \"45 %\";\n    }\n}",
+  "difficulty": "easy"
 }

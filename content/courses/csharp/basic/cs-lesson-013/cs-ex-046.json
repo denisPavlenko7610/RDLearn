@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "id": "cs-ex-046",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "VisualSimulation",
+  "grid": [
+    "R....*",
+    "######",
+    "######",
+    "######",
+    "######",
+    "######"
+  ],
+  "title": "Маршрут Дельты",
+  "purpose": "Один метод поможет Дельте найти деталь на трёх разных картах.",
+  "statement": "Дельта ищет деталь на складе. Допиши `NextStep`. Метод получает три символа: текущую клетку, клетку справа и клетку снизу. `*` — деталь, `#` — стена или край карты, `.` — проход, `R` — старт.\n\n- Если стоишь на детали, верни `TAKE`.\n- Если справа проход или деталь, верни `RIGHT`.\n- Если справа стена, а снизу проход или деталь, верни `DOWN`.\n- Если оба пути закрыты, верни `STOP`.\n\nГотовый цикл вызывает метод, передвигает Дельту и печатает команды. Запусти код, чтобы увидеть прямой маршрут, затем проверь решение. Проверка заменит строку `map` и прогонит тот же метод на повороте и у стены.",
+  "starterCode": "string[] map = \"R....*|######|######|######|######|######\".Split('|');\nint row = 0;\nint column = 0;\n\nwhile (true)\n{\n    string step = NextStep(map[row][column], CellAt(row, column + 1), CellAt(row + 1, column));\n    if (step == \"STOP\")\n    {\n        break;\n    }\n\n    if (step == \"TAKE\")\n    {\n        Console.WriteLine(step);\n        break;\n    }\n\n    if (step == \"RIGHT\" && CellAt(row, column + 1) != '#')\n    {\n        column++;\n    }\n    else if (step == \"DOWN\" && CellAt(row + 1, column) != '#')\n    {\n        row++;\n    }\n    else\n    {\n        Console.WriteLine(step);\n        break;\n    }\n\n    Console.WriteLine(step);\n}\n\nchar CellAt(int r, int c)\n{\n    if (r >= map.Length || c >= map[r].Length)\n    {\n        return '#';\n    }\n\n    return map[r][c];\n}\n\nstring NextStep(char current, char right, char below)\n{\n    // Выбери команду по трём клеткам.\n    return \"STOP\";\n}\n",
+  "tests": [
+    {
+      "id": "straight",
+      "expectedStdout": "RIGHT\nRIGHT\nRIGHT\nRIGHT\nRIGHT\nTAKE\n"
+    },
+    {
+      "id": "turn",
+      "grid": [
+        "R..###",
+        "##.###",
+        "##*###",
+        "######",
+        "######",
+        "######"
+      ],
+      "replace": [
+        {
+          "from": "string[] map = \"R....*|######|######|######|######|######\".Split('|');",
+          "to": "string[] map = \"R..###|##.###|##*###|######|######|######\".Split('|');"
+        }
+      ],
+      "expectedStdout": "RIGHT\nRIGHT\nDOWN\nDOWN\nTAKE\n"
+    },
+    {
+      "id": "wall",
+      "grid": [
+        "R.#.##",
+        "#.####",
+        "#...*#",
+        "######",
+        "######",
+        "######"
+      ],
+      "replace": [
+        {
+          "from": "string[] map = \"R....*|######|######|######|######|######\".Split('|');",
+          "to": "string[] map = \"R.#.##|#.####|#...*#|######|######|######\".Split('|');"
+        }
+      ],
+      "expectedStdout": "RIGHT\nDOWN\nDOWN\nRIGHT\nRIGHT\nRIGHT\nTAKE\n"
+    }
+  ],
+  "hints": [
+    "Проверь текущую клетку первой. Если под Дельтой деталь, двигаться уже не нужно.",
+    "Если справа символ отличается от `#`, можно вернуть `RIGHT`. Проверка клетки снизу идёт после этого условия.",
+    "Когда обе соседние клетки закрыты, верни `STOP`. На трёх картах из задания Дельта доходит до детали."
+  ],
+  "solution": "string[] map = \"R....*|######|######|######|######|######\".Split('|');\nint row = 0;\nint column = 0;\n\nwhile (true)\n{\n    string step = NextStep(map[row][column], CellAt(row, column + 1), CellAt(row + 1, column));\n    if (step == \"STOP\")\n    {\n        break;\n    }\n\n    if (step == \"TAKE\")\n    {\n        Console.WriteLine(step);\n        break;\n    }\n\n    if (step == \"RIGHT\" && CellAt(row, column + 1) != '#')\n    {\n        column++;\n    }\n    else if (step == \"DOWN\" && CellAt(row + 1, column) != '#')\n    {\n        row++;\n    }\n    else\n    {\n        Console.WriteLine(step);\n        break;\n    }\n\n    Console.WriteLine(step);\n}\n\nchar CellAt(int r, int c)\n{\n    if (r >= map.Length || c >= map[r].Length)\n    {\n        return '#';\n    }\n\n    return map[r][c];\n}\n\nstring NextStep(char current, char right, char below)\n{\n    if (current == '*')\n    {\n        return \"TAKE\";\n    }\n\n    if (right != '#')\n    {\n        return \"RIGHT\";\n    }\n\n    if (below != '#')\n    {\n        return \"DOWN\";\n    }\n\n    return \"STOP\";\n}\n",
+  "difficulty": "medium"
+}

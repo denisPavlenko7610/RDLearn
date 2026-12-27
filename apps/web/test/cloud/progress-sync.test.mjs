@@ -2,7 +2,11 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import 'fake-indexeddb/auto';
 import {CloudError, cloudSchemaVersion} from '../../src/infrastructure/cloud/progress-cloud.ts';
-import {decodeSnapshot, encodeSnapshot, serializeCloudRecords} from '../../src/infrastructure/cloud/progress-snapshot.ts';
+import {
+    decodeSnapshot,
+    encodeSnapshot,
+    serializeCloudRecords,
+} from '../../src/infrastructure/cloud/progress-snapshot.ts';
 import {belongsToAnotherAccount, syncProgress} from '../../src/infrastructure/cloud/progress-sync.ts';
 import {ProgressDatabase} from '../../src/infrastructure/progress/database.ts';
 import {LessonPlaceRepository} from '../../src/infrastructure/progress/lesson-place-repository.ts';
@@ -78,13 +82,16 @@ test('two devices end up with the same progress and no double XP', async context
     await complete(phone, 'exercise-1', 200);
     await complete(laptop, 'exercise-1', 100);
     await complete(laptop, 'exercise-2');
+    await phone.exerciseProgress.update('exercise-1', {hintsViewed: 2});
+    await laptop.exerciseProgress.update('exercise-1', {hintsViewed: 1});
 
     await syncProgress(phone, cloud, 'alice');
-    assert.deepEqual(await syncProgress(laptop, cloud, 'alice'), {localChanged: false});
+    assert.deepEqual(await syncProgress(laptop, cloud, 'alice'), {localChanged: true});
     assert.deepEqual(await syncProgress(phone, cloud, 'alice'), {localChanged: true});
 
     for (const device of [phone, laptop]) {
         assert.deepEqual((await completedIds(device)).sort(), ['exercise-1', 'exercise-2']);
+        assert.equal((await device.exerciseProgress.get('exercise-1')).hintsViewed, 2);
         const events = await device.achievementEvents.toArray();
         assert.equal(
             events.reduce((total, event) => total + event.xp, 0),

@@ -1,6 +1,6 @@
 # CF-202 — .NET эталонные решения
 
-Проверено: 2026-12-25T21:06:16.217Z. Цель: .NET 10, отдельный временный console-проект для каждого упражнения. Сравнение stdout точное, с нормализацией только CRLF/LF.
+Проверено: 2026-12-26T18:33:15.974Z. Цель: .NET 10, отдельный временный console-проект для каждого упражнения. Сравнение stdout точное, с нормализацией только CRLF/LF.
 
 | ID | Результат | Ожидаемый stdout |
 |---|---|---|
@@ -24,26 +24,34 @@
 | cs-ex-018 | PASS | `10\n` |
 | cs-ex-019 | PASS | `145\n4\n` |
 | cs-ex-020 | PASS | `Day 4: -3\n` |
-| cs-ex-021 | PASS | `42\n0\n7\n` |
-| cs-ex-022 | PASS | `0\n0\n40\n100\n100\n` |
-| cs-ex-023 | PASS | `2\nBolt\nGear\n` |
-| cs-ex-024 | PASS | `2\n4\n7\n0\n` |
-| cs-ex-025 | PASS | `4\n0\n` |
-| cs-ex-026 | PASS | `2\n1\n0\n` |
-| cs-ex-027 | PASS | `30\n` |
-| cs-ex-028 | PASS | `10\n20\n` |
-| cs-ex-029 | PASS | `25\n` |
-| cs-ex-030 | PASS | `0\n100\n` |
-| cs-ex-031 | PASS | `60\n` |
-| cs-ex-032 | PASS | `100\n` |
-| cs-ex-033 | PASS | `12\n` |
-| cs-ex-034 | PASS | `3\n8\n` |
-| cs-ex-035 | PASS | `42\nINVALID\nINVALID\n` |
-| cs-ex-036 | PASS | `INVALID\n` |
-| cs-ex-037 | PASS | `3\n5\n` |
-| cs-ex-038 | PASS | `M1\nM2\n` |
-| cs-ex-039 | PASS | `5\n5\n5\n8\n` |
-| cs-ex-040 | PASS | `Energy: 75\n` |
+| cs-ex-021 | PASS | `70\n35\n45\n` |
+| cs-ex-022 | PASS | `90\n100\n0\n` |
+| cs-ex-023 | PASS | `3\nB2\nC3\nD4\n` |
+| cs-ex-024 | PASS | `3\n80\n60\n95\n` |
+| cs-ex-025 | PASS | `35\n0\n` |
+| cs-ex-026 | PASS | `SOS: 3\n` |
+| cs-ex-027 | PASS | `A7 has 80\nB2 has 35\n` |
+| cs-ex-028 | PASS | `20\n0\n` |
+| cs-ex-029 | PASS | `3\n` |
+| cs-ex-030 | PASS | `100\n0\n60\n` |
+| cs-ex-031 | PASS | `A7: 80\n` |
+| cs-ex-032 | PASS | `A7: 40\nB2: 100\n` |
+| cs-ex-033 | PASS | `21 C\n45 %\n` |
+| cs-ex-034 | PASS | `50\n` |
+| cs-ex-035 | PASS | `Sum: 75\nDamaged: 1\n` |
+| cs-ex-036 | PASS | `10\nBlock 2 is damaged\n30\n` |
+| cs-ex-037 | PASS | `60\n80\n95\n` |
+| cs-ex-038 | PASS | `ANTENNA\nBOLT\nGEAR\n` |
+| cs-ex-039 | PASS | `True\nFalse\nFalse\n2\n` |
+| cs-ex-040 | PASS | `True\nFalse\nTrue\nFalse\nEnergy: 10\nBolts: 2\n` |
+| cs-ex-041 | PASS | `OK\nOK\nNO\nbolt: 3\n` |
+| cs-ex-042 | PASS | `OK\nBAD AMOUNT\nBAD COMMAND\nBAD AMOUNT\nBAD COMMAND\nOK\nbolt: 3\n` |
+| cs-ex-043 | PASS | `LOW STOCK\ngear: 4\nwire: 2\n` |
+| cs-ex-044 | PASS | `RIGHT\nRIGHT\nRIGHT\nRIGHT\nRIGHT\nTAKE\n` |
+| cs-ex-045 | PASS | `Настраиваем сигнал Дельты. Частота от 1 до 10.\nПриёмник готов к поиску.\n` |
+| cs-ex-046 | PASS | `RIGHT\nRIGHT\nRIGHT\nRIGHT\nRIGHT\nTAKE\n` |
+| cs-ex-046/turn | PASS | `RIGHT\nRIGHT\nDOWN\nDOWN\nTAKE\n` |
+| cs-ex-046/wall | PASS | `RIGHT\nDOWN\nDOWN\nRIGHT\nRIGHT\nRIGHT\nTAKE\n` |
 | int-ex-001 | PASS | `4\n100\n` |
 | int-ex-001/other-data | PASS | `7\n100\n` |
 | int-ex-002 | PASS | `30\n45\n` |
@@ -65,6 +73,6 @@
 | int-ex-010 | PASS | `100\n75\n` |
 | int-ex-010/other-data | PASS | `100\n0\n` |
 
-Итог: **60/60**.
+Итог: **68/68**.
 
 Повторить: `npm run content:verify-dotnet`.

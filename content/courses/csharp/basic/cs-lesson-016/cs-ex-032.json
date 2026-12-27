@@ -2,23 +2,24 @@
   "schemaVersion": 1,
   "id": "cs-ex-032",
   "locale": "ru",
-  "revision": 2,
+  "revision": 3,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Заряд по умолчанию",
-  "statement": "Объяви в Battery публичное get-only свойство int Energy и конструктор Battery(int energy). Добавь публичный конструктор без параметров, который делегирует конструктору с параметром через this(100). Создай батарею без аргументов и выведи заряд. Вводных данных нет; не добавляй другой текст в вывод.",
-  "starterCode": "// Создай Battery без аргументов и выведи Energy.\n// Конструктор без параметров должен делегировать через this(100).\n// Объяви класс Battery после исполняемых инструкций.",
+  "title": "Заводской заряд",
+  "purpose": "Сократить повторяющиеся настройки роботов с одинаковым заводским зарядом.",
+  "statement": "Новые роботы приезжают с завода с зарядом 100, и указывать его каждый раз не хочется. Добавь второй конструктор, которому хватает имени.",
+  "starterCode": "Robot used = new Robot(\"A7\", 40);\nRobot fresh = new Robot(\"B2\");\n\nConsole.WriteLine($\"{used.Name}: {used.Energy}\");\nConsole.WriteLine($\"{fresh.Name}: {fresh.Energy}\");\n\nclass Robot\n{\n    public string Name { get; }\n    public int Energy { get; }\n\n    public Robot(string name, int energy)\n    {\n        Name = name;\n        Energy = energy;\n    }\n}",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "100\n"
+      "expectedStdout": "A7: 40\nB2: 100\n"
     }
   ],
   "hints": [
-    "Сохрани конструктор с параметром Battery(int energy).",
-    "Добавь конструктор Battery() с инициализатором : this(100) перед телом.",
-    "Создай new Battery() и выведи свойство Energy."
+    "У класса может быть два конструктора, если параметры разные.",
+    "Второй конструктор принимает только string name.",
+    "В нём присвой имени Name, а заряд установи в 100."
   ],
-  "solution": "var battery = new Battery();\nConsole.WriteLine(battery.Energy);\n\nclass Battery\n{\n    public int Energy { get; }\n\n    public Battery(int energy)\n    {\n        Energy = energy;\n    }\n\n    public Battery() : this(100)\n    {\n    }\n}",
+  "solution": "Robot used = new Robot(\"A7\", 40);\nRobot fresh = new Robot(\"B2\");\n\nConsole.WriteLine($\"{used.Name}: {used.Energy}\");\nConsole.WriteLine($\"{fresh.Name}: {fresh.Energy}\");\n\nclass Robot\n{\n    public string Name { get; }\n    public int Energy { get; }\n\n    public Robot(string name, int energy)\n    {\n        Name = name;\n        Energy = energy;\n    }\n\n    public Robot(string name)\n    {\n        Name = name;\n        Energy = 100;\n    }\n}",
   "difficulty": "medium"
 }

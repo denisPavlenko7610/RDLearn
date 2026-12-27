@@ -80,6 +80,7 @@ export async function saveLessonCheck(
                 xp: (await database.achievementEvents.get(['exercise-completed', exercise.id]))?.xp ?? 0,
                 attempts: exerciseProgress?.attempts ?? 0,
                 solutionViewed: exerciseProgress?.solutionViewed ?? false,
+                hintsViewed: exerciseProgress?.hintsViewed ?? 0,
             };
         },
     );
@@ -97,6 +98,7 @@ export async function loadLessonCheck(database: ProgressDatabase, exercise: Prev
                 xp: (await database.achievementEvents.get(['exercise-completed', exercise.id]))?.xp ?? 0,
                 attempts: exerciseProgress?.attempts ?? 0,
                 solutionViewed: exerciseProgress?.solutionViewed ?? false,
+                hintsViewed: exerciseProgress?.hintsViewed ?? 0,
             };
         },
     );
@@ -104,4 +106,8 @@ export async function loadLessonCheck(database: ProgressDatabase, exercise: Prev
 
 export function markExerciseSolutionViewed(database: ProgressDatabase, exercise: PreviewExercise) {
     return new ExerciseProgressRepository(database).markSolutionViewed(exercise.id, exercise.revision);
+}
+
+export function markExerciseHintsViewed(database: ProgressDatabase, exercise: PreviewExercise, hintsViewed: number) {
+    return new ExerciseProgressRepository(database).markHintsViewed(exercise.id, exercise.revision, hintsViewed);
 }

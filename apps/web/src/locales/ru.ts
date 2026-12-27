@@ -184,6 +184,8 @@ export const ru = {
         title: 'Каталог курсов',
         description: 'Выбери направление и двигайся по урокам в своём темпе.',
         search: 'Поиск по курсам',
+        tracks: 'Направления',
+        trackProgress: (completed: number, total: number) => `Пройдено уроков: ${completed} из ${total}`,
         availability: 'Доступность',
         all: 'Все курсы',
         available: 'Доступные',
@@ -247,11 +249,11 @@ export const ru = {
         playgroundDescription: 'Свободный редактор: запускай любой код, черновик сохранится сам.',
         dataTitle: 'Твои данные',
         cloudNote: 'После входа через Google прогресс сам сохраняется и в облаке, а код остаётся здесь.',
-        resetDescription: 'Можно удалить все данные обучения в этом браузере, а после входа — и копию в облаке.',
+        resetDescription: 'Данные обучения и копию в облаке можно удалить в настройках.',
         resetting: 'Сбрасываем…',
-        reset: 'Сбросить локальные данные',
-        resetDone: 'Локальные данные удалены.',
-        resetError: 'Не удалось удалить локальные данные. Попробуйте ещё раз.',
+        reset: 'Сбросить данные обучения',
+        resetDone: 'Данные обучения удалены.',
+        resetError: 'Не удалось удалить данные. Попробуйте ещё раз.',
         localNote: 'Прогресс и черновики сохраняются в этом браузере.',
     },
     start: {
@@ -515,8 +517,8 @@ export const ru = {
         achievements: 'Достижения',
         earned: 'Получено',
         notYetEarned: 'Ещё впереди',
-        dataNote: 'После входа через Google прогресс сам сохраняется и в облаке. Удалить данные можно на',
-        homePage: 'главной странице',
+        dataNote: 'После входа через Google твой прогресс сохраняется и в облаке. Ты можешь удалить данные в',
+        settingsPage: 'настройках',
     },
     settings: {
         eyebrow: 'Персональные настройки',
@@ -568,6 +570,8 @@ export const ru = {
         motionEnabled: 'Показывать анимации',
         motionDescription:
             'Дракон Байт и герои иногда двигаются. Без анимаций они остаются на месте, а страница работает так же.',
+        sound: 'Звуки',
+        soundEnabled: 'Разрешить звуковые эффекты',
         wholeLesson: 'Показывать урок целиком',
         lessonDescription:
             'Обычно урок открывается по шагам и помнит место. Целиком удобнее искать по странице и повторять.',
@@ -578,7 +582,7 @@ export const ru = {
         storyDescription:
             'Если отключить, скроются герои станции, их реплики и вводные «Архив Горизонта». Теория и задания останутся.',
         data: 'Управление данными',
-        dataDescription: 'На главной можно удалить данные обучения.',
+        dataDescription: 'Можно удалить все данные обучения в этом браузере, а после входа — и копию в облаке.',
         manageData: 'Перейти к управлению данными',
     },
     bookmarkToggle: {
@@ -612,6 +616,21 @@ export const ru = {
         ariaLabel: 'Редактор кода C#',
     },
     practice: {
+        simulation: {
+            title: 'Карта робота',
+            position: (row: number, column: number, parts: number, total: number) =>
+                `Строка ${row}, столбец ${column}. Детали: ${parts} из ${total}.`,
+            commandError: (line: number, error: string) => `Команда ${line}. ${error}`,
+            errors: {
+                wall: 'Робот упёрся в стену или край карты.',
+                empty: 'В этой клетке нет детали для подбора.',
+                unknown: 'Робот не знает такой команды.',
+            },
+            completed: 'Все детали собраны.',
+            incomplete: 'На карте остались детали.',
+            step: 'Шаг',
+            restart: 'Сначала',
+        },
         runnerReady: (language: 'csharp' | 'python') => `${language === 'python' ? 'Python' : 'C#'} готов`,
         runnerIdle: (language: 'csharp' | 'python') =>
             `${language === 'python' ? 'Python' : 'C#'} загрузится, когда начнёшь писать`,
@@ -628,6 +647,9 @@ export const ru = {
         task: 'Задание',
         code: 'Код',
         result: 'Результат',
+        soundOffer: 'Звуковые эффекты выключены. Включить?',
+        enableSound: 'Включить',
+        dismissSoundOffer: 'Не сейчас',
         purpose: 'Зачем это',
         condition: 'Условие',
         expectedOutput: 'Что должно получиться',
@@ -645,6 +667,17 @@ export const ru = {
             `Текст для ${language === 'python' ? 'input()' : 'Console.ReadLine()'}`,
         stdinPlaceholder: (language: 'csharp' | 'python') =>
             `Каждая строка — один вызов ${language === 'python' ? 'input()' : 'Console.ReadLine()'}.`,
+        replayInputTitle: 'Настройка сигнала Дельты',
+        replayInputDescription:
+            'Каждая догадка заново запускает программу с тем же сигналом и всеми предыдущими ответами.',
+        replayInputHistory: (answers: readonly string[]) => `Ответы по порядку: ${answers.join(', ')}`,
+        replayInputLabel: 'Новая догадка',
+        replayInputPlaceholder: 'Например, 0',
+        replayInputSend: 'Отправить догадку',
+        replayInputReset: 'Начать заново',
+        replayInputSuccessMarker: 'Сигнал Дельты пойман.',
+        replayInputFinished: 'Сигнал пойман. Можно начать новую игру.',
+        replayInputCheckNote: 'Для проверки задания сначала начни игру заново, чтобы очистить ответы.',
         saving: 'Сохранение…',
         savedLocally: 'Сохранено локально',
         saveError: 'Не удалось сохранить',
@@ -677,10 +710,15 @@ export const ru = {
         testError: (error: string) => `ошибка: ${error}`,
         expected: 'Ожидалось',
         actual: 'Получено',
+        firstOutputDifference: (line: number) => `Первая отличающаяся строка: ${line}.`,
+        outputCaseHint: 'Регистр букв отличается.',
+        outputExtraSpaceHint: 'В полученной строке есть лишний пробел.',
+        outputMissingSpaceHint: 'В полученной строке не хватает пробела.',
+        outputSpacingHint: 'Проверь расположение пробелов.',
         noOutput: '(пусто)',
         taskPassed: 'Все тесты пройдены. Задание завершено!',
         programOutput: 'Твоя программа вывела',
-        compareSolution: 'Сравнить с решением автора',
+        compareSolution: 'Как решили мы',
         compareSolutionNote: 'Это один из вариантов. Если твой код выглядит иначе и прошёл проверку, он тоже верный.',
         pause: {
             line: 'Сэм: Хорошее место для перерыва. Всё сохранено.',
@@ -697,6 +735,10 @@ export const ru = {
             ]
                 .filter(Boolean)
                 .join(', '),
+        moduleCompletion: {
+            title: (module: string) => `Итоги модуля «${module}»`,
+            skills: 'Навыки модуля',
+        },
         taskFailed: 'Почти. Сравни ожидаемый и полученный вывод.',
         otherInputFailed:
             'С исходными данными всё верно, а с другими — нет. Решение должно считать ответ, а не помнить его.',
@@ -741,6 +783,7 @@ export const ru = {
         loadDraftError: 'Не удалось загрузить сохранённый результат.',
         loadCheckError: 'Не удалось сохранить или загрузить результат.',
         saveCheckError: 'Не удалось сохранить результат проверки.',
+        saveHintViewError: 'Не удалось сохранить просмотр подсказки.',
         saveSolutionViewError: 'Не удалось сохранить просмотр решения.',
         resultStatuses: {
             success: 'УСПЕХ',

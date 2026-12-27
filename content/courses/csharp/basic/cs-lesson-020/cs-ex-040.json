@@ -2,23 +2,24 @@
   "schemaVersion": 1,
   "id": "cs-ex-040",
   "locale": "ru",
-  "revision": 2,
+  "revision": 3,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Отчёт станции",
-  "statement": "Реализуй Station.Report(), чтобы метод возвращал строку Energy: и текущее значение свойства Energy переданного объекта Battery. Выведи результат вызовом Console.WriteLine(station.Report()). Не дублируй заряд в Station и не подставляй готовую строку.",
-  "starterCode": "var battery = new Battery(75);\nvar station = new Station(battery);\nConsole.WriteLine(station.Report());\n\nclass Battery\n{\n    public int Energy { get; }\n\n    public Battery(int energy)\n    {\n        Energy = energy;\n    }\n}\n\nclass Station\n{\n    private readonly Battery battery;\n\n    public Station(Battery battery)\n    {\n        this.battery = battery;\n    }\n\n    public string Report()\n    {\n        // Верни отчёт на основе battery.Energy.\n        return string.Empty;\n    }\n}",
+  "title": "Курьер",
+  "purpose": "Не менять заряд и склад, если доставка не может выполниться.",
+  "statement": "Доставка стоит роботу 20 единиц заряда. Deliver возвращает true, если детали доставлены. При нехватке заряда или деталей робот никуда не едет: ни склад, ни заряд не меняются.",
+  "starterCode": "using System.Collections.Generic;\n\nWarehouse warehouse = new Warehouse();\nwarehouse.Add(\"bolt\", 5);\nRobot robot = new Robot(\"A7\", 50);\n\nConsole.WriteLine(robot.Deliver(warehouse, \"bolt\", 2));\nConsole.WriteLine(robot.Deliver(warehouse, \"gear\", 1));\nConsole.WriteLine(robot.Deliver(warehouse, \"bolt\", 1));\nConsole.WriteLine(robot.Deliver(warehouse, \"bolt\", 1));\nConsole.WriteLine($\"Energy: {robot.Energy}\");\nConsole.WriteLine($\"Bolts: {warehouse.Count(\"bolt\")}\");\n\nclass Robot\n{\n    public string Name { get; }\n    public int Energy { get; private set; }\n\n    public Robot(string name, int energy)\n    {\n        Name = name;\n        Energy = energy;\n    }\n\n    public bool Deliver(Warehouse warehouse, string part, int amount)\n    {\n        return false;\n    }\n}\n\nclass Warehouse\n{\n    private Dictionary<string, int> stock = new Dictionary<string, int>();\n\n    public int Count(string part)\n    {\n        if (stock.ContainsKey(part))\n        {\n            return stock[part];\n        }\n        return 0;\n    }\n\n    public void Add(string part, int amount)\n    {\n        stock[part] = Count(part) + amount;\n    }\n\n    public bool Take(string part, int amount)\n    {\n        if (Count(part) < amount)\n        {\n            return false;\n        }\n        stock[part] -= amount;\n        return true;\n    }\n}",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "Energy: 75\n"
+      "expectedStdout": "True\nFalse\nTrue\nFalse\nEnergy: 10\nBolts: 2\n"
     }
   ],
   "hints": [
-    "Report должен возвращать string, а не печатать её сам.",
-    "Доступ к батарее уже сохранён в поле battery.",
-    "Используй интерполяцию $\"Energy: {battery.Energy}\"."
+    "Доставка занимает 20 единиц заряда.",
+    "Если заряда мало, склад не должен менять остаток.",
+    "Сначала проверь Energy, затем вызови warehouse.Take; только при успехе уменьши заряд и верни true."
   ],
-  "solution": "var battery = new Battery(75);\nvar station = new Station(battery);\nConsole.WriteLine(station.Report());\n\nclass Battery\n{\n    public int Energy { get; }\n\n    public Battery(int energy)\n    {\n        Energy = energy;\n    }\n}\n\nclass Station\n{\n    private readonly Battery battery;\n\n    public Station(Battery battery)\n    {\n        this.battery = battery;\n    }\n\n    public string Report()\n    {\n        return $\"Energy: {battery.Energy}\";\n    }\n}",
+  "solution": "using System.Collections.Generic;\n\nWarehouse warehouse = new Warehouse();\nwarehouse.Add(\"bolt\", 5);\nRobot robot = new Robot(\"A7\", 50);\n\nConsole.WriteLine(robot.Deliver(warehouse, \"bolt\", 2));\nConsole.WriteLine(robot.Deliver(warehouse, \"gear\", 1));\nConsole.WriteLine(robot.Deliver(warehouse, \"bolt\", 1));\nConsole.WriteLine(robot.Deliver(warehouse, \"bolt\", 1));\nConsole.WriteLine($\"Energy: {robot.Energy}\");\nConsole.WriteLine($\"Bolts: {warehouse.Count(\"bolt\")}\");\n\nclass Robot\n{\n    public string Name { get; }\n    public int Energy { get; private set; }\n\n    public Robot(string name, int energy)\n    {\n        Name = name;\n        Energy = energy;\n    }\n\n    public bool Deliver(Warehouse warehouse, string part, int amount)\n    {\n        if (Energy < 20 || !warehouse.Take(part, amount))\n        {\n            return false;\n        }\n        Energy -= 20;\n        return true;\n    }\n}\n\nclass Warehouse\n{\n    private Dictionary<string, int> stock = new Dictionary<string, int>();\n\n    public int Count(string part)\n    {\n        if (stock.ContainsKey(part))\n        {\n            return stock[part];\n        }\n        return 0;\n    }\n\n    public void Add(string part, int amount)\n    {\n        stock[part] = Count(part) + amount;\n    }\n\n    public bool Take(string part, int amount)\n    {\n        if (Count(part) < amount)\n        {\n            return false;\n        }\n        stock[part] -= amount;\n        return true;\n    }\n}",
   "difficulty": "medium"
 }

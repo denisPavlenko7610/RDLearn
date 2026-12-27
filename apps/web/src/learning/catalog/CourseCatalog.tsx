@@ -3,10 +3,11 @@ import {Icon} from '../../components/Icon';
 import {Page, PageHeader, StateCard} from '../../components/Page';
 import {Button, TextInput} from '../../components/ui';
 import {currentLocale, messages} from '../../locales/index.ts';
-import type {CoursePreview} from '../content/preview-content';
+import type {CourseManifest} from '../content/preview-content';
+import {CourseTracks} from './CourseTracks';
 import './course-catalog.css';
 
-export function CourseCatalog({courses}: {courses: CoursePreview[]}) {
+export function CourseCatalog({courses, tracks}: Pick<CourseManifest, 'courses' | 'tracks'>) {
     const [search, setSearch] = useState('');
     const [availability, setAvailability] = useState('all');
     const query = search.trim().toLocaleLowerCase(currentLocale);
@@ -83,6 +84,7 @@ export function CourseCatalog({courses}: {courses: CoursePreview[]}) {
                     <Button onClick={resetFilters}>{messages.courseCatalog.resetFilters}</Button>
                 </StateCard>
             )}
+            {tracks && tracks.length > 0 && <CourseTracks tracks={tracks} courses={courses} />}
         </Page>
     );
 }

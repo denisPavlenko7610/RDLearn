@@ -2,23 +2,24 @@
   "schemaVersion": 1,
   "id": "cs-ex-034",
   "locale": "ru",
-  "revision": 2,
+  "revision": 3,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Разные датчики",
-  "statement": "Объяви ISensor с методом int Read() и реализуй его в двух классах: SensorA возвращает 3, а SensorB — 8. Помести оба объекта в массив ISensor[], перебери его через foreach и выведи показание каждого датчика. Вводных данных нет; дополнительный текст не выводи.",
-  "starterCode": "// Объяви ISensor и два класса с показаниями 3 и 8.\n// Помести их в ISensor[] и выведи Read() в цикле foreach.\n// Объяви типы после исполняемых инструкций.",
+  "title": "Общая смена",
+  "purpose": "Собрать выработку разных работников через общий контракт.",
+  "statement": "Бур, насос и вентилятор умеют работать, но в один список их не поставить. Опиши интерфейс IWorker и подключи к нему все три класса, чтобы программа посчитала общую выработку.",
+  "starterCode": "IWorker[] workers = { new Drill(), new Pump(), new Fan() };\nint total = 0;\n\nforeach (IWorker worker in workers)\n{\n    total += worker.Work();\n}\n\nConsole.WriteLine(total);\n\nclass Drill\n{\n    public int Work()\n    {\n        return 30;\n    }\n}\n\nclass Pump\n{\n    public int Work()\n    {\n        return 12;\n    }\n}\n\nclass Fan\n{\n    public int Work()\n    {\n        return 8;\n    }\n}",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "3\n8\n"
+      "expectedStdout": "50\n"
     }
   ],
   "hints": [
-    "Пусть оба класса реализуют один и тот же интерфейс.",
-    "Создай массив ISensor[] с экземплярами обоих классов.",
-    "Вызови Read() для каждого элемента в foreach и выведи результат."
+    "Что общего у трёх классов?",
+    "В интерфейсе укажи только заголовок int Work();.",
+    "Каждому классу допиши : IWorker."
   ],
-  "solution": "ISensor[] sensors =\n{\n    new SensorA(),\n    new SensorB()\n};\n\nforeach (ISensor sensor in sensors)\n{\n    Console.WriteLine(sensor.Read());\n}\n\ninterface ISensor\n{\n    int Read();\n}\n\nclass SensorA : ISensor\n{\n    public int Read() => 3;\n}\n\nclass SensorB : ISensor\n{\n    public int Read() => 8;\n}",
+  "solution": "IWorker[] workers = { new Drill(), new Pump(), new Fan() };\nint total = 0;\n\nforeach (IWorker worker in workers)\n{\n    total += worker.Work();\n}\n\nConsole.WriteLine(total);\n\ninterface IWorker\n{\n    int Work();\n}\n\nclass Drill : IWorker\n{\n    public int Work()\n    {\n        return 30;\n    }\n}\n\nclass Pump : IWorker\n{\n    public int Work()\n    {\n        return 12;\n    }\n}\n\nclass Fan : IWorker\n{\n    public int Work()\n    {\n        return 8;\n    }\n}",
   "difficulty": "medium"
 }

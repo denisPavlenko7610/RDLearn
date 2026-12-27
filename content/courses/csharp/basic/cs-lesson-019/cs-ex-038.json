@@ -2,23 +2,24 @@
   "schemaVersion": 1,
   "id": "cs-ex-038",
   "locale": "ru",
-  "revision": 2,
+  "revision": 3,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Имена модулей",
-  "statement": "Используй Select, чтобы преобразовать каждый номер из массива в строку вида M1, где число после M — номер модуля. Выведи имена по одному на строку и не добавляй другой текст.",
-  "starterCode": "using System.Linq;\nint[] ids = { 1, 2 };\n// Преобразуй каждый номер в имя M1, M2 и выведи результат.",
+  "title": "Каталог деталей",
+  "purpose": "Собрать каталог по нескольким условиям без ручного цикла.",
+  "statement": "Для каталога нужны детали с названием длиннее трёх букв: заглавными и по алфавиту. Собери запрос из Where, Select и OrderBy.",
+  "starterCode": "using System.Linq;\n\nstring[] parts = { \"gear\", \"nut\", \"antenna\", \"bolt\" };\n\nforeach (string part in parts)\n{\n    Console.WriteLine(part);\n}",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "M1\nM2\n"
+      "expectedStdout": "ANTENNA\nBOLT\nGEAR\n"
     }
   ],
   "hints": [
-    "Какое значение нужно получить из каждого номера?",
-    "Select преобразует элементы, а интерполяция строк позволяет добавить число к M.",
-    "Перебери ids.Select(id => $\"M{id}\")."
+    "Три требования — три метода подряд.",
+    "Длина — part.Length, заглавные — part.ToUpper().",
+    "Собери цепочку parts.Where(...).Select(...).OrderBy(...)."
   ],
-  "solution": "using System.Linq;\nint[] ids = { 1, 2 };\n\nforeach (string name in ids.Select(id => $\"M{id}\"))\n{\n    Console.WriteLine(name);\n}",
+  "solution": "using System.Linq;\n\nstring[] parts = { \"gear\", \"nut\", \"antenna\", \"bolt\" };\n\nforeach (string part in parts.Where(part => part.Length > 3).Select(part => part.ToUpper()).OrderBy(part => part))\n{\n    Console.WriteLine(part);\n}",
   "difficulty": "medium"
 }

@@ -1,13 +1,11 @@
 import {useEffect, useState} from 'react';
-import {useCloudAccount, useProgressRevision} from '../../infrastructure/cloud/cloud-provider';
+import {useProgressRevision} from '../../infrastructure/cloud/cloud-provider';
 import {useProgressDatabase} from '../../infrastructure/progress/progress-provider';
 import {ByteDragon} from '../../components/companions/ByteDragon';
 import {CharacterArt} from '../../components/companions/CharacterArt';
 import {Icon} from '../../components/Icon';
 import {Page} from '../../components/Page';
-import {Button} from '../../components/ui';
 import {messages} from '../../locales/index.ts';
-import {resetProgress} from '../../infrastructure/progress/progress-reset';
 import {StartRepository} from '../../infrastructure/progress/start-repository';
 import {
     findActiveCourse,
@@ -47,9 +45,7 @@ function getActionLabel({reason}: NextStep): string {
 export function HomePage({courses}: {courses: CoursePreview[]}) {
     const database = useProgressDatabase();
     const progressRevision = useProgressRevision();
-    const cloud = useCloudAccount();
     const [continueState, setContinueState] = useState<ContinueState>({status: 'loading'});
-    const [resetState, setResetState] = useState<'idle' | 'resetting' | 'done' | 'error'>('idle');
 
     useEffect(() => {
         let active = true;
@@ -93,34 +89,6 @@ export function HomePage({courses}: {courses: CoursePreview[]}) {
     const introduce = continueState.status === 'ready' && continueState.introduce;
 
     const visit = continueState.status === 'ready' ? continueState.visit : null;
-
-    async function resetLocalProgress() {
-        setResetState('resetting');
-        try {
-            // The cloud copy goes first: otherwise the next sync would bring everything back.
-            const signedIn = cloud !== null && cloud.state.name !== null;
-            const confirmed = window.confirm(
-                signedIn ? messages.storage.resetConfirmationWithCloud : messages.storage.resetConfirmation,
-            );
-            if (!confirmed) {
-                setResetState('idle');
-                return;
-            }
-            if (signedIn) await cloud.account.deleteCopy();
-            await resetProgress(database, () => true);
-            setContinueState({
-                status: 'ready',
-                destination: null,
-                afterReview: null,
-                module: null,
-                introduce: false,
-                visit: null,
-            });
-            setResetState('done');
-        } catch {
-            setResetState('error');
-        }
-    }
 
     return (
         <Page
@@ -261,15 +229,9 @@ export function HomePage({courses}: {courses: CoursePreview[]}) {
                 </p>
                 <div className="home-progress-reset">
                     <p>{messages.home.resetDescription}</p>
-                    <Button
-                        variant="stop"
-                        disabled={resetState === 'resetting'}
-                        onClick={() => void resetLocalProgress()}
-                    >
-                        {resetState === 'resetting' ? messages.home.resetting : messages.home.reset}
-                    </Button>
-                    {resetState === 'done' && <p role="status">{messages.home.resetDone}</p>}
-                    {resetState === 'error' && <p role="alert">{messages.home.resetError}</p>}
+                    <a className="button-secondary" href="/settings">
+                        {messages.settings.manageData}
+                    </a>
                 </div>
             </section>
         </Page>

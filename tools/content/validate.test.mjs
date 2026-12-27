@@ -4,6 +4,7 @@ import {cp, mkdtemp, mkdir, readFile, rm, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {test} from 'node:test';
+import {courseDirectories} from './courses.ts';
 
 const repositoryRoot = fileURLToPath(new URL('../..', import.meta.url));
 const validatorPath = path.join(repositoryRoot, 'tools', 'content', 'validate.mjs');
@@ -14,8 +15,9 @@ async function withCourseFixture(run) {
     const contentRoot = path.join(fixtureRoot, 'content');
     await mkdir(contentRoot, {recursive: true});
     await cp(path.join(repositoryRoot, 'content', 'schemas'), path.join(contentRoot, 'schemas'), {recursive: true});
-    await cp(path.join(repositoryRoot, 'content', 'courses', 'csharp', 'basic'),
-      path.join(contentRoot, 'courses', 'csharp', 'basic'), {recursive: true});
+    await Promise.all(courseDirectories.map((directory) =>
+      cp(path.join(repositoryRoot, 'content', 'courses', directory),
+        path.join(contentRoot, 'courses', directory), {recursive: true})));
     await cp(path.join(repositoryRoot, 'content', 'tracks'), path.join(contentRoot, 'tracks'), {recursive: true});
     await cp(path.join(repositoryRoot, 'content', 'articles'), path.join(contentRoot, 'articles'), {recursive: true});
     await run(fixtureRoot);

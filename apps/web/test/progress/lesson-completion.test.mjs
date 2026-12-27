@@ -3,7 +3,7 @@ import {test} from 'node:test';
 import 'fake-indexeddb/auto';
 import {ProgressDatabase} from '../../src/infrastructure/progress/database.ts';
 import {mergeProgressRecords} from '../../src/infrastructure/progress/progress-import-merge.ts';
-import {saveLessonCheck} from '../../src/learning/lessons/lesson-progress.ts';
+import {loadLessonCheck, markExerciseHintsViewed, saveLessonCheck} from '../../src/learning/lessons/lesson-progress.ts';
 
 const lesson = {
     id: 'cs-lesson-001',
@@ -37,6 +37,20 @@ function check(database, id, owner = lesson, status = 'passed') {
 
 const totalXp = async database =>
     (await database.achievementEvents.toArray()).reduce((total, event) => total + (event.xp ?? 0), 0);
+
+test('loads persisted hint views separately from solution views', async t => {
+    const database = open(t);
+    const exercise = {id: 'hinted-exercise', revision: 2};
+    await markExerciseHintsViewed(database, exercise, 2);
+
+    assert.deepEqual(await loadLessonCheck(database, exercise), {
+        latest: undefined,
+        xp: 0,
+        attempts: 0,
+        solutionViewed: false,
+        hintsViewed: 2,
+    });
+});
 
 test('awards the lesson once, only after all of its exercises pass', async t => {
     const database = open(t);

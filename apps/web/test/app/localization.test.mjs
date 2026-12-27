@@ -26,7 +26,14 @@ function assertDictionaryValues(value, keyPath = 'messages') {
         return;
     }
 
-    const text = typeof value === 'function' ? value(...Array(value.length).fill('test')) : value;
+    const text =
+        typeof value === 'function'
+            ? value(
+                  ...Array.from({length: value.length}, (_, index) =>
+                      keyPath === 'messages.practice.replayInputHistory' && index === 0 ? [] : 'test',
+                  ),
+              )
+            : value;
     assert.equal(typeof text, 'string', `${keyPath} must resolve to text`);
     assert.ok(text.trim().length > 0, `${keyPath} must not be empty`);
 }
@@ -34,6 +41,19 @@ function assertDictionaryValues(value, keyPath = 'messages') {
 test('exposes a populated dictionary for the active locale', () => {
     assert.equal(currentLocale, 'ru-RU');
     assertDictionaryValues(messages);
+});
+
+test('links the progress data note to settings with complete informal copy', () => {
+    assert.equal(
+        `${messages.progress.dataNote} ${messages.progress.settingsPage}.`,
+        'После входа через Google твой прогресс сохраняется и в облаке. Ты можешь удалить данные в настройках.',
+    );
+
+    const progressPage = readFileSync(
+        fileURLToPath(new URL('../../src/learning/progress/ProgressPage.tsx', import.meta.url)),
+        'utf8',
+    );
+    assert.match(progressPage, /<a href="\/settings">\{messages\.progress\.settingsPage\}<\/a>/);
 });
 
 test('keeps Russian UI copy in locale dictionaries rather than application source', () => {

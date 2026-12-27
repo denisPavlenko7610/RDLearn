@@ -14,11 +14,12 @@ export interface CompanionTalk {
     steps?: number;
     /** Next chatter line of each character. It is kept between visits, so stories do not start over. */
     positions: Partial<Record<CompanionName, number>>;
+    deltaAvailable?: boolean;
     reaction?: CompanionEvent;
     reactionCounts: Partial<Record<CompanionEvent, number>>;
 }
 
-export type CompanionAction = {type: 'next'} | {type: 'step'} | {type: 'react'; event: CompanionEvent};
+export type CompanionAction = {type: 'next'} | {type: 'step'} | {type: 'react'; event: CompanionEvent} | {type: 'lesson'; lessonId?: string};
 
 export interface CompanionLine {
     mood: CompanionMood;
@@ -37,6 +38,8 @@ const linesPerSpeaker = 3;
 const stepsPerLine = 3;
 
 export const companionNames = Object.keys(crew) as CompanionName[];
+const earlyCompanions = companionNames.filter(name => name !== 'delta');
+
 
 const reactionMoods: Record<CompanionEvent, CompanionMood> = {
     ran: 'happy',
@@ -109,15 +112,29 @@ export function startTalk(path: string, positions: CompanionTalk['positions'] = 
     const number = /(\d+)$/.exec(path)?.[1];
     const heard = Object.values(positions).reduce((total, position) => total + position, 0);
     const index = number === undefined ? heard : Math.max(0, Number(number) - 1);
-    return {speaker: companionNames[index % companionNames.length], said: 1, positions, reactionCounts: {}};
+    return {speaker: earlyCompanions[index % earlyCompanions.length], said: 1, positions, reactionCounts: {}};
 }
 
 function callNext(talk: CompanionTalk): CompanionTalk {
-    const index = companionNames.indexOf(talk.speaker);
-    return {...talk, speaker: companionNames[(index + 1) % companionNames.length], said: 1};
+    const names: readonly CompanionName[] = talk.deltaAvailable ? companionNames : earlyCompanions;
+    const index = names.indexOf(talk.speaker);
+    return {...talk, speaker: names[(index + 1) % names.length], said: 1};
 }
 
 export function continueTalk(talk: CompanionTalk, action: CompanionAction): CompanionTalk {
+    if (action.type === 'lesson') {
+        const lessonNumber = /^cs-lesson-(\d+)$/.exec(action.lessonId ?? '')?.[1];
+        const deltaAvailable = Number(lessonNumber) > 11;
+        if (deltaAvailable === Boolean(talk.deltaAvailable)) return talk;
+        if (deltaAvailable && talk.positions.delta === undefined) {
+            return {...talk, deltaAvailable, speaker: 'delta', said: 1, reaction: undefined};
+        }
+        if (!deltaAvailable && talk.speaker === 'delta') {
+            return {...talk, deltaAvailable, speaker: earlyCompanions[0], said: 1, reaction: undefined};
+        }
+        return {...talk, deltaAvailable};
+    }
+
     if (action.type === 'react') {
         const count = talk.reactionCounts[action.event] ?? 0;
         return {

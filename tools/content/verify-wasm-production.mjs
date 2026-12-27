@@ -84,7 +84,9 @@ try {
         ...snippets.map((snippet) => ({name: snippet.id, mode: 'snippet', source: snippetProgram(snippet)})),
     ];
     for (const exercise of exercises) {
-        if (exercise.kind !== 'ConsoleOutput') throw new Error('Unsupported contract in ' + exercise.id + '.');
+        if (!['ConsoleOutput', 'VisualSimulation'].includes(exercise.kind)) {
+            throw new Error('Unsupported contract in ' + exercise.id + '.');
+        }
         exercise.tests.forEach((test, index) => {
             const id = index === 0 ? exercise.id : exercise.id + '/' + test.id;
             if (!dotnetReport.includes('| ' + id + ' | PASS |')) throw new Error('Missing passing .NET result for ' + id + '; run npm run content:verify-dotnet first.');
@@ -126,6 +128,7 @@ try {
         examples: exampleReport,
         boundaries: boundaryReport,
         stdin: stdinReport,
+        replayPrototype: replayPrototypeReport,
         repeatedRun: repeatedRunReport,
         outputCap: outputCapReport,
         streamSeparation: streamSeparationReport,
@@ -139,6 +142,7 @@ try {
     const negativeFailures = results.filter((result) => !result.negativeRejected);
     const boundariesPassed = boundaryReport?.passed === true;
     const stdinPassed = stdinReport?.passed === true;
+    const replayPrototypePassed = replayPrototypeReport?.passed === true;
     const repeatedRunPassed = repeatedRunReport?.passed === true;
     const outputCapPassed = outputCapReport?.passed === true;
     const streamSeparationPassed = streamSeparationReport?.passed === true;
@@ -161,6 +165,8 @@ try {
     console.log('CF-2360: ' + (snippets.length - failedSnippets) + '/' + snippets.length + ' code blocks compile and run.');
     console.log('CF-205: ' + (boundaryReport?.tests?.filter((test) => test.passed).length ?? 0) + '/' + (boundaryReport?.tests?.length ?? 0) + ' integer boundary tests passed.');
     console.log('CF-079: ' + (stdinPassed ? 'PASS' : 'FAIL') + ' — ' + JSON.stringify(stdinReport ?? null));
+    console.log('CF-2312 prototype: ' + (replayPrototypePassed ? 'PASS' : 'FAIL') + ' — ' + replayPrototypeReport?.answerCount + ' cumulative-input replays; per-answer wall time ' + replayPrototypeReport?.durationsMs?.join(' / ') + ' ms; max ' + replayPrototypeReport?.maxDurationMs + ' ms; under 2000 ms: ' + (replayPrototypeReport?.maxDurationMs < 2000) + '.');
+    if (!replayPrototypePassed) console.error('CF-2312 prototype diagnostics: ' + JSON.stringify(replayPrototypeReport ?? null));
     console.log('CF-095: ' + (repeatedRunPassed ? 'PASS' : 'FAIL') + ' — repeated runs in one Worker reset static state.');
     if (!repeatedRunPassed) console.error('CF-095 diagnostics: ' + JSON.stringify(repeatedRunReport ?? null));
     console.log('CF-086: ' + (outputCapPassed ? 'PASS' : 'FAIL') + ' — status ' + (outputCapReport?.status ?? 'n/a') + ', stdout ' + (outputCapReport?.stdoutLength ?? 'n/a') + '/16384 chars, stderr ' + (outputCapReport?.stderrLength ?? 'n/a') + '/4096 chars.');
@@ -224,7 +230,7 @@ try {
     if (process.env.RDLEARN_SKIP_WASM_REPORTS !== '1') {
         await writeFile(path.join(root, 'Docs', 'CF-205_BOUNDARIES_REPORT.md'), boundaryMarkdown, 'utf8');
     }
-    if (results.length !== exercises.length || exampleReport.length !== examples.length || exampleFailures.length > 0 || positiveFailures.length > 0 || negativeFailures.length > 0 || !boundariesPassed || boundaryReport.tests.length !== 3 || !stdinPassed || !repeatedRunPassed || !outputCapPassed || !streamSeparationPassed || !freeProgramPassed || !diagnosticPositionPassed || !compilerImportsPassed || !testInputsPassed) process.exitCode = 1;
+    if (results.length !== exercises.length || exampleReport.length !== examples.length || exampleFailures.length > 0 || positiveFailures.length > 0 || negativeFailures.length > 0 || !boundariesPassed || boundaryReport.tests.length !== 3 || !stdinPassed || !replayPrototypePassed || !repeatedRunPassed || !outputCapPassed || !streamSeparationPassed || !freeProgramPassed || !diagnosticPositionPassed || !compilerImportsPassed || !testInputsPassed) process.exitCode = 1;
 } catch (error) {
     console.error(error instanceof Error ? error.stack : String(error));
     process.exitCode = 1;

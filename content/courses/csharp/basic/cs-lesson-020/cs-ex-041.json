@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "cs-ex-041",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Команды",
+  "purpose": "Преобразовать текстовые команды в действия над складом.",
+  "statement": "Пульт получает команды текстом: действие, деталь, количество. add отвечает OK, take — OK или NO. Допиши Execute.",
+  "starterCode": "using System.Collections.Generic;\n\nWarehouse warehouse = new Warehouse();\nstring[] commands = { \"add bolt 5\", \"take bolt 2\", \"take gear 1\" };\n\nforeach (string command in commands)\n{\n    Console.WriteLine(Execute(command));\n}\n\nConsole.WriteLine($\"bolt: {warehouse.Count(\"bolt\")}\");\n\nstring Execute(string command)\n{\n    return \"\";\n}\n\nclass Warehouse\n{\n    private Dictionary<string, int> stock = new Dictionary<string, int>();\n\n    public int Count(string part)\n    {\n        if (stock.ContainsKey(part))\n        {\n            return stock[part];\n        }\n        return 0;\n    }\n\n    public void Add(string part, int amount)\n    {\n        stock[part] = Count(part) + amount;\n    }\n\n    public bool Take(string part, int amount)\n    {\n        if (Count(part) < amount)\n        {\n            return false;\n        }\n        stock[part] -= amount;\n        return true;\n    }\n}",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "OK\nOK\nNO\nbolt: 3\n"
+    }
+  ],
+  "hints": [
+    "Раздели команду методом Split(' ').",
+    "В words будут действие, название детали и количество.",
+    "Если действие add — вызови warehouse.Add; иначе проверь warehouse.Take и верни OK или NO."
+  ],
+  "solution": "using System.Collections.Generic;\n\nWarehouse warehouse = new Warehouse();\nstring[] commands = { \"add bolt 5\", \"take bolt 2\", \"take gear 1\" };\n\nforeach (string command in commands)\n{\n    Console.WriteLine(Execute(command));\n}\n\nConsole.WriteLine($\"bolt: {warehouse.Count(\"bolt\")}\");\n\nstring Execute(string command)\n{\n    string[] words = command.Split(' ');\n    int amount = int.Parse(words[2]);\n\n    if (words[0] == \"add\")\n    {\n        warehouse.Add(words[1], amount);\n        return \"OK\";\n    }\n    if (warehouse.Take(words[1], amount))\n    {\n        return \"OK\";\n    }\n    return \"NO\";\n}\n\nclass Warehouse\n{\n    private Dictionary<string, int> stock = new Dictionary<string, int>();\n\n    public int Count(string part)\n    {\n        if (stock.ContainsKey(part))\n        {\n            return stock[part];\n        }\n        return 0;\n    }\n\n    public void Add(string part, int amount)\n    {\n        stock[part] = Count(part) + amount;\n    }\n\n    public bool Take(string part, int amount)\n    {\n        if (Count(part) < amount)\n        {\n            return false;\n        }\n        stock[part] -= amount;\n        return true;\n    }\n}",
+  "difficulty": "medium"
+}

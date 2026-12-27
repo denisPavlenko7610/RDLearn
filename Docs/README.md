@@ -14,12 +14,12 @@
 | Посетители и доход        | [Итоги по месяцам](METRICS.md) |
 | Запуск, проверки и релиз  | [README](../README.md) · [Тестирование](16_TESTING.md) · [Публикация](17_DEPLOYMENT.md) · [Качество релиза](28_RELEASE_QUALITY.md) |
 | Интерфейс и данные        | [UI/UX](05_UI_UX.md) · [Тексты](06_SITE_TEXTS.md) · [Прогресс](14_PROGRESSION.md) · [Уровни тем](29_TOPIC_LEVELS.md) |
-| Архитектура               | [Обзор](04_ARCHITECTURE.md) · [Runner](15_CODE_RUNNER.md) · [Runner v2](23_RUNNER_V2.md) · [Языки](93_RUNNER_ARCHITECTURE.md) |
+| Архитектура               | [Обзор](04_ARCHITECTURE.md) · [Runner](15_CODE_RUNNER.md) · [Runner v2](23_RUNNER_V2.md) · [Языки](93_RUNNER_ARCHITECTURE.md) · [ADR-016: повторный ввод](ADR-016-interactive-replay.md) |
 | Подготовка контента       | [Схема](13_CONTENT_FORMAT.md) · [Стандарт](18_CONTENT_GUIDELINES.md) · [Форматы заданий](12_EXERCISES.md) · [Пакет C#](21_CONTENT_INTEGRATION.md) |
 | Учебные маршруты          | [Зависимости курсов](88_COURSE_DEPENDENCY_GRAPH.md) · [Маршруты](90_LEARNING_PATHS.md) · [Программы](../content/courses) · [Проекты и оценивание](27_PROJECTS_AND_ASSESSMENT.md) |
 | Справочник                | [Темы MVP](11_KNOWLEDGE_BASE.md) · [Поиск и версии](25_KNOWLEDGE_V2.md) · [Темы других курсов](91_KNOWLEDGE_BASE_INDEX.md) |
 | Сюжет                     | [Ночная смена «Горизонта»](07_STORY.md) · [Источники фактов](COMPANION_FACTS.md) · После релиза, не канон: [Библия мира](98_HORIZON_STORY_BIBLE.md) · [Stone Automation](99_STONE_AUTOMATION_GDD.md) · [Narrative RPG](100_HORIZON_NARRATIVE_RPG.md) |
-| Факты и принятые решения  | [STATUS](STATUS.md) · [Аудит](AUDIT.md) · ADR-001–010, [012](ADR-012-static-hosting.md), [013](ADR-013-audience-and-income.md), [014](ADR-014-python-runner.md) |
+| Факты и принятые решения  | [STATUS](STATUS.md) · [Аудит](AUDIT.md) · ADR-001–010, [011](ADR-011-visual-simulation.md), [012](ADR-012-static-hosting.md), [013](ADR-013-audience-and-income.md), [014](ADR-014-python-runner.md), [015](ADR-015-paid-senior-level.md), [016](ADR-016-interactive-replay.md) |
 
 Программы MVP хранятся в [C#](08_CSHARP_COURSE.md) и [Unity](09_UNITY_COURSE.md). Опубликованность определяется данными и проверками, а состояние чернового пакета — в [STATUS](STATUS.md). [Пример урока](20_SAMPLE_LESSON.md) служит материалом для чтения. Исходники уроков и задач лежат в [content](../content).
 

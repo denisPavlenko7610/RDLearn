@@ -2,23 +2,24 @@
   "schemaVersion": 1,
   "id": "cs-ex-037",
   "locale": "ru",
-  "revision": 2,
+  "revision": 3,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Рабочие модули",
-  "statement": "Используй Where, чтобы оставить в массиве только значения больше нуля. Выведи каждое оставшееся значение отдельной строкой, сохраняя исходный порядок. Не меняй массив и не добавляй поясняющий текст.",
-  "starterCode": "using System.Linq;\nint[] values = { 0, 3, -1, 5 };\n// Оставь значения больше нуля и выведи каждое отдельной строкой.",
+  "title": "Готовы к выезду",
+  "purpose": "Получить список готовых к выезду роботов в нужном порядке.",
+  "statement": "Выведи заряды не меньше 50 по возрастанию. Перепиши цикл через Where и OrderBy.",
+  "starterCode": "using System.Linq;\n\nint[] charges = { 15, 80, 5, 60, 95 };\n\nforeach (int charge in charges)\n{\n    if (charge >= 50)\n    {\n        Console.WriteLine(charge);\n    }\n}",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "3\n5\n"
+      "expectedStdout": "60\n80\n95\n"
     }
   ],
   "hints": [
-    "Какое условие должно выполнить значение, чтобы остаться в результате?",
-    "Where принимает условие для каждого элемента.",
-    "Перебери через foreach результат values.Where(value => value > 0)."
+    "Цикл выводит верные числа, но порядок не тот.",
+    "Перенеси условие из if в Where.",
+    "OrderBy(charge => charge) сортирует по самому числу."
   ],
-  "solution": "using System.Linq;\nint[] values = { 0, 3, -1, 5 };\n\nforeach (int value in values.Where(value => value > 0))\n{\n    Console.WriteLine(value);\n}",
-  "difficulty": "medium"
+  "solution": "using System.Linq;\n\nint[] charges = { 15, 80, 5, 60, 95 };\n\nforeach (int charge in charges.Where(charge => charge >= 50).OrderBy(charge => charge))\n{\n    Console.WriteLine(charge);\n}",
+  "difficulty": "easy"
 }

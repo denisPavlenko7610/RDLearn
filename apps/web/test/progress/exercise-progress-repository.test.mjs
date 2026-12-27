@@ -38,6 +38,35 @@ test('persists solution views without losing progress or regressing the content 
     });
 });
 
+test('persists the highest number of viewed hints without losing progress or regressing the revision', async t => {
+    const database = new ProgressDatabase(`rdlearn-hints-viewed-${crypto.randomUUID()}`);
+    const reopened = new ProgressDatabase(database.name);
+    t.after(async () => {
+        reopened.close();
+        await database.delete();
+    });
+    const repository = new ExerciseProgressRepository(database);
+    await repository.markHintsViewed(exerciseId, 2, 1);
+    await repository.markHintsViewed(exerciseId, 2, 2);
+    await repository.recordAttempt({
+        requestId: 'attempt-after-hints',
+        exerciseId,
+        contentRevision: 2,
+        recordedAt: 100,
+        status: 'timeout',
+    });
+    await repository.markHintsViewed(exerciseId, 1, 1);
+    database.close();
+
+    assert.deepEqual(await new ExerciseProgressRepository(reopened).get(exerciseId), {
+        exerciseId,
+        contentRevision: 2,
+        attempts: 1,
+        solutionViewed: false,
+        hintsViewed: 2,
+    });
+});
+
 test('preserves the completion revision when a later attempt updates the activity revision', async t => {
     const database = new ProgressDatabase(`rdlearn-completion-revision-${crypto.randomUUID()}`);
     t.after(() => database.delete());

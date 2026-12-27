@@ -33,6 +33,7 @@ export interface EditorPanelProps {
     onStdinChange: (stdin: string) => void;
     onRun: () => void;
     onCheck?: () => void;
+    checkDisabled?: boolean;
     onStop: () => void;
     onReset: () => void;
     initialCode: string;
@@ -56,6 +57,7 @@ export function EditorPanel({
     onStdinChange,
     onRun,
     onCheck,
+    checkDisabled = false,
     onStop,
     onReset,
     initialCode,
@@ -163,7 +165,7 @@ export function EditorPanel({
                         key="main"
                         variant="primary"
                         onClick={onCheck ?? onRun}
-                        disabled={!runnerAvailable || !draftLoaded}
+                        disabled={!runnerAvailable || !draftLoaded || (onCheck !== undefined && checkDisabled)}
                     >
                         <span>{onCheck ? '✓' : '▶'}</span> {onCheck ? messages.practice.check : messages.practice.run}
                     </Button>

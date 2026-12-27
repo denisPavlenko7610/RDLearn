@@ -90,7 +90,7 @@ export default function resolveRoute(path: string) {
         return (
             <ContentRoute<CourseManifest>
                 url="/api/v1/courses"
-                render={({courses}) => withSuspense(<CourseCatalog courses={courses}/>)}
+                render={({courses, tracks}) => withSuspense(<CourseCatalog courses={courses} tracks={tracks}/>)}
             />
         );
     }

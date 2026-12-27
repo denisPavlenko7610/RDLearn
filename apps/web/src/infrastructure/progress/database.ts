@@ -17,6 +17,7 @@ export interface ExerciseProgress {
     contentRevision: number;
     attempts: number;
     solutionViewed: boolean;
+    hintsViewed?: number;
     completedAt?: number;
     completedRevision?: number;
     completionSource?: 'checked' | 'manual';

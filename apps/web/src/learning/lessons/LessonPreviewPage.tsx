@@ -1,7 +1,7 @@
 import {useEffect, useMemo, useState} from 'react';
 import {useProgressDatabase} from '../../infrastructure/progress/progress-provider';
 import {Icon} from '../../components/Icon';
-import {useCompanion} from '../../components/companions/companion-context';
+import {useCompanion, useCompanionLesson} from '../../components/companions/companion-context';
 import {NextStepCard} from '../../components/NextStepCard';
 import {Page} from '../../components/Page';
 import {Button} from '../../components/ui';
@@ -29,6 +29,7 @@ export function LessonPreviewPage({content}: {content: LessonPreview}) {
     const [storyEnabled] = useState(readStoryEnabled);
     const [stopped, setStopped] = useState(false);
     const tellCompanion = useCompanion();
+    useCompanionLesson(content.id);
     useEffect(() => {
         let active = true;
         void new LessonProgressRepository(database)

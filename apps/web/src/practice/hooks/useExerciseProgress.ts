@@ -3,6 +3,7 @@ import {useProgressRevision} from '../../infrastructure/cloud/cloud-provider';
 import type {ProgressDatabase, ExerciseAttempt} from '../../infrastructure/progress/database';
 import {
     loadLessonCheck,
+    markExerciseHintsViewed,
     markExerciseSolutionViewed,
     saveLessonCheck,
     type CheckAward,
@@ -33,7 +34,10 @@ export interface UseExerciseProgressReturn {
     } | null;
     solutionVisible: boolean;
     solutionProgressLoaded: boolean;
+    hintProgressLoaded: boolean;
+    shownHints: number;
     progressError: string | null;
+    revealHint: () => boolean;
     revealSolution: () => void;
     hideSolution: () => void;
     /** Resolves to the saved check, or to nothing when it could not be saved. */
@@ -54,11 +58,17 @@ export function useExerciseProgress(options: UseExerciseProgressOptions): UseExe
         loaded: boolean;
         viewed: boolean;
     } | null>(null);
+    const [hintProgress, setHintProgress] = useState<{exerciseId: string; loaded: boolean; viewed: number} | null>(
+        null,
+    );
     const [progressError, setProgressError] = useState<string | null>(null);
 
     const solutionVisible = solutionProgress?.exerciseId === exercise?.id && solutionProgress?.viewed === true;
     const solutionProgressLoaded =
         !exercise || (solutionProgress?.exerciseId === exercise.id && solutionProgress.loaded);
+    const hintProgressLoaded = !exercise || (hintProgress?.exerciseId === exercise.id && hintProgress.loaded);
+    const shownHints =
+        exercise && hintProgress?.exerciseId === exercise.id ? Math.min(hintProgress.viewed, exercise.hints.length) : 0;
 
     // Load lesson check on mount / exercise change
     useEffect(() => {
@@ -69,18 +79,42 @@ export function useExerciseProgress(options: UseExerciseProgressOptions): UseExe
                 if (active) {
                     setSavedCheck(check);
                     setSolutionProgress({exerciseId: exercise.id, loaded: true, viewed: check.solutionViewed});
+                    setHintProgress({exerciseId: exercise.id, loaded: true, viewed: check.hintsViewed});
                 }
             })
             .catch(() => {
                 if (active) {
                     setProgressError(messages.practice.loadCheckError);
                     setSolutionProgress({exerciseId: exercise.id, loaded: true, viewed: false});
+                    setHintProgress({exerciseId: exercise.id, loaded: true, viewed: 0});
                 }
             });
         return () => {
             active = false;
         };
     }, [exercise, database, progressRevision]);
+
+    const revealHint = () => {
+        if (!exercise || !hintProgressLoaded) return false;
+        const current = hintProgress?.exerciseId === exercise.id ? hintProgress.viewed : 0;
+        const next = Math.min(current + 1, exercise.hints.length);
+        if (next <= current) return false;
+
+        setHintProgress({exerciseId: exercise.id, loaded: true, viewed: next});
+        setProgressError(null);
+        void markExerciseHintsViewed(database, exercise, next)
+            .then(progress => {
+                setHintProgress(previous =>
+                    previous?.exerciseId === exercise.id
+                        ? {...previous, viewed: Math.min(progress.hintsViewed ?? next, exercise.hints.length)}
+                        : previous,
+                );
+            })
+            .catch(error =>
+                setProgressError(getProgressStorageErrorMessage(error, messages.practice.saveHintViewError)),
+            );
+        return true;
+    };
 
     const revealSolution = () => {
         if (!exercise || !solutionProgressLoaded || solutionVisible) return;
@@ -125,7 +159,10 @@ export function useExerciseProgress(options: UseExerciseProgressOptions): UseExe
         solutionProgress,
         solutionVisible,
         solutionProgressLoaded,
+        hintProgressLoaded,
+        shownHints,
         progressError,
+        revealHint,
         revealSolution,
         hideSolution,
         recordAttempt,

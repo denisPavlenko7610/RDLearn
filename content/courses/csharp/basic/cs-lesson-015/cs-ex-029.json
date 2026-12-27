@@ -2,23 +2,24 @@
   "schemaVersion": 1,
   "id": "cs-ex-029",
   "locale": "ru",
-  "revision": 2,
+  "revision": 3,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Автосвойство заряда",
-  "statement": "Объяви класс Battery с публичным автосвойством int Energy. Создай батарею, установи заряд 25 и выведи его.",
-  "starterCode": "// Создай Battery, установи Energy в 25 и выведи значение.\n// Объяви класс Battery после исполняемых инструкций.",
+  "title": "Счётчик тревог",
+  "purpose": "Ограничить изменение счётчика тревог действиями самого объекта.",
+  "statement": "Счётчик тревог должны менять только сами тревоги. Добавь свойство Count, которое снаружи можно лишь читать, и метод Raise, который увеличивает его на 1.",
+  "starterCode": "AlarmCounter counter = new AlarmCounter();\ncounter.Raise();\ncounter.Raise();\ncounter.Raise();\n\nConsole.WriteLine(counter.Count);\n\nclass AlarmCounter\n{\n    // Добавь свойство Count и метод Raise\n}",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "25\n"
+      "expectedStdout": "3\n"
     }
   ],
   "hints": [
-    "Объяви public int Energy { get; set; }.",
-    "Создай экземпляр через new Battery() и присвой свойству 25.",
-    "Выведи значение свойства через Console.WriteLine."
+    "Как ограничить запись в свойство из кода снаружи класса?",
+    "Используй { get; private set; }: читать могут все, менять — сам класс.",
+    "Добавь в Raise одну команду: Count++."
   ],
-  "solution": "var battery = new Battery();\nbattery.Energy = 25;\nConsole.WriteLine(battery.Energy);\n\nclass Battery\n{\n    public int Energy { get; set; }\n}",
-  "difficulty": "medium"
+  "solution": "AlarmCounter counter = new AlarmCounter();\ncounter.Raise();\ncounter.Raise();\ncounter.Raise();\n\nConsole.WriteLine(counter.Count);\n\nclass AlarmCounter\n{\n    public int Count { get; private set; }\n\n    public void Raise()\n    {\n        Count++;\n    }\n}",
+  "difficulty": "easy"
 }

@@ -136,3 +136,18 @@ test('the latest review of a question wins in either direction', () => {
         );
     }
 });
+
+test('merges viewed hint counts by keeping the furthest revealed hint', () => {
+    const progress = hintsViewed => ({
+        exerciseId: 'exercise-1',
+        contentRevision: 1,
+        attempts: 0,
+        solutionViewed: false,
+        hintsViewed,
+    });
+    const phone = {...emptyRecords(), exerciseProgress: [progress(1)]};
+    const laptop = {...emptyRecords(), exerciseProgress: [progress(3)]};
+
+    assert.equal(mergeProgressRecords(phone, laptop, 'keep-local').exerciseProgress[0].hintsViewed, 3);
+    assert.equal(mergeProgressRecords(laptop, phone, 'keep-local').exerciseProgress[0].hintsViewed, 3);
+});

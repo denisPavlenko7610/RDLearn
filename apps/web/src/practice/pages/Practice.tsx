@@ -4,13 +4,20 @@ import {getStoryAfter} from '../../learning/story/story-after';
 import {readStoryEnabled} from '../../learning/story/story-mode';
 import {useProgressDatabase} from '../../infrastructure/progress/progress-provider';
 import {useTheme} from '../../appearance/use-theme';
+import {
+    hasSoundPreference,
+    playSound,
+    readSoundEnabled,
+    saveSoundEnabled,
+    type SoundEvent,
+} from '../../appearance/sound';
 import type {PreviewExercise} from '../../learning/content/preview-content';
 import type {RunnerResult, RunnerDiagnostic} from '../../../../../packages/runner-protocol/protocol.ts';
 import type {DiagnosticPosition} from '../editor/editor-navigation';
 import {failuresToStruggle, followCheck, type CompanionEvent} from '../../learning/story/companion-talk';
 import type {ExerciseAttempt} from '../../infrastructure/progress/database';
 import {messages} from '../../locales/index.ts';
-import {useCompanion} from '../../components/companions/companion-context';
+import {useCompanion, useCompanionLesson} from '../../components/companions/companion-context';
 import {Page} from '../../components/Page';
 import {Button} from '../../components/ui';
 import {useLazyRunner} from '../hooks/useLazyRunner';
@@ -24,6 +31,7 @@ import {usePanel} from '../hooks/usePanel';
 import {ExercisePanel, PracticeHeading} from '../components/ExercisePanel';
 import {EditorPanel} from '../components/EditorPanel';
 import {ResultPanel} from '../components/ResultPanel';
+import {ReplayInput} from '../components/ReplayInput';
 import '../../styles/App.css';
 
 const playgroundStarterCode = `string name = "RDLearn";
@@ -53,10 +61,15 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
 
     const progressDatabase = useProgressDatabase();
     const tellCompanion = useCompanion();
+    useCompanionLesson(exercise?.lesson.id);
     const [theme] = useTheme();
     const [stdin, setStdin] = useState('');
+    const [replayAnswers, setReplayAnswers] = useState<string[]>([]);
+    const [replayPending, setReplayPending] = useState(false);
     const [result, setResult] = useState<RunnerResult | null>(null);
     const [diagnosticNavigation, setDiagnosticNavigation] = useState<DiagnosticPosition | null>(null);
+    const [soundOffer, setSoundOffer] = useState<SoundEvent | null>(null);
+    const soundOfferShown = useRef(false);
 
     const {panel, setPanel} = usePanel({initialPanel: exercise ? 'task' : 'code'});
 
@@ -72,6 +85,11 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
         database: progressDatabase,
         exercise,
     });
+
+    const failedTestName = result?.tests.find(test => !test.passed)?.name;
+    const simulationGrid = exercise?.kind === 'VisualSimulation'
+        ? exercise.tests.find(test => test.id === failedTestName)?.grid ?? exercise.grid
+        : undefined;
 
     const savedRequestId = exerciseProgress.savedCheck?.latest?.requestId;
     const resultSaved = result?.status === 'passed' && savedRequestId === result.id;
@@ -92,14 +110,21 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
     /** Failed checks in a row on this visit; the companion follows them. */
     const failures = useRef(0);
     const [struggling, setStruggling] = useState(false);
-    const [shownHints, setShownHints] = useState(0);
+    const shownHints = exerciseProgress.shownHints;
+
+    const requestSound = useCallback((event: SoundEvent) => {
+        if (playSound(event)) return;
+        if (readSoundEnabled() || hasSoundPreference() || soundOfferShown.current) return;
+        soundOfferShown.current = true;
+        setSoundOffer(event);
+    }, []);
 
     const openHint = useCallback(() => {
-        setShownHints(count => count + 1);
+        if (exerciseProgress.revealHint()) requestSound('hint');
         setPanel('task');
         // The task panel may be folded away on a phone until the next frame.
         requestAnimationFrame(() => document.getElementById('task-help-title')?.focus());
-    }, [setPanel]);
+    }, [exerciseProgress.revealHint, requestSound, setPanel]);
 
     const handleRunnerResult = useCallback(
         (message: RunnerResult) => {
@@ -145,11 +170,13 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
             void exerciseProgress.recordAttempt(attempt, draft.source).then(check => {
                 if (status !== 'passed') return;
                 setResult(message);
+                const award = check?.awarded;
+                requestSound(award?.module ? 'module' : award?.lesson ? 'lesson' : 'success');
                 if (!check) return;
                 if (takePauseOffer(check.awarded.module > 0)) setPauseId(message.id);
             });
         },
-        [exercise, revision, exerciseProgress, draft.source, setPanel, tellCompanion],
+        [exercise, revision, exerciseProgress, draft.source, requestSound, setPanel, tellCompanion],
     );
 
     const runner = useLazyRunner({
@@ -164,6 +191,39 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
                 replace: test.replace,
             })) ?? [],
     });
+    const replayMode = exercise?.inputMode === 'replay';
+
+    const submitReplayAnswer = useCallback(
+        (answer: string) => {
+            if (!replayMode || runner.busy || replayPending || runner.startupFailed) return;
+            const nextAnswers = [...replayAnswers, answer];
+            setReplayAnswers(nextAnswers);
+            setStdin(nextAnswers.join('\n'));
+            setResult(null);
+            setReplayPending(true);
+            runner.load();
+        },
+        [replayMode, runner.busy, runner.load, runner.startupFailed, replayPending, replayAnswers],
+    );
+
+    const resetReplay = useCallback(() => {
+        setReplayAnswers([]);
+        setStdin('');
+        setResult(null);
+        setReplayPending(false);
+        setPanel('task');
+    }, [setPanel]);
+
+    useEffect(() => {
+        if (!replayPending) return;
+        if (runner.startupFailed) {
+            setReplayPending(false);
+            return;
+        }
+        if (!draft.draftLoaded || !runner.ready || runner.busy) return;
+        runner.start('run');
+        setReplayPending(false);
+    }, [draft.draftLoaded, replayPending, runner.busy, runner.ready, runner.start, runner.startupFailed]);
 
     // Python is small enough to load as soon as its exercise opens, so the first run does not wait for it.
     const loadRunner = runner.load;
@@ -222,6 +282,31 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
                 <PracticeHeading exercise={exercise} lessonHref={lessonHref} />
                 {!exercise && draft.progressError && <p role="alert">{draft.progressError}</p>}
 
+                {soundOffer && (
+                    <div className="practice-sound-offer" role="status">
+                        <span>{messages.practice.soundOffer}</span>
+                        <Button
+                            type="button"
+                            onClick={() => {
+                                saveSoundEnabled(true);
+                                setSoundOffer(null);
+                                playSound(soundOffer);
+                            }}
+                        >
+                            {messages.practice.enableSound}
+                        </Button>
+                        <Button
+                            type="button"
+                            onClick={() => {
+                                saveSoundEnabled(false);
+                                setSoundOffer(null);
+                            }}
+                        >
+                            {messages.practice.dismissSoundOffer}
+                        </Button>
+                    </div>
+                )}
+
                 <div className="practice-panel-controls" role="group" aria-label={messages.practice.panels}>
                     {exercise && (
                         <Button
@@ -262,11 +347,12 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
                             savedCheck={exerciseProgress.savedCheck}
                             solutionVisible={exerciseProgress.solutionVisible}
                             solutionProgressLoaded={exerciseProgress.solutionProgressLoaded}
+                            hintProgressLoaded={exerciseProgress.hintProgressLoaded}
                             progressError={exerciseProgress.progressError || draft.progressError}
                             onRevealSolution={exerciseProgress.revealSolution}
                             onHideSolution={exerciseProgress.hideSolution}
                             shownHints={shownHints}
-                            onShowHint={() => setShownHints(count => count + 1)}
+                            onShowHint={openHint}
                         />
                     )}
                     <EditorPanel
@@ -285,6 +371,7 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
                         onStdinChange={setStdin}
                         onRun={() => runner.start('run')}
                         onCheck={exercise ? () => runner.start('check') : undefined}
+                        checkDisabled={replayMode && replayAnswers.length > 0}
                         onStop={runner.stop}
                         onReset={handleReset}
                         initialCode={initialCode}
@@ -295,6 +382,7 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
                 <ResultPanel
                     language={language}
                     result={result}
+                    simulationGrid={simulationGrid}
                     busy={runner.busy}
                     ready={runner.ready}
                     startupFailed={runner.startupFailed}
@@ -306,11 +394,35 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
                     panel={panel}
                     next={next}
                     awarded={awarded}
+                    module={exercise?.module}
                     storyAfter={getStoryAfter(exercise?.lesson.after, awarded, readStoryEnabled())}
                     solution={exercise?.solution}
-                    onOpenHint={struggling && exercise && shownHints < exercise.hints.length ? openHint : undefined}
+                    explanation={exercise?.explanation}
+                    onOpenHint={
+                        struggling &&
+                        exercise &&
+                        exerciseProgress.hintProgressLoaded &&
+                        shownHints < exercise.hints.length
+                            ? openHint
+                            : undefined
+                    }
                     offerPause={pauseId !== undefined && pauseId === result?.id}
                 />
+
+                {replayMode && (
+                    <ReplayInput
+                        answers={replayAnswers}
+                        busy={runner.busy}
+                        disabled={!draft.draftLoaded || runner.startupFailed}
+                        pending={replayPending}
+                        finished={
+                            result?.status === 'success' &&
+                            result.stdout.includes(messages.practice.replayInputSuccessMarker)
+                        }
+                        onAnswer={submitReplayAnswer}
+                        onReset={resetReplay}
+                    />
+                )}
 
                 {exercise && (
                     <nav className="practice-navigation" aria-label={messages.practice.navigation}>

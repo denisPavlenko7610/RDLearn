@@ -67,7 +67,7 @@ function isExerciseProgress(value: unknown): value is ExerciseProgress {
         hasExactKeys(
             value,
             ['exerciseId', 'contentRevision', 'attempts', 'solutionViewed'],
-            ['completedAt', 'completedRevision', 'completionSource', 'bestResult'],
+            ['completedAt', 'completedRevision', 'completionSource', 'bestResult', 'hintsViewed'],
         ) &&
         isNonEmptyString(value.exerciseId) &&
         isNonNegativeInteger(value.contentRevision) &&
@@ -76,7 +76,8 @@ function isExerciseProgress(value: unknown): value is ExerciseProgress {
         hasOptionalValue(value, 'completedAt', isNonNegativeNumber) &&
         hasOptionalValue(value, 'completedRevision', isNonNegativeInteger) &&
         hasOptionalValue(value, 'completionSource', source => source === 'checked' || source === 'manual') &&
-        hasOptionalValue(value, 'bestResult', isExerciseTestResult)
+        hasOptionalValue(value, 'bestResult', isExerciseTestResult) &&
+        hasOptionalValue(value, 'hintsViewed', isNonNegativeInteger)
     );
 }
 

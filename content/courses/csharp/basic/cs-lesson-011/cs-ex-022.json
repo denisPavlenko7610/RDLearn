@@ -2,23 +2,24 @@
   "schemaVersion": 1,
   "id": "cs-ex-022",
   "locale": "ru",
-  "revision": 2,
+  "revision": 3,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Ограничение энергии",
-  "statement": "Реализуй ClampEnergy(int value): возвращай 0 для значений ниже 0, 100 для значений выше 100, а остальные значения возвращай без изменения. Проверь отрицательное число, обе границы включительно, значение внутри диапазона и число выше верхней границы.",
-  "starterCode": "int ClampEnergy(int value) => value;\nConsole.WriteLine(ClampEnergy(-5));\nConsole.WriteLine(ClampEnergy(0));\nConsole.WriteLine(ClampEnergy(40));\nConsole.WriteLine(ClampEnergy(100));\nConsole.WriteLine(ClampEnergy(120));",
+  "title": "Безопасная зарядка",
+  "purpose": "Не допустить, чтобы заряд вышел за допустимые границы при пополнении.",
+  "statement": "Заряд не бывает меньше 0 и больше 100. Допиши метод Limit, чтобы он удерживал число в этих границах, и используй его в методе Charge.",
+  "starterCode": "int Limit(int value)\n{\n    return value;\n}\n\nint Charge(int current, int added)\n{\n    return Limit(current + added);\n}\n\nConsole.WriteLine(Charge(70, 20));\nConsole.WriteLine(Charge(90, 30));\nConsole.WriteLine(Charge(10, -40));",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "0\n0\n40\n100\n100\n"
+      "expectedStdout": "90\n100\n0\n"
     }
   ],
   "hints": [
-    "Если значение меньше нижней границы, верни 0.",
-    "Иначе проверь, не превышает ли оно 100.",
-    "Если ни одно условие не сработало, верни исходное значение."
+    "Какие три случая бывают у числа?",
+    "Если значение вышло за границу, return сразу завершит метод.",
+    "В Charge верни результат Limit(current + added)."
   ],
-  "solution": "int ClampEnergy(int value)\n{\n    if (value < 0) return 0;\n    if (value > 100) return 100;\n    return value;\n}\nConsole.WriteLine(ClampEnergy(-5));\nConsole.WriteLine(ClampEnergy(0));\nConsole.WriteLine(ClampEnergy(40));\nConsole.WriteLine(ClampEnergy(100));\nConsole.WriteLine(ClampEnergy(120));",
+  "solution": "int Limit(int value)\n{\n    if (value < 0)\n    {\n        return 0;\n    }\n    if (value > 100)\n    {\n        return 100;\n    }\n    return value;\n}\n\nint Charge(int current, int added)\n{\n    return Limit(current + added);\n}\n\nConsole.WriteLine(Charge(70, 20));\nConsole.WriteLine(Charge(90, 30));\nConsole.WriteLine(Charge(10, -40));",
   "difficulty": "medium"
 }

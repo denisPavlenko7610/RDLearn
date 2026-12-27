@@ -29,7 +29,7 @@ test("learner completes the first C# exercise in the browser runtime", async ({
   page,
 }) => {
   await page.goto("/learn");
-  await page.locator('main a[href="/learn/csharp-basic"]').click();
+  await page.locator('.catalog-list a[href="/learn/csharp-basic"]').click();
   await expect(page.getByRole("heading", { name: "C# с нуля" })).toBeVisible();
 
   await page.getByRole("link", { name: "Первый вывод" }).click();
