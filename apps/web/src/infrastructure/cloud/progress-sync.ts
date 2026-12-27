@@ -19,11 +19,14 @@ const maxAttempts = 4;
 /** Kept beside the progress, so both disappear together. */
 interface SyncState {
     uid: string;
+    /** Stays the same when an account deleted for inactivity is created again with a new uid. */
+    googleId?: string;
     /** Bookmarks both sides had after the last sync; without them a removed bookmark would keep coming back. */
     bookmarks: string[];
 }
 
 export interface SyncOptions {
+    googleId?: string;
     /** Drop what another account left on this device instead of merging it. */
     discardLocal?: boolean;
     /** The local database now holds everything known; later edits need another sync. */
@@ -42,10 +45,15 @@ async function readState(database: ProgressDatabase): Promise<SyncState | undefi
     return (await database.metadata.get(stateKey))?.value as SyncState | undefined;
 }
 
-/** True when the progress on this device was last synced with a different account. */
-export async function belongsToAnotherAccount(database: ProgressDatabase, uid: string): Promise<boolean> {
+/** True when the progress on this device was last synced by a different person. */
+export async function belongsToAnotherAccount(
+    database: ProgressDatabase,
+    uid: string,
+    googleId?: string,
+): Promise<boolean> {
     const state = await readState(database);
-    return state !== undefined && state.uid !== uid;
+    if (!state || state.uid === uid) return false;
+    return googleId === undefined || state.googleId !== googleId;
 }
 
 export async function forgetSyncState(database: ProgressDatabase): Promise<void> {
@@ -69,7 +77,7 @@ function mergeRecords(local: CloudRecords, remote: CloudRecords | null, base: Se
 
 async function mergeIntoDevice(
     database: ProgressDatabase,
-    uid: string,
+    {uid, googleId}: Pick<SyncState, 'uid' | 'googleId'>,
     remote: CloudRecords | null,
     discardLocal: boolean,
 ): Promise<{records: CloudRecords; changed: boolean}> {
@@ -105,7 +113,7 @@ async function mergeIntoDevice(
             await database.moduleChecks.bulkPut(records.moduleChecks);
         }
         // The owner is recorded with the first merged record; the bookmark base only once the cloud has them.
-        await database.metadata.put({key: stateKey, value: {uid, bookmarks: base} satisfies SyncState});
+        await database.metadata.put({key: stateKey, value: {uid, googleId, bookmarks: base} satisfies SyncState});
         return {records, changed: changed || discardLocal};
     });
 }
@@ -115,7 +123,7 @@ export async function syncProgress(
     database: ProgressDatabase,
     cloud: ProgressCloud,
     uid: string,
-    {discardLocal = false, onLocalMerged, now = Date.now()}: SyncOptions = {},
+    {googleId, discardLocal = false, onLocalMerged, now = Date.now()}: SyncOptions = {},
 ): Promise<SyncResult> {
     let localChanged = false;
     for (let attempt = 1; ; attempt += 1) {
@@ -123,7 +131,7 @@ export async function syncProgress(
         if (copy && copy.schemaVersion > cloudSchemaVersion) throw new CloudError('newer-version');
         const remote = copy ? await decodeSnapshot(copy.snapshot) : null;
 
-        const merged = await mergeIntoDevice(database, uid, remote, discardLocal && attempt === 1);
+        const merged = await mergeIntoDevice(database, {uid, googleId}, remote, discardLocal && attempt === 1);
         localChanged ||= merged.changed;
         onLocalMerged?.();
 
@@ -142,7 +150,7 @@ export async function syncProgress(
 
         await database.metadata.put({
             key: stateKey,
-            value: {uid, bookmarks: merged.records.bookmarks.map(bookmarkKey)} satisfies SyncState,
+            value: {uid, googleId, bookmarks: merged.records.bookmarks.map(bookmarkKey)} satisfies SyncState,
         });
         return {localChanged};
     }

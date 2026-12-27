@@ -73,6 +73,19 @@ public sealed class WebPagesIntegrationTests : IDisposable
 		Assert.DoesNotContain("shell", await response.Content.ReadAsStringAsync());
 	}
 
+	[Theory]
+	[InlineData("", HttpStatusCode.NotFound)]
+	[InlineData("https://donatello.to/example", HttpStatusCode.OK)]
+	public async Task SupportPage_ExistsOnlyWithAnAddress(string url, HttpStatusCode expected)
+	{
+		WritePage("support.json", $$"""{"url":"{{url}}"}""");
+		using HttpClient client = CreateClient();
+
+		using HttpResponseMessage response = await client.GetAsync("/support");
+
+		Assert.Equal(expected, response.StatusCode);
+	}
+
 	public void Dispose()
 	{
 		factory.Dispose();

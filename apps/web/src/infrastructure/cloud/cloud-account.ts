@@ -6,6 +6,8 @@ import {belongsToAnotherAccount, forgetSyncState, syncProgress} from './progress
 export interface CloudUser {
     uid: string;
     name: string;
+    /** The Google account behind the user; unlike `uid` it survives the deletion of the user. */
+    googleId?: string;
 }
 
 export interface CloudClient {
@@ -214,12 +216,13 @@ export class CloudAccount {
                 this.forget();
                 return;
             }
-            if (!discardLocal && (await belongsToAnotherAccount(this.database, user.uid))) {
+            if (!discardLocal && (await belongsToAnotherAccount(this.database, user.uid, user.googleId))) {
                 this.update({status: 'other-account'});
                 return;
             }
             const {localChanged} = await withLock(() =>
                 syncProgress(this.database, client.progress(user.uid), user.uid, {
+                    googleId: user.googleId,
                     discardLocal,
                     onLocalMerged: () => this.setDirty(false),
                 }),

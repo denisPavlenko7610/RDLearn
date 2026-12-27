@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.Extensions.FileProviders;
 using RDLearn.Api.Courses;
 
@@ -132,6 +133,18 @@ foreach (string clientRoute in new[]
 	{ "/start", "/playground", "/progress", "/bookmarks", "/review", "/settings", "/projects", "/about", "/privacy", "/licenses" })
 {
 	app.MapFallbackToFile(clientRoute, "index.html");
+}
+
+// /support exists only when the build carries a Donatello address.
+IFileInfo support = app.Environment.WebRootFileProvider.GetFileInfo("support.json");
+if (support.Exists)
+{
+	using Stream stream = support.CreateReadStream();
+	using JsonDocument document = JsonDocument.Parse(stream);
+	if (!string.IsNullOrEmpty(document.RootElement.GetProperty("url").GetString()))
+	{
+		app.MapFallbackToFile("/support", "index.html");
+	}
 }
 
 app.MapFallbackToFile("/check/{course}/{module}", "index.html");

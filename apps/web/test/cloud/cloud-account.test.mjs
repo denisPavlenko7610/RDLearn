@@ -231,6 +231,34 @@ test('another account is not mixed in without an answer', async context => {
     assert.equal(await database.lessonProgress.count(), 1);
 });
 
+test('an account removed for inactivity comes back with the same progress and no question', async context => {
+    const google = {googleId: 'google-alice'};
+    const {account, database, copies, server, state} = setup(context, {next: {...alice, ...google}});
+    await database.lessonProgress.put(lesson('one'));
+    await account.signIn();
+
+    copies.delete('alice');
+    server.user = null;
+    await account.sync();
+    assert.equal(state().status, 'signed-out');
+    assert.equal(await database.lessonProgress.count(), 1);
+
+    server.next = {uid: 'alice-again', name: 'Alice', ...google};
+    await account.signIn();
+    assert.equal(state().status, 'idle');
+    const saved = await decodeSnapshot(copies.get('alice-again').snapshot);
+    assert.deepEqual(
+        saved.lessonProgress.map(({lessonId}) => lessonId),
+        ['one'],
+    );
+
+    // Somebody else on the same device still gets the question.
+    await account.signOut();
+    server.next = {...bob, googleId: 'google-bob'};
+    await account.signIn();
+    assert.equal(state().status, 'other-account');
+});
+
 test('deleting the account confirms the sign-in first and keeps local progress', async context => {
     const {account, database, calls, copies, state} = setup(context);
     await database.lessonProgress.put(lesson('one'));

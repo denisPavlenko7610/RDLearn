@@ -88,3 +88,22 @@ test("nested pages become extensionless files and unknown paths get a 404 page",
   assert.doesNotMatch(read("api/404.html"), /shell/);
   assert.doesNotMatch(read("assets/404.html"), /shell/);
 });
+
+test("/support is published only with a Donatello address", (t) => {
+  for (const [url, published] of [
+    ["", false],
+    ["https://donatello.to/example", true],
+  ]) {
+    const root = mkdtempSync(path.join(os.tmpdir(), "rdlearn-support-"));
+    t.after(() => rmSync(root, { recursive: true, force: true }));
+    const source = path.join(root, "dist");
+    const target = path.join(root, "site");
+    mkdirSync(source, { recursive: true });
+    writeFileSync(path.join(source, "index.html"), "shell");
+    writeFileSync(path.join(source, "support.json"), JSON.stringify({ url }));
+
+    buildStaticSite(source, target);
+
+    assert.equal(existsSync(path.join(target, "support.html")), published);
+  }
+});

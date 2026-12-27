@@ -1,5 +1,6 @@
 import notice from '../../../../../NOTICE?raw';
 import type {ReactNode} from 'react';
+import {supportUrl} from '../../app/site-links.ts';
 import {analyticsConfig} from '../../infrastructure/analytics/analytics';
 import {InfoSections, type InfoSection} from '../../components/InfoSections.ts';
 import {Page, PageHeader} from '../../components/Page';
@@ -28,15 +29,14 @@ export function AboutPage() {
 }
 
 export function PrivacyPage() {
-    const {sections, counter, counterPolicy, hostingPolicies} = messages.privacy;
+    const {sections, counter, counterPolicy, hostingPolicies, support} = messages.privacy;
+    const shown = analyticsConfig
+        ? sections.map(section => (section.title === counter.title ? counter : section))
+        : sections;
     return (
         <InfoPage
             {...messages.privacy}
-            sections={
-                analyticsConfig
-                    ? sections.map(section => (section.title === counter.title ? counter : section))
-                    : sections
-            }
+            sections={supportUrl ? [...shown, support] : shown}
         >
             <ul>
                 {(analyticsConfig ? [...hostingPolicies, counterPolicy] : hostingPolicies).map(({label, href}) => (
@@ -47,6 +47,18 @@ export function PrivacyPage() {
                     </li>
                 ))}
             </ul>
+        </InfoPage>
+    );
+}
+
+export function SupportPage() {
+    return (
+        <InfoPage {...messages.support}>
+            <p>
+                <a href={supportUrl} rel="noreferrer">
+                    {messages.support.link}
+                </a>
+            </p>
         </InfoPage>
     );
 }

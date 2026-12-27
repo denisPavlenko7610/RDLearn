@@ -4,6 +4,7 @@ import '../styles/pages.css';
 import {ContentRoute} from '../components/ContentRoute';
 import {LoadingState, Page} from '../components/Page';
 import {RedirectToLesson} from './RedirectToLesson';
+import {supportUrl} from './site-links.ts';
 import {messages} from '../locales/index.ts';
 import {
     lessonPath,
@@ -38,6 +39,7 @@ const ProjectsPage = lazy(() => import('../learning/projects/ProjectsPage').then
 const AboutPage = lazy(() => import('../learning/info/InfoPages').then(m => ({default: m.AboutPage})));
 const PrivacyPage = lazy(() => import('../learning/info/InfoPages').then(m => ({default: m.PrivacyPage})));
 const LicensesPage = lazy(() => import('../learning/info/InfoPages').then(m => ({default: m.LicensesPage})));
+const SupportPage = lazy(() => import('../learning/info/InfoPages').then(m => ({default: m.SupportPage})));
 
 function withSuspense(node: React.ReactNode) {
     const fallback = (
@@ -83,6 +85,7 @@ export default function resolveRoute(path: string) {
     if (path === '/about') return withSuspense(<AboutPage />);
     if (path === '/privacy') return withSuspense(<PrivacyPage />);
     if (path === '/licenses') return withSuspense(<LicensesPage />);
+    if (path === '/support' && supportUrl) return withSuspense(<SupportPage />);
     if (path === '/practice') {
         return (
             <ContentRoute<PracticeManifest>

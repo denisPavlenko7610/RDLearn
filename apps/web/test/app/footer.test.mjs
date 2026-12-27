@@ -3,7 +3,7 @@ import {test} from 'node:test';
 import {createElement} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {Footer} from '../../src/components/shell/Footer.ts';
-import {siteLinks} from '../../src/app/site-links.ts';
+import {siteLinks, supportUrl} from '../../src/app/site-links.ts';
 
 const render = links => renderToStaticMarkup(createElement(Footer, {links}));
 
@@ -26,9 +26,14 @@ test('Footer is omitted when no link is filled', () => {
 test('configured links point only to existing routes or HTTPS addresses', () => {
     for (const {label, href} of siteLinks) {
         assert.ok(
-            ['', '/learn', '/practice', '/projects', '/about', '/privacy', '/licenses'].includes(href) ||
+            ['', '/learn', '/practice', '/projects', '/about', '/support', '/privacy', '/licenses'].includes(href) ||
                 href.startsWith('https://'),
             `${label}: ${href}`,
         );
     }
+});
+
+test('support is linked only with a Donatello page address', () => {
+    assert.match(supportUrl, /^(https:\/\/donatello\.to\/[\w.-]+)?$/);
+    assert.equal(siteLinks.find(link => link.label === 'support').href, supportUrl ? '/support' : '');
 });

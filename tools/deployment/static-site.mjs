@@ -30,6 +30,13 @@ export const clientRoutes = [
   "/licenses",
 ];
 
+/** /support exists only when the build carries a Donatello address. */
+function supportRoutes(source) {
+  const file = path.join(source, "support.json");
+  if (!existsSync(file)) return [];
+  return JSON.parse(readFileSync(file, "utf8")).url ? ["/support"] : [];
+}
+
 /** The same content paths as in ASP.NET, answered with the prebuilt JSON. */
 const redirects = `/api/v1/courses /content/courses.json 200
 /api/v1/exercises /content/exercises.json 200
@@ -81,7 +88,7 @@ export function buildStaticSite(source = webDist, target = staticSite) {
     );
   }
 
-  for (const route of clientRoutes) {
+  for (const route of [...clientRoutes, ...supportRoutes(source)]) {
     writeFileSync(path.join(target, `${route}.html`), shell);
   }
 

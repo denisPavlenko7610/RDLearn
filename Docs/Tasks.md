@@ -187,7 +187,7 @@
 
 ## G3. Хранение
 
-- CF-2390 `Opus / Astra` [P2] Очистка копий после года без посещений — Ручной скрипт, когда занято больше 50% места.
+- CF-2390 `Opus / Astra` **done** · [P2] Очистка копий после года без посещений — Ручной скрипт, когда занято больше 50% места.
   Зависит от CF-2371, 2372. [Карточка](AGENT_TASKS_GROWTH.md#cf-2390--m--очистка-копий-после-года-без-посещений)
 
 ## G4. Набор проектов
@@ -560,9 +560,8 @@
   Pages Free. [Результат](../Docs/STATUS.md#cf-159--размер-статических-артефактов)
 - CF-160 **done** · [P0] Создать GitHub Actions CI — web/content, .NET и cross-browser E2E jobs запускаются для push и
   pull request, production artifacts проверяются по лимитам. [Результат](../Docs/STATUS.md#cf-160--github-actions-ci)
-- CF-161 `Sonnet / Sol` **blocked** · [P0] Создать deploy workflow — нужны подтверждённые production targets, origin-ы и
-  настроенные GitHub deploy credentials; доступ к настройкам
-  отсутствует. [Блокер](../Docs/STATUS.md#cf-161--deploy-workflow)
+- CF-161 `Sonnet / Sol` **done** · [P0] Создать deploy workflow — после зелёного CI публикует web и runner из одного
+  commit на Cloudflare Pages. [Результат](../Docs/STATUS.md#cf-161--cf-3005--выпуск-web-и-runner-после-ci)
 - CF-162 **done** · [P0] Добавить headers и CSP — заголовки API и политики обоих статических origin-ов покрыты тестами и
   production build. [Результат](../Docs/STATUS.md#cf-162--security-headers-и-csp)
 - CF-163 **done** · [P0] Создать NOTICE — production npm dependencies, NuGet packages и bundled .NET/Roslyn components
@@ -731,8 +730,8 @@
 - CF-236 `Sonnet / Sol` [P1] Добавить редактор метаданных — DoD: Экспорт соответствует схеме.
 - CF-237 `Sonnet / Sol` [P1] Добавить редактор тестов — DoD: Некорректные аргументы подсвечены.
 - CF-238 `Sonnet / Sol` [P1] Добавить preview урока — DoD: Рендер совпадает с публичным.
-- CF-239 `Opus / Astra` **partial** · [P1] Добавить проверку решений в CI — DoD: Ошибка блокирует публикацию. Ветки
-  `production` нет, публикация из `master` не ждёт CI. [Результат](STATUS.md#cf-239-проверка-решений-в-ci)
+- CF-239 `Opus / Astra` **done** · [P1] Добавить проверку решений в CI — DoD: Ошибка блокирует публикацию.
+  Публикация из `master` ждёт job `solutions` (CF-161). [Результат](STATUS.md#cf-239-проверка-решений-в-ci)
 - CF-240 `Sonnet / Sol` [P1] Добавить журнал редакций — DoD: Изменения доступны по revision.
 - CF-241 `Sonnet / Sol` [P1] Добавить импорт пакета — DoD: Ошибочный пакет не меняет текущий контент.
 - CF-242 `Sonnet / Sol` [P1] Добавить экспорт пакета — DoD: Повторный импорт сохраняет ID.
@@ -3280,7 +3279,7 @@ CF-3398–CF-3414: карточки и статусы — в [плане](COMPLE
   контента (урок/статья/упражнение). Использует `/content/search-index.json`. [GDD: "поиск"]
 - CF-3004 `Opus / Astra` **[P0]** Подтвердить лицензии и приватность — опубликовать страницы `/licenses`, `/privacy`,
   `/about` с реальными данными. [GDD: "Подтверждены лицензии, тексты приватности"] Связано с CF-035.
-- CF-3005 `Opus / Astra` **[P1]** Настроить CI/CD — GitHub Actions для сборки, тестов и публикации на
+- CF-3005 `Opus / Astra` **done** · **[P1]** Настроить CI/CD — GitHub Actions для сборки, тестов и публикации на
   Render/Cloudflare. [GDD: "CI, проверки runner, страницы и API"]
 
 ### Полноценный релиз (этап F)

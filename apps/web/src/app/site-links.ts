@@ -1,4 +1,11 @@
 import type {messages} from '../locales/index.ts';
+import support from '../../public/support.json' with {type: 'json'};
+
+/**
+ * The Donatello page. The address lives in public/support.json: ASP.NET and the static build read the same file.
+ * While it is empty there is no /support page, footer link or sitemap entry.
+ */
+export const supportUrl: string = support.url;
 
 export interface SiteLink {
     label: keyof typeof messages.footer.links;
@@ -12,6 +19,7 @@ export const siteLinks: readonly SiteLink[] = [
     {label: 'knowledge', href: ''},
     {label: 'projects', href: '/projects'},
     {label: 'about', href: '/about'},
+    {label: 'support', href: supportUrl && '/support'},
     {label: 'privacy', href: '/privacy'},
     {label: 'licenses', href: '/licenses'},
     {label: 'youtube', href: ''},

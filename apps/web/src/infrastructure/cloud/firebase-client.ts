@@ -29,7 +29,11 @@ const firebaseConfig = {
 /** Firebase lets an account be deleted only within five minutes of signing in. */
 const recentSignInMs = 4 * 60 * 1000;
 
-const toCloudUser = (user: User): CloudUser => ({uid: user.uid, name: user.displayName || user.email || user.uid});
+const toCloudUser = (user: User): CloudUser => ({
+    uid: user.uid,
+    name: user.displayName || user.email || user.uid,
+    googleId: user.providerData.find(({providerId}) => providerId === GoogleAuthProvider.PROVIDER_ID)?.uid,
+});
 
 export function createFirebaseClient(): CloudClient {
     const app = initializeApp(firebaseConfig);

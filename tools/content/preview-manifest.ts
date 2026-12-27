@@ -671,9 +671,15 @@ export function generateStaticPages(
   return pages;
 }
 
+function readSupportUrl(): string {
+  const file = new URL("../../apps/web/public/support.json", import.meta.url);
+  return JSON.parse(readFileSync(file, "utf8")).url;
+}
+
 export function generateSeoFiles(
   pages: ReadonlyMap<string, string>,
   siteOrigin: string,
+  supportUrl: string = readSupportUrl(),
 ): Map<string, string> {
   const parsedOrigin = new URL(siteOrigin);
   if (
@@ -685,6 +691,7 @@ export function generateSeoFiles(
 
   const pagePaths = [
     "/",
+    ...(supportUrl ? ["/support"] : []),
     ...[...pages.keys()].map(
       (fileName) => `/${fileName.replace(/\/index\.html$/, "")}`,
     ),
