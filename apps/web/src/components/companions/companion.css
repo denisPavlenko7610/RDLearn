@@ -14,7 +14,6 @@
     flex: 1 1 5.5rem;
     position: relative;
     overflow: hidden;
-    animation: companion-enter 0.25s ease-out;
 }
 
 .companion-art .character-art {
@@ -25,7 +24,15 @@
     object-fit: contain;
     object-position: 50% 100%;
     transform-origin: 50% 100%;
-    animation: companion-breathe 5s ease-in-out infinite;
+}
+
+.companion[data-motion='on'] .companion-art[data-reaction='passed'] .character-art,
+.companion[data-motion='on'] .companion-art[data-reaction='fixed'] .character-art {
+    animation: companion-success 0.45s ease-out;
+}
+
+.companion[data-motion='on'] .companion-art[data-mood='thinking'] .character-art {
+    animation: companion-thinking 0.7s ease-in-out;
 }
 
 .companion-bubble {
@@ -58,8 +65,6 @@
     overflow-wrap: break-word;
 }
 
-}
-
 .companion button {
     border: 0;
     padding: var(--space-1) 0;
@@ -79,16 +84,29 @@
     display: none;
 }
 
-@keyframes companion-enter {
-    from {
-        opacity: 0;
-        transform: translateY(0.75rem);
+@keyframes companion-success {
+    0%,
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    45% {
+        opacity: 0.96;
+        transform: translateY(-0.3rem);
     }
 }
 
-@keyframes companion-breathe {
+@keyframes companion-thinking {
+    0%,
+    100% {
+        opacity: 1;
+        transform: rotate(0);
+    }
+
     50% {
-        transform: scaleY(1.012);
+        opacity: 0.98;
+        transform: rotate(-1.5deg);
     }
 }
 

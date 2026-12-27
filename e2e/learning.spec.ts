@@ -52,12 +52,22 @@ test("learner completes the first C# exercise in the browser runtime", async ({
   const isMac = await page.evaluate(() => navigator.userAgent.includes("Macintosh"));
   await page.keyboard.press(isMac ? "Meta+A" : "Control+A");
   // insertText skips Monaco's suggestions, which can rewrite typed code.
+  await page.keyboard.insertText('Console.WriteLine("WRONG");');
+  await checkButton.click();
+
+  await expect(page.locator(".result-state")).toHaveText("ЕСТЬ РАСХОЖДЕНИЯ");
+  await editor.click();
+  await page.keyboard.press(isMac ? "Meta+A" : "Control+A");
   await page.keyboard.insertText('Console.WriteLine("READY");');
   await checkButton.click();
 
   await expect(page.locator(".result-state")).toHaveText("ПРОВЕРКА ПРОЙДЕНА");
   await expect(page.locator(".stdout")).toHaveText("READY");
-  await expect(page.getByText("Попыток: 1")).toBeVisible();
+  await expect(page.locator(".achievement-announcement")).toContainText(
+    "После ошибки",
+    { timeout: 15_000 },
+  );
+  await expect(page.getByText("Попыток: 2")).toBeVisible();
   await expect(page.getByText("XP за задачу: 10")).toBeVisible();
 
   await page.getByRole("link", { name: "Следующее задание: Журнал" }).click();

@@ -1,3 +1,4 @@
+import {courseGuide} from '../story/course-guide';
 import {useEffect, useState} from 'react';
 import {useProgressRevision} from '../../infrastructure/cloud/cloud-provider';
 import {useProgressDatabase} from '../../infrastructure/progress/progress-provider';
@@ -67,7 +68,7 @@ export function CoursePage({course}: {course: CoursePackage}) {
             crumbs={[{label: messages.course.courseCatalog, href: '/learn'}, {label: course.title}]}
         >
             <PageHeader
-                character="ren"
+                character={courseGuide(course.id) ?? 'ren'}
                 eyebrow={course.availability === 'preview' ? messages.course.preview : undefined}
                 title={course.title}
                 description={course.description}

@@ -59,6 +59,23 @@ function isAllowed(host: AnalyticsHost): boolean {
     return host.doNotTrack !== '1' && readAnalyticsEnabled(host.storage);
 }
 
+export function trackNavigation(
+    config: AnalyticsConfig | null = analyticsConfig,
+    host: AnalyticsHost | undefined = config ? getBrowserHost() : undefined,
+): void {
+    if (!config || !host || !isAllowed(host)) return;
+    try {
+        const sent = host.tracker()?.track({
+            website: config.websiteId,
+            hostname: host.location.hostname,
+            url: host.location.pathname,
+        });
+        if (sent instanceof Promise) sent.catch(() => {});
+    } catch {
+        // Analytics must not interrupt navigation.
+    }
+}
+
 /** Loads the tracker and counts one page view. Failures stay silent: learning never depends on the counter. */
 export function startAnalytics(
     config: AnalyticsConfig | null = analyticsConfig,
@@ -74,17 +91,7 @@ export function startAnalytics(
     script.setAttribute('data-auto-track', 'false');
     script.setAttribute('data-do-not-track', 'true');
     script.onload = () => {
-        if (!isAllowed(host)) return;
-        try {
-            const sent = host.tracker()?.track({
-                website: config.websiteId,
-                hostname: host.location.hostname,
-                url: host.location.pathname,
-            });
-            if (sent instanceof Promise) sent.catch(() => {});
-        } catch {
-            // A broken tracker is ignored.
-        }
+        trackNavigation(config, host);
     };
     host.document.head.appendChild(script);
 }

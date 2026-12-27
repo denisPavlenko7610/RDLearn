@@ -38,6 +38,25 @@ const redirects = `/api/v1/courses /content/courses.json 200
 /api/v1/exercises/:id /content/exercises/:id.json 200
 `;
 
+function legacyLessonRedirects(source) {
+  const courses = path.join(source, "content", "courses");
+  if (!existsSync(courses)) return [];
+
+  return readdirSync(courses)
+    .filter((name) => name.endsWith(".json"))
+    .flatMap((name) => {
+      const course = JSON.parse(readFileSync(path.join(courses, name), "utf8"));
+      return course.modules.flatMap((module) =>
+        (module.lessons ?? [])
+          .filter(({ id, slug }) => id !== slug)
+          .map(
+            ({ id, slug }) =>
+              `/learn/${course.id}/${id} /learn/${course.id}/${slug} 301`,
+          ),
+      );
+    });
+}
+
 const plainNotFound = "<!doctype html><title>404</title><p>Not found</p>\n";
 
 export function buildStaticSite(source = webDist, target = staticSite) {
@@ -72,7 +91,10 @@ export function buildStaticSite(source = webDist, target = staticSite) {
     const course = JSON.parse(readFileSync(path.join(courses, file), "utf8"));
     mkdirSync(path.join(target, "check", course.id), { recursive: true });
     for (const module of course.modules) {
-      writeFileSync(path.join(target, "check", course.id, `${module.id}.html`), shell);
+      writeFileSync(
+        path.join(target, "check", course.id, `${module.id}.html`),
+        shell,
+      );
     }
   }
 
@@ -82,7 +104,10 @@ export function buildStaticSite(source = webDist, target = staticSite) {
     mkdirSync(path.join(target, directory), { recursive: true });
     writeFileSync(path.join(target, directory, "404.html"), plainNotFound);
   }
-  writeFileSync(path.join(target, "_redirects"), redirects);
+  writeFileSync(
+    path.join(target, "_redirects"),
+    [...legacyLessonRedirects(source), redirects.trimEnd()].join("\n") + "\n",
+  );
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

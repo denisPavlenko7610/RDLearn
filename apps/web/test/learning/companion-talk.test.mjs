@@ -12,6 +12,7 @@ import {
     saveTalkPositions,
     startTalk,
 } from '../../src/learning/story/companion-talk.ts';
+import {isCourseGuide} from '../../src/learning/story/course-guide.ts';
 import {messages} from '../../src/locales/index.ts';
 
 const {crew} = messages.companions;
@@ -62,7 +63,7 @@ test('English words stay rare: no more than one line in ten', () => {
 });
 
 test('neighbouring lessons open with different characters', () => {
-    const earlyCompanions = companionNames.filter(name => name !== 'delta');
+    const earlyCompanions = companionNames.filter(name => name !== 'delta' && !isCourseGuide(name));
     const speakers = earlyCompanions.map(
         (_, index) => startTalk(`/learn/csharp-basic/cs-lesson-00${index + 1}`).speaker,
     );
@@ -189,5 +190,21 @@ test('Delta uses a single shell and eight distinct screens and speaks in short u
     for (const line of [...chatter.map(({text}) => text), ...Object.values(reactions).flat()]) {
         assert.equal(line, line.toUpperCase());
         assert.ok(line.split(/\s+/).length >= 3 && line.split(/\s+/).length <= 8, line);
+    }
+});
+
+test('the assigned guide stays on their course through every step and reaction', () => {
+    for (const [courseId, guide] of [['python-basics', 'vera'], ['ai-agents', 'mark']]) {
+        let talk = continueTalk(startTalk('/practice/example'), {type: 'lesson', courseId});
+        for (let i = 0; i < 36; i++) {
+            talk = continueTalk(talk, {type: 'step'});
+            assert.equal(talk.speaker, guide);
+        }
+        for (const event of events) {
+            talk = continueTalk(talk, {type: 'react', event});
+            assert.ok(crew[guide].reactions[event].includes(getCompanionLine(talk).text));
+        }
+        talk = continueTalk(talk, {type: 'lesson', courseId: 'csharp-basic', lessonId: 'cs-lesson-001'});
+        assert.notEqual(talk.speaker, guide);
     }
 });

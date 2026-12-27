@@ -1,9 +1,6 @@
 import {useEffect, useState} from 'react';
-import {
-    getCompanionLine,
-    saveTalkPositions,
-    type CompanionTalk,
-} from '../../learning/story/companion-talk';
+import {useIdleMotion} from '../../appearance/use-motion';
+import {getCompanionLine, saveTalkPositions, type CompanionTalk} from '../../learning/story/companion-talk';
 import {messages} from '../../locales/index.ts';
 import {CharacterArt} from './CharacterArt';
 import './companion.css';
@@ -12,18 +9,26 @@ import './companion.css';
 export function Companion({talk}: {talk: CompanionTalk}) {
     // Only narrow screens fold the line, so that it does not take space from the lesson.
     const [expanded, setExpanded] = useState(false);
+    const idleMotion = useIdleMotion();
     useEffect(() => saveTalkPositions(talk), [talk]);
 
     const {name, role} = messages.companions.crew[talk.speaker];
     const line = getCompanionLine(talk);
+    const reactionKey = talk.reaction ? `${talk.reaction}-${talk.reactionCounts[talk.reaction] ?? 0}` : '';
 
     return (
         <aside
             className={'companion' + (expanded ? ' expanded' : '')}
             aria-label={messages.companions.label(name)}
             data-speaker={talk.speaker}
+            data-motion={idleMotion ? 'on' : 'off'}
         >
-            <div className="companion-art" key={talk.speaker + line.mood}>
+            <div
+                className="companion-art"
+                data-mood={line.mood}
+                data-reaction={talk.reaction}
+                key={`${talk.speaker}-${line.mood}-${reactionKey}`}
+            >
                 <CharacterArt name={talk.speaker} mood={line.mood} />
             </div>
             <div className="companion-bubble">

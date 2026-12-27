@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { readFile } from "node:fs/promises";
 
 test("shows module summary after the module is completed", async ({ page }) => {
   let solution = "";
@@ -56,14 +57,147 @@ test("shows module summary after the module is completed", async ({ page }) => {
   await checkButton.click();
 
   await expect(output.locator(".result-state")).toHaveText("ПРОВЕРКА ПРОЙДЕНА");
-  await expect(
-    summary.getByRole("heading", { level: 3 }),
-  ).toHaveText("Итоги модуля «Пробуждение»");
+  await expect(page.locator(".achievement-announcement")).toContainText(
+    "Первый модуль",
+    { timeout: 15_000 },
+  );
+  await expect(summary.getByRole("heading", { level: 3 })).toHaveText(
+    "Итоги модуля «Пробуждение»",
+  );
   await expect(summary).toContainText("Терминал отвечает, батареи посчитаны");
   await expect(summary).toContainText("вывод");
-  await expect(output.locator(".task-passed")).toContainText("модуль пройден +50");
+  await expect(output.locator(".task-passed")).toContainText(
+    "модуль пройден +50",
+  );
   await expect(output.locator(".result-next, .pause-offer a")).toHaveAttribute(
     "href",
     "/learn/csharp-basic/cs-lesson-005",
   );
+  const scene = page.getByRole("dialog", {
+    name: "Сцена после модуля «Пробуждение»",
+  });
+  await expect(scene).toContainText("Внизу загорается одна улица.");
+  await expect(summary).toBeVisible();
+  await expect(output.locator(".task-passed")).toBeVisible();
+  await scene.getByRole("button", { name: "Дальше" }).click();
+  await expect(scene).toContainText("Видишь пекарню на углу?");
+  await page.keyboard.press("Escape");
+  await expect(scene).toHaveCount(0);
+  await expect(output).toBeFocused();
+
+  const shiftCard = output.locator(".module-completion-card");
+  await expect(shiftCard).toBeVisible();
+  const traineeName =
+    "Стажёр с очень длинным именем, которое должно уместиться на изображении";
+  await shiftCard
+    .getByRole("textbox", { name: "Имя на карточке (необязательно)" })
+    .fill(traineeName);
+  await page.context().setOffline(true);
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    shiftCard.getByRole("button", { name: "Скачать PNG" }).click(),
+  ]);
+  expect(download.suggestedFilename()).toBe("rdlearn-awakening.png");
+  const downloadPath = await download.path();
+  expect(downloadPath).not.toBeNull();
+  const png = await readFile(downloadPath!);
+  expect(png.subarray(0, 8)).toEqual(
+    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
+  );
+  expect(png.readUInt32BE(16)).toBe(1200);
+  expect(png.readUInt32BE(20)).toBe(675);
+  const storedSettings = await page.evaluate(async () => {
+    const request = indexedDB.open("rdlearn-progress");
+    const database = await new Promise<IDBDatabase>((resolve, reject) => {
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const transaction = database.transaction("settings", "readonly");
+    const values = await new Promise<unknown[]>((resolve, reject) => {
+      const read = transaction.objectStore("settings").getAll();
+      read.onsuccess = () => resolve(read.result);
+      read.onerror = () => reject(read.error);
+    });
+    database.close();
+    return values;
+  });
+  expect(JSON.stringify(storedSettings)).not.toContain(traineeName);
+  await page.context().setOffline(false);
+
+  await page.reload();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
+test("keeps the final scene message as plain text in local settings", async ({
+  page,
+}) => {
+  let solution = "";
+  await page.route("**/api/v1/exercises/cs-ex-043", async (route) => {
+    const response = await route.fetch();
+    const exercise = await response.json();
+    solution = exercise.solution;
+    exercise.module.exercises = [
+      { id: exercise.id, revision: exercise.revision },
+    ];
+    await route.fulfill({ response, json: exercise });
+  });
+
+  await page.goto("/practice/cs-ex-043");
+  const checkButton = page.getByRole("button", { name: /Проверить/ });
+  await expect(checkButton).toBeEnabled({ timeout: 180_000 });
+  const editor = page.locator(".monaco-editor .view-lines");
+  const isMac = await page.evaluate(() =>
+    navigator.userAgent.includes("Macintosh"),
+  );
+  await editor.click();
+  await page.keyboard.press(isMac ? "Meta+A" : "Control+A");
+  await page.keyboard.insertText(solution);
+  await checkButton.click();
+
+  await expect(page.locator(".module-completion")).toHaveCount(1, {
+    timeout: 180_000,
+  });
+  const scene = page.getByRole("dialog", {
+    name: "Сцена после модуля «Восстановление»",
+  });
+  await expect(scene).toBeVisible();
+  for (let index = 0; index < 6; index += 1) {
+    await scene.getByRole("button", { name: "Дальше" }).click();
+  }
+  await expect(scene).toContainText(
+    "Завтра придёт новый стажёр. Что ему сказать?",
+    { timeout: 180_000 },
+  );
+  const message = '<img src=x onerror="alert(1)">';
+  const input = scene.getByRole("textbox");
+  await expect(input).toHaveAttribute("maxlength", "200");
+  await input.fill(message);
+  await expect(scene.locator(".module-scene-learner-line")).toHaveText(message);
+  await expect(scene.locator("img")).toHaveCount(0);
+
+  const readSavedMessage = () =>
+    page.evaluate(async () => {
+      const database = await new Promise<IDBDatabase>((resolve, reject) => {
+        const opening = indexedDB.open("rdlearn-progress");
+        opening.onsuccess = () => resolve(opening.result);
+        opening.onerror = () => reject(opening.error);
+      });
+      const transaction = database.transaction("settings", "readonly");
+      const request = transaction
+        .objectStore("settings")
+        .get("module-completion.next-trainee-message");
+      const value = await new Promise<unknown>((resolve, reject) => {
+        request.onsuccess = () => resolve(request.result?.value);
+        request.onerror = () => reject(request.error);
+      });
+      database.close();
+      return value;
+    });
+  await expect.poll(readSavedMessage).toBe(message);
+
+  await scene.getByRole("button", { name: "Пропустить" }).click();
+  await expect(scene).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect.poll(readSavedMessage).toBe(message);
 });

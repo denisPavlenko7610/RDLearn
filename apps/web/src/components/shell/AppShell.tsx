@@ -86,7 +86,7 @@ export function AppShell({path, children}: {path: string; children: ReactNode}) 
                     <NavGroup title={messages.shell.learningGroup} items={getLearningItems(coursePath)} path={path} />
                     <NavGroup title={messages.shell.personalGroup} items={personalItems} path={path} />
                 </nav>
-                {charactersVisible && hasCompanion(path) ? (
+                {charactersVisible && hasCompanion(path) && (path === '/playground' || talk.lessonResolved) ? (
                     <Companion talk={talk} />
                 ) : (
                     <p className="shell-note">

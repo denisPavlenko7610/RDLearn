@@ -9,9 +9,9 @@ export function useCompanion() {
 }
 
 /** Resolve story availability from the lesson behind this page, including exercise routes. */
-export function useCompanionLesson(lessonId?: string): void {
+export function useCompanionLesson(lessonId?: string, courseId?: string): void {
     const tellCompanion = useCompanion();
     useEffect(() => {
-        tellCompanion({type: 'lesson', lessonId});
-    }, [tellCompanion, lessonId]);
+        tellCompanion({type: 'lesson', lessonId, courseId});
+    }, [tellCompanion, lessonId, courseId]);
 }

@@ -1,4 +1,5 @@
 import {messages} from '../../locales/index.ts';
+import {courseGuide, isCourseGuide} from './course-guide.ts';
 
 const {crew} = messages.companions;
 
@@ -15,11 +16,13 @@ export interface CompanionTalk {
     /** Next chatter line of each character. It is kept between visits, so stories do not start over. */
     positions: Partial<Record<CompanionName, number>>;
     deltaAvailable?: boolean;
+    lessonResolved?: boolean;
+    guide?: CompanionName;
     reaction?: CompanionEvent;
     reactionCounts: Partial<Record<CompanionEvent, number>>;
 }
 
-export type CompanionAction = {type: 'next'} | {type: 'step'} | {type: 'react'; event: CompanionEvent} | {type: 'lesson'; lessonId?: string};
+export type CompanionAction = {type: 'next'} | {type: 'step'} | {type: 'react'; event: CompanionEvent} | {type: 'lesson'; lessonId?: string; courseId?: string};
 
 export interface CompanionLine {
     mood: CompanionMood;
@@ -38,7 +41,8 @@ const linesPerSpeaker = 3;
 const stepsPerLine = 3;
 
 export const companionNames = Object.keys(crew) as CompanionName[];
-const earlyCompanions = companionNames.filter(name => name !== 'delta');
+const rotatingCompanions = companionNames.filter(name => !isCourseGuide(name));
+const earlyCompanions = rotatingCompanions.filter(name => name !== 'delta');
 
 
 const reactionMoods: Record<CompanionEvent, CompanionMood> = {
@@ -116,23 +120,32 @@ export function startTalk(path: string, positions: CompanionTalk['positions'] = 
 }
 
 function callNext(talk: CompanionTalk): CompanionTalk {
-    const names: readonly CompanionName[] = talk.deltaAvailable ? companionNames : earlyCompanions;
+    if (talk.guide) return {...talk, said: 1};
+    const names: readonly CompanionName[] = talk.deltaAvailable ? rotatingCompanions : earlyCompanions;
     const index = names.indexOf(talk.speaker);
     return {...talk, speaker: names[(index + 1) % names.length], said: 1};
 }
 
 export function continueTalk(talk: CompanionTalk, action: CompanionAction): CompanionTalk {
     if (action.type === 'lesson') {
+        const guide = courseGuide(action.courseId);
+        const entered = {...talk, guide, lessonResolved: true};
+        if (guide) {
+            return talk.speaker === guide
+                ? entered
+                : {...entered, speaker: guide, said: 1, deltaAvailable: false};
+        }
         const lessonNumber = /^cs-lesson-(\d+)$/.exec(action.lessonId ?? '')?.[1];
         const deltaAvailable = Number(lessonNumber) > 11;
-        if (deltaAvailable === Boolean(talk.deltaAvailable)) return talk;
+        if (talk.guide) return {...entered, deltaAvailable, speaker: earlyCompanions[0], said: 1, reaction: undefined};
+        if (deltaAvailable === Boolean(talk.deltaAvailable)) return entered;
         if (deltaAvailable && talk.positions.delta === undefined) {
-            return {...talk, deltaAvailable, speaker: 'delta', said: 1, reaction: undefined};
+            return {...entered, deltaAvailable, speaker: 'delta', said: 1, reaction: undefined};
         }
         if (!deltaAvailable && talk.speaker === 'delta') {
-            return {...talk, deltaAvailable, speaker: earlyCompanions[0], said: 1, reaction: undefined};
+            return {...entered, deltaAvailable, speaker: earlyCompanions[0], said: 1, reaction: undefined};
         }
-        return {...talk, deltaAvailable};
+        return {...entered, deltaAvailable};
     }
 
     if (action.type === 'react') {

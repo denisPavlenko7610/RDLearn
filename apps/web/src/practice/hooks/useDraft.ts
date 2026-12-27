@@ -82,7 +82,7 @@ export function useDraft(options: UseDraftOptions): UseDraftReturn {
     useEffect(() => {
         if (!draftLoaded || !edited) return;
         let active = true;
-        const cancel = debouncedSave.schedule({
+        debouncedSave.schedule({
             source,
             onStatus: status => {
                 if (active) setSaveStatus(status);
@@ -90,9 +90,10 @@ export function useDraft(options: UseDraftOptions): UseDraftReturn {
         });
         return () => {
             active = false;
-            cancel();
         };
     }, [debouncedSave, draftLoaded, edited, source]);
+
+    useEffect(() => () => debouncedSave.flush(), [debouncedSave]);
 
     const setSource = (newSource: string) => {
         setSourceState(newSource);

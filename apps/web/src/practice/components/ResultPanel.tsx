@@ -12,6 +12,9 @@ import type {RunnerLanguage, RunnerResult, RunnerDiagnostic} from '../../../../.
 import type {CheckAward} from '../../learning/lessons/lesson-progress';
 import {findOutputDifference, type OutputDifferenceHint} from '../output-difference';
 import {getModuleCompletion} from '../module-completion';
+import {ModuleCompletionCard} from './ModuleCompletionCard';
+import {ModuleCompletionScene} from './ModuleCompletionScene';
+import type {ProgressDatabase} from '../../infrastructure/progress/database';
 
 function renderComparedOutput(value: string, differenceLine: number | undefined, emptyLabel?: string) {
     const displayValue = value === '' && emptyLabel ? emptyLabel : value;
@@ -61,6 +64,8 @@ export interface ResultPanelProps {
     next?: Pick<NextStep, 'kind' | 'href' | 'title'>;
     awarded?: CheckAward;
     module?: PreviewModule;
+    database: ProgressDatabase;
+    storyEnabled: boolean;
     /** The story line of the lesson that this very check has completed. */
     storyAfter?: StoryLine;
     /** Set for the one passed check after which a break is offered. */
@@ -88,6 +93,8 @@ export function ResultPanel({
     next,
     awarded,
     module,
+    database,
+    storyEnabled,
     storyAfter,
     offerPause = false,
     solution,
@@ -107,11 +114,12 @@ export function ResultPanel({
     const failedTest = result?.tests.find(test => !test.passed);
     const failedInput = failedTest?.input;
     const moduleCompletion = getModuleCompletion(module, result?.status, awarded);
-    const commands = result?.status === 'success' || result?.status === 'passed'
-        ? result.stdout
-        : result?.status === 'failed-tests' && !failedTest?.error && typeof failedTest?.actual === 'string'
-            ? failedTest.actual
-            : undefined;
+    const commands =
+        result?.status === 'success' || result?.status === 'passed'
+            ? result.stdout
+            : result?.status === 'failed-tests' && !failedTest?.error && typeof failedTest?.actual === 'string'
+              ? failedTest.actual
+              : undefined;
 
     return (
         <section
@@ -191,6 +199,23 @@ export function ResultPanel({
                             </ul>
                         </section>
                     )}
+                    {moduleCompletion && module && (
+                        <ModuleCompletionCard
+                            moduleId={module.id}
+                            moduleTitle={module.title}
+                            skills={moduleCompletion.skills}
+                            storyEnabled={storyEnabled}
+                        />
+                    )}
+                    {moduleCompletion?.scene && moduleCompletion.scene.length > 0 && storyEnabled && module && (
+                        <ModuleCompletionScene
+                            key={module.id}
+                            moduleId={module.id}
+                            moduleTitle={module.title}
+                            scene={moduleCompletion.scene}
+                            database={database}
+                        />
+                    )}
                     {result.status === 'failed-tests' && (
                         <p>
                             {failedInput === undefined
@@ -227,9 +252,10 @@ export function ResultPanel({
                         .map(test => {
                             const expectedOutput = String(test.expected);
                             const actualOutput = test.actual === null ? undefined : String(test.actual);
-                            const difference = !test.error && actualOutput !== undefined
-                                ? findOutputDifference(expectedOutput, actualOutput)
-                                : null;
+                            const difference =
+                                !test.error && actualOutput !== undefined
+                                    ? findOutputDifference(expectedOutput, actualOutput)
+                                    : null;
                             return (
                                 <div key={test.name}>
                                     {difference && (
@@ -240,7 +266,9 @@ export function ResultPanel({
                                     )}
                                     {testCount > 1 && (
                                         <h3 className="case-kind">
-                                            {test.input ? messages.practice.additionalTest : messages.practice.publicTest}
+                                            {test.input
+                                                ? messages.practice.additionalTest
+                                                : messages.practice.publicTest}
                                         </h3>
                                     )}
                                     <div className="case-result">
@@ -260,13 +288,15 @@ export function ResultPanel({
                                                 </div>
                                                 <div>
                                                     {messages.practice.actual}
-                                                    <pre>{actualOutput !== undefined
-                                                        ? renderComparedOutput(
-                                                            actualOutput,
-                                                            difference?.line,
-                                                            messages.practice.noOutput,
-                                                        )
-                                                        : messages.practice.noOutput}</pre>
+                                                    <pre>
+                                                        {actualOutput !== undefined
+                                                            ? renderComparedOutput(
+                                                                  actualOutput,
+                                                                  difference?.line,
+                                                                  messages.practice.noOutput,
+                                                              )
+                                                            : messages.practice.noOutput}
+                                                    </pre>
                                                 </div>
                                             </>
                                         )}

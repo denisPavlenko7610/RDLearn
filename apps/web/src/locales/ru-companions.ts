@@ -1,3 +1,6 @@
+import {additionalCrew} from './ru-additional-crew.ts';
+import {stationCrew} from './ru-station-crew.ts';
+
 /**
  * What the crew says while the learner studies. The rules are in Docs/07_STORY.md:
  * true facts and sincere stories instead of advice and gags, and only rarely an
@@ -502,5 +505,7 @@ export const companions = {
                 returned: ['ДЕЛЬТА НА СВЯЗИ. СЛЫШУ ТЕБЯ.', 'ПРИВЕТСТВУЮ. НОЧНАЯ СМЕНА ПРОДОЛЖАЕТСЯ.'],
             },
         },
+        ...stationCrew,
+        ...additionalCrew,
     },
 } as const;

@@ -199,6 +199,10 @@ for (const lesson of lessons) {
       errors.push(`${exerciseId} needs "purpose": one line about why the exercise is worth doing`);
     }
   }
+  for (const id of lesson.value.relatedLessonIds ?? []) {
+    if (id === lesson.value.id) errors.push(`${id} cannot recommend itself`);
+    else if (!lessonById.has(id)) errors.push(`${lesson.value.id} references unknown related lesson ${id}`);
+  }
   for (const prerequisite of lesson.value.prerequisites) {
     if (!lessonById.has(prerequisite)) errors.push(`${lesson.value.id} references missing prerequisite ${prerequisite}`);
   }

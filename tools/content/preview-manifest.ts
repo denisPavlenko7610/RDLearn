@@ -19,11 +19,22 @@ interface CourseModule {
   id: string;
   title: string;
   description: string;
-  completion?: { story: string; skills: string[] };
+  completion?: {
+    story: string;
+    skills: string[];
+    scene?: (
+      { speaker: string; mood: string; text: string } | { action: string }
+    )[];
+  };
   lessonIds: string[];
 }
 
-function readLesson(courseRoot: URL, module: CourseModule, lessonId: string, courseId: string) {
+function readLesson(
+  courseRoot: URL,
+  module: CourseModule,
+  lessonId: string,
+  courseId: string,
+) {
   const root = new URL(lessonId + "/", courseRoot);
   const lesson = JSON.parse(readFileSync(new URL("lesson.json", root), "utf8"));
   if (
@@ -108,17 +119,35 @@ export function generateAssets({
   const searchItems: Record<string, unknown>[] = [];
   const exerciseLinks: ReturnType<typeof exerciseLink>[] = [];
 
-  for (const directory of courseDirectories) {
-    const courseRoot = new URL(`../../content/courses/${directory}/`, import.meta.url);
+  const packages = courseDirectories.map((directory) => {
+    const courseRoot = new URL(
+      `../../content/courses/${directory}/`,
+      import.meta.url,
+    );
     const course = JSON.parse(
       readFileSync(new URL("course.json", courseRoot), "utf8"),
     );
     const courseModules = course.modules as CourseModule[];
     const entries = courseModules
       .flatMap((module) =>
-        module.lessonIds.map((id) => readLesson(courseRoot, module, id, course.id)),
+        module.lessonIds.map((id) =>
+          readLesson(courseRoot, module, id, course.id),
+        ),
       )
       .filter(({ lesson }) => visibleStatuses.includes(lesson.status));
+
+    return { courseRoot, course, courseModules, entries };
+  });
+  const lessonLinks = new Map<string, { title: string; href: string }>(
+    packages.flatMap(({ course, entries }) =>
+      entries.map(({ lesson }) => [
+        lesson.id,
+        { title: lesson.title, href: `/learn/${course.id}/${lesson.slug}` },
+      ]),
+    ),
+  );
+
+  for (const { courseRoot, course, courseModules, entries } of packages) {
     // A course without a visible lesson does not appear at all.
     if (entries.length === 0) continue;
     const lessonLink = (entry: (typeof entries)[number] | undefined) =>
@@ -132,44 +161,52 @@ export function generateAssets({
       description: course.description ?? course.outcome,
       availability: "preview",
     };
-    searchItems.push(
-      {
-        type: "course",
-        id: course.id,
-        locale: course.locale,
-        title: course.title,
-        text: `${course.title}\n${courseSummary.description}`,
-        tags: [],
-        url: `/learn/${course.id}`,
-      },
-    );
+    searchItems.push({
+      type: "course",
+      id: course.id,
+      locale: course.locale,
+      title: course.title,
+      text: `${course.title}\n${courseSummary.description}`,
+      tags: [],
+      url: `/learn/${course.id}`,
+    });
 
     entries.forEach(({ module, lesson, exercises, markdown }, index) => {
       const nextLesson = lessonLink(entries[index + 1]);
+      const lessonAsset = JSON.stringify({
+        schemaVersion: 1,
+        id: lesson.id,
+        slug: lesson.slug,
+        revision: lesson.revision,
+        title: lesson.title,
+        status: lesson.status,
+        story: lesson.story,
+        course: { id: course.id, title: course.title },
+        module: { id: module.id, title: module.title },
+        position: index + 1,
+        lessonCount: entries.length,
+        previous: lessonLink(entries[index - 1]),
+        next: nextLesson,
+        markdown,
+        minutes: estimateLessonMinutes(markdown, exercises),
+        exercises: exercises.map(exerciseLink),
+        relatedLessons: ((lesson.relatedLessonIds ?? []) as string[])
+          .map((id) => lessonLinks.get(id))
+          .filter((link) => link !== undefined),
+        articles: articles
+          .filter(({ relatedIds }) => relatedIds.includes(lesson.id))
+          .map(({ slug, title }) => ({ title, href: `/knowledge/${slug}` })),
+      });
       assets.set(
         `content/lessons/${course.id}/${lesson.slug}.json`,
-        JSON.stringify({
-          schemaVersion: 1,
-          id: lesson.id,
-          slug: lesson.slug,
-          revision: lesson.revision,
-          title: lesson.title,
-          status: lesson.status,
-          story: lesson.story,
-          course: { id: course.id, title: course.title },
-          module: { id: module.id, title: module.title },
-          position: index + 1,
-          lessonCount: entries.length,
-          previous: lessonLink(entries[index - 1]),
-          next: nextLesson,
-          markdown,
-          minutes: estimateLessonMinutes(markdown, exercises),
-          exercises: exercises.map(exerciseLink),
-          articles: articles
-            .filter(({ relatedIds }) => relatedIds.includes(lesson.id))
-            .map(({ slug, title }) => ({ title, href: `/knowledge/${slug}` })),
-        }),
+        lessonAsset,
       );
+      if (lesson.id !== lesson.slug) {
+        assets.set(
+          `content/lessons/${course.id}/${lesson.id}.json`,
+          lessonAsset,
+        );
+      }
       searchItems.push({
         type: "lesson",
         id: lesson.id,
@@ -261,7 +298,10 @@ export function generateAssets({
             lesson: {
               id: lesson.id,
               revision: lesson.revision,
-              exercises: exercises.map(({ id, revision }) => ({ id, revision })),
+              exercises: exercises.map(({ id, revision }) => ({
+                id,
+                revision,
+              })),
               after: lesson.story?.after,
             },
           }),
@@ -284,30 +324,37 @@ export function generateAssets({
         id: module.id,
         title: module.title,
         description: module.description,
+        completion: module.completion,
         comingSoon: ready.length === 0 || undefined,
         moreSoon:
           (ready.length > 0 && ready.length < module.lessonIds.length) ||
           undefined,
-        lessons: ready
-          .map(({ lesson, exercises, markdown }) => ({
-            id: lesson.id,
-            slug: lesson.slug,
-            title: lesson.title,
-            canDo: lesson.canDo,
-            minutes: estimateLessonMinutes(markdown, exercises),
-            exercises: exercises.map(exerciseLink),
-            questionIds: readQuestionIds(markdown),
-          })),
+        lessons: ready.map(({ lesson, exercises, markdown }) => ({
+          id: lesson.id,
+          slug: lesson.slug,
+          title: lesson.title,
+          canDo: lesson.canDo,
+          after: lesson.story?.after,
+          minutes: estimateLessonMinutes(markdown, exercises),
+          exercises: exercises.map(exerciseLink),
+          questionIds: readQuestionIds(markdown),
+        })),
       };
     });
     // Blocks of unpublished lessons stay out; `check` is only for the content tools.
     const publishedLessonIds = entries.map(({ lesson }) => lesson.id as string);
     visibleLessonsByCourse.set(course.id, publishedLessonIds);
-    const snippets = (existsSync(new URL("snippets.json", courseRoot)) ? readSnippets(courseRoot) : [])
+    const snippets = (
+      existsSync(new URL("snippets.json", courseRoot))
+        ? readSnippets(courseRoot)
+        : []
+    )
       .filter(({ lessonId }) => publishedLessonIds.includes(lessonId))
       .map(({ id, title, lessonId, code }) => ({ id, title, lessonId, code }));
     courseSummaries.push(courseSummary);
-    exerciseLinks.push(...entries.flatMap((entry) => entry.exercises.map(exerciseLink)));
+    exerciseLinks.push(
+      ...entries.flatMap((entry) => entry.exercises.map(exerciseLink)),
+    );
     assets.set(
       "content/courses/" + course.id + ".json",
       JSON.stringify({
@@ -325,9 +372,17 @@ export function generateAssets({
     throw new Error("No course has lessons ready for publication.");
   }
   const tracks = readTracks().flatMap(({ id, title, courseIds }) => {
-    const visibleCourseIds = courseIds.filter((courseId) => visibleLessonsByCourse.has(courseId));
+    const visibleCourseIds = courseIds.filter((courseId) =>
+      visibleLessonsByCourse.has(courseId),
+    );
     if (visibleCourseIds.length === 0) return [];
-    const lessonIds = [...new Set(visibleCourseIds.flatMap((courseId) => visibleLessonsByCourse.get(courseId) ?? []))];
+    const lessonIds = [
+      ...new Set(
+        visibleCourseIds.flatMap(
+          (courseId) => visibleLessonsByCourse.get(courseId) ?? [],
+        ),
+      ),
+    ];
     return [{ id, title, courseIds: visibleCourseIds, lessonIds }];
   });
   assets.set(
@@ -347,7 +402,10 @@ export function generateAssets({
 
 /** Answers of lesson steps must not leak into search results or pre-rendered text. */
 function withoutAnswers(markdown: string): string {
-  return markdown.replace(/^```(?:quiz|predict|order|fill|bug|pairs|talk)(?:[ \t][^\n]*)?\r?\n[\s\S]*?^```[ \t]*$/gm, "");
+  return markdown.replace(
+    /^```(?:quiz|predict|order|fill|bug|pairs|talk)(?:[ \t][^\n]*)?\r?\n[\s\S]*?^```[ \t]*$/gm,
+    "",
+  );
 }
 
 function escapeHtml(value: string): string {
@@ -515,6 +573,7 @@ export function generateStaticPages(
           title: string;
           markdown: string;
           exercises: { id: string; title: string }[];
+          relatedLessons: { title: string; href: string }[];
           articles: { title: string; href: string }[];
         }>(assets, `content/lessons/${course.id}/${lessonLink.slug}.json`);
         const lessonContent = [
@@ -524,6 +583,14 @@ export function generateStaticPages(
                 .map(
                   (exercise) =>
                     `<li><a href="/practice/${escapeHtml(exercise.id)}">${escapeHtml(exercise.title)}</a></li>`,
+                )
+                .join("")}</ul>`
+            : "",
+          lesson.relatedLessons.length
+            ? `<h2>Связанные уроки</h2><ul>${lesson.relatedLessons
+                .map(
+                  ({ href, title }) =>
+                    `<li><a href="${escapeHtml(href)}">${escapeHtml(title)}</a></li>`,
                 )
                 .join("")}</ul>`
             : "",

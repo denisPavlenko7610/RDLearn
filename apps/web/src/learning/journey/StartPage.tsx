@@ -71,7 +71,8 @@ export function StartPage({course}: {course: CoursePackage}) {
     /** Marks the introduction as seen and leaves; a failed save must not keep the learner here. */
     async function leave(href: string) {
         await save({done: true});
-        window.location.assign(href);
+        window.history.pushState(null, '', href);
+        window.dispatchEvent(new PopStateEvent('popstate'));
     }
 
     return (

@@ -61,7 +61,8 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
 
     const progressDatabase = useProgressDatabase();
     const tellCompanion = useCompanion();
-    useCompanionLesson(exercise?.lesson.id);
+    useCompanionLesson(exercise?.lesson.id, exercise?.courseId);
+    const storyEnabled = readStoryEnabled();
     const [theme] = useTheme();
     const [stdin, setStdin] = useState('');
     const [replayAnswers, setReplayAnswers] = useState<string[]>([]);
@@ -87,9 +88,10 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
     });
 
     const failedTestName = result?.tests.find(test => !test.passed)?.name;
-    const simulationGrid = exercise?.kind === 'VisualSimulation'
-        ? exercise.tests.find(test => test.id === failedTestName)?.grid ?? exercise.grid
-        : undefined;
+    const simulationGrid =
+        exercise?.kind === 'VisualSimulation'
+            ? (exercise.tests.find(test => test.id === failedTestName)?.grid ?? exercise.grid)
+            : undefined;
 
     const savedRequestId = exerciseProgress.savedCheck?.latest?.requestId;
     const resultSaved = result?.status === 'passed' && savedRequestId === result.id;
@@ -395,7 +397,9 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
                     next={next}
                     awarded={awarded}
                     module={exercise?.module}
-                    storyAfter={getStoryAfter(exercise?.lesson.after, awarded, readStoryEnabled())}
+                    database={progressDatabase}
+                    storyEnabled={storyEnabled}
+                    storyAfter={getStoryAfter(exercise?.lesson.after, awarded, storyEnabled)}
                     solution={exercise?.solution}
                     explanation={exercise?.explanation}
                     onOpenHint={

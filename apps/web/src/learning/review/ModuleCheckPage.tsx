@@ -1,3 +1,4 @@
+import {courseGuide} from '../story/course-guide';
 import {useEffect, useRef, useState} from 'react';
 import {useProgressRevision} from '../../infrastructure/cloud/cloud-provider';
 import {NextStepCard} from '../../components/NextStepCard';
@@ -222,7 +223,7 @@ export function ModuleCheckPage({course, moduleId}: {course: CoursePackage; modu
             crumbs={[{label: course.title, href: '/learn/' + course.id}, {label: text.title}]}
         >
             <PageHeader
-                character="iona"
+                character={courseGuide(course.id) ?? 'iona'}
                 title={text.title}
                 description={module ? text.description(module.title) : undefined}
             />

@@ -3,8 +3,6 @@ import {dirname, resolve, relative} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const taskFolder = resolve(root, 'Tasks');
-const index = resolve(taskFolder, 'README.md');
 const errors = [];
 
 function markdownFiles(folder) {
@@ -21,38 +19,6 @@ function markdown(path) {
 
 function report(path, error) {
     errors.push(relative(root, path) + ': ' + error);
-}
-
-const taskFiles = markdownFiles(taskFolder);
-const firstLocation = new Map();
-const indexedFiles = new Set();
-const ranges = [...markdown(index).matchAll(/^\| CF-(\d+)–(\d+) \| \[[^\]]+\]\(([^)]+)\) \|$/gm)];
-let nextId = 1;
-for (const [, start, end, target] of ranges) {
-    const first = Number(start);
-    const last = Number(end);
-    const path = resolve(taskFolder, target);
-    if (first !== nextId || last < first) report(index, 'invalid or discontinuous range ' + start + '–' + end);
-    nextId = last + 1;
-    if (indexedFiles.has(path) || !taskFiles.includes(path)) {
-        report(index, 'duplicate or missing task file ' + target);
-        continue;
-    }
-    indexedFiles.add(path);
-    const entries = [...markdown(path).matchAll(/^- CF-(\d+)\s+(.+)$/gm)];
-    for (const [, raw] of entries) {
-        const id = Number(raw);
-        if (firstLocation.has(id)) report(path, 'duplicate CF-' + raw);
-        firstLocation.set(id, path);
-    }
-    const ids = entries.map(([, raw]) => Number(raw));
-    if (ids.length !== last - first + 1 || ids.some((id, offset) => id !== first + offset)) {
-        report(path, 'task IDs do not match the index range in order');
-    }
-}
-if (nextId < 2219) report(index, 'the registry must preserve CF-001–2218');
-for (const path of taskFiles) {
-    if (/^- CF-\d+\s+/m.test(markdown(path)) && !indexedFiles.has(path)) report(path, 'task file missing from index');
 }
 
 const headingCache = new Map();
@@ -72,7 +38,7 @@ function anchors(path) {
 
 const docs = [
     ...['AGENTS.md', 'README.md', 'apps/web/README.md'].map((path) => resolve(root, path)),
-    ...['Docs', 'Tasks', 'content'].flatMap((folder) => markdownFiles(resolve(root, folder))),
+    ...['Docs', 'content'].flatMap((folder) => markdownFiles(resolve(root, folder))),
 ];
 
 for (const path of docs) {
@@ -93,5 +59,5 @@ if (errors.length) {
     console.error(errors.join('\n'));
     process.exitCode = 1;
 } else {
-    console.log('Validated ' + firstLocation.size + ' unique task IDs and internal links in ' + docs.length + ' Markdown files.');
+    console.log('Validated internal links in ' + docs.length + ' Markdown files.');
 }

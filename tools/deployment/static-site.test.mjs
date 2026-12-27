@@ -27,6 +27,34 @@ test("client routes match the ASP.NET host", () => {
   );
 });
 
+test("redirects legacy lesson addresses to their readable slugs", (t) => {
+  const directory = mkdtempSync(path.join(os.tmpdir(), "rdlearn-static-"));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  const source = path.join(directory, "source");
+  const target = path.join(directory, "target");
+  mkdirSync(path.join(source, "content", "courses"), { recursive: true });
+  writeFileSync(path.join(source, "index.html"), "shell");
+  writeFileSync(
+    path.join(source, "content", "courses", "c1.json"),
+    JSON.stringify({
+      id: "c1",
+      modules: [
+        {
+          id: "m1",
+          lessons: [{ id: "cs-lesson-001", slug: "first-output" }],
+        },
+      ],
+    }),
+  );
+
+  buildStaticSite(source, target);
+
+  assert.match(
+    readFileSync(path.join(target, "_redirects"), "utf8"),
+    /^\/learn\/c1\/cs-lesson-001 \/learn\/c1\/first-output 301$/m,
+  );
+});
+
 test("nested pages become extensionless files and unknown paths get a 404 page", (t) => {
   const directory = mkdtempSync(path.join(os.tmpdir(), "rdlearn-static-"));
   t.after(() => rmSync(directory, { recursive: true, force: true }));

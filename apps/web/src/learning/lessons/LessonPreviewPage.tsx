@@ -29,7 +29,7 @@ export function LessonPreviewPage({content}: {content: LessonPreview}) {
     const [storyEnabled] = useState(readStoryEnabled);
     const [stopped, setStopped] = useState(false);
     const tellCompanion = useCompanion();
-    useCompanionLesson(content.id);
+    useCompanionLesson(content.id, content.course.id);
     useEffect(() => {
         let active = true;
         void new LessonProgressRepository(database)
@@ -88,6 +88,14 @@ export function LessonPreviewPage({content}: {content: LessonPreview}) {
             </div>
             {progressError && <p role="alert">{progressError}</p>}
             <LessonTableOfContents markdown={markdown} />
+            {content.relatedLessons && content.relatedLessons.length > 0 && (
+                <section className="lesson-exercises" aria-labelledby="related-lessons-title">
+                    <h2 id="related-lessons-title">{messages.lesson.relatedLessons}</h2>
+                    <ul>
+                        {content.relatedLessons.map(({href, title}) => <li key={href}><a href={href}>{title}</a></li>)}
+                    </ul>
+                </section>
+            )}
             <LessonArticle markdown={markdown} hiddenSteps={hiddenSteps} />
             {!whole && (
                 <div className="lesson-steps">

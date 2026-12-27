@@ -23,6 +23,8 @@ export interface StoryLine {
     text: string;
 }
 
+export type CompletionSceneEntry = StoryLine | {action: string};
+
 export interface LessonStory {
     speaker: StorySpeaker;
     mood: CompanionMood;
@@ -37,7 +39,7 @@ export interface ContentLink {
 
 export interface PreviewModule extends AchievementModule {
     title: string;
-    completion?: {story: string; skills: string[]};
+    completion?: {story: string; skills: string[]; scene?: CompletionSceneEntry[]};
     nextModule: ContentLink & {kind: 'module' | 'course'};
 }
 
@@ -79,6 +81,7 @@ export interface LessonPreview {
     markdown: string;
     story?: LessonStory;
     exercises: PreviewExerciseLink[];
+    relatedLessons?: ContentLink[];
     articles?: ContentLink[];
 }
 
@@ -106,6 +109,7 @@ export interface CoursePackage extends CoursePreview {
         id: string;
         title: string;
         description?: string;
+        completion?: PreviewModule['completion'];
         /** No lesson of the module is ready, so `lessons` is empty. */
         comingSoon?: boolean;
         /** Some lessons of the module are still being written. */
@@ -116,6 +120,7 @@ export interface CoursePackage extends CoursePreview {
             title: string;
             /** One concrete action the learner can do after the lesson. */
             canDo?: string;
+            after?: StoryLine;
             minutes?: number;
             exercises: PreviewExerciseLink[];
             /** Questions of the lesson that come back for review. */
