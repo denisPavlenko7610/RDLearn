@@ -4,7 +4,7 @@ import { replaceSource } from "./monaco-helper";
 test("the robot replays C# output and offers manual steps with reduced motion", async ({ page }) => {
   await page.goto("/practice/cs-ex-044");
   // The runner loads only after the editor gets focus.
-  await page.locator(".monaco-editor .view-lines").click();
+  await page.getByRole("textbox", { name: "Редактор кода C#" }).focus();
   await expect(page.locator(".runtime-status.online")).toBeVisible();
   await replaceSource(page, 'for (int step = 0; step < 5; step++) Console.WriteLine("RIGHT"); Console.WriteLine("TAKE");');
 
@@ -31,7 +31,7 @@ test("Delta checks each station map and replays the first failed route", async (
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/practice/cs-ex-046");
   // The runner loads only after the editor gets focus.
-  await page.locator(".monaco-editor .view-lines").click();
+  await page.getByRole("textbox", { name: "Редактор кода C#" }).focus();
   await expect(page.locator(".runtime-status.online")).toBeVisible();
 
   const exercise = await page.request.get("/api/v1/exercises/cs-ex-046").then(response => response.json());
