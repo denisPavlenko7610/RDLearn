@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "csc-ex-002",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Годовая сумма",
+  "purpose": "Правильные слагаемые ещё не дают правильной суммы.",
+  "statement": "Почини сводку: она должна показывать сумму и среднее. Каждое значение в массиве помещается в `int`, поэтому массив не меняй.",
+  "starterCode": "int[] visitors = { 1_200_000_000, 900_000_000, 800_000_000 };\n\nint total = 0;\nforeach (int day in visitors)\n{\n    total += day;\n}\n\nConsole.WriteLine(total);\nConsole.WriteLine(total / visitors.Length);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2900000000\n966666666\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "800_000_000 }",
+          "to": "800_000_000, 2_000_000_000 }"
+        }
+      ],
+      "expectedStdout": "4900000000\n1225000000\n"
+    }
+  ],
+  "hints": [
+    "Где накапливается результат?",
+    "Трёх миллиардов тип `int` не вмещает. Какой вместит?"
+  ],
+  "solution": "int[] visitors = { 1_200_000_000, 900_000_000, 800_000_000 };\n\nlong total = 0;\nforeach (int day in visitors)\n{\n    total += day;\n}\n\nConsole.WriteLine(total);\nConsole.WriteLine(total / visitors.Length);\n",
+  "explanation": "Накопитель типа `long` принимает каждое слагаемое без потерь, и среднее считается уже от верной суммы.",
+  "difficulty": "easy"
+}

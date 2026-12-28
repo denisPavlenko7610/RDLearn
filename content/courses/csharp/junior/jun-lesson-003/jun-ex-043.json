@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-043",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Точность без нуля",
+  "purpose": "Целочисленное деление молча портит проценты и средние значения.",
+  "request": {
+    "programId": "model-accuracy",
+    "speaker": "mark",
+    "mood": "worried",
+    "text": "Программа говорит, что точность модели — ноль. Я сам видел два верных ответа из трёх.",
+    "after": {
+      "mood": "proud",
+      "text": "Шестьдесят шесть и семь десятых. Прежний ноль я оставил в журнале и подписал, откуда он взялся."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Пересчитал прошлые отчёты. Нулей было три, и все ненастоящие."
+    }
+  },
+  "statement": "Программа должна вывести процент верных ответов с одним знаком после точки. Сейчас она выводит `0.0`. Исправь вычисление.",
+  "starterCode": "int correct = 2;\nint total = 3;\n\ndouble accuracy = correct / total * 100;\nConsole.WriteLine($\"{accuracy:F1}\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "66.7\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int correct = 2;",
+          "to": "int correct = 3;"
+        }
+      ],
+      "expectedStdout": "100.0\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "int total = 3;",
+          "to": "int total = 8;"
+        }
+      ],
+      "expectedStdout": "25.0\n"
+    }
+  ],
+  "hints": [
+    "Чему равно `2 / 3`, если оба числа целые?",
+    "Дробная часть теряется до того, как результат попадёт в `double`.",
+    "Преобразуй одно из чисел до деления: `(double)correct`."
+  ],
+  "solution": "int correct = 2;\nint total = 3;\n\ndouble accuracy = (double)correct / total * 100;\nConsole.WriteLine($\"{accuracy:F1}\");\n",
+  "explanation": "Тип переменной слева не влияет на деление. Дробным его делает хотя бы один дробный операнд.",
+  "difficulty": "easy"
+}

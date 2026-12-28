@@ -16,6 +16,7 @@
     "grid": { "$ref": "#/$defs/grid" },
     "title": { "$ref": "#/$defs/nonEmpty" },
     "purpose": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "request": { "$ref": "#/$defs/request" },
     "statement": { "$ref": "#/$defs/nonEmpty" },
     "starterCode": { "type": "string" },
     "tests": {
@@ -68,6 +69,29 @@
     }
   ],
   "$defs": {
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["programId", "speaker", "mood", "text", "after", "again"],
+      "properties": {
+        "programId": { "$ref": "#/$defs/id" },
+        "speaker": {
+          "enum": ["mira", "ren", "iona", "kai", "sam", "aravind", "zoya", "timur", "vera", "mark", "lada", "dina", "arsen", "delta"]
+        },
+        "mood": { "$ref": "#/$defs/mood" },
+        "text": { "$ref": "#/$defs/line" },
+        "after": { "$ref": "#/$defs/answer" },
+        "again": { "$ref": "#/$defs/answer" }
+      }
+    },
+    "answer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mood", "text"],
+      "properties": { "mood": { "$ref": "#/$defs/mood" }, "text": { "$ref": "#/$defs/line" } }
+    },
+    "mood": { "enum": ["neutral", "happy", "laugh", "thinking", "surprised", "worried", "proud", "shy"] },
+    "line": { "type": "string", "minLength": 1, "maxLength": 200 },
     "grid": {
       "type": "array",
       "minItems": 1,

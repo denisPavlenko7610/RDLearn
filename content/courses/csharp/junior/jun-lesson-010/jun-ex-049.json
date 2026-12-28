@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-049",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Погасшие точки",
+  "purpose": "Координаты в таблице нужны картам, шахматам и изображениям.",
+  "request": {
+    "programId": "dead-pixels",
+    "speaker": "dina",
+    "mood": "thinking",
+    "text": "На большом экране вокзала погасли точки. С перрона их не видно, а я стою вплотную и всё время теряю место.",
+    "after": {
+      "mood": "happy",
+      "text": "Все найдены и заменены. На обороте панели мастер расписался в год, когда я родилась."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Нашлись две новые точки. Рядом, как глаза. Чинить их было немного жаль."
+    }
+  },
+  "statement": "В `screen` погасшая точка записана нулём. Выведи строку и столбец каждой такой точки в виде `1 2`. Нумерация с нуля, порядок — по строкам.",
+  "starterCode": "int[,] screen =\n{\n    { 1, 1, 0 },\n    { 1, 1, 1 },\n    { 0, 1, 1 }\n};\n\n// Выведи координаты погасших точек\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "0 2\n2 0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ 1, 1, 1 }",
+          "to": "{ 0, 0, 1 }"
+        }
+      ],
+      "expectedStdout": "0 2\n1 0\n1 1\n2 0\n"
+    }
+  ],
+  "hints": [
+    "Для координат нужны оба индекса, поэтому понадобятся два цикла `for`.",
+    "Число строк даёт `GetLength(0)`, число столбцов — `GetLength(1)`."
+  ],
+  "solution": "int[,] screen =\n{\n    { 1, 1, 0 },\n    { 1, 1, 1 },\n    { 0, 1, 1 }\n};\n\nfor (int row = 0; row < screen.GetLength(0); row++)\n{\n    for (int column = 0; column < screen.GetLength(1); column++)\n    {\n        if (screen[row, column] == 0)\n        {\n            Console.WriteLine($\"{row} {column}\");\n        }\n    }\n}\n",
+  "explanation": "Внешний цикл идёт по строкам, поэтому координаты сразу выходят в нужном порядке.",
+  "difficulty": "easy"
+}

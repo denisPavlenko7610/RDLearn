@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-053",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Запас не бывает отрицательным",
+  "purpose": "Чем раньше программа отвергнет неверные данные, тем легче найти причину.",
+  "request": {
+    "programId": "reserve-limit",
+    "speaker": "kai",
+    "mood": "neutral",
+    "text": "В журнал записали запас: минус двадцать литров. Все решили, что это опечатка. Два часа никто не проверял бак.",
+    "after": {
+      "mood": "proud",
+      "text": "Неверная запись больше не проходит. Проверили бак в ту же минуту, он был почти пуст."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Проверил ещё раз, с нулём. Ноль литров — тоже честная запись."
+    }
+  },
+  "statement": "Метод `Save` должен выбрасывать `ArgumentException` с сообщением `BAD RESERVE`, если `liters` меньше нуля. Иначе он возвращает `SAVED 40`, где 40 — число литров.",
+  "starterCode": "string Save(int liters)\n{\n    return $\"SAVED {liters}\";\n}\n\nint[] records = { 40, -20, 0 };\n\nforeach (int record in records)\n{\n    try\n    {\n        Console.WriteLine(Save(record));\n    }\n    catch (ArgumentException error)\n    {\n        Console.WriteLine(error.Message);\n    }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "SAVED 40\nBAD RESERVE\nSAVED 0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ 40, -20, 0 }",
+          "to": "{ -1, 15 }"
+        }
+      ],
+      "expectedStdout": "BAD RESERVE\nSAVED 15\n"
+    }
+  ],
+  "hints": [
+    "Проверка должна сработать до того, как запись сохранится.",
+    "Исключение создают через `new`, а выбрасывают словом `throw`.",
+    "Ноль — допустимый запас: сравнивай `liters < 0`."
+  ],
+  "solution": "string Save(int liters)\n{\n    if (liters < 0)\n    {\n        throw new ArgumentException(\"BAD RESERVE\");\n    }\n    return $\"SAVED {liters}\";\n}\n\nint[] records = { 40, -20, 0 };\n\nforeach (int record in records)\n{\n    try\n    {\n        Console.WriteLine(Save(record));\n    }\n    catch (ArgumentException error)\n    {\n        Console.WriteLine(error.Message);\n    }\n}\n",
+  "explanation": "После `throw` метод сразу прекращает работу, и отрицательный запас не доходит до `return`.",
+  "difficulty": "easy"
+}

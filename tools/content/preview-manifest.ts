@@ -116,7 +116,28 @@ function readArticles(): ArticleManifest[] {
 
 function exerciseLink(exercise: Record<string, unknown>) {
   const { id, title, revision, language, difficulty } = exercise;
-  return { id, title, revision, language, difficulty };
+  const request = exercise.request as { speaker: string } | undefined;
+  return {
+    id,
+    title,
+    revision,
+    language,
+    difficulty,
+    // A program for a character is extra: it never holds back the lesson or the course.
+    optional: request ? true : undefined,
+    requestedBy: request?.speaker,
+  };
+}
+
+const languageNames: Record<string, string> = {
+  csharp: "C#",
+  python: "Python",
+  javascript: "JavaScript",
+  typescript: "TypeScript",
+};
+
+function requiredExercises<T extends { request?: unknown }>(exercises: T[]): T[] {
+  return exercises.filter(({ request }) => !request);
 }
 
 export function generateAssets({
@@ -162,6 +183,29 @@ export function generateAssets({
       ]),
     ),
   );
+
+  // A lesson may point to a topic that explains why; the topic then offers the way back.
+  const allEntries = packages.flatMap(({ course, entries }) =>
+    entries.map(({ lesson }) => ({ courseId: course.id as string, lesson })),
+  );
+  function findDeeper(lesson: { id: string; deeperLessonId?: string }) {
+    const topic = allEntries.find(
+      (entry) => entry.lesson.id === lesson.deeperLessonId,
+    );
+    return (
+      topic && {
+        title: topic.lesson.title as string,
+        question: topic.lesson.question as string,
+        href: `/learn/${topic.courseId}/${topic.lesson.slug}?from=${lesson.id}`,
+      }
+    );
+  }
+  function findSources(topicId: string) {
+    const sources = allEntries
+      .filter((entry) => entry.lesson.deeperLessonId === topicId)
+      .map(({ lesson }) => ({ id: lesson.id, ...lessonLinks.get(lesson.id)! }));
+    return sources.length ? sources : undefined;
+  }
 
   const visibleCourses = new Map(
     packages
@@ -239,11 +283,13 @@ export function generateAssets({
         previous: lessonLink(entries[index - 1]),
         next: nextLesson,
         markdown,
-        minutes: estimateLessonMinutes(markdown, exercises),
+        minutes: estimateLessonMinutes(markdown, exercises.map(exerciseLink)),
         exercises: exercises.map(exerciseLink),
         relatedLessons: ((lesson.relatedLessonIds ?? []) as string[])
           .map((id) => lessonLinks.get(id))
           .filter((link) => link !== undefined),
+        deeper: findDeeper(lesson),
+        sources: findSources(lesson.id),
         articles: articles
           .filter(({ relatedIds }) => relatedIds.includes(lesson.id))
           .map(({ slug, title }) => ({ title, href: `/knowledge/${slug}` })),
@@ -272,7 +318,10 @@ export function generateAssets({
       const moduleExercises = entries
         .filter((entry) => entry.module.id === module.id)
         .flatMap((entry) =>
-          entry.exercises.map(({ id, revision }) => ({ id, revision })),
+          requiredExercises(entry.exercises).map(({ id, revision }) => ({
+            id,
+            revision,
+          })),
         );
       const moduleIndex = courseModules.findIndex(
         (candidate) => candidate.id === module.id,
@@ -300,6 +349,7 @@ export function generateAssets({
           inputMode,
           grid,
           purpose,
+          request,
           statement,
           starterCode,
           tests,
@@ -329,6 +379,7 @@ export function generateAssets({
             inputMode,
             grid,
             purpose,
+            request,
             statement,
             starterCode,
             tests,
@@ -347,10 +398,16 @@ export function generateAssets({
             lesson: {
               id: lesson.id,
               revision: lesson.revision,
-              exercises: exercises.map(({ id, revision }) => ({
-                id,
-                revision,
-              })),
+              exercises: requiredExercises(exercises).map(
+                ({ id, revision }) => ({ id, revision }),
+              ),
+              requests: exercises
+                .filter((item) => item.request)
+                .map(({ id, title, request: { speaker } }) => ({
+                  id,
+                  title,
+                  speaker,
+                })),
               after: lesson.story?.after,
             },
           }),
@@ -385,7 +442,7 @@ export function generateAssets({
           number: lessonNumber(module, lesson.id),
           canDo: lesson.canDo,
           after: lesson.story?.after,
-          minutes: estimateLessonMinutes(markdown, exercises),
+          minutes: estimateLessonMinutes(markdown, exercises.map(exerciseLink)),
           exercises: exercises.map(exerciseLink),
           questionIds: readQuestionIds(markdown),
         })),
@@ -685,12 +742,14 @@ export function generateStaticPages(
       title: string;
       statement: string;
       language: string;
+      optional?: boolean;
     }>(assets, `content/exercises/${exerciseLink.id}.json`);
     pages.set(
       `practice/${exercise.id}/index.html`,
       staticPage(
         indexHtml,
-        `${exercise.title} — практическое задание | RDLearn`,
+        // A program for a character has the same name in every language.
+        `${exercise.title} — ${exercise.optional ? `программа на ${languageNames[exercise.language] ?? exercise.language}` : "практическое задание"} | RDLearn`,
         descriptionText(
           `Задание «${exercise.title}» на языке ${exercise.language}: ${exercise.statement}`,
         ),

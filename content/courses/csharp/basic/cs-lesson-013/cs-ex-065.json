@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "cs-ex-065",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Посылки по районам",
+  "purpose": "Подсчёт повторов нужен в отчётах, голосованиях и статистике игр.",
+  "request": {
+    "programId": "parcel-count",
+    "speaker": "timur",
+    "mood": "neutral",
+    "text": "У меня полная сумка, а районов четыре. Хочу знать, куда несу больше всего, пока не вышел за дверь.",
+    "after": {
+      "mood": "happy",
+      "text": "Начал с Восточного. Там давно не видели курьера, вышли встречать всем подъездом."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Пересчитал перед второй ходкой. Портовый район догоняет Восточный."
+    }
+  },
+  "statement": "В массиве `parcels` записан район каждой посылки. Посчитай посылки по районам и выведи строки вида `East: 2` в том порядке, в котором районы встретились впервые.",
+  "starterCode": "using System.Collections.Generic;\n\nstring[] parcels = { \"East\", \"Port\", \"East\" };\nDictionary<string, int> counts = new Dictionary<string, int>();\n\n// Посчитай посылки и выведи итог\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "East: 2\nPort: 1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ \"East\", \"Port\", \"East\" }",
+          "to": "{ \"Hill\", \"Hill\", \"Hill\", \"Port\" }"
+        }
+      ],
+      "expectedStdout": "Hill: 3\nPort: 1\n"
+    }
+  ],
+  "hints": [
+    "Для каждой посылки есть два случая: район уже встречался или нет.",
+    "Если ключ есть, увеличь число на один. Если нет, запиши 1.",
+    "Второй цикл проходит по `counts.Keys` и печатает итог."
+  ],
+  "solution": "using System.Collections.Generic;\n\nstring[] parcels = { \"East\", \"Port\", \"East\" };\nDictionary<string, int> counts = new Dictionary<string, int>();\n\nforeach (string district in parcels)\n{\n    if (counts.ContainsKey(district))\n    {\n        counts[district]++;\n    }\n    else\n    {\n        counts[district] = 1;\n    }\n}\n\nforeach (string district in counts.Keys)\n{\n    Console.WriteLine($\"{district}: {counts[district]}\");\n}\n",
+  "explanation": "Первая посылка района создаёт ключ, остальные увеличивают число. Пока из словаря ничего не удаляют, ключи выходят в порядке добавления.",
+  "difficulty": "medium"
+}

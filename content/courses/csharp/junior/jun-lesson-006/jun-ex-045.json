@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-045",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Сигнал на линии",
+  "purpose": "Неизвестное значение должно вести к безопасному действию.",
+  "request": {
+    "programId": "track-signal",
+    "speaker": "arsen",
+    "mood": "neutral",
+    "text": "У семафора на линии три сигнала и один сломанный, фиолетовый. Машинисты спрашивают, что он значит.",
+    "after": {
+      "mood": "proud",
+      "text": "Состав остановился перед фиолетовым. На путях стоял человек с фонарём, проверял рельс."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Состав снова остановился вовремя. Машинист махнул мне из окна."
+    }
+  },
+  "statement": "Допиши метод `Act` через `switch`: `green` → `GO`, `yellow` → `SLOW`, `red` → `STOP`. Любой другой сигнал тоже означает `STOP`.",
+  "starterCode": "string Act(string signal)\n{\n    return signal;\n}\n\nConsole.WriteLine(Act(\"green\"));\nConsole.WriteLine(Act(\"yellow\"));\nConsole.WriteLine(Act(\"violet\"));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "GO\nSLOW\nSTOP\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Console.WriteLine(Act(\"green\"));",
+          "to": "Console.WriteLine(Act(\"red\"));"
+        }
+      ],
+      "expectedStdout": "STOP\nSLOW\nSTOP\n"
+    }
+  ],
+  "hints": [
+    "Два случая ведут к одному ответу. Нужно ли описывать их по отдельности?",
+    "Ветка `_` получает всё, что не совпало раньше."
+  ],
+  "solution": "string Act(string signal)\n{\n    return signal switch\n    {\n        \"green\" => \"GO\",\n        \"yellow\" => \"SLOW\",\n        _ => \"STOP\"\n    };\n}\n\nConsole.WriteLine(Act(\"green\"));\nConsole.WriteLine(Act(\"yellow\"));\nConsole.WriteLine(Act(\"violet\"));\n",
+  "explanation": "Красный и неизвестный сигнал дают один ответ, поэтому хватает ветки `_`. Отдельная ветка для `red` тоже верна.",
+  "difficulty": "easy"
+}

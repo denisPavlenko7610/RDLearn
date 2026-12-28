@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "cs-ex-062",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Смета со скидкой",
+  "purpose": "Одно правило в методе означает одинаковую цену для всех.",
+  "request": {
+    "programId": "repair-bill",
+    "speaker": "ren",
+    "mood": "thinking",
+    "text": "Для дома престарелых я делаю скидку на большой ремонт. Три сметы подряд посчитал по-разному, и все три — одному дому.",
+    "after": {
+      "mood": "happy",
+      "text": "Три сметы сошлись до копейки. Две старые я отнёс Ионе, пусть лежат как урок."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Дом престарелых прислал открытку. Смету они тоже сохранили."
+    }
+  },
+  "statement": "Допиши метод `Bill`. Стоимость — это `parts` плюс `hours` часов по 500. Если получилось 3000 или больше, уменьши стоимость на 300. Верни итог.",
+  "starterCode": "int Bill(int parts, int hours)\n{\n    return 0;\n}\n\nConsole.WriteLine(Bill(1200, 3));\nConsole.WriteLine(Bill(1500, 3));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2700\n2700\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Console.WriteLine(Bill(1200, 3));",
+          "to": "Console.WriteLine(Bill(2000, 4));"
+        }
+      ],
+      "expectedStdout": "3700\n2700\n"
+    }
+  ],
+  "hints": [
+    "Сначала посчитай стоимость без скидки и сохрани её.",
+    "Скидка зависит от общей суммы, а не от цены деталей.",
+    "Проверь `total >= 3000`, а `return total;` поставь последним."
+  ],
+  "solution": "int Bill(int parts, int hours)\n{\n    int total = parts + hours * 500;\n    if (total >= 3000)\n    {\n        total -= 300;\n    }\n    return total;\n}\n\nConsole.WriteLine(Bill(1200, 3));\nConsole.WriteLine(Bill(1500, 3));\n",
+  "explanation": "Промежуточная переменная хранит стоимость до скидки, и условие проверяет именно её. Оба вызова дают 2700, хотя дошли до него разными путями.",
+  "difficulty": "easy"
+}

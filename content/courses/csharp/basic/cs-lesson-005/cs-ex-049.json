@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "id": "cs-ex-049",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Чистый канал",
+  "purpose": "Одно решение часто зависит сразу от нескольких измерений.",
+  "request": {
+    "programId": "channel-check",
+    "speaker": "zoya",
+    "mood": "neutral",
+    "text": "На аварийном канале нельзя переспрашивать. Мне нужно знать заранее, услышат ли меня.",
+    "after": {
+      "mood": "proud",
+      "text": "Канал чистый. Вызов приняли с первого раза, на том конце был ребёнок."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Проверила ещё раз, перед бурей. Канал держится."
+    }
+  },
+  "statement": "Канал годится, если сигнал `signal` не меньше 40 и шум `noise` меньше 20. Выведи `True` или `False`.",
+  "starterCode": "int signal = 42;\nint noise = 15;\n\n// Выведи, годится ли канал\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "True\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int noise = 15;",
+          "to": "int noise = 20;"
+        }
+      ],
+      "expectedStdout": "False\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "int signal = 42;",
+          "to": "int signal = 40;"
+        }
+      ],
+      "expectedStdout": "True\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "int signal = 42;",
+          "to": "int signal = 39;"
+        }
+      ],
+      "expectedStdout": "False\n"
+    }
+  ],
+  "hints": [
+    "Здесь два вопроса: про сигнал и про шум. Нужны оба ответа «да».",
+    "«Не меньше» записывают как `>=`, а два условия соединяет `&&`."
+  ],
+  "solution": "int signal = 42;\nint noise = 15;\n\nConsole.WriteLine(signal >= 40 && noise < 20);\n",
+  "explanation": "`&&` даёт `True`, только когда верны обе части. Шум ровно 20 уже не подходит, потому что нужен строго меньший.",
+  "difficulty": "easy"
+}

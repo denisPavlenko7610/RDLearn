@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-047",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Двор для симулятора",
+  "purpose": "Карты игр и таблицы строят двумя вложенными циклами.",
+  "request": {
+    "programId": "sim-map",
+    "speaker": "aravind",
+    "mood": "happy",
+    "text": "Рисую для симулятора внутренний двор: стены вокруг, пустота внутри. Вручную я сбиваюсь на третьей строке.",
+    "after": {
+      "mood": "proud",
+      "text": "Двор готов, поставлю в середину дерево. Такое же росло у нас, под ним чинили велосипеды."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Нарисовал двор побольше. Под деревом теперь стоит скамейка."
+    }
+  },
+  "statement": "Нарисуй двор размером `height` строк на `width` столбцов: `#` по краям, `.` внутри.",
+  "starterCode": "int width = 5;\nint height = 3;\n\n// Нарисуй двор\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "#####\n#...#\n#####\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int height = 3;",
+          "to": "int height = 4;"
+        }
+      ],
+      "expectedStdout": "#####\n#...#\n#...#\n#####\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "int width = 5;",
+          "to": "int width = 3;"
+        }
+      ],
+      "expectedStdout": "###\n#.#\n###\n"
+    }
+  ],
+  "hints": [
+    "Внешний цикл отвечает за строки, внутренний собирает одну строку.",
+    "Клетка — стена, если она в первой или последней строке, в первом или последнем столбце.",
+    "Номер последней строки — `height - 1`."
+  ],
+  "solution": "int width = 5;\nint height = 3;\n\nfor (int row = 0; row < height; row++)\n{\n    string line = \"\";\n    for (int column = 0; column < width; column++)\n    {\n        bool wall = row == 0 || row == height - 1 || column == 0 || column == width - 1;\n        line += wall ? \"#\" : \".\";\n    }\n    Console.WriteLine(line);\n}\n",
+  "explanation": "Одно условие описывает все четыре стены сразу, поэтому углы не требуют отдельных случаев.",
+  "difficulty": "medium"
+}

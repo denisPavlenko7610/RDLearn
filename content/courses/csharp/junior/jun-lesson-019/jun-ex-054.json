@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-054",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Кто жалуется чаще",
+  "purpose": "Группировка показывает закономерность там, где виден только список.",
+  "request": {
+    "programId": "log-top",
+    "speaker": "vera",
+    "mood": "thinking",
+    "text": "За месяц в журнале сотни ошибок. Мне важны не сами ошибки, а то, какая повторяется чаще.",
+    "after": {
+      "mood": "proud",
+      "text": "Чаще всех жаловался насос. Он пытался сказать об этом с начала месяца."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Пересчитала за следующий месяц. Насос молчит, теперь первой идёт лампа."
+    }
+  },
+  "statement": "В `errors` записано устройство каждой ошибки. Выведи устройства и число ошибок в виде `pump: 3`, от частых к редким. При равном числе — по алфавиту.",
+  "starterCode": "using System.Linq;\n\nstring[] errors = { \"lamp\", \"pump\", \"gate\", \"pump\", \"lamp\", \"pump\" };\n\n// Выведи устройства от частых ошибок к редким\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "pump: 3\nlamp: 2\ngate: 1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ \"lamp\", \"pump\", \"gate\", \"pump\", \"lamp\", \"pump\" }",
+          "to": "{ \"gate\", \"door\", \"lamp\", \"lamp\" }"
+        }
+      ],
+      "expectedStdout": "lamp: 2\ndoor: 1\ngate: 1\n"
+    }
+  ],
+  "hints": [
+    "Сначала собери одинаковые устройства в группы.",
+    "У группы есть `Key` и `Count()`.",
+    "Порядок задают `OrderByDescending` по числу и `ThenBy` по названию."
+  ],
+  "solution": "using System.Linq;\n\nstring[] errors = { \"lamp\", \"pump\", \"gate\", \"pump\", \"lamp\", \"pump\" };\n\nforeach (var group in errors.GroupBy(error => error).OrderByDescending(group => group.Count()).ThenBy(group => group.Key))\n{\n    Console.WriteLine($\"{group.Key}: {group.Count()}\");\n}\n",
+  "explanation": "`GroupBy` собирает одинаковые значения, а `ThenBy` решает, что делать при равенстве. Без него порядок зависел бы от исходного списка.",
+  "difficulty": "medium"
+}

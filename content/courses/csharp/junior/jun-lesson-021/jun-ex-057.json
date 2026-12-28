@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-057",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Ночной ремонт",
+  "purpose": "Длительность через полночь считают датами, а не часами по отдельности.",
+  "statement": "Ремонт начался вечером и закончился после полуночи. Программа считает минуты неверно. Почини её: нужна вся длительность в минутах.",
+  "starterCode": "DateTime start = new DateTime(2026, 12, 28, 22, 30, 0);\nDateTime end = new DateTime(2026, 12, 29, 1, 15, 0);\n\nTimeSpan spent = end - start;\nConsole.WriteLine(spent.Minutes);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "165\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "(2026, 12, 29, 1, 15, 0)",
+          "to": "(2026, 12, 29, 2, 30, 0)"
+        }
+      ],
+      "expectedStdout": "240\n"
+    }
+  ],
+  "hints": [
+    "Что именно хранит `Minutes`?",
+    "Нужна вся длительность, а не остаток после часов.",
+    "Замени `Minutes` на `TotalMinutes`."
+  ],
+  "solution": "DateTime start = new DateTime(2026, 12, 28, 22, 30, 0);\nDateTime end = new DateTime(2026, 12, 29, 1, 15, 0);\n\nTimeSpan spent = end - start;\nConsole.WriteLine(spent.TotalMinutes);\n",
+  "explanation": "`Minutes` отбрасывает целые часы, а `TotalMinutes` переводит в минуты всю длительность.",
+  "difficulty": "easy"
+}

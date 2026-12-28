@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "cs-ex-071",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Показания с помехами",
+  "purpose": "Одна испорченная запись не должна уничтожать весь отчёт.",
+  "request": {
+    "programId": "meter-readings",
+    "speaker": "kai",
+    "mood": "worried",
+    "text": "Показания с подстанций приходят текстом, половина — с помехами. Мне нужна сумма и честное число потерянных.",
+    "after": {
+      "mood": "proud",
+      "text": "Одна запись потеряна, и я знаю об этом. Это лучше, чем красивая сумма без сноски."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Сверил следующую сводку. Потерянных записей ноль. Записал и это."
+    }
+  },
+  "statement": "Сложи числа из массива `readings`. Запись, которая не читается как число, пропусти и посчитай. Выведи сумму, а на второй строке — число пропущенных записей.",
+  "starterCode": "string[] readings = { \"40\", \"4#\", \"25\" };\nint sum = 0;\nint lost = 0;\n\nforeach (string reading in readings)\n{\n    sum += int.Parse(reading);\n}\n\nConsole.WriteLine(sum);\nConsole.WriteLine(lost);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "65\n1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ \"40\", \"4#\", \"25\" }",
+          "to": "{ \"x\", \"7\", \"--\" }"
+        }
+      ],
+      "expectedStdout": "7\n2\n"
+    }
+  ],
+  "hints": [
+    "На какой записи программа останавливается?",
+    "Если `try` окружает весь цикл, после первой помехи остальные записи пропадут.",
+    "Поставь `try` внутрь цикла, а в `catch (FormatException)` увеличь `lost`."
+  ],
+  "solution": "string[] readings = { \"40\", \"4#\", \"25\" };\nint sum = 0;\nint lost = 0;\n\nforeach (string reading in readings)\n{\n    try\n    {\n        sum += int.Parse(reading);\n    }\n    catch (FormatException)\n    {\n        lost++;\n    }\n}\n\nConsole.WriteLine(sum);\nConsole.WriteLine(lost);\n",
+  "explanation": "`try` внутри цикла защищает каждую запись отдельно: после ошибки цикл переходит к следующей.",
+  "difficulty": "easy"
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "csc-ex-001",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Лампы на панели",
+  "purpose": "Так читают состояние восьми датчиков из одного байта.",
+  "statement": "Старый пульт показывает байт восемью лампами. Выведи биты числа `value` одной строкой, начиная со старшего. Готовый `Convert.ToString` не используй: достань каждый бит делением.",
+  "starterCode": "byte value = 5;\n\n// Выведи восемь битов value, начиная со старшего\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "00000101\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "value = 5",
+          "to": "value = 200"
+        }
+      ],
+      "expectedStdout": "11001000\n"
+    }
+  ],
+  "hints": [
+    "Сколько «стоит» самый левый бит?",
+    "Начни с веса 128 и каждый раз дели его пополам.",
+    "Бит равен `value / weight % 2`."
+  ],
+  "solution": "byte value = 5;\n\nfor (int weight = 128; weight > 0; weight /= 2)\n{\n    Console.Write(value / weight % 2);\n}\n\nConsole.WriteLine();\n",
+  "explanation": "Деление на вес бита сдвигает нужный бит в младший разряд, а остаток от деления на 2 оставляет только его.",
+  "difficulty": "medium"
+}

@@ -14,7 +14,7 @@ test('Footer shows only links that have an address', () => {
         {label: 'discord', href: '  '},
     ]);
 
-    assert.match(markup, /href="\/learn">Карта обучения</);
+    assert.match(markup, /href="\/learn">Все курсы</);
     assert.equal(markup.match(/<a /g).length, 1);
     assert.doesNotMatch(markup, /YouTube|Discord/);
 });

@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-026",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Тихая ночь",
+  "purpose": "Проверка на подозрительно малые данные ловит молчащие устройства.",
+  "request": {
+    "programId": "quiet-nights",
+    "speaker": "vera",
+    "mood": "worried",
+    "text": "Мой первый скрипт проверял журнал каждую ночь. Когда молчал датчик, молчал и он, и я не заметила.",
+    "after": {
+      "mood": "proud",
+      "text": "Скрипт заметил тишину раньше меня. Тот первый я тоже храню, он честно старался."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Ночь обычная, сорок записей. Приятно, когда нечего расследовать."
+    }
+  },
+  "statement": "Ночь считается тихой, если записей `records` меньше 10 или журнал оборван: `cut` равно `True`. Выведи `True` или `False`.",
+  "starterCode": "records = 40\ncut = True\n# Выведи, тихая ли ночь\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "True\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "cut = True",
+          "to": "cut = False"
+        }
+      ],
+      "expectedStdout": "False\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "records = 40",
+          "to": "records = 4"
+        }
+      ],
+      "expectedStdout": "True\n"
+    }
+  ],
+  "hints": [
+    "Здесь хватает одной из двух причин.",
+    "«Или» записывают как `or`. Переменную `cut` не нужно сравнивать с `True`."
+  ],
+  "solution": "records = 40\ncut = True\nprint(records < 10 or cut)\n",
+  "explanation": "`or` верно, если верна хотя бы одна часть. `cut` уже хранит `True` или `False`, поэтому сравнение лишнее.",
+  "difficulty": "easy"
+}

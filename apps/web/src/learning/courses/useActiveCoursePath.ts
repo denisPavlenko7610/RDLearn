@@ -8,9 +8,10 @@ import {fetchCourse} from '../journey/useNextStep';
 const catalogPath = '/learn';
 
 /** Page of the course the learner is on; the catalog until it is known. */
-export function useActiveCoursePath(): string {
+export function useActiveCoursePath(page: string): string {
     const database = useProgressDatabase();
     const progressRevision = useProgressRevision();
+    // `page` makes the answer fresh after every navigation; the previous one stays on screen meanwhile.
     const [path, setPath] = useState(catalogPath);
 
     useEffect(() => {
@@ -37,7 +38,7 @@ export function useActiveCoursePath(): string {
         return () => {
             active = false;
         };
-    }, [database, progressRevision]);
+    }, [database, progressRevision, page]);
 
     return path;
 }

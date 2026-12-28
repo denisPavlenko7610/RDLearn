@@ -5,6 +5,9 @@ import {messages} from '../locales/index.ts';
 
 type LoadState<T> = {status: 'loading' | 'missing' | 'error'} | {status: 'ready'; content: T};
 
+/** Content does not change while the tab is open, so a visited page opens without a loading screen. */
+const loaded = new Map<string, unknown>();
+
 function MissingContent() {
     return (
         <Page>
@@ -30,10 +33,13 @@ export function ContentRoute<T>({
     fallbackHref = '/',
     fallbackLabel = messages.app.home,
 }: ContentRouteProps<T>) {
-    const [state, setState] = useState<LoadState<T>>({status: 'loading'});
+    const [state, setState] = useState<LoadState<T>>(() =>
+        loaded.has(url) ? {status: 'ready', content: loaded.get(url) as T} : {status: 'loading'},
+    );
     const [retry, setRetry] = useState(0);
 
     useEffect(() => {
+        if (loaded.has(url)) return;
         const controller = new AbortController();
         void fetch(url, {signal: controller.signal})
             .then(async response => {
@@ -43,6 +49,7 @@ export function ContentRoute<T>({
                 }
                 if (!response.ok) throw new Error('Content request failed.');
                 const content = (await response.json()) as T;
+                loaded.set(url, content);
                 if (!controller.signal.aborted) setState({status: 'ready', content});
             })
             .catch(() => {

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "csc-ex-003",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Своя картотека",
+  "purpose": "Сравнения можно посчитать, а не угадывать.",
+  "statement": "Разложи коды по десяти корзинам по остатку от деления на 10. Найди `wanted`, просматривая только его корзину, и выведи `Bucket: ` с номером корзины и `Checks: ` с числом сравнений. Код `wanted` в массиве есть.",
+  "starterCode": "using System.Collections.Generic;\n\nint[] codes = { 41, 17, 93, 27, 58, 107 };\nint wanted = 27;\n\nList<int>[] buckets = new List<int>[10];\nfor (int i = 0; i < buckets.Length; i++) buckets[i] = new List<int>();\n\n// Разложи коды по корзинам\n// Найди wanted только в его корзине и выведи номер корзины и число сравнений\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Bucket: 7\nChecks: 2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "wanted = 27",
+          "to": "wanted = 107"
+        }
+      ],
+      "expectedStdout": "Bucket: 7\nChecks: 3\n"
+    }
+  ],
+  "hints": [
+    "Как по коду узнать его корзину?",
+    "Один цикл раскладывает коды, второй обходит только `buckets[wanted % 10]`.",
+    "Увеличивай счётчик до проверки на совпадение."
+  ],
+  "solution": "using System.Collections.Generic;\n\nint[] codes = { 41, 17, 93, 27, 58, 107 };\nint wanted = 27;\n\nList<int>[] buckets = new List<int>[10];\nfor (int i = 0; i < buckets.Length; i++) buckets[i] = new List<int>();\n\nforeach (int code in codes) buckets[code % 10].Add(code);\nint bucket = wanted % 10;\nint checks = 0;\nforeach (int code in buckets[bucket])\n{\n    checks++;\n    if (code == wanted) break;\n}\n\nConsole.WriteLine($\"Bucket: {bucket}\");\nConsole.WriteLine($\"Checks: {checks}\");\n",
+  "explanation": "Просматривается одна корзина из десяти: остальные коды на число сравнений не влияют.",
+  "difficulty": "medium"
+}

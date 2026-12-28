@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "cs-ex-072",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Полка по алфавиту",
+  "purpose": "Сортировка превращает груду данных в каталог.",
+  "request": {
+    "programId": "book-shelf",
+    "speaker": "iona",
+    "mood": "happy",
+    "text": "После ремонта книги вернули в архив как попало. Я люблю этот беспорядок примерно час, потом хочу алфавит.",
+    "after": {
+      "mood": "proud",
+      "text": "Полка собрана. Между двумя соседними томами нашлось место для третьего, его не хватало с весны."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Собрала вторую полку. Между томами лежал сухой кленовый лист, я его оставила."
+    }
+  },
+  "statement": "Выведи названия книг длиннее четырёх букв в алфавитном порядке, каждое на своей строке. Используй `Where` и `OrderBy`.",
+  "starterCode": "using System.Linq;\n\nstring[] books = { \"River\", \"Moon\", \"Atlas\", \"Lights\" };\n\n// Выведи полку по алфавиту\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Atlas\nLights\nRiver\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ \"River\", \"Moon\", \"Atlas\", \"Lights\" }",
+          "to": "{ \"Winter\", \"Bridge\", \"Sea\" }"
+        }
+      ],
+      "expectedStdout": "Bridge\nWinter\n"
+    }
+  ],
+  "hints": [
+    "Здесь два действия: отобрать и упорядочить.",
+    "Длину названия хранит `Length`. Для алфавита в `OrderBy` передай само название.",
+    "`books.Where(book => book.Length > 4)`, а дальше через точку — `OrderBy`."
+  ],
+  "solution": "using System.Linq;\n\nstring[] books = { \"River\", \"Moon\", \"Atlas\", \"Lights\" };\n\nforeach (string book in books.Where(book => book.Length > 4).OrderBy(book => book))\n{\n    Console.WriteLine(book);\n}\n",
+  "explanation": "`Where` оставляет подходящие названия, `OrderBy` упорядочивает их, а исходный массив не меняется.",
+  "difficulty": "easy"
+}

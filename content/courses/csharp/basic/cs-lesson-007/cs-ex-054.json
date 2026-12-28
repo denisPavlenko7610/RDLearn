@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "id": "cs-ex-054",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Строка из журнала",
+  "purpose": "Поиск слова в тексте — основа любого разбора журналов.",
+  "request": {
+    "programId": "log-search",
+    "speaker": "vera",
+    "mood": "worried",
+    "text": "Журнал насоса занимает четыреста страниц. Мне нужны только строки, где записана ошибка.",
+    "after": {
+      "mood": "proud",
+      "text": "Нашлась одна строка, и она всё объяснила: насос остановили вручную, чтобы его не залило."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Перечитала тот месяц заново. Насос жаловался ещё за два дня до остановки."
+    }
+  },
+  "statement": "Выведи `True`, если в строке журнала `line` есть слово `ERROR` в любом регистре: `error` и `Error` тоже подходят. Иначе выведи `False`.",
+  "starterCode": "string line = \"03:14 Error pump 2\";\n\n// Выведи, есть ли в строке ошибка\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "True\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string line = \"03:14 Error pump 2\";",
+          "to": "string line = \"03:15 pump 2 ok\";"
+        }
+      ],
+      "expectedStdout": "False\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "string line = \"03:14 Error pump 2\";",
+          "to": "string line = \"error: no water\";"
+        }
+      ],
+      "expectedStdout": "True\n"
+    }
+  ],
+  "hints": [
+    "`Contains` различает большие и маленькие буквы.",
+    "Приведи всю строку к заглавным буквам, а потом ищи `ERROR`."
+  ],
+  "solution": "string line = \"03:14 Error pump 2\";\n\nConsole.WriteLine(line.ToUpper().Contains(\"ERROR\"));\n",
+  "explanation": "После `ToUpper()` любое написание слова становится одинаковым, и хватает одной проверки.",
+  "difficulty": "easy"
+}

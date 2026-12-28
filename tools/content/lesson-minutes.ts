@@ -10,7 +10,7 @@ const stepNames = ["quiz", "predict", "order", "fill", "bug", "pairs", "talk"];
 /** Time for a lesson with its required exercises, rounded up to five minutes. */
 export function estimateLessonMinutes(
   markdown: string,
-  exercises: readonly { difficulty: string; optional?: boolean }[],
+  exercises: readonly { difficulty?: unknown; optional?: boolean }[],
 ): number {
   const text = markdown.replace(/\r\n/g, "\n");
   const blocks = [...text.matchAll(fencedBlock)].map(([, info]) =>
@@ -22,7 +22,7 @@ export function estimateLessonMinutes(
   const steps = blocks.filter(([name]) => stepNames.includes(name)).length;
   const practice = exercises
     .filter(({ optional }) => !optional)
-    .reduce((sum, { difficulty }) => sum + exerciseMinutes[difficulty], 0);
+    .reduce((sum, { difficulty }) => sum + exerciseMinutes[String(difficulty)], 0);
   const total =
     words / wordsPerMinute +
     examples * exampleMinutes +

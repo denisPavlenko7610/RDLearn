@@ -1,6 +1,8 @@
-import {expect, test} from "@playwright/test";
+import {expect, type Locator, test} from "@playwright/test";
 import type {CoursePackage} from "../apps/web/src/learning/content/preview-content";
 import {planModuleCheck} from "../apps/web/src/learning/review/module-check";
+
+const nextLevel = (direction: Locator) => direction.getByRole("listitem").filter({has: direction.page().getByText("C#: уверенный код", {exact: true})});
 
 test("verified module results open the next course without marking all lessons complete", async ({page}) => {
     const response = await page.request.get("/api/v1/courses/csharp-basic");
@@ -13,7 +15,7 @@ test("verified module results open the next course without marking all lessons c
     });
     await page.goto("/learn");
     const dotnet = page.getByRole("article", {name: /Backend .NET/});
-    await expect(dotnet.getByText(/Откроется после зачёта: C#: основы/)).toBeVisible();
+    await expect(nextLevel(dotnet).getByText(/Откроется после зачёта: C#: основы/)).toBeVisible();
     await page.evaluate(async ({course, evidence}) => {
         const database = await new Promise<IDBDatabase>((resolve, reject) => {
             const request = indexedDB.open("rdlearn-progress");
@@ -54,7 +56,7 @@ test("self credit opens the shared next course in both pilot directions", async 
     const dotnet = page.getByRole("article", {name: /Backend .NET/});
     const unity = page.getByRole("article", {name: /Unity Developer/});
     for (const pilot of [dotnet, unity]) {
-        await expect(pilot.getByText(/Откроется после зачёта: C#: основы/)).toBeVisible();
+        await expect(nextLevel(pilot).getByText(/Откроется после зачёта: C#: основы/)).toBeVisible();
         await expect(pilot.getByRole("link", {name: "C#: уверенный код"})).toHaveCount(0);
     }
     await dotnet.getByText("Уже знаю", {exact: true}).click();

@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "cs-ex-058",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Запас генератора",
+  "purpose": "Прогноз «на сколько хватит» считают и для топлива, и для денег, и для места на диске.",
+  "request": {
+    "programId": "generator-reserve",
+    "speaker": "kai",
+    "mood": "neutral",
+    "text": "Больница за рекой держится на нашем генераторе. Мне нужно число, а не слово «хватит».",
+    "after": {
+      "mood": "proud",
+      "text": "Я передал в больницу точное время. Там успели подготовиться."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Пересчитал после дозаправки. Повторная проверка не бывает лишней."
+    }
+  },
+  "statement": "Генератор сжигает 30 литров в час. Посчитай, сколько полных часов он проработает на `fuel` литрах. Выведи часы и остаток топлива, каждое число на своей строке. Используй цикл `while`.",
+  "starterCode": "int fuel = 100;\n\n// Посчитай часы и остаток\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "3\n10\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int fuel = 100;",
+          "to": "int fuel = 120;"
+        }
+      ],
+      "expectedStdout": "4\n0\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "int fuel = 100;",
+          "to": "int fuel = 20;"
+        }
+      ],
+      "expectedStdout": "0\n20\n"
+    }
+  ],
+  "hints": [
+    "Полный час возможен, только если топлива на него хватает.",
+    "Проверь границу: при ровно 30 литрах генератор ещё отработает час.",
+    "Условие `fuel >= 30`, внутри — минус 30 литров и плюс один час."
+  ],
+  "solution": "int fuel = 100;\nint hours = 0;\n\nwhile (fuel >= 30)\n{\n    fuel -= 30;\n    hours++;\n}\n\nConsole.WriteLine(hours);\nConsole.WriteLine(fuel);\n",
+  "explanation": "Условие проверяется до каждого часа, поэтому топливо не уходит в минус. Те же числа дают `/` и `%`.",
+  "difficulty": "easy"
+}

@@ -22,7 +22,7 @@ export interface CompanionTalk {
     reactionCounts: Partial<Record<CompanionEvent, number>>;
 }
 
-export type CompanionAction = {type: 'next'} | {type: 'step'} | {type: 'react'; event: CompanionEvent} | {type: 'lesson'; lessonId?: string; courseId?: string};
+export type CompanionAction = {type: 'next'} | {type: 'step'} | {type: 'react'; event: CompanionEvent} | {type: 'lesson'; lessonId?: string; courseId?: string} | {type: 'move'; path: string};
 
 export interface CompanionLine {
     mood: CompanionMood;
@@ -38,7 +38,7 @@ const absenceMs = 7 * 24 * 60 * 60 * 1000;
 export const failuresToStruggle = 3;
 const linesPerSpeaker = 3;
 /** A new line on every step would pull the eyes away from the lesson. */
-const stepsPerLine = 3;
+const stepsPerLine = 5;
 
 export const companionNames = Object.keys(crew) as CompanionName[];
 const rotatingCompanions = companionNames.filter(name => !isCourseGuide(name));
@@ -128,6 +128,8 @@ function callNext(talk: CompanionTalk): CompanionTalk {
 }
 
 export function continueTalk(talk: CompanionTalk, action: CompanionAction): CompanionTalk {
+    if (action.type === 'move') return startTalk(action.path, readTalkPositions());
+
     if (action.type === 'lesson') {
         const guide = courseGuide(action.courseId);
         const entered = {...talk, guide, lessonResolved: true};
@@ -177,7 +179,9 @@ export function continueTalk(talk: CompanionTalk, action: CompanionAction): Comp
 export function getCompanionLine({speaker, positions, reaction, reactionCounts}: CompanionTalk): CompanionLine {
     if (reaction) {
         const lines = crew[speaker].reactions[reaction];
-        return {mood: reactionMoods[reaction], text: lines[((reactionCounts[reaction] ?? 1) - 1) % lines.length]};
+        // The stories already heard shift the start, so a new page does not open with the same reaction.
+        const index = (positions[speaker] ?? 0) + (reactionCounts[reaction] ?? 1) - 1;
+        return {mood: reactionMoods[reaction], text: lines[index % lines.length]};
     }
     const {chatter} = crew[speaker];
     return chatter[(positions[speaker] ?? 0) % chatter.length];

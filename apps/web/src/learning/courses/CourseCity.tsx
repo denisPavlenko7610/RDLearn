@@ -16,7 +16,11 @@ const exerciseId = (number: number) => `cs-ex-${String(number).padStart(3, '0')}
 export function CourseCity({course, completed}: { course: CoursePackage; completed: ReadonlySet<string> }) {
     const [selection, setSelection] = useState<string>();
     const exercises = new Map(
-        course.modules.flatMap(module => module.lessons.flatMap(lesson => lesson.exercises.map(task => [task.id, task] as const))),
+        course.modules.flatMap(module =>
+            module.lessons.flatMap(lesson =>
+                lesson.exercises.filter(task => !task.optional).map(task => [task.id, task] as const),
+            ),
+        ),
     );
     const selected = selection && exercises.get(selection);
     const litCount = [...exercises.keys()].filter(id => completed.has(id)).length;

@@ -24,7 +24,7 @@ export function calculateCourseProgress(
     course: Pick<CoursePackage, 'modules'>,
     records: readonly (ExerciseProgress | undefined)[],
 ): CourseProgress {
-    const requiredExercises = [
+    const exercises = [
         ...new Map(
             course.modules.flatMap(module =>
                 module.lessons.flatMap(lesson => lesson.exercises.map(exercise => [exercise.id, exercise])),
@@ -38,13 +38,14 @@ export function calculateCourseProgress(
 
     const idsInState = (state: ExerciseState) =>
         new Set(
-            requiredExercises
+            exercises
                 .filter(exercise => exerciseState(exercise, recordsById.get(exercise.id)) === state)
                 .map(exercise => exercise.id),
         );
     const completedExerciseIds = idsInState('solved');
-    const totalCount = requiredExercises.length;
-    const completedCount = completedExerciseIds.size;
+    const required = exercises.filter(exercise => !exercise.optional);
+    const totalCount = required.length;
+    const completedCount = required.filter(exercise => completedExerciseIds.has(exercise.id)).length;
 
     return {
         completedExerciseIds,

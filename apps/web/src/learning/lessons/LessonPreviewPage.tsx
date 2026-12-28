@@ -13,6 +13,7 @@ import {BookmarkToggle} from '../bookmarks/BookmarkToggle';
 import {CourseOutline} from './CourseOutline';
 import {LessonArticle} from './LessonArticle';
 import {LessonTableOfContents} from './LessonTableOfContents';
+import {readReturnLesson} from './lesson-return';
 import {exercisesStepId, getLessonSteps} from './lesson-steps';
 import {IntroductionOffer} from '../journey/IntroductionOffer';
 import {exercisePath, type LessonPreview} from '../content/preview-content';
@@ -31,6 +32,12 @@ export function LessonPreviewPage({content}: {content: LessonPreview}) {
     const nextStep = useNextStep(content.course.id, openedLesson);
     const [storyEnabled] = useState(readStoryEnabled);
     const [stopped, setStopped] = useState(false);
+    const returnLesson = readReturnLesson(content);
+    const returnLink = returnLesson && (
+        <a className="button-secondary lesson-return" href={returnLesson.href}>
+            ← {messages.lesson.returnTo(returnLesson.title)}
+        </a>
+    );
     const tellCompanion = useCompanion();
     useCompanionLesson(content.id, content.course.id);
     useEffect(() => trackEvent({name: 'lesson_open', id: content.id}), [content.id]);
@@ -89,6 +96,7 @@ export function LessonPreviewPage({content}: {content: LessonPreview}) {
                     {whole ? messages.lesson.steps.showSteps : messages.lesson.steps.showWhole}
                 </Button>
             </div>
+            {returnLink}
             {progressError && <p role="alert">{progressError}</p>}
             {content.number === '1.1' && <IntroductionOffer courseId={content.course.id} />}
             <div className="lesson-aside">
@@ -141,7 +149,16 @@ export function LessonPreviewPage({content}: {content: LessonPreview}) {
                                 <span className="row-marker" aria-hidden="true">
                                     {index + 1}
                                 </span>
-                                <a href={exercisePath(exercise)}>{exercise.title}</a>
+                                <a href={exercisePath(exercise)}>
+                                    {exercise.title}
+                                    {exercise.requestedBy && (
+                                        <small className="row-note">
+                                            {messages.lesson.requestedBy(
+                                                messages.companions.crew[exercise.requestedBy].name,
+                                            )}
+                                        </small>
+                                    )}
+                                </a>
                                 <span className="row-meta">
                                     {messages.practiceCatalog.difficultyLabels[exercise.difficulty]}
                                 </span>
@@ -164,6 +181,21 @@ export function LessonPreviewPage({content}: {content: LessonPreview}) {
                         </ul>
                     </section>
                 )}
+                {content.deeper && (
+                    <section className="lesson-exercises" aria-labelledby="deeper-title">
+                        <h2 id="deeper-title">{messages.lesson.deeper}</h2>
+                        <ul className="row-list">
+                            <li>
+                                <a href={content.deeper.href}>
+                                    {content.deeper.title}
+                                    <small className="row-note">{content.deeper.question}</small>
+                                </a>
+                                <Icon name="arrow" size={18} />
+                            </li>
+                        </ul>
+                    </section>
+                )}
+                {returnLink}
                 {content.relatedLessons && content.relatedLessons.length > 0 && (
                     <section className="lesson-exercises" aria-labelledby="related-lessons-title">
                         <h2 id="related-lessons-title">{messages.lesson.relatedLessons}</h2>

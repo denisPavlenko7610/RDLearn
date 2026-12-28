@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "cs-ex-067",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Первая прогулка",
+  "purpose": "Объект с данными и действиями — основа любого персонажа игры.",
+  "request": {
+    "programId": "sim-resident",
+    "speaker": "aravind",
+    "mood": "happy",
+    "text": "Жители симулятора умели только стоять. Хочу, чтобы первая прошла по улице до моста, там красиво.",
+    "after": {
+      "mood": "proud",
+      "text": "Она дошла до моста и остановилась. Я не программировал остановку, просто закончилась улица."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Сегодня она дошла до моста вдвоём с соседом. Молчали всю дорогу, но шли рядом."
+    }
+  },
+  "statement": "Добавь классу `Resident` метод `Walk(int steps)`: он увеличивает `Position` на `steps`. Программа должна вывести положение после двух прогулок.",
+  "starterCode": "Resident resident = new Resident();\nresident.Walk(3);\nresident.Walk(4);\nConsole.WriteLine(resident.Position);\n\nclass Resident\n{\n    public int Position;\n\n    // Добавь метод Walk\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "7\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "resident.Walk(4);",
+          "to": "resident.Walk(10);"
+        }
+      ],
+      "expectedStdout": "13\n"
+    }
+  ],
+  "hints": [
+    "Метод должен запомнить новое место, а не вернуть его.",
+    "Если метод ничего не возвращает, вместо типа пишут `void`.",
+    "Внутри метода — `Position += steps;`."
+  ],
+  "solution": "Resident resident = new Resident();\nresident.Walk(3);\nresident.Walk(4);\nConsole.WriteLine(resident.Position);\n\nclass Resident\n{\n    public int Position;\n\n    public void Walk(int steps)\n    {\n        Position += steps;\n    }\n}\n",
+  "explanation": "Поле живёт столько же, сколько объект, поэтому вторая прогулка начинается там, где закончилась первая.",
+  "difficulty": "easy"
+}

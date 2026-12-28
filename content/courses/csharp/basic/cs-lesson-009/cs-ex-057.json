@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "cs-ex-057",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Чай Миры",
+  "purpose": "`while` нужен, когда число повторов неизвестно, а известно, чего ждём.",
+  "request": {
+    "programId": "tea-cooling",
+    "speaker": "mira",
+    "mood": "shy",
+    "text": "Я наливаю чай, отвлекаюсь на пульт и нахожу его холодным. Хочу поставить себе напоминание.",
+    "after": {
+      "mood": "happy",
+      "text": "Первый горячий чай за три смены. Спасибо тебе за него."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Второй горячий чай подряд. Рен спросил, что у меня за праздник."
+    }
+  },
+  "statement": "Чай остывает на 7 градусов в минуту. Посчитай, через сколько минут температура `tea` станет не больше 60. Выведи число минут.",
+  "starterCode": "int tea = 90;\n\n// Посчитай минуты\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "5\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int tea = 90;",
+          "to": "int tea = 80;"
+        }
+      ],
+      "expectedStdout": "3\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "int tea = 90;",
+          "to": "int tea = 60;"
+        }
+      ],
+      "expectedStdout": "0\n"
+    }
+  ],
+  "hints": [
+    "Пока чай слишком горячий, проходит ещё одна минута.",
+    "Условие цикла: `tea > 60`. Внутри меняются две переменные.",
+    "Уменьшай `tea` на 7 и увеличивай счётчик минут."
+  ],
+  "solution": "int tea = 90;\nint minutes = 0;\n\nwhile (tea > 60)\n{\n    tea -= 7;\n    minutes++;\n}\n\nConsole.WriteLine(minutes);\n",
+  "explanation": "Если чай уже остыл, условие ложно с самого начала и цикл не выполнится ни разу: ответ 0 получается сам.",
+  "difficulty": "easy"
+}

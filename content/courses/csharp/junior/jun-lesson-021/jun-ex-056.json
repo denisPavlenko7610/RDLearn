@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-056",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Срок возврата",
+  "purpose": "Сроки на стыке месяцев и лет программа считает без ошибок.",
+  "statement": "Книгу берут на 14 дней. Выведи дату возврата в формате `dd.MM.yyyy`.",
+  "starterCode": "DateOnly taken = new DateOnly(2026, 12, 25);\n\nConsole.WriteLine(taken.ToString(\"dd.MM.yyyy\"));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "08.01.2027\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "(2026, 12, 25)",
+          "to": "(2028, 2, 20)"
+        }
+      ],
+      "expectedStdout": "05.03.2028\n"
+    }
+  ],
+  "hints": [
+    "У даты есть метод, который прибавляет дни.",
+    "`AddDays` возвращает новую дату: сохрани её в переменную.",
+    "`DateOnly due = taken.AddDays(14);`"
+  ],
+  "solution": "DateOnly taken = new DateOnly(2026, 12, 25);\n\nDateOnly due = taken.AddDays(14);\nConsole.WriteLine(due.ToString(\"dd.MM.yyyy\"));\n",
+  "explanation": "`AddDays` сам переходит через конец месяца и года и помнит про високосный февраль.",
+  "difficulty": "easy"
+}

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-055",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Самые тёплые районы",
+  "purpose": "Лучшие несколько из многих — это рейтинги, рекорды и сводки.",
+  "request": {
+    "programId": "warmest-districts",
+    "speaker": "lada",
+    "mood": "happy",
+    "text": "Собираю для Ионы карту, где в городе теплее всего зимней ночью. Ей нужны только два верхних места.",
+    "after": {
+      "mood": "happy",
+      "text": "Первое место — у пекарни. Бездомные кошки знали это без всякой карты."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Обновила карту. Пекарня по-прежнему первая, а вторым стал дом, где починили трубы."
+    }
+  },
+  "statement": "В `districts` записаны район и его температура через двоеточие. Выведи названия двух самых тёплых районов, начиная с самого тёплого. Одинаковых температур нет.",
+  "starterCode": "using System.Linq;\n\nstring[] districts = { \"Port:4\", \"Bakery:12\", \"Hill:7\" };\n\n// Выведи два самых тёплых района\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Bakery\nHill\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"Port:4\"",
+          "to": "\"Port:20\""
+        }
+      ],
+      "expectedStdout": "Port\nBakery\n"
+    }
+  ],
+  "hints": [
+    "Название и температуру разделяет `Split(':')`.",
+    "Сравнивай числа, а не текст: температуру преобразует `int.Parse`.",
+    "`OrderByDescending` сортирует по убыванию, `Take` берёт первые несколько."
+  ],
+  "solution": "using System.Linq;\n\nstring[] districts = { \"Port:4\", \"Bakery:12\", \"Hill:7\" };\n\nforeach (string district in districts.OrderByDescending(district => int.Parse(district.Split(':')[1])).Take(2))\n{\n    Console.WriteLine(district.Split(':')[0]);\n}\n",
+  "explanation": "Без `int.Parse` строки сравнивались бы по первому знаку, и 4 оказалось бы больше 12. Порядок вызовов важен: `Take` до сортировки взял бы просто два первых района из списка.",
+  "difficulty": "easy"
+}

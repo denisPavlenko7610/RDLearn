@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "cs-ex-051",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Цвет на карте тепла",
+  "purpose": "Так раскрашивают карты погоды и графики: число превращается в понятную группу.",
+  "request": {
+    "programId": "heat-legend",
+    "speaker": "lada",
+    "mood": "neutral",
+    "text": "Я крашу ночную карту тепла вручную, по одному кварталу. К утру синий карандаш заканчивается первым.",
+    "after": {
+      "mood": "happy",
+      "text": "Карта готова до рассвета. Видно, что у старой прачечной теплее, чем вокруг."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Раскрасила ещё одну ночь. Две карты рядом похожи на вдох и выдох."
+    }
+  },
+  "statement": "Выведи подпись для температуры `degrees`: `COLD`, если она меньше 5, `HOT`, если 25 и больше, иначе `MILD`.",
+  "starterCode": "int degrees = 3;\n\n// Выбери подпись\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "COLD\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int degrees = 3;",
+          "to": "int degrees = 25;"
+        }
+      ],
+      "expectedStdout": "HOT\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "int degrees = 3;",
+          "to": "int degrees = 5;"
+        }
+      ],
+      "expectedStdout": "MILD\n"
+    }
+  ],
+  "hints": [
+    "Вариантов три, а выбрать нужно один.",
+    "Начни с `if (degrees < 5)`, затем добавь `else if` для жары.",
+    "Всё, что не подошло, попадает в последний `else`."
+  ],
+  "solution": "int degrees = 3;\n\nif (degrees < 5)\n{\n    Console.WriteLine(\"COLD\");\n}\nelse if (degrees >= 25)\n{\n    Console.WriteLine(\"HOT\");\n}\nelse\n{\n    Console.WriteLine(\"MILD\");\n}\n",
+  "explanation": "Последний `else` получает только то, что не подошло раньше, поэтому границы от 5 до 24 отдельно проверять не нужно.",
+  "difficulty": "easy"
+}

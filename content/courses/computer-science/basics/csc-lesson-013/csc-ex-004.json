@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "csc-ex-004",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Все в одну дверь",
+  "purpose": "Медленный словарь часто означает плохой хеш.",
+  "statement": "Корзин одиннадцать, а все пропуска попадают в одну: коды кратны ста. Почини только функцию `Hash`, чтобы самая длинная корзина для этих кодов стала как можно короче. Номер корзины должен быть от 0 до 10.",
+  "starterCode": "int[] codes = { 100, 200, 300, 400, 500, 600, 700, 800, 900, 1000 };\n\nint[] sizes = new int[11];\nforeach (int code in codes)\n{\n    sizes[Hash(code)]++;\n}\n\nint longest = 0;\nforeach (int size in sizes)\n{\n    if (size > longest) longest = size;\n}\n\nConsole.WriteLine($\"Longest: {longest}\");\n\nstatic int Hash(int code)\n{\n    return code % 10;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Longest: 1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "100, 200, 300, 400, 500, 600, 700, 800, 900, 1000",
+          "to": "100, 100, 200, 300, 400"
+        }
+      ],
+      "expectedStdout": "Longest: 2\n"
+    }
+  ],
+  "hints": [
+    "Что общего у всех кодов при делении на 10?",
+    "Все 11 корзин должны участвовать. На что тогда делить?"
+  ],
+  "solution": "int[] codes = { 100, 200, 300, 400, 500, 600, 700, 800, 900, 1000 };\n\nint[] sizes = new int[11];\nforeach (int code in codes)\n{\n    sizes[Hash(code)]++;\n}\n\nint longest = 0;\nforeach (int size in sizes)\n{\n    if (size > longest) longest = size;\n}\n\nConsole.WriteLine($\"Longest: {longest}\");\n\nstatic int Hash(int code)\n{\n    return code % 11;\n}\n",
+  "explanation": "Делитель 11 не имеет общих множителей с шагом 100, поэтому десять кодов расходятся по разным корзинам. Настоящие таблицы по той же причине перемешивают биты хеша или берут простое число корзин.",
+  "difficulty": "medium"
+}

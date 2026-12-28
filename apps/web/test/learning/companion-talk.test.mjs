@@ -134,9 +134,10 @@ test('a character accompanies only the study pages', () => {
     }
 });
 
-test('a lesson step changes the line only every third time', () => {
+test('a lesson step changes the line only every fifth time', () => {
     const start = startTalk('/learn/csharp-basic/cs-lesson-001');
-    let talk = continueTalk(continueTalk(start, {type: 'step'}), {type: 'step'});
+    let talk = start;
+    for (let step = 1; step < 5; step += 1) talk = continueTalk(talk, {type: 'step'});
     assert.equal(getCompanionLine(talk).text, getCompanionLine(start).text);
     talk = continueTalk(talk, {type: 'step'});
     assert.notEqual(getCompanionLine(talk).text, getCompanionLine(start).text);

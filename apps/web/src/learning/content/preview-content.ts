@@ -13,6 +13,8 @@ export interface PreviewExerciseLink {
     difficulty: ExerciseDifficulty;
     /** Extra exercises never hold the learner back. */
     optional?: boolean;
+    /** The character who asked for this program. */
+    requestedBy?: StorySpeaker;
 }
 
 export type StorySpeaker = CompanionName;
@@ -24,6 +26,15 @@ export interface StoryLine {
 }
 
 export type CompletionSceneEntry = StoryLine | { action: string };
+
+/** A small program for a character. The same `programId` comes back in other languages and levels. */
+export interface ProgramRequest extends StoryLine {
+    programId: string;
+    /** Said once the program works. */
+    after: Omit<StoryLine, 'speaker'>;
+    /** Said when the learner solves it once more. */
+    again: Omit<StoryLine, 'speaker'>;
+}
 
 export interface LessonStory {
     speaker: StorySpeaker;
@@ -53,13 +64,21 @@ export interface PreviewExercise extends PreviewExerciseLink {
     revision: number;
     /** One line about why the exercise is worth doing. */
     purpose?: string;
+    request?: ProgramRequest;
     statement: string;
     starterCode: string;
     tests: { id: string; expectedStdout: string; replace?: InputReplacement[]; grid?: string[] }[];
     hints: string[];
     explanation?: string;
     module: PreviewModule;
-    lesson: { id: string; revision: number; exercises: AchievementModule['exercises']; after?: StoryLine };
+    lesson: {
+        id: string;
+        revision: number;
+        /** Only the required ones: programs for characters do not hold back the lesson. */
+        exercises: AchievementModule['exercises'];
+        requests?: {id: string; title: string; speaker: StorySpeaker}[];
+        after?: StoryLine;
+    };
     next?: ContentLink & { kind: 'exercise' | 'lesson' | 'course' };
 }
 
@@ -83,6 +102,10 @@ export interface LessonPreview {
     story?: LessonStory;
     exercises: PreviewExerciseLink[];
     relatedLessons?: ContentLink[];
+    /** A topic that explains why; voluntary and outside the progress. */
+    deeper?: ContentLink & {question: string};
+    /** Lessons that lead here, to offer the way back. */
+    sources?: (ContentLink & {id: string})[];
     articles?: ContentLink[];
 }
 

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "cs-ex-073",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Кому не хватает тепла",
+  "purpose": "Отобрать нужное и пересчитать — самая частая пара действий с данными.",
+  "request": {
+    "programId": "cold-districts",
+    "speaker": "lada",
+    "mood": "thinking",
+    "text": "Ночью у меня три тепловые пушки на весь город. Нужно понять, где не хватает тепла и сколько именно градусов.",
+    "after": {
+      "mood": "happy",
+      "text": "Пушки уже в пути. На карте синего стало меньше, и карандаша хватит до утра."
+    },
+    "again": {
+      "mood": "proud",
+      "text": "Пересчитала под утро. Не хватает уже только в одном доме."
+    }
+  },
+  "statement": "В `degrees` лежит температура в домах. Для каждого дома, где меньше 18 градусов, выведи, скольких градусов не хватает до 18. Порядок домов сохрани. Используй `Where` и `Select`.",
+  "starterCode": "using System.Linq;\n\nint[] degrees = { 20, 15, 18, 11 };\n\n// Выведи, сколько градусов не хватает\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "3\n7\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ 20, 15, 18, 11 }",
+          "to": "{ 17, 25, 8 }"
+        }
+      ],
+      "expectedStdout": "1\n10\n"
+    }
+  ],
+  "hints": [
+    "Сначала реши, какие дома вообще попадут в ответ.",
+    "`Where` отбирает дома, `Select` превращает температуру в другое число.",
+    "В `Select` передай `degree => 18 - degree`."
+  ],
+  "solution": "using System.Linq;\n\nint[] degrees = { 20, 15, 18, 11 };\n\nforeach (int missing in degrees.Where(degree => degree < 18).Select(degree => 18 - degree))\n{\n    Console.WriteLine(missing);\n}\n",
+  "explanation": "`Where` решает, кто останется, а `Select` — что с ним станет. Поменяешь их местами — и условие придётся писать для уже пересчитанных чисел.",
+  "difficulty": "easy"
+}

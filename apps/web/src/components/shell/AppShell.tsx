@@ -1,4 +1,4 @@
-import {useEffect, useReducer, type ReactNode} from 'react';
+import {Fragment, useEffect, useReducer, useState, type ReactNode} from 'react';
 import {supportUrl} from '../../app/site-links.ts';
 import {trackActivity} from '../../learning/journey/study-pause';
 import {continueTalk, hasCompanion, readTalkPositions, startTalk, takeReturn} from '../../learning/story/companion-talk';
@@ -16,9 +16,13 @@ interface NavItem {
     label: string;
     icon: IconName;
     desktopOnly?: boolean;
-    /** Paths under which the item is current; without them only its own page counts. */
-    sections?: readonly string[];
+    /** When the item is current; without it only its own page counts. */
+    matches?: (path: string) => boolean;
 }
+
+/** A lesson, a task or a check: the learner is studying, not choosing a course. */
+const studyPath = /^\/(practice|check)\/|^\/learn\/[^/]+\//;
+const coursePagePath = /^\/learn\/[^/]+$/;
 
 function getLearningItems(coursePath: string): NavItem[] {
     return [
@@ -27,9 +31,15 @@ function getLearningItems(coursePath: string): NavItem[] {
             href: coursePath,
             label: messages.shell.learning,
             icon: 'book',
-            sections: ['/learn/', '/practice/', '/check/'],
+            // Until the course is known the address is the catalog, which has its own item.
+            matches: path => studyPath.test(path) || (path === coursePath && coursePagePath.test(path)),
         },
-        {href: '/learn', label: messages.shell.map, icon: 'map'},
+        {
+            href: '/learn',
+            label: messages.shell.map,
+            icon: 'map',
+            matches: path => path === '/learn' || (coursePagePath.test(path) && path !== coursePath),
+        },
         {href: '/playground', label: messages.shell.playground, icon: 'terminal'},
     ];
 }
@@ -43,8 +53,8 @@ const personalItems: NavItem[] = [
 /** Kept off the study screens; on phones the footer link is enough. */
 const supportItem: NavItem = {href: '/support', label: messages.shell.support, icon: 'heart', desktopOnly: true};
 
-function isCurrent({href, sections}: NavItem, path: string): boolean {
-    return sections ? sections.some(section => path.startsWith(section)) : path === href;
+function isCurrent({href, matches}: NavItem, path: string): boolean {
+    return matches ? matches(path) : path === href;
 }
 
 function NavGroup({title, items, path}: {title: string; items: NavItem[]; path: string}) {
@@ -73,9 +83,15 @@ export function AppShell({path, children}: {path: string; children: ReactNode}) 
     const [talk, dispatchTalk] = useReducer(continueTalk, path, initialPath =>
         startTalk(initialPath, readTalkPositions()),
     );
+    // The shell outlives the page, so the talk starts over here rather than by remounting.
+    const [talkPath, setTalkPath] = useState(path);
+    if (talkPath !== path) {
+        setTalkPath(path);
+        dispatchTalk({type: 'move', path});
+    }
     const charactersVisible = useCharactersVisible();
-    const coursePath = useActiveCoursePath();
-    useEffect(trackActivity, []);
+    const coursePath = useActiveCoursePath(path);
+    useEffect(() => trackActivity(), [path]);
     useEffect(() => {
         if (hasCompanion(path) && takeReturn()) dispatchTalk({type: 'react', event: 'returned'});
     }, [path]);
@@ -100,11 +116,13 @@ export function AppShell({path, children}: {path: string; children: ReactNode}) 
                     />
                 </nav>
                 {charactersVisible && hasCompanion(path) && (path === '/playground' || talk.lessonResolved) && (
-                    <Companion talk={talk} />
+                    <Companion key={path} talk={talk} />
                 )}
             </aside>
             <div className="shell-body">
-                <CompanionContext value={dispatchTalk}>{children}</CompanionContext>
+                <CompanionContext value={dispatchTalk}>
+                    <Fragment key={path}>{children}</Fragment>
+                </CompanionContext>
                 <Footer />
             </div>
         </div>

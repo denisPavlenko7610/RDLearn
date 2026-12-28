@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "cs-ex-069",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Места в вагоне",
+  "purpose": "Конструктор не даёт создать объект без важных данных.",
+  "request": {
+    "programId": "wagon-seats",
+    "speaker": "arsen",
+    "mood": "neutral",
+    "text": "Вагоны на линии разные: в старом сорок мест, в новом шестьдесят. На перроне каждый раз спрашивают, войдут ли все.",
+    "after": {
+      "mood": "happy",
+      "text": "Вошли все. Последней зашла женщина с виолончелью, ей хватило места и для футляра."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Ещё один вагон, и снова всем нашлось место. Кто-то уступил своё, хотя было не нужно."
+    }
+  },
+  "statement": "Добавь классу `Wagon` конструктор, который принимает название и число мест. Метод `FreeSeats(int people)` уже готов.",
+  "starterCode": "Wagon wagon = new Wagon(\"N7\", 40);\nConsole.WriteLine($\"{wagon.Name}: {wagon.FreeSeats(28)}\");\n\nclass Wagon\n{\n    public string Name { get; }\n    public int Seats { get; }\n\n    // Добавь конструктор\n\n    public int FreeSeats(int people)\n    {\n        return Seats - people;\n    }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "N7: 12\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "new Wagon(\"N7\", 40)",
+          "to": "new Wagon(\"N9\", 60)"
+        }
+      ],
+      "expectedStdout": "N9: 32\n"
+    }
+  ],
+  "hints": [
+    "Конструктор называется так же, как класс, и не указывает тип результата.",
+    "Порядок параметров виден в первой строке программы: сначала название, потом места.",
+    "Внутри конструктора присвой `Name = name;` и `Seats = seats;`."
+  ],
+  "solution": "Wagon wagon = new Wagon(\"N7\", 40);\nConsole.WriteLine($\"{wagon.Name}: {wagon.FreeSeats(28)}\");\n\nclass Wagon\n{\n    public string Name { get; }\n    public int Seats { get; }\n\n    public Wagon(string name, int seats)\n    {\n        Name = name;\n        Seats = seats;\n    }\n\n    public int FreeSeats(int people)\n    {\n        return Seats - people;\n    }\n}\n",
+  "explanation": "Свойства с одним `get` можно заполнить только в конструкторе, и потом вагон не потеряет своё название.",
+  "difficulty": "easy"
+}

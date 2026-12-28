@@ -1,3 +1,4 @@
+import {useEffect} from 'react';
 import {LoadingState, Page, PageHeader} from '../../components/Page';
 import {messages} from '../../locales/index.ts';
 import type {CourseManifest} from '../content/preview-content';
@@ -11,6 +12,11 @@ import './course-catalog.css';
 export function CourseCatalog({courses, tracks = []}: Pick<CourseManifest, 'courses' | 'tracks'>) {
     const state = useLadders();
     const directions = tracks.filter(track => track.courses);
+    // A link to a part of this page arrives before the levels above it have their height.
+    const laidOut = state.status !== 'loading';
+    useEffect(() => {
+        if (laidOut) document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
+    }, [laidOut]);
     return (
         <Page className="course-catalog" crumbs={[{label: messages.courseCatalog.title}]}>
             <PageHeader

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "cs-ex-060",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Тихие ночи",
+  "purpose": "Номер подозрительной записи часто важнее самого значения.",
+  "request": {
+    "programId": "quiet-nights",
+    "speaker": "vera",
+    "mood": "worried",
+    "text": "Каждую ночь станция пишет в журнал. Если записей слишком мало, значит, датчик молчал, а никто не заметил.",
+    "after": {
+      "mood": "surprised",
+      "text": "В ту ночь в журнале четыре строки. Последняя оборвана на середине слова."
+    },
+    "again": {
+      "mood": "worried",
+      "text": "Ещё одна тихая ночь, прошлой зимой. Я ставлю рядом с ней дату и вопрос."
+    }
+  },
+  "statement": "В `records` лежит число записей за каждую ночь. Выведи номера ночей, когда записей меньше 10. Ночи считаются с единицы.",
+  "starterCode": "int[] records = { 40, 4, 35, 9, 10 };\n\n// Выведи номера тихих ночей\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2\n4\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int[] records = { 40, 4, 35, 9, 10 };",
+          "to": "int[] records = { 3, 50, 7 };"
+        }
+      ],
+      "expectedStdout": "1\n3\n"
+    }
+  ],
+  "hints": [
+    "Нужны номера, а не сами числа. Какой цикл знает номер?",
+    "Индексы начинаются с нуля, а ночи — с единицы.",
+    "Внутри `for` проверь `records[i] < 10` и выведи `i + 1`."
+  ],
+  "solution": "int[] records = { 40, 4, 35, 9, 10 };\n\nfor (int i = 0; i < records.Length; i++)\n{\n    if (records[i] < 10)\n    {\n        Console.WriteLine(i + 1);\n    }\n}\n",
+  "explanation": "`for` даёт индекс элемента. Для человека к нему прибавляют единицу.",
+  "difficulty": "easy"
+}

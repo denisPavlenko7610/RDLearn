@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "id": "cs-ex-064",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Найти книгу",
+  "purpose": "Быстрый поиск по названию — главная работа словаря.",
+  "request": {
+    "programId": "book-finder",
+    "speaker": "iona",
+    "mood": "thinking",
+    "text": "Человек пришёл за книгой, которую читал его отец. Он помнит только название. Я обошла девять стеллажей.",
+    "after": {
+      "mood": "happy",
+      "text": "Книга нашлась. На полях были пометки его отца, карандашом."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "По этой полке нашлась ещё одна книга. Её искали с прошлой осени."
+    }
+  },
+  "statement": "В словаре `shelves` хранится полка каждой книги. Выведи полку книги `wanted`. Если такой книги нет, выведи `NOT FOUND`.",
+  "starterCode": "using System.Collections.Generic;\n\nDictionary<string, int> shelves = new Dictionary<string, int>\n{\n    [\"Night Maps\"] = 4,\n    [\"River Lights\"] = 9\n};\nstring wanted = \"River Lights\";\n\n// Найди полку\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "9\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string wanted = \"River Lights\";",
+          "to": "string wanted = \"Old Bridges\";"
+        }
+      ],
+      "expectedStdout": "NOT FOUND\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "string wanted = \"River Lights\";",
+          "to": "string wanted = \"Night Maps\";"
+        }
+      ],
+      "expectedStdout": "4\n"
+    }
+  ],
+  "hints": [
+    "Что случится, если спросить у словаря ключ, которого в нём нет?",
+    "Перед чтением проверь ключ методом `ContainsKey`."
+  ],
+  "solution": "using System.Collections.Generic;\n\nDictionary<string, int> shelves = new Dictionary<string, int>\n{\n    [\"Night Maps\"] = 4,\n    [\"River Lights\"] = 9\n};\nstring wanted = \"River Lights\";\n\nif (shelves.ContainsKey(wanted))\n{\n    Console.WriteLine(shelves[wanted]);\n}\nelse\n{\n    Console.WriteLine(\"NOT FOUND\");\n}\n",
+  "explanation": "Чтение отсутствующего ключа останавливает программу, поэтому сначала проверяют, есть ли он.",
+  "difficulty": "easy"
+}

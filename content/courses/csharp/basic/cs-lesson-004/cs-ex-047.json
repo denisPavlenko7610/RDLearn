@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "cs-ex-047",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Смета для Рена",
+  "purpose": "Стоимость работы складывают из деталей и времени, так считают и в мастерской, и в интернет-магазине.",
+  "request": {
+    "programId": "repair-bill",
+    "speaker": "ren",
+    "mood": "worried",
+    "text": "Соседка принесла обогреватель и спросила, во сколько встанет починка. Я считал на коробке из-под реле, потом коробку выбросили.",
+    "after": {
+      "mood": "happy",
+      "text": "Соседка заплатила и попросила листок с расчётом. Первый раз мне не стыдно его отдать."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Теперь смета лежит у меня под стеклом на верстаке. Клиенты читают её, пока я ищу отвёртку."
+    }
+  },
+  "statement": "Посчитай стоимость ремонта: цена деталей `parts` плюс работа. Час работы стоит `rate`, потрачено `hours` часов. Выведи одно число.",
+  "starterCode": "int parts = 1200;\nint hours = 3;\nint rate = 500;\n\n// Выведи стоимость ремонта\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2700\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int hours = 3;",
+          "to": "int hours = 5;"
+        }
+      ],
+      "expectedStdout": "3700\n"
+    }
+  ],
+  "hints": [
+    "Сначала узнай, сколько стоит вся работа без деталей.",
+    "Работа — это часы, умноженные на цену часа.",
+    "К `hours * rate` остаётся прибавить `parts`."
+  ],
+  "solution": "int parts = 1200;\nint hours = 3;\nint rate = 500;\n\nConsole.WriteLine(parts + hours * rate);\n",
+  "explanation": "Умножение выполняется раньше сложения, поэтому скобки в `parts + hours * rate` не нужны.",
+  "difficulty": "easy"
+}

@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "cs-ex-050",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Утро жителя",
+  "purpose": "Поведение жителей в играх собирают из таких же коротких условий.",
+  "request": {
+    "programId": "resident-morning",
+    "speaker": "aravind",
+    "mood": "thinking",
+    "text": "В моём симуляторе один житель каждое утро идёт за хлебом. Вчера он стоял у закрытой двери до вечера.",
+    "after": {
+      "mood": "happy",
+      "text": "Теперь он приходит вовремя. Я назвал его именем пекаря с моей улицы."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Сегодня он вышел на минуту раньше. Кажется, полюбил запах из пекарни."
+    }
+  },
+  "statement": "Житель выходит из дома, если уже 7 часов или больше и сегодня не выходной. Выведи `True`, если он выйдет, иначе `False`.",
+  "starterCode": "int hour = 8;\nbool weekend = false;\n\n// Выведи, выйдет ли житель\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "True\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "bool weekend = false;",
+          "to": "bool weekend = true;"
+        }
+      ],
+      "expectedStdout": "False\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "int hour = 8;",
+          "to": "int hour = 6;"
+        }
+      ],
+      "expectedStdout": "False\n"
+    }
+  ],
+  "hints": [
+    "Прочитай условие вслух и найди в нём слово «не».",
+    "Отрицание записывают как `!weekend`.",
+    "Соедини `hour >= 7` и `!weekend` через `&&`."
+  ],
+  "solution": "int hour = 8;\nbool weekend = false;\n\nConsole.WriteLine(hour >= 7 && !weekend);\n",
+  "explanation": "`!weekend` переворачивает значение: из `false` получается `true`, то есть «сегодня рабочий день».",
+  "difficulty": "easy"
+}

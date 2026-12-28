@@ -95,7 +95,7 @@ test("learner completes the first C# exercise in the browser runtime", async ({
 
 test("deep links open directly and survive reload", async ({ page }) => {
   const routes = [
-    { path: "/learn", heading: "Карта обучения" },
+    { path: "/learn", heading: "Все курсы" },
     { path: "/learn/csharp-basic", heading: "C#: основы" },
     {
       path: "/learn/csharp-basic/cs-lesson-001",
@@ -129,7 +129,7 @@ test("keyboard navigation keeps visible focus through learning controls", async 
   if (!isWebKit) {
     const catalogLink = page
       .getByRole("navigation", { name: "Путь к странице" })
-      .getByRole("link", { name: "Карта обучения", exact: true });
+      .getByRole("link", { name: "Все курсы", exact: true });
     await tabTo(page, catalogLink);
     const lessonLink = page.getByRole("link", {
       name: "Вывод в консоль: Console.WriteLine",
@@ -651,7 +651,7 @@ test("guests are offered to sign in, may refuse, and never download Firebase", a
   await expect(panel).toBeHidden();
 
   await page.goto("/learn");
-  await expect(page.getByRole("heading", { name: "Карта обучения" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Все курсы" })).toBeVisible();
   await expect(panel).toBeHidden();
   await page.getByRole("button", { name: "Войти", exact: true }).click();
   await expect(panel).toBeVisible();
@@ -802,7 +802,7 @@ test("a new visitor gets the introduction, then home shows one main button", asy
     await expect(action).toHaveCount(1);
     await expect(action).toBeInViewport({ ratio: 1 });
   }
-  const path = page.getByRole("navigation", { name: "Основная навигация" }).getByRole("link", { name: "Уроки" });
+  const path = page.getByRole("navigation", { name: "Основная навигация" }).getByRole("link", { name: "Мой курс" });
   await expect(path).toHaveAttribute("href", "/learn/csharp-basic");
 
   await page.locator("main .button-primary").focus();

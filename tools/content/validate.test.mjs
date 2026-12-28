@@ -696,3 +696,22 @@ test("rejects recommended links to missing lessons or to the same lesson", async
     );
   });
 });
+
+test("keeps a program with its character and lists requests last", async () => {
+  await withCourseFixture(async (root) => {
+    const lessonRoot = path.join(root, "content", "courses", "csharp", "basic", "cs-lesson-004");
+    const lessonFile = path.join(lessonRoot, "lesson.json");
+    const lesson = JSON.parse(await readFile(lessonFile, "utf8"));
+    lesson.exerciseIds.reverse();
+    await writeFile(lessonFile, JSON.stringify(lesson));
+    const file = path.join(lessonRoot, "cs-ex-047.json");
+    const exercise = JSON.parse(await readFile(file, "utf8"));
+    exercise.request.speaker = "sam";
+    await writeFile(file, JSON.stringify(exercise));
+
+    const result = runValidator(root);
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /program repair-bill belongs to/);
+    assert.match(result.stderr, /cs-lesson-004 must list requests after the required exercises/);
+  });
+});

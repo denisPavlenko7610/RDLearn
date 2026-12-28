@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "cs-ex-066",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Самопроверка Дельты",
+  "purpose": "Класс собирает данные одной детали вместе, и их не перепутать.",
+  "request": {
+    "programId": "self-check",
+    "speaker": "delta",
+    "mood": "neutral",
+    "text": "ПРОВЕРКА СУСТАВОВ. ИЗНОС НЕИЗВЕСТЕН. ПРОШУ ПОМОЩИ.",
+    "after": {
+      "mood": "happy",
+      "text": "ЛЕВОЕ КОЛЕНО ЗАМЕНЕНО. РЕН СКАЗАЛ «КАК НОВОЕ». ЗАПИСАНО."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "ПОВТОРНАЯ ПРОВЕРКА. ЛОКОТЬ СКРИПИТ. ИЗНОС В НОРМЕ. СКРИП НРАВИТСЯ."
+    }
+  },
+  "statement": "Создай класс `Joint` с полями `Name` (строка) и `Wear` (целое число). Программа ниже должна вывести названия суставов с износом больше 70.",
+  "starterCode": "Joint knee = new Joint();\nknee.Name = \"knee\";\nknee.Wear = 85;\n\nJoint elbow = new Joint();\nelbow.Name = \"elbow\";\nelbow.Wear = 30;\n\nJoint[] joints = { knee, elbow };\n\n// Выведи изношенные суставы\n\n// Опиши класс Joint\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "knee\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "elbow.Wear = 30;",
+          "to": "elbow.Wear = 90;"
+        }
+      ],
+      "expectedStdout": "knee\nelbow\n"
+    }
+  ],
+  "hints": [
+    "Пока класса нет, компилятор не знает слова `Joint`. Начни с него.",
+    "Поля объявляют внутри класса со словом `public`, а сам класс стоит в конце файла.",
+    "Обойди `joints` через `foreach` и сравни `joint.Wear` с 70."
+  ],
+  "solution": "Joint knee = new Joint();\nknee.Name = \"knee\";\nknee.Wear = 85;\n\nJoint elbow = new Joint();\nelbow.Name = \"elbow\";\nelbow.Wear = 30;\n\nJoint[] joints = { knee, elbow };\n\nforeach (Joint joint in joints)\n{\n    if (joint.Wear > 70)\n    {\n        Console.WriteLine(joint.Name);\n    }\n}\n\nclass Joint\n{\n    public string Name = \"\";\n    public int Wear;\n}\n",
+  "explanation": "Каждый объект хранит свои `Name` и `Wear`, поэтому в цикле хватает одной переменной `joint`.",
+  "difficulty": "easy"
+}

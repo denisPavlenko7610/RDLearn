@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "cs-ex-068",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Паспорт экрана",
+  "purpose": "Свойство может вычислять ответ, и его не нужно хранить отдельно.",
+  "request": {
+    "programId": "display-passport",
+    "speaker": "dina",
+    "mood": "thinking",
+    "text": "Экраны гаснут не сразу. Сначала темнеет левый угол, где-то после тысячи часов. Я узнаю об этом, когда уже поздно.",
+    "after": {
+      "mood": "happy",
+      "text": "Экран в приёмной заменили днём, и никто не остался в темноте. Старый стоит у меня, он ещё светится."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Проверила остальные экраны. Старше всех тот, что в детской поликлинике."
+    }
+  },
+  "statement": "Добавь классу `Display` свойство `NeedsRepair` только для чтения. Оно возвращает `true`, если `Hours` больше или равно 1000.",
+  "starterCode": "Display lobby = new Display();\nlobby.Hours = 1200;\nConsole.WriteLine(lobby.NeedsRepair);\n\nclass Display\n{\n    public int Hours { get; set; }\n\n    // Добавь свойство NeedsRepair\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "True\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "lobby.Hours = 1200;",
+          "to": "lobby.Hours = 999;"
+        }
+      ],
+      "expectedStdout": "False\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "lobby.Hours = 1200;",
+          "to": "lobby.Hours = 1000;"
+        }
+      ],
+      "expectedStdout": "True\n"
+    }
+  ],
+  "hints": [
+    "Какой тип у ответа «да или нет»?",
+    "Свойству без записи нужен только `get`.",
+    "Внутри `get` верни результат сравнения `Hours >= 1000`."
+  ],
+  "solution": "Display lobby = new Display();\nlobby.Hours = 1200;\nConsole.WriteLine(lobby.NeedsRepair);\n\nclass Display\n{\n    public int Hours { get; set; }\n\n    public bool NeedsRepair\n    {\n        get { return Hours >= 1000; }\n    }\n}\n",
+  "explanation": "Ответ вычисляется при каждом чтении и не может разойтись с `Hours`. Короткая запись — `public bool NeedsRepair => Hours >= 1000;`.",
+  "difficulty": "easy"
+}

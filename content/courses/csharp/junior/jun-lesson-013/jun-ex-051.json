@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-051",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Дорога обратно",
+  "purpose": "Стек отдаёт последнее первым: так работают «Назад» и отмена действий.",
+  "request": {
+    "programId": "return-route",
+    "speaker": "delta",
+    "mood": "worried",
+    "text": "ПУТЬ ТУДА ЗАПИСАН. ПУТЬ ОБРАТНО НЕ ЗАПИСАН.",
+    "after": {
+      "mood": "happy",
+      "text": "МАРШРУТ ПРОЙДЕН. ДВЕРЬ ОТКРЫТА. ВНУТРИ ГОРИТ СВЕТ."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "МАРШРУТ ПОВТОРЁН. ПО ПУТИ ЧЕТЫРЕ ФОНАРЯ. ВСЕ ГОРЯТ."
+    }
+  },
+  "statement": "В `path` записаны места по пути Дельты. Сложи их в `Stack<string>` и выведи обратный путь: последнее место первым.",
+  "starterCode": "using System.Collections.Generic;\n\nstring[] path = { \"station\", \"bridge\", \"tunnel\" };\n\n// Выведи обратный путь\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "tunnel\nbridge\nstation\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ \"station\", \"bridge\", \"tunnel\" }",
+          "to": "{ \"gate\", \"yard\" }"
+        }
+      ],
+      "expectedStdout": "yard\ngate\n"
+    }
+  ],
+  "hints": [
+    "Какое место окажется наверху, если складывать их одно на другое?",
+    "`Push` кладёт наверх, `Pop` снимает верхнее.",
+    "Снимай места, пока `Count` больше нуля."
+  ],
+  "solution": "using System.Collections.Generic;\n\nstring[] path = { \"station\", \"bridge\", \"tunnel\" };\nStack<string> back = new Stack<string>();\n\nforeach (string place in path)\n{\n    back.Push(place);\n}\n\nwhile (back.Count > 0)\n{\n    Console.WriteLine(back.Pop());\n}\n",
+  "explanation": "Последнее положенное место снимается первым, и путь разворачивается сам.",
+  "difficulty": "easy"
+}

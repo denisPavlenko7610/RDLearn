@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "cs-ex-063",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Заказы в кафе",
+  "purpose": "Очередь дел нужна кассе, принтеру и почте.",
+  "request": {
+    "programId": "cafe-queue",
+    "speaker": "sam",
+    "mood": "neutral",
+    "text": "Ночью заказы приходят по рации, пока руки заняты. Я держу их в голове, и пятый всегда вытесняет первый.",
+    "after": {
+      "mood": "happy",
+      "text": "Никого не забыл. Первым был чай с лимоном, для дежурного у шлюза."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Очередь длинная, а в голове тихо. Успеваю спросить, как у людей прошёл день."
+    }
+  },
+  "statement": "В списке `orders` заказы стоят по порядку. Первый уже отдан: убери его. Потом добавь в конец `soup` и выведи все заказы, каждый на своей строке.",
+  "starterCode": "using System.Collections.Generic;\n\nList<string> orders = new List<string> { \"tea\", \"cocoa\", \"toast\" };\n\n// Убери первый, добавь новый и выведи список\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "cocoa\ntoast\nsoup\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ \"tea\", \"cocoa\", \"toast\" }",
+          "to": "{ \"coffee\", \"pie\" }"
+        }
+      ],
+      "expectedStdout": "pie\nsoup\n"
+    }
+  ],
+  "hints": [
+    "Какой заказ сейчас первый? Он стоит под индексом 0.",
+    "`Remove` принимает само значение, а `Add` ставит новое в конец.",
+    "Убрать первый заказ можно строкой `orders.Remove(orders[0]);`."
+  ],
+  "solution": "using System.Collections.Generic;\n\nList<string> orders = new List<string> { \"tea\", \"cocoa\", \"toast\" };\n\norders.Remove(orders[0]);\norders.Add(\"soup\");\n\nforeach (string order in orders)\n{\n    Console.WriteLine(order);\n}\n",
+  "explanation": "Первый заказ берут по индексу 0, поэтому программа работает с любым списком. Есть и метод `RemoveAt(0)`, он убирает элемент сразу по номеру.",
+  "difficulty": "easy"
+}

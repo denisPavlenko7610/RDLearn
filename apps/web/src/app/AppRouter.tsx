@@ -40,7 +40,7 @@ export function AppRouter({resolveRoute}: {resolveRoute: (path: string) => React
 
     if (path === '/start') return resolveRoute(path);
     return (
-        <AppShell key={path} path={path}>
+        <AppShell path={path}>
             {resolveRoute(path) ?? (
                 <Page crumbs={[{label: messages.app.pageNotFound}]}>
                     <StateCard icon="search" title={<h1>{messages.app.pageNotFound}</h1>}>

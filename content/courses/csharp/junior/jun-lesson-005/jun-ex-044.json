@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-044",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Доска дежурств",
+  "purpose": "Отсутствие данных — обычный случай, и его показывают явно.",
+  "request": {
+    "programId": "duty-board",
+    "speaker": "mira",
+    "mood": "worried",
+    "text": "На доске дежурств есть пустые клетки. Раньше программа на них останавливалась, и люди думали, что смен нет вообще.",
+    "after": {
+      "mood": "happy",
+      "text": "Пустую клетку увидел Кай и вписал туда себя. Без единого слова, как обычно."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "На доске снова пустая клетка. Теперь её видно сразу, и никто не пугается."
+    }
+  },
+  "statement": "Для каждой клетки `board` выведи имя заглавными буквами. Если имени нет, выведи `FREE`.",
+  "starterCode": "string[] board = { \"ren\", null, \"sam\" };\n\nforeach (string name in board)\n{\n    Console.WriteLine(name);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "REN\nFREE\nSAM\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ \"ren\", null, \"sam\" }",
+          "to": "{ null, \"iona\" }"
+        }
+      ],
+      "expectedStdout": "FREE\nIONA\n"
+    }
+  ],
+  "hints": [
+    "Что произойдёт, если вызвать `ToUpper()` у пустой клетки?",
+    "`?.` вызывает метод, только если значение есть.",
+    "Запасное значение подставляет `??`."
+  ],
+  "solution": "string[] board = { \"ren\", null, \"sam\" };\n\nforeach (string name in board)\n{\n    Console.WriteLine(name?.ToUpper() ?? \"FREE\");\n}\n",
+  "explanation": "`name?.ToUpper()` даёт `null` для пустой клетки, а `??` заменяет его на `FREE`.",
+  "difficulty": "easy"
+}

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "cs-ex-061",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Ночная смена",
+  "purpose": "Время, которое переходит через полночь, ломает много настоящих программ.",
+  "request": {
+    "programId": "night-shift",
+    "speaker": "mira",
+    "mood": "worried",
+    "text": "Смена начинается в десять вечера и кончается в шесть утра. Старая программа показала, что я отработала минус шестнадцать часов.",
+    "after": {
+      "mood": "laugh",
+      "text": "Восемь часов. В архиве теперь есть запись и о той смене, что длилась минус шестнадцать."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Пересчитала весь прошлый месяц. Самая длинная смена досталась не мне, а Каю."
+    }
+  },
+  "statement": "Допиши метод `Length`: он возвращает длину смены по часу начала и часу конца. Если конец меньше начала, смена закончилась на следующий день. Час начала и конца всегда разные.",
+  "starterCode": "int Length(int start, int end)\n{\n    return end - start;\n}\n\nConsole.WriteLine(Length(22, 6));\nConsole.WriteLine(Length(9, 14));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "8\n5\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Console.WriteLine(Length(22, 6));",
+          "to": "Console.WriteLine(Length(23, 1));"
+        }
+      ],
+      "expectedStdout": "2\n5\n"
+    }
+  ],
+  "hints": [
+    "Дневную смену метод считает верно. Чем отличается ночная?",
+    "Шесть утра следующего дня — это час `6 + 24`.",
+    "Перед `return` проверь `end < start` и прибавь к `end` сутки."
+  ],
+  "solution": "int Length(int start, int end)\n{\n    if (end < start)\n    {\n        end += 24;\n    }\n    return end - start;\n}\n\nConsole.WriteLine(Length(22, 6));\nConsole.WriteLine(Length(9, 14));\n",
+  "explanation": "Час следующего дня больше на 24, и после поправки обычное вычитание снова верно.",
+  "difficulty": "easy"
+}

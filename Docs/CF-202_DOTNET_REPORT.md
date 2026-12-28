@@ -1,6 +1,6 @@
 # CF-202 — .NET эталонные решения
 
-Проверено: 2026-12-28T14:33:08.112Z. Цель: .NET 10, отдельный временный console-проект для каждого упражнения. Сравнение stdout точное, с нормализацией только CRLF/LF.
+Проверено: 2026-12-28T20:14:38.470Z. Цель: .NET 10, отдельный временный console-проект для каждого упражнения. Сравнение stdout точное, с нормализацией только CRLF/LF.
 
 | ID | Результат | Ожидаемый stdout |
 |---|---|---|
@@ -52,6 +52,78 @@
 | cs-ex-046 | PASS | `RIGHT\nRIGHT\nRIGHT\nRIGHT\nRIGHT\nTAKE\n` |
 | cs-ex-046/turn | PASS | `RIGHT\nRIGHT\nDOWN\nDOWN\nTAKE\n` |
 | cs-ex-046/wall | PASS | `RIGHT\nDOWN\nDOWN\nRIGHT\nRIGHT\nRIGHT\nTAKE\n` |
+| cs-ex-047 | PASS | `2700\n` |
+| cs-ex-047/other-data | PASS | `3700\n` |
+| cs-ex-048 | PASS | `5\n100\n` |
+| cs-ex-048/other-data | PASS | `8\n60\n` |
+| cs-ex-049 | PASS | `True\n` |
+| cs-ex-049/other-data | PASS | `False\n` |
+| cs-ex-049/other-data-2 | PASS | `True\n` |
+| cs-ex-049/other-data-3 | PASS | `False\n` |
+| cs-ex-050 | PASS | `True\n` |
+| cs-ex-050/other-data | PASS | `False\n` |
+| cs-ex-050/other-data-2 | PASS | `False\n` |
+| cs-ex-051 | PASS | `COLD\n` |
+| cs-ex-051/other-data | PASS | `HOT\n` |
+| cs-ex-051/other-data-2 | PASS | `MILD\n` |
+| cs-ex-052 | PASS | `Screen SCR-07\n` |
+| cs-ex-052/other-data | PASS | `Screen LOBBY-2\n` |
+| cs-ex-053 | PASS | `[1987] Night Maps\n` |
+| cs-ex-053/other-data | PASS | `[1987] River Lights\n` |
+| cs-ex-053/other-data-2 | PASS | `[2004] Night Maps\n` |
+| cs-ex-054 | PASS | `True\n` |
+| cs-ex-054/other-data | PASS | `False\n` |
+| cs-ex-054/other-data-2 | PASS | `True\n` |
+| cs-ex-055 | PASS | `10\n22\n34\n46\n` |
+| cs-ex-055/other-data | PASS | `3\n15\n27\n39\n` |
+| cs-ex-056 | PASS | `15\n` |
+| cs-ex-056/other-data | PASS | `36\n` |
+| cs-ex-057 | PASS | `5\n` |
+| cs-ex-057/other-data | PASS | `3\n` |
+| cs-ex-057/other-data-2 | PASS | `0\n` |
+| cs-ex-058 | PASS | `3\n10\n` |
+| cs-ex-058/other-data | PASS | `4\n0\n` |
+| cs-ex-058/other-data-2 | PASS | `0\n20\n` |
+| cs-ex-059 | PASS | `3 of 5\n` |
+| cs-ex-059/other-data | PASS | `1 of 4\n` |
+| cs-ex-060 | PASS | `2\n4\n` |
+| cs-ex-060/other-data | PASS | `1\n3\n` |
+| cs-ex-061 | PASS | `8\n5\n` |
+| cs-ex-061/other-data | PASS | `2\n5\n` |
+| cs-ex-062 | PASS | `2700\n2700\n` |
+| cs-ex-062/other-data | PASS | `3700\n2700\n` |
+| cs-ex-063 | PASS | `cocoa\ntoast\nsoup\n` |
+| cs-ex-063/other-data | PASS | `pie\nsoup\n` |
+| cs-ex-064 | PASS | `9\n` |
+| cs-ex-064/other-data | PASS | `NOT FOUND\n` |
+| cs-ex-064/other-data-2 | PASS | `4\n` |
+| cs-ex-065 | PASS | `East: 2\nPort: 1\n` |
+| cs-ex-065/other-data | PASS | `Hill: 3\nPort: 1\n` |
+| cs-ex-066 | PASS | `knee\n` |
+| cs-ex-066/other-data | PASS | `knee\nelbow\n` |
+| cs-ex-067 | PASS | `7\n` |
+| cs-ex-067/other-data | PASS | `13\n` |
+| cs-ex-068 | PASS | `True\n` |
+| cs-ex-068/other-data | PASS | `False\n` |
+| cs-ex-068/other-data-2 | PASS | `True\n` |
+| cs-ex-069 | PASS | `N7: 12\n` |
+| cs-ex-069/other-data | PASS | `N9: 32\n` |
+| cs-ex-070 | PASS | `RADIO: HELP\nLAMP: HELP\n` |
+| cs-ex-070/other-data | PASS | `RADIO: READY\nLAMP: READY\n` |
+| cs-ex-071 | PASS | `65\n1\n` |
+| cs-ex-071/other-data | PASS | `7\n2\n` |
+| cs-ex-072 | PASS | `Atlas\nLights\nRiver\n` |
+| cs-ex-072/other-data | PASS | `Bridge\nWinter\n` |
+| cs-ex-073 | PASS | `3\n7\n` |
+| cs-ex-073/other-data | PASS | `1\n10\n` |
+| csc-ex-001 | PASS | `00000101\n` |
+| csc-ex-001/other-data | PASS | `11001000\n` |
+| csc-ex-002 | PASS | `2900000000\n966666666\n` |
+| csc-ex-002/other-data | PASS | `4900000000\n1225000000\n` |
+| csc-ex-003 | PASS | `Bucket: 7\nChecks: 2\n` |
+| csc-ex-003/other-data | PASS | `Bucket: 7\nChecks: 3\n` |
+| csc-ex-004 | PASS | `Longest: 1\n` |
+| csc-ex-004/other-data | PASS | `Longest: 2\n` |
 | int-ex-001 | PASS | `4\n100\n` |
 | int-ex-001/other-data | PASS | `7\n100\n` |
 | int-ex-002 | PASS | `30\n45\n` |
@@ -335,7 +407,45 @@
 | jun-ex-040/other-data | PASS | `Added 1\nAdded 2\nWrong order\nInWork\nUnknown command\n` |
 | jun-ex-041 | PASS | `New: 2\nInWork: 1\nDone: 1\nReady: 25%\n` |
 | jun-ex-041/other-data | PASS | `InWork: 1\nDone: 2\nReady: 66%\n` |
+| jun-ex-042 | PASS | `tea        50\ncocoa      90\nsoup      150\n` |
+| jun-ex-042/other-data | PASS | `tea         5\ncocoa      90\nsoup     1500\n` |
+| jun-ex-043 | PASS | `66.7\n` |
+| jun-ex-043/other-data | PASS | `100.0\n` |
+| jun-ex-043/other-data-2 | PASS | `25.0\n` |
+| jun-ex-044 | PASS | `REN\nFREE\nSAM\n` |
+| jun-ex-044/other-data | PASS | `FREE\nIONA\n` |
+| jun-ex-045 | PASS | `GO\nSLOW\nSTOP\n` |
+| jun-ex-045/other-data | PASS | `STOP\nSLOW\nSTOP\n` |
+| jun-ex-046 | PASS | `Aster. Night Maps, 1987\n` |
+| jun-ex-046/other-data | PASS | `Orlen. River Lights, 2004\n` |
+| jun-ex-047 | PASS | `#####\n#...#\n#####\n` |
+| jun-ex-047/other-data | PASS | `#####\n#...#\n#...#\n#####\n` |
+| jun-ex-047/other-data-2 | PASS | `###\n#.#\n###\n` |
+| jun-ex-048 | PASS | `3\n` |
+| jun-ex-048/other-data | PASS | `0\n` |
+| jun-ex-048/other-data-2 | PASS | `1\n` |
+| jun-ex-049 | PASS | `0 2\n2 0\n` |
+| jun-ex-049/other-data | PASS | `0 2\n1 0\n1 1\n2 0\n` |
+| jun-ex-050 | PASS | `1\n3\n7\n` |
+| jun-ex-050/other-data | PASS | `1\n4\n7\n` |
+| jun-ex-051 | PASS | `tunnel\nbridge\nstation\n` |
+| jun-ex-051/other-data | PASS | `yard\ngate\n` |
+| jun-ex-052 | PASS | `lamp\nbooks\n1\n` |
+| jun-ex-052/other-data | PASS | `lamp\n2\n` |
+| jun-ex-052/other-data-2 | PASS | `lamp\nbooks\njam\n0\n` |
+| jun-ex-053 | PASS | `SAVED 40\nBAD RESERVE\nSAVED 0\n` |
+| jun-ex-053/other-data | PASS | `BAD RESERVE\nSAVED 15\n` |
+| jun-ex-054 | PASS | `pump: 3\nlamp: 2\ngate: 1\n` |
+| jun-ex-054/other-data | PASS | `lamp: 2\ndoor: 1\ngate: 1\n` |
+| jun-ex-055 | PASS | `Bakery\nHill\n` |
+| jun-ex-055/other-data | PASS | `Port\nBakery\n` |
+| jun-ex-056 | PASS | `08.01.2027\n` |
+| jun-ex-056/other-data | PASS | `05.03.2028\n` |
+| jun-ex-057 | PASS | `165\n` |
+| jun-ex-057/other-data | PASS | `240\n` |
+| jun-ex-058 | PASS | `LATE 8\nOK 8\nBAD\n` |
+| jun-ex-058/other-data | PASS | `OK 0\nBAD\nLATE 1\n` |
 
-Итог: **331/331**.
+Итог: **441/441**.
 
 Повторить: `npm run content:verify-dotnet`.

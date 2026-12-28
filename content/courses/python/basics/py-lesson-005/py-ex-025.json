@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-025",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Самопроверка Дельты",
+  "purpose": "Проверка перед запуском объединяет несколько условий в одно решение.",
+  "request": {
+    "programId": "self-check",
+    "speaker": "delta",
+    "mood": "neutral",
+    "text": "ПРОВЕРКА ПЕРЕД ВЫЕЗДОМ. ТРИ УСЛОВИЯ. ОТВЕТ ДОЛЖЕН БЫТЬ ОДИН.",
+    "after": {
+      "mood": "happy",
+      "text": "ВЫЕЗД РАЗРЕШЁН. МИРА ПОМАХАЛА РУКОЙ. СОХРАНЯЮ."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "ПОВТОРНЫЙ ВЫЕЗД РАЗРЕШЁН. МИРА СНОВА ПОМАХАЛА. СОВПАДЕНИЕ ИСКЛЮЧЕНО."
+    }
+  },
+  "statement": "Выезд разрешён, если `charge` больше 20, `blocked` ложно и `wheels` равно 4. Выведи `True` или `False`.",
+  "starterCode": "charge = 65\nblocked = False\nwheels = 4\n# Выведи, разрешён ли выезд\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "True\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "wheels = 4",
+          "to": "wheels = 3"
+        }
+      ],
+      "expectedStdout": "False\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "charge = 65",
+          "to": "charge = 20"
+        }
+      ],
+      "expectedStdout": "False\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "blocked = False",
+          "to": "blocked = True"
+        }
+      ],
+      "expectedStdout": "False\n"
+    }
+  ],
+  "hints": [
+    "Запиши каждое условие отдельно, потом соедини.",
+    "Равенство проверяют двумя знаками: `wheels == 4`.",
+    "Между тремя условиями поставь `and`."
+  ],
+  "solution": "charge = 65\nblocked = False\nwheels = 4\nprint(charge > 20 and not blocked and wheels == 4)\n",
+  "explanation": "Цепочка `and` верна, только если верны все её части. `=` записал бы значение, а `==` сравнивает.",
+  "difficulty": "easy"
+}

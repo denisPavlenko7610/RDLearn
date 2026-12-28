@@ -1,6 +1,8 @@
 import {SafeMarkdown} from '../../learning/content/SafeMarkdown';
 import {ByteDragon} from '../../components/companions/ByteDragon';
 import {Button} from '../../components/ui';
+import {readStoryEnabled} from '../../learning/story/story-mode';
+import {StoryAfter} from './StoryAfter';
 import {messages} from '../../locales/index.ts';
 import type {PreviewExercise} from '../../learning/content/preview-content';
 import type {SavedCheck} from '../hooks/useExerciseProgress';
@@ -43,6 +45,7 @@ export function ExercisePanel({
 
     return (
         <div className="exercise-card panel">
+            {exercise.request && readStoryEnabled() && <StoryAfter line={exercise.request} />}
             <ByteDragon solving />
             {exercise.purpose && (
                 <p className="task-purpose">

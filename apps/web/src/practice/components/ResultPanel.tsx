@@ -7,7 +7,7 @@ import {SimulationReplay} from '../simulation/SimulationReplay';
 import {SafeMarkdown} from '../../learning/content/SafeMarkdown';
 import {messages} from '../../locales/index.ts';
 import type {NextStep} from '../../learning/journey/next-step';
-import type {PreviewModule, StoryLine} from '../../learning/content/preview-content';
+import type {PreviewExercise, PreviewModule, StoryLine} from '../../learning/content/preview-content';
 import type {RunnerLanguage, RunnerResult, RunnerDiagnostic} from '../../../../../packages/runner-protocol/protocol.ts';
 import type {CheckAward} from '../../learning/lessons/lesson-progress';
 import {findOutputDifference, type OutputDifferenceHint} from '../output-difference';
@@ -71,6 +71,8 @@ export interface ResultPanelProps {
     storyEnabled: boolean;
     /** The story line of the lesson that this very check has completed. */
     storyAfter?: StoryLine;
+    /** An optional program for a character, offered when the lesson is completed. */
+    requestOffer?: NonNullable<PreviewExercise['lesson']['requests']>[number];
     /** Set for the one passed check after which a break is offered. */
     offerPause?: boolean;
     /** Why the exercise works this way, shown only after the learner's own solution has passed. */
@@ -101,6 +103,7 @@ export function ResultPanel({
     database,
     storyEnabled,
     storyAfter,
+    requestOffer,
     offerPause = false,
     explanation,
     onOpenHint,
@@ -409,6 +412,16 @@ export function ResultPanel({
                         </a>
                     )}
                     {result.status === 'passed' && offerPause && !busy && <PauseOffer key={result.id} next={next} />}
+                    {result.status === 'passed' && requestOffer && (
+                        <p className="request-offer">
+                            <a href={`/practice/${requestOffer.id}`}>
+                                {messages.practice.requestOffer(
+                                    messages.companions.crew[requestOffer.speaker].name,
+                                    requestOffer.title,
+                                )}
+                            </a>
+                        </p>
+                    )}
                     {/* After the next step, so that it stays first in the Tab order. */}
                     {moduleCompletion && module && <SupportOffer key={`support-${module.id}`} moduleId={module.id} />}
                     <div className="duration">

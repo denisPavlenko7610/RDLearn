@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-042",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Меню в две колонки",
+  "purpose": "Ровные колонки читают быстрее, и в них труднее ошибиться.",
+  "request": {
+    "programId": "cafe-menu",
+    "speaker": "sam",
+    "mood": "thinking",
+    "text": "Меню я пишу от руки, и цены гуляют по строке, как им вздумается. Одна посетительница читала суп по цене чая.",
+    "after": {
+      "mood": "happy",
+      "text": "Цены стоят ровно, одна под другой. Она снова заказала суп, теперь уже осознанно."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Добавил в меню булочки. Колонка не дрогнула."
+    }
+  },
+  "statement": "Выведи меню в две колонки: название занимает 8 знаков и прижато влево, цена занимает 5 знаков и прижата вправо.",
+  "starterCode": "string[] names = { \"tea\", \"cocoa\", \"soup\" };\nint[] prices = { 50, 90, 150 };\n\nfor (int i = 0; i < names.Length; i++)\n{\n    Console.WriteLine($\"{names[i]} {prices[i]}\");\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "tea        50\ncocoa      90\nsoup      150\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int[] prices = { 50, 90, 150 };",
+          "to": "int[] prices = { 5, 90, 1500 };"
+        }
+      ],
+      "expectedStdout": "tea         5\ncocoa      90\nsoup     1500\n"
+    }
+  ],
+  "hints": [
+    "Ширину поля указывают внутри фигурных скобок, после запятой.",
+    "Отрицательная ширина прижимает текст влево, положительная — вправо."
+  ],
+  "solution": "string[] names = { \"tea\", \"cocoa\", \"soup\" };\nint[] prices = { 50, 90, 150 };\n\nfor (int i = 0; i < names.Length; i++)\n{\n    Console.WriteLine($\"{names[i],-8}{prices[i],5}\");\n}\n",
+  "explanation": "Ширина `-8` дополняет название пробелами справа, а `5` дополняет цену слева. Отдельный пробел между полями уже не нужен.",
+  "difficulty": "easy"
+}

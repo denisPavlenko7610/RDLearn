@@ -47,7 +47,9 @@ export function buildCourseMap(
     const known = findKnownModules(progress.checks ?? [], progress.exercises);
     return course.modules.map(module => {
         const lessons = module.lessons.map((lesson): MapLesson => {
-            const states = lesson.exercises.map(exercise => exerciseState(exercise, index.exercises.get(exercise.id)));
+            const states = lesson.exercises
+                .filter(exercise => !exercise.optional)
+                .map(exercise => exerciseState(exercise, index.exercises.get(exercise.id)));
             return {
                 id: lesson.id,
                 slug: lesson.slug,

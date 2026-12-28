@@ -107,7 +107,16 @@ test("publishes small course and exercise indexes separately from route content"
   for (const exercise of exerciseIndex.exercises) {
     const content = parseAsset(assets, `content/exercises/${exercise.id}.json`);
     assert.equal(exercise.revision, content.revision);
-    assert.ok(content.lesson.exercises.some(({ id }) => id === exercise.id));
+    // Requests are listed apart, so they never hold back the lesson.
+    assert.equal(
+      content.lesson.exercises.some(({ id }) => id === exercise.id),
+      !exercise.optional,
+    );
+    assert.equal(
+      content.lesson.requests.some(({ id }) => id === exercise.id),
+      exercise.optional === true,
+    );
+    assert.equal(content.request?.speaker, exercise.requestedBy);
     const module = parseAsset(
       assets,
       `content/courses/${content.courseId}.json`,
@@ -117,6 +126,7 @@ test("publishes small course and exercise indexes separately from route content"
       content.module.exercises.map(({ id, revision }) => ({ id, revision })),
       module.lessons
         .flatMap((item) => item.exercises)
+        .filter(({ optional }) => !optional)
         .map(({ id, revision }) => ({ id, revision })),
     );
     assert.ok(content.statement);
@@ -585,11 +595,30 @@ test("lists every course with drafts also without drafts once their lessons are 
     "python-basics",
     "ai-agents",
     "programming-intro",
+    "computer-science-basic",
   ]);
   assert.deepEqual(
     ids(generateAssets()),
     ids(generateAssets({ includeDrafts: true })),
   );
+});
+
+test("leads from a lesson to a published topic and back", () => {
+  const assets = generateAssets();
+  const lesson = (path) => parseAsset(assets, `content/lessons/${path}.json`);
+  const source = lesson("csharp-basic/cs-lesson-013");
+  const topic = lesson("computer-science-basic/hash-tables");
+
+  assert.equal(
+    source.deeper.href,
+    "/learn/computer-science-basic/hash-tables?from=cs-lesson-013",
+  );
+  assert.ok(source.deeper.question);
+  assert.deepEqual(
+    topic.sources.map(({ id }) => id),
+    ["cs-lesson-013", "int-lesson-019"],
+  );
+  assert.equal(lesson("csharp-basic/cs-lesson-001").deeper, undefined);
 });
 
 test("shares existing course and lesson IDs in both pilot tracks", () => {

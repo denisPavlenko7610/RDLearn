@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-048",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Первый свободный канал",
+  "purpose": "Когда ответ найден, искать дальше незачем.",
+  "request": {
+    "programId": "free-channel",
+    "speaker": "zoya",
+    "mood": "worried",
+    "text": "Во время бури каналы забиты. Я перебираю их по кругу, хотя нужен всего один, первый свободный.",
+    "after": {
+      "mood": "proud",
+      "text": "Третий канал. Успела передать предупреждение до того, как закрыли мост."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Проверила ночью ещё раз. Свободен первый же канал, город спит."
+    }
+  },
+  "statement": "В массиве `busy` значение `true` означает занятый канал. Выведи номер первого свободного канала, каналы считаются с 1. Если свободных нет, выведи `0`.",
+  "starterCode": "bool[] busy = { true, true, false, false };\n\n// Найди первый свободный канал\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ true, true, false, false }",
+          "to": "{ true, true }"
+        }
+      ],
+      "expectedStdout": "0\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ true, true, false, false }",
+          "to": "{ false, true, false }"
+        }
+      ],
+      "expectedStdout": "1\n"
+    }
+  ],
+  "hints": [
+    "Заведи переменную с ответом на случай, когда свободных каналов нет.",
+    "После первой находки цикл нужно остановить.",
+    "`break` ставят сразу после того, как номер записан."
+  ],
+  "solution": "bool[] busy = { true, true, false, false };\nint free = 0;\n\nfor (int i = 0; i < busy.Length; i++)\n{\n    if (!busy[i])\n    {\n        free = i + 1;\n        break;\n    }\n}\n\nConsole.WriteLine(free);\n",
+  "explanation": "Начальное значение 0 остаётся, если цикл ничего не нашёл. Без `break` ответом стал бы последний свободный канал.",
+  "difficulty": "easy"
+}

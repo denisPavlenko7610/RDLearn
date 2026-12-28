@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "cs-ex-059",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Сколько ответов верны",
+  "purpose": "Подсчёт подходящих элементов — первый шаг любой оценки.",
+  "request": {
+    "programId": "model-accuracy",
+    "speaker": "mark",
+    "mood": "thinking",
+    "text": "Модель ответила на вопросы, и я отметил верные ответы единицами. Команда спрашивает, можно ли ей верить.",
+    "after": {
+      "mood": "proud",
+      "text": "Записал в журнал экспериментов число вместо слова «неплохо». С ним уже можно спорить."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Проверил модель на тех же вопросах. Ответы прежние, и это тоже результат."
+    }
+  },
+  "statement": "В массиве `answers` единица означает верный ответ, ноль — неверный. Выведи, сколько ответов верны и сколько их всего, в виде `3 of 5`.",
+  "starterCode": "int[] answers = { 1, 0, 1, 1, 0 };\n\n// Посчитай верные ответы\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "3 of 5\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int[] answers = { 1, 0, 1, 1, 0 };",
+          "to": "int[] answers = { 0, 0, 1, 0 };"
+        }
+      ],
+      "expectedStdout": "1 of 4\n"
+    }
+  ],
+  "hints": [
+    "Заведи счётчик верных ответов до цикла.",
+    "Обойди массив через `foreach`. Общее число ответов хранит `answers.Length`."
+  ],
+  "solution": "int[] answers = { 1, 0, 1, 1, 0 };\nint correct = 0;\n\nforeach (int answer in answers)\n{\n    correct += answer;\n}\n\nConsole.WriteLine($\"{correct} of {answers.Length}\");\n",
+  "explanation": "Верные ответы записаны единицами, поэтому их число равно сумме массива. Проверка `if (answer == 1)` тоже подходит.",
+  "difficulty": "easy"
+}

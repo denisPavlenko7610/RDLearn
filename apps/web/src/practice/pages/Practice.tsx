@@ -1,6 +1,6 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
 import {takePauseOffer} from '../../learning/journey/study-pause';
-import {getStoryAfter} from '../../learning/story/story-after';
+import {getExerciseAfter, getRequestOffer} from '../../learning/story/story-after';
 import {readStoryEnabled} from '../../learning/story/story-mode';
 import {useProgressDatabase} from '../../infrastructure/progress/progress-provider';
 import {useTheme} from '../../appearance/use-theme';
@@ -415,7 +415,8 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
                     module={exercise?.module}
                     database={progressDatabase}
                     storyEnabled={storyEnabled}
-                    storyAfter={getStoryAfter(exercise?.lesson.after, awarded, storyEnabled)}
+                    storyAfter={exercise && getExerciseAfter(exercise, awarded, storyEnabled)}
+                    requestOffer={exercise && getRequestOffer(exercise, awarded, storyEnabled)}
                     explanation={exercise?.explanation}
                     purpose={exercise?.purpose}
                     canOfferHelp={

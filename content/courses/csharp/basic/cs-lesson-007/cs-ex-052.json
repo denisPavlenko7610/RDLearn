@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "cs-ex-052",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Метка экрана",
+  "purpose": "Введённый руками текст почти всегда приводят к одному виду, прежде чем сравнивать.",
+  "request": {
+    "programId": "screen-label",
+    "speaker": "dina",
+    "mood": "thinking",
+    "text": "На старых экранах метки подписывали кто как: с пробелами, строчными, заглавными. В журнале одна панель числится как три.",
+    "after": {
+      "mood": "happy",
+      "text": "Панель снова одна. И у неё, оказывается, было два ремонта за тридцать лет."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Нашлась ещё одна двойная запись. Старые мастера писали быстро, у них мёрзли руки."
+    }
+  },
+  "statement": "Убери пробелы по краям метки `raw`, сделай все буквы заглавными и выведи результат в виде `Screen SCR-07`.",
+  "starterCode": "string raw = \"  scr-07 \";\n\n// Выведи метку в едином виде\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Screen SCR-07\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string raw = \"  scr-07 \";",
+          "to": "string raw = \"Lobby-2  \";"
+        }
+      ],
+      "expectedStdout": "Screen LOBBY-2\n"
+    }
+  ],
+  "hints": [
+    "Сначала очисти метку, потом собери фразу.",
+    "`Trim()` убирает пробелы по краям, `ToUpper()` меняет буквы.",
+    "Внутри `$\"Screen {…}\"` можно вызвать оба метода подряд."
+  ],
+  "solution": "string raw = \"  scr-07 \";\n\nConsole.WriteLine($\"Screen {raw.Trim().ToUpper()}\");\n",
+  "explanation": "Методы строки возвращают новую строку, поэтому их можно вызывать цепочкой, а `raw` остаётся прежней.",
+  "difficulty": "easy"
+}

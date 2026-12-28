@@ -203,6 +203,13 @@ for (const lesson of lessons) {
     if (id === lesson.value.id) errors.push(`${id} cannot recommend itself`);
     else if (!lessonById.has(id)) errors.push(`${lesson.value.id} references unknown related lesson ${id}`);
   }
+  const deeper = lesson.value.deeperLessonId;
+  if (deeper !== undefined) {
+    const topic = lessonById.get(deeper);
+    if (!['review', 'published'].includes(topic?.value.status) || !topic.value.question) {
+      errors.push(`${lesson.value.id} leads to ${deeper}, which is not a published topic with a question`);
+    }
+  }
   for (const prerequisite of lesson.value.prerequisites) {
     if (!lessonById.has(prerequisite)) errors.push(`${lesson.value.id} references missing prerequisite ${prerequisite}`);
   }
@@ -210,6 +217,22 @@ for (const lesson of lessons) {
 for (const exercise of exercises) {
   const owners = lessons.filter((lesson) => lesson.value.exerciseIds.includes(exercise.value.id));
   if (owners.length !== 1) errors.push(`${exercise.value.id} must belong to exactly one lesson (found ${owners.length})`);
+}
+const programSpeakers = new Map();
+for (const { value: { id, request } } of exercises) {
+  if (!request) continue;
+  // The same program in another language or on another level stays with its character.
+  const speaker = programSpeakers.get(request.programId) ?? request.speaker;
+  if (speaker !== request.speaker) errors.push(`${id}: program ${request.programId} belongs to ${speaker}, not ${request.speaker}`);
+  programSpeakers.set(request.programId, speaker);
+}
+for (const lesson of lessons) {
+  const linked = lesson.value.exerciseIds.map((id) => exerciseById.get(id)?.value).filter(Boolean);
+  if (linked.length > 0 && linked.every(({ request }) => request)) errors.push(`${lesson.value.id} needs an exercise that is not a request`);
+  const firstRequest = linked.findIndex(({ request }) => request);
+  if (firstRequest >= 0 && linked.slice(firstRequest).some(({ request }) => !request)) {
+    errors.push(`${lesson.value.id} must list requests after the required exercises`);
+  }
 }
 if (snippets.length === 0) errors.push('snippets.json is missing or invalid');
 for (const { value, file } of snippets) {

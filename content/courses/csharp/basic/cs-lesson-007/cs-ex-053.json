@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "id": "cs-ex-053",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Карточка книги",
+  "purpose": "Из отдельных данных собирают одну аккуратную строку: так устроены каталоги и чеки.",
+  "request": {
+    "programId": "book-card",
+    "speaker": "iona",
+    "mood": "happy",
+    "text": "В коробке без номера лежали двенадцать книг. У каждой есть название и год, а карточек ни на одну нет.",
+    "after": {
+      "mood": "proud",
+      "text": "Карточка стоит в ящике. Теперь эту книгу сможет найти кто-то, кроме меня."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Ещё одна карточка. Коробка пустеет, а у меня под столом стоит следующая."
+    }
+  },
+  "statement": "Собери карточку книги из названия `title` и года `year`. Она должна выглядеть так: `[1987] Night Maps`.",
+  "starterCode": "string title = \"Night Maps\";\nint year = 1987;\n\n// Выведи карточку\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "[1987] Night Maps\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string title = \"Night Maps\";",
+          "to": "string title = \"River Lights\";"
+        }
+      ],
+      "expectedStdout": "[1987] River Lights\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "int year = 1987;",
+          "to": "int year = 2004;"
+        }
+      ],
+      "expectedStdout": "[2004] Night Maps\n"
+    }
+  ],
+  "hints": [
+    "Квадратные скобки — обычный текст, а год и название берутся из переменных.",
+    "Поставь `$` перед кавычкой, а переменные запиши в фигурных скобках."
+  ],
+  "solution": "string title = \"Night Maps\";\nint year = 1987;\n\nConsole.WriteLine($\"[{year}] {title}\");\n",
+  "explanation": "Знак `$` включает подстановку, а квадратные скобки внутри строки остаются просто символами.",
+  "difficulty": "easy"
+}

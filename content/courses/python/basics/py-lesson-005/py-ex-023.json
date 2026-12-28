@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-023",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Чистый канал",
+  "purpose": "Одно решение часто зависит от двух измерений сразу.",
+  "request": {
+    "programId": "channel-check",
+    "speaker": "zoya",
+    "mood": "neutral",
+    "text": "Перед вызовом я проверяю канал. Дважды сказать «повторите» — это минута, которой может не быть.",
+    "after": {
+      "mood": "proud",
+      "text": "Канал выдержал. Вызов занял одиннадцать секунд, я засекала."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Проверила перед ночным дежурством. Чисто, даже слышно чей-то приёмник."
+    }
+  },
+  "statement": "Канал годится, если `signal` не меньше 40 и `noise` меньше 20. Выведи `True` или `False`.",
+  "starterCode": "signal = 42\nnoise = 15\n# Выведи, годится ли канал\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "True\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "noise = 15",
+          "to": "noise = 20"
+        }
+      ],
+      "expectedStdout": "False\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "signal = 42",
+          "to": "signal = 39"
+        }
+      ],
+      "expectedStdout": "False\n"
+    }
+  ],
+  "hints": [
+    "Должны выполниться оба условия.",
+    "«Не меньше» — это `>=`, а два условия соединяет `and`."
+  ],
+  "solution": "signal = 42\nnoise = 15\nprint(signal >= 40 and noise < 20)\n",
+  "explanation": "`and` в Python делает то же, что `&&` в C#: нужны обе верные части.",
+  "difficulty": "easy"
+}

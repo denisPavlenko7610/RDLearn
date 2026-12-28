@@ -83,3 +83,18 @@ test('an empty course has no progress percentage', () => {
         {completedCount: 0, totalCount: 0, percentage: null},
     );
 });
+
+test('a program for a character does not change the percentage', () => {
+    const [module] = course.modules;
+    const [lesson] = module.lessons;
+    const request = {...lesson.exercises[1], id: 'request-1', optional: true};
+    const withRequest = {
+        ...course,
+        modules: [{...module, lessons: [{...lesson, exercises: [...lesson.exercises, request]}]}],
+    };
+    const solved = {exerciseId: 'request-1', contentRevision: 1, completedRevision: 1, completedAt: 1};
+    const progress = calculateCourseProgress(withRequest, [solved]);
+    assert.equal(progress.totalCount, 2);
+    assert.equal(progress.completedCount, 0);
+    assert.ok(progress.completedExerciseIds.has('request-1'));
+});

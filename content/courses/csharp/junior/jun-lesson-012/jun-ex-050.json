@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-050",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Очередь на верстаке",
+  "purpose": "Порядок дел меняет время ожидания, хотя работы столько же.",
+  "request": {
+    "programId": "repair-order",
+    "speaker": "ren",
+    "mood": "thinking",
+    "text": "На верстаке три заказа, и каждый хозяин просит начать с него. Если сначала брать короткие, людей в очереди меньше.",
+    "after": {
+      "mood": "happy",
+      "text": "К полудню забрали два из трёх. Третий хозяин сам сел рядом и подавал отвёртки."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Попробовал тот же порядок на следующий день. Третий хозяин пришёл уже со своей отвёрткой."
+    }
+  },
+  "statement": "В `hours` записано, сколько часов займёт каждый заказ. Начинай с самого короткого. Для каждого заказа по порядку выведи, через сколько часов от начала дня он будет готов.",
+  "starterCode": "using System.Collections.Generic;\n\nList<int> hours = new List<int> { 4, 1, 2 };\n\n// Выведи время готовности заказов\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1\n3\n7\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ 4, 1, 2 }",
+          "to": "{ 3, 3, 1 }"
+        }
+      ],
+      "expectedStdout": "1\n4\n7\n"
+    }
+  ],
+  "hints": [
+    "Второй заказ начинается, только когда готов первый.",
+    "Сначала упорядочь список методом `Sort()`.",
+    "Накапливай часы в одной переменной и выводи её после каждого заказа."
+  ],
+  "solution": "using System.Collections.Generic;\n\nList<int> hours = new List<int> { 4, 1, 2 };\nhours.Sort();\n\nint ready = 0;\nforeach (int job in hours)\n{\n    ready += job;\n    Console.WriteLine(ready);\n}\n",
+  "explanation": "Накопленная сумма после каждого заказа и есть время его готовности. Общее время одинаково при любом порядке.",
+  "difficulty": "easy"
+}

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-058",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Карточки Ионы",
+  "purpose": "Даты из чужих записей сначала проверяют, потом считают.",
+  "request": {
+    "programId": "loan-cards",
+    "speaker": "iona",
+    "mood": "neutral",
+    "text": "На карточках сроки возврата написаны от руки. Есть даже тридцать первое ноября. Я верила ему целую неделю.",
+    "after": {
+      "mood": "happy",
+      "text": "Просроченные карточки лежат отдельно. Одна из них — с моей подписью, отнесу книгу сегодня."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Ноябрьскую карточку переписали. Оказалось, там было тринадцатое."
+    }
+  },
+  "statement": "Для каждой карточки выведи: `LATE 8`, если срок прошёл 8 дней назад; `OK 8`, если до срока 8 дней; `OK 0` в сам день срока; `BAD`, если такой даты нет. Дата на карточке записана как `dd.MM.yyyy`.",
+  "starterCode": "using System.Globalization;\n\nDateOnly today = new DateOnly(2026, 12, 28);\nstring[] cards = { \"20.12.2026\", \"05.01.2027\", \"31.11.2026\" };\n\nforeach (string card in cards)\n{\n    Console.WriteLine(card);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "LATE 8\nOK 8\nBAD\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ \"20.12.2026\", \"05.01.2027\", \"31.11.2026\" }",
+          "to": "{ \"28.12.2026\", \"29.02.2027\", \"27.12.2026\" }"
+        }
+      ],
+      "expectedStdout": "OK 0\nBAD\nLATE 1\n"
+    }
+  ],
+  "hints": [
+    "Сначала отсей строки, из которых дата не получается.",
+    "`DateOnly.TryParseExact` вернёт `false` для несуществующей даты.",
+    "Разность дней: `due.DayNumber - today.DayNumber`. Отрицательная значит просрочку."
+  ],
+  "solution": "using System.Globalization;\n\nDateOnly today = new DateOnly(2026, 12, 28);\nstring[] cards = { \"20.12.2026\", \"05.01.2027\", \"31.11.2026\" };\n\nforeach (string card in cards)\n{\n    if (!DateOnly.TryParseExact(card, \"dd.MM.yyyy\", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateOnly due))\n    {\n        Console.WriteLine(\"BAD\");\n        continue;\n    }\n\n    int days = due.DayNumber - today.DayNumber;\n    Console.WriteLine(days < 0 ? $\"LATE {-days}\" : $\"OK {days}\");\n}\n",
+  "explanation": "`TryParseExact` не бросает исключение на плохой строке, поэтому одна испорченная карточка не останавливает разбор остальных.",
+  "difficulty": "medium"
+}

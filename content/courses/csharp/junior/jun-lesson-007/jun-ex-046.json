@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-046",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Карточка из старого каталога",
+  "purpose": "Разобрать строку на поля нужно при чтении любого файла с таблицей.",
+  "request": {
+    "programId": "book-card",
+    "speaker": "iona",
+    "mood": "thinking",
+    "text": "Старый каталог хранили одной строкой: название, год, автор, всё через точку с запятой. Читать его можно, искать в нём нельзя.",
+    "after": {
+      "mood": "happy",
+      "text": "Карточки читаются с первого взгляда. Автор одной из них до сих пор живёт в Портовом районе."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Разобрала ещё десяток записей. У одной книги два автора, и они, похоже, не ладили."
+    }
+  },
+  "statement": "Строка `record` содержит название, год и автора через `;`. Выведи её в виде `Aster. Night Maps, 1987`. Пробелы вокруг частей убери.",
+  "starterCode": "string record = \"Night Maps ; 1987; Aster\";\n\n// Разбери запись и выведи карточку\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Aster. Night Maps, 1987\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string record = \"Night Maps ; 1987; Aster\";",
+          "to": "string record = \"River Lights;2004 ;Orlen\";"
+        }
+      ],
+      "expectedStdout": "Orlen. River Lights, 2004\n"
+    }
+  ],
+  "hints": [
+    "Раздели строку по точке с запятой. Сколько частей получится?",
+    "Автор лежит в последней части, под индексом 2.",
+    "К каждой части примени `Trim()`."
+  ],
+  "solution": "string record = \"Night Maps ; 1987; Aster\";\nstring[] parts = record.Split(';');\n\nConsole.WriteLine($\"{parts[2].Trim()}. {parts[0].Trim()}, {parts[1].Trim()}\");\n",
+  "explanation": "`Split` режет строку только по разделителю, пробелы остаются внутри частей. Их убирает `Trim()`.",
+  "difficulty": "easy"
+}

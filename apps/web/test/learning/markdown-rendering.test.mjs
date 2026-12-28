@@ -69,3 +69,15 @@ test('lesson table of contents is omitted when Markdown has no sections', () => 
 
     assert.equal(html, '');
 });
+
+test('renders a Markdown table', () => {
+    const html = renderMarkdown('| Type | Keeps |\n|---|---|\n| `DateOnly` | a day |');
+
+    assert.match(html, /<table>/);
+    assert.match(html, /<th>Type<\/th>/);
+    assert.match(html, /<td><code>DateOnly<\/code><\/td>/);
+});
+
+test('keeps a single tilde as text', () => {
+    assert.match(renderMarkdown('~5 and ~10'), /~5 and ~10/);
+});

@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-052",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Честная очередь",
+  "purpose": "Очередь сохраняет порядок: первым пришёл — первым вышел.",
+  "request": {
+    "programId": "parcel-queue",
+    "speaker": "timur",
+    "mood": "neutral",
+    "text": "Посылки приходят, пока я в пути. Кто отправил раньше, тому и везу раньше, иначе нечестно.",
+    "after": {
+      "mood": "happy",
+      "text": "Всё доставлено по порядку. Последней была банка варенья, она доехала целой."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Второй рейс, тоже по порядку. За банку варенья мне передали пустую, с запиской."
+    }
+  },
+  "statement": "Поставь посылки из `parcels` в `Queue<string>`. Доставь первые `trips` посылок: выведи их по одной. На последней строке выведи, сколько осталось.",
+  "starterCode": "using System.Collections.Generic;\n\nstring[] parcels = { \"lamp\", \"books\", \"jam\" };\nint trips = 2;\n\n// Доставь посылки и выведи остаток\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "lamp\nbooks\n1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int trips = 2;",
+          "to": "int trips = 1;"
+        }
+      ],
+      "expectedStdout": "lamp\n2\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "int trips = 2;",
+          "to": "int trips = 5;"
+        }
+      ],
+      "expectedStdout": "lamp\nbooks\njam\n0\n"
+    }
+  ],
+  "hints": [
+    "`Enqueue` ставит в конец очереди, `Dequeue` берёт из начала.",
+    "Поездок может оказаться больше, чем посылок.",
+    "Проверяй в условии цикла и число поездок, и `queue.Count > 0`."
+  ],
+  "solution": "using System.Collections.Generic;\n\nstring[] parcels = { \"lamp\", \"books\", \"jam\" };\nint trips = 2;\nQueue<string> queue = new Queue<string>(parcels);\n\nfor (int i = 0; i < trips && queue.Count > 0; i++)\n{\n    Console.WriteLine(queue.Dequeue());\n}\n\nConsole.WriteLine(queue.Count);\n",
+  "explanation": "`Dequeue` на пустой очереди вызывает исключение, поэтому `Count` проверяют до него.",
+  "difficulty": "easy"
+}

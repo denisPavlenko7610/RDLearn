@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "cs-ex-070",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Два канала",
+  "purpose": "Интерфейс позволяет добавить новый способ и не переписывать остальную программу.",
+  "request": {
+    "programId": "emergency-channels",
+    "speaker": "zoya",
+    "mood": "neutral",
+    "text": "Когда рация молчит, я сигналю лампой с крыши. Сообщение одно, а способа два.",
+    "after": {
+      "mood": "proud",
+      "text": "С того берега ответили лампой. Два коротких, один длинный: «вас видим»."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Повторила обоими способами. Лампу с того берега теперь зажигают просто так, в полночь."
+    }
+  },
+  "statement": "Создай класс `LampChannel`, который реализует `IChannel`. Его метод `Send` возвращает `LAMP: ` и текст сообщения. Добавь лампу в массив вторым каналом.",
+  "starterCode": "IChannel[] channels = { new RadioChannel() };\n\nforeach (IChannel channel in channels)\n{\n    Console.WriteLine(channel.Send(\"HELP\"));\n}\n\ninterface IChannel\n{\n    string Send(string text);\n}\n\nclass RadioChannel : IChannel\n{\n    public string Send(string text)\n    {\n        return $\"RADIO: {text}\";\n    }\n}\n\n// Создай класс LampChannel\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "RADIO: HELP\nLAMP: HELP\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "channel.Send(\"HELP\")",
+          "to": "channel.Send(\"READY\")"
+        }
+      ],
+      "expectedStdout": "RADIO: READY\nLAMP: READY\n"
+    }
+  ],
+  "hints": [
+    "`RadioChannel` уже выполняет обещание интерфейса. Новый класс устроен так же.",
+    "После имени класса поставь `: IChannel` и опиши метод с той же подписью.",
+    "В массив добавь `new LampChannel()` через запятую."
+  ],
+  "solution": "IChannel[] channels = { new RadioChannel(), new LampChannel() };\n\nforeach (IChannel channel in channels)\n{\n    Console.WriteLine(channel.Send(\"HELP\"));\n}\n\ninterface IChannel\n{\n    string Send(string text);\n}\n\nclass RadioChannel : IChannel\n{\n    public string Send(string text)\n    {\n        return $\"RADIO: {text}\";\n    }\n}\n\nclass LampChannel : IChannel\n{\n    public string Send(string text)\n    {\n        return $\"LAMP: {text}\";\n    }\n}\n",
+  "explanation": "Цикл не менялся: он знает только про `IChannel`, а какой канал перед ним, ему не важно.",
+  "difficulty": "easy"
+}

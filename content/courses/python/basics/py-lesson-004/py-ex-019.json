@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-019",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Показания в одной строке",
+  "purpose": "Данные часто приходят строкой, и её нужно разобрать на части.",
+  "request": {
+    "programId": "meter-readings",
+    "speaker": "kai",
+    "mood": "neutral",
+    "text": "Две подстанции прислали показания одной строкой. Прежде чем доложить, я хочу видеть сумму.",
+    "after": {
+      "mood": "proud",
+      "text": "Доложил. Впервые за неделю на вопрос «откуда цифра» есть что ответить."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Пришла следующая строка. Разобрал, доложил, записал время."
+    }
+  },
+  "statement": "В строке `line` через пробел записаны два числа. Выведи их сумму, а на второй строке — насколько первое больше второго.",
+  "starterCode": "line = \"80 35\"\n# Разбери строку и выведи два числа\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "115\n45\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "line = \"80 35\"",
+          "to": "line = \"60 10\""
+        }
+      ],
+      "expectedStdout": "70\n50\n"
+    }
+  ],
+  "hints": [
+    "Сначала раздели строку на две части.",
+    "`first, second = line.split()` даёт две строки, но ещё не числа."
+  ],
+  "solution": "line = \"80 35\"\nfirst, second = line.split()\nprint(int(first) + int(second))\nprint(int(first) - int(second))\n",
+  "explanation": "`split()` возвращает текст, поэтому каждую часть преобразуют через `int()`.",
+  "difficulty": "easy"
+}
