@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-023",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Пара значений",
+  "purpose": "Свой обобщённый тип нужен, когда у данных появляется поведение.",
+  "statement": "Сделай `Pair` обобщённым, чтобы второе значение было настоящим числом `40`, и допиши `Swap`: он возвращает новую пару с переставленными значениями. Выведи у переставленной пары `First + 1` и `Second`.",
+  "starterCode": "var pair = new Pair(\"A7\", \"40\");\nConsole.WriteLine(pair.First);\nConsole.WriteLine(pair.Second);\n\nclass Pair\n{\n    public string First { get; }\n    public string Second { get; }\n\n    public Pair(string first, string second)\n    {\n        First = first;\n        Second = second;\n    }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "41\nA7\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"A7\"",
+          "to": "\"B2\""
+        }
+      ],
+      "expectedStdout": "41\nB2\n"
+    }
+  ],
+  "hints": [
+    "У пары два независимых типа: `Pair<TFirst, TSecond>`.",
+    "`Swap` возвращает `Pair<TSecond, TFirst>`: порядок типов тоже меняется."
+  ],
+  "solution": "var pair = new Pair<string, int>(\"A7\", 40);\nPair<int, string> swapped = pair.Swap();\nConsole.WriteLine(swapped.First + 1);\nConsole.WriteLine(swapped.Second);\n\nclass Pair<TFirst, TSecond>\n{\n    public TFirst First { get; }\n    public TSecond Second { get; }\n\n    public Pair(TFirst first, TSecond second)\n    {\n        First = first;\n        Second = second;\n    }\n\n    public Pair<TSecond, TFirst> Swap() => new Pair<TSecond, TFirst>(Second, First);\n}\n",
+  "difficulty": "easy"
+}

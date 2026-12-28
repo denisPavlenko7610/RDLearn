@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-065",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Вернуть канал",
+  "purpose": "Пул ресурсов так раздаёт соединения с базой данных.",
+  "statement": "В пуле ограниченное число каналов. `Dispose` должен возвращать канал в пул ровно один раз, сколько бы его ни вызывали.",
+  "starterCode": "int size = 2;\nvar pool = new Pool(size);\nvar first = pool.Take();\nvar second = pool.Take();\nConsole.WriteLine(pool.Free);\n\nfirst.Dispose();\nfirst.Dispose();\nConsole.WriteLine(pool.Free);\n\nsecond.Dispose();\nConsole.WriteLine(pool.Free);\n\nclass Pool\n{\n    public int Free { get; private set; }\n    public Pool(int size) => Free = size;\n\n    public Channel Take()\n    {\n        if (Free == 0) throw new InvalidOperationException(\"no channels\");\n        Free--;\n        return new Channel(() => Free++);\n    }\n}\n\nclass Channel : IDisposable\n{\n    private readonly Action giveBack;\n    public Channel(Action giveBack) => this.giveBack = giveBack;\n\n    public void Dispose()\n    {\n    }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "0\n1\n2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "size = 2",
+          "to": "size = 5"
+        }
+      ],
+      "expectedStdout": "3\n4\n5\n"
+    }
+  ],
+  "hints": [
+    "Как запомнить, что канал уже вернули?",
+    "Подойдёт флаг `bool` или стёртая ссылка на действие."
+  ],
+  "solution": "int size = 2;\nvar pool = new Pool(size);\nvar first = pool.Take();\nvar second = pool.Take();\nConsole.WriteLine(pool.Free);\n\nfirst.Dispose();\nfirst.Dispose();\nConsole.WriteLine(pool.Free);\n\nsecond.Dispose();\nConsole.WriteLine(pool.Free);\n\nclass Pool\n{\n    public int Free { get; private set; }\n    public Pool(int size) => Free = size;\n\n    public Channel Take()\n    {\n        if (Free == 0) throw new InvalidOperationException(\"no channels\");\n        Free--;\n        return new Channel(() => Free++);\n    }\n}\n\nclass Channel : IDisposable\n{\n    private Action giveBack;\n    public Channel(Action giveBack) => this.giveBack = giveBack;\n\n    public void Dispose()\n    {\n        giveBack?.Invoke();\n        giveBack = null;\n    }\n}\n",
+  "difficulty": "medium"
+}

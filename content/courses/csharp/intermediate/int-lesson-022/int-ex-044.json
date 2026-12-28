@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-044",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Пропуск на мост",
+  "purpose": "Собранные правила используют в фильтрах, проверках форм и настройках прав.",
+  "statement": "Допиши `All`: он принимает сколько угодно правил и возвращает одно, которое требует выполнения всех. Пустой набор разрешает всё.",
+  "starterCode": "int limit = 40;\nvar robots = new Robot[] { new Robot(\"A7\", 60, 30), new Robot(\"B2\", 20, 30), new Robot(\"C3\", 90, 80) };\n\nFunc<Robot, bool> bridge = All<Robot>(robot => robot.Charge >= limit, robot => robot.Weight < 50);\nFunc<Robot, bool> anyone = All<Robot>();\n\nforeach (Robot robot in robots) Console.WriteLine($\"{robot.Name}: {bridge(robot)} {anyone(robot)}\");\n\nstatic Func<T, bool> All<T>(params Func<T, bool>[] rules) => item =>\n{\n    return false;\n};\n\nrecord Robot(string Name, int Charge, int Weight);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "A7: True True\nB2: False True\nC3: False True\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "limit = 40",
+          "to": "limit = 70"
+        }
+      ],
+      "expectedStdout": "A7: False True\nB2: False True\nC3: False True\n"
+    }
+  ],
+  "hints": [
+    "Обойди правила и вызови каждое: `rule(item)`.",
+    "Первое невыполненное правило сразу решает дело."
+  ],
+  "solution": "int limit = 40;\nvar robots = new Robot[] { new Robot(\"A7\", 60, 30), new Robot(\"B2\", 20, 30), new Robot(\"C3\", 90, 80) };\n\nFunc<Robot, bool> bridge = All<Robot>(robot => robot.Charge >= limit, robot => robot.Weight < 50);\nFunc<Robot, bool> anyone = All<Robot>();\n\nforeach (Robot robot in robots) Console.WriteLine($\"{robot.Name}: {bridge(robot)} {anyone(robot)}\");\n\nstatic Func<T, bool> All<T>(params Func<T, bool>[] rules) => item =>\n{\n    foreach (var rule in rules)\n    {\n        if (!rule(item)) return false;\n    }\n    return true;\n};\n\nrecord Robot(string Name, int Charge, int Weight);\n",
+  "difficulty": "medium"
+}

@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-089",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Формула в одном месте",
+  "purpose": "Повторённая формула рано или поздно изменится только в одном месте.",
+  "statement": "Метод `Report` трижды повторяет расчёт, и в одной копии опечатка: порт считается неверно. Вынеси расчёт в метод `Cost` и используй его для всех трёх строк. Правило: часы × цену, а после 8 часов каждый час дороже на 5.",
+  "starterCode": "int hours = 10;\nReport(hours);\n\nstatic void Report(int hours)\n{\n    int north = hours <= 8 ? hours * 20 : hours * 20 + (hours - 8) * 5;\n    Console.WriteLine($\"north {north}\");\n    int south = hours <= 8 ? hours * 30 : hours * 30 + (hours - 8) * 5;\n    Console.WriteLine($\"south {south}\");\n    int harbor = hours <= 8 ? hours * 40 : hours * 40 + hours - 8 * 5;\n    Console.WriteLine($\"harbor {harbor}\");\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "north 210\nsouth 310\nharbor 410\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "hours = 10",
+          "to": "hours = 12"
+        }
+      ],
+      "expectedStdout": "north 260\nsouth 380\nharbor 500\n"
+    }
+  ],
+  "hints": [
+    "Чем отличаются три строки? Это и есть параметры метода.",
+    "`static int Cost(int hours, int price)`"
+  ],
+  "solution": "int hours = 10;\nReport(hours);\n\nstatic void Report(int hours)\n{\n    Console.WriteLine($\"north {Cost(hours, 20)}\");\n    Console.WriteLine($\"south {Cost(hours, 30)}\");\n    Console.WriteLine($\"harbor {Cost(hours, 40)}\");\n}\n\nstatic int Cost(int hours, int price)\n{\n    const int normalHours = 8, extra = 5;\n    return hours * price + Math.Max(0, hours - normalHours) * extra;\n}\n",
+  "difficulty": "medium"
+}

@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-060",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Журнал до остановки",
+  "purpose": "Чтение по одному элементу позволяет обрабатывать файлы и потоки любого размера.",
+  "statement": "Напиши `ReadUntilStop` через `yield return`: он отдаёт сообщения без пробелов по краям, пропускает пустые и заканчивает на `stop`. Каждое сообщение должно выводиться сразу после чтения: это проверяет порядок строк.",
+  "starterCode": "using System.Collections.Generic;\n\nstring[] source = { \" ok \", \"\", \"low\", \"stop\", \"never\" };\n\nforeach (string message in ReadUntilStop(Source(source))) Console.WriteLine($\"> {message}\");\n\nstatic IEnumerable<string> Source(string[] lines)\n{\n    foreach (string line in lines)\n    {\n        Console.WriteLine($\"read '{line}'\");\n        yield return line;\n    }\n}\n\nstatic IEnumerable<string> ReadUntilStop(IEnumerable<string> lines)\n{\n    return lines;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "read ' ok '\n> ok\nread ''\nread 'low'\n> low\nread 'stop'\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"low\", \"stop\"",
+          "to": "\"stop\", \"low\""
+        }
+      ],
+      "expectedStdout": "read ' ok '\n> ok\nread ''\nread 'stop'\n"
+    }
+  ],
+  "hints": [
+    "Внутри цикла решай для каждой строки: отдать, пропустить или закончить.",
+    "Закончить последовательность раньше помогает `yield break;`."
+  ],
+  "solution": "using System.Collections.Generic;\n\nstring[] source = { \" ok \", \"\", \"low\", \"stop\", \"never\" };\n\nforeach (string message in ReadUntilStop(Source(source))) Console.WriteLine($\"> {message}\");\n\nstatic IEnumerable<string> Source(string[] lines)\n{\n    foreach (string line in lines)\n    {\n        Console.WriteLine($\"read '{line}'\");\n        yield return line;\n    }\n}\n\nstatic IEnumerable<string> ReadUntilStop(IEnumerable<string> lines)\n{\n    foreach (string line in lines)\n    {\n        string text = line.Trim();\n        if (text == \"stop\") yield break;\n        if (text.Length > 0) yield return text;\n    }\n}\n",
+  "difficulty": "medium"
+}

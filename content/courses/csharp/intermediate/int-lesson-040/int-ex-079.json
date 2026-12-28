@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-079",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Молчаливая неудача",
+  "purpose": "Незамеченная ошибка сохранения опаснее упавшей программы.",
+  "statement": "Программа всегда пишет `saved`. Исправь: при ошибке должно быть `failed: ` и её текст.",
+  "starterCode": "using System.Threading.Tasks;\n\nstring[] names = { \"map\", \"\" };\n\nforeach (string name in names)\n{\n    try\n    {\n        SaveAsync(name);\n        Console.WriteLine(\"saved\");\n    }\n    catch (ArgumentException error)\n    {\n        Console.WriteLine($\"failed: {error.Message}\");\n    }\n}\n\nstatic async Task SaveAsync(string name)\n{\n    await Task.CompletedTask;\n    if (name == \"\") throw new ArgumentException(\"empty name\");\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "saved\nfailed: empty name\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"map\", \"\"",
+          "to": "\"\", \"log\", \"notes\""
+        }
+      ],
+      "expectedStdout": "failed: empty name\nsaved\nsaved\n"
+    }
+  ],
+  "hints": [
+    "Где лежит исключение, пока задачу никто не ждёт?",
+    "Одного слова перед вызовом достаточно."
+  ],
+  "solution": "using System.Threading.Tasks;\n\nstring[] names = { \"map\", \"\" };\n\nforeach (string name in names)\n{\n    try\n    {\n        await SaveAsync(name);\n        Console.WriteLine(\"saved\");\n    }\n    catch (ArgumentException error)\n    {\n        Console.WriteLine($\"failed: {error.Message}\");\n    }\n}\n\nstatic async Task SaveAsync(string name)\n{\n    await Task.CompletedTask;\n    if (name == \"\") throw new ArgumentException(\"empty name\");\n}\n",
+  "difficulty": "easy"
+}

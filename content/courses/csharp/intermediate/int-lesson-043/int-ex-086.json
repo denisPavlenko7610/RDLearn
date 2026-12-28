@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-086",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Сломай чужой код",
+  "purpose": "Хороший тестировщик ищет край, а не подтверждение.",
+  "statement": "`Trim3` обещает: вернуть первые 3 символа, а если строка короче — её целиком; для `null` и пустой строки — `-`. Подбери в `inputs` пять строк с разными границами и почини метод так, чтобы все ответы были верны. Порядок: `null`, пустая, 2 символа `ab`, 3 символа `abc`, 4 символа `abcd`.",
+  "starterCode": "string longest = \"abcd\";\nstring[] inputs = { longest };\n\nforeach (string input in inputs) Console.WriteLine(Trim3(input));\n\nstatic string Trim3(string text) => text.Substring(0, 3);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "-\n-\nab\nabc\nabc\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"abcd\"",
+          "to": "\"station\""
+        }
+      ],
+      "expectedStdout": "-\n-\nab\nabc\nsta\n"
+    }
+  ],
+  "hints": [
+    "`Substring(0, 3)` падает, если строка короче трёх символов.",
+    "Сначала пустые случаи, потом длина."
+  ],
+  "solution": "string longest = \"abcd\";\nstring[] inputs = { null, \"\", \"ab\", \"abc\", longest };\n\nforeach (string input in inputs) Console.WriteLine(Trim3(input));\n\nstatic string Trim3(string text)\n{\n    if (string.IsNullOrEmpty(text)) return \"-\";\n    return text.Length <= 3 ? text : text.Substring(0, 3);\n}\n",
+  "difficulty": "hard"
+}

@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-028",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Свой источник",
+  "purpose": "`out` в своём интерфейсе делает его удобным для всех, кто им пользуется.",
+  "statement": "`Show` ждёт источник роботов, а дают источник курьеров. Разреши подстановку в объявлении интерфейса.",
+  "starterCode": "string name = \"A7\";\nISource<Courier> depot = new Depot(name);\nShow(depot);\n\nstatic void Show(ISource<Robot> source) => Console.WriteLine(source.Next().Name);\n\ninterface ISource<T>\n{\n    T Next();\n}\n\nclass Depot : ISource<Courier>\n{\n    private readonly string name;\n    public Depot(string name) => this.name = name;\n    public Courier Next() => new Courier(name);\n}\n\nclass Robot\n{\n    public string Name { get; }\n    public Robot(string name) => Name = name;\n}\n\nclass Courier : Robot { public Courier(string name) : base(name) { } }\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "A7\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"A7\"",
+          "to": "\"Z9\""
+        }
+      ],
+      "expectedStdout": "Z9\n"
+    }
+  ],
+  "hints": [
+    "`T` в этом интерфейсе только возвращают.",
+    "Нужное слово ставят прямо в угловых скобках перед `T`."
+  ],
+  "solution": "string name = \"A7\";\nISource<Courier> depot = new Depot(name);\nShow(depot);\n\nstatic void Show(ISource<Robot> source) => Console.WriteLine(source.Next().Name);\n\ninterface ISource<out T>\n{\n    T Next();\n}\n\nclass Depot : ISource<Courier>\n{\n    private readonly string name;\n    public Depot(string name) => this.name = name;\n    public Courier Next() => new Courier(name);\n}\n\nclass Robot\n{\n    public string Name { get; }\n    public Robot(string name) => Name = name;\n}\n\nclass Courier : Robot { public Courier(string name) : base(name) { } }\n",
+  "difficulty": "medium"
+}

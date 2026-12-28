@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-016",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Разбор сообщений",
+  "purpose": "Так разбирают команды чата, строки протокола и аргументы программы.",
+  "statement": "Допиши `Read`. `help` → `commands: send, list`. `send имя текст…` → `имя <- число слов`. `list` с любыми словами после → `listing`. Остальное → `error`.",
+  "starterCode": "string[] lines = { \"help\", \"send mira all clear\", \"list north\", \"send ren\", \"dance\" };\n\nforeach (string line in lines) Console.WriteLine(Read(line.Split(' ')));\n\nstatic string Read(string[] words) => words switch\n{\n    _ => \"error\"\n};\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "commands: send, list\nmira <- 2\nlisting\nerror\nerror\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"send ren\"",
+          "to": "\"send ren go\""
+        }
+      ],
+      "expectedStdout": "commands: send, list\nmira <- 2\nlisting\nren <- 1\nerror\n"
+    }
+  ],
+  "hints": [
+    "Проверь ожидаемый вывод для `send ren`: сообщение без текста — ошибка.",
+    "Чтобы потребовать хотя бы одно слово текста, добавь перед `..` ещё один элемент `_`.",
+    "`[\"send\", var name, _, ..] => $\"{name} <- {words.Length - 2}\"`"
+  ],
+  "solution": "string[] lines = { \"help\", \"send mira all clear\", \"list north\", \"send ren\", \"dance\" };\n\nforeach (string line in lines) Console.WriteLine(Read(line.Split(' ')));\n\nstatic string Read(string[] words) => words switch\n{\n    [\"help\"] => \"commands: send, list\",\n    [\"send\", var name, _, ..] => $\"{name} <- {words.Length - 2}\",\n    [\"list\", ..] => \"listing\",\n    _ => \"error\"\n};\n",
+  "difficulty": "medium"
+}

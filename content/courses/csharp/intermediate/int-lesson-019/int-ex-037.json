@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-037",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Ключ без учёта регистра",
+  "purpose": "Согласованные `Equals` и `GetHashCode` нужны каждому своему ключу.",
+  "statement": "Коды `a7` и `A7` — одно и то же. `Equals` это уже учитывает, а словарь всё равно считает их разными. Почини хеш.",
+  "starterCode": "using System.Collections.Generic;\n\nstring[] codes = { \"a7\", \"A7\", \"b2\", \"A7\" };\nvar counts = new Dictionary<Code, int>();\n\nforeach (string text in codes)\n{\n    var code = new Code(text);\n    counts[code] = counts.GetValueOrDefault(code) + 1;\n}\n\nforeach (var pair in counts) Console.WriteLine($\"{pair.Key.Text}: {pair.Value}\");\n\nclass Code : IEquatable<Code>\n{\n    public string Text { get; }\n    public Code(string text) => Text = text;\n\n    public bool Equals(Code other) =>\n        other != null && string.Equals(Text, other.Text, StringComparison.OrdinalIgnoreCase);\n\n    public override bool Equals(object other) => Equals(other as Code);\n\n    public override int GetHashCode() => Text.GetHashCode();\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "a7: 3\nb2: 1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"b2\", \"A7\"",
+          "to": "\"B2\", \"b2\""
+        }
+      ],
+      "expectedStdout": "a7: 2\nB2: 2\n"
+    }
+  ],
+  "hints": [
+    "Одинаковы ли хеши у строк `a7` и `A7`?",
+    "Приведи текст к одному виду перед хешем или возьми `StringComparer.OrdinalIgnoreCase.GetHashCode(Text)`."
+  ],
+  "solution": "using System.Collections.Generic;\n\nstring[] codes = { \"a7\", \"A7\", \"b2\", \"A7\" };\nvar counts = new Dictionary<Code, int>();\n\nforeach (string text in codes)\n{\n    var code = new Code(text);\n    counts[code] = counts.GetValueOrDefault(code) + 1;\n}\n\nforeach (var pair in counts) Console.WriteLine($\"{pair.Key.Text}: {pair.Value}\");\n\nclass Code : IEquatable<Code>\n{\n    public string Text { get; }\n    public Code(string text) => Text = text;\n\n    public bool Equals(Code other) =>\n        other != null && string.Equals(Text, other.Text, StringComparison.OrdinalIgnoreCase);\n\n    public override bool Equals(object other) => Equals(other as Code);\n\n    public override int GetHashCode() => StringComparer.OrdinalIgnoreCase.GetHashCode(Text);\n}\n",
+  "difficulty": "medium"
+}

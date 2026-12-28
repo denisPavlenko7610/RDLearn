@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-054",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Нужная страница",
+  "purpose": "Постраничный вывод есть в каждом каталоге и списке результатов.",
+  "statement": "Напиши `Page`: он сортирует имена и возвращает страницу с номером `number` (нумерация с 1) вместе с общим числом страниц. Вывод: `2/3: ...`. На странице за пределами списка имён нет.",
+  "starterCode": "using System.Linq;\n\nstring[] names = { \"ren\", \"mira\", \"kai\", \"sam\", \"iona\" };\nint size = 2;\n\nConsole.WriteLine(Page(names, 1, size));\nConsole.WriteLine(Page(names, 3, size));\nConsole.WriteLine(Page(names, 9, size));\n\nstatic string Page(string[] names, int number, int size)\n{\n    return string.Join(\" \", names);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1/3: iona kai\n3/3: sam\n9/3:\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "size = 2",
+          "to": "size = 4"
+        }
+      ],
+      "expectedStdout": "1/2: iona kai mira ren\n3/2:\n9/2:\n"
+    }
+  ],
+  "hints": [
+    "Первая страница ничего не пропускает: `(number - 1) * size`.",
+    "Число страниц с округлением вверх: `(names.Length + size - 1) / size`.",
+    "У пустой страницы убери пробел в конце через `TrimEnd()`."
+  ],
+  "solution": "using System.Linq;\n\nstring[] names = { \"ren\", \"mira\", \"kai\", \"sam\", \"iona\" };\nint size = 2;\n\nConsole.WriteLine(Page(names, 1, size));\nConsole.WriteLine(Page(names, 3, size));\nConsole.WriteLine(Page(names, 9, size));\n\nstatic string Page(string[] names, int number, int size)\n{\n    int total = (names.Length + size - 1) / size;\n    var items = names.OrderBy(name => name).Skip((number - 1) * size).Take(size);\n    return $\"{number}/{total}: {string.Join(\" \", items)}\".TrimEnd();\n}\n",
+  "difficulty": "medium"
+}

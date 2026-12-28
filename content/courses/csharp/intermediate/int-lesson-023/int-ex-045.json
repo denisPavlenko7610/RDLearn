@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-045",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Кнопки шлюзов",
+  "purpose": "Эта ошибка встречается в интерфейсах, таймерах и отложенных заданиях.",
+  "statement": "Каждая кнопка должна открывать свой шлюз. Исправь замыкание.",
+  "starterCode": "using System.Collections.Generic;\n\nstring[] gates = { \"north\", \"south\", \"harbor\" };\nvar buttons = new List<Action>();\n\nfor (int i = 0; i < gates.Length; i++)\n{\n    buttons.Add(() => Console.WriteLine($\"{i}: {(i < gates.Length ? gates[i] : \"?\")}\"));\n}\n\nforeach (Action press in buttons) press();\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "0: north\n1: south\n2: harbor\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"north\", \"south\", \"harbor\"",
+          "to": "\"tower\", \"depot\""
+        }
+      ],
+      "expectedStdout": "0: tower\n1: depot\n"
+    }
+  ],
+  "hints": [
+    "Чему равно `i`, когда кнопку нажимают?",
+    "Заведи внутри цикла свою переменную и используй её в лямбде."
+  ],
+  "solution": "using System.Collections.Generic;\n\nstring[] gates = { \"north\", \"south\", \"harbor\" };\nvar buttons = new List<Action>();\n\nfor (int i = 0; i < gates.Length; i++)\n{\n    int number = i;\n    buttons.Add(() => Console.WriteLine($\"{number}: {gates[number]}\"));\n}\n\nforeach (Action press in buttons) press();\n",
+  "difficulty": "easy"
+}

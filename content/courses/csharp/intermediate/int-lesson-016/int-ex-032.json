@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-032",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Права доступа",
+  "purpose": "Права пользователей почти всегда проверяют как множества.",
+  "statement": "Для каждого запроса выведи `allowed`, если выданы все нужные права, `partial`, если хотя бы одно, и `denied`, если ни одного. Регистр букв не важен.",
+  "starterCode": "using System.Collections.Generic;\n\nstring[] granted = { \"Read\", \"Write\", \"Report\" };\nstring[] requests = { \"read,report\", \"write,delete\", \"delete\" };\n\nforeach (string request in requests)\n{\n    string[] needed = request.Split(',');\n    Console.WriteLine(\"denied\");\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "allowed\npartial\ndenied\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ \"Read\", \"Write\", \"Report\" }",
+          "to": "{ \"Delete\" }"
+        }
+      ],
+      "expectedStdout": "denied\npartial\nallowed\n"
+    }
+  ],
+  "hints": [
+    "Сделай из `granted` множество с правилом `StringComparer.OrdinalIgnoreCase`.",
+    "`IsSupersetOf` отвечает «содержит всё», `Overlaps` — «есть хотя бы одно общее»."
+  ],
+  "solution": "using System.Collections.Generic;\n\nstring[] granted = { \"Read\", \"Write\", \"Report\" };\nstring[] requests = { \"read,report\", \"write,delete\", \"delete\" };\n\nforeach (string request in requests)\n{\n    string[] needed = request.Split(',');\n    var rights = new HashSet<string>(granted, StringComparer.OrdinalIgnoreCase);\n    if (rights.IsSupersetOf(needed)) Console.WriteLine(\"allowed\");\n    else if (rights.Overlaps(needed)) Console.WriteLine(\"partial\");\n    else Console.WriteLine(\"denied\");\n}\n",
+  "difficulty": "medium"
+}

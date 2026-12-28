@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-047",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Тревога по заряду",
+  "purpose": "Событие отделяет причину от реакции на неё.",
+  "statement": "Робот должен сообщать событием `Low`, когда заряд становится ниже 20. Допиши `Spend`.",
+  "starterCode": "int start = 50;\nvar robot = new Robot(start);\nrobot.Low += charge => Console.WriteLine($\"low: {charge}\");\n\nrobot.Spend(20);\nrobot.Spend(15);\nrobot.Spend(5);\n\nclass Robot\n{\n    private int charge;\n    public Robot(int charge) => this.charge = charge;\n\n    public event Action<int> Low;\n\n    public void Spend(int energy)\n    {\n        charge -= energy;\n        // Сообщи о низком заряде\n    }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "low: 15\nlow: 10\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "start = 50",
+          "to": "start = 35"
+        }
+      ],
+      "expectedStdout": "low: 15\nlow: 0\nlow: -5\n"
+    }
+  ],
+  "hints": [
+    "Подписчиков может не быть.",
+    "`Low?.Invoke(charge);`"
+  ],
+  "solution": "int start = 50;\nvar robot = new Robot(start);\nrobot.Low += charge => Console.WriteLine($\"low: {charge}\");\n\nrobot.Spend(20);\nrobot.Spend(15);\nrobot.Spend(5);\n\nclass Robot\n{\n    private int charge;\n    public Robot(int charge) => this.charge = charge;\n\n    public event Action<int> Low;\n\n    public void Spend(int energy)\n    {\n        charge -= energy;\n        if (charge < 20) Low?.Invoke(charge);\n    }\n}\n",
+  "difficulty": "easy"
+}

@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-061",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Сохранить причину",
+  "purpose": "Потерянная причина превращает пятиминутную починку в долгий поиск.",
+  "statement": "Метод `Open` скрывает, из-за чего не открылся шлюз. Передай исходное исключение как причину.",
+  "starterCode": "string code = \"12x\";\ntry\n{\n    Open(code);\n}\ncatch (InvalidOperationException error)\n{\n    Console.WriteLine(error.Message);\n    Console.WriteLine(error.InnerException?.GetType().Name ?? \"reason is lost\");\n}\n\nstatic void Open(string code)\n{\n    try\n    {\n        int number = int.Parse(code);\n        Console.WriteLine($\"gate {100 / number}\");\n    }\n    catch (Exception)\n    {\n        throw new InvalidOperationException(\"gate is closed\");\n    }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "gate is closed\nFormatException\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"12x\"",
+          "to": "\"0\""
+        }
+      ],
+      "expectedStdout": "gate is closed\nDivideByZeroException\n"
+    }
+  ],
+  "hints": [
+    "У пойманного исключения должно появиться имя.",
+    "Конструктор принимает причину вторым аргументом."
+  ],
+  "solution": "string code = \"12x\";\ntry\n{\n    Open(code);\n}\ncatch (InvalidOperationException error)\n{\n    Console.WriteLine(error.Message);\n    Console.WriteLine(error.InnerException?.GetType().Name ?? \"reason is lost\");\n}\n\nstatic void Open(string code)\n{\n    try\n    {\n        int number = int.Parse(code);\n        Console.WriteLine($\"gate {100 / number}\");\n    }\n    catch (Exception error)\n    {\n        throw new InvalidOperationException(\"gate is closed\", error);\n    }\n}\n",
+  "difficulty": "easy"
+}

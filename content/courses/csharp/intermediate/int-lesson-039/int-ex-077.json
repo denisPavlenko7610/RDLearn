@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-077",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Остановить загрузку",
+  "purpose": "Кнопка «Отмена» работает, только если длинная работа её слушает.",
+  "statement": "`LoadAsync` не обращает внимания на отмену. Добавь проверку перед каждой частью и передай токен из вызова.",
+  "starterCode": "using System.Threading;\nusing System.Threading.Tasks;\n\nint stopAfter = 2;\nusing var stop = new CancellationTokenSource();\n\ntry\n{\n    await LoadAsync(5, CancellationToken.None);\n    Console.WriteLine(\"done\");\n}\ncatch (OperationCanceledException)\n{\n    Console.WriteLine(\"cancelled\");\n}\n\nasync Task LoadAsync(int parts, CancellationToken token)\n{\n    for (int part = 1; part <= parts; part++)\n    {\n        await Task.CompletedTask;\n        Console.WriteLine($\"part {part}\");\n        if (part == stopAfter) stop.Cancel();\n    }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "part 1\npart 2\ncancelled\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "stopAfter = 2",
+          "to": "stopAfter = 5"
+        }
+      ],
+      "expectedStdout": "part 1\npart 2\npart 3\npart 4\npart 5\ndone\n"
+    }
+  ],
+  "hints": [
+    "Какой токен сейчас получает метод?",
+    "Проверка `token.ThrowIfCancellationRequested();` стоит первой строкой цикла."
+  ],
+  "solution": "using System.Threading;\nusing System.Threading.Tasks;\n\nint stopAfter = 2;\nusing var stop = new CancellationTokenSource();\n\ntry\n{\n    await LoadAsync(5, stop.Token);\n    Console.WriteLine(\"done\");\n}\ncatch (OperationCanceledException)\n{\n    Console.WriteLine(\"cancelled\");\n}\n\nasync Task LoadAsync(int parts, CancellationToken token)\n{\n    for (int part = 1; part <= parts; part++)\n    {\n        token.ThrowIfCancellationRequested();\n        await Task.CompletedTask;\n        Console.WriteLine($\"part {part}\");\n        if (part == stopAfter) stop.Cancel();\n    }\n}\n",
+  "difficulty": "easy"
+}

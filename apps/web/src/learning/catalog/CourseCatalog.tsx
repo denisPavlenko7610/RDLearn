@@ -4,6 +4,7 @@ import type {CourseManifest} from '../content/preview-content';
 import {LevelLadder} from '../courses/LevelLadder';
 import {useLadders} from '../courses/useLadders';
 import {CourseTracks} from './CourseTracks';
+import {IntroductionCard} from './IntroductionCard';
 import './course-catalog.css';
 
 /** The learning map: levels of every subject, then the directions built from them. */
@@ -17,6 +18,7 @@ export function CourseCatalog({courses, tracks = []}: Pick<CourseManifest, 'cour
                 description={messages.courseCatalog.description}
                 character="mira"
             />
+            <IntroductionCard />
             {state.status === 'ready' ? (
                 <div className="learning-map">
                     {state.ladders.map(ladder => (

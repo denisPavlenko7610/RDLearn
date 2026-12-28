@@ -20,7 +20,8 @@ import {findReturnVisit, type ReturnVisit} from './return-visit';
 import {WelcomeBack} from './WelcomeBack';
 import {LevelLadder} from '../courses/LevelLadder';
 import {useLadders} from '../courses/useLadders';
-import type {CoursePreview} from '../content/preview-content';
+import {introductionCourseId, type CoursePreview} from '../content/preview-content';
+import {orderCourses, readIntroductionStatus} from './introduction';
 import {fetchCourse} from './useNextStep';
 import './home-page.css';
 
@@ -33,7 +34,6 @@ type ContinueState =
           /** Where to go instead of the review. */
           afterReview: NextStep | null;
           module: StepModule | null;
-          introduce: boolean;
           visit: ReturnVisit | null;
       }
     | {status: 'error'};
@@ -61,11 +61,19 @@ export function HomePage({courses}: {courses: CoursePreview[]}) {
             database.exerciseAttempts.toArray(),
             database.questionReviews.toArray(),
         ])
-            .then(([coursePackages, progress, start, attempts, reviews]) => {
+            .then(async ([coursePackages, progress, start, attempts, reviews]) => {
+                const introduction = coursePackages.find(({id}) => id === introductionCourseId);
+                const status = introduction && (await readIntroductionStatus(database, introduction));
                 if (!active) return;
-                const course = findActiveCourse(coursePackages, progress);
+                const course = findActiveCourse(orderCourses(coursePackages, status, start.experience), progress);
                 const now = Date.now();
                 const step = course ? findNextStep(course, progress) : null;
+                // A new visitor meets the introduction first; `replace` keeps "Back" out of a loop.
+                if (step?.reason === 'first-lesson' && !start.done) {
+                    window.history.replaceState(null, '', '/start');
+                    window.dispatchEvent(new PopStateEvent('popstate'));
+                    return;
+                }
                 const reviewReady =
                     course !== undefined &&
                     hasJustArrived(progress, now) &&
@@ -73,7 +81,6 @@ export function HomePage({courses}: {courses: CoursePreview[]}) {
                 const destination = course && reviewReady ? findNextStep(course, progress, true) : step;
                 const afterReview = destination?.kind === 'review' ? step : null;
                 const module = course && step ? findStepModule(course, step, progress) : null;
-                const introduce = step?.reason === 'first-lesson' && !start.done;
                 const visit = findReturnVisit(coursePackages, progress, attempts, now);
                 setContinueState({
                     status: 'ready',
@@ -81,7 +88,6 @@ export function HomePage({courses}: {courses: CoursePreview[]}) {
                     destination,
                     afterReview,
                     module,
-                    introduce,
                     visit,
                 });
             })
@@ -97,7 +103,6 @@ export function HomePage({courses}: {courses: CoursePreview[]}) {
     const destination = continueState.status === 'ready' ? continueState.destination : null;
     const afterReview = continueState.status === 'ready' ? continueState.afterReview : null;
     const module = continueState.status === 'ready' ? continueState.module : null;
-    const introduce = continueState.status === 'ready' && continueState.introduce;
 
     const courseId = continueState.status === 'ready' ? continueState.courseId : undefined;
     const levels = useLadders();
@@ -126,7 +131,7 @@ export function HomePage({courses}: {courses: CoursePreview[]}) {
                             <div className="home-hero-action">
                                 <a
                                     className="button-primary button-large"
-                                    href={introduce ? '/start' : destination.href}
+                                    href={destination.href}
                                 >
                                     {getActionLabel(destination)}
                                     <Icon name="arrow" size={18} />

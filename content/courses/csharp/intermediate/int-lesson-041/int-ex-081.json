@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-081",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Первый тест",
+  "purpose": "Тест на найденную ошибку не даст ей вернуться.",
+  "statement": "Метод `Cool` не должен опускать температуру ниже нуля. Тест уже находит ошибку. Почини метод, а затем допиши второй тест: `Cool(3)` от начальной температуры даёт разницу.",
+  "starterCode": "int start = 10;\n\nvar room = new Room(4);\nroom.Cool(9);\nEqual(0, room.Temperature, \"Cool_StopsAtZero\");\n\n// Второй тест: Cool_Subtracts\n\nstatic void Equal(int expected, int actual, string test) =>\n    Console.WriteLine(expected == actual ? $\"PASS {test} {actual}\" : $\"FAIL {test}: expected {expected}, got {actual}\");\n\nclass Room\n{\n    public int Temperature { get; private set; }\n    public Room(int temperature) => Temperature = temperature;\n    public void Cool(int degrees) => Temperature -= degrees;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "PASS Cool_StopsAtZero 0\nPASS Cool_Subtracts 7\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "start = 10",
+          "to": "start = 30"
+        }
+      ],
+      "expectedStdout": "PASS Cool_StopsAtZero 0\nPASS Cool_Subtracts 27\n"
+    }
+  ],
+  "hints": [
+    "Нижнюю границу удобно задать через `Math.Max`.",
+    "Второй тест: создать комнату с `start`, охладить на 3, сравнить с `start - 3`."
+  ],
+  "solution": "int start = 10;\n\nvar room = new Room(4);\nroom.Cool(9);\nEqual(0, room.Temperature, \"Cool_StopsAtZero\");\n\nvar warm = new Room(start);\nwarm.Cool(3);\nEqual(start - 3, warm.Temperature, \"Cool_Subtracts\");\n\nstatic void Equal(int expected, int actual, string test) =>\n    Console.WriteLine(expected == actual ? $\"PASS {test} {actual}\" : $\"FAIL {test}: expected {expected}, got {actual}\");\n\nclass Room\n{\n    public int Temperature { get; private set; }\n    public Room(int temperature) => Temperature = temperature;\n    public void Cool(int degrees) => Temperature = Math.Max(0, Temperature - degrees);\n}\n",
+  "difficulty": "easy"
+}

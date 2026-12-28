@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-090",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Плоский код",
+  "purpose": "Ранний выход убирает лестницу вложенных условий.",
+  "statement": "Перепиши `Decide` без вложенных `if` и при этом исправь найденную тестом ошибку: робот без связи должен получать `no link`, даже если он разряжен. Порядок проверок: нет связи, мало заряда (меньше 20), перегруз (больше 50), иначе `go`.",
+  "starterCode": "var robots = new[] { new Robot(false, 5, 0), new Robot(true, 5, 90), new Robot(true, 80, 90), new Robot(true, 20, 50) };\n\nforeach (Robot robot in robots) Console.WriteLine(Decide(robot));\n\nstatic string Decide(Robot robot)\n{\n    string result;\n    if (robot.Charge >= 20)\n    {\n        if (robot.Linked)\n        {\n            if (robot.Weight <= 50) { result = \"go\"; }\n            else { result = \"too heavy\"; }\n        }\n        else { result = \"no link\"; }\n    }\n    else { result = \"charge\"; }\n    return result;\n}\n\nrecord Robot(bool Linked, int Charge, int Weight);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "no link\ncharge\ntoo heavy\ngo\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "new Robot(true, 20, 50)",
+          "to": "new Robot(false, 90, 10)"
+        }
+      ],
+      "expectedStdout": "no link\ncharge\ntoo heavy\nno link\n"
+    }
+  ],
+  "hints": [
+    "Каждая проверка может закончить метод сама: `if (…) return …;`",
+    "Порядок строк в методе повторяет порядок из условия."
+  ],
+  "solution": "var robots = new[] { new Robot(false, 5, 0), new Robot(true, 5, 90), new Robot(true, 80, 90), new Robot(true, 20, 50) };\n\nforeach (Robot robot in robots) Console.WriteLine(Decide(robot));\n\nstatic string Decide(Robot robot)\n{\n    if (!robot.Linked) return \"no link\";\n    if (robot.Charge < 20) return \"charge\";\n    if (robot.Weight > 50) return \"too heavy\";\n    return \"go\";\n}\n\nrecord Robot(bool Linked, int Charge, int Weight);\n",
+  "difficulty": "medium"
+}

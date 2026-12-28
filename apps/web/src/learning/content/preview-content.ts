@@ -15,7 +15,7 @@ export interface PreviewExerciseLink {
     optional?: boolean;
 }
 
-export type StorySpeaker = Exclude<CompanionName, 'aravind'>;
+export type StorySpeaker = CompanionName;
 
 export interface StoryLine {
     speaker: StorySpeaker;
@@ -135,6 +135,14 @@ export interface CoursePackage extends CoursePreview {
         }[];
     }[];
     snippets: CodeSnippet[];
+}
+
+/** The course for newcomers. It belongs to no subject and no direction. */
+export const introductionCourseId = 'programming-intro';
+
+export function firstLessonPath(course: CoursePackage): string {
+    const lesson = course.modules.flatMap(module => module.lessons)[0];
+    return lesson ? lessonPath(course.id, lesson.slug) : '/learn/' + course.id;
 }
 
 export interface TrackPreview {

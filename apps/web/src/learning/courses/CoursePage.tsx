@@ -9,6 +9,7 @@ import {calculateCourseProgress, type CourseProgress} from './course-progress';
 import {findNextStep, loadNextStepProgress, type NextStep} from '../journey/next-step';
 import {buildCourseMap, type MapDistrict} from './course-map';
 import {CourseMap} from './CourseMap';
+import {CourseCity} from './CourseCity';
 import {LevelLadder} from './LevelLadder';
 import {LevelLock} from './LevelLock';
 import {findLock} from './levels';
@@ -20,15 +21,15 @@ import './course-page.css';
 
 type ProgressState =
     | {
-          course: CoursePackage;
-          status: 'ready';
-          progress: CourseProgress;
-          nextStep: NextStep | null;
-          districts: MapDistrict[];
-      }
-    | {course: CoursePackage; status: 'error'};
+    course: CoursePackage;
+    status: 'ready';
+    progress: CourseProgress;
+    nextStep: NextStep | null;
+    districts: MapDistrict[];
+}
+    | { course: CoursePackage; status: 'error' };
 
-export function CoursePage({course}: {course: CoursePackage}) {
+export function CoursePage({course}: { course: CoursePackage }) {
     const database = useProgressDatabase();
     const progressRevision = useProgressRevision();
     const [progressState, setProgressState] = useState<ProgressState>();
@@ -87,27 +88,27 @@ export function CoursePage({course}: {course: CoursePackage}) {
             />
             <div className="course-layout">
                 <div className="course-aside">
-                    {lockedBy && <LevelLock previous={lockedBy} />}
-                    {!lockedBy && nextStep && <NextStepCard step={nextStep} />}
+                    {lockedBy && <LevelLock previous={lockedBy}/>}
+                    {!lockedBy && nextStep && <NextStepCard step={nextStep}/>}
                     <section className="card" aria-labelledby="course-progress-title">
                         <h2 id="course-progress-title">{messages.course.progressLabel}</h2>
                         {completion !== null && (
                             <>
                                 <strong className="course-percentage">{completion}%</strong>
-                                <progress aria-label={messages.course.progressLabel} max="100" value={completion} />
+                                <progress aria-label={messages.course.progressLabel} max="100" value={completion}/>
                             </>
                         )}
                         <p role={progressFailed ? 'alert' : 'status'}>
                             {progressFailed
                                 ? messages.course.progressError
                                 : courseProgress
-                                  ? courseProgress.percentage === null
-                                      ? messages.course.noRequiredExercises
-                                      : messages.course.progress(
+                                    ? courseProgress.percentage === null
+                                        ? messages.course.noRequiredExercises
+                                        : messages.course.progress(
                                             courseProgress.completedCount,
                                             courseProgress.totalCount,
                                         )
-                                  : messages.course.loadingProgress}
+                                    : messages.course.loadingProgress}
                         </p>
                     </section>
                 </div>
@@ -119,7 +120,10 @@ export function CoursePage({course}: {course: CoursePackage}) {
                     locked={lockedBy !== undefined}
                 />
             </div>
-            {ladder && <LevelLadder ladder={ladder} currentCourseId={course.id} />}
+            {course.id === 'csharp-basic' && storyEnabled && !lockedBy && courseProgress && (
+                <CourseCity course={course} completed={courseProgress.completedExerciseIds}/>
+            )}
+            {ladder && <LevelLadder ladder={ladder} currentCourseId={course.id}/>}
         </Page>
     );
 }

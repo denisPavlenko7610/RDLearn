@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-041",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Повтор действия",
+  "purpose": "Метод, который получает действие, отделяет «когда» от «что».",
+  "statement": "Напиши `Repeat`: он вызывает `action` для чисел от 1 до `count` и передаёт в него номер.",
+  "starterCode": "int count = 3;\n\nRepeat(count, number => Console.WriteLine($\"signal {number}\"));\n\nint sum = 0;\nRepeat(count, number => sum += number);\nConsole.WriteLine(sum);\n\nstatic void Repeat(int count, Action<int> action)\n{\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "signal 1\nsignal 2\nsignal 3\n6\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "count = 3",
+          "to": "count = 4"
+        }
+      ],
+      "expectedStdout": "signal 1\nsignal 2\nsignal 3\nsignal 4\n10\n"
+    }
+  ],
+  "hints": [
+    "Действие вызывают как обычный метод: `action(…)`.",
+    "Цикл начинается с единицы."
+  ],
+  "solution": "int count = 3;\n\nRepeat(count, number => Console.WriteLine($\"signal {number}\"));\n\nint sum = 0;\nRepeat(count, number => sum += number);\nConsole.WriteLine(sum);\n\nstatic void Repeat(int count, Action<int> action)\n{\n    for (int i = 1; i <= count; i++) action(i);\n}\n",
+  "difficulty": "easy"
+}

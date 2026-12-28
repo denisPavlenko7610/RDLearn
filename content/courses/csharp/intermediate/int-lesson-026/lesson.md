@@ -1,0 +1,112 @@
+# LINQ: SelectMany и цепочки запросов
+
+Данные часто вложены: станции, в них смены, в сменах люди. LINQ умеет развернуть их в одну ленту.
+
+## Архив Горизонта
+
+На каждой станции свой список неисправностей. Иона хочет одну общую таблицу, но не хочет потерять, чья неисправность чья.
+
+## Список списков
+
+```csharp run
+using System.Linq;
+
+var stations = new[]
+{
+    new Station("North", new[] { "lamp", "door" }),
+    new Station("South", new string[0]),
+    new Station("Harbor", new[] { "pump" })
+};
+
+foreach (string fault in stations.SelectMany(station => station.Faults))
+    Console.WriteLine(fault);
+
+record Station(string Name, string[] Faults);
+```
+
+```text output
+lamp
+door
+pump
+```
+
+`Select` дал бы три массива. `SelectMany` заглядывает в каждый и отдаёт элементы подряд. Пустой массив ничего не добавил.
+
+## Не потерять источник
+
+```csharp run
+using System.Linq;
+
+var stations = new[]
+{
+    new Station("North", new[] { "lamp", "door" }),
+    new Station("Harbor", new[] { "pump" })
+};
+
+var rows = stations.SelectMany(
+    station => station.Faults,
+    (station, fault) => $"{station.Name}: {fault}");
+
+Console.WriteLine(string.Join("\n", rows));
+
+record Station(string Name, string[] Faults);
+```
+
+```text output
+North: lamp
+North: door
+Harbor: pump
+```
+
+Вторая лямбда получает и станцию, и элемент из неё.
+
+```quiz csi-q-051
+Есть `string[] lines`. Что вернёт `lines.Select(line => line.Split(' '))`?
+- [ ] Все слова подряд
+- [x] Последовательность массивов: по массиву на строку
+- [ ] Одну длинную строку
+> Все слова подряд даст `SelectMany`.
+```
+
+## Запрос другими словами
+
+Ту же цепочку можно записать запросом. Два `from` — это `SelectMany`, `let` даёт имя промежуточному значению.
+
+```csharp run
+using System.Linq;
+
+string[] lines = { "A7 40", "B2 90", "C3 75" };
+
+var strong = from line in lines
+             let parts = line.Split(' ')
+             let charge = int.Parse(parts[1])
+             where charge > 50
+             orderby charge descending
+             select $"{parts[0]} ({charge})";
+
+Console.WriteLine(string.Join(", ", strong));
+```
+
+```text output
+B2 (90), C3 (75)
+```
+
+Обе записи превращаются в одни и те же вызовы. Короткие запросы обычно пишут методами, а с `let` и несколькими `from` удобнее запрос.
+
+```predict csi-q-052
+Что выведет программа?
+---
+using System.Linq;
+string[] lines = { "a b", "c", "d e f" };
+Console.WriteLine(lines.Select(l => l.Split(' ')).Count());
+Console.WriteLine(lines.SelectMany(l => l.Split(' ')).Count());
+= 3
+= 6
+> Первый считает массивы, второй — слова во всех массивах.
+```
+
+## Что запомнить
+
+- `SelectMany` разворачивает вложенные списки в один.
+- Вторая лямбда сохраняет связь с источником.
+- `let` убирает повторные вычисления в запросе.

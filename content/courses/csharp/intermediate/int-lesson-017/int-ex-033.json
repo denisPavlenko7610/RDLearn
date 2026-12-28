@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-033",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Сколько пересадок",
+  "purpose": "Поиск в ширину работает в навигаторах, играх и социальных сетях.",
+  "statement": "Выведи наименьшее число переходов от `Depot` до `target`. Если дороги нет — `-1`. Дороги односторонние.",
+  "starterCode": "using System.Collections.Generic;\n\nstring target = \"Tower\";\nvar roads = new Dictionary<string, string[]>\n{\n    [\"Depot\"] = new[] { \"North\", \"South\" },\n    [\"North\"] = new[] { \"Depot\", \"Harbor\" },\n    [\"South\"] = new[] { \"Tower\" },\n    [\"Harbor\"] = new[] { \"Tower\" },\n    [\"Tower\"] = new[] { \"Depot\" },\n    [\"Island\"] = new[] { \"Depot\" }\n};\n\nvar distance = new Dictionary<string, int> { [\"Depot\"] = 0 };\nvar queue = new Queue<string>();\nqueue.Enqueue(\"Depot\");\n\n// Обойди дороги\n\nConsole.WriteLine(distance.TryGetValue(target, out int steps) ? steps : -1);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "target = \"Tower\"",
+          "to": "target = \"Island\""
+        }
+      ],
+      "expectedStdout": "-1\n"
+    }
+  ],
+  "hints": [
+    "Пока очередь не пуста: возьми точку и посмотри её соседей.",
+    "Новую точку запомни с расстоянием на единицу больше и поставь в очередь.",
+    "`if (distance.TryAdd(next, distance[place] + 1)) queue.Enqueue(next);`"
+  ],
+  "solution": "using System.Collections.Generic;\n\nstring target = \"Tower\";\nvar roads = new Dictionary<string, string[]>\n{\n    [\"Depot\"] = new[] { \"North\", \"South\" },\n    [\"North\"] = new[] { \"Depot\", \"Harbor\" },\n    [\"South\"] = new[] { \"Tower\" },\n    [\"Harbor\"] = new[] { \"Tower\" },\n    [\"Tower\"] = new[] { \"Depot\" },\n    [\"Island\"] = new[] { \"Depot\" }\n};\n\nvar distance = new Dictionary<string, int> { [\"Depot\"] = 0 };\nvar queue = new Queue<string>();\nqueue.Enqueue(\"Depot\");\n\nwhile (queue.Count > 0)\n{\n    string place = queue.Dequeue();\n    foreach (string next in roads[place])\n    {\n        if (distance.TryAdd(next, distance[place] + 1)) queue.Enqueue(next);\n    }\n}\n\nConsole.WriteLine(distance.TryGetValue(target, out int steps) ? steps : -1);\n",
+  "difficulty": "medium"
+}

@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-098",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Контейнер с общими объектами",
+  "purpose": "Короткий собственный контейнер показывает, что в больших нет волшебства.",
+  "statement": "Допиши в контейнер `AddSingleton`: рецепт выполняется один раз, при первом обращении, и дальше возвращается тот же объект. `AddTransient` создаёт новый каждый раз.",
+  "starterCode": "using System.Collections.Generic;\n\nstring station = \"North\";\nvar services = new Container();\nservices.AddSingleton(_ => new Settings(station));\nservices.AddTransient(c => new Report(c.Get<Settings>()));\n\nConsole.WriteLine(\"configured\");\nReport first = services.Get<Report>();\nReport second = services.Get<Report>();\nConsole.WriteLine(ReferenceEquals(first, second));\nConsole.WriteLine(ReferenceEquals(first.Settings, second.Settings));\nConsole.WriteLine(first.Settings.Station);\n\nclass Settings\n{\n    public string Station { get; }\n    public Settings(string station)\n    {\n        Station = station;\n        Console.WriteLine(\"settings created\");\n    }\n}\n\nclass Report\n{\n    public Settings Settings { get; }\n    public Report(Settings settings) => Settings = settings;\n}\n\nclass Container\n{\n    private readonly Dictionary<Type, Func<Container, object>> recipes = new Dictionary<Type, Func<Container, object>>();\n\n    public void AddTransient<T>(Func<Container, T> recipe) where T : class => recipes[typeof(T)] = c => recipe(c);\n\n    public void AddSingleton<T>(Func<Container, T> recipe) where T : class => AddTransient(recipe);\n\n    public T Get<T>() => (T)recipes[typeof(T)](this);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "configured\nsettings created\nFalse\nTrue\nNorth\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "station = \"North\"",
+          "to": "station = \"Harbor\""
+        }
+      ],
+      "expectedStdout": "configured\nsettings created\nFalse\nTrue\nHarbor\n"
+    }
+  ],
+  "hints": [
+    "Лямбда может помнить созданный объект между вызовами.",
+    "`??=` присваивает значение, только если слева `null`."
+  ],
+  "solution": "using System.Collections.Generic;\n\nstring station = \"North\";\nvar services = new Container();\nservices.AddSingleton(_ => new Settings(station));\nservices.AddTransient(c => new Report(c.Get<Settings>()));\n\nConsole.WriteLine(\"configured\");\nReport first = services.Get<Report>();\nReport second = services.Get<Report>();\nConsole.WriteLine(ReferenceEquals(first, second));\nConsole.WriteLine(ReferenceEquals(first.Settings, second.Settings));\nConsole.WriteLine(first.Settings.Station);\n\nclass Settings\n{\n    public string Station { get; }\n    public Settings(string station)\n    {\n        Station = station;\n        Console.WriteLine(\"settings created\");\n    }\n}\n\nclass Report\n{\n    public Settings Settings { get; }\n    public Report(Settings settings) => Settings = settings;\n}\n\nclass Container\n{\n    private readonly Dictionary<Type, Func<Container, object>> recipes = new Dictionary<Type, Func<Container, object>>();\n\n    public void AddTransient<T>(Func<Container, T> recipe) where T : class => recipes[typeof(T)] = c => recipe(c);\n\n    public void AddSingleton<T>(Func<Container, T> recipe) where T : class\n    {\n        T saved = null;\n        recipes[typeof(T)] = c => saved ??= recipe(c);\n    }\n\n    public T Get<T>() => (T)recipes[typeof(T)](this);\n}\n",
+  "difficulty": "hard"
+}

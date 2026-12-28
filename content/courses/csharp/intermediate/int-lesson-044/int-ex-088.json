@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-088",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Ненадёжная связь",
+  "purpose": "Двойник умеет ломаться по команде, а настоящая сеть — только когда не нужно.",
+  "statement": "`Sender` повторяет отправку до трёх раз при `TimeoutException`. Допиши двойника `FlakyLink`: первые `failures` вызовов он бросает `TimeoutException`, потом принимает, и считает все вызовы в `Calls`.",
+  "starterCode": "int failures = 2;\n\nforeach (int count in new[] { 0, failures, 5 })\n{\n    var link = new FlakyLink(count);\n    bool sent = new Sender(link).Send(\"hello\");\n    Console.WriteLine($\"{sent} after {link.Calls}\");\n}\n\ninterface ILink { void Send(string text); }\n\nclass Sender\n{\n    private readonly ILink link;\n    public Sender(ILink link) => this.link = link;\n\n    public bool Send(string text)\n    {\n        for (int attempt = 1; attempt <= 3; attempt++)\n        {\n            try\n            {\n                link.Send(text);\n                return true;\n            }\n            catch (TimeoutException)\n            {\n            }\n        }\n        return false;\n    }\n}\n\nclass FlakyLink : ILink\n{\n    private readonly int failures;\n    public FlakyLink(int failures) => this.failures = failures;\n    public int Calls { get; private set; }\n\n    public void Send(string text)\n    {\n    }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "True after 1\nTrue after 3\nFalse after 3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "failures = 2",
+          "to": "failures = 1"
+        }
+      ],
+      "expectedStdout": "True after 1\nTrue after 2\nFalse after 3\n"
+    }
+  ],
+  "hints": [
+    "Посчитай вызов до того, как бросать исключение.",
+    "Условие: `Calls <= failures`."
+  ],
+  "solution": "int failures = 2;\n\nforeach (int count in new[] { 0, failures, 5 })\n{\n    var link = new FlakyLink(count);\n    bool sent = new Sender(link).Send(\"hello\");\n    Console.WriteLine($\"{sent} after {link.Calls}\");\n}\n\ninterface ILink { void Send(string text); }\n\nclass Sender\n{\n    private readonly ILink link;\n    public Sender(ILink link) => this.link = link;\n\n    public bool Send(string text)\n    {\n        for (int attempt = 1; attempt <= 3; attempt++)\n        {\n            try\n            {\n                link.Send(text);\n                return true;\n            }\n            catch (TimeoutException)\n            {\n            }\n        }\n        return false;\n    }\n}\n\nclass FlakyLink : ILink\n{\n    private readonly int failures;\n    public FlakyLink(int failures) => this.failures = failures;\n    public int Calls { get; private set; }\n\n    public void Send(string text)\n    {\n        Calls++;\n        if (Calls <= failures) throw new TimeoutException();\n    }\n}\n",
+  "difficulty": "hard"
+}

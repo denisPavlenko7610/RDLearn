@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-097",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Убрать скрытое new",
+  "purpose": "Скрытая зависимость не видна в конструкторе и мешает замене и проверке.",
+  "statement": "`Kitchen` сама создаёт склад и журнал, поэтому каждая кухня считает какао отдельно. Передай части через конструктор и собери программу так, чтобы обе кухни делили один склад.",
+  "starterCode": "int cocoa = 3;\n\nvar first = new Kitchen(\"first\");\nvar second = new Kitchen(\"second\");\n\nfirst.Cook();\nsecond.Cook();\nfirst.Cook();\nsecond.Cook();\n\nclass Stock\n{\n    private int cocoa;\n    public Stock(int cocoa) => this.cocoa = cocoa;\n    public bool TryTake()\n    {\n        if (cocoa == 0) return false;\n        cocoa--;\n        return true;\n    }\n}\n\nclass Kitchen\n{\n    private readonly string name;\n    private readonly Stock stock = new Stock(3);\n    public Kitchen(string name) => this.name = name;\n\n    public void Cook() => Console.WriteLine(stock.TryTake() ? $\"{name}: ready\" : $\"{name}: no cocoa\");\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "first: ready\nsecond: ready\nfirst: ready\nsecond: no cocoa\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "cocoa = 3",
+          "to": "cocoa = 1"
+        }
+      ],
+      "expectedStdout": "first: ready\nsecond: no cocoa\nfirst: no cocoa\nsecond: no cocoa\n"
+    }
+  ],
+  "hints": [
+    "Склад должен быть один. Кто его создаст?",
+    "Создай `Stock` наверху и передай обеим кухням."
+  ],
+  "solution": "int cocoa = 3;\n\nvar stock = new Stock(cocoa);\nvar first = new Kitchen(\"first\", stock);\nvar second = new Kitchen(\"second\", stock);\n\nfirst.Cook();\nsecond.Cook();\nfirst.Cook();\nsecond.Cook();\n\nclass Stock\n{\n    private int cocoa;\n    public Stock(int cocoa) => this.cocoa = cocoa;\n    public bool TryTake()\n    {\n        if (cocoa == 0) return false;\n        cocoa--;\n        return true;\n    }\n}\n\nclass Kitchen\n{\n    private readonly string name;\n    private readonly Stock stock;\n\n    public Kitchen(string name, Stock stock)\n    {\n        this.name = name;\n        this.stock = stock;\n    }\n\n    public void Cook() => Console.WriteLine(stock.TryTake() ? $\"{name}: ready\" : $\"{name}: no cocoa\");\n}\n",
+  "difficulty": "medium"
+}

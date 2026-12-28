@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-036",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Калькулятор станции",
+  "purpose": "Похожим образом выражения считают языки программирования и таблицы.",
+  "statement": "Посчитай выражения, где знак стоит после чисел. Поддержи `+`, `-`, `*` и `/`. Если чисел не хватило или остались лишние, выведи `error`.",
+  "starterCode": "using System.Collections.Generic;\n\nstring[] lines = { \"9 4 -\", \"20 5 / 3 *\", \"1 +\", \"1 2\" };\n\nforeach (string line in lines) Console.WriteLine(Calculate(line));\n\nstatic string Calculate(string line)\n{\n    var stack = new Stack<int>();\n    foreach (string token in line.Split(' '))\n    {\n        if (int.TryParse(token, out int number))\n        {\n            stack.Push(number);\n            continue;\n        }\n        // Возьми два числа и примени знак\n    }\n    return $\"{stack.Pop()}\";\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "5\n12\nerror\nerror\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"9 4 -\"",
+          "to": "\"4 9 -\""
+        }
+      ],
+      "expectedStdout": "-5\n12\nerror\nerror\n"
+    }
+  ],
+  "hints": [
+    "Какое из двух чисел выходит из стека первым?",
+    "Перед знаком в стеке должно быть хотя бы два числа, в конце — ровно одно."
+  ],
+  "solution": "using System.Collections.Generic;\n\nstring[] lines = { \"9 4 -\", \"20 5 / 3 *\", \"1 +\", \"1 2\" };\n\nforeach (string line in lines) Console.WriteLine(Calculate(line));\n\nstatic string Calculate(string line)\n{\n    var stack = new Stack<int>();\n    foreach (string token in line.Split(' '))\n    {\n        if (int.TryParse(token, out int number))\n        {\n            stack.Push(number);\n            continue;\n        }\n        if (stack.Count < 2) return \"error\";\n        int right = stack.Pop();\n        int left = stack.Pop();\n        stack.Push(token switch\n        {\n            \"+\" => left + right,\n            \"-\" => left - right,\n            \"*\" => left * right,\n            _ => left / right\n        });\n    }\n    return stack.Count == 1 ? $\"{stack.Pop()}\" : \"error\";\n}\n",
+  "difficulty": "hard"
+}

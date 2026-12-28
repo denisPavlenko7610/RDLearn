@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-066",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Закрыть всё",
+  "purpose": "Составной объект отвечает за все свои части, даже если одна закрылась с ошибкой.",
+  "statement": "`Station` владеет несколькими ресурсами. Допиши `Dispose`: закрой их в порядке, обратном добавлению. Если один бросил исключение, напечатай `error: ` с текстом и продолжай.",
+  "starterCode": "using System.Collections.Generic;\n\nstring broken = \"radio\";\nvar station = new Station();\nforeach (string name in new[] { \"power\", \"radio\", \"lamp\" }) station.Add(new Part(name, name == broken));\nstation.Dispose();\nstation.Dispose();\n\nclass Station : IDisposable\n{\n    private readonly Stack<IDisposable> parts = new Stack<IDisposable>();\n    public void Add(IDisposable part) => parts.Push(part);\n\n    public void Dispose()\n    {\n        foreach (IDisposable part in parts) part.Dispose();\n    }\n}\n\nclass Part : IDisposable\n{\n    private readonly string name;\n    private readonly bool broken;\n\n    public Part(string name, bool broken)\n    {\n        this.name = name;\n        this.broken = broken;\n    }\n\n    public void Dispose()\n    {\n        if (broken) throw new InvalidOperationException($\"{name} is stuck\");\n        Console.WriteLine($\"{name} closed\");\n    }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "lamp closed\nerror: radio is stuck\npower closed\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "broken = \"radio\"",
+          "to": "broken = \"lamp\""
+        }
+      ],
+      "expectedStdout": "error: lamp is stuck\nradio closed\npower closed\n"
+    }
+  ],
+  "hints": [
+    "Стек уже отдаёт части в обратном порядке.",
+    "Если вынимать части через `TryPop`, второй вызов ничего не сделает.",
+    "`try` нужен внутри цикла, вокруг одной части."
+  ],
+  "solution": "using System.Collections.Generic;\n\nstring broken = \"radio\";\nvar station = new Station();\nforeach (string name in new[] { \"power\", \"radio\", \"lamp\" }) station.Add(new Part(name, name == broken));\nstation.Dispose();\nstation.Dispose();\n\nclass Station : IDisposable\n{\n    private readonly Stack<IDisposable> parts = new Stack<IDisposable>();\n    public void Add(IDisposable part) => parts.Push(part);\n\n    public void Dispose()\n    {\n        while (parts.TryPop(out IDisposable part))\n        {\n            try\n            {\n                part.Dispose();\n            }\n            catch (Exception error)\n            {\n                Console.WriteLine($\"error: {error.Message}\");\n            }\n        }\n    }\n}\n\nclass Part : IDisposable\n{\n    private readonly string name;\n    private readonly bool broken;\n\n    public Part(string name, bool broken)\n    {\n        this.name = name;\n        this.broken = broken;\n    }\n\n    public void Dispose()\n    {\n        if (broken) throw new InvalidOperationException($\"{name} is stuck\");\n        Console.WriteLine($\"{name} closed\");\n    }\n}\n",
+  "difficulty": "hard"
+}

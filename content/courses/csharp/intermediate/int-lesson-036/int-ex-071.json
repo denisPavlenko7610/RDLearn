@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-071",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Дождаться ответа",
+  "purpose": "Забытый `await` — самая частая ошибка в асинхронном коде.",
+  "statement": "Вместо заряда печатается имя типа. Исправь вызов и сделай `ReadAsync` настоящим асинхронным методом, который прибавляет к ответу датчика 5.",
+  "starterCode": "using System.Threading.Tasks;\n\nint sensor = 40;\nConsole.WriteLine(ReadAsync(sensor));\n\nstatic Task<int> ReadAsync(int sensor)\n{\n    return Task.FromResult(sensor);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "45\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "sensor = 40",
+          "to": "sensor = -5"
+        }
+      ],
+      "expectedStdout": "0\n"
+    }
+  ],
+  "hints": [
+    "Что печатает `Console.WriteLine`, получив `Task`?",
+    "Перед вызовом нужен `await`, а в методе — `async` и `await`."
+  ],
+  "solution": "using System.Threading.Tasks;\n\nint sensor = 40;\nConsole.WriteLine(await ReadAsync(sensor));\n\nstatic async Task<int> ReadAsync(int sensor)\n{\n    int value = await Task.FromResult(sensor);\n    return value + 5;\n}\n",
+  "difficulty": "easy"
+}

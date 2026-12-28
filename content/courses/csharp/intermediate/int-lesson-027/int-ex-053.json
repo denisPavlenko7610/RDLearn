@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-053",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Табло тревог",
+  "purpose": "Собственный порядок нужен статусам, размерам одежды и дням недели.",
+  "statement": "Выведи тревоги в порядке `high`, `medium`, `low`, внутри уровня — по имени.",
+  "starterCode": "using System.Linq;\n\nvar alarms = new[]\n{\n    new Alarm(\"door\", \"low\"), new Alarm(\"fire\", \"high\"), new Alarm(\"air\", \"medium\"), new Alarm(\"cable\", \"high\")\n};\n\nvar sorted = alarms.OrderBy(alarm => alarm.Level).ThenBy(alarm => alarm.Name);\n\nforeach (Alarm alarm in sorted) Console.WriteLine($\"{alarm.Level} {alarm.Name}\");\n\nrecord Alarm(string Name, string Level);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "high cable\nhigh fire\nmedium air\nlow door\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"door\", \"low\"",
+          "to": "\"door\", \"high\""
+        }
+      ],
+      "expectedStdout": "high cable\nhigh door\nhigh fire\nmedium air\n"
+    }
+  ],
+  "hints": [
+    "По алфавиту `low` раньше `medium`. Нужен другой ключ.",
+    "Опиши порядок массивом и возьми место через `Array.IndexOf`."
+  ],
+  "solution": "using System.Linq;\n\nvar alarms = new[]\n{\n    new Alarm(\"door\", \"low\"), new Alarm(\"fire\", \"high\"), new Alarm(\"air\", \"medium\"), new Alarm(\"cable\", \"high\")\n};\n\nstring[] order = { \"high\", \"medium\", \"low\" };\nvar sorted = alarms.OrderBy(alarm => Array.IndexOf(order, alarm.Level)).ThenBy(alarm => alarm.Name);\n\nforeach (Alarm alarm in sorted) Console.WriteLine($\"{alarm.Level} {alarm.Name}\");\n\nrecord Alarm(string Name, string Level);\n",
+  "difficulty": "easy"
+}

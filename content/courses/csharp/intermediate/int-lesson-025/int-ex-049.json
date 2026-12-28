@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-049",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Закрыть панель",
+  "purpose": "Забытая отписка — частая причина утечек памяти в настольных программах и играх.",
+  "statement": "После `Close` панель не должна получать сообщения. Сейчас отписка не работает: исправь класс.",
+  "starterCode": "string last = \"third\";\nvar bus = new Bus();\nvar panel = new Panel(bus);\nbus.Send(\"first\");\npanel.Close();\nbus.Send(\"second\");\nnew Panel(bus);\nbus.Send(last);\n\nclass Bus\n{\n    public event Action<string> Sent;\n    public void Send(string text) => Sent?.Invoke(text);\n}\n\nclass Panel\n{\n    private readonly Bus bus;\n\n    public Panel(Bus bus)\n    {\n        this.bus = bus;\n        bus.Sent += text => Console.WriteLine(text);\n    }\n\n    public void Close() => bus.Sent -= text => Console.WriteLine(text);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "first\nthird\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "last = \"third\"",
+          "to": "last = \"again\""
+        }
+      ],
+      "expectedStdout": "first\nagain\n"
+    }
+  ],
+  "hints": [
+    "Две одинаковые лямбды — разные объекты.",
+    "Вынеси обработчик в метод и используй его имя в обоих местах."
+  ],
+  "solution": "string last = \"third\";\nvar bus = new Bus();\nvar panel = new Panel(bus);\nbus.Send(\"first\");\npanel.Close();\nbus.Send(\"second\");\nnew Panel(bus);\nbus.Send(last);\n\nclass Bus\n{\n    public event Action<string> Sent;\n    public void Send(string text) => Sent?.Invoke(text);\n}\n\nclass Panel\n{\n    private readonly Bus bus;\n\n    public Panel(Bus bus)\n    {\n        this.bus = bus;\n        bus.Sent += Show;\n    }\n\n    public void Close() => bus.Sent -= Show;\n\n    private void Show(string text) => Console.WriteLine(text);\n}\n",
+  "difficulty": "easy"
+}

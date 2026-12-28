@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-058",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Все станции в отчёте",
+  "purpose": "Пропавшая из отчёта строка хуже нуля: о ней никто не спросит.",
+  "statement": "Выведи расход каждой станции, даже если записей о ней нет: тогда `0`. Порядок — от большего расхода, при равенстве по имени.",
+  "starterCode": "using System.Collections.Generic;\nusing System.Linq;\n\nvar stations = new[] { new Station(1, \"North\"), new Station(2, \"South\"), new Station(3, \"Harbor\"), new Station(4, \"Garden\") };\nvar usage = new[] { new Usage(3, 40), new Usage(1, 15), new Usage(3, 5) };\n\nvar rows = stations.Join(usage, s => s.Id, u => u.StationId, (s, u) => (s.Name, Total: u.Energy));\n\nforeach (var row in rows) Console.WriteLine($\"{row.Name}: {row.Total}\");\n\nrecord Station(int Id, string Name);\nrecord Usage(int StationId, int Energy);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Harbor: 45\nNorth: 15\nGarden: 0\nSouth: 0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "new Usage(1, 15)",
+          "to": "new Usage(2, 90)"
+        }
+      ],
+      "expectedStdout": "South: 90\nHarbor: 45\nGarden: 0\nNorth: 0\n"
+    }
+  ],
+  "hints": [
+    "Какие станции теряет `Join`?",
+    "Сначала посчитай суммы по станциям в словарь.",
+    "`totals.GetValueOrDefault(s.Id)` вернёт `0`, если станции в словаре нет."
+  ],
+  "solution": "using System.Collections.Generic;\nusing System.Linq;\n\nvar stations = new[] { new Station(1, \"North\"), new Station(2, \"South\"), new Station(3, \"Harbor\"), new Station(4, \"Garden\") };\nvar usage = new[] { new Usage(3, 40), new Usage(1, 15), new Usage(3, 5) };\n\nDictionary<int, int> totals = usage\n    .GroupBy(u => u.StationId)\n    .ToDictionary(group => group.Key, group => group.Sum(u => u.Energy));\n\nvar rows = stations\n    .Select(s => (s.Name, Total: totals.GetValueOrDefault(s.Id)))\n    .OrderByDescending(row => row.Total)\n    .ThenBy(row => row.Name);\n\nforeach (var row in rows) Console.WriteLine($\"{row.Name}: {row.Total}\");\n\nrecord Station(int Id, string Name);\nrecord Usage(int StationId, int Energy);\n",
+  "difficulty": "medium"
+}

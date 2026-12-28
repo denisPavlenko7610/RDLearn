@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-012",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Расход между замерами",
+  "purpose": "Разницу соседних показаний считают в счётчиках, графиках и отчётах.",
+  "statement": "Выведи разницу каждого показания с предыдущим. Если одного из двух нет, выведи `gap`.",
+  "starterCode": "int?[] meter = { 100, 130, null, 170, 175 };\n\nfor (int i = 1; i < meter.Length; i++)\n{\n    // Посчитай разницу\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "30\ngap\ngap\n5\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ 100, 130, null, 170, 175 }",
+          "to": "{ 5, 5, 4, null }"
+        }
+      ],
+      "expectedStdout": "0\n-1\ngap\n"
+    }
+  ],
+  "hints": [
+    "Вычитать можно прямо `int?` из `int?`.",
+    "Результат тоже `int?`: проверь его через `is int value`."
+  ],
+  "solution": "int?[] meter = { 100, 130, null, 170, 175 };\n\nfor (int i = 1; i < meter.Length; i++)\n{\n    int? used = meter[i] - meter[i - 1];\n    Console.WriteLine(used is int value ? $\"{value}\" : \"gap\");\n}\n",
+  "difficulty": "medium"
+}

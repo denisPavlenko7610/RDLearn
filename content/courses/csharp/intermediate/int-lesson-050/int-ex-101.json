@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-101",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Проект 3: центр целиком",
+  "purpose": "Здесь сходятся договоры, события и сводка: так устроены настоящие панели наблюдения.",
+  "statement": "Допиши `Center.RunAsync`. Для каждой станции прочитай заряд. Ниже 20 — вызови событие `Low` с именем. `TimeoutException` — запомни имя в `Silent`. В конце верни среднее ответивших с округлением вниз или `null`, если не ответил никто.",
+  "starterCode": "using System.Collections.Generic;\nusing System.Threading.Tasks;\n\nint north = 15;\nawait ShowAsync(new Station(\"North\", north), new Station(\"South\", null), new Station(\"Harbor\", 80));\nawait ShowAsync(new Station(\"Island\", null));\n\nstatic async Task ShowAsync(params IStation[] stations)\n{\n    var center = new Center(stations);\n    center.Low += name => Console.WriteLine($\"low: {name}\");\n    int? average = await center.RunAsync();\n    Console.WriteLine($\"average: {(average is int value ? $\"{value}\" : \"unknown\")}\");\n    Console.WriteLine($\"silent: {string.Join(\",\", center.Silent)}\");\n}\n\ninterface IStation\n{\n    string Name { get; }\n    Task<int> ReadAsync();\n}\n\nclass Station : IStation\n{\n    private readonly int? charge;\n    public string Name { get; }\n    public Station(string name, int? charge)\n    {\n        Name = name;\n        this.charge = charge;\n    }\n\n    public async Task<int> ReadAsync()\n    {\n        await Task.CompletedTask;\n        return charge ?? throw new TimeoutException();\n    }\n}\n\nclass Center\n{\n    private readonly IReadOnlyList<IStation> stations;\n    private readonly List<string> silent = new List<string>();\n\n    public Center(IReadOnlyList<IStation> stations) => this.stations = stations;\n\n    public event Action<string> Low;\n    public IReadOnlyList<string> Silent => silent;\n\n    public async Task<int?> RunAsync()\n    {\n        await Task.CompletedTask;\n        return null;\n    }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "low: North\naverage: 47\nsilent: South\naverage: unknown\nsilent: Island\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "north = 15",
+          "to": "north = 60"
+        }
+      ],
+      "expectedStdout": "average: 70\nsilent: South\naverage: unknown\nsilent: Island\n"
+    }
+  ],
+  "hints": [
+    "Заведи сумму и число ответивших: молчащие в среднее не входят.",
+    "`try` внутри цикла, вокруг чтения одной станции.",
+    "Проверь случай, когда ответивших ноль, до деления."
+  ],
+  "solution": "using System.Collections.Generic;\nusing System.Threading.Tasks;\n\nint north = 15;\nawait ShowAsync(new Station(\"North\", north), new Station(\"South\", null), new Station(\"Harbor\", 80));\nawait ShowAsync(new Station(\"Island\", null));\n\nstatic async Task ShowAsync(params IStation[] stations)\n{\n    var center = new Center(stations);\n    center.Low += name => Console.WriteLine($\"low: {name}\");\n    int? average = await center.RunAsync();\n    Console.WriteLine($\"average: {(average is int value ? $\"{value}\" : \"unknown\")}\");\n    Console.WriteLine($\"silent: {string.Join(\",\", center.Silent)}\");\n}\n\ninterface IStation\n{\n    string Name { get; }\n    Task<int> ReadAsync();\n}\n\nclass Station : IStation\n{\n    private readonly int? charge;\n    public string Name { get; }\n    public Station(string name, int? charge)\n    {\n        Name = name;\n        this.charge = charge;\n    }\n\n    public async Task<int> ReadAsync()\n    {\n        await Task.CompletedTask;\n        return charge ?? throw new TimeoutException();\n    }\n}\n\nclass Center\n{\n    private readonly IReadOnlyList<IStation> stations;\n    private readonly List<string> silent = new List<string>();\n\n    public Center(IReadOnlyList<IStation> stations) => this.stations = stations;\n\n    public event Action<string> Low;\n    public IReadOnlyList<string> Silent => silent;\n\n    public async Task<int?> RunAsync()\n    {\n        int sum = 0, answered = 0;\n        foreach (IStation station in stations)\n        {\n            try\n            {\n                int charge = await station.ReadAsync();\n                sum += charge;\n                answered++;\n                if (charge < 20) Low?.Invoke(station.Name);\n            }\n            catch (TimeoutException)\n            {\n                silent.Add(station.Name);\n            }\n        }\n        return answered == 0 ? null : sum / answered;\n    }\n}\n",
+  "difficulty": "hard"
+}

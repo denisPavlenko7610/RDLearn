@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-029",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Удалить по номеру",
+  "purpose": "Метод, который честно отвечает, получилось ли, проще использовать.",
+  "statement": "Добавь хранилищу метод `Remove`: он удаляет запись и возвращает `true`, а если номера нет — `false`.",
+  "starterCode": "using System.Collections.Generic;\n\nint target = 2;\nvar storage = new Storage<Pass>();\nstorage.Add(new Pass(1));\nstorage.Add(new Pass(2));\n\nConsole.WriteLine(storage.Remove(target));\nConsole.WriteLine(storage.Remove(target));\nConsole.WriteLine(storage.Count);\n\ninterface IHasId { int Id { get; } }\nrecord Pass(int Id) : IHasId;\n\nclass Storage<T> where T : IHasId\n{\n    private readonly Dictionary<int, T> items = new Dictionary<int, T>();\n    public int Count => items.Count;\n    public void Add(T item) => items.Add(item.Id, item);\n    public bool Remove(int id) => false;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "True\nFalse\n1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "target = 2",
+          "to": "target = 5"
+        }
+      ],
+      "expectedStdout": "False\nFalse\n2\n"
+    }
+  ],
+  "hints": [
+    "Словарь умеет удалять по ключу и сам отвечает, было ли что удалять.",
+    "`items.Remove(id)` уже возвращает `bool`."
+  ],
+  "solution": "using System.Collections.Generic;\n\nint target = 2;\nvar storage = new Storage<Pass>();\nstorage.Add(new Pass(1));\nstorage.Add(new Pass(2));\n\nConsole.WriteLine(storage.Remove(target));\nConsole.WriteLine(storage.Remove(target));\nConsole.WriteLine(storage.Count);\n\ninterface IHasId { int Id { get; } }\nrecord Pass(int Id) : IHasId;\n\nclass Storage<T> where T : IHasId\n{\n    private readonly Dictionary<int, T> items = new Dictionary<int, T>();\n    public int Count => items.Count;\n    public void Add(T item) => items.Add(item.Id, item);\n    public bool Remove(int id) => items.Remove(id);\n}\n",
+  "difficulty": "easy"
+}

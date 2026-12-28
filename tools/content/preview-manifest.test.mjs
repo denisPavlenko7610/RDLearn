@@ -390,7 +390,8 @@ test("adds unique page titles and descriptions to every published route", () => 
 
     assert.ok(title);
     assert.ok(description);
-    assert.ok(description.length <= 160);
+    // An escaped character such as &lt; is one character for the reader.
+    assert.ok(description.replace(/&(?:amp|lt|gt|quot|#39);/g, " ").length <= 160);
     return { title, description };
   });
 
@@ -583,6 +584,7 @@ test("lists every course with drafts also without drafts once their lessons are 
     "csharp-intermediate",
     "python-basics",
     "ai-agents",
+    "programming-intro",
   ]);
   assert.deepEqual(
     ids(generateAssets()),

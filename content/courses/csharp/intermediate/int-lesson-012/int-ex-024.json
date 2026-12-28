@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-024",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Кольцо показаний",
+  "purpose": "Кольцевой буфер держит историю в памяти постоянного размера.",
+  "statement": "Класс `Ring<T>` хранит последние `size` значений. Допиши `ToArray`: он возвращает их от старого к новому.",
+  "starterCode": "int size = 3;\nvar ring = new Ring<int>(size);\nfor (int i = 1; i <= 5; i++) ring.Add(i * 10);\nConsole.WriteLine(string.Join(\" \", ring.ToArray()));\n\nvar words = new Ring<string>(size);\nwords.Add(\"one\");\nwords.Add(\"two\");\nConsole.WriteLine(string.Join(\" \", words.ToArray()));\n\nclass Ring<T>\n{\n    private readonly T[] items;\n    private int next;\n    private int count;\n\n    public Ring(int size) => items = new T[size];\n\n    public void Add(T item)\n    {\n        items[next] = item;\n        next = (next + 1) % items.Length;\n        if (count < items.Length) count++;\n    }\n\n    public T[] ToArray()\n    {\n        return items;\n    }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "30 40 50\none two\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "size = 3",
+          "to": "size = 2"
+        }
+      ],
+      "expectedStdout": "40 50\none two\n"
+    }
+  ],
+  "hints": [
+    "Где лежит самое старое значение, когда кольцо заполнено? А когда ещё нет?",
+    "Длина результата — `count`, а не размер массива.",
+    "Номер элемента: `(start + i) % items.Length`."
+  ],
+  "solution": "int size = 3;\nvar ring = new Ring<int>(size);\nfor (int i = 1; i <= 5; i++) ring.Add(i * 10);\nConsole.WriteLine(string.Join(\" \", ring.ToArray()));\n\nvar words = new Ring<string>(size);\nwords.Add(\"one\");\nwords.Add(\"two\");\nConsole.WriteLine(string.Join(\" \", words.ToArray()));\n\nclass Ring<T>\n{\n    private readonly T[] items;\n    private int next;\n    private int count;\n\n    public Ring(int size) => items = new T[size];\n\n    public void Add(T item)\n    {\n        items[next] = item;\n        next = (next + 1) % items.Length;\n        if (count < items.Length) count++;\n    }\n\n    public T[] ToArray()\n    {\n        var result = new T[count];\n        int start = count < items.Length ? 0 : next;\n        for (int i = 0; i < count; i++) result[i] = items[(start + i) % items.Length];\n        return result;\n    }\n}\n",
+  "difficulty": "hard"
+}

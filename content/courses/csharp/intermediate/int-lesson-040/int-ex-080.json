@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-080",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Отчёт обо всех сбоях",
+  "purpose": "Сводка по всем сбоям сразу экономит столько запусков, сколько было ошибок.",
+  "statement": "Запусти проверки вместе. Выведи число удачных, а потом причины всех неудач в порядке списка. Менять `CheckAsync` нельзя.",
+  "starterCode": "using System.Linq;\nusing System.Threading.Tasks;\n\nstring[] stations = { \"north\", \"south!\", \"harbor\", \"tower!\" };\n\nawait Task.WhenAll(stations.Select(CheckAsync));\nConsole.WriteLine($\"ok: {stations.Length}\");\n\nstatic async Task CheckAsync(string station)\n{\n    await Task.CompletedTask;\n    if (station.EndsWith('!')) throw new InvalidOperationException($\"no link: {station.TrimEnd('!')}\");\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "ok: 2\nno link: south\nno link: tower\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"north\", \"south!\"",
+          "to": "\"north!\", \"south!\""
+        }
+      ],
+      "expectedStdout": "ok: 1\nno link: north\nno link: south\nno link: tower\n"
+    }
+  ],
+  "hints": [
+    "Сохрани задачи в массив: после ожидания у каждой можно спросить, чем она закончилась.",
+    "`IsCompletedSuccessfully` и `IsFaulted` отвечают про одну задачу.",
+    "Причина одной задачи: `check.Exception.InnerException.Message`."
+  ],
+  "solution": "using System.Linq;\nusing System.Threading.Tasks;\n\nstring[] stations = { \"north\", \"south!\", \"harbor\", \"tower!\" };\n\nTask[] checks = stations.Select(CheckAsync).ToArray();\ntry\n{\n    await Task.WhenAll(checks);\n}\ncatch (InvalidOperationException)\n{\n    // Причины соберём ниже: здесь видна только первая\n}\n\nConsole.WriteLine($\"ok: {checks.Count(check => check.IsCompletedSuccessfully)}\");\nforeach (Task check in checks.Where(check => check.IsFaulted))\n    Console.WriteLine(check.Exception.InnerException.Message);\n\nstatic async Task CheckAsync(string station)\n{\n    await Task.CompletedTask;\n    if (station.EndsWith('!')) throw new InvalidOperationException($\"no link: {station.TrimEnd('!')}\");\n}\n",
+  "difficulty": "hard"
+}

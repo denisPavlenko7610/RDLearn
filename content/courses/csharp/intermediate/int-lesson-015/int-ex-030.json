@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-030",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Изменить по правилам",
+  "purpose": "Обновление через функцию не даёт потерять запись или подменить её номер.",
+  "statement": "Допиши `Update`: он находит запись, применяет `change` и сохраняет результат. Нет записи — верни `false`. Если новая запись получила другой номер, брось `InvalidOperationException` с текстом `id changed`, а данные не трогай.",
+  "starterCode": "using System.Collections.Generic;\n\nint target = 1;\nvar storage = new Storage<Crate>();\nstorage.Add(new Crate(1, 10));\n\nConsole.WriteLine(storage.Update(target, crate => crate with { Weight = 25 }));\nConsole.WriteLine(storage.Update(8, crate => crate));\ntry\n{\n    storage.Update(1, crate => crate with { Id = 3 });\n}\ncatch (InvalidOperationException error)\n{\n    Console.WriteLine(error.Message);\n}\nConsole.WriteLine(storage.Get(1));\n\ninterface IHasId { int Id { get; } }\nrecord Crate(int Id, int Weight) : IHasId;\n\nclass Storage<T> where T : IHasId\n{\n    private readonly Dictionary<int, T> items = new Dictionary<int, T>();\n    public void Add(T item) => items.Add(item.Id, item);\n    public T Get(int id) => items[id];\n\n    public bool Update(int id, Func<T, T> change)\n    {\n        items[id] = change(items[id]);\n        return true;\n    }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "True\nFalse\nid changed\nCrate { Id = 1, Weight = 25 }\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "target = 1",
+          "to": "target = 4"
+        }
+      ],
+      "expectedStdout": "False\nFalse\nid changed\nCrate { Id = 1, Weight = 10 }\n"
+    }
+  ],
+  "hints": [
+    "Сначала попробуй найти запись через `TryGetValue`.",
+    "Результат `change` проверь до того, как положить в словарь.",
+    "Порядок: найти, изменить, сравнить `next.Id` с `id`, сохранить."
+  ],
+  "solution": "using System.Collections.Generic;\n\nint target = 1;\nvar storage = new Storage<Crate>();\nstorage.Add(new Crate(1, 10));\n\nConsole.WriteLine(storage.Update(target, crate => crate with { Weight = 25 }));\nConsole.WriteLine(storage.Update(8, crate => crate));\ntry\n{\n    storage.Update(1, crate => crate with { Id = 3 });\n}\ncatch (InvalidOperationException error)\n{\n    Console.WriteLine(error.Message);\n}\nConsole.WriteLine(storage.Get(1));\n\ninterface IHasId { int Id { get; } }\nrecord Crate(int Id, int Weight) : IHasId;\n\nclass Storage<T> where T : IHasId\n{\n    private readonly Dictionary<int, T> items = new Dictionary<int, T>();\n    public void Add(T item) => items.Add(item.Id, item);\n    public T Get(int id) => items[id];\n\n    public bool Update(int id, Func<T, T> change)\n    {\n        if (!items.TryGetValue(id, out T current)) return false;\n        T next = change(current);\n        if (next.Id != id) throw new InvalidOperationException(\"id changed\");\n        items[id] = next;\n        return true;\n    }\n}\n",
+  "difficulty": "hard"
+}

@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-085",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Отрезок пути",
+  "purpose": "Пересечение отрезков нужно в календарях, бронировании и играх.",
+  "statement": "Две смены заданы часами начала и конца. Пересечение — общая часть. Касание концами (`8–12` и `12–16`) пересечением не считается. Метод ошибается на краях: исправь его.",
+  "starterCode": "var pairs = new[]\n{\n    (A: (8, 12), B: (10, 16)),\n    (A: (8, 12), B: (12, 16)),\n    (A: (8, 20), B: (10, 11)),\n    (A: (14, 18), B: (8, 9))\n};\n\nforeach (var pair in pairs) Console.WriteLine(Overlap(pair.A, pair.B));\n\nstatic int Overlap((int From, int To) a, (int From, int To) b)\n{\n    return a.To - b.From;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2\n0\n1\n0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "(14, 18)",
+          "to": "(8, 9)"
+        }
+      ],
+      "expectedStdout": "2\n0\n1\n1\n"
+    }
+  ],
+  "hints": [
+    "Общая часть начинается с более позднего начала и кончается более ранним концом.",
+    "Если конец раньше начала, общей части нет: ответ `0`."
+  ],
+  "solution": "var pairs = new[]\n{\n    (A: (8, 12), B: (10, 16)),\n    (A: (8, 12), B: (12, 16)),\n    (A: (8, 20), B: (10, 11)),\n    (A: (14, 18), B: (8, 9))\n};\n\nforeach (var pair in pairs) Console.WriteLine(Overlap(pair.A, pair.B));\n\nstatic int Overlap((int From, int To) a, (int From, int To) b)\n{\n    int from = Math.Max(a.From, b.From);\n    int to = Math.Min(a.To, b.To);\n    return Math.Max(0, to - from);\n}\n",
+  "difficulty": "medium"
+}

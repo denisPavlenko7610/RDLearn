@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-059",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Опросить один раз",
+  "purpose": "Лишнее повторное выполнение незаметно в примере и дорого в настоящей программе.",
+  "statement": "Каждый датчик должен быть опрошен ровно один раз. Исправь одну строку.",
+  "starterCode": "using System.Linq;\n\nstring[] sensors = { \"S1\", \"S2\" };\n\nvar values = sensors.Select(Read);\n\nConsole.WriteLine($\"max {values.Max()}\");\nConsole.WriteLine($\"min {values.Min()}\");\n\nstatic int Read(string sensor)\n{\n    Console.WriteLine($\"reading {sensor}\");\n    return sensor[1] * 2;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "reading S1\nreading S2\nmax 100\nmin 98\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"S1\", \"S2\"",
+          "to": "\"S5\""
+        }
+      ],
+      "expectedStdout": "reading S5\nmax 106\nmin 106\n"
+    }
+  ],
+  "hints": [
+    "Сколько раз читают `values`?",
+    "Сохрани результат в список сразу."
+  ],
+  "solution": "using System.Linq;\n\nstring[] sensors = { \"S1\", \"S2\" };\n\nvar values = sensors.Select(Read).ToList();\n\nConsole.WriteLine($\"max {values.Max()}\");\nConsole.WriteLine($\"min {values.Min()}\");\n\nstatic int Read(string sensor)\n{\n    Console.WriteLine($\"reading {sensor}\");\n    return sensor[1] * 2;\n}\n",
+  "difficulty": "easy"
+}

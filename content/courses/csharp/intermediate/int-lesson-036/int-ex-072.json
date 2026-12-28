@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-072",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Обещание на пульте",
+  "purpose": "`TaskCompletionSource` превращает событие или обратный вызов в `Task`.",
+  "statement": "Допиши `FirstAsync`: метод возвращает `Task`, который завершится значением первого события `Received`. Следующие события его не меняют и не вызывают ошибку.",
+  "starterCode": "using System.Threading.Tasks;\n\nint first = 5;\nvar radio = new Radio();\nTask<int> answer = FirstAsync(radio);\n\nConsole.WriteLine(answer.IsCompleted);\nradio.Receive(first);\nradio.Receive(99);\nConsole.WriteLine(answer.IsCompleted);\nConsole.WriteLine(await answer);\n\nstatic Task<int> FirstAsync(Radio radio)\n{\n    return Task.FromResult(0);\n}\n\nclass Radio\n{\n    public event Action<int> Received;\n    public void Receive(int value) => Received?.Invoke(value);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "False\nTrue\n5\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "first = 5",
+          "to": "first = 41"
+        }
+      ],
+      "expectedStdout": "False\nTrue\n41\n"
+    }
+  ],
+  "hints": [
+    "Создай `TaskCompletionSource<int>` и верни его `Task`.",
+    "`SetResult` второй раз бросит исключение. Какой метод вместо этого просто ответит `false`?"
+  ],
+  "solution": "using System.Threading.Tasks;\n\nint first = 5;\nvar radio = new Radio();\nTask<int> answer = FirstAsync(radio);\n\nConsole.WriteLine(answer.IsCompleted);\nradio.Receive(first);\nradio.Receive(99);\nConsole.WriteLine(answer.IsCompleted);\nConsole.WriteLine(await answer);\n\nstatic Task<int> FirstAsync(Radio radio)\n{\n    var source = new TaskCompletionSource<int>();\n    radio.Received += value => source.TrySetResult(value);\n    return source.Task;\n}\n\nclass Radio\n{\n    public event Action<int> Received;\n    public void Receive(int value) => Received?.Invoke(value);\n}\n",
+  "difficulty": "medium"
+}

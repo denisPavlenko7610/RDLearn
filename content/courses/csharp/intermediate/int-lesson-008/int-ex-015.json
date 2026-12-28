@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-015",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Отбор в рейс",
+  "purpose": "Одно выражение вместо цепочки проверок проще прочитать и труднее испортить.",
+  "statement": "Перепиши отбор образцом. Подходит робот с зарядом не ниже 50, у которого есть база на этаже 1. Сейчас программа падает на роботе без базы.",
+  "starterCode": "var robots = new Robot[]\n{\n    new Robot(\"A7\", 70, new Base(1)),\n    new Robot(\"B2\", 90, null),\n    new Robot(\"C3\", 40, new Base(1)),\n    new Robot(\"D4\", 50, new Base(3))\n};\n\nforeach (Robot robot in robots)\n{\n    bool fits = robot.Charge >= 50 && robot.Home.Floor == 1;\n    Console.WriteLine($\"{robot.Name}: {fits}\");\n}\n\nrecord Base(int Floor);\nrecord Robot(string Name, int Charge, Base Home);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "A7: True\nB2: False\nC3: False\nD4: False\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "new Base(3)",
+          "to": "new Base(1)"
+        }
+      ],
+      "expectedStdout": "A7: True\nB2: False\nC3: False\nD4: True\n"
+    }
+  ],
+  "hints": [
+    "Образец свойств проверит базу на `null` без отдельного условия.",
+    "`robot is { Charge: >= 50, Home.Floor: 1 }`"
+  ],
+  "solution": "var robots = new Robot[]\n{\n    new Robot(\"A7\", 70, new Base(1)),\n    new Robot(\"B2\", 90, null),\n    new Robot(\"C3\", 40, new Base(1)),\n    new Robot(\"D4\", 50, new Base(3))\n};\n\nforeach (Robot robot in robots)\n{\n    bool fits = robot is { Charge: >= 50, Home.Floor: 1 };\n    Console.WriteLine($\"{robot.Name}: {fits}\");\n}\n\nrecord Base(int Floor);\nrecord Robot(string Name, int Charge, Base Home);\n",
+  "difficulty": "easy"
+}

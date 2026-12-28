@@ -8,7 +8,7 @@ import type {
 import {messages} from '../../locales/index.ts';
 import {exerciseState} from '../courses/course-progress.ts';
 import {findKnownModules, moduleKey} from '../review/module-check.ts';
-import {exercisePath, lessonPath, type CoursePackage, type PreviewExerciseLink} from '../content/preview-content.ts';
+import {exercisePath, introductionCourseId, lessonPath, type CoursePackage, type PreviewExerciseLink} from '../content/preview-content.ts';
 
 export interface NextStepProgress {
     lessons: readonly LessonProgress[];
@@ -27,6 +27,7 @@ export type NextStepReason =
     | 'after-known'
     | 'skipped-lesson'
     | 'next-level'
+    | 'introduction-complete'
     | 'course-complete';
 
 export interface NextStep {
@@ -65,7 +66,9 @@ export function findNextStep(course: CoursePackage, progress: NextStepProgress, 
     const lessons = course.modules.filter(module => !isKnown(module)).flatMap(module => module.lessons);
     const courseStep: NextStep = course.nextLevel
         ? {kind: 'lesson', href: course.nextLevel.href, title: course.nextLevel.lessonTitle, reason: 'next-level'}
-        : {kind: 'course', href: '/learn/' + course.id, title: course.title, reason: 'course-complete'};
+        : course.id === introductionCourseId
+          ? {kind: 'course', href: '/learn', title: messages.courseCatalog.title, reason: 'introduction-complete'}
+          : {kind: 'course', href: '/learn/' + course.id, title: course.title, reason: 'course-complete'};
     if (lessons.length === 0) return courseStep;
 
     const state = indexProgress(progress);

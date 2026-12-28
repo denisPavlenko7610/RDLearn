@@ -1,11 +1,14 @@
 import {liveQuery} from 'dexie';
 import {useEffect, useState} from 'react';
+import {Icon} from '../../components/Icon';
+import {Button} from '../../components/ui';
 import {useProgressDatabase} from '../../infrastructure/progress/progress-provider';
 import {messages} from '../../locales/index.ts';
 import type {CoursePreview, TrackPreview} from '../content/preview-content';
 import {fetchCourse} from '../journey/useNextStep';
 import {moduleCheckPath} from '../review/module-check';
 import {assessCourse, directionStates, saveSelfCredit, selfCreditPrefix} from './direction-progress';
+import './direction-card.css';
 
 const text = messages.courseCatalog.direction;
 
@@ -49,68 +52,96 @@ function DirectionCourses({track}: { track: TrackPreview }) {
         }
     }
 
-    if (loadFailed) return <p role="alert">{messages.course.progressError}</p>;
-    if (!progress) return <p role="status">{text.loading}</p>;
+    if (loadFailed) return <p className="direction-status" role="alert">{messages.course.progressError}</p>;
+    if (!progress) return <p className="direction-status" role="status">{text.loading}</p>;
     const states = directionStates(track.courses ?? [], progress);
-    const required = states.filter(({node}) => node.required);
     return (
-        <>
-            <p>{text.progress(required.filter(state => state.credited).length, required.length)}</p>
-            <ol>
-                {states.map(({node, course, blockers}) => {
-                    const {courseId, title} = node;
-                    const credit = course?.credit;
-                    const revision = course?.revision;
-                    return (
-                        <li key={courseId}>
-                            {blockers.length === 0 && node.hasPackage ?
-                                <a href={'/learn/' + courseId}>{title}</a> : title}
-                            {!node.required && <span> · {text.optional}</span>}
-                            {!course?.ready && <span> · {messages.courseCatalog.inPreparation}</span>}
+        <ol className="direction-route">
+            {states.map(({node, course, credited, blockers}, index) => {
+                const {courseId, title} = node;
+                const credit = course?.credit;
+                const revision = course?.revision;
+                const open = blockers.length === 0 && node.hasPackage;
+                const state = credited ? 'done' : !course?.ready ? 'soon' : open ? 'open' : 'locked';
+                return (
+                    <li key={courseId} data-state={state}>
+                        <span className="direction-marker" aria-hidden="true">
+                            {state === 'done' ? (
+                                <Icon name="check" size={18} />
+                            ) : state === 'locked' ? (
+                                <Icon name="lock" size={18} />
+                            ) : (
+                                index + 1
+                            )}
+                        </span>
+                        <div className="direction-stop">
+                            <div className="direction-title">
+                                {open ? <a href={'/learn/' + courseId}>{title}</a> : <span>{title}</span>}
+                                {!node.required && <span className="badge">{text.optional}</span>}
+                                {!course?.ready && <span className="badge">{messages.courseCatalog.inPreparation}</span>}
+                            </div>
                             {blockers.length > 0 && <p>{text.blocked(blockers.join(', '))}</p>}
                             {credit && <p>{text.credit[credit]}</p>}
-                            {blockers.length === 0 && course && revision !== undefined && credit !== 'course' && credit !== 'assessment' && (
-                                <details>
-                                    <summary>{text.known}</summary>
-                                    {course.assessment.length > 0 && (
-                                        <>
-                                            <p>{text.checkModules}</p>
-                                            <ul>
-                                                {course.assessment.map(module => (
-                                                    <li key={module.id}>
-                                                        <a href={moduleCheckPath(courseId, module.id)}>{module.title}</a>
-                                                        {module.complete && ' · ' + text.moduleCredited}
-                                                    </li>
-                                                ))}
-                                            </ul>
-                                        </>
-                                    )}
-                                    {!credit && (confirming === courseId ? (
-                                        <>
-                                            <p>{text.confirmDescription}</p>
-                                            <button type="button" disabled={saving}
-                                                    onClick={() => void confirm(courseId, revision)}>
-                                                {text.confirm}
-                                            </button>
-                                            <button type="button" disabled={saving}
-                                                    onClick={() => setConfirming(undefined)}>{text.cancel}
-                                            </button>
-                                            {saveFailed &&
-                                                <p role="alert">{text.saveFailed}</p>}
-                                        </>
-                                    ) : (
-                                        <button type="button" onClick={() => {
-                                            setSaveFailed(false);
-                                            setConfirming(courseId);
-                                        }}>{text.selfCredit}</button>
-                                    ))}
-                                </details>
-                            )}
-                        </li>
-                    );
-                })}
-            </ol>
-        </>
+                            {blockers.length === 0 &&
+                                course &&
+                                revision !== undefined &&
+                                credit !== 'course' &&
+                                credit !== 'assessment' && (
+                                    <details>
+                                        <summary>{text.known}</summary>
+                                        {course.assessment.length > 0 && (
+                                            <>
+                                                <p>{text.checkModules}</p>
+                                                <ul>
+                                                    {course.assessment.map(module => (
+                                                        <li key={module.id}>
+                                                            <a href={moduleCheckPath(courseId, module.id)}>
+                                                                {module.title}
+                                                            </a>
+                                                            {module.complete && ' · ' + text.moduleCredited}
+                                                        </li>
+                                                    ))}
+                                                </ul>
+                                            </>
+                                        )}
+                                        {!credit &&
+                                            (confirming === courseId ? (
+                                                <>
+                                                    <p>{text.confirmDescription}</p>
+                                                    <div className="direction-actions">
+                                                        <Button
+                                                            variant="primary"
+                                                            disabled={saving}
+                                                            onClick={() => void confirm(courseId, revision)}
+                                                        >
+                                                            {text.confirm}
+                                                        </Button>
+                                                        <Button
+                                                            disabled={saving}
+                                                            onClick={() => setConfirming(undefined)}
+                                                        >
+                                                            {text.cancel}
+                                                        </Button>
+                                                    </div>
+                                                    {saveFailed && <p role="alert">{text.saveFailed}</p>}
+                                                </>
+                                            ) : (
+                                                <Button
+                                                    onClick={() => {
+                                                        setSaveFailed(false);
+                                                        setConfirming(courseId);
+                                                    }}
+                                                >
+                                                    {text.selfCredit}
+                                                </Button>
+                                            ))}
+                                    </details>
+                                )}
+                        </div>
+                    </li>
+                );
+            })}
+        </ol>
     );
 }
 
@@ -138,19 +169,31 @@ export function CourseTracks({tracks, courses}: { tracks: TrackPreview[]; course
         <section className="catalog-tracks" aria-labelledby="course-tracks-title">
             <h2 id="course-tracks-title">{messages.courseCatalog.tracks}</h2>
             {progressFailed && <p role="status">{messages.course.progressError}</p>}
-            <div className="card-grid">
+            <div className="direction-grid">
                 {tracks.map(track => {
                     const lessonIds = new Set(track.lessonIds);
                     const completed = completedLessons
                         ? [...lessonIds].filter(id => completedLessons.has(id)).length
                         : undefined;
                     return (
-                        <article key={track.id} className="card" aria-labelledby={`track-${track.id}-title`}>
-                            <h3 id={`track-${track.id}-title`}>{track.title}</h3>
-                            {!progressFailed && completed !== undefined && (
-                                <p>{messages.courseCatalog.trackProgress(completed, lessonIds.size)}</p>
-                            )}
-                            {track.courses ? <DirectionCourses track={track}/> : <ol>
+                        <article key={track.id} className="card direction-card" aria-labelledby={`track-${track.id}-title`}>
+                            <header className="direction-head">
+                                <h3 id={`track-${track.id}-title`}>{track.title}</h3>
+                                {!progressFailed && completed !== undefined && (
+                                    <>
+                                        <progress
+                                            className="direction-bar"
+                                            aria-label={messages.courseCatalog.trackProgress(completed, lessonIds.size)}
+                                            max={Math.max(lessonIds.size, 1)}
+                                            value={completed}
+                                        />
+                                        <p className="direction-facts">
+                                            {messages.courseCatalog.trackProgress(completed, lessonIds.size)}
+                                        </p>
+                                    </>
+                                )}
+                            </header>
+                            {track.courses ? <DirectionCourses track={track}/> : <ol className="direction-status">
                                 {track.courseIds.map(id => {
                                     const course = coursesById.get(id);
                                     return course && <li key={id}><a href={'/learn/' + id}>{course.title}</a></li>;

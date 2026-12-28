@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-087",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Полночь по заказу",
+  "purpose": "Управляемое время превращает ночную проверку в мгновенную.",
+  "statement": "Отчёт отправляется один раз в день, не раньше 6 часов. Класс сам смотрит на настоящие часы. Передай ему `IClock` и допиши `FakeClock`, чтобы сценарий сработал.",
+  "starterCode": "int morning = 6;\nvar clock = new FakeClock();\nvar report = new Report();\n\nforeach (var (day, hour) in new[] { (1, 5), (1, morning), (1, 9), (2, 7) })\n{\n    clock.Day = day;\n    clock.Hour = hour;\n    Console.WriteLine($\"{day}/{hour}: {report.TrySend()}\");\n}\n\ninterface IClock\n{\n    int Day { get; }\n    int Hour { get; }\n}\n\nclass FakeClock\n{\n    public int Day { get; set; }\n    public int Hour { get; set; }\n}\n\nclass Report\n{\n    private int sentDay;\n\n    public bool TrySend()\n    {\n        if (DateTime.Now.Hour < 6 || sentDay == DateTime.Now.Day) return false;\n        sentDay = DateTime.Now.Day;\n        return true;\n    }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1/5: False\n1/6: True\n1/9: False\n2/7: True\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "morning = 6",
+          "to": "morning = 4"
+        }
+      ],
+      "expectedStdout": "1/5: False\n1/4: False\n1/9: True\n2/7: True\n"
+    }
+  ],
+  "hints": [
+    "`FakeClock` должен обещать то же, что `IClock`.",
+    "Сохрани часы в поле через конструктор и замени оба обращения к `DateTime.Now`."
+  ],
+  "solution": "int morning = 6;\nvar clock = new FakeClock();\nvar report = new Report(clock);\n\nforeach (var (day, hour) in new[] { (1, 5), (1, morning), (1, 9), (2, 7) })\n{\n    clock.Day = day;\n    clock.Hour = hour;\n    Console.WriteLine($\"{day}/{hour}: {report.TrySend()}\");\n}\n\ninterface IClock\n{\n    int Day { get; }\n    int Hour { get; }\n}\n\nclass FakeClock : IClock\n{\n    public int Day { get; set; }\n    public int Hour { get; set; }\n}\n\nclass Report\n{\n    private readonly IClock clock;\n    private int sentDay;\n\n    public Report(IClock clock) => this.clock = clock;\n\n    public bool TrySend()\n    {\n        if (clock.Hour < 6 || sentDay == clock.Day) return false;\n        sentDay = clock.Day;\n        return true;\n    }\n}\n",
+  "difficulty": "medium"
+}

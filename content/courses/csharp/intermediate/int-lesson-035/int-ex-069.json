@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-069",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Заявка станции",
+  "purpose": "Полный список ошибок экономит время человеку, который заполняет форму.",
+  "statement": "Допиши `Check`. Имя не короче 3 букв (`short name`), этаж от 1 до 9 (`bad floor`), почта содержит `@` (`bad mail`). Верни все найденные ошибки в этом порядке.",
+  "starterCode": "using System.Collections.Generic;\n\nvar forms = new[] { new Form(\"Mira\", 2, \"m@h\"), new Form(\"Al\", 12, \"none\"), new Form(\"Kai\", 0, \"k@h\") };\n\nforeach (Form form in forms)\n{\n    List<string> errors = Check(form);\n    Console.WriteLine(errors.Count == 0 ? \"accepted\" : string.Join(\"; \", errors));\n}\n\nstatic List<string> Check(Form form)\n{\n    var errors = new List<string>();\n    // Собери все ошибки\n    return errors;\n}\n\nrecord Form(string Name, int Floor, string Mail);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "accepted\nshort name; bad floor; bad mail\nbad floor\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"Mira\", 2, \"m@h\"",
+          "to": "\"Bo\", 9, \"bo\""
+        }
+      ],
+      "expectedStdout": "short name; bad mail\nshort name; bad floor; bad mail\nbad floor\n"
+    }
+  ],
+  "hints": [
+    "Проверки не зависят друг от друга: `else` не нужен.",
+    "Диапазон удобно записать образцом `is < 1 or > 9`."
+  ],
+  "solution": "using System.Collections.Generic;\n\nvar forms = new[] { new Form(\"Mira\", 2, \"m@h\"), new Form(\"Al\", 12, \"none\"), new Form(\"Kai\", 0, \"k@h\") };\n\nforeach (Form form in forms)\n{\n    List<string> errors = Check(form);\n    Console.WriteLine(errors.Count == 0 ? \"accepted\" : string.Join(\"; \", errors));\n}\n\nstatic List<string> Check(Form form)\n{\n    var errors = new List<string>();\n    if (form.Name.Length < 3) errors.Add(\"short name\");\n    if (form.Floor is < 1 or > 9) errors.Add(\"bad floor\");\n    if (!form.Mail.Contains('@')) errors.Add(\"bad mail\");\n    return errors;\n}\n\nrecord Form(string Name, int Floor, string Mail);\n",
+  "difficulty": "medium"
+}

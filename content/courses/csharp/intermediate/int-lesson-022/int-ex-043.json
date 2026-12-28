@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-043",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Наценка по заказу",
+  "purpose": "Настроенная функция избавляет от повторения одного и того же параметра.",
+  "statement": "Допиши `Discount`: он возвращает функцию, которая снижает цену на `percent` процентов.",
+  "starterCode": "int percent = 20;\nFunc<int, int> night = Discount(percent);\nFunc<int, int> friends = Discount(50);\n\nConsole.WriteLine(night(200));\nConsole.WriteLine(friends(200));\nConsole.WriteLine(friends(night(200)));\n\nstatic Func<int, int> Discount(int percent) => price => price;\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "160\n100\n80\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "percent = 20",
+          "to": "percent = 10"
+        }
+      ],
+      "expectedStdout": "180\n100\n90\n"
+    }
+  ],
+  "hints": [
+    "Внутренняя лямбда видит и `price`, и `percent`.",
+    "Скидка — это `price * percent / 100`."
+  ],
+  "solution": "int percent = 20;\nFunc<int, int> night = Discount(percent);\nFunc<int, int> friends = Discount(50);\n\nConsole.WriteLine(night(200));\nConsole.WriteLine(friends(200));\nConsole.WriteLine(friends(night(200)));\n\nstatic Func<int, int> Discount(int percent) => price => price - price * percent / 100;\n",
+  "difficulty": "easy"
+}

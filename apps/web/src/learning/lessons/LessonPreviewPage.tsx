@@ -14,6 +14,7 @@ import {CourseOutline} from './CourseOutline';
 import {LessonArticle} from './LessonArticle';
 import {LessonTableOfContents} from './LessonTableOfContents';
 import {exercisesStepId, getLessonSteps} from './lesson-steps';
+import {IntroductionOffer} from '../journey/IntroductionOffer';
 import {exercisePath, type LessonPreview} from '../content/preview-content';
 import {getVisibleLessonMarkdown} from './LessonBody';
 import {readStoryEnabled} from '../story/story-mode';
@@ -89,6 +90,7 @@ export function LessonPreviewPage({content}: {content: LessonPreview}) {
                 </Button>
             </div>
             {progressError && <p role="alert">{progressError}</p>}
+            {content.number === '1.1' && <IntroductionOffer courseId={content.course.id} />}
             <div className="lesson-aside">
                 {whole && <LessonTableOfContents markdown={markdown} />}
                 <CourseOutline courseId={content.course.id} lessonId={content.id} />

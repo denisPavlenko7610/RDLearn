@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-013",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Карточка без дежурного",
+  "purpose": "Цепочка из нескольких объектов рвётся там, где пропущено одно звено.",
+  "statement": "У станции может не быть дежурного, а у дежурного — телефона. Метод `PhoneOf` должен вернуть телефон или `no phone` и ни разу не упасть.",
+  "starterCode": "#nullable enable\nvar stations = new Station[]\n{\n    new Station(\"North\", new Person(\"Mira\", \"11-22\")),\n    new Station(\"South\", new Person(\"Ren\", null)),\n    new Station(\"Harbor\", null)\n};\n\nforeach (Station station in stations) Console.WriteLine($\"{station.Name}: {PhoneOf(station)}\");\n\nstatic string PhoneOf(Station station)\n{\n    return station.Operator!.Phone!;\n}\n\nrecord Person(string Name, string? Phone);\nrecord Station(string Name, Person? Operator);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "North: 11-22\nSouth: no phone\nHarbor: no phone\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"11-22\"",
+          "to": "null"
+        }
+      ],
+      "expectedStdout": "North: no phone\nSouth: no phone\nHarbor: no phone\n"
+    }
+  ],
+  "hints": [
+    "`!` здесь ничего не спасает. Чем его заменить?",
+    "`?.` остановит цепочку, `??` даст запасной ответ."
+  ],
+  "solution": "#nullable enable\nvar stations = new Station[]\n{\n    new Station(\"North\", new Person(\"Mira\", \"11-22\")),\n    new Station(\"South\", new Person(\"Ren\", null)),\n    new Station(\"Harbor\", null)\n};\n\nforeach (Station station in stations) Console.WriteLine($\"{station.Name}: {PhoneOf(station)}\");\n\nstatic string PhoneOf(Station station)\n{\n    return station.Operator?.Phone ?? \"no phone\";\n}\n\nrecord Person(string Name, string? Phone);\nrecord Station(string Name, Person? Operator);\n",
+  "difficulty": "easy"
+}

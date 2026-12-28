@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-075",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Общий отчёт",
+  "purpose": "Параллельный опрос ускоряет страницы, которые собирают данные из нескольких мест.",
+  "statement": "Запусти все чтения вместе, дождись их и выведи сумму и самую сильную станцию.",
+  "starterCode": "using System.Linq;\nusing System.Threading.Tasks;\n\nstring[] stations = { \"north\", \"harbor\", \"south\" };\n\nint[] charges = new int[stations.Length];\n\nConsole.WriteLine(charges.Sum(charge => charge));\nConsole.WriteLine(stations[Array.IndexOf(charges, charges.Max())]);\n\nstatic async Task<int> ReadAsync(string station) => await Task.FromResult(station.Length * station[0]);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1749\nharbor\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"north\", \"harbor\", \"south\"",
+          "to": "\"east\", \"lake\""
+        }
+      ],
+      "expectedStdout": "836\nlake\n"
+    }
+  ],
+  "hints": [
+    "`stations.Select(ReadAsync)` даёт набор задач.",
+    "`await Task.WhenAll(…)` превращает его в массив чисел."
+  ],
+  "solution": "using System.Linq;\nusing System.Threading.Tasks;\n\nstring[] stations = { \"north\", \"harbor\", \"south\" };\n\nint[] charges = await Task.WhenAll(stations.Select(ReadAsync));\n\nConsole.WriteLine(charges.Sum(charge => charge));\nConsole.WriteLine(stations[Array.IndexOf(charges, charges.Max())]);\n\nstatic async Task<int> ReadAsync(string station) => await Task.FromResult(station.Length * station[0]);\n",
+  "difficulty": "easy"
+}

@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-027",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Сводка для всех",
+  "purpose": "Правильный тип параметра избавляет от копирования списков.",
+  "statement": "Метод `Total` не принимает список курьеров. Поменяй тип его параметра, не трогая вызовы.",
+  "starterCode": "using System.Collections.Generic;\n\nvar couriers = new List<Courier> { new Courier(40), new Courier(25) };\nvar welders = new Welder[] { new Welder(90) };\n\nConsole.WriteLine(Total(couriers));\nConsole.WriteLine(Total(welders));\n\nstatic int Total(List<Robot> robots)\n{\n    int sum = 0;\n    foreach (Robot robot in robots) sum += robot.Charge;\n    return sum;\n}\n\nclass Robot\n{\n    public int Charge { get; }\n    public Robot(int charge) => Charge = charge;\n}\n\nclass Courier : Robot { public Courier(int charge) : base(charge) { } }\nclass Welder : Robot { public Welder(int charge) : base(charge) { } }\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "65\n90\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "new Courier(25)",
+          "to": "new Courier(5)"
+        }
+      ],
+      "expectedStdout": "45\n90\n"
+    }
+  ],
+  "hints": [
+    "Метод только читает элементы.",
+    "Какой интерфейс обещает только перебор?"
+  ],
+  "solution": "using System.Collections.Generic;\n\nvar couriers = new List<Courier> { new Courier(40), new Courier(25) };\nvar welders = new Welder[] { new Welder(90) };\n\nConsole.WriteLine(Total(couriers));\nConsole.WriteLine(Total(welders));\n\nstatic int Total(IEnumerable<Robot> robots)\n{\n    int sum = 0;\n    foreach (Robot robot in robots) sum += robot.Charge;\n    return sum;\n}\n\nclass Robot\n{\n    public int Charge { get; }\n    public Robot(int charge) => Charge = charge;\n}\n\nclass Courier : Robot { public Courier(int charge) : base(charge) { } }\nclass Welder : Robot { public Welder(int charge) : base(charge) { } }\n",
+  "difficulty": "easy"
+}

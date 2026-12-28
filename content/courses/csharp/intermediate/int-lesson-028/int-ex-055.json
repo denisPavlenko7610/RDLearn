@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-055",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Слабые места",
+  "purpose": "Отчёт «что и где ломается» строят в любой системе наблюдения.",
+  "statement": "Сгруппируй поломки по станции и детали. Покажи только те пары, что встретились не меньше `minimum` раз: сначала частые, при равенстве — по станции. Формат: `North door x2`.",
+  "starterCode": "using System.Linq;\n\nint minimum = 2;\nstring[] journal = { \"South pump\", \"North door\", \"South pump\", \"North lamp\", \"North door\", \"South pump\" };\n\nvar rows = journal;\n\nforeach (string row in rows) Console.WriteLine(row);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "South pump x3\nNorth door x2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "minimum = 2",
+          "to": "minimum = 3"
+        }
+      ],
+      "expectedStdout": "South pump x3\n"
+    }
+  ],
+  "hints": [
+    "Разбей строку на части и сгруппируй по кортежу из двух.",
+    "Условие по количеству ставят после `GroupBy`."
+  ],
+  "solution": "using System.Linq;\n\nint minimum = 2;\nstring[] journal = { \"South pump\", \"North door\", \"South pump\", \"North lamp\", \"North door\", \"South pump\" };\n\nvar rows = journal\n    .Select(line => line.Split(' '))\n    .GroupBy(parts => (Station: parts[0], Part: parts[1]))\n    .Where(group => group.Count() >= minimum)\n    .OrderByDescending(group => group.Count())\n    .ThenBy(group => group.Key.Station)\n    .Select(group => $\"{group.Key.Station} {group.Key.Part} x{group.Count()}\");\n\nforeach (string row in rows) Console.WriteLine(row);\n",
+  "difficulty": "medium"
+}

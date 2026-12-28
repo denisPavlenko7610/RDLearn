@@ -1,6 +1,6 @@
 # Источники фактов в репликах героев
 
-Сверено 25.12.2026, задача CF-2408. Факты звучат в [ru-companions.ts](../apps/web/src/locales/ru-companions.ts), правила — в [истории](07_STORY.md#разговоры-рядом-с-учеником). Новый факт добавляется в реплики только вместе со строкой здесь.
+Сверено 25.12.2026 (CF-2408) и 28.12.2026 (CF-2407). Факты звучат в [ru-companions.ts](../apps/web/src/locales/ru-companions.ts), правила — в [истории](07_STORY.md#разговоры-рядом-с-учеником). Новый факт добавляется в реплики только вместе со строкой здесь.
 
 Личные истории героев вымышлены и в таблицу не входят. Большинство ссылок ведёт в английскую Википедию: это обзорный, а не первичный источник.
 
@@ -44,3 +44,33 @@
 | Аравинд | GooBall и Unity | [en.wikipedia.org](https://en.wikipedia.org/wiki/GooBall) | — |
 | Аравинд | Первый «Тетрис» | [tetris.wiki](https://tetris.wiki/Tetris_%28Electronika_60%29) | о скобках источники расходятся |
 | Аравинд | Крипер из модели свиньи | [en.wikipedia.org](https://en.wikipedia.org/wiki/Creeper_%28Minecraft%29) | — |
+| Мира | Часы GPS уходят на 38 микросекунд в сутки | [en.wikipedia.org](https://en.wikipedia.org/wiki/Global_Positioning_System) | — |
+| Мира | Пластинка «Вояджера»: приветствия на 55 языках | [en.wikipedia.org](https://en.wikipedia.org/wiki/Voyager_Golden_Record) | — |
+| Мира | Маргарет Гамильтон и «программная инженерия» | [en.wikipedia.org](https://en.wikipedia.org/wiki/Margaret_Hamilton_%28software_engineer%29) | — |
+| Мира | Диск IBM 350, 1956: 5 миллионов символов, около тонны | [en.wikipedia.org](https://en.wikipedia.org/wiki/IBM_350) | — |
+| Рен | Часы Гаррисона: 5 секунд за 81 день | [en.wikipedia.org](https://en.wikipedia.org/wiki/John_Harrison) | — |
+| Рен | Пенни на маятнике Биг-Бена, 0,4 секунды в сутки | [en.wikipedia.org](https://en.wikipedia.org/wiki/Big_Ben) | — |
+| Рен | Лифт Отиса, показ 1854 года | [en.wikipedia.org](https://en.wikipedia.org/wiki/Elisha_Otis) | — |
+| Рен | «Индженьюити»: 5 полётов по плану, 72 на деле | [en.wikipedia.org](https://en.wikipedia.org/wiki/Ingenuity_%28helicopter%29) | — |
+| Рен | Звук бластера: молоток и растяжка радиомачты | [en.wikipedia.org](https://en.wikipedia.org/wiki/Ben_Burtt) | — |
+| Иона | Манускрипт Войнича, начало XV века | [en.wikipedia.org](https://en.wikipedia.org/wiki/Voynich_manuscript) | — |
+| Иона | Приглашение Клавдии Северы из Виндоланды | [en.wikipedia.org](https://en.wikipedia.org/wiki/Vindolanda_tablets) | — |
+| Иона | Слово «пурпур» в свитке из Геркуланума, 2023 | [en.wikipedia.org](https://en.wikipedia.org/wiki/Vesuvius_Challenge) | — |
+| Иона | Запись пения 1860 года услышали в 2008-м | [en.wikipedia.org](https://en.wikipedia.org/wiki/Phonautograph) | — |
+| Иона | Луи Брайль и «ночное письмо» | [en.wikipedia.org](https://en.wikipedia.org/wiki/Braille) | — |
+| Сэм | Аппер и хранение еды в бутылках до Пастера | [en.wikipedia.org](https://en.wikipedia.org/wiki/Nicolas_Appert) | — |
+| Сэм | Тортильи на орбите не крошатся | [en.wikipedia.org](https://en.wikipedia.org/wiki/Space_food) | — |
+| Сэм | Келлер и блюдо для «Рататуя» | [en.wikipedia.org](https://en.wikipedia.org/wiki/Ratatouille_%28film%29) | — |
+| Сэм | Джон Гленн и пюре из тюбика, 1962 | [en.wikipedia.org](https://en.wikipedia.org/wiki/Space_food) | — |
+| Кай | SOS в 1906 году не был сокращением | [en.wikipedia.org](https://en.wikipedia.org/wiki/SOS) | — |
+| Кай | Mayday придумал Фредерик Мокфорд | [en.wikipedia.org](https://en.wikipedia.org/wiki/Mayday) | — |
+| Кай | Шахматы «Союза-9» с Землёй, ничья | [en.wikipedia.org](https://en.wikipedia.org/wiki/Soyuz_9) | — |
+| Кай | Переходник для фильтров «Аполлона-13» | [en.wikipedia.org](https://en.wikipedia.org/wiki/Apollo_13) | — |
+| Кай | Переполнение счётчика недель GPS, 1999 и 2019 | [en.wikipedia.org](https://en.wikipedia.org/wiki/GPS_week_number_rollover) | — |
+| Аравинд | Усы Марио из-за слабой графики | [en.wikipedia.org](https://en.wikipedia.org/wiki/Mario) | — |
+| Аравинд | «Теннис для двоих», 1958, очередь посетителей | [en.wikipedia.org](https://en.wikipedia.org/wiki/Tennis_for_Two) | — |
+| Аравинд | Игра «Жизнь» Конвея | [en.wikipedia.org](https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life) | — |
+| Аравинд | Boids Крейга Рейнольдса, 1986 | [en.wikipedia.org](https://en.wikipedia.org/wiki/Boids) | — |
+| Аравинд | «История игрушек», 1995: первый полностью компьютерный полный метр | [en.wikipedia.org](https://en.wikipedia.org/wiki/Toy_Story) | — |
+| Мира | «Восход Земли», Андерс, «Аполлон-8», 24.12.1968 | [en.wikipedia.org](https://en.wikipedia.org/wiki/Earthrise) | — |
+| Сэм | Шоколадка Перси Спенсера и попкорн | [en.wikipedia.org](https://en.wikipedia.org/wiki/Percy_Spencer) | шоколадка названа легендой |

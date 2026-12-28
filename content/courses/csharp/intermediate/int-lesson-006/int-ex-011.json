@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-011",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Исправный или молчит",
+  "purpose": "Ложная тревога и пропущенная тревога часто живут в одном неверном отрицании.",
+  "statement": "Датчик исправен, если прислал давление и оно не выше 100. Сейчас молчащий датчик тоже считается исправным. Исправь условие.",
+  "starterCode": "int?[] pressures = { 80, null, 130 };\n\nforeach (int? pressure in pressures)\n{\n    bool ok = !(pressure > 100);\n    Console.WriteLine(ok ? \"ok\" : \"check\");\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "ok\ncheck\ncheck\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ 80, null, 130 }",
+          "to": "{ null, 100, 101 }"
+        }
+      ],
+      "expectedStdout": "check\nok\ncheck\n"
+    }
+  ],
+  "hints": [
+    "Чему равно `null > 100`? А что с ним делает отрицание?",
+    "Сравнение без отрицания ложно для пустоты."
+  ],
+  "solution": "int?[] pressures = { 80, null, 130 };\n\nforeach (int? pressure in pressures)\n{\n    bool ok = pressure <= 100;\n    Console.WriteLine(ok ? \"ok\" : \"check\");\n}\n",
+  "difficulty": "easy"
+}

@@ -41,7 +41,8 @@ test('every character has own stories and reactions to every result', () => {
     const texts = [];
     for (const name of companionNames) {
         const {chatter, reactions} = crew[name];
-        assert.ok(chatter.length >= 10, name);
+        const stories = ['mira', 'ren', 'iona', 'sam', 'kai', 'aravind'].includes(name) ? 20 : 10;
+        assert.ok(chatter.length >= stories, name);
         assert.deepEqual(Object.keys(reactions).sort(), [...events].sort());
         for (const event of events) assert.ok(reactions[event].length >= 2, `${name} ${event}`);
         texts.push(...chatter.map(line => line.text), ...Object.values(reactions).flat());

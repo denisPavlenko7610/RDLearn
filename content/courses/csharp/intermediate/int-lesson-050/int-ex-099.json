@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-099",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Проект 1: опрос без паники",
+  "purpose": "Один недоступный сервер не должен останавливать весь отчёт.",
+  "statement": "Допиши `PollAsync`: опроси все станции вместе. Если станция бросила `TimeoutException`, её показание — `null` вместо заряда. Порядок станций сохраняется.",
+  "starterCode": "using System.Collections.Generic;\nusing System.Linq;\nusing System.Threading.Tasks;\n\nstring silent = \"South\";\nIStation[] stations = new[] { \"North\", \"South\", \"Harbor\" }\n    .Select(name => (IStation)new FakeStation(name, name == silent))\n    .ToArray();\n\nforeach (Reading reading in await new Center(stations).PollAsync())\n    Console.WriteLine($\"{reading.Station}: {(reading.Charge is int charge ? $\"{charge}\" : \"silent\")}\");\n\nrecord Reading(string Station, int? Charge);\n\ninterface IStation\n{\n    string Name { get; }\n    Task<int> ReadAsync();\n}\n\nclass FakeStation : IStation\n{\n    private readonly bool broken;\n    public string Name { get; }\n    public FakeStation(string name, bool broken)\n    {\n        Name = name;\n        this.broken = broken;\n    }\n\n    public async Task<int> ReadAsync()\n    {\n        await Task.CompletedTask;\n        if (broken) throw new TimeoutException();\n        return Name.Length * 10;\n    }\n}\n\nclass Center\n{\n    private readonly IReadOnlyList<IStation> stations;\n    public Center(IReadOnlyList<IStation> stations) => this.stations = stations;\n\n    public Task<Reading[]> PollAsync() => Task.FromResult(new Reading[0]);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "North: 50\nSouth: silent\nHarbor: 60\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "silent = \"South\"",
+          "to": "silent = \"Harbor\""
+        }
+      ],
+      "expectedStdout": "North: 50\nSouth: 50\nHarbor: silent\n"
+    }
+  ],
+  "hints": [
+    "Напиши отдельный метод чтения одной станции и лови исключение в нём.",
+    "Не забудь `await` внутри `try`: без него исключение не попадёт в `catch`.",
+    "`Task.WhenAll(stations.Select(ReadAsync))` сохранит порядок."
+  ],
+  "solution": "using System.Collections.Generic;\nusing System.Linq;\nusing System.Threading.Tasks;\n\nstring silent = \"South\";\nIStation[] stations = new[] { \"North\", \"South\", \"Harbor\" }\n    .Select(name => (IStation)new FakeStation(name, name == silent))\n    .ToArray();\n\nforeach (Reading reading in await new Center(stations).PollAsync())\n    Console.WriteLine($\"{reading.Station}: {(reading.Charge is int charge ? $\"{charge}\" : \"silent\")}\");\n\nrecord Reading(string Station, int? Charge);\n\ninterface IStation\n{\n    string Name { get; }\n    Task<int> ReadAsync();\n}\n\nclass FakeStation : IStation\n{\n    private readonly bool broken;\n    public string Name { get; }\n    public FakeStation(string name, bool broken)\n    {\n        Name = name;\n        this.broken = broken;\n    }\n\n    public async Task<int> ReadAsync()\n    {\n        await Task.CompletedTask;\n        if (broken) throw new TimeoutException();\n        return Name.Length * 10;\n    }\n}\n\nclass Center\n{\n    private readonly IReadOnlyList<IStation> stations;\n    public Center(IReadOnlyList<IStation> stations) => this.stations = stations;\n\n    public Task<Reading[]> PollAsync() => Task.WhenAll(stations.Select(ReadAsync));\n\n    private static async Task<Reading> ReadAsync(IStation station)\n    {\n        try\n        {\n            return new Reading(station.Name, await station.ReadAsync());\n        }\n        catch (TimeoutException)\n        {\n            return new Reading(station.Name, null);\n        }\n    }\n}\n",
+  "difficulty": "medium"
+}

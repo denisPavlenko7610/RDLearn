@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-082",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Проверить исключение",
+  "purpose": "Отказ — тоже поведение, и его тоже проверяют.",
+  "statement": "Напиши `Throws<T>`: он выполняет `action` и печатает `PASS`, если брошено исключение типа `T`; `FAIL: no exception`, если ничего не случилось; `FAIL: ` и имя типа, если исключение другое.",
+  "starterCode": "string text = \"x\";\n\nThrows<FormatException>(() => int.Parse(text));\nThrows<FormatException>(() => int.Parse(\"5\"));\nThrows<ArgumentNullException>(() => throw new InvalidOperationException());\n\nstatic void Throws<T>(Action action) where T : Exception\n{\n    action();\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "PASS\nFAIL: no exception\nFAIL: InvalidOperationException\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "text = \"x\"",
+          "to": "text = \"7\""
+        }
+      ],
+      "expectedStdout": "FAIL: no exception\nFAIL: no exception\nFAIL: InvalidOperationException\n"
+    }
+  ],
+  "hints": [
+    "`catch (T)` разрешён, потому что `T` ограничен типом `Exception`.",
+    "Сначала точный блок, потом общий.",
+    "Строка сразу после `action()` выполнится, только если исключения не было."
+  ],
+  "solution": "string text = \"x\";\n\nThrows<FormatException>(() => int.Parse(text));\nThrows<FormatException>(() => int.Parse(\"5\"));\nThrows<ArgumentNullException>(() => throw new InvalidOperationException());\n\nstatic void Throws<T>(Action action) where T : Exception\n{\n    try\n    {\n        action();\n        Console.WriteLine(\"FAIL: no exception\");\n    }\n    catch (T)\n    {\n        Console.WriteLine(\"PASS\");\n    }\n    catch (Exception error)\n    {\n        Console.WriteLine($\"FAIL: {error.GetType().Name}\");\n    }\n}\n",
+  "difficulty": "medium"
+}

@@ -51,7 +51,7 @@ try {
     const projectFile = path.join(projectDirectory, 'solution.csproj');
     const sourceFile = path.join(projectDirectory, 'Program.cs');
     await mkdir(projectDirectory, { recursive: true });
-    await writeFile(projectFile, '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><InvariantGlobalization>true</InvariantGlobalization><ImplicitUsings>disable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup></Project>', 'utf8');
+    await writeFile(projectFile, '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><InvariantGlobalization>true</InvariantGlobalization><WarningLevel>0</WarningLevel><ImplicitUsings>disable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup></Project>', 'utf8');
     await writeFile(sourceFile, `using System;\n${source}\n`, 'utf8');
     const result = await runDotnet(projectFile);
     const normalizeNewlines = (value) => value.replace(/\r\n/g, '\n');
@@ -60,8 +60,9 @@ try {
   }
 
   const results = [];
-  for (let offset = 0; offset < cases.length; offset += 4) {
-    results.push(...await Promise.all(cases.slice(offset, offset + 4).map(verify)));
+  const batchSize = Math.max(4, Math.floor(os.availableParallelism() / 2));
+  for (let offset = 0; offset < cases.length; offset += batchSize) {
+    results.push(...await Promise.all(cases.slice(offset, offset + batchSize).map(verify)));
   }
   for (const { id, passed, expected, result } of results) {
     if (passed) console.log(`PASS ${id}`);

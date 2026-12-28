@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { openHomeAfterIntroduction } from "./introduction";
 
 async function tabTo(page: Page, target: Locator) {
   await target.waitFor({ state: "visible" });
@@ -274,7 +275,7 @@ test("runner startup failure offers a retry that restores the runtime", async ({
 test("runner ignores parent messages carrying a third-party origin", async ({
   page,
 }) => {
-  await page.goto("/");
+  await openHomeAfterIntroduction(page);
   const runnerUrl = "http://127.0.0.1:5174/";
   const runnerNavigation = page.waitForEvent(
     "framenavigated",
@@ -642,7 +643,7 @@ test("guests are offered to sign in, may refuse, and never download Firebase", a
   await expect(page.getByRole("button", { name: "Войти", exact: true })).toBeVisible();
   await expect(panel).toBeHidden();
 
-  await page.goto("/");
+  await openHomeAfterIntroduction(page);
   await expect(
     panel.getByRole("button", { name: "Войти через Google" }),
   ).toBeVisible();
@@ -789,7 +790,10 @@ test("learned blocks open after their lesson and are inserted as one undo step",
   await expect(page.locator(".stdout")).toHaveText("3", { timeout: 180_000 });
 });
 
-test("home shows one main button on the first screen and leads to the next step", async ({ page }) => {
+test("a new visitor gets the introduction, then home shows one main button", async ({ page }) => {
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/start$/);
+  await openHomeAfterIntroduction(page);
   for (const viewport of [{ width: 360, height: 740 }, { width: 1440, height: 900 }]) {
     await page.setViewportSize(viewport);
     await page.goto("/");
@@ -803,8 +807,6 @@ test("home shows one main button on the first screen and leads to the next step"
 
   await page.locator("main .button-primary").focus();
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/\/start$/);
-  await page.getByRole("button", { name: "Пропустить" }).click();
   await expect(page.getByRole("heading", { name: "Вывод в консоль: Console.WriteLine", exact: true })).toBeVisible();
   await page.goto("/");
   await expect(page.locator("main .button-primary")).toHaveText("Продолжить");
@@ -834,7 +836,7 @@ test("introduction waits for the preloaded runner before enabling Run", async ({
 
 test("introduction runs the first program by mouse and is not shown twice", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: "Начать" }).click();
+  await expect(page).toHaveURL(/\/start$/);
   await expect(page.getByRole("navigation")).toHaveCount(0);
 
   const next = page.getByRole("button", { name: "Дальше", exact: true });
@@ -921,7 +923,7 @@ test("a week away brings a welcome with the last lesson and no day count", async
 });
 
 test("a review returns the next day, takes five questions at most and can be skipped", async ({ page }) => {
-  await page.goto("/");
+  await openHomeAfterIntroduction(page);
   await expect(page.locator("main .button-primary")).toHaveText("Начать");
   await page.goto("/review");
   await expect(page.getByRole("heading", { name: "Сейчас вспоминать нечего" })).toBeVisible();

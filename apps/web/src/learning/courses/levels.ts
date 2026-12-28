@@ -24,7 +24,7 @@ export interface LadderView {
 }
 
 /** A level is passed when every lesson is done or its module is confirmed by the check. */
-function isPassed(course: CoursePackage, progress: NextStepProgress): boolean {
+export function isPassed(course: CoursePackage, progress: NextStepProgress): boolean {
     const index = indexProgress(progress);
     const known = findKnownModules(progress.checks ?? [], progress.exercises);
     const ready = course.modules.filter(module => module.lessons.length > 0);

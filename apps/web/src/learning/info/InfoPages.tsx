@@ -13,13 +13,16 @@ interface InfoPageProps {
     title: string;
     description: string;
     sections: readonly InfoSection[];
+    /** Shown right under the description, above the sections. */
+    lead?: ReactNode;
     children?: ReactNode;
 }
 
-function InfoPage({title, description, sections, children}: InfoPageProps) {
+function InfoPage({title, description, sections, lead, children}: InfoPageProps) {
     return (
         <Page crumbs={[{label: title}]} className="info-page">
             <PageHeader title={title} description={description} />
+            {lead}
             <InfoSections sections={sections} />
             {children}
         </Page>
@@ -54,12 +57,16 @@ export function PrivacyPage() {
 
 export function SupportPage() {
     return (
-        <InfoPage {...messages.support}>
-            <p>
-                <a href={supportUrl} rel="noreferrer" onClick={() => trackEvent({name: 'support_click'})}>
-                    {messages.support.link}
-                </a>
-            </p>
+        <InfoPage
+            {...messages.support}
+            lead={
+                <p>
+                    <a href={supportUrl} rel="noreferrer" onClick={() => trackEvent({name: 'support_click'})}>
+                        {messages.support.link}
+                    </a>
+                </p>
+            }
+        >
             <p>
                 <a href={issuesUrl} rel="noreferrer">
                     {messages.support.report}

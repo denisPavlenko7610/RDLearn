@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-095",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Сменный тариф",
+  "purpose": "Стратегия убирает `switch`, который растёт с каждым новым правилом.",
+  "statement": "Вынеси расчёт цены из `Trip` в части с договором `IPrice`: `PerKilometer` (3 за километр), `Fixed` (всегда 25) и `Night`, который оборачивает другой тариф и удваивает его.",
+  "starterCode": "int distance = 10;\n\nConsole.WriteLine(new Trip(distance, \"km\").Price());\nConsole.WriteLine(new Trip(distance, \"fixed\").Price());\nConsole.WriteLine(new Trip(distance, \"night\").Price());\n\nclass Trip\n{\n    private readonly int distance;\n    private readonly string kind;\n    public Trip(int distance, string kind) { this.distance = distance; this.kind = kind; }\n    public int Price() => kind == \"km\" ? distance * 3 : 25;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "30\n25\n60\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "distance = 10",
+          "to": "distance = 4"
+        }
+      ],
+      "expectedStdout": "12\n25\n24\n"
+    }
+  ],
+  "hints": [
+    "Третья строка вывода — ночной тариф поверх покилометрового.",
+    "Договор: `interface IPrice { int For(int distance); }`.",
+    "`Night` получает другой `IPrice` в конструкторе."
+  ],
+  "solution": "int distance = 10;\n\nConsole.WriteLine(new Trip(distance, new PerKilometer()).Price());\nConsole.WriteLine(new Trip(distance, new Fixed()).Price());\nConsole.WriteLine(new Trip(distance, new Night(new PerKilometer())).Price());\n\ninterface IPrice { int For(int distance); }\n\nclass PerKilometer : IPrice { public int For(int distance) => distance * 3; }\nclass Fixed : IPrice { public int For(int distance) => 25; }\n\nclass Night : IPrice\n{\n    private readonly IPrice inner;\n    public Night(IPrice inner) => this.inner = inner;\n    public int For(int distance) => inner.For(distance) * 2;\n}\n\nclass Trip\n{\n    private readonly int distance;\n    private readonly IPrice price;\n    public Trip(int distance, IPrice price) { this.distance = distance; this.price = price; }\n    public int Price() => price.For(distance);\n}\n",
+  "difficulty": "medium"
+}

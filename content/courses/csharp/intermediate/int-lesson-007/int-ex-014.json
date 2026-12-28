@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-014",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Проверка на входе",
+  "purpose": "Чем раньше остановлена ошибка, тем ближе она к причине.",
+  "statement": "Конструктор `Channel` должен бросать `ArgumentNullException` с именем параметра, если нет `name` или `code`. Обработка готова.",
+  "starterCode": "#nullable enable\nstring?[][] rows = { new[] { \"north\", \"N1\" }, new[] { null, \"N2\" }, new[] { \"harbor\", null } };\n\nforeach (string?[] row in rows)\n{\n    try\n    {\n        var channel = new Channel(row[0]!, row[1]!);\n        Console.WriteLine($\"{channel.Name} {channel.Code}\");\n    }\n    catch (ArgumentNullException error)\n    {\n        Console.WriteLine($\"missing {error.ParamName}\");\n    }\n}\n\nclass Channel\n{\n    public string Name { get; }\n    public string Code { get; }\n\n    public Channel(string name, string code)\n    {\n        Name = name;\n        Code = code;\n    }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "north N1\nmissing name\nmissing code\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"N1\"",
+          "to": "null"
+        }
+      ],
+      "expectedStdout": "missing code\nmissing name\nmissing code\n"
+    }
+  ],
+  "hints": [
+    "Проверка нужна в конструкторе, до того как значение сохранено.",
+    "`Name = name ?? throw new ArgumentNullException(nameof(name));`"
+  ],
+  "solution": "#nullable enable\nstring?[][] rows = { new[] { \"north\", \"N1\" }, new[] { null, \"N2\" }, new[] { \"harbor\", null } };\n\nforeach (string?[] row in rows)\n{\n    try\n    {\n        var channel = new Channel(row[0]!, row[1]!);\n        Console.WriteLine($\"{channel.Name} {channel.Code}\");\n    }\n    catch (ArgumentNullException error)\n    {\n        Console.WriteLine($\"missing {error.ParamName}\");\n    }\n}\n\nclass Channel\n{\n    public string Name { get; }\n    public string Code { get; }\n\n    public Channel(string name, string code)\n    {\n        Name = name ?? throw new ArgumentNullException(nameof(name));\n        Code = code ?? throw new ArgumentNullException(nameof(code));\n    }\n}\n",
+  "difficulty": "medium"
+}

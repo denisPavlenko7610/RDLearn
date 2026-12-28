@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-025",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Самый маленький",
+  "purpose": "Один метод поиска минимума работает для чисел, строк и дат.",
+  "statement": "Метод `Min` должен работать с любым типом, который умеет сравнивать себя. Добавь ограничение и исправь сравнение.",
+  "starterCode": "int[] charges = { 40, 15, 90 };\nstring[] names = { \"ren\", \"iona\", \"mira\" };\n\nConsole.WriteLine(Min(charges));\nConsole.WriteLine(Min(names));\n\nstatic T Min<T>(T[] items)\n{\n    T best = items[0];\n    foreach (T item in items)\n    {\n        if (item < best) best = item;\n    }\n    return best;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "15\niona\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ 40, 15, 90 }",
+          "to": "{ 7, 8, -2 }"
+        }
+      ],
+      "expectedStdout": "-2\niona\n"
+    }
+  ],
+  "hints": [
+    "`<` доступен не каждому типу. Какой метод обещает `IComparable<T>`?",
+    "«Меньше» — это `item.CompareTo(best) < 0`."
+  ],
+  "solution": "int[] charges = { 40, 15, 90 };\nstring[] names = { \"ren\", \"iona\", \"mira\" };\n\nConsole.WriteLine(Min(charges));\nConsole.WriteLine(Min(names));\n\nstatic T Min<T>(T[] items) where T : IComparable<T>\n{\n    T best = items[0];\n    foreach (T item in items)\n    {\n        if (item.CompareTo(best) < 0) best = item;\n    }\n    return best;\n}\n",
+  "difficulty": "easy"
+}

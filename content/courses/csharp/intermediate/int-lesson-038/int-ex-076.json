@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-076",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Ответ или запасной",
+  "purpose": "Так ограничивают ожидание: ответ сервера соревнуется с таймером.",
+  "statement": "Допиши `OrDefaultAsync`: если `work` завершился раньше `timeout`, верни его значение, иначе `fallback`.",
+  "starterCode": "using System.Threading.Tasks;\n\nstring answer = \"all clear\";\n\nvar fast = new TaskCompletionSource<string>();\nvar timer1 = new TaskCompletionSource();\nTask<string> first = OrDefaultAsync(fast.Task, timer1.Task, \"no answer\");\nfast.SetResult(answer);\ntimer1.SetResult();\nConsole.WriteLine(await first);\n\nvar slow = new TaskCompletionSource<string>();\nvar timer2 = new TaskCompletionSource();\nTask<string> second = OrDefaultAsync(slow.Task, timer2.Task, \"no answer\");\ntimer2.SetResult();\nslow.SetResult(answer);\nConsole.WriteLine(await second);\n\nstatic async Task<string> OrDefaultAsync(Task<string> work, Task timeout, string fallback)\n{\n    return await work;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "all clear\nno answer\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "answer = \"all clear\"",
+          "to": "answer = \"storm\""
+        }
+      ],
+      "expectedStdout": "storm\nno answer\n"
+    }
+  ],
+  "hints": [
+    "`Task.WhenAny` вернёт ту задачу, что закончилась первой.",
+    "Сравни её с `work`."
+  ],
+  "solution": "using System.Threading.Tasks;\n\nstring answer = \"all clear\";\n\nvar fast = new TaskCompletionSource<string>();\nvar timer1 = new TaskCompletionSource();\nTask<string> first = OrDefaultAsync(fast.Task, timer1.Task, \"no answer\");\nfast.SetResult(answer);\ntimer1.SetResult();\nConsole.WriteLine(await first);\n\nvar slow = new TaskCompletionSource<string>();\nvar timer2 = new TaskCompletionSource();\nTask<string> second = OrDefaultAsync(slow.Task, timer2.Task, \"no answer\");\ntimer2.SetResult();\nslow.SetResult(answer);\nConsole.WriteLine(await second);\n\nstatic async Task<string> OrDefaultAsync(Task<string> work, Task timeout, string fallback)\n{\n    Task winner = await Task.WhenAny(work, timeout);\n    return winner == work ? await work : fallback;\n}\n",
+  "difficulty": "medium"
+}

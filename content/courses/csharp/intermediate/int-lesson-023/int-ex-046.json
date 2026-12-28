@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-046",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Не чаще трёх раз",
+  "purpose": "Ограничитель вызовов защищает от лишних запросов и двойных нажатий.",
+  "statement": "Допиши `Limit`: он возвращает действие, которое вызывает `action` не больше `max` раз, а потом выводит `limit reached`. У каждого действия свой счёт.",
+  "starterCode": "int max = 2;\nAction ping = Limit(() => Console.WriteLine(\"ping\"), max);\nAction pong = Limit(() => Console.WriteLine(\"pong\"), 1);\n\nping();\npong();\nping();\nping();\npong();\n\nstatic Action Limit(Action action, int max)\n{\n    return action;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "ping\npong\nping\nlimit reached\nlimit reached\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "max = 2",
+          "to": "max = 1"
+        }
+      ],
+      "expectedStdout": "ping\npong\nlimit reached\nlimit reached\nlimit reached\n"
+    }
+  ],
+  "hints": [
+    "Где объявить счётчик, чтобы он пережил один вызов и был отдельным у каждого действия?",
+    "Счётчик живёт в `Limit`, а меняет его возвращённая лямбда."
+  ],
+  "solution": "int max = 2;\nAction ping = Limit(() => Console.WriteLine(\"ping\"), max);\nAction pong = Limit(() => Console.WriteLine(\"pong\"), 1);\n\nping();\npong();\nping();\nping();\npong();\n\nstatic Action Limit(Action action, int max)\n{\n    int used = 0;\n    return () =>\n    {\n        if (used == max)\n        {\n            Console.WriteLine(\"limit reached\");\n            return;\n        }\n        used++;\n        action();\n    };\n}\n",
+  "difficulty": "medium"
+}

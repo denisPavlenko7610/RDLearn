@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-020",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Заказ без ошибок",
+  "purpose": "Тип, который нельзя создать неверным, избавляет от проверок во всём остальном коде.",
+  "statement": "Количество в заказе должно быть от 1 до 10. Добавь в запись проверку: иначе `ArgumentOutOfRangeException`.",
+  "starterCode": "int[] amounts = { 3, 0, 11 };\n\nforeach (int amount in amounts)\n{\n    try\n    {\n        Console.WriteLine(new Order(\"lamp\", amount));\n    }\n    catch (ArgumentOutOfRangeException)\n    {\n        Console.WriteLine($\"bad amount {amount}\");\n    }\n}\n\nrecord Order(string Item, int Amount);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Order { Item = lamp, Amount = 3 }\nbad amount 0\nbad amount 11\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ 3, 0, 11 }",
+          "to": "{ 1, 10, -5 }"
+        }
+      ],
+      "expectedStdout": "Order { Item = lamp, Amount = 1 }\nOrder { Item = lamp, Amount = 10 }\nbad amount -5\n"
+    }
+  ],
+  "hints": [
+    "Свойство `Amount` можно объявить в теле записи заново.",
+    "Начальное значение: само число, если оно подходит, иначе `throw`."
+  ],
+  "solution": "int[] amounts = { 3, 0, 11 };\n\nforeach (int amount in amounts)\n{\n    try\n    {\n        Console.WriteLine(new Order(\"lamp\", amount));\n    }\n    catch (ArgumentOutOfRangeException)\n    {\n        Console.WriteLine($\"bad amount {amount}\");\n    }\n}\n\nrecord Order(string Item, int Amount)\n{\n    public int Amount { get; init; } = Amount is >= 1 and <= 10\n        ? Amount\n        : throw new ArgumentOutOfRangeException(nameof(Amount));\n}\n",
+  "difficulty": "medium"
+}

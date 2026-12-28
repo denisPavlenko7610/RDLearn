@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-092",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Два отчёта из одного расчёта",
+  "purpose": "Когда расчёт отделён, новый формат не требует его копировать.",
+  "statement": "Раздели класс `Station`: разбор строки, сумма и вывод отдельно. После этого напечатай расход двумя способами: `text` → `lamp=5, pump=30`, `short` → `2 items, 35`.",
+  "starterCode": "using System.Collections.Generic;\nusing System.Linq;\n\nstring journal = \"lamp:5 pump:30\";\n\nStation.Print(journal);\n\nstatic class Station\n{\n    public static void Print(string journal)\n    {\n        foreach (string part in journal.Split(' ')) Console.Write(part.Replace(':', '=') + \", \");\n        Console.WriteLine();\n    }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "lamp=5, pump=30\n2 items, 35\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "lamp:5",
+          "to": "door:7 lamp:5"
+        }
+      ],
+      "expectedStdout": "door=7, lamp=5, pump=30\n3 items, 42\n"
+    }
+  ],
+  "hints": [
+    "Начни с записи `Usage(string Name, int Energy)`: это общий язык трёх частей.",
+    "Разбор возвращает `List<Usage>`, оба отчёта его принимают.",
+    "`string.Join` не оставит лишней запятой в конце."
+  ],
+  "solution": "using System.Collections.Generic;\nusing System.Linq;\n\nstring journal = \"lamp:5 pump:30\";\n\nList<Usage> usage = Journal.Parse(journal);\nConsole.WriteLine(Reports.Text(usage));\nConsole.WriteLine(Reports.Short(usage));\n\nrecord Usage(string Name, int Energy);\n\nstatic class Journal\n{\n    public static List<Usage> Parse(string text) => text\n        .Split(' ')\n        .Select(part => part.Split(':'))\n        .Select(pair => new Usage(pair[0], int.Parse(pair[1])))\n        .ToList();\n}\n\nstatic class Reports\n{\n    public static string Text(List<Usage> usage) =>\n        string.Join(\", \", usage.Select(item => $\"{item.Name}={item.Energy}\"));\n\n    public static string Short(List<Usage> usage) =>\n        $\"{usage.Count} items, {usage.Sum(item => item.Energy)}\";\n}\n",
+  "difficulty": "medium"
+}

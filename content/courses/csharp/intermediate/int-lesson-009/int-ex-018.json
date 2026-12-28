@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-018",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Цена доставки",
+  "purpose": "Порядок строк в таблице правил — самая частая причина неверной цены.",
+  "statement": "Правила: груз тяжелее расстояния (сравниваются числа) — цена 50; срочно и дальше 10 — 40; срочно — 25; остальное — 10. Расставь строки и допиши недостающую.",
+  "starterCode": "var orders = new[] { new Order(3, 20, true), new Order(3, 5, true), new Order(9, 4, true), new Order(1, 15, false) };\n\nforeach (Order order in orders) Console.WriteLine(Price(order));\n\nstatic int Price(Order order) => order switch\n{\n    { Urgent: true } => 25,\n    { Urgent: true, Distance: > 100 } => 40,\n    _ => 10\n};\n\nrecord Order(int Weight, int Distance, bool Urgent);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "40\n25\n50\n10\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "new Order(1, 15, false)",
+          "to": "new Order(8, 2, false)"
+        }
+      ],
+      "expectedStdout": "40\n25\n50\n50\n"
+    }
+  ],
+  "hints": [
+    "Почему код не собирается? Какая строка перехватывает случаи раньше времени?",
+    "Два свойства между собой сравнивает `when`.",
+    "`var o when o.Weight > o.Distance => 50` должна стоять первой."
+  ],
+  "solution": "var orders = new[] { new Order(3, 20, true), new Order(3, 5, true), new Order(9, 4, true), new Order(1, 15, false) };\n\nforeach (Order order in orders) Console.WriteLine(Price(order));\n\nstatic int Price(Order order) => order switch\n{\n    var o when o.Weight > o.Distance => 50,\n    { Urgent: true, Distance: > 10 } => 40,\n    { Urgent: true } => 25,\n    _ => 10\n};\n\nrecord Order(int Weight, int Distance, bool Urgent);\n",
+  "difficulty": "medium"
+}

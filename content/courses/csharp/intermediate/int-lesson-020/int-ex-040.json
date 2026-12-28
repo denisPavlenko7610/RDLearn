@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-040",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Кафе в час пик",
+  "purpose": "Настоящая задача обычно требует двух-трёх коллекций сразу.",
+  "statement": "Команды: `order имя` — встать в очередь, но гость с незакрытым заказом второй раз не встаёт (`already waiting`); `serve` — обслужить первого (`served имя` или `nobody`); `count` — длина очереди. Обслуженный гость может встать снова.",
+  "starterCode": "using System.Collections.Generic;\n\nstring[] commands = { \"order mira\", \"order ren\", \"order mira\", \"serve\", \"order mira\", \"count\", \"serve\", \"serve\", \"serve\" };\n\nforeach (string command in commands)\n{\n    // Подбери коллекции и выполни команду\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "already waiting\nserved mira\n2\nserved ren\nserved mira\nnobody\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"order ren\", \"order mira\"",
+          "to": "\"count\", \"serve\""
+        }
+      ],
+      "expectedStdout": "1\nserved mira\nnobody\n1\nserved mira\nnobody\nnobody\n"
+    }
+  ],
+  "hints": [
+    "Какие два вопроса задают: «кто следующий?» и «есть ли уже такой?»",
+    "Очередь хранит порядок, множество — тех, кто ждёт.",
+    "При обслуживании убирай имя и из очереди, и из множества."
+  ],
+  "solution": "using System.Collections.Generic;\n\nstring[] commands = { \"order mira\", \"order ren\", \"order mira\", \"serve\", \"order mira\", \"count\", \"serve\", \"serve\", \"serve\" };\n\nvar queue = new Queue<string>();\nvar waiting = new HashSet<string>();\n\nforeach (string command in commands)\n{\n    switch (command.Split(' '))\n    {\n        case [\"order\", var name]:\n            if (waiting.Add(name)) queue.Enqueue(name);\n            else Console.WriteLine(\"already waiting\");\n            break;\n        case [\"serve\"]:\n            if (queue.TryDequeue(out string next))\n            {\n                waiting.Remove(next);\n                Console.WriteLine($\"served {next}\");\n            }\n            else Console.WriteLine(\"nobody\");\n            break;\n        case [\"count\"]:\n            Console.WriteLine(queue.Count);\n            break;\n    }\n}\n",
+  "difficulty": "hard"
+}

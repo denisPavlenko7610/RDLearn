@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-038",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Пара с нужной суммой",
+  "purpose": "Замена вложенного цикла словарём — самый частый способ ускорить программу.",
+  "statement": "Найди два груза с суммой веса `limit` и выведи их номера в массиве. Пройди массив один раз: для каждого груза спроси у словаря, встречалась ли недостающая часть. Пары нет — выведи `none`.",
+  "starterCode": "using System.Collections.Generic;\n\nint limit = 50;\nint[] weights = { 30, 5, 45, 20 };\nvar seen = new Dictionary<int, int>();\nstring answer = \"none\";\n\nfor (int i = 0; i < weights.Length; i++)\n{\n    // Найди пару\n}\n\nConsole.WriteLine(answer);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1 2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "limit = 50",
+          "to": "limit = 60"
+        }
+      ],
+      "expectedStdout": "none\n"
+    }
+  ],
+  "hints": [
+    "Сколько не хватает текущему грузу до `limit`?",
+    "Ключ словаря — вес, значение — номер.",
+    "Сначала ищи пару и только потом записывай сам груз, иначе он сложится с собой."
+  ],
+  "solution": "using System.Collections.Generic;\n\nint limit = 50;\nint[] weights = { 30, 5, 45, 20 };\nvar seen = new Dictionary<int, int>();\nstring answer = \"none\";\n\nfor (int i = 0; i < weights.Length; i++)\n{\n    if (seen.TryGetValue(limit - weights[i], out int other))\n    {\n        answer = $\"{other} {i}\";\n        break;\n    }\n    seen[weights[i]] = i;\n}\n\nConsole.WriteLine(answer);\n",
+  "difficulty": "medium"
+}

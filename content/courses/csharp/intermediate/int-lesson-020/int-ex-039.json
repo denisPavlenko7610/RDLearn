@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-039",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Подходящая полка",
+  "purpose": "Одна замена коллекции делает код и короче, и быстрее.",
+  "statement": "Код считает, сколько раз пришёл каждый гость, и печатает имена по алфавиту. Замени два списка одной коллекцией, которая сама держит порядок ключей.",
+  "starterCode": "using System.Collections.Generic;\n\nstring[] visits = { \"ren\", \"mira\", \"ren\", \"iona\", \"ren\" };\n\nvar names = new List<string>();\nvar counts = new List<int>();\nforeach (string name in visits)\n{\n    int index = names.IndexOf(name);\n    if (index < 0) { names.Add(name); counts.Add(1); }\n    else counts[index]++;\n}\nfor (int i = 0; i < names.Count; i++) Console.WriteLine($\"{names[i]}: {counts[i]}\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "iona: 1\nmira: 1\nren: 3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"iona\", \"ren\"",
+          "to": "\"sam\", \"kai\""
+        }
+      ],
+      "expectedStdout": "kai: 1\nmira: 1\nren: 2\nsam: 1\n"
+    }
+  ],
+  "hints": [
+    "Главный вопрос — «что лежит под именем?», и порядок нужен при печати.",
+    "`TryGetValue` запишет `0`, если имени ещё нет."
+  ],
+  "solution": "using System.Collections.Generic;\n\nstring[] visits = { \"ren\", \"mira\", \"ren\", \"iona\", \"ren\" };\n\nvar counts = new SortedDictionary<string, int>();\nforeach (string name in visits)\n{\n    counts.TryGetValue(name, out int count);\n    counts[name] = count + 1;\n}\nforeach (var pair in counts) Console.WriteLine($\"{pair.Key}: {pair.Value}\");\n",
+  "difficulty": "medium"
+}

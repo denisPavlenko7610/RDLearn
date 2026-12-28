@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-078",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Сохранить сделанное",
+  "purpose": "Отменённая работа часто успевает сделать полезную часть, и терять её не нужно.",
+  "statement": "`ScanAsync` должен при отмене вернуть уже найденное и признак `Complete = false`, а без отмены — всё и `true`. Исключений наружу быть не должно.",
+  "starterCode": "using System.Collections.Generic;\nusing System.Threading;\nusing System.Threading.Tasks;\n\nint cancelAt = 3;\nusing var stop = new CancellationTokenSource();\nint[] rooms = { 1, 2, 3, 4, 5 };\n\nScanResult part = await ScanAsync(rooms, stop.Token);\nConsole.WriteLine($\"{part.Rooms.Count} {part.Complete}\");\n\nScanResult all = await ScanAsync(rooms, CancellationToken.None);\nConsole.WriteLine($\"{all.Rooms.Count} {all.Complete}\");\n\nasync Task<ScanResult> ScanAsync(int[] rooms, CancellationToken token)\n{\n    var done = new List<int>();\n    foreach (int room in rooms)\n    {\n        done.Add(await VisitAsync(room));\n    }\n    return new ScanResult(done, true);\n}\n\nTask<int> VisitAsync(int room)\n{\n    if (room == cancelAt) stop.Cancel();\n    return Task.FromResult(room);\n}\n\nrecord ScanResult(List<int> Rooms, bool Complete);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "3 False\n5 True\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "cancelAt = 3",
+          "to": "cancelAt = 1"
+        }
+      ],
+      "expectedStdout": "1 False\n5 True\n"
+    }
+  ],
+  "hints": [
+    "Здесь удобнее не исключение, а обычная проверка.",
+    "`if (token.IsCancellationRequested) return …` в начале каждого шага."
+  ],
+  "solution": "using System.Collections.Generic;\nusing System.Threading;\nusing System.Threading.Tasks;\n\nint cancelAt = 3;\nusing var stop = new CancellationTokenSource();\nint[] rooms = { 1, 2, 3, 4, 5 };\n\nScanResult part = await ScanAsync(rooms, stop.Token);\nConsole.WriteLine($\"{part.Rooms.Count} {part.Complete}\");\n\nScanResult all = await ScanAsync(rooms, CancellationToken.None);\nConsole.WriteLine($\"{all.Rooms.Count} {all.Complete}\");\n\nasync Task<ScanResult> ScanAsync(int[] rooms, CancellationToken token)\n{\n    var done = new List<int>();\n    foreach (int room in rooms)\n    {\n        if (token.IsCancellationRequested) return new ScanResult(done, false);\n        done.Add(await VisitAsync(room));\n    }\n    return new ScanResult(done, true);\n}\n\nTask<int> VisitAsync(int room)\n{\n    if (room == cancelAt) stop.Cancel();\n    return Task.FromResult(room);\n}\n\nrecord ScanResult(List<int> Rooms, bool Complete);\n",
+  "difficulty": "medium"
+}

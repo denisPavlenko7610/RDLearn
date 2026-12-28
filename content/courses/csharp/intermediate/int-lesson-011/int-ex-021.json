@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-021",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Один метод на всех",
+  "purpose": "Обобщение убирает копии кода, которые отличаются только типом.",
+  "statement": "Замени два метода одним обобщённым `Repeat`, который возвращает массив из `count` одинаковых значений. Пусть работает и для `bool`.",
+  "starterCode": "int count = 3;\n\nConsole.WriteLine(string.Join(\" \", Repeat(\"ok\", count)));\nConsole.WriteLine(string.Join(\" \", Repeat(7, count)));\nConsole.WriteLine(string.Join(\" \", Repeat(true, count)));\n\nstatic string[] Repeat(string value, int count)\n{\n    var result = new string[count];\n    for (int i = 0; i < count; i++) result[i] = value;\n    return result;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "ok ok ok\n7 7 7\nTrue True True\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "count = 3",
+          "to": "count = 1"
+        }
+      ],
+      "expectedStdout": "ok\n7\nTrue\n"
+    }
+  ],
+  "hints": [
+    "Какое слово в методе относится к типу элемента?",
+    "`static T[] Repeat<T>(T value, int count)`"
+  ],
+  "solution": "int count = 3;\n\nConsole.WriteLine(string.Join(\" \", Repeat(\"ok\", count)));\nConsole.WriteLine(string.Join(\" \", Repeat(7, count)));\nConsole.WriteLine(string.Join(\" \", Repeat(true, count)));\n\nstatic T[] Repeat<T>(T value, int count)\n{\n    var result = new T[count];\n    for (int i = 0; i < count; i++) result[i] = value;\n    return result;\n}\n",
+  "difficulty": "easy"
+}

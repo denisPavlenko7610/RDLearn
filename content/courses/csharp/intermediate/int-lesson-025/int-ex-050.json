@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-050",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Сработать один раз",
+  "purpose": "Одноразовая подписка нужна, когда ждут первого ответа или первого входа.",
+  "statement": "Допиши `Once`: обработчик выполняется при первом событии и сразу отписывается.",
+  "starterCode": "int[] signals = { 5, 8 };\nvar radio = new Radio();\nradio.Once(value => Console.WriteLine($\"first {value}\"));\nradio.Received += value => Console.WriteLine($\"all {value}\");\n\nforeach (int signal in signals) radio.Receive(signal);\n\nclass Radio\n{\n    public event Action<int> Received;\n    public void Receive(int value) => Received?.Invoke(value);\n\n    public void Once(Action<int> handler)\n    {\n        Received += handler;\n    }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "first 5\nall 5\nall 8\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ 5, 8 }",
+          "to": "{ 3, 3, 4 }"
+        }
+      ],
+      "expectedStdout": "first 3\nall 3\nall 3\nall 4\n"
+    }
+  ],
+  "hints": [
+    "Нужна обёртка, которая знает саму себя, чтобы отписаться.",
+    "Сначала объяви `Action<int> wrapper = null;`, потом присвой ей лямбду, которая использует `wrapper`."
+  ],
+  "solution": "int[] signals = { 5, 8 };\nvar radio = new Radio();\nradio.Once(value => Console.WriteLine($\"first {value}\"));\nradio.Received += value => Console.WriteLine($\"all {value}\");\n\nforeach (int signal in signals) radio.Receive(signal);\n\nclass Radio\n{\n    public event Action<int> Received;\n    public void Receive(int value) => Received?.Invoke(value);\n\n    public void Once(Action<int> handler)\n    {\n        Action<int> wrapper = null;\n        wrapper = value =>\n        {\n            Received -= wrapper;\n            handler(value);\n        };\n        Received += wrapper;\n    }\n}\n",
+  "difficulty": "medium"
+}

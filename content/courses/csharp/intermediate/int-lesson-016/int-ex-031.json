@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-031",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Кто не отозвался",
+  "purpose": "Сверка двух списков нужна в перекличках, инвентаризации и синхронизации файлов.",
+  "statement": "Выведи количество молчащих роботов (есть в `expected`, нет в `online`) и количество чужих (наоборот). Исходные множества должны остаться целыми: последняя строка это проверяет.",
+  "starterCode": "using System.Collections.Generic;\n\nvar expected = new HashSet<string> { \"A7\", \"B2\", \"C3\", \"D4\" };\nvar online = new HashSet<string> { \"B2\", \"X9\", \"D4\" };\n\nexpected.ExceptWith(online);\nConsole.WriteLine($\"silent: {expected.Count}\");\nonline.ExceptWith(expected);\nConsole.WriteLine($\"strangers: {online.Count}\");\n\nConsole.WriteLine($\"{expected.Count} {online.Count}\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "silent: 2\nstrangers: 1\n4 3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"B2\", \"X9\", \"D4\"",
+          "to": "\"X9\", \"Y8\""
+        }
+      ],
+      "expectedStdout": "silent: 4\nstrangers: 2\n4 2\n"
+    }
+  ],
+  "hints": [
+    "Какое множество меняет `ExceptWith`?",
+    "Копия создаётся так: `new HashSet<string>(expected)`."
+  ],
+  "solution": "using System.Collections.Generic;\n\nvar expected = new HashSet<string> { \"A7\", \"B2\", \"C3\", \"D4\" };\nvar online = new HashSet<string> { \"B2\", \"X9\", \"D4\" };\n\nvar silent = new HashSet<string>(expected);\nsilent.ExceptWith(online);\nConsole.WriteLine($\"silent: {silent.Count}\");\n\nvar strangers = new HashSet<string>(online);\nstrangers.ExceptWith(expected);\nConsole.WriteLine($\"strangers: {strangers.Count}\");\n\nConsole.WriteLine($\"{expected.Count} {online.Count}\");\n",
+  "difficulty": "easy"
+}

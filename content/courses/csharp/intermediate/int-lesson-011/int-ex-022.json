@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-022",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Найти или вернуть запасное",
+  "purpose": "Поиск с условием — метод, который пишут почти в каждом проекте.",
+  "statement": "Напиши обобщённый `Find`: он возвращает первый элемент, для которого `match` ответил `true`, а если такого нет — `fallback`.",
+  "starterCode": "int[] charges = { 15, 42, 80 };\nstring[] names = { \"mira\", \"ren\" };\n\nConsole.WriteLine(Find(charges, charge => charge > 40, -1));\nConsole.WriteLine(Find(charges, charge => charge > 90, -1));\nConsole.WriteLine(Find(names, name => name.Length == 3, \"nobody\"));\n\n// Напиши метод Find\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "42\n-1\nren\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ 15, 42, 80 }",
+          "to": "{ 95, 1, 41 }"
+        }
+      ],
+      "expectedStdout": "95\n95\nren\n"
+    }
+  ],
+  "hints": [
+    "Условие передают параметром `Func<T, bool> match`.",
+    "Внутри цикла: `if (match(item)) return item;`, после цикла — запасное значение."
+  ],
+  "solution": "int[] charges = { 15, 42, 80 };\nstring[] names = { \"mira\", \"ren\" };\n\nConsole.WriteLine(Find(charges, charge => charge > 40, -1));\nConsole.WriteLine(Find(charges, charge => charge > 90, -1));\nConsole.WriteLine(Find(names, name => name.Length == 3, \"nobody\"));\n\nstatic T Find<T>(T[] items, Func<T, bool> match, T fallback)\n{\n    foreach (T item in items)\n    {\n        if (match(item)) return item;\n    }\n    return fallback;\n}\n",
+  "difficulty": "medium"
+}

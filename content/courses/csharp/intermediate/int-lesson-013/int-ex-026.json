@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-026",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Очередь тревог",
+  "purpose": "Тип с собственным порядком сортируется везде одинаково.",
+  "statement": "Научи `Alarm` сравнивать себя: сначала тревоги с большим `Level`, при равном уровне — по имени. `Sort` готов.",
+  "starterCode": "using System.Collections.Generic;\n\nvar alarms = new List<Alarm> { new Alarm(\"door\", 2), new Alarm(\"fire\", 9), new Alarm(\"air\", 2) };\n\nSort(alarms);\nforeach (Alarm alarm in alarms) Console.WriteLine($\"{alarm.Level} {alarm.Name}\");\n\nstatic void Sort<T>(List<T> items) where T : IComparable<T> => items.Sort();\n\nrecord Alarm(string Name, int Level);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "9 fire\n2 air\n2 door\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"door\", 2",
+          "to": "\"door\", 12"
+        }
+      ],
+      "expectedStdout": "12 door\n9 fire\n2 air\n"
+    }
+  ],
+  "hints": [
+    "Чтобы большее шло первым, поменяй стороны: `other.Level.CompareTo(Level)`.",
+    "Если уровни равны, верни сравнение имён через `string.CompareOrdinal`."
+  ],
+  "solution": "using System.Collections.Generic;\n\nvar alarms = new List<Alarm> { new Alarm(\"door\", 2), new Alarm(\"fire\", 9), new Alarm(\"air\", 2) };\n\nSort(alarms);\nforeach (Alarm alarm in alarms) Console.WriteLine($\"{alarm.Level} {alarm.Name}\");\n\nstatic void Sort<T>(List<T> items) where T : IComparable<T> => items.Sort();\n\nrecord Alarm(string Name, int Level) : IComparable<Alarm>\n{\n    public int CompareTo(Alarm other)\n    {\n        int byLevel = other.Level.CompareTo(Level);\n        return byLevel != 0 ? byLevel : string.CompareOrdinal(Name, other.Name);\n    }\n}\n",
+  "difficulty": "medium"
+}

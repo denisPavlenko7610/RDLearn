@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-051",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Все слова журнала",
+  "purpose": "Разворачивание нужно для тегов, товаров в заказах и слов в тексте.",
+  "statement": "Собери все слова всех строк, оставь те, что длиннее трёх букв, без повторов, и выведи по алфавиту через пробел.",
+  "starterCode": "using System.Linq;\n\nstring[] lines = { \"door is open\", \"lamp and door\", \"open the pump\" };\n\nvar words = lines;\n\nConsole.WriteLine(string.Join(\" \", words));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "door lamp open pump\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"lamp and door\"",
+          "to": "\"signal lost\""
+        }
+      ],
+      "expectedStdout": "door lost open pump signal\n"
+    }
+  ],
+  "hints": [
+    "Сначала разверни строки в слова.",
+    "Порядок шагов: `SelectMany`, `Where`, `Distinct`, `OrderBy`."
+  ],
+  "solution": "using System.Linq;\n\nstring[] lines = { \"door is open\", \"lamp and door\", \"open the pump\" };\n\nvar words = lines\n    .SelectMany(line => line.Split(' '))\n    .Where(word => word.Length > 3)\n    .Distinct()\n    .OrderBy(word => word);\n\nConsole.WriteLine(string.Join(\" \", words));\n",
+  "difficulty": "easy"
+}

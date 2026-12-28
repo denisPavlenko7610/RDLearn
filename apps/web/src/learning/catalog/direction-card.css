@@ -1,0 +1,194 @@
+.direction-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    align-items: start;
+    gap: var(--space-4);
+}
+
+.card.direction-card {
+    overflow: hidden;
+    padding: 0;
+}
+
+/* Livery: diagonal stripes and a dot raster on the right, a plain surface under the text. */
+.direction-head {
+    position: relative;
+    isolation: isolate;
+    border-bottom: 1px solid var(--color-border-panel);
+    padding: var(--space-5) var(--space-5) var(--space-4);
+}
+
+.direction-head::before,
+.direction-head::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+}
+
+.direction-head::before {
+    background: linear-gradient(
+        115deg,
+        transparent 0 68%,
+        var(--color-gradient-cyan) 68% 70%,
+        transparent 70% 72%,
+        var(--color-gradient-violet) 72% 84%,
+        transparent 84% 86%,
+        var(--color-gradient-violet) 86% 88%,
+        transparent 88%
+    );
+    opacity: 0.55;
+}
+
+.direction-head::after {
+    background: radial-gradient(circle, var(--color-gradient-cyan) 1.5px, transparent 2px) 0 0 / 0.625rem 0.625rem;
+    mask-image: linear-gradient(115deg, transparent 60%, #000);
+    opacity: 0.35;
+}
+
+.direction-head h3 {
+    max-width: 65%;
+    margin: 0 0 var(--space-4);
+    font-size: 1.5rem;
+    line-height: 1.15;
+    text-wrap: balance;
+}
+
+.direction-head .direction-facts {
+    font-size: 0.875rem;
+}
+
+.direction-bar {
+    width: 100%;
+    height: 0.5rem;
+    display: block;
+    appearance: none;
+    overflow: hidden;
+    margin-bottom: var(--space-2);
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: var(--color-background-result);
+}
+
+.direction-bar::-webkit-progress-bar {
+    background: var(--color-background-result);
+}
+
+.direction-bar::-webkit-progress-value {
+    background: linear-gradient(90deg, var(--color-gradient-violet), var(--color-gradient-cyan));
+}
+
+.direction-bar::-moz-progress-bar {
+    background: linear-gradient(90deg, var(--color-gradient-violet), var(--color-gradient-cyan));
+}
+
+.direction-route {
+    margin: 0;
+    padding: var(--space-5);
+    list-style: none;
+}
+
+.direction-route > li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    gap: var(--space-4);
+    padding-bottom: var(--space-5);
+}
+
+.direction-route > li:last-child {
+    padding-bottom: 0;
+}
+
+/* The road between two stops. */
+.direction-route > li:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    top: 2.25rem;
+    bottom: 0;
+    left: calc(1.125rem - 1px);
+    border-left: 2px dashed var(--color-border-control);
+}
+
+.direction-route > li[data-state='done']::before {
+    border-left: 2px solid var(--color-border-success);
+}
+
+.direction-marker {
+    width: 2.25rem;
+    height: 2.25rem;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--color-border-control);
+    border-radius: var(--radius-md);
+    color: var(--color-text-description);
+    font-weight: 700;
+}
+
+.direction-route > li[data-state='open'] .direction-marker {
+    border-color: var(--color-border-button-primary);
+    color: var(--color-on-accent);
+    background: var(--color-background-active-tab);
+}
+
+.direction-route > li[data-state='done'] .direction-marker {
+    border-color: var(--color-border-success);
+    color: var(--color-text-success);
+    background: var(--color-background-success);
+}
+
+.direction-route > li[data-state='soon'] .direction-marker {
+    border-style: dashed;
+}
+
+.direction-stop {
+    min-width: 0;
+    padding-top: var(--space-1-5);
+}
+
+.direction-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
+    font-weight: 700;
+}
+
+.direction-stop p {
+    margin-top: var(--space-1);
+    font-size: 0.875rem;
+}
+
+.direction-stop details {
+    margin-top: var(--space-2);
+    font-size: 0.875rem;
+}
+
+.direction-stop summary {
+    width: fit-content;
+    color: var(--color-text-link);
+    cursor: pointer;
+}
+
+.direction-stop details ul {
+    display: grid;
+    gap: var(--space-1);
+    margin: var(--space-2) 0 var(--space-3);
+    padding-left: var(--space-5);
+}
+
+.direction-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-3);
+}
+
+.direction-status {
+    margin: 0;
+    padding: var(--space-5);
+}
+
+.direction-route a {
+    color: var(--color-text-link);
+}

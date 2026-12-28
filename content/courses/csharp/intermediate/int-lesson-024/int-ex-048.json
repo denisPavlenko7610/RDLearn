@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-048",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Только при переходе",
+  "purpose": "Сигнал на каждое показание превращается в шум. Важен момент перехода.",
+  "statement": "Датчик должен сообщать `Changed` только при смене состояния: показание выше 80 — тревога, иначе норма. Начальное состояние — норма.",
+  "starterCode": "int[] readings = { 70, 85, 90, 60, 50, 99 };\nvar sensor = new Sensor();\nsensor.Changed += alarm => Console.WriteLine(alarm ? \"ALARM\" : \"normal\");\n\nforeach (int reading in readings) sensor.Report(reading);\n\nclass Sensor\n{\n    private bool alarm;\n    public event Action<bool> Changed;\n\n    public void Report(int value)\n    {\n        Changed?.Invoke(value > 80);\n    }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "ALARM\nnormal\nALARM\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ 70, 85, 90, 60, 50, 99 }",
+          "to": "{ 90, 95, 99 }"
+        }
+      ],
+      "expectedStdout": "ALARM\n"
+    }
+  ],
+  "hints": [
+    "Сравни новое состояние с запомненным.",
+    "Если ничего не изменилось, выйди из метода раньше."
+  ],
+  "solution": "int[] readings = { 70, 85, 90, 60, 50, 99 };\nvar sensor = new Sensor();\nsensor.Changed += alarm => Console.WriteLine(alarm ? \"ALARM\" : \"normal\");\n\nforeach (int reading in readings) sensor.Report(reading);\n\nclass Sensor\n{\n    private bool alarm;\n    public event Action<bool> Changed;\n\n    public void Report(int value)\n    {\n        bool now = value > 80;\n        if (now == alarm) return;\n        alarm = now;\n        Changed?.Invoke(alarm);\n    }\n}\n",
+  "difficulty": "medium"
+}

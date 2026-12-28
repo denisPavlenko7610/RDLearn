@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-096",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Обёртка с памятью",
+  "purpose": "Кеш-декоратор ускоряет источник, не меняя ни его, ни тех, кто им пользуется.",
+  "statement": "Напиши `Cached`: он исполняет `ISource`, запоминает ответы внутреннего источника и не спрашивает его дважды об одном ключе. `null` — тоже ответ, и его тоже нужно запомнить.",
+  "starterCode": "using System.Collections.Generic;\n\nstring last = \"a\";\nISource source = new Cached(new Slow());\n\nforeach (string key in new[] { \"a\", \"b\", \"a\", \"none\", \"none\", last })\n    Console.WriteLine($\"{key}: {source.Get(key) ?? \"empty\"}\");\n\ninterface ISource { string Get(string key); }\n\nclass Slow : ISource\n{\n    public string Get(string key)\n    {\n        Console.WriteLine($\"loading {key}\");\n        return key == \"none\" ? null : key.ToUpper();\n    }\n}\n\nclass Cached : ISource\n{\n    private readonly ISource inner;\n    public Cached(ISource inner) => this.inner = inner;\n\n    public string Get(string key) => inner.Get(key);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "loading a\na: A\nloading b\nb: B\na: A\nloading none\nnone: empty\nnone: empty\na: A\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "last = \"a\"",
+          "to": "last = \"c\""
+        }
+      ],
+      "expectedStdout": "loading a\na: A\nloading b\nb: B\na: A\nloading none\nnone: empty\nnone: empty\nloading c\nc: C\n"
+    }
+  ],
+  "hints": [
+    "Ответы удобно хранить в словаре.",
+    "Проверяй наличие ключа, а не значение: иначе `null` будет запрашиваться снова."
+  ],
+  "solution": "using System.Collections.Generic;\n\nstring last = \"a\";\nISource source = new Cached(new Slow());\n\nforeach (string key in new[] { \"a\", \"b\", \"a\", \"none\", \"none\", last })\n    Console.WriteLine($\"{key}: {source.Get(key) ?? \"empty\"}\");\n\ninterface ISource { string Get(string key); }\n\nclass Slow : ISource\n{\n    public string Get(string key)\n    {\n        Console.WriteLine($\"loading {key}\");\n        return key == \"none\" ? null : key.ToUpper();\n    }\n}\n\nclass Cached : ISource\n{\n    private readonly ISource inner;\n    public Cached(ISource inner) => this.inner = inner;\n\n    private readonly Dictionary<string, string> saved = new Dictionary<string, string>();\n\n    public string Get(string key)\n    {\n        if (!saved.TryGetValue(key, out string value))\n        {\n            value = inner.Get(key);\n            saved[key] = value;\n        }\n        return value;\n    }\n}\n",
+  "difficulty": "hard"
+}

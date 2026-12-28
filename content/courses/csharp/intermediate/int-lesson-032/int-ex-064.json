@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-064",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Упорный запрос",
+  "purpose": "Повтор временных ошибок есть почти в каждом клиенте сети.",
+  "statement": "Допиши `Retry`: он вызывает `action` не больше `max` раз. `TimeoutException` повторяет, печатая `retry N`. Последняя неудача и любые другие ошибки уходят наверх.",
+  "starterCode": "int max = 3;\n\nRun(attempt => attempt < 3 ? throw new TimeoutException(\"timeout\") : \"data\");\nRun(attempt => throw new TimeoutException(\"timeout\"));\nRun(attempt => throw new InvalidOperationException(\"wrong password\"));\n\nvoid Run(Func<int, string> action)\n{\n    try\n    {\n        Console.WriteLine(Retry(action, max));\n    }\n    catch (Exception error)\n    {\n        Console.WriteLine($\"failed: {error.Message}\");\n    }\n}\n\nstatic string Retry(Func<int, string> action, int max)\n{\n    return action(1);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "retry 1\nretry 2\ndata\nretry 1\nretry 2\nfailed: timeout\nfailed: wrong password\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "max = 3",
+          "to": "max = 2"
+        }
+      ],
+      "expectedStdout": "retry 1\nfailed: timeout\nretry 1\nfailed: timeout\nfailed: wrong password\n"
+    }
+  ],
+  "hints": [
+    "Повторять нужно, пока номер попытки меньше `max`.",
+    "`catch (TimeoutException) when (attempt < max)` пропустит последнюю неудачу наверх.",
+    "Успешный результат возвращают прямо из `try`."
+  ],
+  "solution": "int max = 3;\n\nRun(attempt => attempt < 3 ? throw new TimeoutException(\"timeout\") : \"data\");\nRun(attempt => throw new TimeoutException(\"timeout\"));\nRun(attempt => throw new InvalidOperationException(\"wrong password\"));\n\nvoid Run(Func<int, string> action)\n{\n    try\n    {\n        Console.WriteLine(Retry(action, max));\n    }\n    catch (Exception error)\n    {\n        Console.WriteLine($\"failed: {error.Message}\");\n    }\n}\n\nstatic string Retry(Func<int, string> action, int max)\n{\n    for (int attempt = 1; ; attempt++)\n    {\n        try\n        {\n            return action(attempt);\n        }\n        catch (TimeoutException) when (attempt < max)\n        {\n            Console.WriteLine($\"retry {attempt}\");\n        }\n    }\n}\n",
+  "difficulty": "hard"
+}

@@ -738,6 +738,7 @@
     }
 
     & .home-page > section > h2,
+    & .catalog-tracks > h2,
     & .progress-page section > h2 {
         width: fit-content;
         border-left: 0.5rem solid var(--look-livery);
@@ -814,13 +815,16 @@
     & .page-header .character-art {
         position: absolute;
         z-index: -1;
-        top: var(--space-3);
+        /* A cropped drawing always reaches the lower edge, also in a tall banner. */
+        top: max(var(--space-3), 100% - var(--art-height));
         right: clamp(var(--space-4), 6%, 5rem);
         width: 15rem;
+        --art-height: 15rem;
     }
 
     & .page-header .character-mira {
         width: 11rem;
+        --art-height: 16.7rem;
     }
 
     & .home-hero {
@@ -842,11 +846,12 @@
 
     & .home-hero .character-art {
         grid-column: 2;
-        grid-row: 1;
+        grid-row: 1 / -1;
         align-self: end;
         justify-self: center;
         width: min(100%, 17rem);
-        margin-top: calc(var(--space-3) * -1);
+        /* The portrait is cropped, so it stands on the frame of the banner. */
+        margin-block: calc(var(--space-3) * -1) calc(var(--space-6) * -1);
     }
 }
 
@@ -990,6 +995,8 @@
         & .home-hero .character-art {
             grid-area: auto;
             width: 6rem;
+            /* It stands on the block with the text. */
+            margin-bottom: calc(var(--space-4) * -1);
             justify-self: start;
             order: -1;
         }
@@ -1000,6 +1007,7 @@
 @media (max-width: 1050px) {
     :root:is([data-look='anime'], [data-look='manga'], [data-look='neon']) .page-header .character-art {
         width: 11rem;
+        --art-height: 11rem;
         right: var(--space-3);
     }
 }

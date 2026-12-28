@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-094",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Два источника настроек",
+  "purpose": "Запасной источник данных нужен, когда основной молчит.",
+  "statement": "Допиши `FallbackSettings`: он тоже `ISettings`, спрашивает `first`, а если там `null` — `second`. Классы источников не меняй.",
+  "starterCode": "using System.Collections.Generic;\n\nstring local = \"blue\";\nISettings settings = new FallbackSettings(\n    new MemorySettings(new Dictionary<string, string> { [\"color\"] = local }),\n    new MemorySettings(new Dictionary<string, string> { [\"color\"] = \"red\", [\"lang\"] = \"ru\" }));\n\nConsole.WriteLine(settings.Get(\"color\"));\nConsole.WriteLine(settings.Get(\"lang\"));\nConsole.WriteLine(settings.Get(\"size\") ?? \"not set\");\n\ninterface ISettings { string Get(string key); }\n\nclass MemorySettings : ISettings\n{\n    private readonly Dictionary<string, string> values;\n    public MemorySettings(Dictionary<string, string> values) => this.values = values;\n    public string Get(string key) => values.GetValueOrDefault(key);\n}\n\nclass FallbackSettings : ISettings\n{\n    public FallbackSettings(ISettings first, ISettings second)\n    {\n    }\n\n    public string Get(string key) => null;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "blue\nru\nnot set\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local = \"blue\"",
+          "to": "local = \"green\""
+        }
+      ],
+      "expectedStdout": "green\nru\nnot set\n"
+    }
+  ],
+  "hints": [
+    "Сохрани оба источника в поля.",
+    "«Первый, а если пусто — второй» записывается оператором `??`."
+  ],
+  "solution": "using System.Collections.Generic;\n\nstring local = \"blue\";\nISettings settings = new FallbackSettings(\n    new MemorySettings(new Dictionary<string, string> { [\"color\"] = local }),\n    new MemorySettings(new Dictionary<string, string> { [\"color\"] = \"red\", [\"lang\"] = \"ru\" }));\n\nConsole.WriteLine(settings.Get(\"color\"));\nConsole.WriteLine(settings.Get(\"lang\"));\nConsole.WriteLine(settings.Get(\"size\") ?? \"not set\");\n\ninterface ISettings { string Get(string key); }\n\nclass MemorySettings : ISettings\n{\n    private readonly Dictionary<string, string> values;\n    public MemorySettings(Dictionary<string, string> values) => this.values = values;\n    public string Get(string key) => values.GetValueOrDefault(key);\n}\n\nclass FallbackSettings : ISettings\n{\n    private readonly ISettings first;\n    private readonly ISettings second;\n\n    public FallbackSettings(ISettings first, ISettings second)\n    {\n        this.first = first;\n        this.second = second;\n    }\n\n    public string Get(string key) => first.Get(key) ?? second.Get(key);\n}\n",
+  "difficulty": "medium"
+}

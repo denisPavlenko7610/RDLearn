@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-093",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Правило без принтера",
+  "purpose": "Когда правило отделено от вывода, его можно перенести на другую платформу.",
+  "statement": "`Warehouse` сам печатает предупреждения. Введи договор `INotifier` и передай его через конструктор. Готовый `CountingNotifier` должен посчитать и напечатать сообщения с номером.",
+  "starterCode": "int stock = 10;\nvar notifier = new CountingNotifier();\nvar warehouse = new Warehouse(stock);\n\nwarehouse.Take(4);\nwarehouse.Take(5);\nwarehouse.Take(3);\nConsole.WriteLine($\"messages: {notifier.Count}\");\n\nclass CountingNotifier\n{\n    public int Count { get; private set; }\n    public void Notify(string text) => Console.WriteLine($\"{++Count}. {text}\");\n}\n\nclass Warehouse\n{\n    private int stock;\n    public Warehouse(int stock) => this.stock = stock;\n\n    public void Take(int amount)\n    {\n        if (amount > stock)\n        {\n            Console.WriteLine(\"not enough\");\n            return;\n        }\n        stock -= amount;\n        if (stock < 3) Console.WriteLine(\"running low\");\n    }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1. running low\n2. not enough\nmessages: 2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "stock = 10",
+          "to": "stock = 20"
+        }
+      ],
+      "expectedStdout": "messages: 0\n"
+    }
+  ],
+  "hints": [
+    "Какой один метод нужен складу от уведомлений?",
+    "Интерфейс, поле, конструктор, а потом замена двух `Console.WriteLine` внутри `Warehouse`."
+  ],
+  "solution": "int stock = 10;\nvar notifier = new CountingNotifier();\nvar warehouse = new Warehouse(stock, notifier);\n\nwarehouse.Take(4);\nwarehouse.Take(5);\nwarehouse.Take(3);\nConsole.WriteLine($\"messages: {notifier.Count}\");\n\ninterface INotifier { void Notify(string text); }\n\nclass CountingNotifier : INotifier\n{\n    public int Count { get; private set; }\n    public void Notify(string text) => Console.WriteLine($\"{++Count}. {text}\");\n}\n\nclass Warehouse\n{\n    private int stock;\n    private readonly INotifier notifier;\n\n    public Warehouse(int stock, INotifier notifier)\n    {\n        this.stock = stock;\n        this.notifier = notifier;\n    }\n\n    public void Take(int amount)\n    {\n        if (amount > stock)\n        {\n            notifier.Notify(\"not enough\");\n            return;\n        }\n        stock -= amount;\n        if (stock < 3) notifier.Notify(\"running low\");\n    }\n}\n",
+  "difficulty": "medium"
+}

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { openHomeAfterIntroduction } from "./introduction";
 
 const dragon = ".home-hero .byte-dragon";
 
@@ -29,7 +30,7 @@ test("Byte sits beside the main action without covering it at any width", async 
   for (const look of ["anime", "manga", "classic"]) {
     for (const width of [360, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 900 });
-      await page.goto("/");
+      await openHomeAfterIntroduction(page);
       await page.evaluate(
         (value) => localStorage.setItem("rdlearn.look", value),
         look,
@@ -72,7 +73,7 @@ test("Byte moves at rest and stops in a hidden tab, by the setting and by the sy
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.clock.install();
-  await page.goto("/");
+  await openHomeAfterIntroduction(page);
   await expect(page.locator(dragon)).toBeVisible();
   expect(await movesWithinTwoMinutes(page)).toBe(true);
 

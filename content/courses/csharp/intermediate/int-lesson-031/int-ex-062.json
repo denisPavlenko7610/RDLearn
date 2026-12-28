@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-062",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Корень проблемы",
+  "purpose": "В журналах настоящих систем важнее всего последняя ошибка в цепочке.",
+  "statement": "Напиши `Root`: он возвращает самую глубокую причину. У исключения без причины это оно само.",
+  "starterCode": "int depth = 3;\nException error = new FormatException(\"bad digit\");\nfor (int i = 1; i < depth; i++) error = new InvalidOperationException($\"level {i}\", error);\n\nConsole.WriteLine(error.Message);\nConsole.WriteLine(Root(error).Message);\nConsole.WriteLine(Root(new Exception(\"alone\")).Message);\n\nstatic Exception Root(Exception error) => error.InnerException;\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "level 2\nbad digit\nalone\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "depth = 3",
+          "to": "depth = 1"
+        }
+      ],
+      "expectedStdout": "bad digit\nbad digit\nalone\n"
+    }
+  ],
+  "hints": [
+    "Иди внутрь, пока есть куда.",
+    "Условие цикла: `error.InnerException != null`."
+  ],
+  "solution": "int depth = 3;\nException error = new FormatException(\"bad digit\");\nfor (int i = 1; i < depth; i++) error = new InvalidOperationException($\"level {i}\", error);\n\nConsole.WriteLine(error.Message);\nConsole.WriteLine(Root(error).Message);\nConsole.WriteLine(Root(new Exception(\"alone\")).Message);\n\nstatic Exception Root(Exception error)\n{\n    while (error.InnerException != null) error = error.InnerException;\n    return error;\n}\n",
+  "difficulty": "medium"
+}

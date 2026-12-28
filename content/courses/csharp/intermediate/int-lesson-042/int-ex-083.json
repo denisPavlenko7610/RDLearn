@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-083",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Таблица для скидки",
+  "purpose": "Таблица случаев — самый дешёвый способ расширить проверку.",
+  "statement": "Правило: от 10 штук скидка 10 %, от 50 — 20 %. Программа считает неверно. Запусти, прочитай `FAIL` и исправь `Discount`. Затем допиши цикл: в конце нужна строка вида `4/4`.",
+  "starterCode": "var cases = new[]\n{\n    new Case(\"few\", 9, 0),\n    new Case(\"first step\", 10, 10),\n    new Case(\"between\", 49, 10),\n    new Case(\"second step\", 50, 20)\n};\n\nint passed = 0;\nforeach (Case test in cases)\n{\n    int actual = Discount(test.Amount);\n    if (actual != test.Expected) Console.WriteLine($\"FAIL {test.Name}: {actual}\");\n}\nConsole.WriteLine($\"{passed}/{cases.Length}\");\n\nstatic int Discount(int amount) => amount switch\n{\n    > 10 => 10,\n    > 50 => 20,\n    _ => 0\n};\n\nrecord Case(string Name, int Amount, int Expected);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "4/4\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "new Case(\"few\", 9, 0)",
+          "to": "new Case(\"wrong row\", 500, 0)"
+        }
+      ],
+      "expectedStdout": "FAIL wrong row: 20\n3/4\n"
+    }
+  ],
+  "hints": [
+    "Граница входит в правило: «от 10» значит `>= 10`.",
+    "Какая строка `switch` должна идти первой?"
+  ],
+  "solution": "var cases = new[]\n{\n    new Case(\"few\", 9, 0),\n    new Case(\"first step\", 10, 10),\n    new Case(\"between\", 49, 10),\n    new Case(\"second step\", 50, 20)\n};\n\nint passed = 0;\nforeach (Case test in cases)\n{\n    int actual = Discount(test.Amount);\n    if (actual == test.Expected) passed++;\n    else Console.WriteLine($\"FAIL {test.Name}: {actual}\");\n}\nConsole.WriteLine($\"{passed}/{cases.Length}\");\n\nstatic int Discount(int amount) => amount switch\n{\n    >= 50 => 20,\n    >= 10 => 10,\n    _ => 0\n};\n\nrecord Case(string Name, int Amount, int Expected);\n",
+  "difficulty": "medium"
+}

@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-074",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Один запрос на всех",
+  "purpose": "Общий `Task` не даёт запросить одно и то же несколько раз.",
+  "statement": "`Cache.GetAsync` должен запускать `load` один раз для каждого имени, даже если второй запрос пришёл до ответа на первый. Подсказка в типе словаря: он хранит `Task<int>`, а не `int`.",
+  "starterCode": "using System.Collections.Generic;\nusing System.Threading.Tasks;\n\nstring other = \"south\";\nvar reply = new TaskCompletionSource<int>();\nvar cache = new Cache(name =>\n{\n    Console.WriteLine($\"load {name}\");\n    return reply.Task;\n});\n\nTask<int> a = cache.GetAsync(\"north\");\nTask<int> b = cache.GetAsync(\"north\");\nTask<int> c = cache.GetAsync(other);\nreply.SetResult(40);\nConsole.WriteLine($\"{await a} {await b} {await c}\");\n\nclass Cache\n{\n    private readonly Dictionary<string, Task<int>> tasks = new Dictionary<string, Task<int>>();\n    private readonly Func<string, Task<int>> load;\n    public Cache(Func<string, Task<int>> load) => this.load = load;\n\n    public Task<int> GetAsync(string name) => load(name);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "load north\nload south\n40 40 40\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "other = \"south\"",
+          "to": "other = \"north\""
+        }
+      ],
+      "expectedStdout": "load north\n40 40 40\n"
+    }
+  ],
+  "hints": [
+    "Что можно сохранить в словарь сразу, ещё до ответа?",
+    "Сохрани сам `Task`: второй запрос получит то же обещание."
+  ],
+  "solution": "using System.Collections.Generic;\nusing System.Threading.Tasks;\n\nstring other = \"south\";\nvar reply = new TaskCompletionSource<int>();\nvar cache = new Cache(name =>\n{\n    Console.WriteLine($\"load {name}\");\n    return reply.Task;\n});\n\nTask<int> a = cache.GetAsync(\"north\");\nTask<int> b = cache.GetAsync(\"north\");\nTask<int> c = cache.GetAsync(other);\nreply.SetResult(40);\nConsole.WriteLine($\"{await a} {await b} {await c}\");\n\nclass Cache\n{\n    private readonly Dictionary<string, Task<int>> tasks = new Dictionary<string, Task<int>>();\n    private readonly Func<string, Task<int>> load;\n    public Cache(Func<string, Task<int>> load) => this.load = load;\n\n    public Task<int> GetAsync(string name)\n    {\n        if (!tasks.TryGetValue(name, out Task<int> task))\n        {\n            task = load(name);\n            tasks[name] = task;\n        }\n        return task;\n    }\n}\n",
+  "difficulty": "hard"
+}

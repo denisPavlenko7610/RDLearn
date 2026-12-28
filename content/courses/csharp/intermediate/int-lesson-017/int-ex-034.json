@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-034",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Обход затопленных комнат",
+  "purpose": "Та же волна проходит по клеткам: так враги в играх находят дорогу.",
+  "statement": "`.` — проход, `#` — вода. Найди наименьшее число шагов из левого верхнего угла в правый нижний. Ходить можно в четыре стороны. Нет пути — выведи `-1`.",
+  "starterCode": "using System.Collections.Generic;\n\nstring[] map =\n{\n    \"..#.\",\n    \"#...\",\n    \"..#.\"\n};\nint rows = map.Length, columns = map[0].Length;\nvar distance = new Dictionary<(int Row, int Column), int> { [(0, 0)] = 0 };\nvar queue = new Queue<(int Row, int Column)>();\nqueue.Enqueue((0, 0));\n(int Row, int Column)[] sides = { (0, 1), (1, 0), (0, -1), (-1, 0) };\n\nwhile (queue.Count > 0)\n{\n    var cell = queue.Dequeue();\n    foreach (var side in sides)\n    {\n        var next = (Row: cell.Row + side.Row, Column: cell.Column + side.Column);\n        // Пропусти клетки за краем и воду, остальные новые поставь в очередь\n    }\n}\n\nConsole.WriteLine(distance.TryGetValue((rows - 1, columns - 1), out int steps) ? steps : -1);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "5\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"#...\",",
+          "to": "\"#.#.\","
+        }
+      ],
+      "expectedStdout": "-1\n"
+    }
+  ],
+  "hints": [
+    "Сначала проверь границы, и только потом читай карту.",
+    "Лишние клетки пропускает `continue`.",
+    "Кортеж `(строка, столбец)` уже умеет быть ключом словаря."
+  ],
+  "solution": "using System.Collections.Generic;\n\nstring[] map =\n{\n    \"..#.\",\n    \"#...\",\n    \"..#.\"\n};\nint rows = map.Length, columns = map[0].Length;\nvar distance = new Dictionary<(int Row, int Column), int> { [(0, 0)] = 0 };\nvar queue = new Queue<(int Row, int Column)>();\nqueue.Enqueue((0, 0));\n(int Row, int Column)[] sides = { (0, 1), (1, 0), (0, -1), (-1, 0) };\n\nwhile (queue.Count > 0)\n{\n    var cell = queue.Dequeue();\n    foreach (var side in sides)\n    {\n        var next = (Row: cell.Row + side.Row, Column: cell.Column + side.Column);\n        if (next.Row < 0 || next.Row >= rows || next.Column < 0 || next.Column >= columns) continue;\n        if (map[next.Row][next.Column] == '#') continue;\n        if (distance.TryAdd(next, distance[cell] + 1)) queue.Enqueue(next);\n    }\n}\n\nConsole.WriteLine(distance.TryGetValue((rows - 1, columns - 1), out int steps) ? steps : -1);\n",
+  "difficulty": "hard"
+}

@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-052",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Кто чем занят",
+  "purpose": "Часто нужно и развернуть список, и сохранить, кому принадлежит элемент.",
+  "statement": "Выведи строки `навык: имя` для всех навыков уровня 3 и выше, по алфавиту навыков, а внутри — по имени.",
+  "starterCode": "using System.Linq;\n\nint minimum = 3;\nvar crew = new[]\n{\n    new Person(\"Mira\", new[] { new Skill(\"radio\", 5), new Skill(\"repair\", 2) }),\n    new Person(\"Ren\", new[] { new Skill(\"repair\", 5), new Skill(\"radio\", 3) }),\n    new Person(\"Kai\", new[] { new Skill(\"maps\", 4) })\n};\n\nvar rows = crew.Select(person => person.Name);\n\nforeach (string row in rows) Console.WriteLine(row);\n\nrecord Skill(string Name, int Level);\nrecord Person(string Name, Skill[] Skills);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "maps: Kai\nradio: Mira\nradio: Ren\nrepair: Ren\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "minimum = 3",
+          "to": "minimum = 5"
+        }
+      ],
+      "expectedStdout": "radio: Mira\nrepair: Ren\n"
+    }
+  ],
+  "hints": [
+    "Вторая лямбда `SelectMany` может вернуть кортеж из имени и навыка.",
+    "Потом отфильтруй, отсортируй по двум признакам и собери строку."
+  ],
+  "solution": "using System.Linq;\n\nint minimum = 3;\nvar crew = new[]\n{\n    new Person(\"Mira\", new[] { new Skill(\"radio\", 5), new Skill(\"repair\", 2) }),\n    new Person(\"Ren\", new[] { new Skill(\"repair\", 5), new Skill(\"radio\", 3) }),\n    new Person(\"Kai\", new[] { new Skill(\"maps\", 4) })\n};\n\nvar rows = crew\n    .SelectMany(person => person.Skills, (person, skill) => (person.Name, Skill: skill))\n    .Where(row => row.Skill.Level >= minimum)\n    .OrderBy(row => row.Skill.Name)\n    .ThenBy(row => row.Name)\n    .Select(row => $\"{row.Skill.Name}: {row.Name}\");\n\nforeach (string row in rows) Console.WriteLine(row);\n\nrecord Skill(string Name, int Level);\nrecord Person(string Name, Skill[] Skills);\n",
+  "difficulty": "medium"
+}

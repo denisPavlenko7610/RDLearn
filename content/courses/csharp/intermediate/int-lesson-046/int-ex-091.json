@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-091",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Расчёт без печати",
+  "purpose": "Метод, который возвращает результат, можно проверить и использовать повторно.",
+  "statement": "`Total` считает и сразу печатает, поэтому сравнить две станции нельзя. Раздели: `Total` возвращает число, а печатает верхний код. Вывод: сумма каждой станции и `leader: ` с именем той, где больше.",
+  "starterCode": "int[] north = { 10, 20 };\nint[] south = { 40, 5 };\n\nTotal(north);\nTotal(south);\n\nstatic void Total(int[] usage)\n{\n    int sum = 0;\n    foreach (int value in usage) sum += value;\n    Console.WriteLine($\"total {sum}\");\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "north 30\nsouth 45\nleader: south\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ 10, 20 }",
+          "to": "{ 90, 20 }"
+        }
+      ],
+      "expectedStdout": "north 110\nsouth 45\nleader: north\n"
+    }
+  ],
+  "hints": [
+    "`void` меняется на `int`, а печать уходит из метода.",
+    "Сохрани оба результата в переменные: они нужны и для вывода, и для сравнения."
+  ],
+  "solution": "int[] north = { 10, 20 };\nint[] south = { 40, 5 };\n\nint northTotal = Total(north);\nint southTotal = Total(south);\nConsole.WriteLine($\"north {northTotal}\");\nConsole.WriteLine($\"south {southTotal}\");\nConsole.WriteLine($\"leader: {(northTotal > southTotal ? \"north\" : \"south\")}\");\n\nstatic int Total(int[] usage)\n{\n    int sum = 0;\n    foreach (int value in usage) sum += value;\n    return sum;\n}\n",
+  "difficulty": "easy"
+}

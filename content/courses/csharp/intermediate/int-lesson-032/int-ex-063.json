@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-063",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Разные причины",
+  "purpose": "Правильный фильтр отличает «подожди» от «исправь».",
+  "statement": "Коды 500 и выше — временные: выведи `retry`. Код 404 — `not found`. Остальные должны попасть в последний блок. Допиши фильтры.",
+  "starterCode": "int[] codes = { 500, 404, 403 };\n\nforeach (int code in codes)\n{\n    try\n    {\n        throw new LinkException(code);\n    }\n    catch (LinkException)\n    {\n        Console.WriteLine(\"retry\");\n    }\n    catch (Exception error)\n    {\n        Console.WriteLine($\"stop: {error.Message}\");\n    }\n}\n\nclass LinkException : Exception\n{\n    public int Code { get; }\n    public LinkException(int code) : base($\"code {code}\") => Code = code;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "retry\nnot found\nstop: code 403\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ 500, 404, 403 }",
+          "to": "{ 404, 599, 499 }"
+        }
+      ],
+      "expectedStdout": "not found\nretry\nstop: code 499\n"
+    }
+  ],
+  "hints": [
+    "Нужны два блока для одного типа с разными условиями.",
+    "`catch (LinkException error) when (error.Code >= 500)`"
+  ],
+  "solution": "int[] codes = { 500, 404, 403 };\n\nforeach (int code in codes)\n{\n    try\n    {\n        throw new LinkException(code);\n    }\n    catch (LinkException error) when (error.Code >= 500)\n    {\n        Console.WriteLine(\"retry\");\n    }\n    catch (LinkException error) when (error.Code == 404)\n    {\n        Console.WriteLine(\"not found\");\n    }\n    catch (Exception error)\n    {\n        Console.WriteLine($\"stop: {error.Message}\");\n    }\n}\n\nclass LinkException : Exception\n{\n    public int Code { get; }\n    public LinkException(int code) : base($\"code {code}\") => Code = code;\n}\n",
+  "difficulty": "easy"
+}

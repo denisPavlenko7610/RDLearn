@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-057",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Имена вместо номеров",
+  "purpose": "Соединение по номеру — основа любого отчёта из нескольких таблиц.",
+  "statement": "Выведи для каждого рейса имя водителя и место: `A7 -> Harbor`. Рейсы без известного водителя пропусти.",
+  "starterCode": "using System.Linq;\n\nvar drivers = new[] { new Driver(1, \"A7\"), new Driver(2, \"B2\") };\nvar trips = new[] { new Trip(2, \"Harbor\"), new Trip(1, \"Tower\"), new Trip(5, \"Garden\"), new Trip(2, \"Depot\") };\n\nvar rows = trips.Select(trip => $\"{trip.DriverId} -> {trip.Place}\");\n\nforeach (string row in rows) Console.WriteLine(row);\n\nrecord Driver(int Id, string Name);\nrecord Trip(int DriverId, string Place);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "B2 -> Harbor\nA7 -> Tower\nB2 -> Depot\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "new Trip(5, \"Garden\")",
+          "to": "new Trip(1, \"Garden\")"
+        }
+      ],
+      "expectedStdout": "B2 -> Harbor\nA7 -> Tower\nA7 -> Garden\nB2 -> Depot\n"
+    }
+  ],
+  "hints": [
+    "Какие два поля хранят один и тот же номер?",
+    "`trips.Join(drivers, ключ рейса, ключ водителя, результат)`."
+  ],
+  "solution": "using System.Linq;\n\nvar drivers = new[] { new Driver(1, \"A7\"), new Driver(2, \"B2\") };\nvar trips = new[] { new Trip(2, \"Harbor\"), new Trip(1, \"Tower\"), new Trip(5, \"Garden\"), new Trip(2, \"Depot\") };\n\nvar rows = trips.Join(drivers, trip => trip.DriverId, driver => driver.Id, (trip, driver) => $\"{driver.Name} -> {trip.Place}\");\n\nforeach (string row in rows) Console.WriteLine(row);\n\nrecord Driver(int Id, string Name);\nrecord Trip(int DriverId, string Place);\n",
+  "difficulty": "easy"
+}

@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-056",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Самая длинная тишина",
+  "purpose": "Поиск самого большого промежутка находит сбои в журналах и сердечном ритме.",
+  "statement": "В массиве — минуты сигналов по порядку. Найди самый длинный промежуток между соседними. Для одного сигнала ответ `0`.",
+  "starterCode": "using System.Linq;\n\nint[] signals = { 3, 10, 12, 40, 55 };\n\nint longest = signals.Max() - signals.Min();\n\nConsole.WriteLine(longest);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "28\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ 3, 10, 12, 40, 55 }",
+          "to": "{ 7 }"
+        }
+      ],
+      "expectedStdout": "0\n"
+    }
+  ],
+  "hints": [
+    "Номера соседних пар даёт `Enumerable.Range(1, signals.Length - 1)`.",
+    "`Aggregate(0, Math.Max)` вернёт ноль, если промежутков нет, а `Max()` упадёт."
+  ],
+  "solution": "using System.Linq;\n\nint[] signals = { 3, 10, 12, 40, 55 };\n\nint longest = Enumerable.Range(1, signals.Length - 1)\n    .Select(i => signals[i] - signals[i - 1])\n    .Aggregate(0, Math.Max);\n\nConsole.WriteLine(longest);\n",
+  "difficulty": "medium"
+}

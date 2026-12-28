@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-035",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Кнопка «Отменить»",
+  "purpose": "Отмена нужна в редакторе, корзине магазина и пошаговой игре.",
+  "statement": "Допиши команды. `add x` прибавляет число, `undo` отменяет последнее прибавление. Отмена при пустой истории ничего не делает.",
+  "starterCode": "using System.Collections.Generic;\n\nstring[] commands = { \"undo\", \"add 5\", \"add 20\", \"undo\", \"add 3\" };\nint charge = 10;\nvar history = new Stack<int>();\n\nforeach (string command in commands)\n{\n    // Выполни команду\n    Console.WriteLine(charge);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "10\n15\n35\n15\n18\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"undo\", \"add 5\", \"add 20\"",
+          "to": "\"add 1\", \"undo\", \"undo\""
+        }
+      ],
+      "expectedStdout": "11\n10\n10\n10\n13\n"
+    }
+  ],
+  "hints": [
+    "Что нужно запомнить перед изменением заряда?",
+    "`Pop` на пустом стеке бросит исключение: сначала проверь `Count`."
+  ],
+  "solution": "using System.Collections.Generic;\n\nstring[] commands = { \"undo\", \"add 5\", \"add 20\", \"undo\", \"add 3\" };\nint charge = 10;\nvar history = new Stack<int>();\n\nforeach (string command in commands)\n{\n    if (command == \"undo\")\n    {\n        if (history.Count > 0) charge = history.Pop();\n    }\n    else\n    {\n        history.Push(charge);\n        charge += int.Parse(command.Split(' ')[1]);\n    }\n    Console.WriteLine(charge);\n}\n",
+  "difficulty": "medium"
+}

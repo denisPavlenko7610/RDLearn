@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-073",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Задать оба вопроса",
+  "purpose": "Независимые запросы, запущенные вместе, занимают время самого долгого, а не сумму.",
+  "statement": "Ответ `south` приходит раньше, но программа спрашивает его только после `north`. Сделай так, чтобы оба вопроса прозвучали до первого ответа. Порядок вывода в конце не меняй.",
+  "starterCode": "using System.Threading.Tasks;\n\nint southValue = 7;\nvar north = new TaskCompletionSource<int>();\nvar south = new TaskCompletionSource<int>();\n\nTask report = ReportAsync();\nsouth.SetResult(southValue);\nnorth.SetResult(3);\nawait report;\n\nasync Task ReportAsync()\n{\n    int a = await AskAsync(\"north\", north.Task);\n    int b = await AskAsync(\"south\", south.Task);\n    Console.WriteLine($\"total {a + b}\");\n}\n\nstatic async Task<int> AskAsync(string name, Task<int> reply)\n{\n    Console.WriteLine($\"ask {name}\");\n    int value = await reply;\n    Console.WriteLine($\"{name}: {value}\");\n    return value;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "ask north\nask south\nsouth: 7\nnorth: 3\ntotal 10\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "southValue = 7",
+          "to": "southValue = 20"
+        }
+      ],
+      "expectedStdout": "ask north\nask south\nsouth: 20\nnorth: 3\ntotal 23\n"
+    }
+  ],
+  "hints": [
+    "Вызов метода и ожидание результата можно разделить на две строки.",
+    "Сначала сохрани оба `Task<int>`, потом жди каждый."
+  ],
+  "solution": "using System.Threading.Tasks;\n\nint southValue = 7;\nvar north = new TaskCompletionSource<int>();\nvar south = new TaskCompletionSource<int>();\n\nTask report = ReportAsync();\nsouth.SetResult(southValue);\nnorth.SetResult(3);\nawait report;\n\nasync Task ReportAsync()\n{\n    Task<int> first = AskAsync(\"north\", north.Task);\n    Task<int> second = AskAsync(\"south\", south.Task);\n    int a = await first;\n    int b = await second;\n    Console.WriteLine($\"total {a + b}\");\n}\n\nstatic async Task<int> AskAsync(string name, Task<int> reply)\n{\n    Console.WriteLine($\"ask {name}\");\n    int value = await reply;\n    Console.WriteLine($\"{name}: {value}\");\n    return value;\n}\n",
+  "difficulty": "medium"
+}

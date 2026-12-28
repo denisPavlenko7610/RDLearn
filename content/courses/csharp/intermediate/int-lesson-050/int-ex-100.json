@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-100",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Проект 2: проверка показаний",
+  "purpose": "Проверка на входе освобождает остальной код от сомнений.",
+  "statement": "Допиши `Validator.Check`: он делит показания на верные и проблемы. Нет заряда — `имя: silent`, заряд вне 0–100 — `имя: bad value`, повтор станции — `имя: duplicate`. Повтором считается станция, показание которой уже встречалось, даже неверное.",
+  "starterCode": "using System.Collections.Generic;\n\nvar readings = new[]\n{\n    new Reading(\"North\", 40), new Reading(\"South\", null), new Reading(\"Harbor\", 170),\n    new Reading(\"North\", 55), new Reading(\"Tower\", 0)\n};\n\nChecked result = Validator.Check(readings);\nforeach (Reading reading in result.Valid) Console.WriteLine($\"{reading.Station} {reading.Charge}\");\nforeach (string problem in result.Problems) Console.WriteLine($\"! {problem}\");\n\nrecord Reading(string Station, int? Charge);\nrecord Checked(IReadOnlyList<Reading> Valid, IReadOnlyList<string> Problems);\n\nstatic class Validator\n{\n    public static Checked Check(IEnumerable<Reading> readings)\n    {\n        var valid = new List<Reading>();\n        var problems = new List<string>();\n        valid.AddRange(readings);\n        return new Checked(valid, problems);\n    }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "North 40\nTower 0\n! South: silent\n! Harbor: bad value\n! North: duplicate\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "new Reading(\"Tower\", 0)",
+          "to": "new Reading(\"South\", 100)"
+        }
+      ],
+      "expectedStdout": "North 40\n! South: silent\n! Harbor: bad value\n! North: duplicate\n! South: duplicate\n"
+    }
+  ],
+  "hints": [
+    "Чтобы узнать о повторе, понадобится множество уже виденных имён.",
+    "`seen.Add` сам отвечает, было ли имя раньше.",
+    "Порядок проверок: повтор, тишина, диапазон."
+  ],
+  "solution": "using System.Collections.Generic;\n\nvar readings = new[]\n{\n    new Reading(\"North\", 40), new Reading(\"South\", null), new Reading(\"Harbor\", 170),\n    new Reading(\"North\", 55), new Reading(\"Tower\", 0)\n};\n\nChecked result = Validator.Check(readings);\nforeach (Reading reading in result.Valid) Console.WriteLine($\"{reading.Station} {reading.Charge}\");\nforeach (string problem in result.Problems) Console.WriteLine($\"! {problem}\");\n\nrecord Reading(string Station, int? Charge);\nrecord Checked(IReadOnlyList<Reading> Valid, IReadOnlyList<string> Problems);\n\nstatic class Validator\n{\n    public static Checked Check(IEnumerable<Reading> readings)\n    {\n        var valid = new List<Reading>();\n        var problems = new List<string>();\n        var seen = new HashSet<string>();\n\n        foreach (Reading reading in readings)\n        {\n            string problem = reading switch\n            {\n                _ when !seen.Add(reading.Station) => \"duplicate\",\n                { Charge: null } => \"silent\",\n                { Charge: < 0 or > 100 } => \"bad value\",\n                _ => null\n            };\n            if (problem == null) valid.Add(reading);\n            else problems.Add($\"{reading.Station}: {problem}\");\n        }\n        return new Checked(valid, problems);\n    }\n}\n",
+  "difficulty": "medium"
+}

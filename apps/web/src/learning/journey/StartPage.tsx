@@ -12,7 +12,8 @@ import {messages} from '../../locales/index.ts';
 import {useProgressDatabase} from '../../infrastructure/progress/progress-provider';
 import {LessonArticle} from '../lessons/LessonArticle';
 import {moduleCheckPath, planModuleCheck} from '../review/module-check';
-import {lessonPath, type CoursePackage} from '../content/preview-content';
+import {firstLessonPath, introductionCourseId, type CoursePackage} from '../content/preview-content';
+import {fetchCourse} from './useNextStep';
 import {readStoryEnabled, saveStoryEnabled} from '../story/story-mode';
 import '../lessons/lesson-page.css';
 import './start-page.css';
@@ -30,8 +31,8 @@ export function StartPage({course}: {course: CoursePackage}) {
     const heading = useRef<HTMLHeadingElement>(null);
     const shownScreen = useRef(0);
     const text = messages.start;
-    const firstLesson = course.modules.flatMap(module => module.lessons)[0];
-    const lessonHref = firstLesson ? lessonPath(course.id, firstLesson.slug) : '/learn/' + course.id;
+    const lessonHref = firstLessonPath(course);
+    const isNew = answers.experience === 'new';
     const checkModule = course.modules[0] && planModuleCheck(course.modules[0]) ? course.modules[0] : undefined;
     const otherLanguageHref = checkModule ? moduleCheckPath(course.id, checkModule.id) : '/learn/' + course.id;
 
@@ -75,11 +76,18 @@ export function StartPage({course}: {course: CoursePackage}) {
         window.dispatchEvent(new PopStateEvent('popstate'));
     }
 
+    async function openIntroduction() {
+        const href = await fetchCourse(introductionCourseId)
+            .then(firstLessonPath)
+            .catch(() => '/learn/' + introductionCourseId);
+        await leave(href);
+    }
+
     return (
         <main className="start-page">
             <div className="start-top">
                 <p>{text.progress(screen + 1, screenCount)}</p>
-                <Button onClick={() => void leave(lessonHref)}>{text.skip}</Button>
+                <Button onClick={() => void (isNew ? openIntroduction() : leave(lessonHref))}>{text.skip}</Button>
             </div>
 
             <section className="card start-card" aria-labelledby="start-title">
@@ -162,6 +170,11 @@ export function StartPage({course}: {course: CoursePackage}) {
                         </Button>
                     ) : (
                         <>
+                            {isNew && (
+                                <Button variant="primary" onClick={() => void openIntroduction()}>
+                                    {text.toIntroduction}
+                                </Button>
+                            )}
                             <Button onClick={() => void leave(lessonHref)}>{text.toLesson}</Button>
                             {answers.experience === 'other-language' && (
                                 <Button onClick={() => void leave(otherLanguageHref)}>

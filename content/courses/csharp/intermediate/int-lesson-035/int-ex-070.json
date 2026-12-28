@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-070",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Цепочка результатов",
+  "purpose": "Так соединяют шаги, каждый из которых может не получиться.",
+  "statement": "Допиши `Then` в `Result<T>`: если всё хорошо, вызови следующий шаг со значением, иначе передай ошибку дальше, не вызывая шаг.",
+  "starterCode": "int limit = 100;\n\nforeach (string text in new[] { \"40\", \"x\", \"250\" })\n{\n    Result<string> result = Parse(text).Then(value => InRange(value, limit)).Then(value => Result<string>.Success($\"power {value}\"));\n    Console.WriteLine(result.Ok ? result.Value : $\"error: {result.Error}\");\n}\n\nstatic Result<int> Parse(string text) =>\n    int.TryParse(text, out int value) ? Result<int>.Success(value) : Result<int>.Fail(\"not a number\");\n\nstatic Result<int> InRange(int value, int limit)\n{\n    Console.WriteLine($\"checking {value}\");\n    return value <= limit ? Result<int>.Success(value) : Result<int>.Fail(\"too much\");\n}\n\nclass Result<T>\n{\n    public bool Ok { get; private init; }\n    public T Value { get; private init; }\n    public string Error { get; private init; }\n\n    public static Result<T> Success(T value) => new Result<T> { Ok = true, Value = value };\n    public static Result<T> Fail(string error) => new Result<T> { Error = error };\n\n    public Result<TNext> Then<TNext>(Func<T, Result<TNext>> step) => step(Value);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "checking 40\npower 40\nerror: not a number\nchecking 250\nerror: too much\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "limit = 100",
+          "to": "limit = 300"
+        }
+      ],
+      "expectedStdout": "checking 40\npower 40\nerror: not a number\nchecking 250\npower 250\n"
+    }
+  ],
+  "hints": [
+    "Что сейчас происходит, когда первый шаг не удался?",
+    "Ошибку надо переложить в результат другого типа: `Result<TNext>.Fail(Error)`."
+  ],
+  "solution": "int limit = 100;\n\nforeach (string text in new[] { \"40\", \"x\", \"250\" })\n{\n    Result<string> result = Parse(text).Then(value => InRange(value, limit)).Then(value => Result<string>.Success($\"power {value}\"));\n    Console.WriteLine(result.Ok ? result.Value : $\"error: {result.Error}\");\n}\n\nstatic Result<int> Parse(string text) =>\n    int.TryParse(text, out int value) ? Result<int>.Success(value) : Result<int>.Fail(\"not a number\");\n\nstatic Result<int> InRange(int value, int limit)\n{\n    Console.WriteLine($\"checking {value}\");\n    return value <= limit ? Result<int>.Success(value) : Result<int>.Fail(\"too much\");\n}\n\nclass Result<T>\n{\n    public bool Ok { get; private init; }\n    public T Value { get; private init; }\n    public string Error { get; private init; }\n\n    public static Result<T> Success(T value) => new Result<T> { Ok = true, Value = value };\n    public static Result<T> Fail(string error) => new Result<T> { Error = error };\n\n    public Result<TNext> Then<TNext>(Func<T, Result<TNext>> step) => Ok ? step(Value) : Result<TNext>.Fail(Error);\n}\n",
+  "difficulty": "hard"
+}

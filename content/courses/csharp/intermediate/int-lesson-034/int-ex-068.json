@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-068",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Временный режим",
+  "purpose": "Приём «включить и гарантированно вернуть» нужен для настроек, цвета консоли и блокировок.",
+  "statement": "Допиши `Switch`: метод включает новый режим и возвращает объект, который при закрытии вернёт прежний. Режимы могут вкладываться.",
+  "starterCode": "string start = \"day\";\nvar station = new Station(start);\n\nusing (station.Switch(\"night\"))\n{\n    Console.WriteLine(station.Mode);\n    using (station.Switch(\"alarm\")) Console.WriteLine(station.Mode);\n    Console.WriteLine(station.Mode);\n}\nConsole.WriteLine(station.Mode);\n\nclass Station\n{\n    public string Mode { get; private set; }\n    public Station(string mode) => Mode = mode;\n\n    public IDisposable Switch(string mode)\n    {\n        Mode = mode;\n        return new Restore(() => { });\n    }\n}\n\nclass Restore : IDisposable\n{\n    private readonly Action action;\n    public Restore(Action action) => this.action = action;\n    public void Dispose() => action();\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "night\nalarm\nnight\nday\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "start = \"day\"",
+          "to": "start = \"repair\""
+        }
+      ],
+      "expectedStdout": "night\nalarm\nnight\nrepair\n"
+    }
+  ],
+  "hints": [
+    "Прежний режим нужно запомнить до замены.",
+    "Лямбда в `Restore` может использовать эту переменную."
+  ],
+  "solution": "string start = \"day\";\nvar station = new Station(start);\n\nusing (station.Switch(\"night\"))\n{\n    Console.WriteLine(station.Mode);\n    using (station.Switch(\"alarm\")) Console.WriteLine(station.Mode);\n    Console.WriteLine(station.Mode);\n}\nConsole.WriteLine(station.Mode);\n\nclass Station\n{\n    public string Mode { get; private set; }\n    public Station(string mode) => Mode = mode;\n\n    public IDisposable Switch(string mode)\n    {\n        string previous = Mode;\n        Mode = mode;\n        return new Restore(() => Mode = previous);\n    }\n}\n\nclass Restore : IDisposable\n{\n    private readonly Action action;\n    public Restore(Action action) => this.action = action;\n    public void Dispose() => action();\n}\n",
+  "difficulty": "medium"
+}

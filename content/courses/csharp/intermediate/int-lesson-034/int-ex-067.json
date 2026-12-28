@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-067",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Дверь закрыта всегда",
+  "purpose": "Ручной `Close` в конце метода не выполнится, если что-то пошло не так.",
+  "statement": "Дверь должна закрываться и при ошибке, и при раннем выходе. Исправь `Visit`.",
+  "starterCode": "int[] cocoa = { 2, 0 };\n\nforeach (int amount in cocoa)\n{\n    try\n    {\n        Visit(amount);\n    }\n    catch (InvalidOperationException error)\n    {\n        Console.WriteLine(error.Message);\n    }\n}\n\nstatic void Visit(int amount)\n{\n    var door = new Door();\n    if (amount == 0) throw new InvalidOperationException(\"no cocoa\");\n    Console.WriteLine($\"took {amount}\");\n    door.Dispose();\n}\n\nclass Door : IDisposable\n{\n    public Door() => Console.WriteLine(\"open\");\n    public void Dispose() => Console.WriteLine(\"close\");\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "open\ntook 2\nclose\nopen\nclose\nno cocoa\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ 2, 0 }",
+          "to": "{ 0, 7 }"
+        }
+      ],
+      "expectedStdout": "open\nclose\nno cocoa\nopen\ntook 7\nclose\n"
+    }
+  ],
+  "hints": [
+    "Какая строка не выполнится, если выше брошено исключение?",
+    "`using var door = new Door();` закроет дверь сам."
+  ],
+  "solution": "int[] cocoa = { 2, 0 };\n\nforeach (int amount in cocoa)\n{\n    try\n    {\n        Visit(amount);\n    }\n    catch (InvalidOperationException error)\n    {\n        Console.WriteLine(error.Message);\n    }\n}\n\nstatic void Visit(int amount)\n{\n    using var door = new Door();\n    if (amount == 0) throw new InvalidOperationException(\"no cocoa\");\n    Console.WriteLine($\"took {amount}\");\n}\n\nclass Door : IDisposable\n{\n    public Door() => Console.WriteLine(\"open\");\n    public void Dispose() => Console.WriteLine(\"close\");\n}\n",
+  "difficulty": "easy"
+}

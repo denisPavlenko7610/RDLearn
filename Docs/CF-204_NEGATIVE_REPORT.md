@@ -1,6 +1,6 @@
 # CF-204 — Отклонение неверных решений
 
-Проверено: 2026-12-28T14:07:45.861Z. Для каждого задания отправлен C# вариант, печатающий уникальную строку `INTENTIONALLY_WRONG_<ID>`. Ожидаемый вывод задания при этом не менялся; production runner обязан вернуть `failed-tests`.
+Проверено: 2026-12-28T14:34:36.288Z. Для каждого задания отправлен C# вариант, печатающий уникальную строку `INTENTIONALLY_WRONG_<ID>`. Ожидаемый вывод задания при этом не менялся; production runner обязан вернуть `failed-tests`.
 
 | ID | Результат | Статус runner | Ожидалось | Неверный вывод |
 |---|---|---|---|---|
@@ -60,6 +60,97 @@
 | int-ex-008 | REJECTED | failed-tests | `42\n` | `INTENTIONALLY_WRONG_int-ex-008\n` |
 | int-ex-009 | REJECTED | failed-tests | `30\n40\n` | `INTENTIONALLY_WRONG_int-ex-009\n` |
 | int-ex-010 | REJECTED | failed-tests | `100\n75\n` | `INTENTIONALLY_WRONG_int-ex-010\n` |
+| int-ex-011 | REJECTED | failed-tests | `ok\ncheck\ncheck\n` | `INTENTIONALLY_WRONG_int-ex-011\n` |
+| int-ex-012 | REJECTED | failed-tests | `30\ngap\ngap\n5\n` | `INTENTIONALLY_WRONG_int-ex-012\n` |
+| int-ex-013 | REJECTED | failed-tests | `North: 11-22\nSouth: no phone\nHarbor: no phone\n` | `INTENTIONALLY_WRONG_int-ex-013\n` |
+| int-ex-014 | REJECTED | failed-tests | `north N1\nmissing name\nmissing code\n` | `INTENTIONALLY_WRONG_int-ex-014\n` |
+| int-ex-015 | REJECTED | failed-tests | `A7: True\nB2: False\nC3: False\nD4: False\n` | `INTENTIONALLY_WRONG_int-ex-015\n` |
+| int-ex-016 | REJECTED | failed-tests | `commands: send, list\nmira <- 2\nlisting\nerror\nerror\n` | `INTENTIONALLY_WRONG_int-ex-016\n` |
+| int-ex-017 | REJECTED | failed-tests | `closed\nslow\nopen\nclosed\n` | `INTENTIONALLY_WRONG_int-ex-017\n` |
+| int-ex-018 | REJECTED | failed-tests | `40\n25\n50\n10\n` | `INTENTIONALLY_WRONG_int-ex-018\n` |
+| int-ex-019 | REJECTED | failed-tests | `2\n` | `INTENTIONALLY_WRONG_int-ex-019\n` |
+| int-ex-020 | REJECTED | failed-tests | `Order { Item = lamp, Amount = 3 }\nbad amount 0\nbad amount 11\n` | `INTENTIONALLY_WRONG_int-ex-020\n` |
+| int-ex-021 | REJECTED | failed-tests | `ok ok ok\n7 7 7\nTrue True True\n` | `INTENTIONALLY_WRONG_int-ex-021\n` |
+| int-ex-022 | REJECTED | failed-tests | `42\n-1\nren\n` | `INTENTIONALLY_WRONG_int-ex-022\n` |
+| int-ex-023 | REJECTED | failed-tests | `41\nA7\n` | `INTENTIONALLY_WRONG_int-ex-023\n` |
+| int-ex-024 | REJECTED | failed-tests | `30 40 50\none two\n` | `INTENTIONALLY_WRONG_int-ex-024\n` |
+| int-ex-025 | REJECTED | failed-tests | `15\niona\n` | `INTENTIONALLY_WRONG_int-ex-025\n` |
+| int-ex-026 | REJECTED | failed-tests | `9 fire\n2 air\n2 door\n` | `INTENTIONALLY_WRONG_int-ex-026\n` |
+| int-ex-027 | REJECTED | failed-tests | `65\n90\n` | `INTENTIONALLY_WRONG_int-ex-027\n` |
+| int-ex-028 | REJECTED | failed-tests | `A7\n` | `INTENTIONALLY_WRONG_int-ex-028\n` |
+| int-ex-029 | REJECTED | failed-tests | `True\nFalse\n1\n` | `INTENTIONALLY_WRONG_int-ex-029\n` |
+| int-ex-030 | REJECTED | failed-tests | `True\nFalse\nid changed\nCrate { Id = 1, Weight = 25 }\n` | `INTENTIONALLY_WRONG_int-ex-030\n` |
+| int-ex-031 | REJECTED | failed-tests | `silent: 2\nstrangers: 1\n4 3\n` | `INTENTIONALLY_WRONG_int-ex-031\n` |
+| int-ex-032 | REJECTED | failed-tests | `allowed\npartial\ndenied\n` | `INTENTIONALLY_WRONG_int-ex-032\n` |
+| int-ex-033 | REJECTED | failed-tests | `2\n` | `INTENTIONALLY_WRONG_int-ex-033\n` |
+| int-ex-034 | REJECTED | failed-tests | `5\n` | `INTENTIONALLY_WRONG_int-ex-034\n` |
+| int-ex-035 | REJECTED | failed-tests | `10\n15\n35\n15\n18\n` | `INTENTIONALLY_WRONG_int-ex-035\n` |
+| int-ex-036 | REJECTED | failed-tests | `5\n12\nerror\nerror\n` | `INTENTIONALLY_WRONG_int-ex-036\n` |
+| int-ex-037 | REJECTED | failed-tests | `a7: 3\nb2: 1\n` | `INTENTIONALLY_WRONG_int-ex-037\n` |
+| int-ex-038 | REJECTED | failed-tests | `1 2\n` | `INTENTIONALLY_WRONG_int-ex-038\n` |
+| int-ex-039 | REJECTED | failed-tests | `iona: 1\nmira: 1\nren: 3\n` | `INTENTIONALLY_WRONG_int-ex-039\n` |
+| int-ex-040 | REJECTED | failed-tests | `already waiting\nserved mira\n2\nserved ren\nserved mira\nnobody\n` | `INTENTIONALLY_WRONG_int-ex-040\n` |
+| int-ex-041 | REJECTED | failed-tests | `signal 1\nsignal 2\nsignal 3\n6\n` | `INTENTIONALLY_WRONG_int-ex-041\n` |
+| int-ex-042 | REJECTED | failed-tests | `10\ninf\n11\n?\n3\n` | `INTENTIONALLY_WRONG_int-ex-042\n` |
+| int-ex-043 | REJECTED | failed-tests | `160\n100\n80\n` | `INTENTIONALLY_WRONG_int-ex-043\n` |
+| int-ex-044 | REJECTED | failed-tests | `A7: True True\nB2: False True\nC3: False True\n` | `INTENTIONALLY_WRONG_int-ex-044\n` |
+| int-ex-045 | REJECTED | failed-tests | `0: north\n1: south\n2: harbor\n` | `INTENTIONALLY_WRONG_int-ex-045\n` |
+| int-ex-046 | REJECTED | failed-tests | `ping\npong\nping\nlimit reached\nlimit reached\n` | `INTENTIONALLY_WRONG_int-ex-046\n` |
+| int-ex-047 | REJECTED | failed-tests | `low: 15\nlow: 10\n` | `INTENTIONALLY_WRONG_int-ex-047\n` |
+| int-ex-048 | REJECTED | failed-tests | `ALARM\nnormal\nALARM\n` | `INTENTIONALLY_WRONG_int-ex-048\n` |
+| int-ex-049 | REJECTED | failed-tests | `first\nthird\n` | `INTENTIONALLY_WRONG_int-ex-049\n` |
+| int-ex-050 | REJECTED | failed-tests | `first 5\nall 5\nall 8\n` | `INTENTIONALLY_WRONG_int-ex-050\n` |
+| int-ex-051 | REJECTED | failed-tests | `door lamp open pump\n` | `INTENTIONALLY_WRONG_int-ex-051\n` |
+| int-ex-052 | REJECTED | failed-tests | `maps: Kai\nradio: Mira\nradio: Ren\nrepair: Ren\n` | `INTENTIONALLY_WRONG_int-ex-052\n` |
+| int-ex-053 | REJECTED | failed-tests | `high cable\nhigh fire\nmedium air\nlow door\n` | `INTENTIONALLY_WRONG_int-ex-053\n` |
+| int-ex-054 | REJECTED | failed-tests | `1/3: iona kai\n3/3: sam\n9/3:\n` | `INTENTIONALLY_WRONG_int-ex-054\n` |
+| int-ex-055 | REJECTED | failed-tests | `South pump x3\nNorth door x2\n` | `INTENTIONALLY_WRONG_int-ex-055\n` |
+| int-ex-056 | REJECTED | failed-tests | `28\n` | `INTENTIONALLY_WRONG_int-ex-056\n` |
+| int-ex-057 | REJECTED | failed-tests | `B2 -> Harbor\nA7 -> Tower\nB2 -> Depot\n` | `INTENTIONALLY_WRONG_int-ex-057\n` |
+| int-ex-058 | REJECTED | failed-tests | `Harbor: 45\nNorth: 15\nGarden: 0\nSouth: 0\n` | `INTENTIONALLY_WRONG_int-ex-058\n` |
+| int-ex-059 | REJECTED | failed-tests | `reading S1\nreading S2\nmax 100\nmin 98\n` | `INTENTIONALLY_WRONG_int-ex-059\n` |
+| int-ex-060 | REJECTED | failed-tests | `read ' ok '\n> ok\nread ''\nread 'low'\n> low\nread 'stop'\n` | `INTENTIONALLY_WRONG_int-ex-060\n` |
+| int-ex-061 | REJECTED | failed-tests | `gate is closed\nFormatException\n` | `INTENTIONALLY_WRONG_int-ex-061\n` |
+| int-ex-062 | REJECTED | failed-tests | `level 2\nbad digit\nalone\n` | `INTENTIONALLY_WRONG_int-ex-062\n` |
+| int-ex-063 | REJECTED | failed-tests | `retry\nnot found\nstop: code 403\n` | `INTENTIONALLY_WRONG_int-ex-063\n` |
+| int-ex-064 | REJECTED | failed-tests | `retry 1\nretry 2\ndata\nretry 1\nretry 2\nfailed: timeout\nfailed: wrong password\n` | `INTENTIONALLY_WRONG_int-ex-064\n` |
+| int-ex-065 | REJECTED | failed-tests | `0\n1\n2\n` | `INTENTIONALLY_WRONG_int-ex-065\n` |
+| int-ex-066 | REJECTED | failed-tests | `lamp closed\nerror: radio is stuck\npower closed\n` | `INTENTIONALLY_WRONG_int-ex-066\n` |
+| int-ex-067 | REJECTED | failed-tests | `open\ntook 2\nclose\nopen\nclose\nno cocoa\n` | `INTENTIONALLY_WRONG_int-ex-067\n` |
+| int-ex-068 | REJECTED | failed-tests | `night\nalarm\nnight\nday\n` | `INTENTIONALLY_WRONG_int-ex-068\n` |
+| int-ex-069 | REJECTED | failed-tests | `accepted\nshort name; bad floor; bad mail\nbad floor\n` | `INTENTIONALLY_WRONG_int-ex-069\n` |
+| int-ex-070 | REJECTED | failed-tests | `checking 40\npower 40\nerror: not a number\nchecking 250\nerror: too much\n` | `INTENTIONALLY_WRONG_int-ex-070\n` |
+| int-ex-071 | REJECTED | failed-tests | `45\n` | `INTENTIONALLY_WRONG_int-ex-071\n` |
+| int-ex-072 | REJECTED | failed-tests | `False\nTrue\n5\n` | `INTENTIONALLY_WRONG_int-ex-072\n` |
+| int-ex-073 | REJECTED | failed-tests | `ask north\nask south\nsouth: 7\nnorth: 3\ntotal 10\n` | `INTENTIONALLY_WRONG_int-ex-073\n` |
+| int-ex-074 | REJECTED | failed-tests | `load north\nload south\n40 40 40\n` | `INTENTIONALLY_WRONG_int-ex-074\n` |
+| int-ex-075 | REJECTED | failed-tests | `1749\nharbor\n` | `INTENTIONALLY_WRONG_int-ex-075\n` |
+| int-ex-076 | REJECTED | failed-tests | `all clear\nno answer\n` | `INTENTIONALLY_WRONG_int-ex-076\n` |
+| int-ex-077 | REJECTED | failed-tests | `part 1\npart 2\ncancelled\n` | `INTENTIONALLY_WRONG_int-ex-077\n` |
+| int-ex-078 | REJECTED | failed-tests | `3 False\n5 True\n` | `INTENTIONALLY_WRONG_int-ex-078\n` |
+| int-ex-079 | REJECTED | failed-tests | `saved\nfailed: empty name\n` | `INTENTIONALLY_WRONG_int-ex-079\n` |
+| int-ex-080 | REJECTED | failed-tests | `ok: 2\nno link: south\nno link: tower\n` | `INTENTIONALLY_WRONG_int-ex-080\n` |
+| int-ex-081 | REJECTED | failed-tests | `PASS Cool_StopsAtZero 0\nPASS Cool_Subtracts 7\n` | `INTENTIONALLY_WRONG_int-ex-081\n` |
+| int-ex-082 | REJECTED | failed-tests | `PASS\nFAIL: no exception\nFAIL: InvalidOperationException\n` | `INTENTIONALLY_WRONG_int-ex-082\n` |
+| int-ex-083 | REJECTED | failed-tests | `4/4\n` | `INTENTIONALLY_WRONG_int-ex-083\n` |
+| int-ex-084 | REJECTED | failed-tests | `Good: 3/3\nBroken: 2/3\n` | `INTENTIONALLY_WRONG_int-ex-084\n` |
+| int-ex-085 | REJECTED | failed-tests | `2\n0\n1\n0\n` | `INTENTIONALLY_WRONG_int-ex-085\n` |
+| int-ex-086 | REJECTED | failed-tests | `-\n-\nab\nabc\nabc\n` | `INTENTIONALLY_WRONG_int-ex-086\n` |
+| int-ex-087 | REJECTED | failed-tests | `1/5: False\n1/6: True\n1/9: False\n2/7: True\n` | `INTENTIONALLY_WRONG_int-ex-087\n` |
+| int-ex-088 | REJECTED | failed-tests | `True after 1\nTrue after 3\nFalse after 3\n` | `INTENTIONALLY_WRONG_int-ex-088\n` |
+| int-ex-089 | REJECTED | failed-tests | `north 210\nsouth 310\nharbor 410\n` | `INTENTIONALLY_WRONG_int-ex-089\n` |
+| int-ex-090 | REJECTED | failed-tests | `no link\ncharge\ntoo heavy\ngo\n` | `INTENTIONALLY_WRONG_int-ex-090\n` |
+| int-ex-091 | REJECTED | failed-tests | `north 30\nsouth 45\nleader: south\n` | `INTENTIONALLY_WRONG_int-ex-091\n` |
+| int-ex-092 | REJECTED | failed-tests | `lamp=5, pump=30\n2 items, 35\n` | `INTENTIONALLY_WRONG_int-ex-092\n` |
+| int-ex-093 | REJECTED | failed-tests | `1. running low\n2. not enough\nmessages: 2\n` | `INTENTIONALLY_WRONG_int-ex-093\n` |
+| int-ex-094 | REJECTED | failed-tests | `blue\nru\nnot set\n` | `INTENTIONALLY_WRONG_int-ex-094\n` |
+| int-ex-095 | REJECTED | failed-tests | `30\n25\n60\n` | `INTENTIONALLY_WRONG_int-ex-095\n` |
+| int-ex-096 | REJECTED | failed-tests | `loading a\na: A\nloading b\nb: B\na: A\nloading none\nnone: empty\nnone: empty\na: A\n` | `INTENTIONALLY_WRONG_int-ex-096\n` |
+| int-ex-097 | REJECTED | failed-tests | `first: ready\nsecond: ready\nfirst: ready\nsecond: no cocoa\n` | `INTENTIONALLY_WRONG_int-ex-097\n` |
+| int-ex-098 | REJECTED | failed-tests | `configured\nsettings created\nFalse\nTrue\nNorth\n` | `INTENTIONALLY_WRONG_int-ex-098\n` |
+| int-ex-099 | REJECTED | failed-tests | `North: 50\nSouth: silent\nHarbor: 60\n` | `INTENTIONALLY_WRONG_int-ex-099\n` |
+| int-ex-100 | REJECTED | failed-tests | `North 40\nTower 0\n! South: silent\n! Harbor: bad value\n! North: duplicate\n` | `INTENTIONALLY_WRONG_int-ex-100\n` |
+| int-ex-101 | REJECTED | failed-tests | `low: North\naverage: 47\nsilent: South\naverage: unknown\nsilent: Island\n` | `INTENTIONALLY_WRONG_int-ex-101\n` |
 | jun-ex-001 | REJECTED | failed-tests | `north     12.5\neast       7.3\n` | `INTENTIONALLY_WRONG_jun-ex-001\n` |
 | jun-ex-002 | REJECTED | failed-tests | `02:05\n` | `INTENTIONALLY_WRONG_jun-ex-002\n` |
 | jun-ex-003 | REJECTED | failed-tests | `18\n` | `INTENTIONALLY_WRONG_jun-ex-003\n` |
@@ -102,6 +193,6 @@
 | jun-ex-040 | REJECTED | failed-tests | `Added 1\nInWork\nNot found\nWrong order\nDone\nUnknown command\n` | `INTENTIONALLY_WRONG_jun-ex-040\n` |
 | jun-ex-041 | REJECTED | failed-tests | `New: 2\nInWork: 1\nDone: 1\nReady: 25%\n` | `INTENTIONALLY_WRONG_jun-ex-041\n` |
 
-Итог: **97/97** неверных вариантов отклонено.
+Итог: **188/188** неверных вариантов отклонено.
 
 Повторить: `npm run content:verify-wasm`.

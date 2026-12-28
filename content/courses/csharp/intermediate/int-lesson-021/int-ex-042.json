@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-042",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Таблица калькулятора",
+  "purpose": "Так устроены меню, горячие клавиши и команды ботов.",
+  "statement": "Замени `switch` словарём действий и добавь операцию `max`. Неизвестная операция выводит `?`, деление на ноль — `inf`.",
+  "starterCode": "using System.Collections.Generic;\n\nstring[] lines = { \"8 + 2\", \"8 / 0\", \"8 max 11\", \"8 ^ 2\", \"9 / 3\" };\n\nforeach (string line in lines)\n{\n    string[] parts = line.Split(' ');\n    int a = int.Parse(parts[0]), b = int.Parse(parts[2]);\n    switch (parts[1])\n    {\n        case \"+\": Console.WriteLine(a + b); break;\n        default: Console.WriteLine(\"?\"); break;\n    }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "10\ninf\n11\n?\n3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"8 + 2\"",
+          "to": "\"7 / 2\""
+        }
+      ],
+      "expectedStdout": "3\ninf\n11\n?\n3\n"
+    }
+  ],
+  "hints": [
+    "Тип значений: `Func<int, int, string>`.",
+    "Деление: `(a, b) => b == 0 ? \"inf\" : $\"{a / b}\"`."
+  ],
+  "solution": "using System.Collections.Generic;\n\nstring[] lines = { \"8 + 2\", \"8 / 0\", \"8 max 11\", \"8 ^ 2\", \"9 / 3\" };\n\nvar operations = new Dictionary<string, Func<int, int, string>>\n{\n    [\"+\"] = (a, b) => $\"{a + b}\",\n    [\"/\"] = (a, b) => b == 0 ? \"inf\" : $\"{a / b}\",\n    [\"max\"] = (a, b) => $\"{Math.Max(a, b)}\"\n};\n\nforeach (string line in lines)\n{\n    string[] parts = line.Split(' ');\n    int a = int.Parse(parts[0]), b = int.Parse(parts[2]);\n    Console.WriteLine(operations.TryGetValue(parts[1], out var operation) ? operation(a, b) : \"?\");\n}\n",
+  "difficulty": "medium"
+}
