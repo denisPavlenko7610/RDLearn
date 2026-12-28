@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-020",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Сумма выбранных показаний",
+  "purpose": "Пустой срез даёт нулевую сумму без доступа к элементам.",
+  "statement": "Сложи показания в окне от start длиной length без копии массива. Окно может быть пустым, в том числе после последнего элемента. Для пустого окна выведи 0.",
+  "starterCode": "int[] readings = { 99, 7, 12, 42 };\nint start = 1, length = 2;\nReadOnlySpan<int> selected = readings.AsSpan(start);\nint total = 0;\nforeach (int reading in selected)\n    total += reading;\nConsole.WriteLine(total);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "19\n"
+    },
+    {
+      "id": "empty-at-end",
+      "replace": [
+        {
+          "from": "int start = 1, length = 2;",
+          "to": "int start = readings.Length, length = 0;"
+        }
+      ],
+      "expectedStdout": "0\n"
+    },
+    {
+      "id": "one-reading",
+      "replace": [
+        {
+          "from": "int start = 1, length = 2;",
+          "to": "int start = 0, length = 1;"
+        }
+      ],
+      "expectedStdout": "99\n"
+    }
+  ],
+  "hints": [
+    "Согласуй границы окна с исходными параметрами: длина важна даже при нулевом значении.",
+    "Проверь, что перебор представления не требует читать selected[0]."
+  ],
+  "solution": "int[] readings = { 99, 7, 12, 42 };\nint start = 1, length = 2;\nReadOnlySpan<int> selected = readings.AsSpan(start, length);\nint total = 0;\nforeach (int reading in selected)\n    total += reading;\nConsole.WriteLine(total);\n",
+  "difficulty": "medium"
+}

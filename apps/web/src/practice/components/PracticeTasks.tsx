@@ -24,6 +24,7 @@ export function PracticeTasks() {
     const [failed, setFailed] = useState(false);
     const [language, setLanguage] = useState<ExerciseLanguage | 'all'>('all');
     const [difficulty, setDifficulty] = useState<ExerciseDifficulty | 'all'>('all');
+    const [requestedByOnly, setRequestedByOnly] = useState(false);
 
     useEffect(() => {
         let active = true;
@@ -44,7 +45,7 @@ export function PracticeTasks() {
     if (failed) return <p role="alert">{text.loadError}</p>;
     if (!exercises) return null;
     const languages = [...new Set(exercises.map(exercise => exercise.language))];
-    const found = filterPracticeExercises(exercises, language, difficulty);
+    const found = filterPracticeExercises(exercises, language, difficulty, requestedByOnly);
     return (
         <details className="card practice-tasks">
             <summary>{text.title(exercises.length)}</summary>
@@ -77,12 +78,29 @@ export function PracticeTasks() {
                         ))}
                     </select>
                 </label>
+                <label>
+                    {text.requester}
+                    <select
+                        value={requestedByOnly ? 'heroes' : 'all'}
+                        onChange={event => setRequestedByOnly(event.target.value === 'heroes')}
+                    >
+                        <option value="all">{text.allExercises}</option>
+                        <option value="heroes">{text.forHeroes}</option>
+                    </select>
+                </label>
             </div>
             <p role="status">{text.found(found.length)}</p>
             <ul>
                 {found.map(exercise => (
                     <li key={exercise.id}>
-                        <a href={exercisePath(exercise)}>{exercise.title}</a>
+                        <a href={exercisePath(exercise)}>
+                            {exercise.title}
+                            {exercise.requestedBy && (
+                                <small className="row-note">
+                                    {messages.lesson.requestedBy(messages.companions.crew[exercise.requestedBy].name)}
+                                </small>
+                            )}
+                        </a>
                         <span>
                             {languageLabels[exercise.language]} · {text.difficultyLabels[exercise.difficulty]}
                         </span>

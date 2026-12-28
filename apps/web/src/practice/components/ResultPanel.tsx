@@ -15,6 +15,7 @@ import {explainCompileError} from '../runtime/compile-error';
 import {getModuleCompletion} from '../module-completion';
 import {ModuleCompletionCard} from './ModuleCompletionCard';
 import {ModuleCompletionScene} from './ModuleCompletionScene';
+import {SamBreak} from './SamBreak';
 import {SupportOffer} from './SupportOffer';
 import type {ProgressDatabase} from '../../infrastructure/progress/database';
 import {nextStruggleHelpStep, type StruggleHelpStep} from '../struggle-help';
@@ -231,6 +232,9 @@ export function ResultPanel({
                             scene={moduleCompletion.scene}
                             database={database}
                         />
+                    )}
+                    {moduleCompletion && storyEnabled && module && (
+                        <SamBreak key={'sam-break-' + module.id} moduleId={module.id} />
                     )}
                     {result.status === 'failed-tests' && (
                         <p>

@@ -301,6 +301,9 @@ export const ru = {
         allLanguages: 'Все языки',
         difficulty: 'Сложность',
         anyDifficulty: 'Любая сложность',
+        requester: 'Кто попросил',
+        allExercises: 'Все задания',
+        forHeroes: 'Для героев',
         difficultyLabels: {
             easy: 'Начальный',
             medium: 'Средний',

@@ -584,7 +584,7 @@ test("estimates lesson time from text, examples, steps and required exercises", 
   assert.equal(estimate("\n```csharp\n" + words(900) + "\n```\n", [easy]), 5);
 });
 
-test("lists every course with drafts also without drafts once their lessons are reviewed", () => {
+test("lists the advanced sample only in author preview", () => {
   const ids = (assets) =>
     parseAsset(assets, "content/courses.json").courses.map(({ id }) => id);
 
@@ -592,6 +592,7 @@ test("lists every course with drafts also without drafts once their lessons are 
     "csharp-basic",
     "csharp-junior",
     "csharp-intermediate",
+    "csharp-advanced",
     "python-basics",
     "ai-agents",
     "programming-intro",
@@ -599,7 +600,7 @@ test("lists every course with drafts also without drafts once their lessons are 
   ]);
   assert.deepEqual(
     ids(generateAssets()),
-    ids(generateAssets({ includeDrafts: true })),
+    ids(generateAssets({ includeDrafts: true })).filter((id) => id !== "csharp-advanced"),
   );
 });
 

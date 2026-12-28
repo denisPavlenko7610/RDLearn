@@ -85,6 +85,25 @@ test("shows module summary after the module is completed", async ({ page }) => {
   await expect(scene).toHaveCount(0);
   await expect(output).toBeFocused();
 
+  const sam = output.getByRole("region", {name: "Перерыв у Сэма"});
+  await expect(sam.getByRole("button", {name: "Пропустить"})).toBeVisible();
+  await sam.getByRole("button", {name: "Собрать заказ"}).press("Enter");
+  const checkOrder = sam.getByRole("button", {name: "Проверить заказ"});
+  await expect(checkOrder).toBeDisabled();
+  for (const [cup, tray] of [
+      ["180", "В заказ"],
+      ["120.5", "В запас"],
+      ["250", "В запас"],
+      ["90.5", "В запас"],
+  ]) {
+      await sam.getByRole("group", {name: cup, exact: true}).getByRole("radio", {name: tray}).press("Space");
+  }
+  await checkOrder.press("Enter");
+  await expect(sam.getByRole("status")).toContainText("Чашек на другом подносе: 1");
+  await sam.getByRole("group", {name: "250", exact: true}).getByRole("radio", {name: "В заказ"}).press("Space");
+  await checkOrder.press("Enter");
+  await expect(sam.getByRole("status")).toHaveText("Заказ собран. Сэм забирает поднос.");
+
   await support.getByRole("button", { name: "Не сейчас" }).click();
   await expect(support).toHaveCount(0);
   await expect(output).toBeFocused();

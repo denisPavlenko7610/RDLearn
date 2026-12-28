@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-019",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Правка участка буфера",
+  "purpose": "Изменение через Span<T> должно быть видно в исходном буфере.",
+  "statement": "В выделенном непустом участке первая запись ошибочна. Оставь присваивание нуля через selected и измени способ получения участка: нужна правка общего буфера без копии.",
+  "starterCode": "int[] readings = { 99, 7, 12, 42 };\nint start = 1, length = 2;\nvar selected = readings[start..(start + length)];\nselected[0] = 0;\nConsole.WriteLine(string.Join(\",\", readings));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "99,0,12,42\n"
+    },
+    {
+      "id": "other-range",
+      "replace": [
+        {
+          "from": "int[] readings = { 99, 7, 12, 42 };",
+          "to": "int[] readings = { 5, 6, 7, 8, 9 };"
+        },
+        {
+          "from": "int start = 1, length = 2;",
+          "to": "int start = 2, length = 2;"
+        }
+      ],
+      "expectedStdout": "5,6,0,8,9\n"
+    }
+  ],
+  "hints": [
+    "Что появляется при срезе массива оператором диапазона?",
+    "Метод AsSpan задаёт начало и длину представления над тем же массивом."
+  ],
+  "solution": "int[] readings = { 99, 7, 12, 42 };\nint start = 1, length = 2;\nSpan<int> selected = readings.AsSpan(start, length);\nselected[0] = 0;\nConsole.WriteLine(string.Join(\",\", readings));\n",
+  "difficulty": "medium"
+}

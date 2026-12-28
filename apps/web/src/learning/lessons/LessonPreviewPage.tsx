@@ -11,6 +11,7 @@ import {LessonProgressRepository} from '../../infrastructure/progress/lesson-pro
 import {getProgressStorageErrorMessage} from '../../infrastructure/progress/storage-error';
 import {BookmarkToggle} from '../bookmarks/BookmarkToggle';
 import {CourseOutline} from './CourseOutline';
+import {RenRepair} from './activities/RenRepair';
 import {LessonArticle} from './LessonArticle';
 import {LessonTableOfContents} from './LessonTableOfContents';
 import {readReturnLesson} from './lesson-return';
@@ -22,9 +23,18 @@ import {readStoryEnabled} from '../story/story-mode';
 import {useLessonSteps} from './useLessonSteps';
 import {useNextStep} from '../journey/useNextStep';
 import {sceneOfModule} from '../story/scene';
+import type {CompanionName} from '../story/companion-talk';
 import './lesson-page.css';
 
-export function LessonPreviewPage({content}: {content: LessonPreview}) {
+const introPortraits: Readonly<Partial<Record<string, CompanionName>>> = {
+    'cs-lesson-001': 'mira',
+    'cs-lesson-002': 'ren',
+    'cs-lesson-003': 'iona',
+    'cs-lesson-004': 'ren',
+    'cs-lesson-005': 'kai',
+};
+
+export function LessonPreviewPage({content}: { content: LessonPreview }) {
     const database = useProgressDatabase();
     const [progressError, setProgressError] = useState<string | null>(null);
     // The step depends on this lesson being the last opened one, so it waits for the record.
@@ -91,19 +101,27 @@ export function LessonPreviewPage({content}: {content: LessonPreview}) {
                         {content.minutes !== undefined && ` · ${messages.course.duration(content.minutes)}`}
                     </span>
                 )}
-                <BookmarkToggle targetType="lesson" targetId={content.id} />
+                <BookmarkToggle targetType="lesson" targetId={content.id}/>
                 <Button onClick={() => showWhole(!whole)}>
                     {whole ? messages.lesson.steps.showSteps : messages.lesson.steps.showWhole}
                 </Button>
             </div>
             {returnLink}
             {progressError && <p role="alert">{progressError}</p>}
-            {content.number === '1.1' && <IntroductionOffer courseId={content.course.id} />}
+            {content.number === '1.1' && <IntroductionOffer courseId={content.course.id}/>}
             <div className="lesson-aside">
-                {whole && <LessonTableOfContents markdown={markdown} />}
-                <CourseOutline courseId={content.course.id} lessonId={content.id} />
+                {whole && <LessonTableOfContents markdown={markdown}/>}
+                <CourseOutline courseId={content.course.id} lessonId={content.id}/>
             </div>
-            <LessonArticle markdown={markdown} hiddenSteps={hiddenSteps} />
+            <LessonArticle
+                markdown={markdown}
+                hiddenSteps={hiddenSteps}
+                storyPortrait={storyEnabled ? introPortraits[content.id] : undefined}
+            >
+                {(whole || finished) && content.next && content.course.id === 'csharp-basic' && (
+                    <RenRepair key={content.id} lessonId={content.id}/>
+                )}
+            </LessonArticle>
             {!whole && (
                 <div className="lesson-steps">
                     <p>{messages.lesson.steps.progress(shown + 1, steps.length)}</p>
@@ -162,7 +180,7 @@ export function LessonPreviewPage({content}: {content: LessonPreview}) {
                                 <span className="row-meta">
                                     {messages.practiceCatalog.difficultyLabels[exercise.difficulty]}
                                 </span>
-                                <Icon name="arrow" size={18} />
+                                <Icon name="arrow" size={18}/>
                             </li>
                         ))}
                     </ol>
@@ -175,7 +193,7 @@ export function LessonPreviewPage({content}: {content: LessonPreview}) {
                             {content.articles.map(article => (
                                 <li key={article.href}>
                                     <a href={article.href}>{article.title}</a>
-                                    <Icon name="arrow" size={18} />
+                                    <Icon name="arrow" size={18}/>
                                 </li>
                             ))}
                         </ul>
@@ -190,7 +208,7 @@ export function LessonPreviewPage({content}: {content: LessonPreview}) {
                                     {content.deeper.title}
                                     <small className="row-note">{content.deeper.question}</small>
                                 </a>
-                                <Icon name="arrow" size={18} />
+                                <Icon name="arrow" size={18}/>
                             </li>
                         </ul>
                     </section>
@@ -203,7 +221,7 @@ export function LessonPreviewPage({content}: {content: LessonPreview}) {
                             {content.relatedLessons.map(({href, title}) => (
                                 <li key={href}>
                                     <a href={href}>{title}</a>
-                                    <Icon name="arrow" size={18} />
+                                    <Icon name="arrow" size={18}/>
                                 </li>
                             ))}
                         </ul>

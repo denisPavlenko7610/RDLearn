@@ -1,4 +1,6 @@
-import {createContext, useContext, useEffect, useId, useMemo, useState, type ReactNode} from 'react';
+import {Children, createContext, useContext, useEffect, useId, useMemo, useState, type ReactNode} from 'react';
+import {CharacterArt} from '../../components/companions/CharacterArt';
+import type {CompanionName} from '../story/companion-talk';
 import type {Components, ExtraProps} from 'react-markdown';
 import {ProgramError} from '../../components/ProgramError';
 import {Button} from '../../components/ui';
@@ -24,7 +26,7 @@ function getText(node: MarkdownElement): string {
         .join('');
 }
 
-function RunnableExample({source, broken, children}: {source: string; broken: boolean; children: ReactNode}) {
+function RunnableExample({source, broken, children}: { source: string; broken: boolean; children: ReactNode }) {
     const runner = useContext(LessonRunnerContext);
     const waitForPreload = useContext(PreloadContext);
     const id = useId();
@@ -61,7 +63,8 @@ function RunnableExample({source, broken, children}: {source: string; broken: bo
                         {messages.practice.stop}
                     </Button>
                 ) : (
-                    <Button variant="primary" disabled={runner.activeId !== null || (waitForPreload && !runner.ready)} onClick={() => runner.run(id, code)}>
+                    <Button variant="primary" disabled={runner.activeId !== null || (waitForPreload && !runner.ready)}
+                            onClick={() => runner.run(id, code)}>
                         <span aria-hidden="true">▶</span> {messages.practice.run}
                     </Button>
                 )}
@@ -100,7 +103,7 @@ function RunnableExample({source, broken, children}: {source: string; broken: bo
                                 {messages.lesson.exampleDiagnostic(diagnostic.line, diagnostic.message)}
                             </p>
                         ))}
-                        <ProgramError result={result} />
+                        <ProgramError result={result}/>
                         {result.status === 'success' && !result.stdout && <p>{messages.lesson.exampleNoOutput}</p>}
                     </>
                 )}
@@ -111,10 +114,24 @@ function RunnableExample({source, broken, children}: {source: string; broken: bo
 
 const noHiddenSteps: ReadonlySet<string> = new Set();
 const HiddenStepsContext = createContext(noHiddenSteps);
+const StoryPortraitContext = createContext<CompanionName | undefined>(undefined);
 
 /** Steps that are not open yet stay in the page, so their examples and answers keep their state. */
-function LessonSection({step, children}: {step: string; children: ReactNode}) {
+function LessonSection({step, children}: { step: string; children: ReactNode }) {
     const hiddenSteps = useContext(HiddenStepsContext);
+    const portrait = useContext(StoryPortraitContext);
+    if (portrait && step === 'архив-горизонта') {
+        const [heading, ...story] = Children.toArray(children);
+        return (
+            <section className="lesson-manga" hidden={hiddenSteps.has(step)}>
+                <div className="lesson-manga-city">{heading}</div>
+                <div className="lesson-manga-dialogue">
+                    <CharacterArt name={portrait} mood="happy"/>
+                    <div>{story}</div>
+                </div>
+            </section>
+        );
+    }
     return <section hidden={hiddenSteps.has(step)}>{children}</section>;
 }
 
@@ -132,31 +149,31 @@ const lessonComponents: Components = {
 
         if (classNames.includes('language-quiz')) {
             const quiz = parseQuiz(source);
-            return quiz && <LessonQuiz quiz={quiz} />;
+            return quiz && <LessonQuiz quiz={quiz}/>;
         }
         if (classNames.includes('language-predict')) {
             const predict = parsePredict(source);
-            return predict && <LessonPredict predict={predict} />;
+            return predict && <LessonPredict predict={predict}/>;
         }
         if (classNames.includes('language-order')) {
             const step = parseOrder(source);
-            return step && <LessonOrder step={step} />;
+            return step && <LessonOrder step={step}/>;
         }
         if (classNames.includes('language-fill')) {
             const fill = parseFill(source);
-            return fill && <LessonFill fill={fill} />;
+            return fill && <LessonFill fill={fill}/>;
         }
         if (classNames.includes('language-bug')) {
             const step = parseBug(source);
-            return step && <LessonBug step={step} />;
+            return step && <LessonBug step={step}/>;
         }
         if (classNames.includes('language-pairs')) {
             const step = parsePairs(source);
-            return step && <LessonPairs step={step} />;
+            return step && <LessonPairs step={step}/>;
         }
         if (classNames.includes('language-talk')) {
             const talk = parseTalk(source);
-            return talk && <LessonTalk talk={talk} />;
+            return talk && <LessonTalk talk={talk}/>;
         }
         if (
             (classNames.includes('language-csharp') || classNames.includes('language-python')) &&
@@ -181,11 +198,15 @@ const lessonComponents: Components = {
 };
 
 export function LessonArticle({
-    markdown,
-    hiddenSteps = noHiddenSteps,
-    preload = false,
-}: {
+                                  markdown,
+                                  hiddenSteps = noHiddenSteps,
+                                  preload = false,
+                                  children,
+                                  storyPortrait,
+                              }: {
     markdown: string;
+    children?: ReactNode;
+    storyPortrait?: CompanionName;
     hiddenSteps?: ReadonlySet<string>;
     /** Loads C# right away and shows how the loading goes. */
     preload?: boolean;
@@ -216,7 +237,7 @@ export function LessonArticle({
                         </p>
                     ) : (
                         <p>
-                            <span className="loading-ring" aria-hidden="true" />{' '}
+                            <span className="loading-ring" aria-hidden="true"/>{' '}
                             {messages.lesson.exampleLoading(lessonRunner.language)}
                         </p>
                     )}
@@ -224,9 +245,12 @@ export function LessonArticle({
             )}
             <PreloadContext value={preload}>
                 <article className="lesson-article">
-                    <HiddenStepsContext value={hiddenSteps}>{body}</HiddenStepsContext>
+                    <StoryPortraitContext value={storyPortrait}>
+                        <HiddenStepsContext value={hiddenSteps}>{body}</HiddenStepsContext>
+                    </StoryPortraitContext>
                 </article>
             </PreloadContext>
+            {children}
             {frame && (
                 <iframe
                     ref={frame.ref}
