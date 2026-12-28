@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-020",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Самый загруженный столбец",
+  "purpose": "Итоги по столбцам нужны в любой таблице расходов.",
+  "statement": "Строки таблицы — дни, столбцы — районы. Выведи сумму каждого района в виде `0: 9`, затем номер района с наибольшей суммой: `Max: 1`.",
+  "starterCode": "int[,] loads = { { 4, 6, 1 }, { 5, 7, 2 } };\n\n// Посчитай суммы по столбцам\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "0: 9\n1: 13\n2: 3\nMax: 1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ { 4, 6, 1 }, { 5, 7, 2 } }",
+          "to": "{ { 1, 2 }, { 1, 1 }, { 9, 1 } }"
+        }
+      ],
+      "expectedStdout": "0: 11\n1: 4\nMax: 0\n"
+    }
+  ],
+  "hints": [
+    "Какой цикл должен быть внешним, если сумма нужна по столбцам?",
+    "Сумму обнуляй для каждого столбца.",
+    "Лучшую сумму и её номер храни в двух переменных."
+  ],
+  "solution": "int[,] loads = { { 4, 6, 1 }, { 5, 7, 2 } };\nint bestSum = 0;\nint best = 0;\n\nfor (int column = 0; column < loads.GetLength(1); column++)\n{\n    int sum = 0;\n    for (int row = 0; row < loads.GetLength(0); row++)\n    {\n        sum += loads[row, column];\n    }\n    Console.WriteLine($\"{column}: {sum}\");\n    if (sum > bestSum)\n    {\n        bestSum = sum;\n        best = column;\n    }\n}\n\nConsole.WriteLine($\"Max: {best}\");\n",
+  "difficulty": "medium"
+}

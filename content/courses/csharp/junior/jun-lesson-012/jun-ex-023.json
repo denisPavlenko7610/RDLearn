@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-023",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Вычеркнуть починенных",
+  "purpose": "Удалять во время `foreach` нельзя, а готовым методом — можно.",
+  "statement": "Убери из списка заряды от 50 и выше. Выведи, сколько убрано, а потом оставшиеся значения через пробел.",
+  "starterCode": "using System.Collections.Generic;\n\nList<int> charges = new List<int> { 60, 15, 80, 5 };\n\n// Убери лишние заряды\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2\n15 5\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ 60, 15, 80, 5 }",
+          "to": "{ 50, 49, 10, 7 }"
+        }
+      ],
+      "expectedStdout": "1\n49 10 7\n"
+    }
+  ],
+  "hints": [
+    "Какой метод удаляет все подходящие элементы сразу?",
+    "`RemoveAll` возвращает количество удалённых. Собрать строку поможет `string.Join`."
+  ],
+  "solution": "using System.Collections.Generic;\n\nList<int> charges = new List<int> { 60, 15, 80, 5 };\nint removed = charges.RemoveAll(charge => charge >= 50);\nConsole.WriteLine(removed);\nConsole.WriteLine(string.Join(\" \", charges));\n",
+  "difficulty": "easy"
+}

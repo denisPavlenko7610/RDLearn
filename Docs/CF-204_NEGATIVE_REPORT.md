@@ -1,6 +1,6 @@
 # CF-204 — Отклонение неверных решений
 
-Проверено: 2026-12-26T18:21:21.976Z. Для каждого задания отправлен C# вариант, печатающий уникальную строку `INTENTIONALLY_WRONG_<ID>`. Ожидаемый вывод задания при этом не менялся; production runner обязан вернуть `failed-tests`.
+Проверено: 2026-12-28T14:07:45.861Z. Для каждого задания отправлен C# вариант, печатающий уникальную строку `INTENTIONALLY_WRONG_<ID>`. Ожидаемый вывод задания при этом не менялся; production runner обязан вернуть `failed-tests`.
 
 | ID | Результат | Статус runner | Ожидалось | Неверный вывод |
 |---|---|---|---|---|
@@ -49,6 +49,7 @@
 | cs-ex-043 | REJECTED | failed-tests | `LOW STOCK\ngear: 4\nwire: 2\n` | `INTENTIONALLY_WRONG_cs-ex-043\n` |
 | cs-ex-044 | REJECTED | failed-tests | `RIGHT\nRIGHT\nRIGHT\nRIGHT\nRIGHT\nTAKE\n` | `INTENTIONALLY_WRONG_cs-ex-044\n` |
 | cs-ex-045 | REJECTED | failed-tests | `Настраиваем сигнал Дельты. Частота от 1 до 10.\nПриёмник готов к поиску.\n` | `INTENTIONALLY_WRONG_cs-ex-045\n` |
+| cs-ex-046 | REJECTED | failed-tests | `RIGHT\nRIGHT\nRIGHT\nRIGHT\nRIGHT\nTAKE\n` | `INTENTIONALLY_WRONG_cs-ex-046\n` |
 | int-ex-001 | REJECTED | failed-tests | `4\n100\n` | `INTENTIONALLY_WRONG_int-ex-001\n` |
 | int-ex-002 | REJECTED | failed-tests | `30\n45\n` | `INTENTIONALLY_WRONG_int-ex-002\n` |
 | int-ex-003 | REJECTED | failed-tests | `20\n` | `INTENTIONALLY_WRONG_int-ex-003\n` |
@@ -59,7 +60,48 @@
 | int-ex-008 | REJECTED | failed-tests | `42\n` | `INTENTIONALLY_WRONG_int-ex-008\n` |
 | int-ex-009 | REJECTED | failed-tests | `30\n40\n` | `INTENTIONALLY_WRONG_int-ex-009\n` |
 | int-ex-010 | REJECTED | failed-tests | `100\n75\n` | `INTENTIONALLY_WRONG_int-ex-010\n` |
+| jun-ex-001 | REJECTED | failed-tests | `north     12.5\neast       7.3\n` | `INTENTIONALLY_WRONG_jun-ex-001\n` |
+| jun-ex-002 | REJECTED | failed-tests | `02:05\n` | `INTENTIONALLY_WRONG_jun-ex-002\n` |
+| jun-ex-003 | REJECTED | failed-tests | `18\n` | `INTENTIONALLY_WRONG_jun-ex-003\n` |
+| jun-ex-004 | REJECTED | failed-tests | `15\n8\nLow: 2\n` | `INTENTIONALLY_WRONG_jun-ex-004\n` |
+| jun-ex-005 | REJECTED | failed-tests | `3.5\n` | `INTENTIONALLY_WRONG_jun-ex-005\n` |
+| jun-ex-006 | REJECTED | failed-tests | `Sum: 19\nSkipped: 1\n` | `INTENTIONALLY_WRONG_jun-ex-006\n` |
+| jun-ex-007 | REJECTED | failed-tests | `3000000000\n` | `INTENTIONALLY_WRONG_jun-ex-007\n` |
+| jun-ex-008 | REJECTED | failed-tests | `0.3\n` | `INTENTIONALLY_WRONG_jun-ex-008\n` |
+| jun-ex-009 | REJECTED | failed-tests | `21\nno data\n0\n` | `INTENTIONALLY_WRONG_jun-ex-009\n` |
+| jun-ex-010 | REJECTED | failed-tests | `15\n` | `INTENTIONALLY_WRONG_jun-ex-010\n` |
+| jun-ex-011 | REJECTED | failed-tests | `FULL\nNORMAL\nECO\nOFF\n` | `INTENTIONALLY_WRONG_jun-ex-011\n` |
+| jun-ex-012 | REJECTED | failed-tests | `? jump\n1\n` | `INTENTIONALLY_WRONG_jun-ex-012\n` |
+| jun-ex-013 | REJECTED | failed-tests | `bolt, nut, wire\n` | `INTENTIONALLY_WRONG_jun-ex-013\n` |
+| jun-ex-014 | REJECTED | failed-tests | `no power\ndoor: stuck\nErrors: 2\n` | `INTENTIONALLY_WRONG_jun-ex-014\n` |
+| jun-ex-015 | REJECTED | failed-tests | `####\n####\n` | `INTENTIONALLY_WRONG_jun-ex-015\n` |
+| jun-ex-016 | REJECTED | failed-tests | `7: 0 and 2\n` | `INTENTIONALLY_WRONG_jun-ex-016\n` |
+| jun-ex-017 | REJECTED | failed-tests | `1\n` | `INTENTIONALLY_WRONG_jun-ex-017\n` |
+| jun-ex-018 | REJECTED | failed-tests | `12\n` | `INTENTIONALLY_WRONG_jun-ex-018\n` |
+| jun-ex-019 | REJECTED | failed-tests | `3\n` | `INTENTIONALLY_WRONG_jun-ex-019\n` |
+| jun-ex-020 | REJECTED | failed-tests | `0: 9\n1: 13\n2: 3\nMax: 1\n` | `INTENTIONALLY_WRONG_jun-ex-020\n` |
+| jun-ex-021 | REJECTED | failed-tests | `2..9\n` | `INTENTIONALLY_WRONG_jun-ex-021\n` |
+| jun-ex-022 | REJECTED | failed-tests | `True\nFalse\nTrue\n0\n` | `INTENTIONALLY_WRONG_jun-ex-022\n` |
+| jun-ex-023 | REJECTED | failed-tests | `2\n15 5\n` | `INTENTIONALLY_WRONG_jun-ex-023\n` |
+| jun-ex-024 | REJECTED | failed-tests | `B2 C3 A7\n` | `INTENTIONALLY_WRONG_jun-ex-024\n` |
+| jun-ex-025 | REJECTED | failed-tests | `7\n4\nUnique: 3\n` | `INTENTIONALLY_WRONG_jun-ex-025\n` |
+| jun-ex-026 | REJECTED | failed-tests | `OK\nBROKEN\nBROKEN\n` | `INTENTIONALLY_WRONG_jun-ex-026\n` |
+| jun-ex-027 | REJECTED | failed-tests | `1. gate\n2. lamp\n3. door\n` | `INTENTIONALLY_WRONG_jun-ex-027\n` |
+| jun-ex-028 | REJECTED | failed-tests | `15\n100\n0\n` | `INTENTIONALLY_WRONG_jun-ex-028\n` |
+| jun-ex-029 | REJECTED | failed-tests | `deliver\nrepair\nwait\n` | `INTENTIONALLY_WRONG_jun-ex-029\n` |
+| jun-ex-030 | REJECTED | failed-tests | `A7: 20\nT1: 35\n` | `INTENTIONALLY_WRONG_jun-ex-030\n` |
+| jun-ex-031 | REJECTED | failed-tests | `ALARM 75\nOK 2\n` | `INTENTIONALLY_WRONG_jun-ex-031\n` |
+| jun-ex-032 | REJECTED | failed-tests | `--- report ---\nBolts: 40\nSigned: Kai\n--- report ---\nGates closed\nSigned: Kai\n` | `INTENTIONALLY_WRONG_jun-ex-032\n` |
+| jun-ex-033 | REJECTED | failed-tests | `Closed: 2\n` | `INTENTIONALLY_WRONG_jun-ex-033\n` |
+| jun-ex-034 | REJECTED | failed-tests | `Opening\nOpen\nClosed\nOpening\n` | `INTENTIONALLY_WRONG_jun-ex-034\n` |
+| jun-ex-035 | REJECTED | failed-tests | `Loaded 20\nRejected 0\nRejected 51\n` | `INTENTIONALLY_WRONG_jun-ex-035\n` |
+| jun-ex-036 | REJECTED | failed-tests | `Left 6\nChecked\nMissing 3\nChecked\n` | `INTENTIONALLY_WRONG_jun-ex-036\n` |
+| jun-ex-037 | REJECTED | failed-tests | `5\n15\n40\n` | `INTENTIONALLY_WRONG_jun-ex-037\n` |
+| jun-ex-038 | REJECTED | failed-tests | `north: 12\nwest: 6\neast: 4\n` | `INTENTIONALLY_WRONG_jun-ex-038\n` |
+| jun-ex-039 | REJECTED | failed-tests | `1 gate Done\n2: Wrong order\n` | `INTENTIONALLY_WRONG_jun-ex-039\n` |
+| jun-ex-040 | REJECTED | failed-tests | `Added 1\nInWork\nNot found\nWrong order\nDone\nUnknown command\n` | `INTENTIONALLY_WRONG_jun-ex-040\n` |
+| jun-ex-041 | REJECTED | failed-tests | `New: 2\nInWork: 1\nDone: 1\nReady: 25%\n` | `INTENTIONALLY_WRONG_jun-ex-041\n` |
 
-Итог: **55/55** неверных вариантов отклонено.
+Итог: **97/97** неверных вариантов отклонено.
 
 Повторить: `npm run content:verify-wasm`.

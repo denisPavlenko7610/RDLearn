@@ -15,10 +15,12 @@ import { fileURLToPath } from "node:url";
 const root = fileURLToPath(new URL("../../", import.meta.url));
 export const webDist = path.join(root, "apps/web/dist");
 export const staticSite = path.join(root, "dist/static-site");
+const visitsWorker = path.join(root, "tools/deployment/pages/visits-worker.js");
 
 /** Pages without generated HTML of their own; must match the list in Program.cs. */
 export const clientRoutes = [
   "/start",
+  "/practice",
   "/playground",
   "/progress",
   "/bookmarks",
@@ -104,6 +106,13 @@ export function buildStaticSite(source = webDist, target = staticSite) {
       );
     }
   }
+
+  // The visit counter (ADR-019). Every other address stays a free static request.
+  cpSync(visitsWorker, path.join(target, "_worker.js"));
+  writeFileSync(
+    path.join(target, "_routes.json"),
+    JSON.stringify({ version: 1, include: ["/api/v1/visits"], exclude: [] }),
+  );
 
   // A root 404.html also turns off the Pages fallback that answers unknown paths with 200.
   writeFileSync(path.join(target, "404.html"), shell);

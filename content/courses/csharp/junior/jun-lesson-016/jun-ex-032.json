@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-032",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Отчёт с подписью",
+  "purpose": "Общий порядок шагов живёт в одном месте, меняется только содержимое.",
+  "statement": "Два отчёта повторяют заголовок и подпись. Вынеси общее в абстрактный класс `Report` с методом `Print`, а наследникам оставь только текст. Верхнюю часть программы не меняй.",
+  "starterCode": "string signature = \"Kai\";\nReport[] reports = { new StockReport(signature), new GateReport(signature) };\n\nforeach (Report report in reports) report.Print();\n\n// Создай Report, StockReport и GateReport.\n// Print выводит три строки: \"--- report ---\", текст отчёта, \"Signed: \" и подпись.\n// Текст StockReport: \"Bolts: 40\". Текст GateReport: \"Gates closed\".\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "--- report ---\nBolts: 40\nSigned: Kai\n--- report ---\nGates closed\nSigned: Kai\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "signature = \"Kai\"",
+          "to": "signature = \"Mira\""
+        }
+      ],
+      "expectedStdout": "--- report ---\nBolts: 40\nSigned: Mira\n--- report ---\nGates closed\nSigned: Mira\n"
+    }
+  ],
+  "hints": [
+    "Что в отчётах одинаково, а что отличается?",
+    "Подпись хранит `Report`, наследники передают её через `base(signature)`.",
+    "Отличается только метод `protected abstract string Body();`."
+  ],
+  "solution": "string signature = \"Kai\";\nReport[] reports = { new StockReport(signature), new GateReport(signature) };\n\nforeach (Report report in reports) report.Print();\n\nabstract class Report\n{\n    private readonly string signature;\n    protected Report(string signature) { this.signature = signature; }\n    protected abstract string Body();\n    public void Print()\n    {\n        Console.WriteLine(\"--- report ---\");\n        Console.WriteLine(Body());\n        Console.WriteLine($\"Signed: {signature}\");\n    }\n}\n\nclass StockReport : Report\n{\n    public StockReport(string signature) : base(signature) { }\n    protected override string Body() => \"Bolts: 40\";\n}\n\nclass GateReport : Report\n{\n    public GateReport(string signature) : base(signature) { }\n    protected override string Body() => \"Gates closed\";\n}\n",
+  "difficulty": "medium"
+}

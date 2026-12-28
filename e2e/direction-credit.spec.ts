@@ -13,7 +13,7 @@ test("verified module results open the next course without marking all lessons c
     });
     await page.goto("/learn");
     const dotnet = page.getByRole("article", {name: /Backend .NET/});
-    await expect(dotnet.getByText(/Откроется после зачёта: C# с нуля/)).toBeVisible();
+    await expect(dotnet.getByText(/Откроется после зачёта: C#: основы/)).toBeVisible();
     await page.evaluate(async ({course, evidence}) => {
         const database = await new Promise<IDBDatabase>((resolve, reject) => {
             const request = indexedDB.open("rdlearn-progress");
@@ -43,19 +43,19 @@ test("verified module results open the next course without marking all lessons c
     }, {course, evidence});
     await page.reload();
     await expect(dotnet.getByText("Знания подтверждены проверкой")).toBeVisible();
-    await expect(dotnet.getByRole("link", {name: "C# Intermediate"})).toBeVisible();
+    await expect(dotnet.getByRole("link", {name: "C#: Junior"})).toBeVisible();
     await expect(dotnet).toContainText(/Пройдено уроков: 0 из/);
 });
 
 test("self credit opens the shared next course in both pilot directions", async ({page}) => {
     await page.goto("/learn/csharp-intermediate");
-    await expect(page.getByRole("heading", {name: "C# Intermediate", exact: true})).toBeVisible();
+    await expect(page.getByRole("heading", {name: "C#: Middle", exact: true})).toBeVisible();
     await page.goto("/learn");
     const dotnet = page.getByRole("article", {name: /Backend .NET/});
     const unity = page.getByRole("article", {name: /Unity Developer/});
     for (const pilot of [dotnet, unity]) {
-        await expect(pilot.getByText(/Откроется после зачёта: C# с нуля/)).toBeVisible();
-        await expect(pilot.getByRole("link", {name: "C# Intermediate"})).toHaveCount(0);
+        await expect(pilot.getByText(/Откроется после зачёта: C#: основы/)).toBeVisible();
+        await expect(pilot.getByRole("link", {name: "C#: Junior"})).toHaveCount(0);
     }
     await dotnet.getByText("Уже знаю", {exact: true}).click();
     await expect(dotnet.getByText("Проверить знания по всем модулям")).toBeVisible();
@@ -63,7 +63,7 @@ test("self credit opens the shared next course in both pilot directions", async 
     await dotnet.getByRole("button", {name: "Подтвердить зачёт"}).click();
     for (const pilot of [dotnet, unity]) {
         await expect(pilot.getByText("Зачтено без проверки", {exact: true})).toBeVisible();
-        await expect(pilot.getByRole("link", {name: "C# Intermediate"})).toBeVisible();
+        await expect(pilot.getByRole("link", {name: "C#: Junior"})).toBeVisible();
         await expect(pilot).toContainText("В подготовке");
     }
     await page.reload();

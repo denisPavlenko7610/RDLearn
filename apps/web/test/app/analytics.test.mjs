@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {parseAnalyticsConfig} from '../../src/infrastructure/analytics/analytics-config.ts';
-import {analyticsConfig, readAnalyticsEnabled, saveAnalyticsEnabled, startAnalytics} from '../../src/infrastructure/analytics/analytics.ts';
+import {analyticsConfig, readAnalyticsEnabled, saveAnalyticsEnabled, startAnalytics, trackCheck, trackEvent} from '../../src/infrastructure/analytics/analytics.ts';
 
 const config = parseAnalyticsConfig('https://cloud.umami.is/script.js', 'test-website-id');
 
@@ -98,4 +98,68 @@ test('a blocked or broken tracker is silent', () => {
         startAnalytics(config, host);
         assert.doesNotThrow(() => scripts[0].onload());
     }
+});
+
+const page = {website: 'test-website-id', hostname: 'rdlearn.pages.dev', url: '/practice/cs-ex-001'};
+
+test('a path event carries only its name and a content ID', () => {
+    const {host, sent} = fakeHost();
+    trackEvent({name: 'lesson_done', id: 'cs-basics-001'}, config, host);
+    trackEvent({name: 'support_click'}, config, host);
+    assert.deepEqual(sent, [
+        {...page, name: 'lesson_done', data: {id: 'cs-basics-001'}},
+        {...page, name: 'support_click'},
+    ]);
+});
+
+test('an unknown event, an extra field or free text is rejected', () => {
+    const {host, sent} = fakeHost();
+    for (const event of [
+        {name: 'code_run', id: 'cs-ex-001'},
+        {name: 'toString', id: 'cs-ex-001'},
+        {name: 'lesson_open', id: 'cs-basics-001', code: 'secret'},
+        {name: 'lesson_open', id: 'Console.WriteLine("secret");'},
+        {name: 'lesson_open'},
+        {name: 'support_click', id: 'cs-ex-001'},
+    ]) {
+        trackEvent(event, config, host);
+    }
+    assert.equal(sent.length, 0);
+});
+
+test('a check sends an event only for what it completed for the first time', () => {
+    const {host, sent} = fakeHost();
+    const ids = {exercise: 'cs-ex-001', lesson: 'cs-basics-001', module: 'cs-module-01'};
+    trackCheck({exercise: 10, lesson: 5, module: 0}, ids, config, host);
+    trackCheck({exercise: 0, lesson: 0, module: 0}, ids, config, host);
+    assert.deepEqual(
+        sent.map(payload => payload.name),
+        ['exercise_passed', 'lesson_done'],
+    );
+});
+
+test('with the counter switched off or absent nothing is called', () => {
+    let calls = 0;
+    const tracker = () => ({track: () => calls++});
+    const off = fakeHost({tracker});
+    saveAnalyticsEnabled(false, off.host.storage);
+    trackEvent({name: 'support_click'}, config, off.host);
+    trackEvent({name: 'support_click'}, config, fakeHost({tracker, doNotTrack: '1'}).host);
+    trackEvent({name: 'support_click'}, null, fakeHost({tracker}).host);
+    assert.equal(calls, 0);
+});
+
+test('an event from before the script loaded is sent once it has', () => {
+    let loaded = false;
+    const sent = [];
+    const {host, scripts} = fakeHost({tracker: () => (loaded ? {track: payload => sent.push(payload)} : undefined)});
+    startAnalytics(config, host);
+    trackEvent({name: 'lesson_open', id: 'cs-basics-001'}, config, host);
+    loaded = true;
+    scripts[0].onload();
+    scripts[0].onload();
+    assert.deepEqual(
+        sent.map(payload => payload.name),
+        [undefined, 'lesson_open', undefined],
+    );
 });

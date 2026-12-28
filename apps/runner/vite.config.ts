@@ -3,6 +3,7 @@ import {dirname, resolve} from 'node:path';
 import {createRequire} from 'node:module';
 import {defineConfig, loadEnv, type Plugin} from 'vite';
 import wasmSharp from '@wasmsharp/vite-plugin';
+import {fullRuntime} from './full-runtime.ts';
 import {cspOrigin, pagesHeaders, runnerSecurityHeaders} from '../../tools/deployment/vite-headers.ts';
 
 /** The version in the address lets the browser keep these files for good and still get an update. */
@@ -46,7 +47,7 @@ export default defineConfig(({mode}) => {
 
     return {
         // The .NET runtime loader needs WasmSharp to serve its .wasm binary as an asset URL.
-        plugins: [wasmSharp(), pyodideAssets(), pagesHeaders(headers, ['/assets/*', '/pyodide/*'])],
+        plugins: [fullRuntime(), wasmSharp(), pyodideAssets(), pagesHeaders(headers, ['/assets/*', '/pyodide/*'])],
         define: {__PYODIDE_URL__: JSON.stringify(`/${pyodideBase()}/`)},
         resolve: {
             alias: [{
@@ -56,7 +57,7 @@ export default defineConfig(({mode}) => {
         },
         optimizeDeps: {noDiscovery: true, include: []},
         // The Python worker is an ES module: Pyodide imports its own parts at run time.
-        worker: {format: 'es'},
+        worker: {format: 'es', plugins: () => [fullRuntime()]},
         server: {port: 5174, strictPort: true},
         preview: {port: 4174, strictPort: true, headers},
         build: {sourcemap: false, target: 'esnext'},

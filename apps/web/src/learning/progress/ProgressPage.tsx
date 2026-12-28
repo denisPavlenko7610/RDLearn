@@ -7,6 +7,8 @@ import {Button} from '../../components/ui';
 import {messages} from '../../locales/index.ts';
 import type {ProgressDatabase} from '../../infrastructure/progress/database';
 import type {CourseManifest, CoursePackage} from '../content/preview-content';
+import {LevelLadder} from '../courses/LevelLadder';
+import {useLadders} from '../courses/useLadders';
 import {readStoryEnabled} from '../story/story-mode';
 import {summarizeProgress, type ProgressSummary} from './progress-summary';
 import {buildShiftJournal, type ShiftJournal} from './shift-journal';
@@ -57,6 +59,9 @@ export function ProgressPage() {
     const [storyEnabled] = useState(readStoryEnabled);
     const [state, setState] = useState<ProgressState>({status: 'loading'});
     const [retry, setRetry] = useState(0);
+    const levels = useLadders();
+    const ladders = levels.status === 'ready' ? levels.ladders : [];
+    const started = ladders.filter(({percentage}) => percentage > 0);
 
     useEffect(() => {
         let active = true;
@@ -75,12 +80,7 @@ export function ProgressPage() {
 
     return (
         <Page className="progress-page" crumbs={[{label: messages.progress.title}]}>
-            <PageHeader
-                character="kai"
-                eyebrow={messages.progress.eyebrow}
-                title={messages.progress.title}
-                description={messages.progress.localNote}
-            />
+            <PageHeader character="kai" title={messages.progress.title} />
 
             {state.status === 'loading' ? (
                 <LoadingState label={messages.progress.loading} />
@@ -90,15 +90,15 @@ export function ProgressPage() {
                 </StateCard>
             ) : (
                 <>
+                    {(started.length > 0 ? started : ladders.slice(0, 1)).map(ladder => (
+                        <LevelLadder key={ladder.id} ladder={ladder} />
+                    ))}
+
                     <SkillList />
 
                     <section aria-labelledby="progress-stats-title">
                         <h2 id="progress-stats-title">{messages.progress.statistics}</h2>
                         <dl className="progress-stat-grid">
-                            <div className="card progress-stat-card">
-                                <dt>{messages.progress.level}</dt>
-                                <dd>{state.summary.level}</dd>
-                            </div>
                             <div className="card progress-stat-card">
                                 <dt>{messages.progress.experience}</dt>
                                 <dd>{state.summary.totalXp} XP</dd>
@@ -110,14 +110,6 @@ export function ProgressPage() {
                             <div className="card progress-stat-card">
                                 <dt>{messages.progress.successfulExercises}</dt>
                                 <dd>{state.summary.successfulExercises}</dd>
-                            </div>
-                            <div className="card progress-stat-card">
-                                <dt>{messages.progress.attempts}</dt>
-                                <dd>{state.summary.attempts}</dd>
-                            </div>
-                            <div className="card progress-stat-card">
-                                <dt>{messages.progress.openedLessons}</dt>
-                                <dd>{state.summary.openedLessons}</dd>
                             </div>
                         </dl>
                     </section>

@@ -3,7 +3,7 @@ import '../styles/App.css';
 import '../styles/pages.css';
 import {ContentRoute} from '../components/ContentRoute';
 import {LoadingState, Page} from '../components/Page';
-import {RedirectToLesson} from './RedirectToLesson';
+import {Redirect} from './Redirect';
 import {supportUrl} from './site-links.ts';
 import {messages} from '../locales/index.ts';
 import {
@@ -11,14 +11,10 @@ import {
     type CourseManifest,
     type CoursePackage,
     type LessonPreview,
-    type PracticeManifest,
     type PreviewExercise,
 } from '../learning/content/preview-content';
 
 const Practice = lazy(() => import('../practice/pages/Practice'));
-const PracticeCatalog = lazy(() =>
-    import('../practice/pages/PracticeCatalog').then(m => ({default: m.PracticeCatalog})),
-);
 const CourseCatalog = lazy(() => import('../learning/catalog/CourseCatalog').then(m => ({default: m.CourseCatalog})));
 const HomePage = lazy(() => import('../learning/journey/HomePage').then(m => ({default: m.HomePage})));
 const CoursePage = lazy(() => import('../learning/courses/CoursePage').then(m => ({default: m.CoursePage})));
@@ -86,14 +82,8 @@ export default function resolveRoute(path: string) {
     if (path === '/privacy') return withSuspense(<PrivacyPage />);
     if (path === '/licenses') return withSuspense(<LicensesPage />);
     if (path === '/support' && supportUrl) return withSuspense(<SupportPage />);
-    if (path === '/practice') {
-        return (
-            <ContentRoute<PracticeManifest>
-                url="/api/v1/exercises"
-                render={({exercises}) => withSuspense(<PracticeCatalog exercises={exercises} />)}
-            />
-        );
-    }
+    // The former practice catalog lives under the playground now.
+    if (path === '/practice') return <Redirect href="/playground" />;
     if (path === '/learn') {
         return (
             <ContentRoute<CourseManifest>
@@ -132,7 +122,7 @@ export default function resolveRoute(path: string) {
                 url={url}
                 render={content =>
                     content.slug !== requestedSlug ? (
-                        <RedirectToLesson href={lessonPath(courseId, content.slug)} />
+                        <Redirect href={lessonPath(courseId, content.slug)} />
                     ) : (
                         withSuspense(<LessonPreviewPage content={content} />)
                     )

@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-031",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Датчики с проверкой",
+  "purpose": "Общая проверка в базовом классе не даст забыть её в новом датчике.",
+  "statement": "Допиши датчики. `Read` в базовом классе уже решает, выводить ли тревогу, но не знает самих значений. `HeatSensor` отдаёт переданную температуру и предел 60, `GasSensor` — переданный уровень и предел 5.",
+  "starterCode": "Sensor[] sensors = { new HeatSensor(75), new GasSensor(2) };\n\nforeach (Sensor sensor in sensors) Console.WriteLine(sensor.Read());\n\nabstract class Sensor\n{\n    protected abstract int Value();\n    protected abstract int Limit();\n    public string Read() => Value() > Limit() ? $\"ALARM {Value()}\" : $\"OK {Value()}\";\n}\n\n// Создай HeatSensor и GasSensor\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "ALARM 75\nOK 2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ new HeatSensor(75), new GasSensor(2) }",
+          "to": "{ new GasSensor(6), new HeatSensor(60) }"
+        }
+      ],
+      "expectedStdout": "ALARM 6\nOK 60\n"
+    }
+  ],
+  "hints": [
+    "Какие методы обязан написать наследник?",
+    "Сохрани значение из конструктора в поле и верни его из `Value`.",
+    "Методы наследника: `protected override int Limit() => 60;`."
+  ],
+  "solution": "Sensor[] sensors = { new HeatSensor(75), new GasSensor(2) };\n\nforeach (Sensor sensor in sensors) Console.WriteLine(sensor.Read());\n\nabstract class Sensor\n{\n    protected abstract int Value();\n    protected abstract int Limit();\n    public string Read() => Value() > Limit() ? $\"ALARM {Value()}\" : $\"OK {Value()}\";\n}\n\nclass HeatSensor : Sensor\n{\n    private readonly int heat;\n    public HeatSensor(int heat) { this.heat = heat; }\n    protected override int Value() => heat;\n    protected override int Limit() => 60;\n}\n\nclass GasSensor : Sensor\n{\n    private readonly int level;\n    public GasSensor(int level) { this.level = level; }\n    protected override int Value() => level;\n    protected override int Limit() => 5;\n}\n",
+  "difficulty": "medium"
+}

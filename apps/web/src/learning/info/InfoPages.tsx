@@ -1,9 +1,11 @@
 import notice from '../../../../../NOTICE?raw';
 import type {ReactNode} from 'react';
-import {supportUrl} from '../../app/site-links.ts';
-import {analyticsConfig} from '../../infrastructure/analytics/analytics';
+import {issuesUrl, supportUrl} from '../../app/site-links.ts';
+import {analyticsConfig, trackEvent} from '../../infrastructure/analytics/analytics';
 import {InfoSections, type InfoSection} from '../../components/InfoSections.ts';
 import {Page, PageHeader} from '../../components/Page';
+import {visitsCounted} from '../../infrastructure/analytics/visits';
+import {VisitorsLine} from './VisitorsLine';
 import {messages} from '../../locales/index.ts';
 import './info-pages.css';
 
@@ -29,10 +31,9 @@ export function AboutPage() {
 }
 
 export function PrivacyPage() {
-    const {sections, counter, counterPolicy, hostingPolicies, support} = messages.privacy;
-    const shown = analyticsConfig
-        ? sections.map(section => (section.title === counter.title ? counter : section))
-        : sections;
+    const {sections, counter, visits, counterPolicy, hostingPolicies, support} = messages.privacy;
+    const replacement = analyticsConfig ? counter : visitsCounted ? visits : undefined;
+    const shown = sections.map(section => (section.title === replacement?.title ? replacement : section));
     return (
         <InfoPage
             {...messages.privacy}
@@ -55,10 +56,16 @@ export function SupportPage() {
     return (
         <InfoPage {...messages.support}>
             <p>
-                <a href={supportUrl} rel="noreferrer">
+                <a href={supportUrl} rel="noreferrer" onClick={() => trackEvent({name: 'support_click'})}>
                     {messages.support.link}
                 </a>
             </p>
+            <p>
+                <a href={issuesUrl} rel="noreferrer">
+                    {messages.support.report}
+                </a>
+            </p>
+            {visitsCounted && <VisitorsLine />}
         </InfoPage>
     );
 }

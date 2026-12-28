@@ -31,6 +31,7 @@ import {usePanel} from '../hooks/usePanel';
 import {ExercisePanel, PracticeHeading} from '../components/ExercisePanel';
 import {EditorPanel} from '../components/EditorPanel';
 import {ResultPanel} from '../components/ResultPanel';
+import {PracticeTasks} from '../components/PracticeTasks';
 import {ReplayInput} from '../components/ReplayInput';
 import '../../styles/App.css';
 
@@ -259,7 +260,7 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
                 scene={sceneOfModule(exercise?.module.id)}
                 crumbs={
                     exercise
-                        ? [{label: messages.shell.practice, href: '/practice'}, {label: exercise.title}]
+                        ? [{label: exercise.module.title, href: '/learn/' + exercise.courseId}, {label: exercise.title}]
                         : [{label: messages.shell.playground}]
                 }
                 status={
@@ -347,12 +348,8 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
                         <ExercisePanel
                             exercise={exercise}
                             savedCheck={exerciseProgress.savedCheck}
-                            solutionVisible={exerciseProgress.solutionVisible}
-                            solutionProgressLoaded={exerciseProgress.solutionProgressLoaded}
                             hintProgressLoaded={exerciseProgress.hintProgressLoaded}
                             progressError={exerciseProgress.progressError || draft.progressError}
-                            onRevealSolution={exerciseProgress.revealSolution}
-                            onHideSolution={exerciseProgress.hideSolution}
                             shownHints={shownHints}
                             onShowHint={openHint}
                         />
@@ -400,7 +397,6 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
                     database={progressDatabase}
                     storyEnabled={storyEnabled}
                     storyAfter={getStoryAfter(exercise?.lesson.after, awarded, storyEnabled)}
-                    solution={exercise?.solution}
                     explanation={exercise?.explanation}
                     onOpenHint={
                         struggling &&
@@ -440,10 +436,7 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
                     </nav>
                 )}
 
-                <footer className="page-footer">
-                    <span>{messages.practice.footer}</span>
-                    <span>{messages.practice.codeNotSent}</span>
-                </footer>
+                {!exercise && <PracticeTasks />}
             </Page>
 
             {runner.requested && runner.runnerOrigin && (

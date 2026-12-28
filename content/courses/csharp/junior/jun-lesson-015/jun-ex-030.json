@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-030",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Тяжёлый курьер",
+  "purpose": "Наследник часто уточняет расчёт, а не пишет его заново.",
+  "statement": "Поездка робота стоит 2 единицы заряда за метр. У `HeavyRobot` к этой цене добавляется вес груза. Допиши наследника: конструктор принимает имя и вес, а `Cost` использует расчёт базового класса.",
+  "starterCode": "Robot[] robots = { new Robot(\"A7\"), new HeavyRobot(\"T1\", 15) };\n\nforeach (Robot robot in robots)\n{\n    Console.WriteLine($\"{robot.Name}: {robot.Cost(10)}\");\n}\n\nclass Robot\n{\n    public string Name { get; }\n    public Robot(string name) { Name = name; }\n    public virtual int Cost(int meters) => meters * 2;\n}\n\n// Создай HeavyRobot\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "A7: 20\nT1: 35\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "new HeavyRobot(\"T1\", 15)",
+          "to": "new HeavyRobot(\"T9\", 4)"
+        }
+      ],
+      "expectedStdout": "A7: 20\nT9: 24\n"
+    }
+  ],
+  "hints": [
+    "Имя уже хранит `Robot`. Как передать его в базовый конструктор?",
+    "Конструктор: `public HeavyRobot(string name, int weight) : base(name)`.",
+    "В `Cost` вызови `base.Cost(meters)` и прибавь вес."
+  ],
+  "solution": "Robot[] robots = { new Robot(\"A7\"), new HeavyRobot(\"T1\", 15) };\n\nforeach (Robot robot in robots)\n{\n    Console.WriteLine($\"{robot.Name}: {robot.Cost(10)}\");\n}\n\nclass Robot\n{\n    public string Name { get; }\n    public Robot(string name) { Name = name; }\n    public virtual int Cost(int meters) => meters * 2;\n}\n\nclass HeavyRobot : Robot\n{\n    private readonly int weight;\n    public HeavyRobot(string name, int weight) : base(name) { this.weight = weight; }\n    public override int Cost(int meters) => base.Cost(meters) + weight;\n}\n",
+  "difficulty": "medium"
+}

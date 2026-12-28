@@ -57,7 +57,6 @@ export interface PreviewExercise extends PreviewExerciseLink {
     starterCode: string;
     tests: { id: string; expectedStdout: string; replace?: InputReplacement[]; grid?: string[] }[];
     hints: string[];
-    solution: string;
     explanation?: string;
     module: PreviewModule;
     lesson: { id: string; revision: number; exercises: AchievementModule['exercises']; after?: StoryLine };
@@ -75,6 +74,8 @@ export interface LessonPreview {
     next?: ContentLink;
     id: string;
     slug: string;
+    /** Number of the topic in the course, such as "2.3". */
+    number?: string;
     revision: number;
     title: string;
     status: string;
@@ -107,6 +108,8 @@ export interface CoursePackage extends CoursePreview {
     /** What the learner is able to build in the end. */
     outcome?: string;
     prerequisites?: string[];
+    /** The same subject one step harder; absent on the last ready level. */
+    nextLevel?: {title: string; lessonTitle: string; href: string};
     modules: {
         id: string;
         title: string;
@@ -119,6 +122,8 @@ export interface CoursePackage extends CoursePreview {
         lessons: {
             id: string;
             slug: string;
+            /** Number of the topic in the course, such as "2.3". */
+            number?: string;
             title: string;
             /** One concrete action the learner can do after the lesson. */
             canDo?: string;
@@ -152,6 +157,15 @@ export interface CourseManifest {
     schemaVersion: 1;
     courses: CoursePreview[];
     tracks?: TrackPreview[];
+    ladders?: LevelLadder[];
+}
+
+/** One subject as levels of growing difficulty, see content/levels.json. */
+export interface LevelLadder {
+    id: string;
+    title: string;
+    /** A level without a course is still being written. */
+    levels: {title: string; description?: string; courseId?: string}[];
 }
 
 export interface PracticeManifest {

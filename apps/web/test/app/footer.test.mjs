@@ -14,7 +14,7 @@ test('Footer shows only links that have an address', () => {
         {label: 'discord', href: '  '},
     ]);
 
-    assert.match(markup, /href="\/learn">Обучение</);
+    assert.match(markup, /href="\/learn">Карта обучения</);
     assert.equal(markup.match(/<a /g).length, 1);
     assert.doesNotMatch(markup, /YouTube|Discord/);
 });
@@ -26,7 +26,7 @@ test('Footer is omitted when no link is filled', () => {
 test('configured links point only to existing routes or HTTPS addresses', () => {
     for (const {label, href} of siteLinks) {
         assert.ok(
-            ['', '/learn', '/practice', '/projects', '/about', '/support', '/privacy', '/licenses'].includes(href) ||
+            ['', '/learn', '/playground', '/projects', '/about', '/support', '/privacy', '/licenses'].includes(href) ||
                 href.startsWith('https://'),
             `${label}: ${href}`,
         );

@@ -29,12 +29,12 @@ test("learner completes the first C# exercise in the browser runtime", async ({
   page,
 }) => {
   await page.goto("/learn");
-  await page.locator('.catalog-list a[href="/learn/csharp-basic"]').click();
-  await expect(page.getByRole("heading", { name: "C# с нуля" })).toBeVisible();
+  await page.locator('.learning-map a[href="/learn/csharp-basic"]').click();
+  await expect(page.getByRole("heading", { name: "C#: основы" })).toBeVisible();
 
-  await page.getByRole("link", { name: "Первый вывод" }).click();
+  await page.getByRole("link", { name: "Вывод в консоль: Console.WriteLine" }).click();
   await expect(
-    page.getByRole("heading", { name: "Первый вывод" }),
+    page.getByRole("heading", { name: "Вывод в консоль: Console.WriteLine" }),
   ).toBeVisible();
 
   const exerciseLink = page.getByRole("link", { name: "Сигнал", exact: true });
@@ -94,11 +94,11 @@ test("learner completes the first C# exercise in the browser runtime", async ({
 
 test("deep links open directly and survive reload", async ({ page }) => {
   const routes = [
-    { path: "/learn", heading: "Каталог курсов" },
-    { path: "/learn/csharp-basic", heading: "C# с нуля" },
+    { path: "/learn", heading: "Карта обучения" },
+    { path: "/learn/csharp-basic", heading: "C#: основы" },
     {
       path: "/learn/csharp-basic/cs-lesson-001",
-      heading: "Первый вывод",
+      heading: "Вывод в консоль: Console.WriteLine",
     },
     { path: "/practice/cs-ex-001", heading: "Сигнал" },
   ];
@@ -126,19 +126,18 @@ test("keyboard navigation keeps visible focus through learning controls", async 
   await page.goto(isWebKit ? "/practice/cs-ex-001" : "/learn/csharp-basic");
 
   if (!isWebKit) {
-    const catalogLink = page.getByRole("link", {
-      name: "Все курсы",
-      exact: true,
-    });
+    const catalogLink = page
+      .getByRole("navigation", { name: "Путь к странице" })
+      .getByRole("link", { name: "Карта обучения", exact: true });
     await tabTo(page, catalogLink);
     const lessonLink = page.getByRole("link", {
-      name: "Первый вывод",
+      name: "Вывод в консоль: Console.WriteLine",
       exact: true,
     });
     await tabTo(page, lessonLink);
     await page.keyboard.press("Enter");
     await expect(
-      page.getByRole("heading", { name: "Первый вывод", exact: true }),
+      page.getByRole("heading", { name: "Вывод в консоль: Console.WriteLine", exact: true }),
     ).toBeVisible();
 
     const nextButton = page.getByRole("button", { name: "Дальше", exact: true });
@@ -418,10 +417,11 @@ test("a lesson opens step by step and remembers the place", async ({ page }) => 
   await expect(page.getByText("Шаг 4 из 6")).toBeVisible();
   await expect(heading("Сломай и почини")).toBeInViewport();
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page
-    .getByRole("navigation", { name: "Содержание урока" })
-    .getByRole("link", { name: "Что запомнить" })
-    .click();
+  // The topics of the course stay beside the lesson, the current one is marked.
+  await expect(
+    page.getByRole("navigation", { name: "Темы курса" }).locator('[aria-current="page"]'),
+  ).toContainText("1.2");
+  await nextButton.click();
   await expect(heading("Что запомнить")).toBeFocused();
   await expect(heading("Что запомнить")).toBeInViewport();
 
@@ -650,7 +650,7 @@ test("guests are offered to sign in, may refuse, and never download Firebase", a
   await expect(panel).toBeHidden();
 
   await page.goto("/learn");
-  await expect(page.getByRole("heading", { name: "Каталог курсов" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Карта обучения" })).toBeVisible();
   await expect(panel).toBeHidden();
   await page.getByRole("button", { name: "Войти", exact: true }).click();
   await expect(panel).toBeVisible();
@@ -798,14 +798,14 @@ test("home shows one main button on the first screen and leads to the next step"
     await expect(action).toHaveCount(1);
     await expect(action).toBeInViewport({ ratio: 1 });
   }
-  const path = page.getByRole("navigation", { name: "Основная навигация" }).getByRole("link", { name: "Мой путь" });
+  const path = page.getByRole("navigation", { name: "Основная навигация" }).getByRole("link", { name: "Уроки" });
   await expect(path).toHaveAttribute("href", "/learn/csharp-basic");
 
   await page.locator("main .button-primary").focus();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/start$/);
   await page.getByRole("button", { name: "Пропустить" }).click();
-  await expect(page.getByRole("heading", { name: "Первый вывод", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Вывод в консоль: Console.WriteLine", exact: true })).toBeVisible();
   await page.goto("/");
   await expect(page.locator("main .button-primary")).toHaveText("Продолжить");
 });
@@ -859,7 +859,7 @@ test("introduction runs the first program by mouse and is not shown twice", asyn
   await expect(page.locator(".lesson-example-output")).toHaveText("Привет, станция!", { timeout: 45_000 });
   await expect(page.getByRole("button", { name: "Проверить первый модуль" })).toBeVisible();
   await page.getByRole("button", { name: "Перейти к уроку 1" }).click();
-  await expect(page.getByRole("heading", { name: "Первый вывод", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Вывод в консоль: Console.WriteLine", exact: true })).toBeVisible();
 
   await page.goto("/settings");
   await page.getByRole("link", { name: "Открыть знакомство" }).click();
@@ -879,12 +879,12 @@ test("introduction works by keyboard when C# cannot be loaded", async ({ page })
   await expect(page.getByRole("button", { name: "Повторить загрузку" })).toBeVisible({ timeout: 60_000 });
   await tabTo(page, page.getByRole("button", { name: "Перейти к уроку 1" }));
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("heading", { name: "Первый вывод", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Вывод в консоль: Console.WriteLine", exact: true })).toBeVisible();
 });
 
 test("a week away brings a welcome with the last lesson and no day count", async ({ page }) => {
   await page.goto("/learn/csharp-basic/cs-lesson-004");
-  await expect(page.getByRole("heading", { name: "Арифметика", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Арифметические операторы", level: 1 })).toBeVisible();
   // The page renders before IndexedDB records the visit. Finish that write before
   // navigating away or advancing the clock.
   await expect.poll(() => page.evaluate(() => new Promise<boolean>((resolve, reject) => {
@@ -906,7 +906,7 @@ test("a week away brings a welcome with the last lesson and no day count", async
     await page.evaluate((value) => localStorage.setItem("rdlearn.story-mode", value), story);
     await page.goto("/");
     const welcome = page.getByRole("region", { name: "С возвращением" });
-    await expect(welcome.getByRole("link", { name: "Арифметика" })).toBeVisible();
+    await expect(welcome.getByRole("link", { name: "Арифметические операторы" })).toBeVisible();
     await expect(welcome.getByText("Из него:")).toBeVisible();
     await expect(welcome.getByText("Сэм:")).toHaveCount(story === "true" ? 1 : 0);
     await expect(welcome).not.toContainText("дней");
@@ -1185,11 +1185,9 @@ test("practice keeps one main action, help in one place and rare actions in a me
   await expect(page.locator("main .button-primary")).toHaveCount(1);
   await expect(page.locator("#practice-output")).toContainText("Здесь появится ответ на твой код");
 
-  // Tab goes through the help, then the actions. The editor in between takes Tab for itself.
+  // The help holds hints only: a ready solution is not offered.
   const help = page.getByRole("region", { name: "Если нужна помощь" });
-  await help.getByRole("button", { name: "Подсказка (1 из 3)" }).focus();
-  await page.keyboard.press("Tab");
-  await expect(help.getByRole("button", { name: "Показать решение" })).toBeFocused();
+  await expect(help.getByRole("button")).toHaveText(["Подсказка (1 из 3)"]);
   await expect(checkButton).toBeEnabled({ timeout: 180_000 });
   await checkButton.focus();
   await page.keyboard.press("Tab");
@@ -1220,9 +1218,9 @@ test("practice keeps one main action, help in one place and rare actions in a me
   await expect(output).toBeFocused();
   await expect(page.locator(".editor-panel")).toBeHidden();
 
-  // The result, the comparison and the next step follow each other.
+  // The result, the explanation and the next step follow each other.
   await page.keyboard.press("Tab");
-  await expect(output.getByText("Как решили мы")).toBeFocused();
+  await expect(output.getByText("Разбор")).toBeFocused();
   const nextLink = output.locator("a.button-primary");
   await expect(nextLink).toBeVisible();
   // WebKit skips links on Tab by default.
@@ -1244,10 +1242,10 @@ test("the course map shows the place, the way ahead and works without the story"
   const current = map.locator('[data-state="now"]');
   await expect(current).toHaveCount(1);
   await expect(current.getByText("Сейчас", { exact: true })).toBeVisible();
-  await expect(current.getByText("Модуль 1 · Терминал")).toBeVisible();
+  await expect(current.getByText("Терминал", { exact: true })).toBeVisible();
   await expect(current.getByText("Ты здесь", { exact: true })).toBeVisible();
   await expect(
-    current.getByRole("link", { name: "Первый вывод", exact: true }),
+    current.getByRole("link", { name: "Вывод в консоль: Console.WriteLine", exact: true }),
   ).toHaveAttribute("aria-current", "step");
   await expect(map.locator("details[open]")).toHaveCount(1);
 
@@ -1271,8 +1269,8 @@ test("the course map shows the place, the way ahead and works without the story"
   await expect(map.getByText("Терминал")).toHaveCount(0);
   await expect(map.locator(".district-art")).toHaveCount(0);
 
-  await current.getByRole("link", { name: "Первый вывод" }).click();
-  await expect(page.getByText(/урок 1 из \d+ · около \d+ минут/)).toBeVisible();
+  await current.getByRole("link", { name: "Вывод в консоль: Console.WriteLine" }).click();
+  await expect(page.getByText(/Тема 1\.1 · Основы C# · около \d+ минут/)).toBeVisible();
 });
 
 test("the story line of a lesson is said once, when the lesson is completed", async ({ page }) => {

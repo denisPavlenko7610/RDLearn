@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-038",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Нагрузка по районам",
+  "purpose": "Сводка по группам — самый частый вид отчёта.",
+  "statement": "Запись — это район и нагрузка через двоеточие. Для каждого района выведи сумму нагрузки в виде `north: 12`. Районы упорядочи от большей суммы к меньшей.",
+  "starterCode": "using System.Linq;\n\nstring[] log = { \"east:4\", \"north:7\", \"north:5\", \"west:6\" };\n\n// Сгруппируй и выведи суммы\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "north: 12\nwest: 6\neast: 4\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ \"east:4\", \"north:7\", \"north:5\", \"west:6\" }",
+          "to": "{ \"dock:1\", \"east:2\", \"dock:9\" }"
+        }
+      ],
+      "expectedStdout": "dock: 10\neast: 2\n"
+    }
+  ],
+  "hints": [
+    "Признак группы — часть строки до двоеточия.",
+    "Сумму внутри группы даёт `group.Sum(entry => int.Parse(entry.Split(':')[1]))`.",
+    "Сами группы тоже можно упорядочить: `OrderByDescending(group => ...)`."
+  ],
+  "solution": "using System.Linq;\n\nstring[] log = { \"east:4\", \"north:7\", \"north:5\", \"west:6\" };\n\nvar totals = log\n    .GroupBy(entry => entry.Split(':')[0])\n    .Select(group => new { Name = group.Key, Sum = group.Sum(entry => int.Parse(entry.Split(':')[1])) })\n    .OrderByDescending(total => total.Sum);\n\nforeach (var total in totals)\n{\n    Console.WriteLine($\"{total.Name}: {total.Sum}\");\n}\n",
+  "difficulty": "medium"
+}

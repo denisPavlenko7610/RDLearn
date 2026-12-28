@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-027",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Номера без повторов",
+  "purpose": "Уникальные номера выдаёт класс, а не каждый объект.",
+  "statement": "Все заявки получают номер 1. Исправь класс так, чтобы номера шли по порядку: 1, 2, 3.",
+  "starterCode": "string[] titles = { \"gate\", \"lamp\", \"door\" };\n\nforeach (string title in titles)\n{\n    Request request = new Request(title);\n    Console.WriteLine($\"{request.Number}. {request.Title}\");\n}\n\nclass Request\n{\n    private int last;\n    public string Title { get; }\n    public int Number { get; }\n\n    public Request(string title)\n    {\n        last++;\n        Number = last;\n        Title = title;\n    }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1. gate\n2. lamp\n3. door\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ \"gate\", \"lamp\", \"door\" }",
+          "to": "{ \"wire\", \"nut\" }"
+        }
+      ],
+      "expectedStdout": "1. wire\n2. nut\n"
+    }
+  ],
+  "hints": [
+    "Сколько полей `last` создаётся в программе?",
+    "Поле должно быть одно на весь класс."
+  ],
+  "solution": "string[] titles = { \"gate\", \"lamp\", \"door\" };\n\nforeach (string title in titles)\n{\n    Request request = new Request(title);\n    Console.WriteLine($\"{request.Number}. {request.Title}\");\n}\n\nclass Request\n{\n    private static int last;\n    public string Title { get; }\n    public int Number { get; }\n\n    public Request(string title)\n    {\n        last++;\n        Number = last;\n        Title = title;\n    }\n}\n",
+  "difficulty": "easy"
+}

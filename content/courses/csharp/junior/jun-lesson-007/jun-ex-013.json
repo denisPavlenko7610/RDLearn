@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-013",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Одинаковые карточки",
+  "purpose": "Лишний пробел или буква в другом регистре ломают поиск.",
+  "statement": "Приведи названия к одному виду: без пробелов по краям и маленькими буквами. Выведи их в одну строку через запятую с пробелом.",
+  "starterCode": "string[] cards = { \" Bolt\", \"NUT \", \"wire\" };\n\n// Приведи названия к одному виду\n\nConsole.WriteLine(string.Join(\", \", cards));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "bolt, nut, wire\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ \" Bolt\", \"NUT \", \"wire\" }",
+          "to": "{ \"  GEAR  \", \"Lamp\" }"
+        }
+      ],
+      "expectedStdout": "gear, lamp\n"
+    }
+  ],
+  "hints": [
+    "`foreach` не позволит записать новое значение в массив. Какой цикл позволит?",
+    "Методы возвращают новую строку. Сохрани её обратно в `cards[i]`."
+  ],
+  "solution": "string[] cards = { \" Bolt\", \"NUT \", \"wire\" };\n\nfor (int i = 0; i < cards.Length; i++)\n{\n    cards[i] = cards[i].Trim().ToLower();\n}\n\nConsole.WriteLine(string.Join(\", \", cards));\n",
+  "difficulty": "easy"
+}

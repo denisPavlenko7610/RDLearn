@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-009",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Молчащий датчик",
+  "purpose": "Отчёт должен отличать «ноль» от «неизвестно».",
+  "statement": "Выведи каждое показание с новой строки. Вместо пропущенного напиши `no data`. Ноль — это обычное показание.",
+  "starterCode": "int?[] readings = { 21, null, 0 };\n\nforeach (int? reading in readings)\n{\n    Console.WriteLine(reading);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "21\nno data\n0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ 21, null, 0 }",
+          "to": "{ null, 5 }"
+        }
+      ],
+      "expectedStdout": "no data\n5\n"
+    }
+  ],
+  "hints": [
+    "Как спросить, есть ли в переменной значение?",
+    "`HasValue` стоит в условии, в двух ветках — разный вывод."
+  ],
+  "solution": "int?[] readings = { 21, null, 0 };\n\nforeach (int? reading in readings)\n{\n    if (reading.HasValue) Console.WriteLine(reading.Value);\n    else Console.WriteLine(\"no data\");\n}\n",
+  "difficulty": "easy"
+}

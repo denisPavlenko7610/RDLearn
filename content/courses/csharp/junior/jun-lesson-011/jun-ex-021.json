@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-021",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Наименьшее и наибольшее",
+  "purpose": "Два результата за один проход — обычный повод для `out`.",
+  "statement": "Допиши метод `FindRange`: он находит наименьшее и наибольшее значение массива и отдаёт их через `out`. В массиве всегда есть хотя бы один элемент.",
+  "starterCode": "int[] readings = { 7, 2, 9 };\nFindRange(readings, out int min, out int max);\nConsole.WriteLine($\"{min}..{max}\");\n\nstatic void FindRange(int[] values, out int min, out int max)\n{\n    min = 0;\n    max = 0;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2..9\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ 7, 2, 9 }",
+          "to": "{ -5, -3 }"
+        }
+      ],
+      "expectedStdout": "-5..-3\n"
+    }
+  ],
+  "hints": [
+    "С чего начать поиск, если все числа отрицательные?",
+    "Начальное значение — первый элемент, а не ноль."
+  ],
+  "solution": "int[] readings = { 7, 2, 9 };\nFindRange(readings, out int min, out int max);\nConsole.WriteLine($\"{min}..{max}\");\n\nstatic void FindRange(int[] values, out int min, out int max)\n{\n    min = values[0];\n    max = values[0];\n    foreach (int value in values)\n    {\n        if (value < min) min = value;\n        if (value > max) max = value;\n    }\n}\n",
+  "difficulty": "easy"
+}

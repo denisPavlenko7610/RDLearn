@@ -1,20 +1,20 @@
 import { expect, test } from "@playwright/test";
 import { replaceSource } from "./monaco-helper";
+import { readSolution } from "./solutions";
 
 test("shows exercise explanation only after success", async ({ page }) => {
-  let solution = "";
+  const solution = readSolution("cs-ex-002");
   let explanation = "";
   await page.route("**/api/v1/exercises/cs-ex-002", async (route) => {
     const response = await route.fetch();
     const exercise = await response.json();
-    solution = exercise.solution;
     explanation = exercise.explanation;
     await route.fulfill({ response, json: exercise });
   });
 
   await page.goto("/practice/cs-ex-002");
   const output = page.locator("#practice-output");
-  const breakdown = output.locator(".compare-solution");
+  const breakdown = output.locator(".task-explanation");
   await expect(breakdown).toHaveCount(0);
 
   const checkButton = page.getByRole("button", { name: /Проверить/ });
@@ -31,8 +31,7 @@ test("shows exercise explanation only after success", async ({ page }) => {
   await replaceCode(solution);
 
   await expect(output.locator(".result-state")).toHaveText("ПРОВЕРКА ПРОЙДЕНА");
-  await expect(breakdown.locator("summary")).toHaveText("Как решили мы");
-  await expect(breakdown.locator("pre code")).toHaveText(solution);
+  await expect(breakdown.locator("summary")).toHaveText("Разбор");
   await breakdown.locator("summary").click();
   await expect(breakdown).toContainText(explanation.replaceAll("`", ""));
 

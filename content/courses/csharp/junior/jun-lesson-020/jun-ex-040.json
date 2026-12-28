@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-040",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Проект 2: команды журнала",
+  "purpose": "Команды из текста превращают набор классов в программу для людей.",
+  "statement": "Допиши `Journal.Execute`. `add gate` создаёт заявку и отвечает `Added 1`. `start 1` и `finish 1` меняют состояние и отвечают новым состоянием. Нет такого номера — `Not found`, неверный порядок — текст исключения, неизвестная команда — `Unknown command`.",
+  "starterCode": "using System.Collections.Generic;\n\nstring[] commands = { \"add gate\", \"start 1\", \"finish 7\", \"start 1\", \"finish 1\", \"dance\" };\nJournal journal = new Journal();\n\nforeach (string command in commands)\n{\n    Console.WriteLine(journal.Execute(command));\n}\n\nclass Journal\n{\n    private readonly List<Request> requests = new List<Request>();\n\n    public string Execute(string command)\n    {\n        return \"Unknown command\";\n    }\n}\n\nclass Request\n{\n    private static int last;\n    public int Number { get; } = ++last;\n    public string Title { get; }\n    public State State { get; private set; }\n\n    public Request(string title) { Title = title; }\n    public void Start() => Move(State.New, State.InWork);\n    public void Finish() => Move(State.InWork, State.Done);\n\n    private void Move(State from, State to)\n    {\n        if (State != from) throw new InvalidOperationException(\"Wrong order\");\n        State = to;\n    }\n}\n\nenum State { New, InWork, Done }\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Added 1\nInWork\nNot found\nWrong order\nDone\nUnknown command\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ \"add gate\", \"start 1\", \"finish 7\", \"start 1\", \"finish 1\", \"dance\" }",
+          "to": "{ \"add lamp\", \"add door\", \"finish 2\", \"start 2\", \"stop 1\" }"
+        }
+      ],
+      "expectedStdout": "Added 1\nAdded 2\nWrong order\nInWork\nUnknown command\n"
+    }
+  ],
+  "hints": [
+    "Раздели команду на слова и сначала разбери `add`.",
+    "Заявку по номеру найдёт `requests.Find(item => item.Number == number)`. Если её нет, вернётся `null`.",
+    "Смену состояния оберни в `try`, а в `catch` верни `error.Message`."
+  ],
+  "solution": "using System.Collections.Generic;\n\nstring[] commands = { \"add gate\", \"start 1\", \"finish 7\", \"start 1\", \"finish 1\", \"dance\" };\nJournal journal = new Journal();\n\nforeach (string command in commands)\n{\n    Console.WriteLine(journal.Execute(command));\n}\n\nclass Journal\n{\n    private readonly List<Request> requests = new List<Request>();\n\n    public string Execute(string command)\n    {\n        string[] words = command.Split(' ');\n        if (words.Length != 2) return \"Unknown command\";\n\n        if (words[0] == \"add\")\n        {\n            Request created = new Request(words[1]);\n            requests.Add(created);\n            return $\"Added {created.Number}\";\n        }\n\n        if (words[0] != \"start\" && words[0] != \"finish\") return \"Unknown command\";\n        if (!int.TryParse(words[1], out int number)) return \"Not found\";\n\n        Request? request = requests.Find(item => item.Number == number);\n        if (request == null) return \"Not found\";\n\n        try\n        {\n            if (words[0] == \"start\") request.Start();\n            else request.Finish();\n            return request.State.ToString();\n        }\n        catch (InvalidOperationException error)\n        {\n            return error.Message;\n        }\n    }\n}\n\nclass Request\n{\n    private static int last;\n    public int Number { get; } = ++last;\n    public string Title { get; }\n    public State State { get; private set; }\n\n    public Request(string title) { Title = title; }\n    public void Start() => Move(State.New, State.InWork);\n    public void Finish() => Move(State.InWork, State.Done);\n\n    private void Move(State from, State to)\n    {\n        if (State != from) throw new InvalidOperationException(\"Wrong order\");\n        State = to;\n    }\n}\n\nenum State { New, InWork, Done }\n",
+  "difficulty": "hard"
+}

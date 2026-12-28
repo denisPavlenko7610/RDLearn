@@ -104,10 +104,6 @@ export async function loadLessonCheck(database: ProgressDatabase, exercise: Prev
     );
 }
 
-export function markExerciseSolutionViewed(database: ProgressDatabase, exercise: PreviewExercise) {
-    return new ExerciseProgressRepository(database).markSolutionViewed(exercise.id, exercise.revision);
-}
-
 export function markExerciseHintsViewed(database: ProgressDatabase, exercise: PreviewExercise, hintsViewed: number) {
     return new ExerciseProgressRepository(database).markHintsViewed(exercise.id, exercise.revision, hintsViewed);
 }

@@ -16,30 +16,35 @@ interface NavItem {
     label: string;
     icon: IconName;
     desktopOnly?: boolean;
-    /** Path prefix that marks the item as current when it is wider than the link. */
-    section?: string;
+    /** Paths under which the item is current; without them only its own page counts. */
+    sections?: readonly string[];
 }
 
 function getLearningItems(coursePath: string): NavItem[] {
     return [
         {href: '/', label: messages.shell.overview, icon: 'home'},
-        {href: coursePath, label: messages.shell.learning, icon: 'book', section: '/learn'},
-        {href: '/practice', label: messages.shell.practice, icon: 'code'},
-        {href: '/playground', label: messages.shell.playground, icon: 'terminal', desktopOnly: true},
+        {
+            href: coursePath,
+            label: messages.shell.learning,
+            icon: 'book',
+            sections: ['/learn/', '/practice/', '/check/'],
+        },
+        {href: '/learn', label: messages.shell.map, icon: 'map'},
+        {href: '/playground', label: messages.shell.playground, icon: 'terminal'},
     ];
 }
 
 const personalItems: NavItem[] = [
     {href: '/progress', label: messages.shell.progress, icon: 'chart'},
-    {href: '/bookmarks', label: messages.shell.bookmarks, icon: 'bookmark'},
+    {href: '/bookmarks', label: messages.shell.bookmarks, icon: 'bookmark', desktopOnly: true},
     {href: '/settings', label: messages.shell.settings, icon: 'settings', desktopOnly: true},
 ];
 
 /** Kept off the study screens; on phones the footer link is enough. */
 const supportItem: NavItem = {href: '/support', label: messages.shell.support, icon: 'heart', desktopOnly: true};
 
-function isCurrentSection(href: string, path: string): boolean {
-    return href === '/' ? path === '/' : path === href || path.startsWith(href + '/');
+function isCurrent({href, sections}: NavItem, path: string): boolean {
+    return sections ? sections.some(section => path.startsWith(section)) : path === href;
 }
 
 function NavGroup({title, items, path}: {title: string; items: NavItem[]; path: string}) {
@@ -47,10 +52,10 @@ function NavGroup({title, items, path}: {title: string; items: NavItem[]; path: 
         <div className="shell-nav-group">
             <p className="shell-nav-title">{title}</p>
             {items.map(item => {
-                const current = isCurrentSection(item.section ?? item.href, path);
+                const current = isCurrent(item, path);
                 return (
                     <a
-                        key={item.href}
+                        key={item.label}
                         href={item.href}
                         className={'shell-nav-item' + (item.desktopOnly ? ' desktop-only' : '')}
                         aria-current={current ? (path === item.href ? 'page' : 'true') : undefined}
@@ -94,13 +99,8 @@ export function AppShell({path, children}: {path: string; children: ReactNode}) 
                         path={path}
                     />
                 </nav>
-                {charactersVisible && hasCompanion(path) && (path === '/playground' || talk.lessonResolved) ? (
+                {charactersVisible && hasCompanion(path) && (path === '/playground' || talk.lessonResolved) && (
                     <Companion talk={talk} />
-                ) : (
-                    <p className="shell-note">
-                        <strong>{messages.shell.noteTitle}</strong>
-                        {messages.shell.noteText}
-                    </p>
                 )}
             </aside>
             <div className="shell-body">

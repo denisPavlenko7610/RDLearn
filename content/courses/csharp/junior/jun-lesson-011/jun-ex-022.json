@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-022",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Безопасный заряд",
+  "purpose": "Приём `Try...` позволяет не доводить дело до исключения.",
+  "statement": "Напиши метод `TryUse`: если энергии хватает, он списывает `cost` и возвращает `true`. Если не хватает, энергия не меняется, а ответ — `false`.",
+  "starterCode": "int energy = 50;\nint[] costs = { 30, 40, 20 };\n\nforeach (int cost in costs)\n{\n    Console.WriteLine(TryUse(ref energy, cost));\n}\n\nConsole.WriteLine(energy);\n\nstatic bool TryUse(ref int energy, int cost)\n{\n    return true;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "True\nFalse\nTrue\n0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ 30, 40, 20 }",
+          "to": "{ 60, 15 }"
+        }
+      ],
+      "expectedStdout": "False\nTrue\n35\n"
+    }
+  ],
+  "hints": [
+    "Что нужно проверить до списания?",
+    "Сначала выйди с `false`, если энергии мало. Ниже останется обычный случай."
+  ],
+  "solution": "int energy = 50;\nint[] costs = { 30, 40, 20 };\n\nforeach (int cost in costs)\n{\n    Console.WriteLine(TryUse(ref energy, cost));\n}\n\nConsole.WriteLine(energy);\n\nstatic bool TryUse(ref int energy, int cost)\n{\n    if (energy < cost) return false;\n    energy -= cost;\n    return true;\n}\n",
+  "difficulty": "medium"
+}

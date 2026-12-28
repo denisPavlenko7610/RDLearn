@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-033",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Состояние без опечаток",
+  "purpose": "Имена вместо строк ловят опечатку до запуска.",
+  "statement": "Счётчик закрытых шлюзов ошибается из-за опечатки в строке. Замени строки перечислением `GateState` с вариантами `Closed` и `Open` и посчитай закрытые. Должно получиться столько, сколько их задумано в массиве.",
+  "starterCode": "string[] gates = { \"closed\", \"cloosed\", \"open\" };\nint closed = 0;\n\nforeach (string gate in gates)\n{\n    if (gate == \"closed\") closed++;\n}\n\nConsole.WriteLine($\"Closed: {closed}\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Closed: 2\n"
+    }
+  ],
+  "hints": [
+    "Объяви перечисление в конце файла: `enum GateState { Closed, Open }`.",
+    "Массив станет таким: `GateState[] gates = { GateState.Closed, ... };`."
+  ],
+  "solution": "GateState[] gates = { GateState.Closed, GateState.Closed, GateState.Open };\nint closed = 0;\n\nforeach (GateState gate in gates)\n{\n    if (gate == GateState.Closed) closed++;\n}\n\nConsole.WriteLine($\"Closed: {closed}\");\n\nenum GateState { Closed, Open }\n",
+  "difficulty": "easy"
+}

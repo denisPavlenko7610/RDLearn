@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-012",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Команды робота",
+  "purpose": "Так устроен разбор команд в играх, чат-ботах и терминалах.",
+  "statement": "Робот стоит в точке 0. `right` и `r` сдвигают его на 1, `left` и `l` — на -1, `home` возвращает в 0. На любую другую команду выведи `?` и слово команды. В конце выведи положение.",
+  "starterCode": "string[] commands = { \"right\", \"r\", \"jump\", \"l\" };\nint position = 0;\n\nforeach (string command in commands)\n{\n    // Обработай команду\n}\n\nConsole.WriteLine(position);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "? jump\n1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ \"right\", \"r\", \"jump\", \"l\" }",
+          "to": "{ \"right\", \"home\", \"left\" }"
+        }
+      ],
+      "expectedStdout": "-1\n"
+    }
+  ],
+  "hints": [
+    "Здесь нужны действия, а не значение. Какой из двух `switch` подойдёт?",
+    "Два `case` подряд попадают в одну ветку.",
+    "Неизвестную команду обработает `default`."
+  ],
+  "solution": "string[] commands = { \"right\", \"r\", \"jump\", \"l\" };\nint position = 0;\n\nforeach (string command in commands)\n{\n    switch (command)\n    {\n        case \"right\":\n        case \"r\":\n            position++;\n            break;\n        case \"left\":\n        case \"l\":\n            position--;\n            break;\n        case \"home\":\n            position = 0;\n            break;\n        default:\n            Console.WriteLine($\"? {command}\");\n            break;\n    }\n}\n\nConsole.WriteLine(position);\n",
+  "difficulty": "medium"
+}

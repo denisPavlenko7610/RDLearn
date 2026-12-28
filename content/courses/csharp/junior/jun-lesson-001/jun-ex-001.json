@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-001",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Ровный отчёт",
+  "purpose": "В ровной таблице ошибка в числах видна сразу.",
+  "statement": "Программа склеивает район и нагрузку. Выведи таблицу: название — слева в столбце шириной 8, нагрузка — справа в столбце шириной 6, один знак после точки.",
+  "starterCode": "string[] names = { \"north\", \"east\" };\ndouble[] loads = { 12.5, 7.26 };\n\nfor (int i = 0; i < names.Length; i++)\n{\n    Console.WriteLine(names[i] + loads[i]);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "north     12.5\neast       7.3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ 12.5, 7.26 }",
+          "to": "{ 100, 0.04 }"
+        }
+      ],
+      "expectedStdout": "north    100.0\neast       0.0\n"
+    }
+  ],
+  "hints": [
+    "Какая ширина прижимает текст влево, а какая — вправо?",
+    "У названия ширина `-8`, у нагрузки — `6`.",
+    "Ширину и формат пишут вместе: `{значение,ширина:F1}`."
+  ],
+  "solution": "string[] names = { \"north\", \"east\" };\ndouble[] loads = { 12.5, 7.26 };\n\nfor (int i = 0; i < names.Length; i++)\n{\n    Console.WriteLine($\"{names[i],-8}{loads[i],6:F1}\");\n}\n",
+  "difficulty": "easy"
+}

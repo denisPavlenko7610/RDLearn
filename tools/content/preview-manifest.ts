@@ -76,6 +76,17 @@ const plannedCourses: Record<string, string> = JSON.parse(
     readFileSync(new URL("../../content/planned-courses.json", import.meta.url), "utf8"),
 );
 
+/** Levels of one subject: the same topics, harder each time. A level without a course is still planned. */
+export interface LevelLadder {
+  id: string;
+  title: string;
+  levels: { title: string; courseId?: string; description?: string }[];
+}
+
+const levelLadders: LevelLadder[] = JSON.parse(
+  readFileSync(new URL("../../content/levels.json", import.meta.url), "utf8"),
+);
+
 function readTracks(): TrackManifest[] {
   return readdirSync(tracksRoot, { withFileTypes: true })
     .filter((entry) => entry.isFile() && entry.name.endsWith(".json"))
@@ -152,6 +163,37 @@ export function generateAssets({
     ),
   );
 
+  const visibleCourses = new Map(
+    packages
+      .filter(({ entries }) => entries.length > 0)
+      .map((coursePackage) => [coursePackage.course.id as string, coursePackage]),
+  );
+  // Without a visible course a level is shown as planned.
+  const ladders = levelLadders.map((ladder) => ({
+    ...ladder,
+    levels: ladder.levels.map(({ courseId, ...level }) => ({
+      ...level,
+      courseId:
+        courseId && visibleCourses.has(courseId) ? courseId : undefined,
+    })),
+  }));
+  function findNextLevel(courseId: string) {
+    const levels = ladders.find((ladder) =>
+      ladder.levels.some((level) => level.courseId === courseId),
+    )?.levels;
+    const index = levels?.findIndex((level) => level.courseId === courseId);
+    const next = levels && index !== undefined ? levels[index + 1] : undefined;
+    const first =
+      next?.courseId && visibleCourses.get(next.courseId)?.entries[0];
+    return first
+      ? {
+          title: next.title,
+          lessonTitle: first.lesson.title,
+          href: `/learn/${next.courseId}/${first.lesson.slug}`,
+        }
+      : undefined;
+  }
+
   for (const { courseRoot, course, courseModules, entries } of packages) {
     // A course without a visible lesson does not appear at all.
     if (entries.length === 0) continue;
@@ -160,6 +202,9 @@ export function generateAssets({
         title: entry.lesson.title,
         href: `/learn/${course.id}/${entry.lesson.slug}`,
       };
+    /** Number of the topic as in a reference: section, then lesson. */
+    const lessonNumber = (module: CourseModule, lessonId: string) =>
+      `${courseModules.indexOf(module) + 1}.${module.lessonIds.indexOf(lessonId) + 1}`;
     const courseSummary = {
       id: course.id,
       title: course.title,
@@ -188,6 +233,7 @@ export function generateAssets({
         story: lesson.story,
         course: { id: course.id, title: course.title },
         module: { id: module.id, title: module.title },
+        number: lessonNumber(module, lesson.id),
         position: index + 1,
         lessonCount: entries.length,
         previous: lessonLink(entries[index - 1]),
@@ -258,7 +304,6 @@ export function generateAssets({
           starterCode,
           tests,
           hints,
-          solution,
           explanation,
         } = exercise;
         const following = exercises[exerciseIndex + 1];
@@ -288,7 +333,6 @@ export function generateAssets({
             starterCode,
             tests,
             hints,
-            solution,
             explanation,
             courseId: course.id,
             lessonSlug: lesson.slug,
@@ -338,6 +382,7 @@ export function generateAssets({
           id: lesson.id,
           slug: lesson.slug,
           title: lesson.title,
+          number: lessonNumber(module, lesson.id),
           canDo: lesson.canDo,
           after: lesson.story?.after,
           minutes: estimateLessonMinutes(markdown, exercises),
@@ -369,6 +414,7 @@ export function generateAssets({
         prerequisites: course.prerequisites,
         creditRevision: course.creditRevision,
         assessmentRevision: course.assessmentRevision,
+        nextLevel: findNextLevel(course.id),
         modules,
         snippets,
       }),
@@ -402,7 +448,7 @@ export function generateAssets({
   });
   assets.set(
     "content/courses.json",
-    JSON.stringify({ schemaVersion: 1, courses: courseSummaries, tracks }),
+    JSON.stringify({ schemaVersion: 1, courses: courseSummaries, tracks, ladders }),
   );
   assets.set(
     "content/exercises.json",
@@ -531,8 +577,8 @@ export function generateStaticPages(
     "learn/index.html",
     staticPage(
       indexHtml,
-      "Каталог курсов по программированию — RDLearn",
-      "Выберите курс RDLearn и изучайте программирование шаг за шагом.",
+      "Карта обучения программированию — RDLearn",
+      "Уровни C#, Python и AI: пройди основы, и откроются те же темы глубже.",
       courseIndex.courses
         .map(
           (course) =>
@@ -632,21 +678,6 @@ export function generateStaticPages(
       }
     }
   }
-
-  pages.set(
-    "practice/index.html",
-    staticPage(
-      indexHtml,
-      "Практические задания по программированию — RDLearn",
-      "Выберите задание, напишите код и проверьте решение в браузере на RDLearn.",
-      exerciseIndex.exercises
-        .map(
-          (exercise) =>
-            `<article><h2><a href="/practice/${escapeHtml(exercise.id)}">${escapeHtml(exercise.title)}</a></h2><p>${escapeHtml(exercise.language)}</p></article>`,
-        )
-        .join(""),
-    ),
-  );
 
   for (const exerciseLink of exerciseIndex.exercises) {
     const exercise = readJsonAsset<{

@@ -7,24 +7,24 @@ test("internal links navigate without replacing the document and history restore
   await page.evaluate(() => {
     (window as unknown as { marker: string }).marker = "same-document";
   });
-  await page.locator('.catalog-list a[href="/learn/csharp-basic"]').click();
+  await page.locator('.learning-map a[href="/learn/csharp-basic"]').click();
   await expect(
-    page.getByRole("heading", { name: "C# с нуля", exact: true }),
+    page.getByRole("heading", { name: "C#: основы", exact: true }),
   ).toBeVisible();
   expect(
     await page.evaluate(() => (window as unknown as { marker: string }).marker),
   ).toBe("same-document");
-  await page.getByRole("link", { name: "Первый вывод", exact: true }).click();
+  await page.getByRole("link", { name: "Вывод в консоль: Console.WriteLine", exact: true }).click();
   await expect(
-    page.getByRole("heading", { name: "Первый вывод", exact: true }),
+    page.getByRole("heading", { name: "Вывод в консоль: Console.WriteLine", exact: true }),
   ).toBeVisible();
   await page.goBack();
   await expect(
-    page.getByRole("heading", { name: "C# с нуля", exact: true }),
+    page.getByRole("heading", { name: "C#: основы", exact: true }),
   ).toBeVisible();
   await page.goForward();
   await expect(
-    page.getByRole("heading", { name: "Первый вывод", exact: true }),
+    page.getByRole("heading", { name: "Вывод в консоль: Console.WriteLine", exact: true }),
   ).toBeVisible();
   expect(
     await page.evaluate(() => (window as unknown as { marker: string }).marker),

@@ -21,14 +21,16 @@
     margin: 0;
 }
 
-.lesson-preview > .lesson-toc {
+.lesson-aside {
     position: sticky;
     top: var(--space-6);
     grid-row: 1 / span 6;
     grid-column: 2;
     align-self: start;
     max-height: calc(100vh - 3rem);
-    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
 }
 
 .lesson-toc {
@@ -172,7 +174,7 @@
         justify-content: center;
     }
 
-    .lesson-preview > .lesson-toc {
+    .lesson-aside {
         display: none;
     }
 
@@ -569,4 +571,60 @@
     height: 1px;
     clip-path: inset(50%);
     white-space: nowrap;
+}
+
+.course-outline {
+    position: relative;
+    min-height: 12rem;
+    overflow-y: auto;
+}
+
+.lesson-aside > .lesson-toc:not(.course-outline) {
+    max-height: 45%;
+    overflow-y: auto;
+}
+
+.course-outline .course-outline-title {
+    padding: 0;
+    color: var(--color-text-title);
+    font-weight: 700;
+}
+
+.course-outline p {
+    margin: var(--space-1) 0;
+    color: var(--color-text-description);
+}
+
+.course-outline progress {
+    width: 100%;
+    height: 0.375rem;
+    display: block;
+    margin-bottom: var(--space-3);
+    accent-color: var(--color-text-link);
+}
+
+.course-outline ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.course-outline strong {
+    display: block;
+    margin: var(--space-3) 0 var(--space-1);
+    color: var(--color-text-title);
+}
+
+.course-outline li li {
+    border-left: 3px solid var(--color-border-panel);
+}
+
+.course-outline li li.done {
+    border-left-color: var(--color-success-dot);
+}
+
+.course-outline a[aria-current] {
+    color: var(--color-text-hover);
+    background: var(--color-surface-hover);
+    font-weight: 600;
 }

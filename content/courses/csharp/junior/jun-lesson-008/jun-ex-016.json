@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-016",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Два одинаковых номера",
+  "purpose": "Поиск дублей — частая задача при загрузке данных.",
+  "statement": "Двум роботам могли дать один номер. Найди все совпадающие пары и выведи номер и места пары: `7: 0 and 2`. Каждую пару выводи один раз.",
+  "starterCode": "int[] ids = { 7, 4, 7, 9 };\n\nfor (int i = 0; i < ids.Length; i++)\n{\n    for (int j = 0; j < ids.Length; j++)\n    {\n        if (ids[i] == ids[j]) Console.WriteLine($\"{ids[i]}: {i} and {j}\");\n    }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "7: 0 and 2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ 7, 4, 7, 9 }",
+          "to": "{ 1, 1, 5, 5 }"
+        }
+      ],
+      "expectedStdout": "1: 0 and 1\n5: 2 and 3\n"
+    }
+  ],
+  "hints": [
+    "Запусти код. Какие строки лишние?",
+    "Робот не должен сравниваться сам с собой и с теми, кто уже проверен.",
+    "Внутренний цикл начинается с `i + 1`."
+  ],
+  "solution": "int[] ids = { 7, 4, 7, 9 };\n\nfor (int i = 0; i < ids.Length; i++)\n{\n    for (int j = i + 1; j < ids.Length; j++)\n    {\n        if (ids[i] == ids[j]) Console.WriteLine($\"{ids[i]}: {i} and {j}\");\n    }\n}\n",
+  "difficulty": "medium"
+}

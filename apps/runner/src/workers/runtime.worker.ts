@@ -1,5 +1,7 @@
 import {WasmSharpModule} from '@wasmsharp/core';
 import type {RunResult} from '@wasmsharp/core';
+import {isEntryPointNotStarted, withMainParameter} from './entry-point';
+import {findOwnErrors} from './own-errors';
 import {capOutput, maxProducedLength, maxProducedLines, maxStderrLength, maxStdoutLength} from './output-cap';
 import {checkOutput, serve, type Execution, type Outcome, type Request} from './check';
 import type {ArithmeticTest, ConsoleOutputTest} from '../../../../packages/runner-protocol/protocol.ts';
@@ -145,21 +147,38 @@ async function execute(source: string, stdin: string, harness = ''): Promise<Exe
         compilation = await runtime.createCompilationAsync(prefix + source + suffix);
         errors = (await compilation.getDiagnosticsAsync()).filter((d) => d.severity === 'Error');
     }
-    const compileError = (diagnostics: RunResult['diagnostics']): Execution => ({
+    const compileError = (diagnostics: RunResult['diagnostics'], offset = prefix.length): Execution => ({
         outcome: 'compile-error',
         stdout: '',
         fullStdout: '',
         stderr: '',
         diagnostics: diagnostics.map((d) => ({
-            ...getPosition(source, d.location.start - prefix.length),
+            ...getPosition(source, d.location.start - offset),
             id: d.id,
             message: hideInternalNames(d.message),
             severity: d.severity,
         })),
     });
 
-    if (errors.length) return compileError(errors);
-    const runResult: RunResult = await compilation.run();
+    if (errors.length) {
+        const own = await findOwnErrors(errors, source, prefix.length, async () => {
+            const alone = await runtime.createCompilationAsync(defaultImport + source);
+            const found = (await alone.getDiagnosticsAsync()).filter((d) => d.severity === 'Error');
+            return {errors: found, offset: defaultImport.length};
+        });
+        return compileError(own.errors, own.offset);
+    }
+    let runResult: RunResult = await compilation.run();
+    if (runResult.success && isEntryPointNotStarted(runResult.stdErr)) {
+        for (const code of withMainParameter(source)) {
+            const patched = await runtime.createCompilationAsync(prefix + code + suffix);
+            if ((await patched.getDiagnosticsAsync()).some((d) => d.severity === 'Error')) continue;
+            const result = await patched.run();
+            if (isEntryPointNotStarted(result.stdErr)) continue;
+            runResult = result;
+            break;
+        }
+    }
     if (!runResult.success) return compileError(runResult.diagnostics);
 
     const streams = separateStreams(runResult.stdOut, runResult.stdErr, stdoutMarker, stderrMarker);

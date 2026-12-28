@@ -1,5 +1,5 @@
 import {useCallback, useEffect, useId, useRef, useState} from 'react';
-import {dismissSignInOffer, shouldOfferSignIn} from '../../infrastructure/cloud/cloud-prompt';
+import {dismissSignInOffer, setSignInOfferVisible, shouldOfferSignIn} from '../../infrastructure/cloud/cloud-prompt';
 import {useCloudAccount} from '../../infrastructure/cloud/cloud-provider';
 import type {AccountState, CloudAccount} from '../../infrastructure/cloud/cloud-account';
 import {messages} from '../../locales/index.ts';
@@ -106,6 +106,11 @@ export function CloudAccountMenu() {
     }, [needsAnswer]);
 
     const guest = signedOut || cloud?.state.status === 'signing-in';
+
+    useEffect(() => {
+        setSignInOfferVisible(open && guest);
+        return () => setSignInOfferVisible(false);
+    }, [open, guest]);
 
     const close = useCallback(() => {
         setOpen(false);

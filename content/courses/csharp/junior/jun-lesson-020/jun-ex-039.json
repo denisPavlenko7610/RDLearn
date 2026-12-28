@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-039",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Проект 1: заявка",
+  "purpose": "Правила перехода — сердце любого списка задач.",
+  "statement": "Допиши `Request`. Номера идут с 1. `Start` переводит из `New` в `InWork`, `Finish` — из `InWork` в `Done`. Любой другой переход выбрасывает `InvalidOperationException` с текстом `Wrong order`.",
+  "starterCode": "Request first = new Request(\"gate\");\nRequest second = new Request(\"lamp\");\n\nfirst.Start();\nfirst.Finish();\nConsole.WriteLine($\"{first.Number} {first.Title} {first.State}\");\n\ntry\n{\n    second.Finish();\n}\ncatch (InvalidOperationException error)\n{\n    Console.WriteLine($\"{second.Number}: {error.Message}\");\n}\n\nclass Request\n{\n    public int Number { get; }\n    public string Title { get; }\n    public State State { get; private set; }\n\n    public Request(string title)\n    {\n        Title = title;\n    }\n\n    public void Start()\n    {\n    }\n\n    public void Finish()\n    {\n    }\n}\n\nenum State { New, InWork, Done }\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1 gate Done\n2: Wrong order\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "first.Finish();",
+          "to": "Console.WriteLine(\"...\");"
+        }
+      ],
+      "expectedStdout": "...\n1 gate InWork\n2: Wrong order\n"
+    }
+  ],
+  "hints": [
+    "Начни с номера: общий счётчик — статическое поле.",
+    "Перед сменой состояния проверь, что текущее подходит.",
+    "`if (State != State.New) throw new InvalidOperationException(\"Wrong order\");`"
+  ],
+  "solution": "Request first = new Request(\"gate\");\nRequest second = new Request(\"lamp\");\n\nfirst.Start();\nfirst.Finish();\nConsole.WriteLine($\"{first.Number} {first.Title} {first.State}\");\n\ntry\n{\n    second.Finish();\n}\ncatch (InvalidOperationException error)\n{\n    Console.WriteLine($\"{second.Number}: {error.Message}\");\n}\n\nclass Request\n{\n    private static int last;\n    public int Number { get; }\n    public string Title { get; }\n    public State State { get; private set; }\n\n    public Request(string title)\n    {\n        Number = ++last;\n        Title = title;\n    }\n\n    public void Start() => Move(State.New, State.InWork);\n\n    public void Finish() => Move(State.InWork, State.Done);\n\n    private void Move(State from, State to)\n    {\n        if (State != from) throw new InvalidOperationException(\"Wrong order\");\n        State = to;\n    }\n}\n\nenum State { New, InWork, Done }\n",
+  "difficulty": "medium"
+}

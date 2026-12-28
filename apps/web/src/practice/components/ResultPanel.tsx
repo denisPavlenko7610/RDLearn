@@ -11,9 +11,11 @@ import type {PreviewModule, StoryLine} from '../../learning/content/preview-cont
 import type {RunnerLanguage, RunnerResult, RunnerDiagnostic} from '../../../../../packages/runner-protocol/protocol.ts';
 import type {CheckAward} from '../../learning/lessons/lesson-progress';
 import {findOutputDifference, type OutputDifferenceHint} from '../output-difference';
+import {explainCompileError} from '../runtime/compile-error';
 import {getModuleCompletion} from '../module-completion';
 import {ModuleCompletionCard} from './ModuleCompletionCard';
 import {ModuleCompletionScene} from './ModuleCompletionScene';
+import {SupportOffer} from './SupportOffer';
 import type {ProgressDatabase} from '../../infrastructure/progress/database';
 
 function renderComparedOutput(value: string, differenceLine: number | undefined, emptyLabel?: string) {
@@ -70,8 +72,7 @@ export interface ResultPanelProps {
     storyAfter?: StoryLine;
     /** Set for the one passed check after which a break is offered. */
     offerPause?: boolean;
-    /** The author's solution, shown for comparison only after the learner's own one has passed. */
-    solution?: string;
+    /** Why the exercise works this way, shown only after the learner's own solution has passed. */
     explanation?: string;
     /** Set after several failed checks while the exercise still has a closed hint. */
     onOpenHint?: () => void;
@@ -97,7 +98,6 @@ export function ResultPanel({
     storyEnabled,
     storyAfter,
     offerPause = false,
-    solution,
     explanation,
     onOpenHint,
 }: ResultPanelProps) {
@@ -235,18 +235,26 @@ export function ResultPanel({
                             <pre className="stdout">{result.stdout}</pre>
                         </>
                     )}
-                    {result.diagnostics.map((diagnostic, i) => (
-                        <button
-                            className="diagnostic"
-                            key={i}
-                            type="button"
-                            aria-label={messages.practice.diagnosticLocation(diagnostic.line, diagnostic.column)}
-                            onClick={() => onNavigateToDiagnostic(diagnostic)}
-                        >
-                            <strong>{diagnostic.id}</strong> {messages.practice.line} {diagnostic.line},{' '}
-                            {messages.practice.column} {diagnostic.column}: {diagnostic.message}
-                        </button>
-                    ))}
+                    {result.diagnostics.map((diagnostic, i) => {
+                        const explanation = explainCompileError(diagnostic);
+                        return (
+                            <div key={i}>
+                                {explanation && <p className="compile-explanation">{explanation}</p>}
+                                <button
+                                    className="diagnostic"
+                                    type="button"
+                                    aria-label={messages.practice.diagnosticLocation(
+                                        diagnostic.line,
+                                        diagnostic.column,
+                                    )}
+                                    onClick={() => onNavigateToDiagnostic(diagnostic)}
+                                >
+                                    <strong>{diagnostic.id}</strong> {messages.practice.line} {diagnostic.line},{' '}
+                                    {messages.practice.column} {diagnostic.column}: {diagnostic.message}
+                                </button>
+                            </div>
+                        );
+                    })}
                     {result.tests
                         .filter(test => !test.passed)
                         .map(test => {
@@ -311,14 +319,10 @@ export function ResultPanel({
                     {onOpenHint && result.status !== 'passed' && (
                         <Button onClick={onOpenHint}>{messages.practice.openHint}</Button>
                     )}
-                    {result.status === 'passed' && solution && (
-                        <details key={result.id} className="compare-solution">
-                            <summary>{messages.practice.compareSolution}</summary>
-                            <p>{messages.practice.compareSolutionNote}</p>
-                            {explanation && <SafeMarkdown>{explanation}</SafeMarkdown>}
-                            <pre>
-                                <code>{solution}</code>
-                            </pre>
+                    {result.status === 'passed' && explanation && (
+                        <details key={result.id} className="task-explanation">
+                            <summary>{messages.practice.explanation}</summary>
+                            <SafeMarkdown>{explanation}</SafeMarkdown>
                         </details>
                     )}
                     {result.status === 'passed' && storyAfter && <StoryAfter line={storyAfter} />}
@@ -328,6 +332,8 @@ export function ResultPanel({
                         </a>
                     )}
                     {result.status === 'passed' && offerPause && !busy && <PauseOffer key={result.id} next={next} />}
+                    {/* After the next step, so that it stays first in the Tab order. */}
+                    {moduleCompletion && module && <SupportOffer key={`support-${module.id}`} moduleId={module.id} />}
                     <div className="duration">
                         {result.durationMs} {messages.practice.milliseconds}
                     </div>

@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-011",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Режим питания",
+  "purpose": "Таблица вариантов читается быстрее, чем лестница условий.",
+  "statement": "Перепиши цепочку условий как выражение `switch`: от 80 — `FULL`, от 30 — `NORMAL`, больше нуля — `ECO`, иначе `OFF`. В исходном коде порядок веток перепутан.",
+  "starterCode": "int[] levels = { 90, 30, 5, 0 };\n\nforeach (int level in levels)\n{\n    string mode;\n    if (level > 0) mode = \"ECO\";\n    else if (level >= 30) mode = \"NORMAL\";\n    else if (level >= 80) mode = \"FULL\";\n    else mode = \"OFF\";\n    Console.WriteLine(mode);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "FULL\nNORMAL\nECO\nOFF\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ 90, 30, 5, 0 }",
+          "to": "{ 29, 80 }"
+        }
+      ],
+      "expectedStdout": "ECO\nFULL\n"
+    }
+  ],
+  "hints": [
+    "Какая ветка срабатывает первой для числа 90?",
+    "Начни с самого узкого условия: `>= 80 => \"FULL\",`."
+  ],
+  "solution": "int[] levels = { 90, 30, 5, 0 };\n\nforeach (int level in levels)\n{\n    string mode = level switch\n    {\n        >= 80 => \"FULL\",\n        >= 30 => \"NORMAL\",\n        > 0 => \"ECO\",\n        _ => \"OFF\"\n    };\n    Console.WriteLine(mode);\n}\n",
+  "difficulty": "easy"
+}

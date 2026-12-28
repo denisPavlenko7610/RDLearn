@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-041",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Проект 3: утренняя сводка",
+  "purpose": "Сводка показывает, сколько работы осталось, одним взглядом.",
+  "statement": "Допиши `Summary`. Для каждого состояния, в котором есть заявки, верни строку `New: 2`. Порядок строк — как в перечислении. В последней строке укажи долю готовых в целых процентах: `Ready: 25%`. Заявок всегда не меньше одной.",
+  "starterCode": "using System.Collections.Generic;\nusing System.Linq;\n\nState[] states = { State.InWork, State.New, State.Done, State.New };\n\nforeach (string line in Summary(states))\n{\n    Console.WriteLine(line);\n}\n\nstatic List<string> Summary(State[] states)\n{\n    List<string> lines = new List<string>();\n    return lines;\n}\n\nenum State { New, InWork, Done }\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "New: 2\nInWork: 1\nDone: 1\nReady: 25%\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ State.InWork, State.New, State.Done, State.New }",
+          "to": "{ State.Done, State.Done, State.InWork }"
+        }
+      ],
+      "expectedStdout": "InWork: 1\nDone: 2\nReady: 66%\n"
+    }
+  ],
+  "hints": [
+    "Сгруппировать можно по самому значению перечисления.",
+    "Порядок вариантов совпадает с их числами, поэтому подойдёт `OrderBy(group => group.Key)`.",
+    "Процент: сначала умножь на 100, потом дели."
+  ],
+  "solution": "using System.Collections.Generic;\nusing System.Linq;\n\nState[] states = { State.InWork, State.New, State.Done, State.New };\n\nforeach (string line in Summary(states))\n{\n    Console.WriteLine(line);\n}\n\nstatic List<string> Summary(State[] states)\n{\n    List<string> lines = states\n        .GroupBy(state => state)\n        .OrderBy(group => group.Key)\n        .Select(group => $\"{group.Key}: {group.Count()}\")\n        .ToList();\n    int done = states.Count(state => state == State.Done);\n    lines.Add($\"Ready: {done * 100 / states.Length}%\");\n    return lines;\n}\n\nenum State { New, InWork, Done }\n",
+  "difficulty": "hard"
+}

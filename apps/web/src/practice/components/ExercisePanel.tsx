@@ -20,12 +20,8 @@ export function PracticeHeading({exercise, lessonHref}: {exercise?: PreviewExerc
 export interface ExercisePanelProps {
     exercise: PreviewExercise;
     savedCheck?: SavedCheck;
-    solutionVisible: boolean;
-    solutionProgressLoaded: boolean;
     hintProgressLoaded: boolean;
     progressError: string | null;
-    onRevealSolution: () => void;
-    onHideSolution: () => void;
     shownHints: number;
     onShowHint: () => void;
 }
@@ -33,12 +29,8 @@ export interface ExercisePanelProps {
 export function ExercisePanel({
     exercise,
     savedCheck,
-    solutionVisible,
-    solutionProgressLoaded,
     hintProgressLoaded,
     progressError,
-    onRevealSolution,
-    onHideSolution,
     shownHints,
     onShowHint,
 }: ExercisePanelProps) {
@@ -96,19 +88,6 @@ export function ExercisePanel({
                                 : messages.practice.noMoreHints}
                         </Button>
                     )}
-                    <Button
-                        aria-expanded={solutionVisible}
-                        aria-controls="exercise-solution"
-                        disabled={!solutionProgressLoaded}
-                        onClick={solutionVisible ? onHideSolution : onRevealSolution}
-                    >
-                        {solutionVisible ? messages.practice.hideSolution : messages.practice.showSolution}
-                    </Button>
-                </div>
-                <div id="exercise-solution" className="solution-answer" hidden={!solutionVisible}>
-                    <pre>
-                        <code>{exercise.solution}</code>
-                    </pre>
                 </div>
             </section>
             {attempts > 0 && <div className="task-divider" />}

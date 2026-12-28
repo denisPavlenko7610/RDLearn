@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-034",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Шлюз по шагам",
+  "purpose": "Переходы между состояниями описывают двери, персонажей и заказы.",
+  "statement": "Напиши метод `Next`: `Closed` → `Opening` → `Open` → `Closed`. Из `Broken` шлюз никуда не переходит. Программа делает `steps` шагов и выводит состояние после каждого.",
+  "starterCode": "GateState state = GateState.Closed;\nint steps = 4;\n\nfor (int i = 0; i < steps; i++)\n{\n    state = Next(state);\n    Console.WriteLine(state);\n}\n\nstatic GateState Next(GateState state)\n{\n    return state;\n}\n\nenum GateState { Closed, Opening, Open, Broken }\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Opening\nOpen\nClosed\nOpening\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "state = GateState.Closed;",
+          "to": "state = GateState.Broken;"
+        }
+      ],
+      "expectedStdout": "Broken\nBroken\nBroken\nBroken\n"
+    }
+  ],
+  "hints": [
+    "Каждому состоянию соответствует следующее. Какая запись показывает это таблицей?",
+    "Последняя ветка `_ => state` оставит сломанный шлюз как есть."
+  ],
+  "solution": "GateState state = GateState.Closed;\nint steps = 4;\n\nfor (int i = 0; i < steps; i++)\n{\n    state = Next(state);\n    Console.WriteLine(state);\n}\n\nstatic GateState Next(GateState state)\n{\n    return state switch\n    {\n        GateState.Closed => GateState.Opening,\n        GateState.Opening => GateState.Open,\n        GateState.Open => GateState.Closed,\n        _ => state\n    };\n}\n\nenum GateState { Closed, Opening, Open, Broken }\n",
+  "difficulty": "medium"
+}

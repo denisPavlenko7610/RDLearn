@@ -26,6 +26,7 @@ export type NextStepReason =
     | 'next-module'
     | 'after-known'
     | 'skipped-lesson'
+    | 'next-level'
     | 'course-complete';
 
 export interface NextStep {
@@ -62,12 +63,9 @@ export function findNextStep(course: CoursePackage, progress: NextStepProgress, 
     const known = findKnownModules(progress.checks ?? [], progress.exercises);
     const isKnown = (module: CoursePackage['modules'][number]) => known.has(moduleKey(course.id, module.id));
     const lessons = course.modules.filter(module => !isKnown(module)).flatMap(module => module.lessons);
-    const courseStep: NextStep = {
-        kind: 'course',
-        href: '/learn/' + course.id,
-        title: course.title,
-        reason: 'course-complete',
-    };
+    const courseStep: NextStep = course.nextLevel
+        ? {kind: 'lesson', href: course.nextLevel.href, title: course.nextLevel.lessonTitle, reason: 'next-level'}
+        : {kind: 'course', href: '/learn/' + course.id, title: course.title, reason: 'course-complete'};
     if (lessons.length === 0) return courseStep;
 
     const state = indexProgress(progress);

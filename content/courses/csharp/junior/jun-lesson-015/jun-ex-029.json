@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-029",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Две профессии",
+  "purpose": "Новый вид объекта добавляется без правки старого кода.",
+  "statement": "Создай классы `Courier` и `Mechanic`, наследники `Robot`. Метод `Work` у курьера возвращает `deliver`, у механика — `repair`. Класс `Robot` менять можно.",
+  "starterCode": "Robot[] robots = { new Courier(), new Mechanic(), new Robot() };\n\nforeach (Robot robot in robots) Console.WriteLine(robot.Work());\n\nclass Robot\n{\n    public string Work() => \"wait\";\n}\n\n// Создай Courier и Mechanic\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "deliver\nrepair\nwait\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ new Courier(), new Mechanic(), new Robot() }",
+          "to": "{ new Robot(), new Mechanic() }"
+        }
+      ],
+      "expectedStdout": "wait\nrepair\n"
+    }
+  ],
+  "hints": [
+    "Что должен разрешить базовый класс, чтобы метод можно было заменить?",
+    "`virtual` — в `Robot`, `override` — в наследниках."
+  ],
+  "solution": "Robot[] robots = { new Courier(), new Mechanic(), new Robot() };\n\nforeach (Robot robot in robots) Console.WriteLine(robot.Work());\n\nclass Robot\n{\n    public virtual string Work() => \"wait\";\n}\n\nclass Courier : Robot\n{\n    public override string Work() => \"deliver\";\n}\n\nclass Mechanic : Robot\n{\n    public override string Work() => \"repair\";\n}\n",
+  "difficulty": "easy"
+}

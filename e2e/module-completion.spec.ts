@@ -1,14 +1,14 @@
 import { expect, test } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { replaceSource } from "./monaco-helper";
+import { readSolution } from "./solutions";
 
 test("shows module summary after the module is completed", async ({ page }) => {
-  let solution = "";
+  const solution = readSolution("cs-ex-008");
   let moduleExercises: { id: string; revision: number }[] = [];
   await page.route("**/api/v1/exercises/cs-ex-008", async (route) => {
     const response = await route.fetch();
     const exercise = await response.json();
-    solution = exercise.solution;
     moduleExercises = exercise.module.exercises;
     await route.fulfill({ response, json: exercise });
   });
@@ -57,7 +57,7 @@ test("shows module summary after the module is completed", async ({ page }) => {
     { timeout: 15_000 },
   );
   await expect(summary.getByRole("heading", { level: 3 })).toHaveText(
-    "Итоги модуля «Пробуждение»",
+    "Итоги модуля «Основы C#»",
   );
   await expect(summary).toContainText("Терминал отвечает, батареи посчитаны");
   await expect(summary).toContainText("вывод");
@@ -68,8 +68,13 @@ test("shows module summary after the module is completed", async ({ page }) => {
     "href",
     "/learn/csharp-basic/comparisons",
   );
+  const support = output.locator(".support-offer");
+  await expect(support).toContainText("RDLearn бесплатный");
+  await expect(
+    output.locator(".result-next ~ .support-offer, .pause-offer ~ .support-offer"),
+  ).toHaveCount(1);
   const scene = page.getByRole("dialog", {
-    name: "Сцена после модуля «Пробуждение»",
+    name: "Сцена после модуля «Основы C#»",
   });
   await expect(scene).toContainText("Внизу загорается одна улица.");
   await expect(summary).toBeVisible();
@@ -78,6 +83,10 @@ test("shows module summary after the module is completed", async ({ page }) => {
   await expect(scene).toContainText("Видишь пекарню на углу?");
   await page.keyboard.press("Escape");
   await expect(scene).toHaveCount(0);
+  await expect(output).toBeFocused();
+
+  await support.getByRole("button", { name: "Не сейчас" }).click();
+  await expect(support).toHaveCount(0);
   await expect(output).toBeFocused();
 
   const shiftCard = output.locator(".module-completion-card");
@@ -127,11 +136,10 @@ test("shows module summary after the module is completed", async ({ page }) => {
 test("keeps the final scene message as plain text in local settings", async ({
   page,
 }) => {
-  let solution = "";
+  const solution = readSolution("cs-ex-043");
   await page.route("**/api/v1/exercises/cs-ex-043", async (route) => {
     const response = await route.fetch();
     const exercise = await response.json();
-    solution = exercise.solution;
     exercise.module.exercises = [
       { id: exercise.id, revision: exercise.revision },
     ];
@@ -148,7 +156,7 @@ test("keeps the final scene message as plain text in local settings", async ({
     timeout: 180_000,
   });
   const scene = page.getByRole("dialog", {
-    name: "Сцена после модуля «Восстановление»",
+    name: "Сцена после модуля «Исключения, LINQ и проект»",
   });
   await expect(scene).toBeVisible();
   for (let index = 0; index < 6; index += 1) {

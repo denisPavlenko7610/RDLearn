@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-006",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Записи с мусором",
+  "purpose": "Настоящие данные почти никогда не бывают чистыми.",
+  "statement": "В `raw` попали повреждённые записи. Сложи те, что читаются как целые числа, а остальные посчитай. Выведи сумму и число пропусков.",
+  "starterCode": "string[] raw = { \"12\", \"--\", \"7\" };\nint sum = 0;\nint skipped = 0;\n\n// Обойди записи и заполни sum и skipped\n\nConsole.WriteLine($\"Sum: {sum}\");\nConsole.WriteLine($\"Skipped: {skipped}\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Sum: 19\nSkipped: 1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ \"12\", \"--\", \"7\" }",
+          "to": "{ \"x\", \"\", \"5\" }"
+        }
+      ],
+      "expectedStdout": "Sum: 5\nSkipped: 2\n"
+    }
+  ],
+  "hints": [
+    "Какой метод отвечает «получилось или нет» и не вызывает исключение?",
+    "`int.TryParse(item, out int value)` стоит прямо в условии `if`."
+  ],
+  "solution": "string[] raw = { \"12\", \"--\", \"7\" };\nint sum = 0;\nint skipped = 0;\n\nforeach (string item in raw)\n{\n    if (int.TryParse(item, out int value)) sum += value;\n    else skipped++;\n}\n\nConsole.WriteLine($\"Sum: {sum}\");\nConsole.WriteLine($\"Skipped: {skipped}\");\n",
+  "difficulty": "medium"
+}

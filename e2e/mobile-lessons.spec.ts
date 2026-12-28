@@ -34,7 +34,7 @@ test("C# lessons stay usable with mobile touch input at 360 and 390 px", async (
       }
 
       await page.goto("/learn/csharp-basic/cs-lesson-001");
-      await expect(page.locator(".lesson-article h1")).toHaveText("Первый вывод");
+      await expect(page.locator(".lesson-article h1")).toHaveText("Вывод в консоль: Console.WriteLine");
       const showWhole = page.getByRole("button", { name: "Показать урок целиком" });
       if (await showWhole.isVisible()) await showWhole.tap();
       await expect(page.getByRole("button", { name: "Показывать по шагам" })).toBeVisible();
@@ -57,7 +57,7 @@ test("C# lessons stay usable with mobile touch input at 360 and 390 px", async (
       await expect(answer).toHaveAttribute("aria-pressed", "true");
 
       await page.goto("/learn/csharp-basic/cs-lesson-020");
-      await expect(page.locator(".lesson-article h1")).toHaveText("Пульт станции");
+      await expect(page.locator(".lesson-article h1")).toHaveText("Итоговый проект: консольное приложение");
       const longCode = page.locator(".lesson-article pre").filter({ hasText: 'stock["bolt"]' });
       await expect(longCode).toBeVisible();
       const codeDimensions = await longCode.evaluate((element) => ({

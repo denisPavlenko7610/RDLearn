@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-004",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Один порог на всех",
+  "purpose": "Когда одно правило записано дважды, части программы начинают спорить.",
+  "statement": "Список слабых роботов и их количество не сходятся: порог записан дважды, и числа разные. Заведи константу со значением `20` и используй её в обеих проверках.",
+  "starterCode": "int[] charges = { 15, 22, 40, 8 };\nint count = 0;\n\nforeach (int charge in charges)\n{\n    if (charge < 20) Console.WriteLine(charge);\n}\n\nforeach (int charge in charges)\n{\n    if (charge < 25) count++;\n}\n\nConsole.WriteLine($\"Low: {count}\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "15\n8\nLow: 2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ 15, 22, 40, 8 }",
+          "to": "{ 30, 24, 5, 60 }"
+        }
+      ],
+      "expectedStdout": "5\nLow: 1\n"
+    }
+  ],
+  "hints": [
+    "Сравни два условия `if`.",
+    "Константу создают до первого использования: `const int LowCharge = 20;`."
+  ],
+  "solution": "const int LowCharge = 20;\nint[] charges = { 15, 22, 40, 8 };\nint count = 0;\n\nforeach (int charge in charges)\n{\n    if (charge < LowCharge) Console.WriteLine(charge);\n}\n\nforeach (int charge in charges)\n{\n    if (charge < LowCharge) count++;\n}\n\nConsole.WriteLine($\"Low: {count}\");\n",
+  "difficulty": "medium"
+}

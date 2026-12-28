@@ -14,10 +14,12 @@ export interface CourseMapProps {
     storyEnabled: boolean;
     /** Opens the first module when the learner's place is unknown. */
     openFirst: boolean;
+    /** The level is closed: the topics are visible, but they do not open. */
+    locked: boolean;
 }
 
 /** The whole course as a way from top to bottom. */
-export function CourseMap({course, districts, storyEnabled, openFirst}: CourseMapProps) {
+export function CourseMap({course, districts, storyEnabled, openFirst, locked}: CourseMapProps) {
     return (
         <div className="course-modules" role="region" aria-label={text.title}>
             {districts.map((district, index) => (
@@ -27,24 +29,10 @@ export function CourseMap({course, districts, storyEnabled, openFirst}: CourseMa
                     district={district}
                     number={index + 1}
                     storyEnabled={storyEnabled}
+                    locked={locked}
                     open={district.state === 'now' || (openFirst && index === 0)}
                 />
             ))}
-            {course.id === 'csharp-basic' && (
-                <section className="course-fork" aria-labelledby="course-fork-title">
-                    <h2 id="course-fork-title">{text.forkTitle}</h2>
-                    <p>{text.forkDescription}</p>
-                    <ul>
-                        {text.routes.map(route => (
-                            <li className="card" key={route.id}>
-                                <span className="badge">{text.forkState}</span>
-                                <h3>{route.title}</h3>
-                                <p>{route.description}</p>
-                            </li>
-                        ))}
-                    </ul>
-                </section>
-            )}
         </div>
     );
 }
@@ -54,20 +42,20 @@ interface DistrictProps {
     district: MapDistrict;
     number: number;
     storyEnabled: boolean;
+    locked: boolean;
     open: boolean;
 }
 
-function District({courseId, district, number, storyEnabled, open}: DistrictProps) {
+function District({courseId, district, number, storyEnabled, locked, open}: DistrictProps) {
     const name = storyEnabled ? text.districts[district.id] : undefined;
     const heading = (
         <>
             {storyEnabled && <DistrictArt id={district.id} />}
             <div className="district-copy">
-                <p className="district-eyebrow">
-                    {messages.course.moduleNumber(number)}
-                    {name && ` · ${name}`}
-                </p>
-                <h2>{district.title}</h2>
+                {name && <p className="district-eyebrow">{name}</p>}
+                <h2>
+                    {number}. {district.title}
+                </h2>
                 {district.description && <p>{district.description}</p>}
                 <p className="district-facts">
                     <span className="badge district-state">
@@ -95,10 +83,15 @@ function District({courseId, district, number, storyEnabled, open}: DistrictProp
                     <summary className="district-head">{heading}</summary>
                     <ol className="row-list">
                         {district.lessons.map((lesson, index) => (
-                            <LessonRow key={lesson.id} courseId={courseId} lesson={lesson} number={index + 1} />
+                            <LessonRow
+                                key={lesson.id}
+                                href={locked ? undefined : lessonPath(courseId, lesson.slug)}
+                                lesson={lesson}
+                                number={`${number}.${index + 1}`}
+                            />
                         ))}
                     </ol>
-                    {district.checkable && district.state !== 'done' && district.state !== 'caught-up' && (
+                    {!locked && district.checkable && district.state !== 'done' && district.state !== 'caught-up' && (
                         <p className="district-more">
                             <a href={moduleCheckPath(courseId, district.id)}>
                                 {district.state === 'known'
@@ -114,7 +107,7 @@ function District({courseId, district, number, storyEnabled, open}: DistrictProp
     );
 }
 
-function LessonRow({courseId, lesson, number}: {courseId: string; lesson: MapLesson; number: number}) {
+function LessonRow({href, lesson, number}: {href?: string; lesson: MapLesson; number: string}) {
     const facts = [
         lesson.done && text.lessonDone,
         lesson.minutes !== undefined && messages.course.duration(lesson.minutes),
@@ -127,13 +120,17 @@ function LessonRow({courseId, lesson, number}: {courseId: string; lesson: MapLes
                 {lesson.done ? <Icon name="check" size={16} /> : number}
             </span>
             <div className="map-lesson">
-                <a href={lessonPath(courseId, lesson.slug)} aria-current={lesson.here ? 'step' : undefined}>
-                    {lesson.title}
-                </a>
+                {href ? (
+                    <a href={href} aria-current={lesson.here ? 'step' : undefined}>
+                        {lesson.title}
+                    </a>
+                ) : (
+                    <span>{lesson.title}</span>
+                )}
                 <span className="row-meta">{facts.join(' · ')}</span>
             </div>
-            {lesson.here && <span className="map-here">{text.here}</span>}
-            <Icon name="arrow" size={18} />
+            {href && lesson.here && <span className="map-here">{text.here}</span>}
+            <Icon name={href ? 'arrow' : 'lock'} size={18} />
         </li>
     );
 }

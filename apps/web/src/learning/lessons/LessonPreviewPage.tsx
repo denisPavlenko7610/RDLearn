@@ -1,4 +1,5 @@
 import {useEffect, useMemo, useState} from 'react';
+import {trackEvent} from '../../infrastructure/analytics/analytics';
 import {useProgressDatabase} from '../../infrastructure/progress/progress-provider';
 import {Icon} from '../../components/Icon';
 import {useCompanion, useCompanionLesson} from '../../components/companions/companion-context';
@@ -9,6 +10,7 @@ import {messages} from '../../locales/index.ts';
 import {LessonProgressRepository} from '../../infrastructure/progress/lesson-progress-repository';
 import {getProgressStorageErrorMessage} from '../../infrastructure/progress/storage-error';
 import {BookmarkToggle} from '../bookmarks/BookmarkToggle';
+import {CourseOutline} from './CourseOutline';
 import {LessonArticle} from './LessonArticle';
 import {LessonTableOfContents} from './LessonTableOfContents';
 import {exercisesStepId, getLessonSteps} from './lesson-steps';
@@ -30,6 +32,7 @@ export function LessonPreviewPage({content}: {content: LessonPreview}) {
     const [stopped, setStopped] = useState(false);
     const tellCompanion = useCompanion();
     useCompanionLesson(content.id, content.course.id);
+    useEffect(() => trackEvent({name: 'lesson_open', id: content.id}), [content.id]);
     useEffect(() => {
         let active = true;
         void new LessonProgressRepository(database)
@@ -74,28 +77,22 @@ export function LessonPreviewPage({content}: {content: LessonPreview}) {
             ]}
         >
             <div className="lesson-toolbar">
-                {content.module && content.position && content.lessonCount && (
+                {content.module && content.number && (
                     <span className="lesson-position">
-                        {messages.lesson.position(content.module.title, content.position, content.lessonCount)}
+                        {messages.lesson.position(content.number, content.module.title)}
                         {content.minutes !== undefined && ` · ${messages.course.duration(content.minutes)}`}
                     </span>
                 )}
-                {content.status === 'draft' && <span className="badge badge-preview">{messages.lesson.preview}</span>}
                 <BookmarkToggle targetType="lesson" targetId={content.id} />
                 <Button onClick={() => showWhole(!whole)}>
                     {whole ? messages.lesson.steps.showSteps : messages.lesson.steps.showWhole}
                 </Button>
             </div>
             {progressError && <p role="alert">{progressError}</p>}
-            <LessonTableOfContents markdown={markdown} />
-            {content.relatedLessons && content.relatedLessons.length > 0 && (
-                <section className="lesson-exercises" aria-labelledby="related-lessons-title">
-                    <h2 id="related-lessons-title">{messages.lesson.relatedLessons}</h2>
-                    <ul>
-                        {content.relatedLessons.map(({href, title}) => <li key={href}><a href={href}>{title}</a></li>)}
-                    </ul>
-                </section>
-            )}
+            <div className="lesson-aside">
+                {whole && <LessonTableOfContents markdown={markdown} />}
+                <CourseOutline courseId={content.course.id} lessonId={content.id} />
+            </div>
             <LessonArticle markdown={markdown} hiddenSteps={hiddenSteps} />
             {!whole && (
                 <div className="lesson-steps">
@@ -159,6 +156,19 @@ export function LessonPreviewPage({content}: {content: LessonPreview}) {
                             {content.articles.map(article => (
                                 <li key={article.href}>
                                     <a href={article.href}>{article.title}</a>
+                                    <Icon name="arrow" size={18} />
+                                </li>
+                            ))}
+                        </ul>
+                    </section>
+                )}
+                {content.relatedLessons && content.relatedLessons.length > 0 && (
+                    <section className="lesson-exercises" aria-labelledby="related-lessons-title">
+                        <h2 id="related-lessons-title">{messages.lesson.relatedLessons}</h2>
+                        <ul className="row-list">
+                            {content.relatedLessons.map(({href, title}) => (
+                                <li key={href}>
+                                    <a href={href}>{title}</a>
                                     <Icon name="arrow" size={18} />
                                 </li>
                             ))}

@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-035",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Не принимать лишнего",
+  "purpose": "Метод, который отвергает неверные данные, защищает всё, что идёт после него.",
+  "statement": "Метод `Load` принимает груз от 1 до 50. На другие значения он должен выбрасывать `ArgumentOutOfRangeException`. Обработка исключения уже готова.",
+  "starterCode": "int[] weights = { 20, 0, 51 };\n\nforeach (int weight in weights)\n{\n    try\n    {\n        Load(weight);\n        Console.WriteLine($\"Loaded {weight}\");\n    }\n    catch (ArgumentOutOfRangeException)\n    {\n        Console.WriteLine($\"Rejected {weight}\");\n    }\n}\n\nstatic void Load(int weight)\n{\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Loaded 20\nRejected 0\nRejected 51\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ 20, 0, 51 }",
+          "to": "{ 1, 50, -3 }"
+        }
+      ],
+      "expectedStdout": "Loaded 1\nLoaded 50\nRejected -3\n"
+    }
+  ],
+  "hints": [
+    "Какие значения нельзя принять?",
+    "Проверь границы в начале метода и брось исключение через `throw new`."
+  ],
+  "solution": "int[] weights = { 20, 0, 51 };\n\nforeach (int weight in weights)\n{\n    try\n    {\n        Load(weight);\n        Console.WriteLine($\"Loaded {weight}\");\n    }\n    catch (ArgumentOutOfRangeException)\n    {\n        Console.WriteLine($\"Rejected {weight}\");\n    }\n}\n\nstatic void Load(int weight)\n{\n    if (weight < 1 || weight > 50) throw new ArgumentOutOfRangeException(nameof(weight));\n}\n",
+  "difficulty": "easy"
+}

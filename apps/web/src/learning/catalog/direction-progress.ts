@@ -4,8 +4,14 @@ import {isExerciseChecked, planModuleCheck} from '../review/module-check.ts';
 
 export type Credit = 'course' | 'assessment' | 'self';
 
+export const selfCreditPrefix = 'course-credit/self/';
+
 function selfKey(courseId: string, revision: number) {
-    return `course-credit/self/${courseId}/${revision}`;
+    return `${selfCreditPrefix}${courseId}/${revision}`;
+}
+
+export function selfCreditCourseId(key: string): string {
+    return key.slice(selfCreditPrefix.length, key.lastIndexOf('/'));
 }
 
 export function saveSelfCredit(database: ProgressDatabase, courseId: string, revision: number) {

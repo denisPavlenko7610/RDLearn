@@ -19,8 +19,8 @@
 | Учебные маршруты          | [Зависимости курсов](88_COURSE_DEPENDENCY_GRAPH.md) · [Маршруты](90_LEARNING_PATHS.md) · [Программы](../content/courses) · [Проекты и оценивание](27_PROJECTS_AND_ASSESSMENT.md) |
 | Справочник                | [Темы MVP](11_KNOWLEDGE_BASE.md) · [Поиск и версии](25_KNOWLEDGE_V2.md) · [Темы других курсов](91_KNOWLEDGE_BASE_INDEX.md) |
 | Сюжет                     | [Ночная смена «Горизонта»](07_STORY.md) · [Источники фактов](COMPANION_FACTS.md) · После релиза, не канон: [Библия мира](98_HORIZON_STORY_BIBLE.md) · [Stone Automation](99_STONE_AUTOMATION_GDD.md) · [Narrative RPG](100_HORIZON_NARRATIVE_RPG.md) |
-| Факты и принятые решения  | [STATUS](STATUS.md) · [Аудит](AUDIT.md) · ADR-001–010, [011](ADR-011-visual-simulation.md), [012](ADR-012-static-hosting.md), [013](ADR-013-audience-and-income.md), [014](ADR-014-python-runner.md), [015](ADR-015-paid-senior-level.md), [016](ADR-016-interactive-replay.md) |
+| Факты и принятые решения  | [STATUS](STATUS.md) · [Архив статусов](STATUS_ARCHIVE.md) · [Аудит](AUDIT.md) · ADR-001–010, [011](ADR-011-visual-simulation.md), [012](ADR-012-static-hosting.md), [013](ADR-013-audience-and-income.md), [014](ADR-014-python-runner.md), [015](ADR-015-paid-senior-level.md), [016](ADR-016-interactive-replay.md), [017](ADR-017-direction-progress.md), [018](ADR-018-course-levels.md), [019](ADR-019-visit-counter.md) |
 
 Программы MVP хранятся в [C#](08_CSHARP_COURSE.md) и [Unity](09_UNITY_COURSE.md). Опубликованность определяется данными и проверками, а состояние чернового пакета — в [STATUS](STATUS.md). [Пример урока](20_SAMPLE_LESSON.md) служит материалом для чтения. Исходники уроков и задач лежат в [content](../content).
 
-Раннюю инвентаризацию сохраняет [исторический аудит](96_FINAL_PROJECT_AUDIT.md). Отчёты CF-202–205 связаны из [STATUS](STATUS.md#cf-200--аудит-реализации-cf-001199).
+Раннюю инвентаризацию сохраняет [исторический аудит](96_FINAL_PROJECT_AUDIT.md). Отчёты CF-202–205 связаны из [STATUS](STATUS_ARCHIVE.md#cf-200--аудит-реализации-cf-001199).

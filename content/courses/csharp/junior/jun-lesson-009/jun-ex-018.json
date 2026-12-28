@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-018",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Сумма до сигнала",
+  "purpose": "Так читают данные, у которых есть знак конца.",
+  "statement": "Сложи показания по порядку. Отрицательные пропускай, а на числе `999` остановись: это знак конца передачи.",
+  "starterCode": "int[] signal = { 5, -2, 7, 999, 100 };\nint sum = 0;\n\n// Обойди сигнал\n\nConsole.WriteLine(sum);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "12\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ 5, -2, 7, 999, 100 }",
+          "to": "{ -1, 3, 4, 1, 999 }"
+        }
+      ],
+      "expectedStdout": "8\n"
+    }
+  ],
+  "hints": [
+    "Здесь два особых случая: один пропускает шаг, другой заканчивает цикл.",
+    "Проверь `999` через `break`, а отрицательные — через `continue`."
+  ],
+  "solution": "int[] signal = { 5, -2, 7, 999, 100 };\nint sum = 0;\n\nforeach (int value in signal)\n{\n    if (value == 999) break;\n    if (value < 0) continue;\n    sum += value;\n}\n\nConsole.WriteLine(sum);\n",
+  "difficulty": "medium"
+}

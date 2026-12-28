@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-019",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Сколько деталей на полу",
+  "purpose": "Карта уровня в игре — это тоже таблица чисел.",
+  "statement": "На карте `0` — пустая клетка, `1` — стена, `2` — деталь. Посчитай детали и выведи их число.",
+  "starterCode": "int[,] map = { { 0, 2, 1 }, { 2, 0, 2 } };\nint parts = 0;\n\n// Обойди карту\n\nConsole.WriteLine(parts);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ { 0, 2, 1 }, { 2, 0, 2 } }",
+          "to": "{ { 2, 2 }, { 1, 0 }, { 0, 2 }, { 2, 2 } }"
+        }
+      ],
+      "expectedStdout": "5\n"
+    }
+  ],
+  "hints": [
+    "Нужны два цикла: по строкам и по столбцам.",
+    "Границы возьми из `GetLength(0)` и `GetLength(1)`, а не числами."
+  ],
+  "solution": "int[,] map = { { 0, 2, 1 }, { 2, 0, 2 } };\nint parts = 0;\n\nfor (int row = 0; row < map.GetLength(0); row++)\n{\n    for (int column = 0; column < map.GetLength(1); column++)\n    {\n        if (map[row, column] == 2) parts++;\n    }\n}\n\nConsole.WriteLine(parts);\n",
+  "difficulty": "easy"
+}

@@ -1,5 +1,6 @@
 import {useEffect, useState} from 'react';
 import {analyticsConfig, readAnalyticsEnabled, saveAnalyticsEnabled} from '../../infrastructure/analytics/analytics';
+import {visitsCounted} from '../../infrastructure/analytics/visits';
 import {Page, PageHeader} from '../../components/Page';
 import {Button} from '../../components/ui';
 import {useCloudAccount} from '../../infrastructure/cloud/cloud-provider';
@@ -231,7 +232,7 @@ export function SettingsPage() {
                 </a>
             </section>
 
-            {analyticsConfig && (
+            {(analyticsConfig || visitsCounted) && (
                 <section className="card settings-section" aria-labelledby="settings-analytics-title">
                     <h2 id="settings-analytics-title">{messages.settings.analytics}</h2>
                     <div className="settings-options">
@@ -246,7 +247,9 @@ export function SettingsPage() {
                         </label>
                     </div>
                     <p>
-                        {messages.settings.analyticsDescription}{' '}
+                        {analyticsConfig
+                            ? messages.settings.analyticsDescription
+                            : messages.settings.visitsDescription}{' '}
                         <a href="/privacy">{messages.settings.analyticsLink}</a>
                     </p>
                 </section>

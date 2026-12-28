@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-028",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Набор для расчётов",
+  "purpose": "Методы без состояния удобно собирать в статический класс.",
+  "statement": "Создай статический класс `Energy` с методом `ToPercent(int value, int max)`. Он возвращает целый процент, не меньше 0 и не больше 100.",
+  "starterCode": "int[] values = { 30, 250, -5 };\n\nforeach (int value in values)\n{\n    Console.WriteLine(Energy.ToPercent(value, 200));\n}\n\n// Создай класс Energy\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "15\n100\n0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ 30, 250, -5 }",
+          "to": "{ 100, 199 }"
+        }
+      ],
+      "expectedStdout": "50\n99\n"
+    }
+  ],
+  "hints": [
+    "Сначала умножь на 100, потом дели: иначе целое деление даст ноль.",
+    "`Math.Clamp(value, 0, 100)` удерживает число в границах."
+  ],
+  "solution": "int[] values = { 30, 250, -5 };\n\nforeach (int value in values)\n{\n    Console.WriteLine(Energy.ToPercent(value, 200));\n}\n\nstatic class Energy\n{\n    public static int ToPercent(int value, int max)\n    {\n        int percent = value * 100 / max;\n        return Math.Clamp(percent, 0, 100);\n    }\n}\n",
+  "difficulty": "easy"
+}

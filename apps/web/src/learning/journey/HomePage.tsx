@@ -18,6 +18,8 @@ import {
 import {findDueQuestions, hasJustArrived} from '../review/review';
 import {findReturnVisit, type ReturnVisit} from './return-visit';
 import {WelcomeBack} from './WelcomeBack';
+import {LevelLadder} from '../courses/LevelLadder';
+import {useLadders} from '../courses/useLadders';
 import type {CoursePreview} from '../content/preview-content';
 import {fetchCourse} from './useNextStep';
 import './home-page.css';
@@ -26,6 +28,7 @@ type ContinueState =
     | {status: 'loading'}
     | {
           status: 'ready';
+          courseId?: string;
           destination: NextStep | null;
           /** Where to go instead of the review. */
           afterReview: NextStep | null;
@@ -37,7 +40,7 @@ type ContinueState =
 
 function getActionLabel({reason}: NextStep): string {
     if (reason === 'first-lesson') return messages.home.start;
-    return reason === 'course-complete' || reason === 'review'
+    return reason === 'course-complete' || reason === 'next-level' || reason === 'review'
         ? messages.nextStep.actions[reason]
         : messages.home.continue;
 }
@@ -72,7 +75,15 @@ export function HomePage({courses}: {courses: CoursePreview[]}) {
                 const module = course && step ? findStepModule(course, step, progress) : null;
                 const introduce = step?.reason === 'first-lesson' && !start.done;
                 const visit = findReturnVisit(coursePackages, progress, attempts, now);
-                setContinueState({status: 'ready', destination, afterReview, module, introduce, visit});
+                setContinueState({
+                    status: 'ready',
+                    courseId: course?.id,
+                    destination,
+                    afterReview,
+                    module,
+                    introduce,
+                    visit,
+                });
             })
             .catch(() => {
                 if (active) setContinueState({status: 'error'});
@@ -88,6 +99,12 @@ export function HomePage({courses}: {courses: CoursePreview[]}) {
     const module = continueState.status === 'ready' ? continueState.module : null;
     const introduce = continueState.status === 'ready' && continueState.introduce;
 
+    const courseId = continueState.status === 'ready' ? continueState.courseId : undefined;
+    const levels = useLadders();
+    const ladder =
+        courseId !== undefined && levels.status === 'ready'
+            ? levels.ladders.find(ladder => ladder.levels.some(level => level.courseId === courseId))
+            : undefined;
     const visit = continueState.status === 'ready' ? continueState.visit : null;
 
     return (
@@ -167,73 +184,7 @@ export function HomePage({courses}: {courses: CoursePreview[]}) {
                 </section>
             )}
 
-            <section aria-labelledby="home-directions-title">
-                <h2 id="home-directions-title">{messages.home.chooseDirection}</h2>
-                <div className="card-grid">
-                    {courses.map(course => (
-                        <article className="card card-link" key={course.id}>
-                            <div className="card-top">
-                                <span className="icon-tile">
-                                    <Icon name="book" size={22} />
-                                </span>
-                                <span className={'badge badge-' + course.availability}>
-                                    {messages.home.availability[course.availability]}
-                                </span>
-                            </div>
-                            <h3>{course.title}</h3>
-                            <p>{course.description}</p>
-                            <a
-                                className="card-more"
-                                href={course.availability === 'in-preparation' ? '/learn' : '/learn/' + course.id}
-                            >
-                                {course.availability === 'in-preparation'
-                                    ? messages.home.courseCatalog
-                                    : messages.home.openCourse}
-                                <Icon name="arrow" size={18} />
-                            </a>
-                        </article>
-                    ))}
-                    <article className="card card-link">
-                        <div className="card-top">
-                            <span className="icon-tile">
-                                <Icon name="code" size={22} />
-                            </span>
-                        </div>
-                        <h3>{messages.home.practiceTitle}</h3>
-                        <p>{messages.home.practiceDescription}</p>
-                        <a className="card-more" href="/practice">
-                            {messages.home.openPracticeCatalog}
-                            <Icon name="arrow" size={18} />
-                        </a>
-                    </article>
-                    <article className="card card-link">
-                        <div className="card-top">
-                            <span className="icon-tile">
-                                <Icon name="terminal" size={22} />
-                            </span>
-                        </div>
-                        <h3>{messages.home.playgroundTitle}</h3>
-                        <p>{messages.home.playgroundDescription}</p>
-                        <a className="card-more" href="/playground">
-                            {messages.home.openPlayground}
-                            <Icon name="arrow" size={18} />
-                        </a>
-                    </article>
-                </div>
-            </section>
-
-            <section className="card home-data" aria-labelledby="home-data-title">
-                <h2 id="home-data-title">{messages.home.dataTitle}</h2>
-                <p>
-                    {messages.home.localNote} {messages.home.cloudNote}
-                </p>
-                <div className="home-progress-reset">
-                    <p>{messages.home.resetDescription}</p>
-                    <a className="button-secondary" href="/settings">
-                        {messages.settings.manageData}
-                    </a>
-                </div>
-            </section>
+            {ladder && <LevelLadder ladder={ladder} currentCourseId={courseId} />}
         </Page>
     );
 }

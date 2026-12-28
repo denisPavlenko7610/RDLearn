@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-014",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Строка журнала",
+  "purpose": "Журналы приложений читают именно так: разбить строку и достать нужное.",
+  "statement": "Строка журнала состоит из уровня, двоеточия и текста. Для записей уровня `error` выведи только текст, остальные пропусти. В конце выведи, сколько было ошибок.",
+  "starterCode": "string[] log = { \"info: gate open\", \"error: no power\", \"error: door: stuck\" };\nint errors = 0;\n\n// Обойди журнал\n\nConsole.WriteLine($\"Errors: {errors}\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "no power\ndoor: stuck\nErrors: 2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"error: no power\"",
+          "to": "\"warn: error test\""
+        }
+      ],
+      "expectedStdout": "door: stuck\nErrors: 1\n"
+    }
+  ],
+  "hints": [
+    "В тексте тоже может быть двоеточие, поэтому `Split(':')` разрежет лишнее. Какой метод найдёт первое?",
+    "До двоеточия — уровень, после него — текст.",
+    "`Contains(\"error\")` не подойдёт: это слово встречается и в тексте."
+  ],
+  "solution": "string[] log = { \"info: gate open\", \"error: no power\", \"error: door: stuck\" };\nint errors = 0;\n\nforeach (string entry in log)\n{\n    int colon = entry.IndexOf(':');\n    string level = entry.Substring(0, colon);\n    if (level != \"error\") continue;\n    Console.WriteLine(entry.Substring(colon + 1).Trim());\n    errors++;\n}\n\nConsole.WriteLine($\"Errors: {errors}\");\n",
+  "difficulty": "medium"
+}

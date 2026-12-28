@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-026",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Скобки в порядке",
+  "purpose": "Так редактор кода находит незакрытую скобку.",
+  "statement": "Проверь скобки `( )` и `[ ]`: каждая закрывающая должна подходить к последней открытой, и в конце не должно остаться открытых. Для каждой строки выведи `OK` или `BROKEN`.",
+  "starterCode": "using System.Collections.Generic;\n\nstring[] lines = { \"(a[1])\", \"(a[1)]\", \"((\" };\n\nforeach (string line in lines)\n{\n    Console.WriteLine(IsBalanced(line) ? \"OK\" : \"BROKEN\");\n}\n\nstatic bool IsBalanced(string text)\n{\n    return true;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "OK\nBROKEN\nBROKEN\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ \"(a[1])\", \"(a[1)]\", \"((\" }",
+          "to": "{ \")\", \"no brackets\", \"[()]\" }"
+        }
+      ],
+      "expectedStdout": "BROKEN\nOK\nOK\n"
+    }
+  ],
+  "hints": [
+    "Какая из открытых скобок должна закрыться первой?",
+    "Открывающие клади в `Stack<char>`, а на закрывающей забирай последнюю.",
+    "Проверь пустой стек перед `Pop`, а после обхода — что стек опустел."
+  ],
+  "solution": "using System.Collections.Generic;\n\nstring[] lines = { \"(a[1])\", \"(a[1)]\", \"((\" };\n\nforeach (string line in lines)\n{\n    Console.WriteLine(IsBalanced(line) ? \"OK\" : \"BROKEN\");\n}\n\nstatic bool IsBalanced(string text)\n{\n    Stack<char> open = new Stack<char>();\n    foreach (char symbol in text)\n    {\n        if (symbol == '(' || symbol == '[') open.Push(symbol);\n        if (symbol == ')' || symbol == ']')\n        {\n            if (open.Count == 0) return false;\n            char last = open.Pop();\n            if (symbol == ')' && last != '(') return false;\n            if (symbol == ']' && last != '[') return false;\n        }\n    }\n    return open.Count == 0;\n}\n",
+  "difficulty": "hard"
+}

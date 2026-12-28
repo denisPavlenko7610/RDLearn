@@ -16,7 +16,6 @@ test('project catalog has unique ids and renders one card per project', () => {
 
 test('a card omits unknown details instead of showing empty elements', () => {
     const markup = render([{id: 'a', title: 'A', status: 'in-development'}]);
-    assert.match(markup, /В разработке/);
     assert.doesNotMatch(markup, /<img|<a |<p>/);
 });
 
@@ -28,12 +27,11 @@ test('a card shows confirmed details', () => {
             status: 'released',
             description: 'Описание',
             platforms: ['Windows', 'Android'],
-            href: 'https://example.com/a',
+            links: [{label: 'Сайт', href: 'https://example.com/a'}],
             image: {src: '/a.png', alt: 'Экран A'},
         },
     ]);
     assert.match(markup, /src="\/a\.png" alt="Экран A"/);
     assert.match(markup, /Платформы: Windows, Android/);
     assert.match(markup, /href="https:\/\/example\.com\/a"/);
-    assert.doesNotMatch(markup, /В разработке/);
 });

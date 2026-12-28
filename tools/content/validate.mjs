@@ -224,6 +224,15 @@ for (const { value, file } of snippets) {
     previousLesson = Math.max(previousLesson, lessonIndex);
   }
 }
+const levelledCourses = new Set();
+for (const ladder of JSON.parse(await readFile(path.join(root, 'content', 'levels.json'), 'utf8').catch(() => '[]'))) {
+    for (const { title, courseId } of ladder.levels) {
+        if (courseId === undefined) continue;
+        if (!courseIds.has(courseId)) errors.push(`levels.json: ${ladder.id} / ${title} references unknown course ${courseId}`);
+        if (levelledCourses.has(courseId)) errors.push(`levels.json: course ${courseId} is a level twice`);
+        levelledCourses.add(courseId);
+    }
+}
 const plannedCourses = JSON.parse(await readFile(path.join(root, 'content', 'planned-courses.json'), 'utf8'));
 for (const track of tracks) {
     registerId('track', track.value.id, track.file);

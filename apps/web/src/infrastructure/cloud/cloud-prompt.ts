@@ -24,6 +24,17 @@ export function shouldOfferSignIn(path: string, storage = getBrowserStorage(), n
     }
 }
 
+let offerVisible = false;
+
+/** Lets other suggestions stay silent while the sign-in window is open. */
+export function setSignInOfferVisible(visible: boolean): void {
+    offerVisible = visible;
+}
+
+export function isSignInOfferVisible(): boolean {
+    return offerVisible;
+}
+
 export function dismissSignInOffer(storage = getBrowserStorage(), now = Date.now()): void {
     try {
         storage?.setItem(storageKey, String(now));

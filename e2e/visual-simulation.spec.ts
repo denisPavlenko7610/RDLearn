@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { replaceSource } from "./monaco-helper";
+import { readSolution } from "./solutions";
 
 test("the robot replays C# output and offers manual steps with reduced motion", async ({ page }) => {
   await page.goto("/practice/cs-ex-044");
@@ -46,7 +47,7 @@ test("Delta checks each station map and replays the first failed route", async (
   await expect(replay).toContainText("Строка 1, столбец 3");
   await expect(page.locator(".exercise-card")).toContainText("1/3");
 
-  await replaceCode(exercise.solution);
+  await replaceCode(readSolution("cs-ex-046"));
   await check.click();
   await expect(page.locator(".result-state")).toHaveText("ПРОВЕРКА ПРОЙДЕНА");
   await expect(page.locator(".exercise-card")).toContainText("3/3");

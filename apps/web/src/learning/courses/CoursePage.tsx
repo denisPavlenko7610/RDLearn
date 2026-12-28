@@ -9,6 +9,10 @@ import {calculateCourseProgress, type CourseProgress} from './course-progress';
 import {findNextStep, loadNextStepProgress, type NextStep} from '../journey/next-step';
 import {buildCourseMap, type MapDistrict} from './course-map';
 import {CourseMap} from './CourseMap';
+import {LevelLadder} from './LevelLadder';
+import {LevelLock} from './LevelLock';
+import {findLock} from './levels';
+import {useLadders} from './useLadders';
 import {currentModuleId, sceneOfModule} from '../story/scene';
 import type {CoursePackage} from '../content/preview-content';
 import {readStoryEnabled} from '../story/story-mode';
@@ -56,10 +60,18 @@ export function CoursePage({course}: {course: CoursePackage}) {
     }, [course, database, progressRevision]);
 
     const [storyEnabled] = useState(readStoryEnabled);
-    const districts =
-        currentProgressState?.status === 'ready' ? currentProgressState.districts : buildCourseMap(course);
-
     const completion = courseProgress?.percentage ?? null;
+
+    const levels = useLadders();
+    const ladder =
+        levels.status === 'ready'
+            ? levels.ladders.find(({levels}) => levels.some(({courseId}) => courseId === course.id))
+            : undefined;
+    const level = ladder?.levels.find(({courseId}) => courseId === course.id);
+    const lockedBy = findLock(ladder, course.id);
+    // A closed level has no current place yet, all of it lies ahead.
+    const districts =
+        currentProgressState?.status === 'ready' && !lockedBy ? currentProgressState.districts : buildCourseMap(course);
 
     return (
         <Page
@@ -69,19 +81,14 @@ export function CoursePage({course}: {course: CoursePackage}) {
         >
             <PageHeader
                 character={courseGuide(course.id) ?? 'ren'}
-                eyebrow={course.availability === 'preview' ? messages.course.preview : undefined}
+                eyebrow={ladder && level && messages.levels.position(level.number, ladder.levels.length)}
                 title={course.title}
                 description={course.description}
             />
             <div className="course-layout">
                 <div className="course-aside">
-                    {nextStep && <NextStepCard step={nextStep} />}
-                    {course.outcome && (
-                        <section className="card" aria-labelledby="course-outcome-title">
-                            <h2 id="course-outcome-title">{messages.course.outcomeTitle}</h2>
-                            <p>{course.outcome}</p>
-                        </section>
-                    )}
+                    {lockedBy && <LevelLock previous={lockedBy} />}
+                    {!lockedBy && nextStep && <NextStepCard step={nextStep} />}
                     <section className="card" aria-labelledby="course-progress-title">
                         <h2 id="course-progress-title">{messages.course.progressLabel}</h2>
                         {completion !== null && (
@@ -103,28 +110,16 @@ export function CoursePage({course}: {course: CoursePackage}) {
                                   : messages.course.loadingProgress}
                         </p>
                     </section>
-                    <section className="card" aria-labelledby="course-prerequisites-title">
-                        <h2 id="course-prerequisites-title">{messages.course.prerequisitesTitle}</h2>
-                        {course.prerequisites === undefined ? (
-                            <p>{messages.course.prerequisitesUnspecified}</p>
-                        ) : course.prerequisites.length === 0 ? (
-                            <p>{messages.course.noPrerequisites}</p>
-                        ) : (
-                            <ul>
-                                {course.prerequisites.map(prerequisite => (
-                                    <li key={prerequisite}>{prerequisite}</li>
-                                ))}
-                            </ul>
-                        )}
-                    </section>
                 </div>
                 <CourseMap
                     course={course}
                     districts={districts}
                     storyEnabled={storyEnabled}
-                    openFirst={progressFailed}
+                    openFirst={progressFailed || lockedBy !== undefined}
+                    locked={lockedBy !== undefined}
                 />
             </div>
+            {ladder && <LevelLadder ladder={ladder} currentCourseId={course.id} />}
         </Page>
     );
 }

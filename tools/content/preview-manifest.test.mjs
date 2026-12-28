@@ -142,12 +142,12 @@ test("includes module completion details and directs to the next module", () => 
   );
   assert.deepEqual(firstModuleExercise.module.nextModule, {
     kind: "module",
-    title: "Управление станцией",
+    title: "Условия, строки и циклы",
     href: "/learn/csharp-basic/comparisons",
   });
   assert.deepEqual(lastModuleExercise.module.nextModule, {
     kind: "course",
-    title: "C# с нуля",
+    title: "C#: основы",
     href: "/learn/csharp-basic",
   });
 });
@@ -202,7 +202,7 @@ test("publishes a searchable text-and-tags index without embedding exercise code
 
   assert.equal(searchIndex.schemaVersion, 1);
   assert.equal(items.size, searchIndex.items.length);
-  assert.equal(items.get("course:csharp-basic").title, "C# с нуля");
+  assert.equal(items.get("course:csharp-basic").title, "C#: основы");
   assert.equal(items.get("course:csharp-basic").url, "/learn/csharp-basic");
 
   const lesson = items.get("lesson:cs-lesson-001");
@@ -349,9 +349,9 @@ test("pre-renders educational text for published course, lesson, and exercise ro
 
   const coursePage = pages.get("learn/csharp-basic/index.html");
   assert.ok(coursePage);
-  assert.match(coursePage, /C# с нуля/);
+  assert.match(coursePage, /C#: основы/);
   assert.match(coursePage, /Предварительные знания не требуются\./);
-  assert.match(coursePage, /Первый вывод/);
+  assert.match(coursePage, /Вывод в консоль/);
 
   const lessonPage = pages.get("learn/csharp-basic/first-output/index.html");
   assert.ok(lessonPage);
@@ -420,7 +420,6 @@ test("generates a sitemap and robots.txt for the public site origin", () => {
   assert.ok(
     urls.includes("https://rdlearn.example/learn/csharp-basic/first-output"),
   );
-  assert.ok(urls.includes("https://rdlearn.example/practice"));
   assert.ok(urls.includes("https://rdlearn.example/practice/cs-ex-001"));
   assert.doesNotMatch(sitemap, /index\.html/);
   assert.match(robots, /^User-agent: \*\nAllow: \/$/m);
@@ -514,11 +513,11 @@ test("emits pre-rendered routes as Vite build assets", () => {
   );
   assert.match(
     pages.get("learn/csharp-basic/first-output/index.html"),
-    /<title>Первый вывод — урок курса C# с нуля \| RDLearn<\/title>/,
+    /<title>Вывод в консоль: Console\.WriteLine — урок курса C#: основы \| RDLearn<\/title>/,
   );
   assert.match(
     pages.get("learn/csharp-basic/first-output/index.html"),
-    /<meta name="description" content="Урок «Первый вывод»/,
+    /<meta name="description" content="Урок «Вывод в консоль: Console\.WriteLine»/,
   );
   assert.match(pages.get("sitemap.xml"), /https:\/\/rdlearn\.example\/learn/);
   assert.match(
@@ -580,6 +579,7 @@ test("lists every course with drafts also without drafts once their lessons are 
 
   assert.deepEqual(ids(generateAssets({ includeDrafts: true })), [
     "csharp-basic",
+    "csharp-junior",
     "csharp-intermediate",
     "python-basics",
     "ai-agents",
@@ -593,7 +593,7 @@ test("lists every course with drafts also without drafts once their lessons are 
 test("shares existing course and lesson IDs in both pilot tracks", () => {
   const assets = generateAssets();
   const { tracks } = parseAsset(assets, "content/courses.json");
-  const courseIds = ["csharp-basic", "csharp-intermediate"];
+  const courseIds = ["csharp-basic", "csharp-junior", "csharp-intermediate"];
   const expected = courseIds.flatMap((id) =>
     parseAsset(assets, `content/courses/${id}.json`).modules.flatMap((module) =>
       module.lessons.map((lesson) => lesson.id),
@@ -640,5 +640,35 @@ test("resolves recommended lessons to their source routes and keeps them in stat
         return { title: source.title, href };
       }),
     );
+  }
+});
+
+test("numbers the topics and links each level to the next one", () => {
+  const assets = generateAssets();
+  const { ladders } = parseAsset(assets, "content/courses.json");
+  const csharp = ladders.find(({ id }) => id === "csharp");
+  assert.deepEqual(
+    csharp.levels.map(({ courseId }) => courseId),
+    ["csharp-basic", "csharp-junior", "csharp-intermediate", undefined],
+  );
+
+  const basic = parseAsset(assets, "content/courses/csharp-basic.json");
+  const junior = parseAsset(assets, "content/courses/csharp-junior.json");
+  assert.equal(basic.modules[1].lessons[2].number, "2.3");
+  assert.deepEqual(basic.nextLevel, {
+    title: "Junior",
+    lessonTitle: junior.modules[0].lessons[0].title,
+    href: "/learn/csharp-junior/" + junior.modules[0].lessons[0].slug,
+  });
+  assert.equal(
+    parseAsset(assets, "content/courses/csharp-intermediate.json").nextLevel,
+    undefined,
+  );
+});
+
+test("never publishes the author's solution", () => {
+  for (const [name, source] of generateAssets()) {
+    if (name.startsWith("content/exercises/"))
+      assert.equal("solution" in JSON.parse(source), false, name);
   }
 });

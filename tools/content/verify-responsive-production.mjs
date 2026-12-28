@@ -29,7 +29,7 @@ const routes = [
   "/learn",
   "/learn/csharp-basic",
   "/learn/csharp-basic/cs-lesson-001",
-  "/practice",
+  "/playground",
   "/practice/cs-ex-001",
   "/playground",
   "/progress",
@@ -330,20 +330,15 @@ try {
       if (route === "/learn/csharp-basic") {
         await waitForEvaluation(
           `(() => ({
-                        prerequisites: document.querySelector('#course-prerequisites-title')?.textContent?.trim() ?? null,
-                        prerequisiteText: document.querySelector('[aria-labelledby="course-prerequisites-title"] p')?.textContent?.trim() ?? null,
                         progress: document.querySelector('progress[aria-label="Прогресс курса"]')?.value ?? null,
                         modules: [...document.querySelectorAll('#root section h2')].map((heading) => heading.textContent?.trim()),
-                        lesson: document.querySelector('.course-modules a[href="/learn/csharp-basic/cs-lesson-001"]')?.textContent?.trim() ?? null,
+                        lesson: document.querySelector('.course-modules a[href="/learn/csharp-basic/first-output"]')?.textContent?.trim() ?? null,
                     }))()`,
           (value) =>
-            value?.prerequisites === "Перед началом курса" &&
-            value?.prerequisiteText ===
-              "Предварительные знания не требуются." &&
             value?.progress === 0 &&
-            value?.modules?.includes("Пробуждение") &&
-            value?.lesson === "Первый вывод",
-          "course requirements, module, and progress at " + width + "px",
+            value?.modules?.includes("1. Основы C#") &&
+            value?.lesson === "Вывод в консоль: Console.WriteLine",
+          "course module, lesson, and progress at " + width + "px",
         );
       }
       const result = await evaluate(`(() => ({

@@ -5,7 +5,7 @@ import {messages} from '../../locales/index.ts';
 import type {CoursePreview, TrackPreview} from '../content/preview-content';
 import {fetchCourse} from '../journey/useNextStep';
 import {moduleCheckPath} from '../review/module-check';
-import {assessCourse, directionStates, saveSelfCredit} from './direction-progress';
+import {assessCourse, directionStates, saveSelfCredit, selfCreditPrefix} from './direction-progress';
 
 const text = messages.courseCatalog.direction;
 
@@ -23,7 +23,7 @@ function DirectionCourses({track}: { track: TrackPreview }) {
         const subscription = liveQuery(async () => {
             const [courses, exercises, checks, metadata] = await Promise.all([
                 packages, database.exerciseProgress.toArray(), database.moduleChecks.toArray(),
-                database.metadata.where('key').startsWith('course-credit/self/').toArray(),
+                database.metadata.where('key').startsWith(selfCreditPrefix).toArray(),
             ]);
             const records = new Map(exercises.map(record => [record.exerciseId, record]));
             const self = new Set(metadata.filter(record => typeof record.value === 'number').map(record => record.key));

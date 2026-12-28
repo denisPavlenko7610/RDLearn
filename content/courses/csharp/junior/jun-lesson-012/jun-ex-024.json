@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-024",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Очередь по важности",
+  "purpose": "Сортировка по своему правилу нужна в любых списках и таблицах.",
+  "statement": "Запись робота — это имя и заряд через двоеточие. Упорядочи список от меньшего заряда к большему и выведи имена через пробел.",
+  "starterCode": "using System.Collections.Generic;\n\nList<string> queue = new List<string> { \"A7:60\", \"B2:5\", \"C3:15\" };\n\n// Упорядочи очередь и выведи имена\n\nstatic int Charge(string entry) => int.Parse(entry.Split(':')[1]);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "B2 C3 A7\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ \"A7:60\", \"B2:5\", \"C3:15\" }",
+          "to": "{ \"D4:100\", \"E5:20\", \"F6:9\" }"
+        }
+      ],
+      "expectedStdout": "F6 E5 D4\n"
+    }
+  ],
+  "hints": [
+    "Сравнивать нужно числа: как текст `\"100\"` стоит раньше `\"20\"`.",
+    "Метод `Charge` уже достаёт заряд. Используй его в `Sort`.",
+    "`queue.Sort((a, b) => Charge(a).CompareTo(Charge(b)));`"
+  ],
+  "solution": "using System.Collections.Generic;\n\nList<string> queue = new List<string> { \"A7:60\", \"B2:5\", \"C3:15\" };\nqueue.Sort((a, b) => Charge(a).CompareTo(Charge(b)));\n\nList<string> names = new List<string>();\nforeach (string entry in queue) names.Add(entry.Split(':')[0]);\nConsole.WriteLine(string.Join(\" \", names));\n\nstatic int Charge(string entry) => int.Parse(entry.Split(':')[1]);\n",
+  "difficulty": "medium"
+}

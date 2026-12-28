@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-036",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Нет детали на складе",
+  "purpose": "Своё исключение рассказывает, что случилось и чего не хватает.",
+  "statement": "Создай исключение `OutOfStockException` со свойством `Missing` — сколько деталей не хватает. Метод `Take` выбрасывает его, если запрошено больше, чем есть. Строка `Checked` должна выводиться после каждой попытки.",
+  "starterCode": "int stock = 10;\nint[] requests = { 4, 9 };\n\nforeach (int count in requests)\n{\n    try\n    {\n        stock = Take(stock, count);\n        Console.WriteLine($\"Left {stock}\");\n    }\n    catch (OutOfStockException error)\n    {\n        Console.WriteLine($\"Missing {error.Missing}\");\n    }\n    Console.WriteLine(\"Checked\");\n}\n\nstatic int Take(int stock, int count)\n{\n    return stock - count;\n}\n\n// Создай OutOfStockException\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Left 6\nChecked\nMissing 3\nChecked\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ 4, 9 }",
+          "to": "{ 11, 10 }"
+        }
+      ],
+      "expectedStdout": "Missing 1\nChecked\nLeft 0\nChecked\n"
+    }
+  ],
+  "hints": [
+    "Класс исключения наследует `Exception` и получает число через конструктор.",
+    "Не хватает `count - stock` деталей.",
+    "`if (count > stock) throw new OutOfStockException(count - stock);`"
+  ],
+  "solution": "int stock = 10;\nint[] requests = { 4, 9 };\n\nforeach (int count in requests)\n{\n    try\n    {\n        stock = Take(stock, count);\n        Console.WriteLine($\"Left {stock}\");\n    }\n    catch (OutOfStockException error)\n    {\n        Console.WriteLine($\"Missing {error.Missing}\");\n    }\n    finally\n    {\n        Console.WriteLine(\"Checked\");\n    }\n}\n\nstatic int Take(int stock, int count)\n{\n    if (count > stock) throw new OutOfStockException(count - stock);\n    return stock - count;\n}\n\nclass OutOfStockException : Exception\n{\n    public int Missing { get; }\n    public OutOfStockException(int missing) : base(\"Out of stock\") { Missing = missing; }\n}\n",
+  "difficulty": "medium"
+}
