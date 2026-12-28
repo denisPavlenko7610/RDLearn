@@ -16,6 +16,7 @@ import type {RunnerResult, RunnerDiagnostic} from '../../../../../packages/runne
 import type {DiagnosticPosition} from '../editor/editor-navigation';
 import {failuresToStruggle, followCheck, type CompanionEvent} from '../../learning/story/companion-talk';
 import type {ExerciseAttempt} from '../../infrastructure/progress/database';
+import {isStruggleFailureStatus} from '../struggle-help';
 import {messages} from '../../locales/index.ts';
 import {useCompanion, useCompanionLesson} from '../../components/companions/companion-context';
 import {Page} from '../../components/Page';
@@ -28,6 +29,7 @@ import {sceneOfModule} from '../../learning/story/scene';
 import {useNextStep} from '../../learning/journey/useNextStep';
 import {useOpenSnippets} from '../editor/useOpenSnippets';
 import {usePanel} from '../hooks/usePanel';
+import {confirmSourceReset} from '../editor/source-reset';
 import {ExercisePanel, PracticeHeading} from '../components/ExercisePanel';
 import {EditorPanel} from '../components/EditorPanel';
 import {ResultPanel} from '../components/ResultPanel';
@@ -115,6 +117,11 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
     const [struggling, setStruggling] = useState(false);
     const shownHints = exerciseProgress.shownHints;
 
+    useEffect(() => {
+        failures.current = 0;
+        setStruggling(false);
+    }, [exercise?.id]);
+
     const requestSound = useCallback((event: SoundEvent) => {
         if (playSound(event)) return;
         if (readSoundEnabled() || hasSoundPreference() || soundOfferShown.current) return;
@@ -130,14 +137,19 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
     }, [exerciseProgress.revealHint, requestSound, setPanel]);
 
     const handleRunnerResult = useCallback(
-        (message: RunnerResult) => {
+        (message: RunnerResult & {environmentFailure?: true}) => {
+            if (message.environmentFailure) {
+                setResult(message);
+                setPanel('result');
+                return;
+            }
             // A successful result can lead straight to the next exercise. Publish it
             // after the progress transaction so navigation cannot interrupt the save.
             if (message.status !== 'passed' || !exercise) setResult(message);
             setPanel('result');
             const status = message.status;
             let event = companionEvents[status];
-            if (exercise && event) {
+            if (exercise && event && (status === 'passed' || isStruggleFailureStatus(message))) {
                 const followed = followCheck(failures.current, event);
                 failures.current = followed.failures;
                 event = followed.event;
@@ -252,6 +264,12 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
     const handleReset = useCallback(() => {
         draft.resetToInitial();
     }, [draft]);
+
+    const handleRestartFromBlank = useCallback(() => {
+        if (!confirmSourceReset(draft.source, initialCode, message => window.confirm(message))) return;
+        draft.setSource('');
+        setPanel('code');
+    }, [draft, initialCode, setPanel]);
 
     return (
         <>
@@ -379,6 +397,7 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
                 </section>
 
                 <ResultPanel
+                    key={exercise?.id ?? 'playground'}
                     language={language}
                     result={result}
                     simulationGrid={simulationGrid}
@@ -398,6 +417,11 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
                     storyEnabled={storyEnabled}
                     storyAfter={getStoryAfter(exercise?.lesson.after, awarded, storyEnabled)}
                     explanation={exercise?.explanation}
+                    purpose={exercise?.purpose}
+                    canOfferHelp={
+                        struggling && exercise !== undefined && exerciseProgress.hintProgressLoaded
+                    }
+                    onRestartFromBlank={exercise ? handleRestartFromBlank : undefined}
                     onOpenHint={
                         struggling &&
                         exercise &&

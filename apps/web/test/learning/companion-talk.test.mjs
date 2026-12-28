@@ -152,6 +152,10 @@ test('the third failure in a row and the fix after failures are noticed', () => 
     assert.deepEqual(seen, ['failed', 'broken', 'struggle', 'failed', 'fixed', 'passed']);
 });
 
+test('a successful run without a check does not change the failure streak', () => {
+    assert.deepEqual(followCheck(2, 'ran'), {failures: 2, event: 'ran'});
+});
+
 test('a return is noticed once and only after a week away', () => {
     const day = 24 * 60 * 60 * 1000;
     const storage = createStorage();

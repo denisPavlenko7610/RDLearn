@@ -9,6 +9,8 @@ test("shows exercise explanation only after success", async ({ page }) => {
     const response = await route.fetch();
     const exercise = await response.json();
     explanation = exercise.explanation;
+    exercise.purpose = "Проверить, что программа выводит нужный сигнал.";
+    exercise.hints = ["Сравни текст в условии с тем, что выводит программа."];
     await route.fulfill({ response, json: exercise });
   });
 
@@ -19,14 +21,60 @@ test("shows exercise explanation only after success", async ({ page }) => {
 
   const checkButton = page.getByRole("button", { name: /Проверить/ });
   await expect(checkButton).toBeEnabled({ timeout: 180_000 });
+  const helpButton = page.getByRole("button", { name: "Помоги разобраться" });
   const replaceCode = async (source: string) => {
     await replaceSource(page, source);
     await checkButton.click();
   };
 
-  await replaceCode('Console.WriteLine("NOT READY");');
-  await expect(output.locator(".result-state")).toHaveText("ЕСТЬ РАСХОЖДЕНИЯ");
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    await replaceCode('Console.WriteLine("NOT READY");');
+    await expect(output.locator(".result-state")).toHaveText(
+      "ЕСТЬ РАСХОЖДЕНИЯ",
+    );
+    if (attempt < 2) await expect(helpButton).toHaveCount(0);
+  }
+  await expect(helpButton).toBeVisible();
   await expect(breakdown).toHaveCount(0);
+  await helpButton.click();
+
+  const guidedHelp = output.locator(".struggle-help");
+  await expect(guidedHelp).toContainText(
+    "Проверить, что программа выводит нужный сигнал.",
+  );
+  await guidedHelp
+    .getByRole("button", { name: "Посмотреть место ошибки" })
+    .click();
+  await expect(guidedHelp).toContainText(
+    "Первое расхождение в выводе — строка 1.",
+  );
+  await guidedHelp
+    .getByRole("button", { name: "Перейти к следующей подсказке" })
+    .click();
+  await guidedHelp
+    .getByRole("button", { name: "Открыть следующую подсказку" })
+    .click();
+  await expect(page.locator(".task-help ol li")).toContainText(
+    "Сравни текст в условии с тем, что выводит программа.",
+  );
+  await expect(guidedHelp).toContainText(
+    "Разбор появится после успешной проверки",
+  );
+  page.once("dialog", (dialog) => dialog.accept());
+  await guidedHelp
+    .getByRole("button", { name: "Начать заново с пустого кода" })
+    .click();
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        (
+          window as unknown as { monaco: typeof import("monaco-editor") }
+        ).monaco.editor
+          .getEditors()[0]
+          ?.getValue(),
+      ),
+    )
+    .toBe("");
 
   await replaceCode(solution);
 
@@ -34,6 +82,10 @@ test("shows exercise explanation only after success", async ({ page }) => {
   await expect(breakdown.locator("summary")).toHaveText("Разбор");
   await breakdown.locator("summary").click();
   await expect(breakdown).toContainText(explanation.replaceAll("`", ""));
+  const rebuildButton = breakdown.getByRole("button", {
+    name: "Начать заново с пустого кода",
+  });
+  await expect(rebuildButton).toBeVisible();
 
   const progress = await page.evaluate(async () => {
     const database = await new Promise<IDBDatabase>((resolve, reject) => {
@@ -55,4 +107,18 @@ test("shows exercise explanation only after success", async ({ page }) => {
     return record;
   });
   expect(progress).toMatchObject({ solutionViewed: false });
+
+  page.once("dialog", (dialog) => dialog.accept());
+  await rebuildButton.click();
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        (
+          window as unknown as { monaco: typeof import("monaco-editor") }
+        ).monaco.editor
+          .getEditors()[0]
+          ?.getValue(),
+      ),
+    )
+    .toBe("");
 });

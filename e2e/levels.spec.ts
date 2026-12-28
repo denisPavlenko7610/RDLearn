@@ -12,7 +12,12 @@ test("the next level waits for the previous one and can be opened by the learner
   await expect(lock).toHaveCount(0);
   await expect(map.getByRole("link").first()).toBeVisible();
   await page.goto("/learn");
-  await expect(page.getByRole("region", { name: "C#", exact: true })).toContainText("Открыто уровней: 2 из 4");
+  const ladder = page.getByRole("region", { name: "C#", exact: true });
+  await expect(ladder).toContainText("Открыто уровней: 2 из 4");
+  await expect(ladder).toContainText("Уровень 1. Основы");
+  await expect(ladder).toContainText("Уровень 2. Уверенный код");
+  await expect(ladder).toContainText("Уровень 3. Глубокое понимание");
+  await expect(ladder).toContainText("Уровень 4. Инженерные решения");
 });
 
 test("finishing a level leads to the same topics one level higher", async ({ page }) => {

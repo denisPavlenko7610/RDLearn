@@ -1,5 +1,6 @@
 import {useEffect, useState} from 'react';
 import {loadVisits, type MonthVisits} from '../../infrastructure/analytics/visits';
+import {loadPagesUsage, type PagesUsage} from '../../infrastructure/hosting/pages-usage';
 import {messages} from '../../locales/index.ts';
 
 const monthName = new Intl.DateTimeFormat('ru', {month: 'long', year: 'numeric', timeZone: 'UTC'});
@@ -7,14 +8,16 @@ const monthName = new Intl.DateTimeFormat('ru', {month: 'long', year: 'numeric',
 /** A quiet line on the support page; nothing is shown until there are numbers. */
 export function VisitorsLine() {
     const [months, setMonths] = useState<MonthVisits[]>([]);
+    const [pagesUsage, setPagesUsage] = useState<PagesUsage | null>(null);
 
     useEffect(() => {
         const controller = new AbortController();
         void loadVisits(controller.signal).then(loaded => loaded && setMonths(loaded));
+        void loadPagesUsage(controller.signal).then(loaded => loaded && setPagesUsage(loaded));
         return () => controller.abort();
     }, []);
 
-    if (months.length === 0) return null;
+    if (months.length === 0 && !pagesUsage) return null;
     return (
         <div className="info-visitors">
             {months.map(({month, once, few, many, returned}) => (
@@ -23,6 +26,35 @@ export function VisitorsLine() {
                     {messages.support.frequency(once, few, many, returned)}
                 </p>
             ))}
+            {pagesUsage && (
+                <section className="info-pages-usage">
+                    <h2>{messages.support.pagesUsageTitle}</h2>
+                    <p>
+                        {messages.support.pagesUsageProject(
+                            messages.support.pagesUsageWeb,
+                            pagesUsage.projects.web.files,
+                            pagesUsage.fileLimit,
+                            Math.max(0, pagesUsage.fileLimit - pagesUsage.projects.web.files),
+                            pagesUsage.projects.web.bytes,
+                        )}
+                    </p>
+                    <p>
+                        {messages.support.pagesUsageProject(
+                            messages.support.pagesUsageRunner,
+                            pagesUsage.projects.runner.files,
+                            pagesUsage.fileLimit,
+                            Math.max(0, pagesUsage.fileLimit - pagesUsage.projects.runner.files),
+                            pagesUsage.projects.runner.bytes,
+                        )}
+                    </p>
+                    <p>
+                        {messages.support.pagesUsageNote}{' '}
+                        <a href="https://developers.cloudflare.com/pages/platform/limits/" rel="noreferrer">
+                            {messages.support.pagesUsageLink}
+                        </a>
+                    </p>
+                </section>
+            )}
         </div>
     );
 }

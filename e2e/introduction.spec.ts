@@ -46,7 +46,8 @@ test("cropped characters stand on the block below them", async ({ page }) => {
   const gap = (upper: string, lower: string) =>
     page.evaluate(([upper, lower]) => {
       const box = document.querySelector(upper)!.getBoundingClientRect();
-      return Math.round(document.querySelector(lower)!.getBoundingClientRect().top - box.bottom);
+      const rounded = Math.round(document.querySelector(lower)!.getBoundingClientRect().top - box.bottom);
+      return rounded === 0 ? 0 : rounded;
     }, [upper, lower]);
   for (const height of [720, 880, 1080]) {
     await page.setViewportSize({ width: 1280, height });

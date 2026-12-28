@@ -137,6 +137,16 @@ export const ru = {
         visitors: (month: string, total: number) => `Посетителей за ${month} — ${total}.`,
         frequency: (once: number, few: number, many: number, returned: number) =>
             `Заходили 1 день: ${once}, 2–4 дня: ${few}, 5 дней и больше: ${many}. Из прошлых месяцев вернулись: ${returned}.`,
+        pagesUsageTitle: 'Состав публикации Cloudflare Pages',
+        pagesUsageWeb: 'Сайт',
+        pagesUsageRunner: 'Runner',
+        pagesUsageProject: (name: string, files: number, limit: number, remaining: number, bytes: number) => {
+            const size = new Intl.NumberFormat('ru-RU', {maximumFractionDigits: 1}).format(bytes / (1024 * 1024));
+            return `${name}: ${files.toLocaleString('ru-RU')} из ${limit.toLocaleString('ru-RU')} файлов, осталось ${remaining.toLocaleString('ru-RU')}; размер сборки — ${size} МиБ.`;
+        },
+        pagesUsageNote:
+            'Сумма байтов не включает release.json и не равна занятому месту аккаунта. У Pages нет общего лимита байтов; лимит файлов отдельный для каждого проекта.',
+        pagesUsageLink: 'Лимиты Cloudflare Pages',
     },
     privacy: {
         title: 'Приватность',
@@ -474,6 +484,24 @@ export const ru = {
                 recovery: 'Пульт',
             } as Readonly<Record<string, string>>,
         },
+        city: {
+            title: 'Огни «Горизонта»',
+            progress: (lit: number, total: number) => `Горит ${lit} из ${total}. Выбери окно или место, чтобы увидеть его задание.`,
+            blocks: {
+                bakery: 'Пекарня',
+                gateTower: 'Шлюзовая башня',
+                archive: 'Архив',
+                workshop: 'Мастерская',
+                controlRoom: 'Диспетчерская',
+            },
+            landmarks: ['Мост', 'Маяк', 'Площадь', 'Ремонтный ангар', 'Антенна', 'Восточные ворота'],
+            otherPlaces: 'Другие места города',
+            window: (name: string, number: number) => `${name}, окно ${number}`,
+            placeLabel: (name: string, lit: boolean, exercise: string) =>
+                `${name}: ${lit ? 'горит' : 'не горит'}. Задание «${exercise}»`,
+            completed: 'Этот огонь зажгло задание',
+            pending: 'Этот огонь зажжёт задание',
+        },
     },
     lesson: {
         catalog: 'Карта обучения',
@@ -709,6 +737,22 @@ export const ru = {
         expectedOutput: 'Что должно получиться',
         help: 'Если нужна помощь',
         helpNote: 'Открывай в любой момент: XP от этого не уменьшится.',
+        struggleHelp: {
+            start: 'Помоги разобраться',
+            title: 'Разберём задание по шагам',
+            goalFallback: 'Вспомни, что должна сделать программа по условию.',
+            showLocation: 'Посмотреть место ошибки',
+            diagnostic: (line: number) => `Компилятор указывает на строку ${line}.`,
+            goToDiagnostic: 'Перейти к строке ошибки',
+            outputDifference: (line: number) => `Первое расхождение в выводе — строка ${line}.`,
+            checkResult: 'Сверь сообщение об ошибке и ожидаемый вывод выше.',
+            showHint: 'Перейти к следующей подсказке',
+            hintNote: 'Обычные подсказки доступны и раньше, в любой момент.',
+            openNextHint: 'Открыть следующую подсказку',
+            continue: 'Продолжить',
+            retryNote: 'Попробуй решить задание с чистого кода. Разбор появится после успешной проверки; готовый код не показываем.',
+            restartFromBlank: 'Начать заново с пустого кода',
+        },
         nextHint: (shown: number, total: number) => `Подсказка (${shown} из ${total})`,
         noMoreHints: 'Подсказки закончились',
         xpForTask: (xp: number) => `XP за задачу: ${xp}`,

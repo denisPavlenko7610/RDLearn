@@ -1,4 +1,4 @@
-import {Fragment, useEffect, useRef} from 'react';
+import {Fragment, useEffect, useRef, useState} from 'react';
 import {ProgramError} from '../../components/ProgramError';
 import {Button} from '../../components/ui';
 import {PauseOffer} from './PauseOffer';
@@ -17,6 +17,7 @@ import {ModuleCompletionCard} from './ModuleCompletionCard';
 import {ModuleCompletionScene} from './ModuleCompletionScene';
 import {SupportOffer} from './SupportOffer';
 import type {ProgressDatabase} from '../../infrastructure/progress/database';
+import {nextStruggleHelpStep, type StruggleHelpStep} from '../struggle-help';
 
 function renderComparedOutput(value: string, differenceLine: number | undefined, emptyLabel?: string) {
     const displayValue = value === '' && emptyLabel ? emptyLabel : value;
@@ -76,6 +77,9 @@ export interface ResultPanelProps {
     explanation?: string;
     /** Set after several failed checks while the exercise still has a closed hint. */
     onOpenHint?: () => void;
+    purpose?: string;
+    canOfferHelp?: boolean;
+    onRestartFromBlank?: () => void;
 }
 
 export function ResultPanel({
@@ -100,8 +104,12 @@ export function ResultPanel({
     offerPause = false,
     explanation,
     onOpenHint,
+    purpose,
+    canOfferHelp = false,
+    onRestartFromBlank,
 }: ResultPanelProps) {
     const section = useRef<HTMLElement>(null);
+    const [helpStep, setHelpStep] = useState<StruggleHelpStep | null>(null);
 
     // The pressed button is replaced while the code runs, so the focus would be lost and Tab would start from the top.
     useEffect(() => {
@@ -113,6 +121,11 @@ export function ResultPanel({
 
     const failedTest = result?.tests.find(test => !test.passed);
     const failedInput = failedTest?.input;
+    const firstDiagnostic = result?.diagnostics[0];
+    const outputDifference =
+        failedTest && !failedTest.error && failedTest.actual !== null
+            ? findOutputDifference(String(failedTest.expected), String(failedTest.actual))
+            : null;
     const moduleCompletion = getModuleCompletion(module, result?.status, awarded);
     const commands =
         result?.status === 'success' || result?.status === 'passed'
@@ -316,13 +329,77 @@ export function ResultPanel({
                         <p>{messages.practice.additionalNotRun}</p>
                     )}
                     <ProgramError result={result} />
-                    {onOpenHint && result.status !== 'passed' && (
-                        <Button onClick={onOpenHint}>{messages.practice.openHint}</Button>
+                    {canOfferHelp && result.status !== 'passed' && helpStep === null && (
+                        <Button onClick={() => setHelpStep('goal')}>
+                            {messages.practice.struggleHelp.start}
+                        </Button>
+                    )}
+                    {helpStep && result.status !== 'passed' && (
+                        <section className="struggle-help" aria-labelledby="struggle-help-title" aria-live="polite">
+                            <h3 id="struggle-help-title">{messages.practice.struggleHelp.title}</h3>
+                            {helpStep === 'goal' && (
+                                <>
+                                    <p>{purpose || messages.practice.struggleHelp.goalFallback}</p>
+                                    <Button onClick={() => setHelpStep(nextStruggleHelpStep(helpStep))}>
+                                        {messages.practice.struggleHelp.showLocation}
+                                    </Button>
+                                </>
+                            )}
+                            {helpStep === 'diagnosis' && (
+                                <>
+                                    {firstDiagnostic ? (
+                                        <>
+                                            <p>{messages.practice.struggleHelp.diagnostic(firstDiagnostic.line)}</p>
+                                            <Button onClick={() => onNavigateToDiagnostic(firstDiagnostic)}>
+                                                {messages.practice.struggleHelp.goToDiagnostic}
+                                            </Button>
+                                        </>
+                                    ) : outputDifference ? (
+                                        <p>{messages.practice.struggleHelp.outputDifference(outputDifference.line)}</p>
+                                    ) : (
+                                        <p>{messages.practice.struggleHelp.checkResult}</p>
+                                    )}
+                                    <Button onClick={() => setHelpStep(nextStruggleHelpStep(helpStep))}>
+                                        {messages.practice.struggleHelp.showHint}
+                                    </Button>
+                                </>
+                            )}
+                            {helpStep === 'hint' && (
+                                <>
+                                    <p>{messages.practice.struggleHelp.hintNote}</p>
+                                    <Button
+                                        onClick={() => {
+                                            onOpenHint?.();
+                                            setHelpStep(nextStruggleHelpStep(helpStep));
+                                        }}
+                                    >
+                                        {onOpenHint
+                                            ? messages.practice.struggleHelp.openNextHint
+                                            : messages.practice.struggleHelp.continue}
+                                    </Button>
+                                </>
+                            )}
+                            {helpStep === 'retry' && (
+                                <>
+                                    <p>{messages.practice.struggleHelp.retryNote}</p>
+                                    {onRestartFromBlank && (
+                                        <Button onClick={onRestartFromBlank}>
+                                            {messages.practice.struggleHelp.restartFromBlank}
+                                        </Button>
+                                    )}
+                                </>
+                            )}
+                        </section>
                     )}
                     {result.status === 'passed' && explanation && (
                         <details key={result.id} className="task-explanation">
                             <summary>{messages.practice.explanation}</summary>
                             <SafeMarkdown>{explanation}</SafeMarkdown>
+                            {helpStep && onRestartFromBlank && (
+                                <Button onClick={onRestartFromBlank}>
+                                    {messages.practice.struggleHelp.restartFromBlank}
+                                </Button>
+                            )}
                         </details>
                     )}
                     {result.status === 'passed' && storyAfter && <StoryAfter line={storyAfter} />}

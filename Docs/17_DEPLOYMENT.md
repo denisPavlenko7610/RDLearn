@@ -29,6 +29,8 @@ npm run preview:web
 
 Решение — [ADR-012](ADR-012-static-hosting.md), публичный адрес — `https://rdlearn.pages.dev`. На старом адресе Render код больше не запускается. `npm run build:static` собирает `dist/static-site`.
 
+Страница поддержки показывает состав последней Pages-публикации: число файлов и сумму их размеров (без самого `release.json`) отдельно для сайта и runner. Остаток считается только по лимиту файлов Cloudflare Pages (20 000 на проект); сумма размеров сборки не является фактическим использованием аккаунта, общего лимита объёма в байтах нет. Данные генерирует CI в `release.json`, токен Cloudflare браузеру не передаётся.
+
 Существующие проекты Pages используют production-ветку `master`. GitHub Actions собирает
 `dist/static-site` для `rdlearn` и `apps/runner/dist` для `rdlearn-runner`. Адреса production заданы в workflow.
 Для сверки на локальной машине используй те же значения `VITE_APP_ORIGIN`, `VITE_RUNNER_ORIGIN` и `VITE_SITE_URL`.

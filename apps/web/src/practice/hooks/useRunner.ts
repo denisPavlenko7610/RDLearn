@@ -94,12 +94,13 @@ export function useRunner(options: UseRunnerOptions): UseRunnerReturn {
                 acceptResult({
                     id: activeRequestId,
                     status: 'runtime-error',
+                    environmentFailure: true,
                     stdout: '',
                     stderr: message.message,
                     diagnostics: [],
                     tests: [],
                     durationMs: 0,
-                });
+                } as RunnerResult & {environmentFailure: true});
             }
         };
         window.addEventListener('message', handleMessage);

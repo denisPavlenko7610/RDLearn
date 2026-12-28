@@ -56,8 +56,8 @@ test("the city lights only exercises solved for their current revision and goes 
 
     await page.goto("/settings");
     page.once("dialog", dialog => dialog.accept());
-    await page.getByRole("button", {name: /сбросить прогресс/i}).click();
-    await expect(page.getByRole("status").filter({hasText: /прогресс сброшен/i})).toBeVisible();
+    await page.getByRole("button", {name: /сбросить данные обучения/i}).click();
+    await expect(page.getByRole("status").filter({hasText: /данные обучения удалены/i})).toBeVisible();
     await page.goto("/learn/csharp-basic");
     await expect(city.getByRole("button")).toHaveCount(46);
     await expect(city.locator('[data-lit="true"]')).toHaveCount(0);

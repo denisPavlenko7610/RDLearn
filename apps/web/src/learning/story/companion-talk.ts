@@ -101,6 +101,7 @@ export function takeReturn(now = Date.now(), storage = getBrowserStorage()): boo
 
 /** What a check means after `failures` failed ones in a row. */
 export function followCheck(failures: number, event: CompanionEvent): {failures: number; event: CompanionEvent} {
+    if (event === 'ran') return {failures, event};
     if (event === 'passed') return {failures: 0, event: failures > 0 ? 'fixed' : 'passed'};
     const next = failures + 1;
     return {failures: next, event: next % failuresToStruggle === 0 ? 'struggle' : event};

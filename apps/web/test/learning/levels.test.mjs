@@ -25,7 +25,7 @@ const course = (id, exerciseIds, extra = {}) => ({
     ...extra,
 });
 const basic = course('basic', ['b1', 'b2'], {
-    nextLevel: {title: 'Junior', lessonTitle: 'Lesson j1', href: '/learn/junior/j1'},
+    nextLevel: {title: 'Уверенный код', lessonTitle: 'Lesson j1', href: '/learn/junior/j1'},
 });
 const packages = new Map(
     [basic, course('junior', ['j1', 'j2']), course('middle', ['m1'])].map(item => [item.id, item]),
@@ -34,10 +34,10 @@ const ladder = {
     id: 'csharp',
     title: 'C#',
     levels: [
-        {title: 'Basic', courseId: 'basic'},
-        {title: 'Junior', courseId: 'junior'},
-        {title: 'Middle', courseId: 'middle'},
-        {title: 'Senior', description: 'later'},
+        {title: 'Основы', courseId: 'basic'},
+        {title: 'Уверенный код', courseId: 'junior'},
+        {title: 'Глубокое понимание', courseId: 'middle'},
+        {title: 'Инженерные решения', description: 'later'},
     ],
 };
 const solved = id => ({
