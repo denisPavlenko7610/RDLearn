@@ -658,7 +658,7 @@ test("numbers the topics and links each level to the next one", () => {
   const junior = parseAsset(assets, "content/courses/csharp-junior.json");
   assert.equal(basic.modules[1].lessons[2].number, "2.3");
   assert.deepEqual(basic.nextLevel, {
-    title: "Junior",
+    title: "Уверенный код",
     lessonTitle: junior.modules[0].lessons[0].title,
     href: "/learn/csharp-junior/" + junior.modules[0].lessons[0].slug,
   });

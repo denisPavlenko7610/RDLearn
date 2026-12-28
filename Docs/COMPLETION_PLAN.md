@@ -983,14 +983,14 @@ graph LR
   Факты: значение известно при компиляции; изменить нельзя; отличие от `readonly`.
   Пример: лимит заряда.
   Источник: `https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/const`. Связь: `cs-lesson-002`.
-- [ ] `Junie Lite / Luna` **JL-018 — Статья «Параметры ref, out и in в C#».**
+- [x] `Junie Lite / Luna` **JL-018 — Статья «Параметры ref, out и in в C#».** [Результат](STATUS.md#jl-018--статья-параметры-ref-out-и-in-в-c)
   Папка: `content/articles/csharp-ref-out-parameters`, id `kb-csharp-ref-out-parameters`, теги `csharp`, `syntax`.
   Раздел: Синтаксис (CF-267).
   Факты: `out` метод обязан присвоить, `ref` требует начального значения, `in` — только чтение.
   Пример: обмен двух чисел и `out` с результатом.
   Источник: `https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/method-parameters`. Связь:
   `cs-lesson-011`.
-- [ ] `Junie Lite / Luna` **JL-019 — Статья «Необязательные и именованные аргументы».**
+- [x] `Junie Lite / Luna` **JL-019 — Статья «Необязательные и именованные аргументы».** [Результат](STATUS.md#jl-019--статья-необязательные-и-именованные-аргументы)
   Папка: `content/articles/csharp-optional-parameters`, id `kb-csharp-optional-parameters`, теги `csharp`, `syntax`.
   Раздел: Синтаксис (CF-267).
   Факты: значение по умолчанию — константа; необязательные идут последними; имя позволяет пропускать.
@@ -998,93 +998,93 @@ graph LR
   Источник:
   `https://learn.microsoft.com/dotnet/csharp/programming-guide/classes-and-structs/named-and-optional-arguments`. Связь:
   `cs-lesson-011`.
-- [ ] `Junie Lite / Luna` **JL-020 — Статья «Переполнение int, checked и unchecked».**
+- [x] `Junie Lite / Luna` **JL-020 — Статья «Переполнение int, checked и unchecked».** [Результат](STATUS.md#jl-020--статья-переполнение-int-checked-и-unchecked)
   Папка: `content/articles/csharp-integer-overflow`, id `kb-csharp-integer-overflow`, теги `csharp`, `syntax`. Раздел:
   Синтаксис (CF-267).
   Факты: без `checked` переменные переполняются молча; `checked` бросает `OverflowException`.
   Пример: `int.MaxValue + 1` двумя способами.
   Источник: `https://learn.microsoft.com/dotnet/csharp/language-reference/statements/checked-and-unchecked`. Связь:
   `cs-lesson-004`.
-- [ ] `Junie Lite / Luna` **JL-021 — Статья «Конструкторы в C#».**
+- [x] `Junie Lite / Luna` **JL-021 — Статья «Конструкторы в C#».** [Результат](STATUS.md#jl-021--статья-конструкторы-в-c)
   Папка: `content/articles/csharp-constructors`, id `kb-csharp-constructors`, теги `csharp`, `oop`. Раздел: ООП
   (CF-268).
   Факты: имя класса, без типа результата; свой конструктор убирает пустой; вызов другого через `this(...)`.
   Пример: робот с именем и зарядом.
   Источник: `https://learn.microsoft.com/dotnet/csharp/programming-guide/classes-and-structs/constructors`. Связь:
   `cs-lesson-016`.
-- [ ] `Junie Lite / Luna` **JL-022 — Статья «Наследование в C#».**
+- [x] `Junie Lite / Luna` **JL-022 — Статья «Наследование в C#».** [Результат](STATUS.md#jl-022--статья-наследование-в-c)
   Папка: `content/articles/csharp-inheritance`, id `kb-csharp-inheritance`, теги `csharp`, `oop`. Раздел: ООП (CF-268).
   Факты: один базовый класс; `base(...)`; `protected`; отличие от интерфейса.
   Пример: робот и робот-уборщик.
   Источник: `https://learn.microsoft.com/dotnet/csharp/fundamentals/object-oriented/inheritance`. Связь:
   `cs-lesson-014`.
-- [ ] `Junie Lite / Luna` **JL-023 — Статья «Полиморфизм в C#».**
+- [x] `Junie Lite / Luna` **JL-023 — Статья «Полиморфизм в C#».** [Результат](STATUS.md#jl-023--статья-полиморфизм-в-c)
   Папка: `content/articles/csharp-polymorphism`, id `kb-csharp-polymorphism`, теги `csharp`, `oop`. Раздел: ООП
   (CF-268).
   Факты: вызов `override` выбирается по типу объекта, а не переменной; `new` скрывает, а не заменяет.
   Пример: список фигур и площадь.
   Источник: `https://learn.microsoft.com/dotnet/csharp/fundamentals/object-oriented/polymorphism`. Связь:
   `cs-lesson-017`.
-- [ ] `Junie Lite / Luna` **JL-024 — Статья «Абстрактные классы в C#».**
+- [x] `Junie Lite / Luna` **JL-024 — Статья «Абстрактные классы в C#».** [Результат](STATUS.md#jl-024--статья-абстрактные-классы-в-c)
   Папка: `content/articles/csharp-abstract-classes`, id `kb-csharp-abstract-classes`, теги `csharp`, `oop`. Раздел: ООП
   (CF-268).
   Факты: экземпляр создать нельзя; `abstract`-метод обязан реализовать наследник; могут хранить поля.
   Пример: датчик и два вида.
   Источник: `https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/abstract`. Связь: `cs-lesson-017`.
-- [ ] `Junie Lite / Luna` **JL-025 — Статья «virtual и override в C#».**
+- [x] `Junie Lite / Luna` **JL-025 — Статья «virtual и override в C#».** [Результат](STATUS.md#jl-025--статья-virtual-и-override-в-c)
   Папка: `content/articles/csharp-virtual-override`, id `kb-csharp-virtual-override`, теги `csharp`, `oop`. Раздел: ООП
   (CF-268).
   Факты: метод без `virtual` переопределить нельзя; `base.Метод()` вызывает прежний.
   Пример: приветствие робота.
   Источник: `https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/virtual`. Связь: `cs-lesson-014`.
-- [ ] `Junie Lite / Luna` **JL-026 — Статья «Ключевое слово sealed в C#».**
+- [x] `Junie Lite / Luna` **JL-026 — Статья «Ключевое слово sealed в C#».** [Результат](STATUS.md#jl-026--статья-ключевое-слово-sealed-в-c)
   Папка: `content/articles/csharp-sealed-classes`, id `kb-csharp-sealed-classes`, теги `csharp`, `oop`. Раздел: ООП
   (CF-268).
   Факты: запрещает наследование класса или дальнейшее переопределение метода.
   Пример: `sealed override` в цепочке.
   Источник: `https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/sealed`. Связь: `cs-lesson-014`.
-- [ ] `Junie Lite / Luna` **JL-027 — Статья «Статические члены в C#».**
+- [x] `Junie Lite / Luna` **JL-027 — Статья «Статические члены в C#».** [Результат](STATUS.md#jl-027--статья-статические-члены-в-c)
   Папка: `content/articles/csharp-static-members`, id `kb-csharp-static-members`, теги `csharp`, `oop`. Раздел: ООП
   (CF-268).
   Факты: одни на весь тип; обращение через имя типа; нет `this`; риск общего изменяемого состояния.
   Пример: счётчик созданных роботов.
   Источник: `https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/static`. Связь: `cs-lesson-014`.
-- [ ] `Junie Lite / Luna` **JL-028 — Статья «Поля readonly в C#».**
+- [x] `Junie Lite / Luna` **JL-028 — Статья «Поля readonly в C#».** [Результат](STATUS.md#jl-028--статья-поля-readonly-в-c)
   Папка: `content/articles/csharp-readonly-fields`, id `kb-csharp-readonly-fields`, теги `csharp`, `oop`. Раздел: ООП
   (CF-268).
   Факты: присвоить можно при объявлении или в конструкторе; содержимое списка в таком поле менять можно.
   Пример: список деталей в `readonly`-поле.
   Источник: `https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/readonly`. Связь: `cs-lesson-014`.
-- [ ] `Junie Lite / Luna` **JL-029 — Статья «Свойства init в C#».**
+- [x] `Junie Lite / Luna` **JL-029 — Статья «Свойства init в C#».** [Результат](STATUS.md#jl-029--статья-свойства-init-в-c)
   Папка: `content/articles/csharp-init-properties`, id `kb-csharp-init-properties`, теги `csharp`, `oop`. Раздел: ООП
   (CF-268).
   Факты: задаются только при создании объекта; потом ошибка компиляции.
   Пример: настройки с инициализатором.
   Источник: `https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/init`. Связь: `cs-lesson-015`.
-- [ ] `Junie Lite / Luna` **JL-030 — Статья «Обязательные члены required в C#».**
+- [x] `Junie Lite / Luna` **JL-030 — Статья «Обязательные члены required в C#».** [Результат](STATUS.md#jl-030--статья-обязательные-члены-required-в-c)
   Папка: `content/articles/csharp-required-members`, id `kb-csharp-required-members`, теги `csharp`, `oop`. Раздел: ООП
   (CF-268).
   Факты: компилятор требует задать значение в инициализаторе; значение `null` этим не проверяется.
   Пример: карточка робота.
   Источник: `https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/required`. Связь: `cs-lesson-015`.
-- [ ] `Junie Lite / Luna` **JL-031 — Статья «Записи record в C#».**
+- [x] `Junie Lite / Luna` **JL-031 — Статья «Записи record в C#».** [Результат](STATUS.md#jl-031--статья-записи-record-в-c)
   Папка: `content/articles/csharp-records`, id `kb-csharp-records`, теги `csharp`, `oop`. Раздел: ООП (CF-268).
   Факты: сравнение по значениям; готовый `ToString`; копия через `with`.
   Пример: две одинаковые координаты.
   Источник: `https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/record`. Связь: `cs-lesson-014`.
-- [ ] `Junie Lite / Luna` **JL-032 — Статья «Структуры struct в C#».**
+- [x] `Junie Lite / Luna` **JL-032 — Статья «Структуры struct в C#».** [Результат](STATUS.md#jl-032--статья-структуры-struct-в-c)
   Папка: `content/articles/csharp-structs`, id `kb-csharp-structs`, теги `csharp`, `oop`. Раздел: ООП (CF-268).
   Факты: копируется при присваивании; не наследуется; лучше делать `readonly struct`.
   Пример: копия точки не меняет исходную.
   Источник: `https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/struct`. Связь: `cs-lesson-014`.
-- [ ] `Junie Lite / Luna` **JL-033 — Статья «Модификаторы доступа в C#».**
+- [x] `Junie Lite / Luna` **JL-033 — Статья «Модификаторы доступа в C#».** [Результат](STATUS.md#jl-033--статья-модификаторы-доступа-в-c)
   Папка: `content/articles/csharp-access-modifiers`, id `kb-csharp-access-modifiers`, теги `csharp`, `oop`. Раздел: ООП
   (CF-268).
   Факты: `public`, `private`, `protected`, `internal`; по умолчанию члены `private`, а тип верхнего уровня `internal`.
   Пример: закрытое поле и открытый метод.
   Источник: `https://learn.microsoft.com/dotnet/csharp/programming-guide/classes-and-structs/access-modifiers`. Связь:
   `cs-lesson-014`.
-- [ ] `Junie Lite / Luna` **JL-034 — Статья «Обобщения в C#».**
+- [x] `Junie Lite / Luna` **JL-034 — Статья «Обобщения в C#».** [Результат](STATUS.md#jl-034--статья-обобщения-в-c)
   Папка: `content/articles/csharp-generics`, id `kb-csharp-generics`, теги `csharp`, `oop`. Раздел: ООП (CF-268).
   Факты: один код для разных типов без приведений; тип проверяется при компиляции.
   Пример: `Box<T>` с числом и текстом.

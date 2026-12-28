@@ -1304,7 +1304,7 @@ test("the story line of a lesson is said once, when the lesson is completed", as
 test("after three failed checks the hero stays and a hint is offered", async ({ page }) => {
   await page.goto("/practice/cs-ex-002");
   const check = page.getByRole("button", { name: /Проверить/ });
-  const offer = page.getByRole("button", { name: "Открыть подсказку" });
+  const offer = page.getByRole("button", { name: "Помоги разобраться" });
   await expect(check).toBeEnabled({ timeout: 180_000 });
   for (let attempt = 0; attempt < 3; attempt += 1) {
     await expect(offer).toHaveCount(0);
@@ -1313,5 +1313,8 @@ test("after three failed checks the hero stays and a hint is offered", async ({ 
     await expect(check).toBeEnabled();
   }
   await offer.click();
+  for (const name of ["Посмотреть место ошибки", "Перейти к следующей подсказке", "Открыть следующую подсказку"]) {
+    await page.getByRole("button", { name }).click();
+  }
   await expect(page.getByRole("button", { name: "Подсказка (2 из 3)" })).toBeVisible();
 });
