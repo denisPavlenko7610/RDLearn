@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-023",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Без лишнего",
+  "purpose": "Наружу уходит только то, что названо в отдельном типе.",
+  "statement": "Адрес `/crew` отдаёт сотрудников вместе с зарплатой. Опиши `record CrewDto(string Name, string Job)` и отдавай список таких объектов.",
+  "starterCode": "var app = WebApplication.CreateBuilder(args).Build();\n\nPerson[] crew = [new(\"Рен\", \"механик\", 640), new(\"Сэм\", \"бариста\", 520)];\n\napp.MapGet(\"/crew\", () => crew);\napp.MapGet(\"/count\", () => crew.Length);\n\napp.Run();\n\nrecord Person(string Name, string Job, int Pay);\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /crew",
+      "expectedStdout": "GET /crew\n200 OK\n[{\"name\":\"Рен\",\"job\":\"механик\"},{\"name\":\"Сэм\",\"job\":\"бариста\"}]\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Person[] crew = [new(\"Рен\", \"механик\", 640), new(\"Сэм\", \"бариста\", 520)];",
+          "to": "Person[] crew = [new(\"Вера\", \"архивариус журналов\", 700)];"
+        }
+      ],
+      "requests": "GET /crew\nGET /count",
+      "expectedStdout": "GET /crew\n200 OK\n[{\"name\":\"Вера\",\"job\":\"архивариус журналов\"}]\n\nGET /count\n200 OK\n1\n"
+    }
+  ],
+  "hints": [
+    "Преобразовать каждый элемент поможет `Select`.",
+    "`crew.Select(person => new CrewDto(person.Name, person.Job))`",
+    "Новый `record` пишут в конце файла, рядом с `Person`."
+  ],
+  "solution": "var app = WebApplication.CreateBuilder(args).Build();\n\nPerson[] crew = [new(\"Рен\", \"механик\", 640), new(\"Сэм\", \"бариста\", 520)];\n\napp.MapGet(\"/crew\", () => crew.Select(person => new CrewDto(person.Name, person.Job)));\napp.MapGet(\"/count\", () => crew.Length);\n\napp.Run();\n\nrecord Person(string Name, string Job, int Pay);\nrecord CrewDto(string Name, string Job);\n",
+  "explanation": "Зарплата осталась внутри, и новое поле в `Person` само наружу не выйдет.",
+  "difficulty": "easy"
+}

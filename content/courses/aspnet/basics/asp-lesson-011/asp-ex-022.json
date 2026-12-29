@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-022",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Рабочие часы",
+  "purpose": "Правило на группе закрывает все её адреса, даже будущие.",
+  "statement": "Повесь на группу фильтр: если переменная `hour` меньше 9, ответ 403 через `Results.StatusCode(403)`, а функции не выполняются.",
+  "starterCode": "var app = WebApplication.CreateBuilder(args).Build();\n\nint hour = 7;\n\nvar archive = app.MapGroup(\"/archive\");\narchive.MapGet(\"/maps\", () => \"Карты\");\narchive.MapGet(\"/logs\", () => \"Журналы\");\napp.MapGet(\"/hours\", () => \"С девяти\");\n\napp.Run();\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /archive/maps\nGET /hours",
+      "expectedStdout": "GET /archive/maps\n403 Forbidden\n\nGET /hours\n200 OK\nС девяти\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int hour = 7;",
+          "to": "int hour = 10;"
+        }
+      ],
+      "requests": "GET /archive/logs\nGET /archive/maps",
+      "expectedStdout": "GET /archive/logs\n200 OK\nЖурналы\n\nGET /archive/maps\n200 OK\nКарты\n"
+    }
+  ],
+  "hints": [
+    "Фильтр добавляют к группе: `.AddEndpointFilter(async (context, next) => ...)`.",
+    "Обе ветки фильтра возвращают значение.",
+    "`return hour < 9 ? Results.StatusCode(403) : await next(context);`"
+  ],
+  "solution": "var app = WebApplication.CreateBuilder(args).Build();\n\nint hour = 7;\n\nvar archive = app.MapGroup(\"/archive\").AddEndpointFilter(async (context, next) =>\n    hour < 9 ? Results.StatusCode(403) : await next(context));\narchive.MapGet(\"/maps\", () => \"Карты\");\narchive.MapGet(\"/logs\", () => \"Журналы\");\napp.MapGet(\"/hours\", () => \"С девяти\");\n\napp.Run();\n",
+  "explanation": "Адрес вне группы продолжил работать: правило висит только на ней.",
+  "difficulty": "medium"
+}

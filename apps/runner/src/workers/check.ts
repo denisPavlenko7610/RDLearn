@@ -37,7 +37,7 @@ export async function checkOutput(
     const results: WorkerResult['tests'] = [];
     let first: Execution | undefined;
     for (const test of tests) {
-        const {name, replace, setup, anyOrder} = test;
+        const {name, replace, setup, requests, anyOrder} = test;
         const execution = await execute(replaceInputs(source, replace ?? []), test);
         const {outcome, stdout, fullStdout, stderr, diagnostics} = execution;
         first ??= execution;
@@ -45,15 +45,14 @@ export async function checkOutput(
         const arrange = (output: string) => (anyOrder ? sortRows(normalizeNewlines(output)) : normalizeNewlines(output));
         const passed = outcome === 'completed' && arrange(fullStdout) === arrange(test.expectedStdout);
         // A program that fails as written has nothing to compare yet; with other data the learner needs to see which.
-        if (outcome === 'completed' || replace || setup) {
+        const input = [...(replace ?? []).map(({to}) => to), ...(setup ? [setup] : []), ...(requests ? [requests] : [])];
+        if (outcome === 'completed' || replace || setup || (requests && results.length)) {
             results.push({
                 name,
                 passed,
                 expected: anyOrder ? arrange(test.expectedStdout) : test.expectedStdout,
                 actual: anyOrder ? arrange(stdout) : stdout,
-                ...(replace || setup
-                    ? {input: [...(replace ?? []).map(({to}) => to), ...(setup ? [setup] : [])].join('\n')}
-                    : {}),
+                ...(input.length ? {input: input.join('\n')} : {}),
             });
         }
         if (!passed) {

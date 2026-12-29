@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-034",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Счёт, который помнит",
+  "purpose": "Контроллер живёт один запрос, а счётчик должен жить дольше.",
+  "statement": "Счётчик в контроллере всегда показывает 1. Вынеси его в singleton службу `Counter` с методом `Next()` и попроси её в конструкторе.",
+  "starterCode": "using Microsoft.AspNetCore.Mvc;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddControllers();\nvar app = builder.Build();\napp.MapControllers();\napp.Run();\n\n[ApiController, Route(\"visits\")]\npublic class VisitsController : ControllerBase\n{\n    private int _value;\n\n    [HttpPost]\n    public string Add() => $\"Визит {++_value}\";\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "POST /visits\nPOST /visits",
+      "expectedStdout": "POST /visits\n200 OK\nВизит 1\n\nPOST /visits\n200 OK\nВизит 2\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "POST /visits\nPOST /visits\nPOST /visits",
+      "expectedStdout": "POST /visits\n200 OK\nВизит 1\n\nPOST /visits\n200 OK\nВизит 2\n\nPOST /visits\n200 OK\nВизит 3\n"
+    }
+  ],
+  "hints": [
+    "Служба: `public class Counter { private int _value; public int Next() => ++_value; }`.",
+    "Регистрация: `builder.Services.AddSingleton<Counter>();`.",
+    "Конструктор у имени класса: `public class VisitsController(Counter counter) : ControllerBase`."
+  ],
+  "solution": "using Microsoft.AspNetCore.Mvc;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddControllers();\nbuilder.Services.AddSingleton<Counter>();\nvar app = builder.Build();\napp.MapControllers();\napp.Run();\n\npublic class Counter\n{\n    private int _value;\n    public int Next() => ++_value;\n}\n\n[ApiController, Route(\"visits\")]\npublic class VisitsController(Counter counter) : ControllerBase\n{\n    [HttpPost]\n    public string Add() => $\"Визит {counter.Next()}\";\n}\n",
+  "explanation": "Контроллеров было три, а счётчик один на всех.",
+  "difficulty": "medium"
+}

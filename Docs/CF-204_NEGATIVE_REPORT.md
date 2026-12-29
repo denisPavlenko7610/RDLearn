@@ -1,9 +1,191 @@
 # CF-204 — Отклонение неверных решений
 
-Проверено: 2026-12-28T14:34:36.288Z. Для каждого задания отправлен C# вариант, печатающий уникальную строку `INTENTIONALLY_WRONG_<ID>`. Ожидаемый вывод задания при этом не менялся; production runner обязан вернуть `failed-tests`.
+Проверено: 2026-12-29T22:37:20.815Z. Для каждого задания отправлен C# вариант, печатающий уникальную строку `INTENTIONALLY_WRONG_<ID>`. Ожидаемый вывод задания при этом не менялся; production runner обязан вернуть `failed-tests`.
 
 | ID | Результат | Статус runner | Ожидалось | Неверный вывод |
 |---|---|---|---|---|
+| adv-ex-001 | REJECTED | failed-tests | `2\n` | `INTENTIONALLY_WRONG_adv-ex-001\n` |
+| adv-ex-002 | REJECTED | failed-tests | `2\n` | `INTENTIONALLY_WRONG_adv-ex-002\n` |
+| adv-ex-003 | REJECTED | failed-tests | `фильтр,насос\n` | `INTENTIONALLY_WRONG_adv-ex-003\n` |
+| adv-ex-004 | REJECTED | failed-tests | `1 2 фильтр,насос\n` | `INTENTIONALLY_WRONG_adv-ex-004\n` |
+| adv-ex-005 | REJECTED | failed-tests | `2,3 -> 3,3\n` | `INTENTIONALLY_WRONG_adv-ex-005\n` |
+| adv-ex-006 | REJECTED | failed-tests | `3 4\n` | `INTENTIONALLY_WRONG_adv-ex-006\n` |
+| adv-ex-007 | REJECTED | failed-tests | `12\n` | `INTENTIONALLY_WRONG_adv-ex-007\n` |
+| adv-ex-008 | REJECTED | failed-tests | `40,15,70\n` | `INTENTIONALLY_WRONG_adv-ex-008\n` |
+| adv-ex-009 | REJECTED | failed-tests | `True\n` | `INTENTIONALLY_WRONG_adv-ex-009\n` |
+| adv-ex-010 | REJECTED | failed-tests | `ошибка: min\n` | `INTENTIONALLY_WRONG_adv-ex-010\n` |
+| adv-ex-011 | REJECTED | failed-tests | `4\n` | `INTENTIONALLY_WRONG_adv-ex-011\n` |
+| adv-ex-012 | REJECTED | failed-tests | `не найден\n` | `INTENTIONALLY_WRONG_adv-ex-012\n` |
+| adv-ex-013 | REJECTED | failed-tests | `3 4\n` | `INTENTIONALLY_WRONG_adv-ex-013\n` |
+| adv-ex-014 | REJECTED | failed-tests | `0 1 2 ` | `INTENTIONALLY_WRONG_adv-ex-014\n` |
+| adv-ex-015 | REJECTED | failed-tests | `0;1;2;\n` | `INTENTIONALLY_WRONG_adv-ex-015\n` |
+| adv-ex-016 | REJECTED | failed-tests | `3 5 6 ` | `INTENTIONALLY_WRONG_adv-ex-016\n` |
+| adv-ex-017 | REJECTED | failed-tests | `9\n` | `INTENTIONALLY_WRONG_adv-ex-017\n` |
+| adv-ex-018 | REJECTED | failed-tests | `4 14\n` | `INTENTIONALLY_WRONG_adv-ex-018\n` |
+| adv-ex-019 | REJECTED | failed-tests | `99,0,12,42\n` | `INTENTIONALLY_WRONG_adv-ex-019\n` |
+| adv-ex-020 | REJECTED | failed-tests | `19\n` | `INTENTIONALLY_WRONG_adv-ex-020\n` |
+| adv-ex-021 | REJECTED | failed-tests | `1,4,6,4\n` | `INTENTIONALLY_WRONG_adv-ex-021\n` |
+| adv-ex-022 | REJECTED | failed-tests | `1,2 9\n` | `INTENTIONALLY_WRONG_adv-ex-022\n` |
+| adv-ex-023 | REJECTED | failed-tests | `3\n` | `INTENTIONALLY_WRONG_adv-ex-023\n` |
+| adv-ex-024 | REJECTED | failed-tests | `сбой\n0\n` | `INTENTIONALLY_WRONG_adv-ex-024\n` |
+| adv-ex-025 | REJECTED | failed-tests | `есть\nнет\n` | `INTENTIONALLY_WRONG_adv-ex-025\n` |
+| adv-ex-026 | REJECTED | failed-tests | `False 4\n` | `INTENTIONALLY_WRONG_adv-ex-026\n` |
+| adv-ex-027 | REJECTED | failed-tests | `тревога\nпроверка\nотчёт\n` | `INTENTIONALLY_WRONG_adv-ex-027\n` |
+| adv-ex-028 | REJECTED | failed-tests | `насос\nклапан\nдатчик\n` | `INTENTIONALLY_WRONG_adv-ex-028\n` |
+| adv-ex-029 | REJECTED | failed-tests | `1 4\n` | `INTENTIONALLY_WRONG_adv-ex-029\n` |
+| adv-ex-030 | REJECTED | failed-tests | `1,4,9\n` | `INTENTIONALLY_WRONG_adv-ex-030\n` |
+| adv-ex-031 | REJECTED | failed-tests | `10 99\n` | `INTENTIONALLY_WRONG_adv-ex-031\n` |
+| adv-ex-032 | REJECTED | failed-tests | `7\n` | `INTENTIONALLY_WRONG_adv-ex-032\n` |
+| adv-ex-033 | REJECTED | failed-tests | `1,4,9\n` | `INTENTIONALLY_WRONG_adv-ex-033\n` |
+| adv-ex-034 | REJECTED | failed-tests | `6 3\n` | `INTENTIONALLY_WRONG_adv-ex-034\n` |
+| adv-ex-035 | REJECTED | failed-tests | `Мира Кай Рен ` | `INTENTIONALLY_WRONG_adv-ex-035\n` |
+| adv-ex-036 | REJECTED | failed-tests | `-1,0,2147483647\n` | `INTENTIONALLY_WRONG_adv-ex-036\n` |
+| adv-ex-037 | REJECTED | failed-tests | `4 10 4\n` | `INTENTIONALLY_WRONG_adv-ex-037\n` |
+| adv-ex-038 | REJECTED | failed-tests | `5,7\n` | `INTENTIONALLY_WRONG_adv-ex-038\n` |
+| adv-ex-039 | REJECTED | failed-tests | `A 5\nB 1\n` | `INTENTIONALLY_WRONG_adv-ex-039\n` |
+| adv-ex-040 | REJECTED | failed-tests | `2,5,5,9\n` | `INTENTIONALLY_WRONG_adv-ex-040\n` |
+| adv-ex-041 | REJECTED | failed-tests | `температура\nнеизвестный\nдавление\n` | `INTENTIONALLY_WRONG_adv-ex-041\n` |
+| adv-ex-042 | REJECTED | failed-tests | `1 12\n2 0\n` | `INTENTIONALLY_WRONG_adv-ex-042\n` |
+| adv-ex-043 | REJECTED | failed-tests | `Кай:фильтр,Рен:насос,Рен:кабель\n` | `INTENTIONALLY_WRONG_adv-ex-043\n` |
+| adv-ex-044 | REJECTED | failed-tests | `1,2,3\n` | `INTENTIONALLY_WRONG_adv-ex-044\n` |
+| adv-ex-045 | REJECTED | failed-tests | `0\n` | `INTENTIONALLY_WRONG_adv-ex-045\n` |
+| adv-ex-046 | REJECTED | failed-tests | `3 18\n` | `INTENTIONALLY_WRONG_adv-ex-046\n` |
+| adv-ex-047 | REJECTED | failed-tests | `4,6,8\n` | `INTENTIONALLY_WRONG_adv-ex-047\n` |
+| adv-ex-048 | REJECTED | failed-tests | `4,6,8\n` | `INTENTIONALLY_WRONG_adv-ex-048\n` |
+| adv-ex-049 | REJECTED | failed-tests | `сбой насоса\n` | `INTENTIONALLY_WRONG_adv-ex-049\n` |
+| adv-ex-050 | REJECTED | failed-tests | `насос\nклапан\n` | `INTENTIONALLY_WRONG_adv-ex-050\n` |
+| adv-ex-051 | REJECTED | failed-tests | `3\n` | `INTENTIONALLY_WRONG_adv-ex-051\n` |
+| adv-ex-052 | REJECTED | failed-tests | `отмена\n` | `INTENTIONALLY_WRONG_adv-ex-052\n` |
+| adv-ex-053 | REJECTED | failed-tests | `1,2\n` | `INTENTIONALLY_WRONG_adv-ex-053\n` |
+| adv-ex-054 | REJECTED | failed-tests | `40\n` | `INTENTIONALLY_WRONG_adv-ex-054\n` |
+| adv-ex-055 | REJECTED | failed-tests | `дальний\n` | `INTENTIONALLY_WRONG_adv-ex-055\n` |
+| adv-ex-056 | REJECTED | failed-tests | `резерв\n` | `INTENTIONALLY_WRONG_adv-ex-056\n` |
+| adv-ex-057 | REJECTED | failed-tests | `6\n` | `INTENTIONALLY_WRONG_adv-ex-057\n` |
+| adv-ex-058 | REJECTED | failed-tests | `3\n` | `INTENTIONALLY_WRONG_adv-ex-058\n` |
+| adv-ex-059 | REJECTED | failed-tests | `таймаут\n` | `INTENTIONALLY_WRONG_adv-ex-059\n` |
+| adv-ex-060 | REJECTED | failed-tests | `таймаут\n` | `INTENTIONALLY_WRONG_adv-ex-060\n` |
+| adv-ex-061 | REJECTED | failed-tests | `2\n` | `INTENTIONALLY_WRONG_adv-ex-061\n` |
+| adv-ex-062 | REJECTED | failed-tests | `8\n` | `INTENTIONALLY_WRONG_adv-ex-062\n` |
+| adv-ex-063 | REJECTED | failed-tests | `6 4 10\n` | `INTENTIONALLY_WRONG_adv-ex-063\n` |
+| adv-ex-064 | REJECTED | failed-tests | `не хватает\n10\n` | `INTENTIONALLY_WRONG_adv-ex-064\n` |
+| adv-ex-065 | REJECTED | failed-tests | `5\n` | `INTENTIONALLY_WRONG_adv-ex-065\n` |
+| adv-ex-066 | REJECTED | failed-tests | `9\n` | `INTENTIONALLY_WRONG_adv-ex-066\n` |
+| adv-ex-067 | REJECTED | failed-tests | `2\n` | `INTENTIONALLY_WRONG_adv-ex-067\n` |
+| adv-ex-068 | REJECTED | failed-tests | `сбой\n1\n` | `INTENTIONALLY_WRONG_adv-ex-068\n` |
+| adv-ex-069 | REJECTED | failed-tests | `2\n` | `INTENTIONALLY_WRONG_adv-ex-069\n` |
+| adv-ex-070 | REJECTED | failed-tests | `70 70 1\n` | `INTENTIONALLY_WRONG_adv-ex-070\n` |
+| adv-ex-071 | REJECTED | failed-tests | `6\n` | `INTENTIONALLY_WRONG_adv-ex-071\n` |
+| adv-ex-072 | REJECTED | failed-tests | `2\n` | `INTENTIONALLY_WRONG_adv-ex-072\n` |
+| adv-ex-073 | REJECTED | failed-tests | `1 2\n` | `INTENTIONALLY_WRONG_adv-ex-073\n` |
+| adv-ex-074 | REJECTED | failed-tests | `открыт\n` | `INTENTIONALLY_WRONG_adv-ex-074\n` |
+| adv-ex-075 | REJECTED | failed-tests | `тревога\n` | `INTENTIONALLY_WRONG_adv-ex-075\n` |
+| adv-ex-076 | REJECTED | failed-tests | `буфер\nсеть\n` | `INTENTIONALLY_WRONG_adv-ex-076\n` |
+| adv-ex-077 | REJECTED | failed-tests | `3\n` | `INTENTIONALLY_WRONG_adv-ex-077\n` |
+| adv-ex-078 | REJECTED | failed-tests | `5 3\n` | `INTENTIONALLY_WRONG_adv-ex-078\n` |
+| adv-ex-079 | REJECTED | failed-tests | `{"Level":3,"Name":"base"}\nTrue\n` | `INTENTIONALLY_WRONG_adv-ex-079\n` |
+| adv-ex-080 | REJECTED | failed-tests | `"3;4" Point { X = 3, Y = 4 }\n` | `INTENTIONALLY_WRONG_adv-ex-080\n` |
+| adv-ex-081 | REJECTED | failed-tests | `2 21 C\n` | `INTENTIONALLY_WRONG_adv-ex-081\n` |
+| adv-ex-082 | REJECTED | failed-tests | `версия 7\n` | `INTENTIONALLY_WRONG_adv-ex-082\n` |
+| adv-ex-083 | REJECTED | failed-tests | `отклонено\n` | `INTENTIONALLY_WRONG_adv-ex-083\n` |
+| adv-ex-084 | REJECTED | failed-tests | `повреждено\n` | `INTENTIONALLY_WRONG_adv-ex-084\n` |
+| adv-ex-085 | REJECTED | failed-tests | `0\n` | `INTENTIONALLY_WRONG_adv-ex-085\n` |
+| adv-ex-086 | REJECTED | failed-tests | `42 True\n` | `INTENTIONALLY_WRONG_adv-ex-086\n` |
+| adv-ex-087 | REJECTED | failed-tests | `в срок\n` | `INTENTIONALLY_WRONG_adv-ex-087\n` |
+| adv-ex-088 | REJECTED | failed-tests | `1\n` | `INTENTIONALLY_WRONG_adv-ex-088\n` |
+| adv-ex-089 | REJECTED | failed-tests | `3 0\n` | `INTENTIONALLY_WRONG_adv-ex-089\n` |
+| adv-ex-090 | REJECTED | failed-tests | `нет\n` | `INTENTIONALLY_WRONG_adv-ex-090\n` |
+| adv-ex-091 | REJECTED | failed-tests | `True\n` | `INTENTIONALLY_WRONG_adv-ex-091\n` |
+| adv-ex-092 | REJECTED | failed-tests | `False\n` | `INTENTIONALLY_WRONG_adv-ex-092\n` |
+| adv-ex-093 | REJECTED | failed-tests | `event=login user=mira\n` | `INTENTIONALLY_WRONG_adv-ex-093\n` |
+| adv-ex-094 | REJECTED | failed-tests | `user=mira\ntoken=***\nsize=6\n` | `INTENTIONALLY_WRONG_adv-ex-094\n` |
+| adv-ex-095 | REJECTED | failed-tests | `True 5050\n` | `INTENTIONALLY_WRONG_adv-ex-095\n` |
+| adv-ex-096 | REJECTED | failed-tests | `701 True\n` | `INTENTIONALLY_WRONG_adv-ex-096\n` |
+| adv-ex-097 | REJECTED | failed-tests | `Name=Кай\nLevel=3\n` | `INTENTIONALLY_WRONG_adv-ex-097\n` |
+| adv-ex-098 | REJECTED | failed-tests | `нет\n` | `INTENTIONALLY_WRONG_adv-ex-098\n` |
+| adv-ex-099 | REJECTED | failed-tests | `start,stop\n` | `INTENTIONALLY_WRONG_adv-ex-099\n` |
+| adv-ex-100 | REJECTED | failed-tests | `нет\n` | `INTENTIONALLY_WRONG_adv-ex-100\n` |
+| adv-ex-101 | REJECTED | failed-tests | `True\n` | `INTENTIONALLY_WRONG_adv-ex-101\n` |
+| adv-ex-102 | REJECTED | failed-tests | `норма\n` | `INTENTIONALLY_WRONG_adv-ex-102\n` |
+| adv-ex-103 | REJECTED | failed-tests | `N-1 5 C\n` | `INTENTIONALLY_WRONG_adv-ex-103\n` |
+| adv-ex-104 | REJECTED | failed-tests | `нет поля: Unit\n` | `INTENTIONALLY_WRONG_adv-ex-104\n` |
+| adv-ex-105 | REJECTED | failed-tests | `2\n` | `INTENTIONALLY_WRONG_adv-ex-105\n` |
+| adv-ex-106 | REJECTED | failed-tests | `1\n` | `INTENTIONALLY_WRONG_adv-ex-106\n` |
+| adv-ex-107 | REJECTED | failed-tests | `pong\n` | `INTENTIONALLY_WRONG_adv-ex-107\n` |
+| adv-ex-108 | REJECTED | failed-tests | `pong\nполдень\n` | `INTENTIONALLY_WRONG_adv-ex-108\n` |
+| adv-ex-109 | REJECTED | failed-tests | `итого 5\n` | `INTENTIONALLY_WRONG_adv-ex-109\n` |
+| adv-ex-110 | REJECTED | failed-tests | `8\n` | `INTENTIONALLY_WRONG_adv-ex-110\n` |
+| adv-ex-111 | REJECTED | failed-tests | `3\n` | `INTENTIONALLY_WRONG_adv-ex-111\n` |
+| adv-ex-112 | REJECTED | failed-tests | `отчёт: mira\nотчёт: ren\n` | `INTENTIONALLY_WRONG_adv-ex-112\n` |
+| adv-ex-113 | REJECTED | failed-tests | `1 3\n` | `INTENTIONALLY_WRONG_adv-ex-113\n` |
+| adv-ex-114 | REJECTED | failed-tests | `не сохранено\n` | `INTENTIONALLY_WRONG_adv-ex-114\n` |
+| adv-ex-115 | REJECTED | failed-tests | `80\n` | `INTENTIONALLY_WRONG_adv-ex-115\n` |
+| adv-ex-116 | REJECTED | failed-tests | `70\n70\n` | `INTENTIONALLY_WRONG_adv-ex-116\n` |
+| adv-ex-117 | REJECTED | failed-tests | `всего 12\n` | `INTENTIONALLY_WRONG_adv-ex-117\n` |
+| adv-ex-118 | REJECTED | failed-tests | `True 3\n` | `INTENTIONALLY_WRONG_adv-ex-118\n` |
+| adv-ex-119 | REJECTED | failed-tests | `pump=8\nvalve=7\n` | `INTENTIONALLY_WRONG_adv-ex-119\n` |
+| adv-ex-120 | REJECTED | failed-tests | `{"pump":5,"valve":7}\nTrue\n` | `INTENTIONALLY_WRONG_adv-ex-120\n` |
+| alg-ex-001 | REJECTED | failed-tests | `1: 4 -> 4\n2: 7 -> 11\n3: 2 -> 13\n` | `INTENTIONALLY_WRONG_alg-ex-001\n` |
+| alg-ex-002 | REJECTED | failed-tests | `9\n` | `INTENTIONALLY_WRONG_alg-ex-002\n` |
+| alg-ex-003 | REJECTED | failed-tests | `5 6\n` | `INTENTIONALLY_WRONG_alg-ex-003\n` |
+| alg-ex-004 | REJECTED | failed-tests | `повтор 9, проверок 4\n` | `INTENTIONALLY_WRONG_alg-ex-004\n` |
+| alg-ex-005 | REJECTED | failed-tests | `10\n` | `INTENTIONALLY_WRONG_alg-ex-005\n` |
+| alg-ex-006 | REJECTED | failed-tests | `1594323\nвызовов: 5\n` | `INTENTIONALLY_WRONG_alg-ex-006\n` |
+| alg-ex-007 | REJECTED | failed-tests | `5 3 8 0 0 0\n` | `INTENTIONALLY_WRONG_alg-ex-007\n` |
+| alg-ex-008 | REJECTED | failed-tests | `1 5 4 3 2 6\n` | `INTENTIONALLY_WRONG_alg-ex-008\n` |
+| alg-ex-009 | REJECTED | failed-tests | `90 70\n` | `INTENTIONALLY_WRONG_alg-ex-009\n` |
+| alg-ex-010 | REJECTED | failed-tests | `-5, показание 2\n` | `INTENTIONALLY_WRONG_alg-ex-010\n` |
+| alg-ex-011 | REJECTED | failed-tests | `5 8 99 12 16\n` | `INTENTIONALLY_WRONG_alg-ex-011\n` |
+| alg-ex-012 | REJECTED | failed-tests | `2: 3 9\n` | `INTENTIONALLY_WRONG_alg-ex-012\n` |
+| alg-ex-013 | REJECTED | failed-tests | `17\n10\n7\n` | `INTENTIONALLY_WRONG_alg-ex-013\n` |
+| alg-ex-014 | REJECTED | failed-tests | `отрезков 3, шагов 4\n` | `INTENTIONALLY_WRONG_alg-ex-014\n` |
+| alg-ex-015 | REJECTED | failed-tests | `нет\n` | `INTENTIONALLY_WRONG_alg-ex-015\n` |
+| alg-ex-016 | REJECTED | failed-tests | `e\n` | `INTENTIONALLY_WRONG_alg-ex-016\n` |
+| alg-ex-017 | REJECTED | failed-tests | `3 6\n2 5\n1 4\n` | `INTENTIONALLY_WRONG_alg-ex-017\n` |
+| alg-ex-018 | REJECTED | failed-tests | `20\n` | `INTENTIONALLY_WRONG_alg-ex-018\n` |
+| alg-ex-019 | REJECTED | failed-tests | `4 4 4 8 8\n` | `INTENTIONALLY_WRONG_alg-ex-019\n` |
+| alg-ex-020 | REJECTED | failed-tests | `3 гостей в 12\n` | `INTENTIONALLY_WRONG_alg-ex-020\n` |
+| alg-ex-021 | REJECTED | failed-tests | `3 1 4 1 5\nвместимость 8, копирований 6\n` | `INTENTIONALLY_WRONG_alg-ex-021\n` |
+| alg-ex-022 | REJECTED | failed-tests | `20 40\nудалено 3\n` | `INTENTIONALLY_WRONG_alg-ex-022\n` |
+| alg-ex-023 | REJECTED | failed-tests | `Порт → Рынок → Депо\n` | `INTENTIONALLY_WRONG_alg-ex-023\n` |
+| alg-ex-024 | REJECTED | failed-tests | `цикл с узла 2\n` | `INTENTIONALLY_WRONG_alg-ex-024\n` |
+| alg-ex-025 | REJECTED | failed-tests | `ошибка в символе 11\n` | `INTENTIONALLY_WRONG_alg-ex-025\n` |
+| alg-ex-026 | REJECTED | failed-tests | `16\n` | `INTENTIONALLY_WRONG_alg-ex-026\n` |
+| alg-ex-027 | REJECTED | failed-tests | `Вера, Марк, Кай\n` | `INTENTIONALLY_WRONG_alg-ex-027\n` |
+| alg-ex-028 | REJECTED | failed-tests | `6 9 7 \| сумма 22\n` | `INTENTIONALLY_WRONG_alg-ex-028\n` |
+| alg-ex-029 | REJECTED | failed-tests | `забрали 2\nзабрали 0\nосталось: 1 \n` | `INTENTIONALLY_WRONG_alg-ex-029\n` |
+| alg-ex-030 | REJECTED | failed-tests | `5 5 5 5 4\nсравнений 10\n` | `INTENTIONALLY_WRONG_alg-ex-030\n` |
+| alg-ex-031 | REJECTED | failed-tests | `лампа: 3\nнасос: 2\nклапан: 1\nбольше всего: лампа\n` | `INTENTIONALLY_WRONG_alg-ex-031\n` |
+| alg-ex-032 | REJECTED | failed-tests | `0 3\n` | `INTENTIONALLY_WRONG_alg-ex-032\n` |
+| alg-ex-033 | REJECTED | failed-tests | `опись: 7 3 9\nповторы: 7 3\n` | `INTENTIONALLY_WRONG_alg-ex-033\n` |
+| alg-ex-034 | REJECTED | failed-tests | `общие: 3 7\nпроверок 4\n` | `INTENTIONALLY_WRONG_alg-ex-034\n` |
+| alg-ex-035 | REJECTED | failed-tests | `1 0 2 1 1\nсамая полная: 2\n` | `INTENTIONALLY_WRONG_alg-ex-035\n` |
+| alg-ex-036 | REJECTED | failed-tests | `154 587 967 105 731 \| коллизий 0\n` | `INTENTIONALLY_WRONG_alg-ex-036\n` |
+| alg-ex-037 | REJECTED | failed-tests | `(3, 5): 3\n(1, 2): 1\n` | `INTENTIONALLY_WRONG_alg-ex-037\n` |
+| alg-ex-038 | REJECTED | failed-tests | `панелей 2\nA-7: 3\nB-1: 1\n` | `INTENTIONALLY_WRONG_alg-ex-038\n` |
+| alg-ex-039 | REJECTED | failed-tests | `11\n20\nнет\nзаписей 2\n` | `INTENTIONALLY_WRONG_alg-ex-039\n` |
+| alg-ex-040 | REJECTED | failed-tests | `корзин 8, самая длинная 2, найдено 6\n` | `INTENTIONALLY_WRONG_alg-ex-040\n` |
+| alg-ex-041 | REJECTED | failed-tests | `1 4 2 5\n1 2 4 5\n1 2 4 5\nобменов 4\n` | `INTENTIONALLY_WRONG_alg-ex-041\n` |
+| alg-ex-042 | REJECTED | failed-tests | `1 2 3 4 5\nпроходов 2, сравнений 7\n` | `INTENTIONALLY_WRONG_alg-ex-042\n` |
+| alg-ex-043 | REJECTED | failed-tests | `10 13 14 29 37\nобменов 3\n` | `INTENTIONALLY_WRONG_alg-ex-043\n` |
+| alg-ex-044 | REJECTED | failed-tests | `1 2 3 4 5 6\nсдвигов 1\n` | `INTENTIONALLY_WRONG_alg-ex-044\n` |
+| alg-ex-045 | REJECTED | failed-tests | `1 2 5 5 7 9 12 15\n` | `INTENTIONALLY_WRONG_alg-ex-045\n` |
+| alg-ex-046 | REJECTED | failed-tests | `A2031 D2031 B2045 C2045\n` | `INTENTIONALLY_WRONG_alg-ex-046\n` |
+| alg-ex-047 | REJECTED | failed-tests | `опора 5 на месте 2, верно: True\n` | `INTENTIONALLY_WRONG_alg-ex-047\n` |
+| alg-ex-048 | REJECTED | failed-tests | `0 0 0 0 0 0 0 0 0 0 0 0 0 0 3 5\nв пределе\n` | `INTENTIONALLY_WRONG_alg-ex-048\n` |
+| alg-ex-049 | REJECTED | failed-tests | `9 4 5 1 3 2\nкуча: True\n` | `INTENTIONALLY_WRONG_alg-ex-049\n` |
+| alg-ex-050 | REJECTED | failed-tests | `готовый: вставки 63, куча 593\nобратный: вставки 2016, куча 525\nслучайный: вставки 1090, куча 570\n` | `INTENTIONALLY_WRONG_alg-ex-050\n` |
+| alg-ex-201 | REJECTED | failed-tests | `9 7 5 5 3 2\n` | `INTENTIONALLY_WRONG_alg-ex-201\n` |
+| alg-ex-202 | REJECTED | failed-tests | `[книга]\n` | `INTENTIONALLY_WRONG_alg-ex-202\n` |
+| alg-ex-203 | REJECTED | failed-tests | `0 3 9 0 \| долго ждали: 1\n` | `INTENTIONALLY_WRONG_alg-ex-203\n` |
+| alg-ex-204 | REJECTED | failed-tests | `с ночи 4, худшая 33\n` | `INTENTIONALLY_WRONG_alg-ex-204\n` |
+| alg-ex-205 | REJECTED | failed-tests | `Порт — A1, A2\nРынок — B7\n` | `INTENTIONALLY_WRONG_alg-ex-205\n` |
+| alg-ex-206 | REJECTED | failed-tests | `с 3, подряд 4\n` | `INTENTIONALLY_WRONG_alg-ex-206\n` |
+| alg-ex-207 | REJECTED | failed-tests | `Orion\nMAST\nKai\nповторов 3\n` | `INTENTIONALLY_WRONG_alg-ex-207\n` |
+| alg-ex-208 | REJECTED | failed-tests | `12: 2\n7: 3\n17: 4\n4: 0\n` | `INTENTIONALLY_WRONG_alg-ex-208\n` |
+| alg-ex-209 | REJECTED | failed-tests | `2 и 3\nпервая\n` | `INTENTIONALLY_WRONG_alg-ex-209\n` |
+| alg-ex-210 | REJECTED | failed-tests | `2 клапан\n3 насос\n7 насос\n7 насос\n7 клапан\n19 клапан\n20 насос\n` | `INTENTIONALLY_WRONG_alg-ex-210\n` |
+| alg-ex-211 | REJECTED | failed-tests | `44\n` | `INTENTIONALLY_WRONG_alg-ex-211\n` |
+| alg-ex-212 | REJECTED | failed-tests | `1 Mark 9\n1 Dasha 3\n1 Zoya 3\n2 Kai 5\n` | `INTENTIONALLY_WRONG_alg-ex-212\n` |
 | cs-ex-001 | REJECTED | failed-tests | `READY\n` | `INTENTIONALLY_WRONG_cs-ex-001\n` |
 | cs-ex-002 | REJECTED | failed-tests | `ONLINE\nSYSTEM OK\n` | `INTENTIONALLY_WRONG_cs-ex-002\n` |
 | cs-ex-003 | REJECTED | failed-tests | `75\n45\n` | `INTENTIONALLY_WRONG_cs-ex-003\n` |
@@ -50,6 +232,127 @@
 | cs-ex-044 | REJECTED | failed-tests | `RIGHT\nRIGHT\nRIGHT\nRIGHT\nRIGHT\nTAKE\n` | `INTENTIONALLY_WRONG_cs-ex-044\n` |
 | cs-ex-045 | REJECTED | failed-tests | `Настраиваем сигнал Дельты. Частота от 1 до 10.\nПриёмник готов к поиску.\n` | `INTENTIONALLY_WRONG_cs-ex-045\n` |
 | cs-ex-046 | REJECTED | failed-tests | `RIGHT\nRIGHT\nRIGHT\nRIGHT\nRIGHT\nTAKE\n` | `INTENTIONALLY_WRONG_cs-ex-046\n` |
+| cs-ex-047 | REJECTED | failed-tests | `2700\n` | `INTENTIONALLY_WRONG_cs-ex-047\n` |
+| cs-ex-048 | REJECTED | failed-tests | `5\n100\n` | `INTENTIONALLY_WRONG_cs-ex-048\n` |
+| cs-ex-049 | REJECTED | failed-tests | `True\n` | `INTENTIONALLY_WRONG_cs-ex-049\n` |
+| cs-ex-050 | REJECTED | failed-tests | `True\n` | `INTENTIONALLY_WRONG_cs-ex-050\n` |
+| cs-ex-051 | REJECTED | failed-tests | `COLD\n` | `INTENTIONALLY_WRONG_cs-ex-051\n` |
+| cs-ex-052 | REJECTED | failed-tests | `Screen SCR-07\n` | `INTENTIONALLY_WRONG_cs-ex-052\n` |
+| cs-ex-053 | REJECTED | failed-tests | `[1987] Night Maps\n` | `INTENTIONALLY_WRONG_cs-ex-053\n` |
+| cs-ex-054 | REJECTED | failed-tests | `True\n` | `INTENTIONALLY_WRONG_cs-ex-054\n` |
+| cs-ex-055 | REJECTED | failed-tests | `10\n22\n34\n46\n` | `INTENTIONALLY_WRONG_cs-ex-055\n` |
+| cs-ex-056 | REJECTED | failed-tests | `15\n` | `INTENTIONALLY_WRONG_cs-ex-056\n` |
+| cs-ex-057 | REJECTED | failed-tests | `5\n` | `INTENTIONALLY_WRONG_cs-ex-057\n` |
+| cs-ex-058 | REJECTED | failed-tests | `3\n10\n` | `INTENTIONALLY_WRONG_cs-ex-058\n` |
+| cs-ex-059 | REJECTED | failed-tests | `3 of 5\n` | `INTENTIONALLY_WRONG_cs-ex-059\n` |
+| cs-ex-060 | REJECTED | failed-tests | `2\n4\n` | `INTENTIONALLY_WRONG_cs-ex-060\n` |
+| cs-ex-061 | REJECTED | failed-tests | `8\n5\n` | `INTENTIONALLY_WRONG_cs-ex-061\n` |
+| cs-ex-062 | REJECTED | failed-tests | `2700\n2700\n` | `INTENTIONALLY_WRONG_cs-ex-062\n` |
+| cs-ex-063 | REJECTED | failed-tests | `cocoa\ntoast\nsoup\n` | `INTENTIONALLY_WRONG_cs-ex-063\n` |
+| cs-ex-064 | REJECTED | failed-tests | `9\n` | `INTENTIONALLY_WRONG_cs-ex-064\n` |
+| cs-ex-065 | REJECTED | failed-tests | `East: 2\nPort: 1\n` | `INTENTIONALLY_WRONG_cs-ex-065\n` |
+| cs-ex-066 | REJECTED | failed-tests | `knee\n` | `INTENTIONALLY_WRONG_cs-ex-066\n` |
+| cs-ex-067 | REJECTED | failed-tests | `7\n` | `INTENTIONALLY_WRONG_cs-ex-067\n` |
+| cs-ex-068 | REJECTED | failed-tests | `True\n` | `INTENTIONALLY_WRONG_cs-ex-068\n` |
+| cs-ex-069 | REJECTED | failed-tests | `N7: 12\n` | `INTENTIONALLY_WRONG_cs-ex-069\n` |
+| cs-ex-070 | REJECTED | failed-tests | `RADIO: HELP\nLAMP: HELP\n` | `INTENTIONALLY_WRONG_cs-ex-070\n` |
+| cs-ex-071 | REJECTED | failed-tests | `65\n1\n` | `INTENTIONALLY_WRONG_cs-ex-071\n` |
+| cs-ex-072 | REJECTED | failed-tests | `Atlas\nLights\nRiver\n` | `INTENTIONALLY_WRONG_cs-ex-072\n` |
+| cs-ex-073 | REJECTED | failed-tests | `3\n7\n` | `INTENTIONALLY_WRONG_cs-ex-073\n` |
+| csc-ex-001 | REJECTED | failed-tests | `00000101\n` | `INTENTIONALLY_WRONG_csc-ex-001\n` |
+| csc-ex-002 | REJECTED | failed-tests | `2900000000\n966666666\n` | `INTENTIONALLY_WRONG_csc-ex-002\n` |
+| csc-ex-003 | REJECTED | failed-tests | `Bucket: 7\nChecks: 2\n` | `INTENTIONALLY_WRONG_csc-ex-003\n` |
+| csc-ex-004 | REJECTED | failed-tests | `Longest: 1\n` | `INTENTIONALLY_WRONG_csc-ex-004\n` |
+| dp-ex-001 | REJECTED | failed-tests | `топливо 110, вода 50, всего 160\n` | `INTENTIONALLY_WRONG_dp-ex-001\n` |
+| dp-ex-002 | REJECTED | failed-tests | `строк: 3\nмасло: 40 \| фильтр: 15 \| итого: 55\n` | `INTENTIONALLY_WRONG_dp-ex-002\n` |
+| dp-ex-003 | REJECTED | failed-tests | `среднее: 0\n` | `INTENTIONALLY_WRONG_dp-ex-003\n` |
+| dp-ex-004 | REJECTED | failed-tests | `сумма: 12\nsum;12\n` | `INTENTIONALLY_WRONG_dp-ex-004\n` |
+| dp-ex-005 | REJECTED | failed-tests | `150\n` | `INTENTIONALLY_WRONG_dp-ex-005\n` |
+| dp-ex-006 | REJECTED | failed-tests | `250\n` | `INTENTIONALLY_WRONG_dp-ex-006\n` |
+| dp-ex-007 | REJECTED | failed-tests | `50\n16\n` | `INTENTIONALLY_WRONG_dp-ex-007\n` |
+| dp-ex-008 | REJECTED | failed-tests | `0: договор соблюдён\n0: договор соблюдён\n` | `INTENTIONALLY_WRONG_dp-ex-008\n` |
+| dp-ex-009 | REJECTED | failed-tests | `печать: отчёт\nпечать: отчёт\nскан\n` | `INTENTIONALLY_WRONG_dp-ex-009\n` |
+| dp-ex-010 | REJECTED | failed-tests | `остаток: 50\nостаток: 50\n` | `INTENTIONALLY_WRONG_dp-ex-010\n` |
+| dp-ex-011 | REJECTED | failed-tests | `в памяти: A-1,A-2\n` | `INTENTIONALLY_WRONG_dp-ex-011\n` |
+| dp-ex-012 | REJECTED | failed-tests | `A-1: принят\nA-2: повторить позже\nA-3: принят\n` | `INTENTIONALLY_WRONG_dp-ex-012\n` |
+| dp-ex-013 | REJECTED | failed-tests | `разведчик: взлетает, сканирует\nбур: копает\n` | `INTENTIONALLY_WRONG_dp-ex-013\n` |
+| dp-ex-014 | REJECTED | failed-tests | `ход 1: Laser 50\nход 2: Laser 50\nход 3: Hammer 10\nход 4: Hammer 10\nочки: 120\n` | `INTENTIONALLY_WRONG_dp-ex-014\n` |
+| dp-ex-015 | REJECTED | failed-tests | `30: True, баланс 70\n500: False, баланс 70\n-50: False, баланс 70\n` | `INTENTIONALLY_WRONG_dp-ex-015\n` |
+| dp-ex-016 | REJECTED | failed-tests | `False\n100 + 10 = 110\n` | `INTENTIONALLY_WRONG_dp-ex-016\n` |
+| dp-ex-017 | REJECTED | failed-tests | `total;7\ntotal=7\nнеизвестный формат\n` | `INTENTIONALLY_WRONG_dp-ex-017\n` |
+| dp-ex-018 | REJECTED | failed-tests | `готово: total;12\nготово: {"total":12}\n` | `INTENTIONALLY_WRONG_dp-ex-018\n` |
+| dp-ex-019 | REJECTED | failed-tests | `скорпион за укрытием: скала\nволк за укрытием: ель\n` | `INTENTIONALLY_WRONG_dp-ex-019\n` |
+| dp-ex-020 | REJECTED | failed-tests | `панель белая, кнопка синяя\nпанель чёрная, кнопка жёлтая\n` | `INTENTIONALLY_WRONG_dp-ex-020\n` |
+| dp-ex-021 | REJECTED | failed-tests | `sensor/7: таймаут 5000, повторов 3\n` | `INTENTIONALLY_WRONG_dp-ex-021\n` |
+| dp-ex-022 | REJECTED | failed-tests | `lamp: a\nlamp: a,b\n` | `INTENTIONALLY_WRONG_dp-ex-022\n` |
+| dp-ex-023 | REJECTED | failed-tests | `Шаблон: итоги, риски\nОтчёт: итоги, риски, графики\n` | `INTENTIONALLY_WRONG_dp-ex-023\n` |
+| dp-ex-024 | REJECTED | failed-tests | `образец: дрон 100, танк 300\nволна: дрон 70, танк 300\n` | `INTENTIONALLY_WRONG_dp-ex-024\n` |
+| dp-ex-025 | REJECTED | failed-tests | `старт\nчитаю настройки\nяркость 80\nяркость 80\nяркость 80\n` | `INTENTIONALLY_WRONG_dp-ex-025\n` |
+| dp-ex-026 | REJECTED | failed-tests | `первая: записей 1, ждали 1\nвторая: записей 1, ждали 1\n` | `INTENTIONALLY_WRONG_dp-ex-026\n` |
+| dp-ex-027 | REJECTED | failed-tests | `32F -> 0\n95F -> 35\n212F -> 100\n` | `INTENTIONALLY_WRONG_dp-ex-027\n` |
+| dp-ex-028 | REJECTED | failed-tests | `500: Paid\n1500: NotEnoughMoney\n-1: Failed\n` | `INTENTIONALLY_WRONG_dp-ex-028\n` |
+| dp-ex-029 | REJECTED | failed-tests | `круг размера 5\nкоробка размера 5\n<круг size="5" />\n<коробка size="5" />\n` | `INTENTIONALLY_WRONG_dp-ex-029\n` |
+| dp-ex-030 | REJECTED | failed-tests | `Speaker: 32\nSpeaker: 0\nLamp: 10\nLamp: 0\n` | `INTENTIONALLY_WRONG_dp-ex-030\n` |
+| dp-ex-031 | REJECTED | failed-tests | `всего 125\nпустая 0\n` | `INTENTIONALLY_WRONG_dp-ex-031\n` |
+| dp-ex-032 | REJECTED | failed-tests | `Станция\n  Обзор\n  Связь\n    Радио\n    Архив …\n  Выход\n` | `INTENTIONALLY_WRONG_dp-ex-032\n` |
+| dp-ex-033 | REJECTED | failed-tests | `ответ на alpha\nклиент увидел ошибку\nget alpha \| ok \| get  \| ошибка\n` | `INTENTIONALLY_WRONG_dp-ex-033\n` |
+| dp-ex-034 | REJECTED | failed-tests | `данные док\nданные шлюз\nданные док\nданные шлюз\nобращений к источнику: 3\n` | `INTENTIONALLY_WRONG_dp-ex-034\n` |
+| dp-ex-035 | REJECTED | failed-tests | `R4-14\n` | `INTENTIONALLY_WRONG_dp-ex-035\n` |
+| dp-ex-036 | REJECTED | failed-tests | `+ питание\n+ воздух\n! связь\n- воздух\n- питание\nзапуск отменён\n` | `INTENTIONALLY_WRONG_dp-ex-036\n` |
+| dp-ex-037 | REJECTED | failed-tests | `деревьев 4, создано видов 2\nTrue\n` | `INTENTIONALLY_WRONG_dp-ex-037\n` |
+| dp-ex-038 | REJECTED | failed-tests | `жук 70 / жук 100\n` | `INTENTIONALLY_WRONG_dp-ex-038\n` |
+| dp-ex-039 | REJECTED | failed-tests | `в списке: план\nв списке: схема\nзагрузка план\nрисую план\nрисую план\n` | `INTENTIONALLY_WRONG_dp-ex-039\n` |
+| dp-ex-040 | REJECTED | failed-tests | `гость: нельзя, записей 12\nинженер: очищено, записей 0\n` | `INTENTIONALLY_WRONG_dp-ex-040\n` |
+| dp-ex-041 | REJECTED | failed-tests | `'': пусто\n'код': нет цифры\n'код-77': принят\n` | `INTENTIONALLY_WRONG_dp-ex-041\n` |
+| dp-ex-042 | REJECTED | failed-tests | `100: смотритель\n101: инженер\n50000: нужен совет станции\n` | `INTENTIONALLY_WRONG_dp-ex-042\n` |
+| dp-ex-043 | REJECTED | failed-tests | `(4, 2), в истории 2\n` | `INTENTIONALLY_WRONG_dp-ex-043\n` |
+| dp-ex-044 | REJECTED | failed-tests | `+а [а]\n+б [а,б]\n<  [а]\n<  []\n>  [а]\n` | `INTENTIONALLY_WRONG_dp-ex-044\n` |
+| dp-ex-045 | REJECTED | failed-tests | `урон 7\n` | `INTENTIONALLY_WRONG_dp-ex-045\n` |
+| dp-ex-046 | REJECTED | failed-tests | `5 + 7 - 2 = 10\n100 +: выражение оборвано\n5 % 2: неизвестный знак %\n: выражение оборвано\n` | `INTENTIONALLY_WRONG_dp-ex-046\n` |
+| dp-ex-047 | REJECTED | failed-tests | `док шлюз трап склад \| шагов 4\n` | `INTENTIONALLY_WRONG_dp-ex-047\n` |
+| dp-ex-048 | REJECTED | failed-tests | `[страница 0]\nзапись 0а\nзапись 0б\n` | `INTENTIONALLY_WRONG_dp-ex-048\n` |
+| dp-ex-049 | REJECTED | failed-tests | `пусто: адрес '', отправить: False\nадрес: адрес 'док 7', отправить: True\nдоставка: адрес '', отправить: True\n` | `INTENTIONALLY_WRONG_dp-ex-049\n` |
+| dp-ex-050 | REJECTED | failed-tests | `дым: шлюз False, лифт False, сирена True\nотбой: шлюз True, лифт True, сирена False\n` | `INTENTIONALLY_WRONG_dp-ex-050\n` |
+| dp-ex-051 | REJECTED | failed-tests | `1: обход, связь\n2: обход, связь\n` | `INTENTIONALLY_WRONG_dp-ex-051\n` |
+| dp-ex-052 | REJECTED | failed-tests | `отмена: аб\nотмена: а\nосталось: а\n` | `INTENTIONALLY_WRONG_dp-ex-052\n` |
+| dp-ex-053 | REJECTED | failed-tests | `счёт 15\nсчёт 40\nрекорд 40\n` | `INTENTIONALLY_WRONG_dp-ex-053\n` |
+| dp-ex-054 | REJECTED | failed-tests | `окно: 10\nокно видело обновлений: 1, подписчиков: 0\n` | `INTENTIONALLY_WRONG_dp-ex-054\n` |
+| dp-ex-055 | REJECTED | failed-tests | `New -> Paid\nPaid -> Shipped\nShipped -> Returned\n` | `INTENTIONALLY_WRONG_dp-ex-055\n` |
+| dp-ex-056 | REJECTED | failed-tests | `1: Locked\n2: Locked\n3: Blocked\n42: Blocked\nсброс: Locked\n42: Opened\n` | `INTENTIONALLY_WRONG_dp-ex-056\n` |
+| dp-ex-057 | REJECTED | failed-tests | `4 кг, Courier: 180\n4 кг, Drone: 150\n9 кг, Courier: 280\n9 кг, Drone: слишком тяжело\n` | `INTENTIONALLY_WRONG_dp-ex-057\n` |
+| dp-ex-058 | REJECTED | failed-tests | `2 кг: самовывоз за 0\n10 кг: грузовик за 260\n` | `INTENTIONALLY_WRONG_dp-ex-058\n` |
+| dp-ex-059 | REJECTED | failed-tests | `CsvImport: верных 2, сумма 10\nDashImport: верных 2, сумма 10\n` | `INTENTIONALLY_WRONG_dp-ex-059\n` |
+| dp-ex-060 | REJECTED | failed-tests | `осматривается\nстреляет\nотдыхает\n--\nосматривается\nрёв!\nтопает\nотдыхает\n--\n` | `INTENTIONALLY_WRONG_dp-ex-060\n` |
+| dp-ex-061 | REJECTED | failed-tests | `труб 20 м, клапанов 1\n` | `INTENTIONALLY_WRONG_dp-ex-061\n` |
+| dp-ex-062 | REJECTED | failed-tests | `(2 + (3 * 4)) = 14\n` | `INTENTIONALLY_WRONG_dp-ex-062\n` |
+| dp-ex-063 | REJECTED | failed-tests | `5: Доброй ночи\n6: Доброе утро\n12: Добрый день\n18: Доброй ночи\n` | `INTENTIONALLY_WRONG_dp-ex-063\n` |
+| dp-ex-064 | REJECTED | failed-tests | `урон 0\nурон 12\nурон 4\n` | `INTENTIONALLY_WRONG_dp-ex-064\n` |
+| dp-ex-065 | REJECTED | failed-tests | `1: добавлен\n2: добавлен\nномер 1 занят\nгруз 2\nTrue False нет\n` | `INTENTIONALLY_WRONG_dp-ex-065\n` |
+| dp-ex-066 | REJECTED | failed-tests | `заказ 4, срок 2\nзаказ 1, срок 8\nконец списка\n` | `INTENTIONALLY_WRONG_dp-ex-066\n` |
+| dp-ex-067 | REJECTED | failed-tests | `нет такого счёта\nА 100, Б 50, всего 150\n` | `INTENTIONALLY_WRONG_dp-ex-067\n` |
+| dp-ex-068 | REJECTED | failed-tests | `откат: запись 2\n[а, 1], [б, 2], [в, 3]\n` | `INTENTIONALLY_WRONG_dp-ex-068\n` |
+| dp-ex-069 | REJECTED | failed-tests | `в витрине: фильтр, лампа\n` | `INTENTIONALLY_WRONG_dp-ex-069\n` |
+| dp-ex-070 | REJECTED | failed-tests | `Ори: допущен\nКай: возраст 18–65, налёт от 10 часов\n` | `INTENTIONALLY_WRONG_dp-ex-070\n` |
+| dp-ex-071 | REJECTED | failed-tests | `дым,дождь,груз\nдым,дождь,груз\nосталось: дождь,груз\n` | `INTENTIONALLY_WRONG_dp-ex-071\n` |
+| dp-ex-072 | REJECTED | failed-tests | `Кай 35, Ида 30\nпересчётов: 0\n` | `INTENTIONALLY_WRONG_dp-ex-072\n` |
+| dp-ex-073 | REJECTED | failed-tests | `ящик: 300\nотказ: нет имени\nотказ: неверный вес\n` | `INTENTIONALLY_WRONG_dp-ex-073\n` |
+| dp-ex-074 | REJECTED | failed-tests | `оплачено 300\nне число\nмест от 1 до 5\nсписаний: 1\n` | `INTENTIONALLY_WRONG_dp-ex-074\n` |
+| dp-ex-075 | REJECTED | failed-tests | `А1: консоль 'готово', веб 201\nА1: консоль 'занято', веб 409\nБ2: консоль 'готово', веб 201\n` | `INTENTIONALLY_WRONG_dp-ex-075\n` |
+| dp-ex-076 | REJECTED | failed-tests | `А1 для Ори: True\nА1 для Кай: False\nуведомления: Ори <- отсек А1 ваш\n` | `INTENTIONALLY_WRONG_dp-ex-076\n` |
+| dp-ex-077 | REJECTED | failed-tests | `экипаж 3, топливо 80\nэкипаж 3, топливо 0\n` | `INTENTIONALLY_WRONG_dp-ex-077\n` |
+| dp-ex-078 | REJECTED | failed-tests | `t=20: норма\np=700: норма\nt=21: норма\np=760: тревога\n` | `INTENTIONALLY_WRONG_dp-ex-078\n` |
+| dp-ex-079 | REJECTED | failed-tests | `Добрый день, Ори\nзависимостей в конструкторе: 2\n` | `INTENTIONALLY_WRONG_dp-ex-079\n` |
+| dp-ex-080 | REJECTED | failed-tests | `!тревога: дым\n!тревога: вода\n` | `INTENTIONALLY_WRONG_dp-ex-080\n` |
+| dp-ex-081 | REJECTED | failed-tests | `100 -> 120\n55 -> 66\nфабрики нет\n` | `INTENTIONALLY_WRONG_dp-ex-081\n` |
+| dp-ex-082 | REJECTED | failed-tests | `город: 60\nпорт: 50\nсувенир: 55\nлуна: 60\n` | `INTENTIONALLY_WRONG_dp-ex-082\n` |
+| dp-ex-083 | REJECTED | failed-tests | `1 км, ночь False: 30\n1 км, ночь True: 45\n5 км, ночь True: 52\n9 км, ночь True: 94\nчасти: 63 и 94\n` | `INTENTIONALLY_WRONG_dp-ex-083\n` |
+| dp-ex-084 | REJECTED | failed-tests | `совпадают\n160\n` | `INTENTIONALLY_WRONG_dp-ex-084\n` |
+| dp-ex-085 | REJECTED | failed-tests | `зелёный жёлтый красный зелёный \nпуть 7\n` | `INTENTIONALLY_WRONG_dp-ex-085\n` |
+| dp-ex-086 | REJECTED | failed-tests | `23C: 23, до десятков 20\n-5C: -5, до десятков -10\n` | `INTENTIONALLY_WRONG_dp-ex-086\n` |
+| dp-ex-087 | REJECTED | failed-tests | `панель: сбой\nспутник: сбой\nрадио: ок\n` | `INTENTIONALLY_WRONG_dp-ex-087\n` |
+| dp-ex-088 | REJECTED | failed-tests | `'': ArgumentException\nобращений: 1\n'дым': доставлено\nобращений: 4\n` | `INTENTIONALLY_WRONG_dp-ex-088\n` |
+| dp-ex-089 | REJECTED | failed-tests | `pay: True, Paid, возврат 0\ncancel: True, Cancelled, возврат 300\ncancel: False, Cancelled, возврат 300\n` | `INTENTIONALLY_WRONG_dp-ex-089\n` |
+| dp-ex-090 | REJECTED | failed-tests | `New: 1, 10\nPaid: 2, 150\nShipped: 0, 0\nCancelled: 1, 70\nвсего: 3, 160\n` | `INTENTIONALLY_WRONG_dp-ex-090\n` |
 | int-ex-001 | REJECTED | failed-tests | `4\n100\n` | `INTENTIONALLY_WRONG_int-ex-001\n` |
 | int-ex-002 | REJECTED | failed-tests | `30\n45\n` | `INTENTIONALLY_WRONG_int-ex-002\n` |
 | int-ex-003 | REJECTED | failed-tests | `20\n` | `INTENTIONALLY_WRONG_int-ex-003\n` |
@@ -192,7 +495,108 @@
 | jun-ex-039 | REJECTED | failed-tests | `1 gate Done\n2: Wrong order\n` | `INTENTIONALLY_WRONG_jun-ex-039\n` |
 | jun-ex-040 | REJECTED | failed-tests | `Added 1\nInWork\nNot found\nWrong order\nDone\nUnknown command\n` | `INTENTIONALLY_WRONG_jun-ex-040\n` |
 | jun-ex-041 | REJECTED | failed-tests | `New: 2\nInWork: 1\nDone: 1\nReady: 25%\n` | `INTENTIONALLY_WRONG_jun-ex-041\n` |
+| jun-ex-042 | REJECTED | failed-tests | `tea        50\ncocoa      90\nsoup      150\n` | `INTENTIONALLY_WRONG_jun-ex-042\n` |
+| jun-ex-043 | REJECTED | failed-tests | `66.7\n` | `INTENTIONALLY_WRONG_jun-ex-043\n` |
+| jun-ex-044 | REJECTED | failed-tests | `REN\nFREE\nSAM\n` | `INTENTIONALLY_WRONG_jun-ex-044\n` |
+| jun-ex-045 | REJECTED | failed-tests | `GO\nSLOW\nSTOP\n` | `INTENTIONALLY_WRONG_jun-ex-045\n` |
+| jun-ex-046 | REJECTED | failed-tests | `Aster. Night Maps, 1987\n` | `INTENTIONALLY_WRONG_jun-ex-046\n` |
+| jun-ex-047 | REJECTED | failed-tests | `#####\n#...#\n#####\n` | `INTENTIONALLY_WRONG_jun-ex-047\n` |
+| jun-ex-048 | REJECTED | failed-tests | `3\n` | `INTENTIONALLY_WRONG_jun-ex-048\n` |
+| jun-ex-049 | REJECTED | failed-tests | `0 2\n2 0\n` | `INTENTIONALLY_WRONG_jun-ex-049\n` |
+| jun-ex-050 | REJECTED | failed-tests | `1\n3\n7\n` | `INTENTIONALLY_WRONG_jun-ex-050\n` |
+| jun-ex-051 | REJECTED | failed-tests | `tunnel\nbridge\nstation\n` | `INTENTIONALLY_WRONG_jun-ex-051\n` |
+| jun-ex-052 | REJECTED | failed-tests | `lamp\nbooks\n1\n` | `INTENTIONALLY_WRONG_jun-ex-052\n` |
+| jun-ex-053 | REJECTED | failed-tests | `SAVED 40\nBAD RESERVE\nSAVED 0\n` | `INTENTIONALLY_WRONG_jun-ex-053\n` |
+| jun-ex-054 | REJECTED | failed-tests | `pump: 3\nlamp: 2\ngate: 1\n` | `INTENTIONALLY_WRONG_jun-ex-054\n` |
+| jun-ex-055 | REJECTED | failed-tests | `Bakery\nHill\n` | `INTENTIONALLY_WRONG_jun-ex-055\n` |
+| jun-ex-056 | REJECTED | failed-tests | `08.01.2027\n` | `INTENTIONALLY_WRONG_jun-ex-056\n` |
+| jun-ex-057 | REJECTED | failed-tests | `165\n` | `INTENTIONALLY_WRONG_jun-ex-057\n` |
+| jun-ex-058 | REJECTED | failed-tests | `LATE 8\nOK 8\nBAD\n` | `INTENTIONALLY_WRONG_jun-ex-058\n` |
+| asp-ex-001 | REJECTED | failed-tests | `GET /time\n200 OK\n06:40\n` | `INTENTIONALLY_WRONG_asp-ex-001\n` |
+| asp-ex-002 | REJECTED | failed-tests | `GET /station\n200 OK\n{"name":"Полярная","tracks":4}\n` | `INTENTIONALLY_WRONG_asp-ex-002\n` |
+| asp-ex-003 | REJECTED | failed-tests | `GET /trains/7\n200 OK\nПоезд 7\n\nGET /trains/12\n200 OK\nПоезд 12\n` | `INTENTIONALLY_WRONG_asp-ex-003\n` |
+| asp-ex-004 | REJECTED | failed-tests | `GET /trains/7/cars/3\n200 OK\nПоезд 7, вагон 3\n\nGET /trains/7/cars/0\n404 Not Found\n` | `INTENTIONALLY_WRONG_asp-ex-004\n` |
+| asp-ex-005 | REJECTED | failed-tests | `GET /tickets?to=Маяк\n200 OK\nБилетов: 1, куда: Маяк\n\nGET /tickets?to=Порт&count=4\n200 OK\nБилетов: 4, куда: Порт\n` | `INTENTIONALLY_WRONG_asp-ex-005\n` |
+| asp-ex-006 | REJECTED | failed-tests | `POST /repairs\n200 OK\nНасос x2: 300\n` | `INTENTIONALLY_WRONG_asp-ex-006\n` |
+| asp-ex-007 | REJECTED | failed-tests | `GET /books/1\n200 OK\n"Лоция"\n\nGET /books/5\n404 Not Found\n` | `INTENTIONALLY_WRONG_asp-ex-007\n` |
+| asp-ex-008 | REJECTED | failed-tests | `DELETE /loans/1\n204 No Content\n\nDELETE /loans/1\n404 Not Found\n` | `INTENTIONALLY_WRONG_asp-ex-008\n` |
+| asp-ex-009 | REJECTED | failed-tests | `PUT /menu/2\n204 No Content\n\nGET /menu/2\n200 OK\n{"name":"Какао","price":65}\n` | `INTENTIONALLY_WRONG_asp-ex-009\n` |
+| asp-ex-010 | REJECTED | failed-tests | `POST /tables\n201 Created\nLocation: /tables/2\n{"id":2,"seats":4}\n\nGET /tables\n200 OK\n[{"id":1,"seats":2},{"id":2,"seats":4}]\n` | `INTENTIONALLY_WRONG_asp-ex-010\n` |
+| asp-ex-011 | REJECTED | failed-tests | `GET /a\nЗапрос 1: /a\n200 OK\nA\n\nGET /b\nЗапрос 2: /b\n200 OK\nB\n` | `INTENTIONALLY_WRONG_asp-ex-011\n` |
+| asp-ex-012 | REJECTED | failed-tests | `GET /trains\n503 Service Unavailable\nЗакрыто на осмотр\n` | `INTENTIONALLY_WRONG_asp-ex-012\n` |
+| asp-ex-013 | REJECTED | failed-tests | `GET /clock\n200 OK\n06:40\n` | `INTENTIONALLY_WRONG_asp-ex-013\n` |
+| asp-ex-014 | REJECTED | failed-tests | `GET /total/tea?count=2\n200 OK\n60\n` | `INTENTIONALLY_WRONG_asp-ex-014\n` |
+| asp-ex-015 | REJECTED | failed-tests | `GET /\n200 OK\nГость номер 1\n\nGET /\n200 OK\nГость номер 2\n` | `INTENTIONALLY_WRONG_asp-ex-015\n` |
+| asp-ex-016 | REJECTED | failed-tests | `GET /hello\n200 OK\nПривет, Мира!\n\nGET /hello\n200 OK\nПривет, Кай!\n` | `INTENTIONALLY_WRONG_asp-ex-016\n` |
+| asp-ex-017 | REJECTED | failed-tests | `GET /\n200 OK\nПолярная\n` | `INTENTIONALLY_WRONG_asp-ex-017\n` |
+| asp-ex-018 | REJECTED | failed-tests | `GET /price/2\n200 OK\n60\n` | `INTENTIONALLY_WRONG_asp-ex-018\n` |
+| asp-ex-019 | REJECTED | failed-tests | `POST /doors/5/open\ninfo: Дверь 5 открыта\n204 No Content\n` | `INTENTIONALLY_WRONG_asp-ex-019\n` |
+| asp-ex-020 | REJECTED | failed-tests | `POST /pressure/4\ninfo: Давление 4\n200 OK\nok\n\nPOST /pressure/8\nwarn: Давление растёт: 8\n200 OK\nok\n` | `INTENTIONALLY_WRONG_asp-ex-020\n` |
+| asp-ex-021 | REJECTED | failed-tests | `GET /api/lamps\n200 OK\n40 ламп\n\nGET /api/lamps/3\n200 OK\nЛампа 3\n` | `INTENTIONALLY_WRONG_asp-ex-021\n` |
+| asp-ex-022 | REJECTED | failed-tests | `GET /archive/maps\n403 Forbidden\n\nGET /hours\n200 OK\nС девяти\n` | `INTENTIONALLY_WRONG_asp-ex-022\n` |
+| asp-ex-023 | REJECTED | failed-tests | `GET /crew\n200 OK\n[{"name":"Рен","job":"механик"},{"name":"Сэм","job":"бариста"}]\n` | `INTENTIONALLY_WRONG_asp-ex-023\n` |
+| asp-ex-024 | REJECTED | failed-tests | `POST /wallets\n200 OK\n{"owner":"Хитрец","balance":0}\n` | `INTENTIONALLY_WRONG_asp-ex-024\n` |
+| asp-ex-025 | REJECTED | failed-tests | `POST /bookings\n200 OK\nМира: мест 2\n\nPOST /bookings\n400 Bad Request\nContent-Type: application/problem+json\n{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.1","title":"One or more validation errors occurred.","status":400,"errors":{"Name":["The Name field is required."],"Seats":["The field Seats must be between 1 and 8."]},"traceId":"request-2"}\n` | `INTENTIONALLY_WRONG_asp-ex-025\n` |
+| asp-ex-026 | REJECTED | failed-tests | `POST /shifts\n200 OK\nСмена 9:00 до 18:00\n\nPOST /shifts\n400 Bad Request\nContent-Type: application/problem+json\n{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.1","title":"One or more validation errors occurred.","status":400,"errors":{"End":["Конец раньше начала"]},"traceId":"request-2"}\n` | `INTENTIONALLY_WRONG_asp-ex-026\n` |
+| asp-ex-027 | REJECTED | failed-tests | `GET /board\nfail: InvalidOperationException: Кабель 7 перегрызен\n500 Internal Server Error\nContent-Type: application/problem+json\n{"type":"https://tools.ietf.org/html/rfc9110#section-15.6.1","title":"An error occurred while processing your request.","status":500,"traceId":"request-1"}\n` | `INTENTIONALLY_WRONG_asp-ex-027\n` |
+| asp-ex-028 | REJECTED | failed-tests | `POST /cargo/80\n200 OK\nПогружено\n\nPOST /cargo/250\n422 Unprocessable Entity\nContent-Type: application/problem+json\n{"type":"https://tools.ietf.org/html/rfc4918#section-11.2","title":"Слишком тяжело","status":422,"detail":"Можно до 100 кг, а пришло 250"}\n` | `INTENTIONALLY_WRONG_asp-ex-028\n` |
+| asp-ex-029 | REJECTED | failed-tests | `GET /trains\n200 OK\n[11,12,13]\n\nGET /trains?page=2\n200 OK\n[14,15,16]\n` | `INTENTIONALLY_WRONG_asp-ex-029\n` |
+| asp-ex-030 | REJECTED | failed-tests | `GET /parts?max=100\n200 OK\n[{"id":1,"name":"Болт","price":40},{"id":3,"name":"Гайка","price":40},{"id":4,"name":"Лампа","price":100}]\n` | `INTENTIONALLY_WRONG_asp-ex-030\n` |
+| asp-ex-031 | REJECTED | failed-tests | `GET /people/Кай/Волков\n200 OK\n{"name":"Кай Волков","first":"Кай","last":"Волков"}\n` | `INTENTIONALLY_WRONG_asp-ex-031\n` |
+| asp-ex-032 | REJECTED | failed-tests | `GET /v1/price/4\n200 OK\n{"price":45}\n\nGET /v2/price/4\n200 OK\n{"amount":4550,"currency":"RUB"}\n` | `INTENTIONALLY_WRONG_asp-ex-032\n` |
+| asp-ex-033 | REJECTED | failed-tests | `GET /pumps\n200 OK\n3 насоса\n\nGET /pumps/2\n200 OK\nНасос 2\n` | `INTENTIONALLY_WRONG_asp-ex-033\n` |
+| asp-ex-034 | REJECTED | failed-tests | `POST /visits\n200 OK\nВизит 1\n\nPOST /visits\n200 OK\nВизит 2\n` | `INTENTIONALLY_WRONG_asp-ex-034\n` |
+| asp-ex-035 | REJECTED | failed-tests | `GET /reports/1\n200 OK\nНасос гудит\n\nGET /reports/7\n404 Not Found\nContent-Type: application/problem+json; charset=utf-8\n{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.5","title":"Not Found","status":404,"traceId":"request-2"}\n` | `INTENTIONALLY_WRONG_asp-ex-035\n` |
+| asp-ex-036 | REJECTED | failed-tests | `POST /shifts\n200 OK\nВера: 8 ч\n\nPOST /shifts\n400 Bad Request\nContent-Type: application/problem+json; charset=utf-8\n{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.1","title":"One or more validation errors occurred.","status":400,"errors":{"Name":["Нужно имя"],"Hours":["От 1 до 12 часов"]},"traceId":"request-2"}\n` | `INTENTIONALLY_WRONG_asp-ex-036\n` |
+| asp-ex-037 | REJECTED | failed-tests | `GET /trains\n200 OK\nX-Served-By: North\nСевер, Юг\n` | `INTENTIONALLY_WRONG_asp-ex-037\n` |
+| asp-ex-038 | REJECTED | failed-tests | `GET /archive\n403 Forbidden\nContent-Type: application/problem+json; charset=utf-8\n{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.4","title":"Forbidden","status":403,"traceId":"request-1"}\n\nPOST /archive\n403 Forbidden\nContent-Type: application/problem+json; charset=utf-8\n{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.4","title":"Forbidden","status":403,"traceId":"request-2"}\n` | `INTENTIONALLY_WRONG_asp-ex-038\n` |
+| asp-ex-039 | REJECTED | failed-tests | `GET /archive\n401 Unauthorized\nWWW-Authenticate: Bearer\n\nGET /\n200 OK\nОткрыто\n` | `INTENTIONALLY_WRONG_asp-ex-039\n` |
+| asp-ex-040 | REJECTED | failed-tests | `POST /login?name=Мира\n200 OK\n{"tokenType":"Bearer","accessToken":"L01pY3Jvc29m…","expiresIn":3600,"refreshToken":"L01pY3Jvc29m…"}\n\nPOST /notes?text=проверить насос&author=Кай\n200 OK\nМира: проверить насос\n` | `INTENTIONALLY_WRONG_asp-ex-040\n` |
+| asp-ex-041 | REJECTED | failed-tests | `POST /login\n401 Unauthorized\n\nPOST /login\n401 Unauthorized\n` | `INTENTIONALLY_WRONG_asp-ex-041\n` |
+| asp-ex-042 | REJECTED | failed-tests | `POST /login?name=kai\n204 No Content\nSet-Cookie: .AspNetCore.Cookies=L01pY3Jvc29m…; path=/; samesite=lax; httponly\n\nPOST /logout\n204 No Content\nSet-Cookie: .AspNetCore.Cookies=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; samesite=lax; httponly\n\nGET /me\n401 Unauthorized\nLocation: http://localhost/Account/Login?ReturnUrl=%2Fme\n` | `INTENTIONALLY_WRONG_asp-ex-042\n` |
+| asp-ex-043 | REJECTED | failed-tests | `GET /read?token=e30.eyJzdWIiOiJ2ZXJhIn0.x\n200 OK\n{"sub":"vera"}\n` | `INTENTIONALLY_WRONG_asp-ex-043\n` |
+| asp-ex-044 | REJECTED | failed-tests | `GET /enter?pass=kai:900\n200 OK\nkai\n\nGET /enter?pass=kai:800\n401 Unauthorized\n` | `INTENTIONALLY_WRONG_asp-ex-044\n` |
+| asp-ex-045 | REJECTED | failed-tests | `POST /login?role=mechanic\n200 OK\n{"tokenType":"Bearer","accessToken":"L01pY3Jvc29m…","expiresIn":3600,"refreshToken":"L01pY3Jvc29m…"}\n\nGET /safe\n403 Forbidden\n` | `INTENTIONALLY_WRONG_asp-ex-045\n` |
+| asp-ex-046 | REJECTED | failed-tests | `POST /login?name=kai\n200 OK\n{"tokenType":"Bearer","accessToken":"L01pY3Jvc29m…","expiresIn":3600,"refreshToken":"L01pY3Jvc29m…"}\n\nGET /letters/1\n404 Not Found\n` | `INTENTIONALLY_WRONG_asp-ex-046\n` |
+| asp-ex-047 | REJECTED | failed-tests | `GET /menu\n200 OK\nAccess-Control-Allow-Origin: https://app.horizon.example\nЧай, какао\n` | `INTENTIONALLY_WRONG_asp-ex-047\n` |
+| asp-ex-048 | REJECTED | failed-tests | `OPTIONS /lamps/3\n204 No Content\nAccess-Control-Allow-Origin: https://horizon.example\nAccess-Control-Allow-Methods: PUT\n\nPUT /lamps/3\n200 OK\nAccess-Control-Allow-Origin: https://horizon.example\nЛампа 3 горит\n` | `INTENTIONALLY_WRONG_asp-ex-048\n` |
+| asp-ex-049 | REJECTED | failed-tests | `GET /routes/3\nсчитаю 3\n200 OK\nМаршрут 3: 36 минут\n\nGET /routes/3\n200 OK\nМаршрут 3: 36 минут\n` | `INTENTIONALLY_WRONG_asp-ex-049\n` |
+| asp-ex-050 | REJECTED | failed-tests | `GET /menu\n200 OK\ntea\n\nPOST /menu/cocoa\n204 No Content\n\nGET /menu\n200 OK\ntea, cocoa\n` | `INTENTIONALLY_WRONG_asp-ex-050\n` |
+| asp-ex-051 | REJECTED | failed-tests | `POST /login\n401 Unauthorized\n\nPOST /login\n401 Unauthorized\n\nPOST /login\n401 Unauthorized\n\nPOST /login\n429 Too Many Requests\n` | `INTENTIONALLY_WRONG_asp-ex-051\n` |
+| asp-ex-052 | REJECTED | failed-tests | `POST /lift\n200 OK\nЕду\n\nPOST /lift\n429 Too Many Requests\nRetry-After: 60\nЛифт понял, жди\n` | `INTENTIONALLY_WRONG_asp-ex-052\n` |
+| asp-ex-053 | REJECTED | failed-tests | `POST /prints/map\n202 Accepted\nLocation: /prints\n\nGET /prints\n200 OK\n["map напечатан"]\n` | `INTENTIONALLY_WRONG_asp-ex-053\n` |
+| asp-ex-054 | REJECTED | failed-tests | `POST /letters/bad\nwarn: Пропущено: bad\n202 Accepted\n\nPOST /letters/hello\ninfo: Отправлено: hello\n202 Accepted\n` | `INTENTIONALLY_WRONG_asp-ex-054\n` |
+| asp-ex-055 | REJECTED | failed-tests | `GET /weather\n200 OK\nПогоды нет, зато есть какао\n` | `INTENTIONALLY_WRONG_asp-ex-055\n` |
+| asp-ex-056 | REJECTED | failed-tests | `GET /way/port/north\n200 OK\nкарта для http://maps.example/routes/port/north\n` | `INTENTIONALLY_WRONG_asp-ex-056\n` |
+| asp-ex-901 | REJECTED | failed-tests | `GET /north\n200 OK\nСевер: путь 2\n\nGET /south\n200 OK\nЮг: путь 5\n` | `INTENTIONALLY_WRONG_asp-ex-901\n` |
+| asp-ex-902 | REJECTED | failed-tests | `GET /doors/5\n200 OK\nСлужебная дверь 5\n\nGET /doors/north\n200 OK\nЗал: north\n` | `INTENTIONALLY_WRONG_asp-ex-902\n` |
+| asp-ex-903 | REJECTED | failed-tests | `POST /messages/4\n200 OK\n[4] Маяк: туман\n` | `INTENTIONALLY_WRONG_asp-ex-903\n` |
+| asp-ex-904 | REJECTED | failed-tests | `POST /cards\n201 Created\nLocation: /cards/3\n{"id":3,"name":"Кай"}\n\nPOST /cards\n409 Conflict\n` | `INTENTIONALLY_WRONG_asp-ex-904\n` |
+| asp-ex-905 | REJECTED | failed-tests | `POST /menu\n201 Created\nLocation: /menu/soup\n{"name":"soup","price":45}\n\nGET /menu\n200 OK\n[{"name":"tea","price":30},{"name":"soup","price":45},{"name":"cocoa","price":60}]\n` | `INTENTIONALLY_WRONG_asp-ex-905\n` |
+| asp-ex-906 | REJECTED | failed-tests | `GET /depot\nвход\nвыход: 200\n200 OK\nПроходи\n\nGET /depot\nвход\nвыход: 401\n401 Unauthorized\n` | `INTENTIONALLY_WRONG_asp-ex-906\n` |
+| asp-ex-907 | REJECTED | failed-tests | `GET /weather\n200 OK\nСпутник: ясно\n` | `INTENTIONALLY_WRONG_asp-ex-907\n` |
+| asp-ex-908 | REJECTED | failed-tests | `GET /visit\n200 OK\nчайник 1, чашка 1 1, салфетки 1 2\n\nGET /visit\n200 OK\nчайник 1, чашка 2 2, салфетки 3 4\n` | `INTENTIONALLY_WRONG_asp-ex-908\n` |
+| asp-ex-909 | REJECTED | failed-tests | `GET /load/70\n200 OK\nДержим 70 из 80\n\nGET /load/95\n400 Bad Request\n"Перегрузка: 95 из 80"\n` | `INTENTIONALLY_WRONG_asp-ex-909\n` |
+| asp-ex-910 | REJECTED | failed-tests | `GET /ok\n200 OK\nok\n\nGET /busy\nfail: GET /busy: 503\n503 Service Unavailable\n` | `INTENTIONALLY_WRONG_asp-ex-910\n` |
+| asp-ex-911 | REJECTED | failed-tests | `GET /shelves/12\n200 OK\nПолка 12\n\nGET /shelves/13\n404 Not Found\n` | `INTENTIONALLY_WRONG_asp-ex-911\n` |
+| asp-ex-912 | REJECTED | failed-tests | `GET /public\n200 OK\n[{"name":"kai","deck":3},{"name":"iona","deck":1}]\n\nGET /service/iona\n200 OK\n{"name":"iona","phone":"555-02"}\n` | `INTENTIONALLY_WRONG_asp-ex-912\n` |
+| asp-ex-913 | REJECTED | failed-tests | `POST /requests\n400 Bad Request\nContent-Type: application/problem+json\n{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.1","title":"One or more validation errors occurred.","status":400,"errors":{"Count":["The field Count must be between 1 and 50."]},"traceId":"request-1"}\n\nPOST /requests\n200 OK\nВыдано: 2\n` | `INTENTIONALLY_WRONG_asp-ex-913\n` |
+| asp-ex-914 | REJECTED | failed-tests | `GET /tickets/9\n404 Not Found\nContent-Type: application/problem+json\n{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.5","title":"Не нашли","status":404,"traceId":"request-1"}\n\nGET /tickets/1\n200 OK\nОкно, вагон 3\n` | `INTENTIONALLY_WRONG_asp-ex-914\n` |
+| asp-ex-915 | REJECTED | failed-tests | `GET /books?search=суп\n200 OK\n{"items":["Большой суп","Суп за час"],"total":3}\n\nGET /books?search=суп&page=2\n200 OK\n{"items":["Суп на неделю"],"total":3}\n` | `INTENTIONALLY_WRONG_asp-ex-915\n` |
+| asp-ex-916 | REJECTED | failed-tests | `GET /v1/exit\n200 OK\nX-Sunset: 2027-06-01\nВыход\n\nGET /v2/exit\n200 OK\nК поездам\n` | `INTENTIONALLY_WRONG_asp-ex-916\n` |
+| asp-ex-917 | REJECTED | failed-tests | `POST /lights/hall/on\n204 No Content\n\nGET /lights/hall\n200 OK\nhall: горит\n` | `INTENTIONALLY_WRONG_asp-ex-917\n` |
+| asp-ex-918 | REJECTED | failed-tests | `POST /reports\n201 Created\nLocation: http://localhost/reports/5\n{"id":5,"text":"Срочно"}\n\nGET /reports/5\n200 OK\n{"id":5,"text":"Срочно"}\n` | `INTENTIONALLY_WRONG_asp-ex-918\n` |
+| asp-ex-919 | REJECTED | failed-tests | `GET /forecast/port\nстарт 1\nфиниш 1\n200 OK\nport: ясно\n` | `INTENTIONALLY_WRONG_asp-ex-919\n` |
+| asp-ex-920 | REJECTED | failed-tests | `GET /hello\n200 OK\nПривет\n\nGET /pipes\n401 Unauthorized\nWWW-Authenticate: Bearer\n` | `INTENTIONALLY_WRONG_asp-ex-920\n` |
+| asp-ex-921 | REJECTED | failed-tests | `POST /register\n204 No Content\n\nPOST /login\n204 No Content\n\nGET /leak\n200 OK\nОдни каракули\n` | `INTENTIONALLY_WRONG_asp-ex-921\n` |
+| asp-ex-922 | REJECTED | failed-tests | `GET /enter?pass=chief.o\n401 Unauthorized\n\nPOST /pass/vera\n200 OK\n{"pass":"vera.b_YpkmjIoviLAxtScH_Yx8zCo2B66Sp7f5zkRAhHjn4","signature":"b_YpkmjIoviLAxtScH_Yx8zCo2B66Sp7f5zkRAhHjn4"}\n\nGET /enter?pass=vera.b_YpkmjIoviLAxtScH_Yx8zCo2B66Sp7f5zkRAhHjn4\n200 OK\nПроходи, vera\n` | `INTENTIONALLY_WRONG_asp-ex-922\n` |
+| asp-ex-923 | REJECTED | failed-tests | `POST /login?name=kai&role=mechanic\n200 OK\n{"tokenType":"Bearer","accessToken":"L01pY3Jvc29m…","expiresIn":3600,"refreshToken":"L01pY3Jvc29m…"}\n\nDELETE /requests/1\n404 Not Found\n\nDELETE /requests/2\n204 No Content\n` | `INTENTIONALLY_WRONG_asp-ex-923\n` |
+| asp-ex-924 | REJECTED | failed-tests | `GET /weather\n200 OK\nAccess-Control-Allow-Origin: *\nясно\n\nDELETE /alarms/1\n204 No Content\n` | `INTENTIONALLY_WRONG_asp-ex-924\n` |
+| asp-ex-925 | REJECTED | failed-tests | `GET /board?lang=ru\n200 OK\nru: сварено 1\n\nGET /board?lang=ru\n200 OK\nru: сварено 1\n` | `INTENTIONALLY_WRONG_asp-ex-925\n` |
+| asp-ex-926 | REJECTED | failed-tests | `POST /lift\n200 OK\nЕду\n\nPOST /lift\n200 OK\nЕду\n\nPOST /lift\n429 Too Many Requests\n\nPOST /lift\n200 OK\nЕду\n` | `INTENTIONALLY_WRONG_asp-ex-926\n` |
+| asp-ex-927 | REJECTED | failed-tests | `POST /repairs/kettle\n202 Accepted\nLocation: /repairs/kettle\n\nGET /repairs/kettle\n200 OK\nготово\n` | `INTENTIONALLY_WRONG_asp-ex-927\n` |
+| asp-ex-928 | REJECTED | failed-tests | `GET /weather\nwarn: Попытка 1 не удалась\nwarn: Попытка 2 не удалась\n200 OK\nясно\n` | `INTENTIONALLY_WRONG_asp-ex-928\n` |
 
-Итог: **188/188** неверных вариантов отклонено.
+Итог: **592/592** неверных вариантов отклонено.
 
 Повторить: `npm run content:verify-wasm`.

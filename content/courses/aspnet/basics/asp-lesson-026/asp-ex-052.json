@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-052",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Подскажи, когда вернуться",
+  "purpose": "Отказ с подсказкой: приложение знает, сколько ждать.",
+  "statement": "При отказе добавь заголовок `Retry-After: 60` и текст `Лифт понял, жди`.",
+  "starterCode": "using Microsoft.AspNetCore.RateLimiting;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddRateLimiter(options =>\n{\n    options.RejectionStatusCode = 429;\n    options.AddFixedWindowLimiter(\"lift\", window =>\n    {\n        window.PermitLimit = 1;\n        window.Window = TimeSpan.FromMinutes(1);\n    });\n});\nvar app = builder.Build();\n\napp.UseRateLimiter();\napp.MapPost(\"/lift\", () => \"Еду\").RequireRateLimiting(\"lift\");\n\napp.Run();\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "POST /lift\nPOST /lift",
+      "expectedStdout": "POST /lift\n200 OK\nЕду\n\nPOST /lift\n429 Too Many Requests\nRetry-After: 60\nЛифт понял, жди\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "POST /lift\nPOST /lift\nPOST /lift",
+      "expectedStdout": "POST /lift\n200 OK\nЕду\n\nPOST /lift\n429 Too Many Requests\nRetry-After: 60\nЛифт понял, жди\n\nPOST /lift\n429 Too Many Requests\nRetry-After: 60\nЛифт понял, жди\n"
+    }
+  ],
+  "hints": [
+    "Для этого есть `options.OnRejected`.",
+    "Ответ лежит в `context.HttpContext.Response`.",
+    "`await context.HttpContext.Response.WriteAsync(\"Лифт понял, жди\", token);` после заголовка."
+  ],
+  "solution": "using Microsoft.AspNetCore.RateLimiting;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddRateLimiter(options =>\n{\n    options.RejectionStatusCode = 429;\n    options.AddFixedWindowLimiter(\"lift\", window =>\n    {\n        window.PermitLimit = 1;\n        window.Window = TimeSpan.FromMinutes(1);\n    });\n    options.OnRejected = async (context, token) =>\n    {\n        context.HttpContext.Response.Headers.RetryAfter = \"60\";\n        await context.HttpContext.Response.WriteAsync(\"Лифт понял, жди\", token);\n    };\n});\nvar app = builder.Build();\n\napp.UseRateLimiter();\napp.MapPost(\"/lift\", () => \"Еду\").RequireRateLimiting(\"lift\");\n\napp.Run();\n",
+  "explanation": "Код 429 уже стоит, осталось сказать, когда приходить снова.",
+  "difficulty": "medium"
+}

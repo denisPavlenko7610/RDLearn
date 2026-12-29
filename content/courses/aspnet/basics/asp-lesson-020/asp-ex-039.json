@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-039",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Закрытая комната",
+  "purpose": "Одно слово у адреса закрывает его от незнакомцев.",
+  "statement": "Закрой `/archive` входом: без токена должен быть 401. Адрес `/` оставь открытым.",
+  "starterCode": "using System.Security.Claims;\nusing Microsoft.AspNetCore.Authentication.BearerToken;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddAuthentication(BearerTokenDefaults.AuthenticationScheme).AddBearerToken();\nbuilder.Services.AddAuthorization();\nvar app = builder.Build();\n\napp.MapPost(\"/login\", (string name) => Results.SignIn(new ClaimsPrincipal(\n    new ClaimsIdentity([new Claim(ClaimTypes.Name, name)], BearerTokenDefaults.AuthenticationScheme))));\n\napp.MapGet(\"/\", () => \"Открыто\");\napp.MapGet(\"/archive\", () => \"Карты\");\n\napp.Run();\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /archive\nGET /",
+      "expectedStdout": "GET /archive\n401 Unauthorized\nWWW-Authenticate: Bearer\n\nGET /\n200 OK\nОткрыто\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "POST /login?name=Иона\nGET /archive\nAuthorization: Bearer {{accessToken}}\n\nGET /archive\nAuthorization: Bearer поддельный",
+      "expectedStdout": "POST /login?name=Иона\n200 OK\n{\"tokenType\":\"Bearer\",\"accessToken\":\"L01pY3Jvc29m…\",\"expiresIn\":3600,\"refreshToken\":\"L01pY3Jvc29m…\"}\n\nGET /archive\n200 OK\nКарты\n\nGET /archive\n401 Unauthorized\nWWW-Authenticate: Bearer\n"
+    }
+  ],
+  "hints": [
+    "Правило ставят у самого адреса, после `MapGet(...)`.",
+    "Метод называется `RequireAuthorization()`.",
+    "`app.MapGet(\"/archive\", () => \"Карты\").RequireAuthorization();`"
+  ],
+  "solution": "using System.Security.Claims;\nusing Microsoft.AspNetCore.Authentication.BearerToken;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddAuthentication(BearerTokenDefaults.AuthenticationScheme).AddBearerToken();\nbuilder.Services.AddAuthorization();\nvar app = builder.Build();\n\napp.MapPost(\"/login\", (string name) => Results.SignIn(new ClaimsPrincipal(\n    new ClaimsIdentity([new Claim(ClaimTypes.Name, name)], BearerTokenDefaults.AuthenticationScheme))));\n\napp.MapGet(\"/\", () => \"Открыто\");\napp.MapGet(\"/archive\", () => \"Карты\").RequireAuthorization();\n\napp.Run();\n",
+  "explanation": "Вход и токены уже были настроены, не хватало только замка на двери.",
+  "difficulty": "easy"
+}

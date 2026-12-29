@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-921",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Тетрадь с каракулями",
+  "purpose": "Регистрация и вход без единого открытого пароля в памяти.",
+  "request": {
+    "programId": "scribble-book",
+    "speaker": "iona",
+    "mood": "worried",
+    "text": "Тетрадь опять могут стащить. Пусть в ней будут каракули, а не пароли. Но шкафчик по паролю пусть открывается.",
+    "after": {
+      "mood": "laugh",
+      "text": "Смотрю в тетрадь и сама ничего не понимаю. Значит, работает."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Кто-то вошёл не туда. Сверяй через VerifyHashedPassword и не забудь про незнакомое имя."
+    }
+  },
+  "statement": "Допиши оба адреса. `/register` сохраняет хеш пароля (занятое имя: 409, иначе 204). `/login` сверяет пароль с хешем: 204 или 401. Для незнакомого имени тоже 401.",
+  "starterCode": "using Microsoft.AspNetCore.Identity;\nusing Microsoft.Extensions.Options;\n\nPasswordHasher<string> hasher = new(Options.Create(new PasswordHasherOptions { IterationCount = 100 }));\nDictionary<string, string> users = [];\n\nvar app = WebApplication.CreateBuilder(args).Build();\n\napp.MapPost(\"/register\", (Login login) =>\n{\n    users[login.Name] = login.Password;\n    return Results.NoContent();\n});\n\napp.MapPost(\"/login\", (Login login) =>\n{\n    return Results.Unauthorized();\n});\n\napp.MapGet(\"/leak\", () => users.Values.Any(value => value.Contains(\"lens\")) ? \"Пароль виден!\" : \"Одни каракули\");\n\napp.Run();\n\nrecord Login(string Name, string Password);\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "POST /register\n{\"name\": \"iona\", \"password\": \"lens\"}\n\nPOST /login\n{\"name\": \"iona\", \"password\": \"lens\"}\n\nGET /leak",
+      "expectedStdout": "POST /register\n204 No Content\n\nPOST /login\n204 No Content\n\nGET /leak\n200 OK\nОдни каракули\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "POST /register\n{\"name\": \"iona\", \"password\": \"lens\"}\n\nPOST /register\n{\"name\": \"iona\", \"password\": \"other\"}\n\nPOST /login\n{\"name\": \"iona\", \"password\": \"other\"}\n\nPOST /login\n{\"name\": \"ghost\", \"password\": \"lens\"}",
+      "expectedStdout": "POST /register\n204 No Content\n\nPOST /register\n409 Conflict\n\nPOST /login\n401 Unauthorized\n\nPOST /login\n401 Unauthorized\n"
+    }
+  ],
+  "hints": [
+    "Сохранить: `users[login.Name] = hasher.HashPassword(login.Name, login.Password)`.",
+    "Сверить: `hasher.VerifyHashedPassword(login.Name, saved, login.Password)`.",
+    "Результат сравнивают с `PasswordVerificationResult.Failed`."
+  ],
+  "solution": "using Microsoft.AspNetCore.Identity;\nusing Microsoft.Extensions.Options;\n\nPasswordHasher<string> hasher = new(Options.Create(new PasswordHasherOptions { IterationCount = 100 }));\nDictionary<string, string> users = [];\n\nvar app = WebApplication.CreateBuilder(args).Build();\n\napp.MapPost(\"/register\", (Login login) =>\n{\n    return users.TryAdd(login.Name, hasher.HashPassword(login.Name, login.Password))\n        ? Results.NoContent()\n        : Results.Conflict();\n});\n\napp.MapPost(\"/login\", (Login login) =>\n{\n    return users.TryGetValue(login.Name, out string? saved) &&\n        hasher.VerifyHashedPassword(login.Name, saved, login.Password) != PasswordVerificationResult.Failed\n            ? Results.NoContent()\n            : Results.Unauthorized();\n});\n\napp.MapGet(\"/leak\", () => users.Values.Any(value => value.Contains(\"lens\")) ? \"Пароль виден!\" : \"Одни каракули\");\n\napp.Run();\n\nrecord Login(string Name, string Password);\n",
+  "explanation": "В словаре лежат только каракули, и украсть из него нечего.",
+  "difficulty": "hard"
+}

@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-048",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Список из настроек",
+  "purpose": "Адреса страниц разные на компьютере и на сервере, поэтому живут в настройках.",
+  "statement": "Прочитай разрешённый адрес из настройки `Site:Origin` и разреши ему любые методы. Сейчас адрес зашит в код и устарел.",
+  "starterCode": "var builder = WebApplication.CreateBuilder(args);\nbuilder.Configuration[\"Site:Origin\"] = \"https://horizon.example\";\nbuilder.Services.AddCors(options => options.AddDefaultPolicy(policy =>\n    policy.WithOrigins(\"https://old.example\")));\nvar app = builder.Build();\n\napp.UseCors();\napp.MapPut(\"/lamps/{id:int}\", (int id) => $\"Лампа {id} горит\");\n\napp.Run();\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "OPTIONS /lamps/3\nOrigin: https://horizon.example\nAccess-Control-Request-Method: PUT\n\nPUT /lamps/3\nOrigin: https://horizon.example",
+      "expectedStdout": "OPTIONS /lamps/3\n204 No Content\nAccess-Control-Allow-Origin: https://horizon.example\nAccess-Control-Allow-Methods: PUT\n\nPUT /lamps/3\n200 OK\nAccess-Control-Allow-Origin: https://horizon.example\nЛампа 3 горит\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "builder.Configuration[\"Site:Origin\"] = \"https://horizon.example\";",
+          "to": "builder.Configuration[\"Site:Origin\"] = \"https://test.example\";"
+        }
+      ],
+      "requests": "PUT /lamps/3\nOrigin: https://test.example\n\nPUT /lamps/3\nOrigin: https://horizon.example",
+      "expectedStdout": "PUT /lamps/3\n200 OK\nAccess-Control-Allow-Origin: https://test.example\nЛампа 3 горит\n\nPUT /lamps/3\n200 OK\nЛампа 3 горит\n"
+    }
+  ],
+  "hints": [
+    "Значение: `builder.Configuration[\"Site:Origin\"]!`.",
+    "Методы открывает `AllowAnyMethod()`.",
+    "`policy.WithOrigins(builder.Configuration[\"Site:Origin\"]!).AllowAnyMethod()`"
+  ],
+  "solution": "var builder = WebApplication.CreateBuilder(args);\nbuilder.Configuration[\"Site:Origin\"] = \"https://horizon.example\";\nbuilder.Services.AddCors(options => options.AddDefaultPolicy(policy =>\n    policy.WithOrigins(builder.Configuration[\"Site:Origin\"]!).AllowAnyMethod()));\nvar app = builder.Build();\n\napp.UseCors();\napp.MapPut(\"/lamps/{id:int}\", (int id) => $\"Лампа {id} горит\");\n\napp.Run();\n",
+  "explanation": "Разведчик `OPTIONS` получил и адрес, и метод, значит настоящий запрос пойдёт.",
+  "difficulty": "medium"
+}

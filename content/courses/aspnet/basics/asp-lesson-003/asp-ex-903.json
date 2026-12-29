@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-903",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Радиограмма",
+  "purpose": "Заголовок, адрес и тело в одном запросе: так устроены настоящие API.",
+  "request": {
+    "programId": "radio-letter",
+    "speaker": "zoya",
+    "mood": "neutral",
+    "text": "Канал, позывной и текст. Три вещи, а путают все три. Пусть сервер собирает радиограмму сам, а я буду просто слушать.",
+    "after": {
+      "mood": "happy",
+      "text": "«[4] Маяк: туман». Коротко, ясно, без единого тигра."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "В журнале что-то не то. Проверь, откуда берёшь позывной: он в заголовке, а не в тексте."
+    }
+  },
+  "statement": "`POST /messages/{channel}` принимает канал из адреса, заголовок `X-Call-Sign` и тело с полем `text`. Ответ: `[4] Маяк: туман`, где 4 это канал, а Маяк это заголовок.",
+  "starterCode": "using Microsoft.AspNetCore.Mvc;\n\nvar app = WebApplication.CreateBuilder(args).Build();\n\napp.MapPost(\"/messages/{channel}\", (int channel, Message message) => message.Text);\n\napp.Run();\n\nrecord Message(string Text);\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "POST /messages/4\nX-Call-Sign: Маяк\n{\"text\": \"туман\"}",
+      "expectedStdout": "POST /messages/4\n200 OK\n[4] Маяк: туман\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "POST /messages/9\nX-Call-Sign: Порт\n{\"text\": \"лёд сошёл\"}\n\nPOST /messages/9\n{\"text\": \"кто это\"}",
+      "expectedStdout": "POST /messages/9\n200 OK\n[9] Порт: лёд сошёл\n\nPOST /messages/9\n400 Bad Request\n"
+    }
+  ],
+  "hints": [
+    "Заголовок просят атрибутом `[FromHeader(Name = \"X-Call-Sign\")]`.",
+    "Атрибут живёт в `Microsoft.AspNetCore.Mvc`, строка `using` уже есть.",
+    "`(int channel, [FromHeader(Name = \"X-Call-Sign\")] string sign, Message message) => $\"[{channel}] {sign}: {message.Text}\"`"
+  ],
+  "solution": "using Microsoft.AspNetCore.Mvc;\n\nvar app = WebApplication.CreateBuilder(args).Build();\n\napp.MapPost(\"/messages/{channel}\", (int channel, [FromHeader(Name = \"X-Call-Sign\")] string sign, Message message) =>\n    $\"[{channel}] {sign}: {message.Text}\");\n\napp.Run();\n\nrecord Message(string Text);\n",
+  "explanation": "Каждое значение пришло из своего места, а собирать их руками не пришлось.",
+  "difficulty": "medium"
+}

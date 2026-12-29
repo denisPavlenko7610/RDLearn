@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-004",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Вагон в поезде",
+  "purpose": "Два параметра в одном адресе описывают вложенность: поезд, а в нём вагон.",
+  "statement": "Адрес `/trains/{train}/cars/{car}` отвечает `Поезд 7, вагон 3`. Оба значения целые, а вагон не меньше 1: для вагона 0 должно быть 404.",
+  "starterCode": "var app = WebApplication.CreateBuilder(args).Build();\n\napp.MapGet(\"/trains/{train}/cars/{car}\", (int train, int car) => $\"Вагон {car}\");\n\napp.Run();\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /trains/7/cars/3\nGET /trains/7/cars/0",
+      "expectedStdout": "GET /trains/7/cars/3\n200 OK\nПоезд 7, вагон 3\n\nGET /trains/7/cars/0\n404 Not Found\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "GET /trains/12/cars/1\nGET /trains/abc/cars/1",
+      "expectedStdout": "GET /trains/12/cars/1\n200 OK\nПоезд 12, вагон 1\n\nGET /trains/abc/cars/1\n404 Not Found\n"
+    }
+  ],
+  "hints": [
+    "Ограничения пишут через двоеточие прямо в скобках.",
+    "Для вагона нужно два: `int` и `min(1)`.",
+    "`\"/trains/{train:int}/cars/{car:int:min(1)}\"`"
+  ],
+  "solution": "var app = WebApplication.CreateBuilder(args).Build();\n\napp.MapGet(\"/trains/{train:int}/cars/{car:int:min(1)}\", (int train, int car) => $\"Поезд {train}, вагон {car}\");\n\napp.Run();\n",
+  "explanation": "Вагон 0 не подошёл под ограничение, маршрут не сработал, а другого нет. Отсюда 404.",
+  "difficulty": "medium"
+}

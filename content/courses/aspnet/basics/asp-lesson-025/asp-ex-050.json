@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-050",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Вчерашнее меню",
+  "purpose": "Кэш выбрасывают в тот момент, когда данные изменились.",
+  "statement": "После `POST /menu/{dish}` список на `GET /menu` остаётся старым. Поправь: при добавлении блюда удаляй запись `menu` из кэша.",
+  "starterCode": "using Microsoft.Extensions.Caching.Memory;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddMemoryCache();\nvar app = builder.Build();\n\nList<string> dishes = [\"tea\"];\n\napp.MapGet(\"/menu\", (IMemoryCache cache) => cache.GetOrCreate(\"menu\", _ => string.Join(\", \", dishes)));\n\napp.MapPost(\"/menu/{dish}\", (string dish) =>\n{\n    dishes.Add(dish);\n    return Results.NoContent();\n});\n\napp.Run();\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /menu\nPOST /menu/cocoa\nGET /menu",
+      "expectedStdout": "GET /menu\n200 OK\ntea\n\nPOST /menu/cocoa\n204 No Content\n\nGET /menu\n200 OK\ntea, cocoa\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "POST /menu/soup\nGET /menu\nPOST /menu/pie\nGET /menu",
+      "expectedStdout": "POST /menu/soup\n204 No Content\n\nGET /menu\n200 OK\ntea, soup\n\nPOST /menu/pie\n204 No Content\n\nGET /menu\n200 OK\ntea, soup, pie\n"
+    }
+  ],
+  "hints": [
+    "Запись удаляет `cache.Remove(ключ)`.",
+    "Кэш нужен и в `POST`: добавь параметр `IMemoryCache cache`.",
+    "Сначала добавь блюдо, потом удали запись."
+  ],
+  "solution": "using Microsoft.Extensions.Caching.Memory;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddMemoryCache();\nvar app = builder.Build();\n\nList<string> dishes = [\"tea\"];\n\napp.MapGet(\"/menu\", (IMemoryCache cache) => cache.GetOrCreate(\"menu\", _ => string.Join(\", \", dishes)));\n\napp.MapPost(\"/menu/{dish}\", (string dish, IMemoryCache cache) =>\n{\n    dishes.Add(dish);\n    cache.Remove(\"menu\");\n    return Results.NoContent();\n});\n\napp.Run();\n",
+  "explanation": "Следующий `GET` нашёл пустое место и собрал свежий список.",
+  "difficulty": "medium"
+}

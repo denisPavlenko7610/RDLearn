@@ -12,7 +12,7 @@ export interface LanguageInfo {
     /** What really runs the code. */
     runtime: string;
     /** Highlighting in the editor when it differs from the language itself. */
-    highlighting?: 'lua';
+    highlighting?: 'lua' | 'csharp';
     /** The call that reads a line of input; without it the playground has no input field. */
     readsInputWith?: string;
 }
@@ -25,6 +25,14 @@ const languages = {
         version: 'C# 15 · .NET 10',
         runtime: '.NET 10 · Roslyn · WASM',
         readsInputWith: 'Console.ReadLine()',
+    },
+    aspnet: {
+        name: 'ASP.NET Core',
+        icon: 'NET',
+        fileName: 'Program.cs',
+        version: 'ASP.NET Core 10 · C# 15',
+        runtime: 'ASP.NET Core 10 · Roslyn · WASM',
+        highlighting: 'csharp',
     },
     python: {
         name: 'Python',

@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-009",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Цена на доске",
+  "purpose": "PUT заменяет вещь целиком и не создаёт новую по ошибке.",
+  "statement": "Допиши `PUT /menu/{id}`: принимает `{\"name\": ..., \"price\": ...}`, меняет блюдо и отвечает 204. Если номера нет, ответ 404.",
+  "starterCode": "var app = WebApplication.CreateBuilder(args).Build();\n\nDictionary<int, Dish> menu = new() { [1] = new(\"Чай\", 30), [2] = new(\"Какао\", 60) };\n\napp.MapGet(\"/menu/{id}\", (int id) => menu.TryGetValue(id, out Dish? dish) ? Results.Ok(dish) : Results.NotFound());\n\napp.MapPut(\"/menu/{id}\", (int id, Dish input) =>\n{\n    return Results.NotFound();\n});\n\napp.Run();\n\nrecord Dish(string Name, int Price);\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "PUT /menu/2\n{\"name\": \"Какао\", \"price\": 65}\n\nGET /menu/2",
+      "expectedStdout": "PUT /menu/2\n204 No Content\n\nGET /menu/2\n200 OK\n{\"name\":\"Какао\",\"price\":65}\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "PUT /menu/9\n{\"name\": \"Суп\", \"price\": 90}\n\nGET /menu/9",
+      "expectedStdout": "PUT /menu/9\n404 Not Found\n\nGET /menu/9\n404 Not Found\n"
+    }
+  ],
+  "hints": [
+    "Сначала проверь `menu.ContainsKey(id)`.",
+    "Присваивание `menu[id] = ...` заменит запись.",
+    "`menu[id] = input; return Results.NoContent();`"
+  ],
+  "solution": "var app = WebApplication.CreateBuilder(args).Build();\n\nDictionary<int, Dish> menu = new() { [1] = new(\"Чай\", 30), [2] = new(\"Какао\", 60) };\n\napp.MapGet(\"/menu/{id}\", (int id) => menu.TryGetValue(id, out Dish? dish) ? Results.Ok(dish) : Results.NotFound());\n\napp.MapPut(\"/menu/{id}\", (int id, Dish input) =>\n{\n    if (!menu.ContainsKey(id)) return Results.NotFound();\n    menu[id] = input;\n    return Results.NoContent();\n});\n\napp.Run();\n\nrecord Dish(string Name, int Price);\n",
+  "explanation": "Без проверки присваивание молча создало бы блюдо 9, и меню пополнилось бы опечаткой.",
+  "difficulty": "medium"
+}

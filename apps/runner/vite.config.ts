@@ -2,7 +2,7 @@ import {readFileSync} from 'node:fs';
 import {dirname, resolve} from 'node:path';
 import {createRequire} from 'node:module';
 import {defineConfig, loadEnv, type Plugin} from 'vite';
-import {dotnetAssets, dotnetBase} from './dotnet-assets.ts';
+import {dotnetAssets, dotnetBase, dotnetEditions} from './dotnet-assets.ts';
 import {readTypeScriptLib, typeScriptLibName} from './typescript-lib.ts';
 import {
     cspOrigin,
@@ -78,7 +78,8 @@ function livePagePreview(headers: Record<string, string>): Plugin {
 
 export default defineConfig(({mode}) => {
     const appOrigin = cspOrigin(loadEnv(mode, process.cwd()).VITE_APP_ORIGIN, 'VITE_APP_ORIGIN');
-    const dotnet = dotnetBase();
+    const dotnet = dotnetBase('dotnet');
+    const dotnetWeb = dotnetBase('dotnet-web');
     const headers = runnerSecurityHeaders(appOrigin);
     const livePage = livePageSecurityHeaders(appOrigin);
     // The live page has no origin of its own, so its scripts are requests from a stranger.
@@ -86,17 +87,19 @@ export default defineConfig(({mode}) => {
 
     return {
         plugins: [
-            dotnetAssets(dotnet),
+            dotnetAssets(dotnet, dotnetEditions.dotnet),
+            dotnetAssets(dotnetWeb, dotnetEditions['dotnet-web']),
             pyodideAssets(),
             livePagePreview(livePage),
             typeScriptLib(),
-            pagesHeaders(headers, ['/assets/*', '/dotnet/*', '/pyodide/*'], {
+            pagesHeaders(headers, ['/assets/*', '/dotnet/*', '/dotnet-web/*', '/pyodide/*'], {
                 [`${livePagePath}*`]: livePage,
                 '/assets/*': openAssets,
             }),
         ],
         define: {
             __DOTNET_URL__: JSON.stringify(`/${dotnet}/`),
+            __DOTNET_WEB_URL__: JSON.stringify(`/${dotnetWeb}/`),
             __PYODIDE_URL__: JSON.stringify(`/${pyodideBase()}/`),
             __VUE_OPTIONS_API__: true,
             __VUE_PROD_DEVTOOLS__: false,

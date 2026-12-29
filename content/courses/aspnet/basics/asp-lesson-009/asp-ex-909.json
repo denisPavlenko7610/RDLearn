@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-909",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Табличка у генератора",
+  "purpose": "Предел из настроек решает, держать нагрузку или сбрасывать.",
+  "request": {
+    "programId": "limit-plate",
+    "speaker": "kai",
+    "mood": "thinking",
+    "text": "Предел опять переписали на корпусе маркером. Читай его с таблички, то есть из настроек. Маркер я спрятал к мелу.",
+    "after": {
+      "mood": "happy",
+      "text": "Семьдесят держим. Девяносто пять сбрасываем. Корпус чистый."
+    },
+    "again": {
+      "mood": "worried",
+      "text": "Считает по старому пределу. Проверь, что число берётся из настроек, а не из кода."
+    }
+  },
+  "statement": "`GET /load/{value}` сравнивает нагрузку с пределом `Generator:Limit`. Не больше предела: `Держим 70 из 80`. Больше: статус 400 и текст `Перегрузка: 95 из 80`.",
+  "starterCode": "var builder = WebApplication.CreateBuilder(args);\nbuilder.Configuration[\"Generator:Limit\"] = \"80\";\nvar app = builder.Build();\n\napp.MapGet(\"/load/{value:int}\", (int value) => $\"Держим {value} из 80\");\n\napp.Run();\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /load/70\nGET /load/95",
+      "expectedStdout": "GET /load/70\n200 OK\nДержим 70 из 80\n\nGET /load/95\n400 Bad Request\n\"Перегрузка: 95 из 80\"\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "builder.Configuration[\"Generator:Limit\"] = \"80\";",
+          "to": "builder.Configuration[\"Generator:Limit\"] = \"60\";"
+        }
+      ],
+      "requests": "GET /load/70\nGET /load/60",
+      "expectedStdout": "GET /load/70\n400 Bad Request\n\"Перегрузка: 70 из 60\"\n\nGET /load/60\n200 OK\nДержим 60 из 60\n"
+    }
+  ],
+  "hints": [
+    "Предел читай через `config.GetValue<int>(\"Generator:Limit\")`.",
+    "Хороший ответ это `Results.Text(...)`, плохой `Results.BadRequest(...)`.",
+    "Обе ветки должны вернуть `Results`, тогда тип функции один."
+  ],
+  "solution": "var builder = WebApplication.CreateBuilder(args);\nbuilder.Configuration[\"Generator:Limit\"] = \"80\";\nvar app = builder.Build();\n\napp.MapGet(\"/load/{value:int}\", (int value, IConfiguration config) =>\n{\n    int limit = config.GetValue<int>(\"Generator:Limit\");\n    return value <= limit\n        ? Results.Text($\"Держим {value} из {limit}\")\n        : Results.BadRequest($\"Перегрузка: {value} из {limit}\");\n});\n\napp.Run();\n",
+  "explanation": "Сменили табличку, и та же нагрузка стала перегрузкой.",
+  "difficulty": "medium"
+}

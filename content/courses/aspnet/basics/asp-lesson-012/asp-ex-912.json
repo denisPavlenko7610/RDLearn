@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-912",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Список у входа",
+  "purpose": "Один внутренний класс, два разных вида: для всех и для службы.",
+  "request": {
+    "programId": "door-list",
+    "speaker": "aravind",
+    "mood": "worried",
+    "text": "На двери висит список с телефонами. Мне уже звонили продать зонт. На дверь только имя и палуба, телефон для службы.",
+    "after": {
+      "mood": "happy",
+      "text": "Зонт больше не продают. Хотя вчера был дождь, и я задумался."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "На двери всё ещё лишнее. Проверь, какие поля названы в публичном типе."
+    }
+  },
+  "statement": "Сделай два адреса. `GET /public` отдаёт у каждого жителя только `name` и `deck`. `GET /service/{name}` отдаёт `name` и `phone` одного жителя или 404.",
+  "starterCode": "var app = WebApplication.CreateBuilder(args).Build();\n\nResident[] residents = [new(\"kai\", 3, \"555-01\"), new(\"iona\", 1, \"555-02\")];\n\napp.MapGet(\"/public\", () => residents);\n\napp.Run();\n\nrecord Resident(string Name, int Deck, string Phone);\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /public\nGET /service/iona",
+      "expectedStdout": "GET /public\n200 OK\n[{\"name\":\"kai\",\"deck\":3},{\"name\":\"iona\",\"deck\":1}]\n\nGET /service/iona\n200 OK\n{\"name\":\"iona\",\"phone\":\"555-02\"}\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "GET /service/kai\nGET /service/umbrella",
+      "expectedStdout": "GET /service/kai\n200 OK\n{\"name\":\"kai\",\"phone\":\"555-01\"}\n\nGET /service/umbrella\n404 Not Found\n"
+    }
+  ],
+  "hints": [
+    "Нужны два маленьких типа: `PublicDto` и `ServiceDto`.",
+    "Найти жителя: `residents.FirstOrDefault(r => r.Name == name)`.",
+    "`is { } found ? Results.Ok(new ServiceDto(found.Name, found.Phone)) : Results.NotFound()`"
+  ],
+  "solution": "var app = WebApplication.CreateBuilder(args).Build();\n\nResident[] residents = [new(\"kai\", 3, \"555-01\"), new(\"iona\", 1, \"555-02\")];\n\napp.MapGet(\"/public\", () => residents.Select(r => new PublicDto(r.Name, r.Deck)));\napp.MapGet(\"/service/{name}\", (string name) =>\n    residents.FirstOrDefault(r => r.Name == name) is { } found\n        ? Results.Ok(new ServiceDto(found.Name, found.Phone))\n        : Results.NotFound());\n\napp.Run();\n\nrecord Resident(string Name, int Deck, string Phone);\nrecord PublicDto(string Name, int Deck);\nrecord ServiceDto(string Name, string Phone);\n",
+  "explanation": "Данные одни, а каждому показали своё.",
+  "difficulty": "medium"
+}

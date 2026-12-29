@@ -22,9 +22,9 @@ export function findExerciseProblems({ kind, language, terminal, tests, starterC
     return problems;
   }
 
-  tests.forEach(({ id, replace, setup }, index) => {
+  tests.forEach(({ id, replace, setup, requests }, index) => {
     if (index === 0 && (replace || setup)) problems.push(`test ${id}: the first test must run the code unchanged`);
-    if (index > 0 && !replace && !setup) problems.push(`test ${id}: needs "replace" (SQL: "replace" or "setup"), otherwise it repeats the first test`);
+    if (index > 0 && !replace && !setup && (!requests || requests === tests[0].requests)) problems.push(`test ${id}: needs "replace" (SQL: "replace" or "setup", ASP.NET Core: "replace" or other "requests"), otherwise it repeats the first test`);
     (replace ?? []).forEach(({ from, to }, position) => {
       if (from === to) problems.push(`test ${id}: "${from}" is replaced with itself`);
       for (const [name, code] of Object.entries({ starterCode, solution })) {

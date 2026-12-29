@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-040",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Имя из токена",
+  "purpose": "Кто пришёл, говорит токен, а не параметр, который можно подделать.",
+  "statement": "`POST /notes?text=...` записывает заметку от имени того, кто вошёл. Ответ: `Мира: проверить насос`. Имя бери из `ClaimsPrincipal`, адрес закрой входом.",
+  "starterCode": "using System.Security.Claims;\nusing Microsoft.AspNetCore.Authentication.BearerToken;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddAuthentication(BearerTokenDefaults.AuthenticationScheme).AddBearerToken();\nbuilder.Services.AddAuthorization();\nvar app = builder.Build();\n\napp.MapPost(\"/login\", (string name) => Results.SignIn(new ClaimsPrincipal(\n    new ClaimsIdentity([new Claim(ClaimTypes.Name, name)], BearerTokenDefaults.AuthenticationScheme))));\n\napp.MapPost(\"/notes\", (string text, string author) => $\"{author}: {text}\");\n\napp.Run();\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "POST /login?name=Мира\nPOST /notes?text=проверить насос&author=Кай\nAuthorization: Bearer {{accessToken}}",
+      "expectedStdout": "POST /login?name=Мира\n200 OK\n{\"tokenType\":\"Bearer\",\"accessToken\":\"L01pY3Jvc29m…\",\"expiresIn\":3600,\"refreshToken\":\"L01pY3Jvc29m…\"}\n\nPOST /notes?text=проверить насос&author=Кай\n200 OK\nМира: проверить насос\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "POST /notes?text=привет&author=Мира\n\nPOST /login?name=Сэм\nPOST /notes?text=купить какао&author=Мира\nAuthorization: Bearer {{accessToken}}",
+      "expectedStdout": "POST /notes?text=привет&author=Мира\n401 Unauthorized\nWWW-Authenticate: Bearer\n\nPOST /login?name=Сэм\n200 OK\n{\"tokenType\":\"Bearer\",\"accessToken\":\"L01pY3Jvc29m…\",\"expiresIn\":3600,\"refreshToken\":\"L01pY3Jvc29m…\"}\n\nPOST /notes?text=купить какао&author=Мира\n200 OK\nСэм: купить какао\n"
+    }
+  ],
+  "hints": [
+    "Попроси параметр `ClaimsPrincipal user`.",
+    "Имя лежит в `user.Identity?.Name`.",
+    "`app.MapPost(\"/notes\", (string text, ClaimsPrincipal user) => $\"{user.Identity?.Name}: {text}\").RequireAuthorization();`"
+  ],
+  "solution": "using System.Security.Claims;\nusing Microsoft.AspNetCore.Authentication.BearerToken;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddAuthentication(BearerTokenDefaults.AuthenticationScheme).AddBearerToken();\nbuilder.Services.AddAuthorization();\nvar app = builder.Build();\n\napp.MapPost(\"/login\", (string name) => Results.SignIn(new ClaimsPrincipal(\n    new ClaimsIdentity([new Claim(ClaimTypes.Name, name)], BearerTokenDefaults.AuthenticationScheme))));\n\napp.MapPost(\"/notes\", (string text, ClaimsPrincipal user) => $\"{user.Identity?.Name}: {text}\")\n    .RequireAuthorization();\n\napp.Run();\n",
+  "explanation": "Параметр `author` в адресе больше ничего не значит: автора знает сервер.",
+  "difficulty": "medium"
+}

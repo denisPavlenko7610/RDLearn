@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-013",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Записать службу",
+  "purpose": "Регистрация это одна строка, без неё сервер не знает, что выдать.",
+  "statement": "Класс `Clock` готов, адрес `/clock` его просит, но в книге служб записи нет. Зарегистрируй `Clock` как singleton.",
+  "starterCode": "var builder = WebApplication.CreateBuilder(args);\nvar app = builder.Build();\n\napp.MapGet(\"/clock\", (Clock clock) => clock.Now);\napp.MapGet(\"/late\", (Clock clock) => $\"Опаздываем: сейчас {clock.Now}\");\n\napp.Run();\n\nclass Clock\n{\n    public string Now => \"06:40\";\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /clock",
+      "expectedStdout": "GET /clock\n200 OK\n06:40\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "GET /late\nGET /clock",
+      "expectedStdout": "GET /late\n200 OK\nОпаздываем: сейчас 06:40\n\nGET /clock\n200 OK\n06:40\n"
+    }
+  ],
+  "hints": [
+    "Регистрируют до `builder.Build()`.",
+    "Интерфейса нет, поэтому хватит одного типа в скобках.",
+    "`builder.Services.AddSingleton<Clock>();`"
+  ],
+  "solution": "var builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddSingleton<Clock>();\nvar app = builder.Build();\n\napp.MapGet(\"/clock\", (Clock clock) => clock.Now);\napp.MapGet(\"/late\", (Clock clock) => $\"Опаздываем: сейчас {clock.Now}\");\n\napp.Run();\n\nclass Clock\n{\n    public string Now => \"06:40\";\n}\n",
+  "explanation": "Без записи ASP.NET Core решил бы, что `Clock` надо прочитать из тела запроса.",
+  "difficulty": "easy"
+}

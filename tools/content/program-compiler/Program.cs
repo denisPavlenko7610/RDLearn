@@ -7,12 +7,16 @@ JsonSerializerOptions json = new(JsonSerializerDefaults.Web);
 Input[] programs = JsonSerializer.Deserialize<Input[]>(File.ReadAllText(args[0]), json)!;
 string output = Path.GetFullPath(args[1]);
 
+string runtime = Path.GetDirectoryName(typeof(object).Assembly.Location)!;
+string web = Path.Combine(runtime, "..", "..", "Microsoft.AspNetCore.App", Path.GetFileName(runtime));
+string[] platform = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator);
 MetadataReference[] references =
 [
-	.. ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!)
-		.Split(Path.PathSeparator)
-		.Where(file => Path.GetDirectoryName(file) == Path.GetDirectoryName(typeof(object).Assembly.Location))
-		.Select(file => MetadataReference.CreateFromFile(file))
+	.. platform.Where(file => Path.GetDirectoryName(file) == runtime).Select(file => MetadataReference.CreateFromFile(file))
+];
+MetadataReference[] webReferences =
+[
+	.. references, .. platform.Where(file => Path.GetDirectoryName(file) == Path.GetFullPath(web)).Select(file => MetadataReference.CreateFromFile(file))
 ];
 CSharpParseOptions parseOptions = new(LanguageVersion.Latest);
 SyntaxTree languageTypes = CSharpSyntaxTree.ParseText(LanguageSupport.Source, parseOptions);
@@ -24,7 +28,7 @@ Parallel.For(0, programs.Length, index =>
 		CSharpCompilation compilation = CSharpCompilation.Create(
 			"Program",
 			[CSharpSyntaxTree.ParseText(program.Source, parseOptions), languageTypes],
-			references,
+			program.Web ? webReferences : references,
 			new CSharpCompilationOptions(
 				OutputKind.ConsoleApplication,
 				concurrentBuild: false,
@@ -40,15 +44,22 @@ Parallel.For(0, programs.Length, index =>
 		);
 		File.WriteAllText(
 			Path.Combine(directory, "Program.runtimeconfig.json"),
-			"""
-			{"runtimeOptions":{"tfm":"net10.0","framework":{"name":"Microsoft.NETCore.App","version":"10.0.0"},"configProperties":{"System.Globalization.Invariant":true}}}
-			"""
+			JsonSerializer.Serialize(new
+				{
+					runtimeOptions = new
+					{
+						tfm = "net10.0",
+						framework = new { name = program.Web ? "Microsoft.AspNetCore.App" : "Microsoft.NETCore.App", version = "10.0.0" },
+						configProperties = new Dictionary<string, bool> { ["System.Globalization.Invariant"] = true }
+					}
+				}
+			)
 		);
 	}
 );
 
 File.WriteAllText(args[2], JsonSerializer.Serialize(results, json));
 
-internal record Input(string Source, bool Nullable);
+internal record Input(string Source, bool Nullable, bool Web);
 
 internal record Output(bool Compiled, string[] Errors);

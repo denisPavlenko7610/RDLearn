@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-015",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Счётчик на всех",
+  "purpose": "Счётчик на всё приложение живёт дольше одного запроса.",
+  "statement": "Счётчик посетителей всё время показывает 1. Поправь регистрацию `Visitors`, чтобы он считал все запросы.",
+  "starterCode": "var builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddScoped<Visitors>();\nvar app = builder.Build();\n\napp.MapGet(\"/\", (Visitors visitors) => $\"Гость номер {visitors.Next()}\");\n\napp.Run();\n\nclass Visitors\n{\n    private int _count;\n    public int Next() => Interlocked.Increment(ref _count);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /\nGET /",
+      "expectedStdout": "GET /\n200 OK\nГость номер 1\n\nGET /\n200 OK\nГость номер 2\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "GET /\nGET /\nGET /\nGET /",
+      "expectedStdout": "GET /\n200 OK\nГость номер 1\n\nGET /\n200 OK\nГость номер 2\n\nGET /\n200 OK\nГость номер 3\n\nGET /\n200 OK\nГость номер 4\n"
+    }
+  ],
+  "hints": [
+    "Сейчас на каждый запрос создаётся новый объект.",
+    "Нужен срок «один на всё приложение».",
+    "`builder.Services.AddSingleton<Visitors>();`"
+  ],
+  "solution": "var builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddSingleton<Visitors>();\nvar app = builder.Build();\n\napp.MapGet(\"/\", (Visitors visitors) => $\"Гость номер {visitors.Next()}\");\n\napp.Run();\n\nclass Visitors\n{\n    private int _count;\n    public int Next() => Interlocked.Increment(ref _count);\n}\n",
+  "explanation": "Scoped начинал счёт заново у каждого гостя.",
+  "difficulty": "easy"
+}

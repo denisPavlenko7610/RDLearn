@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-056",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Клиент для карт",
+  "purpose": "Работа с чужой службой собрана в одном классе с готовым адресом.",
+  "statement": "Опиши класс `MapClient(HttpClient http)` с методом `GetRoute(from, to)`: он делает `GET routes/{from}/{to}` и возвращает строку. Зарегистрируй его через `AddHttpClient<MapClient>` с адресом `http://maps.example/` и заглушкой `FakeMaps`.",
+  "starterCode": "var builder = WebApplication.CreateBuilder(args);\nvar app = builder.Build();\n\napp.MapGet(\"/way/{from}/{to}\", (string from, string to) => \"Спроси у прохожих\");\n\napp.Run();\n\nclass FakeMaps : HttpMessageHandler\n{\n    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token) =>\n        Task.FromResult(new HttpResponseMessage { Content = new StringContent($\"карта для {request.RequestUri}\") });\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /way/port/north",
+      "expectedStdout": "GET /way/port/north\n200 OK\nкарта для http://maps.example/routes/port/north\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "GET /way/cafe/depot\nGET /way/depot/cafe",
+      "expectedStdout": "GET /way/cafe/depot\n200 OK\nкарта для http://maps.example/routes/cafe/depot\n\nGET /way/depot/cafe\n200 OK\nкарта для http://maps.example/routes/depot/cafe\n"
+    }
+  ],
+  "hints": [
+    "Регистрация: `AddHttpClient<MapClient>(client => client.BaseAddress = new Uri(\"http://maps.example/\"))`.",
+    "Следом `.ConfigurePrimaryHttpMessageHandler(() => new FakeMaps())`.",
+    "Метод: `public Task<string> GetRoute(string from, string to) => http.GetStringAsync($\"routes/{from}/{to}\");`"
+  ],
+  "solution": "var builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddHttpClient<MapClient>(client => client.BaseAddress = new Uri(\"http://maps.example/\"))\n    .ConfigurePrimaryHttpMessageHandler(() => new FakeMaps());\nvar app = builder.Build();\n\napp.MapGet(\"/way/{from}/{to}\", (string from, string to, MapClient maps) => maps.GetRoute(from, to));\n\napp.Run();\n\nclass MapClient(HttpClient http)\n{\n    public Task<string> GetRoute(string from, string to) => http.GetStringAsync($\"routes/{from}/{to}\");\n}\n\nclass FakeMaps : HttpMessageHandler\n{\n    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token) =>\n        Task.FromResult(new HttpResponseMessage { Content = new StringContent($\"карта для {request.RequestUri}\") });\n}\n",
+  "explanation": "Адрес службы записан один раз, а в методах только хвосты.",
+  "difficulty": "medium"
+}

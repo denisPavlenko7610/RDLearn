@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-020",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Уровень по давлению",
+  "purpose": "Уровень записи зависит от того, насколько всё плохо.",
+  "statement": "`POST /pressure/{value}`: до 6 включительно пиши Information `Давление 4`, выше 6 Warning `Давление растёт: 8`, выше 9 Error `Давление опасно: 11`. Ответ всегда `ok`.",
+  "starterCode": "var app = WebApplication.CreateBuilder(args).Build();\n\napp.MapPost(\"/pressure/{value:int}\", (int value, ILogger<Program> logger) =>\n{\n    logger.LogInformation(\"Давление {Value}\", value);\n    return \"ok\";\n});\n\napp.Run();\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "POST /pressure/4\nPOST /pressure/8",
+      "expectedStdout": "POST /pressure/4\ninfo: Давление 4\n200 OK\nok\n\nPOST /pressure/8\nwarn: Давление растёт: 8\n200 OK\nok\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "POST /pressure/11\nPOST /pressure/9\nPOST /pressure/6",
+      "expectedStdout": "POST /pressure/11\nfail: Давление опасно: 11\n200 OK\nok\n\nPOST /pressure/9\nwarn: Давление растёт: 9\n200 OK\nok\n\nPOST /pressure/6\ninfo: Давление 6\n200 OK\nok\n"
+    }
+  ],
+  "hints": [
+    "Проверяй от самого опасного к спокойному.",
+    "Методы: `LogError`, `LogWarning`, `LogInformation`.",
+    "`if (value > 9) logger.LogError(\"Давление опасно: {Value}\", value); else if (value > 6) ...`"
+  ],
+  "solution": "var app = WebApplication.CreateBuilder(args).Build();\n\napp.MapPost(\"/pressure/{value:int}\", (int value, ILogger<Program> logger) =>\n{\n    if (value > 9) logger.LogError(\"Давление опасно: {Value}\", value);\n    else if (value > 6) logger.LogWarning(\"Давление растёт: {Value}\", value);\n    else logger.LogInformation(\"Давление {Value}\", value);\n    return \"ok\";\n});\n\napp.Run();\n",
+  "explanation": "Начни с проверки «больше 6», и до Error дело не дошло бы никогда.",
+  "difficulty": "medium"
+}

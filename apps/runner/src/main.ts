@@ -1,4 +1,5 @@
 import './frame/style.css';
+import AspNetWorker from './workers/aspnet.worker?worker';
 import RuntimeWorker from './workers/runtime.worker?worker';
 import JavaScriptWorker from './workers/javascript.worker?worker';
 import LuaWorker from './workers/lua.worker?worker';
@@ -20,6 +21,7 @@ const startupTimeoutMs = 120_000;
 
 const workers: Record<RunnerLanguage, new () => Worker> = {
     csharp: RuntimeWorker,
+    aspnet: AspNetWorker,
     python: PythonWorker,
     lua: LuaWorker,
     luau: LuauWorker,

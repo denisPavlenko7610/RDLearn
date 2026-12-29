@@ -1,0 +1,26 @@
+/** An ```aspnet example holds a server and, after a line "---", the requests that are sent to it. */
+export function splitRequests(source: string): {code: string; requests: string} {
+    const [code, requests = ''] = source.split(/^---\r?\n/m);
+    return {code: code.trimEnd(), requests: requests.trimEnd()};
+}
+
+interface MarkdownNode {
+    type: string;
+    lang?: string | null;
+    meta?: string | null;
+    value?: string;
+    data?: {hProperties?: Record<string, string>};
+    children?: MarkdownNode[];
+}
+
+/** Takes the requests out of the code before it is highlighted as C#; the example reads them from `data-requests`. */
+export function remarkRequests() {
+    return (tree: MarkdownNode) => {
+        for (const node of tree.children ?? []) {
+            if (node.type !== 'code' || node.lang !== 'aspnet' || !node.value) continue;
+            const {code, requests} = splitRequests(node.value);
+            node.value = code;
+            if (requests) node.data = {...node.data, hProperties: {dataRequests: requests}};
+        }
+    };
+}

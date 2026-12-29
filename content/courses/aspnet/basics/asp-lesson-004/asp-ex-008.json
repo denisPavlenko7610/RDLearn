@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-008",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Вернуть книгу",
+  "purpose": "Одна операция, три честных ответа вместо одного «ок».",
+  "statement": "`DELETE /loans/{id}` снимает книгу с руки. Нет такой записи: 404. Книга просрочена (`true` в словаре): 409 с текстом `Сначала штраф`. Иначе удали запись и ответь 204.",
+  "starterCode": "var app = WebApplication.CreateBuilder(args).Build();\n\n// Номер книги и просрочена ли она\nDictionary<int, bool> loans = new() { [1] = false, [2] = true };\n\napp.MapDelete(\"/loans/{id}\", (int id) =>\n{\n    loans.Remove(id);\n    return Results.Ok();\n});\n\napp.Run();\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "DELETE /loans/1\nDELETE /loans/1",
+      "expectedStdout": "DELETE /loans/1\n204 No Content\n\nDELETE /loans/1\n404 Not Found\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "DELETE /loans/2\nDELETE /loans/7",
+      "expectedStdout": "DELETE /loans/2\n409 Conflict\n\"Сначала штраф\"\n\nDELETE /loans/7\n404 Not Found\n"
+    }
+  ],
+  "hints": [
+    "Сначала отсей случаи, когда делать ничего не надо.",
+    "Из словаря удаляет `loans.Remove(id)`.",
+    "Порядок: `NotFound`, потом `Conflict(\"Сначала штраф\")`, потом `Remove` и `NoContent`."
+  ],
+  "solution": "var app = WebApplication.CreateBuilder(args).Build();\n\n// Номер книги и просрочена ли она\nDictionary<int, bool> loans = new() { [1] = false, [2] = true };\n\napp.MapDelete(\"/loans/{id}\", (int id) =>\n{\n    if (!loans.TryGetValue(id, out bool late)) return Results.NotFound();\n    if (late) return Results.Conflict(\"Сначала штраф\");\n    loans.Remove(id);\n    return Results.NoContent();\n});\n\napp.Run();\n",
+  "explanation": "Повторный запрос на ту же книгу получил 404: записи больше нет.",
+  "difficulty": "medium"
+}

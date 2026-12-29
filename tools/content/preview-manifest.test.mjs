@@ -614,6 +614,7 @@ test("publishes every course of the author preview", () => {
         "react",
         "vue",
         "angular",
+        "aspnet-core",
         "sql-basics",
     ]);
     assert.deepEqual(ids(generateAssets()), ids(generateAssets({includeDrafts: true})));

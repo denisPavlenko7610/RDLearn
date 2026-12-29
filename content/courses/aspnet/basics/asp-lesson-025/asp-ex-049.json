@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-049",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Термос для расчёта",
+  "purpose": "Тяжёлый расчёт выполняется один раз, а не на каждый запрос.",
+  "statement": "Сейчас расчёт идёт при каждом запросе. Спрячь вызов `Calculate(id)` в кэш с ключом `route:{id}`.",
+  "starterCode": "using Microsoft.Extensions.Caching.Memory;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddMemoryCache();\nvar app = builder.Build();\n\napp.MapGet(\"/routes/{id:int}\", (int id) => Calculate(id));\n\napp.Run();\n\nstring Calculate(int id)\n{\n    Console.WriteLine($\"считаю {id}\");\n    return $\"Маршрут {id}: {id * 12} минут\";\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /routes/3\nGET /routes/3",
+      "expectedStdout": "GET /routes/3\nсчитаю 3\n200 OK\nМаршрут 3: 36 минут\n\nGET /routes/3\n200 OK\nМаршрут 3: 36 минут\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "GET /routes/3\nGET /routes/4\nGET /routes/3",
+      "expectedStdout": "GET /routes/3\nсчитаю 3\n200 OK\nМаршрут 3: 36 минут\n\nGET /routes/4\nсчитаю 4\n200 OK\nМаршрут 4: 48 минут\n\nGET /routes/3\n200 OK\nМаршрут 3: 36 минут\n"
+    }
+  ],
+  "hints": [
+    "Кэш просят параметром `IMemoryCache cache`.",
+    "`GetOrCreate` принимает ключ и функцию.",
+    "`cache.GetOrCreate($\"route:{id}\", _ => Calculate(id))`"
+  ],
+  "solution": "using Microsoft.Extensions.Caching.Memory;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddMemoryCache();\nvar app = builder.Build();\n\napp.MapGet(\"/routes/{id:int}\", (int id, IMemoryCache cache) =>\n    cache.GetOrCreate($\"route:{id}\", _ => Calculate(id)));\n\napp.Run();\n\nstring Calculate(int id)\n{\n    Console.WriteLine($\"считаю {id}\");\n    return $\"Маршрут {id}: {id * 12} минут\";\n}\n",
+  "explanation": "Второй раз «считаю» не напечаталось: ответ уже лежал готовым.",
+  "difficulty": "easy"
+}

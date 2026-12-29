@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-012",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Депо закрыто",
+  "purpose": "Шаг, который не зовёт next, закрывает сразу всё приложение.",
+  "statement": "Переменная `closed` говорит, закрыто ли депо. Когда закрыто, любой запрос получает статус 503 и текст `Закрыто на осмотр`. Когда открыто, всё работает как обычно.",
+  "starterCode": "var app = WebApplication.CreateBuilder(args).Build();\n\nbool closed = true;\n\napp.Use(async (context, next) =>\n{\n    await next(context);\n});\n\napp.MapGet(\"/trains\", () => \"Север, Юг\");\n\napp.Run();\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /trains",
+      "expectedStdout": "GET /trains\n503 Service Unavailable\nЗакрыто на осмотр\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "bool closed = true;",
+          "to": "bool closed = false;"
+        }
+      ],
+      "requests": "GET /trains\nGET /cars",
+      "expectedStdout": "GET /trains\n200 OK\nСевер, Юг\n\nGET /cars\n404 Not Found\n"
+    }
+  ],
+  "hints": [
+    "Проверка стоит до `next`.",
+    "Статус ставят через `context.Response.StatusCode`, текст пишут через `WriteAsync`.",
+    "После текста нужен `return`, иначе запрос пойдёт дальше."
+  ],
+  "solution": "var app = WebApplication.CreateBuilder(args).Build();\n\nbool closed = true;\n\napp.Use(async (context, next) =>\n{\n    if (closed)\n    {\n        context.Response.StatusCode = 503;\n        await context.Response.WriteAsync(\"Закрыто на осмотр\");\n        return;\n    }\n\n    await next(context);\n});\n\napp.MapGet(\"/trains\", () => \"Север, Юг\");\n\napp.Run();\n",
+  "explanation": "503 значит «сейчас не могу, зайди позже». Программы по нему понимают, что запрос можно повторить.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-001",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Который час",
+  "purpose": "Endpoint из одной строки уже полезен: его спрашивают табло и телефоны.",
+  "statement": "Добавь серверу адрес `/time`. На `GET /time` он отвечает строкой `06:40`.",
+  "starterCode": "var app = WebApplication.CreateBuilder(args).Build();\n\napp.MapGet(\"/\", () => \"Справочная слушает\");\n// Добавь адрес /time\n\napp.Run();\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /time",
+      "expectedStdout": "GET /time\n200 OK\n06:40\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "GET /\nGET /time\nGET /date",
+      "expectedStdout": "GET /\n200 OK\nСправочная слушает\n\nGET /time\n200 OK\n06:40\n\nGET /date\n404 Not Found\n"
+    }
+  ],
+  "hints": [
+    "Адрес с функцией связывает метод `MapGet`.",
+    "Функция без параметров выглядит так: `() => \"ответ\"`.",
+    "`app.MapGet(\"/time\", () => \"06:40\");`"
+  ],
+  "solution": "var app = WebApplication.CreateBuilder(args).Build();\n\napp.MapGet(\"/\", () => \"Справочная слушает\");\napp.MapGet(\"/time\", () => \"06:40\");\n\napp.Run();\n",
+  "explanation": "Сервер вернул строку как есть. Адрес, которого нет, он сам превратил в 404.",
+  "difficulty": "easy"
+}

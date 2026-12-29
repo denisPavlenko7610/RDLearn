@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-003",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Поезд по номеру",
+  "purpose": "Один маршрут вместо сорока почти одинаковых.",
+  "statement": "Сделай адрес `/trains/{id}`, который отвечает `Поезд 7`, где вместо 7 номер из адреса. Номер принимай как `int`.",
+  "starterCode": "var app = WebApplication.CreateBuilder(args).Build();\n\napp.MapGet(\"/trains/7\", () => \"Поезд 7\");\n\napp.Run();\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /trains/7\nGET /trains/12",
+      "expectedStdout": "GET /trains/7\n200 OK\nПоезд 7\n\nGET /trains/12\n200 OK\nПоезд 12\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "GET /trains/301\nGET /trains/x",
+      "expectedStdout": "GET /trains/301\n200 OK\nПоезд 301\n\nGET /trains/x\n400 Bad Request\n"
+    }
+  ],
+  "hints": [
+    "Меняющуюся часть адреса берут в фигурные скобки.",
+    "Функция получает `int id`.",
+    "`app.MapGet(\"/trains/{id}\", (int id) => $\"Поезд {id}\");`"
+  ],
+  "solution": "var app = WebApplication.CreateBuilder(args).Build();\n\napp.MapGet(\"/trains/{id}\", (int id) => $\"Поезд {id}\");\n\napp.Run();\n",
+  "explanation": "Имена в адресе и в функции совпали, поэтому значение дошло само.",
+  "difficulty": "easy"
+}

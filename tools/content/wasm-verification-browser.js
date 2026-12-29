@@ -1,5 +1,6 @@
-const {exercises: cases, examples} = await (await fetch('/wasm-verification-cases.json')).json();
-const workerUrl = new URLSearchParams(location.search).get('worker');
+const parameters = new URLSearchParams(location.search);
+const {exercises: cases, examples} = await (await fetch(parameters.get('cases'))).json();
+const workerUrl = parameters.get('worker');
 const status = document.querySelector('#status');
 const worker = new Worker(workerUrl, {type: 'module'});
 const results = [];
@@ -37,11 +38,11 @@ function runCheck(id, source, tests, variant, stdin = '') {
 }
 
 function runExercise(exercise, source, variant) {
-    const tests = exercise.tests.map(({id, expectedStdout, replace}) => ({name: id, expectedStdout, replace}));
+    const tests = exercise.tests.map(({id, expectedStdout, replace, requests}) => ({name: id, expectedStdout, replace, requests}));
     return runCheck(exercise.id, source, tests, variant);
 }
 
-try {
+async function verifyContent() {
     for (const exercise of cases) {
         const response = await runExercise(exercise, exercise.solution, 'reference');
         const test = response.tests?.find((candidate) => !candidate.passed) ?? response.tests?.[0];
@@ -69,8 +70,8 @@ try {
     }
     const expectedStatus = {run: 'success', broken: 'compile-error', crash: 'runtime-error', snippet: 'success'};
     const exampleResults = [];
-    for (const {name, mode, source, expected} of examples) {
-        const response = await runRequest(name, 'run', source, [], 'example');
+    for (const {name, mode, source, requests, expected} of examples) {
+        const response = await runRequest(name, 'run', source, [], 'example', requests);
         exampleResults.push({
             name,
             mode,
@@ -82,6 +83,10 @@ try {
         });
     }
     window.__rdlearnReport.examples = exampleResults;
+}
+
+/** What the runner promises besides the content. */
+async function verifyRunner() {
     const boundaryTests = [
         {name: 'int minimum', left: -2147483648, right: 0, expected: -2147483648},
         {name: 'int maximum', left: 2147483647, right: 0, expected: 2147483647},
@@ -370,6 +375,11 @@ try {
             && stderrCapResponse.stderr.length <= 4096
             && stderrCapResponse.stderr.endsWith('[output truncated]'),
     };
+}
+
+try {
+    await verifyContent();
+    if (!parameters.has('contentOnly')) await verifyRunner();
     window.__rdlearnReport.state = 'complete';
     status.textContent = `Complete: ${results.filter((result) => result.passed).length} / ${results.length}`;
 } catch (error) {

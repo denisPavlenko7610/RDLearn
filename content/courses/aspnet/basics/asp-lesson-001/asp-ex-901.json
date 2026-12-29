@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-901",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Ящик вместо Арсена",
+  "purpose": "Два адреса закрывают два самых частых вопроса диспетчеру.",
+  "request": {
+    "programId": "where-is-my-train",
+    "speaker": "arsen",
+    "mood": "worried",
+    "text": "Двести первый звонок. Сделай ящик, который сам скажет про Север и Юг. Я тогда хотя бы чай попью горячим.",
+    "after": {
+      "mood": "happy",
+      "text": "Молчит телефон. Непривычно. Я уже два раза проверил, включён ли он."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Ящик путает поезда. Загляни в адреса: север это /north, юг это /south."
+    }
+  },
+  "statement": "Сделай справочную: `GET /north` отвечает `Север: путь 2`, а `GET /south` отвечает `Юг: путь 5`.",
+  "starterCode": "var app = WebApplication.CreateBuilder(args).Build();\n\n\napp.Run();\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /north\nGET /south",
+      "expectedStdout": "GET /north\n200 OK\nСевер: путь 2\n\nGET /south\n200 OK\nЮг: путь 5\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "GET /south\nGET /west",
+      "expectedStdout": "GET /south\n200 OK\nЮг: путь 5\n\nGET /west\n404 Not Found\n"
+    }
+  ],
+  "hints": [
+    "Каждый адрес это отдельный вызов `MapGet`.",
+    "`app.MapGet(\"/north\", () => \"Север: путь 2\");`"
+  ],
+  "solution": "var app = WebApplication.CreateBuilder(args).Build();\n\napp.MapGet(\"/north\", () => \"Север: путь 2\");\napp.MapGet(\"/south\", () => \"Юг: путь 5\");\n\napp.Run();\n",
+  "explanation": "Адреса независимы: сервер выбирает функцию по пути запроса.",
+  "difficulty": "easy"
+}

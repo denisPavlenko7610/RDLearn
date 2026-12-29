@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-918",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Приёмное окно",
+  "purpose": "Создать с адресом новой записи и закрыть повтор конфликтом.",
+  "request": {
+    "programId": "report-window",
+    "speaker": "vera",
+    "mood": "neutral",
+    "text": "Рапорт принимай сразу с полкой. Два рапорта под одним номером не бери. Вчера было два номера пять, и оба «срочные».",
+    "after": {
+      "mood": "happy",
+      "text": "Номер пять один. Срочный, но теперь хотя бы один."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Два одинаковых номера прошли. Сначала спроси, есть ли такой, потом добавляй."
+    }
+  },
+  "statement": "Допиши `Add`: если рапорт с таким `Id` уже есть, верни `Conflict()`, иначе добавь его и ответь `CreatedAtAction` с адресом действия `Get`.",
+  "starterCode": "using Microsoft.AspNetCore.Mvc;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddControllers();\nvar app = builder.Build();\napp.MapControllers();\napp.Run();\n\npublic record Report(int Id, string Text);\n\n[ApiController, Route(\"reports\")]\npublic class ReportsController : ControllerBase\n{\n    private static readonly List<Report> _reports = [new(1, \"Насос гудит\")];\n\n    [HttpGet(\"{id:int}\")]\n    public ActionResult<Report> Get(int id) => _reports.Find(item => item.Id == id) is { } found ? found : NotFound();\n\n    [HttpPost]\n    public ActionResult<Report> Add(Report report)\n    {\n        _reports.Add(report);\n        return report;\n    }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "POST /reports\n{\"id\": 5, \"text\": \"Срочно\"}\n\nGET /reports/5",
+      "expectedStdout": "POST /reports\n201 Created\nLocation: http://localhost/reports/5\n{\"id\":5,\"text\":\"Срочно\"}\n\nGET /reports/5\n200 OK\n{\"id\":5,\"text\":\"Срочно\"}\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "POST /reports\n{\"id\": 1, \"text\": \"Опять гудит\"}\n\nGET /reports/1",
+      "expectedStdout": "POST /reports\n409 Conflict\nContent-Type: application/problem+json; charset=utf-8\n{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.10\",\"title\":\"Conflict\",\"status\":409,\"traceId\":\"request-1\"}\n\nGET /reports/1\n200 OK\n{\"id\":1,\"text\":\"Насос гудит\"}\n"
+    }
+  ],
+  "hints": [
+    "Проверка: `_reports.Exists(item => item.Id == report.Id)`.",
+    "Адрес строится так: `CreatedAtAction(nameof(Get), new { id = report.Id }, report)`.",
+    "Тип результата: `ActionResult<Report>`."
+  ],
+  "solution": "using Microsoft.AspNetCore.Mvc;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddControllers();\nvar app = builder.Build();\napp.MapControllers();\napp.Run();\n\npublic record Report(int Id, string Text);\n\n[ApiController, Route(\"reports\")]\npublic class ReportsController : ControllerBase\n{\n    private static readonly List<Report> _reports = [new(1, \"Насос гудит\")];\n\n    [HttpGet(\"{id:int}\")]\n    public ActionResult<Report> Get(int id) => _reports.Find(item => item.Id == id) is { } found ? found : NotFound();\n\n    [HttpPost]\n    public ActionResult<Report> Add(Report report)\n    {\n        if (_reports.Exists(item => item.Id == report.Id)) return Conflict();\n        _reports.Add(report);\n        return CreatedAtAction(nameof(Get), new { id = report.Id }, report);\n    }\n}\n",
+  "explanation": "`Location` получился сам, из маршрута действия `Get`.",
+  "difficulty": "medium"
+}

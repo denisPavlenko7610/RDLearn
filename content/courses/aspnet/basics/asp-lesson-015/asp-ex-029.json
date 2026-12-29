@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-029",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "По три на странице",
+  "purpose": "Самая частая формула в списках: сколько пропустить.",
+  "statement": "`GET /trains?page=2` отдаёт вторую тройку поездов. Без `page` первую.",
+  "starterCode": "var app = WebApplication.CreateBuilder(args).Build();\n\nint[] trains = [11, 12, 13, 14, 15, 16, 17];\n\napp.MapGet(\"/trains\", (int page = 1) => trains);\n\napp.Run();\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /trains\nGET /trains?page=2",
+      "expectedStdout": "GET /trains\n200 OK\n[11,12,13]\n\nGET /trains?page=2\n200 OK\n[14,15,16]\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "GET /trains?page=3\nGET /trains?page=9",
+      "expectedStdout": "GET /trains?page=3\n200 OK\n[17]\n\nGET /trains?page=9\n200 OK\n[]\n"
+    }
+  ],
+  "hints": [
+    "Размер страницы постоянный: 3.",
+    "Пропустить надо `(page - 1) * 3`.",
+    "`trains.Skip((page - 1) * 3).Take(3)`"
+  ],
+  "solution": "var app = WebApplication.CreateBuilder(args).Build();\n\nint[] trains = [11, 12, 13, 14, 15, 16, 17];\n\napp.MapGet(\"/trains\", (int page = 1) => trains.Skip((page - 1) * 3).Take(3));\n\napp.Run();\n",
+  "explanation": "Последняя страница вышла короче, а за краем пустой список, и это не ошибка.",
+  "difficulty": "easy"
+}

@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-051",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Три попытки входа",
+  "purpose": "Ограничение на входе мешает перебирать пароли.",
+  "statement": "Повесь правило `login` на `POST /login`: не больше трёх запросов в минуту, отказ с кодом 429. Служба уже подключена, правило ещё пустое.",
+  "starterCode": "using Microsoft.AspNetCore.RateLimiting;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddRateLimiter(options =>\n{\n    options.RejectionStatusCode = 429;\n    options.AddFixedWindowLimiter(\"login\", window =>\n    {\n        window.PermitLimit = 1000;\n        window.Window = TimeSpan.FromMinutes(1);\n    });\n});\nvar app = builder.Build();\n\napp.UseRateLimiter();\napp.MapPost(\"/login\", () => Results.Unauthorized());\napp.MapGet(\"/\", () => \"Станция\");\n\napp.Run();\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "POST /login\nPOST /login\nPOST /login\nPOST /login",
+      "expectedStdout": "POST /login\n401 Unauthorized\n\nPOST /login\n401 Unauthorized\n\nPOST /login\n401 Unauthorized\n\nPOST /login\n429 Too Many Requests\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "POST /login\nGET /\nGET /\nGET /\nGET /",
+      "expectedStdout": "POST /login\n401 Unauthorized\n\nGET /\n200 OK\nСтанция\n\nGET /\n200 OK\nСтанция\n\nGET /\n200 OK\nСтанция\n\nGET /\n200 OK\nСтанция\n"
+    }
+  ],
+  "hints": [
+    "Число запросов это `PermitLimit`, время это `Window`.",
+    "Правило вешают на адрес через `RequireRateLimiting(\"login\")`.",
+    "`window.PermitLimit = 3; window.Window = TimeSpan.FromMinutes(1);`"
+  ],
+  "solution": "using Microsoft.AspNetCore.RateLimiting;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddRateLimiter(options =>\n{\n    options.RejectionStatusCode = 429;\n    options.AddFixedWindowLimiter(\"login\", window =>\n    {\n        window.PermitLimit = 3;\n        window.Window = TimeSpan.FromMinutes(1);\n    });\n});\nvar app = builder.Build();\n\napp.UseRateLimiter();\napp.MapPost(\"/login\", () => Results.Unauthorized()).RequireRateLimiting(\"login\");\napp.MapGet(\"/\", () => \"Станция\");\n\napp.Run();\n",
+  "explanation": "Четвёртую попытку сервер даже не стал проверять.",
+  "difficulty": "easy"
+}

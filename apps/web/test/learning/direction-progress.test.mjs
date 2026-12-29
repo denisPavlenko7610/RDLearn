@@ -12,7 +12,7 @@ test('direction levels preserve existing credit and keep Advanced required at se
         new Set([`course-credit/self/${course.id}/${course.creditRevision}`]))]]);
 
     for (const [trackId, splitCourse, middleModules] of [
-        ['backend-dotnet', 'aspnet-core', [12, 13, 14, 15, 18]],
+        ['backend-dotnet', 'aspnet-core', [6]],
         ['unity-developer', 'unity-core', [9, 11, 12]],
     ]) {
         const {courses} = tracks.find(({id}) => id === trackId);

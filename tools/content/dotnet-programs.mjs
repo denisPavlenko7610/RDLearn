@@ -5,6 +5,8 @@ import os from 'node:os';
 import path from 'node:path';
 
 const compilerProject = path.join(import.meta.dirname, 'program-compiler', 'ProgramCompiler.csproj');
+/** Sends the requests to a server, see web-startup. */
+const startupHook = path.join(path.dirname(compilerProject), 'bin', 'Release', 'net10.0', 'WebStartup.dll');
 const timeoutMs = 60_000;
 
 function dotnet(args, options = {}) {
@@ -24,7 +26,8 @@ function dotnet(args, options = {}) {
 }
 
 /**
- * Takes programs `{ source, nullable, compileOnly }` and returns `{ compiled, code, stdout, stderr }` in the same order.
+ * Takes programs `{ source, nullable, compileOnly, requests }` and returns `{ compiled, code, stdout, stderr }` in the same order.
+ * `requests` make the program an ASP.NET Core server and are sent to it.
  * Compiler errors are in `stderr`; `code` is 0 only when the program compiled and, unless `compileOnly`, finished without an exception.
  */
 export async function runDotnetPrograms(programs) {
@@ -32,7 +35,7 @@ export async function runDotnetPrograms(programs) {
   try {
     const input = path.join(temporaryRoot, 'programs.json');
     const report = path.join(temporaryRoot, 'results.json');
-    await writeFile(input, JSON.stringify(programs.map(({ source, nullable = false }) => ({ source, nullable }))));
+    await writeFile(input, JSON.stringify(programs.map(({ source, nullable = false, requests }) => ({ source, nullable, web: requests !== undefined }))));
     const compiler = await dotnet(['run', '--no-launch-profile', '--configuration', 'Release', '--project', compilerProject, '--', input, temporaryRoot, report]);
     if (compiler.code !== 0) throw new Error(`The program compiler failed.\n${compiler.stdout}\n${compiler.stderr}`);
     const compiled = JSON.parse(await readFile(report, 'utf8'));
@@ -43,12 +46,14 @@ export async function runDotnetPrograms(programs) {
       while (next < programs.length) {
         const index = next;
         next += 1;
+        const { compileOnly, requests } = programs[index];
         const { compiled: success, errors } = compiled[index];
         if (!success) results[index] = { compiled: false, code: 1, stdout: '', stderr: errors.join('\n') };
-        else if (programs[index].compileOnly) results[index] = { compiled: true, code: 0, stdout: '', stderr: '' };
+        else if (compileOnly) results[index] = { compiled: true, code: 0, stdout: '', stderr: '' };
         else {
           const directory = path.join(temporaryRoot, String(index));
-          results[index] = { compiled: true, ...await dotnet(['exec', path.join(directory, 'Program.dll')], { cwd: directory, timeout: timeoutMs }) };
+          const env = requests === undefined ? process.env : { ...process.env, DOTNET_STARTUP_HOOKS: startupHook, RDLEARN_REQUESTS: requests };
+          results[index] = { compiled: true, ...await dotnet(['exec', path.join(directory, 'Program.dll')], { cwd: directory, timeout: timeoutMs, env }) };
         }
       }
     }

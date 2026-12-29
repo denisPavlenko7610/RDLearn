@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-047",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Свои гости",
+  "purpose": "Одно правило открывает API своей странице и никому больше.",
+  "statement": "Разреши читать ответы странице `https://app.horizon.example`. Служба CORS и место на конвейере ещё не добавлены.",
+  "starterCode": "var builder = WebApplication.CreateBuilder(args);\nvar app = builder.Build();\n\napp.MapGet(\"/menu\", () => \"Чай, какао\");\n\napp.Run();\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /menu\nOrigin: https://app.horizon.example",
+      "expectedStdout": "GET /menu\n200 OK\nAccess-Control-Allow-Origin: https://app.horizon.example\nЧай, какао\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "GET /menu\nOrigin: https://other.example\n\nGET /menu",
+      "expectedStdout": "GET /menu\n200 OK\nЧай, какао\n\nGET /menu\n200 OK\nЧай, какао\n"
+    }
+  ],
+  "hints": [
+    "Правило: `AddCors(options => options.AddDefaultPolicy(...))`.",
+    "Адрес страницы называют в `WithOrigins(...)`.",
+    "Не забудь `app.UseCors();` до адресов."
+  ],
+  "solution": "var builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddCors(options =>\n    options.AddDefaultPolicy(policy => policy.WithOrigins(\"https://app.horizon.example\")));\nvar app = builder.Build();\n\napp.UseCors();\napp.MapGet(\"/menu\", () => \"Чай, какао\");\n\napp.Run();\n",
+  "explanation": "Чужой странице данные тоже ушли, но без заголовка браузер их не отдаст.",
+  "difficulty": "easy"
+}

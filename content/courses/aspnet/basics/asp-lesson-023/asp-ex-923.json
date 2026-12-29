@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-923",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Кран Сэма",
+  "purpose": "Владелец или начальник: право зависит и от человека, и от вещи.",
+  "request": {
+    "programId": "sams-tap",
+    "speaker": "mira",
+    "mood": "thinking",
+    "text": "Кран у Сэма всё течёт: его заявку отменили чужие руки. Отменять может сам хозяин или я. Остальным даже не говори, что заявка есть.",
+    "after": {
+      "mood": "happy",
+      "text": "Кран починили. Сэм сварил какао на всех. Каю с намёком."
+    },
+    "again": {
+      "mood": "worried",
+      "text": "Чужие руки снова дотянулись. Сравни имя хозяина и роль, хватает одного из двух."
+    }
+  },
+  "statement": "`DELETE /requests/{id}`: отменить может владелец заявки или роль `chief`. Остальным и на несуществующую заявку 404. Удачная отмена: 204, заявка удалена.",
+  "starterCode": "using System.Security.Claims;\nusing Microsoft.AspNetCore.Authentication.BearerToken;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddAuthentication(BearerTokenDefaults.AuthenticationScheme).AddBearerToken();\nbuilder.Services.AddAuthorization();\nvar app = builder.Build();\n\nDictionary<int, string> owners = new() { [1] = \"sam\", [2] = \"kai\" };\n\napp.MapPost(\"/login\", (string name, string role) => Results.SignIn(new ClaimsPrincipal(new ClaimsIdentity(\n    [new Claim(ClaimTypes.Name, name), new Claim(ClaimTypes.Role, role)], BearerTokenDefaults.AuthenticationScheme))));\n\napp.MapDelete(\"/requests/{id:int}\", (int id, ClaimsPrincipal user) =>\n{\n    return owners.Remove(id) ? Results.NoContent() : Results.NotFound();\n}).RequireAuthorization();\n\napp.Run();\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "POST /login?name=kai&role=mechanic\nDELETE /requests/1\nAuthorization: Bearer {{accessToken}}\n\nDELETE /requests/2\nAuthorization: Bearer {{accessToken}}",
+      "expectedStdout": "POST /login?name=kai&role=mechanic\n200 OK\n{\"tokenType\":\"Bearer\",\"accessToken\":\"L01pY3Jvc29m…\",\"expiresIn\":3600,\"refreshToken\":\"L01pY3Jvc29m…\"}\n\nDELETE /requests/1\n404 Not Found\n\nDELETE /requests/2\n204 No Content\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "POST /login?name=mira&role=chief\nDELETE /requests/1\nAuthorization: Bearer {{accessToken}}\n\nDELETE /requests/1\nAuthorization: Bearer {{accessToken}}",
+      "expectedStdout": "POST /login?name=mira&role=chief\n200 OK\n{\"tokenType\":\"Bearer\",\"accessToken\":\"L01pY3Jvc29m…\",\"expiresIn\":3600,\"refreshToken\":\"L01pY3Jvc29m…\"}\n\nDELETE /requests/1\n204 No Content\n\nDELETE /requests/1\n404 Not Found\n"
+    }
+  ],
+  "hints": [
+    "Роль проверяет `user.IsInRole(\"chief\")`.",
+    "Нет заявки или человек чужой: один и тот же 404.",
+    "`bool allowed = owner == user.Identity!.Name || user.IsInRole(\"chief\");`"
+  ],
+  "solution": "using System.Security.Claims;\nusing Microsoft.AspNetCore.Authentication.BearerToken;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddAuthentication(BearerTokenDefaults.AuthenticationScheme).AddBearerToken();\nbuilder.Services.AddAuthorization();\nvar app = builder.Build();\n\nDictionary<int, string> owners = new() { [1] = \"sam\", [2] = \"kai\" };\n\napp.MapPost(\"/login\", (string name, string role) => Results.SignIn(new ClaimsPrincipal(new ClaimsIdentity(\n    [new Claim(ClaimTypes.Name, name), new Claim(ClaimTypes.Role, role)], BearerTokenDefaults.AuthenticationScheme))));\n\napp.MapDelete(\"/requests/{id:int}\", (int id, ClaimsPrincipal user) =>\n{\n    if (!owners.TryGetValue(id, out string? owner)) return Results.NotFound();\n    bool allowed = owner == user.Identity!.Name || user.IsInRole(\"chief\");\n    if (!allowed) return Results.NotFound();\n    owners.Remove(id);\n    return Results.NoContent();\n}).RequireAuthorization();\n\napp.Run();\n",
+  "explanation": "Мира отменила чужую заявку по праву роли, а Кай ничего о ней не узнал.",
+  "difficulty": "hard"
+}

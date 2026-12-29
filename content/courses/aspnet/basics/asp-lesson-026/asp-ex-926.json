@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-926",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Сорок два раза",
+  "purpose": "У каждого свой счётчик, и один нетерпеливый не мешает остальным.",
+  "request": {
+    "programId": "forty-two-times",
+    "speaker": "kai",
+    "mood": "thinking",
+    "text": "Тимур жмёт кнопку сорок два раза, а ждёт Сэм с полным подносом. Пусть у каждого будет свой счётчик. Два раза, и хватит.",
+    "after": {
+      "mood": "laugh",
+      "text": "Тимур теперь жмёт дважды и смотрит на лифт с уважением."
+    },
+    "again": {
+      "mood": "worried",
+      "text": "Сэм опять застрял из-за чужих нажатий. Ключ счётчика должен зависеть от гостя."
+    }
+  },
+  "statement": "Сейчас счётчик общий. Сделай отдельный на каждого по заголовку `X-Guest`: два вызова в минуту. Отказ с кодом 429.",
+  "starterCode": "using System.Threading.RateLimiting;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddRateLimiter(options =>\n{\n    options.RejectionStatusCode = 429;\n    options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>\n        RateLimitPartition.GetFixedWindowLimiter(\n            \"все\",\n            _ => new FixedWindowRateLimiterOptions { PermitLimit = 2, Window = TimeSpan.FromMinutes(1) }));\n});\nvar app = builder.Build();\n\napp.UseRateLimiter();\napp.MapPost(\"/lift\", () => \"Еду\");\n\napp.Run();\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "POST /lift\nX-Guest: timur\n\nPOST /lift\nX-Guest: timur\n\nPOST /lift\nX-Guest: timur\n\nPOST /lift\nX-Guest: sam",
+      "expectedStdout": "POST /lift\n200 OK\nЕду\n\nPOST /lift\n200 OK\nЕду\n\nPOST /lift\n429 Too Many Requests\n\nPOST /lift\n200 OK\nЕду\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "POST /lift\nX-Guest: iona\n\nPOST /lift\nX-Guest: sam\n\nPOST /lift\nX-Guest: iona",
+      "expectedStdout": "POST /lift\n200 OK\nЕду\n\nPOST /lift\n200 OK\nЕду\n\nPOST /lift\n200 OK\nЕду\n"
+    }
+  ],
+  "hints": [
+    "Нужен `PartitionedRateLimiter.Create<HttpContext, string>(...)` в `options.GlobalLimiter`.",
+    "Часть создаёт `RateLimitPartition.GetFixedWindowLimiter(ключ, _ => настройки)`.",
+    "Ключ: `context.Request.Headers[\"X-Guest\"].ToString()`."
+  ],
+  "solution": "using System.Threading.RateLimiting;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddRateLimiter(options =>\n{\n    options.RejectionStatusCode = 429;\n    options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>\n        RateLimitPartition.GetFixedWindowLimiter(\n            context.Request.Headers[\"X-Guest\"].ToString(),\n            _ => new FixedWindowRateLimiterOptions { PermitLimit = 2, Window = TimeSpan.FromMinutes(1) }));\n});\nvar app = builder.Build();\n\napp.UseRateLimiter();\napp.MapPost(\"/lift\", () => \"Еду\");\n\napp.Run();\n",
+  "explanation": "Тимур упёрся в свой предел, а Сэм спокойно уехал.",
+  "difficulty": "hard"
+}

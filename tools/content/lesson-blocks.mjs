@@ -1,6 +1,7 @@
 // Fenced blocks with a special meaning in lesson Markdown. See Docs/13_CONTENT_FORMAT.md.
 import { parseBug, parseFill, parseOrder, parsePairs, parsePredict, parseTalk } from '../../apps/web/src/learning/lessons/activities/light-steps.ts';
 import { findMissingVersions, parseCompare } from '../../apps/web/src/learning/lessons/activities/compare.ts';
+import { splitRequests } from '../../apps/web/src/learning/lessons/activities/requests.ts';
 import { parseWork } from '../../apps/web/src/learning/lessons/activities/work.ts';
 import { readQuestionBlocks } from '../../apps/web/src/learning/lessons/activities/question-blocks.ts';
 import {isLivePageKind} from '../../packages/live-page/kinds.ts';
@@ -20,6 +21,11 @@ export function readBlocks(markdown) {
   });
 }
 
+function serverExample(source) {
+  const { code, requests } = splitRequests(source);
+  return { source: `${code}\n`, requests };
+}
+
 /** Returns runnable examples: mode is run, broken (must not compile), crash (throws at run time) or endless (never exits). */
 export function readExamples(markdown) {
   const blocks = readBlocks(markdown);
@@ -27,7 +33,7 @@ export function readExamples(markdown) {
     if (!isRunnerLanguage(block.language) || !block.flags.includes('run')) return [];
     const following = blocks[index + 1];
     return {
-      source: block.source,
+      ...(block.language === 'aspnet' ? serverExample(block.source) : { source: block.source }),
       mode: ['broken', 'crash', 'endless'].find((flag) => block.flags.includes(flag)) ?? 'run',
       expected: following?.flags.includes('output') ? following.source : undefined,
     };
@@ -103,6 +109,9 @@ export function findLessonProblems(markdown, status, { runnable = true } = {}) {
   const examples = readExamples(text);
   if (examples.some((example) => example.mode === 'run' && example.expected === undefined)) {
     problems.push('has a runnable example without a following "text output" block');
+  }
+  if (examples.some((example) => example.requests === '' && example.mode === 'run')) {
+    problems.push('has an aspnet example without "---" and requests to the server');
   }
   if (status === 'review' || status === 'published') {
     if (!/^## Архив Горизонта$/m.test(text)) problems.push('needs a "## Архив Горизонта" section');

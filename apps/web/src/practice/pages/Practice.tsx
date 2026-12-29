@@ -211,13 +211,14 @@ function Practice({exercise, lessonHref}: { exercise?: PreviewExercise; lessonHr
         getSource: () => draft.source,
         getStdin: () => stdin,
         getTests: () =>
-            exercise?.tests.map(({id, expectedStdout = '', replace, setup, query, anyOrder}) => ({
+            exercise?.tests.map(({id, expectedStdout = '', replace, setup, query, anyOrder, requests}) => ({
                 name: id,
                 expectedStdout,
                 replace,
                 setup,
                 query,
                 anyOrder,
+                requests,
             })) ?? [],
         database: exercise?.database,
     });
@@ -284,7 +285,7 @@ function Practice({exercise, lessonHref}: { exercise?: PreviewExercise; lessonHr
     // Python is small enough to load as soon as its exercise opens, so the first run does not wait for it.
     const loadRunner = runner.load;
     useEffect(() => {
-        if (language !== 'csharp') loadRunner();
+        if (language !== 'csharp' && language !== 'aspnet') loadRunner();
     }, [language, loadRunner]);
 
     const handleNavigateToDiagnostic = useCallback(

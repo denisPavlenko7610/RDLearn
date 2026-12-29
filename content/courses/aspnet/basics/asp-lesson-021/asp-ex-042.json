@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-042",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Вошёл и вышел",
+  "purpose": "Кука входа живёт между запросами, пока её не отменят.",
+  "statement": "Допиши `/logout`: он снимает куку через `SignOutAsync` и отвечает 204. После него `/me` снова отвечает 401.",
+  "starterCode": "using System.Security.Claims;\nusing Microsoft.AspNetCore.Authentication;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddAuthentication(\"Cookies\").AddCookie(\"Cookies\");\nbuilder.Services.AddAuthorization();\nvar app = builder.Build();\n\napp.MapPost(\"/login\", async (string name, HttpContext context) =>\n{\n    ClaimsIdentity identity = new([new Claim(ClaimTypes.Name, name)], \"Cookies\");\n    await context.SignInAsync(new ClaimsPrincipal(identity));\n    return Results.NoContent();\n});\n\napp.MapPost(\"/logout\", () => Results.NoContent());\n\napp.MapGet(\"/me\", (ClaimsPrincipal user) => new { user.Identity!.Name }).RequireAuthorization();\n\napp.Run();\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "POST /login?name=kai\nPOST /logout\nGET /me",
+      "expectedStdout": "POST /login?name=kai\n204 No Content\nSet-Cookie: .AspNetCore.Cookies=L01pY3Jvc29m…; path=/; samesite=lax; httponly\n\nPOST /logout\n204 No Content\nSet-Cookie: .AspNetCore.Cookies=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; samesite=lax; httponly\n\nGET /me\n401 Unauthorized\nLocation: http://localhost/Account/Login?ReturnUrl=%2Fme\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "POST /login?name=mira\nGET /me\nPOST /logout\nGET /me",
+      "expectedStdout": "POST /login?name=mira\n204 No Content\nSet-Cookie: .AspNetCore.Cookies=L01pY3Jvc29m…; path=/; samesite=lax; httponly\n\nGET /me\n200 OK\n{\"name\":\"mira\"}\n\nPOST /logout\n204 No Content\nSet-Cookie: .AspNetCore.Cookies=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; samesite=lax; httponly\n\nGET /me\n401 Unauthorized\nLocation: http://localhost/Account/Login?ReturnUrl=%2Fme\n"
+    }
+  ],
+  "hints": [
+    "Метод живёт в `Microsoft.AspNetCore.Authentication`, строка `using` уже есть.",
+    "Нужен параметр `HttpContext context`.",
+    "`app.MapPost(\"/logout\", async (HttpContext context) => { await context.SignOutAsync(); return Results.NoContent(); });`"
+  ],
+  "solution": "using System.Security.Claims;\nusing Microsoft.AspNetCore.Authentication;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddAuthentication(\"Cookies\").AddCookie(\"Cookies\");\nbuilder.Services.AddAuthorization();\nvar app = builder.Build();\n\napp.MapPost(\"/login\", async (string name, HttpContext context) =>\n{\n    ClaimsIdentity identity = new([new Claim(ClaimTypes.Name, name)], \"Cookies\");\n    await context.SignInAsync(new ClaimsPrincipal(identity));\n    return Results.NoContent();\n});\n\napp.MapPost(\"/logout\", async (HttpContext context) =>\n{\n    await context.SignOutAsync();\n    return Results.NoContent();\n});\n\napp.MapGet(\"/me\", (ClaimsPrincipal user) => new { user.Identity!.Name }).RequireAuthorization();\n\napp.Run();\n",
+  "explanation": "Сервер прислал ту же куку пустой и с прошедшей датой: так её просят забыть.",
+  "difficulty": "medium"
+}

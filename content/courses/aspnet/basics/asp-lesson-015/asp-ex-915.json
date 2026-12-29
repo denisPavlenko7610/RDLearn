@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-915",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Одна тонкая кулинарная",
+  "purpose": "Поиск, порядок, страница и общее число: полный список для настоящего приложения.",
+  "request": {
+    "programId": "thin-cookbook",
+    "speaker": "iona",
+    "mood": "laugh",
+    "text": "Ищут одну тонкую книгу, а мы везём девять тележек. Сделай поиск со страницами. И не больше пяти за раз, у меня спина.",
+    "after": {
+      "mood": "happy",
+      "text": "Нашли! Тонкая, кулинарная, про суп. Тележки обиделись."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Количество не сходится. Считай его после поиска, но до страницы."
+    }
+  },
+  "statement": "`GET /books?search=...&page=1&size=2` отдаёт `items` и `total`. Ищи по названию без учёта регистра, сортируй по названию, размер страницы держи от 1 до 5, а `total` считай **после** поиска, но до разбивки.",
+  "starterCode": "var app = WebApplication.CreateBuilder(args).Build();\n\nstring[] books = [\"Суп за час\", \"Лоция\", \"Суп на неделю\", \"Рельсы\", \"Большой суп\", \"Маяки\", \"Сигналы\"];\n\napp.MapGet(\"/books\", (string? search, int page = 1, int size = 2) => new { Items = books, Total = books.Length });\n\napp.Run();\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /books?search=суп\nGET /books?search=суп&page=2",
+      "expectedStdout": "GET /books?search=суп\n200 OK\n{\"items\":[\"Большой суп\",\"Суп за час\"],\"total\":3}\n\nGET /books?search=суп&page=2\n200 OK\n{\"items\":[\"Суп на неделю\"],\"total\":3}\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "GET /books?size=100\nGET /books?search=чай",
+      "expectedStdout": "GET /books?size=100\n200 OK\n{\"items\":[\"Большой суп\",\"Лоция\",\"Маяки\",\"Рельсы\",\"Сигналы\"],\"total\":7}\n\nGET /books?search=чай\n200 OK\n{\"items\":[],\"total\":0}\n"
+    }
+  ],
+  "hints": [
+    "Сначала собери найденное в массив, чтобы посчитать длину.",
+    "Размер ограничит `Math.Clamp(size, 1, 5)`.",
+    "`new { Items = found.Skip((page - 1) * take).Take(take), Total = found.Length }`"
+  ],
+  "solution": "var app = WebApplication.CreateBuilder(args).Build();\n\nstring[] books = [\"Суп за час\", \"Лоция\", \"Суп на неделю\", \"Рельсы\", \"Большой суп\", \"Маяки\", \"Сигналы\"];\n\napp.MapGet(\"/books\", (string? search, int page = 1, int size = 2) =>\n{\n    string[] found = [.. books\n        .Where(title => search is null || title.Contains(search, StringComparison.OrdinalIgnoreCase))\n        .Order()];\n    int take = Math.Clamp(size, 1, 5);\n    return new { Items = found.Skip((page - 1) * take).Take(take), Total = found.Length };\n});\n\napp.Run();\n",
+  "explanation": "Число посчитано по найденному, а не по странице и не по всему архиву.",
+  "difficulty": "hard"
+}

@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-035",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Рапорт или 404",
+  "purpose": "Пустой ответ и честное «не нашли» это разные ответы.",
+  "statement": "Сейчас на незнакомый номер контроллер отвечает 204. Поменяй тип на `ActionResult<string>` и верни `NotFound()`, если рапорта нет.",
+  "starterCode": "using Microsoft.AspNetCore.Mvc;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddControllers();\nvar app = builder.Build();\napp.MapControllers();\napp.Run();\n\n[ApiController, Route(\"reports\")]\npublic class ReportsController : ControllerBase\n{\n    private static readonly Dictionary<int, string> _reports = new() { [1] = \"Насос гудит\", [2] = \"Тихо\" };\n\n    [HttpGet(\"{id:int}\")]\n    public string? Get(int id) => _reports.GetValueOrDefault(id);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /reports/1\nGET /reports/7",
+      "expectedStdout": "GET /reports/1\n200 OK\nНасос гудит\n\nGET /reports/7\n404 Not Found\nContent-Type: application/problem+json; charset=utf-8\n{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.5\",\"title\":\"Not Found\",\"status\":404,\"traceId\":\"request-2\"}\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "GET /reports/2\nGET /reports/0",
+      "expectedStdout": "GET /reports/2\n200 OK\nТихо\n\nGET /reports/0\n404 Not Found\nContent-Type: application/problem+json; charset=utf-8\n{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.5\",\"title\":\"Not Found\",\"status\":404,\"traceId\":\"request-2\"}\n"
+    }
+  ],
+  "hints": [
+    "Тип результата: `ActionResult<string>`.",
+    "`TryGetValue` скажет, есть ли запись.",
+    "`return _reports.TryGetValue(id, out string? text) ? text : NotFound();`"
+  ],
+  "solution": "using Microsoft.AspNetCore.Mvc;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddControllers();\nvar app = builder.Build();\napp.MapControllers();\napp.Run();\n\n[ApiController, Route(\"reports\")]\npublic class ReportsController : ControllerBase\n{\n    private static readonly Dictionary<int, string> _reports = new() { [1] = \"Насос гудит\", [2] = \"Тихо\" };\n\n    [HttpGet(\"{id:int}\")]\n    public ActionResult<string> Get(int id) =>\n        _reports.TryGetValue(id, out string? text) ? text : NotFound();\n}\n",
+  "explanation": "Теперь приложение отличит «рапорта нет» от «рапорт пустой».",
+  "difficulty": "easy"
+}

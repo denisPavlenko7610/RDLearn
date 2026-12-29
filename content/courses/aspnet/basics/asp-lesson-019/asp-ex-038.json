@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-038",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Ночью закрыто",
+  "purpose": "Фильтр на классе закрывает сразу все его действия.",
+  "statement": "Атрибут `[OpenAfter(9)]` на контроллере: если `Clock.Hour` меньше указанного часа, результат 403 через `new StatusCodeResult(403)`, действие не выполняется.",
+  "starterCode": "using Microsoft.AspNetCore.Mvc;\nusing Microsoft.AspNetCore.Mvc.Filters;\n\nClock.Hour = 7;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddControllers();\nvar app = builder.Build();\napp.MapControllers();\napp.Run();\n\npublic static class Clock\n{\n    public static int Hour { get; set; }\n}\n\npublic class OpenAfterAttribute(int hour) : ActionFilterAttribute\n{\n    public int Hour => hour;\n}\n\n[ApiController, Route(\"archive\"), OpenAfter(9)]\npublic class ArchiveController : ControllerBase\n{\n    [HttpGet]\n    public string Get() => \"Карты\";\n\n    [HttpPost]\n    public string Add() => \"Принято\";\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /archive\nPOST /archive",
+      "expectedStdout": "GET /archive\n403 Forbidden\nContent-Type: application/problem+json; charset=utf-8\n{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.4\",\"title\":\"Forbidden\",\"status\":403,\"traceId\":\"request-1\"}\n\nPOST /archive\n403 Forbidden\nContent-Type: application/problem+json; charset=utf-8\n{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.4\",\"title\":\"Forbidden\",\"status\":403,\"traceId\":\"request-2\"}\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Clock.Hour = 7;",
+          "to": "Clock.Hour = 9;"
+        }
+      ],
+      "requests": "GET /archive",
+      "expectedStdout": "GET /archive\n200 OK\nКарты\n"
+    }
+  ],
+  "hints": [
+    "Час из атрибута приходит в конструктор: `OpenAfterAttribute(int hour)`.",
+    "Чтобы не пустить, поставь `context.Result`.",
+    "`if (Clock.Hour < hour) context.Result = new StatusCodeResult(403);`"
+  ],
+  "solution": "using Microsoft.AspNetCore.Mvc;\nusing Microsoft.AspNetCore.Mvc.Filters;\n\nClock.Hour = 7;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddControllers();\nvar app = builder.Build();\napp.MapControllers();\napp.Run();\n\npublic static class Clock\n{\n    public static int Hour { get; set; }\n}\n\npublic class OpenAfterAttribute(int hour) : ActionFilterAttribute\n{\n    public override void OnActionExecuting(ActionExecutingContext context)\n    {\n        if (Clock.Hour < hour) context.Result = new StatusCodeResult(403);\n    }\n}\n\n[ApiController, Route(\"archive\"), OpenAfter(9)]\npublic class ArchiveController : ControllerBase\n{\n    [HttpGet]\n    public string Get() => \"Карты\";\n\n    [HttpPost]\n    public string Add() => \"Принято\";\n}\n",
+  "explanation": "Одна строка на классе закрыла и чтение, и запись.",
+  "difficulty": "medium"
+}

@@ -5,6 +5,7 @@ import remarkGfm from 'remark-gfm';
 import Markdown, {defaultUrlTransform, type Components} from 'react-markdown';
 import {gdscript} from './gdscript.ts';
 import {visualKinds} from '../visual/kinds.ts';
+import {remarkRequests} from '../lessons/activities/requests.ts';
 import {rehypeHeadingAnchors, rehypeLessonSections} from './heading-anchors.ts';
 
 interface SafeMarkdownProps {
@@ -21,9 +22,9 @@ export function SafeMarkdown({children, components, sections = false}: SafeMarkd
             skipHtml: true,
             urlTransform: defaultUrlTransform,
             // A single tilde stays text: it is ordinary prose, not strikethrough.
-            remarkPlugins: [[remarkGfm, {singleTilde: false}]],
+            remarkPlugins: [[remarkGfm, {singleTilde: false}], remarkRequests],
             rehypePlugins: [
-                [rehypeHighlight, {languages: {...common, gdscript}, aliases: {xml: ['vue'], typescript: ['react', 'angular']}, plainText: ['text', 'quiz', 'predict', 'order', 'fill', 'bug', 'pairs', 'talk', 'compare', 'work', ...visualKinds]}],
+                [rehypeHighlight, {languages: {...common, gdscript}, aliases: {csharp: ['aspnet'], xml: ['vue'], typescript: ['react', 'angular']}, plainText: ['text', 'quiz', 'predict', 'order', 'fill', 'bug', 'pairs', 'talk', 'compare', 'work', ...visualKinds]}],
                 rehypeHeadingAnchors,
                 ...(sections ? [rehypeLessonSections] : []),
             ],

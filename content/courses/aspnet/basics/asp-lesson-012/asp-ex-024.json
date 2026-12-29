@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-024",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Хитрец у кассы",
+  "purpose": "Лишнее поле в запросе не должно менять чужие права и деньги.",
+  "statement": "`POST /wallets` принимает целый `Wallet`, и баланс можно прислать самому. Принимай `NewWallet` только с именем, а кошелёк создавай с балансом 0.",
+  "starterCode": "var app = WebApplication.CreateBuilder(args).Build();\n\napp.MapPost(\"/wallets\", (Wallet wallet) => wallet);\n\napp.Run();\n\nrecord Wallet(string Owner, int Balance);\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "POST /wallets\n{\"owner\": \"Хитрец\", \"balance\": 1000000}",
+      "expectedStdout": "POST /wallets\n200 OK\n{\"owner\":\"Хитрец\",\"balance\":0}\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "POST /wallets\n{\"owner\": \"Мира\"}\n\nPOST /wallets\n{\"owner\": \"Кай\", \"balance\": -5}",
+      "expectedStdout": "POST /wallets\n200 OK\n{\"owner\":\"Мира\",\"balance\":0}\n\nPOST /wallets\n200 OK\n{\"owner\":\"Кай\",\"balance\":0}\n"
+    }
+  ],
+  "hints": [
+    "Опиши `record NewWallet(string Owner);`.",
+    "В функции собери `new Wallet(input.Owner, 0)`.",
+    "`app.MapPost(\"/wallets\", (NewWallet input) => new Wallet(input.Owner, 0));`"
+  ],
+  "solution": "var app = WebApplication.CreateBuilder(args).Build();\n\napp.MapPost(\"/wallets\", (NewWallet input) => new Wallet(input.Owner, 0));\n\napp.Run();\n\nrecord Wallet(string Owner, int Balance);\nrecord NewWallet(string Owner);\n",
+  "explanation": "Поле `balance` в запросе осталось, но класть его больше некуда.",
+  "difficulty": "medium"
+}

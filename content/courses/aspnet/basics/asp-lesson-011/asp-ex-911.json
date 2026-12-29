@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-911",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Листок на двери",
+  "purpose": "Фильтр читает параметр и отказывает до функции.",
+  "request": {
+    "programId": "shelf-door",
+    "speaker": "iona",
+    "mood": "thinking",
+    "text": "Полок двенадцать. Тринадцатую просят каждый день, и я каждый день иду смотреть, не выросла ли. Повесь правило на дверь.",
+    "after": {
+      "mood": "laugh",
+      "text": "Тринадцатой нет. Официально. Я даже немного скучаю."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Кто-то нашёл полку за границей. Проверь оба края: меньше 1 и больше 12."
+    }
+  },
+  "statement": "В группе `/shelves` фильтр смотрит на первый параметр, номер полки. Полок 12: всё, что меньше 1 или больше 12, получает 404. Функции не меняй.",
+  "starterCode": "var app = WebApplication.CreateBuilder(args).Build();\n\nvar shelves = app.MapGroup(\"/shelves\");\nshelves.MapGet(\"/{id:int}\", (int id) => $\"Полка {id}\");\nshelves.MapGet(\"/{id:int}/books\", (int id) => $\"Книг на полке {id}: {id * 10}\");\n\napp.Run();\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /shelves/12\nGET /shelves/13",
+      "expectedStdout": "GET /shelves/12\n200 OK\nПолка 12\n\nGET /shelves/13\n404 Not Found\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "GET /shelves/1/books\nGET /shelves/0/books",
+      "expectedStdout": "GET /shelves/1/books\n200 OK\nКниг на полке 1: 10\n\nGET /shelves/0/books\n404 Not Found\n"
+    }
+  ],
+  "hints": [
+    "Параметр достаёт `context.GetArgument<int>(0)`.",
+    "Для выхода за границы верни `Results.NotFound()`.",
+    "`return id is < 1 or > 12 ? Results.NotFound() : await next(context);`"
+  ],
+  "solution": "var app = WebApplication.CreateBuilder(args).Build();\n\nvar shelves = app.MapGroup(\"/shelves\").AddEndpointFilter(async (context, next) =>\n{\n    int id = context.GetArgument<int>(0);\n    return id is < 1 or > 12 ? Results.NotFound() : await next(context);\n});\nshelves.MapGet(\"/{id:int}\", (int id) => $\"Полка {id}\");\nshelves.MapGet(\"/{id:int}/books\", (int id) => $\"Книг на полке {id}: {id * 10}\");\n\napp.Run();\n",
+  "explanation": "Обе функции остались в одну строку, а граница записана один раз.",
+  "difficulty": "medium"
+}

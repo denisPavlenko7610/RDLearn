@@ -15,15 +15,11 @@ CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.CurrentUICulture = Cultu
 /// <summary>Called from apps/runner/src/workers/dotnet-runtime.ts.</summary>
 public static partial class Runner
 {
-	/// <summary>What the learner may use; keep in step with TrimmerRootAssembly in the project file.</summary>
+	/// <summary>What the learner may use: LearnerReference in the project file.</summary>
 	private static readonly string[] ReferenceNames =
 	[
-		"System.Private.CoreLib", "System.Runtime", "System.Collections", "System.Collections.Concurrent",
-		"System.Collections.Immutable", "System.Console", "System.Linq", "System.Memory", "System.ObjectModel",
-		"System.Runtime.Numerics", "System.Runtime.InteropServices", "System.Text.Json",
-		"System.Text.RegularExpressions", "System.Text.Encodings.Web", "System.Threading",
-		"System.Threading.Tasks.Parallel", "System.Threading.Channels", "System.ComponentModel.Primitives",
-		"System.Runtime.Extensions", "System.Threading.Tasks", "System.Threading.Thread"
+		.. typeof(Runner).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
+			.Single(attribute => attribute.Key == "LearnerReferences").Value!.Split(',')
 	];
 
 	private static readonly CSharpCompilationOptions Options = new(
@@ -98,8 +94,9 @@ public static partial class Runner
 	[JSExport]
 	internal static string Diagnose(string source) => Json(json => WriteDiagnostics(json, Compile(source).GetDiagnostics()));
 
+	/// <summary>Only the edition for ASP.NET Core sends the requests; see Web/WebLessons.cs.</summary>
 	[JSExport]
-	internal static async Task<string> Run(string source)
+	internal static async Task<string> Run(string source, string requests)
 	{
 		using MemoryStream image = new();
 		var emit = Compile(source).Emit(image);
@@ -119,7 +116,12 @@ public static partial class Runner
 		Console.SetError(stderr);
 		try
 		{
-			await Start(Assembly.Load(image.ToArray()).EntryPoint!);
+			MethodInfo entry = Assembly.Load(image.ToArray()).EntryPoint!;
+#if WEB
+			await WebLessons.Run(entry.DeclaringType!.Assembly, () => Start(entry), requests);
+#else
+			await Start(entry);
+#endif
 		}
 		catch (Exception exception)
 		{

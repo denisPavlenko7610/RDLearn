@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-019",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Кто, что и с чем",
+  "purpose": "Запись с полями находится поиском, фраза «ошибка» не находится.",
+  "statement": "При запросе `POST /doors/{id}/open` запиши на уровне Information `Дверь 5 открыта`, где 5 это `id`. Используй шаблон, а не `$`.",
+  "starterCode": "var app = WebApplication.CreateBuilder(args).Build();\n\napp.MapPost(\"/doors/{id}/open\", (int id, ILogger<Program> logger) =>\n{\n    return Results.NoContent();\n});\n\napp.Run();\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "POST /doors/5/open",
+      "expectedStdout": "POST /doors/5/open\ninfo: Дверь 5 открыта\n204 No Content\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "POST /doors/12/open\nPOST /doors/5/open",
+      "expectedStdout": "POST /doors/12/open\ninfo: Дверь 12 открыта\n204 No Content\n\nPOST /doors/5/open\ninfo: Дверь 5 открыта\n204 No Content\n"
+    }
+  ],
+  "hints": [
+    "Имя поля пиши в скобках: `{DoorId}`.",
+    "Значение передают после шаблона через запятую.",
+    "`logger.LogInformation(\"Дверь {DoorId} открыта\", id);`"
+  ],
+  "solution": "var app = WebApplication.CreateBuilder(args).Build();\n\napp.MapPost(\"/doors/{id}/open\", (int id, ILogger<Program> logger) =>\n{\n    logger.LogInformation(\"Дверь {DoorId} открыта\", id);\n    return Results.NoContent();\n});\n\napp.Run();\n",
+  "explanation": "В тексте то же самое, а внутри остался отдельный `DoorId`.",
+  "difficulty": "easy"
+}

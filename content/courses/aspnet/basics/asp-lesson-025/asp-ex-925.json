@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-925",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Термос Сэма",
+  "purpose": "Кэш целого ответа, у которого есть параметр.",
+  "request": {
+    "programId": "cocoa-thermos",
+    "speaker": "sam",
+    "mood": "thinking",
+    "text": "Табло меню варится дольше какао. Сделай ему термос. Только смотри, чтобы гостям с другим языком не налили чужое.",
+    "after": {
+      "mood": "happy",
+      "text": "Табло мигом! А какао в термосе сегодняшний. Я проверил. Дважды."
+    },
+    "again": {
+      "mood": "worried",
+      "text": "Кому-то показали чужой язык. Язык должен отличать один термос от другого."
+    }
+  },
+  "statement": "Табло меню `GET /board?lang=ru` собирается долго. Включи кэш ответа на адресе: разные `lang` должны храниться отдельно.",
+  "starterCode": "var builder = WebApplication.CreateBuilder(args);\nvar app = builder.Build();\n\n\nint cooked = 0;\napp.MapGet(\"/board\", (string lang) => $\"{lang}: сварено {++cooked}\");\n\napp.Run();\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /board?lang=ru\nGET /board?lang=ru",
+      "expectedStdout": "GET /board?lang=ru\n200 OK\nru: сварено 1\n\nGET /board?lang=ru\n200 OK\nru: сварено 1\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "GET /board?lang=ru\nGET /board?lang=en\nGET /board?lang=ru\nGET /board?lang=en",
+      "expectedStdout": "GET /board?lang=ru\n200 OK\nru: сварено 1\n\nGET /board?lang=en\n200 OK\nen: сварено 2\n\nGET /board?lang=ru\n200 OK\nru: сварено 1\n\nGET /board?lang=en\n200 OK\nen: сварено 2\n"
+    }
+  ],
+  "hints": [
+    "Служба `AddOutputCache()`, на конвейере `UseOutputCache()`.",
+    "На адресе `.CacheOutput(policy => ...)`.",
+    "`policy.SetVaryByQuery(\"lang\")` разделяет ответы по языку."
+  ],
+  "solution": "var builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddOutputCache();\nvar app = builder.Build();\n\napp.UseOutputCache();\n\nint cooked = 0;\napp.MapGet(\"/board\", (string lang) => $\"{lang}: сварено {++cooked}\")\n    .CacheOutput(policy => policy.SetVaryByQuery(\"lang\"));\n\napp.Run();\n",
+  "explanation": "До функции дошёл только первый запрос на каждом языке.",
+  "difficulty": "medium"
+}

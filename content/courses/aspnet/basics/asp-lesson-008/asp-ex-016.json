@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-016",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Одна заявка на запрос",
+  "purpose": "Scoped служба передаёт данные между шагами одного запроса и не путает разных людей.",
+  "statement": "Middleware записывает имя из заголовка `X-Name` в службу `Guest`, а адрес `/hello` его читает. Сейчас имя теряется: зарегистрируй `Guest` с верным сроком и заполни его в middleware.",
+  "starterCode": "var builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddTransient<Guest>();\nvar app = builder.Build();\n\napp.Use(async (context, next) =>\n{\n    await next(context);\n});\n\napp.MapGet(\"/hello\", (Guest guest) => $\"Привет, {guest.Name}!\");\n\napp.Run();\n\nclass Guest\n{\n    public string Name { get; set; } = \"гость\";\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /hello\nX-Name: Мира\n\nGET /hello\nX-Name: Кай",
+      "expectedStdout": "GET /hello\n200 OK\nПривет, Мира!\n\nGET /hello\n200 OK\nПривет, Кай!\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "GET /hello\nX-Name: Иона",
+      "expectedStdout": "GET /hello\n200 OK\nПривет, Иона!\n"
+    }
+  ],
+  "hints": [
+    "Внутри одного запроса объект должен быть один и тот же.",
+    "В middleware службу можно попросить так: `context.RequestServices.GetRequiredService<Guest>()`.",
+    "`builder.Services.AddScoped<Guest>();` и `guest.Name = context.Request.Headers[\"X-Name\"].ToString();`"
+  ],
+  "solution": "var builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddScoped<Guest>();\nvar app = builder.Build();\n\napp.Use(async (context, next) =>\n{\n    Guest guest = context.RequestServices.GetRequiredService<Guest>();\n    guest.Name = context.Request.Headers[\"X-Name\"].ToString();\n    await next(context);\n});\n\napp.MapGet(\"/hello\", (Guest guest) => $\"Привет, {guest.Name}!\");\n\napp.Run();\n\nclass Guest\n{\n    public string Name { get; set; } = \"гость\";\n}\n",
+  "explanation": "У второго запроса своя служба, поэтому чужое имя к нему не попало.",
+  "difficulty": "medium"
+}

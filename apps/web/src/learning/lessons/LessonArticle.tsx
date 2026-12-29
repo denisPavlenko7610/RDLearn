@@ -26,6 +26,7 @@ import {livePageKinds} from '../../../../../packages/live-page/kinds.ts';
 import {findLivePageKind} from '../../practice/live-page/live-page-kind.ts';
 import {parseWork} from './activities/work.ts';
 import {parseQuiz} from './activities/quiz.ts';
+import {ServerAnswers} from './ServerAnswers';
 import {SafeMarkdown} from '../content/SafeMarkdown';
 import {LessonRunnerContext, useLessonRunner} from './useLessonRunner';
 
@@ -40,11 +41,20 @@ function getText(node: MarkdownElement): string {
         .join('');
 }
 
-function RunnableExample({source, broken, children}: { source: string; broken: boolean; children: ReactNode }) {
+interface RunnableExampleProps {
+    source: string;
+    /** What is sent to the server that the code starts. */
+    requests?: string;
+    broken: boolean;
+    children: ReactNode;
+}
+
+function RunnableExample({source, requests: initialRequests = '', broken, children}: RunnableExampleProps) {
     const runner = useContext(LessonRunnerContext);
     const waitForPreload = useContext(PreloadContext);
     const id = useId();
     const [code, setCode] = useState(source);
+    const [requests, setRequests] = useState(initialRequests);
     const [editing, setEditing] = useState(false);
     if (!runner) return <pre>{children}</pre>;
 
@@ -71,6 +81,25 @@ function RunnableExample({source, broken, children}: { source: string; broken: b
             ) : (
                 <pre>{children}</pre>
             )}
+            {initialRequests && (
+                <>
+                    <p className="lesson-example-title">{messages.lesson.requests}</p>
+                    {editing ? (
+                        <textarea
+                            className="lesson-example-editor"
+                            aria-label={messages.lesson.requests}
+                            rows={requests.split('\n').length + 1}
+                            value={requests}
+                            spellCheck={false}
+                            autoCapitalize="off"
+                            autoCorrect="off"
+                            onChange={event => setRequests(event.currentTarget.value)}
+                        />
+                    ) : (
+                        <pre>{requests}</pre>
+                    )}
+                </>
+            )}
             <div className="lesson-example-actions">
                 {active ? (
                     <Button variant="stop" onClick={runner.stop}>
@@ -78,7 +107,7 @@ function RunnableExample({source, broken, children}: { source: string; broken: b
                     </Button>
                 ) : (
                     <Button variant="primary" disabled={runner.activeId !== null || (waitForPreload && !runner.ready)}
-                            onClick={() => runner.run(id, code)}>
+                            onClick={() => runner.run(id, code, requests)}>
                         <span aria-hidden="true">▶</span> {messages.practice.run}
                     </Button>
                 )}
@@ -88,6 +117,7 @@ function RunnableExample({source, broken, children}: { source: string; broken: b
                         disabled={active}
                         onClick={() => {
                             setCode(source);
+                            setRequests(initialRequests);
                             setEditing(false);
                         }}
                     >
@@ -111,9 +141,14 @@ function RunnableExample({source, broken, children}: { source: string; broken: b
                     ))}
                 {result && (
                     <>
-                        {result.stdout && (
-                            <pre className="lesson-example-output">{alignOutput(result.stdout, runner.language)}</pre>
-                        )}
+                        {result.stdout &&
+                            (runner.language === 'aspnet' ? (
+                                <ServerAnswers output={result.stdout}/>
+                            ) : (
+                                <pre className="lesson-example-output">
+                                    {alignOutput(result.stdout, runner.language)}
+                                </pre>
+                            ))}
                         {result.diagnostics.map((diagnostic, index) => (
                             <p className="lesson-example-error" key={index}>
                                 {messages.lesson.exampleDiagnostic(diagnostic.line, diagnostic.message)}
@@ -225,7 +260,11 @@ const lessonComponents: Components = {
             meta.includes('run')
         ) {
             return (
-                <RunnableExample source={source} broken={meta.includes('broken') || meta.includes('crash')}>
+                <RunnableExample
+                    source={source}
+                    requests={code.properties.dataRequests?.toString()}
+                    broken={meta.includes('broken') || meta.includes('crash')}
+                >
                     {children}
                 </RunnableExample>
             );

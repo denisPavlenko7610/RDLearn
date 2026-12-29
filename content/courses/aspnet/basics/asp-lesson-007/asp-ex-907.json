@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-907",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Прогноз со спутника",
+  "purpose": "Подмена источника одной строкой, без правок в адресах.",
+  "request": {
+    "programId": "sky-source",
+    "speaker": "mark",
+    "mood": "happy",
+    "text": "Со спутника видно дальше, чем с крыши. И не дует. Переключи прогноз, только чтобы остальное не посыпалось.",
+    "after": {
+      "mood": "laugh",
+      "text": "«Спутник: ясно». На крыше в это время шёл снег. Прямо на термометр."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Всё ещё крыша. Посмотри, какой класс записан справа от `IWeather`."
+    }
+  },
+  "statement": "Рядом с `RoofWeather` напиши `SatelliteWeather`: он возвращает `Спутник: ясно`. Подключи его вместо крыши, адрес `/weather` не трогай.",
+  "starterCode": "var builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddSingleton<IWeather, RoofWeather>();\nvar app = builder.Build();\n\napp.MapGet(\"/weather\", (IWeather weather) => weather.Now());\napp.MapGet(\"/board\", (IWeather weather) => $\"Табло. {weather.Now()}\");\n\napp.Run();\n\ninterface IWeather\n{\n    string Now();\n}\n\nclass RoofWeather : IWeather\n{\n    public string Now() => \"Крыша: сдуло термометр\";\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /weather",
+      "expectedStdout": "GET /weather\n200 OK\nСпутник: ясно\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "GET /board\nGET /weather",
+      "expectedStdout": "GET /board\n200 OK\nТабло. Спутник: ясно\n\nGET /weather\n200 OK\nСпутник: ясно\n"
+    }
+  ],
+  "hints": [
+    "Новый класс тоже реализует `IWeather`.",
+    "Меняется только правая часть регистрации.",
+    "`builder.Services.AddSingleton<IWeather, SatelliteWeather>();`"
+  ],
+  "solution": "var builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddSingleton<IWeather, SatelliteWeather>();\nvar app = builder.Build();\n\napp.MapGet(\"/weather\", (IWeather weather) => weather.Now());\napp.MapGet(\"/board\", (IWeather weather) => $\"Табло. {weather.Now()}\");\n\napp.Run();\n\ninterface IWeather\n{\n    string Now();\n}\n\nclass RoofWeather : IWeather\n{\n    public string Now() => \"Крыша: сдуло термометр\";\n}\n\nclass SatelliteWeather : IWeather\n{\n    public string Now() => \"Спутник: ясно\";\n}\n",
+  "explanation": "Адрес `/weather` даже не заметил замены.",
+  "difficulty": "medium"
+}

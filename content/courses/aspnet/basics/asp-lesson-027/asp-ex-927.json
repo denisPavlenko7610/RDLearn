@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-927",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Ящик «Кладите сюда»",
+  "purpose": "Заявка, номер и состояние: полный путь долгой работы.",
+  "request": {
+    "programId": "repair-box",
+    "speaker": "ren",
+    "mood": "laugh",
+    "text": "Стоят над душой, дышат на чайник. Пусть кладут в ящик, берут номер и сами смотрят, готово или нет.",
+    "after": {
+      "mood": "happy",
+      "text": "В ящике одиннадцать чайников. Над душой ни одного. Дышится!"
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Гость не нашёл свою вещь. Проверь, что состояние записано до того, как вещь попала в очередь."
+    }
+  },
+  "statement": "`POST /repairs/{item}` ставит состояние `в очереди`, кладёт вещь в очередь и отвечает 202 с адресом `/repairs/{item}`. Работник после починки ставит `готово`. `GET /repairs/{item}` отдаёт состояние или 404.",
+  "starterCode": "using System.Collections.Concurrent;\nusing System.Threading.Channels;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddSingleton(Channel.CreateUnbounded<string>());\nbuilder.Services.AddSingleton<Board>();\nbuilder.Services.AddHostedService<Workshop>();\nvar app = builder.Build();\n\napp.MapPost(\"/repairs/{item}\", async (string item, Channel<string> queue, Board board) =>\n{\n    await Task.Yield();\n    return Results.Accepted();\n});\n\napp.MapGet(\"/repairs/{item}\", async (string item, Board board) =>\n{\n    await Task.Delay(50);\n    return Results.NotFound();\n});\n\napp.Run();\n\nclass Board\n{\n    public ConcurrentDictionary<string, string> States { get; } = new();\n}\n\nclass Workshop(Channel<string> queue, Board board) : BackgroundService\n{\n    protected override async Task ExecuteAsync(CancellationToken stoppingToken)\n    {\n        await foreach (string item in queue.Reader.ReadAllAsync(stoppingToken))\n        {\n            await Task.Yield();\n        }\n    }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "POST /repairs/kettle\nGET /repairs/kettle",
+      "expectedStdout": "POST /repairs/kettle\n202 Accepted\nLocation: /repairs/kettle\n\nGET /repairs/kettle\n200 OK\nготово\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "GET /repairs/lamp\nPOST /repairs/lamp\nGET /repairs/lamp",
+      "expectedStdout": "GET /repairs/lamp\n404 Not Found\n\nPOST /repairs/lamp\n202 Accepted\nLocation: /repairs/lamp\n\nGET /repairs/lamp\n200 OK\nготово\n"
+    }
+  ],
+  "hints": [
+    "Состояния лежат в общей службе `Board` со словарём.",
+    "Сначала запиши состояние, потом клади в очередь: иначе работник успеет раньше.",
+    "В работнике: `board.States[item] = \"готово\";`."
+  ],
+  "solution": "using System.Collections.Concurrent;\nusing System.Threading.Channels;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddSingleton(Channel.CreateUnbounded<string>());\nbuilder.Services.AddSingleton<Board>();\nbuilder.Services.AddHostedService<Workshop>();\nvar app = builder.Build();\n\napp.MapPost(\"/repairs/{item}\", async (string item, Channel<string> queue, Board board) =>\n{\n    board.States[item] = \"в очереди\";\n    await queue.Writer.WriteAsync(item);\n    return Results.Accepted($\"/repairs/{item}\");\n});\n\napp.MapGet(\"/repairs/{item}\", async (string item, Board board) =>\n{\n    await Task.Delay(50);\n    return board.States.TryGetValue(item, out string? state) ? Results.Text(state) : Results.NotFound();\n});\n\napp.Run();\n\nclass Board\n{\n    public ConcurrentDictionary<string, string> States { get; } = new();\n}\n\nclass Workshop(Channel<string> queue, Board board) : BackgroundService\n{\n    protected override async Task ExecuteAsync(CancellationToken stoppingToken)\n    {\n        await foreach (string item in queue.Reader.ReadAllAsync(stoppingToken))\n        {\n            board.States[item] = \"готово\";\n        }\n    }\n}\n",
+  "explanation": "По одному адресу гость узнаёт, стоять ему ещё или уже забирать.",
+  "difficulty": "hard"
+}

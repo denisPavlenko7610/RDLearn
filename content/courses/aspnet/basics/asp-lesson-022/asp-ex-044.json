@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-044",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Срок годности",
+  "purpose": "Просроченный пропуск не хуже поддельного: пускать нельзя.",
+  "statement": "Пропуск выглядит как `kai:900`, где 900 это минута, до которой он годен. Сейчас минута `now`. Верни 200 и имя, если `now` меньше срока, иначе 401.",
+  "starterCode": "var app = WebApplication.CreateBuilder(args).Build();\n\nint now = 840;\n\napp.MapGet(\"/enter\", (string pass) =>\n{\n    return Results.Text(pass);\n});\n\napp.Run();\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /enter?pass=kai:900\nGET /enter?pass=kai:800",
+      "expectedStdout": "GET /enter?pass=kai:900\n200 OK\nkai\n\nGET /enter?pass=kai:800\n401 Unauthorized\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int now = 840;",
+          "to": "int now = 900;"
+        }
+      ],
+      "requests": "GET /enter?pass=mira:900\nGET /enter?pass=mira:901",
+      "expectedStdout": "GET /enter?pass=mira:900\n401 Unauthorized\n\nGET /enter?pass=mira:901\n200 OK\nmira\n"
+    }
+  ],
+  "hints": [
+    "Части разделит `pass.Split(':')`.",
+    "Срок: `int.Parse(parts[1])`.",
+    "`return now < int.Parse(parts[1]) ? Results.Text(parts[0]) : Results.Unauthorized();`"
+  ],
+  "solution": "var app = WebApplication.CreateBuilder(args).Build();\n\nint now = 840;\n\napp.MapGet(\"/enter\", (string pass) =>\n{\n    string[] parts = pass.Split(':');\n    return now < int.Parse(parts[1]) ? Results.Text(parts[0]) : Results.Unauthorized();\n});\n\napp.Run();\n",
+  "explanation": "Ровно в минуту срока пропуск уже не действует.",
+  "difficulty": "medium"
+}

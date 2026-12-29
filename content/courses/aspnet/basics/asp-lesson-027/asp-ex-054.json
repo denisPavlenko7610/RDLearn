@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-054",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Один битый не остановит",
+  "purpose": "Ошибка в одном деле не должна уронить работника и весь сервер.",
+  "statement": "Работник падает на письме `bad`, и остальные письма не уходят. Поймай `FormatException` внутри цикла, запиши Warning `Пропущено: bad` и продолжай.",
+  "starterCode": "using System.Threading.Channels;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddSingleton(Channel.CreateUnbounded<string>());\nbuilder.Services.AddHostedService<Mailer>();\nvar app = builder.Build();\n\napp.MapPost(\"/letters/{letter}\", async (string letter, Channel<string> queue) =>\n{\n    await queue.Writer.WriteAsync(letter);\n    await Task.Delay(30);\n    return Results.Accepted();\n});\n\napp.Run();\n\nclass Mailer(Channel<string> queue, ILogger<Mailer> logger) : BackgroundService\n{\n    protected override async Task ExecuteAsync(CancellationToken stoppingToken)\n    {\n        await foreach (string letter in queue.Reader.ReadAllAsync(stoppingToken))\n        {\n            Send(letter);\n        }\n    }\n\n    private void Send(string letter)\n    {\n        if (letter == \"bad\") throw new FormatException();\n        logger.LogInformation(\"Отправлено: {Letter}\", letter);\n    }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "POST /letters/bad\nPOST /letters/hello",
+      "expectedStdout": "POST /letters/bad\nwarn: Пропущено: bad\n202 Accepted\n\nPOST /letters/hello\ninfo: Отправлено: hello\n202 Accepted\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "POST /letters/one\nPOST /letters/bad\nPOST /letters/two",
+      "expectedStdout": "POST /letters/one\ninfo: Отправлено: one\n202 Accepted\n\nPOST /letters/bad\nwarn: Пропущено: bad\n202 Accepted\n\nPOST /letters/two\ninfo: Отправлено: two\n202 Accepted\n"
+    }
+  ],
+  "hints": [
+    "`try` нужен внутри `foreach`, а не вокруг него.",
+    "В журнал: `logger.LogWarning(\"Пропущено: {Letter}\", letter);`.",
+    "Ловить надо только `FormatException`."
+  ],
+  "solution": "using System.Threading.Channels;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddSingleton(Channel.CreateUnbounded<string>());\nbuilder.Services.AddHostedService<Mailer>();\nvar app = builder.Build();\n\napp.MapPost(\"/letters/{letter}\", async (string letter, Channel<string> queue) =>\n{\n    await queue.Writer.WriteAsync(letter);\n    await Task.Delay(30);\n    return Results.Accepted();\n});\n\napp.Run();\n\nclass Mailer(Channel<string> queue, ILogger<Mailer> logger) : BackgroundService\n{\n    protected override async Task ExecuteAsync(CancellationToken stoppingToken)\n    {\n        await foreach (string letter in queue.Reader.ReadAllAsync(stoppingToken))\n        {\n            try\n            {\n                Send(letter);\n            }\n            catch (FormatException)\n            {\n                logger.LogWarning(\"Пропущено: {Letter}\", letter);\n            }\n        }\n    }\n\n    private void Send(string letter)\n    {\n        if (letter == \"bad\") throw new FormatException();\n        logger.LogInformation(\"Отправлено: {Letter}\", letter);\n    }\n}\n",
+  "explanation": "Работник записал неудачу и взял следующее письмо.",
+  "difficulty": "medium"
+}

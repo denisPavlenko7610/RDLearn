@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-032",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Две цены",
+  "purpose": "Две формы ответа над одной службой, без копии логики.",
+  "statement": "Служба `Prices` считает цену в копейках. `/v1/price/{id}` отдаёт `{\"price\": 45}` в рублях целым числом, `/v2/price/{id}` отдаёт `{\"amount\": 4550, \"currency\": \"RUB\"}`.",
+  "starterCode": "var builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddSingleton<Prices>();\nvar app = builder.Build();\n\napp.MapGet(\"/price/{id:int}\", (int id, Prices prices) => new { Price = prices.InKopecks(id) });\n\napp.Run();\n\nclass Prices\n{\n    public int InKopecks(int id) => id * 1000 + 550;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /v1/price/4\nGET /v2/price/4",
+      "expectedStdout": "GET /v1/price/4\n200 OK\n{\"price\":45}\n\nGET /v2/price/4\n200 OK\n{\"amount\":4550,\"currency\":\"RUB\"}\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "GET /v1/price/9\nGET /v2/price/9\nGET /price/9",
+      "expectedStdout": "GET /v1/price/9\n200 OK\n{\"price\":95}\n\nGET /v2/price/9\n200 OK\n{\"amount\":9550,\"currency\":\"RUB\"}\n\nGET /price/9\n404 Not Found\n"
+    }
+  ],
+  "hints": [
+    "Сделай две группы: `MapGroup(\"/v1\")` и `MapGroup(\"/v2\")`.",
+    "Рубли это целая часть от деления копеек на 100.",
+    "Обе версии просят одну и ту же службу."
+  ],
+  "solution": "var builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddSingleton<Prices>();\nvar app = builder.Build();\n\napp.MapGroup(\"/v1\").MapGet(\"/price/{id:int}\", (int id, Prices prices) =>\n    new { Price = prices.InKopecks(id) / 100 });\napp.MapGroup(\"/v2\").MapGet(\"/price/{id:int}\", (int id, Prices prices) =>\n    new { Amount = prices.InKopecks(id), Currency = \"RUB\" });\n\napp.Run();\n\nclass Prices\n{\n    public int InKopecks(int id) => id * 1000 + 550;\n}\n",
+  "explanation": "Округлённые рубли теряли копейки. Поэтому и понадобилась вторая версия.",
+  "difficulty": "medium"
+}

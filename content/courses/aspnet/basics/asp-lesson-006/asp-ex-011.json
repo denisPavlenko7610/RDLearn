@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-011",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Счётчик на входе",
+  "purpose": "Один шаг на входе видит запросы ко всем адресам сразу.",
+  "statement": "Добавь middleware, который перед каждым запросом печатает `Запрос 1: /a`, где 1 это номер запроса, и передаёт его дальше.",
+  "starterCode": "var app = WebApplication.CreateBuilder(args).Build();\n\nint count = 0;\n\n\napp.MapGet(\"/a\", () => \"A\");\napp.MapGet(\"/b\", () => \"B\");\n\napp.Run();\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /a\nGET /b",
+      "expectedStdout": "GET /a\nЗапрос 1: /a\n200 OK\nA\n\nGET /b\nЗапрос 2: /b\n200 OK\nB\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "GET /b\nGET /c\nGET /a",
+      "expectedStdout": "GET /b\nЗапрос 1: /b\n200 OK\nB\n\nGET /c\nЗапрос 2: /c\n404 Not Found\n\nGET /a\nЗапрос 3: /a\n200 OK\nA\n"
+    }
+  ],
+  "hints": [
+    "Номер храни в переменной `count` над `app.Use`.",
+    "Печатай до вызова `next`.",
+    "`Console.WriteLine($\"Запрос {++count}: {context.Request.Path}\"); await next(context);`"
+  ],
+  "solution": "var app = WebApplication.CreateBuilder(args).Build();\n\nint count = 0;\n\napp.Use(async (context, next) =>\n{\n    Console.WriteLine($\"Запрос {++count}: {context.Request.Path}\");\n    await next(context);\n});\n\napp.MapGet(\"/a\", () => \"A\");\napp.MapGet(\"/b\", () => \"B\");\n\napp.Run();\n",
+  "explanation": "Шаг сработал и для адреса, которого нет: 404 получается уже в конце конвейера.",
+  "difficulty": "easy"
+}

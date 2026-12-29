@@ -3,7 +3,8 @@
 import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { csharpCourseDirectories } from './courses.ts';
+import { webImports } from '../../apps/runner/src/workers/aspnet-imports.ts';
+import { aspnetCourseDirectories, csharpCourseDirectories } from './courses.ts';
 import { runDotnetPrograms } from './dotnet-programs.mjs';
 import { readBlocks, readExamples } from './lesson-blocks.mjs';
 import { readSnippets, snippetProgram } from './snippets.ts';
@@ -19,7 +20,7 @@ function hasPassed({ mode, expected }, { compiled, code, stdout, stderr }) {
 }
 
 const examples = [];
-for (const directory of csharpCourseDirectories) {
+for (const directory of [...csharpCourseDirectories, ...aspnetCourseDirectories]) {
   const root = path.join(process.cwd(), 'content', 'courses', directory);
   for (const lesson of (await readdir(root)).filter((name) => name.includes('-lesson-')).sort()) {
     const markdown = await readFile(path.join(root, lesson, 'lesson.md'), 'utf8');
@@ -33,7 +34,11 @@ for (const directory of csharpCourseDirectories) {
 const snippets = readSnippets(pathToFileURL(`${courseRoot}${path.sep}`));
 for (const snippet of snippets) examples.push({ name: snippet.id, mode: 'snippet', source: snippetProgram(snippet) });
 
-const results = await runDotnetPrograms(examples.map(({ mode, source }) => ({ source: `using System;\n${source}`, compileOnly: compileOnlyModes.includes(mode) })));
+const results = await runDotnetPrograms(examples.map(({ mode, source, requests }) => ({
+  source: `${requests === undefined ? 'using System;' : webImports}\n${source}`,
+  requests,
+  compileOnly: compileOnlyModes.includes(mode),
+})));
 let passed = 0;
 examples.forEach((example, index) => {
   const result = results[index];

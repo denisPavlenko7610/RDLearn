@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-017",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Имя станции",
+  "purpose": "Значение из настроек вместо строки, зашитой в код.",
+  "statement": "На `GET /` верни имя станции из настройки `Station:Name`.",
+  "starterCode": "var builder = WebApplication.CreateBuilder(args);\nbuilder.Configuration[\"Station:Name\"] = \"Полярная\";\nvar app = builder.Build();\n\napp.MapGet(\"/\", () => \"Станция\");\n\napp.Run();\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /",
+      "expectedStdout": "GET /\n200 OK\nПолярная\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "builder.Configuration[\"Station:Name\"] = \"Полярная\";",
+          "to": "builder.Configuration[\"Station:Name\"] = \"Морская\";"
+        }
+      ],
+      "requests": "GET /",
+      "expectedStdout": "GET /\n200 OK\nМорская\n"
+    }
+  ],
+  "hints": [
+    "Настройки приходят параметром `IConfiguration config`.",
+    "Значение берут по пути: раздел, двоеточие, поле.",
+    "`app.MapGet(\"/\", (IConfiguration config) => config[\"Station:Name\"]);`"
+  ],
+  "solution": "var builder = WebApplication.CreateBuilder(args);\nbuilder.Configuration[\"Station:Name\"] = \"Полярная\";\nvar app = builder.Build();\n\napp.MapGet(\"/\", (IConfiguration config) => config[\"Station:Name\"]);\n\napp.Run();\n",
+  "explanation": "Имя поменялось в настройках, а код остался прежним.",
+  "difficulty": "easy"
+}

@@ -1,10 +1,15 @@
 <Project Sdk="Microsoft.NET.Sdk.WebAssembly">
 
-    <!-- Roslyn and .NET that compile and run the learner's C# in the browser (ADR-022). -->
+    <!--
+        Roslyn and .NET that compile and run the learner's C# in the browser (ADR-024).
+        `-p:Edition=web` adds ASP.NET Core and is a download of its own (ADR-028).
+    -->
     <PropertyGroup>
+        <Edition Condition="'$(Edition)' == ''">console</Edition>
         <RoslynVersion>5.13.0</RoslynVersion>
         <!-- The conversion to .wasm compares only file dates and would keep an older compiler after an update. -->
-        <IntermediateOutputPath>$(BaseIntermediateOutputPath)$(Configuration)/roslyn-$(RoslynVersion)/</IntermediateOutputPath>
+        <IntermediateOutputPath>$(BaseIntermediateOutputPath)$(Configuration)/roslyn-$(RoslynVersion)-$(Edition)/</IntermediateOutputPath>
+        <OutputPath>bin/$(Configuration)/$(Edition)/</OutputPath>
         <OutputType>Exe</OutputType>
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
         <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
@@ -30,8 +35,87 @@
     </ItemGroup>
 
     <ItemGroup>
-        <!-- The learner's code is compiled against these (References in Program.cs), so the trimmer keeps them whole. -->
-        <TrimmerRootAssembly Include="System.Private.CoreLib;System.Runtime;System.Collections;System.Collections.Concurrent;System.Collections.Immutable;System.Console;System.Linq;System.Memory;System.ObjectModel;System.Runtime.Numerics;System.Runtime.InteropServices;System.Text.Json;System.Text.RegularExpressions;System.Text.Encodings.Web;System.Threading;System.Threading.Tasks.Parallel;System.Threading.Channels;System.ComponentModel.Primitives;System.Runtime.Extensions;System.Threading.Tasks;System.Threading.Thread" />
+        <!-- The learner's code is compiled against these, so the trimmer keeps them whole. -->
+        <LearnerReference Include="
+            System.Private.CoreLib; System.Runtime; System.Collections; System.Collections.Concurrent;
+            System.Collections.Immutable; System.Console; System.Linq; System.Memory;
+            System.ObjectModel; System.Runtime.Numerics; System.Runtime.InteropServices; System.Text.Json;
+            System.Text.RegularExpressions; System.Text.Encodings.Web; System.Threading; System.Threading.Tasks.Parallel;
+            System.Threading.Channels; System.ComponentModel.Primitives; System.Runtime.Extensions; System.Threading.Tasks;
+            System.Threading.Thread" />
+    </ItemGroup>
+
+    <PropertyGroup Condition="'$(Edition)' == 'web'">
+        <DefineConstants>$(DefineConstants);WEB</DefineConstants>
+        <!-- A server answers with these messages, for example when the data is wrong, so they have to be real. -->
+        <UseSystemResourceKeys>false</UseSystemResourceKeys>
+        <!-- The SDK has ASP.NET Core only for servers, yet its assemblies are plain IL and work in the browser too. -->
+        <AspNetCoreDirectory>$(NetCoreTargetingPackRoot)/../shared/Microsoft.AspNetCore.App/$(BundledNETCoreAppPackageVersion)/</AspNetCoreDirectory>
+    </PropertyGroup>
+
+    <ItemGroup Condition="'$(Edition)' == 'web'">
+        <!-- Without Blazor, Razor, gRPC transports and what needs Windows or a network. -->
+        <AspNetCoreAssembly Include="
+            Microsoft.AspNetCore; Microsoft.AspNetCore.Antiforgery; Microsoft.AspNetCore.Authentication; Microsoft.AspNetCore.Authentication.Abstractions;
+            Microsoft.AspNetCore.Authentication.BearerToken; Microsoft.AspNetCore.Authentication.Cookies; Microsoft.AspNetCore.Authentication.Core; Microsoft.AspNetCore.Authorization;
+            Microsoft.AspNetCore.Authorization.Policy; Microsoft.AspNetCore.Connections.Abstractions; Microsoft.AspNetCore.CookiePolicy; Microsoft.AspNetCore.Cors;
+            Microsoft.AspNetCore.Cryptography.Internal; Microsoft.AspNetCore.Cryptography.KeyDerivation; Microsoft.AspNetCore.DataProtection; Microsoft.AspNetCore.DataProtection.Abstractions;
+            Microsoft.AspNetCore.DataProtection.Extensions; Microsoft.AspNetCore.Diagnostics; Microsoft.AspNetCore.Diagnostics.Abstractions; Microsoft.AspNetCore.Diagnostics.HealthChecks;
+            Microsoft.AspNetCore.HostFiltering; Microsoft.AspNetCore.Hosting; Microsoft.AspNetCore.Hosting.Abstractions; Microsoft.AspNetCore.Hosting.Server.Abstractions;
+            Microsoft.AspNetCore.Html.Abstractions; Microsoft.AspNetCore.Http; Microsoft.AspNetCore.Http.Abstractions; Microsoft.AspNetCore.Http.Connections;
+            Microsoft.AspNetCore.Http.Connections.Common; Microsoft.AspNetCore.Http.Extensions; Microsoft.AspNetCore.Http.Features; Microsoft.AspNetCore.Http.Results;
+            Microsoft.AspNetCore.HttpLogging; Microsoft.AspNetCore.HttpOverrides; Microsoft.AspNetCore.HttpsPolicy; Microsoft.AspNetCore.Identity;
+            Microsoft.AspNetCore.Localization; Microsoft.AspNetCore.Localization.Routing; Microsoft.AspNetCore.Metadata; Microsoft.AspNetCore.Mvc;
+            Microsoft.AspNetCore.Mvc.Abstractions; Microsoft.AspNetCore.Mvc.ApiExplorer; Microsoft.AspNetCore.Mvc.Core; Microsoft.AspNetCore.Mvc.Cors;
+            Microsoft.AspNetCore.Mvc.DataAnnotations; Microsoft.AspNetCore.Mvc.Formatters.Json; Microsoft.AspNetCore.Mvc.Localization; Microsoft.AspNetCore.OutputCaching;
+            Microsoft.AspNetCore.RateLimiting; Microsoft.AspNetCore.RequestDecompression; Microsoft.AspNetCore.ResponseCaching; Microsoft.AspNetCore.ResponseCaching.Abstractions;
+            Microsoft.AspNetCore.ResponseCompression; Microsoft.AspNetCore.Rewrite; Microsoft.AspNetCore.Routing; Microsoft.AspNetCore.Routing.Abstractions;
+            Microsoft.AspNetCore.Server.Kestrel; Microsoft.AspNetCore.Server.Kestrel.Core; Microsoft.AspNetCore.Server.Kestrel.Transport.NamedPipes; Microsoft.AspNetCore.Server.Kestrel.Transport.Quic;
+            Microsoft.AspNetCore.Server.Kestrel.Transport.Sockets; Microsoft.AspNetCore.Session; Microsoft.AspNetCore.SignalR; Microsoft.AspNetCore.SignalR.Common;
+            Microsoft.AspNetCore.SignalR.Core; Microsoft.AspNetCore.SignalR.Protocols.Json; Microsoft.AspNetCore.StaticAssets; Microsoft.AspNetCore.StaticFiles;
+            Microsoft.AspNetCore.WebSockets; Microsoft.AspNetCore.WebUtilities; Microsoft.Extensions.Caching.Abstractions; Microsoft.Extensions.Caching.Memory;
+            Microsoft.Extensions.Configuration; Microsoft.Extensions.Configuration.Abstractions; Microsoft.Extensions.Configuration.Binder; Microsoft.Extensions.Configuration.CommandLine;
+            Microsoft.Extensions.Configuration.EnvironmentVariables; Microsoft.Extensions.Configuration.FileExtensions; Microsoft.Extensions.Configuration.Ini; Microsoft.Extensions.Configuration.Json;
+            Microsoft.Extensions.Configuration.KeyPerFile; Microsoft.Extensions.Configuration.UserSecrets; Microsoft.Extensions.DependencyInjection; Microsoft.Extensions.DependencyInjection.Abstractions;
+            Microsoft.Extensions.Diagnostics; Microsoft.Extensions.Diagnostics.Abstractions; Microsoft.Extensions.Diagnostics.HealthChecks; Microsoft.Extensions.Diagnostics.HealthChecks.Abstractions;
+            Microsoft.Extensions.Features; Microsoft.Extensions.FileProviders.Abstractions; Microsoft.Extensions.FileProviders.Composite; Microsoft.Extensions.FileProviders.Embedded;
+            Microsoft.Extensions.FileProviders.Physical; Microsoft.Extensions.FileSystemGlobbing; Microsoft.Extensions.Hosting; Microsoft.Extensions.Hosting.Abstractions;
+            Microsoft.Extensions.Http; Microsoft.Extensions.Identity.Core; Microsoft.Extensions.Identity.Stores; Microsoft.Extensions.Localization;
+            Microsoft.Extensions.Localization.Abstractions; Microsoft.Extensions.Logging; Microsoft.Extensions.Logging.Abstractions; Microsoft.Extensions.Logging.Configuration;
+            Microsoft.Extensions.Logging.Console; Microsoft.Extensions.Logging.Debug; Microsoft.Extensions.Logging.EventSource; Microsoft.Extensions.Logging.TraceSource;
+            Microsoft.Extensions.ObjectPool; Microsoft.Extensions.Options; Microsoft.Extensions.Options.ConfigurationExtensions; Microsoft.Extensions.Options.DataAnnotations;
+            Microsoft.Extensions.Primitives; Microsoft.Extensions.Validation; Microsoft.Extensions.WebEncoders; Microsoft.Net.Http.Headers;
+            System.Threading.RateLimiting" />
+        <Reference Include="@(AspNetCoreAssembly)" HintPath="$(AspNetCoreDirectory)%(Identity).dll" />
+        <LearnerReference Include="@(AspNetCoreAssembly)" />
+        <LearnerReference Include="
+            System.Linq.Expressions; System.Security.Claims; System.Net.Primitives; System.Diagnostics.DiagnosticSource;
+            System.IO.Pipelines; System.ComponentModel; System.ComponentModel.Annotations; System.Private.Uri;
+            System.Net.Http; System.Net.Http.Json; System.Security.Cryptography" />
+    </ItemGroup>
+
+    <!-- Controllers bring the whole of Razor with them. Lessons have no views, so the learner does not download it. -->
+    <Target Name="LeaveViewsOut" AfterTargets="ILLink" BeforeTargets="_GatherWasmFilesToPublish" Condition="'$(Edition)' == 'web'">
+        <ItemGroup>
+            <ViewAssembly Include="
+                Microsoft.AspNetCore.Components; Microsoft.AspNetCore.Components.Endpoints; Microsoft.AspNetCore.Components.Forms;
+                Microsoft.AspNetCore.Components.Authorization; Microsoft.AspNetCore.Components.Web; Microsoft.AspNetCore.Mvc.Razor;
+                Microsoft.AspNetCore.Mvc.RazorPages; Microsoft.AspNetCore.Mvc.TagHelpers; Microsoft.AspNetCore.Mvc.ViewFeatures;
+                Microsoft.AspNetCore.Razor; Microsoft.AspNetCore.Razor.Runtime" />
+            <PublishedName Include="@(ResolvedFileToPublish->'%(Filename)')" Path="%(Identity)" Condition="'%(Extension)' == '.dll'" />
+            <OtherName Include="@(PublishedName)" Exclude="@(ViewAssembly)" />
+            <ViewFile Include="@(PublishedName)" Exclude="@(OtherName)" />
+            <ResolvedFileToPublish Remove="@(ViewFile->'%(Path)')" />
+        </ItemGroup>
+    </Target>
+
+    <ItemGroup Condition="'$(Edition)' != 'web'">
+        <Compile Remove="Web/**" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <TrimmerRootAssembly Include="@(LearnerReference)" />
+        <AssemblyMetadata Include="LearnerReferences" Value="@(LearnerReference, ',')" />
     </ItemGroup>
 
 </Project>

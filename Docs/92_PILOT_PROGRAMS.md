@@ -19,7 +19,7 @@
 | `network-basics`     | программа | [NET-001–015](../content/courses/foundations/87_FOUNDATIONS_COURSES.md) | CF-3444 |
 | `git`                | программа | [GIT-L001–040](../content/courses/git/36_GIT_COURSE.md) | CF-3159–CF-3166 |
 | `sql-basics`         | программа | шесть уроков CF-3109–CF-3114            | CF-3108–CF-3115  |
-| `aspnet-core`        | программа | [ASP-001–090](../content/courses/aspnet/69_ASPNET_COURSE.md) | CF-3167–CF-3185 |
+| `aspnet-core`        | есть      | [ASP-001–090](../content/courses/aspnet/69_ASPNET_COURSE.md) | CF-3167–CF-3185 |
 | `html-css`           | программа | [WEB-001–010](../content/courses/react/66_REACT_COURSE.md) | CF-3308–CF-3310 |
 | `javascript`         | программа | [JS](../content/courses/javascript/81_JAVASCRIPT_COURSE.md) | CF-3281–CF-3295 |
 | `typescript`         | программа | [TS](../content/courses/typescript/84_TYPESCRIPT_COURSE.md) | CF-3296–CF-3307 |

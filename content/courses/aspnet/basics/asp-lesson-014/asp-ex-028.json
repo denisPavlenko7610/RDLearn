@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-028",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Лимит словами",
+  "purpose": "Понятная ошибка отвечает на вопрос раньше, чем его зададут.",
+  "statement": "`POST /cargo/{weight}`: до 100 включительно ответ `Погружено`, больше 100 ответ 422 в формате Problem Details с заголовком `Слишком тяжело` и подробностью `Можно до 100 кг, а пришло 250`.",
+  "starterCode": "var app = WebApplication.CreateBuilder(args).Build();\n\napp.MapPost(\"/cargo/{weight:int}\", (int weight) =>\n    Results.Text(\"Погружено\"));\n\napp.Run();\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "POST /cargo/80\nPOST /cargo/250",
+      "expectedStdout": "POST /cargo/80\n200 OK\nПогружено\n\nPOST /cargo/250\n422 Unprocessable Entity\nContent-Type: application/problem+json\n{\"type\":\"https://tools.ietf.org/html/rfc4918#section-11.2\",\"title\":\"Слишком тяжело\",\"status\":422,\"detail\":\"Можно до 100 кг, а пришло 250\"}\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "POST /cargo/100\nPOST /cargo/101",
+      "expectedStdout": "POST /cargo/100\n200 OK\nПогружено\n\nPOST /cargo/101\n422 Unprocessable Entity\nContent-Type: application/problem+json\n{\"type\":\"https://tools.ietf.org/html/rfc4918#section-11.2\",\"title\":\"Слишком тяжело\",\"status\":422,\"detail\":\"Можно до 100 кг, а пришло 101\"}\n"
+    }
+  ],
+  "hints": [
+    "Такой ответ собирает `Results.Problem(...)`.",
+    "У него есть именованные параметры `title`, `detail`, `statusCode`.",
+    "`Results.Problem(title: \"Слишком тяжело\", detail: $\"Можно до 100 кг, а пришло {weight}\", statusCode: 422)`"
+  ],
+  "solution": "var app = WebApplication.CreateBuilder(args).Build();\n\napp.MapPost(\"/cargo/{weight:int}\", (int weight) =>\n    weight > 100\n        ? Results.Problem(title: \"Слишком тяжело\", detail: $\"Можно до 100 кг, а пришло {weight}\", statusCode: 422)\n        : Results.Text(\"Погружено\"));\n\napp.Run();\n",
+  "explanation": "422 говорит: запрос понятный, но выполнить его нельзя по правилам.",
+  "difficulty": "medium"
+}

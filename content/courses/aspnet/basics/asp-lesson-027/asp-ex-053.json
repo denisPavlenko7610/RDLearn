@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-053",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Принял, сделаю",
+  "purpose": "Ответ приходит сразу, хотя работа ещё впереди.",
+  "statement": "`POST /prints/{name}` должен класть имя файла в очередь и отвечать `202 Accepted` с адресом `/prints`. Работник уже готов.",
+  "starterCode": "using System.Threading.Channels;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddSingleton(Channel.CreateUnbounded<string>());\nbuilder.Services.AddSingleton<Tray>();\nbuilder.Services.AddHostedService<Printer>();\nvar app = builder.Build();\n\napp.MapPost(\"/prints/{name}\", async (string name, Channel<string> queue) =>\n{\n    await Task.Yield();\n    return Results.Ok();\n});\napp.MapGet(\"/prints\", async (Tray tray) =>\n{\n    await Task.Delay(50);\n    return tray.Pages;\n});\n\napp.Run();\n\nclass Tray\n{\n    public List<string> Pages { get; } = [];\n}\n\nclass Printer(Channel<string> queue, Tray tray) : BackgroundService\n{\n    protected override async Task ExecuteAsync(CancellationToken stoppingToken)\n    {\n        await foreach (string name in queue.Reader.ReadAllAsync(stoppingToken))\n            tray.Pages.Add($\"{name} напечатан\");\n    }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "POST /prints/map\nGET /prints",
+      "expectedStdout": "POST /prints/map\n202 Accepted\nLocation: /prints\n\nGET /prints\n200 OK\n[\"map напечатан\"]\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "POST /prints/menu\nPOST /prints/ticket\nGET /prints",
+      "expectedStdout": "POST /prints/menu\n202 Accepted\nLocation: /prints\n\nPOST /prints/ticket\n202 Accepted\nLocation: /prints\n\nGET /prints\n200 OK\n[\"menu напечатан\",\"ticket напечатан\"]\n"
+    }
+  ],
+  "hints": [
+    "В очередь кладёт `queue.Writer.WriteAsync(name)`.",
+    "Ответ собирает `Results.Accepted(\"/prints\")`.",
+    "`await queue.Writer.WriteAsync(name); return Results.Accepted(\"/prints\");`"
+  ],
+  "solution": "using System.Threading.Channels;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddSingleton(Channel.CreateUnbounded<string>());\nbuilder.Services.AddSingleton<Tray>();\nbuilder.Services.AddHostedService<Printer>();\nvar app = builder.Build();\n\napp.MapPost(\"/prints/{name}\", async (string name, Channel<string> queue) =>\n{\n    await queue.Writer.WriteAsync(name);\n    return Results.Accepted(\"/prints\");\n});\napp.MapGet(\"/prints\", async (Tray tray) =>\n{\n    await Task.Delay(50);\n    return tray.Pages;\n});\n\napp.Run();\n\nclass Tray\n{\n    public List<string> Pages { get; } = [];\n}\n\nclass Printer(Channel<string> queue, Tray tray) : BackgroundService\n{\n    protected override async Task ExecuteAsync(CancellationToken stoppingToken)\n    {\n        await foreach (string name in queue.Reader.ReadAllAsync(stoppingToken))\n            tray.Pages.Add($\"{name} напечатан\");\n    }\n}\n",
+  "explanation": "Работник забрал файлы сам, в том порядке, в каком их принесли.",
+  "difficulty": "easy"
+}

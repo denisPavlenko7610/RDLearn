@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-924",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Стекло с двух сторон",
+  "purpose": "Открытые данные видят все страницы, а управление только своя.",
+  "request": {
+    "programId": "glass-window",
+    "speaker": "delta",
+    "mood": "neutral",
+    "text": "Погоду показывать всем. Рычаг тревоги только своим. Сейчас стекло одинаковое для всех, и мне машут незнакомцы.",
+    "after": {
+      "mood": "laugh",
+      "text": "Незнакомцы видят погоду и машут снова. Это уже ритуал."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Кому-то досталось чужое стекло. Проверь, какое имя политики стоит у каждого адреса."
+    }
+  },
+  "statement": "Две политики: `open` пускает любой origin, `own` только `https://horizon.example` с любыми методами. Повесь `open` на `GET /weather`, а `own` на `DELETE /alarms/{id}`.",
+  "starterCode": "var builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddCors();\nvar app = builder.Build();\n\napp.UseCors();\napp.MapGet(\"/weather\", () => \"ясно\");\napp.MapDelete(\"/alarms/{id:int}\", (int id) => Results.NoContent());\n\napp.Run();\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /weather\nOrigin: https://strange.example\n\nDELETE /alarms/1\nOrigin: https://strange.example",
+      "expectedStdout": "GET /weather\n200 OK\nAccess-Control-Allow-Origin: *\nясно\n\nDELETE /alarms/1\n204 No Content\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "DELETE /alarms/1\nOrigin: https://horizon.example",
+      "expectedStdout": "DELETE /alarms/1\n204 No Content\nAccess-Control-Allow-Origin: https://horizon.example\n"
+    }
+  ],
+  "hints": [
+    "Именованную политику добавляют так: `options.AddPolicy(\"open\", policy => policy.AllowAnyOrigin())`.",
+    "На адрес её вешает `.RequireCors(\"open\")`.",
+    "`app.UseCors();` всё равно нужен."
+  ],
+  "solution": "var builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddCors(options =>\n{\n    options.AddPolicy(\"open\", policy => policy.AllowAnyOrigin());\n    options.AddPolicy(\"own\", policy => policy.WithOrigins(\"https://horizon.example\").AllowAnyMethod());\n});\nvar app = builder.Build();\n\napp.UseCors();\napp.MapGet(\"/weather\", () => \"ясно\").RequireCors(\"open\");\napp.MapDelete(\"/alarms/{id:int}\", (int id) => Results.NoContent()).RequireCors(\"own\");\n\napp.Run();\n",
+  "explanation": "Погоду смотрит кто угодно, а тревогу выключит только своя страница.",
+  "difficulty": "medium"
+}

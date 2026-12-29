@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-027",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Табло без паники",
+  "purpose": "Три строки, и ни одно исключение не доберётся до пассажиров.",
+  "statement": "Сейчас падение даёт пустой ответ. Включи единый формат ошибок: службы Problem Details, перехват исключений и страницы для пустых статусов.",
+  "starterCode": "var builder = WebApplication.CreateBuilder(args);\nvar app = builder.Build();\n\n\napp.MapGet(\"/board\", string () => throw new InvalidOperationException(\"Кабель 7 перегрызен\"));\napp.MapGet(\"/time\", () => \"06:40\");\n\napp.Run();\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /board",
+      "expectedStdout": "GET /board\nfail: InvalidOperationException: Кабель 7 перегрызен\n500 Internal Server Error\nContent-Type: application/problem+json\n{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.6.1\",\"title\":\"An error occurred while processing your request.\",\"status\":500,\"traceId\":\"request-1\"}\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "GET /time\nGET /lost",
+      "expectedStdout": "GET /time\n200 OK\n06:40\n\nGET /lost\n404 Not Found\nContent-Type: application/problem+json\n{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.5\",\"title\":\"Not Found\",\"status\":404,\"traceId\":\"request-2\"}\n"
+    }
+  ],
+  "hints": [
+    "Служба: `builder.Services.AddProblemDetails();`.",
+    "На конвейере: `UseExceptionHandler()` и `UseStatusCodePages()`.",
+    "Оба `Use` ставят до адресов."
+  ],
+  "solution": "var builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddProblemDetails();\nvar app = builder.Build();\n\napp.UseExceptionHandler();\napp.UseStatusCodePages();\n\napp.MapGet(\"/board\", string () => throw new InvalidOperationException(\"Кабель 7 перегрызен\"));\napp.MapGet(\"/time\", () => \"06:40\");\n\napp.Run();\n",
+  "explanation": "Текст исключения остался в журнале, а наружу ушёл вежливый ответ.",
+  "difficulty": "easy"
+}

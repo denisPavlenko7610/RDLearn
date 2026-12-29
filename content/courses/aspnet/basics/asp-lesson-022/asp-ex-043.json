@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-043",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Заглянуть в пропуск",
+  "purpose": "Данные токена читаются без ключа, поэтому секретам там не место.",
+  "statement": "`GET /read?token=...` получает токен из трёх частей через точку. Раскодируй **вторую** часть и верни её текст.",
+  "starterCode": "using System.Text;\nusing Microsoft.AspNetCore.WebUtilities;\n\nvar app = WebApplication.CreateBuilder(args).Build();\n\napp.MapGet(\"/read\", (string token) => token);\n\napp.Run();\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /read?token=e30.eyJzdWIiOiJ2ZXJhIn0.x",
+      "expectedStdout": "GET /read?token=e30.eyJzdWIiOiJ2ZXJhIn0.x\n200 OK\n{\"sub\":\"vera\"}\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "GET /read?token=e30.eyJzdWIiOiJrYWkiLCJyb2xlIjoiY29vayJ9.y",
+      "expectedStdout": "GET /read?token=e30.eyJzdWIiOiJrYWkiLCJyb2xlIjoiY29vayJ9.y\n200 OK\n{\"sub\":\"kai\",\"role\":\"cook\"}\n"
+    }
+  ],
+  "hints": [
+    "Раздели строку: `token.Split('.')`.",
+    "Вторая часть это индекс 1.",
+    "`Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(token.Split('.')[1]))`"
+  ],
+  "solution": "using System.Text;\nusing Microsoft.AspNetCore.WebUtilities;\n\nvar app = WebApplication.CreateBuilder(args).Build();\n\napp.MapGet(\"/read\", (string token) =>\n    Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(token.Split('.')[1])));\n\napp.Run();\n",
+  "explanation": "Ключ не понадобился. Всё, что лежит в JWT, видно каждому.",
+  "difficulty": "easy"
+}

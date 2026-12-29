@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-055",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Запасной ответ",
+  "purpose": "Молчание чужой службы не должно ронять свою.",
+  "statement": "Адрес `/weather` отвечает 500, когда спутник недоступен. Поймай `HttpRequestException` и верни `Погоды нет, зато есть какао`.",
+  "starterCode": "bool online = false;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddHttpClient(\"sky\", client => client.BaseAddress = new Uri(\"http://sky.example/\"))\n    .ConfigurePrimaryHttpMessageHandler(() => new Sky(online));\nvar app = builder.Build();\n\napp.MapGet(\"/weather\", async (IHttpClientFactory clients) =>\n{\n    return await clients.CreateClient(\"sky\").GetStringAsync(\"now\");\n});\n\napp.Run();\n\nclass Sky(bool online) : HttpMessageHandler\n{\n    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token) => online\n        ? Task.FromResult(new HttpResponseMessage { Content = new StringContent(\"ясно\") })\n        : throw new HttpRequestException(\"Спутник за горизонтом\");\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /weather",
+      "expectedStdout": "GET /weather\n200 OK\nПогоды нет, зато есть какао\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "bool online = false;",
+          "to": "bool online = true;"
+        }
+      ],
+      "requests": "GET /weather",
+      "expectedStdout": "GET /weather\n200 OK\nясно\n"
+    }
+  ],
+  "hints": [
+    "Оберни вызов в `try`.",
+    "Ловить надо только `HttpRequestException`.",
+    "`catch (HttpRequestException) { return \"Погоды нет, зато есть какао\"; }`"
+  ],
+  "solution": "bool online = false;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddHttpClient(\"sky\", client => client.BaseAddress = new Uri(\"http://sky.example/\"))\n    .ConfigurePrimaryHttpMessageHandler(() => new Sky(online));\nvar app = builder.Build();\n\napp.MapGet(\"/weather\", async (IHttpClientFactory clients) =>\n{\n    try\n    {\n        return await clients.CreateClient(\"sky\").GetStringAsync(\"now\");\n    }\n    catch (HttpRequestException)\n    {\n        return \"Погоды нет, зато есть какао\";\n    }\n});\n\napp.Run();\n\nclass Sky(bool online) : HttpMessageHandler\n{\n    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token) => online\n        ? Task.FromResult(new HttpResponseMessage { Content = new StringContent(\"ясно\") })\n        : throw new HttpRequestException(\"Спутник за горизонтом\");\n}\n",
+  "explanation": "Гости получили ответ, а о спутнике расскажет журнал.",
+  "difficulty": "easy"
+}

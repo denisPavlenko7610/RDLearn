@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-045",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Двое с ключом",
+  "purpose": "Одно правило пускает две роли, и описано оно в одном месте.",
+  "statement": "Опиши политику `cash`: доступ ролям `cashier` или `chief`. Повесь её на `/safe`.",
+  "starterCode": "using System.Security.Claims;\nusing Microsoft.AspNetCore.Authentication.BearerToken;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddAuthentication(BearerTokenDefaults.AuthenticationScheme).AddBearerToken();\nbuilder.Services.AddAuthorization();\nvar app = builder.Build();\n\napp.MapPost(\"/login\", (string role) => Results.SignIn(new ClaimsPrincipal(new ClaimsIdentity(\n    [new Claim(ClaimTypes.Role, role)], BearerTokenDefaults.AuthenticationScheme))));\n\napp.MapGet(\"/safe\", () => \"Монеты\");\n\napp.Run();\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "POST /login?role=mechanic\nGET /safe\nAuthorization: Bearer {{accessToken}}",
+      "expectedStdout": "POST /login?role=mechanic\n200 OK\n{\"tokenType\":\"Bearer\",\"accessToken\":\"L01pY3Jvc29m…\",\"expiresIn\":3600,\"refreshToken\":\"L01pY3Jvc29m…\"}\n\nGET /safe\n403 Forbidden\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "POST /login?role=chief\nGET /safe\nAuthorization: Bearer {{accessToken}}\n\nPOST /login?role=cashier\nGET /safe\nAuthorization: Bearer {{accessToken}}",
+      "expectedStdout": "POST /login?role=chief\n200 OK\n{\"tokenType\":\"Bearer\",\"accessToken\":\"L01pY3Jvc29m…\",\"expiresIn\":3600,\"refreshToken\":\"L01pY3Jvc29m…\"}\n\nGET /safe\n200 OK\nМонеты\n\nPOST /login?role=cashier\n200 OK\n{\"tokenType\":\"Bearer\",\"accessToken\":\"L01pY3Jvc29m…\",\"expiresIn\":3600,\"refreshToken\":\"L01pY3Jvc29m…\"}\n\nGET /safe\n200 OK\nМонеты\n"
+    }
+  ],
+  "hints": [
+    "Политику добавляют в `AddAuthorization(options => options.AddPolicy(...))`.",
+    "«Или» получается, когда роли стоят в одном вызове.",
+    "`options.AddPolicy(\"cash\", policy => policy.RequireRole(\"cashier\", \"chief\"))` и `.RequireAuthorization(\"cash\")`."
+  ],
+  "solution": "using System.Security.Claims;\nusing Microsoft.AspNetCore.Authentication.BearerToken;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddAuthentication(BearerTokenDefaults.AuthenticationScheme).AddBearerToken();\nbuilder.Services.AddAuthorization(options =>\n    options.AddPolicy(\"cash\", policy => policy.RequireRole(\"cashier\", \"chief\")));\nvar app = builder.Build();\n\napp.MapPost(\"/login\", (string role) => Results.SignIn(new ClaimsPrincipal(new ClaimsIdentity(\n    [new Claim(ClaimTypes.Role, role)], BearerTokenDefaults.AuthenticationScheme))));\n\napp.MapGet(\"/safe\", () => \"Монеты\").RequireAuthorization(\"cash\");\n\napp.Run();\n",
+  "explanation": "Механик вошёл, но не прошёл: 403, а не 401.",
+  "difficulty": "easy"
+}

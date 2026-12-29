@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-021",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Общее начало",
+  "purpose": "Повторяющаяся часть адреса пишется один раз.",
+  "statement": "Собери адреса в группу `/api/lamps`: `GET /api/lamps` отвечает `40 ламп`, `GET /api/lamps/{id}` отвечает `Лампа 3`.",
+  "starterCode": "var app = WebApplication.CreateBuilder(args).Build();\n\napp.MapGet(\"/lamps\", () => \"40 ламп\");\n\napp.Run();\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /api/lamps\nGET /api/lamps/3",
+      "expectedStdout": "GET /api/lamps\n200 OK\n40 ламп\n\nGET /api/lamps/3\n200 OK\nЛампа 3\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "GET /api/lamps/40\nGET /lamps",
+      "expectedStdout": "GET /api/lamps/40\n200 OK\nЛампа 40\n\nGET /lamps\n404 Not Found\n"
+    }
+  ],
+  "hints": [
+    "Группу создаёт `app.MapGroup(\"/api/lamps\")`.",
+    "Внутри группы адреса начинаются от неё: `\"/\"` и `\"/{id}\"`.",
+    "`lamps.MapGet(\"/{id:int}\", (int id) => $\"Лампа {id}\");`"
+  ],
+  "solution": "var app = WebApplication.CreateBuilder(args).Build();\n\nvar lamps = app.MapGroup(\"/api/lamps\");\nlamps.MapGet(\"/\", () => \"40 ламп\");\nlamps.MapGet(\"/{id:int}\", (int id) => $\"Лампа {id}\");\n\napp.Run();\n",
+  "explanation": "Переименовать раздел теперь можно одной правкой.",
+  "difficulty": "easy"
+}

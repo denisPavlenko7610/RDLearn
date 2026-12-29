@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-908",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Чашка, чайник, салфетка",
+  "purpose": "Три срока жизни в одном месте, и видно, чем они отличаются.",
+  "request": {
+    "programId": "cups-order",
+    "speaker": "sam",
+    "mood": "laugh",
+    "text": "Гости пьют из одной чашки и уже передружились. Но давай всё-таки как положено: чайник общий, чашка своя, салфетки новые.",
+    "after": {
+      "mood": "happy",
+      "text": "Чашки у всех свои. Дружат теперь через сахарницу."
+    },
+    "again": {
+      "mood": "worried",
+      "text": "Номера не сходятся. Проверь, у кого какой срок: общий, на гостя, на раз."
+    }
+  },
+  "statement": "Зарегистрируй службы так, чтобы чайник был один на всё кафе, чашка одна на гостя, а салфетка новая каждый раз.",
+  "starterCode": "var builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddSingleton<Kettle>();\nbuilder.Services.AddSingleton<Cup>();\nbuilder.Services.AddSingleton<Napkin>();\nvar app = builder.Build();\n\napp.MapGet(\"/visit\", (Kettle kettle, Cup cup, Cup again, Napkin first, Napkin second) =>\n    $\"чайник {kettle.Id}, чашка {cup.Id} {again.Id}, салфетки {first.Id} {second.Id}\");\n\napp.Run();\n\nclass Kettle { static int _made; public int Id { get; } = ++_made; }\nclass Cup { static int _made; public int Id { get; } = ++_made; }\nclass Napkin { static int _made; public int Id { get; } = ++_made; }\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /visit\nGET /visit",
+      "expectedStdout": "GET /visit\n200 OK\nчайник 1, чашка 1 1, салфетки 1 2\n\nGET /visit\n200 OK\nчайник 1, чашка 2 2, салфетки 3 4\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "GET /visit\nGET /visit\nGET /visit",
+      "expectedStdout": "GET /visit\n200 OK\nчайник 1, чашка 1 1, салфетки 1 2\n\nGET /visit\n200 OK\nчайник 1, чашка 2 2, салфетки 3 4\n\nGET /visit\n200 OK\nчайник 1, чашка 3 3, салфетки 5 6\n"
+    }
+  ],
+  "hints": [
+    "Чайнику подходит `AddSingleton`.",
+    "Чашка на один запрос: `AddScoped`.",
+    "Салфетка на каждую просьбу: `AddTransient`."
+  ],
+  "solution": "var builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddSingleton<Kettle>();\nbuilder.Services.AddScoped<Cup>();\nbuilder.Services.AddTransient<Napkin>();\nvar app = builder.Build();\n\napp.MapGet(\"/visit\", (Kettle kettle, Cup cup, Cup again, Napkin first, Napkin second) =>\n    $\"чайник {kettle.Id}, чашка {cup.Id} {again.Id}, салфетки {first.Id} {second.Id}\");\n\napp.Run();\n\nclass Kettle { static int _made; public int Id { get; } = ++_made; }\nclass Cup { static int _made; public int Id { get; } = ++_made; }\nclass Napkin { static int _made; public int Id { get; } = ++_made; }\n",
+  "explanation": "Номера всё рассказали: чайник не меняется, чашка меняется у гостя, салфетки кончаются.",
+  "difficulty": "medium"
+}

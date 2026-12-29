@@ -10,14 +10,14 @@ test('the address of the runtime changes with its content, and every file gets i
     t.after(() => rmSync(directory, {recursive: true}));
     writeFileSync(join(directory, 'dotnet.js'), 'one');
     writeFileSync(join(directory, 'System.Runtime.wasm'), 'two');
-    const base = dotnetBase(directory);
+    const base = dotnetBase('dotnet', directory);
     assert.match(base, /^dotnet\/[0-9a-f]{12}$/);
-    assert.equal(dotnetBase(directory), base);
+    assert.equal(dotnetBase('dotnet', directory), base);
 
     const files = [];
     dotnetAssets(base, directory).generateBundle.call({emitFile: ({fileName}) => files.push(fileName)});
     assert.deepEqual(files.sort(), [`${base}/System.Runtime.wasm`, `${base}/dotnet.js`]);
 
     writeFileSync(join(directory, 'dotnet.js'), 'changed');
-    assert.notEqual(dotnetBase(directory), base);
+    assert.notEqual(dotnetBase('dotnet', directory), base);
 });

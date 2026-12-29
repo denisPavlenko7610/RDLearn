@@ -196,7 +196,9 @@ export function ResultPanel({
             {busy && ready && (
                 <div className="output-empty">
                     <span className="spinner" />{' '}
-                    {language !== 'csharp' ? messages.practice.running : messages.practice.compiling}
+                    {language === 'csharp' || language === 'aspnet'
+                        ? messages.practice.compiling
+                        : messages.practice.running}
                 </div>
             )}
             {result && (

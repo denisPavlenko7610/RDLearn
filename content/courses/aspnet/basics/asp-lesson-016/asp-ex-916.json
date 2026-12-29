@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-916",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Указатели рядом",
+  "purpose": "Старая версия живёт с предупреждением, новая без него.",
+  "request": {
+    "programId": "old-signs",
+    "speaker": "mira",
+    "mood": "neutral",
+    "text": "Старые указатели пока висят, но на них нужна дата, когда снимем. На новых даты быть не должно, их только повесили.",
+    "after": {
+      "mood": "happy",
+      "text": "Все видят дату. Трое уже спросили, можно ли забрать старый «Выход» на память."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Дата попала не туда. Она нужна на всей группе /v1 и только на ней."
+    }
+  },
+  "statement": "У группы `/v1` каждый ответ должен нести заголовок `X-Sunset: 2027-06-01`. У `/v2` его быть не должно. Адреса уже есть, допиши фильтр.",
+  "starterCode": "var app = WebApplication.CreateBuilder(args).Build();\n\nvar v1 = app.MapGroup(\"/v1\");\nv1.MapGet(\"/exit\", () => \"Выход\");\nv1.MapGet(\"/trains\", () => \"Поезда\");\n\nvar v2 = app.MapGroup(\"/v2\");\nv2.MapGet(\"/exit\", () => \"К поездам\");\n\napp.Run();\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /v1/exit\nGET /v2/exit",
+      "expectedStdout": "GET /v1/exit\n200 OK\nX-Sunset: 2027-06-01\nВыход\n\nGET /v2/exit\n200 OK\nК поездам\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "GET /v1/trains\nGET /v2/exit",
+      "expectedStdout": "GET /v1/trains\n200 OK\nX-Sunset: 2027-06-01\nПоезда\n\nGET /v2/exit\n200 OK\nК поездам\n"
+    }
+  ],
+  "hints": [
+    "Фильтр вешают на группу через `AddEndpointFilter`.",
+    "Ответ доступен как `context.HttpContext.Response`.",
+    "`context.HttpContext.Response.Headers[\"X-Sunset\"] = \"2027-06-01\"; return await next(context);`"
+  ],
+  "solution": "var app = WebApplication.CreateBuilder(args).Build();\n\nvar v1 = app.MapGroup(\"/v1\").AddEndpointFilter(async (context, next) =>\n{\n    context.HttpContext.Response.Headers[\"X-Sunset\"] = \"2027-06-01\";\n    return await next(context);\n});\nv1.MapGet(\"/exit\", () => \"Выход\");\nv1.MapGet(\"/trains\", () => \"Поезда\");\n\nvar v2 = app.MapGroup(\"/v2\");\nv2.MapGet(\"/exit\", () => \"К поездам\");\n\napp.Run();\n",
+  "explanation": "Заголовок поставлен до `next`: после ответа добавлять его уже поздно.",
+  "difficulty": "medium"
+}

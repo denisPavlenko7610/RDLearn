@@ -33,6 +33,15 @@ test('pairs runnable examples with their output and reads modes', () => {
   assert.match(findLessonProblems('```csharp run\nConsole.WriteLine(1);\n```\n', 'draft')[0], /output/);
 });
 
+test('reads the requests of a server example', () => {
+  const server = '```aspnet run\napp.Run();\n---\nGET /depot\n```\n\n```text output\nGET /depot\n200 OK\n```\n';
+  const [found] = readExamples(server);
+  assert.equal(found.mode, 'run');
+  assert.equal(found.expected, 'GET /depot\n200 OK\n');
+  assert.match(JSON.stringify(found), /GET \/depot/);
+  assert.deepEqual(findLessonProblems(server, 'draft'), []);
+});
+
 test('rejects invalid predict and order steps in any status', () => {
   const predict = '```predict cs-q-002\nЧто выведет?\n---\nConsole.WriteLine(1);\n= 1\n> Это число.\n```\n';
   const order = '```order\nСобери.\n1. a();\n2. b();\n> Сначала a.\n```\n';

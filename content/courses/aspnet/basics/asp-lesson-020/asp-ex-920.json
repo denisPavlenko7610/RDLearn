@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-920",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Дельта у двери",
+  "purpose": "Закрыто всё, а открытое названо явно: забытый адрес не утечёт.",
+  "request": {
+    "programId": "closed-by-default",
+    "speaker": "delta",
+    "mood": "thinking",
+    "text": "Обнаружен незакрытый люк. Предлагаю закрыть всё и открыть два: вход и приветствие. Печенье переношу за закрытую дверь.",
+    "after": {
+      "mood": "proud",
+      "text": "Все люки закрыты. Приветствие работает. Печенье в безопасности."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Открыт лишний адрес либо закрыт вход. Проверь, у кого стоит AllowAnonymous."
+    }
+  },
+  "statement": "Закрой всё приложение разом: в `AddAuthorization` задай `FallbackPolicy`, которая требует входа. Открытыми оставь только `/login` и `/hello`.",
+  "starterCode": "using System.Security.Claims;\nusing Microsoft.AspNetCore.Authentication.BearerToken;\nusing Microsoft.AspNetCore.Authorization;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddAuthentication(BearerTokenDefaults.AuthenticationScheme).AddBearerToken();\nbuilder.Services.AddAuthorization();\nvar app = builder.Build();\n\napp.MapPost(\"/login\", (string name) => Results.SignIn(new ClaimsPrincipal(\n    new ClaimsIdentity([new Claim(ClaimTypes.Name, name)], BearerTokenDefaults.AuthenticationScheme))));\napp.MapGet(\"/hello\", () => \"Привет\");\napp.MapGet(\"/cookies\", () => \"Печенье\");\napp.MapGet(\"/pipes\", () => \"Трубы\");\n\napp.Run();\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /hello\nGET /pipes",
+      "expectedStdout": "GET /hello\n200 OK\nПривет\n\nGET /pipes\n401 Unauthorized\nWWW-Authenticate: Bearer\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "GET /cookies\nPOST /login?name=Дельта\nGET /cookies\nAuthorization: Bearer {{accessToken}}",
+      "expectedStdout": "GET /cookies\n401 Unauthorized\nWWW-Authenticate: Bearer\n\nPOST /login?name=Дельта\n200 OK\n{\"tokenType\":\"Bearer\",\"accessToken\":\"L01pY3Jvc29m…\",\"expiresIn\":3600,\"refreshToken\":\"L01pY3Jvc29m…\"}\n\nGET /cookies\n200 OK\nПеченье\n"
+    }
+  ],
+  "hints": [
+    "Настройка: `builder.Services.AddAuthorization(options => options.FallbackPolicy = ...)`.",
+    "Политику собирает `new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build()`.",
+    "Открытому адресу добавляют `.AllowAnonymous()`."
+  ],
+  "solution": "using System.Security.Claims;\nusing Microsoft.AspNetCore.Authentication.BearerToken;\nusing Microsoft.AspNetCore.Authorization;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddAuthentication(BearerTokenDefaults.AuthenticationScheme).AddBearerToken();\nbuilder.Services.AddAuthorization(options =>\n    options.FallbackPolicy = new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());\nvar app = builder.Build();\n\napp.MapPost(\"/login\", (string name) => Results.SignIn(new ClaimsPrincipal(\n    new ClaimsIdentity([new Claim(ClaimTypes.Name, name)], BearerTokenDefaults.AuthenticationScheme))))\n    .AllowAnonymous();\napp.MapGet(\"/hello\", () => \"Привет\").AllowAnonymous();\napp.MapGet(\"/cookies\", () => \"Печенье\");\napp.MapGet(\"/pipes\", () => \"Трубы\");\n\napp.Run();\n",
+  "explanation": "Адрес `/pipes` никто отдельно не закрывал, и всё-таки он закрыт.",
+  "difficulty": "hard"
+}

@@ -1,9 +1,191 @@
 # CF-203 — C# эталоны в браузерном WASM runner
 
-Проверено: 2026-12-28T14:34:36.287Z. Microsoft Edge headless загрузил production preview runner; задания отправлены в собранный runtime Worker через контракт Check. stdout сравнивался с эталоном CF-202 (.NET 10); нормализованы только CRLF/LF.
+Проверено: 2026-12-29T22:37:20.814Z. Chromium headless загрузил production preview runner; задания отправлены в собранный runtime Worker через контракт Check. stdout сравнивался с эталоном CF-202 (.NET 10); нормализованы только CRLF/LF.
 
 | ID | Результат | Статус runner | Ожидалось | Получено |
 |---|---|---|---|---|
+| adv-ex-001 | PASS | passed | `2\n` | `2\n` |
+| adv-ex-002 | PASS | passed | `2\n` | `2\n` |
+| adv-ex-003 | PASS | passed | `фильтр,насос\n` | `фильтр,насос\n` |
+| adv-ex-004 | PASS | passed | `1 2 фильтр,насос\n` | `1 2 фильтр,насос\n` |
+| adv-ex-005 | PASS | passed | `2,3 -> 3,3\n` | `2,3 -> 3,3\n` |
+| adv-ex-006 | PASS | passed | `3 4\n` | `3 4\n` |
+| adv-ex-007 | PASS | passed | `12\n` | `12\n` |
+| adv-ex-008 | PASS | passed | `40,15,70\n` | `40,15,70\n` |
+| adv-ex-009 | PASS | passed | `True\n` | `True\n` |
+| adv-ex-010 | PASS | passed | `ошибка: min\n` | `ошибка: min\n` |
+| adv-ex-011 | PASS | passed | `4\n` | `4\n` |
+| adv-ex-012 | PASS | passed | `не найден\n` | `не найден\n` |
+| adv-ex-013 | PASS | passed | `3 4\n` | `3 4\n` |
+| adv-ex-014 | PASS | passed | `0 1 2 ` | `0 1 2 ` |
+| adv-ex-015 | PASS | passed | `0;1;2;\n` | `0;1;2;\n` |
+| adv-ex-016 | PASS | passed | `3 5 6 ` | `3 5 6 ` |
+| adv-ex-017 | PASS | passed | `9\n` | `9\n` |
+| adv-ex-018 | PASS | passed | `4 14\n` | `4 14\n` |
+| adv-ex-019 | PASS | passed | `99,0,12,42\n` | `99,0,12,42\n` |
+| adv-ex-020 | PASS | passed | `19\n` | `19\n` |
+| adv-ex-021 | PASS | passed | `1,4,6,4\n` | `1,4,6,4\n` |
+| adv-ex-022 | PASS | passed | `1,2 9\n` | `1,2 9\n` |
+| adv-ex-023 | PASS | passed | `3\n` | `3\n` |
+| adv-ex-024 | PASS | passed | `сбой\n0\n` | `сбой\n0\n` |
+| adv-ex-025 | PASS | passed | `есть\nнет\n` | `есть\nнет\n` |
+| adv-ex-026 | PASS | passed | `False 4\n` | `False 4\n` |
+| adv-ex-027 | PASS | passed | `тревога\nпроверка\nотчёт\n` | `тревога\nпроверка\nотчёт\n` |
+| adv-ex-028 | PASS | passed | `насос\nклапан\nдатчик\n` | `насос\nклапан\nдатчик\n` |
+| adv-ex-029 | PASS | passed | `1 4\n` | `1 4\n` |
+| adv-ex-030 | PASS | passed | `1,4,9\n` | `1,4,9\n` |
+| adv-ex-031 | PASS | passed | `10 99\n` | `10 99\n` |
+| adv-ex-032 | PASS | passed | `7\n` | `7\n` |
+| adv-ex-033 | PASS | passed | `1,4,9\n` | `1,4,9\n` |
+| adv-ex-034 | PASS | passed | `6 3\n` | `6 3\n` |
+| adv-ex-035 | PASS | passed | `Мира Кай Рен ` | `Мира Кай Рен ` |
+| adv-ex-036 | PASS | passed | `-1,0,2147483647\n` | `-1,0,2147483647\n` |
+| adv-ex-037 | PASS | passed | `4 10 4\n` | `4 10 4\n` |
+| adv-ex-038 | PASS | passed | `5,7\n` | `5,7\n` |
+| adv-ex-039 | PASS | passed | `A 5\nB 1\n` | `A 5\nB 1\n` |
+| adv-ex-040 | PASS | passed | `2,5,5,9\n` | `2,5,5,9\n` |
+| adv-ex-041 | PASS | passed | `температура\nнеизвестный\nдавление\n` | `температура\nнеизвестный\nдавление\n` |
+| adv-ex-042 | PASS | passed | `1 12\n2 0\n` | `1 12\n2 0\n` |
+| adv-ex-043 | PASS | passed | `Кай:фильтр,Рен:насос,Рен:кабель\n` | `Кай:фильтр,Рен:насос,Рен:кабель\n` |
+| adv-ex-044 | PASS | passed | `1,2,3\n` | `1,2,3\n` |
+| adv-ex-045 | PASS | passed | `0\n` | `0\n` |
+| adv-ex-046 | PASS | passed | `3 18\n` | `3 18\n` |
+| adv-ex-047 | PASS | passed | `4,6,8\n` | `4,6,8\n` |
+| adv-ex-048 | PASS | passed | `4,6,8\n` | `4,6,8\n` |
+| adv-ex-049 | PASS | passed | `сбой насоса\n` | `сбой насоса\n` |
+| adv-ex-050 | PASS | passed | `насос\nклапан\n` | `насос\nклапан\n` |
+| adv-ex-051 | PASS | passed | `3\n` | `3\n` |
+| adv-ex-052 | PASS | passed | `отмена\n` | `отмена\n` |
+| adv-ex-053 | PASS | passed | `1,2\n` | `1,2\n` |
+| adv-ex-054 | PASS | passed | `40\n` | `40\n` |
+| adv-ex-055 | PASS | passed | `дальний\n` | `дальний\n` |
+| adv-ex-056 | PASS | passed | `резерв\n` | `резерв\n` |
+| adv-ex-057 | PASS | passed | `6\n` | `6\n` |
+| adv-ex-058 | PASS | passed | `3\n` | `3\n` |
+| adv-ex-059 | PASS | passed | `таймаут\n` | `таймаут\n` |
+| adv-ex-060 | PASS | passed | `таймаут\n` | `таймаут\n` |
+| adv-ex-061 | PASS | passed | `2\n` | `2\n` |
+| adv-ex-062 | PASS | passed | `8\n` | `8\n` |
+| adv-ex-063 | PASS | passed | `6 4 10\n` | `6 4 10\n` |
+| adv-ex-064 | PASS | passed | `не хватает\n10\n` | `не хватает\n10\n` |
+| adv-ex-065 | PASS | passed | `5\n` | `5\n` |
+| adv-ex-066 | PASS | passed | `9\n` | `9\n` |
+| adv-ex-067 | PASS | passed | `2\n` | `2\n` |
+| adv-ex-068 | PASS | passed | `сбой\n1\n` | `сбой\n1\n` |
+| adv-ex-069 | PASS | passed | `2\n` | `2\n` |
+| adv-ex-070 | PASS | passed | `70 70 1\n` | `70 70 1\n` |
+| adv-ex-071 | PASS | passed | `6\n` | `6\n` |
+| adv-ex-072 | PASS | passed | `2\n` | `2\n` |
+| adv-ex-073 | PASS | passed | `1 2\n` | `1 2\n` |
+| adv-ex-074 | PASS | passed | `открыт\n` | `открыт\n` |
+| adv-ex-075 | PASS | passed | `тревога\n` | `тревога\n` |
+| adv-ex-076 | PASS | passed | `буфер\nсеть\n` | `буфер\nсеть\n` |
+| adv-ex-077 | PASS | passed | `3\n` | `3\n` |
+| adv-ex-078 | PASS | passed | `5 3\n` | `5 3\n` |
+| adv-ex-079 | PASS | passed | `{"Level":3,"Name":"base"}\nTrue\n` | `{"Level":3,"Name":"base"}\nTrue\n` |
+| adv-ex-080 | PASS | passed | `"3;4" Point { X = 3, Y = 4 }\n` | `"3;4" Point { X = 3, Y = 4 }\n` |
+| adv-ex-081 | PASS | passed | `2 21 C\n` | `2 21 C\n` |
+| adv-ex-082 | PASS | passed | `версия 7\n` | `версия 7\n` |
+| adv-ex-083 | PASS | passed | `отклонено\n` | `отклонено\n` |
+| adv-ex-084 | PASS | passed | `повреждено\n` | `повреждено\n` |
+| adv-ex-085 | PASS | passed | `0\n` | `0\n` |
+| adv-ex-086 | PASS | passed | `42 True\n` | `42 True\n` |
+| adv-ex-087 | PASS | passed | `в срок\n` | `в срок\n` |
+| adv-ex-088 | PASS | passed | `1\n` | `1\n` |
+| adv-ex-089 | PASS | passed | `3 0\n` | `3 0\n` |
+| adv-ex-090 | PASS | passed | `нет\n` | `нет\n` |
+| adv-ex-091 | PASS | passed | `True\n` | `True\n` |
+| adv-ex-092 | PASS | passed | `False\n` | `False\n` |
+| adv-ex-093 | PASS | passed | `event=login user=mira\n` | `event=login user=mira\n` |
+| adv-ex-094 | PASS | passed | `user=mira\ntoken=***\nsize=6\n` | `user=mira\ntoken=***\nsize=6\n` |
+| adv-ex-095 | PASS | passed | `True 5050\n` | `True 5050\n` |
+| adv-ex-096 | PASS | passed | `701 True\n` | `701 True\n` |
+| adv-ex-097 | PASS | passed | `Name=Кай\nLevel=3\n` | `Name=Кай\nLevel=3\n` |
+| adv-ex-098 | PASS | passed | `нет\n` | `нет\n` |
+| adv-ex-099 | PASS | passed | `start,stop\n` | `start,stop\n` |
+| adv-ex-100 | PASS | passed | `нет\n` | `нет\n` |
+| adv-ex-101 | PASS | passed | `True\n` | `True\n` |
+| adv-ex-102 | PASS | passed | `норма\n` | `норма\n` |
+| adv-ex-103 | PASS | passed | `N-1 5 C\n` | `N-1 5 C\n` |
+| adv-ex-104 | PASS | passed | `нет поля: Unit\n` | `нет поля: Unit\n` |
+| adv-ex-105 | PASS | passed | `2\n` | `2\n` |
+| adv-ex-106 | PASS | passed | `1\n` | `1\n` |
+| adv-ex-107 | PASS | passed | `pong\n` | `pong\n` |
+| adv-ex-108 | PASS | passed | `pong\nполдень\n` | `pong\nполдень\n` |
+| adv-ex-109 | PASS | passed | `итого 5\n` | `итого 5\n` |
+| adv-ex-110 | PASS | passed | `8\n` | `8\n` |
+| adv-ex-111 | PASS | passed | `3\n` | `3\n` |
+| adv-ex-112 | PASS | passed | `отчёт: mira\nотчёт: ren\n` | `отчёт: mira\nотчёт: ren\n` |
+| adv-ex-113 | PASS | passed | `1 3\n` | `1 3\n` |
+| adv-ex-114 | PASS | passed | `не сохранено\n` | `не сохранено\n` |
+| adv-ex-115 | PASS | passed | `80\n` | `80\n` |
+| adv-ex-116 | PASS | passed | `70\n70\n` | `70\n70\n` |
+| adv-ex-117 | PASS | passed | `всего 12\n` | `всего 12\n` |
+| adv-ex-118 | PASS | passed | `True 3\n` | `True 3\n` |
+| adv-ex-119 | PASS | passed | `pump=8\nvalve=7\n` | `pump=8\nvalve=7\n` |
+| adv-ex-120 | PASS | passed | `{"pump":5,"valve":7}\nTrue\n` | `{"pump":5,"valve":7}\nTrue\n` |
+| alg-ex-001 | PASS | passed | `1: 4 -> 4\n2: 7 -> 11\n3: 2 -> 13\n` | `1: 4 -> 4\n2: 7 -> 11\n3: 2 -> 13\n` |
+| alg-ex-002 | PASS | passed | `9\n` | `9\n` |
+| alg-ex-003 | PASS | passed | `5 6\n` | `5 6\n` |
+| alg-ex-004 | PASS | passed | `повтор 9, проверок 4\n` | `повтор 9, проверок 4\n` |
+| alg-ex-005 | PASS | passed | `10\n` | `10\n` |
+| alg-ex-006 | PASS | passed | `1594323\nвызовов: 5\n` | `1594323\nвызовов: 5\n` |
+| alg-ex-007 | PASS | passed | `5 3 8 0 0 0\n` | `5 3 8 0 0 0\n` |
+| alg-ex-008 | PASS | passed | `1 5 4 3 2 6\n` | `1 5 4 3 2 6\n` |
+| alg-ex-009 | PASS | passed | `90 70\n` | `90 70\n` |
+| alg-ex-010 | PASS | passed | `-5, показание 2\n` | `-5, показание 2\n` |
+| alg-ex-011 | PASS | passed | `5 8 99 12 16\n` | `5 8 99 12 16\n` |
+| alg-ex-012 | PASS | passed | `2: 3 9\n` | `2: 3 9\n` |
+| alg-ex-013 | PASS | passed | `17\n10\n7\n` | `17\n10\n7\n` |
+| alg-ex-014 | PASS | passed | `отрезков 3, шагов 4\n` | `отрезков 3, шагов 4\n` |
+| alg-ex-015 | PASS | passed | `нет\n` | `нет\n` |
+| alg-ex-016 | PASS | passed | `e\n` | `e\n` |
+| alg-ex-017 | PASS | passed | `3 6\n2 5\n1 4\n` | `3 6\n2 5\n1 4\n` |
+| alg-ex-018 | PASS | passed | `20\n` | `20\n` |
+| alg-ex-019 | PASS | passed | `4 4 4 8 8\n` | `4 4 4 8 8\n` |
+| alg-ex-020 | PASS | passed | `3 гостей в 12\n` | `3 гостей в 12\n` |
+| alg-ex-021 | PASS | passed | `3 1 4 1 5\nвместимость 8, копирований 6\n` | `3 1 4 1 5\nвместимость 8, копирований 6\n` |
+| alg-ex-022 | PASS | passed | `20 40\nудалено 3\n` | `20 40\nудалено 3\n` |
+| alg-ex-023 | PASS | passed | `Порт → Рынок → Депо\n` | `Порт → Рынок → Депо\n` |
+| alg-ex-024 | PASS | passed | `цикл с узла 2\n` | `цикл с узла 2\n` |
+| alg-ex-025 | PASS | passed | `ошибка в символе 11\n` | `ошибка в символе 11\n` |
+| alg-ex-026 | PASS | passed | `16\n` | `16\n` |
+| alg-ex-027 | PASS | passed | `Вера, Марк, Кай\n` | `Вера, Марк, Кай\n` |
+| alg-ex-028 | PASS | passed | `6 9 7 \| сумма 22\n` | `6 9 7 \| сумма 22\n` |
+| alg-ex-029 | PASS | passed | `забрали 2\nзабрали 0\nосталось: 1 \n` | `забрали 2\nзабрали 0\nосталось: 1 \n` |
+| alg-ex-030 | PASS | passed | `5 5 5 5 4\nсравнений 10\n` | `5 5 5 5 4\nсравнений 10\n` |
+| alg-ex-031 | PASS | passed | `лампа: 3\nнасос: 2\nклапан: 1\nбольше всего: лампа\n` | `лампа: 3\nнасос: 2\nклапан: 1\nбольше всего: лампа\n` |
+| alg-ex-032 | PASS | passed | `0 3\n` | `0 3\n` |
+| alg-ex-033 | PASS | passed | `опись: 7 3 9\nповторы: 7 3\n` | `опись: 7 3 9\nповторы: 7 3\n` |
+| alg-ex-034 | PASS | passed | `общие: 3 7\nпроверок 4\n` | `общие: 3 7\nпроверок 4\n` |
+| alg-ex-035 | PASS | passed | `1 0 2 1 1\nсамая полная: 2\n` | `1 0 2 1 1\nсамая полная: 2\n` |
+| alg-ex-036 | PASS | passed | `154 587 967 105 731 \| коллизий 0\n` | `154 587 967 105 731 \| коллизий 0\n` |
+| alg-ex-037 | PASS | passed | `(3, 5): 3\n(1, 2): 1\n` | `(3, 5): 3\n(1, 2): 1\n` |
+| alg-ex-038 | PASS | passed | `панелей 2\nA-7: 3\nB-1: 1\n` | `панелей 2\nA-7: 3\nB-1: 1\n` |
+| alg-ex-039 | PASS | passed | `11\n20\nнет\nзаписей 2\n` | `11\n20\nнет\nзаписей 2\n` |
+| alg-ex-040 | PASS | passed | `корзин 8, самая длинная 2, найдено 6\n` | `корзин 8, самая длинная 2, найдено 6\n` |
+| alg-ex-041 | PASS | passed | `1 4 2 5\n1 2 4 5\n1 2 4 5\nобменов 4\n` | `1 4 2 5\n1 2 4 5\n1 2 4 5\nобменов 4\n` |
+| alg-ex-042 | PASS | passed | `1 2 3 4 5\nпроходов 2, сравнений 7\n` | `1 2 3 4 5\nпроходов 2, сравнений 7\n` |
+| alg-ex-043 | PASS | passed | `10 13 14 29 37\nобменов 3\n` | `10 13 14 29 37\nобменов 3\n` |
+| alg-ex-044 | PASS | passed | `1 2 3 4 5 6\nсдвигов 1\n` | `1 2 3 4 5 6\nсдвигов 1\n` |
+| alg-ex-045 | PASS | passed | `1 2 5 5 7 9 12 15\n` | `1 2 5 5 7 9 12 15\n` |
+| alg-ex-046 | PASS | passed | `A2031 D2031 B2045 C2045\n` | `A2031 D2031 B2045 C2045\n` |
+| alg-ex-047 | PASS | passed | `опора 5 на месте 2, верно: True\n` | `опора 5 на месте 2, верно: True\n` |
+| alg-ex-048 | PASS | passed | `0 0 0 0 0 0 0 0 0 0 0 0 0 0 3 5\nв пределе\n` | `0 0 0 0 0 0 0 0 0 0 0 0 0 0 3 5\nв пределе\n` |
+| alg-ex-049 | PASS | passed | `9 4 5 1 3 2\nкуча: True\n` | `9 4 5 1 3 2\nкуча: True\n` |
+| alg-ex-050 | PASS | passed | `готовый: вставки 63, куча 593\nобратный: вставки 2016, куча 525\nслучайный: вставки 1090, куча 570\n` | `готовый: вставки 63, куча 593\nобратный: вставки 2016, куча 525\nслучайный: вставки 1090, куча 570\n` |
+| alg-ex-201 | PASS | passed | `9 7 5 5 3 2\n` | `9 7 5 5 3 2\n` |
+| alg-ex-202 | PASS | passed | `[книга]\n` | `[книга]\n` |
+| alg-ex-203 | PASS | passed | `0 3 9 0 \| долго ждали: 1\n` | `0 3 9 0 \| долго ждали: 1\n` |
+| alg-ex-204 | PASS | passed | `с ночи 4, худшая 33\n` | `с ночи 4, худшая 33\n` |
+| alg-ex-205 | PASS | passed | `Порт — A1, A2\nРынок — B7\n` | `Порт — A1, A2\nРынок — B7\n` |
+| alg-ex-206 | PASS | passed | `с 3, подряд 4\n` | `с 3, подряд 4\n` |
+| alg-ex-207 | PASS | passed | `Orion\nMAST\nKai\nповторов 3\n` | `Orion\nMAST\nKai\nповторов 3\n` |
+| alg-ex-208 | PASS | passed | `12: 2\n7: 3\n17: 4\n4: 0\n` | `12: 2\n7: 3\n17: 4\n4: 0\n` |
+| alg-ex-209 | PASS | passed | `2 и 3\nпервая\n` | `2 и 3\nпервая\n` |
+| alg-ex-210 | PASS | passed | `2 клапан\n3 насос\n7 насос\n7 насос\n7 клапан\n19 клапан\n20 насос\n` | `2 клапан\n3 насос\n7 насос\n7 насос\n7 клапан\n19 клапан\n20 насос\n` |
+| alg-ex-211 | PASS | passed | `44\n` | `44\n` |
+| alg-ex-212 | PASS | passed | `1 Mark 9\n1 Dasha 3\n1 Zoya 3\n2 Kai 5\n` | `1 Mark 9\n1 Dasha 3\n1 Zoya 3\n2 Kai 5\n` |
 | cs-ex-001 | PASS | passed | `READY\n` | `READY\n` |
 | cs-ex-002 | PASS | passed | `ONLINE\nSYSTEM OK\n` | `ONLINE\nSYSTEM OK\n` |
 | cs-ex-003 | PASS | passed | `75\n45\n` | `75\n45\n` |
@@ -50,6 +232,127 @@
 | cs-ex-044 | PASS | passed | `RIGHT\nRIGHT\nRIGHT\nRIGHT\nRIGHT\nTAKE\n` | `RIGHT\nRIGHT\nRIGHT\nRIGHT\nRIGHT\nTAKE\n` |
 | cs-ex-045 | PASS | passed | `Настраиваем сигнал Дельты. Частота от 1 до 10.\nПриёмник готов к поиску.\n` | `Настраиваем сигнал Дельты. Частота от 1 до 10.\nПриёмник готов к поиску.\n` |
 | cs-ex-046 | PASS | passed | `RIGHT\nRIGHT\nRIGHT\nRIGHT\nRIGHT\nTAKE\n` | `RIGHT\nRIGHT\nRIGHT\nRIGHT\nRIGHT\nTAKE\n` |
+| cs-ex-047 | PASS | passed | `2700\n` | `2700\n` |
+| cs-ex-048 | PASS | passed | `5\n100\n` | `5\n100\n` |
+| cs-ex-049 | PASS | passed | `True\n` | `True\n` |
+| cs-ex-050 | PASS | passed | `True\n` | `True\n` |
+| cs-ex-051 | PASS | passed | `COLD\n` | `COLD\n` |
+| cs-ex-052 | PASS | passed | `Screen SCR-07\n` | `Screen SCR-07\n` |
+| cs-ex-053 | PASS | passed | `[1987] Night Maps\n` | `[1987] Night Maps\n` |
+| cs-ex-054 | PASS | passed | `True\n` | `True\n` |
+| cs-ex-055 | PASS | passed | `10\n22\n34\n46\n` | `10\n22\n34\n46\n` |
+| cs-ex-056 | PASS | passed | `15\n` | `15\n` |
+| cs-ex-057 | PASS | passed | `5\n` | `5\n` |
+| cs-ex-058 | PASS | passed | `3\n10\n` | `3\n10\n` |
+| cs-ex-059 | PASS | passed | `3 of 5\n` | `3 of 5\n` |
+| cs-ex-060 | PASS | passed | `2\n4\n` | `2\n4\n` |
+| cs-ex-061 | PASS | passed | `8\n5\n` | `8\n5\n` |
+| cs-ex-062 | PASS | passed | `2700\n2700\n` | `2700\n2700\n` |
+| cs-ex-063 | PASS | passed | `cocoa\ntoast\nsoup\n` | `cocoa\ntoast\nsoup\n` |
+| cs-ex-064 | PASS | passed | `9\n` | `9\n` |
+| cs-ex-065 | PASS | passed | `East: 2\nPort: 1\n` | `East: 2\nPort: 1\n` |
+| cs-ex-066 | PASS | passed | `knee\n` | `knee\n` |
+| cs-ex-067 | PASS | passed | `7\n` | `7\n` |
+| cs-ex-068 | PASS | passed | `True\n` | `True\n` |
+| cs-ex-069 | PASS | passed | `N7: 12\n` | `N7: 12\n` |
+| cs-ex-070 | PASS | passed | `RADIO: HELP\nLAMP: HELP\n` | `RADIO: HELP\nLAMP: HELP\n` |
+| cs-ex-071 | PASS | passed | `65\n1\n` | `65\n1\n` |
+| cs-ex-072 | PASS | passed | `Atlas\nLights\nRiver\n` | `Atlas\nLights\nRiver\n` |
+| cs-ex-073 | PASS | passed | `3\n7\n` | `3\n7\n` |
+| csc-ex-001 | PASS | passed | `00000101\n` | `00000101\n` |
+| csc-ex-002 | PASS | passed | `2900000000\n966666666\n` | `2900000000\n966666666\n` |
+| csc-ex-003 | PASS | passed | `Bucket: 7\nChecks: 2\n` | `Bucket: 7\nChecks: 2\n` |
+| csc-ex-004 | PASS | passed | `Longest: 1\n` | `Longest: 1\n` |
+| dp-ex-001 | PASS | passed | `топливо 110, вода 50, всего 160\n` | `топливо 110, вода 50, всего 160\n` |
+| dp-ex-002 | PASS | passed | `строк: 3\nмасло: 40 \| фильтр: 15 \| итого: 55\n` | `строк: 3\nмасло: 40 \| фильтр: 15 \| итого: 55\n` |
+| dp-ex-003 | PASS | passed | `среднее: 0\n` | `среднее: 0\n` |
+| dp-ex-004 | PASS | passed | `сумма: 12\nsum;12\n` | `сумма: 12\nsum;12\n` |
+| dp-ex-005 | PASS | passed | `150\n` | `150\n` |
+| dp-ex-006 | PASS | passed | `250\n` | `250\n` |
+| dp-ex-007 | PASS | passed | `50\n16\n` | `50\n16\n` |
+| dp-ex-008 | PASS | passed | `0: договор соблюдён\n0: договор соблюдён\n` | `0: договор соблюдён\n0: договор соблюдён\n` |
+| dp-ex-009 | PASS | passed | `печать: отчёт\nпечать: отчёт\nскан\n` | `печать: отчёт\nпечать: отчёт\nскан\n` |
+| dp-ex-010 | PASS | passed | `остаток: 50\nостаток: 50\n` | `остаток: 50\nостаток: 50\n` |
+| dp-ex-011 | PASS | passed | `в памяти: A-1,A-2\n` | `в памяти: A-1,A-2\n` |
+| dp-ex-012 | PASS | passed | `A-1: принят\nA-2: повторить позже\nA-3: принят\n` | `A-1: принят\nA-2: повторить позже\nA-3: принят\n` |
+| dp-ex-013 | PASS | passed | `разведчик: взлетает, сканирует\nбур: копает\n` | `разведчик: взлетает, сканирует\nбур: копает\n` |
+| dp-ex-014 | PASS | passed | `ход 1: Laser 50\nход 2: Laser 50\nход 3: Hammer 10\nход 4: Hammer 10\nочки: 120\n` | `ход 1: Laser 50\nход 2: Laser 50\nход 3: Hammer 10\nход 4: Hammer 10\nочки: 120\n` |
+| dp-ex-015 | PASS | passed | `30: True, баланс 70\n500: False, баланс 70\n-50: False, баланс 70\n` | `30: True, баланс 70\n500: False, баланс 70\n-50: False, баланс 70\n` |
+| dp-ex-016 | PASS | passed | `False\n100 + 10 = 110\n` | `False\n100 + 10 = 110\n` |
+| dp-ex-017 | PASS | passed | `total;7\ntotal=7\nнеизвестный формат\n` | `total;7\ntotal=7\nнеизвестный формат\n` |
+| dp-ex-018 | PASS | passed | `готово: total;12\nготово: {"total":12}\n` | `готово: total;12\nготово: {"total":12}\n` |
+| dp-ex-019 | PASS | passed | `скорпион за укрытием: скала\nволк за укрытием: ель\n` | `скорпион за укрытием: скала\nволк за укрытием: ель\n` |
+| dp-ex-020 | PASS | passed | `панель белая, кнопка синяя\nпанель чёрная, кнопка жёлтая\n` | `панель белая, кнопка синяя\nпанель чёрная, кнопка жёлтая\n` |
+| dp-ex-021 | PASS | passed | `sensor/7: таймаут 5000, повторов 3\n` | `sensor/7: таймаут 5000, повторов 3\n` |
+| dp-ex-022 | PASS | passed | `lamp: a\nlamp: a,b\n` | `lamp: a\nlamp: a,b\n` |
+| dp-ex-023 | PASS | passed | `Шаблон: итоги, риски\nОтчёт: итоги, риски, графики\n` | `Шаблон: итоги, риски\nОтчёт: итоги, риски, графики\n` |
+| dp-ex-024 | PASS | passed | `образец: дрон 100, танк 300\nволна: дрон 70, танк 300\n` | `образец: дрон 100, танк 300\nволна: дрон 70, танк 300\n` |
+| dp-ex-025 | PASS | passed | `старт\nчитаю настройки\nяркость 80\nяркость 80\nяркость 80\n` | `старт\nчитаю настройки\nяркость 80\nяркость 80\nяркость 80\n` |
+| dp-ex-026 | PASS | passed | `первая: записей 1, ждали 1\nвторая: записей 1, ждали 1\n` | `первая: записей 1, ждали 1\nвторая: записей 1, ждали 1\n` |
+| dp-ex-027 | PASS | passed | `32F -> 0\n95F -> 35\n212F -> 100\n` | `32F -> 0\n95F -> 35\n212F -> 100\n` |
+| dp-ex-028 | PASS | passed | `500: Paid\n1500: NotEnoughMoney\n-1: Failed\n` | `500: Paid\n1500: NotEnoughMoney\n-1: Failed\n` |
+| dp-ex-029 | PASS | passed | `круг размера 5\nкоробка размера 5\n<круг size="5" />\n<коробка size="5" />\n` | `круг размера 5\nкоробка размера 5\n<круг size="5" />\n<коробка size="5" />\n` |
+| dp-ex-030 | PASS | passed | `Speaker: 32\nSpeaker: 0\nLamp: 10\nLamp: 0\n` | `Speaker: 32\nSpeaker: 0\nLamp: 10\nLamp: 0\n` |
+| dp-ex-031 | PASS | passed | `всего 125\nпустая 0\n` | `всего 125\nпустая 0\n` |
+| dp-ex-032 | PASS | passed | `Станция\n  Обзор\n  Связь\n    Радио\n    Архив …\n  Выход\n` | `Станция\n  Обзор\n  Связь\n    Радио\n    Архив …\n  Выход\n` |
+| dp-ex-033 | PASS | passed | `ответ на alpha\nклиент увидел ошибку\nget alpha \| ok \| get  \| ошибка\n` | `ответ на alpha\nклиент увидел ошибку\nget alpha \| ok \| get  \| ошибка\n` |
+| dp-ex-034 | PASS | passed | `данные док\nданные шлюз\nданные док\nданные шлюз\nобращений к источнику: 3\n` | `данные док\nданные шлюз\nданные док\nданные шлюз\nобращений к источнику: 3\n` |
+| dp-ex-035 | PASS | passed | `R4-14\n` | `R4-14\n` |
+| dp-ex-036 | PASS | passed | `+ питание\n+ воздух\n! связь\n- воздух\n- питание\nзапуск отменён\n` | `+ питание\n+ воздух\n! связь\n- воздух\n- питание\nзапуск отменён\n` |
+| dp-ex-037 | PASS | passed | `деревьев 4, создано видов 2\nTrue\n` | `деревьев 4, создано видов 2\nTrue\n` |
+| dp-ex-038 | PASS | passed | `жук 70 / жук 100\n` | `жук 70 / жук 100\n` |
+| dp-ex-039 | PASS | passed | `в списке: план\nв списке: схема\nзагрузка план\nрисую план\nрисую план\n` | `в списке: план\nв списке: схема\nзагрузка план\nрисую план\nрисую план\n` |
+| dp-ex-040 | PASS | passed | `гость: нельзя, записей 12\nинженер: очищено, записей 0\n` | `гость: нельзя, записей 12\nинженер: очищено, записей 0\n` |
+| dp-ex-041 | PASS | passed | `'': пусто\n'код': нет цифры\n'код-77': принят\n` | `'': пусто\n'код': нет цифры\n'код-77': принят\n` |
+| dp-ex-042 | PASS | passed | `100: смотритель\n101: инженер\n50000: нужен совет станции\n` | `100: смотритель\n101: инженер\n50000: нужен совет станции\n` |
+| dp-ex-043 | PASS | passed | `(4, 2), в истории 2\n` | `(4, 2), в истории 2\n` |
+| dp-ex-044 | PASS | passed | `+а [а]\n+б [а,б]\n<  [а]\n<  []\n>  [а]\n` | `+а [а]\n+б [а,б]\n<  [а]\n<  []\n>  [а]\n` |
+| dp-ex-045 | PASS | passed | `урон 7\n` | `урон 7\n` |
+| dp-ex-046 | PASS | passed | `5 + 7 - 2 = 10\n100 +: выражение оборвано\n5 % 2: неизвестный знак %\n: выражение оборвано\n` | `5 + 7 - 2 = 10\n100 +: выражение оборвано\n5 % 2: неизвестный знак %\n: выражение оборвано\n` |
+| dp-ex-047 | PASS | passed | `док шлюз трап склад \| шагов 4\n` | `док шлюз трап склад \| шагов 4\n` |
+| dp-ex-048 | PASS | passed | `[страница 0]\nзапись 0а\nзапись 0б\n` | `[страница 0]\nзапись 0а\nзапись 0б\n` |
+| dp-ex-049 | PASS | passed | `пусто: адрес '', отправить: False\nадрес: адрес 'док 7', отправить: True\nдоставка: адрес '', отправить: True\n` | `пусто: адрес '', отправить: False\nадрес: адрес 'док 7', отправить: True\nдоставка: адрес '', отправить: True\n` |
+| dp-ex-050 | PASS | passed | `дым: шлюз False, лифт False, сирена True\nотбой: шлюз True, лифт True, сирена False\n` | `дым: шлюз False, лифт False, сирена True\nотбой: шлюз True, лифт True, сирена False\n` |
+| dp-ex-051 | PASS | passed | `1: обход, связь\n2: обход, связь\n` | `1: обход, связь\n2: обход, связь\n` |
+| dp-ex-052 | PASS | passed | `отмена: аб\nотмена: а\nосталось: а\n` | `отмена: аб\nотмена: а\nосталось: а\n` |
+| dp-ex-053 | PASS | passed | `счёт 15\nсчёт 40\nрекорд 40\n` | `счёт 15\nсчёт 40\nрекорд 40\n` |
+| dp-ex-054 | PASS | passed | `окно: 10\nокно видело обновлений: 1, подписчиков: 0\n` | `окно: 10\nокно видело обновлений: 1, подписчиков: 0\n` |
+| dp-ex-055 | PASS | passed | `New -> Paid\nPaid -> Shipped\nShipped -> Returned\n` | `New -> Paid\nPaid -> Shipped\nShipped -> Returned\n` |
+| dp-ex-056 | PASS | passed | `1: Locked\n2: Locked\n3: Blocked\n42: Blocked\nсброс: Locked\n42: Opened\n` | `1: Locked\n2: Locked\n3: Blocked\n42: Blocked\nсброс: Locked\n42: Opened\n` |
+| dp-ex-057 | PASS | passed | `4 кг, Courier: 180\n4 кг, Drone: 150\n9 кг, Courier: 280\n9 кг, Drone: слишком тяжело\n` | `4 кг, Courier: 180\n4 кг, Drone: 150\n9 кг, Courier: 280\n9 кг, Drone: слишком тяжело\n` |
+| dp-ex-058 | PASS | passed | `2 кг: самовывоз за 0\n10 кг: грузовик за 260\n` | `2 кг: самовывоз за 0\n10 кг: грузовик за 260\n` |
+| dp-ex-059 | PASS | passed | `CsvImport: верных 2, сумма 10\nDashImport: верных 2, сумма 10\n` | `CsvImport: верных 2, сумма 10\nDashImport: верных 2, сумма 10\n` |
+| dp-ex-060 | PASS | passed | `осматривается\nстреляет\nотдыхает\n--\nосматривается\nрёв!\nтопает\nотдыхает\n--\n` | `осматривается\nстреляет\nотдыхает\n--\nосматривается\nрёв!\nтопает\nотдыхает\n--\n` |
+| dp-ex-061 | PASS | passed | `труб 20 м, клапанов 1\n` | `труб 20 м, клапанов 1\n` |
+| dp-ex-062 | PASS | passed | `(2 + (3 * 4)) = 14\n` | `(2 + (3 * 4)) = 14\n` |
+| dp-ex-063 | PASS | passed | `5: Доброй ночи\n6: Доброе утро\n12: Добрый день\n18: Доброй ночи\n` | `5: Доброй ночи\n6: Доброе утро\n12: Добрый день\n18: Доброй ночи\n` |
+| dp-ex-064 | PASS | passed | `урон 0\nурон 12\nурон 4\n` | `урон 0\nурон 12\nурон 4\n` |
+| dp-ex-065 | PASS | passed | `1: добавлен\n2: добавлен\nномер 1 занят\nгруз 2\nTrue False нет\n` | `1: добавлен\n2: добавлен\nномер 1 занят\nгруз 2\nTrue False нет\n` |
+| dp-ex-066 | PASS | passed | `заказ 4, срок 2\nзаказ 1, срок 8\nконец списка\n` | `заказ 4, срок 2\nзаказ 1, срок 8\nконец списка\n` |
+| dp-ex-067 | PASS | passed | `нет такого счёта\nА 100, Б 50, всего 150\n` | `нет такого счёта\nА 100, Б 50, всего 150\n` |
+| dp-ex-068 | PASS | passed | `откат: запись 2\n[а, 1], [б, 2], [в, 3]\n` | `откат: запись 2\n[а, 1], [б, 2], [в, 3]\n` |
+| dp-ex-069 | PASS | passed | `в витрине: фильтр, лампа\n` | `в витрине: фильтр, лампа\n` |
+| dp-ex-070 | PASS | passed | `Ори: допущен\nКай: возраст 18–65, налёт от 10 часов\n` | `Ори: допущен\nКай: возраст 18–65, налёт от 10 часов\n` |
+| dp-ex-071 | PASS | passed | `дым,дождь,груз\nдым,дождь,груз\nосталось: дождь,груз\n` | `дым,дождь,груз\nдым,дождь,груз\nосталось: дождь,груз\n` |
+| dp-ex-072 | PASS | passed | `Кай 35, Ида 30\nпересчётов: 0\n` | `Кай 35, Ида 30\nпересчётов: 0\n` |
+| dp-ex-073 | PASS | passed | `ящик: 300\nотказ: нет имени\nотказ: неверный вес\n` | `ящик: 300\nотказ: нет имени\nотказ: неверный вес\n` |
+| dp-ex-074 | PASS | passed | `оплачено 300\nне число\nмест от 1 до 5\nсписаний: 1\n` | `оплачено 300\nне число\nмест от 1 до 5\nсписаний: 1\n` |
+| dp-ex-075 | PASS | passed | `А1: консоль 'готово', веб 201\nА1: консоль 'занято', веб 409\nБ2: консоль 'готово', веб 201\n` | `А1: консоль 'готово', веб 201\nА1: консоль 'занято', веб 409\nБ2: консоль 'готово', веб 201\n` |
+| dp-ex-076 | PASS | passed | `А1 для Ори: True\nА1 для Кай: False\nуведомления: Ори <- отсек А1 ваш\n` | `А1 для Ори: True\nА1 для Кай: False\nуведомления: Ори <- отсек А1 ваш\n` |
+| dp-ex-077 | PASS | passed | `экипаж 3, топливо 80\nэкипаж 3, топливо 0\n` | `экипаж 3, топливо 80\nэкипаж 3, топливо 0\n` |
+| dp-ex-078 | PASS | passed | `t=20: норма\np=700: норма\nt=21: норма\np=760: тревога\n` | `t=20: норма\np=700: норма\nt=21: норма\np=760: тревога\n` |
+| dp-ex-079 | PASS | passed | `Добрый день, Ори\nзависимостей в конструкторе: 2\n` | `Добрый день, Ори\nзависимостей в конструкторе: 2\n` |
+| dp-ex-080 | PASS | passed | `!тревога: дым\n!тревога: вода\n` | `!тревога: дым\n!тревога: вода\n` |
+| dp-ex-081 | PASS | passed | `100 -> 120\n55 -> 66\nфабрики нет\n` | `100 -> 120\n55 -> 66\nфабрики нет\n` |
+| dp-ex-082 | PASS | passed | `город: 60\nпорт: 50\nсувенир: 55\nлуна: 60\n` | `город: 60\nпорт: 50\nсувенир: 55\nлуна: 60\n` |
+| dp-ex-083 | PASS | passed | `1 км, ночь False: 30\n1 км, ночь True: 45\n5 км, ночь True: 52\n9 км, ночь True: 94\nчасти: 63 и 94\n` | `1 км, ночь False: 30\n1 км, ночь True: 45\n5 км, ночь True: 52\n9 км, ночь True: 94\nчасти: 63 и 94\n` |
+| dp-ex-084 | PASS | passed | `совпадают\n160\n` | `совпадают\n160\n` |
+| dp-ex-085 | PASS | passed | `зелёный жёлтый красный зелёный \nпуть 7\n` | `зелёный жёлтый красный зелёный \nпуть 7\n` |
+| dp-ex-086 | PASS | passed | `23C: 23, до десятков 20\n-5C: -5, до десятков -10\n` | `23C: 23, до десятков 20\n-5C: -5, до десятков -10\n` |
+| dp-ex-087 | PASS | passed | `панель: сбой\nспутник: сбой\nрадио: ок\n` | `панель: сбой\nспутник: сбой\nрадио: ок\n` |
+| dp-ex-088 | PASS | passed | `'': ArgumentException\nобращений: 1\n'дым': доставлено\nобращений: 4\n` | `'': ArgumentException\nобращений: 1\n'дым': доставлено\nобращений: 4\n` |
+| dp-ex-089 | PASS | passed | `pay: True, Paid, возврат 0\ncancel: True, Cancelled, возврат 300\ncancel: False, Cancelled, возврат 300\n` | `pay: True, Paid, возврат 0\ncancel: True, Cancelled, возврат 300\ncancel: False, Cancelled, возврат 300\n` |
+| dp-ex-090 | PASS | passed | `New: 1, 10\nPaid: 2, 150\nShipped: 0, 0\nCancelled: 1, 70\nвсего: 3, 160\n` | `New: 1, 10\nPaid: 2, 150\nShipped: 0, 0\nCancelled: 1, 70\nвсего: 3, 160\n` |
 | int-ex-001 | PASS | passed | `4\n100\n` | `4\n100\n` |
 | int-ex-002 | PASS | passed | `30\n45\n` | `30\n45\n` |
 | int-ex-003 | PASS | passed | `20\n` | `20\n` |
@@ -192,7 +495,108 @@
 | jun-ex-039 | PASS | passed | `1 gate Done\n2: Wrong order\n` | `1 gate Done\n2: Wrong order\n` |
 | jun-ex-040 | PASS | passed | `Added 1\nInWork\nNot found\nWrong order\nDone\nUnknown command\n` | `Added 1\nInWork\nNot found\nWrong order\nDone\nUnknown command\n` |
 | jun-ex-041 | PASS | passed | `New: 2\nInWork: 1\nDone: 1\nReady: 25%\n` | `New: 2\nInWork: 1\nDone: 1\nReady: 25%\n` |
+| jun-ex-042 | PASS | passed | `tea        50\ncocoa      90\nsoup      150\n` | `tea        50\ncocoa      90\nsoup      150\n` |
+| jun-ex-043 | PASS | passed | `66.7\n` | `66.7\n` |
+| jun-ex-044 | PASS | passed | `REN\nFREE\nSAM\n` | `REN\nFREE\nSAM\n` |
+| jun-ex-045 | PASS | passed | `GO\nSLOW\nSTOP\n` | `GO\nSLOW\nSTOP\n` |
+| jun-ex-046 | PASS | passed | `Aster. Night Maps, 1987\n` | `Aster. Night Maps, 1987\n` |
+| jun-ex-047 | PASS | passed | `#####\n#...#\n#####\n` | `#####\n#...#\n#####\n` |
+| jun-ex-048 | PASS | passed | `3\n` | `3\n` |
+| jun-ex-049 | PASS | passed | `0 2\n2 0\n` | `0 2\n2 0\n` |
+| jun-ex-050 | PASS | passed | `1\n3\n7\n` | `1\n3\n7\n` |
+| jun-ex-051 | PASS | passed | `tunnel\nbridge\nstation\n` | `tunnel\nbridge\nstation\n` |
+| jun-ex-052 | PASS | passed | `lamp\nbooks\n1\n` | `lamp\nbooks\n1\n` |
+| jun-ex-053 | PASS | passed | `SAVED 40\nBAD RESERVE\nSAVED 0\n` | `SAVED 40\nBAD RESERVE\nSAVED 0\n` |
+| jun-ex-054 | PASS | passed | `pump: 3\nlamp: 2\ngate: 1\n` | `pump: 3\nlamp: 2\ngate: 1\n` |
+| jun-ex-055 | PASS | passed | `Bakery\nHill\n` | `Bakery\nHill\n` |
+| jun-ex-056 | PASS | passed | `08.01.2027\n` | `08.01.2027\n` |
+| jun-ex-057 | PASS | passed | `165\n` | `165\n` |
+| jun-ex-058 | PASS | passed | `LATE 8\nOK 8\nBAD\n` | `LATE 8\nOK 8\nBAD\n` |
+| asp-ex-001 | PASS | passed | `GET /time\n200 OK\n06:40\n` | `GET /time\n200 OK\n06:40\n` |
+| asp-ex-002 | PASS | passed | `GET /station\n200 OK\n{"name":"Полярная","tracks":4}\n` | `GET /station\n200 OK\n{"name":"Полярная","tracks":4}\n` |
+| asp-ex-003 | PASS | passed | `GET /trains/7\n200 OK\nПоезд 7\n\nGET /trains/12\n200 OK\nПоезд 12\n` | `GET /trains/7\n200 OK\nПоезд 7\n\nGET /trains/12\n200 OK\nПоезд 12\n` |
+| asp-ex-004 | PASS | passed | `GET /trains/7/cars/3\n200 OK\nПоезд 7, вагон 3\n\nGET /trains/7/cars/0\n404 Not Found\n` | `GET /trains/7/cars/3\n200 OK\nПоезд 7, вагон 3\n\nGET /trains/7/cars/0\n404 Not Found\n` |
+| asp-ex-005 | PASS | passed | `GET /tickets?to=Маяк\n200 OK\nБилетов: 1, куда: Маяк\n\nGET /tickets?to=Порт&count=4\n200 OK\nБилетов: 4, куда: Порт\n` | `GET /tickets?to=Маяк\n200 OK\nБилетов: 1, куда: Маяк\n\nGET /tickets?to=Порт&count=4\n200 OK\nБилетов: 4, куда: Порт\n` |
+| asp-ex-006 | PASS | passed | `POST /repairs\n200 OK\nНасос x2: 300\n` | `POST /repairs\n200 OK\nНасос x2: 300\n` |
+| asp-ex-007 | PASS | passed | `GET /books/1\n200 OK\n"Лоция"\n\nGET /books/5\n404 Not Found\n` | `GET /books/1\n200 OK\n"Лоция"\n\nGET /books/5\n404 Not Found\n` |
+| asp-ex-008 | PASS | passed | `DELETE /loans/1\n204 No Content\n\nDELETE /loans/1\n404 Not Found\n` | `DELETE /loans/1\n204 No Content\n\nDELETE /loans/1\n404 Not Found\n` |
+| asp-ex-009 | PASS | passed | `PUT /menu/2\n204 No Content\n\nGET /menu/2\n200 OK\n{"name":"Какао","price":65}\n` | `PUT /menu/2\n204 No Content\n\nGET /menu/2\n200 OK\n{"name":"Какао","price":65}\n` |
+| asp-ex-010 | PASS | passed | `POST /tables\n201 Created\nLocation: /tables/2\n{"id":2,"seats":4}\n\nGET /tables\n200 OK\n[{"id":1,"seats":2},{"id":2,"seats":4}]\n` | `POST /tables\n201 Created\nLocation: /tables/2\n{"id":2,"seats":4}\n\nGET /tables\n200 OK\n[{"id":1,"seats":2},{"id":2,"seats":4}]\n` |
+| asp-ex-011 | PASS | passed | `GET /a\nЗапрос 1: /a\n200 OK\nA\n\nGET /b\nЗапрос 2: /b\n200 OK\nB\n` | `GET /a\nЗапрос 1: /a\n200 OK\nA\n\nGET /b\nЗапрос 2: /b\n200 OK\nB\n` |
+| asp-ex-012 | PASS | passed | `GET /trains\n503 Service Unavailable\nЗакрыто на осмотр\n` | `GET /trains\n503 Service Unavailable\nЗакрыто на осмотр\n` |
+| asp-ex-013 | PASS | passed | `GET /clock\n200 OK\n06:40\n` | `GET /clock\n200 OK\n06:40\n` |
+| asp-ex-014 | PASS | passed | `GET /total/tea?count=2\n200 OK\n60\n` | `GET /total/tea?count=2\n200 OK\n60\n` |
+| asp-ex-015 | PASS | passed | `GET /\n200 OK\nГость номер 1\n\nGET /\n200 OK\nГость номер 2\n` | `GET /\n200 OK\nГость номер 1\n\nGET /\n200 OK\nГость номер 2\n` |
+| asp-ex-016 | PASS | passed | `GET /hello\n200 OK\nПривет, Мира!\n\nGET /hello\n200 OK\nПривет, Кай!\n` | `GET /hello\n200 OK\nПривет, Мира!\n\nGET /hello\n200 OK\nПривет, Кай!\n` |
+| asp-ex-017 | PASS | passed | `GET /\n200 OK\nПолярная\n` | `GET /\n200 OK\nПолярная\n` |
+| asp-ex-018 | PASS | passed | `GET /price/2\n200 OK\n60\n` | `GET /price/2\n200 OK\n60\n` |
+| asp-ex-019 | PASS | passed | `POST /doors/5/open\ninfo: Дверь 5 открыта\n204 No Content\n` | `POST /doors/5/open\ninfo: Дверь 5 открыта\n204 No Content\n` |
+| asp-ex-020 | PASS | passed | `POST /pressure/4\ninfo: Давление 4\n200 OK\nok\n\nPOST /pressure/8\nwarn: Давление растёт: 8\n200 OK\nok\n` | `POST /pressure/4\ninfo: Давление 4\n200 OK\nok\n\nPOST /pressure/8\nwarn: Давление растёт: 8\n200 OK\nok\n` |
+| asp-ex-021 | PASS | passed | `GET /api/lamps\n200 OK\n40 ламп\n\nGET /api/lamps/3\n200 OK\nЛампа 3\n` | `GET /api/lamps\n200 OK\n40 ламп\n\nGET /api/lamps/3\n200 OK\nЛампа 3\n` |
+| asp-ex-022 | PASS | passed | `GET /archive/maps\n403 Forbidden\n\nGET /hours\n200 OK\nС девяти\n` | `GET /archive/maps\n403 Forbidden\n\nGET /hours\n200 OK\nС девяти\n` |
+| asp-ex-023 | PASS | passed | `GET /crew\n200 OK\n[{"name":"Рен","job":"механик"},{"name":"Сэм","job":"бариста"}]\n` | `GET /crew\n200 OK\n[{"name":"Рен","job":"механик"},{"name":"Сэм","job":"бариста"}]\n` |
+| asp-ex-024 | PASS | passed | `POST /wallets\n200 OK\n{"owner":"Хитрец","balance":0}\n` | `POST /wallets\n200 OK\n{"owner":"Хитрец","balance":0}\n` |
+| asp-ex-025 | PASS | passed | `POST /bookings\n200 OK\nМира: мест 2\n\nPOST /bookings\n400 Bad Request\nContent-Type: application/problem+json\n{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.1","title":"One or more validation errors occurred.","status":400,"errors":{"Name":["The Name field is required."],"Seats":["The field Seats must be between 1 and 8."]},"traceId":"request-2"}\n` | `POST /bookings\n200 OK\nМира: мест 2\n\nPOST /bookings\n400 Bad Request\nContent-Type: application/problem+json\n{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.1","title":"One or more validation errors occurred.","status":400,"errors":{"Name":["The Name field is required."],"Seats":["The field Seats must be between 1 and 8."]},"traceId":"request-2"}\n` |
+| asp-ex-026 | PASS | passed | `POST /shifts\n200 OK\nСмена 9:00 до 18:00\n\nPOST /shifts\n400 Bad Request\nContent-Type: application/problem+json\n{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.1","title":"One or more validation errors occurred.","status":400,"errors":{"End":["Конец раньше начала"]},"traceId":"request-2"}\n` | `POST /shifts\n200 OK\nСмена 9:00 до 18:00\n\nPOST /shifts\n400 Bad Request\nContent-Type: application/problem+json\n{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.1","title":"One or more validation errors occurred.","status":400,"errors":{"End":["Конец раньше начала"]},"traceId":"request-2"}\n` |
+| asp-ex-027 | PASS | passed | `GET /board\nfail: InvalidOperationException: Кабель 7 перегрызен\n500 Internal Server Error\nContent-Type: application/problem+json\n{"type":"https://tools.ietf.org/html/rfc9110#section-15.6.1","title":"An error occurred while processing your request.","status":500,"traceId":"request-1"}\n` | `GET /board\nfail: InvalidOperationException: Кабель 7 перегрызен\n500 Internal Server Error\nContent-Type: application/problem+json\n{"type":"https://tools.ietf.org/html/rfc9110#section-15.6.1","title":"An error occurred while processing your request.","status":500,"traceId":"request-1"}\n` |
+| asp-ex-028 | PASS | passed | `POST /cargo/80\n200 OK\nПогружено\n\nPOST /cargo/250\n422 Unprocessable Entity\nContent-Type: application/problem+json\n{"type":"https://tools.ietf.org/html/rfc4918#section-11.2","title":"Слишком тяжело","status":422,"detail":"Можно до 100 кг, а пришло 250"}\n` | `POST /cargo/80\n200 OK\nПогружено\n\nPOST /cargo/250\n422 Unprocessable Entity\nContent-Type: application/problem+json\n{"type":"https://tools.ietf.org/html/rfc4918#section-11.2","title":"Слишком тяжело","status":422,"detail":"Можно до 100 кг, а пришло 250"}\n` |
+| asp-ex-029 | PASS | passed | `GET /trains\n200 OK\n[11,12,13]\n\nGET /trains?page=2\n200 OK\n[14,15,16]\n` | `GET /trains\n200 OK\n[11,12,13]\n\nGET /trains?page=2\n200 OK\n[14,15,16]\n` |
+| asp-ex-030 | PASS | passed | `GET /parts?max=100\n200 OK\n[{"id":1,"name":"Болт","price":40},{"id":3,"name":"Гайка","price":40},{"id":4,"name":"Лампа","price":100}]\n` | `GET /parts?max=100\n200 OK\n[{"id":1,"name":"Болт","price":40},{"id":3,"name":"Гайка","price":40},{"id":4,"name":"Лампа","price":100}]\n` |
+| asp-ex-031 | PASS | passed | `GET /people/Кай/Волков\n200 OK\n{"name":"Кай Волков","first":"Кай","last":"Волков"}\n` | `GET /people/Кай/Волков\n200 OK\n{"name":"Кай Волков","first":"Кай","last":"Волков"}\n` |
+| asp-ex-032 | PASS | passed | `GET /v1/price/4\n200 OK\n{"price":45}\n\nGET /v2/price/4\n200 OK\n{"amount":4550,"currency":"RUB"}\n` | `GET /v1/price/4\n200 OK\n{"price":45}\n\nGET /v2/price/4\n200 OK\n{"amount":4550,"currency":"RUB"}\n` |
+| asp-ex-033 | PASS | passed | `GET /pumps\n200 OK\n3 насоса\n\nGET /pumps/2\n200 OK\nНасос 2\n` | `GET /pumps\n200 OK\n3 насоса\n\nGET /pumps/2\n200 OK\nНасос 2\n` |
+| asp-ex-034 | PASS | passed | `POST /visits\n200 OK\nВизит 1\n\nPOST /visits\n200 OK\nВизит 2\n` | `POST /visits\n200 OK\nВизит 1\n\nPOST /visits\n200 OK\nВизит 2\n` |
+| asp-ex-035 | PASS | passed | `GET /reports/1\n200 OK\nНасос гудит\n\nGET /reports/7\n404 Not Found\nContent-Type: application/problem+json; charset=utf-8\n{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.5","title":"Not Found","status":404,"traceId":"request-2"}\n` | `GET /reports/1\n200 OK\nНасос гудит\n\nGET /reports/7\n404 Not Found\nContent-Type: application/problem+json; charset=utf-8\n{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.5","title":"Not Found","status":404,"traceId":"request-2"}\n` |
+| asp-ex-036 | PASS | passed | `POST /shifts\n200 OK\nВера: 8 ч\n\nPOST /shifts\n400 Bad Request\nContent-Type: application/problem+json; charset=utf-8\n{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.1","title":"One or more validation errors occurred.","status":400,"errors":{"Name":["Нужно имя"],"Hours":["От 1 до 12 часов"]},"traceId":"request-2"}\n` | `POST /shifts\n200 OK\nВера: 8 ч\n\nPOST /shifts\n400 Bad Request\nContent-Type: application/problem+json; charset=utf-8\n{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.1","title":"One or more validation errors occurred.","status":400,"errors":{"Name":["Нужно имя"],"Hours":["От 1 до 12 часов"]},"traceId":"request-2"}\n` |
+| asp-ex-037 | PASS | passed | `GET /trains\n200 OK\nX-Served-By: North\nСевер, Юг\n` | `GET /trains\n200 OK\nX-Served-By: North\nСевер, Юг\n` |
+| asp-ex-038 | PASS | passed | `GET /archive\n403 Forbidden\nContent-Type: application/problem+json; charset=utf-8\n{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.4","title":"Forbidden","status":403,"traceId":"request-1"}\n\nPOST /archive\n403 Forbidden\nContent-Type: application/problem+json; charset=utf-8\n{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.4","title":"Forbidden","status":403,"traceId":"request-2"}\n` | `GET /archive\n403 Forbidden\nContent-Type: application/problem+json; charset=utf-8\n{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.4","title":"Forbidden","status":403,"traceId":"request-1"}\n\nPOST /archive\n403 Forbidden\nContent-Type: application/problem+json; charset=utf-8\n{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.4","title":"Forbidden","status":403,"traceId":"request-2"}\n` |
+| asp-ex-039 | PASS | passed | `GET /archive\n401 Unauthorized\nWWW-Authenticate: Bearer\n\nGET /\n200 OK\nОткрыто\n` | `GET /archive\n401 Unauthorized\nWWW-Authenticate: Bearer\n\nGET /\n200 OK\nОткрыто\n` |
+| asp-ex-040 | PASS | passed | `POST /login?name=Мира\n200 OK\n{"tokenType":"Bearer","accessToken":"L01pY3Jvc29m…","expiresIn":3600,"refreshToken":"L01pY3Jvc29m…"}\n\nPOST /notes?text=проверить насос&author=Кай\n200 OK\nМира: проверить насос\n` | `POST /login?name=Мира\n200 OK\n{"tokenType":"Bearer","accessToken":"L01pY3Jvc29m…","expiresIn":3600,"refreshToken":"L01pY3Jvc29m…"}\n\nPOST /notes?text=проверить насос&author=Кай\n200 OK\nМира: проверить насос\n` |
+| asp-ex-041 | PASS | passed | `POST /login\n401 Unauthorized\n\nPOST /login\n401 Unauthorized\n` | `POST /login\n401 Unauthorized\n\nPOST /login\n401 Unauthorized\n` |
+| asp-ex-042 | PASS | passed | `POST /login?name=kai\n204 No Content\nSet-Cookie: .AspNetCore.Cookies=L01pY3Jvc29m…; path=/; samesite=lax; httponly\n\nPOST /logout\n204 No Content\nSet-Cookie: .AspNetCore.Cookies=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; samesite=lax; httponly\n\nGET /me\n401 Unauthorized\nLocation: http://localhost/Account/Login?ReturnUrl=%2Fme\n` | `POST /login?name=kai\n204 No Content\nSet-Cookie: .AspNetCore.Cookies=L01pY3Jvc29m…; path=/; samesite=lax; httponly\n\nPOST /logout\n204 No Content\nSet-Cookie: .AspNetCore.Cookies=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; samesite=lax; httponly\n\nGET /me\n401 Unauthorized\nLocation: http://localhost/Account/Login?ReturnUrl=%2Fme\n` |
+| asp-ex-043 | PASS | passed | `GET /read?token=e30.eyJzdWIiOiJ2ZXJhIn0.x\n200 OK\n{"sub":"vera"}\n` | `GET /read?token=e30.eyJzdWIiOiJ2ZXJhIn0.x\n200 OK\n{"sub":"vera"}\n` |
+| asp-ex-044 | PASS | passed | `GET /enter?pass=kai:900\n200 OK\nkai\n\nGET /enter?pass=kai:800\n401 Unauthorized\n` | `GET /enter?pass=kai:900\n200 OK\nkai\n\nGET /enter?pass=kai:800\n401 Unauthorized\n` |
+| asp-ex-045 | PASS | passed | `POST /login?role=mechanic\n200 OK\n{"tokenType":"Bearer","accessToken":"L01pY3Jvc29m…","expiresIn":3600,"refreshToken":"L01pY3Jvc29m…"}\n\nGET /safe\n403 Forbidden\n` | `POST /login?role=mechanic\n200 OK\n{"tokenType":"Bearer","accessToken":"L01pY3Jvc29m…","expiresIn":3600,"refreshToken":"L01pY3Jvc29m…"}\n\nGET /safe\n403 Forbidden\n` |
+| asp-ex-046 | PASS | passed | `POST /login?name=kai\n200 OK\n{"tokenType":"Bearer","accessToken":"L01pY3Jvc29m…","expiresIn":3600,"refreshToken":"L01pY3Jvc29m…"}\n\nGET /letters/1\n404 Not Found\n` | `POST /login?name=kai\n200 OK\n{"tokenType":"Bearer","accessToken":"L01pY3Jvc29m…","expiresIn":3600,"refreshToken":"L01pY3Jvc29m…"}\n\nGET /letters/1\n404 Not Found\n` |
+| asp-ex-047 | PASS | passed | `GET /menu\n200 OK\nAccess-Control-Allow-Origin: https://app.horizon.example\nЧай, какао\n` | `GET /menu\n200 OK\nAccess-Control-Allow-Origin: https://app.horizon.example\nЧай, какао\n` |
+| asp-ex-048 | PASS | passed | `OPTIONS /lamps/3\n204 No Content\nAccess-Control-Allow-Origin: https://horizon.example\nAccess-Control-Allow-Methods: PUT\n\nPUT /lamps/3\n200 OK\nAccess-Control-Allow-Origin: https://horizon.example\nЛампа 3 горит\n` | `OPTIONS /lamps/3\n204 No Content\nAccess-Control-Allow-Origin: https://horizon.example\nAccess-Control-Allow-Methods: PUT\n\nPUT /lamps/3\n200 OK\nAccess-Control-Allow-Origin: https://horizon.example\nЛампа 3 горит\n` |
+| asp-ex-049 | PASS | passed | `GET /routes/3\nсчитаю 3\n200 OK\nМаршрут 3: 36 минут\n\nGET /routes/3\n200 OK\nМаршрут 3: 36 минут\n` | `GET /routes/3\nсчитаю 3\n200 OK\nМаршрут 3: 36 минут\n\nGET /routes/3\n200 OK\nМаршрут 3: 36 минут\n` |
+| asp-ex-050 | PASS | passed | `GET /menu\n200 OK\ntea\n\nPOST /menu/cocoa\n204 No Content\n\nGET /menu\n200 OK\ntea, cocoa\n` | `GET /menu\n200 OK\ntea\n\nPOST /menu/cocoa\n204 No Content\n\nGET /menu\n200 OK\ntea, cocoa\n` |
+| asp-ex-051 | PASS | passed | `POST /login\n401 Unauthorized\n\nPOST /login\n401 Unauthorized\n\nPOST /login\n401 Unauthorized\n\nPOST /login\n429 Too Many Requests\n` | `POST /login\n401 Unauthorized\n\nPOST /login\n401 Unauthorized\n\nPOST /login\n401 Unauthorized\n\nPOST /login\n429 Too Many Requests\n` |
+| asp-ex-052 | PASS | passed | `POST /lift\n200 OK\nЕду\n\nPOST /lift\n429 Too Many Requests\nRetry-After: 60\nЛифт понял, жди\n` | `POST /lift\n200 OK\nЕду\n\nPOST /lift\n429 Too Many Requests\nRetry-After: 60\nЛифт понял, жди\n` |
+| asp-ex-053 | PASS | passed | `POST /prints/map\n202 Accepted\nLocation: /prints\n\nGET /prints\n200 OK\n["map напечатан"]\n` | `POST /prints/map\n202 Accepted\nLocation: /prints\n\nGET /prints\n200 OK\n["map напечатан"]\n` |
+| asp-ex-054 | PASS | passed | `POST /letters/bad\nwarn: Пропущено: bad\n202 Accepted\n\nPOST /letters/hello\ninfo: Отправлено: hello\n202 Accepted\n` | `POST /letters/bad\nwarn: Пропущено: bad\n202 Accepted\n\nPOST /letters/hello\ninfo: Отправлено: hello\n202 Accepted\n` |
+| asp-ex-055 | PASS | passed | `GET /weather\n200 OK\nПогоды нет, зато есть какао\n` | `GET /weather\n200 OK\nПогоды нет, зато есть какао\n` |
+| asp-ex-056 | PASS | passed | `GET /way/port/north\n200 OK\nкарта для http://maps.example/routes/port/north\n` | `GET /way/port/north\n200 OK\nкарта для http://maps.example/routes/port/north\n` |
+| asp-ex-901 | PASS | passed | `GET /north\n200 OK\nСевер: путь 2\n\nGET /south\n200 OK\nЮг: путь 5\n` | `GET /north\n200 OK\nСевер: путь 2\n\nGET /south\n200 OK\nЮг: путь 5\n` |
+| asp-ex-902 | PASS | passed | `GET /doors/5\n200 OK\nСлужебная дверь 5\n\nGET /doors/north\n200 OK\nЗал: north\n` | `GET /doors/5\n200 OK\nСлужебная дверь 5\n\nGET /doors/north\n200 OK\nЗал: north\n` |
+| asp-ex-903 | PASS | passed | `POST /messages/4\n200 OK\n[4] Маяк: туман\n` | `POST /messages/4\n200 OK\n[4] Маяк: туман\n` |
+| asp-ex-904 | PASS | passed | `POST /cards\n201 Created\nLocation: /cards/3\n{"id":3,"name":"Кай"}\n\nPOST /cards\n409 Conflict\n` | `POST /cards\n201 Created\nLocation: /cards/3\n{"id":3,"name":"Кай"}\n\nPOST /cards\n409 Conflict\n` |
+| asp-ex-905 | PASS | passed | `POST /menu\n201 Created\nLocation: /menu/soup\n{"name":"soup","price":45}\n\nGET /menu\n200 OK\n[{"name":"tea","price":30},{"name":"soup","price":45},{"name":"cocoa","price":60}]\n` | `POST /menu\n201 Created\nLocation: /menu/soup\n{"name":"soup","price":45}\n\nGET /menu\n200 OK\n[{"name":"tea","price":30},{"name":"soup","price":45},{"name":"cocoa","price":60}]\n` |
+| asp-ex-906 | PASS | passed | `GET /depot\nвход\nвыход: 200\n200 OK\nПроходи\n\nGET /depot\nвход\nвыход: 401\n401 Unauthorized\n` | `GET /depot\nвход\nвыход: 200\n200 OK\nПроходи\n\nGET /depot\nвход\nвыход: 401\n401 Unauthorized\n` |
+| asp-ex-907 | PASS | passed | `GET /weather\n200 OK\nСпутник: ясно\n` | `GET /weather\n200 OK\nСпутник: ясно\n` |
+| asp-ex-908 | PASS | passed | `GET /visit\n200 OK\nчайник 1, чашка 1 1, салфетки 1 2\n\nGET /visit\n200 OK\nчайник 1, чашка 2 2, салфетки 3 4\n` | `GET /visit\n200 OK\nчайник 1, чашка 1 1, салфетки 1 2\n\nGET /visit\n200 OK\nчайник 1, чашка 2 2, салфетки 3 4\n` |
+| asp-ex-909 | PASS | passed | `GET /load/70\n200 OK\nДержим 70 из 80\n\nGET /load/95\n400 Bad Request\n"Перегрузка: 95 из 80"\n` | `GET /load/70\n200 OK\nДержим 70 из 80\n\nGET /load/95\n400 Bad Request\n"Перегрузка: 95 из 80"\n` |
+| asp-ex-910 | PASS | passed | `GET /ok\n200 OK\nok\n\nGET /busy\nfail: GET /busy: 503\n503 Service Unavailable\n` | `GET /ok\n200 OK\nok\n\nGET /busy\nfail: GET /busy: 503\n503 Service Unavailable\n` |
+| asp-ex-911 | PASS | passed | `GET /shelves/12\n200 OK\nПолка 12\n\nGET /shelves/13\n404 Not Found\n` | `GET /shelves/12\n200 OK\nПолка 12\n\nGET /shelves/13\n404 Not Found\n` |
+| asp-ex-912 | PASS | passed | `GET /public\n200 OK\n[{"name":"kai","deck":3},{"name":"iona","deck":1}]\n\nGET /service/iona\n200 OK\n{"name":"iona","phone":"555-02"}\n` | `GET /public\n200 OK\n[{"name":"kai","deck":3},{"name":"iona","deck":1}]\n\nGET /service/iona\n200 OK\n{"name":"iona","phone":"555-02"}\n` |
+| asp-ex-913 | PASS | passed | `POST /requests\n400 Bad Request\nContent-Type: application/problem+json\n{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.1","title":"One or more validation errors occurred.","status":400,"errors":{"Count":["The field Count must be between 1 and 50."]},"traceId":"request-1"}\n\nPOST /requests\n200 OK\nВыдано: 2\n` | `POST /requests\n400 Bad Request\nContent-Type: application/problem+json\n{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.1","title":"One or more validation errors occurred.","status":400,"errors":{"Count":["The field Count must be between 1 and 50."]},"traceId":"request-1"}\n\nPOST /requests\n200 OK\nВыдано: 2\n` |
+| asp-ex-914 | PASS | passed | `GET /tickets/9\n404 Not Found\nContent-Type: application/problem+json\n{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.5","title":"Не нашли","status":404,"traceId":"request-1"}\n\nGET /tickets/1\n200 OK\nОкно, вагон 3\n` | `GET /tickets/9\n404 Not Found\nContent-Type: application/problem+json\n{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.5","title":"Не нашли","status":404,"traceId":"request-1"}\n\nGET /tickets/1\n200 OK\nОкно, вагон 3\n` |
+| asp-ex-915 | PASS | passed | `GET /books?search=суп\n200 OK\n{"items":["Большой суп","Суп за час"],"total":3}\n\nGET /books?search=суп&page=2\n200 OK\n{"items":["Суп на неделю"],"total":3}\n` | `GET /books?search=суп\n200 OK\n{"items":["Большой суп","Суп за час"],"total":3}\n\nGET /books?search=суп&page=2\n200 OK\n{"items":["Суп на неделю"],"total":3}\n` |
+| asp-ex-916 | PASS | passed | `GET /v1/exit\n200 OK\nX-Sunset: 2027-06-01\nВыход\n\nGET /v2/exit\n200 OK\nК поездам\n` | `GET /v1/exit\n200 OK\nX-Sunset: 2027-06-01\nВыход\n\nGET /v2/exit\n200 OK\nК поездам\n` |
+| asp-ex-917 | PASS | passed | `POST /lights/hall/on\n204 No Content\n\nGET /lights/hall\n200 OK\nhall: горит\n` | `POST /lights/hall/on\n204 No Content\n\nGET /lights/hall\n200 OK\nhall: горит\n` |
+| asp-ex-918 | PASS | passed | `POST /reports\n201 Created\nLocation: http://localhost/reports/5\n{"id":5,"text":"Срочно"}\n\nGET /reports/5\n200 OK\n{"id":5,"text":"Срочно"}\n` | `POST /reports\n201 Created\nLocation: http://localhost/reports/5\n{"id":5,"text":"Срочно"}\n\nGET /reports/5\n200 OK\n{"id":5,"text":"Срочно"}\n` |
+| asp-ex-919 | PASS | passed | `GET /forecast/port\nстарт 1\nфиниш 1\n200 OK\nport: ясно\n` | `GET /forecast/port\nстарт 1\nфиниш 1\n200 OK\nport: ясно\n` |
+| asp-ex-920 | PASS | passed | `GET /hello\n200 OK\nПривет\n\nGET /pipes\n401 Unauthorized\nWWW-Authenticate: Bearer\n` | `GET /hello\n200 OK\nПривет\n\nGET /pipes\n401 Unauthorized\nWWW-Authenticate: Bearer\n` |
+| asp-ex-921 | PASS | passed | `POST /register\n204 No Content\n\nPOST /login\n204 No Content\n\nGET /leak\n200 OK\nОдни каракули\n` | `POST /register\n204 No Content\n\nPOST /login\n204 No Content\n\nGET /leak\n200 OK\nОдни каракули\n` |
+| asp-ex-922 | PASS | passed | `GET /enter?pass=chief.o\n401 Unauthorized\n\nPOST /pass/vera\n200 OK\n{"pass":"vera.b_YpkmjIoviLAxtScH_Yx8zCo2B66Sp7f5zkRAhHjn4","signature":"b_YpkmjIoviLAxtScH_Yx8zCo2B66Sp7f5zkRAhHjn4"}\n\nGET /enter?pass=vera.b_YpkmjIoviLAxtScH_Yx8zCo2B66Sp7f5zkRAhHjn4\n200 OK\nПроходи, vera\n` | `GET /enter?pass=chief.o\n401 Unauthorized\n\nPOST /pass/vera\n200 OK\n{"pass":"vera.b_YpkmjIoviLAxtScH_Yx8zCo2B66Sp7f5zkRAhHjn4","signature":"b_YpkmjIoviLAxtScH_Yx8zCo2B66Sp7f5zkRAhHjn4"}\n\nGET /enter?pass=vera.b_YpkmjIoviLAxtScH_Yx8zCo2B66Sp7f5zkRAhHjn4\n200 OK\nПроходи, vera\n` |
+| asp-ex-923 | PASS | passed | `POST /login?name=kai&role=mechanic\n200 OK\n{"tokenType":"Bearer","accessToken":"L01pY3Jvc29m…","expiresIn":3600,"refreshToken":"L01pY3Jvc29m…"}\n\nDELETE /requests/1\n404 Not Found\n\nDELETE /requests/2\n204 No Content\n` | `POST /login?name=kai&role=mechanic\n200 OK\n{"tokenType":"Bearer","accessToken":"L01pY3Jvc29m…","expiresIn":3600,"refreshToken":"L01pY3Jvc29m…"}\n\nDELETE /requests/1\n404 Not Found\n\nDELETE /requests/2\n204 No Content\n` |
+| asp-ex-924 | PASS | passed | `GET /weather\n200 OK\nAccess-Control-Allow-Origin: *\nясно\n\nDELETE /alarms/1\n204 No Content\n` | `GET /weather\n200 OK\nAccess-Control-Allow-Origin: *\nясно\n\nDELETE /alarms/1\n204 No Content\n` |
+| asp-ex-925 | PASS | passed | `GET /board?lang=ru\n200 OK\nru: сварено 1\n\nGET /board?lang=ru\n200 OK\nru: сварено 1\n` | `GET /board?lang=ru\n200 OK\nru: сварено 1\n\nGET /board?lang=ru\n200 OK\nru: сварено 1\n` |
+| asp-ex-926 | PASS | passed | `POST /lift\n200 OK\nЕду\n\nPOST /lift\n200 OK\nЕду\n\nPOST /lift\n429 Too Many Requests\n\nPOST /lift\n200 OK\nЕду\n` | `POST /lift\n200 OK\nЕду\n\nPOST /lift\n200 OK\nЕду\n\nPOST /lift\n429 Too Many Requests\n\nPOST /lift\n200 OK\nЕду\n` |
+| asp-ex-927 | PASS | passed | `POST /repairs/kettle\n202 Accepted\nLocation: /repairs/kettle\n\nGET /repairs/kettle\n200 OK\nготово\n` | `POST /repairs/kettle\n202 Accepted\nLocation: /repairs/kettle\n\nGET /repairs/kettle\n200 OK\nготово\n` |
+| asp-ex-928 | PASS | passed | `GET /weather\nwarn: Попытка 1 не удалась\nwarn: Попытка 2 не удалась\n200 OK\nясно\n` | `GET /weather\nwarn: Попытка 1 не удалась\nwarn: Попытка 2 не удалась\n200 OK\nясно\n` |
 
-Итог: **188/188**.
+Итог: **592/592**.
 
 Повторить: `npm run content:verify-wasm` (нужны отчёт CF-202 и браузер: Microsoft Edge на Windows, Chromium из Playwright на других системах).

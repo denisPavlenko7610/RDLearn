@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-905",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Доска, которая помнит",
+  "purpose": "Маленькое, но целое API: прочитать, добавить, убрать.",
+  "request": {
+    "programId": "chalk-menu",
+    "speaker": "sam",
+    "mood": "worried",
+    "text": "Чихнул, и полменю нет. Сделай доску, которая помнит: добавить, убрать и показать, сначала что подешевле. Мел я спрятал.",
+    "after": {
+      "mood": "happy",
+      "text": "Какао на месте, чай на месте. Чихаю теперь совершенно спокойно."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Доска сбилась. Проверь порядок по цене и что будет, если блюдо уже записано."
+    }
+  },
+  "statement": "Меню Сэма: `GET /menu` отдаёт блюда по возрастанию цены, `POST /menu` добавляет блюдо и отвечает 201 с адресом `/menu/имя`, `DELETE /menu/{name}` убирает (204 или 404). Блюдо с таким именем уже есть: 409.",
+  "starterCode": "var app = WebApplication.CreateBuilder(args).Build();\n\nDictionary<string, int> menu = new() { [\"cocoa\"] = 60, [\"tea\"] = 30 };\n\napp.MapGet(\"/menu\", () => menu);\n\napp.Run();\n\nrecord Dish(string Name, int Price);\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "POST /menu\n{\"name\": \"soup\", \"price\": 45}\n\nGET /menu",
+      "expectedStdout": "POST /menu\n201 Created\nLocation: /menu/soup\n{\"name\":\"soup\",\"price\":45}\n\nGET /menu\n200 OK\n[{\"name\":\"tea\",\"price\":30},{\"name\":\"soup\",\"price\":45},{\"name\":\"cocoa\",\"price\":60}]\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "POST /menu\n{\"name\": \"tea\", \"price\": 10}\n\nDELETE /menu/tea\nDELETE /menu/tea\nGET /menu",
+      "expectedStdout": "POST /menu\n409 Conflict\n\nDELETE /menu/tea\n204 No Content\n\nDELETE /menu/tea\n404 Not Found\n\nGET /menu\n200 OK\n[{\"name\":\"cocoa\",\"price\":60}]\n"
+    }
+  ],
+  "hints": [
+    "Блюда лежат в словаре: имя и цена.",
+    "Список по цене: `menu.OrderBy(dish => dish.Value).Select(dish => new Dish(dish.Key, dish.Value))`.",
+    "`TryAdd` и `Remove` сами скажут, получилось ли."
+  ],
+  "solution": "var app = WebApplication.CreateBuilder(args).Build();\n\nDictionary<string, int> menu = new() { [\"cocoa\"] = 60, [\"tea\"] = 30 };\n\napp.MapGet(\"/menu\", () => menu.OrderBy(dish => dish.Value).Select(dish => new Dish(dish.Key, dish.Value)));\n\napp.MapPost(\"/menu\", (Dish dish) => menu.TryAdd(dish.Name, dish.Price)\n    ? Results.Created($\"/menu/{dish.Name}\", dish)\n    : Results.Conflict());\n\napp.MapDelete(\"/menu/{name}\", (string name) => menu.Remove(name) ? Results.NoContent() : Results.NotFound());\n\napp.Run();\n\nrecord Dish(string Name, int Price);\n",
+  "explanation": "Три адреса, а доска работает целиком. Мел больше не нужен.",
+  "difficulty": "hard"
+}

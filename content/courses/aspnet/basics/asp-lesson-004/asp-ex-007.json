@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-007",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Книга или 404",
+  "purpose": "Самая частая развилка в любом API: нашли или не нашли.",
+  "statement": "`GET /books/{id}` отвечает 200 с названием книги из словаря или 404, если номера нет.",
+  "starterCode": "var app = WebApplication.CreateBuilder(args).Build();\n\nDictionary<int, string> books = new() { [1] = \"Лоция\", [2] = \"Сигналы\" };\n\napp.MapGet(\"/books/{id}\", (int id) => Results.Ok(books.GetValueOrDefault(id)));\n\napp.Run();\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /books/1\nGET /books/5",
+      "expectedStdout": "GET /books/1\n200 OK\n\"Лоция\"\n\nGET /books/5\n404 Not Found\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "GET /books/2\nGET /books/0",
+      "expectedStdout": "GET /books/2\n200 OK\n\"Сигналы\"\n\nGET /books/0\n404 Not Found\n"
+    }
+  ],
+  "hints": [
+    "Проверь ключ через `TryGetValue`.",
+    "Два пути, два ответа: `Results.Ok(title)` и `Results.NotFound()`.",
+    "`books.TryGetValue(id, out string? title) ? Results.Ok(title) : Results.NotFound()`"
+  ],
+  "solution": "var app = WebApplication.CreateBuilder(args).Build();\n\nDictionary<int, string> books = new() { [1] = \"Лоция\", [2] = \"Сигналы\" };\n\napp.MapGet(\"/books/{id}\", (int id) =>\n    books.TryGetValue(id, out string? title) ? Results.Ok(title) : Results.NotFound());\n\napp.Run();\n",
+  "explanation": "Обычная строка внутри `Results.Ok` ушла как JSON, поэтому она в кавычках.",
+  "difficulty": "easy"
+}

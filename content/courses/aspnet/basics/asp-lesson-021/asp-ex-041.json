@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-041",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Одинаковый ответ",
+  "purpose": "Разные ответы на вход выдают, какие имена существуют.",
+  "statement": "Адрес `/login` отвечает 404 на незнакомое имя и 401 на неверный пароль. Сделай так, чтобы в обоих случаях был 401.",
+  "starterCode": "var app = WebApplication.CreateBuilder(args).Build();\n\n// Здесь пароли открыты только ради короткого примера\nDictionary<string, string> users = new() { [\"iona\"] = \"lens\", [\"kai\"] = \"fuse\" };\n\napp.MapPost(\"/login\", (Login login) =>\n{\n    if (!users.ContainsKey(login.Name)) return Results.NotFound();\n    return users[login.Name] == login.Password ? Results.NoContent() : Results.Unauthorized();\n});\n\napp.Run();\n\nrecord Login(string Name, string Password);\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "POST /login\n{\"name\": \"nobody\", \"password\": \"lens\"}\n\nPOST /login\n{\"name\": \"iona\", \"password\": \"wrong\"}",
+      "expectedStdout": "POST /login\n401 Unauthorized\n\nPOST /login\n401 Unauthorized\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "POST /login\n{\"name\": \"kai\", \"password\": \"fuse\"}\n\nPOST /login\n{\"name\": \"ghost\", \"password\": \"\"}",
+      "expectedStdout": "POST /login\n204 No Content\n\nPOST /login\n401 Unauthorized\n"
+    }
+  ],
+  "hints": [
+    "Обе проверки можно собрать в одно условие.",
+    "`TryGetValue` и сравнение соединит `&&`.",
+    "`return users.TryGetValue(login.Name, out string? saved) && saved == login.Password ? Results.NoContent() : Results.Unauthorized();`"
+  ],
+  "solution": "var app = WebApplication.CreateBuilder(args).Build();\n\n// Здесь пароли открыты только ради короткого примера\nDictionary<string, string> users = new() { [\"iona\"] = \"lens\", [\"kai\"] = \"fuse\" };\n\napp.MapPost(\"/login\", (Login login) =>\n{\n    return users.TryGetValue(login.Name, out string? saved) && saved == login.Password\n        ? Results.NoContent()\n        : Results.Unauthorized();\n});\n\napp.Run();\n\nrecord Login(string Name, string Password);\n",
+  "explanation": "Теперь по ответу не понять, угадано ли имя.",
+  "difficulty": "easy"
+}

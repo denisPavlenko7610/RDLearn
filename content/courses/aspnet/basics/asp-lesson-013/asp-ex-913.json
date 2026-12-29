@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-913",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Минус три болта",
+  "purpose": "Форма, правила полей и склад: три уровня проверки в одном адресе.",
+  "request": {
+    "programId": "minus-bolts",
+    "speaker": "ren",
+    "mood": "laugh",
+    "text": "Мне опять выписали минус три болта. Я уже должен складу! Пусть сервер такое разворачивает, а настоящие заявки сверяет с остатком.",
+    "after": {
+      "mood": "happy",
+      "text": "Болты выдали. Плюс два. С плюсом они приятно звенят."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Странная заявка прошла. Проверь длину названия, границы и остаток на складе."
+    }
+  },
+  "statement": "`POST /requests` принимает деталь и количество. Правила: `Part` обязателен и не короче 3 букв, `Count` от 1 до 50. Если на складе меньше, чем просят, ответ 409 с текстом `Есть только 5`. Иначе 200 и `Выдано: 2`.",
+  "starterCode": "using System.ComponentModel.DataAnnotations;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddValidation();\nbuilder.Services.AddProblemDetails();\nvar app = builder.Build();\n\nDictionary<string, int> stock = new() { [\"bolt\"] = 5, [\"lamp\"] = 40 };\n\napp.MapPost(\"/requests\", (PartRequest request) =>\n{\n    return Results.Text($\"Выдано: {request.Count}\");\n});\n\napp.Run();\n\npublic record PartRequest(string Part, int Count);\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "POST /requests\n{\"part\": \"bolt\", \"count\": -3}\n\nPOST /requests\n{\"part\": \"bolt\", \"count\": 2}",
+      "expectedStdout": "POST /requests\n400 Bad Request\nContent-Type: application/problem+json\n{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\"title\":\"One or more validation errors occurred.\",\"status\":400,\"errors\":{\"Count\":[\"The field Count must be between 1 and 50.\"]},\"traceId\":\"request-1\"}\n\nPOST /requests\n200 OK\nВыдано: 2\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "POST /requests\n{\"part\": \"bolt\", \"count\": 9}\n\nPOST /requests\n{\"part\": \"x\", \"count\": 60}",
+      "expectedStdout": "POST /requests\n409 Conflict\n\"Есть только 5\"\n\nPOST /requests\n400 Bad Request\nContent-Type: application/problem+json\n{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\"title\":\"One or more validation errors occurred.\",\"status\":400,\"errors\":{\"Part\":[\"The field Part must be a string or array type with a minimum length of '3'.\"],\"Count\":[\"The field Count must be between 1 and 50.\"]},\"traceId\":\"request-2\"}\n"
+    }
+  ],
+  "hints": [
+    "Правила полей ставят атрибутами, склад проверяют в функции.",
+    "Остаток: `stock.GetValueOrDefault(request.Part)`.",
+    "`return left < request.Count ? Results.Conflict($\"Есть только {left}\") : Results.Text($\"Выдано: {request.Count}\");`"
+  ],
+  "solution": "using System.ComponentModel.DataAnnotations;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddValidation();\nbuilder.Services.AddProblemDetails();\nvar app = builder.Build();\n\nDictionary<string, int> stock = new() { [\"bolt\"] = 5, [\"lamp\"] = 40 };\n\napp.MapPost(\"/requests\", (PartRequest request) =>\n{\n    int left = stock.GetValueOrDefault(request.Part);\n    return left < request.Count\n        ? Results.Conflict($\"Есть только {left}\")\n        : Results.Text($\"Выдано: {request.Count}\");\n});\n\napp.Run();\n\npublic record PartRequest([Required, MinLength(3)] string Part, [Range(1, 50)] int Count);\n",
+  "explanation": "400 значит «заявка составлена неверно», 409 «заявка верная, но выдать нечего».",
+  "difficulty": "medium"
+}

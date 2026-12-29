@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-037",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Метка на ответе",
+  "purpose": "Атрибут над методом меняет ответ, не трогая сам метод.",
+  "statement": "Допиши `ServedByAttribute`: до действия он ставит заголовок ответа `X-Served-By` со значением `North`.",
+  "starterCode": "using Microsoft.AspNetCore.Mvc;\nusing Microsoft.AspNetCore.Mvc.Filters;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddControllers();\nvar app = builder.Build();\napp.MapControllers();\napp.Run();\n\npublic class ServedByAttribute : ActionFilterAttribute\n{\n}\n\n[ApiController, Route(\"trains\")]\npublic class TrainsController : ControllerBase\n{\n    [HttpGet, ServedBy]\n    public string Get() => \"Север, Юг\";\n\n    [HttpGet(\"help\")]\n    public string Help() => \"Спроси /trains\";\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /trains",
+      "expectedStdout": "GET /trains\n200 OK\nX-Served-By: North\nСевер, Юг\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "GET /trains/help\nGET /trains",
+      "expectedStdout": "GET /trains/help\n200 OK\nСпроси /trains\n\nGET /trains\n200 OK\nX-Served-By: North\nСевер, Юг\n"
+    }
+  ],
+  "hints": [
+    "Ответ доступен как `context.HttpContext.Response`.",
+    "Заголовок ставят в `OnActionExecuting`.",
+    "`context.HttpContext.Response.Headers[\"X-Served-By\"] = \"North\";`"
+  ],
+  "solution": "using Microsoft.AspNetCore.Mvc;\nusing Microsoft.AspNetCore.Mvc.Filters;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddControllers();\nvar app = builder.Build();\napp.MapControllers();\napp.Run();\n\npublic class ServedByAttribute : ActionFilterAttribute\n{\n    public override void OnActionExecuting(ActionExecutingContext context) =>\n        context.HttpContext.Response.Headers[\"X-Served-By\"] = \"North\";\n}\n\n[ApiController, Route(\"trains\")]\npublic class TrainsController : ControllerBase\n{\n    [HttpGet, ServedBy]\n    public string Get() => \"Север, Юг\";\n\n    [HttpGet(\"help\")]\n    public string Help() => \"Спроси /trains\";\n}\n",
+  "explanation": "Метод `Help` атрибута не получил, и метки на нём нет.",
+  "difficulty": "easy"
+}

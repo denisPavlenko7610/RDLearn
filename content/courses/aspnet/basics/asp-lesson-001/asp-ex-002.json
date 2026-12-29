@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-002",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Карточка станции",
+  "purpose": "Объект вместо строки: программы читают JSON, а не фразы.",
+  "statement": "На `GET /station` верни объект с полями `Name` со значением `Полярная` и `Tracks` со значением `4`.",
+  "starterCode": "var app = WebApplication.CreateBuilder(args).Build();\n\napp.MapGet(\"/station\", () => \"Полярная\");\n\napp.Run();\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /station",
+      "expectedStdout": "GET /station\n200 OK\n{\"name\":\"Полярная\",\"tracks\":4}\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "GET /station\nGET /stations",
+      "expectedStdout": "GET /station\n200 OK\n{\"name\":\"Полярная\",\"tracks\":4}\n\nGET /stations\n404 Not Found\n"
+    }
+  ],
+  "hints": [
+    "Верни из функции объект, а не строку.",
+    "Подойдёт анонимный объект: `new { Name = \"...\", Tracks = ... }`.",
+    "`app.MapGet(\"/station\", () => new { Name = \"Полярная\", Tracks = 4 });`"
+  ],
+  "solution": "var app = WebApplication.CreateBuilder(args).Build();\n\napp.MapGet(\"/station\", () => new { Name = \"Полярная\", Tracks = 4 });\n\napp.Run();\n",
+  "explanation": "ASP.NET Core сам сделал из объекта JSON, а имена полей начал с маленькой буквы.",
+  "difficulty": "easy"
+}

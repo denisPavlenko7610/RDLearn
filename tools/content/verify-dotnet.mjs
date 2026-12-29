@@ -1,7 +1,8 @@
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { csharpCourseDirectories } from './courses.ts';
+import { aspnetCourseDirectories, csharpCourseDirectories } from './courses.ts';
 import { runDotnetPrograms } from './dotnet-programs.mjs';
+import { webImports } from '../../apps/runner/src/workers/aspnet-imports.ts';
 import { replaceInputs } from '../../apps/runner/src/workers/test-inputs.ts';
 
 const repoRoot = process.cwd();
@@ -18,15 +19,17 @@ async function collectExercises(directory) {
   }
 }
 
-for (const directory of csharpCourseDirectories) await collectExercises(path.join(repoRoot, 'content', 'courses', directory));
+for (const directory of [...csharpCourseDirectories, ...aspnetCourseDirectories]) await collectExercises(path.join(repoRoot, 'content', 'courses', directory));
 entries.sort((a, b) => a.value.id.localeCompare(b.value.id, 'en'));
 const cases = entries.flatMap(({ value }) => value.tests.map((test, index) => ({
   // The first test keeps the exercise id, which verify-wasm looks up in the report.
   id: index === 0 ? value.id : `${value.id}/${test.id}`,
   source: replaceInputs(value.solution, test.replace ?? []),
+  imports: value.language === 'aspnet' ? webImports : 'using System;',
+  requests: test.requests,
   expected: test.expectedStdout,
 })));
-const outputs = await runDotnetPrograms(cases.map(({ source }) => ({ source: `using System;\n${source}\n`, nullable: true })));
+const outputs = await runDotnetPrograms(cases.map(({ imports, source, requests }) => ({ source: `${imports}\n${source}\n`, nullable: true, requests })));
 const results = cases.map(({ id, expected }, index) => ({
   id,
   expected,

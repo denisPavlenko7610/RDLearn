@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-928",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Гудок, гудок",
+  "purpose": "Предел ожидания, повтор и запасной ответ в одном месте.",
+  "request": {
+    "programId": "busy-line",
+    "speaker": "mark",
+    "mood": "worried",
+    "text": "Я звонил до вечера и познакомился со всей очередью. Пусть сервер попробует три раза и скажет честно, что спутник занят.",
+    "after": {
+      "mood": "laugh",
+      "text": "Три гудка и ответ. Очередь разошлась. Но мы теперь переписываемся."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Либо звонишь один раз, либо вечно. Попыток должно быть ровно три, а запасной ответ после них."
+    }
+  },
+  "statement": "Спутник иногда падает. Попробуй получить погоду до трёх раз. Каждую неудачу записывай как Warning `Попытка 1 не удалась`. Если все три неудачны, верни `Спутник занят, вчера было ясно`.",
+  "starterCode": "int failures = 2;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddHttpClient(\"sky\", client => client.BaseAddress = new Uri(\"http://sky.example/\"))\n    .ConfigurePrimaryHttpMessageHandler(() => new Sky(failures));\nvar app = builder.Build();\n\napp.MapGet(\"/weather\", async (IHttpClientFactory clients, ILogger<Program> logger) =>\n{\n    HttpClient sky = clients.CreateClient(\"sky\");\n    return await sky.GetStringAsync(\"now\");\n});\n\napp.Run();\n\nclass Sky(int failures) : HttpMessageHandler\n{\n    private int _calls;\n\n    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token) =>\n        ++_calls <= failures\n            ? throw new HttpRequestException(\"Занято\")\n            : Task.FromResult(new HttpResponseMessage { Content = new StringContent(\"ясно\") });\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /weather",
+      "expectedStdout": "GET /weather\nwarn: Попытка 1 не удалась\nwarn: Попытка 2 не удалась\n200 OK\nясно\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int failures = 2;",
+          "to": "int failures = 9;"
+        }
+      ],
+      "requests": "GET /weather",
+      "expectedStdout": "GET /weather\nwarn: Попытка 1 не удалась\nwarn: Попытка 2 не удалась\nwarn: Попытка 3 не удалась\n200 OK\nСпутник занят, вчера было ясно\n"
+    }
+  ],
+  "hints": [
+    "Подойдёт цикл `for (int attempt = 1; attempt <= 3; attempt++)`.",
+    "Внутри `try` с `return`, в `catch` запись в журнал.",
+    "Запасной ответ стоит после цикла."
+  ],
+  "solution": "int failures = 2;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddHttpClient(\"sky\", client => client.BaseAddress = new Uri(\"http://sky.example/\"))\n    .ConfigurePrimaryHttpMessageHandler(() => new Sky(failures));\nvar app = builder.Build();\n\napp.MapGet(\"/weather\", async (IHttpClientFactory clients, ILogger<Program> logger) =>\n{\n    HttpClient sky = clients.CreateClient(\"sky\");\n    for (int attempt = 1; attempt <= 3; attempt++)\n    {\n        try\n        {\n            return await sky.GetStringAsync(\"now\");\n        }\n        catch (HttpRequestException)\n        {\n            logger.LogWarning(\"Попытка {Attempt} не удалась\", attempt);\n        }\n    }\n\n    return \"Спутник занят, вчера было ясно\";\n});\n\napp.Run();\n\nclass Sky(int failures) : HttpMessageHandler\n{\n    private int _calls;\n\n    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token) =>\n        ++_calls <= failures\n            ? throw new HttpRequestException(\"Занято\")\n            : Task.FromResult(new HttpResponseMessage { Content = new StringContent(\"ясно\") });\n}\n",
+  "explanation": "Короткий сбой гость даже не заметил, а длинный получил честный ответ.",
+  "difficulty": "hard"
+}

@@ -877,3 +877,36 @@
 | Марк | boom-report | os-ex-908 |
 | Сэм | miller-flour | os-ex-909 |
 | Иона | third-pot | os-ex-910 |
+
+### ASP.NET Core
+
+| Герой | Идентификатор программы | Задание |
+|---|---|---|
+| Арсен | where-is-my-train | asp-ex-901 |
+| Даша | door-names | asp-ex-902 |
+| Зоя | radio-letter | asp-ex-903 |
+| Иона | archive-card | asp-ex-904 |
+| Сэм | chalk-menu | asp-ex-905 |
+| Вера | three-posts | asp-ex-906 |
+| Марк | sky-source | asp-ex-907 |
+| Сэм | cups-order | asp-ex-908 |
+| Кай | limit-plate | asp-ex-909 |
+| Вера | night-entry | asp-ex-910 |
+| Иона | shelf-door | asp-ex-911 |
+| Аравинд | door-list | asp-ex-912 |
+| Рен | minus-bolts | asp-ex-913 |
+| Вера | no-such-ticket | asp-ex-914 |
+| Иона | thin-cookbook | asp-ex-915 |
+| Мира | old-signs | asp-ex-916 |
+| Кай | light-desk | asp-ex-917 |
+| Вера | report-window | asp-ex-918 |
+| Марк | door-stopwatch | asp-ex-919 |
+| Дельта | closed-by-default | asp-ex-920 |
+| Иона | scribble-book | asp-ex-921 |
+| Вера | round-stamp | asp-ex-922 |
+| Мира | sams-tap | asp-ex-923 |
+| Дельта | glass-window | asp-ex-924 |
+| Сэм | cocoa-thermos | asp-ex-925 |
+| Кай | forty-two-times | asp-ex-926 |
+| Рен | repair-box | asp-ex-927 |
+| Марк | busy-line | asp-ex-928 |

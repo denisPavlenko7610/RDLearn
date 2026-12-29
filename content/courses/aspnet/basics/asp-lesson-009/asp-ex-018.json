@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-018",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Настройки кассы",
+  "purpose": "Раздел настроек в виде класса: опечатку поймает компилятор.",
+  "statement": "Свяжи раздел `Cafe` с классом `CafeOptions` и верни на `GET /price/{count}` произведение `count` и цены `Price` из настроек.",
+  "starterCode": "using Microsoft.Extensions.Options;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Configuration[\"Cafe:Price\"] = \"30\";\nvar app = builder.Build();\n\napp.MapGet(\"/price/{count:int}\", (int count) => count);\n\napp.Run();\n\nclass CafeOptions\n{\n    public int Price { get; set; }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /price/2",
+      "expectedStdout": "GET /price/2\n200 OK\n60\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "builder.Configuration[\"Cafe:Price\"] = \"30\";",
+          "to": "builder.Configuration[\"Cafe:Price\"] = \"45\";"
+        }
+      ],
+      "requests": "GET /price/3",
+      "expectedStdout": "GET /price/3\n200 OK\n135\n"
+    }
+  ],
+  "hints": [
+    "Связывает `builder.Services.Configure<CafeOptions>(...)`.",
+    "Раздел берут через `builder.Configuration.GetSection(\"Cafe\")`.",
+    "В функции просят `IOptions<CafeOptions> options` и читают `options.Value.Price`."
+  ],
+  "solution": "using Microsoft.Extensions.Options;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Configuration[\"Cafe:Price\"] = \"30\";\nbuilder.Services.Configure<CafeOptions>(builder.Configuration.GetSection(\"Cafe\"));\nvar app = builder.Build();\n\napp.MapGet(\"/price/{count:int}\", (int count, IOptions<CafeOptions> options) => count * options.Value.Price);\n\napp.Run();\n\nclass CafeOptions\n{\n    public int Price { get; set; }\n}\n",
+  "explanation": "Цена пришла числом, превращать строку руками не понадобилось.",
+  "difficulty": "medium"
+}

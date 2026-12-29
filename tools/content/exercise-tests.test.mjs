@@ -29,6 +29,14 @@ test('accepts one test without data and a second test with replaced data', () =>
   }
 });
 
+test('sends requests to a server and nowhere else', () => {
+  const server = readJson('courses/aspnet/basics/asp-lesson-001/asp-ex-001.json');
+  assert.ok(isValid(server), JSON.stringify(isValid.errors));
+  assert.deepEqual(findExerciseProblems(server), []);
+  assert.equal(isValid({ ...server, tests: server.tests.map(({ requests, ...rest }) => rest) }), false);
+  assert.equal(isValid({ ...authored, tests: server.tests }), false);
+});
+
 test('requires a grid only for visual simulations', () => {
   assert.equal(isValid({ ...authored, kind: 'VisualSimulation', grid: ['R#'] }), true);
   assert.equal(isValid({ ...authored, kind: 'VisualSimulation' }), false);

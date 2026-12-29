@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-922",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Кругленькая печать",
+  "purpose": "Подпись отличает настоящий пропуск от красивого рисунка.",
+  "request": {
+    "programId": "round-stamp",
+    "speaker": "vera",
+    "mood": "laugh",
+    "text": "Принесли пропуск, печать кругленькая, фломастером. Сделай проверку, которую фломастером не нарисуешь.",
+    "after": {
+      "mood": "proud",
+      "text": "Фломастер отклонён. Автор признался и просит оценить хотя бы круг. Круг хороший."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Нарисованный прошёл. Проверь, что считаешь подпись от имени, а не веришь присланной."
+    }
+  },
+  "statement": "Допиши `/enter`: пропуск выглядит как `имя.подпись`. Посчитай подпись имени через `Sign` и сравни с присланной с помощью `FixedTimeEquals`. Сошлось: `Проходи, vera`, нет: 401.",
+  "starterCode": "using System.Security.Cryptography;\nusing System.Text;\nusing Microsoft.AspNetCore.WebUtilities;\n\nvar app = WebApplication.CreateBuilder(args).Build();\nbyte[] secret = Encoding.UTF8.GetBytes(\"ключ станции\");\n\napp.MapPost(\"/pass/{name}\", (string name) => new { pass = $\"{name}.{Sign(name)}\", signature = Sign(name) });\n\napp.MapGet(\"/enter\", (string pass) =>\n{\n    return Results.Text($\"Проходи, {pass.Split('.')[0]}\");\n});\n\napp.Run();\n\nstring Sign(string text) => WebEncoders.Base64UrlEncode(HMACSHA256.HashData(secret, Encoding.UTF8.GetBytes(text)));\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /enter?pass=chief.o\nPOST /pass/vera\nGET /enter?pass={{pass}}",
+      "expectedStdout": "GET /enter?pass=chief.o\n401 Unauthorized\n\nPOST /pass/vera\n200 OK\n{\"pass\":\"vera.b_YpkmjIoviLAxtScH_Yx8zCo2B66Sp7f5zkRAhHjn4\",\"signature\":\"b_YpkmjIoviLAxtScH_Yx8zCo2B66Sp7f5zkRAhHjn4\"}\n\nGET /enter?pass=vera.b_YpkmjIoviLAxtScH_Yx8zCo2B66Sp7f5zkRAhHjn4\n200 OK\nПроходи, vera\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "POST /pass/kai\nGET /enter?pass=chief.{{signature}}\nGET /enter?pass=kai.{{signature}}",
+      "expectedStdout": "POST /pass/kai\n200 OK\n{\"pass\":\"kai.0ApCxhVHmCuWR5IUF15bisSynR9euCFV9AnXE2CpKfY\",\"signature\":\"0ApCxhVHmCuWR5IUF15bisSynR9euCFV9AnXE2CpKfY\"}\n\nGET /enter?pass=chief.0ApCxhVHmCuWR5IUF15bisSynR9euCFV9AnXE2CpKfY\n401 Unauthorized\n\nGET /enter?pass=kai.0ApCxhVHmCuWR5IUF15bisSynR9euCFV9AnXE2CpKfY\n200 OK\nПроходи, kai\n"
+    }
+  ],
+  "hints": [
+    "Имя и подпись: `string[] parts = pass.Split('.');`.",
+    "Сравнивают байты: `Encoding.UTF8.GetBytes(...)`.",
+    "`CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(Sign(parts[0])), Encoding.UTF8.GetBytes(parts[1]))`"
+  ],
+  "solution": "using System.Security.Cryptography;\nusing System.Text;\nusing Microsoft.AspNetCore.WebUtilities;\n\nvar app = WebApplication.CreateBuilder(args).Build();\nbyte[] secret = Encoding.UTF8.GetBytes(\"ключ станции\");\n\napp.MapPost(\"/pass/{name}\", (string name) => new { pass = $\"{name}.{Sign(name)}\", signature = Sign(name) });\n\napp.MapGet(\"/enter\", (string pass) =>\n{\n    string[] parts = pass.Split('.');\n    bool valid = CryptographicOperations.FixedTimeEquals(\n        Encoding.UTF8.GetBytes(Sign(parts[0])), Encoding.UTF8.GetBytes(parts[1]));\n    return valid ? Results.Text($\"Проходи, {parts[0]}\") : Results.Unauthorized();\n});\n\napp.Run();\n\nstring Sign(string text) => WebEncoders.Base64UrlEncode(HMACSHA256.HashData(secret, Encoding.UTF8.GetBytes(text)));\n",
+  "explanation": "Подпись от `vera` к имени `chief` не подошла, хотя выглядела настоящей.",
+  "difficulty": "hard"
+}

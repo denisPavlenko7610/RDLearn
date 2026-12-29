@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-919",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Дверь с секундомером",
+  "purpose": "Два шага одного фильтра видят начало и конец действия.",
+  "request": {
+    "programId": "door-stopwatch",
+    "speaker": "mark",
+    "mood": "thinking",
+    "text": "Палец больше не жмёт на секундомер. Пусть дверь сама считает, когда прогноз начали и когда закончили. И если уронили, тоже запиши.",
+    "after": {
+      "mood": "laugh",
+      "text": "Старт, финиш, старт, финиш. Один финиш с ошибкой, это был туман."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Финиша не видно. Он нужен и тогда, когда прогноз уронили."
+    }
+  },
+  "statement": "Фильтр `Stopwatch` считает прогнозы. До действия печатай `старт 1` с номером запуска, после `финиш 1` и, если действие упало, ещё и слово ` с ошибкой`.",
+  "starterCode": "using Microsoft.AspNetCore.Mvc;\nusing Microsoft.AspNetCore.Mvc.Filters;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddControllers();\nvar app = builder.Build();\napp.MapControllers();\napp.Run();\n\npublic class StopwatchAttribute : ActionFilterAttribute\n{\n    private static int _runs;\n\n}\n\n[ApiController, Route(\"forecast\"), Stopwatch]\npublic class ForecastController : ControllerBase\n{\n    [HttpGet(\"{city}\")]\n    public string Get(string city) => city == \"fog\" ? throw new InvalidOperationException(\"Туман\") : $\"{city}: ясно\";\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /forecast/port",
+      "expectedStdout": "GET /forecast/port\nстарт 1\nфиниш 1\n200 OK\nport: ясно\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "GET /forecast/north\nGET /forecast/fog",
+      "expectedStdout": "GET /forecast/north\nстарт 1\nфиниш 1\n200 OK\nnorth: ясно\n\nGET /forecast/fog\nстарт 2\nфиниш 2 с ошибкой\n500 Internal Server Error\n"
+    }
+  ],
+  "hints": [
+    "Номер общий для всех запусков: `private static int _runs;`.",
+    "Упало ли действие, видно по `context.Exception is not null`.",
+    "`Console.WriteLine($\"финиш {_runs}{(context.Exception is null ? \"\" : \" с ошибкой\")}\");`"
+  ],
+  "solution": "using Microsoft.AspNetCore.Mvc;\nusing Microsoft.AspNetCore.Mvc.Filters;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddControllers();\nvar app = builder.Build();\napp.MapControllers();\napp.Run();\n\npublic class StopwatchAttribute : ActionFilterAttribute\n{\n    private static int _runs;\n\n    public override void OnActionExecuting(ActionExecutingContext context) =>\n        Console.WriteLine($\"старт {++_runs}\");\n\n    public override void OnActionExecuted(ActionExecutedContext context) =>\n        Console.WriteLine($\"финиш {_runs}{(context.Exception is null ? \"\" : \" с ошибкой\")}\");\n}\n\n[ApiController, Route(\"forecast\"), Stopwatch]\npublic class ForecastController : ControllerBase\n{\n    [HttpGet(\"{city}\")]\n    public string Get(string city) => city == \"fog\" ? throw new InvalidOperationException(\"Туман\") : $\"{city}: ясно\";\n}\n",
+  "explanation": "`OnActionExecuted` вызывается и после падения, поэтому финиш есть всегда.",
+  "difficulty": "medium"
+}

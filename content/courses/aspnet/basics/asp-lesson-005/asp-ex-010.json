@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-010",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Список и новое",
+  "purpose": "Два метода на одном адресе: чтение коллекции и добавление в неё.",
+  "statement": "Сделай `GET /tables`, который возвращает список столиков, и `POST /tables`, который принимает `{\"seats\": 4}`, даёт столику следующий номер, сохраняет и отвечает 201 с адресом `/tables/2`.",
+  "starterCode": "var app = WebApplication.CreateBuilder(args).Build();\n\nList<Table> tables = [new(1, 2)];\n\napp.MapGet(\"/tables\", () => tables.Count);\n\napp.Run();\n\nrecord Table(int Id, int Seats);\nrecord NewTable(int Seats);\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "POST /tables\n{\"seats\": 4}\n\nGET /tables",
+      "expectedStdout": "POST /tables\n201 Created\nLocation: /tables/2\n{\"id\":2,\"seats\":4}\n\nGET /tables\n200 OK\n[{\"id\":1,\"seats\":2},{\"id\":2,\"seats\":4}]\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "POST /tables\n{\"seats\": 6}\n\nPOST /tables\n{\"seats\": 1}\n\nGET /tables",
+      "expectedStdout": "POST /tables\n201 Created\nLocation: /tables/2\n{\"id\":2,\"seats\":6}\n\nPOST /tables\n201 Created\nLocation: /tables/3\n{\"id\":3,\"seats\":1}\n\nGET /tables\n200 OK\n[{\"id\":1,\"seats\":2},{\"id\":2,\"seats\":6},{\"id\":3,\"seats\":1}]\n"
+    }
+  ],
+  "hints": [
+    "Номер нового столика это `tables.Count + 1`.",
+    "На вход нужен отдельный тип без номера, он уже описан: `NewTable`.",
+    "`Table table = new(tables.Count + 1, input.Seats); tables.Add(table);`"
+  ],
+  "solution": "var app = WebApplication.CreateBuilder(args).Build();\n\nList<Table> tables = [new(1, 2)];\n\napp.MapGet(\"/tables\", () => tables);\napp.MapPost(\"/tables\", (NewTable input) =>\n{\n    Table table = new(tables.Count + 1, input.Seats);\n    tables.Add(table);\n    return Results.Created($\"/tables/{table.Id}\", table);\n});\n\napp.Run();\n\nrecord Table(int Id, int Seats);\nrecord NewTable(int Seats);\n",
+  "explanation": "Один адрес, два метода: `GET` читает, `POST` добавляет.",
+  "difficulty": "medium"
+}

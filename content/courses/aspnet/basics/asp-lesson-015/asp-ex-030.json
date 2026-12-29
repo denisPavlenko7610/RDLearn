@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-030",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Дешёвые сначала",
+  "purpose": "Фильтр и устойчивый порядок: одинаковые цены больше не прыгают.",
+  "statement": "`GET /parts?max=100` отдаёт детали не дороже `max` по возрастанию цены, а при равной цене по `Id`. Без `max` отдаёт все.",
+  "starterCode": "var app = WebApplication.CreateBuilder(args).Build();\n\nPart[] parts = [new(3, \"Гайка\", 40), new(2, \"Насос\", 900), new(1, \"Болт\", 40), new(4, \"Лампа\", 100)];\n\napp.MapGet(\"/parts\", (int? max) => parts);\n\napp.Run();\n\nrecord Part(int Id, string Name, int Price);\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /parts?max=100",
+      "expectedStdout": "GET /parts?max=100\n200 OK\n[{\"id\":1,\"name\":\"Болт\",\"price\":40},{\"id\":3,\"name\":\"Гайка\",\"price\":40},{\"id\":4,\"name\":\"Лампа\",\"price\":100}]\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "GET /parts\nGET /parts?max=10",
+      "expectedStdout": "GET /parts\n200 OK\n[{\"id\":1,\"name\":\"Болт\",\"price\":40},{\"id\":3,\"name\":\"Гайка\",\"price\":40},{\"id\":4,\"name\":\"Лампа\",\"price\":100},{\"id\":2,\"name\":\"Насос\",\"price\":900}]\n\nGET /parts?max=10\n200 OK\n[]\n"
+    }
+  ],
+  "hints": [
+    "`int? max` может не прийти.",
+    "Условие добавляй, только если оно есть: `max is null || part.Price <= max`.",
+    "`.OrderBy(part => part.Price).ThenBy(part => part.Id)`"
+  ],
+  "solution": "var app = WebApplication.CreateBuilder(args).Build();\n\nPart[] parts = [new(3, \"Гайка\", 40), new(2, \"Насос\", 900), new(1, \"Болт\", 40), new(4, \"Лампа\", 100)];\n\napp.MapGet(\"/parts\", (int? max) => parts\n    .Where(part => max is null || part.Price <= max)\n    .OrderBy(part => part.Price)\n    .ThenBy(part => part.Id));\n\napp.Run();\n\nrecord Part(int Id, string Name, int Price);\n",
+  "explanation": "Две детали по 40 встали по номеру, и так будет при каждом запросе.",
+  "difficulty": "medium"
+}

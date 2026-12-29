@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-005",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Билеты с фильтром",
+  "purpose": "Необязательный параметр позволяет одному адресу отвечать и на простой, и на точный вопрос.",
+  "statement": "Адрес `GET /tickets` принимает из строки запроса обязательный `to` и `count`, который по умолчанию `1`. Ответ: `Билетов: 1, куда: Маяк`.",
+  "starterCode": "var app = WebApplication.CreateBuilder(args).Build();\n\napp.MapGet(\"/tickets\", (string? to) => $\"Куда: {to}\");\n\napp.Run();\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /tickets?to=Маяк\nGET /tickets?to=Порт&count=4",
+      "expectedStdout": "GET /tickets?to=Маяк\n200 OK\nБилетов: 1, куда: Маяк\n\nGET /tickets?to=Порт&count=4\n200 OK\nБилетов: 4, куда: Порт\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "GET /tickets?count=2\nGET /tickets?to=Депо&count=много",
+      "expectedStdout": "GET /tickets?count=2\n400 Bad Request\n\nGET /tickets?to=Депо&count=много\n400 Bad Request\n"
+    }
+  ],
+  "hints": [
+    "Параметров нет в маршруте, поэтому их ищут после `?`.",
+    "Значение по умолчанию пишут прямо в функции: `int count = 1`.",
+    "`(string to, int count = 1) => $\"Билетов: {count}, куда: {to}\"`"
+  ],
+  "solution": "var app = WebApplication.CreateBuilder(args).Build();\n\napp.MapGet(\"/tickets\", (string to, int count = 1) => $\"Билетов: {count}, куда: {to}\");\n\napp.Run();\n",
+  "explanation": "Без `count` сервер подставил единицу, а без `to` ответил 400.",
+  "difficulty": "easy"
+}

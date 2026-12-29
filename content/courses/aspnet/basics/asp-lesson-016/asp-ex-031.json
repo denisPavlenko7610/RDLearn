@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-031",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Поле рядом",
+  "purpose": "Новое поле рядом со старым спасает от второй версии.",
+  "statement": "Приложению нужны отдельно `first` и `last`, но старое поле `name` убирать нельзя. Верни все три.",
+  "starterCode": "var app = WebApplication.CreateBuilder(args).Build();\n\napp.MapGet(\"/people/{first}/{last}\", (string first, string last) => new { Name = $\"{first} {last}\" });\n\napp.Run();\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /people/Кай/Волков",
+      "expectedStdout": "GET /people/Кай/Волков\n200 OK\n{\"name\":\"Кай Волков\",\"first\":\"Кай\",\"last\":\"Волков\"}\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "GET /people/Мира/Орлова",
+      "expectedStdout": "GET /people/Мира/Орлова\n200 OK\n{\"name\":\"Мира Орлова\",\"first\":\"Мира\",\"last\":\"Орлова\"}\n"
+    }
+  ],
+  "hints": [
+    "Старое поле остаётся как было.",
+    "В анонимном объекте перечисли три имени.",
+    "`new { Name = $\"{first} {last}\", First = first, Last = last }`"
+  ],
+  "solution": "var app = WebApplication.CreateBuilder(args).Build();\n\napp.MapGet(\"/people/{first}/{last}\", (string first, string last) =>\n    new { Name = $\"{first} {last}\", First = first, Last = last });\n\napp.Run();\n",
+  "explanation": "Старые приложения читают `name` и не замечают ничего нового.",
+  "difficulty": "easy"
+}

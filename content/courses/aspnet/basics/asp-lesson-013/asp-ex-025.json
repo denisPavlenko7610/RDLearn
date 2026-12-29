@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-025",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Границы заказа",
+  "purpose": "Два атрибута заменяют пять строк проверок в каждой функции.",
+  "statement": "Добавь правила: `Name` обязателен, `Seats` от 1 до 8. Проверка уже включена.",
+  "starterCode": "using System.ComponentModel.DataAnnotations;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddValidation();\nbuilder.Services.AddProblemDetails();\nvar app = builder.Build();\n\napp.MapPost(\"/bookings\", (Booking booking) => $\"{booking.Name}: мест {booking.Seats}\");\n\napp.Run();\n\npublic record Booking(string Name, int Seats);\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "POST /bookings\n{\"name\": \"Мира\", \"seats\": 2}\n\nPOST /bookings\n{\"name\": \"\", \"seats\": 20}",
+      "expectedStdout": "POST /bookings\n200 OK\nМира: мест 2\n\nPOST /bookings\n400 Bad Request\nContent-Type: application/problem+json\n{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\"title\":\"One or more validation errors occurred.\",\"status\":400,\"errors\":{\"Name\":[\"The Name field is required.\"],\"Seats\":[\"The field Seats must be between 1 and 8.\"]},\"traceId\":\"request-2\"}\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "POST /bookings\n{\"name\": \"Кай\", \"seats\": 8}\n\nPOST /bookings\n{\"name\": \"Кай\"}",
+      "expectedStdout": "POST /bookings\n200 OK\nКай: мест 8\n\nPOST /bookings\n400 Bad Request\nContent-Type: application/problem+json\n{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\"title\":\"One or more validation errors occurred.\",\"status\":400,\"errors\":{\"Seats\":[\"The field Seats must be between 1 and 8.\"]},\"traceId\":\"request-2\"}\n"
+    }
+  ],
+  "hints": [
+    "Обязательное поле: `[Required]`.",
+    "Границы: `[Range(1, 8)]`.",
+    "`public record Booking([Required] string Name, [Range(1, 8)] int Seats);`"
+  ],
+  "solution": "using System.ComponentModel.DataAnnotations;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddValidation();\nbuilder.Services.AddProblemDetails();\nvar app = builder.Build();\n\napp.MapPost(\"/bookings\", (Booking booking) => $\"{booking.Name}: мест {booking.Seats}\");\n\napp.Run();\n\npublic record Booking([Required] string Name, [Range(1, 8)] int Seats);\n",
+  "explanation": "Обе ошибки пришли вместе: форму исправят за один раз.",
+  "difficulty": "easy"
+}

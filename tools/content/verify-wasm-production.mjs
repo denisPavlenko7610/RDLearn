@@ -1,4 +1,4 @@
-import {csharpCourseDirectories} from './courses.ts';
+import {aspnetCourseDirectories, csharpCourseDirectories} from './courses.ts';
 import {spawn} from 'node:child_process';
 import {copyFile, readFile, readdir, rm, writeFile} from 'node:fs/promises';
 import http from 'node:http';
@@ -14,13 +14,13 @@ const distRoot = path.join(runnerRoot, 'dist');
 const pagePath = path.join(distRoot, 'wasm-verification.html');
 const browserScriptPath = path.join(distRoot, 'wasm-verification-browser.js');
 const casesPath = path.join(distRoot, 'wasm-verification-cases.json');
+const webCasesPath = path.join(distRoot, 'wasm-verification-web-cases.json');
 const contentRoot = path.join(root, 'content', 'courses', 'csharp', 'basic');
 const isWindows = process.platform === 'win32';
 const browserName = isWindows ? 'Microsoft Edge' : 'Chromium';
 const launchOptions = process.env.RDLEARN_EDGE_PATH
     ? {executablePath: process.env.RDLEARN_EDGE_PATH}
     : isWindows ? {channel: 'msedge'} : {};
-const exercises = [];
 let previewProcess;
 let browser;
 let previewOutput = '';
@@ -33,19 +33,25 @@ async function getFreePort() {
     return port;
 }
 
-async function collect(directory) {
+async function collectExercises(directories) {
+    const exercises = [];
+    for (const directory of directories) await collect(path.join(root, 'content', 'courses', directory), exercises);
+    return exercises.sort((left, right) => left.id.localeCompare(right.id, 'en'));
+}
+
+async function collect(directory, exercises) {
     for (const entry of await readdir(directory, {withFileTypes: true})) {
         const file = path.join(directory, entry.name);
-        if (entry.isDirectory()) await collect(file);
+        if (entry.isDirectory()) await collect(file, exercises);
         else if (entry.isFile() && /-ex-\d+\.json$/.test(entry.name) && entry.name.endsWith('.json')) {
             exercises.push(JSON.parse(await readFile(file, 'utf8')));
         }
     }
 }
 
-async function collectLessonExamples() {
+async function collectLessonExamples(directories) {
     const examples = [];
-    for (const directory of csharpCourseDirectories) {
+    for (const directory of directories) {
         const courseRoot = path.join(root, 'content', 'courses', directory);
         for (const lesson of (await readdir(courseRoot)).filter((name) => name.includes('-lesson-')).sort()) {
             const markdown = await readFile(path.join(courseRoot, lesson, 'lesson.md'), 'utf8');
@@ -74,15 +80,18 @@ async function waitForHttp(url, child, name, getOutput) {
 
 try {
     const dotnetReport = await readFile(path.join(root, 'Docs', 'CF-202_DOTNET_REPORT.md'), 'utf8');
-    for (const directory of csharpCourseDirectories) await collect(path.join(root, 'content', 'courses', directory));
-    exercises.sort((left, right) => left.id.localeCompare(right.id, 'en'));
+    const consoleExercises = await collectExercises(csharpCourseDirectories);
+    const webExercises = await collectExercises(aspnetCourseDirectories);
+    const exercises = [...consoleExercises, ...webExercises];
     if (exercises.length === 0) throw new Error('No C# exercises found.');
-    const lessonExamples = await collectLessonExamples();
+    const webExamples = await collectLessonExamples(aspnetCourseDirectories);
+    const lessonExamples = await collectLessonExamples(csharpCourseDirectories);
     const snippets = readSnippets(pathToFileURL(contentRoot + path.sep));
-    const examples = [
+    const consoleExamples = [
         ...lessonExamples.filter((example) => example.mode !== 'endless'),
         ...snippets.map((snippet) => ({name: snippet.id, mode: 'snippet', source: snippetProgram(snippet)})),
     ];
+    const examples = [...consoleExamples, ...webExamples];
     for (const exercise of exercises) {
         if (!['ConsoleOutput', 'VisualSimulation'].includes(exercise.kind)) {
             throw new Error('Unsupported contract in ' + exercise.id + '.');
@@ -94,12 +103,17 @@ try {
     }
 
     const workerFiles = await readdir(path.join(distRoot, 'assets'));
-    const workerAsset = workerFiles.find((name) => /^runtime\.worker-[^.]+\.js$/.test(name));
-    if (!workerAsset) throw new Error('Production runner worker asset is missing; build the runner first.');
+    const findWorker = (name) => {
+        const asset = workerFiles.find((file) => file.startsWith(name + '.worker-') && file.endsWith('.js'));
+        if (!asset) throw new Error('Production runner has no ' + name + ' worker; build the runner first.');
+        return encodeURIComponent('/assets/' + asset);
+    };
     const previewPort = await getFreePort();
     await copyFile(path.join(root, 'tools', 'content', 'wasm-verification.html'), pagePath);
     await copyFile(path.join(root, 'tools', 'content', 'wasm-verification-browser.js'), browserScriptPath);
-    await writeFile(casesPath, JSON.stringify({exercises, examples}).replaceAll('<', '\\u003c'), 'utf8');
+    const writeCases = (file, cases) => writeFile(file, JSON.stringify(cases).replaceAll('<', '\\u003c'), 'utf8');
+    await writeCases(casesPath, {exercises: consoleExercises, examples: consoleExamples});
+    await writeCases(webCasesPath, {exercises: webExercises, examples: webExamples});
 
     const viteEntry = path.join(root, 'node_modules', 'vite', 'bin', 'vite.js');
     previewProcess = spawn(process.execPath, [viteEntry, 'preview', '--host', '127.0.0.1', '--port', String(previewPort), '--strictPort'], {
@@ -111,18 +125,25 @@ try {
     previewProcess.stderr.setEncoding('utf8').on('data', (chunk) => {
         previewOutput += chunk;
     });
-    const testUrl = 'http://127.0.0.1:' + previewPort + '/wasm-verification.html?worker=' + encodeURIComponent('/assets/' + workerAsset);
-    await waitForHttp(testUrl, previewProcess, 'Vite preview', () => previewOutput.slice(-2_000));
+    const pageUrl = 'http://127.0.0.1:' + previewPort + '/wasm-verification.html';
+    await waitForHttp(pageUrl, previewProcess, 'Vite preview', () => previewOutput.slice(-2_000));
 
     browser = await chromium.launch(launchOptions);
-    const page = await browser.newPage();
-    await page.goto(testUrl);
-    await page.waitForFunction(() => ['complete', 'error'].includes(window.__rdlearnReport?.state), undefined, {
-        timeout: 900_000,
-        polling: 500
-    });
-    const report = await page.evaluate(() => window.__rdlearnReport);
-    if (report.state === 'error') throw new Error(report.error);
+    const verify = async (query) => {
+        const page = await browser.newPage();
+        await page.goto(pageUrl + '?' + query);
+        await page.waitForFunction(() => ['complete', 'error'].includes(window.__rdlearnReport?.state), undefined, {
+            timeout: 900_000,
+            polling: 500
+        });
+        const found = await page.evaluate(() => window.__rdlearnReport);
+        if (found.state === 'error') throw new Error(found.error);
+        return found;
+    };
+    const [report, webReport] = await Promise.all([
+        verify('cases=/wasm-verification-cases.json&worker=' + findWorker('runtime')),
+        verify('cases=/wasm-verification-web-cases.json&contentOnly&worker=' + findWorker('aspnet')),
+    ]);
     const {
         results,
         examples: exampleReport,
@@ -136,7 +157,11 @@ try {
         diagnosticPosition: diagnosticPositionReport,
         compilerImports: compilerImportsReport,
         testInputs: testInputsReport,
-    } = report;
+    } = {
+        ...report,
+        results: [...report.results, ...webReport.results],
+        examples: [...report.examples, ...webReport.examples],
+    };
 
     const positiveFailures = results.filter((result) => !result.passed);
     const negativeFailures = results.filter((result) => !result.negativeRejected);
@@ -161,7 +186,7 @@ try {
     for (const example of exampleFailures) console.error('FAIL ' + example.name + ' (' + example.mode + ') — ' + JSON.stringify(example));
     const failedSnippets = exampleFailures.filter((example) => example.mode === 'snippet').length;
     const lessonTotal = examples.length - snippets.length;
-    console.log('CF-2333: ' + (lessonTotal - exampleFailures.length + failedSnippets) + '/' + lessonTotal + ' lesson examples behave as shown; ' + (lessonExamples.length - lessonTotal) + ' endless skipped.');
+    console.log('CF-2333: ' + (lessonTotal - exampleFailures.length + failedSnippets) + '/' + lessonTotal + ' lesson examples behave as shown; ' + (lessonExamples.length + webExamples.length - lessonTotal) + ' endless skipped.');
     console.log('CF-2360: ' + (snippets.length - failedSnippets) + '/' + snippets.length + ' code blocks compile and run.');
     console.log('CF-205: ' + (boundaryReport?.tests?.filter((test) => test.passed).length ?? 0) + '/' + (boundaryReport?.tests?.length ?? 0) + ' integer boundary tests passed.');
     console.log('CF-079: ' + (stdinPassed ? 'PASS' : 'FAIL') + ' — ' + JSON.stringify(stdinReport ?? null));
@@ -249,4 +274,5 @@ try {
     await rm(pagePath, {force: true});
     await rm(browserScriptPath, {force: true});
     await rm(casesPath, {force: true});
+    await rm(webCasesPath, {force: true});
 }

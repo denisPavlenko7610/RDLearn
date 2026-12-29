@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-906",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Три поста",
+  "purpose": "Порядок шагов решает, кто кого увидит, а кого уже нет.",
+  "request": {
+    "programId": "three-posts",
+    "speaker": "vera",
+    "mood": "neutral",
+    "text": "Сначала журнал, потом пропуск. Я хочу видеть и тех, кого развернули. Особенно тех, кого развернули.",
+    "after": {
+      "mood": "proud",
+      "text": "В журнале все. Даже тот, кто «просто мимо шёл». Три раза."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Кто-то прошёл мимо журнала. Проверь, какой пост стоит первым."
+    }
+  },
+  "statement": "Собери конвейер. Первый шаг печатает `вход`, пропускает дальше и потом печатает `выход: ` и статус. Второй шаг без заголовка `X-Pass` ставит статус 401 и дальше не пускает.",
+  "starterCode": "var app = WebApplication.CreateBuilder(args).Build();\n\n\napp.MapGet(\"/depot\", () => \"Проходи\");\n\napp.Run();\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /depot\nX-Pass: 7\n\nGET /depot",
+      "expectedStdout": "GET /depot\nвход\nвыход: 200\n200 OK\nПроходи\n\nGET /depot\nвход\nвыход: 401\n401 Unauthorized\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "GET /roof\nX-Pass: 7\n\nGET /roof",
+      "expectedStdout": "GET /roof\nвход\nвыход: 404\n404 Not Found\n\nGET /roof\nвход\nвыход: 401\n401 Unauthorized\n"
+    }
+  ],
+  "hints": [
+    "Журнал должен стоять первым, чтобы видеть и тех, кого развернули.",
+    "Проверить заголовок: `context.Request.Headers.ContainsKey(\"X-Pass\")`.",
+    "Во втором шаге: поставить `StatusCode = 401` и выйти через `return`."
+  ],
+  "solution": "var app = WebApplication.CreateBuilder(args).Build();\n\napp.Use(async (context, next) =>\n{\n    Console.WriteLine(\"вход\");\n    await next(context);\n    Console.WriteLine($\"выход: {context.Response.StatusCode}\");\n});\n\napp.Use(async (context, next) =>\n{\n    if (!context.Request.Headers.ContainsKey(\"X-Pass\"))\n    {\n        context.Response.StatusCode = 401;\n        return;\n    }\n\n    await next(context);\n});\n\napp.MapGet(\"/depot\", () => \"Проходи\");\n\napp.Run();\n",
+  "explanation": "Развернутый гость всё равно попал в журнал: ответ возвращался через первый пост.",
+  "difficulty": "medium"
+}

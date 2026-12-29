@@ -4,22 +4,24 @@ import {extname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import type {Plugin} from 'vite';
 
-/** `npm run build:dotnet` publishes src/RDLearn.Runner.Wasm here. */
-const published = fileURLToPath(new URL('../../obj/runner-dotnet/wwwroot/_framework/', import.meta.url));
+const publishedTo = (name: string) => fileURLToPath(new URL(`../../obj/${name}/wwwroot/_framework/`, import.meta.url));
+
+/** `npm run build:dotnet` publishes both editions of src/RDLearn.Runner.Wasm here. */
+export const dotnetEditions = {dotnet: publishedTo('runner-dotnet'), 'dotnet-web': publishedTo('runner-dotnet-web')};
 
 const contentTypes: Record<string, string> = {'.js': 'text/javascript', '.wasm': 'application/wasm'};
 
 /** The hash in the address lets the browser keep these files for good and still get an update. */
-export function dotnetBase(directory = published): string {
+export function dotnetBase(edition: keyof typeof dotnetEditions, directory = dotnetEditions[edition]): string {
     const hash = createHash('sha256');
     for (const name of readdirSync(directory).sort()) hash.update(name).update(readFileSync(join(directory, name)));
-    return `dotnet/${hash.digest('hex').slice(0, 12)}`;
+    return `${edition}/${hash.digest('hex').slice(0, 12)}`;
 }
 
 /** Serves .NET and Roslyn from the runner's own origin. */
-export function dotnetAssets(base: string, directory = published): Plugin {
+export function dotnetAssets(base: string, directory: string): Plugin {
     return {
-        name: 'rdlearn-dotnet',
+        name: `rdlearn-${base.split('/')[0]}`,
         configureServer(server) {
             const names = readdirSync(directory);
             server.middlewares.use(`/${base}`, (request, response, next) => {

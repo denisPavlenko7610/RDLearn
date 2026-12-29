@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-910",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Ночная запись",
+  "purpose": "Middleware пишет в журнал только то, ради чего стоит проснуться.",
+  "request": {
+    "programId": "night-entry",
+    "speaker": "vera",
+    "mood": "worried",
+    "text": "Пиши мне только то, ради чего стоит вставать. Пятисотые красным, четырёхсотые жёлтым. Хорошие новости подождут до утра.",
+    "after": {
+      "mood": "happy",
+      "text": "За ночь две строки. Обе по делу. Я выспалась, представляешь?"
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Записи пришли не те. Статус смотри после `next`, раньше его ещё нет."
+    }
+  },
+  "statement": "Добавь middleware: после ответа, если статус 500 и выше, пиши Error `GET /x: 503`, если 400 и выше, пиши Warning в том же виде. Успешные запросы не записывай.",
+  "starterCode": "var app = WebApplication.CreateBuilder(args).Build();\nILogger logger = app.Logger;\n\n\napp.MapGet(\"/ok\", () => \"ok\");\napp.MapGet(\"/busy\", () => Results.StatusCode(503));\n\napp.Run();\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /ok\nGET /busy",
+      "expectedStdout": "GET /ok\n200 OK\nok\n\nGET /busy\nfail: GET /busy: 503\n503 Service Unavailable\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "GET /lost\nGET /ok",
+      "expectedStdout": "GET /lost\nwarn: GET /lost: 404\n404 Not Found\n\nGET /ok\n200 OK\nok\n"
+    }
+  ],
+  "hints": [
+    "Статус известен только после `await next(context)`.",
+    "Поля: метод, путь и статус.",
+    "`logger.LogError(\"{Method} {Path}: {Status}\", context.Request.Method, context.Request.Path, status);`"
+  ],
+  "solution": "var app = WebApplication.CreateBuilder(args).Build();\nILogger logger = app.Logger;\n\napp.Use(async (context, next) =>\n{\n    await next(context);\n    int status = context.Response.StatusCode;\n    if (status >= 500)\n        logger.LogError(\"{Method} {Path}: {Status}\", context.Request.Method, context.Request.Path, status);\n    else if (status >= 400)\n        logger.LogWarning(\"{Method} {Path}: {Status}\", context.Request.Method, context.Request.Path, status);\n});\n\napp.MapGet(\"/ok\", () => \"ok\");\napp.MapGet(\"/busy\", () => Results.StatusCode(503));\n\napp.Run();\n",
+  "explanation": "Успешных запросов тысячи, и в журнале они только мешали бы.",
+  "difficulty": "medium"
+}

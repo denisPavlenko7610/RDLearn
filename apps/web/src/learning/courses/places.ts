@@ -139,6 +139,13 @@ export const modulePlaces: Readonly<Record<string, PlaceId>> = {
     // os-basics
     'os-work': 'powerPlant',
     'os-care': 'controlDesk',
+    // aspnet-core
+    'asp-start': 'reception',
+    'asp-app': 'factory',
+    'asp-safe': 'gates',
+    'asp-mvc': 'controlDesk',
+    'asp-auth': 'securityPost',
+    'asp-speed': 'serverRoom',
     // git
     'git-history': 'library',
     'git-branches': 'sortingYard',

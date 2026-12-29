@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-917",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Пульт света",
+  "purpose": "Три действия одной темы в одном классе с общей службой.",
+  "request": {
+    "programId": "light-desk",
+    "speaker": "kai",
+    "mood": "worried",
+    "text": "Опять дёрнул не тот провод, и в кофейне стемнело. Собери весь свет в один шкаф: узнать, включить, выключить.",
+    "after": {
+      "mood": "laugh",
+      "text": "Свет в кофейне включается с первого раза. Сэм даже улыбнулся. Кажется."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Свет живёт сам по себе. Проверь адреса on и off и что меняешь одну и ту же службу."
+    }
+  },
+  "statement": "Напиши `LightsController` с маршрутом `lights`: `GET /lights/{zone}` отвечает `hall: горит` или `hall: темно`, `POST /lights/{zone}/on` включает, `POST /lights/{zone}/off` выключает. Включение и выключение отвечают 204.",
+  "starterCode": "using Microsoft.AspNetCore.Mvc;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddControllers();\nbuilder.Services.AddSingleton<LightPanel>();\nvar app = builder.Build();\napp.MapControllers();\napp.Run();\n\npublic class LightPanel\n{\n    private readonly HashSet<string> _on = [];\n    public bool IsOn(string zone) => _on.Contains(zone);\n    public void Set(string zone, bool on) { if (on) _on.Add(zone); else _on.Remove(zone); }\n}\n\n[ApiController, Route(\"lights\")]\npublic class LightsController(LightPanel panel) : ControllerBase\n{\n    [HttpGet(\"{zone}\")]\n    public string Get(string zone) => $\"{zone}: темно\";\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "POST /lights/hall/on\nGET /lights/hall",
+      "expectedStdout": "POST /lights/hall/on\n204 No Content\n\nGET /lights/hall\n200 OK\nhall: горит\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "POST /lights/cafe/on\nPOST /lights/cafe/off\nGET /lights/cafe\nGET /lights/roof",
+      "expectedStdout": "POST /lights/cafe/on\n204 No Content\n\nPOST /lights/cafe/off\n204 No Content\n\nGET /lights/cafe\n200 OK\ncafe: темно\n\nGET /lights/roof\n200 OK\nroof: темно\n"
+    }
+  ],
+  "hints": [
+    "Служба `LightPanel` готова: `IsOn`, `Set`.",
+    "Ответ 204 возвращает метод `NoContent()`, тип результата `IActionResult`.",
+    "`[HttpPost(\"{zone}/on\")] public IActionResult On(string zone) { panel.Set(zone, true); return NoContent(); }`"
+  ],
+  "solution": "using Microsoft.AspNetCore.Mvc;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddControllers();\nbuilder.Services.AddSingleton<LightPanel>();\nvar app = builder.Build();\napp.MapControllers();\napp.Run();\n\npublic class LightPanel\n{\n    private readonly HashSet<string> _on = [];\n    public bool IsOn(string zone) => _on.Contains(zone);\n    public void Set(string zone, bool on) { if (on) _on.Add(zone); else _on.Remove(zone); }\n}\n\n[ApiController, Route(\"lights\")]\npublic class LightsController(LightPanel panel) : ControllerBase\n{\n    [HttpGet(\"{zone}\")]\n    public string Get(string zone) => $\"{zone}: {(panel.IsOn(zone) ? \"горит\" : \"темно\")}\";\n\n    [HttpPost(\"{zone}/on\")]\n    public IActionResult On(string zone)\n    {\n        panel.Set(zone, true);\n        return NoContent();\n    }\n\n    [HttpPost(\"{zone}/off\")]\n    public IActionResult Off(string zone)\n    {\n        panel.Set(zone, false);\n        return NoContent();\n    }\n}\n",
+  "explanation": "Все провода света теперь в одном шкафу, и музыка больше не гаснет.",
+  "difficulty": "medium"
+}

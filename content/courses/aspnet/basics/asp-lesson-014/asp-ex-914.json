@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-914",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Билета нет, паники нет",
+  "purpose": "Исключение из глубины службы становится честным 404.",
+  "request": {
+    "programId": "no-such-ticket",
+    "speaker": "vera",
+    "mood": "thinking",
+    "text": "Билета нет, а сервер пишет «сломался». Он не сломался, он просто не нашёл. Научи его видеть разницу. Настоящие поломки оставь красными.",
+    "after": {
+      "mood": "proud",
+      "text": "Красного стало втрое меньше. И каждое красное теперь правда красное."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Либо всё красное, либо ничего. Посмотри, что обработчик возвращает для чужих исключений."
+    }
+  },
+  "statement": "Служба `Tickets` бросает `KeyNotFoundException`. Напиши `NotFoundHandler`: для него статус 404 и заголовок `Не нашли`, для остальных исключений верни `false`. Подключи его.",
+  "starterCode": "using Microsoft.AspNetCore.Diagnostics;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddProblemDetails();\nbuilder.Services.AddSingleton<Tickets>();\nvar app = builder.Build();\n\napp.UseExceptionHandler();\n\napp.MapGet(\"/tickets/{id:int}\", (int id, Tickets tickets) => tickets.Find(id));\napp.MapGet(\"/print\", string () => throw new IOException(\"Нет бумаги\"));\n\napp.Run();\n\nclass Tickets\n{\n    public string Find(int id) => id == 1 ? \"Окно, вагон 3\" : throw new KeyNotFoundException($\"Билет {id}\");\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /tickets/9\nGET /tickets/1",
+      "expectedStdout": "GET /tickets/9\n404 Not Found\nContent-Type: application/problem+json\n{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.5\",\"title\":\"Не нашли\",\"status\":404,\"traceId\":\"request-1\"}\n\nGET /tickets/1\n200 OK\nОкно, вагон 3\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "GET /print\nGET /tickets/2",
+      "expectedStdout": "GET /print\nfail: IOException: Нет бумаги\n500 Internal Server Error\nContent-Type: application/problem+json\n{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.6.1\",\"title\":\"An error occurred while processing your request.\",\"status\":500,\"traceId\":\"request-1\"}\n\nGET /tickets/2\n404 Not Found\nContent-Type: application/problem+json\n{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.5\",\"title\":\"Не нашли\",\"status\":404,\"traceId\":\"request-2\"}\n"
+    }
+  ],
+  "hints": [
+    "Класс реализует `IExceptionHandler` и просит `IProblemDetailsService`.",
+    "Статус ставят в `context.Response.StatusCode` до записи ответа.",
+    "Регистрация: `builder.Services.AddExceptionHandler<NotFoundHandler>();`"
+  ],
+  "solution": "using Microsoft.AspNetCore.Diagnostics;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddProblemDetails();\nbuilder.Services.AddSingleton<Tickets>();\nbuilder.Services.AddExceptionHandler<NotFoundHandler>();\nvar app = builder.Build();\n\napp.UseExceptionHandler();\n\napp.MapGet(\"/tickets/{id:int}\", (int id, Tickets tickets) => tickets.Find(id));\napp.MapGet(\"/print\", string () => throw new IOException(\"Нет бумаги\"));\n\napp.Run();\n\nclass Tickets\n{\n    public string Find(int id) => id == 1 ? \"Окно, вагон 3\" : throw new KeyNotFoundException($\"Билет {id}\");\n}\n\nclass NotFoundHandler(IProblemDetailsService problems) : IExceptionHandler\n{\n    public async ValueTask<bool> TryHandleAsync(HttpContext context, Exception exception, CancellationToken token)\n    {\n        if (exception is not KeyNotFoundException) return false;\n\n        context.Response.StatusCode = StatusCodes.Status404NotFound;\n        return await problems.TryWriteAsync(new() { HttpContext = context, ProblemDetails = { Title = \"Не нашли\" } });\n    }\n}\n",
+  "explanation": "Поломка принтера всё равно осталась пятисоткой: обработчик честно сказал «не моё».",
+  "difficulty": "hard"
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-904",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Новая карточка",
+  "purpose": "Создание с проверкой, занятым номером и адресом новой вещи.",
+  "request": {
+    "programId": "archive-card",
+    "speaker": "iona",
+    "mood": "thinking",
+    "text": "Новые карточки теперь через окошко. Без имени не пускай, занятый номер не затирай. И скажи, на какой полке новая.",
+    "after": {
+      "mood": "proud",
+      "text": "Полка, номер, имя. Ни одной карточки «ну этот, высокий»."
+    },
+    "again": {
+      "mood": "worried",
+      "text": "Старую карточку, кажется, затёрли. Сначала спроси словарь, свободен ли номер."
+    }
+  },
+  "statement": "`POST /cards` принимает `{\"id\": 3, \"name\": \"Кай\"}`. Пустое имя: 400 с текстом `Нужно имя`. Номер занят: 409. Иначе сохрани в словарь и ответь 201 с адресом `/cards/3` и самой карточкой.",
+  "starterCode": "var app = WebApplication.CreateBuilder(args).Build();\n\nDictionary<int, string> cards = new() { [1] = \"Мира\" };\n\napp.MapPost(\"/cards\", (Card card) =>\n{\n    cards[card.Id] = card.Name;\n    return Results.Ok(card);\n});\n\napp.Run();\n\nrecord Card(int Id, string Name);\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "POST /cards\n{\"id\": 3, \"name\": \"Кай\"}\n\nPOST /cards\n{\"id\": 1, \"name\": \"Рен\"}",
+      "expectedStdout": "POST /cards\n201 Created\nLocation: /cards/3\n{\"id\":3,\"name\":\"Кай\"}\n\nPOST /cards\n409 Conflict\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "POST /cards\n{\"id\": 4, \"name\": \"\"}\n\nPOST /cards\n{\"id\": 4, \"name\": \"Вера\"}",
+      "expectedStdout": "POST /cards\n400 Bad Request\n\"Нужно имя\"\n\nPOST /cards\n201 Created\nLocation: /cards/4\n{\"id\":4,\"name\":\"Вера\"}\n"
+    }
+  ],
+  "hints": [
+    "Проверки идут первыми, сохранение последним.",
+    "`TryAdd` вернёт `false`, если ключ уже есть.",
+    "`return Results.Created($\"/cards/{card.Id}\", card);`"
+  ],
+  "solution": "var app = WebApplication.CreateBuilder(args).Build();\n\nDictionary<int, string> cards = new() { [1] = \"Мира\" };\n\napp.MapPost(\"/cards\", (Card card) =>\n{\n    if (card.Name.Length == 0) return Results.BadRequest(\"Нужно имя\");\n    if (!cards.TryAdd(card.Id, card.Name)) return Results.Conflict();\n    return Results.Created($\"/cards/{card.Id}\", card);\n});\n\napp.Run();\n\nrecord Card(int Id, string Name);\n",
+  "explanation": "`TryAdd` проверил и добавил за одно действие, поэтому вторая карточка с тем же номером не затёрла первую.",
+  "difficulty": "medium"
+}

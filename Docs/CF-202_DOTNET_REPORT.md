@@ -1,6 +1,6 @@
 # CF-202 — .NET эталонные решения
 
-Проверено: 2026-12-29T15:55:29.751Z. Цель: .NET 10, отдельная консольная программа и процесс для каждого упражнения. Сравнение stdout точное, с нормализацией только CRLF/LF.
+Проверено: 2026-12-29T22:15:32.580Z. Цель: .NET 10, отдельная консольная программа и процесс для каждого упражнения. Сравнение stdout точное, с нормализацией только CRLF/LF.
 
 | ID | Результат | Ожидаемый stdout |
 |---|---|---|
@@ -494,52 +494,254 @@
 | alg-ex-211/other-data | PASS | `5\n` |
 | alg-ex-211/other-data-2 | PASS | `12\n` |
 | alg-ex-211/other-data-3 | PASS | `58\n` |
-| alg-ex-212 | PASS | `1 Mark 9\n1 Dina 3\n1 Zoya 3\n2 Kai 5\n` |
+| alg-ex-212 | PASS | `1 Mark 9\n1 Dasha 3\n1 Zoya 3\n2 Kai 5\n` |
 | alg-ex-212/other-data | PASS | `1 a 1\n1 b 1\n` |
 | alg-ex-212/other-data-2 | PASS | `2 z 7\n2 y 1\n3 x 1\n` |
+| asp-ex-001 | PASS | `GET /time\n200 OK\n06:40\n` |
+| asp-ex-001/other-data | PASS | `GET /\n200 OK\nСправочная слушает\n\nGET /time\n200 OK\n06:40\n\nGET /date\n404 Not Found\n` |
+| asp-ex-002 | PASS | `GET /station\n200 OK\n{"name":"Полярная","tracks":4}\n` |
+| asp-ex-002/other-data | PASS | `GET /station\n200 OK\n{"name":"Полярная","tracks":4}\n\nGET /stations\n404 Not Found\n` |
+| asp-ex-003 | PASS | `GET /trains/7\n200 OK\nПоезд 7\n\nGET /trains/12\n200 OK\nПоезд 12\n` |
+| asp-ex-003/other-data | PASS | `GET /trains/301\n200 OK\nПоезд 301\n\nGET /trains/x\n400 Bad Request\n` |
+| asp-ex-004 | PASS | `GET /trains/7/cars/3\n200 OK\nПоезд 7, вагон 3\n\nGET /trains/7/cars/0\n404 Not Found\n` |
+| asp-ex-004/other-data | PASS | `GET /trains/12/cars/1\n200 OK\nПоезд 12, вагон 1\n\nGET /trains/abc/cars/1\n404 Not Found\n` |
+| asp-ex-005 | PASS | `GET /tickets?to=Маяк\n200 OK\nБилетов: 1, куда: Маяк\n\nGET /tickets?to=Порт&count=4\n200 OK\nБилетов: 4, куда: Порт\n` |
+| asp-ex-005/other-data | PASS | `GET /tickets?count=2\n400 Bad Request\n\nGET /tickets?to=Депо&count=много\n400 Bad Request\n` |
+| asp-ex-006 | PASS | `POST /repairs\n200 OK\nНасос x2: 300\n` |
+| asp-ex-006/other-data | PASS | `POST /repairs\n200 OK\nЛампа x10: 70\n\nPOST /repairs\n400 Bad Request\n` |
+| asp-ex-007 | PASS | `GET /books/1\n200 OK\n"Лоция"\n\nGET /books/5\n404 Not Found\n` |
+| asp-ex-007/other-data | PASS | `GET /books/2\n200 OK\n"Сигналы"\n\nGET /books/0\n404 Not Found\n` |
+| asp-ex-008 | PASS | `DELETE /loans/1\n204 No Content\n\nDELETE /loans/1\n404 Not Found\n` |
+| asp-ex-008/other-data | PASS | `DELETE /loans/2\n409 Conflict\n"Сначала штраф"\n\nDELETE /loans/7\n404 Not Found\n` |
+| asp-ex-009 | PASS | `PUT /menu/2\n204 No Content\n\nGET /menu/2\n200 OK\n{"name":"Какао","price":65}\n` |
+| asp-ex-009/other-data | PASS | `PUT /menu/9\n404 Not Found\n\nGET /menu/9\n404 Not Found\n` |
+| asp-ex-010 | PASS | `POST /tables\n201 Created\nLocation: /tables/2\n{"id":2,"seats":4}\n\nGET /tables\n200 OK\n[{"id":1,"seats":2},{"id":2,"seats":4}]\n` |
+| asp-ex-010/other-data | PASS | `POST /tables\n201 Created\nLocation: /tables/2\n{"id":2,"seats":6}\n\nPOST /tables\n201 Created\nLocation: /tables/3\n{"id":3,"seats":1}\n\nGET /tables\n200 OK\n[{"id":1,"seats":2},{"id":2,"seats":6},{"id":3,"seats":1}]\n` |
+| asp-ex-011 | PASS | `GET /a\nЗапрос 1: /a\n200 OK\nA\n\nGET /b\nЗапрос 2: /b\n200 OK\nB\n` |
+| asp-ex-011/other-data | PASS | `GET /b\nЗапрос 1: /b\n200 OK\nB\n\nGET /c\nЗапрос 2: /c\n404 Not Found\n\nGET /a\nЗапрос 3: /a\n200 OK\nA\n` |
+| asp-ex-012 | PASS | `GET /trains\n503 Service Unavailable\nЗакрыто на осмотр\n` |
+| asp-ex-012/other-data | PASS | `GET /trains\n200 OK\nСевер, Юг\n\nGET /cars\n404 Not Found\n` |
+| asp-ex-013 | PASS | `GET /clock\n200 OK\n06:40\n` |
+| asp-ex-013/other-data | PASS | `GET /late\n200 OK\nОпаздываем: сейчас 06:40\n\nGET /clock\n200 OK\n06:40\n` |
+| asp-ex-014 | PASS | `GET /total/tea?count=2\n200 OK\n60\n` |
+| asp-ex-014/other-data | PASS | `GET /total/cocoa?count=3\n200 OK\n180\n\nGET /total/tea?count=1\n200 OK\n30\n` |
+| asp-ex-015 | PASS | `GET /\n200 OK\nГость номер 1\n\nGET /\n200 OK\nГость номер 2\n` |
+| asp-ex-015/other-data | PASS | `GET /\n200 OK\nГость номер 1\n\nGET /\n200 OK\nГость номер 2\n\nGET /\n200 OK\nГость номер 3\n\nGET /\n200 OK\nГость номер 4\n` |
+| asp-ex-016 | PASS | `GET /hello\n200 OK\nПривет, Мира!\n\nGET /hello\n200 OK\nПривет, Кай!\n` |
+| asp-ex-016/other-data | PASS | `GET /hello\n200 OK\nПривет, Иона!\n` |
+| asp-ex-017 | PASS | `GET /\n200 OK\nПолярная\n` |
+| asp-ex-017/other-data | PASS | `GET /\n200 OK\nМорская\n` |
+| asp-ex-018 | PASS | `GET /price/2\n200 OK\n60\n` |
+| asp-ex-018/other-data | PASS | `GET /price/3\n200 OK\n135\n` |
+| asp-ex-019 | PASS | `POST /doors/5/open\ninfo: Дверь 5 открыта\n204 No Content\n` |
+| asp-ex-019/other-data | PASS | `POST /doors/12/open\ninfo: Дверь 12 открыта\n204 No Content\n\nPOST /doors/5/open\ninfo: Дверь 5 открыта\n204 No Content\n` |
+| asp-ex-020 | PASS | `POST /pressure/4\ninfo: Давление 4\n200 OK\nok\n\nPOST /pressure/8\nwarn: Давление растёт: 8\n200 OK\nok\n` |
+| asp-ex-020/other-data | PASS | `POST /pressure/11\nfail: Давление опасно: 11\n200 OK\nok\n\nPOST /pressure/9\nwarn: Давление растёт: 9\n200 OK\nok\n\nPOST /pressure/6\ninfo: Давление 6\n200 OK\nok\n` |
+| asp-ex-021 | PASS | `GET /api/lamps\n200 OK\n40 ламп\n\nGET /api/lamps/3\n200 OK\nЛампа 3\n` |
+| asp-ex-021/other-data | PASS | `GET /api/lamps/40\n200 OK\nЛампа 40\n\nGET /lamps\n404 Not Found\n` |
+| asp-ex-022 | PASS | `GET /archive/maps\n403 Forbidden\n\nGET /hours\n200 OK\nС девяти\n` |
+| asp-ex-022/other-data | PASS | `GET /archive/logs\n200 OK\nЖурналы\n\nGET /archive/maps\n200 OK\nКарты\n` |
+| asp-ex-023 | PASS | `GET /crew\n200 OK\n[{"name":"Рен","job":"механик"},{"name":"Сэм","job":"бариста"}]\n` |
+| asp-ex-023/other-data | PASS | `GET /crew\n200 OK\n[{"name":"Вера","job":"архивариус журналов"}]\n\nGET /count\n200 OK\n1\n` |
+| asp-ex-024 | PASS | `POST /wallets\n200 OK\n{"owner":"Хитрец","balance":0}\n` |
+| asp-ex-024/other-data | PASS | `POST /wallets\n200 OK\n{"owner":"Мира","balance":0}\n\nPOST /wallets\n200 OK\n{"owner":"Кай","balance":0}\n` |
+| asp-ex-025 | PASS | `POST /bookings\n200 OK\nМира: мест 2\n\nPOST /bookings\n400 Bad Request\nContent-Type: application/problem+json\n{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.1","title":"One or more validation errors occurred.","status":400,"errors":{"Name":["The Name field is required."],"Seats":["The field Seats must be between 1 and 8."]},"traceId":"request-2"}\n` |
+| asp-ex-025/other-data | PASS | `POST /bookings\n200 OK\nКай: мест 8\n\nPOST /bookings\n400 Bad Request\nContent-Type: application/problem+json\n{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.1","title":"One or more validation errors occurred.","status":400,"errors":{"Seats":["The field Seats must be between 1 and 8."]},"traceId":"request-2"}\n` |
+| asp-ex-026 | PASS | `POST /shifts\n200 OK\nСмена 9:00 до 18:00\n\nPOST /shifts\n400 Bad Request\nContent-Type: application/problem+json\n{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.1","title":"One or more validation errors occurred.","status":400,"errors":{"End":["Конец раньше начала"]},"traceId":"request-2"}\n` |
+| asp-ex-026/other-data | PASS | `POST /shifts\n400 Bad Request\nContent-Type: application/problem+json\n{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.1","title":"One or more validation errors occurred.","status":400,"errors":{"End":["Конец раньше начала"]},"traceId":"request-1"}\n\nPOST /shifts\n200 OK\nСмена 5:00 до 6:00\n` |
+| asp-ex-027 | PASS | `GET /board\nfail: InvalidOperationException: Кабель 7 перегрызен\n500 Internal Server Error\nContent-Type: application/problem+json\n{"type":"https://tools.ietf.org/html/rfc9110#section-15.6.1","title":"An error occurred while processing your request.","status":500,"traceId":"request-1"}\n` |
+| asp-ex-027/other-data | PASS | `GET /time\n200 OK\n06:40\n\nGET /lost\n404 Not Found\nContent-Type: application/problem+json\n{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.5","title":"Not Found","status":404,"traceId":"request-2"}\n` |
+| asp-ex-028 | PASS | `POST /cargo/80\n200 OK\nПогружено\n\nPOST /cargo/250\n422 Unprocessable Entity\nContent-Type: application/problem+json\n{"type":"https://tools.ietf.org/html/rfc4918#section-11.2","title":"Слишком тяжело","status":422,"detail":"Можно до 100 кг, а пришло 250"}\n` |
+| asp-ex-028/other-data | PASS | `POST /cargo/100\n200 OK\nПогружено\n\nPOST /cargo/101\n422 Unprocessable Entity\nContent-Type: application/problem+json\n{"type":"https://tools.ietf.org/html/rfc4918#section-11.2","title":"Слишком тяжело","status":422,"detail":"Можно до 100 кг, а пришло 101"}\n` |
+| asp-ex-029 | PASS | `GET /trains\n200 OK\n[11,12,13]\n\nGET /trains?page=2\n200 OK\n[14,15,16]\n` |
+| asp-ex-029/other-data | PASS | `GET /trains?page=3\n200 OK\n[17]\n\nGET /trains?page=9\n200 OK\n[]\n` |
+| asp-ex-030 | PASS | `GET /parts?max=100\n200 OK\n[{"id":1,"name":"Болт","price":40},{"id":3,"name":"Гайка","price":40},{"id":4,"name":"Лампа","price":100}]\n` |
+| asp-ex-030/other-data | PASS | `GET /parts\n200 OK\n[{"id":1,"name":"Болт","price":40},{"id":3,"name":"Гайка","price":40},{"id":4,"name":"Лампа","price":100},{"id":2,"name":"Насос","price":900}]\n\nGET /parts?max=10\n200 OK\n[]\n` |
+| asp-ex-031 | PASS | `GET /people/Кай/Волков\n200 OK\n{"name":"Кай Волков","first":"Кай","last":"Волков"}\n` |
+| asp-ex-031/other-data | PASS | `GET /people/Мира/Орлова\n200 OK\n{"name":"Мира Орлова","first":"Мира","last":"Орлова"}\n` |
+| asp-ex-032 | PASS | `GET /v1/price/4\n200 OK\n{"price":45}\n\nGET /v2/price/4\n200 OK\n{"amount":4550,"currency":"RUB"}\n` |
+| asp-ex-032/other-data | PASS | `GET /v1/price/9\n200 OK\n{"price":95}\n\nGET /v2/price/9\n200 OK\n{"amount":9550,"currency":"RUB"}\n\nGET /price/9\n404 Not Found\n` |
+| asp-ex-033 | PASS | `GET /pumps\n200 OK\n3 насоса\n\nGET /pumps/2\n200 OK\nНасос 2\n` |
+| asp-ex-033/other-data | PASS | `GET /pumps/11\n200 OK\nНасос 11\n\nGET /pumps/big\n404 Not Found\n` |
+| asp-ex-034 | PASS | `POST /visits\n200 OK\nВизит 1\n\nPOST /visits\n200 OK\nВизит 2\n` |
+| asp-ex-034/other-data | PASS | `POST /visits\n200 OK\nВизит 1\n\nPOST /visits\n200 OK\nВизит 2\n\nPOST /visits\n200 OK\nВизит 3\n` |
+| asp-ex-035 | PASS | `GET /reports/1\n200 OK\nНасос гудит\n\nGET /reports/7\n404 Not Found\nContent-Type: application/problem+json; charset=utf-8\n{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.5","title":"Not Found","status":404,"traceId":"request-2"}\n` |
+| asp-ex-035/other-data | PASS | `GET /reports/2\n200 OK\nТихо\n\nGET /reports/0\n404 Not Found\nContent-Type: application/problem+json; charset=utf-8\n{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.5","title":"Not Found","status":404,"traceId":"request-2"}\n` |
+| asp-ex-036 | PASS | `POST /shifts\n200 OK\nВера: 8 ч\n\nPOST /shifts\n400 Bad Request\nContent-Type: application/problem+json; charset=utf-8\n{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.1","title":"One or more validation errors occurred.","status":400,"errors":{"Name":["Нужно имя"],"Hours":["От 1 до 12 часов"]},"traceId":"request-2"}\n` |
+| asp-ex-036/other-data | PASS | `POST /shifts\n400 Bad Request\nContent-Type: application/problem+json; charset=utf-8\n{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.1","title":"One or more validation errors occurred.","status":400,"errors":{"Name":["Нужно имя"]},"traceId":"request-1"}\n\nPOST /shifts\n400 Bad Request\nContent-Type: application/problem+json; charset=utf-8\n{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.1","title":"One or more validation errors occurred.","status":400,"errors":{"Hours":["От 1 до 12 часов"]},"traceId":"request-2"}\n` |
+| asp-ex-037 | PASS | `GET /trains\n200 OK\nX-Served-By: North\nСевер, Юг\n` |
+| asp-ex-037/other-data | PASS | `GET /trains/help\n200 OK\nСпроси /trains\n\nGET /trains\n200 OK\nX-Served-By: North\nСевер, Юг\n` |
+| asp-ex-038 | PASS | `GET /archive\n403 Forbidden\nContent-Type: application/problem+json; charset=utf-8\n{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.4","title":"Forbidden","status":403,"traceId":"request-1"}\n\nPOST /archive\n403 Forbidden\nContent-Type: application/problem+json; charset=utf-8\n{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.4","title":"Forbidden","status":403,"traceId":"request-2"}\n` |
+| asp-ex-038/other-data | PASS | `GET /archive\n200 OK\nКарты\n` |
+| asp-ex-039 | PASS | `GET /archive\n401 Unauthorized\nWWW-Authenticate: Bearer\n\nGET /\n200 OK\nОткрыто\n` |
+| asp-ex-039/other-data | PASS | `POST /login?name=Иона\n200 OK\n{"tokenType":"Bearer","accessToken":"L01pY3Jvc29m…","expiresIn":3600,"refreshToken":"L01pY3Jvc29m…"}\n\nGET /archive\n200 OK\nКарты\n\nGET /archive\n401 Unauthorized\nWWW-Authenticate: Bearer\n` |
+| asp-ex-040 | PASS | `POST /login?name=Мира\n200 OK\n{"tokenType":"Bearer","accessToken":"L01pY3Jvc29m…","expiresIn":3600,"refreshToken":"L01pY3Jvc29m…"}\n\nPOST /notes?text=проверить насос&author=Кай\n200 OK\nМира: проверить насос\n` |
+| asp-ex-040/other-data | PASS | `POST /notes?text=привет&author=Мира\n401 Unauthorized\nWWW-Authenticate: Bearer\n\nPOST /login?name=Сэм\n200 OK\n{"tokenType":"Bearer","accessToken":"L01pY3Jvc29m…","expiresIn":3600,"refreshToken":"L01pY3Jvc29m…"}\n\nPOST /notes?text=купить какао&author=Мира\n200 OK\nСэм: купить какао\n` |
+| asp-ex-041 | PASS | `POST /login\n401 Unauthorized\n\nPOST /login\n401 Unauthorized\n` |
+| asp-ex-041/other-data | PASS | `POST /login\n204 No Content\n\nPOST /login\n401 Unauthorized\n` |
+| asp-ex-042 | PASS | `POST /login?name=kai\n204 No Content\nSet-Cookie: .AspNetCore.Cookies=L01pY3Jvc29m…; path=/; samesite=lax; httponly\n\nPOST /logout\n204 No Content\nSet-Cookie: .AspNetCore.Cookies=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; samesite=lax; httponly\n\nGET /me\n401 Unauthorized\nLocation: http://localhost/Account/Login?ReturnUrl=%2Fme\n` |
+| asp-ex-042/other-data | PASS | `POST /login?name=mira\n204 No Content\nSet-Cookie: .AspNetCore.Cookies=L01pY3Jvc29m…; path=/; samesite=lax; httponly\n\nGET /me\n200 OK\n{"name":"mira"}\n\nPOST /logout\n204 No Content\nSet-Cookie: .AspNetCore.Cookies=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; samesite=lax; httponly\n\nGET /me\n401 Unauthorized\nLocation: http://localhost/Account/Login?ReturnUrl=%2Fme\n` |
+| asp-ex-043 | PASS | `GET /read?token=e30.eyJzdWIiOiJ2ZXJhIn0.x\n200 OK\n{"sub":"vera"}\n` |
+| asp-ex-043/other-data | PASS | `GET /read?token=e30.eyJzdWIiOiJrYWkiLCJyb2xlIjoiY29vayJ9.y\n200 OK\n{"sub":"kai","role":"cook"}\n` |
+| asp-ex-044 | PASS | `GET /enter?pass=kai:900\n200 OK\nkai\n\nGET /enter?pass=kai:800\n401 Unauthorized\n` |
+| asp-ex-044/other-data | PASS | `GET /enter?pass=mira:900\n401 Unauthorized\n\nGET /enter?pass=mira:901\n200 OK\nmira\n` |
+| asp-ex-045 | PASS | `POST /login?role=mechanic\n200 OK\n{"tokenType":"Bearer","accessToken":"L01pY3Jvc29m…","expiresIn":3600,"refreshToken":"L01pY3Jvc29m…"}\n\nGET /safe\n403 Forbidden\n` |
+| asp-ex-045/other-data | PASS | `POST /login?role=chief\n200 OK\n{"tokenType":"Bearer","accessToken":"L01pY3Jvc29m…","expiresIn":3600,"refreshToken":"L01pY3Jvc29m…"}\n\nGET /safe\n200 OK\nМонеты\n\nPOST /login?role=cashier\n200 OK\n{"tokenType":"Bearer","accessToken":"L01pY3Jvc29m…","expiresIn":3600,"refreshToken":"L01pY3Jvc29m…"}\n\nGET /safe\n200 OK\nМонеты\n` |
+| asp-ex-046 | PASS | `POST /login?name=kai\n200 OK\n{"tokenType":"Bearer","accessToken":"L01pY3Jvc29m…","expiresIn":3600,"refreshToken":"L01pY3Jvc29m…"}\n\nGET /letters/1\n404 Not Found\n` |
+| asp-ex-046/other-data | PASS | `POST /login?name=iona\n200 OK\n{"tokenType":"Bearer","accessToken":"L01pY3Jvc29m…","expiresIn":3600,"refreshToken":"L01pY3Jvc29m…"}\n\nGET /letters/1\n200 OK\nВерни лоцию\n\nGET /letters/9\n404 Not Found\n` |
+| asp-ex-047 | PASS | `GET /menu\n200 OK\nAccess-Control-Allow-Origin: https://app.horizon.example\nЧай, какао\n` |
+| asp-ex-047/other-data | PASS | `GET /menu\n200 OK\nЧай, какао\n\nGET /menu\n200 OK\nЧай, какао\n` |
+| asp-ex-048 | PASS | `OPTIONS /lamps/3\n204 No Content\nAccess-Control-Allow-Origin: https://horizon.example\nAccess-Control-Allow-Methods: PUT\n\nPUT /lamps/3\n200 OK\nAccess-Control-Allow-Origin: https://horizon.example\nЛампа 3 горит\n` |
+| asp-ex-048/other-data | PASS | `PUT /lamps/3\n200 OK\nAccess-Control-Allow-Origin: https://test.example\nЛампа 3 горит\n\nPUT /lamps/3\n200 OK\nЛампа 3 горит\n` |
+| asp-ex-049 | PASS | `GET /routes/3\nсчитаю 3\n200 OK\nМаршрут 3: 36 минут\n\nGET /routes/3\n200 OK\nМаршрут 3: 36 минут\n` |
+| asp-ex-049/other-data | PASS | `GET /routes/3\nсчитаю 3\n200 OK\nМаршрут 3: 36 минут\n\nGET /routes/4\nсчитаю 4\n200 OK\nМаршрут 4: 48 минут\n\nGET /routes/3\n200 OK\nМаршрут 3: 36 минут\n` |
+| asp-ex-050 | PASS | `GET /menu\n200 OK\ntea\n\nPOST /menu/cocoa\n204 No Content\n\nGET /menu\n200 OK\ntea, cocoa\n` |
+| asp-ex-050/other-data | PASS | `POST /menu/soup\n204 No Content\n\nGET /menu\n200 OK\ntea, soup\n\nPOST /menu/pie\n204 No Content\n\nGET /menu\n200 OK\ntea, soup, pie\n` |
+| asp-ex-051 | PASS | `POST /login\n401 Unauthorized\n\nPOST /login\n401 Unauthorized\n\nPOST /login\n401 Unauthorized\n\nPOST /login\n429 Too Many Requests\n` |
+| asp-ex-051/other-data | PASS | `POST /login\n401 Unauthorized\n\nGET /\n200 OK\nСтанция\n\nGET /\n200 OK\nСтанция\n\nGET /\n200 OK\nСтанция\n\nGET /\n200 OK\nСтанция\n` |
+| asp-ex-052 | PASS | `POST /lift\n200 OK\nЕду\n\nPOST /lift\n429 Too Many Requests\nRetry-After: 60\nЛифт понял, жди\n` |
+| asp-ex-052/other-data | PASS | `POST /lift\n200 OK\nЕду\n\nPOST /lift\n429 Too Many Requests\nRetry-After: 60\nЛифт понял, жди\n\nPOST /lift\n429 Too Many Requests\nRetry-After: 60\nЛифт понял, жди\n` |
+| asp-ex-053 | PASS | `POST /prints/map\n202 Accepted\nLocation: /prints\n\nGET /prints\n200 OK\n["map напечатан"]\n` |
+| asp-ex-053/other-data | PASS | `POST /prints/menu\n202 Accepted\nLocation: /prints\n\nPOST /prints/ticket\n202 Accepted\nLocation: /prints\n\nGET /prints\n200 OK\n["menu напечатан","ticket напечатан"]\n` |
+| asp-ex-054 | PASS | `POST /letters/bad\nwarn: Пропущено: bad\n202 Accepted\n\nPOST /letters/hello\ninfo: Отправлено: hello\n202 Accepted\n` |
+| asp-ex-054/other-data | PASS | `POST /letters/one\ninfo: Отправлено: one\n202 Accepted\n\nPOST /letters/bad\nwarn: Пропущено: bad\n202 Accepted\n\nPOST /letters/two\ninfo: Отправлено: two\n202 Accepted\n` |
+| asp-ex-055 | PASS | `GET /weather\n200 OK\nПогоды нет, зато есть какао\n` |
+| asp-ex-055/other-data | PASS | `GET /weather\n200 OK\nясно\n` |
+| asp-ex-056 | PASS | `GET /way/port/north\n200 OK\nкарта для http://maps.example/routes/port/north\n` |
+| asp-ex-056/other-data | PASS | `GET /way/cafe/depot\n200 OK\nкарта для http://maps.example/routes/cafe/depot\n\nGET /way/depot/cafe\n200 OK\nкарта для http://maps.example/routes/depot/cafe\n` |
+| asp-ex-901 | PASS | `GET /north\n200 OK\nСевер: путь 2\n\nGET /south\n200 OK\nЮг: путь 5\n` |
+| asp-ex-901/other-data | PASS | `GET /south\n200 OK\nЮг: путь 5\n\nGET /west\n404 Not Found\n` |
+| asp-ex-902 | PASS | `GET /doors/5\n200 OK\nСлужебная дверь 5\n\nGET /doors/north\n200 OK\nЗал: north\n` |
+| asp-ex-902/other-data | PASS | `GET /doors/12\n200 OK\nСлужебная дверь 12\n\nGET /doors/a-1\n404 Not Found\n` |
+| asp-ex-903 | PASS | `POST /messages/4\n200 OK\n[4] Маяк: туман\n` |
+| asp-ex-903/other-data | PASS | `POST /messages/9\n200 OK\n[9] Порт: лёд сошёл\n\nPOST /messages/9\n400 Bad Request\n` |
+| asp-ex-904 | PASS | `POST /cards\n201 Created\nLocation: /cards/3\n{"id":3,"name":"Кай"}\n\nPOST /cards\n409 Conflict\n` |
+| asp-ex-904/other-data | PASS | `POST /cards\n400 Bad Request\n"Нужно имя"\n\nPOST /cards\n201 Created\nLocation: /cards/4\n{"id":4,"name":"Вера"}\n` |
+| asp-ex-905 | PASS | `POST /menu\n201 Created\nLocation: /menu/soup\n{"name":"soup","price":45}\n\nGET /menu\n200 OK\n[{"name":"tea","price":30},{"name":"soup","price":45},{"name":"cocoa","price":60}]\n` |
+| asp-ex-905/other-data | PASS | `POST /menu\n409 Conflict\n\nDELETE /menu/tea\n204 No Content\n\nDELETE /menu/tea\n404 Not Found\n\nGET /menu\n200 OK\n[{"name":"cocoa","price":60}]\n` |
+| asp-ex-906 | PASS | `GET /depot\nвход\nвыход: 200\n200 OK\nПроходи\n\nGET /depot\nвход\nвыход: 401\n401 Unauthorized\n` |
+| asp-ex-906/other-data | PASS | `GET /roof\nвход\nвыход: 404\n404 Not Found\n\nGET /roof\nвход\nвыход: 401\n401 Unauthorized\n` |
+| asp-ex-907 | PASS | `GET /weather\n200 OK\nСпутник: ясно\n` |
+| asp-ex-907/other-data | PASS | `GET /board\n200 OK\nТабло. Спутник: ясно\n\nGET /weather\n200 OK\nСпутник: ясно\n` |
+| asp-ex-908 | PASS | `GET /visit\n200 OK\nчайник 1, чашка 1 1, салфетки 1 2\n\nGET /visit\n200 OK\nчайник 1, чашка 2 2, салфетки 3 4\n` |
+| asp-ex-908/other-data | PASS | `GET /visit\n200 OK\nчайник 1, чашка 1 1, салфетки 1 2\n\nGET /visit\n200 OK\nчайник 1, чашка 2 2, салфетки 3 4\n\nGET /visit\n200 OK\nчайник 1, чашка 3 3, салфетки 5 6\n` |
+| asp-ex-909 | PASS | `GET /load/70\n200 OK\nДержим 70 из 80\n\nGET /load/95\n400 Bad Request\n"Перегрузка: 95 из 80"\n` |
+| asp-ex-909/other-data | PASS | `GET /load/70\n400 Bad Request\n"Перегрузка: 70 из 60"\n\nGET /load/60\n200 OK\nДержим 60 из 60\n` |
+| asp-ex-910 | PASS | `GET /ok\n200 OK\nok\n\nGET /busy\nfail: GET /busy: 503\n503 Service Unavailable\n` |
+| asp-ex-910/other-data | PASS | `GET /lost\nwarn: GET /lost: 404\n404 Not Found\n\nGET /ok\n200 OK\nok\n` |
+| asp-ex-911 | PASS | `GET /shelves/12\n200 OK\nПолка 12\n\nGET /shelves/13\n404 Not Found\n` |
+| asp-ex-911/other-data | PASS | `GET /shelves/1/books\n200 OK\nКниг на полке 1: 10\n\nGET /shelves/0/books\n404 Not Found\n` |
+| asp-ex-912 | PASS | `GET /public\n200 OK\n[{"name":"kai","deck":3},{"name":"iona","deck":1}]\n\nGET /service/iona\n200 OK\n{"name":"iona","phone":"555-02"}\n` |
+| asp-ex-912/other-data | PASS | `GET /service/kai\n200 OK\n{"name":"kai","phone":"555-01"}\n\nGET /service/umbrella\n404 Not Found\n` |
+| asp-ex-913 | PASS | `POST /requests\n400 Bad Request\nContent-Type: application/problem+json\n{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.1","title":"One or more validation errors occurred.","status":400,"errors":{"Count":["The field Count must be between 1 and 50."]},"traceId":"request-1"}\n\nPOST /requests\n200 OK\nВыдано: 2\n` |
+| asp-ex-913/other-data | PASS | `POST /requests\n409 Conflict\n"Есть только 5"\n\nPOST /requests\n400 Bad Request\nContent-Type: application/problem+json\n{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.1","title":"One or more validation errors occurred.","status":400,"errors":{"Part":["The field Part must be a string or array type with a minimum length of '3'."],"Count":["The field Count must be between 1 and 50."]},"traceId":"request-2"}\n` |
+| asp-ex-914 | PASS | `GET /tickets/9\n404 Not Found\nContent-Type: application/problem+json\n{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.5","title":"Не нашли","status":404,"traceId":"request-1"}\n\nGET /tickets/1\n200 OK\nОкно, вагон 3\n` |
+| asp-ex-914/other-data | PASS | `GET /print\nfail: IOException: Нет бумаги\n500 Internal Server Error\nContent-Type: application/problem+json\n{"type":"https://tools.ietf.org/html/rfc9110#section-15.6.1","title":"An error occurred while processing your request.","status":500,"traceId":"request-1"}\n\nGET /tickets/2\n404 Not Found\nContent-Type: application/problem+json\n{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.5","title":"Не нашли","status":404,"traceId":"request-2"}\n` |
+| asp-ex-915 | PASS | `GET /books?search=суп\n200 OK\n{"items":["Большой суп","Суп за час"],"total":3}\n\nGET /books?search=суп&page=2\n200 OK\n{"items":["Суп на неделю"],"total":3}\n` |
+| asp-ex-915/other-data | PASS | `GET /books?size=100\n200 OK\n{"items":["Большой суп","Лоция","Маяки","Рельсы","Сигналы"],"total":7}\n\nGET /books?search=чай\n200 OK\n{"items":[],"total":0}\n` |
+| asp-ex-916 | PASS | `GET /v1/exit\n200 OK\nX-Sunset: 2027-06-01\nВыход\n\nGET /v2/exit\n200 OK\nК поездам\n` |
+| asp-ex-916/other-data | PASS | `GET /v1/trains\n200 OK\nX-Sunset: 2027-06-01\nПоезда\n\nGET /v2/exit\n200 OK\nК поездам\n` |
+| asp-ex-917 | PASS | `POST /lights/hall/on\n204 No Content\n\nGET /lights/hall\n200 OK\nhall: горит\n` |
+| asp-ex-917/other-data | PASS | `POST /lights/cafe/on\n204 No Content\n\nPOST /lights/cafe/off\n204 No Content\n\nGET /lights/cafe\n200 OK\ncafe: темно\n\nGET /lights/roof\n200 OK\nroof: темно\n` |
+| asp-ex-918 | PASS | `POST /reports\n201 Created\nLocation: http://localhost/reports/5\n{"id":5,"text":"Срочно"}\n\nGET /reports/5\n200 OK\n{"id":5,"text":"Срочно"}\n` |
+| asp-ex-918/other-data | PASS | `POST /reports\n409 Conflict\nContent-Type: application/problem+json; charset=utf-8\n{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.10","title":"Conflict","status":409,"traceId":"request-1"}\n\nGET /reports/1\n200 OK\n{"id":1,"text":"Насос гудит"}\n` |
+| asp-ex-919 | PASS | `GET /forecast/port\nстарт 1\nфиниш 1\n200 OK\nport: ясно\n` |
+| asp-ex-919/other-data | PASS | `GET /forecast/north\nстарт 1\nфиниш 1\n200 OK\nnorth: ясно\n\nGET /forecast/fog\nстарт 2\nфиниш 2 с ошибкой\n500 Internal Server Error\n` |
+| asp-ex-920 | PASS | `GET /hello\n200 OK\nПривет\n\nGET /pipes\n401 Unauthorized\nWWW-Authenticate: Bearer\n` |
+| asp-ex-920/other-data | PASS | `GET /cookies\n401 Unauthorized\nWWW-Authenticate: Bearer\n\nPOST /login?name=Дельта\n200 OK\n{"tokenType":"Bearer","accessToken":"L01pY3Jvc29m…","expiresIn":3600,"refreshToken":"L01pY3Jvc29m…"}\n\nGET /cookies\n200 OK\nПеченье\n` |
+| asp-ex-921 | PASS | `POST /register\n204 No Content\n\nPOST /login\n204 No Content\n\nGET /leak\n200 OK\nОдни каракули\n` |
+| asp-ex-921/other-data | PASS | `POST /register\n204 No Content\n\nPOST /register\n409 Conflict\n\nPOST /login\n401 Unauthorized\n\nPOST /login\n401 Unauthorized\n` |
+| asp-ex-922 | PASS | `GET /enter?pass=chief.o\n401 Unauthorized\n\nPOST /pass/vera\n200 OK\n{"pass":"vera.b_YpkmjIoviLAxtScH_Yx8zCo2B66Sp7f5zkRAhHjn4","signature":"b_YpkmjIoviLAxtScH_Yx8zCo2B66Sp7f5zkRAhHjn4"}\n\nGET /enter?pass=vera.b_YpkmjIoviLAxtScH_Yx8zCo2B66Sp7f5zkRAhHjn4\n200 OK\nПроходи, vera\n` |
+| asp-ex-922/other-data | PASS | `POST /pass/kai\n200 OK\n{"pass":"kai.0ApCxhVHmCuWR5IUF15bisSynR9euCFV9AnXE2CpKfY","signature":"0ApCxhVHmCuWR5IUF15bisSynR9euCFV9AnXE2CpKfY"}\n\nGET /enter?pass=chief.0ApCxhVHmCuWR5IUF15bisSynR9euCFV9AnXE2CpKfY\n401 Unauthorized\n\nGET /enter?pass=kai.0ApCxhVHmCuWR5IUF15bisSynR9euCFV9AnXE2CpKfY\n200 OK\nПроходи, kai\n` |
+| asp-ex-923 | PASS | `POST /login?name=kai&role=mechanic\n200 OK\n{"tokenType":"Bearer","accessToken":"L01pY3Jvc29m…","expiresIn":3600,"refreshToken":"L01pY3Jvc29m…"}\n\nDELETE /requests/1\n404 Not Found\n\nDELETE /requests/2\n204 No Content\n` |
+| asp-ex-923/other-data | PASS | `POST /login?name=mira&role=chief\n200 OK\n{"tokenType":"Bearer","accessToken":"L01pY3Jvc29m…","expiresIn":3600,"refreshToken":"L01pY3Jvc29m…"}\n\nDELETE /requests/1\n204 No Content\n\nDELETE /requests/1\n404 Not Found\n` |
+| asp-ex-924 | PASS | `GET /weather\n200 OK\nAccess-Control-Allow-Origin: *\nясно\n\nDELETE /alarms/1\n204 No Content\n` |
+| asp-ex-924/other-data | PASS | `DELETE /alarms/1\n204 No Content\nAccess-Control-Allow-Origin: https://horizon.example\n` |
+| asp-ex-925 | PASS | `GET /board?lang=ru\n200 OK\nru: сварено 1\n\nGET /board?lang=ru\n200 OK\nru: сварено 1\n` |
+| asp-ex-925/other-data | PASS | `GET /board?lang=ru\n200 OK\nru: сварено 1\n\nGET /board?lang=en\n200 OK\nen: сварено 2\n\nGET /board?lang=ru\n200 OK\nru: сварено 1\n\nGET /board?lang=en\n200 OK\nen: сварено 2\n` |
+| asp-ex-926 | PASS | `POST /lift\n200 OK\nЕду\n\nPOST /lift\n200 OK\nЕду\n\nPOST /lift\n429 Too Many Requests\n\nPOST /lift\n200 OK\nЕду\n` |
+| asp-ex-926/other-data | PASS | `POST /lift\n200 OK\nЕду\n\nPOST /lift\n200 OK\nЕду\n\nPOST /lift\n200 OK\nЕду\n` |
+| asp-ex-927 | PASS | `POST /repairs/kettle\n202 Accepted\nLocation: /repairs/kettle\n\nGET /repairs/kettle\n200 OK\nготово\n` |
+| asp-ex-927/other-data | PASS | `GET /repairs/lamp\n404 Not Found\n\nPOST /repairs/lamp\n202 Accepted\nLocation: /repairs/lamp\n\nGET /repairs/lamp\n200 OK\nготово\n` |
+| asp-ex-928 | PASS | `GET /weather\nwarn: Попытка 1 не удалась\nwarn: Попытка 2 не удалась\n200 OK\nясно\n` |
+| asp-ex-928/other-data | PASS | `GET /weather\nwarn: Попытка 1 не удалась\nwarn: Попытка 2 не удалась\nwarn: Попытка 3 не удалась\n200 OK\nСпутник занят, вчера было ясно\n` |
 | cs-ex-001 | PASS | `READY\n` |
 | cs-ex-002 | PASS | `ONLINE\nSYSTEM OK\n` |
 | cs-ex-003 | PASS | `75\n45\n` |
 | cs-ex-004 | PASS | `90\n12\n` |
+| cs-ex-004/other-data-2 | PASS | `90\n30\n` |
 | cs-ex-005 | PASS | `A7\n85\nTrue\n` |
 | cs-ex-006 | PASS | `1.5\nFalse\n` |
 | cs-ex-007 | PASS | `75\n` |
+| cs-ex-007/other-data-2 | PASS | `125\n` |
 | cs-ex-008 | PASS | `4\n3\n` |
+| cs-ex-008/other-data-2 | PASS | `6\n2\n` |
 | cs-ex-009 | PASS | `True\nFalse\n` |
+| cs-ex-009/other-data-2 | PASS | `False\nFalse\n` |
 | cs-ex-010 | PASS | `False\nTrue\n` |
+| cs-ex-010/other-data-2 | PASS | `False\nFalse\n` |
 | cs-ex-011 | PASS | `CLOSED\n` |
+| cs-ex-011/other-data-2 | PASS | `OPEN\n` |
 | cs-ex-012 | PASS | `BOOST\n` |
+| cs-ex-012/other-data-2 | PASS | `ECO\n` |
+| cs-ex-012/other-data-3 | PASS | `NORMAL\n` |
+| cs-ex-012/other-data-4 | PASS | `BOOST\n` |
 | cs-ex-013 | PASS | `Robot R2: 64% charged\n` |
+| cs-ex-013/other-data-2 | PASS | `Robot R2: 7% charged\n` |
 | cs-ex-014 | PASS | `DELTA (5)\n` |
+| cs-ex-014/other-data-2 | PASS | `ROVER (5)\n` |
 | cs-ex-015 | PASS | `5\n4\n3\n2\n1\nLAUNCH\n` |
 | cs-ex-016 | PASS | `1 OK\n2 OK\n3 CHECK\n4 OK\n5 OK\n6 CHECK\n7 OK\n8 OK\n9 CHECK\n10 OK\n11 OK\n12 CHECK\n` |
 | cs-ex-017 | PASS | `70\n40\n10\n` |
+| cs-ex-017/other-data-2 | PASS | `30\n0\n` |
 | cs-ex-018 | PASS | `10\n` |
+| cs-ex-018/other-data-2 | PASS | `7\n` |
 | cs-ex-019 | PASS | `145\n4\n` |
+| cs-ex-019/other-data-2 | PASS | `140\n1\n` |
 | cs-ex-020 | PASS | `Day 4: -3\n` |
+| cs-ex-020/other-data-2 | PASS | `Day 1: -4\n` |
 | cs-ex-021 | PASS | `70\n35\n45\n` |
 | cs-ex-022 | PASS | `90\n100\n0\n` |
+| cs-ex-022/other-data-2 | PASS | `25\n100\n0\n` |
 | cs-ex-023 | PASS | `3\nB2\nC3\nD4\n` |
+| cs-ex-023/other-data-2 | PASS | `5\nD4\nB2\nE5\nF6\nD4\n` |
 | cs-ex-024 | PASS | `3\n80\n60\n95\n` |
+| cs-ex-024/other-data-2 | PASS | `1\n100\n` |
 | cs-ex-025 | PASS | `35\n0\n` |
+| cs-ex-025/other-data-2 | PASS | `35\n12\n` |
 | cs-ex-026 | PASS | `SOS: 3\n` |
+| cs-ex-026/other-data-2 | PASS | `ACK: 2\n` |
 | cs-ex-027 | PASS | `A7 has 80\nB2 has 35\n` |
 | cs-ex-028 | PASS | `20\n0\n` |
+| cs-ex-028/other-data-2 | PASS | `40\n0\n` |
 | cs-ex-029 | PASS | `3\n` |
 | cs-ex-030 | PASS | `100\n0\n60\n` |
+| cs-ex-030/other-data-2 | PASS | `100\n0\n100\n` |
 | cs-ex-031 | PASS | `A7: 80\n` |
+| cs-ex-031/other-data-2 | PASS | `B2: 35\n` |
 | cs-ex-032 | PASS | `A7: 40\nB2: 100\n` |
+| cs-ex-032/other-data-2 | PASS | `D4: 15\nC3: 100\n` |
 | cs-ex-033 | PASS | `21 C\n45 %\n` |
 | cs-ex-034 | PASS | `50\n` |
 | cs-ex-035 | PASS | `Sum: 75\nDamaged: 1\n` |
+| cs-ex-035/other-data-2 | PASS | `Sum: 15\nDamaged: 2\n` |
 | cs-ex-036 | PASS | `10\nBlock 2 is damaged\n30\n` |
+| cs-ex-036/other-data-2 | PASS | `10\nBlock 2 is damaged\n30\n40\n` |
 | cs-ex-037 | PASS | `60\n80\n95\n` |
+| cs-ex-037/other-data-2 | PASS | `50\n70\n` |
 | cs-ex-038 | PASS | `ANTENNA\nBOLT\nGEAR\n` |
+| cs-ex-038/other-data-2 | PASS | `MOTOR\nWIRE\n` |
 | cs-ex-039 | PASS | `True\nFalse\nFalse\n2\n` |
+| cs-ex-039/other-data-2 | PASS | `True\nTrue\nFalse\n1\n` |
 | cs-ex-040 | PASS | `True\nFalse\nTrue\nFalse\nEnergy: 10\nBolts: 2\n` |
+| cs-ex-040/other-data-2 | PASS | `True\nFalse\nTrue\nTrue\nEnergy: 40\nBolts: 1\n` |
+| cs-ex-040/other-data-3 | PASS | `False\nFalse\nFalse\nFalse\nEnergy: 10\nBolts: 5\n` |
 | cs-ex-041 | PASS | `OK\nOK\nNO\nbolt: 3\n` |
+| cs-ex-041/other-data-2 | PASS | `NO\nOK\nOK\nbolt: 0\n` |
 | cs-ex-042 | PASS | `OK\nBAD AMOUNT\nBAD COMMAND\nBAD AMOUNT\nBAD COMMAND\nOK\nbolt: 3\n` |
+| cs-ex-042/other-data-2 | PASS | `OK\nBAD AMOUNT\nBAD COMMAND\nBAD AMOUNT\nBAD COMMAND\nNO\nBAD AMOUNT\nBAD COMMAND\nOK\nbolt: 0\n` |
 | cs-ex-043 | PASS | `LOW STOCK\ngear: 4\nwire: 2\n` |
+| cs-ex-043/other-data-2 | PASS | `LOW STOCK\nbolt: 4\ngear: 4\n` |
 | cs-ex-044 | PASS | `RIGHT\nRIGHT\nRIGHT\nRIGHT\nRIGHT\nTAKE\n` |
 | cs-ex-045 | PASS | `Настраиваем сигнал Дельты. Частота от 1 до 10.\nПриёмник готов к поиску.\n` |
 | cs-ex-046 | PASS | `RIGHT\nRIGHT\nRIGHT\nRIGHT\nRIGHT\nTAKE\n` |
@@ -1209,6 +1411,6 @@
 | jun-ex-058 | PASS | `LATE 8\nOK 8\nBAD\n` |
 | jun-ex-058/other-data | PASS | `OK 0\nBAD\nLATE 1\n` |
 
-Итог: **1204/1204**.
+Итог: **1406/1406**.
 
 Повторить: `npm run content:verify-dotnet`.

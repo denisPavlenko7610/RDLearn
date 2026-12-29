@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-046",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Своё письмо",
+  "purpose": "Номер в адресе не доказывает, что вещь твоя.",
+  "statement": "`GET /letters/{id}` отдаёт письмо любому вошедшему. Отдавай только владельцу, а на чужое и на несуществующее отвечай 404.",
+  "starterCode": "using System.Security.Claims;\nusing Microsoft.AspNetCore.Authentication.BearerToken;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddAuthentication(BearerTokenDefaults.AuthenticationScheme).AddBearerToken();\nbuilder.Services.AddAuthorization();\nvar app = builder.Build();\n\nLetter[] letters = [new(1, \"iona\", \"Верни лоцию\"), new(2, \"kai\", \"Почини щиток\")];\n\napp.MapPost(\"/login\", (string name) => Results.SignIn(new ClaimsPrincipal(new ClaimsIdentity(\n    [new Claim(ClaimTypes.Name, name)], BearerTokenDefaults.AuthenticationScheme))));\n\napp.MapGet(\"/letters/{id:int}\", (int id) =>\n    letters.FirstOrDefault(l => l.Id == id) is { } letter\n        ? Results.Text(letter.Text)\n        : Results.NotFound()).RequireAuthorization();\n\napp.Run();\n\nrecord Letter(int Id, string Owner, string Text);\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "POST /login?name=kai\nGET /letters/1\nAuthorization: Bearer {{accessToken}}",
+      "expectedStdout": "POST /login?name=kai\n200 OK\n{\"tokenType\":\"Bearer\",\"accessToken\":\"L01pY3Jvc29m…\",\"expiresIn\":3600,\"refreshToken\":\"L01pY3Jvc29m…\"}\n\nGET /letters/1\n404 Not Found\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "POST /login?name=iona\nGET /letters/1\nAuthorization: Bearer {{accessToken}}\n\nGET /letters/9\nAuthorization: Bearer {{accessToken}}",
+      "expectedStdout": "POST /login?name=iona\n200 OK\n{\"tokenType\":\"Bearer\",\"accessToken\":\"L01pY3Jvc29m…\",\"expiresIn\":3600,\"refreshToken\":\"L01pY3Jvc29m…\"}\n\nGET /letters/1\n200 OK\nВерни лоцию\n\nGET /letters/9\n404 Not Found\n"
+    }
+  ],
+  "hints": [
+    "Ищи сразу по двум условиям: номер и владелец.",
+    "Имя вошедшего: `user.Identity!.Name`.",
+    "`letters.FirstOrDefault(l => l.Id == id && l.Owner == user.Identity!.Name) is { } letter ? Results.Text(letter.Text) : Results.NotFound()`"
+  ],
+  "solution": "using System.Security.Claims;\nusing Microsoft.AspNetCore.Authentication.BearerToken;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddAuthentication(BearerTokenDefaults.AuthenticationScheme).AddBearerToken();\nbuilder.Services.AddAuthorization();\nvar app = builder.Build();\n\nLetter[] letters = [new(1, \"iona\", \"Верни лоцию\"), new(2, \"kai\", \"Почини щиток\")];\n\napp.MapPost(\"/login\", (string name) => Results.SignIn(new ClaimsPrincipal(new ClaimsIdentity(\n    [new Claim(ClaimTypes.Name, name)], BearerTokenDefaults.AuthenticationScheme))));\n\napp.MapGet(\"/letters/{id:int}\", (int id, ClaimsPrincipal user) =>\n    letters.FirstOrDefault(l => l.Id == id && l.Owner == user.Identity!.Name) is { } letter\n        ? Results.Text(letter.Text)\n        : Results.NotFound()).RequireAuthorization();\n\napp.Run();\n\nrecord Letter(int Id, string Owner, string Text);\n",
+  "explanation": "Чужое письмо и несуществующее отвечают одинаково: по номерам ничего не узнать.",
+  "difficulty": "medium"
+}

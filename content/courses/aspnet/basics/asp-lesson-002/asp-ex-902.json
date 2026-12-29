@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-902",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Двери по буквам",
+  "purpose": "Два похожих адреса разделяет ограничение, а не проверка внутри функции.",
+  "request": {
+    "programId": "door-names",
+    "speaker": "dasha",
+    "mood": "thinking",
+    "text": "У дверей в вокзале то номера, то имена. Сделай так, чтобы по номеру была служебная, а по имени зал. Табло запутались.",
+    "after": {
+      "mood": "laugh",
+      "text": "Табло довольны. Одно даже мигнуло мне. Проверю проводку."
+    },
+    "again": {
+      "mood": "worried",
+      "text": "Табло всё ещё спорят. Сравни ограничения: числу int, буквам alpha."
+    }
+  },
+  "statement": "Адрес `/doors/{number}` с числом отвечает `Служебная дверь 5`, а `/doors/{name}` с латинскими буквами отвечает `Зал: north`. Всё остальное 404.",
+  "starterCode": "var app = WebApplication.CreateBuilder(args).Build();\n\napp.MapGet(\"/doors/{name}\", (string name) => $\"Зал: {name}\");\n\napp.Run();\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /doors/5\nGET /doors/north",
+      "expectedStdout": "GET /doors/5\n200 OK\nСлужебная дверь 5\n\nGET /doors/north\n200 OK\nЗал: north\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "GET /doors/12\nGET /doors/a-1",
+      "expectedStdout": "GET /doors/12\n200 OK\nСлужебная дверь 12\n\nGET /doors/a-1\n404 Not Found\n"
+    }
+  ],
+  "hints": [
+    "Понадобятся два `MapGet` с разными ограничениями.",
+    "Числу подходит `int`, буквам подходит `alpha`.",
+    "`\"/doors/{number:int}\"` и `\"/doors/{name:alpha}\"`"
+  ],
+  "solution": "var app = WebApplication.CreateBuilder(args).Build();\n\napp.MapGet(\"/doors/{number:int}\", (int number) => $\"Служебная дверь {number}\");\napp.MapGet(\"/doors/{name:alpha}\", (string name) => $\"Зал: {name}\");\n\napp.Run();\n",
+  "explanation": "Адреса не спорят: каждый принимает только своё.",
+  "difficulty": "medium"
+}

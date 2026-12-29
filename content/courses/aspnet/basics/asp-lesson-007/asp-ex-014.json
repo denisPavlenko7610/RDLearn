@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-014",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Цена с наценкой",
+  "purpose": "Служба просит другую службу, и контейнер собирает их сам.",
+  "statement": "Класс `Cashier` получает `IPrices` через конструктор. Его метод `Total(item, count)` возвращает цену, умноженную на количество. Зарегистрируй обе службы и отвечай на `GET /total/{item}?count=2`.",
+  "starterCode": "var builder = WebApplication.CreateBuilder(args);\nvar app = builder.Build();\n\napp.MapGet(\"/total/{item}\", (string item, int count) => 0);\n\napp.Run();\n\ninterface IPrices\n{\n    int GetPrice(string item);\n}\n\nclass ChalkPrices : IPrices\n{\n    public int GetPrice(string item) => item == \"tea\" ? 30 : 60;\n}\n\nclass Cashier\n{\n    public int Total(string item, int count) => count;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /total/tea?count=2",
+      "expectedStdout": "GET /total/tea?count=2\n200 OK\n60\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "GET /total/cocoa?count=3\nGET /total/tea?count=1",
+      "expectedStdout": "GET /total/cocoa?count=3\n200 OK\n180\n\nGET /total/tea?count=1\n200 OK\n30\n"
+    }
+  ],
+  "hints": [
+    "Конструктор можно написать прямо у имени класса: `class Cashier(IPrices prices)`.",
+    "Записей нужно две: `AddSingleton<IPrices, ChalkPrices>()` и `AddSingleton<Cashier>()`.",
+    "`app.MapGet(\"/total/{item}\", (string item, int count, Cashier cashier) => cashier.Total(item, count));`"
+  ],
+  "solution": "var builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddSingleton<IPrices, ChalkPrices>();\nbuilder.Services.AddSingleton<Cashier>();\nvar app = builder.Build();\n\napp.MapGet(\"/total/{item}\", (string item, int count, Cashier cashier) => cashier.Total(item, count));\n\napp.Run();\n\ninterface IPrices\n{\n    int GetPrice(string item);\n}\n\nclass ChalkPrices : IPrices\n{\n    public int GetPrice(string item) => item == \"tea\" ? 30 : 60;\n}\n\nclass Cashier(IPrices prices)\n{\n    public int Total(string item, int count) => prices.GetPrice(item) * count;\n}\n",
+  "explanation": "Кассир не знает, откуда берутся цены. Сегодня мел, завтра база данных.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-033",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Шкаф для насосов",
+  "purpose": "Первый контроллер: маршрут класса и маршрут метода складываются.",
+  "statement": "Допиши `PumpsController`: `GET /pumps` отвечает `3 насоса`, `GET /pumps/{id}` отвечает `Насос 2`.",
+  "starterCode": "using Microsoft.AspNetCore.Mvc;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddControllers();\nvar app = builder.Build();\napp.MapControllers();\napp.Run();\n\n[ApiController]\n[Route(\"[controller]\")]\npublic class PumpsController : ControllerBase\n{\n    public string GetAll() => \"3 насоса\";\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /pumps\nGET /pumps/2",
+      "expectedStdout": "GET /pumps\n200 OK\n3 насоса\n\nGET /pumps/2\n200 OK\nНасос 2\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "GET /pumps/11\nGET /pumps/big",
+      "expectedStdout": "GET /pumps/11\n200 OK\nНасос 11\n\nGET /pumps/big\n404 Not Found\n"
+    }
+  ],
+  "hints": [
+    "Маршрут класса уже стоит: `[Route(\"[controller]\")]`.",
+    "Над первым методом `[HttpGet]`, над вторым `[HttpGet(\"{id:int}\")]`.",
+    "`[HttpGet(\"{id:int}\")] public string Get(int id) => $\"Насос {id}\";`"
+  ],
+  "solution": "using Microsoft.AspNetCore.Mvc;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddControllers();\nvar app = builder.Build();\napp.MapControllers();\napp.Run();\n\n[ApiController]\n[Route(\"[controller]\")]\npublic class PumpsController : ControllerBase\n{\n    [HttpGet]\n    public string GetAll() => \"3 насоса\";\n\n    [HttpGet(\"{id:int}\")]\n    public string Get(int id) => $\"Насос {id}\";\n}\n",
+  "explanation": "Имя адреса взялось из имени класса.",
+  "difficulty": "easy"
+}

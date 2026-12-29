@@ -60,6 +60,8 @@ export interface ConsoleOutputTest {
     query?: string;
     /** SQL only: the order of the rows does not matter. */
     anyOrder?: boolean;
+    /** ASP.NET Core only: what is sent to the server, written like an .http file. */
+    requests?: string;
 }
 
 export type RunnerTest = ArithmeticTest | ConsoleOutputTest;
@@ -72,6 +74,7 @@ export type RunnerRequest =
     type: 'run';
     id: string;
     source: string;
+    /** Lines for the program, or requests to an ASP.NET Core server. */
     stdin?: string;
     /** SQL only: statements that create the database of the exercise. */
     database?: string;
@@ -137,6 +140,7 @@ function isConsoleOutputTest(value: unknown): value is ConsoleOutputTest {
         (value.replace === undefined || (Array.isArray(value.replace) && value.replace.every(isInputReplacement))) &&
         isOptionalText(value.setup) &&
         isOptionalText(value.query) &&
+        isOptionalText(value.requests) &&
         (value.anyOrder === undefined || typeof value.anyOrder === 'boolean')
     );
 }

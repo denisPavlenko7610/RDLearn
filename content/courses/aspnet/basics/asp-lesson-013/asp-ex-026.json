@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-026",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Смена через полночь",
+  "purpose": "Правило между двумя полями: ни один атрибут его не выразит.",
+  "statement": "Смена не может кончаться раньше начала. Пусть `Shift` проверяет себя сам: если `End` не больше `Start`, верни ошибку `Конец раньше начала` у поля `End`.",
+  "starterCode": "using System.ComponentModel.DataAnnotations;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddValidation();\nbuilder.Services.AddProblemDetails();\nvar app = builder.Build();\n\napp.MapPost(\"/shifts\", (Shift shift) => $\"Смена {shift.Start}:00 до {shift.End}:00\");\n\napp.Run();\n\npublic record Shift(int Start, int End);\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "POST /shifts\n{\"start\": 9, \"end\": 18}\n\nPOST /shifts\n{\"start\": 18, \"end\": 9}",
+      "expectedStdout": "POST /shifts\n200 OK\nСмена 9:00 до 18:00\n\nPOST /shifts\n400 Bad Request\nContent-Type: application/problem+json\n{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\"title\":\"One or more validation errors occurred.\",\"status\":400,\"errors\":{\"End\":[\"Конец раньше начала\"]},\"traceId\":\"request-2\"}\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "POST /shifts\n{\"start\": 5, \"end\": 5}\n\nPOST /shifts\n{\"start\": 5, \"end\": 6}",
+      "expectedStdout": "POST /shifts\n400 Bad Request\nContent-Type: application/problem+json\n{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\"title\":\"One or more validation errors occurred.\",\"status\":400,\"errors\":{\"End\":[\"Конец раньше начала\"]},\"traceId\":\"request-1\"}\n\nPOST /shifts\n200 OK\nСмена 5:00 до 6:00\n"
+    }
+  ],
+  "hints": [
+    "Реализуй `IValidatableObject` у самого `record`.",
+    "Метод `Validate` возвращает ошибки через `yield return`.",
+    "`yield return new ValidationResult(\"Конец раньше начала\", [nameof(End)]);`"
+  ],
+  "solution": "using System.ComponentModel.DataAnnotations;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddValidation();\nbuilder.Services.AddProblemDetails();\nvar app = builder.Build();\n\napp.MapPost(\"/shifts\", (Shift shift) => $\"Смена {shift.Start}:00 до {shift.End}:00\");\n\napp.Run();\n\npublic record Shift(int Start, int End) : IValidatableObject\n{\n    public IEnumerable<ValidationResult> Validate(ValidationContext context)\n    {\n        if (End <= Start)\n            yield return new ValidationResult(\"Конец раньше начала\", [nameof(End)]);\n    }\n}\n",
+  "explanation": "Имя поля в ошибке подсказало форме, что именно подсветить.",
+  "difficulty": "medium"
+}

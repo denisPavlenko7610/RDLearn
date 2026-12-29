@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-006",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Заявка на ремонт",
+  "purpose": "Тело запроса превращается в объект C#, с ним удобно считать.",
+  "statement": "`POST /repairs` принимает JSON с полями `part`, `count` и `price`. Опиши `record Repair` и верни строку `Насос x2: 300`, где число это `count * price`.",
+  "starterCode": "var app = WebApplication.CreateBuilder(args).Build();\n\napp.MapPost(\"/repairs\", () => \"Заявка принята\");\n\napp.Run();\n\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "POST /repairs\n{\"part\": \"Насос\", \"count\": 2, \"price\": 150}",
+      "expectedStdout": "POST /repairs\n200 OK\nНасос x2: 300\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "POST /repairs\n{\"part\": \"Лампа\", \"count\": 10, \"price\": 7}\n\nPOST /repairs\n{\"part\": \"Лампа\", \"count\": \"десять\", \"price\": 7}",
+      "expectedStdout": "POST /repairs\n200 OK\nЛампа x10: 70\n\nPOST /repairs\n400 Bad Request\n"
+    }
+  ],
+  "hints": [
+    "Класс или `record` в параметрах функции берут из тела.",
+    "`record Repair(string Part, int Count, int Price);` пишут в конце файла.",
+    "`app.MapPost(\"/repairs\", (Repair repair) => $\"{repair.Part} x{repair.Count}: {repair.Count * repair.Price}\");`"
+  ],
+  "solution": "var app = WebApplication.CreateBuilder(args).Build();\n\napp.MapPost(\"/repairs\", (Repair repair) => $\"{repair.Part} x{repair.Count}: {repair.Count * repair.Price}\");\n\napp.Run();\n\nrecord Repair(string Part, int Count, int Price);\n",
+  "explanation": "Регистр букв в JSON не помешал: `part` попал в `Part`.",
+  "difficulty": "medium"
+}

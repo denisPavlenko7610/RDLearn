@@ -601,6 +601,7 @@ export const ru = {
         runnableExample: 'Живой пример: меняй и запускай',
         brokenExample: 'Сломанный пример: запусти и почини',
         exampleCode: 'Код примера',
+        requests: 'Запросы к серверу',
         editExample: 'Изменить',
         page: {
             title: 'Живая страница: меняй код и смотри',
@@ -1083,6 +1084,7 @@ export const ru = {
         otherInputFailed:
             'С исходными данными всё верно, а с другими — нет. Решение должно считать ответ, а не помнить его.',
         databaseTables: 'Таблицы этой задачи',
+        requests: 'Запросы к твоему серверу',
         database: {
             key: 'ключ',
             target: (table: string) => `ссылка на таблицу ${table}`,

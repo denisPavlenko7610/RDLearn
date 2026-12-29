@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-036",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Правила словами",
+  "purpose": "Свои тексты ошибок понятнее английских по умолчанию.",
+  "statement": "Добавь классу `NewShift` правила: `Name` обязателен с текстом `Нужно имя`, `Hours` от 1 до 12 с текстом `От 1 до 12 часов`.",
+  "starterCode": "using System.ComponentModel.DataAnnotations;\nusing Microsoft.AspNetCore.Mvc;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddControllers();\nvar app = builder.Build();\napp.MapControllers();\napp.Run();\n\npublic class NewShift\n{\n    public string? Name { get; set; }\n    public int Hours { get; set; }\n}\n\n[ApiController, Route(\"shifts\")]\npublic class ShiftsController : ControllerBase\n{\n    [HttpPost]\n    public string Add(NewShift shift) => $\"{shift.Name}: {shift.Hours} ч\";\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "POST /shifts\n{\"name\": \"Вера\", \"hours\": 8}\n\nPOST /shifts\n{\"hours\": 20}",
+      "expectedStdout": "POST /shifts\n200 OK\nВера: 8 ч\n\nPOST /shifts\n400 Bad Request\nContent-Type: application/problem+json; charset=utf-8\n{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\"title\":\"One or more validation errors occurred.\",\"status\":400,\"errors\":{\"Name\":[\"Нужно имя\"],\"Hours\":[\"От 1 до 12 часов\"]},\"traceId\":\"request-2\"}\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "POST /shifts\n{\"name\": \"\", \"hours\": 12}\n\nPOST /shifts\n{\"name\": \"Марк\", \"hours\": 0}",
+      "expectedStdout": "POST /shifts\n400 Bad Request\nContent-Type: application/problem+json; charset=utf-8\n{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\"title\":\"One or more validation errors occurred.\",\"status\":400,\"errors\":{\"Name\":[\"Нужно имя\"]},\"traceId\":\"request-1\"}\n\nPOST /shifts\n400 Bad Request\nContent-Type: application/problem+json; charset=utf-8\n{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\"title\":\"One or more validation errors occurred.\",\"status\":400,\"errors\":{\"Hours\":[\"От 1 до 12 часов\"]},\"traceId\":\"request-2\"}\n"
+    }
+  ],
+  "hints": [
+    "Текст задаёт параметр `ErrorMessage`.",
+    "`[Required(ErrorMessage = \"Нужно имя\")]`",
+    "`[Range(1, 12, ErrorMessage = \"От 1 до 12 часов\")]`"
+  ],
+  "solution": "using System.ComponentModel.DataAnnotations;\nusing Microsoft.AspNetCore.Mvc;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddControllers();\nvar app = builder.Build();\napp.MapControllers();\napp.Run();\n\npublic class NewShift\n{\n    [Required(ErrorMessage = \"Нужно имя\")]\n    public string? Name { get; set; }\n\n    [Range(1, 12, ErrorMessage = \"От 1 до 12 часов\")]\n    public int Hours { get; set; }\n}\n\n[ApiController, Route(\"shifts\")]\npublic class ShiftsController : ControllerBase\n{\n    [HttpPost]\n    public string Add(NewShift shift) => $\"{shift.Name}: {shift.Hours} ч\";\n}\n",
+  "explanation": "Действие для плохого запроса даже не вызвалось.",
+  "difficulty": "medium"
+}

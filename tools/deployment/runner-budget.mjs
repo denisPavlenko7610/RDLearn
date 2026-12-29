@@ -5,9 +5,9 @@ import {runnerLanguages} from "../../packages/runner-protocol/languages.ts";
 
 const kib = 1024;
 /** Gzipped limits of what a learner may download for one language. New languages get 3 MiB; more needs an ADR (CF-3661). */
-const limits = {csharp: 9_700 * kib, python: 6_600 * kib, lua: 180 * kib, luau: 800 * kib};
+const limits = {csharp: 9_700 * kib, aspnet: 14_300 * kib, python: 6_600 * kib, lua: 180 * kib, luau: 800 * kib};
 const newLanguageLimit = 3 * 1024 * kib;
-const directories = {csharp: "dotnet", python: "pyodide"};
+const directories = {csharp: "dotnet", aspnet: "dotnet-web", python: "pyodide"};
 
 async function readTree(directory) {
     const entries = await readdir(directory, {withFileTypes: true, recursive: true});

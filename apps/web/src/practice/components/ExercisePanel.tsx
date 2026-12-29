@@ -40,7 +40,7 @@ export function ExercisePanel({
     onShowHint,
 }: ExercisePanelProps) {
     const attempts = savedCheck?.attempts ?? 0;
-    const {expectedStdout: publicStdout = '', query: checkQuery} = exercise.tests[0] ?? {};
+    const {expectedStdout: publicStdout = '', query: checkQuery, requests} = exercise.tests[0] ?? {};
     const expectedStdout = alignOutput(
         publicStdout.replace(/\n$/, ''),
         isRunnerLanguage(exercise.language) ? exercise.language : 'csharp',
@@ -69,6 +69,12 @@ export function ExercisePanel({
                     <>
                         <p>{messages.practice.checkQuery}</p>
                         <pre>{checkQuery}</pre>
+                    </>
+                )}
+                {requests && (
+                    <>
+                        <h3>{messages.practice.requests}</h3>
+                        <pre>{requests}</pre>
                     </>
                 )}
                 {expectedStdout && (
