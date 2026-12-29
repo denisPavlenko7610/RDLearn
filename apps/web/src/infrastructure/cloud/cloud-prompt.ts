@@ -1,3 +1,5 @@
+import type {ProgressDatabase} from '../progress/database.ts';
+
 type PromptStorage = Pick<Storage, 'getItem' | 'setItem'>;
 
 const storageKey = 'rdlearn.sign-in-dismissed';
@@ -22,6 +24,18 @@ export function shouldOfferSignIn(path: string, storage = getBrowserStorage(), n
     } catch {
         return true;
     }
+}
+
+/** A newcomer has nothing to keep yet, so the window waits for the first finished lesson or task. */
+export async function hasProgressToKeep(
+    database: Pick<ProgressDatabase, 'lessonProgress' | 'exerciseProgress'>,
+): Promise<boolean> {
+    const isDone = ({completedAt}: {completedAt?: number}) => completedAt !== undefined;
+    const [lesson, exercise] = await Promise.all([
+        database.lessonProgress.filter(isDone).first(),
+        database.exerciseProgress.filter(isDone).first(),
+    ]);
+    return Boolean(lesson ?? exercise);
 }
 
 let offerVisible = false;

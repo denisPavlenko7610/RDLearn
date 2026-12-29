@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import 'fake-indexeddb/auto';
-import {dismissSignInOffer, shouldOfferSignIn} from '../../src/infrastructure/cloud/cloud-prompt.ts';
+import {dismissSignInOffer, hasProgressToKeep, shouldOfferSignIn} from '../../src/infrastructure/cloud/cloud-prompt.ts';
 import {CloudAccount} from '../../src/infrastructure/cloud/cloud-account.ts';
 import {CloudError, cloudSchemaVersion} from '../../src/infrastructure/cloud/progress-cloud.ts';
 import {decodeSnapshot} from '../../src/infrastructure/cloud/progress-snapshot.ts';
@@ -282,4 +282,13 @@ test('the sign-in offer stays away from code and after a refusal', () => {
     dismissSignInOffer(storage, now);
     assert.equal(shouldOfferSignIn('/', storage, now + 6 * 24 * 60 * 60 * 1000), false);
     assert.equal(shouldOfferSignIn('/', storage, now + 8 * 24 * 60 * 60 * 1000), true);
+});
+
+test('the sign-in offer waits for the first finished lesson or task', async context => {
+    const {database} = setup(context);
+    assert.equal(await hasProgressToKeep(database), false);
+    await database.lessonProgress.put({lessonId: 'one', contentRevision: 1, lastOpenedAt: 1});
+    assert.equal(await hasProgressToKeep(database), false);
+    await database.lessonProgress.put({lessonId: 'one', contentRevision: 1, lastOpenedAt: 1, completedAt: 2});
+    assert.equal(await hasProgressToKeep(database), true);
 });

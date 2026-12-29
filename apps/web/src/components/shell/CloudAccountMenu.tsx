@@ -1,5 +1,11 @@
 import {useCallback, useEffect, useId, useRef, useState} from 'react';
-import {dismissSignInOffer, setSignInOfferVisible, shouldOfferSignIn} from '../../infrastructure/cloud/cloud-prompt';
+import {
+    dismissSignInOffer,
+    hasProgressToKeep,
+    setSignInOfferVisible,
+    shouldOfferSignIn,
+} from '../../infrastructure/cloud/cloud-prompt';
+import {useProgressDatabase} from '../../infrastructure/progress/progress-provider';
 import {useCloudAccount} from '../../infrastructure/cloud/cloud-provider';
 import type {AccountState, CloudAccount} from '../../infrastructure/cloud/cloud-account';
 import {messages} from '../../locales/index.ts';
@@ -85,10 +91,11 @@ function AccountDetails({account, state}: {account: CloudAccount; state: Account
 
 /**
  * Top bar button with a small window on the right: sign-in for guests, saving state for everyone else.
- * `offer` lets the window open by itself for a guest.
+ * `offer` lets the window open by itself for a guest who already has progress to keep.
  */
 export function CloudAccountMenu({offer}: {offer: boolean}) {
     const cloud = useCloudAccount();
+    const database = useProgressDatabase();
     const [open, setOpen] = useState(false);
     const panelId = useId();
     const root = useRef<HTMLDivElement>(null);
@@ -97,14 +104,17 @@ export function CloudAccountMenu({offer}: {offer: boolean}) {
     const needsAnswer = cloud?.state.status === 'other-account';
 
     useEffect(() => {
-        if (
-            offer &&
-            signedOut &&
-            window.matchMedia(wideScreen).matches &&
-            shouldOfferSignIn(window.location.pathname)
-        ) {
-            setOpen(true);
-        }
+        const mayOffer = offer && signedOut && window.matchMedia(wideScreen).matches;
+        if (!mayOffer || !shouldOfferSignIn(window.location.pathname)) return;
+        let left = false;
+        hasProgressToKeep(database).then(
+            hasProgress => !left && hasProgress && setOpen(true),
+            // Without readable progress there is nothing to offer.
+            () => {},
+        );
+        return () => {
+            left = true;
+        };
         // Only the state at page load decides: signing out must not open the offer again.
         // oxlint-disable-next-line react/exhaustive-deps
     }, []);

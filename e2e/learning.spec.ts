@@ -1,5 +1,5 @@
 import {expect, test, type Locator, type Page} from "@playwright/test";
-import {openHomeAfterIntroduction} from "./introduction";
+import {finishLesson, openHomeAfterIntroduction} from "./introduction";
 
 async function tabTo(page: Page, target: Locator) {
     await target.waitFor({state: "visible"});
@@ -97,7 +97,7 @@ test("learner completes the first C# exercise in the browser runtime", async ({
 
 test("deep links open directly and survive reload", async ({page}) => {
     const routes = [
-        {path: "/learn", heading: "Уроки"},
+        {path: "/learn", heading: "Все курсы"},
         {path: "/learn/csharp-basic", heading: "C#: основы"},
         {
             path: "/learn/csharp-basic/cs-lesson-001",
@@ -646,6 +646,12 @@ test("guests are offered to sign in, may refuse, and never download Firebase", a
     await expect(panel).toBeHidden();
 
     await openHomeAfterIntroduction(page);
+    await expect(page.getByRole("button", {name: "Войти", exact: true})).toBeVisible();
+    await expect(panel).toBeHidden();
+
+    // The first finished lesson is worth keeping.
+    await finishLesson(page, "cs-lesson-001");
+    await page.goto("/");
     await expect(
         panel.getByRole("button", {name: "Войти через Google"}),
     ).toBeVisible();
@@ -653,7 +659,7 @@ test("guests are offered to sign in, may refuse, and never download Firebase", a
     await expect(panel).toBeHidden();
 
     await page.goto("/learn");
-    await expect(page.getByRole("heading", {name: "Уроки"})).toBeVisible();
+    await expect(page.getByRole("heading", {name: "Все курсы"})).toBeVisible();
     await expect(panel).toBeHidden();
     await page.getByRole("button", {name: "Войти", exact: true}).click();
     await expect(panel).toBeVisible();

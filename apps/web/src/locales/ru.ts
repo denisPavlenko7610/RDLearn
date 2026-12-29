@@ -271,7 +271,7 @@ export const ru = {
             selfCredit: 'Зачесть без проверки',
             back: 'Ко всем курсам',
         },
-        title: 'Уроки',
+        title: 'Все курсы',
         description: 'Выбери направление, чтобы открыть дорожную карту.',
         individualCourses: 'Отдельные курсы',
         searchCourses: 'Поиск по курсам',
