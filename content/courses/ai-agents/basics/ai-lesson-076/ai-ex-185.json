@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-185",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Лучший документ",
+  "purpose": "Найти фрагмент в своих документах и ответить со ссылкой на источник.",
+  "statement": "Выведи имя документа, где больше всего слов из question, или «нет».",
+  "starterCode": "docs = {\"air.md\": \"фильтр менять раз\", \"pump.md\": \"насос проверять\"}\nquestion = \"менять фильтр\"\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "air.md\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "question = \"менять фильтр\"",
+          "to": "question = \"кофе\""
+        }
+      ],
+      "expectedStdout": "нет\n"
+    }
+  ],
+  "hints": [
+    "Что считать оценкой документа?",
+    "Размер пересечения множеств слов.",
+    "len(asked & set(docs[name].split()))"
+  ],
+  "solution": "docs = {\"air.md\": \"фильтр менять раз\", \"pump.md\": \"насос проверять\"}\nquestion = \"менять фильтр\"\nasked = set(question.split())\nbest = max(docs, key=lambda name: len(asked & set(docs[name].split())))\nprint(best if asked & set(docs[best].split()) else \"нет\")\n",
+  "explanation": "Нулевая оценка означает, что ответа в документах нет.",
+  "difficulty": "medium"
+}

@@ -447,3 +447,18 @@
 | Лада | training-split | py-ex-186 |
 | Иона | model-reply | py-ex-188 |
 | Дельта | game-report | py-ex-190 |
+
+### Пятнадцатый и шестнадцатый модули AI
+
+| Герой | Идентификатор программы | Задание |
+|---|---|---|
+| Вера | mail-guard | ai-ex-176 |
+| Кай | error-scrub | ai-ex-177 |
+| Иона | regression-board | ai-ex-180 |
+| Сэм | night-budget | ai-ex-182 |
+| Аравинд | vent-journal | ai-ex-184 |
+| Лада | cite-check | ai-ex-186 |
+| Вера | review-report | ai-ex-188 |
+| Тимур | manifest-check | ai-ex-190 |
+| Иона | catalog-tools | ai-ex-192 |
+| Мира | final-demo | ai-ex-194 |

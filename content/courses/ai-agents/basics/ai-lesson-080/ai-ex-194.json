@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-194",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Отчёт о запуске",
+  "purpose": "Собрать агента с бюджетом, подтверждением и сценариями отказа.",
+  "statement": "results — исходы шагов. Выведи «готово», если все «ok», иначе «стоп на шаге N» (первый не ok).",
+  "starterCode": "results = [\"ok\", \"ok\", \"отказ\"]\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "стоп на шаге 3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "results = [\"ok\", \"ok\", \"отказ\"]",
+          "to": "results = [\"ok\", \"ok\"]"
+        }
+      ],
+      "expectedStdout": "готово\n"
+    }
+  ],
+  "hints": [
+    "Как найти первый неуспех с номером?",
+    "enumerate с 1 и фильтр.",
+    "bad = [n for n, r in enumerate(results, 1) if r != \"ok\"]"
+  ],
+  "solution": "results = [\"ok\", \"ok\", \"отказ\"]\nbad = [n for n, r in enumerate(results, 1) if r != \"ok\"]\nprint(f\"стоп на шаге {bad[0]}\" if bad else \"готово\")\n",
+  "explanation": "Отчёт говорит, где и что остановило работу.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "final-demo",
+    "speaker": "mira",
+    "mood": "neutral",
+    "text": "Показываем помощника команде. Отчёт должен честно говорить, где он остановился.",
+    "after": {
+      "mood": "thinking",
+      "text": "Стоп на третьем шаге, и видно почему спросить."
+    },
+    "again": {
+      "mood": "proud",
+      "text": "Прошёл всё. Можно показывать."
+    }
+  }
+}

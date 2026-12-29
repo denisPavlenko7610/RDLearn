@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-177",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Скрыть токен",
+  "purpose": "Найти тестовые секреты в журнале и заменить их пометками.",
+  "statement": "Замени каждое значение после token= на *** и выведи.",
+  "starterCode": "log = \"a token=abc123 b token=xyz\"\nimport re\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "a token=*** b token=***\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "log = \"a token=abc123 b token=xyz\"",
+          "to": "log = \"без секретов\""
+        }
+      ],
+      "expectedStdout": "без секретов\n"
+    }
+  ],
+  "hints": [
+    "Как описать «всё до пробела»?",
+    "\\S+ — подряд идущие непробельные знаки.",
+    "re.sub(r\"token=\\S+\", \"token=***\", log)"
+  ],
+  "solution": "log = \"a token=abc123 b token=xyz\"\nimport re\nprint(re.sub(r\"token=\\S+\", \"token=***\", log))\n",
+  "explanation": "Шаблон по формату ловит все значения, а не одно известное.",
+  "difficulty": "medium",
+  "request": {
+    "programId": "error-scrub",
+    "speaker": "kai",
+    "mood": "worried",
+    "text": "Журнал ошибок уходит в общую папку, а в нём висят токены. Убери.",
+    "after": {
+      "mood": "happy",
+      "text": "Все токены закрыты звёздочками."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Тут скрывать нечего, строка не изменилась."
+    }
+  }
+}

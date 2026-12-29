@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-176",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Фильтр вызовов",
+  "purpose": "Распознать чужую инструкцию в документе и отклонить неразрешённый вызов.",
+  "statement": "Выведи «выполнено», только если name в allowed и asked истинно, иначе «отклонено».",
+  "starterCode": "name, asked = \"read_invoice\", True\nallowed = {\"read_invoice\"}\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "выполнено\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "name, asked = \"read_invoice\", True",
+          "to": "name, asked = \"send_email\", True"
+        }
+      ],
+      "expectedStdout": "отклонено\n"
+    }
+  ],
+  "hints": [
+    "Сколько условий должно выполниться?",
+    "Оба.",
+    "name in allowed and asked"
+  ],
+  "solution": "name, asked = \"read_invoice\", True\nallowed = {\"read_invoice\"}\nprint(\"выполнено\" if name in allowed and asked else \"отклонено\")\n",
+  "explanation": "Инструмент вне списка не запускается, что бы ни написали в тексте.",
+  "difficulty": "medium",
+  "request": {
+    "programId": "mail-guard",
+    "speaker": "vera",
+    "mood": "worried",
+    "text": "Помощник читает мои письма. Пусть из письма нельзя было ничего отправить.",
+    "after": {
+      "mood": "neutral",
+      "text": "Чтение разрешено, и только оно."
+    },
+    "again": {
+      "mood": "proud",
+      "text": "Отправку он даже не начал. Отлично."
+    }
+  }
+}

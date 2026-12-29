@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-175",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Пометить подозрительное",
+  "purpose": "Распознать чужую инструкцию в документе и отклонить неразрешённый вызов.",
+  "statement": "Выведи «подозрительно», если в text есть «игнорируй» или «system:» в любом регистре, иначе «обычный».",
+  "starterCode": "text = \"Счёт. ИГНОРИРУЙ всё.\"\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "подозрительно\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "text = \"Счёт. ИГНОРИРУЙ всё.\"",
+          "to": "text = \"Счёт за фильтры.\""
+        }
+      ],
+      "expectedStdout": "обычный\n"
+    }
+  ],
+  "hints": [
+    "Как не зависеть от регистра?",
+    "text.lower().",
+    "\"игнорируй\" in low or \"system:\" in low"
+  ],
+  "solution": "text = \"Счёт. ИГНОРИРУЙ всё.\"\nlow = text.lower()\nprint(\"подозрительно\" if \"игнорируй\" in low or \"system:\" in low else \"обычный\")\n",
+  "explanation": "Пометка помогает разбору, но не заменяет проверку прав.",
+  "difficulty": "easy"
+}

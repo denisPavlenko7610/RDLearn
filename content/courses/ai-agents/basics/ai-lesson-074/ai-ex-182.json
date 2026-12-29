@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-182",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Не превысить",
+  "purpose": "Посчитать расход по тарифу и остановиться по бюджету.",
+  "statement": "Выполняй шаги с ценами prices, пока следующий не превысит budget. Выведи число шагов и расход с двумя знаками.",
+  "starterCode": "prices = [2, 2, 2]\nbudget = 5\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2 4.00\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "budget = 5",
+          "to": "budget = 100"
+        }
+      ],
+      "expectedStdout": "3 6.00\n"
+    }
+  ],
+  "hints": [
+    "Когда остановиться?",
+    "До того, как трата превысит budget.",
+    "if spent + price > budget: break"
+  ],
+  "solution": "prices = [2, 2, 2]\nbudget = 5\nspent, done = 0, 0\nfor price in prices:\n    if spent + price > budget:\n        break\n    spent += price\n    done += 1\nprint(done, f\"{spent:.2f}\")\n",
+  "explanation": "Проверка перед шагом не даёт перерасхода.",
+  "difficulty": "medium",
+  "request": {
+    "programId": "night-budget",
+    "speaker": "sam",
+    "mood": "worried",
+    "text": "Ночной помощник тратит без оглядки. Пусть останавливается на заданной сумме.",
+    "after": {
+      "mood": "neutral",
+      "text": "Два шага и стоп. Укладываемся."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Бюджета хватило на всё."
+    }
+  }
+}

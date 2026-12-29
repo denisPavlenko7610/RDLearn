@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-190",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Расширения",
+  "purpose": "Проверить manifest ресурсов и предложить исправления без записи.",
+  "statement": "Выведи пути, расширение которых не совпадает с ожидаемым для типа (без учёта регистра).",
+  "starterCode": "ext = {\"texture\": \".png\", \"sound\": \".wav\"}\nitems = [(\"texture\", \"a.PNG\"), (\"sound\", \"b.txt\")]\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "['b.txt']\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "items = [(\"texture\", \"a.PNG\"), (\"sound\", \"b.txt\")]",
+          "to": "items = [(\"sound\", \"c.wav\")]"
+        }
+      ],
+      "expectedStdout": "[]\n"
+    }
+  ],
+  "hints": [
+    "Как сравнивать без регистра?",
+    "path.lower().endswith(ext[kind]).",
+    "[p for k, p in items if not p.lower().endswith(ext[k])]"
+  ],
+  "solution": "ext = {\"texture\": \".png\", \"sound\": \".wav\"}\nitems = [(\"texture\", \"a.PNG\"), (\"sound\", \"b.txt\")]\nprint([path for kind, path in items if not path.lower().endswith(ext[kind])])\n",
+  "explanation": "Регистр расширения не ошибка, а не тот формат — ошибка.",
+  "difficulty": "medium",
+  "request": {
+    "programId": "manifest-check",
+    "speaker": "timur",
+    "mood": "neutral",
+    "text": "Привёз ящик ресурсов для симулятора. Скажи, какие файлы не того формата, пока не разложил.",
+    "after": {
+      "mood": "thinking",
+      "text": "Звук текстовым файлом. Отправляю назад."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Всё того формата. Раскладываю."
+    }
+  }
+}

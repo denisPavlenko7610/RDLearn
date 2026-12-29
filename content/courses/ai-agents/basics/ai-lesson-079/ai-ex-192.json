@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-192",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Разрешённые инструменты",
+  "purpose": "Сделать читающий каталог уроков и клиента к нему.",
+  "statement": "Выведи имена из requested, которые сервер умеет выполнять (из tools), по порядку запроса.",
+  "starterCode": "tools = {\"lesson_list\", \"lesson_title\"}\nrequested = [\"lesson_list\", \"lesson_delete\"]\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "['lesson_list']\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "requested = [\"lesson_list\", \"lesson_delete\"]",
+          "to": "requested = [\"lesson_delete\"]"
+        }
+      ],
+      "expectedStdout": "[]\n"
+    }
+  ],
+  "hints": [
+    "Как оставить только известные?",
+    "Фильтр name in tools.",
+    "[n for n in requested if n in tools]"
+  ],
+  "solution": "tools = {\"lesson_list\", \"lesson_title\"}\nrequested = [\"lesson_list\", \"lesson_delete\"]\nprint([name for name in requested if name in tools])\n",
+  "explanation": "Несуществующий инструмент удаления не появится от просьбы.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "catalog-tools",
+    "speaker": "iona",
+    "mood": "thinking",
+    "text": "Кто-то просит помощника удалять уроки из каталога. Покажи, что из просьб выполнимо.",
+    "after": {
+      "mood": "neutral",
+      "text": "Выполнимо только чтение списка."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Удаления в сервере нет. Каталог цел."
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-188",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Без доказательства не берём",
+  "purpose": "Составить отчёт ревью со строками и доказательствами без изменения файлов.",
+  "statement": "findings — (строка или 0, текст). Выведи тексты замечаний, у которых есть строка.",
+  "starterCode": "findings = [(3, \"eval\"), (0, \"кажется плохо\")]\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "['eval']\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "findings = [(3, \"eval\"), (0, \"кажется плохо\")]",
+          "to": "findings = [(0, \"кажется плохо\")]"
+        }
+      ],
+      "expectedStdout": "[]\n"
+    }
+  ],
+  "hints": [
+    "Что считать отсутствием доказательства?",
+    "Номер строки 0.",
+    "[text for line, text in findings if line > 0]"
+  ],
+  "solution": "findings = [(3, \"eval\"), (0, \"кажется плохо\")]\nprint([text for line, text in findings if line > 0])\n",
+  "explanation": "Замечание без места в коде в отчёт не попадает.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "review-report",
+    "speaker": "vera",
+    "mood": "neutral",
+    "text": "Мне приносят отчёты из одних ощущений. Оставь только то, что можно открыть и увидеть.",
+    "after": {
+      "mood": "happy",
+      "text": "Осталось одно замечание, и оно со строкой."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Ни одного доказуемого замечания. Отчёт пуст."
+    }
+  }
+}

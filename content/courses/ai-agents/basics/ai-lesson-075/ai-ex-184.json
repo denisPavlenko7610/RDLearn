@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-184",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Запись об ошибке",
+  "purpose": "Описать trace без личных данных и записать ошибку с причиной.",
+  "statement": "fail бросает TimeoutError или ValueError с сообщением. Выведи «Тип: сообщение».",
+  "starterCode": "kind, text = \"time\", \"склад молчит\"\n\ndef fail():\n    raise (TimeoutError if kind == \"time\" else ValueError)(text)\n\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "TimeoutError: склад молчит\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "kind, text = \"time\", \"склад молчит\"",
+          "to": "kind, text = \"value\", \"пустой ответ\""
+        }
+      ],
+      "expectedStdout": "ValueError: пустой ответ\n"
+    }
+  ],
+  "hints": [
+    "Как получить имя типа?",
+    "type(error).__name__.",
+    "print(f\"{type(error).__name__}: {error}\")"
+  ],
+  "solution": "kind, text = \"time\", \"склад молчит\"\n\ndef fail():\n    raise (TimeoutError if kind == \"time\" else ValueError)(text)\n\ntry:\n    fail()\nexcept (TimeoutError, ValueError) as error:\n    print(f\"{type(error).__name__}: {error}\")\n",
+  "explanation": "Тип и сообщение вместе позволяют найти причину.",
+  "difficulty": "medium",
+  "request": {
+    "programId": "vent-journal",
+    "speaker": "aravind",
+    "mood": "neutral",
+    "text": "В журнале вентиляции пишется только «ошибка». Мне нужно знать какая.",
+    "after": {
+      "mood": "happy",
+      "text": "Молчал склад. Теперь понятно, куда смотреть."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Пустой ответ. Другая причина, другой ремонт."
+    }
+  }
+}

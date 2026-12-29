@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-180",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Регрессии",
+  "purpose": "Прогнать набор примеров и найти регрессии по сравнению с прошлым разом.",
+  "statement": "Выведи по алфавиту случаи, которые были True и стали False, или «нет».",
+  "starterCode": "before = {\"a\": True, \"b\": True}\nafter = {\"a\": True, \"b\": False}\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "['b']\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "after = {\"a\": True, \"b\": False}",
+          "to": "after = {\"a\": True, \"b\": True}"
+        }
+      ],
+      "expectedStdout": "нет\n"
+    }
+  ],
+  "hints": [
+    "А если случая нет в новом прогоне?",
+    "Считай его неудачным: after.get(k, False).",
+    "before[k] and not after.get(k, False)"
+  ],
+  "solution": "before = {\"a\": True, \"b\": True}\nafter = {\"a\": True, \"b\": False}\nbroken = sorted(k for k in before if before[k] and not after.get(k, False))\nprint(broken if broken else \"нет\")\n",
+  "explanation": "Пропавший пример тоже повод посмотреть.",
+  "difficulty": "medium",
+  "request": {
+    "programId": "regression-board",
+    "speaker": "iona",
+    "mood": "thinking",
+    "text": "Подсказку переписали, и говорят, что стало лучше. Покажи, что сломалось.",
+    "after": {
+      "mood": "worried",
+      "text": "Один пример перестал проходить. Возвращаемся к нему."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Ничего не сломано."
+    }
+  }
+}

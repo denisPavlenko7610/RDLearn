@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-183",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Где сломалось",
+  "purpose": "Описать trace без личных данных и записать ошибку с причиной.",
+  "statement": "steps — (имя, статус). Выведи имя первого шага со статусом не «ok» или «всё в порядке».",
+  "starterCode": "steps = [(\"поиск\", \"ok\"), (\"инструмент\", \"timeout\")]\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "инструмент\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "steps = [(\"поиск\", \"ok\"), (\"инструмент\", \"timeout\")]",
+          "to": "steps = [(\"поиск\", \"ok\")]"
+        }
+      ],
+      "expectedStdout": "всё в порядке\n"
+    }
+  ],
+  "hints": [
+    "Что отобрать?",
+    "Шаги, где статус не ok.",
+    "bad = [n for n, s in steps if s != \"ok\"]"
+  ],
+  "solution": "steps = [(\"поиск\", \"ok\"), (\"инструмент\", \"timeout\")]\nbad = [name for name, status in steps if status != \"ok\"]\nprint(bad[0] if bad else \"всё в порядке\")\n",
+  "explanation": "Первый неудачный шаг — место, с которого начинают разбор.",
+  "difficulty": "easy"
+}

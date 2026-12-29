@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-178",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Лишние поля",
+  "purpose": "Найти тестовые секреты в журнале и заменить их пометками.",
+  "statement": "Выведи запись только с полями из keep, по алфавиту.",
+  "starterCode": "record = {\"id\": 7, \"error\": \"таймаут\", \"email\": \"sam@example.test\", \"key\": \"sk-test-1\"}\nkeep = {\"id\", \"error\"}\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "{'error': 'таймаут', 'id': 7}\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "keep = {\"id\", \"error\"}",
+          "to": "keep = {\"id\"}"
+        }
+      ],
+      "expectedStdout": "{'id': 7}\n"
+    }
+  ],
+  "hints": [
+    "Что легче: удалить лишнее или взять нужное?",
+    "Взять только поля из keep.",
+    "{n: record[n] for n in sorted(keep) if n in record}"
+  ],
+  "solution": "record = {\"id\": 7, \"error\": \"таймаут\", \"email\": \"sam@example.test\", \"key\": \"sk-test-1\"}\nkeep = {\"id\", \"error\"}\nprint({name: record[name] for name in sorted(keep) if name in record})\n",
+  "explanation": "Белый список не пропустит поле, о котором не подумали.",
+  "difficulty": "easy"
+}

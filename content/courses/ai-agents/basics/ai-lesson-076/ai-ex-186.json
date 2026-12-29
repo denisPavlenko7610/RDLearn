@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-186",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Проверить ссылку",
+  "purpose": "Найти фрагмент в своих документах и ответить со ссылкой на источник.",
+  "statement": "answer — (текст, источник). Выведи «есть», если источник существует и содержит текст, иначе «нет».",
+  "starterCode": "docs = {\"air.md\": \"Фильтр меняют раз в 30 дней.\", \"pump.md\": \"Насос проверяют.\"}\nanswer = (\"раз в 30 дней\", \"air.md\")\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "есть\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "answer = (\"раз в 30 дней\", \"air.md\")",
+          "to": "answer = (\"раз в 30 дней\", \"pump.md\")"
+        }
+      ],
+      "expectedStdout": "нет\n"
+    }
+  ],
+  "hints": [
+    "Что должно быть в документе?",
+    "Сама цитата.",
+    "text in docs.get(source, \"\")"
+  ],
+  "solution": "docs = {\"air.md\": \"Фильтр меняют раз в 30 дней.\", \"pump.md\": \"Насос проверяют.\"}\nanswer = (\"раз в 30 дней\", \"air.md\")\ntext, source = answer\nprint(\"есть\" if text in docs.get(source, \"\") else \"нет\")\n",
+  "explanation": "Ссылка без цитаты в источнике — выдуманная ссылка.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "cite-check",
+    "speaker": "lada",
+    "mood": "neutral",
+    "text": "Помощник называет файл, а я не верю на слово. Проверь, что там это написано.",
+    "after": {
+      "mood": "happy",
+      "text": "Цитата на месте."
+    },
+    "again": {
+      "mood": "worried",
+      "text": "Такого там нет. Хорошо, что проверил."
+    }
+  }
+}
