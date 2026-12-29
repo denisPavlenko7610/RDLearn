@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-020",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Контрастная тема",
+  "statement": "Добавь фабрику `ContrastFactory` и выбери её по имени темы.",
+  "starterCode": "string name = \"contrast\";\nIThemeFactory theme = new LightFactory();\nConsole.WriteLine(theme.CreateButton());\nConsole.WriteLine(theme.CreatePanel());\n\ninterface IThemeFactory\n{\n    string CreateButton();\n    string CreatePanel();\n}\n\nclass LightFactory : IThemeFactory\n{\n    public string CreateButton() => \"светлая кнопка\";\n    public string CreatePanel() => \"светлая панель\";\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "жёлтая кнопка\nчёрная панель\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string name = \"contrast\";",
+          "to": "string name = \"light\";"
+        }
+      ],
+      "expectedStdout": "светлая кнопка\nсветлая панель\n"
+    }
+  ],
+  "hints": [
+    "Сколько классов добавить?",
+    "Одну фабрику.",
+    "class ContrastFactory : IThemeFactory."
+  ],
+  "solution": "string name = \"contrast\";\nIThemeFactory theme = name == \"contrast\" ? new ContrastFactory() : new LightFactory();\nConsole.WriteLine(theme.CreateButton());\nConsole.WriteLine(theme.CreatePanel());\n\ninterface IThemeFactory\n{\n    string CreateButton();\n    string CreatePanel();\n}\n\nclass LightFactory : IThemeFactory\n{\n    public string CreateButton() => \"светлая кнопка\";\n    public string CreatePanel() => \"светлая панель\";\n}\n\nclass ContrastFactory : IThemeFactory\n{\n    public string CreateButton() => \"жёлтая кнопка\";\n    public string CreatePanel() => \"чёрная панель\";\n}\n",
+  "explanation": "Клиент не изменился, кроме выбора.",
+  "difficulty": "medium",
+  "purpose": "Создать согласованное семейство объектов."
+}

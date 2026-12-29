@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-013",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Персонаж из способностей",
+  "statement": "Собери персонажа из списка способностей и вызови каждую.",
+  "starterCode": "using System.Collections.Generic;\n\nstring hero = \"Ren\";\nvar character = new Character(hero, new List<ISkill> { new Fly(), new Heal() });\ncharacter.Act();\n\ninterface ISkill\n{\n    string Name { get; }\n}\n\nclass Fly : ISkill\n{\n    public string Name => \"летит\";\n}\n\nclass Heal : ISkill\n{\n    public string Name => \"лечит\";\n}\n\nclass Character(string name, List<ISkill> skills)\n{\n    public void Act() => Console.WriteLine($\"{name} {skills[0].Name}\");\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Ren летит\nRen лечит\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string hero = \"Ren\";",
+          "to": "string hero = \"Mira\";"
+        }
+      ],
+      "expectedStdout": "Mira летит\nMira лечит\n"
+    }
+  ],
+  "hints": [
+    "Чем персонаж владеет?",
+    "Списком способностей.",
+    "foreach по skills."
+  ],
+  "solution": "using System.Collections.Generic;\n\nstring hero = \"Ren\";\nvar character = new Character(hero, new List<ISkill> { new Fly(), new Heal() });\ncharacter.Act();\n\ninterface ISkill\n{\n    string Name { get; }\n}\n\nclass Fly : ISkill\n{\n    public string Name => \"летит\";\n}\n\nclass Heal : ISkill\n{\n    public string Name => \"лечит\";\n}\n\nclass Character(string name, List<ISkill> skills)\n{\n    public void Act()\n    {\n        foreach (var skill in skills)\n            Console.WriteLine($\"{name} {skill.Name}\");\n    }\n}\n",
+  "explanation": "Новое сочетание не требует нового класса.",
+  "difficulty": "medium",
+  "purpose": "Собрать поведение объекта из способностей."
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-012",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Повторный заказ в памяти",
+  "statement": "Сервис не должен сохранять один номер дважды. Добавь в контракт проверку `Contains`.",
+  "starterCode": "using System.Collections.Generic;\n\nstring repeat = \"A-1\";\nvar store = new MemoryStore();\nvar service = new OrderService(store);\nservice.Place(\"A-1\");\nservice.Place(repeat);\nConsole.WriteLine(store.Count);\n\ninterface IOrderStore\n{\n    bool Contains(string id);\n    void Save(string id);\n}\n\nclass MemoryStore : IOrderStore\n{\n    private readonly List<string> saved = new();\n    public int Count => saved.Count;\n    public bool Contains(string id) => saved.Contains(id);\n    public void Save(string id) => saved.Add(id);\n}\n\nclass OrderService(IOrderStore store)\n{\n    public void Place(string id) => store.Save(id);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string repeat = \"A-1\";",
+          "to": "string repeat = \"A-9\";"
+        }
+      ],
+      "expectedStdout": "2\n"
+    }
+  ],
+  "hints": [
+    "Что сервис должен узнать перед сохранением?",
+    "Есть ли уже такой номер.",
+    "if (!store.Contains(id)) store.Save(id);"
+  ],
+  "solution": "using System.Collections.Generic;\n\nstring repeat = \"A-1\";\nvar store = new MemoryStore();\nvar service = new OrderService(store);\nservice.Place(\"A-1\");\nservice.Place(repeat);\nConsole.WriteLine(store.Count);\n\ninterface IOrderStore\n{\n    bool Contains(string id);\n    void Save(string id);\n}\n\nclass MemoryStore : IOrderStore\n{\n    private readonly List<string> saved = new();\n    public int Count => saved.Count;\n    public bool Contains(string id) => saved.Contains(id);\n    public void Save(string id) => saved.Add(id);\n}\n\nclass OrderService(IOrderStore store)\n{\n    public void Place(string id)\n    {\n        if (!store.Contains(id))\n            store.Save(id);\n    }\n}\n",
+  "explanation": "Правило работает на любой реализации хранилища.",
+  "difficulty": "medium",
+  "purpose": "Передать сервису хранилище через интерфейс."
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-011",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Заказ без диска",
+  "statement": "Сделай так, чтобы `OrderService` получал хранилище через интерфейс и не создавал его сам.",
+  "starterCode": "using System.Collections.Generic;\n\nstring id = \"A-1\";\nvar store = new MemoryStore();\nnew OrderService().Place(id);\nConsole.WriteLine($\"сохранено: {string.Join(\",\", store.Saved)}\");\n\ninterface IOrderStore\n{\n    void Save(string id);\n}\n\nclass MemoryStore : IOrderStore\n{\n    public List<string> Saved { get; } = new();\n    public void Save(string id) => Saved.Add(id);\n}\n\nclass OrderService\n{\n    private readonly MemoryStore store = new();\n    public void Place(string id) => store.Save(id);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "сохранено: A-1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string id = \"A-1\";",
+          "to": "string id = \"B-7\";"
+        }
+      ],
+      "expectedStdout": "сохранено: B-7\n"
+    }
+  ],
+  "hints": [
+    "Кто должен создавать хранилище?",
+    "Тот, кто собирает программу.",
+    "class OrderService(IOrderStore store)."
+  ],
+  "solution": "using System.Collections.Generic;\n\nstring id = \"A-1\";\nvar store = new MemoryStore();\nnew OrderService(store).Place(id);\nConsole.WriteLine($\"сохранено: {string.Join(\",\", store.Saved)}\");\n\ninterface IOrderStore\n{\n    void Save(string id);\n}\n\nclass MemoryStore : IOrderStore\n{\n    public List<string> Saved { get; } = new();\n    public void Save(string id) => Saved.Add(id);\n}\n\nclass OrderService(IOrderStore store)\n{\n    public void Place(string id) => store.Save(id);\n}\n",
+  "explanation": "Сервис зависит только от интерфейса.",
+  "difficulty": "medium",
+  "purpose": "Передать сервису хранилище через интерфейс."
+}

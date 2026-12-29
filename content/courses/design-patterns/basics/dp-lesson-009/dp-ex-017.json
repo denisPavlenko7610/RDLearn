@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-017",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Фабрика экспортёров",
+  "statement": "Реализуй `CreateExporter` в `CsvJob`, чтобы он выдавал CSV.",
+  "starterCode": "int total = 42;\nReportJob job = new CsvJob();\nConsole.WriteLine(job.Run(total));\n\ninterface IExporter\n{\n    string Export(int total);\n}\n\nclass CsvExporter : IExporter\n{\n    public string Export(int total) => $\"total;{total}\";\n}\n\nclass TextExporter : IExporter\n{\n    public string Export(int total) => $\"total={total}\";\n}\n\nabstract class ReportJob\n{\n    protected abstract IExporter CreateExporter();\n\n    public string Run(int value) => CreateExporter().Export(value);\n}\n\nclass CsvJob : ReportJob\n{\n    protected override IExporter CreateExporter() => new TextExporter();\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "total;42\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int total = 42;",
+          "to": "int total = 5;"
+        }
+      ],
+      "expectedStdout": "total;5\n"
+    }
+  ],
+  "hints": [
+    "Что должен вернуть метод?",
+    "Объект с общим контрактом.",
+    "new CsvExporter()"
+  ],
+  "solution": "int total = 42;\nReportJob job = new CsvJob();\nConsole.WriteLine(job.Run(total));\n\ninterface IExporter\n{\n    string Export(int total);\n}\n\nclass CsvExporter : IExporter\n{\n    public string Export(int total) => $\"total;{total}\";\n}\n\nclass TextExporter : IExporter\n{\n    public string Export(int total) => $\"total={total}\";\n}\n\nabstract class ReportJob\n{\n    protected abstract IExporter CreateExporter();\n\n    public string Run(int value) => CreateExporter().Export(value);\n}\n\nclass CsvJob : ReportJob\n{\n    protected override IExporter CreateExporter() => new CsvExporter();\n}\n",
+  "explanation": "Клиент не видит конкретного класса.",
+  "difficulty": "medium",
+  "purpose": "Вынести создание объекта в фабричный метод."
+}

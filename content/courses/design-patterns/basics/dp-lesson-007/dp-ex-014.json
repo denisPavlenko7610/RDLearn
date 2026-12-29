@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-014",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Смена оружия на ходу",
+  "statement": "Позволь заменить способность бойца: добавь свойство `Weapon` с set.",
+  "starterCode": "int hits = 2;\nvar fighter = new Fighter(new Sword());\nfor (int i = 0; i < hits; i++)\n    Console.WriteLine(fighter.Attack());\nConsole.WriteLine(fighter.Attack());\n\ninterface IWeapon\n{\n    string Strike();\n}\n\nclass Sword : IWeapon\n{\n    public string Strike() => \"удар мечом\";\n}\n\nclass Bow : IWeapon\n{\n    public string Strike() => \"выстрел\";\n}\n\nclass Fighter(IWeapon weapon)\n{\n    public string Attack() => weapon.Strike();\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "удар мечом\nудар мечом\nвыстрел\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int hits = 2;",
+          "to": "int hits = 3;"
+        }
+      ],
+      "expectedStdout": "удар мечом\nудар мечом\nудар мечом\nвыстрел\n"
+    }
+  ],
+  "hints": [
+    "Что меняется, а что остаётся?",
+    "Оружие меняется, боец нет.",
+    "public IWeapon Weapon { get; set; }"
+  ],
+  "solution": "int hits = 2;\nvar fighter = new Fighter(new Sword());\nfor (int i = 0; i < hits; i++)\n    Console.WriteLine(fighter.Attack());\nfighter.Weapon = new Bow();\nConsole.WriteLine(fighter.Attack());\n\ninterface IWeapon\n{\n    string Strike();\n}\n\nclass Sword : IWeapon\n{\n    public string Strike() => \"удар мечом\";\n}\n\nclass Bow : IWeapon\n{\n    public string Strike() => \"выстрел\";\n}\n\nclass Fighter(IWeapon weapon)\n{\n    public IWeapon Weapon { get; set; } = weapon;\n    public string Attack() => Weapon.Strike();\n}\n",
+  "explanation": "Поведение заменяется без нового класса бойца.",
+  "difficulty": "medium",
+  "purpose": "Собрать поведение объекта из способностей."
+}

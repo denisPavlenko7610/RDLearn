@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-016",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Отмена перевода",
+  "statement": "Перевод не должен менять получателя, если у отправителя не хватает средств.",
+  "starterCode": "int amount = 70;\nvar from = new Wallet(50);\nvar to = new Wallet(10);\nbool done = Transfer(from, to, amount);\nConsole.WriteLine($\"{done} {from.Balance} {to.Balance}\");\n\nstatic bool Transfer(Wallet source, Wallet target, int sum)\n{\n    target.Add(sum);\n    return source.TryTake(sum);\n}\n\nclass Wallet(int start)\n{\n    public int Balance { get; private set; } = start;\n\n    public bool TryTake(int value)\n    {\n        if (value <= 0 || value > Balance)\n            return false;\n        Balance -= value;\n        return true;\n    }\n\n    public void Add(int value) => Balance += value;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "False 50 10\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int amount = 70;",
+          "to": "int amount = 20;"
+        }
+      ],
+      "expectedStdout": "True 30 30\n"
+    }
+  ],
+  "hints": [
+    "В каком порядке действовать?",
+    "Сначала списать, при отказе не добавлять.",
+    "if (!source.TryTake(sum)) return false;"
+  ],
+  "solution": "int amount = 70;\nvar from = new Wallet(50);\nvar to = new Wallet(10);\nbool done = Transfer(from, to, amount);\nConsole.WriteLine($\"{done} {from.Balance} {to.Balance}\");\n\nstatic bool Transfer(Wallet source, Wallet target, int sum)\n{\n    if (!source.TryTake(sum))\n        return false;\n    target.Add(sum);\n    return true;\n}\n\nclass Wallet(int start)\n{\n    public int Balance { get; private set; } = start;\n\n    public bool TryTake(int value)\n    {\n        if (value <= 0 || value > Balance)\n            return false;\n        Balance -= value;\n        return true;\n    }\n\n    public void Add(int value) => Balance += value;\n}\n",
+  "explanation": "Оба кошелька согласованы после любой попытки.",
+  "difficulty": "medium",
+  "purpose": "Защитить инвариант объекта проверками."
+}

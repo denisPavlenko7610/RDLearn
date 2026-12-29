@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-015",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Баланс под защитой",
+  "statement": "Запрети списание больше остатка: метод должен бросить `InvalidOperationException`.",
+  "starterCode": "int amount = 80;\nvar account = new Account(50);\ntry\n{\n    account.Withdraw(amount);\n    Console.WriteLine($\"списано, остаток {account.Balance}\");\n}\ncatch (InvalidOperationException)\n{\n    Console.WriteLine($\"отказ, остаток {account.Balance}\");\n}\n\nclass Account(int start)\n{\n    public int Balance { get; private set; } = start;\n\n    public void Withdraw(int value) => Balance -= value;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "отказ, остаток 50\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int amount = 80;",
+          "to": "int amount = 30;"
+        }
+      ],
+      "expectedStdout": "списано, остаток 20\n"
+    }
+  ],
+  "hints": [
+    "Что проверить до изменения?",
+    "Хватает ли средств.",
+    "if (value > Balance) throw new InvalidOperationException();"
+  ],
+  "solution": "int amount = 80;\nvar account = new Account(50);\ntry\n{\n    account.Withdraw(amount);\n    Console.WriteLine($\"списано, остаток {account.Balance}\");\n}\ncatch (InvalidOperationException)\n{\n    Console.WriteLine($\"отказ, остаток {account.Balance}\");\n}\n\nclass Account(int start)\n{\n    public int Balance { get; private set; } = start;\n\n    public void Withdraw(int value)\n    {\n        if (value > Balance)\n            throw new InvalidOperationException();\n        Balance -= value;\n    }\n}\n",
+  "explanation": "Баланс не уходит в минус.",
+  "difficulty": "medium",
+  "purpose": "Защитить инвариант объекта проверками."
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-018",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "JSON без правок клиента",
+  "statement": "Добавь `JsonJob` с JSON-экспортёром. Цикл клиента менять не надо.",
+  "starterCode": "int total = 7;\nReportJob[] jobs = { new TextJob() };\nforeach (var job in jobs)\n    Console.WriteLine(job.Run(total));\n\ninterface IExporter\n{\n    string Export(int total);\n}\n\nclass TextExporter : IExporter\n{\n    public string Export(int total) => $\"total={total}\";\n}\n\nabstract class ReportJob\n{\n    protected abstract IExporter CreateExporter();\n\n    public string Run(int value) => CreateExporter().Export(value);\n}\n\nclass TextJob : ReportJob\n{\n    protected override IExporter CreateExporter() => new TextExporter();\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "total=7\n{\"total\":7}\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int total = 7;",
+          "to": "int total = 12;"
+        }
+      ],
+      "expectedStdout": "total=12\n{\"total\":12}\n"
+    }
+  ],
+  "hints": [
+    "Сколько классов нужно добавить?",
+    "Экспортёр и работа для него.",
+    "JsonJob переопределяет CreateExporter."
+  ],
+  "solution": "int total = 7;\nReportJob[] jobs = { new TextJob(), new JsonJob() };\nforeach (var job in jobs)\n    Console.WriteLine(job.Run(total));\n\ninterface IExporter\n{\n    string Export(int total);\n}\n\nclass TextExporter : IExporter\n{\n    public string Export(int total) => $\"total={total}\";\n}\n\nclass JsonExporter : IExporter\n{\n    public string Export(int total) => \"{\\\"total\\\":\" + total + \"}\";\n}\n\nabstract class ReportJob\n{\n    protected abstract IExporter CreateExporter();\n\n    public string Run(int value) => CreateExporter().Export(value);\n}\n\nclass TextJob : ReportJob\n{\n    protected override IExporter CreateExporter() => new TextExporter();\n}\n\nclass JsonJob : ReportJob\n{\n    protected override IExporter CreateExporter() => new JsonExporter();\n}\n",
+  "explanation": "Новый формат появился без изменения цикла.",
+  "difficulty": "medium",
+  "purpose": "Вынести создание объекта в фабричный метод."
+}
