@@ -37,6 +37,7 @@ async function show(kind: LivePageKind, source: string) {
         // Only the framework of the lesson is downloaded.
         if (kind === 'react') (await import('./react-page.ts')).showReact(source, fail);
         else if (kind === 'vue') (await import('./vue-page.ts')).showVue(source, fail);
+        else if (kind === 'angular') await (await import('./angular-page.ts')).showAngular(source, fail);
         else await showHtml(source);
     } catch (error) {
         fail(error);

@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "ng-ex-015",
+  "locale": "ru",
+  "revision": 1,
+  "language": "angular",
+  "kind": "WebPage",
+  "title": "Общий счётчик",
+  "purpose": "Два компонента, одно число.",
+  "statement": "У `Left` и `Right` свои счётчики. Возьми в обоих сервис `Counter`.",
+  "starterCode": "import {Component, inject, Service, signal} from '@angular/core';\n\n@Service()\nexport class Counter {\n    readonly value = signal(0);\n}\n\n@Component({selector: 'app-left', template: `<button (click)=\"counter.value.set(counter.value() + 1)\">+1</button>`})\nexport class Left {\n    readonly counter = new Counter();\n}\n\n@Component({selector: 'app-right', template: `<p>{{ counter.value() }}</p>`})\nexport class Right {\n    readonly counter = new Counter();\n}\n\n@Component({selector: 'app-root', imports: [Left, Right], template: `<app-left /><app-right />`})\nexport class App {}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Справа видно нажатия слева",
+      "select": "app-right p",
+      "text": "2",
+      "steps": [
+        "click app-left button",
+        "click app-left button"
+      ]
+    }
+  ],
+  "hints": [
+    "Как получить общий экземпляр?",
+    "`readonly counter = inject(Counter);`"
+  ],
+  "solution": "import {Component, inject, Service, signal} from '@angular/core';\n\n@Service()\nexport class Counter {\n    readonly value = signal(0);\n}\n\n@Component({selector: 'app-left', template: `<button (click)=\"counter.value.set(counter.value() + 1)\">+1</button>`})\nexport class Left {\n    readonly counter = inject(Counter);\n}\n\n@Component({selector: 'app-right', template: `<p>{{ counter.value() }}</p>`})\nexport class Right {\n    readonly counter = inject(Counter);\n}\n\n@Component({selector: 'app-root', imports: [Left, Right], template: `<app-left /><app-right />`})\nexport class App {}\n",
+  "explanation": "Нажали слева, а справа уже знают.",
+  "difficulty": "easy"
+}

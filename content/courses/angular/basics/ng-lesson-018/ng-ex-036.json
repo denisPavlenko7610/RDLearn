@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "ng-ex-036",
+  "locale": "ru",
+  "revision": 1,
+  "language": "angular",
+  "kind": "WebPage",
+  "title": "Найди ошибку по проверке",
+  "purpose": "Упавшая проверка подсказывает, где искать.",
+  "statement": "Проверка говорит: «после двух посылок и одной выдачи ждали 1, получили 2». Почини сервис `Stock`, компонент не меняй.",
+  "starterCode": "import {Component, inject, Service, signal} from '@angular/core';\n\n@Service()\nexport class Stock {\n    readonly count = signal(0);\n\n    take() {\n        this.count.update(n => n + 1);\n    }\n\n    give() {\n        this.count.update(n => Math.max(n, n - 1));\n    }\n}\n\n@Component({\n    selector: 'app-root',\n    template: `\n        <p>{{ stock.count() }}</p>\n        <button class=\"take\" (click)=\"stock.take()\">Принять</button>\n        <button class=\"give\" (click)=\"stock.give()\">Выдать</button>\n    `,\n})\nexport class App {\n    readonly stock = inject(Stock);\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Две пришли, одну выдали",
+      "select": "p",
+      "text": "1",
+      "steps": [
+        "click .take",
+        "click .take",
+        "click .give"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Пустой склад не уходит в минус",
+      "select": "p",
+      "text": "0",
+      "steps": [
+        "click .give"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "После пустой выдачи счёт верный",
+      "select": "p",
+      "text": "1",
+      "steps": [
+        "click .give",
+        "click .take"
+      ]
+    }
+  ],
+  "hints": [
+    "Какой метод должен уменьшать число?",
+    "`give()`.",
+    "this.count.update(n => Math.max(0, n - 1));"
+  ],
+  "solution": "import {Component, inject, Service, signal} from '@angular/core';\n\n@Service()\nexport class Stock {\n    readonly count = signal(0);\n\n    take() {\n        this.count.update(n => n + 1);\n    }\n\n    give() {\n        this.count.update(n => Math.max(0, n - 1));\n    }\n}\n\n@Component({\n    selector: 'app-root',\n    template: `\n        <p>{{ stock.count() }}</p>\n        <button class=\"take\" (click)=\"stock.take()\">Принять</button>\n        <button class=\"give\" (click)=\"stock.give()\">Выдать</button>\n    `,\n})\nexport class App {\n    readonly stock = inject(Stock);\n}\n",
+  "explanation": "Описание проверки указало прямо на метод, гадать не пришлось.",
+  "difficulty": "medium"
+}

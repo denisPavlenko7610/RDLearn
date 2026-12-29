@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "id": "ng-ex-902",
+  "locale": "ru",
+  "revision": 1,
+  "language": "angular",
+  "kind": "WebPage",
+  "title": "Уровень воды",
+  "purpose": "Полоска понятна раньше, чем прочитано число.",
+  "request": {
+    "programId": "water-level",
+    "speaker": "delta",
+    "mood": "neutral",
+    "text": "Уровень воды сообщают словом «нормально». Вчера «нормально» было по колено. Нужна полоска.",
+    "after": {
+      "mood": "happy",
+      "text": "Полоска покраснела вовремя. Колени сухие."
+    },
+    "again": {
+      "mood": "proud",
+      "text": "Уровень в норме, и это видно, а не слышно."
+    }
+  },
+  "statement": "Высота `.water` это `level()` процентов. При уровне выше 80 у неё есть класс `danger`.",
+  "starterCode": "import {Component, signal} from '@angular/core';\n\n@Component({\n    selector: 'app-root',\n    template: `\n        <div class=\"tank\"><div class=\"water\"></div></div>\n        <button (click)=\"level.set(90)\">Дождь</button>\n    `,\n    styles: `\n        .tank { display: flex; align-items: flex-end; width: 80px; height: 120px; border: 2px solid gray; }\n        .water { width: 100%; background: deepskyblue; }\n        .danger { background: crimson; }\n    `,\n})\nexport class App {\n    readonly level = signal(50);\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Половина бака",
+      "select": ".water",
+      "attributes": {
+        "style": "height: 50%;"
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Опасный уровень",
+      "select": ".water.danger",
+      "attributes": {
+        "style": "height: 90%;"
+      },
+      "steps": [
+        "click button"
+      ]
+    }
+  ],
+  "hints": [
+    "Как задать стиль с единицей?",
+    "`[style.height.%]=\"level()\"`.",
+    "И рядом [class.danger]=\"level() > 80\"."
+  ],
+  "solution": "import {Component, signal} from '@angular/core';\n\n@Component({\n    selector: 'app-root',\n    template: `\n        <div class=\"tank\"><div class=\"water\" [style.height.%]=\"level()\" [class.danger]=\"level() > 80\"></div></div>\n        <button (click)=\"level.set(90)\">Дождь</button>\n    `,\n    styles: `\n        .tank { display: flex; align-items: flex-end; width: 80px; height: 120px; border: 2px solid gray; }\n        .water { width: 100%; background: deepskyblue; }\n        .danger { background: crimson; }\n    `,\n})\nexport class App {\n    readonly level = signal(50);\n}\n",
+  "explanation": "Одно число управляет и размером, и цветом.",
+  "difficulty": "medium"
+}

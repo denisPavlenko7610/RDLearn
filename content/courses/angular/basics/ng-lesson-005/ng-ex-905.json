@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "id": "ng-ex-905",
+  "locale": "ru",
+  "revision": 1,
+  "language": "angular",
+  "kind": "WebPage",
+  "title": "Список ремонта",
+  "purpose": "Готовое убирают, не задев соседей.",
+  "request": {
+    "programId": "fix-list",
+    "speaker": "ren",
+    "mood": "neutral",
+    "text": "Вычеркнул насос, а исчез вентилятор. Вентилятор ещё сломан, насос уже нет. Список запутал и меня, и их.",
+    "after": {
+      "mood": "happy",
+      "text": "Насос ушёл из списка, вентилятор ждёт. Справедливо."
+    },
+    "again": {
+      "mood": "proud",
+      "text": "Список пуст. Стою и не знаю, куда деть отвёртку."
+    }
+  },
+  "statement": "`done(id)` убирает из `jobs` работу с этим `id`. Старый массив менять нельзя.",
+  "starterCode": "import {Component, signal} from '@angular/core';\n\n@Component({\n    selector: 'app-root',\n    template: `\n        <ul>\n            @for (job of jobs(); track job.id) {\n                <li><span>{{ job.name }}</span> <button (click)=\"done(job.id)\">Готово</button></li>\n            }\n        </ul>\n    `,\n})\nexport class App {\n    readonly jobs = signal([{id: 4, name: 'Насос'}, {id: 9, name: 'Вентилятор'}]);\n\n    done(id: number) {\n        this.jobs.update(list => list.slice(0, -1));\n    }\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Осталась одна работа",
+      "select": "li",
+      "count": 1,
+      "steps": [
+        "click li:first-child button"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Это вентилятор",
+      "select": "li span",
+      "text": "Вентилятор",
+      "steps": [
+        "click li:first-child button"
+      ]
+    }
+  ],
+  "hints": [
+    "Какой метод вернёт список без одного?",
+    "`filter`.",
+    "this.jobs.update(list => list.filter(job => job.id !== id));"
+  ],
+  "solution": "import {Component, signal} from '@angular/core';\n\n@Component({\n    selector: 'app-root',\n    template: `\n        <ul>\n            @for (job of jobs(); track job.id) {\n                <li><span>{{ job.name }}</span> <button (click)=\"done(job.id)\">Готово</button></li>\n            }\n        </ul>\n    `,\n})\nexport class App {\n    readonly jobs = signal([{id: 4, name: 'Насос'}, {id: 9, name: 'Вентилятор'}]);\n\n    done(id: number) {\n        this.jobs.update(list => list.filter(job => job.id !== id));\n    }\n}\n",
+  "explanation": "Условие говорит «оставить всех, кроме», и соседи в безопасности.",
+  "difficulty": "medium"
+}

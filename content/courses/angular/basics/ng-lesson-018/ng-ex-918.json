@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "ng-ex-918",
+  "locale": "ru",
+  "revision": 1,
+  "language": "angular",
+  "kind": "WebPage",
+  "title": "Честный жребий",
+  "purpose": "Случайность, которую можно подменить, перестаёт мешать проверкам.",
+  "request": {
+    "programId": "fair-lot",
+    "speaker": "dasha",
+    "mood": "neutral",
+    "text": "Дежурного выбирает жребий, и он третий раз подряд выбрал меня. Проверьте жребий. И меня, на всякий случай.",
+    "after": {
+      "mood": "happy",
+      "text": "Жребий честный. Просто я везучая не туда."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Подменили случай, выпал Рен. Рен требует пересчёта."
+    }
+  },
+  "statement": "Токен `RANDOM` по умолчанию это `Math.random`. Возьми его в `Lot` вместо прямого вызова: в `appConfig` он подменён и всегда отвечает `0.5`.",
+  "starterCode": "import {ApplicationConfig, Component, inject, InjectionToken, Service, signal} from '@angular/core';\n\nexport const RANDOM = new InjectionToken<() => number>('случайное число', {factory: () => Math.random});\n\n@Service()\nexport class Lot {\n    pick(names: string[]): string {\n        const random = Math.random();\n        return random === 0.5 ? names[1] : `кто-то из ${names.length}`;\n    }\n}\n\n@Component({selector: 'app-root', template: `<button (click)=\"draw()\">Тянуть</button><p>{{ text() }}</p>`})\nexport class App {\n    readonly #lot = inject(Lot);\n    readonly text = signal('');\n\n    draw() {\n        this.text.set(`Дежурит ${this.#lot.pick(['Даша', 'Рен', 'Кай'])}`);\n    }\n}\n\nexport const appConfig: ApplicationConfig = {\n    providers: [{provide: RANDOM, useValue: () => 0.5}],\n};\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Середина списка",
+      "select": "p",
+      "text": "Дежурит Рен",
+      "steps": [
+        "click button"
+      ]
+    }
+  ],
+  "hints": [
+    "Что получит `inject(RANDOM)`?",
+    "Функцию, её и вызывают: `this.#random()`.",
+    "readonly #random = inject(RANDOM);"
+  ],
+  "solution": "import {ApplicationConfig, Component, inject, InjectionToken, Service, signal} from '@angular/core';\n\nexport const RANDOM = new InjectionToken<() => number>('случайное число', {factory: () => Math.random});\n\n@Service()\nexport class Lot {\n    readonly #random = inject(RANDOM);\n\n    pick(names: string[]): string {\n        return names[Math.floor(this.#random() * names.length)];\n    }\n}\n\n@Component({selector: 'app-root', template: `<button (click)=\"draw()\">Тянуть</button><p>{{ text() }}</p>`})\nexport class App {\n    readonly #lot = inject(Lot);\n    readonly text = signal('');\n\n    draw() {\n        this.text.set(`Дежурит ${this.#lot.pick(['Даша', 'Рен', 'Кай'])}`);\n    }\n}\n\nexport const appConfig: ApplicationConfig = {\n    providers: [{provide: RANDOM, useValue: () => 0.5}],\n};\n",
+  "explanation": "В приложении случай настоящий, а в проверке предсказуемый.",
+  "difficulty": "hard"
+}

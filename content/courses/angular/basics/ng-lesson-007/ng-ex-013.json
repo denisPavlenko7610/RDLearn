@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "ng-ex-013",
+  "locale": "ru",
+  "revision": 1,
+  "language": "angular",
+  "kind": "WebPage",
+  "title": "Тема запомнится",
+  "purpose": "Настройку сохраняет эффект, а не память человека.",
+  "statement": "При каждой перемене `theme` сохрани её в `localStorage` под ключом `theme`.",
+  "starterCode": "import {Component, effect, signal} from '@angular/core';\n\n@Component({\n    selector: 'app-root',\n    template: `\n        <button class=\"night\" (click)=\"theme.set('ночь')\">Ночь</button>\n        <button class=\"read\" (click)=\"read()\">Что в хранилище?</button>\n        <p>{{ saved() }}</p>\n    `,\n})\nexport class App {\n    readonly theme = signal('день');\n    readonly saved = signal('');\n\n    constructor() {\n\n    }\n\n    read() {\n        this.saved.set(localStorage.getItem('theme') ?? 'пусто');\n    }\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "В хранилище новая тема",
+      "select": "p",
+      "text": "ночь",
+      "steps": [
+        "click .night",
+        "click .read"
+      ]
+    }
+  ],
+  "hints": [
+    "Где создают эффект?",
+    "В конструкторе: `effect(() => { … })`.",
+    "localStorage.setItem('theme', this.theme());"
+  ],
+  "solution": "import {Component, effect, signal} from '@angular/core';\n\n@Component({\n    selector: 'app-root',\n    template: `\n        <button class=\"night\" (click)=\"theme.set('ночь')\">Ночь</button>\n        <button class=\"read\" (click)=\"read()\">Что в хранилище?</button>\n        <p>{{ saved() }}</p>\n    `,\n})\nexport class App {\n    readonly theme = signal('день');\n    readonly saved = signal('');\n\n    constructor() {\n        effect(() => localStorage.setItem('theme', this.theme()));\n    }\n\n    read() {\n        this.saved.set(localStorage.getItem('theme') ?? 'пусто');\n    }\n}\n",
+  "explanation": "Эффект прочитал сигнал, поэтому узнаёт о каждой перемене.",
+  "difficulty": "easy"
+}

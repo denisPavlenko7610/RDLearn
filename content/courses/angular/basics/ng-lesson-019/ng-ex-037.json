@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "ng-ex-037",
+  "locale": "ru",
+  "revision": 1,
+  "language": "angular",
+  "kind": "WebPage",
+  "title": "Счётчик оставшихся",
+  "purpose": "Число в заголовке не хранят, иначе оно однажды соврёт.",
+  "statement": "В `Board` сделай `left`: сколько заявок не готово.",
+  "starterCode": "import {Component, computed, inject, Service, signal} from '@angular/core';\n\n@Service()\nexport class Board {\n    readonly repairs = signal([\n        {id: 1, text: 'Насос', done: false},\n        {id: 2, text: 'Лампа', done: false},\n        {id: 3, text: 'Дверь', done: true},\n    ]);\n    readonly left = computed(() => this.repairs().length);\n\n    fix(id: number) {\n        this.repairs.update(list => list.map(item => (item.id === id ? {...item, done: true} : item)));\n    }\n}\n\n@Component({\n    selector: 'app-root',\n    template: `\n        <h3>Осталось: {{ board.left() }}</h3>\n        <ul>\n            @for (repair of board.repairs(); track repair.id) {\n                <li>{{ repair.text }} <button (click)=\"board.fix(repair.id)\">Готово</button></li>\n            }\n        </ul>\n    `,\n})\nexport class App {\n    readonly board = inject(Board);\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Осталось две",
+      "select": "h3",
+      "text": "Осталось: 2"
+    },
+    {
+      "id": "goal-2",
+      "title": "Одну починили",
+      "select": "h3",
+      "text": "Осталось: 1",
+      "steps": [
+        "click li:first-child button"
+      ]
+    }
+  ],
+  "hints": [
+    "Из чего получается число?",
+    "Из `repairs`, где `done` ложно.",
+    "readonly left = computed(() => this.repairs().filter(repair => !repair.done).length);"
+  ],
+  "solution": "import {Component, computed, inject, Service, signal} from '@angular/core';\n\n@Service()\nexport class Board {\n    readonly repairs = signal([\n        {id: 1, text: 'Насос', done: false},\n        {id: 2, text: 'Лампа', done: false},\n        {id: 3, text: 'Дверь', done: true},\n    ]);\n    readonly left = computed(() => this.repairs().filter(repair => !repair.done).length);\n\n    fix(id: number) {\n        this.repairs.update(list => list.map(item => (item.id === id ? {...item, done: true} : item)));\n    }\n}\n\n@Component({\n    selector: 'app-root',\n    template: `\n        <h3>Осталось: {{ board.left() }}</h3>\n        <ul>\n            @for (repair of board.repairs(); track repair.id) {\n                <li>{{ repair.text }} <button (click)=\"board.fix(repair.id)\">Готово</button></li>\n            }\n        </ul>\n    `,\n})\nexport class App {\n    readonly board = inject(Board);\n}\n",
+  "explanation": "Отметили заявку, а число уменьшилось без единой строки про него.",
+  "difficulty": "medium"
+}

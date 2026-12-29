@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "ng-ex-014",
+  "locale": "ru",
+  "revision": 1,
+  "language": "angular",
+  "kind": "WebPage",
+  "title": "Сразу к поиску",
+  "purpose": "Поиск открыли, чтобы печатать, а не целиться.",
+  "statement": "Поставь курсор в поле, как только страница нарисована.",
+  "starterCode": "import {afterNextRender, Component, ElementRef, viewChild} from '@angular/core';\n\n@Component({\n    selector: 'app-root',\n    template: `\n        <button>Меню</button>\n        <input #search>\n    `,\n})\nexport class App {\n    readonly search = viewChild.required<ElementRef<HTMLInputElement>>('search');\n\n    constructor() {\n\n    }\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Курсор в поле",
+      "select": "input[data-focused]",
+      "count": 1,
+      "steps": [
+        "wait 50"
+      ]
+    }
+  ],
+  "hints": [
+    "Когда поле уже существует?",
+    "Внутри `afterNextRender`.",
+    "afterNextRender(() => this.search().nativeElement.focus());"
+  ],
+  "solution": "import {afterNextRender, Component, ElementRef, viewChild} from '@angular/core';\n\n@Component({\n    selector: 'app-root',\n    template: `\n        <button>Меню</button>\n        <input #search>\n    `,\n})\nexport class App {\n    readonly search = viewChild.required<ElementRef<HTMLInputElement>>('search');\n\n    constructor() {\n        afterNextRender(() => this.search().nativeElement.focus());\n    }\n}\n",
+  "explanation": "В самом конструкторе искать поле рано, `viewChild.required` бросил бы ошибку.",
+  "difficulty": "medium"
+}

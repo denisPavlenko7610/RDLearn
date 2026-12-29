@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "ng-ex-031",
+  "locale": "ru",
+  "revision": 1,
+  "language": "angular",
+  "kind": "WebPage",
+  "title": "Две комнаты",
+  "purpose": "Новая страница это одна строка в списке маршрутов.",
+  "statement": "Добавь маршрут `kitchen` для компонента `Kitchen` и место, куда встанет страница.",
+  "starterCode": "import {ApplicationConfig, Component} from '@angular/core';\nimport {provideRouter, RouterLink, RouterOutlet} from '@angular/router';\n\n@Component({selector: 'app-hall', template: `<p>Зал</p>`})\nexport class Hall {}\n\n@Component({selector: 'app-kitchen', template: `<p>Кухня</p>`})\nexport class Kitchen {}\n\n@Component({\n    selector: 'app-root',\n    imports: [RouterLink, RouterOutlet],\n    template: `<button routerLink=\"/kitchen\">На кухню</button>`,\n})\nexport class App {}\n\nexport const appConfig: ApplicationConfig = {\n    providers: [\n        provideRouter([\n            {path: '', component: Hall},\n        ]),\n    ],\n};\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Сначала зал",
+      "select": "p",
+      "text": "Зал",
+      "steps": [
+        "wait 50"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "По кнопке кухня",
+      "select": "p",
+      "text": "Кухня",
+      "steps": [
+        "click button",
+        "wait 50"
+      ]
+    }
+  ],
+  "hints": [
+    "Куда вставляется страница?",
+    "В `<router-outlet />`.",
+    "{path: 'kitchen', component: Kitchen}"
+  ],
+  "solution": "import {ApplicationConfig, Component} from '@angular/core';\nimport {provideRouter, RouterLink, RouterOutlet} from '@angular/router';\n\n@Component({selector: 'app-hall', template: `<p>Зал</p>`})\nexport class Hall {}\n\n@Component({selector: 'app-kitchen', template: `<p>Кухня</p>`})\nexport class Kitchen {}\n\n@Component({\n    selector: 'app-root',\n    imports: [RouterLink, RouterOutlet],\n    template: `<button routerLink=\"/kitchen\">На кухню</button><router-outlet />`,\n})\nexport class App {}\n\nexport const appConfig: ApplicationConfig = {\n    providers: [\n        provideRouter([\n            {path: '', component: Hall},\n            {path: 'kitchen', component: Kitchen},\n        ]),\n    ],\n};\n",
+  "explanation": "Кнопка меняет адрес, остальное сделал роутер.",
+  "difficulty": "easy"
+}

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "ng-ex-021",
+  "locale": "ru",
+  "revision": 1,
+  "language": "angular",
+  "kind": "WebPage",
+  "title": "Труба градусов",
+  "purpose": "Один вид для температуры на всех экранах.",
+  "statement": "Напиши трубу `degrees`: число `21` превращается в `+21 °C`, а `-3` в `-3 °C`. Ноль без знака.",
+  "starterCode": "import {Component, Pipe, PipeTransform} from '@angular/core';\n\n@Pipe({name: 'degrees'})\nexport class DegreesPipe implements PipeTransform {\n    transform(value: number): string {\n        return String(value);\n    }\n}\n\n@Component({\n    selector: 'app-root',\n    imports: [DegreesPipe],\n    template: `\n        <p>{{ 21 | degrees }}</p>\n        <p>{{ -3 | degrees }}</p>\n        <p>{{ 0 | degrees }}</p>\n    `,\n})\nexport class App {}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Тепло со знаком",
+      "select": "p:nth-of-type(1)",
+      "text": "+21 °C"
+    },
+    {
+      "id": "goal-2",
+      "title": "Мороз без лишнего плюса",
+      "select": "p:nth-of-type(2)",
+      "text": "-3 °C"
+    },
+    {
+      "id": "goal-3",
+      "title": "Ноль без знака",
+      "select": "p:nth-of-type(3)",
+      "text": "0 °C"
+    }
+  ],
+  "hints": [
+    "Что вернуть из `transform`?",
+    "Строку, где плюс есть только у положительных.",
+    "return `${value > 0 ? '+' : ''}${value} °C`;"
+  ],
+  "solution": "import {Component, Pipe, PipeTransform} from '@angular/core';\n\n@Pipe({name: 'degrees'})\nexport class DegreesPipe implements PipeTransform {\n    transform(value: number): string {\n        return `${value > 0 ? '+' : ''}${value} °C`;\n    }\n}\n\n@Component({\n    selector: 'app-root',\n    imports: [DegreesPipe],\n    template: `\n        <p>{{ 21 | degrees }}</p>\n        <p>{{ -3 | degrees }}</p>\n        <p>{{ 0 | degrees }}</p>\n    `,\n})\nexport class App {}\n",
+  "explanation": "Захотят фаренгейты, и править придётся одно место.",
+  "difficulty": "easy"
+}

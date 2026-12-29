@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "ng-ex-919",
+  "locale": "ru",
+  "revision": 1,
+  "language": "angular",
+  "kind": "WebPage",
+  "title": "Журнал починки",
+  "purpose": "Все части курса в одной маленькой странице.",
+  "request": {
+    "programId": "repair-journal",
+    "speaker": "ren",
+    "mood": "neutral",
+    "text": "Ладонь закончилась, поломки нет. Нужен журнал: записать, отметить, увидеть, сколько осталось. Мыть руки хочу без последствий.",
+    "after": {
+      "mood": "proud",
+      "text": "Помыл руки. Журнал на месте. Это и есть прогресс."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Осталось ноль. Перечитал три раза, чтобы поверить."
+    }
+  },
+  "statement": "Допиши сервис: `add(text)` добавляет заявку, `toggle(id)` меняет `done`, `left` считает оставшиеся. Пустой текст не добавляется.",
+  "starterCode": "import {Component, computed, inject, Service, signal} from '@angular/core';\n\n@Service()\nexport class Journal {\n    #next = 1;\n    readonly #items = signal<{id: number; text: string; done: boolean}[]>([]);\n    readonly items = this.#items.asReadonly();\n    readonly left = computed(() => 0);\n\n    add(text: string) {\n\n    }\n\n    toggle(id: number) {\n\n    }\n}\n\n@Component({\n    selector: 'app-root',\n    template: `\n        <h3>Осталось: {{ journal.left() }}</h3>\n        <input #text>\n        <button class=\"add\" (click)=\"journal.add(text.value); text.value = ''\">Записать</button>\n        <ul>\n            @for (item of journal.items(); track item.id) {\n                <li>{{ item.text }} <button (click)=\"journal.toggle(item.id)\">{{ item.done ? 'Вернуть' : 'Готово' }}</button></li>\n            }\n        </ul>\n    `,\n})\nexport class App {\n    readonly journal = inject(Journal);\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Записали две",
+      "select": "li",
+      "count": 2,
+      "steps": [
+        "type input = Насос",
+        "click .add",
+        "type input = Лампа",
+        "click .add"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Пустую не взяли",
+      "select": "li",
+      "count": 0,
+      "steps": [
+        "click .add"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Одну отметили, осталась одна",
+      "select": "h3",
+      "text": "Осталось: 1",
+      "steps": [
+        "type input = Насос",
+        "click .add",
+        "type input = Лампа",
+        "click .add",
+        "click li:first-child button"
+      ]
+    }
+  ],
+  "hints": [
+    "Каждый раз нужен новый список: `update` с копией.",
+    "Пустой текст отсекают первой строкой: `if (!text.trim()) return;`.",
+    "toggle: list.map(item => (item.id === id ? {...item, done: !item.done} : item))"
+  ],
+  "solution": "import {Component, computed, inject, Service, signal} from '@angular/core';\n\n@Service()\nexport class Journal {\n    #next = 1;\n    readonly #items = signal<{id: number; text: string; done: boolean}[]>([]);\n    readonly items = this.#items.asReadonly();\n    readonly left = computed(() => this.#items().filter(item => !item.done).length);\n\n    add(text: string) {\n        if (!text.trim()) return;\n        this.#items.update(list => [...list, {id: this.#next++, text, done: false}]);\n    }\n\n    toggle(id: number) {\n        this.#items.update(list => list.map(item => (item.id === id ? {...item, done: !item.done} : item)));\n    }\n}\n\n@Component({\n    selector: 'app-root',\n    template: `\n        <h3>Осталось: {{ journal.left() }}</h3>\n        <input #text>\n        <button class=\"add\" (click)=\"journal.add(text.value); text.value = ''\">Записать</button>\n        <ul>\n            @for (item of journal.items(); track item.id) {\n                <li>{{ item.text }} <button (click)=\"journal.toggle(item.id)\">{{ item.done ? 'Вернуть' : 'Готово' }}</button></li>\n            }\n        </ul>\n    `,\n})\nexport class App {\n    readonly journal = inject(Journal);\n}\n",
+  "explanation": "Компонент остался коротким: он только показывает и сообщает.",
+  "difficulty": "hard"
+}

@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "ng-ex-034",
+  "locale": "ru",
+  "revision": 1,
+  "language": "angular",
+  "kind": "WebPage",
+  "title": "Одна сортировка",
+  "purpose": "Работа, которую повторяют зря, заметна на больших списках.",
+  "statement": "`sorted()` пересчитывают при каждом нажатии. Преврати её в `computed`, чтобы считать один раз.",
+  "starterCode": "import {Component, signal} from '@angular/core';\n\nlet sorts = 0;\n\n@Component({\n    selector: 'app-root',\n    template: `\n        <button class=\"plus\" (click)=\"clicks.set(clicks() + 1)\">{{ clicks() }}</button>\n        <p>{{ sorted().join(', ') }}</p>\n        <button class=\"check\" (click)=\"check()\">Сколько раз сортировали?</button>\n        <b class=\"sorts\">{{ seen() }}</b>\n    `,\n})\nexport class App {\n    readonly clicks = signal(0);\n    readonly seen = signal(0);\n    readonly names = signal(['Рен', 'Ада', 'Кай']);\n\n    sorted() {\n        sorts++;\n        return [...this.names()].sort();\n    }\n\n    check() {\n        this.seen.set(sorts);\n    }\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Сортировали один раз",
+      "select": ".sorts",
+      "text": "1",
+      "steps": [
+        "click .plus",
+        "click .plus",
+        "click .check"
+      ]
+    }
+  ],
+  "hints": [
+    "Что изменилось в данных после нажатия?",
+    "Ничего, `names` те же.",
+    "readonly sorted = computed(() => { sorts++; return [...this.names()].sort(); });"
+  ],
+  "solution": "import {Component, computed, signal} from '@angular/core';\n\nlet sorts = 0;\n\n@Component({\n    selector: 'app-root',\n    template: `\n        <button class=\"plus\" (click)=\"clicks.set(clicks() + 1)\">{{ clicks() }}</button>\n        <p>{{ sorted().join(', ') }}</p>\n        <button class=\"check\" (click)=\"check()\">Сколько раз сортировали?</button>\n        <b class=\"sorts\">{{ seen() }}</b>\n    `,\n})\nexport class App {\n    readonly clicks = signal(0);\n    readonly seen = signal(0);\n    readonly names = signal(['Рен', 'Ада', 'Кай']);\n\n    readonly sorted = computed(() => {\n        sorts++;\n        return [...this.names()].sort();\n    });\n\n    check() {\n        this.seen.set(sorts);\n    }\n}\n",
+  "explanation": "Кнопка меняет только своё число, список она больше не трогает.",
+  "difficulty": "medium"
+}

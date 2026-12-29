@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "ng-ex-007",
+  "locale": "ru",
+  "revision": 1,
+  "language": "angular",
+  "kind": "WebPage",
+  "title": "Значок сотрудника",
+  "purpose": "Один компонент, много значков.",
+  "statement": "`Badge` должен принимать обязательный `name` и показывать его в `h3`. В `App` поставь значки для `Кай` и `Мира`.",
+  "starterCode": "import {Component, input} from '@angular/core';\n\n@Component({\n    selector: 'app-badge',\n    template: `<h3>?</h3>`,\n})\nexport class Badge {\n}\n\n@Component({\n    selector: 'app-root',\n    imports: [Badge],\n    template: `\n        <app-badge />\n    `,\n})\nexport class App {}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Два значка",
+      "select": "h3",
+      "count": 2
+    },
+    {
+      "id": "goal-2",
+      "title": "Первый для Кая",
+      "select": "h3",
+      "text": "Кай"
+    },
+    {
+      "id": "goal-3",
+      "title": "Второй для Миры",
+      "select": "app-badge:last-of-type h3",
+      "text": "Мира"
+    }
+  ],
+  "hints": [
+    "Как объявить обязательный вход?",
+    "`readonly name = input.required<string>();`",
+    "<app-badge name=\"Мира\" />"
+  ],
+  "solution": "import {Component, input} from '@angular/core';\n\n@Component({\n    selector: 'app-badge',\n    template: `<h3>{{ name() }}</h3>`,\n})\nexport class Badge {\n    readonly name = input.required<string>();\n}\n\n@Component({\n    selector: 'app-root',\n    imports: [Badge],\n    template: `\n        <app-badge name=\"Кай\" />\n        <app-badge name=\"Мира\" />\n    `,\n})\nexport class App {}\n",
+  "explanation": "Для обычного текста скобки не нужны, он и так строка.",
+  "difficulty": "easy"
+}

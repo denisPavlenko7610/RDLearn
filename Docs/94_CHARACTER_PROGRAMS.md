@@ -747,3 +747,27 @@
 | Рен | breakdown-report | ts-ex-914 |
 | Лада | old-radio | ts-ex-915 |
 | Вера | reading-hall | ts-ex-916 |
+
+### Angular
+
+| Герой | Идентификатор программы | Задание |
+|---|---|---|
+| Сэм | desk-bell | ng-ex-901 |
+| Дельта | water-level | ng-ex-902 |
+| Даша | door-sign | ng-ex-903 |
+| Тимур | request-plate | ng-ex-904 |
+| Рен | fix-list | ng-ex-905 |
+| Иона | catalog-search | ng-ex-906 |
+| Вера | quiet-room | ng-ex-907 |
+| Рен | nut-storage | ng-ex-908 |
+| Марк | drill-alarm | ng-ex-909 |
+| Сэм | pie-box | ng-ex-910 |
+| Кай | shy-button | ng-ex-911 |
+| Кай | flight-form | ng-ex-912 |
+| Иона | archive-mail | ng-ex-913 |
+| Рен | part-order | ng-ex-914 |
+| Сэм | impatient-order | ng-ex-915 |
+| Арсен | pass-check | ng-ex-916 |
+| Рен | light-lift | ng-ex-917 |
+| Даша | fair-lot | ng-ex-918 |
+| Рен | repair-journal | ng-ex-919 |

@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "ng-ex-003",
+  "locale": "ru",
+  "revision": 1,
+  "language": "angular",
+  "kind": "WebPage",
+  "title": "Замок на кнопке",
+  "purpose": "Недоступное действие должно быть недоступно и на вид.",
+  "statement": "Кнопка `Открыть` выключена, пока `locked()` истинно.",
+  "starterCode": "import {Component, signal} from '@angular/core';\n\n@Component({\n    selector: 'app-root',\n    template: `\n        <button class=\"key\" (click)=\"locked.set(!locked())\">Замок</button>\n        <button class=\"open\">Открыть</button>\n    `,\n})\nexport class App {\n    readonly locked = signal(true);\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Пока закрыто",
+      "select": ".open:disabled",
+      "count": 1
+    },
+    {
+      "id": "goal-2",
+      "title": "Замок снят",
+      "select": ".open:enabled",
+      "count": 1,
+      "steps": [
+        "click .key"
+      ]
+    }
+  ],
+  "hints": [
+    "Каким скобкам отдают данные?",
+    "Квадратным.",
+    "<button class=\"open\" [disabled]=\"locked()\">Открыть</button>"
+  ],
+  "solution": "import {Component, signal} from '@angular/core';\n\n@Component({\n    selector: 'app-root',\n    template: `\n        <button class=\"key\" (click)=\"locked.set(!locked())\">Замок</button>\n        <button class=\"open\" [disabled]=\"locked()\">Открыть</button>\n    `,\n})\nexport class App {\n    readonly locked = signal(true);\n}\n",
+  "explanation": "Без скобок слово `locked()` осталось бы текстом.",
+  "difficulty": "easy"
+}

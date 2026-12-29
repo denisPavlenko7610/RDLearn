@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "ng-ex-018",
+  "locale": "ru",
+  "revision": 1,
+  "language": "angular",
+  "kind": "WebPage",
+  "title": "Настройка по токену",
+  "purpose": "Значение меняют в одном месте, а не ищут по всему коду.",
+  "statement": "Токен `LIMIT` по умолчанию равен 3. Передай приложению значение 5 через `appConfig`, а в `App` возьми его через `inject`.",
+  "starterCode": "import {ApplicationConfig, Component, inject, InjectionToken} from '@angular/core';\n\nconst LIMIT = new InjectionToken<number>('предел попыток', {factory: () => 3});\n\n@Component({selector: 'app-root', template: `<p>Попыток: {{ limit }}</p>`})\nexport class App {\n    readonly limit = 0;\n}\n\nexport const appConfig: ApplicationConfig = {\n    providers: [],\n};\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Предел из настроек",
+      "select": "p",
+      "text": "Попыток: 5"
+    }
+  ],
+  "hints": [
+    "Чем отдают готовое значение?",
+    "`{provide: LIMIT, useValue: 5}`.",
+    "readonly limit = inject(LIMIT);"
+  ],
+  "solution": "import {ApplicationConfig, Component, inject, InjectionToken} from '@angular/core';\n\nconst LIMIT = new InjectionToken<number>('предел попыток', {factory: () => 3});\n\n@Component({selector: 'app-root', template: `<p>Попыток: {{ limit }}</p>`})\nexport class App {\n    readonly limit = inject(LIMIT);\n}\n\nexport const appConfig: ApplicationConfig = {\n    providers: [{provide: LIMIT, useValue: 5}],\n};\n",
+  "explanation": "Компонент не знает, откуда взялось число, и это хорошо.",
+  "difficulty": "medium"
+}

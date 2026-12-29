@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "ng-ex-912",
+  "locale": "ru",
+  "revision": 1,
+  "language": "angular",
+  "kind": "WebPage",
+  "title": "Заявка на вылет",
+  "purpose": "Отправляют только правильное, и ровно один раз.",
+  "request": {
+    "programId": "flight-form",
+    "speaker": "kai",
+    "mood": "neutral",
+    "text": "Экипаж «Без имени» прислал открытку. С платформы, которой нет в списке. Пусть заявка хотя бы имя спрашивает.",
+    "after": {
+      "mood": "happy",
+      "text": "Все заявки с именами. На открытку отвечу, когда найдём платформу."
+    },
+    "again": {
+      "mood": "proud",
+      "text": "Без имени не улетел никто. Включая меня."
+    }
+  },
+  "statement": "Имя экипажа обязательно. При отправке правильной формы запиши в `log` текст `Рейс: <имя>`. Неправильная не отправляется.",
+  "starterCode": "import {Component, signal} from '@angular/core';\nimport {form, FormField, FormRoot, required} from '@angular/forms/signals';\n\n@Component({\n    selector: 'app-root',\n    imports: [FormField, FormRoot],\n    template: `\n        <form [formRoot]=\"flight\">\n            <input [formField]=\"flight.crew\">\n            <button>Отправить</button>\n        </form>\n        <p>{{ log() }}</p>\n    `,\n})\nexport class App {\n    readonly log = signal('ждём');\n    readonly flight = form(\n        signal({crew: ''}),\n        path => {\n            // правило для имени\n        },\n    );\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Пустая не уходит",
+      "select": "p",
+      "text": "ждём",
+      "steps": [
+        "click button"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "С именем записана",
+      "select": "p",
+      "text": "Рейс: Чайка",
+      "steps": [
+        "type input = Чайка",
+        "click button",
+        "wait 50"
+      ]
+    }
+  ],
+  "hints": [
+    "Куда передать действие отправки?",
+    "Третьим аргументом: `{submission: {action: async field => { … }}}`.",
+    "this.log.set(`Рейс: ${field().value().crew}`);"
+  ],
+  "solution": "import {Component, signal} from '@angular/core';\nimport {form, FormField, FormRoot, required} from '@angular/forms/signals';\n\n@Component({\n    selector: 'app-root',\n    imports: [FormField, FormRoot],\n    template: `\n        <form [formRoot]=\"flight\">\n            <input [formField]=\"flight.crew\">\n            <button>Отправить</button>\n        </form>\n        <p>{{ log() }}</p>\n    `,\n})\nexport class App {\n    readonly log = signal('ждём');\n    readonly flight = form(\n        signal({crew: ''}),\n        path => {\n            required(path.crew);\n        },\n        {submission: {action: async field => void this.log.set(`Рейс: ${field().value().crew}`)}},\n    );\n}\n",
+  "explanation": "`[formRoot]` сам не пустит в `action` форму с ошибками.",
+  "difficulty": "medium"
+}

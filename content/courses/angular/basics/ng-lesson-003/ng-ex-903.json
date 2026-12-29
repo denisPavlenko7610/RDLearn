@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "ng-ex-903",
+  "locale": "ru",
+  "revision": 1,
+  "language": "angular",
+  "kind": "WebPage",
+  "title": "Указатель на двери",
+  "purpose": "Каждому состоянию своя надпись, и ни одно не забыто.",
+  "request": {
+    "programId": "door-sign",
+    "speaker": "dasha",
+    "mood": "neutral",
+    "text": "Дверь бывает открыта, закрыта и «я за чаем». Третье пишу на бумажке. Бумажка намокла, все ждут.",
+    "after": {
+      "mood": "happy",
+      "text": "Дверь сама написала «скоро буду». Чай допила спокойно."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Третий раз «скоро буду». Чай сегодня удался."
+    }
+  },
+  "statement": "Через `@switch` покажи в абзаце: для `open` слово `Входи`, для `closed` слово `Закрыто`, для `tea` текст `Скоро буду`.",
+  "starterCode": "import {Component, signal} from '@angular/core';\n\n@Component({\n    selector: 'app-root',\n    template: `\n        <p>{{ door() }}</p>\n        <button class=\"tea\" (click)=\"door.set('tea')\">Чай</button>\n        <button class=\"closed\" (click)=\"door.set('closed')\">Закрыть</button>\n    `,\n})\nexport class App {\n    readonly door = signal<'open' | 'closed' | 'tea'>('open');\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Открыто",
+      "select": "p",
+      "text": "Входи"
+    },
+    {
+      "id": "goal-2",
+      "title": "За чаем",
+      "select": "p",
+      "text": "Скоро буду",
+      "steps": [
+        "click .tea"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Закрыто",
+      "select": "p",
+      "text": "Закрыто",
+      "steps": [
+        "click .closed"
+      ]
+    }
+  ],
+  "hints": [
+    "Как устроен `@switch`?",
+    "`@switch (door()) { @case ('open') { … } }`",
+    "По одному `@case` на каждое состояние."
+  ],
+  "solution": "import {Component, signal} from '@angular/core';\n\n@Component({\n    selector: 'app-root',\n    template: `\n        @switch (door()) {\n            @case ('open') { <p>Входи</p> }\n            @case ('closed') { <p>Закрыто</p> }\n            @case ('tea') { <p>Скоро буду</p> }\n        }\n        <button class=\"tea\" (click)=\"door.set('tea')\">Чай</button>\n        <button class=\"closed\" (click)=\"door.set('closed')\">Закрыть</button>\n    `,\n})\nexport class App {\n    readonly door = signal<'open' | 'closed' | 'tea'>('open');\n}\n",
+  "explanation": "Новое состояние добавит ещё одну ветку, остальные не изменятся.",
+  "difficulty": "medium"
+}

@@ -22,6 +22,7 @@ const languageLabels: Record<ExerciseLanguage, string> = {
     html: text.pages,
     react: text.react,
     vue: text.vue,
+    angular: text.angular,
 };
 
 /** Every checked exercise without its lesson, folded under the free editor. */

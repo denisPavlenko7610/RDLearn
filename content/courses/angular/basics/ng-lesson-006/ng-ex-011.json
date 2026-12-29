@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "ng-ex-011",
+  "locale": "ru",
+  "revision": 1,
+  "language": "angular",
+  "kind": "WebPage",
+  "title": "Две чашки и итог",
+  "purpose": "Итог, который не забывает обновиться.",
+  "statement": "`total` должен вычисляться: чашки на цену.",
+  "starterCode": "import {Component, computed, signal} from '@angular/core';\n\n@Component({\n    selector: 'app-root',\n    template: `\n        <p>К оплате: {{ total() }}</p>\n        <button (click)=\"cups.set(cups() + 1)\">Ещё чашку</button>\n    `,\n})\nexport class App {\n    readonly price = 3;\n    readonly cups = signal(2);\n    readonly total = signal(6);\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Две чашки",
+      "select": "p",
+      "text": "К оплате: 6"
+    },
+    {
+      "id": "goal-2",
+      "title": "Четыре чашки",
+      "select": "p",
+      "text": "К оплате: 12",
+      "steps": [
+        "click button",
+        "click button"
+      ]
+    }
+  ],
+  "hints": [
+    "Какая функция связывает значения формулой?",
+    "`computed`.",
+    "readonly total = computed(() => this.cups() * this.price);"
+  ],
+  "solution": "import {Component, computed, signal} from '@angular/core';\n\n@Component({\n    selector: 'app-root',\n    template: `\n        <p>К оплате: {{ total() }}</p>\n        <button (click)=\"cups.set(cups() + 1)\">Ещё чашку</button>\n    `,\n})\nexport class App {\n    readonly price = 3;\n    readonly cups = signal(2);\n    readonly total = computed(() => this.cups() * this.price);\n}\n",
+  "explanation": "Кнопка меняет чашки, а сумма меняется следом.",
+  "difficulty": "easy"
+}

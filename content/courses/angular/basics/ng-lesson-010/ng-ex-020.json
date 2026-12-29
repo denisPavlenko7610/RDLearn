@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "ng-ex-020",
+  "locale": "ru",
+  "revision": 1,
+  "language": "angular",
+  "kind": "WebPage",
+  "title": "Заголовок и дно",
+  "purpose": "Когда мест несколько, у каждого должно быть имя.",
+  "statement": "В `Panel` поставь в `header` то, что отмечено атрибутом `panel-title`, а в `main` всё остальное.",
+  "starterCode": "import {Component} from '@angular/core';\n\n@Component({\n    selector: 'app-panel',\n    template: `\n        <header></header>\n        <main><ng-content /></main>\n    `,\n})\nexport class Panel {}\n\n@Component({\n    selector: 'app-root',\n    imports: [Panel],\n    template: `\n        <app-panel>\n            <p>Горит ровно</p>\n            <h3 panel-title>Маяк</h3>\n        </app-panel>\n    `,\n})\nexport class App {}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Заголовок сверху",
+      "select": "header h3",
+      "text": "Маяк"
+    },
+    {
+      "id": "goal-2",
+      "title": "Остальное в середине",
+      "select": "main p",
+      "text": "Горит ровно"
+    }
+  ],
+  "hints": [
+    "Как выбрать по атрибуту?",
+    "`select=\"[panel-title]\"`.",
+    "<header><ng-content select=\"[panel-title]\" /></header>"
+  ],
+  "solution": "import {Component} from '@angular/core';\n\n@Component({\n    selector: 'app-panel',\n    template: `\n        <header><ng-content select=\"[panel-title]\" /></header>\n        <main><ng-content /></main>\n    `,\n})\nexport class Panel {}\n\n@Component({\n    selector: 'app-root',\n    imports: [Panel],\n    template: `\n        <app-panel>\n            <p>Горит ровно</p>\n            <h3 panel-title>Маяк</h3>\n        </app-panel>\n    `,\n})\nexport class App {}\n",
+  "explanation": "Порядок в разметке родителя уже не важен.",
+  "difficulty": "medium"
+}

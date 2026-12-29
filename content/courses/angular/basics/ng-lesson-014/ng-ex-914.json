@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "ng-ex-914",
+  "locale": "ru",
+  "revision": 1,
+  "language": "angular",
+  "kind": "WebPage",
+  "title": "Заказ деталей",
+  "purpose": "Записать, дождаться ответа и только потом обновить список.",
+  "request": {
+    "programId": "part-order",
+    "speaker": "ren",
+    "mood": "neutral",
+    "text": "Заказываю болты, а список показывает вчерашнее. Заказал ещё раз. Потом ещё. Теперь болтов хватит на второй док.",
+    "after": {
+      "mood": "happy",
+      "text": "Заказал один раз, увидел один раз. Болтов ровно сколько надо."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Второй док всё-таки построили. Болты же были."
+    }
+  },
+  "statement": "Метод `order()` отправляет `POST /api/parts` с телом `{name: 'болт'}`, ждёт ответа, а потом просит `parts` загрузиться заново.",
+  "starterCode": "import {HttpClient, HttpRequest, HttpResponse, httpResource, provideHttpClient, withInterceptors} from '@angular/common/http';\nimport {ApplicationConfig, Component, inject} from '@angular/core';\nimport {firstValueFrom, of} from 'rxjs';\n\n@Component({\n    selector: 'app-root',\n    template: `\n        <button (click)=\"order()\">Заказать</button>\n        @if (parts.hasValue()) { <p>деталей: {{ parts.value().length }}</p> }\n    `,\n})\nexport class App {\n    readonly http = inject(HttpClient);\n    readonly parts = httpResource<string[]>(() => '/api/parts');\n\n    async order() {\n        this.http.post('/api/parts', {name: 'болт'});\n    }\n}\n\nconst stock: string[] = [];\nconst fakeServer = (request: HttpRequest<unknown>) => {\n    if (request.method === 'POST') stock.push((request.body as {name: string}).name);\n    return of(new HttpResponse({body: [...stock]}));\n};\n\nexport const appConfig: ApplicationConfig = {\n    providers: [provideHttpClient(withInterceptors([fakeServer]))],\n};\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "До заказа пусто",
+      "select": "p",
+      "text": "деталей: 0",
+      "steps": [
+        "wait 50"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "После заказа одна",
+      "select": "p",
+      "text": "деталей: 1",
+      "steps": [
+        "wait 50",
+        "click button",
+        "wait 100"
+      ]
+    }
+  ],
+  "hints": [
+    "Как дождаться ответа HttpClient?",
+    "`await firstValueFrom(this.http.post(…))`.",
+    "this.parts.reload();"
+  ],
+  "solution": "import {HttpClient, HttpRequest, HttpResponse, httpResource, provideHttpClient, withInterceptors} from '@angular/common/http';\nimport {ApplicationConfig, Component, inject} from '@angular/core';\nimport {firstValueFrom, of} from 'rxjs';\n\n@Component({\n    selector: 'app-root',\n    template: `\n        <button (click)=\"order()\">Заказать</button>\n        @if (parts.hasValue()) { <p>деталей: {{ parts.value().length }}</p> }\n    `,\n})\nexport class App {\n    readonly http = inject(HttpClient);\n    readonly parts = httpResource<string[]>(() => '/api/parts');\n\n    async order() {\n        await firstValueFrom(this.http.post('/api/parts', {name: 'болт'}));\n        this.parts.reload();\n    }\n}\n\nconst stock: string[] = [];\nconst fakeServer = (request: HttpRequest<unknown>) => {\n    if (request.method === 'POST') stock.push((request.body as {name: string}).name);\n    return of(new HttpResponse({body: [...stock]}));\n};\n\nexport const appConfig: ApplicationConfig = {\n    providers: [provideHttpClient(withInterceptors([fakeServer]))],\n};\n",
+  "explanation": "Сначала запись, потом чтение. Наоборот список снова был бы вчерашним.",
+  "difficulty": "hard"
+}

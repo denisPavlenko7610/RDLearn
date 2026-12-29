@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "id": "ng-ex-911",
+  "locale": "ru",
+  "revision": 1,
+  "language": "angular",
+  "kind": "WebPage",
+  "title": "Пугливая кнопка",
+  "purpose": "Опасное действие просит нажать дважды, где бы оно ни стояло.",
+  "request": {
+    "programId": "shy-button",
+    "speaker": "kai",
+    "mood": "neutral",
+    "text": "Кнопку «удалить расписание» задели локтем. Расписания нет, локоть извиняется. Пусть опасные кнопки переспрашивают.",
+    "after": {
+      "mood": "happy",
+      "text": "Локоть нажал один раз. Расписание живо."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Теперь и чайник переспрашивает. Кажется, я увлёкся."
+    }
+  },
+  "statement": "Директива `appTwice` при первом нажатии только включает `sure`, а при втором отправляет событие `confirmed`. Пока `sure` включено, у кнопки есть класс `sure`.",
+  "starterCode": "import {Component, Directive, output, signal} from '@angular/core';\n\n@Directive({\n    selector: 'button[appTwice]',\n})\nexport class Twice {\n    readonly confirmed = output();\n    readonly sure = signal(false);\n\n    press() {\n    }\n}\n\n@Component({\n    selector: 'app-root',\n    imports: [Twice],\n    template: `\n        <button appTwice (confirmed)=\"plan.set('удалено')\">Удалить</button>\n        <p>{{ plan() }}</p>\n    `,\n})\nexport class App {\n    readonly plan = signal('на месте');\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "После первого только вопрос",
+      "select": "button.sure",
+      "count": 1,
+      "steps": [
+        "click button"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Расписание пока цело",
+      "select": "p",
+      "text": "на месте",
+      "steps": [
+        "click button"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "После второго удалено",
+      "select": "p",
+      "text": "удалено",
+      "steps": [
+        "click button",
+        "click button"
+      ]
+    }
+  ],
+  "hints": [
+    "Что слушать и что привязать в `host`?",
+    "`'(click)': 'press()'` и `'[class.sure]': 'sure()'`.",
+    "if (this.sure()) this.confirmed.emit(); this.sure.update(value => !value);"
+  ],
+  "solution": "import {Component, Directive, output, signal} from '@angular/core';\n\n@Directive({\n    selector: 'button[appTwice]',\n    host: {'(click)': 'press()', '[class.sure]': 'sure()'},\n})\nexport class Twice {\n    readonly confirmed = output();\n    readonly sure = signal(false);\n\n    press() {\n        if (this.sure()) this.confirmed.emit();\n        this.sure.update(value => !value);\n    }\n}\n\n@Component({\n    selector: 'app-root',\n    imports: [Twice],\n    template: `\n        <button appTwice (confirmed)=\"plan.set('удалено')\">Удалить</button>\n        <p>{{ plan() }}</p>\n    `,\n})\nexport class App {\n    readonly plan = signal('на месте');\n}\n",
+  "explanation": "Кнопка удаления ничего не знает о двойном нажатии, это забота директивы.",
+  "difficulty": "medium"
+}

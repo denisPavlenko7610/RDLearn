@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "ng-ex-024",
+  "locale": "ru",
+  "revision": 1,
+  "language": "angular",
+  "kind": "WebPage",
+  "title": "Отбой позже подъёма",
+  "purpose": "Некоторые правила видны только по двум полям сразу.",
+  "statement": "Поле `to` должно быть больше `from`. Иначе ошибка вида `order` с текстом `Конец раньше начала`.",
+  "starterCode": "import {Component, signal} from '@angular/core';\nimport {form, FormField} from '@angular/forms/signals';\n\n@Component({\n    selector: 'app-root',\n    imports: [FormField],\n    template: `\n        <input class=\"from\" type=\"number\" [formField]=\"shift.from\">\n        <input class=\"to\" type=\"number\" [formField]=\"shift.to\">\n        @for (error of shift.to().errors(); track error.kind) { <p>{{ error.message }}</p> }\n    `,\n})\nexport class App {\n    readonly shift = form(signal({from: 8, to: 16}));\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Сначала всё верно",
+      "select": "p",
+      "count": 0
+    },
+    {
+      "id": "goal-2",
+      "title": "Конец раньше начала",
+      "select": "p",
+      "text": "Конец раньше начала",
+      "steps": [
+        "type .to = 5"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Правят начало, и ошибка уходит",
+      "select": "p",
+      "count": 0,
+      "steps": [
+        "type .to = 5",
+        "type .from = 2"
+      ]
+    }
+  ],
+  "hints": [
+    "Как спросить соседнее поле?",
+    "`valueOf(path.from)`.",
+    "validate(path.to, ({value, valueOf}) => value() > valueOf(path.from) ? null : {kind: 'order', message: '…'});"
+  ],
+  "solution": "import {Component, signal} from '@angular/core';\nimport {form, FormField, validate} from '@angular/forms/signals';\n\n@Component({\n    selector: 'app-root',\n    imports: [FormField],\n    template: `\n        <input class=\"from\" type=\"number\" [formField]=\"shift.from\">\n        <input class=\"to\" type=\"number\" [formField]=\"shift.to\">\n        @for (error of shift.to().errors(); track error.kind) { <p>{{ error.message }}</p> }\n    `,\n})\nexport class App {\n    readonly shift = form(signal({from: 8, to: 16}), path => {\n        validate(path.to, ({value, valueOf}) =>\n            value() > valueOf(path.from) ? null : {kind: 'order', message: 'Конец раньше начала'},\n        );\n    });\n}\n",
+  "explanation": "Поменяй `from`, и правило для `to` пересчитается само.",
+  "difficulty": "medium"
+}

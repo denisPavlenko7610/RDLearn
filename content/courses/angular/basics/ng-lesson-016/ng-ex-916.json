@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "id": "ng-ex-916",
+  "locale": "ru",
+  "revision": 1,
+  "language": "angular",
+  "kind": "WebPage",
+  "title": "Вход по пропуску",
+  "purpose": "Сторож решает до того, как страницу покажут.",
+  "request": {
+    "programId": "pass-check",
+    "speaker": "arsen",
+    "mood": "neutral",
+    "text": "Сторожу верят на слово. Вчера прошёл человек со словом «свои». Свои так не говорят.",
+    "after": {
+      "mood": "happy",
+      "text": "Слово «свои» больше не работает. Работает пропуск."
+    },
+    "again": {
+      "mood": "proud",
+      "text": "Сам забыл пропуск. Не пустили. Доволен."
+    }
+  },
+  "statement": "Допиши сторожа `withPass`: если `pass()` истинно, пускает, иначе отправляет на `/gate`.",
+  "starterCode": "import {ApplicationConfig, Component, inject, signal} from '@angular/core';\nimport {CanActivateFn, provideRouter, Router, RouterLink, RouterOutlet} from '@angular/router';\n\nconst pass = signal(false);\n\nconst withPass: CanActivateFn = () => {\n    return inject(Router) !== null;\n};\n\n@Component({selector: 'app-gate', template: `<p>Ворота</p>`})\nexport class Gate {}\n\n@Component({selector: 'app-dock', template: `<p>Док</p>`})\nexport class Dock {}\n\n@Component({\n    selector: 'app-root',\n    imports: [RouterLink, RouterOutlet],\n    template: `\n        <button class=\"take\" (click)=\"pass.set(true)\">Взять пропуск</button>\n        <button class=\"dock\" routerLink=\"/dock\">В док</button>\n        <router-outlet />\n    `,\n})\nexport class App {\n    readonly pass = pass;\n}\n\nexport const appConfig: ApplicationConfig = {\n    providers: [provideRouter([{path: 'gate', component: Gate}, {path: 'dock', component: Dock, canActivate: [withPass]}])],\n};\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Без пропуска к воротам",
+      "select": "p",
+      "text": "Ворота",
+      "steps": [
+        "click .dock",
+        "wait 50"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "С пропуском в док",
+      "select": "p",
+      "text": "Док",
+      "steps": [
+        "click .take",
+        "click .dock",
+        "wait 50"
+      ]
+    }
+  ],
+  "hints": [
+    "Что вернуть, чтобы пустить?",
+    "`true`.",
+    "pass() || inject(Router).parseUrl('/gate')"
+  ],
+  "solution": "import {ApplicationConfig, Component, inject, signal} from '@angular/core';\nimport {CanActivateFn, provideRouter, Router, RouterLink, RouterOutlet} from '@angular/router';\n\nconst pass = signal(false);\n\nconst withPass: CanActivateFn = () => {\n    return pass() || inject(Router).parseUrl('/gate');\n};\n\n@Component({selector: 'app-gate', template: `<p>Ворота</p>`})\nexport class Gate {}\n\n@Component({selector: 'app-dock', template: `<p>Док</p>`})\nexport class Dock {}\n\n@Component({\n    selector: 'app-root',\n    imports: [RouterLink, RouterOutlet],\n    template: `\n        <button class=\"take\" (click)=\"pass.set(true)\">Взять пропуск</button>\n        <button class=\"dock\" routerLink=\"/dock\">В док</button>\n        <router-outlet />\n    `,\n})\nexport class App {\n    readonly pass = pass;\n}\n\nexport const appConfig: ApplicationConfig = {\n    providers: [provideRouter([{path: 'gate', component: Gate}, {path: 'dock', component: Dock, canActivate: [withPass]}])],\n};\n",
+  "explanation": "Один сторож можно поставить на сколько угодно маршрутов.",
+  "difficulty": "medium"
+}

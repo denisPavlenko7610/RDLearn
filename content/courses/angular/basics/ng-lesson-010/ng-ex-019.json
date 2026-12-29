@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "ng-ex-019",
+  "locale": "ru",
+  "revision": 1,
+  "language": "angular",
+  "kind": "WebPage",
+  "title": "Рамка для объявления",
+  "purpose": "Рамка пишется один раз, слова каждый раз новые.",
+  "statement": "`Frame` должен показывать внутри `section` всё, что положили между его тегами.",
+  "starterCode": "import {Component} from '@angular/core';\n\n@Component({\n    selector: 'app-frame',\n    template: `<section></section>`,\n})\nexport class Frame {}\n\n@Component({\n    selector: 'app-root',\n    imports: [Frame],\n    template: `\n        <app-frame><p>Ужин в семь</p></app-frame>\n        <app-frame><b>Тише</b></app-frame>\n    `,\n})\nexport class App {}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Объявление в рамке",
+      "select": "section p",
+      "text": "Ужин в семь"
+    },
+    {
+      "id": "goal-2",
+      "title": "Вторая рамка тоже не пуста",
+      "select": "section b",
+      "text": "Тише"
+    }
+  ],
+  "hints": [
+    "Какой тег отмечает место?",
+    "`<ng-content />`.",
+    "template: `<section><ng-content /></section>`,"
+  ],
+  "solution": "import {Component} from '@angular/core';\n\n@Component({\n    selector: 'app-frame',\n    template: `<section><ng-content /></section>`,\n})\nexport class Frame {}\n\n@Component({\n    selector: 'app-root',\n    imports: [Frame],\n    template: `\n        <app-frame><p>Ужин в семь</p></app-frame>\n        <app-frame><b>Тише</b></app-frame>\n    `,\n})\nexport class App {}\n",
+  "explanation": "Рамка не знает, сколько внутри абзацев, и не мешает им.",
+  "difficulty": "easy"
+}

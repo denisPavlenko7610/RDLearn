@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "ng-ex-008",
+  "locale": "ru",
+  "revision": 1,
+  "language": "angular",
+  "kind": "WebPage",
+  "title": "Громкость",
+  "purpose": "Свой регулятор ведёт себя как обычное поле.",
+  "statement": "`Volume` хранит `level` через `model`. Кнопки меняют его на единицу, а `App` видит то же число.",
+  "starterCode": "import {Component, model, signal} from '@angular/core';\n\n@Component({\n    selector: 'app-volume',\n    template: `\n        <button class=\"down\" (click)=\"level.set(level() - 1)\">−</button>\n        <b class=\"level\">{{ level() }}</b>\n        <button class=\"up\" (click)=\"level.set(level() + 1)\">+</button>\n    `,\n})\nexport class Volume {\n    readonly level = signal(0);\n}\n\n@Component({\n    selector: 'app-root',\n    imports: [Volume],\n    template: `\n        <app-volume />\n        <p>Громкость {{ volume() }}</p>\n    `,\n})\nexport class App {\n    readonly volume = signal(3);\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Начальное значение пришло сверху",
+      "select": ".level",
+      "text": "3"
+    },
+    {
+      "id": "goal-2",
+      "title": "Родитель знает о перемене",
+      "select": "p",
+      "text": "Громкость 5",
+      "steps": [
+        "click .up",
+        "click .up"
+      ]
+    }
+  ],
+  "hints": [
+    "Чем заменить `signal`, чтобы родитель узнал о перемене?",
+    "`model(0)`, а в `App` привязка `[(level)]=\"volume\"`.",
+    "<app-volume [(level)]=\"volume\" />"
+  ],
+  "solution": "import {Component, model, signal} from '@angular/core';\n\n@Component({\n    selector: 'app-volume',\n    template: `\n        <button class=\"down\" (click)=\"level.set(level() - 1)\">−</button>\n        <b class=\"level\">{{ level() }}</b>\n        <button class=\"up\" (click)=\"level.set(level() + 1)\">+</button>\n    `,\n})\nexport class Volume {\n    readonly level = model(0);\n}\n\n@Component({\n    selector: 'app-root',\n    imports: [Volume],\n    template: `\n        <app-volume [(level)]=\"volume\" />\n        <p>Громкость {{ volume() }}</p>\n    `,\n})\nexport class App {\n    readonly volume = signal(3);\n}\n",
+  "explanation": "Число одно, хотя видно его в двух местах.",
+  "difficulty": "medium"
+}

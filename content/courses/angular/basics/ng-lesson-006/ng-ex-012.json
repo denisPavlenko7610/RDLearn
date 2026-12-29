@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "ng-ex-012",
+  "locale": "ru",
+  "revision": 1,
+  "language": "angular",
+  "kind": "WebPage",
+  "title": "Вкладка сбрасывается",
+  "purpose": "Старый выбор не должен пережить смену данных.",
+  "statement": "При смене станции выбранная платформа должна снова стать первой из нового списка. Сейчас остаётся прежняя.",
+  "starterCode": "import {Component, linkedSignal, signal} from '@angular/core';\n\n@Component({\n    selector: 'app-root',\n    template: `\n        <p>{{ chosen() }}</p>\n        <button class=\"second\" (click)=\"chosen.set(platforms()[1])\">Вторая</button>\n        <button class=\"south\" (click)=\"platforms.set(['Б1', 'Б2'])\">Южная станция</button>\n    `,\n})\nexport class App {\n    readonly platforms = signal(['А1', 'А2']);\n    readonly chosen = signal('А1');\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Выбрали вторую",
+      "select": "p",
+      "text": "А2",
+      "steps": [
+        "click .second"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Сменили станцию, выбор сброшен",
+      "select": "p",
+      "text": "Б1",
+      "steps": [
+        "click .second",
+        "click .south"
+      ]
+    }
+  ],
+  "hints": [
+    "Какой сигнал умеет и меняться, и сбрасываться?",
+    "`linkedSignal(() => this.platforms()[0])`."
+  ],
+  "solution": "import {Component, linkedSignal, signal} from '@angular/core';\n\n@Component({\n    selector: 'app-root',\n    template: `\n        <p>{{ chosen() }}</p>\n        <button class=\"second\" (click)=\"chosen.set(platforms()[1])\">Вторая</button>\n        <button class=\"south\" (click)=\"platforms.set(['Б1', 'Б2'])\">Южная станция</button>\n    `,\n})\nexport class App {\n    readonly platforms = signal(['А1', 'А2']);\n    readonly chosen = linkedSignal(() => this.platforms()[0]);\n}\n",
+  "explanation": "Пока список прежний, выбор человека в силе.",
+  "difficulty": "medium"
+}

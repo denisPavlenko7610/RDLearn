@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "ng-ex-913",
+  "locale": "ru",
+  "revision": 1,
+  "language": "angular",
+  "kind": "WebPage",
+  "title": "Почта из хранилища",
+  "purpose": "Ошибка на экране лучше вечного ожидания.",
+  "request": {
+    "programId": "archive-mail",
+    "speaker": "iona",
+    "mood": "neutral",
+    "text": "Хранилище иногда не отвечает. А на экране всё «несут, несут». Человек ждал до вечера и подружился со стулом.",
+    "after": {
+      "mood": "happy",
+      "text": "Теперь видно: не принесли. И кнопка «ещё раз». Стул скучает."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Со второго раза принесли. С первого, видимо, читали."
+    }
+  },
+  "statement": "При ошибке покажи абзац с её текстом и кнопку `Ещё раз`, которая вызывает `reload()`. При успехе покажи письмо.",
+  "starterCode": "import {Component, resource} from '@angular/core';\n\nlet tries = 0;\nconst fetchMail = async () => {\n    await new Promise(done => setTimeout(done, 40));\n    if (++tries === 1) throw new Error('Хранилище молчит');\n    return 'Письмо от сов';\n};\n\n@Component({\n    selector: 'app-root',\n    template: `\n        @if (mail.isLoading()) {\n            <i>Несут…</i>\n        }\n    `,\n})\nexport class App {\n    readonly mail = resource({loader: () => fetchMail()});\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Ошибка названа",
+      "select": "p",
+      "text": "Хранилище молчит",
+      "steps": [
+        "wait 150"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Со второго раза письмо",
+      "select": "p",
+      "text": "Письмо от сов",
+      "steps": [
+        "wait 300",
+        "click button",
+        "wait 150"
+      ]
+    }
+  ],
+  "hints": [
+    "В каком порядке проверять?",
+    "Сначала `error()`, потом `value()`.",
+    "} @else if (mail.error()) { <p>{{ mail.error()!.message }}</p> <button (click)=\"mail.reload()\">Ещё раз</button>"
+  ],
+  "solution": "import {Component, resource} from '@angular/core';\n\nlet tries = 0;\nconst fetchMail = async () => {\n    await new Promise(done => setTimeout(done, 40));\n    if (++tries === 1) throw new Error('Хранилище молчит');\n    return 'Письмо от сов';\n};\n\n@Component({\n    selector: 'app-root',\n    template: `\n        @if (mail.isLoading()) {\n            <i>Несут…</i>\n        } @else if (mail.error()) {\n            <p>{{ mail.error()!.message }}</p>\n            <button (click)=\"mail.reload()\">Ещё раз</button>\n        } @else {\n            <p>{{ mail.value() }}</p>\n        }\n    `,\n})\nexport class App {\n    readonly mail = resource({loader: () => fetchMail()});\n}\n",
+  "explanation": "Вторая попытка использует тот же запрос, писать его заново не пришлось.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "ng-ex-023",
+  "locale": "ru",
+  "revision": 1,
+  "language": "angular",
+  "kind": "WebPage",
+  "title": "Как тебя зовут?",
+  "purpose": "Правило рядом с данными действует на всех экранах.",
+  "statement": "Добавь правило: `name` обязательно, с сообщением `Как тебя зовут?`.",
+  "starterCode": "import {Component, signal} from '@angular/core';\nimport {form, FormField} from '@angular/forms/signals';\n\n@Component({\n    selector: 'app-root',\n    imports: [FormField],\n    template: `\n        <input [formField]=\"guest.name\">\n        @for (error of guest.name().errors(); track error.kind) { <p>{{ error.message }}</p> }\n        <button [disabled]=\"guest().invalid()\">Дальше</button>\n    `,\n})\nexport class App {\n    readonly guest = form(signal({name: ''}));\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Пустая форма заперта",
+      "select": "button:disabled",
+      "count": 1
+    },
+    {
+      "id": "goal-2",
+      "title": "Сообщение видно",
+      "select": "p",
+      "text": "Как тебя зовут?"
+    },
+    {
+      "id": "goal-3",
+      "title": "С именем открыта",
+      "select": "button:enabled",
+      "count": 1,
+      "steps": [
+        "type input = Ада"
+      ]
+    }
+  ],
+  "hints": [
+    "Какая функция из `@angular/forms/signals`?",
+    "`required(path.name, {message: …})`."
+  ],
+  "solution": "import {Component, signal} from '@angular/core';\nimport {form, FormField, required} from '@angular/forms/signals';\n\n@Component({\n    selector: 'app-root',\n    imports: [FormField],\n    template: `\n        <input [formField]=\"guest.name\">\n        @for (error of guest.name().errors(); track error.kind) { <p>{{ error.message }}</p> }\n        <button [disabled]=\"guest().invalid()\">Дальше</button>\n    `,\n})\nexport class App {\n    readonly guest = form(signal({name: ''}), path => {\n        required(path.name, {message: 'Как тебя зовут?'});\n    });\n}\n",
+  "explanation": "Кнопка выключена сама: форма знает, что она неверна.",
+  "difficulty": "easy"
+}

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "ng-ex-010",
+  "locale": "ru",
+  "revision": 1,
+  "language": "angular",
+  "kind": "WebPage",
+  "title": "Полить одного",
+  "purpose": "Менять нужно одного, а не всех и не старого.",
+  "statement": "`water(id)` прибавляет единицу к `water` у растения с этим `id`. Остальные не меняются.",
+  "starterCode": "import {Component, signal} from '@angular/core';\n\n@Component({\n    selector: 'app-root',\n    template: `\n        <ul>\n            @for (plant of plants(); track plant.id) {\n                <li>{{ plant.name }} <b>{{ plant.water }}</b> <button (click)=\"water(plant.id)\">Полить</button></li>\n            }\n        </ul>\n    `,\n})\nexport class App {\n    readonly plants = signal([{id: 1, name: 'Мята', water: 0}, {id: 2, name: 'Томат', water: 0}]);\n\n    water(id: number) {\n        this.plants.update(list =>\n            list,\n        );\n    }\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Томат полит",
+      "select": "li:last-child b",
+      "text": "1",
+      "steps": [
+        "click li:last-child button"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Мята нет",
+      "select": "li:first-child b",
+      "text": "0",
+      "steps": [
+        "click li:last-child button"
+      ]
+    }
+  ],
+  "hints": [
+    "Какой метод пройдёт по всем и вернёт новый список?",
+    "`map`: у нужного копия с новым полем, остальные как есть.",
+    "list.map(plant => (plant.id === id ? {...plant, water: plant.water + 1} : plant))"
+  ],
+  "solution": "import {Component, signal} from '@angular/core';\n\n@Component({\n    selector: 'app-root',\n    template: `\n        <ul>\n            @for (plant of plants(); track plant.id) {\n                <li>{{ plant.name }} <b>{{ plant.water }}</b> <button (click)=\"water(plant.id)\">Полить</button></li>\n            }\n        </ul>\n    `,\n})\nexport class App {\n    readonly plants = signal([{id: 1, name: 'Мята', water: 0}, {id: 2, name: 'Томат', water: 0}]);\n\n    water(id: number) {\n        this.plants.update(list =>\n            list.map(plant => (plant.id === id ? {...plant, water: plant.water + 1} : plant)),\n        );\n    }\n}\n",
+  "explanation": "Копия понадобилась только одному объекту.",
+  "difficulty": "medium"
+}

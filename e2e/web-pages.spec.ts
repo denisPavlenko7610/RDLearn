@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { stripTypeScriptTypes } from "node:module";
 import { expect, test, type Page } from "@playwright/test";
 import { findLivePageKind } from "../apps/web/src/practice/live-page/live-page-kind.ts";
+import { livePageKinds } from "../packages/live-page/kinds.ts";
 import { replaceSource } from "./monaco-helper";
 import { pageCourseDirectories } from "../tools/content/courses.ts";
 
@@ -77,19 +78,35 @@ function findBrokenExercises(page: Page, list: PageExercise[], check: string): P
 test("every page exercise accepts its solution and rejects its starter code", async ({ page }) => {
   await page.goto("/about");
   const check = "({ id, tests }, source) => checkPage(id, tests, source, JSON.stringify)";
-  expect(await findBrokenExercises(page, exercises.filter((exercise) => !isLive(exercise)), check)).toEqual([]);
+  expect(
+    await findBrokenExercises(
+      page,
+      exercises.filter((exercise) => !isLive(exercise)),
+      check,
+    ),
+  ).toEqual([]);
 });
 
-test("every live exercise accepts its solution and rejects its starter code", async ({ page }) => {
-  await page.goto("/about");
-  const check = "({ id, language, tests }, source) => checkLivePage(id, language, tests, source, JSON.stringify)";
-  expect(await findBrokenExercises(page, exercises.filter(isLive), check)).toEqual([]);
-});
+for (const kind of livePageKinds) {
+  test(`every live ${kind} exercise accepts its solution and rejects its starter code`, async ({ page }) => {
+    await page.goto("/about");
+    const check = "({ id, language, tests }, source) => checkLivePage(id, language, tests, source, JSON.stringify)";
+    const live = exercises.filter((exercise) => isLive(exercise) && exercise.language === kind);
+    expect(await findBrokenExercises(page, live, check)).toEqual([]);
+  });
 
-test("every live example of the lessons draws something", async ({ page }) => {
+  test(`every live ${kind} example of the lessons draws something`, async ({ page }) => {
+    await checkExamples(page, kind);
+  });
+}
+
+async function checkExamples(page: Page, kind: string) {
   const examples = readPageCourses((file) => file.endsWith("lesson.md")).flatMap(({ file, text }) =>
     [...text.matchAll(/^```(\w+) run([^\n]*)\n([\s\S]*?)^```/gm)]
-      .filter(([, language, flags, source]) => findLivePageKind(language, source) && !/broken|crash/.test(flags))
+      .filter(
+        ([, language, flags, source]) =>
+          language === kind && findLivePageKind(language, source) && !/broken|crash/.test(flags),
+      )
       .map(([, kind, , source], index) => ({ id: `${file} #${index + 1}`, kind, source })),
   );
   await page.goto("/about");
@@ -107,7 +124,7 @@ test("every live example of the lessons draws something", async ({ page }) => {
     return found;
   })()`);
   expect(problems).toEqual([]);
-});
+}
 
 test("a learner sees the page change and checks it", async ({ page }) => {
   await page.goto("/learn/html-css/html-tags");
@@ -117,7 +134,9 @@ test("a learner sees the page change and checks it", async ({ page }) => {
   const shown = example.frameLocator("iframe");
   await expect(shown.getByRole("heading", { name: "Станция «Горизонт»" })).toBeVisible();
   await example.getByRole("button", { name: "Изменить" }).click();
-  await example.getByRole("textbox").fill('<h1>Новая вывеска</h1><script>document.body.textContent = "сломано"</script>');
+  await example
+    .getByRole("textbox")
+    .fill('<h1>Новая вывеска</h1><script>document.body.textContent = "сломано"</script>');
   await expect(shown.getByRole("heading", { name: "Новая вывеска" })).toBeVisible();
 
   await page.goto("/practice/html-ex-001");

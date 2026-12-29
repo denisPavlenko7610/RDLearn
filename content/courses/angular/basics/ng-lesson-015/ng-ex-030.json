@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "ng-ex-030",
+  "locale": "ru",
+  "revision": 1,
+  "language": "angular",
+  "kind": "WebPage",
+  "title": "Поток на табло",
+  "purpose": "Показания датчика приходят сами, экран должен их показать.",
+  "statement": "Из потока `sensor` оставь только показания выше нуля, прибавь к каждому `°` и покажи через `toSignal`. До первого значения `нет данных`.",
+  "starterCode": "import {Component} from '@angular/core';\nimport {toSignal} from '@angular/core/rxjs-interop';\nimport {filter, map, Subject} from 'rxjs';\n\nconst sensor = new Subject<number>();\n\n@Component({\n    selector: 'app-root',\n    template: `\n        <p>{{ shown() }}</p>\n        <button class=\"warm\" (click)=\"send(12)\">Тепло</button>\n        <button class=\"cold\" (click)=\"send(-5)\">Мороз</button>\n    `,\n})\nexport class App {\n    readonly shown = toSignal(sensor.pipe(map(String), filter(Boolean)), {initialValue: 'нет данных'});\n\n    send(value: number) {\n        sensor.next(value);\n    }\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Сначала данных нет",
+      "select": "p",
+      "text": "нет данных"
+    },
+    {
+      "id": "goal-2",
+      "title": "Мороз пропущен, тепло показано",
+      "select": "p",
+      "text": "12°",
+      "steps": [
+        "click .warm",
+        "click .cold"
+      ]
+    }
+  ],
+  "hints": [
+    "Какие два оператора?",
+    "`filter` и `map`.",
+    "toSignal(sensor.pipe(filter(t => t > 0), map(t => `${t}°`)), {initialValue: 'нет данных'})"
+  ],
+  "solution": "import {Component} from '@angular/core';\nimport {toSignal} from '@angular/core/rxjs-interop';\nimport {filter, map, Subject} from 'rxjs';\n\nconst sensor = new Subject<number>();\n\n@Component({\n    selector: 'app-root',\n    template: `\n        <p>{{ shown() }}</p>\n        <button class=\"warm\" (click)=\"send(12)\">Тепло</button>\n        <button class=\"cold\" (click)=\"send(-5)\">Мороз</button>\n    `,\n})\nexport class App {\n    readonly shown = toSignal(\n        sensor.pipe(\n            filter(t => t > 0),\n            map(t => `${t}°`),\n        ),\n        {initialValue: 'нет данных'},\n    );\n\n    send(value: number) {\n        sensor.next(value);\n    }\n}\n",
+  "explanation": "`toSignal` подписался и отпишется сам.",
+  "difficulty": "medium"
+}

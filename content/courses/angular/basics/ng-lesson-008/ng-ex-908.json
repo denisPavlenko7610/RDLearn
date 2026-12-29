@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "ng-ex-908",
+  "locale": "ru",
+  "revision": 1,
+  "language": "angular",
+  "kind": "WebPage",
+  "title": "Общий склад гаек",
+  "purpose": "Один склад отвечает всем цехам одинаково.",
+  "request": {
+    "programId": "nut-storage",
+    "speaker": "ren",
+    "mood": "neutral",
+    "text": "В трёх цехах три склада, и на каждом «гаек нет». А на полу их полно. Хочу один склад и честное число.",
+    "after": {
+      "mood": "happy",
+      "text": "Склад один, гаек девять. Пол подмёл, стало одиннадцать."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Гайка ушла в минус? Нет, склад не дал. Умный."
+    }
+  },
+  "statement": "Сервис `Storage` хранит `nuts` (сейчас 5) и метод `take()`, который берёт одну, но не уводит число ниже нуля. Оба цеха пользуются им.",
+  "starterCode": "import {Component, inject, Service, signal} from '@angular/core';\n\n@Service()\nexport class Storage {\n    readonly nuts = signal(5);\n\n    take() {\n\n    }\n}\n\n@Component({selector: 'app-shop', template: `<button (click)=\"storage.take()\">Взять гайку</button>`})\nexport class Shop {\n    readonly storage = inject(Storage);\n}\n\n@Component({\n    selector: 'app-root',\n    imports: [Shop],\n    template: `\n        <p class=\"left\">{{ storage.nuts() }}</p>\n        <app-shop />\n        <app-shop />\n    `,\n})\nexport class App {\n    readonly storage = new Storage();\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Взяли из двух цехов",
+      "select": ".left",
+      "text": "3",
+      "steps": [
+        "click app-shop:first-of-type button",
+        "click app-shop:last-of-type button"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Ниже нуля не бывает",
+      "select": ".left",
+      "text": "0",
+      "steps": [
+        "click app-shop:first-of-type button",
+        "click app-shop:first-of-type button",
+        "click app-shop:first-of-type button",
+        "click app-shop:last-of-type button",
+        "click app-shop:last-of-type button",
+        "click app-shop:last-of-type button"
+      ]
+    }
+  ],
+  "hints": [
+    "Как не уйти в минус?",
+    "`Math.max(0, n - 1)`.",
+    "readonly storage = inject(Storage); в обоих цехах."
+  ],
+  "solution": "import {Component, inject, Service, signal} from '@angular/core';\n\n@Service()\nexport class Storage {\n    readonly nuts = signal(5);\n\n    take() {\n        this.nuts.update(n => Math.max(0, n - 1));\n    }\n}\n\n@Component({selector: 'app-shop', template: `<button (click)=\"storage.take()\">Взять гайку</button>`})\nexport class Shop {\n    readonly storage = inject(Storage);\n}\n\n@Component({\n    selector: 'app-root',\n    imports: [Shop],\n    template: `\n        <p class=\"left\">{{ storage.nuts() }}</p>\n        <app-shop />\n        <app-shop />\n    `,\n})\nexport class App {\n    readonly storage = inject(Storage);\n}\n",
+  "explanation": "Правило «не ниже нуля» живёт на складе, цеха о нём не думают.",
+  "difficulty": "medium"
+}

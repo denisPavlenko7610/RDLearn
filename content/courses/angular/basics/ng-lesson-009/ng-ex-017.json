@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "ng-ex-017",
+  "locale": "ru",
+  "revision": 1,
+  "language": "angular",
+  "kind": "WebPage",
+  "title": "Тетрадь у каждого",
+  "purpose": "Общий экземпляр там, где нужен отдельный, смешивает чужие данные.",
+  "statement": "Оба стола пишут в одну тетрадь. Дай каждому `Table` свою.",
+  "starterCode": "import {Component, inject, Service, signal} from '@angular/core';\n\n@Service()\nexport class Notebook {\n    readonly count = signal(0);\n}\n\n@Component({\n    selector: 'app-table',\n    template: `<b>{{ book.count() }}</b> <button (click)=\"book.count.set(book.count() + 1)\">Запись</button>`,\n})\nexport class Table {\n    readonly book = inject(Notebook);\n}\n\n@Component({selector: 'app-root', imports: [Table], template: `<app-table /><app-table />`})\nexport class App {}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "У первого две записи",
+      "select": "app-table:first-of-type b",
+      "text": "2",
+      "steps": [
+        "click app-table:first-of-type button",
+        "click app-table:first-of-type button"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "У второго ни одной",
+      "select": "app-table:last-of-type b",
+      "text": "0",
+      "steps": [
+        "click app-table:first-of-type button",
+        "click app-table:first-of-type button"
+      ]
+    }
+  ],
+  "hints": [
+    "Где объявить отдельный экземпляр?",
+    "В `providers` самого компонента `Table`.",
+    "providers: [Notebook],"
+  ],
+  "solution": "import {Component, inject, Service, signal} from '@angular/core';\n\n@Service()\nexport class Notebook {\n    readonly count = signal(0);\n}\n\n@Component({\n    selector: 'app-table',\n    providers: [Notebook],\n    template: `<b>{{ book.count() }}</b> <button (click)=\"book.count.set(book.count() + 1)\">Запись</button>`,\n})\nexport class Table {\n    readonly book = inject(Notebook);\n}\n\n@Component({selector: 'app-root', imports: [Table], template: `<app-table /><app-table />`})\nexport class App {}\n",
+  "explanation": "Внутри `inject(Notebook)` ничего менять не пришлось.",
+  "difficulty": "medium"
+}

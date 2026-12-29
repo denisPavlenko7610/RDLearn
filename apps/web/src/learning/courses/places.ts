@@ -154,6 +154,11 @@ export const modulePlaces: Readonly<Record<string, PlaceId>> = {
     'vue-reactivity': 'powerPlant',
     'vue-structure': 'robotDock',
     'vue-application': 'controlDesk',
+    // angular
+    'ng-components': 'factory',
+    'ng-signals': 'radioTower',
+    'ng-services': 'port',
+    'ng-application': 'flightTower',
 };
 
 /** The place that stands for a whole course, planned ones included. */

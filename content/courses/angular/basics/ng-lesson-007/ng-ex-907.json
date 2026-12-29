@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "ng-ex-907",
+  "locale": "ru",
+  "revision": 1,
+  "language": "angular",
+  "kind": "WebPage",
+  "title": "Тишина в комнате",
+  "purpose": "Ушёл компонент — должна замолчать и его работа.",
+  "request": {
+    "programId": "quiet-room",
+    "speaker": "vera",
+    "mood": "neutral",
+    "text": "В читальном зале пищит таймер, которого никто не видит. Экран выключили, а писк остался. Читатели нервничают в рифму.",
+    "after": {
+      "mood": "happy",
+      "text": "Тишина. Слышно, как переворачивают страницу."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Пищит. Нет, это чайник. Чайнику `onDestroy` не поможет."
+    }
+  },
+  "statement": "После скрытия `Beep` счётчик продолжает расти. Останови таймер, когда компонент убирают.",
+  "starterCode": "import {Component, signal} from '@angular/core';\n\nlet beeps = 0;\n\n@Component({selector: 'app-beep', template: `<b>пип</b>`})\nexport class Beep {\n    constructor() {\n        const timer = setInterval(() => beeps++, 20);\n        console.log('таймер', typeof timer);\n    }\n}\n\n@Component({\n    selector: 'app-root',\n    imports: [Beep],\n    template: `\n        @if (shown()) { <app-beep /> }\n        <button class=\"hide\" (click)=\"shown.set(false)\">Убрать</button>\n        <button class=\"check\" (click)=\"check()\">Послушать</button>\n        <p>{{ verdict() }}</p>\n    `,\n})\nexport class App {\n    readonly shown = signal(true);\n    readonly verdict = signal('');\n\n    check() {\n        const before = beeps;\n        setTimeout(() => this.verdict.set(beeps === before ? 'тихо' : 'пищит'), 150);\n    }\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "После скрытия тишина",
+      "select": "p",
+      "text": "тихо",
+      "steps": [
+        "click .hide",
+        "wait 60",
+        "click .check",
+        "wait 400"
+      ]
+    }
+  ],
+  "hints": [
+    "Кто скажет, что компонент убирают?",
+    "`inject(DestroyRef)`.",
+    "inject(DestroyRef).onDestroy(() => clearInterval(timer));"
+  ],
+  "solution": "import {Component, DestroyRef, inject, signal} from '@angular/core';\n\nlet beeps = 0;\n\n@Component({selector: 'app-beep', template: `<b>пип</b>`})\nexport class Beep {\n    constructor() {\n        const timer = setInterval(() => beeps++, 20);\n        inject(DestroyRef).onDestroy(() => clearInterval(timer));\n    }\n}\n\n@Component({\n    selector: 'app-root',\n    imports: [Beep],\n    template: `\n        @if (shown()) { <app-beep /> }\n        <button class=\"hide\" (click)=\"shown.set(false)\">Убрать</button>\n        <button class=\"check\" (click)=\"check()\">Послушать</button>\n        <p>{{ verdict() }}</p>\n    `,\n})\nexport class App {\n    readonly shown = signal(true);\n    readonly verdict = signal('');\n\n    check() {\n        const before = beeps;\n        setTimeout(() => this.verdict.set(beeps === before ? 'тихо' : 'пищит'), 150);\n    }\n}\n",
+  "explanation": "Включили в конструкторе, выключили в `onDestroy`: пара рядом, забыть труднее.",
+  "difficulty": "medium"
+}

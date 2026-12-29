@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "ng-ex-906",
+  "locale": "ru",
+  "revision": 1,
+  "language": "angular",
+  "kind": "WebPage",
+  "title": "Поиск в каталоге",
+  "purpose": "Список хранится один, видимая часть вычисляется.",
+  "request": {
+    "programId": "catalog-search",
+    "speaker": "iona",
+    "mood": "neutral",
+    "text": "Каталог длиной с коридор. Хочу вписать «сов» и увидеть только сов. Коридор пусть подождёт.",
+    "after": {
+      "mood": "happy",
+      "text": "Две книги о совах. Коридор остался нехоженым."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Искала «кот». Нашлось «который час». Тоже полезно."
+    }
+  },
+  "statement": "`found` это книги, в названии которых есть `query()`, без учёта регистра.",
+  "starterCode": "import {Component, computed, signal} from '@angular/core';\n\n@Component({\n    selector: 'app-root',\n    template: `\n        <input (input)=\"search($event)\">\n        <ul>@for (book of found(); track book) { <li>{{ book }}</li> }</ul>\n    `,\n})\nexport class App {\n    readonly books = signal(['Совы севера', 'Маяки', 'Голоса сов']);\n    readonly query = signal('');\n    readonly found = computed(() => this.books());\n\n    search(event: Event) {\n        this.query.set((event.target as HTMLInputElement).value);\n    }\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Без запроса все",
+      "select": "li",
+      "count": 3
+    },
+    {
+      "id": "goal-2",
+      "title": "Совы нашлись",
+      "select": "li",
+      "count": 2,
+      "steps": [
+        "type input = сов"
+      ]
+    }
+  ],
+  "hints": [
+    "Из каких двух сигналов получается ответ?",
+    "`books` и `query`.",
+    "this.books().filter(book => book.toLowerCase().includes(this.query().toLowerCase()))"
+  ],
+  "solution": "import {Component, computed, signal} from '@angular/core';\n\n@Component({\n    selector: 'app-root',\n    template: `\n        <input (input)=\"search($event)\">\n        <ul>@for (book of found(); track book) { <li>{{ book }}</li> }</ul>\n    `,\n})\nexport class App {\n    readonly books = signal(['Совы севера', 'Маяки', 'Голоса сов']);\n    readonly query = signal('');\n    readonly found = computed(() => this.books().filter(book => book.toLowerCase().includes(this.query().toLowerCase())));\n\n    search(event: Event) {\n        this.query.set((event.target as HTMLInputElement).value);\n    }\n}\n",
+  "explanation": "Второго списка нет, и рассинхронизироваться нечему.",
+  "difficulty": "medium"
+}

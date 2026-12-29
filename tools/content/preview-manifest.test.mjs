@@ -610,6 +610,7 @@ test("publishes every course of the author preview", () => {
         "typescript",
         "react",
         "vue",
+        "angular",
     ]);
     assert.deepEqual(ids(generateAssets()), ids(generateAssets({includeDrafts: true})));
 });

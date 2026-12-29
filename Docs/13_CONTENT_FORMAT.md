@@ -100,9 +100,9 @@ Preview-сборка публикует отдельные компактные 
 Production публикует уроки `review` и `published`. Черновики видны в `npm run dev` или в сборке с `RDLEARN_INCLUDE_DRAFTS=1`. Блоки `quiz`, `predict`, `order`, `fill`, `bug`, `pairs`, `talk` и `compare`
 не попадают в поисковый индекс и статический HTML. Текст блока `work` туда попадает.
 
-## Задания HTML, CSS, React и Vue
+## Задания HTML, CSS, React, Vue и Angular
 
-`"kind": "WebPage"`, `"language"`: `html`, `react` или `vue`. Стили лежат в `<style>` того же файла. `tests` — цели: ученик
+`"kind": "WebPage"`, `"language"`: `html`, `react`, `vue` или `angular`. Стили лежат в `<style>` того же файла. `tests` — цели: ученик
 видит `title`, а проверка смотрит на готовую страницу. Устройство — [ADR-026](ADR-026-web-page-preview.md) и
 [ADR-027](ADR-027-live-page.md) для кода со скриптами. В уроке такие примеры пишут как ```` ```react run ````.
 

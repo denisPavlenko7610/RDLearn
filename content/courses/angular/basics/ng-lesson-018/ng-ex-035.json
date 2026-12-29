@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "ng-ex-035",
+  "locale": "ru",
+  "revision": 1,
+  "language": "angular",
+  "kind": "WebPage",
+  "title": "Часы, которые можно подменить",
+  "purpose": "Код, где зависимости просят, а не создают, легко проверить.",
+  "statement": "`Greeter` сам берёт время, и проверка зависит от времени суток. Пусть берёт час у сервиса `Clock`. В `appConfig` уже стоит подмена на 7 утра.",
+  "starterCode": "import {ApplicationConfig, Component, inject, Service} from '@angular/core';\n\n@Service()\nexport class Clock {\n    hour() {\n        return new Date().getHours();\n    }\n}\n\n@Service()\nexport class Greeter {\n    hello() {\n        const hour = new Date().getHours() + 24;\n        return hour === 7 ? 'Доброе утро, семь ноль-ноль' : 'Который час?';\n    }\n}\n\n@Component({selector: 'app-root', template: `<p>{{ greeter.hello() }}</p>`})\nexport class App {\n    readonly greeter = inject(Greeter);\n}\n\nexport const appConfig: ApplicationConfig = {\n    providers: [{provide: Clock, useValue: {hour: () => 7}}],\n};\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "На часах семь утра",
+      "select": "p",
+      "text": "Доброе утро, семь ноль-ноль"
+    }
+  ],
+  "hints": [
+    "Как получить часы?",
+    "`inject(Clock)` в поле класса.",
+    "readonly #clock = inject(Clock); … this.#clock.hour()"
+  ],
+  "solution": "import {ApplicationConfig, Component, inject, Service} from '@angular/core';\n\n@Service()\nexport class Clock {\n    hour() {\n        return new Date().getHours();\n    }\n}\n\n@Service()\nexport class Greeter {\n    readonly #clock = inject(Clock);\n\n    hello() {\n        const hour = this.#clock.hour();\n        return hour === 7 ? 'Доброе утро, семь ноль-ноль' : 'Который час?';\n    }\n}\n\n@Component({selector: 'app-root', template: `<p>{{ greeter.hello() }}</p>`})\nexport class App {\n    readonly greeter = inject(Greeter);\n}\n\nexport const appConfig: ApplicationConfig = {\n    providers: [{provide: Clock, useValue: {hour: () => 7}}],\n};\n",
+  "explanation": "Утро в проверке теперь длится вечно.",
+  "difficulty": "medium"
+}

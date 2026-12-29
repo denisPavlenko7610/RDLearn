@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "ng-ex-910",
+  "locale": "ru",
+  "revision": 1,
+  "language": "angular",
+  "kind": "WebPage",
+  "title": "Коробка для пирога",
+  "purpose": "Общая коробка с запасной надписью спасает от пустых мест.",
+  "request": {
+    "programId": "pie-box",
+    "speaker": "sam",
+    "mood": "neutral",
+    "text": "Коробки одинаковые, пироги разные. Подпись иногда забывают, и человек гадает, рыба там или вишня. Угадал неправильно.",
+    "after": {
+      "mood": "happy",
+      "text": "На коробке без подписи теперь «сюрприз». Честно и волнующе."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Все нарочно берут «сюрприз». Подписи больше не ставлю."
+    }
+  },
+  "statement": "В `Box` внутри `label` поставь место для содержимого. Если ничего не передали, там должно быть слово `сюрприз`.",
+  "starterCode": "import {Component} from '@angular/core';\n\n@Component({\n    selector: 'app-box',\n    template: `<label></label>`,\n})\nexport class Box {}\n\n@Component({\n    selector: 'app-root',\n    imports: [Box],\n    template: `<app-box>вишня</app-box><app-box />`,\n})\nexport class App {}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Подписанная коробка",
+      "select": "app-box:first-of-type label",
+      "text": "вишня"
+    },
+    {
+      "id": "goal-2",
+      "title": "Коробка без подписи",
+      "select": "app-box:last-of-type label",
+      "text": "сюрприз"
+    }
+  ],
+  "hints": [
+    "Где пишут запасной текст?",
+    "Между открывающим и закрывающим `ng-content`.",
+    "<label><ng-content>сюрприз</ng-content></label>"
+  ],
+  "solution": "import {Component} from '@angular/core';\n\n@Component({\n    selector: 'app-box',\n    template: `<label><ng-content>сюрприз</ng-content></label>`,\n})\nexport class Box {}\n\n@Component({\n    selector: 'app-root',\n    imports: [Box],\n    template: `<app-box>вишня</app-box><app-box />`,\n})\nexport class App {}\n",
+  "explanation": "Запасной текст показывают, только когда место осталось пустым.",
+  "difficulty": "medium"
+}

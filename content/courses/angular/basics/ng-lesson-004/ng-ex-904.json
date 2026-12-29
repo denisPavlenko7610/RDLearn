@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "ng-ex-904",
+  "locale": "ru",
+  "revision": 1,
+  "language": "angular",
+  "kind": "WebPage",
+  "title": "Табличка с просьбой",
+  "purpose": "Ребёнок просит, родитель решает и отвечает.",
+  "request": {
+    "programId": "request-plate",
+    "speaker": "timur",
+    "mood": "neutral",
+    "text": "Кричу с маршрута «ещё воды!», а на складе слышат «ещё моды!». Прислали шляпу. Нужна кнопка, а не крик.",
+    "after": {
+      "mood": "happy",
+      "text": "Нажал «вода», получил воду. Шляпу оставлю, красивая."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Теперь прошу бутерброд. Кнопка в пути, бутерброд тоже."
+    }
+  },
+  "statement": "`Request` получает `item` и по нажатию отправляет его в событии `ask`. `App` складывает просьбы в список.",
+  "starterCode": "import {Component, input, output, signal} from '@angular/core';\n\n@Component({\n    selector: 'app-request',\n    template: `<button>{{ item() }}</button>`,\n})\nexport class Request {\n    readonly item = input.required<string>();\n}\n\n@Component({\n    selector: 'app-root',\n    imports: [Request],\n    template: `\n        <app-request item=\"вода\" />\n        <app-request item=\"фонарь\" />\n        <p>{{ list().join(', ') }}</p>\n    `,\n})\nexport class App {\n    readonly list = signal<string[]>([]);\n\n    add(item: string) {\n        this.list.update(old => [...old, item]);\n    }\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Две просьбы по порядку",
+      "select": "p",
+      "text": "вода, фонарь",
+      "steps": [
+        "click app-request:nth-of-type(1) button",
+        "click app-request:nth-of-type(2) button"
+      ]
+    }
+  ],
+  "hints": [
+    "Как отправить событие с данными?",
+    "`this.ask.emit(this.item())`.",
+    "<app-request item=\"вода\" (ask)=\"add($event)\" />"
+  ],
+  "solution": "import {Component, input, output, signal} from '@angular/core';\n\n@Component({\n    selector: 'app-request',\n    template: `<button (click)=\"ask.emit(item())\">{{ item() }}</button>`,\n})\nexport class Request {\n    readonly item = input.required<string>();\n    readonly ask = output<string>();\n}\n\n@Component({\n    selector: 'app-root',\n    imports: [Request],\n    template: `\n        <app-request item=\"вода\" (ask)=\"add($event)\" />\n        <app-request item=\"фонарь\" (ask)=\"add($event)\" />\n        <p>{{ list().join(', ') }}</p>\n    `,\n})\nexport class App {\n    readonly list = signal<string[]>([]);\n\n    add(item: string) {\n        this.list.update(old => [...old, item]);\n    }\n}\n",
+  "explanation": "Компонент просьбы не знает, что с ней сделают на складе.",
+  "difficulty": "medium"
+}

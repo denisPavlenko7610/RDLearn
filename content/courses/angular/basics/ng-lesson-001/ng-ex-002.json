@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "ng-ex-002",
+  "locale": "ru",
+  "revision": 1,
+  "language": "angular",
+  "kind": "WebPage",
+  "title": "Минус один",
+  "purpose": "Новое значение часто считают из старого.",
+  "statement": "Кнопка вызывает `leave()`. Допиши метод: он уменьшает `crew` на единицу.",
+  "starterCode": "import {Component, signal} from '@angular/core';\n\n@Component({\n    selector: 'app-root',\n    template: `\n        <p>{{ crew() }}</p>\n        <button (click)=\"leave()\">Ушёл</button>\n    `,\n})\nexport class App {\n    readonly crew = signal(3);\n\n    leave() {\n\n    }\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Один ушёл",
+      "select": "p",
+      "text": "2",
+      "steps": [
+        "click button"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Ушли двое",
+      "select": "p",
+      "text": "1",
+      "steps": [
+        "click button",
+        "click button"
+      ]
+    }
+  ],
+  "hints": [
+    "Какой метод сигнала считает новое из старого?",
+    "`update`.",
+    "this.crew.update(count => count - 1);"
+  ],
+  "solution": "import {Component, signal} from '@angular/core';\n\n@Component({\n    selector: 'app-root',\n    template: `\n        <p>{{ crew() }}</p>\n        <button (click)=\"leave()\">Ушёл</button>\n    `,\n})\nexport class App {\n    readonly crew = signal(3);\n\n    leave() {\n        this.crew.update(count => count - 1);\n    }\n}\n",
+  "explanation": "Внутри класса к полю обращаются через `this`.",
+  "difficulty": "easy"
+}

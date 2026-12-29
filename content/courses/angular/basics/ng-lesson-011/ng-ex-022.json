@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "ng-ex-022",
+  "locale": "ru",
+  "revision": 1,
+  "language": "angular",
+  "kind": "WebPage",
+  "title": "Только цифры",
+  "purpose": "Одно поведение на любые поля, без копий обработчика.",
+  "statement": "Директива `appDigits` убирает из поля всё, кроме цифр. Подключи её к событию `input` через `host`.",
+  "starterCode": "import {Component, Directive, signal} from '@angular/core';\n\n@Directive({\n    selector: 'input[appDigits]',\n})\nexport class Digits {\n    clean(event: Event) {\n        const field = event.target as HTMLInputElement;\n    }\n}\n\n@Component({\n    selector: 'app-root',\n    imports: [Digits],\n    template: `\n        <input #code appDigits>\n        <button (click)=\"sent.set(code.value)\">Отправить</button>\n        <p>{{ sent() }}</p>\n    `,\n})\nexport class App {\n    readonly sent = signal('');\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Буквы исчезли",
+      "select": "p",
+      "text": "12",
+      "steps": [
+        "type input = 1а2б",
+        "click button"
+      ]
+    }
+  ],
+  "hints": [
+    "Как слушать событие своего тега?",
+    "`host: {'(input)': 'clean($event)'}`.",
+    "field.value = field.value.replace(/\\D/g, '');"
+  ],
+  "solution": "import {Component, Directive, signal} from '@angular/core';\n\n@Directive({\n    selector: 'input[appDigits]',\n    host: {'(input)': 'clean($event)'},\n})\nexport class Digits {\n    clean(event: Event) {\n        const field = event.target as HTMLInputElement;\n        field.value = field.value.replace(/\\D/g, '');\n    }\n}\n\n@Component({\n    selector: 'app-root',\n    imports: [Digits],\n    template: `\n        <input #code appDigits>\n        <button (click)=\"sent.set(code.value)\">Отправить</button>\n        <p>{{ sent() }}</p>\n    `,\n})\nexport class App {\n    readonly sent = signal('');\n}\n",
+  "explanation": "Директива не знает, что за поле, поэтому пригодится и для телефона, и для кода.",
+  "difficulty": "medium"
+}

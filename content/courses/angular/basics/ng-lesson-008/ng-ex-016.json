@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "ng-ex-016",
+  "locale": "ru",
+  "revision": 1,
+  "language": "angular",
+  "kind": "WebPage",
+  "title": "Правило в сервисе",
+  "purpose": "Правило, которое записано один раз, нельзя забыть на втором экране.",
+  "statement": "В `Purse` метод `spend(sum)` уменьшает `coins`, только если денег хватает, и возвращает `true` или `false`. Компонент показывает ответ.",
+  "starterCode": "import {Component, inject, Service, signal} from '@angular/core';\n\n@Service()\nexport class Purse {\n    readonly coins = signal(10);\n\n    spend(sum: number): boolean {\n        this.coins.update(coins => coins - sum);\n        return true;\n    }\n}\n\n@Component({\n    selector: 'app-root',\n    template: `\n        <p class=\"coins\">{{ purse.coins() }}</p>\n        <p class=\"answer\">{{ answer() }}</p>\n        <button (click)=\"buy()\">Купить за 7</button>\n    `,\n})\nexport class App {\n    readonly purse = inject(Purse);\n    readonly answer = signal('');\n\n    buy() {\n        this.answer.set(this.purse.spend(7) ? 'куплено' : 'не хватает');\n    }\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Хватило один раз",
+      "select": ".coins",
+      "text": "3",
+      "steps": [
+        "click button"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Второй раз отказ",
+      "select": ".answer",
+      "text": "не хватает",
+      "steps": [
+        "click button",
+        "click button"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "И деньги целы",
+      "select": ".coins",
+      "text": "3",
+      "steps": [
+        "click button",
+        "click button"
+      ]
+    }
+  ],
+  "hints": [
+    "Что проверить сначала?",
+    "`if (sum > this.coins()) return false;`",
+    "this.coins.update(coins => coins - sum); return true;"
+  ],
+  "solution": "import {Component, inject, Service, signal} from '@angular/core';\n\n@Service()\nexport class Purse {\n    readonly coins = signal(10);\n\n    spend(sum: number): boolean {\n        if (sum > this.coins()) return false;\n        this.coins.update(coins => coins - sum);\n        return true;\n    }\n}\n\n@Component({\n    selector: 'app-root',\n    template: `\n        <p class=\"coins\">{{ purse.coins() }}</p>\n        <p class=\"answer\">{{ answer() }}</p>\n        <button (click)=\"buy()\">Купить за 7</button>\n    `,\n})\nexport class App {\n    readonly purse = inject(Purse);\n    readonly answer = signal('');\n\n    buy() {\n        this.answer.set(this.purse.spend(7) ? 'куплено' : 'не хватает');\n    }\n}\n",
+  "explanation": "Компонент только спрашивает, считает сервис.",
+  "difficulty": "medium"
+}

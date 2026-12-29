@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "ng-ex-029",
+  "locale": "ru",
+  "revision": 1,
+  "language": "angular",
+  "kind": "WebPage",
+  "title": "Тише едешь",
+  "purpose": "Один запрос вместо пяти бережёт и сеть, и сервер.",
+  "statement": "Сейчас `ask` зовут на каждое слово. Пусть поток ждёт тишины 60 мс и только потом спрашивает.",
+  "starterCode": "import {Component, signal} from '@angular/core';\nimport {takeUntilDestroyed} from '@angular/core/rxjs-interop';\nimport {Subject} from 'rxjs';\n\n@Component({\n    selector: 'app-root',\n    template: `<button (click)=\"hurry()\">Быстро набрать</button><p>спросили: {{ asked().join(', ') }}</p>`,\n})\nexport class App {\n    readonly words = new Subject<string>();\n    readonly asked = signal<string[]>([]);\n\n    constructor() {\n        this.words\n            .pipe(takeUntilDestroyed())\n            .subscribe(word => this.asked.update(list => [...list, word]));\n    }\n\n    hurry() {\n        for (const word of ['м', 'ма', 'мая', 'маяк']) this.words.next(word);\n    }\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Спросили только последнее",
+      "select": "p",
+      "text": "спросили: маяк",
+      "steps": [
+        "click button",
+        "wait 300"
+      ]
+    }
+  ],
+  "hints": [
+    "Какой оператор ждёт тишины?",
+    "`debounceTime(60)`, перед `switchMap`."
+  ],
+  "solution": "import {Component, signal} from '@angular/core';\nimport {takeUntilDestroyed} from '@angular/core/rxjs-interop';\nimport {debounceTime, Subject} from 'rxjs';\n\n@Component({\n    selector: 'app-root',\n    template: `<button (click)=\"hurry()\">Быстро набрать</button><p>спросили: {{ asked().join(', ') }}</p>`,\n})\nexport class App {\n    readonly words = new Subject<string>();\n    readonly asked = signal<string[]>([]);\n\n    constructor() {\n        this.words\n            .pipe(debounceTime(60), takeUntilDestroyed())\n            .subscribe(word => this.asked.update(list => [...list, word]));\n    }\n\n    hurry() {\n        for (const word of ['м', 'ма', 'мая', 'маяк']) this.words.next(word);\n    }\n}\n",
+  "explanation": "Порядок важен: сначала дождались, потом спросили.",
+  "difficulty": "medium"
+}

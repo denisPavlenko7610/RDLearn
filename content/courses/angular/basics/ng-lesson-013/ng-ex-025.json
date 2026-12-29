@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "ng-ex-025",
+  "locale": "ru",
+  "revision": 2,
+  "language": "angular",
+  "kind": "WebPage",
+  "title": "Табло прибытия",
+  "purpose": "Ожидание должно быть видно, иначе его примут за поломку.",
+  "statement": "Загрузи поезд через `resource` с помощью готовой `load()`. Пока идёт загрузка, в абзаце `Ждём…`, потом название.",
+  "starterCode": "import {Component, resource} from '@angular/core';\n\nconst load = () => new Promise<string>(done => setTimeout(() => done('Ночной экспресс'), 500));\n\n@Component({\n    selector: 'app-root',\n    template: `\n        <p></p>\n    `,\n})\nexport class App {\n    readonly train = resource({loader: async () => ''});\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Сначала ждём",
+      "select": "p",
+      "text": "Ждём…"
+    },
+    {
+      "id": "goal-2",
+      "title": "Поезд объявлен",
+      "select": "p",
+      "text": "Ночной экспресс",
+      "steps": [
+        "wait 600"
+      ]
+    }
+  ],
+  "hints": [
+    "Нужны ли здесь `params`?",
+    "Нет, хватит `loader`.",
+    "readonly train = resource({loader: () => load()});"
+  ],
+  "solution": "import {Component, resource} from '@angular/core';\n\nconst load = () => new Promise<string>(done => setTimeout(() => done('Ночной экспресс'), 500));\n\n@Component({\n    selector: 'app-root',\n    template: `\n        @if (train.isLoading()) { <p>Ждём…</p> } @else { <p>{{ train.value() }}</p> }\n    `,\n})\nexport class App {\n    readonly train = resource({loader: () => load()});\n}\n",
+  "explanation": "Шаблон описал оба состояния, переключать их руками не пришлось.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "ng-ex-028",
+  "locale": "ru",
+  "revision": 1,
+  "language": "angular",
+  "kind": "WebPage",
+  "title": "Пломба на каждом запросе",
+  "purpose": "Общий заголовок добавляют в одном месте, а не в каждом сервисе.",
+  "statement": "Перехватчик `seal` должен добавить заголовок `X-Seal` со значением `ok` и пропустить запрос дальше.",
+  "starterCode": "import {\n    HttpHandlerFn,\n    HttpRequest,\n    HttpResponse,\n    httpResource,\n    provideHttpClient,\n    withInterceptors,\n} from '@angular/common/http';\nimport {ApplicationConfig, Component} from '@angular/core';\nimport {of} from 'rxjs';\n\n@Component({\n    selector: 'app-root',\n    template: `@if (box.hasValue()) { <p>пломба: {{ box.value().seal }}</p> }`,\n})\nexport class App {\n    readonly box = httpResource<{seal: string}>(() => '/api/box');\n}\n\nconst seal = (request: HttpRequest<unknown>, next: HttpHandlerFn) => {\n    return next(request);\n};\n\nconst fakeServer = (request: HttpRequest<unknown>) =>\n    of(new HttpResponse({body: {seal: request.headers.get('X-Seal') ?? 'нет'}}));\n\nexport const appConfig: ApplicationConfig = {\n    providers: [provideHttpClient(withInterceptors([seal, fakeServer]))],\n};\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Пломба дошла",
+      "select": "p",
+      "text": "пломба: ok",
+      "steps": [
+        "wait 50"
+      ]
+    }
+  ],
+  "hints": [
+    "Можно ли изменить сам запрос?",
+    "Нет, делают копию: `request.clone({setHeaders: {…}})`.",
+    "return next(request.clone({setHeaders: {'X-Seal': 'ok'}}));"
+  ],
+  "solution": "import {\n    HttpHandlerFn,\n    HttpRequest,\n    HttpResponse,\n    httpResource,\n    provideHttpClient,\n    withInterceptors,\n} from '@angular/common/http';\nimport {ApplicationConfig, Component} from '@angular/core';\nimport {of} from 'rxjs';\n\n@Component({\n    selector: 'app-root',\n    template: `@if (box.hasValue()) { <p>пломба: {{ box.value().seal }}</p> }`,\n})\nexport class App {\n    readonly box = httpResource<{seal: string}>(() => '/api/box');\n}\n\nconst seal = (request: HttpRequest<unknown>, next: HttpHandlerFn) => {\n    return next(request.clone({setHeaders: {'X-Seal': 'ok'}}));\n};\n\nconst fakeServer = (request: HttpRequest<unknown>) =>\n    of(new HttpResponse({body: {seal: request.headers.get('X-Seal') ?? 'нет'}}));\n\nexport const appConfig: ApplicationConfig = {\n    providers: [provideHttpClient(withInterceptors([seal, fakeServer]))],\n};\n",
+  "explanation": "`App` о пломбе не знает, а она есть.",
+  "difficulty": "medium"
+}

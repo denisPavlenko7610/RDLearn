@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "ng-ex-038",
+  "locale": "ru",
+  "revision": 1,
+  "language": "angular",
+  "kind": "WebPage",
+  "title": "Испорченная запись",
+  "purpose": "Данные из хранилища это чужие данные, им не верят на слово.",
+  "statement": "В хранилище лежит испорченная строка, и страница падает. Допиши `read()`: при ошибке разбора верни пустой список.",
+  "starterCode": "import {Component, signal} from '@angular/core';\n\nlocalStorage.setItem('repairs', '[{\"text\":\"Насос\"');\n\nfunction read(): {text: string}[] {\n    const text = localStorage.getItem('repairs') ?? '[]';\n    return JSON.parse(text);\n}\n\n@Component({\n    selector: 'app-root',\n    template: `<p>Записей: {{ repairs().length }}</p><button (click)=\"add()\">Записать</button>`,\n})\nexport class App {\n    readonly repairs = signal(read());\n\n    add() {\n        this.repairs.update(list => [...list, {text: 'Лампа'}]);\n    }\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Страница жива",
+      "select": "p",
+      "text": "Записей: 0"
+    },
+    {
+      "id": "goal-2",
+      "title": "И работает дальше",
+      "select": "p",
+      "text": "Записей: 1",
+      "steps": [
+        "click button"
+      ]
+    }
+  ],
+  "hints": [
+    "Чем ловят ошибку разбора?",
+    "`try { … } catch { … }`.",
+    "try { return JSON.parse(text); } catch { return []; }"
+  ],
+  "solution": "import {Component, signal} from '@angular/core';\n\nlocalStorage.setItem('repairs', '[{\"text\":\"Насос\"');\n\nfunction read(): {text: string}[] {\n    const text = localStorage.getItem('repairs') ?? '[]';\n    try {\n        return JSON.parse(text);\n    } catch {\n        return [];\n    }\n}\n\n@Component({\n    selector: 'app-root',\n    template: `<p>Записей: {{ repairs().length }}</p><button (click)=\"add()\">Записать</button>`,\n})\nexport class App {\n    readonly repairs = signal(read());\n\n    add() {\n        this.repairs.update(list => [...list, {text: 'Лампа'}]);\n    }\n}\n",
+  "explanation": "Человек потерял черновик, но не всё приложение.",
+  "difficulty": "hard"
+}

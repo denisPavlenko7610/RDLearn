@@ -22,6 +22,7 @@ const editorLanguages: Readonly<Record<EditorLanguage, EditorLook>> = {
     ...runnerLanguages,
     html: {name: 'HTML', icon: '<>', fileName: 'index.html', version: 'HTML · CSS'},
     react: {name: 'React', icon: '⚛', fileName: 'App.tsx', version: 'React 19', highlighting: 'typescript'},
+    angular: {name: 'Angular', icon: 'A', fileName: 'app.ts', version: 'Angular 22', highlighting: 'typescript'},
     vue: {name: 'Vue', icon: 'V', fileName: 'App.vue', version: 'Vue 3.5', highlighting: 'html'},
 };
 

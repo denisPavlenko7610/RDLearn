@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "ng-ex-027",
+  "locale": "ru",
+  "revision": 1,
+  "language": "angular",
+  "kind": "WebPage",
+  "title": "Корабль по номеру",
+  "purpose": "Адрес следует за сигналом, а запрос за адресом.",
+  "statement": "Загрузи корабль через `httpResource` по адресу `/api/ships/` и номеру `id()`. Имя уже показано в шаблоне.",
+  "starterCode": "import {HttpRequest, HttpResponse, httpResource, provideHttpClient, withInterceptors} from '@angular/common/http';\nimport {ApplicationConfig, Component, signal} from '@angular/core';\nimport {of} from 'rxjs';\n\n@Component({\n    selector: 'app-root',\n    template: `\n        <button (click)=\"id.set(2)\">Второй</button>\n        @if (ship.hasValue()) { <p>{{ ship.value().name }}</p> }\n    `,\n})\nexport class App {\n    readonly id = signal(1);\n    readonly ship = httpResource<{name: string}>(() => undefined);\n}\n\nconst names: Record<string, string> = {'/api/ships/1': 'Чайка', '/api/ships/2': 'Кит'};\nconst fakeServer = (request: HttpRequest<unknown>) => of(new HttpResponse({body: {name: names[request.url]}}));\n\nexport const appConfig: ApplicationConfig = {\n    providers: [provideHttpClient(withInterceptors([fakeServer]))],\n};\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Первый корабль",
+      "select": "p",
+      "text": "Чайка",
+      "steps": [
+        "wait 50"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Второй после нажатия",
+      "select": "p",
+      "text": "Кит",
+      "steps": [
+        "click button",
+        "wait 50"
+      ]
+    }
+  ],
+  "hints": [
+    "Что передать первым аргументом?",
+    "Функцию, которая вернёт адрес.",
+    "readonly ship = httpResource<{name: string}>(() => `/api/ships/${this.id()}`);"
+  ],
+  "solution": "import {HttpRequest, HttpResponse, httpResource, provideHttpClient, withInterceptors} from '@angular/common/http';\nimport {ApplicationConfig, Component, signal} from '@angular/core';\nimport {of} from 'rxjs';\n\n@Component({\n    selector: 'app-root',\n    template: `\n        <button (click)=\"id.set(2)\">Второй</button>\n        @if (ship.hasValue()) { <p>{{ ship.value().name }}</p> }\n    `,\n})\nexport class App {\n    readonly id = signal(1);\n    readonly ship = httpResource<{name: string}>(() => `/api/ships/${this.id()}`);\n}\n\nconst names: Record<string, string> = {'/api/ships/1': 'Чайка', '/api/ships/2': 'Кит'};\nconst fakeServer = (request: HttpRequest<unknown>) => of(new HttpResponse({body: {name: names[request.url]}}));\n\nexport const appConfig: ApplicationConfig = {\n    providers: [provideHttpClient(withInterceptors([fakeServer]))],\n};\n",
+  "explanation": "Функция прочитала сигнал, поэтому нажатие само вызвало новый запрос.",
+  "difficulty": "medium"
+}

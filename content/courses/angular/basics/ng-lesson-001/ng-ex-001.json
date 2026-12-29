@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "ng-ex-001",
+  "locale": "ru",
+  "revision": 1,
+  "language": "angular",
+  "kind": "WebPage",
+  "title": "Табло погоды",
+  "purpose": "Первый шаг любого шаблона: показать значение из класса.",
+  "statement": "Покажи в абзаце `Ветер: 7 м/с`, взяв число из сигнала `wind`.",
+  "starterCode": "import {Component, signal} from '@angular/core';\n\n@Component({\n    selector: 'app-root',\n    template: `\n        <p>Ветер: м/с</p>\n        <button (click)=\"wind.set(12)\">Порыв</button>\n    `,\n})\nexport class App {\n    readonly wind = signal(7);\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Ветер на табло",
+      "select": "p",
+      "text": "Ветер: 7 м/с"
+    },
+    {
+      "id": "goal-2",
+      "title": "Порыв заметен",
+      "select": "p",
+      "text": "Ветер: 12 м/с",
+      "steps": [
+        "click button"
+      ]
+    }
+  ],
+  "hints": [
+    "Чем вставить значение в текст?",
+    "Двойными фигурными скобками, а сигнал прочитать вызовом.",
+    "<p>Ветер: {{ wind() }} м/с</p>"
+  ],
+  "solution": "import {Component, signal} from '@angular/core';\n\n@Component({\n    selector: 'app-root',\n    template: `\n        <p>Ветер: {{ wind() }} м/с</p>\n        <button (click)=\"wind.set(12)\">Порыв</button>\n    `,\n})\nexport class App {\n    readonly wind = signal(7);\n}\n",
+  "explanation": "Число поменяется в классе, и абзац обновится сам.",
+  "difficulty": "easy"
+}

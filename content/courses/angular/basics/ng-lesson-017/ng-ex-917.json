@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "ng-ex-917",
+  "locale": "ru",
+  "revision": 1,
+  "language": "angular",
+  "kind": "WebPage",
+  "title": "Лёгкий подъёмник",
+  "purpose": "Груз поднимают, когда он нужен, а место для него готовят сразу.",
+  "request": {
+    "programId": "light-lift",
+    "speaker": "ren",
+    "mood": "neutral",
+    "text": "В подъёмник грузят всё сразу, и он ползёт. Пусть едет пустым, а чертежи подвезём, когда попросят.",
+    "after": {
+      "mood": "happy",
+      "text": "Первый этаж за секунду. Чертежи догнали на втором."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Опять поехали без отвёртки. Но зато как быстро!"
+    }
+  },
+  "statement": "Покажи `<app-blueprints />` через `@defer`, когда сигнал `needed()` станет истинным. До этого `<p>Едем налегке</p>`.",
+  "starterCode": "import {Component, signal} from '@angular/core';\n\n@Component({selector: 'app-blueprints', template: `<b>Чертежи дока</b>`})\nexport class Blueprints {}\n\n@Component({\n    selector: 'app-root',\n    imports: [Blueprints],\n    template: `\n        <button (click)=\"needed.set(true)\">Нужны чертежи</button>\n        <app-blueprints />\n    `,\n})\nexport class App {\n    readonly needed = signal(false);\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Едем налегке",
+      "select": "p",
+      "text": "Едем налегке"
+    },
+    {
+      "id": "goal-2",
+      "title": "Чертежи подвезли",
+      "select": "app-blueprints",
+      "text": "Чертежи дока",
+      "steps": [
+        "click button",
+        "wait 100"
+      ]
+    }
+  ],
+  "hints": [
+    "Какое условие следит за сигналом?",
+    "`when needed()`.",
+    "@defer (when needed()) { … } @placeholder { … }"
+  ],
+  "solution": "import {Component, signal} from '@angular/core';\n\n@Component({selector: 'app-blueprints', template: `<b>Чертежи дока</b>`})\nexport class Blueprints {}\n\n@Component({\n    selector: 'app-root',\n    imports: [Blueprints],\n    template: `\n        <button (click)=\"needed.set(true)\">Нужны чертежи</button>\n        @defer (when needed()) {\n            <app-blueprints />\n        } @placeholder {\n            <p>Едем налегке</p>\n        }\n    `,\n})\nexport class App {\n    readonly needed = signal(false);\n}\n",
+  "explanation": "Условие `when` срабатывает один раз: загруженное обратно не увезут.",
+  "difficulty": "medium"
+}

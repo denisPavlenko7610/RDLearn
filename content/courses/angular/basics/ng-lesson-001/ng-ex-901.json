@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "ng-ex-901",
+  "locale": "ru",
+  "revision": 1,
+  "language": "angular",
+  "kind": "WebPage",
+  "title": "Звонок у стойки",
+  "purpose": "Счётчик помнит звонки лучше, чем человек у стойки.",
+  "request": {
+    "programId": "desk-bell",
+    "speaker": "sam",
+    "mood": "neutral",
+    "text": "Звонят, пока я на кухне. Выхожу, а там пусто и обида в воздухе. Пусть звонок хотя бы считает.",
+    "after": {
+      "mood": "happy",
+      "text": "Три звонка, одна обида. Испёк извинительный пирог."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Позвонили двенадцать раз. Это был Кай, ему понравилось."
+    }
+  },
+  "statement": "Сделай кнопку `Дзынь` и абзац `Звонков: N`. Начинаем с нуля.",
+  "starterCode": "import {Component, signal} from '@angular/core';\n\n@Component({\n    selector: 'app-root',\n    template: `\n        <p>Звонков: ?</p>\n        <button>Дзынь</button>\n    `,\n})\nexport class App {\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Сначала тихо",
+      "select": "p",
+      "text": "Звонков: 0"
+    },
+    {
+      "id": "goal-2",
+      "title": "Два звонка",
+      "select": "p",
+      "text": "Звонков: 2",
+      "steps": [
+        "click button",
+        "click button"
+      ]
+    }
+  ],
+  "hints": [
+    "Что нужно в классе?",
+    "`readonly rings = signal(0);`",
+    "<button (click)=\"rings.update(n => n + 1)\">Дзынь</button>"
+  ],
+  "solution": "import {Component, signal} from '@angular/core';\n\n@Component({\n    selector: 'app-root',\n    template: `\n        <p>Звонков: {{ rings() }}</p>\n        <button (click)=\"rings.update(n => n + 1)\">Дзынь</button>\n    `,\n})\nexport class App {\n    readonly rings = signal(0);\n}\n",
+  "explanation": "Короткое действие можно написать прямо в шаблоне, без отдельного метода.",
+  "difficulty": "easy"
+}

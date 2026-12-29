@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "ng-ex-032",
+  "locale": "ru",
+  "revision": 1,
+  "language": "angular",
+  "kind": "WebPage",
+  "title": "Номер из адреса",
+  "purpose": "Одна страница показывает любую каюту.",
+  "statement": "Маршрут `cabins/:number` ведёт на `Cabin`. Прими номер входом и покажи `Каюта 12`.",
+  "starterCode": "import {ApplicationConfig, Component, input} from '@angular/core';\nimport {provideRouter, RouterLink, RouterOutlet, withComponentInputBinding} from '@angular/router';\n\n@Component({selector: 'app-cabin', template: `<p>Каюта ?</p>`})\nexport class Cabin {\n    readonly number = input('');\n}\n\n@Component({\n    selector: 'app-root',\n    imports: [RouterLink, RouterOutlet],\n    template: `<button [routerLink]=\"['/cabins', 12]\">Моя каюта</button><router-outlet />`,\n})\nexport class App {}\n\nexport const appConfig: ApplicationConfig = {\n    providers: [provideRouter([{path: 'cabins/:number', component: Cabin}])],\n};\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Каюта двенадцать",
+      "select": "p",
+      "text": "Каюта 12",
+      "steps": [
+        "click button",
+        "wait 50"
+      ]
+    }
+  ],
+  "hints": [
+    "Как номер попадёт во вход?",
+    "Имя входа совпадает с именем в адресе, а роутер настроен через `withComponentInputBinding()`.",
+    "readonly number = input.required<string>();"
+  ],
+  "solution": "import {ApplicationConfig, Component, input} from '@angular/core';\nimport {provideRouter, RouterLink, RouterOutlet, withComponentInputBinding} from '@angular/router';\n\n@Component({selector: 'app-cabin', template: `<p>Каюта {{ number() }}</p>`})\nexport class Cabin {\n    readonly number = input.required<string>();\n}\n\n@Component({\n    selector: 'app-root',\n    imports: [RouterLink, RouterOutlet],\n    template: `<button [routerLink]=\"['/cabins', 12]\">Моя каюта</button><router-outlet />`,\n})\nexport class App {}\n\nexport const appConfig: ApplicationConfig = {\n    providers: [provideRouter([{path: 'cabins/:number', component: Cabin}], withComponentInputBinding())],\n};\n",
+  "explanation": "Из адреса всегда приходит строка. Нужно число, добавь `{transform: numberAttribute}`.",
+  "difficulty": "medium"
+}

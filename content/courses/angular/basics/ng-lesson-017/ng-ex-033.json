@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "ng-ex-033",
+  "locale": "ru",
+  "revision": 1,
+  "language": "angular",
+  "kind": "WebPage",
+  "title": "Карта по нажатию",
+  "purpose": "Тяжёлое скачивают, когда его попросили.",
+  "statement": "Оберни `<app-map />` в `@defer`, который ждёт нажатия на кнопку `open`. До этого показывай абзац `Карта свёрнута`.",
+  "starterCode": "import {Component} from '@angular/core';\n\n@Component({selector: 'app-map', template: `<p>Карта станции</p>`})\nexport class StationMap {}\n\n@Component({\n    selector: 'app-root',\n    imports: [StationMap],\n    template: `\n        <button #open>Карта</button>\n        <app-map />\n    `,\n})\nexport class App {}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Сначала заглушка",
+      "select": "p",
+      "text": "Карта свёрнута"
+    },
+    {
+      "id": "goal-2",
+      "title": "По нажатию карта",
+      "select": "app-map p",
+      "text": "Карта станции",
+      "steps": [
+        "click button",
+        "wait 100"
+      ]
+    }
+  ],
+  "hints": [
+    "Какое условие у `@defer`?",
+    "`on interaction(open)`.",
+    "@defer (on interaction(open)) { <app-map /> } @placeholder { <p>Карта свёрнута</p> }"
+  ],
+  "solution": "import {Component} from '@angular/core';\n\n@Component({selector: 'app-map', template: `<p>Карта станции</p>`})\nexport class StationMap {}\n\n@Component({\n    selector: 'app-root',\n    imports: [StationMap],\n    template: `\n        <button #open>Карта</button>\n        @defer (on interaction(open)) {\n            <app-map />\n        } @placeholder {\n            <p>Карта свёрнута</p>\n        }\n    `,\n})\nexport class App {}\n",
+  "explanation": "Кто не нажал, тот карту и не скачивал.",
+  "difficulty": "easy"
+}

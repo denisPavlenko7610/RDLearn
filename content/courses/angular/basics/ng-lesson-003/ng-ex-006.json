@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "ng-ex-006",
+  "locale": "ru",
+  "revision": 1,
+  "language": "angular",
+  "kind": "WebPage",
+  "title": "Полка пуста",
+  "purpose": "Пустое место без слов похоже на поломку.",
+  "statement": "Когда посылок нет, покажи `<li>Всё раздали</li>` через `@empty`. А последнюю посылку в списке выдели тегом `<b>`.",
+  "starterCode": "import {Component, signal} from '@angular/core';\n\n@Component({\n    selector: 'app-root',\n    template: `\n        <ul>\n            @for (name of parcels(); track name) {\n                <li>{{ name }}</li>\n            }\n        </ul>\n        <button (click)=\"give()\">Выдать</button>\n    `,\n})\nexport class App {\n    readonly parcels = signal(['Чайник', 'Лампа']);\n\n    give() {\n        this.parcels.update(list => list.slice(1));\n    }\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Последняя выделена",
+      "select": "li b",
+      "count": 1,
+      "text": "Лампа"
+    },
+    {
+      "id": "goal-2",
+      "title": "Пусто сказано словами",
+      "select": "li",
+      "text": "Всё раздали",
+      "steps": [
+        "click button",
+        "click button"
+      ]
+    }
+  ],
+  "hints": [
+    "Как узнать, что строка последняя?",
+    "`$last` внутри `@for`.",
+    "@if ($last) { <b>{{ name }}</b> } @else { {{ name }} }"
+  ],
+  "solution": "import {Component, signal} from '@angular/core';\n\n@Component({\n    selector: 'app-root',\n    template: `\n        <ul>\n            @for (name of parcels(); track name) {\n                <li>@if ($last) { <b>{{ name }}</b> } @else { {{ name }} }</li>\n            } @empty {\n                <li>Всё раздали</li>\n            }\n        </ul>\n        <button (click)=\"give()\">Выдать</button>\n    `,\n})\nexport class App {\n    readonly parcels = signal(['Чайник', 'Лампа']);\n\n    give() {\n        this.parcels.update(list => list.slice(1));\n    }\n}\n",
+  "explanation": "`@empty` стоит сразу за `@for` и срабатывает только для пустого списка.",
+  "difficulty": "medium"
+}

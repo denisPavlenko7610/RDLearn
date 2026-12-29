@@ -16,7 +16,7 @@
 | Командная строка, ОС, сети                             | свой симулятор терминала                 | без загрузки | работает         |
 | JavaScript                                             | QuickJS                                  | 0,25 МБ      | работает         |
 | SQL                                                    | SQLite (`sql.js`)                        | 0,36 МБ      | работает         |
-| HTML, CSS, DOM, React, Vue                             | iframe браузера, ADR-026 и ADR-027       | до 0,41 МБ   | работает         |
+| HTML, CSS, DOM, React, Vue, Angular                    | iframe браузера, ADR-026 и ADR-027       | до 0,55 МБ   | работает         |
 | TypeScript                                             | компилятор 6.0, затем QuickJS            | 1,5 МБ       | работает         |
 | Git                                                    | терминал, возможно `isomorphic-git`      | до 0,07 МБ   | CF-3667          |
 | PostgreSQL                                             | PGlite                                   | 5,3 МБ       | CF-3668          |

@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "ng-ex-005",
+  "locale": "ru",
+  "revision": 1,
+  "language": "angular",
+  "kind": "WebPage",
+  "title": "Список дежурных",
+  "purpose": "Список из данных обновляется сам, без правки шаблона.",
+  "statement": "Покажи каждого из `crew()` строкой `<li>`.",
+  "starterCode": "import {Component, signal} from '@angular/core';\n\n@Component({\n    selector: 'app-root',\n    template: `\n        <ul>\n            <li></li>\n        </ul>\n        <button (click)=\"join()\">Ещё один</button>\n    `,\n})\nexport class App {\n    readonly crew = signal(['Кай', 'Рен']);\n\n    join() {\n        this.crew.update(list => [...list, 'Ада']);\n    }\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Двое на смене",
+      "select": "li",
+      "count": 2
+    },
+    {
+      "id": "goal-2",
+      "title": "Третий тоже виден",
+      "select": "li:last-child",
+      "text": "Ада",
+      "steps": [
+        "click button"
+      ]
+    }
+  ],
+  "hints": [
+    "Каким блоком повторить тег?",
+    "`@for (name of crew(); track name) { … }`",
+    "<li>{{ name }}</li> внутри блока."
+  ],
+  "solution": "import {Component, signal} from '@angular/core';\n\n@Component({\n    selector: 'app-root',\n    template: `\n        <ul>\n            @for (name of crew(); track name) {\n                <li>{{ name }}</li>\n            }\n        </ul>\n        <button (click)=\"join()\">Ещё один</button>\n    `,\n})\nexport class App {\n    readonly crew = signal(['Кай', 'Рен']);\n\n    join() {\n        this.crew.update(list => [...list, 'Ада']);\n    }\n}\n",
+  "explanation": "Новый дежурный появился, и шаблон менять не пришлось.",
+  "difficulty": "easy"
+}

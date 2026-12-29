@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "ng-ex-004",
+  "locale": "ru",
+  "revision": 1,
+  "language": "angular",
+  "kind": "WebPage",
+  "title": "Эхо в трубке",
+  "purpose": "Событие приносит с собой всё, что нужно знать.",
+  "statement": "Показывай в абзаце то, что вводят, заглавными буквами. Метод `hear` уже подключить некому: сделай это.",
+  "starterCode": "import {Component, signal} from '@angular/core';\n\n@Component({\n    selector: 'app-root',\n    template: `\n        <input>\n        <p>{{ text() }}</p>\n    `,\n})\nexport class App {\n    readonly text = signal('');\n\n    hear(event: Event) {\n\n    }\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Эхо отвечает",
+      "select": "p",
+      "text": "АУ",
+      "steps": [
+        "type input = ау"
+      ]
+    }
+  ],
+  "hints": [
+    "Как передать событие в метод?",
+    "`(input)=\"hear($event)\"`.",
+    "this.text.set((event.target as HTMLInputElement).value.toUpperCase());"
+  ],
+  "solution": "import {Component, signal} from '@angular/core';\n\n@Component({\n    selector: 'app-root',\n    template: `\n        <input (input)=\"hear($event)\">\n        <p>{{ text() }}</p>\n    `,\n})\nexport class App {\n    readonly text = signal('');\n\n    hear(event: Event) {\n        this.text.set((event.target as HTMLInputElement).value.toUpperCase());\n    }\n}\n",
+  "explanation": "`$event` это обычное событие браузера, ничего нового учить не пришлось.",
+  "difficulty": "medium"
+}

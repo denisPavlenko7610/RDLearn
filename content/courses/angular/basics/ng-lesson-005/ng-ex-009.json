@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "ng-ex-009",
+  "locale": "ru",
+  "revision": 2,
+  "language": "angular",
+  "kind": "WebPage",
+  "title": "Новый росток",
+  "purpose": "Самая частая причина «экран не обновился».",
+  "statement": "`plant` добавляет росток через `push`, и число на табличке не растёт. Исправь.",
+  "starterCode": "import {Component, computed, signal} from '@angular/core';\n\n@Component({\n    selector: 'app-root',\n    template: `\n        <p>Ростков: {{ total() }}</p>\n        <button (click)=\"plant()\">Посадить</button>\n    `,\n})\nexport class App {\n    readonly beds = signal(['мята']);\n    readonly total = computed(() => this.beds().length);\n\n    plant() {\n        this.beds().push('томат');\n    }\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Росток посчитан",
+      "select": "p",
+      "text": "Ростков: 2",
+      "steps": [
+        "click button"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "И ещё один",
+      "select": "p",
+      "text": "Ростков: 3",
+      "steps": [
+        "click button",
+        "click button"
+      ]
+    }
+  ],
+  "hints": [
+    "Что должно стать новым?",
+    "Сам массив.",
+    "this.beds.update(list => [...list, 'томат']);"
+  ],
+  "solution": "import {Component, computed, signal} from '@angular/core';\n\n@Component({\n    selector: 'app-root',\n    template: `\n        <p>Ростков: {{ total() }}</p>\n        <button (click)=\"plant()\">Посадить</button>\n    `,\n})\nexport class App {\n    readonly beds = signal(['мята']);\n    readonly total = computed(() => this.beds().length);\n\n    plant() {\n        this.beds.update(list => [...list, 'томат']);\n    }\n}\n",
+  "explanation": "Старый массив остался нетронутым, сигнал увидел новый.",
+  "difficulty": "easy"
+}

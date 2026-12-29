@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "ng-ex-909",
+  "locale": "ru",
+  "revision": 1,
+  "language": "angular",
+  "kind": "WebPage",
+  "title": "Учебная тревога",
+  "purpose": "Настоящую службу подменяют тихой, не трогая остальной код.",
+  "request": {
+    "programId": "drill-alarm",
+    "speaker": "mark",
+    "mood": "neutral",
+    "text": "Учебную тревогу проводили по-настоящему. Три корабля уплыли. Вернулись два. Нужна тихая сирена для учений.",
+    "after": {
+      "mood": "happy",
+      "text": "Учения прошли тихо. Корабли на месте. Все три."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Теперь никто не верит и в настоящую. Работаем над этим."
+    }
+  },
+  "statement": "`Siren` кричит `УУУ`. Создай `QuietSiren`, который возвращает `тренировка`, и подставь его вместо `Siren` в `appConfig`.",
+  "starterCode": "import {ApplicationConfig, Component, inject, Service, signal} from '@angular/core';\n\n@Service()\nexport class Siren {\n    sound() {\n        return 'УУУ';\n    }\n}\n\n@Component({\n    selector: 'app-root',\n    template: `<button (click)=\"heard.set(siren.sound())\">Тревога</button><p>{{ heard() }}</p>`,\n})\nexport class App {\n    readonly siren = inject(Siren);\n    readonly heard = signal('');\n}\n\nexport const appConfig: ApplicationConfig = {\n    providers: [],\n};\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "На учениях тихо",
+      "select": "p",
+      "text": "тренировка",
+      "steps": [
+        "click button"
+      ]
+    }
+  ],
+  "hints": [
+    "Чем заменить один класс другим?",
+    "`{provide: Siren, useClass: QuietSiren}`.",
+    "export class QuietSiren extends Siren { override sound() { return 'тренировка'; } }"
+  ],
+  "solution": "import {ApplicationConfig, Component, inject, Service, signal} from '@angular/core';\n\n@Service()\nexport class Siren {\n    sound() {\n        return 'УУУ';\n    }\n}\n\n@Service()\nexport class QuietSiren extends Siren {\n    override sound() {\n        return 'тренировка';\n    }\n}\n\n@Component({\n    selector: 'app-root',\n    template: `<button (click)=\"heard.set(siren.sound())\">Тревога</button><p>{{ heard() }}</p>`,\n})\nexport class App {\n    readonly siren = inject(Siren);\n    readonly heard = signal('');\n}\n\nexport const appConfig: ApplicationConfig = {\n    providers: [{provide: Siren, useClass: QuietSiren}],\n};\n",
+  "explanation": "`App` по-прежнему просит `Siren` и не знает о подмене.",
+  "difficulty": "medium"
+}
