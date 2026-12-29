@@ -92,3 +92,19 @@ test('SQL checks the state of the table after a change', async ({page}) => {
     await submit(sample.solution);
     await expect(result).toHaveText('ПРОВЕРКА ПРОЙДЕНА');
 });
+
+test('TypeScript shows every type error before the run and checks the fixed program', async ({page}) => {
+    await page.goto('/practice/ts-ex-002');
+    const output = page.locator('#practice-output');
+    const check = page.getByRole('button', {name: /Проверить/});
+    await check.click();
+    await expect(output.locator('.result-state')).toHaveText('ОШИБКА КОМПИЛЯЦИИ');
+    await expect(output.locator('.diagnostic')).toHaveCount(2);
+    await expect(output.locator('.diagnostic').first()).toContainText('TS7006');
+    await replaceSource(
+        page,
+        "function badge(name: string, floor: number) {\n    return `${name}, этаж ${floor}`;\n}\n\nconsole.log(badge('Мира', 3));",
+    );
+    await check.click();
+    await expect(output.locator('.result-state')).toHaveText('ПРОВЕРКА ПРОЙДЕНА');
+});

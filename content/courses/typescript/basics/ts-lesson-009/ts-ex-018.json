@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ts-ex-018",
+  "locale": "ru",
+  "revision": 1,
+  "language": "typescript",
+  "kind": "ConsoleOutput",
+  "title": "Номер выдаст порт",
+  "purpose": "Тип не даёт передать то, чего ещё не существует.",
+  "statement": "`register` получает корабль без `id` и `berth` и сам их добавляет. Опиши `NewShip` через `Ship`.",
+  "starterCode": "interface Ship {\n    id: number;\n    berth: string;\n    name: string;\n    crew: number;\n}\n\ntype NewShip = Ship;\n\nlet nextId = 1;\nfunction register(ship: NewShip): Ship {\n    return {...ship, id: nextId, berth: `Причал ${nextId++}`};\n}\n\nconsole.log(register({name: 'Искра', crew: 2}));\nconsole.log(register({name: 'Чайка', crew: 4}).berth);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "{ name: 'Искра', crew: 2, id: 1, berth: 'Причал 1' }\nПричал 2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "name: 'Искра'",
+          "to": "name: 'Кит'"
+        }
+      ],
+      "expectedStdout": "{ name: 'Кит', crew: 2, id: 1, berth: 'Причал 1' }\nПричал 2\n"
+    }
+  ],
+  "hints": [
+    "Какой помощник убирает поля?",
+    "`Omit`, несколько имён через `|`.",
+    "type NewShip = Omit<Ship, 'id' | 'berth'>;"
+  ],
+  "solution": "interface Ship {\n    id: number;\n    berth: string;\n    name: string;\n    crew: number;\n}\n\ntype NewShip = Omit<Ship, 'id' | 'berth'>;\n\nlet nextId = 1;\nfunction register(ship: NewShip): Ship {\n    return {...ship, id: nextId, berth: `Причал ${nextId++}`};\n}\n\nconsole.log(register({name: 'Искра', crew: 2}));\nconsole.log(register({name: 'Чайка', crew: 4}).berth);\n",
+  "explanation": "Подсунуть свой номер теперь нельзя: такого поля в `NewShip` нет.",
+  "difficulty": "medium"
+}

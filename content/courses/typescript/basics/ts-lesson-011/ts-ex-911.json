@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ts-ex-911",
+  "locale": "ru",
+  "revision": 1,
+  "language": "typescript",
+  "kind": "ConsoleOutput",
+  "title": "Трафарет для грядок",
+  "purpose": "Один план сада задаёт форму всем остальным бланкам.",
+  "request": {
+    "programId": "bed-stencil",
+    "speaker": "aravind",
+    "mood": "neutral",
+    "text": "Для каждой грядки нужны кнопки: полить мяту, полить томат. Добавил базилик, а кнопку забыл. Базилик молча страдал.",
+    "after": {
+      "mood": "happy",
+      "text": "Кнопка базилика появилась первой. Он расправил листья."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Посадил кактус. Кнопку сделал, но редко нажимаю."
+    }
+  },
+  "statement": "`Actions<T>` это методы `waterMint`, `waterTomato`: по одному на каждое поле `Garden`, каждый без параметров и результата.",
+  "starterCode": "interface Garden {\n    mint: number;\n    tomato: number;\n}\n\ntype Actions<T> = {[Key in keyof T]: () => void};\n\nconst garden: Garden = {mint: 1, tomato: 2};\nconst actions: Actions<Garden> = {\n    waterMint: () => void garden.mint++,\n    waterTomato: () => void garden.tomato++,\n};\n\nactions.waterMint();\nactions.waterTomato();\nactions.waterTomato();\nconsole.log(garden);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "{ mint: 2, tomato: 4 }\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "mint: 1",
+          "to": "mint: 5"
+        }
+      ],
+      "expectedStdout": "{ mint: 6, tomato: 4 }\n"
+    }
+  ],
+  "hints": [
+    "Из чего собрать имя метода?",
+    "`` `water${Capitalize<Key>}` `` после `as`.",
+    "{[Key in keyof T & string as `water${Capitalize<Key>}`]: () => void}"
+  ],
+  "solution": "interface Garden {\n    mint: number;\n    tomato: number;\n}\n\ntype Actions<T> = {[Key in keyof T & string as `water${Capitalize<Key>}`]: () => void};\n\nconst garden: Garden = {mint: 1, tomato: 2};\nconst actions: Actions<Garden> = {\n    waterMint: () => void garden.mint++,\n    waterTomato: () => void garden.tomato++,\n};\n\nactions.waterMint();\nactions.waterTomato();\nactions.waterTomato();\nconsole.log(garden);\n",
+  "explanation": "Посади третье растение в `Garden`, и компилятор попросит кнопку.",
+  "difficulty": "hard"
+}

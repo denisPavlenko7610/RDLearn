@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ts-ex-909",
+  "locale": "ru",
+  "revision": 1,
+  "language": "typescript",
+  "kind": "ConsoleOutput",
+  "title": "Кому какой бланк",
+  "purpose": "Лишние поля не попадают туда, где им не место.",
+  "request": {
+    "programId": "right-form",
+    "speaker": "zoya",
+    "mood": "neutral",
+    "text": "В меню для гостей случайно напечатали секрет соуса. Теперь его знают все. Пусть в меню попадает только название и цена.",
+    "after": {
+      "mood": "happy",
+      "text": "Секрет снова секрет. Гости спрашивают, я улыбаюсь."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Кто-то угадал соус. Меняем рецепт. Опять."
+    }
+  },
+  "statement": "`MenuRow` это только `name` и `price` из `Dish`. Функция `toMenu` должна вернуть именно их, без `secret`.",
+  "starterCode": "interface Dish {\n    name: string;\n    price: number;\n    secret: string;\n}\n\ntype MenuRow = Dish;\n\nfunction toMenu(dishes: Dish[]): MenuRow[] {\n    return dishes;\n}\n\nconsole.log(toMenu([{name: 'Паста', price: 7, secret: 'мускат'}, {name: 'Какао', price: 3, secret: 'соль'}]));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "[ { name: 'Паста', price: 7 }, { name: 'Какао', price: 3 } ]\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "price: 7",
+          "to": "price: 9"
+        }
+      ],
+      "expectedStdout": "[ { name: 'Паста', price: 9 }, { name: 'Какао', price: 3 } ]\n"
+    }
+  ],
+  "hints": [
+    "Как взять из типа два поля?",
+    "`Pick<Dish, 'name' | 'price'>`.",
+    "return dishes.map(({name, price}) => ({name, price}));"
+  ],
+  "solution": "interface Dish {\n    name: string;\n    price: number;\n    secret: string;\n}\n\ntype MenuRow = Pick<Dish, 'name' | 'price'>;\n\nfunction toMenu(dishes: Dish[]): MenuRow[] {\n    return dishes.map(({name, price}) => ({name, price}));\n}\n\nconsole.log(toMenu([{name: 'Паста', price: 7, secret: 'мускат'}, {name: 'Какао', price: 3, secret: 'соль'}]));\n",
+  "explanation": "Тип ничего не вырезает сам, поэтому лишнее поле убирает код.",
+  "difficulty": "medium"
+}

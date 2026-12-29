@@ -1,6 +1,6 @@
 const pause = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 /** Lets a framework draw the change; hidden frames get no animation frames. */
-const redrawMs = 15;
+const redrawMs = 30;
 
 /** React keeps its own copy of the value, so the change must look like one made by the browser. */
 function setValue(element: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement, value: string) {

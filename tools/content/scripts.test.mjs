@@ -1,4 +1,4 @@
-// Runs the JavaScript and SQL programs of the courses in the same interpreters as the browser does.
+// Runs the JavaScript, TypeScript and SQL programs of the courses in the same interpreters as the browser does.
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -6,10 +6,13 @@ import { test } from 'node:test';
 import variant from '@jitl/quickjs-wasmfile-release-sync';
 import Ajv from 'ajv';
 import initSqlJs from 'sql.js';
+import ts from 'typescript-browser';
 import { checkOutput } from '../../apps/runner/src/workers/check.ts';
 import { createJavaScript } from '../../apps/runner/src/workers/javascript.ts';
 import { executeScript } from '../../apps/runner/src/workers/script-worker.ts';
 import { createSql } from '../../apps/runner/src/workers/sqlite.ts';
+import { createTypeScript } from '../../apps/runner/src/workers/typescript.ts';
+import { readTypeScriptLib, typeScriptLibName } from '../../apps/runner/typescript-lib.ts';
 import { parsePredict } from '../../apps/web/src/learning/lessons/activities/light-steps.ts';
 import { courseDirectories } from './courses.ts';
 import { findExerciseProblems } from './exercise-tests.mjs';
@@ -17,8 +20,10 @@ import { readBlocks, readExamples } from './lesson-blocks.mjs';
 
 const require = createRequire(import.meta.url);
 const wasm = readFileSync(require.resolve('@jitl/quickjs-wasmfile-release-sync/wasm'));
+const javascript = createJavaScript(variant, await WebAssembly.compile(wasm));
 const interpreters = {
-  javascript: createJavaScript(variant, await WebAssembly.compile(wasm)),
+  javascript: (source, write) => javascript(source, write),
+  typescript: createTypeScript(ts, readTypeScriptLib(), typeScriptLibName, javascript),
   sql: createSql(await initSqlJs()),
 };
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
@@ -74,7 +79,7 @@ test('an SQL lesson runs its examples over its own tables', async () => {
   await assert.rejects(verifyLesson('sample', lesson.replace('n\n1\n', 'n\n2\n')));
 });
 
-test('every JavaScript and SQL program of the courses works as written', async () => {
+test('every JavaScript, TypeScript and SQL program of the courses works as written', async () => {
   for (const directory of courseDirectories) {
     const root = `../../content/courses/${directory}/`;
     for (const lessonId of readJson(`${root}course.json`).modules.flatMap((module) => module.lessonIds)) {

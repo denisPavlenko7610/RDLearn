@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ts-ex-027",
+  "locale": "ru",
+  "revision": 1,
+  "language": "typescript",
+  "kind": "ConsoleOutput",
+  "title": "Отказ в подписи",
+  "purpose": "Вызывающий узнаёт о возможной неудаче из типа, а не из аварии.",
+  "statement": "`findDock` бросает ошибку. Пусть вместо этого возвращает `Result`: найденный номер или `problem` с текстом `нет причала для «имя»`.",
+  "starterCode": "type Result<Value> = {ok: true; value: Value} | {ok: false; problem: string};\n\nconst docks = new Map([['Чайка', 3], ['Кит', 7]]);\n\nfunction findDock(ship: string): number {\n    const dock = docks.get(ship);\n    if (dock === undefined) throw new Error(`нет причала для «${ship}»`);\n    return dock;\n}\n\nfor (const ship of ['Чайка', 'Призрак', 'Кит']) {\n    const dock = findDock(ship);\n    console.log(dock.ok ? `${ship}: причал ${dock.value}` : dock.problem);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Чайка: причал 3\nнет причала для «Призрак»\nКит: причал 7\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "['Чайка', 'Призрак', 'Кит']",
+          "to": "['Туман', 'Кит']"
+        }
+      ],
+      "expectedStdout": "нет причала для «Туман»\nКит: причал 7\n"
+    }
+  ],
+  "hints": [
+    "Какие два ответа возможны?",
+    "`{ok: true, value}` и `{ok: false, problem}`.",
+    "if (dock === undefined) return {ok: false, problem: `нет причала для «${ship}»`};"
+  ],
+  "solution": "type Result<Value> = {ok: true; value: Value} | {ok: false; problem: string};\n\nconst docks = new Map([['Чайка', 3], ['Кит', 7]]);\n\nfunction findDock(ship: string): Result<number> {\n    const dock = docks.get(ship);\n    if (dock === undefined) return {ok: false, problem: `нет причала для «${ship}»`};\n    return {ok: true, value: dock};\n}\n\nfor (const ship of ['Чайка', 'Призрак', 'Кит']) {\n    const dock = findDock(ship);\n    console.log(dock.ok ? `${ship}: причал ${dock.value}` : dock.problem);\n}\n",
+  "explanation": "Цикл дошёл до конца: отказ одного корабля не остановил остальных.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ts-ex-014",
+  "locale": "ru",
+  "revision": 1,
+  "language": "typescript",
+  "kind": "ConsoleOutput",
+  "title": "Колонка таблицы",
+  "purpose": "Имя колонки, которой нет, не доживёт до запуска.",
+  "statement": "`column` достаёт одно поле у каждого объекта. Подпиши её через `keyof`, чтобы тип результата был точным.",
+  "starterCode": "function column(rows: object[], key: string): unknown[] {\n    return rows.map(row => row[key]);\n}\n\nconst ships = [{name: 'Чайка', crew: 4}, {name: 'Кит', crew: 12}];\nconsole.log(column(ships, 'name').join(' и '));\nconsole.log(column(ships, 'crew').reduce((sum, crew) => sum + crew, 0));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Чайка и Кит\n16\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "crew: 4",
+          "to": "crew: 10"
+        }
+      ],
+      "expectedStdout": "Чайка и Кит\n22\n"
+    }
+  ],
+  "hints": [
+    "Чем ограничить имя колонки?",
+    "`Key extends keyof Row`.",
+    "function column<Row, Key extends keyof Row>(rows: Row[], key: Key): Row[Key][]"
+  ],
+  "solution": "function column<Row, Key extends keyof Row>(rows: Row[], key: Key): Row[Key][] {\n    return rows.map(row => row[key]);\n}\n\nconst ships = [{name: 'Чайка', crew: 4}, {name: 'Кит', crew: 12}];\nconsole.log(column(ships, 'name').join(' и '));\nconsole.log(column(ships, 'crew').reduce((sum, crew) => sum + crew, 0));\n",
+  "explanation": "Колонка `crew` оказалась массивом чисел, поэтому её можно сложить.",
+  "difficulty": "medium"
+}

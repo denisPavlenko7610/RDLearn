@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "ts-ex-913",
+  "locale": "ru",
+  "revision": 1,
+  "language": "typescript",
+  "kind": "ConsoleOutput",
+  "title": "Радиограмма",
+  "purpose": "Неправильное сообщение отвергают на входе, а не в порту.",
+  "request": {
+    "programId": "radiogram",
+    "speaker": "kai",
+    "mood": "neutral",
+    "text": "Пришло «прибываем в 25:70». Подпись есть, печать есть, смысла нет. Проверяй время, прежде чем показывать мне.",
+    "after": {
+      "mood": "happy",
+      "text": "«25:70» не прошло. Зато 08:40 уже швартуется."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Прошло «00:00». Формально честно. Ночь будет долгой."
+    }
+  },
+  "statement": "`isTime` это защитник для типа `Time`. Часы от 0 до 23, минуты от 0 до 59, между ними двоеточие.",
+  "starterCode": "type Time = `${number}:${number}`;\n\nfunction isTime(value: string): value is Time {\n    return value.includes(':');\n}\n\nfunction meet(time: Time) {\n    console.log(`встречаем в ${time}`);\n}\n\nfor (const text of ['08:40', '25:70', 'скоро']) {\n    if (isTime(text)) meet(text);\n    else console.log(`не время: ${text}`);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "встречаем в 08:40\nне время: 25:70\nне время: скоро\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "'08:40'",
+          "to": "'23:59'"
+        }
+      ],
+      "expectedStdout": "встречаем в 23:59\nне время: 25:70\nне время: скоро\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "'25:70'",
+          "to": "'12:60'"
+        }
+      ],
+      "expectedStdout": "встречаем в 08:40\nне время: 12:60\nне время: скоро\n"
+    }
+  ],
+  "hints": [
+    "Как получить числа из текста?",
+    "`value.split(':').map(Number)`, частей должно быть две.",
+    "return parts.length === 2 && hours >= 0 && hours < 24 && minutes >= 0 && minutes < 60;"
+  ],
+  "solution": "type Time = `${number}:${number}`;\n\nfunction isTime(value: string): value is Time {\n    const [hours, minutes, ...rest] = value.split(':').map(Number);\n    return rest.length === 0 && hours >= 0 && hours < 24 && minutes >= 0 && minutes < 60;\n}\n\nfunction meet(time: Time) {\n    console.log(`встречаем в ${time}`);\n}\n\nfor (const text of ['08:40', '25:70', 'скоро']) {\n    if (isTime(text)) meet(text);\n    else console.log(`не время: ${text}`);\n}\n",
+  "explanation": "После проверки `meet` принимает строку, хотя до неё не принимала.",
+  "difficulty": "medium"
+}

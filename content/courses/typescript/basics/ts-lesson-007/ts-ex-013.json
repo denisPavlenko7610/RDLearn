@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ts-ex-013",
+  "locale": "ru",
+  "revision": 1,
+  "language": "typescript",
+  "kind": "ConsoleOutput",
+  "title": "У кого есть имя",
+  "purpose": "Ограничение просит ровно то, что нужно функции.",
+  "statement": "`names` должна работать с любыми объектами, у которых есть текстовое поле `name`.",
+  "starterCode": "function names<T>(items: T[]): string {\n    return items.map(item => item.name).join(', ');\n}\n\nconsole.log(names([{name: 'Чайка', crew: 4}, {name: 'Искра', crew: 2}]));\nconsole.log(names([{name: 'Кай', age: 34}]));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Чайка, Искра\nКай\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "name: 'Чайка'",
+          "to": "name: 'Кит'"
+        }
+      ],
+      "expectedStdout": "Кит, Искра\nКай\n"
+    }
+  ],
+  "hints": [
+    "Чего не хватает у `T`?",
+    "Обещания, что `name` есть: `T extends {name: string}`.",
+    "function names<T extends {name: string}>(items: T[]): string"
+  ],
+  "solution": "function names<T extends {name: string}>(items: T[]): string {\n    return items.map(item => item.name).join(', ');\n}\n\nconsole.log(names([{name: 'Чайка', crew: 4}, {name: 'Искра', crew: 2}]));\nconsole.log(names([{name: 'Кай', age: 34}]));\n",
+  "explanation": "Лишние поля не мешают: требовали только имя.",
+  "difficulty": "easy"
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ts-ex-028",
+  "locale": "ru",
+  "revision": 1,
+  "language": "typescript",
+  "kind": "ConsoleOutput",
+  "title": "Туман не забыт",
+  "purpose": "Компилятор приводит к месту, где забыли новый случай.",
+  "statement": "Программа не собирается: в `react` не хватает случая. Допиши его: для `туман` верни `включаем маяк`.",
+  "starterCode": "type Alarm = 'дым' | 'вода' | 'туман';\n\nfunction unexpected(value: never): never {\n    throw new Error(`Неизвестный случай: ${value}`);\n}\n\nfunction react(alarm: Alarm): string {\n    switch (alarm) {\n        case 'дым':\n            return 'зовём Рена';\n        case 'вода':\n            return 'закрываем шлюз';\n        default:\n            return unexpected(alarm);\n    }\n}\n\nconsole.log(react('дым'));\nconsole.log(react('туман'));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "зовём Рена\nвключаем маяк\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "react('туман')",
+          "to": "react('вода')"
+        }
+      ],
+      "expectedStdout": "зовём Рена\nзакрываем шлюз\n"
+    }
+  ],
+  "hints": [
+    "О каком значении говорит ошибка?",
+    "`'туман'` дошёл до `default`.",
+    "case 'туман': return 'включаем маяк';"
+  ],
+  "solution": "type Alarm = 'дым' | 'вода' | 'туман';\n\nfunction unexpected(value: never): never {\n    throw new Error(`Неизвестный случай: ${value}`);\n}\n\nfunction react(alarm: Alarm): string {\n    switch (alarm) {\n        case 'дым':\n            return 'зовём Рена';\n        case 'вода':\n            return 'закрываем шлюз';\n        case 'туман':\n            return 'включаем маяк';\n        default:\n            return unexpected(alarm);\n    }\n}\n\nconsole.log(react('дым'));\nconsole.log(react('туман'));\n",
+  "explanation": "Когда тревог станет двадцать, правило не изменится.",
+  "difficulty": "medium"
+}

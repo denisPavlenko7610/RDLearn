@@ -726,3 +726,24 @@
 | Арсен | parcel-wizard | vue-ex-916 |
 | Вера | lock-review | vue-ex-917 |
 | Мира | fair-rota | vue-ex-918 |
+
+### TypeScript
+
+| Герой | Идентификатор программы | Задание |
+|---|---|---|
+| Арсен | typed-ticket | ts-ex-901 |
+| Рен | no-any-parts | ts-ex-902 |
+| Кай | crew-form | ts-ex-903 |
+| Дельта | gate-lamp | ts-ex-904 |
+| Сэм | kitchen-line | ts-ex-905 |
+| Мира | labelled-box | ts-ex-906 |
+| Иона | catalog-sort | ts-ex-907 |
+| Даша | robot-shift | ts-ex-908 |
+| Зоя | right-form | ts-ex-909 |
+| Марк | access-list | ts-ex-910 |
+| Аравинд | bed-stencil | ts-ex-911 |
+| Дельта | track-switch | ts-ex-912 |
+| Кай | radiogram | ts-ex-913 |
+| Рен | breakdown-report | ts-ex-914 |
+| Лада | old-radio | ts-ex-915 |
+| Вера | reading-hall | ts-ex-916 |

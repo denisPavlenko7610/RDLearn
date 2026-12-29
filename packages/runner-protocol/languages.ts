@@ -43,6 +43,13 @@ const languages = {
         version: 'JavaScript',
         runtime: 'QuickJS · WASM',
     },
+    typescript: {
+        name: 'TypeScript',
+        icon: 'TS',
+        fileName: 'solution.ts',
+        version: 'TypeScript 6',
+        runtime: 'tsc 6.0 · QuickJS · WASM',
+    },
     sql: {name: 'SQL', icon: 'SQL', fileName: 'solution.sql', version: 'SQL · SQLite', runtime: 'SQLite · WASM'},
 } as const satisfies Record<string, LanguageInfo>;
 

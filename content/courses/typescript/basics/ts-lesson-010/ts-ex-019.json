@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ts-ex-019",
+  "locale": "ru",
+  "revision": 1,
+  "language": "typescript",
+  "kind": "ConsoleOutput",
+  "title": "Один список режимов",
+  "purpose": "Список, который нельзя забыть обновить, потому что он один.",
+  "statement": "`Mode` описан вручную и отстал от списка. Получи его из `modes`.",
+  "starterCode": "const modes = ['день', 'ночь', 'туман'];\ntype Mode = 'день' | 'ночь';\n\nfunction show(mode: Mode) {\n    console.log(`${modes.indexOf(mode) + 1} из ${modes.length}: ${mode}`);\n}\n\nshow('туман');\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "3 из 3: туман\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "show('туман')",
+          "to": "show('ночь')"
+        }
+      ],
+      "expectedStdout": "2 из 3: ночь\n"
+    }
+  ],
+  "hints": [
+    "Что нужно добавить к массиву, чтобы строки запомнились точно?",
+    "`as const`.",
+    "type Mode = (typeof modes)[number];"
+  ],
+  "solution": "const modes = ['день', 'ночь', 'туман'] as const;\ntype Mode = (typeof modes)[number];\n\nfunction show(mode: Mode) {\n    console.log(`${modes.indexOf(mode) + 1} из ${modes.length}: ${mode}`);\n}\n\nshow('туман');\n",
+  "explanation": "Теперь новый режим достаточно дописать в массив.",
+  "difficulty": "easy"
+}

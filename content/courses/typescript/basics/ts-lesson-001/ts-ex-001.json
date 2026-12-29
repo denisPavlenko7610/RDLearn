@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ts-ex-001",
+  "locale": "ru",
+  "revision": 1,
+  "language": "typescript",
+  "kind": "ConsoleOutput",
+  "title": "Лишние кавычки",
+  "purpose": "Первая ошибка типа, которую нужно прочитать и исправить.",
+  "statement": "Функция ждёт число, а получает строку. Исправь вызов, чтобы программа напечатала `Мест: 24`.",
+  "starterCode": "function seats(tables: number): number {\n    return tables * 4;\n}\n\nconsole.log(`Мест: ${seats('6')}`);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Мест: 24\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "`Мест: ${seats(",
+          "to": "`Мест: ${1 + seats("
+        }
+      ],
+      "expectedStdout": "Мест: 25\n"
+    }
+  ],
+  "hints": [
+    "Что говорит сообщение: что дали и что ждали?",
+    "Дали `string`, ждали `number`. Кавычки лишние.",
+    "console.log(`Мест: ${seats(6)}`);"
+  ],
+  "solution": "function seats(tables: number): number {\n    return tables * 4;\n}\n\nconsole.log(`Мест: ${seats(6)}`);\n",
+  "explanation": "Кавычки превращают число в текст, и компилятор это заметил.",
+  "difficulty": "easy"
+}

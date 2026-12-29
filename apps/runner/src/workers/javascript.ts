@@ -6,7 +6,8 @@ import {
     type QuickJSSyncVariant,
 } from 'quickjs-emscripten-core';
 import {javascriptPrelude} from './javascript-prelude.ts';
-import type {Interpreter, ScriptResult} from './script-worker.ts';
+import type {ScriptResult} from './script-worker.ts';
+import type {Place} from './source-map.ts';
 
 const fileName = 'solution.js';
 const memoryLimit = 32 * 1024 * 1024;
@@ -14,22 +15,25 @@ const memoryLimit = 32 * 1024 * 1024;
 const stackLimit = 256 * 1024;
 const recursionMessage = 'RangeError: слишком глубокая рекурсия. Проверь, остановится ли она.';
 
-function describeError(context: QuickJSContext, handle: QuickJSHandle): ScriptResult {
+function describeError(context: QuickJSContext, handle: QuickJSHandle, findPlace: (place: Place) => Place): ScriptResult {
     const error: unknown = context.dump(handle);
     if (typeof error !== 'object' || error === null || !('message' in error)) {
         return {outcome: 'runtime-error', message: `Uncaught ${typeof error === 'object' ? JSON.stringify(error) : String(error)}`};
     }
     const {name = 'Error', message, stack = '', fileName: origin} = error as Record<string, string | undefined>;
-    const [, line, column] = stack.match(/solution\.js:(\d+)(?::(\d+))?/) ?? [];
+    const [, stackLine, stackColumn] = stack.match(/solution\.js:(\d+)(?::(\d+))?/) ?? [];
+    const {line, column} = stackLine
+        ? findPlace({line: Number(stackLine), column: Number(stackColumn ?? 1)})
+        : {line: undefined, column: undefined};
     if (name === 'SyntaxError' && origin === fileName) {
         return {
             outcome: 'compile-error',
             message: `${name}: ${message}`,
-            line: Number(line ?? 1),
-            column: Number(column ?? 1),
+            line: line ?? 1,
+            column: column ?? 1,
         };
     }
-    const place = line ? `\nСтрока ${line}${column ? `, столбец ${column}` : ''}` : '';
+    const place = line ? `\nСтрока ${line}${stackColumn ? `, столбец ${column}` : ''}` : '';
     if (name === 'InternalError' && message === 'stack overflow') {
         return {outcome: 'runtime-error', message: recursionMessage + place};
     }
@@ -43,10 +47,15 @@ function describeError(context: QuickJSContext, handle: QuickJSHandle): ScriptRe
 }
 
 /** Every run gets its own copy of QuickJS: running out of memory or stack leaves the old one damaged. */
-export function createJavaScript(variant: QuickJSSyncVariant, wasmModule: WebAssembly.Module): Interpreter {
+export function createJavaScript(variant: QuickJSSyncVariant, wasmModule: WebAssembly.Module) {
     const compiled = newVariant(variant, {wasmModule});
 
-    return async (source, write) => {
+    return async (
+        source: string,
+        write: (line: string, isError?: boolean) => void,
+        /** Compiled code tells where its lines come from. */
+        findPlace: (place: Place) => Place = place => place,
+    ): Promise<ScriptResult> => {
         const quickjs = await newQuickJSWASMModuleFromVariant(compiled);
         const runtime = quickjs.newRuntime();
         runtime.setMemoryLimit(memoryLimit);
@@ -81,13 +90,13 @@ export function createJavaScript(variant: QuickJSSyncVariant, wasmModule: WebAss
 
             // A module gives the program top-level await.
             const evaluation = context.evalCode(source, fileName, {type: 'module'});
-            if (evaluation.error) return describeError(context, evaluation.error);
+            if (evaluation.error) return describeError(context, evaluation.error, findPlace);
 
             for (;;) {
                 const jobs = runtime.executePendingJobs();
-                if (jobs.error) return describeError(context, jobs.error);
+                if (jobs.error) return describeError(context, jobs.error, findPlace);
                 const program = context.getPromiseState(evaluation.value);
-                if (program.type === 'rejected') return describeError(context, program.error);
+                if (program.type === 'rejected') return describeError(context, program.error, findPlace);
 
                 const wait = context.getNumber(context.unwrapResult(context.callFunction(delay, context.undefined)));
                 if (wait < 0) {
@@ -100,7 +109,7 @@ export function createJavaScript(variant: QuickJSSyncVariant, wasmModule: WebAss
                 }
                 if (wait > 0) await new Promise(resolve => setTimeout(resolve, wait));
                 const fired = context.callFunction(fire, context.undefined);
-                if (fired.error) return describeError(context, fired.error);
+                if (fired.error) return describeError(context, fired.error, findPlace);
             }
         } catch (error) {
             // The browser ran out of stack before QuickJS did: RangeError in Chromium and WebKit, InternalError in Firefox.

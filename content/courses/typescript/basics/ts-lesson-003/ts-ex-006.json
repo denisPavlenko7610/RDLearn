@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ts-ex-006",
+  "locale": "ru",
+  "revision": 1,
+  "language": "typescript",
+  "kind": "ConsoleOutput",
+  "title": "Пара вместо списка",
+  "purpose": "Кортеж помнит, что на каком месте.",
+  "statement": "`minMax` возвращает `number[]`, и компилятор считает, что первого числа может не быть вовсе. Верни кортеж из двух чисел и сделай `span` числом.",
+  "starterCode": "function minMax(values: number[]): number[] {\n    return [Math.min(...values), Math.max(...values)];\n}\n\nconst pair: readonly [number, number] = minMax([4, 9, 1, 7]);\nconsole.log(`от ${pair[0]} до ${pair[1]}, размах ${pair[1] - pair[0]}`);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "от 1 до 9, размах 8\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[4, 9, 1, 7]",
+          "to": "[5, 5]"
+        }
+      ],
+      "expectedStdout": "от 5 до 5, размах 0\n"
+    }
+  ],
+  "hints": [
+    "Как записать «ровно два числа»?",
+    "`[number, number]`.",
+    "function minMax(values: number[]): [number, number]"
+  ],
+  "solution": "function minMax(values: number[]): [number, number] {\n    return [Math.min(...values), Math.max(...values)];\n}\n\nconst pair: readonly [number, number] = minMax([4, 9, 1, 7]);\nconsole.log(`от ${pair[0]} до ${pair[1]}, размах ${pair[1] - pair[0]}`);\n",
+  "explanation": "Подпись стала точнее, и проверять пустоту больше незачем.",
+  "difficulty": "medium"
+}

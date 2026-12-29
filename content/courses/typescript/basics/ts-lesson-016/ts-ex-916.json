@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ts-ex-916",
+  "locale": "ru",
+  "revision": 2,
+  "language": "typescript",
+  "kind": "ConsoleOutput",
+  "title": "Читательский зал",
+  "purpose": "Правила записаны в типах, поэтому спорить с ними не о чем.",
+  "request": {
+    "programId": "reading-hall",
+    "speaker": "vera",
+    "mood": "neutral",
+    "text": "Одну книгу выдали двоим. Обе стороны правы, книга в растерянности. Пусть зал сам отказывает.",
+    "after": {
+      "mood": "happy",
+      "text": "Второму вежливо отказали. Книга спокойна, читатель пьёт чай."
+    },
+    "again": {
+      "mood": "proud",
+      "text": "Возврат, выдача, отказ. Всё по правилам. Горжусь залом."
+    }
+  },
+  "statement": "`Book` бывает `на полке` или `у читателя` с именем в `reader`. `give` выдаёт книгу с полки, а если она занята, возвращает отказ `занято: имя`.",
+  "starterCode": "type Book = {place: string; reader?: string};\ntype Result = {ok: true; book: Book} | {ok: false; problem: string};\n\nfunction give(book: Book, reader: string): Result {\n    return {ok: true, book: {place: 'у читателя', reader}};\n}\n\nconst atlas: Book = {place: 'на полке'};\nconst first = give(atlas, 'Кай');\nconst second = first.ok ? give(first.book, 'Мира') : first;\nconsole.log(first.ok ? 'выдана' : first.problem);\nconsole.log(second.ok ? 'выдана' : second.problem);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "выдана\nзанято: Кай\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "give(atlas, 'Кай')",
+          "to": "give(atlas, 'Лада')"
+        }
+      ],
+      "expectedStdout": "выдана\nзанято: Лада\n"
+    }
+  ],
+  "hints": [
+    "Как описать, что имя есть только у выданной книги?",
+    "Двумя видами: `{place: 'на полке'}` и `{place: 'у читателя'; reader: string}`.",
+    "if (book.place === 'у читателя') return {ok: false, problem: `занято: ${book.reader}`};"
+  ],
+  "solution": "type Book = {place: 'на полке'} | {place: 'у читателя'; reader: string};\ntype Result = {ok: true; book: Book} | {ok: false; problem: string};\n\nfunction give(book: Book, reader: string): Result {\n    if (book.place === 'у читателя') return {ok: false, problem: `занято: ${book.reader}`};\n    return {ok: true, book: {place: 'у читателя', reader}};\n}\n\nconst atlas: Book = {place: 'на полке'};\nconst first = give(atlas, 'Кай');\nconst second = first.ok ? give(first.book, 'Мира') : first;\nconsole.log(first.ok ? 'выдана' : first.problem);\nconsole.log(second.ok ? 'выдана' : second.problem);\n",
+  "explanation": "Книги «на полке и у Кая сразу» в этом коде просто не существует.",
+  "difficulty": "hard"
+}

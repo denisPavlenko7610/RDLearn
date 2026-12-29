@@ -5,6 +5,7 @@ import LuaWorker from './workers/lua.worker?worker';
 import LuauWorker from './workers/luau.worker?worker';
 import PythonWorker from './workers/python.worker?worker';
 import SqlWorker from './workers/sql.worker?worker';
+import TypeScriptWorker from './workers/typescript.worker?worker';
 import {isSourceWithinLimit} from './frame/source-limit';
 import {
     isRunnerRequest,
@@ -24,6 +25,7 @@ const workers: Record<RunnerLanguage, new () => Worker> = {
     luau: LuauWorker,
     javascript: JavaScriptWorker,
     sql: SqlWorker,
+    typescript: TypeScriptWorker,
 };
 
 let worker: Worker | undefined;

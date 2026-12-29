@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ts-ex-032",
+  "locale": "ru",
+  "revision": 2,
+  "language": "typescript",
+  "kind": "ConsoleOutput",
+  "title": "Шина событий",
+  "purpose": "Имя события и его данные связаны, перепутать их нельзя.",
+  "statement": "Допиши типы `on` и `emit`, чтобы имя было ключом `Events`, а данные подходили именно этому событию.",
+  "starterCode": "interface PortEvents {\n    late: {ship: string; minutes: number};\n    fog: {place: string};\n}\n\nclass Bus<Events> {\n    #listeners: {[Name in keyof Events]?: ((data: Events[Name]) => void)[]} = {};\n\n    on(name: string, listener: (data: unknown) => void) {\n        (this.#listeners[name] ??= []).push(listener);\n    }\n\n    emit(name: string, data: unknown) {\n        this.#listeners[name]?.forEach(listener => listener(data));\n    }\n}\n\nconst bus = new Bus<PortEvents>();\nbus.on('late', ({ship, minutes}) => console.log(`${ship}: ${(minutes / 60).toFixed(2)} ч`));\nbus.on('fog', ({place}) => console.log(`туман, ${place.toUpperCase()}`));\nbus.emit('late', {ship: 'Чайка', minutes: 15});\nbus.emit('fog', {place: 'маяк'});\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Чайка: 0.25 ч\nтуман, МАЯК\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "minutes: 15",
+          "to": "minutes: 40"
+        }
+      ],
+      "expectedStdout": "Чайка: 0.67 ч\nтуман, МАЯК\n"
+    }
+  ],
+  "hints": [
+    "Что общего у имени и данных?",
+    "Параметр `Name extends keyof Events`, данные `Events[Name]`.",
+    "on<Name extends keyof Events>(name: Name, listener: (data: Events[Name]) => void)"
+  ],
+  "solution": "interface PortEvents {\n    late: {ship: string; minutes: number};\n    fog: {place: string};\n}\n\nclass Bus<Events> {\n    #listeners: {[Name in keyof Events]?: ((data: Events[Name]) => void)[]} = {};\n\n    on<Name extends keyof Events>(name: Name, listener: (data: Events[Name]) => void) {\n        (this.#listeners[name] ??= []).push(listener);\n    }\n\n    emit<Name extends keyof Events>(name: Name, data: Events[Name]) {\n        this.#listeners[name]?.forEach(listener => listener(data));\n    }\n}\n\nconst bus = new Bus<PortEvents>();\nbus.on('late', ({ship, minutes}) => console.log(`${ship}: ${(minutes / 60).toFixed(2)} ч`));\nbus.on('fog', ({place}) => console.log(`туман, ${place.toUpperCase()}`));\nbus.emit('late', {ship: 'Чайка', minutes: 15});\nbus.emit('fog', {place: 'маяк'});\n",
+  "explanation": "Внутри обработчика `minutes` уже число, подписывать ничего не пришлось.",
+  "difficulty": "hard"
+}

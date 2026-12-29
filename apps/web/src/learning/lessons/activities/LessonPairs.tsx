@@ -47,7 +47,13 @@ export function LessonPairs({step}: {step: Pairs}) {
                 className={complete ? (solved ? 'correct' : 'wrong') : undefined}
                 onClick={() => press(side, index)}
             >
-                {looksLikeCode(text) ? <code>{text}</code> : <span><InlineText>{text}</InlineText></span>}
+                {looksLikeCode(text) ? (
+                    <code>{text}</code>
+                ) : (
+                    <span>
+                        <InlineText>{text}</InlineText>
+                    </span>
+                )}
                 {linked >= 0 && <span className="lesson-pairs-number">{messages.lesson.pairs.number(linked + 1)}</span>}
             </button>
         );

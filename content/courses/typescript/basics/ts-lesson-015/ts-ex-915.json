@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ts-ex-915",
+  "locale": "ru",
+  "revision": 1,
+  "language": "typescript",
+  "kind": "ConsoleOutput",
+  "title": "Старая рация",
+  "purpose": "Чужому коду без типов пишут описание, и дальше он ведёт себя прилично.",
+  "request": {
+    "programId": "old-radio",
+    "speaker": "lada",
+    "mood": "neutral",
+    "text": "Нашла старую рацию. Она принимает что угодно и отвечает чем угодно. Барсик её боится. Напиши ей правила.",
+    "after": {
+      "mood": "happy",
+      "text": "Рация отвечает словами. Барсик лёг рядом."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Рация сказала «мяу». По правилам это текст, всё честно."
+    }
+  },
+  "statement": "`oldRadio` отдаёт `any`. Опиши интерфейс `Radio` с методами `tune(wave: number): void` и `listen(): string` и дай его переменной `radio`.",
+  "starterCode": "// Старый код, менять его нельзя.\nfunction oldRadio(): any {\n    let wave = 0;\n    return {tune: (next: number) => { wave = next; }, listen: () => (wave > 100 ? 'музыка' : 'шум')};\n}\n\nconst radio = oldRadio();\nradio.tune(101);\nconsole.log(radio.listn);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "МУЗЫКА\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "radio.tune(101)",
+          "to": "radio.tune(88)"
+        }
+      ],
+      "expectedStdout": "ШУМ\n"
+    }
+  ],
+  "hints": [
+    "Как из `any` получить нормальный тип?",
+    "Подпиши переменную: `const radio: Radio = oldRadio();`",
+    "interface Radio { tune(wave: number): void; listen(): string; }"
+  ],
+  "solution": "// Старый код, менять его нельзя.\nfunction oldRadio(): any {\n    let wave = 0;\n    return {tune: (next: number) => { wave = next; }, listen: () => (wave > 100 ? 'музыка' : 'шум')};\n}\n\ninterface Radio {\n    tune(wave: number): void;\n    listen(): string;\n}\n\nconst radio: Radio = oldRadio();\nradio.tune(101);\nconsole.log(radio.listen().toUpperCase());\n",
+  "explanation": "Дальше по коду никакого `any`: он остался внутри старой функции.",
+  "difficulty": "medium"
+}

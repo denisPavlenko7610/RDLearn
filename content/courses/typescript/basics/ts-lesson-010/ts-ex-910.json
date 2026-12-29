@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ts-ex-910",
+  "locale": "ru",
+  "revision": 1,
+  "language": "typescript",
+  "kind": "ConsoleOutput",
+  "title": "Список допущенных",
+  "purpose": "Право доступа берут из одного места, а не из памяти.",
+  "request": {
+    "programId": "access-list",
+    "speaker": "mark",
+    "mood": "neutral",
+    "text": "Список допущенных в трёх местах, и все разные. Сторож Семён уволен в двух из них. Сделай один.",
+    "after": {
+      "mood": "happy",
+      "text": "Список один. Семён наконец уволен полностью."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Семён вернулся. Дописал одну строку, и его узнали везде."
+    }
+  },
+  "statement": "Объект `rights` главный. `Role` это его ключи. `can` принимает только существующие роли и отвечает, есть ли право.",
+  "starterCode": "const rights = {\n    диспетчер: ['эфир', 'архив'],\n    техник: ['ангар'],\n    гость: [],\n} as const;\n\ntype Role = 'диспетчер' | 'техник' | 'сторож';\n\nfunction can(role: Role, right: string): string {\n    const allowed: readonly string[] = rights[role];\n    return `${role}, ${right}: ${allowed.includes(right) ? 'да' : 'нет'}`;\n}\n\nconsole.log(can('техник', 'ангар'));\nconsole.log(can('гость', 'архив'));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "техник, ангар: да\nгость, архив: нет\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "can('гость', 'архив')",
+          "to": "can('диспетчер', 'архив')"
+        }
+      ],
+      "expectedStdout": "техник, ангар: да\nдиспетчер, архив: да\n"
+    }
+  ],
+  "hints": [
+    "Как получить ключи объекта как тип?",
+    "`keyof typeof rights`.",
+    "return (rights[role] as readonly string[]).includes(right);"
+  ],
+  "solution": "const rights = {\n    диспетчер: ['эфир', 'архив'],\n    техник: ['ангар'],\n    гость: [],\n} as const;\n\ntype Role = keyof typeof rights;\n\nfunction can(role: Role, right: string): string {\n    const allowed: readonly string[] = rights[role];\n    return `${role}, ${right}: ${allowed.includes(right) ? 'да' : 'нет'}`;\n}\n\nconsole.log(can('техник', 'ангар'));\nconsole.log(can('гость', 'архив'));\n",
+  "explanation": "Роль, которой нет в объекте, компилятор не пропустит.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ts-ex-016",
+  "locale": "ru",
+  "revision": 1,
+  "language": "typescript",
+  "kind": "ConsoleOutput",
+  "title": "Обещание выполнено",
+  "purpose": "Компилятор перечислит, чего не хватает классу.",
+  "statement": "`Horn` обещает быть `Signal`, но не выполняет обещание. Допиши то, о чём скажет компилятор: `name` это `Горн`, `send` возвращает `Ту-у: текст`.",
+  "starterCode": "interface Signal {\n    readonly name: string;\n    send(text: string): string;\n}\n\nclass Radio implements Signal {\n    readonly name = 'Радио';\n    send(text: string) {\n        return `Пш-ш: ${text}`;\n    }\n}\n\nclass Horn implements Signal {\n}\n\nfunction broadcast(signals: Signal[], text: string) {\n    for (const signal of signals) console.log(`${signal.name} → ${signal.send(text)}`);\n}\n\nbroadcast([new Radio(), new Horn()], 'отбой');\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Радио → Пш-ш: отбой\nГорн → Ту-у: отбой\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "'отбой'",
+          "to": "'обед'"
+        }
+      ],
+      "expectedStdout": "Радио → Пш-ш: обед\nГорн → Ту-у: обед\n"
+    }
+  ],
+  "hints": [
+    "Что требует `Signal`?",
+    "Поле `name` и метод `send(text)`.",
+    "readonly name = 'Горн'; send(text: string) { return `Ту-у: ${text}`; }"
+  ],
+  "solution": "interface Signal {\n    readonly name: string;\n    send(text: string): string;\n}\n\nclass Radio implements Signal {\n    readonly name = 'Радио';\n    send(text: string) {\n        return `Пш-ш: ${text}`;\n    }\n}\n\nclass Horn implements Signal {\n    readonly name = 'Горн';\n    send(text: string) {\n        return `Ту-у: ${text}`;\n    }\n}\n\nfunction broadcast(signals: Signal[], text: string) {\n    for (const signal of signals) console.log(`${signal.name} → ${signal.send(text)}`);\n}\n\nbroadcast([new Radio(), new Horn()], 'отбой');\n",
+  "explanation": "Функция `broadcast` приняла оба сигнала, не зная, как они устроены.",
+  "difficulty": "medium"
+}

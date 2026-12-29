@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ts-ex-015",
+  "locale": "ru",
+  "revision": 1,
+  "language": "typescript",
+  "kind": "ConsoleOutput",
+  "title": "Кожух на механизме",
+  "purpose": "Спрятанное поле нельзя испортить случайно.",
+  "statement": "Поле `energy` меняют снаружи в обход правил. Спрячь его и меняй только через `charge`.",
+  "starterCode": "class Robot {\n    energy = 80;\n\n    charge(amount: number) {\n        this.energy += amount;\n    }\n\n    get status(): string {\n        return `заряд ${this.energy}`;\n    }\n}\n\nconst robot = new Robot();\nrobot.charge(30);\nconsole.log(robot.status);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "заряд 100\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "robot.charge(30);",
+          "to": "robot.charge(5);"
+        }
+      ],
+      "expectedStdout": "заряд 85\n"
+    }
+  ],
+  "hints": [
+    "Каким словом закрыть поле от других?",
+    "`private` или `#`.",
+    "robot.charge(30), а внутри `Math.min(100, …)`."
+  ],
+  "solution": "class Robot {\n    private energy = 80;\n\n    charge(amount: number) {\n        this.energy = Math.min(100, this.energy + amount);\n    }\n\n    get status(): string {\n        return `заряд ${this.energy}`;\n    }\n}\n\nconst robot = new Robot();\nrobot.charge(30);\nconsole.log(robot.status);\n",
+  "explanation": "Больше ста не бывает, потому что обойти `charge` нельзя.",
+  "difficulty": "easy"
+}

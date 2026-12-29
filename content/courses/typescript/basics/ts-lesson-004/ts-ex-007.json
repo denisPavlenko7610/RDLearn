@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ts-ex-007",
+  "locale": "ru",
+  "revision": 1,
+  "language": "typescript",
+  "kind": "ConsoleOutput",
+  "title": "Ноль тоже число",
+  "purpose": "Проверка на пустоту должна отличать «нет» от «ноль».",
+  "statement": "`visitors` принимает число или `null`. Для `null` верни `нет данных`, для числа `гостей: N`. Ноль это число.",
+  "starterCode": "function visitors(count: number): string {\n    return `гостей: ${count}`;\n}\n\nconsole.log(visitors(12));\nconsole.log(visitors(null));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "гостей: 12\nнет данных\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "visitors(12)",
+          "to": "visitors(0)"
+        }
+      ],
+      "expectedStdout": "гостей: 0\nнет данных\n"
+    }
+  ],
+  "hints": [
+    "Почему `!count` не подходит?",
+    "Он истинен и для нуля. Сравни с `null`.",
+    "if (count === null) return 'нет данных';"
+  ],
+  "solution": "function visitors(count: number | null): string {\n    if (count === null) return 'нет данных';\n    return `гостей: ${count}`;\n}\n\nconsole.log(visitors(12));\nconsole.log(visitors(null));\n",
+  "explanation": "После проверки остаётся только число.",
+  "difficulty": "easy"
+}

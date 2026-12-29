@@ -3,6 +3,7 @@ import {dirname, resolve} from 'node:path';
 import {createRequire} from 'node:module';
 import {defineConfig, loadEnv, type Plugin} from 'vite';
 import {dotnetAssets, dotnetBase} from './dotnet-assets.ts';
+import {readTypeScriptLib, typeScriptLibName} from './typescript-lib.ts';
 import {
     cspOrigin,
     livePagePath,
@@ -46,6 +47,19 @@ function pyodideAssets(): Plugin {
     };
 }
 
+/** The declarations of the language library become one module: the compiler has no disk to read them from. */
+function typeScriptLib(): Plugin {
+    const id = 'virtual:typescript-lib';
+    return {
+        name: 'rdlearn-typescript-lib',
+        resolveId: name => (name === id ? `\0${id}` : undefined),
+        load: name =>
+            name === `\0${id}`
+                ? `export const libName = ${JSON.stringify(typeScriptLibName)};\nexport const lib = ${JSON.stringify(readTypeScriptLib())};`
+                : undefined,
+    };
+}
+
 /** The live page has its own policy in the local preview too. */
 function livePagePreview(headers: Record<string, string>): Plugin {
     return {
@@ -75,6 +89,7 @@ export default defineConfig(({mode}) => {
             dotnetAssets(dotnet),
             pyodideAssets(),
             livePagePreview(livePage),
+            typeScriptLib(),
             pagesHeaders(headers, ['/assets/*', '/dotnet/*', '/pyodide/*'], {
                 [`${livePagePath}*`]: livePage,
                 '/assets/*': openAssets,
@@ -92,6 +107,7 @@ export default defineConfig(({mode}) => {
             include: [
                 'wasmoon',
                 'sql.js',
+                'typescript-browser',
                 'react',
                 'react-dom',
                 'react-dom/client',
@@ -103,7 +119,7 @@ export default defineConfig(({mode}) => {
             ],
         },
         // The Python worker is an ES module: Pyodide imports its own parts at run time.
-        worker: {format: 'es'},
+        worker: {format: 'es', plugins: () => [typeScriptLib()]},
         server: {port: 5174, strictPort: true, cors: {origin: ['null', 'http://127.0.0.1:5173']}},
         preview: {port: 4174, strictPort: true, headers: {...headers, ...openAssets}},
         build: {

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "ts-ex-010",
+  "locale": "ru",
+  "revision": 1,
+  "language": "typescript",
+  "kind": "ConsoleOutput",
+  "title": "Настройки по желанию",
+  "purpose": "Один объект с настройками понятнее пяти параметров.",
+  "statement": "`label` принимает текст и необязательный объект с `width` и `mark`. По умолчанию ширина 10, знак `.`.",
+  "starterCode": "function label(text: string, {width, mark}: {width: number; mark: string}): string {\n    return text.padEnd(width, mark);\n}\n\nconsole.log(label('Маяк'));\nconsole.log(label('Док', {width: 6}));\nconsole.log(label('Шлюз', {mark: '-'}));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Маяк......\nДок...\nШлюз------\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "label('Маяк')",
+          "to": "label('Порт')"
+        }
+      ],
+      "expectedStdout": "Порт......\nДок...\nШлюз------\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "width: 6",
+          "to": "width: 8"
+        }
+      ],
+      "expectedStdout": "Маяк......\nДок.....\nШлюз------\n"
+    }
+  ],
+  "hints": [
+    "Как сделать необязательными и объект, и его поля?",
+    "`{width = 10, mark = '.'}: {width?: number; mark?: string} = {}`.",
+    "return text.padEnd(width, mark);"
+  ],
+  "solution": "function label(text: string, {width = 10, mark = '.'}: {width?: number; mark?: string} = {}): string {\n    return text.padEnd(width, mark);\n}\n\nconsole.log(label('Маяк'));\nconsole.log(label('Док', {width: 6}));\nconsole.log(label('Шлюз', {mark: '-'}));\n",
+  "explanation": "Вызов без настроек остался коротким, а с настройками читается вслух.",
+  "difficulty": "medium"
+}

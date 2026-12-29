@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ts-ex-024",
+  "locale": "ru",
+  "revision": 1,
+  "language": "typescript",
+  "kind": "ConsoleOutput",
+  "title": "Без функций",
+  "purpose": "Из объединения можно выбросить лишнее, не перечисляя остальное.",
+  "statement": "`Data<T>` должен оставить из объединения всё, кроме функций.",
+  "starterCode": "type Value = string | number | (() => void) | ((text: string) => string);\n\ntype Data<T> = T;\n\nconst values: Data<Value>[] = ['маяк', 7];\nconst texts = values.map(value => value.toString().padStart(5, '.'));\nconst lengths: number[] = values.map(value => (typeof value === 'string' ? value.length : value));\nconsole.log(texts.join(' '), lengths.reduce((sum, n) => sum + n, 0));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": ".маяк ....7 11\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "['маяк', 7]",
+          "to": "['порт', 1, 2]"
+        }
+      ],
+      "expectedStdout": ".порт ....1 ....2 7\n"
+    }
+  ],
+  "hints": [
+    "Что вернуть для функции, чтобы она исчезла?",
+    "`never`.",
+    "type Data<T> = T extends (...args: never[]) => unknown ? never : T;"
+  ],
+  "solution": "type Value = string | number | (() => void) | ((text: string) => string);\n\ntype Data<T> = T extends (...args: never[]) => unknown ? never : T;\n\nconst values: Data<Value>[] = ['маяк', 7];\nconst texts = values.map(value => value.toString().padStart(5, '.'));\nconst lengths = values.map(value => (typeof value === 'string' ? value.length : value));\nconsole.log(texts.join(' '), lengths.reduce((sum, n) => sum + n, 0));\n",
+  "explanation": "В `values` теперь только то, что можно сохранить.",
+  "difficulty": "hard"
+}

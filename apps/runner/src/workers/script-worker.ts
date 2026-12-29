@@ -2,7 +2,15 @@ import {checkOutput, serve, type Execution, type Request} from './check.ts';
 import {capOutput, maxProducedLength, maxProducedLines, maxStdoutLength, maxStderrLength} from './output-cap.ts';
 import type {ConsoleOutputTest} from '../../../../packages/runner-protocol/protocol.ts';
 
-export type ScriptResult = {outcome: Execution['outcome']; message?: string; line?: number; column?: number};
+export type ScriptError = {id: string; message: string; line: number; column: number};
+export type ScriptResult = {
+    outcome: Execution['outcome'];
+    message?: string;
+    line?: number;
+    column?: number;
+    /** Several errors of a compiler instead of one message. */
+    errors?: ScriptError[];
+};
 /** What an SQL run needs besides the learner's code. */
 export type ScriptData = {database?: string} & Pick<ConsoleOutputTest, 'setup' | 'query'>;
 export type Interpreter = (
@@ -40,6 +48,7 @@ export async function executeScript(
     const outcome = overflow ? 'runtime-error' : result.outcome;
     const message = overflow ? overflowMessage : (result.message ?? '');
     const line = result.line ?? Number(message.match(/:(\d+):/)?.[1] ?? 1);
+    const found = result.errors ?? [{id: language, line, column: result.column ?? 1, message}];
     return {
         outcome,
         fullStdout,
@@ -47,15 +56,11 @@ export async function executeScript(
         stderr: capOutput(outcome === 'runtime-error' ? errors + message : errors, maxStderrLength),
         diagnostics:
             outcome === 'compile-error'
-                ? [
-                      {
-                          id: language,
-                          line,
-                          column: result.column ?? 1,
-                          severity: 'Error',
-                          message: capOutput(message, maxStderrLength),
-                      },
-                  ]
+                ? found.map(error => ({
+                      ...error,
+                      severity: 'Error',
+                      message: capOutput(error.message, maxStderrLength),
+                  }))
                 : [],
     };
 }

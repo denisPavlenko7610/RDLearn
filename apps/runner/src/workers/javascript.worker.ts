@@ -5,5 +5,8 @@ import {startScriptWorker} from './script-worker.ts';
 
 startScriptWorker(
     'JavaScript',
-    WebAssembly.compileStreaming(fetch(wasmUrl)).then(wasmModule => createJavaScript(variant, wasmModule)),
+    WebAssembly.compileStreaming(fetch(wasmUrl)).then(wasmModule => {
+        const run = createJavaScript(variant, wasmModule);
+        return (source, write) => run(source, write);
+    }),
 );

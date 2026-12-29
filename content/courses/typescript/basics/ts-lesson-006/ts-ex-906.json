@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ts-ex-906",
+  "locale": "ru",
+  "revision": 1,
+  "language": "typescript",
+  "kind": "ConsoleOutput",
+  "title": "Ящик с биркой",
+  "purpose": "Бирка на ящике это и есть параметр типа.",
+  "request": {
+    "programId": "labelled-box",
+    "speaker": "mira",
+    "mood": "neutral",
+    "text": "Открываю ящик «разное». Внутри карты. Открываю второй «разное». Внутри чай. Хочу бирку, которая знает.",
+    "after": {
+      "mood": "happy",
+      "text": "На ящике написано «карты», и внутри карты. Чудеса."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Чай нашёлся в ящике с биркой «чай». Скучно, но вкусно."
+    }
+  },
+  "statement": "`Box` хранит `label` и `content` любого, но одного типа. `open` возвращает содержимое, не теряя типа.",
+  "starterCode": "interface Box {\n    label: string;\n    content: unknown;\n}\n\nfunction open(box: Box): unknown {\n    console.log(`Открываю: ${box.label}`);\n    return box.content;\n}\n\nconsole.log(open({label: 'карты', content: ['Север', 'Юг']}).length);\nconsole.log(open({label: 'чай', content: 'мятный'}).toUpperCase());\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Открываю: карты\n2\nОткрываю: чай\nМЯТНЫЙ\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "['Север', 'Юг']",
+          "to": "['Север', 'Юг', 'Запад']"
+        }
+      ],
+      "expectedStdout": "Открываю: карты\n3\nОткрываю: чай\nМЯТНЫЙ\n"
+    }
+  ],
+  "hints": [
+    "Как сделать интерфейс обобщённым?",
+    "`interface Box<Content> { label: string; content: Content }`.",
+    "function open<Content>(box: Box<Content>): Content"
+  ],
+  "solution": "interface Box<Content> {\n    label: string;\n    content: Content;\n}\n\nfunction open<Content>(box: Box<Content>): Content {\n    console.log(`Открываю: ${box.label}`);\n    return box.content;\n}\n\nconsole.log(open({label: 'карты', content: ['Север', 'Юг']}).length);\nconsole.log(open({label: 'чай', content: 'мятный'}).toUpperCase());\n",
+  "explanation": "Длину списка и длину текста теперь можно спросить без проверок.",
+  "difficulty": "medium"
+}

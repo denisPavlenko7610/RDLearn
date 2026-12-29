@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ts-ex-009",
+  "locale": "ru",
+  "revision": 1,
+  "language": "typescript",
+  "kind": "ConsoleOutput",
+  "title": "Рецепт в подписи",
+  "purpose": "Функция в параметре делает код гибким, а тип не даёт передать не ту.",
+  "statement": "Опиши тип `Recipe`: функция берёт число порций и возвращает текст. Используй его в `cook`.",
+  "starterCode": "type Recipe = string;\n\nconst soup: Recipe = portions => `Суп на ${portions}`;\nconst cocoa: Recipe = portions => `Какао, кружек ${portions}`;\n\nfunction cook(recipe: Recipe, portions: number) {\n    console.log(recipe(portions));\n}\n\ncook(soup, 3);\ncook(cocoa, 2);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Суп на 3\nКакао, кружек 2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "cook(soup, 3)",
+          "to": "cook(soup, 8)"
+        }
+      ],
+      "expectedStdout": "Суп на 8\nКакао, кружек 2\n"
+    }
+  ],
+  "hints": [
+    "Как записывают тип функции?",
+    "`(portions: number) => string`.",
+    "type Recipe = (portions: number) => string;"
+  ],
+  "solution": "type Recipe = (portions: number) => string;\n\nconst soup: Recipe = portions => `Суп на ${portions}`;\nconst cocoa: Recipe = portions => `Какао, кружек ${portions}`;\n\nfunction cook(recipe: Recipe, portions: number) {\n    console.log(recipe(portions));\n}\n\ncook(soup, 3);\ncook(cocoa, 2);\n",
+  "explanation": "В `cook` теперь не передать ни чайник, ни рецепт без порций.",
+  "difficulty": "easy"
+}

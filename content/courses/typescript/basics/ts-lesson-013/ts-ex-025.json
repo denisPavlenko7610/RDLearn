@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ts-ex-025",
+  "locale": "ru",
+  "revision": 1,
+  "language": "typescript",
+  "kind": "ConsoleOutput",
+  "title": "Это точно число?",
+  "purpose": "Маленький защитник, который пригодится в `filter`.",
+  "statement": "Допиши `isNumber`, чтобы после `filter` остались только числа и их можно было сложить. `NaN` числом не считай.",
+  "starterCode": "function isNumber(value: unknown): boolean {\n    return true;\n}\n\nconst signals: unknown[] = [3, 'шум', 4, null];\nconst numbers = signals.filter(isNumber);\nconsole.log(numbers.reduce((sum, n) => sum + n, 0));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "7\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[3, 'шум', 4, null]",
+          "to": "[10, NaN, 1]"
+        }
+      ],
+      "expectedStdout": "11\n"
+    }
+  ],
+  "hints": [
+    "Что должна вернуть подпись вместо `boolean`?",
+    "`value is number`.",
+    "return typeof value === 'number' && !Number.isNaN(value);"
+  ],
+  "solution": "function isNumber(value: unknown): value is number {\n    return typeof value === 'number' && !Number.isNaN(value);\n}\n\nconst signals: unknown[] = [3, 'шум', 4, null];\nconst numbers = signals.filter(isNumber);\nconsole.log(numbers.reduce((sum, n) => sum + n, 0));\n",
+  "explanation": "`filter` узнал о защитнике, и массив стал `number[]`.",
+  "difficulty": "medium"
+}

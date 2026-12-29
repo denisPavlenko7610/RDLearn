@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ts-ex-907",
+  "locale": "ru",
+  "revision": 1,
+  "language": "typescript",
+  "kind": "ConsoleOutput",
+  "title": "Каталог по любому полю",
+  "purpose": "Одна сортировка на все поля, и ни одного выдуманного.",
+  "request": {
+    "programId": "catalog-sort",
+    "speaker": "iona",
+    "mood": "neutral",
+    "text": "Помощник сортирует по полю, которого нет, и очень доволен собой. Пусть каталог сразу скажет: такого поля нет.",
+    "after": {
+      "mood": "happy",
+      "text": "По году, по названию, без «годиков». Весна настала вовремя."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Атлас ветров опять первый. Ветер подсуетился."
+    }
+  },
+  "statement": "Допиши `sortBy`: она возвращает новый список, отсортированный по полю `key`. Поле можно назвать только существующее, и значение в нём текст или число.",
+  "starterCode": "function sortBy<T>(items: T[], key: string): T[] {\n    return items;\n}\n\nconst books = [{title: 'Совы', year: 2004}, {title: 'Атлас', year: 1987}, {title: 'Маяки', year: 1999}];\nconsole.log(sortBy(books, 'year').map(book => book.title).join(', '));\nconsole.log(sortBy(books, 'title').map(book => book.title).join(', '));\nconsole.log(books[0].title);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Атлас, Маяки, Совы\nАтлас, Маяки, Совы\nСовы\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "year: 1987",
+          "to": "year: 2020"
+        }
+      ],
+      "expectedStdout": "Маяки, Совы, Атлас\nАтлас, Маяки, Совы\nСовы\n"
+    }
+  ],
+  "hints": [
+    "Как описать имя поля?",
+    "`key: keyof T`.",
+    "return items.toSorted((a, b) => (a[key] < b[key] ? -1 : a[key] > b[key] ? 1 : 0));"
+  ],
+  "solution": "function sortBy<T>(items: T[], key: keyof T): T[] {\n    return items.toSorted((a, b) => (a[key] < b[key] ? -1 : a[key] > b[key] ? 1 : 0));\n}\n\nconst books = [{title: 'Совы', year: 2004}, {title: 'Атлас', year: 1987}, {title: 'Маяки', year: 1999}];\nconsole.log(sortBy(books, 'year').map(book => book.title).join(', '));\nconsole.log(sortBy(books, 'title').map(book => book.title).join(', '));\nconsole.log(books[0].title);\n",
+  "explanation": "Исходный список не тронут, а опечатку в поле не пропустит компилятор.",
+  "difficulty": "hard"
+}

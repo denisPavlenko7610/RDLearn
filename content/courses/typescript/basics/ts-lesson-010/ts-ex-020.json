@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ts-ex-020",
+  "locale": "ru",
+  "revision": 1,
+  "language": "typescript",
+  "kind": "ConsoleOutput",
+  "title": "Проверь и запомни",
+  "purpose": "Проверка не должна стирать подробности.",
+  "statement": "Из-за подписи `Record<string, string | number>` компилятор забыл, что `limit` это число. Замени подпись на `satisfies`.",
+  "starterCode": "const config: Record<string, string | number> = {\n    title: 'Горизонт',\n    limit: 40,\n};\n\nconsole.log(config.title.length, config.limit / 4);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "8 10\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "limit: 40",
+          "to": "limit: 10"
+        }
+      ],
+      "expectedStdout": "8 2.5\n"
+    }
+  ],
+  "hints": [
+    "Чем подпись отличается от `satisfies`?",
+    "Подпись заменяет тип, `satisfies` только проверяет.",
+    "const config = {…} satisfies Record<string, string | number>;"
+  ],
+  "solution": "const config = {\n    title: 'Горизонт',\n    limit: 40,\n} satisfies Record<string, string | number>;\n\nconsole.log(config.title.length, config.limit / 4);\n",
+  "explanation": "Значения по-прежнему проверены, но каждое поле помнит себя.",
+  "difficulty": "medium"
+}

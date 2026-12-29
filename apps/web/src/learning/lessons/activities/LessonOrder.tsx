@@ -1,7 +1,7 @@
 import {useState} from 'react';
 import {Button} from '../../../components/ui';
 import {messages} from '../../../locales/index.ts';
-import {getStartOrder, isOrdered, type Order} from './light-steps.ts';
+import {getStartOrder, isOrdered, looksLikeCode, type Order} from './light-steps.ts';
 import {InlineText, LessonStepFrame} from '../LessonStepFrame';
 
 export function LessonOrder({step}: {step: Order}) {
@@ -38,7 +38,13 @@ export function LessonOrder({step}: {step: Order}) {
             <ol className="lesson-order-lines">
                 {order.map((line, position) => (
                     <li key={line}>
-                        <code>{step.lines[line]}</code>
+                        {looksLikeCode(step.lines[line]) ? (
+                            <code>{step.lines[line]}</code>
+                        ) : (
+                            <span>
+                                <InlineText>{step.lines[line]}</InlineText>
+                            </span>
+                        )}
                         <Button
                             aria-label={messages.lesson.order.up(step.lines[line])}
                             aria-disabled={position === 0}

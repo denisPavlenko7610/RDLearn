@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ts-ex-903",
+  "locale": "ru",
+  "revision": 1,
+  "language": "typescript",
+  "kind": "ConsoleOutput",
+  "title": "Экипаж без китов",
+  "purpose": "Описание данных останавливает лишнее ещё в редакторе.",
+  "request": {
+    "programId": "crew-form",
+    "speaker": "kai",
+    "mood": "neutral",
+    "text": "В графе «экипаж» нарисовали кита. Кит чудесный, но в эфир его не прочитать. Нужен бланк, который такое не примет.",
+    "after": {
+      "mood": "happy",
+      "text": "Бланк отказал киту. Кит обиделся и уплыл сам."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Экипаж: четверо. Китов: ноль. Подозрительно спокойно."
+    }
+  },
+  "statement": "Опиши `Crew`: список имён `people` и словарь `roles`, где по имени лежит роль. Функция печатает `имя: роль`, а если роли нет, `имя: гость`.",
+  "starterCode": "interface Crew {\n    people: number;\n}\n\nfunction announce({people, roles}: Crew) {\n    for (const person of people) console.log(`${person}: ${roles[person] ?? 'гость'}`);\n}\n\nannounce({people: ['Мира', 'Кай'], roles: {Мира: 'диспетчер'}});\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Мира: диспетчер\nКай: гость\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Мира: 'диспетчер'",
+          "to": "Мира: 'капитан'"
+        }
+      ],
+      "expectedStdout": "Мира: капитан\nКай: гость\n"
+    }
+  ],
+  "hints": [
+    "Как описать словарь «текст → текст»?",
+    "`Record<string, string>`.",
+    "roles: Record<string, string>;"
+  ],
+  "solution": "interface Crew {\n    people: string[];\n    roles: Record<string, string>;\n}\n\nfunction announce({people, roles}: Crew) {\n    for (const person of people) console.log(`${person}: ${roles[person] ?? 'гость'}`);\n}\n\nannounce({people: ['Мира', 'Кай'], roles: {Мира: 'диспетчер'}});\n",
+  "explanation": "Роль человека может не найтись, поэтому `??` здесь на месте.",
+  "difficulty": "medium"
+}

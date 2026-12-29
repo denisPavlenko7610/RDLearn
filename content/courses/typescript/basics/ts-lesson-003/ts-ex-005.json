@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "ts-ex-005",
+  "locale": "ru",
+  "revision": 1,
+  "language": "typescript",
+  "kind": "ConsoleOutput",
+  "title": "Бланк корабля",
+  "purpose": "Описанную форму нельзя заполнить наполовину.",
+  "statement": "Опиши `Ship`: `name` это текст, `crew` это число, `pilot` необязательный текст.",
+  "starterCode": "interface Ship {\n\n}\n\nconst ships: Ship[] = [\n    {name: 'Чайка', crew: 4, pilot: 'Рен'},\n    {name: 'Кит', crew: 12},\n];\n\nfor (const {name, crew, pilot} of ships) {\n    console.log(`${name}: ${crew}, лоцман ${pilot ?? 'не нужен'}`);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Чайка: 4, лоцман Рен\nКит: 12, лоцман не нужен\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "crew: 4",
+          "to": "crew: 6"
+        }
+      ],
+      "expectedStdout": "Чайка: 6, лоцман Рен\nКит: 12, лоцман не нужен\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "pilot: 'Рен'",
+          "to": "pilot: 'Ада'"
+        }
+      ],
+      "expectedStdout": "Чайка: 4, лоцман Ада\nКит: 12, лоцман не нужен\n"
+    }
+  ],
+  "hints": [
+    "Чем отличается необязательное поле?",
+    "Знаком вопроса перед двоеточием: `pilot?: string`.",
+    "interface Ship { name: string; crew: number; pilot?: string; }"
+  ],
+  "solution": "interface Ship {\n    name: string;\n    crew: number;\n    pilot?: string;\n}\n\nconst ships: Ship[] = [\n    {name: 'Чайка', crew: 4, pilot: 'Рен'},\n    {name: 'Кит', crew: 12},\n];\n\nfor (const {name, crew, pilot} of ships) {\n    console.log(`${name}: ${crew}, лоцман ${pilot ?? 'не нужен'}`);\n}\n",
+  "explanation": "У второго корабля лоцмана нет, и это теперь видно из описания.",
+  "difficulty": "easy"
+}

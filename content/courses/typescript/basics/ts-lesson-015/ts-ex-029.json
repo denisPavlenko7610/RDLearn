@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ts-ex-029",
+  "locale": "ru",
+  "revision": 1,
+  "language": "typescript",
+  "kind": "ConsoleOutput",
+  "title": "Доска может быть пустой",
+  "purpose": "Обращение по номеру не обещает, что элемент есть.",
+  "statement": "`nextShip` может вернуть `undefined`, но её подпись это скрывает. Поправь подпись и вызов: для пустой очереди выведи `никого`.",
+  "starterCode": "function nextShip(queue: string[]): string {\n    return queue[0];\n}\n\nfunction call(queue: string[]) {\n    console.log(nextShip(queue).toUpperCase());\n}\n\ncall(['Чайка', 'Кит']);\ncall([]);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "ЧАЙКА\nникого\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "['Чайка', 'Кит']",
+          "to": "['Искра']"
+        }
+      ],
+      "expectedStdout": "ИСКРА\nникого\n"
+    }
+  ],
+  "hints": [
+    "Что вернёт `[][0]`?",
+    "`undefined`. Значит, тип `string | undefined`.",
+    "console.log(nextShip([])?.toUpperCase() ?? 'никого');"
+  ],
+  "solution": "function nextShip(queue: string[]): string | undefined {\n    return queue[0];\n}\n\nfunction call(queue: string[]) {\n    console.log(nextShip(queue)?.toUpperCase() ?? 'никого');\n}\n\ncall(['Чайка', 'Кит']);\ncall([]);\n",
+  "explanation": "С настройкой `noUncheckedIndexedAccess` компилятор напомнил бы об этом сам.",
+  "difficulty": "medium"
+}

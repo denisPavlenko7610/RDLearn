@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ts-ex-022",
+  "locale": "ru",
+  "revision": 1,
+  "language": "typescript",
+  "kind": "ConsoleOutput",
+  "title": "Имена событий",
+  "purpose": "Компилятор сам составит список всех событий.",
+  "statement": "`EventName` должен быть любой парой «место:действие» из `Place` и `Action`. Сейчас это просто `string`, и опечатка в последнем вызове проходит.",
+  "starterCode": "type Place = 'маяк' | 'порт';\ntype Action = 'открыт' | 'закрыт';\ntype EventName = string;\n\nconst seen: Partial<Record<EventName, number>> = {};\n\nfunction emit(name: EventName) {\n    seen[name] = (seen[name] ?? 0) + 1;\n}\n\nemit('маяк:открыт');\nemit('порт:закрыто');\nemit('порт:закрыт');\nconsole.log(seen);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "{ 'маяк:открыт': 1, 'порт:закрыт': 2 }\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "emit('маяк:открыт')",
+          "to": "emit('маяк:закрыт')"
+        }
+      ],
+      "expectedStdout": "{ 'маяк:закрыт': 1, 'порт:закрыт': 2 }\n"
+    }
+  ],
+  "hints": [
+    "Как собрать строку из двух типов?",
+    "Шаблоном: `` `${Place}:${Action}` ``.",
+    "Тогда компилятор покажет, какой вызов написан с ошибкой. Исправь его на `порт:закрыт`."
+  ],
+  "solution": "type Place = 'маяк' | 'порт';\ntype Action = 'открыт' | 'закрыт';\ntype EventName = `${Place}:${Action}`;\n\nconst seen: Partial<Record<EventName, number>> = {};\n\nfunction emit(name: EventName) {\n    seen[name] = (seen[name] ?? 0) + 1;\n}\n\nemit('маяк:открыт');\nemit('порт:закрыт');\nemit('порт:закрыт');\nconsole.log(seen);\n",
+  "explanation": "Четыре имени получились из двух коротких списков.",
+  "difficulty": "hard"
+}

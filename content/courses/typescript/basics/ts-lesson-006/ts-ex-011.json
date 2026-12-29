@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "ts-ex-011",
+  "locale": "ru",
+  "revision": 1,
+  "language": "typescript",
+  "kind": "ConsoleOutput",
+  "title": "Последний в очереди",
+  "purpose": "Функция для любого списка, которая не забывает его тип.",
+  "statement": "Сделай `last` обобщённой: она возвращает последний элемент или `undefined`.",
+  "starterCode": "function last(items: unknown[]): unknown {\n    return items.at(-1);\n}\n\nconsole.log(last(['Кай', 'Рен'])?.toUpperCase());\nconsole.log(last([1.5, 2.25])?.toFixed(1));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "РЕН\n2.3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "['Кай', 'Рен']",
+          "to": "['Ада']"
+        }
+      ],
+      "expectedStdout": "АДА\n2.3\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[1.5, 2.25]",
+          "to": "[9, 8.126]"
+        }
+      ],
+      "expectedStdout": "РЕН\n8.1\n"
+    }
+  ],
+  "hints": [
+    "Где объявляют параметр типа?",
+    "После имени функции: `last<T>(items: T[])`.",
+    "function last<T>(items: T[]): T | undefined"
+  ],
+  "solution": "function last<T>(items: T[]): T | undefined {\n    return items.at(-1);\n}\n\nconsole.log(last(['Кай', 'Рен'])?.toUpperCase());\nconsole.log(last([1.5, 2.25])?.toFixed(1));\n",
+  "explanation": "Вызов `toFixed` разрешён, потому что тип числа дошёл до конца.",
+  "difficulty": "easy"
+}

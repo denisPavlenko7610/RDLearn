@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ts-ex-905",
+  "locale": "ru",
+  "revision": 1,
+  "language": "typescript",
+  "kind": "ConsoleOutput",
+  "title": "Кухонный конвейер",
+  "purpose": "Список функций одного типа превращается в конвейер.",
+  "request": {
+    "programId": "kitchen-line",
+    "speaker": "sam",
+    "mood": "neutral",
+    "text": "Помощники берут тарелку, что-то с ней делают и передают дальше. Последний получил пустую. Пусть каждый обещает вернуть то, что взял.",
+    "after": {
+      "mood": "happy",
+      "text": "Тарелка дошла полной. Помощники кланяются."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Конвейер работает так гладко, что я уснул. Суп не уснул."
+    }
+  },
+  "statement": "`Step` это функция из текста в текст. `run` пропускает блюдо через все шаги по очереди.",
+  "starterCode": "type Step = (dish: string) => void;\n\nconst steps: Step[] = [dish => `горячий ${dish}`, dish => `${dish} с перцем`, dish => dish.toUpperCase()];\n\nfunction run(start: string, line: Step[]): string {\n    return start;\n}\n\nconsole.log(run('суп', steps));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "ГОРЯЧИЙ СУП С ПЕРЦЕМ\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "run('суп'",
+          "to": "run('чай'"
+        }
+      ],
+      "expectedStdout": "ГОРЯЧИЙ ЧАЙ С ПЕРЦЕМ\n"
+    }
+  ],
+  "hints": [
+    "Какой тип у списка шагов?",
+    "`Step[]`.",
+    "return steps.reduce((dish, step) => step(dish), start);"
+  ],
+  "solution": "type Step = (dish: string) => string;\n\nconst steps: Step[] = [dish => `горячий ${dish}`, dish => `${dish} с перцем`, dish => dish.toUpperCase()];\n\nfunction run(start: string, line: Step[]): string {\n    return line.reduce((dish, step) => step(dish), start);\n}\n\nconsole.log(run('суп', steps));\n",
+  "explanation": "Шаг, который ничего не вернул, компилятор в список не пустит.",
+  "difficulty": "medium"
+}

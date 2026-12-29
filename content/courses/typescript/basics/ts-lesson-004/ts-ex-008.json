@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "ts-ex-008",
+  "locale": "ru",
+  "revision": 1,
+  "language": "typescript",
+  "kind": "ConsoleOutput",
+  "title": "Фигуры на складе",
+  "purpose": "Компилятор напомнит о каждом случае, даже через год.",
+  "statement": "Допиши `area` для круга и прямоугольника. Результат печатается с одним знаком после точки.",
+  "starterCode": "type Shape = {kind: 'круг'; radius: number} | {kind: 'прямоугольник'; width: number; height: number};\n\nfunction area(shape: Shape): number {\n    return shape.width * shape.height;\n}\n\nconsole.log(area({kind: 'круг', radius: 2}).toFixed(1));\nconsole.log(area({kind: 'прямоугольник', width: 3, height: 4}).toFixed(1));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "12.6\n12.0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "radius: 2",
+          "to": "radius: 1"
+        }
+      ],
+      "expectedStdout": "3.1\n12.0\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "width: 3",
+          "to": "width: 5"
+        }
+      ],
+      "expectedStdout": "12.6\n20.0\n"
+    }
+  ],
+  "hints": [
+    "По какому полю различать фигуры?",
+    "По `kind`. В ветке `круг` появится `radius`.",
+    "case 'прямоугольник': return shape.width * shape.height;"
+  ],
+  "solution": "type Shape = {kind: 'круг'; radius: number} | {kind: 'прямоугольник'; width: number; height: number};\n\nfunction area(shape: Shape): number {\n    switch (shape.kind) {\n        case 'круг':\n            return Math.PI * shape.radius ** 2;\n        case 'прямоугольник':\n            return shape.width * shape.height;\n    }\n}\n\nconsole.log(area({kind: 'круг', radius: 2}).toFixed(1));\nconsole.log(area({kind: 'прямоугольник', width: 3, height: 4}).toFixed(1));\n",
+  "explanation": "Третья фигура сама покажет, что `area` пора дополнить.",
+  "difficulty": "medium"
+}

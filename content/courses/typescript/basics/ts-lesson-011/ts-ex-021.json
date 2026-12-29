@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "ts-ex-021",
+  "locale": "ru",
+  "revision": 1,
+  "language": "typescript",
+  "kind": "ConsoleOutput",
+  "title": "Ошибки формы",
+  "purpose": "Для каждого поля своя ошибка, и ни одно не забыто.",
+  "statement": "Опиши `Errors<T>`: те же имена полей, что у `T`, а значения это текст ошибки или `null`.",
+  "starterCode": "interface Form {\n    name: string;\n    age: number;\n}\n\ntype Errors<T> = {[key: string]: T};\n\nfunction check(form: Form): Errors<Form> {\n    return {\n        name: form.name ? null : 'нужно имя',\n        age: form.age >= 14 ? null : 'слишком рано',\n    };\n}\n\nconst errors = check({name: '', age: 7});\nconsole.log(errors.name?.toUpperCase() ?? 'имя в порядке');\nconsole.log(errors.age?.length ?? 'возраст в порядке');\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "НУЖНО ИМЯ\n12\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "age: 7",
+          "to": "age: 30"
+        }
+      ],
+      "expectedStdout": "НУЖНО ИМЯ\nвозраст в порядке\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "name: ''",
+          "to": "name: 'Лада'"
+        }
+      ],
+      "expectedStdout": "имя в порядке\n12\n"
+    }
+  ],
+  "hints": [
+    "С чего начинается перебор полей?",
+    "`{[Key in keyof T]: …}`.",
+    "type Errors<T> = {[Key in keyof T]: string | null};"
+  ],
+  "solution": "interface Form {\n    name: string;\n    age: number;\n}\n\ntype Errors<T> = {[Key in keyof T]: string | null};\n\nfunction check(form: Form): Errors<Form> {\n    return {\n        name: form.name ? null : 'нужно имя',\n        age: form.age >= 14 ? null : 'слишком рано',\n    };\n}\n\nconst errors = check({name: '', age: 7});\nconsole.log(errors.name?.toUpperCase() ?? 'имя в порядке');\nconsole.log(errors.age?.length ?? 'возраст в порядке');\n",
+  "explanation": "Новое поле в `Form` потребует новой проверки, иначе не соберётся.",
+  "difficulty": "medium"
+}

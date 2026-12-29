@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "ts-ex-026",
+  "locale": "ru",
+  "revision": 1,
+  "language": "typescript",
+  "kind": "ConsoleOutput",
+  "title": "Настройки из файла",
+  "purpose": "Плохой файл должен дать понятный ответ, а не странную поломку.",
+  "statement": "`readSettings` разбирает текст. Если `volume` не число или его нет, верни `{volume: 5}`. Сломанный JSON тоже даёт `{volume: 5}`.",
+  "starterCode": "interface Settings {\n    volume: number;\n}\n\nfunction readSettings(text: string): Settings {\n    return JSON.parse(text) as Settings;\n}\n\nfor (const text of ['{\"volume\": 8}', '{\"volume\": \"громко\"}', 'null', '{oops']) {\n    console.log(readSettings(text).volume);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "8\n5\n5\n5\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "'{\"volume\": 8}'",
+          "to": "'{\"volume\": 2}'"
+        }
+      ],
+      "expectedStdout": "2\n5\n5\n5\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "'{\"volume\": \"громко\"}'",
+          "to": "'{\"volume\": 9}'"
+        }
+      ],
+      "expectedStdout": "8\n9\n5\n5\n"
+    }
+  ],
+  "hints": [
+    "Какой тип у результата `JSON.parse`, если быть честным?",
+    "`unknown`. Потом проверка: объект, не `null`, есть `volume`, он число.",
+    "if (typeof data === 'object' && data !== null && 'volume' in data && typeof data.volume === 'number') return {volume: data.volume};"
+  ],
+  "solution": "interface Settings {\n    volume: number;\n}\n\nfunction readSettings(text: string): Settings {\n    try {\n        const data: unknown = JSON.parse(text);\n        if (typeof data === 'object' && data !== null && 'volume' in data && typeof data.volume === 'number') {\n            return {volume: data.volume};\n        }\n    } catch {\n        // ниже вернутся настройки по умолчанию\n    }\n    return {volume: 5};\n}\n\nfor (const text of ['{\"volume\": 8}', '{\"volume\": \"громко\"}', 'null', '{oops']) {\n    console.log(readSettings(text).volume);\n}\n",
+  "explanation": "Три плохих файла и один хороший: программа пережила все.",
+  "difficulty": "hard"
+}

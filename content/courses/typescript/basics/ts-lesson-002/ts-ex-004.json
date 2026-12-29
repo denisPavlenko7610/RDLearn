@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "ts-ex-004",
+  "locale": "ru",
+  "revision": 1,
+  "language": "typescript",
+  "kind": "ConsoleOutput",
+  "title": "Сначала проверь",
+  "purpose": "Неизвестным данным не верят на слово.",
+  "statement": "`describe` получает `unknown`. Для строки верни её длину (`текст: 5`), для числа само число (`число: 7`), иначе `не знаю`.",
+  "starterCode": "function describe(value: unknown): string {\n    return `текст: ${value.length}`;\n}\n\nconsole.log(describe('Маяк!'));\nconsole.log(describe(7));\nconsole.log(describe(null));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "текст: 5\nчисло: 7\nне знаю\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "describe('Маяк!')",
+          "to": "describe('Док')"
+        }
+      ],
+      "expectedStdout": "текст: 3\nчисло: 7\nне знаю\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "describe(7)",
+          "to": "describe(true)"
+        }
+      ],
+      "expectedStdout": "текст: 5\nне знаю\nне знаю\n"
+    }
+  ],
+  "hints": [
+    "Как узнать тип значения во время работы?",
+    "`typeof value === 'string'`.",
+    "if (typeof value === 'string') return `текст: ${value.length}`;"
+  ],
+  "solution": "function describe(value: unknown): string {\n    if (typeof value === 'string') return `текст: ${value.length}`;\n    if (typeof value === 'number') return `число: ${value}`;\n    return 'не знаю';\n}\n\nconsole.log(describe('Маяк!'));\nconsole.log(describe(7));\nconsole.log(describe(null));\n",
+  "explanation": "После проверки `value.length` разрешён, до неё нет.",
+  "difficulty": "medium"
+}

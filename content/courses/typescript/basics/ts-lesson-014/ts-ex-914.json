@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ts-ex-914",
+  "locale": "ru",
+  "revision": 1,
+  "language": "typescript",
+  "kind": "ConsoleOutput",
+  "title": "Доклад о поломке",
+  "purpose": "Поймать мало, нужно ещё понять, что поймали.",
+  "request": {
+    "programId": "breakdown-report",
+    "speaker": "ren",
+    "mood": "neutral",
+    "text": "Насос сломался и доложил: «[object Object]». Объекту не полегчало, мне тоже. Хочу человеческие слова.",
+    "after": {
+      "mood": "happy",
+      "text": "«Засор в трубе». Понятно, грустно, чинится."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Теперь доложил: «бутерброд». Засор найден."
+    }
+  },
+  "statement": "`explain` принимает `unknown`: для `Error` верни его `message`, для строки её саму, для остального `неизвестная поломка`.",
+  "starterCode": "function explain(problem: Error): string {\n    return String(problem);\n}\n\nconst breakdowns: (() => void)[] = [\n    () => { throw new Error('засор в трубе'); },\n    () => { throw 'бутерброд'; },\n    () => { throw {code: 7}; },\n];\n\nfor (const run of breakdowns) {\n    try {\n        run();\n    } catch (problem) {\n        console.log(explain(problem));\n    }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "засор в трубе\nбутерброд\nнеизвестная поломка\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "new Error('засор в трубе')",
+          "to": "new TypeError('нет воды')"
+        }
+      ],
+      "expectedStdout": "нет воды\nбутерброд\nнеизвестная поломка\n"
+    }
+  ],
+  "hints": [
+    "Как узнать, что это ошибка?",
+    "`problem instanceof Error`.",
+    "if (typeof problem === 'string') return problem;"
+  ],
+  "solution": "function explain(problem: unknown): string {\n    if (problem instanceof Error) return problem.message;\n    if (typeof problem === 'string') return problem;\n    return 'неизвестная поломка';\n}\n\nconst breakdowns: (() => void)[] = [\n    () => { throw new Error('засор в трубе'); },\n    () => { throw 'бутерброд'; },\n    () => { throw {code: 7}; },\n];\n\nfor (const run of breakdowns) {\n    try {\n        run();\n    } catch (problem) {\n        console.log(explain(problem));\n    }\n}\n",
+  "explanation": "Что бы ни бросили, в докладе будут слова.",
+  "difficulty": "medium"
+}

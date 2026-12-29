@@ -138,6 +138,11 @@ export const modulePlaces: Readonly<Record<string, PlaceId>> = {
     'dp-behavioral': 'theatre',
     'dp-architecture': 'museum',
     'dp-refactoring': 'construction',
+    // typescript
+    'ts-basics': 'gates',
+    'ts-generics': 'sortingYard',
+    'ts-type-tools': 'laboratory',
+    'ts-real-code': 'construction',
     // react
     'react-components': 'signboard',
     'react-state': 'switchboard',

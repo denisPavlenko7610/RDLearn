@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ts-ex-017",
+  "locale": "ru",
+  "revision": 1,
+  "language": "typescript",
+  "kind": "ConsoleOutput",
+  "title": "Бланк правки",
+  "purpose": "Для правки не нужно второе описание тех же полей.",
+  "statement": "`update` должна принимать любую часть настроек. Опиши `patch` через готовый помощник.",
+  "starterCode": "interface Settings {\n    theme: 'день' | 'ночь';\n    volume: number;\n    city: string;\n}\n\nfunction update(settings: Settings, patch: Settings): Settings {\n    return {...settings, ...patch};\n}\n\nconst saved: Settings = {theme: 'день', volume: 5, city: 'Горизонт'};\nconsole.log(update(saved, {volume: 3}));\nconsole.log(update(saved, {theme: 'ночь'}).theme);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "{ theme: 'день', volume: 3, city: 'Горизонт' }\nночь\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{volume: 3}",
+          "to": "{volume: 9}"
+        }
+      ],
+      "expectedStdout": "{ theme: 'день', volume: 9, city: 'Горизонт' }\nночь\n"
+    }
+  ],
+  "hints": [
+    "Какой помощник делает поля необязательными?",
+    "`Partial`.",
+    "function update(settings: Settings, patch: Partial<Settings>): Settings"
+  ],
+  "solution": "interface Settings {\n    theme: 'день' | 'ночь';\n    volume: number;\n    city: string;\n}\n\nfunction update(settings: Settings, patch: Partial<Settings>): Settings {\n    return {...settings, ...patch};\n}\n\nconst saved: Settings = {theme: 'день', volume: 5, city: 'Горизонт'};\nconsole.log(update(saved, {volume: 3}));\nconsole.log(update(saved, {theme: 'ночь'}).theme);\n",
+  "explanation": "Новая настройка появится в правке сама.",
+  "difficulty": "easy"
+}

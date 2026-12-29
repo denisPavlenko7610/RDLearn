@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ts-ex-012",
+  "locale": "ru",
+  "revision": 1,
+  "language": "typescript",
+  "kind": "ConsoleOutput",
+  "title": "Стопка чего угодно",
+  "purpose": "Одна структура данных на все случаи, без потери типа.",
+  "statement": "Сделай класс `Stack` обобщённым. Сейчас он хранит `unknown`, и сложить числа нельзя.",
+  "starterCode": "class Stack {\n    #items: unknown[] = [];\n\n    push(item: unknown) {\n        this.#items.push(item);\n    }\n\n    pop(): unknown {\n        return this.#items.pop();\n    }\n}\n\nconst numbers = new Stack();\nnumbers.push(3);\nnumbers.push(4);\nconst top = numbers.pop() ?? 0;\nconst next = numbers.pop() ?? 0;\nconsole.log(top + next);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "7\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "numbers.push(4);",
+          "to": "numbers.push(40);"
+        }
+      ],
+      "expectedStdout": "43\n"
+    }
+  ],
+  "hints": [
+    "Где у класса ставят параметр типа?",
+    "`class Stack<Item>`, а внутри `Item[]`.",
+    "const numbers = new Stack<number>();"
+  ],
+  "solution": "class Stack<Item> {\n    #items: Item[] = [];\n\n    push(item: Item) {\n        this.#items.push(item);\n    }\n\n    pop(): Item | undefined {\n        return this.#items.pop();\n    }\n}\n\nconst numbers = new Stack<number>();\nnumbers.push(3);\nnumbers.push(4);\nconst top = numbers.pop() ?? 0;\nconst next = numbers.pop() ?? 0;\nconsole.log(top + next);\n",
+  "explanation": "Стопка чисел не примет строку, а стопка строк число.",
+  "difficulty": "medium"
+}

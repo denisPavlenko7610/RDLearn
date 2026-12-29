@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ts-ex-030",
+  "locale": "ru",
+  "revision": 1,
+  "language": "typescript",
+  "kind": "ConsoleOutput",
+  "title": "Ожидаемая ошибка",
+  "purpose": "Проверка типов тоже бывает проверена.",
+  "statement": "Строка с `@ts-expect-error` говорит: «сюда нельзя передать что попало». Но `setMode` принимает любую строку, и ожидание не сбылось. Сузь тип.",
+  "starterCode": "let current = 'день';\n\nfunction setMode(mode: string) {\n    current = mode;\n}\n\nsetMode('ночь');\nconsole.log(current);\n\nfunction mistakes() {\n    // @ts-expect-error такого режима нет\n    setMode('почти утро');\n}\nconsole.log(typeof mistakes);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "ночь\nfunction\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "setMode('ночь');",
+          "to": "setMode('день');"
+        }
+      ],
+      "expectedStdout": "день\nfunction\n"
+    }
+  ],
+  "hints": [
+    "Почему компилятор пишет «Unused '@ts-expect-error'»?",
+    "Ошибки, которую ждали, нет: `mode: string` пускает всё.",
+    "function setMode(mode: 'день' | 'ночь')"
+  ],
+  "solution": "let current = 'день';\n\nfunction setMode(mode: 'день' | 'ночь') {\n    current = mode;\n}\n\nsetMode('ночь');\nconsole.log(current);\n\nfunction mistakes() {\n    // @ts-expect-error такого режима нет\n    setMode('почти утро');\n}\nconsole.log(typeof mistakes);\n",
+  "explanation": "Так библиотеки проверяют, что их типы достаточно строгие.",
+  "difficulty": "medium"
+}

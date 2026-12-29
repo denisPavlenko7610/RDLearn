@@ -4,15 +4,20 @@ import {createRequire} from 'node:module';
 import {test} from 'node:test';
 import variant from '@jitl/quickjs-wasmfile-release-sync';
 import initSqlJs from 'sql.js';
+import ts from 'typescript-browser';
 import {checkOutput} from '../src/workers/check.ts';
 import {createJavaScript} from '../src/workers/javascript.ts';
 import {executeScript} from '../src/workers/script-worker.ts';
 import {createSql} from '../src/workers/sqlite.ts';
+import {createTypeScript} from '../src/workers/typescript.ts';
+import {readTypeScriptLib, typeScriptLibName} from '../typescript-lib.ts';
 
 const wasm = createRequire(import.meta.url).resolve('@jitl/quickjs-wasmfile-release-sync/wasm');
 const javascript = createJavaScript(variant, await WebAssembly.compile(readFileSync(wasm)));
 const sql = createSql(await initSqlJs());
-const js = (source) => executeScript('JavaScript', javascript, source);
+const typescript = createTypeScript(ts, readTypeScriptLib(), typeScriptLibName, javascript);
+const js = (source) => executeScript('JavaScript', (code, write) => javascript(code, write), source);
+const tsRun = (source) => executeScript('TypeScript', typescript, source);
 const query = (source, data) => executeScript('SQL', sql, source, data);
 const crew = `CREATE TABLE crew (id INTEGER PRIMARY KEY, name TEXT, age INTEGER);
 INSERT INTO crew VALUES (1, 'Мира', 31), (2, 'Рен', 27), (3, 'Кай', NULL);`;
@@ -133,4 +138,43 @@ test('SQL checks compare rows, other data and the state after a change', async (
     const change = {name: 'change', query: 'SELECT age FROM crew WHERE id = 3', expectedStdout: 'age\n30\n'};
     assert.equal((await check('UPDATE crew SET age = 30 WHERE id = 3; SELECT 1;', [change])).status, 'passed');
     assert.equal((await check('SELECT 1', [change])).tests[0].actual, 'age\nNULL\n');
+});
+
+test('TypeScript names every type error and does not run the program', async () => {
+    const {outcome, stdout, diagnostics} = await tsRun(`console.log('start');
+const age: number = 'ten';
+const crew = [{name: 'Mira'}];
+crew[0].rank;`);
+    assert.equal(outcome, 'compile-error');
+    assert.equal(stdout, '');
+    assert.deepEqual(diagnostics.map(({id, line, column}) => [id, line, column]), [['TS2322', 2, 7], ['TS2339', 4, 9]]);
+    assert.match(diagnostics[0].message, /not assignable to type 'number'/);
+});
+
+test('TypeScript shows broken syntax without the errors it causes', async () => {
+    const {diagnostics} = await tsRun('let speed = ;\nconsole.log(speeed);');
+    assert.deepEqual(diagnostics.map(({id, line}) => [id, line]), [['TS1109', 1]]);
+});
+
+test('TypeScript runs enums and decorators and finds the line of a crash in the source', async () => {
+    const {stdout, stderr, outcome} = await tsRun(`interface Ship {
+    name: string;
+}
+
+enum State { Docked, Flying }
+function log(_: Function, {name}: ClassMethodDecoratorContext) { console.log('method', String(name)); }
+class Dock { @log open(ship: Ship): string { return ship.name; } }
+console.log(State[1], new Dock().open({name: 'Gull'}));
+function fail(): never {
+    throw new Error('stop');
+}
+fail();`);
+    assert.equal(outcome, 'runtime-error');
+    assert.equal(stdout, 'method open\nFlying Gull\n');
+    assert.match(stderr, /Error: stop\nСтрока 10,/);
+});
+
+test('TypeScript knows only what the runner has', async () => {
+    const {diagnostics} = await tsRun('document.title;\nsetTimeout(() => console.log(1), 5);');
+    assert.deepEqual(diagnostics.map(({id}) => id), ['TS2584']);
 });

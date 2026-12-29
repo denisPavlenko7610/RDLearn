@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ts-ex-031",
+  "locale": "ru",
+  "revision": 1,
+  "language": "typescript",
+  "kind": "ConsoleOutput",
+  "title": "Четвёртый статус",
+  "purpose": "Меняешь тип, и компилятор ведёт по остальным местам.",
+  "statement": "Кораблям нужен статус `на учениях`. Добавь его и допиши то, что попросит компилятор: значок `⚓`.",
+  "starterCode": "type Status = 'в пути' | 'у причала' | 'в ремонте';\n\nconst icons: Record<Status, string> = {\n    'в пути': '⛵',\n    'у причала': '🏗',\n    'в ремонте': '🔧',\n};\n\nfunction icon(status: Status): string {\n    return `${icons[status]} ${status}`;\n}\n\nconsole.log(icon('на учениях'));\nconsole.log(Object.keys(icons).length);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "⚓ на учениях\n4\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "icon('на учениях')",
+          "to": "icon('в ремонте')"
+        }
+      ],
+      "expectedStdout": "🔧 в ремонте\n4\n"
+    }
+  ],
+  "hints": [
+    "С чего начать?",
+    "С типа `Status`. Потом посмотри, что подсветилось.",
+    "'на учениях': '⚓',"
+  ],
+  "solution": "type Status = 'в пути' | 'у причала' | 'в ремонте' | 'на учениях';\n\nconst icons: Record<Status, string> = {\n    'в пути': '⛵',\n    'у причала': '🏗',\n    'в ремонте': '🔧',\n    'на учениях': '⚓',\n};\n\nfunction icon(status: Status): string {\n    return `${icons[status]} ${status}`;\n}\n\nconsole.log(icon('на учениях'));\nconsole.log(Object.keys(icons).length);\n",
+  "explanation": "`Record<Status, string>` не даст забыть ни одного значка.",
+  "difficulty": "medium"
+}

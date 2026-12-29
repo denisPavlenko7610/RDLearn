@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "ts-ex-912",
+  "locale": "ru",
+  "revision": 1,
+  "language": "typescript",
+  "kind": "ConsoleOutput",
+  "title": "Стрелка на путях",
+  "purpose": "Ответ зависит от вопроса, и компилятор это понимает.",
+  "request": {
+    "programId": "track-switch",
+    "speaker": "delta",
+    "mood": "neutral",
+    "text": "Спрашиваю у пульта один поезд, получаю список из одного. Спрашиваю список, получаю поезд. Пусть отвечает так, как спросили.",
+    "after": {
+      "mood": "happy",
+      "text": "Один вопрос, один ответ. Много вопросов, много ответов. Порядок."
+    },
+    "again": {
+      "mood": "proud",
+      "text": "Стрелка переводится сама. Я только киваю."
+    }
+  },
+  "statement": "`ask` принимает номер или список номеров. `Answer<T>` для списка это `string[]`, для номера `string`.",
+  "starterCode": "type Answer<T> = string | string[];\n\nfunction ask<T extends number | readonly number[]>(track: T): Answer<T> {\n    const name = (id: number) => `поезд ${id}`;\n    return (typeof track === 'number' ? name(track) : track.map(name)) as Answer<T>;\n}\n\nconsole.log(ask(7).toUpperCase());\nconsole.log(ask([1, 2, 3]).length);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "ПОЕЗД 7\n3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "ask(7)",
+          "to": "ask(12)"
+        }
+      ],
+      "expectedStdout": "ПОЕЗД 12\n3\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "ask([1, 2, 3])",
+          "to": "ask([5])"
+        }
+      ],
+      "expectedStdout": "ПОЕЗД 7\n1\n"
+    }
+  ],
+  "hints": [
+    "Как спросить у типа, список ли он?",
+    "`T extends readonly number[] ? string[] : string`.",
+    "Приведение `as Answer<T>` внутри уже стоит, менять нужно только тип."
+  ],
+  "solution": "type Answer<T> = T extends readonly number[] ? string[] : string;\n\nfunction ask<T extends number | readonly number[]>(track: T): Answer<T> {\n    const name = (id: number) => `поезд ${id}`;\n    return (typeof track === 'number' ? name(track) : track.map(name)) as Answer<T>;\n}\n\nconsole.log(ask(7).toUpperCase());\nconsole.log(ask([1, 2, 3]).length);\n",
+  "explanation": "Вызывающему не нужно проверять, что вернулось: это видно из вопроса.",
+  "difficulty": "hard"
+}

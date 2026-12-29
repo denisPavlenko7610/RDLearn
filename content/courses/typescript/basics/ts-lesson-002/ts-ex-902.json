@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ts-ex-902",
+  "locale": "ru",
+  "revision": 1,
+  "language": "typescript",
+  "kind": "ConsoleOutput",
+  "title": "Детали без any",
+  "purpose": "Один `any` прячет ошибку, пока её не найдёт кто-то другой.",
+  "request": {
+    "programId": "no-any-parts",
+    "speaker": "ren",
+    "mood": "neutral",
+    "text": "На бирке написано «что угодно». Я ждал шестерню, а внутри был бутерброд. Пусть бирка говорит правду.",
+    "after": {
+      "mood": "happy",
+      "text": "Бирка сказала «вес». Взвесил. Бутербродов нет."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Сэм просит вернуть бутерброд. Опоздал."
+    }
+  },
+  "statement": "Из-за `any` опечатка `wieght` прошла незамеченной, и вес равен `NaN`. Замени `any` настоящим типом и исправь то, что покажет компилятор.",
+  "starterCode": "function total(parts: any): number {\n    return parts.reduce((sum: number, part: any) => sum + part.wieght, 0);\n}\n\nconsole.log(total([{name: 'Вал', weight: 4}, {name: 'Рычаг', weight: 2}]));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "6\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "weight: 4}",
+          "to": "weight: 10}"
+        }
+      ],
+      "expectedStdout": "12\n"
+    }
+  ],
+  "hints": [
+    "Какие типы у `name` и `weight`?",
+    "`{name: string; weight: number}`.",
+    "function total(parts: {name: string; weight: number}[])"
+  ],
+  "solution": "function total(parts: {name: string; weight: number}[]): number {\n    return parts.reduce((sum, part) => sum + part.weight, 0);\n}\n\nconsole.log(total([{name: 'Вал', weight: 4}, {name: 'Рычаг', weight: 2}]));\n",
+  "explanation": "Как только тип стал честным, опечатка подсветилась сама.",
+  "difficulty": "medium"
+}

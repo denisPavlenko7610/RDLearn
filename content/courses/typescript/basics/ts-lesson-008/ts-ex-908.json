@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ts-ex-908",
+  "locale": "ru",
+  "revision": 1,
+  "language": "typescript",
+  "kind": "ConsoleOutput",
+  "title": "Роботы на смене",
+  "purpose": "Общее в родителе, особенное в наследнике.",
+  "request": {
+    "programId": "robot-shift",
+    "speaker": "dasha",
+    "mood": "neutral",
+    "text": "У роботов одинаковый доклад и разная работа. Я переписываю доклад каждому. Пятый раз за ночь.",
+    "after": {
+      "mood": "happy",
+      "text": "Доклад один на всех. Можно и поспать. Роботам тоже."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Повар доложил, что варит суп. Уборщик доложил, что его моет."
+    }
+  },
+  "statement": "Сделай `Robot` абстрактным с методом `work(): string`. `Cook` возвращает `варю суп`, `Painter` возвращает `крашу мост`.",
+  "starterCode": "class Robot {\n    constructor(private readonly name: string) {}\n\n    work(): string {\n        return '…';\n    }\n\n    report() {\n        console.log(`${this.name}: ${this.work()}`);\n    }\n}\n\nclass Cook extends Robot {}\nclass Painter extends Robot {}\n\nfor (const robot of [new Cook('Поварёшка'), new Painter('Кисть')]) robot.report();\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Поварёшка: варю суп\nКисть: крашу мост\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "new Cook('Поварёшка')",
+          "to": "new Cook('Половник')"
+        }
+      ],
+      "expectedStdout": "Половник: варю суп\nКисть: крашу мост\n"
+    }
+  ],
+  "hints": [
+    "Каким словом отмечают метод без тела?",
+    "`abstract work(): string;`",
+    "class Cook extends Robot { override work() { return 'варю суп'; } }"
+  ],
+  "solution": "abstract class Robot {\n    constructor(private readonly name: string) {}\n\n    abstract work(): string;\n\n    report() {\n        console.log(`${this.name}: ${this.work()}`);\n    }\n}\n\nclass Cook extends Robot {\n    override work() {\n        return 'варю суп';\n    }\n}\n\nclass Painter extends Robot {\n    override work() {\n        return 'крашу мост';\n    }\n}\n\nfor (const robot of [new Cook('Поварёшка'), new Painter('Кисть')]) robot.report();\n",
+  "explanation": "Новый робот не соберётся, пока не расскажет, чем занят.",
+  "difficulty": "medium"
+}

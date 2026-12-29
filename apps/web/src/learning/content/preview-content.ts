@@ -5,7 +5,7 @@ import type {AchievementModule} from '../../infrastructure/progress/achievement-
 import type {TerminalSetup} from '../../practice/terminal/shell';
 import type {CompanionMood, CompanionName} from '../story/companion-talk';
 
-export type ExerciseLanguage = RunnerLanguage | 'typescript' | 'shell' | LivePageKind;
+export type ExerciseLanguage = RunnerLanguage | 'shell' | LivePageKind;
 
 export interface PreviewExerciseLink {
     id: string;

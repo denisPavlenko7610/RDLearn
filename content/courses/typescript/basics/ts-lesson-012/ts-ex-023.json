@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ts-ex-023",
+  "locale": "ru",
+  "revision": 1,
+  "language": "typescript",
+  "kind": "ConsoleOutput",
+  "title": "Что в посылке",
+  "purpose": "Достать тип из обёртки, не описывая его заново.",
+  "statement": "`Content<T>` должен достать тип содержимого из `Parcel`. Для всего остального верни `never`.",
+  "starterCode": "interface Parcel<Inside> {\n    to: string;\n    inside: Inside;\n}\n\nconst parcel = {to: 'Архив', inside: {title: 'Атлас', pages: 96}};\n\ntype Content<T> = T;\ntype Book = Content<typeof parcel>;\n\nfunction describe(book: Book): string {\n    return `${book.title}, страниц ${book.pages}`;\n}\n\nconsole.log(describe(parcel.inside));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Атлас, страниц 96\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "pages: 96",
+          "to": "pages: 120"
+        }
+      ],
+      "expectedStdout": "Атлас, страниц 120\n"
+    }
+  ],
+  "hints": [
+    "Чем назвать неизвестную часть?",
+    "`infer Inside`.",
+    "type Content<T> = T extends Parcel<infer Inside> ? Inside : never;"
+  ],
+  "solution": "interface Parcel<Inside> {\n    to: string;\n    inside: Inside;\n}\n\nconst parcel = {to: 'Архив', inside: {title: 'Атлас', pages: 96}};\n\ntype Content<T> = T extends Parcel<infer Inside> ? Inside : never;\ntype Book = Content<typeof parcel>;\n\nfunction describe(book: Book): string {\n    return `${book.title}, страниц ${book.pages}`;\n}\n\nconsole.log(describe(parcel.inside));\n",
+  "explanation": "Тип книги нигде отдельно не назван, но мы его получили.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ts-ex-904",
+  "locale": "ru",
+  "revision": 1,
+  "language": "typescript",
+  "kind": "ConsoleOutput",
+  "title": "Лампа шлюза",
+  "purpose": "Описанные состояния не дают придумать лишнее.",
+  "request": {
+    "programId": "gate-lamp",
+    "speaker": "delta",
+    "mood": "neutral",
+    "text": "Лампа шлюза знает «открыт» и «закрыт». Вчера он мыл окна, и лампа впала в раздумья. Научи её третьему.",
+    "after": {
+      "mood": "happy",
+      "text": "Лампа синяя, шлюз чистый, раздумий ноль."
+    },
+    "again": {
+      "mood": "proud",
+      "text": "Все три лампы проверены. Мойка моя любимая."
+    }
+  },
+  "statement": "Добавь в `Gate` положение `{state: 'мойка'; minutes: number}` и ответ `🔵 ещё N мин`.",
+  "starterCode": "type Gate =\n    | {state: 'открыт'}\n    | {state: 'закрыт'; reason: string};\n\nfunction lamp(gate: Gate): string {\n    switch (gate.state) {\n        case 'открыт':\n            return '🟢 проходи';\n        case 'закрыт':\n            return `🔴 ${gate.reason}`;\n    }\n}\n\nconsole.log(lamp({state: 'открыт'}));\nconsole.log(lamp({state: 'закрыт', reason: 'шторм'}));\nconsole.log(lamp({state: 'мойка', minutes: 5}));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "🟢 проходи\n🔴 шторм\n🔵 ещё 5 мин\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "minutes: 5",
+          "to": "minutes: 12"
+        }
+      ],
+      "expectedStdout": "🟢 проходи\n🔴 шторм\n🔵 ещё 12 мин\n"
+    }
+  ],
+  "hints": [
+    "Что дописать к типу?",
+    "Ещё одну ветку объединения через `|`.",
+    "case 'мойка': return `🔵 ещё ${gate.minutes} мин`;"
+  ],
+  "solution": "type Gate =\n    | {state: 'открыт'}\n    | {state: 'закрыт'; reason: string}\n    | {state: 'мойка'; minutes: number};\n\nfunction lamp(gate: Gate): string {\n    switch (gate.state) {\n        case 'открыт':\n            return '🟢 проходи';\n        case 'закрыт':\n            return `🔴 ${gate.reason}`;\n        case 'мойка':\n            return `🔵 ещё ${gate.minutes} мин`;\n    }\n}\n\nconsole.log(lamp({state: 'открыт'}));\nconsole.log(lamp({state: 'закрыт', reason: 'шторм'}));\nconsole.log(lamp({state: 'мойка', minutes: 5}));\n",
+  "explanation": "Минуты есть только у мойки, и прочитать их у закрытого шлюза нельзя.",
+  "difficulty": "medium"
+}
