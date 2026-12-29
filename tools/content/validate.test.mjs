@@ -154,13 +154,13 @@ test("rejects a track manifest without courses", async () => {
       fixtureRoot,
       "content",
       "tracks",
-      "csharp-beginner.json",
+      "programming-start.json",
     );
     await writeFile(
       trackPath,
       JSON.stringify({
         schemaVersion: 1,
-        id: "csharp-beginner",
+        id: "programming-start",
         locale: "ru",
         title: "C# с нуля",
         courseIds: [],
@@ -274,13 +274,13 @@ test("rejects a track manifest that references an unknown course", async () => {
       fixtureRoot,
       "content",
       "tracks",
-      "csharp-beginner.json",
+      "programming-start.json",
     );
     await writeFile(
       trackPath,
       JSON.stringify({
         schemaVersion: 1,
-        id: "csharp-beginner",
+        id: "programming-start",
         locale: "ru",
         title: "C# с нуля",
         courseIds: ["missing-course"],
@@ -292,7 +292,7 @@ test("rejects a track manifest that references an unknown course", async () => {
     assert.equal(result.status, 1, result.error?.message ?? result.stdout);
     assert.match(
       result.stderr,
-      /track csharp-beginner references unknown course missing-course/,
+      /track programming-start references unknown course missing-course/,
     );
   });
 });
@@ -309,7 +309,7 @@ test("rejects duplicate track IDs", async () => {
       duplicatePath,
       JSON.stringify({
         schemaVersion: 1,
-        id: "csharp-beginner",
+        id: "programming-start",
         locale: "ru",
         title: "Другой трек",
         courseIds: ["csharp-basic"],
@@ -319,7 +319,7 @@ test("rejects duplicate track IDs", async () => {
 
     const result = runValidator(fixtureRoot);
     assert.equal(result.status, 1, result.error?.message ?? result.stdout);
-    assert.match(result.stderr, /duplicate track id: csharp-beginner/);
+    assert.match(result.stderr, /duplicate track id: programming-start/);
   });
 });
 
@@ -606,7 +606,7 @@ test("rejects an ID shared by two content kinds", async () => {
       fixtureRoot,
       "content",
       "tracks",
-      "csharp-beginner.json",
+      "programming-start.json",
     );
     const track = JSON.parse(await readFile(trackPath, "utf8"));
     track.id = "cs-lesson-001";
@@ -616,7 +616,7 @@ test("rejects an ID shared by two content kinds", async () => {
     assert.equal(result.status, 1, result.error?.message ?? result.stdout);
     assert.match(
       result.stderr,
-      /duplicate id across kinds: cs-lesson-001 \(lesson in .*lesson\.json, track in content\/tracks\/csharp-beginner\.json\)/,
+      /duplicate id across kinds: cs-lesson-001 \(lesson in .*lesson\.json, track in content\/tracks\/programming-start\.json\)/,
     );
   });
 });

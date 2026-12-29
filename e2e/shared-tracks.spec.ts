@@ -4,16 +4,14 @@ import { replaceSource } from "./monaco-helper";
 import { readSolution } from "./solutions";
 
 test("one completed lesson counts in both pilot directions and is stored once", async ({ page }) => {
-  await page.goto("/learn");
-  const pilots = [
-    await openDirection(page, "Backend .NET — основы"),
-    await openDirection(page, "Unity Developer — основы"),
-  ];
-  for (const pilot of pilots) {
-    await expect(pilot).toContainText(/Пройдено уроков: 0 из \d+/);
-    await expect(pilot.getByRole("link", { name: "C#: основы", exact: true })).toHaveAttribute("href", "/learn/csharp-basic");
+  const directions = ["C# / .NET-разработчик", "Unity-разработчик"];
+  const progress = page.getByRole("region", { name: "Прогресс направления" });
+  for (const title of directions) {
+    const route = await openDirection(page, title);
+    await expect(progress).toContainText(/Пройдено уроков: 0 из \d+/);
+    await expect(route.getByRole("link", { name: "C#: основы", exact: true })).toHaveAttribute("href", "/learn/csharp-basic");
   }
-  await pilots[0].getByRole("link", { name: "C#: основы", exact: true }).click();
+  await page.getByRole("link", { name: "C#: основы", exact: true }).click();
   await page.getByRole("link", { name: "Вывод в консоль: Console.WriteLine", exact: true }).click();
   await page.getByRole("button", { name: "Показать урок целиком" }).click();
   await page.getByRole("link", { name: "Сигнал", exact: true }).click();
@@ -29,8 +27,10 @@ test("one completed lesson counts in both pilot directions and is stored once", 
     await expect(page.getByText("Попыток: 1", { exact: true })).toBeVisible();
   }
 
-  await page.goto("/learn");
-  for (const pilot of pilots) await expect(pilot).toContainText(/Пройдено уроков: 1 из \d+/);
+  for (const title of directions) {
+    await openDirection(page, title);
+    await expect(progress).toContainText(/Пройдено уроков: 1 из \d+/);
+  }
   const records = await page.evaluate(async () => {
     const database = await new Promise<IDBDatabase>((resolve, reject) => {
       const opening = indexedDB.open("rdlearn-progress");

@@ -58,7 +58,7 @@ test('dry run reports the change and leaves every source file untouched', async 
     const before = await snapshot(contentRoot);
     const { code, output } = await migrate(contentRoot, [], [addSummary]);
     assert.equal(code, 0, output);
-    assert.match(output, /csharp-beginner\.json: track v1 -> v2/);
+    assert.match(output, /programming-start\.json: track v1 -> v2/);
     assert.match(output, /Dry run: nothing was written/);
     assert.deepEqual(await snapshot(contentRoot), before);
   });

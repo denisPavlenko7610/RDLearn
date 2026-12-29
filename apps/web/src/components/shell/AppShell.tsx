@@ -10,7 +10,7 @@ import {Footer} from './Footer';
 import {Icon, type IconName} from '../Icon';
 import '../../styles/shell.css';
 
-/** The lines of the whole crew are large and are needed on the study pages only. */
+/** The lines of the whole crew are large, so they do not hold back the first screen. */
 const Companion = lazy(() => import('../companions/Companion').then(m => ({default: m.Companion})));
 
 interface NavItem {
@@ -40,7 +40,8 @@ function getLearningItems(coursePath: string): NavItem[] {
             href: '/learn',
             label: messages.shell.map,
             icon: 'map',
-            matches: path => path === '/learn' || (coursePagePath.test(path) && path !== coursePath),
+            matches: path =>
+                path === '/learn' || path.startsWith('/directions/') || (coursePagePath.test(path) && path !== coursePath),
         },
         {href: '/playground', label: messages.shell.playground, icon: 'terminal'},
     ];
@@ -117,9 +118,9 @@ export function AppShell({path, children}: {path: string; children: ReactNode}) 
                         path={path}
                     />
                 </nav>
-                {charactersVisible && hasCompanion(path) && (path === '/playground' || talk.lessonResolved) && (
+                {charactersVisible && (path === '/playground' || talk.lessonResolved) && (
                     <Suspense fallback={null}>
-                        <Companion key={path} talk={talk} />
+                        <Companion key={path} talk={talk} studying={hasCompanion(path)} />
                     </Suspense>
                 )}
             </aside>

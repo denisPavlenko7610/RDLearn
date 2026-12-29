@@ -14,8 +14,7 @@ test("verified module results open the next course without marking all lessons c
         if (!plan) throw new Error("Missing check for " + module.id);
         return {moduleId: module.id, exerciseId: plan.exercise.id, exerciseRevision: plan.exercise.revision};
     });
-    await page.goto("/learn");
-    const dotnet = await openDirection(page, "Backend .NET");
+    const dotnet = await openDirection(page, "C# / .NET-разработчик");
     await expect(nextLevel(dotnet).getByText(/Откроется после прохождения или зачёта: C#: основы/)).toBeVisible();
     await page.evaluate(async ({course, evidence}) => {
         const database = await new Promise<IDBDatabase>((resolve, reject) => {
@@ -45,32 +44,31 @@ test("verified module results open the next course without marking all lessons c
         }
     }, {course, evidence});
     await page.reload();
-    await openDirection(page, "Backend .NET");
     await expect(dotnet.getByText("Знания подтверждены проверкой")).toBeVisible();
     await expect(dotnet.getByRole("link", {name: "C#: уверенный код"})).toBeVisible();
-    await expect(dotnet).toContainText(/Пройдено уроков: 0 из/);
+    await expect(page.getByRole("region", {name: "Прогресс направления"})).toContainText(/Пройдено уроков: 0 из/);
 });
 
 test("self credit opens the shared next course in both pilot directions", async ({page}) => {
     await page.goto("/learn/csharp-intermediate");
     await expect(page.getByRole("heading", {name: "C#: глубокое понимание", exact: true})).toBeVisible();
-    await page.goto("/learn");
-    const dotnet = await openDirection(page, "Backend .NET");
-    const unity = await openDirection(page, "Unity Developer");
-    for (const pilot of [dotnet, unity]) {
-        await expect(nextLevel(pilot).getByText(/Откроется после прохождения или зачёта: C#: основы/)).toBeVisible();
-        await expect(pilot.getByRole("link", {name: "C#: уверенный код"})).toHaveCount(0);
+    const directions = ["C# / .NET-разработчик", "Unity-разработчик"];
+    for (const title of directions) {
+        const route = await openDirection(page, title);
+        await expect(nextLevel(route).getByText(/Откроется после прохождения или зачёта: C#: основы/)).toBeVisible();
+        await expect(route.getByRole("link", {name: "C#: уверенный код"})).toHaveCount(0);
     }
-    await dotnet.getByText("Уже знаю", {exact: true}).click();
-    await expect(dotnet.getByText("Проверить знания по всем модулям")).toBeVisible();
-    await dotnet.getByRole("button", {name: "Зачесть без проверки"}).click();
+    const dotnet = await openDirection(page, directions[0]);
+    await dotnet.getByText("Уже знаю", {exact: true}).first().click();
+    await expect(dotnet.getByText("Проверить знания по всем модулям").first()).toBeVisible();
+    await dotnet.getByRole("button", {name: "Зачесть без проверки"}).first().click();
     await dotnet.getByRole("button", {name: "Подтвердить зачёт"}).click();
-    for (const pilot of [dotnet, unity]) {
-        await expect(pilot.getByText("Зачтено без проверки", {exact: true})).toBeVisible();
-        await expect(pilot.getByRole("link", {name: "C#: уверенный код"})).toBeVisible();
-        await expect(pilot).toContainText("В подготовке");
+    for (const title of directions) {
+        const route = await openDirection(page, title);
+        await expect(route.getByText("Зачтено без проверки", {exact: true})).toBeVisible();
+        await expect(route.getByRole("link", {name: "C#: уверенный код"})).toBeVisible();
+        await expect(route).toContainText("В подготовке");
     }
     await page.reload();
-    await openDirection(page, "Unity Developer");
-    await expect(unity.getByText("Зачтено без проверки", {exact: true})).toBeVisible();
+    await expect(page.locator(".direction-route").getByText("Зачтено без проверки", {exact: true})).toBeVisible();
 });

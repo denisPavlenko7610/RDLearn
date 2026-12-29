@@ -22,6 +22,7 @@ const LessonPreviewPage = lazy(() =>
     import('../learning/lessons/LessonPreviewPage').then(m => ({default: m.LessonPreviewPage})),
 );
 const StartPage = lazy(() => import('../learning/journey/StartPage').then(m => ({default: m.StartPage})));
+const DirectionPage = lazy(() => import('../learning/catalog/DirectionPage').then(m => ({default: m.DirectionPage})));
 const ProgressPage = lazy(() => import('../learning/progress/ProgressPage').then(m => ({default: m.ProgressPage})));
 const BookmarksPage = lazy(() => import('../learning/bookmarks/BookmarksPage').then(m => ({default: m.BookmarksPage})));
 const ReviewPage = lazy(() => import('../learning/review/ReviewPage').then(m => ({default: m.ReviewPage})));
@@ -89,6 +90,18 @@ export default function resolveRoute(path: string) {
             <ContentRoute<CourseManifest>
                 url="/api/v1/courses"
                 render={({courses, tracks}) => withSuspense(<CourseCatalog courses={courses} tracks={tracks} />)}
+            />
+        );
+    }
+
+    const directionMatch = /^\/directions\/([a-z0-9-]+)$/.exec(path);
+    if (directionMatch) {
+        return (
+            <ContentRoute<CourseManifest>
+                url="/api/v1/courses"
+                render={({courses, tracks}) =>
+                    withSuspense(<DirectionPage id={directionMatch[1]} courses={courses} tracks={tracks} />)
+                }
             />
         );
     }

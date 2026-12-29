@@ -7,7 +7,7 @@ import {CharacterArt} from './CharacterArt';
 import './companion.css';
 
 /** A character who keeps the learner company: tells stories, jokes and reacts to the code. */
-export function Companion({talk}: {talk: CompanionTalk}) {
+export function Companion({talk, studying}: {talk: CompanionTalk; studying: boolean}) {
     // Only narrow screens fold the line, so that it does not take space from the lesson.
     const [expanded, setExpanded] = useState(false);
     const idleMotion = useIdleMotion();
@@ -19,7 +19,7 @@ export function Companion({talk}: {talk: CompanionTalk}) {
 
     return (
         <aside
-            className={'companion' + (expanded ? ' expanded' : '')}
+            className={'companion' + (expanded ? ' expanded' : '') + (studying ? '' : ' companion-quiet')}
             aria-label={messages.companions.label(name)}
             data-speaker={talk.speaker}
             data-motion={idleMotion ? 'on' : 'off'}

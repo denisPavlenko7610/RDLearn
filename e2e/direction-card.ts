@@ -1,12 +1,11 @@
 import {expect, type Page} from "@playwright/test";
 
-/** A direction is folded until the learner opens it, and it folds again after a reload. */
+/** Opens the road map of a direction from the catalog and returns the list of its courses. */
 export async function openDirection(page: Page, title: string) {
-    const direction = page.locator(".direction-card").filter({hasText: title});
-    await expect(async () => {
-        if (!(await direction.evaluate(details => (details as HTMLDetailsElement).open)))
-            await direction.locator("summary").first().click();
-        await expect(direction.locator(".direction-route")).toBeVisible({timeout: 5_000});
-    }).toPass();
-    return direction;
+    await page.goto("/learn");
+    await page.locator(".direction-card").getByRole("link", {name: title, exact: true}).click();
+    await expect(page.getByRole("heading", {name: title, level: 1})).toBeVisible();
+    const route = page.locator(".direction-route");
+    await expect(route).toBeVisible();
+    return route;
 }

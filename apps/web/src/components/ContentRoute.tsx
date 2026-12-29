@@ -8,7 +8,7 @@ type LoadState<T> = {status: 'loading' | 'missing' | 'error'} | {status: 'ready'
 /** Content does not change while the tab is open, so a visited page opens without a loading screen. */
 const loaded = new Map<string, unknown>();
 
-function MissingContent() {
+export function MissingContent() {
     return (
         <Page>
             <StateCard icon="search" title={<h1>{messages.app.materialNotFound}</h1>}>

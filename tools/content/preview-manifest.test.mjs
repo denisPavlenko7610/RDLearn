@@ -73,6 +73,7 @@ test("publishes small course and exercise indexes separately from route content"
         "availability",
         "description",
         "id",
+        "lessonIds",
         "title",
     ]);
     assert.deepEqual(Object.keys(exerciseIndex.exercises[0]).sort(), [

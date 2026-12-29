@@ -270,18 +270,25 @@ for (const track of tracks) {
     if (!nodes) continue;
     const byId = new Map(nodes.map(node => [node.courseId, node]));
     if (byId.size !== nodes.length) errors.push(`track ${track.value.id} repeats a course`);
+    const branchIds = new Set((track.value.branches ?? []).map(({id}) => id));
     for (const node of nodes) {
+        if (node.branch !== undefined && !branchIds.delete(node.branch) && !track.value.branches?.some(({id}) => id === node.branch)) {
+            errors.push(`track ${track.value.id}: unknown branch ${node.branch} for ${node.courseId}`);
+        }
         const levels = node.moduleLevels;
         if (levels?.junior.some(number => levels.middle.includes(number))) {
             errors.push(`track ${track.value.id}: overlapping module levels for ${node.courseId}`);
         }
         for (const dependency of node.prerequisiteCourseIds) {
             const prerequisite = byId.get(dependency);
-            if (!prerequisite || (node.required && !prerequisite.required)) {
+            // A course after the choice may not wait for a branch that the learner did not take.
+            const otherBranch = prerequisite?.branch !== undefined && prerequisite.branch !== node.branch;
+            if (!prerequisite || otherBranch || (node.required && !prerequisite.required)) {
                 errors.push(`track ${track.value.id}: invalid prerequisite ${dependency} for ${node.courseId}`);
             }
         }
     }
+    if (branchIds.size > 0) errors.push(`track ${track.value.id}: branch without courses: ${[...branchIds].join(', ')}`);
     const settled = new Set();
     const active = new Set();
 

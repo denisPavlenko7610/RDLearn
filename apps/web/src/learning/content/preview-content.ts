@@ -124,6 +124,8 @@ export interface CoursePreview {
     title: string;
     description: string;
     availability: 'available' | 'preview' | 'in-preparation';
+    /** Published lessons; the catalog counts the finished ones. */
+    lessonIds?: string[];
 }
 
 /** A construct the learner already knows; `code` marks the places to fill as `${1:text}`. */
@@ -181,6 +183,12 @@ export function firstLessonPath(course: CoursePackage): string {
 export interface TrackPreview {
     id: string;
     title: string;
+    description?: string;
+    /** For a person who has never written code. */
+    start?: boolean;
+    category?: 'web' | 'games' | 'mobile' | 'data' | 'systems';
+    /** Frameworks to choose from; a course with `branch` belongs to one of them. */
+    branches?: {id: string; title: string}[];
     courseIds: string[];
     lessonIds: string[];
     courses?: TrackCourse[];
@@ -189,6 +197,7 @@ export interface TrackPreview {
 export interface TrackCourse {
     courseId: string;
     required: boolean;
+    branch?: string;
     level?: 'junior' | 'middle' | 'senior';
     moduleLevels?: Record<'junior' | 'middle', number[]>;
     prerequisiteCourseIds: string[];

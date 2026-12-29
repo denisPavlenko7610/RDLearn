@@ -4,7 +4,7 @@
 
 | Сущность | Пример или схема контракта |
 | --- | --- |
-| Трек | [csharp-beginner.json](../content/tracks/csharp-beginner.json), схема [track.schema.json](../content/schemas/track.schema.json) |
+| Трек | [unity-developer.json](../content/tracks/unity-developer.json), схема [track.schema.json](../content/schemas/track.schema.json) |
 | Курс | [course.json](../content/courses/csharp/basic/course.json) |
 | Урок | [lesson.json](../content/courses/csharp/basic/cs-lesson-001/lesson.json) и [lesson.md](../content/courses/csharp/basic/cs-lesson-001/lesson.md) |
 | Статья | Article v1: [article.schema.json](../content/schemas/article.schema.json); Markdown body задаётся относительным путём в manifest |

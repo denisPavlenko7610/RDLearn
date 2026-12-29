@@ -132,10 +132,10 @@ test('a character accompanies only the study pages', () => {
     }
 });
 
-test('a lesson step changes the line only every fifth time', () => {
+test('a lesson step changes the line only every tenth time', () => {
     const start = startTalk('/learn/csharp-basic/cs-lesson-001');
     let talk = start;
-    for (let step = 1; step < 5; step += 1) talk = continueTalk(talk, {type: 'step'});
+    for (let step = 1; step < 10; step += 1) talk = continueTalk(talk, {type: 'step'});
     assert.equal(getCompanionLine(talk).text, getCompanionLine(start).text);
     talk = continueTalk(talk, {type: 'step'});
     assert.notEqual(getCompanionLine(talk).text, getCompanionLine(start).text);
@@ -211,4 +211,24 @@ test('the assigned guide stays on their course through every step and reaction',
         talk = continueTalk(talk, {type: 'lesson', courseId: 'csharp-basic', lessonId: 'cs-lesson-001'});
         assert.notEqual(talk.speaker, guide);
     }
+});
+
+test('outside the study pages the same line stays for half an hour', context => {
+    context.mock.timers.enable({apis: ['Date'], now: 1_800_000_000_000});
+    const values = new Map();
+    globalThis.window = {
+        localStorage: {getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value)},
+    };
+    context.after(() => delete globalThis.window);
+    const open = path => {
+        const talk = startTalk(path, readTalkPositions());
+        const line = getCompanionLine(talk).text;
+        saveTalkPositions(talk);
+        return line;
+    };
+    const first = open('/');
+    assert.equal(open('/learn'), first);
+    assert.equal(open('/directions/unity-developer'), first);
+    context.mock.timers.tick(31 * 60 * 1000);
+    assert.notEqual(open('/'), first);
 });

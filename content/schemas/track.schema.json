@@ -43,6 +43,39 @@
     "title": {
       "$ref": "#/$defs/nonEmpty"
     },
+    "description": {
+      "$ref": "#/$defs/nonEmpty"
+    },
+    "order": {
+      "description": "Place in the catalog; tracks without it come last.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "category": {
+      "enum": ["web", "games", "mobile", "data", "systems"]
+    },
+    "branches": {
+      "description": "Frameworks to choose from; a course with `branch` belongs to one of them.",
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "title"],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "title": {
+            "$ref": "#/$defs/nonEmpty"
+          }
+        }
+      }
+    },
+    "start": {
+      "description": "The direction for a person who has never written code.",
+      "type": "boolean"
+    },
     "courses": {
       "type": "array",
       "minItems": 1,
@@ -71,6 +104,9 @@
           },
           "required": {
             "type": "boolean"
+          },
+          "branch": {
+            "$ref": "#/$defs/id"
           },
           "level": {
             "enum": [

@@ -1,84 +1,120 @@
 .direction-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
-    align-items: start;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
     gap: var(--space-4);
-}
-
-.card.direction-card {
-    overflow: hidden;
+    margin: 0;
     padding: 0;
-}
-
-/* Livery: diagonal stripes and a dot raster on the right, a plain surface under the text. */
-.direction-head {
-    cursor: pointer;
-    position: relative;
-    isolation: isolate;
-    border-bottom: 1px solid var(--color-border-panel);
-    padding: var(--space-5) var(--space-5) var(--space-4) var(--space-10);
     list-style: none;
 }
 
-.direction-head::-webkit-details-marker {
-    display: none;
+/* Livery: diagonal stripes and a dot raster on the right, a plain surface under the text. */
+.card.direction-card {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+    overflow: hidden;
+    padding: var(--space-5);
 }
 
-.direction-head::before,
-.direction-head::after {
+.direction-card::before,
+.direction-card::after {
     content: '';
     position: absolute;
     z-index: -1;
     inset: 0;
 }
 
-.direction-head::before {
+.direction-card::before {
     background: linear-gradient(
         115deg,
-        transparent 0 68%,
-        var(--color-gradient-cyan) 68% 70%,
-        transparent 70% 72%,
-        var(--color-gradient-violet) 72% 84%,
-        transparent 84% 86%,
-        var(--color-gradient-violet) 86% 88%,
-        transparent 88%
+        transparent 0 78%,
+        var(--color-gradient-cyan) 78% 79.5%,
+        transparent 79.5% 81%,
+        var(--color-gradient-violet) 81% 90%,
+        transparent 90% 91.5%,
+        var(--color-gradient-violet) 91.5% 93%,
+        transparent 93%
     );
     opacity: 0.55;
 }
 
-.direction-head::after {
+.direction-card::after {
     background: radial-gradient(circle, var(--color-gradient-cyan) 1.5px, transparent 2px) 0 0 / 0.625rem 0.625rem;
-    mask-image: linear-gradient(115deg, transparent 60%, #000);
+    mask-image: linear-gradient(115deg, transparent 70%, #000);
     opacity: 0.35;
 }
 
-.direction-head h3::before {
-    content: '';
-    position: absolute;
-    top: 1.875rem;
-    left: var(--space-5);
-    width: 0.5rem;
-    height: 0.5rem;
-    border: solid var(--color-accent-cyan);
-    border-width: 0 2px 2px 0;
-    transform: rotate(-45deg);
-    transition: transform var(--duration-fast, 150ms);
+.direction-card[data-start] {
+    grid-column: 1 / -1;
 }
 
-.direction-card[open] .direction-head h3::before {
-    transform: rotate(45deg);
+.direction-card[data-start],
+.card.direction-card:hover {
+    border-color: var(--color-accent-cyan);
 }
 
-.direction-head h3 {
-    max-width: 65%;
-    margin: 0 0 var(--space-4);
-    font-size: 1.5rem;
-    line-height: 1.15;
+.direction-card > h3,
+.direction-card > p {
+    max-width: 80%;
+    margin: 0;
+}
+
+.direction-card > h3 {
+    font-size: 1.375rem;
+    line-height: 1.2;
     text-wrap: balance;
 }
 
-.direction-head .direction-facts {
+.direction-card > p {
+    color: var(--color-text-description);
+    font-size: 0.9375rem;
+}
+
+/* The link covers the card, so the whole card is the target. */
+.direction-card a {
+    color: var(--color-text-title);
+    text-decoration: none;
+}
+
+.direction-card a::after {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    border-radius: inherit;
+}
+
+.direction-foot {
+    width: 100%;
+    margin-top: auto;
+    padding-top: var(--space-2);
+}
+
+.direction-facts {
+    margin: 0 0 var(--space-2);
+    color: var(--color-text-secondary);
     font-size: 0.875rem;
+}
+
+.direction-facts:last-child {
+    margin-bottom: 0;
+}
+
+.direction-map .direction-route,
+.direction-map .direction-status {
+    padding: 0;
+}
+
+.direction-map .direction-status {
+    margin-bottom: var(--space-5);
+}
+
+.direction-map .direction-stop .direction-bar {
+    max-width: 20rem;
+    margin-top: var(--space-2);
 }
 
 .direction-bar {
@@ -137,6 +173,67 @@
     border-left: 2px solid var(--color-border-success);
 }
 
+.direction-fork .direction-marker {
+    border-color: var(--color-accent-violet);
+    color: var(--color-accent-violet);
+}
+
+.direction-fork fieldset {
+    margin: 0;
+    border: 0;
+    padding: var(--space-1-5) 0 0;
+}
+
+.direction-fork legend {
+    float: left;
+    width: 100%;
+    padding: 0;
+    color: var(--color-text-title);
+    font-size: 1.0625rem;
+    font-weight: 700;
+}
+
+.direction-branches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    clear: both;
+    margin-top: var(--space-3);
+}
+
+.direction-branches label {
+    position: relative;
+    cursor: pointer;
+}
+
+.direction-branches input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.direction-branches span {
+    min-width: 6rem;
+    display: block;
+    border: 1px solid var(--color-border-control);
+    border-radius: var(--radius-md);
+    padding: var(--space-2) var(--space-4);
+    font-weight: 700;
+    text-align: center;
+}
+
+.direction-branches input:checked + span {
+    border-color: var(--color-border-button-primary);
+    color: var(--color-on-accent);
+    background: var(--color-background-active-tab);
+}
+
+.direction-branches input:focus-visible + span {
+    outline: 2px solid var(--color-accent-cyan);
+    outline-offset: 2px;
+}
+
 .direction-marker {
     width: 2.25rem;
     height: 2.25rem;
@@ -174,10 +271,12 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-1) var(--space-3);
+    font-size: 1.0625rem;
     font-weight: 700;
 }
 
 .direction-stop p {
+    clear: both;
     margin-top: var(--space-1);
     font-size: 0.875rem;
 }
@@ -198,6 +297,10 @@
     gap: var(--space-1);
     margin: var(--space-2) 0 var(--space-3);
     padding-left: var(--space-5);
+}
+
+.direction-unlock {
+    margin-top: var(--space-2);
 }
 
 .direction-actions {

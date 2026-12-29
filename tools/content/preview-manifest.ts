@@ -69,10 +69,18 @@ function readLesson(
 interface TrackManifest {
     id: string;
     title: string;
+    description?: string;
+    /** Place in the catalog. */
+    order?: number;
+    /** For a person who has never written code. */
+    start?: boolean;
+    category?: string;
+    branches?: { id: string; title: string }[];
     courseIds?: string[];
     courses?: {
         courseId: string;
         required: boolean;
+        branch?: string;
         prerequisiteCourseIds: string[];
         level?: 'junior' | 'middle' | 'senior';
         moduleLevels?: Record<'junior' | 'middle', number[]>;
@@ -99,7 +107,8 @@ function readTracks(): TrackManifest[] {
         .filter((entry) => entry.isFile() && entry.name.endsWith(".json"))
         .map(({name}) => name)
         .sort()
-        .map((name) => JSON.parse(readFileSync(new URL(name, tracksRoot), "utf8")));
+        .map((name) => JSON.parse(readFileSync(new URL(name, tracksRoot), "utf8")) as TrackManifest)
+        .sort((left, right) => (left.order ?? Infinity) - (right.order ?? Infinity) || left.id.localeCompare(right.id));
 }
 
 interface ArticleManifest {
@@ -471,7 +480,7 @@ export function generateAssets({
         )
             .filter(({lessonId}) => publishedLessonIds.includes(lessonId))
             .map(({id, title, lessonId, code}) => ({id, title, lessonId, code}));
-        courseSummaries.push(courseSummary);
+        courseSummaries.push({...courseSummary, lessonIds: entries.map(({lesson}) => lesson.id)});
         exerciseLinks.push(
             ...entries.flatMap((entry) => entry.exercises.map(exerciseLink)),
         );
@@ -495,7 +504,7 @@ export function generateAssets({
         throw new Error("No course has lessons ready for publication.");
     }
     const courseTitles = new Map(packages.map(({course}) => [course.id, course.title as string]));
-    const tracks = readTracks().flatMap(({id, title, courseIds, courses}) => {
+    const tracks = readTracks().flatMap(({id, title, description, start, category, branches, courseIds, courses}) => {
         const visibleCourseIds = (courseIds ?? courses?.map(node => node.courseId) ?? []).filter((courseId) =>
             visibleLessonsByCourse.has(courseId),
         );
@@ -508,7 +517,7 @@ export function generateAssets({
             ),
         ];
         return [{
-            id, title, courseIds: visibleCourseIds, lessonIds,
+            id, title, description, start, category, branches, courseIds: visibleCourseIds, lessonIds,
             courses: courses?.map(node => ({
                 ...node,
                 title: courseTitles.get(node.courseId) ?? plannedCourses[node.courseId],
@@ -637,6 +646,7 @@ export function generateStaticPages(
 ): Map<string, string> {
     const courseIndex = readJsonAsset<{
         courses: { id: string; title: string; description: string }[];
+        tracks: { id: string; title: string; description?: string; courses?: { courseId: string; title: string; hasPackage: boolean }[] }[];
     }>(assets, "content/courses.json");
     const exerciseIndex = readJsonAsset<{
         exercises: { id: string; title: string; language: string }[];
@@ -657,6 +667,23 @@ export function generateStaticPages(
                 .join(""),
         ),
     );
+
+    for (const track of courseIndex.tracks) {
+        const courses = (track.courses ?? []).map(({courseId, title, hasPackage}) =>
+            hasPackage
+                ? `<li><a href="/learn/${escapeHtml(courseId)}">${escapeHtml(title)}</a></li>`
+                : `<li>${escapeHtml(title)}</li>`,
+        );
+        pages.set(
+            `directions/${track.id}/index.html`,
+            staticPage(
+                indexHtml,
+                `${track.title} — дорожная карта | RDLearn`,
+                descriptionText(`Направление «${track.title}». ${track.description ?? ""}`),
+                `${paragraphs(track.description ?? "")}<ol>${courses.join("")}</ol>`,
+            ),
+        );
+    }
 
     for (const summary of courseIndex.courses) {
         const course = readJsonAsset<{

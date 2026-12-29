@@ -19,6 +19,8 @@ export interface CompanionTalk {
     deltaAvailable?: boolean;
     lessonResolved?: boolean;
     guide?: CompanionName;
+    /** The same line as on the previous page: nothing new was told. */
+    kept?: boolean;
     reaction?: CompanionEvent;
     reactionCounts: Partial<Record<CompanionEvent, number>>;
 }
@@ -34,16 +36,21 @@ type TalkStorage = Pick<Storage, 'getItem' | 'setItem'>;
 
 const storageKey = 'rdlearn.companion';
 const seenKey = 'rdlearn.companion-seen';
+const quietKey = 'rdlearn.companion-quiet';
+/** Outside the study pages one line stays this long, whatever pages are opened. */
+const quietMs = 30 * 60 * 1000;
 const absenceMs = 7 * 24 * 60 * 60 * 1000;
 /** So many failed checks in a row mean the learner is stuck. */
 export const failuresToStruggle = 3;
 const linesPerSpeaker = 3;
 /** A new line on every step would pull the eyes away from the lesson. */
-const stepsPerLine = 5;
+const stepsPerLine = 10;
 
 export const companionNames = Object.keys(crew) as CompanionName[];
 const rotatingCompanions = companionNames.filter(name => !isCourseGuide(name));
 const earlyCompanions = rotatingCompanions.filter(name => name !== 'delta');
+/** Mira, Ren and Sam stand in the page headers, so somebody else keeps company in the sidebar there. */
+const quietCompanions = earlyCompanions.filter(name => !['mira', 'ren', 'sam'].includes(name));
 
 function getBrowserStorage(): TalkStorage | undefined {
     try {
@@ -68,7 +75,8 @@ export function readTalkPositions(storage = getBrowserStorage()): CompanionTalk[
     }
 }
 
-export function saveTalkPositions({speaker, positions}: CompanionTalk, storage = getBrowserStorage()): void {
+export function saveTalkPositions({speaker, positions, kept}: CompanionTalk, storage = getBrowserStorage()): void {
+    if (kept) return;
     try {
         storage?.setItem(storageKey, JSON.stringify({...positions, [speaker]: (positions[speaker] ?? 0) + 1}));
     } catch {
@@ -95,13 +103,44 @@ export function followCheck(failures: number, event: CompanionEvent): {failures:
     return {failures: next, event: next % failuresToStruggle === 0 ? 'struggle' : event};
 }
 
-/** The companion belongs to the study pages: a lesson, an exercise and the playground. */
+/** On the study pages (a lesson, an exercise and the playground) the companion reacts and tells new stories. */
 export function hasCompanion(path: string): boolean {
     return path === '/playground' || /^\/(?:practice|learn\/[^/]+)\/[^/]+$/.test(path);
 }
 
+/** On every other page the same character keeps the same line for half an hour. */
+function startQuietTalk(
+    positions: CompanionTalk['positions'],
+    storage = getBrowserStorage(),
+    now = Date.now(),
+): CompanionTalk {
+    const quiet = {said: 1, reactionCounts: {}, lessonResolved: true};
+    try {
+        const saved = JSON.parse(storage?.getItem(quietKey) ?? 'null') as {
+            speaker: CompanionName;
+            position: number;
+            at: number;
+        } | null;
+        const speaker = saved && quietCompanions.find(name => name === saved.speaker);
+        if (speaker && now - saved.at < quietMs && Number.isSafeInteger(saved.position)) {
+            return {...quiet, speaker, positions: {...positions, [speaker]: saved.position}, kept: true};
+        }
+    } catch {
+        // A broken record only means a new line.
+    }
+    const heard = Object.values(positions).reduce((total, position) => total + position, 0);
+    const speaker = quietCompanions[heard % quietCompanions.length];
+    try {
+        storage?.setItem(quietKey, JSON.stringify({speaker, position: positions[speaker] ?? 0, at: now}));
+    } catch {
+        // Without storage every page simply starts a new line.
+    }
+    return {...quiet, speaker, positions};
+}
+
 /** Neighbouring lessons and exercises are numbered, so each of them opens with another character. */
 export function startTalk(path: string, positions: CompanionTalk['positions'] = {}): CompanionTalk {
+    if (!hasCompanion(path)) return startQuietTalk(positions);
     const number = /(\d+)$/.exec(path)?.[1];
     const heard = Object.values(positions).reduce((total, position) => total + position, 0);
     const index = number === undefined ? heard : Math.max(0, Number(number) - 1);

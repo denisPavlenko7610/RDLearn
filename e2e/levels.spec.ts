@@ -1,16 +1,17 @@
 import {expect, test} from "@playwright/test";
+import {openDirection} from "./direction-card";
 
-test("a direction opens on demand and Free bypasses its recommended order", async ({page}) => {
-    await page.goto("/learn");
-    const direction = page.locator(".direction-card").filter({hasText: "Backend .NET — основы"});
-    const roadmap = direction.locator(".direction-route");
-    await expect(roadmap).toBeHidden();
-    await direction.locator("summary").first().click();
+test("a direction opens its road map and the locks can be removed", async ({page}) => {
+    const roadmap = await openDirection(page, "C# / .NET-разработчик");
     await expect(roadmap.getByText("Глубокое понимание · модули 12, 13, 14, 15, 18")).toBeVisible();
     await expect(roadmap.getByText("Экспертный уровень", {exact: true}).first()).toBeVisible();
     const locked = roadmap.locator('[data-state="locked"]').filter({hasText: "C#:"}).first();
     await expect(locked).toContainText("Откроется после прохождения или зачёта");
-    await direction.getByRole("button", {name: "Free"}).click();
+    await roadmap.getByRole("button", {name: "Unlock: C#: уверенный код"}).click();
+    await expect(roadmap.getByRole("link", {name: "C#: уверенный код"})).toBeVisible();
+    await expect(roadmap.getByRole("link", {name: "C#: глубокое понимание"})).toHaveCount(0);
+    await page.getByRole("button", {name: "Unlock", exact: true}).click();
+    await expect(roadmap.getByRole("link", {name: "C#: глубокое понимание"})).toBeVisible();
     await roadmap.locator('a[href="/learn/csharp-junior?free=1"]').click();
     await expect(page.getByRole("region", {name: "Уровень пока закрыт"})).toHaveCount(0);
     await expect(page.getByRole("region", {name: "Карта курса"}).getByRole("link").first()).toBeVisible();
@@ -24,7 +25,7 @@ test("the next level waits for the previous one and can be opened by the learner
     await expect(map.locator("li")).not.toHaveCount(0);
     await expect(map.getByRole("link")).toHaveCount(0);
 
-    await lock.getByRole("link", {name: "Free"}).click();
+    await lock.getByRole("link", {name: "Unlock"}).click();
     await expect(lock).toHaveCount(0);
     await expect(map.getByRole("link").first()).toBeVisible();
     await page.goto("/learn/csharp-basic");
@@ -81,4 +82,14 @@ test("the old practice page opens the playground with every exercise", async ({p
     await page.locator(".practice-tasks a").first().click();
     await expect(page).toHaveURL(/\/practice\/py-ex-/);
     await expect(page.getByRole("button", {name: /решение/})).toHaveCount(0);
+});
+
+test("a framework branch changes the road map and is remembered", async ({page}) => {
+    const roadmap = await openDirection(page, "Frontend-разработчик");
+    await expect(roadmap.getByRole("listitem").filter({hasText: "React"}).last()).toContainText("В подготовке");
+    await page.getByRole("radio", {name: "Vue"}).check({force: true});
+    await page.reload();
+    await expect(page.getByRole("radio", {name: "Vue"})).toBeChecked();
+    await expect(roadmap.locator(".direction-title").getByText("Vue", {exact: true})).toBeVisible();
+    await expect(roadmap.locator(".direction-title").getByText("React", {exact: true})).toHaveCount(0);
 });
