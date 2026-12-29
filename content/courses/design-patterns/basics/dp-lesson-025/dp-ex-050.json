@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-050",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Чат экипажа",
+  "statement": "Посредник доставляет сообщение всем, кроме отправителя.",
+  "starterCode": "using System.Collections.Generic;\n\nstring sender = \"kai\";\nvar chat = new Chat(new[] { \"kai\", \"mira\", \"sam\" });\nforeach (var line in chat.Send(sender, \"на связи\"))\n    Console.WriteLine(line);\n\nclass Chat(string[] members)\n{\n    public List<string> Send(string from, string text)\n    {\n        var delivered = new List<string>();\n        foreach (var member in members)\n            delivered.Add($\"{member} ← {from}: {text}\");\n        return delivered;\n    }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "mira ← kai: на связи\nsam ← kai: на связи\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string sender = \"kai\";",
+          "to": "string sender = \"mira\";"
+        }
+      ],
+      "expectedStdout": "kai ← mira: на связи\nsam ← mira: на связи\n"
+    }
+  ],
+  "hints": [
+    "Кому не нужно получать сообщение?",
+    "Отправителю.",
+    "if (member != from) delivered.Add(...);"
+  ],
+  "solution": "using System.Collections.Generic;\n\nstring sender = \"kai\";\nvar chat = new Chat(new[] { \"kai\", \"mira\", \"sam\" });\nforeach (var line in chat.Send(sender, \"на связи\"))\n    Console.WriteLine(line);\n\nclass Chat(string[] members)\n{\n    public List<string> Send(string from, string text)\n    {\n        var delivered = new List<string>();\n        foreach (var member in members)\n            if (member != from)\n                delivered.Add($\"{member} ← {from}: {text}\");\n        return delivered;\n    }\n}\n",
+  "explanation": "Участники не хранят ссылок друг на друга.",
+  "difficulty": "medium",
+  "purpose": "Связать модули через посредника."
+}

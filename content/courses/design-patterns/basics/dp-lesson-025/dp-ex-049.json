@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-049",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Узел станции",
+  "statement": "По сигналу `пожар` узел выключает вентиляцию.",
+  "starterCode": "string signal = \"пожар\";\nvar hub = new Hub();\nConsole.WriteLine(hub.Notify(signal));\n\nclass Hub\n{\n    private bool fan = true;\n\n    public string Notify(string value) => fan ? \"вентиляция работает\" : \"вентиляция выключена\";\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "вентиляция выключена\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string signal = \"пожар\";",
+          "to": "string signal = \"норма\";"
+        }
+      ],
+      "expectedStdout": "вентиляция работает\n"
+    }
+  ],
+  "hints": [
+    "Где принимается решение?",
+    "В узле.",
+    "if (value == \"пожар\") fan = false;"
+  ],
+  "solution": "string signal = \"пожар\";\nvar hub = new Hub();\nConsole.WriteLine(hub.Notify(signal));\n\nclass Hub\n{\n    private bool fan = true;\n\n    public string Notify(string value)\n    {\n        if (value == \"пожар\")\n            fan = false;\n        return fan ? \"вентиляция работает\" : \"вентиляция выключена\";\n    }\n}\n",
+  "explanation": "Модули не знают друг о друге.",
+  "difficulty": "medium",
+  "purpose": "Связать модули через посредника."
+}

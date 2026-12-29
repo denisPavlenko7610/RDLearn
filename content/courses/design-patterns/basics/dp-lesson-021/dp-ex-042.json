@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-042",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Фильтры сообщения",
+  "statement": "Сообщение проходит проверки: пустое и слишком длинное отклоняются.",
+  "starterCode": "string message = \"привет\";\nvar chain = new Empty(new TooLong(null));\nConsole.WriteLine(chain.Check(message));\n\nabstract class Filter(Filter? next)\n{\n    public string Check(string text) => Reason(text) ?? \"принято\";\n    protected abstract string? Reason(string text);\n}\n\nclass Empty(Filter? next) : Filter(next)\n{\n    protected override string? Reason(string text) => text.Length == 0 ? \"пусто\" : \"проверено\";\n}\n\nclass TooLong(Filter? next) : Filter(next)\n{\n    protected override string? Reason(string text) => text.Length > 20 ? \"слишком длинно\" : null;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "принято\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string message = \"привет\";",
+          "to": "string message = \"\";"
+        }
+      ],
+      "expectedStdout": "пусто\n"
+    }
+  ],
+  "hints": [
+    "Что значит null от фильтра?",
+    "Претензий нет, проверять дальше.",
+    "Reason(text) ?? next?.Check(text) ?? \"принято\""
+  ],
+  "solution": "string message = \"привет\";\nvar chain = new Empty(new TooLong(null));\nConsole.WriteLine(chain.Check(message));\n\nabstract class Filter(Filter? next)\n{\n    public string Check(string text) => Reason(text) ?? next?.Check(text) ?? \"принято\";\n    protected abstract string? Reason(string text);\n}\n\nclass Empty(Filter? next) : Filter(next)\n{\n    protected override string? Reason(string text) => text.Length == 0 ? \"пусто\" : null;\n}\n\nclass TooLong(Filter? next) : Filter(next)\n{\n    protected override string? Reason(string text) => text.Length > 20 ? \"слишком длинно\" : null;\n}\n",
+  "explanation": "Новую проверку добавляют новым звеном.",
+  "difficulty": "medium",
+  "purpose": "Передать запрос по цепочке обработчиков."
+}

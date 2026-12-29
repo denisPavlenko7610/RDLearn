@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-045",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Дерево выражения",
+  "statement": "Реализуй `Times` для умножения.",
+  "starterCode": "int factor = 4;\nIExpression root = new Times(new Plus(new Number(2), new Number(3)), new Number(factor));\nConsole.WriteLine(root.Value());\n\ninterface IExpression\n{\n    int Value();\n}\n\nrecord Number(int Amount) : IExpression\n{\n    public int Value() => Amount;\n}\n\nrecord Plus(IExpression Left, IExpression Right) : IExpression\n{\n    public int Value() => Left.Value() + Right.Value();\n}\n\nrecord Times(IExpression Left, IExpression Right) : IExpression\n{\n    public int Value() => Left.Value() + Right.Value();\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "20\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int factor = 4;",
+          "to": "int factor = 7;"
+        }
+      ],
+      "expectedStdout": "35\n"
+    }
+  ],
+  "hints": [
+    "Что делает узел умножения?",
+    "Считает оба поддерева и перемножает.",
+    "Left.Value() * Right.Value()"
+  ],
+  "solution": "int factor = 4;\nIExpression root = new Times(new Plus(new Number(2), new Number(3)), new Number(factor));\nConsole.WriteLine(root.Value());\n\ninterface IExpression\n{\n    int Value();\n}\n\nrecord Number(int Amount) : IExpression\n{\n    public int Value() => Amount;\n}\n\nrecord Plus(IExpression Left, IExpression Right) : IExpression\n{\n    public int Value() => Left.Value() + Right.Value();\n}\n\nrecord Times(IExpression Left, IExpression Right) : IExpression\n{\n    public int Value() => Left.Value() * Right.Value();\n}\n",
+  "explanation": "Новая операция — новый класс.",
+  "difficulty": "medium",
+  "purpose": "Вычислить выражение из маленького языка."
+}

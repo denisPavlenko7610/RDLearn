@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-048",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Только чётные показания",
+  "statement": "Отдай по одному чётные значения.",
+  "starterCode": "using System.Collections.Generic;\n\nint limit = 8;\nConsole.WriteLine(string.Join(\" \", Even(limit)));\n\nstatic IEnumerable<int> Even(int max)\n{\n    for (int i = 1; i <= max; i++)\n        yield return i;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2 4 6 8\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int limit = 8;",
+          "to": "int limit = 11;"
+        }
+      ],
+      "expectedStdout": "2 4 6 8 10\n"
+    }
+  ],
+  "hints": [
+    "Как отсеять нечётные?",
+    "Остаток от деления на 2.",
+    "if (i % 2 == 0) yield return i;"
+  ],
+  "solution": "using System.Collections.Generic;\n\nint limit = 8;\nConsole.WriteLine(string.Join(\" \", Even(limit)));\n\nstatic IEnumerable<int> Even(int max)\n{\n    for (int i = 1; i <= max; i++)\n        if (i % 2 == 0)\n            yield return i;\n}\n",
+  "explanation": "Последовательность строится по требованию.",
+  "difficulty": "easy",
+  "purpose": "Отдать элементы через итератор."
+}

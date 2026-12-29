@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-043",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Отмена перемещения",
+  "statement": "Реализуй `Undo`, чтобы вернуть позицию.",
+  "starterCode": "int step = 4;\nvar arm = new Arm { Position = 10 };\nvar move = new Move(arm, step);\nmove.Execute();\nConsole.WriteLine(arm.Position);\nmove.Undo();\nConsole.WriteLine(arm.Position);\n\nclass Arm\n{\n    public int Position;\n}\n\nclass Move(Arm arm, int step)\n{\n    public void Execute() => arm.Position += step;\n    public void Undo() => arm.Position = 0;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "14\n10\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int step = 4;",
+          "to": "int step = 9;"
+        }
+      ],
+      "expectedStdout": "19\n10\n"
+    }
+  ],
+  "hints": [
+    "Что обратно прибавлению?",
+    "Вычитание того же шага.",
+    "arm.Position -= step;"
+  ],
+  "solution": "int step = 4;\nvar arm = new Arm { Position = 10 };\nvar move = new Move(arm, step);\nmove.Execute();\nConsole.WriteLine(arm.Position);\nmove.Undo();\nConsole.WriteLine(arm.Position);\n\nclass Arm\n{\n    public int Position;\n}\n\nclass Move(Arm arm, int step)\n{\n    public void Execute() => arm.Position += step;\n    public void Undo() => arm.Position -= step;\n}\n",
+  "explanation": "Действие возвращается.",
+  "difficulty": "medium",
+  "purpose": "Отменить действие через команду."
+}

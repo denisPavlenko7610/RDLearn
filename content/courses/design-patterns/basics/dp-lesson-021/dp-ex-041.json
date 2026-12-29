@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-041",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Согласование расходов",
+  "statement": "Бригадир одобряет до 100, инженер до 1000. Свяжи звенья.",
+  "starterCode": "int cost = 700;\nvar chain = new Step(\"бригадир\", 100, new Step(\"инженер\", 1000, null));\nConsole.WriteLine(chain.Handle(cost));\n\nclass Step(string title, int limit, Step? next)\n{\n    public string Handle(int value) => value <= limit ? title : \"отказ\";\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "инженер\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int cost = 700;",
+          "to": "int cost = 60;"
+        }
+      ],
+      "expectedStdout": "бригадир\n"
+    }
+  ],
+  "hints": [
+    "Что делает звено, если не может?",
+    "Передаёт дальше.",
+    "next?.Handle(value) ?? \"отказ\""
+  ],
+  "solution": "int cost = 700;\nvar chain = new Step(\"бригадир\", 100, new Step(\"инженер\", 1000, null));\nConsole.WriteLine(chain.Handle(cost));\n\nclass Step(string title, int limit, Step? next)\n{\n    public string Handle(int value) => value <= limit ? title : next?.Handle(value) ?? \"отказ\";\n}\n",
+  "explanation": "Правила складываются в цепочку.",
+  "difficulty": "medium",
+  "purpose": "Передать запрос по цепочке обработчиков."
+}

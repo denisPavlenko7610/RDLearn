@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-044",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Очередь команд",
+  "statement": "Выполни все команды из очереди по порядку.",
+  "starterCode": "using System.Collections.Generic;\n\nint jobs = 3;\nvar queue = new Queue<Action>();\nvar done = new List<string>();\nfor (int i = 1; i <= jobs; i++)\n{\n    int number = i;\n    queue.Enqueue(() => done.Add($\"задача {number}\"));\n}\nqueue.Dequeue()();\nConsole.WriteLine(string.Join(\", \", done));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "задача 1, задача 2, задача 3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int jobs = 3;",
+          "to": "int jobs = 4;"
+        }
+      ],
+      "expectedStdout": "задача 1, задача 2, задача 3, задача 4\n"
+    }
+  ],
+  "hints": [
+    "Как обработать всю очередь?",
+    "Пока в ней есть команды.",
+    "while (queue.Count > 0) queue.Dequeue()();"
+  ],
+  "solution": "using System.Collections.Generic;\n\nint jobs = 3;\nvar queue = new Queue<Action>();\nvar done = new List<string>();\nfor (int i = 1; i <= jobs; i++)\n{\n    int number = i;\n    queue.Enqueue(() => done.Add($\"задача {number}\"));\n}\nwhile (queue.Count > 0)\n    queue.Dequeue()();\nConsole.WriteLine(string.Join(\", \", done));\n",
+  "explanation": "Команды выполняются в порядке постановки.",
+  "difficulty": "medium",
+  "purpose": "Отменить действие через команду."
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-046",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Разбор команды",
+  "statement": "Посчитай строку вида `10 - 4 + 1` слева направо.",
+  "starterCode": "string line = \"10 - 4 + 1\";\nvar parts = line.Split(' ');\nint result = int.Parse(parts[0]);\nfor (int i = 1; i < parts.Length; i += 2)\n{\n    int next = int.Parse(parts[i + 1]);\n    result = result + next;\n}\nConsole.WriteLine(result);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "7\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string line = \"10 - 4 + 1\";",
+          "to": "string line = \"3 + 8\";"
+        }
+      ],
+      "expectedStdout": "11\n"
+    }
+  ],
+  "hints": [
+    "С какого числа начать?",
+    "С первого.",
+    "Дальше шагай по два: знак и число."
+  ],
+  "solution": "string line = \"10 - 4 + 1\";\nvar parts = line.Split(' ');\nint result = int.Parse(parts[0]);\nfor (int i = 1; i < parts.Length; i += 2)\n{\n    int next = int.Parse(parts[i + 1]);\n    result = parts[i] == \"+\" ? result + next : result - next;\n}\nConsole.WriteLine(result);\n",
+  "explanation": "Выражение обрабатывается по порядку.",
+  "difficulty": "medium",
+  "purpose": "Вычислить выражение из маленького языка."
+}
