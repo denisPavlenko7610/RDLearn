@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-198",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Записать трассу",
+  "purpose": "Найти шаг, где вычисление разошлось с ожидаемым.",
+  "statement": "Напиши `step(v)`, добавляющую значение в трассу, и выведи трассу через запятую.",
+  "starterCode": "local start = 10\nlocal trace = {}\n-- Напиши step и посчитай start, *2, -1\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "10, 20, 19\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local start = 10",
+          "to": "local start = 2"
+        }
+      ],
+      "expectedStdout": "2, 4, 3\n"
+    }
+  ],
+  "hints": [
+    "Что возвращать из step?",
+    "То же значение, чтобы удобно было продолжать.",
+    "table.insert(trace, v); return v"
+  ],
+  "solution": "local start = 10\nlocal trace = {}\nlocal function step(v)\n    table.insert(trace, v)\n    return v\nend\nlocal x = step(start)\nx = step(x * 2)\nx = step(x - 1)\nprint(table.concat(trace, \", \"))\n",
+  "explanation": "Трасса показывает путь вычисления.",
+  "difficulty": "medium"
+}

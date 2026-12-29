@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-195",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Без двойного счёта",
+  "purpose": "Не применить одно событие дважды.",
+  "statement": "Обработай `events`, пропуская повторы по id, и выведи сумму.",
+  "starterCode": "local events = {{id = 1, n = 5}, {id = 1, n = 5}, {id = 2, n = 1}}\nlocal total = 0\nfor _, e in ipairs(events) do\n    total = total + e.n\nend\nprint(total)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "6\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local events = {{id = 1, n = 5}, {id = 1, n = 5}, {id = 2, n = 1}}",
+          "to": "local events = {{id = 3, n = 2}}"
+        }
+      ],
+      "expectedStdout": "2\n"
+    }
+  ],
+  "hints": [
+    "Когда проверять повтор?",
+    "До прибавления.",
+    "if not seen[e.id] then"
+  ],
+  "solution": "local events = {{id = 1, n = 5}, {id = 1, n = 5}, {id = 2, n = 1}}\nlocal seen, total = {}, 0\nfor _, e in ipairs(events) do\n    if not seen[e.id] then\n        seen[e.id] = true\n        total = total + e.n\n    end\nend\nprint(total)\n",
+  "explanation": "Повторная доставка не искажает итог.",
+  "difficulty": "medium",
+  "request": {
+    "programId": "lua-delivery-once",
+    "speaker": "timur",
+    "mood": "neutral",
+    "text": "Накладную присылают дважды, и склад считает двойную поставку.",
+    "after": {
+      "mood": "proud",
+      "text": "Повтор отсеян."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Одна поставка — два ящика."
+    }
+  }
+}

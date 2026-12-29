@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-191",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Не копируй",
+  "purpose": "Вычислять производные значения из одного источника.",
+  "statement": "Выведи текст панели по текущему состоянию двери после изменения.",
+  "starterCode": "local final = true\nlocal door = {open = false}\nlocal shown = door.open and \"открыта\" or \"закрыта\"\ndoor.open = final\nprint(shown)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "открыта\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local final = true",
+          "to": "local final = false"
+        }
+      ],
+      "expectedStdout": "закрыта\n"
+    }
+  ],
+  "hints": [
+    "Когда читать door.open?",
+    "В момент вывода, а не заранее.",
+    "function text() return door.open and ... end"
+  ],
+  "solution": "local final = true\nlocal door = {open = false}\nlocal function text() return door.open and \"открыта\" or \"закрыта\" end\ndoor.open = final\nprint(text())\n",
+  "explanation": "Текст вычисляется из источника.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "lua-panel-source",
+    "speaker": "dina",
+    "mood": "worried",
+    "text": "Панель показывает старое положение двери.",
+    "after": {
+      "mood": "happy",
+      "text": "Теперь совпадает."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "И закрытая тоже."
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-193",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Разбор сообщения",
+  "purpose": "Проверить структуру входного сообщения и его версию.",
+  "statement": "Выведи «ок», если в `message` есть строка `kind` и число `count`, иначе «отклонено».",
+  "starterCode": "local message = {kind = \"add\", count = 2}\n-- Проверь и выведи\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "ок\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local message = {kind = \"add\", count = 2}",
+          "to": "local message = {kind = \"add\", count = \"2\"}"
+        }
+      ],
+      "expectedStdout": "отклонено\n"
+    }
+  ],
+  "hints": [
+    "Какие два поля проверить?",
+    "kind и count по типу.",
+    "type(message.count) == \"number\""
+  ],
+  "solution": "local message = {kind = \"add\", count = 2}\nif type(message.kind) == \"string\" and type(message.count) == \"number\" then\n    print(\"ок\")\nelse\n    print(\"отклонено\")\nend\n",
+  "explanation": "Строка с цифрой не число.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "lua-message-gate",
+    "speaker": "vera",
+    "mood": "neutral",
+    "text": "Сообщения склада приходят кто как хочет.",
+    "after": {
+      "mood": "neutral",
+      "text": "По формату. Принято."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Число строкой не принимаю."
+    }
+  }
+}

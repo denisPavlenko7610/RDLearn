@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-199",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Пустой вход",
+  "purpose": "Найти в функции пустой вход и побочный эффект.",
+  "statement": "Почини усреднение: для пустого списка выведи «нет данных».",
+  "starterCode": "local list = {}\nlocal total = 0\nfor _, v in ipairs(list) do total = total + v end\nprint(total / #list)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "нет данных\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local list = {}",
+          "to": "local list = {2, 4}"
+        }
+      ],
+      "expectedStdout": "3.0\n"
+    }
+  ],
+  "hints": [
+    "Что делит на ноль?",
+    "#list при пустом списке.",
+    "if #list == 0 then"
+  ],
+  "solution": "local list = {}\nif #list == 0 then\n    print(\"нет данных\")\nelse\n    local total = 0\n    for _, v in ipairs(list) do total = total + v end\n    print(total / #list)\nend\n",
+  "explanation": "Пустой вход обрабатывают отдельно.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "lua-review-empty",
+    "speaker": "vera",
+    "mood": "neutral",
+    "text": "Проверь за меня: что будет на пустой смене?",
+    "after": {
+      "mood": "happy",
+      "text": "Пустая смена названа честно."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "С данными тоже считает."
+    }
+  }
+}

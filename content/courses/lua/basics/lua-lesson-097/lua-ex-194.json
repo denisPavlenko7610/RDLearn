@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-194",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Только знакомые поля",
+  "purpose": "Проверить структуру входного сообщения и его версию.",
+  "statement": "Выведи «лишнее поле», если в `message` есть ключ не из `allowed`, иначе «чисто».",
+  "starterCode": "local message = {kind = \"add\", cnt = 5}\nlocal allowed = {kind = true, count = true}\n-- Проверь ключи\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "лишнее поле\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local message = {kind = \"add\", cnt = 5}",
+          "to": "local message = {kind = \"add\"}"
+        }
+      ],
+      "expectedStdout": "чисто\n"
+    }
+  ],
+  "hints": [
+    "Как обойти все ключи?",
+    "pairs.",
+    "for key in pairs(message) do"
+  ],
+  "solution": "local message = {kind = \"add\", cnt = 5}\nlocal allowed = {kind = true, count = true}\nlocal bad = false\nfor key in pairs(message) do\n    if not allowed[key] then bad = true end\nend\nprint(bad and \"лишнее поле\" or \"чисто\")\n",
+  "explanation": "Опечатка в имени поля не пройдёт молча.",
+  "difficulty": "medium"
+}

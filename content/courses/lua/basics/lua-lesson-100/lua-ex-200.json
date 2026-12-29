@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-200",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Не трогай чужое",
+  "purpose": "Найти в функции пустой вход и побочный эффект.",
+  "statement": "Выведи наибольший элемент и исходный список без изменений.",
+  "starterCode": "local data = {3, 1, 2}\ntable.sort(data)\nprint(data[#data], table.concat(data, \" \"))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "3\t3 1 2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local data = {3, 1, 2}",
+          "to": "local data = {9, 5}"
+        }
+      ],
+      "expectedStdout": "9\t9 5\n"
+    }
+  ],
+  "hints": [
+    "Что сортировать?",
+    "Копию.",
+    "сначала скопируй, потом table.sort(copy)"
+  ],
+  "solution": "local data = {3, 1, 2}\nlocal copy = {}\nfor i, v in ipairs(data) do copy[i] = v end\ntable.sort(copy)\nprint(copy[#copy], table.concat(data, \" \"))\n",
+  "explanation": "Вызывающий видит свои данные прежними.",
+  "difficulty": "medium"
+}

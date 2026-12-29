@@ -577,3 +577,13 @@
 | Сэм | lua-roblox-port | lua-ex-186 |
 | Лада | lua-type-guard | lua-ex-187 |
 | Кай | lua-fake-station | lua-ex-189 |
+
+### Lua Middle: первые программы
+
+| Герой | Идентификатор программы | Задание |
+|---|---|---|
+| Дина | lua-panel-source | lua-ex-191 |
+| Вера | lua-message-gate | lua-ex-193 |
+| Тимур | lua-delivery-once | lua-ex-195 |
+| Дельта | lua-trace-find | lua-ex-197 |
+| Вера | lua-review-empty | lua-ex-199 |

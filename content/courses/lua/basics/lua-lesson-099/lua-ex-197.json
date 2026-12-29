@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-197",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Первое расхождение",
+  "purpose": "Найти шаг, где вычисление разошлось с ожидаемым.",
+  "statement": "Выведи номер первого расхождения `got` с `expected` или «совпадает».",
+  "starterCode": "local expected = {10, 15, 7}\nlocal got = {10, 15, 8}\n-- Найди расхождение\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local got = {10, 15, 8}",
+          "to": "local got = {10, 15, 7}"
+        }
+      ],
+      "expectedStdout": "совпадает\n"
+    }
+  ],
+  "hints": [
+    "Когда остановиться?",
+    "На первом расхождении.",
+    "at = i; break"
+  ],
+  "solution": "local expected = {10, 15, 7}\nlocal got = {10, 15, 8}\nlocal at = nil\nfor i = 1, #expected do\n    if expected[i] ~= got[i] then\n        at = i\n        break\n    end\nend\nprint(at or \"совпадает\")\n",
+  "explanation": "Первый неверный шаг указывает на причину.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "lua-trace-find",
+    "speaker": "delta",
+    "mood": "neutral",
+    "text": "Итог учений расходится на единицу. Покажи, где.",
+    "after": {
+      "mood": "thinking",
+      "text": "Третий шаг."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Всё сходится."
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-196",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Установить состояние",
+  "purpose": "Не применить одно событие дважды.",
+  "statement": "Выведи положение света после команд `commands`: \"on\" и \"off\".",
+  "starterCode": "local commands = {\"on\", \"on\"}\nlocal light = false\nfor _, c in ipairs(commands) do\n    light = not light\nend\nprint(light and \"горит\" or \"темно\")\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "горит\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local commands = {\"on\", \"on\"}",
+          "to": "local commands = {\"on\", \"off\", \"off\"}"
+        }
+      ],
+      "expectedStdout": "темно\n"
+    }
+  ],
+  "hints": [
+    "Зависит ли новое значение от старого?",
+    "Нет.",
+    "light = (c == \"on\")"
+  ],
+  "solution": "local commands = {\"on\", \"on\"}\nlocal light = false\nfor _, c in ipairs(commands) do\n    light = (c == \"on\")\nend\nprint(light and \"горит\" or \"темно\")\n",
+  "explanation": "Повторы не портят результат.",
+  "difficulty": "easy"
+}
