@@ -22,7 +22,7 @@ const languages = {
         name: 'C#',
         icon: 'C#',
         fileName: 'Solution.cs',
-        version: 'C# · .NET 10',
+        version: 'C# 15 · .NET 10',
         runtime: '.NET 10 · Roslyn · WASM',
         readsInputWith: 'Console.ReadLine()',
     },

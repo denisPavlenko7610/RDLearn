@@ -14,6 +14,8 @@ MetadataReference[] references =
 		.Where(file => Path.GetDirectoryName(file) == Path.GetDirectoryName(typeof(object).Assembly.Location))
 		.Select(file => MetadataReference.CreateFromFile(file))
 ];
+CSharpParseOptions parseOptions = new(LanguageVersion.Latest);
+SyntaxTree languageTypes = CSharpSyntaxTree.ParseText(LanguageSupport.Source, parseOptions);
 Output[] results = new Output[programs.Length];
 
 Parallel.For(0, programs.Length, index =>
@@ -21,7 +23,7 @@ Parallel.For(0, programs.Length, index =>
 		Input program = programs[index];
 		CSharpCompilation compilation = CSharpCompilation.Create(
 			"Program",
-			[CSharpSyntaxTree.ParseText(program.Source, new CSharpParseOptions(LanguageVersion.Latest))],
+			[CSharpSyntaxTree.ParseText(program.Source, parseOptions), languageTypes],
 			references,
 			new CSharpCompilationOptions(
 				OutputKind.ConsoleApplication,

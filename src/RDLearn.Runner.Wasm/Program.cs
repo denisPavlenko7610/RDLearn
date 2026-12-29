@@ -31,6 +31,7 @@ public static partial class Runner
 	);
 
 	private static readonly CSharpParseOptions ParseOptions = new(LanguageVersion.Latest);
+	private static readonly SyntaxTree LanguageTypes = CSharpSyntaxTree.ParseText(LanguageSupport.Source, ParseOptions);
 	private static MetadataReference[]? _references;
 	private static int _runs;
 	private static (string? Source, CSharpCompilation? Compilation) _last;
@@ -53,7 +54,7 @@ public static partial class Runner
 		{
 			_last = (source, CSharpCompilation.Create(
 				$"Program{_runs++}",
-				[CSharpSyntaxTree.ParseText(source, ParseOptions)],
+				[CSharpSyntaxTree.ParseText(source, ParseOptions), LanguageTypes],
 				_references ??= [.. ReferenceNames.Select(Reference)],
 				Options
 			));

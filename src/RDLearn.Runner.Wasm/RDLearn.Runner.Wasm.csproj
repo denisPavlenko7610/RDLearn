@@ -2,6 +2,9 @@
 
     <!-- Roslyn and .NET that compile and run the learner's C# in the browser (ADR-022). -->
     <PropertyGroup>
+        <RoslynVersion>5.13.0</RoslynVersion>
+        <!-- The conversion to .wasm compares only file dates and would keep an older compiler after an update. -->
+        <IntermediateOutputPath>$(BaseIntermediateOutputPath)$(Configuration)/roslyn-$(RoslynVersion)/</IntermediateOutputPath>
         <OutputType>Exe</OutputType>
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
         <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
@@ -23,7 +26,7 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.0.0" />
+        <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="$(RoslynVersion)" />
     </ItemGroup>
 
     <ItemGroup>
