@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-089",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Диспетчер с лимитом",
+  "purpose": "Собрать маленький диспетчер событий с очередью и лимитом.",
+  "statement": "Разбери `queue`, считая не больше `limit` событий, и выведи, сколько осталось.",
+  "starterCode": "local limit = 2\nlocal queue = {\"a\", \"b\", \"c\"}\n-- Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local limit = 2",
+          "to": "local limit = 10"
+        }
+      ],
+      "expectedStdout": "0\n"
+    }
+  ],
+  "hints": [
+    "Что убирать из очереди?",
+    "Первый элемент на каждом шаге.",
+    "table.remove(queue, 1)"
+  ],
+  "solution": "local limit = 2\nlocal queue = {\"a\", \"b\", \"c\"}\nlocal done = 0\nwhile #queue > 0 and done < limit do\n    table.remove(queue, 1)\n    done = done + 1\nend\nprint(#queue)\n",
+  "explanation": "Остаток очереди показывает, что не успели.",
+  "difficulty": "easy"
+}

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-078",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Почини функцию",
+  "purpose": "Проверить функцию списком случаев, включая граничные.",
+  "statement": "Тариф должен быть 0 при весе не больше нуля, иначе 10 + 2·вес. Исправь и выведи.",
+  "starterCode": "local weight = 0\nlocal function price(w)\n    return 10 + w * 2\nend\nprint(price(weight))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local weight = 0",
+          "to": "local weight = 5"
+        }
+      ],
+      "expectedStdout": "20\n"
+    }
+  ],
+  "hints": [
+    "Какой случай функция пропускает?",
+    "Ноль.",
+    "if w <= 0 then return 0 end"
+  ],
+  "solution": "local weight = 0\nlocal function price(w)\n    if w <= 0 then\n        return 0\n    end\n    return 10 + w * 2\nend\nprint(price(weight))\n",
+  "explanation": "Граничный тест сразу показывает пропущенный случай.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "lua-boundary-fare",
+    "speaker": "vera",
+    "mood": "worried",
+    "text": "За пустой ящик берут десятку, и это заметили только на складе.",
+    "after": {
+      "mood": "happy",
+      "text": "Пустой бесплатен."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Пять килограмм — двадцать."
+    }
+  }
+}

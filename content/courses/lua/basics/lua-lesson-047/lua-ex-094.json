@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-094",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Точное имя",
+  "purpose": "Вызвать функцию хоста и проверить, что она есть.",
+  "statement": "Почини вызов: хост даёт `door_open`, а не `doorOpen`.",
+  "starterCode": "local door = \"A1\"\nlocal station = {door_open = function(name) print(\"открыта \" .. name) end}\nstation.doorOpen(door)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "открыта A1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local door = \"A1\"",
+          "to": "local door = \"B2\""
+        }
+      ],
+      "expectedStdout": "открыта B2\n"
+    }
+  ],
+  "hints": [
+    "Как называется функция у хоста?",
+    "door_open, с подчёркиванием.",
+    "station.door_open(door)"
+  ],
+  "solution": "local door = \"A1\"\nlocal station = {door_open = function(name) print(\"открыта \" .. name) end}\nstation.door_open(door)\n",
+  "explanation": "Имена API должны совпадать символ в символ.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "lua-door-api",
+    "speaker": "iona",
+    "mood": "worried",
+    "text": "Сценарий открытия падает на чужом названии функции.",
+    "after": {
+      "mood": "happy",
+      "text": "Дверь А1 открыта."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "И B2 тоже."
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-088",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Без двойного заказа",
+  "purpose": "Повторять попытку ограниченное число раз и сообщать о неудаче.",
+  "statement": "Ключи в `calls` — заказы. Повторный ключ пропускай. Выведи число заказов.",
+  "starterCode": "local calls = {\"a\", \"a\", \"b\"}\n-- Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local calls = {\"a\", \"a\", \"b\"}",
+          "to": "local calls = {\"x\"}"
+        }
+      ],
+      "expectedStdout": "1\n"
+    }
+  ],
+  "hints": [
+    "Где запомнить сделанное?",
+    "В таблице done по ключу.",
+    "if not done[key] then done[key] = true"
+  ],
+  "solution": "local calls = {\"a\", \"a\", \"b\"}\nlocal done = {}\nlocal orders = 0\nfor _, key in ipairs(calls) do\n    if not done[key] then\n        done[key] = true\n        orders = orders + 1\n    end\nend\nprint(orders)\n",
+  "explanation": "Ключ операции защищает от повторного действия.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "lua-order-once",
+    "speaker": "sam",
+    "mood": "worried",
+    "text": "Заказ повторился, и привезли два насоса.",
+    "after": {
+      "mood": "proud",
+      "text": "Дубль отсеян."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Один заказ, один насос."
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-083",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "До первого отказа",
+  "purpose": "Выполнить шаги по порядку и прервать их на первом отказе.",
+  "statement": "Шаги `steps` — значения true или false. Выведи номер первого отказа или «всё».",
+  "starterCode": "local steps = {true, false, true}\n-- Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local steps = {true, false, true}",
+          "to": "local steps = {true, true}"
+        }
+      ],
+      "expectedStdout": "всё\n"
+    }
+  ],
+  "hints": [
+    "Как запомнить номер?",
+    "Переменная failed и break.",
+    "failed = number; break"
+  ],
+  "solution": "local steps = {true, false, true}\nlocal failed = nil\nfor number, ok in ipairs(steps) do\n    if not ok then\n        failed = number\n        break\n    end\nend\nif failed then\n    print(failed)\nelse\n    print(\"всё\")\nend\n",
+  "explanation": "После первого отказа остальные не важны.",
+  "difficulty": "easy"
+}

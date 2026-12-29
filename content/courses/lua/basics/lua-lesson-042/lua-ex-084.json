@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-084",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Все шаги по списку",
+  "purpose": "Выполнить шаги по порядку и прервать их на первом отказе.",
+  "statement": "Выведи шаги с номерами вида «1. осмотр», начиная с первого.",
+  "starterCode": "local order = {\"осмотр\", \"замена\"}\nfor i = 2, #order do\n    print(i .. \". \" .. order[i])\nend\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1. осмотр\n2. замена\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local order = {\"осмотр\", \"замена\"}",
+          "to": "local order = {\"пуск\"}"
+        }
+      ],
+      "expectedStdout": "1. пуск\n"
+    }
+  ],
+  "hints": [
+    "С какого номера начинать?",
+    "С 1, используй ipairs.",
+    "print(number .. \". \" .. name)"
+  ],
+  "solution": "local order = {\"осмотр\", \"замена\"}\nfor number, name in ipairs(order) do\n    print(number .. \". \" .. name)\nend\n",
+  "explanation": "ipairs сам даёт номер и значение.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "lua-suit-check",
+    "speaker": "mira",
+    "mood": "worried",
+    "text": "Список проверки скафандра печатается без первого пункта.",
+    "after": {
+      "mood": "happy",
+      "text": "Все пункты на месте."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Один пункт — он первый."
+    }
+  }
+}

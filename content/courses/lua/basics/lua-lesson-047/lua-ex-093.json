@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-093",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Безопасный вызов",
+  "purpose": "Вызвать функцию хоста и проверить, что она есть.",
+  "statement": "Вызови функцию `api[name]`, если она есть, иначе выведи «нет функции».",
+  "starterCode": "local name = \"beep\"\nlocal api = {beep = function() print(\"бип\") end}\n-- Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "бип\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local name = \"beep\"",
+          "to": "local name = \"flash\""
+        }
+      ],
+      "expectedStdout": "нет функции\n"
+    }
+  ],
+  "hints": [
+    "Что проверить перед вызовом?",
+    "type(api[name]) == \"function\".",
+    "if type(api[name]) == \"function\" then api[name]() else print(\"нет функции\") end"
+  ],
+  "solution": "local name = \"beep\"\nlocal api = {beep = function() print(\"бип\") end}\nif type(api[name]) == \"function\" then\n    api[name]()\nelse\n    print(\"нет функции\")\nend\n",
+  "explanation": "Проверка спасает от вызова nil.",
+  "difficulty": "easy"
+}

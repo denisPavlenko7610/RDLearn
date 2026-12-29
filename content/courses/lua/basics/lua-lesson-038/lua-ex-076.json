@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-076",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Пропустить плохие",
+  "purpose": "Поймать ошибку через pcall и продолжить работу с остальными данными.",
+  "statement": "Сложи числа из `list`, пропуская всё остальное, и выведи сумму.",
+  "starterCode": "local list = {7, \"?\", 9}\n-- Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "16\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local list = {7, \"?\", 9}",
+          "to": "local list = {\"a\"}"
+        }
+      ],
+      "expectedStdout": "0\n"
+    }
+  ],
+  "hints": [
+    "Что защитить pcall?",
+    "Обработку одного элемента.",
+    "pcall(function() assert(type(value) == \"number\"); total = total + value end)"
+  ],
+  "solution": "local list = {7, \"?\", 9}\nlocal total = 0\nfor _, value in ipairs(list) do\n    local ok = pcall(function()\n        assert(type(value) == \"number\")\n        total = total + value\n    end)\nend\nprint(total)\n",
+  "explanation": "Один плохой элемент не губит весь расчёт.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "lua-sensor-sum",
+    "speaker": "kai",
+    "mood": "neutral",
+    "text": "Из двадцати датчиков один вернул вопросик и остановил весь опрос.",
+    "after": {
+      "mood": "proud",
+      "text": "Вопросик пропущен, сумма есть."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Ни одного числа — ноль."
+    }
+  }
+}

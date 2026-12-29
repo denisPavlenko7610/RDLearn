@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-073",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Проверка веса",
+  "purpose": "Остановить программу с понятной причиной на невозможных данных.",
+  "statement": "Выведи вес, если он больше нуля, иначе «ошибка веса». Проверку сделай через `pcall` и `error`.",
+  "starterCode": "local weight = 5\nlocal function check(w)\n    if w <= 0 then\n        error(\"вес\")\n    end\n    return w\nend\n-- Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "5\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local weight = 5",
+          "to": "local weight = -1"
+        }
+      ],
+      "expectedStdout": "ошибка веса\n"
+    }
+  ],
+  "hints": [
+    "Что сделает pcall с ошибкой?",
+    "Вернёт false вместо остановки.",
+    "local ok, result = pcall(check, weight)"
+  ],
+  "solution": "local weight = 5\nlocal function check(w)\n    if w <= 0 then\n        error(\"вес\")\n    end\n    return w\nend\nlocal ok, result = pcall(check, weight)\nif ok then\n    print(result)\nelse\n    print(\"ошибка веса\")\nend\n",
+  "explanation": "pcall позволяет решить, что делать с ошибкой.",
+  "difficulty": "medium"
+}

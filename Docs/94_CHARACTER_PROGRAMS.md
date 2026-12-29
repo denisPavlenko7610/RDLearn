@@ -492,3 +492,23 @@
 | Мира | lua-night-rule | lua-ex-065 |
 | Аравинд | lua-total-leak | lua-ex-067 |
 | Дельта | lua-report-parts | lua-ex-070 |
+
+### Lua: ошибки, события, встраивание
+
+| Герой | Идентификатор программы | Задание |
+|---|---|---|
+| Рен | lua-empty-stock | lua-ex-072 |
+| Иона | lua-half-input | lua-ex-074 |
+| Кай | lua-sensor-sum | lua-ex-076 |
+| Вера | lua-boundary-fare | lua-ex-078 |
+| Дельта | lua-thermo-format | lua-ex-080 |
+| Дина | lua-door-event | lua-ex-082 |
+| Мира | lua-suit-check | lua-ex-084 |
+| Зоя | lua-call-queue | lua-ex-085 |
+| Сэм | lua-order-once | lua-ex-088 |
+| Марк | lua-loop-safety | lua-ex-090 |
+| Арсен | lua-host-check | lua-ex-092 |
+| Иона | lua-door-api | lua-ex-094 |
+| Вера | lua-price-guard | lua-ex-095 |
+| Лада | lua-old-module | lua-ex-097 |
+| Дельта | lua-adapter-move | lua-ex-099 |

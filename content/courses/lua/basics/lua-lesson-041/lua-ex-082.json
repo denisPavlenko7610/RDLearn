@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-082",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Новый обработчик",
+  "purpose": "Связать событие с функцией и обработать неизвестное имя.",
+  "statement": "Добавь обработчик `door`, печатающий «дверь открыта», и вызови `emit(name)`.",
+  "starterCode": "local name = \"door\"\nlocal handlers = {light = function() print(\"свет включён\") end}\nlocal function emit(event)\n    handlers[event]()\nend\n-- Добавь handlers.door и вызови emit\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "дверь открыта\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local name = \"door\"",
+          "to": "local name = \"light\""
+        }
+      ],
+      "expectedStdout": "свет включён\n"
+    }
+  ],
+  "hints": [
+    "Как добавить функцию в таблицу?",
+    "handlers.door = function() ... end.",
+    "handlers.door = function() print(\"дверь открыта\") end"
+  ],
+  "solution": "local name = \"door\"\nlocal handlers = {light = function() print(\"свет включён\") end}\nhandlers.door = function() print(\"дверь открыта\") end\nlocal function emit(event)\n    handlers[event]()\nend\nemit(name)\n",
+  "explanation": "emit не меняется: появляется только новая запись.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "lua-door-event",
+    "speaker": "dina",
+    "mood": "neutral",
+    "text": "Панель знает свет, а про дверь не знает. Научи.",
+    "after": {
+      "mood": "happy",
+      "text": "Дверь отозвалась."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Свет работает как раньше."
+    }
+  }
+}

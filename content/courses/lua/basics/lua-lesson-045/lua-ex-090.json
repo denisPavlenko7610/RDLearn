@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-090",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Сбой не стоп",
+  "purpose": "Собрать маленький диспетчер событий с очередью и лимитом.",
+  "statement": "Вызови обработчики из `handlers` под pcall и выведи, сколько из них отработало.",
+  "starterCode": "local bad = 1\nlocal handlers = {}\nfor i = 1, 4 do\n    handlers[i] = function()\n        if i <= bad then\n            error(\"сбой\")\n        end\n    end\nend\n-- Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local bad = 1",
+          "to": "local bad = 3"
+        }
+      ],
+      "expectedStdout": "1\n"
+    }
+  ],
+  "hints": [
+    "Как понять, что обработчик отработал?",
+    "pcall вернул true.",
+    "if pcall(handler) then good = good + 1 end"
+  ],
+  "solution": "local bad = 1\nlocal handlers = {}\nfor i = 1, 4 do\n    handlers[i] = function()\n        if i <= bad then\n            error(\"сбой\")\n        end\n    end\nend\nlocal good = 0\nfor _, handler in ipairs(handlers) do\n    if pcall(handler) then\n        good = good + 1\n    end\nend\nprint(good)\n",
+  "explanation": "Падающий обработчик не мешает остальным.",
+  "difficulty": "medium",
+  "request": {
+    "programId": "lua-loop-safety",
+    "speaker": "mark",
+    "mood": "thinking",
+    "text": "Один сбойный обработчик остановил всю смену. Так не годится.",
+    "after": {
+      "mood": "happy",
+      "text": "Остальные отработали."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Трое упали, один работает, смена идёт."
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-075",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Успех или сбой",
+  "purpose": "Поймать ошибку через pcall и продолжить работу с остальными данными.",
+  "statement": "Выведи «N/2 = M» если деление прошло, или «сбой», если `n` не число.",
+  "starterCode": "local n = 8\n-- Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "8/2 = 4\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local n = 8",
+          "to": "local n = \"?\""
+        }
+      ],
+      "expectedStdout": "сбой\n"
+    }
+  ],
+  "hints": [
+    "Какое значение проверять?",
+    "ok, а не result.",
+    "if ok then"
+  ],
+  "solution": "local n = 8\nlocal ok, result = pcall(function()\n    assert(type(n) == \"number\")\n    return n // 2\nend)\nif ok then\n    print(n .. \"/2 = \" .. result)\nelse\n    print(\"сбой\")\nend\n",
+  "explanation": "Первое значение pcall говорит, что произошло.",
+  "difficulty": "medium"
+}

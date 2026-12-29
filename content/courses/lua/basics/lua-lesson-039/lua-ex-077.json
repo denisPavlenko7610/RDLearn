@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-077",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Провалы",
+  "purpose": "Проверить функцию списком случаев, включая граничные.",
+  "statement": "Функция `double` возвращает x+x. Посчитай, сколько случаев из `cases` не совпали.",
+  "starterCode": "local cases = {{2, 4}, {0, 0}, {3, 7}}\nlocal function double(x)\n    return x + x\nend\n-- Посчитай провалы\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local cases = {{2, 4}, {0, 0}, {3, 7}}",
+          "to": "local cases = {{1, 2}}"
+        }
+      ],
+      "expectedStdout": "0\n"
+    }
+  ],
+  "hints": [
+    "Чем сравнивать на неравенство?",
+    "~= означает «не равно».",
+    "if double(case[1]) ~= case[2] then"
+  ],
+  "solution": "local cases = {{2, 4}, {0, 0}, {3, 7}}\nlocal function double(x)\n    return x + x\nend\nlocal failed = 0\nfor _, case in ipairs(cases) do\n    if double(case[1]) ~= case[2] then\n        failed = failed + 1\n    end\nend\nprint(failed)\n",
+  "explanation": "Счётчик показывает все провалы за один запуск.",
+  "difficulty": "easy"
+}

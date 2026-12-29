@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-096",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Копия настроек",
+  "purpose": "Проверить результат сценария и защитить данные хоста копией.",
+  "statement": "Почини: сценарий не должен менять `settings.limit`. Выведи настройки после вызова.",
+  "starterCode": "local limit = 5\nlocal settings = {limit = limit}\nlocal function script(data)\n    data.limit = 99\nend\nscript(settings)\nprint(settings.limit)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "5\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local limit = 5",
+          "to": "local limit = 40"
+        }
+      ],
+      "expectedStdout": "40\n"
+    }
+  ],
+  "hints": [
+    "Что передать вместо settings?",
+    "Новую таблицу с копией поля.",
+    "script({limit = settings.limit})"
+  ],
+  "solution": "local limit = 5\nlocal settings = {limit = limit}\nlocal function script(data)\n    data.limit = 99\nend\nscript({limit = settings.limit})\nprint(settings.limit)\n",
+  "explanation": "Копия отделяет сценарий от настроек хоста.",
+  "difficulty": "easy"
+}

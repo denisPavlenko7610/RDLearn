@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-086",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Лимит обработки",
+  "purpose": "Разобрать события в порядке поступления.",
+  "statement": "Каждое событие «эхо» добавляет «эхо» снова. Обработай не больше `limit` и выведи число обработанных.",
+  "starterCode": "local limit = 3\nlocal queue = {\"эхо\"}\n-- Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local limit = 3",
+          "to": "local limit = 7"
+        }
+      ],
+      "expectedStdout": "7\n"
+    }
+  ],
+  "hints": [
+    "Что остановит бесконечный цикл?",
+    "Счётчик и лимит в условии.",
+    "while #queue > 0 and done < limit do"
+  ],
+  "solution": "local limit = 3\nlocal queue = {\"эхо\"}\nlocal done = 0\nwhile #queue > 0 and done < limit do\n    local event = table.remove(queue, 1)\n    done = done + 1\n    if event == \"эхо\" then\n        table.insert(queue, \"эхо\")\n    end\nend\nprint(done)\n",
+  "explanation": "Лимит защищает от очереди, которая не кончается.",
+  "difficulty": "easy"
+}

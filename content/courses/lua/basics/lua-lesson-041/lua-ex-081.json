@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-081",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Таблица обработчиков",
+  "purpose": "Связать событие с функцией и обработать неизвестное имя.",
+  "statement": "По имени `name` вызови обработчик из `handlers`; если его нет, выведи «нет».",
+  "starterCode": "local name = \"alarm\"\nlocal handlers = {alarm = function() print(\"тревога\") end, door = function() print(\"дверь\") end}\n-- Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "тревога\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local name = \"alarm\"",
+          "to": "local name = \"smoke\""
+        }
+      ],
+      "expectedStdout": "нет\n"
+    }
+  ],
+  "hints": [
+    "Что проверить перед вызовом?",
+    "Есть ли функция под этим именем.",
+    "if handlers[name] then handlers[name]() else print(\"нет\") end"
+  ],
+  "solution": "local name = \"alarm\"\nlocal handlers = {alarm = function() print(\"тревога\") end, door = function() print(\"дверь\") end}\nif handlers[name] then\n    handlers[name]()\nelse\n    print(\"нет\")\nend\n",
+  "explanation": "Новое событие добавляют одной строкой в таблицу.",
+  "difficulty": "easy"
+}

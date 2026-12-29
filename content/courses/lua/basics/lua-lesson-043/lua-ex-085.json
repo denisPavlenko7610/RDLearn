@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-085",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Разобрать очередь",
+  "purpose": "Разобрать события в порядке поступления.",
+  "statement": "Выведи события из `queue` по порядку, по одному в строке, потом «пусто».",
+  "starterCode": "local queue = {\"дверь\", \"свет\"}\nwhile #queue > 0 do\n    print(table.remove(queue))\nend\nprint(\"пусто\")\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "дверь\nсвет\nпусто\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local queue = {\"дверь\", \"свет\"}",
+          "to": "local queue = {}"
+        }
+      ],
+      "expectedStdout": "пусто\n"
+    }
+  ],
+  "hints": [
+    "Откуда брать?",
+    "Из начала: table.remove(queue, 1).",
+    "print(table.remove(queue, 1))"
+  ],
+  "solution": "local queue = {\"дверь\", \"свет\"}\nwhile #queue > 0 do\n    print(table.remove(queue, 1))\nend\nprint(\"пусто\")\n",
+  "explanation": "Порядок событий сохраняется.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "lua-call-queue",
+    "speaker": "zoya",
+    "mood": "neutral",
+    "text": "Вызовы отвечаются с конца, и первый ждёт дольше всех.",
+    "after": {
+      "mood": "happy",
+      "text": "Теперь первым ответил первому."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Очередь пуста, тишина."
+    }
+  }
+}
