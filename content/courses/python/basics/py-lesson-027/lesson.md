@@ -1,100 +1,174 @@
 # Методы и свойства
 
-Цель — ограничить состояние и вычислять свойства.
+Научим объект действовать и не пускать внутрь значения, которых не бывает.
 
 ## Архив Горизонта
 
-После разгрузки тележки Рен сверяет новый вес на табличке.
+Ремонтный стенд показал здоровье робота минус сорок. Кто-то вычел урон прямо из поля, и никто не проверил результат.
 
-## Пример
+## Метод — функция внутри класса
 
 ```python run
-class Load:
-    def __init__(self, weights):
-        self.weights = weights
+class Robot:
+    def __init__(self, health):
+        self.health = health
 
-    @property
-    def weight(self):
-        return sum(self.weights)
+    def damage(self, amount):
+        self.health = max(0, self.health - amount)
 
-print(Load([2, 3]).weight)
+robot = Robot(50)
+robot.damage(70)
+print(robot.health)
 ```
 
 ```text output
-5
+0
 ```
 
-Метод — функция класса, которая при вызове на экземпляре получает его как self. Декоратор @property превращает метод чтения в свойство: значение вычисляется при обращении без скобок. Метод изменения может применять ограничения через min и max.
+Метод — это функция, объявленная в классе. Вызов `robot.damage(70)` Python понимает как `Robot.damage(robot, 70)`: объект слева от точки попадает в `self`. Поэтому правило «здоровье не ниже нуля» живёт в одном месте, а не в каждой строке, где наносят урон.
 
-```quiz py-q-183
-Как прочитать вычисляемое свойство?
-- [x] load.weight
-- [ ] load.weight()
-- [ ] load()
-> Обращение выглядит как чтение атрибута.
+## Свойство проверяет присваивание
+
+```python run
+class Robot:
+    def __init__(self, health):
+        self.health = health
+
+    @property
+    def health(self):
+        return self._health
+
+    @health.setter
+    def health(self, value):
+        self._health = min(100, max(0, value))
+
+    @property
+    def status(self):
+        return "цел" if self.health == 100 else "нужен ремонт"
+
+robot = Robot(150)
+print(robot.health, robot.status)
+robot.health -= 130
+print(robot.health, robot.status)
+```
+
+```text output
+100 цел
+0 нужен ремонт
+```
+
+Свойство выглядит как атрибут, а работает как метод. Строка с `@` над функцией называется декоратором: она берёт функцию и меняет то, как к ней обращаются. `@property` вызывается при чтении `robot.health`, а `@health.setter` — при присваивании, даже из `__init__`.
+
+Само значение лежит в `_health`. Подчёркивание в начале — договорённость «это внутреннее, не трогай снаружи». Python не запрещает доступ: инкапсуляция, то есть сокрытие устройства объекта, здесь держится на договорённости.
+
+`status` нигде не хранится, а вычисляется при каждом чтении. Поэтому он не может разойтись со здоровьем.
+
+```quiz py-q-173
+У класса есть свойство total без setter. Что сделает присваивание obj.total = 5?
+- [x] Вызовет ошибку AttributeError
+- [ ] Молча заменит свойство числом
+- [ ] Изменит данные, из которых считается total
+> Без setter свойство доступно только для чтения.
 ```
 
 ```compare python
-class Box:
-    @property
-    def weight(self):
-        return 3
+@property
+def status(self):
+    return self.text
 === javascript typescript
-class Box { get weight() { return 3; } }
-> Геттер читается как свойство Python.
+get status() {
+  return this.text;
+}
+> Геттер и сеттер объявляют словами get и set.
 === java
-class Box { int getWeight() { return 3; } }
-> Здесь обычный метод вызывается явно.
+String getStatus() {
+    return text;
+}
+> Свойств нет: пишут пару обычных методов getX и setX.
 === csharp
-class Box { public int Weight => 3; }
-> Свойство тоже читается без скобок.
+public string Status => text;
+> Свойства — часть языка: у них есть свои get и set.
 === c cpp
-int box_weight(void) { return 3; }
-> В C показана отдельная функция.
+const std::string& status() const {
+    return text;
+}
+> Свойств нет: вызывают метод со скобками. В C это обычная функция.
 === php
-class Box { function weight() { return 3; } }
-> Обычный метод вызывается со скобками.
+public function status(): string {
+    return $this->text;
+}
+> Обычно пишут метод; закрыть поле можно словом private.
 === go
-func (b Box) Weight() int { return 3 }
-> Метод явно указывает получателя.
+func (r Robot) Status() string {
+    return r.text
+}
+> Приватность задаётся регистром первой буквы имени.
 === kotlin
-class Box { val weight: Int get() = 3 }
-> get задаёт вычисление при чтении.
+val status: String
+    get() = text
+> Свойство объявляют как поле со своим get.
 === swift
-struct Box { var weight: Int { 3 } }
-> Тело свойства задаёт значение при чтении.
+var status: String {
+    text
+}
+> Вычисляемое свойство пишут блоком после типа.
 === rust
-impl Box { fn weight(&self) -> i32 { 3 } }
-> Обычный метод вызывается со скобками.
+fn status(&self) -> &str {
+    &self.text
+}
+> Свойств нет: метод вызывают со скобками.
 ```
 
-```fill py-q-184
-Сделай значение доступным без скобок.
----
-class Box:
-    @[[property|staticmethod]]
-    def weight(self):
-        return 3
-> property вызывает метод при чтении атрибута.
-```
-
-## Найди ошибку
+## Метод класса и статический метод
 
 ```python run
-class Load:
-    @property
-    def weight(self):
-        return 5
+class Robot:
+    def __init__(self, name):
+        self.name = name
 
-print(callable(Load().weight))
+    @classmethod
+    def from_tag(cls, tag):
+        return cls(tag.strip().upper())
+
+    @staticmethod
+    def is_valid(tag):
+        return tag.strip() != ""
+
+print(Robot.is_valid("  "))
+print(Robot.from_tag(" a7 ").name)
 ```
 
 ```text output
 False
+A7
 ```
 
-Прочитанное число нельзя вызвать как функцию.
+Обычный метод получает объект в `self`. Метод класса получает сам класс в `cls`: им удобно сделать ещё один способ создания объекта. Статический метод не получает ничего из этого: это обычная функция, которую положили в класс по смыслу.
+
+```pairs py-q-174
+Соедини вид метода с его задачей.
+обычный метод = изменить здоровье этого робота
+метод класса = создать робота из строки с биркой
+статический метод = проверить строку без объекта
+свойство = прочитать вычисленный статус без скобок
+> Выбор зависит от того, что нужно внутри: объект, класс или только аргументы.
+```
+
+## Найди ошибку
+
+```python run crash
+class Robot:
+    @property
+    def health(self):
+        return self.health
+
+print(Robot().health)
+```
+
+Свойство читает само себя, вызовы идут по кругу, пока Python не остановит их ошибкой `RecursionError`. Храни значение под другим именем, например `self._health`.
 
 ## Что запомнить
 
-- Обращение выглядит как чтение атрибута.
+- Метод получает объект в `self` и держит правила рядом с данными.
+- `@property` даёт чтение как у атрибута, setter проверяет значение.
+- `_имя` — договорённость, а не замок.

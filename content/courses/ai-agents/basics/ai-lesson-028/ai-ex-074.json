@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-074",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Разбор ответа",
+  "purpose": "Собрать запрос к локальной модели и разобрать ответ без настоящего сервера.",
+  "statement": "Допиши read(reply): если done не равно True, верни «не готово»; если в message нет текста, верни «пусто»; иначе верни текст.",
+  "starterCode": "def read(reply):\n    return \"\"  # Замени проверками\n\nreply = {\"message\": {\"content\": \"Шлюз открыт\"}, \"done\": True}\nprint(read(reply))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Шлюз открыт\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "reply = {\"message\": {\"content\": \"Шлюз открыт\"}, \"done\": True}",
+          "to": "reply = {\"message\": {\"content\": \"\"}, \"done\": True}"
+        }
+      ],
+      "expectedStdout": "пусто\n"
+    }
+  ],
+  "hints": [
+    "Что проверить раньше текста?",
+    "Сначала done, потом безопасно достань content через get.",
+    "return reply.get(\"message\", {}).get(\"content\") or \"пусто\""
+  ],
+  "solution": "def read(reply):\n    if reply.get(\"done\") is not True:\n        return \"не готово\"\n    return reply.get(\"message\", {}).get(\"content\") or \"пусто\"\n\nreply = {\"message\": {\"content\": \"Шлюз открыт\"}, \"done\": True}\nprint(read(reply))\n",
+  "explanation": "Незаконченный и пустой ответ — разные случаи, и программа называет оба.",
+  "difficulty": "medium"
+}

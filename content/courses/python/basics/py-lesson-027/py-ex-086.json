@@ -5,31 +5,32 @@
   "revision": 1,
   "language": "python",
   "kind": "ConsoleOutput",
-  "title": "Вес инвентаря",
-  "purpose": "Ограничить состояние и вычислять свойства.",
-  "statement": "Создай Bag со свойством weight. Выведи вес до и после добавления extra.",
-  "starterCode": "weights, extra = [2, 3], 4\n# Допиши программу\n",
+  "title": "Здоровье в границах",
+  "purpose": "Добавить объекту методы и свойство, которое не пропускает неверное значение.",
+  "statement": "Допиши setter: здоровье всегда остаётся от 0 до 100.",
+  "starterCode": "change = -130\n\nclass Robot:\n    def __init__(self):\n        self.health = 90\n\n    @property\n    def health(self):\n        return self._health\n\n    @health.setter\n    def health(self, value):\n        self._health = value  # Добавь границы\n\nrobot = Robot()\nrobot.health += change\nprint(robot.health)\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "5\n9\n"
+      "expectedStdout": "0\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "weights, extra = [2, 3], 4",
-          "to": "weights, extra = [], 1"
+          "from": "change = -130",
+          "to": "change = 25"
         }
       ],
-      "expectedStdout": "0\n1\n"
+      "expectedStdout": "100\n"
     }
   ],
   "hints": [
-    "Прочитанное число нельзя вызвать как функцию.",
-    "Сверь вывод на втором наборе данных."
+    "Какие значения нужно заменить на границу?",
+    "max поднимает значение до нуля, min опускает его до ста.",
+    "self._health = min(100, max(0, value))"
   ],
-  "solution": "weights, extra = [2, 3], 4\nclass Bag:\n    def __init__(self, weights):\n        self.weights = list(weights)\n\n    @property\n    def weight(self):\n        return sum(self.weights)\n\nbag = Bag(weights)\nprint(bag.weight)\nbag.weights.append(extra)\nprint(bag.weight)\n",
-  "explanation": "Обращение выглядит как чтение атрибута.",
+  "solution": "change = -130\n\nclass Robot:\n    def __init__(self):\n        self.health = 90\n\n    @property\n    def health(self):\n        return self._health\n\n    @health.setter\n    def health(self, value):\n        self._health = min(100, max(0, value))\n\nrobot = Robot()\nrobot.health += change\nprint(robot.health)\n",
+  "explanation": "Setter срабатывает при любом присваивании, поэтому границы нельзя обойти случайно.",
   "difficulty": "easy"
 }

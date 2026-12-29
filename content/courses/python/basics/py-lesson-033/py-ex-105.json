@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-105",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Журнал вызовов",
+  "purpose": "Написать декоратор, который считает вызовы и сохраняет имя функции.",
+  "statement": "Напиши декоратор logged: перед вызовом он добавляет имя функции в список journal. Вызови функции из actions по именам и выведи journal.",
+  "starterCode": "actions = [\"open_gate\", \"open_gate\", \"close_gate\"]\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "['open_gate', 'open_gate', 'close_gate']\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "actions = [\"open_gate\", \"open_gate\", \"close_gate\"]",
+          "to": "actions = [\"close_gate\"]"
+        }
+      ],
+      "expectedStdout": "['close_gate']\n"
+    }
+  ],
+  "hints": [
+    "Откуда обёртка узнает имя функции?",
+    "У func есть атрибут __name__.",
+    "journal.append(func.__name__)"
+  ],
+  "solution": "actions = [\"open_gate\", \"open_gate\", \"close_gate\"]\njournal = []\n\ndef logged(func):\n    def wrapper():\n        journal.append(func.__name__)\n        return func()\n    return wrapper\n\n@logged\ndef open_gate():\n    return \"открыто\"\n\n@logged\ndef close_gate():\n    return \"закрыто\"\n\ncommands = {\"open_gate\": open_gate, \"close_gate\": close_gate}\nfor name in actions:\n    commands[name]()\nprint(journal)\n",
+  "explanation": "Одна строка журнала живёт в декораторе, а не в каждой функции.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "call-counter",
+    "speaker": "kai",
+    "mood": "neutral",
+    "text": "Ворота открывают с двух пультов. Мне нужен список вызовов, чтобы спорить по фактам.",
+    "after": {
+      "mood": "proud",
+      "text": "Два открытия и одно закрытие. Всё сходится с камерой."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "В этой смене ворота только закрывали. Значит, открытыми они не стояли."
+    }
+  }
+}

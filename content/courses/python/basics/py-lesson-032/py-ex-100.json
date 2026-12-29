@@ -5,31 +5,32 @@
   "revision": 1,
   "language": "python",
   "kind": "ConsoleOutput",
-  "title": "Сумма потока",
-  "purpose": "Обрабатывать записи по мере появления.",
-  "statement": "Сложи квадраты чётных чисел от 0 до stop, исключая stop. Передай в sum генераторное выражение без списка.",
-  "starterCode": "stop = 7\n# Допиши программу\n",
+  "title": "Записи по одной",
+  "purpose": "Обрабатывать поток значений генераторами без полного списка в памяти.",
+  "statement": "Напиши генератор numbered(records), который выдаёт строки «номер. запись», начиная с 1. Выведи каждую строку, а в конце — «всего: N», где N — число записей.",
+  "starterCode": "records = [\"старт\", \"проверка\"]\n# Допиши программу\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "56\n"
+      "expectedStdout": "1. старт\n2. проверка\nвсего: 2\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "stop = 7",
-          "to": "stop = 0"
+          "from": "records = [\"старт\", \"проверка\"]",
+          "to": "records = []"
         }
       ],
-      "expectedStdout": "0\n"
+      "expectedStdout": "всего: 0\n"
     }
   ],
   "hints": [
-    "Если нужен новый проход, создай новый генератор.",
-    "Сверь результат на втором наборе данных."
+    "Что нужно отдавать на каждом шаге?",
+    "enumerate(records, 1) даёт номер и запись, yield отдаёт строку.",
+    "yield f\"{number}. {record}\""
   ],
-  "solution": "stop = 7\nprint(sum(x * x for x in range(stop) if x % 2 == 0))\n",
-  "explanation": "Вызов функции создаёт генератор без выполнения её тела.",
+  "solution": "records = [\"старт\", \"проверка\"]\n\ndef numbered(records):\n    for number, record in enumerate(records, 1):\n        yield f\"{number}. {record}\"\n\nfor line in numbered(records):\n    print(line)\nprint(f\"всего: {len(records)}\")\n",
+  "explanation": "Генератор отдаёт строки по одной, цикл печатает их по мере появления.",
   "difficulty": "easy"
 }

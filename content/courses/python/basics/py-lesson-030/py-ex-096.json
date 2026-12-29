@@ -5,45 +5,46 @@
   "revision": 1,
   "language": "python",
   "kind": "ConsoleOutput",
-  "title": "Свободные места",
-  "purpose": "Отделить конфигурацию от изменяемого состояния.",
-  "statement": "Опиши замороженный Car со seats и отдельный State с occupied. Выведи число свободных мест, минимум ноль.",
-  "starterCode": "seats, occupied = 10, 4\n# Допиши программу\n",
+  "title": "Ярлыки на посылки",
+  "purpose": "Описать dataclass для данных и отделить настройки от состояния.",
+  "statement": "Опиши dataclass Parcel с полями code и place. Для каждой пары из parcels создай посылку и выведи «code → place».",
+  "starterCode": "parcels = [(\"K1\", \"маяк\"), (\"K2\", \"депо\")]\n# Допиши программу\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "6\n"
+      "expectedStdout": "K1 → маяк\nK2 → депо\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "seats, occupied = 10, 4",
-          "to": "seats, occupied = 4, 6"
+          "from": "parcels = [(\"K1\", \"маяк\"), (\"K2\", \"депо\")]",
+          "to": "parcels = [(\"Z9\", \"кафе\")]"
         }
       ],
-      "expectedStdout": "0\n"
+      "expectedStdout": "Z9 → кафе\n"
     }
   ],
   "hints": [
-    "При чтении внешних данных проверяй тип явно.",
-    "Сверь вывод на втором наборе данных."
+    "Какие два поля есть у посылки?",
+    "Опиши их в dataclass и обойди список пар.",
+    "print(f\"{parcel.code} → {parcel.place}\")"
   ],
-  "solution": "seats, occupied = 10, 4\nfrom dataclasses import dataclass\n\n@dataclass(frozen=True)\nclass Car:\n    seats: int\n\n@dataclass\nclass State:\n    occupied: int\n\nprint(max(0, Car(seats).seats - State(occupied).occupied))\n",
-  "explanation": "Настройки и рабочее состояние имеют разный срок жизни.",
+  "solution": "parcels = [(\"K1\", \"маяк\"), (\"K2\", \"депо\")]\nfrom dataclasses import dataclass\n\n@dataclass\nclass Parcel:\n    code: str\n    place: str\n\nfor code, place in parcels:\n    parcel = Parcel(code, place)\n    print(f\"{parcel.code} → {parcel.place}\")\n",
+  "explanation": "Dataclass держит код и место в одной записи.",
   "difficulty": "easy",
   "request": {
-    "programId": "wagon-seats",
-    "speaker": "arsen",
-    "mood": "neutral",
-    "text": "Проверю свободные места до объявления посадки.",
+    "programId": "parcel-label",
+    "speaker": "timur",
+    "mood": "worried",
+    "text": "Коды и адреса у меня в разных карманах. Вчера две посылки поехали друг к другу.",
     "after": {
       "mood": "happy",
-      "text": "Шесть свободных мест сверены."
+      "text": "На каждой коробке свой код и своё место, перепутать их труднее."
     },
     "again": {
       "mood": "neutral",
-      "text": "После заполнения табло показало ноль."
+      "text": "Срочный рейс был с одной коробкой, ярлык вышел сразу."
     }
   }
 }

@@ -5,31 +5,32 @@
   "revision": 1,
   "language": "python",
   "kind": "ConsoleOutput",
-  "title": "Итератор волн",
-  "purpose": "Выдавать элементы по одному и обнаруживать исчерпание.",
-  "statement": "Напиши итератор Waves(start, count), который выдаёт count последовательных номеров от start. Выведи список из итератора.",
-  "starterCode": "start, count = 3, 4\n# Допиши программу\n",
+  "title": "Волны по порядку",
+  "purpose": "Обойти коллекцию вручную и написать класс, который работает в цикле for.",
+  "statement": "Напиши итератор Waves: он выдаёт номера волн от 1 до total. Выведи list(Waves(total)).",
+  "starterCode": "total = 3\n# Допиши программу\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "[3, 4, 5, 6]\n"
+      "expectedStdout": "[1, 2, 3]\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "start, count = 3, 4",
-          "to": "start, count = 3, 0"
+          "from": "total = 3",
+          "to": "total = 0"
         }
       ],
       "expectedStdout": "[]\n"
     }
   ],
   "hints": [
-    "Переиспользуй тот же итератор, чтобы продолжить обход.",
-    "Сверь результат на втором наборе данных."
+    "Что должен помнить итератор между вызовами?",
+    "Храни номер текущей волны и останавливайся, когда он дошёл до total.",
+    "if self.current >= self.total: raise StopIteration"
   ],
-  "solution": "start, count = 3, 4\nclass Waves:\n    def __init__(self, start, count):\n        self.current, self.end = start, start + count\n\n    def __iter__(self):\n        return self\n\n    def __next__(self):\n        if self.current >= self.end:\n            raise StopIteration\n        number = self.current\n        self.current += 1\n        return number\n\nprint(list(Waves(start, count)))\n",
-  "explanation": "Запасное значение используется только при исчерпании.",
-  "difficulty": "easy"
+  "solution": "total = 3\n\nclass Waves:\n    def __init__(self, total):\n        self.total = total\n        self.current = 0\n\n    def __iter__(self):\n        return self\n\n    def __next__(self):\n        if self.current >= self.total:\n            raise StopIteration\n        self.current += 1\n        return self.current\n\nprint(list(Waves(total)))\n",
+  "explanation": "Позиция хранится в объекте, а StopIteration сообщает циклу о конце.",
+  "difficulty": "medium"
 }

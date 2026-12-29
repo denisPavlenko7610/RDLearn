@@ -5,31 +5,32 @@
   "revision": 1,
   "language": "python",
   "kind": "ConsoleOutput",
-  "title": "Запрос по контракту",
-  "purpose": "Согласовать форму запроса и подменить провайдера в тесте.",
-  "statement": "Собери запрос с mode и prompt. Разрешены chat и summary, а prompt после удаления крайних пробелов должен быть непуст. Выведи JSON с sort_keys=True либо «неверный запрос».",
-  "starterCode": "mode, prompt = \"summary\", \"  report  \"\n# Допиши программу\n",
+  "title": "Подделка для проверки",
+  "purpose": "Спрятать разные модели за общим интерфейсом и проверить код на подделке.",
+  "statement": "Напиши FakeProvider с методом complete(prompt): он возвращает словарь с text «принято: запрос». Выведи text.",
+  "starterCode": "prompt = \"открыть шлюз\"\n# Допиши программу\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "{\"mode\": \"summary\", \"prompt\": \"report\"}\n"
+      "expectedStdout": "принято: открыть шлюз\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "mode, prompt = \"summary\", \"  report  \"",
-          "to": "mode, prompt = \"chat\", \"  \""
+          "from": "prompt = \"открыть шлюз\"",
+          "to": "prompt = \"статус\""
         }
       ],
-      "expectedStdout": "неверный запрос\n"
+      "expectedStdout": "принято: статус\n"
     }
   ],
   "hints": [
-    "Обращайся к полю text из согласованного контракта.",
-    "Сверь результат на втором наборе данных."
+    "Что должен вернуть метод?",
+    "Верни словарь с ключом text и строкой с запросом.",
+    "return {\"text\": f\"принято: {prompt}\"}"
   ],
-  "solution": "mode, prompt = \"summary\", \"  report  \"\nimport json\ntext = prompt.strip()\nif mode in {\"chat\", \"summary\"} and text:\n    print(json.dumps({\"mode\": mode, \"prompt\": text}, sort_keys=True))\nelse:\n    print(\"неверный запрос\")\n",
-  "explanation": "Смена реализации не должна требовать переписывать её вызовы.",
+  "solution": "prompt = \"открыть шлюз\"\n\nclass FakeProvider:\n    def complete(self, prompt):\n        return {\"text\": f\"принято: {prompt}\"}\n\nprint(FakeProvider().complete(prompt)[\"text\"])\n",
+  "explanation": "Подделка отвечает по тому же контракту, что и настоящий провайдер.",
   "difficulty": "easy"
 }

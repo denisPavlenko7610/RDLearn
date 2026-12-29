@@ -6,30 +6,31 @@
   "language": "python",
   "kind": "ConsoleOutput",
   "title": "Две карточки",
-  "purpose": "Сверить назначение и заполненность сведений об условиях.",
-  "statement": "Выведи отсортированные имена моделей для summary с непустыми полями license и limits.",
-  "starterCode": "cards = {\"a\": {\"task\": \"summary\", \"license\": \"terms\", \"limits\": \"ru\"}, \"b\": {\"task\": \"summary\", \"license\": \"terms\"}}\n# Допиши программу\n",
+  "purpose": "Выбрать локальную модель по карточке и лицензии и записать её в манифест.",
+  "statement": "cards — список троек: название, лицензия, миллиарды параметров. Выведи название самой маленькой модели с лицензией из allowed. Если такой нет, выведи «нет подходящей».",
+  "starterCode": "cards = [(\"alpha\", \"cc-by-nc-4.0\", 1), (\"beta\", \"mit\", 7), (\"gamma\", \"apache-2.0\", 3)]\nallowed = [\"mit\", \"apache-2.0\"]\n# Допиши программу\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "['a']\n"
+      "expectedStdout": "gamma\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "cards = {\"a\": {\"task\": \"summary\", \"license\": \"terms\", \"limits\": \"ru\"}, \"b\": {\"task\": \"summary\", \"license\": \"terms\"}}",
-          "to": "cards = {\"a\": {\"task\": \"chat\", \"license\": \"terms\", \"limits\": \"ru\"}}"
+          "from": "cards = [(\"alpha\", \"cc-by-nc-4.0\", 1), (\"beta\", \"mit\", 7), (\"gamma\", \"apache-2.0\", 3)]",
+          "to": "cards = [(\"alpha\", \"cc-by-nc-4.0\", 1)]"
         }
       ],
-      "expectedStdout": "[]\n"
+      "expectedStdout": "нет подходящей\n"
     }
   ],
   "hints": [
-    "Для сверки нужно непустое значение, а не только имя поля.",
-    "Сверь вывод на втором наборе данных."
+    "Что проверить раньше: размер или лицензию?",
+    "Сначала отбери разрешённые, потом найди минимальный размер.",
+    "fitting = [(size, name) for name, license_name, size in cards if license_name in allowed]"
   ],
-  "solution": "cards = {\"a\": {\"task\": \"summary\", \"license\": \"terms\", \"limits\": \"ru\"}, \"b\": {\"task\": \"summary\", \"license\": \"terms\"}}\nprint(sorted(name for name, card in cards.items() if card.get(\"task\") == \"summary\" and card.get(\"license\") and card.get(\"limits\")))\n",
-  "explanation": "Новая версия под тем же общим именем может отличаться.",
-  "difficulty": "easy"
+  "solution": "cards = [(\"alpha\", \"cc-by-nc-4.0\", 1), (\"beta\", \"mit\", 7), (\"gamma\", \"apache-2.0\", 3)]\nallowed = [\"mit\", \"apache-2.0\"]\nfitting = [(size, name) for name, license_name, size in cards if license_name in allowed]\nprint(min(fitting)[1] if fitting else \"нет подходящей\")\n",
+  "explanation": "Неразрешённая модель не подходит, даже если она самая маленькая.",
+  "difficulty": "medium"
 }

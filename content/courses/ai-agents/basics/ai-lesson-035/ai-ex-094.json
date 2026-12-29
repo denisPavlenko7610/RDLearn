@@ -5,45 +5,32 @@
   "revision": 1,
   "language": "python",
   "kind": "ConsoleOutput",
-  "title": "Операция симулятора",
-  "purpose": "Сопоставлять запрос с разрешённой функцией и проверять аргументы.",
-  "statement": "Разреши только square с одним неотрицательным целым value. Выведи квадрат или «отказ».",
-  "starterCode": "request = {\"name\": \"square\", \"args\": {\"value\": 4}}\n# Допиши программу\n",
+  "title": "Лишние аргументы",
+  "purpose": "Выполнить вызов инструмента только после проверки имени и аргументов.",
+  "statement": "Инструмент move принимает ровно аргументы robot и bay. Выведи «робот → отсек», а если набор аргументов другой — «отклонено».",
+  "starterCode": "arguments = {\"robot\": \"A7\", \"bay\": \"B2\"}\n# Допиши программу\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "16\n"
+      "expectedStdout": "A7 → B2\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "request = {\"name\": \"square\", \"args\": {\"value\": 4}}",
-          "to": "request = {\"name\": \"reset\", \"args\": {\"value\": 4}}"
+          "from": "arguments = {\"robot\": \"A7\", \"bay\": \"B2\"}",
+          "to": "arguments = {\"robot\": \"A7\", \"bay\": \"B2\", \"force\": True}"
         }
       ],
-      "expectedStdout": "отказ\n"
+      "expectedStdout": "отклонено\n"
     }
   ],
   "hints": [
-    "Обработай отсутствие функции до попытки вызова.",
-    "Сверь результат на втором наборе данных."
+    "Как сравнить набор ключей?",
+    "set(arguments) даёт множество ключей словаря.",
+    "if set(arguments) == {\"robot\", \"bay\"}:"
   ],
-  "solution": "request = {\"name\": \"square\", \"args\": {\"value\": 4}}\nargs = request.get(\"args\")\nif request.get(\"name\") == \"square\" and isinstance(args, dict) and set(args) == {\"value\"} and type(args[\"value\"]) is int and args[\"value\"] >= 0:\n    print(args[\"value\"] ** 2)\nelse:\n    print(\"отказ\")\n",
-  "explanation": "Реестр и проверка принадлежат приложению.",
-  "difficulty": "easy",
-  "request": {
-    "programId": "simulation-square",
-    "speaker": "aravind",
-    "mood": "neutral",
-    "text": "Симулятор ждёт маленький расчёт. Имя операции сверю с настройками прогона.",
-    "after": {
-      "mood": "happy",
-      "text": "Квадрат записан в отчёт симуляции."
-    },
-    "again": {
-      "mood": "neutral",
-      "text": "Неизвестная команда не изменила отчёт."
-    }
-  }
+  "solution": "arguments = {\"robot\": \"A7\", \"bay\": \"B2\"}\nif set(arguments) == {\"robot\", \"bay\"}:\n    print(f\"{arguments['robot']} → {arguments['bay']}\")\nelse:\n    print(\"отклонено\")\n",
+  "explanation": "Лишний аргумент может означать действие, на которое никто не соглашался.",
+  "difficulty": "medium"
 }

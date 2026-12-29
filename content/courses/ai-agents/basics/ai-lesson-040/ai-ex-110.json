@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-110",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Меню с подсказкой",
+  "purpose": "Объединить поиск по словам и по смыслу через слияние рангов.",
+  "statement": "by_word и by_sense — найденные блюда. Выведи по алфавиту те, что нашлись обоими способами, а если таких нет — все найденные.",
+  "starterCode": "by_word, by_sense = [\"какао\", \"чай\"], [\"какао\", \"морс\"]\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "['какао']\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "by_word, by_sense = [\"какао\", \"чай\"], [\"какао\", \"морс\"]",
+          "to": "by_word, by_sense = [\"суп\"], [\"бульон\"]"
+        }
+      ],
+      "expectedStdout": "['бульон', 'суп']\n"
+    }
+  ],
+  "hints": [
+    "Что делать, если пересечение пустое?",
+    "Пустое множество ложно, поэтому or подставит объединение.",
+    "sorted(both or set(by_word) | set(by_sense))"
+  ],
+  "solution": "by_word, by_sense = [\"какао\", \"чай\"], [\"какао\", \"морс\"]\nboth = set(by_word) & set(by_sense)\nprint(sorted(both or set(by_word) | set(by_sense)))\n",
+  "explanation": "Пересечение строже, объединение полнее.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "menu-search",
+    "speaker": "sam",
+    "mood": "neutral",
+    "text": "Гость спрашивает «что-нибудь тёплое и сладкое», а поиск по словам и по смыслу спорят.",
+    "after": {
+      "mood": "happy",
+      "text": "Оба сошлись на какао. Уже грею молоко."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Общего не нашлось, поэтому предложу оба варианта."
+    }
+  }
+}

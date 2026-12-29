@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-091",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Панели на стене",
+  "purpose": "Переопределить поведение в наследнике и вызвать конструктор родителя.",
+  "statement": "Напиши класс Panel с методом show(), который возвращает «панель код», и наследника Clock, который возвращает «часы код». Каждая пара в panels — это вид и код: для вида clock нужны часы, для остальных обычная панель. Для каждой пары создай объект и выведи show().",
+  "starterCode": "panels = [(\"text\", \"P1\"), (\"clock\", \"K2\")]\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "панель P1\nчасы K2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "panels = [(\"text\", \"P1\"), (\"clock\", \"K2\")]",
+          "to": "panels = [(\"clock\", \"K7\")]"
+        }
+      ],
+      "expectedStdout": "часы K7\n"
+    }
+  ],
+  "hints": [
+    "Чем часы отличаются от обычной панели?",
+    "Clock наследует Panel и переопределяет только show.",
+    "panel = Clock(code) if kind == \"clock\" else Panel(code)"
+  ],
+  "solution": "panels = [(\"text\", \"P1\"), (\"clock\", \"K2\")]\n\nclass Panel:\n    def __init__(self, code):\n        self.code = code\n\n    def show(self):\n        return f\"панель {self.code}\"\n\nclass Clock(Panel):\n    def show(self):\n        return f\"часы {self.code}\"\n\nfor kind, code in panels:\n    panel = Clock(code) if kind == \"clock\" else Panel(code)\n    print(panel.show())\n",
+  "explanation": "Вызов show один и тот же, а результат зависит от класса объекта.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "panel-kinds",
+    "speaker": "dina",
+    "mood": "thinking",
+    "text": "На стене висят обычные панели и часы. Подписи я пока проверяю по одной и путаюсь.",
+    "after": {
+      "mood": "happy",
+      "text": "Каждая панель назвала себя сама, осталось заменить одно стекло."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Привезли только часы, и список обошёлся без переделки."
+    }
+  }
+}

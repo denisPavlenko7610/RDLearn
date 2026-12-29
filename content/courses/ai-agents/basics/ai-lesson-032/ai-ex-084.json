@@ -5,41 +5,32 @@
   "revision": 1,
   "language": "python",
   "kind": "ConsoleOutput",
-  "title": "Ограниченный повтор",
-  "purpose": "Различать временные ошибки и ограничивать повторы.",
-  "statement": "Смоделируй не более трёх попыток. После 429 или 503 запиши задержку 1, затем 2 секунды, только если есть следующая попытка. На любом другом статусе остановись. Выведи последний статус и список задержек. В statuses есть ответ на каждую доступную попытку или на последнюю до остановки.",
-  "starterCode": "statuses = [429, 503, 200]\n# Допиши программу\n",
+  "title": "Что делать с кодом",
+  "purpose": "Отличить временный отказ и повторить запрос ограниченное число раз.",
+  "statement": "Для каждого кода из statuses выведи код и действие: 200 — «готово», 429 и 503 — «ждать», остальные — «проверить».",
+  "starterCode": "statuses = [200, 429, 401]\n# Допиши программу\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "200 [1, 2]\n"
+      "expectedStdout": "200 готово\n429 ждать\n401 проверить\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "statuses = [429, 503, 200]",
-          "to": "statuses = [503, 503, 503, 200]"
+          "from": "statuses = [200, 429, 401]",
+          "to": "statuses = [503, 400]"
         }
       ],
-      "expectedStdout": "503 [1, 2]\n"
-    },
-    {
-      "id": "stop-400",
-      "replace": [
-        {
-          "from": "statuses = [429, 503, 200]",
-          "to": "statuses = [400, 200]"
-        }
-      ],
-      "expectedStdout": "400 []\n"
+      "expectedStdout": "503 ждать\n400 проверить\n"
     }
   ],
   "hints": [
-    "Для экспоненциальной паузы увеличивай задержку после каждого повтора.",
-    "Сверь результат на втором наборе данных."
+    "Сколько здесь разных групп кодов?",
+    "Используй if, elif с кортежем и else.",
+    "elif status in (429, 503):"
   ],
-  "solution": "statuses = [429, 503, 200]\ndelays = []\nfor attempt, status in enumerate(statuses[:3]):\n    if status not in {429, 503}:\n        break\n    if attempt + 1 < min(3, len(statuses)):\n        delays.append(2 ** attempt)\nprint(status, delays)\n",
-  "explanation": "Ошибка запроса требует исправления данных, а не повторения.",
+  "solution": "statuses = [200, 429, 401]\nfor status in statuses:\n    if status == 200:\n        action = \"готово\"\n    elif status in (429, 503):\n        action = \"ждать\"\n    else:\n        action = \"проверить\"\n    print(status, action)\n",
+  "explanation": "Три группы требуют трёх разных действий.",
   "difficulty": "easy"
 }

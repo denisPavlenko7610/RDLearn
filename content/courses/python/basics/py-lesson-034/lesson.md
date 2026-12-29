@@ -1,116 +1,157 @@
 # Контекстные менеджеры
 
-Цель — освобождать ресурс после выхода из with.
+Сделаем так, чтобы ресурс освобождался всегда, даже когда внутри случилась ошибка.
 
 ## Архив Горизонта
 
-Рен берёт переносной считыватель на одну проверку. После сигнала ошибки его тоже нужно вернуть на стойку.
+Шлюз открылся, скрипт упал на следующей строке, и закрывать дверь стало некому. Вера чинила это с фонариком.
 
-## Пример
+## with закрывает за тебя
 
 ```python run
-class Resource:
+class Gate:
     def __enter__(self):
         print("открыт")
         return self
 
-    def __exit__(self, kind, error, trace):
+    def __exit__(self, exc_type, exc, traceback):
         print("закрыт")
         return False
 
-with Resource():
-    print("работа")
+with Gate():
+    print("проход")
 ```
 
 ```text output
 открыт
-работа
+проход
 закрыт
 ```
 
-Контекстный менеджер задаёт вход и выход из блока with. __enter__ подготавливает ресурс, его результат доступен через as. __exit__ закрывает ресурс после успешного входа даже при исключении внутри блока. Возврат True скрывает исключение, False или None пропускает его дальше. Если вход не завершился успешно, __exit__ автоматически не вызовется.
+Объект после `with` называют контекстным менеджером. `__enter__` выполняется на входе в блок, его результат можно назвать через `as`. `__exit__` выполняется на выходе всегда: после обычного конца, после `return` и после ошибки.
 
-```quiz py-q-207
-Когда __exit__ вызывается при ошибке?
-- [x] Когда __enter__ завершился и ошибка возникла внутри блока
-- [ ] Только если ошибки не было
-- [ ] Всегда, даже при ошибке внутри __enter__
-> Менеджер должен успешно войти в блок.
+Три параметра `__exit__` описывают ошибку: её тип, сам объект и место. Без ошибки все три равны `None`. Если вернуть `True`, ошибка будет проглочена, поэтому обычно возвращают `False`.
+
+Так работают файлы: `with open(...) as file` сам закрывает файл.
+
+```quiz py-q-188
+Внутри with возникла ошибка. Выполнится ли __exit__?
+- [x] Да, и он получит сведения об ошибке
+- [ ] Нет, программа остановится сразу
+- [ ] Только если в блоке есть return
+> Освобождение ресурса не зависит от того, как закончился блок.
+```
+
+## То же через try и finally
+
+```python run
+lock = []
+try:
+    lock.append("занят")
+    print("работаю", lock)
+finally:
+    lock.clear()
+    print("освобождён", lock)
+```
+
+```text output
+работаю ['занят']
+освобождён []
+```
+
+`try` отмечает код, за которым нужно проследить, а блок `finally` выполняется после него в любом случае. `with` — это та же гарантия, записанная один раз внутри менеджера.
+
+## Менеджер из функции
+
+```python run
+from contextlib import contextmanager
+
+@contextmanager
+def lamp(name):
+    print(name, "включена")
+    try:
+        yield name
+    finally:
+        print(name, "выключена")
+
+with lamp("L1") as current:
+    print("светит", current)
+```
+
+```text output
+L1 включена
+светит L1
+L1 выключена
+```
+
+Код до `yield` играет роль `__enter__`, значение после `yield` уходит в `as`, а код в `finally` заменяет `__exit__`.
+
+```order py-q-189
+Расставь, что происходит с менеджером.
+1. вызывается __enter__
+2. выполняется тело блока with
+3. вызывается __exit__
+4. выполняется код после блока
+> Выход из блока всегда проходит через __exit__.
 ```
 
 ```compare python
 with open(path) as file:
-    print(file.read())
+    use(file)
 === javascript typescript
-const file = await open(path, "r");
-try { console.log(await file.readFile("utf8")); }
-finally { await file.close(); }
-> finally закрывает файл при выходе из try.
+const file = await open(path);
+try { use(file); } finally { await file.close(); }
+> Здесь освобождение обычно пишут в finally.
 === java
-try (var file = java.nio.file.Files.newBufferedReader(path)) {
-    System.out.println(file.readLine());
+try (var file = Files.newBufferedReader(path)) {
+    use(file);
 }
-> try с ресурсом закрывает читатель автоматически.
+> try с ресурсами сам вызывает close.
 === csharp
 using var file = File.OpenText(path);
-Console.WriteLine(file.ReadToEnd());
-> using освобождает ресурс при выходе из области видимости.
+Use(file);
+> using вызывает Dispose при выходе из области.
 === c cpp
-FILE *file = fopen(path, "r");
-if (file) { int ch = fgetc(file); if (ch != EOF) putchar(ch); fclose(file); }
-> Ресурс закрывается явным fclose.
+std::ifstream file(path);
+use(file);
+> Деструктор закрывает файл сам (RAII). В C вызывают fclose вручную.
 === php
 $file = fopen($path, "r");
-try { echo stream_get_contents($file); }
-finally { fclose($file); }
-> finally выполняется после try.
+try { use($file); } finally { fclose($file); }
+> Отдельной конструкции нет, используют finally.
 === go
 file, err := os.Open(path)
 if err != nil { return err }
 defer file.Close()
-> defer закрывает файл при выходе из функции.
+> defer выполняет вызов при выходе из функции, а не из блока.
 === kotlin
-java.io.File(path).bufferedReader().use { println(it.readText()) }
-> use закрывает читатель после блока.
+File(path).bufferedReader().use { use(it) }
+> Функция use закрывает ресурс после блока.
 === swift
 let file = try FileHandle(forReadingFrom: url)
 defer { try? file.close() }
-> defer вызывает закрытие при выходе из области.
+> defer выполняется при выходе из области.
 === rust
 let file = std::fs::File::open(path)?;
-// Закрывается при освобождении значения.
-> Освобождение File закрывает дескриптор.
-```
-
-```fill py-q-208
-Выполни блок с управляемым ресурсом.
----
-[[with|if]] Resource() as resource:
-    print(resource)
-> with открывает и закрывает контекст.
+use_file(&file);
+> Ресурс закрывается, когда переменная выходит из области.
 ```
 
 ## Найди ошибку
 
-```python run
-class Guard:
+```python run crash
+class Gate:
     def __enter__(self):
-        pass
+        return self
 
-    def __exit__(self, *error):
-        return True
-
-with Guard():
-    raise ValueError("сбой")
-print("продолжили")
+with Gate():
+    print("проход")
 ```
 
-```text output
-продолжили
-```
-
-Верни False, если ошибка должна быть видна вызывающему коду.
+У менеджера нет `__exit__`, и `with` отказывается с ним работать. Добавь метод с тремя параметрами помимо `self`.
 
 ## Что запомнить
 
-- Менеджер должен успешно войти в блок.
+- `with` вызывает `__enter__` на входе и `__exit__` на выходе всегда.
+- `finally` даёт ту же гарантию без менеджера.
+- `contextlib.contextmanager` делает менеджер из генератора.

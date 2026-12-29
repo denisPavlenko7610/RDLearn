@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-108",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Точный код",
+  "purpose": "Объединить поиск по словам и по смыслу через слияние рангов.",
+  "statement": "Выведи отсортированные идентификаторы документов, где встречается code без учёта регистра, или «нет».",
+  "starterCode": "docs = {\"d2\": \"Замена F-17\", \"d1\": \"Фильтр f-17 на складе\", \"d3\": \"воздух\"}\ncode = \"f-17\"\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "['d1', 'd2']\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "code = \"f-17\"",
+          "to": "code = \"z-9\""
+        }
+      ],
+      "expectedStdout": "нет\n"
+    }
+  ],
+  "hints": [
+    "Как сравнить без учёта регистра?",
+    "Приведи и код, и текст к lower().",
+    "found = sorted(doc for doc, text in docs.items() if code.lower() in text.lower())"
+  ],
+  "solution": "docs = {\"d2\": \"Замена F-17\", \"d1\": \"Фильтр f-17 на складе\", \"d3\": \"воздух\"}\ncode = \"f-17\"\nfound = sorted(doc for doc, text in docs.items() if code.lower() in text.lower())\nprint(found if found else \"нет\")\n",
+  "explanation": "Точное совпадение находит код, который вектор может пропустить.",
+  "difficulty": "easy"
+}

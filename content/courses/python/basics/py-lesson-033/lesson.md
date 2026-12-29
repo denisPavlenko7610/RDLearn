@@ -1,118 +1,147 @@
 # Декораторы
 
-Цель — оборачивать вызов с сохранением результата и метаданных.
+Добавим функции поведение, не меняя её код: счётчик, проверку или запись в журнал.
 
 ## Архив Горизонта
 
-Марк хочет посчитать запуски проверки. Имя исходной функции должно остаться в отчёте.
+Вера вписала одну и ту же строку журнала в двенадцать функций. В одной из них опечатка, и половина вызовов записана под чужим именем.
 
-## Пример
+## Функция, которая оборачивает функцию
+
+```python run
+def loud(func):
+    def wrapper(text):
+        return func(text).upper()
+    return wrapper
+
+@loud
+def report(bay):
+    return f"отсек {bay} открыт"
+
+print(report("b2"))
+```
+
+```text output
+ОТСЕК B2 ОТКРЫТ
+```
+
+Декоратор — это функция, которая получает функцию и возвращает новую. Запись `@loud` над `report` значит то же самое, что `report = loud(report)`.
+
+`wrapper` помнит `func` и после того, как `loud` закончила работу. Такая связка функции с переменными снаружи называется замыканием.
+
+```quiz py-q-186
+Чему равна запись @loud над функцией report?
+- [x] report = loud(report)
+- [ ] loud = report(loud)
+- [ ] report(loud())
+> Декоратор получает функцию и подменяет имя своим результатом.
+```
+
+## Любые аргументы
 
 ```python run
 from functools import wraps
 
-def traced(fn):
-    @wraps(fn)
+def counted(func):
+    @wraps(func)
     def wrapper(*args, **kwargs):
-        print("вызов")
-        return fn(*args, **kwargs)
+        wrapper.calls += 1
+        return func(*args, **kwargs)
+    wrapper.calls = 0
     return wrapper
 
-@traced
-def double(value):
-    return value * 2
+@counted
+def add(a, b):
+    return a + b
 
-print(double(3), double.__name__)
+print(add(2, 3), add(a=1, b=1))
+print(add.calls, add.__name__)
 ```
 
 ```text output
-вызов
-6 double
+5 2
+2 add
 ```
 
-Декоратор получает функцию и возвращает замену. Запись @traced над def равносильна присваиванию имени результату traced(исходная_функция). Обёртка выполняет дополнительную работу, передаёт аргументы и возвращает результат. functools.wraps переносит метаданные, например имя и строку документации.
+`*args` собирает позиционные аргументы, `**kwargs` — именованные, а те же звёздочки при вызове раскладывают их обратно. Так один декоратор подходит любой функции. Не забудь `return`, иначе результат потеряется.
 
-```quiz py-q-205
-Что делает wraps?
-- [x] Переносит метаданные на обёртку
-- [ ] Считает число вызовов
-- [ ] Запускает исходную функцию дважды
-> Логику вызова по-прежнему задаёт обёртка.
+Без `@wraps(func)` обёрнутая функция называлась бы `wrapper`. `wraps` переносит имя и описание исходной функции: это важно для отладки и журналов.
+
+```predict py-q-187
+Что напечатает код?
+---
+def twice(func):
+    def wrapper():
+        func()
+        func()
+    return wrapper
+
+@twice
+def ping():
+    print("пинг")
+
+ping()
+= пинг
+= пинг
+> Обёртка вызывает исходную функцию два раза.
 ```
 
 ```compare python
-def traced(fn):
-    def wrapper():
-        print("call")
-        return fn()
-    return wrapper
+@loud
+def report(bay):
+    return bay
 === javascript typescript
-const traced = (fn) => () => { console.log("call"); return fn(); };
-> Обёртка возвращает функцию, как в Python.
+const report = loud(bay => bay);
+> Функцию оборачивают обычным вызовом; @ есть только для классов и их членов.
 === java
-static Runnable traced(Runnable fn) {
-    return () -> { System.out.println("call"); fn.run(); };
-}
-> Runnable представляет действие без возвращаемого значения.
+Function<String, String> report = loud(bay -> bay);
+> Знак @ в Java — аннотация: сама по себе она поведение не меняет.
 === csharp
-Action Traced(Action fn) => () => { Console.WriteLine("call"); fn(); };
-> Action представляет действие без результата.
+Func<string, string> report = Loud(bay => bay);
+> Атрибуты в квадратных скобках только помечают код.
 === c cpp
-void traced(void (*fn)(void)) { puts("call"); fn(); }
-> Указатель передаётся функции, здесь обёртка вызывается сразу.
+auto report = loud([](auto bay) { return bay; });
+> Оборачивают лямбдой; в C передают указатель на функцию.
 === php
-function traced($fn) { return function () use ($fn) { echo "call"; return $fn(); }; }
-> use переносит fn в область замыкания.
+$report = loud(fn($bay) => $bay);
+> Атрибуты #[...] не подменяют функцию.
 === go
-func traced(fn func()) func() {
-    return func() { fmt.Println("call"); fn() }
-}
-> Функция возвращает новое действие.
+report := Loud(func(bay string) string { return bay })
+> Обёртки пишут вручную, так делают middleware.
 === kotlin
-fun traced(fn: () -> Unit): () -> Unit = { println("call"); fn() }
-> Тип сигнатуры передаётся явно.
+val report = loud { bay: String -> bay }
+> Функцию передают в другую функцию.
 === swift
-func traced(_ fn: @escaping () -> Void) -> () -> Void {
-    return { print("call"); fn() }
-}
-> escaping позволяет вернуть замыкание, использующее аргумент.
+let report = loud { (bay: String) in bay }
+> Похожую роль для свойств играют property wrappers.
 === rust
-fn traced(f: impl Fn()) -> impl Fn() {
-    move || { println!("call"); f(); }
-}
-> move переносит f в возвращаемую функцию.
-```
-
-```fill py-q-206
-Сохрани исходное имя функции.
----
-@[[wraps|property]](fn)
-def wrapper():
-    return fn()
-> wraps переносит метаданные.
+let report = loud(|bay: &str| bay.to_string());
+> Атрибуты вроде #[test] — это макросы времени сборки.
 ```
 
 ## Найди ошибку
 
 ```python run
-def wrap(fn):
-    def wrapper():
-        fn()
+def logged(func):
+    def wrapper(*args):
+        func(*args)
     return wrapper
 
-@wrap
-def answer():
-    return 7
+@logged
+def add(a, b):
+    return a + b
 
-print(answer())
+print(add(2, 3))
 ```
 
 ```text output
 None
 ```
 
-Добавь return перед вызовом исходной функции.
+Обёртка вызвала функцию, но не вернула результат. Напиши `return func(*args)`.
 
 ## Что запомнить
 
-- Логику вызова по-прежнему задаёт обёртка.
+- `@dec` заменяет функцию на `dec(функция)`.
+- Обёртка принимает `*args, **kwargs` и возвращает результат.
+- `functools.wraps` сохраняет имя и описание.

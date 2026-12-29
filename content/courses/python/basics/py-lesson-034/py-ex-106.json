@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-106",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Учебный замок",
+  "purpose": "Написать менеджер, который освобождает ресурс даже после ошибки.",
+  "statement": "Напиши менеджер Lock: на входе добавляет name в список held, на выходе удаляет. Внутри блока выведи held, после блока — снова.",
+  "starterCode": "name = \"склад\"\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "['склад']\n[]\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "name = \"склад\"",
+          "to": "name = \"депо\""
+        }
+      ],
+      "expectedStdout": "['депо']\n[]\n"
+    }
+  ],
+  "hints": [
+    "Какой метод отвечает за вход, а какой за выход?",
+    "__enter__ добавляет имя, __exit__ убирает.",
+    "def __exit__(self, exc_type, exc, traceback): held.remove(name)"
+  ],
+  "solution": "name = \"склад\"\nheld = []\n\nclass Lock:\n    def __enter__(self):\n        held.append(name)\n        return self\n\n    def __exit__(self, exc_type, exc, traceback):\n        held.remove(name)\n        return False\n\nwith Lock():\n    print(held)\nprint(held)\n",
+  "explanation": "Ресурс занят только внутри блока.",
+  "difficulty": "medium"
+}

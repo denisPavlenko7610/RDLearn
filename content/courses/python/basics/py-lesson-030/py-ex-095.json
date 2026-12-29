@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-095",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Лимит и счётчик",
+  "purpose": "Описать dataclass для данных и отделить настройки от состояния.",
+  "statement": "Опиши замороженный dataclass Config с полем limit и обычный dataclass State с полем used. Лимит равен 10. Пройди по requests и прибавляй значение к used, только если сумма не превысит limit. Выведи used.",
+  "starterCode": "requests = [3, 4, 5]\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "7\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "requests = [3, 4, 5]",
+          "to": "requests = [1, 1]"
+        }
+      ],
+      "expectedStdout": "2\n"
+    }
+  ],
+  "hints": [
+    "Что меняется по ходу цикла, а что задано один раз?",
+    "Config заморозь, State оставь изменяемым; лимит равен 10.",
+    "if state.used + amount <= config.limit: state.used += amount"
+  ],
+  "solution": "requests = [3, 4, 5]\nfrom dataclasses import dataclass\n\n@dataclass(frozen=True)\nclass Config:\n    limit: int\n\n@dataclass\nclass State:\n    used: int = 0\n\nconfig, state = Config(10), State()\nfor amount in requests:\n    if state.used + amount <= config.limit:\n        state.used += amount\nprint(state.used)\n",
+  "explanation": "Неизменяемые настройки и изменяемое состояние удобно держать в разных объектах.",
+  "difficulty": "medium"
+}

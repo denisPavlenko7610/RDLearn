@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-111",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Позывные без повторов",
+  "purpose": "Задать своему классу вывод, равенство по значению и согласованный hash.",
+  "statement": "Опиши класс Sign с позывным: равенство и hash не различают регистр. Выведи, сколько разных позывных в signs.",
+  "starterCode": "signs = [\"Delta\", \"DELTA\", \"Echo\"]\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "signs = [\"Delta\", \"DELTA\", \"Echo\"]",
+          "to": "signs = [\"sun\", \"Sun\", \"SUN\"]"
+        }
+      ],
+      "expectedStdout": "1\n"
+    }
+  ],
+  "hints": [
+    "Что общего у Delta и DELTA?",
+    "Сравнивай и хешируй строку в нижнем регистре.",
+    "return hash(self.text.lower())"
+  ],
+  "solution": "signs = [\"Delta\", \"DELTA\", \"Echo\"]\n\nclass Sign:\n    def __init__(self, text):\n        self.text = text\n\n    def __eq__(self, other):\n        return self.text.lower() == other.text.lower()\n\n    def __hash__(self):\n        return hash(self.text.lower())\n\nprint(len({Sign(text) for text in signs}))\n",
+  "explanation": "Равенство можно определить по смыслу, если hash следует тому же правилу.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "call-sign",
+    "speaker": "zoya",
+    "mood": "neutral",
+    "text": "Один позывной записан тремя способами. Карта слышимости считает это тремя людьми.",
+    "after": {
+      "mood": "happy",
+      "text": "Теперь на карте два позывных, как и было в эфире."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Вся смена оказалась одним голосом. Принято."
+    }
+  }
+}

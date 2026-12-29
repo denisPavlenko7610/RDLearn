@@ -1,99 +1,170 @@
-# Классы данных
+# Dataclasses
 
-Цель — отделить конфигурацию от изменяемого состояния.
+Опишем класс для данных в несколько строк и получим сравнение и читаемый вывод даром.
 
 ## Архив Горизонта
 
-Иона сверяет описание коробки и число выданных экземпляров. Описание не меняется.
+Вера печатает карточку детали, чтобы сверить склад, а видит только адрес объекта в памяти. Два одинаковых болта программа считает разными.
 
-## Пример
-
-```python run
-from dataclasses import dataclass
-
-@dataclass(frozen=True)
-class Item:
-    name: str
-    mass: int
-
-print(Item("ключ", 3) == Item("ключ", 3))
-```
-
-```text output
-True
-```
-
-dataclass строит инициализацию и сравнение по полям. Аннотация name: str описывает ожидаемый тип для читателя и инструментов. Она сама не проверяет вход. frozen=True запрещает обычное переназначение поля, но вложенный изменяемый объект сохраняет свои свойства.
-
-```quiz py-q-189
-Что стоит хранить в замороженной конфигурации?
-- [x] Постоянные настройки
-- [ ] Меняющийся счётчик
-- [ ] Общий изменяемый список
-> Настройки и рабочее состояние имеют разный срок жизни.
-```
-
-```compare python
-@dataclass(frozen=True)
-class Item:
-    name: str
-=== javascript typescript
-const item = Object.freeze({ name: "key" });
-> freeze защищает верхний уровень объекта.
-=== java
-record Item(String name) {}
-> record описывает компоненты для инициализации и сравнения.
-=== csharp
-record Item(string Name);
-> record генерирует сравнение по значению.
-=== c cpp
-struct Item { const char *name; };
-> Структура задаёт поля, сравнение пишется отдельно.
-=== php
-final readonly class Item { public function __construct(public string $name) {} }
-> readonly запрещает обычное переназначение свойств.
-=== go
-type Item struct { Name string }
-> Поля структуры остаются изменяемыми.
-=== kotlin
-data class Item(val name: String)
-> data class генерирует сравнение.
-=== swift
-struct Item: Equatable { let name: String }
-> Сравнение синтезируется для подходящих полей.
-=== rust
-#[derive(PartialEq)]
-struct Item { name: String }
-> derive генерирует сравнение по полям.
-```
-
-```fill py-q-190
-Запрети обычное изменение поля.
----
-@dataclass(frozen=[[True|False]])
-class Item:
-    name: str
-> frozen=True запрещает переназначение поля.
-```
-
-## Найди ошибку
+## Поля вместо конструктора
 
 ```python run
 from dataclasses import dataclass
 
 @dataclass
-class Item:
-    mass: int
+class Part:
+    name: str
+    count: int = 1
 
-print(Item("три").mass)
+first = Part("болт")
+second = Part("болт", 1)
+print(first)
+print(first == second, first is second)
 ```
 
 ```text output
-три
+Part(name='болт', count=1)
+True False
 ```
 
-При чтении внешних данных проверяй тип явно.
+Декоратор `@dataclass` читает список полей и сам пишет `__init__`, текстовое представление `__repr__` и сравнение `__eq__`. Методы с двумя подчёркиваниями по краям Python вызывает сам в особых случаях. Поле с `=` получает значение по умолчанию, такие поля идут после обязательных.
+
+`==` сравнивает содержимое полей, `is` спрашивает, один ли это объект. У обычного класса без `__eq__` оператор `==` тоже сравнивает объекты, а не поля.
+
+Запись `name: str` называется аннотацией типа. Она подсказывает людям и редактору, но во время работы Python тип не проверяет.
+
+```predict py-q-179
+Что напечатает код?
+---
+from dataclasses import dataclass
+
+@dataclass
+class Part:
+    count: int
+
+print(Part("семь").count)
+= семь
+> Аннотация int не превращает и не проверяет значение.
+```
+
+```compare python
+@dataclass
+class Part:
+    name: str
+    count: int = 1
+=== javascript typescript
+const part = { name: "болт", count: 1 };
+> Для данных обычно берут объект; сравнение полей пишут самим. В TypeScript форму описывают interface.
+=== java
+record Part(String name, int count) {}
+> record даёт конструктор, equals и toString; поля не меняются.
+=== csharp
+record Part(string Name, int Count = 1);
+> record сравнивается по значениям, копию с изменением делают через with.
+=== c cpp
+struct Part {
+    std::string name;
+    int count = 1;
+};
+> Сравнение в C++20 добавляют через operator== = default; в C сравнивают поля вручную.
+=== php
+final class Part {
+    public function __construct(
+        public string $name, public int $count = 1) {}
+}
+> Оператор == сравнивает свойства объектов одного класса.
+=== go
+type Part struct {
+    Name  string
+    Count int
+}
+> Структуры из сравнимых полей можно сравнивать через ==.
+=== kotlin
+data class Part(val name: String, val count: Int = 1)
+> data class создаёт equals, toString и copy.
+=== swift
+struct Part: Equatable {
+    var name: String
+    var count = 1
+}
+> Сравнение появляется после пометки Equatable.
+=== rust
+#[derive(Debug, PartialEq)]
+struct Part {
+    name: String,
+    count: u32,
+}
+> Вывод и сравнение подключают через derive.
+```
+
+## Свой список у каждого объекта
+
+```python run
+from dataclasses import dataclass, field
+
+@dataclass
+class Crate:
+    items: list = field(default_factory=list)
+
+a = Crate()
+b = Crate()
+a.items.append("гайка")
+print(a.items, b.items)
+```
+
+```text output
+['гайка'] []
+```
+
+Написать `items: list = []` нельзя: такой список был бы общим, и dataclass сразу останавливается с ошибкой. `default_factory` получает функцию, которую вызывают для каждого нового объекта. Здесь это `list`, без скобок.
+
+## Настройки, которые нельзя изменить
+
+```python run
+from dataclasses import dataclass, replace
+
+@dataclass(frozen=True)
+class Config:
+    limit: int
+
+base = Config(10)
+night = replace(base, limit=3)
+print(base.limit, night.limit)
+```
+
+```text output
+10 3
+```
+
+С `frozen=True` присваивание полю вызывает ошибку. Чтобы получить другое значение, `replace` создаёт копию с изменёнными полями. Так удобно разделять настройки, которые задают один раз, и состояние, которое меняется по ходу работы.
+
+Замораживается только сам объект: список внутри такого объекта всё ещё можно изменить.
+
+```quiz py-q-180
+Для чего нужен field(default_factory=list)?
+- [x] Чтобы каждый объект получил свой новый список
+- [ ] Чтобы список нельзя было изменить
+- [ ] Чтобы Python проверял тип элементов
+> Функция-фабрика вызывается при каждом создании объекта.
+```
+
+## Найди ошибку
+
+```python run crash
+from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class Config:
+    limit: int
+
+config = Config(10)
+config.limit = 5
+```
+
+Объект заморожен. Создай новую настройку через `replace(config, limit=5)` или убери `frozen=True`, если значение должно меняться.
 
 ## Что запомнить
 
-- Настройки и рабочее состояние имеют разный срок жизни.
+- `@dataclass` пишет конструктор, вывод и сравнение по полям.
+- Списки и словари по умолчанию задают через `default_factory`.
+- `frozen=True` запрещает присваивать поля.

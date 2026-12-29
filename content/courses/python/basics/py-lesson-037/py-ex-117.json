@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-117",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Запас топлива",
+  "purpose": "Отклонить неверные данные через raise и описать свой вид ошибки.",
+  "statement": "Почини: отрицательный запас должен давать «неверный запас», а не попадать в журнал. Иначе выведи «записано N».",
+  "starterCode": "liters = -20\n\ndef record(liters):\n    return f\"записано {liters}\"\n\ntry:\n    print(record(liters))\nexcept ValueError as error:\n    print(error)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "неверный запас\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "liters = -20",
+          "to": "liters = 40"
+        }
+      ],
+      "expectedStdout": "записано 40\n"
+    }
+  ],
+  "hints": [
+    "Что должна делать record с минусом?",
+    "Добавь проверку и raise до return.",
+    "if liters < 0: raise ValueError(\"неверный запас\")"
+  ],
+  "solution": "liters = -20\n\ndef record(liters):\n    if liters < 0:\n        raise ValueError(\"неверный запас\")\n    return f\"записано {liters}\"\n\ntry:\n    print(record(liters))\nexcept ValueError as error:\n    print(error)\n",
+  "explanation": "Правило стоит в одном месте — там, где принимают значение.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "reserve-limit",
+    "speaker": "kai",
+    "mood": "neutral",
+    "text": "В журнале опять отрицательный запас. Мне нужно, чтобы скрипт отказывался это записывать.",
+    "after": {
+      "mood": "neutral",
+      "text": "Отрицательное значение остановлено на входе. Принимаю."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Отказ с понятной причиной. Теперь видно, кто вводил."
+    }
+  }
+}

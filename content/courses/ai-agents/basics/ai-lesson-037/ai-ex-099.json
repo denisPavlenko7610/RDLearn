@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-099",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Лучшие k",
+  "purpose": "Выбрать top-k записей с порогом и оценить точность поиска.",
+  "statement": "scores — идентификатор → близость. Выведи список k лучших; при равенстве раньше идёт меньший идентификатор.",
+  "starterCode": "scores = {\"d3\": 0.7, \"d1\": 0.2, \"d2\": 0.7, \"d4\": 0.9}\nk = 2\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "['d4', 'd2']\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "k = 2",
+          "to": "k = 4"
+        }
+      ],
+      "expectedStdout": "['d4', 'd2', 'd3', 'd1']\n"
+    }
+  ],
+  "hints": [
+    "Как отсортировать по убыванию и не потерять порядок при равенстве?",
+    "Ключ — пара (-оценка, идентификатор).",
+    "sorted(scores, key=lambda doc: (-scores[doc], doc))[:k]"
+  ],
+  "solution": "scores = {\"d3\": 0.7, \"d1\": 0.2, \"d2\": 0.7, \"d4\": 0.9}\nk = 2\nprint(sorted(scores, key=lambda doc: (-scores[doc], doc))[:k])\n",
+  "explanation": "Пара в ключе задаёт и главный порядок, и порядок при равенстве.",
+  "difficulty": "medium"
+}

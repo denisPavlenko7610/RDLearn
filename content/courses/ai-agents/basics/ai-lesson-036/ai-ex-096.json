@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-096",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Кто ближе",
+  "purpose": "Посчитать косинусную близость двух векторов и обработать нулевой.",
+  "statement": "query и два вектора a, b. Выведи имя того, у кого скалярное произведение с query больше: «a» или «b». При равенстве — «a».",
+  "starterCode": "query, a, b = [1, 0], [0.9, 0.1], [0.2, 0.8]\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "a\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "query, a, b = [1, 0], [0.9, 0.1], [0.2, 0.8]",
+          "to": "query, a, b = [0, 1], [0.9, 0.1], [0.2, 0.8]"
+        }
+      ],
+      "expectedStdout": "b\n"
+    }
+  ],
+  "hints": [
+    "Как считается скалярное произведение?",
+    "Перемножь числа парами и сложи.",
+    "print(\"a\" if dot(query, a) >= dot(query, b) else \"b\")"
+  ],
+  "solution": "query, a, b = [1, 0], [0.9, 0.1], [0.2, 0.8]\n\ndef dot(x, y):\n    return sum(p * q for p, q in zip(x, y))\n\nprint(\"a\" if dot(query, a) >= dot(query, b) else \"b\")\n",
+  "explanation": "Для векторов похожей длины большее произведение означает более близкое направление.",
+  "difficulty": "easy"
+}

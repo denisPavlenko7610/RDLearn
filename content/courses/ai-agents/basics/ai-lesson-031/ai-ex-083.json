@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-083",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Задание для помощника",
+  "purpose": "Спрятать разные модели за общим интерфейсом и проверить код на подделке.",
+  "statement": "Напиши build(role, task): он возвращает словарь с полями role и task, убрав пробелы по краям. Если task пуст, выведи «нет задачи», иначе выведи «role: task».",
+  "starterCode": "role, task = \"механик\", \"  проверить насос \"\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "механик: проверить насос\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "role, task = \"механик\", \"  проверить насос \"",
+          "to": "role, task = \"архивариус\", \"   \""
+        }
+      ],
+      "expectedStdout": "нет задачи\n"
+    }
+  ],
+  "hints": [
+    "Что проверить после очистки пробелов?",
+    "Пустая строка ложна в условии.",
+    "request = build(role, task), затем проверь request[\"task\"]."
+  ],
+  "solution": "role, task = \"механик\", \"  проверить насос \"\n\ndef build(role, task):\n    return {\"role\": role.strip(), \"task\": task.strip()}\n\nrequest = build(role, task)\nprint(f\"{request['role']}: {request['task']}\" if request[\"task\"] else \"нет задачи\")\n",
+  "explanation": "Запрос проверяют до отправки, а не после ответа модели.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "prompt-brief",
+    "speaker": "vera",
+    "mood": "neutral",
+    "text": "Помощнику шлют задания с пробелами вместо текста, и он отвечает на пустоту.",
+    "after": {
+      "mood": "happy",
+      "text": "До модели дошло только настоящее задание."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Пустую заявку отсеяли на входе. Одной странной записью меньше."
+    }
+  }
+}

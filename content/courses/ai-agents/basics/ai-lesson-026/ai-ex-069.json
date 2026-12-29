@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-069",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Полка моделей",
+  "purpose": "Выбрать локальную модель по карточке и лицензии и записать её в манифест.",
+  "statement": "models — список пар «название, лицензия». Выведи по алфавиту названия моделей с лицензией mit или apache-2.0. Если таких нет, выведи «пусто».",
+  "starterCode": "models = [(\"river\", \"mit\"), (\"stone\", \"cc-by-nc-4.0\"), (\"cloud\", \"apache-2.0\")]\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "cloud, river\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "models = [(\"river\", \"mit\"), (\"stone\", \"cc-by-nc-4.0\"), (\"cloud\", \"apache-2.0\")]",
+          "to": "models = [(\"stone\", \"cc-by-nc-4.0\")]"
+        }
+      ],
+      "expectedStdout": "пусто\n"
+    }
+  ],
+  "hints": [
+    "Какие лицензии из списка подходят?",
+    "Отбери имена условием in и отсортируй их.",
+    "print(\", \".join(names) if names else \"пусто\")"
+  ],
+  "solution": "models = [(\"river\", \"mit\"), (\"stone\", \"cc-by-nc-4.0\"), (\"cloud\", \"apache-2.0\")]\nnames = sorted(name for name, license_name in models if license_name in (\"mit\", \"apache-2.0\"))\nprint(\", \".join(names) if names else \"пусто\")\n",
+  "explanation": "Отбор по лицензии делают до того, как модель попадёт в проект.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "model-shelf",
+    "speaker": "mark",
+    "mood": "neutral",
+    "text": "В журнале модели вперемешку с разными условиями. Мне нужен список тех, что можно ставить на станцию.",
+    "after": {
+      "mood": "happy",
+      "text": "На рабочую полку попали только разрешённые модели."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "В новой поставке не подошла ни одна. Придётся искать дальше."
+    }
+  }
+}

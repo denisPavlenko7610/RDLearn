@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-077",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Только данные",
+  "purpose": "Прочитать карточку модели, отобрать безопасные файлы и закрепить ревизию.",
+  "statement": "Выведи отсортированный список файлов весов из files: подходят окончания .safetensors и .gguf.",
+  "starterCode": "files = [\"model.bin\", \"model.safetensors\", \"README.md\", \"small.gguf\"]\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "['model.safetensors', 'small.gguf']\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "files = [\"model.bin\", \"model.safetensors\", \"README.md\", \"small.gguf\"]",
+          "to": "files = [\"model.bin\", \"loader.pkl\"]"
+        }
+      ],
+      "expectedStdout": "[]\n"
+    }
+  ],
+  "hints": [
+    "Как проверить окончание строки?",
+    "endswith принимает кортеж из нескольких окончаний.",
+    "name.endswith((\".safetensors\", \".gguf\"))"
+  ],
+  "solution": "files = [\"model.bin\", \"model.safetensors\", \"README.md\", \"small.gguf\"]\nprint(sorted(name for name in files if name.endswith((\".safetensors\", \".gguf\"))))\n",
+  "explanation": "Разрешённые форматы перечисляют явно, всё остальное не проходит.",
+  "difficulty": "easy"
+}

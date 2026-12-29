@@ -1,94 +1,134 @@
 # Итераторы
 
-Цель — выдавать элементы по одному и обнаруживать исчерпание.
+Разберёмся, как `for` достаёт элементы по одному, и научим свой класс работать в цикле.
 
 ## Архив Горизонта
 
-Табло выводит номера волн по одному. После последнего номера оно ждёт новый запуск.
+Вера запускает обход отсеков во второй раз и получает пустой экран. Первый обход всё уже забрал, а скрипт об этом не сказал.
 
-## Пример
+## Что делает for за кулисами
 
 ```python run
-values = iter([4, 9])
-print(next(values), next(values), next(values, "конец"))
+doors = ["A1", "B2"]
+reader = iter(doors)
+print(next(reader))
+print(next(reader))
+print(next(reader, "конец"))
 ```
 
 ```text output
-4 9 конец
+A1
+B2
+конец
 ```
 
-Итерируемый объект умеет предоставить итератор. Итератор хранит позицию и возвращает следующий элемент через next. Методы __iter__ и __next__ задают этот протокол. Когда значений больше нет, __next__ поднимает StopIteration. Цикл for сам обрабатывает завершение. next с запасным значением возвращает его при исчерпании.
+Итерируемый объект — тот, по которому можно пройти: список, строка, словарь. Итератор — «закладка» в этом проходе: он помнит место и по просьбе `next` отдаёт следующий элемент. `iter` создаёт такую закладку.
 
-```quiz py-q-201
-Что вернёт next(values, "конец") после последнего значения?
-- [x] Строку «конец»
-- [ ] Первый элемент
-- [ ] Последний элемент ещё раз
-> Запасное значение используется только при исчерпании.
+Когда элементы кончились, `next` вызывает ошибку `StopIteration`. Цикл `for` ловит её сам и спокойно завершается. Второй аргумент `next` задаёт значение вместо ошибки.
+
+```quiz py-q-182
+Чем итератор отличается от списка?
+- [x] Он помнит место и проходится один раз
+- [ ] Он всегда хранит копию всех элементов
+- [ ] Из него можно брать элементы по индексу
+> Список можно обходить сколько угодно: каждый раз создаётся новый итератор.
 ```
 
 ```compare python
-it = iter([1, 2])
-print(next(it))
+reader = iter(items)
+first = next(reader)
 === javascript typescript
-const it = [1, 2][Symbol.iterator]();
-console.log(it.next().value);
-> next возвращает объект со значением и признаком завершения.
+const reader = items[Symbol.iterator]();
+const first = reader.next().value;
+> next возвращает объект с полями value и done, исключения нет.
 === java
-var it = java.util.List.of(1, 2).iterator();
-System.out.println(it.next());
-> hasNext позволяет узнать, осталось ли значение.
+var reader = items.iterator();
+var first = reader.next();
+> Перед next проверяют hasNext.
 === csharp
-var it = new[] { 1, 2 }.AsEnumerable().GetEnumerator();
-if (it.MoveNext()) Console.WriteLine(it.Current);
-> MoveNext сдвигает позицию, Current читает элемент.
+using var reader = items.GetEnumerator();
+reader.MoveNext();
+var first = reader.Current;
+> MoveNext сообщает, есть ли элемент, а Current отдаёт его.
 === c cpp
-int items[] = {1, 2};
-size_t cursor = 0;
-printf("%d", items[cursor++]);
-> Здесь позиция хранится вручную.
+auto reader = items.begin();
+auto first = *reader;
+> Итератор похож на указатель, конец сравнивают с items.end(). В C идут по индексу.
 === php
-$it = new ArrayIterator([1, 2]);
-echo $it->current();
-> current читает значение, next сдвигает позицию.
+$reader = new ArrayIterator($items);
+$first = $reader->current();
+> Позицию двигают отдельным вызовом next().
 === go
-items := []int{1, 2}
-for _, v := range items { fmt.Println(v); break }
-> range вызывает тело для каждого значения среза.
+for _, item := range items {
+    use(item)
+}
+> Отдельный объект-закладку обычно не берут: есть range.
 === kotlin
-val it = listOf(1, 2).iterator()
-println(it.next())
-> next возвращает следующий элемент.
+val reader = items.iterator()
+val first = reader.next()
+> Есть пара hasNext и next, как в Java.
 === swift
-var it = [1, 2].makeIterator()
-print(it.next() as Any)
-> next возвращает Optional, nil означает конец.
+var reader = items.makeIterator()
+let first = reader.next()
+> next возвращает nil, когда элементы кончились.
 === rust
-let mut it = [1, 2].into_iter();
-println!("{:?}", it.next());
-> next возвращает Option, None означает конец.
+let mut reader = items.iter();
+let first = reader.next();
+> next возвращает Some или None.
 ```
 
-```fill py-q-202
-Получи очередное значение.
+## Свой итератор
+
+```python run
+class Countdown:
+    def __init__(self, start):
+        self.current = start
+
+    def __iter__(self):
+        return self
+
+    def __next__(self):
+        if self.current == 0:
+            raise StopIteration
+        self.current -= 1
+        return self.current + 1
+
+timer = Countdown(3)
+print(list(timer))
+print(list(timer))
+```
+
+```text output
+[3, 2, 1]
+[]
+```
+
+Цикл требует двух методов. `__iter__` отдаёт итератор, `__next__` — очередной элемент или `raise StopIteration`. Здесь объект сам себе итератор, поэтому после первого прохода он исчерпан.
+
+Если обходить нужно много раз, пусть `__iter__` каждый раз возвращает новый итератор: тогда позиция не хранится в самом объекте.
+
+```predict py-q-183
+Что напечатает код?
 ---
-value = [[next|iter]](source)
-> next читает следующий элемент.
+reader = iter([1, 2, 3])
+print(next(reader))
+print(sum(reader))
+= 1
+= 5
+> Первый элемент уже забран, sum получает только остаток.
 ```
 
 ## Найди ошибку
 
-```python run
-values = iter([1, 2])
-print(next(values), next(iter([1, 2])))
+```python run crash
+names = ["A7", "B2"]
+print(next(names))
 ```
 
-```text output
-1 1
-```
-
-Переиспользуй тот же итератор, чтобы продолжить обход.
+Список — итерируемый объект, но не итератор: у него нет закладки. Сначала получи её: `next(iter(names))`.
 
 ## Что запомнить
 
-- Запасное значение используется только при исчерпании.
+- `for` берёт итератор через `iter` и зовёт `next` до `StopIteration`.
+- Итератор проходится один раз.
+- Свой класс поддерживает цикл через `__iter__` и `__next__`.

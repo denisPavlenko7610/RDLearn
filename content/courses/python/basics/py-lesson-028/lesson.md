@@ -1,100 +1,162 @@
 # Наследование
 
-Цель — переопределить метод, сохранив контракт.
+Опишем общее поведение один раз, а в новых классах допишем только отличия.
 
 ## Архив Горизонта
 
-В симуляции гонец и разведчик движутся с разной скоростью. Табло запрашивает шаг у обоих одинаково.
+Вера нашла два класса дронов, скопированных целиком. В одном ошибку расхода давно исправили, в другом она живёт до сих пор.
 
-## Пример
+## Базовый класс и наследник
 
 ```python run
-class Walker:
-    def step(self):
-        return 1
+class Drone:
+    def __init__(self, name):
+        self.name = name
 
-class Runner(Walker):
-    def step(self):
-        return 3
+    def move(self):
+        return f"{self.name} летит"
 
-print([actor.step() for actor in [Walker(), Runner()]])
+class Cargo(Drone):
+    def move(self):
+        return f"{self.name} везёт груз"
+
+for drone in [Drone("D1"), Cargo("C2")]:
+    print(drone.move())
 ```
 
 ```text output
-[1, 3]
+D1 летит
+C2 везёт груз
 ```
 
-Наследник получает методы базового класса. Переопределение заменяет реализацию метода для экземпляров наследника. Контракт задаёт способ вызова и ожидаемый смысл результата. super() позволяет обратиться к реализации выше по цепочке наследования.
+`class Cargo(Drone)` значит: `Cargo` — это разновидность `Drone`. `Drone` называют базовым классом, `Cargo` — наследником. Наследник получает все методы базового класса и может переопределить любой, то есть написать свой с тем же именем.
 
-```quiz py-q-185
-Что сохраняет переопределение?
-- [x] Способ вызова и смысл результата
-- [ ] Тот же код
-- [ ] То же число при любых данных
-> Разные реализации обязуются соблюдать один контракт.
+Цикл вызывает `move` и не спрашивает, какой перед ним дрон. Один вызов и разное поведение — это полиморфизм.
+
+## super() продолжает работу родителя
+
+```python run
+class Drone:
+    def __init__(self, name):
+        self.name = name
+        self.charge = 100
+
+class Cargo(Drone):
+    def __init__(self, name, limit):
+        super().__init__(name)
+        self.limit = limit
+
+cargo = Cargo("C2", 20)
+print(cargo.name, cargo.charge, cargo.limit)
+print(isinstance(cargo, Drone), type(cargo) is Drone)
+```
+
+```text output
+C2 100 20
+True False
+```
+
+Свой `__init__` у наследника полностью заменяет родительский. `super().__init__(name)` вызывает родительский, чтобы общие атрибуты тоже появились.
+
+`isinstance` спрашивает, подходит ли объект под класс с учётом наследования. `type(...) is` сравнивает точный класс.
+
+Когда метода нет у объекта и его класса, Python идёт к базовым классам по очереди. Этот порядок называется MRO (порядок разрешения методов), его видно в `Cargo.__mro__`.
+
+```quiz py-q-175
+У наследника есть свой __init__ без вызова super().__init__. Что будет с атрибутами, которые создавал родитель?
+- [x] Они не появятся у объекта
+- [ ] Python создаст их сам
+- [ ] Они появятся со значением None
+> Переопределённый метод заменяет родительский, пока ты сам его не вызовешь.
 ```
 
 ```compare python
-class Child(Parent):
+class Cargo(Drone):
     pass
 === javascript typescript
-class Child extends Parent {}
-> extends объявляет базовый класс.
+class Cargo extends Drone {}
+> Родитель указывается после extends, вызов родителя — super(...).
 === java
-class Child extends Parent {}
-> extends объявляет базовый класс.
+class Cargo extends Drone {}
+> У класса только один родитель, общие контракты описывают интерфейсами.
 === csharp
-class Child : Parent {}
-> Базовый класс указан после двоеточия.
+class Cargo : Drone { }
+> Переопределять можно только метод, помеченный virtual или abstract.
 === c cpp
-struct Child { struct Parent parent; };
-> В C пример включает базовые данные как отдельное поле.
+class Cargo : public Drone {};
+> Для подмены метода через ссылку на родителя нужен virtual. В C наследования нет.
 === php
-class Child extends Parent {}
-> extends объявляет базовый класс.
+class Cargo extends Drone {}
+> Родительский метод вызывают через parent::.
 === go
-type Child struct { Parent }
-> Go встраивает тип, но это не наследование класса.
+type Cargo struct {
+    Drone
+}
+> Наследования нет: тип встраивают внутрь другого, а общее поведение задают интерфейсом.
 === kotlin
-class Child : Parent()
-> Parent должен разрешать наследование через open или быть абстрактным.
+class Cargo : Drone()
+> Класс можно наследовать, только если он помечен open.
 === swift
-class Child: Parent {}
-> Базовый класс указан после двоеточия.
+class Cargo: Drone {}
+> Переопределение помечают словом override; struct не наследуются.
 === rust
-struct Child { parent: Parent }
-> Здесь хранится компонент; общий интерфейс выражают через trait.
+impl Vehicle for Cargo {}
+> Наследования типов нет: общее поведение задают трейтами.
 ```
 
-```fill py-q-186
-Верни обычное число из метода.
+## Общий контракт
+
+```python run
+class Enemy:
+    def attack(self):
+        raise NotImplementedError("опиши attack в наследнике")
+
+class Turret(Enemy):
+    def attack(self):
+        return 12
+
+class Swarm(Enemy):
+    def attack(self):
+        return 3 * 5
+
+print(sum(enemy.attack() for enemy in [Turret(), Swarm()]))
+```
+
+```text output
+27
+```
+
+Базовый класс здесь называет, что обязан уметь любой враг. `raise` намеренно вызывает ошибку: если наследник забудет метод, это будет видно сразу.
+
+Python не требует общего родителя, чтобы цикл работал. Достаточно, чтобы у объекта был нужный метод. Это называют утиной типизацией: важно, что объект умеет, а не как называется его класс.
+
+```fill py-q-176
+Заполни вызов родительского конструктора.
 ---
-def step(self):
-    [[return|yield]] 2
-> return возвращает значение вызывающему коду.
+class Cargo(Drone):
+    def __init__(self, name):
+        [[super().__init__(name)|Cargo.__init__(name)|self.Drone(name)]]
+> super() находит следующий класс по порядку и передаёт ему тот же объект.
 ```
 
 ## Найди ошибку
 
-```python run
-class Walker:
-    def step(self):
-        return 1
+```python run crash
+class Drone:
+    def __init__(self):
+        self.charge = 100
 
-class Runner(Walker):
-    def step(self):
-        print(3)
+class Scout(Drone):
+    def __init__(self):
+        self.range = 5
 
-print(Runner().step())
+print(Scout().charge)
 ```
 
-```text output
-3
-None
-```
-
-Верни число, чтобы вызывающий код мог его использовать.
+У объекта нет `charge`: родительский `__init__` никто не вызвал. Добавь `super().__init__()` первой строкой в `Scout.__init__`.
 
 ## Что запомнить
 
-- Разные реализации обязуются соблюдать один контракт.
+- Наследник — разновидность базового класса и может переопределять методы.
+- Свой `__init__` обычно начинается с `super().__init__(...)`.
+- Для общего цикла важны методы объекта, а не общий родитель.

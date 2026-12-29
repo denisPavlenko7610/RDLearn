@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-102",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Горячие отсеки",
+  "purpose": "Обрабатывать поток значений генераторами без полного списка в памяти.",
+  "statement": "readings — пары «отсек, температура». Напиши генератор hot, который выдаёт имена отсеков теплее 30. Выведи их через запятую или «всё спокойно».",
+  "starterCode": "readings = [(\"A1\", 22), (\"B2\", 34), (\"C3\", 31)]\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "B2, C3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "readings = [(\"A1\", 22), (\"B2\", 34), (\"C3\", 31)]",
+          "to": "readings = [(\"A1\", 30)]"
+        }
+      ],
+      "expectedStdout": "всё спокойно\n"
+    }
+  ],
+  "hints": [
+    "Что должен отдавать генератор: пару или имя?",
+    "Отдавай только имя, когда температура больше 30.",
+    "names = \", \".join(hot(readings)); print(names or \"всё спокойно\")"
+  ],
+  "solution": "readings = [(\"A1\", 22), (\"B2\", 34), (\"C3\", 31)]\n\ndef hot(readings):\n    for bay, temperature in readings:\n        if temperature > 30:\n            yield bay\n\nnames = \", \".join(hot(readings))\nprint(names or \"всё спокойно\")\n",
+  "explanation": "join сам проходит по генератору и собирает строку.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "heat-stream",
+    "speaker": "lada",
+    "mood": "worried",
+    "text": "Показания идут всю ночь. Мне не нужен весь журнал, только отсеки, где стало жарко.",
+    "after": {
+      "mood": "happy",
+      "text": "Два отсека на карте, остальное можно не поднимать."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Ровно тридцать — ещё не жара. Ночь прошла спокойно."
+    }
+  }
+}

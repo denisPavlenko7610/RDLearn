@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-103",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Счётчик вызовов",
+  "purpose": "Написать декоратор, который считает вызовы и сохраняет имя функции.",
+  "statement": "Допиши декоратор counted: он увеличивает wrapper.calls при каждом вызове. Вызови ping times раз и выведи ping.calls.",
+  "starterCode": "times = 3\n\ndef counted(func):\n    def wrapper():\n        return func()  # Посчитай вызов\n    wrapper.calls = 0\n    return wrapper\n\n@counted\ndef ping():\n    return \"ok\"\n\nfor _ in range(times):\n    ping()\nprint(ping.calls)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "times = 3",
+          "to": "times = 0"
+        }
+      ],
+      "expectedStdout": "0\n"
+    }
+  ],
+  "hints": [
+    "Где хранить число вызовов?",
+    "Атрибут wrapper.calls живёт вместе с обёрткой.",
+    "wrapper.calls += 1 перед вызовом func"
+  ],
+  "solution": "times = 3\n\ndef counted(func):\n    def wrapper():\n        wrapper.calls += 1\n        return func()\n    wrapper.calls = 0\n    return wrapper\n\n@counted\ndef ping():\n    return \"ok\"\n\nfor _ in range(times):\n    ping()\nprint(ping.calls)\n",
+  "explanation": "Счётчик принадлежит обёртке и растёт при каждом вызове.",
+  "difficulty": "easy"
+}

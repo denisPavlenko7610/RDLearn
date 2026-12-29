@@ -5,45 +5,46 @@
   "revision": 1,
   "language": "python",
   "kind": "ConsoleOutput",
-  "title": "Медиана замеров",
-  "purpose": "Сравнивать задержку и скорость генерации с указанными единицами.",
-  "statement": "Выведи медиану длительностей через statistics.median, а для пустого списка выведи «нет замера».",
-  "starterCode": "durations = [90, 40, 50]\n# Допиши программу\n",
+  "title": "Долгие ответы",
+  "purpose": "Посчитать скорость модели, отделить прогрев и записать условия замера.",
+  "statement": "seconds — время ответов. Выведи, сколько из них дольше limit, и самое долгое время. Формат: «долгих: N, максимум: M».",
+  "starterCode": "seconds, limit = [1.5, 4.0, 2.0, 6.5], 3\n# Допиши программу\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "50\n"
+      "expectedStdout": "долгих: 2, максимум: 6.5\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "durations = [90, 40, 50]",
-          "to": "durations = []"
+          "from": "seconds, limit = [1.5, 4.0, 2.0, 6.5], 3",
+          "to": "seconds, limit = [1.0, 2.5], 3"
         }
       ],
-      "expectedStdout": "нет замера\n"
+      "expectedStdout": "долгих: 0, максимум: 2.5\n"
     }
   ],
   "hints": [
-    "Сначала переведи миллисекунды в секунды.",
-    "Сверь вывод на втором наборе данных."
+    "Что посчитать и что найти?",
+    "sum считает истинные сравнения, max берёт самое большое.",
+    "slow = sum(value > limit for value in seconds)"
   ],
-  "solution": "durations = [90, 40, 50]\nfrom statistics import median\nprint(median(durations) if durations else \"нет замера\")\n",
-  "explanation": "Единица результата — токены в секунду.",
+  "solution": "seconds, limit = [1.5, 4.0, 2.0, 6.5], 3\nslow = sum(value > limit for value in seconds)\nprint(f\"долгих: {slow}, максимум: {max(seconds)}\")\n",
+  "explanation": "Редкие долгие ответы медиана прячет, поэтому максимум смотрят отдельно.",
   "difficulty": "easy",
   "request": {
-    "programId": "run-median",
-    "speaker": "mark",
-    "mood": "neutral",
-    "text": "Один прогон дольше остальных. Сверю значение в середине отсортированных замеров.",
+    "programId": "latency-log",
+    "speaker": "mira",
+    "mood": "thinking",
+    "text": "В смену помощник иногда молчит дольше обычного. Я так и не понимаю, как часто это бывает.",
     "after": {
       "mood": "happy",
-      "text": "В отчёте появилась медиана."
+      "text": "Теперь видно, сколько раз мы ждали и как долго."
     },
     "again": {
       "mood": "neutral",
-      "text": "Пустой замер отмечен отдельно."
+      "text": "В этой смене задержек сверх порога не было. Запишу и это."
     }
   }
 }

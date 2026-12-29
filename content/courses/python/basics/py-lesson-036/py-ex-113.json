@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-113",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Нет записи или мусор",
+  "purpose": "Обработать плохой ввод и отличить одну причину отказа от другой.",
+  "statement": "records — словарь имя → строка. Выведи число для name; если записи нет — «нет записи», если строка не число — «плохой формат».",
+  "starterCode": "records = {\"a\": \"3\", \"b\": \"три\"}\nname = \"z\"\nprint(int(records[name]))  # Обработай обе причины\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "нет записи\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "name = \"z\"",
+          "to": "name = \"b\""
+        }
+      ],
+      "expectedStdout": "плохой формат\n"
+    }
+  ],
+  "hints": [
+    "Сколько причин отказа и как они называются?",
+    "Нужны два except: KeyError и ValueError.",
+    "except KeyError: print(\"нет записи\")"
+  ],
+  "solution": "records = {\"a\": \"3\", \"b\": \"три\"}\nname = \"z\"\ntry:\n    print(int(records[name]))\nexcept KeyError:\n    print(\"нет записи\")\nexcept ValueError:\n    print(\"плохой формат\")\n",
+  "explanation": "Два except различают две причины.",
+  "difficulty": "medium"
+}

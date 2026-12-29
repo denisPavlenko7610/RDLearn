@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-104",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Поиск в кусках",
+  "purpose": "Разрезать текст с перекрытием и сохранить источник и смещения.",
+  "statement": "records — куски с source и text. Выведи отсортированные без повторов источники кусков, где есть word, или «нет».",
+  "starterCode": "records = [{\"source\": \"gate\", \"text\": \"открой клапан\"}, {\"source\": \"pump\", \"text\": \"клапан насоса\"}, {\"source\": \"gate\", \"text\": \"клапан закрыт\"}]\nword = \"клапан\"\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "gate, pump\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "word = \"клапан\"",
+          "to": "word = \"лифт\""
+        }
+      ],
+      "expectedStdout": "нет\n"
+    }
+  ],
+  "hints": [
+    "Как убрать повторы источников?",
+    "Собери множество и отсортируй его.",
+    "sources = sorted({r[\"source\"] for r in records if word in r[\"text\"]})"
+  ],
+  "solution": "records = [{\"source\": \"gate\", \"text\": \"открой клапан\"}, {\"source\": \"pump\", \"text\": \"клапан насоса\"}, {\"source\": \"gate\", \"text\": \"клапан закрыт\"}]\nword = \"клапан\"\nsources = sorted({r[\"source\"] for r in records if word in r[\"text\"]})\nprint(\", \".join(sources) if sources else \"нет\")\n",
+  "explanation": "Несколько кусков одного документа дают один источник в ответе.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "log-search",
+    "speaker": "vera",
+    "mood": "neutral",
+    "text": "Поиск по кускам выдаёт один и тот же журнал пять раз. Мне нужен список самих журналов.",
+    "after": {
+      "mood": "happy",
+      "text": "Два источника вместо трёх строк. Так читается."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Про лифт записей нет. Значит, спрошу у дежурного."
+    }
+  }
+}

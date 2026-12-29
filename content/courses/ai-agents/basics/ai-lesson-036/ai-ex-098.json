@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-098",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Похожие районы",
+  "purpose": "Посчитать косинусную близость двух векторов и обработать нулевой.",
+  "statement": "districts — словарь название → вектор. Выведи район, чей вектор ближе всего к target по сумме модулей разностей.",
+  "starterCode": "districts = {\"депо\": [21, 1], \"маяк\": [14, 6], \"кафе\": [27, 2]}\ntarget = [20, 1]\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "депо\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "target = [20, 1]",
+          "to": "target = [15, 5]"
+        }
+      ],
+      "expectedStdout": "маяк\n"
+    }
+  ],
+  "hints": [
+    "Что значит «ближе» для этих чисел?",
+    "Посчитай расстояние каждого района и возьми наименьшее.",
+    "print(min(districts, key=distance))"
+  ],
+  "solution": "districts = {\"депо\": [21, 1], \"маяк\": [14, 6], \"кафе\": [27, 2]}\ntarget = [20, 1]\n\ndef distance(name):\n    return sum(abs(x - y) for x, y in zip(districts[name], target))\n\nprint(min(districts, key=distance))\n",
+  "explanation": "Близость векторов можно измерять разными способами.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "heat-similar",
+    "speaker": "lada",
+    "mood": "thinking",
+    "text": "Для нового района нет карты тепла. Хочу взять за основу самый похожий из измеренных.",
+    "after": {
+      "mood": "happy",
+      "text": "Карта соседа по цифрам подошла. Дорисую отличия."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "С другими замерами ближайшим оказался другой район."
+    }
+  }
+}

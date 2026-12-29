@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-101",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Книга по смыслу",
+  "purpose": "Выбрать top-k записей с порогом и оценить точность поиска.",
+  "statement": "books — название → близость к запросу. Выведи самую близкую книгу, если её оценка не ниже 0.5, иначе «не нашлось».",
+  "starterCode": "books = {\"Вентиляция\": 0.8, \"Рецепты\": 0.2}\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Вентиляция\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "books = {\"Вентиляция\": 0.8, \"Рецепты\": 0.2}",
+          "to": "books = {\"Рецепты\": 0.2}"
+        }
+      ],
+      "expectedStdout": "не нашлось\n"
+    }
+  ],
+  "hints": [
+    "Что проверить после выбора лучшей?",
+    "Найди максимум, затем сравни его оценку с порогом.",
+    "print(best if books[best] >= 0.5 else \"не нашлось\")"
+  ],
+  "solution": "books = {\"Вентиляция\": 0.8, \"Рецепты\": 0.2}\nbest = max(books, key=books.get)\nprint(best if books[best] >= 0.5 else \"не нашлось\")\n",
+  "explanation": "Лучшая запись ещё не значит подходящая.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "book-finder",
+    "speaker": "iona",
+    "mood": "neutral",
+    "text": "Посетители описывают книгу своими словами. Если похожей нет, не хочу предлагать случайную.",
+    "after": {
+      "mood": "happy",
+      "text": "Нужная полка нашлась по описанию."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Честное «не нашлось» лучше кулинарной книги вместо инструкции."
+    }
+  }
+}

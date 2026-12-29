@@ -1,90 +1,162 @@
 # Композиция
 
-Цель — собрать объект из частей и заменить стратегию.
+Соберём объект из деталей и научимся менять одну деталь, не трогая остальные.
 
 ## Архив Горизонта
 
-У тележки сменился маршрут. Мира меняет способ движения, оставляя карточку тележки на месте.
+Для каждого нового робота кто-то заводил новый класс: летающий грузовой, летающий разведчик, колёсный грузовой. Вера насчитала девять классов на три двигателя.
 
-## Пример
+## Объект внутри объекта
 
 ```python run
-class Vehicle:
-    def __init__(self, movement):
-        self.movement = movement
+class Battery:
+    def __init__(self, charge):
+        self.charge = charge
 
-vehicle = Vehicle(lambda: 2)
-print(vehicle.movement())
+    def use(self, amount):
+        self.charge -= amount
+
+class Robot:
+    def __init__(self, battery):
+        self.battery = battery
+
+    def work(self):
+        self.battery.use(10)
+        return self.battery.charge
+
+print(Robot(Battery(80)).work())
 ```
 
 ```text output
-2
+70
 ```
 
-Композиция означает, что объект хранит компонент или функцию и передаёт им часть работы. Стратегия — заменяемое правило с тем же способом вызова. lambda создаёт короткую функцию из выражения; если перед двоеточием ничего нет, у неё нет аргументов.
+Композиция — это когда объект хранит другие объекты и поручает им часть работы. Робот не является батареей, у него есть батарея. Передавать работу вложенному объекту называют делегированием.
 
-```quiz py-q-187
-Что меняется при замене стратегии?
-- [x] Правило работы того же объекта
-- [ ] Класс объекта
-- [ ] Все его компоненты
-> Сохраняется объект, меняется переданное поведение.
+Простая проверка при выборе: фраза «X — это разновидность Y» звучит правдиво — подходит наследование. Правдиво только «у X есть Y» — нужна композиция.
+
+```quiz py-q-177
+Как связаны автомобиль и двигатель?
+- [x] Композицией: у автомобиля есть двигатель
+- [ ] Наследованием: автомобиль — разновидность двигателя
+- [ ] Наследованием: двигатель — разновидность автомобиля
+> Двигатель — часть автомобиля, и его можно заменить другим.
 ```
+
+## Замени деталь
+
+```python run
+class Wheels:
+    def move(self):
+        return "едет"
+
+class Wings:
+    def move(self):
+        return "летит"
+
+class Robot:
+    def __init__(self, drive):
+        self.drive = drive
+
+    def go(self):
+        return self.drive.move()
+
+robot = Robot(Wheels())
+print(robot.go())
+robot.drive = Wings()
+print(robot.go())
+```
+
+```text output
+едет
+летит
+```
+
+`Robot` не знает, колёса у него или крылья: ему нужен только метод `move`. Такую сменную деталь с поведением называют стратегией. Замена происходит во время работы программы, а при наследовании класс объекта выбран раз и навсегда.
+
+Передавать деталь снаружи, а не создавать внутри класса, удобно и для проверок: вместо настоящего двигателя можно подставить учебный. Этот приём называют внедрением зависимости.
 
 ```compare python
-class Vehicle:
-    def __init__(self, motor):
-        self.motor = motor
+robot = Robot(Wheels())
 === javascript typescript
-class Vehicle { constructor(motor) { this.motor = motor; } }
-> Компонент хранится через this.
+const robot = new Robot(new Wheels());
+> Подходит любой объект с методом move, как и в Python.
 === java
-class Vehicle { Motor motor; Vehicle(Motor m) { motor = m; } }
-> Тип поля Motor указан явно.
+Robot robot = new Robot(new Wheels());
+> Тип детали описывают интерфейсом, например Drive.
 === csharp
-class Vehicle(Motor motor) { public Motor Motor = motor; }
-> Поле получает компонент из первичного конструктора.
+var robot = new Robot(new Wheels());
+> Колёса и крылья должны реализовать общий интерфейс.
 === c cpp
-struct Vehicle { struct Motor motor; };
-> Мотор хранится как вложенная структура.
+Robot robot{std::make_unique<Wheels>()};
+> Важно решить, кто владеет деталью. В C передают указатель на функцию.
 === php
-class Vehicle { function __construct(public Motor $motor) {} }
-> Параметр конструктора становится свойством.
+$robot = new Robot(new Wheels());
+> Тип параметра обычно задают интерфейсом.
 === go
-type Vehicle struct { motor Motor }
-> Мотор хранится в поле структуры.
+robot := Robot{Drive: Wheels{}}
+> Тип подходит под интерфейс сам, без объявления об этом.
 === kotlin
-class Vehicle(val motor: Motor)
-> Компонент объявляется свойством конструктора.
+val robot = Robot(Wheels())
+> Делегирование интерфейса можно записать словом by.
 === swift
-struct Vehicle { let motor: Motor }
-> Компонент объявлен отдельным полем.
+let robot = Robot(drive: Wheels())
+> Контракт детали описывают протоколом.
 === rust
-struct Vehicle { motor: Motor }
-> Компонент объявлен отдельным полем.
+let robot = Robot { drive: Box::new(Wheels) };
+> Контракт задают трейтом, а разные типы хранят за указателем Box.
 ```
 
-```fill py-q-188
-Вызови стратегию и напечатай результат.
----
-movement = lambda: 2
-print([[movement()|movement]])
-> Скобки вызывают функцию.
+## Функция тоже деталь
+
+```python run
+def careful(charge):
+    return charge - 5
+
+def fast(charge):
+    return charge - 15
+
+class Robot:
+    def __init__(self, style):
+        self.style = style
+
+print(Robot(careful).style(80), Robot(fast).style(80))
+```
+
+```text output
+75 65
+```
+
+Если у стратегии одно действие и нет своих данных, класс не нужен: хватит функции. Её передают без скобок, как в уроке о функциях высшего порядка.
+
+```order py-q-178
+Расставь строки так, чтобы робот поехал.
+1. class Wheels:
+2.     def move(self):
+3.         return "едет"
+4. drive = Wheels()
+5. print(drive.move())
+> Сначала описывают класс, потом создают деталь и вызывают её метод.
 ```
 
 ## Найди ошибку
 
-```python run
-movement = lambda: 2
-print(callable(movement()))
+```python run crash
+class Wings:
+    def move(self):
+        return "летит"
+
+class Robot:
+    def __init__(self, drive):
+        self.drive = drive
+
+print(Robot(Wings).drive.move())
 ```
 
-```text output
-False
-```
-
-Сохрани ссылку на функцию без круглых скобок.
+Роботу передали класс `Wings`, а не объект. Метод вызван без объекта, и для `self` ничего нет. Напиши `Robot(Wings())`.
 
 ## Что запомнить
 
-- Сохраняется объект, меняется переданное поведение.
+- «Есть» — композиция, «является» — наследование.
+- Сменное поведение передают объектом или функцией.
+- Переданную снаружи деталь легко заменить и проверить.

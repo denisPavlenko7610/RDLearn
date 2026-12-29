@@ -1,80 +1,152 @@
 # Специальные методы
 
-Цель — задать представление, равенство и согласованный хеш.
+Научим свои объекты печататься, сравниваться, складываться и работать в множествах.
 
 ## Архив Горизонта
 
-Координаты одной точки пришли из двух журналов. Мира хочет видеть её один раз в списке.
+Вера сложила две одинаковые координаты в множество и получила две. Карта решила, что на перекрёстке два маяка.
 
-## Пример
+## Как объект выглядит
 
 ```python run
 class Point:
     def __init__(self, x, y):
-        self.x, self.y = x, y
+        self.x = x
+        self.y = y
 
     def __repr__(self):
         return f"Point({self.x}, {self.y})"
 
-print(repr(Point(2, 3)))
+    def __str__(self):
+        return f"({self.x}; {self.y})"
+
+point = Point(2, 5)
+print(point)
+print([point])
 ```
 
 ```text output
-Point(2, 3)
+(2; 5)
+[Point(2, 5)]
 ```
 
-Специальные методы используются встроенными операциями. repr вызывает __repr__, равенство использует __eq__, множества и словари используют __hash__. Хеш — целое число для поиска значения по ключу. Равные объекты обязаны иметь одинаковый хеш; совпадение хеша не доказывает равенство. Поля ключа, от которых зависит хеш, должны оставаться неизменными. Для чужого типа __eq__ может вернуть NotImplemented, чтобы Python попробовал другое сравнение. Для замороженного dataclass параметр eq=False отключает создание сравнения, когда ты пишешь его самостоятельно. Вычислить хеш пары координат можно через hash((x, y)).
+Методы с двумя подчёркиваниями по краям называют специальными: Python вызывает их сам. `__str__` — вид для человека, его берёт `print`. `__repr__` — вид для разработчика, он нужен внутри списков и при отладке. Если `__str__` нет, используется `__repr__`.
 
-```quiz py-q-209
-Что обязано быть верно для равных ключей?
-- [x] Их хеши совпадают
-- [ ] Их адреса совпадают
-- [ ] Их текст всегда одинаков
-> Иначе словарь не сможет согласовать поиск и равенство.
+## Равенство и hash
+
+```python run
+class Point:
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
+
+    def __eq__(self, other):
+        if not isinstance(other, Point):
+            return NotImplemented
+        return (self.x, self.y) == (other.x, other.y)
+
+    def __hash__(self):
+        return hash((self.x, self.y))
+
+a = Point(1, 1)
+b = Point(1, 1)
+print(a == b, a is b)
+print(len({a, b}))
+```
+
+```text output
+True False
+1
+```
+
+Без `__eq__` два разных объекта не равны, даже если данные совпадают. `NotImplemented` говорит: «с таким типом сравнивать не умею», и Python пробует другой способ.
+
+Hash — число, по которому множество и словарь быстро ищут объект. Правило одно: равные объекты должны иметь равный hash. Если определить `__eq__` без `__hash__`, объект вообще нельзя положить в множество. Поля, входящие в hash, после этого не меняют.
+
+```quiz py-q-190
+У класса есть __eq__, но нет __hash__. Что будет при добавлении объекта в set?
+- [x] Ошибка TypeError: объект нельзя хешировать
+- [ ] Объект добавится по адресу в памяти
+- [ ] Сравнение перестанет работать
+> Python убирает стандартный hash, чтобы равные объекты не расходились.
+```
+
+## Длина и сложение
+
+```python run
+class Bag:
+    def __init__(self, items):
+        self.items = items
+
+    def __len__(self):
+        return len(self.items)
+
+    def __add__(self, other):
+        return Bag(self.items + other.items)
+
+total = Bag(["ключ"]) + Bag(["лампа", "кабель"])
+print(len(total))
+```
+
+```text output
+3
+```
+
+Встроенные функции и знаки превращаются в вызовы методов: `len(x)` зовёт `__len__`, `a + b` зовёт `__add__`. Сложение лучше делать так, чтобы оно возвращало новый объект и не меняло старые.
+
+```pairs py-q-191
+Соедини запись и метод, который она вызывает.
+print(point) = __str__
+len(bag) = __len__
+a + b = __add__
+a == b = __eq__
+> Свой класс поддерживает знакомые записи через специальные методы.
 ```
 
 ```compare python
-class Point:
-    def __repr__(self):
-        return "Point()"
+def __eq__(self, other):
+    return self.x == other.x
 === javascript typescript
-class Point { toString() { return "Point()"; } }
-> toString задаёт текстовое представление.
+equals(other) { return this.x === other.x; }
+> Оператор === переопределить нельзя, пишут обычный метод.
 === java
-class Point { public String toString() { return "Point()"; } }
-> toString переопределяется методом класса.
-=== csharp
-class Point { public override string ToString() => "Point()"; }
-> ToString переопределяется методом класса.
-=== c cpp
-void print_point(void) { puts("Point()"); }
-> Представление задаёт отдельная функция.
-=== php
-class Point { public function __toString(): string { return "Point()"; } }
-> Магический метод __toString задаёт преобразование к строке.
-=== go
-type Point struct{}
-func (Point) String() string { return "Point()" }
-> String реализует форматирование типа.
-=== kotlin
-class Point { override fun toString() = "Point()" }
-> toString возвращает представление экземпляра.
-=== swift
-struct Point: CustomStringConvertible { var description: String { "Point()" } }
-> description используется протоколом CustomStringConvertible.
-=== rust
-impl std::fmt::Debug for Point {
-    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result { f.write_str("Point()") }
+@Override public boolean equals(Object other) {
+    return other instanceof Point p && x == p.x;
 }
-> Debug управляет форматированием через {:?}.
-```
-
-```fill py-q-210
-Задай представление для repr.
----
-def [[__repr__|__hash__]](self):
-    return "Point()"
-> __repr__ возвращает строку.
+> Вместе с equals переопределяют hashCode.
+=== csharp
+public override bool Equals(object? other) =>
+    other is Point p && x == p.x;
+> Переопределяют и GetHashCode, оператор == — отдельно.
+=== c cpp
+bool operator==(const Point& other) const {
+    return x == other.x;
+}
+> Операторы перегружают; в C сравнивают функцией.
+=== php
+public function equals(Point $other): bool {
+    return $this->x === $other->x;
+}
+> Перегрузки операторов нет.
+=== go
+func (p Point) Equal(other Point) bool {
+    return p.x == other.x
+}
+> Структуры из сравнимых полей сравниваются через ==.
+=== kotlin
+override fun equals(other: Any?) =
+    other is Point && x == other.x
+> Оператор == вызывает equals.
+=== swift
+static func == (lhs: Point, rhs: Point) -> Bool {
+    lhs.x == rhs.x
+}
+> Тип объявляют Equatable.
+=== rust
+impl PartialEq for Point {
+    fn eq(&self, other: &Self) -> bool { self.x == other.x }
+}
+> Равенство задают трейтом PartialEq.
 ```
 
 ## Найди ошибку
@@ -84,15 +156,17 @@ class Point:
     def __init__(self, x):
         self.x = x
 
-print(Point(2) == Point(2))
+print(Point(3) == Point(3))
 ```
 
 ```text output
 False
 ```
 
-Задай сравнение полей через __eq__ или воспользуйся замороженным классом данных.
+Без `__eq__` сравниваются сами объекты, а их два. Добавь `__eq__`, который сравнивает `x`.
 
 ## Что запомнить
 
-- Иначе словарь не сможет согласовать поиск и равенство.
+- `__str__` для человека, `__repr__` для разработчика.
+- Равные объекты должны давать равный hash.
+- Знаки и встроенные функции вызывают специальные методы.

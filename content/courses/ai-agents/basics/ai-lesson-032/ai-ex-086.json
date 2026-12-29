@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-086",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Паузы курьера",
+  "purpose": "Отличить временный отказ и повторить запрос ограниченное число раз.",
+  "statement": "retries — число повторов, limit — самая большая пауза. Выведи паузы 1, 2, 4… но не больше limit, списком.",
+  "starterCode": "retries, limit = 5, 8\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "[1, 2, 4, 8, 8]\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "retries, limit = 5, 8",
+          "to": "retries, limit = 3, 1"
+        }
+      ],
+      "expectedStdout": "[1, 1, 1]\n"
+    }
+  ],
+  "hints": [
+    "Как получить степени двойки?",
+    "2 ** number даёт 1, 2, 4, а min держит предел.",
+    "[min(2 ** number, limit) for number in range(retries)]"
+  ],
+  "solution": "retries, limit = 5, 8\nprint([min(2 ** number, limit) for number in range(retries)])\n",
+  "explanation": "Растущая пауза с верхней границей не даёт ждать бесконечно долго.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "retry-log",
+    "speaker": "timur",
+    "mood": "worried",
+    "text": "Терминал доставки долбит сервис без передышки. Нужно расписание пауз, которое он выдержит.",
+    "after": {
+      "mood": "happy",
+      "text": "Паузы растут и упираются в предел. Сервис перестал ругаться."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "На коротком маршруте хватает паузы в секунду."
+    }
+  }
+}

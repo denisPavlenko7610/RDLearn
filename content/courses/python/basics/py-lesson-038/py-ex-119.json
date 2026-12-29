@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-119",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Причина не теряется",
+  "purpose": "Освободить ресурс в finally и перевести ошибку, сохранив причину.",
+  "statement": "load(raw) переводит ValueError в ShiftError с текстом «смена не загружена» и сохраняет причину. Выведи смену или сообщение и имя причины.",
+  "starterCode": "raw = \"3\"\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "raw = \"3\"",
+          "to": "raw = \"третья\""
+        }
+      ],
+      "expectedStdout": "смена не загружена\nValueError\n"
+    }
+  ],
+  "hints": [
+    "Как прикрепить исходную ошибку к новой?",
+    "Используй raise ... from error внутри except.",
+    "raise ShiftError(\"смена не загружена\") from error"
+  ],
+  "solution": "raw = \"3\"\n\nclass ShiftError(Exception):\n    pass\n\ndef load(raw):\n    try:\n        return int(raw)\n    except ValueError as error:\n        raise ShiftError(\"смена не загружена\") from error\n\ntry:\n    print(load(raw))\nexcept ShiftError as error:\n    print(error)\n    print(type(error.__cause__).__name__)\n",
+  "explanation": "Новое сообщение понятно человеку, причина остаётся для разбора.",
+  "difficulty": "medium"
+}

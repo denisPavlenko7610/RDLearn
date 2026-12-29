@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-076",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Заголовок карточки",
+  "purpose": "Прочитать карточку модели, отобрать безопасные файлы и закрепить ревизию.",
+  "statement": "card — текст карточки с заголовком между строками ---. Выведи значение license, а если такой строки нет — «не указана».",
+  "starterCode": "card = \"---\\nlicense: mit\\npipeline_tag: text-generation\\n---\\n# Alpha\"\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "mit\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "card = \"---\\nlicense: mit\\npipeline_tag: text-generation\\n---\\n# Alpha\"",
+          "to": "card = \"---\\npipeline_tag: text-generation\\n---\\n# Beta\""
+        }
+      ],
+      "expectedStdout": "не указана\n"
+    }
+  ],
+  "hints": [
+    "Какая часть текста лежит между разделителями?",
+    "Преврати строки заголовка в словарь и используй get.",
+    "print(meta.get(\"license\", \"не указана\"))"
+  ],
+  "solution": "card = \"---\\nlicense: mit\\npipeline_tag: text-generation\\n---\\n# Alpha\"\nheader = card.split(\"---\")[1]\nmeta = dict(line.split(\": \", 1) for line in header.strip().splitlines())\nprint(meta.get(\"license\", \"не указана\"))\n",
+  "explanation": "Отсутствие лицензии — повод остановиться, а не считать, что всё разрешено.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-099",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Остановки по кругу",
+  "purpose": "Обойти коллекцию вручную и написать класс, который работает в цикле for.",
+  "statement": "Напиши класс Line: при каждом обходе он выдаёт все остановки из stops. Выведи list дважды для одного объекта.",
+  "starterCode": "stops = [\"депо\", \"маяк\"]\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "['депо', 'маяк']\n['депо', 'маяк']\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "stops = [\"депо\", \"маяк\"]",
+          "to": "stops = [\"кафе\"]"
+        }
+      ],
+      "expectedStdout": "['кафе']\n['кафе']\n"
+    }
+  ],
+  "hints": [
+    "Где должна жить позиция, чтобы второй обход начинался сначала?",
+    "Пусть __iter__ каждый раз создаёт новый итератор по списку.",
+    "def __iter__(self): return iter(self.stops)"
+  ],
+  "solution": "stops = [\"депо\", \"маяк\"]\n\nclass Line:\n    def __init__(self, stops):\n        self.stops = stops\n\n    def __iter__(self):\n        return iter(self.stops)\n\nline = Line(stops)\nprint(list(line))\nprint(list(line))\n",
+  "explanation": "Новый итератор на каждый обход позволяет проходить объект много раз.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "line-timetable",
+    "speaker": "arsen",
+    "mood": "neutral",
+    "text": "Расписание читают дважды: утром и вечером. Старый скрипт во второй раз молчит.",
+    "after": {
+      "mood": "happy",
+      "text": "Вечерний обход показал те же остановки."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "На короткой линии одна остановка, и она тоже не потерялась."
+    }
+  }
+}

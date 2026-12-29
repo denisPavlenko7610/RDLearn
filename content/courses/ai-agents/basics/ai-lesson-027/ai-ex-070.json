@@ -5,31 +5,32 @@
   "revision": 1,
   "language": "python",
   "kind": "ConsoleOutput",
-  "title": "Размер и качество",
-  "purpose": "Оценить размер весов и сравнить качество на одинаковых входах.",
-  "statement": "Выведи экономию full_bytes − small_bytes и число случаев, где full верна, а small ошиблась. Ответы сравнивай с expected.",
-  "starterCode": "full_bytes, small_bytes = 100, 60\nexpected, full, small = [\"A\", \"B\"], [\"A\", \"B\"], [\"A\", \"A\"]\n# Допиши программу\n",
+  "title": "Нижняя оценка",
+  "purpose": "Оценить память весов и сравнить варианты модели по размеру и качеству.",
+  "statement": "billions — миллиарды параметров, bits — бит на параметр. Выведи память весов в гигабайтах с одним знаком после точки. Считай 1 ГБ равным миллиарду байт.",
+  "starterCode": "billions, bits = 7, 4\n# Допиши программу\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "40 1\n"
+      "expectedStdout": "3.5\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "full_bytes, small_bytes = 100, 60",
-          "to": "full_bytes, small_bytes = 100, 100"
+          "from": "billions, bits = 7, 4",
+          "to": "billions, bits = 13, 8"
         }
       ],
-      "expectedStdout": "0 1\n"
+      "expectedStdout": "13.0\n"
     }
   ],
   "hints": [
-    "Для 12 бит нужны два байта. Округли вверх.",
-    "Сверь вывод на втором наборе данных."
+    "Сколько байт занимает один параметр?",
+    "Миллиарды параметров, умноженные на байты, дают гигабайты.",
+    "print(f\"{billions * bits / 8:.1f}\")"
   ],
-  "solution": "full_bytes, small_bytes = 100, 60\nexpected, full, small = [\"A\", \"B\"], [\"A\", \"B\"], [\"A\", \"A\"]\nprint(full_bytes - small_bytes, sum(want == a and want != b for want, a, b in zip(expected, full, small)))\n",
-  "explanation": "Служебные данные и рабочие буферы оцениваются отдельно.",
+  "solution": "billions, bits = 7, 4\nprint(f\"{billions * bits / 8:.1f}\")\n",
+  "explanation": "Миллиарды параметров и миллиарды байт сокращаются, остаётся биты / 8.",
   "difficulty": "easy"
 }

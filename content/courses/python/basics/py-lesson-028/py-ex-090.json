@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-090",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Разведчик без батареи",
+  "purpose": "Переопределить поведение в наследнике и вызвать конструктор родителя.",
+  "statement": "Scout теряет заряд родителя. Почини конструктор: программа выводит заряд и дальность.",
+  "starterCode": "distance = 5\n\nclass Drone:\n    def __init__(self):\n        self.charge = 100\n\nclass Scout(Drone):\n    def __init__(self, distance):\n        self.distance = distance\n\nscout = Scout(distance)\nprint(scout.charge, scout.distance)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "100 5\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "distance = 5",
+          "to": "distance = 12"
+        }
+      ],
+      "expectedStdout": "100 12\n"
+    }
+  ],
+  "hints": [
+    "Какой метод создавал charge?",
+    "Вызови родительский конструктор из конструктора наследника.",
+    "super().__init__()"
+  ],
+  "solution": "distance = 5\n\nclass Drone:\n    def __init__(self):\n        self.charge = 100\n\nclass Scout(Drone):\n    def __init__(self, distance):\n        super().__init__()\n        self.distance = distance\n\nscout = Scout(distance)\nprint(scout.charge, scout.distance)\n",
+  "explanation": "Свой конструктор заменяет родительский, пока тот не вызван явно.",
+  "difficulty": "easy"
+}
