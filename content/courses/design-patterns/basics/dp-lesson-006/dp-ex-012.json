@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-012",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Повторный заказ в памяти",
-  "statement": "Сервис не должен сохранять один номер дважды. Добавь в контракт проверку `Contains`.",
-  "starterCode": "using System.Collections.Generic;\n\nstring repeat = \"A-1\";\nvar store = new MemoryStore();\nvar service = new OrderService(store);\nservice.Place(\"A-1\");\nservice.Place(repeat);\nConsole.WriteLine(store.Count);\n\ninterface IOrderStore\n{\n    bool Contains(string id);\n    void Save(string id);\n}\n\nclass MemoryStore : IOrderStore\n{\n    private readonly List<string> saved = new();\n    public int Count => saved.Count;\n    public bool Contains(string id) => saved.Contains(id);\n    public void Save(string id) => saved.Add(id);\n}\n\nclass OrderService(IOrderStore store)\n{\n    public void Place(string id) => store.Save(id);\n}\n",
+  "title": "Хранилище, которое ломается",
+  "purpose": "Подставная реализация воспроизводит сбой, который трудно получить вживую.",
+  "statement": "Если хранилище бросает `InvalidOperationException`, `Place` должен вернуть `false`, а не ронять программу. Успешный заказ возвращает `true`. Подставное `BrokenStore` ломается на номере `failOn`.",
+  "starterCode": "string failOn = \"A-2\";\nvar service = new OrderService(new BrokenStore(failOn));\nforeach (string id in new[] { \"A-1\", \"A-2\", \"A-3\" })\n    Console.WriteLine($\"{id}: {(service.Place(id) ? \"принят\" : \"повторить позже\")}\");\n\ninterface IOrderStore\n{\n    void Save(string id);\n}\n\nclass BrokenStore(string failOn) : IOrderStore\n{\n    public void Save(string id)\n    {\n        if (id == failOn)\n            throw new InvalidOperationException(\"диск недоступен\");\n    }\n}\n\nclass OrderService(IOrderStore store)\n{\n    public bool Place(string id)\n    {\n        store.Save(id);\n        return true;\n    }\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "1\n"
+      "expectedStdout": "A-1: принят\nA-2: повторить позже\nA-3: принят\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "string repeat = \"A-1\";",
-          "to": "string repeat = \"A-9\";"
+          "from": "failOn = \"A-2\"",
+          "to": "failOn = \"нет\""
         }
       ],
-      "expectedStdout": "2\n"
+      "expectedStdout": "A-1: принят\nA-2: принят\nA-3: принят\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "failOn = \"A-2\"",
+          "to": "failOn = \"A-1\""
+        }
+      ],
+      "expectedStdout": "A-1: повторить позже\nA-2: принят\nA-3: принят\n"
     }
   ],
   "hints": [
-    "Что сервис должен узнать перед сохранением?",
-    "Есть ли уже такой номер.",
-    "if (!store.Contains(id)) store.Save(id);"
+    "Кто решает, что делать со сбоем: хранилище или сервис?",
+    "Оберни вызов `Save` в `try` и лови только `InvalidOperationException`.",
+    "catch (InvalidOperationException) { return false; }"
   ],
-  "solution": "using System.Collections.Generic;\n\nstring repeat = \"A-1\";\nvar store = new MemoryStore();\nvar service = new OrderService(store);\nservice.Place(\"A-1\");\nservice.Place(repeat);\nConsole.WriteLine(store.Count);\n\ninterface IOrderStore\n{\n    bool Contains(string id);\n    void Save(string id);\n}\n\nclass MemoryStore : IOrderStore\n{\n    private readonly List<string> saved = new();\n    public int Count => saved.Count;\n    public bool Contains(string id) => saved.Contains(id);\n    public void Save(string id) => saved.Add(id);\n}\n\nclass OrderService(IOrderStore store)\n{\n    public void Place(string id)\n    {\n        if (!store.Contains(id))\n            store.Save(id);\n    }\n}\n",
-  "explanation": "Правило работает на любой реализации хранилища.",
-  "difficulty": "medium",
-  "purpose": "Передать сервису хранилище через интерфейс."
+  "solution": "string failOn = \"A-2\";\nvar service = new OrderService(new BrokenStore(failOn));\nforeach (string id in new[] { \"A-1\", \"A-2\", \"A-3\" })\n    Console.WriteLine($\"{id}: {(service.Place(id) ? \"принят\" : \"повторить позже\")}\");\n\ninterface IOrderStore\n{\n    void Save(string id);\n}\n\nclass BrokenStore(string failOn) : IOrderStore\n{\n    public void Save(string id)\n    {\n        if (id == failOn)\n            throw new InvalidOperationException(\"диск недоступен\");\n    }\n}\n\nclass OrderService(IOrderStore store)\n{\n    public bool Place(string id)\n    {\n        try\n        {\n            store.Save(id);\n            return true;\n        }\n        catch (InvalidOperationException)\n        {\n            return false;\n        }\n    }\n}\n",
+  "explanation": "Настоящий диск не сломается по заказу. Подставное хранилище ломается ровно там, где нужно, и сервис о подмене не знает.",
+  "difficulty": "medium"
 }

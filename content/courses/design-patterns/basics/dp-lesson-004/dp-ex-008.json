@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-008",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Подстановка реализаций",
-  "statement": "Все баки должны принимать топливо по общему правилу: не больше вместимости. Почини `Small`.",
-  "starterCode": "int amount = 30;\nTank[] tanks = { new Tank(100), new Small(10) };\nforeach (var tank in tanks)\n    Console.WriteLine(tank.Fill(amount));\n\nclass Tank(int capacity)\n{\n    public virtual int Fill(int value) => Math.Min(value, capacity);\n}\n\nclass Small(int capacity) : Tank(capacity)\n{\n    public override int Fill(int value) => 0;\n}\n",
+  "title": "Любой бак по договору",
+  "purpose": "Одна проверка договора подходит всем наследникам сразу.",
+  "statement": "Договор: `Fill` возвращает, сколько литров вошло, — не меньше нуля, не больше вместимости. `LeakyTank` теряет литр при заправке и для маленьких порций возвращает отрицательное число. Почини его, не меняя `Tank`.",
+  "starterCode": "int amount = 0;\nTank[] tanks = { new Tank(100), new LeakyTank(10) };\nforeach (var tank in tanks)\n{\n    int filled = tank.Fill(amount);\n    string verdict = filled >= 0 && filled <= tank.Capacity ? \"договор соблюдён\" : \"договор нарушен\";\n    Console.WriteLine($\"{filled}: {verdict}\");\n}\n\nclass Tank(int capacity)\n{\n    public int Capacity => capacity;\n    public virtual int Fill(int value) => Math.Min(value, capacity);\n}\n\nclass LeakyTank(int capacity) : Tank(capacity)\n{\n    public override int Fill(int value) => base.Fill(value) - 1;\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "30\n10\n"
+      "expectedStdout": "0: договор соблюдён\n0: договор соблюдён\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "int amount = 30;",
-          "to": "int amount = 8;"
+          "from": "int amount = 0;",
+          "to": "int amount = 30;"
         }
       ],
-      "expectedStdout": "8\n8\n"
+      "expectedStdout": "30: договор соблюдён\n9: договор соблюдён\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "int amount = 0;",
+          "to": "int amount = 1;"
+        }
+      ],
+      "expectedStdout": "1: договор соблюдён\n0: договор соблюдён\n"
     }
   ],
   "hints": [
-    "Что обещает Fill базового бака?",
-    "Вернуть, сколько вошло, но не больше вместимости.",
-    "Убери переопределение, нарушающее это правило."
+    "При каком входе `LeakyTank` нарушает обещание?",
+    "Литр теряется, только если он вообще вошёл. Результат не опускается ниже нуля.",
+    "Math.Max(0, base.Fill(value) - 1)"
   ],
-  "solution": "int amount = 30;\nTank[] tanks = { new Tank(100), new Small(10) };\nforeach (var tank in tanks)\n    Console.WriteLine(tank.Fill(amount));\n\nclass Tank(int capacity)\n{\n    public virtual int Fill(int value) => Math.Min(value, capacity);\n}\n\nclass Small(int capacity) : Tank(capacity);\n",
-  "explanation": "Наследник не нарушает обещание базового.",
-  "difficulty": "medium",
-  "purpose": "Заменить ложное наследование общим договором."
+  "solution": "int amount = 0;\nTank[] tanks = { new Tank(100), new LeakyTank(10) };\nforeach (var tank in tanks)\n{\n    int filled = tank.Fill(amount);\n    string verdict = filled >= 0 && filled <= tank.Capacity ? \"договор соблюдён\" : \"договор нарушен\";\n    Console.WriteLine($\"{filled}: {verdict}\");\n}\n\nclass Tank(int capacity)\n{\n    public int Capacity => capacity;\n    public virtual int Fill(int value) => Math.Min(value, capacity);\n}\n\nclass LeakyTank(int capacity) : Tank(capacity)\n{\n    public override int Fill(int value) => Math.Max(0, base.Fill(value) - 1);\n}\n",
+  "explanation": "Наследник по-прежнему отличается от базового, но в пределах обещания. Код, который складывает результаты `Fill`, не сломается.",
+  "difficulty": "medium"
 }

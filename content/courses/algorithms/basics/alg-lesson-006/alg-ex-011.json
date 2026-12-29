@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "alg-ex-011",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Минимум и максимум",
-  "statement": "Найди оба значения за один проход.",
-  "starterCode": "int[] values = { 7, 2, 9, 4 };\nint min = 0, max = 0;\nforeach (var v in values)\n{\n    if (v < min) min = v;\n    if (v > max) max = v;\n}\nConsole.WriteLine($\"{min} {max}\");\n",
+  "title": "Срочный вылет",
+  "purpose": "Порядок сдвига решает, сохранятся ли данные после вставки.",
+  "statement": "Вставь `value` на место `position` в массиве с одной свободной ячейкой в конце. Порядок остальных элементов сохрани.",
+  "starterCode": "int[] data = { 5, 8, 12, 16, 0 };\nint position = 2;\nint value = 99;\ndata[position] = value;\nConsole.WriteLine(string.Join(\" \", data));\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "2 9\n"
+      "expectedStdout": "5 8 99 12 16\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "int[] values = { 7, 2, 9, 4 };",
-          "to": "int[] values = { -3, -8, -1 };"
+          "from": "position = 2",
+          "to": "position = 0"
         }
       ],
-      "expectedStdout": "-8 -1\n"
+      "expectedStdout": "99 5 8 12 16\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "position = 2",
+          "to": "position = 4"
+        }
+      ],
+      "expectedStdout": "5 8 12 16 99\n"
     }
   ],
   "hints": [
-    "С чего начать min и max?",
-    "С первого элемента.",
-    "int min = values[0], max = values[0];"
+    "Какую ячейку можно перезаписать первой и ничего не потерять?",
+    "Иди от последнего индекса к `position`, копируя соседа слева.",
+    "for (int i = data.Length - 1; i > position; i--) data[i] = data[i - 1];"
   ],
-  "solution": "int[] values = { 7, 2, 9, 4 };\nint min = values[0], max = values[0];\nforeach (var v in values)\n{\n    if (v < min) min = v;\n    if (v > max) max = v;\n}\nConsole.WriteLine($\"{min} {max}\");\n",
-  "explanation": "Один проход даёт оба ответа.",
-  "difficulty": "medium",
-  "purpose": "Найти крайние значения и сдвинуть массив по кругу."
+  "solution": "int[] data = { 5, 8, 12, 16, 0 };\nint position = 2;\nint value = 99;\nfor (int i = data.Length - 1; i > position; i--)\n    data[i] = data[i - 1];\ndata[position] = value;\nConsole.WriteLine(string.Join(\" \", data));\n",
+  "explanation": "Для вставки в конец цикл не сделает ни шага, а для вставки в начало сдвинет всё.",
+  "difficulty": "medium"
 }

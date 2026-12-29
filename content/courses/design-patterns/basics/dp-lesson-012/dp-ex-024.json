@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-024",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Глубокая копия списка",
-  "statement": "Список содержит изменяемые объекты. Скопируй и их.",
-  "starterCode": "using System.Collections.Generic;\n\nint added = 5;\nvar original = new Box(new List<Item> { new Item { Count = 1 } });\nvar copy = original.DeepCopy();\ncopy.Items[0].Count += added;\nConsole.WriteLine($\"{original.Items[0].Count} {copy.Items[0].Count}\");\n\nclass Item\n{\n    public int Count;\n}\n\nclass Box(List<Item> items)\n{\n    public List<Item> Items { get; } = items;\n\n    public Box DeepCopy() => new Box(new List<Item>(Items));\n}\n",
+  "title": "Отряд из образца",
+  "purpose": "В глубокой копии заново создают каждый изменяемый уровень.",
+  "statement": "Отряд копируют из образца, но урон по копии ранит и образец: список новый, а бойцы внутри общие. Исправь `Clone`, чтобы копировались и бойцы.",
+  "starterCode": "using System.Collections.Generic;\nusing System.Linq;\n\nvar prototype = new Squad { Units = { new Unit(\"дрон\", 100), new Unit(\"танк\", 300) } };\nvar wave = prototype.Clone();\nwave.Units[0].Health -= 30;\nConsole.WriteLine($\"образец: {prototype}\");\nConsole.WriteLine($\"волна: {wave}\");\n\nclass Unit(string name, int health)\n{\n    public string Name => name;\n    public int Health { get; set; } = health;\n}\n\nclass Squad\n{\n    public List<Unit> Units { get; set; } = new();\n    public Squad Clone() => new() { Units = new List<Unit>(Units) };\n    public override string ToString() => string.Join(\", \", Units.Select(u => $\"{u.Name} {u.Health}\"));\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "1 6\n"
+      "expectedStdout": "образец: дрон 100, танк 300\nволна: дрон 70, танк 300\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "int added = 5;",
-          "to": "int added = 9;"
+          "from": "wave.Units[0].Health -= 30;",
+          "to": "wave.Units[1].Health = 0;"
         }
       ],
-      "expectedStdout": "1 10\n"
+      "expectedStdout": "образец: дрон 100, танк 300\nволна: дрон 100, танк 0\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "wave.Units[0].Health -= 30;",
+          "to": "wave.Units.RemoveAt(0);"
+        }
+      ],
+      "expectedStdout": "образец: дрон 100, танк 300\nволна: танк 300\n"
     }
   ],
   "hints": [
-    "Достаточно ли скопировать сам список?",
-    "Нет, элементы общие.",
-    "Создай новый Item для каждого."
+    "Сколько уровней изменяемых объектов в отряде?",
+    "Дай `Unit` свой `Clone` и вызови его для каждого бойца.",
+    "Units = Units.Select(u => u.Clone()).ToList()"
   ],
-  "solution": "using System.Collections.Generic;\n\nint added = 5;\nvar original = new Box(new List<Item> { new Item { Count = 1 } });\nvar copy = original.DeepCopy();\ncopy.Items[0].Count += added;\nConsole.WriteLine($\"{original.Items[0].Count} {copy.Items[0].Count}\");\n\nclass Item\n{\n    public int Count;\n}\n\nclass Box(List<Item> items)\n{\n    public List<Item> Items { get; } = items;\n\n    public Box DeepCopy()\n    {\n        var copies = new List<Item>();\n        foreach (var item in Items)\n            copies.Add(new Item { Count = item.Count });\n        return new Box(copies);\n    }\n}\n",
-  "explanation": "Изменение элемента копии не трогает оригинал.",
-  "difficulty": "medium",
-  "purpose": "Сделать глубокую копию объекта."
+  "solution": "using System.Collections.Generic;\nusing System.Linq;\n\nvar prototype = new Squad { Units = { new Unit(\"дрон\", 100), new Unit(\"танк\", 300) } };\nvar wave = prototype.Clone();\nwave.Units[0].Health -= 30;\nConsole.WriteLine($\"образец: {prototype}\");\nConsole.WriteLine($\"волна: {wave}\");\n\nclass Unit(string name, int health)\n{\n    public string Name => name;\n    public int Health { get; set; } = health;\n    public Unit Clone() => new(Name, Health);\n}\n\nclass Squad\n{\n    public List<Unit> Units { get; set; } = new();\n    public Squad Clone() => new() { Units = Units.Select(u => u.Clone()).ToList() };\n    public override string ToString() => string.Join(\", \", Units.Select(u => $\"{u.Name} {u.Health}\"));\n}\n",
+  "explanation": "Каждый класс отвечает за копию самого себя. Появится у бойца инвентарь — изменится только `Unit.Clone`.",
+  "difficulty": "hard"
 }

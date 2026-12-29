@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-014",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Смена оружия на ходу",
-  "statement": "Позволь заменить способность бойца: добавь свойство `Weapon` с set.",
-  "starterCode": "int hits = 2;\nvar fighter = new Fighter(new Sword());\nfor (int i = 0; i < hits; i++)\n    Console.WriteLine(fighter.Attack());\nConsole.WriteLine(fighter.Attack());\n\ninterface IWeapon\n{\n    string Strike();\n}\n\nclass Sword : IWeapon\n{\n    public string Strike() => \"удар мечом\";\n}\n\nclass Bow : IWeapon\n{\n    public string Strike() => \"выстрел\";\n}\n\nclass Fighter(IWeapon weapon)\n{\n    public string Attack() => weapon.Strike();\n}\n",
+  "title": "Сменить оружие в бою",
+  "purpose": "Заменяемая часть меняет поведение, а состояние объекта остаётся.",
+  "statement": "Когда заряды кончаются, герой должен перейти на `backup` и ударить им в том же ходу. Здоровье и очки героя при этом сохраняются.",
+  "starterCode": "var hero = new Hero(new Laser(2), new Hammer());\nfor (int turn = 1; turn <= 4; turn++)\n    Console.WriteLine($\"ход {turn}: {hero.Attack()}\");\nConsole.WriteLine($\"очки: {hero.Score}\");\n\ninterface IWeapon\n{\n    bool Empty { get; }\n    int Hit();\n}\n\nclass Laser(int charges) : IWeapon\n{\n    private int left = charges;\n    public bool Empty => left == 0;\n    public int Hit() { left--; return 50; }\n}\n\nclass Hammer : IWeapon\n{\n    public bool Empty => false;\n    public int Hit() => 10;\n}\n\nclass Hero(IWeapon weapon, IWeapon backup)\n{\n    public IWeapon Weapon { get; private set; } = weapon;\n    public int Score { get; private set; }\n\n    public string Attack()\n    {\n        if (Weapon.Empty)\n            return \"щелчок, зарядов нет\";\n        int damage = Weapon.Hit();\n        Score += damage;\n        return $\"{Weapon.GetType().Name} {damage}\";\n    }\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "удар мечом\nудар мечом\nвыстрел\n"
+      "expectedStdout": "ход 1: Laser 50\nход 2: Laser 50\nход 3: Hammer 10\nход 4: Hammer 10\nочки: 120\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "int hits = 2;",
-          "to": "int hits = 3;"
+          "from": "new Laser(2)",
+          "to": "new Laser(0)"
         }
       ],
-      "expectedStdout": "удар мечом\nудар мечом\nудар мечом\nвыстрел\n"
+      "expectedStdout": "ход 1: Hammer 10\nход 2: Hammer 10\nход 3: Hammer 10\nход 4: Hammer 10\nочки: 40\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "new Laser(2)",
+          "to": "new Laser(9)"
+        }
+      ],
+      "expectedStdout": "ход 1: Laser 50\nход 2: Laser 50\nход 3: Laser 50\nход 4: Laser 50\nочки: 200\n"
     }
   ],
   "hints": [
-    "Что меняется, а что остаётся?",
-    "Оружие меняется, боец нет.",
-    "public IWeapon Weapon { get; set; }"
+    "Где проверить, что заряды кончились: до удара или после?",
+    "`Weapon` можно присвоить заново, если `Weapon.Empty`.",
+    "if (Weapon.Empty) Weapon = backup;"
   ],
-  "solution": "int hits = 2;\nvar fighter = new Fighter(new Sword());\nfor (int i = 0; i < hits; i++)\n    Console.WriteLine(fighter.Attack());\nfighter.Weapon = new Bow();\nConsole.WriteLine(fighter.Attack());\n\ninterface IWeapon\n{\n    string Strike();\n}\n\nclass Sword : IWeapon\n{\n    public string Strike() => \"удар мечом\";\n}\n\nclass Bow : IWeapon\n{\n    public string Strike() => \"выстрел\";\n}\n\nclass Fighter(IWeapon weapon)\n{\n    public IWeapon Weapon { get; set; } = weapon;\n    public string Attack() => Weapon.Strike();\n}\n",
-  "explanation": "Поведение заменяется без нового класса бойца.",
-  "difficulty": "medium",
-  "purpose": "Собрать поведение объекта из способностей."
+  "solution": "var hero = new Hero(new Laser(2), new Hammer());\nfor (int turn = 1; turn <= 4; turn++)\n    Console.WriteLine($\"ход {turn}: {hero.Attack()}\");\nConsole.WriteLine($\"очки: {hero.Score}\");\n\ninterface IWeapon\n{\n    bool Empty { get; }\n    int Hit();\n}\n\nclass Laser(int charges) : IWeapon\n{\n    private int left = charges;\n    public bool Empty => left == 0;\n    public int Hit() { left--; return 50; }\n}\n\nclass Hammer : IWeapon\n{\n    public bool Empty => false;\n    public int Hit() => 10;\n}\n\nclass Hero(IWeapon weapon, IWeapon backup)\n{\n    public IWeapon Weapon { get; private set; } = weapon;\n    public int Score { get; private set; }\n\n    public string Attack()\n    {\n        if (Weapon.Empty)\n            Weapon = backup;\n        int damage = Weapon.Hit();\n        Score += damage;\n        return $\"{Weapon.GetType().Name} {damage}\";\n    }\n}\n",
+  "explanation": "Герой остался тем же объектом с теми же очками. Подкласс `HeroWithLaser` потребовал бы создавать нового героя и копировать всё состояние.",
+  "difficulty": "medium"
 }

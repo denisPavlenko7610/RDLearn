@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "alg-ex-001",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Сумма по шагам",
-  "statement": "Выведи сумму после каждого элемента.",
-  "starterCode": "int[] values = { 4, 7, 2 };\nint sum = 0;\nforeach (var v in values)\n{\n    sum += v;\n}\nConsole.WriteLine(sum);\n",
+  "title": "Журнал шагов",
+  "purpose": "Печать состояния на каждом шаге показывает, где именно расчёт пошёл не туда.",
+  "statement": "Для каждого показания выведи строку `номер: показание -> сумма`. Номера начинаются с 1.",
+  "starterCode": "int[] readings = { 4, 7, 2 };\nint sum = 0;\nfor (int i = 0; i < readings.Length; i++)\n{\n    sum += readings[i];\n}\nConsole.WriteLine(sum);\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "4\n11\n13\n"
+      "expectedStdout": "1: 4 -> 4\n2: 7 -> 11\n3: 2 -> 13\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "int[] values = { 4, 7, 2 };",
-          "to": "int[] values = { 10, 1 };"
+          "from": "{ 4, 7, 2 }",
+          "to": "{ 10, -3 }"
         }
       ],
-      "expectedStdout": "10\n11\n"
+      "expectedStdout": "1: 10 -> 10\n2: -3 -> 7\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ 4, 7, 2 }",
+          "to": "{ 5 }"
+        }
+      ],
+      "expectedStdout": "1: 5 -> 5\n"
     }
   ],
   "hints": [
-    "Что выводить?",
-    "Промежуточную сумму.",
-    "Console.WriteLine внутри цикла после прибавления."
+    "Что должно попасть на экран: итог или каждый шаг?",
+    "Строка печатается внутри цикла, после прибавления.",
+    "Console.WriteLine($\"{i + 1}: {readings[i]} -> {sum}\");"
   ],
-  "solution": "int[] values = { 4, 7, 2 };\nint sum = 0;\nforeach (var v in values)\n{\n    sum += v;\n    Console.WriteLine(sum);\n}\n",
-  "explanation": "Каждый шаг совпадает с таблицей трассировки.",
-  "difficulty": "easy",
-  "purpose": "Выполнить алгоритм по шагам и найти ошибку границы."
+  "solution": "int[] readings = { 4, 7, 2 };\nint sum = 0;\nfor (int i = 0; i < readings.Length; i++)\n{\n    sum += readings[i];\n    Console.WriteLine($\"{i + 1}: {readings[i]} -> {sum}\");\n}\n",
+  "explanation": "Это та же таблица трассировки: строка на шаг, и в каждой видно, чем шаг закончился.",
+  "difficulty": "easy"
 }

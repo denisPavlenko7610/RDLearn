@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-001",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
   "title": "Цена без вывода",
-  "statement": "Вынеси расчёт в `Total`, чтобы он возвращал число. Скидка 10 действует при сумме больше 100.",
-  "starterCode": "int count = 3;\nint price = 40;\nint total = Total(count, price);\nConsole.WriteLine($\"К оплате: {total}\");\n\nstatic int Total(int count, int price)\n{\n    int sum = count * price;\n    Console.WriteLine(sum);\n    return sum;\n}\n",
+  "purpose": "Расчёт, который возвращает число, можно проверить и использовать где угодно.",
+  "statement": "Метод `Total` печатает сумму вместо того, чтобы её вернуть, поэтому общий счёт не складывается. Сделай так, чтобы он возвращал цену со скидкой 10 при сумме больше 100.",
+  "starterCode": "int fuel = Total(3, 40);\nint water = Total(1, 50);\nConsole.WriteLine($\"топливо {fuel}, вода {water}, всего {fuel + water}\");\n\nstatic int Total(int count, int price)\n{\n    int sum = count * price;\n    Console.WriteLine(sum > 100 ? sum - 10 : sum);\n    return 0;\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "К оплате: 110\n"
+      "expectedStdout": "топливо 110, вода 50, всего 160\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "int count = 3;",
-          "to": "int count = 2;"
+          "from": "Total(3, 40)",
+          "to": "Total(2, 40)"
         }
       ],
-      "expectedStdout": "К оплате: 80\n"
+      "expectedStdout": "топливо 80, вода 50, всего 130\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "Total(1, 50)",
+          "to": "Total(10, 50)"
+        }
+      ],
+      "expectedStdout": "топливо 110, вода 490, всего 600\n"
     }
   ],
   "hints": [
-    "Что должен делать расчёт?",
-    "Возвращать значение, а не печатать.",
+    "Что нужно получить от расчёта, чтобы сложить две покупки?",
+    "Вывод остаётся снаружи, метод заканчивается словом `return`.",
     "return sum > 100 ? sum - 10 : sum;"
   ],
-  "solution": "int count = 3;\nint price = 40;\nint total = Total(count, price);\nConsole.WriteLine($\"К оплате: {total}\");\n\nstatic int Total(int count, int price)\n{\n    int sum = count * price;\n    return sum > 100 ? sum - 10 : sum;\n}\n",
-  "explanation": "Расчёт и вывод меняются независимо.",
-  "difficulty": "easy",
-  "purpose": "Отделить расчёт от вывода."
+  "solution": "int fuel = Total(3, 40);\nint water = Total(1, 50);\nConsole.WriteLine($\"топливо {fuel}, вода {water}, всего {fuel + water}\");\n\nstatic int Total(int count, int price)\n{\n    int sum = count * price;\n    return sum > 100 ? sum - 10 : sum;\n}\n",
+  "explanation": "Один расчёт используется трижды: в двух строках чека и в итоге. С печатью внутри это было невозможно.",
+  "difficulty": "easy"
 }

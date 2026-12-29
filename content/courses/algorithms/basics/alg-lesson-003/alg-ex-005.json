@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "alg-ex-005",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Деления пополам",
-  "statement": "Посчитай, сколько раз можно разделить `n` пополам до единицы.",
-  "starterCode": "int n = 1000;\nint steps = 0;\nfor (int size = n; size > 1; size -= 2)\n    steps++;\nConsole.WriteLine(steps);\n",
+  "title": "Сколько вопросов хватит",
+  "purpose": "Логарифм отвечает на вопрос, сколько шагов нужно, чтобы сузить выбор до одного.",
+  "statement": "Каждый вопрос оставляет не больше половины записей, половина округляется вверх. Выведи, скольких вопросов хватит, чтобы осталась одна запись.",
+  "starterCode": "int records = 1000;\nint questions = 0;\nint left = records;\nwhile (left > 1)\n{\n    left--;\n    questions++;\n}\nConsole.WriteLine(questions);\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "9\n"
+      "expectedStdout": "10\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "int n = 1000;",
-          "to": "int n = 64;"
+          "from": "records = 1000",
+          "to": "records = 5"
         }
       ],
-      "expectedStdout": "6\n"
+      "expectedStdout": "3\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "records = 1000",
+          "to": "records = 1"
+        }
+      ],
+      "expectedStdout": "0\n"
     }
   ],
   "hints": [
-    "Когда остановиться?",
-    "Когда остался один элемент.",
-    "for (int size = n; size > 1; size /= 2) steps++;"
+    "Сколько записей может остаться после вопроса, если их было пять?",
+    "Округление вверх для целых: (left + 1) / 2.",
+    "while (left > 1) { left = (left + 1) / 2; questions++; }"
   ],
-  "solution": "int n = 1000;\nint steps = 0;\nfor (int size = n; size > 1; size /= 2)\n    steps++;\nConsole.WriteLine(steps);\n",
-  "explanation": "Число растёт очень медленно.",
-  "difficulty": "easy",
-  "purpose": "Посчитать число делений пополам."
+  "solution": "int records = 1000;\nint questions = 0;\nint left = records;\nwhile (left > 1)\n{\n    left = (left + 1) / 2;\n    questions++;\n}\nConsole.WriteLine(questions);\n",
+  "explanation": "С округлением вверх ответ гарантирован для любого `n`: 1000 записей требуют 10 вопросов, потому что 2⁹ = 512 мало.",
+  "difficulty": "easy"
 }

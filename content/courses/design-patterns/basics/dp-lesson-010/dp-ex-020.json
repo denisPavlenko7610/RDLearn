@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-020",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Контрастная тема",
-  "statement": "Добавь фабрику `ContrastFactory` и выбери её по имени темы.",
-  "starterCode": "string name = \"contrast\";\nIThemeFactory theme = new LightFactory();\nConsole.WriteLine(theme.CreateButton());\nConsole.WriteLine(theme.CreatePanel());\n\ninterface IThemeFactory\n{\n    string CreateButton();\n    string CreatePanel();\n}\n\nclass LightFactory : IThemeFactory\n{\n    public string CreateButton() => \"светлая кнопка\";\n    public string CreatePanel() => \"светлая панель\";\n}\n",
+  "title": "Третья тема",
+  "purpose": "Новое семейство добавляют, не трогая код, который им пользуется.",
+  "statement": "Добавь тему `ContrastTheme`: панель `чёрная`, кнопка `жёлтая`. Подключи её под именем `contrast` в `Themes.Create`. Метод `Draw` не меняй.",
+  "starterCode": "foreach (string name in new[] { \"day\", \"contrast\" })\n    Draw(Themes.Create(name));\n\nstatic void Draw(ITheme theme) =>\n    Console.WriteLine($\"панель {theme.Panel()}, кнопка {theme.Button()}\");\n\ninterface ITheme\n{\n    string Panel();\n    string Button();\n}\n\nclass DayTheme : ITheme\n{\n    public string Panel() => \"белая\";\n    public string Button() => \"синяя\";\n}\n\nstatic class Themes\n{\n    public static ITheme Create(string name) => name switch\n    {\n        _ => new DayTheme()\n    };\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "жёлтая кнопка\nчёрная панель\n"
+      "expectedStdout": "панель белая, кнопка синяя\nпанель чёрная, кнопка жёлтая\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "string name = \"contrast\";",
-          "to": "string name = \"light\";"
+          "from": "\"day\", \"contrast\"",
+          "to": "\"contrast\""
         }
       ],
-      "expectedStdout": "светлая кнопка\nсветлая панель\n"
+      "expectedStdout": "панель чёрная, кнопка жёлтая\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"day\", \"contrast\"",
+          "to": "\"day\", \"day\""
+        }
+      ],
+      "expectedStdout": "панель белая, кнопка синяя\nпанель белая, кнопка синяя\n"
     }
   ],
   "hints": [
-    "Сколько классов добавить?",
-    "Одну фабрику.",
-    "class ContrastFactory : IThemeFactory."
+    "Какие два места знают о конкретных темах?",
+    "Новая фабрика реализует `ITheme`, а в `switch` появляется ветка.",
+    "\"contrast\" => new ContrastTheme(),"
   ],
-  "solution": "string name = \"contrast\";\nIThemeFactory theme = name == \"contrast\" ? new ContrastFactory() : new LightFactory();\nConsole.WriteLine(theme.CreateButton());\nConsole.WriteLine(theme.CreatePanel());\n\ninterface IThemeFactory\n{\n    string CreateButton();\n    string CreatePanel();\n}\n\nclass LightFactory : IThemeFactory\n{\n    public string CreateButton() => \"светлая кнопка\";\n    public string CreatePanel() => \"светлая панель\";\n}\n\nclass ContrastFactory : IThemeFactory\n{\n    public string CreateButton() => \"жёлтая кнопка\";\n    public string CreatePanel() => \"чёрная панель\";\n}\n",
-  "explanation": "Клиент не изменился, кроме выбора.",
-  "difficulty": "medium",
-  "purpose": "Создать согласованное семейство объектов."
+  "solution": "foreach (string name in new[] { \"day\", \"contrast\" })\n    Draw(Themes.Create(name));\n\nstatic void Draw(ITheme theme) =>\n    Console.WriteLine($\"панель {theme.Panel()}, кнопка {theme.Button()}\");\n\ninterface ITheme\n{\n    string Panel();\n    string Button();\n}\n\nclass DayTheme : ITheme\n{\n    public string Panel() => \"белая\";\n    public string Button() => \"синяя\";\n}\n\nclass ContrastTheme : ITheme\n{\n    public string Panel() => \"чёрная\";\n    public string Button() => \"жёлтая\";\n}\n\nstatic class Themes\n{\n    public static ITheme Create(string name) => name switch\n    {\n        \"contrast\" => new ContrastTheme(),\n        _ => new DayTheme()\n    };\n}\n",
+  "explanation": "`Draw` не изменился: он работает с любым семейством. Конкретные имена остались только в точке выбора.",
+  "difficulty": "medium"
 }

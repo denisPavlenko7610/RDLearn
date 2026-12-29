@@ -1,79 +1,127 @@
-# Prototype
+# Prototype: копия вместо создания
 
-Ты научишься копировать настроенный объект так, чтобы копия не портила оригинал.
+Проще скопировать готовый объект и поправить пару полей, чем собирать новый с нуля. Если, конечно, копия действительно отдельная.
 
 ## Архив Горизонта
 
-Новый отчёт копировали из шаблона, а правка в нём меняла и шаблон.
+Новый отчёт сделали из шаблона и дописали в него три раздела. На следующий день эти разделы нашлись и в шаблоне.
 
-## Копия только сверху
-
-```csharp run
-using System.Collections.Generic;
-
-var template = new Document("шаблон", new List<string> { "заголовок" });
-var copy = template with { };
-copy.Lines.Add("текст");
-Console.WriteLine(template.Lines.Count);
-
-record Document(string Name, List<string> Lines);
-```
-
-```text output
-2
-```
-
-`with` делает **поверхностную** копию: список общий у обоих.
-
-## Глубокая копия
+## Копия, которая не копия
 
 ```csharp run
-using System.Collections.Generic;
+var template = new Document { Title = "Шаблон" };
+var copy = template;
+copy.Title = "Отчёт";
+Console.WriteLine(template.Title);
 
-var template = new Document("шаблон", new List<string> { "заголовок" });
-var copy = template.DeepCopy();
-copy.Lines.Add("текст");
-Console.WriteLine($"{template.Lines.Count} {copy.Lines.Count}");
-
-record Document(string Name, List<string> Lines)
+class Document
 {
-    public Document DeepCopy() => this with { Lines = new List<string>(Lines) };
+    public string Title { get; set; } = "";
 }
 ```
 
 ```text output
-1 2
+Отчёт
 ```
 
-Для каждого изменяемого поля нужно решить: общее оно или своё.
+Присваивание копирует ссылку, а объект остаётся один. Нужен метод, который создаёт новый.
 
-```quiz dp-q-121
-Что копирует `with` у записи со списком?
-- [x] Ссылку на тот же список
-- [ ] Новый список с копиями строк
-- [ ] Ничего не копирует
-> Поверхностная копия делит объекты.
+Паттерн Prototype: объект умеет создавать свою копию сам, и новые объекты делают из готового образца. Вызывающему не нужно знать ни класс, ни закрытые поля.
+
+## Поверхностная копия
+
+```csharp run
+using System.Collections.Generic;
+
+var template = new Document { Title = "Шаблон", Sections = { "итоги" } };
+var copy = template.Clone();
+copy.Title = "Отчёт";
+copy.Sections.Add("графики");
+Console.WriteLine($"{template.Title}: {string.Join(", ", template.Sections)}");
+
+class Document
+{
+    public string Title { get; set; } = "";
+    public List<string> Sections { get; set; } = new();
+    public Document Clone() => (Document)MemberwiseClone();
+}
 ```
+
+```text output
+Шаблон: итоги, графики
+```
+
+Заголовки разошлись, а список общий. `MemberwiseClone` копирует значения полей. Для списка значение поля — это ссылка, поэтому обе копии указывают на один список. Такую копию называют поверхностной.
 
 ```text
-template → Lines ← copy (поверхностная)
-template → Lines₁, copy → Lines₂ (глубокая)
+template ──► Title "Шаблон"
+         ──► Sections ──┐
+copy     ──► Title "Отчёт"  ├──► один список
+         ──► Sections ──┘
 ```
 
-## Компромисс
+```predict dp-q-123
+Запись копируют через `with`. Что напечатает программа?
+---
+using System.Collections.Generic;
 
-Неизменяемые коллекции снимают вопрос: их можно спокойно делить. Отдельный паттерн нужен, когда настройка объекта дороже, чем копирование.
+var first = new Plan("смена", new List<string> { "обход" });
+var second = first with { Name = "ночь" };
+second.Steps.Add("связь");
+Console.WriteLine($"{first.Name} {first.Steps.Count}");
 
-```quiz dp-q-122
-Когда поверхностной копии достаточно?
-- [x] Когда поля неизменяемые
-- [ ] Когда список меняют в копии
-- [ ] Всегда
-> Делить можно то, что не меняется.
+record Plan(string Name, List<string> Steps);
+= смена 2
+> `with` тоже делает поверхностную копию. Имя заменили, а список остался общим.
 ```
+
+## Глубокая копия
+
+Глубокая копия создаёт заново и вложенные изменяемые объекты:
+
+```csharp run
+using System.Collections.Generic;
+
+var template = new Document { Title = "Шаблон", Sections = { "итоги" } };
+var copy = template.Clone();
+copy.Sections.Add("графики");
+Console.WriteLine(string.Join(", ", template.Sections));
+Console.WriteLine(string.Join(", ", copy.Sections));
+
+class Document
+{
+    public string Title { get; set; } = "";
+    public List<string> Sections { get; set; } = new();
+
+    public Document Clone() => new()
+    {
+        Title = Title,
+        Sections = new List<string>(Sections)
+    };
+}
+```
+
+```text output
+итоги
+итоги, графики
+```
+
+Строки копировать не пришлось: они неизменяемы, делить их безопасно.
+
+```quiz dp-q-124
+В списке лежат изменяемые объекты `Section`. Достаточно ли `new List<Section>(Sections)`?
+- [x] Нет: список новый, но объекты внутри общие
+- [ ] Да: новый список копирует всё содержимое
+- [ ] Да, если класс `Section` закрытый
+> Копировать нужно каждый изменяемый уровень: `Sections.Select(s => s.Clone()).ToList()`.
+```
+
+Готовый интерфейс `ICloneable` в новом коде не советуют использовать: он не говорит, глубокая копия или поверхностная, и возвращает `object`. Лучше свой метод с понятным именем, например `DeepClone`.
+
+Если все части неизменяемы, глубокая копия вообще не нужна: `with` хватает.
 
 ## Что запомнить
 
-- Поверхностная копия делит вложенные объекты.
-- Глубокую пишут сами.
-- Неизменяемое можно не копировать.
+- Присваивание копирует ссылку, а не объект.
+- `MemberwiseClone` и `with` делают поверхностную копию.
+- Изменяемые вложенные части копируют отдельно.

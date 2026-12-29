@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-025",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Один экземпляр на всех",
-  "statement": "Сделай `Settings.Instance` через `Lazy<T>` так, чтобы конструктор вызывался один раз.",
-  "starterCode": "int calls = 3;\nfor (int i = 0; i < calls; i++)\n    Settings.Instance.Reads++;\nConsole.WriteLine($\"{Settings.Instance.Reads} {Settings.Created}\");\n\nclass Settings\n{\n    public static Settings Instance => new Settings();\n    public static int Created { get; private set; }\n\n    public int Reads;\n\n    private Settings() => Created++;\n}\n",
+  "title": "Ленивый и единственный",
+  "purpose": "`Lazy<T>` создаёт объект один раз и только когда он понадобился.",
+  "statement": "`Config` создаётся при каждом обращении. Сделай его Singleton через `Lazy<Config>`: конструктор закрыт, создание — при первом обращении к `Instance`.",
+  "starterCode": "int uses = 3;\nConsole.WriteLine(\"старт\");\nfor (int i = 0; i < uses; i++)\n    Console.WriteLine($\"яркость {Config.Instance.Brightness}\");\n\nsealed class Config\n{\n    public static Config Instance => new Config();\n\n    public Config() => Console.WriteLine(\"читаю настройки\");\n    public int Brightness => 80;\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "3 1\n"
+      "expectedStdout": "старт\nчитаю настройки\nяркость 80\nяркость 80\nяркость 80\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "int calls = 3;",
-          "to": "int calls = 5;"
+          "from": "int uses = 3;",
+          "to": "int uses = 1;"
         }
       ],
-      "expectedStdout": "5 1\n"
+      "expectedStdout": "старт\nчитаю настройки\nяркость 80\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "int uses = 3;",
+          "to": "int uses = 0;"
+        }
+      ],
+      "expectedStdout": "старт\n"
     }
   ],
   "hints": [
-    "Где хранить единственный объект?",
-    "В статическом поле Lazy.",
-    "public static Settings Instance => lazy.Value;"
+    "Сколько раз должна появиться строка «читаю настройки»?",
+    "Поле `private static readonly Lazy<Config>` получает функцию создания.",
+    "private static readonly Lazy<Config> instance = new(() => new Config());"
   ],
-  "solution": "int calls = 3;\nfor (int i = 0; i < calls; i++)\n    Settings.Instance.Reads++;\nConsole.WriteLine($\"{Settings.Instance.Reads} {Settings.Created}\");\n\nclass Settings\n{\n    private static readonly Lazy<Settings> lazy = new(() => new Settings());\n    public static Settings Instance => lazy.Value;\n    public static int Created { get; private set; }\n\n    public int Reads;\n\n    private Settings() => Created++;\n}\n",
-  "explanation": "Конструктор выполнен один раз.",
-  "difficulty": "medium",
-  "purpose": "Заменить глобальный доступ внедрением зависимости."
+  "solution": "int uses = 3;\nConsole.WriteLine(\"старт\");\nfor (int i = 0; i < uses; i++)\n    Console.WriteLine($\"яркость {Config.Instance.Brightness}\");\n\nsealed class Config\n{\n    private static readonly Lazy<Config> instance = new(() => new Config());\n    public static Config Instance => instance.Value;\n\n    private Config() => Console.WriteLine(\"читаю настройки\");\n    public int Brightness => 80;\n}\n",
+  "explanation": "Строка «старт» напечатана раньше чтения настроек: объект не создавался, пока его не попросили.",
+  "difficulty": "medium"
 }

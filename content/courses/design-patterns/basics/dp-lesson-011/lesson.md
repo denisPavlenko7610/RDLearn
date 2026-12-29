@@ -1,87 +1,129 @@
-# Builder
+# Builder: собрать по шагам
 
-Ты научишься собирать объект с необязательными частями и проверять его целиком.
+Конструктор с шестью параметрами работает, пока никто не перепутает порядок. А компилятор одинаковые типы не различает.
 
 ## Архив Горизонта
 
-Запрос к датчику создавали конструктором из шести параметров, и три из них путали местами.
+Запрос к датчику ушёл с таймаутом 3 секунды и 5000 повторами. Числа просто поменяли местами.
 
 ## Длинный конструктор
 
-```csharp
-var request = new Request("status", "GET", null, 30, true, false);
-// что значат 30, true и false?
+```csharp run
+var request = new Request("sensor/7", 3, 5000, true);
+Console.WriteLine(request);
+
+record Request(string Address, int TimeoutMs, int Retries, bool Compress);
 ```
 
-## Шаги с именами
+```text output
+Request { Address = sensor/7, TimeoutMs = 3, Retries = 5000, Compress = True }
+```
+
+Проверить глазами вызов `(…, 3, 5000, true)` нельзя: нужно открыть конструктор. Для простых объектов в C# хватает именованных аргументов или инициализатора:
 
 ```csharp run
-var request = new RequestBuilder("status")
-    .Timeout(5)
-    .Header("lang", "ru")
+var request = new Request { Address = "sensor/7", TimeoutMs = 5000 };
+Console.WriteLine(request);
+
+record Request
+{
+    public required string Address { get; init; }
+    public int TimeoutMs { get; init; } = 1000;
+    public int Retries { get; init; }
+}
+```
+
+```text output
+Request { Address = sensor/7, TimeoutMs = 5000, Retries = 0 }
+```
+
+Слово `required` обязывает указать адрес, `init` запрещает менять его потом. Часто этого достаточно, и паттерн не нужен.
+
+## Когда нужен Builder
+
+Builder отделяет сборку от готового объекта. Он полезен, если части добавляют постепенно, их порядок важен или проверить нужно сочетание частей.
+
+```csharp run
+using System.Collections.Generic;
+
+var request = new RequestBuilder("sensor/7")
+    .WithRetries(3)
+    .WithHeader("role", "keeper")
+    .WithHeader("shift", "night")
     .Build();
 Console.WriteLine(request);
 
-record Request(string Path, int Seconds, string Headers);
-
-class RequestBuilder(string path)
+class RequestBuilder(string address)
 {
-    private int seconds = 30;
-    private string headers = "";
+    private readonly List<string> headers = new();
+    private int retries;
 
-    public RequestBuilder Timeout(int value)
+    public RequestBuilder WithRetries(int count)
     {
-        seconds = value;
+        retries = count;
         return this;
     }
 
-    public RequestBuilder Header(string name, string value)
+    public RequestBuilder WithHeader(string name, string value)
     {
-        headers += $"{name}={value};";
+        headers.Add($"{name}={value}");
         return this;
     }
 
-    public Request Build()
+    public string Build()
     {
-        if (string.IsNullOrWhiteSpace(path))
-            throw new InvalidOperationException("Нужен путь");
-        return new Request(path, seconds, headers);
+        if (string.IsNullOrWhiteSpace(address))
+            throw new InvalidOperationException("нужен адрес");
+        return $"{address} повторы:{retries} [{string.Join(", ", headers)}]";
     }
 }
 ```
 
 ```text output
-Request { Path = status, Seconds = 5, Headers = lang=ru; }
+sensor/7 повторы:3 [role=keeper, shift=night]
 ```
 
-Значения по умолчанию в одном месте, а проверка выполняется в `Build`: неполный запрос не появляется.
-
-```quiz dp-q-111
-Где проверяют, что обязательные части заданы?
-- [x] В методе Build
-- [ ] В каждом вызывающем коде
-- [ ] Нигде, это не нужно
-> Тогда неверный объект не создаётся.
-```
+`return this` возвращает того же строителя, поэтому вызовы пишут цепочкой. `Build` — единственное место, где появляется готовый объект, и там же проверяют его целиком.
 
 ```text
-RequestBuilder → Timeout, Header → Build() → Request
+код ──► RequestBuilder ──Build()──► Request
+        изменяемый                 готовый
 ```
 
-## Компромисс
+```bug
+Из двух запросов второй получил заголовки первого. Где причина?
+---
+class RequestBuilder
+{
+    private readonly List<string> headers = new();
+    public RequestBuilder With(string h) { headers.Add(h); return this; }
+    public Request Build() => new Request(headers); <-
+}
+> Готовый объект получил тот же список, что и строитель. Следующий вызов `With` изменит уже созданный запрос. `Build` должен отдать копию: `headers.ToList()`.
+```
 
-Для двух параметров хватит конструктора с именованными аргументами или `required`-свойств. Строитель окупается, когда частей много и есть правила между ними.
+## Знакомые строители
 
-```quiz dp-q-112
-Когда строитель лишний?
-- [x] Когда у объекта пара обязательных полей
-- [ ] Когда много необязательных частей
-- [ ] Когда есть проверки между частями
-> Инициализатор проще.
+`StringBuilder` — тоже строитель: накапливает части, а `ToString` выдаёт неизменяемую строку. По той же схеме устроена сборка веб-приложения в ASP.NET Core: сначала настройки, потом `builder.Build()`.
+
+```quiz dp-q-113
+Где проверять, что у запроса с повторами задан таймаут?
+- [x] В `Build`: только там известны все части
+- [ ] В `WithRetries`: таймаут должны указать раньше
+- [ ] После создания, в коде, который отправляет запрос
+> Методы `With…` вызывают в любом порядке, поэтому сочетание частей проверяют в конце. А после `Build` неверного объекта уже не должно существовать.
+```
+
+```quiz dp-q-114
+У объекта два обязательных поля и ни одной зависимости между ними. Что выбрать?
+- [x] Конструктор или `required`-свойства
+- [ ] Builder с двумя методами
+- [ ] Builder и отдельный класс-директор
+> Директор — объект из каталога паттернов, который знает готовые рецепты сборки. Для двух полей и строитель лишний.
 ```
 
 ## Что запомнить
 
-- Каждый шаг имеет имя.
-- Проверка в `Build`.
-- Не нужен для простых объектов.
+- `Build` проверяет объект целиком и отдаёт его готовым.
+- Готовый объект не делит список со строителем.
+- В C# часто хватает `required`, `init` и именованных аргументов.

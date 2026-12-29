@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "alg-ex-002",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Ошибка границы",
-  "statement": "Цикл пропускает один элемент. Исправь границу.",
-  "starterCode": "int[] data = { 3, 5, 8 };\nint sum = 0;\nfor (int i = 1; i < data.Length; i++)\n    sum += data[i];\nConsole.WriteLine(sum);\n",
+  "title": "Пропавшая пара",
+  "purpose": "Ошибку границы находят трассировкой, а не перебором знаков в условии.",
+  "statement": "Программа ищет самый большой скачок между соседними показаниями. Для этих данных она печатает 3, хотя между 5 и 14 скачок 9. Найди причину и исправь.",
+  "starterCode": "int[] data = { 4, 6, 3, 5, 14 };\nint biggest = 0;\nfor (int i = 0; i < data.Length - 2; i++)\n{\n    int jump = Math.Abs(data[i + 1] - data[i]);\n    if (jump > biggest) biggest = jump;\n}\nConsole.WriteLine(biggest);\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "16\n"
+      "expectedStdout": "9\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "int[] data = { 3, 5, 8 };",
-          "to": "int[] data = { 2, 2, 2, 9 };"
+          "from": "{ 4, 6, 3, 5, 14 }",
+          "to": "{ 1, 100 }"
         }
       ],
-      "expectedStdout": "15\n"
+      "expectedStdout": "99\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ 4, 6, 3, 5, 14 }",
+          "to": "{ 9, 2, 2, 3 }"
+        }
+      ],
+      "expectedStdout": "7\n"
     }
   ],
   "hints": [
-    "С какого индекса начинать?",
-    "С нуля.",
-    "for (int i = 0; i < data.Length; i++)"
+    "Выпиши пары, которые сравнивает цикл. Какой не хватает?",
+    "Последняя пара — элементы с индексами `Length - 2` и `Length - 1`.",
+    "i + 1 должно доходить до последнего индекса: i < data.Length - 1."
   ],
-  "solution": "int[] data = { 3, 5, 8 };\nint sum = 0;\nfor (int i = 0; i < data.Length; i++)\n    sum += data[i];\nConsole.WriteLine(sum);\n",
-  "explanation": "Учтены все элементы.",
-  "difficulty": "easy",
-  "purpose": "Выполнить алгоритм по шагам и найти ошибку границы."
+  "solution": "int[] data = { 4, 6, 3, 5, 14 };\nint biggest = 0;\nfor (int i = 0; i < data.Length - 1; i++)\n{\n    int jump = Math.Abs(data[i + 1] - data[i]);\n    if (jump > biggest) biggest = jump;\n}\nConsole.WriteLine(biggest);\n",
+  "explanation": "Когда тело цикла читает `data[i + 1]`, граница сдвигается ровно на единицу: на две — теряется последняя пара, без сдвига — выход за массив.",
+  "difficulty": "medium"
 }

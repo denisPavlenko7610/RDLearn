@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-032",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Размер вложенного заказа",
-  "statement": "Набор товаров стоит столько, сколько все вложенные позиции.",
-  "starterCode": "using System.Collections.Generic;\n\nint price = 40;\nvar box = new Bundle(new List<ICost>\n{\n    new Item(10),\n    new Bundle(new List<ICost> { new Item(price), new Bundle(new List<ICost>()) })\n});\nConsole.WriteLine(box.Total());\n\ninterface ICost\n{\n    int Total();\n}\n\nrecord Item(int Price) : ICost\n{\n    public int Total() => Price;\n}\n\nrecord Bundle(List<ICost> Parts) : ICost\n{\n    public int Total()\n    {\n        int sum = 0;\n        foreach (var part in Parts)\n            if (part is Item item)\n                sum += item.Price;\n        return sum;\n    }\n}\n",
+  "title": "Меню с отступами",
+  "purpose": "Обход дерева передаёт детям состояние — здесь глубину.",
+  "statement": "Выведи меню деревом: каждый уровень вложенности добавляет два пробела. Закрытый раздел (`open: false`) печатает имя с ` …`, а своих детей не показывает.",
+  "starterCode": "IMenuItem menu = new Section(\"Станция\", true,\n    new Command(\"Обзор\"),\n    new Section(\"Связь\", true,\n        new Command(\"Радио\"),\n        new Section(\"Архив\", open: false, new Command(\"Старые записи\"))),\n    new Command(\"Выход\"));\nmenu.Print(0);\n\ninterface IMenuItem\n{\n    void Print(int depth);\n}\n\nclass Command(string name) : IMenuItem\n{\n    public void Print(int depth) => Console.WriteLine(name);\n}\n\nclass Section(string name, bool open, params IMenuItem[] children) : IMenuItem\n{\n    public void Print(int depth)\n    {\n        Console.WriteLine(name);\n        foreach (var child in children)\n            child.Print(depth);\n    }\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "50\n"
+      "expectedStdout": "Станция\n  Обзор\n  Связь\n    Радио\n    Архив …\n  Выход\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "int price = 40;",
-          "to": "int price = 55;"
+          "from": "open: false",
+          "to": "open: true"
         }
       ],
-      "expectedStdout": "65\n"
+      "expectedStdout": "Станция\n  Обзор\n  Связь\n    Радио\n    Архив\n      Старые записи\n  Выход\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "new Section(\"Связь\", true,",
+          "to": "new Section(\"Связь\", false,"
+        }
+      ],
+      "expectedStdout": "Станция\n  Обзор\n  Связь …\n  Выход\n"
     }
   ],
   "hints": [
-    "Что вернёт пустой набор?",
-    "0, цикл не выполнится.",
-    "sum += part.Total();"
+    "Что должен узнать ребёнок от родителя?",
+    "`Print(int depth)` печатает `new string(' ', depth * 2)` и вызывает детей с `depth + 1`.",
+    "foreach (var child in children) child.Print(depth + 1);"
   ],
-  "solution": "using System.Collections.Generic;\n\nint price = 40;\nvar box = new Bundle(new List<ICost>\n{\n    new Item(10),\n    new Bundle(new List<ICost> { new Item(price), new Bundle(new List<ICost>()) })\n});\nConsole.WriteLine(box.Total());\n\ninterface ICost\n{\n    int Total();\n}\n\nrecord Item(int Price) : ICost\n{\n    public int Total() => Price;\n}\n\nrecord Bundle(List<ICost> Parts) : ICost\n{\n    public int Total()\n    {\n        int sum = 0;\n        foreach (var part in Parts)\n            sum += part.Total();\n        return sum;\n    }\n}\n",
-  "explanation": "Наборы вкладываются на любую глубину.",
-  "difficulty": "medium",
-  "purpose": "Посчитать значение по вложенному дереву."
+  "solution": "IMenuItem menu = new Section(\"Станция\", true,\n    new Command(\"Обзор\"),\n    new Section(\"Связь\", true,\n        new Command(\"Радио\"),\n        new Section(\"Архив\", open: false, new Command(\"Старые записи\"))),\n    new Command(\"Выход\"));\nmenu.Print(0);\n\ninterface IMenuItem\n{\n    void Print(int depth);\n}\n\nclass Command(string name) : IMenuItem\n{\n    public void Print(int depth) => Console.WriteLine(new string(' ', depth * 2) + name);\n}\n\nclass Section(string name, bool open, params IMenuItem[] children) : IMenuItem\n{\n    public void Print(int depth)\n    {\n        string indent = new string(' ', depth * 2);\n        if (!open)\n        {\n            Console.WriteLine($\"{indent}{name} …\");\n            return;\n        }\n        Console.WriteLine(indent + name);\n        foreach (var child in children)\n            child.Print(depth + 1);\n    }\n}\n",
+  "explanation": "Раздел решает, показывать ли детей, а как они печатаются, его не касается.",
+  "difficulty": "hard"
 }

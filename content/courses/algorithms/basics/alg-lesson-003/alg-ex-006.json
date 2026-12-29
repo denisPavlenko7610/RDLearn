@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "alg-ex-006",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "n против log n",
-  "statement": "Выведи рядом n и число его делений пополам для 16, затем для заданного n.",
-  "starterCode": "int big = 1024;\nforeach (var n in new[] { 16, big })\n{\n    Console.WriteLine($\"{n} {n / 2}\");\n}\n",
+  "title": "Степень без повторов",
+  "purpose": "Один сохранённый результат превращает линейный рост в логарифмический.",
+  "statement": "Метод `Power` считает одну и ту же половину дважды. Сохрани её в переменной, чтобы вызовов стало как можно меньше. Результат не должен измениться.",
+  "starterCode": "int calls = 0;\nConsole.WriteLine(Power(3, 13));\nConsole.WriteLine($\"вызовов: {calls}\");\n\nlong Power(long x, int n)\n{\n    calls++;\n    if (n == 0) return 1;\n    long result = Power(x, n / 2) * Power(x, n / 2);\n    return n % 2 == 0 ? result : result * x;\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "16 4\n1024 10\n"
+      "expectedStdout": "1594323\nвызовов: 5\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "int big = 1024;",
-          "to": "int big = 4096;"
+          "from": "Power(3, 13)",
+          "to": "Power(2, 62)"
         }
       ],
-      "expectedStdout": "16 4\n4096 12\n"
+      "expectedStdout": "4611686018427387904\nвызовов: 7\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "Power(3, 13)",
+          "to": "Power(5, 0)"
+        }
+      ],
+      "expectedStdout": "1\nвызовов: 1\n"
     }
   ],
   "hints": [
-    "Что вывести для каждого?",
-    "Само n и число делений.",
-    "Внутри цикла по массиву посчитай log."
+    "Что вычисляется в строке `return` два раза?",
+    "Посчитай половину один раз до `return`.",
+    "long half = Power(x, n / 2);"
   ],
-  "solution": "int big = 1024;\nforeach (var n in new[] { 16, big })\n{\n    int log = 0;\n    for (int s = n; s > 1; s /= 2)\n        log++;\n    Console.WriteLine($\"{n} {log}\");\n}\n",
-  "explanation": "n растёт в разы, log n — на единицы.",
-  "difficulty": "medium",
-  "purpose": "Посчитать число делений пополам."
+  "solution": "int calls = 0;\nConsole.WriteLine(Power(3, 13));\nConsole.WriteLine($\"вызовов: {calls}\");\n\nlong Power(long x, int n)\n{\n    calls++;\n    if (n == 0) return 1;\n    long half = Power(x, n / 2);\n    return n % 2 == 0 ? half * half : half * half * x;\n}\n",
+  "explanation": "Показатель делится пополам, и на каждом уровне остаётся один вызов.",
+  "difficulty": "medium"
 }

@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-031",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Дерево каталога",
-  "statement": "Посчитай размер папки: сумма размеров всех детей.",
-  "starterCode": "using System.Collections.Generic;\n\nint size = 5;\nvar root = new Folder(new List<INode> { new Leaf(3), new Folder(new List<INode> { new Leaf(size) }) });\nConsole.WriteLine(root.Size());\n\ninterface INode\n{\n    int Size();\n}\n\nrecord Leaf(int Bytes) : INode\n{\n    public int Size() => Bytes;\n}\n\nrecord Folder(List<INode> Children) : INode\n{\n    public int Size() => Children.Count;\n}\n",
+  "title": "Размер вложенных папок",
+  "purpose": "Рекурсивный ответ узла работает на любой глубине.",
+  "statement": "`Folder.Size` учитывает только файлы первого уровня. Сделай так, чтобы считались и вложенные папки, без проверок типа.",
+  "starterCode": "using System.Collections.Generic;\n\nvar archive = new Folder\n{\n    Items =\n    {\n        new File(100),\n        new Folder { Items = { new File(20), new Folder { Items = { new File(5) } } } }\n    }\n};\nConsole.WriteLine($\"всего {archive.Size}\");\nConsole.WriteLine($\"пустая {new Folder().Size}\");\n\ninterface INode\n{\n    int Size { get; }\n}\n\nrecord File(int Size) : INode;\n\nclass Folder : INode\n{\n    public List<INode> Items { get; } = new();\n\n    public int Size\n    {\n        get\n        {\n            int total = 0;\n            foreach (var item in Items)\n                if (item is File file) total += file.Size;\n            return total;\n        }\n    }\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "8\n"
+      "expectedStdout": "всего 125\nпустая 0\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "int size = 5;",
-          "to": "int size = 11;"
+          "from": "new File(5)",
+          "to": "new File(500)"
         }
       ],
-      "expectedStdout": "14\n"
+      "expectedStdout": "всего 620\nпустая 0\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "new Folder { Items = { new File(5) } }",
+          "to": "new Folder()"
+        }
+      ],
+      "expectedStdout": "всего 120\nпустая 0\n"
     }
   ],
   "hints": [
-    "Что делает папка?",
-    "Складывает размеры детей.",
-    "total += child.Size();"
+    "Что папка может спросить у любого элемента?",
+    "Сложи `Size` всех элементов: у вложенной папки это свойство работает так же.",
+    "foreach (var item in Items) total += item.Size;"
   ],
-  "solution": "using System.Collections.Generic;\n\nint size = 5;\nvar root = new Folder(new List<INode> { new Leaf(3), new Folder(new List<INode> { new Leaf(size) }) });\nConsole.WriteLine(root.Size());\n\ninterface INode\n{\n    int Size();\n}\n\nrecord Leaf(int Bytes) : INode\n{\n    public int Size() => Bytes;\n}\n\nrecord Folder(List<INode> Children) : INode\n{\n    public int Size()\n    {\n        int total = 0;\n        foreach (var child in Children)\n            total += child.Size();\n        return total;\n    }\n}\n",
-  "explanation": "Код один для всех уровней.",
-  "difficulty": "medium",
-  "purpose": "Посчитать значение по вложенному дереву."
+  "solution": "using System.Collections.Generic;\n\nvar archive = new Folder\n{\n    Items =\n    {\n        new File(100),\n        new Folder { Items = { new File(20), new Folder { Items = { new File(5) } } } }\n    }\n};\nConsole.WriteLine($\"всего {archive.Size}\");\nConsole.WriteLine($\"пустая {new Folder().Size}\");\n\ninterface INode\n{\n    int Size { get; }\n}\n\nrecord File(int Size) : INode;\n\nclass Folder : INode\n{\n    public List<INode> Items { get; } = new();\n\n    public int Size\n    {\n        get\n        {\n            int total = 0;\n            foreach (var item in Items)\n                total += item.Size;\n            return total;\n        }\n    }\n}\n",
+  "explanation": "Проверка типа исчезла: элемент сам знает, как посчитать свой размер.",
+  "difficulty": "medium"
 }

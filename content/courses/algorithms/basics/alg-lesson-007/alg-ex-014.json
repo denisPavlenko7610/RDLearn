@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "alg-ex-014",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Сумма отрезка",
-  "statement": "Ответь на запрос суммы от `l` до `r` включительно.",
-  "starterCode": "int[] usage = { 3, 1, 4, 1, 5 };\nint[] prefix = new int[usage.Length + 1];\nfor (int i = 0; i < usage.Length; i++)\n    prefix[i + 1] = prefix[i] + usage[i];\nint l = 1, r = 3;\nConsole.WriteLine(prefix[r] - prefix[l]);\n",
+  "title": "Отрезок с нужной суммой",
+  "purpose": "Разность двух префиксов превращает поиск отрезка в поиск числа в словаре.",
+  "statement": "Посчитай, сколько непрерывных отрезков имеют сумму ровно `target`. Числа бывают отрицательными. Перебор всех отрезков даёт верный ответ, но за `O(n²)`; сделай один проход со словарём.",
+  "starterCode": "using System.Collections.Generic;\n\nint[] data = { 3, 4, -7, 7 };\nint target = 7;\nint count = 0;\nint checks = 0;\nfor (int left = 0; left < data.Length; left++)\n{\n    int sum = 0;\n    for (int right = left; right < data.Length; right++)\n    {\n        checks++;\n        sum += data[right];\n        if (sum == target) count++;\n    }\n}\nConsole.WriteLine($\"отрезков {count}, шагов {checks}\");\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "6\n"
+      "expectedStdout": "отрезков 3, шагов 4\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "int l = 1, r = 3;",
-          "to": "int l = 0, r = 4;"
+          "from": "{ 3, 4, -7, 7 }",
+          "to": "{ 7, 0, 0 }"
         }
       ],
-      "expectedStdout": "14\n"
+      "expectedStdout": "отрезков 3, шагов 3\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ 3, 4, -7, 7 }",
+          "to": "{ 1, 2 }"
+        }
+      ],
+      "expectedStdout": "отрезков 0, шагов 2\n"
     }
   ],
   "hints": [
-    "Какие два префикса нужны?",
-    "Конец отрезка и его начало.",
-    "prefix[r + 1] - prefix[l]"
+    "Если сумма отрезка равна `target`, чему равен более ранний префикс?",
+    "Нужный ранний префикс — `sum - target`. Считай, сколько раз каждый префикс встречался; пустой встречался один раз.",
+    "if (seen.TryGetValue(sum - target, out int times)) count += times; затем увеличь seen[sum]."
   ],
-  "solution": "int[] usage = { 3, 1, 4, 1, 5 };\nint[] prefix = new int[usage.Length + 1];\nfor (int i = 0; i < usage.Length; i++)\n    prefix[i + 1] = prefix[i] + usage[i];\nint l = 1, r = 3;\nConsole.WriteLine(prefix[r + 1] - prefix[l]);\n",
-  "explanation": "Ответ получается одним вычитанием.",
-  "difficulty": "medium",
-  "purpose": "Ответить на запросы суммы отрезка."
+  "solution": "using System.Collections.Generic;\n\nint[] data = { 3, 4, -7, 7 };\nint target = 7;\nint count = 0;\nint checks = 0;\nvar seen = new Dictionary<int, int> { [0] = 1 };\nint sum = 0;\nforeach (int value in data)\n{\n    checks++;\n    sum += value;\n    if (seen.TryGetValue(sum - target, out int times)) count += times;\n    seen[sum] = seen.GetValueOrDefault(sum) + 1;\n}\nConsole.WriteLine($\"отрезков {count}, шагов {checks}\");\n",
+  "explanation": "Отрезок — это пара префиксов с разностью `target`. Словарь помнит, сколько подходящих начал уже встретилось, и дополнительная память — `O(n)`.",
+  "difficulty": "hard"
 }

@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-002",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Тестовый адаптер",
-  "statement": "Передай вывод через интерфейс, чтобы в проверке собирать строки в список.",
-  "starterCode": "using System.Collections.Generic;\n\nint total = 110;\nvar lines = new List<string>();\nvar receipt = new Receipt(new ListOutput(lines));\nreceipt.Print(total);\nConsole.WriteLine($\"{lines.Count}\");\n\ninterface IOutput\n{\n    void Write(string text);\n}\n\nclass ListOutput(List<string> lines) : IOutput\n{\n    public void Write(string text) => lines.Add(text);\n}\n\nclass Receipt(IOutput output)\n{\n    public void Print(int sum) => Console.WriteLine($\"К оплате: {sum}\");\n}\n",
+  "title": "Чек, который можно проверить",
+  "purpose": "Вывод через интерфейс позволяет увидеть результат без консоли.",
+  "statement": "`Receipt` пишет прямо в консоль, и проверить чек нельзя. Передай ему `IOutput` через конструктор, чтобы строки попали в `ListOutput`.",
+  "starterCode": "using System.Collections.Generic;\n\nvar output = new ListOutput();\nvar receipt = new Receipt();\nreceipt.Print(new[] { (\"масло\", 40), (\"фильтр\", 15) });\nConsole.WriteLine($\"строк: {output.Lines.Count}\");\nConsole.WriteLine(string.Join(\" | \", output.Lines));\n\ninterface IOutput\n{\n    void Write(string text);\n}\n\nclass ListOutput : IOutput\n{\n    public List<string> Lines { get; } = new();\n    public void Write(string text) => Lines.Add(text);\n}\n\nclass Receipt\n{\n    public void Print((string name, int price)[] items)\n    {\n        int total = 0;\n        foreach (var (name, price) in items)\n        {\n            Console.WriteLine($\"{name}: {price}\");\n            total += price;\n        }\n        Console.WriteLine($\"итого: {total}\");\n    }\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "1 К оплате: 110\n"
+      "expectedStdout": "строк: 3\nмасло: 40 | фильтр: 15 | итого: 55\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "int total = 110;",
-          "to": "int total = 95;"
+          "from": "(\"масло\", 40)",
+          "to": "(\"вода\", 5)"
         }
       ],
-      "expectedStdout": "1 К оплате: 95\n"
+      "expectedStdout": "строк: 3\nвода: 5 | фильтр: 15 | итого: 20\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "(\"масло\", 40)",
+          "to": "(\"свет\", 0)"
+        }
+      ],
+      "expectedStdout": "строк: 3\nсвет: 0 | фильтр: 15 | итого: 15\n"
     }
   ],
   "hints": [
-    "Что должен получать `Receipt`?",
-    "Интерфейс вывода.",
-    "output.Write вместо Console.WriteLine."
+    "Кто должен решать, куда уйдут строки: чек или тот, кто его создаёт?",
+    "Объяви `class Receipt(IOutput output)` и передай `new Receipt(output)`.",
+    "output.Write($\"{name}: {price}\");"
   ],
-  "solution": "using System.Collections.Generic;\n\nint total = 110;\nvar lines = new List<string>();\nvar receipt = new Receipt(new ListOutput(lines));\nreceipt.Print(total);\nConsole.WriteLine($\"{lines.Count} {lines[0]}\");\n\ninterface IOutput\n{\n    void Write(string text);\n}\n\nclass ListOutput(List<string> lines) : IOutput\n{\n    public void Write(string text) => lines.Add(text);\n}\n\nclass Receipt(IOutput output)\n{\n    public void Print(int sum) => output.Write($\"К оплате: {sum}\");\n}\n",
-  "explanation": "Тестовый адаптер видит, что напечатал бы чек.",
-  "difficulty": "medium",
-  "purpose": "Отделить расчёт от вывода."
+  "solution": "using System.Collections.Generic;\n\nvar output = new ListOutput();\nvar receipt = new Receipt(output);\nreceipt.Print(new[] { (\"масло\", 40), (\"фильтр\", 15) });\nConsole.WriteLine($\"строк: {output.Lines.Count}\");\nConsole.WriteLine(string.Join(\" | \", output.Lines));\n\ninterface IOutput\n{\n    void Write(string text);\n}\n\nclass ListOutput : IOutput\n{\n    public List<string> Lines { get; } = new();\n    public void Write(string text) => Lines.Add(text);\n}\n\nclass Receipt(IOutput output)\n{\n    public void Print((string name, int price)[] items)\n    {\n        int total = 0;\n        foreach (var (name, price) in items)\n        {\n            output.Write($\"{name}: {price}\");\n            total += price;\n        }\n        output.Write($\"итого: {total}\");\n    }\n}\n",
+  "explanation": "Чек больше не знает о консоли. В проверке строки собирает список, в программе их напечатает другая реализация.",
+  "difficulty": "medium"
 }

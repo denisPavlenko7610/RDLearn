@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-015",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Баланс под защитой",
-  "statement": "Запрети списание больше остатка: метод должен бросить `InvalidOperationException`.",
-  "starterCode": "int amount = 80;\nvar account = new Account(50);\ntry\n{\n    account.Withdraw(amount);\n    Console.WriteLine($\"списано, остаток {account.Balance}\");\n}\ncatch (InvalidOperationException)\n{\n    Console.WriteLine($\"отказ, остаток {account.Balance}\");\n}\n\nclass Account(int start)\n{\n    public int Balance { get; private set; } = start;\n\n    public void Withdraw(int value) => Balance -= value;\n}\n",
+  "title": "Защитить баланс",
+  "purpose": "Закрытое состояние и проверка в методе не дают объекту сломаться.",
+  "statement": "Сделай `set` у `Balance` закрытым и напиши `TryWithdraw`: он списывает сумму и возвращает `true`. Если сумма не положительная или больше баланса, он возвращает `false` и ничего не меняет.",
+  "starterCode": "var account = new Account(100);\nforeach (int amount in new[] { 30, 500, -50 })\n    Console.WriteLine($\"{amount}: {account.TryWithdraw(amount)}, баланс {account.Balance}\");\n\nclass Account(int balance)\n{\n    public int Balance { get; set; } = balance;\n\n    public bool TryWithdraw(int amount)\n    {\n        Balance -= amount;\n        return Balance >= 0;\n    }\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "отказ, остаток 50\n"
+      "expectedStdout": "30: True, баланс 70\n500: False, баланс 70\n-50: False, баланс 70\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "int amount = 80;",
-          "to": "int amount = 30;"
+          "from": "{ 30, 500, -50 }",
+          "to": "{ 100, 1 }"
         }
       ],
-      "expectedStdout": "списано, остаток 20\n"
+      "expectedStdout": "100: True, баланс 0\n1: False, баланс 0\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ 30, 500, -50 }",
+          "to": "{ 0 }"
+        }
+      ],
+      "expectedStdout": "0: False, баланс 100\n"
     }
   ],
   "hints": [
-    "Что проверить до изменения?",
-    "Хватает ли средств.",
-    "if (value > Balance) throw new InvalidOperationException();"
+    "Какие суммы нельзя списывать? Их два вида.",
+    "Сначала проверка и `return false`, потом вычитание.",
+    "if (amount <= 0 || amount > Balance) return false;"
   ],
-  "solution": "int amount = 80;\nvar account = new Account(50);\ntry\n{\n    account.Withdraw(amount);\n    Console.WriteLine($\"списано, остаток {account.Balance}\");\n}\ncatch (InvalidOperationException)\n{\n    Console.WriteLine($\"отказ, остаток {account.Balance}\");\n}\n\nclass Account(int start)\n{\n    public int Balance { get; private set; } = start;\n\n    public void Withdraw(int value)\n    {\n        if (value > Balance)\n            throw new InvalidOperationException();\n        Balance -= value;\n    }\n}\n",
-  "explanation": "Баланс не уходит в минус.",
-  "difficulty": "medium",
-  "purpose": "Защитить инвариант объекта проверками."
+  "solution": "var account = new Account(100);\nforeach (int amount in new[] { 30, 500, -50 })\n    Console.WriteLine($\"{amount}: {account.TryWithdraw(amount)}, баланс {account.Balance}\");\n\nclass Account(int balance)\n{\n    public int Balance { get; private set; } = balance;\n\n    public bool TryWithdraw(int amount)\n    {\n        if (amount <= 0 || amount > Balance)\n            return false;\n        Balance -= amount;\n        return true;\n    }\n}\n",
+  "explanation": "Отрицательная сумма опасна не меньше большой: «списание» −50 увеличило бы баланс.",
+  "difficulty": "medium"
 }

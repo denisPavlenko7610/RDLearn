@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-016",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Отмена перевода",
-  "statement": "Перевод не должен менять получателя, если у отправителя не хватает средств.",
-  "starterCode": "int amount = 70;\nvar from = new Wallet(50);\nvar to = new Wallet(10);\nbool done = Transfer(from, to, amount);\nConsole.WriteLine($\"{done} {from.Balance} {to.Balance}\");\n\nstatic bool Transfer(Wallet source, Wallet target, int sum)\n{\n    target.Add(sum);\n    return source.TryTake(sum);\n}\n\nclass Wallet(int start)\n{\n    public int Balance { get; private set; } = start;\n\n    public bool TryTake(int value)\n    {\n        if (value <= 0 || value > Balance)\n            return false;\n        Balance -= value;\n        return true;\n    }\n\n    public void Add(int value) => Balance += value;\n}\n",
+  "title": "Перевод целиком или никак",
+  "purpose": "Неудачная операция не должна оставлять половину изменений.",
+  "statement": "`Transfer` списывает деньги, а потом узнаёт, что получателю они не помещаются в лимит. Перестрой его: либо меняются оба счёта, либо ни один. Метод возвращает, удался ли перевод.",
+  "starterCode": "int amount = 60;\nvar from = new Account(100, 200);\nvar to = new Account(10, 50);\nConsole.WriteLine(Transfer(from, to, amount));\nConsole.WriteLine($\"{from.Balance} + {to.Balance} = {from.Balance + to.Balance}\");\n\nstatic bool Transfer(Account from, Account to, int amount)\n{\n    if (amount > from.Balance)\n        return false;\n    from.Balance -= amount;\n    if (to.Balance + amount > to.Limit)\n        return false;\n    to.Balance += amount;\n    return true;\n}\n\nclass Account(int balance, int limit)\n{\n    public int Balance { get; set; } = balance;\n    public int Limit => limit;\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "False 50 10\n"
+      "expectedStdout": "False\n100 + 10 = 110\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "int amount = 70;",
-          "to": "int amount = 20;"
+          "from": "int amount = 60;",
+          "to": "int amount = 40;"
         }
       ],
-      "expectedStdout": "True 30 30\n"
+      "expectedStdout": "True\n60 + 50 = 110\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "int amount = 60;",
+          "to": "int amount = 101;"
+        }
+      ],
+      "expectedStdout": "False\n100 + 10 = 110\n"
     }
   ],
   "hints": [
-    "В каком порядке действовать?",
-    "Сначала списать, при отказе не добавлять.",
-    "if (!source.TryTake(sum)) return false;"
+    "Какие проверки можно выполнить до первого изменения?",
+    "Проверь и остаток отправителя, и лимит получателя, и лишь потом меняй оба баланса.",
+    "if (amount <= 0 || amount > from.Balance || to.Balance + amount > to.Limit) return false;"
   ],
-  "solution": "int amount = 70;\nvar from = new Wallet(50);\nvar to = new Wallet(10);\nbool done = Transfer(from, to, amount);\nConsole.WriteLine($\"{done} {from.Balance} {to.Balance}\");\n\nstatic bool Transfer(Wallet source, Wallet target, int sum)\n{\n    if (!source.TryTake(sum))\n        return false;\n    target.Add(sum);\n    return true;\n}\n\nclass Wallet(int start)\n{\n    public int Balance { get; private set; } = start;\n\n    public bool TryTake(int value)\n    {\n        if (value <= 0 || value > Balance)\n            return false;\n        Balance -= value;\n        return true;\n    }\n\n    public void Add(int value) => Balance += value;\n}\n",
-  "explanation": "Оба кошелька согласованы после любой попытки.",
-  "difficulty": "medium",
-  "purpose": "Защитить инвариант объекта проверками."
+  "solution": "int amount = 60;\nvar from = new Account(100, 200);\nvar to = new Account(10, 50);\nConsole.WriteLine(Transfer(from, to, amount));\nConsole.WriteLine($\"{from.Balance} + {to.Balance} = {from.Balance + to.Balance}\");\n\nstatic bool Transfer(Account from, Account to, int amount)\n{\n    if (amount <= 0 || amount > from.Balance || to.Balance + amount > to.Limit)\n        return false;\n    from.Balance -= amount;\n    to.Balance += amount;\n    return true;\n}\n\nclass Account(int balance, int limit)\n{\n    public int Balance { get; set; } = balance;\n    public int Limit => limit;\n}\n",
+  "explanation": "Сумма балансов — тоже инвариант: перевод не создаёт и не уничтожает энергию. Последняя строка вывода его проверяет.",
+  "difficulty": "hard"
 }

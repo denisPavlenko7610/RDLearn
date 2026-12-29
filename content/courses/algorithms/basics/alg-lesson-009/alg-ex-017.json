@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "alg-ex-017",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Сумма диагонали",
-  "statement": "Посчитай сумму главной диагонали.",
-  "starterCode": "int[,] grid = { { 1, 2, 3 }, { 4, 5, 6 }, { 7, 8, 9 } };\nint sum = 0;\nfor (int i = 0; i < grid.GetLength(0); i++)\n    sum += grid[0, i];\nConsole.WriteLine(sum);\n",
+  "title": "Поворот против часовой",
+  "purpose": "Формулу поворота выводят по углу и проверяют на неквадратной таблице.",
+  "statement": "Поверни таблицу на 90° против часовой стрелки: правый столбец становится верхней строкой. Выведи результат построчно, числа через пробел.",
+  "starterCode": "int[,] map = { { 1, 2, 3 }, { 4, 5, 6 } };\nint rows = map.GetLength(0), cols = map.GetLength(1);\nint[,] turned = new int[cols, rows];\nfor (int r = 0; r < rows; r++)\n    for (int c = 0; c < cols; c++)\n        turned[c, r] = map[r, c];\n\nfor (int r = 0; r < cols; r++)\n{\n    int[] line = new int[rows];\n    for (int c = 0; c < rows; c++) line[c] = turned[r, c];\n    Console.WriteLine(string.Join(\" \", line));\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "15\n"
+      "expectedStdout": "3 6\n2 5\n1 4\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "{ 1, 2, 3 }, { 4, 5, 6 }, { 7, 8, 9 }",
-          "to": "{ 2, 0, 0 }, { 0, 2, 0 }, { 0, 0, 2 }"
+          "from": "{ { 1, 2, 3 }, { 4, 5, 6 } }",
+          "to": "{ { 7 }, { 8 }, { 9 } }"
         }
       ],
-      "expectedStdout": "6\n"
+      "expectedStdout": "7 8 9\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ { 1, 2, 3 }, { 4, 5, 6 } }",
+          "to": "{ { 1, 2 }, { 3, 4 } }"
+        }
+      ],
+      "expectedStdout": "2 4\n1 3\n"
     }
   ],
   "hints": [
-    "Какие элементы на диагонали?",
-    "С равными индексами.",
-    "sum += grid[i, i];"
+    "Где окажется правый верхний угол?",
+    "Столбец `c` становится строкой `cols - 1 - c`, а строка `r` — столбцом `r`.",
+    "turned[cols - 1 - c, r] = map[r, c];"
   ],
-  "solution": "int[,] grid = { { 1, 2, 3 }, { 4, 5, 6 }, { 7, 8, 9 } };\nint sum = 0;\nfor (int i = 0; i < grid.GetLength(0); i++)\n    sum += grid[i, i];\nConsole.WriteLine(sum);\n",
-  "explanation": "Достаточно одного цикла.",
-  "difficulty": "easy",
-  "purpose": "Повернуть квадратную матрицу."
+  "solution": "int[,] map = { { 1, 2, 3 }, { 4, 5, 6 } };\nint rows = map.GetLength(0), cols = map.GetLength(1);\nint[,] turned = new int[cols, rows];\nfor (int r = 0; r < rows; r++)\n    for (int c = 0; c < cols; c++)\n        turned[cols - 1 - c, r] = map[r, c];\n\nfor (int r = 0; r < cols; r++)\n{\n    int[] line = new int[rows];\n    for (int c = 0; c < rows; c++) line[c] = turned[r, c];\n    Console.WriteLine(string.Join(\" \", line));\n}\n",
+  "explanation": "Проверка на таблице 2 на 3 сразу ловит перепутанные размеры. На квадрате такая ошибка незаметна.",
+  "difficulty": "medium"
 }

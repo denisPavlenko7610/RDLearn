@@ -2,35 +2,55 @@
   "schemaVersion": 1,
   "id": "alg-ex-015",
   "locale": "ru",
-  "revision": 1,
+  "revision": 3,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Частоты букв",
-  "statement": "Выведи, сколько раз встречается буква `a`.",
-  "starterCode": "using System.Collections.Generic;\n\nstring word = \"banana\";\nvar counts = new Dictionary<char, int>();\nforeach (char c in word)\n    counts[c] = 1;\nConsole.WriteLine(counts.GetValueOrDefault('a'));\n",
+  "title": "Код из букв запаса",
+  "purpose": "Частоты отвечают, хватит ли одних символов, чтобы собрать другие.",
+  "statement": "На складе есть таблички с буквами `stock`. Выведи `да`, если из них можно собрать слово `word`, иначе `нет`. Каждую табличку можно взять один раз.",
+  "starterCode": "string stock = \"palmtree\";\nstring word = \"lampp\";\nint[] counts = new int[26];\nbool possible = true;\nforeach (char c in word)\n    if (!stock.Contains(c)) possible = false;\nConsole.WriteLine(possible ? \"да\" : \"нет\");\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "3\n"
+      "expectedStdout": "нет\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "string word = \"banana\";",
-          "to": "string word = \"abacaba\";"
+          "from": "word = \"lampp\"",
+          "to": "word = \"lamp\""
         }
       ],
-      "expectedStdout": "4\n"
+      "expectedStdout": "да\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "word = \"lampp\"",
+          "to": "word = \"\""
+        }
+      ],
+      "expectedStdout": "да\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "stock = \"palmtree\"",
+          "to": "stock = \"ppplamx\""
+        }
+      ],
+      "expectedStdout": "да\n"
     }
   ],
   "hints": [
-    "Что хранит словарь?",
-    "Букву и количество.",
-    "counts[c] = counts.GetValueOrDefault(c) + 1;"
+    "Чем задача отличается от проверки анаграмм?",
+    "Прибавь буквы склада, потом вычитай буквы слова. Лишние на складе не мешают.",
+    "if (--counts[c - 'a'] < 0) possible = false;"
   ],
-  "solution": "using System.Collections.Generic;\n\nstring word = \"banana\";\nvar counts = new Dictionary<char, int>();\nforeach (char c in word)\n    counts[c] = counts.GetValueOrDefault(c) + 1;\nConsole.WriteLine(counts.GetValueOrDefault('a'));\n",
-  "explanation": "Один проход по строке.",
-  "difficulty": "easy",
-  "purpose": "Сравнить строки по частотам символов."
+  "solution": "string stock = \"palmtree\";\nstring word = \"lampp\";\nint[] counts = new int[26];\nbool possible = true;\nforeach (char c in stock) counts[c - 'a']++;\nforeach (char c in word)\n    if (--counts[c - 'a'] < 0) possible = false;\nConsole.WriteLine(possible ? \"да\" : \"нет\");\n",
+  "explanation": "Проверка длины здесь не нужна: лишние буквы на складе допустимы. Недостача видна сразу, как только счётчик ушёл ниже нуля.",
+  "difficulty": "medium"
 }

@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-027",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Старый термометр",
-  "statement": "Переведи фаренгейты в цельсии в `Celsius`. 32 F должно дать 0.",
-  "starterCode": "string raw = \"212\";\nITemperature sensor = new Adapter(new OldSensor(raw));\nConsole.WriteLine((int)sensor.Celsius());\n\ninterface ITemperature\n{\n    double Celsius();\n}\n\nclass OldSensor(string value)\n{\n    public string ReadFahrenheit() => value;\n}\n\nclass Adapter(OldSensor old) : ITemperature\n{\n    public double Celsius() => int.Parse(old.ReadFahrenheit());\n}\n",
+  "title": "Датчик в фаренгейтах",
+  "purpose": "Адаптер прячет чужие единицы и формат за своим интерфейсом.",
+  "statement": "Напиши `OldSensorAdapter`: он реализует `IThermometer` и переводит строки вида `212F` в градусы Цельсия. Результат округли до одного знака.",
+  "starterCode": "foreach (string raw in new[] { \"32F\", \"95F\", \"212F\" })\n{\n    IThermometer sensor = new OldSensorAdapter(new OldSensor(raw));\n    Console.WriteLine($\"{raw} -> {sensor.Celsius()}\");\n}\n\ninterface IThermometer\n{\n    double Celsius();\n}\n\nclass OldSensor(string raw)\n{\n    public string ReadF() => raw;\n}\n\nclass OldSensorAdapter(OldSensor sensor) : IThermometer\n{\n    public double Celsius() => double.Parse(sensor.ReadF().TrimEnd('F'));\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "100\n"
+      "expectedStdout": "32F -> 0\n95F -> 35\n212F -> 100\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "string raw = \"212\";",
-          "to": "string raw = \"32\";"
+          "from": "\"32F\", \"95F\", \"212F\"",
+          "to": "\"-40F\""
         }
       ],
-      "expectedStdout": "0\n"
+      "expectedStdout": "-40F -> -40\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"32F\", \"95F\", \"212F\"",
+          "to": "\"100F\", \"0F\""
+        }
+      ],
+      "expectedStdout": "100F -> 37.8\n0F -> -17.8\n"
     }
   ],
   "hints": [
-    "Какая формула перевода?",
-    "Вычесть 32, умножить на 5/9.",
-    "(f - 32) * 5.0 / 9"
+    "Что нужно убрать из строки, прежде чем считать?",
+    "`TrimEnd('F')`, затем `double.Parse` и формула с умножением до деления.",
+    "Math.Round((f - 32) * 5 / 9, 1)"
   ],
-  "solution": "string raw = \"212\";\nITemperature sensor = new Adapter(new OldSensor(raw));\nConsole.WriteLine((int)sensor.Celsius());\n\ninterface ITemperature\n{\n    double Celsius();\n}\n\nclass OldSensor(string value)\n{\n    public string ReadFahrenheit() => value;\n}\n\nclass Adapter(OldSensor old) : ITemperature\n{\n    public double Celsius() => (int.Parse(old.ReadFahrenheit()) - 32) * 5.0 / 9;\n}\n",
-  "explanation": "Клиент получает градусы Цельсия.",
-  "difficulty": "medium",
-  "purpose": "Обернуть старый API адаптером."
+  "solution": "foreach (string raw in new[] { \"32F\", \"95F\", \"212F\" })\n{\n    IThermometer sensor = new OldSensorAdapter(new OldSensor(raw));\n    Console.WriteLine($\"{raw} -> {sensor.Celsius()}\");\n}\n\ninterface IThermometer\n{\n    double Celsius();\n}\n\nclass OldSensor(string raw)\n{\n    public string ReadF() => raw;\n}\n\nclass OldSensorAdapter(OldSensor sensor) : IThermometer\n{\n    public double Celsius()\n    {\n        double f = double.Parse(sensor.ReadF().TrimEnd('F'));\n        return Math.Round((f - 32) * 5 / 9, 1);\n    }\n}\n",
+  "explanation": "Станция работает с `IThermometer` и не знает ни про строки, ни про фаренгейты. Новый датчик потребует только нового адаптера.",
+  "difficulty": "medium"
 }

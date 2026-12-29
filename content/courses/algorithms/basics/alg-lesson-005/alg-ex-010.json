@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "alg-ex-010",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Максимум пустого массива",
-  "statement": "Для пустого массива выведи `нет данных`, иначе максимум.",
-  "starterCode": "int[] readings = { };\nint best = 0;\nforeach (var r in readings)\n    if (r > best)\n        best = r;\nConsole.WriteLine(best);\n",
+  "title": "Рекорд пустой смены",
+  "purpose": "Пустой вход — отдельный случай с отдельным ответом.",
+  "statement": "Выведи самую высокую температуру и номер показания, где она встретилась впервые (с 1): `-5, показание 2`. Для пустого массива выведи `нет данных`.",
+  "starterCode": "int[] temps = { -12, -5, -30, -5 };\nint best = 0;\nfor (int i = 0; i < temps.Length; i++)\n    if (temps[i] > best) best = temps[i];\nConsole.WriteLine(best);\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "нет данных\n"
+      "expectedStdout": "-5, показание 2\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "int[] readings = { };",
-          "to": "int[] readings = { 4, 1 };"
+          "from": "{ -12, -5, -30, -5 }",
+          "to": "{ }"
         }
       ],
-      "expectedStdout": "4\n"
+      "expectedStdout": "нет данных\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ -12, -5, -30, -5 }",
+          "to": "{ 7 }"
+        }
+      ],
+      "expectedStdout": "7, показание 1\n"
     }
   ],
   "hints": [
-    "Что проверить до цикла?",
-    "Длину.",
-    "if (readings.Length == 0)"
+    "Каким элементом начать поиск и чего он требует от массива?",
+    "Проверь `Length` до обращения к `temps[0]`. Строгое `>` сохранит первое вхождение.",
+    "if (temps[i] > temps[best]) best = i;"
   ],
-  "solution": "int[] readings = { };\nif (readings.Length == 0)\n    Console.WriteLine(\"нет данных\");\nelse\n{\n    int best = readings[0];\n    foreach (var r in readings)\n        if (r > best)\n            best = r;\n    Console.WriteLine(best);\n}\n",
-  "explanation": "Пустой вход обработан явно.",
-  "difficulty": "medium",
-  "purpose": "Обосновать цикл инвариантом."
+  "solution": "int[] temps = { -12, -5, -30, -5 };\nif (temps.Length == 0)\n{\n    Console.WriteLine(\"нет данных\");\n}\nelse\n{\n    int best = 0;\n    for (int i = 1; i < temps.Length; i++)\n        if (temps[i] > temps[best]) best = i;\n    Console.WriteLine($\"{temps[best]}, показание {best + 1}\");\n}\n",
+  "explanation": "Хранить индекс удобнее, чем значение: по нему известно и то и другое. Строгое сравнение не даёт равному элементу вытеснить первый.",
+  "difficulty": "medium"
 }

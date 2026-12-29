@@ -1,122 +1,124 @@
 # Композиция вместо наследования
 
-Ты научишься собирать поведение из частей, а не из подклассов.
+Дерево классов растёт быстрее, чем требования. Соберём то же самое из деталей, как конструктор.
 
 ## Архив Горизонта
 
-Дрон умел летать, дрон с камерой летал и снимал, грузовой с камерой возил и снимал. Классов становилось больше, чем дронов.
+Дрон плавает, летает или роет. Потом понадобился летающий и роющий. Потом — летающий, роющий и плавающий, но без сканера.
 
 ## Взрыв подклассов
 
-Три независимые способности дают восемь сочетаний. Наследованием пришлось бы описать каждое.
-
-```csharp
-class Drone;
-class CameraDrone : Drone;
-class CargoDrone : Drone;
-class CameraCargoDrone : CameraDrone; // а грузовой функции уже нет
-```
-
-## Собрать из способностей
+Представь классы `FlyingDrone`, `DiggingDrone`, `FlyingDiggingDrone`, `FlyingDiggingScannerDrone`. Два способа движения и два инструмента — уже четыре класса, а каждый новый признак удваивает их число.
 
 ```csharp run
-using System.Collections.Generic;
+foreach (int features in new[] { 2, 4, 8 })
+    Console.WriteLine($"признаков {features}: наследников до {1 << features}, частей {features}");
+```
 
-var drone = new Drone(new List<IAbility> { new Camera(), new Cargo() });
-drone.Work();
+```text output
+признаков 2: наследников до 4, частей 2
+признаков 4: наследников до 16, частей 4
+признаков 8: наследников до 256, частей 8
+```
 
-interface IAbility
+Общий код в C# вынести в два базовых класса тоже нельзя: у класса только один предок.
+
+## Собираем из частей
+
+Композиция — объект хранит другие объекты и поручает им работу.
+
+```csharp run
+var drone = new Drone(new Wings());
+drone.Go();
+drone.Move = new Tracks();
+drone.Go();
+
+interface IMovement
 {
-    string Use();
+    string Describe();
 }
 
-class Camera : IAbility
+class Wings : IMovement
 {
-    public string Use() => "снимает";
+    public string Describe() => "летит над куполом";
 }
 
-class Cargo : IAbility
+class Tracks : IMovement
 {
-    public string Use() => "везёт груз";
+    public string Describe() => "едет по гравию";
 }
 
-class Drone(List<IAbility> abilities)
+class Drone(IMovement move)
 {
-    public void Work()
-    {
-        foreach (var ability in abilities)
-            Console.WriteLine(ability.Use());
-    }
+    public IMovement Move { get; set; } = move;
+    public void Go() => Console.WriteLine($"дрон {Move.Describe()}");
 }
 ```
 
 ```text output
-снимает
-везёт груз
+дрон летит над куполом
+дрон едет по гравию
 ```
-
-Новая способность — новый класс. Сочетания собирают при создании объекта.
-
-```quiz dp-q-071
-Что даёт композиция вместо наследования здесь?
-- [x] Сочетания без отдельного подкласса на каждое
-- [ ] Меньше памяти у всех объектов
-- [ ] Запрет на интерфейсы
-> Части комбинируются свободно.
-```
-
-## Менять во время работы
-
-```csharp run
-var drone = new Drone(new Camera());
-Console.WriteLine(drone.Work());
-drone.Ability = new Cargo();
-Console.WriteLine(drone.Work());
-
-interface IAbility
-{
-    string Use();
-}
-
-class Camera : IAbility
-{
-    public string Use() => "снимает";
-}
-
-class Cargo : IAbility
-{
-    public string Use() => "везёт груз";
-}
-
-class Drone(IAbility ability)
-{
-    public IAbility Ability { get; set; } = ability;
-    public string Work() => Ability.Use();
-}
-```
-
-```text output
-снимает
-везёт груз
-```
-
-Класс объекта не меняется, а поведение меняется. Наследованием такого не сделать.
 
 ```text
-Drone ◇— IAbility ← Camera, Cargo
-Дрон содержит способности, а не является ими
+Drone ──► IMovement ◄── Wings
+                    ◄── Tracks
 ```
 
-```quiz dp-q-072
-Когда наследование всё же уместно?
-- [x] Когда есть настоящее «является» и общий договор
-- [ ] Когда нужно переиспользовать один метод
-- [ ] Всегда, когда классы похожи
-> Иначе лучше передать объект.
+Способ движения сменили у работающего дрона. С наследованием пришлось бы создать новый объект и перенести в него всё состояние: класс существующего объекта поменять нельзя.
+
+```quiz dp-q-073
+Чем композиция отличается от наследования в этом примере?
+- [x] Дрон имеет способ движения, а не является им
+- [ ] Композиция работает быстрее
+- [ ] При композиции не нужны интерфейсы и классы
+> Проверка фразой: «дрон — это крылья» звучит неверно, «у дрона есть крылья» — верно.
+```
+
+## Хрупкий базовый класс
+
+Наследник видит, как устроен предок изнутри, и ломается от его изменений.
+
+```predict dp-q-074
+`CountingLog` считает добавленные записи. Что напечатает программа?
+---
+var log = new CountingLog();
+log.AddRange(new[] { "a", "b" });
+Console.WriteLine(log.Count);
+
+class Log
+{
+    public virtual void Add(string line) { }
+    public virtual void AddRange(string[] lines)
+    {
+        foreach (string line in lines) Add(line);
+    }
+}
+
+class CountingLog : Log
+{
+    public int Count { get; private set; }
+    public override void Add(string line) { Count++; base.Add(line); }
+    public override void AddRange(string[] lines) { Count += lines.Length; base.AddRange(lines); }
+}
+= 4
+> Каждую запись посчитали дважды: базовый `AddRange` внутри вызывает `Add`. Узнать об этом можно, только прочитав чужой код. Обёртка, которая хранит журнал в поле, не зависела бы от его внутреннего устройства.
+```
+
+## Когда наследование уместно
+
+Оно подходит, если наследник действительно подменяет базовый тип (вспомни LSP), дерево неглубокое, а базовый класс задуман для наследования. Композиция же добавляет объекты и вызовы-посредники: ради одного постоянного поведения она лишняя.
+
+```pairs
+Соедини ситуацию и решение.
+у робота меняется инструмент во время работы = композиция
+свои исключения приложения = наследование от Exception
+комбинации из пяти независимых признаков = набор частей
+> Исключения — пример честного родства: `catch` должен поймать наследника как базовый тип.
 ```
 
 ## Что запомнить
 
-- Способности комбинируют, а не наследуют.
-- Поведение можно заменить во время работы.
-- Наследуют ради общего договора.
+- Независимые признаки собирают из частей, а не из подклассов.
+- Часть можно заменить во время работы, предка — нет.
+- Наследование оставляют для настоящей подстановки.

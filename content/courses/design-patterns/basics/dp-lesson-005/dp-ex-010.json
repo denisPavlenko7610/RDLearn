@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-010",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Простой принтер",
-  "statement": "Напиши функцию `PrintAll`, которой достаточно `IPrinter`, и напечатай все документы.",
-  "starterCode": "string[] documents = { \"a\", \"b\" };\nPrintAll(new Printer(), documents);\n\nstatic void PrintAll(IPrinter printer, string[] items)\n{\n    printer.Print(items[0]);\n}\n\ninterface IPrinter\n{\n    void Print(string text);\n}\n\nclass Printer : IPrinter\n{\n    public void Print(string text) => Console.WriteLine(text);\n}\n",
+  "title": "Только чтение",
+  "purpose": "Узкий параметр не даёт методу изменить то, что ему не принадлежит.",
+  "statement": "`Report` должен только показывать остаток, но получает весь `Tank` и по ошибке сливает топливо. Введи `ILevelReader` со свойством `Level`, пусть `Report` принимает его и ничего не меняет.",
+  "starterCode": "var tank = new Tank(50);\nReport(tank);\nReport(tank);\n\nstatic void Report(Tank tank)\n{\n    Console.WriteLine($\"остаток: {tank.Level}\");\n    tank.Drain(1);\n}\n\nclass Tank(int level)\n{\n    public int Level { get; private set; } = level;\n    public void Drain(int litres) => Level -= litres;\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "a\nb\n"
+      "expectedStdout": "остаток: 50\nостаток: 50\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "string[] documents = { \"a\", \"b\" };",
-          "to": "string[] documents = { \"x\" };"
+          "from": "new Tank(50)",
+          "to": "new Tank(5)"
         }
       ],
-      "expectedStdout": "x\n"
+      "expectedStdout": "остаток: 5\nостаток: 5\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "new Tank(50)",
+          "to": "new Tank(0)"
+        }
+      ],
+      "expectedStdout": "остаток: 0\nостаток: 0\n"
     }
   ],
   "hints": [
-    "Что нужно функции?",
-    "Только печать.",
-    "Параметр типа IPrinter и цикл по документам."
+    "Каким минимальным набором возможностей обойдётся отчёт?",
+    "`Tank` реализует `ILevelReader`, а `Report` принимает этот интерфейс.",
+    "interface ILevelReader { int Level { get; } }"
   ],
-  "solution": "string[] documents = { \"a\", \"b\" };\nPrintAll(new Printer(), documents);\n\nstatic void PrintAll(IPrinter printer, string[] items)\n{\n    foreach (var item in items)\n        printer.Print(item);\n}\n\ninterface IPrinter\n{\n    void Print(string text);\n}\n\nclass Printer : IPrinter\n{\n    public void Print(string text) => Console.WriteLine(text);\n}\n",
-  "explanation": "Функция зависит лишь от того, что использует.",
-  "difficulty": "easy",
-  "purpose": "Разделить интерфейс по потребностям клиентов."
+  "solution": "var tank = new Tank(50);\nReport(tank);\nReport(tank);\n\nstatic void Report(ILevelReader source) => Console.WriteLine($\"остаток: {source.Level}\");\n\ninterface ILevelReader\n{\n    int Level { get; }\n}\n\nclass Tank(int level) : ILevelReader\n{\n    public int Level { get; private set; } = level;\n    public void Drain(int litres) => Level -= litres;\n}\n",
+  "explanation": "С параметром `ILevelReader` строка `Drain` не скомпилируется: метод физически не может изменить бак.",
+  "difficulty": "medium"
 }

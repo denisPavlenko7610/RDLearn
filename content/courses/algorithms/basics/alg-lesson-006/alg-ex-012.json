@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "alg-ex-012",
   "locale": "ru",
-  "revision": 1,
+  "revision": 3,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Сдвиг на k",
-  "statement": "Сдвинь массив вправо на `k` позиций.",
-  "starterCode": "int[] data = { 1, 2, 3, 4, 5 };\nint k = 7;\nint n = data.Length;\nint[] result = new int[n];\nfor (int i = 0; i < n - k; i++)\n    result[i + k] = data[i];\nConsole.WriteLine(string.Join(\" \", result));\n",
+  "title": "Удалить все отменённые",
+  "purpose": "Один проход с записью дешевле сдвига хвоста после каждого удаления.",
+  "statement": "Удали из массива все значения, равные `cancelled`, сохрани порядок и выведи, сколько элементов осталось и какие. Код ниже сдвигает хвост после каждого удаления и к тому же пропускает соседние повторы. Замени его одним проходом.",
+  "starterCode": "int[] data = { 7, 3, 7, 7, 9 };\nint cancelled = 7;\nint count = data.Length;\nfor (int i = 0; i < count; i++)\n    if (data[i] == cancelled)\n    {\n        for (int j = i; j < count - 1; j++) data[j] = data[j + 1];\n        count--;\n    }\nConsole.WriteLine($\"{count}: {string.Join(\" \", data[..count])}\");\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "4 5 1 2 3\n"
+      "expectedStdout": "2: 3 9\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "int k = 7;",
-          "to": "int k = 1;"
+          "from": "{ 7, 3, 7, 7, 9 }",
+          "to": "{ 7, 7 }"
         }
       ],
-      "expectedStdout": "5 1 2 3 4\n"
+      "expectedStdout": "0: \n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ 7, 3, 7, 7, 9 }",
+          "to": "{ 1, 2 }"
+        }
+      ],
+      "expectedStdout": "2: 1 2\n"
     }
   ],
   "hints": [
-    "Что делать, если k больше длины?",
-    "Взять остаток.",
-    "result[(i + k) % n] = data[i];"
+    "Что делать с элементом, который остаётся?",
+    "Заведи индекс записи: оставшиеся элементы копируются на `data[count++]`.",
+    "foreach (int v in data) if (v != cancelled) data[count++] = v;"
   ],
-  "solution": "int[] data = { 1, 2, 3, 4, 5 };\nint k = 7;\nint n = data.Length;\nint[] result = new int[n];\nfor (int i = 0; i < n; i++)\n    result[(i + k) % n] = data[i];\nConsole.WriteLine(string.Join(\" \", result));\n",
-  "explanation": "Индексы не выходят за край.",
-  "difficulty": "medium",
-  "purpose": "Найти крайние значения и сдвинуть массив по кругу."
+  "solution": "int[] data = { 7, 3, 7, 7, 9 };\nint cancelled = 7;\nint count = 0;\nforeach (int v in data)\n    if (v != cancelled)\n        data[count++] = v;\nConsole.WriteLine($\"{count}: {string.Join(\" \", data[..count])}\");\n",
+  "explanation": "Сдвиг после каждого удаления дал бы `O(n²)`. Здесь каждый элемент читают и записывают не больше одного раза.",
+  "difficulty": "medium"
 }

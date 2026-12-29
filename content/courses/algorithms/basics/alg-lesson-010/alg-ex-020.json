@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "alg-ex-020",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Несколько обновлений",
-  "statement": "Объедини все обновления и восстанови массив.",
-  "starterCode": "int extra = 4;\nint n = 6;\nvar diff = new int[n + 1];\n(int L, int R, int V)[] updates = { (0, 2, 1), (1, 4, extra), (3, 5, 2) };\nforeach (var (l, r, v) in updates)\n{\n    diff[l] += v;\n    diff[r] -= v;\n}\nint current = 0;\nvar result = new int[n];\nfor (int i = 0; i < n; i++)\n{\n    current += diff[i];\n    result[i] = current;\n}\nConsole.WriteLine(string.Join(\" \", result));\n",
+  "title": "Час пик в столовой",
+  "purpose": "Метки прихода и ухода находят наибольшую одновременную нагрузку.",
+  "statement": "Гости заданы часами `(from, to)`: в `from` гость уже за столом, в `to` место свободно. Выведи наибольшее число гостей и первый час, когда их столько. Часы от 0 до 23.",
+  "starterCode": "(int from, int to)[] guests = { (10, 13), (12, 15), (13, 14), (12, 13) };\nint[] diff = new int[25];\nint best = 0, hour = 0;\nforeach (var (from, to) in guests)\n    if (to - from > best) { best = to - from; hour = from; }\nConsole.WriteLine($\"{best} гостей в {hour}\");\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "1 5 5 6 6 2\n"
+      "expectedStdout": "3 гостей в 12\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "int extra = 4;",
-          "to": "int extra = 1;"
+          "from": "(12, 15)",
+          "to": "(13, 15)"
         }
       ],
-      "expectedStdout": "1 2 2 3 3 2\n"
+      "expectedStdout": "2 гостей в 12\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "(12, 15)",
+          "to": "(0, 24)"
+        }
+      ],
+      "expectedStdout": "3 гостей в 12\n"
     }
   ],
   "hints": [
-    "Что происходит с каждым обновлением?",
-    "Две записи в diff.",
-    "diff[l] += v; diff[r + 1] -= v;"
+    "Что меняется в час прихода и в час ухода?",
+    "Конец не включён, поэтому вычитай в самом `to`. Потом накапливай и ищи максимум.",
+    "if (current > best) { best = current; hour = h; }"
   ],
-  "solution": "int extra = 4;\nint n = 6;\nvar diff = new int[n + 1];\n(int L, int R, int V)[] updates = { (0, 2, 1), (1, 4, extra), (3, 5, 2) };\nforeach (var (l, r, v) in updates)\n{\n    diff[l] += v;\n    diff[r + 1] -= v;\n}\nint current = 0;\nvar result = new int[n];\nfor (int i = 0; i < n; i++)\n{\n    current += diff[i];\n    result[i] = current;\n}\nConsole.WriteLine(string.Join(\" \", result));\n",
-  "explanation": "Восстановление выполняется один раз.",
-  "difficulty": "medium",
-  "purpose": "Применить прибавки к диапазонам."
+  "solution": "(int from, int to)[] guests = { (10, 13), (12, 15), (13, 14), (12, 13) };\nint[] diff = new int[25];\nint best = 0, hour = 0;\nforeach (var (from, to) in guests)\n{\n    diff[from]++;\n    diff[to]--;\n}\nint current = 0;\nfor (int h = 0; h < 24; h++)\n{\n    current += diff[h];\n    if (current > best) { best = current; hour = h; }\n}\nConsole.WriteLine($\"{best} гостей в {hour}\");\n",
+  "explanation": "Гость, ушедший в 13, и гость, пришедший в 13, не пересекаются: метки в этом часе складываются в ноль. Строгое сравнение оставляет первый час пика.",
+  "difficulty": "hard"
 }

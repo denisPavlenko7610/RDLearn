@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-021",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Запрос с параметрами",
-  "statement": "Добавь в строитель метод `Timeout`, меняющий значение по умолчанию.",
-  "starterCode": "int seconds = 5;\nstring result = new QueryBuilder(\"status\").Timeout(seconds).Build();\nConsole.WriteLine(result);\n\nclass QueryBuilder(string path)\n{\n    private int timeout = 30;\n\n    public QueryBuilder Timeout(int value) => this;\n\n    public string Build() => $\"{path} за {timeout} с\";\n}\n",
+  "title": "Запрос по шагам",
+  "purpose": "Цепочка именованных шагов заменяет числа, которые легко перепутать.",
+  "statement": "Допиши `RequestBuilder`: `WithTimeout` и `WithRetries` запоминают значения и возвращают строителя, `Build` выдаёт строку. Если таймаут не задан, он равен 1000.",
+  "starterCode": "var request = new RequestBuilder(\"sensor/7\")\n    .WithRetries(3)\n    .WithTimeout(5000)\n    .Build();\nConsole.WriteLine(request);\n\nclass RequestBuilder(string address)\n{\n    private int timeout = 1000;\n    private int retries;\n\n    public RequestBuilder WithTimeout(int ms)\n    {\n        return this;\n    }\n\n    public RequestBuilder WithRetries(int count)\n    {\n        return this;\n    }\n\n    public string Build() => $\"{address}: таймаут {timeout}, повторов {retries}\";\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "status за 5 с\n"
+      "expectedStdout": "sensor/7: таймаут 5000, повторов 3\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "int seconds = 5;",
-          "to": "int seconds = 12;"
+          "from": ".WithTimeout(5000)",
+          "to": ".WithRetries(1)"
         }
       ],
-      "expectedStdout": "status за 12 с\n"
+      "expectedStdout": "sensor/7: таймаут 1000, повторов 1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": ".WithRetries(3)",
+          "to": ".WithRetries(9)"
+        }
+      ],
+      "expectedStdout": "sensor/7: таймаут 5000, повторов 9\n"
     }
   ],
   "hints": [
-    "Что должен вернуть метод шага?",
-    "Сам строитель.",
-    "timeout = value; return this;"
+    "Что должен вернуть метод, чтобы после него можно было поставить точку?",
+    "Поле `timeout` начинается с 1000, методы заканчиваются `return this`.",
+    "public RequestBuilder WithTimeout(int ms) { timeout = ms; return this; }"
   ],
-  "solution": "int seconds = 5;\nstring result = new QueryBuilder(\"status\").Timeout(seconds).Build();\nConsole.WriteLine(result);\n\nclass QueryBuilder(string path)\n{\n    private int timeout = 30;\n\n    public QueryBuilder Timeout(int value)\n    {\n        timeout = value;\n        return this;\n    }\n\n    public string Build() => $\"{path} за {timeout} с\";\n}\n",
-  "explanation": "Шаги складываются в цепочку.",
-  "difficulty": "easy",
-  "purpose": "Собрать объект строителем с проверкой."
+  "solution": "var request = new RequestBuilder(\"sensor/7\")\n    .WithRetries(3)\n    .WithTimeout(5000)\n    .Build();\nConsole.WriteLine(request);\n\nclass RequestBuilder(string address)\n{\n    private int timeout = 1000;\n    private int retries;\n\n    public RequestBuilder WithTimeout(int ms)\n    {\n        timeout = ms;\n        return this;\n    }\n\n    public RequestBuilder WithRetries(int count)\n    {\n        retries = count;\n        return this;\n    }\n\n    public string Build() => $\"{address}: таймаут {timeout}, повторов {retries}\";\n}\n",
+  "explanation": "Порядок шагов не важен, а значение по умолчанию записано в одном месте.",
+  "difficulty": "medium"
 }

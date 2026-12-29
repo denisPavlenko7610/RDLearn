@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-030",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Новый рендерер",
-  "statement": "Добавь вывод в SVG, не трогая фигуру.",
-  "starterCode": "string shape = \"круг\";\nvar figure = new Figure(shape, new Text());\nConsole.WriteLine(figure.Draw());\n\ninterface IRenderer\n{\n    string Render(string what);\n}\n\nclass Text : IRenderer\n{\n    public string Render(string what) => what;\n}\n\nclass Figure(string name, IRenderer renderer)\n{\n    public string Draw() => renderer.Render(name);\n}\n",
+  "title": "Пульт для нового устройства",
+  "purpose": "Новая реализация сразу работает со всеми существующими абстракциями.",
+  "statement": "Пульты умеют управлять любым `IDevice`. Добавь `Lamp`: громкость у неё — яркость от 0 до 10, за границы она не выходит. Классы пультов не меняй.",
+  "starterCode": "IDevice[] devices = { new Speaker() };\nforeach (var device in devices)\n{\n    var remote = new MuteRemote(device);\n    for (int i = 0; i < 3; i++) remote.Up();\n    Console.WriteLine($\"{device.GetType().Name}: {device.Level}\");\n    remote.Mute();\n    Console.WriteLine($\"{device.GetType().Name}: {device.Level}\");\n}\n\ninterface IDevice\n{\n    int Level { get; set; }\n}\n\nclass Speaker : IDevice\n{\n    public int Level { get; set; } = 20;\n}\n\nclass Remote(IDevice device)\n{\n    protected IDevice Device => device;\n    public void Up() => Device.Level += 4;\n}\n\nclass MuteRemote(IDevice device) : Remote(device)\n{\n    public void Mute() => Device.Level = 0;\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "<svg>круг</svg>\n"
+      "expectedStdout": "Speaker: 32\nSpeaker: 0\nLamp: 10\nLamp: 0\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "string shape = \"круг\";",
-          "to": "string shape = \"ромб\";"
+          "from": "for (int i = 0; i < 3; i++)",
+          "to": "for (int i = 0; i < 1; i++)"
         }
       ],
-      "expectedStdout": "<svg>ромб</svg>\n"
+      "expectedStdout": "Speaker: 24\nSpeaker: 0\nLamp: 4\nLamp: 0\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "for (int i = 0; i < 3; i++)",
+          "to": "for (int i = 0; i < 9; i++)"
+        }
+      ],
+      "expectedStdout": "Speaker: 56\nSpeaker: 0\nLamp: 10\nLamp: 0\n"
     }
   ],
   "hints": [
-    "Что меняется?",
-    "Только новый класс рендерера.",
-    "class Svg : IRenderer."
+    "Что обещает `IDevice` и какое правило добавляет лампа?",
+    "Храни уровень и ограничь его при записи.",
+    "set => level = Math.Clamp(value, 0, 10);"
   ],
-  "solution": "string shape = \"круг\";\nvar figure = new Figure(shape, new Svg());\nConsole.WriteLine(figure.Draw());\n\ninterface IRenderer\n{\n    string Render(string what);\n}\n\nclass Svg : IRenderer\n{\n    public string Render(string what) => $\"<svg>{what}</svg>\";\n}\n\nclass Figure(string name, IRenderer renderer)\n{\n    public string Draw() => renderer.Render(name);\n}\n",
-  "explanation": "Фигура не изменилась.",
-  "difficulty": "medium",
-  "purpose": "Развести две оси изменений мостом."
+  "solution": "IDevice[] devices = { new Speaker(), new Lamp() };\nforeach (var device in devices)\n{\n    var remote = new MuteRemote(device);\n    for (int i = 0; i < 3; i++) remote.Up();\n    Console.WriteLine($\"{device.GetType().Name}: {device.Level}\");\n    remote.Mute();\n    Console.WriteLine($\"{device.GetType().Name}: {device.Level}\");\n}\n\ninterface IDevice\n{\n    int Level { get; set; }\n}\n\nclass Speaker : IDevice\n{\n    public int Level { get; set; } = 20;\n}\n\nclass Lamp : IDevice\n{\n    private int level;\n    public int Level\n    {\n        get => level;\n        set => level = Math.Clamp(value, 0, 10);\n    }\n}\n\nclass Remote(IDevice device)\n{\n    protected IDevice Device => device;\n    public void Up() => Device.Level += 4;\n}\n\nclass MuteRemote(IDevice device) : Remote(device)\n{\n    public void Mute() => Device.Level = 0;\n}\n",
+  "explanation": "`MuteRemote` написали раньше лампы, но он сразу умеет её гасить. Две оси росли независимо.",
+  "difficulty": "medium"
 }

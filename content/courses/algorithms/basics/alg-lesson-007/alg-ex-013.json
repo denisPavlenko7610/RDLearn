@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "alg-ex-013",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Построить префиксы",
-  "statement": "Построй массив префиксных сумм.",
-  "starterCode": "int[] usage = { 3, 1, 4, 1, 5 };\nint[] prefix = new int[usage.Length + 1];\nfor (int i = 0; i < usage.Length; i++)\n    prefix[i + 1] = usage[i];\nConsole.WriteLine(string.Join(\" \", prefix));\n",
+  "title": "Запросы Кая",
+  "purpose": "Подготовленный массив отвечает на каждый запрос одним вычитанием.",
+  "statement": "Построй префиксные суммы и для каждого запроса `(left, right)`, обе границы включены, выведи сумму отрезка. Складывать отрезок в цикле для каждого запроса нельзя.",
+  "starterCode": "int[] energy = { 4, 2, 7, 1, 3 };\n(int left, int right)[] queries = { (0, 4), (1, 3), (2, 2) };\nlong[] prefix = new long[energy.Length + 1];\nforeach (var (left, right) in queries)\n{\n    Console.WriteLine(energy[left] + energy[right]);\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "0 3 4 8 9 14\n"
+      "expectedStdout": "17\n10\n7\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "int[] usage = { 3, 1, 4, 1, 5 };",
-          "to": "int[] usage = { 2, 2 };"
+          "from": "{ 4, 2, 7, 1, 3 }",
+          "to": "{ -4, 2, -7, 1, 3 }"
         }
       ],
-      "expectedStdout": "0 2 4\n"
+      "expectedStdout": "-5\n-4\n-7\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ 4, 2, 7, 1, 3 }",
+          "to": "{ 2_000_000_000, 2_000_000_000, 0, 0, 1 }"
+        }
+      ],
+      "expectedStdout": "4000000001\n2000000000\n0\n"
     }
   ],
   "hints": [
-    "Что в prefix[0]?",
-    "Ноль.",
-    "prefix[i + 1] = prefix[i] + usage[i];"
+    "Какие две готовые суммы отличаются ровно на нужный отрезок?",
+    "Размер массива — `energy.Length + 1`, первый элемент — ноль.",
+    "Console.WriteLine(prefix[right + 1] - prefix[left]);"
   ],
-  "solution": "int[] usage = { 3, 1, 4, 1, 5 };\nint[] prefix = new int[usage.Length + 1];\nfor (int i = 0; i < usage.Length; i++)\n    prefix[i + 1] = prefix[i] + usage[i];\nConsole.WriteLine(string.Join(\" \", prefix));\n",
-  "explanation": "Каждый элемент — сумма начала.",
-  "difficulty": "medium",
-  "purpose": "Ответить на запросы суммы отрезка."
+  "solution": "int[] energy = { 4, 2, 7, 1, 3 };\n(int left, int right)[] queries = { (0, 4), (1, 3), (2, 2) };\nlong[] prefix = new long[energy.Length + 1];\nfor (int i = 0; i < energy.Length; i++)\n    prefix[i + 1] = prefix[i] + energy[i];\nforeach (var (left, right) in queries)\n{\n    Console.WriteLine(prefix[right + 1] - prefix[left]);\n}\n",
+  "explanation": "Сложение выполнено один раз, при подготовке. Запрос не зависит от длины отрезка.",
+  "difficulty": "medium"
 }

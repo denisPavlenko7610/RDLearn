@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "alg-ex-016",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Проверка анаграмм",
-  "statement": "Проверь, являются ли две строки латиницей анаграммами.",
-  "starterCode": "string a = \"aab\", b = \"abb\";\nbool same = a.Length == b.Length;\nforeach (char c in a)\n    if (b.IndexOf(c) < 0) same = false;\nConsole.WriteLine(same);\n",
+  "title": "Первый уникальный символ",
+  "purpose": "Два прохода по частотам заменяют поиск каждого символа по всей строке.",
+  "statement": "Выведи первый символ строки, который встречается ровно один раз, или `-`, если такого нет. В строке могут быть любые символы.",
+  "starterCode": "using System.Collections.Generic;\n\nstring signal = \"7gate7gat\";\nchar answer = '-';\nvar counts = new Dictionary<char, int>();\nforeach (char c in signal)\n    counts[c] = 1;\nforeach (char c in signal)\n{\n    if (counts[c] == 1)\n    {\n        answer = c;\n        break;\n    }\n}\nConsole.WriteLine(answer);\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "False\n"
+      "expectedStdout": "e\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "string a = \"aab\", b = \"abb\";",
-          "to": "string a = \"listen\", b = \"silent\";"
+          "from": "\"7gate7gat\"",
+          "to": "\"абба\""
         }
       ],
-      "expectedStdout": "True\n"
+      "expectedStdout": "-\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"7gate7gat\"",
+          "to": "\"x\""
+        }
+      ],
+      "expectedStdout": "x\n"
     }
   ],
   "hints": [
-    "Что должно остаться в счётчиках?",
-    "Одни нули.",
-    "Увеличивай по первой строке и уменьшай по второй."
+    "Можно ли решить это, видя только начало строки?",
+    "Первый проход считает частоты в словаре, второй ищет первый символ с частотой 1.",
+    "counts[c] = counts.GetValueOrDefault(c) + 1;"
   ],
-  "solution": "string a = \"aab\", b = \"abb\";\nbool same = a.Length == b.Length;\nvar counts = new int[26];\nforeach (char c in a) counts[c - 'a']++;\nforeach (char c in b) counts[c - 'a']--;\nforeach (var n in counts)\n    if (n != 0) same = false;\nConsole.WriteLine(same);\n",
-  "explanation": "Порядок букв не важен.",
-  "difficulty": "medium",
-  "purpose": "Сравнить строки по частотам символов."
+  "solution": "using System.Collections.Generic;\n\nstring signal = \"7gate7gat\";\nchar answer = '-';\nvar counts = new Dictionary<char, int>();\nforeach (char c in signal)\n    counts[c] = counts.GetValueOrDefault(c) + 1;\nforeach (char c in signal)\n{\n    if (counts[c] == 1)\n    {\n        answer = c;\n        break;\n    }\n}\nConsole.WriteLine(answer);\n",
+  "explanation": "Второй проход идёт по строке, а не по словарю: порядок словаря не гарантирован, а нам нужен именно первый символ.",
+  "difficulty": "medium"
 }

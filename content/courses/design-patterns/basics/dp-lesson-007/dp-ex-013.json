@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-013",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Персонаж из способностей",
-  "statement": "Собери персонажа из списка способностей и вызови каждую.",
-  "starterCode": "using System.Collections.Generic;\n\nstring hero = \"Ren\";\nvar character = new Character(hero, new List<ISkill> { new Fly(), new Heal() });\ncharacter.Act();\n\ninterface ISkill\n{\n    string Name { get; }\n}\n\nclass Fly : ISkill\n{\n    public string Name => \"летит\";\n}\n\nclass Heal : ISkill\n{\n    public string Name => \"лечит\";\n}\n\nclass Character(string name, List<ISkill> skills)\n{\n    public void Act() => Console.WriteLine($\"{name} {skills[0].Name}\");\n}\n",
+  "title": "Собрать из способностей",
+  "purpose": "Список частей заменяет классы на каждую комбинацию признаков.",
+  "statement": "Вместо класса на каждую комбинацию собери `Unit` из списка способностей: `Act` выводит имя и действия через запятую. Без способностей — `имя: ждёт`.",
+  "starterCode": "using System.Collections.Generic;\n\nvar unit = new Unit(\"разведчик\", new List<IAbility> { new Fly(), new Scan() });\nunit.Act();\nnew Unit(\"бур\", new List<IAbility> { new Dig() }).Act();\n\ninterface IAbility\n{\n    string Use();\n}\n\nclass Fly : IAbility { public string Use() => \"взлетает\"; }\nclass Scan : IAbility { public string Use() => \"сканирует\"; }\nclass Dig : IAbility { public string Use() => \"копает\"; }\n\nclass Unit(string name, List<IAbility> abilities)\n{\n    public void Act()\n    {\n        var actions = new List<string>();\n        actions.Add(\"взлетает\");\n        Console.WriteLine($\"{name}: {string.Join(\", \", actions)}\");\n    }\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "Ren летит\nRen лечит\n"
+      "expectedStdout": "разведчик: взлетает, сканирует\nбур: копает\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "string hero = \"Ren\";",
-          "to": "string hero = \"Mira\";"
+          "from": "new Fly(), new Scan()",
+          "to": "new Scan()"
         }
       ],
-      "expectedStdout": "Mira летит\nMira лечит\n"
+      "expectedStdout": "разведчик: сканирует\nбур: копает\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "new List<IAbility> { new Fly(), new Scan() }",
+          "to": "new List<IAbility>()"
+        }
+      ],
+      "expectedStdout": "разведчик: ждёт\nбур: копает\n"
     }
   ],
   "hints": [
-    "Чем персонаж владеет?",
-    "Списком способностей.",
-    "foreach по skills."
+    "Что меняется от одного юнита к другому, если класс один?",
+    "Пройди по `abilities`, собери `Use()` каждой в список строк.",
+    "foreach (var ability in abilities) actions.Add(ability.Use());"
   ],
-  "solution": "using System.Collections.Generic;\n\nstring hero = \"Ren\";\nvar character = new Character(hero, new List<ISkill> { new Fly(), new Heal() });\ncharacter.Act();\n\ninterface ISkill\n{\n    string Name { get; }\n}\n\nclass Fly : ISkill\n{\n    public string Name => \"летит\";\n}\n\nclass Heal : ISkill\n{\n    public string Name => \"лечит\";\n}\n\nclass Character(string name, List<ISkill> skills)\n{\n    public void Act()\n    {\n        foreach (var skill in skills)\n            Console.WriteLine($\"{name} {skill.Name}\");\n    }\n}\n",
-  "explanation": "Новое сочетание не требует нового класса.",
-  "difficulty": "medium",
-  "purpose": "Собрать поведение объекта из способностей."
+  "solution": "using System.Collections.Generic;\n\nvar unit = new Unit(\"разведчик\", new List<IAbility> { new Fly(), new Scan() });\nunit.Act();\nnew Unit(\"бур\", new List<IAbility> { new Dig() }).Act();\n\ninterface IAbility\n{\n    string Use();\n}\n\nclass Fly : IAbility { public string Use() => \"взлетает\"; }\nclass Scan : IAbility { public string Use() => \"сканирует\"; }\nclass Dig : IAbility { public string Use() => \"копает\"; }\n\nclass Unit(string name, List<IAbility> abilities)\n{\n    public void Act()\n    {\n        var actions = new List<string>();\n        foreach (var ability in abilities)\n            actions.Add(ability.Use());\n        if (actions.Count == 0)\n            actions.Add(\"ждёт\");\n        Console.WriteLine($\"{name}: {string.Join(\", \", actions)}\");\n    }\n}\n",
+  "explanation": "Новая комбинация — это новый список, а не новый класс. Новая способность — один класс, который подходит всем юнитам.",
+  "difficulty": "medium"
 }

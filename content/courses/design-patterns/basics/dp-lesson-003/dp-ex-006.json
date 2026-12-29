@@ -2,12 +2,13 @@
   "schemaVersion": 1,
   "id": "dp-ex-006",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
   "title": "Сезонная скидка",
-  "statement": "Добавь `Season`, уменьшающий цену на 20, не меняя остальные классы.",
-  "starterCode": "using System.Collections.Generic;\n\nint start = 300;\nvar rules = new List<IDiscount> { new Bulk() };\nint price = start;\nforeach (var rule in rules)\n    price = rule.Apply(price);\nConsole.WriteLine(price);\n\ninterface IDiscount\n{\n    int Apply(int price);\n}\n\nclass Bulk : IDiscount\n{\n    public int Apply(int price) => price >= 150 ? price - 30 : price;\n}\n",
+  "purpose": "Новое требование закрывают новым классом, не трогая остальные.",
+  "statement": "Добавь правило `Season`: минус 20, но цена не опускается ниже нуля. Поставь его последним в списке. Классы `Bulk` и метод `Price` менять не нужно.",
+  "starterCode": "using System.Collections.Generic;\n\nint start = 300;\nvar rules = new List<IDiscount> { new Bulk() };\nConsole.WriteLine(Price(start, rules));\n\nstatic int Price(int amount, List<IDiscount> rules)\n{\n    foreach (var rule in rules)\n        amount = rule.Apply(amount);\n    return amount;\n}\n\ninterface IDiscount\n{\n    int Apply(int amount);\n}\n\nclass Bulk : IDiscount\n{\n    public int Apply(int amount) => amount >= 150 ? amount - 30 : amount;\n}\n",
   "tests": [
     {
       "id": "output",
@@ -18,19 +19,28 @@
       "replace": [
         {
           "from": "int start = 300;",
-          "to": "int start = 160;"
+          "to": "int start = 15;"
         }
       ],
-      "expectedStdout": "110\n"
+      "expectedStdout": "0\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "int start = 300;",
+          "to": "int start = 150;"
+        }
+      ],
+      "expectedStdout": "100\n"
     }
   ],
   "hints": [
-    "Где добавить правило?",
-    "Новый класс и запись в списке.",
-    "class Season : IDiscount с price - 20."
+    "Какие две вещи нужны, чтобы правило заработало?",
+    "Класс, реализующий `IDiscount`, и запись в конце списка.",
+    "public int Apply(int amount) => Math.Max(0, amount - 20);"
   ],
-  "solution": "using System.Collections.Generic;\n\nint start = 300;\nvar rules = new List<IDiscount> { new Bulk(), new Season() };\nint price = start;\nforeach (var rule in rules)\n    price = rule.Apply(price);\nConsole.WriteLine(price);\n\ninterface IDiscount\n{\n    int Apply(int price);\n}\n\nclass Bulk : IDiscount\n{\n    public int Apply(int price) => price >= 150 ? price - 30 : price;\n}\n\nclass Season : IDiscount\n{\n    public int Apply(int price) => price - 20;\n}\n",
-  "explanation": "Старые правила не менялись.",
-  "difficulty": "medium",
-  "purpose": "Добавить правило расчёта новым классом."
+  "solution": "using System.Collections.Generic;\n\nint start = 300;\nvar rules = new List<IDiscount> { new Bulk(), new Season() };\nConsole.WriteLine(Price(start, rules));\n\nstatic int Price(int amount, List<IDiscount> rules)\n{\n    foreach (var rule in rules)\n        amount = rule.Apply(amount);\n    return amount;\n}\n\ninterface IDiscount\n{\n    int Apply(int amount);\n}\n\nclass Bulk : IDiscount\n{\n    public int Apply(int amount) => amount >= 150 ? amount - 30 : amount;\n}\n\nclass Season : IDiscount\n{\n    public int Apply(int amount) => Math.Max(0, amount - 20);\n}\n",
+  "explanation": "Правка затронула только новый класс и место сборки списка. Старые правила перепроверять не нужно.",
+  "difficulty": "medium"
 }

@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "alg-ex-009",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Инвариант максимума",
-  "statement": "Найди максимум, начав с первого элемента.",
-  "starterCode": "int[] temps = { -12, -5, -30 };\nint best = 0;\nforeach (var t in temps)\n    if (t > best)\n        best = t;\nConsole.WriteLine(best);\n",
+  "title": "Два лучших результата",
+  "purpose": "Инвариант подсказывает, какой ветки не хватает в цикле.",
+  "statement": "Программа ищет два наибольших разных результата, но на этих данных теряет второе место. Допиши её. Повтор наибольшего вторым не считается.",
+  "starterCode": "int[] results = { 90, 40, 70, 90 };\nint first = int.MinValue, second = int.MinValue;\nforeach (int v in results)\n{\n    if (v > first)\n    {\n        second = first;\n        first = v;\n    }\n}\nConsole.WriteLine($\"{first} {second}\");\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "-5\n"
+      "expectedStdout": "90 70\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "int[] temps = { -12, -5, -30 };",
-          "to": "int[] temps = { -3, -9 };"
+          "from": "{ 90, 40, 70, 90 }",
+          "to": "{ 10, 20, 30 }"
         }
       ],
-      "expectedStdout": "-3\n"
+      "expectedStdout": "30 20\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ 90, 40, 70, 90 }",
+          "to": "{ 5, 5, 1 }"
+        }
+      ],
+      "expectedStdout": "5 1\n"
     }
   ],
   "hints": [
-    "С чего начать?",
-    "С первого элемента.",
-    "int best = temps[0];"
+    "Что должно случиться со значением, которое меньше первого, но больше второго?",
+    "Добавь `else if` со сравнением с `second`; равное первому пропусти.",
+    "else if (v < first && v > second) second = v;"
   ],
-  "solution": "int[] temps = { -12, -5, -30 };\nint best = temps[0];\nforeach (var t in temps)\n    if (t > best)\n        best = t;\nConsole.WriteLine(best);\n",
-  "explanation": "Инвариант выполняется с самого начала.",
-  "difficulty": "easy",
-  "purpose": "Обосновать цикл инвариантом."
+  "solution": "int[] results = { 90, 40, 70, 90 };\nint first = int.MinValue, second = int.MinValue;\nforeach (int v in results)\n{\n    if (v > first)\n    {\n        second = first;\n        first = v;\n    }\n    else if (v < first && v > second)\n    {\n        second = v;\n    }\n}\nConsole.WriteLine($\"{first} {second}\");\n",
+  "explanation": "Инвариант «first и second — два наибольших разных из просмотренных» теперь выполняется после каждого шага.",
+  "difficulty": "medium"
 }

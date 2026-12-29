@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-022",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Обязательный адрес",
-  "statement": "`Build` должен отказывать, если адрес не задан.",
-  "starterCode": "string address = \"\";\ntry\n{\n    Console.WriteLine(new MailBuilder().To(address).Build());\n}\ncatch (InvalidOperationException error)\n{\n    Console.WriteLine(error.Message);\n}\n\nclass MailBuilder\n{\n    private string to = \"\";\n\n    public MailBuilder To(string value)\n    {\n        to = value;\n        return this;\n    }\n\n    public string Build() => $\"письмо для {to}\";\n}\n",
+  "title": "Неполный запрос не создаётся",
+  "purpose": "Проверка в `Build` не выпускает наружу неверный объект.",
+  "statement": "`Build` должен бросать `InvalidOperationException`, если адрес пустой (`нет адреса`) или заданы повторы без таймаута (`повторы без таймаута`). И ещё: готовый запрос меняется, когда строителя используют снова. Исправь оба недостатка.",
+  "starterCode": "using System.Collections.Generic;\nusing System.Linq;\n\ntry\n{\n    var builder = new RequestBuilder(\"lamp\").Header(\"a\");\n    var first = builder.Build();\n    var second = builder.Retries(0).Header(\"b\").Build();\n    Console.WriteLine($\"{first.Address}: {string.Join(\",\", first.Headers)}\");\n    Console.WriteLine($\"{second.Address}: {string.Join(\",\", second.Headers)}\");\n}\ncatch (InvalidOperationException error)\n{\n    Console.WriteLine(error.Message);\n}\n\nrecord Request(string Address, List<string> Headers);\n\nclass RequestBuilder(string address)\n{\n    private readonly List<string> headers = new();\n    private int timeout, retries;\n\n    public RequestBuilder Header(string value) { headers.Add(value); return this; }\n    public RequestBuilder Timeout(int ms) { timeout = ms; return this; }\n    public RequestBuilder Retries(int count) { retries = count; return this; }\n\n    public Request Build() => new Request(address, headers);\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "нужен адрес\n"
+      "expectedStdout": "lamp: a\nlamp: a,b\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "string address = \"\";",
-          "to": "string address = \"dock-4\";"
+          "from": "Retries(0).Header(\"b\")",
+          "to": "Retries(2).Header(\"b\")"
         }
       ],
-      "expectedStdout": "письмо для dock-4\n"
+      "expectedStdout": "повторы без таймаута\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "new RequestBuilder(\"lamp\")",
+          "to": "new RequestBuilder(\" \")"
+        }
+      ],
+      "expectedStdout": "нет адреса\n"
     }
   ],
   "hints": [
-    "Что проверить в Build?",
-    "Пустую строку.",
-    "string.IsNullOrWhiteSpace(to)"
+    "Когда известны все части запроса? Чей список лежит внутри готового запроса?",
+    "Проверки стоят в начале `Build`, а в `Request` уходит копия списка.",
+    "return new Request(address, headers.ToList());"
   ],
-  "solution": "string address = \"\";\ntry\n{\n    Console.WriteLine(new MailBuilder().To(address).Build());\n}\ncatch (InvalidOperationException error)\n{\n    Console.WriteLine(error.Message);\n}\n\nclass MailBuilder\n{\n    private string to = \"\";\n\n    public MailBuilder To(string value)\n    {\n        to = value;\n        return this;\n    }\n\n    public string Build()\n    {\n        if (string.IsNullOrWhiteSpace(to))\n            throw new InvalidOperationException(\"нужен адрес\");\n        return $\"письмо для {to}\";\n    }\n}\n",
-  "explanation": "Письмо без адреса не создаётся.",
-  "difficulty": "medium",
-  "purpose": "Собрать объект строителем с проверкой."
+  "solution": "using System.Collections.Generic;\nusing System.Linq;\n\ntry\n{\n    var builder = new RequestBuilder(\"lamp\").Header(\"a\");\n    var first = builder.Build();\n    var second = builder.Retries(0).Header(\"b\").Build();\n    Console.WriteLine($\"{first.Address}: {string.Join(\",\", first.Headers)}\");\n    Console.WriteLine($\"{second.Address}: {string.Join(\",\", second.Headers)}\");\n}\ncatch (InvalidOperationException error)\n{\n    Console.WriteLine(error.Message);\n}\n\nrecord Request(string Address, List<string> Headers);\n\nclass RequestBuilder(string address)\n{\n    private readonly List<string> headers = new();\n    private int timeout, retries;\n\n    public RequestBuilder Header(string value) { headers.Add(value); return this; }\n    public RequestBuilder Timeout(int ms) { timeout = ms; return this; }\n    public RequestBuilder Retries(int count) { retries = count; return this; }\n\n    public Request Build()\n    {\n        if (string.IsNullOrWhiteSpace(address))\n            throw new InvalidOperationException(\"нет адреса\");\n        if (retries > 0 && timeout == 0)\n            throw new InvalidOperationException(\"повторы без таймаута\");\n        return new Request(address, headers.ToList());\n    }\n}\n",
+  "explanation": "Готовый объект больше не связан со строителем. Один строитель может выпустить несколько разных запросов.",
+  "difficulty": "hard"
 }

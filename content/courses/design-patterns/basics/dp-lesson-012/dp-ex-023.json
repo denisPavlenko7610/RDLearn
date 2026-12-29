@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-023",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Клон шаблона",
-  "statement": "Добавь метод `DeepCopy`, чтобы изменения копии не трогали оригинал.",
-  "starterCode": "using System.Collections.Generic;\n\nstring extra = \"подпись\";\nvar template = new Form(new List<string> { \"имя\" });\nvar copy = template.DeepCopy();\ncopy.Fields.Add(extra);\nConsole.WriteLine(string.Join(\",\", template.Fields));\nConsole.WriteLine(string.Join(\",\", copy.Fields));\n\nrecord Form(List<string> Fields)\n{\n    public Form DeepCopy() => new(Fields);\n}\n",
+  "title": "Шаблон не меняется",
+  "purpose": "Копия с собственным списком не портит образец.",
+  "statement": "`Clone` отдаёт копии тот же список, поэтому правка отчёта меняет шаблон. Сделай глубокую копию.",
+  "starterCode": "using System.Collections.Generic;\n\nvar template = new Document { Title = \"Шаблон\", Sections = { \"итоги\", \"риски\" } };\nvar copy = template.Clone();\ncopy.Title = \"Отчёт\";\ncopy.Sections.Add(\"графики\");\nConsole.WriteLine($\"{template.Title}: {string.Join(\", \", template.Sections)}\");\nConsole.WriteLine($\"{copy.Title}: {string.Join(\", \", copy.Sections)}\");\n\nclass Document\n{\n    public string Title { get; set; } = \"\";\n    public List<string> Sections { get; set; } = new();\n    public Document Clone() => (Document)MemberwiseClone();\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "имя\nимя,подпись\n"
+      "expectedStdout": "Шаблон: итоги, риски\nОтчёт: итоги, риски, графики\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "string extra = \"подпись\";",
-          "to": "string extra = \"дата\";"
+          "from": "copy.Sections.Add(\"графики\");",
+          "to": "copy.Sections.Clear();"
         }
       ],
-      "expectedStdout": "имя\nимя,дата\n"
+      "expectedStdout": "Шаблон: итоги, риски\nОтчёт: \n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "copy.Sections.Add(\"графики\");",
+          "to": "copy.Sections[0] = \"вывод\";"
+        }
+      ],
+      "expectedStdout": "Шаблон: итоги, риски\nОтчёт: вывод, риски\n"
     }
   ],
   "hints": [
-    "Что должно быть своим у копии?",
-    "Список полей.",
-    "new List<string>(Fields)"
+    "Какие части документа можно изменить после копирования?",
+    "Строка неизменяема, а для списка нужен новый `List<string>`.",
+    "Sections = new List<string>(Sections)"
   ],
-  "solution": "using System.Collections.Generic;\n\nstring extra = \"подпись\";\nvar template = new Form(new List<string> { \"имя\" });\nvar copy = template.DeepCopy();\ncopy.Fields.Add(extra);\nConsole.WriteLine(string.Join(\",\", template.Fields));\nConsole.WriteLine(string.Join(\",\", copy.Fields));\n\nrecord Form(List<string> Fields)\n{\n    public Form DeepCopy() => new(new List<string>(Fields));\n}\n",
-  "explanation": "Копия независима от шаблона.",
-  "difficulty": "medium",
-  "purpose": "Сделать глубокую копию объекта."
+  "solution": "using System.Collections.Generic;\n\nvar template = new Document { Title = \"Шаблон\", Sections = { \"итоги\", \"риски\" } };\nvar copy = template.Clone();\ncopy.Title = \"Отчёт\";\ncopy.Sections.Add(\"графики\");\nConsole.WriteLine($\"{template.Title}: {string.Join(\", \", template.Sections)}\");\nConsole.WriteLine($\"{copy.Title}: {string.Join(\", \", copy.Sections)}\");\n\nclass Document\n{\n    public string Title { get; set; } = \"\";\n    public List<string> Sections { get; set; } = new();\n    public Document Clone() => new()\n    {\n        Title = Title,\n        Sections = new List<string>(Sections)\n    };\n}\n",
+  "explanation": "Список новый, а строки внутри общие, и это безопасно: изменить строку нельзя, можно только заменить.",
+  "difficulty": "medium"
 }

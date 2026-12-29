@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-009",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Принтер и сканер",
-  "statement": "Раздели `IMachine` на `IPrinter` и `IScanner`, чтобы принтер не бросал исключений.",
-  "starterCode": "string document = \"отчёт\";\nIMachine printer = new Printer();\nprinter.Scan();\nprinter.Print(document);\n\ninterface IMachine\n{\n    void Print(string text);\n    void Scan();\n}\n\nclass Printer : IMachine\n{\n    public void Print(string text) => Console.WriteLine($\"печать: {text}\");\n    public void Scan() => throw new NotSupportedException();\n}\n",
+  "title": "Принтер без заглушек",
+  "purpose": "После разделения класс реализует только то, что действительно умеет.",
+  "statement": "Раздели `IMachine` на `IPrinter` и `IScanner`. `Printer` должен только печатать, `Combo` — печатать и сканировать, а `Copy` — принимать лишь сканер. Заглушку удали.",
+  "starterCode": "string document = \"отчёт\";\nIMachine[] devices = { new Printer(), new Combo() };\nforeach (var device in devices)\n{\n    device.Print(document);\n    Copy(device);\n}\n\nstatic void Copy(IMachine device) => Console.WriteLine(device.Scan());\n\ninterface IMachine\n{\n    void Print(string text);\n    string Scan();\n}\n\nclass Printer : IMachine\n{\n    public void Print(string text) => Console.WriteLine($\"печать: {text}\");\n    public string Scan() => throw new NotSupportedException();\n}\n\nclass Combo : IMachine\n{\n    public void Print(string text) => Console.WriteLine($\"печать: {text}\");\n    public string Scan() => \"скан\";\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "печать: отчёт\n"
+      "expectedStdout": "печать: отчёт\nпечать: отчёт\nскан\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
           "from": "string document = \"отчёт\";",
-          "to": "string document = \"счёт\";"
+          "to": "string document = \"схема\";"
         }
       ],
-      "expectedStdout": "печать: счёт\n"
+      "expectedStdout": "печать: схема\nпечать: схема\nскан\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"скан\"",
+          "to": "\"копия паспорта\""
+        }
+      ],
+      "expectedStdout": "печать: отчёт\nпечать: отчёт\nкопия паспорта\n"
     }
   ],
   "hints": [
-    "Что принтер умеет на самом деле?",
-    "Только печатать.",
-    "class Printer : IPrinter без Scan."
+    "Какие методы нужны `PrintAll`, а какие — `Copy`?",
+    "Массив станет `IPrinter[]`, параметр `Copy` — `IScanner`.",
+    "class Combo : IPrinter, IScanner"
   ],
-  "solution": "string document = \"отчёт\";\nIPrinter printer = new Printer();\nprinter.Print(document);\n\ninterface IPrinter\n{\n    void Print(string text);\n}\n\ninterface IScanner\n{\n    void Scan();\n}\n\nclass Printer : IPrinter\n{\n    public void Print(string text) => Console.WriteLine($\"печать: {text}\");\n}\n",
-  "explanation": "Лишнего обещания больше нет.",
-  "difficulty": "medium",
-  "purpose": "Разделить интерфейс по потребностям клиентов."
+  "solution": "string document = \"отчёт\";\nIPrinter[] devices = { new Printer(), new Combo() };\nforeach (var device in devices)\n    device.Print(document);\nCopy(new Combo());\n\nstatic void Copy(IScanner device) => Console.WriteLine(device.Scan());\n\ninterface IPrinter\n{\n    void Print(string text);\n}\n\ninterface IScanner\n{\n    string Scan();\n}\n\nclass Printer : IPrinter\n{\n    public void Print(string text) => Console.WriteLine($\"печать: {text}\");\n}\n\nclass Combo : IPrinter, IScanner\n{\n    public void Print(string text) => Console.WriteLine($\"печать: {text}\");\n    public string Scan() => \"скан\";\n}\n",
+  "explanation": "Проверка «умеет ли устройство сканировать» больше не нужна: об этом говорит тип.",
+  "difficulty": "medium"
 }

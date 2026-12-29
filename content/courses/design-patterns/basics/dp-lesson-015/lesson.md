@@ -1,99 +1,108 @@
-# Bridge
+# Bridge: две независимые оси
 
-Ты научишься развести две оси изменений, чтобы классы не перемножались.
+Если у классов в имени два прилагательных, а то и три, скорее всего, в одном дереве смешали разные вещи.
 
 ## Архив Горизонта
 
-Круг на экране, круг в файле, квадрат на экране, квадрат в файле: каждая новая фигура или вывод добавляли целый ряд классов.
+Тревога по радио, тревога на табло, отчёт по радио, отчёт на табло. Для нового канала связи понадобилось ещё столько классов, сколько есть видов сообщений.
 
 ## Перемножение
 
-```csharp
-class ScreenCircle; class FileCircle;
-class ScreenSquare; class FileSquare;
-// треугольник — ещё два класса, печать — ещё по одному на фигуру
+```csharp run
+int kinds = 4, channels = 3;
+Console.WriteLine($"одно дерево: {kinds * channels} классов");
+Console.WriteLine($"две оси: {kinds + channels} классов");
 ```
+
+```text output
+одно дерево: 12 классов
+две оси: 7 классов
+```
+
+Вид сообщения и канал меняются независимо: тревога остаётся тревогой и по радио, и на табло. Когда оба признака зашиты в один класс (`RadioAlarm`, `BoardAlarm`), классы приходится создавать для каждой пары.
 
 ## Мост между осями
 
-Фигура **содержит** способ рисования.
+Bridge разделяет их: одна ось становится полем другой.
 
 ```csharp run
-Shape[] shapes =
+IChannel[] channels = { new Radio(), new Board() };
+foreach (var channel in channels)
 {
-    new Circle(new Screen()),
-    new Square(new FileOutput())
-};
-foreach (var shape in shapes)
-    Console.WriteLine(shape.Draw());
-
-interface IRenderer
-{
-    string Render(string what);
+    new Alarm(channel).Send("дым в отсеке 3");
+    new Report(channel).Send("смена окончена");
 }
 
-class Screen : IRenderer
+interface IChannel
 {
-    public string Render(string what) => $"на экране: {what}";
+    void Deliver(string line);
 }
 
-class FileOutput : IRenderer
+class Radio : IChannel { public void Deliver(string line) => Console.WriteLine($"[радио] {line}"); }
+class Board : IChannel { public void Deliver(string line) => Console.WriteLine($"[табло] {line}"); }
+
+abstract class Message(IChannel channel)
 {
-    public string Render(string what) => $"в файл: {what}";
+    protected IChannel Channel => channel;
+    public abstract void Send(string text);
 }
 
-abstract class Shape(IRenderer renderer)
+class Alarm(IChannel channel) : Message(channel)
 {
-    protected abstract string Name { get; }
-    public string Draw() => renderer.Render(Name);
+    public override void Send(string text) => Channel.Deliver($"ТРЕВОГА: {text.ToUpper()}");
 }
 
-class Circle(IRenderer renderer) : Shape(renderer)
+class Report(IChannel channel) : Message(channel)
 {
-    protected override string Name => "круг";
-}
-
-class Square(IRenderer renderer) : Shape(renderer)
-{
-    protected override string Name => "квадрат";
+    public override void Send(string text) => Channel.Deliver($"отчёт: {text}");
 }
 ```
 
 ```text output
-на экране: круг
-в файл: квадрат
-```
-
-Фигур и рендереров теперь складывают, а не перемножают: 2 + 2 вместо 2 × 2.
-
-```quiz dp-q-151
-Что разводит Bridge?
-- [x] Две независимые оси изменений
-- [ ] Чтение и запись одного файла
-- [ ] Два потока выполнения
-> Каждая ось растёт сама.
+[радио] ТРЕВОГА: ДЫМ В ОТСЕКЕ 3
+[радио] отчёт: смена окончена
+[табло] ТРЕВОГА: ДЫМ В ОТСЕКЕ 3
+[табло] отчёт: смена окончена
 ```
 
 ```text
-Shape ◇— IRenderer ← Screen, FileOutput
-  ↑
-Circle, Square
+Message ──────── мост ────────► IChannel
+  ◄── Alarm                       ◄── Radio
+  ◄── Report                      ◄── Board
 ```
 
-## Компромисс
+Левую сторону в каталоге паттернов называют абстракцией: это то, что видит клиент. Правую — реализацией. Новый канал — один класс, и все виды сообщений сразу умеют им пользоваться.
 
-Если одна из осей никогда не меняется, мост лишний. Замечай его, когда названия классов начинают выглядеть как произведение двух слов.
+```quiz dp-q-153
+Добавили канал «Динамик». Сколько классов сообщений придётся изменить?
+- [x] Ни одного
+- [ ] По одному на каждый вид
+- [ ] Только базовый `Message`
+> Сообщения знают лишь `IChannel`. В этом и смысл моста.
+```
 
-```quiz dp-q-152
-Какой признак подсказывает мост?
-- [x] Классы вида ЭкранКруг, ФайлКруг
-- [ ] Один класс с тремя методами
-- [ ] Один интерфейс с одной реализацией
-> Названия перемножают два понятия.
+## Похож на Strategy и Adapter
+
+Код почти одинаков: объект хранит интерфейс и вызывает его. Отличается намерение.
+
+```pairs
+Соедини паттерн и вопрос, на который он отвечает.
+Bridge = как не перемножать две оси изменений
+Strategy = как заменить один алгоритм другим
+Adapter = как использовать готовый класс с чужим интерфейсом
+> Bridge закладывают при проектировании, а адаптер появляется, когда несовместимые части уже существуют.
+```
+
+```quiz dp-q-154
+Есть три вида сообщений и один канал, другого не планируют. Нужен ли мост?
+- [x] Нет: вторая ось не меняется, это лишний слой
+- [ ] Да: так правильно с точки зрения паттернов
+- [ ] Да: без него нельзя добавить четвёртый вид
+> Мост окупается, когда растут обе оси. Одну ось закрывает обычный интерфейс.
 ```
 
 ## Что запомнить
 
-- Две оси — два набора классов.
-- Связь через содержимое объекта.
-- Без двух осей паттерн не нужен.
+- Два независимых признака — две иерархии, связанные полем.
+- Классы складываются, а не перемножаются.
+- Пока одна ось неподвижна, мост не нужен.

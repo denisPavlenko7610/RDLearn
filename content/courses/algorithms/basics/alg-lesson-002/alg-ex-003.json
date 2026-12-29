@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "alg-ex-003",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Операции двух циклов",
-  "statement": "Выведи число операций одного и вложенных циклов.",
-  "starterCode": "int n = 100;\nlong one = 0;\nfor (int i = 0; i < n; i++)\n    one++;\nlong two = one * 2;\nConsole.WriteLine($\"{one} {two}\");\n",
+  "title": "Счётчик сравнений",
+  "purpose": "Число операций можно посчитать прямо в коде и сравнить подходы без секундомера.",
+  "statement": "Посчитай, сколько сравнений делает поиск самой близкой пары чисел полным перебором пар. Выведи наименьшую разность и число сравнений.",
+  "starterCode": "int[] values = { 30, 12, 45, 17 };\nint closest = int.MaxValue;\nlong comparisons = 0;\nfor (int i = 0; i + 1 < values.Length; i++)\n{\n    comparisons++;\n    closest = Math.Min(closest, Math.Abs(values[i] - values[i + 1]));\n}\nConsole.WriteLine($\"{closest} {comparisons}\");\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "100 10000\n"
+      "expectedStdout": "5 6\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "int n = 100;",
-          "to": "int n = 20;"
+          "from": "{ 30, 12, 45, 17 }",
+          "to": "{ 8, 1, 90, 40, 33, 71, 25, 64 }"
         }
       ],
-      "expectedStdout": "20 400\n"
+      "expectedStdout": "7 28\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ 30, 12, 45, 17 }",
+          "to": "{ 7, 7 }"
+        }
+      ],
+      "expectedStdout": "0 1\n"
     }
   ],
   "hints": [
-    "Сколько раз выполняется тело вложенного цикла?",
-    "n раз на каждый из n шагов.",
-    "Заведи счётчик и увеличивай его."
+    "Сколько пар начинается с первого элемента? А со второго?",
+    "Внутренний цикл начинается с i + 1, чтобы пара не считалась дважды.",
+    "for (int j = i + 1; j < values.Length; j++) { comparisons++; ... }"
   ],
-  "solution": "int n = 100;\nlong one = 0;\nfor (int i = 0; i < n; i++)\n    one++;\nlong two = 0;\nfor (int i = 0; i < n; i++)\n    for (int j = 0; j < n; j++)\n        two++;\nConsole.WriteLine($\"{one} {two}\");\n",
-  "explanation": "Второе число растёт квадратично.",
-  "difficulty": "medium",
-  "purpose": "Сравнить рост числа операций двух подходов."
+  "solution": "int[] values = { 30, 12, 45, 17 };\nint closest = int.MaxValue;\nlong comparisons = 0;\nfor (int i = 0; i < values.Length; i++)\n{\n    for (int j = i + 1; j < values.Length; j++)\n    {\n        comparisons++;\n        closest = Math.Min(closest, Math.Abs(values[i] - values[j]));\n    }\n}\nConsole.WriteLine($\"{closest} {comparisons}\");\n",
+  "explanation": "Для четырёх чисел пар шесть: `4 * 3 / 2`. Восьми чисел хватит уже на 28 — это и есть квадратичный рост.",
+  "difficulty": "medium"
 }

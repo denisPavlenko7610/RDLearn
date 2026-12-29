@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-026",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Внедрить вместо глобального",
-  "statement": "Передай журнал в сервис конструктором, чтобы каждый сценарий имел свой.",
-  "starterCode": "using System.Collections.Generic;\n\nstring first = \"A\";\nvar logA = new Journal();\nvar logB = new Journal();\nnew Service(logA).Run(first);\nnew Service(logB).Run(\"B\");\nConsole.WriteLine($\"{logA.Count} {logB.Count} {logA.Last}\");\n\nclass Journal\n{\n    private readonly List<string> lines = new();\n    public int Count => lines.Count;\n    public string Last => lines.Count > 0 ? lines[^1] : \"пусто\";\n    public void Add(string line) => lines.Add(line);\n}\n\nclass Service(Journal journal)\n{\n    private static readonly Journal shared = new();\n    public void Run(string name) => shared.Add($\"запуск {name}\");\n}\n",
+  "title": "Проверки без общего журнала",
+  "purpose": "Переданный журнал изолирует проверки, глобальный их связывает.",
+  "statement": "Две проверки пишут в общий `Journal.Instance`, и вторая видит чужую запись. Передай журнал в `Gate` через конструктор, чтобы у каждой проверки был свой, и сделай `Journal` обычным классом.",
+  "starterCode": "using System.Collections.Generic;\n\nCheck(\"первая\", 1);\nCheck(\"вторая\", 1);\n\nstatic void Check(string name, int times)\n{\n    var gate = new Gate();\n    for (int i = 0; i < times; i++) gate.Open();\n    int actual = Journal.Instance.Lines.Count;\n    Console.WriteLine($\"{name}: записей {actual}, ждали {times}\");\n}\n\nclass Gate\n{\n    public void Open() => Journal.Instance.Lines.Add(\"открыт\");\n}\n\nsealed class Journal\n{\n    public static readonly Journal Instance = new();\n    private Journal() { }\n    public List<string> Lines { get; } = new();\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "1 1 запуск A\n"
+      "expectedStdout": "первая: записей 1, ждали 1\nвторая: записей 1, ждали 1\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "string first = \"A\";",
-          "to": "string first = \"Q\";"
+          "from": "Check(\"вторая\", 1);",
+          "to": "Check(\"вторая\", 3);"
         }
       ],
-      "expectedStdout": "1 1 запуск Q\n"
+      "expectedStdout": "первая: записей 1, ждали 1\nвторая: записей 3, ждали 3\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "Check(\"первая\", 1);",
+          "to": "Check(\"первая\", 0);"
+        }
+      ],
+      "expectedStdout": "первая: записей 0, ждали 0\nвторая: записей 1, ждали 1\n"
     }
   ],
   "hints": [
-    "Откуда сервис берёт журнал?",
-    "Из конструктора.",
-    "class Service(Journal journal)."
+    "Кто должен создавать журнал для проверки?",
+    "В `Check` создай `new Journal()` и передай его в `new Gate(journal)`.",
+    "class Gate(Journal journal)"
   ],
-  "solution": "using System.Collections.Generic;\n\nstring first = \"A\";\nvar logA = new Journal();\nvar logB = new Journal();\nnew Service(logA).Run(first);\nnew Service(logB).Run(\"B\");\nConsole.WriteLine($\"{logA.Count} {logB.Count} {logA.Last}\");\n\nclass Journal\n{\n    private readonly List<string> lines = new();\n    public int Count => lines.Count;\n    public string Last => lines.Count > 0 ? lines[^1] : \"пусто\";\n    public void Add(string line) => lines.Add(line);\n}\n\nclass Service(Journal journal)\n{\n    public void Run(string name) => journal.Add($\"запуск {name}\");\n}\n",
-  "explanation": "Сценарии не видят друг друга.",
-  "difficulty": "medium",
-  "purpose": "Заменить глобальный доступ внедрением зависимости."
+  "solution": "using System.Collections.Generic;\n\nCheck(\"первая\", 1);\nCheck(\"вторая\", 1);\n\nstatic void Check(string name, int times)\n{\n    var journal = new Journal();\n    var gate = new Gate(journal);\n    for (int i = 0; i < times; i++) gate.Open();\n    int actual = journal.Lines.Count;\n    Console.WriteLine($\"{name}: записей {actual}, ждали {times}\");\n}\n\nclass Gate(Journal journal)\n{\n    public void Open() => journal.Lines.Add(\"открыт\");\n}\n\nclass Journal\n{\n    public List<string> Lines { get; } = new();\n}\n",
+  "explanation": "Ни одну проверку больше не нужно чистить за собой. В программе журнал всё равно может быть один: его создадут один раз при сборке.",
+  "difficulty": "medium"
 }

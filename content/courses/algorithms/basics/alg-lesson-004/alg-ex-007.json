@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "alg-ex-007",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Размер вспомогательного массива",
-  "statement": "Создай массив префиксов длиной на единицу больше входа и выведи его длину и сумму.",
-  "starterCode": "int[] values = { 2, 4, 6 };\nint[] prefix = new int[values.Length];\nConsole.WriteLine($\"{prefix.Length} {prefix[^1]}\");\n",
+  "title": "Уплотнить на месте",
+  "purpose": "Два индекса на одном массиве заменяют отдельный список результата.",
+  "statement": "Перенеси все ненулевые показания в начало массива, сохранив порядок, а хвост заполни нулями. Второй массив или список не создавай.",
+  "starterCode": "int[] data = { 0, 5, 0, 3, 8, 0 };\nint write = data.Length;\nwhile (write < data.Length)\n    data[write++] = 0;\nConsole.WriteLine(string.Join(\" \", data));\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "4 12\n"
+      "expectedStdout": "5 3 8 0 0 0\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "int[] values = { 2, 4, 6 };",
-          "to": "int[] values = { 1, 1, 1, 1, 1 };"
+          "from": "{ 0, 5, 0, 3, 8, 0 }",
+          "to": "{ 0, 0 }"
         }
       ],
-      "expectedStdout": "6 5\n"
+      "expectedStdout": "0 0\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ 0, 5, 0, 3, 8, 0 }",
+          "to": "{ 7, 0, 7 }"
+        }
+      ],
+      "expectedStdout": "7 7 0\n"
     }
   ],
   "hints": [
-    "Зачем лишняя ячейка?",
-    "Сумма пустого префикса равна нулю.",
-    "prefix[i + 1] = prefix[i] + values[i];"
+    "Одному индексу мало: читаем в одном месте, а записываем в другом.",
+    "`write` указывает, куда положить следующее ненулевое значение.",
+    "if (data[read] != 0) data[write++] = data[read];"
   ],
-  "solution": "int[] values = { 2, 4, 6 };\nint[] prefix = new int[values.Length + 1];\nfor (int i = 0; i < values.Length; i++)\n    prefix[i + 1] = prefix[i] + values[i];\nConsole.WriteLine($\"{prefix.Length} {prefix[^1]}\");\n",
-  "explanation": "Дополнительная память растёт вместе со входом.",
-  "difficulty": "medium",
-  "purpose": "Переписать копирование на обработку на месте."
+  "solution": "int[] data = { 0, 5, 0, 3, 8, 0 };\nint write = 0;\nfor (int read = 0; read < data.Length; read++)\n    if (data[read] != 0)\n        data[write++] = data[read];\nwhile (write < data.Length)\n    data[write++] = 0;\nConsole.WriteLine(string.Join(\" \", data));\n",
+  "explanation": "Запись никогда не обгоняет чтение, поэтому непрочитанные значения не затираются. Дополнительная память — два индекса.",
+  "difficulty": "medium"
 }

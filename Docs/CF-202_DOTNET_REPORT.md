@@ -1,6 +1,6 @@
 # CF-202 — .NET эталонные решения
 
-Проверено: 2026-12-29T14:51:20.652Z. Цель: .NET 10, отдельная консольная программа и процесс для каждого упражнения. Сравнение stdout точное, с нормализацией только CRLF/LF.
+Проверено: 2026-12-29T15:12:11.974Z. Цель: .NET 10, отдельная консольная программа и процесс для каждого упражнения. Сравнение stdout точное, с нормализацией только CRLF/LF.
 
 | ID | Результат | Ожидаемый stdout |
 |---|---|---|
@@ -245,46 +245,67 @@
 | adv-ex-119/other-data | PASS | `a=2\nb=1\n` |
 | adv-ex-120 | PASS | `{"pump":5,"valve":7}\nTrue\n` |
 | adv-ex-120/other-data | PASS | `{"pump":8,"valve":7}\nTrue\n` |
-| alg-ex-001 | PASS | `4\n11\n13\n` |
-| alg-ex-001/other-data | PASS | `10\n11\n` |
-| alg-ex-002 | PASS | `16\n` |
-| alg-ex-002/other-data | PASS | `15\n` |
-| alg-ex-003 | PASS | `100 10000\n` |
-| alg-ex-003/other-data | PASS | `20 400\n` |
-| alg-ex-004 | PASS | `9\n` |
-| alg-ex-004/other-data | PASS | `1\n` |
-| alg-ex-005 | PASS | `9\n` |
-| alg-ex-005/other-data | PASS | `6\n` |
-| alg-ex-006 | PASS | `16 4\n1024 10\n` |
-| alg-ex-006/other-data | PASS | `16 4\n4096 12\n` |
-| alg-ex-007 | PASS | `4 12\n` |
-| alg-ex-007/other-data | PASS | `6 5\n` |
-| alg-ex-008 | PASS | `5,4,3,2,1\n` |
-| alg-ex-008/other-data | PASS | `10,9,8,7\n` |
-| alg-ex-009 | PASS | `-5\n` |
-| alg-ex-009/other-data | PASS | `-3\n` |
-| alg-ex-010 | PASS | `нет данных\n` |
-| alg-ex-010/other-data | PASS | `4\n` |
-| alg-ex-011 | PASS | `2 9\n` |
-| alg-ex-011/other-data | PASS | `-8 -1\n` |
-| alg-ex-012 | PASS | `4 5 1 2 3\n` |
-| alg-ex-012/other-data | PASS | `5 1 2 3 4\n` |
-| alg-ex-013 | PASS | `0 3 4 8 9 14\n` |
-| alg-ex-013/other-data | PASS | `0 2 4\n` |
-| alg-ex-014 | PASS | `6\n` |
-| alg-ex-014/other-data | PASS | `14\n` |
-| alg-ex-015 | PASS | `3\n` |
-| alg-ex-015/other-data | PASS | `4\n` |
-| alg-ex-016 | PASS | `False\n` |
-| alg-ex-016/other-data | PASS | `True\n` |
-| alg-ex-017 | PASS | `15\n` |
-| alg-ex-017/other-data | PASS | `6\n` |
-| alg-ex-018 | PASS | `3 1\n4 2\n` |
-| alg-ex-018/other-data | PASS | `7 5\n8 6\n` |
-| alg-ex-019 | PASS | `0 5 5 5 0\n` |
-| alg-ex-019/other-data | PASS | `0 2 2 2 0\n` |
-| alg-ex-020 | PASS | `1 5 5 6 6 2\n` |
-| alg-ex-020/other-data | PASS | `1 2 2 3 3 2\n` |
+| alg-ex-001 | PASS | `1: 4 -> 4\n2: 7 -> 11\n3: 2 -> 13\n` |
+| alg-ex-001/other-data | PASS | `1: 10 -> 10\n2: -3 -> 7\n` |
+| alg-ex-001/other-data-2 | PASS | `1: 5 -> 5\n` |
+| alg-ex-002 | PASS | `9\n` |
+| alg-ex-002/other-data | PASS | `99\n` |
+| alg-ex-002/other-data-2 | PASS | `7\n` |
+| alg-ex-003 | PASS | `5 6\n` |
+| alg-ex-003/other-data | PASS | `7 28\n` |
+| alg-ex-003/other-data-2 | PASS | `0 1\n` |
+| alg-ex-004 | PASS | `повтор 9, проверок 4\n` |
+| alg-ex-004/other-data | PASS | `повтор 1, проверок 3\n` |
+| alg-ex-004/other-data-2 | PASS | `повтор -1, проверок 3\n` |
+| alg-ex-005 | PASS | `10\n` |
+| alg-ex-005/other-data | PASS | `3\n` |
+| alg-ex-005/other-data-2 | PASS | `0\n` |
+| alg-ex-006 | PASS | `1594323\nвызовов: 5\n` |
+| alg-ex-006/other-data | PASS | `4611686018427387904\nвызовов: 7\n` |
+| alg-ex-006/other-data-2 | PASS | `1\nвызовов: 1\n` |
+| alg-ex-007 | PASS | `5 3 8 0 0 0\n` |
+| alg-ex-007/other-data | PASS | `0 0\n` |
+| alg-ex-007/other-data-2 | PASS | `7 7 0\n` |
+| alg-ex-008 | PASS | `1 5 4 3 2 6\n` |
+| alg-ex-008/other-data | PASS | `6 5 4 3 2 1\n` |
+| alg-ex-008/other-data-2 | PASS | `1 2 3 4 5 6\n` |
+| alg-ex-009 | PASS | `90 70\n` |
+| alg-ex-009/other-data | PASS | `30 20\n` |
+| alg-ex-009/other-data-2 | PASS | `5 1\n` |
+| alg-ex-010 | PASS | `-5, показание 2\n` |
+| alg-ex-010/other-data | PASS | `нет данных\n` |
+| alg-ex-010/other-data-2 | PASS | `7, показание 1\n` |
+| alg-ex-011 | PASS | `5 8 99 12 16\n` |
+| alg-ex-011/other-data | PASS | `99 5 8 12 16\n` |
+| alg-ex-011/other-data-2 | PASS | `5 8 12 16 99\n` |
+| alg-ex-012 | PASS | `2: 3 9\n` |
+| alg-ex-012/other-data | PASS | `0: \n` |
+| alg-ex-012/other-data-2 | PASS | `2: 1 2\n` |
+| alg-ex-013 | PASS | `17\n10\n7\n` |
+| alg-ex-013/other-data | PASS | `-5\n-4\n-7\n` |
+| alg-ex-013/other-data-2 | PASS | `4000000001\n2000000000\n0\n` |
+| alg-ex-014 | PASS | `отрезков 3, шагов 4\n` |
+| alg-ex-014/other-data | PASS | `отрезков 3, шагов 3\n` |
+| alg-ex-014/other-data-2 | PASS | `отрезков 0, шагов 2\n` |
+| alg-ex-015 | PASS | `нет\n` |
+| alg-ex-015/other-data | PASS | `да\n` |
+| alg-ex-015/other-data-2 | PASS | `да\n` |
+| alg-ex-015/other-data-3 | PASS | `да\n` |
+| alg-ex-016 | PASS | `e\n` |
+| alg-ex-016/other-data | PASS | `-\n` |
+| alg-ex-016/other-data-2 | PASS | `x\n` |
+| alg-ex-017 | PASS | `3 6\n2 5\n1 4\n` |
+| alg-ex-017/other-data | PASS | `7 8 9\n` |
+| alg-ex-017/other-data-2 | PASS | `2 4\n1 3\n` |
+| alg-ex-018 | PASS | `20\n` |
+| alg-ex-018/other-data | PASS | `6\n` |
+| alg-ex-018/other-data-2 | PASS | `14\n` |
+| alg-ex-019 | PASS | `4 4 4 8 8\n` |
+| alg-ex-019/other-data | PASS | `3 3 3 0 0\n` |
+| alg-ex-019/other-data-2 | PASS | `4 4 104 1 1\n` |
+| alg-ex-020 | PASS | `3 гостей в 12\n` |
+| alg-ex-020/other-data | PASS | `2 гостей в 12\n` |
+| alg-ex-020/other-data-2 | PASS | `3 гостей в 12\n` |
 | cs-ex-001 | PASS | `READY\n` |
 | cs-ex-002 | PASS | `ONLINE\nSYSTEM OK\n` |
 | cs-ex-003 | PASS | `75\n45\n` |
@@ -405,70 +426,102 @@
 | csc-ex-003/other-data | PASS | `Bucket: 7\nChecks: 3\n` |
 | csc-ex-004 | PASS | `Longest: 1\n` |
 | csc-ex-004/other-data | PASS | `Longest: 2\n` |
-| dp-ex-001 | PASS | `К оплате: 110\n` |
-| dp-ex-001/other-data | PASS | `К оплате: 80\n` |
-| dp-ex-002 | PASS | `1 К оплате: 110\n` |
-| dp-ex-002/other-data | PASS | `1 К оплате: 95\n` |
-| dp-ex-003 | PASS | `total=10\n` |
-| dp-ex-003/other-data | PASS | `total=6\n` |
-| dp-ex-004 | PASS | `total=10\ntotal;10\n` |
-| dp-ex-004/other-data | PASS | `total=7\ntotal;7\n` |
+| dp-ex-001 | PASS | `топливо 110, вода 50, всего 160\n` |
+| dp-ex-001/other-data | PASS | `топливо 80, вода 50, всего 130\n` |
+| dp-ex-001/other-data-2 | PASS | `топливо 110, вода 490, всего 600\n` |
+| dp-ex-002 | PASS | `строк: 3\nмасло: 40 \| фильтр: 15 \| итого: 55\n` |
+| dp-ex-002/other-data | PASS | `строк: 3\nвода: 5 \| фильтр: 15 \| итого: 20\n` |
+| dp-ex-002/other-data-2 | PASS | `строк: 3\nсвет: 0 \| фильтр: 15 \| итого: 15\n` |
+| dp-ex-003 | PASS | `среднее: 0\n` |
+| dp-ex-003/other-data | PASS | `среднее: 7\n` |
+| dp-ex-003/other-data-2 | PASS | `среднее: 9\n` |
+| dp-ex-004 | PASS | `сумма: 12\nsum;12\n` |
+| dp-ex-004/other-data | PASS | `сумма: 0\nsum;0\n` |
+| dp-ex-004/other-data-2 | PASS | `сумма: 6\nsum;6\n` |
 | dp-ex-005 | PASS | `150\n` |
-| dp-ex-005/other-data | PASS | `90\n` |
+| dp-ex-005/other-data | PASS | `140\n` |
+| dp-ex-005/other-data-2 | PASS | `200\n` |
 | dp-ex-006 | PASS | `250\n` |
-| dp-ex-006/other-data | PASS | `110\n` |
-| dp-ex-007 | PASS | `20\n16\n` |
-| dp-ex-007/other-data | PASS | `35\n49\n` |
-| dp-ex-008 | PASS | `30\n10\n` |
-| dp-ex-008/other-data | PASS | `8\n8\n` |
-| dp-ex-009 | PASS | `печать: отчёт\n` |
-| dp-ex-009/other-data | PASS | `печать: счёт\n` |
-| dp-ex-010 | PASS | `a\nb\n` |
-| dp-ex-010/other-data | PASS | `x\n` |
-| dp-ex-011 | PASS | `сохранено: A-1\n` |
-| dp-ex-011/other-data | PASS | `сохранено: B-7\n` |
-| dp-ex-012 | PASS | `1\n` |
-| dp-ex-012/other-data | PASS | `2\n` |
-| dp-ex-013 | PASS | `Ren летит\nRen лечит\n` |
-| dp-ex-013/other-data | PASS | `Mira летит\nMira лечит\n` |
-| dp-ex-014 | PASS | `удар мечом\nудар мечом\nвыстрел\n` |
-| dp-ex-014/other-data | PASS | `удар мечом\nудар мечом\nудар мечом\nвыстрел\n` |
-| dp-ex-015 | PASS | `отказ, остаток 50\n` |
-| dp-ex-015/other-data | PASS | `списано, остаток 20\n` |
-| dp-ex-016 | PASS | `False 50 10\n` |
-| dp-ex-016/other-data | PASS | `True 30 30\n` |
-| dp-ex-017 | PASS | `total;42\n` |
-| dp-ex-017/other-data | PASS | `total;5\n` |
-| dp-ex-018 | PASS | `total=7\n{"total":7}\n` |
-| dp-ex-018/other-data | PASS | `total=12\n{"total":12}\n` |
-| dp-ex-019 | PASS | `меню: тёмная кнопка, тёмная панель\n` |
-| dp-ex-019/other-data | PASS | `настройки: тёмная кнопка, тёмная панель\n` |
-| dp-ex-020 | PASS | `жёлтая кнопка\nчёрная панель\n` |
-| dp-ex-020/other-data | PASS | `светлая кнопка\nсветлая панель\n` |
-| dp-ex-021 | PASS | `status за 5 с\n` |
-| dp-ex-021/other-data | PASS | `status за 12 с\n` |
-| dp-ex-022 | PASS | `нужен адрес\n` |
-| dp-ex-022/other-data | PASS | `письмо для dock-4\n` |
-| dp-ex-023 | PASS | `имя\nимя,подпись\n` |
-| dp-ex-023/other-data | PASS | `имя\nимя,дата\n` |
-| dp-ex-024 | PASS | `1 6\n` |
-| dp-ex-024/other-data | PASS | `1 10\n` |
-| dp-ex-025 | PASS | `3 1\n` |
-| dp-ex-025/other-data | PASS | `5 1\n` |
-| dp-ex-026 | PASS | `1 1 запуск A\n` |
-| dp-ex-026/other-data | PASS | `1 1 запуск Q\n` |
-| dp-ex-027 | PASS | `100\n` |
-| dp-ex-027/other-data | PASS | `0\n` |
-| dp-ex-028 | PASS | `16 км\n` |
-| dp-ex-028/other-data | PASS | `40 км\n` |
-| dp-ex-029 | PASS | `экран: квадрат 4\n` |
-| dp-ex-029/other-data | PASS | `экран: квадрат 9\n` |
-| dp-ex-030 | PASS | `<svg>круг</svg>\n` |
-| dp-ex-030/other-data | PASS | `<svg>ромб</svg>\n` |
-| dp-ex-031 | PASS | `8\n` |
-| dp-ex-031/other-data | PASS | `14\n` |
-| dp-ex-032 | PASS | `50\n` |
-| dp-ex-032/other-data | PASS | `65\n` |
+| dp-ex-006/other-data | PASS | `0\n` |
+| dp-ex-006/other-data-2 | PASS | `100\n` |
+| dp-ex-007 | PASS | `50\n16\n` |
+| dp-ex-007/other-data | PASS | `50\n49\n` |
+| dp-ex-007/other-data-2 | PASS | `50\n0\n` |
+| dp-ex-008 | PASS | `0: договор соблюдён\n0: договор соблюдён\n` |
+| dp-ex-008/other-data | PASS | `30: договор соблюдён\n9: договор соблюдён\n` |
+| dp-ex-008/other-data-2 | PASS | `1: договор соблюдён\n0: договор соблюдён\n` |
+| dp-ex-009 | PASS | `печать: отчёт\nпечать: отчёт\nскан\n` |
+| dp-ex-009/other-data | PASS | `печать: схема\nпечать: схема\nскан\n` |
+| dp-ex-009/other-data-2 | PASS | `печать: отчёт\nпечать: отчёт\nкопия паспорта\n` |
+| dp-ex-010 | PASS | `остаток: 50\nостаток: 50\n` |
+| dp-ex-010/other-data | PASS | `остаток: 5\nостаток: 5\n` |
+| dp-ex-010/other-data-2 | PASS | `остаток: 0\nостаток: 0\n` |
+| dp-ex-011 | PASS | `в памяти: A-1,A-2\n` |
+| dp-ex-011/other-data | PASS | `в памяти: B-7,A-2\n` |
+| dp-ex-011/other-data-2 | PASS | `в памяти: A-1\n` |
+| dp-ex-012 | PASS | `A-1: принят\nA-2: повторить позже\nA-3: принят\n` |
+| dp-ex-012/other-data | PASS | `A-1: принят\nA-2: принят\nA-3: принят\n` |
+| dp-ex-012/other-data-2 | PASS | `A-1: повторить позже\nA-2: принят\nA-3: принят\n` |
+| dp-ex-013 | PASS | `разведчик: взлетает, сканирует\nбур: копает\n` |
+| dp-ex-013/other-data | PASS | `разведчик: сканирует\nбур: копает\n` |
+| dp-ex-013/other-data-2 | PASS | `разведчик: ждёт\nбур: копает\n` |
+| dp-ex-014 | PASS | `ход 1: Laser 50\nход 2: Laser 50\nход 3: Hammer 10\nход 4: Hammer 10\nочки: 120\n` |
+| dp-ex-014/other-data | PASS | `ход 1: Hammer 10\nход 2: Hammer 10\nход 3: Hammer 10\nход 4: Hammer 10\nочки: 40\n` |
+| dp-ex-014/other-data-2 | PASS | `ход 1: Laser 50\nход 2: Laser 50\nход 3: Laser 50\nход 4: Laser 50\nочки: 200\n` |
+| dp-ex-015 | PASS | `30: True, баланс 70\n500: False, баланс 70\n-50: False, баланс 70\n` |
+| dp-ex-015/other-data | PASS | `100: True, баланс 0\n1: False, баланс 0\n` |
+| dp-ex-015/other-data-2 | PASS | `0: False, баланс 100\n` |
+| dp-ex-016 | PASS | `False\n100 + 10 = 110\n` |
+| dp-ex-016/other-data | PASS | `True\n60 + 50 = 110\n` |
+| dp-ex-016/other-data-2 | PASS | `False\n100 + 10 = 110\n` |
+| dp-ex-017 | PASS | `total;7\ntotal=7\nнеизвестный формат\n` |
+| dp-ex-017/other-data | PASS | `total=7\ntotal;7\n` |
+| dp-ex-017/other-data-2 | PASS | `неизвестный формат\ntotal=7\n` |
+| dp-ex-018 | PASS | `готово: total;12\nготово: {"total":12}\n` |
+| dp-ex-018/other-data | PASS | `готово: total;0\nготово: {"total":0}\n` |
+| dp-ex-018/other-data-2 | PASS | `готово: total;345\nготово: {"total":345}\n` |
+| dp-ex-019 | PASS | `скорпион за укрытием: скала\nволк за укрытием: ель\n` |
+| dp-ex-019/other-data | PASS | `волк за укрытием: ель\nволк за укрытием: ель\n` |
+| dp-ex-019/other-data-2 | PASS | `скорпион за укрытием: скала\n` |
+| dp-ex-020 | PASS | `панель белая, кнопка синяя\nпанель чёрная, кнопка жёлтая\n` |
+| dp-ex-020/other-data | PASS | `панель чёрная, кнопка жёлтая\n` |
+| dp-ex-020/other-data-2 | PASS | `панель белая, кнопка синяя\nпанель белая, кнопка синяя\n` |
+| dp-ex-021 | PASS | `sensor/7: таймаут 5000, повторов 3\n` |
+| dp-ex-021/other-data | PASS | `sensor/7: таймаут 1000, повторов 3\n` |
+| dp-ex-021/other-data-2 | PASS | `sensor/7: таймаут 5000, повторов 9\n` |
+| dp-ex-022 | PASS | `lamp: a\nlamp: a,b\n` |
+| dp-ex-022/other-data | PASS | `повторы без таймаута\n` |
+| dp-ex-022/other-data-2 | PASS | `нет адреса\n` |
+| dp-ex-023 | PASS | `Шаблон: итоги, риски\nОтчёт: итоги, риски, графики\n` |
+| dp-ex-023/other-data | PASS | `Шаблон: итоги, риски\nОтчёт: \n` |
+| dp-ex-023/other-data-2 | PASS | `Шаблон: итоги, риски\nОтчёт: вывод, риски\n` |
+| dp-ex-024 | PASS | `образец: дрон 100, танк 300\nволна: дрон 70, танк 300\n` |
+| dp-ex-024/other-data | PASS | `образец: дрон 100, танк 300\nволна: дрон 100, танк 0\n` |
+| dp-ex-024/other-data-2 | PASS | `образец: дрон 100, танк 300\nволна: танк 300\n` |
+| dp-ex-025 | PASS | `старт\nчитаю настройки\nяркость 80\nяркость 80\nяркость 80\n` |
+| dp-ex-025/other-data | PASS | `старт\nчитаю настройки\nяркость 80\n` |
+| dp-ex-025/other-data-2 | PASS | `старт\n` |
+| dp-ex-026 | PASS | `первая: записей 1, ждали 1\nвторая: записей 1, ждали 1\n` |
+| dp-ex-026/other-data | PASS | `первая: записей 1, ждали 1\nвторая: записей 3, ждали 3\n` |
+| dp-ex-026/other-data-2 | PASS | `первая: записей 0, ждали 0\nвторая: записей 1, ждали 1\n` |
+| dp-ex-027 | PASS | `32F -> 0\n95F -> 35\n212F -> 100\n` |
+| dp-ex-027/other-data | PASS | `-40F -> -40\n` |
+| dp-ex-027/other-data-2 | PASS | `100F -> 37.8\n0F -> -17.8\n` |
+| dp-ex-028 | PASS | `500: Paid\n1500: NotEnoughMoney\n-1: Failed\n` |
+| dp-ex-028/other-data | PASS | `1000: Paid\n` |
+| dp-ex-028/other-data-2 | PASS | `1001: NotEnoughMoney\n0: Paid\n` |
+| dp-ex-029 | PASS | `круг размера 5\nкоробка размера 5\n<круг size="5" />\n<коробка size="5" />\n` |
+| dp-ex-029/other-data | PASS | `круг размера 1\nкоробка размера 1\n<круг size="1" />\n<коробка size="1" />\n` |
+| dp-ex-029/other-data-2 | PASS | `<круг size="5" />\n<коробка size="5" />\n` |
+| dp-ex-030 | PASS | `Speaker: 32\nSpeaker: 0\nLamp: 10\nLamp: 0\n` |
+| dp-ex-030/other-data | PASS | `Speaker: 24\nSpeaker: 0\nLamp: 4\nLamp: 0\n` |
+| dp-ex-030/other-data-2 | PASS | `Speaker: 56\nSpeaker: 0\nLamp: 10\nLamp: 0\n` |
+| dp-ex-031 | PASS | `всего 125\nпустая 0\n` |
+| dp-ex-031/other-data | PASS | `всего 620\nпустая 0\n` |
+| dp-ex-031/other-data-2 | PASS | `всего 120\nпустая 0\n` |
+| dp-ex-032 | PASS | `Станция\n  Обзор\n  Связь\n    Радио\n    Архив …\n  Выход\n` |
+| dp-ex-032/other-data | PASS | `Станция\n  Обзор\n  Связь\n    Радио\n    Архив\n      Старые записи\n  Выход\n` |
+| dp-ex-032/other-data-2 | PASS | `Станция\n  Обзор\n  Связь …\n  Выход\n` |
 | dp-ex-033 | PASS | `ответ на alpha\nget alpha\n` |
 | dp-ex-033/other-data | PASS | `ответ на omega\nget omega\n` |
 | dp-ex-034 | PASS | `данные dock, чтений 3, вызовов 1\n` |
@@ -907,6 +960,6 @@
 | jun-ex-058 | PASS | `LATE 8\nOK 8\nBAD\n` |
 | jun-ex-058/other-data | PASS | `OK 0\nBAD\nLATE 1\n` |
 
-Итог: **902/902**.
+Итог: **955/955**.
 
 Повторить: `npm run content:verify-dotnet`.

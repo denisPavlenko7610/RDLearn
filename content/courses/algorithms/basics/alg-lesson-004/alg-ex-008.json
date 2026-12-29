@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "alg-ex-008",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Разворот на месте",
-  "statement": "Разверни массив без второго массива.",
-  "starterCode": "int[] data = { 1, 2, 3, 4, 5 };\nfor (int left = 0, right = data.Length - 1; left < data.Length; left++, right--)\n    (data[left], data[right]) = (data[right], data[left]);\nConsole.WriteLine(string.Join(\",\", data));\n",
+  "title": "Разворот части",
+  "purpose": "Обмен крайних элементов разворачивает любой участок без копии.",
+  "statement": "Разверни на месте только участок от `from` до `to` включительно. Остальные элементы не трогай.",
+  "starterCode": "int[] data = { 1, 2, 3, 4, 5, 6 };\nint from = 1, to = 4;\nArray.Reverse(data);\nConsole.WriteLine(string.Join(\" \", data));\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "5,4,3,2,1\n"
+      "expectedStdout": "1 5 4 3 2 6\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "int[] data = { 1, 2, 3, 4, 5 };",
-          "to": "int[] data = { 7, 8, 9, 10 };"
+          "from": "from = 1, to = 4",
+          "to": "from = 0, to = 5"
         }
       ],
-      "expectedStdout": "10,9,8,7\n"
+      "expectedStdout": "6 5 4 3 2 1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "from = 1, to = 4",
+          "to": "from = 2, to = 2"
+        }
+      ],
+      "expectedStdout": "1 2 3 4 5 6\n"
     }
   ],
   "hints": [
-    "Какие элементы менять?",
-    "Первый с последним, затем ближе к центру.",
-    "Два индекса навстречу друг другу."
+    "Какие два элемента меняются местами первыми?",
+    "Начни с from и to, двигай индексы навстречу.",
+    "while (left < right) { (data[left], data[right]) = (data[right], data[left]); left++; right--; }"
   ],
-  "solution": "int[] data = { 1, 2, 3, 4, 5 };\nfor (int left = 0, right = data.Length - 1; left < right; left++, right--)\n    (data[left], data[right]) = (data[right], data[left]);\nConsole.WriteLine(string.Join(\",\", data));\n",
-  "explanation": "Дополнительная память постоянна.",
-  "difficulty": "medium",
-  "purpose": "Переписать копирование на обработку на месте."
+  "solution": "int[] data = { 1, 2, 3, 4, 5, 6 };\nint from = 1, to = 4;\nint left = from, right = to;\nwhile (left < right)\n{\n    (data[left], data[right]) = (data[right], data[left]);\n    left++;\n    right--;\n}\nConsole.WriteLine(string.Join(\" \", data));\n",
+  "explanation": "Условие `left < right` останавливает обмен на середине. Если дойти до конца, элементы поменяются обратно.",
+  "difficulty": "medium"
 }

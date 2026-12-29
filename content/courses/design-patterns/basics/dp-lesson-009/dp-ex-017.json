@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-017",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Фабрика экспортёров",
-  "statement": "Реализуй `CreateExporter` в `CsvJob`, чтобы он выдавал CSV.",
-  "starterCode": "int total = 42;\nReportJob job = new CsvJob();\nConsole.WriteLine(job.Run(total));\n\ninterface IExporter\n{\n    string Export(int total);\n}\n\nclass CsvExporter : IExporter\n{\n    public string Export(int total) => $\"total;{total}\";\n}\n\nclass TextExporter : IExporter\n{\n    public string Export(int total) => $\"total={total}\";\n}\n\nabstract class ReportJob\n{\n    protected abstract IExporter CreateExporter();\n\n    public string Run(int value) => CreateExporter().Export(value);\n}\n\nclass CsvJob : ReportJob\n{\n    protected override IExporter CreateExporter() => new TextExporter();\n}\n",
+  "title": "Единая точка выбора",
+  "purpose": "Выбор класса в одном месте не даёт форматам разойтись.",
+  "statement": "Напиши `Exporters.Create`: по строке `csv` или `text` верни экспортёр, а для остальных брось `ArgumentException`. Регистр букв не важен.",
+  "starterCode": "foreach (string format in new[] { \"CSV\", \"text\", \"xml\" })\n{\n    try\n    {\n        Console.WriteLine(Exporters.Create(format).Export(7));\n    }\n    catch (ArgumentException)\n    {\n        Console.WriteLine(\"неизвестный формат\");\n    }\n}\n\nstatic class Exporters\n{\n    public static IExporter Create(string format) => new TextExporter();\n}\n\ninterface IExporter { string Export(int total); }\nclass CsvExporter : IExporter { public string Export(int total) => $\"total;{total}\"; }\nclass TextExporter : IExporter { public string Export(int total) => $\"total={total}\"; }\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "total;42\n"
+      "expectedStdout": "total;7\ntotal=7\nнеизвестный формат\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "int total = 42;",
-          "to": "int total = 5;"
+          "from": "{ \"CSV\", \"text\", \"xml\" }",
+          "to": "{ \"Text\", \"csv\" }"
         }
       ],
-      "expectedStdout": "total;5\n"
+      "expectedStdout": "total=7\ntotal;7\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ \"CSV\", \"text\", \"xml\" }",
+          "to": "{ \"\", \"TEXT\" }"
+        }
+      ],
+      "expectedStdout": "неизвестный формат\ntotal=7\n"
     }
   ],
   "hints": [
-    "Что должен вернуть метод?",
-    "Объект с общим контрактом.",
-    "new CsvExporter()"
+    "Какой тип возвращает фабрика, чтобы вызывающий не знал конкретный класс?",
+    "Приведи строку к нижнему регистру и выбери через `switch`.",
+    "format.ToLowerInvariant() switch { \"csv\" => new CsvExporter(), ..., _ => throw new ArgumentException(format) }"
   ],
-  "solution": "int total = 42;\nReportJob job = new CsvJob();\nConsole.WriteLine(job.Run(total));\n\ninterface IExporter\n{\n    string Export(int total);\n}\n\nclass CsvExporter : IExporter\n{\n    public string Export(int total) => $\"total;{total}\";\n}\n\nclass TextExporter : IExporter\n{\n    public string Export(int total) => $\"total={total}\";\n}\n\nabstract class ReportJob\n{\n    protected abstract IExporter CreateExporter();\n\n    public string Run(int value) => CreateExporter().Export(value);\n}\n\nclass CsvJob : ReportJob\n{\n    protected override IExporter CreateExporter() => new CsvExporter();\n}\n",
-  "explanation": "Клиент не видит конкретного класса.",
-  "difficulty": "medium",
-  "purpose": "Вынести создание объекта в фабричный метод."
+  "solution": "foreach (string format in new[] { \"CSV\", \"text\", \"xml\" })\n{\n    try\n    {\n        Console.WriteLine(Exporters.Create(format).Export(7));\n    }\n    catch (ArgumentException)\n    {\n        Console.WriteLine(\"неизвестный формат\");\n    }\n}\n\nstatic class Exporters\n{\n    public static IExporter Create(string format) => format.ToLowerInvariant() switch\n    {\n        \"csv\" => new CsvExporter(),\n        \"text\" => new TextExporter(),\n        _ => throw new ArgumentException(format)\n    };\n}\n\ninterface IExporter { string Export(int total); }\nclass CsvExporter : IExporter { public string Export(int total) => $\"total;{total}\"; }\nclass TextExporter : IExporter { public string Export(int total) => $\"total={total}\"; }\n",
+  "explanation": "`ToLowerInvariant` не зависит от языка системы. Обычный `ToLower` в турецкой культуре превратил бы `I` в другую букву.",
+  "difficulty": "medium"
 }

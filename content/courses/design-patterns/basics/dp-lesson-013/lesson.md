@@ -1,87 +1,129 @@
-# Singleton и его цена
+# Singleton: один на всех
 
-Ты научишься делать единственный экземпляр и понимать, чем за это платят.
+Самый известный паттерн и самый частый повод для спора на собеседовании. Разберём, как его написать и почему им пользуются всё реже.
 
 ## Архив Горизонта
 
-Тесты проходили по отдельности и падали вместе: все пользовались одним глобальным журналом.
+Проверки проходили по одной и падали вместе. Все писали в один глобальный журнал, и каждая находила в нём чужие записи.
 
-## Потокобезопасный экземпляр
+## Единственный экземпляр
 
-`Lazy<T>` создаёт объект один раз, даже если обращаются несколько потоков.
+Singleton гарантирует, что объект класса один, и даёт к нему общий доступ.
 
 ```csharp run
-var a = Clock.Instance;
-var b = Clock.Instance;
-Console.WriteLine(ReferenceEquals(a, b));
-Console.WriteLine(Clock.Created);
+Log.Instance.Write("шлюз открыт");
+Log.Instance.Write("шлюз закрыт");
+Console.WriteLine(Log.Instance.Count);
+Console.WriteLine(ReferenceEquals(Log.Instance, Log.Instance));
 
-class Clock
+sealed class Log
 {
-    private static readonly Lazy<Clock> lazy = new(() => new Clock());
-    public static Clock Instance => lazy.Value;
-    public static int Created { get; private set; }
+    private static readonly Lazy<Log> instance = new(() => new Log());
+    public static Log Instance => instance.Value;
 
-    private Clock() => Created++;
+    private Log() { }
+
+    public int Count { get; private set; }
+    public void Write(string text) => Count++;
 }
 ```
 
 ```text output
-True
-1
-```
-
-## Что ломается
-
-Глобальное состояние живёт между тестами, а зависимость не видна в конструкторе.
-
-```csharp run
-Log.Instance.Count++;
-Console.WriteLine(Log.Instance.Count);
-Log.Instance.Count++;
-Console.WriteLine(Log.Instance.Count);
-
-class Log
-{
-    public static Log Instance { get; } = new();
-    public int Count;
-}
-```
-
-```text output
-1
 2
+True
 ```
 
-Второй «тест» видит следы первого. Передай объект параметром, и каждый получит свой.
+Закрытый конструктор не даёт создать второй объект снаружи. `Lazy<T>` создаёт значение при первом обращении и по умолчанию безопасен для потоков: сколько бы их ни пришло одновременно, создание выполнится один раз.
 
-```quiz dp-q-131
-Чем глобальный Singleton мешает тестам?
-- [x] Состояние переходит из теста в тест
-- [ ] Он не компилируется в тестах
-- [ ] Его нельзя вызвать дважды
-> Изоляция пропадает.
+```bug
+Два потока получили разные экземпляры. Какая строка это позволяет?
+---
+sealed class Log
+{
+    private static Log? instance;
+    public static Log Instance
+    {
+        get
+        {
+            if (instance == null) <-
+                instance = new Log();
+            return instance;
+        }
+    }
+    private Log() { }
+}
+> Оба потока могут проверить `null` до того, как первый успеет присвоить. Спасает `Lazy<T>`, а если ленивость не нужна — простое `static readonly Log Instance = new();`: статические поля среда инициализирует один раз.
 ```
 
-```text
-Плохо: OrderService → Log.Instance (скрыто)
-Лучше: OrderService(ILog log) ← Program создаёт один
+## Скрытая зависимость
+
+```csharp run
+using System.Collections.Generic;
+
+var gate = new Gate();
+gate.Open();
+Console.WriteLine(Journal.Instance.Lines.Count);
+
+class Gate
+{
+    public void Open() => Journal.Instance.Lines.Add("открыт");
+}
+
+sealed class Journal
+{
+    public static readonly Journal Instance = new();
+    private Journal() { }
+    public List<string> Lines { get; } = new();
+}
 ```
 
-## Важно
+```text output
+1
+```
 
-Время жизни «singleton» в контейнере внедрения зависимостей — это не тот же паттерн: объект один на приложение, но класс не навязывает это и его легко подменить.
+По строке `new Gate()` не видно, что шлюз пишет в глобальный журнал. Подменить его в проверке нельзя, а записи остаются и достаются следующей проверке.
 
-```quiz dp-q-132
-Что значит singleton lifetime в DI-контейнере?
-- [x] Контейнер отдаёт один экземпляр, а класс об этом не знает
-- [ ] Класс с приватным конструктором и статическим полем
-- [ ] Экземпляр на каждый запрос
-> Единственность обеспечивает сборка, а не класс.
+## Один экземпляр без глобального доступа
+
+Требование «объект должен быть один» и требование «доступен отовсюду» — разные. Первое обычно законно, второе и создаёт проблемы. Объект создают один раз при сборке программы и передают тем, кому он нужен:
+
+```csharp run
+using System.Collections.Generic;
+
+var journal = new Journal();
+new Gate(journal).Open();
+new Pump(journal).Start();
+Console.WriteLine(string.Join(", ", journal.Lines));
+
+class Gate(Journal journal) { public void Open() => journal.Lines.Add("шлюз"); }
+class Pump(Journal journal) { public void Start() => journal.Lines.Add("насос"); }
+class Journal { public List<string> Lines { get; } = new(); }
+```
+
+```text output
+шлюз, насос
+```
+
+Экземпляр один, а в проверке каждый раз создают новый.
+
+```quiz dp-q-133
+В контейнере зависимостей ASP.NET Core журнал зарегистрировали через `AddSingleton`. Это паттерн Singleton?
+- [x] Нет: контейнер хранит один экземпляр, но класс его не навязывает
+- [ ] Да: название совпадает, значит, и устройство то же
+- [ ] Нет: `AddSingleton` создаёт объект на каждый запрос
+> Это время жизни. Класс остаётся обычным, его получают через конструктор и легко подменяют. Для объекта на запрос есть `AddScoped`.
+```
+
+```quiz dp-q-134
+Когда статический доступ почти не вредит?
+- [x] Объект неизменяемый и не хранит состояния, как `StringComparer.Ordinal`
+- [ ] Объект копит данные из разных частей программы
+- [ ] Объект открывает соединение с базой
+> Вредит не единственность, а общее изменяемое состояние, о котором не говорит ни один конструктор.
 ```
 
 ## Что запомнить
 
-- `Lazy<T>` даёт потокобезопасное создание.
-- Глобальный доступ прячет зависимости.
-- Один экземпляр можно получить и без паттерна.
+- Потокобезопасный Singleton — `Lazy<T>` или `static readonly`.
+- Глобальное изменяемое состояние скрывает зависимости и связывает проверки.
+- Один экземпляр чаще получают сборкой: создать раз и передать.

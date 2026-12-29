@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-028",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Единицы расстояния",
-  "statement": "Старая карта отдаёт мили. Дай приложению километры: 1 миля равна 1.6 км.",
-  "starterCode": "int miles = 10;\nIDistance map = new MapAdapter(new OldMap(miles));\nConsole.WriteLine($\"{map.Kilometers()} км\");\n\ninterface IDistance\n{\n    int Kilometers();\n}\n\nclass OldMap(int miles)\n{\n    public int Miles() => miles;\n}\n\nclass MapAdapter(OldMap old) : IDistance\n{\n    public int Kilometers() => old.Miles();\n}\n",
+  "title": "Перевести чужие ошибки",
+  "purpose": "Адаптер переводит не только данные, но и отказы.",
+  "statement": "Библиотека оплаты сообщает результат кодами: 0 — успех, 7 — нет средств, остальное — сбой. Наш код ждёт `PaymentResult`. Сделай перевод в `BankAdapter`, а сумму передавай в копейках: библиотека считает в них.",
+  "starterCode": "IPayments payments = new BankAdapter(new LegacyBank());\nforeach (int amount in new[] { 500, 1500, -1 })\n    Console.WriteLine($\"{amount}: {payments.Pay(amount)}\");\n\nenum PaymentResult { Paid, NotEnoughMoney, Failed }\n\ninterface IPayments\n{\n    PaymentResult Pay(int rubles);\n}\n\nclass LegacyBank\n{\n    private const long LimitKopecks = 100_000;\n    public int DoTransfer(long kopecks) => kopecks < 0 ? 13 : kopecks > LimitKopecks ? 7 : 0;\n}\n\nclass BankAdapter(LegacyBank bank) : IPayments\n{\n    public PaymentResult Pay(int rubles)\n    {\n        bank.DoTransfer(rubles);\n        return PaymentResult.Paid;\n    }\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "16 км\n"
+      "expectedStdout": "500: Paid\n1500: NotEnoughMoney\n-1: Failed\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "int miles = 10;",
-          "to": "int miles = 25;"
+          "from": "{ 500, 1500, -1 }",
+          "to": "{ 1000 }"
         }
       ],
-      "expectedStdout": "40 км\n"
+      "expectedStdout": "1000: Paid\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ 500, 1500, -1 }",
+          "to": "{ 1001, 0 }"
+        }
+      ],
+      "expectedStdout": "1001: NotEnoughMoney\n0: Paid\n"
     }
   ],
   "hints": [
-    "Где делать перевод?",
-    "Внутри адаптера.",
-    "old.Miles() * 16 / 10"
+    "Что значит число 500 для нашего кода и что для банка?",
+    "Умножь сумму на 100, а код переведи через `switch`.",
+    "7 => PaymentResult.NotEnoughMoney,"
   ],
-  "solution": "int miles = 10;\nIDistance map = new MapAdapter(new OldMap(miles));\nConsole.WriteLine($\"{map.Kilometers()} км\");\n\ninterface IDistance\n{\n    int Kilometers();\n}\n\nclass OldMap(int miles)\n{\n    public int Miles() => miles;\n}\n\nclass MapAdapter(OldMap old) : IDistance\n{\n    public int Kilometers() => old.Miles() * 16 / 10;\n}\n",
-  "explanation": "Приложение не знает про мили.",
-  "difficulty": "medium",
-  "purpose": "Обернуть старый API адаптером."
+  "solution": "IPayments payments = new BankAdapter(new LegacyBank());\nforeach (int amount in new[] { 500, 1500, -1 })\n    Console.WriteLine($\"{amount}: {payments.Pay(amount)}\");\n\nenum PaymentResult { Paid, NotEnoughMoney, Failed }\n\ninterface IPayments\n{\n    PaymentResult Pay(int rubles);\n}\n\nclass LegacyBank\n{\n    private const long LimitKopecks = 100_000;\n    public int DoTransfer(long kopecks) => kopecks < 0 ? 13 : kopecks > LimitKopecks ? 7 : 0;\n}\n\nclass BankAdapter(LegacyBank bank) : IPayments\n{\n    public PaymentResult Pay(int rubles) => bank.DoTransfer(rubles * 100L) switch\n    {\n        0 => PaymentResult.Paid,\n        7 => PaymentResult.NotEnoughMoney,\n        _ => PaymentResult.Failed\n    };\n}\n",
+  "explanation": "Числовые коды и копейки остались внутри адаптера. Остальная программа говорит о результате словами.",
+  "difficulty": "medium"
 }

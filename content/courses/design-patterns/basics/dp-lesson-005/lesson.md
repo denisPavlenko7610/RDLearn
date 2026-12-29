@@ -1,24 +1,17 @@
 # ISP: маленькие интерфейсы
 
-Ты научишься не заставлять класс реализовывать то, чего он не умеет.
+Интерфейс обещает больше, чем умеет класс, и приходится писать методы-заглушки. Найдём, где разрезать.
 
 ## Архив Горизонта
 
-Простой принтер «умел» сканировать: метод был, но бросал исключение.
+Простой принтер «умел» сканировать: метод у него был. На вызов он отвечал исключением, и копия протокола пропала.
 
-## Один большой интерфейс
+## Заглушка вместо ответа
 
-```csharp run
-var printer = new Printer();
-printer.Print("отчёт");
-try
-{
-    printer.Scan();
-}
-catch (NotSupportedException)
-{
-    Console.WriteLine("не умею");
-}
+```csharp run crash
+IMachine device = new Printer();
+device.Print("отчёт");
+device.Scan();
 
 interface IMachine
 {
@@ -33,24 +26,21 @@ class Printer : IMachine
 }
 ```
 
-```text output
-печать: отчёт
-не умею
-```
+Компилятор доволен: `Printer` реализует все методы. Ошибка обнаружилась только при работе. ISP, принцип разделения интерфейсов, говорит: код не должен зависеть от методов, которыми он не пользуется.
 
-Ошибка видна только во время работы.
+## Режем по клиентам
 
-## Разделить по клиентам
+Клиент здесь — код, который вызывает интерфейс. Один печатает, другой сканирует. Это и есть линия разреза.
 
 ```csharp run
 var printer = new Printer();
 var combo = new Combo();
-Show(printer);
-Show(combo);
-Copy(combo);
+PrintReport(printer);
+PrintReport(combo);
+Copy(combo, printer);
 
-static void Show(IPrinter device) => device.Print("отчёт");
-static void Copy(IScanner device) => Console.WriteLine(device.Scan());
+static void PrintReport(IPrinter device) => device.Print("отчёт");
+static void Copy(IScanner from, IPrinter to) => to.Print(from.Scan());
 
 interface IPrinter
 {
@@ -70,45 +60,72 @@ class Printer : IPrinter
 class Combo : IPrinter, IScanner
 {
     public void Print(string text) => Console.WriteLine($"комбайн: {text}");
-    public string Scan() => "скан готов";
+    public string Scan() => "скан протокола";
 }
 ```
 
 ```text output
 принтер: отчёт
 комбайн: отчёт
-скан готов
-```
-
-Компилятор не даст передать принтер туда, где нужен сканер.
-
-```quiz dp-q-051
-Что говорит ISP?
-- [x] Клиент не должен зависеть от ненужных методов
-- [ ] Интерфейс должен иметь один метод всегда
-- [ ] Классам нельзя реализовать два интерфейса
-> Интерфейс определяют по потребности клиента.
+принтер: скан протокола
 ```
 
 ```text
-Show → IPrinter ← Printer, Combo
-Copy → IScanner ← Combo
+PrintReport ──► IPrinter ◄── Printer, Combo
+Copy ──► IScanner ◄── Combo
+Copy ──► IPrinter
 ```
 
-## Компромисс
+Класс может реализовать сколько угодно интерфейсов. А `Copy` просит ровно то, что использует, и принтер вместо сканера ему уже не передать.
 
-Много крошечных интерфейсов тоже мешает. Группируют то, чем клиенты пользуются вместе.
+```csharp run broken
+Copy(new Printer());
 
-```quiz dp-q-052
-Как понять, что интерфейс слишком большой?
-- [x] Реализации бросают NotSupportedException
-- [ ] В нём два метода
-- [ ] Его реализуют два класса
-> Реализация не может выполнить обещанное.
+static void Copy(IScanner device) => Console.WriteLine(device.Scan());
+
+interface IScanner
+{
+    string Scan();
+}
+
+class Printer
+{
+    public void Print(string text) => Console.WriteLine(text);
+}
+```
+
+Ошибка переехала из ночной смены в компилятор. Чтобы программа собралась, передай устройство, которое умеет сканировать.
+
+```fill dp-q-053
+Метод только читает остаток. Какой параметр ему подходит лучше всего?
+---
+Show(new Tank());
+
+static void Show([[IReadOnlyLevel|IPump|Tank]] source) => Console.WriteLine(source.Level);
+
+interface IReadOnlyLevel { int Level { get; } }
+interface IPump { void Fill(int litres); }
+
+class Tank : IReadOnlyLevel, IPump
+{
+    public int Level { get; private set; } = 40;
+    public void Fill(int litres) => Level += litres;
+}
+> `Tank` тоже скомпилировался бы, но разрешил бы методу менять уровень. Узкий интерфейс говорит читателю: здесь только смотрят.
+```
+
+Так устроена и сама библиотека .NET: методу, который только перебирает, хватает `IEnumerable<T>`, а не `List<T>`.
+
+```quiz dp-q-054
+Все клиенты всегда вызывают `Open`, `Read` и `Close` вместе. Нужны ли три интерфейса?
+- [x] Нет: их используют вместе, значит, это один интерфейс
+- [ ] Да: в интерфейсе должен быть один метод
+- [ ] Да: иначе класс нельзя будет протестировать
+> Размер определяют не числом методов, а тем, кто чем пользуется. Лишнее дробление заставит передавать три параметра вместо одного.
 ```
 
 ## Что запомнить
 
-- Интерфейс строят от клиента.
-- Ненужные методы выносят.
-- Ошибки лучше ловить при компиляции.
+- Интерфейс строят от клиента, а не от возможностей класса.
+- Заглушка с `NotSupportedException` — признак лишнего метода.
+- Методы, которые нужны вместе, остаются вместе.
