@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "gm-ex-902",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Лечебный молот",
+  "purpose": "Броня гасит удар, но никогда не лечит.",
+  "request": {
+    "programId": "healing-hammer",
+    "speaker": "ren",
+    "mood": "surprised",
+    "text": "Я поставил доспеху защиту 120%, и молот меня вылечил. Сэм уже встал в очередь. Сделай, чтобы удар оставался ударом.",
+    "after": {
+      "mood": "laugh",
+      "text": "Удар как удар. Очередь разошлась, Сэм просит вернуть как было."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Броня 1.2 должна превратиться в 0.8 до умножения, а не после."
+    }
+  },
+  "statement": "Напиши `Hit(damage, bonus, armor)`: урон умножают на `1 + bonus`, затем на `1 - armor`. Броня больше 0.8 считается как 0.8. Верни целое, округлённое через `Math.Round`.",
+  "starterCode": "using System;\n\nConsole.WriteLine(Hit(100, 0.5, 0.2));\n\nint Hit(double damage, double bonus, double armor)\n{\n    return (int)(damage * (1 - armor));\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "120\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Hit(100, 0.5, 0.2)",
+          "to": "Hit(100, 0, 1.2)"
+        }
+      ],
+      "expectedStdout": "20\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "Hit(100, 0.5, 0.2)",
+          "to": "Hit(37, 0.1, 0.8)"
+        }
+      ],
+      "expectedStdout": "8\n"
+    }
+  ],
+  "hints": [
+    "Ограничь броню первой строкой: `Math.Min(armor, 0.8)`.",
+    "Дальше два умножения.",
+    "`(int)Math.Round(...)`"
+  ],
+  "solution": "using System;\n\nConsole.WriteLine(Hit(100, 0.5, 0.2));\n\nint Hit(double damage, double bonus, double armor)\n{\n    armor = Math.Min(armor, 0.8);\n    return (int)Math.Round(damage * (1 + bonus) * (1 - armor));\n}\n",
+  "explanation": "Даже лучший доспех пропускает пятую часть удара.",
+  "difficulty": "hard"
+}

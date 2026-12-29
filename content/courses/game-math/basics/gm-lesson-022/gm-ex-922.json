@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "gm-ex-922",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "С большим достоинством",
+  "purpose": "Нормаль по трём точкам и решение, можно ли садиться.",
+  "request": {
+    "programId": "with-dignity",
+    "speaker": "vera",
+    "mood": "shy",
+    "text": "Я посадила челнок ровно, а склон был неровный. Мы съехали. С достоинством, но съехали. Проверь склон до посадки.",
+    "after": {
+      "mood": "happy",
+      "text": "Села с первого раза! Чай допила наверху, с видом."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Если нормаль смотрит под землю, склон от этого круче не стал. А предел проверяй косинусом."
+    }
+  },
+  "statement": "Три ноги челнока касаются земли в точках `a`, `b`, `c`. Напиши `CanLand(a, b, c, limit)`: угол склона не больше `limit` градусов. Порядок точек может быть любым.",
+  "starterCode": "using System;\nusing System.Numerics;\n\nConsole.WriteLine(CanLand(new(0, 0, 0), new(1, 0, 0), new(0, 0, 1), 10));\n\nbool CanLand(Vector3 a, Vector3 b, Vector3 c, float limit)\n{\n    return a.X == b.X && b.X == c.X;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "True\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "new(0, 0, 0), new(1, 0, 0), new(0, 0, 1), 10",
+          "to": "new(0, 0, 0), new(1, 1, 0), new(0, 0, 1), 30"
+        }
+      ],
+      "expectedStdout": "False\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "new(0, 0, 0), new(1, 0, 0), new(0, 0, 1), 10",
+          "to": "new(0, 0, 0), new(0, 0, 4), new(4, 1, 0), 20"
+        }
+      ],
+      "expectedStdout": "True\n"
+    }
+  ],
+  "hints": [
+    "Два вектора поверхности: `b - a` и `c - a`.",
+    "Нормаль: `Vector3.Normalize(Vector3.Cross(...))`.",
+    "Нормаль может смотреть вниз, поэтому возьми `Math.Abs(normal.Y)` и сравни с косинусом `limit`."
+  ],
+  "solution": "using System;\nusing System.Numerics;\n\nConsole.WriteLine(CanLand(new(0, 0, 0), new(1, 0, 0), new(0, 0, 1), 10));\n\nbool CanLand(Vector3 a, Vector3 b, Vector3 c, float limit)\n{\n    Vector3 normal = Vector3.Normalize(Vector3.Cross(b - a, c - a));\n    return Math.Abs(normal.Y) >= MathF.Cos(limit * MathF.PI / 180);\n}\n",
+  "explanation": "Три точки, одна нормаль, и челнок знает, где не стоит садиться.",
+  "difficulty": "hard"
+}

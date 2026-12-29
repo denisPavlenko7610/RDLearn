@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "gm-ex-906",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Две лишние клетки",
+  "purpose": "Два расстояния рядом: по прямой и по кварталам.",
+  "request": {
+    "programId": "two-extra-cells",
+    "speaker": "iona",
+    "mood": "shy",
+    "text": "Я сложила клетки и отправила экспедицию на семь, а маяк стоял на пятой. Пусть карта честно показывает оба пути.",
+    "after": {
+      "mood": "happy",
+      "text": "Записала в архив: «Маяк на прежнем месте. Лишние клетки списаны»."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "По улицам складывают модули. Координата на западе отрицательная, а идти туда всё равно надо."
+    }
+  },
+  "statement": "Напиши `Route(x, y)`: путь от нуля до точки. Верни `Прямо 5.0, по улицам 7`. Если по прямой выходит не больше 1, верни `Мы на месте`.",
+  "starterCode": "using System;\n\nConsole.WriteLine(Route(4, 3));\n\nstring Route(int x, int y)\n{\n    return $\"Прямо {x + y}, по улицам {x + y}\";\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Прямо 5.0, по улицам 7\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Route(4, 3)",
+          "to": "Route(-6, 8)"
+        }
+      ],
+      "expectedStdout": "Прямо 10.0, по улицам 14\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "Route(4, 3)",
+          "to": "Route(0, -1)"
+        }
+      ],
+      "expectedStdout": "Мы на месте\n"
+    }
+  ],
+  "hints": [
+    "По улицам: `Math.Abs(x) + Math.Abs(y)`.",
+    "По прямой: корень из суммы квадратов.",
+    "Проверку «на месте» поставь до ответа."
+  ],
+  "solution": "using System;\n\nConsole.WriteLine(Route(4, 3));\n\nstring Route(int x, int y)\n{\n    double straight = Math.Sqrt(x * x + y * y);\n    if (straight <= 1)\n        return \"Мы на месте\";\n    return $\"Прямо {straight:0.0}, по улицам {Math.Abs(x) + Math.Abs(y)}\";\n}\n",
+  "explanation": "Карта теперь предупреждает, какой дорогой придётся идти.",
+  "difficulty": "hard"
+}

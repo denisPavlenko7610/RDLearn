@@ -1,6 +1,6 @@
 # CF-202 — .NET эталонные решения
 
-Проверено: 2026-12-29T22:58:47.267Z. Цель: .NET 10, отдельная консольная программа и процесс для каждого упражнения. Сравнение stdout точное, с нормализацией только CRLF/LF.
+Проверено: 2026-12-29T23:24:16.977Z. Цель: .NET 10, отдельная консольная программа и процесс для каждого упражнения. Сравнение stdout точное, с нормализацией только CRLF/LF.
 
 | ID | Результат | Ожидаемый stdout |
 |---|---|---|
@@ -1143,6 +1143,233 @@
 | dp-ex-090 | PASS | `New: 1, 10\nPaid: 2, 150\nShipped: 0, 0\nCancelled: 1, 70\nвсего: 3, 160\n` |
 | dp-ex-090/other-data | PASS | `New: 1, 10\nPaid: 1, 100\nShipped: 1, 50\nCancelled: 1, 70\nвсего: 3, 160\n` |
 | dp-ex-090/other-data-2 | PASS | `New: 1, 10\nPaid: 1, 50\nShipped: 0, 0\nCancelled: 2, 170\nвсего: 2, 60\n` |
+| gm-ex-001 | PASS | `-1\n` |
+| gm-ex-001/other-data | PASS | `1\n` |
+| gm-ex-001/other-data-2 | PASS | `0\n` |
+| gm-ex-002 | PASS | `-1\n` |
+| gm-ex-002/other-data | PASS | `10\n` |
+| gm-ex-002/other-data-2 | PASS | `-8\n` |
+| gm-ex-003 | PASS | `0.75\n` |
+| gm-ex-003/other-data | PASS | `0.25\n` |
+| gm-ex-003/other-data-2 | PASS | `1\n` |
+| gm-ex-004 | PASS | `144\n` |
+| gm-ex-004/other-data | PASS | `75\n` |
+| gm-ex-004/other-data-2 | PASS | `84\n` |
+| gm-ex-005 | PASS | `.#.#\n#.#.\n.#.#\n#.#.\n` |
+| gm-ex-005/other-data | PASS | `.#.\n#.#\n.#.\n` |
+| gm-ex-006 | PASS | `2\n` |
+| gm-ex-006/other-data | PASS | `-1\n` |
+| gm-ex-006/other-data-2 | PASS | `-2\n` |
+| gm-ex-007 | PASS | `100\n` |
+| gm-ex-007/other-data | PASS | `0\n` |
+| gm-ex-007/other-data-2 | PASS | `75\n` |
+| gm-ex-008 | PASS | `0.5\n` |
+| gm-ex-008/other-data | PASS | `1\n` |
+| gm-ex-008/other-data-2 | PASS | `0\n` |
+| gm-ex-008/other-data-3 | PASS | `0.25\n` |
+| gm-ex-009 | PASS | `True\n` |
+| gm-ex-009/other-data | PASS | `False\n` |
+| gm-ex-009/other-data-2 | PASS | `False\n` |
+| gm-ex-010 | PASS | `10:05\n` |
+| gm-ex-010/other-data | PASS | `0:00\n` |
+| gm-ex-010/other-data-2 | PASS | `1:59\n` |
+| gm-ex-011 | PASS | `5.0\n` |
+| gm-ex-011/other-data | PASS | `9.5\n` |
+| gm-ex-011/other-data-2 | PASS | `5.0\n` |
+| gm-ex-012 | PASS | `True\n` |
+| gm-ex-012/other-data | PASS | `False\n` |
+| gm-ex-012/other-data-2 | PASS | `False\n` |
+| gm-ex-012/other-data-3 | PASS | `True\n` |
+| gm-ex-013 | PASS | `2 1\n` |
+| gm-ex-013/other-data | PASS | `-5 0\n` |
+| gm-ex-013/other-data-2 | PASS | `-3 2\n` |
+| gm-ex-014 | PASS | `-1 -1\n` |
+| gm-ex-014/other-data | PASS | `2 0\n` |
+| gm-ex-014/other-data-2 | PASS | `8 2\n` |
+| gm-ex-015 | PASS | `7.07 7.07\n` |
+| gm-ex-015/other-data | PASS | `-6.00 8.00\n` |
+| gm-ex-015/other-data-2 | PASS | `0.00 -10.00\n` |
+| gm-ex-016 | PASS | `0.30 0.40\n` |
+| gm-ex-016/other-data | PASS | `0.71 0.71\n` |
+| gm-ex-016/other-data-2 | PASS | `0.00 0.00\n` |
+| gm-ex-017 | PASS | `10\n` |
+| gm-ex-017/other-data | PASS | `3\n` |
+| gm-ex-017/other-data-2 | PASS | `1\n` |
+| gm-ex-018 | PASS | `3\n` |
+| gm-ex-018/other-data | PASS | `2\n` |
+| gm-ex-018/other-data-2 | PASS | `0\n` |
+| gm-ex-019 | PASS | `2\n` |
+| gm-ex-019/other-data | PASS | `5\n` |
+| gm-ex-019/other-data-2 | PASS | `1\n` |
+| gm-ex-020 | PASS | `9.502\n` |
+| gm-ex-020/other-data | PASS | `9.502\n` |
+| gm-ex-020/other-data-2 | PASS | `6.321\n` |
+| gm-ex-021 | PASS | `0.50 0.87\n` |
+| gm-ex-021/other-data | PASS | `-0.71 0.71\n` |
+| gm-ex-021/other-data-2 | PASS | `0.87 -0.50\n` |
+| gm-ex-022 | PASS | `12.0 20.0\n9.0 21.7\n9.0 18.3\n` |
+| gm-ex-022/other-data | PASS | `12.0 20.0\n11.0 21.7\n9.0 21.7\n8.0 20.0\n9.0 18.3\n11.0 18.3\n` |
+| gm-ex-022/other-data-2 | PASS | `12.0 20.0\n10.6 21.9\n8.4 21.2\n8.4 18.8\n10.6 18.1\n` |
+| gm-ex-023 | PASS | `45\n` |
+| gm-ex-023/other-data | PASS | `135\n` |
+| gm-ex-023/other-data-2 | PASS | `90\n` |
+| gm-ex-024 | PASS | `2\n` |
+| gm-ex-024/other-data | PASS | `7\n` |
+| gm-ex-024/other-data-2 | PASS | `4\n` |
+| gm-ex-024/other-data-3 | PASS | `0\n` |
+| gm-ex-025 | PASS | `-1 3\n` |
+| gm-ex-025/other-data | PASS | `-1 0\n` |
+| gm-ex-025/other-data-2 | PASS | `-1 -2\n` |
+| gm-ex-026 | PASS | `5.00 7.00\n` |
+| gm-ex-026/other-data | PASS | `3.00 5.00\n` |
+| gm-ex-026/other-data-2 | PASS | `6.41 3.59\n` |
+| gm-ex-027 | PASS | `20\n` |
+| gm-ex-027/other-data | PASS | `10\n` |
+| gm-ex-027/other-data-2 | PASS | `10\n` |
+| gm-ex-028 | PASS | `50.0\n` |
+| gm-ex-028/other-data | PASS | `0.0\n` |
+| gm-ex-028/other-data-2 | PASS | `30.0\n` |
+| gm-ex-029 | PASS | `направо\n` |
+| gm-ex-029/other-data | PASS | `налево\n` |
+| gm-ex-029/other-data-2 | PASS | `прямо\n` |
+| gm-ex-030 | PASS | `True\n` |
+| gm-ex-030/other-data | PASS | `False\n` |
+| gm-ex-030/other-data-2 | PASS | `True\n` |
+| gm-ex-030/other-data-3 | PASS | `False\n` |
+| gm-ex-031 | PASS | `Монета взята\n` |
+| gm-ex-031/other-data | PASS | `Далеко\n` |
+| gm-ex-031/other-data-2 | PASS | `Монета взята\n` |
+| gm-ex-032 | PASS | `False\n` |
+| gm-ex-032/other-data | PASS | `True\n` |
+| gm-ex-032/other-data-2 | PASS | `False\n` |
+| gm-ex-032/other-data-3 | PASS | `True\n` |
+| gm-ex-033 | PASS | `4.0 6.0\n` |
+| gm-ex-033/other-data | PASS | `1.0 2.0\n` |
+| gm-ex-033/other-data-2 | PASS | `7.0 10.0\n` |
+| gm-ex-034 | PASS | `False\n` |
+| gm-ex-034/other-data | PASS | `True\n` |
+| gm-ex-034/other-data-2 | PASS | `False\n` |
+| gm-ex-035 | PASS | `3 4\n` |
+| gm-ex-035/other-data | PASS | `3 4\n` |
+| gm-ex-035/other-data-2 | PASS | `3 -4\n` |
+| gm-ex-036 | PASS | `3 0\n` |
+| gm-ex-036/other-data | PASS | `3 4\n` |
+| gm-ex-036/other-data-2 | PASS | `0 0\n` |
+| gm-ex-037 | PASS | `6.32\n` |
+| gm-ex-037/other-data | PASS | `3.16\n` |
+| gm-ex-037/other-data-2 | PASS | `0.00\n` |
+| gm-ex-038 | PASS | `7\n` |
+| gm-ex-038/other-data | PASS | `-4\n` |
+| gm-ex-038/other-data-2 | PASS | `7\n` |
+| gm-ex-039 | PASS | `5\n` |
+| gm-ex-039/other-data | PASS | `0\n` |
+| gm-ex-039/other-data-2 | PASS | `3.25\n` |
+| gm-ex-040 | PASS | `13.34\n` |
+| gm-ex-040/other-data | PASS | `10.00\n` |
+| gm-ex-040/other-data-2 | PASS | `12.81\n` |
+| gm-ex-041 | PASS | `11\n` |
+| gm-ex-041/other-data | PASS | `1\n` |
+| gm-ex-041/other-data-2 | PASS | `6\n` |
+| gm-ex-042 | PASS | `щука\n` |
+| gm-ex-042/other-data | PASS | `карась\n` |
+| gm-ex-042/other-data-2 | PASS | `сапог\n` |
+| gm-ex-043 | PASS | `5.0\n` |
+| gm-ex-043/other-data | PASS | `0.0\n` |
+| gm-ex-043/other-data-2 | PASS | `10.0\n` |
+| gm-ex-044 | PASS | `1.00\n` |
+| gm-ex-044/other-data | PASS | `0.80\n` |
+| gm-ex-044/other-data-2 | PASS | `0.00\n` |
+| gm-ex-045 | PASS | `5.00 3.00\n` |
+| gm-ex-045/other-data | PASS | `3.00 1.00\n` |
+| gm-ex-045/other-data-2 | PASS | `7.00 1.00\n` |
+| gm-ex-046 | PASS | `3 0\n` |
+| gm-ex-046/other-data | PASS | `0 0\n` |
+| gm-ex-046/other-data-2 | PASS | `0 2\n` |
+| gm-ex-047 | PASS | `0.0 1.0 -2.0\n` |
+| gm-ex-047/other-data | PASS | `-2.0 1.0 0.0\n` |
+| gm-ex-047/other-data-2 | PASS | `1.7 1.0 -1.0\n` |
+| gm-ex-048 | PASS | `-0.9 0.5 0.0\n` |
+| gm-ex-048/other-data | PASS | `0.0 -1.0 0.0\n` |
+| gm-ex-048/other-data-2 | PASS | `-1.0 0.0 0.0\n` |
+| gm-ex-901 | PASS | `Направо 7\nДверь здесь\n` |
+| gm-ex-901/other-data | PASS | `Налево 3\nДверь здесь\n` |
+| gm-ex-902 | PASS | `120\n` |
+| gm-ex-902/other-data | PASS | `20\n` |
+| gm-ex-902/other-data-2 | PASS | `8\n` |
+| gm-ex-903 | PASS | `ряд 4, место 3\nряд 0, место 6\n` |
+| gm-ex-903/other-data | PASS | `Такой ячейки нет\nряд 4, место 6\n` |
+| gm-ex-903/other-data-2 | PASS | `Такой ячейки нет\nряд 1, место 0\n` |
+| gm-ex-904 | PASS | `60\n` |
+| gm-ex-904/other-data | PASS | `80\n` |
+| gm-ex-904/other-data-2 | PASS | `40\n` |
+| gm-ex-904/other-data-3 | PASS | `150\n` |
+| gm-ex-905 | PASS | `Сошлось\n` |
+| gm-ex-905/other-data | PASS | `Не хватает 0.50\n` |
+| gm-ex-905/other-data-2 | PASS | `Лишнее 0.50\n` |
+| gm-ex-906 | PASS | `Прямо 5.0, по улицам 7\n` |
+| gm-ex-906/other-data | PASS | `Прямо 10.0, по улицам 14\n` |
+| gm-ex-906/other-data-2 | PASS | `Мы на месте\n` |
+| gm-ex-907 | PASS | `-3 6\n` |
+| gm-ex-907/other-data | PASS | `8 7\n` |
+| gm-ex-907/other-data-2 | PASS | `5 5\n` |
+| gm-ex-908 | PASS | `1.60 1.80\n` |
+| gm-ex-908/other-data | PASS | `1.00 1.00\n` |
+| gm-ex-908/other-data-2 | PASS | `1.00 0.90\n` |
+| gm-ex-909 | PASS | `7\n` |
+| gm-ex-909/other-data | PASS | `3\n` |
+| gm-ex-909/other-data-2 | PASS | `5\n` |
+| gm-ex-910 | PASS | `1.56\n` |
+| gm-ex-910/other-data | PASS | `10.00\n` |
+| gm-ex-910/other-data-2 | PASS | `6.00\n` |
+| gm-ex-910/other-data-3 | PASS | `2.00\n` |
+| gm-ex-911 | PASS | `Высота 1.0, двери открыть\n` |
+| gm-ex-911/other-data | PASS | `Высота 41.0, двери закрыты\n` |
+| gm-ex-911/other-data-2 | PASS | `Высота 21.0, двери закрыты\n` |
+| gm-ex-911/other-data-3 | PASS | `Высота 1.1, двери открыть\n` |
+| gm-ex-912 | PASS | `-175\n` |
+| gm-ex-912/other-data | PASS | `-170\n` |
+| gm-ex-912/other-data-2 | PASS | `-5\n` |
+| gm-ex-912/other-data-3 | PASS | `-145\n` |
+| gm-ex-913 | PASS | `-30 -15 0 15 30\n` |
+| gm-ex-913/other-data | PASS | `0\n` |
+| gm-ex-913/other-data-2 | PASS | `-45 45\n` |
+| gm-ex-913/other-data-3 | PASS | `-45 -15 15 45\n` |
+| gm-ex-914 | PASS | `True\n` |
+| gm-ex-914/other-data | PASS | `False\n` |
+| gm-ex-914/other-data-2 | PASS | `False\n` |
+| gm-ex-914/other-data-3 | PASS | `True\n` |
+| gm-ex-915 | PASS | `впереди слева\nразворот\n` |
+| gm-ex-915/other-data | PASS | `сзади справа\nпрямо\n` |
+| gm-ex-915/other-data-2 | PASS | `сзади слева\nвпереди справа\n` |
+| gm-ex-916 | PASS | `3 7\n` |
+| gm-ex-916/other-data | PASS | `0 10\n` |
+| gm-ex-916/other-data-2 | PASS | `-2 4\n` |
+| gm-ex-917 | PASS | `1\n` |
+| gm-ex-917/other-data | PASS | `-1\n` |
+| gm-ex-917/other-data-2 | PASS | `1\n` |
+| gm-ex-918 | PASS | `3.0 4.0\n` |
+| gm-ex-918/other-data | PASS | `3.0 2.0\n` |
+| gm-ex-918/other-data-2 | PASS | `1.4 4.8\n` |
+| gm-ex-918/other-data-3 | PASS | `1.0 2.0\n` |
+| gm-ex-919 | PASS | `6.0 10.0\n` |
+| gm-ex-919/other-data | PASS | `7.5 20.0\n` |
+| gm-ex-919/other-data-2 | PASS | `-8.0 5.0\n` |
+| gm-ex-920 | PASS | `5.0 3.0\n` |
+| gm-ex-920/other-data | PASS | `10.0 0.0\n` |
+| gm-ex-920/other-data-2 | PASS | `1.0 2.0\n` |
+| gm-ex-920/other-data-3 | PASS | `5.0 -2.0\n` |
+| gm-ex-921 | PASS | `4 5 9\n` |
+| gm-ex-921/other-data | PASS | `1 5 6 7\n` |
+| gm-ex-921/other-data-2 | PASS | `3 6 9\n` |
+| gm-ex-922 | PASS | `True\n` |
+| gm-ex-922/other-data | PASS | `False\n` |
+| gm-ex-922/other-data-2 | PASS | `True\n` |
+| gm-ex-923 | PASS | `9.0 13.0\n` |
+| gm-ex-923/other-data | PASS | `3.0 1.0\n` |
+| gm-ex-923/other-data-2 | PASS | `-2.0 -2.0\n` |
+| gm-ex-924 | PASS | `30\n` |
+| gm-ex-924/other-data | PASS | `90\n` |
+| gm-ex-924/other-data-2 | PASS | `-175\n` |
 | int-ex-001 | PASS | `4\n100\n` |
 | int-ex-001/other-data | PASS | `7\n100\n` |
 | int-ex-002 | PASS | `30\n45\n` |
@@ -1465,6 +1692,6 @@
 | jun-ex-058 | PASS | `LATE 8\nOK 8\nBAD\n` |
 | jun-ex-058/other-data | PASS | `OK 0\nBAD\nLATE 1\n` |
 
-Итог: **1460/1460**.
+Итог: **1687/1687**.
 
 Повторить: `npm run content:verify-dotnet`.

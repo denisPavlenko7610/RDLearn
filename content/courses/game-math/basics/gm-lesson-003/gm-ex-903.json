@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "id": "gm-ex-903",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Зонт в тридцать первой",
+  "purpose": "Номер в адрес и адрес в номер, с проверкой границ.",
+  "request": {
+    "programId": "umbrella-31",
+    "speaker": "kai",
+    "mood": "worried",
+    "text": "Ячейка тридцать один, а я опять сбился на бабушке с вопросом. Скажи сразу ряд и место, и я дойду с закрытыми глазами.",
+    "after": {
+      "mood": "laugh",
+      "text": "Дошёл с закрытыми глазами. Зонт нашёл, бабушку тоже: она ждала ответа."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Последняя ячейка на единицу меньше, чем их всего. И отрицательных ячеек у меня нет."
+    }
+  },
+  "statement": "В камере хранения `width` ячеек в ряду и `rows` рядов. Метод `Find(slot)` возвращает `ряд 4, место 3`, считая с нуля. Номер за пределами камеры: `Такой ячейки нет`.",
+  "starterCode": "using System;\n\nconst int width = 7;\nconst int rows = 5;\n\nConsole.WriteLine(Find(31));\nConsole.WriteLine(Find(6));\n\nstring Find(int slot)\n{\n    return $\"ячейка {slot}\";\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "ряд 4, место 3\nряд 0, место 6\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Find(31)",
+          "to": "Find(-1)"
+        },
+        {
+          "from": "Find(6)",
+          "to": "Find(34)"
+        }
+      ],
+      "expectedStdout": "Такой ячейки нет\nряд 4, место 6\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "Find(31)",
+          "to": "Find(35)"
+        },
+        {
+          "from": "Find(6)",
+          "to": "Find(7)"
+        }
+      ],
+      "expectedStdout": "Такой ячейки нет\nряд 1, место 0\n"
+    }
+  ],
+  "hints": [
+    "Всего ячеек `width * rows`, номера от 0.",
+    "Ряд: `slot / width`, место: `slot % width`.",
+    "Проверь обе границы: `slot < 0 || slot >= width * rows`."
+  ],
+  "solution": "using System;\n\nconst int width = 7;\nconst int rows = 5;\n\nConsole.WriteLine(Find(31));\nConsole.WriteLine(Find(6));\n\nstring Find(int slot)\n{\n    if (slot < 0 || slot >= width * rows)\n        return \"Такой ячейки нет\";\n    return $\"ряд {slot / width}, место {slot % width}\";\n}\n",
+  "explanation": "Рулетка больше не нужна: адрес считается за два действия.",
+  "difficulty": "hard"
+}

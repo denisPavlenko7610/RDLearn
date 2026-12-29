@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "gm-ex-019",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Дверь на полпути",
+  "purpose": "Любая анимация это доля времени и lerp.",
+  "statement": "Дверь едет от `from` до `to` за `duration` секунд. Посчитай её место в момент `time`. После конца она стоит на месте.",
+  "starterCode": "using System;\n\ndouble from = 1;\ndouble to = 5;\ndouble duration = 2;\ndouble time = 0.5;\n\ndouble position = from + time;\nConsole.WriteLine(position);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "double time = 0.5;",
+          "to": "double time = 5;"
+        }
+      ],
+      "expectedStdout": "5\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "double time = 0.5;",
+          "to": "double time = 0;"
+        }
+      ],
+      "expectedStdout": "1\n"
+    }
+  ],
+  "hints": [
+    "Доля: `time / duration`, не больше 1.",
+    "Удержит её `Math.Min(time / duration, 1)`.",
+    "`from + (to - from) * t`"
+  ],
+  "solution": "using System;\n\ndouble from = 1;\ndouble to = 5;\ndouble duration = 2;\ndouble time = 0.5;\n\ndouble t = Math.Min(time / duration, 1);\ndouble position = from + (to - from) * t;\nConsole.WriteLine(position);\n",
+  "explanation": "Доля остановилась на единице, и дверь вместе с ней.",
+  "difficulty": "easy"
+}

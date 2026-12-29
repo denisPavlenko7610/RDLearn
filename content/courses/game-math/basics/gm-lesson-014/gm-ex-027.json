@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "gm-ex-027",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Удар в спину",
+  "purpose": "Двойной урон, если атакуют сзади.",
+  "statement": "Враг смотрит по вектору `look`, герой стоит в стороне `way` от врага. Если герой за спиной, урон 20, иначе 10.",
+  "starterCode": "using System;\nusing System.Numerics;\n\nVector2 look = new(1, 0);\nVector2 way = new(-2, 1);\n\nint damage = 10;\nConsole.WriteLine(damage);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "20\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Vector2 way = new(-2, 1);",
+          "to": "Vector2 way = new(3, -4);"
+        }
+      ],
+      "expectedStdout": "10\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "Vector2 way = new(-2, 1);",
+          "to": "Vector2 way = new(0, 2);"
+        }
+      ],
+      "expectedStdout": "10\n"
+    }
+  ],
+  "hints": [
+    "Впереди или сзади скажет знак.",
+    "`Vector2.Dot(look, way) < 0` значит «сзади».",
+    "`int damage = Vector2.Dot(look, way) < 0 ? 20 : 10;`"
+  ],
+  "solution": "using System;\nusing System.Numerics;\n\nVector2 look = new(1, 0);\nVector2 way = new(-2, 1);\n\nint damage = Vector2.Dot(look, way) < 0 ? 20 : 10;\nConsole.WriteLine(damage);\n",
+  "explanation": "Ни углов, ни корней: одного знака хватило.",
+  "difficulty": "easy"
+}

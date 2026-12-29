@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "gm-ex-010",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Часы без ошибки",
+  "purpose": "Время считают умножением, а не миллионом сложений.",
+  "statement": "Игра идёт `frames` кадров по 1/60 секунды. Выведи целые минуты и секунды в виде `10:05`, без накопления дробей.",
+  "starterCode": "using System;\n\nint frames = 36_300;\n\nfloat time = 0;\nfor (int frame = 0; frame < frames; frame++)\n    time += 1f / 60;\nConsole.WriteLine(time);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "10:05\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int frames = 36_300;",
+          "to": "int frames = 59;"
+        }
+      ],
+      "expectedStdout": "0:00\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "int frames = 36_300;",
+          "to": "int frames = 7_199;"
+        }
+      ],
+      "expectedStdout": "1:59\n"
+    }
+  ],
+  "hints": [
+    "Целые секунды: `frames / 60`.",
+    "Минуты это `seconds / 60`, остаток `seconds % 60`.",
+    "Две цифры печатает `{seconds % 60:00}`."
+  ],
+  "solution": "using System;\n\nint frames = 36_300;\n\nint seconds = frames / 60;\nConsole.WriteLine($\"{seconds / 60}:{seconds % 60:00}\");\n",
+  "explanation": "Дробей не осталось совсем: кадры это целые числа.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "gm-ex-911",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Дверь на высоте сорок метров",
+  "purpose": "Положение кабинки по времени и проверка, что она внизу.",
+  "request": {
+    "programId": "ferris-doors",
+    "speaker": "iona",
+    "mood": "worried",
+    "text": "Колесо открывает двери наверху. Вид прекрасный, выход неудобный. Посчитай высоту кабинки и открывай двери только внизу.",
+    "after": {
+      "mood": "laugh",
+      "text": "Двери открываются на земле. В книге отзывов жалуются, что пропала интрига."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Старт у земли, а угол ноль это правый край круга. На сколько надо повернуться назад?"
+    }
+  },
+  "statement": "Колесо радиуса 20, центр на высоте 21, оборот за 60 секунд. Кабинка стартует внизу. Напиши `Cabin(time)`: `Высота 1.0, двери открыть`, если высота меньше 1.5, иначе `Высота 21.0, двери закрыты`.",
+  "starterCode": "using System;\n\nConsole.WriteLine(Cabin(0));\n\nstring Cabin(double time)\n{\n    double height = 21 + time;\n    return $\"Высота {height:0.0}, двери {(height < 1.5 ? \"открыть\" : \"закрыты\")}\";\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Высота 1.0, двери открыть\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Cabin(0)",
+          "to": "Cabin(30)"
+        }
+      ],
+      "expectedStdout": "Высота 41.0, двери закрыты\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "Cabin(0)",
+          "to": "Cabin(15)"
+        }
+      ],
+      "expectedStdout": "Высота 21.0, двери закрыты\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "Cabin(0)",
+          "to": "Cabin(121)"
+        }
+      ],
+      "expectedStdout": "Высота 1.1, двери открыть\n"
+    }
+  ],
+  "hints": [
+    "Низ круга это угол −90°, то есть `-Math.PI / 2`.",
+    "Угол: `-Math.PI / 2 + time / 60 * 2 * Math.PI`.",
+    "Высота: `21 + Math.Sin(angle) * 20`."
+  ],
+  "solution": "using System;\n\nConsole.WriteLine(Cabin(0));\n\nstring Cabin(double time)\n{\n    double angle = -Math.PI / 2 + time / 60 * 2 * Math.PI;\n    double height = 21 + Math.Sin(angle) * 20;\n    return $\"Высота {height:0.0}, двери {(height < 1.5 ? \"открыть\" : \"закрыты\")}\";\n}\n",
+  "explanation": "Колесо знает высоту каждой кабинки, и двери открываются на земле.",
+  "difficulty": "hard"
+}

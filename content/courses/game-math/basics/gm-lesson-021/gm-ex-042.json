@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "gm-ex-042",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Рыба или сапог",
+  "purpose": "Выбор по весам: добыча, погода, реплики.",
+  "statement": "Напиши `Catch(roll)`: выбери улов по весам. `roll` от 0 до 1. Идём по списку, пока бросок не попадёт в деления улова.",
+  "starterCode": "using System;\n\n(string Name, int Weight)[] fish = [(\"карась\", 6), (\"щука\", 3), (\"сапог\", 1)];\n\nConsole.WriteLine(Catch(0.65));\n\nstring Catch(double roll)\n{\n    int total = 0;\n    foreach ((_, int weight) in fish)\n        total += weight;\n\n    double point = roll * total;\n    foreach ((string name, int weight) in fish)\n    {\n        return name;\n    }\n    return fish[^1].Name;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "щука\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Catch(0.65)",
+          "to": "Catch(0)"
+        }
+      ],
+      "expectedStdout": "карась\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "Catch(0.65)",
+          "to": "Catch(0.95)"
+        }
+      ],
+      "expectedStdout": "сапог\n"
+    }
+  ],
+  "hints": [
+    "Точка на линейке: `roll * total`.",
+    "Точка меньше веса: это наш улов.",
+    "Иначе вычти вес и иди дальше."
+  ],
+  "solution": "using System;\n\n(string Name, int Weight)[] fish = [(\"карась\", 6), (\"щука\", 3), (\"сапог\", 1)];\n\nConsole.WriteLine(Catch(0.65));\n\nstring Catch(double roll)\n{\n    int total = 0;\n    foreach ((_, int weight) in fish)\n        total += weight;\n\n    double point = roll * total;\n    foreach ((string name, int weight) in fish)\n    {\n        if (point < weight)\n            return name;\n        point -= weight;\n    }\n    return fish[^1].Name;\n}\n",
+  "explanation": "Меняй веса как угодно, код не заметит.",
+  "difficulty": "medium"
+}

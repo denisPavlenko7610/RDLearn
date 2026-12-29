@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "gm-ex-920",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Монетка в глаз",
+  "purpose": "Готовый полёт награды: доля времени, кривая, конец пути.",
+  "request": {
+    "programId": "coin-in-the-eye",
+    "speaker": "aravind",
+    "mood": "shy",
+    "text": "Монетки летят в кошелёк сквозь лицо героя. Он моргает, и все думают, что так задумано. Пусть облетают дугой.",
+    "after": {
+      "mood": "laugh",
+      "text": "Облетают! Герой больше не моргает. Игроки пишут, что он стал каким-то неживым."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Опорная точка висит над серединой, а кривая до неё не долетает: только до половины высоты."
+    }
+  },
+  "statement": "Напиши `Fly(from, to, lift, t)`: монетка летит из `from` в `to`, опорная точка лежит над серединой пути на высоту `lift`. Долю `t` удержи от 0 до 1. Верни точку.",
+  "starterCode": "using System;\nusing System.Numerics;\n\nVector2 coin = Fly(new(0, 0), new(10, 0), 6, 0.5f);\nConsole.WriteLine($\"{coin.X:0.0} {coin.Y:0.0}\");\n\nVector2 Fly(Vector2 from, Vector2 to, float lift, float t)\n{\n    return Vector2.Lerp(from, to, t);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "5.0 3.0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "new(10, 0), 6, 0.5f",
+          "to": "new(10, 0), 6, 3"
+        }
+      ],
+      "expectedStdout": "10.0 0.0\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "new(10, 0), 6, 0.5f",
+          "to": "new(4, 8), 0, 0.25f"
+        }
+      ],
+      "expectedStdout": "1.0 2.0\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "new(10, 0), 6, 0.5f",
+          "to": "new(10, 0), -4, 0.5f"
+        }
+      ],
+      "expectedStdout": "5.0 -2.0\n"
+    }
+  ],
+  "hints": [
+    "Опорная: `(from + to) / 2 + new Vector2(0, lift)`.",
+    "Удержи долю: `Math.Clamp(t, 0, 1)`.",
+    "Дальше три `Vector2.Lerp`."
+  ],
+  "solution": "using System;\nusing System.Numerics;\n\nVector2 coin = Fly(new(0, 0), new(10, 0), 6, 0.5f);\nConsole.WriteLine($\"{coin.X:0.0} {coin.Y:0.0}\");\n\nVector2 Fly(Vector2 from, Vector2 to, float lift, float t)\n{\n    t = Math.Clamp(t, 0, 1);\n    Vector2 bend = (from + to) / 2 + new Vector2(0, lift);\n    return Vector2.Lerp(Vector2.Lerp(from, bend, t), Vector2.Lerp(bend, to, t), t);\n}\n",
+  "explanation": "Одна настройка `lift`, и дуга становится пологой или крутой.",
+  "difficulty": "hard"
+}

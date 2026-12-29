@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "gm-ex-923",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Памятник в пруду",
+  "purpose": "Цепочка родителей: предмет, подставка, площадь.",
+  "request": {
+    "programId": "monument-in-pond",
+    "speaker": "iona",
+    "mood": "worried",
+    "text": "Памятник попросили повернуть лицом к вокзалу. Он сделал круг вокруг города и встал в пруду. Утки довольны, мэрия нет. Собери шаги в правильном порядке.",
+    "after": {
+      "mood": "laugh",
+      "text": "Стоит на площади, лицом к вокзалу. Утки подали апелляцию."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Сначала поверни на месте, потом неси. И так для каждой ступеньки, от ближней к дальней."
+    }
+  },
+  "statement": "Памятник стоит на подставке, подставка на площади. Напиши `Place(point, steps)`: каждый шаг это поворот в градусах и место, от самого близкого к самому дальнему. Верни точку на карте.",
+  "starterCode": "using System;\nusing System.Numerics;\n\nVector2 place = Place(new(1, 0), [(90, new(3, 0)), (90, new(10, 10))]);\nConsole.WriteLine($\"{place.X:0.0} {place.Y:0.0}\");\n\nVector2 Place(Vector2 point, (float Degrees, Vector2 Position)[] steps)\n{\n    Matrix3x2 world = Matrix3x2.Identity;\n    foreach ((float degrees, Vector2 position) in steps)\n    {\n        float radians = degrees * MathF.PI / 180;\n        world *= Matrix3x2.CreateTranslation(position) * Matrix3x2.CreateRotation(radians);\n    }\n    return Vector2.Transform(point, world);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "9.0 13.0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[(90, new(3, 0)), (90, new(10, 10))]",
+          "to": "[(90, new(3, 0))]"
+        }
+      ],
+      "expectedStdout": "3.0 1.0\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[(90, new(3, 0)), (90, new(10, 10))]",
+          "to": "[(0, new(1, 1)), (180, new(0, 5)), (90, new(2, 0))]"
+        }
+      ],
+      "expectedStdout": "-2.0 -2.0\n"
+    }
+  ],
+  "hints": [
+    "Начни с `Matrix3x2.Identity`.",
+    "Шаг: поворот, затем перенос, одной матрицей.",
+    "Каждый следующий шаг умножай справа: `world *= step;`"
+  ],
+  "solution": "using System;\nusing System.Numerics;\n\nVector2 place = Place(new(1, 0), [(90, new(3, 0)), (90, new(10, 10))]);\nConsole.WriteLine($\"{place.X:0.0} {place.Y:0.0}\");\n\nVector2 Place(Vector2 point, (float Degrees, Vector2 Position)[] steps)\n{\n    Matrix3x2 world = Matrix3x2.Identity;\n    foreach ((float degrees, Vector2 position) in steps)\n    {\n        float radians = degrees * MathF.PI / 180;\n        world *= Matrix3x2.CreateRotation(radians) * Matrix3x2.CreateTranslation(position);\n    }\n    return Vector2.Transform(point, world);\n}\n",
+  "explanation": "Памятник повернулся вокруг себя, а не вокруг города.",
+  "difficulty": "hard"
+}

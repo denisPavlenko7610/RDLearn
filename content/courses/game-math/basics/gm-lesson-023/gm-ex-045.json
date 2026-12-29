@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "gm-ex-045",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Нос корабля",
+  "purpose": "Точка на объекте: дуло, рука, выхлоп.",
+  "statement": "Нос корабля нарисован в точке `nose`. Корабль повёрнут на `degrees` и стоит в `position`. Собери матрицу и найди нос на карте.",
+  "starterCode": "using System;\nusing System.Numerics;\n\nVector2 nose = new(2, 0);\nVector2 position = new(5, 1);\nfloat degrees = 90;\nfloat radians = degrees * MathF.PI / 180;\n\nMatrix3x2 ship = Matrix3x2.CreateTranslation(position) * Matrix3x2.CreateRotation(radians);\nVector2 point = Vector2.Transform(nose, ship);\nConsole.WriteLine($\"{point.X:0.00} {point.Y:0.00}\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "5.00 3.00\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "float degrees = 90;",
+          "to": "float degrees = 180;"
+        }
+      ],
+      "expectedStdout": "3.00 1.00\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "float degrees = 90;",
+          "to": "float degrees = 0;"
+        }
+      ],
+      "expectedStdout": "7.00 1.00\n"
+    }
+  ],
+  "hints": [
+    "Сначала поворот, потом перенос.",
+    "Поворот ждёт радианы, перевод уже готов.",
+    "`Matrix3x2 ship = Matrix3x2.CreateRotation(radians) * Matrix3x2.CreateTranslation(position);`"
+  ],
+  "solution": "using System;\nusing System.Numerics;\n\nVector2 nose = new(2, 0);\nVector2 position = new(5, 1);\nfloat degrees = 90;\nfloat radians = degrees * MathF.PI / 180;\n\nMatrix3x2 ship = Matrix3x2.CreateRotation(radians) * Matrix3x2.CreateTranslation(position);\nVector2 point = Vector2.Transform(nose, ship);\nConsole.WriteLine($\"{point.X:0.00} {point.Y:0.00}\");\n",
+  "explanation": "Порядок верный, и нос там, где ему положено.",
+  "difficulty": "easy"
+}

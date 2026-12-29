@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "gm-ex-029",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Поворотник",
+  "purpose": "Подсказка направления для навигатора и для врага.",
+  "statement": "Курс машины `course`, путь до поворота `way`. Выведи `налево`, `направо` или `прямо`.",
+  "starterCode": "using System;\nusing System.Numerics;\n\nVector2 course = new(1, 1);\nVector2 way = new(5, 2);\n\nfloat cross = way.X;\nConsole.WriteLine(cross > 0 ? \"налево\" : cross < 0 ? \"направо\" : \"прямо\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "направо\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Vector2 way = new(5, 2);",
+          "to": "Vector2 way = new(1, 9);"
+        }
+      ],
+      "expectedStdout": "налево\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "Vector2 way = new(5, 2);",
+          "to": "Vector2 way = new(2, 2);"
+        }
+      ],
+      "expectedStdout": "прямо\n"
+    }
+  ],
+  "hints": [
+    "Посчитай `course.X * way.Y - course.Y * way.X`.",
+    "Плюс это налево, минус направо.",
+    "`float cross = course.X * way.Y - course.Y * way.X;`"
+  ],
+  "solution": "using System;\nusing System.Numerics;\n\nVector2 course = new(1, 1);\nVector2 way = new(5, 2);\n\nfloat cross = course.X * way.Y - course.Y * way.X;\nConsole.WriteLine(cross > 0 ? \"налево\" : cross < 0 ? \"направо\" : \"прямо\");\n",
+  "explanation": "Одно вычитание крест-накрест вместо двух углов.",
+  "difficulty": "easy"
+}

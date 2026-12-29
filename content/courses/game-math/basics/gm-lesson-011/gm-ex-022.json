@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "gm-ex-022",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Круг из камней",
+  "purpose": "Расставить предметы поровну: камни, стулья, врагов вокруг босса.",
+  "statement": "Расставь `count` камней по кругу радиуса `radius` вокруг центра (10; 20). Первый стоит справа от центра. Каждый выведи с одной цифрой после точки.",
+  "starterCode": "using System;\n\nint count = 3;\ndouble radius = 2;\n\ndouble step = 2 * Math.PI / count;\nfor (int i = 0; i < count; i++)\n{\n    double x = 10 + i;\n    double y = 20;\n    Console.WriteLine($\"{x:0.0} {y:0.0}\");\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "12.0 20.0\n9.0 21.7\n9.0 18.3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int count = 3;",
+          "to": "int count = 6;"
+        }
+      ],
+      "expectedStdout": "12.0 20.0\n11.0 21.7\n9.0 21.7\n8.0 20.0\n9.0 18.3\n11.0 18.3\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "int count = 3;",
+          "to": "int count = 5;"
+        }
+      ],
+      "expectedStdout": "12.0 20.0\n10.6 21.9\n8.4 21.2\n8.4 18.8\n10.6 18.1\n"
+    }
+  ],
+  "hints": [
+    "Угол между камнями в радианах: `2 * Math.PI / count`.",
+    "Угол камня: `i * step`.",
+    "К косинусу и синусу, умноженным на радиус, прибавь центр."
+  ],
+  "solution": "using System;\n\nint count = 3;\ndouble radius = 2;\n\ndouble step = 2 * Math.PI / count;\nfor (int i = 0; i < count; i++)\n{\n    double x = 10 + Math.Cos(i * step) * radius;\n    double y = 20 + Math.Sin(i * step) * radius;\n    Console.WriteLine($\"{x:0.0} {y:0.0}\");\n}\n",
+  "explanation": "Поменяй число камней, и круг перестроится сам.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "gm-ex-918",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Пинбол в каске",
+  "purpose": "Отскок с потерей скорости от стены под любым углом.",
+  "request": {
+    "programId": "pinball-helmet",
+    "speaker": "sam",
+    "mood": "worried",
+    "text": "Шарик возвращается ровно в лоб. Каски кончились, а очередь на пинбол не кончается. Пусть отскакивает от бортика как положено.",
+    "after": {
+      "mood": "laugh",
+      "text": "Шарик летает по столу! Каски раздал как сувениры."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Прилипает к бортику? Проверь, не отражаешь ли того, кто уже улетает."
+    }
+  },
+  "statement": "Напиши `Bounce(velocity, normal, bounce)`: отрази скорость от стены, часть «в стену» гасится по `bounce` от 0 до 1. Если шарик летит от стены, не меняй ничего.",
+  "starterCode": "using System;\nusing System.Numerics;\n\nVector2 after = Bounce(new(3, -4), new(0, 1), 1);\nConsole.WriteLine($\"{after.X:0.0} {after.Y:0.0}\");\n\nVector2 Bounce(Vector2 velocity, Vector2 normal, float bounce)\n{\n    return -velocity;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "3.0 4.0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Bounce(new(3, -4), new(0, 1), 1)",
+          "to": "Bounce(new(3, -4), new(0, 1), 0.5f)"
+        }
+      ],
+      "expectedStdout": "3.0 2.0\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "Bounce(new(3, -4), new(0, 1), 1)",
+          "to": "Bounce(new(5, 0), new(-0.6f, 0.8f), 1)"
+        }
+      ],
+      "expectedStdout": "1.4 4.8\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "Bounce(new(3, -4), new(0, 1), 1)",
+          "to": "Bounce(new(1, 2), new(0, 1), 1)"
+        }
+      ],
+      "expectedStdout": "1.0 2.0\n"
+    }
+  ],
+  "hints": [
+    "`float into = Vector2.Dot(velocity, normal);`",
+    "`into >= 0`: шарик улетает, верни скорость.",
+    "`velocity - normal * (1 + bounce) * into`"
+  ],
+  "solution": "using System;\nusing System.Numerics;\n\nVector2 after = Bounce(new(3, -4), new(0, 1), 1);\nConsole.WriteLine($\"{after.X:0.0} {after.Y:0.0}\");\n\nVector2 Bounce(Vector2 velocity, Vector2 normal, float bounce)\n{\n    float into = Vector2.Dot(velocity, normal);\n    if (into >= 0)\n        return velocity;\n    return velocity - normal * (1 + bounce) * into;\n}\n",
+  "explanation": "Наклон, упругость и защита от прилипания в четырёх строках.",
+  "difficulty": "hard"
+}

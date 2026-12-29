@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "gm-ex-018",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Сколько кадров до цели",
+  "purpose": "Время в пути это расстояние, делённое на шаг, с округлением вверх.",
+  "statement": "Дрон летит от `from` к `to` шагами длины `step`. Выведи, через сколько шагов он окажется точно в цели. Без цикла.",
+  "starterCode": "using System;\nusing System.Numerics;\n\nVector2 from = new(0, 0);\nVector2 to = new(6, 8);\nfloat step = 4;\n\nint frames = 0;\nConsole.WriteLine(frames);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Vector2 to = new(6, 8);",
+          "to": "Vector2 to = new(0, 8);"
+        }
+      ],
+      "expectedStdout": "2\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "Vector2 to = new(6, 8);",
+          "to": "Vector2 to = new(0, 0);"
+        }
+      ],
+      "expectedStdout": "0\n"
+    }
+  ],
+  "hints": [
+    "Расстояние: `Vector2.Distance(from, to)`.",
+    "Неполный последний шаг тоже шаг.",
+    "`(int)Math.Ceiling(distance / step)`"
+  ],
+  "solution": "using System;\nusing System.Numerics;\n\nVector2 from = new(0, 0);\nVector2 to = new(6, 8);\nfloat step = 4;\n\nint frames = (int)Math.Ceiling(Vector2.Distance(from, to) / step);\nConsole.WriteLine(frames);\n",
+  "explanation": "`Ceiling` посчитал и короткий последний шаг.",
+  "difficulty": "medium"
+}

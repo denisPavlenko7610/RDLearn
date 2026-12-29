@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "gm-ex-919",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Подарок пожарным",
+  "purpose": "Обратная задача: подобрать бросок под цель.",
+  "request": {
+    "programId": "firefighters-gift",
+    "speaker": "mark",
+    "mood": "shy",
+    "text": "Подарок улетел в пожарную часть. Там решили, что учения, и приехали за десять минут. Рассчитай бросок, чтобы долетало куда надо.",
+    "after": {
+      "mood": "laugh",
+      "text": "Точно в руки! Пожарные приехали сами, спросили, будут ли ещё подарки."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Высота дуги задаёт скорость вверх, а она время. Осталось поделить расстояние."
+    }
+  },
+  "statement": "Катапульта на земле, адресат на расстоянии `distance`. Дуга должна подняться на `height`. Напиши `Launch(distance, height)`: верни скорости вбок и вверх, по одной цифре после точки, через пробел. Гравитация 10.",
+  "starterCode": "using System;\n\nConsole.WriteLine(Launch(12, 5));\n\nstring Launch(double distance, double height)\n{\n    double speedY = height;\n    double speedX = distance;\n    return $\"{speedX:0.0} {speedY:0.0}\";\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "6.0 10.0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Launch(12, 5)",
+          "to": "Launch(30, 20)"
+        }
+      ],
+      "expectedStdout": "7.5 20.0\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "Launch(12, 5)",
+          "to": "Launch(-8, 1.25)"
+        }
+      ],
+      "expectedStdout": "-8.0 5.0\n"
+    }
+  ],
+  "hints": [
+    "Вверх: `Math.Sqrt(2 * 10 * height)`.",
+    "Время полёта: `2 * speedY / 10`.",
+    "Вбок: `distance / time`."
+  ],
+  "solution": "using System;\n\nConsole.WriteLine(Launch(12, 5));\n\nstring Launch(double distance, double height)\n{\n    double speedY = Math.Sqrt(2 * 10 * height);\n    double time = 2 * speedY / 10;\n    double speedX = distance / time;\n    return $\"{speedX:0.0} {speedY:0.0}\";\n}\n",
+  "explanation": "Сначала высота, потом время, и только потом скорость вбок.",
+  "difficulty": "hard"
+}

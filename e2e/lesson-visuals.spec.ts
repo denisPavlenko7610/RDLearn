@@ -83,3 +83,28 @@ test("a merge conflict is solved in the editor of the terminal", async ({ page }
   await page.getByRole("button", { name: "Проверить" }).click();
   await expect(page.getByText("Всё сделано. Задание завершено!")).toBeVisible();
 });
+
+test("a picture of game math counts again while a point moves", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/learn/game-math/math-distance");
+  await page.getByRole("button", { name: "Показать урок целиком" }).click();
+  const plane = page.getByRole("region", { name: /расстояние между точками/ });
+  const distance = plane.locator(".plane-facts > div").filter({ hasText: "расстояние" }).locator(".plane-value");
+  await expect(distance).toHaveText("5");
+
+  const point = plane.getByRole("button", { name: /^Точка B/ });
+  await point.press("ArrowRight");
+  await expect(distance).toHaveText("5.41");
+  await plane.getByRole("button", { name: "Как в уроке" }).click();
+  await expect(distance).toHaveText("5");
+
+  await plane.scrollIntoViewIfNeeded();
+  const from = (await point.locator("circle").last().boundingBox())!;
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(from.x - 60, from.y + 20, { steps: 4 });
+  await page.mouse.up();
+  await expect(distance).not.toHaveText("5");
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+});

@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "gm-ex-012",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Башня достаёт",
+  "purpose": "Проверка радиуса без корня, на границе тоже попадание.",
+  "statement": "Напиши метод `InRange(dx, dy, radius)`. Не бери корень: сравни квадрат расстояния с квадратом радиуса. Цель ровно на границе башня достаёт.",
+  "starterCode": "using System;\n\nConsole.WriteLine(InRange(3, 4, 5));\n\nbool InRange(int dx, int dy, int radius)\n{\n    return dx * dx + dy * dy <= radius;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "True\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "InRange(3, 4, 5)",
+          "to": "InRange(3, 5, 5)"
+        }
+      ],
+      "expectedStdout": "False\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "InRange(3, 4, 5)",
+          "to": "InRange(-1, 2, 2)"
+        }
+      ],
+      "expectedStdout": "False\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "InRange(3, 4, 5)",
+          "to": "InRange(-2, 0, 2)"
+        }
+      ],
+      "expectedStdout": "True\n"
+    }
+  ],
+  "hints": [
+    "Квадрат расстояния: `dx * dx + dy * dy`.",
+    "Справа `radius * radius`.",
+    "Граница считается, поэтому `<=`."
+  ],
+  "solution": "using System;\n\nConsole.WriteLine(InRange(3, 4, 5));\n\nbool InRange(int dx, int dy, int radius)\n{\n    return dx * dx + dy * dy <= radius * radius;\n}\n",
+  "explanation": "Целые числа остались целыми, и граница проверяется точно.",
+  "difficulty": "medium"
+}

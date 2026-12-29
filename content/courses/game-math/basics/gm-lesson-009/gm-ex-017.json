@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "gm-ex-017",
+  "locale": "ru",
+  "revision": 2,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Лифт без дрожи",
+  "purpose": "Точная остановка на прямой.",
+  "statement": "Напиши `Step(from, to, step)` для одного числа: шагни к цели, а если осталось не больше шага, верни саму цель.",
+  "starterCode": "using System;\n\nConsole.WriteLine(Step(9, 10, 3));\n\ndouble Step(double from, double to, double step)\n{\n    return from + step;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "10\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Step(9, 10, 3)",
+          "to": "Step(0, 10, 3)"
+        }
+      ],
+      "expectedStdout": "3\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "Step(9, 10, 3)",
+          "to": "Step(5, -5, 4)"
+        }
+      ],
+      "expectedStdout": "1\n"
+    }
+  ],
+  "hints": [
+    "Остаток пути: `Math.Abs(to - from)`.",
+    "Близко: верни `to`.",
+    "Иначе `from + Math.Sign(to - from) * step`."
+  ],
+  "solution": "using System;\n\nConsole.WriteLine(Step(9, 10, 3));\n\ndouble Step(double from, double to, double step)\n{\n    if (Math.Abs(to - from) <= step)\n        return to;\n    return from + Math.Sign(to - from) * step;\n}\n",
+  "explanation": "Две ветки, и лифт стоит ровно на этаже.",
+  "difficulty": "easy"
+}

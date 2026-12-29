@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "gm-ex-016",
+  "locale": "ru",
+  "revision": 2,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Не быстрее единицы",
+  "purpose": "Ограничение длины подходит и клавиатуре, и стику.",
+  "statement": "Напиши `Limit(input)`: если длина вектора больше 1, верни направление длиной 1. Короткий вектор верни как есть. Нулевой не должен ничего сломать.",
+  "starterCode": "using System;\nusing System.Numerics;\n\nVector2 result = Limit(new(0.3f, 0.4f));\nConsole.WriteLine($\"{result.X:0.00} {result.Y:0.00}\");\n\nVector2 Limit(Vector2 input)\n{\n    return Vector2.Normalize(input);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "0.30 0.40\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Limit(new(0.3f, 0.4f))",
+          "to": "Limit(new(1, 1))"
+        }
+      ],
+      "expectedStdout": "0.71 0.71\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "Limit(new(0.3f, 0.4f))",
+          "to": "Limit(Vector2.Zero)"
+        }
+      ],
+      "expectedStdout": "0.00 0.00\n"
+    }
+  ],
+  "hints": [
+    "Сравни `input.Length()` с 1.",
+    "Длинный нормализуй, короткий не трогай.",
+    "Нулевой короче единицы, поэтому до деления не дойдёт."
+  ],
+  "solution": "using System;\nusing System.Numerics;\n\nVector2 result = Limit(new(0.3f, 0.4f));\nConsole.WriteLine($\"{result.X:0.00} {result.Y:0.00}\");\n\nVector2 Limit(Vector2 input)\n{\n    return input.Length() > 1 ? Vector2.Normalize(input) : input;\n}\n",
+  "explanation": "Одно условие решило и диагональ, и лёгкое нажатие, и ноль.",
+  "difficulty": "medium"
+}

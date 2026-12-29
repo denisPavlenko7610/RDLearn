@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "gm-ex-023",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Смотреть на цель",
+  "purpose": "Угол поворота врага, башни или стрелки компаса.",
+  "statement": "Башня стоит в (1; 1), цель в (`targetX`; `targetY`). Выведи угол до цели в градусах, округлённый до целого.",
+  "starterCode": "using System;\n\ndouble targetX = 3;\ndouble targetY = 3;\n\ndouble angle = 0;\nConsole.WriteLine(Math.Round(angle));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "45\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "double targetX = 3;",
+          "to": "double targetX = -1;"
+        }
+      ],
+      "expectedStdout": "135\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "double targetX = 3;",
+          "to": "double targetX = 1;"
+        }
+      ],
+      "expectedStdout": "90\n"
+    }
+  ],
+  "hints": [
+    "Путь: цель минус башня.",
+    "Первым идёт `y`: `Math.Atan2(targetY - 1, targetX - 1)`.",
+    "Радианы в градусы: умножь на `180 / Math.PI`."
+  ],
+  "solution": "using System;\n\ndouble targetX = 3;\ndouble targetY = 3;\n\ndouble angle = Math.Atan2(targetY - 1, targetX - 1) * 180 / Math.PI;\nConsole.WriteLine(Math.Round(angle));\n",
+  "explanation": "Башня смотрит точно на цель, где бы та ни стояла.",
+  "difficulty": "easy"
+}

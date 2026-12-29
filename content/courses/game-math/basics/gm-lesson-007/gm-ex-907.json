@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "gm-ex-907",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Вежливая посылка",
+  "purpose": "Обратная задача: откуда сбрасывать, чтобы попасть.",
+  "request": {
+    "programId": "polite-parcel",
+    "speaker": "vera",
+    "mood": "worried",
+    "text": "Сбросила ровно над площадкой, а ветер отнёс посылку к оранжерее. Огурцы напуганы. Скажи, откуда сбрасывать, чтобы попасть.",
+    "after": {
+      "mood": "laugh",
+      "text": "Прямо в центр площадки! Огурцы прислали благодарность. Пахнет укропом."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Идём от площадки назад, против ветра и против падения."
+    }
+  },
+  "statement": "Посылка падает `seconds` секунд и каждую секунду сдвигается на `fall + wind`. Напиши `GetDrop(pad, fall, wind, seconds)`: из какой точки сбросить посылку, чтобы она попала на площадку.",
+  "starterCode": "using System;\nusing System.Numerics;\n\nVector2 drop = GetDrop(new(0, 0), new(0, -2), new(1, 0), 3);\nConsole.WriteLine($\"{drop.X} {drop.Y}\");\n\nVector2 GetDrop(Vector2 pad, Vector2 fall, Vector2 wind, float seconds)\n{\n    return pad;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "-3 6\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "GetDrop(new(0, 0), new(0, -2), new(1, 0), 3)",
+          "to": "GetDrop(new(4, 1), new(0, -3), new(-2, 0), 2)"
+        }
+      ],
+      "expectedStdout": "8 7\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "GetDrop(new(0, 0), new(0, -2), new(1, 0), 3)",
+          "to": "GetDrop(new(5, 5), new(0, -1), new(0, 1), 9)"
+        }
+      ],
+      "expectedStdout": "5 5\n"
+    }
+  ],
+  "hints": [
+    "За всё время посылка пройдёт `(fall + wind) * seconds`.",
+    "Точка сброса плюс этот путь равна площадке.",
+    "`return pad - (fall + wind) * seconds;`"
+  ],
+  "solution": "using System;\nusing System.Numerics;\n\nVector2 drop = GetDrop(new(0, 0), new(0, -2), new(1, 0), 3);\nConsole.WriteLine($\"{drop.X} {drop.Y}\");\n\nVector2 GetDrop(Vector2 pad, Vector2 fall, Vector2 wind, float seconds)\n{\n    return pad - (fall + wind) * seconds;\n}\n",
+  "explanation": "Ветер учтён заранее, а оранжерея цела.",
+  "difficulty": "hard"
+}

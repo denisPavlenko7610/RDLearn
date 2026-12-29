@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "gm-ex-909",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Лифт дрожал до обеда",
+  "purpose": "Маршрут по точкам с остановкой в каждой.",
+  "request": {
+    "programId": "trembling-lift",
+    "speaker": "mark",
+    "mood": "worried",
+    "text": "Лифт проезжает этаж, возвращается и опять проезжает. С утра дрожит. Люди выходят в прыжке, я ставлю им баллы за технику.",
+    "after": {
+      "mood": "laugh",
+      "text": "Стоит как вкопанный. Судейство по прыжкам пришлось закрыть."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "После последнего этажа лифт должен вернуться к первому, а не уехать за край списка."
+    }
+  },
+  "statement": "Лифт обходит этажи `floors` по кругу, начиная с первого в списке, и за кадр проходит не больше `step`. Дойдя до этажа, в следующем кадре едет к следующему. Верни высоту после `frames` кадров, старт с высоты 0.",
+  "starterCode": "using System;\n\nConsole.WriteLine(Ride([3, 9, 6], 4, 2));\n\ndouble Ride(double[] floors, double step, int frames)\n{\n    double position = 0;\n    int current = 0;\n    for (int frame = 0; frame < frames; frame++)\n    {\n        double goal = floors[current];\n        position += Math.Sign(goal - position) * step;\n    }\n    return position;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "7\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Ride([3, 9, 6], 4, 2)",
+          "to": "Ride([3, 9, 6], 4, 5)"
+        }
+      ],
+      "expectedStdout": "3\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "Ride([3, 9, 6], 4, 2)",
+          "to": "Ride([5, 1], 10, 3)"
+        }
+      ],
+      "expectedStdout": "5\n"
+    }
+  ],
+  "hints": [
+    "Храни `position` и номер этажа `current`.",
+    "В кадре: шаг к `floors[current]`, как в прошлом задании.",
+    "Дошёл точно: `current = (current + 1) % floors.Length`."
+  ],
+  "solution": "using System;\n\nConsole.WriteLine(Ride([3, 9, 6], 4, 2));\n\ndouble Ride(double[] floors, double step, int frames)\n{\n    double position = 0;\n    int current = 0;\n    for (int frame = 0; frame < frames; frame++)\n    {\n        double goal = floors[current];\n        if (Math.Abs(goal - position) > step)\n        {\n            position += Math.Sign(goal - position) * step;\n            continue;\n        }\n\n        position = goal;\n        current = (current + 1) % floors.Length;\n    }\n    return position;\n}\n",
+  "explanation": "Лифт объезжает этажи по кругу и ни один не проскакивает.",
+  "difficulty": "hard"
+}

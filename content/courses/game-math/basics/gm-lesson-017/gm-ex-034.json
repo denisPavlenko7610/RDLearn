@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "gm-ex-034",
+  "locale": "ru",
+  "revision": 2,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Спутник на лазере",
+  "purpose": "Проверка попадания с оглядкой на спину.",
+  "statement": "Лазер в нуле светит по `direction` длиной 1. Напиши `Hits(ball, radius)`: попадает ли он в круглую мишень. За спину лазер не светит.",
+  "starterCode": "using System;\nusing System.Numerics;\n\nVector2 direction = new(1, 0);\n\nConsole.WriteLine(Hits(new(-6, 1), 1.5f));\n\nbool Hits(Vector2 ball, float radius)\n{\n    return true;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "False\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Hits(new(-6, 1), 1.5f)",
+          "to": "Hits(new(6, 1), 1.5f)"
+        }
+      ],
+      "expectedStdout": "True\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "Hits(new(-6, 1), 1.5f)",
+          "to": "Hits(new(6, 3), 1.5f)"
+        }
+      ],
+      "expectedStdout": "False\n"
+    }
+  ],
+  "hints": [
+    "Вдоль луча: `Vector2.Dot(ball, direction)`.",
+    "Меньше нуля: сразу `false`.",
+    "Расстояние от `direction * along` до мишени сравни с радиусом."
+  ],
+  "solution": "using System;\nusing System.Numerics;\n\nVector2 direction = new(1, 0);\n\nConsole.WriteLine(Hits(new(-6, 1), 1.5f));\n\nbool Hits(Vector2 ball, float radius)\n{\n    float along = Vector2.Dot(ball, direction);\n    return along >= 0 && Vector2.Distance(ball, direction * along) <= radius;\n}\n",
+  "explanation": "Сначала спина, потом промах.",
+  "difficulty": "medium"
+}

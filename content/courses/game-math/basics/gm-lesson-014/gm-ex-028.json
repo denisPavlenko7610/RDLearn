@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "gm-ex-028",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Скорость к финишу",
+  "purpose": "Dot отделяет полезную часть скорости от всего остального.",
+  "statement": "Машина едет со скоростью `velocity`, трасса идёт по направлению `road` длиной 1. Выведи, с какой скоростью машина приближается к финишу. Если она едет назад, ответ `0`.",
+  "starterCode": "using System;\nusing System.Numerics;\n\nVector2 road = new(0.6f, 0.8f);\nVector2 velocity = new(30, 40);\n\nfloat speed = 0;\nConsole.WriteLine($\"{speed:0.0}\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "50.0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Vector2 velocity = new(30, 40);",
+          "to": "Vector2 velocity = new(0, -10);"
+        }
+      ],
+      "expectedStdout": "0.0\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "Vector2 velocity = new(30, 40);",
+          "to": "Vector2 velocity = new(50, 0);"
+        }
+      ],
+      "expectedStdout": "30.0\n"
+    }
+  ],
+  "hints": [
+    "Нужна тень скорости на направление дороги.",
+    "Тень на вектор длины 1 это просто `Dot`.",
+    "Отрицательное убери: `Math.Max(..., 0)`."
+  ],
+  "solution": "using System;\nusing System.Numerics;\n\nVector2 road = new(0.6f, 0.8f);\nVector2 velocity = new(30, 40);\n\nfloat speed = Math.Max(Vector2.Dot(velocity, road), 0);\nConsole.WriteLine($\"{speed:0.0}\");\n",
+  "explanation": "Скорость поперёк дороги к финишу не приближает, и `Dot` её отбросил.",
+  "difficulty": "medium"
+}

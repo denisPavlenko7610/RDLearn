@@ -7,6 +7,7 @@ import { readQuestionBlocks } from '../../apps/web/src/learning/lessons/activiti
 import {isLivePageKind} from '../../packages/live-page/kinds.ts';
 import { isRunnerLanguage } from '../../packages/runner-protocol/languages.ts';
 import { parseDiagram } from '../../apps/web/src/learning/visual/diagram.ts';
+import { parsePlane } from '../../apps/web/src/learning/visual/planes.ts';
 import { parseJoin, parseQuery } from '../../apps/web/src/learning/visual/tables.ts';
 import { findTerminalMistake } from '../../apps/web/src/learning/visual/terminal.ts';
 import { parseSteps } from '../../apps/web/src/learning/visual/registry.ts';
@@ -78,6 +79,9 @@ export function findLessonProblems(markdown, status, { runnable = true } = {}) {
   }
   for (const { flags } of blocks.filter((block) => block.language === 'steps' && !parseSteps(block.flags[0] ?? '', block.source))) {
     problems.push(`has a steps block with an unknown algorithm or data that does not fit it: ${flags[0]}`);
+  }
+  for (const { flags } of blocks.filter((block) => block.language === 'plane' && !parsePlane(block.flags[0] ?? '', block.source))) {
+    problems.push(`has a plane block with an unknown picture, point or value, or without a ">" caption: ${flags[0]}`);
   }
   if (blocks.some((block) => block.language === 'diagram' && !parseDiagram(block.source))) {
     problems.push('has a diagram block without boxes, "---", known arrows, numbered steps or a ">" caption');

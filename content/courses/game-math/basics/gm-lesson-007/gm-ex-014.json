@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "gm-ex-014",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Напарник слева",
+  "purpose": "Точка по другую сторону: отражение относительно героя.",
+  "statement": "Враг стоит в `enemy`, герой в `hero`. Напарник должен зайти с противоположной стороны, на том же расстоянии от героя. Найди его точку.",
+  "starterCode": "using System;\nusing System.Numerics;\n\nVector2 hero = new(2, 1);\nVector2 enemy = new(5, 3);\n\nVector2 partner = enemy - hero;\nConsole.WriteLine($\"{partner.X} {partner.Y}\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "-1 -1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Vector2 enemy = new(5, 3);",
+          "to": "Vector2 enemy = new(2, 2);"
+        }
+      ],
+      "expectedStdout": "2 0\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "Vector2 enemy = new(5, 3);",
+          "to": "Vector2 enemy = new(-4, 0);"
+        }
+      ],
+      "expectedStdout": "8 2\n"
+    }
+  ],
+  "hints": [
+    "Найди путь от врага к герою: `hero - enemy`.",
+    "Пройди этот же путь ещё раз, уже от героя.",
+    "`Vector2 partner = hero + (hero - enemy);`"
+  ],
+  "solution": "using System;\nusing System.Numerics;\n\nVector2 hero = new(2, 1);\nVector2 enemy = new(5, 3);\n\nVector2 partner = hero + (hero - enemy);\nConsole.WriteLine($\"{partner.X} {partner.Y}\");\n",
+  "explanation": "Тот же путь ещё раз, и враг окружён.",
+  "difficulty": "medium"
+}

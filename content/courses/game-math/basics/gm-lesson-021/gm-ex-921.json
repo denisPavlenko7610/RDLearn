@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "gm-ex-921",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Тридцать монет без утки",
+  "purpose": "Гарантия: после нескольких неудач награда приходит точно.",
+  "request": {
+    "programId": "thirty-coins",
+    "speaker": "kai",
+    "mood": "worried",
+    "text": "Бросил тридцать монет, утки нет. Я говорил с автоматом, просил, угрожал. Сделай честную гарантию, пока я не начал говорить с утками.",
+    "after": {
+      "mood": "laugh",
+      "text": "Утка у меня! Назвал её Вероятность. Плавает независимо."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Гарантия срабатывает после `limit` неудач подряд, а после любой удачи счёт начинается заново."
+    }
+  },
+  "statement": "Утка выпадает, если бросок меньше `chance`. После `limit` неудач подряд следующая попытка всегда удачна. Удача обнуляет счётчик. Напиши `Play(rolls, chance, limit)`: номера удачных попыток через пробел, считая с 1.",
+  "starterCode": "using System;\nusing System.Collections.Generic;\n\nConsole.WriteLine(Play([0.5, 0.9, 0.7, 0.8, 0.05, 0.4, 0.3, 0.6, 0.9], 0.1, 3));\n\nstring Play(double[] rolls, double chance, int limit)\n{\n    List<int> wins = [];\n    for (int i = 0; i < rolls.Length; i++)\n        if (rolls[i] < chance)\n            wins.Add(i + 1);\n    return string.Join(' ', wins);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "4 5 9\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "0.1, 3",
+          "to": "0.6, 3"
+        }
+      ],
+      "expectedStdout": "1 5 6 7\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "0.1, 3",
+          "to": "0, 2"
+        }
+      ],
+      "expectedStdout": "3 6 9\n"
+    }
+  ],
+  "hints": [
+    "Считай неудачи подряд в `misses`.",
+    "Удача: `roll < chance || misses == limit`.",
+    "Удача: запомни номер, обнули `misses`. Неудача: прибавь единицу."
+  ],
+  "solution": "using System;\nusing System.Collections.Generic;\n\nConsole.WriteLine(Play([0.5, 0.9, 0.7, 0.8, 0.05, 0.4, 0.3, 0.6, 0.9], 0.1, 3));\n\nstring Play(double[] rolls, double chance, int limit)\n{\n    List<int> wins = [];\n    int misses = 0;\n    for (int i = 0; i < rolls.Length; i++)\n    {\n        if (rolls[i] < chance || misses == limit)\n        {\n            wins.Add(i + 1);\n            misses = 0;\n        }\n        else\n        {\n            misses++;\n        }\n    }\n    return string.Join(' ', wins);\n}\n",
+  "explanation": "Утка приходит, даже когда удача отвернулась.",
+  "difficulty": "hard"
+}

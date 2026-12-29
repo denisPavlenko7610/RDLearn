@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "gm-ex-917",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Мишень на соседней планете",
+  "purpose": "Ближайшее попадание среди нескольких целей и предел дальности.",
+  "request": {
+    "programId": "next-planet",
+    "speaker": "delta",
+    "mood": "worried",
+    "text": "Прицел сообщает о попадании в мишень на соседней планете. Соседи прислали вежливый запрос. Считай только первую на пути и только в пределах дальности.",
+    "after": {
+      "mood": "happy",
+      "text": "Прицел принят. Соседям отправила извинения и пирог."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Мишень за спиной не считается, а из двух на пути важна ближняя, даже если в списке она вторая."
+    }
+  },
+  "statement": "Лазер в нуле светит вправо. Мишени это места `(x; y)`, все радиуса 1. Напиши `Aim(targets, range)`: номер ближайшей задетой мишени, считая с нуля. Попадания дальше `range` не считаются. Никого: `-1`.",
+  "starterCode": "using System;\n\nConsole.WriteLine(Aim([(9, 0), (4, 0.5), (-2, 0)], 20));\n\nint Aim((double X, double Y)[] targets, double range)\n{\n    int best = -1;\n    double nearest = range;\n    for (int i = 0; i < targets.Length; i++)\n    {\n        (double x, double y) = targets[i];\n        if (x < nearest)\n            best = i;\n    }\n    return best;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Aim([(9, 0), (4, 0.5), (-2, 0)], 20)",
+          "to": "Aim([(9, 0), (4, 3)], 5)"
+        }
+      ],
+      "expectedStdout": "-1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "Aim([(9, 0), (4, 0.5), (-2, 0)], 20)",
+          "to": "Aim([(8, -1), (7.5, 0), (12, 0)], 10)"
+        }
+      ],
+      "expectedStdout": "1\n"
+    }
+  ],
+  "hints": [
+    "Луч идёт по оси x: вдоль луча это `x`, промах это `Math.Abs(y)`.",
+    "Пропусти тех, у кого `x < 0` или промах больше 1.",
+    "Вход: `x - Math.Sqrt(1 - y * y)`. Ищи наименьший, но не больше `range`."
+  ],
+  "solution": "using System;\n\nConsole.WriteLine(Aim([(9, 0), (4, 0.5), (-2, 0)], 20));\n\nint Aim((double X, double Y)[] targets, double range)\n{\n    int best = -1;\n    double nearest = range;\n    for (int i = 0; i < targets.Length; i++)\n    {\n        (double x, double y) = targets[i];\n        if (x < 0 || Math.Abs(y) > 1)\n            continue;\n        double enter = x - Math.Sqrt(1 - y * y);\n        if (enter <= nearest)\n        {\n            nearest = enter;\n            best = i;\n        }\n    }\n    return best;\n}\n",
+  "explanation": "Первая на пути, в пределах дальности, и соседняя планета в безопасности.",
+  "difficulty": "hard"
+}

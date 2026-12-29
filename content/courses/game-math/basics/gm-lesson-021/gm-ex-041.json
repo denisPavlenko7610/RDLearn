@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "gm-ex-041",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Кубик на любое число граней",
+  "purpose": "Из доли от 0 до 1 получается номер: грань, карта, враг.",
+  "statement": "Напиши `Roll(value, sides)`: преврати `value` от 0 до 1 (единица не входит) в грань от 1 до `sides`.",
+  "starterCode": "using System;\n\nConsole.WriteLine(Roll(0.5, 20));\n\nint Roll(double value, int sides)\n{\n    return (int)Math.Round(value * sides);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "11\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Roll(0.5, 20)",
+          "to": "Roll(0, 6)"
+        }
+      ],
+      "expectedStdout": "1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "Roll(0.5, 20)",
+          "to": "Roll(0.999, 6)"
+        }
+      ],
+      "expectedStdout": "6\n"
+    }
+  ],
+  "hints": [
+    "Растяни: `value * sides`.",
+    "`(int)` отбросит дробь: выйдет от 0 до `sides - 1`.",
+    "Прибавь единицу в самом конце."
+  ],
+  "solution": "using System;\n\nConsole.WriteLine(Roll(0.5, 20));\n\nint Roll(double value, int sides)\n{\n    return (int)(value * sides) + 1;\n}\n",
+  "explanation": "Все грани получили по одинаковому куску отрезка.",
+  "difficulty": "easy"
+}

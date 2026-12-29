@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "gm-ex-916",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Двое в одном",
+  "purpose": "Не только заметить столкновение, но и развести.",
+  "request": {
+    "programId": "two-in-one",
+    "speaker": "ren",
+    "mood": "worried",
+    "text": "Датчик молчал, пока центры роботов не совпали. Теперь у меня один робот с двумя мнениями. Замечай касание раньше и раздвигай их.",
+    "after": {
+      "mood": "laugh",
+      "text": "Снова двое. Правда, оба теперь считают себя левым."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Глубина это насколько они вошли друг в друга. Стоят порознь, значит, никого не трогай."
+    }
+  },
+  "statement": "Напиши `Separate(a, b, radius)`: оба робота круглые, одного радиуса, стоят на прямой в точках `a` и `b`, и `a` левее. Если они вошли друг в друга, раздвинь каждого на половину глубины. Верни места через пробел.",
+  "starterCode": "using System;\n\nConsole.WriteLine(Separate(4, 6, 2));\n\nstring Separate(double a, double b, double radius)\n{\n    double depth = 0;\n    return $\"{a - depth / 2} {b + depth / 2}\";\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "3 7\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Separate(4, 6, 2)",
+          "to": "Separate(0, 10, 2)"
+        }
+      ],
+      "expectedStdout": "0 10\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "Separate(4, 6, 2)",
+          "to": "Separate(1, 1, 3)"
+        }
+      ],
+      "expectedStdout": "-2 4\n"
+    }
+  ],
+  "hints": [
+    "Глубина: `radius * 2 - (b - a)`.",
+    "Глубина не больше нуля: места не меняются.",
+    "Левого сдвинь на `-depth / 2`, правого на `depth / 2`."
+  ],
+  "solution": "using System;\n\nConsole.WriteLine(Separate(4, 6, 2));\n\nstring Separate(double a, double b, double radius)\n{\n    double depth = Math.Max(radius * 2 - (b - a), 0);\n    return $\"{a - depth / 2} {b + depth / 2}\";\n}\n",
+  "explanation": "Половину каждому, и никому не обидно.",
+  "difficulty": "hard"
+}

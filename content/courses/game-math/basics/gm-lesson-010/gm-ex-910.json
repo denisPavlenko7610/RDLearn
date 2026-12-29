@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "gm-ex-910",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Борщовая стена",
+  "purpose": "Плавный разгон и торможение, без рывка в начале и в конце.",
+  "request": {
+    "programId": "borscht-wall",
+    "speaker": "sam",
+    "mood": "shy",
+    "text": "Робот стартует рывком, тормозит рывком, а суп продолжает поездку. Стена уже в три слоя. Научи его трогаться и останавливаться мягко.",
+    "after": {
+      "mood": "laugh",
+      "text": "Довёз полную тарелку! Гости просят оставить стену, говорят, это роспись."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "До старта поднос стоит в начале, после конца в конце. Долю времени за края не пускай."
+    }
+  },
+  "statement": "Напиши `Carry(from, to, time, duration)`: место подноса. Долю времени удержи от 0 до 1 и пропусти через `t * t * (3 - 2 * t)`.",
+  "starterCode": "using System;\n\nConsole.WriteLine($\"{Carry(0, 10, 1, 4):0.00}\");\n\ndouble Carry(double from, double to, double time, double duration)\n{\n    return from + (to - from) * time / duration;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1.56\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Carry(0, 10, 1, 4)",
+          "to": "Carry(0, 10, 9, 4)"
+        }
+      ],
+      "expectedStdout": "10.00\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "Carry(0, 10, 1, 4)",
+          "to": "Carry(8, 4, 2, 4)"
+        }
+      ],
+      "expectedStdout": "6.00\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "Carry(0, 10, 1, 4)",
+          "to": "Carry(2, 6, -1, 4)"
+        }
+      ],
+      "expectedStdout": "2.00\n"
+    }
+  ],
+  "hints": [
+    "Доля: `Math.Clamp(time / duration, 0, 1)`.",
+    "Плавность: `t = t * t * (3 - 2 * t);`",
+    "Дальше обычный lerp."
+  ],
+  "solution": "using System;\n\nConsole.WriteLine($\"{Carry(0, 10, 1, 4):0.00}\");\n\ndouble Carry(double from, double to, double time, double duration)\n{\n    double t = Math.Clamp(time / duration, 0, 1);\n    t = t * t * (3 - 2 * t);\n    return from + (to - from) * t;\n}\n",
+  "explanation": "Поднос разгоняется и тормозит, суп едет вместе с ним.",
+  "difficulty": "hard"
+}

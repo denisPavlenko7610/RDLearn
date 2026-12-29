@@ -71,6 +71,9 @@ test('rejects unknown algorithms, unsuitable data and broken diagrams in any sta
   const diagram = '```diagram\nOrder <class>\nCart <class>\n---\nOrder -> Cart\n> Заказ знает корзину.\n```\n';
   assert.deepEqual(findLessonProblems(`${steps}\n${diagram}`, 'draft'), []);
   assert.match(findLessonProblems(steps.replace('binary-search', 'magic'), 'draft')[0], /magic/);
+  const plane = '```plane distance\nA: 0, 0\n> Двигай точку.\n```\n';
+  assert.deepEqual(findLessonProblems(plane, 'draft'), []);
+  assert.match(findLessonProblems(plane.replace('A:', 'Z:'), 'draft')[0], /plane block/);
   assert.match(findLessonProblems(steps.replace('1, 3, 5', '1, x'), 'draft')[0], /steps/);
   assert.match(findLessonProblems(diagram.replace('-> Cart', '-> Bag'), 'draft')[0], /diagram/);
   assert.match(findLessonProblems(diagram.replace('> Заказ знает корзину.\n', ''), 'draft')[0], /diagram/);

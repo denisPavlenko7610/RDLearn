@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "id": "gm-ex-915",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Штурман по монетке",
+  "purpose": "Четыре стороны через два произведения.",
+  "request": {
+    "programId": "coin-navigator",
+    "speaker": "kai",
+    "mood": "shy",
+    "text": "Мой автопилот поворачивает по очереди: раз налево, раз направо. До дома доехал, до чужого. Пусть говорит, где цель на самом деле.",
+    "after": {
+      "mood": "laugh",
+      "text": "Приехал домой. К себе! Соседи даже немного расстроились."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Два вопроса: впереди или сзади и слева или справа. А ровно по линии курса отвечай отдельно."
+    }
+  },
+  "statement": "Напиши `Guide(course, way)`. Верни `впереди слева`, `впереди справа`, `сзади слева` или `сзади справа`. Если цель ровно по курсу, верни `прямо`, а ровно за спиной `разворот`. Ровно сбоку считай за `впереди`.",
+  "starterCode": "using System;\nusing System.Numerics;\n\nConsole.WriteLine(Guide(new(0, 1), new(-2, 3)));\nConsole.WriteLine(Guide(new(1, 0), new(-3, 0)));\n\nstring Guide(Vector2 course, Vector2 way)\n{\n    return \"прямо\";\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "впереди слева\nразворот\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Guide(new(0, 1), new(-2, 3))",
+          "to": "Guide(new(0, 1), new(4, -1))"
+        },
+        {
+          "from": "Guide(new(1, 0), new(-3, 0))",
+          "to": "Guide(new(1, 0), new(2, 0))"
+        }
+      ],
+      "expectedStdout": "сзади справа\nпрямо\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "Guide(new(0, 1), new(-2, 3))",
+          "to": "Guide(new(1, 1), new(-3, 1))"
+        },
+        {
+          "from": "Guide(new(1, 0), new(-3, 0))",
+          "to": "Guide(new(1, 0), new(0, -4))"
+        }
+      ],
+      "expectedStdout": "сзади слева\nвпереди справа\n"
+    }
+  ],
+  "hints": [
+    "Перёд и зад: `Vector2.Dot(course, way) >= 0`.",
+    "Лево и право: знак `course.X * way.Y - course.Y * way.X`.",
+    "Сначала разбери случай, когда `Cross` равен нулю."
+  ],
+  "solution": "using System;\nusing System.Numerics;\n\nConsole.WriteLine(Guide(new(0, 1), new(-2, 3)));\nConsole.WriteLine(Guide(new(1, 0), new(-3, 0)));\n\nstring Guide(Vector2 course, Vector2 way)\n{\n    bool ahead = Vector2.Dot(course, way) >= 0;\n    float cross = course.X * way.Y - course.Y * way.X;\n    if (cross == 0)\n        return ahead ? \"прямо\" : \"разворот\";\n    return $\"{(ahead ? \"впереди\" : \"сзади\")} {(cross > 0 ? \"слева\" : \"справа\")}\";\n}\n",
+  "explanation": "Два числа со знаком описали весь круг.",
+  "difficulty": "hard"
+}

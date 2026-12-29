@@ -919,3 +919,32 @@
 | Аравинд | down-the-pipe | asp-ex-935 |
 | Дельта | one-chair-two | asp-ex-936 |
 | Марк | rule-furniture | asp-ex-937 |
+
+### Игровая математика
+
+| Герой | Идентификатор программы | Задание |
+|---|---|---|
+| Мира | seven-steps | gm-ex-901 |
+| Рен | healing-hammer | gm-ex-902 |
+| Кай | umbrella-31 | gm-ex-903 |
+| Сэм | icy-cocoa | gm-ex-904 |
+| Дельта | three-pies | gm-ex-905 |
+| Иона | two-extra-cells | gm-ex-906 |
+| Вера | polite-parcel | gm-ex-907 |
+| Аравинд | diagonal-article | gm-ex-908 |
+| Марк | trembling-lift | gm-ex-909 |
+| Сэм | borscht-wall | gm-ex-910 |
+| Иона | ferris-doors | gm-ex-911 |
+| Рен | watered-twice | gm-ex-912 |
+| Вера | thin-fan | gm-ex-913 |
+| Аравинд | smells-of-math | gm-ex-914 |
+| Кай | coin-navigator | gm-ex-915 |
+| Рен | two-in-one | gm-ex-916 |
+| Дельта | next-planet | gm-ex-917 |
+| Сэм | pinball-helmet | gm-ex-918 |
+| Марк | firefighters-gift | gm-ex-919 |
+| Аравинд | coin-in-the-eye | gm-ex-920 |
+| Кай | thirty-coins | gm-ex-921 |
+| Вера | with-dignity | gm-ex-922 |
+| Иона | monument-in-pond | gm-ex-923 |
+| Дельта | do-not-touch | gm-ex-924 |

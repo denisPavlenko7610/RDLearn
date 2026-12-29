@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "gm-ex-914",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Чуял затылком",
+  "purpose": "Полная проверка зрения: дальность и угол.",
+  "request": {
+    "programId": "smells-of-math",
+    "speaker": "aravind",
+    "mood": "worried",
+    "text": "Мои стражи видят героя затылком. В отзывах спрашивают, чем они пахнут. Сделай им глаза спереди и нормальную дальность.",
+    "after": {
+      "mood": "laugh",
+      "text": "Игрок прокрался за спиной и помахал. Страж не заметил. Идеально."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Обзор 90 градусов это 45 в каждую сторону. И не забудь того, кто стоит прямо на страже."
+    }
+  },
+  "statement": "Страж стоит в нуле и смотрит по `look` длиной 1. Напиши `Sees(guest, look, radius, fov)`: гость не дальше `radius` и внутри угла обзора `fov` градусов. Гость в той же точке, что и страж, виден всегда.",
+  "starterCode": "using System;\nusing System.Numerics;\n\nConsole.WriteLine(Sees(new(4, 1), new(1, 0), 10, 90));\n\nbool Sees(Vector2 guest, Vector2 look, float radius, float fov)\n{\n    return guest.Length() > radius;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "True\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Sees(new(4, 1), new(1, 0), 10, 90)",
+          "to": "Sees(new(1, 4), new(1, 0), 10, 90)"
+        }
+      ],
+      "expectedStdout": "False\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "Sees(new(4, 1), new(1, 0), 10, 90)",
+          "to": "Sees(new(0, 9), new(0, 1), 8, 60)"
+        }
+      ],
+      "expectedStdout": "False\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "Sees(new(4, 1), new(1, 0), 10, 90)",
+          "to": "Sees(new(0, 0), new(1, 0), 10, 90)"
+        }
+      ],
+      "expectedStdout": "True\n"
+    }
+  ],
+  "hints": [
+    "Сначала дальность: `guest.Length() > radius`.",
+    "Нулевой вектор нельзя нормализовать, верни `true` до этого.",
+    "Порог: `MathF.Cos(fov / 2 * MathF.PI / 180)`."
+  ],
+  "solution": "using System;\nusing System.Numerics;\n\nConsole.WriteLine(Sees(new(4, 1), new(1, 0), 10, 90));\n\nbool Sees(Vector2 guest, Vector2 look, float radius, float fov)\n{\n    float distance = guest.Length();\n    if (distance > radius)\n        return false;\n    if (distance == 0)\n        return true;\n    float cos = Vector2.Dot(look, guest / distance);\n    return cos >= MathF.Cos(fov / 2 * MathF.PI / 180);\n}\n",
+  "explanation": "Дальность, угол, и за спиной снова можно красться.",
+  "difficulty": "hard"
+}

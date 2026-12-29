@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "gm-ex-031",
+  "locale": "ru",
+  "revision": 2,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Подобрать монету",
+  "purpose": "Подбор предмета это столкновение двух кругов.",
+  "statement": "Герой радиуса `heroRadius` и монета радиуса `coinRadius` касаются? Выведи `Монета взята` или `Далеко`.",
+  "starterCode": "using System;\nusing System.Numerics;\n\nVector2 hero = new(0, 0);\nfloat heroRadius = 1.5f;\nVector2 coin = new(2, 0);\nfloat coinRadius = 0.5f;\n\nbool taken = hero == coin;\nConsole.WriteLine(taken ? \"Монета взята\" : \"Далеко\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Монета взята\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Vector2 coin = new(2, 0);",
+          "to": "Vector2 coin = new(3, 0);"
+        }
+      ],
+      "expectedStdout": "Далеко\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "Vector2 coin = new(2, 0);",
+          "to": "Vector2 coin = new(-1, 1);"
+        }
+      ],
+      "expectedStdout": "Монета взята\n"
+    }
+  ],
+  "hints": [
+    "Расстояние: `Vector2.Distance(hero, coin)`.",
+    "Сравни его с суммой радиусов.",
+    "Касание краями тоже считается: `<=`."
+  ],
+  "solution": "using System;\nusing System.Numerics;\n\nVector2 hero = new(0, 0);\nfloat heroRadius = 1.5f;\nVector2 coin = new(2, 0);\nfloat coinRadius = 0.5f;\n\nbool taken = Vector2.Distance(hero, coin) <= heroRadius + coinRadius;\nConsole.WriteLine(taken ? \"Монета взята\" : \"Далеко\");\n",
+  "explanation": "Сумма радиусов, и монета берётся краем, а не центром.",
+  "difficulty": "easy"
+}

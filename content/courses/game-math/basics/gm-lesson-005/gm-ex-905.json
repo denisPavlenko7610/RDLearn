@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "gm-ex-905",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Совет о трёх пирогах",
+  "purpose": "Сверка весов с порогом вместо тревоги из-за крошки.",
+  "request": {
+    "programId": "three-pies",
+    "speaker": "delta",
+    "mood": "worried",
+    "text": "Три пирога по 0.1 весят не 0.3. Я вызвала бригаду, повара и совет станции. Скажи, это поломка или крошка?",
+    "after": {
+      "mood": "shy",
+      "text": "Это крошка. Совет станции я отпустила, но пирогов он уже не вернул."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Не хватает и лишнее это знак разницы. А крошку меньше одной сотой пропускай."
+    }
+  },
+  "statement": "На весах каждый пирог весит `weight`. Метод `Check(count, weight, expected)` сравнивает общий вес с ожидаемым. Разница до 0.01 включительно: `Сошлось`. Иначе `Не хватает 0.50` или `Лишнее 0.50`, две цифры после точки.",
+  "starterCode": "using System;\n\nConsole.WriteLine(Check(3, 0.1, 0.3));\n\nstring Check(int count, double weight, double expected)\n{\n    return count * weight == expected ? \"Сошлось\" : \"Поломка\";\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Сошлось\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Check(3, 0.1, 0.3)",
+          "to": "Check(5, 0.4, 2.5)"
+        }
+      ],
+      "expectedStdout": "Не хватает 0.50\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "Check(3, 0.1, 0.3)",
+          "to": "Check(4, 0.5, 1.5)"
+        }
+      ],
+      "expectedStdout": "Лишнее 0.50\n"
+    }
+  ],
+  "hints": [
+    "Общий вес: `count * weight`.",
+    "Разница: `total - expected`, дальше её модуль.",
+    "Знак решает, лишнее это или нехватка. Формат: `{Math.Abs(difference):0.00}`."
+  ],
+  "solution": "using System;\n\nConsole.WriteLine(Check(3, 0.1, 0.3));\n\nstring Check(int count, double weight, double expected)\n{\n    double difference = count * weight - expected;\n    if (Math.Abs(difference) <= 0.01)\n        return \"Сошлось\";\n    return $\"{(difference < 0 ? \"Не хватает\" : \"Лишнее\")} {Math.Abs(difference):0.00}\";\n}\n",
+  "explanation": "Совет станции собирают теперь только по настоящим поводам.",
+  "difficulty": "hard"
+}

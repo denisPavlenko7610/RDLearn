@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "gm-ex-039",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Вершина дуги",
+  "purpose": "Одно число кривой, чтобы увидеть три lerp.",
+  "statement": "Высота монетки идёт по трём числам: `a`, `b`, `c`. Посчитай высоту при доле `t`. Метод `Mix` это обычный lerp.",
+  "starterCode": "using System;\n\ndouble a = 0;\ndouble b = 8;\ndouble c = 4;\ndouble t = 0.5;\n\ndouble height = Mix(a, c, t);\nConsole.WriteLine(height);\n\nstatic double Mix(double from, double to, double t) => from + (to - from) * t;\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "5\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "double t = 0.5;",
+          "to": "double t = 0;"
+        }
+      ],
+      "expectedStdout": "0\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "double t = 0.5;",
+          "to": "double t = 0.25;"
+        }
+      ],
+      "expectedStdout": "3.25\n"
+    }
+  ],
+  "hints": [
+    "Первый отрезок: `Mix(a, b, t)`.",
+    "Второй: `Mix(b, c, t)`.",
+    "Ответ: `Mix(first, second, t)`."
+  ],
+  "solution": "using System;\n\ndouble a = 0;\ndouble b = 8;\ndouble c = 4;\ndouble t = 0.5;\n\ndouble first = Mix(a, b, t);\ndouble second = Mix(b, c, t);\ndouble height = Mix(first, second, t);\nConsole.WriteLine(height);\n\nstatic double Mix(double from, double to, double t) => from + (to - from) * t;\n",
+  "explanation": "Два отрезка и один между ними.",
+  "difficulty": "easy"
+}

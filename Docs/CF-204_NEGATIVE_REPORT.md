@@ -1,6 +1,6 @@
 # CF-204 — Отклонение неверных решений
 
-Проверено: 2026-12-29T23:04:49.350Z. Для каждого задания отправлен C# вариант, печатающий уникальную строку `INTENTIONALLY_WRONG_<ID>`. Ожидаемый вывод задания при этом не менялся; production runner обязан вернуть `failed-tests`.
+Проверено: 2026-12-29T23:29:27.159Z. Для каждого задания отправлен C# вариант, печатающий уникальную строку `INTENTIONALLY_WRONG_<ID>`. Ожидаемый вывод задания при этом не менялся; production runner обязан вернуть `failed-tests`.
 
 | ID | Результат | Статус runner | Ожидалось | Неверный вывод |
 |---|---|---|---|---|
@@ -353,6 +353,78 @@
 | dp-ex-088 | REJECTED | failed-tests | `'': ArgumentException\nобращений: 1\n'дым': доставлено\nобращений: 4\n` | `INTENTIONALLY_WRONG_dp-ex-088\n` |
 | dp-ex-089 | REJECTED | failed-tests | `pay: True, Paid, возврат 0\ncancel: True, Cancelled, возврат 300\ncancel: False, Cancelled, возврат 300\n` | `INTENTIONALLY_WRONG_dp-ex-089\n` |
 | dp-ex-090 | REJECTED | failed-tests | `New: 1, 10\nPaid: 2, 150\nShipped: 0, 0\nCancelled: 1, 70\nвсего: 3, 160\n` | `INTENTIONALLY_WRONG_dp-ex-090\n` |
+| gm-ex-001 | REJECTED | failed-tests | `-1\n` | `INTENTIONALLY_WRONG_gm-ex-001\n` |
+| gm-ex-002 | REJECTED | failed-tests | `-1\n` | `INTENTIONALLY_WRONG_gm-ex-002\n` |
+| gm-ex-003 | REJECTED | failed-tests | `0.75\n` | `INTENTIONALLY_WRONG_gm-ex-003\n` |
+| gm-ex-004 | REJECTED | failed-tests | `144\n` | `INTENTIONALLY_WRONG_gm-ex-004\n` |
+| gm-ex-005 | REJECTED | failed-tests | `.#.#\n#.#.\n.#.#\n#.#.\n` | `INTENTIONALLY_WRONG_gm-ex-005\n` |
+| gm-ex-006 | REJECTED | failed-tests | `2\n` | `INTENTIONALLY_WRONG_gm-ex-006\n` |
+| gm-ex-007 | REJECTED | failed-tests | `100\n` | `INTENTIONALLY_WRONG_gm-ex-007\n` |
+| gm-ex-008 | REJECTED | failed-tests | `0.5\n` | `INTENTIONALLY_WRONG_gm-ex-008\n` |
+| gm-ex-009 | REJECTED | failed-tests | `True\n` | `INTENTIONALLY_WRONG_gm-ex-009\n` |
+| gm-ex-010 | REJECTED | failed-tests | `10:05\n` | `INTENTIONALLY_WRONG_gm-ex-010\n` |
+| gm-ex-011 | REJECTED | failed-tests | `5.0\n` | `INTENTIONALLY_WRONG_gm-ex-011\n` |
+| gm-ex-012 | REJECTED | failed-tests | `True\n` | `INTENTIONALLY_WRONG_gm-ex-012\n` |
+| gm-ex-013 | REJECTED | failed-tests | `2 1\n` | `INTENTIONALLY_WRONG_gm-ex-013\n` |
+| gm-ex-014 | REJECTED | failed-tests | `-1 -1\n` | `INTENTIONALLY_WRONG_gm-ex-014\n` |
+| gm-ex-015 | REJECTED | failed-tests | `7.07 7.07\n` | `INTENTIONALLY_WRONG_gm-ex-015\n` |
+| gm-ex-016 | REJECTED | failed-tests | `0.30 0.40\n` | `INTENTIONALLY_WRONG_gm-ex-016\n` |
+| gm-ex-017 | REJECTED | failed-tests | `10\n` | `INTENTIONALLY_WRONG_gm-ex-017\n` |
+| gm-ex-018 | REJECTED | failed-tests | `3\n` | `INTENTIONALLY_WRONG_gm-ex-018\n` |
+| gm-ex-019 | REJECTED | failed-tests | `2\n` | `INTENTIONALLY_WRONG_gm-ex-019\n` |
+| gm-ex-020 | REJECTED | failed-tests | `9.502\n` | `INTENTIONALLY_WRONG_gm-ex-020\n` |
+| gm-ex-021 | REJECTED | failed-tests | `0.50 0.87\n` | `INTENTIONALLY_WRONG_gm-ex-021\n` |
+| gm-ex-022 | REJECTED | failed-tests | `12.0 20.0\n9.0 21.7\n9.0 18.3\n` | `INTENTIONALLY_WRONG_gm-ex-022\n` |
+| gm-ex-023 | REJECTED | failed-tests | `45\n` | `INTENTIONALLY_WRONG_gm-ex-023\n` |
+| gm-ex-024 | REJECTED | failed-tests | `2\n` | `INTENTIONALLY_WRONG_gm-ex-024\n` |
+| gm-ex-025 | REJECTED | failed-tests | `-1 3\n` | `INTENTIONALLY_WRONG_gm-ex-025\n` |
+| gm-ex-026 | REJECTED | failed-tests | `5.00 7.00\n` | `INTENTIONALLY_WRONG_gm-ex-026\n` |
+| gm-ex-027 | REJECTED | failed-tests | `20\n` | `INTENTIONALLY_WRONG_gm-ex-027\n` |
+| gm-ex-028 | REJECTED | failed-tests | `50.0\n` | `INTENTIONALLY_WRONG_gm-ex-028\n` |
+| gm-ex-029 | REJECTED | failed-tests | `направо\n` | `INTENTIONALLY_WRONG_gm-ex-029\n` |
+| gm-ex-030 | REJECTED | failed-tests | `True\n` | `INTENTIONALLY_WRONG_gm-ex-030\n` |
+| gm-ex-031 | REJECTED | failed-tests | `Монета взята\n` | `INTENTIONALLY_WRONG_gm-ex-031\n` |
+| gm-ex-032 | REJECTED | failed-tests | `False\n` | `INTENTIONALLY_WRONG_gm-ex-032\n` |
+| gm-ex-033 | REJECTED | failed-tests | `4.0 6.0\n` | `INTENTIONALLY_WRONG_gm-ex-033\n` |
+| gm-ex-034 | REJECTED | failed-tests | `False\n` | `INTENTIONALLY_WRONG_gm-ex-034\n` |
+| gm-ex-035 | REJECTED | failed-tests | `3 4\n` | `INTENTIONALLY_WRONG_gm-ex-035\n` |
+| gm-ex-036 | REJECTED | failed-tests | `3 0\n` | `INTENTIONALLY_WRONG_gm-ex-036\n` |
+| gm-ex-037 | REJECTED | failed-tests | `6.32\n` | `INTENTIONALLY_WRONG_gm-ex-037\n` |
+| gm-ex-038 | REJECTED | failed-tests | `7\n` | `INTENTIONALLY_WRONG_gm-ex-038\n` |
+| gm-ex-039 | REJECTED | failed-tests | `5\n` | `INTENTIONALLY_WRONG_gm-ex-039\n` |
+| gm-ex-040 | REJECTED | failed-tests | `13.34\n` | `INTENTIONALLY_WRONG_gm-ex-040\n` |
+| gm-ex-041 | REJECTED | failed-tests | `11\n` | `INTENTIONALLY_WRONG_gm-ex-041\n` |
+| gm-ex-042 | REJECTED | failed-tests | `щука\n` | `INTENTIONALLY_WRONG_gm-ex-042\n` |
+| gm-ex-043 | REJECTED | failed-tests | `5.0\n` | `INTENTIONALLY_WRONG_gm-ex-043\n` |
+| gm-ex-044 | REJECTED | failed-tests | `1.00\n` | `INTENTIONALLY_WRONG_gm-ex-044\n` |
+| gm-ex-045 | REJECTED | failed-tests | `5.00 3.00\n` | `INTENTIONALLY_WRONG_gm-ex-045\n` |
+| gm-ex-046 | REJECTED | failed-tests | `3 0\n` | `INTENTIONALLY_WRONG_gm-ex-046\n` |
+| gm-ex-047 | REJECTED | failed-tests | `0.0 1.0 -2.0\n` | `INTENTIONALLY_WRONG_gm-ex-047\n` |
+| gm-ex-048 | REJECTED | failed-tests | `-0.9 0.5 0.0\n` | `INTENTIONALLY_WRONG_gm-ex-048\n` |
+| gm-ex-901 | REJECTED | failed-tests | `Направо 7\nДверь здесь\n` | `INTENTIONALLY_WRONG_gm-ex-901\n` |
+| gm-ex-902 | REJECTED | failed-tests | `120\n` | `INTENTIONALLY_WRONG_gm-ex-902\n` |
+| gm-ex-903 | REJECTED | failed-tests | `ряд 4, место 3\nряд 0, место 6\n` | `INTENTIONALLY_WRONG_gm-ex-903\n` |
+| gm-ex-904 | REJECTED | failed-tests | `60\n` | `INTENTIONALLY_WRONG_gm-ex-904\n` |
+| gm-ex-905 | REJECTED | failed-tests | `Сошлось\n` | `INTENTIONALLY_WRONG_gm-ex-905\n` |
+| gm-ex-906 | REJECTED | failed-tests | `Прямо 5.0, по улицам 7\n` | `INTENTIONALLY_WRONG_gm-ex-906\n` |
+| gm-ex-907 | REJECTED | failed-tests | `-3 6\n` | `INTENTIONALLY_WRONG_gm-ex-907\n` |
+| gm-ex-908 | REJECTED | failed-tests | `1.60 1.80\n` | `INTENTIONALLY_WRONG_gm-ex-908\n` |
+| gm-ex-909 | REJECTED | failed-tests | `7\n` | `INTENTIONALLY_WRONG_gm-ex-909\n` |
+| gm-ex-910 | REJECTED | failed-tests | `1.56\n` | `INTENTIONALLY_WRONG_gm-ex-910\n` |
+| gm-ex-911 | REJECTED | failed-tests | `Высота 1.0, двери открыть\n` | `INTENTIONALLY_WRONG_gm-ex-911\n` |
+| gm-ex-912 | REJECTED | failed-tests | `-175\n` | `INTENTIONALLY_WRONG_gm-ex-912\n` |
+| gm-ex-913 | REJECTED | failed-tests | `-30 -15 0 15 30\n` | `INTENTIONALLY_WRONG_gm-ex-913\n` |
+| gm-ex-914 | REJECTED | failed-tests | `True\n` | `INTENTIONALLY_WRONG_gm-ex-914\n` |
+| gm-ex-915 | REJECTED | failed-tests | `впереди слева\nразворот\n` | `INTENTIONALLY_WRONG_gm-ex-915\n` |
+| gm-ex-916 | REJECTED | failed-tests | `3 7\n` | `INTENTIONALLY_WRONG_gm-ex-916\n` |
+| gm-ex-917 | REJECTED | failed-tests | `1\n` | `INTENTIONALLY_WRONG_gm-ex-917\n` |
+| gm-ex-918 | REJECTED | failed-tests | `3.0 4.0\n` | `INTENTIONALLY_WRONG_gm-ex-918\n` |
+| gm-ex-919 | REJECTED | failed-tests | `6.0 10.0\n` | `INTENTIONALLY_WRONG_gm-ex-919\n` |
+| gm-ex-920 | REJECTED | failed-tests | `5.0 3.0\n` | `INTENTIONALLY_WRONG_gm-ex-920\n` |
+| gm-ex-921 | REJECTED | failed-tests | `4 5 9\n` | `INTENTIONALLY_WRONG_gm-ex-921\n` |
+| gm-ex-922 | REJECTED | failed-tests | `True\n` | `INTENTIONALLY_WRONG_gm-ex-922\n` |
+| gm-ex-923 | REJECTED | failed-tests | `9.0 13.0\n` | `INTENTIONALLY_WRONG_gm-ex-923\n` |
+| gm-ex-924 | REJECTED | failed-tests | `30\n` | `INTENTIONALLY_WRONG_gm-ex-924\n` |
 | int-ex-001 | REJECTED | failed-tests | `4\n100\n` | `INTENTIONALLY_WRONG_int-ex-001\n` |
 | int-ex-002 | REJECTED | failed-tests | `30\n45\n` | `INTENTIONALLY_WRONG_int-ex-002\n` |
 | int-ex-003 | REJECTED | failed-tests | `20\n` | `INTENTIONALLY_WRONG_int-ex-003\n` |
@@ -624,6 +696,6 @@
 | asp-ex-936 | REJECTED | failed-tests | `PUT /seats/1\n200 OK\n{"id":1,"owner":"Марк","version":2}\n\nPUT /seats/1\n409 Conflict\n"Место уже занял Марк"\n` | `INTENTIONALLY_WRONG_asp-ex-936\n` |
 | asp-ex-937 | REJECTED | failed-tests | `POST /tickets/1/refund\n200 OK\n100\n\nPOST /tickets/2/refund\n200 OK\n50\n\nGET /tickets\n200 OK\n[3,4]\n` | `INTENTIONALLY_WRONG_asp-ex-937\n` |
 
-Итог: **619/619** неверных вариантов отклонено.
+Итог: **691/691** неверных вариантов отклонено.
 
 Повторить: `npm run content:verify-wasm`.

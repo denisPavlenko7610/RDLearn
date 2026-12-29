@@ -1,8 +1,16 @@
 import {useId, type ReactNode} from 'react';
 
-/** Renders `inline code` in short texts that are not parsed as Markdown. */
-export function InlineText({children}: {children: string}) {
-    return children.split('`').map((part, index) => (index % 2 === 1 ? <code key={index}>{part}</code> : part));
+/** `code` and **bold** in a line of a lesson step, the only marks such a line may have. */
+export function InlineText({children}: {children: string}): ReactNode {
+    return children.split(/(`[^`]*`|\*\*(?=\S)(?:`[^`]*`|[^`])+?\*\*)/).map((part, index) => {
+        if (index % 2 === 0) return part;
+        if (part.startsWith('`')) return <code key={index}>{part.slice(1, -1)}</code>;
+        return (
+            <strong key={index}>
+                <InlineText>{part.slice(2, -2)}</InlineText>
+            </strong>
+        );
+    });
 }
 
 /** Common frame of the light lesson steps: label, question, the answer controls and the announced result. */

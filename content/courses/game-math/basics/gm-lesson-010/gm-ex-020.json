@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "gm-ex-020",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Камера без спешки",
+  "purpose": "Погоня, которая одинакова на 30 и на 144 кадрах.",
+  "statement": "Напиши `Follow(from, to, speed, deltaTime)`: камера проходит долю остатка `1 - Math.Exp(-speed * deltaTime)`. Программа проверяет, что за секунду результат одинаков при любом числе кадров.",
+  "starterCode": "using System;\n\nint framesPerSecond = 30;\n\ndouble camera = 0;\nfor (int frame = 0; frame < framesPerSecond; frame++)\n    camera = Follow(camera, 10, 3, 1.0 / framesPerSecond);\nConsole.WriteLine($\"{camera:0.000}\");\n\ndouble Follow(double from, double to, double speed, double deltaTime)\n{\n    return from + (to - from) * 0.1;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "9.502\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int framesPerSecond = 30;",
+          "to": "int framesPerSecond = 144;"
+        }
+      ],
+      "expectedStdout": "9.502\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "int framesPerSecond = 30;",
+          "to": "int framesPerSecond = 1;"
+        },
+        {
+          "from": "Follow(camera, 10, 3,",
+          "to": "Follow(camera, 10, 1,"
+        }
+      ],
+      "expectedStdout": "6.321\n"
+    }
+  ],
+  "hints": [
+    "Сначала посчитай долю.",
+    "Дальше обычный lerp с этой долей.",
+    "`return from + (to - from) * share;`"
+  ],
+  "solution": "using System;\n\nint framesPerSecond = 30;\n\ndouble camera = 0;\nfor (int frame = 0; frame < framesPerSecond; frame++)\n    camera = Follow(camera, 10, 3, 1.0 / framesPerSecond);\nConsole.WriteLine($\"{camera:0.000}\");\n\ndouble Follow(double from, double to, double speed, double deltaTime)\n{\n    double share = 1 - Math.Exp(-speed * deltaTime);\n    return from + (to - from) * share;\n}\n",
+  "explanation": "Кадров стало больше, доля за кадр меньше, итог тот же.",
+  "difficulty": "medium"
+}

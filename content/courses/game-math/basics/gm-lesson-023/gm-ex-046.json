@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "gm-ex-046",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Глазами танка",
+  "purpose": "Перевод из координат карты в координаты объекта.",
+  "statement": "Матрица `tank` ведёт из координат танка на карту. Напиши `ToLocal(point)`: где точка карты стоит относительно танка. Переверни матрицу через `Matrix3x2.Invert`.",
+  "starterCode": "using System;\nusing System.Numerics;\n\nMatrix3x2 tank = Matrix3x2.CreateRotation(MathF.PI / 2) * Matrix3x2.CreateTranslation(10, 10);\n\nVector2 local = ToLocal(new(10, 13));\nConsole.WriteLine($\"{local.X:0} {local.Y:0}\");\n\nVector2 ToLocal(Vector2 point)\n{\n    return Vector2.Transform(point, tank);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "3 0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "ToLocal(new(10, 13))",
+          "to": "ToLocal(new(10, 10))"
+        }
+      ],
+      "expectedStdout": "0 0\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "ToLocal(new(10, 13))",
+          "to": "ToLocal(new(8, 10))"
+        }
+      ],
+      "expectedStdout": "0 2\n"
+    }
+  ],
+  "hints": [
+    "`Matrix3x2.Invert(tank, out Matrix3x2 inverse);`",
+    "Дальше обычный `Vector2.Transform`.",
+    "`return Vector2.Transform(point, inverse);`"
+  ],
+  "solution": "using System;\nusing System.Numerics;\n\nMatrix3x2 tank = Matrix3x2.CreateRotation(MathF.PI / 2) * Matrix3x2.CreateTranslation(10, 10);\n\nVector2 local = ToLocal(new(10, 13));\nConsole.WriteLine($\"{local.X:0} {local.Y:0}\");\n\nVector2 ToLocal(Vector2 point)\n{\n    Matrix3x2.Invert(tank, out Matrix3x2 inverse);\n    return Vector2.Transform(point, inverse);\n}\n",
+  "explanation": "Теперь «впереди» это `x` больше нуля, как бы танк ни повернулся.",
+  "difficulty": "medium"
+}

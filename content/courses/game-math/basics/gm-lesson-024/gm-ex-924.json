@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "gm-ex-924",
+  "locale": "ru",
+  "revision": 2,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Не трогать руками",
+  "purpose": "Плавное наведение с ограничением скорости.",
+  "request": {
+    "programId": "do-not-touch",
+    "speaker": "delta",
+    "mood": "shy",
+    "text": "Я округлила одно число внутри кватерниона. Для порядка. Антенна растянулась и уехала. Поворачивай её плавно и, пожалуйста, без рук внутри.",
+    "after": {
+      "mood": "happy",
+      "text": "Антенна смотрит на спутник. Табличку «не трогать» перевесила на себя."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Осталось меньше предела, значит, встаём точно в цель. Иначе проходим долю дуги."
+    }
+  },
+  "statement": "Антенна повёрнута на `from`, нужно на `to`. Напиши `Aim(from, to, limit)`: поверни не больше чем на `limit` градусов по короткой дуге. Угол между поворотами уже посчитан в `angle`.",
+  "starterCode": "using System;\nusing System.Numerics;\n\nVector3 look = Vector3.Transform(Vector3.UnitX, Aim(Turn(0), Turn(90), 30));\nConsole.WriteLine($\"{MathF.Atan2(0 - look.Z, look.X) * 180 / MathF.PI:0}\");\n\nQuaternion Aim(Quaternion from, Quaternion to, float limit)\n{\n    float dot = Math.Min(Math.Abs(Quaternion.Dot(from, to)), 1);\n    float angle = 2 * MathF.Acos(dot) * 180 / MathF.PI;\n    return to;\n}\n\nstatic Quaternion Turn(float degrees) =>\n    Quaternion.CreateFromAxisAngle(Vector3.UnitY, degrees * MathF.PI / 180);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "30\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Aim(Turn(0), Turn(90), 30)",
+          "to": "Aim(Turn(80), Turn(90), 30)"
+        }
+      ],
+      "expectedStdout": "90\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "Aim(Turn(0), Turn(90), 30)",
+          "to": "Aim(Turn(170), Turn(-170), 15)"
+        }
+      ],
+      "expectedStdout": "-175\n"
+    }
+  ],
+  "hints": [
+    "Если `angle <= limit`, верни `to`.",
+    "Иначе нужна доля пути: `limit / angle`.",
+    "`Quaternion.Slerp(from, to, limit / angle)`"
+  ],
+  "solution": "using System;\nusing System.Numerics;\n\nVector3 look = Vector3.Transform(Vector3.UnitX, Aim(Turn(0), Turn(90), 30));\nConsole.WriteLine($\"{MathF.Atan2(0 - look.Z, look.X) * 180 / MathF.PI:0}\");\n\nQuaternion Aim(Quaternion from, Quaternion to, float limit)\n{\n    float dot = Math.Min(Math.Abs(Quaternion.Dot(from, to)), 1);\n    float angle = 2 * MathF.Acos(dot) * 180 / MathF.PI;\n    return angle <= limit ? to : Quaternion.Slerp(from, to, limit / angle);\n}\n\nstatic Quaternion Turn(float degrees) =>\n    Quaternion.CreateFromAxisAngle(Vector3.UnitY, degrees * MathF.PI / 180);\n",
+  "explanation": "Ось, угол и доля. Внутрь кватерниона никто не заглядывал.",
+  "difficulty": "hard"
+}

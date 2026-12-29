@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "gm-ex-002",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Ближайшая монета",
+  "purpose": "Выбор ближайшей цели начинается с модуля.",
+  "statement": "В массиве лежат места монет. Выведи место монеты, ближайшей к герою. Если таких две, подойдёт первая.",
+  "starterCode": "using System;\n\nint hero = 2;\nint[] coins = { 10, -1, 6, -8 };\n\nint best = coins[0];\nConsole.WriteLine(best);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "-1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int hero = 2;",
+          "to": "int hero = 9;"
+        }
+      ],
+      "expectedStdout": "10\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "int hero = 2;",
+          "to": "int hero = -6;"
+        }
+      ],
+      "expectedStdout": "-8\n"
+    }
+  ],
+  "hints": [
+    "Заведи переменную с лучшей монетой, начни с нулевой.",
+    "Сравнивай `Math.Abs(coin - hero)` с `Math.Abs(best - hero)`.",
+    "Строгое `<` оставит первую из двух одинаково близких."
+  ],
+  "solution": "using System;\n\nint hero = 2;\nint[] coins = { 10, -1, 6, -8 };\n\nint best = coins[0];\nforeach (int coin in coins)\n{\n    if (Math.Abs(coin - hero) < Math.Abs(best - hero))\n        best = coin;\n}\n\nConsole.WriteLine(best);\n",
+  "explanation": "Сравнивали расстояния, а запомнили место.",
+  "difficulty": "medium"
+}

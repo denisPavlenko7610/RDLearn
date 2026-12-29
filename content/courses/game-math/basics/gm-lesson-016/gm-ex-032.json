@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "gm-ex-032",
+  "locale": "ru",
+  "revision": 2,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Щелчок по кнопке",
+  "purpose": "Точка внутри прямоугольника: кнопки, клетки, рамки попадания.",
+  "statement": "Кнопка задана левым нижним углом `corner` и размером `size`. Напиши `IsInside(click)`: попал ли щелчок. Края считаются.",
+  "starterCode": "using System;\nusing System.Numerics;\n\nVector2 corner = new(1, 1);\nVector2 size = new(6, 2);\n\nConsole.WriteLine(IsInside(new(3, 9)));\n\nbool IsInside(Vector2 click)\n{\n    return click.X >= corner.X;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "False\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "IsInside(new(3, 9))",
+          "to": "IsInside(new(3, 2))"
+        }
+      ],
+      "expectedStdout": "True\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "IsInside(new(3, 9))",
+          "to": "IsInside(new(0, 2))"
+        }
+      ],
+      "expectedStdout": "False\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "IsInside(new(3, 9))",
+          "to": "IsInside(new(7, 3))"
+        }
+      ],
+      "expectedStdout": "True\n"
+    }
+  ],
+  "hints": [
+    "По каждой оси щелчок должен быть между началом и концом.",
+    "Конец по x: `corner.X + size.X`.",
+    "Нужны четыре сравнения через `&&`."
+  ],
+  "solution": "using System;\nusing System.Numerics;\n\nVector2 corner = new(1, 1);\nVector2 size = new(6, 2);\n\nConsole.WriteLine(IsInside(new(3, 9)));\n\nbool IsInside(Vector2 click)\n{\n    return click.X >= corner.X && click.X <= corner.X + size.X\n        && click.Y >= corner.Y && click.Y <= corner.Y + size.Y;\n}\n",
+  "explanation": "Два отрезка вместо одного прямоугольника.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "gm-ex-008",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Тише с расстоянием",
+  "purpose": "Remap превращает расстояние в громкость, яркость и урон взрыва.",
+  "statement": "Музыка кафе на расстоянии 2 играет на 1, а на расстоянии 10 на 0. Между ними громкость падает ровно, а за краями не меняется. Напиши `GetVolume(distance)`.",
+  "starterCode": "using System;\n\nConsole.WriteLine(GetVolume(6));\n\ndouble GetVolume(double distance)\n{\n    return 1;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "0.5\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "GetVolume(6)",
+          "to": "GetVolume(1)"
+        }
+      ],
+      "expectedStdout": "1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "GetVolume(6)",
+          "to": "GetVolume(50)"
+        }
+      ],
+      "expectedStdout": "0\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "GetVolume(6)",
+          "to": "GetVolume(8)"
+        }
+      ],
+      "expectedStdout": "0.25\n"
+    }
+  ],
+  "hints": [
+    "Доля: `(distance - 10) / (2 - 10)`.",
+    "Результат удержи: `Math.Clamp(..., 0, 1)`.",
+    "`return Math.Clamp((distance - 10) / (2 - 10), 0, 1);`"
+  ],
+  "solution": "using System;\n\nConsole.WriteLine(GetVolume(6));\n\ndouble GetVolume(double distance)\n{\n    return Math.Clamp((distance - 10) / (2 - 10), 0, 1);\n}\n",
+  "explanation": "Шкала задом наперёд сама сделала «чем дальше, тем тише».",
+  "difficulty": "medium"
+}

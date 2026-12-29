@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "gm-ex-047",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Повернуть антенну",
+  "purpose": "Поворот вокруг вертикали: башни, двери, камеры.",
+  "statement": "Антенна смотрит вдоль `look`. Поверни её вокруг вертикальной оси `y` на `degrees` градусов.",
+  "starterCode": "using System;\nusing System.Numerics;\n\nVector3 look = new(2, 1, 0);\nfloat degrees = 90;\n\nVector3 result = look;\nConsole.WriteLine($\"{result.X:0.0;-0.0;0.0} {result.Y:0.0;-0.0;0.0} {result.Z:0.0;-0.0;0.0}\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "0.0 1.0 -2.0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "float degrees = 90;",
+          "to": "float degrees = 180;"
+        }
+      ],
+      "expectedStdout": "-2.0 1.0 0.0\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "float degrees = 90;",
+          "to": "float degrees = 30;"
+        }
+      ],
+      "expectedStdout": "1.7 1.0 -1.0\n"
+    }
+  ],
+  "hints": [
+    "Создай поворот: `Quaternion.CreateFromAxisAngle`.",
+    "Ось `Vector3.UnitY`, угол в радианах.",
+    "Примени: `Vector3.Transform(look, turn)`."
+  ],
+  "solution": "using System;\nusing System.Numerics;\n\nVector3 look = new(2, 1, 0);\nfloat degrees = 90;\n\nQuaternion turn = Quaternion.CreateFromAxisAngle(Vector3.UnitY, degrees * MathF.PI / 180);\nVector3 result = Vector3.Transform(look, turn);\nConsole.WriteLine($\"{result.X:0.0;-0.0;0.0} {result.Y:0.0;-0.0;0.0} {result.Z:0.0;-0.0;0.0}\");\n",
+  "explanation": "Ось, угол, и антенна повернулась без единого синуса в коде.",
+  "difficulty": "easy"
+}

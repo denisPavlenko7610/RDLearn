@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "gm-ex-024",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Восемь сторон света",
+  "purpose": "Угол превращается в номер: так выбирают кадр анимации.",
+  "statement": "У героя восемь картинок, по одной на каждые 45°: номер 0 смотрит вправо, дальше против часовой стрелки. Напиши `GetFrame(angle)` для любого угла от −180 до 180.",
+  "starterCode": "using System;\n\nConsole.WriteLine(GetFrame(100));\n\nint GetFrame(double angle)\n{\n    return (int)(angle / 45) + 1;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "GetFrame(100)",
+          "to": "GetFrame(-45)"
+        }
+      ],
+      "expectedStdout": "7\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "GetFrame(100)",
+          "to": "GetFrame(-180)"
+        }
+      ],
+      "expectedStdout": "4\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "GetFrame(100)",
+          "to": "GetFrame(-10)"
+        }
+      ],
+      "expectedStdout": "0\n"
+    }
+  ],
+  "hints": [
+    "Раздели угол на 45 и округли: `Math.Round(angle / 45)`.",
+    "Для отрицательных нужен остаток по кругу.",
+    "`((int)Math.Round(angle / 45) + 8) % 8`"
+  ],
+  "solution": "using System;\n\nConsole.WriteLine(GetFrame(100));\n\nint GetFrame(double angle)\n{\n    return ((int)Math.Round(angle / 45) + 8) % 8;\n}\n",
+  "explanation": "180° и −180° это одна и та же картинка, номер 4.",
+  "difficulty": "medium"
+}

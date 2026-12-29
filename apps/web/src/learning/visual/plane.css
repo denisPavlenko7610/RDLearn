@@ -1,0 +1,201 @@
+/* Points on a grid that the learner drags. One unit of the drawing is one square. */
+.plane-view {
+    display: block;
+    width: 100%;
+    border-radius: var(--radius-lg);
+    background: var(--color-background-code);
+    /* A finger on a point moves the point; next to it the page scrolls as usual. */
+    touch-action: pan-y;
+    user-select: none;
+    overflow: hidden;
+}
+
+.plane-view text {
+    fill: var(--color-text-primary);
+    font-size: 20px;
+    font-weight: 600;
+    paint-order: stroke;
+    stroke: var(--color-background-code);
+    stroke-width: 5px;
+}
+
+.plane-grid {
+    fill: none;
+    stroke: var(--color-border-control);
+    stroke-width: 0.02;
+    opacity: 0.45;
+}
+
+.plane-axes {
+    fill: none;
+    stroke: var(--color-text-meta);
+    stroke-width: 0.03;
+}
+
+.plane-view [data-tone],
+.plane-facts [data-tone] {
+    --tone: var(--color-text-primary);
+}
+
+.plane-view [data-tone='muted'] {
+    --tone: var(--color-text-meta);
+}
+
+.plane-view [data-tone='active'],
+.plane-facts [data-tone='active'] {
+    --tone: var(--tone-active);
+}
+
+.plane-view [data-tone='change'],
+.plane-facts [data-tone='change'] {
+    --tone: var(--tone-change);
+}
+
+.plane-view [data-tone='done'],
+.plane-facts [data-tone='done'] {
+    --tone: var(--tone-done);
+}
+
+.plane-line line,
+.plane-circle,
+.plane-box,
+.plane-path {
+    fill: none;
+    stroke: var(--tone);
+    stroke-width: 0.09;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.plane-line[data-tone='muted'] line,
+.plane-circle[data-tone='muted'],
+.plane-box[data-tone='muted'],
+.plane-path[data-tone='muted'] {
+    stroke-width: 0.05;
+}
+
+.plane-view [data-dashed='true'],
+.plane-view [data-dashed='true'] line {
+    stroke-dasharray: 0.18 0.18;
+}
+
+.plane-view [data-filled='true'] {
+    fill: color-mix(in srgb, var(--tone) 18%, transparent);
+}
+
+.plane-head,
+.plane-dot {
+    fill: var(--tone);
+}
+
+.plane-handle {
+    cursor: grab;
+    touch-action: none;
+    outline: none;
+}
+
+.plane-handle circle {
+    fill: var(--color-accent-blue);
+    stroke: var(--color-background-code);
+    stroke-width: 0.06;
+}
+
+.plane-handle .plane-touch {
+    fill: transparent;
+    stroke: none;
+}
+
+.plane-handle:hover .plane-touch,
+.plane-handle[data-dragged='true'] .plane-touch {
+    fill: color-mix(in srgb, var(--color-accent-blue) 18%, transparent);
+}
+
+.plane-handle:focus-visible .plane-touch {
+    stroke: var(--color-focus);
+    stroke-width: 0.08;
+}
+
+.plane-handle[data-dragged='true'] {
+    cursor: grabbing;
+}
+
+.plane-sliders {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+    gap: var(--space-3);
+    margin-top: var(--space-3);
+    font-size: 0.875rem;
+}
+
+.plane-sliders label,
+.plane-sliders input {
+    display: block;
+    width: 100%;
+}
+
+.plane-sliders input {
+    height: 2rem;
+    accent-color: var(--color-accent-blue);
+}
+
+.plane-sliders span {
+    display: flex;
+    justify-content: space-between;
+}
+
+.plane-sliders output {
+    font-family: var(--font-mono);
+}
+
+.lesson-article .plane-facts {
+    display: grid;
+    gap: var(--space-1);
+    margin: var(--space-3) 0 0;
+}
+
+.plane-facts > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--space-2);
+    border-left: 3px solid var(--tone, var(--color-border-control));
+    padding-left: var(--space-2);
+}
+
+.lesson-article .plane-facts dt,
+.lesson-article .plane-facts dd {
+    margin: 0;
+}
+
+.plane-facts dt {
+    color: var(--color-text-secondary);
+}
+
+.plane-facts dd {
+    font-family: var(--font-mono);
+}
+
+.plane-count {
+    color: var(--color-text-meta);
+    font-size: 0.875em;
+}
+
+.plane-value {
+    font-weight: 700;
+}
+
+.lesson-article .plane .visual-note {
+    min-height: 0;
+}
+
+.lesson-article .plane-help {
+    margin: var(--space-1) 0 0;
+    color: var(--color-text-meta);
+    font-size: 0.8125rem;
+}
+
+@container (max-width: 28rem) {
+    .plane-view text {
+        font-size: 34px;
+    }
+}

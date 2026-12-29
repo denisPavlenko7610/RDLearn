@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "gm-ex-035",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "От пола и от потолка",
+  "purpose": "Отскок от прямых стен это смена знака одной координаты.",
+  "statement": "Мяч летит вверх или вниз. Когда он ниже пола `0` или выше потолка `10`, его вертикальная скорость меняет знак. Выведи новую скорость.",
+  "starterCode": "using System;\n\ndouble y = -0.5;\ndouble speedX = 3;\ndouble speedY = -4;\n\nspeedX = -speedX;\nConsole.WriteLine($\"{speedX} {speedY}\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "3 4\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "double y = -0.5;",
+          "to": "double y = 10.5;"
+        }
+      ],
+      "expectedStdout": "3 4\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "double y = -0.5;",
+          "to": "double y = 5;"
+        }
+      ],
+      "expectedStdout": "3 -4\n"
+    }
+  ],
+  "hints": [
+    "Нужны два случая через `||`.",
+    "Горизонтальная скорость не меняется.",
+    "`if (y < 0 || y > 10) speedY = -speedY;`"
+  ],
+  "solution": "using System;\n\ndouble y = -0.5;\ndouble speedX = 3;\ndouble speedY = -4;\n\nif (y < 0 || y > 10)\n    speedY = -speedY;\nConsole.WriteLine($\"{speedX} {speedY}\");\n",
+  "explanation": "Прямым стенам формула не нужна, хватает знака.",
+  "difficulty": "easy"
+}

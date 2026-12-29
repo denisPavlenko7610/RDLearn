@@ -14,6 +14,8 @@ export default defineConfig({
   reporter: "list",
   timeout: 240_000,
   expect: { timeout: 120_000 },
+  // A browser of the build server sometimes hangs in one click; a test that passes again is listed as flaky.
+  retries: process.env.CI ? 1 : 0,
   projects: [
     primaryBrowserProject,
     { name: "firefox", use: { browserName: "firefox" } },

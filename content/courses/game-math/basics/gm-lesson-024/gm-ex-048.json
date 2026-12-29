@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "gm-ex-048",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Голова на плечах",
+  "purpose": "Поворот ребёнка внутри поворота родителя.",
+  "statement": "Тело робота повёрнуто вокруг `y` на `body` градусов, а голова наклонена вокруг `x` на `head` градусов относительно тела. Найди, куда смотрит голова. Метод `Turn` готов.",
+  "starterCode": "using System;\nusing System.Numerics;\n\nfloat body = 90;\nfloat head = 30;\n\nQuaternion world = Turn(Vector3.UnitX, head) * Turn(Vector3.UnitY, body);\nVector3 look = Vector3.Transform(new Vector3(0, 0, -1), world);\nConsole.WriteLine($\"{look.X:0.0;-0.0;0.0} {look.Y:0.0;-0.0;0.0} {look.Z:0.0;-0.0;0.0}\");\n\nstatic Quaternion Turn(Vector3 axis, float degrees) =>\n    Quaternion.CreateFromAxisAngle(axis, degrees * MathF.PI / 180);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "-0.9 0.5 0.0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "float head = 30;",
+          "to": "float head = -90;"
+        }
+      ],
+      "expectedStdout": "0.0 -1.0 0.0\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "float head = 30;",
+          "to": "float head = 0;"
+        }
+      ],
+      "expectedStdout": "-1.0 0.0 0.0\n"
+    }
+  ],
+  "hints": [
+    "Два поворота перемножают.",
+    "Ближний к голове стоит справа.",
+    "`Quaternion world = Turn(Vector3.UnitY, body) * Turn(Vector3.UnitX, head);`"
+  ],
+  "solution": "using System;\nusing System.Numerics;\n\nfloat body = 90;\nfloat head = 30;\n\nQuaternion world = Turn(Vector3.UnitY, body) * Turn(Vector3.UnitX, head);\nVector3 look = Vector3.Transform(new Vector3(0, 0, -1), world);\nConsole.WriteLine($\"{look.X:0.0;-0.0;0.0} {look.Y:0.0;-0.0;0.0} {look.Z:0.0;-0.0;0.0}\");\n\nstatic Quaternion Turn(Vector3 axis, float degrees) =>\n    Quaternion.CreateFromAxisAngle(axis, degrees * MathF.PI / 180);\n",
+  "explanation": "Голова наклоняется вместе с телом, а не вокруг осей комнаты.",
+  "difficulty": "medium"
+}

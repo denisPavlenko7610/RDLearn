@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "gm-ex-030",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Внутри треугольника",
+  "purpose": "Попал ли щелчок мышкой в фигуру.",
+  "statement": "Вершины `a`, `b`, `c` идут против часовой стрелки. Напиши `IsInside(p)`: точка внутри, если она слева от каждой стороны или лежит прямо на ней. Метод `Cross` готов.",
+  "starterCode": "using System;\nusing System.Numerics;\n\nVector2 a = new(0, 0);\nVector2 b = new(4, 0);\nVector2 c = new(0, 4);\n\nConsole.WriteLine(IsInside(new(2, 1)));\n\nbool IsInside(Vector2 p)\n{\n    return Cross(b - a, p - a) < 0;\n}\n\nstatic float Cross(Vector2 a, Vector2 b) => a.X * b.Y - a.Y * b.X;\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "True\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "IsInside(new(2, 1))",
+          "to": "IsInside(new(3, 3))"
+        }
+      ],
+      "expectedStdout": "False\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "IsInside(new(2, 1))",
+          "to": "IsInside(new(2, 0))"
+        }
+      ],
+      "expectedStdout": "True\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "IsInside(new(2, 1))",
+          "to": "IsInside(new(-1, 1))"
+        }
+      ],
+      "expectedStdout": "False\n"
+    }
+  ],
+  "hints": [
+    "Сторона `a → b`: `Cross(b - a, p - a) >= 0`.",
+    "То же для `b → c` и `c → a`.",
+    "Нужны все три условия сразу."
+  ],
+  "solution": "using System;\nusing System.Numerics;\n\nVector2 a = new(0, 0);\nVector2 b = new(4, 0);\nVector2 c = new(0, 4);\n\nConsole.WriteLine(IsInside(new(2, 1)));\n\nbool IsInside(Vector2 p)\n{\n    return Cross(b - a, p - a) >= 0\n        && Cross(c - b, p - b) >= 0\n        && Cross(a - c, p - c) >= 0;\n}\n\nstatic float Cross(Vector2 a, Vector2 b) => a.X * b.Y - a.Y * b.X;\n",
+  "explanation": "Три проверки «слева», и щелчок попал.",
+  "difficulty": "medium"
+}

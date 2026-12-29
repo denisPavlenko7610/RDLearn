@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "gm-ex-004",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Скидка для своих",
+  "purpose": "Две скидки подряд это два умножения.",
+  "statement": "Напиши метод `GetPrice(price, sale, card)`: сначала скидка распродажи, потом скидка по карте от оставшейся цены. Обе заданы процентами: 20 значит 20%. Результат округли вниз до целого.",
+  "starterCode": "using System;\n\nConsole.WriteLine(GetPrice(200, 20, 10));\n\nint GetPrice(int price, int sale, int card)\n{\n    return price - sale - card;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "144\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "GetPrice(200, 20, 10)",
+          "to": "GetPrice(150, 0, 50)"
+        }
+      ],
+      "expectedStdout": "75\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "GetPrice(200, 20, 10)",
+          "to": "GetPrice(99, 10, 5)"
+        }
+      ],
+      "expectedStdout": "84\n"
+    }
+  ],
+  "hints": [
+    "Скидка 20% это множитель `1 - 20 / 100.0`.",
+    "Второй множитель применяют к уже сниженной цене.",
+    "Вниз округляет `(int)Math.Floor(...)`."
+  ],
+  "solution": "using System;\n\nConsole.WriteLine(GetPrice(200, 20, 10));\n\nint GetPrice(int price, int sale, int card)\n{\n    double result = price * (1 - sale / 100.0) * (1 - card / 100.0);\n    return (int)Math.Floor(result);\n}\n",
+  "explanation": "Скидки 20% и 10% вместе дали 28%, а не 30%.",
+  "difficulty": "medium"
+}

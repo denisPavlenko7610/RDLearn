@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "gm-ex-006",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Клетка героя",
+  "purpose": "Место в мире и клетка карты связаны делением и Floor.",
+  "statement": "Напиши метод `GetCell(x, size)`: номер клетки, в которой стоит герой. Слева от нуля номера отрицательные.",
+  "starterCode": "using System;\n\nConsole.WriteLine(GetCell(5.5, 2));\n\nint GetCell(double x, double size)\n{\n    return (int)x;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "GetCell(5.5, 2)",
+          "to": "GetCell(-0.5, 2)"
+        }
+      ],
+      "expectedStdout": "-1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "GetCell(5.5, 2)",
+          "to": "GetCell(-6, 3)"
+        }
+      ],
+      "expectedStdout": "-2\n"
+    }
+  ],
+  "hints": [
+    "Раздели место на размер клетки.",
+    "Округляй вниз, а не к нулю.",
+    "`return (int)Math.Floor(x / size);`"
+  ],
+  "solution": "using System;\n\nConsole.WriteLine(GetCell(5.5, 2));\n\nint GetCell(double x, double size)\n{\n    return (int)Math.Floor(x / size);\n}\n",
+  "explanation": "У нуля больше нет клетки двойной ширины.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "gm-ex-040",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Длина кривой",
+  "purpose": "Длину кривой меряют короткими отрезками.",
+  "statement": "Метод `Point(t)` даёт точку кривой. Напиши `Measure(parts)`: пройди от `t = 0` до `1` за `parts` одинаковых шагов и сложи длины отрезков.",
+  "starterCode": "using System;\nusing System.Numerics;\n\nConsole.WriteLine($\"{Measure(100):0.00}\");\n\nfloat Measure(int parts)\n{\n    float length = 0;\n    Vector2 previous = Point(0);\n    length = Vector2.Distance(previous, Point(1));\n    return length;\n}\n\nstatic Vector2 Point(float t)\n{\n    Vector2 a = new(0, 0);\n    Vector2 b = new(5, 8);\n    Vector2 c = new(10, 0);\n    return Vector2.Lerp(Vector2.Lerp(a, b, t), Vector2.Lerp(b, c, t), t);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "13.34\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Measure(100)",
+          "to": "Measure(1)"
+        }
+      ],
+      "expectedStdout": "10.00\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "Measure(100)",
+          "to": "Measure(2)"
+        }
+      ],
+      "expectedStdout": "12.81\n"
+    }
+  ],
+  "hints": [
+    "Начни с `Point(0)`.",
+    "На шаге `i` доля это `(float)i / parts`.",
+    "Прибавляй `Vector2.Distance(previous, next)` и запоминай `next`."
+  ],
+  "solution": "using System;\nusing System.Numerics;\n\nConsole.WriteLine($\"{Measure(100):0.00}\");\n\nfloat Measure(int parts)\n{\n    float length = 0;\n    Vector2 previous = Point(0);\n    for (int i = 1; i <= parts; i++)\n    {\n        Vector2 next = Point((float)i / parts);\n        length += Vector2.Distance(previous, next);\n        previous = next;\n    }\n    return length;\n}\n\nstatic Vector2 Point(float t)\n{\n    Vector2 a = new(0, 0);\n    Vector2 b = new(5, 8);\n    Vector2 c = new(10, 0);\n    return Vector2.Lerp(Vector2.Lerp(a, b, t), Vector2.Lerp(b, c, t), t);\n}\n",
+  "explanation": "Чем больше кусочков, тем точнее. После сотни разница уже не видна.",
+  "difficulty": "medium"
+}

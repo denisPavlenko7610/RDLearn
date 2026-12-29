@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "gm-ex-015",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Честная диагональ",
+  "purpose": "Одинаковая скорость во все стороны.",
+  "statement": "Герой бежит со скоростью `speed`. Исправь шаг: длина ввода не должна влиять на скорость.",
+  "starterCode": "using System;\nusing System.Numerics;\n\nVector2 input = new(1, 1);\nfloat speed = 10;\n\nVector2 step = input * speed;\nConsole.WriteLine($\"{step.X:0.00} {step.Y:0.00}\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "7.07 7.07\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Vector2 input = new(1, 1);",
+          "to": "Vector2 input = new(-3, 4);"
+        }
+      ],
+      "expectedStdout": "-6.00 8.00\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "Vector2 input = new(1, 1);",
+          "to": "Vector2 input = new(0, -9);"
+        }
+      ],
+      "expectedStdout": "0.00 -10.00\n"
+    }
+  ],
+  "hints": [
+    "Ввод надо превратить в направление.",
+    "Поможет `Vector2.Normalize`.",
+    "`Vector2 step = Vector2.Normalize(input) * speed;`"
+  ],
+  "solution": "using System;\nusing System.Numerics;\n\nVector2 input = new(1, 1);\nfloat speed = 10;\n\nVector2 step = Vector2.Normalize(input) * speed;\nConsole.WriteLine($\"{step.X:0.00} {step.Y:0.00}\");\n",
+  "explanation": "Теперь длина шага всегда равна скорости.",
+  "difficulty": "easy"
+}

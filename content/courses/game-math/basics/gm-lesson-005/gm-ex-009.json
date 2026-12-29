@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "gm-ex-009",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Равны с поправкой",
+  "purpose": "Сравнение с порогом нужно везде, где есть дроби.",
+  "statement": "Напиши метод `AreClose(a, b)`: числа считаются равными, если отличаются меньше чем на `0.001`.",
+  "starterCode": "using System;\n\nConsole.WriteLine(AreClose(0.1 + 0.2, 0.3));\n\nbool AreClose(double a, double b)\n{\n    return a == b;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "True\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "AreClose(0.1 + 0.2, 0.3)",
+          "to": "AreClose(1, 1.01)"
+        }
+      ],
+      "expectedStdout": "False\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "AreClose(0.1 + 0.2, 0.3)",
+          "to": "AreClose(2, 5)"
+        }
+      ],
+      "expectedStdout": "False\n"
+    }
+  ],
+  "hints": [
+    "Разность может быть отрицательной.",
+    "Возьми модуль и сравни с порогом.",
+    "`return Math.Abs(a - b) < 0.001;`"
+  ],
+  "solution": "using System;\n\nConsole.WriteLine(AreClose(0.1 + 0.2, 0.3));\n\nbool AreClose(double a, double b)\n{\n    return Math.Abs(a - b) < 0.001;\n}\n",
+  "explanation": "Крошки больше никого не ссорят.",
+  "difficulty": "easy"
+}

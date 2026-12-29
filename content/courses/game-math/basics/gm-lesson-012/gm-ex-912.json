@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "gm-ex-912",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Рен, политый дважды",
+  "purpose": "Поворот коротким путём с ограничением скорости.",
+  "request": {
+    "programId": "watered-twice",
+    "speaker": "ren",
+    "mood": "surprised",
+    "text": "До помидоров двадцать градусов, а турель поехала через триста сорок. Меня полило два раза. Научи её короткой дороге.",
+    "after": {
+      "mood": "laugh",
+      "text": "Помидоры политы, я сухой. Впервые за неделю."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Из 170 на минус 170 ближе через край круга. И новый угол не должен стать 185."
+    }
+  },
+  "statement": "Напиши `Turn(angle, wanted, limit)`: поверни турель к нужному углу коротким путём, но не больше чем на `limit` градусов. Верни новый угол в границах от −180 до 180.",
+  "starterCode": "using System;\n\nConsole.WriteLine(Turn(170, -170, 15));\n\ndouble Turn(double angle, double wanted, double limit)\n{\n    return angle + Math.Clamp(wanted - angle, -limit, limit);\n}\n\ndouble Normalize(double angle)\n{\n    return angle;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "-175\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Turn(170, -170, 15)",
+          "to": "Turn(170, -170, 90)"
+        }
+      ],
+      "expectedStdout": "-170\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "Turn(170, -170, 15)",
+          "to": "Turn(-30, 40, 25)"
+        }
+      ],
+      "expectedStdout": "-5\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "Turn(170, -170, 15)",
+          "to": "Turn(-100, 120, 45)"
+        }
+      ],
+      "expectedStdout": "-145\n"
+    }
+  ],
+  "hints": [
+    "Разницу верни в границы −180…180, как в уроке.",
+    "Ограничь её: `Math.Clamp(turn, -limit, limit)`.",
+    "Новый угол тоже может выйти за край, верни в границы и его."
+  ],
+  "solution": "using System;\n\nConsole.WriteLine(Turn(170, -170, 15));\n\ndouble Turn(double angle, double wanted, double limit)\n{\n    double turn = Normalize(wanted - angle);\n    return Normalize(angle + Math.Clamp(turn, -limit, limit));\n}\n\ndouble Normalize(double angle)\n{\n    angle %= 360;\n    if (angle > 180)\n        angle -= 360;\n    if (angle < -180)\n        angle += 360;\n    return angle;\n}\n",
+  "explanation": "Короткий путь, понятная скорость, и Рен сухой.",
+  "difficulty": "hard"
+}

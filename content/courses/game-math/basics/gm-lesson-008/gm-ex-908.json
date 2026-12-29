@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "gm-ex-908",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Статья о диагоналях",
+  "purpose": "Полный шаг движения: ноль, направление, скорость, время.",
+  "request": {
+    "programId": "diagonal-article",
+    "speaker": "aravind",
+    "mood": "shy",
+    "text": "Я написал статью о том, почему игроки любят ходить наискосок. Глубокую. Причина оказалась в корне из двух. Сделай скорость честной, пока статью не прочитали.",
+    "after": {
+      "mood": "laugh",
+      "text": "Честно во все стороны. Статью переименовал в «Как я не измерил скорость»."
+    },
+    "again": {
+      "mood": "worried",
+      "text": "Герой пропал с карты! Проверь, что будет, когда ни одна клавиша не нажата."
+    }
+  },
+  "statement": "Напиши `Move(position, input, speed, deltaTime)`: новая точка героя за один кадр. Скорость одинакова во все стороны, без ввода герой стоит на месте.",
+  "starterCode": "using System;\nusing System.Numerics;\n\nVector2 moved = Move(new(1, 1), new(3, 4), 10, 0.1f);\nConsole.WriteLine($\"{moved.X:0.00} {moved.Y:0.00}\");\n\nVector2 Move(Vector2 position, Vector2 input, float speed, float deltaTime)\n{\n    return position + input * speed;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1.60 1.80\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "new(3, 4), 10, 0.1f",
+          "to": "Vector2.Zero, 10, 0.1f"
+        }
+      ],
+      "expectedStdout": "1.00 1.00\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "new(3, 4), 10, 0.1f",
+          "to": "new(0, -1), 5, 0.02f"
+        }
+      ],
+      "expectedStdout": "1.00 0.90\n"
+    }
+  ],
+  "hints": [
+    "Нулевой ввод: сразу верни `position`.",
+    "Направление: `Vector2.Normalize(input)`.",
+    "К месту прибавь `direction * speed * deltaTime`."
+  ],
+  "solution": "using System;\nusing System.Numerics;\n\nVector2 moved = Move(new(1, 1), new(3, 4), 10, 0.1f);\nConsole.WriteLine($\"{moved.X:0.00} {moved.Y:0.00}\");\n\nVector2 Move(Vector2 position, Vector2 input, float speed, float deltaTime)\n{\n    if (input == Vector2.Zero)\n        return position;\n    return position + Vector2.Normalize(input) * speed * deltaTime;\n}\n",
+  "explanation": "Этот метод можно унести в любую игру без изменений.",
+  "difficulty": "hard"
+}

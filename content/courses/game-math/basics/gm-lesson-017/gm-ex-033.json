@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "gm-ex-033",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Точка на луче",
+  "purpose": "Место вспышки от выстрела.",
+  "statement": "Выстрел из `eye` в направлении `direction` длиной 1 попал через `distance` метров. Выведи точку попадания.",
+  "starterCode": "using System;\nusing System.Numerics;\n\nVector2 eye = new(1, 2);\nVector2 direction = new(0.6f, 0.8f);\nfloat distance = 5;\n\nVector2 point = direction;\nConsole.WriteLine($\"{point.X:0.0} {point.Y:0.0}\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "4.0 6.0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "float distance = 5;",
+          "to": "float distance = 0;"
+        }
+      ],
+      "expectedStdout": "1.0 2.0\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "float distance = 5;",
+          "to": "float distance = 10;"
+        }
+      ],
+      "expectedStdout": "7.0 10.0\n"
+    }
+  ],
+  "hints": [
+    "Точка это начало плюс путь.",
+    "Путь: `direction * distance`.",
+    "`Vector2 point = eye + direction * distance;`"
+  ],
+  "solution": "using System;\nusing System.Numerics;\n\nVector2 eye = new(1, 2);\nVector2 direction = new(0.6f, 0.8f);\nfloat distance = 5;\n\nVector2 point = eye + direction * distance;\nConsole.WriteLine($\"{point.X:0.0} {point.Y:0.0}\");\n",
+  "explanation": "Начало, направление, расстояние: этого хватает для вспышки.",
+  "difficulty": "easy"
+}

@@ -1,6 +1,6 @@
 # CF-203 — C# эталоны в браузерном WASM runner
 
-Проверено: 2026-12-29T23:04:49.348Z. Chromium headless загрузил production preview runner; задания отправлены в собранный runtime Worker через контракт Check. stdout сравнивался с эталоном CF-202 (.NET 10); нормализованы только CRLF/LF.
+Проверено: 2026-12-29T23:29:27.156Z. Chromium headless загрузил production preview runner; задания отправлены в собранный runtime Worker через контракт Check. stdout сравнивался с эталоном CF-202 (.NET 10); нормализованы только CRLF/LF.
 
 | ID | Результат | Статус runner | Ожидалось | Получено |
 |---|---|---|---|---|
@@ -353,6 +353,78 @@
 | dp-ex-088 | PASS | passed | `'': ArgumentException\nобращений: 1\n'дым': доставлено\nобращений: 4\n` | `'': ArgumentException\nобращений: 1\n'дым': доставлено\nобращений: 4\n` |
 | dp-ex-089 | PASS | passed | `pay: True, Paid, возврат 0\ncancel: True, Cancelled, возврат 300\ncancel: False, Cancelled, возврат 300\n` | `pay: True, Paid, возврат 0\ncancel: True, Cancelled, возврат 300\ncancel: False, Cancelled, возврат 300\n` |
 | dp-ex-090 | PASS | passed | `New: 1, 10\nPaid: 2, 150\nShipped: 0, 0\nCancelled: 1, 70\nвсего: 3, 160\n` | `New: 1, 10\nPaid: 2, 150\nShipped: 0, 0\nCancelled: 1, 70\nвсего: 3, 160\n` |
+| gm-ex-001 | PASS | passed | `-1\n` | `-1\n` |
+| gm-ex-002 | PASS | passed | `-1\n` | `-1\n` |
+| gm-ex-003 | PASS | passed | `0.75\n` | `0.75\n` |
+| gm-ex-004 | PASS | passed | `144\n` | `144\n` |
+| gm-ex-005 | PASS | passed | `.#.#\n#.#.\n.#.#\n#.#.\n` | `.#.#\n#.#.\n.#.#\n#.#.\n` |
+| gm-ex-006 | PASS | passed | `2\n` | `2\n` |
+| gm-ex-007 | PASS | passed | `100\n` | `100\n` |
+| gm-ex-008 | PASS | passed | `0.5\n` | `0.5\n` |
+| gm-ex-009 | PASS | passed | `True\n` | `True\n` |
+| gm-ex-010 | PASS | passed | `10:05\n` | `10:05\n` |
+| gm-ex-011 | PASS | passed | `5.0\n` | `5.0\n` |
+| gm-ex-012 | PASS | passed | `True\n` | `True\n` |
+| gm-ex-013 | PASS | passed | `2 1\n` | `2 1\n` |
+| gm-ex-014 | PASS | passed | `-1 -1\n` | `-1 -1\n` |
+| gm-ex-015 | PASS | passed | `7.07 7.07\n` | `7.07 7.07\n` |
+| gm-ex-016 | PASS | passed | `0.30 0.40\n` | `0.30 0.40\n` |
+| gm-ex-017 | PASS | passed | `10\n` | `10\n` |
+| gm-ex-018 | PASS | passed | `3\n` | `3\n` |
+| gm-ex-019 | PASS | passed | `2\n` | `2\n` |
+| gm-ex-020 | PASS | passed | `9.502\n` | `9.502\n` |
+| gm-ex-021 | PASS | passed | `0.50 0.87\n` | `0.50 0.87\n` |
+| gm-ex-022 | PASS | passed | `12.0 20.0\n9.0 21.7\n9.0 18.3\n` | `12.0 20.0\n9.0 21.7\n9.0 18.3\n` |
+| gm-ex-023 | PASS | passed | `45\n` | `45\n` |
+| gm-ex-024 | PASS | passed | `2\n` | `2\n` |
+| gm-ex-025 | PASS | passed | `-1 3\n` | `-1 3\n` |
+| gm-ex-026 | PASS | passed | `5.00 7.00\n` | `5.00 7.00\n` |
+| gm-ex-027 | PASS | passed | `20\n` | `20\n` |
+| gm-ex-028 | PASS | passed | `50.0\n` | `50.0\n` |
+| gm-ex-029 | PASS | passed | `направо\n` | `направо\n` |
+| gm-ex-030 | PASS | passed | `True\n` | `True\n` |
+| gm-ex-031 | PASS | passed | `Монета взята\n` | `Монета взята\n` |
+| gm-ex-032 | PASS | passed | `False\n` | `False\n` |
+| gm-ex-033 | PASS | passed | `4.0 6.0\n` | `4.0 6.0\n` |
+| gm-ex-034 | PASS | passed | `False\n` | `False\n` |
+| gm-ex-035 | PASS | passed | `3 4\n` | `3 4\n` |
+| gm-ex-036 | PASS | passed | `3 0\n` | `3 0\n` |
+| gm-ex-037 | PASS | passed | `6.32\n` | `6.32\n` |
+| gm-ex-038 | PASS | passed | `7\n` | `7\n` |
+| gm-ex-039 | PASS | passed | `5\n` | `5\n` |
+| gm-ex-040 | PASS | passed | `13.34\n` | `13.34\n` |
+| gm-ex-041 | PASS | passed | `11\n` | `11\n` |
+| gm-ex-042 | PASS | passed | `щука\n` | `щука\n` |
+| gm-ex-043 | PASS | passed | `5.0\n` | `5.0\n` |
+| gm-ex-044 | PASS | passed | `1.00\n` | `1.00\n` |
+| gm-ex-045 | PASS | passed | `5.00 3.00\n` | `5.00 3.00\n` |
+| gm-ex-046 | PASS | passed | `3 0\n` | `3 0\n` |
+| gm-ex-047 | PASS | passed | `0.0 1.0 -2.0\n` | `0.0 1.0 -2.0\n` |
+| gm-ex-048 | PASS | passed | `-0.9 0.5 0.0\n` | `-0.9 0.5 0.0\n` |
+| gm-ex-901 | PASS | passed | `Направо 7\nДверь здесь\n` | `Направо 7\nДверь здесь\n` |
+| gm-ex-902 | PASS | passed | `120\n` | `120\n` |
+| gm-ex-903 | PASS | passed | `ряд 4, место 3\nряд 0, место 6\n` | `ряд 4, место 3\nряд 0, место 6\n` |
+| gm-ex-904 | PASS | passed | `60\n` | `60\n` |
+| gm-ex-905 | PASS | passed | `Сошлось\n` | `Сошлось\n` |
+| gm-ex-906 | PASS | passed | `Прямо 5.0, по улицам 7\n` | `Прямо 5.0, по улицам 7\n` |
+| gm-ex-907 | PASS | passed | `-3 6\n` | `-3 6\n` |
+| gm-ex-908 | PASS | passed | `1.60 1.80\n` | `1.60 1.80\n` |
+| gm-ex-909 | PASS | passed | `7\n` | `7\n` |
+| gm-ex-910 | PASS | passed | `1.56\n` | `1.56\n` |
+| gm-ex-911 | PASS | passed | `Высота 1.0, двери открыть\n` | `Высота 1.0, двери открыть\n` |
+| gm-ex-912 | PASS | passed | `-175\n` | `-175\n` |
+| gm-ex-913 | PASS | passed | `-30 -15 0 15 30\n` | `-30 -15 0 15 30\n` |
+| gm-ex-914 | PASS | passed | `True\n` | `True\n` |
+| gm-ex-915 | PASS | passed | `впереди слева\nразворот\n` | `впереди слева\nразворот\n` |
+| gm-ex-916 | PASS | passed | `3 7\n` | `3 7\n` |
+| gm-ex-917 | PASS | passed | `1\n` | `1\n` |
+| gm-ex-918 | PASS | passed | `3.0 4.0\n` | `3.0 4.0\n` |
+| gm-ex-919 | PASS | passed | `6.0 10.0\n` | `6.0 10.0\n` |
+| gm-ex-920 | PASS | passed | `5.0 3.0\n` | `5.0 3.0\n` |
+| gm-ex-921 | PASS | passed | `4 5 9\n` | `4 5 9\n` |
+| gm-ex-922 | PASS | passed | `True\n` | `True\n` |
+| gm-ex-923 | PASS | passed | `9.0 13.0\n` | `9.0 13.0\n` |
+| gm-ex-924 | PASS | passed | `30\n` | `30\n` |
 | int-ex-001 | PASS | passed | `4\n100\n` | `4\n100\n` |
 | int-ex-002 | PASS | passed | `30\n45\n` | `30\n45\n` |
 | int-ex-003 | PASS | passed | `20\n` | `20\n` |
@@ -624,6 +696,6 @@
 | asp-ex-936 | PASS | passed | `PUT /seats/1\n200 OK\n{"id":1,"owner":"Марк","version":2}\n\nPUT /seats/1\n409 Conflict\n"Место уже занял Марк"\n` | `PUT /seats/1\n200 OK\n{"id":1,"owner":"Марк","version":2}\n\nPUT /seats/1\n409 Conflict\n"Место уже занял Марк"\n` |
 | asp-ex-937 | PASS | passed | `POST /tickets/1/refund\n200 OK\n100\n\nPOST /tickets/2/refund\n200 OK\n50\n\nGET /tickets\n200 OK\n[3,4]\n` | `POST /tickets/1/refund\n200 OK\n100\n\nPOST /tickets/2/refund\n200 OK\n50\n\nGET /tickets\n200 OK\n[3,4]\n` |
 
-Итог: **619/619**.
+Итог: **691/691**.
 
 Повторить: `npm run content:verify-wasm` (нужны отчёт CF-202 и браузер: Microsoft Edge на Windows, Chromium из Playwright на других системах).

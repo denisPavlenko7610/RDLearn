@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "gm-ex-036",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Вдоль стены",
+  "purpose": "Скольжение вместо застревания.",
+  "statement": "Герой упёрся в стену с нормалью `normal`. Напиши `Slide(velocity)`: убери из скорости часть, которая идёт в стену. Если герой отходит от стены, скорость не меняется.",
+  "starterCode": "using System;\nusing System.Numerics;\n\nVector2 normal = new(0, 1);\n\nVector2 result = Slide(new(3, -4));\nConsole.WriteLine($\"{result.X} {result.Y}\");\n\nVector2 Slide(Vector2 velocity)\n{\n    return Vector2.Zero;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "3 0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Slide(new(3, -4))",
+          "to": "Slide(new(3, 4))"
+        }
+      ],
+      "expectedStdout": "3 4\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "Slide(new(3, -4))",
+          "to": "Slide(new(0, -7))"
+        }
+      ],
+      "expectedStdout": "0 0\n"
+    }
+  ],
+  "hints": [
+    "Часть в стену: `Vector2.Dot(velocity, normal)`.",
+    "Она не меньше нуля: верни скорость как есть.",
+    "Иначе `velocity - normal * into`."
+  ],
+  "solution": "using System;\nusing System.Numerics;\n\nVector2 normal = new(0, 1);\n\nVector2 result = Slide(new(3, -4));\nConsole.WriteLine($\"{result.X} {result.Y}\");\n\nVector2 Slide(Vector2 velocity)\n{\n    float into = Vector2.Dot(velocity, normal);\n    return into >= 0 ? velocity : velocity - normal * into;\n}\n",
+  "explanation": "Вычли один раз, и герой едет вдоль, а не стоит столбом.",
+  "difficulty": "medium"
+}

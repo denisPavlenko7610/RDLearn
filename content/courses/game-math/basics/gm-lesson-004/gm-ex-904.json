@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "gm-ex-904",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Какао с льдинками",
+  "purpose": "Перенос шкалы одним методом на все случаи.",
+  "request": {
+    "programId": "icy-cocoa",
+    "speaker": "sam",
+    "mood": "worried",
+    "text": "Ручка от нуля до десяти, а какао хочет от сорока до восьмидесяти. На десятке у меня плавают льдинки. Переведи одно в другое.",
+    "after": {
+      "mood": "happy",
+      "text": "Льдинок нет. Один гость попросил вернуть, говорит, это был его любимый."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Повернули ручку на пятнадцать, а какао всё равно не должно закипеть."
+    }
+  },
+  "statement": "Напиши `Remap(value, from, to, newFrom, newTo)`. Число за краями старой шкалы не выходит за края новой. Если `from` равно `to`, верни `newFrom`.",
+  "starterCode": "using System;\n\nConsole.WriteLine(Remap(5, 0, 10, 40, 80));\n\ndouble Remap(double value, double from, double to, double newFrom, double newTo)\n{\n    return value;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "60\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Remap(5, 0, 10, 40, 80)",
+          "to": "Remap(15, 0, 10, 40, 80)"
+        }
+      ],
+      "expectedStdout": "80\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "Remap(5, 0, 10, 40, 80)",
+          "to": "Remap(3, 3, 3, 40, 80)"
+        }
+      ],
+      "expectedStdout": "40\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "Remap(5, 0, 10, 40, 80)",
+          "to": "Remap(0.25, 0, 1, 200, 0)"
+        }
+      ],
+      "expectedStdout": "150\n"
+    }
+  ],
+  "hints": [
+    "Сначала проверь пустую шкалу.",
+    "Доля: `Math.Clamp((value - from) / (to - from), 0, 1)`.",
+    "Ответ: `newFrom + (newTo - newFrom) * share`."
+  ],
+  "solution": "using System;\n\nConsole.WriteLine(Remap(5, 0, 10, 40, 80));\n\ndouble Remap(double value, double from, double to, double newFrom, double newTo)\n{\n    if (from == to)\n        return newFrom;\n\n    double share = Math.Clamp((value - from) / (to - from), 0, 1);\n    return newFrom + (newTo - newFrom) * share;\n}\n",
+  "explanation": "Одна ручка, один метод, и какао горячее.",
+  "difficulty": "hard"
+}

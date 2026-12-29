@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "gm-ex-913",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Веер толщиной в самолёт",
+  "purpose": "Равномерный веер для любого числа снарядов.",
+  "request": {
+    "programId": "thin-fan",
+    "speaker": "vera",
+    "mood": "shy",
+    "text": "Приказала звену разойтись веером, а они ушли гуськом. Красиво, но задание было другое. Раздай каждому свой угол.",
+    "after": {
+      "mood": "happy",
+      "text": "Веер ровный, хоть на открытку. Замыкающий впервые увидел что-то, кроме чужого хвоста."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Один самолёт делить веер не должен. И посчитай промежутки между пятью самолётами на пальцах."
+    }
+  },
+  "statement": "Напиши `Fan(count, spread)`: углы самолётов через пробел. Крайние стоят на `-spread / 2` и `spread / 2`, остальные поровну между ними. Один самолёт летит прямо, `0`.",
+  "starterCode": "using System;\n\nConsole.WriteLine(Fan(5, 60));\n\nstring Fan(int count, double spread)\n{\n    return \"0\";\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "-30 -15 0 15 30\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Fan(5, 60)",
+          "to": "Fan(1, 60)"
+        }
+      ],
+      "expectedStdout": "0\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "Fan(5, 60)",
+          "to": "Fan(2, 90)"
+        }
+      ],
+      "expectedStdout": "-45 45\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "Fan(5, 60)",
+          "to": "Fan(4, 90)"
+        }
+      ],
+      "expectedStdout": "-45 -15 15 45\n"
+    }
+  ],
+  "hints": [
+    "Для одного верни `\"0\"` сразу.",
+    "Между `count` самолётами `count - 1` промежутков.",
+    "Угол номер `i`: `-spread / 2 + spread / (count - 1) * i`."
+  ],
+  "solution": "using System;\n\nConsole.WriteLine(Fan(5, 60));\n\nstring Fan(int count, double spread)\n{\n    if (count == 1)\n        return \"0\";\n\n    double step = spread / (count - 1);\n    string[] angles = new string[count];\n    for (int i = 0; i < count; i++)\n        angles[i] = $\"{-spread / 2 + step * i}\";\n    return string.Join(' ', angles);\n}\n",
+  "explanation": "Промежутков на один меньше, чем самолётов. В этом весь секрет.",
+  "difficulty": "hard"
+}

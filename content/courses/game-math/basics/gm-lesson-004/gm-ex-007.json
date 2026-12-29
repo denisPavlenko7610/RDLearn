@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "gm-ex-007",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Не больше ста",
+  "purpose": "Здоровье не бывает ни отрицательным, ни сверх предела.",
+  "statement": "Прибавь к здоровью `change` и удержи результат от 0 до `max`.",
+  "starterCode": "using System;\n\nint health = 70;\nint max = 100;\nint change = 50;\n\nhealth = health + change;\nConsole.WriteLine(health);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "100\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int change = 50;",
+          "to": "int change = -200;"
+        }
+      ],
+      "expectedStdout": "0\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "int change = 50;",
+          "to": "int change = 5;"
+        }
+      ],
+      "expectedStdout": "75\n"
+    }
+  ],
+  "hints": [
+    "Подойдёт `Math.Clamp`.",
+    "Порядок аргументов: число, нижняя граница, верхняя.",
+    "`health = Math.Clamp(health + change, 0, max);`"
+  ],
+  "solution": "using System;\n\nint health = 70;\nint max = 100;\nint change = 50;\n\nhealth = Math.Clamp(health + change, 0, max);\nConsole.WriteLine(health);\n",
+  "explanation": "Один вызов заменил два условия.",
+  "difficulty": "easy"
+}

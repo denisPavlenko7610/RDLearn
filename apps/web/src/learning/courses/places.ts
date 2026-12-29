@@ -15,6 +15,12 @@ export const modulePlaces: Readonly<Record<string, PlaceId>> = {
     // computer-science-basic
     'csc-data': 'memoryHall',
     'csc-speed': 'elevator',
+    // game-math
+    'gm-numbers': 'scales',
+    'gm-vectors': 'mapRoom',
+    'gm-angles': 'clockTower',
+    'gm-motion': 'testRange',
+    'gm-space': 'hangar',
     // unity-core
     'unity-scene': 'theatre',
     'unity-scripts': 'workshop',

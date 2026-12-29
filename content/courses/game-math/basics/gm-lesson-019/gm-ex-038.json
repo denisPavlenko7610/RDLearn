@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "gm-ex-038",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Куда упадёт",
+  "purpose": "Предсказать место падения и показать его игроку.",
+  "statement": "Напиши `GetLanding(x, speedX, speedY, gravity)`: где по x упадёт снаряд, брошенный с земли из точки `x`.",
+  "starterCode": "using System;\n\nConsole.WriteLine(GetLanding(1, 3, 10, 10));\n\ndouble GetLanding(double x, double speedX, double speedY, double gravity)\n{\n    return x + speedX;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "7\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "GetLanding(1, 3, 10, 10)",
+          "to": "GetLanding(0, -4, 5, 10)"
+        }
+      ],
+      "expectedStdout": "-4\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "GetLanding(1, 3, 10, 10)",
+          "to": "GetLanding(7, 0, 20, 10)"
+        }
+      ],
+      "expectedStdout": "7\n"
+    }
+  ],
+  "hints": [
+    "Время полёта: `2 * speedY / gravity`.",
+    "Вбок скорость постоянна: путь это `speedX * time`.",
+    "К результату прибавь начальную точку."
+  ],
+  "solution": "using System;\n\nConsole.WriteLine(GetLanding(1, 3, 10, 10));\n\ndouble GetLanding(double x, double speedX, double speedY, double gravity)\n{\n    double time = 2 * speedY / gravity;\n    return x + speedX * time;\n}\n",
+  "explanation": "Время взяли у вертикали, путь у горизонтали.",
+  "difficulty": "medium"
+}

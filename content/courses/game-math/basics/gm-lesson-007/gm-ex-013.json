@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "gm-ex-013",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Посылка по ветру",
+  "purpose": "Сложить несколько сдвигов в один.",
+  "statement": "Посылка падает из `airship`. К её пути прибавляются падение `fall` и ветер `wind`. Выведи точку приземления.",
+  "starterCode": "using System;\nusing System.Numerics;\n\nVector2 airship = new(-3, 4);\nVector2 fall = new(0, -4);\nVector2 wind = new(5, 1);\n\nVector2 landing = airship;\nConsole.WriteLine($\"{landing.X} {landing.Y}\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2 1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Vector2 wind = new(5, 1);",
+          "to": "Vector2 wind = new(-2, 0);"
+        }
+      ],
+      "expectedStdout": "-5 0\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "Vector2 wind = new(5, 1);",
+          "to": "Vector2 wind = new(0, 2);"
+        }
+      ],
+      "expectedStdout": "-3 2\n"
+    }
+  ],
+  "hints": [
+    "Точка плюс путь даёт точку.",
+    "Векторы складывают обычным `+`.",
+    "`Vector2 landing = airship + fall + wind;`"
+  ],
+  "solution": "using System;\nusing System.Numerics;\n\nVector2 airship = new(-3, 4);\nVector2 fall = new(0, -4);\nVector2 wind = new(5, 1);\n\nVector2 landing = airship + fall + wind;\nConsole.WriteLine($\"{landing.X} {landing.Y}\");\n",
+  "explanation": "Три стрелки прошли одной строкой.",
+  "difficulty": "easy"
+}

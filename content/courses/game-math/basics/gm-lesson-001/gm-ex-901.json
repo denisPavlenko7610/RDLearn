@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "id": "gm-ex-901",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Семь шагов в темноте",
+  "purpose": "Подсказка игроку: сторона, расстояние и «уже здесь».",
+  "request": {
+    "programId": "seven-steps",
+    "speaker": "mira",
+    "mood": "shy",
+    "text": "Шаги я посчитала верно. А вот сторону, кажется, нет: дверь оказалась стеной. Подскажи и сторону, и сколько идти.",
+    "after": {
+      "mood": "laugh",
+      "text": "Нашла дверь с первого раза. За ней кладовка. Ну хоть не стена."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Дверь слева, а подсказка говорит направо? Проверь, что из чего вычитаешь."
+    }
+  },
+  "statement": "Напиши метод `Hint(hero, door)`. Если до двери не больше 1, верни `Дверь здесь`. Иначе `Направо 7` или `Налево 3`: сторона и расстояние.",
+  "starterCode": "using System;\n\nConsole.WriteLine(Hint(-2, 5));\nConsole.WriteLine(Hint(4, 5));\n\nstring Hint(int hero, int door)\n{\n    return $\"Шагов: {door - hero}\";\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Направо 7\nДверь здесь\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Hint(-2, 5)",
+          "to": "Hint(9, 6)"
+        },
+        {
+          "from": "Hint(4, 5)",
+          "to": "Hint(4, 4)"
+        }
+      ],
+      "expectedStdout": "Налево 3\nДверь здесь\n"
+    }
+  ],
+  "hints": [
+    "Сначала посчитай путь `door - hero`.",
+    "Проверка близости: `Math.Abs(way) <= 1`.",
+    "Сторону выбирает знак: `way > 0 ? \"Направо\" : \"Налево\"`."
+  ],
+  "solution": "using System;\n\nConsole.WriteLine(Hint(-2, 5));\nConsole.WriteLine(Hint(4, 5));\n\nstring Hint(int hero, int door)\n{\n    int way = door - hero;\n    if (Math.Abs(way) <= 1)\n        return \"Дверь здесь\";\n    return $\"{(way > 0 ? \"Направо\" : \"Налево\")} {Math.Abs(way)}\";\n}\n",
+  "explanation": "Сторона и расстояние вместе, стены больше никто не открывает.",
+  "difficulty": "hard"
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "gm-ex-043",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Враг на крыше",
+  "purpose": "Расстояние по земле, без высоты.",
+  "statement": "Посчитай расстояние от героя до врага по земле. Вверх смотрит ось `y`. Одна цифра после точки.",
+  "starterCode": "using System;\nusing System.Numerics;\n\nVector3 hero = new(1, 0, 1);\nVector3 enemy = new(4, 9, 5);\n\nVector3 way = enemy - hero;\nConsole.WriteLine($\"{way.Length():0.0}\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "5.0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Vector3 enemy = new(4, 9, 5);",
+          "to": "Vector3 enemy = new(1, 50, 1);"
+        }
+      ],
+      "expectedStdout": "0.0\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "Vector3 enemy = new(4, 9, 5);",
+          "to": "Vector3 enemy = new(-5, 0, 9);"
+        }
+      ],
+      "expectedStdout": "10.0\n"
+    }
+  ],
+  "hints": [
+    "Найди путь: `enemy - hero`.",
+    "Обнули высоту: `way.Y = 0;`",
+    "Дальше `way.Length()`."
+  ],
+  "solution": "using System;\nusing System.Numerics;\n\nVector3 hero = new(1, 0, 1);\nVector3 enemy = new(4, 9, 5);\n\nVector3 way = enemy - hero;\nway.Y = 0;\nConsole.WriteLine($\"{way.Length():0.0}\");\n",
+  "explanation": "Высота больше не мешает.",
+  "difficulty": "easy"
+}
