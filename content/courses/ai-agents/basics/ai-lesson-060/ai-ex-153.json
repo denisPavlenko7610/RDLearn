@@ -23,6 +23,16 @@
         }
       ],
       "expectedStdout": "инструмент\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "reply = {\"result\": {\"isError\": False}}",
+          "to": "reply = {\"error\": {\"code\": -32602, \"message\": \"нет инструмента\"}}"
+        }
+      ],
+      "expectedStdout": "протокол\n"
     }
   ],
   "hints": [
@@ -31,7 +41,7 @@
     "elif reply[\"result\"][\"isError\"]:"
   ],
   "solution": "reply = {\"result\": {\"isError\": False}}\nif \"error\" in reply:\n    print(\"протокол\")\nelif reply[\"result\"][\"isError\"]:\n    print(\"инструмент\")\nelse:\n    print(\"успех\")\n",
-  "explanation": "Один только пустой error ещё не успех.",
+  "explanation": "Успех — это ответ без error и без isError.",
   "difficulty": "easy",
   "request": {
     "programId": "call-report",

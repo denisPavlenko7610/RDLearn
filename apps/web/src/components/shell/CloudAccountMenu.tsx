@@ -97,7 +97,12 @@ export function CloudAccountMenu({offer}: {offer: boolean}) {
     const needsAnswer = cloud?.state.status === 'other-account';
 
     useEffect(() => {
-        if (offer && signedOut && window.matchMedia(wideScreen).matches && shouldOfferSignIn(window.location.pathname)) {
+        if (
+            offer &&
+            signedOut &&
+            window.matchMedia(wideScreen).matches &&
+            shouldOfferSignIn(window.location.pathname)
+        ) {
             setOpen(true);
         }
         // Only the state at page load decides: signing out must not open the offer again.
