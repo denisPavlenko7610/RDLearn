@@ -19,12 +19,11 @@ test("a topic opens by direct link, without finishing other courses or topics", 
   }
 
   await page.goto("/learn");
-  await page.getByText("Отдельные курсы", { exact: true }).click();
   await page
     .getByRole("searchbox", { name: "Поиск по курсам" })
     .fill("Computer Science");
   await expect(
-    page.locator('.practice-tasks a[href="/learn/computer-science-basic"]'),
+    page.locator('.course-cards a[href="/learn/computer-science-basic"]'),
   ).toBeVisible();
 });
 

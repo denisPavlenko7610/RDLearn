@@ -66,7 +66,7 @@ export function SkillList() {
                     ))}
                 </ul>
             ) : (
-                <>
+                <div className="card progress-skills-empty">
                     <p>{messages.progress.skillsEmpty}</p>
                     {state.step && (
                         <a className="button-primary" href={state.step.href}>
@@ -74,7 +74,7 @@ export function SkillList() {
                             <Icon name="arrow" size={18} />
                         </a>
                     )}
-                </>
+                </div>
             )}
         </section>
     );

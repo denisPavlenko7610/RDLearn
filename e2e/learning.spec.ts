@@ -30,9 +30,8 @@ test("learner completes the first C# exercise in the browser runtime", async ({
                                                                                   page,
                                                                               }) => {
     await page.goto("/learn");
-    await page.getByText("Отдельные курсы", {exact: true}).click();
     await page.getByRole("searchbox", {name: "Поиск по курсам"}).fill("csharp-basic");
-    await page.locator('.practice-tasks a[href="/learn/csharp-basic"]').click();
+    await page.locator('.course-cards a[href="/learn/csharp-basic"]').click();
     await expect(page.getByRole("heading", {name: "C#: основы"})).toBeVisible();
 
     await page.getByRole("link", {name: "Вывод в консоль: Console.WriteLine"}).click();
@@ -500,16 +499,16 @@ test("a constant answer fails with other data and a changed data line is explain
     await expect(output.locator(".result-state")).toHaveText("ЕСТЬ РАСХОЖДЕНИЯ");
     await expect(output.locator(".case-result")).toContainText("int energy = 10;");
     await expect(output.locator(".case-kind")).toHaveText("Дополнительный тест: другие данные");
-    await expect(page.locator(".exercise-card")).toContainText("1/2");
+    await expect(page.locator(".exercise-card")).toContainText("1/5");
 
     await check('int energy = 96; Console.WriteLine("BOOST");');
     await expect(output.locator(".result-state")).toHaveText("ВЕРНИ ИСХОДНЫЕ ДАННЫЕ");
     await expect(output).toContainText(dataLine);
     await expect(page.locator(".exercise-card")).toContainText("Попыток: 1");
 
-    await check(dataLine + ' Console.WriteLine(energy < 20 ? "ECO" : "BOOST");');
+    await check(dataLine + ' Console.WriteLine(energy < 20 ? "ECO" : energy < 80 ? "NORMAL" : "BOOST");');
     await expect(output.locator(".task-passed")).toBeVisible();
-    await expect(page.locator(".exercise-card")).toContainText("2/2");
+    await expect(page.locator(".exercise-card")).toContainText("5/5");
 
     await check(dataLine + ' Console.WriteLine("ECO");');
     await expect(output.locator(".case-kind")).toHaveText("Основной тест: твой код как есть");

@@ -24,31 +24,30 @@ export function CourseCatalog({courses, tracks = []}: Pick<CourseManifest, 'cour
         <Page className="course-catalog" crumbs={[{label: text.title}]}>
             <PageHeader title={text.title} description={text.description} character="mira" />
             {tracks.length > 0 && <CourseTracks tracks={tracks} courses={courses} />}
-            <details className="card practice-tasks">
-                <summary>{text.individualCourses}</summary>
-                <div className="catalog-filters">
+            <section className="catalog-courses" aria-labelledby="individual-courses-title">
+                <div className="catalog-courses-head">
+                    <h2 id="individual-courses-title">{text.individualCourses}</h2>
                     <label>
                         {text.searchCourses}
                         <input type="search" value={query} onChange={event => setQuery(event.target.value)} />
                     </label>
                 </div>
                 {matches.length > 0 ? (
-                    <ul className="course-list">
-                        {matches.map(course => (
-                            <li key={course.id}>
-                                {course.availability === 'in-preparation' ? (
-                                    <>{course.title} <span>{text.inPreparation}</span></>
-                                ) : (
-                                    <>
-                                        <a href={'/learn/' + course.id}>{course.title}</a>
-                                        <span>{course.description}</span>
-                                    </>
+                    <ul className="course-cards">
+                        {matches.map(({id, title, description, availability}) => (
+                            <li className="card" key={id}>
+                                <h3>{availability === 'in-preparation' ? title : <a href={'/learn/' + id}>{title}</a>}</h3>
+                                <p>{description}</p>
+                                {availability === 'in-preparation' && (
+                                    <span className="badge">{text.inPreparation}</span>
                                 )}
                             </li>
                         ))}
                     </ul>
-                ) : <p role="status">{text.noCourses}</p>}
-            </details>
+                ) : (
+                    <p role="status">{text.noCourses}</p>
+                )}
+            </section>
         </Page>
     );
 }

@@ -7,9 +7,8 @@ test("internal links navigate without replacing the document and history restore
   await page.evaluate(() => {
     (window as unknown as { marker: string }).marker = "same-document";
   });
-  await page.getByText("Отдельные курсы", { exact: true }).click();
   await page.getByRole("searchbox", { name: "Поиск по курсам" }).fill("csharp-basic");
-  await page.locator('.practice-tasks a[href="/learn/csharp-basic"]').click();
+  await page.locator('.course-cards a[href="/learn/csharp-basic"]').click();
   await expect(
     page.getByRole("heading", { name: "C#: основы", exact: true }),
   ).toBeVisible();
