@@ -477,3 +477,18 @@
 | Тимур | lua-fare-guard | lua-ex-046 |
 | Лада | lua-heat-bounds | lua-ex-047 |
 | Рен | lua-stock-preview | lua-ex-049 |
+
+### Lua: таблицы и модули
+
+| Герой | Идентификатор программы | Задание |
+|---|---|---|
+| Рен | lua-crate-add | lua-ex-052 |
+| Марк | lua-cost-sum | lua-ex-053 |
+| Кай | lua-part-count | lua-ex-056 |
+| Зоя | lua-duty-list | lua-ex-057 |
+| Иона | lua-safe-copy | lua-ex-060 |
+| Сэм | lua-cafe-tag | lua-ex-062 |
+| Вера | lua-door-visits | lua-ex-063 |
+| Мира | lua-night-rule | lua-ex-065 |
+| Аравинд | lua-total-leak | lua-ex-067 |
+| Дельта | lua-report-parts | lua-ex-070 |

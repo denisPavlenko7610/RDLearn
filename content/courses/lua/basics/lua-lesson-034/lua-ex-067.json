@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-067",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Не трогай чужое",
+  "purpose": "Найти утечку глобального имени и исправить её.",
+  "statement": "Почини функцию: она не должна менять внешний `total`. Выведи оба значения.",
+  "starterCode": "local total = 100\nlocal function report()\n    total = 5\n    return total\nend\nprint(report(), total)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "5\t100\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local total = 100",
+          "to": "local total = 7"
+        }
+      ],
+      "expectedStdout": "5\t7\n"
+    }
+  ],
+  "hints": [
+    "Чьё имя меняется?",
+    "Объяви свою local внутри функции.",
+    "local total = 5"
+  ],
+  "solution": "local total = 100\nlocal function report()\n    local total = 5\n    return total\nend\nprint(report(), total)\n",
+  "explanation": "Внутреннее имя не задевает внешнее.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "lua-total-leak",
+    "speaker": "aravind",
+    "mood": "worried",
+    "text": "Отчёт по датчикам каждый раз обнуляет мой общий счёт.",
+    "after": {
+      "mood": "happy",
+      "text": "Счёт на месте."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "С семью тоже не тронут."
+    }
+  }
+}

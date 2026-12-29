@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-064",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Два независимых",
+  "purpose": "Спрятать состояние внутри функции и отдать наружу только нужные действия.",
+  "statement": "Сделай два счётчика, увеличь первый `n` раз и выведи значения обоих.",
+  "starterCode": "local n = 3\nlocal function make()\n    local count = 0\n    return function()\n        count = count + 1\n        return count\n    end\nend\n-- Создай два счётчика\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "3\t1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local n = 3",
+          "to": "local n = 1"
+        }
+      ],
+      "expectedStdout": "1\t1\n"
+    }
+  ],
+  "hints": [
+    "Как получить два отдельных счётчика?",
+    "Вызови make дважды.",
+    "local a, b = make(), make()"
+  ],
+  "solution": "local n = 3\nlocal function make()\n    local count = 0\n    return function()\n        count = count + 1\n        return count\n    end\nend\nlocal a, b = make(), make()\nlocal last = 0\nfor _ = 1, n do\n    last = a()\nend\nprint(last, b())\n",
+  "explanation": "Каждый вызов make создаёт своё состояние.",
+  "difficulty": "easy"
+}

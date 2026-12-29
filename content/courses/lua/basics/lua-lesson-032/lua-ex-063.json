@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-063",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Счётчик посетителей",
+  "purpose": "Спрятать состояние внутри функции и отдать наружу только нужные действия.",
+  "statement": "Допиши `add` и `value` так, чтобы `count` был виден только через них. Вызови `add` `times` раз и выведи значение.",
+  "starterCode": "local times = 2\nlocal function make()\n    local count = 0\n    local api = {}\n    -- Допиши add и value\n    return api\nend\nlocal door = make()\nfor _ = 1, times do\n    door.add()\nend\nprint(door.value())\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local times = 2",
+          "to": "local times = 0"
+        }
+      ],
+      "expectedStdout": "0\n"
+    }
+  ],
+  "hints": [
+    "Где хранить count?",
+    "Локально внутри make, а функции кладутся в api.",
+    "function api.add() count = count + 1 end"
+  ],
+  "solution": "local times = 2\nlocal function make()\n    local count = 0\n    local api = {}\n    function api.add()\n        count = count + 1\n    end\n    function api.value()\n        return count\n    end\n    return api\nend\nlocal door = make()\nfor _ = 1, times do\n    door.add()\nend\nprint(door.value())\n",
+  "explanation": "Нельзя записать в count напрямую, только через add.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "lua-door-visits",
+    "speaker": "vera",
+    "mood": "neutral",
+    "text": "Счётчик посетителей кто-то правит руками. Пусть меняется только по входу.",
+    "after": {
+      "mood": "neutral",
+      "text": "Два входа — двойка."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Никто не входил, ноль честный."
+    }
+  }
+}

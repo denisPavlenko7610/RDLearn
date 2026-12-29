@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-059",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Тревожные отсеки",
+  "purpose": "Работать со списком записей и понимать, что таблица передаётся по ссылке.",
+  "statement": "Выведи имена отсеков, где давление больше `limit`, по одному в строке, или «тихо».",
+  "starterCode": "local limit = 8\nlocal bays = {{name = \"склад\", p = 4}, {name = \"док\", p = 9}}\n-- Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "док\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local limit = 8",
+          "to": "local limit = 100"
+        }
+      ],
+      "expectedStdout": "тихо\n"
+    }
+  ],
+  "hints": [
+    "Как узнать, что никто не подошёл?",
+    "Флаг found: поставь true при выводе.",
+    "if not found then print(\"тихо\") end"
+  ],
+  "solution": "local limit = 8\nlocal bays = {{name = \"склад\", p = 4}, {name = \"док\", p = 9}}\nlocal found = false\nfor _, bay in ipairs(bays) do\n    if bay.p > limit then\n        print(bay.name)\n        found = true\n    end\nend\nif not found then\n    print(\"тихо\")\nend\n",
+  "explanation": "Отдельное сообщение лучше пустого вывода.",
+  "difficulty": "easy"
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-069",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Среднее по частям",
+  "purpose": "Разделить программу на чтение, расчёт и вывод и проверить расчёт.",
+  "statement": "Напиши `calc.average(list)` и выведи результат с одним знаком; для пустого списка — «нет данных».",
+  "starterCode": "local list = {4, 9, 2}\nlocal calc = {}\n-- Напиши calc.average и вывод\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "5.0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local list = {4, 9, 2}",
+          "to": "local list = {}"
+        }
+      ],
+      "expectedStdout": "нет данных\n"
+    }
+  ],
+  "hints": [
+    "Что вернуть для пустого списка?",
+    "nil, а вывод решит, что показать.",
+    "if #values == 0 then return nil end"
+  ],
+  "solution": "local list = {4, 9, 2}\nlocal calc = {}\nfunction calc.average(values)\n    if #values == 0 then\n        return nil\n    end\n    local total = 0\n    for _, value in ipairs(values) do\n        total = total + value\n    end\n    return total / #values\nend\nlocal result = calc.average(list)\nif result then\n    print(string.format(\"%.1f\", result))\nelse\n    print(\"нет данных\")\nend\n",
+  "explanation": "Расчёт возвращает значение, вывод решает, как его показать.",
+  "difficulty": "easy"
+}

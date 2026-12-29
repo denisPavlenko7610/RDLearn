@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-062",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Две связанные функции",
+  "purpose": "Собрать связанные функции в одну таблицу и вызывать их.",
+  "statement": "Добавь `shop.label(w)`, которая зовёт `shop.price`, и выведи «цена N».",
+  "starterCode": "local weight = 3\nlocal shop = {}\nfunction shop.price(w)\n    return 10 + w\nend\n-- Добавь shop.label\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "цена 13\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local weight = 3",
+          "to": "local weight = 20"
+        }
+      ],
+      "expectedStdout": "цена 30\n"
+    }
+  ],
+  "hints": [
+    "Как вызвать соседнюю функцию?",
+    "Через shop.price(w).",
+    "return \"цена \" .. shop.price(w)"
+  ],
+  "solution": "local weight = 3\nlocal shop = {}\nfunction shop.price(w)\n    return 10 + w\nend\nfunction shop.label(w)\n    return \"цена \" .. shop.price(w)\nend\nprint(shop.label(weight))\n",
+  "explanation": "Функции одной группы пользуются друг другом.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "lua-cafe-tag",
+    "speaker": "sam",
+    "mood": "happy",
+    "text": "Ценники в кафе печатаю вручную и путаю цену с подписью.",
+    "after": {
+      "mood": "proud",
+      "text": "Ценник собрался из двух функций."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Крупный вес — тоже верно."
+    }
+  }
+}

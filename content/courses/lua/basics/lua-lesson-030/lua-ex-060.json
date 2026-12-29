@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-060",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Настоящая копия",
+  "purpose": "Работать со списком записей и понимать, что таблица передаётся по ссылке.",
+  "statement": "Почини копирование: удали последний элемент только из `copy`. Выведи длины `original` и `copy`.",
+  "starterCode": "local original = {1, 2, 3}\nlocal copy = original\ntable.remove(copy)\nprint(#original, #copy)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "3\t2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local original = {1, 2, 3}",
+          "to": "local original = {7}"
+        }
+      ],
+      "expectedStdout": "1\t0\n"
+    }
+  ],
+  "hints": [
+    "Что делает copy = original?",
+    "Даёт второе имя той же таблице. Заполни новую.",
+    "for i, value in ipairs(original) do copy[i] = value end"
+  ],
+  "solution": "local original = {1, 2, 3}\nlocal copy = {}\nfor i, value in ipairs(original) do\n    copy[i] = value\nend\ntable.remove(copy)\nprint(#original, #copy)\n",
+  "explanation": "Поэлементная копия не связана с оригиналом.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "lua-safe-copy",
+    "speaker": "iona",
+    "mood": "worried",
+    "text": "Примеряла изменения на копии каталога, а пропало из настоящего.",
+    "after": {
+      "mood": "proud",
+      "text": "Каталог цел, копия укорочена."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Один элемент остался в оригинале."
+    }
+  }
+}
