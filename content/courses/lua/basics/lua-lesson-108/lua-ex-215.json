@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-215",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Лимит символов",
+  "purpose": "Проверить корректность UTF-8 и ограничить длину в символах.",
+  "statement": "Выведи «длинное», если в `name` больше `limit` символов, иначе «ок».",
+  "starterCode": "local name = \"Мира\"\nlocal limit = 6\nprint(#name > limit and \"длинное\" or \"ок\")\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "ок\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local name = \"Мира\"",
+          "to": "local name = \"Аравинд\""
+        }
+      ],
+      "expectedStdout": "длинное\n"
+    }
+  ],
+  "hints": [
+    "Чем считать длину?",
+    "utf8.len, а не #.",
+    "utf8.len(name) > limit"
+  ],
+  "solution": "local name = \"Мира\"\nlocal limit = 6\nprint(utf8.len(name) > limit and \"длинное\" or \"ок\")\n",
+  "explanation": "Лимит должен считать буквы.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "lua-badge-limit",
+    "speaker": "mira",
+    "mood": "neutral",
+    "text": "Бейджу мешает длинное имя, а «Мира» — не длинное.",
+    "after": {
+      "mood": "happy",
+      "text": "Мира помещается."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Аравинд нет."
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-217",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Строка журнала",
+  "purpose": "Писать записи в едином виде с уровнями и без секретов.",
+  "statement": "Выведи запись `level=… event=… value=…`.",
+  "starterCode": "local value = 9\nprint(\"насос что-то \" .. value)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "level=warn event=pressure_high value=9\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local value = 9",
+          "to": "local value = 12"
+        }
+      ],
+      "expectedStdout": "level=warn event=pressure_high value=12\n"
+    }
+  ],
+  "hints": [
+    "Какой формат у записи?",
+    "ключ=значение через пробел.",
+    "string.format(\"... value=%d\", value)"
+  ],
+  "solution": "local value = 9\nprint(string.format(\"level=warn event=pressure_high value=%d\", value))\n",
+  "explanation": "Единый вид позволяет искать по событию.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "lua-log-line",
+    "speaker": "kai",
+    "mood": "neutral",
+    "text": "Журнал насосов каждый пишет по-своему.",
+    "after": {
+      "mood": "neutral",
+      "text": "Теперь можно искать."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Значение обновилось, вид тот же."
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-211",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Собрать строки",
+  "purpose": "Собрать строки из кусков с ограничением буфера.",
+  "statement": "Добавляй куски из `chunks` в буфер и печатай каждую полную строку.",
+  "starterCode": "local chunks = {\"на\", \"сос\\nшлюз\\n\"}\nfor _, c in ipairs(chunks) do\n    print(c)\nend\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "насос\nшлюз\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local chunks = {\"на\", \"сос\\nшлюз\\n\"}",
+          "to": "local chunks = {\"a\\nb\"}"
+        }
+      ],
+      "expectedStdout": "a\n"
+    }
+  ],
+  "hints": [
+    "Когда печатать строку?",
+    "Когда в буфере есть перевод строки.",
+    "string.match(buffer, \"^([^\\n]*)\\n(.*)$\")"
+  ],
+  "solution": "local chunks = {\"на\", \"сос\\nшлюз\\n\"}\nlocal buffer = \"\"\nfor _, c in ipairs(chunks) do\n    buffer = buffer .. c\n    while true do\n        local line, rest = string.match(buffer, \"^([^\\n]*)\\n(.*)$\")\n        if not line then break end\n        print(line)\n        buffer = rest\n    end\nend\n",
+  "explanation": "Неполный хвост не печатается.",
+  "difficulty": "medium",
+  "request": {
+    "programId": "lua-radio-stream",
+    "speaker": "zoya",
+    "mood": "neutral",
+    "text": "Радио режет сообщения на куски.",
+    "after": {
+      "mood": "happy",
+      "text": "Слова склеены целиком."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Хвост без конца жду дальше."
+    }
+  }
+}

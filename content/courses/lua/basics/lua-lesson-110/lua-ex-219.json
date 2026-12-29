@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-219",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Корпус строк",
+  "purpose": "Проверить разбор на наборе хороших и испорченных строк.",
+  "statement": "Выведи число строк из `lines`, подходящих под вид «слово=число».",
+  "starterCode": "local lines = {\"a=1\", \"b=\", \"c=2\"}\nlocal n = 0\nfor _, line in ipairs(lines) do\n    if string.match(line, \"=\") then n = n + 1 end\nend\nprint(n)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local lines = {\"a=1\", \"b=\", \"c=2\"}",
+          "to": "local lines = {\"=5\", \"x=5y\"}"
+        }
+      ],
+      "expectedStdout": "0\n"
+    }
+  ],
+  "hints": [
+    "Каким шаблоном проверить?",
+    "^%a+=%d+$",
+    "string.match(line, \"^%a+=%d+$\")"
+  ],
+  "solution": "local lines = {\"a=1\", \"b=\", \"c=2\"}\nlocal n = 0\nfor _, line in ipairs(lines) do\n    if string.match(line, \"^%a+=%d+$\") then n = n + 1 end\nend\nprint(n)\n",
+  "explanation": "Испорченные строки не проходят.",
+  "difficulty": "medium",
+  "request": {
+    "programId": "lua-corpus-parse",
+    "speaker": "iona",
+    "mood": "neutral",
+    "text": "Проверь разбор на всём, что накопилось в архиве.",
+    "after": {
+      "mood": "happy",
+      "text": "Две верные из трёх."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Ни одной верной, как и должно."
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-216",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Верный UTF-8",
+  "purpose": "Проверить корректность UTF-8 и ограничить длину в символах.",
+  "statement": "Выведи «плохой ввод», если `text` не UTF-8, иначе число символов.",
+  "starterCode": "local text = \"Кай\"\nprint(#text)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local text = \"Кай\"",
+          "to": "local text = \"\\xff\""
+        }
+      ],
+      "expectedStdout": "плохой ввод\n"
+    }
+  ],
+  "hints": [
+    "Что вернётся для битых байтов?",
+    "nil.",
+    "local n = utf8.len(text); if n then ..."
+  ],
+  "solution": "local text = \"Кай\"\nlocal n = utf8.len(text)\nif n then\n    print(n)\nelse\n    print(\"плохой ввод\")\nend\n",
+  "explanation": "Проверка не даёт обрабатывать мусор.",
+  "difficulty": "easy"
+}

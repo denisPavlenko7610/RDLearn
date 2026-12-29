@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-212",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Предел буфера",
+  "purpose": "Собрать строки из кусков с ограничением буфера.",
+  "statement": "Выведи «переполнение», если длина `buffer .. chunk` больше `limit`, иначе результат.",
+  "starterCode": "local chunk = \"cd\"\n-- Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "abcd\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local chunk = \"cd\"",
+          "to": "local chunk = \"cdefgh\""
+        }
+      ],
+      "expectedStdout": "переполнение\n"
+    }
+  ],
+  "hints": [
+    "Что сравнить с limit?",
+    "Длину склеенной строки.",
+    "if #joined > limit then"
+  ],
+  "solution": "local buffer = \"ab\"\nlocal chunk = \"cd\"\nlocal limit = 5\nlocal joined = buffer .. chunk\nif #joined > limit then\n    print(\"переполнение\")\nelse\n    print(joined)\nend\n",
+  "explanation": "Предел защищает от бесконечного потока.",
+  "difficulty": "easy"
+}

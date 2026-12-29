@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-213",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Позывной",
+  "purpose": "Проверить строку по длине и разрешённым знакам.",
+  "statement": "Выведи «ок», если `name` из 2–12 латинских букв, цифр, `_` или `-`, иначе причину: «длина» или «символы».",
+  "starterCode": "local name = \"Kai_7\"\n-- Проверь позывной\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "ок\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local name = \"Kai_7\"",
+          "to": "local name = \"Kai 7\""
+        }
+      ],
+      "expectedStdout": "символы\n"
+    }
+  ],
+  "hints": [
+    "Что проверить сначала?",
+    "Длину.",
+    "string.match(name, \"^[A-Za-z0-9_-]+$\")"
+  ],
+  "solution": "local name = \"Kai_7\"\nif #name < 2 or #name > 12 then\n    print(\"длина\")\nelseif not string.match(name, \"^[A-Za-z0-9_-]+$\") then\n    print(\"символы\")\nelse\n    print(\"ок\")\nend\n",
+  "explanation": "Две проверки — две причины.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "lua-callsign-check",
+    "speaker": "zoya",
+    "mood": "worried",
+    "text": "В эфире появляются странные позывные.",
+    "after": {
+      "mood": "neutral",
+      "text": "Позывной годен."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Пробел в позывном не пройдёт."
+    }
+  }
+}

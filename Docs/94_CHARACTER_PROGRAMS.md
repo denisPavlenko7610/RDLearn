@@ -597,3 +597,13 @@
 | Марк | lua-success-rate | lua-ex-206 |
 | Дельта | lua-drill-seed | lua-ex-207 |
 | Рен | lua-fare-edge | lua-ex-209 |
+
+### Lua Middle: строки
+
+| Герой | Идентификатор программы | Задание |
+|---|---|---|
+| Зоя | lua-radio-stream | lua-ex-211 |
+| Зоя | lua-callsign-check | lua-ex-213 |
+| Мира | lua-badge-limit | lua-ex-215 |
+| Кай | lua-log-line | lua-ex-217 |
+| Иона | lua-corpus-parse | lua-ex-219 |

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-220",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Ожидания корпуса",
+  "purpose": "Проверить разбор на наборе хороших и испорченных строк.",
+  "statement": "Выведи число расхождений между `parse` и ожиданиями.",
+  "starterCode": "local corpus = {{\"5\", true}, {\"x\", true}}\nprint(0)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local corpus = {{\"5\", true}, {\"x\", true}}",
+          "to": "local corpus = {{\"7\", true}, {\"y\", false}}"
+        }
+      ],
+      "expectedStdout": "0\n"
+    }
+  ],
+  "hints": [
+    "Что сравнивать?",
+    "Полученное с ожидаемым.",
+    "if ok ~= c[2] then"
+  ],
+  "solution": "local corpus = {{\"5\", true}, {\"x\", true}}\nlocal failed = 0\nfor _, c in ipairs(corpus) do\n    local ok = tonumber(c[1]) ~= nil\n    if ok ~= c[2] then failed = failed + 1 end\nend\nprint(failed)\n",
+  "explanation": "Неверным может оказаться и само ожидание.",
+  "difficulty": "easy"
+}
