@@ -34,9 +34,25 @@ class Printer
 
 Service Locator — общий реестр, у которого классы сами берут зависимости. Объект создался без ошибок, а сломался при первом вызове. Строка `new Printer()` обещала, что ему ничего не нужно, и это неправда.
 
-```text
-Printer ──► Services ──► IClock, ILog, IUser, …
-Из конструктора не видно ни одной зависимости
+```diagram
+Printer | печатает отчёт
+  Print(text)
+Services | глобальный реестр | Service Locator
+  Get()
+
+IClock <interface>
+ILog <interface>
+IUser <interface>
+---
+Printer -> Services: Get()
+Services -> IClock
+Services -> ILog
+Services -> IUser
+---
+1. Printer: Конструктор пуст. По нему кажется, что принтеру ничего не нужно.
+2. Printer > Services: А внутри метода он идёт в общий реестр…
+3. Services > IClock: …и просит часы. Если их забыли зарегистрировать, об этом узнают только сейчас.
+> Все пути ведут через реестр, поэтому настоящие зависимости принтера не видны.
 ```
 
 ## Через конструктор

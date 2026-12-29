@@ -64,10 +64,26 @@ class Bulk : IDiscount
 150
 ```
 
-```text
-Price ──► IDiscount ◄── Partner
-                    ◄── Bulk
-                    ◄── (новое правило)
+```diagram
+Price() <actor> | считает цену
+
+IDiscount <interface> | правило скидки
+  Apply(amount)
+
+Partner | минус 10%
+Bulk | минус 30 за опт
+NightSale | новое правило
+---
+Price() -> IDiscount: применить
+Partner => IDiscount
+Bulk => IDiscount
+NightSale => IDiscount
+---
+1. Price() > IDiscount: Расчёт цены знает только договор `Apply`.
+2. IDiscount > Partner: Для партнёра работает `Partner`: 200 превращаются в 180.
+3. IDiscount > Bulk: Затем `Bulk` вычитает за опт: остаётся 150.
+4. NightSale > IDiscount: Новая скидка добавляется новым классом. `Price` при этом не открывают.
+> Открыт для расширения, закрыт для правок: новые правила приходят снизу, код сверху не меняется.
 ```
 
 Метод `Price` больше не знает, какие скидки бывают. Новая скидка — это новый класс и ещё одна запись в списке.

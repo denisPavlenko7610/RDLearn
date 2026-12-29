@@ -33,10 +33,28 @@ class StationFacade(Power power, Air air, Radio radio)
 связь: главный
 ```
 
-```text
-клиент ──► StationFacade ──► Power
-                         ──► Air
-                         ──► Radio
+```diagram
+Дежурный <actor> | нажимает одну кнопку | Client
+StationFacade | знает порядок запуска | Facade
+  Start()
+
+Power | питание
+  On()
+Air | воздух
+  Open(80)
+Radio | связь
+  Connect(…)
+---
+Дежурный -> StationFacade: Start()
+StationFacade -> Power
+StationFacade -> Air
+StationFacade -> Radio
+---
+1. Дежурный > StationFacade: Дежурный вызывает один метод.
+2. StationFacade > Power: Сначала питание.
+3. StationFacade > Air: Потом воздух, на 80%.
+4. StationFacade > Radio: И последней связь. Порядок записан в одном месте.
+> Подсистемы остались доступны, но для обычного запуска знать о них не нужно.
 ```
 
 Facade даёт простой вход для частого случая. Подсистемы остаются доступны: инженер, которому нужно открыть воздух на 20%, обратится к `Air` напрямую.

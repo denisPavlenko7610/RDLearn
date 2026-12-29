@@ -138,9 +138,28 @@ class Notifier((string Name, IChannel Channel)[] channels)
 радио получило: 1
 ```
 
-```text
-Notifier ──► IChannel ◄── MemoryChannel (проверки)
-                      ◄── Retry ──► IChannel (спутник)
+```diagram
+Notifier | рассылает по правилу
+  Send(text)
+IChannel <interface> | канал связи
+  Send(text)
+
+MemoryChannel | панель и радио
+Retry | повторяет до 3 раз | Decorator
+  inner
+FlakyChannel | спутник, бывает занят
+---
+Notifier -> IChannel: каждому
+MemoryChannel => IChannel
+Retry => IChannel
+FlakyChannel => IChannel
+Retry -> FlakyChannel: ещё раз
+---
+1. Notifier > IChannel: Рассылка обходит каналы и не различает их.
+2. IChannel > MemoryChannel: Панель приняла сразу.
+3. IChannel > Retry: Вместо спутника стоит обёртка с повторами.
+4. Retry > FlakyChannel: Первая попытка сорвалась, вторая прошла. Рассылка об этом не узнала.
+> Повторы живут в обёртке, поэтому включаются для любого канала без правок в `Notifier`.
 ```
 
 ```quiz dp-q-444

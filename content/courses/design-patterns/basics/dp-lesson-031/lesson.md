@@ -48,9 +48,28 @@ class CostVisitor : IVisitor
 смета 700
 ```
 
-```text
-INode ◄── Pipe, Valve ──Accept──► IVisitor ◄── CostVisitor
-                                           ◄── PrintVisitor …
+```diagram
+INode <interface> | деталь плана | Element
+  Accept(visitor)
+IVisitor <interface> | операция над планом | Visitor
+  Visit(Pipe)
+  Visit(Valve)
+
+Pipe <record> | труба
+Valve <record> | клапан
+CostVisitor | считает смету
+  Total
+---
+INode -> IVisitor: Visit(this)
+Pipe => INode
+Valve => INode
+CostVisitor => IVisitor
+---
+1. Pipe > INode: Труба принимает посетителя: `Accept(visitor)`.
+2. INode > IVisitor: И вызывает `Visit(this)`. Компилятор уже знает, что это `Pipe`.
+3. IVisitor > CostVisitor: Смета прибавляет длину × 10.
+4. Valve > INode: Клапан приведёт в другой метод: `Visit(Valve)`, плюс 500.
+> Новая операция добавляется новым посетителем, трубы и клапаны не меняются.
 ```
 
 Visitor выносит операцию в отдельный объект. Узел в `Accept` вызывает `visitor.Visit(this)`, и компилятор уже знает точный тип `this`, поэтому выбирает нужную перегрузку. Это называют двойной диспетчеризацией: метод выбирается и по узлу, и по посетителю.

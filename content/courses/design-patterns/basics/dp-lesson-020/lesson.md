@@ -52,9 +52,25 @@ class LazyDocument(string name) : IDocument
 
 Proxy реализует тот же интерфейс, что и настоящий объект, и управляет доступом к нему.
 
-```text
-клиент ──► IDocument ◄── Document
-                     ◄── LazyDocument ──(при первом чтении)──► Document
+```diagram
+Код станции <actor> | читает документ | Client
+IDocument <interface> | договор | Subject
+  Read()
+
+LazyDocument | заместитель | Proxy
+  real = null
+Document | читает файл долго | Real Subject
+---
+Код станции -> IDocument: Read()
+LazyDocument => IDocument
+Document => IDocument
+LazyDocument ..> Document: при первом чтении
+---
+1. LazyDocument: Станция запущена, а документ ещё не загружен: на его месте заместитель.
+2. Код станции > IDocument: Код читает документ как обычно.
+3. LazyDocument > Document: Только теперь заместитель создаёт настоящий документ и ждёт загрузки.
+4. IDocument > LazyDocument: Второе чтение обойдётся без загрузки: документ уже есть.
+> Договор тот же, а дорогая работа отложена до первого чтения.
 ```
 
 ```quiz dp-q-203

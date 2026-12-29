@@ -534,7 +534,7 @@ export function generateAssets({
 /** Answers of lesson steps must not leak into search results or pre-rendered text; comparisons repeat one code in 12 languages. */
 function withoutAnswers(markdown: string): string {
     return markdown.replace(
-        /^```(?:quiz|predict|order|fill|bug|pairs|talk|compare)(?:[ \t][^\n]*)?\r?\n[\s\S]*?^```[ \t]*$/gm,
+        /^```(?:quiz|predict|order|fill|bug|pairs|talk|compare|steps|diagram)(?:[ \t][^\n]*)?\r?\n[\s\S]*?^```[ \t]*$/gm,
         "",
     );
 }

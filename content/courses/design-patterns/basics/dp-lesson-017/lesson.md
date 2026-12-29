@@ -42,9 +42,25 @@ class Logging(IWeather inner) : IWeather
 
 `Station` не изменился. Код, который ждёт `IWeather`, не заметит подмены.
 
-```text
-клиент ──► IWeather ◄── Station
-                    ◄── Logging ──► IWeather (внутри)
+```diagram
+Клиент <actor> | спрашивает погоду | Client
+IWeather <interface> | договор | Component
+  Read(place)
+
+Logging | пишет запрос в журнал | Decorator
+  inner
+Station | знает погоду | Component
+---
+Клиент -> IWeather: Read("док")
+Logging => IWeather
+Station => IWeather
+Logging -> Station: inner.Read
+---
+1. Клиент > IWeather: Клиент вызывает `Read` и не знает, есть ли обёртка.
+2. IWeather > Logging: Первой отвечает обёртка: записывает «запрос: док».
+3. Logging > Station: Затем передаёт вызов тому, кто внутри.
+4. IWeather > Logging: Ответ станции возвращается через обёртку без изменений.
+> Договор снаружи и внутри один, поэтому обёртки можно надевать друг на друга.
 ```
 
 ## Обёртки складываются

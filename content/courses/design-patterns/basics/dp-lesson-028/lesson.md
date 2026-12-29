@@ -22,10 +22,23 @@ Console.WriteLine(paid && shipped && cancelled ? "и такое бывает" : 
 
 Одно перечисление вместо трёх флагов убирает невозможные сочетания. Осталось описать переходы: из какого состояния в какое можно попасть.
 
-```text
-New ──Pay──► Paid ──Ship──► Shipped
- │             │
- └──Cancel──►Cancelled◄──Cancel──┘
+```diagram
+New <step> | заказ создан
+Paid <step> | оплачен
+Shipped <step> | отправлен
+
+Cancelled <step> | отменён
+---
+New -> Paid: pay
+Paid -> Shipped: ship
+New -> Cancelled: cancel
+Paid -> Cancelled: cancel
+---
+1. New > Paid: Новый заказ можно оплатить.
+2. Paid > Shipped: Оплаченный можно отправить.
+3. Paid > Cancelled: Или отменить с возвратом денег.
+4. Shipped: Из отправленного стрелок нет: отменить его уже нельзя.
+> Состояние всегда одно, и видны все разрешённые переходы.
 ```
 
 ## Таблица переходов
@@ -112,9 +125,27 @@ Charging, заряд 1
 Patrol, заряд 2
 ```
 
-```text
-Drone ──► IDroneState ◄── Patrol ──► Charging
-                      ◄── Charging ──► Patrol
+```diagram
+Drone | дрон | Context
+  Battery
+  Tick()
+IDroneState <interface> | чем занят сейчас | State
+  Tick(drone)
+
+Patrol | тратит заряд
+Charging | набирает заряд
+---
+Drone -> IDroneState: state
+Patrol => IDroneState
+Charging => IDroneState
+Patrol ..> Charging: заряд 0
+Charging ..> Patrol: заряд 2
+---
+1. Drone > IDroneState: Каждую секунду дрон спрашивает текущее состояние.
+2. IDroneState > Patrol: В патруле заряд падает.
+3. Patrol > Charging: Заряд кончился, и `Patrol` возвращает следующее состояние.
+4. Charging > Patrol: Зарядившись, дрон возвращается в патруль. Ни одного `if` в самом дроне.
+> Состояния сами решают, кто следующий. В этом отличие от Strategy.
 ```
 
 `Drone` не содержит ни одной проверки состояния. Так пишут поведение врагов в играх: патруль, погоня, атака.

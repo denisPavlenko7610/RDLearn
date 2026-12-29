@@ -3,6 +3,8 @@ import { parseBug, parseFill, parseOrder, parsePairs, parsePredict, parseTalk } 
 import { findMissingLanguages, parseCompare } from '../../apps/web/src/learning/lessons/activities/compare.ts';
 import { readQuestionBlocks } from '../../apps/web/src/learning/lessons/activities/question-blocks.ts';
 import { isRunnerLanguage } from '../../packages/runner-protocol/languages.ts';
+import { parseDiagram } from '../../apps/web/src/learning/visual/diagram.ts';
+import { parseSteps } from '../../apps/web/src/learning/visual/registry.ts';
 import { parseQuiz } from '../../apps/web/src/learning/lessons/activities/quiz.ts';
 
 const fencePattern = /^```([^\n]*)\n([\s\S]*?)^```[ \t]*$/gm;
@@ -63,6 +65,12 @@ export function findLessonProblems(markdown, status, { runnable = true } = {}) {
   }
   if (blocks.some((block) => block.language === 'talk' && !parseTalk(block.source))) {
     problems.push('has a talk step without a known speaker, a line or two "- answer => reaction" options');
+  }
+  for (const { flags } of blocks.filter((block) => block.language === 'steps' && !parseSteps(block.flags[0] ?? '', block.source))) {
+    problems.push(`has a steps block with an unknown algorithm or data that does not fit it: ${flags[0]}`);
+  }
+  if (blocks.some((block) => block.language === 'diagram' && !parseDiagram(block.source))) {
+    problems.push('has a diagram block without boxes, "---", known arrows, numbered steps or a ">" caption');
   }
   for (const block of blocks.filter(({ language }) => language === 'compare')) {
     const comparison = parseCompare(block.flags[0], block.source);

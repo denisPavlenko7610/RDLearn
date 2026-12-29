@@ -124,10 +124,28 @@ class TextExporter : IExporter { public string Export(int total) => $"total={tot
 готово: total=12
 ```
 
-```text
-ReportJob.Run ──► CreateExporter() ──► IExporter
-CsvJob ──► CsvExporter
-TextJob ──► TextExporter
+```diagram
+ReportJob <abstract> | общий порядок | Creator
+  Run(total)
+  CreateExporter()
+IExporter <interface> | умеет писать отчёт | Product
+  Export(total)
+
+CsvJob | отчёт для таблицы
+TextJob | отчёт для чтения
+CsvExporter | total;12
+TextExporter | total=12
+---
+ReportJob -> IExporter: вызывает
+CsvJob => ReportJob
+TextJob => ReportJob
+CsvExporter => IExporter
+TextExporter => IExporter
+---
+1. ReportJob: `Run` знает порядок: получить экспортёр, написать отчёт. Какой именно экспортёр, здесь неизвестно.
+2. CsvJob > ReportJob: Наследник `CsvJob` переопределяет `CreateExporter` и отдаёт `CsvExporter`.
+3. ReportJob > IExporter: Базовый класс вызывает `Export` через договор и получает `total;12`.
+> Порядок работы общий, а решение «кого создать» принимает наследник.
 ```
 
 ```pairs

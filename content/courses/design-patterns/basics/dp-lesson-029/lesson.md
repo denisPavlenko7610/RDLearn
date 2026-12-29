@@ -41,9 +41,23 @@ Drone: 150
 
 Strategy: семейство взаимозаменяемых алгоритмов с одним интерфейсом. `Order` не меняется при появлении нового способа, а каждый алгоритм проверяется отдельно.
 
-```text
-Order ──► IDelivery ◄── Courier
-                    ◄── Drone
+```diagram
+Order | заказ весом 4 кг | Context
+  Cost(delivery)
+IDelivery <interface> | способ доставки | Strategy
+  Price(weight)
+
+Courier | 100 + 20 за кг
+Drone | 150, до 5 кг
+---
+Order -> IDelivery: сколько стоит?
+Courier => IDelivery
+Drone => IDelivery
+---
+1. Order > IDelivery: Заказ просит посчитать цену и не знает правил.
+2. IDelivery > Courier: Выбран курьер: 100 + 4 × 20 = 180.
+3. IDelivery > Drone: Выбран дрон: 150. Код заказа тот же.
+> Способ доставки меняют снаружи. Новый способ добавится классом, `Order` останется прежним.
 ```
 
 ## Стратегия-функция

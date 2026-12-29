@@ -37,8 +37,25 @@ class OldSensorAdapter(OldSensor sensor) : IThermometer
 35.0 °C
 ```
 
-```text
-код станции ──► IThermometer ◄── OldSensorAdapter ──► OldSensor
+```diagram
+Код станции <actor> | ждёт °C | Client
+IThermometer <interface> | наш договор | Target
+  Celsius()
+
+OldSensorAdapter | переводчик | Adapter
+  Celsius()
+OldSensor | чужой датчик | Adaptee
+  ReadF()
+---
+Код станции -> IThermometer: сколько °C?
+OldSensorAdapter => IThermometer
+OldSensorAdapter -> OldSensor: ReadF()
+---
+1. Код станции > IThermometer: Станция спрашивает градусы Цельсия.
+2. IThermometer > OldSensorAdapter: За договором стоит переводчик.
+3. OldSensorAdapter > OldSensor: Он вызывает старый датчик на его языке и получает строку «95F».
+4. IThermometer > OldSensorAdapter: Переводит в 35.0 и отвечает так, как ждёт станция.
+> Датчик не изменился, а станция не узнала о фаренгейтах.
 ```
 
 Adapter реализует интерфейс, который ждёт наш код, а внутри вызывает чужой класс. `OldSensor` не изменился, станция не узнала о фаренгейтах.

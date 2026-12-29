@@ -48,10 +48,26 @@ SpaceImport: сохранено 2 из 2
 
 Template Method: базовый класс задаёт порядок, наследники заполняют шаги. `Run` не объявлен `virtual`, поэтому пропустить проверку или поменять шаги местами наследник не может.
 
-```text
-Import.Run: Parse ──► проверка ──► сохранение ──► Finished
-             ▲                                      ▲
-       обязательный шаг                     необязательный (хук)
+```diagram
+Import <abstract> | порядок шагов | Abstract Class
+  Run(text)
+  Parse(text) обязателен
+  Finished() по желанию
+
+CsvImport | «5;-1;8»
+  Parse(text)
+SpaceImport | «3 4»
+  Parse(text)
+  Finished()
+---
+CsvImport => Import
+SpaceImport => Import
+---
+1. Import: `Run` всегда один и тот же: разобрать, проверить, сохранить, закончить.
+2. Import > CsvImport: Шаг «разобрать» выполняет наследник: он режет строку по `;`.
+3. Import: Проверка и сохранение общие, их никто не переписывает.
+4. Import > SpaceImport: `Finished` необязателен. `SpaceImport` им пользуется и удаляет архив.
+> Порядок задаёт базовый класс, наследники заполняют только пропуски.
 ```
 
 ```pairs

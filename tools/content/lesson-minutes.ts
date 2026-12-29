@@ -5,7 +5,7 @@ const stepMinutes = 0.5;
 const exerciseMinutes: Record<string, number> = { easy: 4, medium: 7, hard: 12 };
 
 const fencedBlock = /^```([^\n]*)\n[\s\S]*?^```[ \t]*$/gm;
-const stepNames = ["quiz", "predict", "order", "fill", "bug", "pairs", "talk"];
+const stepNames = ["quiz", "predict", "order", "fill", "bug", "pairs", "talk", "steps", "diagram"];
 
 /** Time for a lesson with its required exercises, rounded up to five minutes. */
 export function estimateLessonMinutes(

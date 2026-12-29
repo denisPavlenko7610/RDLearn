@@ -57,6 +57,16 @@ test('rejects invalid pairs and talk steps in any status', () => {
   assert.match(findLessonProblems(talk.replace('ren', 'bob'), 'draft')[0], /talk/);
 });
 
+test('rejects unknown algorithms, unsuitable data and broken diagrams in any status', () => {
+  const steps = '```steps binary-search\ndata: 1, 3, 5\ntarget: 3\n```\n';
+  const diagram = '```diagram\nOrder <class>\nCart <class>\n---\nOrder -> Cart\n> Заказ знает корзину.\n```\n';
+  assert.deepEqual(findLessonProblems(`${steps}\n${diagram}`, 'draft'), []);
+  assert.match(findLessonProblems(steps.replace('binary-search', 'magic'), 'draft')[0], /magic/);
+  assert.match(findLessonProblems(steps.replace('1, 3, 5', '1, x'), 'draft')[0], /steps/);
+  assert.match(findLessonProblems(diagram.replace('-> Cart', '-> Bag'), 'draft')[0], /diagram/);
+  assert.match(findLessonProblems(diagram.replace('> Заказ знает корзину.\n', ''), 'draft')[0], /diagram/);
+});
+
 test('a comparison covers every language a learner may know', () => {
   const others = 'python javascript typescript java cpp c php go kotlin swift rust';
   const compare = `\`\`\`compare csharp\nint a = 1;\n=== ${others}\na = 1\n> Иначе.\n\`\`\`\n`;

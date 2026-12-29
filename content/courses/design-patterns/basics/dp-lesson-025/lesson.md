@@ -62,10 +62,29 @@ class Station : IStation
 шлюз закрыт: True, лифт стоит: True
 ```
 
-```text
-SmokeSensor ──► IStation ◄── Station ──► Gate
-                                     ──► Lift
-Датчик, шлюз и лифт не знают друг о друге
+```diagram
+SmokeSensor | датчик дыма | Colleague
+  Detect()
+IStation <interface> | куда сообщать | Mediator
+  Notify(sender, signal)
+
+Station | знает правила тревоги | Mediator
+
+Gate | шлюз | Colleague
+  Closed
+Lift | лифт | Colleague
+  Stopped
+---
+SmokeSensor -> IStation: «дым»
+Station => IStation
+Station -> Gate: закрыть
+Station -> Lift: остановить
+---
+1. SmokeSensor > IStation: Датчик сообщает «дым». Кто на это ответит, он не знает.
+2. IStation > Station: Правило тревоги живёт в `Station`.
+3. Station > Lift: Лифт останавливается.
+4. Station > Gate: Шлюз закрывается. С датчиком он не связан.
+> Устройства знают только посредника, а правило «что делать при дыме» записано в одном месте.
 ```
 
 Датчик сообщает, что случилось, а не что делать. Ответ на вопрос «почему остановился лифт» теперь в одном методе.

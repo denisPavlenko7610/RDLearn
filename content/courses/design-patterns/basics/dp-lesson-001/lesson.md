@@ -61,10 +61,20 @@ class ReceiptPrinter
 К оплате: 110
 ```
 
-```text
-Program ──► Calculator
-Program ──► ReceiptPrinter
-Calculator и ReceiptPrinter не знают друг о друге
+```diagram
+Program <actor> | касса станции
+
+Calculator | считает сумму
+  Total(count, price)
+ReceiptPrinter | печатает чек
+  Print(total)
+---
+Program -> Calculator: сколько?
+Program -> ReceiptPrinter: печатай
+---
+1. Program > Calculator: Касса спрашивает сумму. `Calculator` не знает, что с ней сделают дальше.
+2. Program > ReceiptPrinter: Готовое число уходит на печать. Скидка поменяется, а `ReceiptPrinter` останется прежним.
+> `Calculator` и `ReceiptPrinter` не знают друг о друге: их связывает только касса.
 ```
 
 `Total` возвращает число, и его можно сравнить с ожидаемым. Формат чека меняют, не открывая расчёт.

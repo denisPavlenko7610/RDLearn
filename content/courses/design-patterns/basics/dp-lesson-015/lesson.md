@@ -65,10 +65,28 @@ class Report(IChannel channel) : Message(channel)
 [табло] отчёт: смена окончена
 ```
 
-```text
-Message ──────── мост ────────► IChannel
-  ◄── Alarm                       ◄── Radio
-  ◄── Report                      ◄── Board
+```diagram
+Message <abstract> | что сказать | Abstraction
+  Send(text)
+IChannel <interface> | как доставить | Implementor
+  Deliver(line)
+
+Alarm | «ТРЕВОГА: …»
+Report | «отчёт: …»
+Radio | [радио]
+Board | [табло]
+---
+Message -> IChannel: мост
+Alarm => Message
+Report => Message
+Radio => IChannel
+Board => IChannel
+---
+1. Alarm > Message: Тревога решает, что сказать: крупно и с пометкой.
+2. Message > IChannel: Готовая строка переходит по мосту на другую сторону.
+3. IChannel > Radio: Радио решает, как её доставить. О тревогах оно не знает.
+4. IChannel > Board: Тот же текст уйдёт на табло, если передать другой канал.
+> Слева растут виды сообщений, справа каналы. Между собой стороны не перемножаются.
 ```
 
 Левую сторону в каталоге паттернов называют абстракцией: это то, что видит клиент. Правую — реализацией. Новый канал — один класс, и все виды сообщений сразу умеют им пользоваться.

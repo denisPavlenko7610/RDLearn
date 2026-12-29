@@ -69,9 +69,33 @@ class DayButton : IButton { public string Render() => "синяя кнопка";
 белая панель + синяя кнопка
 ```
 
-```text
-Draw ──► ITheme ◄── NightTheme ──► NightPanel, NightButton
-                ◄── DayTheme   ──► DayPanel, DayButton
+```diagram
+Draw() <actor> | рисует экран | Client
+ITheme <interface> | семейство деталей | Abstract Factory
+  CreatePanel()
+  CreateButton()
+
+NightTheme | ночная смена
+DayTheme | дневная смена
+
+NightPanel | тёмная
+NightButton | янтарная
+DayPanel | белая
+DayButton | синяя
+---
+Draw() -> ITheme: дай детали
+NightTheme => ITheme
+DayTheme => ITheme
+NightTheme ..> NightPanel
+NightTheme ..> NightButton
+DayTheme ..> DayPanel
+DayTheme ..> DayButton
+---
+1. Draw() > ITheme: Экран просит панель и кнопку, не выбирая цвет.
+2. ITheme > NightTheme: Ночью за договором стоит `NightTheme`.
+3. NightTheme > NightPanel: Она создаёт тёмную панель…
+4. NightTheme > NightButton: …и янтарную кнопку к ней. Детали из разных тем не смешаются.
+> Одна тема создаёт всё семейство, поэтому тёмная панель не встретится с белой кнопкой.
 ```
 
 `Draw` не упоминает ни одного конкретного класса, и смешать темы в нём невозможно.

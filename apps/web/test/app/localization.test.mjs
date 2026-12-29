@@ -62,7 +62,11 @@ test('links the progress data note to settings with complete informal copy', () 
 
 test('keeps Russian UI copy in locale dictionaries rather than application source', () => {
     const sourceFiles = collectSourceFiles(sourceDirectory).filter(
-        path => !relative(sourceDirectory, path).startsWith(`locales${sep}`),
+        // Notes of an algorithm are lesson text and stay next to the step that they explain.
+        path =>
+            ![`locales${sep}`, join('learning', 'visual', 'algorithms', sep)].some(folder =>
+                relative(sourceDirectory, path).startsWith(folder),
+            ),
     );
 
     for (const path of sourceFiles) {

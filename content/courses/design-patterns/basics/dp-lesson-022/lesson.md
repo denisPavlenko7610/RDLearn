@@ -38,9 +38,30 @@ class AddLine(List<string> lines, string line) : ICommand
 
 Command — объект, в котором есть всё для выполнения действия: над чем, какое и с какими данными. Кнопка, клавиша и сценарий могут запустить одну и ту же команду.
 
-```text
-Editor (история) ──► ICommand ◄── AddLine ──► List<string>
-                              ◄── RemoveLine ──► List<string>
+```diagram
+Кнопка «Отменить» <actor> | | Invoker
+История <data> | стек команд
+  Do(command)
+  Undo()
+
+ICommand <interface> | действие как объект | Command
+  Execute()
+  Undo()
+
+AddLine | добавить строку
+RemoveLine | удалить строку
+  removed
+---
+Кнопка «Отменить» -> История: Undo()
+История -> ICommand: последняя
+AddLine => ICommand
+RemoveLine => ICommand
+---
+1. История > ICommand: Команда выполняется и попадает в историю.
+2. ICommand > RemoveLine: Удаляя строку, `RemoveLine` запоминает её в поле `removed`.
+3. Кнопка «Отменить» > История: Нажали «Отменить». Кнопка не знает, что было последним.
+4. История > ICommand: История достаёт верхнюю команду и вызывает её `Undo`: строка вернулась.
+> Действие хранит всё, что нужно, чтобы выполнить его и вернуть обратно.
 ```
 
 ## История и отмена

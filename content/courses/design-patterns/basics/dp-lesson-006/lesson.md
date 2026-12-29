@@ -75,9 +75,24 @@ class MemoryStore : IOrderStore
 сохранено: A-1
 ```
 
-```text
-OrderService ──► IOrderStore ◄── FileStore
-                             ◄── MemoryStore
+```diagram
+OrderService | правила заказа
+  Place(id)
+IOrderStore <interface> | что нужно заказам
+  Contains(id)
+  Save(id)
+
+FileStore | в программе
+MemoryStore | в проверке
+---
+OrderService -> IOrderStore: сохрани
+FileStore => IOrderStore
+MemoryStore => IOrderStore
+---
+1. OrderService > IOrderStore: Служба говорит на своём языке: «есть такой?», «сохрани».
+2. IOrderStore > FileStore: В программе за договором стоит файл.
+3. IOrderStore > MemoryStore: В проверке стоит список в памяти. `OrderService` подмены не замечает.
+> Обе стрелки снизу смотрят вверх, на договор: подробности зависят от правил, а не наоборот.
 ```
 
 Стрелка от хранилища теперь смотрит вверх, к интерфейсу сервиса. Это и есть инверсия: деталь подстраивается под правило.

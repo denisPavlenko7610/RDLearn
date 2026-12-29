@@ -74,9 +74,22 @@ total=10
 total;10
 ```
 
-```text
-TextExport ──► OxygenTotals ◄── CsvExport
-OxygenTotals не знает ни об одном формате
+```diagram
+TextExport | total=10
+  Write(totals)
+CsvExport | total;10
+  Write(totals)
+
+OxygenTotals | правила расчёта
+  Sum()
+---
+TextExport -> OxygenTotals: сумма
+CsvExport -> OxygenTotals: сумма
+---
+1. OxygenTotals: Правило расчёта просят менять биологи. Оно живёт только здесь.
+2. TextExport > OxygenTotals: Текстовый отчёт берёт готовую сумму и решает, как её показать.
+3. CsvExport > OxygenTotals: Таблица берёт ту же сумму. Новый формат не затронет расчёт.
+> `OxygenTotals` не знает ни об одном формате, поэтому причина для изменений у него одна.
 ```
 
 Второй формат появился, а формула осталась в одном месте. Если бы CSV скопировал цикл к себе, следующая правка формулы коснулась бы только половины отчётов.

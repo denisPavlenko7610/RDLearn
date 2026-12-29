@@ -104,6 +104,29 @@ class Journal { public List<string> Lines { get; } = new(); }
 шлюз, насос
 ```
 
+```diagram
+Program <actor> | точка сборки
+
+Gate | шлюз
+  Open()
+Pump | насос
+  Start()
+
+Journal | один на всех
+  Lines
+---
+Program -> Gate: new Gate(journal)
+Program -> Pump: new Pump(journal)
+Gate -> Journal: пишет
+Pump -> Journal: пишет
+---
+1. Program > Gate: Журнал создан один раз наверху. Шлюз получает его через конструктор.
+2. Program > Pump: Насос получает тот же самый журнал.
+3. Gate > Journal: Шлюз пишет строку. Зависимость видна в его конструкторе.
+4. Pump > Journal: Насос пишет туда же. Экземпляр один, а глобального доступа нет.
+> Экземпляр один, потому что его создали один раз, а не потому что класс запрещает второй.
+```
+
 Экземпляр один, а в проверке каждый раз создают новый.
 
 ```quiz dp-q-133

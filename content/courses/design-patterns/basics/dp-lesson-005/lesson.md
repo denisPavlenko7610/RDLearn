@@ -70,10 +70,30 @@ class Combo : IPrinter, IScanner
 принтер: скан протокола
 ```
 
-```text
-PrintReport ──► IPrinter ◄── Printer, Combo
-Copy ──► IScanner ◄── Combo
-Copy ──► IPrinter
+```diagram
+PrintReport <actor> | печатает отчёт
+Copy <actor> | копирует протокол
+
+IPrinter <interface>
+  Print(text)
+IScanner <interface>
+  Scan()
+
+Printer | простой принтер
+Combo | комбайн
+---
+PrintReport -> IPrinter
+Copy -> IPrinter
+Copy -> IScanner
+Printer => IPrinter
+Combo => IPrinter
+Combo => IScanner
+---
+1. PrintReport > IPrinter: Отчёту нужна только печать, другого он и не просит.
+2. Copy > IScanner: Копированию нужен сканер…
+3. Copy > IPrinter: …и печать. Каждую способность просят отдельно.
+4. Printer > IPrinter: Простой принтер обещает только печать, заглушка для `Scan` ему не нужна.
+> Разрез проходит по клиентам: каждый видит ровно те методы, которые вызывает.
 ```
 
 Класс может реализовать сколько угодно интерфейсов. А `Copy` просит ровно то, что использует, и принтер вместо сканера ему уже не передать.

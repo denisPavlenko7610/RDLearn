@@ -39,8 +39,26 @@ class Journal : IEnumerable<string>
 
 Iterator отделяет обход от хранения. В C# паттерн встроен в язык: `IEnumerable<T>` говорит «меня можно обойти», `IEnumerator<T>` помнит место. Слово `yield return` просит компилятор написать `IEnumerator` за тебя. Вторая строка с `GetEnumerator` — старый интерфейс без типа, его требует `IEnumerable<T>`.
 
-```text
-foreach ──► IEnumerable<string> ──► IEnumerator<string> (своё место у каждого обхода)
+```diagram
+foreach <actor> | хочет следующую строку | Client
+Journal | журнал смены | Collection
+  GetEnumerator()
+
+Обход <data> | помнит место | Iterator
+  Current
+  MoveNext()
+List <data> | спрятан внутри
+---
+foreach -> Journal: начать обход
+Journal ..> Обход: создаёт
+Обход -> List: читает
+foreach -> Обход: дальше
+---
+1. foreach > Journal: Цикл просит у журнала обход, а не список.
+2. Journal > Обход: Журнал создаёт объект, который помнит своё место.
+3. foreach > Обход: Цикл просит следующую строку.
+4. Обход > List: Обход берёт её из списка. Сам список наружу не выходит.
+> У каждого `foreach` свой обход, поэтому два цикла по одному журналу не мешают друг другу.
 ```
 
 ## Обход выполняется по шагам

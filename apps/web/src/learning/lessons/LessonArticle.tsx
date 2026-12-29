@@ -1,5 +1,5 @@
 import {isRunnerLanguage, runnerLanguages, type RunnerLanguage} from '../../../../../packages/runner-protocol/languages.ts';
-import {Children, createContext, useContext, useEffect, useId, useMemo, useState, type ReactNode} from 'react';
+import {Children, createContext, lazy, Suspense, useContext, useEffect, useId, useMemo, useState, type ReactNode} from 'react';
 import {CharacterArt} from '../../components/companions/CharacterArt';
 import type {CompanionName} from '../story/companion-talk';
 import type {Components, ExtraProps} from 'react-markdown';
@@ -20,6 +20,8 @@ import {parseCompare} from './activities/compare.ts';
 import {parseQuiz} from './activities/quiz.ts';
 import {SafeMarkdown} from '../content/SafeMarkdown';
 import {LessonRunnerContext, useLessonRunner} from './useLessonRunner';
+
+const LessonVisual = lazy(() => import('../visual/LessonVisual'));
 
 type MarkdownElement = NonNullable<ExtraProps['node']>;
 const PreloadContext = createContext(false);
@@ -180,6 +182,14 @@ const lessonComponents: Components = {
         if (classNames.includes('language-compare')) {
             const comparison = parseCompare(meta[0], source);
             return comparison && <LessonCompare comparison={comparison}/>;
+        }
+        const visual = (['steps', 'diagram'] as const).find(kind => classNames.includes('language-' + kind));
+        if (visual) {
+            return (
+                <Suspense fallback={<div className="lesson-step lesson-visual-loading"/>}>
+                    <LessonVisual kind={visual} name={meta[0]} source={source}/>
+                </Suspense>
+            );
         }
         if (classNames.includes('language-talk')) {
             const talk = parseTalk(source);

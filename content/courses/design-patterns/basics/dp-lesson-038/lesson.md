@@ -59,9 +59,30 @@ class MemoryBookings : IBookings
 формат: бронь ОТСЕК ИМЯ
 ```
 
-```text
-консоль ─► ConsoleAdapter ─► [ BookingService ] ─► IBookings ◄─ MemoryBookings
-веб     ─► WebAdapter     ─►        ядро                     ◄─ SqlBookings
+```diagram
+ConsoleAdapter | команда «бронь А1 Ори» | Adapter
+WebAdapter | запрос с сайта | Adapter
+
+BookingService | правила брони | Ядро
+  Book(room, guest)
+IBookings <interface> | порт хранилища | Port
+  IsTaken(room)
+  Save(room, guest)
+
+SqlBookings | база данных | Adapter
+MemoryBookings | для проверок | Adapter
+---
+ConsoleAdapter -> BookingService: Book
+WebAdapter -> BookingService: Book
+BookingService -> IBookings
+SqlBookings => IBookings
+MemoryBookings => IBookings
+---
+1. ConsoleAdapter > BookingService: Адаптер разобрал строку и вызвал ядро обычным методом.
+2. BookingService > IBookings: Ядро проверяет, свободна ли комната, через свой порт.
+3. IBookings > MemoryBookings: Кто отвечает, ядру неизвестно: словарь или база.
+4. WebAdapter > BookingService: Сайт приходит в то же ядро. Правила не повторяются.
+> Ядро ни на кого не ссылается наружу: все стрелки ведут к нему или к его порту.
 ```
 
 Все стрелки зависимостей смотрят внутрь. Ядро не упоминает ни `Console`, ни базу.

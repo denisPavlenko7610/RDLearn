@@ -72,11 +72,29 @@ Shipped, вернуть 0
 
 ## Служба и хранилище
 
-```text
-экран ──► OrderService ──► IOrders ◄── MemoryOrders
-               │
-               ▼
-             Order (правила переходов)
+```diagram
+Экран <actor> | кнопки «Оплатить», «Отправить»
+OrderService | находит заказ
+  Do(id, action)
+
+Order | правила переходов
+  Pay()
+  Ship()
+IOrders <interface> | хранилище
+  Find(id)
+
+MemoryOrders | словарь
+---
+Экран -> OrderService: Do(1, Pay)
+OrderService -> Order: action
+OrderService -> IOrders: Find(1)
+MemoryOrders => IOrders
+---
+1. Экран > OrderService: Экран просит оплатить заказ 1.
+2. OrderService > IOrders: Служба находит его в хранилище.
+3. OrderService > Order: И вызывает `Pay`. Можно ли оплатить, решает сам заказ.
+4. Экран > OrderService: Экран получает «1: Paid» или понятный отказ.
+> У каждого одна забота: экран показывает, служба находит, заказ защищает свои правила.
 ```
 
 ```csharp run

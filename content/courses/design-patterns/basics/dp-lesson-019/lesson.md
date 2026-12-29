@@ -48,11 +48,26 @@ class TreeKinds
 True
 ```
 
-```text
-Tree (x, y) ──┐
-Tree (x, y) ──┼──► TreeKind "берёза" (один)
-Tree (x, y) ──┘
-TreeKinds хранит уже созданные виды
+```diagram
+Tree 1 | x = 0, y = 0 | Context
+Tree 2 | x = 3, y = 6 | Context
+Tree 3 | x = 6, y = 12 | Context
+
+TreeKinds | выдаёт готовые виды | Factory
+  Get(name)
+TreeKind «ель» <data> | один объект | Flyweight
+  Texture = "ель.png"
+---
+Tree 1 -> TreeKind «ель»
+Tree 2 -> TreeKind «ель»
+Tree 3 -> TreeKind «ель»
+TreeKinds ..> TreeKind «ель»: хранит
+---
+1. TreeKinds > TreeKind «ель»: Первый запрос «ель» создаёт вид с тяжёлой картинкой.
+2. Tree 1 > TreeKind «ель»: Дерево хранит только своё место и ссылку на вид.
+3. Tree 2 > TreeKind «ель»: Второе дерево получает ту же ссылку, картинка не копируется.
+4. Tree 3 > TreeKind «ель»: Так тысяча деревьев обходится двумя видами в памяти.
+> Своё у дерева только место, а общий вид хранится один раз.
 ```
 
 Фабрика `TreeKinds` следит, чтобы каждый вид создавался один раз. `ReferenceEquals` проверяет, что две ссылки ведут к одному объекту.

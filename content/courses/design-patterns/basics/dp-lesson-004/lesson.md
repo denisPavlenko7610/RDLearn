@@ -83,6 +83,23 @@ Rect: 20
 Square: 16
 ```
 
+```diagram
+IShape <interface> | умеет посчитать площадь
+  Area()
+
+Rect | прямоугольник
+  Width, Height
+Square | квадрат
+  Side
+---
+Rect => IShape
+Square => IShape
+---
+1. Rect > IShape: `Rect` обещает только площадь: 4 × 5 = 20.
+2. Square > IShape: `Square` даёт то же обещание и хранит одну сторону. Обмануть вызывающего ему нечем.
+> Квадрат и прямоугольник стоят рядом, а не друг под другом: общее у них только умение `Area`.
+```
+
 ```text
 IShape ◄── Rect
        ◄── Square

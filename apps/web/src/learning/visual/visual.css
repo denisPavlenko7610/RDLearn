@@ -1,0 +1,582 @@
+/* Step-by-step pictures and class diagrams. The scene keeps its size while the steps change. */
+.visual {
+    container-type: inline-size;
+    --tone-active: var(--color-warning);
+    --tone-change: var(--color-accent-violet);
+    --tone-done: var(--color-success);
+}
+
+.visual-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-2);
+    margin-bottom: var(--space-3);
+}
+
+.visual-head .lesson-step-label {
+    margin: 0;
+}
+
+.visual-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+    font-size: 0.875rem;
+}
+
+.visual-form label {
+    display: grid;
+    gap: var(--space-1);
+}
+
+.visual-form input {
+    min-width: 0;
+    font-family: var(--font-mono);
+}
+
+.visual-form-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+.lesson-article .visual-problem {
+    grid-column: 1 / -1;
+    margin: 0;
+    color: var(--color-error);
+}
+
+.visual-scene {
+    display: grid;
+    grid-template-columns: minmax(0, max-content);
+    justify-content: center;
+    gap: var(--space-4);
+    border-radius: var(--radius-lg);
+    padding: var(--space-4) var(--space-3) var(--space-3);
+    background: var(--color-background-code);
+}
+
+.lesson-article .visual-title {
+    margin: 0 0 var(--space-1);
+    color: var(--color-text-meta);
+    font: 0.75rem/1.4 var(--font-mono);
+}
+
+/* Array: every cell knows its place, so a swap is a movement. */
+.visual-array {
+    --slot: min(3.25rem, calc(100cqw / var(--slots) - 0.5rem));
+    width: calc(var(--slot) * var(--slots));
+    max-width: 100%;
+}
+
+.visual-cells {
+    position: relative;
+    height: 2.75rem;
+}
+
+.visual-bars {
+    height: 7.5rem;
+}
+
+.visual-cells > span {
+    position: absolute;
+    inset-block: 0;
+    left: calc(100% / var(--slots) * var(--at));
+    width: calc(100% / var(--slots) - 0.25rem);
+}
+
+.visual-slot {
+    border: 1px dashed var(--color-border-control);
+    border-radius: var(--radius-md);
+    opacity: 0.6;
+}
+
+.visual-cells > .visual-span {
+    inset-block: -0.35rem;
+    width: calc(100% / var(--slots) * var(--size));
+    margin-left: -0.125rem;
+    border-radius: var(--radius-md);
+    background: color-mix(in srgb, var(--tone-change) 22%, transparent);
+    transition:
+        left 0.35s ease,
+        width 0.35s ease;
+}
+
+.visual-cell {
+    display: grid;
+    place-items: center;
+    border: 2px solid var(--color-border-control);
+    border-radius: var(--radius-md);
+    color: var(--color-text-primary);
+    background: var(--color-surface-raised);
+    font: clamp(0.6875rem, calc(var(--slot) * 0.4), 0.9375rem) / 1 var(--font-mono);
+    white-space: nowrap;
+    transition:
+        left 0.35s ease,
+        background-color 0.25s ease,
+        border-color 0.25s ease,
+        opacity 0.25s ease;
+}
+
+.visual-bars .visual-cell {
+    top: auto;
+    height: calc(1.9rem + (100% - 1.9rem) * var(--height));
+    place-items: end center;
+    padding-bottom: 0.45rem;
+}
+
+.visual [data-tone='active'] {
+    --tone: var(--tone-active);
+}
+
+.visual [data-tone='change'] {
+    --tone: var(--tone-change);
+}
+
+.visual [data-tone='done'] {
+    --tone: var(--tone-done);
+}
+
+.visual-cell:not([data-tone='plain'], [data-tone='muted']),
+.visual-chip:not([data-tone='plain'], [data-tone='muted']),
+.visual-grid > :not([data-tone='plain'], [data-tone='muted']) {
+    border-color: var(--tone);
+    background: color-mix(in srgb, var(--tone) 24%, var(--color-surface));
+}
+
+.visual [data-tone='muted'] {
+    opacity: 0.4;
+}
+
+.visual-indexes,
+.visual-marks {
+    position: relative;
+    height: 1.1rem;
+    color: var(--color-text-meta);
+    font: 0.6875rem/1.1rem var(--font-mono);
+}
+
+.visual-marks {
+    height: calc(1rem * var(--levels) + 0.65rem);
+}
+
+.visual-indexes > span,
+.visual-marks > span {
+    position: absolute;
+    left: calc(100% / var(--slots) * var(--at));
+    width: calc(100% / var(--slots) - 0.25rem);
+    text-align: center;
+    white-space: nowrap;
+}
+
+.visual-marks > span {
+    top: calc(1rem * var(--level) + 0.65rem);
+    display: flex;
+    justify-content: center;
+    color: var(--color-eyebrow);
+    font-weight: 700;
+    line-height: 1rem;
+    transition: left 0.35s ease;
+}
+
+.visual-marks > i {
+    position: absolute;
+    left: calc(100% / var(--slots) * var(--at));
+    width: calc(100% / var(--slots) - 0.25rem);
+    height: 0.65rem;
+    color: var(--color-eyebrow);
+    font-size: 0.5rem;
+    font-style: normal;
+    line-height: 0.65rem;
+    text-align: center;
+}
+
+/* Linked list, tree and diagram are drawn at their natural size and only shrink on narrow screens. */
+.visual-links,
+.visual-tree,
+.diagram-scroll svg {
+    display: block;
+    width: var(--width);
+    max-width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+.visual svg text {
+    fill: var(--color-text-primary);
+    font: 14px var(--font-mono);
+    text-anchor: middle;
+}
+
+.visual-node circle {
+    fill: var(--color-surface-raised);
+    stroke: var(--color-border-control);
+    stroke-width: 2;
+    transition:
+        fill 0.25s ease,
+        stroke 0.25s ease;
+}
+
+.visual-tree .visual-node,
+.visual-link-mark {
+    transition: transform 0.35s ease;
+}
+
+.visual-node:not([data-tone='plain'], [data-tone='muted']) circle {
+    fill: color-mix(in srgb, var(--tone) 24%, var(--color-surface));
+    stroke: var(--tone);
+}
+
+.visual-links path,
+.visual-tree line {
+    fill: none;
+    stroke: var(--color-text-meta);
+    stroke-width: 2;
+}
+
+.visual-links marker path {
+    fill: var(--color-text-meta);
+    stroke: none;
+}
+
+.visual-links [data-arrow='back'] path {
+    stroke: var(--tone-done);
+}
+
+.visual svg .visual-link-null {
+    fill: var(--color-text-meta);
+    font-size: 12px;
+}
+
+.visual svg .visual-link-mark {
+    fill: var(--color-eyebrow);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.visual-groups {
+    display: grid;
+    width: min(100cqw - 1.5rem, 28rem);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+    gap: var(--space-1) var(--space-3);
+    min-height: 2.25rem;
+}
+
+.visual-groups > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1);
+    border-radius: var(--radius-md);
+    min-height: 2.25rem;
+    padding: var(--space-1);
+}
+
+.visual-groups > div:not([data-tone='plain']) {
+    background: color-mix(in srgb, var(--tone) 16%, transparent);
+}
+
+.visual-group-label {
+    min-width: 2rem;
+    color: var(--color-text-meta);
+    font: 700 0.8125rem/1.5 var(--font-mono);
+    text-align: right;
+}
+
+.visual-group-label::after {
+    content: ':';
+}
+
+.visual-chip {
+    border: 1px solid var(--color-border-control);
+    border-radius: var(--radius-md);
+    padding: 0.15rem 0.5rem;
+    background: var(--color-surface-raised);
+    font: 0.8125rem/1.4 var(--font-mono);
+}
+
+.lesson-article .visual-empty {
+    margin: 0;
+    min-height: 2.25rem;
+    color: var(--color-text-meta);
+}
+
+.visual-grid {
+    display: inline-grid;
+    grid-template-columns: repeat(var(--columns), 2.5rem);
+    gap: 0.25rem;
+}
+
+.visual-grid > span {
+    display: grid;
+    place-items: center;
+    height: 2.5rem;
+    border: 2px solid var(--color-border-control);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-raised);
+    font: 0.9375rem/1 var(--font-mono);
+    transition: background-color 0.25s ease;
+}
+
+/* Two lines are reserved, so the buttons do not jump from step to step. */
+.lesson-article .visual-note {
+    min-height: 3.2em;
+    margin: var(--space-3) 0;
+    color: var(--color-text-title);
+    line-height: 1.6;
+}
+
+.visual-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.visual-head button,
+.visual-controls button {
+    flex: none;
+    width: auto;
+}
+
+.visual-controls button {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    justify-content: center;
+}
+
+.visual-controls .visual-play {
+    min-width: 6.5rem;
+}
+
+.visual-controls button[aria-disabled='true'] {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.visual-controls input {
+    flex: 1 1 7rem;
+    min-width: 5rem;
+    height: 2.75rem;
+    accent-color: var(--color-accent-violet);
+}
+
+.visual-count {
+    min-width: 3.5rem;
+    color: var(--color-text-meta);
+    font: 0.8125rem var(--font-mono);
+    text-align: center;
+}
+
+.visual-values {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
+    min-height: 1.6rem;
+    margin-top: var(--space-3);
+    color: var(--color-text-meta);
+    font: 0.8125rem/1.6rem var(--font-mono);
+}
+
+.visual-values b {
+    color: var(--color-text-title);
+}
+
+.visual-code {
+    --code-line: 1.5rem;
+    position: relative;
+    overflow-x: auto;
+    margin-top: var(--space-2);
+    border-radius: var(--radius-lg);
+    background: var(--color-background-code);
+}
+
+.lesson-article .visual-code pre {
+    position: relative;
+    overflow: visible;
+    width: max-content;
+    min-width: 100%;
+    margin: 0;
+    border: 0;
+    padding: var(--space-3) var(--space-4);
+    background: none;
+    font-size: 0.8125rem;
+    line-height: var(--code-line);
+}
+
+.lesson-article .visual-code pre code {
+    font-size: inherit;
+    line-height: inherit;
+}
+
+.visual-code-line {
+    position: absolute;
+    top: calc(var(--space-3) + var(--code-line) * var(--line));
+    left: 0;
+    width: 100%;
+    height: var(--code-line);
+    border-left: 3px solid var(--tone-change);
+    background: color-mix(in srgb, var(--tone-change) 26%, transparent);
+    transition: top 0.25s ease;
+}
+
+/* Class diagrams */
+.diagram {
+    margin-inline: 0;
+}
+
+.diagram-scroll {
+    overflow-x: auto;
+    border-radius: var(--radius-lg);
+    padding: var(--space-3);
+    background: var(--color-background-code);
+}
+
+.diagram-scroll svg {
+    min-width: min(var(--width), 27rem);
+    margin-inline: auto;
+}
+
+.diagram figcaption {
+    margin-top: var(--space-3);
+    color: var(--color-text-description);
+    font-size: 0.9375rem;
+}
+
+.diagram-box rect {
+    fill: var(--color-surface);
+    stroke: var(--color-border-control);
+    stroke-width: 1.5;
+}
+
+.diagram-box[data-kind='interface'] rect {
+    stroke: var(--color-accent-cyan);
+    stroke-dasharray: 6 4;
+}
+
+.diagram-box[data-kind='abstract'] rect {
+    stroke: var(--color-accent-violet);
+    stroke-dasharray: 6 4;
+}
+
+.diagram-box[data-kind='actor'] rect,
+.diagram-box[data-kind='step'] rect {
+    fill: var(--color-surface-raised);
+}
+
+.diagram-box[data-kind='data'] rect {
+    stroke: var(--color-success);
+}
+
+.visual svg .diagram-name {
+    font-weight: 700;
+}
+
+.visual svg .diagram-role,
+.visual svg .diagram-about {
+    fill: var(--color-text-meta);
+    font:
+        12px Inter,
+        system-ui,
+        sans-serif;
+}
+
+.visual svg .diagram-role {
+    fill: var(--color-eyebrow);
+    font-size: 11px;
+}
+
+.visual svg .diagram-member {
+    font-size: 12px;
+    text-anchor: start;
+}
+
+.diagram-divider {
+    fill: none;
+    stroke: var(--color-border);
+}
+
+.diagram-edge > path {
+    fill: none;
+    stroke: var(--color-text-meta);
+    stroke-width: 1.75;
+}
+
+.diagram-edge[data-kind='makes'] > path,
+.diagram-edge[data-kind='is'] > path {
+    stroke-dasharray: 6 4;
+}
+
+.visual svg .diagram-edge text {
+    fill: var(--color-text-secondary);
+    stroke: var(--color-background-code);
+    stroke-width: 6px;
+    paint-order: stroke;
+    stroke-linejoin: round;
+    font:
+        12px Inter,
+        system-ui,
+        sans-serif;
+}
+
+.diagram-markers path {
+    fill: var(--color-text-meta);
+}
+
+.diagram-markers-active path {
+    fill: var(--tone-change);
+}
+
+.diagram-markers .diagram-hollow,
+.diagram-markers-active .diagram-hollow {
+    fill: var(--color-background-code);
+    stroke: var(--color-text-meta);
+    stroke-width: 1.2;
+}
+
+.diagram-markers-active .diagram-hollow {
+    stroke: var(--tone-change);
+}
+
+.diagram-box,
+.diagram-edge {
+    transition: opacity 0.25s ease;
+}
+
+.diagram [data-state='dim'] {
+    opacity: 0.55;
+}
+
+.diagram-box[data-state='active'] rect {
+    fill: color-mix(in srgb, var(--tone-change) 20%, var(--color-surface));
+    stroke: var(--tone-change);
+    stroke-width: 2.5;
+}
+
+.diagram-edge[data-state='active'] > path {
+    stroke: var(--tone-change);
+    stroke-width: 2.5;
+}
+
+.diagram-signal {
+    fill: var(--tone-change);
+    offset-rotate: 0deg;
+    animation: diagram-signal 1.1s ease-in-out infinite;
+}
+
+.diagram-signal[data-reverse] {
+    animation-direction: reverse;
+}
+
+@keyframes diagram-signal {
+    from {
+        offset-distance: 0%;
+    }
+    to {
+        offset-distance: 100%;
+    }
+}

@@ -63,9 +63,23 @@ class Pass(DateTime until, IClock clock)
 1 с: False
 ```
 
-```text
-Pass ──► IClock ◄── SystemClock (в программе)
-                ◄── FixedClock  (в проверке)
+```diagram
+Pass | пропуск до 12:00
+  IsValid()
+IClock <interface> | который час?
+  UtcNow
+
+SystemClock | настоящие часы
+FixedClock | время из проверки
+---
+Pass -> IClock: UtcNow
+SystemClock => IClock
+FixedClock => IClock
+---
+1. Pass > IClock: Пропуск спрашивает время у часов, которые ему дали.
+2. IClock > SystemClock: В программе это настоящие часы.
+3. IClock > FixedClock: В проверке время задано: ровно 12:00:01, и пропуск уже недействителен.
+> Часы пришли через конструктор, поэтому проверка не ждёт полуночи.
 ```
 
 Три секунды вокруг границы проверены за миллисекунду. В .NET 8 и новее для этого есть готовый класс `TimeProvider` со свойством `System`, так что свой интерфейс часто не нужен.

@@ -42,12 +42,26 @@ record Multiply(IExpression Left, IExpression Right) : IExpression
 (2 + (3 * 4)) = 14
 ```
 
-```text
-        Add
-       /   \
-      2   Multiply
-            /  \
-           3    4
+```diagram
+Add <record> | плюс | Expression
+
+2 <data> | число
+Multiply <record> | умножить | Expression
+
+3 <data> | число
+4 <data> | число
+---
+Add -> 2: Left
+Add -> Multiply: Right
+Multiply -> 3: Left
+Multiply -> 4: Right
+---
+1. Add > 2: Сложение спрашивает левую часть: 2.
+2. Add > Multiply: Потом правую. Там не число, а целое выражение.
+3. Multiply > 3: Умножение спрашивает свои части: 3…
+4. Multiply > 4: …и 4. Получается 12.
+5. Add: Теперь есть обе части: 2 + 12 = 14.
+> `2 + 3 * 4` как дерево: каждый узел умеет вычислить только себя.
 ```
 
 Interpreter: у каждого правила языка свой класс узла, а вычисление — рекурсивный обход. Дерево узнаётся: это тот же Composite.
