@@ -408,6 +408,28 @@ test("a lesson opens step by step and remembers the place", async ({page}) => {
     await nextButton.click();
     await expect(heading("Знак = не значит «равно»")).toBeFocused();
 
+    // Reload only after the place is committed to IndexedDB.
+    const stepId = await page.evaluate(() => document.activeElement?.id);
+    await expect
+        .poll(() =>
+            page.evaluate(async (key: string) => {
+                const database = await new Promise<IDBDatabase>((resolve, reject) => {
+                    const opening = indexedDB.open("rdlearn-progress");
+                    opening.onsuccess = () => resolve(opening.result);
+                    opening.onerror = () => reject(opening.error);
+                });
+                return await new Promise<string | undefined>((resolve, reject) => {
+                    const reading = database
+                        .transaction("settings")
+                        .objectStore("settings")
+                        .get(key);
+                    reading.onsuccess = () => resolve(reading.result?.value);
+                    reading.onerror = () => reject(reading.error);
+                });
+            }, "lesson-place:cs-lesson-002"),
+        )
+        .toBe(stepId);
+
     await page.reload();
     await expect(page.getByText("Шаг 3 из 6")).toBeVisible();
     await expect(heading("Знак = не значит «равно»")).toBeInViewport();
