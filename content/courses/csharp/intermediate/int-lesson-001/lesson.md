@@ -80,6 +80,68 @@ Console.WriteLine(original[0]);
 0
 ```
 
+```compare csharp
+int[] original = { 10 };
+int[] alias = original;
+alias[0] = 20;
+=== python
+original = [10]
+alias = original
+alias[0] = 20
+> При копировании ссылки C# обе переменные указывают на один массив. Изменение через `alias` видно и через `original`.
+=== javascript
+const original = [10];
+const alias = original;
+alias[0] = 20;
+> При копировании ссылки C# обе переменные указывают на один массив. Изменение через `alias` видно и через `original`.
+=== typescript
+const original: number[] = [10];
+const alias = original;
+alias[0] = 20;
+> При копировании ссылки C# обе переменные указывают на один массив. Изменение через `alias` видно и через `original`.
+=== java
+int[] original = {10};
+int[] alias = original;
+alias[0] = 20;
+> При копировании ссылки C# обе переменные указывают на один массив. Изменение через `alias` видно и через `original`.
+=== cpp
+std::array<int, 1> original{10};
+auto& alias = original;
+alias[0] = 20;
+> В C++ для общего массива здесь нужна ссылка `auto&`. В C# обычное присваивание массива уже копирует ссылку.
+=== c
+int original[] = {10};
+int *alias = original;
+alias[0] = 20;
+> В C указатель указывает на первый элемент. В C# переменная хранит ссылку на весь объект массива.
+=== php
+$original = (object)["value" => 10];
+$alias = $original;
+$alias->value = 20;
+> В PHP пример использует объект: изменение его свойства видно через обе переменные. Массивы PHP при обычном присваивании ведут себя иначе.
+=== go
+original := []int{10}
+alias := original
+alias[0] = 20
+> В Go два среза здесь обращаются к одному массиву. При присваивании массива Go копирует его целиком.
+=== kotlin
+val original = intArrayOf(10)
+val alias = original
+alias[0] = 20
+> При копировании ссылки C# обе переменные указывают на один массив. Изменение через `alias` видно и через `original`.
+=== swift
+final class Buffer { var value = 10 }
+let original = Buffer()
+let alias = original
+alias.value = 20
+> В Swift для общего изменяемого объекта здесь используется класс. Массив Swift имеет семантику значения.
+=== rust
+let mut original = [10];
+let alias = &mut original;
+alias[0] = 20;
+> В Rust временная изменяемая ссылка ограничивает доступ к исходному массиву. Ссылки C# на массив могут использоваться через обе переменные.
+```
+
 ## Что запомнить
 
 - Значимый тип при присваивании копируется целиком.

@@ -72,6 +72,70 @@ static int Sum(ReadOnlySpan<int> values)
 > Два представления читают один буфер. Копия значений сохраняет снимок.
 ```
 
+```compare csharp
+int[] readings = { 10, 20, 30 };
+Span<int> window = readings.AsSpan(1, 2);
+window[0] = 99;
+=== python
+from array import array
+readings = array("i", [10, 20, 30])
+window = memoryview(readings)[1:3]
+window[0] = 99
+> Окно C# разделяет память с исходным массивом. Запись в `window[0]` меняет `readings[1]` на 99.
+=== javascript
+const readings = new Int32Array([10, 20, 30]);
+const window = readings.subarray(1, 3);
+window[0] = 99;
+> У `subarray` вторая граница исключается. C# `AsSpan` принимает начальный индекс и длину.
+=== typescript
+const readings = new Int32Array([10, 20, 30]);
+const window: Int32Array = readings.subarray(1, 3);
+window[0] = 99;
+> Как и `Span<int>`, `subarray` разделяет буфер с исходными данными. В C# второй аргумент означает длину.
+=== java
+var readings = java.nio.IntBuffer.wrap(new int[] {10, 20, 30});
+var window = readings.slice(1, 2);
+window.put(0, 99);
+> Окно C# разделяет память с исходным массивом. Запись в `window[0]` меняет `readings[1]` на 99.
+=== cpp
+int readings[] = {10, 20, 30};
+auto window = std::span<int>(readings).subspan(1, 2);
+window[0] = 99;
+> Окно C# разделяет память с исходным массивом. Запись в `window[0]` меняет `readings[1]` на 99.
+=== c
+int readings[] = {10, 20, 30};
+int *window = readings + 1;
+window[0] = 99;
+> Указатель C здесь не хранит длину окна. C# `Span<int>` хранит длину и проверяет индекс.
+=== php
+$readings = [10, 20, 30];
+$second =& $readings[1];
+$second = 99;
+> В PHP здесь берётся ссылка на один элемент. C# `Span<int>` представляет целый диапазон с длиной.
+=== go
+readings := []int{10, 20, 30}
+window := readings[1:3]
+window[0] = 99
+> Окно C# разделяет память с исходным массивом. Запись в `window[0]` меняет `readings[1]` на 99.
+=== kotlin
+val readings = java.nio.IntBuffer.wrap(intArrayOf(10, 20, 30))
+val window = readings.slice(1, 2)
+window.put(0, 99)
+> Окно C# разделяет память с исходным массивом. Запись в `window[0]` меняет `readings[1]` на 99.
+=== swift
+var readings = [10, 20, 30]
+readings.withUnsafeMutableBufferPointer { buffer in
+    var window = buffer[1..<3]
+    window[1] = 99
+}
+> Swift здесь сохраняет индексы исходного диапазона. Индексирование нового `Span<int>` начинается с нуля.
+=== rust
+let mut readings = [10, 20, 30];
+let window = &mut readings[1..3];
+window[0] = 99;
+> Окно C# разделяет память с исходным массивом. Запись в `window[0]` меняет `readings[1]` на 99.
+```
+
 ## Цена выбора
 
 Представление создаётся без выделения нового массива и без обхода элементов. Копия требует памяти и времени

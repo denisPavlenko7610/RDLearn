@@ -121,6 +121,104 @@ work();
 > Подписок было две, отписка сняла одну.
 ```
 
+```compare csharp
+var source = new Sensor();
+int count = 0;
+Action handler = () => count++;
+source.Ready += handler;
+source.Emit();
+source.Ready -= handler;
+source.Emit();
+class Sensor
+{
+    public event Action? Ready;
+    public void Emit() => Ready?.Invoke();
+}
+=== python
+def handler(): return 1
+handlers = [handler]
+count = sum(h() for h in handlers)
+handlers.remove(handler)
+count += sum(h() for h in handlers)
+> Для отписки от события C# сохранён делегат, использованный при подписке. После `-=` второй сигнал не увеличивает счётчик.
+=== javascript
+const source = new EventTarget();
+let count = 0;
+const handler = () => count++;
+source.addEventListener("ready", handler);
+source.dispatchEvent(new Event("ready"));
+source.removeEventListener("ready", handler);
+source.dispatchEvent(new Event("ready"));
+> Для отписки от события C# сохранён делегат, использованный при подписке. После `-=` второй сигнал не увеличивает счётчик.
+=== typescript
+const source = new EventTarget();
+let count = 0;
+const handler: EventListener = () => { count++; };
+source.addEventListener("ready", handler);
+source.dispatchEvent(new Event("ready"));
+source.removeEventListener("ready", handler);
+source.dispatchEvent(new Event("ready"));
+> Для отписки от события C# сохранён делегат, использованный при подписке. После `-=` второй сигнал не увеличивает счётчик.
+=== java
+var handlers = new java.util.ArrayList<Runnable>();
+int[] count = {0};
+Runnable handler = () -> count[0]++;
+handlers.add(handler);
+handlers.forEach(Runnable::run);
+handlers.remove(handler);
+handlers.forEach(Runnable::run);
+> Для отписки от события C# сохранён делегат, использованный при подписке. После `-=` второй сигнал не увеличивает счётчик.
+=== cpp
+int count = 0;
+std::function<void()> handler = [&count] { ++count; };
+if (handler) handler();
+handler = nullptr;
+if (handler) handler();
+> В C++ здесь очищается единственный слот. C# удаляет из события конкретный делегат.
+=== c
+void on_ready(int *count) { ++*count; }
+void (*handler)(int *) = on_ready;
+int count = 0;
+if (handler) handler(&count);
+handler = NULL;
+if (handler) handler(&count);
+> В C здесь очищается единственный указатель. В C# событие может хранить несколько обработчиков.
+=== php
+$count = 0;
+$handler = function () use (&$count) { $count++; };
+$handlers = ["counter" => $handler];
+foreach ($handlers as $callback) $callback();
+unset($handlers["counter"]);
+foreach ($handlers as $callback) $callback();
+> Для отписки от события C# сохранён делегат, использованный при подписке. После `-=` второй сигнал не увеличивает счётчик.
+=== go
+count := 0
+handlers := map[string]func(){"counter": func() { count++ }}
+for _, handler := range handlers { handler() }
+delete(handlers, "counter")
+for _, handler := range handlers { handler() }
+> Для отписки от события C# сохранён делегат, использованный при подписке. После `-=` второй сигнал не увеличивает счётчик.
+=== kotlin
+var count = 0
+val handler: () -> Unit = { count++ }
+val handlers = mutableListOf(handler)
+handlers.forEach { it() }
+handlers.remove(handler)
+handlers.forEach { it() }
+> Для отписки от события C# сохранён делегат, использованный при подписке. После `-=` второй сигнал не увеличивает счётчик.
+=== swift
+var count = 0
+var handlers: [String: () -> Void] = ["counter": { count += 1 }]
+handlers.values.forEach { $0() }
+handlers.removeValue(forKey: "counter")
+handlers.values.forEach { $0() }
+> Для отписки от события C# сохранён делегат, использованный при подписке. После `-=` второй сигнал не увеличивает счётчик.
+=== rust
+let count = std::cell::Cell::new(0);
+let mut handler = Some(|
+>  count.set(count.get() + 1));~if let Some(f) = handler.as_ref() { f(); }~handler = None;~if let Some(f) = handler.as_ref() { f(); }~let count = count.get();
+```
+
 ## Что запомнить
 
 - Источник события держит подписчика в памяти.

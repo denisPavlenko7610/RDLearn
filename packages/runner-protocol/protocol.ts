@@ -1,9 +1,10 @@
+import {isRunnerLanguage, type RunnerLanguage} from './languages.ts';
+
+export type {RunnerLanguage};
+
 export const runnerChannel = 'rdlearn-runner-v2';
 
 export type RunnerAction = 'run' | 'check';
-
-/** The languages the runner can execute. */
-export type RunnerLanguage = 'csharp' | 'python' | 'lua' | 'luau';
 
 export type RunnerStatus = (typeof runnerStatuses)[number];
 
@@ -53,6 +54,12 @@ export interface ConsoleOutputTest {
     name: string;
     expectedStdout: string;
     replace?: InputReplacement[];
+    /** SQL only: statements that add other data before the learner's code. */
+    setup?: string;
+    /** SQL only: a query after the learner's code; its result is compared instead of the learner's output. */
+    query?: string;
+    /** SQL only: the order of the rows does not matter. */
+    anyOrder?: boolean;
 }
 
 export type RunnerTest = ArithmeticTest | ConsoleOutputTest;
@@ -66,6 +73,8 @@ export type RunnerRequest =
     id: string;
     source: string;
     stdin?: string;
+    /** SQL only: statements that create the database of the exercise. */
+    database?: string;
     tests?: RunnerTest[];
 }
     | {
@@ -74,6 +83,7 @@ export type RunnerRequest =
     id: string;
     source: string;
     stdin?: string;
+    database?: string;
     tests: RunnerTest[];
 };
 
@@ -124,7 +134,10 @@ function isConsoleOutputTest(value: unknown): value is ConsoleOutputTest {
         isRecord(value) &&
         typeof value.name === 'string' &&
         typeof value.expectedStdout === 'string' &&
-        (value.replace === undefined || (Array.isArray(value.replace) && value.replace.every(isInputReplacement)))
+        (value.replace === undefined || (Array.isArray(value.replace) && value.replace.every(isInputReplacement))) &&
+        isOptionalText(value.setup) &&
+        isOptionalText(value.query) &&
+        (value.anyOrder === undefined || typeof value.anyOrder === 'boolean')
     );
 }
 
@@ -136,19 +149,23 @@ export function isRunnerRequest(value: unknown): value is RunnerRequest {
     if (!isRecord(value) || value.channel !== runnerChannel || typeof value.type !== 'string') return false;
 
     if (value.type === 'hello') {
-        return value.language === undefined || value.language === 'csharp' || value.language === 'python' ||
-            value.language === 'lua' || value.language === 'luau';
+        return value.language === undefined || isRunnerLanguage(value.language);
     }
     if (value.type === 'cancel') return isNonEmptyString(value.id);
     if (value.type !== 'run' && value.type !== 'check') return false;
     if (!isNonEmptyString(value.id) || typeof value.source !== 'string') return false;
     if (value.stdin !== undefined && !isStdinWithinLimit(value.stdin)) return false;
+    if (!isOptionalText(value.database)) return false;
     if (value.type === 'check' && !Array.isArray(value.tests)) return false;
     return value.tests === undefined || (Array.isArray(value.tests) && value.tests.every(isRunnerTest));
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
     return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isOptionalText(value: unknown): value is string | undefined {
+    return value === undefined || (typeof value === 'string' && value.length <= maxStdinLength);
 }
 
 function isNonEmptyString(value: unknown): value is string {

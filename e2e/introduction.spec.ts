@@ -68,6 +68,8 @@ test("cropped characters stand on the block below them", async ({ page }) => {
 test("lessons compare the code with the known language, which can be changed in the settings", async ({ page }) => {
   const lesson = "/learn/csharp-basic/cs-lesson-002";
   const comparison = page.getByRole("complementary", { name: /^Сравни:/ });
+  // The sign-in offer opens by itself on /settings and may cover the languages.
+  await page.addInitScript(() => localStorage.setItem("rdlearn.sign-in-dismissed", String(Date.now())));
   await page.goto("/start");
   const next = page.getByRole("button", { name: "Дальше", exact: true });
   await next.click();

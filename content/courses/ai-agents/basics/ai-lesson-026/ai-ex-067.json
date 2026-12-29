@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-067",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Две карточки",
+  "purpose": "Сверить назначение и заполненность сведений об условиях.",
+  "statement": "Выведи отсортированные имена моделей для summary с непустыми полями license и limits.",
+  "starterCode": "cards = {\"a\": {\"task\": \"summary\", \"license\": \"terms\", \"limits\": \"ru\"}, \"b\": {\"task\": \"summary\", \"license\": \"terms\"}}\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "['a']\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "cards = {\"a\": {\"task\": \"summary\", \"license\": \"terms\", \"limits\": \"ru\"}, \"b\": {\"task\": \"summary\", \"license\": \"terms\"}}",
+          "to": "cards = {\"a\": {\"task\": \"chat\", \"license\": \"terms\", \"limits\": \"ru\"}}"
+        }
+      ],
+      "expectedStdout": "[]\n"
+    }
+  ],
+  "hints": [
+    "Для сверки нужно непустое значение, а не только имя поля.",
+    "Сверь вывод на втором наборе данных."
+  ],
+  "solution": "cards = {\"a\": {\"task\": \"summary\", \"license\": \"terms\", \"limits\": \"ru\"}, \"b\": {\"task\": \"summary\", \"license\": \"terms\"}}\nprint(sorted(name for name, card in cards.items() if card.get(\"task\") == \"summary\" and card.get(\"license\") and card.get(\"limits\")))\n",
+  "explanation": "Новая версия под тем же общим именем может отличаться.",
+  "difficulty": "easy"
+}

@@ -1,3 +1,4 @@
+import {isRunnerLanguage, runnerLanguages} from "../../packages/runner-protocol/languages.ts";
 import {existsSync, readdirSync, readFileSync} from "node:fs";
 import type {Plugin} from "vite";
 import {readQuestionIds} from "../../apps/web/src/learning/lessons/activities/question-blocks.ts";
@@ -53,7 +54,7 @@ function readLesson(
         );
         if (
             exercise.id !== id ||
-            !["csharp", "python", "lua", "luau", "shell"].includes(exercise.language) ||
+            (!isRunnerLanguage(exercise.language) && exercise.language !== "shell") ||
             !["ConsoleOutput", "VisualSimulation", "Terminal"].includes(exercise.kind) ||
             !exercise.tests.length
         ) {
@@ -130,11 +131,7 @@ function exerciseLink(exercise: Record<string, unknown>) {
 }
 
 const languageNames: Record<string, string> = {
-    csharp: "C#",
-    python: "Python",
-    lua: "Lua",
-    luau: "Luau",
-    javascript: "JavaScript",
+    ...Object.fromEntries(Object.entries(runnerLanguages).map(([language, {name}]) => [language, name])),
     typescript: "TypeScript",
     shell: "командной строке",
 };
@@ -355,6 +352,7 @@ export function generateAssets({
                     inputMode,
                     grid,
                     terminal,
+                    database,
                     purpose,
                     request,
                     statement,
@@ -386,6 +384,7 @@ export function generateAssets({
                         inputMode,
                         grid,
                         terminal,
+                        database,
                         purpose,
                         request,
                         statement,

@@ -100,6 +100,80 @@ class Bell
 > Первый звонок никто не слышал: подписок ещё не было. Обработчики идут в порядке подписки.
 ```
 
+```compare csharp
+var source = new Sensor();
+int count = 0;
+source.Ready += () => count++;
+source.Emit();
+class Sensor
+{
+    public event Action? Ready;
+    public void Emit() => Ready?.Invoke();
+}
+=== python
+handlers = []
+handlers.append(lambda: 1)
+count = sum(handler() for handler in handlers)
+> В C# подписка записывается через `+=`. Вызвать событие напрямую может объявивший его тип, а обработчики выполняются при публикации.
+=== javascript
+const source = new EventTarget();
+let count = 0;
+source.addEventListener("ready", () => count++);
+source.dispatchEvent(new Event("ready"));
+> В C# подписка записывается через `+=`. Вызвать событие напрямую может объявивший его тип, а обработчики выполняются при публикации.
+=== typescript
+const source = new EventTarget();
+let count = 0;
+source.addEventListener("ready", () => count++);
+source.dispatchEvent(new Event("ready"));
+> В C# подписка записывается через `+=`. Вызвать событие напрямую может объявивший его тип, а обработчики выполняются при публикации.
+=== java
+var handlers = new java.util.ArrayList<Runnable>();
+int[] count = {0};
+handlers.add(() -> count[0]++);
+handlers.forEach(Runnable::run);
+> В C# подписка записывается через `+=`. Вызвать событие напрямую может объявивший его тип, а обработчики выполняются при публикации.
+=== cpp
+std::vector<std::function<void()>> handlers;
+int count = 0;
+handlers.push_back([&count] { ++count; });
+for (auto& handler : handlers) handler();
+> В C# подписка записывается через `+=`. Вызвать событие напрямую может объявивший его тип, а обработчики выполняются при публикации.
+=== c
+void on_ready(int *count) { ++*count; }
+void (*handler)(int *) = on_ready;
+int count = 0;
+handler(&count);
+> C здесь хранит указатель и явно передаёт состояние. Событие C# управляет списком подписчиков через `+=` и `-=`.
+=== php
+$handlers = [];
+$count = 0;
+$handlers[] = function () use (&$count) { $count++; };
+foreach ($handlers as $handler) $handler();
+> В C# подписка записывается через `+=`. Вызвать событие напрямую может объявивший его тип, а обработчики выполняются при публикации.
+=== go
+count := 0
+handlers := []func(){func() { count++ }}
+for _, handler := range handlers { handler() }
+> В C# подписка записывается через `+=`. Вызвать событие напрямую может объявивший его тип, а обработчики выполняются при публикации.
+=== kotlin
+var count = 0
+val handlers = mutableListOf<() -> Unit>()
+handlers.add { count++ }
+handlers.forEach { it() }
+> В C# подписка записывается через `+=`. Вызвать событие напрямую может объявивший его тип, а обработчики выполняются при публикации.
+=== swift
+var count = 0
+var handlers: [() -> Void] = []
+handlers.append { count += 1 }
+handlers.forEach { $0() }
+> В C# подписка записывается через `+=`. Вызвать событие напрямую может объявивший его тип, а обработчики выполняются при публикации.
+=== rust
+let count = std::cell::Cell::new(0);
+let handlers = [|
+>  count.set(count.get() + 1)];~for handler in handlers { handler(); }~let count = count.get();
+```
+
 ## Что запомнить
 
 - Событие вызывает только сам объект, остальные подписываются.

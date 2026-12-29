@@ -90,6 +90,84 @@ Console.WriteLine(saved.Count);
 > Запрос прочитал список заново, а сохранённый результат не изменился.
 ```
 
+```compare csharp
+var readings = new List<int> { 1 };
+var query = readings.Select(n => n * 2);
+readings.Add(2);
+int[] values = query.ToArray();
+=== python
+readings = [1]
+query = (n * 2 for n in readings)
+readings.append(2)
+values = list(query)
+> C# `Select` вычисляет значения при перечислении. Здесь `ToArray` видит добавленный элемент, поэтому результат — 2, 4.
+=== javascript
+const readings = [1];
+function* query() { for (const n of readings) yield n * 2; }
+readings.push(2);
+const values = [...query()];
+> C# `Select` вычисляет значения при перечислении. Здесь `ToArray` видит добавленный элемент, поэтому результат — 2, 4.
+=== typescript
+const readings = [1];
+function* query() { for (const n of readings) yield n * 2; }
+readings.push(2);
+const values: number[] = [...query()];
+> C# `Select` вычисляет значения при перечислении. Здесь `ToArray` видит добавленный элемент, поэтому результат — 2, 4.
+=== java
+var readings = new java.util.ArrayList<>(java.util.List.of(1));
+var query = readings.stream().map(n -> n * 2);
+readings.add(2);
+var values = query.toList();
+> C# `Select` вычисляет значения при перечислении. Здесь `ToArray` видит добавленный элемент, поэтому результат — 2, 4.
+=== cpp
+std::vector<int> readings{1};
+auto query = readings | std::views::transform([](int n) { return n * 2; });
+readings.push_back(2);
+std::vector<int> values(query.begin(), query.end());
+> C++ представление вычисляет значения при обходе. C# материализует запрос через `ToArray`.
+=== c
+int readings[2] = {1};
+int length = 1;
+readings[length++] = 2;
+int values[2];
+for (int i = 0; i < length; i++) values[i] = readings[i] * 2;
+> В C момент вычисления задаёт сам цикл. C# позволяет сохранить запрос до начала перечисления.
+=== php
+$readings = [1];
+$query = function () use (&$readings) { foreach ($readings as $n) yield $n * 2; };
+$readings[] = 2;
+$values = iterator_to_array($query());
+> C# `Select` вычисляет значения при перечислении. Здесь `ToArray` видит добавленный элемент, поэтому результат — 2, 4.
+=== go
+readings := []int{1}
+query := func() []int {
+    var values []int
+    for _, n := range readings { values = append(values, n * 2) }
+    return values
+}
+readings = append(readings, 2)
+values := query()
+> C# `Select` вычисляет значения при перечислении. Здесь `ToArray` видит добавленный элемент, поэтому результат — 2, 4.
+=== kotlin
+val readings = mutableListOf(1)
+val query = readings.asSequence().map { it * 2 }
+readings.add(2)
+val values = query.toList()
+> C# `Select` вычисляет значения при перечислении. Здесь `ToArray` видит добавленный элемент, поэтому результат — 2, 4.
+=== swift
+var readings = [1]
+let query = { readings.lazy.map { $0 * 2 } }
+readings.append(2)
+let values = Array(query())
+> C# `Select` вычисляет значения при перечислении. Здесь `ToArray` видит добавленный элемент, поэтому результат — 2, 4.
+=== rust
+let mut readings = vec![1];
+let query = |source: &[i32]| source.iter().map(|n| *n * 2).collect::<Vec<i32>>();
+readings.push(2);
+let values = query(&readings);
+> В Rust здесь коллекция передаётся при вычислении. C# сохраняет ссылку на источник внутри запроса.
+```
+
 ## Что запомнить
 
 - Запрос выполняется при чтении, и каждый раз заново.

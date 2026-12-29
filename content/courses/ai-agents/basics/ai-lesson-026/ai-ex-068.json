@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-068",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Манифест запуска",
+  "purpose": "Сверить назначение и заполненность сведений об условиях.",
+  "statement": "Выведи по алфавиту отсутствующие или пустые поля из model, revision, artifact и license_ref. Значения являются строками.",
+  "starterCode": "manifest = {\"model\": \"demo\", \"revision\": \"r1\", \"artifact\": \"weights.bin\", \"license_ref\": \"TERMS\"}\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "[]\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "manifest = {\"model\": \"demo\", \"revision\": \"r1\", \"artifact\": \"weights.bin\", \"license_ref\": \"TERMS\"}",
+          "to": "manifest = {\"model\": \"demo\", \"revision\": \" \"}"
+        }
+      ],
+      "expectedStdout": "['artifact', 'license_ref', 'revision']\n"
+    }
+  ],
+  "hints": [
+    "Для сверки нужно непустое значение, а не только имя поля.",
+    "Сверь вывод на втором наборе данных."
+  ],
+  "solution": "manifest = {\"model\": \"demo\", \"revision\": \"r1\", \"artifact\": \"weights.bin\", \"license_ref\": \"TERMS\"}\nrequired = {\"model\", \"revision\", \"artifact\", \"license_ref\"}\nprint(sorted(key for key in required if not manifest.get(key, \"\").strip()))\n",
+  "explanation": "Новая версия под тем же общим именем может отличаться.",
+  "difficulty": "easy"
+}

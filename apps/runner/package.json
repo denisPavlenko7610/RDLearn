@@ -4,24 +4,27 @@
     "version": "0.0.0",
     "type": "module",
     "scripts": {
-        "dev": "vite",
-        "build": "tsc && vite build",
+        "dev": "npm run build:dotnet && vite",
+        "build": "npm run build:dotnet && tsc && vite build",
         "preview": "vite preview",
-        "test": "node --test test/output-cap.test.mjs test/source-limit.test.mjs test/protocol.test.mjs test/stdin.test.mjs test/test-inputs.test.mjs test/own-errors.test.mjs test/entry-point.test.mjs test/full-runtime.test.mjs test/python-harness.test.mjs",
+        "test": "node --test test/output-cap.test.mjs test/source-limit.test.mjs test/protocol.test.mjs test/stdin.test.mjs test/test-inputs.test.mjs test/own-errors.test.mjs test/dotnet-assets.test.mjs test/python-harness.test.mjs test/scripts.test.mjs",
         "test:output": "node --test test/output-cap.test.mjs",
         "test:source-limit": "node --test test/source-limit.test.mjs",
         "test:protocol": "node --test test/protocol.test.mjs",
-        "test:stdin": "node --test test/stdin.test.mjs"
+        "test:stdin": "node --test test/stdin.test.mjs",
+        "build:dotnet": "dotnet publish ../../src/RDLearn.Runner.Wasm/RDLearn.Runner.Wasm.csproj --configuration Release --output ../../obj/runner-dotnet --verbosity quiet --nologo"
     },
     "devDependencies": {
-        "@wasmsharp/vite-plugin": "^0.10.0",
+        "@types/sql.js": "^1.16.1",
         "typescript": "~7.0.2",
-        "vite": "^6.4.6"
+        "vite": "^8.4.6"
     },
     "dependencies": {
-        "@wasmsharp/core": "^0.10.0",
+        "@jitl/quickjs-wasmfile-release-sync": "0.32.0",
         "luau-web": "1.5.1",
         "pyodide": "314.0.8",
+        "quickjs-emscripten-core": "0.32.0",
+        "sql.js": "1.17.0",
         "wasmoon": "1.16.0"
     }
 }

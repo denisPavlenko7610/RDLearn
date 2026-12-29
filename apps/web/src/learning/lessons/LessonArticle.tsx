@@ -1,9 +1,11 @@
+import {isRunnerLanguage, runnerLanguages, type RunnerLanguage} from '../../../../../packages/runner-protocol/languages.ts';
 import {Children, createContext, useContext, useEffect, useId, useMemo, useState, type ReactNode} from 'react';
 import {CharacterArt} from '../../components/companions/CharacterArt';
 import type {CompanionName} from '../story/companion-talk';
 import type {Components, ExtraProps} from 'react-markdown';
 import {ProgramError} from '../../components/ProgramError';
 import {Button} from '../../components/ui';
+import {alignOutput} from '../../practice/sql-table';
 import {messages} from '../../locales/index.ts';
 import {LessonBug} from './activities/LessonBug';
 import {LessonCompare} from './activities/LessonCompare';
@@ -99,7 +101,9 @@ function RunnableExample({source, broken, children}: { source: string; broken: b
                     ))}
                 {result && (
                     <>
-                        {result.stdout && <pre className="lesson-example-output">{result.stdout}</pre>}
+                        {result.stdout && (
+                            <pre className="lesson-example-output">{alignOutput(result.stdout, runner.language)}</pre>
+                        )}
                         {result.diagnostics.map((diagnostic, index) => (
                             <p className="lesson-example-error" key={index}>
                                 {messages.lesson.exampleDiagnostic(diagnostic.line, diagnostic.message)}
@@ -182,13 +186,21 @@ const lessonComponents: Components = {
             return talk && <LessonTalk talk={talk}/>;
         }
         if (
-            ['csharp', 'python', 'lua', 'luau'].some(language => classNames.includes('language-' + language)) &&
+            Object.keys(runnerLanguages).some(language => classNames.includes('language-' + language)) &&
             meta.includes('run')
         ) {
             return (
                 <RunnableExample source={source} broken={meta.includes('broken') || meta.includes('crash')}>
                     {children}
                 </RunnableExample>
+            );
+        }
+        if (classNames.includes('language-sql') && meta.includes('database')) {
+            return (
+                <details className="lesson-output">
+                    <summary>{messages.lesson.databaseTables}</summary>
+                    <pre>{children}</pre>
+                </details>
             );
         }
         if (meta.includes('output')) {
@@ -202,6 +214,16 @@ const lessonComponents: Components = {
         return <pre>{children}</pre>;
     },
 };
+
+function findExampleLanguage(markdown: string): RunnerLanguage {
+    const languages = [...markdown.matchAll(/^```(\w+) run/gm)].map(match => match[1]);
+    return languages.find(isRunnerLanguage) ?? 'csharp';
+}
+
+/** The tables that every SQL example of the lesson starts with. */
+function findDatabase(markdown: string): string | undefined {
+    return /^```sql database\r?\n([\s\S]*?)^```/m.exec(markdown)?.[1];
+}
 
 export function LessonArticle({
                                   markdown,
@@ -218,10 +240,8 @@ export function LessonArticle({
     preload?: boolean;
 }) {
     // A lesson teaches one language, so one runner serves all its examples.
-    const exampleLanguage = /^```(python|lua|luau) run/m.exec(markdown)?.[1];
-    const {lessonRunner, frame} = useLessonRunner(
-        exampleLanguage === 'python' || exampleLanguage === 'lua' || exampleLanguage === 'luau' ? exampleLanguage : 'csharp',
-    );
+    const exampleLanguage = findExampleLanguage(markdown);
+    const {lessonRunner, frame} = useLessonRunner(exampleLanguage, findDatabase(markdown));
     const preloadRunner = lessonRunner.preload;
     useEffect(() => {
         if (preload) preloadRunner();

@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-101",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Подсчёт вызовов",
+  "purpose": "Оборачивать вызов с сохранением результата и метаданных.",
+  "statement": "Напиши декоратор counted. Храни число вызовов в атрибуте wrapper.calls. Вызови double для каждого значения и выведи результаты и число вызовов.",
+  "starterCode": "values = [1, 3, 5]\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "[2, 6, 10] 3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "values = [1, 3, 5]",
+          "to": "values = []"
+        }
+      ],
+      "expectedStdout": "[] 0\n"
+    }
+  ],
+  "hints": [
+    "Добавь return перед вызовом исходной функции.",
+    "Сверь результат на втором наборе данных."
+  ],
+  "solution": "values = [1, 3, 5]\ndef counted(fn):\n    def wrapper(*args, **kwargs):\n        wrapper.calls += 1\n        return fn(*args, **kwargs)\n    wrapper.calls = 0\n    return wrapper\n\n@counted\ndef double(value):\n    return value * 2\n\nprint([double(value) for value in values], double.calls)\n",
+  "explanation": "Логику вызова по-прежнему задаёт обёртка.",
+  "difficulty": "easy"
+}

@@ -22,6 +22,8 @@ export interface UseRunnerOptions {
     getStdin: () => string;
     getTests: () => ConsoleOutputTest[];
     language?: RunnerLanguage;
+    /** Statements that create the tables of an SQL exercise. */
+    database?: string;
 }
 
 export interface UseRunnerReturn {
@@ -38,7 +40,7 @@ export interface UseRunnerReturn {
 }
 
 export function useRunner(options: UseRunnerOptions): UseRunnerReturn {
-    const {onResult, getSource, getStdin, getTests, language = 'csharp'} = options;
+    const {onResult, getSource, getStdin, getTests, language = 'csharp', database} = options;
 
     const [ready, setReady] = useState(false);
     const [startupFailed, setStartupFailed] = useState(false);
@@ -161,6 +163,7 @@ export function useRunner(options: UseRunnerOptions): UseRunnerReturn {
                     id,
                     source,
                     stdin: getStdin(),
+                    database,
                     tests: getTests(),
                 } satisfies RunnerRequest,
                 runnerOrigin,
@@ -186,7 +189,7 @@ export function useRunner(options: UseRunnerOptions): UseRunnerReturn {
                 });
             }, 30_000);
         },
-        [ready, busy, getSource, getStdin, getTests],
+        [ready, busy, getSource, getStdin, getTests, database],
     );
 
     const stop = useCallback(() => {

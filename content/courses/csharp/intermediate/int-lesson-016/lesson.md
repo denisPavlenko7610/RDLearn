@@ -93,6 +93,67 @@ Console.WriteLine(set.Count);
 > После пересечения осталась тройка, объединение добавило только пятёрку.
 ```
 
+```compare csharp
+var intersection = new HashSet<int> { 1, 2 };
+intersection.IntersectWith(new[] { 2, 3 });
+bool contains = intersection.SetEquals(new[] { 2 });
+=== python
+intersection = {1, 2}.intersection({2, 3})
+contains = intersection == {2}
+> В C# `IntersectWith` меняет левое множество. В нём остаются только элементы, которые присутствовали в обоих множествах.
+=== javascript
+const right = new Set([2, 3]);
+const intersection = new Set([1, 2].filter(n => right.has(n)));
+const contains = intersection.size === 1 && intersection.has(2);
+> В C# `IntersectWith` меняет левое множество. В нём остаются только элементы, которые присутствовали в обоих множествах.
+=== typescript
+const right = new Set<number>([2, 3]);
+const intersection = new Set([1, 2].filter(n => right.has(n)));
+const contains = intersection.size === 1 && intersection.has(2);
+> В C# `IntersectWith` меняет левое множество. В нём остаются только элементы, которые присутствовали в обоих множествах.
+=== java
+var intersection = new java.util.HashSet<>(java.util.Set.of(1, 2));
+intersection.retainAll(java.util.Set.of(2, 3));
+boolean contains = intersection.equals(java.util.Set.of(2));
+> В C# `IntersectWith` меняет левое множество. В нём остаются только элементы, которые присутствовали в обоих множествах.
+=== cpp
+std::set<int> left{1, 2}, right{2, 3}, intersection;
+std::set_intersection(left.begin(), left.end(), right.begin(), right.end(),
+    std::inserter(intersection, intersection.end()));
+bool contains = intersection == std::set<int>{2};
+> В C# `IntersectWith` меняет левое множество. В нём остаются только элементы, которые присутствовали в обоих множествах.
+=== c
+int left[4] = {0, 1, 1, 0}, right[4] = {0, 0, 1, 1};
+int contains = (left[2] && right[2]) && !(left[1] && right[1]) && !(left[3] && right[3]);
+> C кодирует множества флагами для маленького диапазона. `HashSet<int>` в C# работает с произвольными целыми ключами.
+=== php
+$intersection = array_intersect([1, 2], [2, 3]);
+$contains = array_values($intersection) === [2];
+> В C# `IntersectWith` меняет левое множество. В нём остаются только элементы, которые присутствовали в обоих множествах.
+=== go
+left := map[int]bool{1: true, 2: true}
+right := map[int]bool{2: true, 3: true}
+intersection := map[int]bool{}
+for n := range left { if right[n] { intersection[n] = true } }
+contains := len(intersection) == 1 && intersection[2]
+> В C# `IntersectWith` меняет левое множество. В нём остаются только элементы, которые присутствовали в обоих множествах.
+=== kotlin
+val intersection = setOf(1, 2).intersect(setOf(2, 3))
+val contains = intersection == setOf(2)
+> В C# `IntersectWith` меняет левое множество. В нём остаются только элементы, которые присутствовали в обоих множествах.
+=== swift
+let intersection = Set([1, 2]).intersection([2, 3])
+let contains = intersection == Set([2])
+> В C# `IntersectWith` меняет левое множество. В нём остаются только элементы, которые присутствовали в обоих множествах.
+=== rust
+use std::collections::HashSet;
+let left = HashSet::from([1, 2]);
+let right = HashSet::from([2, 3]);
+let intersection: HashSet<_> = left.intersection(&right).copied().collect();
+let contains = intersection == HashSet::from([2]);
+> В C# `IntersectWith` меняет левое множество. В нём остаются только элементы, которые присутствовали в обоих множествах.
+```
+
 ## Что запомнить
 
 - `…With` меняет множество, `Is…`, `Overlaps` и `SetEquals` только отвечают.

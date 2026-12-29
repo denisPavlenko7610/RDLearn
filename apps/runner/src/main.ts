@@ -1,8 +1,10 @@
 import './frame/style.css';
 import RuntimeWorker from './workers/runtime.worker?worker';
+import JavaScriptWorker from './workers/javascript.worker?worker';
 import LuaWorker from './workers/lua.worker?worker';
 import LuauWorker from './workers/luau.worker?worker';
 import PythonWorker from './workers/python.worker?worker';
+import SqlWorker from './workers/sql.worker?worker';
 import {isSourceWithinLimit} from './frame/source-limit';
 import {
     isRunnerRequest,
@@ -14,6 +16,15 @@ import {isWorkerLifecycleMessage, isWorkerResult} from './workers/protocol';
 
 const appOrigin = import.meta.env.VITE_APP_ORIGIN || (import.meta.env.DEV ? 'http://127.0.0.1:5173' : '');
 const startupTimeoutMs = 120_000;
+
+const workers: Record<RunnerLanguage, new () => Worker> = {
+    csharp: RuntimeWorker,
+    python: PythonWorker,
+    lua: LuaWorker,
+    luau: LuauWorker,
+    javascript: JavaScriptWorker,
+    sql: SqlWorker,
+};
 
 let worker: Worker | undefined;
 /** A page works with one language; only its runtime is downloaded. */
@@ -33,8 +44,7 @@ function bootWorker() {
     ready = false;
     report({type: 'loading'});
 
-    const WorkerType = {csharp: RuntimeWorker, python: PythonWorker, lua: LuaWorker, luau: LuauWorker}[language];
-    const current = new WorkerType();
+    const current = new workers[language]();
     worker = current;
 
     const fail = () => {
@@ -122,6 +132,7 @@ window.addEventListener('message', (event: MessageEvent) => {
         action: message.type,
         source: message.source,
         stdin: message.stdin,
+        database: message.database,
         tests: message.tests,
     });
 });

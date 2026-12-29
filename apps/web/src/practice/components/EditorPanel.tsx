@@ -1,3 +1,4 @@
+import {runnerLanguages, type RunnerLanguage} from '../../../../../packages/runner-protocol/languages.ts';
 import {lazy, Suspense, useRef, type ReactNode} from 'react';
 import type {CodeEditorHandle} from '../editor/CodeEditor';
 import {Button} from '../../components/ui';
@@ -20,7 +21,7 @@ export interface EditorPanelProps {
     theme: 'dark' | 'light';
     saveStatus: SaveStatus;
     /** Picks the highlighting and the file name. */
-    language?: 'csharp' | 'python' | 'lua' | 'luau';
+    language?: RunnerLanguage;
     snippets: readonly CodeSnippet[];
     draftLoaded: boolean;
     busy: boolean;
@@ -66,12 +67,7 @@ export function EditorPanel({
     const editorFontSize = readEditorFontSize();
     const editorRef = useRef<CodeEditorHandle>(null);
 
-    const editor = {
-        csharp: ['C#', 'Solution.cs', 'C# · .NET 10'],
-        python: ['Py', 'solution.py', 'Python'],
-        lua: ['Lua', 'solution.lua', 'Lua 5.4'],
-        luau: ['Luau', 'solution.luau', 'Luau'],
-    }[language];
+    const editor = runnerLanguages[language];
 
     const handleReset = () => {
         if (confirmSourceReset(source, initialCode, message => window.confirm(message))) {
@@ -83,11 +79,11 @@ export function EditorPanel({
         <div className="editor-panel panel" onFocus={onEngage}>
             <div className="editor-header">
                 <div className="editor-tabs">
-                    <span className="file-icon">{editor[0]}</span>
-                    <strong>{editor[1]}</strong>
+                    <span className="file-icon">{editor.icon}</span>
+                    <strong>{editor.fileName}</strong>
                     <span className={`unsaved-dot ${saveStatus === 'saved' ? 'saved' : ''}`}/>
                 </div>
-                <span className="editor-status">{editor[2]}</span>
+                <span className="editor-status">{editor.version}</span>
             </div>
             <Suspense
                 fallback={
@@ -106,7 +102,7 @@ export function EditorPanel({
                 <div className="editor-wrap">
                     <CodeEditor
                         ref={editorRef}
-                        language={language === 'luau' ? 'lua' : language}
+                        language={editor.highlighting ?? language}
                         value={source}
                         theme={theme}
                         fontSize={editorFontSize}
@@ -117,7 +113,7 @@ export function EditorPanel({
                 </div>
             </Suspense>
             {/* Exercises bring their own data, so only the playground takes input. */}
-            {!onCheck && (language === 'csharp' || language === 'python') && (
+            {!onCheck && editor.readsInputWith && (
                 <details className="stdin-panel" open>
                     <summary>{messages.practice.standardInput}</summary>
                     <div className="stdin-panel-header">

@@ -1,6 +1,6 @@
 import {LuaFactory} from 'wasmoon';
 import wasmUrl from 'wasmoon/dist/glue.wasm?url';
-import {startScriptWorker, type Interpreter} from './lua-check';
+import {startScriptWorker, type Interpreter} from './script-worker';
 
 const factory = new LuaFactory(new URL(wasmUrl, self.location.href).href);
 

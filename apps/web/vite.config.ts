@@ -1,3 +1,4 @@
+import {Agent} from 'node:http';
 import {fileURLToPath} from 'node:url';
 import react from '@vitejs/plugin-react';
 import {defineConfig, loadEnv} from 'vite';
@@ -26,7 +27,8 @@ export default defineConfig(({mode}) => {
             port: 5173,
             strictPort: true,
             hmr: false,
-            proxy: {'/api': {target: 'http://127.0.0.1:5180', changeOrigin: true}},
+            // Node 24.15 on Windows can crash while opening a connection, so the proxy keeps a few open.
+            proxy: {'/api': {target: 'http://127.0.0.1:5180', changeOrigin: true, agent: new Agent({keepAlive: true, maxSockets: 16})}},
         },
         preview: {port: 4173, strictPort: true, headers},
         build: {sourcemap: false},

@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-090",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Проверка аргументов",
+  "purpose": "Сопоставлять запрос с разрешённой функцией и проверять аргументы.",
+  "statement": "Разрешена только команда total с ровно двумя целыми аргументами a и b. Для других запросов выведи «отказ». Bool считать неверным типом.",
+  "starterCode": "request = {\"name\": \"total\", \"args\": {\"a\": 2, \"b\": 3}}\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "5\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "request = {\"name\": \"total\", \"args\": {\"a\": 2, \"b\": 3}}",
+          "to": "request = {\"name\": \"total\", \"args\": {\"a\": 2, \"b\": \"3\"}}"
+        }
+      ],
+      "expectedStdout": "отказ\n"
+    },
+    {
+      "id": "unknown-name",
+      "replace": [
+        {
+          "from": "request = {\"name\": \"total\", \"args\": {\"a\": 2, \"b\": 3}}",
+          "to": "request = {\"name\": \"unset\", \"args\": {\"a\": 2, \"b\": 3}}"
+        }
+      ],
+      "expectedStdout": "отказ\n"
+    },
+    {
+      "id": "extra-key",
+      "replace": [
+        {
+          "from": "request = {\"name\": \"total\", \"args\": {\"a\": 2, \"b\": 3}}",
+          "to": "request = {\"name\": \"total\", \"args\": {\"a\": 2, \"b\": 3, \"c\": 4}}"
+        }
+      ],
+      "expectedStdout": "отказ\n"
+    }
+  ],
+  "hints": [
+    "Обработай отсутствие функции до попытки вызова.",
+    "Сверь результат на втором наборе данных."
+  ],
+  "solution": "request = {\"name\": \"total\", \"args\": {\"a\": 2, \"b\": 3}}\ndef total(a, b):\n    return a + b\n\nargs = request.get(\"args\")\nif request.get(\"name\") == \"total\" and isinstance(args, dict) and set(args) == {\"a\", \"b\"} and all(type(value) is int for value in args.values()):\n    print(total(**args))\nelse:\n    print(\"отказ\")\n",
+  "explanation": "Реестр и проверка принадлежат приложению.",
+  "difficulty": "easy"
+}

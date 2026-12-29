@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-104",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Освобождение при сбое",
+  "purpose": "Освобождать ресурс после выхода из with.",
+  "statement": "При выходе добавь «закрыт» в журнал. Если fail=True, внутри блока подними ValueError, снаружи допиши «ошибка». Выведи журнал.",
+  "starterCode": "fail = True\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "открыт закрыт ошибка\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "fail = True",
+          "to": "fail = False"
+        }
+      ],
+      "expectedStdout": "открыт закрыт\n"
+    }
+  ],
+  "hints": [
+    "Верни False, если ошибка должна быть видна вызывающему коду.",
+    "Сверь результат на втором наборе данных."
+  ],
+  "solution": "fail = True\nevents = []\nclass Resource:\n    def __enter__(self):\n        events.append(\"открыт\")\n\n    def __exit__(self, *error):\n        events.append(\"закрыт\")\n        return False\n\ntry:\n    with Resource():\n        if fail:\n            raise ValueError\nexcept ValueError:\n    events.append(\"ошибка\")\nprint(\" \".join(events))\n",
+  "explanation": "Менеджер должен успешно войти в блок.",
+  "difficulty": "easy"
+}

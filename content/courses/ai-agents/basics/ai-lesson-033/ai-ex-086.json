@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-086",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Отмена и обрыв",
+  "purpose": "Собрать фрагменты и отличить завершение от обрыва.",
+  "statement": "Пройди поток до первого done или cancel. Выведи статус «готово», «отменено» или «неполный», затем накопленный текст через |.",
+  "starterCode": "events = [(\"text\", \"при\"), (\"cancel\", \"\"), (\"text\", \"вет\")]\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "отменено|при\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "events = [(\"text\", \"при\"), (\"cancel\", \"\"), (\"text\", \"вет\")]",
+          "to": "events = [(\"text\", \"часть\")]"
+        }
+      ],
+      "expectedStdout": "неполный|часть\n"
+    },
+    {
+      "id": "complete",
+      "replace": [
+        {
+          "from": "events = [(\"text\", \"при\"), (\"cancel\", \"\"), (\"text\", \"вет\")]",
+          "to": "events = [(\"text\", \"да\"), (\"done\", \"\"), (\"cancel\", \"\")]"
+        }
+      ],
+      "expectedStdout": "готово|да\n"
+    }
+  ],
+  "hints": [
+    "Проверь done отдельно от наличия текста.",
+    "Сверь результат на втором наборе данных."
+  ],
+  "solution": "events = [(\"text\", \"при\"), (\"cancel\", \"\"), (\"text\", \"вет\")]\nparts = []\nstatus = \"неполный\"\nfor kind, value in events:\n    if kind in {\"done\", \"cancel\"}:\n        status = \"готово\" if kind == \"done\" else \"отменено\"\n        break\n    if kind == \"text\":\n        parts.append(value)\nprint(status + \"|\" + \"\".join(parts))\n",
+  "explanation": "Полноту подтверждает предусмотренный контрактом признак.",
+  "difficulty": "easy"
+}

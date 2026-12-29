@@ -1,3 +1,5 @@
+import {isRunnerLanguage} from '../../../../../packages/runner-protocol/languages.ts';
+import {alignOutput} from '../sql-table';
 import {SafeMarkdown} from '../../learning/content/SafeMarkdown';
 import {ByteDragon} from '../../components/companions/ByteDragon';
 import {Button} from '../../components/ui';
@@ -37,7 +39,11 @@ export function ExercisePanel({
     onShowHint,
 }: ExercisePanelProps) {
     const attempts = savedCheck?.attempts ?? 0;
-    const expectedStdout = exercise.tests[0]?.expectedStdout?.replace(/\n$/, '');
+    const {expectedStdout: publicStdout = '', query: checkQuery} = exercise.tests[0] ?? {};
+    const expectedStdout = alignOutput(
+        publicStdout.replace(/\n$/, ''),
+        isRunnerLanguage(exercise.language) ? exercise.language : 'csharp',
+    );
 
     const replacedLines = [
         ...new Set(exercise.tests.flatMap(test => test.replace?.map(replacement => replacement.from) ?? [])),
@@ -55,6 +61,18 @@ export function ExercisePanel({
             <h2>{messages.practice.condition}</h2>
             <div className="task-copy">
                 <SafeMarkdown>{exercise.statement}</SafeMarkdown>
+                {exercise.database && (
+                    <details>
+                        <summary>{messages.practice.databaseTables}</summary>
+                        <pre>{exercise.database}</pre>
+                    </details>
+                )}
+                {checkQuery && (
+                    <>
+                        <p>{messages.practice.checkQuery}</p>
+                        <pre>{checkQuery}</pre>
+                    </>
+                )}
                 {expectedStdout && (
                     <>
                         <h3>{messages.practice.expectedOutput}</h3>

@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-087",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Обязательные поля схемы",
+  "purpose": "Описать JSON Schema и проверять ответ на границе.",
+  "statement": "Построй схему объекта из fields: ключи заданы именами полей, значения — типами JSON Schema. Все поля обязательные, дополнительные запрещены. Выведи JSON с sort_keys=True, required отсортируй.",
+  "starterCode": "fields = {\"title\": \"string\", \"id\": \"integer\"}\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "{\"additionalProperties\": false, \"properties\": {\"id\": {\"type\": \"integer\"}, \"title\": {\"type\": \"string\"}}, \"required\": [\"id\", \"title\"], \"type\": \"object\"}\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "fields = {\"title\": \"string\", \"id\": \"integer\"}",
+          "to": "fields = {}"
+        }
+      ],
+      "expectedStdout": "{\"additionalProperties\": false, \"properties\": {}, \"required\": [], \"type\": \"object\"}\n"
+    }
+  ],
+  "hints": [
+    "Проверь тип каждого поля по контракту.",
+    "Сверь результат на втором наборе данных."
+  ],
+  "solution": "fields = {\"title\": \"string\", \"id\": \"integer\"}\nimport json\nschema = {\"type\": \"object\", \"properties\": {key: {\"type\": value} for key, value in fields.items()}, \"required\": sorted(fields), \"additionalProperties\": False}\nprint(json.dumps(schema, sort_keys=True))\n",
+  "explanation": "Одного описания в properties недостаточно.",
+  "difficulty": "easy"
+}

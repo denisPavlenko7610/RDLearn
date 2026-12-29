@@ -49,7 +49,7 @@
 
 ## Готово
 
-89 программ, у каждого из четырнадцати героев не меньше трёх.
+105 программ, у каждого из четырнадцати героев не меньше трёх.
 
 | Герой | `programId` | C# «Основы» | C# Junior | Python |
 |---|---|---|---|---|
@@ -145,6 +145,32 @@
 | Мира | current-room | ai-ex-064 |
 | Иона | summary-limit | ai-ex-065 |
 | Кай | repair-context | ai-ex-066 |
+
+### Шестые модули Python и AI
+
+| Герой | Идентификатор программы | Задание |
+|---|---|---|
+| Кай | meter-check | py-ex-093 |
+| Рен | battery-remaining | py-ex-094 |
+| Мира | display-mode | py-ex-095 |
+| Арсен | wagon-seats | py-ex-096 |
+| Вера | model-revision | ai-ex-077 |
+| Кай | finished-display | ai-ex-078 |
+| Иона | model-task-index | ai-ex-079 |
+| Марк | run-median | ai-ex-080 |
+
+### Седьмые модули Python и AI
+
+| Герой | Идентификатор программы | Задание |
+|---|---|---|
+| Кай | inspection-queue | py-ex-107 |
+| Иона | archive-cards | py-ex-108 |
+| Рен | tool-return | py-ex-109 |
+| Мира | unique-points | py-ex-110 |
+| Вера | provider-card | ai-ex-091 |
+| Кай | stream-board | ai-ex-092 |
+| Иона | archive-title | ai-ex-093 |
+| Аравинд | simulation-square | ai-ex-094 |
 
 ## Следующие программы
 

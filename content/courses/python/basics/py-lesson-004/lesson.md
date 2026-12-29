@@ -54,6 +54,67 @@ except ValueError:
 > Опасное действие — внутри `try`, запасной вариант — в `except`.
 ```
 
+```compare python
+text = "12"
+value = int(text)
+print(value + 30)
+=== javascript
+const text = "12";
+const value = Number(text);
+console.log(value + 30);
+> В Python `int("12")` даёт целое число. При неверном тексте он вызывает `ValueError`. JavaScript `Number` может вернуть `NaN`.
+=== typescript
+const text: string = "12";
+const value: number = Number(text);
+console.log(value + 30);
+> Объявление типа само по себе не преобразует строку. В Python преобразование целого выполняет `int()`.
+=== java
+String text = "12";
+int value = Integer.parseInt(text);
+System.out.println(value + 30);
+> В Python используется `int()`. Ошибка разбора вызывает `ValueError`.
+=== csharp
+string text = "12";
+int value = int.Parse(text);
+Console.WriteLine(value + 30);
+> В Python `int()` выполняет разбор, а неверный текст вызывает `ValueError`.
+=== cpp
+std::string text = "12";
+int value = std::stoi(text);
+std::cout << value + 30 << '\n';
+> Python `int()` проверяет всю строку. Вызов `std::stoi` без проверки позиции может разобрать начальную часть и оставить хвост.
+=== c
+const char *text = "12";
+long value = strtol(text, NULL, 10);
+printf("%ld\n", value + 30);
+> Здесь C разбирает заведомо правильное значение. Для ввода пользователя нужно проверить конец разбора и переполнение. Python `int()` сообщает об ошибке формата через `ValueError`.
+=== php
+$text = "12";
+$value = (int)$text;
+echo $value + 30, "\n";
+> Python `int()` разбирает целочисленный текст и вызывает `ValueError` при неверном формате. Приведение PHP может вернуть число даже для текста с лишними символами.
+=== go
+text := "12"
+value, err := strconv.Atoi(text)
+if err != nil { panic(err) }
+fmt.Println(value + 30)
+> Go возвращает ошибку вторым значением. В Python её перехватывают через `except ValueError`.
+=== kotlin
+val text = "12"
+val value = text.toInt()
+println(value + 30)
+> В Python пишется `int(text)`. При неверном тексте возникает `ValueError`.
+=== swift
+let text = "12"
+if let value = Int(text) { print(value + 30) }
+> Swift возвращает `nil` при неверном тексте. Python `int()` вызывает исключение `ValueError`.
+=== rust
+let text = "12";
+let value = text.parse::<i32>().expect("expected an integer");
+println!("{}", value + 30);
+> Rust возвращает `Result`, а здесь `expect` рассчитан на известную правильную строку. Python `int()` сообщает о неверном формате через `ValueError`.
+```
+
 ## Что запомнить
 
 - `split()` делит строку на части.

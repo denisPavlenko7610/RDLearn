@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-092",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Конфигурация и состояние",
+  "purpose": "Отделить конфигурацию от изменяемого состояния.",
+  "statement": "Создай замороженную Config с capacity и изменяемый State с used. Прибавь extra к used, выведи capacity и новый used.",
+  "starterCode": "capacity, used, extra = 8, 2, 3\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "8 5\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "capacity, used, extra = 8, 2, 3",
+          "to": "capacity, used, extra = 0, 0, 0"
+        }
+      ],
+      "expectedStdout": "0 0\n"
+    }
+  ],
+  "hints": [
+    "При чтении внешних данных проверяй тип явно.",
+    "Сверь вывод на втором наборе данных."
+  ],
+  "solution": "capacity, used, extra = 8, 2, 3\nfrom dataclasses import dataclass\n\n@dataclass(frozen=True)\nclass Config:\n    capacity: int\n\n@dataclass\nclass State:\n    used: int\n\nconfig, state = Config(capacity), State(used)\nstate.used += extra\nprint(config.capacity, state.used)\n",
+  "explanation": "Настройки и рабочее состояние имеют разный срок жизни.",
+  "difficulty": "easy"
+}

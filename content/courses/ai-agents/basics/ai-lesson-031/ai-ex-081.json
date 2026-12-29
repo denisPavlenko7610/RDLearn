@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-081",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Запрос по контракту",
+  "purpose": "Согласовать форму запроса и подменить провайдера в тесте.",
+  "statement": "Собери запрос с mode и prompt. Разрешены chat и summary, а prompt после удаления крайних пробелов должен быть непуст. Выведи JSON с sort_keys=True либо «неверный запрос».",
+  "starterCode": "mode, prompt = \"summary\", \"  report  \"\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "{\"mode\": \"summary\", \"prompt\": \"report\"}\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "mode, prompt = \"summary\", \"  report  \"",
+          "to": "mode, prompt = \"chat\", \"  \""
+        }
+      ],
+      "expectedStdout": "неверный запрос\n"
+    }
+  ],
+  "hints": [
+    "Обращайся к полю text из согласованного контракта.",
+    "Сверь результат на втором наборе данных."
+  ],
+  "solution": "mode, prompt = \"summary\", \"  report  \"\nimport json\ntext = prompt.strip()\nif mode in {\"chat\", \"summary\"} and text:\n    print(json.dumps({\"mode\": mode, \"prompt\": text}, sort_keys=True))\nelse:\n    print(\"неверный запрос\")\n",
+  "explanation": "Смена реализации не должна требовать переписывать её вызовы.",
+  "difficulty": "easy"
+}

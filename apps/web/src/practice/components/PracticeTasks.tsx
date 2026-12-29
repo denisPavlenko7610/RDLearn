@@ -6,17 +6,17 @@ import {
     type PracticeManifest,
     type PreviewExerciseLink,
 } from '../../learning/content/preview-content';
+import {runnerLanguages, type RunnerLanguage} from '../../../../../packages/runner-protocol/languages.ts';
 import type {ExerciseDifficulty} from '../../infrastructure/progress/completion-repository';
 import {filterPracticeExercises} from '../pages/practice-catalog-filter';
 import '../../learning/catalog/course-catalog.css';
 
 const text = messages.practiceCatalog;
+const runnerNames = Object.fromEntries(
+    Object.entries(runnerLanguages).map(([language, {name}]) => [language, name]),
+) as Record<RunnerLanguage, string>;
 const languageLabels: Record<ExerciseLanguage, string> = {
-    csharp: 'C#',
-    python: 'Python',
-    lua: 'Lua',
-    luau: 'Luau',
-    javascript: 'JavaScript',
+    ...runnerNames,
     typescript: 'TypeScript',
     shell: messages.practice.terminal.name,
 };

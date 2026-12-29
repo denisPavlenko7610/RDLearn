@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-110",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Отбор точек",
+  "purpose": "Задать представление, равенство и согласованный хеш.",
+  "statement": "Описание точки хранит x и y. Используй замороженный dataclass и выведи число уникальных точек в readings.",
+  "starterCode": "readings = [(1, 2), (1, 2), (2, 1)]\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "readings = [(1, 2), (1, 2), (2, 1)]",
+          "to": "readings = []"
+        }
+      ],
+      "expectedStdout": "0\n"
+    }
+  ],
+  "hints": [
+    "Задай сравнение полей через __eq__ или воспользуйся замороженным классом данных.",
+    "Сверь результат на втором наборе данных."
+  ],
+  "solution": "readings = [(1, 2), (1, 2), (2, 1)]\nfrom dataclasses import dataclass\n\n@dataclass(frozen=True)\nclass Point:\n    x: int\n    y: int\n\nprint(len({Point(*pair) for pair in readings}))\n",
+  "explanation": "Иначе словарь не сможет согласовать поиск и равенство.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "unique-points",
+    "speaker": "mira",
+    "mood": "neutral",
+    "text": "Два наблюдения показывают одну точку. В отчёте она должна встретиться раз.",
+    "after": {
+      "mood": "happy",
+      "text": "Два разных места остались в отчёте."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "У новой смены наблюдений пока нет."
+    }
+  }
+}

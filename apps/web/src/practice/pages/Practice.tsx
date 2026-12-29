@@ -1,3 +1,4 @@
+import {isRunnerLanguage} from '../../../../../packages/runner-protocol/languages.ts';
 import {useCallback, useEffect, useRef, useState} from 'react';
 import {takePauseOffer} from '../../learning/journey/study-pause';
 import {getExerciseAfter, getRequestOffer} from '../../learning/story/story-after';
@@ -61,9 +62,7 @@ const companionEvents: Partial<Record<RunnerResult['status'], CompanionEvent>> =
 function Practice({exercise, lessonHref}: { exercise?: PreviewExercise; lessonHref?: string }) {
     const draftExerciseId = exercise?.id ?? 'prototype-csharp-add';
     const revision = exercise?.revision ?? 1;
-    const exerciseLanguage = exercise?.language;
-    const language = exerciseLanguage === 'python' || exerciseLanguage === 'lua' || exerciseLanguage === 'luau'
-        ? exerciseLanguage : 'csharp';
+    const language = isRunnerLanguage(exercise?.language) ? exercise.language : 'csharp';
     const initialCode = exercise?.starterCode ?? playgroundStarterCode;
 
     const progressDatabase = useProgressDatabase();
@@ -204,11 +203,15 @@ function Practice({exercise, lessonHref}: { exercise?: PreviewExercise; lessonHr
         getSource: () => draft.source,
         getStdin: () => stdin,
         getTests: () =>
-            exercise?.tests.map(test => ({
-                name: test.id,
-                expectedStdout: test.expectedStdout ?? '',
-                replace: test.replace,
+            exercise?.tests.map(({id, expectedStdout = '', replace, setup, query, anyOrder}) => ({
+                name: id,
+                expectedStdout,
+                replace,
+                setup,
+                query,
+                anyOrder,
             })) ?? [],
+        database: exercise?.database,
     });
     const terminal = exercise?.kind === 'Terminal' ? exercise.terminal : undefined;
     // The pretend terminal only reads text, so it needs no runner.

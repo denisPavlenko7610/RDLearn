@@ -1,9 +1,12 @@
 import {readdir, readFile, stat} from "node:fs/promises";
 import path from "node:path";
 import {gzipSync} from "node:zlib";
+import {measureLanguages} from "./runner-budget.mjs";
 
 const sites = process.argv.length > 2 ? process.argv.slice(2) : ["apps/web/dist", "apps/runner/dist"];
 const maxFiles = 20_000;
+/** Early notice: Cloudflare Pages rejects a site above maxFiles, and new courses add files steadily. */
+const manyFiles = 15_000;
 const maxFileBytes = 25 * 1024 * 1024;
 /** Every page waits for this script, so its growth must be a decision (CF-2270). */
 const maxEntryGzipBytes = 150 * 1024;
@@ -61,6 +64,11 @@ for (const site of sites) {
         hasError = true;
     }
 
+    if (files.length > manyFiles && files.length <= maxFiles) {
+        const warning = `${site} has ${files.length} of ${maxFiles} files; plan how to publish fewer.`;
+        console.warn(process.env.GITHUB_ACTIONS ? `::warning::${warning}` : warning);
+    }
+
     if (largestFile.size > maxFileBytes) {
         console.error(`${site}/${largestFile.path} exceeds the 25 MiB file limit.`);
         hasError = true;
@@ -71,6 +79,16 @@ for (const site of sites) {
     if (size > maxEntryGzipBytes) {
         console.error(`${site}/${entry} exceeds the ${maxEntryGzipBytes}-byte entry limit; load the new code lazily.`);
         hasError = true;
+    }
+
+    // Only the runner has workers with languages.
+    if (!files.some((file) => /runtime\.worker-[^/\\]*\.js$/.test(file.path))) continue;
+    for (const {language, size: languageSize, limit} of await measureLanguages(site)) {
+        console.log(`${site}: ${language} downloads ${languageSize} of ${limit} bytes gzipped.`);
+        if (languageSize > limit) {
+            console.error(`${language} exceeds its download limit; see Docs/93_RUNNER_ARCHITECTURE.md.`);
+            hasError = true;
+        }
     }
 }
 

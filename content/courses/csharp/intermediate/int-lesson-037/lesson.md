@@ -101,6 +101,73 @@ static async Task RunAsync(Task gate)
 > До `await` метод работает сразу, остальное ждёт сигнала.
 ```
 
+```compare csharp
+async Task<int> ReadAsync() { await Task.Yield(); return 7; }
+int value = await ReadAsync();
+=== python
+import asyncio
+async def read():
+    await asyncio.sleep(0)
+    return 7
+async def main():
+    return await read()
+value = asyncio.run(main())
+> Код после `await` получает результат завершённой операции. Здесь `value` равен 7.
+=== javascript
+async function read() { await Promise.resolve(); return 7; }
+const value = await read();
+> Код после `await` получает результат завершённой операции. Здесь `value` равен 7.
+=== typescript
+async function read(): Promise<number> { await Promise.resolve(); return 7; }
+const value: number = await read();
+> Код после `await` получает результат завершённой операции. Здесь `value` равен 7.
+=== java
+var pending = java.util.concurrent.CompletableFuture.supplyAsync(() -> 7);
+int value = pending.join();
+> Java `join()` может блокировать вызывающий поток. C# `await` приостанавливает асинхронный метод до готовности результата.
+=== cpp
+auto pending = std::async(std::launch::async, [] { return 7; });
+int value = pending.get();
+> C++ `get()` здесь может блокировать вызывающий поток. C# `await` приостанавливает асинхронный метод.
+=== c
+#ifdef _WIN32
+DWORD WINAPI read_value(LPVOID argument) { *(int *)argument = 7; return 0; }
+int value = 0;
+HANDLE worker = CreateThread(NULL, 0, read_value, &value, 0, NULL);
+if (worker != NULL) { WaitForSingleObject(worker, INFINITE); CloseHandle(worker); }
+#endif
+> C здесь ждёт поток через API Windows. В C# `await` не удерживает вызывающий поток в ожидании задачи.
+=== php
+$fiber = new Fiber(function (): int { Fiber::suspend(); return 7; });
+$fiber->start();
+$fiber->resume();
+$value = $fiber->getReturn();
+> PHP вручную приостанавливает и возобновляет fiber. В C# продолжение после `await` связано с завершением задачи.
+=== go
+pending := make(chan int, 1)
+go func() { pending <- 7 }()
+value := <-pending
+> Go ждёт значение из канала. C# `await` ожидает завершения задачи и получает её результат.
+=== kotlin
+suspend fun read(): Int = 7
+suspend fun demo(): Int {
+    val value = read()
+    return value
+}
+> Kotlin вызывает suspend-функцию без отдельного `await`. C# ставит `await` в месте получения результата.
+=== swift
+func read() async -> Int { await Task.yield(); return 7 }
+let value = await read()
+> Код после `await` получает результат завершённой операции. Здесь `value` равен 7.
+=== rust
+async fn read() -> i32 { 7 }
+async fn demo() -> i32 {
+    let value = read().await;
+    value
+}
+> Rust ставит `.await` после выражения. В C# `await` пишется перед ним.
+```
+
 ## Что запомнить
 
 - До первого незавершённого `await` метод работает как обычный.

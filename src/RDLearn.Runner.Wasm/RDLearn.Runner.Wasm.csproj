@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+
+    <!-- Roslyn and .NET that compile and run the learner's C# in the browser (ADR-022). -->
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+        <!-- The runtime from the NuGet package is enough, so nobody has to install the wasm-tools workload. -->
+        <WasmBuildNative>false</WasmBuildNative>
+        <!-- The runner puts all files under one versioned address (apps/runner/dotnet-assets.ts). -->
+        <WasmFingerprintAssets>false</WasmFingerprintAssets>
+        <CompressionEnabled>false</CompressionEnabled>
+        <DebugType>none</DebugType>
+        <PublishTrimmed>true</PublishTrimmed>
+        <!-- Only assemblies marked as trimmable are trimmed; Roslyn is not one of them. -->
+        <TrimMode>partial</TrimMode>
+        <SuppressTrimAnalysisWarnings>true</SuppressTrimAnalysisWarnings>
+        <EventSourceSupport>false</EventSourceSupport>
+        <!-- Keys instead of messages tell a .NET exception from the learner's own (runtime-error.ts in the web app). -->
+        <UseSystemResourceKeys>true</UseSystemResourceKeys>
+        <!-- Trimming switches this off, and then JsonSerializer throws for the learner. -->
+        <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.0.0" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <!-- The learner's code is compiled against these (References in Program.cs), so the trimmer keeps them whole. -->
+        <TrimmerRootAssembly Include="System.Private.CoreLib;System.Runtime;System.Collections;System.Collections.Concurrent;System.Collections.Immutable;System.Console;System.Linq;System.Memory;System.ObjectModel;System.Runtime.Numerics;System.Runtime.InteropServices;System.Text.Json;System.Text.RegularExpressions;System.Text.Encodings.Web;System.Threading;System.Threading.Tasks.Parallel;System.Threading.Channels;System.ComponentModel.Primitives;System.Runtime.Extensions;System.Threading.Tasks;System.Threading.Thread" />
+    </ItemGroup>
+
+</Project>

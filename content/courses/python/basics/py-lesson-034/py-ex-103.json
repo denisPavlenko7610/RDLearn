@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-103",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Учебный ресурс",
+  "purpose": "Освобождать ресурс после выхода из with.",
+  "statement": "Создай Resource, который при входе возвращает self, при выходе ставит closed=True. Выведи имя внутри блока и closed после блока.",
+  "starterCode": "name = \"сканер\"\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "сканер\nTrue\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "name = \"сканер\"",
+          "to": "name = \"терминал\""
+        }
+      ],
+      "expectedStdout": "терминал\nTrue\n"
+    }
+  ],
+  "hints": [
+    "Верни False, если ошибка должна быть видна вызывающему коду.",
+    "Сверь результат на втором наборе данных."
+  ],
+  "solution": "name = \"сканер\"\nclass Resource:\n    def __init__(self, name):\n        self.name, self.closed = name, False\n\n    def __enter__(self):\n        return self\n\n    def __exit__(self, *error):\n        self.closed = True\n\nwith Resource(name) as resource:\n    print(resource.name)\nprint(resource.closed)\n",
+  "explanation": "Менеджер должен успешно войти в блок.",
+  "difficulty": "easy"
+}

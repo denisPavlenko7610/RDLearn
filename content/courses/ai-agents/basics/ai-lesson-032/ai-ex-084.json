@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-084",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Ограниченный повтор",
+  "purpose": "Различать временные ошибки и ограничивать повторы.",
+  "statement": "Смоделируй не более трёх попыток. После 429 или 503 запиши задержку 1, затем 2 секунды, только если есть следующая попытка. На любом другом статусе остановись. Выведи последний статус и список задержек. В statuses есть ответ на каждую доступную попытку или на последнюю до остановки.",
+  "starterCode": "statuses = [429, 503, 200]\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "200 [1, 2]\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "statuses = [429, 503, 200]",
+          "to": "statuses = [503, 503, 503, 200]"
+        }
+      ],
+      "expectedStdout": "503 [1, 2]\n"
+    },
+    {
+      "id": "stop-400",
+      "replace": [
+        {
+          "from": "statuses = [429, 503, 200]",
+          "to": "statuses = [400, 200]"
+        }
+      ],
+      "expectedStdout": "400 []\n"
+    }
+  ],
+  "hints": [
+    "Для экспоненциальной паузы увеличивай задержку после каждого повтора.",
+    "Сверь результат на втором наборе данных."
+  ],
+  "solution": "statuses = [429, 503, 200]\ndelays = []\nfor attempt, status in enumerate(statuses[:3]):\n    if status not in {429, 503}:\n        break\n    if attempt + 1 < min(3, len(statuses)):\n        delays.append(2 ** attempt)\nprint(status, delays)\n",
+  "explanation": "Ошибка запроса требует исправления данных, а не повторения.",
+  "difficulty": "easy"
+}

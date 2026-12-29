@@ -92,6 +92,81 @@ Console.WriteLine(check(50));
 > Проверка смотрит на `limit` в момент вызова, а там уже 100.
 ```
 
+```compare csharp
+int step = 2;
+Func<int> read = () => step;
+step = 5;
+int value = read();
+=== python
+def demo():
+    step = 2
+    read = lambda: step
+    step = 5
+    return read()
+value = demo()
+> Замыкание C# читает захваченную переменную во время вызова. Поэтому оно возвращает 5.
+=== javascript
+let step = 2;
+const read = () => step;
+step = 5;
+const value = read();
+> Замыкание C# читает захваченную переменную во время вызова. Поэтому оно возвращает 5.
+=== typescript
+let step = 2;
+const read: () => number = () => step;
+step = 5;
+const value = read();
+> Замыкание C# читает захваченную переменную во время вызова. Поэтому оно возвращает 5.
+=== java
+int[] step = {2};
+java.util.function.IntSupplier read = () -> step[0];
+step[0] = 5;
+int value = read.getAsInt();
+> Java допускает захват фактически неизменяемой ссылки. C# здесь напрямую захватывает изменяемую локальную переменную.
+=== cpp
+int step = 2;
+auto read = [&step] { return step; };
+step = 5;
+int value = read();
+> Замыкание C# читает захваченную переменную во время вызова. Поэтому оно возвращает 5.
+=== c
+int read(const int *step) { return *step; }
+int step = 2;
+step = 5;
+int value = read(&step);
+> В C состояние здесь передаётся явным аргументом. В C# лямбда получает доступ к захваченной переменной.
+=== php
+$step = 2;
+$read = function () use (&$step): int { return $step; };
+$step = 5;
+$value = $read();
+> Замыкание C# читает захваченную переменную во время вызова. Поэтому оно возвращает 5.
+=== go
+step := 2
+read := func() int { return step }
+step = 5
+value := read()
+> Замыкание C# читает захваченную переменную во время вызова. Поэтому оно возвращает 5.
+=== kotlin
+var step = 2
+val read = { step }
+step = 5
+val value = read()
+> Замыкание C# читает захваченную переменную во время вызова. Поэтому оно возвращает 5.
+=== swift
+var step = 2
+let read = { step }
+step = 5
+let value = read()
+> Замыкание C# читает захваченную переменную во время вызова. Поэтому оно возвращает 5.
+=== rust
+let step = std::cell::Cell::new(2);
+let read = || step.get();
+step.set(5);
+let value = read();
+> Rust здесь изменяет значение через `Cell` при общем заимствовании. В C# захватывается сама локальная переменная.
+```
+
 ## Что запомнить
 
 - Замыкание держит переменную, а не её значение.

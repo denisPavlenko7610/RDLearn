@@ -19,6 +19,10 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      # The runner build publishes src/RDLearn.Runner.Wasm.
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
       - run: npm ci
       - run: npm run content:validate
       - run: npm run test:content
@@ -35,8 +39,6 @@ jobs:
       - run: npm run build
       - run: npm --workspace apps/web run lint
       - run: npm run verify:static-artifacts
-      # Render builds this image; without this step a broken Dockerfile only shows up as a stale site.
-      - run: docker build --build-arg VITE_RUNNER_ORIGIN=https://runner.example.com .
 
   dotnet:
     name: .NET build and integration tests
@@ -81,9 +83,13 @@ jobs:
           overwrite: true
 
   e2e:
-    name: Playwright E2E
+    name: Playwright E2E (${{ matrix.browser }})
     runs-on: ubuntu-latest
     timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [ chromium, firefox, webkit ]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -95,15 +101,17 @@ jobs:
           dotnet-version: 10.0.x
       - run: npm ci
       - run: npx playwright install --with-deps chromium firefox webkit
-      - run: npm run test:e2e
-      - run: npm run test:e2e:static -- --project=chromium
+      - run: npm run test:e2e -- --project=${{ matrix.browser }}
+      - if: matrix.browser == 'chromium'
+        run: npm run test:e2e:static -- --project=chromium
       # The static E2E server has already built apps/runner/dist for this production check.
-      - run: npm run runner:verify-sandbox
+      - if: matrix.browser == 'chromium'
+        run: npm run runner:verify-sandbox
       - name: Upload Playwright failure traces
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-failures-${{ github.run_id }}-${{ github.run_attempt }}
+          name: playwright-failures-${{ matrix.browser }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: test-results/
           if-no-files-found: ignore
           retention-days: 7

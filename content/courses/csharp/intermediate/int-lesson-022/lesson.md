@@ -84,6 +84,58 @@ Console.WriteLine(chain(5));
 > Сначала внутренняя: 5 + 1 = 6, потом удвоение.
 ```
 
+```compare csharp
+Func<int, int> Add(int offset) => n => n + offset;
+int value = Add(2)(5);
+=== python
+def add(offset):
+    return lambda n: n + offset
+value = add(2)(5)
+> В C# внешний метод возвращает делегат. Вызов `Add(2)` создаёт функцию, прибавляющую 2 к своему аргументу.
+=== javascript
+const add = offset => n => n + offset;
+const value = add(2)(5);
+> В C# внешний метод возвращает делегат. Вызов `Add(2)` создаёт функцию, прибавляющую 2 к своему аргументу.
+=== typescript
+const add = (offset: number) => (n: number): number => n + offset;
+const value = add(2)(5);
+> В C# внешний метод возвращает делегат. Вызов `Add(2)` создаёт функцию, прибавляющую 2 к своему аргументу.
+=== java
+java.util.function.IntFunction<java.util.function.IntUnaryOperator> add = offset -> n -> n + offset;
+int value = add.apply(2).applyAsInt(5);
+> В C# внешний метод возвращает делегат. Вызов `Add(2)` создаёт функцию, прибавляющую 2 к своему аргументу.
+=== cpp
+auto add = [](int offset) { return [offset](int n) { return n + offset; }; };
+int value = add(2)(5);
+> В C# внешний метод возвращает делегат. Вызов `Add(2)` создаёт функцию, прибавляющую 2 к своему аргументу.
+=== c
+struct Adder { int offset; };
+struct Adder make_adder(int offset) { return (struct Adder){offset}; }
+int apply(struct Adder add, int n) { return n + add.offset; }
+int value = apply(make_adder(2), 5);
+> В C состояние хранится явно в структуре. Лямбда C# захватывает параметр внешнего метода.
+=== php
+$add = fn(int $offset) => fn(int $n): int => $n + $offset;
+$value = $add(2)(5);
+> В C# внешний метод возвращает делегат. Вызов `Add(2)` создаёт функцию, прибавляющую 2 к своему аргументу.
+=== go
+func add(offset int) func(int) int { return func(n int) int { return n + offset } }
+value := add(2)(5)
+> В C# внешний метод возвращает делегат. Вызов `Add(2)` создаёт функцию, прибавляющую 2 к своему аргументу.
+=== kotlin
+fun add(offset: Int): (Int) -> Int = { n -> n + offset }
+val value = add(2)(5)
+> В C# внешний метод возвращает делегат. Вызов `Add(2)` создаёт функцию, прибавляющую 2 к своему аргументу.
+=== swift
+func add(_ offset: Int) -> (Int) -> Int { { n in n + offset } }
+let value = add(2)(5)
+> В C# внешний метод возвращает делегат. Вызов `Add(2)` создаёт функцию, прибавляющую 2 к своему аргументу.
+=== rust
+fn add(offset: i32) -> impl Fn(i32) -> i32 { move |n| n + offset }
+let value = add(2)(5);
+> Rust `move` переносит захват в возвращаемую функцию. В C# лямбда захватывает параметр без отдельного модификатора.
+```
+
 ## Что запомнить
 
 - Функция может вернуть функцию с запомненной настройкой.

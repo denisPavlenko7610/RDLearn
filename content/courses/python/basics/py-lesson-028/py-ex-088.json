@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-088",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Контракт атаки",
+  "purpose": "Переопределить метод, сохранив контракт.",
+  "statement": "Создай класс Enemy и наследника TrainingEnemy. Настрой атаку первого на power, второго на ноль. Проверь, что каждый результат целый и неотрицательный, выведи список проверок.",
+  "starterCode": "power = 3\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "[True, True]\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "power = 3",
+          "to": "power = -1"
+        }
+      ],
+      "expectedStdout": "[False, True]\n"
+    }
+  ],
+  "hints": [
+    "Верни число, чтобы вызывающий код мог его использовать.",
+    "Сверь вывод на втором наборе данных."
+  ],
+  "solution": "power = 3\nclass Enemy:\n    def attack(self):\n        return power\n\nclass TrainingEnemy(Enemy):\n    def attack(self):\n        return 0\n\nresults = [unit.attack() for unit in [Enemy(), TrainingEnemy()]]\nprint([type(x) is int and x >= 0 for x in results])\n",
+  "explanation": "Разные реализации обязуются соблюдать один контракт.",
+  "difficulty": "easy"
+}

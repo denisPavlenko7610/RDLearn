@@ -70,6 +70,69 @@ level = 3
 print(level => 3)
 ```
 
+```compare python
+has_key = True
+level = 3
+alarm = False
+can_open = has_key and level >= 3 and not alarm
+print(can_open)
+=== javascript
+const hasKey = true, level = 3, alarm = false;
+console.log(hasKey && level >= 3 && !alarm);
+> В Python вместо `&&` и `!` пишутся `and` и `not`. Вывод логического значения начинается с заглавной буквы: `True`.
+=== typescript
+const hasKey: boolean = true;
+const level: number = 3;
+const alarm: boolean = false;
+console.log(hasKey && level >= 3 && !alarm);
+> В Python вместо `&&` и `!` пишутся `and` и `not`. Вывод логического значения начинается с заглавной буквы: `True`.
+=== java
+boolean hasKey = true, alarm = false;
+int level = 3;
+System.out.println(hasKey && level >= 3 && !alarm);
+> В Python вместо `&&` и `!` пишутся `and` и `not`. Вывод логического значения начинается с заглавной буквы: `True`.
+=== csharp
+bool hasKey = true, alarm = false;
+int level = 3;
+Console.WriteLine(hasKey && level >= 3 && !alarm);
+> В Python вместо `&&` и `!` пишутся `and` и `not`. Вывод логического значения начинается с заглавной буквы: `True`.
+=== cpp
+bool hasKey = true, alarm = false;
+int level = 3;
+std::cout << std::boolalpha << (hasKey && level >= 3 && !alarm) << '\n';
+> В Python вместо `&&` и `!` пишутся `and` и `not`. Вывод логического значения начинается с заглавной буквы: `True`.
+=== c
+int has_key = 1, level = 3, alarm = 0;
+puts(has_key && level >= 3 && !alarm ? "True" : "False");
+> В C логические операторы здесь работают с целыми флагами. В Python пример использует `True` и `False` и слова `and`, `not`.
+=== php
+$hasKey = true; $level = 3; $alarm = false;
+echo $hasKey && $level >= 3 && !$alarm ? "True\n" : "False\n";
+> В Python вместо `&&` и `!` пишутся `and` и `not`. Вывод логического значения начинается с заглавной буквы: `True`.
+=== go
+hasKey, level, alarm := true, 3, false
+fmt.Println(hasKey && level >= 3 && !alarm)
+> В Python вместо `&&` и `!` пишутся `and` и `not`. Вывод логического значения начинается с заглавной буквы: `True`.
+=== kotlin
+val hasKey = true
+val level = 3
+val alarm = false
+println(hasKey && level >= 3 && !alarm)
+> В Python вместо `&&` и `!` пишутся `and` и `not`. Вывод логического значения начинается с заглавной буквы: `True`.
+=== swift
+let hasKey = true
+let level = 3
+let alarm = false
+print(hasKey && level >= 3 && !alarm)
+> В Python вместо `&&` и `!` пишутся `and` и `not`. Вывод логического значения начинается с заглавной буквы: `True`.
+=== rust
+let has_key = true;
+let level = 3;
+let alarm = false;
+println!("{}", has_key && level >= 3 && !alarm);
+> В Python вместо `&&` и `!` пишутся `and` и `not`. Вывод логического значения начинается с заглавной буквы: `True`.
+```
+
 ## Что запомнить
 
 - Сравнение даёт `True` или `False`.

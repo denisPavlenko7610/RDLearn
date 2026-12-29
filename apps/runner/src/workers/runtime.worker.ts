@@ -1,6 +1,4 @@
-import {WasmSharpModule} from '@wasmsharp/core';
-import type {RunResult} from '@wasmsharp/core';
-import {isEntryPointNotStarted, withMainParameter} from './entry-point';
+import {loadDotnet, type RunResult} from './dotnet-runtime';
 import {findOwnErrors} from './own-errors';
 import {capOutput, maxProducedLength, maxProducedLines, maxStderrLength, maxStdoutLength} from './output-cap';
 import {checkOutput, serve, type Execution, type Outcome, type Request} from './check';
@@ -11,7 +9,7 @@ const runtimeStoppedMessage =
     'Программа остановила среду C#, поэтому среда запускается заново. ' +
     'Частая причина: метод или свойство без конца вызывает само себя.';
 
-const runtimeReady = WasmSharpModule.initializeAsync({disableWebWorker: true});
+const runtimeReady = loadDotnet();
 void runtimeReady.then(
     () => self.postMessage({type: 'startup-ready'}),
     () => self.postMessage({type: 'startup-failure'}),
@@ -99,7 +97,7 @@ internal static class __RDLearnConsole
     }
     public static void WriteLine<T>(T value) => WriteLine(value is null ? string.Empty : value.ToString());
     public static void WriteLine(string format, params object[] args) => WriteLine(string.Format(format, args));
-    // The browser .NET build has no Console.Write, so such output travels as records.
+    // Output without a line break travels as records, so a marker always starts a line.
     private static readonly global::System.IO.TextWriter Partial = new __RDLearnRecordWriter(${JSON.stringify(stdoutMarker)});
     public static void Write(string value) => Partial.Write(value);
     public static void Write<T>(T value) => Partial.Write(value is null ? string.Empty : value.ToString());
@@ -168,17 +166,7 @@ async function execute(source: string, stdin: string, harness = ''): Promise<Exe
         });
         return compileError(own.errors, own.offset);
     }
-    let runResult: RunResult = await compilation.run();
-    if (runResult.success && isEntryPointNotStarted(runResult.stdErr)) {
-        for (const code of withMainParameter(source)) {
-            const patched = await runtime.createCompilationAsync(prefix + code + suffix);
-            if ((await patched.getDiagnosticsAsync()).some((d) => d.severity === 'Error')) continue;
-            const result = await patched.run();
-            if (isEntryPointNotStarted(result.stdErr)) continue;
-            runResult = result;
-            break;
-        }
-    }
+    const runResult: RunResult = await compilation.run();
     if (!runResult.success) return compileError(runResult.diagnostics);
 
     const streams = separateStreams(runResult.stdOut, runResult.stdErr, stdoutMarker, stderrMarker);

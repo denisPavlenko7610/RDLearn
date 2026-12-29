@@ -179,6 +179,9 @@ try {
     if (!compilerImportsPassed) console.error('CF-2236 diagnostics: ' + JSON.stringify(compilerImportsReport ?? null));
     console.log('CF-2220: ' + (freeProgramPassed ? 'PASS' : 'FAIL') + ' — free program runs without tests and an unhandled exception is a runtime error.');
     if (!freeProgramPassed) console.error('CF-2220 diagnostics: ' + JSON.stringify(freeProgramReport ?? null));
+    const jsonPassed = report.json?.passed === true;
+    console.log('CF-3499: ' + (jsonPassed ? 'PASS' : 'FAIL') + ' — JsonSerializer writes and reads a list of records.');
+    if (!jsonPassed) console.error('CF-3499 diagnostics: ' + JSON.stringify(report.json ?? null));
     const testInputsPassed = testInputsReport?.passed === true;
     console.log('CF-2231: ' + (testInputsPassed ? 'PASS' : 'FAIL') + ' — every data set runs separately; check time for one, two and three sets: ' + testInputsReport?.durationsMs?.join(' / ') + ' ms.');
     if (!testInputsPassed) console.error('CF-2231 diagnostics: ' + JSON.stringify(testInputsReport ?? null));
@@ -230,7 +233,7 @@ try {
     if (process.env.RDLEARN_SKIP_WASM_REPORTS !== '1') {
         await writeFile(path.join(root, 'Docs', 'CF-205_BOUNDARIES_REPORT.md'), boundaryMarkdown, 'utf8');
     }
-    if (results.length !== exercises.length || exampleReport.length !== examples.length || exampleFailures.length > 0 || positiveFailures.length > 0 || negativeFailures.length > 0 || !boundariesPassed || boundaryReport.tests.length !== 3 || !stdinPassed || !replayPrototypePassed || !repeatedRunPassed || !outputCapPassed || !streamSeparationPassed || !freeProgramPassed || !diagnosticPositionPassed || !compilerImportsPassed || !testInputsPassed) process.exitCode = 1;
+    if (results.length !== exercises.length || exampleReport.length !== examples.length || exampleFailures.length > 0 || positiveFailures.length > 0 || negativeFailures.length > 0 || !boundariesPassed || boundaryReport.tests.length !== 3 || !stdinPassed || !replayPrototypePassed || !repeatedRunPassed || !outputCapPassed || !streamSeparationPassed || !freeProgramPassed || !diagnosticPositionPassed || !compilerImportsPassed || !testInputsPassed || !jsonPassed) process.exitCode = 1;
 } catch (error) {
     console.error(error instanceof Error ? error.stack : String(error));
     process.exitCode = 1;

@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-092",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Завершение на табло",
+  "purpose": "Собрать фрагменты и отличить завершение от обрыва.",
+  "statement": "Выведи первую собранную строку при done. Если завершения не было, выведи «ждём». Части до done имеют вид (\"text\", строка).",
+  "starterCode": "events = [(\"text\", \"с\"), (\"text\", \"вет\"), (\"done\", \"\")]\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "свет\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "events = [(\"text\", \"с\"), (\"text\", \"вет\"), (\"done\", \"\")]",
+          "to": "events = [(\"text\", \"с\")]"
+        }
+      ],
+      "expectedStdout": "ждём\n"
+    }
+  ],
+  "hints": [
+    "Проверь done отдельно от наличия текста.",
+    "Сверь результат на втором наборе данных."
+  ],
+  "solution": "events = [(\"text\", \"с\"), (\"text\", \"вет\"), (\"done\", \"\")]\nparts = []\nfor kind, value in events:\n    if kind == \"done\":\n        print(\"\".join(parts))\n        break\n    parts.append(value)\nelse:\n    print(\"ждём\")\n",
+  "explanation": "Полноту подтверждает предусмотренный контрактом признак.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "stream-board",
+    "speaker": "kai",
+    "mood": "neutral",
+    "text": "Для табло нужна законченная строка. Части пока остаются в журнале.",
+    "after": {
+      "mood": "happy",
+      "text": "Строка о свете появилась целиком."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Незаконченная строка осталась в ожидании."
+    }
+  }
+}

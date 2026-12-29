@@ -134,6 +134,91 @@ class Tag : IDisposable
 > Последний открытый закрывается первым.
 ```
 
+```compare csharp
+int value;
+using (var stream = new MemoryStream(new byte[] { 7 }))
+{
+    value = stream.ReadByte();
+}
+=== python
+from io import BytesIO
+with BytesIO(bytes([7])) as stream:
+    value = stream.read(1)[0]
+> C# `using` гарантирует вызов `Dispose` после выхода из блока, в том числе при исключении.
+=== javascript
+const stream = new ReadableStream({ start(c) { c.enqueue(7); c.close(); } });
+const reader = stream.getReader();
+let value;
+try { ({ value } = await reader.read()); }
+finally { reader.releaseLock(); }
+> В JavaScript здесь освобождается блокировка чтения. C# `using` вызывает `Dispose` при выходе из блока.
+=== typescript
+const stream = new ReadableStream<number>({ start(c) { c.enqueue(7); c.close(); } });
+const reader = stream.getReader();
+let value: number | undefined;
+try { ({ value } = await reader.read()); }
+finally { reader.releaseLock(); }
+> TypeScript здесь явно освобождает блокировку в `finally`. C# `using` вызывает `Dispose` при выходе из блока.
+=== java
+int value;
+try (var stream = new java.io.ByteArrayInputStream(new byte[] {7})) {
+    value = stream.read();
+}
+> C# `using` гарантирует вызов `Dispose` после выхода из блока, в том числе при исключении.
+=== cpp
+int value;
+{
+    std::istringstream stream("7");
+    stream >> value;
+}
+> C++ уничтожает локальный объект при выходе из блока. C# `using` вызывает `Dispose` независимо от сборки мусора.
+=== c
+int value = -1;
+FILE *stream = tmpfile();
+if (stream != NULL) {
+    if (fputc(7, stream) != EOF) { rewind(stream); value = fgetc(stream); }
+    fclose(stream);
+}
+> C закрывает файл явным вызовом `fclose`. C# `using` гарантирует вызов `Dispose` после успешного создания ресурса.
+=== php
+$stream = fopen("php://memory", "w+");
+try { fwrite($stream, chr(7)); rewind($stream); $value = ord(fread($stream, 1)); }
+finally { fclose($stream); }
+> C# `using` гарантирует вызов `Dispose` после выхода из блока, в том числе при исключении.
+=== go
+func read() (byte, error) {
+    file, err := os.CreateTemp("", "reading-*")
+    if err != nil { return 0, err }
+    defer os.Remove(file.Name())
+    defer file.Close()
+    if _, err := file.Write([]byte{7}); err != nil { return 0, err }
+    var data [1]byte
+    _, err = file.ReadAt(data[:], 0)
+    return data[0], err
+}
+> Go выполняет `defer` при выходе из функции. C# блок `using` может освободить ресурс раньше, при выходе из своего блока.
+=== kotlin
+val value = byteArrayOf(7).inputStream().use { it.read() }
+> C# `using` гарантирует вызов `Dispose` после выхода из блока, в том числе при исключении.
+=== swift
+import Foundation
+let stream = InputStream(data: Data([7]))
+stream.open()
+defer { stream.close() }
+var value: UInt8 = 0
+let bytesRead = stream.read(&value, maxLength: 1)
+> Swift `defer` закрывает поток при выходе из текущей области. C# `using` сам связывает ресурс с его методом освобождения.
+=== rust
+use std::io::{Cursor, Read};
+let value = {
+    let mut stream = Cursor::new([7_u8]);
+    let mut data = [0_u8];
+    stream.read_exact(&mut data).unwrap();
+    data[0]
+};
+> Rust уничтожает владельца ресурса при выходе из области. В C# вызов `Dispose` задаёт блок `using`.
+```
+
 ## Что запомнить
 
 - `using` закрывает ресурс и после ошибки, и после `return`.

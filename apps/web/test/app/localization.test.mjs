@@ -3,7 +3,11 @@ import {readdirSync, readFileSync} from 'node:fs';
 import {join, relative, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {test} from 'node:test';
+import {runnerLanguages} from '../../../../packages/runner-protocol/languages.ts';
 import {currentLocale, messages} from '../../src/locales/index.ts';
+
+// A real runner language key so dictionary functions can look up its metadata.
+const sampleArgument = Object.keys(runnerLanguages)[0];
 
 const sourceDirectory = fileURLToPath(new URL('../../src', import.meta.url));
 
@@ -30,7 +34,7 @@ function assertDictionaryValues(value, keyPath = 'messages') {
         typeof value === 'function'
             ? value(
                   ...Array.from({length: value.length}, (_, index) =>
-                      keyPath === 'messages.practice.replayInputHistory' && index === 0 ? [] : 'test',
+                      keyPath === 'messages.practice.replayInputHistory' && index === 0 ? [] : sampleArgument,
                   ),
               )
             : value;

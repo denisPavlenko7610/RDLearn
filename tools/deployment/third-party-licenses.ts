@@ -14,7 +14,6 @@ export const components: readonly (readonly [title: string, file: string])[] = [
     ['ICU data (Unicode License)', 'icu.txt'],
     ['Roslyn (MIT)', 'roslyn.txt'],
     ['Roslyn third-party notices', 'roslyn-third-party.txt'],
-    ['Humanizer (MIT)', 'humanizer.txt'],
     ['ASP.NET Core (MIT)', 'aspnetcore.txt'],
     ['Microsoft.OpenApi (MIT)', 'microsoft-openapi.txt'],
     ['Pyodide (MPL 2.0)', 'pyodide.txt'],

@@ -1,18 +1,11 @@
 const {exercises: cases, examples} = await (await fetch('/wasm-verification-cases.json')).json();
 const workerUrl = new URLSearchParams(location.search).get('worker');
 const status = document.querySelector('#status');
-// A worker that compiled several hundred programs can hang on the next one, so it is replaced in time.
-const runsPerWorker = 200;
-let worker = new Worker(workerUrl, {type: 'module'});
-let runs = 0;
+const worker = new Worker(workerUrl, {type: 'module'});
 const results = [];
 window.__rdlearnReport = {state: 'running', results};
 
 function runRequest(id, action, source, tests, variant, stdin = '') {
-    if (++runs % runsPerWorker === 0) {
-        worker.terminate();
-        worker = new Worker(workerUrl, {type: 'module'});
-    }
     return new Promise((resolve, reject) => {
         const requestId = `cf-wasm-${id}-${variant}`;
         const timeout = setTimeout(() => reject(new Error(`WASM request timed out: ${id} ${variant}`)), 90_000);
@@ -131,6 +124,17 @@ try {
                 && response.stdout === expectedRepeatedRunOutput
                 && response.stderr === ''
                 && response.diagnostics.length === 0),
+    };
+    const jsonResponse = await runRequest(
+        'json',
+        'run',
+        'using System.Collections.Generic;\nusing System.Text.Json;\nstring json = JsonSerializer.Serialize(new List<Train> { new("Север", 7) });\nConsole.WriteLine(JsonSerializer.Deserialize<List<Train>>(json)[0]);\nrecord Train(string Name, int Track);',
+        [],
+        'json',
+    );
+    window.__rdlearnReport.json = {
+        ...jsonResponse,
+        passed: jsonResponse.status === 'success' && jsonResponse.stdout === 'Train { Name = Север, Track = 7 }\n',
     };
     const freeProgramResponse = await runRequest(
         'free-program',

@@ -1,3 +1,4 @@
+import {runnerLanguages, type RunnerLanguage} from '../../../../packages/runner-protocol/languages.ts';
 import {companions} from './ru-companions.ts';
 
 export const ru = {
@@ -526,14 +527,10 @@ export const ru = {
         exampleCode: 'Код примера',
         editExample: 'Изменить',
         restoreExample: 'Вернуть как было',
-        exampleLoading: (language: 'csharp' | 'python' | 'lua' | 'luau') =>
-            `Загружаем ${({
-                csharp: 'C#',
-                python: 'Python',
-                lua: 'Lua',
-                luau: 'Luau'
-            })[language]} в браузер. Первый запуск дольше остальных…`,
+        exampleLoading: (language: RunnerLanguage) =>
+            `Загружаем ${runnerLanguages[language].name} в браузер. Первый запуск дольше остальных…`,
         exampleRunning: 'Выполняем…',
+        databaseTables: 'Таблицы этого урока',
         exampleNoOutput: 'Программа выполнилась, но ничего не вывела.',
         exampleDiagnostic: (line: number, message: string) => `Строка ${line}: ${message}`,
         showOutput: 'Сверить вывод',
@@ -767,30 +764,15 @@ export const ru = {
                 service: 'Служба не найдена или не запустилась. Причину ищи в её журнале.',
             },
         },
-        runnerReady: (language: 'csharp' | 'python' | 'lua' | 'luau') => `${({
-            csharp: 'C#',
-            python: 'Python',
-            lua: 'Lua',
-            luau: 'Luau'
-        })[language]} готов`,
-        runnerIdle: (language: 'csharp' | 'python' | 'lua' | 'luau') =>
-            `${({
-                csharp: 'C#',
-                python: 'Python',
-                lua: 'Lua',
-                luau: 'Luau'
-            })[language]} загрузится, когда начнёшь писать`,
+        runnerReady: (language: RunnerLanguage) => `${runnerLanguages[language].name} готов`,
+        runnerIdle: (language: RunnerLanguage) =>
+            `${runnerLanguages[language].name} загрузится, когда начнёшь писать`,
         startupError: 'Ошибка загрузки',
-        loadingRuntime: (language: 'csharp' | 'python' | 'lua' | 'luau') => `Загрузка среды ${({
-            csharp: 'C#',
-            python: 'Python',
-            lua: 'Lua',
-            luau: 'Luau'
-        })[language]}`,
-        isolatedRuntime: (language: 'csharp' | 'python' | 'lua' | 'luau') =>
-            `Origin изолирован · ${language === 'lua' ? 'Lua 5.4' : language === 'luau' ? 'Luau' : language === 'python' ? 'CPython · Pyodide' : '.NET 10 · Roslyn'}`,
-        standardRuntime: (language: 'csharp' | 'python' | 'lua' | 'luau') =>
-            language === 'lua' ? 'Lua 5.4' : language === 'luau' ? 'Luau' : language === 'python' ? 'CPython · Pyodide · WASM' : '.NET 10 · Roslyn · WASM',
+        loadingRuntime: (language: RunnerLanguage) => `Загрузка среды ${runnerLanguages[language].name}`,
+        isolatedRuntime: (language: RunnerLanguage) =>
+            `Origin изолирован · ${runnerLanguages[language].runtime}`,
+        standardRuntime: (language: RunnerLanguage) =>
+            runnerLanguages[language].runtime,
         backToLesson: 'К уроку',
         playgroundTitle: 'Песочница C#',
         playgroundDescription: 'Напиши программу на C# и запусти её прямо в браузере.',
@@ -829,10 +811,10 @@ export const ru = {
         attempts: (count: number) => `Попыток: ${count}`,
         latestSavedCheck: 'Последняя сохранённая проверка:',
         standardInput: 'Входные данные программы',
-        stdinLabel: (language: 'csharp' | 'python' | 'lua' | 'luau') =>
-            `Текст для ${language === 'python' ? 'input()' : 'Console.ReadLine()'}`,
-        stdinPlaceholder: (language: 'csharp' | 'python' | 'lua' | 'luau') =>
-            `Каждая строка — один вызов ${language === 'python' ? 'input()' : 'Console.ReadLine()'}.`,
+        stdinLabel: (language: RunnerLanguage) =>
+            `Текст для ${runnerLanguages[language].readsInputWith}`,
+        stdinPlaceholder: (language: RunnerLanguage) =>
+            `Каждая строка — один вызов ${runnerLanguages[language].readsInputWith}.`,
         replayInputTitle: 'Настройка сигнала Дельты',
         replayInputDescription:
             'Каждая догадка заново запускает программу с тем же сигналом и всеми предыдущими ответами.',
@@ -858,26 +840,16 @@ export const ru = {
         run: 'Запустить',
         check: 'Проверить',
         running: 'ВЫПОЛНЯЕТСЯ',
-        runnerLoadError: (language: 'csharp' | 'python' | 'lua' | 'luau') =>
-            `Не удалось загрузить среду ${({csharp: 'C#', python: 'Python', lua: 'Lua', luau: 'Luau'})[language]}.`,
+        runnerLoadError: (language: RunnerLanguage) =>
+            `Не удалось загрузить среду ${runnerLanguages[language].name}.`,
         retryRunner: 'Повторить загрузку',
-        runnerLoading: (language: 'csharp' | 'python' | 'lua' | 'luau') => `Загрузка среды ${({
-            csharp: 'C#',
-            python: 'Python',
-            lua: 'Lua',
-            luau: 'Luau'
-        })[language]}…`,
+        runnerLoading: (language: RunnerLanguage) => `Загрузка среды ${runnerLanguages[language].name}…`,
         beforeFirstRun: {
             intro: 'Здесь появится ответ на твой код.',
             check: '«Проверить» сравнит вывод программы с тем, что должно получиться, и покажет, где они расходятся. Пробуй сколько угодно.',
             run: '«Запустить» просто выполнит код и покажет вывод. Это не проверка, пробуй сколько угодно.',
-            errors: (language: 'csharp' | 'python' | 'lua' | 'luau') =>
-                `Если ${({
-                    csharp: 'C#',
-                    python: 'Python',
-                    lua: 'Lua',
-                    luau: 'Luau'
-                })[language]} чего-то не поймёт, здесь будет номер строки. Нажми на сообщение, чтобы перейти к ней.`,
+            errors: (language: RunnerLanguage) =>
+                `Если ${runnerLanguages[language].name} чего-то не поймёт, здесь будет номер строки. Нажми на сообщение, чтобы перейти к ней.`,
         },
         compiling: 'Компиляция Roslyn и запуск в WebAssembly…',
         diagnosticLocation: (line: number, column: number) => `Перейти к строке ${line}, столбцу ${column}`,
@@ -935,6 +907,8 @@ export const ru = {
         taskFailed: 'Почти. Сравни ожидаемый и полученный вывод.',
         otherInputFailed:
             'С исходными данными всё верно, а с другими — нет. Решение должно считать ответ, а не помнить его.',
+        databaseTables: 'Таблицы этой задачи',
+        checkQuery: 'После твоего кода проверка выполнит запрос:',
         otherInputs: 'Проверка запустит программу ещё раз с другими данными. Не меняй эти строки:',
         restoreInput:
             'Проверка подставляет другие данные в эту строку, поэтому она должна быть в коде ровно один раз. Верни её как было:',
@@ -984,8 +958,8 @@ export const ru = {
             OutputLimitException: 'Программа вывела слишком много текста и остановлена. Проверь, закончится ли цикл.',
         },
         milliseconds: 'мс',
-        frameTitle: (language: 'csharp' | 'python' | 'lua' | 'luau') =>
-            `Изолированная среда выполнения ${({csharp: 'C#', python: 'Python', lua: 'Lua', luau: 'Luau'})[language]}`,
+        frameTitle: (language: RunnerLanguage) =>
+            `Изолированная среда выполнения ${runnerLanguages[language].name}`,
         timeoutError: 'Время выполнения истекло за 30 секунд. Worker остановлен.',
         cancelledError: 'Выполнение остановлено пользователем.',
         loadDraftError: 'Не удалось загрузить сохранённый результат.',

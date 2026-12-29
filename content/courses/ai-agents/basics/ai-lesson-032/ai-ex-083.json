@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-083",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Прочитать статус",
+  "purpose": "Различать временные ошибки и ограничивать повторы.",
+  "statement": "Выведи для каждого статуса: «лимит» для 429, «недоступен» для 503, «успех» для 2xx, «остановить» для остальных.",
+  "starterCode": "statuses = [429, 503, 200, 400]\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "лимит\nнедоступен\nуспех\nостановить\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "statuses = [429, 503, 200, 400]",
+          "to": "statuses = [204, 403]"
+        }
+      ],
+      "expectedStdout": "успех\nостановить\n"
+    }
+  ],
+  "hints": [
+    "Для экспоненциальной паузы увеличивай задержку после каждого повтора.",
+    "Сверь результат на втором наборе данных."
+  ],
+  "solution": "statuses = [429, 503, 200, 400]\nfor status in statuses:\n    if status == 429:\n        print(\"лимит\")\n    elif status == 503:\n        print(\"недоступен\")\n    elif 200 <= status < 300:\n        print(\"успех\")\n    else:\n        print(\"остановить\")\n",
+  "explanation": "Ошибка запроса требует исправления данных, а не повторения.",
+  "difficulty": "easy"
+}

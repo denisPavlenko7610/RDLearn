@@ -66,6 +66,79 @@ Console.WriteLine(value);
 > Распаковывают ровно тем типом, который положили.
 ```
 
+```compare csharp
+int original = 7;
+object boxed = original;
+original = 8;
+int value = (int)boxed;
+=== python
+original = 7
+saved = original
+original = 8
+value = saved
+> В Python целое число уже объект. В C# переход от `int` к `object` упаковывает копию значения.
+=== javascript
+let original = 7;
+const saved = original;
+original = 8;
+const value = saved;
+> В JavaScript здесь копируется примитив. C# при присваивании в `object` создаёт упаковку числа.
+=== typescript
+let original = 7;
+const boxed: unknown = original;
+original = 8;
+const value = typeof boxed === "number" ? boxed : 0;
+> Тип `unknown` не создаёт объект во время выполнения. C# при приведении `object` к `int` проверяет упакованный тип.
+=== java
+int original = 7;
+Integer boxed = original;
+original = 8;
+int value = boxed;
+> Java автоматически упаковывает число в `Integer` и извлекает его при присваивании. В C# извлечение из `object` здесь записано явно.
+=== cpp
+int original = 7;
+std::any boxed = original;
+original = 8;
+int value = std::any_cast<int>(boxed);
+> В C++ значение сохраняет контейнер `std::any`. В C# упаковка происходит при переходе к `object`.
+=== c
+int original = 7;
+int saved = original;
+original = 8;
+int value = saved;
+> C здесь хранит отдельную копию числа того же типа. В C# можно сохранить число в переменной `object` через упаковку.
+=== php
+$original = 7;
+$saved = $original;
+$original = 8;
+$value = $saved;
+> PHP здесь просто присваивает число. В C# статический тип `object` допускает упаковку значения.
+=== go
+original := 7
+var boxed any = original
+original = 8
+value := boxed.(int)
+> Go хранит значение с его динамическим типом в интерфейсе. В C# число извлекает приведение к `int`.
+=== kotlin
+var original = 7
+val boxed: Any = original
+original = 8
+val value = boxed as Int
+> При упаковке C# сохраняет копию исходного числа. После изменения `original` распаковка возвращает 7.
+=== swift
+var original = 7
+let boxed: Any = original
+original = 8
+let value = boxed as? Int
+> Swift здесь возвращает optional при проверяемом приведении. В C# явное приведение к `int` требует правильного упакованного типа.
+=== rust
+let mut original = 7_i32;
+let boxed: Box<dyn std::any::Any> = Box::new(original);
+original = 8;
+let value = *boxed.downcast::<i32>().unwrap();
+> В Rust выделение через `Box` здесь явно. В C# упаковка значения при присваивании в `object` не требует отдельного вызова.
+```
+
 ## Что запомнить
 
 - Значимый тип в `object` копируется в новый объект.

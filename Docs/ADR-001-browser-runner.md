@@ -1,6 +1,6 @@
 # ADR-001: C# runner на .NET WebAssembly и Roslyn
 
-- Статус: принят для прототипа, с ограничениями безопасности.
+- Статус: принят, с ограничениями безопасности. WasmSharp заменён собственной сборкой: [ADR-024](ADR-024-own-dotnet-runner.md).
 - Дата: 2026-12-19.
 
 ## Контекст
@@ -61,7 +61,7 @@ assemblies и динамическую загрузку сборок, не до�
 Проверки origin и source остаются в приложениях, а сигналы жизненного цикла Worker — в runner.
 
 Проект `RDLearn.Runner.CSharp` удалён из solution и репозитория. Его типы использовал только сам проект.
-Worker C# продолжает использовать WasmSharp и Roslyn.
+Среду C# для Worker собирает `src/RDLearn.Runner.Wasm` ([ADR-024](ADR-024-own-dotnet-runner.md)).
 
 ## Проверки
 

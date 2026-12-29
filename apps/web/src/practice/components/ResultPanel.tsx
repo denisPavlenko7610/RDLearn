@@ -10,6 +10,7 @@ import type {NextStep} from '../../learning/journey/next-step';
 import type {PreviewExercise, PreviewModule, StoryLine} from '../../learning/content/preview-content';
 import type {RunnerLanguage, RunnerResult, RunnerDiagnostic} from '../../../../../packages/runner-protocol/protocol.ts';
 import type {CheckAward} from '../../learning/lessons/lesson-progress';
+import {alignOutput} from '../sql-table';
 import {findOutputDifference, type OutputDifferenceHint} from '../output-difference';
 import {explainCompileError} from '../runtime/compile-error';
 import {getModuleCompletion} from '../module-completion';
@@ -277,7 +278,7 @@ export function ResultPanel({
                     {result.tests.every(test => test.passed) && result.stdout && (
                         <>
                             <h3 className="case-kind">{messages.practice.programOutput}</h3>
-                            <pre className="stdout">{result.stdout}</pre>
+                            <pre className="stdout">{alignOutput(result.stdout, language)}</pre>
                         </>
                     )}
                     {result.diagnostics.map((diagnostic, i) => {
@@ -339,7 +340,7 @@ export function ResultPanel({
                                                     <div>
                                                         {messages.practice.expected}
                                                         <pre>
-                                                            {renderComparedOutput(expectedOutput, difference?.line)}
+                                                            {renderComparedOutput(alignOutput(expectedOutput, language), difference?.line)}
                                                         </pre>
                                                     </div>
                                                     <div>
@@ -347,7 +348,7 @@ export function ResultPanel({
                                                         <pre>
                                                             {actualOutput !== undefined
                                                                 ? renderComparedOutput(
-                                                                      actualOutput,
+                                                                      alignOutput(actualOutput, language),
                                                                       difference?.line,
                                                                       messages.practice.noOutput,
                                                                   )

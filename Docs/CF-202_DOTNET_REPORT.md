@@ -1,9 +1,14 @@
 # CF-202 — .NET эталонные решения
 
-Проверено: 2026-12-28T20:14:38.470Z. Цель: .NET 10, отдельный временный console-проект для каждого упражнения. Сравнение stdout точное, с нормализацией только CRLF/LF.
+Проверено: 2026-12-29T11:47:46.415Z. Цель: .NET 10, отдельный временный console-проект для каждого упражнения. Сравнение stdout точное, с нормализацией только CRLF/LF.
 
 | ID | Результат | Ожидаемый stdout |
 |---|---|---|
+| adv-ex-019 | PASS | `99,0,12,42\n` |
+| adv-ex-019/other-range | PASS | `5,6,0,8,9\n` |
+| adv-ex-020 | PASS | `19\n` |
+| adv-ex-020/empty-at-end | PASS | `0\n` |
+| adv-ex-020/one-reading | PASS | `99\n` |
 | cs-ex-001 | PASS | `READY\n` |
 | cs-ex-002 | PASS | `ONLINE\nSYSTEM OK\n` |
 | cs-ex-003 | PASS | `75\n45\n` |
@@ -446,6 +451,6 @@
 | jun-ex-058 | PASS | `LATE 8\nOK 8\nBAD\n` |
 | jun-ex-058/other-data | PASS | `OK 0\nBAD\nLATE 1\n` |
 
-Итог: **441/441**.
+Итог: **446/446**.
 
 Повторить: `npm run content:verify-dotnet`.

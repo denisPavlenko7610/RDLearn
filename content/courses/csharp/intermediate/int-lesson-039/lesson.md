@@ -107,6 +107,76 @@ Console.WriteLine(stop.IsCancellationRequested);
 > `Register` добавляет действие на момент отмены. Повторный `Cancel` ничего не меняет.
 ```
 
+```compare csharp
+using var source = new CancellationTokenSource();
+source.Cancel();
+bool cancelled = false;
+try { source.Token.ThrowIfCancellationRequested(); }
+catch (OperationCanceledException) { cancelled = true; }
+=== python
+import asyncio
+async def main():
+    task = asyncio.create_task(asyncio.sleep(10))
+    task.cancel()
+    try: await task
+    except asyncio.CancelledError: return True
+    return False
+cancelled = asyncio.run(main())
+> Отмена в C# кооперативная: источник посылает запрос, а код сам проверяет токен и решает, когда прерваться.
+=== javascript
+const controller = new AbortController();
+controller.abort();
+const cancelled = controller.signal.aborted;
+> Отмена в C# кооперативная: источник посылает запрос, а код сам проверяет токен и решает, когда прерваться.
+=== typescript
+const controller = new AbortController();
+controller.abort();
+const cancelled: boolean = controller.signal.aborted;
+> Отмена в C# кооперативная: источник посылает запрос, а код сам проверяет токен и решает, когда прерваться.
+=== java
+var task = new java.util.concurrent.FutureTask<>(() -> 7);
+task.cancel(false);
+boolean cancelled = task.isCancelled();
+> Отмена в C# кооперативная: источник посылает запрос, а код сам проверяет токен и решает, когда прерваться.
+=== cpp
+std::stop_source source;
+auto token = source.get_token();
+source.request_stop();
+bool cancelled = token.stop_requested();
+> Отмена в C# кооперативная: источник посылает запрос, а код сам проверяет токен и решает, когда прерваться.
+=== c
+atomic_bool stop;
+atomic_init(&stop, 0);
+atomic_store(&stop, 1);
+int cancelled = atomic_load(&stop);
+> В C атомарный флаг можно проверять из рабочего потока. C# даёт для отмены отдельный токен и стандартное исключение.
+=== php
+$stop = true;
+$cancelled = $stop;
+> PHP здесь показывает проверку флага кооперативной остановки. В C# токен получает запрос от `CancellationTokenSource`.
+=== go
+ctx, cancel := context.WithCancel(context.Background())
+cancel()
+cancelled := ctx.Err() == context.Canceled
+> Отмена в C# кооперативная: источник посылает запрос, а код сам проверяет токен и решает, когда прерваться.
+=== kotlin
+val job = kotlinx.coroutines.Job()
+job.cancel()
+val cancelled = job.isCancelled
+> Отмена в C# кооперативная: источник посылает запрос, а код сам проверяет токен и решает, когда прерваться.
+=== swift
+let task = Task { 7 }
+task.cancel()
+let cancelled = task.isCancelled
+> Отмена в C# кооперативная: источник посылает запрос, а код сам проверяет токен и решает, когда прерваться.
+=== rust
+let stop = std::sync::atomic::AtomicBool::new(false);
+use std::sync::atomic::Ordering;
+stop.store(true, Ordering::SeqCst);
+let cancelled = stop.load(Ordering::SeqCst);
+> В Rust здесь используется проверяемый флаг. C# передаёт запрос остановки через токен.
+```
+
 ## Что запомнить
 
 - Отмена — просьба, метод проверяет её в безопасных местах.

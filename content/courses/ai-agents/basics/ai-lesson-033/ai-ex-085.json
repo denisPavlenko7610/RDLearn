@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-085",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Сборка текста",
+  "purpose": "Собрать фрагменты и отличить завершение от обрыва.",
+  "statement": "Соедини текст только событий text до первого done. Выведи получившуюся строку. Если текста нет, выведи «пусто».",
+  "starterCode": "events = [(\"text\", \"го\"), (\"text\", \"тово\"), (\"done\", \"\"), (\"text\", \"лишнее\")]\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "готово\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "events = [(\"text\", \"го\"), (\"text\", \"тово\"), (\"done\", \"\"), (\"text\", \"лишнее\")]",
+          "to": "events = [(\"done\", \"\")]"
+        }
+      ],
+      "expectedStdout": "пусто\n"
+    }
+  ],
+  "hints": [
+    "Проверь done отдельно от наличия текста.",
+    "Сверь результат на втором наборе данных."
+  ],
+  "solution": "events = [(\"text\", \"го\"), (\"text\", \"тово\"), (\"done\", \"\"), (\"text\", \"лишнее\")]\nparts = []\nfor kind, value in events:\n    if kind == \"done\":\n        break\n    if kind == \"text\":\n        parts.append(value)\nprint(\"\".join(parts) or \"пусто\")\n",
+  "explanation": "Полноту подтверждает предусмотренный контрактом признак.",
+  "difficulty": "easy"
+}

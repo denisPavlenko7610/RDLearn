@@ -33,7 +33,6 @@ const succeeds = (command) => spawnSync(command, {shell: true, stdio: 'ignore'})
 /** Returns why a CI command cannot run on this machine, or nothing. */
 function skipReason(command) {
     if (command.startsWith('tar ')) return 'packs the release';
-    if (command.startsWith('docker ') && !succeeds('docker info')) return 'Docker is not running';
     if (command === 'npm run test:firestore' && !succeeds('java -version')) return 'no Java';
 }
 
@@ -71,6 +70,8 @@ for (const job of jobs) {
             skipped.push(`${job.name}: ${command} (${reason})`);
             continue;
         }
+        // CI gives every browser a job of its own; here one run covers them all.
+        command = command.replace(' -- --project=${{ matrix.browser }}', '');
         // --with-deps installs Linux packages; on Windows the Chromium project is Edge.
         command = command.replace(' --with-deps', '');
         if (process.platform === 'win32') command = command.replace('--project=chromium', '--project=edge');

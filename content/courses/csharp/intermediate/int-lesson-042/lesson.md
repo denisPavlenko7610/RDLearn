@@ -99,6 +99,88 @@ Console.WriteLine($"{passed}/{cases.Length}");
 > Последняя строка таблицы ждёт от нуля единицу, а квадрат нуля — ноль.
 ```
 
+```compare csharp
+[Theory]
+[InlineData(2, 4)]
+[InlineData(3, 6)]
+public void Doubles(int input, int expected)
+{
+    Assert.Equal(expected, input * 2);
+}
+=== python
+import pytest
+@pytest.mark.parametrize("value,expected", [(2, 4), (3, 6)])
+def test_doubles(value, expected):
+    assert value * 2 == expected
+> Один тестовый метод проверяет общее правило, а наборы `InlineData` передают ему разные аргументы.
+=== javascript
+test.each([[2, 4], [3, 6]])("doubles %i", (value, expected) => {
+    expect(value * 2).toBe(expected);
+});
+> В Jest строки таблицы запускаются через `test.each`. В xUnit наборы задают атрибуты `InlineData`.
+=== typescript
+test.each([[2, 4], [3, 6]])("doubles %i", (value: number, expected: number) => {
+    expect(value * 2).toBe(expected);
+});
+> В Jest строки таблицы запускаются через `test.each`. В xUnit наборы задают атрибуты `InlineData`.
+=== java
+@org.junit.jupiter.params.ParameterizedTest
+@org.junit.jupiter.params.provider.CsvSource({"2, 4", "3, 6"})
+void doubles(int value, int expected) {
+    org.junit.jupiter.api.Assertions.assertEquals(expected, value * 2);
+}
+> Один тестовый метод проверяет общее правило, а наборы `InlineData` передают ему разные аргументы.
+=== cpp
+for (auto [value, expected] : std::array{std::pair{2, 4}, std::pair{3, 6}}) {
+    assert(value * 2 == expected);
+}
+> Цикл здесь выполняет одну проверку для всех строк. xUnit регистрирует строки как отдельные случаи.
+=== c
+int cases[][2] = {{2, 4}, {3, 6}};
+for (int i = 0; i < 2; i++) {
+    assert(cases[i][0] * 2 == cases[i][1]);
+}
+> C здесь вручную обходит таблицу. xUnit подставляет значения в параметры тестового метода.
+=== php
+#[\PHPUnit\Framework\Attributes\DataProvider('cases')]
+public function testDoubles(int $value, int $expected): void {
+    self::assertSame($expected, $value * 2);
+}
+public static function cases(): array { return [[2, 4], [3, 6]]; }
+> Один тестовый метод проверяет общее правило, а наборы `InlineData` передают ему разные аргументы.
+=== go
+func TestDoubles(t *testing.T) {
+    for _, row := range [][2]int{{2, 4}, {3, 6}} {
+        t.Run(strconv.Itoa(row[0]), func(t *testing.T) {
+            if got := row[0] * 2; got != row[1] { t.Errorf("got %d, want %d", got, row[1]) }
+        })
+    }
+}
+> Go создаёт подтесты в цикле. xUnit создаёт случаи из атрибутов с входными данными.
+=== kotlin
+@org.junit.jupiter.params.ParameterizedTest
+@org.junit.jupiter.params.provider.CsvSource("2, 4", "3, 6")
+fun doubles(value: Int, expected: Int) {
+    org.junit.jupiter.api.Assertions.assertEquals(expected, value * 2)
+}
+> Один тестовый метод проверяет общее правило, а наборы `InlineData` передают ему разные аргументы.
+=== swift
+import Testing
+@Test(arguments: [(2, 4), (3, 6)])
+func doubles(value: Int, expected: Int) {
+    #expect(value * 2 == expected)
+}
+> Swift Testing принимает аргументы у `@Test`. xUnit использует атрибут `Theory` и отдельный набор `InlineData` для каждого случая.
+=== rust
+#[test]
+fn doubles() {
+    for (value, expected) in [(2, 4), (3, 6)] {
+        assert_eq!(value * 2, expected);
+    }
+}
+> Встроенный тест Rust здесь перебирает данные внутри одного теста. xUnit регистрирует отдельный случай для каждого `InlineData`.
+```
+
 ## Что запомнить
 
 - Одинаковые тесты — одно тело и таблица.

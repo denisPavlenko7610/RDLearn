@@ -7,8 +7,7 @@ RDLearn — образовательная платформа для практ�
 
 ## Требования
 
-- .NET SDK `10.0.303`, закреплён в `global.json`.
-- Workload `wasm-tools` для сборки/поддержки browser runtime.
+- .NET SDK `10.0.303`, закреплён в `global.json`. Нужен и для сборки runner.
 - Node.js 24.x и npm; зависимости закреплены в `package-lock.json`.
 - Рекомендуемая версия Node закреплена в `.nvmrc` (`24.15.0`).
 - Браузер с WebAssembly, Web Worker, iframe и CSP.
@@ -20,7 +19,6 @@ RDLearn — образовательная платформа для практ�
 ## Установка и проверка
 
 ```powershell
-dotnet workload install wasm-tools
 npm ci
 npm run build
 npm run content:validate

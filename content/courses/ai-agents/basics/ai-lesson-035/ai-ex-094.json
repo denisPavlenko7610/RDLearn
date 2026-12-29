@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-094",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Операция симулятора",
+  "purpose": "Сопоставлять запрос с разрешённой функцией и проверять аргументы.",
+  "statement": "Разреши только square с одним неотрицательным целым value. Выведи квадрат или «отказ».",
+  "starterCode": "request = {\"name\": \"square\", \"args\": {\"value\": 4}}\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "16\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "request = {\"name\": \"square\", \"args\": {\"value\": 4}}",
+          "to": "request = {\"name\": \"reset\", \"args\": {\"value\": 4}}"
+        }
+      ],
+      "expectedStdout": "отказ\n"
+    }
+  ],
+  "hints": [
+    "Обработай отсутствие функции до попытки вызова.",
+    "Сверь результат на втором наборе данных."
+  ],
+  "solution": "request = {\"name\": \"square\", \"args\": {\"value\": 4}}\nargs = request.get(\"args\")\nif request.get(\"name\") == \"square\" and isinstance(args, dict) and set(args) == {\"value\"} and type(args[\"value\"]) is int and args[\"value\"] >= 0:\n    print(args[\"value\"] ** 2)\nelse:\n    print(\"отказ\")\n",
+  "explanation": "Реестр и проверка принадлежат приложению.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "simulation-square",
+    "speaker": "aravind",
+    "mood": "neutral",
+    "text": "Симулятор ждёт маленький расчёт. Имя операции сверю с настройками прогона.",
+    "after": {
+      "mood": "happy",
+      "text": "Квадрат записан в отчёт симуляции."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Неизвестная команда не изменила отчёт."
+    }
+  }
+}

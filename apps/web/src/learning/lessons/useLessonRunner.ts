@@ -22,7 +22,7 @@ const noStdin = () => '';
 const noTests = () => [];
 
 /** Runs lesson examples in one shared runner, which is not downloaded until the first run. */
-export function useLessonRunner(language: RunnerLanguage) {
+export function useLessonRunner(language: RunnerLanguage, database?: string) {
     const [mounted, setMounted] = useState(false);
     const [activeId, setActiveId] = useState<string | null>(null);
     const [results, setResults] = useState<Record<string, RunnerResult>>({});
@@ -36,7 +36,7 @@ export function useLessonRunner(language: RunnerLanguage) {
         setActiveId(null);
         setResults(previous => ({...previous, [id]: result}));
     }, []);
-    const runner = useRunner({onResult, getSource, getStdin: noStdin, getTests: noTests, language});
+    const runner = useRunner({onResult, getSource, getStdin: noStdin, getTests: noTests, language, database});
     const {ready, startupFailed, start, stop: stopRunner, connectRunner} = runner;
 
     useEffect(() => {

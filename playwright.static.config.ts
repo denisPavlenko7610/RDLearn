@@ -8,6 +8,8 @@ process.env.VITE_E2E = "true";
 
 export default defineConfig({
   ...baseConfig,
+  // This lesson is a draft, and production builds leave drafts out.
+  grepInvert: /opens a Lua lesson/,
   webServer: [
     {
       command: "npm run build:static && npm run preview:static -- --port 5173",

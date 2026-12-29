@@ -93,6 +93,57 @@ Console.WriteLine(get());
 > Выполнились оба, но результат возвращает только последний. Поэтому складывают обычно `Action`.
 ```
 
+```compare csharp
+Func<int, int> adjust = n => n + 2;
+int value = adjust(5);
+=== python
+from collections.abc import Callable
+adjust: Callable[[int], int] = lambda n: n + 2
+value = adjust(5)
+> Тип `Func<int, int>` задаёт один параметр и результат типа `int`. Вызов через переменную даёт 7.
+=== javascript
+const adjust = n => n + 2;
+const value = adjust(5);
+> Тип `Func<int, int>` задаёт один параметр и результат типа `int`. Вызов через переменную даёт 7.
+=== typescript
+const adjust: (n: number) => number = n => n + 2;
+const value = adjust(5);
+> Тип `Func<int, int>` задаёт один параметр и результат типа `int`. Вызов через переменную даёт 7.
+=== java
+java.util.function.IntUnaryOperator adjust = n -> n + 2;
+int value = adjust.applyAsInt(5);
+> Тип `Func<int, int>` задаёт один параметр и результат типа `int`. Вызов через переменную даёт 7.
+=== cpp
+std::function<int(int)> adjust = [](int n) { return n + 2; };
+int value = adjust(5);
+> Тип `Func<int, int>` задаёт один параметр и результат типа `int`. Вызов через переменную даёт 7.
+=== c
+int add_two(int n) { return n + 2; }
+int (*adjust)(int) = add_two;
+int value = adjust(5);
+> Указатель C хранит адрес функции. Делегат C# также может ссылаться на метод экземпляра.
+=== php
+$adjust = fn(int $n): int => $n + 2;
+$value = $adjust(5);
+> Тип `Func<int, int>` задаёт один параметр и результат типа `int`. Вызов через переменную даёт 7.
+=== go
+var adjust func(int) int = func(n int) int { return n + 2 }
+value := adjust(5)
+> Тип `Func<int, int>` задаёт один параметр и результат типа `int`. Вызов через переменную даёт 7.
+=== kotlin
+val adjust: (Int) -> Int = { n -> n + 2 }
+val value = adjust(5)
+> Тип `Func<int, int>` задаёт один параметр и результат типа `int`. Вызов через переменную даёт 7.
+=== swift
+let adjust: (Int) -> Int = { n in n + 2 }
+let value = adjust(5)
+> Тип `Func<int, int>` задаёт один параметр и результат типа `int`. Вызов через переменную даёт 7.
+=== rust
+let adjust: fn(i32) -> i32 = |n| n + 2;
+let value = adjust(5);
+> Функциональный указатель Rust здесь принимает лямбду без захвата. Делегат C# может хранить и лямбду с захватом.
+```
+
 ## Что запомнить
 
 - Имя метода без скобок — значение, со скобками — вызов.

@@ -13,9 +13,9 @@ export function findExerciseProblems({ kind, terminal, tests, starterCode, solut
   if (new Set(ids).size !== ids.length) problems.push('has duplicate test ids');
   if (kind === 'Terminal') return [...problems, ...findTerminalProblems(terminal, tests, solution)];
 
-  tests.forEach(({ id, replace }, index) => {
-    if (index === 0 && replace) problems.push(`test ${id}: the first test must run the code unchanged`);
-    if (index > 0 && !replace) problems.push(`test ${id}: needs "replace", otherwise it repeats the first test`);
+  tests.forEach(({ id, replace, setup }, index) => {
+    if (index === 0 && (replace || setup)) problems.push(`test ${id}: the first test must run the code unchanged`);
+    if (index > 0 && !replace && !setup) problems.push(`test ${id}: needs "replace" (SQL: "replace" or "setup"), otherwise it repeats the first test`);
     (replace ?? []).forEach(({ from, to }, position) => {
       if (from === to) problems.push(`test ${id}: "${from}" is replaced with itself`);
       for (const [name, code] of Object.entries({ starterCode, solution })) {

@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-093",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Карточка архива",
+  "purpose": "Описать JSON Schema и проверять ответ на границе.",
+  "statement": "Проверь, что поле title является строкой и остаётся непустым после удаления крайних пробелов.",
+  "starterCode": "record = {\"title\": \"  полка  \"}\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "True\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "record = {\"title\": \"  полка  \"}",
+          "to": "record = {\"title\": []}"
+        }
+      ],
+      "expectedStdout": "False\n"
+    }
+  ],
+  "hints": [
+    "Проверь тип каждого поля по контракту.",
+    "Сверь результат на втором наборе данных."
+  ],
+  "solution": "record = {\"title\": \"  полка  \"}\ntitle = record.get(\"title\")\nprint(isinstance(title, str) and bool(title.strip()))\n",
+  "explanation": "Одного описания в properties недостаточно.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "archive-title",
+    "speaker": "iona",
+    "mood": "neutral",
+    "text": "Карточка без заголовка потеряется в каталоге. Проверю этот реквизит перед записью.",
+    "after": {
+      "mood": "happy",
+      "text": "Карточка с заголовком готова к учёту."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Запись без текстового заголовка вернули на исправление."
+    }
+  }
+}

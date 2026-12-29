@@ -2,6 +2,7 @@
 import { parseBug, parseFill, parseOrder, parsePairs, parsePredict, parseTalk } from '../../apps/web/src/learning/lessons/activities/light-steps.ts';
 import { findMissingLanguages, parseCompare } from '../../apps/web/src/learning/lessons/activities/compare.ts';
 import { readQuestionBlocks } from '../../apps/web/src/learning/lessons/activities/question-blocks.ts';
+import { isRunnerLanguage } from '../../packages/runner-protocol/languages.ts';
 import { parseQuiz } from '../../apps/web/src/learning/lessons/activities/quiz.ts';
 
 const fencePattern = /^```([^\n]*)\n([\s\S]*?)^```[ \t]*$/gm;
@@ -13,11 +14,11 @@ export function readBlocks(markdown) {
   });
 }
 
-/** Returns runnable C# and Python examples: mode is run, broken (must not compile), crash (throws at run time) or endless (never exits). */
+/** Returns runnable examples: mode is run, broken (must not compile), crash (throws at run time) or endless (never exits). */
 export function readExamples(markdown) {
   const blocks = readBlocks(markdown);
   return blocks.flatMap((block, index) => {
-    if (!['csharp', 'python', 'lua', 'luau'].includes(block.language) || !block.flags.includes('run')) return [];
+    if (!isRunnerLanguage(block.language) || !block.flags.includes('run')) return [];
     const following = blocks[index + 1];
     return {
       source: block.source,

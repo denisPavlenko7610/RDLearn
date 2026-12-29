@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "sql-ex-update",
+  "locale": "ru",
+  "revision": 1,
+  "language": "sql",
+  "kind": "ConsoleOutput",
+  "title": "Замена смены",
+  "statement": "Переведи Рена в ночную смену.",
+  "database": "CREATE TABLE crew (id INTEGER PRIMARY KEY, name TEXT NOT NULL, shift TEXT NOT NULL);\nINSERT INTO crew VALUES (1, 'Мира', 'ночь'), (2, 'Рен', 'день');\n",
+  "starterCode": "UPDATE crew\n",
+  "tests": [
+    {
+      "id": "state",
+      "query": "SELECT name, shift FROM crew ORDER BY id;",
+      "expectedStdout": "name | shift\nМира | ночь\nРен | ночь\n"
+    }
+  ],
+  "hints": ["Без WHERE изменятся все строки."],
+  "solution": "UPDATE crew SET shift = 'ночь' WHERE name = 'Рен';\n",
+  "explanation": "WHERE выбирает строку, SET записывает в неё новое значение.",
+  "difficulty": "easy"
+}

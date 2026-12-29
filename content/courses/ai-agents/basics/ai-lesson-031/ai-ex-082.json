@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-082",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Провайдер для теста",
+  "purpose": "Согласовать форму запроса и подменить провайдера в тесте.",
+  "statement": "Напиши fake_provider(request). Верни словарь с text из fixtures по prompt или error со значением unknown_prompt. Выведи словарь.",
+  "starterCode": "request = {\"prompt\": \"status\"}\nfixtures = {\"status\": \"ready\"}\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "{'text': 'ready'}\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "request = {\"prompt\": \"status\"}",
+          "to": "request = {\"prompt\": \"missing\"}"
+        }
+      ],
+      "expectedStdout": "{'error': 'unknown_prompt'}\n"
+    }
+  ],
+  "hints": [
+    "Обращайся к полю text из согласованного контракта.",
+    "Сверь результат на втором наборе данных."
+  ],
+  "solution": "request = {\"prompt\": \"status\"}\nfixtures = {\"status\": \"ready\"}\ndef fake_provider(request):\n    prompt = request.get(\"prompt\")\n    if prompt in fixtures:\n        return {\"text\": fixtures[prompt]}\n    return {\"error\": \"unknown_prompt\"}\n\nprint(fake_provider(request))\n",
+  "explanation": "Смена реализации не должна требовать переписывать её вызовы.",
+  "difficulty": "easy"
+}

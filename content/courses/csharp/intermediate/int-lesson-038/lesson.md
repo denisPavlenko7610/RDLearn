@@ -79,6 +79,69 @@ Console.WriteLine(string.Join(",", await all));
 > Второй ответил раньше, но место в массиве определяет порядок запуска.
 ```
 
+```compare csharp
+Task<int> first = Task.FromResult(3);
+Task<int> second = Task.FromResult(4);
+int[] values = await Task.WhenAll(first, second);
+=== python
+import asyncio
+async def read(n): return n
+async def read_both():
+    return await asyncio.gather(read(3), read(4))
+values = asyncio.run(read_both())
+> Результаты `Task.WhenAll` идут в порядке аргументов. Здесь получается 3, 4.
+=== javascript
+const values = await Promise.all([Promise.resolve(3), Promise.resolve(4)]);
+> Результаты `Task.WhenAll` идут в порядке аргументов. Здесь получается 3, 4.
+=== typescript
+const values: number[] = await Promise.all([Promise.resolve(3), Promise.resolve(4)]);
+> Результаты `Task.WhenAll` идут в порядке аргументов. Здесь получается 3, 4.
+=== java
+var first = java.util.concurrent.CompletableFuture.completedFuture(3);
+var second = java.util.concurrent.CompletableFuture.completedFuture(4);
+java.util.concurrent.CompletableFuture.allOf(first, second).join();
+int[] values = {first.join(), second.join()};
+> Java `allOf` здесь отдельно ждёт задачи, после чего результаты извлекаются по одной. C# `WhenAll` возвращает массив результатов.
+=== cpp
+auto first = std::async(std::launch::async, [] { return 3; });
+auto second = std::async(std::launch::async, [] { return 4; });
+std::array<int, 2> values{first.get(), second.get()};
+> C++ запускает обе операции, а потом извлекает каждый результат. C# `WhenAll` представляет ожидание сразу всей пары.
+=== c
+int values[] = {3, 4};
+> В C здесь показаны уже готовые значения. C# `FromResult` оборачивает такие значения в завершённые задачи, которые можно передать в `WhenAll`.
+=== php
+$values = [3, 4];
+> В PHP здесь показаны готовые результаты. В C# `WhenAll` собирает значения из задач в том же порядке.
+=== go
+first := make(chan int, 1)
+second := make(chan int, 1)
+go func() { first <- 3 }()
+go func() { second <- 4 }()
+values := []int{<-first, <-second}
+> Результаты `Task.WhenAll` идут в порядке аргументов. Здесь получается 3, 4.
+=== kotlin
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+suspend fun readBoth() = kotlinx.coroutines.coroutineScope {
+    val tasks = listOf(async { 3 }, async { 4 })
+    tasks.awaitAll()
+}
+> Kotlin использует `async` и `awaitAll` из библиотеки корутин. `Task.WhenAll` входит в .NET.
+=== swift
+func readBoth() async -> [Int] {
+    async let first = 3
+    async let second = 4
+    return await [first, second]
+}
+> Результаты `Task.WhenAll` идут в порядке аргументов. Здесь получается 3, 4.
+=== rust
+async fn read_both() -> (i32, i32) {
+    futures::join!(async { 3 }, async { 4 })
+}
+> Макрос Rust из библиотеки `futures` возвращает кортеж. C# `WhenAll` для задач одного типа возвращает массив.
+```
+
 ## Что запомнить
 
 - `WhenAll` ждёт всех и хранит порядок запуска.

@@ -1,9 +1,9 @@
-// What the C# and Python workers share: the request, the check of console output and the reply.
+// What the workers of all languages share: the request, the check of console output and the reply.
 import type {ConsoleOutputTest, RunnerTest} from '../../../../packages/runner-protocol/protocol.ts';
-import type {WorkerResult} from './protocol';
-import {findUnusableInput, replaceInputs} from './test-inputs';
+import type {WorkerResult} from './protocol.ts';
+import {findUnusableInput, replaceInputs} from './test-inputs.ts';
 
-export type Request = {id: string; action: 'run' | 'check'; source: string; stdin?: string; tests?: RunnerTest[]};
+export type Request = {id: string; action: 'run' | 'check'; source: string; stdin?: string; database?: string; tests?: RunnerTest[]};
 export type Execution = Pick<WorkerResult, 'stdout' | 'stderr' | 'diagnostics'> & {
     /** Output before it was shortened for display; comparisons need all of it. */
     fullStdout: string;
@@ -11,11 +11,22 @@ export type Execution = Pick<WorkerResult, 'stdout' | 'stderr' | 'diagnostics'> 
 };
 export type Outcome = Omit<WorkerResult, 'id' | 'durationMs'>;
 
+/** Sorts the rows under the column names of every printed table. */
+function sortRows(output: string): string {
+    return output
+        .split('\n\n')
+        .map((table) => {
+            const [columns, ...rows] = table.replace(/\n$/, '').split('\n');
+            return [columns, ...rows.sort()].join('\n');
+        })
+        .join('\n\n');
+}
+
 /** Runs the program once per test and stops at the first failure. */
 export async function checkOutput(
     source: string,
     tests: ConsoleOutputTest[],
-    execute: (code: string) => Promise<Execution>,
+    execute: (code: string, test: ConsoleOutputTest) => Promise<Execution>,
 ): Promise<Outcome> {
     const changedInput = findUnusableInput(source, tests.flatMap((test) => test.replace ?? []));
     if (changedInput) {
@@ -25,20 +36,24 @@ export async function checkOutput(
     const normalizeNewlines = (value: string) => value.replace(/\r\n/g, '\n');
     const results: WorkerResult['tests'] = [];
     let first: Execution | undefined;
-    for (const {name, expectedStdout, replace} of tests) {
-        const execution = await execute(replaceInputs(source, replace ?? []));
+    for (const test of tests) {
+        const {name, replace, setup, anyOrder} = test;
+        const execution = await execute(replaceInputs(source, replace ?? []), test);
         const {outcome, stdout, fullStdout, stderr, diagnostics} = execution;
         first ??= execution;
-        const passed =
-            outcome === 'completed' && normalizeNewlines(fullStdout) === normalizeNewlines(expectedStdout);
+        // When the order does not matter, the learner compares sorted rows too: otherwise order would look like a mistake.
+        const arrange = (output: string) => (anyOrder ? sortRows(normalizeNewlines(output)) : normalizeNewlines(output));
+        const passed = outcome === 'completed' && arrange(fullStdout) === arrange(test.expectedStdout);
         // A program that fails as written has nothing to compare yet; with other data the learner needs to see which.
-        if (outcome === 'completed' || replace) {
+        if (outcome === 'completed' || replace || setup) {
             results.push({
                 name,
                 passed,
-                expected: expectedStdout,
-                actual: stdout,
-                ...(replace ? {input: replace.map(({to}) => to).join('\n')} : {}),
+                expected: anyOrder ? arrange(test.expectedStdout) : test.expectedStdout,
+                actual: anyOrder ? arrange(stdout) : stdout,
+                ...(replace || setup
+                    ? {input: [...(replace ?? []).map(({to}) => to), ...(setup ? [setup] : [])].join('\n')}
+                    : {}),
             });
         }
         if (!passed) {

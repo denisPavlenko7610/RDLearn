@@ -4,6 +4,8 @@ import * as monaco from 'monaco-editor/editor/editor.api.js';
 import 'monaco-editor/features/snippet/register.js';
 import 'monaco-editor/languages/definitions/csharp/register.js';
 import 'monaco-editor/languages/definitions/python/register.js';
+import 'monaco-editor/languages/definitions/javascript/register.js';
+import 'monaco-editor/languages/definitions/sql/register.js';
 import 'monaco-editor/languages/definitions/lua/register.js';
 import 'monaco-editor/min/vs/editor/editor.main.css';
 import type {EditorFontSize} from './editor-font-size';
@@ -25,7 +27,7 @@ export type CodeEditorHandle = {
 type CodeEditorProps = {
     ref?: Ref<CodeEditorHandle>;
     value: string;
-    language: 'csharp' | 'python' | 'lua';
+    language: string;
     disabled: boolean;
     theme: 'dark' | 'light';
     fontSize: EditorFontSize;

@@ -1,0 +1,113 @@
+import {
+    newQuickJSWASMModuleFromVariant,
+    newVariant,
+    type QuickJSContext,
+    type QuickJSHandle,
+    type QuickJSSyncVariant,
+} from 'quickjs-emscripten-core';
+import {javascriptPrelude} from './javascript-prelude.ts';
+import type {Interpreter, ScriptResult} from './script-worker.ts';
+
+const fileName = 'solution.js';
+const memoryLimit = 32 * 1024 * 1024;
+/** QuickJS must notice deep recursion before the browser does: its own error can be caught by the program. */
+const stackLimit = 256 * 1024;
+const recursionMessage = 'RangeError: слишком глубокая рекурсия. Проверь, остановится ли она.';
+
+function describeError(context: QuickJSContext, handle: QuickJSHandle): ScriptResult {
+    const error: unknown = context.dump(handle);
+    if (typeof error !== 'object' || error === null || !('message' in error)) {
+        return {outcome: 'runtime-error', message: `Uncaught ${typeof error === 'object' ? JSON.stringify(error) : String(error)}`};
+    }
+    const {name = 'Error', message, stack = '', fileName: origin} = error as Record<string, string | undefined>;
+    const [, line, column] = stack.match(/solution\.js:(\d+)(?::(\d+))?/) ?? [];
+    if (name === 'SyntaxError' && origin === fileName) {
+        return {
+            outcome: 'compile-error',
+            message: `${name}: ${message}`,
+            line: Number(line ?? 1),
+            column: Number(column ?? 1),
+        };
+    }
+    const place = line ? `\nСтрока ${line}${column ? `, столбец ${column}` : ''}` : '';
+    if (name === 'InternalError' && message === 'stack overflow') {
+        return {outcome: 'runtime-error', message: recursionMessage + place};
+    }
+    if (name === 'InternalError' && message === 'out of memory') {
+        return {outcome: 'runtime-error', message: `Программе не хватило памяти: доступно 32 МБ.${place}`};
+    }
+    if (message?.startsWith('could not load module')) {
+        return {outcome: 'runtime-error', message: 'Импорт модулей здесь не работает: весь код пишется в одном файле.'};
+    }
+    return {outcome: 'runtime-error', message: `${name}: ${message}${place}`};
+}
+
+/** Every run gets its own copy of QuickJS: running out of memory or stack leaves the old one damaged. */
+export function createJavaScript(variant: QuickJSSyncVariant, wasmModule: WebAssembly.Module): Interpreter {
+    const compiled = newVariant(variant, {wasmModule});
+
+    return async (source, write) => {
+        const quickjs = await newQuickJSWASMModuleFromVariant(compiled);
+        const runtime = quickjs.newRuntime();
+        runtime.setMemoryLimit(memoryLimit);
+        runtime.setMaxStackSize(stackLimit);
+        const context = runtime.newContext();
+        let stopped = false;
+        // Unlike an exception, an interrupt cannot be caught by the program.
+        runtime.setInterruptHandler(() => stopped);
+
+        const writeLine = context.newFunction('write', (text, isError) => {
+            try {
+                write(context.getString(text), context.dump(isError) === true);
+            } catch (error) {
+                stopped = true;
+                throw error;
+            }
+        });
+        const promiseState = context.newFunction('promiseState', promise => {
+            const state = context.getPromiseState(promise);
+            const reply = context.newObject();
+            context.setProp(reply, 'type', context.newString(state.type));
+            if (state.type === 'fulfilled') context.setProp(reply, 'value', state.value);
+            if (state.type === 'rejected') context.setProp(reply, 'value', state.error);
+            return reply;
+        });
+
+        try {
+            const prelude = context.unwrapResult(context.evalCode(javascriptPrelude, 'rdlearn.js'));
+            const timers = context.unwrapResult(context.callFunction(prelude, context.undefined, writeLine, promiseState));
+            const delay = context.getProp(timers, 'delay');
+            const fire = context.getProp(timers, 'fire');
+
+            // A module gives the program top-level await.
+            const evaluation = context.evalCode(source, fileName, {type: 'module'});
+            if (evaluation.error) return describeError(context, evaluation.error);
+
+            for (;;) {
+                const jobs = runtime.executePendingJobs();
+                if (jobs.error) return describeError(context, jobs.error);
+                const program = context.getPromiseState(evaluation.value);
+                if (program.type === 'rejected') return describeError(context, program.error);
+
+                const wait = context.getNumber(context.unwrapResult(context.callFunction(delay, context.undefined)));
+                if (wait < 0) {
+                    return program.type === 'fulfilled'
+                        ? {outcome: 'completed'}
+                        : {
+                            outcome: 'runtime-error',
+                            message: 'Программа остановилась на await: этот Promise никогда не завершится.',
+                        };
+                }
+                if (wait > 0) await new Promise(resolve => setTimeout(resolve, wait));
+                const fired = context.callFunction(fire, context.undefined);
+                if (fired.error) return describeError(context, fired.error);
+            }
+        } catch (error) {
+            // The browser ran out of stack before QuickJS did: RangeError in Chromium and WebKit, InternalError in Firefox.
+            if (error instanceof RangeError || (error instanceof Error && error.name === 'InternalError')) {
+                return {outcome: 'runtime-error', message: recursionMessage};
+            }
+            throw error;
+        }
+    };
+}

@@ -77,6 +77,59 @@ static void Swap<T>(ref T x, ref T y) => (x, y) = (y, x);
 > `ref` передаёт сами переменные, а кортеж меняет их местами за одно действие.
 ```
 
+```compare csharp
+T First<T>(T[] values) => values[0];
+string value = First(new[] { "A", "B" });
+=== python
+from typing import TypeVar
+T = TypeVar("T")
+def first(values: list[T]) -> T:
+    return values[0]
+value = first(["A", "B"])
+> C# определяет `T` по переданному массиву. Для массива строк результат метода имеет тип `string`.
+=== javascript
+function first(values) { return values[0]; }
+const value = first(["A", "B"]);
+> JavaScript использует динамические типы. C# сохраняет статическую связь между типом элемента и результатом.
+=== typescript
+function first<T>(values: T[]): T { return values[0]; }
+const value = first(["A", "B"]);
+> C# определяет `T` по переданному массиву. Для массива строк результат метода имеет тип `string`.
+=== java
+static <T> T first(T[] values) { return values[0]; }
+String value = first(new String[] {"A", "B"});
+> Java объявляет параметр типа перед типом результата. В C# он указывается после имени метода.
+=== cpp
+template <typename T, std::size_t N> T first(const std::array<T, N>& values) { return values[0]; }
+auto value = first(std::array{"A", "B"});
+> C# определяет `T` по переданному массиву. Для массива строк результат метода имеет тип `string`.
+=== c
+#define FIRST(values) ((values)[0])
+const char *values[] = {"A", "B"};
+const char *value = FIRST(values);
+> Макрос C разворачивается в выражение индексации. C# проверяет обобщённый метод как типизированный код.
+=== php
+function first(array $values): mixed { return $values[0]; }
+$value = first(["A", "B"]);
+> PHP здесь возвращает `mixed`. В C# `T` связывает тип элемента и результата.
+=== go
+func first[T any](values []T) T { return values[0] }
+value := first([]string{"A", "B"})
+> C# определяет `T` по переданному массиву. Для массива строк результат метода имеет тип `string`.
+=== kotlin
+fun <T> first(values: List<T>): T = values[0]
+val value = first(listOf("A", "B"))
+> C# определяет `T` по переданному массиву. Для массива строк результат метода имеет тип `string`.
+=== swift
+func first<T>(_ values: [T]) -> T { values[0] }
+let value = first(["A", "B"])
+> C# определяет `T` по переданному массиву. Для массива строк результат метода имеет тип `string`.
+=== rust
+fn first<T>(values: &[T]) -> &T { &values[0] }
+let value = first(&["A", "B"]);
+> Параметр типа связывает элементы и результат. Rust возвращает заимствование элемента, а C# здесь читает значение элемента массива.
+```
+
 ## Что запомнить
 
 - `T` сохраняет настоящий тип, `object` его теряет.

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-sample",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Сигнал с задержкой",
+  "statement": "Дождись ответа датчика и выведи слово «Заряд» и полученное число.",
+  "starterCode": "const charge = 80;\nconst readSensor = () => new Promise(resolve => setTimeout(() => resolve(charge), 50));\n",
+  "tests": [
+    { "id": "output", "expectedStdout": "Заряд 80\n" },
+    {
+      "id": "other-data",
+      "replace": [{ "from": "const charge = 80;", "to": "const charge = 15;" }],
+      "expectedStdout": "Заряд 15\n"
+    }
+  ],
+  "hints": ["Перед вызовом readSensor нужен await."],
+  "solution": "const charge = 80;\nconst readSensor = () => new Promise(resolve => setTimeout(() => resolve(charge), 50));\nconsole.log('Заряд', await readSensor());\n",
+  "explanation": "await останавливает программу до ответа, поэтому в вывод попадает число, а не Promise.",
+  "difficulty": "easy"
+}

@@ -1,5 +1,5 @@
 import {CompileError, LuauState} from 'luau-web';
-import {startScriptWorker, type Interpreter} from './lua-check';
+import {startScriptWorker, type Interpreter} from './script-worker';
 
 const run: Interpreter = async (source, write) => {
     const state = await LuauState.createAsync({print: (...values: unknown[]) => write(values.map(value => value == null ? 'nil' : String(value)).join('\t'))});

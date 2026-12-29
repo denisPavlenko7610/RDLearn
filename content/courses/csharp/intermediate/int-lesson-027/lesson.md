@@ -92,6 +92,58 @@ Console.WriteLine(string.Join(" ", items.OrderBy(x => x).Take(2)));
 > В первом случае сортировали только два взятых элемента, во втором взяли два самых маленьких.
 ```
 
+```compare csharp
+int[] readings = { 8, 2, 6, 4 };
+int[] page = readings.OrderBy(n => n).Skip(2).Take(2).ToArray();
+=== python
+page = sorted([8, 2, 6, 4])[2:4]
+> В C# сначала устанавливается порядок, затем `Skip` пропускает первые два значения, а `Take` берёт следующие два: 6 и 8.
+=== javascript
+const page = [8, 2, 6, 4].sort((a, b) => a - b).slice(2, 4);
+> В C# сначала устанавливается порядок, затем `Skip` пропускает первые два значения, а `Take` берёт следующие два: 6 и 8.
+=== typescript
+const page: number[] = [8, 2, 6, 4].sort((a, b) => a - b).slice(2, 4);
+> В C# сначала устанавливается порядок, затем `Skip` пропускает первые два значения, а `Take` берёт следующие два: 6 и 8.
+=== java
+int[] page = java.util.stream.IntStream.of(8, 2, 6, 4).sorted().skip(2).limit(2).toArray();
+> В C# сначала устанавливается порядок, затем `Skip` пропускает первые два значения, а `Take` берёт следующие два: 6 и 8.
+=== cpp
+std::vector<int> readings{8, 2, 6, 4};
+std::ranges::sort(readings);
+auto page = readings | std::views::drop(2) | std::views::take(2);
+> В C++ здесь сортируется исходный вектор, а затем берётся представление страницы. LINQ `OrderBy` не меняет исходный массив.
+=== c
+int compare(const void *left, const void *right) {
+    int a = *(const int *)left, b = *(const int *)right;
+    return (a > b) - (a < b);
+}
+int readings[] = {8, 2, 6, 4};
+qsort(readings, 4, sizeof readings[0], compare);
+int page[] = {readings[2], readings[3]};
+> C сначала сортирует массив на месте, затем копирует выбранные элементы. LINQ строит отдельный результат.
+=== php
+$readings = [8, 2, 6, 4];
+sort($readings, SORT_NUMERIC);
+$page = array_slice($readings, 2, 2);
+> В C# сначала устанавливается порядок, затем `Skip` пропускает первые два значения, а `Take` берёт следующие два: 6 и 8.
+=== go
+readings := []int{8, 2, 6, 4}
+sort.Ints(readings)
+page := readings[2:4]
+> В C# сначала устанавливается порядок, затем `Skip` пропускает первые два значения, а `Take` берёт следующие два: 6 и 8.
+=== kotlin
+val page = listOf(8, 2, 6, 4).sorted().drop(2).take(2)
+> В C# сначала устанавливается порядок, затем `Skip` пропускает первые два значения, а `Take` берёт следующие два: 6 и 8.
+=== swift
+let page = Array([8, 2, 6, 4].sorted().dropFirst(2).prefix(2))
+> В C# сначала устанавливается порядок, затем `Skip` пропускает первые два значения, а `Take` берёт следующие два: 6 и 8.
+=== rust
+let mut readings = [8, 2, 6, 4];
+readings.sort();
+let page: Vec<i32> = readings.into_iter().skip(2).take(2).collect();
+> В C# сначала устанавливается порядок, затем `Skip` пропускает первые два значения, а `Take` берёт следующие два: 6 и 8.
+```
+
 ## Что запомнить
 
 - Ключом сортировки может быть результат любого расчёта.

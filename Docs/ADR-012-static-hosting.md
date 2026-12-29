@@ -50,7 +50,7 @@ ASP.NET сейчас ничего не вычисляет на запрос: к�
 4. ✅ Пройти чек-лист выпуска, замерить первое открытие: не дольше 3 секунд. После часа тишины — 1,0 с, см. [STATUS](STATUS.md).
 5. ✅ Заменить адрес по умолчанию в `apps/web/vite.config.ts`, `tools/content/preview-manifest.ts` и `AGENTS.md`. Приостановить сервис Render, снять расписание Worker, удалить его код, убрать старый домен из Firebase.
 
-**Откат.** Resume Web Service в Render, вернуть домен в Firebase и `VITE_APP_ORIGIN` у runner на `https://rdlearn.onrender.com`, затем пересобрать runner.
+**Откат.** Resume Web Service в Render, вернуть домен в Firebase и `VITE_APP_ORIGIN` у runner на `https://rdlearn.onrender.com`, затем пересобрать runner. Dockerfile удалён 29.12.2026: сначала верни его и `.dockerignore` из коммита `f451dd9`.
 
 Бесплатность навсегда никто не обещает. Сборка — обычные файлы, поэтому при смене условий её можно перенести на другой хостинг; переписать придётся только правила адресов и заголовков.
 

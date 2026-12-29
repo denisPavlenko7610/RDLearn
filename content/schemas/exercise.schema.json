@@ -10,11 +10,12 @@
     "id": { "$ref": "#/$defs/id" },
     "locale": { "$ref": "#/$defs/locale" },
     "revision": { "type": "integer", "minimum": 1 },
-    "language": { "enum": ["csharp", "python", "lua", "luau", "javascript", "typescript", "shell"] },
+    "language": { "enum": ["csharp", "python", "lua", "luau", "javascript", "typescript", "sql", "shell"] },
     "kind": { "enum": ["ConsoleOutput", "VisualSimulation", "Terminal"] },
     "inputMode": { "enum": ["replay"] },
     "grid": { "$ref": "#/$defs/grid" },
     "terminal": { "$ref": "#/$defs/terminal" },
+    "database": { "$ref": "#/$defs/nonEmpty" },
     "title": { "$ref": "#/$defs/nonEmpty" },
     "purpose": { "type": "string", "minLength": 1, "maxLength": 120 },
     "request": { "$ref": "#/$defs/request" },
@@ -53,6 +54,15 @@
       }
     },
     {
+      "if": { "properties": { "language": { "const": "sql" } } },
+      "else": {
+        "properties": {
+          "database": false,
+          "tests": { "type": "array", "items": { "type": "object", "properties": { "setup": false, "query": false, "anyOrder": false } } }
+        }
+      }
+    },
+    {
       "if": {
         "properties": { "inputMode": { "const": "replay" } },
         "required": ["inputMode"]
@@ -73,6 +83,9 @@
       "properties": {
         "id": { "$ref": "#/$defs/id" },
         "expectedStdout": { "type": "string" },
+        "setup": { "$ref": "#/$defs/nonEmpty" },
+        "query": { "$ref": "#/$defs/nonEmpty" },
+        "anyOrder": { "const": true },
         "grid": { "$ref": "#/$defs/grid" },
         "replace": {
           "type": "array",

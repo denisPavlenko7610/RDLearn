@@ -81,6 +81,77 @@ struct Unit { public int Power; }
 0
 ```
 
+```compare csharp
+var original = new Point { X = 10 };
+var copy = original;
+copy.X = 20;
+struct Point { public int X; }
+=== python
+from dataclasses import dataclass, replace
+@dataclass
+class Point:
+    x: int
+original = Point(10)
+copy = replace(original, x=20)
+> Python явно создаёт новый объект. В C# присваивание структуры копирует значение.
+=== javascript
+const original = { x: 10 };
+const copy = { ...original };
+copy.x = 20;
+> Разворачивание свойств создаёт отдельный объект. В C# для структуры из одного числа достаточно присваивания.
+=== typescript
+const original: { x: number } = { x: 10 };
+const copy = { ...original };
+copy.x = 20;
+> Тип описывает поля объекта. Для копии в TypeScript нужен, например, новый объект через разворачивание.
+=== java
+record Point(int x) {}
+var original = new Point(10);
+var copy = new Point(20);
+> Java `record` в примере создаёт отдельные неизменяемые объекты. Структура C# в примере копируется при присваивании.
+=== cpp
+struct Point { int x; };
+Point original{10};
+Point copy = original;
+copy.x = 20;
+> В примере структура хранит одно число. Копия получает 20, а значение исходного поля остаётся 10.
+=== c
+struct Point { int x; };
+struct Point original = {10};
+struct Point copy = original;
+copy.x = 20;
+> В примере структура хранит одно число. Копия получает 20, а значение исходного поля остаётся 10.
+=== php
+$original = (object)["x" => 10];
+$copy = clone $original;
+$copy->x = 20;
+> В PHP здесь нужен `clone`. Структура C# копируется при присваивании.
+=== go
+type Point struct { X int }
+original := Point{X: 10}
+copy := original
+copy.X = 20
+> В примере структура хранит одно число. Копия получает 20, а значение исходного поля остаётся 10.
+=== kotlin
+data class Point(var x: Int)
+val original = Point(10)
+val copy = original.copy(x = 20)
+> В Kotlin вызывается `copy`. Для структуры C# присваивание уже создаёт независимое значение.
+=== swift
+struct Point { var x: Int }
+let original = Point(x: 10)
+var copy = original
+copy.x = 20
+> В примере структура хранит одно число. Копия получает 20, а значение исходного поля остаётся 10.
+=== rust
+#[derive(Clone, Copy)]
+struct Point { x: i32 }
+let original = Point { x: 10 };
+let mut copy = original;
+copy.x = 20;
+> В Rust копирование этого типа при присваивании разрешает `Copy`. У структуры C# это обычное поведение.
+```
+
 ## Что запомнить
 
 - `=` и передача в метод копируют структуру.

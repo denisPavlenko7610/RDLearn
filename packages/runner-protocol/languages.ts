@@ -1,0 +1,55 @@
+/**
+ * Every language that the runner can execute. A new one needs an entry here, a worker in apps/runner/src/workers and its
+ * highlighting in apps/web/src/practice/editor/CodeEditor.tsx. See Docs/93_RUNNER_ARCHITECTURE.md.
+ */
+export interface LanguageInfo {
+    name: string;
+    /** Short sign on the editor tab. */
+    icon: string;
+    fileName: string;
+    /** The name with the version the learner writes for. */
+    version: string;
+    /** What really runs the code. */
+    runtime: string;
+    /** Highlighting in the editor when it differs from the language itself. */
+    highlighting?: 'lua';
+    /** The call that reads a line of input; without it the playground has no input field. */
+    readsInputWith?: string;
+}
+
+const languages = {
+    csharp: {
+        name: 'C#',
+        icon: 'C#',
+        fileName: 'Solution.cs',
+        version: 'C# · .NET 10',
+        runtime: '.NET 10 · Roslyn · WASM',
+        readsInputWith: 'Console.ReadLine()',
+    },
+    python: {
+        name: 'Python',
+        icon: 'Py',
+        fileName: 'solution.py',
+        version: 'Python',
+        runtime: 'CPython · Pyodide · WASM',
+        readsInputWith: 'input()',
+    },
+    lua: {name: 'Lua', icon: 'Lua', fileName: 'solution.lua', version: 'Lua 5.4', runtime: 'Lua 5.4'},
+    luau: {name: 'Luau', icon: 'Luau', fileName: 'solution.luau', version: 'Luau', runtime: 'Luau', highlighting: 'lua'},
+    javascript: {
+        name: 'JavaScript',
+        icon: 'JS',
+        fileName: 'solution.js',
+        version: 'JavaScript',
+        runtime: 'QuickJS · WASM',
+    },
+    sql: {name: 'SQL', icon: 'SQL', fileName: 'solution.sql', version: 'SQL · SQLite', runtime: 'SQLite · WASM'},
+} as const satisfies Record<string, LanguageInfo>;
+
+export type RunnerLanguage = keyof typeof languages;
+
+export const runnerLanguages: Readonly<Record<RunnerLanguage, LanguageInfo>> = languages;
+
+export function isRunnerLanguage(value: unknown): value is RunnerLanguage {
+    return typeof value === 'string' && Object.hasOwn(languages, value);
+}

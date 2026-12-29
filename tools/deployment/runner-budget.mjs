@@ -1,0 +1,46 @@
+import {readdir, readFile} from "node:fs/promises";
+import path from "node:path";
+import {gzipSync} from "node:zlib";
+import {runnerLanguages} from "../../packages/runner-protocol/languages.ts";
+
+const kib = 1024;
+/** Gzipped limits of what a learner may download for one language. New languages get 3 MiB; more needs an ADR (CF-3661). */
+const limits = {csharp: 9_700 * kib, python: 6_600 * kib, lua: 180 * kib, luau: 800 * kib};
+const newLanguageLimit = 3 * 1024 * kib;
+const directories = {csharp: "dotnet", python: "pyodide"};
+
+async function readTree(directory) {
+    const entries = await readdir(directory, {withFileTypes: true, recursive: true});
+    return entries.filter((entry) => entry.isFile()).map((entry) => path.join(entry.parentPath, entry.name));
+}
+
+/** The worker of the language with every asset it names, directly or through another asset. */
+async function collectAssets(assets, language) {
+    const prefix = `${language === "csharp" ? "runtime" : language}.worker-`;
+    const pending = [...assets.keys()].filter((name) => name.startsWith(prefix));
+    if (!pending.length) throw new Error(`The runner build has no worker for ${language}.`);
+    const found = new Set();
+    while (pending.length) {
+        const name = pending.pop();
+        if (found.has(name)) continue;
+        found.add(name);
+        if (name.endsWith(".js")) pending.push(...[...assets.keys()].filter((other) => assets.get(name).includes(other)));
+    }
+    return [...found];
+}
+
+/** Returns the gzipped download size of every language in the built runner. */
+export async function measureLanguages(site, languages = Object.keys(runnerLanguages)) {
+    const assets = new Map();
+    for (const file of await readTree(path.join(site, "assets"))) assets.set(path.basename(file), await readFile(file));
+    const result = [];
+    for (const language of languages) {
+        const contents = (await collectAssets(assets, language)).map((name) => assets.get(name));
+        if (directories[language]) {
+            for (const file of await readTree(path.join(site, directories[language]))) contents.push(await readFile(file));
+        }
+        const size = contents.reduce((total, content) => total + gzipSync(content).length, 0);
+        result.push({language, size, limit: limits[language] ?? newLanguageLimit});
+    }
+    return result;
+}

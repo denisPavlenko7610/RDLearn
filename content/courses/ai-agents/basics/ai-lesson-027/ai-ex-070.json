@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-070",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Размер и качество",
+  "purpose": "Оценить размер весов и сравнить качество на одинаковых входах.",
+  "statement": "Выведи экономию full_bytes − small_bytes и число случаев, где full верна, а small ошиблась. Ответы сравнивай с expected.",
+  "starterCode": "full_bytes, small_bytes = 100, 60\nexpected, full, small = [\"A\", \"B\"], [\"A\", \"B\"], [\"A\", \"A\"]\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "40 1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "full_bytes, small_bytes = 100, 60",
+          "to": "full_bytes, small_bytes = 100, 100"
+        }
+      ],
+      "expectedStdout": "0 1\n"
+    }
+  ],
+  "hints": [
+    "Для 12 бит нужны два байта. Округли вверх.",
+    "Сверь вывод на втором наборе данных."
+  ],
+  "solution": "full_bytes, small_bytes = 100, 60\nexpected, full, small = [\"A\", \"B\"], [\"A\", \"B\"], [\"A\", \"A\"]\nprint(full_bytes - small_bytes, sum(want == a and want != b for want, a, b in zip(expected, full, small)))\n",
+  "explanation": "Служебные данные и рабочие буферы оцениваются отдельно.",
+  "difficulty": "easy"
+}

@@ -2,8 +2,7 @@ import {readFileSync} from 'node:fs';
 import {dirname, resolve} from 'node:path';
 import {createRequire} from 'node:module';
 import {defineConfig, loadEnv, type Plugin} from 'vite';
-import wasmSharp from '@wasmsharp/vite-plugin';
-import {fullRuntime} from './full-runtime.ts';
+import {dotnetAssets, dotnetBase} from './dotnet-assets.ts';
 import {cspOrigin, pagesHeaders, runnerSecurityHeaders} from '../../tools/deployment/vite-headers.ts';
 
 /** The version in the address lets the browser keep these files for good and still get an update. */
@@ -43,21 +42,15 @@ function pyodideAssets(): Plugin {
 
 export default defineConfig(({mode}) => {
     const appOrigin = cspOrigin(loadEnv(mode, process.cwd()).VITE_APP_ORIGIN, 'VITE_APP_ORIGIN');
+    const dotnet = dotnetBase();
     const headers = runnerSecurityHeaders(appOrigin);
 
     return {
-        // The .NET runtime loader needs WasmSharp to serve its .wasm binary as an asset URL.
-        plugins: [fullRuntime(), wasmSharp(), pyodideAssets(), pagesHeaders(headers, ['/assets/*', '/pyodide/*'])],
-        define: {__PYODIDE_URL__: JSON.stringify(`/${pyodideBase()}/`)},
-        resolve: {
-            alias: [{
-                find: 'https://unpkg.com/comlink/dist/esm/comlink.mjs',
-                replacement: resolve(process.cwd(), '../../node_modules/comlink/dist/esm/comlink.mjs')
-            }],
-        },
-        optimizeDeps: {noDiscovery: true, include: ['wasmoon']},
+        plugins: [dotnetAssets(dotnet), pyodideAssets(), pagesHeaders(headers, ['/assets/*', '/dotnet/*', '/pyodide/*'])],
+        define: {__DOTNET_URL__: JSON.stringify(`/${dotnet}/`), __PYODIDE_URL__: JSON.stringify(`/${pyodideBase()}/`)},
+        optimizeDeps: {noDiscovery: true, include: ['wasmoon', 'sql.js']},
         // The Python worker is an ES module: Pyodide imports its own parts at run time.
-        worker: {format: 'es', plugins: () => [fullRuntime()]},
+        worker: {format: 'es'},
         server: {port: 5174, strictPort: true},
         preview: {port: 4174, strictPort: true, headers},
         build: {sourcemap: false, target: 'esnext'},

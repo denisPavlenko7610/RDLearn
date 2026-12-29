@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "sql-ex-sample",
+  "locale": "ru",
+  "revision": 1,
+  "language": "sql",
+  "kind": "ConsoleOutput",
+  "title": "Кто на смене",
+  "statement": "Выведи имена всех, кто работает ночью. Порядок строк не важен.",
+  "database": "CREATE TABLE crew (id INTEGER PRIMARY KEY, name TEXT NOT NULL, shift TEXT NOT NULL);\nINSERT INTO crew VALUES\n  (1, 'Мира', 'ночь'),\n  (2, 'Рен', 'день'),\n  (3, 'Иона', 'ночь');\n",
+  "starterCode": "SELECT name\nFROM crew;\n",
+  "tests": [
+    { "id": "output", "expectedStdout": "name\nМира\nИона\n", "anyOrder": true },
+    {
+      "id": "other-crew",
+      "setup": "INSERT INTO crew VALUES (4, 'Кай', 'ночь'), (5, 'Сэм', 'день');",
+      "expectedStdout": "name\nМира\nИона\nКай\n",
+      "anyOrder": true
+    }
+  ],
+  "hints": ["Лишние строки отсеивает WHERE."],
+  "solution": "SELECT name\nFROM crew\nWHERE shift = 'ночь';\n",
+  "explanation": "WHERE проверяет каждую строку и оставляет только те, где смена ночная.",
+  "difficulty": "easy"
+}

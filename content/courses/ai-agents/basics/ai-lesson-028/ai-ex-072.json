@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-072",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Подмена транспорта",
+  "purpose": "Собрать запрос и проверить адаптер с подменой транспорта.",
+  "statement": "Вызови mock_send с путём /api/generate и словарём model=demo, prompt=ping, stream=False. Выведи строковое поле response или «ошибка ответа».",
+  "starterCode": "fixture = {\"response\": \"готово\"}\ndef mock_send(path, payload):\n    if path == \"/api/generate\" and payload == {\"model\": \"demo\", \"prompt\": \"ping\", \"stream\": False}:\n        return fixture\n    return {}\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "готово\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "fixture = {\"response\": \"готово\"}",
+          "to": "fixture = {\"response\": 17}"
+        }
+      ],
+      "expectedStdout": "ошибка ответа\n"
+    }
+  ],
+  "hints": [
+    "Проверь тип response перед передачей текста дальше.",
+    "Сверь вывод на втором наборе данных."
+  ],
+  "solution": "fixture = {\"response\": \"готово\"}\ndef mock_send(path, payload):\n    if path == \"/api/generate\" and payload == {\"model\": \"demo\", \"prompt\": \"ping\", \"stream\": False}:\n        return fixture\n    return {}\npayload = {\"model\": \"demo\", \"prompt\": \"ping\", \"stream\": False}\nreply = mock_send(\"/api/generate\", payload)\nresult = reply.get(\"response\")\nprint(result if isinstance(result, str) else \"ошибка ответа\")\n",
+  "explanation": "Параметр задаёт способ доставки ответа.",
+  "difficulty": "easy"
+}
