@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-068",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Разрешение после сбоя",
+  "statement": "После неудачной операции разрешение должно вернуться. Выведи число свободных разрешений.",
+  "starterCode": "using System.Threading;\nusing System.Threading.Tasks;\n\nbool fail = true;\nusing var gate = new SemaphoreSlim(1, 1);\ntry\n{\n    await Work(gate, fail);\n    Console.WriteLine(\"готово\");\n}\ncatch (InvalidOperationException)\n{\n    Console.WriteLine(\"сбой\");\n}\nConsole.WriteLine(gate.CurrentCount);\n\nstatic async Task Work(SemaphoreSlim gate, bool fail)\n{\n    await gate.WaitAsync();\n    if (fail)\n        throw new InvalidOperationException();\n    gate.Release();\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "сбой\n1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "bool fail = true;",
+          "to": "bool fail = false;"
+        }
+      ],
+      "expectedStdout": "готово\n1\n"
+    }
+  ],
+  "hints": [
+    "Что выполнится и при исключении?",
+    "finally.",
+    "Перенеси Release в finally."
+  ],
+  "solution": "using System.Threading;\nusing System.Threading.Tasks;\n\nbool fail = true;\nusing var gate = new SemaphoreSlim(1, 1);\ntry\n{\n    await Work(gate, fail);\n    Console.WriteLine(\"готово\");\n}\ncatch (InvalidOperationException)\n{\n    Console.WriteLine(\"сбой\");\n}\nConsole.WriteLine(gate.CurrentCount);\n\nstatic async Task Work(SemaphoreSlim gate, bool fail)\n{\n    await gate.WaitAsync();\n    try\n    {\n        if (fail)\n            throw new InvalidOperationException();\n    }\n    finally\n    {\n        gate.Release();\n    }\n}\n",
+  "explanation": "finally возвращает разрешение всегда.",
+  "difficulty": "medium",
+  "purpose": "Ограничить число операций и освободить разрешение при сбое."
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-065",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Считать атомарно",
+  "statement": "Посчитай `events` событий в общем счётчике атомарной операцией и выведи его.",
+  "starterCode": "using System.Threading;\n\nint events = 5;\nint total = 0;\nfor (int i = 0; i < events; i++)\n    Interlocked.Exchange(ref total, 1);\nConsole.WriteLine(total);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "5\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int events = 5;",
+          "to": "int events = 12;"
+        }
+      ],
+      "expectedStdout": "12\n"
+    }
+  ],
+  "hints": [
+    "Какая операция неделима?",
+    "Interlocked.Increment.",
+    "Interlocked.Increment(ref total);"
+  ],
+  "solution": "using System.Threading;\n\nint events = 5;\nint total = 0;\nfor (int i = 0; i < events; i++)\n    Interlocked.Increment(ref total);\nConsole.WriteLine(total);\n",
+  "explanation": "Атомарное увеличение не теряет событий.",
+  "difficulty": "easy",
+  "purpose": "Обновить одно значение атомарно."
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-067",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Сколько пройдёт",
+  "statement": "Пропусти операции, пока есть разрешения, и выведи, сколько прошло.",
+  "starterCode": "using System.Threading;\n\nint limit = 2;\nusing var gate = new SemaphoreSlim(limit);\nint accepted = 0;\nfor (int i = 0; i < 5; i++)\n{\n    gate.Wait(0);\n    accepted++;\n}\nConsole.WriteLine(accepted);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int limit = 2;",
+          "to": "int limit = 4;"
+        }
+      ],
+      "expectedStdout": "4\n"
+    }
+  ],
+  "hints": [
+    "Как попробовать без ожидания?",
+    "Wait(0).",
+    "if (gate.Wait(0)) accepted++;"
+  ],
+  "solution": "using System.Threading;\n\nint limit = 2;\nusing var gate = new SemaphoreSlim(limit);\nint accepted = 0;\nfor (int i = 0; i < 5; i++)\n    if (gate.Wait(0))\n        accepted++;\nConsole.WriteLine(accepted);\n",
+  "explanation": "Wait(0) не блокирует и сообщает результат.",
+  "difficulty": "easy",
+  "purpose": "Ограничить число операций и освободить разрешение при сбое."
+}

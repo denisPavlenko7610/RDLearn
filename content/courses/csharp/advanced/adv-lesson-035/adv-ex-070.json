@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-070",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Ленивый расчёт",
+  "statement": "Два потока положили по `Lazy` на один ключ. Расчёт должен произойти один раз.",
+  "starterCode": "using System.Collections.Concurrent;\n\nint key = 7;\nvar cache = new ConcurrentDictionary<int, Lazy<int>>();\nint calls = 0;\nLazy<int> Make() => new(() => { calls++; return key * 10; });\nvar first = Make();\nvar second = Make();\nConsole.WriteLine($\"{first.Value} {second.Value} {calls}\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "70 70 1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int key = 7;",
+          "to": "int key = 2;"
+        }
+      ],
+      "expectedStdout": "20 20 1\n"
+    }
+  ],
+  "hints": [
+    "Что оказывается в словаре?",
+    "Только первый Lazy.",
+    "Оба обращения берут один и тот же Lazy через GetOrAdd."
+  ],
+  "solution": "using System.Collections.Concurrent;\n\nint key = 7;\nvar cache = new ConcurrentDictionary<int, Lazy<int>>();\nint calls = 0;\nLazy<int> Make() => new(() => { calls++; return key * 10; });\nvar first = cache.GetOrAdd(key, _ => Make());\nvar second = cache.GetOrAdd(key, _ => Make());\nConsole.WriteLine($\"{first.Value} {second.Value} {calls}\");\n",
+  "explanation": "Значение считается при первом обращении и запоминается.",
+  "difficulty": "medium",
+  "purpose": "Построить кэш с одним расчётом на ключ."
+}
