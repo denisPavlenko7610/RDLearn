@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-108",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Регистрация обработчиков",
+  "statement": "Зарегистрируй оба обработчика и выведи ответы по списку команд.",
+  "starterCode": "using System.Collections.Generic;\n\nstring[] commands = { \"ping\", \"time\" };\nvar handlers = new Dictionary<string, Func<string>>\n{\n    [\"ping\"] = () => \"pong\"\n};\nforeach (var command in commands)\n    Console.WriteLine(handlers.TryGetValue(command, out var run) ? run() : \"нет команды\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "pong\nполдень\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string[] commands = { \"ping\", \"time\" };",
+          "to": "string[] commands = { \"time\", \"off\" };"
+        }
+      ],
+      "expectedStdout": "полдень\nнет команды\n"
+    }
+  ],
+  "hints": [
+    "Что добавить в словарь?",
+    "Запись для time.",
+    "[\"time\"] = () => \"полдень\""
+  ],
+  "solution": "using System.Collections.Generic;\n\nstring[] commands = { \"ping\", \"time\" };\nvar handlers = new Dictionary<string, Func<string>>\n{\n    [\"ping\"] = () => \"pong\",\n    [\"time\"] = () => \"полдень\"\n};\nforeach (var command in commands)\n    Console.WriteLine(handlers.TryGetValue(command, out var run) ? run() : \"нет команды\");\n",
+  "explanation": "Забытая регистрация видна сразу по ответу.",
+  "difficulty": "medium",
+  "purpose": "Заменить поиск по имени явным реестром."
+}

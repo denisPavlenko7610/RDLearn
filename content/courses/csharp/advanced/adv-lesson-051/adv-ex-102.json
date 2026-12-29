@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-102",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Отрицание",
+  "statement": "Добавь узел `Not` и проверь оба исхода.",
+  "starterCode": "int x = 4;\nvar rule = new Not(new Greater(10));\nConsole.WriteLine(Eval(rule, x) ? \"норма\" : \"тревога\");\n\nstatic bool Eval(Node node, int value) => node switch\n{\n    Greater g => value > g.Limit,\n    _ => false\n};\n\nabstract record Node;\nrecord Greater(int Limit) : Node;\nrecord Not(Node Inner) : Node;\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "норма\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int x = 4;",
+          "to": "int x = 12;"
+        }
+      ],
+      "expectedStdout": "тревога\n"
+    }
+  ],
+  "hints": [
+    "Как вычислить отрицание?",
+    "Вычислить внутреннее и перевернуть.",
+    "Not n => !Eval(n.Inner, value)"
+  ],
+  "solution": "int x = 4;\nvar rule = new Not(new Greater(10));\nConsole.WriteLine(Eval(rule, x) ? \"норма\" : \"тревога\");\n\nstatic bool Eval(Node node, int value) => node switch\n{\n    Greater g => value > g.Limit,\n    Not n => !Eval(n.Inner, value),\n    _ => false\n};\n\nabstract record Node;\nrecord Greater(int Limit) : Node;\nrecord Not(Node Inner) : Node;\n",
+  "explanation": "Новый узел — новая ветка обхода.",
+  "difficulty": "medium",
+  "purpose": "Построить предикат из узлов и вычислить его."
+}

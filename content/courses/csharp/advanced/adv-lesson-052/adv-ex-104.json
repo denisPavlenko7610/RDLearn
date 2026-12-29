@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-104",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Диагностика типа",
+  "statement": "Проверь перед генерацией, есть ли все поля получателя в источнике, и выведи отсутствующее.",
+  "starterCode": "using System.Linq;\n\nstring[] source = { \"Code\", \"Value\" };\nstring[] target = { \"Code\", \"Value\", \"Unit\" };\nvar missing = source.Except(target).ToArray();\nConsole.WriteLine(missing.Length == 0 ? \"ок\" : \"нет поля: \" + string.Join(\",\", missing));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "нет поля: Unit\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string[] source = { \"Code\", \"Value\" };",
+          "to": "string[] source = { \"Code\", \"Unit\" };"
+        }
+      ],
+      "expectedStdout": "нет поля: Value\n"
+    }
+  ],
+  "hints": [
+    "Как найти отсутствующие имена?",
+    "Разность множеств.",
+    "target.Except(source)"
+  ],
+  "solution": "using System.Linq;\n\nstring[] source = { \"Code\", \"Value\" };\nstring[] target = { \"Code\", \"Value\", \"Unit\" };\nvar missing = target.Except(source).ToArray();\nConsole.WriteLine(missing.Length == 0 ? \"ок\" : \"нет поля: \" + string.Join(\",\", missing));\n",
+  "explanation": "Диагностика называет конкретное поле.",
+  "difficulty": "medium",
+  "purpose": "Объяснить, что порождает генератор и когда он выдаёт диагностику."
+}

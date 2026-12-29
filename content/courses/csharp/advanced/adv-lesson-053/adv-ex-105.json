@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-105",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Нарушение правила",
+  "statement": "Найди строки с вызовом `Sleep(` и выведи их номера, считая с единицы.",
+  "starterCode": "string[] lines = { \"int a;\", \"Thread.Sleep(5);\" };\nfor (int i = 0; i < lines.Length; i++)\n    if (lines[i].Contains(\"Sleep(\"))\n        Console.WriteLine(i);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string[] lines = { \"int a;\", \"Thread.Sleep(5);\" };",
+          "to": "string[] lines = { \"Thread.Sleep(1);\", \"Thread.Sleep(2);\" };"
+        }
+      ],
+      "expectedStdout": "1\n2\n"
+    }
+  ],
+  "hints": [
+    "Что искать?",
+    "Вызов Sleep.",
+    "lines[i].Contains(\"Sleep(\")"
+  ],
+  "solution": "string[] lines = { \"int a;\", \"Thread.Sleep(5);\" };\nfor (int i = 0; i < lines.Length; i++)\n    if (lines[i].Contains(\"Sleep(\"))\n        Console.WriteLine(i + 1);\n",
+  "explanation": "Сообщение указывает место нарушения.",
+  "difficulty": "easy",
+  "purpose": "Описать правило и проверить ложное срабатывание."
+}

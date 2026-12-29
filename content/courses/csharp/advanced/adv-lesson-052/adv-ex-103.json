@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-103",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Перенос полей",
+  "statement": "Допиши `Map`, чтобы перенести все поля DTO.",
+  "starterCode": "int value = 5;\nvar result = Map(new SensorDto(\"N-1\", value, \"C\"));\nConsole.WriteLine($\"{result.Code} {result.Value} {result.Unit}\");\n\nstatic Sensor Map(SensorDto dto) => new(dto.Code, 0, dto.Unit);\n\nrecord SensorDto(string Code, int Value, string Unit);\nrecord Sensor(string Code, int Value, string Unit);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "N-1 5 C\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int value = 5;",
+          "to": "int value = 9;"
+        }
+      ],
+      "expectedStdout": "N-1 9 C\n"
+    }
+  ],
+  "hints": [
+    "Какие поля есть у получателя?",
+    "Code, Value, Unit.",
+    "new(dto.Code, dto.Value, dto.Unit)"
+  ],
+  "solution": "int value = 5;\nvar result = Map(new SensorDto(\"N-1\", value, \"C\"));\nConsole.WriteLine($\"{result.Code} {result.Value} {result.Unit}\");\n\nstatic Sensor Map(SensorDto dto) => new(dto.Code, dto.Value, dto.Unit);\n\nrecord SensorDto(string Code, int Value, string Unit);\nrecord Sensor(string Code, int Value, string Unit);\n",
+  "explanation": "Присваиваются все поля, как сделал бы генератор.",
+  "difficulty": "easy",
+  "purpose": "Объяснить, что порождает генератор и когда он выдаёт диагностику."
+}

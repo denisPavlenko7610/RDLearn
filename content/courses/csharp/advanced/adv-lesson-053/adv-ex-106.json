@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-106",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Не срабатывать на комментарии",
+  "statement": "Правило не должно считать текст после `//`.",
+  "starterCode": "string second = \"Thread.Sleep(5);\";\nstring[] lines = { \"// Sleep( запрещён\", second };\nint found = 0;\nforeach (var line in lines)\n    if (line.Contains(\"Sleep(\"))\n        found++;\nConsole.WriteLine(found);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string second = \"Thread.Sleep(5);\";",
+          "to": "string second = \"int b;\";"
+        }
+      ],
+      "expectedStdout": "0\n"
+    }
+  ],
+  "hints": [
+    "Что отрезать перед поиском?",
+    "Комментарий.",
+    "line.Split(\"//\")[0]"
+  ],
+  "solution": "string second = \"Thread.Sleep(5);\";\nstring[] lines = { \"// Sleep( запрещён\", second };\nint found = 0;\nforeach (var line in lines)\n    if (line.Split(\"//\")[0].Contains(\"Sleep(\"))\n        found++;\nConsole.WriteLine(found);\n",
+  "explanation": "Правило не срабатывает на пояснении.",
+  "difficulty": "medium",
+  "purpose": "Описать правило и проверить ложное срабатывание."
+}

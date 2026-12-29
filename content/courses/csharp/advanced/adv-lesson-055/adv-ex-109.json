@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-109",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Домен без вывода",
+  "statement": "Пусть `Total` возвращает число, а выводит его внешний код.",
+  "starterCode": "int[] data = { 2, 3 };\nRules.Total(data);\n\nstatic class Rules\n{\n    public static int Total(int[] values)\n    {\n        int sum = 0;\n        foreach (int value in values)\n            sum += value;\n        Console.WriteLine(sum);\n        return sum;\n    }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "итого 5\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int[] data = { 2, 3 };",
+          "to": "int[] data = { 10, 1 };"
+        }
+      ],
+      "expectedStdout": "итого 11\n"
+    }
+  ],
+  "hints": [
+    "Что должен делать расчёт?",
+    "Возвращать значение, не печатать.",
+    "return sum; вывод — снаружи."
+  ],
+  "solution": "int[] data = { 2, 3 };\nint total = Rules.Total(data);\nConsole.WriteLine($\"итого {total}\");\n\nstatic class Rules\n{\n    public static int Total(int[] values)\n    {\n        int sum = 0;\n        foreach (int value in values)\n            sum += value;\n        return sum;\n    }\n}\n",
+  "explanation": "Расчёт можно вызвать и проверить без консоли.",
+  "difficulty": "easy",
+  "purpose": "Отделить расчёт от источника данных."
+}

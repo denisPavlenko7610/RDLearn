@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-107",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Реестр команд",
+  "statement": "Найди обработчик по имени в словаре или выведи «нет команды».",
+  "starterCode": "using System.Collections.Generic;\n\nstring name = \"ping\";\nvar handlers = new Dictionary<string, Func<string>> { [\"ping\"] = () => \"pong\" };\nConsole.WriteLine(handlers[name]);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "pong\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string name = \"ping\";",
+          "to": "string name = \"stop\";"
+        }
+      ],
+      "expectedStdout": "нет команды\n"
+    }
+  ],
+  "hints": [
+    "Чем заменить поиск типа по строке?",
+    "Словарём делегатов.",
+    "handlers.TryGetValue(name, out var handler)"
+  ],
+  "solution": "using System.Collections.Generic;\n\nstring name = \"ping\";\nvar handlers = new Dictionary<string, Func<string>> { [\"ping\"] = () => \"pong\" };\nConsole.WriteLine(handlers.TryGetValue(name, out var handler) ? handler() : \"нет команды\");\n",
+  "explanation": "Все обработчики названы явно.",
+  "difficulty": "medium",
+  "purpose": "Заменить поиск по имени явным реестром."
+}

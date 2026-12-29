@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-101",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Составить предикат",
+  "statement": "Допиши вычисление узла `Or` и выведи результат для `x`.",
+  "starterCode": "int x = 3;\nvar rule = new Or(new Less(5), new Greater(10));\nConsole.WriteLine(Eval(rule, x));\n\nstatic bool Eval(Node node, int value) => node switch\n{\n    Greater g => value > g.Limit,\n    Less l => value < l.Limit,\n    Or o => Eval(o.Left, value) && Eval(o.Right, value),\n    _ => false\n};\n\nabstract record Node;\nrecord Greater(int Limit) : Node;\nrecord Less(int Limit) : Node;\nrecord Or(Node Left, Node Right) : Node;\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "True\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int x = 3;",
+          "to": "int x = 8;"
+        }
+      ],
+      "expectedStdout": "False\n"
+    }
+  ],
+  "hints": [
+    "Что значит «или»?",
+    "Достаточно одной ветки.",
+    "Eval(o.Left, value) || Eval(o.Right, value)"
+  ],
+  "solution": "int x = 3;\nvar rule = new Or(new Less(5), new Greater(10));\nConsole.WriteLine(Eval(rule, x));\n\nstatic bool Eval(Node node, int value) => node switch\n{\n    Greater g => value > g.Limit,\n    Less l => value < l.Limit,\n    Or o => Eval(o.Left, value) || Eval(o.Right, value),\n    _ => false\n};\n\nabstract record Node;\nrecord Greater(int Limit) : Node;\nrecord Less(int Limit) : Node;\nrecord Or(Node Left, Node Right) : Node;\n",
+  "explanation": "Обход рекурсивно вычисляет обе ветки.",
+  "difficulty": "medium",
+  "purpose": "Построить предикат из узлов и вычислить его."
+}
