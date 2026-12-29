@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "id": "net-ex-914",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Чья это полка говорит",
+  "purpose": "Лишние источники из списка убирают, нужные проверяют запросом.",
+  "request": {
+    "programId": "whose-shelf",
+    "speaker": "delta",
+    "mood": "worried",
+    "text": "Склад пускает всех, кто умеет говорить слово «чай». Соседская полка умеет. Счёт растёт, чая у нас нет!",
+    "after": {
+      "mood": "happy",
+      "text": "Склад слушает только нашу полку. Соседская перешла на какао."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Кот научился говорить «чай». Добавляем его в список?"
+    }
+  },
+  "statement": "В `store.conf` строка `allow=*`. Поставь вместо звёздочки источник нашей страницы, он записан в `our-page.txt`: из адреса возьми только схему и узел. Потом спроси склад `https://store.example/tea` от имени этого источника.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/store.conf": "name=store\nallow=*\n",
+      "/home/trainee/station/our-page.txt": "https://kitchen.example/shelf?tab=tea\n"
+    },
+    "hosts": [
+      {
+        "name": "store.example",
+        "address": "203.0.113.34",
+        "services": [
+          {
+            "port": 443,
+            "certificate": "valid",
+            "pages": [
+              {
+                "path": "/tea",
+                "headers": {
+                  "origin": "https://kitchen.example"
+                },
+                "status": 200,
+                "body": "чай есть",
+                "responseHeaders": {
+                  "Access-Control-Allow-Origin": "https://kitchen.example"
+                }
+              },
+              {
+                "path": "/tea",
+                "status": 200,
+                "body": "чай есть"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Склад слушает только нашу страницу",
+      "contents": {
+        "/home/trainee/station/store.conf": "name=store\nallow=https://kitchen.example"
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Разрешение проверено",
+      "printed": "Access-Control-Allow-Origin: https://kitchen.example"
+    }
+  ],
+  "hints": [
+    "Источник это `https://kitchen.example`, без пути `/shelf`.",
+    "`curl -i -H \"Origin: https://kitchen.example\" https://store.example/tea`."
+  ],
+  "solution": "cat our-page.txt\nnano store.conf --text \"name=store\\nallow=https://kitchen.example\\n\"\ncurl -i -H \"Origin: https://kitchen.example\" https://store.example/tea",
+  "explanation": "Путь в источник не входит: разрешают весь сайт, а не одну страницу.",
+  "difficulty": "hard"
+}

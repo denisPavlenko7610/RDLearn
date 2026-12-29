@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "id": "net-ex-903",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Вчерашний Рен",
+  "purpose": "Найти свой забытый процесс среди чужих и нужных.",
+  "request": {
+    "programId": "yesterday-ren",
+    "speaker": "ren",
+    "mood": "worried",
+    "text": "На порту 3000 сидит вчерашний я. Точнее, моя программа. Кофе допила, уходить не хочет. А рядом музыка Кая, её не трогай!",
+    "after": {
+      "mood": "happy",
+      "text": "Вчерашний я ушёл спать. Сегодняшний запустился. Музыка играет."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Завтрашний я уже занял очередь. Начинаю подозревать, что нас много."
+    }
+  },
+  "statement": "Останови программу на порту 3000 и запусти службу `ren-radar`. Программу `kai-music` не трогай.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "sudo": true,
+    "processes": [
+      {
+        "pid": 801,
+        "name": "kai-music",
+        "memoryMb": 120,
+        "port": 3300
+      },
+      {
+        "pid": 733,
+        "name": "radar-old",
+        "memoryMb": 95,
+        "port": 3000
+      },
+      {
+        "pid": 734,
+        "name": "radar-notes",
+        "memoryMb": 20
+      }
+    ],
+    "services": [
+      {
+        "name": "ren-radar",
+        "status": "stopped",
+        "port": 3000
+      }
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Старый радар остановлен",
+      "stopped": [
+        733
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Новый радар работает",
+      "services": {
+        "ren-radar": {
+          "status": "running"
+        }
+      }
+    },
+    {
+      "id": "goal-3",
+      "title": "Музыка и заметки не пострадали",
+      "running": [
+        801,
+        734
+      ]
+    }
+  ],
+  "hints": [
+    "`ss` покажет, что на каком порту.",
+    "`kill` с номером, потом `sudo systemctl start ren-radar`."
+  ],
+  "solution": "ss\nkill 733\nsudo systemctl start ren-radar",
+  "explanation": "Останавливать по номеру из `ss` безопаснее, чем угадывать по похожему имени.",
+  "difficulty": "medium"
+}

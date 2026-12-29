@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "id": "net-ex-904",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Пироги из прачечной",
+  "purpose": "После переезда проверяют и имя, и сам новый адрес.",
+  "request": {
+    "programId": "laundry-pies",
+    "speaker": "sam",
+    "mood": "worried",
+    "text": "Мы переехали! А доставка едет в прачечную. Там пекут всё лучше, скоро нас обгонят. Исправь адрес у доставки!",
+    "after": {
+      "mood": "happy",
+      "text": "Доставка снова у нас. Прачечная прислала рецепт. Хороший, между прочим."
+    },
+    "again": {
+      "mood": "proud",
+      "text": "Теперь у нас филиал в прачечной. Пироги свежие, скатерти чистые."
+    }
+  },
+  "statement": "В `delivery.conf` записан старый адрес кафе. Узнай новый адрес `cafe.example` через DNS, исправь строку `cafe=…` и проверь меню запросом прямо по новому адресу: `/menu`.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/delivery.conf": "city=Горизонт\ncafe=203.0.113.12\n"
+    },
+    "hosts": [
+      {
+        "name": "cafe.example",
+        "address": "203.0.113.90",
+        "services": [
+          {
+            "port": 80,
+            "pages": [
+              {
+                "path": "/menu",
+                "status": 200,
+                "body": "пирог с вишней"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "laundry.example",
+        "address": "203.0.113.12",
+        "services": [
+          {
+            "port": 80,
+            "pages": [
+              {
+                "path": "/menu",
+                "status": 200,
+                "body": "пирог с мылом"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "В настройке новый адрес",
+      "contents": {
+        "/home/trainee/station/delivery.conf": "city=Горизонт\ncafe=203.0.113.90"
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Кафе ответило по новому адресу",
+      "printed": "пирог с вишней"
+    }
+  ],
+  "hints": [
+    "`nslookup cafe.example` назовёт адрес.",
+    "`nano delivery.conf`, потом `curl http://203.0.113.90/menu`."
+  ],
+  "solution": "nslookup cafe.example\nnano delivery.conf --text \"city=Горизонт\\ncafe=203.0.113.90\\n\"\ncurl http://203.0.113.90/menu",
+  "explanation": "Запрос по числу показал, что сам сервер на новом месте работает. Надёжнее всё же хранить в настройке имя.",
+  "difficulty": "medium"
+}

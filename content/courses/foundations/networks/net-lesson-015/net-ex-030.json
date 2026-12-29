@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "net-ex-030",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Три жалобы за ночь",
+  "purpose": "Одинаковые слова «не работает» оказываются тремя разными поломками.",
+  "statement": "В `complaints.txt` три адреса. Проверь каждый и запиши в `diagnosis.txt` три строки в том же порядке, по одному слову: `имя`, если нет такого узла, `компьютер`, если он не отвечает, `порт`, если соединение отклонено.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/complaints.txt": "http://lamp.example/\nhttp://tea.example:3000/\nhttp://moon.example/\n"
+    },
+    "hosts": [
+      {
+        "name": "tea.example",
+        "address": "203.0.113.90",
+        "services": [
+          {
+            "port": 80,
+            "pages": [
+              {
+                "path": "/",
+                "status": 200,
+                "body": "чай"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "lamp.example",
+        "address": "203.0.113.97",
+        "down": true
+      }
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Все три причины названы верно",
+      "contents": {
+        "/home/trainee/station/diagnosis.txt": "компьютер\nпорт\nимя"
+      }
+    }
+  ],
+  "hints": [
+    "`curl` сам назовёт причину: `Could not resolve`, `timed out` или `refused`.",
+    "Строки можно записать в редакторе: `nano diagnosis.txt`."
+  ],
+  "solution": "cat complaints.txt\ncurl http://lamp.example/ || echo \"молчит\"\ncurl http://tea.example:3000/ || echo \"отказ\"\ncurl http://moon.example/ || echo \"нет имени\"\nnano diagnosis.txt --text \"компьютер\\nпорт\\nимя\\n\"",
+  "explanation": "Текст ошибки `curl` это готовый диагноз, нужно только прочитать его до конца.",
+  "difficulty": "hard"
+}

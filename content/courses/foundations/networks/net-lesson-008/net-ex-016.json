@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "id": "net-ex-016",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Обновить без дубликата",
+  "purpose": "Правку отправляют на адрес самой записи.",
+  "statement": "У записи `http://journal.example/notes/8` опечатка. Замени её текст на `насос проверен дважды` так, чтобы новой записи не появилось. Потом удали лишнюю запись `/notes/9`.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "hosts": [
+      {
+        "name": "journal.example",
+        "address": "203.0.113.70",
+        "services": [
+          {
+            "port": 80,
+            "pages": [
+              {
+                "method": "PUT",
+                "path": "/notes/8",
+                "status": 200,
+                "body": "заменено"
+              },
+              {
+                "method": "DELETE",
+                "path": "/notes/9",
+                "status": 204,
+                "body": ""
+              },
+              {
+                "method": "POST",
+                "path": "/notes",
+                "status": 201,
+                "body": "создана /notes/10"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Запись заменена",
+      "requests": [
+        {
+          "method": "PUT",
+          "url": "http://journal.example/notes/8",
+          "body": "насос проверен дважды",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Лишняя удалена",
+      "requests": [
+        {
+          "method": "DELETE",
+          "url": "http://journal.example/notes/9",
+          "status": 204
+        }
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Новых записей нет",
+      "requests": [
+        {
+          "method": "POST",
+          "url": "http://journal.example/notes",
+          "times": 0
+        }
+      ]
+    }
+  ],
+  "hints": [
+    "Для замены целиком есть `PUT`, его отправляют на `/notes/8`.",
+    "Удаление: `curl -X DELETE http://journal.example/notes/9`."
+  ],
+  "solution": "curl -X PUT -d \"насос проверен дважды\" http://journal.example/notes/8\ncurl -X DELETE http://journal.example/notes/9",
+  "explanation": "`POST` создал бы ещё одну запись, а `PUT` заменил ту, что есть.",
+  "difficulty": "medium"
+}

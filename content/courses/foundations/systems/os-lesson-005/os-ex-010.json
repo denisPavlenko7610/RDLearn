@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "id": "os-ex-010",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Не слышит просьб",
+  "purpose": "Сила идёт в ход только после отказа, и только к тому, кто отказался.",
+  "statement": "Останови оба процесса `import`. Один из них завис и на просьбу не ответит, только к нему примени `-9`. Процесс `report` не трогай.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "processes": [
+      {
+        "pid": 91,
+        "name": "import",
+        "memoryMb": 200
+      },
+      {
+        "pid": 92,
+        "name": "import",
+        "memoryMb": 210,
+        "stubborn": true
+      },
+      {
+        "pid": 93,
+        "name": "report",
+        "memoryMb": 90
+      }
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Оба импорта остановлены",
+      "stopped": [
+        91,
+        92
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Отчёт работает",
+      "running": [
+        93
+      ]
+    }
+  ],
+  "hints": [
+    "Сначала обычный `kill` каждому по очереди.",
+    "Потом `ps`: кто остался в списке, тому `kill -9`."
+  ],
+  "solution": "kill 91\nkill 92\nps\nkill -9 92",
+  "explanation": "Один ушёл сам и сохранился. Силой убрали только второго.",
+  "difficulty": "medium"
+}

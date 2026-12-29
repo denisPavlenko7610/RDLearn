@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "id": "net-ex-003",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Свой или чужой",
+  "purpose": "По адресу видно, откуда пришёл ответ.",
+  "statement": "На этом компьютере работает программа на порту 5000. Спроси у неё `/whoami` по адресу `localhost`, потом то же самое по `127.0.0.1`.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "processes": [
+      {
+        "pid": 77,
+        "name": "station-app",
+        "memoryMb": 50,
+        "port": 5000
+      }
+    ],
+    "hosts": [
+      {
+        "name": "localhost",
+        "address": "127.0.0.1",
+        "services": [
+          {
+            "port": 5000,
+            "pages": [
+              {
+                "path": "/whoami",
+                "status": 200,
+                "body": "я твой собственный компьютер"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Программа ответила оба раза",
+      "requests": [
+        {
+          "method": "GET",
+          "url": "http://localhost:5000/whoami",
+          "status": 200,
+          "times": 2
+        }
+      ]
+    }
+  ],
+  "hints": [
+    "Порт пишут после двоеточия: `localhost:5000`.",
+    "`curl http://127.0.0.1:5000/whoami`."
+  ],
+  "solution": "curl http://localhost:5000/whoami\ncurl http://127.0.0.1:5000/whoami",
+  "explanation": "Два имени ведут к одной и той же программе на этом компьютере.",
+  "difficulty": "easy"
+}

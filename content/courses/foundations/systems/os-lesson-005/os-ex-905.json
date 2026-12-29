@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "id": "os-ex-905",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Красный рычаг",
+  "purpose": "Перед силой сохраняют то, что ещё можно спасти.",
+  "request": {
+    "programId": "red-lever",
+    "speaker": "vera",
+    "mood": "worried",
+    "text": "Завис вагон-ресторан! Повар в наушниках и не слышит рацию. Суп горячий. Прежде чем дёргать рычаг, убери суп на полку.",
+    "after": {
+      "mood": "happy",
+      "text": "Суп на полке, вагон остановлен. Потолок в этот раз чистый."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Повар купил наушники потише. Рычаг обиделся."
+    }
+  },
+  "statement": "Скопируй `soup.txt` в папку `shelf`, потом попроси процесс `kitchen` остановиться. Не послушает, тогда примени силу.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/soup.txt": "гороховый, 40 порций\n",
+      "/home/trainee/station/shelf": null
+    },
+    "processes": [
+      {
+        "pid": 15,
+        "name": "kitchen",
+        "memoryMb": 300,
+        "stubborn": true
+      },
+      {
+        "pid": 16,
+        "name": "lights",
+        "memoryMb": 20
+      }
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Суп сохранён",
+      "contents": {
+        "/home/trainee/station/shelf/soup.txt": "гороховый, 40 порций"
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Кухня остановлена, свет горит",
+      "stopped": [
+        15
+      ],
+      "running": [
+        16
+      ]
+    }
+  ],
+  "hints": [
+    "`cp soup.txt shelf`.",
+    "`kill` с номером, потом `ps`. Остался в списке, тогда `kill -9`."
+  ],
+  "solution": "cp soup.txt shelf\nkill 15\nps\nkill -9 15",
+  "explanation": "Копию сделали раньше рычага: после SIGKILL спасать было бы нечего.",
+  "difficulty": "medium"
+}

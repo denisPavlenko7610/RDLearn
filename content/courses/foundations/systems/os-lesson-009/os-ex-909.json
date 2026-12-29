@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "os-ex-909",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Мука от мельника",
+  "purpose": "Подмену находят по одной букве в имени.",
+  "request": {
+    "programId": "miller-flour",
+    "speaker": "sam",
+    "mood": "worried",
+    "text": "Мне прислали три мешка: `flour`, `fIour` и `f1our`. Все говорят, что они мука. Дверь у нас уже одна подпёрта, вторую не надо!",
+    "after": {
+      "mood": "happy",
+      "text": "Настоящая мука одна. Булочки мягкие! Рен огорчён, ему нужна была вторая дверь."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Прислали «муку премиум». Внутри записка: «мука»."
+    }
+  },
+  "statement": "В `order.txt` три имени пакетов. Сверь с `trusted.txt` и оставь в `order.txt` только тот, что там есть.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/trusted.txt": "flour\nsugar\n",
+      "/home/trainee/station/order.txt": "fIour\nflour\nf1our\n"
+    }
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "В заказе только настоящая мука",
+      "contents": {
+        "/home/trainee/station/order.txt": "flour"
+      }
+    }
+  ],
+  "hints": [
+    "`cat trusted.txt` назовёт верное имя.",
+    "`grep flour order.txt` найдёт только точное написание. Результат можно сохранить в новый файл и переименовать."
+  ],
+  "solution": "cat trusted.txt\ngrep flour order.txt > clean.txt\nmv clean.txt order.txt",
+  "explanation": "`fIour` с большой «I» и `f1our` с единицей на глаз почти не отличить. Поэтому имя копируют из документации.",
+  "difficulty": "medium"
+}

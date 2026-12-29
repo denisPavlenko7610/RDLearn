@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "id": "net-ex-012",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Уточнить запрос",
+  "purpose": "Несколько уточнений складывают в один адрес.",
+  "statement": "Найди в каталоге `books.example` на порту `8080` книги: путь `/search`, уточнения `author=Vera` и `year=2026`, в этом порядке. Ответ сохрани в `found.txt`.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "hosts": [
+      {
+        "name": "books.example",
+        "address": "203.0.113.52",
+        "services": [
+          {
+            "port": 8080,
+            "pages": [
+              {
+                "path": "/search?author=Vera&year=2026",
+                "status": 200,
+                "body": "Расписание ветра"
+              },
+              {
+                "path": "/search?author=Vera",
+                "status": 200,
+                "body": "Расписание ветра\nСтарые рельсы"
+              },
+              {
+                "path": "/search",
+                "status": 200,
+                "body": "слишком много книг"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Найдена ровно одна книга",
+      "contents": {
+        "/home/trainee/station/found.txt": "Расписание ветра"
+      }
+    }
+  ],
+  "hints": [
+    "Уточнения начинаются с `?`, между ними `&`, весь адрес в кавычках.",
+    "`curl \"http://books.example:8080/search?author=Vera&year=2026\" > found.txt`."
+  ],
+  "solution": "curl \"http://books.example:8080/search?author=Vera&year=2026\" > found.txt",
+  "explanation": "Без кавычек терминал разрезал бы строку на знаке `&`.",
+  "difficulty": "medium"
+}

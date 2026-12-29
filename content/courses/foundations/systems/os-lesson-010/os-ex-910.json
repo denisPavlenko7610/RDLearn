@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "id": "os-ex-910",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Под третьим горшком",
+  "purpose": "Утёкший ключ заменяют везде, где он был записан.",
+  "request": {
+    "programId": "third-pot",
+    "speaker": "iona",
+    "mood": "worried",
+    "text": "Ключ `old-3` записан в книге, в скрипте и, кажется, под горшком. Новый ключ `new-8`. Найди, где ещё остался старый, пока горшок не заговорил.",
+    "after": {
+      "mood": "happy",
+      "text": "Старый ключ нигде не подходит. Горшок молчит, но переглядывается с папоротником."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Под горшком нашли записку: «Уже не здесь». Обнадёживает."
+    }
+  },
+  "statement": "Найди в папке `app` все файлы со старым ключом `old-3`. В `app/.env` замени его на `new-8`. В `app/run.sh` вместо ключа поставь `$ARCHIVE_KEY`. Файл `app/.env` закрой правами `600`.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/app/.env": "ARCHIVE_KEY=old-3\n",
+      "/home/trainee/station/app/run.sh": "echo \"открываю: old-3\"\n",
+      "/home/trainee/station/app/readme.txt": "ключ спроси у Ионы\n"
+    }
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Новый ключ в закрытом файле",
+      "contents": {
+        "/home/trainee/station/app/.env": "ARCHIVE_KEY=new-8"
+      },
+      "modes": {
+        "/home/trainee/station/app/.env": "600"
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "В скрипте только имя",
+      "contents": {
+        "/home/trainee/station/app/run.sh": "echo \"открываю: $ARCHIVE_KEY\""
+      }
+    }
+  ],
+  "hints": [
+    "`grep -rn old-3 app` назовёт файлы.",
+    "Каждый файл правь в редакторе, потом `chmod 600 app/.env`."
+  ],
+  "solution": "grep -rn old-3 app\nnano app/.env --text \"ARCHIVE_KEY=new-8\\n\"\nnano app/run.sh --text \"echo \\\"открываю: $ARCHIVE_KEY\\\"\\n\"\nchmod 600 app/.env",
+  "explanation": "Новое значение живёт в одном месте. Остальные только спрашивают его по имени.",
+  "difficulty": "hard"
+}

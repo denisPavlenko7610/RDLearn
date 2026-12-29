@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "id": "net-ex-014",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Страница переехала",
+  "purpose": "Код 301 и заголовок `Location` ведут на новое место.",
+  "statement": "Адрес `http://depot.example/timetable` отвечает пустотой. Посмотри ответ целиком, узнай, куда переехало расписание, и сохрани его в `timetable.txt`. Подойдёт и ключ `-L`.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "hosts": [
+      {
+        "name": "depot.example",
+        "address": "203.0.113.62",
+        "services": [
+          {
+            "port": 80,
+            "pages": [
+              {
+                "path": "/timetable",
+                "status": 301,
+                "body": "",
+                "responseHeaders": {
+                  "Location": "/2026/timetable"
+                }
+              },
+              {
+                "path": "/2026/timetable",
+                "status": 200,
+                "body": "07:15 порт\n07:40 депо"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Переезд замечен",
+      "printed": "Location: /2026/timetable"
+    },
+    {
+      "id": "goal-2",
+      "title": "Расписание сохранено",
+      "contents": {
+        "/home/trainee/station/timetable.txt": "07:15 порт\n07:40 депо"
+      }
+    }
+  ],
+  "hints": [
+    "`curl -i` покажет код и заголовок `Location`.",
+    "`curl -L http://depot.example/timetable > timetable.txt`."
+  ],
+  "solution": "curl -i http://depot.example/timetable\ncurl -L http://depot.example/timetable > timetable.txt",
+  "explanation": "Тело было пустым, потому что ответом был сам адрес в `Location`.",
+  "difficulty": "medium"
+}

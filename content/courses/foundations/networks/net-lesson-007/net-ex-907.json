@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "id": "net-ex-907",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Ответить до пятницы",
+  "purpose": "Важное бывает не в теле, а в заголовке.",
+  "request": {
+    "programId": "before-friday",
+    "speaker": "kai",
+    "mood": "worried",
+    "text": "Мне пишут со студии, а я читаю только песню! Вдруг на конверте опять срок? Проверь все три письма.",
+    "after": {
+      "mood": "happy",
+      "text": "Срок у второго письма, до завтра. Успеваю! Почти без нот."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Студия прислала конверт без песни. Самое честное письмо."
+    }
+  },
+  "statement": "У узла `label.example` три письма: `/mail/1`, `/mail/2`, `/mail/3`. У одного в заголовках есть `X-Answer-Before`. Найди его и запиши номер письма в `urgent.txt`.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "hosts": [
+      {
+        "name": "label.example",
+        "address": "203.0.113.63",
+        "services": [
+          {
+            "port": 80,
+            "pages": [
+              {
+                "path": "/mail/1",
+                "status": 200,
+                "body": "песня",
+                "responseHeaders": {
+                  "Content-Type": "text/plain"
+                }
+              },
+              {
+                "path": "/mail/2",
+                "status": 200,
+                "body": "песня",
+                "responseHeaders": {
+                  "Content-Type": "text/plain",
+                  "X-Answer-Before": "завтра"
+                }
+              },
+              {
+                "path": "/mail/3",
+                "status": 200,
+                "body": "песня",
+                "responseHeaders": {
+                  "Content-Type": "text/plain",
+                  "X-Paper": "blue"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Срок найден в заголовке",
+      "printed": "X-Answer-Before: завтра"
+    },
+    {
+      "id": "goal-2",
+      "title": "Номер письма записан",
+      "contents": {
+        "/home/trainee/station/urgent.txt": "2"
+      }
+    }
+  ],
+  "hints": [
+    "Одни заголовки без тела даёт `curl -I`.",
+    "Можно искать сразу: `curl -I http://label.example/mail/2 | grep X-Answer`."
+  ],
+  "solution": "curl -I http://label.example/mail/1\ncurl -I http://label.example/mail/2\ncurl -I http://label.example/mail/3\necho \"2\" > urgent.txt",
+  "explanation": "`-I` не загружает тело, поэтому проверять много писем так быстрее.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "os-ex-006",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Считает или ждёт",
+  "purpose": "Прежде чем ускорять, выясняют, занято ли ядро.",
+  "statement": "В `load.log` строки вида `имя процессор%`. Те, у кого процессор почти свободен (меньше 10%, одна цифра перед `%`), на самом деле ждут. Собери их в `waiting.txt`.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/load.log": "video 98%\nweb 3%\nmail 1%\nphysics 87%\nbackup 6%\n"
+    }
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Ожидающие выписаны",
+      "contents": {
+        "/home/trainee/station/waiting.txt": "web 3%\nmail 1%\nbackup 6%"
+      }
+    }
+  ],
+  "hints": [
+    "Две цифры перед `%` значат, что ядро занято: такие строки не нужны.",
+    "Выпиши три строки в редакторе: `nano waiting.txt`."
+  ],
+  "solution": "cat load.log\nnano waiting.txt --text \"web 3%\\nmail 1%\\nbackup 6%\\n\"",
+  "explanation": "`web`, `mail` и `backup` почти не занимают ядро: они ждут сеть и диск. Новые ядра им не помогут.",
+  "difficulty": "medium"
+}

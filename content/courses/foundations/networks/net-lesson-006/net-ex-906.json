@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "id": "net-ex-906",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Зал, шкаф, папка",
+  "purpose": "Перевести слова человека в части адреса.",
+  "request": {
+    "programId": "hall-shelf-folder",
+    "speaker": "iona",
+    "mood": "thinking",
+    "text": "Гость просит: «Главный архив, зал карт, карта 12, крупный масштаб». Он снова идёт в буфет. Догони его ответом!",
+    "after": {
+      "mood": "happy",
+      "text": "Карта у гостя. Гость у буфета. Каждый там, где хотел."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Гость спрашивает карту буфета. Её просят чаще всех."
+    }
+  },
+  "statement": "Узел `archive.example`, схема `http`. Предмет: `/maps/12`, уточнение: `scale=large`. Сохрани ответ в `map.txt`. Проверь ещё, что без уточнения приходит другая карта.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "hosts": [
+      {
+        "name": "archive.example",
+        "address": "203.0.113.40",
+        "services": [
+          {
+            "port": 80,
+            "pages": [
+              {
+                "path": "/maps/12",
+                "status": 200,
+                "body": "карта 12, мелко"
+              },
+              {
+                "path": "/maps/12?scale=large",
+                "status": 200,
+                "body": "карта 12, крупно"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Обычная карта посмотрена",
+      "requests": [
+        {
+          "method": "GET",
+          "url": "http://archive.example/maps/12",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Крупная карта сохранена",
+      "contents": {
+        "/home/trainee/station/map.txt": "карта 12, крупно"
+      }
+    }
+  ],
+  "hints": [
+    "Сначала `curl http://archive.example/maps/12`.",
+    "Потом то же с `?scale=large` в кавычках и стрелкой в файл."
+  ],
+  "solution": "curl http://archive.example/maps/12\ncurl \"http://archive.example/maps/12?scale=large\" > map.txt",
+  "explanation": "Путь остался прежним, уточнение поменяло только вид карты.",
+  "difficulty": "medium"
+}

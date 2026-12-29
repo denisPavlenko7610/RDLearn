@@ -132,6 +132,13 @@ export const modulePlaces: Readonly<Record<string, PlaceId>> = {
     'cli-files': 'terminal',
     'cli-text': 'printing',
     'cli-programs': 'factory',
+    // network-basics
+    'net-links': 'postOffice',
+    'net-http': 'switchboard',
+    'net-safety': 'securityPost',
+    // os-basics
+    'os-work': 'powerPlant',
+    'os-care': 'controlDesk',
     // git
     'git-history': 'library',
     'git-branches': 'sortingYard',

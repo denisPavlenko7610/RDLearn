@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "net-ex-008",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Имя или сеть",
+  "purpose": "Две похожие жалобы «не открывается» имеют разные причины.",
+  "statement": "Не открываются два сайта: `garden.example` и `gardn.example`. Проверь оба через `ping`. В `reason.txt` запиши две строки: у какого из них беда с именем, а у какого не отвечает компьютер. Формат: `имя: gardn.example` и `связь: garden.example`, если окажется именно так.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "hosts": [
+      {
+        "name": "garden.example",
+        "address": "203.0.113.70",
+        "down": true
+      }
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Причины записаны верно",
+      "contents": {
+        "/home/trainee/station/reason.txt": "имя: gardn.example\nсвязь: garden.example"
+      }
+    }
+  ],
+  "hints": [
+    "`ping` скажет `Could not resolve host`, если нет имени, и `Request timed out`, если нет ответа.",
+    "Первую строку пиши одной стрелкой, вторую двумя."
+  ],
+  "solution": "ping garden.example || echo \"молчит\"\nping gardn.example || echo \"нет имени\"\necho \"имя: gardn.example\" > reason.txt\necho \"связь: garden.example\" >> reason.txt",
+  "explanation": "Для одного сайта чинят имя, для другого компьютер. Тексты ошибок назвали причину сразу.",
+  "difficulty": "medium"
+}

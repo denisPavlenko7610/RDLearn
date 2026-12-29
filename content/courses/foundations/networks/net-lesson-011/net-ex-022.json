@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "id": "net-ex-022",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Поддельный узел",
+  "purpose": "Из двух похожих сайтов настоящий узнают по сертификату.",
+  "statement": "Два узла называют себя сервером обновлений: `updates.example` и `updates-mirror.example`. Скачай файл `/patch` с того, чей сертификат настоящий, в `patch.txt`. С другого ничего не скачивай.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "hosts": [
+      {
+        "name": "updates.example",
+        "address": "203.0.113.23",
+        "services": [
+          {
+            "port": 443,
+            "certificate": "valid",
+            "pages": [
+              {
+                "path": "/patch",
+                "status": 200,
+                "body": "заплатка 7"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "updates-mirror.example",
+        "address": "203.0.113.24",
+        "services": [
+          {
+            "port": 443,
+            "certificate": "wrong-host",
+            "pages": [
+              {
+                "path": "/patch",
+                "status": 200,
+                "body": "сюрприз"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Скачана настоящая заплатка",
+      "contents": {
+        "/home/trainee/station/patch.txt": "заплатка 7"
+      }
+    }
+  ],
+  "hints": [
+    "Проверь оба через `https`.",
+    "`curl https://updates.example/patch > patch.txt`."
+  ],
+  "solution": "curl https://updates-mirror.example/patch || echo \"подделка\"\ncurl https://updates.example/patch > patch.txt",
+  "explanation": "Подделка не смогла предъявить сертификат на своё имя.",
+  "difficulty": "medium"
+}

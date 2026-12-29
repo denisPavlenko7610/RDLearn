@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "id": "net-ex-901",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Перекличка районов",
+  "purpose": "Опросить несколько серверов подряд: простая проверка, все ли на связи.",
+  "request": {
+    "programId": "roll-call",
+    "speaker": "zoya",
+    "mood": "thinking",
+    "text": "Перекличка! Три района, три ответа. Если кто-то ответит песней, запиши и песню. Прошлый раз южный район спел дважды.",
+    "after": {
+      "mood": "happy",
+      "text": "Все на связи. Южный район просит автограф. У тебя, не у меня."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Северный район выучил вторую партию. Перекличка становится концертом."
+    }
+  },
+  "statement": "Спроси `/roll` у трёх узлов: `north.example`, `east.example` и `south.example`. Собери ответы в `roll.txt` в этом порядке.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "hosts": [
+      {
+        "name": "north.example",
+        "address": "203.0.113.41",
+        "services": [
+          {
+            "port": 80,
+            "pages": [
+              {
+                "path": "/roll",
+                "status": 200,
+                "body": "север на месте"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "east.example",
+        "address": "203.0.113.42",
+        "services": [
+          {
+            "port": 80,
+            "pages": [
+              {
+                "path": "/roll",
+                "status": 200,
+                "body": "восток на месте"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "south.example",
+        "address": "203.0.113.43",
+        "services": [
+          {
+            "port": 80,
+            "pages": [
+              {
+                "path": "/roll",
+                "status": 200,
+                "body": "юг: ля-ля-ля"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Все три ответа собраны по порядку",
+      "contents": {
+        "/home/trainee/station/roll.txt": "север на месте\nвосток на месте\nюг: ля-ля-ля"
+      }
+    }
+  ],
+  "hints": [
+    "Первый ответ пишет `>`, остальные дописывает `>>`.",
+    "`curl http://north.example/roll > roll.txt`."
+  ],
+  "solution": "curl http://north.example/roll > roll.txt\ncurl http://east.example/roll >> roll.txt\ncurl http://south.example/roll >> roll.txt",
+  "explanation": "Один клиент по очереди опросил три сервера.",
+  "difficulty": "easy"
+}

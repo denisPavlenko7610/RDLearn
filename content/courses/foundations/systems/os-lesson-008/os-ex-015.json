@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "os-ex-015",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Разбор ночного падения",
+  "purpose": "По журналу службы видно, что было прямо перед падением.",
+  "statement": "Служба `radar` упала ночью. Прочитай её журнал и запиши в `cause.txt` имя узла, который остановился первым: одно слово.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "services": [
+      {
+        "name": "radar",
+        "status": "failed",
+        "log": "03:01 INFO started\n03:10 WARN pump stopped\n03:12 ERROR overheated\n03:13 ERROR signal lost\n"
+      }
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Причина записана",
+      "contents": {
+        "/home/trainee/station/cause.txt": "pump"
+      }
+    }
+  ],
+  "hints": [
+    "`journalctl -u radar` покажет все строки.",
+    "Смотри предупреждения раньше первой ошибки."
+  ],
+  "solution": "journalctl -u radar\necho \"pump\" > cause.txt",
+  "explanation": "Ошибок было несколько, но началось всё с насоса охлаждения.",
+  "difficulty": "easy"
+}

@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "id": "os-ex-014",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Новая настройка не действует",
+  "purpose": "Служба узнаёт о новой настройке только после перезапуска.",
+  "statement": "В `/srv/web/web.conf` поменяй `theme=light` на `theme=dark` и перезапусти службу `web`. Она должна остаться включённой в автозапуск.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/srv/web/web.conf": "theme=light\n"
+    },
+    "sudo": true,
+    "access": {
+      "/srv/web/web.conf": {
+        "owner": "trainee",
+        "mode": "644"
+      }
+    },
+    "services": [
+      {
+        "name": "web",
+        "status": "running",
+        "enabled": true
+      }
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Настройка поменялась",
+      "contents": {
+        "/srv/web/web.conf": "theme=dark"
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Служба перезапущена и работает",
+      "services": {
+        "web": {
+          "status": "running",
+          "enabled": true
+        }
+      },
+      "stopped": [
+        301
+      ]
+    }
+  ],
+  "hints": [
+    "Файл принадлежит тебе, хватит `nano /srv/web/web.conf`.",
+    "`sudo systemctl restart web`."
+  ],
+  "solution": "nano /srv/web/web.conf --text \"theme=dark\\n\"\nsudo systemctl restart web",
+  "explanation": "`restart` это `stop` и `start` подряд: служба прочитала файл заново.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "id": "net-ex-005",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Кто занял порт",
+  "purpose": "Сначала узнать, кто на порту, потом останавливать.",
+  "statement": "Порт 8080 занят забытой программой. Найди её номер процесса и останови её. База данных должна продолжать работать.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "processes": [
+      {
+        "pid": 341,
+        "name": "database",
+        "memoryMb": 300,
+        "port": 5432
+      },
+      {
+        "pid": 512,
+        "name": "yesterday-site",
+        "memoryMb": 90,
+        "port": 8080
+      }
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Забытая программа остановлена",
+      "stopped": [
+        512
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "База работает",
+      "running": [
+        341
+      ]
+    }
+  ],
+  "hints": [
+    "Список портов показывает `ss`.",
+    "Номер в колонке PID передай команде `kill`."
+  ],
+  "solution": "ss\nkill 512",
+  "explanation": "`ss` связал порт с процессом, поэтому остановлена именно та программа.",
+  "difficulty": "easy"
+}

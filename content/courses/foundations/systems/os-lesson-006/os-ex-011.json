@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "os-ex-011",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Закрыть сейф",
+  "purpose": "Файл с секретом читает только владелец.",
+  "statement": "Файл `safe.txt` могут читать все. Оставь чтение и запись только владельцу. Файл `board.txt` должен остаться доступным для чтения всем.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/safe.txt": "код 7781\n",
+      "/home/trainee/station/board.txt": "чай в 17:00\n"
+    }
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Сейф закрыт",
+      "modes": {
+        "/home/trainee/station/safe.txt": "600"
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Доска открыта",
+      "modes": {
+        "/home/trainee/station/board.txt": "644"
+      }
+    }
+  ],
+  "hints": [
+    "Права показывает `ls -l`.",
+    "`chmod 600 safe.txt`."
+  ],
+  "solution": "ls -l\nchmod 600 safe.txt",
+  "explanation": "6 это 4 + 2: читать и писать. Два нуля это «остальным ничего».",
+  "difficulty": "easy"
+}

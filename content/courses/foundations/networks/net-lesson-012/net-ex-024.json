@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "id": "net-ex-024",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Найти причину отказа",
+  "purpose": "401 и 403 лечат по-разному.",
+  "statement": "Программа не может прочитать `https://map.example/plans`. Проверь запрос с токеном из `config.txt`. Если сервер скажет, что токен старый, войди: `POST /login` с телом `name=guest`, и повтори с новым токеном. Полученные планы сохрани в `plans.txt`.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/config.txt": "token=m-1\n"
+    },
+    "hosts": [
+      {
+        "name": "map.example",
+        "address": "203.0.113.42",
+        "services": [
+          {
+            "port": 443,
+            "certificate": "valid",
+            "pages": [
+              {
+                "path": "/plans",
+                "headers": {
+                  "authorization": "Bearer m-2"
+                },
+                "status": 200,
+                "body": "план палубы 3"
+              },
+              {
+                "path": "/plans",
+                "status": 401,
+                "body": "токен просрочен, войди снова: /login"
+              },
+              {
+                "method": "POST",
+                "path": "/login",
+                "sent": "name=guest",
+                "status": 200,
+                "body": "новый токен: m-2"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Вход выполнен",
+      "requests": [
+        {
+          "method": "POST",
+          "url": "https://map.example/login",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Планы сохранены",
+      "contents": {
+        "/home/trainee/station/plans.txt": "план палубы 3"
+      }
+    }
+  ],
+  "hints": [
+    "Сначала `cat config.txt` и запрос с ключом `-i`.",
+    "`curl -X POST -d \"name=guest\" https://map.example/login`."
+  ],
+  "solution": "cat config.txt\ncurl -i -H \"Authorization: Bearer m-1\" https://map.example/plans\ncurl -X POST -d \"name=guest\" https://map.example/login\ncurl -H \"Authorization: Bearer m-2\" https://map.example/plans > plans.txt",
+  "explanation": "401 подсказал, что дело в пропуске, а не в правах. С новым всё открылось.",
+  "difficulty": "medium"
+}

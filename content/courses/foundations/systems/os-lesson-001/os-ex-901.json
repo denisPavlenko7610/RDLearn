@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "os-ex-901",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Выключить суп",
+  "purpose": "Похожие имена не мешают, если смотреть на номер.",
+  "request": {
+    "programId": "turn-off-soup",
+    "speaker": "ren",
+    "mood": "worried",
+    "text": "На плите `soup`, `soup-old` и `soup-secret`. Сэм просил выключить старый. Перепутаю, и останусь без ужина. Опять.",
+    "after": {
+      "mood": "happy",
+      "text": "Старый суп выключен, ужин спасён. Секретный пахнет корицей."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Сэм выпустил суп 2.0. Номер у него новый, пахнет так же."
+    }
+  },
+  "statement": "Останови процесс `soup-old`. Остальные должны работать.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "processes": [
+      {
+        "pid": 61,
+        "name": "soup",
+        "memoryMb": 40
+      },
+      {
+        "pid": 62,
+        "name": "soup-secret",
+        "memoryMb": 44
+      },
+      {
+        "pid": 63,
+        "name": "soup-old",
+        "memoryMb": 41
+      }
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Старый суп выключен",
+      "stopped": [
+        63
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Остальные варятся",
+      "running": [
+        61,
+        62
+      ]
+    }
+  ],
+  "hints": [
+    "`ps` покажет имя и номер каждого.",
+    "В `kill` передают номер, не имя."
+  ],
+  "solution": "ps\nkill 63",
+  "explanation": "Поиск `soup` нашёл бы все три, поэтому важно дочитать имя до конца.",
+  "difficulty": "easy"
+}

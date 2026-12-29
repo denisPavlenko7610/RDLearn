@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "id": "net-ex-023",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Показать пропуск",
+  "purpose": "Без заголовка сервер не узнаёт, с пропуском открывает дверь.",
+  "statement": "В `token.txt` лежит токен. Прочитай его и запроси `https://garden.example/diary` с заголовком `Authorization: Bearer ТОКЕН`.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/token.txt": "g-12\n"
+    },
+    "hosts": [
+      {
+        "name": "garden.example",
+        "address": "203.0.113.41",
+        "services": [
+          {
+            "port": 443,
+            "certificate": "valid",
+            "pages": [
+              {
+                "path": "/diary",
+                "headers": {
+                  "authorization": "Bearer g-12"
+                },
+                "status": 200,
+                "body": "папоротник подрос"
+              },
+              {
+                "path": "/diary",
+                "status": 401,
+                "body": "кто ты?"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Дневник открыт с пропуском",
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://garden.example/diary",
+          "status": 200
+        }
+      ],
+      "printed": "папоротник подрос"
+    }
+  ],
+  "hints": [
+    "Токен покажет `cat token.txt`.",
+    "`curl -H \"Authorization: Bearer g-12\" https://garden.example/diary`."
+  ],
+  "solution": "cat token.txt\ncurl -H \"Authorization: Bearer g-12\" https://garden.example/diary",
+  "explanation": "Слово `Bearer` значит «предъявитель»: кто показал токен, тот и вошёл.",
+  "difficulty": "easy"
+}

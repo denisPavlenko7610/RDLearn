@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "net-ex-010",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Каналы станции",
+  "purpose": "Способ доставки выбирают по тому, что хуже: потеря или задержка.",
+  "statement": "Для каждого канала в `channels.conf` вместо `?` напиши `tcp` или `udp`: `voice` это живой голос диспетчера, `backup` ночная копия архива, `radar` положение поездов тридцать раз в секунду, `orders` приказы на отправление.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/channels.conf": "voice=?\nbackup=?\nradar=?\norders=?\n"
+    }
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Каждому каналу подходит его доставка",
+      "contents": {
+        "/home/trainee/station/channels.conf": "voice=udp\nbackup=tcp\nradar=udp\norders=tcp"
+      }
+    }
+  ],
+  "hints": [
+    "Голосу и частым положениям нужна скорость: опоздавшее уже не пригодится.",
+    "Копия и приказы должны дойти целиком."
+  ],
+  "solution": "nano channels.conf --text \"voice=udp\\nbackup=tcp\\nradar=udp\\norders=tcp\\n\"",
+  "explanation": "`voice` и `radar` быстро устаревают, а `backup` и `orders` терять нельзя.",
+  "difficulty": "medium"
+}

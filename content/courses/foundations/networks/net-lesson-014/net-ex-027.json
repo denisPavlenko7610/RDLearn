@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "net-ex-027",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Кого пускают",
+  "purpose": "Разрешение видно в заголовках ответа, браузер для этого не нужен.",
+  "statement": "В `origins.txt` три сайта. Проверь каждый: запроси `https://api.example/trains` с заголовком `Origin`. Запиши в `allowed.txt` тот, которому сервер вернул `Access-Control-Allow-Origin`.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/origins.txt": "https://map.example\nhttp://board.example\nhttps://board.example\n"
+    },
+    "hosts": [
+      {
+        "name": "api.example",
+        "address": "203.0.113.33",
+        "services": [
+          {
+            "port": 443,
+            "certificate": "valid",
+            "pages": [
+              {
+                "path": "/trains",
+                "headers": {
+                  "origin": "https://board.example"
+                },
+                "status": 200,
+                "body": "[7, 8]",
+                "responseHeaders": {
+                  "Access-Control-Allow-Origin": "https://board.example"
+                }
+              },
+              {
+                "path": "/trains",
+                "status": 200,
+                "body": "[7, 8]"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Разрешение увидели в ответе",
+      "printed": "Access-Control-Allow-Origin: https://board.example"
+    },
+    {
+      "id": "goal-2",
+      "title": "Записан верный источник",
+      "contents": {
+        "/home/trainee/station/allowed.txt": "https://board.example"
+      }
+    }
+  ],
+  "hints": [
+    "`curl -i -H \"Origin: https://map.example\" https://api.example/trains`.",
+    "Ищи в ответе заголовок с именем сайта."
+  ],
+  "solution": "cat origins.txt\ncurl -i -H \"Origin: https://map.example\" https://api.example/trains\ncurl -i -H \"Origin: http://board.example\" https://api.example/trains\ncurl -i -H \"Origin: https://board.example\" https://api.example/trains\necho \"https://board.example\" > allowed.txt",
+  "explanation": "Данные сервер отдал всем троим, а разрешение только одному. Остальных остановит браузер.",
+  "difficulty": "medium"
+}

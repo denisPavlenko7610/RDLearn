@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "id": "os-ex-902",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Стол завален",
+  "purpose": "Освободить и память, и диск: два разных действия.",
+  "request": {
+    "programId": "full-desk",
+    "speaker": "iona",
+    "mood": "worried",
+    "text": "На столе папка, которая растёт сама. На полках прошлогодние черновики. Я уже пишу стоя. На подоконнике.",
+    "after": {
+      "mood": "happy",
+      "text": "Вижу стол! У него, оказывается, есть цвет."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Подоконник просит вернуть его обратно. Привык к компании."
+    }
+  },
+  "statement": "Останови процесс, который занял больше всего памяти. Потом удали папку `drafts-2025`. Папку `drafts-2026` оставь.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/drafts-2025/a.txt": "старое\n",
+      "/home/trainee/station/drafts-2025/b.txt": "старое\n",
+      "/home/trainee/station/drafts-2026/plan.txt": "нужное\n"
+    },
+    "processes": [
+      {
+        "pid": 71,
+        "name": "catalog",
+        "memoryMb": 260
+      },
+      {
+        "pid": 72,
+        "name": "growing-folder",
+        "memoryMb": 5400
+      }
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Память свободна",
+      "stopped": [
+        72
+      ],
+      "running": [
+        71
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Старые черновики удалены",
+      "missing": [
+        "/home/trainee/station/drafts-2025"
+      ],
+      "exists": [
+        "/home/trainee/station/drafts-2026/plan.txt"
+      ]
+    }
+  ],
+  "hints": [
+    "Процесс ищи через `ps`.",
+    "Папку удаляет `rm -r`."
+  ],
+  "solution": "ps\nkill 72\nrm -r drafts-2025",
+  "explanation": "Память вернул `kill`, а диск освободил `rm`. Одно другого не заменяет.",
+  "difficulty": "medium"
+}

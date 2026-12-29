@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "os-ex-018",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Выбрать источник и версию",
+  "purpose": "Версию закрепляют, а источник берут официальный.",
+  "statement": "В `packages.conf` две беды: пакет берётся с чужого зеркала `http://free-tools.example`, а версия `latest`. Поставь источник `https://packages.example` и последнюю версию из `releases.txt` с той же первой цифрой, что сейчас работает: `3`.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/packages.conf": "source=http://free-tools.example\nversion=latest\n",
+      "/home/trainee/station/releases.txt": "3.1.0\n3.4.2\n3.4.7\n4.0.0\n"
+    }
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Источник и версия верные",
+      "contents": {
+        "/home/trainee/station/packages.conf": "source=https://packages.example\nversion=3.4.7"
+      }
+    }
+  ],
+  "hints": [
+    "`cat releases.txt` покажет список.",
+    "Версии с четвёркой пока не подходят: могут быть большие перемены."
+  ],
+  "solution": "cat releases.txt\nnano packages.conf --text \"source=https://packages.example\\nversion=3.4.7\\n\"",
+  "explanation": "Точная версия делает установку одинаковой у всех, а смена первой цифры ждёт отдельной проверки.",
+  "difficulty": "medium"
+}

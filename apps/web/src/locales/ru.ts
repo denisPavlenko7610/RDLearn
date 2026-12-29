@@ -408,7 +408,8 @@ export const ru = {
                 mobile: 'Мобильные приложения',
             },
         },
-        answerHint: 'Подберу старт и примеры под твой опыт. Ответ можно поменять в настройках, а после входа через Google он сохранится в аккаунте.',
+        answerHint:
+            'Подберу старт и примеры под твой опыт. Ответ можно поменять в настройках, а после входа через Google он сохранится в аккаунте.',
         knownOffer: {
             title: 'Что уже знакомо?',
             text: 'Рядом с новым кодом в уроках появится такой же на том, что ты знаешь. Ответ сохранится в аккаунте и подойдёт на любом устройстве.',
@@ -551,7 +552,8 @@ export const ru = {
         },
         city: {
             title: 'Огни «Горизонта»',
-            progress: (lit: number, total: number) => `Горит ${lit} из ${total}. Выбери окно или место, чтобы увидеть его задание.`,
+            progress: (lit: number, total: number) =>
+                `Горит ${lit} из ${total}. Выбери окно или место, чтобы увидеть его задание.`,
             blocks: {
                 bakery: 'Пекарня',
                 gateTower: 'Шлюзовая башня',
@@ -661,12 +663,22 @@ export const ru = {
             terminalLog: 'Команды и ответы',
             terminalStart: 'Так всё выглядит до первой команды. Нажимай стрелку вправо.',
             files: 'Файлы',
+            network: 'Компьютеры сети',
+            processes: 'Процессы',
+            services: 'Службы',
+            memory: 'Память',
+            megabytes: (count: number) => `${count} МБ`,
+            serviceStatus: {running: 'работает', stopped: 'остановлена', failed: 'упала'},
+            startsItself: 'запускается сама',
+            startsByHand: 'запуск вручную',
             here: '← ты здесь',
             query: 'Как база выполняет запрос',
             diagramStart: 'Нажми «Пуск» или стрелку вправо: схема покажет, кто кого вызывает.',
             edge: {
-                uses: (from: string, to: string, label?: string) => `${from} обращается к ${to}${label ? `, ${label}` : ''}`,
-                makes: (from: string, to: string, label?: string) => `${from} создаёт ${to}${label ? `, ${label}` : ''}`,
+                uses: (from: string, to: string, label?: string) =>
+                    `${from} обращается к ${to}${label ? `, ${label}` : ''}`,
+                makes: (from: string, to: string, label?: string) =>
+                    `${from} создаёт ${to}${label ? `, ${label}` : ''}`,
                 is: (from: string, to: string, label?: string) => `${from} реализует ${to}${label ? `, ${label}` : ''}`,
             },
             play: 'Пуск',
@@ -932,14 +944,11 @@ export const ru = {
             error: (message: string) => `Код остановился: ${message}`,
         },
         runnerReady: (language: RunnerLanguage) => `${runnerLanguages[language].name} готов`,
-        runnerIdle: (language: RunnerLanguage) =>
-            `${runnerLanguages[language].name} загрузится, когда начнёшь писать`,
+        runnerIdle: (language: RunnerLanguage) => `${runnerLanguages[language].name} загрузится, когда начнёшь писать`,
         startupError: 'Ошибка загрузки',
         loadingRuntime: (language: RunnerLanguage) => `Загрузка среды ${runnerLanguages[language].name}`,
-        isolatedRuntime: (language: RunnerLanguage) =>
-            `Origin изолирован · ${runnerLanguages[language].runtime}`,
-        standardRuntime: (language: RunnerLanguage) =>
-            runnerLanguages[language].runtime,
+        isolatedRuntime: (language: RunnerLanguage) => `Origin изолирован · ${runnerLanguages[language].runtime}`,
+        standardRuntime: (language: RunnerLanguage) => runnerLanguages[language].runtime,
         backToLesson: 'К уроку',
         playgroundTitle: 'Песочница C#',
         playgroundDescription: 'Напиши программу на C# и запусти её прямо в браузере.',
@@ -969,7 +978,8 @@ export const ru = {
             hintNote: 'Обычные подсказки доступны и раньше, в любой момент.',
             openNextHint: 'Открыть следующую подсказку',
             continue: 'Продолжить',
-            retryNote: 'Попробуй решить задание с чистого кода. Разбор появится после успешной проверки; готовый код не показываем.',
+            retryNote:
+                'Попробуй решить задание с чистого кода. Разбор появится после успешной проверки; готовый код не показываем.',
             restartFromBlank: 'Начать заново с пустого кода',
         },
         nextHint: (shown: number, total: number) => `Подсказка (${shown} из ${total})`,
@@ -978,8 +988,7 @@ export const ru = {
         attempts: (count: number) => `Попыток: ${count}`,
         latestSavedCheck: 'Последняя сохранённая проверка:',
         standardInput: 'Входные данные программы',
-        stdinLabel: (language: RunnerLanguage) =>
-            `Текст для ${runnerLanguages[language].readsInputWith}`,
+        stdinLabel: (language: RunnerLanguage) => `Текст для ${runnerLanguages[language].readsInputWith}`,
         stdinPlaceholder: (language: RunnerLanguage) =>
             `Каждая строка — один вызов ${runnerLanguages[language].readsInputWith}.`,
         replayInputTitle: 'Настройка сигнала Дельты',
@@ -1007,8 +1016,7 @@ export const ru = {
         run: 'Запустить',
         check: 'Проверить',
         running: 'ВЫПОЛНЯЕТСЯ',
-        runnerLoadError: (language: RunnerLanguage) =>
-            `Не удалось загрузить среду ${runnerLanguages[language].name}.`,
+        runnerLoadError: (language: RunnerLanguage) => `Не удалось загрузить среду ${runnerLanguages[language].name}.`,
         retryRunner: 'Повторить загрузку',
         runnerLoading: (language: RunnerLanguage) => `Загрузка среды ${runnerLanguages[language].name}…`,
         beforeFirstRun: {
@@ -1130,8 +1138,7 @@ export const ru = {
             OutputLimitException: 'Программа вывела слишком много текста и остановлена. Проверь, закончится ли цикл.',
         },
         milliseconds: 'мс',
-        frameTitle: (language: RunnerLanguage) =>
-            `Изолированная среда выполнения ${runnerLanguages[language].name}`,
+        frameTitle: (language: RunnerLanguage) => `Изолированная среда выполнения ${runnerLanguages[language].name}`,
         timeoutError: 'Время выполнения истекло за 30 секунд. Worker остановлен.',
         cancelledError: 'Выполнение остановлено пользователем.',
         loadDraftError: 'Не удалось загрузить сохранённый результат.',
@@ -1177,15 +1184,30 @@ export const ru = {
         rounds: {
             awakening: {
                 rule: 'Сэм: «Сегодня на поднос заказа идут чашки, у которых объём записан целым числом (int).»',
-                cups: [['180', 'order'], ['120.5', 'reserve'], ['250', 'order'], ['90.5', 'reserve']],
+                cups: [
+                    ['180', 'order'],
+                    ['120.5', 'reserve'],
+                    ['250', 'order'],
+                    ['90.5', 'reserve'],
+                ],
             },
             control: {
                 rule: 'Сэм: «В этот заказ идут чашки от 150 до 250 мл включительно. Представь условие volume >= 150 && volume <= 250.»',
-                cups: [['150 мл', 'order'], ['260 мл', 'reserve'], ['140 мл', 'reserve'], ['250 мл', 'order']],
+                cups: [
+                    ['150 мл', 'order'],
+                    ['260 мл', 'reserve'],
+                    ['140 мл', 'reserve'],
+                    ['250 мл', 'order'],
+                ],
             },
             data: {
                 rule: 'Сэм: «В словаре заказов есть ключи A2 и B4. Клади чашку в заказ, если словарь содержит её ключ.»',
-                cups: [['B4', 'order'], ['B2', 'reserve'], ['A4', 'reserve'], ['A2', 'order']],
+                cups: [
+                    ['B4', 'order'],
+                    ['B2', 'reserve'],
+                    ['A4', 'reserve'],
+                    ['A2', 'order'],
+                ],
             },
             objects: {
                 rule: 'Сэм: «Курьер забирает только чашки, чей класс реализует интерфейс ISealable. На этикетке записаны интерфейсы класса.»',
@@ -1198,12 +1220,24 @@ export const ru = {
             },
             recovery: {
                 rule: 'Сэм: «Пусть LINQ выберет чашки для заказа. Фильтр такой: cups.Where(cup => cup.Volume >= 200).»',
-                cups: [['190 мл', 'reserve'], ['200 мл', 'order'], ['300 мл', 'order'], ['120 мл', 'reserve']],
+                cups: [
+                    ['190 мл', 'reserve'],
+                    ['200 мл', 'order'],
+                    ['300 мл', 'order'],
+                    ['120 мл', 'reserve'],
+                ],
             },
-        } as Readonly<Partial<Record<string, {
-            rule: string;
-            cups: readonly (readonly [string, 'order' | 'reserve'])[]
-        }>>>,
+        } as Readonly<
+            Partial<
+                Record<
+                    string,
+                    {
+                        rule: string;
+                        cups: readonly (readonly [string, 'order' | 'reserve'])[];
+                    }
+                >
+            >
+        >,
     },
     achievements: {
         'first-launch': {title: 'Первый шаг', description: 'Открой RDLearn впервые в этом браузере.'},

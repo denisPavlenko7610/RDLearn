@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "os-ex-907",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Полив в пять утра",
+  "purpose": "Одну службу включают, другую убирают из автозапуска.",
+  "request": {
+    "programId": "five-am",
+    "speaker": "aravind",
+    "mood": "worried",
+    "text": "Полив сам не включается, зато сирена включается каждое утро. Кактусы вздрагивают. Поменяй их местами, прошу.",
+    "after": {
+      "mood": "happy",
+      "text": "Утро тихое, земля мокрая. Кактусы спят. Я всё равно встал в пять."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Кактусы скучают по сирене. Один даже вздрогнул по привычке."
+    }
+  },
+  "statement": "Служба `watering` должна работать и запускаться сама. Службу `siren` останови и убери из автозапуска.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "sudo": true,
+    "services": [
+      {
+        "name": "watering",
+        "status": "stopped"
+      },
+      {
+        "name": "siren",
+        "status": "running",
+        "enabled": true
+      }
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Полив работает сам",
+      "services": {
+        "watering": {
+          "status": "running",
+          "enabled": true
+        }
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Сирена молчит и завтра",
+      "services": {
+        "siren": {
+          "status": "stopped",
+          "enabled": false
+        }
+      }
+    }
+  ],
+  "hints": [
+    "Для первой `start` и `enable`.",
+    "Для второй `stop` и `disable`."
+  ],
+  "solution": "sudo systemctl start watering\nsudo systemctl enable watering\nsudo systemctl stop siren\nsudo systemctl disable siren",
+  "explanation": "Остановить мало: без `disable` сирена вернулась бы после перезагрузки.",
+  "difficulty": "medium"
+}

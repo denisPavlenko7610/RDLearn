@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "net-ex-011",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Собрать адрес отчёта",
+  "purpose": "Сложить части в один адрес и сразу проверить его запросом.",
+  "statement": "Узел `reports.example`, путь `/may/pumps`, обычный порт, схема `http`. Собери адрес и отправь запрос.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "hosts": [
+      {
+        "name": "reports.example",
+        "address": "203.0.113.51",
+        "services": [
+          {
+            "port": 80,
+            "pages": [
+              {
+                "path": "/may/pumps",
+                "status": 200,
+                "body": "насосов: 14"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Отчёт получен",
+      "requests": [
+        {
+          "method": "GET",
+          "url": "http://reports.example/may/pumps",
+          "status": 200
+        }
+      ],
+      "printed": "насосов: 14"
+    }
+  ],
+  "hints": [
+    "Порядок: схема, `://`, узел, путь.",
+    "`curl http://reports.example/may/pumps`."
+  ],
+  "solution": "curl http://reports.example/may/pumps",
+  "explanation": "Обычный порт в адресе не пишут: для `http` это 80.",
+  "difficulty": "easy"
+}

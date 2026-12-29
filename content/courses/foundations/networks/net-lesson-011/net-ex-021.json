@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "id": "net-ex-021",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Проверить замочек",
+  "purpose": "Ошибка сертификата прямо называет причину.",
+  "statement": "Отправь запросы на `https://port.example/` и `https://depot.example/`. У одного из них беда с сертификатом. Запиши его имя в `renew.txt`.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "hosts": [
+      {
+        "name": "port.example",
+        "address": "203.0.113.21",
+        "services": [
+          {
+            "port": 443,
+            "certificate": "valid",
+            "pages": [
+              {
+                "path": "/",
+                "status": 200,
+                "body": "порт открыт"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "depot.example",
+        "address": "203.0.113.22",
+        "services": [
+          {
+            "port": 443,
+            "certificate": "expired",
+            "pages": []
+          }
+        ]
+      }
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Исправный сайт ответил",
+      "printed": "порт открыт"
+    },
+    {
+      "id": "goal-2",
+      "title": "Просроченный записан",
+      "contents": {
+        "/home/trainee/station/renew.txt": "depot.example"
+      }
+    }
+  ],
+  "hints": [
+    "Адрес начинается с `https://`.",
+    "Сообщение `certificate has expired` значит, что вышел срок."
+  ],
+  "solution": "curl https://port.example/\ncurl https://depot.example/ || echo \"беда\"\necho \"depot.example\" > renew.txt",
+  "explanation": "Сайт цел, но его документ просрочен. Продлят, и ошибка исчезнет.",
+  "difficulty": "easy"
+}

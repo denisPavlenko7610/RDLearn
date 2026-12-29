@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "id": "net-ex-019",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Показания датчика",
+  "purpose": "Отправить данные так, чтобы сервер их принял.",
+  "statement": "Отправь `POST` на `http://sensors.example/readings` с телом `{\"station\": \"north\", \"temperature\": 19}` и заголовком о том, что это JSON.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "hosts": [
+      {
+        "name": "sensors.example",
+        "address": "203.0.113.95",
+        "services": [
+          {
+            "port": 80,
+            "pages": [
+              {
+                "method": "POST",
+                "path": "/readings",
+                "headers": {
+                  "content-type": "application/json"
+                },
+                "status": 201,
+                "body": "{\"id\": 16}"
+              },
+              {
+                "method": "POST",
+                "path": "/readings",
+                "status": 415,
+                "body": "жду application/json"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Показания приняты",
+      "requests": [
+        {
+          "method": "POST",
+          "url": "http://sensors.example/readings",
+          "body": "{\"station\": \"north\", \"temperature\": 19}",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "status": 201
+        }
+      ]
+    }
+  ],
+  "hints": [
+    "Заголовок: `-H \"Content-Type: application/json\"`.",
+    "Тело в одинарных кавычках: `-d '{\"station\": \"north\", \"temperature\": 19}'`."
+  ],
+  "solution": "curl -X POST -H \"Content-Type: application/json\" -d '{\"station\": \"north\", \"temperature\": 19}' http://sensors.example/readings",
+  "explanation": "Заголовок сказал серверу, как читать тело.",
+  "difficulty": "easy"
+}

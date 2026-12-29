@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "id": "os-ex-908",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Бум с отметкой времени",
+  "purpose": "Собрать картину из двух журналов и убрать из них секрет.",
+  "request": {
+    "programId": "boom-report",
+    "speaker": "mark",
+    "mood": "thinking",
+    "text": "Два журнала, один бум. Свидетель `lamp` говорит, что ни при чём. Лампы всегда так говорят. И ещё кто-то записал в журнал пароль. Прошу убрать.",
+    "after": {
+      "mood": "proud",
+      "text": "Виновата лампа. Пароль сменили. Бум подшит к делу."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Лампа требует адвоката. Адвокат тоже лампа."
+    }
+  },
+  "statement": "Собери строки с `03:1` из `radio.log` и `lamp.log` в `boom.txt`, отсортируй их по времени. Потом удали из `lamp.log` строку с паролем.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/radio.log": "02:50 INFO radio on\n03:12 ERROR radio boom\n",
+      "/home/trainee/station/lamp.log": "03:00 INFO lamp login password=lamp1\n03:11 WARN lamp too hot\n"
+    }
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Картина собрана по времени",
+      "contents": {
+        "/home/trainee/station/boom.txt": "03:11 WARN lamp too hot\n03:12 ERROR radio boom"
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Пароля в журнале нет",
+      "contents": {
+        "/home/trainee/station/lamp.log": "03:11 WARN lamp too hot"
+      }
+    }
+  ],
+  "hints": [
+    "`cat radio.log lamp.log | grep 03:1 | sort > boom.txt`.",
+    "Строку убирают в редакторе: `nano lamp.log`."
+  ],
+  "solution": "cat radio.log lamp.log | grep 03:1 | sort > boom.txt\nnano lamp.log --text \"03:11 WARN lamp too hot\\n\"",
+  "explanation": "Два журнала, поставленные по времени рядом, показали порядок: сначала лампа, потом радио.",
+  "difficulty": "hard"
+}

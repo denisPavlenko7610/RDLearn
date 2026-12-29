@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "os-ex-013",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Вернуть сборщик показаний",
+  "purpose": "Служба должна работать сейчас и подняться сама после перезагрузки.",
+  "statement": "Служба `collector` остановлена. Запусти её и включи в автозапуск.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "sudo": true,
+    "services": [
+      {
+        "name": "collector",
+        "status": "stopped"
+      },
+      {
+        "name": "web",
+        "status": "running",
+        "enabled": true
+      }
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Работает и запускается сама",
+      "services": {
+        "collector": {
+          "status": "running",
+          "enabled": true
+        }
+      }
+    }
+  ],
+  "hints": [
+    "Нужны две команды, обе через `sudo`.",
+    "`sudo systemctl start collector`, `sudo systemctl enable collector`."
+  ],
+  "solution": "sudo systemctl start collector\nsudo systemctl enable collector",
+  "explanation": "Первая команда вернула службу сегодня, вторая позаботилась о завтра.",
+  "difficulty": "easy"
+}

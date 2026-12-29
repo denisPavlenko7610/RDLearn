@@ -15,11 +15,16 @@ export interface TerminalMoment {
     note: string;
 }
 
+/** What is drawn under the commands: branches, a tree of files, computers of a network or work of one computer. */
+const modes = ['git', 'files', 'net', 'system'] as const;
+export type TerminalMode = (typeof modes)[number];
+const isMode = (mode: string): mode is TerminalMode => (modes as readonly string[]).includes(mode);
+
 export interface TerminalPicture {
+    mode: TerminalMode;
     moments: TerminalMoment[];
     /** The computer after the first `count` commands; 0 is the start. */
     stateAfter: (count: number) => ShellState;
-    showsFiles: boolean;
 }
 
 interface Source {
@@ -32,21 +37,44 @@ const readServer = (line: string) => {
     return [address, closed.length ? {closed} : {}] as const;
 };
 
+function readSetup(text: string): Partial<TerminalSetup> | undefined {
+    try {
+        return JSON.parse(text) as Partial<TerminalSetup>;
+    } catch {
+        return undefined;
+    }
+}
+
+/** Lists of several `setup` lines are put together, so that every host may have its own line. */
+function join(all: Partial<TerminalSetup>, part: Partial<TerminalSetup> | undefined): Partial<TerminalSetup> {
+    const {hosts = [], processes = [], services = [], ...rest} = part ?? {};
+    return {
+        ...all,
+        ...rest,
+        hosts: [...(all.hosts ?? []), ...hosts],
+        processes: [...(all.processes ?? []), ...processes],
+        services: [...(all.services ?? []), ...services],
+    };
+}
+
 /**
  * Commands that prepare the computer, `---`, then `$ command` with a `>` note after it. `$!` marks a command that fails.
  * A line `server https://... main` before `---` adds an empty repository that others see; branches after the address
- * change only through a pull request.
+ * change only through a pull request. A line `setup {...}` describes hosts, processes and services as an exercise does.
  */
 function readSource(source: string): Source | undefined {
     const [before, after] = source.replace(/\r\n/g, '\n').split(/^---\n/m);
     if (after === undefined) return undefined;
     const lines = before.split('\n').filter(line => line.trim());
     const servers = lines.filter(line => line.startsWith('server ')).map(line => line.slice(7).trim());
+    const described = lines.filter(line => line.startsWith('setup ')).map(line => readSetup(line.slice(6)));
+    if (described.includes(undefined)) return undefined;
     const setup: TerminalSetup = {
         home,
         cwd: folder,
         files: {},
-        prepare: lines.filter(line => !line.startsWith('server ')),
+        ...described.reduce<Partial<TerminalSetup>>(join, {}),
+        prepare: lines.filter(line => !/^(server|setup) /.test(line)),
         ...(servers.length ? {git: {remotes: Object.fromEntries(servers.map(readServer))}} : {}),
     };
     const commands = after
@@ -68,7 +96,7 @@ const promptOf = (cwd: string) => (cwd === home || isInside(cwd, home) ? `~${cwd
 
 export function parseTerminal(mode: string, source: string): TerminalPicture | undefined {
     const parsed = readSource(source);
-    if (!parsed || (mode !== 'git' && mode !== 'files')) return undefined;
+    if (!parsed || !isMode(mode)) return undefined;
     const {setup, commands} = parsed;
     const stateAfter = (count: number) => {
         const {state, run} = createSession(setup);
@@ -80,14 +108,14 @@ export function parseTerminal(mode: string, source: string): TerminalPicture | u
         const {command, cwd, stdout, stderr, code} = run(line);
         return {command, place: promptOf(cwd), output: (stdout + stderr).trimEnd(), failed: code !== 0, note};
     });
-    return {moments, stateAfter, showsFiles: mode === 'files'};
+    return {mode, moments, stateAfter};
 }
 
 /** What an author got wrong: a command fails without `$!`, or a line of the preparation does. */
 export function findTerminalMistake(mode: string, source: string): string | undefined {
     const parsed = readSource(source);
     if (!parsed) return 'no commands to prepare, "---" and "$ command" lines with a ">" note';
-    if (mode !== 'git' && mode !== 'files') return 'the picture must be "git" or "files"';
+    if (!isMode(mode)) return `the picture must be one of ${modes.join(', ')}`;
     const {run} = createSession({...parsed.setup, prepare: undefined});
     for (const line of parsed.setup.prepare ?? []) {
         const step = run(line);
@@ -132,4 +160,33 @@ export function listFiles(state: ShellState, before?: ShellState): FileRow[] {
                     !before || before.files.get(path) === text ? undefined : before.files.has(path) ? 'edited' : 'new',
             };
         });
+}
+
+export interface HostRow {
+    name: string;
+    address: string;
+    ports: {port: number; secure: boolean}[];
+    /** The last command spoke with this computer. */
+    isAsked: boolean;
+    /** Requests of the last command, in their order. */
+    requests: {method: string; path: string; status: number}[];
+}
+
+/** Computers of the network, and what the last command asked them. */
+export function listHosts(state: ShellState, before: ShellState | undefined, command: string): HostRow[] {
+    const requests = state.requests.slice(before?.requests.length ?? 0);
+    const words = command.split(/[^\w.-]+/);
+    return (state.setup.hosts ?? []).map(({name, address, services = []}) => {
+        const own = requests
+            .map(({method, url, status}) => ({method, status, url: new URL(url)}))
+            .filter(({url}) => url.hostname === name)
+            .map(({method, status, url}) => ({method, status, path: url.pathname + url.search}));
+        return {
+            name,
+            address,
+            ports: services.map(({port, certificate}) => ({port, secure: certificate !== undefined})),
+            isAsked: own.length > 0 || words.includes(name) || words.includes(address),
+            requests: own,
+        };
+    });
 }

@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "os-ex-016",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Что ломается чаще",
+  "purpose": "Журнал сам считает, с чего начать починку.",
+  "statement": "В `errors.log` по одной ошибке в строке. Выведи самую частую вместе с числом повторов и сохрани в `top.txt`.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/errors.log": "timeout pump\ndoor stuck\ntimeout pump\nno paper\ntimeout pump\ndoor stuck\n"
+    }
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Самая частая ошибка с числом",
+      "contents": {
+        "/home/trainee/station/top.txt": "      3 timeout pump"
+      }
+    }
+  ],
+  "hints": [
+    "Знакомая цепочка: `sort`, `uniq -c`, `sort -rn`.",
+    "В конце `head -n 1 > top.txt`."
+  ],
+  "solution": "sort errors.log | uniq -c | sort -rn | head -n 1 > top.txt",
+  "explanation": "Чинить начинают с того, что болит чаще всего.",
+  "difficulty": "medium"
+}

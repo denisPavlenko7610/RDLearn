@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "id": "net-ex-911",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Письмо от управления",
+  "purpose": "Проверяют не вид письма, а имя сайта и сертификат.",
+  "request": {
+    "programId": "control-letter",
+    "speaker": "mark",
+    "mood": "worried",
+    "text": "Три «управления» просят ключи. Одно настоящее, второе с чужой печатью, третье подписало само себя. Дельта уже ищет конверт.",
+    "after": {
+      "mood": "proud",
+      "text": "Настоящее управление просило не ключи, а пирог. Ключи остались дома."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Поддельное управление прислало жалобу. С самодельной печатью."
+    }
+  },
+  "statement": "В `letters.txt` три адреса. Проверь каждый по `https`. Ответ настоящего сохрани в `answer.txt`, а имена двух поддельных запиши в `blocked.txt`, по одному на строке, в том же порядке, что в письме.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/letters.txt": "control-1.example\ncontrol-2.example\ncontrol-3.example\n"
+    },
+    "hosts": [
+      {
+        "name": "control-1.example",
+        "address": "203.0.113.25",
+        "services": [
+          {
+            "port": 443,
+            "certificate": "self-signed",
+            "pages": [
+              {
+                "path": "/",
+                "status": 200,
+                "body": "пришлите ключи"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "control-2.example",
+        "address": "203.0.113.26",
+        "services": [
+          {
+            "port": 443,
+            "certificate": "valid",
+            "pages": [
+              {
+                "path": "/",
+                "status": 200,
+                "body": "нужен пирог"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "control-3.example",
+        "address": "203.0.113.27",
+        "services": [
+          {
+            "port": 443,
+            "certificate": "wrong-host",
+            "pages": [
+              {
+                "path": "/",
+                "status": 200,
+                "body": "срочно ключи"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Ответ настоящего управления сохранён",
+      "contents": {
+        "/home/trainee/station/answer.txt": "нужен пирог"
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Поддельные записаны",
+      "contents": {
+        "/home/trainee/station/blocked.txt": "control-1.example\ncontrol-3.example"
+      }
+    }
+  ],
+  "hints": [
+    "Настоящий ответит, остальные вернут ошибку сертификата.",
+    "Первую строку в `blocked.txt` пишет `>`, вторую `>>`."
+  ],
+  "solution": "cat letters.txt\ncurl https://control-1.example/ || echo \"control-1.example\" > blocked.txt\ncurl https://control-2.example/ > answer.txt\ncurl https://control-3.example/ || echo \"control-3.example\" >> blocked.txt",
+  "explanation": "`self-signed` и `another host` это разные беды, но обе значат: имя никем не подтверждено.",
+  "difficulty": "hard"
+}

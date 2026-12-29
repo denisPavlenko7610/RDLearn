@@ -16,7 +16,7 @@ export interface Comparison {
     versions: Partial<Record<SubjectId, {code: string; note: string}>>;
 }
 
-/** Languages are compared with languages, a framework with the frameworks of its group, SQL with every language. */
+/** Languages are compared with languages, a framework with the frameworks of its group, SQL and terminal commands with every language. */
 export function comparableWith(subject: LessonSubjectId): SubjectId[] {
     const all: SubjectId[] = isTechnologyId(subject) ? technologiesOf(technologies[subject].group) : languageIds;
     return all.filter(id => id !== subject);

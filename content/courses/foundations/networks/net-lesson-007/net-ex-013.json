@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "net-ex-013",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Конверт целиком",
+  "purpose": "Заголовки рассказывают о данных то, чего не видно в самих данных.",
+  "statement": "Получи `http://studio.example/track` вместе с заголовками и запиши в `type.txt` значение `Content-Type`.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "hosts": [
+      {
+        "name": "studio.example",
+        "address": "203.0.113.61",
+        "services": [
+          {
+            "port": 80,
+            "pages": [
+              {
+                "path": "/track",
+                "status": 200,
+                "body": "(байты песни)",
+                "responseHeaders": {
+                  "Content-Type": "audio/ogg",
+                  "Content-Length": "48213"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Ответ показан с заголовками",
+      "printed": "Content-Type: audio/ogg"
+    },
+    {
+      "id": "goal-2",
+      "title": "Тип записан",
+      "contents": {
+        "/home/trainee/station/type.txt": "audio/ogg"
+      }
+    }
+  ],
+  "hints": [
+    "Заголовки показывает ключ `-i`.",
+    "`echo \"audio/ogg\" > type.txt`, если тип окажется таким."
+  ],
+  "solution": "curl -i http://studio.example/track\necho \"audio/ogg\" > type.txt",
+  "explanation": "Тело это просто байты. Что они значат, говорит `Content-Type`.",
+  "difficulty": "easy"
+}

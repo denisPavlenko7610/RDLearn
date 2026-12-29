@@ -51,6 +51,18 @@ test("commands of a lesson show their answers and the branches", async ({ page }
   await expect(repository.getByRole("listitem")).toHaveCount(3);
 });
 
+test("requests of a lesson show which computer answered", async ({ page }) => {
+  await page.goto("/learn/network-basics/dns");
+  await page.getByRole("button", { name: "Показать урок целиком" }).click();
+  const player = page.getByRole("region", { name: "Команды по шагам" }).first();
+  const next = player.getByRole("button", { name: "Шаг вперёд" });
+  const cafe = player.getByRole("list", { name: "Компьютеры сети" }).getByRole("listitem").first();
+  await next.press("Enter");
+  await next.press("Enter");
+  await expect(cafe).toContainText("GET /menu");
+  await expect(cafe).toContainText("200");
+});
+
 test("a merge conflict is solved in the editor of the terminal", async ({ page }) => {
   await page.goto("/practice/git-ex-013");
   const command = page.getByLabel("Команда", { exact: false }).and(page.getByRole("textbox"));

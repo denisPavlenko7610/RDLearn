@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "os-ex-904",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Шифр от бабушки",
+  "purpose": "Найти среди похожих файлов тот, что прочитан неверно.",
+  "request": {
+    "programId": "granny-cipher",
+    "speaker": "delta",
+    "mood": "worried",
+    "text": "Бабушка прислала три письма, одно зашифровано! Марк достал лупу и чемодан. Может, это просто не тот алфавит?",
+    "after": {
+      "mood": "laugh",
+      "text": "Там рецепт супа! Марк убрал чемодан, но лупу оставил. Для супа."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Бабушка пишет: «Нарочно не шифровала». Марк не верит."
+    }
+  },
+  "statement": "В папке `letters` три файла. В одном лежат знаки `Рџ`. Найди его через поиск и перенеси в папку `reopen`, чтобы открыть заново в UTF-8. Папку создай.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/letters/1.txt": "Как дела?\n",
+      "/home/trainee/station/letters/2.txt": "РџСЂРёРІРµС‚\n",
+      "/home/trainee/station/letters/3.txt": "Ешь суп.\n"
+    }
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Письмо отложено, остальные на месте",
+      "exists": [
+        "/home/trainee/station/reopen/2.txt",
+        "/home/trainee/station/letters/1.txt",
+        "/home/trainee/station/letters/3.txt"
+      ],
+      "missing": [
+        "/home/trainee/station/letters/2.txt"
+      ]
+    }
+  ],
+  "hints": [
+    "`grep -r Рџ letters` назовёт файл.",
+    "`mkdir reopen`, потом `mv`."
+  ],
+  "solution": "grep -r Рџ letters\nmkdir reopen\nmv letters/2.txt reopen",
+  "explanation": "Сочетание `Рџ` это буква «П» в UTF-8, прочитанная старой таблицей. Верный признак.",
+  "difficulty": "medium"
+}

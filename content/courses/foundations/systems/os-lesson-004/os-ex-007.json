@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "os-ex-007",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Вернуть имена",
+  "purpose": "Вид файла узнают по содержимому, а не по расширению.",
+  "statement": "У файлов `a.bin`, `b.bin` и `c.bin` потерялись расширения. Посмотри начало каждого и переименуй: PDF начинается с `%PDF`, страница с `<html>`, а настройка вида `имя=значение` пусть станет `c.conf`.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/a.bin": "<html>\n<body>Привет</body>\n",
+      "/home/trainee/station/b.bin": "%PDF-1.7\nстраница\n",
+      "/home/trainee/station/c.bin": "port=80\nname=north\n"
+    }
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "У каждого файла своё расширение",
+      "exists": [
+        "/home/trainee/station/a.html",
+        "/home/trainee/station/b.pdf",
+        "/home/trainee/station/c.conf"
+      ],
+      "missing": [
+        "/home/trainee/station/a.bin",
+        "/home/trainee/station/b.bin",
+        "/home/trainee/station/c.bin"
+      ]
+    }
+  ],
+  "hints": [
+    "`head -n 1 a.bin`.",
+    "Переименовывает `mv a.bin a.pdf`."
+  ],
+  "solution": "head -n 1 a.bin\nhead -n 1 b.bin\nhead -n 1 c.bin\nmv a.bin a.html\nmv b.bin b.pdf\nmv c.bin c.conf",
+  "explanation": "Первые знаки выдали формат: так же поступают и программы.",
+  "difficulty": "easy"
+}

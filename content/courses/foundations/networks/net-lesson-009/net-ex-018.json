@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "net-ex-018",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Чья это ошибка",
+  "purpose": "Жалобы раскладывают по адресатам, глядя только на код.",
+  "statement": "В `answers.log` ответы за ночь. Собери строки с кодами `4xx` в `client.txt`, а с `5xx` в `server.txt`. Код стоит после пробела.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/answers.log": "/trains 200\n/trains/404 200\n/login 401\n/pay 500\n/map 404\n/tea 503\n/stock/50 201\n"
+    }
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Ошибки запросов отдельно",
+      "contents": {
+        "/home/trainee/station/client.txt": "/login 401\n/map 404"
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Поломки сервера отдельно",
+      "contents": {
+        "/home/trainee/station/server.txt": "/pay 500\n/tea 503"
+      }
+    }
+  ],
+  "hints": [
+    "`grep \" 4\" answers.log` найдёт коды на четвёрку.",
+    "Пробел перед цифрой важен: без него найдутся лишние строки."
+  ],
+  "solution": "grep \" 4\" answers.log > client.txt\ngrep \" 5\" answers.log > server.txt",
+  "explanation": "Первой цифры хватило, чтобы понять, кому отдать жалобу.",
+  "difficulty": "medium"
+}

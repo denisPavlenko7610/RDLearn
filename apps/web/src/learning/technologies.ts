@@ -49,7 +49,7 @@ export function isSubjectId(value: unknown): value is SubjectId {
 }
 
 /** Languages with courses that are never asked about on `/start`: knowing them does not help to read other code. */
-const taughtOnly = {sql: 'SQL'} as const;
+const taughtOnly = {sql: 'SQL', shell: 'curl'} as const;
 export type LessonSubjectId = SubjectId | keyof typeof taughtOnly;
 
 function isTaughtOnly(value: unknown): value is keyof typeof taughtOnly {

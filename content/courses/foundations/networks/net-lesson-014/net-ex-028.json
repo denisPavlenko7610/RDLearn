@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "net-ex-028",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Разрешить одному",
+  "purpose": "В списке разрешений указывают точный источник, а не звёздочку.",
+  "statement": "Страница на `https://shop.example` не может читать данные сервера. В `cors.conf` сейчас `allow=http://shop.example`. Исправь источник. Звёздочку не ставь: сервер хранит данные покупателей.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/cors.conf": "methods=GET\nallow=http://shop.example\n"
+    }
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Разрешён точный источник",
+      "contents": {
+        "/home/trainee/station/cors.conf": "methods=GET\nallow=https://shop.example"
+      }
+    }
+  ],
+  "hints": [
+    "Сравни три части: схему, узел и порт.",
+    "Страница открыта по `https`, а в настройке `http`."
+  ],
+  "solution": "nano cors.conf --text \"methods=GET\\nallow=https://shop.example\\n\"",
+  "explanation": "Одна буква в схеме сделала источник чужим.",
+  "difficulty": "medium"
+}

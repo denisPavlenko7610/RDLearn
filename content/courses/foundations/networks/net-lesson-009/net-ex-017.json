@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "id": "net-ex-017",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Обойти пять дверей",
+  "purpose": "По коду ответа видно состояние каждого адреса.",
+  "statement": "Проверь адреса `/a`, `/b` и `/c` на узле `doors.example`. Запиши в `broken.txt` путь того, где сломался сам сервер.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "hosts": [
+      {
+        "name": "doors.example",
+        "address": "203.0.113.91",
+        "services": [
+          {
+            "port": 80,
+            "pages": [
+              {
+                "path": "/a",
+                "status": 403,
+                "body": "закрыто"
+              },
+              {
+                "path": "/b",
+                "status": 500,
+                "body": "ой"
+              },
+              {
+                "path": "/c",
+                "status": 404,
+                "body": "нет двери"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Все двери проверены",
+      "requests": [
+        {
+          "method": "GET",
+          "url": "http://doors.example/a"
+        },
+        {
+          "method": "GET",
+          "url": "http://doors.example/b"
+        },
+        {
+          "method": "GET",
+          "url": "http://doors.example/c"
+        }
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Сломанная записана",
+      "contents": {
+        "/home/trainee/station/broken.txt": "/b"
+      }
+    }
+  ],
+  "hints": [
+    "Код виден с ключом `-i`.",
+    "Ошибка сервера начинается с пятёрки."
+  ],
+  "solution": "curl -i http://doors.example/a\ncurl -i http://doors.example/b\ncurl -i http://doors.example/c\necho \"/b\" > broken.txt",
+  "explanation": "404 и 403 это ответы исправного сервера. Чинить нужно только 5xx.",
+  "difficulty": "easy"
+}

@@ -118,9 +118,9 @@ export const systemCommands: Command[] = [
         usage: 'ps',
         run: ({state}) =>
             joinLines([
-                '  PID  MEMORY  NAME',
+                '  PID   MEMORY  NAME',
                 ...state.processes.map(
-                    item => `${String(item.pid).padStart(5)}  ${`${item.memoryMb} MB`.padStart(6)}  ${item.name}`,
+                    item => `${String(item.pid).padStart(5)}  ${`${item.memoryMb} MB`.padStart(7)}  ${item.name}`,
                 ),
             ]),
     },

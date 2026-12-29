@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "id": "os-ex-903",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Один за весь оркестр",
+  "purpose": "Лишние одинаковые процессы мешают друг другу и отнимают ядра.",
+  "request": {
+    "programId": "whole-orchestra",
+    "speaker": "kai",
+    "mood": "worried",
+    "text": "Я запустил барабаны три раза. Для громкости. Теперь они стучат вразнобой, а скрипка ждёт очереди. Оставь одни!",
+    "after": {
+      "mood": "happy",
+      "text": "Барабан один, ритм один. Скрипка наконец вступила."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Скрипка просит себе второй экземпляр. Для солидности."
+    }
+  },
+  "statement": "Среди процессов три `drums`. Оставь тот, что запущен первым, у него самый маленький номер. Остальные два останови. `violin` не трогай.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "processes": [
+      {
+        "pid": 33,
+        "name": "drums",
+        "memoryMb": 80
+      },
+      {
+        "pid": 35,
+        "name": "violin",
+        "memoryMb": 70
+      },
+      {
+        "pid": 41,
+        "name": "drums",
+        "memoryMb": 80
+      },
+      {
+        "pid": 44,
+        "name": "drums",
+        "memoryMb": 80
+      }
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Лишние барабаны молчат",
+      "stopped": [
+        41,
+        44
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Один барабан и скрипка играют",
+      "running": [
+        33,
+        35
+      ]
+    }
+  ],
+  "hints": [
+    "`ps | grep drums` покажет номера.",
+    "`kill` принимает несколько номеров сразу."
+  ],
+  "solution": "ps | grep drums\nkill 41 44",
+  "explanation": "Номера растут по порядку запуска, поэтому самый маленький был первым.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "os-ex-008",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Найти причину кракозябр",
+  "purpose": "Беда не в файле, а в том, как его читают.",
+  "statement": "Программа показывает `РџСЂРёРІРµС‚` вместо `Привет`. Файл `letter.txt` записан в UTF-8. Проверь файл, найди в `reader.conf` неверную кодировку и поправь на `utf-8`.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/letter.txt": "Привет\n",
+      "/home/trainee/station/reader.conf": "font=mono\nencoding=windows-1251\n"
+    }
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Письмо проверено",
+      "printed": "Привет"
+    },
+    {
+      "id": "goal-2",
+      "title": "Кодировка исправлена, файл цел",
+      "contents": {
+        "/home/trainee/station/reader.conf": "font=mono\nencoding=utf-8",
+        "/home/trainee/station/letter.txt": "Привет"
+      }
+    }
+  ],
+  "hints": [
+    "`cat letter.txt` покажет, что сам файл цел.",
+    "Правят одну строку: `encoding=utf-8`."
+  ],
+  "solution": "cat letter.txt\nnano reader.conf --text \"font=mono\\nencoding=utf-8\\n\"",
+  "explanation": "Файл не трогали: достаточно было читать его той же таблицей, какой записали.",
+  "difficulty": "medium"
+}

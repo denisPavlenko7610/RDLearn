@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "net-ex-009",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Собрать письмо из пакетов",
+  "purpose": "Поработать за TCP: упорядочить пакеты и убрать повторы.",
+  "statement": "Пакеты письма пришли вразнобой, некоторые дважды. В `packets.txt` каждая строка начинается с номера. Поставь их по порядку, убери повторы и сохрани в `letter.txt`.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/packets.txt": "3 по мосту\n1 Поезд\n10 утром.\n2 придёт\n3 по мосту\n1 Поезд\n"
+    }
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Письмо собрано по порядку и без повторов",
+      "contents": {
+        "/home/trainee/station/letter.txt": "1 Поезд\n2 придёт\n3 по мосту\n10 утром."
+      }
+    }
+  ],
+  "hints": [
+    "По числу сортирует `sort -n`, соседние повторы убирает `uniq`.",
+    "`sort -n packets.txt | uniq > letter.txt`."
+  ],
+  "solution": "sort -n packets.txt | uniq > letter.txt",
+  "explanation": "TCP делает то же самое сам: ставит по номерам и отбрасывает повторы.",
+  "difficulty": "medium"
+}

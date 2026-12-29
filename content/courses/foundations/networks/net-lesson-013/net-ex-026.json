@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "id": "net-ex-026",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Есть ли новее",
+  "purpose": "Метка версии экономит загрузку, когда ничего не изменилось.",
+  "statement": "В `map.txt` сохранена карта, а в `map.etag` её метка. Спроси `http://atlas.example/map` с заголовком `If-None-Match` и этой меткой. Если придёт 304, карту не трогай, а в `check.txt` напиши `свежая`.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/map.txt": "карта, 40 мегабайт\n",
+      "/home/trainee/station/map.etag": "a-31\n"
+    },
+    "hosts": [
+      {
+        "name": "atlas.example",
+        "address": "203.0.113.29",
+        "services": [
+          {
+            "port": 80,
+            "pages": [
+              {
+                "path": "/map",
+                "headers": {
+                  "if-none-match": "a-31"
+                },
+                "status": 304,
+                "body": ""
+              },
+              {
+                "path": "/map",
+                "status": 200,
+                "body": "карта, 40 мегабайт"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Спросили с меткой",
+      "requests": [
+        {
+          "method": "GET",
+          "url": "http://atlas.example/map",
+          "headers": {
+            "if-none-match": "a-31"
+          },
+          "status": 304
+        }
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Карту не загружали заново",
+      "requests": [
+        {
+          "method": "GET",
+          "url": "http://atlas.example/map",
+          "status": 200,
+          "times": 0
+        }
+      ],
+      "contents": {
+        "/home/trainee/station/check.txt": "свежая"
+      }
+    }
+  ],
+  "hints": [
+    "Метку покажет `cat map.etag`.",
+    "`curl -i -H \"If-None-Match: a-31\" http://atlas.example/map`."
+  ],
+  "solution": "cat map.etag\ncurl -i -H \"If-None-Match: a-31\" http://atlas.example/map\necho \"свежая\" > check.txt",
+  "explanation": "Сервер сравнил метки и ответил без тела: карта на месте уже последняя.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "id": "net-ex-902",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Посылка вернулась",
+  "purpose": "Настройку с `localhost` меняют, когда программы разъехались по разным компьютерам.",
+  "request": {
+    "programId": "parcel-returned",
+    "speaker": "iona",
+    "mood": "worried",
+    "text": "Каталог архива переехал на отдельный компьютер. Программа ищет его по `localhost` и находит меня. Я не каталог. Почти.",
+    "after": {
+      "mood": "happy",
+      "text": "Каталог нашёлся по новому адресу. Меня больше не листают."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Кто-то всё равно спросил у меня полку «Я-14». Я ответила. Верно, кстати."
+    }
+  },
+  "statement": "В `app.conf` записано `catalog=localhost`. Каталог теперь отвечает по адресу `192.168.0.30`. Проверь это запросом `/shelves`, потом поменяй адрес в файле.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/app.conf": "name=archive\ncatalog=localhost\n"
+    },
+    "hosts": [
+      {
+        "name": "localhost",
+        "address": "127.0.0.1"
+      },
+      {
+        "name": "catalog.home",
+        "address": "192.168.0.30",
+        "services": [
+          {
+            "port": 80,
+            "pages": [
+              {
+                "path": "/shelves",
+                "status": 200,
+                "body": "полок: 418"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Каталог отвечает на новом месте",
+      "printed": "полок: 418"
+    },
+    {
+      "id": "goal-2",
+      "title": "Настройка исправлена",
+      "contents": {
+        "/home/trainee/station/app.conf": "name=archive\ncatalog=192.168.0.30"
+      }
+    }
+  ],
+  "hints": [
+    "`curl http://192.168.0.30/shelves`.",
+    "Файл правят в редакторе: `nano app.conf`. Нужна строка `catalog=192.168.0.30`."
+  ],
+  "solution": "curl http://192.168.0.30/shelves\nnano app.conf --text \"name=archive\\ncatalog=192.168.0.30\\n\"",
+  "explanation": "Пока всё жило на одном компьютере, `localhost` подходил. После переезда он стал указывать не туда.",
+  "difficulty": "medium"
+}

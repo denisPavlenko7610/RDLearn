@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "id": "net-ex-908",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Одиннадцать пирогов",
+  "purpose": "После обрыва связи сначала смотрят, что успело случиться.",
+  "request": {
+    "programId": "eleven-pies",
+    "speaker": "sam",
+    "mood": "worried",
+    "text": "Покупатель заказал пирог, а связь оборвалась. Нажмёт ещё раз, и я снова пеку одиннадцать. Помоги ему заказать ровно один!",
+    "after": {
+      "mood": "happy",
+      "text": "Один пирог, один заказ. Соседи огорчены, но держатся."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Соседи сами нажали одиннадцать раз. Каждый по разу. Не придерёшься."
+    }
+  },
+  "statement": "Отправь заказ: `POST` на `http://cafe.example/orders` с телом `вишнёвый`. Ответ потеряется. Не повторяй вслепую: прочитай список `/orders`, и если заказа там ещё нет, только тогда отправь снова.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "hosts": [
+      {
+        "name": "cafe.example",
+        "address": "203.0.113.12",
+        "services": [
+          {
+            "port": 80,
+            "pages": [
+              {
+                "method": "POST",
+                "path": "/orders",
+                "status": 201,
+                "body": "принято",
+                "lost": true,
+                "once": true
+              },
+              {
+                "method": "POST",
+                "path": "/orders",
+                "status": 201,
+                "body": "принято ещё раз"
+              },
+              {
+                "path": "/orders",
+                "status": 200,
+                "body": "1 вишнёвый"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Заказ отправлен ровно один раз",
+      "requests": [
+        {
+          "method": "POST",
+          "url": "http://cafe.example/orders",
+          "body": "вишнёвый",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Список заказов проверен",
+      "printed": "1 вишнёвый"
+    }
+  ],
+  "hints": [
+    "После ошибки выполни `curl http://cafe.example/orders`.",
+    "В списке уже есть `вишнёвый`? Значит, повтор не нужен."
+  ],
+  "solution": "curl -X POST -d \"вишнёвый\" http://cafe.example/orders || echo \"нет ответа\"\ncurl http://cafe.example/orders",
+  "explanation": "Заказ дошёл, потерялся только ответ. Повтор создал бы второй пирог.",
+  "difficulty": "hard"
+}

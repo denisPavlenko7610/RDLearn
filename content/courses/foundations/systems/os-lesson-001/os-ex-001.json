@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "os-ex-001",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Какая из трёх",
+  "purpose": "По номеру останавливают именно тот процесс, который мешает.",
+  "statement": "Запущено три процесса `printer`. Один завис и занял больше 500 МБ памяти. Останови только его.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "processes": [
+      {
+        "pid": 311,
+        "name": "printer",
+        "memoryMb": 30
+      },
+      {
+        "pid": 312,
+        "name": "printer",
+        "memoryMb": 780
+      },
+      {
+        "pid": 313,
+        "name": "printer",
+        "memoryMb": 35
+      }
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Зависший остановлен",
+      "stopped": [
+        312
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Два других печатают дальше",
+      "running": [
+        311,
+        313
+      ]
+    }
+  ],
+  "hints": [
+    "Список с памятью покажет `ps`.",
+    "`kill` с номером из первой колонки."
+  ],
+  "solution": "ps\nkill 312",
+  "explanation": "Имя общее на троих, а номер у каждого свой.",
+  "difficulty": "easy"
+}

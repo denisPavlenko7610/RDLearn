@@ -842,3 +842,38 @@
 | Мира | unlisted-shelf | cli-ex-913 |
 | Рен | morning-script | cli-ex-914 |
 | Марк | canteen-notice | cli-ex-915 |
+
+### Сети и HTTP
+
+| Герой | Идентификатор программы | Задание |
+|---|---|---|
+| Зоя | roll-call | net-ex-901 |
+| Иона | parcel-returned | net-ex-902 |
+| Рен | yesterday-ren | net-ex-903 |
+| Сэм | laundry-pies | net-ex-904 |
+| Кай | missing-note | net-ex-905 |
+| Иона | hall-shelf-folder | net-ex-906 |
+| Кай | before-friday | net-ex-907 |
+| Сэм | eleven-pies | net-ex-908 |
+| Марк | tea-interrogation | net-ex-909 |
+| Дельта | cat-form | net-ex-910 |
+| Марк | control-letter | net-ex-911 |
+| Иона | door-machine | net-ex-912 |
+| Аравинд | watering-retry | net-ex-913 |
+| Дельта | whose-shelf | net-ex-914 |
+| Вера | waiting-for-green | net-ex-915 |
+
+### Операционные системы
+
+| Герой | Идентификатор программы | Задание |
+|---|---|---|
+| Рен | turn-off-soup | os-ex-901 |
+| Иона | full-desk | os-ex-902 |
+| Кай | whole-orchestra | os-ex-903 |
+| Дельта | granny-cipher | os-ex-904 |
+| Вера | red-lever | os-ex-905 |
+| Марк | tea-key | os-ex-906 |
+| Аравинд | five-am | os-ex-907 |
+| Марк | boom-report | os-ex-908 |
+| Сэм | miller-flour | os-ex-909 |
+| Иона | third-pot | os-ex-910 |

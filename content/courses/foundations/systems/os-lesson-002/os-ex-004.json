@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "os-ex-004",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Освободить полки",
+  "purpose": "Место на диске освобождают осторожно: сначала смотрят, потом удаляют.",
+  "statement": "В папке `logs` старые журналы `2025-*.log` и свежие `2026-*.log`. Удали только прошлогодние. Файл `important.txt` не трогай.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/logs/2025-11.log": "старое\n",
+      "/home/trainee/station/logs/2025-12.log": "старое\n",
+      "/home/trainee/station/logs/2026-01.log": "свежее\n",
+      "/home/trainee/station/logs/important.txt": "не удалять\n"
+    }
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Прошлогодних журналов нет",
+      "missing": [
+        "/home/trainee/station/logs/2025-11.log",
+        "/home/trainee/station/logs/2025-12.log"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Свежее и важное на месте",
+      "exists": [
+        "/home/trainee/station/logs/2026-01.log",
+        "/home/trainee/station/logs/important.txt"
+      ]
+    }
+  ],
+  "hints": [
+    "Проверь шаблон: `ls logs/2025-*.log`.",
+    "Потом то же с `rm`."
+  ],
+  "solution": "ls logs/2025-*.log\nrm logs/2025-*.log",
+  "explanation": "Год в начале имени позволил отобрать старое одним шаблоном.",
+  "difficulty": "medium"
+}

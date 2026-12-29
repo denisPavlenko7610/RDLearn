@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "id": "net-ex-915",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Поезд ждёт зелёного",
+  "purpose": "Пройти всю лестницу и починить последнюю ступеньку.",
+  "request": {
+    "programId": "waiting-for-green",
+    "speaker": "vera",
+    "mood": "worried",
+    "text": "Табло отвечает 502, поезд стоит, пассажиры доедают пирог. Пройди по линии и найди, где перегорела лампочка. Пирога осталось мало.",
+    "after": {
+      "mood": "happy",
+      "text": "Зелёный! Поезд пошёл. Пирог закончился ровно вовремя."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Пассажиры просят ещё одну остановку. С вишней."
+    }
+  },
+  "statement": "`http://localhost/board` отвечает 502: табло ждёт службу `signal`. Узнай из её журнала, какого файла не хватает, верни его из `/backup/signal.conf`, запусти службу и убедись, что порт 7000 отвечает.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/backup/signal.conf": "lamp=green\n",
+      "/etc": null
+    },
+    "sudo": true,
+    "processes": [
+      {
+        "pid": 120,
+        "name": "web",
+        "memoryMb": 60,
+        "port": 80
+      }
+    ],
+    "services": [
+      {
+        "name": "signal",
+        "status": "failed",
+        "port": 7000,
+        "needs": "/etc/signal.conf",
+        "log": "Failed to start signal: cannot open /etc/signal.conf: No such file or directory\n"
+      }
+    ],
+    "hosts": [
+      {
+        "name": "localhost",
+        "address": "127.0.0.1",
+        "services": [
+          {
+            "port": 80,
+            "pages": [
+              {
+                "path": "/board",
+                "status": 502,
+                "body": "служба signal не ответила"
+              }
+            ]
+          },
+          {
+            "port": 7000,
+            "pages": [
+              {
+                "path": "/",
+                "status": 200,
+                "body": "зелёный"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "access": {
+      "/etc": {
+        "owner": "root",
+        "mode": "755"
+      }
+    }
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Файл настроек на месте",
+      "contents": {
+        "/etc/signal.conf": "lamp=green"
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Служба работает",
+      "services": {
+        "signal": {
+          "status": "running"
+        }
+      }
+    },
+    {
+      "id": "goal-3",
+      "title": "Светофор ответил",
+      "printed": "зелёный"
+    }
+  ],
+  "hints": [
+    "`journalctl -u signal` назовёт путь к файлу.",
+    "Файл лежит в `/etc`, поэтому `sudo cp /backup/signal.conf /etc/signal.conf`, потом `sudo systemctl start signal`."
+  ],
+  "solution": "curl -i http://localhost/board\njournalctl -u signal\nsudo cp /backup/signal.conf /etc/signal.conf\nsudo systemctl start signal\ncurl http://localhost:7000/",
+  "explanation": "502 указал на следующую службу, журнал на файл. Сеть была исправна с самого начала.",
+  "difficulty": "hard"
+}

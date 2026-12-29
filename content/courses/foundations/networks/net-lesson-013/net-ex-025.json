@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "id": "net-ex-025",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Повторить через паузу",
+  "purpose": "Код 503 просит вернуться позже, и это можно сделать одной командой.",
+  "statement": "Узел `tide.example` иногда занят. Запроси `http://tide.example/level`, и если ответ с ошибкой, повтори. Удачный ответ сохрани в `level.txt`. Ключ `-f` заставляет `curl` считать коды 4xx и 5xx неудачей.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "hosts": [
+      {
+        "name": "tide.example",
+        "address": "203.0.113.28",
+        "services": [
+          {
+            "port": 80,
+            "pages": [
+              {
+                "path": "/level",
+                "status": 503,
+                "body": "занят",
+                "once": true
+              },
+              {
+                "path": "/level",
+                "status": 200,
+                "body": "2 метра"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Уровень воды сохранён",
+      "contents": {
+        "/home/trainee/station/level.txt": "2 метра"
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Лишних повторов нет",
+      "requests": [
+        {
+          "method": "GET",
+          "url": "http://tide.example/level",
+          "times": 2
+        }
+      ]
+    }
+  ],
+  "hints": [
+    "`curl -f` вернёт ошибку при 503, тогда сработает `||`.",
+    "`curl -f http://tide.example/level > level.txt || curl -f http://tide.example/level > level.txt`."
+  ],
+  "solution": "curl -f http://tide.example/level > level.txt || curl -f http://tide.example/level > level.txt",
+  "explanation": "`GET` ничего не меняет, поэтому повторять его безопасно.",
+  "difficulty": "easy"
+}

@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "id": "net-ex-910",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Анкета на кота",
+  "purpose": "Прочитать чужие данные, исправить поле и вернуть их обратно.",
+  "request": {
+    "programId": "cat-form",
+    "speaker": "delta",
+    "mood": "worried",
+    "text": "В анкете кота написано `\"age\": \"4\"`. Приёмная не принимает: говорят, возраст это число, а не слово. Кот обиделся на оба варианта.",
+    "after": {
+      "mood": "happy",
+      "text": "Приняли! Возраст: 4, число. Характер в анкету не поместился."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Кот отправил свою анкету. Поле «любит»: длинный массив. Поле «слушается»: null."
+    }
+  },
+  "statement": "Прочитай `http://office.example/cats/7`. Отправь туда же `PUT` с исправленным JSON: `name` остаётся `Байт`, `age` становится числом `4`. Не забудь заголовок.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "hosts": [
+      {
+        "name": "office.example",
+        "address": "203.0.113.96",
+        "services": [
+          {
+            "port": 80,
+            "pages": [
+              {
+                "path": "/cats/7",
+                "status": 200,
+                "body": "{\"name\": \"Байт\", \"age\": \"4\"}",
+                "responseHeaders": {
+                  "Content-Type": "application/json"
+                }
+              },
+              {
+                "method": "PUT",
+                "path": "/cats/7",
+                "headers": {
+                  "content-type": "application/json"
+                },
+                "sent": "{\"name\": \"Байт\", \"age\": 4}",
+                "status": 200,
+                "body": "принято"
+              },
+              {
+                "method": "PUT",
+                "path": "/cats/7",
+                "status": 422,
+                "body": "проверь поля и Content-Type"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Старая анкета прочитана",
+      "requests": [
+        {
+          "method": "GET",
+          "url": "http://office.example/cats/7",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Исправленная принята",
+      "requests": [
+        {
+          "method": "PUT",
+          "url": "http://office.example/cats/7",
+          "status": 200
+        }
+      ]
+    }
+  ],
+  "hints": [
+    "`curl http://office.example/cats/7` покажет, что записано сейчас.",
+    "`curl -X PUT -H \"Content-Type: application/json\" -d '{\"name\": \"Байт\", \"age\": 4}' http://office.example/cats/7`."
+  ],
+  "solution": "curl http://office.example/cats/7\ncurl -X PUT -H \"Content-Type: application/json\" -d '{\"name\": \"Байт\", \"age\": 4}' http://office.example/cats/7",
+  "explanation": "`PUT` заменяет запись целиком, поэтому отправляют и неизменившееся имя.",
+  "difficulty": "hard"
+}

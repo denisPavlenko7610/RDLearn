@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "id": "net-ex-015",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Новая запись",
+  "purpose": "Создать запись и убедиться, что она появилась.",
+  "statement": "Создай запись в журнале: отправь `POST` на `http://journal.example/notes` с телом `насос проверен`. В ответе будет её номер. Прочитай новую запись.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "hosts": [
+      {
+        "name": "journal.example",
+        "address": "203.0.113.70",
+        "services": [
+          {
+            "port": 80,
+            "pages": [
+              {
+                "method": "POST",
+                "path": "/notes",
+                "sent": "насос проверен",
+                "status": 201,
+                "body": "создана /notes/8"
+              },
+              {
+                "path": "/notes/8",
+                "status": 200,
+                "body": "насос проверен"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Запись создана",
+      "requests": [
+        {
+          "method": "POST",
+          "url": "http://journal.example/notes",
+          "body": "насос проверен",
+          "status": 201,
+          "times": 1
+        }
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Новая запись прочитана",
+      "requests": [
+        {
+          "method": "GET",
+          "url": "http://journal.example/notes/8",
+          "status": 200
+        }
+      ]
+    }
+  ],
+  "hints": [
+    "Метод задаёт `-X POST`, тело `-d \"…\"`.",
+    "Потом `curl http://journal.example/notes/8`."
+  ],
+  "solution": "curl -X POST -d \"насос проверен\" http://journal.example/notes\ncurl http://journal.example/notes/8",
+  "explanation": "Сервер сам выбрал номер. Поэтому создают через `POST` на общий адрес.",
+  "difficulty": "easy"
+}

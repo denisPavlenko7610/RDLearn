@@ -4,14 +4,16 @@ import {RepositoryView} from '../../practice/terminal/RepositoryView';
 import {findRepository} from '../../practice/terminal/git/repository.ts';
 import {InlineText} from '../lessons/LessonStepFrame';
 import {StepControls} from './StepControls';
-import {listFiles, type TerminalPicture} from './terminal.ts';
+import {NetworkView} from './NetworkView';
+import {SystemView} from './SystemView';
+import {listFiles, listHosts, type TerminalPicture} from './terminal.ts';
 import {useStepper} from './useStepper.ts';
 import './terminal.css';
 
 /** Commands one after another: the answer of the terminal and what became of the files or the history. */
 export function LessonTerminal({picture}: {picture: TerminalPicture}) {
     const text = messages.lesson.visual;
-    const {moments, stateAfter, showsFiles} = picture;
+    const {mode, moments, stateAfter} = picture;
     const stepper = useStepper(moments.length + 1);
     const log = useRef<HTMLDivElement>(null);
     const {index} = stepper;
@@ -19,6 +21,7 @@ export function LessonTerminal({picture}: {picture: TerminalPicture}) {
         () => [stateAfter(index), index ? stateAfter(index - 1) : undefined],
         [stateAfter, index],
     );
+    const start = useMemo(() => stateAfter(0), [stateAfter]);
     const next = moments[index];
 
     useEffect(() => {
@@ -50,7 +53,14 @@ export function LessonTerminal({picture}: {picture: TerminalPicture}) {
                 <InlineText>{index ? moments[index - 1].note : text.terminalStart}</InlineText>
             </p>
             <StepControls stepper={stepper} />
-            {showsFiles || !findRepository(state) ? (
+            {mode === 'net' ? (
+                <NetworkView
+                    hosts={listHosts(state, before, index ? moments[index - 1].command : '')}
+                    failed={index > 0 && moments[index - 1].failed}
+                />
+            ) : mode === 'system' ? (
+                <SystemView state={state} before={before} start={start} />
+            ) : mode === 'files' || !findRepository(state) ? (
                 <ul className="terminal-visual-files" aria-label={text.files}>
                     {listFiles(state, before).map(row => (
                         <li

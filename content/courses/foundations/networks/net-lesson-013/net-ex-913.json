@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "id": "net-ex-913",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Полив после обрыва",
+  "purpose": "Опасное действие не повторяют, пока не узнают, случилось ли оно.",
+  "request": {
+    "programId": "watering-retry",
+    "speaker": "aravind",
+    "mood": "worried",
+    "text": "Я отправил команду «полить» и связь пропала. Полить ещё раз? Папоротник плавать не умеет. Кактус тем более.",
+    "after": {
+      "mood": "happy",
+      "text": "Полито один раз. Папоротник доволен, кактус делает вид, что ни при чём."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Папоротник просит бассейн. Небольшой. С дорожкой."
+    }
+  },
+  "statement": "Отправь `POST` на `http://garden.example/water` с заголовком `Idempotency-Key: fern-1` и телом `папоротник`. Ответ потеряется. Повтори запрос **с тем же ключом**: сервер узнает его и не польёт второй раз.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "hosts": [
+      {
+        "name": "garden.example",
+        "address": "203.0.113.41",
+        "services": [
+          {
+            "port": 80,
+            "pages": [
+              {
+                "method": "POST",
+                "path": "/water",
+                "headers": {
+                  "idempotency-key": "fern-1"
+                },
+                "status": 201,
+                "body": "полито",
+                "lost": true,
+                "once": true
+              },
+              {
+                "method": "POST",
+                "path": "/water",
+                "headers": {
+                  "idempotency-key": "fern-1"
+                },
+                "status": 200,
+                "body": "уже полито по этому ключу"
+              },
+              {
+                "method": "POST",
+                "path": "/water",
+                "status": 201,
+                "body": "полито ещё раз, лужа"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Оба запроса ушли с одним ключом",
+      "requests": [
+        {
+          "method": "POST",
+          "url": "http://garden.example/water",
+          "headers": {
+            "idempotency-key": "fern-1"
+          },
+          "times": 2
+        }
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Второго полива не было",
+      "printed": "уже полито по этому ключу",
+      "requests": [
+        {
+          "method": "POST",
+          "url": "http://garden.example/water",
+          "times": 2
+        }
+      ]
+    }
+  ],
+  "hints": [
+    "Заголовок: `-H \"Idempotency-Key: fern-1\"`.",
+    "Повтор это точно та же строка, вместе с ключом."
+  ],
+  "solution": "curl -X POST -H \"Idempotency-Key: fern-1\" -d \"папоротник\" http://garden.example/water || echo \"ответа нет\"\ncurl -X POST -H \"Idempotency-Key: fern-1\" -d \"папоротник\" http://garden.example/water",
+  "explanation": "По ключу сервер понял, что это тот же полив, и вернул прежний ответ.",
+  "difficulty": "hard"
+}

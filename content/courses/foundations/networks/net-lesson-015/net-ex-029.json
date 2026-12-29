@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "id": "net-ex-029",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Станция не отвечает",
+  "purpose": "Каждая проверка отсекает одну причину.",
+  "statement": "Не открывается `http://north.example:8080/report`. Пройди по шагам и найди рабочий порт: он записан в ответе на порту 80. Отчёт сохрани в `report.txt`.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "hosts": [
+      {
+        "name": "north.example",
+        "address": "203.0.113.41",
+        "services": [
+          {
+            "port": 80,
+            "pages": [
+              {
+                "path": "/",
+                "status": 200,
+                "body": "отчёты теперь на порту 9090"
+              }
+            ]
+          },
+          {
+            "port": 9090,
+            "pages": [
+              {
+                "path": "/report",
+                "status": 200,
+                "body": "север: всё работает"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Компьютер проверен",
+      "printed": "Reply from north.example"
+    },
+    {
+      "id": "goal-2",
+      "title": "Отчёт получен с нового порта",
+      "contents": {
+        "/home/trainee/station/report.txt": "север: всё работает"
+      }
+    }
+  ],
+  "hints": [
+    "`nslookup` и `ping` покажут, что имя и компьютер в порядке.",
+    "`curl http://north.example/` подскажет новый порт."
+  ],
+  "solution": "nslookup north.example\nping north.example\ncurl http://north.example:8080/report || echo \"порт молчит\"\ncurl http://north.example/\ncurl http://north.example:9090/report > report.txt",
+  "explanation": "Имя есть, компьютер отвечает, а порт 8080 молчит: `Connection refused`. Осталось узнать, куда переехала программа.",
+  "difficulty": "medium"
+}

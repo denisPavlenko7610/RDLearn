@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "os-ex-012",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Ровно нужное право",
+  "purpose": "Отказ в доступе лечат одним правом, а не всеми сразу.",
+  "statement": "Скрипт `start.sh` не запускается: `Permission denied`. Дай право на запуск только владельцу, не открывая ничего остальным. Потом запусти скрипт.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/start.sh": "#!/bin/bash\ntouch started.txt\n"
+    }
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Запускает только владелец",
+      "modes": {
+        "/home/trainee/station/start.sh": "744"
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Скрипт сработал",
+      "exists": [
+        "/home/trainee/station/started.txt"
+      ]
+    }
+  ],
+  "hints": [
+    "Для владельца есть буква `u`: `u+x`.",
+    "`chmod u+x start.sh`, потом `./start.sh`."
+  ],
+  "solution": "chmod u+x start.sh\n./start.sh",
+  "explanation": "`u+x` добавил одно право одному человеку. `777` дал бы всё и всем.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "id": "os-ex-906",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Ключ не от насоса",
+  "purpose": "Папке службы нужен верный владелец, а не общие права.",
+  "request": {
+    "programId": "tea-key",
+    "speaker": "mark",
+    "mood": "worried",
+    "text": "Служба `tea` не читает свой рецепт: файл лежит под замком администратора. Рен уже тянется к `777`. Останови его руку.",
+    "after": {
+      "mood": "proud",
+      "text": "Чай варится, рецепт видит одна служба. Рука Рена занята кружкой."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Рен просит ключ от насоса. На всякий случай. Нет."
+    }
+  },
+  "statement": "Файл `/srv/tea/recipe.txt` принадлежит `root` и закрыт. Сделай владельцем пользователя `tea`, права `600` не меняй. Потом запусти службу `tea`.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/srv/tea/recipe.txt": "мята, 3 минуты\n"
+    },
+    "sudo": true,
+    "access": {
+      "/srv/tea/recipe.txt": {
+        "owner": "root",
+        "mode": "600"
+      }
+    },
+    "services": [
+      {
+        "name": "tea",
+        "status": "failed",
+        "user": "tea",
+        "needs": "/srv/tea/recipe.txt",
+        "log": "Failed to start tea: cannot open /srv/tea/recipe.txt: Permission denied for user tea\n"
+      }
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Владелец верный, права строгие",
+      "owners": {
+        "/srv/tea/recipe.txt": "tea"
+      },
+      "modes": {
+        "/srv/tea/recipe.txt": "600"
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Служба работает",
+      "services": {
+        "tea": {
+          "status": "running"
+        }
+      }
+    }
+  ],
+  "hints": [
+    "Владельца меняет `sudo chown tea /srv/tea/recipe.txt`.",
+    "Запуск: `sudo systemctl start tea`."
+  ],
+  "solution": "ls -l /srv/tea\nsudo chown tea /srv/tea/recipe.txt\nsudo systemctl start tea",
+  "explanation": "Права остались строгими. Поменялся только тот, кому они выданы.",
+  "difficulty": "hard"
+}

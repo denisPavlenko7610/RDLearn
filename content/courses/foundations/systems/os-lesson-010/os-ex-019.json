@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "os-ex-019",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Убрать ключ из скрипта",
+  "purpose": "Скрипт берёт ключ из окружения и больше его не хранит.",
+  "statement": "В `send.sh` прямо в коде записан ключ `k-55`. Замени его на переменную `$API_KEY`. Потом передай её через `export` и запусти: `bash send.sh`.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/send.sh": "echo \"ключ: k-55\"\n"
+    }
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "В скрипте нет ключа",
+      "contents": {
+        "/home/trainee/station/send.sh": "echo \"ключ: $API_KEY\""
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Ключ передан снаружи",
+      "env": {
+        "API_KEY": "k-55"
+      }
+    }
+  ],
+  "hints": [
+    "В скрипте должно стать `echo \"ключ: $API_KEY\"`.",
+    "`export API_KEY=k-55`."
+  ],
+  "solution": "nano send.sh --text \"echo \\\"ключ: $API_KEY\\\"\\n\"\nexport API_KEY=k-55\nbash send.sh",
+  "explanation": "Теперь скрипт можно показать кому угодно, ключа в нём нет.",
+  "difficulty": "medium"
+}

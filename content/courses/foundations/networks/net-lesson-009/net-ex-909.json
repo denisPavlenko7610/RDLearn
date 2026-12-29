@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "id": "net-ex-909",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Допрос чайного автомата",
+  "purpose": "Код подсказывает следующий шаг, а не только ставит оценку.",
+  "request": {
+    "programId": "tea-interrogation",
+    "speaker": "mark",
+    "mood": "thinking",
+    "text": "Автомат отвечает числами. На `/tea` сказал 301, дальше молчит. Проследи, куда ведёт след, и узнай, кто последним брал пакетик.",
+    "after": {
+      "mood": "proud",
+      "text": "Последний пакетик взял Рен. Дело закрыто, чайник открыт."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Автомат ответил 418: «Я чайник». Чистосердечное признание."
+    }
+  },
+  "statement": "Начни с `http://machine.example/tea` и иди по следу: 301 назовёт новый адрес, а ответ 401 там подскажет, что показать заголовком `X-Badge: 7`. Имя из последнего ответа запиши в `suspect.txt`.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "hosts": [
+      {
+        "name": "machine.example",
+        "address": "203.0.113.92",
+        "services": [
+          {
+            "port": 80,
+            "pages": [
+              {
+                "path": "/tea",
+                "status": 301,
+                "body": "",
+                "responseHeaders": {
+                  "Location": "/log/last"
+                }
+              },
+              {
+                "path": "/log/last",
+                "headers": {
+                  "X-Badge": "7"
+                },
+                "status": 200,
+                "body": "последним был Рен"
+              },
+              {
+                "path": "/log/last",
+                "status": 401,
+                "body": "покажи значок: заголовок X-Badge"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "След пройден до конца",
+      "requests": [
+        {
+          "method": "GET",
+          "url": "http://machine.example/log/last",
+          "headers": {
+            "X-Badge": "7"
+          },
+          "status": 200
+        }
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Имя записано",
+      "contents": {
+        "/home/trainee/station/suspect.txt": "Рен"
+      }
+    }
+  ],
+  "hints": [
+    "`curl -i http://machine.example/tea` покажет `Location`.",
+    "Заголовок добавляет `-H \"X-Badge: 7\"`."
+  ],
+  "solution": "curl -i http://machine.example/tea\ncurl -i http://machine.example/log/last\ncurl -H \"X-Badge: 7\" http://machine.example/log/last\necho \"Рен\" > suspect.txt",
+  "explanation": "301 сказал «не здесь», 401 сказал «представься». Каждый код назвал следующий шаг.",
+  "difficulty": "medium"
+}

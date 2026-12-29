@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "id": "net-ex-006",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Освободить порт службы",
+  "purpose": "Весь путь от «не запускается» до ответа по сети.",
+  "statement": "Служба `tickets` не запускается. Узнай причину в журнале, освободи её порт, запусти службу и проверь ответ по адресу `http://localhost:9000/`.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "sudo": true,
+    "processes": [
+      {
+        "pid": 640,
+        "name": "test-server",
+        "memoryMb": 70,
+        "port": 9000
+      }
+    ],
+    "services": [
+      {
+        "name": "tickets",
+        "status": "failed",
+        "port": 9000,
+        "log": "Failed to start tickets: port 9000 is already in use\n"
+      }
+    ],
+    "hosts": [
+      {
+        "name": "localhost",
+        "address": "127.0.0.1",
+        "services": [
+          {
+            "port": 9000,
+            "pages": [
+              {
+                "path": "/",
+                "status": 200,
+                "body": "билеты в продаже"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Порт освобождён",
+      "stopped": [
+        640
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Служба работает",
+      "services": {
+        "tickets": {
+          "status": "running"
+        }
+      }
+    },
+    {
+      "id": "goal-3",
+      "title": "Билеты отвечают по сети",
+      "printed": "билеты в продаже"
+    }
+  ],
+  "hints": [
+    "Причину скажет `journalctl -u tickets`, а порт покажет `ss`.",
+    "Запускает службу `sudo systemctl start tickets`."
+  ],
+  "solution": "journalctl -u tickets\nss\nkill 640\nsudo systemctl start tickets\ncurl http://localhost:9000/",
+  "explanation": "Журнал назвал порт, `ss` назвал виновника, а `curl` подтвердил, что всё работает.",
+  "difficulty": "medium"
+}

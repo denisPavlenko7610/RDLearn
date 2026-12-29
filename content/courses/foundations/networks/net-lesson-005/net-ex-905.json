@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "id": "net-ex-905",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Какой ноты не хватает",
+  "purpose": "Потерю находят по номерам, а потом просят прислать пакет ещё раз.",
+  "request": {
+    "programId": "missing-note",
+    "speaker": "kai",
+    "mood": "worried",
+    "text": "Дельта прислала песню по одной ноте. Кот съел одну. Кот не признаётся, но тихо мурлычет третью октаву. Найди, какой нет!",
+    "after": {
+      "mood": "happy",
+      "text": "Нота на месте! Песня целая. Кот отдал билет на концерт."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Кот требует авторские. За паузу."
+    }
+  },
+  "statement": "В `notes.txt` ноты с номерами от 1 до 6, порядок перепутан, одной нет. Найди пропавший номер, попроси её у узла: `http://delta.example/note?id=НОМЕР`, допиши ответ в `notes.txt` и сохрани песню по порядку в `song.txt`.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/notes.txt": "3 ми\n6 ля\n1 до\n5 соль\n2 ре\n"
+    },
+    "hosts": [
+      {
+        "name": "delta.example",
+        "address": "203.0.113.80",
+        "services": [
+          {
+            "port": 80,
+            "pages": [
+              {
+                "path": "/note?id=4",
+                "status": 200,
+                "body": "4 фа"
+              },
+              {
+                "path": "/note?id=1",
+                "status": 200,
+                "body": "1 до"
+              },
+              {
+                "path": "/note?id=2",
+                "status": 200,
+                "body": "2 ре"
+              },
+              {
+                "path": "/note?id=3",
+                "status": 200,
+                "body": "3 ми"
+              },
+              {
+                "path": "/note?id=5",
+                "status": 200,
+                "body": "5 соль"
+              },
+              {
+                "path": "/note?id=6",
+                "status": 200,
+                "body": "6 ля"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Пропавшая нота попрошена",
+      "requests": [
+        {
+          "method": "GET",
+          "url": "http://delta.example/note?id=4",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Песня по порядку",
+      "contents": {
+        "/home/trainee/station/song.txt": "1 до\n2 ре\n3 ми\n4 фа\n5 соль\n6 ля"
+      }
+    }
+  ],
+  "hints": [
+    "`sort -n notes.txt` сразу покажет дырку.",
+    "Ответ дописывают двумя стрелками: `curl \"http://delta.example/note?id=4\" >> notes.txt`."
+  ],
+  "solution": "sort -n notes.txt\ncurl \"http://delta.example/note?id=4\" >> notes.txt\nsort -n notes.txt > song.txt",
+  "explanation": "Заметить дырку в номерах и попросить повтор: так поступает TCP с каждым потерянным пакетом.",
+  "difficulty": "hard"
+}

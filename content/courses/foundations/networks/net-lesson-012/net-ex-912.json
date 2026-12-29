@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "id": "net-ex-912",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Автомат у двери",
+  "purpose": "Токен хранят в файле с закрытыми правами, а не в общем списке.",
+  "request": {
+    "programId": "door-machine",
+    "speaker": "iona",
+    "mood": "thinking",
+    "text": "Автомат выдал Рену новый пропуск, а Рен повесил его на доску объявлений. Теперь половина станции зовут Рен. Спрячь пропуск, пока кот не вошёл.",
+    "after": {
+      "mood": "happy",
+      "text": "Рен снова один. Кот вернул пропуск, но смотрит обиженно."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Автомат здоровается с котом по имени. По имени Рен."
+    }
+  },
+  "statement": "Из `board.txt` убери строку с токеном, остальное оставь. Сам токен `r-90` положи в файл `ren.token` с правами `600`. Потом проверь его запросом к `https://archive.example/shelf`.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/board.txt": "Чай в 17:00\nтокен Рена: r-90\nКот потерял мяч\n"
+    },
+    "hosts": [
+      {
+        "name": "archive.example",
+        "address": "203.0.113.40",
+        "services": [
+          {
+            "port": 443,
+            "certificate": "valid",
+            "pages": [
+              {
+                "path": "/shelf",
+                "headers": {
+                  "authorization": "Bearer r-90"
+                },
+                "status": 200,
+                "body": "полка Рена"
+              },
+              {
+                "path": "/shelf",
+                "status": 401,
+                "body": "кто ты?"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "На доске нет токена",
+      "contents": {
+        "/home/trainee/station/board.txt": "Чай в 17:00\nКот потерял мяч"
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Токен лежит в закрытом файле",
+      "contents": {
+        "/home/trainee/station/ren.token": "r-90"
+      },
+      "modes": {
+        "/home/trainee/station/ren.token": "600"
+      }
+    },
+    {
+      "id": "goal-3",
+      "title": "Пропуск работает",
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://archive.example/shelf",
+          "status": 200
+        }
+      ]
+    }
+  ],
+  "hints": [
+    "Доску правят в редакторе: `nano board.txt`.",
+    "`echo \"r-90\" > ren.token`, потом `chmod 600 ren.token`."
+  ],
+  "solution": "nano board.txt --text \"Чай в 17:00\\nКот потерял мяч\\n\"\necho \"r-90\" > ren.token\nchmod 600 ren.token\ncurl -H \"Authorization: Bearer r-90\" https://archive.example/shelf",
+  "explanation": "Токен лежит там, где его прочтёт только владелец. А побывавший на доске по-хорошему ещё и заменяют.",
+  "difficulty": "hard"
+}

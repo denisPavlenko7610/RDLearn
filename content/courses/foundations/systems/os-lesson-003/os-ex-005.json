@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "os-ex-005",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Сколько рабочих",
+  "purpose": "Для вычислений рабочих ставят столько, сколько ядер.",
+  "statement": "Программа сжатия видео только считает. Число ядер записано в `cores.txt`, а в `video.conf` стоит `workers=64`. Поставь столько рабочих, сколько ядер.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/cores.txt": "8\n",
+      "/home/trainee/station/video.conf": "quality=high\nworkers=64\n"
+    }
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Рабочих столько же, сколько ядер",
+      "contents": {
+        "/home/trainee/station/video.conf": "quality=high\nworkers=8"
+      }
+    }
+  ],
+  "hints": [
+    "Число покажет `cat cores.txt`.",
+    "`nano video.conf`: поменяй только строку `workers`."
+  ],
+  "solution": "cat cores.txt\nnano video.conf --text \"quality=high\\nworkers=8\\n\"",
+  "explanation": "64 рабочих на 8 ядрах большую часть времени стояли бы в очереди.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "id": "net-ex-002",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Обмен между станциями",
+  "purpose": "Ответ одного сервера часто говорит, кого спросить дальше.",
+  "statement": "Спроси `http://hall.example/shift`, кто дежурит. В ответе будет имя станции. Спроси у неё `/report` и сохрани ответ в `report.txt`.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "hosts": [
+      {
+        "name": "hall.example",
+        "address": "203.0.113.30",
+        "services": [
+          {
+            "port": 80,
+            "pages": [
+              {
+                "path": "/shift",
+                "status": 200,
+                "body": "дежурит north.example"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "north.example",
+        "address": "203.0.113.31",
+        "services": [
+          {
+            "port": 80,
+            "pages": [
+              {
+                "path": "/report",
+                "status": 200,
+                "body": "все насосы работают"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Дежурная станция известна",
+      "requests": [
+        {
+          "method": "GET",
+          "url": "http://hall.example/shift",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Отчёт сохранён",
+      "contents": {
+        "/home/trainee/station/report.txt": "все насосы работают"
+      }
+    }
+  ],
+  "hints": [
+    "Ответ можно отправить в файл стрелкой `>`.",
+    "Первый ответ назовёт адрес. Второй запрос: `curl http://north.example/report > report.txt`."
+  ],
+  "solution": "curl http://hall.example/shift\ncurl http://north.example/report > report.txt",
+  "explanation": "Два обмена, в каждом свой сервер. Клиентом оба раза был терминал.",
+  "difficulty": "medium"
+}

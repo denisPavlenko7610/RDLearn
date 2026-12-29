@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "net-ex-001",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Первый запрос",
+  "purpose": "Запрос из терминала показывает ответ сервера без браузера.",
+  "statement": "Спроси у станции погоды, что сейчас на улице: отправь запрос по адресу `http://weather.example/now`.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "hosts": [
+      {
+        "name": "weather.example",
+        "address": "203.0.113.20",
+        "services": [
+          {
+            "port": 80,
+            "pages": [
+              {
+                "path": "/now",
+                "status": 200,
+                "body": "дождь, +7"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Станция погоды ответила",
+      "requests": [
+        {
+          "method": "GET",
+          "url": "http://weather.example/now",
+          "status": 200
+        }
+      ],
+      "printed": "дождь, +7"
+    }
+  ],
+  "hints": [
+    "Команда называется `curl`, адрес пишут после неё.",
+    "`curl http://weather.example/now`."
+  ],
+  "solution": "curl http://weather.example/now",
+  "explanation": "Терминал сыграл роль клиента, а станция погоды роль сервера.",
+  "difficulty": "easy"
+}

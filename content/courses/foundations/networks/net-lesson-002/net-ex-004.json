@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "id": "net-ex-004",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Адрес для гостя",
+  "purpose": "Из нескольких адресов только один подходит человеку снаружи.",
+  "statement": "В `addresses.txt` три адреса сайта. Гость сидит в другом городе. Проверь через `ping`, что компьютеры отвечают, и запиши в `invite.txt` строку `http://` с тем адресом, который гость сможет открыть.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/addresses.txt": "127.0.0.1\n192.168.0.9\n203.0.113.77\n"
+    },
+    "hosts": [
+      {
+        "name": "localhost",
+        "address": "127.0.0.1"
+      },
+      {
+        "name": "site.home",
+        "address": "192.168.0.9"
+      },
+      {
+        "name": "site.example",
+        "address": "203.0.113.77"
+      }
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "В приглашении адрес, видимый снаружи",
+      "contents": {
+        "/home/trainee/station/invite.txt": "http://203.0.113.77"
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Адрес отвечает",
+      "printed": "Reply from site.example (203.0.113.77)"
+    }
+  ],
+  "hints": [
+    "`127.0.0.1` ведёт к самому гостю, `192.168…` в его домашнюю сеть.",
+    "`echo \"http://203.0.113.77\" > invite.txt`."
+  ],
+  "solution": "cat addresses.txt\nping 203.0.113.77\necho \"http://203.0.113.77\" > invite.txt",
+  "explanation": "Снаружи виден только обычный адрес интернета.",
+  "difficulty": "medium"
+}
