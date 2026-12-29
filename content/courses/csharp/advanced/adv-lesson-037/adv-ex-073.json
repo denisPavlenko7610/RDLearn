@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-073",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Один раз",
+  "statement": "Сделай повторный `Dispose` безопасным: закрытие происходит один раз.",
+  "starterCode": "int calls = 2;\nvar port = new Port();\nfor (int i = 0; i < calls; i++)\n    port.Dispose();\nConsole.WriteLine($\"{port.Closings} {calls}\");\n\nclass Port : IDisposable\n{\n    public int Closings { get; private set; }\n    public void Dispose() => Closings++;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1 2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int calls = 2;",
+          "to": "int calls = 4;"
+        }
+      ],
+      "expectedStdout": "1 4\n"
+    }
+  ],
+  "hints": [
+    "Что помнить между вызовами?",
+    "Закрыт ли уже ресурс.",
+    "Флаг closed и ранний return."
+  ],
+  "solution": "int calls = 2;\nvar port = new Port();\nfor (int i = 0; i < calls; i++)\n    port.Dispose();\nConsole.WriteLine($\"{port.Closings} {calls}\");\n\nclass Port : IDisposable\n{\n    private bool closed;\n    public int Closings { get; private set; }\n    public void Dispose()\n    {\n        if (closed)\n            return;\n        closed = true;\n        Closings++;\n    }\n}\n",
+  "explanation": "Повторный вызов ничего не делает.",
+  "difficulty": "easy",
+  "purpose": "Освободить свой ресурс один раз и не трогать чужой."
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-079",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Round-trip",
+  "statement": "Сохрани объект в JSON, прочитай и выведи, совпал ли результат.",
+  "starterCode": "using System.Text.Json;\n\nint level = 3;\nvar save = new Save(level, \"base\");\nvar json = JsonSerializer.Serialize(save);\nvar back = new Save(0, \"\");\nConsole.WriteLine(json);\nConsole.WriteLine(back == save);\n\nrecord Save(int Level, string Name);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "{\"Level\":3,\"Name\":\"base\"}\nTrue\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int level = 3;",
+          "to": "int level = 0;"
+        }
+      ],
+      "expectedStdout": "{\"Level\":0,\"Name\":\"base\"}\nTrue\n"
+    }
+  ],
+  "hints": [
+    "Как прочитать строку обратно?",
+    "Deserialize<Save>.",
+    "JsonSerializer.Deserialize<Save>(json)"
+  ],
+  "solution": "using System.Text.Json;\n\nint level = 3;\nvar save = new Save(level, \"base\");\nvar json = JsonSerializer.Serialize(save);\nvar back = JsonSerializer.Deserialize<Save>(json);\nConsole.WriteLine(json);\nConsole.WriteLine(back == save);\n\nrecord Save(int Level, string Name);\n",
+  "explanation": "Сравнение записей проверяет все поля.",
+  "difficulty": "easy",
+  "purpose": "Сохранить и прочитать данные своим конвертером."
+}

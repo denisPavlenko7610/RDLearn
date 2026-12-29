@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-077",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Копия с начала",
+  "statement": "Скопируй данные в `target` и выведи длину копии. Позиция после записи стоит в конце.",
+  "starterCode": "using System.IO;\n\nbyte[] data = { 1, 2, 3 };\nvar source = new MemoryStream();\nsource.Write(data);\nvar target = new MemoryStream();\nsource.CopyTo(target);\nConsole.WriteLine(target.Length);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "byte[] data = { 1, 2, 3 };",
+          "to": "byte[] data = { 9, 9, 9, 9 };"
+        }
+      ],
+      "expectedStdout": "4\n"
+    }
+  ],
+  "hints": [
+    "Где стоит позиция после Write?",
+    "В конце.",
+    "source.Position = 0 перед CopyTo."
+  ],
+  "solution": "using System.IO;\n\nbyte[] data = { 1, 2, 3 };\nvar source = new MemoryStream();\nsource.Write(data);\nsource.Position = 0;\nvar target = new MemoryStream();\nsource.CopyTo(target);\nConsole.WriteLine(target.Length);\n",
+  "explanation": "Копирование начинается с текущей позиции.",
+  "difficulty": "easy",
+  "purpose": "Скопировать поток целиком, начиная с начала."
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-075",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Дождаться сброса",
+  "statement": "Освободи `Buffer` асинхронно, чтобы записи не потерялись, и выведи сохранённое.",
+  "starterCode": "using System.Collections.Generic;\nusing System.Threading.Tasks;\n\nstring line = \"тревога\";\nvar saved = new List<string>();\nvar buffer = new Buffer(saved);\nbuffer.Add(line);\nConsole.WriteLine(string.Join(\",\", saved));\n\nclass Buffer(List<string> target) : IAsyncDisposable\n{\n    private readonly List<string> pending = new();\n    public void Add(string text) => pending.Add(text);\n    public async ValueTask DisposeAsync()\n    {\n        await Task.CompletedTask;\n        target.AddRange(pending);\n    }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "тревога\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string line = \"тревога\";",
+          "to": "string line = \"отчёт\";"
+        }
+      ],
+      "expectedStdout": "отчёт\n"
+    }
+  ],
+  "hints": [
+    "Кто переносит записи в хранилище?",
+    "DisposeAsync.",
+    "await using (...) { ... }"
+  ],
+  "solution": "using System.Collections.Generic;\nusing System.Threading.Tasks;\n\nstring line = \"тревога\";\nvar saved = new List<string>();\nawait using (var buffer = new Buffer(saved))\n{\n    buffer.Add(line);\n}\nConsole.WriteLine(string.Join(\",\", saved));\n\nclass Buffer(List<string> target) : IAsyncDisposable\n{\n    private readonly List<string> pending = new();\n    public void Add(string text) => pending.Add(text);\n    public async ValueTask DisposeAsync()\n    {\n        await Task.CompletedTask;\n        target.AddRange(pending);\n    }\n}\n",
+  "explanation": "Освобождение сбрасывает накопленное.",
+  "difficulty": "medium",
+  "purpose": "Освободить ресурс асинхронно и в правильном порядке."
+}

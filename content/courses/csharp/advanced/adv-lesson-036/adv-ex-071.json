@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-071",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Очередь с концом",
+  "statement": "Запиши `count` чисел, заверши канал и выведи их сумму.",
+  "starterCode": "using System.Threading.Channels;\nusing System.Threading.Tasks;\n\nint count = 3;\nvar channel = Channel.CreateUnbounded<int>();\nfor (int i = 1; i <= count; i++)\n    channel.Writer.TryWrite(i);\nchannel.Writer.Complete();\nint total = 0;\nif (channel.Reader.TryRead(out int first))\n    total = first;\nConsole.WriteLine(total);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "6\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int count = 3;",
+          "to": "int count = 5;"
+        }
+      ],
+      "expectedStdout": "15\n"
+    }
+  ],
+  "hints": [
+    "Что делает читатель без Complete?",
+    "Ждёт следующий элемент вечно.",
+    "channel.Writer.Complete() до чтения."
+  ],
+  "solution": "using System.Threading.Channels;\nusing System.Threading.Tasks;\n\nint count = 3;\nvar channel = Channel.CreateUnbounded<int>();\nfor (int i = 1; i <= count; i++)\n    channel.Writer.TryWrite(i);\nchannel.Writer.Complete();\nint total = 0;\nawait foreach (var value in channel.Reader.ReadAllAsync())\n    total += value;\nConsole.WriteLine(total);\n",
+  "explanation": "Завершение канала заканчивает чтение.",
+  "difficulty": "medium",
+  "purpose": "Передать данные через канал с ограничением и завершением."
+}

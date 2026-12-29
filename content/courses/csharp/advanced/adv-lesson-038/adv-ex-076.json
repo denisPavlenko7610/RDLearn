@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-076",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Порядок закрытия",
+  "statement": "Выведи порядок закрытия двух шагов. Зависимый открыт вторым и должен закрыться первым.",
+  "starterCode": "using System.Threading.Tasks;\n\nstring outer = \"сеть\";\n{\n    await using var second = new Step(\"буфер\");\n    await using var first = new Step(outer);\n}\n\nclass Step(string name) : IAsyncDisposable\n{\n    public ValueTask DisposeAsync()\n    {\n        Console.WriteLine(name);\n        return ValueTask.CompletedTask;\n    }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "буфер\nсеть\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string outer = \"сеть\";",
+          "to": "string outer = \"файл\";"
+        }
+      ],
+      "expectedStdout": "буфер\nфайл\n"
+    }
+  ],
+  "hints": [
+    "Что открыто последним?",
+    "Буфер — его и закрывают первым.",
+    "Два объявления await using по порядку создания."
+  ],
+  "solution": "using System.Threading.Tasks;\n\nstring outer = \"сеть\";\n{\n    await using var first = new Step(outer);\n    await using var second = new Step(\"буфер\");\n}\n\nclass Step(string name) : IAsyncDisposable\n{\n    public ValueTask DisposeAsync()\n    {\n        Console.WriteLine(name);\n        return ValueTask.CompletedTask;\n    }\n}\n",
+  "explanation": "Стек освобождения обратен порядку создания.",
+  "difficulty": "medium",
+  "purpose": "Освободить ресурс асинхронно и в правильном порядке."
+}

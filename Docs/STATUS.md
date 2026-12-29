@@ -1,5 +1,9 @@
 # Статус RDLearn
 
+## CF-3194 — C# Advanced, ресурсы и ввод-вывод
+
+2026-12-29, **done**. ADV-036–040 в `review`: каналы, владение IDisposable, IAsyncDisposable, потоки, конвертеры System.Text.Json; десять заданий. Закрыты CF-3194. `content:validate` прошла; эталоны, наборы данных и примеры скомпилированы Roslyn из SDK 10.0.116 со ссылками браузерной среды. Не проверено: `preflight`, `content:verify-dotnet`, вид и запуск в браузере.
+
 ## CF-3193 — C# Advanced, конкурентность
 
 2026-12-29, **done**. ADV-031–035 в `review`: гонки, lock, Interlocked, SemaphoreSlim, ConcurrentDictionary; десять заданий с заданным порядком действий, потому что на сайте один поток. Закрыты CF-3193. `content:validate` прошла; эталоны, наборы данных и примеры скомпилированы Roslyn из SDK 10.0.116 со ссылками браузерной среды. Не проверено: `preflight`, `content:verify-dotnet`, вид и запуск в браузере.

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-078",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Свой цикл чтения",
+  "statement": "Посчитай байты, читая кусками по два, включая случай пустого потока.",
+  "starterCode": "using System.IO;\n\nbyte[] data = { 1, 2, 3, 4, 5 };\nvar source = new MemoryStream(data);\nvar buffer = new byte[2];\nint total = 0, chunks = 0, read;\ndo\n{\n    read = source.Read(buffer, 0, buffer.Length);\n    total += buffer.Length;\n    chunks++;\n} while (read == buffer.Length);\nConsole.WriteLine($\"{total} {chunks}\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "5 3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "byte[] data = { 1, 2, 3, 4, 5 };",
+          "to": "byte[] data = { };"
+        }
+      ],
+      "expectedStdout": "0 0\n"
+    }
+  ],
+  "hints": [
+    "Чему равен конец потока?",
+    "Read вернул 0.",
+    "while ((read = source.Read(...)) > 0)"
+  ],
+  "solution": "using System.IO;\n\nbyte[] data = { 1, 2, 3, 4, 5 };\nvar source = new MemoryStream(data);\nvar buffer = new byte[2];\nint total = 0, chunks = 0, read;\nwhile ((read = source.Read(buffer, 0, buffer.Length)) > 0)\n{\n    total += read;\n    chunks++;\n}\nConsole.WriteLine($\"{total} {chunks}\");\n",
+  "explanation": "Пустой поток не заходит в цикл.",
+  "difficulty": "medium",
+  "purpose": "Скопировать поток целиком, начиная с начала."
+}

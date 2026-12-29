@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-072",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Переполнение",
+  "statement": "Канал вмещает два элемента. Выведи, сколько удалось записать.",
+  "starterCode": "using System.Threading.Channels;\n\nint attempts = 5;\nvar channel = Channel.CreateBounded<int>(2);\nint accepted = 0;\nfor (int i = 0; i < attempts; i++)\n{\n    channel.Writer.TryWrite(i);\n    accepted++;\n}\nConsole.WriteLine(accepted);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int attempts = 5;",
+          "to": "int attempts = 1;"
+        }
+      ],
+      "expectedStdout": "1\n"
+    }
+  ],
+  "hints": [
+    "Что возвращает TryWrite?",
+    "Получилось ли записать.",
+    "if (channel.Writer.TryWrite(i)) accepted++;"
+  ],
+  "solution": "using System.Threading.Channels;\n\nint attempts = 5;\nvar channel = Channel.CreateBounded<int>(2);\nint accepted = 0;\nfor (int i = 0; i < attempts; i++)\n    if (channel.Writer.TryWrite(i))\n        accepted++;\nConsole.WriteLine(accepted);\n",
+  "explanation": "Результат TryWrite говорит о переполнении.",
+  "difficulty": "medium",
+  "purpose": "Передать данные через канал с ограничением и завершением."
+}

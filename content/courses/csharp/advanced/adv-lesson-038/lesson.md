@@ -1,0 +1,91 @@
+# IAsyncDisposable: асинхронное освобождение
+
+Ты научишься освобождать ресурс, которому для этого нужно ожидание.
+
+## Архив Горизонта
+
+Буфер отправки закрывали, не дождавшись записи, и хвост журнала пропадал.
+
+## await using
+
+```csharp run
+using System.Threading.Tasks;
+
+await using (var log = new Log())
+{
+    Console.WriteLine("пишу");
+}
+Console.WriteLine("после блока");
+
+class Log : IAsyncDisposable
+{
+    public async ValueTask DisposeAsync()
+    {
+        await Task.CompletedTask;
+        Console.WriteLine("сброс буфера");
+    }
+}
+```
+
+```text output
+пишу
+сброс буфера
+после блока
+```
+
+`await using` вызывает `DisposeAsync` и ждёт его. Если освобождение пишет в сеть или файл, ждать асинхронно лучше, чем блокировать поток.
+
+```quiz csa-q-381
+Когда нужен IAsyncDisposable?
+- [x] Когда освобождение само требует асинхронной работы
+- [ ] Для любого объекта
+- [ ] Только для строк
+> Обычным объектам хватает IDisposable.
+```
+
+## Порядок освобождения
+
+```csharp run
+using System.Threading.Tasks;
+
+{
+    await using var first = new Step("первый");
+    await using var second = new Step("второй");
+    Console.WriteLine("работа");
+}
+
+class Step(string name) : IAsyncDisposable
+{
+    public ValueTask DisposeAsync()
+    {
+        Console.WriteLine($"закрыт {name}");
+        return ValueTask.CompletedTask;
+    }
+}
+```
+
+```text output
+работа
+закрыт второй
+закрыт первый
+```
+
+Объекты освобождаются в порядке, обратном созданию, как стопка: то, что открыто последним, закрывается первым.
+
+```quiz csa-q-382
+В каком порядке закрываются два объявления await using?
+- [x] В обратном созданию
+- [ ] В порядке создания
+- [ ] Случайно
+> Второй может зависеть от первого.
+```
+
+## Ограничения
+
+`ValueTask` из `DisposeAsync` нельзя ждать дважды. Если тип поддерживает оба интерфейса, в асинхронном коде выбирайте `await using`.
+
+## Что запомнить
+
+- `await using` ждёт освобождения.
+- Порядок обратный созданию.
+- Без `await` хвост работы может потеряться.

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-074",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Чужой ресурс",
+  "statement": "Обёртка не должна закрывать порт, если не владеет им.",
+  "starterCode": "bool owns = false;\nvar port = new Port();\nvar reader = new Reader(port, owns);\nreader.Dispose();\nConsole.WriteLine(port.IsOpen ? \"открыт\" : \"закрыт\");\n\nclass Port : IDisposable\n{\n    public bool IsOpen { get; private set; } = true;\n    public void Dispose() => IsOpen = false;\n}\n\nclass Reader(Port port, bool ownsPort) : IDisposable\n{\n    public void Dispose()\n    {\n        port.Dispose();\n    }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "открыт\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "bool owns = false;",
+          "to": "bool owns = true;"
+        }
+      ],
+      "expectedStdout": "закрыт\n"
+    }
+  ],
+  "hints": [
+    "Когда обёртка вправе закрыть порт?",
+    "Только если владеет им.",
+    "if (ownsPort) port.Dispose();"
+  ],
+  "solution": "bool owns = false;\nvar port = new Port();\nvar reader = new Reader(port, owns);\nreader.Dispose();\nConsole.WriteLine(port.IsOpen ? \"открыт\" : \"закрыт\");\n\nclass Port : IDisposable\n{\n    public bool IsOpen { get; private set; } = true;\n    public void Dispose() => IsOpen = false;\n}\n\nclass Reader(Port port, bool ownsPort) : IDisposable\n{\n    public void Dispose()\n    {\n        if (ownsPort)\n            port.Dispose();\n    }\n}\n",
+  "explanation": "Владение передают явно.",
+  "difficulty": "medium",
+  "purpose": "Освободить свой ресурс один раз и не трогать чужой."
+}

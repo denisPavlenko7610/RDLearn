@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-080",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Свой вид значения",
+  "statement": "Конвертер пишет точку строкой `X;Y`. Допиши чтение, чтобы round-trip сошёлся.",
+  "starterCode": "using System.Text.Json;\nusing System.Text.Json.Serialization;\n\nint x = 3, y = 4;\nvar options = new JsonSerializerOptions { Converters = { new PointConverter() } };\nvar json = JsonSerializer.Serialize(new Point(x, y), options);\nvar back = JsonSerializer.Deserialize<Point>(json, options);\nConsole.WriteLine($\"{json} {back}\");\n\nrecord Point(int X, int Y);\n\nclass PointConverter : JsonConverter<Point>\n{\n    public override Point Read(ref Utf8JsonReader reader, Type type, JsonSerializerOptions options)\n        => new Point(0, 0);\n\n    public override void Write(Utf8JsonWriter writer, Point value, JsonSerializerOptions options)\n        => writer.WriteStringValue($\"{value.X};{value.Y}\");\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "\"3;4\" Point { X = 3, Y = 4 }\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int x = 3, y = 4;",
+          "to": "int x = -1, y = 7;"
+        }
+      ],
+      "expectedStdout": "\"-1;7\" Point { X = -1, Y = 7 }\n"
+    }
+  ],
+  "hints": [
+    "Что вернуть из Read?",
+    "Точку из двух частей строки.",
+    "reader.GetString().Split(';') и int.Parse."
+  ],
+  "solution": "using System.Text.Json;\nusing System.Text.Json.Serialization;\n\nint x = 3, y = 4;\nvar options = new JsonSerializerOptions { Converters = { new PointConverter() } };\nvar json = JsonSerializer.Serialize(new Point(x, y), options);\nvar back = JsonSerializer.Deserialize<Point>(json, options);\nConsole.WriteLine($\"{json} {back}\");\n\nrecord Point(int X, int Y);\n\nclass PointConverter : JsonConverter<Point>\n{\n    public override Point Read(ref Utf8JsonReader reader, Type type, JsonSerializerOptions options)\n    {\n        var parts = reader.GetString()!.Split(';');\n        return new Point(int.Parse(parts[0]), int.Parse(parts[1]));\n    }\n\n    public override void Write(Utf8JsonWriter writer, Point value, JsonSerializerOptions options)\n        => writer.WriteStringValue($\"{value.X};{value.Y}\");\n}\n",
+  "explanation": "Чтение повторяет правило записи.",
+  "difficulty": "medium",
+  "purpose": "Сохранить и прочитать данные своим конвертером."
+}
