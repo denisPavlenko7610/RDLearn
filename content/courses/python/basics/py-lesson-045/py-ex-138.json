@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-138",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Шумный журнал",
+  "purpose": "Сравнить версии как числа и проверить обновление тестами.",
+  "statement": "errors — имена пакетов из строк журнала. Выведи два самых частых в виде «пакет: N», при равенстве — по алфавиту.",
+  "starterCode": "errors = [\"rich\", \"httpx\", \"httpx\", \"rich\", \"httpx\", \"yaml\"]\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "httpx: 3\nrich: 2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "errors = [\"rich\", \"httpx\", \"httpx\", \"rich\", \"httpx\", \"yaml\"]",
+          "to": "errors = [\"yaml\"]"
+        }
+      ],
+      "expectedStdout": "yaml: 1\n"
+    }
+  ],
+  "hints": [
+    "Что посчитать перед сортировкой?",
+    "Собери словарь счётчиков и отсортируй по (-число, имя).",
+    "sorted(counts, key=lambda key: (-counts[key], key))[:2]"
+  ],
+  "solution": "errors = [\"rich\", \"httpx\", \"httpx\", \"rich\", \"httpx\", \"yaml\"]\ncounts = {}\nfor name in errors:\n    counts[name] = counts.get(name, 0) + 1\nfor name in sorted(counts, key=lambda key: (-counts[key], key))[:2]:\n    print(f\"{name}: {counts[name]}\")\n",
+  "explanation": "Частые поломки разбирают первыми.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "log-top",
+    "speaker": "vera",
+    "mood": "thinking",
+    "text": "После обновления журнал полон ошибок. Хочу начать с пакетов, которые падают чаще всего.",
+    "after": {
+      "mood": "happy",
+      "text": "Два главных виновника найдены. Откачу сначала первый."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Виновник всего один. Утро будет коротким."
+    }
+  }
+}

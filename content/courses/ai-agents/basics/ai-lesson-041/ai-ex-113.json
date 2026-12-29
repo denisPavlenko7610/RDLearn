@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-113",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Вопрос за стойкой",
+  "purpose": "Собрать путь от вопроса к найденным фрагментам и запросу модели.",
+  "statement": "menu — название раздела → текст. Выведи названия разделов, где встречается word, по алфавиту, или «спросите у Сэма».",
+  "starterCode": "menu = {\"напитки\": \"какао и чай\", \"утро\": \"какао с булкой\", \"обед\": \"суп\"}\nword = \"какао\"\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "напитки, утро\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "word = \"какао\"",
+          "to": "word = \"пицца\""
+        }
+      ],
+      "expectedStdout": "спросите у Сэма\n"
+    }
+  ],
+  "hints": [
+    "Что искать: в названиях или в текстах?",
+    "Отбери названия по условию word in text.",
+    "found = sorted(name for name, text in menu.items() if word in text)"
+  ],
+  "solution": "menu = {\"напитки\": \"какао и чай\", \"утро\": \"какао с булкой\", \"обед\": \"суп\"}\nword = \"какао\"\nfound = sorted(name for name, text in menu.items() if word in text)\nprint(\", \".join(found) if found else \"спросите у Сэма\")\n",
+  "explanation": "Поиск возвращает источники, а без них программа честно говорит, что не знает.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "cafe-answer",
+    "speaker": "sam",
+    "mood": "neutral",
+    "text": "Помощник у стойки отвечает про блюда, которых у меня нет. Пусть сначала заглянет в меню.",
+    "after": {
+      "mood": "happy",
+      "text": "Теперь он отвечает по меню, а не по фантазии."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Пиццу отправил ко мне. Правильно, поговорим."
+    }
+  }
+}

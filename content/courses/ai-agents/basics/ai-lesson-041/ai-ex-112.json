@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-112",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Нет фрагментов — нет ответа",
+  "purpose": "Собрать путь от вопроса к найденным фрагментам и запросу модели.",
+  "statement": "answer(chunks) вызывает модель только при непустом списке. Выведи «ответ по N фрагм.» или «не нашёл в документах».",
+  "starterCode": "chunks = []\n\ndef answer(chunks):\n    return f\"ответ по {len(chunks)} фрагм.\"  # Учти пустой поиск\n\nprint(answer(chunks))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "не нашёл в документах\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "chunks = []",
+          "to": "chunks = [\"a\", \"b\"]"
+        }
+      ],
+      "expectedStdout": "ответ по 2 фрагм.\n"
+    }
+  ],
+  "hints": [
+    "Когда модель вызывать не нужно?",
+    "Пустой список ложен в условии.",
+    "if not chunks: return \"не нашёл в документах\""
+  ],
+  "solution": "chunks = []\n\ndef answer(chunks):\n    if not chunks:\n        return \"не нашёл в документах\"\n    return f\"ответ по {len(chunks)} фрагм.\"\n\nprint(answer(chunks))\n",
+  "explanation": "Отказ при пустом поиске защищает от выдуманного ответа.",
+  "difficulty": "easy"
+}

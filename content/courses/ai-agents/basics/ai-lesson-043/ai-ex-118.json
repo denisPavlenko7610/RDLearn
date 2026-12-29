@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-118",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Recall на k",
+  "purpose": "Переставить кандидатов точной оценкой и посчитать recall@k.",
+  "statement": "Выведи recall@k с двумя знаками после точки. Если relevant пуст, выведи «нет разметки».",
+  "starterCode": "found, relevant = [\"d1\", \"d2\", \"d3\", \"d4\"], {\"d2\", \"d4\"}\nk = 2\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "0.50\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "k = 2",
+          "to": "k = 4"
+        }
+      ],
+      "expectedStdout": "1.00\n"
+    }
+  ],
+  "hints": [
+    "Какую часть found нужно взять?",
+    "Возьми срез found[:k] и пересеки с relevant.",
+    "len(set(found[:k]) & relevant) / len(relevant)"
+  ],
+  "solution": "found, relevant = [\"d1\", \"d2\", \"d3\", \"d4\"], {\"d2\", \"d4\"}\nk = 2\nif relevant:\n    print(f\"{len(set(found[:k]) & relevant) / len(relevant):.2f}\")\nelse:\n    print(\"нет разметки\")\n",
+  "explanation": "Чем больше k, тем выше recall, но тем длиннее контекст.",
+  "difficulty": "medium"
+}

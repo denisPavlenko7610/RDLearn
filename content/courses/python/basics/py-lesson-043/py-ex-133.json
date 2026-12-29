@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-133",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Есть ли зависимости",
+  "purpose": "Описать проект в pyproject.toml и установить его для разработки.",
+  "statement": "Выведи количество зависимостей проекта. Если ключа dependencies нет, выведи 0.",
+  "starterCode": "text = '[project]\\nname = \"a\"\\ndependencies = [\"rich\", \"httpx\"]'\nimport tomllib\nproject = tomllib.loads(text)[\"project\"]\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "text = '[project]\\nname = \"a\"\\ndependencies = [\"rich\", \"httpx\"]'",
+          "to": "text = '[project]\\nname = \"b\"'"
+        }
+      ],
+      "expectedStdout": "0\n"
+    }
+  ],
+  "hints": [
+    "Как безопасно взять ключ, которого может не быть?",
+    "get с пустым списком по умолчанию.",
+    "len(project.get(\"dependencies\", []))"
+  ],
+  "solution": "text = '[project]\\nname = \"a\"\\ndependencies = [\"rich\", \"httpx\"]'\nimport tomllib\nproject = tomllib.loads(text)[\"project\"]\nprint(len(project.get(\"dependencies\", [])))\n",
+  "explanation": "Необязательные поля читают через get.",
+  "difficulty": "easy"
+}

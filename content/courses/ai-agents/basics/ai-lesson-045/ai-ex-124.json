@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-124",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "До и после",
+  "purpose": "Посчитать recall поиска и точность ссылок на эталонном наборе.",
+  "statement": "before и after — по списку 1 и 0: ответил ли помощник верно на каждый вопрос. Выведи номера вопросов (с 1), которые перестали получаться, или «поломок нет».",
+  "starterCode": "before = [1, 1, 0, 1]\nafter = [1, 0, 1, 0]\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "[2, 4]\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "after = [1, 0, 1, 0]",
+          "to": "after = [1, 1, 1, 1]"
+        }
+      ],
+      "expectedStdout": "поломок нет\n"
+    }
+  ],
+  "hints": [
+    "Какие пары значений означают поломку?",
+    "Было 1, стало 0. Пройди пары через zip.",
+    "if old and not new"
+  ],
+  "solution": "before = [1, 1, 0, 1]\nafter = [1, 0, 1, 0]\nbroken = [n for n, (old, new) in enumerate(zip(before, after), 1) if old and not new]\nprint(broken if broken else \"поломок нет\")\n",
+  "explanation": "Общий процент может не измениться, хотя отдельные вопросы сломались.",
+  "difficulty": "medium",
+  "request": {
+    "programId": "model-accuracy",
+    "speaker": "mark",
+    "mood": "thinking",
+    "text": "Поменял настройки поиска. Средняя оценка та же, а люди жалуются. Покажи, что именно сломалось.",
+    "after": {
+      "mood": "proud",
+      "text": "Вот они, два конкретных вопроса. С этим можно работать."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Поломок нет. Записываю эту настройку как текущую."
+    }
+  }
+}

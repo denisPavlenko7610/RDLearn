@@ -365,3 +365,16 @@
 | Иона | book-finder | ai-ex-101 |
 | Вера | log-search | ai-ex-104 |
 | Сэм | menu-search | ai-ex-110 |
+
+### Девятые модули Python и AI
+
+| Герой | Идентификатор программы | Задание |
+|---|---|---|
+| Дина | screen-label | py-ex-128 |
+| Рен | supply-list | py-ex-131 |
+| Арсен | cli-route | py-ex-135 |
+| Вера | log-top | py-ex-138 |
+| Сэм | cafe-answer | ai-ex-113 |
+| Иона | archive-sync | ai-ex-116 |
+| Вера | source-card | ai-ex-121 |
+| Марк | model-accuracy | ai-ex-124 |

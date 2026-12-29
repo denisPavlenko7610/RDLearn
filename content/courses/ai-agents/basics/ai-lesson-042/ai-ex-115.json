@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-115",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Одинаковый текст",
+  "purpose": "Обновлять индекс по отпечаткам: добавлять, заменять и удалять.",
+  "statement": "Выведи «совпадает», если SHA-256 текстов first и second равны, иначе «изменён».",
+  "starterCode": "first, second = \"насос\", \"насос\"\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "совпадает\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "first, second = \"насос\", \"насос\"",
+          "to": "first, second = \"насос\", \"насос \""
+        }
+      ],
+      "expectedStdout": "изменён\n"
+    }
+  ],
+  "hints": [
+    "Что принимает hashlib.sha256: строку или байты?",
+    "Строку сначала превращают в байты методом encode.",
+    "hashlib.sha256(first.encode()).digest()"
+  ],
+  "solution": "first, second = \"насос\", \"насос\"\nimport hashlib\nsame = hashlib.sha256(first.encode()).digest() == hashlib.sha256(second.encode()).digest()\nprint(\"совпадает\" if same else \"изменён\")\n",
+  "explanation": "Даже один пробел меняет отпечаток.",
+  "difficulty": "easy"
+}

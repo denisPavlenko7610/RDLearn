@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-135",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Команды пульта",
+  "purpose": "Разложить проект на код и тесты и написать точку входа с аргументами.",
+  "statement": "main(args): первая часть — команда open или close, вторая — шлюз. Выведи «открыт X» или «закрыт X», иначе «неизвестная команда».",
+  "starterCode": "args = [\"open\", \"B2\"]\n\ndef main(args):\n    print(args)  # Разбери команду\n\nmain(args)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "открыт B2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "args = [\"open\", \"B2\"]",
+          "to": "args = [\"jump\", \"B2\"]"
+        }
+      ],
+      "expectedStdout": "неизвестная команда\n"
+    }
+  ],
+  "hints": [
+    "Как связать команду со словом?",
+    "Удобен словарь {\"open\": \"открыт\", ...}.",
+    "if len(args) == 2 and args[0] in words:"
+  ],
+  "solution": "args = [\"open\", \"B2\"]\n\ndef main(args):\n    words = {\"open\": \"открыт\", \"close\": \"закрыт\"}\n    if len(args) == 2 and args[0] in words:\n        print(words[args[0]], args[1])\n    else:\n        print(\"неизвестная команда\")\n\nmain(args)\n",
+  "explanation": "Неизвестную команду отклоняют с понятным сообщением.",
+  "difficulty": "medium",
+  "request": {
+    "programId": "cli-route",
+    "speaker": "arsen",
+    "mood": "neutral",
+    "text": "Переключаю шлюзы из терминала, и опечатка в команде пока ничем не отличается от приказа.",
+    "after": {
+      "mood": "happy",
+      "text": "Команда выполнена, и подпись понятная."
+    },
+    "again": {
+      "mood": "proud",
+      "text": "Опечатка отклонена. Ни один шлюз не дёрнулся."
+    }
+  }
+}

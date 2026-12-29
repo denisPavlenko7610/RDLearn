@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-120",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Порог доверия",
+  "purpose": "Сверить цитату с фрагментом и отказаться, когда данных не хватает.",
+  "statement": "found — пары «источник, близость». Выведи по алфавиту источники с близостью не ниже 0.5 или «в документах этого нет».",
+  "starterCode": "found = [(\"b\", 0.7), (\"a\", 0.6), (\"c\", 0.2)]\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "a, b\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "found = [(\"b\", 0.7), (\"a\", 0.6), (\"c\", 0.2)]",
+          "to": "found = [(\"c\", 0.2)]"
+        }
+      ],
+      "expectedStdout": "в документах этого нет\n"
+    }
+  ],
+  "hints": [
+    "Что делать, когда ничего не прошло порог?",
+    "Пустой список ложен: подставь сообщение.",
+    "good = sorted(name for name, score in found if score >= 0.5)"
+  ],
+  "solution": "found = [(\"b\", 0.7), (\"a\", 0.6), (\"c\", 0.2)]\ngood = sorted(name for name, score in found if score >= 0.5)\nprint(\", \".join(good) if good else \"в документах этого нет\")\n",
+  "explanation": "Честный отказ лучше ответа по далёкому тексту.",
+  "difficulty": "medium"
+}

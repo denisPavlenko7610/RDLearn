@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-129",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Только пакеты",
+  "purpose": "Создать окружение проекта и повторить установку по списку зависимостей.",
+  "statement": "requirements — строки файла. Выведи имена пакетов, пропуская пустые строки и комментарии.",
+  "starterCode": "requirements = [\"rich==13.9\", \"\", \"# тесты\", \"pytest==8.3\"]\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "['rich', 'pytest']\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "requirements = [\"rich==13.9\", \"\", \"# тесты\", \"pytest==8.3\"]",
+          "to": "requirements = [\"# пусто\"]"
+        }
+      ],
+      "expectedStdout": "[]\n"
+    }
+  ],
+  "hints": [
+    "Какие строки не являются пакетами?",
+    "Отсей пустые и начинающиеся с #, затем возьми часть до ==.",
+    "line.split(\"==\")[0]"
+  ],
+  "solution": "requirements = [\"rich==13.9\", \"\", \"# тесты\", \"pytest==8.3\"]\nnames = [line.split(\"==\")[0] for line in requirements if line and not line.startswith(\"#\")]\nprint(names)\n",
+  "explanation": "Комментарии и пустые строки не устанавливаются.",
+  "difficulty": "medium"
+}

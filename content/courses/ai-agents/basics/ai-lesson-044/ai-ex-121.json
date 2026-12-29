@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-121",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Подпись под ответом",
+  "purpose": "Сверить цитату с фрагментом и отказаться, когда данных не хватает.",
+  "statement": "used — номера фрагментов из ответа, sources — номер → файл. Выведи по одному файлу на строку без повторов, по алфавиту. Неизвестные номера пропусти.",
+  "starterCode": "sources = {1: \"gate.md\", 2: \"pump.md\"}\nused = [2, 1, 2, 9]\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "gate.md\npump.md\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "used = [2, 1, 2, 9]",
+          "to": "used = [1]"
+        }
+      ],
+      "expectedStdout": "gate.md\n"
+    }
+  ],
+  "hints": [
+    "Как убрать повторы и чужие номера?",
+    "Собери множество только из номеров, которые есть в sources.",
+    "{sources[n] for n in used if n in sources}"
+  ],
+  "solution": "sources = {1: \"gate.md\", 2: \"pump.md\"}\nused = [2, 1, 2, 9]\nfor name in sorted({sources[n] for n in used if n in sources}):\n    print(name)\n",
+  "explanation": "Ссылаться можно только на то, что действительно передали.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "source-card",
+    "speaker": "vera",
+    "mood": "thinking",
+    "text": "Под ответом помощника нужны названия файлов. Номера в скобках мне ничего не говорят.",
+    "after": {
+      "mood": "happy",
+      "text": "Под ответом две понятные подписи."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Ответ опирается на один файл, и это сразу видно."
+    }
+  }
+}

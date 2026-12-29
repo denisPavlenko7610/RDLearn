@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-111",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Запрос с номерами",
+  "purpose": "Собрать путь от вопроса к найденным фрагментам и запросу модели.",
+  "statement": "Выведи фрагменты chunks с номерами «[1] текст», каждый с новой строки, а после них «Вопрос: …».",
+  "starterCode": "chunks, question = [\"давление 98\", \"клапан закрыт\"], \"что с шлюзом\"\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "[1] давление 98\n[2] клапан закрыт\nВопрос: что с шлюзом\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "chunks, question = [\"давление 98\", \"клапан закрыт\"], \"что с шлюзом\"",
+          "to": "chunks, question = [\"света нет\"], \"что в депо\""
+        }
+      ],
+      "expectedStdout": "[1] света нет\nВопрос: что в депо\n"
+    }
+  ],
+  "hints": [
+    "Как получить номер вместе с элементом?",
+    "enumerate(chunks, 1) начинает с единицы.",
+    "print(f\"[{number}] {chunk}\")"
+  ],
+  "solution": "chunks, question = [\"давление 98\", \"клапан закрыт\"], \"что с шлюзом\"\nfor number, chunk in enumerate(chunks, 1):\n    print(f\"[{number}] {chunk}\")\nprint(f\"Вопрос: {question}\")\n",
+  "explanation": "Номера позволяют ответу ссылаться на источник.",
+  "difficulty": "easy"
+}

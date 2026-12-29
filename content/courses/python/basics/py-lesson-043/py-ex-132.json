@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-132",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Паспорт пакета",
+  "purpose": "Описать проект в pyproject.toml и установить его для разработки.",
+  "statement": "text — содержимое pyproject.toml. Выведи «имя версия» из раздела project.",
+  "starterCode": "text = '[project]\\nname = \"gate\"\\nversion = \"1.2.0\"'\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "gate 1.2.0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "text = '[project]\\nname = \"gate\"\\nversion = \"1.2.0\"'",
+          "to": "text = '[project]\\nname = \"map\"\\nversion = \"0.3.0\"'"
+        }
+      ],
+      "expectedStdout": "map 0.3.0\n"
+    }
+  ],
+  "hints": [
+    "Какой модуль читает TOML?",
+    "tomllib.loads возвращает словарь с разделами.",
+    "project = tomllib.loads(text)[\"project\"]"
+  ],
+  "solution": "text = '[project]\\nname = \"gate\"\\nversion = \"1.2.0\"'\nimport tomllib\nproject = tomllib.loads(text)[\"project\"]\nprint(project[\"name\"], project[\"version\"])\n",
+  "explanation": "Разделы TOML становятся словарями.",
+  "difficulty": "easy"
+}
