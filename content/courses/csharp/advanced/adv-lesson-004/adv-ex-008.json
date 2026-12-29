@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-008",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Ссылка на самый пустой бак",
+  "statement": "`Lowest` должен вернуть ссылку на наименьший элемент, чтобы пополнение на 10 попало в массив.",
+  "starterCode": "int[] tanks = { 40, 5, 70 };\nint low = Lowest(tanks);\nlow += 10;\nConsole.WriteLine(string.Join(\",\", tanks));\n\nstatic int Lowest(int[] items)\n{\n    int best = 0;\n    for (int i = 1; i < items.Length; i++)\n        if (items[i] < items[best])\n            best = i;\n    return items[best];\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "40,15,70\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int[] tanks = { 40, 5, 70 };",
+          "to": "int[] tanks = { 1, 9 };"
+        }
+      ],
+      "expectedStdout": "11,9\n"
+    }
+  ],
+  "hints": [
+    "Что возвращает метод сейчас?",
+    "Копию значения.",
+    "static ref int Lowest и return ref items[best], а при вызове ref int low = ref ..."
+  ],
+  "solution": "int[] tanks = { 40, 5, 70 };\nref int low = ref Lowest(tanks);\nlow += 10;\nConsole.WriteLine(string.Join(\",\", tanks));\n\nstatic ref int Lowest(int[] items)\n{\n    int best = 0;\n    for (int i = 1; i < items.Length; i++)\n        if (items[i] < items[best])\n            best = i;\n    return ref items[best];\n}\n",
+  "explanation": "Изменение через ссылку меняет сам элемент массива.",
+  "difficulty": "medium",
+  "purpose": "Передать переменную по ссылке и вернуть ссылку на элемент."
+}

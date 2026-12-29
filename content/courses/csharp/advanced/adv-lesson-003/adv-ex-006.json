@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-006",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Пропавшие события",
+  "statement": "Счётчик внутри `Holder` должен считать события, а его копия — меняться отдельно. Найди защитную копию и убери её причину.",
+  "starterCode": "int events = 3;\nvar holder = new Holder();\nfor (int i = 0; i < events; i++)\n    holder.Counter.Increment();\nvar copy = holder.Counter;\ncopy.Increment();\nConsole.WriteLine($\"{holder.Counter.Value} {copy.Value}\");\n\nclass Holder\n{\n    public readonly Counter Counter;\n}\n\nstruct Counter\n{\n    public int Value;\n    public void Increment() => Value++;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "3 4\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int events = 3;",
+          "to": "int events = 5;"
+        }
+      ],
+      "expectedStdout": "5 6\n"
+    }
+  ],
+  "hints": [
+    "Что делает компилятор с методом readonly-поля?",
+    "Вызывает его у копии.",
+    "Убери readonly у поля Counter."
+  ],
+  "solution": "int events = 3;\nvar holder = new Holder();\nfor (int i = 0; i < events; i++)\n    holder.Counter.Increment();\nvar copy = holder.Counter;\ncopy.Increment();\nConsole.WriteLine($\"{holder.Counter.Value} {copy.Value}\");\n\nclass Holder\n{\n    public Counter Counter;\n}\n\nstruct Counter\n{\n    public int Value;\n    public void Increment() => Value++;\n}\n",
+  "explanation": "Поле меняется на месте, а присваивание структуры даёт независимую копию.",
+  "difficulty": "medium",
+  "purpose": "Найти защитную копию и исправить изменяемую структуру."
+}

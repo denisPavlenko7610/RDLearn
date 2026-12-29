@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-004",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Две версии состояния",
+  "statement": "Нужны обе версии: до и после добавления. Сейчас новая версия теряется. Выведи размеры версий и состав новой.",
+  "starterCode": "using System.Collections.Immutable;\n\nstring extra = \"насос\";\nvar before = ImmutableList.Create(\"фильтр\");\nvar after = before;\nafter.Add(extra);\nConsole.WriteLine($\"{before.Count} {after.Count} {string.Join(\",\", after)}\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1 2 фильтр,насос\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string extra = \"насос\";",
+          "to": "string extra = \"клапан\";"
+        }
+      ],
+      "expectedStdout": "1 2 фильтр,клапан\n"
+    }
+  ],
+  "hints": [
+    "Что возвращает Add?",
+    "Новый список, старый не меняется.",
+    "var after = before.Add(extra);"
+  ],
+  "solution": "using System.Collections.Immutable;\n\nstring extra = \"насос\";\nvar before = ImmutableList.Create(\"фильтр\");\nvar after = before.Add(extra);\nConsole.WriteLine($\"{before.Count} {after.Count} {string.Join(\",\", after)}\");\n",
+  "explanation": "Каждая версия доступна и не зависит от следующих.",
+  "difficulty": "medium",
+  "purpose": "Отличить представление от снимка и сохранить версии состояния."
+}

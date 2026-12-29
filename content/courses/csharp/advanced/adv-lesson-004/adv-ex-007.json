@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-007",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Счётчик по ссылке",
+  "statement": "`Add` должен накапливать сумму в переменной `total`. Исправь объявление и вызов.",
+  "starterCode": "int[] values = { 3, 4, 5 };\nint total = 0;\nforeach (int value in values)\n    Add(total, value);\nConsole.WriteLine(total);\n\nstatic void Add(int sum, int value) => sum += value;\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "12\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int[] values = { 3, 4, 5 };",
+          "to": "int[] values = { 10, -2 };"
+        }
+      ],
+      "expectedStdout": "8\n"
+    }
+  ],
+  "hints": [
+    "Что получает метод сейчас?",
+    "Копию числа.",
+    "Добавь ref к первому параметру и к аргументу."
+  ],
+  "solution": "int[] values = { 3, 4, 5 };\nint total = 0;\nforeach (int value in values)\n    Add(ref total, value);\nConsole.WriteLine(total);\n\nstatic void Add(ref int sum, int value) => sum += value;\n",
+  "explanation": "ref позволяет методу менять переменную вызывающего кода.",
+  "difficulty": "easy",
+  "purpose": "Передать переменную по ссылке и вернуть ссылку на элемент."
+}

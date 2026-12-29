@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-002",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Хеш должен совпадать",
+  "statement": "Сравнение ключей не учитывает регистр станции, но число разных ключей всё равно завышено. Исправь `GetHashCode`.",
+  "starterCode": "using System.Collections.Generic;\n\nvar keys = new[] { new Key(\"North\", 1), new Key(\"NORTH\", 1), new Key(\"north\", 2) };\nConsole.WriteLine(new HashSet<Key>(keys, new KeyComparer()).Count);\n\nrecord Key(string Station, int Sector);\n\nclass KeyComparer : IEqualityComparer<Key>\n{\n    public bool Equals(Key? a, Key? b) =>\n        a?.Sector == b?.Sector && StringComparer.OrdinalIgnoreCase.Equals(a?.Station, b?.Station);\n\n    public int GetHashCode(Key key) => HashCode.Combine(key.Station, key.Sector);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "var keys = new[] { new Key(\"North\", 1), new Key(\"NORTH\", 1), new Key(\"north\", 2) };",
+          "to": "var keys = new[] { new Key(\"A\", 1), new Key(\"B\", 1), new Key(\"C\", 1) };"
+        }
+      ],
+      "expectedStdout": "3\n"
+    }
+  ],
+  "hints": [
+    "Что требует договор от равных значений?",
+    "Equals не учитывает регистр, значит и хеш не должен.",
+    "Возьми StringComparer.OrdinalIgnoreCase.GetHashCode(key.Station)."
+  ],
+  "solution": "using System.Collections.Generic;\n\nvar keys = new[] { new Key(\"North\", 1), new Key(\"NORTH\", 1), new Key(\"north\", 2) };\nConsole.WriteLine(new HashSet<Key>(keys, new KeyComparer()).Count);\n\nrecord Key(string Station, int Sector);\n\nclass KeyComparer : IEqualityComparer<Key>\n{\n    public bool Equals(Key? a, Key? b) =>\n        a?.Sector == b?.Sector && StringComparer.OrdinalIgnoreCase.Equals(a?.Station, b?.Station);\n\n    public int GetHashCode(Key key) =>\n        HashCode.Combine(StringComparer.OrdinalIgnoreCase.GetHashCode(key.Station), key.Sector);\n}\n",
+  "explanation": "Equals и GetHashCode должны пользоваться одним правилом.",
+  "difficulty": "medium",
+  "purpose": "Задать равенство значений и согласованный с ним хеш."
+}

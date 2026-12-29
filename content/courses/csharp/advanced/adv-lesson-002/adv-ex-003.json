@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-003",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Снимок инвентаря",
+  "statement": "Отчёт должен показать инвентарь на момент снимка. Исправь строку со `snapshot`.",
+  "starterCode": "using System.Collections.Generic;\n\nvar items = new List<string> { \"фильтр\", \"насос\" };\nIReadOnlyList<string> snapshot = items;\nitems.Add(\"клапан\");\nConsole.WriteLine(string.Join(\",\", snapshot));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "фильтр,насос\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "var items = new List<string> { \"фильтр\", \"насос\" };",
+          "to": "var items = new List<string> { \"кабель\" };"
+        }
+      ],
+      "expectedStdout": "кабель\n"
+    }
+  ],
+  "hints": [
+    "Что сейчас хранит snapshot?",
+    "Ту же ссылку на список.",
+    "Сделай копию: items.ToArray()."
+  ],
+  "solution": "using System.Collections.Generic;\n\nvar items = new List<string> { \"фильтр\", \"насос\" };\nIReadOnlyList<string> snapshot = items.ToArray();\nitems.Add(\"клапан\");\nConsole.WriteLine(string.Join(\",\", snapshot));\n",
+  "explanation": "Копия отделена от следующих изменений списка.",
+  "difficulty": "easy",
+  "purpose": "Отличить представление от снимка и сохранить версии состояния."
+}

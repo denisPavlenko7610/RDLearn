@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-005",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Координата клетки",
+  "statement": "`Move` возвращает новую клетку. Выведи исходную и сдвинутую.",
+  "starterCode": "var cell = new Cell(2, 3);\ncell.Move(1);\nConsole.WriteLine($\"{cell.X},{cell.Y} -> {cell.X},{cell.Y}\");\n\nreadonly record struct Cell(int X, int Y)\n{\n    public Cell Move(int dx) => this with { X = X + dx };\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2,3 -> 3,3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "var cell = new Cell(2, 3);",
+          "to": "var cell = new Cell(-1, 0);"
+        }
+      ],
+      "expectedStdout": "-1,0 -> 0,0\n"
+    }
+  ],
+  "hints": [
+    "Меняет ли Move саму клетку?",
+    "Нет, он возвращает новое значение.",
+    "var moved = cell.Move(1);"
+  ],
+  "solution": "var cell = new Cell(2, 3);\nvar moved = cell.Move(1);\nConsole.WriteLine($\"{cell.X},{cell.Y} -> {moved.X},{moved.Y}\");\n\nreadonly record struct Cell(int X, int Y)\n{\n    public Cell Move(int dx) => this with { X = X + dx };\n}\n",
+  "explanation": "Результат метода неизменяемой структуры нужно сохранить.",
+  "difficulty": "easy",
+  "purpose": "Найти защитную копию и исправить изменяемую структуру."
+}

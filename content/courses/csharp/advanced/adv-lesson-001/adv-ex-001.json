@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-001",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Ключ координаты",
+  "statement": "Тип `Cell` менять нельзя. Напиши `CellComparer` и передай его в `HashSet`, чтобы одинаковые координаты считались одной клеткой. Выведи число разных клеток.",
+  "starterCode": "using System.Collections.Generic;\n\nvar cells = new[] { new Cell(1, 2), new Cell(1, 2), new Cell(2, 1) };\nvar unique = new HashSet<Cell>(cells);\nConsole.WriteLine(unique.Count);\n\nclass Cell(int x, int y)\n{\n    public int X { get; } = x;\n    public int Y { get; } = y;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "var cells = new[] { new Cell(1, 2), new Cell(1, 2), new Cell(2, 1) };",
+          "to": "var cells = new[] { new Cell(0, 0), new Cell(0, 0), new Cell(0, 0) };"
+        }
+      ],
+      "expectedStdout": "1\n"
+    }
+  ],
+  "hints": [
+    "Что `HashSet` сравнивает у обычного класса?",
+    "Ссылки. Правило можно передать вторым аргументом конструктора.",
+    "Реализуй IEqualityComparer<Cell>: Equals по X и Y, GetHashCode через HashCode.Combine."
+  ],
+  "solution": "using System.Collections.Generic;\n\nvar cells = new[] { new Cell(1, 2), new Cell(1, 2), new Cell(2, 1) };\nvar unique = new HashSet<Cell>(cells, new CellComparer());\nConsole.WriteLine(unique.Count);\n\nclass Cell(int x, int y)\n{\n    public int X { get; } = x;\n    public int Y { get; } = y;\n}\n\nclass CellComparer : IEqualityComparer<Cell>\n{\n    public bool Equals(Cell? a, Cell? b) => a?.X == b?.X && a?.Y == b?.Y;\n    public int GetHashCode(Cell cell) => HashCode.Combine(cell.X, cell.Y);\n}\n",
+  "explanation": "Сравнение задано снаружи, тип не менялся.",
+  "difficulty": "medium",
+  "purpose": "Задать равенство значений и согласованный с ним хеш."
+}

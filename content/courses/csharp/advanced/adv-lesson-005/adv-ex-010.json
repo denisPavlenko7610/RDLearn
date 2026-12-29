@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-010",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Неверный диапазон",
+  "statement": "Запрети создавать `Bounds`, у которого `min` больше `max`. Программа уже выводит имя неверного аргумента.",
+  "starterCode": "int min = 5, max = 1;\ntry\n{\n    var bounds = new Bounds(min, max);\n    Console.WriteLine($\"{bounds.Min}..{bounds.Max}\");\n}\ncatch (ArgumentOutOfRangeException error)\n{\n    Console.WriteLine($\"ошибка: {error.ParamName}\");\n}\n\nclass Bounds\n{\n    public int Min { get; }\n    public int Max { get; }\n\n    public Bounds(int min, int max)\n    {\n        (Min, Max) = (min, max);\n    }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "ошибка: min\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int min = 5, max = 1;",
+          "to": "int min = 1, max = 5;"
+        }
+      ],
+      "expectedStdout": "1..5\n"
+    }
+  ],
+  "hints": [
+    "Где объект получает свои значения?",
+    "В конструкторе — там и проверяй.",
+    "ArgumentOutOfRangeException.ThrowIfGreaterThan(min, max);"
+  ],
+  "solution": "int min = 5, max = 1;\ntry\n{\n    var bounds = new Bounds(min, max);\n    Console.WriteLine($\"{bounds.Min}..{bounds.Max}\");\n}\ncatch (ArgumentOutOfRangeException error)\n{\n    Console.WriteLine($\"ошибка: {error.ParamName}\");\n}\n\nclass Bounds\n{\n    public int Min { get; }\n    public int Max { get; }\n\n    public Bounds(int min, int max)\n    {\n        ArgumentOutOfRangeException.ThrowIfGreaterThan(min, max);\n        (Min, Max) = (min, max);\n    }\n}\n",
+  "explanation": "Объект с перевёрнутыми границами не появляется вовсе.",
+  "difficulty": "medium",
+  "purpose": "Проверить аргументы и не допустить объект в неверном состоянии."
+}
