@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-096",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Считать операции",
+  "statement": "Сравни не время, а число проверок: линейный и двоичный поиск одного числа.",
+  "starterCode": "int wanted = 700;\nint[] data = new int[1024];\nfor (int i = 0; i < data.Length; i++)\n    data[i] = i;\n\nint linear = data.Length;\nConsole.WriteLine($\"{linear} True\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "701 True\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int wanted = 700;",
+          "to": "int wanted = 5;"
+        }
+      ],
+      "expectedStdout": "6 True\n"
+    }
+  ],
+  "hints": [
+    "Что считает счётчик?",
+    "Проверенные элементы.",
+    "Добавь счётчик в обоих циклах."
+  ],
+  "solution": "int wanted = 700;\nint[] data = new int[1024];\nfor (int i = 0; i < data.Length; i++)\n    data[i] = i;\n\nint linear = 0;\nforeach (int x in data)\n{\n    linear++;\n    if (x == wanted)\n        break;\n}\n\nint binary = 0, low = 0, high = data.Length - 1;\nwhile (low <= high)\n{\n    binary++;\n    int mid = (low + high) / 2;\n    if (data[mid] == wanted)\n        break;\n    if (data[mid] < wanted)\n        low = mid + 1;\n    else\n        high = mid - 1;\n}\nConsole.WriteLine($\"{linear} {binary <= 11}\");\n",
+  "explanation": "Число операций не зависит от машины.",
+  "difficulty": "medium",
+  "purpose": "Сравнить два решения по результату и числу операций."
+}

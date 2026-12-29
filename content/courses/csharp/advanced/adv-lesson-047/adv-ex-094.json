@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-094",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Скрыть токен",
+  "statement": "Значения полей `token` и `password` должны печататься как `***`.",
+  "starterCode": "using System.Collections.Generic;\n\nstring secret = \"abc123\";\nvar fields = new List<(string Key, string Value)> { (\"user\", \"mira\"), (\"token\", secret), (\"size\", secret.Length.ToString()) };\nforeach (var (key, value) in fields)\n    Console.WriteLine($\"{key}={value}\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "user=mira\ntoken=***\nsize=6\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string secret = \"abc123\";",
+          "to": "string secret = \"zzz\";"
+        }
+      ],
+      "expectedStdout": "user=mira\ntoken=***\nsize=3\n"
+    }
+  ],
+  "hints": [
+    "По чему решать, что прятать?",
+    "По имени поля.",
+    "key is \"token\" or \"password\" ? \"***\" : value"
+  ],
+  "solution": "using System.Collections.Generic;\n\nstring secret = \"abc123\";\nvar fields = new List<(string Key, string Value)> { (\"user\", \"mira\"), (\"token\", secret), (\"size\", secret.Length.ToString()) };\nforeach (var (key, value) in fields)\n    Console.WriteLine($\"{key}={(key is \"token\" or \"password\" ? \"***\" : value)}\");\n",
+  "explanation": "Секреты отсекаются по списку имён.",
+  "difficulty": "medium",
+  "purpose": "Записать событие с полями и скрыть секреты."
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-098",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Нет свойства",
+  "statement": "Выведи значение свойства по имени или «нет», если такого свойства нет.",
+  "starterCode": "string wanted = \"Weight\";\nvar box = new Box { Size = 4 };\nvar property = typeof(Box).GetProperty(wanted)!;\nConsole.WriteLine(property.GetValue(box));\n\nclass Box\n{\n    public int Size { get; set; }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "нет\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string wanted = \"Weight\";",
+          "to": "string wanted = \"Size\";"
+        }
+      ],
+      "expectedStdout": "4\n"
+    }
+  ],
+  "hints": [
+    "Что вернётся для неизвестного имени?",
+    "null.",
+    "property is null ? \"нет\" : ..."
+  ],
+  "solution": "string wanted = \"Weight\";\nvar box = new Box { Size = 4 };\nvar property = typeof(Box).GetProperty(wanted);\nConsole.WriteLine(property is null ? \"нет\" : property.GetValue(box)!.ToString());\n\nclass Box\n{\n    public int Size { get; set; }\n}\n",
+  "explanation": "Проверка на null спасает от сбоя.",
+  "difficulty": "medium",
+  "purpose": "Перечислить свойства и обработать отсутствующее."
+}

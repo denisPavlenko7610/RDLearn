@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-100",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Метка отсутствует",
+  "statement": "Выведи «есть» или «нет» для метода по имени.",
+  "starterCode": "using System.Reflection;\n\nstring name = \"Helper\";\nvar method = typeof(Panel).GetMethod(name)!;\nConsole.WriteLine(\"есть\");\n\nclass MarkAttribute : Attribute { }\n\nclass Panel\n{\n    [Mark]\n    public static void Start() { }\n\n    public static void Helper() { }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "нет\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string name = \"Helper\";",
+          "to": "string name = \"Start\";"
+        }
+      ],
+      "expectedStdout": "есть\n"
+    }
+  ],
+  "hints": [
+    "Как проверить метку?",
+    "Сравнить результат с null.",
+    "GetCustomAttribute<MarkAttribute>() is null"
+  ],
+  "solution": "using System.Reflection;\n\nstring name = \"Helper\";\nvar method = typeof(Panel).GetMethod(name)!;\nConsole.WriteLine(method.GetCustomAttribute<MarkAttribute>() is null ? \"нет\" : \"есть\");\n\nclass MarkAttribute : Attribute { }\n\nclass Panel\n{\n    [Mark]\n    public static void Start() { }\n\n    public static void Helper() { }\n}\n",
+  "explanation": "Отсутствие метки — обычный случай.",
+  "difficulty": "easy",
+  "purpose": "Найти помеченные атрибутом методы."
+}

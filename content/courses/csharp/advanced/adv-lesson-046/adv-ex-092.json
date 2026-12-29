@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-092",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Элементы сохраняются",
+  "statement": "Свойство должно отличать потерю повторов: сравнивай отсортированные копии, а не множества.",
+  "starterCode": "using System.Collections.Generic;\n\nint[] source = { 2, 1, 2 };\nint[] result = { 1, 2 };\nvar left = new HashSet<int>(source);\nConsole.WriteLine(left.SetEquals(result));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "False\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int[] result = { 1, 2 };",
+          "to": "int[] result = { 1, 2, 2 };"
+        }
+      ],
+      "expectedStdout": "True\n"
+    }
+  ],
+  "hints": [
+    "Что теряет множество?",
+    "Количество повторов.",
+    "Сортируй копии и сравнивай по порядку."
+  ],
+  "solution": "int[] source = { 2, 1, 2 };\nint[] result = { 1, 2 };\nvar left = (int[])source.Clone();\nvar right = (int[])result.Clone();\nArray.Sort(left);\nArray.Sort(right);\nConsole.WriteLine(left.AsSpan().SequenceEqual(right));\n",
+  "explanation": "Одинаковые количества проверяют по отсортированным копиям.",
+  "difficulty": "medium",
+  "purpose": "Проверить инвариант на случайных входах с фиксированным зерном."
+}

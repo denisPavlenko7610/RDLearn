@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-099",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Найти команды",
+  "statement": "Выведи названия команд из атрибутов по алфавиту. Немеченые методы пропусти.",
+  "starterCode": "using System.Linq;\nusing System.Reflection;\n\nstring extra = \"stop\";\nvar names = typeof(Panel).GetMethods(BindingFlags.Public | BindingFlags.Static)\n    .Select(m => m.Name)\n    .Append(extra)\n    .Order(StringComparer.Ordinal);\nConsole.WriteLine(string.Join(\",\", names));\n\n[AttributeUsage(AttributeTargets.Method)]\nclass CommandAttribute(string text) : Attribute\n{\n    public string Text { get; } = text;\n}\n\nclass Panel\n{\n    [Command(\"start\")]\n    public static void Start() { }\n\n    public static void Helper() { }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "start,stop\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string extra = \"stop\";",
+          "to": "string extra = \"halt\";"
+        }
+      ],
+      "expectedStdout": "halt,start\n"
+    }
+  ],
+  "hints": [
+    "Что возвращает поиск атрибута без метки?",
+    "null.",
+    "Отфильтруй Where(t => t is not null)."
+  ],
+  "solution": "using System.Linq;\nusing System.Reflection;\n\nstring extra = \"stop\";\nvar names = typeof(Panel).GetMethods(BindingFlags.Public | BindingFlags.Static)\n    .Select(m => m.GetCustomAttribute<CommandAttribute>()?.Text)\n    .Where(t => t is not null)\n    .Append(extra)\n    .Order(StringComparer.Ordinal);\nConsole.WriteLine(string.Join(\",\", names));\n\n[AttributeUsage(AttributeTargets.Method)]\nclass CommandAttribute(string text) : Attribute\n{\n    public string Text { get; } = text;\n}\n\nclass Panel\n{\n    [Command(\"start\")]\n    public static void Start() { }\n\n    public static void Helper() { }\n}\n",
+  "explanation": "Немеченые методы в список не попадают.",
+  "difficulty": "medium",
+  "purpose": "Найти помеченные атрибутом методы."
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-091",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Инвариант порядка",
+  "statement": "Напиши `IsOrdered`: порядок не убывает. Выведи результат для массива.",
+  "starterCode": "int[] data = { 1, 2, 2, 5 };\nConsole.WriteLine(IsOrdered(data));\n\nstatic bool IsOrdered(int[] items)\n{\n    for (int i = 1; i < items.Length; i++)\n        if (items[i - 1] >= items[i])\n            return false;\n    return true;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "True\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int[] data = { 1, 2, 2, 5 };",
+          "to": "int[] data = { 3, 1 };"
+        }
+      ],
+      "expectedStdout": "False\n"
+    }
+  ],
+  "hints": [
+    "Что сравнивать?",
+    "Соседние элементы.",
+    "if (items[i - 1] > items[i]) return false;"
+  ],
+  "solution": "int[] data = { 1, 2, 2, 5 };\nConsole.WriteLine(IsOrdered(data));\n\nstatic bool IsOrdered(int[] items)\n{\n    for (int i = 1; i < items.Length; i++)\n        if (items[i - 1] > items[i])\n            return false;\n    return true;\n}\n",
+  "explanation": "Равные соседи не нарушают порядок.",
+  "difficulty": "easy",
+  "purpose": "Проверить инвариант на случайных входах с фиксированным зерном."
+}

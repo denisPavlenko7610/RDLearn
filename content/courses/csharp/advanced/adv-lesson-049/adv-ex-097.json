@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-097",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Отчёт по свойствам",
+  "statement": "Выведи имя и значение каждого открытого свойства записи, ничего не перечисляя вручную.",
+  "starterCode": "using System.Reflection;\n\nint level = 3;\nvar robot = new Robot(\"Кай\", level);\nforeach (PropertyInfo property in typeof(Robot).GetProperties())\n    Console.WriteLine(property.Name);\n\nrecord Robot(string Name, int Level);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Name=Кай\nLevel=3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int level = 3;",
+          "to": "int level = 8;"
+        }
+      ],
+      "expectedStdout": "Name=Кай\nLevel=8\n"
+    }
+  ],
+  "hints": [
+    "Откуда взять список свойств?",
+    "У типа.",
+    "typeof(Robot).GetProperties()"
+  ],
+  "solution": "using System.Reflection;\n\nint level = 3;\nvar robot = new Robot(\"Кай\", level);\nforeach (PropertyInfo property in typeof(Robot).GetProperties())\n    Console.WriteLine($\"{property.Name}={property.GetValue(robot)}\");\n\nrecord Robot(string Name, int Level);\n",
+  "explanation": "Отчёт не отстаёт от типа.",
+  "difficulty": "medium",
+  "purpose": "Перечислить свойства и обработать отсутствующее."
+}
