@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "alg-ex-208",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Комнаты на смену",
+  "purpose": "Когда ячейка занята, можно искать следующую свободную: это открытая адресация.",
+  "request": {
+    "programId": "room-hash",
+    "speaker": "mira",
+    "mood": "neutral",
+    "text": "Номер комнаты на смену выбираю по номеру бейджа, чтобы не спорить. Сегодня двоим выпала одна и та же, и спор всё-таки случился.",
+    "after": {
+      "mood": "happy",
+      "text": "Каждому досталась своя комната. Кто занял соседнюю, тот знает почему, и спорить не о чем."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Комнат меньше, чем людей. Программа честно сказала, кому не хватило."
+    }
+  },
+  "statement": "Комната для бейджа — `badge % rooms.Length`. Если она занята, бери следующую по кругу. Если свободных нет, выведи `бейдж: нет места`, иначе `бейдж: номер комнаты`. Пустая комната хранит `0`.",
+  "starterCode": "int[] badges = { 12, 7, 17, 4 };\nint[] rooms = new int[5];\n\nforeach (int badge in badges)\n{\n    int room = -1;\n    room = badge % rooms.Length;\n    rooms[room] = badge;\n    Console.WriteLine(room >= 0 ? $\"{badge}: {room}\" : $\"{badge}: нет места\");\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "12: 2\n7: 3\n17: 4\n4: 0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ 12, 7, 17, 4 }",
+          "to": "{ 5, 10, 15, 20, 25, 30 }"
+        }
+      ],
+      "expectedStdout": "5: 0\n10: 1\n15: 2\n20: 3\n25: 4\n30: нет места\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ 12, 7, 17, 4 }",
+          "to": "{ 9 }"
+        }
+      ],
+      "expectedStdout": "9: 4\n"
+    }
+  ],
+  "hints": [
+    "Какую комнату проверять после последней?",
+    "Сделай не больше `rooms.Length` попыток, номер комнаты считай как `(badge + step) % rooms.Length`.",
+    "for (int step = 0; step < rooms.Length; step++) { int r = (badge + step) % rooms.Length; if (rooms[r] == 0) ... }"
+  ],
+  "solution": "int[] badges = { 12, 7, 17, 4 };\nint[] rooms = new int[5];\n\nforeach (int badge in badges)\n{\n    int room = -1;\n    for (int step = 0; step < rooms.Length; step++)\n    {\n        int r = (badge + step) % rooms.Length;\n        if (rooms[r] == 0)\n        {\n            room = r;\n            rooms[r] = badge;\n            break;\n        }\n    }\n    Console.WriteLine(room >= 0 ? $\"{badge}: {room}\" : $\"{badge}: нет места\");\n}\n",
+  "explanation": "Так устроены таблицы без цепочек. Они быстрые, пока свободных мест много, а у почти полной таблицы поиск становится долгим.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "alg-ex-034",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Общие книги",
+  "purpose": "Поиск в множестве не зависит от размера второго списка.",
+  "statement": "Выведи номера, которые есть в обоих списках: без повторов, в порядке их появления в `found`. Затем выведи число проверок. Проверок должно быть ровно столько, сколько элементов в `found`. Вложенный перебор делает их слишком много.",
+  "starterCode": "using System.Collections.Generic;\n\nint[] catalog = { 7, 3, 9, 3 };\nint[] found = { 3, 5, 7, 3 };\nvar common = new List<int>();\nint checks = 0;\n\nforeach (int id in found)\n    foreach (int other in catalog)\n    {\n        checks++;\n        if (id == other) common.Add(id);\n    }\n\nConsole.WriteLine($\"общие: {string.Join(\" \", common)}\");\nConsole.WriteLine($\"проверок {checks}\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "общие: 3 7\nпроверок 4\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ 3, 5, 7, 3 }",
+          "to": "{ 9, 7, 3 }"
+        }
+      ],
+      "expectedStdout": "общие: 9 7 3\nпроверок 3\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ 3, 5, 7, 3 }",
+          "to": "{ 1, 2 }"
+        }
+      ],
+      "expectedStdout": "общие: \nпроверок 2\n"
+    }
+  ],
+  "hints": [
+    "Какой из списков нужно быстро спрашивать?",
+    "Положи `catalog` в множество. Чтобы общий номер не вывелся дважды, удаляй его из множества после находки.",
+    "foreach (int id in found) { checks++; if (left.Remove(id)) common.Add(id); }"
+  ],
+  "solution": "using System.Collections.Generic;\n\nint[] catalog = { 7, 3, 9, 3 };\nint[] found = { 3, 5, 7, 3 };\nvar common = new List<int>();\nint checks = 0;\n\nvar left = new HashSet<int>(catalog);\nforeach (int id in found)\n{\n    checks++;\n    if (left.Remove(id)) common.Add(id);\n}\n\nConsole.WriteLine($\"общие: {string.Join(\" \", common)}\");\nConsole.WriteLine($\"проверок {checks}\");\n",
+  "explanation": "`Remove` тоже отвечает, был ли элемент. Второй раз тот же номер уже не найдётся.",
+  "difficulty": "medium"
+}

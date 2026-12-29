@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "alg-ex-032",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Груз для лифта",
+  "purpose": "Словарь превращает поиск пары из O(n²) в один проход.",
+  "statement": "Найди две разные посылки с суммой весов ровно `target` и выведи их индексы: меньший, потом больший. Если пар несколько, нужна та, у которой больший индекс наименьший. Нет пары — выведи `нет`. Перебирать пары вложенным циклом нельзя.",
+  "starterCode": "using System.Collections.Generic;\n\nint[] weights = { 18, 25, 7, 32, 40 };\nint target = 50;\nstring answer = \"нет\";\nvar seen = new Dictionary<int, int>();\n\nfor (int i = 0; i < weights.Length; i++)\n{\n    seen[weights[i]] = i;\n    if (seen.TryGetValue(target - weights[i], out int j))\n    {\n        answer = $\"{j} {i}\";\n        break;\n    }\n}\n\nConsole.WriteLine(answer);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "0 3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ 18, 25, 7, 32, 40 }",
+          "to": "{ 25, 10, 25 }"
+        }
+      ],
+      "expectedStdout": "0 2\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ 18, 25, 7, 32, 40 }",
+          "to": "{ 25, 10, 41 }"
+        }
+      ],
+      "expectedStdout": "нет\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "{ 18, 25, 7, 32, 40 }",
+          "to": "{ 60, -10, 50 }"
+        }
+      ],
+      "expectedStdout": "0 1\n"
+    }
+  ],
+  "hints": [
+    "Какой вес подошёл бы к текущей посылке?",
+    "Ищи `target - weight` среди уже пройденных и только потом добавляй текущую.",
+    "if (seen.TryGetValue(target - weights[i], out int j)) { answer = $\"{j} {i}\"; break; }"
+  ],
+  "solution": "using System.Collections.Generic;\n\nint[] weights = { 18, 25, 7, 32, 40 };\nint target = 50;\nstring answer = \"нет\";\nvar seen = new Dictionary<int, int>();\n\nfor (int i = 0; i < weights.Length; i++)\n{\n    if (seen.TryGetValue(target - weights[i], out int j))\n    {\n        answer = $\"{j} {i}\";\n        break;\n    }\n    seen[weights[i]] = i;\n}\n\nConsole.WriteLine(answer);\n",
+  "explanation": "Проход слева направо останавливается на первом подходящем правом конце. Одинаковые веса не мешают: коробка ищет пару только среди прошлых.",
+  "difficulty": "medium"
+}

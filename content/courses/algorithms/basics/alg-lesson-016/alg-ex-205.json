@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "alg-ex-205",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Где чья полка",
+  "purpose": "Группировка собирает адреса по районам за один проход.",
+  "request": {
+    "programId": "route-groups",
+    "speaker": "timur",
+    "mood": "worried",
+    "text": "Посылки для одного района лежат в сумке вперемешку. Хожу туда по три раза за вечер, и каждый раз клянусь, что это последний.",
+    "after": {
+      "mood": "happy",
+      "text": "Один район — один заход. Вечером осталось время посидеть на мосту."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Сегодня все посылки в один район. Маршрут короткий, а сумка всё равно тяжёлая."
+    }
+  },
+  "statement": "Каждая запись — `район:посылка`. Сгруппируй посылки по районам и выведи районы в порядке первого появления: `район — посылки через запятую`.",
+  "starterCode": "using System.Collections.Generic;\n\nstring[] records = \"Порт:A1 Рынок:B7 Порт:A2\".Split(' ');\nvar groups = new Dictionary<string, List<string>>();\nvar order = new List<string>();\n\nforeach (string record in records)\n{\n    string[] parts = record.Split(':');\n    string district = parts[0], parcel = parts[1];\n    var list = new List<string>();\n    groups[district] = list;\n    order.Add(district);\n    list.Add(parcel);\n}\n\nforeach (string district in order)\n    Console.WriteLine($\"{district} — {string.Join(\", \", groups[district])}\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Порт — A1, A2\nРынок — B7\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"Порт:A1 Рынок:B7 Порт:A2\"",
+          "to": "\"Мост:C1\""
+        }
+      ],
+      "expectedStdout": "Мост — C1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"Порт:A1 Рынок:B7 Порт:A2\"",
+          "to": "\"Б:1 А:2 Б:3 А:4\""
+        }
+      ],
+      "expectedStdout": "Б — 1, 3\nА — 2, 4\n"
+    }
+  ],
+  "hints": [
+    "Что делать, когда район встретился впервые?",
+    "Словарь хранит для района список посылок, а отдельный список помнит порядок районов.",
+    "if (!groups.TryGetValue(district, out var list)) { groups[district] = list = new List<string>(); order.Add(district); }"
+  ],
+  "solution": "using System.Collections.Generic;\n\nstring[] records = \"Порт:A1 Рынок:B7 Порт:A2\".Split(' ');\nvar groups = new Dictionary<string, List<string>>();\nvar order = new List<string>();\n\nforeach (string record in records)\n{\n    string[] parts = record.Split(':');\n    string district = parts[0], parcel = parts[1];\n    if (!groups.TryGetValue(district, out var list))\n    {\n        list = new List<string>();\n        groups[district] = list;\n        order.Add(district);\n    }\n    list.Add(parcel);\n}\n\nforeach (string district in order)\n    Console.WriteLine($\"{district} — {string.Join(\", \", groups[district])}\");\n",
+  "explanation": "Каждая посылка попадает в свой список сразу. Искать её район среди остальных посылок не приходится.",
+  "difficulty": "medium"
+}

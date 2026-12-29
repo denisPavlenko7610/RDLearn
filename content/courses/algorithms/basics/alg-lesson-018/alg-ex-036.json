@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "alg-ex-036",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Перестановки букв",
+  "purpose": "Хеш строки должен замечать порядок символов.",
+  "statement": "Посчитай коллизии: сколько слов попало в корзину, которая уже занята другим словом. Функция складывает коды символов, и перестановки букв сталкиваются. Сделай полиномиальный хеш: на каждом шаге умножай накопленное на 31 и прибавляй код символа.",
+  "starterCode": "using System.Collections.Generic;\n\nstring[] words = \"gate tage geta eatg pump\".Split(' ');\nint buckets = 1009;\nvar used = new HashSet<uint>();\nint collisions = 0;\n\nforeach (string word in words)\n{\n    uint bucket = Hash(word) % (uint)buckets;\n    Console.Write(bucket + \" \");\n    if (!used.Add(bucket)) collisions++;\n}\nConsole.WriteLine($\"| коллизий {collisions}\");\n\nuint Hash(string text)\n{\n    uint hash = 0;\n    foreach (char c in text)\n    {\n        hash = hash + c;\n    }\n    return hash;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "154 587 967 105 731 | коллизий 0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"gate tage geta eatg pump\"",
+          "to": "\"ab ba\""
+        }
+      ],
+      "expectedStdout": "78 108 | коллизий 0\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"gate tage geta eatg pump\"",
+          "to": "\"aa ab ac ba bb bc\""
+        }
+      ],
+      "expectedStdout": "77 78 79 108 109 110 | коллизий 0\n"
+    }
+  ],
+  "hints": [
+    "Почему сумма одинакова у «ab» и «ba»?",
+    "Умножай прошлый результат до того, как прибавить новый символ. Тип оставь `uint`.",
+    "hash = hash * 31 + c;"
+  ],
+  "solution": "using System.Collections.Generic;\n\nstring[] words = \"gate tage geta eatg pump\".Split(' ');\nint buckets = 1009;\nvar used = new HashSet<uint>();\nint collisions = 0;\n\nforeach (string word in words)\n{\n    uint bucket = Hash(word) % (uint)buckets;\n    Console.Write(bucket + \" \");\n    if (!used.Add(bucket)) collisions++;\n}\nConsole.WriteLine($\"| коллизий {collisions}\");\n\nuint Hash(string text)\n{\n    uint hash = 0;\n    foreach (char c in text)\n    {\n        hash = hash * 31 + c;\n    }\n    return hash;\n}\n",
+  "explanation": "После умножения один и тот же символ на разных местах даёт разный вклад.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "alg-ex-040",
+  "locale": "ru",
+  "revision": 2,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Таблица растёт",
+  "purpose": "Расширение удерживает цепочки короткими при любом числе записей.",
+  "statement": "Допиши `Grow`: удвой число корзин и перенеси каждый узел в новую корзину. Новых узлов не создавай. Программа выводит число корзин, самую длинную цепочку и число найденных ключей.",
+  "starterCode": "int[] keys = { 3, 7, 11, 15, 2, 6 };\nvar buckets = new Node?[4];\nint count = 0;\n\nforeach (int key in keys)\n{\n    if (count == buckets.Length) Grow();\n    int b = key % buckets.Length;\n    buckets[b] = new Node(key, buckets[b]);\n    count++;\n}\n\nint longest = 0, found = 0;\nforeach (Node? head in buckets)\n{\n    int length = 0;\n    for (Node? n = head; n != null; n = n.Next) length++;\n    longest = Math.Max(longest, length);\n}\nforeach (int key in keys)\n    for (Node? n = buckets[key % buckets.Length]; n != null; n = n.Next)\n        if (n.Key == key) found++;\nConsole.WriteLine($\"корзин {buckets.Length}, самая длинная {longest}, найдено {found}\");\n\nvoid Grow()\n{\n    var bigger = new Node?[buckets.Length * 2];\n    Array.Copy(buckets, bigger, buckets.Length);\n    buckets = bigger;\n}\n\nclass Node(int key, Node? next)\n{\n    public int Key = key;\n    public Node? Next = next;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "корзин 8, самая длинная 2, найдено 6\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ 3, 7, 11, 15, 2, 6 }",
+          "to": "{ 1, 2 }"
+        }
+      ],
+      "expectedStdout": "корзин 4, самая длинная 1, найдено 2\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ 3, 7, 11, 15, 2, 6 }",
+          "to": "{ 0, 4, 8, 12, 16, 20, 24, 28, 32 }"
+        }
+      ],
+      "expectedStdout": "корзин 16, самая длинная 3, найдено 9\n"
+    }
+  ],
+  "hints": [
+    "Почему нельзя просто скопировать начала цепочек в новый массив?",
+    "Запомни `node.Next` до того, как менять ссылку. Номер корзины считай от нового размера.",
+    "Node? next = node.Next; int b = node.Key % bigger.Length; node.Next = bigger[b]; bigger[b] = node; node = next;"
+  ],
+  "solution": "int[] keys = { 3, 7, 11, 15, 2, 6 };\nvar buckets = new Node?[4];\nint count = 0;\n\nforeach (int key in keys)\n{\n    if (count == buckets.Length) Grow();\n    int b = key % buckets.Length;\n    buckets[b] = new Node(key, buckets[b]);\n    count++;\n}\n\nint longest = 0, found = 0;\nforeach (Node? head in buckets)\n{\n    int length = 0;\n    for (Node? n = head; n != null; n = n.Next) length++;\n    longest = Math.Max(longest, length);\n}\nforeach (int key in keys)\n    for (Node? n = buckets[key % buckets.Length]; n != null; n = n.Next)\n        if (n.Key == key) found++;\nConsole.WriteLine($\"корзин {buckets.Length}, самая длинная {longest}, найдено {found}\");\n\nvoid Grow()\n{\n    var bigger = new Node?[buckets.Length * 2];\n    foreach (Node? head in buckets)\n    {\n        Node? node = head;\n        while (node != null)\n        {\n            Node? next = node.Next;\n            int b = node.Key % bigger.Length;\n            node.Next = bigger[b];\n            bigger[b] = node;\n            node = next;\n        }\n    }\n    buckets = bigger;\n}\n\nclass Node(int key, Node? next)\n{\n    public int Key = key;\n    public Node? Next = next;\n}\n",
+  "explanation": "Каждый узел переехал за две записи. После удвоения средняя цепочка снова короче единицы.",
+  "difficulty": "hard"
+}

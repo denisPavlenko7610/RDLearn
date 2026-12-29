@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "alg-ex-031",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Что на складе",
+  "purpose": "Подсчёт со словарём занимает один проход, а не проход на каждый предмет.",
+  "statement": "Посчитай предметы и выведи каждый в порядке первого появления: `имя: количество`. В последней строке выведи предмет, которого больше всего; при равенстве — тот, что встретился раньше.",
+  "starterCode": "using System.Collections.Generic;\n\nstring[] items = \"лампа насос лампа клапан насос лампа\".Split(' ');\nvar counts = new Dictionary<string, int>();\nvar order = new List<string>();\n\nforeach (string item in items)\n{\n    counts[item] = 1;\n    order.Add(item);\n}\n\nstring best = order[0];\nforeach (string item in order)\n{\n    Console.WriteLine($\"{item}: {counts[item]}\");\n    if (counts[item] > counts[best]) best = item;\n}\nConsole.WriteLine($\"больше всего: {best}\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "лампа: 3\nнасос: 2\nклапан: 1\nбольше всего: лампа\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"лампа насос лампа клапан насос лампа\"",
+          "to": "\"b a a b\""
+        }
+      ],
+      "expectedStdout": "b: 2\na: 2\nбольше всего: b\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"лампа насос лампа клапан насос лампа\"",
+          "to": "\"x\""
+        }
+      ],
+      "expectedStdout": "x: 1\nбольше всего: x\n"
+    }
+  ],
+  "hints": [
+    "Словарь не обещает порядок. Где запомнить, кто появился раньше?",
+    "Веди рядом список имён: добавляй имя, когда словарь видит его впервые. Лучший — строго больше прежнего.",
+    "if (counts.TryGetValue(item, out int c)) counts[item] = c + 1; else { counts[item] = 1; order.Add(item); }"
+  ],
+  "solution": "using System.Collections.Generic;\n\nstring[] items = \"лампа насос лампа клапан насос лампа\".Split(' ');\nvar counts = new Dictionary<string, int>();\nvar order = new List<string>();\n\nforeach (string item in items)\n{\n    if (counts.TryGetValue(item, out int c))\n    {\n        counts[item] = c + 1;\n    }\n    else\n    {\n        counts[item] = 1;\n        order.Add(item);\n    }\n}\n\nstring best = order[0];\nforeach (string item in order)\n{\n    Console.WriteLine($\"{item}: {counts[item]}\");\n    if (counts[item] > counts[best]) best = item;\n}\nConsole.WriteLine($\"больше всего: {best}\");\n",
+  "explanation": "Список отвечает за порядок, словарь — за быстрый счёт. Строгое сравнение оставляет первого из равных.",
+  "difficulty": "medium"
+}

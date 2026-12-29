@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "alg-ex-035",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Ящики для журналов",
+  "purpose": "Счётчики корзин показывают, ровно ли разошлись ключи.",
+  "statement": "Распредели ключи по `buckets` корзинам остатком от деления и выведи заполнение корзин и самую полную из них. Ключи бывают отрицательными: их корзина — тоже число от 0 до `buckets - 1`.",
+  "starterCode": "int[] keys = { 12, 7, -7, 25, -1 };\nint buckets = 5;\nint[] counts = new int[buckets];\n\nforeach (int key in keys)\n{\n    counts[Math.Abs(key) % buckets]++;\n}\n\nint longest = 0;\nforeach (int count in counts) longest = Math.Max(longest, count);\nConsole.WriteLine(string.Join(\" \", counts));\nConsole.WriteLine($\"самая полная: {longest}\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1 0 2 1 1\nсамая полная: 2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ 12, 7, -7, 25, -1 }",
+          "to": "{ 10, 20, 30, -5 }"
+        }
+      ],
+      "expectedStdout": "4 0 0 0 0\nсамая полная: 4\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ 12, 7, -7, 25, -1 }",
+          "to": "{ -3 }"
+        }
+      ],
+      "expectedStdout": "0 0 1 0 0\nсамая полная: 1\n"
+    }
+  ],
+  "hints": [
+    "Чему равно `-7 % 5` в C#?",
+    "К отрицательному остатку прибавь число корзин. Универсальная запись — `(key % n + n) % n`.",
+    "counts[(key % buckets + buckets) % buckets]++;"
+  ],
+  "solution": "int[] keys = { 12, 7, -7, 25, -1 };\nint buckets = 5;\nint[] counts = new int[buckets];\n\nforeach (int key in keys)\n{\n    counts[(key % buckets + buckets) % buckets]++;\n}\n\nint longest = 0;\nforeach (int count in counts) longest = Math.Max(longest, count);\nConsole.WriteLine(string.Join(\" \", counts));\nConsole.WriteLine($\"самая полная: {longest}\");\n",
+  "explanation": "Двойной остаток возвращает результат в нужный диапазон при любом знаке ключа.",
+  "difficulty": "medium"
+}

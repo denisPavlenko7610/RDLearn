@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "alg-ex-039",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Таблица с цепочками",
+  "purpose": "Поиск по цепочке отличает новый ключ от уже записанного.",
+  "statement": "Допиши `Set`: если ключ уже есть в цепочке, замени значение, иначе добавь узел в начало. Команды: `ключ=значение` записывает, `ключ?` выводит значение или `нет`. В конце выводится число записей.",
+  "starterCode": "string commands = \"5=10 12=20 5=11 5? 12? 19?\";\nvar buckets = new Node?[7];\nint count = 0;\n\nforeach (string command in commands.Split(' '))\n{\n    if (command.EndsWith('?'))\n    {\n        Console.WriteLine(Get(int.Parse(command[..^1])));\n        continue;\n    }\n    string[] parts = command.Split('=');\n    Set(int.Parse(parts[0]), int.Parse(parts[1]));\n}\nConsole.WriteLine($\"записей {count}\");\n\nvoid Set(int key, int value)\n{\n    int b = key % buckets.Length;\n    // найди ключ в цепочке\n    buckets[b] = new Node(key, value, buckets[b]);\n    count++;\n}\n\nstring Get(int key)\n{\n    for (Node? n = buckets[key % buckets.Length]; n != null; n = n.Next)\n        if (n.Key == key) return n.Value.ToString();\n    return \"нет\";\n}\n\nclass Node(int key, int value, Node? next)\n{\n    public int Key = key;\n    public int Value = value;\n    public Node? Next = next;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "11\n20\nнет\nзаписей 2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"5=10 12=20 5=11 5? 12? 19?\"",
+          "to": "\"1=1 8=2 15=3 8=9 1? 8? 15?\""
+        }
+      ],
+      "expectedStdout": "1\n9\n3\nзаписей 3\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"5=10 12=20 5=11 5? 12? 19?\"",
+          "to": "\"3? 3=7 3?\""
+        }
+      ],
+      "expectedStdout": "нет\n7\nзаписей 1\n"
+    }
+  ],
+  "hints": [
+    "Что произойдёт, если добавить узел, не посмотрев цепочку?",
+    "Пройди цепочку корзины. Нашёлся тот же ключ — меняй `Value` и выходи.",
+    "for (Node? n = buckets[b]; n != null; n = n.Next) if (n.Key == key) { n.Value = value; return; }"
+  ],
+  "solution": "string commands = \"5=10 12=20 5=11 5? 12? 19?\";\nvar buckets = new Node?[7];\nint count = 0;\n\nforeach (string command in commands.Split(' '))\n{\n    if (command.EndsWith('?'))\n    {\n        Console.WriteLine(Get(int.Parse(command[..^1])));\n        continue;\n    }\n    string[] parts = command.Split('=');\n    Set(int.Parse(parts[0]), int.Parse(parts[1]));\n}\nConsole.WriteLine($\"записей {count}\");\n\nvoid Set(int key, int value)\n{\n    int b = key % buckets.Length;\n    for (Node? n = buckets[b]; n != null; n = n.Next)\n    {\n        if (n.Key == key)\n        {\n            n.Value = value;\n            return;\n        }\n    }\n    buckets[b] = new Node(key, value, buckets[b]);\n    count++;\n}\n\nstring Get(int key)\n{\n    for (Node? n = buckets[key % buckets.Length]; n != null; n = n.Next)\n        if (n.Key == key) return n.Value.ToString();\n    return \"нет\";\n}\n\nclass Node(int key, int value, Node? next)\n{\n    public int Key = key;\n    public int Value = value;\n    public Node? Next = next;\n}\n",
+  "explanation": "Без просмотра в цепочке накапливались бы устаревшие записи с тем же ключом, а счётчик врал бы.",
+  "difficulty": "hard"
+}

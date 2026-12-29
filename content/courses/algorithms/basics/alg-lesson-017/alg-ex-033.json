@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "alg-ex-033",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Повторы в описи",
+  "purpose": "Множество помнит увиденное, а список сохраняет порядок.",
+  "statement": "Убери повторы, оставив первые появления в исходном порядке. Выведи результат, а во второй строке — сами повторявшиеся значения, каждое один раз, в порядке, в котором обнаружен их первый повтор.",
+  "starterCode": "using System.Collections.Generic;\n\nint[] ids = { 7, 3, 7, 9, 3, 7 };\nvar unique = new List<int>();\nvar repeated = new List<int>();\nvar seen = new HashSet<int>();\nvar reported = new HashSet<int>();\n\nforeach (int id in ids)\n{\n    seen.Add(id);\n    unique.Add(id);\n}\n\nConsole.WriteLine($\"опись: {string.Join(\" \", unique)}\");\nConsole.WriteLine($\"повторы: {(repeated.Count == 0 ? \"нет\" : string.Join(\" \", repeated))}\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "опись: 7 3 9\nповторы: 7 3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ 7, 3, 7, 9, 3, 7 }",
+          "to": "{ 1, 2, 3 }"
+        }
+      ],
+      "expectedStdout": "опись: 1 2 3\nповторы: нет\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ 7, 3, 7, 9, 3, 7 }",
+          "to": "{ 5, 5, 5, 5 }"
+        }
+      ],
+      "expectedStdout": "опись: 5\nповторы: 5\n"
+    }
+  ],
+  "hints": [
+    "Что говорит `Add`, если элемент уже был?",
+    "Нужно второе множество: для значений, которые уже записаны как повторы.",
+    "if (seen.Add(id)) unique.Add(id); else if (reported.Add(id)) repeated.Add(id);"
+  ],
+  "solution": "using System.Collections.Generic;\n\nint[] ids = { 7, 3, 7, 9, 3, 7 };\nvar unique = new List<int>();\nvar repeated = new List<int>();\nvar seen = new HashSet<int>();\nvar reported = new HashSet<int>();\n\nforeach (int id in ids)\n{\n    if (seen.Add(id)) unique.Add(id);\n    else if (reported.Add(id)) repeated.Add(id);\n}\n\nConsole.WriteLine($\"опись: {string.Join(\" \", unique)}\");\nConsole.WriteLine($\"повторы: {(repeated.Count == 0 ? \"нет\" : string.Join(\" \", repeated))}\");\n",
+  "explanation": "Каждый элемент проверяют не больше двух раз, оба раза за `O(1)`. Сортировка была бы дороже и испортила бы порядок.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "alg-ex-038",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Одна панель, три подписи",
+  "purpose": "Свой компаратор обязан согласовать равенство и хеш.",
+  "statement": "Подписи считаются одинаковыми, если совпадают без учёта регистра и дефисов. Допиши `GetHashCode` компаратора так, чтобы он не нарушал договор, и выведи число разных панелей и число записей для каждой.",
+  "starterCode": "using System.Collections.Generic;\n\nstring[] labels = \"A-7 a7 A7 B-1\".Split(' ');\nvar panels = new Dictionary<string, int>(new LabelComparer());\nvar order = new List<string>();\n\nforeach (string label in labels)\n{\n    if (!panels.TryGetValue(label, out int count)) order.Add(label);\n    panels[label] = count + 1;\n}\n\nConsole.WriteLine($\"панелей {panels.Count}\");\nforeach (string label in order)\n    Console.WriteLine($\"{label}: {panels[label]}\");\n\nclass LabelComparer : IEqualityComparer<string>\n{\n    static string Clean(string label) => label.Replace(\"-\", \"\").ToUpperInvariant();\n\n    public bool Equals(string? a, string? b) =>\n        a is not null && b is not null && Clean(a) == Clean(b);\n\n    public int GetHashCode(string label) => label.GetHashCode();\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "панелей 2\nA-7: 3\nB-1: 1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"A-7 a7 A7 B-1\"",
+          "to": "\"x-1-2 X12 x12\""
+        }
+      ],
+      "expectedStdout": "панелей 1\nx-1-2: 3\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"A-7 a7 A7 B-1\"",
+          "to": "\"q w e\""
+        }
+      ],
+      "expectedStdout": "панелей 3\nq: 1\nw: 1\ne: 1\n"
+    }
+  ],
+  "hints": [
+    "Какие строки компаратор считает равными? Что у них общего?",
+    "Хеш нужно считать от той же очищенной строки, которую сравнивает `Equals`.",
+    "public int GetHashCode(string label) => Clean(label).GetHashCode();"
+  ],
+  "solution": "using System.Collections.Generic;\n\nstring[] labels = \"A-7 a7 A7 B-1\".Split(' ');\nvar panels = new Dictionary<string, int>(new LabelComparer());\nvar order = new List<string>();\n\nforeach (string label in labels)\n{\n    if (!panels.TryGetValue(label, out int count)) order.Add(label);\n    panels[label] = count + 1;\n}\n\nConsole.WriteLine($\"панелей {panels.Count}\");\nforeach (string label in order)\n    Console.WriteLine($\"{label}: {panels[label]}\");\n\nclass LabelComparer : IEqualityComparer<string>\n{\n    static string Clean(string label) => label.Replace(\"-\", \"\").ToUpperInvariant();\n\n    public bool Equals(string? a, string? b) =>\n        a is not null && b is not null && Clean(a) == Clean(b);\n\n    public int GetHashCode(string label) => Clean(label).GetHashCode();\n}\n",
+  "explanation": "Правило очистки записано в одном методе, и оба метода компаратора пользуются им. Разойтись они уже не могут.",
+  "difficulty": "hard"
+}

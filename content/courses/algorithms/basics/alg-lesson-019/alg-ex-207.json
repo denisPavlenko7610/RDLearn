@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "alg-ex-207",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Позывные без повторов",
+  "purpose": "Множество с компаратором решает, какие строки считать одним человеком.",
+  "request": {
+    "programId": "unique-calls",
+    "speaker": "zoya",
+    "mood": "worried",
+    "text": "Одна станция представилась трижды: заглавными, строчными и как придётся. Перекличка насчитала троих, и я ждала ответа от людей, которых нет.",
+    "after": {
+      "mood": "happy",
+      "text": "Перекличка сошлась. Все, кого я назвала, ответили, и лишних голосов в списке нет."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Новая станция, старое имя, другие буквы. Программа узнала её раньше меня."
+    }
+  },
+  "statement": "Выведи позывные без повторов в порядке первого появления. Регистр букв не важен. Каждый позывной выведи так, как он записан впервые, а в конце — сколько записей оказалось повторами.",
+  "starterCode": "using System.Collections.Generic;\n\nstring[] calls = \"Orion MAST orion Kai mast ORION\".Split(' ');\nvar heard = new HashSet<string>();\nint repeats = 0;\n\nforeach (string call in calls)\n{\n    if (heard.Add(call)) Console.WriteLine(call);\n    else repeats++;\n}\n\nConsole.WriteLine($\"повторов {repeats}\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Orion\nMAST\nKai\nповторов 3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"Orion MAST orion Kai mast ORION\"",
+          "to": "\"a B c\""
+        }
+      ],
+      "expectedStdout": "a\nB\nc\nповторов 0\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"Orion MAST orion Kai mast ORION\"",
+          "to": "\"Zed zed ZED zeD\""
+        }
+      ],
+      "expectedStdout": "Zed\nповторов 3\n"
+    }
+  ],
+  "hints": [
+    "Что нужно передать множеству, чтобы `Kai` и `KAI` для него совпали?",
+    "В .NET уже есть готовый компаратор: `StringComparer.OrdinalIgnoreCase`.",
+    "var heard = new HashSet<string>(StringComparer.OrdinalIgnoreCase);"
+  ],
+  "solution": "using System.Collections.Generic;\n\nstring[] calls = \"Orion MAST orion Kai mast ORION\".Split(' ');\nvar heard = new HashSet<string>(StringComparer.OrdinalIgnoreCase);\nint repeats = 0;\n\nforeach (string call in calls)\n{\n    if (heard.Add(call)) Console.WriteLine(call);\n    else repeats++;\n}\n\nConsole.WriteLine($\"повторов {repeats}\");\n",
+  "explanation": "Сами строки не меняются, поэтому выводить можно исходную запись. Правило сравнения живёт внутри множества.",
+  "difficulty": "medium"
+}

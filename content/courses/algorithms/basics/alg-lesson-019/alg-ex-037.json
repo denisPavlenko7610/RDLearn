@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "alg-ex-037",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Погасшие клетки",
+  "purpose": "Ключ с равенством по значению находится, даже если создан заново.",
+  "statement": "Программа считает, сколько раз погасла каждая клетка, но не узнаёт повторы. Сделай так, чтобы клетки с одинаковыми координатами считались одним ключом, и выведи клетки в порядке первого появления.",
+  "starterCode": "using System.Collections.Generic;\n\nstring log = \"3,5 1,2 3,5 3,5\";\nvar counts = new Dictionary<Cell, int>();\nvar order = new List<Cell>();\n\nforeach (string item in log.Split(' '))\n{\n    string[] parts = item.Split(',');\n    var cell = new Cell(int.Parse(parts[0]), int.Parse(parts[1]));\n    if (!counts.TryGetValue(cell, out int count)) order.Add(cell);\n    counts[cell] = count + 1;\n}\n\nforeach (Cell cell in order)\n    Console.WriteLine($\"({cell.X}, {cell.Y}): {counts[cell]}\");\n\nclass Cell(int x, int y)\n{\n    public int X => x;\n    public int Y => y;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "(3, 5): 3\n(1, 2): 1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"3,5 1,2 3,5 3,5\"",
+          "to": "\"0,0 0,0\""
+        }
+      ],
+      "expectedStdout": "(0, 0): 2\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"3,5 1,2 3,5 3,5\"",
+          "to": "\"1,2 2,1\""
+        }
+      ],
+      "expectedStdout": "(1, 2): 1\n(2, 1): 1\n"
+    }
+  ],
+  "hints": [
+    "Чем сравниваются два объекта обычного класса?",
+    "Замени класс на тип с равенством по значению либо переопредели оба метода, `Equals` и `GetHashCode`.",
+    "readonly record struct Cell(int X, int Y);"
+  ],
+  "solution": "using System.Collections.Generic;\n\nstring log = \"3,5 1,2 3,5 3,5\";\nvar counts = new Dictionary<Cell, int>();\nvar order = new List<Cell>();\n\nforeach (string item in log.Split(' '))\n{\n    string[] parts = item.Split(',');\n    var cell = new Cell(int.Parse(parts[0]), int.Parse(parts[1]));\n    if (!counts.TryGetValue(cell, out int count)) order.Add(cell);\n    counts[cell] = count + 1;\n}\n\nforeach (Cell cell in order)\n    Console.WriteLine($\"({cell.X}, {cell.Y}): {counts[cell]}\");\n\nreadonly record struct Cell(int X, int Y);\n",
+  "explanation": "Компилятор сам создал сравнение и хеш по всем полям, и они согласованы между собой.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "alg-ex-206",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Самая длинная тишина",
+  "purpose": "Множество позволяет найти цепочку подряд идущих чисел без сортировки.",
+  "request": {
+    "programId": "calm-hours",
+    "speaker": "zoya",
+    "mood": "thinking",
+    "text": "Отмечаю часы, когда на канале не было помех. Отметки в журнале вразброс. Мне нужен самый длинный тихий отрезок, чтобы вызвать дальнюю станцию.",
+    "after": {
+      "mood": "happy",
+      "text": "Четыре тихих часа подряд. Дальняя станция ответила, впервые за месяц без треска."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Сегодня тишины подряд почти нет. Зато я знаю это заранее и не трачу батарею."
+    }
+  },
+  "statement": "В массиве `hours` — номера тихих часов в любом порядке, возможны повторы. Найди длину самой длинной цепочки идущих подряд часов и её первый час. При равенстве выбери цепочку с меньшим началом. Сортировать нельзя.",
+  "starterCode": "using System.Collections.Generic;\n\nint[] hours = { 14, 3, 5, 4, 13, 6, 3 };\nvar set = new HashSet<int>(hours);\nint best = 0;\nint start = 0;\n\nforeach (int hour in set)\n{\n    int length = 1;\n    if (length > best || (length == best && hour < start))\n    {\n        best = length;\n        start = hour;\n    }\n}\n\nConsole.WriteLine($\"с {start}, подряд {best}\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "с 3, подряд 4\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ 14, 3, 5, 4, 13, 6, 3 }",
+          "to": "{ 9, 1, 5 }"
+        }
+      ],
+      "expectedStdout": "с 1, подряд 1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ 14, 3, 5, 4, 13, 6, 3 }",
+          "to": "{ 2, 1, 8, 7 }"
+        }
+      ],
+      "expectedStdout": "с 1, подряд 2\n"
+    }
+  ],
+  "hints": [
+    "С какого часа имеет смысл начинать счёт?",
+    "Начинай цепочку только там, где предыдущего часа нет в множестве, и иди вперёд, пока часы есть.",
+    "if (set.Contains(hour - 1)) continue; int length = 1; while (set.Contains(hour + length)) length++;"
+  ],
+  "solution": "using System.Collections.Generic;\n\nint[] hours = { 14, 3, 5, 4, 13, 6, 3 };\nvar set = new HashSet<int>(hours);\nint best = 0;\nint start = 0;\n\nforeach (int hour in set)\n{\n    if (set.Contains(hour - 1)) continue;\n    int length = 1;\n    while (set.Contains(hour + length)) length++;\n    if (length > best || (length == best && hour < start))\n    {\n        best = length;\n        start = hour;\n    }\n}\n\nConsole.WriteLine($\"с {start}, подряд {best}\");\n",
+  "explanation": "Каждую цепочку проходят один раз, от её начала. Поэтому вложенный `while` в сумме даёт `O(n)`.",
+  "difficulty": "medium"
+}
