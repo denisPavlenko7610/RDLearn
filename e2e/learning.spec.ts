@@ -810,6 +810,8 @@ test("a new visitor gets the introduction, then home shows one main button", asy
     await page.locator("main .button-primary").focus();
     await page.keyboard.press("Enter");
     await expect(page.getByRole("heading", {name: "Вывод в консоль: Console.WriteLine", exact: true})).toBeVisible();
+    // The next-step card appears only after the lesson-open progress record is saved.
+    await expect(page.locator("#next-step-title")).toBeAttached();
     await page.goto("/");
     await expect(page.locator("main .button-primary")).toHaveText("Продолжить");
 });
