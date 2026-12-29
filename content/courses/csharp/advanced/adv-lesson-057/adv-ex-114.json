@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-114",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Сначала сохранить",
+  "statement": "Разошли событие, только если сохранение удалось.",
+  "starterCode": "bool saved = false;\nConsole.WriteLine(\"отправлено\");\nif (!Save(saved))\n    Console.WriteLine(\"не сохранено\");\n\nstatic bool Save(bool ok) => ok;\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "не сохранено\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "bool saved = false;",
+          "to": "bool saved = true;"
+        }
+      ],
+      "expectedStdout": "отправлено\n"
+    }
+  ],
+  "hints": [
+    "Что идёт первым?",
+    "Сохранение.",
+    "if (Save(saved)) затем отправка."
+  ],
+  "solution": "bool saved = false;\nif (Save(saved))\n    Console.WriteLine(\"отправлено\");\nelse\n    Console.WriteLine(\"не сохранено\");\n\nstatic bool Save(bool ok) => ok;\n",
+  "explanation": "Событие не опережает данные.",
+  "difficulty": "easy",
+  "purpose": "Записать событие один раз при смене состояния."
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-118",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Регрессионная проверка",
+  "statement": "Сравни старый и новый расчёт на нескольких входах и выведи, совпали ли все.",
+  "starterCode": "int[][] inputs = { new[] { 1, 2 }, new[] { 5 }, new[] { 3, 3, 3 } };\nbool same = true;\nforeach (var input in inputs)\n    same &= Old(input) == New(input);\nConsole.WriteLine($\"{same} {New(inputs[0])}\");\n\nstatic int Old(int[] values)\n{\n    int total = 0;\n    foreach (int v in values)\n        total += v;\n    return total;\n}\n\nstatic int New(int[] values)\n{\n    int total = 0;\n    for (int i = 1; i < values.Length; i++)\n        total += values[i];\n    return total;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "True 3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int[][] inputs = { new[] { 1, 2 }, new[] { 5 }, new[] { 3, 3, 3 } };",
+          "to": "int[][] inputs = { new[] { 2, 3 }, new[] { 4 } };"
+        }
+      ],
+      "expectedStdout": "True 5\n"
+    }
+  ],
+  "hints": [
+    "Что должно быть у обеих версий?",
+    "Одинаковый результат на каждом входе.",
+    "Цикл от 0 до values.Length."
+  ],
+  "solution": "int[][] inputs = { new[] { 1, 2 }, new[] { 5 }, new[] { 3, 3, 3 } };\nbool same = true;\nforeach (var input in inputs)\n    same &= Old(input) == New(input);\nConsole.WriteLine($\"{same} {New(inputs[0])}\");\n\nstatic int Old(int[] values)\n{\n    int total = 0;\n    foreach (int v in values)\n        total += v;\n    return total;\n}\n\nstatic int New(int[] values)\n{\n    int total = 0;\n    for (int i = 0; i < values.Length; i++)\n        total += values[i];\n    return total;\n}\n",
+  "explanation": "Старый код служит образцом, пока новый не проверен.",
+  "difficulty": "medium",
+  "purpose": "Выделить ответственность, не меняя результат."
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-120",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Отмена и сохранение",
+  "statement": "Останови обработку после `limit` записей, сохрани сводку в JSON и прочитай её обратно.",
+  "starterCode": "using System.Collections.Generic;\nusing System.Text.Json;\n\nint limit = 2;\nvar readings = new[] { (\"pump\", 5), (\"valve\", 7), (\"pump\", 3) };\nvar totals = new SortedDictionary<string, int>(StringComparer.Ordinal);\nforeach (var (name, value) in readings)\n    totals[name] = totals.GetValueOrDefault(name) + value;\nstring json = JsonSerializer.Serialize(totals);\nvar back = JsonSerializer.Deserialize<Dictionary<string, int>>(json)!;\nConsole.WriteLine(json);\nConsole.WriteLine(back.Count == totals.Count);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "{\"pump\":5,\"valve\":7}\nTrue\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int limit = 2;",
+          "to": "int limit = 3;"
+        }
+      ],
+      "expectedStdout": "{\"pump\":8,\"valve\":7}\nTrue\n"
+    }
+  ],
+  "hints": [
+    "Когда отменять?",
+    "После limit обработанных записей.",
+    "if (++processed == limit) source.Cancel();"
+  ],
+  "solution": "using System.Collections.Generic;\nusing System.Text.Json;\nusing System.Threading;\n\nint limit = 2;\nvar readings = new[] { (\"pump\", 5), (\"valve\", 7), (\"pump\", 3) };\nvar totals = new SortedDictionary<string, int>(StringComparer.Ordinal);\nusing var source = new CancellationTokenSource();\nint processed = 0;\nforeach (var (name, value) in readings)\n{\n    if (source.Token.IsCancellationRequested)\n        break;\n    totals[name] = totals.GetValueOrDefault(name) + value;\n    if (++processed == limit)\n        source.Cancel();\n}\nstring json = JsonSerializer.Serialize(totals);\nvar back = JsonSerializer.Deserialize<Dictionary<string, int>>(json)!;\nConsole.WriteLine(json);\nConsole.WriteLine(back.Count == totals.Count);\n",
+  "explanation": "Частичный результат сохраняется и читается без потерь.",
+  "difficulty": "hard",
+  "purpose": "Импортировать, отменить, свести и сохранить телеметрию."
+}

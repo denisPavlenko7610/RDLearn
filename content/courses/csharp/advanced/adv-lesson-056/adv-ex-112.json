@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-112",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Захваченный пользователь",
+  "statement": "Сервис должен получать пользователя в момент вызова, а не запоминать первого. Передай фабрику.",
+  "starterCode": "string second = \"ren\";\nstring current = \"mira\";\nvar report = new Report(current);\nConsole.WriteLine(report.Line());\ncurrent = second;\nConsole.WriteLine(report.Line());\n\nclass Report(string user)\n{\n    public string Line() => $\"отчёт: {user}\";\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "отчёт: mira\nотчёт: ren\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string second = \"ren\";",
+          "to": "string second = \"kai\";"
+        }
+      ],
+      "expectedStdout": "отчёт: mira\nотчёт: kai\n"
+    }
+  ],
+  "hints": [
+    "Когда читать пользователя?",
+    "При каждом вызове.",
+    "Func<string> вместо string в конструкторе."
+  ],
+  "solution": "string second = \"ren\";\nstring current = \"mira\";\nvar report = new Report(() => current);\nConsole.WriteLine(report.Line());\ncurrent = second;\nConsole.WriteLine(report.Line());\n\nclass Report(Func<string> user)\n{\n    public string Line() => $\"отчёт: {user()}\";\n}\n",
+  "explanation": "Фабрика читает актуальное значение.",
+  "difficulty": "medium",
+  "purpose": "Выбрать время жизни и заметить захват зависимости."
+}

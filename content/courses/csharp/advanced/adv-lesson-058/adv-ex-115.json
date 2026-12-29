@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-115",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Повтор команды",
+  "statement": "Выполняй команду только один раз по её номеру и выведи баланс.",
+  "starterCode": "using System.Collections.Generic;\n\nstring[] ids = { \"a\", \"a\", \"b\" };\nint balance = 100;\nforeach (var id in ids)\n    balance -= 10;\nConsole.WriteLine(balance);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "80\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string[] ids = { \"a\", \"a\", \"b\" };",
+          "to": "string[] ids = { \"x\", \"x\", \"x\" };"
+        }
+      ],
+      "expectedStdout": "90\n"
+    }
+  ],
+  "hints": [
+    "Как запомнить выполненное?",
+    "Множеством номеров.",
+    "if (done.Add(id)) ..."
+  ],
+  "solution": "using System.Collections.Generic;\n\nstring[] ids = { \"a\", \"a\", \"b\" };\nint balance = 100;\nvar done = new HashSet<string>();\nforeach (var id in ids)\n    if (done.Add(id))\n        balance -= 10;\nConsole.WriteLine(balance);\n",
+  "explanation": "Add возвращает false для повтора.",
+  "difficulty": "medium",
+  "purpose": "Обработать повторную команду без повторного действия."
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-111",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Один на приложение",
+  "statement": "Зарегистрируй счётчик так, чтобы оба получения давали один объект.",
+  "starterCode": "int calls = 3;\nint last = 0;\nfor (int i = 0; i < calls; i++)\n{\n    var counter = new Counter();\n    counter.Count++;\n    last = counter.Count;\n}\nConsole.WriteLine(last);\n\nclass Counter\n{\n    public int Count;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int calls = 3;",
+          "to": "int calls = 5;"
+        }
+      ],
+      "expectedStdout": "5\n"
+    }
+  ],
+  "hints": [
+    "Как создать объект один раз?",
+    "Lazy или сохранённое поле.",
+    "new Lazy<Counter>(() => new Counter())"
+  ],
+  "solution": "int calls = 3;\nvar single = new Lazy<Counter>(() => new Counter());\nfor (int i = 0; i < calls; i++)\n    single.Value.Count++;\nConsole.WriteLine(single.Value.Count);\n\nclass Counter\n{\n    public int Count;\n}\n",
+  "explanation": "Один объект накапливает состояние.",
+  "difficulty": "easy",
+  "purpose": "Выбрать время жизни и заметить захват зависимости."
+}

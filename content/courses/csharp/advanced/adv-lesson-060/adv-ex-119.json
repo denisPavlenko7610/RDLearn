@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-119",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Сервис телеметрии",
+  "statement": "Разбери строки `имя=число`, отбрось повреждённые и выведи суммы по именам по алфавиту.",
+  "starterCode": "using System.Collections.Generic;\n\nstring[] lines = { \"pump=5\", \"bad\", \"valve=7\", \"pump=3\" };\nvar totals = new SortedDictionary<string, int>(StringComparer.Ordinal);\nforeach (var line in lines)\n{\n    var parts = line.Split('=');\n    totals[parts[0]] = int.Parse(parts[1]);\n}\nforeach (var pair in totals)\n    Console.WriteLine($\"{pair.Key}={pair.Value}\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "pump=8\nvalve=7\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string[] lines = { \"pump=5\", \"bad\", \"valve=7\", \"pump=3\" };",
+          "to": "string[] lines = { \"b=1\", \"a=2\", \"a=x\" };"
+        }
+      ],
+      "expectedStdout": "a=2\nb=1\n"
+    }
+  ],
+  "hints": [
+    "Что делать с повреждённой строкой?",
+    "Пропустить.",
+    "continue, если разбор не удался."
+  ],
+  "solution": "using System.Collections.Generic;\n\nstring[] lines = { \"pump=5\", \"bad\", \"valve=7\", \"pump=3\" };\nvar totals = new SortedDictionary<string, int>(StringComparer.Ordinal);\nforeach (var line in lines)\n{\n    var parts = line.Split('=');\n    if (parts.Length != 2 || !int.TryParse(parts[1], out int value))\n        continue;\n    totals[parts[0]] = totals.GetValueOrDefault(parts[0]) + value;\n}\nforeach (var pair in totals)\n    Console.WriteLine($\"{pair.Key}={pair.Value}\");\n",
+  "explanation": "Плохие строки не портят сводку.",
+  "difficulty": "hard",
+  "purpose": "Импортировать, отменить, свести и сохранить телеметрию."
+}

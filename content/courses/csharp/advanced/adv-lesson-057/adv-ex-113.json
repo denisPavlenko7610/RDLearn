@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-113",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Без дублей",
+  "statement": "Повторный вызов `Activate` не должен порождать событие.",
+  "starterCode": "using System.Collections.Generic;\n\nint calls = 3;\nvar pump = new Pump();\nfor (int i = 0; i < calls; i++)\n    pump.Activate();\nConsole.WriteLine($\"{pump.Events.Count} {calls}\");\n\nclass Pump\n{\n    public List<string> Events { get; } = new();\n\n    public void Activate() => Events.Add(\"включён\");\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1 3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int calls = 3;",
+          "to": "int calls = 1;"
+        }
+      ],
+      "expectedStdout": "1 1\n"
+    }
+  ],
+  "hints": [
+    "Когда состояние меняется?",
+    "Только из выключенного.",
+    "if (active) return; в начале."
+  ],
+  "solution": "using System.Collections.Generic;\n\nint calls = 3;\nvar pump = new Pump();\nfor (int i = 0; i < calls; i++)\n    pump.Activate();\nConsole.WriteLine($\"{pump.Events.Count} {calls}\");\n\nclass Pump\n{\n    private bool active;\n    public List<string> Events { get; } = new();\n\n    public void Activate()\n    {\n        if (active)\n            return;\n        active = true;\n        Events.Add(\"включён\");\n    }\n}\n",
+  "explanation": "Дубли отсекаются проверкой состояния.",
+  "difficulty": "medium",
+  "purpose": "Записать событие один раз при смене состояния."
+}

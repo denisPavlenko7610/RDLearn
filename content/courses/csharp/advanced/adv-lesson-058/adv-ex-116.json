@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-116",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Тот же ответ",
+  "statement": "На повтор верни сохранённый результат первой команды.",
+  "starterCode": "int amount = 30;\nint balance = 100;\nfor (int attempt = 0; attempt < 2; attempt++)\n{\n    balance -= amount;\n    Console.WriteLine(balance);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "70\n70\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int amount = 30;",
+          "to": "int amount = 5;"
+        }
+      ],
+      "expectedStdout": "95\n95\n"
+    }
+  ],
+  "hints": [
+    "Где хранить ответ?",
+    "По номеру команды.",
+    "results[\"pay-1\"] = answer;"
+  ],
+  "solution": "using System.Collections.Generic;\n\nint amount = 30;\nint balance = 100;\nvar results = new Dictionary<string, int>();\nfor (int attempt = 0; attempt < 2; attempt++)\n{\n    if (!results.TryGetValue(\"pay-1\", out int answer))\n    {\n        balance -= amount;\n        answer = balance;\n        results[\"pay-1\"] = answer;\n    }\n    Console.WriteLine(answer);\n}\n",
+  "explanation": "Клиент получает одинаковые ответы.",
+  "difficulty": "medium",
+  "purpose": "Обработать повторную команду без повторного действия."
+}
