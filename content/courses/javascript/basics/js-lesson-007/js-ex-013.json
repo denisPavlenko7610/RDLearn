@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-013",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Средняя скорость",
+  "purpose": "Перед показом проверяют, что расчёт вообще удался.",
+  "statement": "Выведи среднюю скорость: `distance / time`. На второй строке ответ, можно ли ей верить: обычное ли это число.",
+  "starterCode": "const distance = 120;\nconst time = 2;\nconst speed = distance / time;\nconsole.log(speed);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "60\ntrue\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "time = 2",
+          "to": "time = 0"
+        }
+      ],
+      "expectedStdout": "Infinity\nfalse\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "distance = 120",
+          "to": "distance = 0"
+        },
+        {
+          "from": "time = 2",
+          "to": "time = 0"
+        }
+      ],
+      "expectedStdout": "NaN\nfalse\n"
+    }
+  ],
+  "hints": [
+    "Что получится, если время равно нулю?",
+    "`Number.isFinite` ложно и для `Infinity`, и для `NaN`.",
+    "console.log(Number.isFinite(speed));"
+  ],
+  "solution": "const distance = 120;\nconst time = 2;\nconst speed = distance / time;\nconsole.log(speed);\nconsole.log(Number.isFinite(speed));\n",
+  "explanation": "`isFinite` ловит сразу два случая: деление на ноль и испорченный расчёт.",
+  "difficulty": "easy"
+}

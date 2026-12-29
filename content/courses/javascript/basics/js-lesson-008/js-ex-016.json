@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-016",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Вес багажа",
+  "purpose": "Число достают из текста с единицами и проверяют, что оно нашлось.",
+  "statement": "В `label` вес вида `12.5 кг`. Выведи число, а на второй строке `true`, если веса в тексте нет, иначе `false`.",
+  "starterCode": "const label = \"12.5 кг\";\nconst weight = parseInt(label, 10);\nconsole.log(weight);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "12.5\nfalse\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "label = \"12.5 кг\"",
+          "to": "label = \"7 кг\""
+        }
+      ],
+      "expectedStdout": "7\nfalse\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "label = \"12.5 кг\"",
+          "to": "label = \"не взвешен\""
+        }
+      ],
+      "expectedStdout": "NaN\ntrue\n"
+    }
+  ],
+  "hints": [
+    "`Number` не прочитает текст с буквами. Что прочитает только начало?",
+    "`parseFloat` умеет дроби, а `parseInt` остановится на точке.",
+    "const weight = parseFloat(label);"
+  ],
+  "solution": "const label = \"12.5 кг\";\nconst weight = parseFloat(label);\nconsole.log(weight);\nconsole.log(Number.isNaN(weight));\n",
+  "explanation": "Если в начале нет цифр, `parseFloat` вернёт `NaN`, и вторая строка это покажет.",
+  "difficulty": "medium"
+}

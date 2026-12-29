@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-020",
+  "locale": "ru",
+  "revision": 2,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Табличка пассажира",
+  "purpose": "Пустые данные не должны ронять программу или печатать undefined.",
+  "statement": "В `ticket` билет с полем `seat` или `null`. Выведи `Место: ` и номер места. Если билета или места нет, вместо номера выведи `не выбрано`.",
+  "starterCode": "const ticket = null;\nconsole.log(`Место: ${ticket.seat}`);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Место: не выбрано\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "ticket = null",
+          "to": "ticket = { seat: 14 }"
+        }
+      ],
+      "expectedStdout": "Место: 14\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "ticket = null",
+          "to": "ticket = {}"
+        }
+      ],
+      "expectedStdout": "Место: не выбрано\n"
+    }
+  ],
+  "hints": [
+    "Что случится с `ticket.seat`, когда билета нет?",
+    "Сначала осторожно загляни в билет, потом подставь запасной текст.",
+    "ticket?.seat ?? \"не выбрано\""
+  ],
+  "solution": "const ticket = null;\nconsole.log(`Место: ${ticket?.seat ?? \"не выбрано\"}`);\n",
+  "explanation": "Одна запись закрывает оба случая: нет билета и есть билет без места.",
+  "difficulty": "medium"
+}

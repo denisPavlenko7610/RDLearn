@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-910",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Сводка датчика",
+  "purpose": "Молчание датчика и честный ноль в сводке выглядят по-разному.",
+  "request": {
+    "programId": "sensor-report",
+    "speaker": "delta",
+    "mood": "thinking",
+    "text": "Датчик иногда передаёт ноль, иногда молчит. В сводке это обязано различаться.",
+    "after": {
+      "mood": "happy",
+      "text": "Сводка точна. Ноль подтверждён, молчание подтверждено."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Повторная сводка принята. Расхождений нет."
+    }
+  },
+  "statement": "Выведи `Канал ` с названием, двоеточием и показанием. Без показания выведи `нет ответа`, пустое название замени на `без имени`.",
+  "starterCode": "const name = \"север\";\nconst value = 0;\nconsole.log(`Канал ${name ?? \"без имени\"}: ${value || \"нет ответа\"}`);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Канал север: 0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "value = 0",
+          "to": "value = undefined"
+        }
+      ],
+      "expectedStdout": "Канал север: нет ответа\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "name = \"север\"",
+          "to": "name = \"\""
+        }
+      ],
+      "expectedStdout": "Канал без имени: 0\n"
+    }
+  ],
+  "hints": [
+    "Какое из двух значений может быть честным нулём?",
+    "Для показания возьми `??`, а для пустого текста подойдёт `||`.",
+    "`Канал ${name || \"без имени\"}: ${value ?? \"нет ответа\"}`"
+  ],
+  "solution": "const name = \"север\";\nconst value = 0;\nconsole.log(`Канал ${name || \"без имени\"}: ${value ?? \"нет ответа\"}`);\n",
+  "explanation": "Знак выбирают по данным: пустое имя заменить можно, ноль нельзя.",
+  "difficulty": "medium"
+}

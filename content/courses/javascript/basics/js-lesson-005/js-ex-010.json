@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-010",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Где потерялись минуты",
+  "purpose": "Промежуточный вывод показывает, на каком шаге расчёт свернул не туда.",
+  "statement": "Поезд идёт `hours` часов и ещё `minutes` минут. Выведи время в минутах. Сейчас программа прибавляет минуты до умножения.",
+  "starterCode": "const hours = 2;\nconst minutes = 15;\nconst total = (hours + minutes) * 60;\nconsole.log(total);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "135\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "hours = 2",
+          "to": "hours = 0"
+        }
+      ],
+      "expectedStdout": "15\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "minutes = 15",
+          "to": "minutes = 59"
+        }
+      ],
+      "expectedStdout": "179\n"
+    }
+  ],
+  "hints": [
+    "Чему равны `2` часа и `15` минут? Сравни с ответом программы.",
+    "Сначала часы переводят в минуты, потом прибавляют остаток.",
+    "const total = hours * 60 + minutes;"
+  ],
+  "solution": "const hours = 2;\nconst minutes = 15;\nconst total = hours * 60 + minutes;\nconsole.log(total);\n",
+  "explanation": "Скобки заставляли умножить на 60 и сами минуты. Без них умножение выполняется раньше сложения.",
+  "difficulty": "medium"
+}
