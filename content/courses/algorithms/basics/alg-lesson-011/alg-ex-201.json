@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "alg-ex-201",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Очередь на ремонт",
+  "purpose": "Вставка на своё место сохраняет список упорядоченным без новой сортировки.",
+  "request": {
+    "programId": "repair-order",
+    "speaker": "ren",
+    "mood": "worried",
+    "text": "Заявки на ремонт лежат по срочности. Приносят новую, и я сую её наверх, потому что искать место долго. К вечеру наверху одна ерунда.",
+    "after": {
+      "mood": "happy",
+      "text": "Новая заявка сама встаёт на место. Первым делом чиню то, без чего город остановится."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Принесли сразу две одинаково срочных. Которая пришла раньше, та и выше. Честно."
+    }
+  },
+  "statement": "Список `queue` упорядочен по убыванию срочности. Вставь каждую заявку из `incoming` так, чтобы порядок сохранился, а при равной срочности новая стояла после старых. Выведи список.",
+  "starterCode": "using System.Collections.Generic;\n\nvar queue = new List<int> { 9, 5, 5, 3 };\nint[] incoming = { 7, 2 };\n\nforeach (int urgency in incoming)\n{\n    queue.Insert(0, urgency);\n}\n\nConsole.WriteLine(string.Join(\" \", queue));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "9 7 5 5 3 2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ 7, 2 }",
+          "to": "{ 9, 1, 5 }"
+        }
+      ],
+      "expectedStdout": "9 9 5 5 5 3 1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ 7, 2 }",
+          "to": "{ 10 }"
+        }
+      ],
+      "expectedStdout": "10 9 5 5 3\n"
+    }
+  ],
+  "hints": [
+    "Мимо каких заявок новая должна пройти?",
+    "Ищи первую позицию, где срочность строго меньше новой, и вставляй туда.",
+    "while (position < queue.Count && queue[position] >= urgency) position++;"
+  ],
+  "solution": "using System.Collections.Generic;\n\nvar queue = new List<int> { 9, 5, 5, 3 };\nint[] incoming = { 7, 2 };\n\nforeach (int urgency in incoming)\n{\n    int position = 0;\n    while (position < queue.Count && queue[position] >= urgency)\n        position++;\n    queue.Insert(position, urgency);\n}\n\nConsole.WriteLine(string.Join(\" \", queue));\n",
+  "explanation": "Поиск места и сдвиг хвоста вместе стоят `O(n)`. Это дешевле, чем сортировать весь список после каждой заявки.",
+  "difficulty": "medium"
+}

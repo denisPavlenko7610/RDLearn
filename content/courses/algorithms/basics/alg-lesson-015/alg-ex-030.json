@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "alg-ex-030",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Самый сильный толчок",
+  "purpose": "Дек кандидатов находит максимум каждого окна за один проход.",
+  "statement": "Выведи максимум каждого окна из `k` соседних показаний и число сравнений показаний между собой. Перебор всего окна даёт верные максимумы, но сравнений слишком много. Сделай один проход с деком.",
+  "starterCode": "using System.Collections.Generic;\n\nint[] data = { 3, 1, 2, 5, 4, 1, 1, 0 };\nint k = 4;\nint comparisons = 0;\nvar answer = new List<int>();\n\nfor (int left = 0; left + k <= data.Length; left++)\n{\n    int best = left;\n    for (int i = left + 1; i < left + k; i++)\n        if (NotGreater(best, i)) best = i;\n    answer.Add(data[best]);\n}\n\nConsole.WriteLine(string.Join(\" \", answer));\nConsole.WriteLine($\"сравнений {comparisons}\");\n\nbool NotGreater(int a, int b)\n{\n    comparisons++;\n    return data[a] <= data[b];\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "5 5 5 5 4\nсравнений 10\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ 3, 1, 2, 5, 4, 1, 1, 0 }",
+          "to": "{ 9, 8, 7, 6, 5, 4, 3, 2 }"
+        }
+      ],
+      "expectedStdout": "9 8 7 6 5\nсравнений 7\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ 3, 1, 2, 5, 4, 1, 1, 0 }",
+          "to": "{ -5, -3, -4, -3 }"
+        }
+      ],
+      "expectedStdout": "-3\nсравнений 4\n"
+    }
+  ],
+  "hints": [
+    "Какие показания уже никогда не станут максимумом?",
+    "Храни индексы. С начала убирай вышедший из окна, с конца — тех, кто не больше нового.",
+    "while (window.Count > 0 && Compare(window.Last!.Value, i)) window.RemoveLast();"
+  ],
+  "solution": "using System.Collections.Generic;\n\nint[] data = { 3, 1, 2, 5, 4, 1, 1, 0 };\nint k = 4;\nint comparisons = 0;\nvar answer = new List<int>();\n\nvar window = new LinkedList<int>();\nfor (int i = 0; i < data.Length; i++)\n{\n    if (window.Count > 0 && window.First!.Value <= i - k)\n        window.RemoveFirst();\n    while (window.Count > 0 && NotGreater(window.Last!.Value, i))\n        window.RemoveLast();\n    window.AddLast(i);\n    if (i >= k - 1) answer.Add(data[window.First!.Value]);\n}\n\nConsole.WriteLine(string.Join(\" \", answer));\nConsole.WriteLine($\"сравнений {comparisons}\");\n\nbool NotGreater(int a, int b)\n{\n    comparisons++;\n    return data[a] <= data[b];\n}\n",
+  "explanation": "Каждый индекс добавляют и удаляют по одному разу, поэтому сравнений не больше `2n` при любом `k`.",
+  "difficulty": "hard"
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "alg-ex-029",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Дек на кольце",
+  "purpose": "Кольцевой буфер даёт оба конца за O(1) без узлов и ссылок.",
+  "statement": "Допиши операции дека на массиве: `AddFirst` и `RemoveLast`. Команды читаются из строки: `f5` — добавить 5 в начало, `l5` — в конец, `F` — забрать первый, `L` — забрать последний. Места хватает всегда, из пустого дека не забирают.",
+  "starterCode": "string commands = \"l1 l2 f0 L F\";\nconst int size = 4;\nint[] buffer = new int[size];\nint head = 0, count = 0;\n\nforeach (string command in commands.Split(' '))\n{\n    char kind = command[0];\n    if (kind == 'l') AddLast(int.Parse(command[1..]));\n    else if (kind == 'f') AddFirst(int.Parse(command[1..]));\n    else Console.WriteLine($\"забрали {(kind == 'F' ? RemoveFirst() : RemoveLast())}\");\n}\n\nstring rest = \"\";\nfor (int i = 0; i < count; i++) rest += buffer[(head + i) % size] + \" \";\nConsole.WriteLine($\"осталось: {rest}\");\n\nvoid AddLast(int value)\n{\n    buffer[(head + count) % size] = value;\n    count++;\n}\n\nint RemoveFirst()\n{\n    int value = buffer[head];\n    head = (head + 1) % size;\n    count--;\n    return value;\n}\n\nvoid AddFirst(int value)\n{\n    AddLast(value);\n}\n\nint RemoveLast()\n{\n    return RemoveFirst();\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "забрали 2\nзабрали 0\nосталось: 1 \n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"l1 l2 f0 L F\"",
+          "to": "\"f1 f2 f3 L\""
+        }
+      ],
+      "expectedStdout": "забрали 1\nосталось: 3 2 \n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"l1 l2 f0 L F\"",
+          "to": "\"l7 L f8 f9 F\""
+        }
+      ],
+      "expectedStdout": "забрали 7\nзабрали 9\nосталось: 8 \n"
+    }
+  ],
+  "hints": [
+    "Где лежит последний элемент, если известны `head` и `count`?",
+    "Добавление в начало отодвигает `head` назад по кругу, количество растёт. Последний лежит в `(head + count - 1) % size`.",
+    "head = (head - 1 + size) % size; buffer[head] = value; count++;"
+  ],
+  "solution": "string commands = \"l1 l2 f0 L F\";\nconst int size = 4;\nint[] buffer = new int[size];\nint head = 0, count = 0;\n\nforeach (string command in commands.Split(' '))\n{\n    char kind = command[0];\n    if (kind == 'l') AddLast(int.Parse(command[1..]));\n    else if (kind == 'f') AddFirst(int.Parse(command[1..]));\n    else Console.WriteLine($\"забрали {(kind == 'F' ? RemoveFirst() : RemoveLast())}\");\n}\n\nstring rest = \"\";\nfor (int i = 0; i < count; i++) rest += buffer[(head + i) % size] + \" \";\nConsole.WriteLine($\"осталось: {rest}\");\n\nvoid AddLast(int value)\n{\n    buffer[(head + count) % size] = value;\n    count++;\n}\n\nint RemoveFirst()\n{\n    int value = buffer[head];\n    head = (head + 1) % size;\n    count--;\n    return value;\n}\n\nvoid AddFirst(int value)\n{\n    head = (head - 1 + size) % size;\n    buffer[head] = value;\n    count++;\n}\n\nint RemoveLast()\n{\n    count--;\n    return buffer[(head + count) % size];\n}\n",
+  "explanation": "Ни одна операция не двигает другие элементы, меняются только `head` и `count`.",
+  "difficulty": "medium"
+}

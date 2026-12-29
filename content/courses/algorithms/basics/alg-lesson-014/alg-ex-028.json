@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "alg-ex-028",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Последние показания",
+  "purpose": "Кольцевой буфер хранит последние значения без сдвигов и новых массивов.",
+  "statement": "Храни последние показания в массиве `buffer` постоянного размера. Когда место кончилось, новое значение заменяет самое старое. В конце выведи показания от старого к новому и сумму.",
+  "starterCode": "int[] readings = { 5, 8, 6, 9, 7 };\nint[] buffer = new int[3];\nint head = 0, count = 0;\n\nforeach (int value in readings)\n{\n    if (count == buffer.Length) break;\n    buffer[count++] = value;\n}\n\nint sum = 0;\nfor (int i = 0; i < count; i++)\n{\n    int value = buffer[(head + i) % buffer.Length];\n    sum += value;\n    Console.Write(value + \" \");\n}\nConsole.WriteLine($\"| сумма {sum}\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "6 9 7 | сумма 22\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ 5, 8, 6, 9, 7 }",
+          "to": "{ 5, 8 }"
+        }
+      ],
+      "expectedStdout": "5 8 | сумма 13\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ 5, 8, 6, 9, 7 }",
+          "to": "{ 1, 2, 3, 4, 5, 6, 7 }"
+        }
+      ],
+      "expectedStdout": "5 6 7 | сумма 18\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "{ 5, 8, 6, 9, 7 }",
+          "to": "{ -4, 4, 0 }"
+        }
+      ],
+      "expectedStdout": "-4 4 0 | сумма 0\n"
+    }
+  ],
+  "hints": [
+    "Какая ячейка содержит самое старое показание, когда буфер полон?",
+    "Полный буфер: запиши на место `head` и передвинь `head`. Неполный: запиши в `(head + count) % buffer.Length` и увеличь `count`.",
+    "if (count == buffer.Length) { buffer[head] = value; head = (head + 1) % buffer.Length; }"
+  ],
+  "solution": "int[] readings = { 5, 8, 6, 9, 7 };\nint[] buffer = new int[3];\nint head = 0, count = 0;\n\nforeach (int value in readings)\n{\n    if (count == buffer.Length)\n    {\n        buffer[head] = value;\n        head = (head + 1) % buffer.Length;\n    }\n    else\n    {\n        buffer[(head + count) % buffer.Length] = value;\n        count++;\n    }\n}\n\nint sum = 0;\nfor (int i = 0; i < count; i++)\n{\n    int value = buffer[(head + i) % buffer.Length];\n    sum += value;\n    Console.Write(value + \" \");\n}\nConsole.WriteLine($\"| сумма {sum}\");\n",
+  "explanation": "Каждое показание — одна запись, `O(1)`. Сдвигать массив при каждом новом значении стоило бы `O(k)`, где `k` — размер буфера.",
+  "difficulty": "hard"
+}

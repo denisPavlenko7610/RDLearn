@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "alg-ex-204",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Спокойная ночь",
+  "purpose": "Тот же дек находит и самое тихое место, если развернуть сравнение.",
+  "request": {
+    "programId": "quiet-ward",
+    "speaker": "kai",
+    "mood": "worried",
+    "text": "Каждую ночь записываю шум в отсеках. Хочу перенести медпункт туда, где даже худшая из трёх соседних ночей тихая.",
+    "after": {
+      "mood": "happy",
+      "text": "Нашёл три ночи подряд, когда почти ничего не гудело. Перенёс туда самых тяжёлых."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Проверил другую неделю. Тихих ночей меньше, но теперь видно, какие именно."
+    }
+  },
+  "statement": "Для каждых трёх соседних ночей худшая — самая шумная. Найди тройку, у которой худшая ночь самая тихая. Выведи номер первой ночи тройки, считая с 1, и шум худшей ночи. При равенстве выбери более раннюю.",
+  "starterCode": "int[] noise = { 40, 35, 60, 30, 28, 33, 50 };\nint best = int.MaxValue;\nint start = 0;\n\nfor (int i = 0; i + 2 < noise.Length; i++)\n{\n    int worst = noise[i];\n    if (worst < best)\n    {\n        best = worst;\n        start = i + 1;\n    }\n}\n\nConsole.WriteLine($\"с ночи {start}, худшая {best}\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "с ночи 4, худшая 33\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ 40, 35, 60, 30, 28, 33, 50 }",
+          "to": "{ 10, 20, 30 }"
+        }
+      ],
+      "expectedStdout": "с ночи 1, худшая 30\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ 40, 35, 60, 30, 28, 33, 50 }",
+          "to": "{ 5, 5, 5, 5 }"
+        }
+      ],
+      "expectedStdout": "с ночи 1, худшая 5\n"
+    }
+  ],
+  "hints": [
+    "Что нужно знать про каждую тройку?",
+    "Посчитай максимум каждой тройки и запомни наименьший из них вместе с началом.",
+    "int worst = Math.Max(noise[i], Math.Max(noise[i + 1], noise[i + 2])); if (worst < best) ..."
+  ],
+  "solution": "int[] noise = { 40, 35, 60, 30, 28, 33, 50 };\nint best = int.MaxValue;\nint start = 0;\n\nfor (int i = 0; i + 2 < noise.Length; i++)\n{\n    int worst = Math.Max(noise[i], Math.Max(noise[i + 1], noise[i + 2]));\n    if (worst < best)\n    {\n        best = worst;\n        start = i + 1;\n    }\n}\n\nConsole.WriteLine($\"с ночи {start}, худшая {best}\");\n",
+  "explanation": "Для окна из трёх хватает прямого перебора: `k` мало и постоянно. Дек окупается, когда окно большое.",
+  "difficulty": "medium"
+}

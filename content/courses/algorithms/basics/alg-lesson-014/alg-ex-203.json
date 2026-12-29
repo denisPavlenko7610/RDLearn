@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "alg-ex-203",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Вечер в кафе",
+  "purpose": "Модель очереди показывает ожидание каждого гостя ещё до открытия.",
+  "request": {
+    "programId": "cafe-queue",
+    "speaker": "sam",
+    "mood": "worried",
+    "text": "Вечером один гость ждал сорок минут и ушёл. Хочу заранее видеть, кому придётся ждать дольше, чем обещано на двери.",
+    "after": {
+      "mood": "happy",
+      "text": "Теперь видно, на ком очередь застрянет. Позвал помощницу за десять минут до этого, и никто не ушёл."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Пустой вечер. Программа говорит, что ждать некому. Сварил какао себе."
+    }
+  },
+  "statement": "Гости приходят в минуты `arrive` и требуют `cook` минут каждый. Кафе обслуживает по одному в порядке прихода. Выведи, сколько минут ждал каждый до начала готовки, и сколько гостей ждали дольше `promise`.",
+  "starterCode": "int[] arrive = { 0, 2, 3, 20 };\nint[] cook = { 5, 7, 4, 3 };\nint promise = 5;\nint free = 0;\nint late = 0;\n\nfor (int i = 0; i < arrive.Length; i++)\n{\n    int start = free;\n    free = start + cook[i];\n    int wait = start - arrive[i];\n    if (wait > promise) late++;\n    Console.Write(wait + \" \");\n}\nConsole.WriteLine($\"| долго ждали: {late}\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "0 3 9 0 | долго ждали: 1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ 0, 2, 3, 20 }",
+          "to": "{ 0, 10, 20, 30 }"
+        }
+      ],
+      "expectedStdout": "0 0 0 0 | долго ждали: 0\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ 0, 2, 3, 20 }",
+          "to": "{ 0, 0, 0, 0 }"
+        }
+      ],
+      "expectedStdout": "0 5 12 16 | долго ждали: 2\n"
+    }
+  ],
+  "hints": [
+    "Когда кафе может взяться за следующего гостя?",
+    "Начало готовки — позднее из двух: гость пришёл или кафе освободилось.",
+    "int start = Math.Max(free, arrive[i]); free = start + cook[i];"
+  ],
+  "solution": "int[] arrive = { 0, 2, 3, 20 };\nint[] cook = { 5, 7, 4, 3 };\nint promise = 5;\nint free = 0;\nint late = 0;\n\nfor (int i = 0; i < arrive.Length; i++)\n{\n    int start = Math.Max(free, arrive[i]);\n    free = start + cook[i];\n    int wait = start - arrive[i];\n    if (wait > promise) late++;\n    Console.Write(wait + \" \");\n}\nConsole.WriteLine($\"| долго ждали: {late}\");\n",
+  "explanation": "Хватает одной переменной `free`: порядок обслуживания совпадает с порядком прихода, поэтому саму очередь хранить не пришлось.",
+  "difficulty": "medium"
+}

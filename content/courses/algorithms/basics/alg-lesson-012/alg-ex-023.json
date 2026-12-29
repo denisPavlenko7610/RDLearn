@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "alg-ex-023",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Обратный маршрут",
+  "purpose": "Разворот списка меняет ссылки, а не создаёт новые узлы.",
+  "statement": "Разверни односвязный список на месте: новые узлы не создавай. Выведи станции в обратном порядке через стрелку.",
+  "starterCode": "using System.Collections.Generic;\n\nstring[] names = { \"Депо\", \"Рынок\", \"Порт\" };\nNode? head = null;\nfor (int i = names.Length - 1; i >= 0; i--)\n    head = new Node(names[i], head);\n\nNode? previous = null;\nprevious = head;\n\nvar route = new List<string>();\nfor (Node? node = previous; node != null; node = node.Next)\n    route.Add(node.Name);\nConsole.WriteLine(string.Join(\" → \", route));\n\nclass Node(string name, Node? next)\n{\n    public string Name = name;\n    public Node? Next = next;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Порт → Рынок → Депо\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"Депо\", \"Рынок\", \"Порт\"",
+          "to": "\"Депо\""
+        }
+      ],
+      "expectedStdout": "Депо\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"Депо\", \"Рынок\", \"Порт\"",
+          "to": "\"A\", \"B\", \"C\", \"D\""
+        }
+      ],
+      "expectedStdout": "D → C → B → A\n"
+    }
+  ],
+  "hints": [
+    "Что пропадёт, если сразу перезаписать `head.Next`?",
+    "Три переменные: уже развёрнутая часть, текущий узел и запомненный следующий.",
+    "Node? next = head.Next; head.Next = previous; previous = head; head = next;"
+  ],
+  "solution": "using System.Collections.Generic;\n\nstring[] names = { \"Депо\", \"Рынок\", \"Порт\" };\nNode? head = null;\nfor (int i = names.Length - 1; i >= 0; i--)\n    head = new Node(names[i], head);\n\nNode? previous = null;\nwhile (head != null)\n{\n    Node? next = head.Next;\n    head.Next = previous;\n    previous = head;\n    head = next;\n}\n\nvar route = new List<string>();\nfor (Node? node = previous; node != null; node = node.Next)\n    route.Add(node.Name);\nConsole.WriteLine(string.Join(\" → \", route));\n\nclass Node(string name, Node? next)\n{\n    public string Name = name;\n    public Node? Next = next;\n}\n",
+  "explanation": "Для списка из одного узла цикл сделает один шаг, для пустого — ни одного. Отдельных проверок не нужно.",
+  "difficulty": "medium"
+}

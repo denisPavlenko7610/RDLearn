@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "alg-ex-022",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Соседние поломки",
+  "purpose": "Удаление внутри прямого цикла пропускает соседа удалённого элемента.",
+  "statement": "Удали из списка все детали с износом выше `limit` и выведи оставшиеся, а потом число удалённых. Код пропускает деталь, стоящую сразу после удалённой.",
+  "starterCode": "using System.Collections.Generic;\n\nvar wear = new List<int> { 20, 95, 99, 40, 91 };\nint limit = 90;\n\nint removed = 0;\nfor (int i = 0; i < wear.Count; i++)\n{\n    if (wear[i] > limit)\n    {\n        wear.RemoveAt(i);\n        removed++;\n    }\n}\n\nConsole.WriteLine(string.Join(\" \", wear));\nConsole.WriteLine($\"удалено {removed}\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "20 40\nудалено 3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ 20, 95, 99, 40, 91 }",
+          "to": "{ 95, 96, 97 }"
+        }
+      ],
+      "expectedStdout": "\nудалено 3\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ 20, 95, 99, 40, 91 }",
+          "to": "{ 10, 90 }"
+        }
+      ],
+      "expectedStdout": "10 90\nудалено 0\n"
+    }
+  ],
+  "hints": [
+    "Что лежит на месте `i` сразу после `RemoveAt(i)`?",
+    "Либо иди с конца, либо поручи всю работу `RemoveAll`: он возвращает число удалённых.",
+    "int removed = wear.RemoveAll(w => w > limit);"
+  ],
+  "solution": "using System.Collections.Generic;\n\nvar wear = new List<int> { 20, 95, 99, 40, 91 };\nint limit = 90;\n\nint removed = wear.RemoveAll(w => w > limit);\n\nConsole.WriteLine(string.Join(\" \", wear));\nConsole.WriteLine($\"удалено {removed}\");\n",
+  "explanation": "`RemoveAll` переписывает остающиеся элементы за один проход. Ничего не пропускается, и хвост не сдвигается каждый раз заново.",
+  "difficulty": "medium"
+}

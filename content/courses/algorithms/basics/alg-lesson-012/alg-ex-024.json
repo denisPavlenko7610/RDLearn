@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "alg-ex-024",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Замкнутый туннель",
+  "purpose": "Два указателя находят цикл и его начало без дополнительной памяти.",
+  "statement": "`next[i]` — номер следующего узла, `-1` — конец. Обход начинается с узла 0. Выведи узел, с которого начинается цикл, или `цикла нет`. Дополнительная память — `O(1)`.",
+  "starterCode": "int[] next = { 1, 2, 3, 4, 2 };\n\nint slow = 0, fast = 0;\nbool met = false;\nwhile (fast != -1 && next[fast] != -1)\n{\n    slow = next[slow];\n    fast = next[next[fast]];\n    if (slow == fast)\n    {\n        met = true;\n        break;\n    }\n}\n\nConsole.WriteLine(met ? $\"цикл с узла {fast}\" : \"цикла нет\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "цикл с узла 2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ 1, 2, 3, 4, 2 }",
+          "to": "{ 1, 2, -1 }"
+        }
+      ],
+      "expectedStdout": "цикла нет\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ 1, 2, 3, 4, 2 }",
+          "to": "{ 0 }"
+        }
+      ],
+      "expectedStdout": "цикл с узла 0\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "{ 1, 2, 3, 4, 2 }",
+          "to": "{ 1, 2, 0 }"
+        }
+      ],
+      "expectedStdout": "цикл с узла 0\n"
+    }
+  ],
+  "hints": [
+    "Как понять, что быстрый указатель дошёл до конца?",
+    "После встречи верни один указатель в начало и двигай оба по одному шагу: они сойдутся в начале цикла.",
+    "slow = 0; while (slow != fast) { slow = next[slow]; fast = next[fast]; }"
+  ],
+  "solution": "int[] next = { 1, 2, 3, 4, 2 };\n\nint slow = 0, fast = 0;\nbool met = false;\nwhile (fast != -1 && next[fast] != -1)\n{\n    slow = next[slow];\n    fast = next[next[fast]];\n    if (slow == fast)\n    {\n        met = true;\n        break;\n    }\n}\n\nif (met)\n{\n    slow = 0;\n    while (slow != fast)\n    {\n        slow = next[slow];\n        fast = next[fast];\n    }\n    Console.WriteLine($\"цикл с узла {slow}\");\n}\nelse\n{\n    Console.WriteLine(\"цикла нет\");\n}\n",
+  "explanation": "Быстрый прошёл вдвое больше медленного, и разница кратна длине цикла. Поэтому путь от начала списка до входа в цикл и путь от места встречи до входа заканчиваются одновременно.",
+  "difficulty": "hard"
+}

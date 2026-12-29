@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "alg-ex-021",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Массив с запасом",
+  "purpose": "Удвоение делает добавление дешёвым, хотя массив иногда приходится копировать.",
+  "statement": "Сделай растущий массив без `List<T>`. Перед записью, если место кончилось, заведи массив вдвое больше и скопируй в него элементы, увеличивая `copies` на каждый скопированный. Выведи элементы, вместимость и число копирований.",
+  "starterCode": "int[] data = { 3, 1, 4, 1, 5 };\nint[] items = new int[2];\nint count = 0;\nint copies = 0;\n\nforeach (int value in data)\n{\n    if (count == items.Length) break;\n    items[count++] = value;\n}\n\nConsole.WriteLine(string.Join(\" \", items[..count]));\nConsole.WriteLine($\"вместимость {items.Length}, копирований {copies}\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "3 1 4 1 5\nвместимость 8, копирований 6\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ 3, 1, 4, 1, 5 }",
+          "to": "{ 3, 1 }"
+        }
+      ],
+      "expectedStdout": "3 1\nвместимость 2, копирований 0\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ 3, 1, 4, 1, 5 }",
+          "to": "{ 1, 2, 3, 4, 5, 6, 7, 8, 9 }"
+        }
+      ],
+      "expectedStdout": "1 2 3 4 5 6 7 8 9\nвместимость 16, копирований 14\n"
+    }
+  ],
+  "hints": [
+    "Когда именно копировать: до записи нового элемента или после?",
+    "Проверяй `count == items.Length`. Новый массив — `new int[items.Length * 2]`.",
+    "Array.Copy(items, bigger, count); copies += count; items = bigger;"
+  ],
+  "solution": "int[] data = { 3, 1, 4, 1, 5 };\nint[] items = new int[2];\nint count = 0;\nint copies = 0;\n\nforeach (int value in data)\n{\n    if (count == items.Length)\n    {\n        int[] bigger = new int[items.Length * 2];\n        Array.Copy(items, bigger, count);\n        copies += count;\n        items = bigger;\n    }\n    items[count++] = value;\n}\n\nConsole.WriteLine(string.Join(\" \", items[..count]));\nConsole.WriteLine($\"вместимость {items.Length}, копирований {copies}\");\n",
+  "explanation": "Каждый элемент копируется, только когда массив удваивается. Поэтому копирований всегда меньше, чем `2n`.",
+  "difficulty": "medium"
+}

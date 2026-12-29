@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "alg-ex-202",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Отмена подписи",
+  "purpose": "Стек превращает отмену в одну операцию: снять последнее действие.",
+  "request": {
+    "programId": "undo-label",
+    "speaker": "iona",
+    "mood": "thinking",
+    "text": "Подписываю книги на экране и часто промахиваюсь. Стирать всё ради одной буквы обидно, а кнопки «назад» на терминале нет.",
+    "after": {
+      "mood": "happy",
+      "text": "Промахнулась, нажала «назад» и продолжила. Подпись вышла с первого раза, если не считать всех остальных."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Нажала «назад» больше раз, чем написала букв. Терминал промолчал и подождал."
+    }
+  },
+  "statement": "Строка `keys` — нажатия: буква добавляется к подписи, а `<` отменяет последнюю букву. Отмена на пустой подписи ничего не делает. Выведи получившуюся подпись.",
+  "starterCode": "using System.Collections.Generic;\n\nstring keys = \"книгн<а<<га\";\nvar letters = new Stack<char>();\n\nforeach (char key in keys)\n{\n    letters.Push(key);\n}\n\nchar[] label = letters.ToArray();\nArray.Reverse(label);\nConsole.WriteLine($\"[{new string(label)}]\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "[книга]\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"книгн<а<<га\"",
+          "to": "\"<<ab<c\""
+        }
+      ],
+      "expectedStdout": "[ac]\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"книгн<а<<га\"",
+          "to": "\"abc<<<\""
+        }
+      ],
+      "expectedStdout": "[]\n"
+    }
+  ],
+  "hints": [
+    "Какая буква исчезает при отмене?",
+    "Буквы складывай в стек, а при `<` снимай верхнюю, если она есть.",
+    "if (key == '<') letters.TryPop(out _); else letters.Push(key);"
+  ],
+  "solution": "using System.Collections.Generic;\n\nstring keys = \"книгн<а<<га\";\nvar letters = new Stack<char>();\n\nforeach (char key in keys)\n{\n    if (key == '<') letters.TryPop(out _);\n    else letters.Push(key);\n}\n\nchar[] label = letters.ToArray();\nArray.Reverse(label);\nConsole.WriteLine($\"[{new string(label)}]\");\n",
+  "explanation": "Стек отдаёт буквы с конца, поэтому перед выводом их разворачивают.",
+  "difficulty": "medium"
+}

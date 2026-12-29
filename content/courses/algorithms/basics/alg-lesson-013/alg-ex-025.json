@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "alg-ex-025",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Проверка команды",
+  "purpose": "Стек помнит, какую скобку нужно закрыть следующей.",
+  "statement": "Проверь скобки `()`, `[]` и `{}` в строке. Выведи `верно` или номер символа с ошибкой, считая с нуля: закрывающая без пары либо не того вида. Если строка кончилась, а скобки остались открытыми, выведи `не закрыто: N`.",
+  "starterCode": "using System.Collections.Generic;\n\nstring text = \"(open [gate)]\";\nvar open = new Stack<char>();\nint error = -1;\n\nfor (int i = 0; i < text.Length; i++)\n{\n    char c = text[i];\n    if (c is '(' or '[' or '{') open.Push(c);\n    else if (c is ')' or ']' or '}')\n    {\n        char pair = c switch { ')' => '(', ']' => '[', _ => '{' };\n        if (open.Count > 0) open.Pop();\n    }\n}\n\nif (error >= 0) Console.WriteLine($\"ошибка в символе {error}\");\nelse if (open.Count > 0) Console.WriteLine($\"не закрыто: {open.Count}\");\nelse Console.WriteLine(\"верно\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "ошибка в символе 11\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"(open [gate)]\"",
+          "to": "\"{a:[1,(2)]}\""
+        }
+      ],
+      "expectedStdout": "верно\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"(open [gate)]\"",
+          "to": "\"([x\""
+        }
+      ],
+      "expectedStdout": "не закрыто: 2\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "\"(open [gate)]\"",
+          "to": "\"a)\""
+        }
+      ],
+      "expectedStdout": "ошибка в символе 1\n"
+    }
+  ],
+  "hints": [
+    "С чем сравнивать закрывающую скобку?",
+    "Сними вершину через `TryPop` и сравни с парой. Пустой стек — тоже ошибка.",
+    "if (!open.TryPop(out char top) || top != pair) { error = i; break; }"
+  ],
+  "solution": "using System.Collections.Generic;\n\nstring text = \"(open [gate)]\";\nvar open = new Stack<char>();\nint error = -1;\n\nfor (int i = 0; i < text.Length; i++)\n{\n    char c = text[i];\n    if (c is '(' or '[' or '{') open.Push(c);\n    else if (c is ')' or ']' or '}')\n    {\n        char pair = c switch { ')' => '(', ']' => '[', _ => '{' };\n        if (!open.TryPop(out char top) || top != pair)\n        {\n            error = i;\n            break;\n        }\n    }\n}\n\nif (error >= 0) Console.WriteLine($\"ошибка в символе {error}\");\nelse if (open.Count > 0) Console.WriteLine($\"не закрыто: {open.Count}\");\nelse Console.WriteLine(\"верно\");\n",
+  "explanation": "Счётчики для каждого вида скобок пропустили бы `(]` вперемешку. Стек знает не только сколько, но и в каком порядке.",
+  "difficulty": "medium"
+}

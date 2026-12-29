@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "alg-ex-027",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Очередь к терминалу",
+  "purpose": "Очередь честно делит время: недоделанное встаёт в конец.",
+  "statement": "Каждому игроку нужно `turns` ходов. Терминал даёт первому в очереди один ход; если ходы ещё нужны, игрок встаёт в конец. Выведи порядок, в котором игроки закончили.",
+  "starterCode": "using System.Collections.Generic;\n\n(string name, int turns)[] players = { (\"Кай\", 3), (\"Вера\", 1), (\"Марк\", 2) };\nvar queue = new Queue<(string name, int turns)>(players);\nvar finished = new List<string>();\n\nwhile (queue.Count > 0)\n{\n    var player = queue.Dequeue();\n    finished.Add(player.name);\n}\n\nConsole.WriteLine(string.Join(\", \", finished));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Вера, Марк, Кай\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "(\"Кай\", 3), (\"Вера\", 1), (\"Марк\", 2)",
+          "to": "(\"Кай\", 1), (\"Вера\", 1)"
+        }
+      ],
+      "expectedStdout": "Кай, Вера\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "(\"Кай\", 3), (\"Вера\", 1), (\"Марк\", 2)",
+          "to": "(\"A\", 2), (\"B\", 4), (\"C\", 3)"
+        }
+      ],
+      "expectedStdout": "A, C, B\n"
+    }
+  ],
+  "hints": [
+    "Кого обслуживают следующим и куда он попадает потом?",
+    "Забирай первого через `Dequeue`, уменьшай число ходов и возвращай через `Enqueue`, если они остались.",
+    "if (player.turns > 1) queue.Enqueue((player.name, player.turns - 1)); else finished.Add(player.name);"
+  ],
+  "solution": "using System.Collections.Generic;\n\n(string name, int turns)[] players = { (\"Кай\", 3), (\"Вера\", 1), (\"Марк\", 2) };\nvar queue = new Queue<(string name, int turns)>(players);\nvar finished = new List<string>();\n\nwhile (queue.Count > 0)\n{\n    var player = queue.Dequeue();\n    if (player.turns > 1) queue.Enqueue((player.name, player.turns - 1));\n    else finished.Add(player.name);\n}\n\nConsole.WriteLine(string.Join(\", \", finished));\n",
+  "explanation": "Шагов столько, сколько ходов у всех вместе. Такой порядок называют циклическим: им же операционная система делит процессор.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "alg-ex-026",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Постфиксный калькулятор",
+  "purpose": "Стек хранит промежуточные ответы и сам соблюдает порядок действий.",
+  "statement": "Вычисли выражение в постфиксной записи: числа и знаки `+ - * /` разделены пробелом, деление целое. Деления на ноль во входе нет, запись верная.",
+  "starterCode": "using System.Collections.Generic;\n\nstring expression = \"5 3 + 2 *\";\nvar stack = new Stack<int>();\n\nforeach (string token in expression.Split(' '))\n{\n    if (int.TryParse(token, out int number))\n    {\n        stack.Push(number);\n        continue;\n    }\n    int left = stack.Pop();\n    int right = stack.Pop();\n    stack.Push(left + right);\n}\n\nConsole.WriteLine(stack.Pop());\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "16\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"5 3 + 2 *\"",
+          "to": "\"20 4 2 / -\""
+        }
+      ],
+      "expectedStdout": "18\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"5 3 + 2 *\"",
+          "to": "\"42\""
+        }
+      ],
+      "expectedStdout": "42\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "\"5 3 + 2 *\"",
+          "to": "\"1 2 3 4 + - *\""
+        }
+      ],
+      "expectedStdout": "-5\n"
+    }
+  ],
+  "hints": [
+    "Сколько чисел забирает один знак и сколько возвращает?",
+    "Первым снимается правый операнд. Результат кладут обратно в стек.",
+    "int right = stack.Pop(); int left = stack.Pop(); stack.Push(token switch { \"+\" => left + right, ... });"
+  ],
+  "solution": "using System.Collections.Generic;\n\nstring expression = \"5 3 + 2 *\";\nvar stack = new Stack<int>();\n\nforeach (string token in expression.Split(' '))\n{\n    if (int.TryParse(token, out int number))\n    {\n        stack.Push(number);\n        continue;\n    }\n    int right = stack.Pop();\n    int left = stack.Pop();\n    stack.Push(token switch\n    {\n        \"+\" => left + right,\n        \"-\" => left - right,\n        \"*\" => left * right,\n        _ => left / right\n    });\n}\n\nConsole.WriteLine(stack.Pop());\n",
+  "explanation": "Когда запись верная, в конце в стеке остаётся ровно одно число. Время `O(n)`, каждый символ обработан один раз.",
+  "difficulty": "medium"
+}
