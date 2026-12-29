@@ -25,6 +25,12 @@ jobs:
           dotnet-version: 10.0.x
       - run: npm ci
       - run: npm run content:validate
+      # Close to the Python version inside Pyodide.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - run: npm run content:verify-python
+      - run: npm run content:verify-lua
       - run: npm run test:content
       - run: npm run test:web
       - run: npm run test:runner
@@ -100,7 +106,10 @@ jobs:
         with:
           dotnet-version: 10.0.x
       - run: npm ci
-      - run: npx playwright install --with-deps chromium firefox webkit
+      - run: npx playwright install ${{ matrix.browser }}
+      # The image already has what Chromium and Firefox need; Ubuntu mirrors can take a quarter of an hour.
+      - if: matrix.browser == 'webkit'
+        run: npx playwright install-deps webkit
       - run: npm run test:e2e -- --project=${{ matrix.browser }}
       - if: matrix.browser == 'chromium'
         run: npm run test:e2e:static -- --project=chromium
@@ -119,7 +128,7 @@ jobs:
   solutions:
     name: Exercise solutions in .NET and WASM
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -130,7 +139,7 @@ jobs:
         with:
           dotnet-version: 10.0.x
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install chromium
       - run: npm run content:verify-dotnet
       - run: npm run content:verify-wasm
         env:

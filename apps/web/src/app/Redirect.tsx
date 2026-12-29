@@ -14,7 +14,7 @@ export function Redirect({href}: {href: string}) {
     }, [href]);
 
     return (
-        <Page>
+        <Page loading>
             <LoadingState label={messages.app.loadingMaterial} />
         </Page>
     );

@@ -83,8 +83,11 @@ function AccountDetails({account, state}: {account: CloudAccount; state: Account
     );
 }
 
-/** Top bar button with a small window on the right: sign-in for guests, saving state for everyone else. */
-export function CloudAccountMenu() {
+/**
+ * Top bar button with a small window on the right: sign-in for guests, saving state for everyone else.
+ * `offer` lets the window open by itself for a guest.
+ */
+export function CloudAccountMenu({offer}: {offer: boolean}) {
     const cloud = useCloudAccount();
     const [open, setOpen] = useState(false);
     const panelId = useId();
@@ -94,7 +97,7 @@ export function CloudAccountMenu() {
     const needsAnswer = cloud?.state.status === 'other-account';
 
     useEffect(() => {
-        if (signedOut && window.matchMedia(wideScreen).matches && shouldOfferSignIn(window.location.pathname)) {
+        if (offer && signedOut && window.matchMedia(wideScreen).matches && shouldOfferSignIn(window.location.pathname)) {
             setOpen(true);
         }
         // Only the state at page load decides: signing out must not open the offer again.

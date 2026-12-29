@@ -39,7 +39,7 @@ const SupportPage = lazy(() => import('../learning/info/InfoPages').then(m => ({
 
 function withSuspense(node: React.ReactNode) {
     const fallback = (
-        <Page>
+        <Page loading>
             <LoadingState label={messages.app.loadingMaterial} />
         </Page>
     );

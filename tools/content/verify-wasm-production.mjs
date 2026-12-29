@@ -118,7 +118,7 @@ try {
     const page = await browser.newPage();
     await page.goto(testUrl);
     await page.waitForFunction(() => ['complete', 'error'].includes(window.__rdlearnReport?.state), undefined, {
-        timeout: 300_000,
+        timeout: 900_000,
         polling: 500
     });
     const report = await page.evaluate(() => window.__rdlearnReport);

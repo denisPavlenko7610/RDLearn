@@ -21,10 +21,12 @@ export interface PageProps {
     className?: string;
     /** Sky behind the page, see learning/scene.ts. */
     scene?: string;
+    /** A stand-in until the real page is ready. It is replaced as a whole, so nothing opens on it by itself. */
+    loading?: boolean;
     children: ReactNode;
 }
 
-export function Page({crumbs = [], status, documentTitle, className, scene, children}: PageProps) {
+export function Page({crumbs = [], status, documentTitle, className, scene, loading = false, children}: PageProps) {
     const [theme, setTheme] = useTheme();
     const themeLabel = theme === 'dark' ? messages.shell.enableLightTheme : messages.shell.enableDarkTheme;
 
@@ -51,7 +53,7 @@ export function Page({crumbs = [], status, documentTitle, className, scene, chil
                 </nav>
                 <div className="shell-actions">
                     {status}
-                    <CloudAccountMenu />
+                    <CloudAccountMenu offer={!loading} />
                     <button
                         type="button"
                         className="shell-icon-button"

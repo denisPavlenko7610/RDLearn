@@ -78,7 +78,7 @@ export function ContentRoute<T>({
             </Page>
         );
     return (
-        <Page>
+        <Page loading>
             <LoadingState label={messages.app.loadingMaterial} />
         </Page>
     );

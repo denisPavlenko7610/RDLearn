@@ -19,6 +19,7 @@
 | .NET solution                                                                           | `dotnet build RDLearn.sln --configuration Release`         |
 | ASP.NET Core integration tests                                                          | `dotnet test RDLearn.sln --configuration Release`          |
 | Эталоны и границы на .NET 10                                                            | `npm run content:verify-dotnet`                            |
+| Примеры, предсказания и эталоны Lua | `npm run content:verify-lua` |
 | Эталоны, неверные ответы, границы, stdin, координаты диагностики и лимиты вывода в WASM | `npm run content:verify-wasm`                              |
 | Monaco, C#-подсветка, ввод и lazy-load в production Edge                                | `npm run web:verify-editor`                                |
 | Адаптивность страниц, сохранение прогресса и переход по закладке в production Edge      | `npm run web:verify-responsive`                            |
