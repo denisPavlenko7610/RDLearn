@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-066",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Повторный номер",
+  "statement": "Хранилище не должно перезаписывать заказ с тем же номером.",
+  "starterCode": "using System.Collections.Generic;\n\nint second = 1;\nvar orders = new Orders();\nConsole.WriteLine(orders.Add(1, \"насос\"));\nConsole.WriteLine(orders.Add(second, \"фильтр\"));\nConsole.WriteLine(orders.Count);\n\nclass Orders\n{\n    private readonly Dictionary<int, string> data = new();\n    public int Count => data.Count;\n    public bool Add(int id, string item)\n    {\n        data[id] = item;\n        return true;\n    }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "True\nFalse\n1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int second = 1;",
+          "to": "int second = 2;"
+        }
+      ],
+      "expectedStdout": "True\nTrue\n2\n"
+    }
+  ],
+  "hints": [
+    "Какой метод словаря не перезаписывает?",
+    "TryAdd.",
+    "data.TryAdd(id, item)"
+  ],
+  "solution": "using System.Collections.Generic;\n\nint second = 1;\nvar orders = new Orders();\nConsole.WriteLine(orders.Add(1, \"насос\"));\nConsole.WriteLine(orders.Add(second, \"фильтр\"));\nConsole.WriteLine(orders.Count);\n\nclass Orders\n{\n    private readonly Dictionary<int, string> data = new();\n    public int Count => data.Count;\n    public bool Add(int id, string item) => data.TryAdd(id, item);\n}\n",
+  "explanation": "Вызывающий узнаёт, что номер занят.",
+  "difficulty": "medium",
+  "purpose": "Создать контракт хранения в памяти."
+}

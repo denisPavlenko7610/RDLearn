@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-065",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Контракт заказов",
+  "statement": "Поиск отсутствующего номера должен вернуть `null`.",
+  "starterCode": "using System.Collections.Generic;\n\nint wanted = 7;\nvar orders = new Orders();\norders.Add(1, \"насос\");\nConsole.WriteLine(orders.Find(wanted) ?? \"нет такого\");\n\nclass Orders\n{\n    private readonly Dictionary<int, string> data = new();\n    public void Add(int id, string item) => data[id] = item;\n    public string? Find(int id) => data[1];\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "нет такого\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int wanted = 7;",
+          "to": "int wanted = 1;"
+        }
+      ],
+      "expectedStdout": "насос\n"
+    }
+  ],
+  "hints": [
+    "Что вернёт словарь для отсутствующего ключа?",
+    "GetValueOrDefault вернёт null.",
+    "data.GetValueOrDefault(id)"
+  ],
+  "solution": "using System.Collections.Generic;\n\nint wanted = 7;\nvar orders = new Orders();\norders.Add(1, \"насос\");\nConsole.WriteLine(orders.Find(wanted) ?? \"нет такого\");\n\nclass Orders\n{\n    private readonly Dictionary<int, string> data = new();\n    public void Add(int id, string item) => data[id] = item;\n    public string? Find(int id) => data.GetValueOrDefault(id);\n}\n",
+  "explanation": "Отсутствие заказа не считается ошибкой.",
+  "difficulty": "medium",
+  "purpose": "Создать контракт хранения в памяти."
+}

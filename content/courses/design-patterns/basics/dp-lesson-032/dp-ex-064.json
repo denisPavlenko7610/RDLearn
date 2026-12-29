@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-064",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Фиксированное время",
+  "statement": "Пропуск действует включительно до последнего дня.",
+  "starterCode": "int now = 10;\nvar checker = new Checker(new Clock(now));\nConsole.WriteLine(checker.CanEnter(10) ? \"вход\" : \"отказ\");\n\nclass Clock(int today)\n{\n    public int Today => today;\n}\n\nclass Checker(Clock clock)\n{\n    public bool CanEnter(int until) => clock.Today < until;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "вход\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int now = 10;",
+          "to": "int now = 11;"
+        }
+      ],
+      "expectedStdout": "отказ\n"
+    }
+  ],
+  "hints": [
+    "Что происходит в последний день?",
+    "Вход ещё разрешён.",
+    "clock.Today <= until"
+  ],
+  "solution": "int now = 10;\nvar checker = new Checker(new Clock(now));\nConsole.WriteLine(checker.CanEnter(10) ? \"вход\" : \"отказ\");\n\nclass Clock(int today)\n{\n    public int Today => today;\n}\n\nclass Checker(Clock clock)\n{\n    public bool CanEnter(int until) => clock.Today <= until;\n}\n",
+  "explanation": "Граничный день проверен.",
+  "difficulty": "medium",
+  "purpose": "Внедрить часы через конструктор."
+}

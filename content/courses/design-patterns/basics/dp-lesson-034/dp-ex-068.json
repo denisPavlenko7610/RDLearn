@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-068",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Сбой при сохранении",
+  "statement": "Если второй шаг невозможен, первый не должен примениться.",
+  "starterCode": "int amount = 150;\nvar from = new Account(100);\nvar to = new Account(0);\nbool done = Transfer(from, to, amount);\nConsole.WriteLine($\"{done} {from.Balance} {to.Balance}\");\n\nstatic bool Transfer(Account source, Account target, int sum)\n{\n    target.Balance += sum;\n    if (source.Balance < sum)\n        return false;\n    source.Balance -= sum;\n    return true;\n}\n\nclass Account(int start)\n{\n    public int Balance = start;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "False 100 0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int amount = 150;",
+          "to": "int amount = 40;"
+        }
+      ],
+      "expectedStdout": "True 60 40\n"
+    }
+  ],
+  "hints": [
+    "Что проверить раньше изменений?",
+    "Хватает ли средств.",
+    "if (source.Balance < sum) return false;"
+  ],
+  "solution": "int amount = 150;\nvar from = new Account(100);\nvar to = new Account(0);\nbool done = Transfer(from, to, amount);\nConsole.WriteLine($\"{done} {from.Balance} {to.Balance}\");\n\nstatic bool Transfer(Account source, Account target, int sum)\n{\n    if (source.Balance < sum)\n        return false;\n    source.Balance -= sum;\n    target.Balance += sum;\n    return true;\n}\n\nclass Account(int start)\n{\n    public int Balance = start;\n}\n",
+  "explanation": "Частичного перевода не бывает.",
+  "difficulty": "medium",
+  "purpose": "Применить группу изменений целиком."
+}

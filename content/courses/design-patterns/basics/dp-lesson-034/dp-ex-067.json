@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-067",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Две записи вместе",
+  "statement": "Накапливай изменения и применяй их только в `Commit`.",
+  "starterCode": "int amount = 30;\nvar a = new Account(100);\nvar b = new Account(0);\nvar work = new Work();\nwork.Add(a, -amount);\nwork.Add(b, amount);\nConsole.WriteLine($\"{a.Balance} {b.Balance}\");\nwork.Commit();\nConsole.WriteLine($\"{a.Balance} {b.Balance}\");\n\nclass Account(int start)\n{\n    public int Balance = start;\n}\n\nclass Work\n{\n    public void Add(Account account, int delta) => account.Balance += delta;\n    public void Commit() { }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "100 0\n70 30\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int amount = 30;",
+          "to": "int amount = 10;"
+        }
+      ],
+      "expectedStdout": "100 0\n90 10\n"
+    }
+  ],
+  "hints": [
+    "Когда менять баланс?",
+    "Только при Commit.",
+    "changes.Add(() => account.Balance += delta);"
+  ],
+  "solution": "int amount = 30;\nvar a = new Account(100);\nvar b = new Account(0);\nvar work = new Work();\nwork.Add(a, -amount);\nwork.Add(b, amount);\nConsole.WriteLine($\"{a.Balance} {b.Balance}\");\nwork.Commit();\nConsole.WriteLine($\"{a.Balance} {b.Balance}\");\n\nclass Account(int start)\n{\n    public int Balance = start;\n}\n\nclass Work\n{\n    private readonly System.Collections.Generic.List<Action> changes = new();\n    public void Add(Account account, int delta) => changes.Add(() => account.Balance += delta);\n    public void Commit()\n    {\n        foreach (var change in changes)\n            change();\n        changes.Clear();\n    }\n}\n",
+  "explanation": "До подтверждения счета не меняются.",
+  "difficulty": "medium",
+  "purpose": "Применить группу изменений целиком."
+}

@@ -1,5 +1,9 @@
 # Статус RDLearn
 
+## CF-3205 — Паттерны C#, Visitor и архитектурные
+
+2026-12-29, **done**. DP-031–035 в `review`: Visitor, Dependency Injection, Repository, Unit of Work, Specification; десять заданий. Закрыты CF-3205. `content:validate` прошла; эталоны, наборы данных и примеры скомпилированы Roslyn из SDK 10.0.116 со ссылками браузерной среды. Не проверено: `preflight`, `content:verify-dotnet`, вид и запуск в браузере.
+
 ## CF-3204 — Паттерны C#, поведенческие (продолжение)
 
 2026-12-29, **done**. DP-026–030 в `review`: Memento, Observer, State, Strategy, Template Method; десять заданий. Закрыты CF-3204. `content:validate` прошла; эталоны, наборы данных и примеры скомпилированы Roslyn из SDK 10.0.116 со ссылками браузерной среды. Не проверено: `preflight`, `content:verify-dotnet`, вид и запуск в браузере.

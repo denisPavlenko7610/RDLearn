@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-063",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Часы в конструкторе",
+  "statement": "Проверка должна использовать переданные часы.",
+  "starterCode": "int day = 20;\nvar checker = new Checker(new Clock(day));\nConsole.WriteLine(checker.IsExpired(10));\n\ninterface IClock\n{\n    int Today { get; }\n}\n\nclass Clock(int today) : IClock\n{\n    public int Today => today;\n}\n\nclass Checker(IClock clock)\n{\n    public bool IsExpired(int until) => false;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "True\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int day = 20;",
+          "to": "int day = 5;"
+        }
+      ],
+      "expectedStdout": "False\n"
+    }
+  ],
+  "hints": [
+    "Откуда брать сегодняшний день?",
+    "Из переданных часов.",
+    "clock.Today > until"
+  ],
+  "solution": "int day = 20;\nvar checker = new Checker(new Clock(day));\nConsole.WriteLine(checker.IsExpired(10));\n\ninterface IClock\n{\n    int Today { get; }\n}\n\nclass Clock(int today) : IClock\n{\n    public int Today => today;\n}\n\nclass Checker(IClock clock)\n{\n    public bool IsExpired(int until) => clock.Today > until;\n}\n",
+  "explanation": "Результат определяется параметром.",
+  "difficulty": "medium",
+  "purpose": "Внедрить часы через конструктор."
+}

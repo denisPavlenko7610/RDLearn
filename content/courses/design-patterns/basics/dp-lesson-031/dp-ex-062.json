@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-062",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Печать и вычисление",
+  "statement": "Добавь в `switch` печать узла `Minus`.",
+  "starterCode": "int right = 2;\nobject tree = new Minus(new Number(9), new Number(right));\nConsole.WriteLine(Print(tree));\nConsole.WriteLine(Evaluate(tree));\n\nstatic int Evaluate(object node) => node switch\n{\n    Number number => number.Value,\n    Minus minus => Evaluate(minus.Left) - Evaluate(minus.Right),\n    _ => 0\n};\n\nstatic string Print(object node) => node switch\n{\n    Number number => number.Value.ToString(),\n    _ => \"?\"\n};\n\nrecord Number(int Value);\nrecord Minus(object Left, object Right);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "(9 - 2)\n7\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int right = 2;",
+          "to": "int right = 6;"
+        }
+      ],
+      "expectedStdout": "(9 - 6)\n3\n"
+    }
+  ],
+  "hints": [
+    "Какой шаблон совпадёт с Minus?",
+    "Ветка по типу Minus.",
+    "Minus minus => $\"({Print(minus.Left)} - {Print(minus.Right)})\""
+  ],
+  "solution": "int right = 2;\nobject tree = new Minus(new Number(9), new Number(right));\nConsole.WriteLine(Print(tree));\nConsole.WriteLine(Evaluate(tree));\n\nstatic int Evaluate(object node) => node switch\n{\n    Number number => number.Value,\n    Minus minus => Evaluate(minus.Left) - Evaluate(minus.Right),\n    _ => 0\n};\n\nstatic string Print(object node) => node switch\n{\n    Number number => number.Value.ToString(),\n    Minus minus => $\"({Print(minus.Left)} - {Print(minus.Right)})\",\n    _ => \"?\"\n};\n\nrecord Number(int Value);\nrecord Minus(object Left, object Right);\n",
+  "explanation": "Две операции не трогают узлы.",
+  "difficulty": "medium",
+  "purpose": "Добавить операцию над деревом посетителем."
+}

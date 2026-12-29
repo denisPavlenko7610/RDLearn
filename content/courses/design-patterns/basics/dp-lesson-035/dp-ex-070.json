@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-070",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "AND и OR",
+  "statement": "Реализуй объединение правил через `And` и `Or`.",
+  "starterCode": "int number = 8;\nvar even = new Spec(x => x % 2 == 0);\nvar big = new Spec(x => x > 10);\nConsole.WriteLine(even.And(big).Matches(number));\nConsole.WriteLine(even.Or(big).Matches(number));\n\nclass Spec(Func<int, bool> test)\n{\n    public bool Matches(int value) => test(value);\n    public Spec And(Spec other) => new(x => Matches(x) || other.Matches(x));\n    public Spec Or(Spec other) => new(x => Matches(x) || other.Matches(x));\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "False\nTrue\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int number = 8;",
+          "to": "int number = 12;"
+        }
+      ],
+      "expectedStdout": "True\nTrue\n"
+    }
+  ],
+  "hints": [
+    "Чем And отличается от Or?",
+    "Требует обе части или хотя бы одну.",
+    "&& и ||"
+  ],
+  "solution": "int number = 8;\nvar even = new Spec(x => x % 2 == 0);\nvar big = new Spec(x => x > 10);\nConsole.WriteLine(even.And(big).Matches(number));\nConsole.WriteLine(even.Or(big).Matches(number));\n\nclass Spec(Func<int, bool> test)\n{\n    public bool Matches(int value) => test(value);\n    public Spec And(Spec other) => new(x => Matches(x) && other.Matches(x));\n    public Spec Or(Spec other) => new(x => Matches(x) || other.Matches(x));\n}\n",
+  "explanation": "Комбинации дают новые правила.",
+  "difficulty": "medium",
+  "purpose": "Составить правило отбора из частей."
+}

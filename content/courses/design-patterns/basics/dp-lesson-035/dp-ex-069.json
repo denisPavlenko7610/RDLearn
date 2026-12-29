@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-069",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Фильтр товаров",
+  "statement": "Отбери дешёвые товары дешевле порога.",
+  "starterCode": "int limit = 100;\nvar cheap = new Spec<int>(price => true);\nint[] prices = { 40, 250, 900 };\nforeach (var price in prices)\n    if (cheap.Matches(price))\n        Console.WriteLine(price);\n\nclass Spec<T>(Func<T, bool> test)\n{\n    public bool Matches(T value) => test(value);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "40\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int limit = 100;",
+          "to": "int limit = 500;"
+        }
+      ],
+      "expectedStdout": "40\n250\n"
+    }
+  ],
+  "hints": [
+    "Что задаёт правило?",
+    "Функцию проверки.",
+    "new Spec<int>(price => price < limit)"
+  ],
+  "solution": "int limit = 100;\nvar cheap = new Spec<int>(price => price < limit);\nint[] prices = { 40, 250, 900 };\nforeach (var price in prices)\n    if (cheap.Matches(price))\n        Console.WriteLine(price);\n\nclass Spec<T>(Func<T, bool> test)\n{\n    public bool Matches(T value) => test(value);\n}\n",
+  "explanation": "Правило имеет имя и параметр.",
+  "difficulty": "medium",
+  "purpose": "Составить правило отбора из частей."
+}

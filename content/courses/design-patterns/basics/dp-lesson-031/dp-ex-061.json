@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-061",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Обход выражения",
+  "statement": "Реализуй умножение в посетителе, считающем значение.",
+  "starterCode": "int factor = 3;\nINode tree = new Times(new Number(4), new Number(factor));\nConsole.WriteLine(tree.Accept(new Evaluate()));\n\ninterface IVisitor\n{\n    int Number(Number node);\n    int Times(Times node);\n}\n\ninterface INode\n{\n    int Accept(IVisitor visitor);\n}\n\nrecord Number(int Value) : INode\n{\n    public int Accept(IVisitor visitor) => visitor.Number(this);\n}\n\nrecord Times(INode Left, INode Right) : INode\n{\n    public int Accept(IVisitor visitor) => visitor.Times(this);\n}\n\nclass Evaluate : IVisitor\n{\n    public int Number(Number node) => node.Value;\n    public int Times(Times node) => 0;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "12\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int factor = 3;",
+          "to": "int factor = 8;"
+        }
+      ],
+      "expectedStdout": "32\n"
+    }
+  ],
+  "hints": [
+    "Что считает Times?",
+    "Произведение поддеревьев.",
+    "node.Left.Accept(this) * node.Right.Accept(this)"
+  ],
+  "solution": "int factor = 3;\nINode tree = new Times(new Number(4), new Number(factor));\nConsole.WriteLine(tree.Accept(new Evaluate()));\n\ninterface IVisitor\n{\n    int Number(Number node);\n    int Times(Times node);\n}\n\ninterface INode\n{\n    int Accept(IVisitor visitor);\n}\n\nrecord Number(int Value) : INode\n{\n    public int Accept(IVisitor visitor) => visitor.Number(this);\n}\n\nrecord Times(INode Left, INode Right) : INode\n{\n    public int Accept(IVisitor visitor) => visitor.Times(this);\n}\n\nclass Evaluate : IVisitor\n{\n    public int Number(Number node) => node.Value;\n    public int Times(Times node) => node.Left.Accept(this) * node.Right.Accept(this);\n}\n",
+  "explanation": "Посетитель сам обходит дерево.",
+  "difficulty": "medium",
+  "purpose": "Добавить операцию над деревом посетителем."
+}
