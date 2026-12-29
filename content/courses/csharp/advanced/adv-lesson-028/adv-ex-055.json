@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-055",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Кто ответил первым",
+  "statement": "Выведи ответ той задачи, что завершилась раньше.",
+  "starterCode": "using System.Threading.Tasks;\n\nbool nearFirst = false;\nvar near = new TaskCompletionSource<string>();\nvar far = new TaskCompletionSource<string>();\nif (nearFirst)\n    near.SetResult(\"ближний\");\nelse\n    far.SetResult(\"дальний\");\nConsole.WriteLine(near.Task.IsCompleted ? near.Task.Result : \"нет ответа\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "дальний\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "bool nearFirst = false;",
+          "to": "bool nearFirst = true;"
+        }
+      ],
+      "expectedStdout": "ближний\n"
+    }
+  ],
+  "hints": [
+    "Что вернёт WhenAny?",
+    "Задачу, а не строку.",
+    "await await race — сначала задача, потом результат."
+  ],
+  "solution": "using System.Threading.Tasks;\n\nbool nearFirst = false;\nvar near = new TaskCompletionSource<string>();\nvar far = new TaskCompletionSource<string>();\nvar race = Task.WhenAny(near.Task, far.Task);\nif (nearFirst)\n    near.SetResult(\"ближний\");\nelse\n    far.SetResult(\"дальний\");\nConsole.WriteLine(await await race);\n",
+  "explanation": "Два await: дождаться победителя и взять его значение.",
+  "difficulty": "medium",
+  "purpose": "Выбрать первый успешный результат и учесть остальные."
+}

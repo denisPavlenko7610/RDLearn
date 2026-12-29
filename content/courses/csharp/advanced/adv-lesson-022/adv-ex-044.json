@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-044",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Свой Flatten",
+  "statement": "Напиши итератор `Flatten`, не копируя данные заранее.",
+  "starterCode": "using System.Collections.Generic;\n\nint[][] grid = { new[] { 1, 2 }, new int[0], new[] { 3 } };\nConsole.WriteLine(string.Join(\",\", Flatten(grid)));\n\nstatic IEnumerable<int> Flatten(IEnumerable<int[]> source)\n{\n    foreach (var row in source)\n        if (row.Length > 0)\n            yield return row[0];\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1,2,3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int[][] grid = { new[] { 1, 2 }, new int[0], new[] { 3 } };",
+          "to": "int[][] grid = { new[] { 7 }, new[] { 8, 9 } };"
+        }
+      ],
+      "expectedStdout": "7,8,9\n"
+    }
+  ],
+  "hints": [
+    "Что выдавать по одному?",
+    "Элементы внутренних массивов.",
+    "Два вложенных foreach и yield return."
+  ],
+  "solution": "using System.Collections.Generic;\n\nint[][] grid = { new[] { 1, 2 }, new int[0], new[] { 3 } };\nConsole.WriteLine(string.Join(\",\", Flatten(grid)));\n\nstatic IEnumerable<int> Flatten(IEnumerable<int[]> source)\n{\n    foreach (var row in source)\n        foreach (int item in row)\n            yield return item;\n}\n",
+  "explanation": "Ленивый итератор не строит промежуточных списков.",
+  "difficulty": "medium",
+  "purpose": "Развернуть вложенные списки с сохранением владельца."
+}

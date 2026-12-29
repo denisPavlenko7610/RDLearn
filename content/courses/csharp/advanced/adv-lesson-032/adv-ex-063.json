@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-063",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Перевод целиком",
+  "statement": "Перенеси `count` деталей, не нарушив сумму: снятие и зачисление в одной блокировке.",
+  "starterCode": "int count = 4;\nvar gate = new object();\nint north = 10, south = 0;\nlock (gate)\n{\n    north -= count;\n}\nConsole.WriteLine($\"{north} {south} {north + south}\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "6 4 10\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int count = 4;",
+          "to": "int count = 9;"
+        }
+      ],
+      "expectedStdout": "1 9 10\n"
+    }
+  ],
+  "hints": [
+    "Что должно быть неизменным?",
+    "Сумма двух складов.",
+    "Оба изменения внутри одного lock."
+  ],
+  "solution": "int count = 4;\nvar gate = new object();\nint north = 10, south = 0;\nlock (gate)\n{\n    north -= count;\n    south += count;\n}\nConsole.WriteLine($\"{north} {south} {north + south}\");\n",
+  "explanation": "Инвариант сохраняется после секции.",
+  "difficulty": "easy",
+  "purpose": "Защитить составное изменение одной блокировкой."
+}

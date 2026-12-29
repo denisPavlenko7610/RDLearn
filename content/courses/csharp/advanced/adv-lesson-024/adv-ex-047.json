@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-047",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Фильтр из правил",
+  "statement": "Выведи числа, прошедшие все правила списка.",
+  "starterCode": "using System.Collections.Generic;\nusing System.Linq;\n\nint limit = 2;\nvar rules = new List<Func<int, bool>> { x => x > limit, x => x % 2 == 0 };\nvar result = Enumerable.Range(1, 8).Where(x => rules.Any(rule => rule(x)));\nConsole.WriteLine(string.Join(\",\", result));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "4,6,8\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int limit = 2;",
+          "to": "int limit = 5;"
+        }
+      ],
+      "expectedStdout": "6,8\n"
+    }
+  ],
+  "hints": [
+    "Что значит «все правила»?",
+    "All по списку делегатов.",
+    "rules.All(rule => rule(x))"
+  ],
+  "solution": "using System.Collections.Generic;\nusing System.Linq;\n\nint limit = 2;\nvar rules = new List<Func<int, bool>> { x => x > limit, x => x % 2 == 0 };\nvar result = Enumerable.Range(1, 8).Where(x => rules.All(rule => rule(x)));\nConsole.WriteLine(string.Join(\",\", result));\n",
+  "explanation": "Список делегатов превращается в общий предикат.",
+  "difficulty": "medium",
+  "purpose": "Отличить перевод запроса от выполнения в памяти и составить фильтр из правил."
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-057",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Асинхронный источник",
+  "statement": "Напиши асинхронный итератор, который выдаёт числа от 1 до `count`, и выведи их сумму.",
+  "starterCode": "using System.Collections.Generic;\nusing System.Threading.Tasks;\n\nint count = 3;\nint total = 0;\nawait foreach (var value in Numbers(count))\n    total += value;\nConsole.WriteLine(total);\n\nstatic async IAsyncEnumerable<int> Numbers(int n)\n{\n    await Task.CompletedTask;\n    yield return n;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "6\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int count = 3;",
+          "to": "int count = 6;"
+        }
+      ],
+      "expectedStdout": "21\n"
+    }
+  ],
+  "hints": [
+    "Какой тип у такого метода?",
+    "IAsyncEnumerable<int>.",
+    "async, await внутри и yield return."
+  ],
+  "solution": "using System.Collections.Generic;\nusing System.Threading.Tasks;\n\nint count = 3;\nint total = 0;\nawait foreach (var value in Numbers(count))\n    total += value;\nConsole.WriteLine(total);\n\nstatic async IAsyncEnumerable<int> Numbers(int n)\n{\n    for (int i = 1; i <= n; i++)\n    {\n        await Task.CompletedTask;\n        yield return i;\n    }\n}\n",
+  "explanation": "Потребитель читает поток через await foreach.",
+  "difficulty": "medium",
+  "purpose": "Прочитать асинхронный поток и остановить его."
+}

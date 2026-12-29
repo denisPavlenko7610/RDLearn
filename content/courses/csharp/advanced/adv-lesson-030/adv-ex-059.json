@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-059",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Не дождались",
+  "statement": "Выведи «ответ» или «таймаут» в зависимости от того, что завершилось первым.",
+  "starterCode": "using System.Threading.Tasks;\n\nbool answered = false;\nvar work = new TaskCompletionSource();\nvar clock = new TaskCompletionSource();\nif (answered)\n    work.SetResult();\nelse\n    clock.SetResult();\nConsole.WriteLine(\"ответ\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "таймаут\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "bool answered = false;",
+          "to": "bool answered = true;"
+        }
+      ],
+      "expectedStdout": "ответ\n"
+    }
+  ],
+  "hints": [
+    "Как узнать, что случилось раньше?",
+    "WhenAny вернёт завершившуюся задачу.",
+    "first == work.Task"
+  ],
+  "solution": "using System.Threading.Tasks;\n\nbool answered = false;\nvar work = new TaskCompletionSource();\nvar clock = new TaskCompletionSource();\nif (answered)\n    work.SetResult();\nelse\n    clock.SetResult();\nvar first = await Task.WhenAny(work.Task, clock.Task);\nConsole.WriteLine(first == work.Task ? \"ответ\" : \"таймаут\");\n",
+  "explanation": "Сравнение задач показывает победителя.",
+  "difficulty": "easy",
+  "purpose": "Различить таймаут и отмену и проверить их без задержек."
+}

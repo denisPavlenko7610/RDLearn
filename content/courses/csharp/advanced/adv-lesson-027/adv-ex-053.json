@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-053",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Порядок ответов",
+  "statement": "Задачи завершаются в обратном порядке. Выведи результаты в порядке станций.",
+  "starterCode": "using System.Threading.Tasks;\n\nint north = 1, south = 2;\nvar first = new TaskCompletionSource<int>();\nvar second = new TaskCompletionSource<int>();\nvar all = Task.WhenAll(second.Task, first.Task);\nsecond.SetResult(south);\nfirst.SetResult(north);\nConsole.WriteLine(string.Join(\",\", await all));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1,2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int north = 1, south = 2;",
+          "to": "int north = 5, south = 9;"
+        }
+      ],
+      "expectedStdout": "5,9\n"
+    }
+  ],
+  "hints": [
+    "От чего зависит порядок?",
+    "От того, как задачи переданы в WhenAll.",
+    "Task.WhenAll(first.Task, second.Task)"
+  ],
+  "solution": "using System.Threading.Tasks;\n\nint north = 1, south = 2;\nvar first = new TaskCompletionSource<int>();\nvar second = new TaskCompletionSource<int>();\nvar all = Task.WhenAll(first.Task, second.Task);\nsecond.SetResult(south);\nfirst.SetResult(north);\nConsole.WriteLine(string.Join(\",\", await all));\n",
+  "explanation": "Порядок результатов не зависит от скорости.",
+  "difficulty": "medium",
+  "purpose": "Собрать успешные результаты группы задач."
+}

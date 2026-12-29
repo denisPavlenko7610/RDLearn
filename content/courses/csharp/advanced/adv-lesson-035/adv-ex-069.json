@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-069",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Считать один раз",
+  "statement": "Для каждого id из `ids` возьми имя из кэша; выведи число обращений к загрузчику.",
+  "starterCode": "using System.Collections.Concurrent;\n\nint[] ids = { 1, 2, 1, 1 };\nvar cache = new ConcurrentDictionary<int, string>();\nint calls = 0;\nforeach (int id in ids)\n{\n    calls++;\n    cache[id] = $\"прибор {id}\";\n}\nConsole.WriteLine(calls);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int[] ids = { 1, 2, 1, 1 };",
+          "to": "int[] ids = { 3, 3 };"
+        }
+      ],
+      "expectedStdout": "1\n"
+    }
+  ],
+  "hints": [
+    "Что вызывать вместо проверки и добавления?",
+    "GetOrAdd.",
+    "cache.GetOrAdd(id, key => ...)"
+  ],
+  "solution": "using System.Collections.Concurrent;\n\nint[] ids = { 1, 2, 1, 1 };\nvar cache = new ConcurrentDictionary<int, string>();\nint calls = 0;\nforeach (int id in ids)\n    cache.GetOrAdd(id, key =>\n    {\n        calls++;\n        return $\"прибор {key}\";\n    });\nConsole.WriteLine(calls);\n",
+  "explanation": "Повторные ключи берутся из кэша.",
+  "difficulty": "easy",
+  "purpose": "Построить кэш с одним расчётом на ключ."
+}

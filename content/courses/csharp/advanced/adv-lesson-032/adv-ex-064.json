@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-064",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Не уйти в минус",
+  "statement": "Перевод разрешён, только если деталей хватает. Проверка и изменение должны быть в одной секции.",
+  "starterCode": "int request = 15;\nvar gate = new object();\nint stock = 10;\nlock (gate)\n{\n    stock -= request;\n    Console.WriteLine(\"выдано\");\n}\nConsole.WriteLine(stock);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "не хватает\n10\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int request = 15;",
+          "to": "int request = 6;"
+        }
+      ],
+      "expectedStdout": "выдано\n4\n"
+    }
+  ],
+  "hints": [
+    "Когда проверка верна?",
+    "Пока никто не успел изменить остаток.",
+    "if внутри lock."
+  ],
+  "solution": "int request = 15;\nvar gate = new object();\nint stock = 10;\nlock (gate)\n{\n    if (stock >= request)\n    {\n        stock -= request;\n        Console.WriteLine(\"выдано\");\n    }\n    else\n    {\n        Console.WriteLine(\"не хватает\");\n    }\n}\nConsole.WriteLine(stock);\n",
+  "explanation": "Проверка и изменение неделимы.",
+  "difficulty": "medium",
+  "purpose": "Защитить составное изменение одной блокировкой."
+}

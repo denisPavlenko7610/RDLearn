@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-066",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Максимум без блокировки",
+  "statement": "Обнови максимум, только если новое значение больше, используя `CompareExchange`.",
+  "starterCode": "using System.Threading;\n\nint[] values = { 3, 9, 5 };\nint max = 0;\nforeach (int value in values)\n    Interlocked.Exchange(ref max, value);\nConsole.WriteLine(max);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "9\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int[] values = { 3, 9, 5 };",
+          "to": "int[] values = { 12, 2 };"
+        }
+      ],
+      "expectedStdout": "12\n"
+    }
+  ],
+  "hints": [
+    "Когда записывать новое значение?",
+    "Только если в ячейке всё ещё то, что мы видели.",
+    "CompareExchange(ref max, value, seen) и цикл."
+  ],
+  "solution": "using System.Threading;\n\nint[] values = { 3, 9, 5 };\nint max = 0;\nforeach (int value in values)\n{\n    int seen = max;\n    while (value > seen)\n    {\n        int previous = Interlocked.CompareExchange(ref max, value, seen);\n        if (previous == seen)\n            break;\n        seen = previous;\n    }\n}\nConsole.WriteLine(max);\n",
+  "explanation": "Цикл повторяет попытку после чужого изменения.",
+  "difficulty": "medium",
+  "purpose": "Обновить одно значение атомарно."
+}

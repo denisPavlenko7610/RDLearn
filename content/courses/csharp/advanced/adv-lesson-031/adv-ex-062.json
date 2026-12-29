@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-062",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Свои счётчики",
+  "statement": "Пусть каждый обработчик копит в свою ячейку, а общая сумма считается в конце.",
+  "starterCode": "int events = 4;\nint[] counters = new int[2];\nfor (int i = 0; i < events; i++)\n    for (int worker = 0; worker < counters.Length; worker++)\n        counters[0]++;\nConsole.WriteLine(counters[0] + counters[1] - events);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "8\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int events = 4;",
+          "to": "int events = 7;"
+        }
+      ],
+      "expectedStdout": "14\n"
+    }
+  ],
+  "hints": [
+    "Где копить, чтобы не мешать друг другу?",
+    "У каждого обработчика своя ячейка.",
+    "counters[worker]++ и сумма после цикла."
+  ],
+  "solution": "int events = 4;\nint[] counters = new int[2];\nfor (int i = 0; i < events; i++)\n    for (int worker = 0; worker < counters.Length; worker++)\n        counters[worker]++;\nConsole.WriteLine(counters[0] + counters[1]);\n",
+  "explanation": "Раздельные данные не требуют блокировок.",
+  "difficulty": "medium",
+  "purpose": "Найти потерянное обновление и убрать общие данные."
+}

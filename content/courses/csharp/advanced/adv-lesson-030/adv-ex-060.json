@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-060",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Назвать причину",
+  "statement": "Заверши работу сообщением «отменено» или «таймаут» по тому, что произошло.",
+  "starterCode": "using System.Threading;\nusing System.Threading.Tasks;\n\nbool stopped = false;\nusing var source = new CancellationTokenSource();\nif (stopped)\n    source.Cancel();\nstring result;\ntry\n{\n    await Wait(source.Token);\n    result = \"ответ\";\n}\ncatch (Exception)\n{\n    result = \"отменено\";\n}\nConsole.WriteLine(result);\n\nstatic Task Wait(CancellationToken token)\n{\n    if (token.IsCancellationRequested)\n        return Task.FromCanceled(token);\n    return Task.FromException(new TimeoutException());\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "таймаут\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "bool stopped = false;",
+          "to": "bool stopped = true;"
+        }
+      ],
+      "expectedStdout": "отменено\n"
+    }
+  ],
+  "hints": [
+    "Какие исключения означают каждый исход?",
+    "OperationCanceledException и TimeoutException.",
+    "Два отдельных catch."
+  ],
+  "solution": "using System.Threading;\nusing System.Threading.Tasks;\n\nbool stopped = false;\nusing var source = new CancellationTokenSource();\nif (stopped)\n    source.Cancel();\nstring result;\ntry\n{\n    await Wait(source.Token);\n    result = \"ответ\";\n}\ncatch (OperationCanceledException)\n{\n    result = \"отменено\";\n}\ncatch (TimeoutException)\n{\n    result = \"таймаут\";\n}\nConsole.WriteLine(result);\n\nstatic Task Wait(CancellationToken token)\n{\n    if (token.IsCancellationRequested)\n        return Task.FromCanceled(token);\n    return Task.FromException(new TimeoutException());\n}\n",
+  "explanation": "Разные типы исключений позволяют отличить причину.",
+  "difficulty": "medium",
+  "purpose": "Различить таймаут и отмену и проверить их без задержек."
+}

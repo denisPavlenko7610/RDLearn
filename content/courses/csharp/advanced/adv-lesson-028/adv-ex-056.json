@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-056",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Первый успешный",
+  "statement": "Пропусти упавшие задачи и выведи первый успешный ответ или «нет ответа».",
+  "starterCode": "using System.Collections.Generic;\nusing System.Threading.Tasks;\n\nbool backup = true;\nvar tasks = new List<Task<string>>\n{\n    Task.FromException<string>(new InvalidOperationException()),\n    backup ? Task.FromResult(\"резерв\") : Task.FromException<string>(new InvalidOperationException())\n};\nstring answer = \"нет ответа\";\nvar done = await Task.WhenAny(tasks);\nif (done.IsCompletedSuccessfully)\n    answer = done.Result;\nConsole.WriteLine(answer);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "резерв\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "bool backup = true;",
+          "to": "bool backup = false;"
+        }
+      ],
+      "expectedStdout": "нет ответа\n"
+    }
+  ],
+  "hints": [
+    "Что делать с первой упавшей?",
+    "Убрать из списка и ждать дальше.",
+    "tasks.Remove(done); проверь IsCompletedSuccessfully."
+  ],
+  "solution": "using System.Collections.Generic;\nusing System.Threading.Tasks;\n\nbool backup = true;\nvar tasks = new List<Task<string>>\n{\n    Task.FromException<string>(new InvalidOperationException()),\n    backup ? Task.FromResult(\"резерв\") : Task.FromException<string>(new InvalidOperationException())\n};\nstring answer = \"нет ответа\";\nwhile (tasks.Count > 0)\n{\n    var done = await Task.WhenAny(tasks);\n    tasks.Remove(done);\n    if (done.IsCompletedSuccessfully)\n    {\n        answer = done.Result;\n        break;\n    }\n}\nConsole.WriteLine(answer);\n",
+  "explanation": "Цикл по WhenAny пробует всех.",
+  "difficulty": "medium",
+  "purpose": "Выбрать первый успешный результат и учесть остальные."
+}
