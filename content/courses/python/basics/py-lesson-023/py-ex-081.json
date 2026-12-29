@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-081",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Записка для смены",
+  "purpose": "Прочитать и записать учебный файл с явной кодировкой.",
+  "statement": "Запиши note во временный UTF-8 файл, затем прочитай его и выведи количество кодовых точек.",
+  "starterCode": "note = \"пуск\"\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "4\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "note = \"пуск\"",
+          "to": "note = \"📘\""
+        }
+      ],
+      "expectedStdout": "1\n"
+    }
+  ],
+  "hints": [
+    "Если требуется число кодовых точек, прочитай файл как текст, затем посчитай длину строки.",
+    "Проверь результат на обоих наборах данных."
+  ],
+  "solution": "note = \"пуск\"\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory\nwith TemporaryDirectory() as folder:\n    path = Path(folder) / \"note.txt\"\n    path.write_text(note, encoding=\"utf-8\")\n    print(len(path.read_text(encoding=\"utf-8\")))\n",
+  "explanation": "Упражнение работает с виртуальной файловой системой Pyodide.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "shift-note-file",
+    "speaker": "ren",
+    "mood": "neutral",
+    "text": "Короткая записка должна пережить запись в пробный файл. Сверю длину после чтения.",
+    "after": {
+      "mood": "happy",
+      "text": "Длина совпала с черновиком."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Новый знак поместился на карточке одним знаком."
+    }
+  }
+}

@@ -91,6 +91,56 @@ Console.WriteLine(code.Replace("-", "").Length);
 > `Replace` вернул строку `abc` без дефисов.
 ```
 
+```compare csharp
+string[] parts = "A,7".Split(',');
+string code = parts[0];
+=== python
+parts = "A,7".split(",")
+code = parts[0]
+> В C# `Split` создаёт массив фрагментов. Как и у других массивов, индекс первого элемента — ноль.
+=== javascript
+const parts = "A,7".split(",");
+const code = parts[0];
+> В C# `Split` создаёт массив фрагментов. Как и у других массивов, индекс первого элемента — ноль.
+=== typescript
+const parts: string[] = "A,7".split(",");
+const code = parts[0];
+> В C# `Split` создаёт массив фрагментов. Как и у других массивов, индекс первого элемента — ноль.
+=== java
+String[] parts = "A,7".split(",");
+String code = parts[0];
+> Java принимает регулярное выражение как разделитель. В C# здесь передан один символ.
+=== cpp
+std::istringstream input("A,7");
+std::string code;
+std::getline(input, code, ',');
+> В C# `Split` создаёт массив фрагментов. Как и у других массивов, индекс первого элемента — ноль.
+=== c
+char input[] = "A,7";
+char *code = strtok(input, ",");
+> C `strtok` меняет буфер. Метод `Split` в C# создаёт массив, сохраняя исходную строку.
+=== php
+$parts = explode(",", "A,7");
+$code = $parts[0];
+> В C# `Split` создаёт массив фрагментов. Как и у других массивов, индекс первого элемента — ноль.
+=== go
+parts := strings.Split("A,7", ",")
+code := parts[0]
+> В C# `Split` создаёт массив фрагментов. Как и у других массивов, индекс первого элемента — ноль.
+=== kotlin
+val parts = "A,7".split(',')
+val code = parts[0]
+> В C# `Split` создаёт массив фрагментов. Как и у других массивов, индекс первого элемента — ноль.
+=== swift
+let parts = "A,7".split(separator: ",")
+let code = parts[0]
+> В C# `Split` создаёт массив фрагментов. Как и у других массивов, индекс первого элемента — ноль.
+=== rust
+let parts: Vec<&str> = "A,7".split(',').collect();
+let code = parts[0];
+> В C# `Split` создаёт массив фрагментов. Как и у других массивов, индекс первого элемента — ноль.
+```
+
 ## Что запомнить
 
 - Методы строк не меняют строку, а возвращают новую.

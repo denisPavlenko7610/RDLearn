@@ -100,6 +100,57 @@ class Counter
 > `Shared` увеличивали оба счётчика, `Own` у каждого свой.
 ```
 
+```compare csharp
+int count = Registry.Count;
+class Registry { public static int Count = 2; }
+=== python
+class Registry:
+    count = 2
+count = Registry.count
+> Статическое поле C# доступно по имени типа. Создавать объект для чтения не требуется.
+=== javascript
+class Registry { static count = 2; }
+const count = Registry.count;
+> Статическое поле C# доступно по имени типа. Создавать объект для чтения не требуется.
+=== typescript
+class Registry { static count: number = 2; }
+const count = Registry.count;
+> Статическое поле C# доступно по имени типа. Создавать объект для чтения не требуется.
+=== java
+class Registry { static int count = 2; }
+int count = Registry.count;
+> Статическое поле C# доступно по имени типа. Создавать объект для чтения не требуется.
+=== cpp
+struct Registry { inline static int count = 2; };
+int count = Registry::count;
+> Статическое поле C# доступно по имени типа. Создавать объект для чтения не требуется.
+=== c
+static int registry_count = 2;
+int count = registry_count;
+> C здесь хранит значение на уровне файла. C# связывает общее значение с конкретным типом.
+=== php
+class Registry { public static int $count = 2; }
+$count = Registry::$count;
+> Статическое поле C# доступно по имени типа. Создавать объект для чтения не требуется.
+=== go
+var registryCount = 2
+count := registryCount
+> В Go переменная здесь принадлежит пакету. C# обращается к общему полю через имя класса.
+=== kotlin
+class Registry { companion object { var count = 2 } }
+val count = Registry.count
+> Статическое поле C# доступно по имени типа. Создавать объект для чтения не требуется.
+=== swift
+class Registry { static var count = 2 }
+let count = Registry.count
+> Статическое поле C# доступно по имени типа. Создавать объект для чтения не требуется.
+=== rust
+struct Registry;
+impl Registry { const COUNT: i32 = 2; }
+let count = Registry::COUNT;
+> Здесь Rust использует константу типа. C# также позволяет объявлять изменяемое общее поле через `static`.
+```
+
 ## Что запомнить
 
 - `static` — одно на весь класс, обращаются через имя класса.

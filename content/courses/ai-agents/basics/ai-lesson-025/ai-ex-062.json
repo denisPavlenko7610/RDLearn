@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-062",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Поиск по разрешённым путям",
+  "purpose": "Выбирать связанные файлы и ограничивать поиск разрешённым списком.",
+  "statement": "files — подготовленный словарь путей и текстов. Выведи отсортированные разрешённые пути, где встречается term. Сверяй точное совпадение имени ключа со списком allowed. Пропускай отсутствующие записи.",
+  "starterCode": "files, allowed, term = {\"src/a.py\": \"panel\", \"private/a.txt\": \"panel\"}, [\"src/a.py\", \"src/b.py\"], \"panel\"\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "['src/a.py']\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "files, allowed, term = {\"src/a.py\": \"panel\", \"private/a.txt\": \"panel\"}, [\"src/a.py\", \"src/b.py\"], \"panel\"",
+          "to": "files, allowed, term = {\"private/a.txt\": \"panel\"}, [\"src/a.py\"], \"panel\""
+        }
+      ],
+      "expectedStdout": "[]\n"
+    }
+  ],
+  "hints": [
+    "До поиска сузь выборку до разрешённых путей.",
+    "Проверь результат на обоих наборах данных."
+  ],
+  "solution": "files, allowed, term = {\"src/a.py\": \"panel\", \"private/a.txt\": \"panel\"}, [\"src/a.py\", \"src/b.py\"], \"panel\"\nprint(sorted(path for path in set(allowed) if path in files and term in files[path]))\n",
+  "explanation": "Релевантность не даёт права читать запись.",
+  "difficulty": "easy"
+}

@@ -125,6 +125,67 @@ Bad date: 31.02.2026
 
 `DateTime.Now` берёт часы компьютера, и результат каждый день разный. В заданиях «сегодня» задано переменной: так программу можно проверить. В настоящих проектах поступают так же.
 
+```compare csharp
+var start = new DateOnly(2024, 2, 28);
+int day = start.AddDays(1).Day;
+=== python
+from datetime import date, timedelta
+day = (date(2024, 2, 28) + timedelta(days=1)).day
+> Календарный расчёт учитывает високосный год: за 28 февраля 2024 года следует 29 февраля.
+=== javascript
+const date = new Date(Date.UTC(2024, 1, 28));
+date.setUTCDate(date.getUTCDate() + 1);
+const day = date.getUTCDate();
+> JavaScript `Date` хранит момент времени. Здесь используются методы UTC, а C# `DateOnly` представляет календарную дату без времени.
+=== typescript
+const date = new Date(Date.UTC(2024, 1, 28));
+date.setUTCDate(date.getUTCDate() + 1);
+const day: number = date.getUTCDate();
+> C# `DateOnly` представляет календарную дату. У JavaScript `Date`, используемого в TypeScript, январю соответствует индекс 0.
+=== java
+var start = java.time.LocalDate.of(2024, 2, 28);
+int day = start.plusDays(1).getDayOfMonth();
+> Календарный расчёт учитывает високосный год: за 28 февраля 2024 года следует 29 февраля.
+=== cpp
+auto start = std::chrono::sys_days{std::chrono::year{2024}/2/28};
+auto next = std::chrono::year_month_day{start + std::chrono::days{1}};
+unsigned day = unsigned(next.day());
+> Календарный расчёт учитывает високосный год: за 28 февраля 2024 года следует 29 февраля.
+=== c
+struct tm date = {0};
+date.tm_year = 2024 - 1900;
+date.tm_mon = 1;
+date.tm_mday = 28 + 1;
+date.tm_isdst = -1;
+mktime(&date);
+int day = date.tm_mday;
+> В C `mktime` нормализует компоненты локальной даты и времени. C# `DateOnly.AddDays` работает с календарной датой напрямую.
+=== php
+$start = new DateTimeImmutable("2024-02-28", new DateTimeZone("UTC"));
+$day = (int)$start->modify("+1 day")->format("j");
+> Календарный расчёт учитывает високосный год: за 28 февраля 2024 года следует 29 февраля.
+=== go
+start := time.Date(2024, time.February, 28, 0, 0, 0, 0, time.UTC)
+day := start.AddDate(0, 0, 1).Day()
+> Календарный расчёт учитывает високосный год: за 28 февраля 2024 года следует 29 февраля.
+=== kotlin
+val start = java.time.LocalDate.of(2024, 2, 28)
+val day = start.plusDays(1).dayOfMonth
+> Календарный расчёт учитывает високосный год: за 28 февраля 2024 года следует 29 февраля.
+=== swift
+var calendar = Calendar(identifier: .gregorian)
+calendar.timeZone = TimeZone(secondsFromGMT: 0)!
+let start = calendar.date(from: DateComponents(year: 2024, month: 2, day: 28))!
+let next = calendar.date(byAdding: .day, value: 1, to: start)!
+let day = calendar.component(.day, from: next)
+> Календарный расчёт учитывает високосный год: за 28 февраля 2024 года следует 29 февраля.
+=== rust
+use chrono::{Datelike, NaiveDate};
+let start = NaiveDate::from_ymd_opt(2024, 2, 28).unwrap();
+let day = start.succ_opt().unwrap().day();
+> Rust использует внешнюю библиотеку `chrono`. В C# `DateOnly` входит в стандартную библиотеку.
+```
+
 ## Что запомнить
 
 - `Add…` возвращает новое значение, старое не меняется.

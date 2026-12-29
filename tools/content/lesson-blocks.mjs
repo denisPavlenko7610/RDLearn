@@ -1,5 +1,6 @@
 // Fenced blocks with a special meaning in lesson Markdown. See Docs/13_CONTENT_FORMAT.md.
 import { parseBug, parseFill, parseOrder, parsePairs, parsePredict, parseTalk } from '../../apps/web/src/learning/lessons/activities/light-steps.ts';
+import { findMissingLanguages, parseCompare } from '../../apps/web/src/learning/lessons/activities/compare.ts';
 import { readQuestionBlocks } from '../../apps/web/src/learning/lessons/activities/question-blocks.ts';
 import { parseQuiz } from '../../apps/web/src/learning/lessons/activities/quiz.ts';
 
@@ -16,7 +17,7 @@ export function readBlocks(markdown) {
 export function readExamples(markdown) {
   const blocks = readBlocks(markdown);
   return blocks.flatMap((block, index) => {
-    if (!['csharp', 'python'].includes(block.language) || !block.flags.includes('run')) return [];
+    if (!['csharp', 'python', 'lua', 'luau'].includes(block.language) || !block.flags.includes('run')) return [];
     const following = blocks[index + 1];
     return {
       source: block.source,
@@ -58,6 +59,14 @@ export function findLessonProblems(markdown, status) {
   }
   if (blocks.some((block) => block.language === 'talk' && !parseTalk(block.source))) {
     problems.push('has a talk step without a known speaker, a line or two "- answer => reaction" options');
+  }
+  for (const block of blocks.filter(({ language }) => language === 'compare')) {
+    const comparison = parseCompare(block.flags[0], block.source);
+    if (!comparison) {
+      problems.push('has a compare block without a lesson language, code or "=== language" parts with code and a ">" note');
+    } else if (findMissingLanguages(comparison).length > 0) {
+      problems.push(`has a compare block without ${findMissingLanguages(comparison).join(', ')}`);
+    }
   }
   if (readQuestionBlocks(text).some((block) => block.id === undefined)) {
     problems.push('has a quiz, predict or fill block without a permanent ID such as "cs-q-001" after its name');

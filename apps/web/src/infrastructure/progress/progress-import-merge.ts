@@ -1,4 +1,5 @@
 import type {ProgressExport} from './database';
+import {mergeStartAnswers, startKey, type StartAnswers} from './start-repository.ts';
 
 type ProgressRecords = ProgressExport['records'];
 
@@ -146,7 +147,13 @@ export function mergeProgressRecords(
             local.settings,
             file.settings,
             record => record.key,
-            current => current,
+            (current, imported) =>
+                current.key === startKey
+                    ? {
+                          key: startKey,
+                          value: mergeStartAnswers(current.value as StartAnswers, imported.value as StartAnswers),
+                      }
+                    : current,
         ),
         achievementEvents,
         metadata: mergeByKey(

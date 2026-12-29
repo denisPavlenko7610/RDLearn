@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-051",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Карточка на табло",
+  "purpose": "Отличать корректный JSON от соответствия контракту.",
+  "statement": "Проверь, что в разобранной карточке есть строковое поле title с текстом после удаления крайних пробелов. Выведи булево значение.",
+  "starterCode": "record = {\"title\": \"Вентиляция\"}\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "True\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "record = {\"title\": \"Вентиляция\"}",
+          "to": "record = {\"title\": \" \"}"
+        }
+      ],
+      "expectedStdout": "False\n"
+    }
+  ],
+  "hints": [
+    "Синтаксис не гарантирует нужные данные.",
+    "Проверь решение на двух наборах данных из задания."
+  ],
+  "solution": "record = {\"title\": \"Вентиляция\"}\ntitle = record.get(\"title\")\nprint(isinstance(title, str) and bool(title.strip()))\n",
+  "explanation": "Синтаксис не гарантирует нужные данные.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "display-contract",
+    "speaker": "iona",
+    "mood": "neutral",
+    "text": "Одна карточка пришла без подписи. Проверю, есть ли текст перед отправкой на экран.",
+    "after": {
+      "mood": "happy",
+      "text": "Карточку с подписью вывели на табло."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Пробельная подпись осталась в журнале проверки."
+    }
+  }
+}

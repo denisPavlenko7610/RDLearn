@@ -1,5 +1,7 @@
 import './frame/style.css';
 import RuntimeWorker from './workers/runtime.worker?worker';
+import LuaWorker from './workers/lua.worker?worker';
+import LuauWorker from './workers/luau.worker?worker';
 import PythonWorker from './workers/python.worker?worker';
 import {isSourceWithinLimit} from './frame/source-limit';
 import {
@@ -31,7 +33,8 @@ function bootWorker() {
     ready = false;
     report({type: 'loading'});
 
-    const current = language === 'python' ? new PythonWorker() : new RuntimeWorker();
+    const WorkerType = {csharp: RuntimeWorker, python: PythonWorker, lua: LuaWorker, luau: LuauWorker}[language];
+    const current = new WorkerType();
     worker = current;
 
     const fail = () => {

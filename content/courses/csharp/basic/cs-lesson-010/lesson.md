@@ -69,6 +69,47 @@ Console.WriteLine(levels[levels.Length - 1]);
 > Ячеек четыре, индексы идут от 0 до 3. `Length - 1` — это 3, последняя ячейка.
 ```
 
+```compare csharp
+int[] readings = { 12, 15, 18 };
+int first = readings[0];
+=== python
+readings = [12, 15, 18]
+first = readings[0]
+> Индекс тоже начинается с нуля. Массив `int[]` имеет фиксированную длину и хранит целые числа.
+=== javascript typescript
+const readings = [12, 15, 18];
+const first = readings[0];
+> Индекс тот же. У массива `int[]` фиксированная длина, а обращение за границу вызывает исключение.
+=== java
+int[] readings = { 12, 15, 18 };
+int first = readings[0];
+> Запись совпадает. Длина в C# читается через `readings.Length`.
+=== cpp c
+int readings[] = { 12, 15, 18 };
+int first = readings[0];
+> В C# скобки объявления стоят у типа. При обращении по индексу C# проверяет границы.
+=== php
+$readings = [12, 15, 18];
+$first = $readings[0];
+> Для такого списка первый индекс тоже ноль. Массив C# имеет фиксированную длину и единый тип элементов.
+=== go
+readings := [3]int{12, 15, 18}
+first := readings[0]
+> В C# длину можно взять из инициализатора, а число элементов не входит в тип `int[]`.
+=== kotlin
+val readings = intArrayOf(12, 15, 18)
+val first = readings[0]
+> В C# тип массива пишется как `int[]`, а начальные значения можно перечислить в фигурных скобках.
+=== swift
+let readings = [12, 15, 18]
+let first = readings[0]
+> Индекс тот же. В C# длина массива фиксирована после создания.
+=== rust
+let readings = [12, 15, 18];
+let first = readings[0];
+> Индекс тот же. В C# длина массива не входит в его тип.
+```
+
 ## Обойти все ячейки
 
 ```csharp run

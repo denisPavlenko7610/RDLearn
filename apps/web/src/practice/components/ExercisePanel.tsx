@@ -37,7 +37,7 @@ export function ExercisePanel({
     onShowHint,
 }: ExercisePanelProps) {
     const attempts = savedCheck?.attempts ?? 0;
-    const expectedStdout = exercise.tests[0]?.expectedStdout.replace(/\n$/, '');
+    const expectedStdout = exercise.tests[0]?.expectedStdout?.replace(/\n$/, '');
 
     const replacedLines = [
         ...new Set(exercise.tests.flatMap(test => test.replace?.map(replacement => replacement.from) ?? [])),

@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-082",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Посылки на отгрузку",
+  "purpose": "Читать и записывать поля с запятыми и кавычками.",
+  "statement": "Прочитай CSV и выведи название первой записи. Если остался только заголовок, выведи «пусто».",
+  "starterCode": "data = \"name,count\\n\\\"коробка, малая\\\",2\\n\"\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "коробка, малая\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "data = \"name,count\\n\\\"коробка, малая\\\",2\\n\"",
+          "to": "data = \"name,count\\n\""
+        }
+      ],
+      "expectedStdout": "пусто\n"
+    }
+  ],
+  "hints": [
+    "Используй csv.reader или DictReader, чтобы прочитать два поля вместо трёх.",
+    "Проверь результат на обоих наборах данных."
+  ],
+  "solution": "data = \"name,count\\n\\\"коробка, малая\\\",2\\n\"\nimport csv\nfrom io import StringIO\nrow = next(csv.DictReader(StringIO(data)), None)\nprint(row[\"name\"] if row is not None else \"пусто\")\n",
+  "explanation": "Парсер должен учитывать кавычки и границы поля.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "parcel-export",
+    "speaker": "timur",
+    "mood": "neutral",
+    "text": "Первая строка накладной нужна для ярлыка. В названии коробки есть запятая.",
+    "after": {
+      "mood": "happy",
+      "text": "Название на ярлыке осталось целым."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Следующая накладная оказалась пустой, ярлык не понадобился."
+    }
+  }
+}

@@ -1,9 +1,10 @@
 import type {ExerciseDifficulty} from '../../infrastructure/progress/completion-repository';
 import type {InputReplacement} from '../../../../../packages/runner-protocol/protocol.ts';
 import type {AchievementModule} from '../../infrastructure/progress/achievement-repository';
+import type {TerminalSetup} from '../../practice/terminal/shell';
 import type {CompanionMood, CompanionName} from '../story/companion-talk';
 
-export type ExerciseLanguage = 'csharp' | 'python' | 'javascript' | 'typescript';
+export type ExerciseLanguage = 'csharp' | 'python' | 'lua' | 'luau' | 'javascript' | 'typescript' | 'shell';
 
 export interface PreviewExerciseLink {
     id: string;
@@ -56,7 +57,7 @@ export interface PreviewModule extends AchievementModule {
 
 export interface PreviewExercise extends PreviewExerciseLink {
     schemaVersion: 1;
-    kind?: 'ConsoleOutput' | 'VisualSimulation';
+    kind?: 'ConsoleOutput' | 'VisualSimulation' | 'Terminal';
     inputMode?: 'replay';
     grid?: string[];
     courseId: string;
@@ -67,7 +68,10 @@ export interface PreviewExercise extends PreviewExerciseLink {
     request?: ProgramRequest;
     statement: string;
     starterCode: string;
-    tests: { id: string; expectedStdout: string; replace?: InputReplacement[]; grid?: string[] }[];
+    /** For a terminal the tests are its goals; see `terminal`. */
+    tests: { id: string; expectedStdout?: string; replace?: InputReplacement[]; grid?: string[] }[];
+    /** The pretend computer of a `Terminal` exercise. */
+    terminal?: TerminalSetup;
     hints: string[];
     explanation?: string;
     module: PreviewModule;

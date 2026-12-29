@@ -6,16 +6,14 @@ import {
     continueTalk,
     followCheck,
     takeReturn,
-    getCompanionLine,
     hasCompanion,
     readTalkPositions,
     saveTalkPositions,
     startTalk,
 } from '../../src/learning/story/companion-talk.ts';
 import {isCourseGuide} from '../../src/learning/story/course-guide.ts';
-import {messages} from '../../src/locales/index.ts';
+import {crewLines as crew, getCompanionLine} from '../../src/learning/story/companion-lines.ts';
 
-const {crew} = messages.companions;
 const events = ['ran', 'passed', 'failed', 'broken', 'crashed', 'stuck', 'struggle', 'fixed', 'returned'];
 const moods = ['neutral', 'happy', 'laugh', 'thinking', 'surprised', 'worried', 'proud', 'shy'];
 

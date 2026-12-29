@@ -93,6 +93,75 @@ class Square : Shape
 > `Describe` написан в базовом классе, но `Area` вызывается у настоящего объекта.
 ```
 
+```compare csharp
+int reading = new Sensor().Read();
+abstract class Device { public abstract int Read(); }
+class Sensor : Device { public override int Read() => 12; }
+=== python
+from abc import ABC, abstractmethod
+class Device(ABC):
+    @abstractmethod
+    def read(self): ...
+class Sensor(Device):
+    def read(self): return 12
+reading = Sensor().read()
+> Из абстрактного класса C# нельзя создать объект напрямую. Конкретный потомок реализует `Read`.
+=== javascript
+class Device { read() { throw new Error("Implement read"); } }
+class Sensor extends Device { read() { return 12; } }
+const reading = new Sensor().read();
+> В JavaScript заглушка проверяется при вызове. C# проверяет наличие реализации при компиляции.
+=== typescript
+abstract class Device { abstract read(): number; }
+class Sensor extends Device { read() { return 12; } }
+const reading = new Sensor().read();
+> Из абстрактного класса C# нельзя создать объект напрямую. Конкретный потомок реализует `Read`.
+=== java
+abstract class Device { abstract int read(); }
+class Sensor extends Device { @Override int read() { return 12; } }
+int reading = new Sensor().read();
+> Из абстрактного класса C# нельзя создать объект напрямую. Конкретный потомок реализует `Read`.
+=== cpp
+struct Device { virtual int read() const = 0; };
+struct Sensor : Device { int read() const override { return 12; } };
+int reading = Sensor{}.read();
+> Из абстрактного класса C# нельзя создать объект напрямую. Конкретный потомок реализует `Read`.
+=== c
+typedef struct { int (*read)(void); } Device;
+int sensor_read(void) { return 12; }
+Device sensor = {sensor_read};
+int reading = sensor.read();
+> C здесь вручную заполняет указатель на функцию. В C# конкретный класс обязан реализовать абстрактный метод.
+=== php
+abstract class Device { abstract public function read(): int; }
+class Sensor extends Device { public function read(): int { return 12; } }
+$reading = (new Sensor())->read();
+> Из абстрактного класса C# нельзя создать объект напрямую. Конкретный потомок реализует `Read`.
+=== go
+type Device interface { Read() int }
+type Sensor struct{}
+func (Sensor) Read() int { return 12 }
+var device Device = Sensor{}
+reading := device.Read()
+> В Go обязательный метод описывает интерфейс. Абстрактный класс C# также может хранить общие данные.
+=== kotlin
+abstract class Device { abstract fun read(): Int }
+class Sensor : Device() { override fun read() = 12 }
+val reading = Sensor().read()
+> Из абстрактного класса C# нельзя создать объект напрямую. Конкретный потомок реализует `Read`.
+=== swift
+protocol Device { func read() -> Int }
+struct Sensor: Device { func read() -> Int { 12 } }
+let reading = Sensor().read()
+> В Swift требование метода можно выразить протоколом. В C# абстрактный класс также может хранить данные экземпляра.
+=== rust
+trait Device { fn read(&self) -> i32; }
+struct Sensor;
+impl Device for Sensor { fn read(&self) -> i32 { 12 } }
+let reading = Sensor.read();
+> В Rust требование выражено трейтом. В C# обязательный метод можно объявить и у базового класса.
+```
+
 ## Что запомнить
 
 - Абстрактный метод не имеет тела и обязателен для наследника.

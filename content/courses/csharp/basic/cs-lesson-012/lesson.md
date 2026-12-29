@@ -76,6 +76,56 @@ foreach (string robot in queue)
 Console.WriteLine(queue.Count);
 ```
 
+```compare csharp
+var queue = new List<string> { "A" };
+queue.Add("B");
+=== python
+queue = ["A"]
+queue.append("B")
+> В C# элемент добавляется через `Add`. Тип `List<string>` задаёт тип элементов.
+=== javascript
+const queue = ["A"];
+queue.push("B");
+> В C# элемент добавляется через `Add`. Тип `List<string>` задаёт тип элементов.
+=== typescript
+const queue: string[] = ["A"];
+queue.push("B");
+> В C# элемент добавляется через `Add`. Тип `List<string>` задаёт тип элементов.
+=== java
+var queue = new java.util.ArrayList<String>();
+queue.add("A");
+queue.add("B");
+> В C# элемент добавляется через `Add`. Тип `List<string>` задаёт тип элементов.
+=== cpp
+std::vector<std::string> queue{"A"};
+queue.push_back("B");
+> В C# элемент добавляется через `Add`. Тип `List<string>` задаёт тип элементов.
+=== c
+const char *queue[2] = {"A"};
+queue[1] = "B";
+> В C место для второй строки выделено заранее. Список C# увеличивает вместимость при добавлении.
+=== php
+$queue = ["A"];
+$queue[] = "B";
+> В C# элемент добавляется через `Add`. Тип `List<string>` задаёт тип элементов.
+=== go
+queue := []string{"A"}
+queue = append(queue, "B")
+> В C# элемент добавляется через `Add`. Тип `List<string>` задаёт тип элементов.
+=== kotlin
+val queue = mutableListOf("A")
+queue.add("B")
+> В C# элемент добавляется через `Add`. Тип `List<string>` задаёт тип элементов.
+=== swift
+var queue = ["A"]
+queue.append("B")
+> В C# элемент добавляется через `Add`. Тип `List<string>` задаёт тип элементов.
+=== rust
+let mut queue = vec!["A"];
+queue.push("B");
+> В C# элемент добавляется через `Add`. Тип `List<string>` задаёт тип элементов.
+```
+
 ## Что запомнить
 
 - `List<T>` хранит значения в порядке добавления и может менять размер.

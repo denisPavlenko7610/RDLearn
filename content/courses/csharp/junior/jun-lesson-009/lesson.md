@@ -101,6 +101,102 @@ while (n < 5);
 > Тело выполнилось до первой проверки. Обычный `while` здесь не вывел бы ничего.
 ```
 
+```compare csharp
+int sum = 0;
+for (int n = 1; n <= 4; n++) {
+    if (n == 2) continue;
+    if (n == 4) break;
+    sum += n;
+}
+=== python
+total = 0
+for n in range(1, 5):
+    if n == 2: continue
+    if n == 4: break
+    total += n
+> В C# `continue` пропускает оставшуюся часть текущего шага, а `break` завершает цикл. Складываются только 1 и 3.
+=== javascript
+let sum = 0;
+for (let n = 1; n <= 4; n++) {
+    if (n === 2) continue;
+    if (n === 4) break;
+    sum += n;
+}
+> В C# `continue` пропускает оставшуюся часть текущего шага, а `break` завершает цикл. Складываются только 1 и 3.
+=== typescript
+let sum: number = 0;
+for (let n = 1; n <= 4; n++) {
+    if (n === 2) continue;
+    if (n === 4) break;
+    sum += n;
+}
+> В C# `continue` пропускает оставшуюся часть текущего шага, а `break` завершает цикл. Складываются только 1 и 3.
+=== java
+int sum = 0;
+for (int n = 1; n <= 4; n++) {
+    if (n == 2) continue;
+    if (n == 4) break;
+    sum += n;
+}
+> В C# `continue` пропускает оставшуюся часть текущего шага, а `break` завершает цикл. Складываются только 1 и 3.
+=== cpp
+int sum = 0;
+for (int n = 1; n <= 4; n++) {
+    if (n == 2) continue;
+    if (n == 4) break;
+    sum += n;
+}
+> В C# `continue` пропускает оставшуюся часть текущего шага, а `break` завершает цикл. Складываются только 1 и 3.
+=== c
+int sum = 0;
+for (int n = 1; n <= 4; n++) {
+    if (n == 2) continue;
+    if (n == 4) break;
+    sum += n;
+}
+> В C# `continue` пропускает оставшуюся часть текущего шага, а `break` завершает цикл. Складываются только 1 и 3.
+=== php
+$sum = 0;
+for ($n = 1; $n <= 4; $n++) {
+    if ($n === 2) continue;
+    if ($n === 4) break;
+    $sum += $n;
+}
+> В C# `continue` пропускает оставшуюся часть текущего шага, а `break` завершает цикл. Складываются только 1 и 3.
+=== go
+sum := 0
+for n := 1; n <= 4; n++ {
+    if n == 2 { continue }
+    if n == 4 { break }
+    sum += n
+}
+> В C# `continue` пропускает оставшуюся часть текущего шага, а `break` завершает цикл. Складываются только 1 и 3.
+=== kotlin
+var sum = 0
+for (n in 1..4) {
+    if (n == 2) continue
+    if (n == 4) break
+    sum += n
+}
+> В C# `continue` пропускает оставшуюся часть текущего шага, а `break` завершает цикл. Складываются только 1 и 3.
+=== swift
+var sum = 0
+for n in 1...4 {
+    if n == 2 { continue }
+    if n == 4 { break }
+    sum += n
+}
+> В C# `continue` пропускает оставшуюся часть текущего шага, а `break` завершает цикл. Складываются только 1 и 3.
+=== rust
+let mut sum = 0;
+for n in 1..=4 {
+    if n == 2 { continue; }
+    if n == 4 { break; }
+    sum += n;
+}
+> В C# `continue` пропускает оставшуюся часть текущего шага, а `break` завершает цикл. Складываются только 1 и 3.
+```
+
 ## Что запомнить
 
 - `break` заканчивает ближайший цикл, `continue` — только текущий проход.

@@ -101,6 +101,83 @@ class StreetLamp : Lamp
 
 Наследник должен быть разновидностью базового класса. Робот *имеет* батарею, но не *является* батареей: в этом случае батарею хранят в поле.
 
+```compare csharp
+Device device = new Sensor();
+string label = device.Label();
+class Device { public virtual string Label() => "device"; }
+class Sensor : Device { public override string Label() => "sensor"; }
+=== python
+class Device:
+    def label(self): return "device"
+class Sensor(Device):
+    def label(self): return "sensor"
+device: Device = Sensor()
+label = device.label()
+> В C# базовый метод помечается `virtual`, а версия потомка — `override`. Вызов выбирает версию объекта.
+=== javascript
+class Device { label() { return "device"; } }
+class Sensor extends Device { label() { return "sensor"; } }
+const label = new Sensor().label();
+> В C# базовый метод помечается `virtual`, а версия потомка — `override`. Вызов выбирает версию объекта.
+=== typescript
+class Device { label(): string { return "device"; } }
+class Sensor extends Device { override label(): string { return "sensor"; } }
+const device: Device = new Sensor();
+const label = device.label();
+> В C# базовый метод помечается `virtual`, а версия потомка — `override`. Вызов выбирает версию объекта.
+=== java
+class Device { String label() { return "device"; } }
+class Sensor extends Device { @Override String label() { return "sensor"; } }
+Device device = new Sensor();
+String label = device.label();
+> В C# базовый метод помечается `virtual`, а версия потомка — `override`. Вызов выбирает версию объекта.
+=== cpp
+struct Device { virtual const char *label() const { return "device"; } };
+struct Sensor : Device { const char *label() const override { return "sensor"; } };
+Sensor sensor;
+Device& device = sensor;
+const char *label = device.label();
+> В C# базовый метод помечается `virtual`, а версия потомка — `override`. Вызов выбирает версию объекта.
+=== c
+typedef struct { const char *(*label)(void); } Device;
+const char *sensor_label(void) { return "sensor"; }
+Device device = {sensor_label};
+const char *label = device.label();
+> В C выбор реализации задан указателем на функцию. C# делает его автоматически при вызове виртуального метода.
+=== php
+class Device { public function label(): string { return "device"; } }
+class Sensor extends Device { public function label(): string { return "sensor"; } }
+$device = new Sensor();
+$label = $device->label();
+> В C# базовый метод помечается `virtual`, а версия потомка — `override`. Вызов выбирает версию объекта.
+=== go
+type Device interface { Label() string }
+type Sensor struct{}
+func (Sensor) Label() string { return "sensor" }
+var device Device = Sensor{}
+label := device.Label()
+> Go получает динамический вызов через интерфейс. C# в этом примере переопределяет метод базового класса.
+=== kotlin
+open class Device { open fun label() = "device" }
+class Sensor : Device() { override fun label() = "sensor" }
+val device: Device = Sensor()
+val label = device.label()
+> В C# базовый метод помечается `virtual`, а версия потомка — `override`. Вызов выбирает версию объекта.
+=== swift
+class Device { func label() -> String { "device" } }
+class Sensor: Device { override func label() -> String { "sensor" } }
+let device: Device = Sensor()
+let label = device.label()
+> В C# базовый метод помечается `virtual`, а версия потомка — `override`. Вызов выбирает версию объекта.
+=== rust
+trait Device { fn label(&self) -> &'static str { "device" } }
+struct Sensor;
+impl Device for Sensor { fn label(&self) -> &'static str { "sensor" } }
+let device: &dyn Device = &Sensor;
+let label = device.label();
+> Rust использует объект трейта. C# может вызвать переопределение через ссылку на базовый класс.
+```
+
 ## Что запомнить
 
 - `class Courier : Robot` получает всё открытое из `Robot`.

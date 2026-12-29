@@ -49,11 +49,11 @@
 
 ## Готово
 
-57 программ, у каждого из четырнадцати героев не меньше трёх.
+89 программ, у каждого из четырнадцати героев не меньше трёх.
 
 | Герой | `programId` | C# «Основы» | C# Junior | Python |
 |---|---|---|---|---|
-| Мира | `tea-cooling` | `cs-ex-057` | — | — |
+| Мира | `tea-cooling` | `cs-ex-057` | — | `py-ex-039` |
 | Мира | `night-shift` | `cs-ex-061` | — | `py-ex-017` |
 | Мира | `duty-board` | — | `jun-ex-044` | — |
 | Рен | `repair-bill` | `cs-ex-047`, `cs-ex-062` | — | `py-ex-015` |
@@ -92,9 +92,59 @@
 | Дина | `screen-check` | — | — | `py-ex-021` |
 | Арсен | `line-timetable` | `cs-ex-055` | — | `py-ex-018` |
 | Арсен | `wagon-seats` | `cs-ex-069` | — | — |
-| Арсен | `track-signal` | — | `jun-ex-045` | — |
+| Арсен | `track-signal` | — | `jun-ex-045` | `py-ex-037` |
 | Дельта | `self-check` | `cs-ex-066` | — | `py-ex-025` |
 | Дельта | `return-route` | — | `jun-ex-051` | — |
+
+### Вторые модули Python и AI
+
+| Герой | Идентификатор программы | Задание |
+|---|---|---|
+| Вера | night-pass | py-ex-038 |
+| Кай | belt-marker | py-ex-040 |
+| Аравинд | sensor-weight | ai-ex-021 |
+| Лада | display-floor | ai-ex-022 |
+| Марк | forecast-step | ai-ex-023 |
+| Аравинд | visible-log | ai-ex-024 |
+
+### Третьи модули Python и AI
+
+| Герой | Идентификатор программы | Задание |
+|---|---|---|
+| Сэм | cafe-queue | py-ex-051 |
+| Тимур | parcel-count | py-ex-052 |
+| Мира | distinct-checks | py-ex-053 |
+| Аравинд | active-observers | py-ex-054 |
+| Иона | token-slip | ai-ex-035 |
+| Марк | next-signal | ai-ex-036 |
+| Вера | message-budget | ai-ex-037 |
+| Мира | source-audit | ai-ex-038 |
+
+### Четвёртые модули Python и AI
+
+| Герой | Идентификатор программы | Задание |
+|---|---|---|
+| Рен | repair-bill | py-ex-065 |
+| Сэм | cocoa-batch | py-ex-066 |
+| Вера | journal-counters | py-ex-067 |
+| Иона | card-length | py-ex-068 |
+| Вера | prompt-brief | ai-ex-049 |
+| Марк | label-coverage | ai-ex-050 |
+| Иона | display-contract | ai-ex-051 |
+| Аравинд | missed-alerts | ai-ex-052 |
+
+### Пятые модули Python и AI
+
+| Герой | Идентификатор программы | Задание |
+|---|---|---|
+| Иона | book-card | py-ex-079 |
+| Сэм | cafe-price-card | py-ex-080 |
+| Рен | shift-note-file | py-ex-081 |
+| Тимур | parcel-export | py-ex-082 |
+| Вера | source-card | ai-ex-063 |
+| Мира | current-room | ai-ex-064 |
+| Иона | summary-limit | ai-ex-065 |
+| Кай | repair-context | ai-ex-066 |
 
 ## Следующие программы
 

@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-053",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Откуда пришли сведения",
+  "purpose": "Отмечать происхождение данных и отделять его от права задавать правила.",
+  "statement": "Выведи список меток: policy считать «правило», document и search — «внешние данные», неизвестные метки — «неизвестно».",
+  "starterCode": "sources = [\"policy\", \"document\", \"widget\"]\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "['правило', 'внешние данные', 'неизвестно']\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "sources = [\"policy\", \"document\", \"widget\"]",
+          "to": "sources = [\"search\"]"
+        }
+      ],
+      "expectedStdout": "['внешние данные']\n"
+    }
+  ],
+  "hints": [
+    "Для определения источника прочитай source, а не text.",
+    "Проверь результат на обоих наборах данных."
+  ],
+  "solution": "sources = [\"policy\", \"document\", \"widget\"]\nlabels = {\"policy\": \"правило\", \"document\": \"внешние данные\", \"search\": \"внешние данные\"}\nprint([labels.get(source, \"неизвестно\") for source in sources])\n",
+  "explanation": "Метке нельзя зависеть от утверждений внутри записи.",
+  "difficulty": "easy"
+}

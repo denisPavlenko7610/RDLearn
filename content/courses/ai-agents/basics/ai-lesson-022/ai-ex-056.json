@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-056",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "История помещается целиком по сообщениям",
+  "purpose": "Распределить лимит и сохранить обязательные разделы при обрезке.",
+  "statement": "history — размеры сообщений от старого к новому. Сохрани policy без изменений, а затем выведи размеры самого длинного непрерывного хвоста history, который помещается после вычета policy и reserve. Если обязательное не помещается, выведи «переполнение».",
+  "starterCode": "limit, policy, reserve, history = 12, 3, 4, [2, 2, 3]\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "3 [2, 3]\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "limit, policy, reserve, history = 12, 3, 4, [2, 2, 3]",
+          "to": "limit, policy, reserve, history = 7, 3, 4, [1]"
+        }
+      ],
+      "expectedStdout": "3 []\n"
+    },
+    {
+      "id": "overflow",
+      "replace": [
+        {
+          "from": "limit, policy, reserve, history = 12, 3, 4, [2, 2, 3]",
+          "to": "limit, policy, reserve, history = 2, 3, 4, []"
+        }
+      ],
+      "expectedStdout": "переполнение\n"
+    }
+  ],
+  "hints": [
+    "Нулевой остаток скрыл переполнение. Проверь обязательную часть до обрезки.",
+    "Проверь результат на обоих наборах данных."
+  ],
+  "solution": "limit, policy, reserve, history = 12, 3, 4, [2, 2, 3]\nremaining = limit - policy - reserve\nif remaining < 0:\n    print(\"переполнение\")\nelse:\n    kept = []\n    for size in reversed(history):\n        if size > remaining:\n            break\n        kept.append(size)\n        remaining -= size\n    print(policy, list(reversed(kept)))\n",
+  "explanation": "Сокращение необязательных частей не исправит этот случай.",
+  "difficulty": "easy"
+}

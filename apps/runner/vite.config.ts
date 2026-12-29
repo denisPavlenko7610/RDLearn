@@ -9,7 +9,7 @@ import {cspOrigin, pagesHeaders, runnerSecurityHeaders} from '../../tools/deploy
 /** The version in the address lets the browser keep these files for good and still get an update. */
 function pyodideBase() {
     const root = dirname(createRequire(import.meta.url).resolve('pyodide'));
-    const {version} = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8')) as {version: string};
+    const {version} = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8')) as { version: string };
     return `pyodide/${version}`;
 }
 
@@ -55,7 +55,7 @@ export default defineConfig(({mode}) => {
                 replacement: resolve(process.cwd(), '../../node_modules/comlink/dist/esm/comlink.mjs')
             }],
         },
-        optimizeDeps: {noDiscovery: true, include: []},
+        optimizeDeps: {noDiscovery: true, include: ['wasmoon']},
         // The Python worker is an ES module: Pyodide imports its own parts at run time.
         worker: {format: 'es', plugins: () => [fullRuntime()]},
         server: {port: 5174, strictPort: true},

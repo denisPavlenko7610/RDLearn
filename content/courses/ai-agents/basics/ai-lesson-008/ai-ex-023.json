@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-023",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Проверка шага",
+  "purpose": "Вычислить один шаг обучения для одного веса.",
+  "statement": "Выведи, стал ли квадрат ошибки меньше после одного шага. Сравни на том же наблюдении.",
+  "starterCode": "x, target = 2, 6\nweight, rate = 1, 0.125\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "True\n"
+    },
+    {
+      "id": "data-1",
+      "replace": [
+        {
+          "from": "weight, rate = 1, 0.125",
+          "to": "weight, rate = 1, 1.0"
+        }
+      ],
+      "expectedStdout": "False\n"
+    }
+  ],
+  "hints": [
+    "Вычти градиент, умноженный на размер шага.",
+    "Проверь результат на одном из показанных наборов данных."
+  ],
+  "solution": "x, target = 2, 6\nweight, rate = 1, 0.125\nbefore = weight * x - target\nweight -= rate * 2 * before * x\nafter = weight * x - target\nprint(after ** 2 < before ** 2)\n",
+  "explanation": "Вычти градиент, умноженный на размер шага.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "forecast-step",
+    "speaker": "mark",
+    "mood": "neutral",
+    "text": "Я записал два прогноза. Хочу проверить, какой ближе к замеру.",
+    "after": {
+      "mood": "happy",
+      "text": "Один шаг приблизил прогноз к показанию счётчика."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "На втором замере шаг оказался слишком большим."
+    }
+  }
+}

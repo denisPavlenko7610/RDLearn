@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-065",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Ограничение в краткой версии",
+  "purpose": "Находить потерянные и добавленные факты в сокращённой сводке.",
+  "statement": "Проверь, что сводка сохранила число из исходного факта limit. Исходный словарь всегда содержит limit.",
+  "starterCode": "source, summary = {\"limit\": 4}, {\"limit\": 4}\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "True\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "source, summary = {\"limit\": 4}, {\"limit\": 4}",
+          "to": "source, summary = {\"limit\": 4}, {}"
+        }
+      ],
+      "expectedStdout": "False\n"
+    }
+  ],
+  "hints": [
+    "Одинаковые ключи не подтверждают значения. Сравни число под ключом limit.",
+    "Проверь результат на обоих наборах данных."
+  ],
+  "solution": "source, summary = {\"limit\": 4}, {\"limit\": 4}\nprint(\"limit\" in summary and summary[\"limit\"] == source[\"limit\"])\n",
+  "explanation": "Краткая версия может исказить число или добавить неподтверждённый вывод.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "summary-limit",
+    "speaker": "iona",
+    "mood": "neutral",
+    "text": "В кратком отчёте легко потерять лимит. Сверю его с полной карточкой.",
+    "after": {
+      "mood": "happy",
+      "text": "Число совпало с исходной карточкой."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "В новой сводке ограничение пропало, я вернула карточку к проверке."
+    }
+  }
+}

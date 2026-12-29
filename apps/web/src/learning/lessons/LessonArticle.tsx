@@ -6,6 +6,7 @@ import {ProgramError} from '../../components/ProgramError';
 import {Button} from '../../components/ui';
 import {messages} from '../../locales/index.ts';
 import {LessonBug} from './activities/LessonBug';
+import {LessonCompare} from './activities/LessonCompare';
 import {LessonFill} from './activities/LessonFill';
 import {LessonOrder} from './activities/LessonOrder';
 import {LessonPairs} from './activities/LessonPairs';
@@ -13,6 +14,7 @@ import {LessonPredict} from './activities/LessonPredict';
 import {LessonQuiz} from './activities/LessonQuiz';
 import {LessonTalk} from './activities/LessonTalk';
 import {parseBug, parseFill, parseOrder, parsePairs, parsePredict, parseTalk} from './activities/light-steps.ts';
+import {parseCompare} from './activities/compare.ts';
 import {parseQuiz} from './activities/quiz.ts';
 import {SafeMarkdown} from '../content/SafeMarkdown';
 import {LessonRunnerContext, useLessonRunner} from './useLessonRunner';
@@ -120,7 +122,7 @@ const StoryPortraitContext = createContext<CompanionName | undefined>(undefined)
 function LessonSection({step, children}: { step: string; children: ReactNode }) {
     const hiddenSteps = useContext(HiddenStepsContext);
     const portrait = useContext(StoryPortraitContext);
-    if (portrait && step === 'архив-горизонта') {
+    if (portrait && step === messages.lesson.storyStep) {
         const [heading, ...story] = Children.toArray(children);
         return (
             <section className="lesson-manga" hidden={hiddenSteps.has(step)}>
@@ -171,12 +173,16 @@ const lessonComponents: Components = {
             const step = parsePairs(source);
             return step && <LessonPairs step={step}/>;
         }
+        if (classNames.includes('language-compare')) {
+            const comparison = parseCompare(meta[0], source);
+            return comparison && <LessonCompare comparison={comparison}/>;
+        }
         if (classNames.includes('language-talk')) {
             const talk = parseTalk(source);
             return talk && <LessonTalk talk={talk}/>;
         }
         if (
-            (classNames.includes('language-csharp') || classNames.includes('language-python')) &&
+            ['csharp', 'python', 'lua', 'luau'].some(language => classNames.includes('language-' + language)) &&
             meta.includes('run')
         ) {
             return (
@@ -212,8 +218,10 @@ export function LessonArticle({
     preload?: boolean;
 }) {
     // A lesson teaches one language, so one runner serves all its examples.
-    const python = /^```python run/m.test(markdown);
-    const {lessonRunner, frame} = useLessonRunner(python ? 'python' : 'csharp');
+    const exampleLanguage = /^```(python|lua|luau) run/m.exec(markdown)?.[1];
+    const {lessonRunner, frame} = useLessonRunner(
+        exampleLanguage === 'python' || exampleLanguage === 'lua' || exampleLanguage === 'luau' ? exampleLanguage : 'csharp',
+    );
     const preloadRunner = lessonRunner.preload;
     useEffect(() => {
         if (preload) preloadRunner();

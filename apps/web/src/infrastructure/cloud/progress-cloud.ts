@@ -1,8 +1,9 @@
 /**
  * Raise it whenever a record gets a new field: older pages read copies strictly and would call such a copy damaged.
- * 2 added the question reviews, 3 the module checks, 4 their assessment and credit revisions.
+ * 2 added the question reviews, 3 the module checks, 4 their assessment and credit revisions,
+ * 5 the answers of `/start`.
  */
-export const cloudSchemaVersion = 4;
+export const cloudSchemaVersion = 5;
 /** The same limit is enforced by firebase/firestore.rules. */
 export const maxSnapshotBytes = 200 * 1024;
 

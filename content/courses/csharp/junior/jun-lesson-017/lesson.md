@@ -100,6 +100,62 @@ enum Mode { Off, Eco, Full }
 > Внутри `Eco` — это 1. Прибавили единицу и получили 2, то есть `Full`.
 ```
 
+```compare csharp
+Mode mode = Mode.Ready;
+enum Mode { Ready, Busy }
+=== python
+from enum import Enum
+class Mode(Enum):
+    READY = 0
+    BUSY = 1
+mode = Mode.READY
+> В C# перечисление даёт имена допустимым состояниям протокола. Без явных значений `Ready` получает 0, `Busy` — 1.
+=== javascript
+const Mode = Object.freeze({ Ready: 0, Busy: 1 });
+const mode = Mode.Ready;
+> Заморозка объекта JavaScript защищает его свойства. В C# `enum` также объявляет отдельный тип.
+=== typescript
+enum Mode { Ready, Busy }
+const mode = Mode.Ready;
+> В C# перечисление даёт имена допустимым состояниям протокола. Без явных значений `Ready` получает 0, `Busy` — 1.
+=== java
+enum Mode { READY, BUSY }
+Mode mode = Mode.READY;
+> В C# перечисление даёт имена допустимым состояниям протокола. Без явных значений `Ready` получает 0, `Busy` — 1.
+=== cpp
+enum class Mode { Ready, Busy };
+Mode mode = Mode::Ready;
+> В C# перечисление даёт имена допустимым состояниям протокола. Без явных значений `Ready` получает 0, `Busy` — 1.
+=== c
+enum Mode { MODE_READY, MODE_BUSY };
+enum Mode mode = MODE_READY;
+> В C# перечисление даёт имена допустимым состояниям протокола. Без явных значений `Ready` получает 0, `Busy` — 1.
+=== php
+enum Mode { case Ready; case Busy; }
+$mode = Mode::Ready;
+> В C# перечисление даёт имена допустимым состояниям протокола. Без явных значений `Ready` получает 0, `Busy` — 1.
+=== go
+type Mode int
+const (
+    Ready Mode = iota
+    Busy
+)
+mode := Ready
+> В C# перечисление даёт имена допустимым состояниям протокола. Без явных значений `Ready` получает 0, `Busy` — 1.
+=== kotlin
+enum class Mode { Ready, Busy }
+val mode = Mode.Ready
+> В C# перечисление даёт имена допустимым состояниям протокола. Без явных значений `Ready` получает 0, `Busy` — 1.
+=== swift
+enum Mode { case ready, busy }
+let mode = Mode.ready
+> В C# перечисление даёт имена допустимым состояниям протокола. Без явных значений `Ready` получает 0, `Busy` — 1.
+=== rust
+enum Mode { Ready, Busy }
+let mode = Mode::Ready;
+> В C# перечисление даёт имена допустимым состояниям протокола. Без явных значений `Ready` получает 0, `Busy` — 1.
+```
+
 ## Что запомнить
 
 - `enum` задаёт закрытый набор вариантов.

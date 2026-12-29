@@ -52,6 +52,8 @@ function getDifferenceHint(hint: OutputDifferenceHint) {
 
 export interface ResultPanelProps {
     language?: RunnerLanguage;
+    /** The result lists the goals of a pretend terminal instead of program output. */
+    terminal?: boolean;
     result: RunnerResult | null;
     simulationGrid?: readonly string[];
     busy: boolean;
@@ -87,6 +89,7 @@ export interface ResultPanelProps {
 
 export function ResultPanel({
     language = 'csharp',
+    terminal = false,
     result,
     simulationGrid,
     busy,
@@ -175,18 +178,22 @@ export function ResultPanel({
             )}
             {!result && !busy && !startupFailed && (
                 <div className="output-intro">
-                    <p>{messages.practice.beforeFirstRun.intro}</p>
-                    <ul>
-                        {canCheck && <li>{messages.practice.beforeFirstRun.check}</li>}
-                        {!canCheck && <li>{messages.practice.beforeFirstRun.run}</li>}
-                        <li>{messages.practice.beforeFirstRun.errors(language)}</li>
-                    </ul>
+                    <p>{terminal ? messages.practice.terminal.intro : messages.practice.beforeFirstRun.intro}</p>
+                    {terminal ? (
+                        <p>{messages.practice.terminal.check}</p>
+                    ) : (
+                        <ul>
+                            {canCheck && <li>{messages.practice.beforeFirstRun.check}</li>}
+                            {!canCheck && <li>{messages.practice.beforeFirstRun.run}</li>}
+                            <li>{messages.practice.beforeFirstRun.errors(language)}</li>
+                        </ul>
+                    )}
                 </div>
             )}
             {busy && ready && (
                 <div className="output-empty">
                     <span className="spinner" />{' '}
-                    {language === 'python' ? messages.practice.running : messages.practice.compiling}
+                    {language !== 'csharp' ? messages.practice.running : messages.practice.compiling}
                 </div>
             )}
             {result && (
@@ -196,7 +203,9 @@ export function ResultPanel({
                     )}
                     {result.status === 'passed' && (
                         <div className="task-passed">
-                            <strong>{messages.practice.taskPassed}</strong>
+                            <strong>
+                                {terminal ? messages.practice.terminal.passed : messages.practice.taskPassed}
+                            </strong>
                             {awarded && awarded.exercise + awarded.lesson + awarded.module > 0 && (
                                 <span>
                                     {messages.practice.awarded(awarded.exercise, awarded.lesson, awarded.module)}
@@ -238,10 +247,26 @@ export function ResultPanel({
                     )}
                     {result.status === 'failed-tests' && (
                         <p>
-                            {failedInput === undefined
-                                ? messages.practice.taskFailed
-                                : messages.practice.otherInputFailed}
+                            {terminal
+                                ? messages.practice.terminal.failed
+                                : failedInput === undefined
+                                  ? messages.practice.taskFailed
+                                  : messages.practice.otherInputFailed}
                         </p>
+                    )}
+                    {terminal && (
+                        <ul className="terminal-goals">
+                            {result.tests.map(test => (
+                                <li key={test.name} data-passed={test.passed}>
+                                    <strong>
+                                        {test.passed
+                                            ? messages.practice.terminal.done
+                                            : messages.practice.terminal.left}
+                                    </strong>{' '}
+                                    {test.expected}
+                                </li>
+                            ))}
+                        </ul>
                     )}
                     {result.changedInput && (
                         <>
@@ -275,71 +300,72 @@ export function ResultPanel({
                             </div>
                         );
                     })}
-                    {result.tests
-                        .filter(test => !test.passed)
-                        .map(test => {
-                            const expectedOutput = String(test.expected);
-                            const actualOutput = test.actual === null ? undefined : String(test.actual);
-                            const difference =
-                                !test.error && actualOutput !== undefined
-                                    ? findOutputDifference(expectedOutput, actualOutput)
-                                    : null;
-                            return (
-                                <div key={test.name}>
-                                    {difference && (
-                                        <p className="output-difference">
-                                            {messages.practice.firstOutputDifference(difference.line)}{' '}
-                                            {difference.hints.map(getDifferenceHint).join(' ')}
-                                        </p>
-                                    )}
-                                    {testCount > 1 && (
-                                        <h3 className="case-kind">
-                                            {test.input
-                                                ? messages.practice.additionalTest
-                                                : messages.practice.publicTest}
-                                        </h3>
-                                    )}
-                                    <div className="case-result">
-                                        {test.input && (
-                                            <div>
-                                                {messages.practice.input}
-                                                <pre>{test.input}</pre>
-                                            </div>
+                    {!terminal &&
+                        result.tests
+                            .filter(test => !test.passed)
+                            .map(test => {
+                                const expectedOutput = String(test.expected);
+                                const actualOutput = test.actual === null ? undefined : String(test.actual);
+                                const difference =
+                                    !test.error && actualOutput !== undefined
+                                        ? findOutputDifference(expectedOutput, actualOutput)
+                                        : null;
+                                return (
+                                    <div key={test.name}>
+                                        {difference && (
+                                            <p className="output-difference">
+                                                {messages.practice.firstOutputDifference(difference.line)}{' '}
+                                                {difference.hints.map(getDifferenceHint).join(' ')}
+                                            </p>
                                         )}
-                                        {test.error ? (
-                                            messages.practice.testError(test.error)
-                                        ) : (
-                                            <>
-                                                <div>
-                                                    {messages.practice.expected}
-                                                    <pre>{renderComparedOutput(expectedOutput, difference?.line)}</pre>
-                                                </div>
-                                                <div>
-                                                    {messages.practice.actual}
-                                                    <pre>
-                                                        {actualOutput !== undefined
-                                                            ? renderComparedOutput(
-                                                                  actualOutput,
-                                                                  difference?.line,
-                                                                  messages.practice.noOutput,
-                                                              )
-                                                            : messages.practice.noOutput}
-                                                    </pre>
-                                                </div>
-                                            </>
+                                        {testCount > 1 && (
+                                            <h3 className="case-kind">
+                                                {test.input
+                                                    ? messages.practice.additionalTest
+                                                    : messages.practice.publicTest}
+                                            </h3>
                                         )}
+                                        <div className="case-result">
+                                            {test.input && (
+                                                <div>
+                                                    {messages.practice.input}
+                                                    <pre>{test.input}</pre>
+                                                </div>
+                                            )}
+                                            {test.error ? (
+                                                messages.practice.testError(test.error)
+                                            ) : (
+                                                <>
+                                                    <div>
+                                                        {messages.practice.expected}
+                                                        <pre>
+                                                            {renderComparedOutput(expectedOutput, difference?.line)}
+                                                        </pre>
+                                                    </div>
+                                                    <div>
+                                                        {messages.practice.actual}
+                                                        <pre>
+                                                            {actualOutput !== undefined
+                                                                ? renderComparedOutput(
+                                                                      actualOutput,
+                                                                      difference?.line,
+                                                                      messages.practice.noOutput,
+                                                                  )
+                                                                : messages.practice.noOutput}
+                                                        </pre>
+                                                    </div>
+                                                </>
+                                            )}
+                                        </div>
                                     </div>
-                                </div>
-                            );
-                        })}
-                    {testCount > 1 && result.tests.some(test => !test.passed && !test.input) && (
+                                );
+                            })}
+                    {!terminal && testCount > 1 && result.tests.some(test => !test.passed && !test.input) && (
                         <p>{messages.practice.additionalNotRun}</p>
                     )}
                     <ProgramError result={result} />
                     {canOfferHelp && result.status !== 'passed' && helpStep === null && (
-                        <Button onClick={() => setHelpStep('goal')}>
-                            {messages.practice.struggleHelp.start}
-                        </Button>
+                        <Button onClick={() => setHelpStep('goal')}>{messages.practice.struggleHelp.start}</Button>
                     )}
                     {helpStep && result.status !== 'passed' && (
                         <section className="struggle-help" aria-labelledby="struggle-help-title" aria-live="polite">

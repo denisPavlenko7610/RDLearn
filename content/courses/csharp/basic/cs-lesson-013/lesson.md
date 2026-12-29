@@ -100,6 +100,59 @@ SOS: 3
 
 Цикл получает каждый ключ, а по нему программа читает и печатает число повторений.
 
+```compare csharp
+var stock = new Dictionary<string, int> { ["cell"] = 3 };
+int count = stock["cell"];
+=== python
+stock = {"cell": 3}
+count = stock["cell"]
+> В C# типы ключа и значения указаны отдельно. Квадратные скобки читают значение по существующему ключу.
+=== javascript
+const stock = new Map([["cell", 3]]);
+const count = stock.get("cell");
+> В C# типы ключа и значения указаны отдельно. Квадратные скобки читают значение по существующему ключу.
+=== typescript
+const stock = new Map<string, number>([["cell", 3]]);
+const count = stock.get("cell");
+> В C# типы ключа и значения указаны отдельно. Квадратные скобки читают значение по существующему ключу.
+=== java
+var stock = java.util.Map.of("cell", 3);
+int count = stock.get("cell");
+> В C# типы ключа и значения указаны отдельно. Квадратные скобки читают значение по существующему ключу.
+=== cpp
+std::map<std::string, int> stock{{"cell", 3}};
+int count = stock.at("cell");
+> В C# типы ключа и значения указаны отдельно. Квадратные скобки читают значение по существующему ключу.
+=== c
+const char *keys[] = {"cell"};
+int values[] = {3};
+int count = 0;
+for (int i = 0; i < 1; i++) {
+    if (strcmp(keys[i], "cell") == 0) count = values[i];
+}
+> В C здесь перебираются ключи. В C# поиск по ключу выполняет словарь.
+=== php
+$stock = ["cell" => 3];
+$count = $stock["cell"];
+> В C# типы ключа и значения указаны отдельно. Квадратные скобки читают значение по существующему ключу.
+=== go
+stock := map[string]int{"cell": 3}
+count := stock["cell"]
+> В C# типы ключа и значения указаны отдельно. Квадратные скобки читают значение по существующему ключу.
+=== kotlin
+val stock = mapOf("cell" to 3)
+val count = stock.getValue("cell")
+> В C# типы ключа и значения указаны отдельно. Квадратные скобки читают значение по существующему ключу.
+=== swift
+let stock = ["cell": 3]
+let count = stock["cell"] ?? 0
+> В C# типы ключа и значения указаны отдельно. Квадратные скобки читают значение по существующему ключу.
+=== rust
+let stock = std::collections::HashMap::from([("cell", 3)]);
+let count = stock["cell"];
+> В C# типы ключа и значения указаны отдельно. Квадратные скобки читают значение по существующему ключу.
+```
+
 ## Что запомнить
 
 - `Dictionary<string, int>` связывает название с числом.

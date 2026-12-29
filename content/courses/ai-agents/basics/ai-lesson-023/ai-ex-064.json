@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-064",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Текущая комната",
+  "purpose": "Выделять актуальные факты и хранить ограниченный хвост истории.",
+  "statement": "Из упорядоченных обновлений найди последнее значение room. Если записи нет, выведи «нет записи».",
+  "starterCode": "updates = [(\"room\", 4), (\"room\", 6)]\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "6\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "updates = [(\"room\", 4), (\"room\", 6)]",
+          "to": "updates = [(\"shift\", 2)]"
+        }
+      ],
+      "expectedStdout": "нет записи\n"
+    }
+  ],
+  "hints": [
+    "Для лимита 0 явно верни пустой список.",
+    "Проверь результат на обоих наборах данных."
+  ],
+  "solution": "updates = [(\"room\", 4), (\"room\", 6)]\nstate = dict(updates)\nprint(state.get(\"room\", \"нет записи\"))\n",
+  "explanation": "Актуальное состояние и история могут храниться отдельно.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "current-room",
+    "speaker": "mira",
+    "mood": "neutral",
+    "text": "Комнату на смену поменяли дважды. Сверю последнюю запись перед выходом.",
+    "after": {
+      "mood": "happy",
+      "text": "В списке осталась последняя подтверждённая комната."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "У соседней смены комнаты ещё нет в журнале."
+    }
+  }
+}

@@ -10,10 +10,11 @@
     "id": { "$ref": "#/$defs/id" },
     "locale": { "$ref": "#/$defs/locale" },
     "revision": { "type": "integer", "minimum": 1 },
-    "language": { "enum": ["csharp", "python", "javascript", "typescript"] },
-    "kind": { "enum": ["ConsoleOutput", "VisualSimulation"] },
+    "language": { "enum": ["csharp", "python", "lua", "luau", "javascript", "typescript", "shell"] },
+    "kind": { "enum": ["ConsoleOutput", "VisualSimulation", "Terminal"] },
     "inputMode": { "enum": ["replay"] },
     "grid": { "$ref": "#/$defs/grid" },
+    "terminal": { "$ref": "#/$defs/terminal" },
     "title": { "$ref": "#/$defs/nonEmpty" },
     "purpose": { "type": "string", "minLength": 1, "maxLength": 120 },
     "request": { "$ref": "#/$defs/request" },
@@ -21,30 +22,7 @@
     "starterCode": { "type": "string" },
     "tests": {
       "type": "array",
-      "minItems": 1,
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": ["id", "expectedStdout"],
-        "properties": {
-          "id": { "$ref": "#/$defs/id" },
-          "expectedStdout": { "type": "string" },
-          "grid": { "$ref": "#/$defs/grid" },
-          "replace": {
-            "type": "array",
-            "minItems": 1,
-            "items": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": ["from", "to"],
-              "properties": {
-                "from": { "$ref": "#/$defs/codeLine" },
-                "to": { "$ref": "#/$defs/codeLine" }
-              }
-            }
-          }
-        }
-      }
+      "minItems": 1
     },
     "hints": { "type": "array", "items": { "$ref": "#/$defs/nonEmpty" } },
     "solution": { "type": "string" },
@@ -55,6 +33,25 @@
   "then": { "required": ["grid"], "properties": { "grid": true, "language": { "const": "csharp" } } },
   "else": { "properties": { "grid": false } },
   "allOf": [
+    {
+      "if": { "properties": { "kind": { "const": "Terminal" } } },
+      "then": {
+        "required": ["terminal"],
+        "properties": {
+          "terminal": true,
+          "language": { "const": "shell" },
+          "starterCode": { "const": "" },
+          "tests": { "type": "array", "items": { "$ref": "#/$defs/terminalGoal" } }
+        }
+      },
+      "else": {
+        "properties": {
+          "terminal": false,
+          "language": { "not": { "const": "shell" } },
+          "tests": { "type": "array", "items": { "$ref": "#/$defs/outputTest" } }
+        }
+      }
+    },
     {
       "if": {
         "properties": { "inputMode": { "const": "replay" } },
@@ -69,6 +66,225 @@
     }
   ],
   "$defs": {
+    "outputTest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "expectedStdout"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "expectedStdout": { "type": "string" },
+        "grid": { "$ref": "#/$defs/grid" },
+        "replace": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["from", "to"],
+            "properties": {
+              "from": { "$ref": "#/$defs/codeLine" },
+              "to": { "$ref": "#/$defs/codeLine" }
+            }
+          }
+        }
+      }
+    },
+    "terminalGoal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title"],
+      "minProperties": 3,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "title": { "$ref": "#/$defs/nonEmpty" },
+        "cwd": { "$ref": "#/$defs/path" },
+        "exists": { "$ref": "#/$defs/paths" },
+        "missing": { "$ref": "#/$defs/paths" },
+        "contents": { "$ref": "#/$defs/fileTexts" },
+        "lacks": { "$ref": "#/$defs/fileTexts" },
+        "modes": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "$ref": "#/$defs/path" },
+          "additionalProperties": { "$ref": "#/$defs/mode" }
+        },
+        "owners": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "$ref": "#/$defs/path" },
+          "additionalProperties": { "$ref": "#/$defs/user" }
+        },
+        "env": { "$ref": "#/$defs/variables" },
+        "services": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "minProperties": 1,
+            "properties": {
+              "status": { "$ref": "#/$defs/serviceStatus" },
+              "enabled": { "type": "boolean" }
+            }
+          }
+        },
+        "requests": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["method", "url"],
+            "properties": {
+              "method": { "$ref": "#/$defs/method" },
+              "url": { "type": "string", "pattern": "^https?://[^/]+/" },
+              "body": { "type": "string" },
+              "headers": { "$ref": "#/$defs/headers" },
+              "status": { "$ref": "#/$defs/httpStatus" },
+              "times": { "type": "integer", "minimum": 0 }
+            }
+          }
+        },
+        "running": { "$ref": "#/$defs/pids" },
+        "stopped": { "$ref": "#/$defs/pids" },
+        "printed": { "$ref": "#/$defs/nonEmpty" }
+      }
+    },
+    "terminal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["home", "cwd", "files"],
+      "properties": {
+        "home": { "$ref": "#/$defs/path" },
+        "cwd": { "$ref": "#/$defs/path" },
+        "files": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/path" },
+          "additionalProperties": { "anyOf": [{ "type": "string" }, { "type": "null" }] }
+        },
+        "access": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/path" },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "minProperties": 1,
+            "properties": { "owner": { "$ref": "#/$defs/user" }, "mode": { "$ref": "#/$defs/mode" } }
+          }
+        },
+        "sudo": { "const": true },
+        "env": { "$ref": "#/$defs/variables" },
+        "services": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "status"],
+            "properties": {
+              "name": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+              "status": { "$ref": "#/$defs/serviceStatus" },
+              "enabled": { "const": true },
+              "user": { "$ref": "#/$defs/user" },
+              "memoryMb": { "type": "integer", "minimum": 1 },
+              "port": { "$ref": "#/$defs/port" },
+              "needs": { "$ref": "#/$defs/path" },
+              "log": { "type": "string" }
+            }
+          }
+        },
+        "processes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["pid", "name", "memoryMb"],
+            "properties": {
+              "pid": { "type": "integer", "minimum": 1 },
+              "name": { "$ref": "#/$defs/nonEmpty" },
+              "memoryMb": { "type": "integer", "minimum": 1 },
+              "port": { "$ref": "#/$defs/port" },
+              "stubborn": { "const": true },
+              "owner": { "$ref": "#/$defs/user" }
+            }
+          }
+        },
+        "hosts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "address"],
+            "properties": {
+              "name": { "type": "string", "pattern": "^[a-z0-9.-]+$" },
+              "address": { "type": "string", "pattern": "^\\d{1,3}(?:\\.\\d{1,3}){3}$" },
+              "down": { "const": true },
+              "services": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["port", "pages"],
+                  "properties": {
+                    "port": { "$ref": "#/$defs/port" },
+                    "certificate": { "enum": ["valid", "expired", "wrong-host", "self-signed"] },
+                    "pages": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": ["path", "status", "body"],
+                        "properties": {
+                          "method": { "$ref": "#/$defs/method" },
+                          "path": { "type": "string", "pattern": "^/" },
+                          "headers": { "$ref": "#/$defs/headers" },
+                          "sent": { "type": "string" },
+                          "status": { "$ref": "#/$defs/httpStatus" },
+                          "body": { "type": "string" },
+                          "responseHeaders": { "$ref": "#/$defs/headers" },
+                          "once": { "const": true },
+                          "lost": { "const": true }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "fileTexts": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "#/$defs/path" },
+      "additionalProperties": { "type": "string" }
+    },
+    "variables": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" },
+      "additionalProperties": { "type": "string" }
+    },
+    "headers": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "pattern": "^[A-Za-z][A-Za-z0-9-]*$" },
+      "additionalProperties": { "type": "string" }
+    },
+    "user": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+    "mode": { "type": "string", "pattern": "^[0-7]{3}$" },
+    "method": { "enum": ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"] },
+    "httpStatus": { "type": "integer", "minimum": 100, "maximum": 599 },
+    "serviceStatus": { "enum": ["running", "stopped", "failed"] },
+    "path": { "type": "string", "pattern": "^/(?:[^/\\n]+(?:/[^/\\n]+)*)?$" },
+    "paths": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/path" }, "uniqueItems": true },
+    "pids": { "type": "array", "minItems": 1, "items": { "type": "integer", "minimum": 1 }, "uniqueItems": true },
+    "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
     "request": {
       "type": "object",
       "additionalProperties": false,

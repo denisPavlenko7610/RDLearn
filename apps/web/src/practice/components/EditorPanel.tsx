@@ -6,7 +6,7 @@ import {readEditorFontSize} from '../editor/editor-font-size';
 import {maxEditorSourceLength} from '../editor/editor-limits';
 import {maxStdinLength} from '../editor/runner-input';
 import type {DiagnosticPosition} from '../editor/editor-navigation';
-import type {CodeSnippet, ExerciseLanguage} from '../../learning/content/preview-content';
+import type {CodeSnippet} from '../../learning/content/preview-content';
 import type {SaveStatus} from '../hooks/useDraft';
 import {confirmSourceReset} from '../editor/source-reset';
 import {MoreMenu} from './MoreMenu';
@@ -20,7 +20,7 @@ export interface EditorPanelProps {
     theme: 'dark' | 'light';
     saveStatus: SaveStatus;
     /** Picks the highlighting and the file name. */
-    language?: ExerciseLanguage;
+    language?: 'csharp' | 'python' | 'lua' | 'luau';
     snippets: readonly CodeSnippet[];
     draftLoaded: boolean;
     busy: boolean;
@@ -42,31 +42,36 @@ export interface EditorPanelProps {
 }
 
 export function EditorPanel({
-    source,
-    stdin,
-    theme,
-    saveStatus,
-    language = 'csharp',
-    snippets,
-    draftLoaded,
-    busy,
-    runnerAvailable,
-    onEngage,
-    diagnosticNavigation,
-    onSourceChange,
-    onStdinChange,
-    onRun,
-    onCheck,
-    checkDisabled = false,
-    onStop,
-    onReset,
-    initialCode,
-    menu,
-}: EditorPanelProps) {
+                                source,
+                                stdin,
+                                theme,
+                                saveStatus,
+                                language = 'csharp',
+                                snippets,
+                                draftLoaded,
+                                busy,
+                                runnerAvailable,
+                                onEngage,
+                                diagnosticNavigation,
+                                onSourceChange,
+                                onStdinChange,
+                                onRun,
+                                onCheck,
+                                checkDisabled = false,
+                                onStop,
+                                onReset,
+                                initialCode,
+                                menu,
+                            }: EditorPanelProps) {
     const editorFontSize = readEditorFontSize();
     const editorRef = useRef<CodeEditorHandle>(null);
 
-    const python = language === 'python';
+    const editor = {
+        csharp: ['C#', 'Solution.cs', 'C# · .NET 10'],
+        python: ['Py', 'solution.py', 'Python'],
+        lua: ['Lua', 'solution.lua', 'Lua 5.4'],
+        luau: ['Luau', 'solution.luau', 'Luau'],
+    }[language];
 
     const handleReset = () => {
         if (confirmSourceReset(source, initialCode, message => window.confirm(message))) {
@@ -78,11 +83,11 @@ export function EditorPanel({
         <div className="editor-panel panel" onFocus={onEngage}>
             <div className="editor-header">
                 <div className="editor-tabs">
-                    <span className="file-icon">{python ? 'Py' : 'C#'}</span>
-                    <strong>{python ? 'solution.py' : 'Solution.cs'}</strong>
-                    <span className={`unsaved-dot ${saveStatus === 'saved' ? 'saved' : ''}`} />
+                    <span className="file-icon">{editor[0]}</span>
+                    <strong>{editor[1]}</strong>
+                    <span className={`unsaved-dot ${saveStatus === 'saved' ? 'saved' : ''}`}/>
                 </div>
-                <span className="editor-status">{python ? 'Python' : 'C# · .NET 10'}</span>
+                <span className="editor-status">{editor[2]}</span>
             </div>
             <Suspense
                 fallback={
@@ -101,7 +106,7 @@ export function EditorPanel({
                 <div className="editor-wrap">
                     <CodeEditor
                         ref={editorRef}
-                        language={python ? 'python' : 'csharp'}
+                        language={language === 'luau' ? 'lua' : language}
                         value={source}
                         theme={theme}
                         fontSize={editorFontSize}
@@ -112,12 +117,12 @@ export function EditorPanel({
                 </div>
             </Suspense>
             {/* Exercises bring their own data, so only the playground takes input. */}
-            {!onCheck && (
+            {!onCheck && (language === 'csharp' || language === 'python') && (
                 <details className="stdin-panel" open>
                     <summary>{messages.practice.standardInput}</summary>
                     <div className="stdin-panel-header">
                         <label htmlFor="runner-stdin">
-                            {messages.practice.stdinLabel(python ? 'python' : 'csharp')}
+                            {messages.practice.stdinLabel(language)}
                         </label>
                         <span>
                             {stdin.length.toLocaleString(currentLocale)} /{' '}
@@ -130,7 +135,7 @@ export function EditorPanel({
                         value={stdin}
                         maxLength={maxStdinLength}
                         disabled={!draftLoaded || busy}
-                        placeholder={messages.practice.stdinPlaceholder(python ? 'python' : 'csharp')}
+                        placeholder={messages.practice.stdinPlaceholder(language)}
                         onChange={event => onStdinChange(event.currentTarget.value)}
                     />
                 </details>
@@ -140,14 +145,14 @@ export function EditorPanel({
                     {saveStatus === 'pending' || saveStatus === 'saving'
                         ? messages.practice.saving
                         : saveStatus === 'saved'
-                          ? messages.practice.savedLocally
-                          : saveStatus === 'quota-exceeded'
-                            ? messages.storage.quotaExceeded
-                            : saveStatus === 'error'
-                              ? messages.practice.saveError
-                              : draftLoaded
-                                ? messages.practice.draftReady
-                                : messages.practice.loadingDraft}
+                            ? messages.practice.savedLocally
+                            : saveStatus === 'quota-exceeded'
+                                ? messages.storage.quotaExceeded
+                                : saveStatus === 'error'
+                                    ? messages.practice.saveError
+                                    : draftLoaded
+                                        ? messages.practice.draftReady
+                                        : messages.practice.loadingDraft}
                 </span>
                 <span>
                     {source.length.toLocaleString(currentLocale)} /{' '}

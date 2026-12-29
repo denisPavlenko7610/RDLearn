@@ -5,7 +5,7 @@ test("a newcomer starts with the introduction and may mark it as known", async (
   await page.goto("/start");
   const next = page.getByRole("button", { name: "Дальше", exact: true });
   await next.click();
-  await page.getByLabel("Начинаю с нуля").check();
+  await page.getByRole("radio", { name: /Пока никакой/ }).check();
   await next.click();
   await next.click();
   await page.getByRole("button", { name: "Начать с введения" }).click();
@@ -33,7 +33,7 @@ test("the introduction is not offered to those who know another language", async
   await page.goto("/start");
   const next = page.getByRole("button", { name: "Дальше", exact: true });
   await next.click();
-  await page.getByLabel("Знаю другой язык").check();
+  await page.getByRole("radio", { name: "Python" }).check();
   await page.getByRole("button", { name: "Пропустить" }).click();
   await expect(page).toHaveURL(/\/learn\/csharp-basic\//);
   await page.goto("/learn");
@@ -63,4 +63,46 @@ test("cropped characters stand on the block below them", async ({ page }) => {
   await page.setViewportSize({ width: 1000, height: 880 });
   await page.goto("/learn");
   await expect(page.locator(".page-header .character-art")).toBeVisible();
+});
+
+test("lessons compare the code with the known language, which can be changed in the settings", async ({ page }) => {
+  const lesson = "/learn/csharp-basic/cs-lesson-002";
+  const comparison = page.getByRole("complementary", { name: /^Сравни:/ });
+  await page.goto("/start");
+  const next = page.getByRole("button", { name: "Дальше", exact: true });
+  await next.click();
+  await page.getByRole("radio", { name: "Python" }).check();
+  await page.screenshot({ path: test.info().outputPath("picker.png"), fullPage: true });
+  await page.getByRole("button", { name: "Пропустить" }).click();
+  await expect(page).toHaveURL(/\/learn\/csharp-basic\//);
+
+  await page.goto(lesson);
+  await page.getByRole("button", { name: "Показать урок целиком" }).click();
+  await expect(comparison).toHaveCount(1);
+  await expect(comparison).toContainText("charge -= 20");
+  await comparison.scrollIntoViewIfNeeded();
+  await comparison.screenshot({ path: test.info().outputPath("compare.png") });
+  await page.setViewportSize({ width: 360, height: 740 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  await comparison.getByRole("link", { name: "Сменить язык" }).click();
+  await expect(page.getByRole("radio", { name: "Python" })).toBeChecked();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  await page.screenshot({ path: test.info().outputPath("settings-mobile.png") });
+  await page.setViewportSize({ width: 1280, height: 880 });
+
+  // The language of the course itself needs no comparison, and neither does a newcomer.
+  for (const [option, count] of [["Go", 1], ["C#", 0], [/Пока никакой/, 0]] as const) {
+    await page.goto("/settings");
+    const radio = page.getByRole("radio", { name: option, exact: true });
+    await radio.check();
+    // The answer reaches IndexedDB after the click.
+    await expect(async () => {
+      await page.reload();
+      await expect(radio).toBeChecked({ timeout: 2_000 });
+    }).toPass();
+    await page.goto(lesson);
+    await expect(page.getByRole("heading", { name: "Переменные", level: 1 })).toBeAttached();
+    await expect(page.getByRole("heading", { name: "Знак = не значит «равно»" })).toBeAttached();
+    await expect(comparison).toHaveCount(count);
+  }
 });

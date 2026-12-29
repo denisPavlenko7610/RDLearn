@@ -104,6 +104,58 @@ Console.WriteLine(stack.Pop());
 > Перед `Dequeue` проверь `Count > 0` или используй `TryDequeue`.
 ```
 
+```compare csharp
+var seen = new HashSet<int> { 7, 7, 9 };
+int distinct = seen.Count;
+=== python
+seen = {7, 7, 9}
+distinct = len(seen)
+> В C# `HashSet<int>` хранит одно вхождение каждого числа. Здесь `Count` равен двум.
+=== javascript
+const seen = new Set([7, 7, 9]);
+const distinct = seen.size;
+> В C# `HashSet<int>` хранит одно вхождение каждого числа. Здесь `Count` равен двум.
+=== typescript
+const seen = new Set<number>([7, 7, 9]);
+const distinct = seen.size;
+> В C# `HashSet<int>` хранит одно вхождение каждого числа. Здесь `Count` равен двум.
+=== java
+var seen = new java.util.HashSet<>(java.util.List.of(7, 7, 9));
+int distinct = seen.size();
+> В C# `HashSet<int>` хранит одно вхождение каждого числа. Здесь `Count` равен двум.
+=== cpp
+std::unordered_set<int> seen{7, 7, 9};
+auto distinct = seen.size();
+> В C# `HashSet<int>` хранит одно вхождение каждого числа. Здесь `Count` равен двум.
+=== c
+int seen[10] = {0};
+seen[7] = seen[9] = 1;
+int distinct = seen[7] + seen[9];
+> C может отмечать ключи в массиве для заранее известного диапазона. C# `HashSet<int>` не требует такого диапазона.
+=== php
+$seen = [7 => true, 9 => true];
+$seen[7] = true;
+$distinct = count($seen);
+> В C# `HashSet<int>` хранит одно вхождение каждого числа. Здесь `Count` равен двум.
+=== go
+seen := map[int]bool{7: true, 9: true}
+seen[7] = true
+distinct := len(seen)
+> В C# `HashSet<int>` хранит одно вхождение каждого числа. Здесь `Count` равен двум.
+=== kotlin
+val seen = hashSetOf(7, 7, 9)
+val distinct = seen.size
+> В C# `HashSet<int>` хранит одно вхождение каждого числа. Здесь `Count` равен двум.
+=== swift
+let seen: Set<Int> = [7, 7, 9]
+let distinct = seen.count
+> В C# `HashSet<int>` хранит одно вхождение каждого числа. Здесь `Count` равен двум.
+=== rust
+let seen = std::collections::HashSet::from([7, 7, 9]);
+let distinct = seen.len();
+> В C# `HashSet<int>` хранит одно вхождение каждого числа. Здесь `Count` равен двум.
+```
+
 ## Что запомнить
 
 - `HashSet` хранит только уникальные значения.

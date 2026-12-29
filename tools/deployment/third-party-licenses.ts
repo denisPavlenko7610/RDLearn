@@ -18,6 +18,8 @@ export const components: readonly (readonly [title: string, file: string])[] = [
     ['ASP.NET Core (MIT)', 'aspnetcore.txt'],
     ['Microsoft.OpenApi (MIT)', 'microsoft-openapi.txt'],
     ['Pyodide (MPL 2.0)', 'pyodide.txt'],
+    ['Lua (MIT)', 'lua.txt'],
+    ['Luau (MIT)', 'luau.txt'],
     ['CPython (PSF License)', 'cpython.txt'],
     ['Software incorporated into CPython', 'cpython-incorporated.rst'],
     ['Visual Studio Code Codicons, icons inside Monaco Editor (CC BY 4.0)', 'vscode-codicons.txt'],
@@ -36,7 +38,7 @@ export interface Package {
 /** Every production dependency of the lockfile, once per name and version. */
 export function productionPackages(base = root): Package[] {
     const lock = JSON.parse(readFileSync(path.join(base, 'package-lock.json'), 'utf8')) as {
-        packages: Record<string, {version: string; license?: string; dev?: boolean; link?: boolean}>;
+        packages: Record<string, { version: string; license?: string; dev?: boolean; link?: boolean }>;
     };
     const found = new Map<string, Package>();
     for (const [location, entry] of Object.entries(lock.packages)) {

@@ -1,18 +1,14 @@
 import {useEffect, useRef, useState} from 'react';
 import {CharacterArt} from '../../components/companions/CharacterArt';
 import {Button} from '../../components/ui';
-import {
-    sessionLengths,
-    startExperiences,
-    StartRepository,
-    type StartAnswers,
-} from '../../infrastructure/progress/start-repository';
+import {sessionLengths, StartRepository, type StartAnswers} from '../../infrastructure/progress/start-repository';
 import {getProgressStorageErrorMessage} from '../../infrastructure/progress/storage-error';
 import {messages} from '../../locales/index.ts';
 import {useProgressDatabase} from '../../infrastructure/progress/progress-provider';
 import {LessonArticle} from '../lessons/LessonArticle';
 import {moduleCheckPath, planModuleCheck} from '../review/module-check';
 import {firstLessonPath, introductionCourseId, type CoursePackage} from '../content/preview-content';
+import {LanguagePicker} from './LanguagePicker';
 import {fetchCourse} from './useNextStep';
 import {readStoryEnabled, saveStoryEnabled} from '../story/story-mode';
 import '../lessons/lesson-page.css';
@@ -103,21 +99,10 @@ export function StartPage({course}: {course: CoursePackage}) {
                 )}
 
                 {screen === 1 && (
-                    <fieldset>
-                        <legend>{text.experienceQuestion}</legend>
-                        {startExperiences.map(experience => (
-                            <label key={experience}>
-                                <input
-                                    type="radio"
-                                    name="experience"
-                                    checked={answers.experience === experience}
-                                    onChange={() => void save({experience})}
-                                />
-                                {text.experiences[experience]}
-                            </label>
-                        ))}
+                    <>
+                        <LanguagePicker answers={answers} onChange={change => void save(change)} />
                         <p>{text.answerHint}</p>
-                    </fieldset>
+                    </>
                 )}
 
                 {screen === 2 && (

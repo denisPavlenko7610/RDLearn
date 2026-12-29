@@ -58,5 +58,6 @@
 - До изменения определи критерии приёмки; делай небольшой проверяемый срез. Без проверки критерия задача — partial или blocked с причиной.
 - `npm run dev` запускает web, runner и API (health: `/api/v1/health`). Для web: `npm ci`, `npm run build`, `npm run content:validate` и релевантные проверки из backlog. Для .NET: `dotnet build RDLearn.sln --configuration Release`.
 - Сохраняй lockfile, .NET nullable, TypeScript strict, стабильные ID и локальные режимы. Не коммить секреты и артефакты сборки.
+- Перед `git push` — `npm run preflight`: команды CI на чистой копии последнего коммита (около получаса; порты 5173, 5174 и 5180 должны быть свободны). Пушить только без `FAILED`; строки `SKIPPED` назвать пользователю. Незакоммиченное не проверяется, различия Windows и Linux ловит только CI.
 - Коммит: короткий заголовок на английском, без описания и trailers.
 - Работай в текущей ветке `master`; веток и worktree без просьбы пользователя не создавай.

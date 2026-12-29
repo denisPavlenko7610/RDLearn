@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-060",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Обязательные факты",
+  "purpose": "Находить потерянные и добавленные факты в сокращённой сводке.",
+  "statement": "Выведи True, если каждый ключ из required присутствует и в source, и в summary с одинаковым значением.",
+  "starterCode": "source, summary, required = {\"a\": 2, \"b\": 3}, {\"a\": 2}, [\"a\"]\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "True\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "source, summary, required = {\"a\": 2, \"b\": 3}, {\"a\": 2}, [\"a\"]",
+          "to": "source, summary, required = {\"a\": 2}, {\"a\": 2}, [\"b\"]"
+        }
+      ],
+      "expectedStdout": "False\n"
+    }
+  ],
+  "hints": [
+    "Одинаковые ключи не подтверждают значения. Сравни число под ключом limit.",
+    "Проверь результат на обоих наборах данных."
+  ],
+  "solution": "source, summary, required = {\"a\": 2, \"b\": 3}, {\"a\": 2}, [\"a\"]\nprint(all(key in source and key in summary and source[key] == summary[key] for key in required))\n",
+  "explanation": "Краткая версия может исказить число или добавить неподтверждённый вывод.",
+  "difficulty": "easy"
+}

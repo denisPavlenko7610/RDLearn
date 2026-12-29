@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-018",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Устойчивый softmax",
+  "purpose": "Превратить оценки близости в веса и смешать значения.",
+  "statement": "Выведи список весов softmax для scores. Вычти максимальную оценку, округли каждый итоговый вес до трёх знаков.",
+  "starterCode": "scores = [1000, 999]\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "[0.731, 0.269]\n"
+    },
+    {
+      "id": "data-1",
+      "replace": [
+        {
+          "from": "scores = [1000, 999]",
+          "to": "scores = [2000, 2000, 2000]"
+        }
+      ],
+      "expectedStdout": "[0.333, 0.333, 0.333]\n"
+    }
+  ],
+  "hints": [
+    "Нормируй оценки в веса, затем используй их во взвешенной сумме.",
+    "Проверь результат на одном из показанных наборов данных."
+  ],
+  "solution": "scores = [1000, 999]\nfrom math import exp\ntop = max(scores)\nparts = [exp(score - top) for score in scores]\ntotal = sum(parts)\nprint([round(part / total, 3) for part in parts])\n",
+  "explanation": "Нормируй оценки в веса, затем используй их во взвешенной сумме.",
+  "difficulty": "easy"
+}

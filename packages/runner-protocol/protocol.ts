@@ -3,7 +3,7 @@ export const runnerChannel = 'rdlearn-runner-v2';
 export type RunnerAction = 'run' | 'check';
 
 /** The languages the runner can execute. */
-export type RunnerLanguage = 'csharp' | 'python';
+export type RunnerLanguage = 'csharp' | 'python' | 'lua' | 'luau';
 
 export type RunnerStatus = (typeof runnerStatuses)[number];
 
@@ -136,7 +136,8 @@ export function isRunnerRequest(value: unknown): value is RunnerRequest {
     if (!isRecord(value) || value.channel !== runnerChannel || typeof value.type !== 'string') return false;
 
     if (value.type === 'hello') {
-        return value.language === undefined || value.language === 'csharp' || value.language === 'python';
+        return value.language === undefined || value.language === 'csharp' || value.language === 'python' ||
+            value.language === 'lua' || value.language === 'luau';
     }
     if (value.type === 'cancel') return isNonEmptyString(value.id);
     if (value.type !== 'run' && value.type !== 'check') return false;

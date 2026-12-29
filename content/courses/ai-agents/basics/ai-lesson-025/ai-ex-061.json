@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-061",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Файлы по теме",
+  "purpose": "Выбирать связанные файлы и ограничивать поиск разрешённым списком.",
+  "statement": "manifest сопоставляет пути спискам меток. Выведи отсортированный список путей с меткой topic.",
+  "starterCode": "manifest, topic = {\"src/a.py\": [\"panel\"], \"tests/a.py\": [\"panel\"], \"README.md\": [\"intro\"]}, \"panel\"\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "['src/a.py', 'tests/a.py']\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "manifest, topic = {\"src/a.py\": [\"panel\"], \"tests/a.py\": [\"panel\"], \"README.md\": [\"intro\"]}, \"panel\"",
+          "to": "manifest, topic = {\"README.md\": [\"intro\"]}, \"panel\""
+        }
+      ],
+      "expectedStdout": "[]\n"
+    }
+  ],
+  "hints": [
+    "До поиска сузь выборку до разрешённых путей.",
+    "Проверь результат на обоих наборах данных."
+  ],
+  "solution": "manifest, topic = {\"src/a.py\": [\"panel\"], \"tests/a.py\": [\"panel\"], \"README.md\": [\"intro\"]}, \"panel\"\nprint(sorted(path for path, tags in manifest.items() if topic in tags))\n",
+  "explanation": "Релевантность не даёт права читать запись.",
+  "difficulty": "easy"
+}

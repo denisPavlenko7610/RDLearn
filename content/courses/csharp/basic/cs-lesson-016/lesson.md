@@ -94,6 +94,68 @@ class Robot
 }
 ```
 
+```compare csharp
+class Sensor
+{
+    public string Name { get; }
+    public Sensor(string name) { Name = name; }
+}
+=== python
+class Sensor:
+    def __init__(self, name):
+        self.name = name
+> В C# конструктор носит имя класса и получает уже созданный объект через `this`.
+=== javascript
+class Sensor { constructor(name) { this.name = name; } }
+> В C# вместо слова `constructor` используется имя класса, а параметр имеет тип.
+=== typescript
+class Sensor { constructor(public readonly name: string) {} }
+> В C# в этом примере отдельно объявлены свойство и присваивание ему в конструкторе.
+=== java
+class Sensor {
+    final String name;
+    Sensor(String name) { this.name = name; }
+}
+> И в Java, и в C# имя конструктора совпадает с именем класса. Здесь C# хранит имя в свойстве.
+=== cpp
+class Sensor {
+public:
+    const std::string name;
+    Sensor(std::string name) : name(name) {}
+};
+> В C# здесь присваивание свойству находится в теле конструктора.
+=== c
+struct Sensor { const char *name; };
+struct Sensor make_sensor(const char *name) {
+    return (struct Sensor){name};
+}
+> C вызывает обычную функцию. В C# конструктор вызывается при `new Sensor(...)`.
+=== php
+class Sensor {
+    public function __construct(public readonly string $name) {}
+}
+> В C# вместо `__construct` используется имя класса.
+=== go
+type Sensor struct { Name string }
+func NewSensor(name string) Sensor { return Sensor{Name: name} }
+> В Go это обычная функция. В C# вызов конструктора связан с `new Sensor(...)`.
+=== kotlin
+class Sensor(val name: String)
+> В C# здесь свойство и конструктор объявлены раздельно.
+=== swift
+class Sensor {
+    let name: String
+    init(_ name: String) { self.name = name }
+}
+> В C# вместо `init` используется имя класса, а свойству присваивается значение в теле конструктора.
+=== rust
+struct Sensor { name: String }
+impl Sensor {
+    fn new(name: String) -> Self { Self { name } }
+}
+> В Rust `new` здесь имя функции. В C# `new` вызывает конструктор.
+```
+
 ## Что запомнить
 
 - Конструктор вызывается через `new`, называется как класс и не возвращает значение.

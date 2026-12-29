@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-046",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Проверка ответа",
+  "purpose": "Отличать корректный JSON от соответствия контракту.",
+  "statement": "Выведи True только для JSON-объекта с целочисленным id и строковым status. При ошибке разбора, отсутствии поля или другом типе выведи False.",
+  "starterCode": "text = '{\"id\": 7, \"status\": \"ok\"}'\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "True\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "text = '{\"id\": 7, \"status\": \"ok\"}'",
+          "to": "text = '{\"id\": true, \"status\": \"ok\"}'"
+        }
+      ],
+      "expectedStdout": "False\n"
+    },
+    {
+      "id": "invalid-json",
+      "replace": [
+        {
+          "from": "text = '{\"id\": 7, \"status\": \"ok\"}'",
+          "to": "text = '{'"
+        }
+      ],
+      "expectedStdout": "False\n"
+    },
+    {
+      "id": "missing-status",
+      "replace": [
+        {
+          "from": "text = '{\"id\": 7, \"status\": \"ok\"}'",
+          "to": "text = '{\"id\": 7}'"
+        }
+      ],
+      "expectedStdout": "False\n"
+    },
+    {
+      "id": "array",
+      "replace": [
+        {
+          "from": "text = '{\"id\": 7, \"status\": \"ok\"}'",
+          "to": "text = '[]'"
+        }
+      ],
+      "expectedStdout": "False\n"
+    }
+  ],
+  "hints": [
+    "Синтаксис не гарантирует нужные данные.",
+    "Проверь сначала результат разбора, затем тип id и status. В Python True имеет тип bool, а контракт требует именно int."
+  ],
+  "solution": "text = '{\"id\": 7, \"status\": \"ok\"}'\nimport json\ntry:\n    record = json.loads(text)\nexcept json.JSONDecodeError:\n    record = None\nprint(isinstance(record, dict) and type(record.get(\"id\")) is int and isinstance(record.get(\"status\"), str))\n",
+  "explanation": "Отдельная обработка ошибки разбора сохраняет ответ False. Строгая проверка типа id отклоняет True и False: bool в Python наследуется от int, но JSON различает числа и логические значения.",
+  "difficulty": "easy"
+}

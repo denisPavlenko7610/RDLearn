@@ -156,35 +156,36 @@ export function LessonPreviewPage({content}: { content: LessonPreview }) {
                 </div>
             )}
             <div className="lesson-finish" hidden={!whole && !finished}>
-                <section className="lesson-exercises" aria-labelledby={exercisesStepId}>
-                    <h2 id={exercisesStepId} tabIndex={-1}>
-                        {messages.lesson.exercises}
-                    </h2>
-                    <p>{messages.lesson.exercisesHint}</p>
-                    <ol className="row-list">
-                        {content.exercises.map((exercise, index) => (
-                            <li key={exercise.id}>
+                {content.exercises.length > 0 &&
+                    <section className="lesson-exercises" aria-labelledby={exercisesStepId}>
+                        <h2 id={exercisesStepId} tabIndex={-1}>
+                            {messages.lesson.exercises}
+                        </h2>
+                        <p>{messages.lesson.exercisesHint}</p>
+                        <ol className="row-list">
+                            {content.exercises.map((exercise, index) => (
+                                <li key={exercise.id}>
                                 <span className="row-marker" aria-hidden="true">
                                     {index + 1}
                                 </span>
-                                <a href={exercisePath(exercise)}>
-                                    {exercise.title}
-                                    {exercise.requestedBy && (
-                                        <small className="row-note">
-                                            {messages.lesson.requestedBy(
-                                                messages.companions.crew[exercise.requestedBy].name,
-                                            )}
-                                        </small>
-                                    )}
-                                </a>
-                                <span className="row-meta">
+                                    <a href={exercisePath(exercise)}>
+                                        {exercise.title}
+                                        {exercise.requestedBy && (
+                                            <small className="row-note">
+                                                {messages.lesson.requestedBy(
+                                                    messages.companions.crew[exercise.requestedBy].name,
+                                                )}
+                                            </small>
+                                        )}
+                                    </a>
+                                    <span className="row-meta">
                                     {messages.practiceCatalog.difficultyLabels[exercise.difficulty]}
                                 </span>
-                                <Icon name="arrow" size={18}/>
-                            </li>
-                        ))}
-                    </ol>
-                </section>
+                                    <Icon name="arrow" size={18}/>
+                                </li>
+                            ))}
+                        </ol>
+                    </section>}
                 {content.articles && content.articles.length > 0 && (
                     <section className="lesson-exercises" aria-labelledby="lesson-articles-title">
                         <h2 id="lesson-articles-title">{messages.lesson.articles}</h2>

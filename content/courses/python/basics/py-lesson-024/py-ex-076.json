@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-076",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Проверка сохранения",
+  "purpose": "Сохранить структуру и проверить её после чтения.",
+  "statement": "Выведи True только для корректного JSON-объекта с целым level от 0 и списком items. Для остальных входов выведи False.",
+  "starterCode": "text = '{\"level\": 0, \"items\": []}'\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "True\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "text = '{\"level\": 0, \"items\": []}'",
+          "to": "text = '{\"level\": true, \"items\": []}'"
+        }
+      ],
+      "expectedStdout": "False\n"
+    },
+    {
+      "id": "bad-json",
+      "replace": [
+        {
+          "from": "text = '{\"level\": 0, \"items\": []}'",
+          "to": "text = \"{\""
+        }
+      ],
+      "expectedStdout": "False\n"
+    }
+  ],
+  "hints": [
+    "Наличие ключа не подтверждает его тип. Проверь, что level имеет тип int.",
+    "Проверь результат на обоих наборах данных."
+  ],
+  "solution": "text = '{\"level\": 0, \"items\": []}'\nimport json\ntry:\n    record = json.loads(text)\nexcept json.JSONDecodeError:\n    record = None\nprint(isinstance(record, dict) and type(record.get(\"level\")) is int and record[\"level\"] >= 0 and isinstance(record.get(\"items\"), list))\n",
+  "explanation": "JSON-массив читается как список.",
+  "difficulty": "easy"
+}

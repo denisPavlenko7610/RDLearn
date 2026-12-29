@@ -9,6 +9,7 @@ import {
 } from '../../src/infrastructure/cloud/progress-snapshot.ts';
 import {belongsToAnotherAccount, syncProgress} from '../../src/infrastructure/cloud/progress-sync.ts';
 import {ProgressDatabase} from '../../src/infrastructure/progress/database.ts';
+import {StartRepository} from '../../src/infrastructure/progress/start-repository.ts';
 import {LessonPlaceRepository} from '../../src/infrastructure/progress/lesson-place-repository.ts';
 
 const day = 24 * 60 * 60 * 1000;
@@ -155,6 +156,7 @@ test('endless conflicts end with an error', async context => {
                 achievementEvents: [],
                 questionReviews: [],
                 moduleChecks: [],
+                start: [],
             })
         ).snapshot;
     };
@@ -316,6 +318,7 @@ test('an oversized snapshot drops the oldest attempts only', async () => {
         bookmarks: [{targetType: 'lesson', targetId: 'one', createdAt: 1}],
         questionReviews: [],
         moduleChecks: [],
+        start: [],
         achievementEvents: [],
     };
     const {snapshot} = await encodeSnapshot(records, 8_000);
@@ -326,4 +329,27 @@ test('an oversized snapshot drops the oldest attempts only', async () => {
     assert.ok(kept.length > 0 && kept.length < 400);
     assert.equal(Math.min(...kept), 400 - kept.length);
     await assert.rejects(encodeSnapshot(records, 10), {kind: 'too-large'});
+});
+
+test('the known language follows the learner and does not leak to another account', async context => {
+    const cloud = createMemoryCloud();
+    const phone = createDevice(context);
+    const laptop = createDevice(context);
+    const answers = {language: 'python', experience: 'other-language'};
+    await new StartRepository(phone).save(answers);
+    await syncProgress(phone, cloud, 'alice');
+    assert.deepEqual(await syncProgress(laptop, cloud, 'alice'), {localChanged: true});
+    assert.equal((await new StartRepository(laptop).read()).language, 'python');
+
+    await new Promise(resolve => setTimeout(resolve, 5));
+    await new StartRepository(laptop).save({language: 'go'});
+    await syncProgress(laptop, cloud, 'alice');
+    await syncProgress(phone, cloud, 'alice');
+    assert.equal((await new StartRepository(phone).read()).language, 'go');
+    const {saves} = cloud;
+    await syncProgress(laptop, cloud, 'alice');
+    assert.equal(cloud.saves, saves);
+
+    await syncProgress(phone, createMemoryCloud(), 'bob', {discardLocal: true});
+    assert.deepEqual(await new StartRepository(phone).read(), {});
 });

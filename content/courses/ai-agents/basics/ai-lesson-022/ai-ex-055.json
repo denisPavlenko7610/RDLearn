@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-055",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Распределение лимита",
+  "purpose": "Распределить лимит и сохранить обязательные разделы при обрезке.",
+  "statement": "Посчитай остаток для документов. При обязательной части больше лимита выведи «переполнение».",
+  "starterCode": "limit, policy, request, reserve = 20, 4, 5, 6\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "5\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "limit, policy, request, reserve = 20, 4, 5, 6",
+          "to": "limit, policy, request, reserve = 10, 4, 5, 6"
+        }
+      ],
+      "expectedStdout": "переполнение\n"
+    }
+  ],
+  "hints": [
+    "Нулевой остаток скрыл переполнение. Проверь обязательную часть до обрезки.",
+    "Проверь результат на обоих наборах данных."
+  ],
+  "solution": "limit, policy, request, reserve = 20, 4, 5, 6\nremaining = limit - policy - request - reserve\nprint(remaining if remaining >= 0 else \"переполнение\")\n",
+  "explanation": "Сокращение необязательных частей не исправит этот случай.",
+  "difficulty": "easy"
+}

@@ -1,6 +1,7 @@
 import {useEffect, useState} from 'react';
 import {useIdleMotion} from '../../appearance/use-motion';
-import {getCompanionLine, saveTalkPositions, type CompanionTalk} from '../../learning/story/companion-talk';
+import {getCompanionLine} from '../../learning/story/companion-lines';
+import {saveTalkPositions, type CompanionTalk} from '../../learning/story/companion-talk';
 import {messages} from '../../locales/index.ts';
 import {CharacterArt} from './CharacterArt';
 import './companion.css';

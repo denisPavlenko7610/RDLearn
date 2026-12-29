@@ -99,6 +99,80 @@ Console.WriteLine(shift);
 night
 ```
 
+```compare csharp
+char code = 'A';
+string label = code switch { 'A' => "ready", _ => "unknown" };
+=== python
+code = "A"
+match code:
+    case "A": label = "ready"
+    case _: label = "unknown"
+> В C# выражение `switch` возвращает значение выбранной ветки. Ветка `_` покрывает остальные случаи.
+=== javascript
+const code = "A";
+let label;
+switch (code) {
+    case "A": label = "ready"; break;
+    default: label = "unknown";
+}
+> В C# выражение `switch` возвращает значение выбранной ветки. Ветка `_` покрывает остальные случаи.
+=== typescript
+const code: string = String("A");
+let label: string;
+switch (code) {
+    case "A": label = "ready"; break;
+    default: label = "unknown";
+}
+> В C# выражение `switch` возвращает значение выбранной ветки. Ветка `_` покрывает остальные случаи.
+=== java
+char code = 'A';
+String label = switch (code) { case 'A' -> "ready"; default -> "unknown"; };
+> В C# выражение `switch` возвращает значение выбранной ветки. Ветка `_` покрывает остальные случаи.
+=== cpp
+char code = 'A';
+const char *label;
+switch (code) {
+    case 'A': label = "ready"; break;
+    default: label = "unknown";
+}
+> В C# выражение `switch` возвращает значение выбранной ветки. Ветка `_` покрывает остальные случаи.
+=== c
+char code = 'A';
+const char *label;
+switch (code) {
+    case 'A': label = "ready"; break;
+    default: label = "unknown";
+}
+> В C# выражение `switch` возвращает значение выбранной ветки. Ветка `_` покрывает остальные случаи.
+=== php
+$code = "A";
+$label = match ($code) { "A" => "ready", default => "unknown" };
+> В C# выражение `switch` возвращает значение выбранной ветки. Ветка `_` покрывает остальные случаи.
+=== go
+code := 'A'
+var label string
+switch code {
+case 'A': label = "ready"
+default: label = "unknown"
+}
+> В C# выражение `switch` возвращает значение выбранной ветки. Ветка `_` покрывает остальные случаи.
+=== kotlin
+val code = 'A'
+val label = when (code) { 'A' -> "ready"; else -> "unknown" }
+> В C# выражение `switch` возвращает значение выбранной ветки. Ветка `_` покрывает остальные случаи.
+=== swift
+let code: Character = "A"
+let label = switch code {
+case "A": "ready"
+default: "unknown"
+}
+> В C# выражение `switch` возвращает значение выбранной ветки. Ветка `_` покрывает остальные случаи.
+=== rust
+let code = 'A';
+let label = match code { 'A' => "ready", _ => "unknown" };
+> В C# выражение `switch` возвращает значение выбранной ветки. Ветка `_` покрывает остальные случаи.
+```
+
 ## Что запомнить
 
 - Оператор `switch` выполняет действия, выражение `switch` возвращает значение.

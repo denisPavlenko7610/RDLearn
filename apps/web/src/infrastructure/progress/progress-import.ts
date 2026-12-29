@@ -10,6 +10,7 @@ import type {
     ProgressExport,
     QuestionReview,
 } from './database';
+import {startKey} from './start-repository.ts';
 import {messages} from '../../locales/index.ts';
 
 type UnknownRecord = Record<string, unknown>;
@@ -117,12 +118,25 @@ function isBookmark(value: unknown): value is Bookmark {
     );
 }
 
+function isStartAnswers(value: unknown): boolean {
+    return (
+        isRecord(value) &&
+        hasExactKeys(value, [], ['language', 'experience', 'minutes', 'done', 'updatedAt']) &&
+        hasOptionalValue(value, 'language', isNonEmptyString) &&
+        hasOptionalValue(value, 'experience', isNonEmptyString) &&
+        hasOptionalValue(value, 'minutes', isNonNegativeNumber) &&
+        hasOptionalValue(value, 'done', done => typeof done === 'boolean') &&
+        hasOptionalValue(value, 'updatedAt', isNonNegativeNumber)
+    );
+}
+
 function isKeyValueRecord(value: unknown): value is KeyValueRecord {
     return (
         isRecord(value) &&
         hasExactKeys(value, ['key', 'value']) &&
         isNonEmptyString(value.key) &&
-        isJsonValue(value.value)
+        isJsonValue(value.value) &&
+        (value.key !== startKey || isStartAnswers(value.value))
     );
 }
 

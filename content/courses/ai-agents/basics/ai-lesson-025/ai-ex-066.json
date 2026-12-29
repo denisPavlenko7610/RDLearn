@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-066",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Материалы для ремонта",
+  "purpose": "Выбирать связанные файлы и ограничивать поиск разрешённым списком.",
+  "statement": "Из имеющихся записей оставь только те имена, которые есть в allowed. Выведи отсортированный список.",
+  "starterCode": "files, allowed = {\"panel.py\": \"статус\", \"notes.txt\": \"смена\"}, [\"panel.py\"]\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "['panel.py']\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "files, allowed = {\"panel.py\": \"статус\", \"notes.txt\": \"смена\"}, [\"panel.py\"]",
+          "to": "files, allowed = {\"panel.py\": \"статус\"}, [\"missing.py\"]"
+        }
+      ],
+      "expectedStdout": "[]\n"
+    }
+  ],
+  "hints": [
+    "До поиска сузь выборку до разрешённых путей.",
+    "Проверь результат на обоих наборах данных."
+  ],
+  "solution": "files, allowed = {\"panel.py\": \"статус\", \"notes.txt\": \"смена\"}, [\"panel.py\"]\nprint(sorted(set(files) & set(allowed)))\n",
+  "explanation": "Релевантность не даёт права читать запись.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "repair-context",
+    "speaker": "kai",
+    "mood": "neutral",
+    "text": "Для ремонта собрал небольшой список материалов. Сверю, какие из них есть в папке.",
+    "after": {
+      "mood": "happy",
+      "text": "Файл табло попал в список."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "В следующей папке нужного материала не оказалось."
+    }
+  }
+}

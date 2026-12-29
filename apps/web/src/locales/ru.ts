@@ -40,7 +40,7 @@ export const ru = {
         signIn: 'Войти через Google',
         signingIn: 'Ждём окно Google…',
         whatIsSent:
-            'Сохраняются пройденные уроки, результаты заданий, закладки и достижения. Твой код остаётся в этом браузере. Если не заходить больше года, копию в облаке можем удалить.',
+            'Сохраняются пройденные уроки, результаты заданий, закладки, достижения и ответы знакомства. Твой код остаётся в этом браузере. Если не заходить больше года, копию в облаке можем удалить.',
         privacyLink: 'Подробнее о данных',
         status: {
             syncing: 'Сохраняем прогресс…',
@@ -155,7 +155,7 @@ export const ru = {
             {
                 title: 'Что хранится в браузере',
                 paragraphs: [
-                    'Прогресс, черновики кода, закладки и достижения лежат в IndexedDB. Стиль, тема, размер шрифта, режим сюжета и номера прозвучавших реплик героев и отметки о строке про поддержку проекта — в localStorage.',
+                    'Прогресс, черновики кода, закладки, достижения и ответы знакомства лежат в IndexedDB. Стиль, тема, размер шрифта, режим сюжета и номера прозвучавших реплик героев и отметки о строке про поддержку проекта — в localStorage.',
                     'Удалить эти данные можно в настройках. Очистка данных сайта в браузере тоже их удаляет.',
                 ],
             },
@@ -169,7 +169,7 @@ export const ru = {
                 title: 'Вход и копия прогресса',
                 paragraphs: [
                     'Вход необязателен. Если войти через Google, аккаунт создаётся в Firebase, сервисе Google: там хранятся адрес почты, имя, ссылка на фото профиля и время входа.',
-                    'В облачную копию попадают открытые и пройденные уроки, результаты и время попыток, ответы в повторении, отметки «знакомый», закладки и достижения. Код и черновики туда не отправляются. База размещена в Европейском союзе; данные входа Google может обрабатывать и в других странах.',
+                    'В облачную копию попадают открытые и пройденные уроки, результаты и время попыток, ответы в повторении, отметки «знакомый», закладки, достижения и ответы знакомства: знакомый язык, опыт и удобная длина занятия. Код и черновики туда не отправляются. База размещена в Европейском союзе; данные входа Google может обрабатывать и в других странах.',
                     'Аккаунт вместе с копией можно удалить в меню «Аккаунт» вверху страницы. Если не заходить больше года, копию можем удалить сами. Прогресс в браузере при этом остаётся.',
                 ],
             },
@@ -339,13 +339,14 @@ export const ru = {
         next: 'Дальше',
         titles: ['Привет', 'Пара слов о тебе', 'Как удобнее заниматься', 'Первая программа'],
         greeting: 'Привет. Здесь учатся с нуля. Математика и опыт не нужны, установить ничего не придётся.',
-        experienceQuestion: 'Какой у тебя опыт?',
-        experiences: {
-            new: 'Начинаю с нуля',
-            returning: 'Уже было начало, но без продолжения',
-            'other-language': 'Знаю другой язык',
+        language: {
+            question: 'Какой язык программирования тебе знаком лучше всего?',
+            none: 'Пока никакой',
+            noneHint: 'Начинаю с нуля',
+            other: 'Другой язык',
+            otherHint: 'Его нет в списке, но основы знакомы',
         },
-        answerHint: 'С нуля начнём с введения в программирование. Ответ можно поменять в настройках.',
+        answerHint: 'С нуля начнём с введения в программирование. Со знакомым языком в уроках появятся короткие сравнения с ним. Ответ можно поменять в настройках.',
         minutesQuestion: 'Сколько времени удобно на одно занятие?',
         minutes: (minutes: number) => `${minutes} минут`,
         storyHint: 'Сюжет и героев можно включить или выключить позже в настройках.',
@@ -389,7 +390,7 @@ export const ru = {
             'unfinished-exercise': 'Работа уже начата, осталось довести её до конца.',
             'next-exercise': 'Попробуй то, о чём рассказал урок, на настоящем коде.',
             review: 'Короткие вопросы о пройденном, чтобы оно не забылось.',
-            'next-lesson': 'Задания предыдущего урока решены, можно идти дальше.',
+            'next-lesson': 'Можно перейти к следующему уроку.',
             'next-module': 'Модуль пройден. Начинается следующий.',
             'after-known': 'Знакомое уже проверено, начинаем с нового.',
             'skipped-lesson': 'Этот урок остался позади. С ним курс станет полным.',
@@ -507,6 +508,14 @@ export const ru = {
         },
     },
     lesson: {
+        /** The id of the step that opens a lesson with its story; it is made from the heading. */
+        storyStep: 'архив-горизонта',
+        compare: {
+            label: (language: string) => `Сравни: ${language}`,
+            change: 'Сменить язык',
+            offer: 'Уже знаешь другой язык? Здесь может быть сравнение с ним.',
+            choose: 'Выбрать язык',
+        },
         catalog: 'Все курсы',
         progressSaveError: 'Не удалось сохранить прогресс урока.',
         position: (number: string, module: string) => `Тема ${number} · ${module}`,
@@ -517,8 +526,13 @@ export const ru = {
         exampleCode: 'Код примера',
         editExample: 'Изменить',
         restoreExample: 'Вернуть как было',
-        exampleLoading: (language: 'csharp' | 'python') =>
-            `Загружаем ${language === 'python' ? 'Python' : 'C#'} в браузер. Первый запуск дольше остальных…`,
+        exampleLoading: (language: 'csharp' | 'python' | 'lua' | 'luau') =>
+            `Загружаем ${({
+                csharp: 'C#',
+                python: 'Python',
+                lua: 'Lua',
+                luau: 'Luau'
+            })[language]} в браузер. Первый запуск дольше остальных…`,
         exampleRunning: 'Выполняем…',
         exampleNoOutput: 'Программа выполнилась, но ничего не вывела.',
         exampleDiagnostic: (line: number, message: string) => `Строка ${line}: ${message}`,
@@ -617,6 +631,9 @@ export const ru = {
         analyticsLink: 'Подробнее о данных',
         title: 'Настройки',
         description: 'Выбор стиля, темы, анимаций, размера редактора, вида урока и сюжета сохраняется в этом браузере.',
+        language: 'Знакомый язык',
+        languageDescription:
+            'В уроках рядом с новым кодом будет такой же на знакомом языке. После входа ответ сохраняется и в облаке.',
         look: 'Стиль',
         looks: {
             anime: 'Аниме-город',
@@ -719,15 +736,61 @@ export const ru = {
             step: 'Шаг',
             restart: 'Сначала',
         },
-        runnerReady: (language: 'csharp' | 'python') => `${language === 'python' ? 'Python' : 'C#'} готов`,
-        runnerIdle: (language: 'csharp' | 'python') =>
-            `${language === 'python' ? 'Python' : 'C#'} загрузится, когда начнёшь писать`,
+        terminal: {
+            name: 'Командная строка',
+            title: 'Терминал',
+            note: 'Учебный компьютер: файлы на твоём устройстве не меняются.',
+            log: 'Команды и ответы',
+            input: 'Команда',
+            send: 'Выполнить',
+            ready: 'Терминал готов',
+            empty: 'Введи команду и нажми Enter. Список команд покажет help.',
+            autosave: 'Команды сохраняются сами',
+            restart: 'Начать с чистого терминала',
+            restartConfirm: 'Вернуть учебный компьютер в начальное состояние? Введённые команды будут удалены.',
+            limit: 'Команд накопилось много. Начни с чистого терминала: кнопка в меню «Ещё».',
+            intro: 'Здесь появится ответ на твои команды.',
+            check: '«Проверить» смотрит, что получилось на учебном компьютере. Какими командами — неважно.',
+            passed: 'Всё сделано. Задание завершено!',
+            failed: 'Почти. Отмечено, что уже получилось, а что осталось.',
+            done: 'Готово',
+            left: 'Осталось',
+            problems: {
+                'unknown-command': 'Такой команды здесь нет. Проверь написание; help покажет список.',
+                unsupported: 'Настоящая оболочка это умеет, а учебный терминал — нет.',
+                usage: 'Команда записана не так, как она ждёт. Добавь к ней --help, чтобы увидеть запись.',
+                path: 'По этому пути ничего нет. Посмотри, где открыт терминал и что лежит рядом.',
+                folder: 'Перепутаны файл и папка.',
+                process: 'Процесса с таким номером нет.',
+                network: 'Запрос не удался. Текст выше говорит, на каком шаге.',
+                permission: 'Не хватает прав. ls -l покажет владельца и права, whoami — кто ты.',
+                service: 'Служба не найдена или не запустилась. Причину ищи в её журнале.',
+            },
+        },
+        runnerReady: (language: 'csharp' | 'python' | 'lua' | 'luau') => `${({
+            csharp: 'C#',
+            python: 'Python',
+            lua: 'Lua',
+            luau: 'Luau'
+        })[language]} готов`,
+        runnerIdle: (language: 'csharp' | 'python' | 'lua' | 'luau') =>
+            `${({
+                csharp: 'C#',
+                python: 'Python',
+                lua: 'Lua',
+                luau: 'Luau'
+            })[language]} загрузится, когда начнёшь писать`,
         startupError: 'Ошибка загрузки',
-        loadingRuntime: (language: 'csharp' | 'python') => `Загрузка среды ${language === 'python' ? 'Python' : 'C#'}`,
-        isolatedRuntime: (language: 'csharp' | 'python') =>
-            `Origin изолирован · ${language === 'python' ? 'CPython · Pyodide' : '.NET 10 · Roslyn'}`,
-        standardRuntime: (language: 'csharp' | 'python') =>
-            language === 'python' ? 'CPython · Pyodide · WASM' : '.NET 10 · Roslyn · WASM',
+        loadingRuntime: (language: 'csharp' | 'python' | 'lua' | 'luau') => `Загрузка среды ${({
+            csharp: 'C#',
+            python: 'Python',
+            lua: 'Lua',
+            luau: 'Luau'
+        })[language]}`,
+        isolatedRuntime: (language: 'csharp' | 'python' | 'lua' | 'luau') =>
+            `Origin изолирован · ${language === 'lua' ? 'Lua 5.4' : language === 'luau' ? 'Luau' : language === 'python' ? 'CPython · Pyodide' : '.NET 10 · Roslyn'}`,
+        standardRuntime: (language: 'csharp' | 'python' | 'lua' | 'luau') =>
+            language === 'lua' ? 'Lua 5.4' : language === 'luau' ? 'Luau' : language === 'python' ? 'CPython · Pyodide · WASM' : '.NET 10 · Roslyn · WASM',
         backToLesson: 'К уроку',
         playgroundTitle: 'Песочница C#',
         playgroundDescription: 'Напиши программу на C# и запусти её прямо в браузере.',
@@ -766,9 +829,9 @@ export const ru = {
         attempts: (count: number) => `Попыток: ${count}`,
         latestSavedCheck: 'Последняя сохранённая проверка:',
         standardInput: 'Входные данные программы',
-        stdinLabel: (language: 'csharp' | 'python') =>
+        stdinLabel: (language: 'csharp' | 'python' | 'lua' | 'luau') =>
             `Текст для ${language === 'python' ? 'input()' : 'Console.ReadLine()'}`,
-        stdinPlaceholder: (language: 'csharp' | 'python') =>
+        stdinPlaceholder: (language: 'csharp' | 'python' | 'lua' | 'luau') =>
             `Каждая строка — один вызов ${language === 'python' ? 'input()' : 'Console.ReadLine()'}.`,
         replayInputTitle: 'Настройка сигнала Дельты',
         replayInputDescription:
@@ -795,16 +858,26 @@ export const ru = {
         run: 'Запустить',
         check: 'Проверить',
         running: 'ВЫПОЛНЯЕТСЯ',
-        runnerLoadError: (language: 'csharp' | 'python') =>
-            `Не удалось загрузить среду ${language === 'python' ? 'Python' : 'C#'}.`,
+        runnerLoadError: (language: 'csharp' | 'python' | 'lua' | 'luau') =>
+            `Не удалось загрузить среду ${({csharp: 'C#', python: 'Python', lua: 'Lua', luau: 'Luau'})[language]}.`,
         retryRunner: 'Повторить загрузку',
-        runnerLoading: (language: 'csharp' | 'python') => `Загрузка среды ${language === 'python' ? 'Python' : 'C#'}…`,
+        runnerLoading: (language: 'csharp' | 'python' | 'lua' | 'luau') => `Загрузка среды ${({
+            csharp: 'C#',
+            python: 'Python',
+            lua: 'Lua',
+            luau: 'Luau'
+        })[language]}…`,
         beforeFirstRun: {
             intro: 'Здесь появится ответ на твой код.',
             check: '«Проверить» сравнит вывод программы с тем, что должно получиться, и покажет, где они расходятся. Пробуй сколько угодно.',
             run: '«Запустить» просто выполнит код и покажет вывод. Это не проверка, пробуй сколько угодно.',
-            errors: (language: 'csharp' | 'python') =>
-                `Если ${language === 'python' ? 'Python' : 'C#'} чего-то не поймёт, здесь будет номер строки. Нажми на сообщение, чтобы перейти к ней.`,
+            errors: (language: 'csharp' | 'python' | 'lua' | 'luau') =>
+                `Если ${({
+                    csharp: 'C#',
+                    python: 'Python',
+                    lua: 'Lua',
+                    luau: 'Luau'
+                })[language]} чего-то не поймёт, здесь будет номер строки. Нажми на сообщение, чтобы перейти к ней.`,
         },
         compiling: 'Компиляция Roslyn и запуск в WebAssembly…',
         diagnosticLocation: (line: number, column: number) => `Перейти к строке ${line}, столбцу ${column}`,
@@ -911,8 +984,8 @@ export const ru = {
             OutputLimitException: 'Программа вывела слишком много текста и остановлена. Проверь, закончится ли цикл.',
         },
         milliseconds: 'мс',
-        frameTitle: (language: 'csharp' | 'python') =>
-            `Изолированная среда выполнения ${language === 'python' ? 'Python' : 'C#'}`,
+        frameTitle: (language: 'csharp' | 'python' | 'lua' | 'luau') =>
+            `Изолированная среда выполнения ${({csharp: 'C#', python: 'Python', lua: 'Lua', luau: 'Luau'})[language]}`,
         timeoutError: 'Время выполнения истекло за 30 секунд. Worker остановлен.',
         cancelledError: 'Выполнение остановлено пользователем.',
         loadDraftError: 'Не удалось загрузить сохранённый результат.',
@@ -929,6 +1002,62 @@ export const ru = {
             timeout: 'ТАЙМ-АУТ',
             cancelled: 'ОСТАНОВЛЕНО',
         },
+    },
+    renRepair: {
+        title: 'Сломанное от Рена · необязательно',
+        predict: 'Что программа выведет сейчас?',
+        fix: 'После запуска поправь код. Нужный вывод:',
+        codeLabel: 'Код для правки',
+        again: 'Запустить снова',
+        check: 'Проверить прогноз',
+        stop: 'Остановить',
+        running: 'Выполняется…',
+        loading: 'Загрузка среды…',
+        repaired: 'Поломка исправлена.',
+        result: 'Результат запуска',
+        emptyConsole: 'Консоль пуста',
+    },
+    samBreak: {
+        title: 'Перерыв у Сэма',
+        offer: 'Сэм предлагает собрать заказ и вспомнить тему модуля.',
+        start: 'Собрать заказ',
+        skip: 'Пропустить',
+        toOrder: 'В заказ',
+        toReserve: 'В запас',
+        check: 'Проверить заказ',
+        mistakes: (count: number) => `Чашек на другом подносе: ${count}. Сверься с правилом.`,
+        finished: 'Заказ собран. Сэм забирает поднос.',
+        skipped: 'Перерыв пропущен.',
+        rounds: {
+            awakening: {
+                rule: 'Сэм: «Сегодня на поднос заказа идут чашки, у которых объём записан целым числом (int).»',
+                cups: [['180', 'order'], ['120.5', 'reserve'], ['250', 'order'], ['90.5', 'reserve']],
+            },
+            control: {
+                rule: 'Сэм: «В этот заказ идут чашки от 150 до 250 мл включительно. Представь условие volume >= 150 && volume <= 250.»',
+                cups: [['150 мл', 'order'], ['260 мл', 'reserve'], ['140 мл', 'reserve'], ['250 мл', 'order']],
+            },
+            data: {
+                rule: 'Сэм: «В словаре заказов есть ключи A2 и B4. Клади чашку в заказ, если словарь содержит её ключ.»',
+                cups: [['B4', 'order'], ['B2', 'reserve'], ['A4', 'reserve'], ['A2', 'order']],
+            },
+            objects: {
+                rule: 'Сэм: «Курьер забирает только чашки, чей класс реализует интерфейс ISealable. На этикетке записаны интерфейсы класса.»',
+                cups: [
+                    ['A · IReusable', 'reserve'],
+                    ['B · ISealable', 'order'],
+                    ['C · IReusable, ISealable', 'order'],
+                    ['D · IInsulated', 'reserve'],
+                ],
+            },
+            recovery: {
+                rule: 'Сэм: «Пусть LINQ выберет чашки для заказа. Фильтр такой: cups.Where(cup => cup.Volume >= 200).»',
+                cups: [['190 мл', 'reserve'], ['200 мл', 'order'], ['300 мл', 'order'], ['120 мл', 'reserve']],
+            },
+        } as Readonly<Partial<Record<string, {
+            rule: string;
+            cups: readonly (readonly [string, 'order' | 'reserve'])[]
+        }>>>,
     },
     achievements: {
         'first-launch': {title: 'Первый шаг', description: 'Открой RDLearn впервые в этом браузере.'},

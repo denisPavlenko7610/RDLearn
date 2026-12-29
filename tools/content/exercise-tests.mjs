@@ -1,14 +1,17 @@
 // Rules for the data sets of an exercise that JSON Schema cannot express. See Docs/ADR-007-exercise-inputs.md.
 
+import { checkTerminal } from '../../apps/web/src/practice/terminal/check.ts';
+import { replay } from '../../apps/web/src/practice/terminal/shell.ts';
 import { commandLines, simulate } from '../../apps/web/src/practice/simulation/simulate.ts';
 
 const countOf = (text, part) => text.split(part).length - 1;
 
 /** Returns the problems of a schema-valid exercise's tests, or an empty list. */
-export function findExerciseProblems({ tests, starterCode, solution, grid }) {
+export function findExerciseProblems({ kind, terminal, tests, starterCode, solution, grid }) {
   const problems = [];
   const ids = tests.map((test) => test.id);
   if (new Set(ids).size !== ids.length) problems.push('has duplicate test ids');
+  if (kind === 'Terminal') return [...problems, ...findTerminalProblems(terminal, tests, solution)];
 
   tests.forEach(({ id, replace }, index) => {
     if (index === 0 && replace) problems.push(`test ${id}: the first test must run the code unchanged`);
@@ -42,5 +45,37 @@ export function findExerciseProblems({ tests, starterCode, solution, grid }) {
       problems.push(`test ${test.id}: expected commands must collect all parts without errors`);
     }
   }
+  return problems;
+}
+
+/** The solution must reach every goal without a mistake, and an untouched terminal must not pass. */
+function findTerminalProblems(terminal, goals, solution) {
+  const problems = [];
+  const pids = (terminal.processes ?? []).map(({ pid }) => pid);
+  if (new Set(pids).size !== pids.length) problems.push('has duplicate process ids');
+  for (const path of [terminal.home, terminal.cwd]) {
+    if (typeof terminal.files[path] === 'string') problems.push(`terminal: ${path} must be a folder`);
+  }
+  for (const path of Object.keys(terminal.files)) {
+    const file = Object.keys(terminal.files).find((other) => terminal.files[other] !== null && path.startsWith(`${other}/`));
+    if (file) problems.push(`terminal: ${path} is inside the file ${file}`);
+  }
+  const services = (terminal.services ?? []).map(({ name }) => name);
+  if (new Set(services).size !== services.length) problems.push('has duplicate service names');
+  for (const path of Object.keys(terminal.access ?? {})) {
+    const known = [...Object.keys(terminal.files), terminal.home, terminal.cwd].some((other) => other === path || other.startsWith(`${path}/`));
+    if (!known) problems.push(`terminal: access names a missing path ${path}`);
+  }
+  for (const { id, services: wanted } of goals) {
+    for (const name of Object.keys(wanted ?? {})) if (!services.includes(name)) problems.push(`goal ${id}: unknown service ${name}`);
+  }
+  if (problems.length) return problems;
+  for (const step of replay(terminal, solution).steps) {
+    if (step.problem) problems.push(`solution: "${step.command}" fails: ${step.stderr.trim()}`);
+  }
+  for (const test of checkTerminal('validate', terminal, goals, solution).tests) {
+    if (!test.passed) problems.push(`goal ${test.name}: the solution does not reach it`);
+  }
+  if (checkTerminal('validate', terminal, goals, '').status === 'passed') problems.push('passes without a single command');
   return problems;
 }

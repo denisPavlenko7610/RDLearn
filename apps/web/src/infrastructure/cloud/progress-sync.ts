@@ -1,6 +1,7 @@
 import type {Bookmark, ProgressDatabase} from '../progress/database';
 import {LessonPlaceRepository} from '../progress/lesson-place-repository.ts';
 import {mergeProgressRecords} from '../progress/progress-import-merge.ts';
+import {startKey} from '../progress/start-repository.ts';
 import {CloudError, cloudSchemaVersion, type ProgressCloud} from './progress-cloud.ts';
 import {
     cloudTables,
@@ -86,6 +87,7 @@ async function mergeIntoDevice(
         if (discardLocal) {
             await Promise.all([...tables, database.drafts].map(table => table.clear()));
             await new LessonPlaceRepository(database).clear();
+            await database.settings.delete(startKey);
         }
         const state = discardLocal ? undefined : await readState(database);
         const local: CloudRecords = {
@@ -96,6 +98,7 @@ async function mergeIntoDevice(
             achievementEvents: await database.achievementEvents.toArray(),
             questionReviews: await database.questionReviews.toArray(),
             moduleChecks: await database.moduleChecks.toArray(),
+            start: await database.settings.where('key').equals(startKey).toArray(),
         };
         const base = state?.uid === uid ? state.bookmarks : [];
         const records = mergeRecords(local, remote, new Set(base));
@@ -111,6 +114,7 @@ async function mergeIntoDevice(
             await database.achievementEvents.bulkPut(records.achievementEvents);
             await database.questionReviews.bulkPut(records.questionReviews);
             await database.moduleChecks.bulkPut(records.moduleChecks);
+            await database.settings.bulkPut(records.start);
         }
         // The owner is recorded with the first merged record; the bookmark base only once the cloud has them.
         await database.metadata.put({key: stateKey, value: {uid, googleId, bookmarks: base} satisfies SyncState});

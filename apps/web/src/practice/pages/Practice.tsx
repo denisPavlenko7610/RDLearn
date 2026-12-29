@@ -35,6 +35,8 @@ import {EditorPanel} from '../components/EditorPanel';
 import {ResultPanel} from '../components/ResultPanel';
 import {PracticeTasks} from '../components/PracticeTasks';
 import {ReplayInput} from '../components/ReplayInput';
+import {TerminalPanel} from '../terminal/TerminalPanel';
+import {checkTerminal, type TerminalGoal} from '../terminal/check';
 import '../../styles/App.css';
 
 const playgroundStarterCode = `string name = "RDLearn";
@@ -56,10 +58,12 @@ const companionEvents: Partial<Record<RunnerResult['status'], CompanionEvent>> =
     timeout: 'stuck',
 };
 
-function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHref?: string}) {
+function Practice({exercise, lessonHref}: { exercise?: PreviewExercise; lessonHref?: string }) {
     const draftExerciseId = exercise?.id ?? 'prototype-csharp-add';
     const revision = exercise?.revision ?? 1;
-    const language = exercise?.language === 'python' ? 'python' : 'csharp';
+    const exerciseLanguage = exercise?.language;
+    const language = exerciseLanguage === 'python' || exerciseLanguage === 'lua' || exerciseLanguage === 'luau'
+        ? exerciseLanguage : 'csharp';
     const initialCode = exercise?.starterCode ?? playgroundStarterCode;
 
     const progressDatabase = useProgressDatabase();
@@ -105,8 +109,8 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
         nextStep.status === 'ready'
             ? (nextStep.step ?? undefined)
             : nextStep.status === 'error' || exerciseProgress.progressError
-              ? exercise?.next
-              : undefined;
+                ? exercise?.next
+                : undefined;
 
     const awarded = savedRequestId === result?.id ? exerciseProgress.savedCheck?.awarded : undefined;
     /** The passed check under which a break is offered. */
@@ -137,7 +141,7 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
     }, [exerciseProgress.revealHint, requestSound, setPanel]);
 
     const handleRunnerResult = useCallback(
-        (message: RunnerResult & {environmentFailure?: true}) => {
+        (message: RunnerResult & { environmentFailure?: true }) => {
             if (message.environmentFailure) {
                 setResult(message);
                 setPanel('result');
@@ -169,10 +173,10 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
             const testResult =
                 status === 'passed' || status === 'failed-tests'
                     ? {
-                          passedTests: message.tests.filter((t: {passed: boolean}) => t.passed).length,
-                          // The check stops at the first failure, so the result may not list every test.
-                          totalTests: exercise.tests.length,
-                      }
+                        passedTests: message.tests.filter((t: { passed: boolean }) => t.passed).length,
+                        // The check stops at the first failure, so the result may not list every test.
+                        totalTests: exercise.tests.length,
+                    }
                     : undefined;
             const attempt: ExerciseAttempt = {
                 requestId: message.id,
@@ -202,10 +206,17 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
         getTests: () =>
             exercise?.tests.map(test => ({
                 name: test.id,
-                expectedStdout: test.expectedStdout,
+                expectedStdout: test.expectedStdout ?? '',
                 replace: test.replace,
             })) ?? [],
     });
+    const terminal = exercise?.kind === 'Terminal' ? exercise.terminal : undefined;
+    // The pretend terminal only reads text, so it needs no runner.
+    const checkGoals = () => {
+        if (!terminal || !exercise) return;
+        const goals = exercise.tests as unknown as TerminalGoal[];
+        handleRunnerResult(checkTerminal(crypto.randomUUID(), terminal, goals, draft.source));
+    };
     const replayMode = exercise?.inputMode === 'replay';
 
     const submitReplayAnswer = useCallback(
@@ -243,7 +254,7 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
     // Python is small enough to load as soon as its exercise opens, so the first run does not wait for it.
     const loadRunner = runner.load;
     useEffect(() => {
-        if (language === 'python') loadRunner();
+        if (language !== 'csharp') loadRunner();
     }, [language, loadRunner]);
 
     const handleNavigateToDiagnostic = useCallback(
@@ -282,25 +293,29 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
                         : [{label: messages.shell.playground}]
                 }
                 status={
-                    <span
-                        className={'runtime-status' + (runner.ready ? ' online' : '')}
-                        title={
-                            runner.isolated
-                                ? messages.practice.isolatedRuntime(language)
-                                : messages.practice.standardRuntime(language)
-                        }
-                    >
-                        {!runner.requested
-                            ? messages.practice.runnerIdle(language)
-                            : runner.ready
-                              ? messages.practice.runnerReady(language)
-                              : runner.startupFailed
-                                ? messages.practice.startupError
-                                : messages.practice.loadingRuntime(language)}
-                    </span>
+                    terminal ? (
+                        <span className="runtime-status online">{messages.practice.terminal.ready}</span>
+                    ) : (
+                        <span
+                            className={'runtime-status' + (runner.ready ? ' online' : '')}
+                            title={
+                                runner.isolated
+                                    ? messages.practice.isolatedRuntime(language)
+                                    : messages.practice.standardRuntime(language)
+                            }
+                        >
+                            {!runner.requested
+                                ? messages.practice.runnerIdle(language)
+                                : runner.ready
+                                    ? messages.practice.runnerReady(language)
+                                    : runner.startupFailed
+                                        ? messages.practice.startupError
+                                        : messages.practice.loadingRuntime(language)}
+                        </span>
+                    )
                 }
             >
-                <PracticeHeading exercise={exercise} lessonHref={lessonHref} />
+                <PracticeHeading exercise={exercise} lessonHref={lessonHref}/>
                 {!exercise && draft.progressError && <p role="alert">{draft.progressError}</p>}
 
                 {soundOffer && (
@@ -345,7 +360,7 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
                         aria-controls="practice-workspace"
                         onClick={() => setPanel('code')}
                     >
-                        {messages.practice.code}
+                        {terminal ? messages.practice.terminal.title : messages.practice.code}
                     </Button>
                     <Button
                         type="button"
@@ -372,33 +387,47 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
                             onShowHint={openHint}
                         />
                     )}
-                    <EditorPanel
-                        source={draft.source}
-                        language={exercise?.language}
-                        stdin={stdin}
-                        theme={theme}
-                        saveStatus={draft.saveStatus}
-                        snippets={snippets}
-                        draftLoaded={draft.draftLoaded}
-                        busy={runner.busy}
-                        runnerAvailable={Boolean(runner.runnerOrigin) && !runner.startupFailed}
-                        onEngage={runner.load}
-                        diagnosticNavigation={diagnosticNavigation}
-                        onSourceChange={handleSourceChange}
-                        onStdinChange={setStdin}
-                        onRun={() => runner.start('run')}
-                        onCheck={exercise ? () => runner.start('check') : undefined}
-                        checkDisabled={replayMode && replayAnswers.length > 0}
-                        onStop={runner.stop}
-                        onReset={handleReset}
-                        initialCode={initialCode}
-                        menu={exercise && <BookmarkToggle targetType="exercise" targetId={exercise.id} />}
-                    />
+                    {terminal ? (
+                        <TerminalPanel
+                            key={draftExerciseId}
+                            setup={terminal}
+                            source={draft.source}
+                            saveStatus={draft.saveStatus}
+                            disabled={!draft.draftLoaded}
+                            onSourceChange={handleSourceChange}
+                            onCheck={checkGoals}
+                            menu={exercise && <BookmarkToggle targetType="exercise" targetId={exercise.id}/>}
+                        />
+                    ) : (
+                        <EditorPanel
+                            source={draft.source}
+                            language={language}
+                            stdin={stdin}
+                            theme={theme}
+                            saveStatus={draft.saveStatus}
+                            snippets={snippets}
+                            draftLoaded={draft.draftLoaded}
+                            busy={runner.busy}
+                            runnerAvailable={Boolean(runner.runnerOrigin) && !runner.startupFailed}
+                            onEngage={runner.load}
+                            diagnosticNavigation={diagnosticNavigation}
+                            onSourceChange={handleSourceChange}
+                            onStdinChange={setStdin}
+                            onRun={() => runner.start('run')}
+                            onCheck={exercise ? () => runner.start('check') : undefined}
+                            checkDisabled={replayMode && replayAnswers.length > 0}
+                            onStop={runner.stop}
+                            onReset={handleReset}
+                            initialCode={initialCode}
+                            menu={exercise && <BookmarkToggle targetType="exercise" targetId={exercise.id}/>}
+                        />
+                    )}
                 </section>
 
                 <ResultPanel
                     key={exercise?.id ?? 'playground'}
                     language={language}
+                    terminal={terminal !== undefined}
                     result={result}
                     simulationGrid={simulationGrid}
                     busy={runner.busy}
@@ -420,7 +449,7 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
                     explanation={exercise?.explanation}
                     purpose={exercise?.purpose}
                     canOfferHelp={
-                        struggling && exercise !== undefined && exerciseProgress.hintProgressLoaded
+                        struggling && !terminal && exercise !== undefined && exerciseProgress.hintProgressLoaded
                     }
                     onRestartFromBlank={exercise ? handleRestartFromBlank : undefined}
                     onOpenHint={
@@ -461,7 +490,7 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
                     </nav>
                 )}
 
-                {!exercise && <PracticeTasks />}
+                {!exercise && <PracticeTasks/>}
             </Page>
 
             {runner.requested && runner.runnerOrigin && (

@@ -1,4 +1,8 @@
 // Course packages under content/courses, in the order the site lists them. The first one is the default course.
-export const courseDirectories = ["csharp/basic", "csharp/junior", "csharp/intermediate", "csharp/advanced", "python/basics", "ai-agents/basics", "foundations/intro", "computer-science/basics"];
+const localPracticeCourseDirectories = ["godot/basics"];
+export const luaCourseDirectories = ["lua/basics"];
+export const courseDirectories = ["csharp/basic", "csharp/junior", "csharp/intermediate", "csharp/advanced", "python/basics", "ai-agents/basics", "foundations/intro", "foundations/command-line", "computer-science/basics", ...localPracticeCourseDirectories, ...luaCourseDirectories];
 export const csharpCourseDirectories = courseDirectories.filter((directory) => /^(csharp|computer-science)\//.test(directory));
-export const pythonCourseDirectories = courseDirectories.filter((directory) => !csharpCourseDirectories.includes(directory));
+/** Their exercises run in the pretend terminal and are checked by content:validate. */
+export const terminalCourseDirectories = ["foundations/command-line"];
+export const pythonCourseDirectories = courseDirectories.filter((directory) => !terminalCourseDirectories.includes(directory) && !csharpCourseDirectories.includes(directory) && !localPracticeCourseDirectories.includes(directory) && !luaCourseDirectories.includes(directory));

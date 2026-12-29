@@ -1,15 +1,17 @@
-import {Fragment, useEffect, useReducer, useState, type ReactNode} from 'react';
+import {Fragment, lazy, Suspense, useEffect, useReducer, useState, type ReactNode} from 'react';
 import {supportUrl} from '../../app/site-links.ts';
 import {trackActivity} from '../../learning/journey/study-pause';
 import {continueTalk, hasCompanion, readTalkPositions, startTalk, takeReturn} from '../../learning/story/companion-talk';
 import {useActiveCoursePath} from '../../learning/courses/useActiveCoursePath';
 import {messages} from '../../locales/index.ts';
 import {useCharactersVisible} from '../companions/CharacterArt';
-import {Companion} from '../companions/Companion';
 import {CompanionContext} from '../companions/companion-context';
 import {Footer} from './Footer';
 import {Icon, type IconName} from '../Icon';
 import '../../styles/shell.css';
+
+/** The lines of the whole crew are large and are needed on the study pages only. */
+const Companion = lazy(() => import('../companions/Companion').then(m => ({default: m.Companion})));
 
 interface NavItem {
     href: string;
@@ -116,7 +118,9 @@ export function AppShell({path, children}: {path: string; children: ReactNode}) 
                     />
                 </nav>
                 {charactersVisible && hasCompanion(path) && (path === '/playground' || talk.lessonResolved) && (
-                    <Companion key={path} talk={talk} />
+                    <Suspense fallback={null}>
+                        <Companion key={path} talk={talk} />
+                    </Suspense>
                 )}
             </aside>
             <div className="shell-body">

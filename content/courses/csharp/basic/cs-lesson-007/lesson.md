@@ -27,6 +27,38 @@ After patrol: 44%
 
 Убери `$` в первой строке и посмотри, что получится.
 
+```compare csharp
+string label = $"Robot {name}: {charge}%";
+=== python
+label = f"Robot {name}: {charge}%"
+> В C# знак `$` перед кавычкой включает подстановку выражений в фигурных скобках.
+=== javascript typescript
+const label = `Robot ${name}: ${charge}%`;
+> В C# используются двойные кавычки, а знак `$` ставится один раз перед строкой.
+=== java
+String label = "Robot %s: %d%%".formatted(name, charge);
+> В C# значения вписываются прямо в строку как `{name}` и `{charge}`. Процент здесь обычный символ.
+=== cpp c
+char label[64];
+snprintf(label, sizeof label, "Robot %s: %d%%", name, charge);
+> C# создаёт строку нужной длины при подстановке. Размер буфера указывать не нужно.
+=== php
+$label = "Robot {$name}: {$charge}%";
+> В C# знак `$` ставится перед всей строкой, а выражения внутри пишутся без него.
+=== go
+label := fmt.Sprintf("Robot %s: %d%%", name, charge)
+> В C# выражения подставляются на месте, поэтому отдельный список аргументов не нужен.
+=== kotlin
+val label = "Robot ${name}: ${charge}%"
+> В C# знак `$` ставится перед всей строкой, фигурные скобки остаются вокруг каждого выражения.
+=== swift
+let label = "Robot \(name): \(charge)%"
+> В C# выражения помещают в фигурные скобки внутри строки с префиксом `$`.
+=== rust
+let label = format!("Robot {name}: {charge}%");
+> В C# подстановку включает префикс `$`, отдельный вызов не нужен.
+```
+
 ## Что умеет строка
 
 ```csharp run

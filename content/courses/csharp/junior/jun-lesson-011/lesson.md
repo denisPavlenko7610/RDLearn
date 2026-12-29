@@ -110,6 +110,63 @@ static int Power(int number, int times = 2)
 > В первом вызове `times` взял значение по умолчанию, то есть 2.
 ```
 
+```compare csharp
+void Increment(ref int value) => value++;
+int count = 2;
+Increment(ref count);
+=== python
+def increment(value):
+    return value + 1
+count = increment(2)
+> Python возвращает новый результат. C# `ref` позволяет обновить переменную вызывающего кода.
+=== javascript
+function increment(value) { return value + 1; }
+let count = increment(2);
+> JavaScript возвращает новый результат. C# `ref` меняет переменную через параметр.
+=== typescript
+function increment(value: number): number { return value + 1; }
+let count = increment(2);
+> TypeScript возвращает новый результат. C# `ref` меняет переменную через параметр.
+=== java
+static int increment(int value) { return value + 1; }
+int count = increment(2);
+> Java передаёт `int` по значению. C# позволяет запросить передачу переменной через `ref`.
+=== cpp
+void increment(int& value) { ++value; }
+int count = 2;
+increment(count);
+> В C++ ссылочность видна в сигнатуре. В C# `ref` пишется также в вызове.
+=== c
+void increment(int *value) { ++*value; }
+int count = 2;
+increment(&count);
+> В C передаётся адрес и разыменовывается указатель. C# явно помечает передачу переменной через `ref`.
+=== php
+function increment(int &$value): void { $value++; }
+$count = 2;
+increment($count);
+> В C# маркер `ref` нужен и при объявлении, и при вызове.
+=== go
+func increment(value *int) { *value += 1 }
+count := 2
+increment(&count)
+> Go передаёт адрес переменной. C# использует `ref` в обоих местах.
+=== kotlin
+fun increment(value: Int) = value + 1
+val count = increment(2)
+> Kotlin возвращает новый результат. C# `ref` меняет переменную через параметр.
+=== swift
+func increment(_ value: inout Int) { value += 1 }
+var count = 2
+increment(&count)
+> В Swift `inout` сочетается с `&` в вызове. C# в обоих местах использует `ref`.
+=== rust
+fn increment(value: &mut i32) { *value += 1; }
+let mut count = 2;
+increment(&mut count);
+> Изменяемая ссылка Rust служит похожей цели. В C# `ref` даёт доступ к исходной переменной.
+```
+
 ## Что запомнить
 
 - `out` возвращает дополнительный результат, `ref` меняет переменную вызывающего кода.

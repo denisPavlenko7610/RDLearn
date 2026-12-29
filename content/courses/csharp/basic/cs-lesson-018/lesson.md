@@ -106,6 +106,75 @@ foreach (string packet in packets)
 Damaged packet
 ```
 
+```compare csharp
+try { Console.WriteLine(int.Parse("N/A")); }
+catch (FormatException) { Console.WriteLine("invalid"); }
+=== python
+try:
+    print(int("N/A"))
+except ValueError:
+    print("invalid")
+> В C# ветка `catch (FormatException)` ловит ошибку формата числа.
+=== javascript
+try { console.log(JSON.parse("N/A")); }
+catch (error) {
+    if (!(error instanceof SyntaxError)) throw error;
+    console.log("invalid");
+}
+> В JavaScript здесь взят разбор JSON, который выбрасывает исключение. В C# тип перехватываемой ошибки задаётся в `catch`.
+=== typescript
+try { console.log(JSON.parse("N/A")); }
+catch (error) {
+    if (!(error instanceof SyntaxError)) throw error;
+    console.log("invalid");
+}
+> В TypeScript тип ошибки проверяется внутри `catch`. В C# её тип указан в заголовке обработчика.
+=== java
+try { System.out.println(Integer.parseInt("N/A")); }
+catch (NumberFormatException error) { System.out.println("invalid"); }
+> В C# ошибка разбора формата называется `FormatException`.
+=== cpp
+try { std::cout << std::stoi("N/A") << '\n'; }
+catch (const std::invalid_argument&) { std::cout << "invalid\n"; }
+> В C# `catch (FormatException)` выбирает исключение разбора числа.
+=== c
+const char *text = "N/A";
+char *end;
+long value = strtol(text, &end, 10);
+if (end == text) puts("invalid");
+> C проверяет, распознал ли `strtol` хотя бы одну цифру. C# в этом примере обрабатывает исключение разбора.
+=== php
+try { echo json_decode("N/A", flags: JSON_THROW_ON_ERROR); }
+catch (JsonException) { echo "invalid"; }
+> В PHP пример разбирает JSON с явным включением исключений. В C# `int.Parse` выбрасывает исключение при неверном формате.
+=== go
+if value, err := strconv.Atoi("N/A"); err != nil {
+    fmt.Println("invalid")
+} else {
+    fmt.Println(value)
+}
+> Go возвращает ошибку значением. В примере C# управление переходит в `catch`.
+=== kotlin
+try { println("N/A".toInt()) }
+catch (error: NumberFormatException) { println("invalid") }
+> В C# для ошибки формата числа используется `FormatException`.
+=== swift
+enum ParseError: Error { case invalid }
+func parse(_ text: String) throws -> Int {
+    guard let value = Int(text) else { throw ParseError.invalid }
+    return value
+}
+do { print(try parse("N/A")) }
+catch ParseError.invalid { print("invalid") }
+> Swift явно помечает бросающий вызов словом `try`. В C# `try` охватывает блок целиком.
+=== rust
+match "N/A".parse::<i32>() {
+    Ok(value) => println!("{value}"),
+    Err(_) => println!("invalid"),
+}
+> Rust возвращает `Result`. В C# в этом примере ошибка формата передаётся исключением.
+```
+
 ## Что запомнить
 
 - `try` отмечает рискованную операцию, `catch` обрабатывает ошибку указанного типа.

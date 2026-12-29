@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-067",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Номера журналов",
+  "purpose": "Отделять локальные имена и хранить состояние независимо.",
+  "statement": "Построй независимый счётчик для каждого журнала. Один вызов прибавляет 2. Выведи первый, второй, затем первый журнал ещё раз.",
+  "starterCode": "east, west = 0, 10\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2 12 4\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "east, west = 0, 10",
+          "to": "east, west = 5, 5"
+        }
+      ],
+      "expectedStdout": "7 7 9\n"
+    }
+  ],
+  "hints": [
+    "Каждый вызов counter создаёт собственную внешнюю область.",
+    "Проверь решение на двух наборах данных из задания."
+  ],
+  "solution": "east, west = 0, 10\ndef make_counter(value):\n    def next_number():\n        nonlocal value\n        value += 2\n        return value\n    return next_number\n\na = make_counter(east)\nb = make_counter(west)\nprint(a(), b(), a())\n",
+  "explanation": "Каждый вызов counter создаёт собственную внешнюю область.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "journal-counters",
+    "speaker": "vera",
+    "mood": "neutral",
+    "text": "Оба журнала легче сверять, если их номера идут отдельно.",
+    "after": {
+      "mood": "happy",
+      "text": "Новая запись в одном не сдвинула второй."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "На новой смене журналы начали с одинакового номера."
+    }
+  }
+}

@@ -86,6 +86,56 @@ Console.WriteLine(b ?? 7);
 > `int?` отличает «ноль» от «неизвестно». Для больших чисел есть `long`.
 ```
 
+```compare csharp
+int? reading = null;
+int value = reading ?? 10;
+=== python
+reading = None
+value = 10 if reading is None else reading
+> В C# оператор `??` берёт запасное значение только при `null`. Ноль считается обычным показанием.
+=== javascript
+const withFallback = reading => reading ?? 10;
+const value = withFallback(null);
+> В C# оператор `??` берёт запасное значение только при `null`. Ноль считается обычным показанием.
+=== typescript
+const withFallback = (reading: number | null) => reading ?? 10;
+const value = withFallback(null);
+> В TypeScript тип объединяет число и `null`. C# записывает nullable-число как `int?`.
+=== java
+Integer reading = null;
+int value = java.util.Objects.requireNonNullElse(reading, 10);
+> В C# оператор `??` берёт запасное значение только при `null`. Ноль считается обычным показанием.
+=== cpp
+std::optional<int> reading;
+int value = reading.value_or(10);
+> В C# оператор `??` берёт запасное значение только при `null`. Ноль считается обычным показанием.
+=== c
+const int *reading = NULL;
+int value = reading ? *reading : 10;
+> В C отсутствие здесь обозначает нулевой указатель. В C# `int?` может хранить число или `null`.
+=== php
+$reading = null;
+$value = $reading ?? 10;
+> В C# оператор `??` берёт запасное значение только при `null`. Ноль считается обычным показанием.
+=== go
+var reading *int
+value := 10
+if reading != nil { value = *reading }
+> В C# оператор `??` берёт запасное значение только при `null`. Ноль считается обычным показанием.
+=== kotlin
+val reading: Int? = null
+val value = reading ?: 10
+> В C# оператор `??` берёт запасное значение только при `null`. Ноль считается обычным показанием.
+=== swift
+let reading: Int? = nil
+let value = reading ?? 10
+> В C# оператор `??` берёт запасное значение только при `null`. Ноль считается обычным показанием.
+=== rust
+let reading: Option<i32> = None;
+let value = reading.unwrap_or(10);
+> В C# оператор `??` берёт запасное значение только при `null`. Ноль считается обычным показанием.
+```
+
 ## Что запомнить
 
 - `int?` хранит число или `null`.

@@ -20,6 +20,10 @@ import {readSoundEnabled, saveSoundEnabled} from '../../appearance/sound';
 import {useTheme} from '../../appearance/use-theme';
 import {ByteSettings} from './ByteSettings';
 import {NeonSettings} from './NeonSettings';
+import {LanguagePicker} from '../journey/LanguagePicker';
+import {useStartAnswers} from '../journey/useStartAnswers';
+import {StartRepository, type StartAnswers} from '../../infrastructure/progress/start-repository';
+import {getProgressStorageErrorMessage} from '../../infrastructure/progress/storage-error';
 import {readWholeLesson, saveWholeLesson} from '../lessons/lesson-view';
 import {readStoryEnabled, saveStoryEnabled} from '../story/story-mode';
 import './settings-page.css';
@@ -27,6 +31,10 @@ import './settings-page.css';
 export function SettingsPage() {
     const database = useProgressDatabase();
     const cloud = useCloudAccount();
+    const startAnswers = useStartAnswers();
+    // Shown at once: a radio button must not jump back while the answer is being saved.
+    const [languagePick, setLanguagePick] = useState<StartAnswers>();
+    const [languageError, setLanguageError] = useState<string | null>(null);
     const [look, setLook] = useLook();
     const [theme, setTheme] = useTheme();
     const [motionEnabled, setMotionEnabled] = useMotionSetting();
@@ -39,6 +47,8 @@ export function SettingsPage() {
 
     useEffect(() => {
         setStoryEnabled(readStoryEnabled());
+        // Lessons link to one setting; the page renders after the browser has looked for the anchor.
+        document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
     }, []);
 
     function selectFontSize(nextFontSize: EditorFontSize) {
@@ -59,6 +69,15 @@ export function SettingsPage() {
     function selectAnalyticsEnabled(enabled: boolean) {
         setAnalyticsEnabled(enabled);
         saveAnalyticsEnabled(enabled);
+    }
+
+    function selectLanguage(change: StartAnswers) {
+        setLanguagePick(change);
+        setLanguageError(null);
+        void new StartRepository(database).save(change).catch(error => {
+            setLanguagePick(undefined);
+            setLanguageError(getProgressStorageErrorMessage(error, messages.start.saveError));
+        });
     }
 
     function selectSoundEnabled(enabled: boolean) {
@@ -94,6 +113,13 @@ export function SettingsPage() {
                 description={messages.settings.description}
                 character="sam"
             />
+
+            <section className="card settings-section" aria-labelledby="settings-language-title">
+                <h2 id="settings-language-title">{messages.settings.language}</h2>
+                <LanguagePicker answers={languagePick ?? startAnswers ?? {}} onChange={selectLanguage} />
+                <p>{messages.settings.languageDescription}</p>
+                {languageError && <p role="alert">{languageError}</p>}
+            </section>
 
             <section className="card settings-section" aria-labelledby="settings-look-title">
                 <h2 id="settings-look-title">{messages.settings.look}</h2>
@@ -247,9 +273,7 @@ export function SettingsPage() {
                         </label>
                     </div>
                     <p>
-                        {analyticsConfig
-                            ? messages.settings.analyticsDescription
-                            : messages.settings.visitsDescription}{' '}
+                        {analyticsConfig ? messages.settings.analyticsDescription : messages.settings.visitsDescription}{' '}
                         <a href="/privacy">{messages.settings.analyticsLink}</a>
                     </p>
                 </section>

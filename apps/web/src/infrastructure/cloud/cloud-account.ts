@@ -1,4 +1,5 @@
 import type {ProgressDatabase} from '../progress/database';
+import {startKey} from '../progress/start-repository.ts';
 import {CloudError, type CloudErrorKind, type ProgressCloud} from './progress-cloud.ts';
 import {cloudTables} from './progress-snapshot.ts';
 import {belongsToAnotherAccount, forgetSyncState, syncProgress} from './progress-sync.ts';
@@ -133,6 +134,13 @@ export class CloudAccount {
             table.hook('updating', markDirty);
             table.hook('deleting', markDirty);
         }
+        const markAnswersCreated = (key: string) => {
+            if (key === startKey) this.markDirty();
+        };
+        const markAnswersUpdated = (_change: unknown, key: string) => markAnswersCreated(key);
+        const {settings} = this.database;
+        settings.hook('creating', markAnswersCreated);
+        settings.hook('updating', markAnswersUpdated);
         // Every finished exercise, lesson and module adds an achievement event.
         this.database.achievementEvents.hook('creating', markFinished);
         const saveNow = () => {
@@ -155,6 +163,8 @@ export class CloudAccount {
                 table.hook('updating').unsubscribe(markDirty);
                 table.hook('deleting').unsubscribe(markDirty);
             }
+            settings.hook('creating').unsubscribe(markAnswersCreated);
+            settings.hook('updating').unsubscribe(markAnswersUpdated);
             this.database.achievementEvents.hook('creating').unsubscribe(markFinished);
             if (typeof window !== 'undefined') {
                 window.removeEventListener('online', saveNow);

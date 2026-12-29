@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-077",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Баланс склада",
+  "purpose": "Читать и записывать поля с запятыми и кавычками.",
+  "statement": "Прочитай CSV с заголовком name,delta. Преобразуй delta в целое число и выведи сумму.",
+  "starterCode": "data = \"name,delta\\n\\\"чай, мята\\\",4\\nкофе,-1\\n\"\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "data = \"name,delta\\n\\\"чай, мята\\\",4\\nкофе,-1\\n\"",
+          "to": "data = \"name,delta\\n\""
+        }
+      ],
+      "expectedStdout": "0\n"
+    }
+  ],
+  "hints": [
+    "Используй csv.reader или DictReader, чтобы прочитать два поля вместо трёх.",
+    "Проверь результат на обоих наборах данных."
+  ],
+  "solution": "data = \"name,delta\\n\\\"чай, мята\\\",4\\nкофе,-1\\n\"\nimport csv\nfrom io import StringIO\nprint(sum(int(row[\"delta\"]) for row in csv.DictReader(StringIO(data))))\n",
+  "explanation": "Парсер должен учитывать кавычки и границы поля.",
+  "difficulty": "easy"
+}

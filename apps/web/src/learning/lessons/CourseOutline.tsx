@@ -15,7 +15,7 @@ interface Outline {
 }
 
 /** Numbered topics of the course beside the lesson, as in a reference book. */
-export function CourseOutline({courseId, lessonId}: {courseId: string; lessonId: string}) {
+export function CourseOutline({courseId, lessonId}: { courseId: string; lessonId: string }) {
     const database = useProgressDatabase();
     const progressRevision = useProgressRevision();
     const [outline, setOutline] = useState<Outline>();
@@ -55,8 +55,10 @@ export function CourseOutline({courseId, lessonId}: {courseId: string; lessonId:
             <a className="course-outline-title" href={'/learn/' + course.id}>
                 {course.title}
             </a>
-            <p>{messages.course.exerciseCount(completedCount, totalCount)}</p>
-            <progress aria-label={messages.course.progressLabel} max={totalCount || 1} value={completedCount} />
+            {totalCount > 0 && <>
+                <p>{messages.course.exerciseCount(completedCount, totalCount)}</p>
+                <progress aria-label={messages.course.progressLabel} max={totalCount} value={completedCount}/>
+            </>}
             <ol>
                 {course.modules.map((module, index) => (
                     <li key={module.id}>

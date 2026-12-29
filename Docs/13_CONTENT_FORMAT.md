@@ -8,7 +8,7 @@
 | Курс | [course.json](../content/courses/csharp/basic/course.json) |
 | Урок | [lesson.json](../content/courses/csharp/basic/cs-lesson-001/lesson.json) и [lesson.md](../content/courses/csharp/basic/cs-lesson-001/lesson.md) |
 | Статья | Article v1: [article.schema.json](../content/schemas/article.schema.json); Markdown body задаётся относительным путём в manifest |
-| Задание | [Схема задания](../content/schemas/exercise.schema.json). В v1 используется `ConsoleOutput` с полем `expectedStdout`. Необязательное `replace` подставляет другие данные: [ADR-007](ADR-007-exercise-inputs.md). `purpose` — одна строка до 120 символов о том, зачем это уметь; подсказок в ней нет. Обязательна для уроков `review` и `published`, `revision` не меняет: задача и проверка прежние. |
+| Задание | [Схема задания](../content/schemas/exercise.schema.json). В v1 используется `ConsoleOutput` с полем `expectedStdout`. Необязательное `replace` подставляет другие данные: [ADR-007](ADR-007-exercise-inputs.md). `Terminal` — задание в учебном терминале с проверкой состояния: [ADR-021](ADR-021-terminal-simulator.md). `purpose` — одна строка до 120 символов о том, зачем это уметь; подсказок в ней нет. Обязательна для уроков `review` и `published`, `revision` не меняет: задача и проверка прежние. |
 | Мои блоки | [snippets.json](../content/courses/csharp/basic/snippets.json), схема [snippets.schema.json](../content/schemas/snippets.schema.json); правила — [ниже](#мои-блоки) |
 | Проект | Project v1: [project.schema.json](../content/schemas/project.schema.json); пример проекта пока не опубликован |
 
@@ -78,14 +78,37 @@ Preview-сборка публикует отдельные компактные 
 | ```` ```bug ```` | Вопрос, строка `---`, код не короче двух строк, `<-` в конце строки с ошибкой, объяснение после `>` |
 | ```` ```pairs ```` | Вопрос, 3–5 строк `понятие = пример` без повторов, объяснение после `>` |
 | ```` ```talk ```` | `speaker: имя` (`mira`, `ren`, `iona`, `sam`, `kai`, `aravind`), реплика, не меньше двух вариантов `- ответ => реакция` |
+| ```` ```compare csharp ```` | Сравнение со знакомым языком: [ниже](#сравнение-со-знакомым-языком) |
 
 У `quiz`, `predict` и `fill` после имени стоит постоянный ID: ```` ```quiz cs-q-001 ````. По нему вопрос возвращается в повторении через 1, 3 и 7 дней. Новому вопросу дают следующий свободный номер во всём курсе. ID не меняют при правке текста и не используют снова после удаления вопроса.
 
 `content:validate` отклоняет служебные разделы («Цель», «Перед началом», «Практика…», «Ограничения проверки»), относительные ссылки и
 неверные вопросы и лёгкие шаги. Уроки `review` и `published` обязаны иметь сюжет, живой пример и вопрос. `content:verify-lessons` запускает примеры в .NET.
 
-Production публикует уроки `review` и `published`. Черновики видны в `npm run dev` или в сборке с `RDLEARN_INCLUDE_DRAFTS=1`. Блоки `quiz`, `predict`, `order`, `fill`, `bug`, `pairs` и `talk`
+Production публикует уроки `review` и `published`. Черновики видны в `npm run dev` или в сборке с `RDLEARN_INCLUDE_DRAFTS=1`. Блоки `quiz`, `predict`, `order`, `fill`, `bug`, `pairs`, `talk` и `compare`
 не попадают в поисковый индекс и статический HTML.
+
+## Сравнение со знакомым языком
+
+Блок видит только тот, кто выбрал знакомый язык на `/start` или в настройках: [ADR-020](ADR-020-familiar-language.md).
+
+````markdown
+```compare csharp
+int charge = 75;
+=== python
+charge = 75
+> В C# перед новой переменной стоит тип.
+=== cpp c
+int charge = 75;
+> Запись одинаковая.
+```
+````
+
+- После `compare` — язык урока, затем код на нём. Часть `=== язык` содержит тот же код на другом языке и отличие после `>`. Общую часть пишут через пробел: `=== javascript typescript`.
+- Нужны все языки из [languages.ts](../apps/web/src/learning/languages.ts), кроме языка урока: `content:validate` называет пропущенные.
+- Код короткий, до пяти строк, на уже показанной в уроке теме. Отличие — одно-два предложения о том, что удивит человека с этим языком. Без оценок «лучше» и «хуже».
+- Обычный текст урока на блок не ссылается: большинство новичков его не видит. Ответ вопроса или задания в сравнении не показывай.
+- Один-два блока на урок. Если в других языках такой темы нет, блок не нужен.
 
 ## Программа для героя
 

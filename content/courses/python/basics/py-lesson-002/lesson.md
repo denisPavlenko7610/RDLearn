@@ -23,6 +23,67 @@ int
 
 Тип объявлять не нужно: он есть у самого значения. `str` — текст, `int` — целое, `float` — дробное, `bool` — `True` или `False`.
 
+```compare python
+name = "A7"
+health = 90
+print(name, health)
+=== javascript
+const name = "A7";
+let health = 90;
+console.log(name, health);
+> `const` и `let` не нужны: переменная появляется при первом присваивании.
+=== typescript
+const name: string = "A7";
+let health: number = 90;
+console.log(name, health);
+> Подсказку типа можно написать и здесь: `health: int = 90`. Но сам Python её при запуске не проверяет.
+=== java
+String name = "A7";
+int health = 90;
+System.out.println(name + " " + health);
+> Тип есть у значения, а не у имени: в `health` позже можно положить и текст. Пробел между значениями `print` ставит сам.
+=== csharp
+string name = "A7";
+int health = 90;
+Console.WriteLine($"{name} {health}");
+> Тип есть у значения, а не у имени: в `health` позже можно положить и текст. Пробел между значениями `print` ставит сам.
+=== cpp
+std::string name = "A7";
+int health = 90;
+std::cout << name << " " << health << "\n";
+> Тип есть у значения, а не у имени: в `health` позже можно положить и текст. Пробел и новую строку `print` добавляет сам.
+=== c
+const char *name = "A7";
+int health = 90;
+printf("%s %d\n", name, health);
+> Тип есть у значения, а не у имени, поэтому и формат для `print` не нужен. Пробел и новую строку он добавляет сам.
+=== php
+$name = "A7";
+$health = 90;
+echo "$name $health\n";
+> Переменные тоже без типа, но и без знака `$`. Пробел и новую строку `print` добавляет сам.
+=== go
+name := "A7"
+health := 90
+fmt.Println(name, health)
+> Создание и изменение переменной пишутся одинаково, через `=`. Тип не закреплён: в `health` позже можно положить и текст.
+=== kotlin
+val name = "A7"
+var health = 90
+println("$name $health")
+> `val` и `var` не нужны. Тип не закреплён: в `health` позже можно положить и текст.
+=== swift
+let name = "A7"
+var health = 90
+print(name, health)
+> `let` и `var` не нужны. Тип не закреплён: в `health` позже можно положить и текст.
+=== rust
+let name = "A7";
+let health = 90;
+println!("{name} {health}");
+> `let` и `mut` не нужны: любую переменную можно менять. Тип не закреплён: в `health` позже можно положить и текст.
+```
+
 ## Текст и число
 
 ```python run

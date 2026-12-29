@@ -5,7 +5,8 @@ const {crew} = messages.companions;
 
 export type CompanionName = keyof typeof crew;
 export type CompanionMood = 'neutral' | 'happy' | 'laugh' | 'thinking' | 'surprised' | 'worried' | 'proud' | 'shy';
-export type CompanionEvent = keyof (typeof crew)['mira']['reactions'];
+export type CompanionEvent =
+    'ran' | 'passed' | 'failed' | 'broken' | 'crashed' | 'stuck' | 'struggle' | 'fixed' | 'returned';
 
 export interface CompanionTalk {
     speaker: CompanionName;
@@ -43,19 +44,6 @@ const stepsPerLine = 5;
 export const companionNames = Object.keys(crew) as CompanionName[];
 const rotatingCompanions = companionNames.filter(name => !isCourseGuide(name));
 const earlyCompanions = rotatingCompanions.filter(name => name !== 'delta');
-
-
-const reactionMoods: Record<CompanionEvent, CompanionMood> = {
-    ran: 'happy',
-    passed: 'proud',
-    failed: 'thinking',
-    broken: 'surprised',
-    crashed: 'surprised',
-    stuck: 'shy',
-    struggle: 'worried',
-    fixed: 'proud',
-    returned: 'happy',
-};
 
 function getBrowserStorage(): TalkStorage | undefined {
     try {
@@ -174,15 +162,4 @@ export function continueTalk(talk: CompanionTalk, action: CompanionAction): Comp
     };
     if (talk.said >= linesPerSpeaker) return callNext(heard);
     return {...heard, said: talk.said + 1};
-}
-
-export function getCompanionLine({speaker, positions, reaction, reactionCounts}: CompanionTalk): CompanionLine {
-    if (reaction) {
-        const lines = crew[speaker].reactions[reaction];
-        // The stories already heard shift the start, so a new page does not open with the same reaction.
-        const index = (positions[speaker] ?? 0) + (reactionCounts[reaction] ?? 1) - 1;
-        return {mood: reactionMoods[reaction], text: lines[index % lines.length]};
-    }
-    const {chatter} = crew[speaker];
-    return chatter[(positions[speaker] ?? 0) % chatter.length];
 }

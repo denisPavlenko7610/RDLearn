@@ -38,6 +38,79 @@ True
 
 В коде дробное число пишут через точку, а `true` и `false` — маленькими буквами и без кавычек.
 
+```compare csharp
+string name = "A7";
+int energy = 80;
+double water = 2.5;
+bool online = true;
+=== python
+name = "A7"
+energy = 80
+water = 2.5
+online = True
+> `str` здесь называется `string`, `float` — `double`. Целое `int` ограничено примерно двумя миллиардами, а `true` пишется с маленькой буквы.
+=== javascript
+const name = "A7";
+const energy = 80;
+const water = 2.5;
+const online = true;
+> Одному `number` соответствуют два типа: `int` для целых и `double` для дробных. Тип нужно выбрать сразу.
+=== typescript
+const name: string = "A7";
+const energy: number = 80;
+const water: number = 2.5;
+const online: boolean = true;
+> Одному `number` соответствуют два типа: `int` для целых и `double` для дробных. `boolean` здесь `bool`.
+=== java
+String name = "A7";
+int energy = 80;
+double water = 2.5;
+boolean online = true;
+> Почти одно и то же: `string` пишут с маленькой буквы, а `boolean` короче — `bool`.
+=== cpp
+std::string name = "A7";
+int energy = 80;
+double water = 2.5;
+bool online = true;
+> Типы те же. `string` встроен в язык, заголовок для него подключать не нужно.
+=== c
+const char *name = "A7";
+int energy = 80;
+double water = 2.5;
+bool online = true;
+> Числа те же. А `string` — настоящий тип, не указатель на символы: он знает свою длину, и строки можно соединять через `+`.
+=== php
+$name = "A7";
+$energy = 80;
+$water = 2.5;
+$online = true;
+> Дробный тип называется `double`. Со строками осторожно: `"80" + 5` в C# даёт текст `805`, а не число 85.
+=== go
+var name string = "A7"
+var energy int = 80
+var water float64 = 2.5
+var online bool = true
+> `float64` здесь называется `double`. Размер `int` в C# всегда 32 бита и от компьютера не зависит.
+=== kotlin
+val name: String = "A7"
+val energy: Int = 80
+val water: Double = 2.5
+val online: Boolean = true
+> Типы те же, но с маленькой буквы и перед именем. `Boolean` здесь `bool`.
+=== swift
+let name: String = "A7"
+let energy: Int = 80
+let water: Double = 2.5
+let online: Bool = true
+> Типы те же, но с маленькой буквы и перед именем. `int` в C# всегда 32 бита.
+=== rust
+let name: &str = "A7";
+let energy: i32 = 80;
+let water: f64 = 2.5;
+let online: bool = true;
+> `i32` здесь называется `int`, `f64` — `double`. Для текста достаточно одного типа `string`.
+```
+
 ```pairs
 Соедини значение с его типом.
 "42" = string

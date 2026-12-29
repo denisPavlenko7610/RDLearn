@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-027",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Вероятности из логитов",
+  "purpose": "Получить вероятности из оценок и выбрать максимум.",
+  "statement": "Вычисли softmax и выведи список вероятностей с округлением до трёх знаков. scores непустой.",
+  "starterCode": "scores = [1000, 999]\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "[0.731, 0.269]\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "scores = [1000, 999]",
+          "to": "scores = [9]"
+        }
+      ],
+      "expectedStdout": "[1.0]\n"
+    }
+  ],
+  "hints": [
+    "Softmax не меняет порядок кандидатов.",
+    "Проверь результат на другом наборе данных."
+  ],
+  "solution": "scores = [1000, 999]\nfrom math import exp\ntop = max(scores)\nparts = [exp(x - top) for x in scores]\nprint([round(x / sum(parts), 3) for x in parts])\n",
+  "explanation": "Softmax не меняет порядок кандидатов.",
+  "difficulty": "easy"
+}

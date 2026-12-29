@@ -57,6 +57,14 @@ test('rejects invalid pairs and talk steps in any status', () => {
   assert.match(findLessonProblems(talk.replace('ren', 'bob'), 'draft')[0], /talk/);
 });
 
+test('a comparison covers every language a learner may know', () => {
+  const others = 'python javascript typescript java cpp c php go kotlin swift rust';
+  const compare = `\`\`\`compare csharp\nint a = 1;\n=== ${others}\na = 1\n> Иначе.\n\`\`\`\n`;
+  assert.deepEqual(findLessonProblems(compare, 'draft'), []);
+  assert.match(findLessonProblems(compare.replace(' rust', ''), 'draft')[0], /without rust/);
+  assert.match(findLessonProblems(compare.replace('> Иначе.\n', ''), 'draft')[0], /compare/);
+});
+
 test('questions that come back for review need a permanent ID', () => {
   for (const broken of [' ', ' cs-ex-001', ' cs-q-1', ' cs-q-001 extra']) {
     assert.match(findLessonProblems(quiz.replace(' cs-q-001', broken), 'draft')[0], /permanent ID/);

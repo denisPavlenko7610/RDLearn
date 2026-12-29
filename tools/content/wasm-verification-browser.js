@@ -1,14 +1,21 @@
 const {exercises: cases, examples} = await (await fetch('/wasm-verification-cases.json')).json();
 const workerUrl = new URLSearchParams(location.search).get('worker');
 const status = document.querySelector('#status');
-const worker = new Worker(workerUrl, {type: 'module'});
+// A worker that compiled several hundred programs can hang on the next one, so it is replaced in time.
+const runsPerWorker = 200;
+let worker = new Worker(workerUrl, {type: 'module'});
+let runs = 0;
 const results = [];
 window.__rdlearnReport = {state: 'running', results};
 
 function runRequest(id, action, source, tests, variant, stdin = '') {
+    if (++runs % runsPerWorker === 0) {
+        worker.terminate();
+        worker = new Worker(workerUrl, {type: 'module'});
+    }
     return new Promise((resolve, reject) => {
         const requestId = `cf-wasm-${id}-${variant}`;
-        const timeout = setTimeout(() => reject(new Error(`WASM request timed out: ${id}`)), 90_000);
+        const timeout = setTimeout(() => reject(new Error(`WASM request timed out: ${id} ${variant}`)), 90_000);
         const onError = (event) => {
             clearTimeout(timeout);
             reject(new Error(`Runner worker failed: ${event.message || 'unknown worker error'}`));

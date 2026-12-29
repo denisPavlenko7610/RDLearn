@@ -1,0 +1,171 @@
+.language-picker {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.5rem), 1fr));
+    gap: var(--space-2);
+    min-width: 0;
+    margin: 0;
+    border: 0;
+    padding: 0;
+}
+
+.language-picker legend {
+    margin-bottom: var(--space-3);
+    font-weight: 600;
+}
+
+.language-picker .language-option {
+    --language-color: var(--color-accent-violet);
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-width: 0;
+    min-height: 3.75rem;
+    box-sizing: border-box;
+    overflow: hidden;
+    border: 1px solid var(--color-border-button);
+    border-radius: var(--radius-md);
+    padding: var(--space-2) var(--space-3) var(--space-2) 0;
+    background: var(--color-background-button);
+    cursor: pointer;
+}
+
+.language-picker .language-option-wide {
+    grid-column: 1 / -1;
+    border-left: 6px solid var(--language-color);
+    padding-left: var(--space-4);
+}
+
+/* The invisible radio covers its tile and takes the clicks. */
+.language-option input {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.language-option > span:last-child {
+    display: grid;
+    min-width: 0;
+}
+
+.language-option small,
+.language-option code {
+    overflow: hidden;
+    color: var(--color-text-secondary);
+    font-size: 0.75rem;
+    text-overflow: ellipsis;
+}
+
+.language-option code {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    white-space: nowrap;
+}
+
+/* A slanted livery plate with the short name. */
+.language-badge {
+    display: grid;
+    flex: none;
+    place-items: center;
+    align-self: stretch;
+    width: 3.5rem;
+    margin: calc(var(--space-2) * -1) 0;
+    padding-right: 0.5rem;
+    box-sizing: border-box;
+    clip-path: polygon(0 0, 100% 0, 78% 100%, 0 100%);
+    color: var(--language-ink, #fff);
+    background: var(--language-color);
+    font-size: 1.0625rem;
+    font-style: italic;
+    font-weight: 800;
+}
+
+.language-option:hover {
+    border-color: var(--color-border-button-hover);
+}
+
+.language-option:has(input:checked) {
+    border-color: var(--color-accent-violet);
+    background: var(--color-background-tag);
+    box-shadow: inset 0 0 0 1px var(--color-accent-violet);
+}
+
+.language-option:has(input:focus-visible) {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+}
+
+.language-picker .language-python {
+    --language-color: #2f6595;
+}
+
+.language-picker .language-javascript {
+    --language-color: #f0d72c;
+    --language-ink: #1a1a1a;
+}
+
+.language-picker .language-typescript {
+    --language-color: #2d6bb5;
+}
+
+.language-picker .language-java {
+    --language-color: #b0480f;
+}
+
+.language-picker .language-csharp {
+    --language-color: #7a2a8c;
+}
+
+.language-picker .language-cpp {
+    --language-color: #0a5490;
+}
+
+.language-picker .language-c {
+    --language-color: #4b5a6b;
+}
+
+.language-picker .language-php {
+    --language-color: #595f9c;
+}
+
+.language-picker .language-go {
+    --language-color: #007590;
+}
+
+.language-picker .language-kotlin {
+    --language-color: #7440d8;
+}
+
+.language-picker .language-swift {
+    --language-color: #c43a20;
+}
+
+.language-picker .language-rust {
+    --language-color: #8a3b1c;
+}
+
+@media (max-width: 480px) {
+    .language-picker {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .language-picker .language-option {
+        gap: var(--space-1);
+        padding-right: var(--space-1);
+        font-size: 0.875rem;
+    }
+
+    .language-badge {
+        width: 2.75rem;
+        font-size: 0.875rem;
+    }
+
+    .language-option code {
+        display: none;
+    }
+}

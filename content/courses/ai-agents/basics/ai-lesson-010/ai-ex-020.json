@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-020",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Внимание с маской",
+  "purpose": "Проследить путь токенов через блок и ограничить внимание прошлым.",
+  "statement": "Для position используй оценки и значения от начала до текущей позиции включительно. Выведи результат взвешивания с устойчивым softmax и округли до трёх знаков.",
+  "starterCode": "scores = [1000, 1000, 3000]\nvalues = [10, 30, 999]\nposition = 1\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "20.0\n"
+    },
+    {
+      "id": "data-1",
+      "replace": [
+        {
+          "from": "position = 1",
+          "to": "position = 0"
+        }
+      ],
+      "expectedStdout": "10.0\n"
+    },
+    {
+      "id": "data-2",
+      "replace": [
+        {
+          "from": "scores = [1000, 1000, 3000]",
+          "to": "scores = [999, 1000, 3000]"
+        }
+      ],
+      "expectedStdout": "24.621\n"
+    }
+  ],
+  "hints": [
+    "Сначала исключи будущие позиции, затем нормируй веса по оставшимся.",
+    "Проверь результат на одном из показанных наборов данных."
+  ],
+  "solution": "scores = [1000, 1000, 3000]\nvalues = [10, 30, 999]\nposition = 1\nfrom math import exp\nallowed = scores[:position + 1]\ntop = max(allowed)\nparts = [exp(score - top) for score in allowed]\nresult = sum(part * value for part, value in zip(parts, values)) / sum(parts)\nprint(round(result, 3))\n",
+  "explanation": "Сначала исключи будущие позиции, затем нормируй веса по оставшимся.",
+  "difficulty": "easy"
+}

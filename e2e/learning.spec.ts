@@ -845,11 +845,11 @@ test("introduction runs the first program by mouse and is not shown twice", asyn
 
     const next = page.getByRole("button", {name: "Дальше", exact: true});
     await next.click();
-    await page.getByLabel("Знаю другой язык").check();
+    await page.getByRole("radio", { name: "Python" }).check();
     await next.click();
     await page.getByLabel("20 минут").check();
     await page.getByRole("button", {name: "Назад"}).click();
-    await expect(page.getByLabel("Знаю другой язык")).toBeChecked();
+    await expect(page.getByRole("radio", { name: "Python" })).toBeChecked();
     await next.click();
     await expect(page.getByLabel("20 минут")).toBeChecked();
     await next.click();

@@ -101,6 +101,69 @@ foreach (var group in numbers.GroupBy(n => n % 2))
 > Первой появилась единица, её остаток 1, поэтому группа нечётных идёт первой: 1 + 3 + 5.
 ```
 
+```compare csharp
+string[] readings = { "A", "B", "A" };
+var counts = readings.GroupBy(x => x).ToDictionary(g => g.Key, g => g.Count());
+int count = counts["A"];
+=== python
+from collections import Counter
+counts = Counter(["A", "B", "A"])
+count = counts["A"]
+> В C# `GroupBy` собирает элементы с общим ключом, а `Count` считает их внутри каждой группы. Для «A» получается 2.
+=== javascript
+const counts = new Map();
+for (const value of ["A", "B", "A"]) {
+    counts.set(value, (counts.get(value) ?? 0) + 1);
+}
+const count = counts.get("A");
+> В C# `GroupBy` собирает элементы с общим ключом, а `Count` считает их внутри каждой группы. Для «A» получается 2.
+=== typescript
+const counts = new Map<string, number>();
+for (const value of ["A", "B", "A"]) {
+    counts.set(value, (counts.get(value) ?? 0) + 1);
+}
+const count = counts.get("A");
+> В C# `GroupBy` собирает элементы с общим ключом, а `Count` считает их внутри каждой группы. Для «A» получается 2.
+=== java
+var counts = new java.util.HashMap<String, Integer>();
+for (String value : java.util.List.of("A", "B", "A")) { counts.merge(value, 1, Integer::sum); }
+int count = counts.get("A");
+> В C# `GroupBy` собирает элементы с общим ключом, а `Count` считает их внутри каждой группы. Для «A» получается 2.
+=== cpp
+std::map<std::string, int> counts;
+for (std::string value : {"A", "B", "A"}) { ++counts[value]; }
+int count = counts.at("A");
+> В C# `GroupBy` собирает элементы с общим ключом, а `Count` считает их внутри каждой группы. Для «A» получается 2.
+=== c
+char readings[] = {'A', 'B', 'A'};
+int count = 0;
+for (int i = 0; i < 3; i++) { if (readings[i] == 'A') count++; }
+> Цикл C считает одну группу напрямую. LINQ здесь собирает сводку для всех ключей.
+=== php
+$counts = array_count_values(["A", "B", "A"]);
+$count = $counts["A"];
+> В C# `GroupBy` собирает элементы с общим ключом, а `Count` считает их внутри каждой группы. Для «A» получается 2.
+=== go
+counts := map[string]int{}
+for _, value := range []string{"A", "B", "A"} { counts[value]++ }
+count := counts["A"]
+> В C# `GroupBy` собирает элементы с общим ключом, а `Count` считает их внутри каждой группы. Для «A» получается 2.
+=== kotlin
+val counts = listOf("A", "B", "A").groupingBy { it }.eachCount()
+val count = counts.getValue("A")
+> В C# `GroupBy` собирает элементы с общим ключом, а `Count` считает их внутри каждой группы. Для «A» получается 2.
+=== swift
+let groups = Dictionary(grouping: ["A", "B", "A"], by: { $0 })
+let counts = groups.mapValues { $0.count }
+let count = counts["A"]
+> В C# `GroupBy` собирает элементы с общим ключом, а `Count` считает их внутри каждой группы. Для «A» получается 2.
+=== rust
+let mut counts = std::collections::HashMap::new();
+for value in ["A", "B", "A"] { *counts.entry(value).or_insert(0) += 1; }
+let count = counts["A"];
+> В C# `GroupBy` собирает элементы с общим ключом, а `Count` считает их внутри каждой группы. Для «A» получается 2.
+```
+
 ## Что запомнить
 
 - `OrderBy` и `ThenBy` задают порядок, `OrderByDescending` — обратный.

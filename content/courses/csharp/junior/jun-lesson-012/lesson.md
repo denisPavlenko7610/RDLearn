@@ -88,6 +88,59 @@ Console.WriteLine(numbers[0]);
 > `b` и `a` поменялись местами, поэтому порядок обратный: от большего к меньшему.
 ```
 
+```compare csharp
+var readings = new List<int> { 3, 1, 2 };
+readings.Sort();
+=== python
+readings = [3, 1, 2]
+readings.sort()
+> В C# `Sort()` меняет порядок существующего списка. Первый элемент после сортировки — 1.
+=== javascript
+const readings = [3, 1, 2];
+readings.sort((a, b) => a - b);
+> В JavaScript компаратор задаёт числовой порядок. C# `List<int>.Sort()` выбирает его по типу элементов.
+=== typescript
+const readings: number[] = [3, 1, 2];
+readings.sort((a, b) => a - b);
+> В TypeScript для числового порядка здесь нужен компаратор. C# умеет выбрать порядок целых чисел по умолчанию.
+=== java
+var readings = new java.util.ArrayList<>(java.util.List.of(3, 1, 2));
+readings.sort(null);
+> В C# `Sort()` меняет порядок существующего списка. Первый элемент после сортировки — 1.
+=== cpp
+std::vector<int> readings{3, 1, 2};
+std::sort(readings.begin(), readings.end());
+> В C# `Sort()` меняет порядок существующего списка. Первый элемент после сортировки — 1.
+=== c
+int compare(const void *left, const void *right) {
+    int a = *(const int *)left, b = *(const int *)right;
+    return (a > b) - (a < b);
+}
+int readings[] = {3, 1, 2};
+qsort(readings, 3, sizeof readings[0], compare);
+> C передаёт размер элемента и функцию сравнения. C# `List<int>` уже знает тип элементов.
+=== php
+$readings = [3, 1, 2];
+sort($readings, SORT_NUMERIC);
+> В C# `Sort()` меняет порядок существующего списка. Первый элемент после сортировки — 1.
+=== go
+readings := []int{3, 1, 2}
+sort.Ints(readings)
+> В C# `Sort()` меняет порядок существующего списка. Первый элемент после сортировки — 1.
+=== kotlin
+val readings = mutableListOf(3, 1, 2)
+readings.sort()
+> В C# `Sort()` меняет порядок существующего списка. Первый элемент после сортировки — 1.
+=== swift
+var readings = [3, 1, 2]
+readings.sort()
+> В C# `Sort()` меняет порядок существующего списка. Первый элемент после сортировки — 1.
+=== rust
+let mut readings = vec![3, 1, 2];
+readings.sort();
+> В C# `Sort()` меняет порядок существующего списка. Первый элемент после сортировки — 1.
+```
+
 ## Что запомнить
 
 - `Find`, `FindIndex`, `Exists` ищут по условию.

@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-062",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Независимые счётчики",
+  "purpose": "Отделять локальные имена и хранить состояние независимо.",
+  "statement": "Сделай фабрику счётчика make_counter(start). Вызов увеличивает собственное состояние на 1 и возвращает его. Создай два счётчика и выведи два вызова первого и один второго.",
+  "starterCode": "a, b = 3, 9\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "4 5 10\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "a, b = 3, 9",
+          "to": "a, b = 0, 0"
+        }
+      ],
+      "expectedStdout": "1 2 1\n"
+    }
+  ],
+  "hints": [
+    "Каждый вызов counter создаёт собственную внешнюю область.",
+    "Проверь решение на двух наборах данных из задания."
+  ],
+  "solution": "a, b = 3, 9\ndef make_counter(start):\n    def advance():\n        nonlocal start\n        start += 1\n        return start\n    return advance\n\nfirst = make_counter(a)\nsecond = make_counter(b)\nprint(first(), first(), second())\n",
+  "explanation": "Каждый вызов counter создаёт собственную внешнюю область.",
+  "difficulty": "easy"
+}

@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-059",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Потери, изменения и добавления",
+  "purpose": "Находить потерянные и добавленные факты в сокращённой сводке.",
+  "statement": "Выведи три отсортированных списка ключей: пропущенные, изменённые и добавленные.",
+  "starterCode": "source, summary = {\"a\": 2, \"b\": 3}, {\"a\": 8, \"c\": 5}\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "['b']\n['a']\n['c']\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "source, summary = {\"a\": 2, \"b\": 3}, {\"a\": 8, \"c\": 5}",
+          "to": "source, summary = {\"a\": 2}, {\"a\": 2}"
+        }
+      ],
+      "expectedStdout": "[]\n[]\n[]\n"
+    }
+  ],
+  "hints": [
+    "Одинаковые ключи не подтверждают значения. Сравни число под ключом limit.",
+    "Проверь результат на обоих наборах данных."
+  ],
+  "solution": "source, summary = {\"a\": 2, \"b\": 3}, {\"a\": 8, \"c\": 5}\nprint(sorted(set(source) - set(summary)))\nprint(sorted(key for key in source if key in summary and source[key] != summary[key]))\nprint(sorted(set(summary) - set(source)))\n",
+  "explanation": "Краткая версия может исказить число или добавить неподтверждённый вывод.",
+  "difficulty": "easy"
+}

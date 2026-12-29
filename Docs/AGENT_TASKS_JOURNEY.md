@@ -638,7 +638,7 @@ ADR. Если облачной копии нет, а локальный прог
 
 ## J8. Живая компания
 
-Тексты лежат в `apps/web/src/locales/ru-companions.ts`, выбор реплики — в
+Тексты лежат в `apps/web/src/locales/ru-companion-lines.ts`, выбор реплики — в
 `apps/web/src/learning/story/companion-talk.ts`, показ — в `apps/web/src/components/companions/Companion.tsx`.
 Правила — [разговоры рядом с учеником](07_STORY.md#разговоры-рядом-с-учеником), их проверяет `companion-talk.test.mjs`.
 
@@ -878,7 +878,7 @@ ADR. Если облачной копии нет, а локальный прог
 
 ### CF-2408 · S · Источники фактов
 
-`Sonnet / Sol`. **Сделать.** Создать `Docs/COMPANION_FACTS.md`. Для каждого факта из `ru-companions.ts` найти надёжный
+`Sonnet / Sol`. **Сделать.** Создать `Docs/COMPANION_FACTS.md`. Для каждого факта из `ru-companion-lines.ts` найти надёжный
 источник. Что не подтвердилось — исправить или убрать.
 
 **Готово, когда** у каждого факта есть открытая ссылка; спорные отмечены словом «по легенде» в самой реплике.

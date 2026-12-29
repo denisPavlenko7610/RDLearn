@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-030",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Выборка из top-k",
+  "purpose": "Изменять разброс вероятностей и воспроизводить выбор.",
+  "statement": "Оставь k кандидатов с наибольшими логитами. Сохрани входной порядок при равенстве. Сделай одну выборку с Random(seed).choices и весами exp от разности оценки и максимума. Выведи выбранный токен.",
+  "starterCode": "candidates = [(\"b\", 1), (\"a\", 2), (\"c\", 0)]\nseed, k = 7, 2\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "a\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "candidates = [(\"b\", 1), (\"a\", 2), (\"c\", 0)]",
+          "to": "candidates = [(\"b\", 1)]"
+        }
+      ],
+      "expectedStdout": "b\n"
+    }
+  ],
+  "hints": [
+    "После фильтрации выбирать можно только из одного токена.",
+    "Проверь результат на другом наборе данных."
+  ],
+  "solution": "candidates = [(\"b\", 1), (\"a\", 2), (\"c\", 0)]\nseed, k = 7, 2\nfrom random import Random\nfrom math import exp\ntop = sorted(candidates, key=lambda item: -item[1])[:k]\nweights = [exp(score - top[0][1]) for token, score in top]\nprint(Random(seed).choices([token for token, score in top], weights=weights, k=1)[0])\n",
+  "explanation": "После фильтрации выбирать можно только из одного токена.",
+  "difficulty": "easy"
+}

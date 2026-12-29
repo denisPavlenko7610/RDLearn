@@ -134,6 +134,86 @@ finally
 > После ошибки `B` пропускается, срабатывает `catch`, а `finally` выполняется в любом случае.
 ```
 
+```compare csharp
+string result;
+try { throw new InvalidReadingException(); }
+catch (InvalidReadingException) { result = "invalid"; }
+class InvalidReadingException : Exception { }
+=== python
+class InvalidReadingError(Exception): pass
+try:
+    raise InvalidReadingError()
+except InvalidReadingError:
+    result = "invalid"
+> В C# собственный тип наследуется от `Exception`. Обработчик выбирается по типу ошибки.
+=== javascript
+class InvalidReadingError extends Error {}
+let result;
+try { throw new InvalidReadingError(); }
+catch (error) {
+    if (!(error instanceof InvalidReadingError)) throw error;
+    result = "invalid";
+}
+> В C# собственный тип наследуется от `Exception`. Обработчик выбирается по типу ошибки.
+=== typescript
+class InvalidReadingError extends Error {}
+let result: string;
+try { throw new InvalidReadingError(); }
+catch (error) {
+    if (!(error instanceof InvalidReadingError)) throw error;
+    result = "invalid";
+}
+> В C# собственный тип наследуется от `Exception`. Обработчик выбирается по типу ошибки.
+=== java
+class InvalidReadingException extends RuntimeException {}
+String result;
+try { throw new InvalidReadingException(); }
+catch (InvalidReadingException error) { result = "invalid"; }
+> В C# собственный тип наследуется от `Exception`. Обработчик выбирается по типу ошибки.
+=== cpp
+struct InvalidReading : std::exception {};
+const char *result;
+try { throw InvalidReading{}; }
+catch (const InvalidReading&) { result = "invalid"; }
+> В C# собственный тип наследуется от `Exception`. Обработчик выбирается по типу ошибки.
+=== c
+enum ReadStatus { READ_OK, READ_INVALID };
+enum ReadStatus status = READ_INVALID;
+const char *result = status == READ_INVALID ? "invalid" : "ok";
+> В C ошибка может передаваться кодом возврата. В C# тип исключения определяет подходящий обработчик.
+=== php
+class InvalidReadingException extends Exception {}
+try { throw new InvalidReadingException(); }
+catch (InvalidReadingException) { $result = "invalid"; }
+> В C# собственный тип наследуется от `Exception`. Обработчик выбирается по типу ошибки.
+=== go
+type InvalidReading struct{}
+func (InvalidReading) Error() string { return "invalid" }
+var err error = InvalidReading{}
+_, invalid := err.(InvalidReading)
+> Go здесь передаёт ошибку значением интерфейса `error`. C# передаёт управление в подходящий `catch`.
+=== kotlin
+class InvalidReadingException : RuntimeException()
+val result = try { throw InvalidReadingException() }
+catch (error: InvalidReadingException) { "invalid" }
+> В C# собственный тип наследуется от `Exception`. Обработчик выбирается по типу ошибки.
+=== swift
+enum ReadingError: Error { case invalid }
+func read() throws -> Int { throw ReadingError.invalid }
+var result = "ok"
+do { _ = try read() }
+catch ReadingError.invalid { result = "invalid" }
+> В C# собственный тип наследуется от `Exception`. Обработчик выбирается по типу ошибки.
+=== rust
+enum ReadingError { Invalid }
+let reading: Result<i32, ReadingError> = Err(ReadingError::Invalid);
+let result = match reading {
+    Err(ReadingError::Invalid) => "invalid",
+    Ok(_) => "ok",
+};
+> В Rust ожидаемая ошибка хранится в `Result`. C# в данном примере использует отдельный тип исключения.
+```
+
 ## Что запомнить
 
 - `throw` сообщает о нарушении, вызывающий код решает, что делать.

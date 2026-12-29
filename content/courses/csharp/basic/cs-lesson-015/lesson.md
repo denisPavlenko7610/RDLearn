@@ -95,6 +95,63 @@ class Door
 }
 ```
 
+```compare csharp
+class Sensor { public int Reading { get; private set; } = 12; }
+=== python
+class Sensor:
+    @property
+    def reading(self):
+        return 12
+> В C# свойство читается как `sensor.Reading`. С `private set` менять значение могут методы самого класса.
+=== javascript
+class Sensor { get reading() { return 12; } }
+> В C# свойство читается как `sensor.Reading`. С `private set` менять значение могут методы самого класса.
+=== typescript
+class Sensor { readonly reading = 12; }
+> В C# свойство читается как `sensor.Reading`. С `private set` менять значение могут методы самого класса.
+=== java
+class Sensor {
+    private int reading = 12;
+    public int getReading() { return reading; }
+}
+> В C# свойство читается как `sensor.Reading`. С `private set` менять значение могут методы самого класса.
+=== cpp
+class Sensor {
+    int reading = 12;
+public:
+    int getReading() const { return reading; }
+};
+> В C# свойство читается как `sensor.Reading`. С `private set` менять значение могут методы самого класса.
+=== c
+struct Sensor { int reading; };
+int get_reading(const struct Sensor *sensor) {
+    return sensor->reading;
+}
+> Чтобы скрыть поле от вызывающего кода на C, определение структуры обычно оставляют в файле реализации. В C# можно ограничить запись у самого свойства.
+=== php
+class Sensor { public private(set) int $reading = 12; }
+> PHP 8.4 допускает отдельную видимость записи. В C# она указывается внутри блока свойства.
+=== go
+type Sensor struct { reading int }
+func (s Sensor) Reading() int { return s.reading }
+> В C# свойство читается как `sensor.Reading`. С `private set` менять значение могут методы самого класса.
+=== kotlin
+class Sensor {
+    var reading = 12
+        private set
+}
+> В C# свойство читается как `sensor.Reading`. С `private set` менять значение могут методы самого класса.
+=== swift
+class Sensor { private(set) var reading = 12 }
+> В C# свойство читается как `sensor.Reading`. С `private set` менять значение могут методы самого класса.
+=== rust
+struct Sensor { reading: i32 }
+impl Sensor {
+    pub fn reading(&self) -> i32 { self.reading }
+}
+> В C# свойство читается как `sensor.Reading`. С `private set` менять значение могут методы самого класса.
+```
+
 ## Что запомнить
 
 - `get` читает свойство, `set` принимает новое значение в `value`.

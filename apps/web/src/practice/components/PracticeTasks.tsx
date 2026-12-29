@@ -14,8 +14,11 @@ const text = messages.practiceCatalog;
 const languageLabels: Record<ExerciseLanguage, string> = {
     csharp: 'C#',
     python: 'Python',
+    lua: 'Lua',
+    luau: 'Luau',
     javascript: 'JavaScript',
     typescript: 'TypeScript',
+    shell: messages.practice.terminal.name,
 };
 
 /** Every checked exercise without its lesson, folded under the free editor. */

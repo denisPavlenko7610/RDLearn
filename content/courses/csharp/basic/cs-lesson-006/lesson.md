@@ -31,6 +31,40 @@ ECO
 
 Если во втором случае делать ничего не нужно, `else` просто не пишут.
 
+```compare csharp
+if (energy >= 50) { Console.WriteLine("NORMAL"); } else { Console.WriteLine("LOW"); }
+=== python
+if energy >= 50:
+    print("NORMAL")
+else:
+    print("LOW")
+> В C# границы веток задают фигурные скобки. Отступы помогают читать код.
+=== javascript typescript
+if (energy >= 50) { console.log("NORMAL"); } else { console.log("LOW"); }
+> Форма та же. В C# условие должно иметь тип `bool`: число само по себе условием не станет.
+=== java
+if (energy >= 50) { System.out.println("NORMAL"); } else { System.out.println("LOW"); }
+> Ветвление записывается так же. Для вывода в консоль используется `Console.WriteLine`.
+=== cpp c
+if (energy >= 50) { puts("NORMAL"); } else { puts("LOW"); }
+> Форма та же. В C# условие должно иметь тип `bool`.
+=== php
+if ($energy >= 50) { echo "NORMAL"; } else { echo "LOW"; }
+> Условие и ветки выглядят знакомо. Перед именем переменной в C# нет знака `$`.
+=== go
+if energy >= 50 { fmt.Println("NORMAL") } else { fmt.Println("LOW") }
+> В C# условие `if` записывают в круглых скобках.
+=== kotlin
+if (energy >= 50) { println("NORMAL") } else { println("LOW") }
+> Форма та же. В C# строки с вызовами заканчиваются точкой с запятой.
+=== swift
+if energy >= 50 { print("NORMAL") } else { print("LOW") }
+> В C# условие `if` записывают в круглых скобках.
+=== rust
+if energy >= 50 { println!("NORMAL"); } else { println!("LOW"); }
+> В C# нужны круглые скобки вокруг условия, а `Console.WriteLine` вызывается как обычный метод.
+```
+
 ## Больше двух вариантов
 
 ```csharp run

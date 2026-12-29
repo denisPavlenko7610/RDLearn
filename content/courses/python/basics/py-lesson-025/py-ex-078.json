@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-078",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Экспорт накладной",
+  "purpose": "Читать и записывать поля с запятыми и кавычками.",
+  "statement": "Запиши name и count через csv.writer. Используй LF (один перевод строки) как окончание CSV-записи, затем выведи содержимое буфера без добавления второго перевода строки.",
+  "starterCode": "name, count = \"чай, мята\", 2\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "\"чай, мята\",2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "name, count = \"чай, мята\", 2",
+          "to": "name, count = 'Чай \"Мята\"', 0"
+        }
+      ],
+      "expectedStdout": "\"Чай \"\"Мята\"\"\",0\n"
+    }
+  ],
+  "hints": [
+    "Передай csv.writer поток StringIO и параметр lineterminator=\"\\n\".",
+    "writerow принимает список полей, включая строки с запятыми и кавычками."
+  ],
+  "solution": "name, count = \"чай, мята\", 2\nimport csv\nfrom io import StringIO\nstream = StringIO()\ncsv.writer(stream, lineterminator=\"\\n\").writerow([name, count])\nprint(stream.getvalue(), end=\"\")\n",
+  "explanation": "Парсер должен учитывать кавычки и границы поля.",
+  "difficulty": "easy"
+}

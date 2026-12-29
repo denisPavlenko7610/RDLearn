@@ -89,6 +89,60 @@ int[] charges = { 15, 80, 5, 60 };
 Console.WriteLine(charges.Where(charge => charge >= 50).Count());
 ```
 
+```compare csharp
+int[] readings = { 2, 5, 8 };
+int[] doubled = readings.Where(n => n >= 5).Select(n => n * 2).ToArray();
+=== python
+readings = [2, 5, 8]
+doubled = [n * 2 for n in readings if n >= 5]
+> В C# условие записывается в `Where`, преобразование в `Select`, а `ToArray` собирает результат.
+=== javascript
+const doubled = [2, 5, 8].filter(n => n >= 5).map(n => n * 2);
+> В C# аналогами `filter` и `map` здесь служат `Where` и `Select`. `ToArray` собирает результат.
+=== typescript
+const doubled = [2, 5, 8].filter(n => n >= 5).map(n => n * 2);
+> В C# тип `n` тоже выводится из исходных данных. `ToArray` запускает перечисление и собирает массив.
+=== java
+int[] doubled = java.util.stream.IntStream.of(2, 5, 8)
+    .filter(n -> n >= 5).map(n -> n * 2).toArray();
+> В C# стрелка записывается как `=>`, этапы называются `Where` и `Select`.
+=== cpp
+std::vector<int> readings{2, 5, 8};
+auto doubled = readings
+    | std::views::filter([](int n) { return n >= 5; })
+    | std::views::transform([](int n) { return n * 2; });
+> В C# этапы соединяются цепочкой методов, а `ToArray` собирает результат.
+=== c
+int readings[] = {2, 5, 8};
+int doubled[3];
+int count = 0;
+for (int i = 0; i < 3; i++) {
+    if (readings[i] >= 5) doubled[count++] = readings[i] * 2;
+}
+> В C позиции результата отслеживает счётчик. В C# отбор и преобразование можно записать цепочкой LINQ.
+=== php
+$doubled = array_map(fn($n) => $n * 2,
+    array_filter([2, 5, 8], fn($n) => $n >= 5));
+> В C# этапы читаются слева направо, а итоговый массив индексируется с нуля.
+=== go
+readings := []int{2, 5, 8}
+doubled := []int{}
+for _, n := range readings {
+    if n >= 5 { doubled = append(doubled, n * 2) }
+}
+> В C# `Where` задаёт условие, `Select` вычисляет новые значения, а `ToArray` собирает их.
+=== kotlin
+val doubled = listOf(2, 5, 8).filter { it >= 5 }.map { it * 2 }
+> В C# эти этапы называются `Where` и `Select`, а параметр лямбды указан явно.
+=== swift
+let doubled = [2, 5, 8].filter { $0 >= 5 }.map { $0 * 2 }
+> В C# вместо `$0` здесь используется явно объявленный параметр `n`.
+=== rust
+let doubled: Vec<i32> = [2, 5, 8].into_iter()
+    .filter(|&n| n >= 5).map(|n| n * 2).collect();
+> В C# `ToArray` играет роль операции сборки, а отбор и преобразование выполняют `Where` и `Select`.
+```
+
 ## Что запомнить
 
 - `Where` отбирает элементы по условию, а `Select` создаёт из каждого новое значение.
