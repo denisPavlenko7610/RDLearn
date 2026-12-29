@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-027",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Старый термометр",
+  "statement": "Переведи фаренгейты в цельсии в `Celsius`. 32 F должно дать 0.",
+  "starterCode": "string raw = \"212\";\nITemperature sensor = new Adapter(new OldSensor(raw));\nConsole.WriteLine((int)sensor.Celsius());\n\ninterface ITemperature\n{\n    double Celsius();\n}\n\nclass OldSensor(string value)\n{\n    public string ReadFahrenheit() => value;\n}\n\nclass Adapter(OldSensor old) : ITemperature\n{\n    public double Celsius() => int.Parse(old.ReadFahrenheit());\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "100\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string raw = \"212\";",
+          "to": "string raw = \"32\";"
+        }
+      ],
+      "expectedStdout": "0\n"
+    }
+  ],
+  "hints": [
+    "Какая формула перевода?",
+    "Вычесть 32, умножить на 5/9.",
+    "(f - 32) * 5.0 / 9"
+  ],
+  "solution": "string raw = \"212\";\nITemperature sensor = new Adapter(new OldSensor(raw));\nConsole.WriteLine((int)sensor.Celsius());\n\ninterface ITemperature\n{\n    double Celsius();\n}\n\nclass OldSensor(string value)\n{\n    public string ReadFahrenheit() => value;\n}\n\nclass Adapter(OldSensor old) : ITemperature\n{\n    public double Celsius() => (int.Parse(old.ReadFahrenheit()) - 32) * 5.0 / 9;\n}\n",
+  "explanation": "Клиент получает градусы Цельсия.",
+  "difficulty": "medium",
+  "purpose": "Обернуть старый API адаптером."
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-025",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Один экземпляр на всех",
+  "statement": "Сделай `Settings.Instance` через `Lazy<T>` так, чтобы конструктор вызывался один раз.",
+  "starterCode": "int calls = 3;\nfor (int i = 0; i < calls; i++)\n    Settings.Instance.Reads++;\nConsole.WriteLine($\"{Settings.Instance.Reads} {Settings.Created}\");\n\nclass Settings\n{\n    public static Settings Instance => new Settings();\n    public static int Created { get; private set; }\n\n    public int Reads;\n\n    private Settings() => Created++;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "3 1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int calls = 3;",
+          "to": "int calls = 5;"
+        }
+      ],
+      "expectedStdout": "5 1\n"
+    }
+  ],
+  "hints": [
+    "Где хранить единственный объект?",
+    "В статическом поле Lazy.",
+    "public static Settings Instance => lazy.Value;"
+  ],
+  "solution": "int calls = 3;\nfor (int i = 0; i < calls; i++)\n    Settings.Instance.Reads++;\nConsole.WriteLine($\"{Settings.Instance.Reads} {Settings.Created}\");\n\nclass Settings\n{\n    private static readonly Lazy<Settings> lazy = new(() => new Settings());\n    public static Settings Instance => lazy.Value;\n    public static int Created { get; private set; }\n\n    public int Reads;\n\n    private Settings() => Created++;\n}\n",
+  "explanation": "Конструктор выполнен один раз.",
+  "difficulty": "medium",
+  "purpose": "Заменить глобальный доступ внедрением зависимости."
+}

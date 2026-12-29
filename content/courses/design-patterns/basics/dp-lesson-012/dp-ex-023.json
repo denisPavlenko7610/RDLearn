@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-023",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Клон шаблона",
+  "statement": "Добавь метод `DeepCopy`, чтобы изменения копии не трогали оригинал.",
+  "starterCode": "using System.Collections.Generic;\n\nstring extra = \"подпись\";\nvar template = new Form(new List<string> { \"имя\" });\nvar copy = template.DeepCopy();\ncopy.Fields.Add(extra);\nConsole.WriteLine(string.Join(\",\", template.Fields));\nConsole.WriteLine(string.Join(\",\", copy.Fields));\n\nrecord Form(List<string> Fields)\n{\n    public Form DeepCopy() => new(Fields);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "имя\nимя,подпись\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string extra = \"подпись\";",
+          "to": "string extra = \"дата\";"
+        }
+      ],
+      "expectedStdout": "имя\nимя,дата\n"
+    }
+  ],
+  "hints": [
+    "Что должно быть своим у копии?",
+    "Список полей.",
+    "new List<string>(Fields)"
+  ],
+  "solution": "using System.Collections.Generic;\n\nstring extra = \"подпись\";\nvar template = new Form(new List<string> { \"имя\" });\nvar copy = template.DeepCopy();\ncopy.Fields.Add(extra);\nConsole.WriteLine(string.Join(\",\", template.Fields));\nConsole.WriteLine(string.Join(\",\", copy.Fields));\n\nrecord Form(List<string> Fields)\n{\n    public Form DeepCopy() => new(new List<string>(Fields));\n}\n",
+  "explanation": "Копия независима от шаблона.",
+  "difficulty": "medium",
+  "purpose": "Сделать глубокую копию объекта."
+}

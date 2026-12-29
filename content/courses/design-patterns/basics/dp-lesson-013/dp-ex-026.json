@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-026",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Внедрить вместо глобального",
+  "statement": "Передай журнал в сервис конструктором, чтобы каждый сценарий имел свой.",
+  "starterCode": "using System.Collections.Generic;\n\nstring first = \"A\";\nvar logA = new Journal();\nvar logB = new Journal();\nnew Service(logA).Run(first);\nnew Service(logB).Run(\"B\");\nConsole.WriteLine($\"{logA.Count} {logB.Count} {logA.Last}\");\n\nclass Journal\n{\n    private readonly List<string> lines = new();\n    public int Count => lines.Count;\n    public string Last => lines.Count > 0 ? lines[^1] : \"пусто\";\n    public void Add(string line) => lines.Add(line);\n}\n\nclass Service(Journal journal)\n{\n    private static readonly Journal shared = new();\n    public void Run(string name) => shared.Add($\"запуск {name}\");\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1 1 запуск A\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string first = \"A\";",
+          "to": "string first = \"Q\";"
+        }
+      ],
+      "expectedStdout": "1 1 запуск Q\n"
+    }
+  ],
+  "hints": [
+    "Откуда сервис берёт журнал?",
+    "Из конструктора.",
+    "class Service(Journal journal)."
+  ],
+  "solution": "using System.Collections.Generic;\n\nstring first = \"A\";\nvar logA = new Journal();\nvar logB = new Journal();\nnew Service(logA).Run(first);\nnew Service(logB).Run(\"B\");\nConsole.WriteLine($\"{logA.Count} {logB.Count} {logA.Last}\");\n\nclass Journal\n{\n    private readonly List<string> lines = new();\n    public int Count => lines.Count;\n    public string Last => lines.Count > 0 ? lines[^1] : \"пусто\";\n    public void Add(string line) => lines.Add(line);\n}\n\nclass Service(Journal journal)\n{\n    public void Run(string name) => journal.Add($\"запуск {name}\");\n}\n",
+  "explanation": "Сценарии не видят друг друга.",
+  "difficulty": "medium",
+  "purpose": "Заменить глобальный доступ внедрением зависимости."
+}

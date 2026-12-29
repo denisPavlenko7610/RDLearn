@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-022",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Обязательный адрес",
+  "statement": "`Build` должен отказывать, если адрес не задан.",
+  "starterCode": "string address = \"\";\ntry\n{\n    Console.WriteLine(new MailBuilder().To(address).Build());\n}\ncatch (InvalidOperationException error)\n{\n    Console.WriteLine(error.Message);\n}\n\nclass MailBuilder\n{\n    private string to = \"\";\n\n    public MailBuilder To(string value)\n    {\n        to = value;\n        return this;\n    }\n\n    public string Build() => $\"письмо для {to}\";\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "нужен адрес\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string address = \"\";",
+          "to": "string address = \"dock-4\";"
+        }
+      ],
+      "expectedStdout": "письмо для dock-4\n"
+    }
+  ],
+  "hints": [
+    "Что проверить в Build?",
+    "Пустую строку.",
+    "string.IsNullOrWhiteSpace(to)"
+  ],
+  "solution": "string address = \"\";\ntry\n{\n    Console.WriteLine(new MailBuilder().To(address).Build());\n}\ncatch (InvalidOperationException error)\n{\n    Console.WriteLine(error.Message);\n}\n\nclass MailBuilder\n{\n    private string to = \"\";\n\n    public MailBuilder To(string value)\n    {\n        to = value;\n        return this;\n    }\n\n    public string Build()\n    {\n        if (string.IsNullOrWhiteSpace(to))\n            throw new InvalidOperationException(\"нужен адрес\");\n        return $\"письмо для {to}\";\n    }\n}\n",
+  "explanation": "Письмо без адреса не создаётся.",
+  "difficulty": "medium",
+  "purpose": "Собрать объект строителем с проверкой."
+}

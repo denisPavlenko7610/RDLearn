@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-021",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Запрос с параметрами",
+  "statement": "Добавь в строитель метод `Timeout`, меняющий значение по умолчанию.",
+  "starterCode": "int seconds = 5;\nstring result = new QueryBuilder(\"status\").Timeout(seconds).Build();\nConsole.WriteLine(result);\n\nclass QueryBuilder(string path)\n{\n    private int timeout = 30;\n\n    public QueryBuilder Timeout(int value) => this;\n\n    public string Build() => $\"{path} за {timeout} с\";\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "status за 5 с\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int seconds = 5;",
+          "to": "int seconds = 12;"
+        }
+      ],
+      "expectedStdout": "status за 12 с\n"
+    }
+  ],
+  "hints": [
+    "Что должен вернуть метод шага?",
+    "Сам строитель.",
+    "timeout = value; return this;"
+  ],
+  "solution": "int seconds = 5;\nstring result = new QueryBuilder(\"status\").Timeout(seconds).Build();\nConsole.WriteLine(result);\n\nclass QueryBuilder(string path)\n{\n    private int timeout = 30;\n\n    public QueryBuilder Timeout(int value)\n    {\n        timeout = value;\n        return this;\n    }\n\n    public string Build() => $\"{path} за {timeout} с\";\n}\n",
+  "explanation": "Шаги складываются в цепочку.",
+  "difficulty": "easy",
+  "purpose": "Собрать объект строителем с проверкой."
+}

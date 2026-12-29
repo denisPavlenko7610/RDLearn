@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-028",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Единицы расстояния",
+  "statement": "Старая карта отдаёт мили. Дай приложению километры: 1 миля равна 1.6 км.",
+  "starterCode": "int miles = 10;\nIDistance map = new MapAdapter(new OldMap(miles));\nConsole.WriteLine($\"{map.Kilometers()} км\");\n\ninterface IDistance\n{\n    int Kilometers();\n}\n\nclass OldMap(int miles)\n{\n    public int Miles() => miles;\n}\n\nclass MapAdapter(OldMap old) : IDistance\n{\n    public int Kilometers() => old.Miles();\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "16 км\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int miles = 10;",
+          "to": "int miles = 25;"
+        }
+      ],
+      "expectedStdout": "40 км\n"
+    }
+  ],
+  "hints": [
+    "Где делать перевод?",
+    "Внутри адаптера.",
+    "old.Miles() * 16 / 10"
+  ],
+  "solution": "int miles = 10;\nIDistance map = new MapAdapter(new OldMap(miles));\nConsole.WriteLine($\"{map.Kilometers()} км\");\n\ninterface IDistance\n{\n    int Kilometers();\n}\n\nclass OldMap(int miles)\n{\n    public int Miles() => miles;\n}\n\nclass MapAdapter(OldMap old) : IDistance\n{\n    public int Kilometers() => old.Miles() * 16 / 10;\n}\n",
+  "explanation": "Приложение не знает про мили.",
+  "difficulty": "medium",
+  "purpose": "Обернуть старый API адаптером."
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-030",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Новый рендерер",
+  "statement": "Добавь вывод в SVG, не трогая фигуру.",
+  "starterCode": "string shape = \"круг\";\nvar figure = new Figure(shape, new Text());\nConsole.WriteLine(figure.Draw());\n\ninterface IRenderer\n{\n    string Render(string what);\n}\n\nclass Text : IRenderer\n{\n    public string Render(string what) => what;\n}\n\nclass Figure(string name, IRenderer renderer)\n{\n    public string Draw() => renderer.Render(name);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "<svg>круг</svg>\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string shape = \"круг\";",
+          "to": "string shape = \"ромб\";"
+        }
+      ],
+      "expectedStdout": "<svg>ромб</svg>\n"
+    }
+  ],
+  "hints": [
+    "Что меняется?",
+    "Только новый класс рендерера.",
+    "class Svg : IRenderer."
+  ],
+  "solution": "string shape = \"круг\";\nvar figure = new Figure(shape, new Svg());\nConsole.WriteLine(figure.Draw());\n\ninterface IRenderer\n{\n    string Render(string what);\n}\n\nclass Svg : IRenderer\n{\n    public string Render(string what) => $\"<svg>{what}</svg>\";\n}\n\nclass Figure(string name, IRenderer renderer)\n{\n    public string Draw() => renderer.Render(name);\n}\n",
+  "explanation": "Фигура не изменилась.",
+  "difficulty": "medium",
+  "purpose": "Развести две оси изменений мостом."
+}

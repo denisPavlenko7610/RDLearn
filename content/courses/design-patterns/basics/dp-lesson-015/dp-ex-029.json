@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-029",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Фигуры и вывод",
+  "statement": "Добавь в `Square` передачу имени в рендерер.",
+  "starterCode": "string side = \"4\";\nShape square = new Square(new Screen(), side);\nConsole.WriteLine(square.Draw());\n\ninterface IRenderer\n{\n    string Render(string what);\n}\n\nclass Screen : IRenderer\n{\n    public string Render(string what) => $\"экран: {what}\";\n}\n\nabstract class Shape(IRenderer renderer)\n{\n    protected abstract string Name { get; }\n    public string Draw() => renderer.Render(Name);\n}\n\nclass Square(IRenderer renderer, string side) : Shape(renderer)\n{\n    protected override string Name => \"фигура\";\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "экран: квадрат 4\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string side = \"4\";",
+          "to": "string side = \"9\";"
+        }
+      ],
+      "expectedStdout": "экран: квадрат 9\n"
+    }
+  ],
+  "hints": [
+    "Что знает фигура?",
+    "Своё имя и рендерер.",
+    "protected override string Name => $\"квадрат {side}\";"
+  ],
+  "solution": "string side = \"4\";\nShape square = new Square(new Screen(), side);\nConsole.WriteLine(square.Draw());\n\ninterface IRenderer\n{\n    string Render(string what);\n}\n\nclass Screen : IRenderer\n{\n    public string Render(string what) => $\"экран: {what}\";\n}\n\nabstract class Shape(IRenderer renderer)\n{\n    protected abstract string Name { get; }\n    public string Draw() => renderer.Render(Name);\n}\n\nclass Square(IRenderer renderer, string side) : Shape(renderer)\n{\n    protected override string Name => $\"квадрат {side}\";\n}\n",
+  "explanation": "Фигура не зависит от способа вывода.",
+  "difficulty": "medium",
+  "purpose": "Развести две оси изменений мостом."
+}

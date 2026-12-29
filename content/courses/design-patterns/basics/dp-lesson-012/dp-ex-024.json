@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-024",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Глубокая копия списка",
+  "statement": "Список содержит изменяемые объекты. Скопируй и их.",
+  "starterCode": "using System.Collections.Generic;\n\nint added = 5;\nvar original = new Box(new List<Item> { new Item { Count = 1 } });\nvar copy = original.DeepCopy();\ncopy.Items[0].Count += added;\nConsole.WriteLine($\"{original.Items[0].Count} {copy.Items[0].Count}\");\n\nclass Item\n{\n    public int Count;\n}\n\nclass Box(List<Item> items)\n{\n    public List<Item> Items { get; } = items;\n\n    public Box DeepCopy() => new Box(new List<Item>(Items));\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1 6\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int added = 5;",
+          "to": "int added = 9;"
+        }
+      ],
+      "expectedStdout": "1 10\n"
+    }
+  ],
+  "hints": [
+    "Достаточно ли скопировать сам список?",
+    "Нет, элементы общие.",
+    "Создай новый Item для каждого."
+  ],
+  "solution": "using System.Collections.Generic;\n\nint added = 5;\nvar original = new Box(new List<Item> { new Item { Count = 1 } });\nvar copy = original.DeepCopy();\ncopy.Items[0].Count += added;\nConsole.WriteLine($\"{original.Items[0].Count} {copy.Items[0].Count}\");\n\nclass Item\n{\n    public int Count;\n}\n\nclass Box(List<Item> items)\n{\n    public List<Item> Items { get; } = items;\n\n    public Box DeepCopy()\n    {\n        var copies = new List<Item>();\n        foreach (var item in Items)\n            copies.Add(new Item { Count = item.Count });\n        return new Box(copies);\n    }\n}\n",
+  "explanation": "Изменение элемента копии не трогает оригинал.",
+  "difficulty": "medium",
+  "purpose": "Сделать глубокую копию объекта."
+}
