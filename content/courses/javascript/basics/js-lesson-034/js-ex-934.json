@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-934",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Ответ с другого берега",
+  "purpose": "Лампа гаснет в любом случае, пришёл ответ или нет.",
+  "request": {
+    "programId": "bridge-signal",
+    "speaker": "kai",
+    "mood": "thinking",
+    "text": "Зажигаю лампу, пока жду ответа с того берега. Но если они молчат, лампа горит до утра. Топливо не бесконечное.",
+    "after": {
+      "mood": "happy",
+      "text": "Лампа гаснет вовремя. И соседи перестали спрашивать, что за праздник."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Второй сеанс. Ответили сразу, приятно удивлён."
+    }
+  },
+  "statement": "Допиши цепочку: при ответе выведи его, при отказе `Молчат`, а в конце в любом случае `Лампа погасла`.",
+  "starterCode": "const ask = online =>\n    online ? Promise.resolve(\"На связи\") : Promise.reject(new Error(\"тишина\"));\n\nconsole.log(\"Лампа зажжена\");\nawait ask(true)\n    .then(text => console.log(text, \"Лампа погасла\"))\n    .catch(() => {});\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Лампа зажжена\nНа связи\nЛампа погасла\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "ask(true)",
+          "to": "ask(false)"
+        }
+      ],
+      "expectedStdout": "Лампа зажжена\nМолчат\nЛампа погасла\n"
+    }
+  ],
+  "hints": [
+    "Какой метод сработает при любом исходе?",
+    "`then`, `catch`, `finally` по порядку.",
+    ".finally(() => console.log(\"Лампа погасла\"))"
+  ],
+  "solution": "const ask = online =>\n    online ? Promise.resolve(\"На связи\") : Promise.reject(new Error(\"тишина\"));\n\nconsole.log(\"Лампа зажжена\");\nawait ask(true)\n    .then(text => console.log(text))\n    .catch(() => console.log(\"Молчат\"))\n    .finally(() => console.log(\"Лампа погасла\"));\n",
+  "explanation": "Уборка записана один раз и не зависит от удачи.",
+  "difficulty": "medium"
+}

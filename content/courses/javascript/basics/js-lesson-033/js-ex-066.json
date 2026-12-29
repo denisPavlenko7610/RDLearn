@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-066",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Только последнее слово",
+  "purpose": "Отмена прошлого таймера оставляет один запрос вместо многих.",
+  "statement": "Допиши `createSearch(delay)`: возвращённая функция запоминает слово и печатает `Ищу: слово` через `delay`, но каждый новый вызов отменяет предыдущий.",
+  "starterCode": "function createSearch(delay) {\n    let id;\n    return word => {\n        id = setTimeout(() => console.log(`Ищу: ${word}`), delay);\n    };\n}\n\nconst search = createSearch(10);\nfor (const word of [\"к\", \"ка\", \"какао\"]) search(word);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Ищу: какао\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"к\", \"ка\", \"какао\"]",
+          "to": "[\"суп\"]"
+        }
+      ],
+      "expectedStdout": "Ищу: суп\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[\"к\", \"ка\", \"какао\"]",
+          "to": "[\"ч\", \"чай\"]"
+        }
+      ],
+      "expectedStdout": "Ищу: чай\n"
+    }
+  ],
+  "hints": [
+    "Сколько строк печатает программа сейчас?",
+    "Номер таймера храни рядом с возвращаемой функцией.",
+    "clearTimeout(id); id = setTimeout(…, delay);"
+  ],
+  "solution": "function createSearch(delay) {\n    let id;\n    return word => {\n        clearTimeout(id);\n        id = setTimeout(() => console.log(`Ищу: ${word}`), delay);\n    };\n}\n\nconst search = createSearch(10);\nfor (const word of [\"к\", \"ка\", \"какао\"]) search(word);\n",
+  "explanation": "`clearTimeout(undefined)` ничего не делает, поэтому первый вызов особого случая не требует.",
+  "difficulty": "medium"
+}

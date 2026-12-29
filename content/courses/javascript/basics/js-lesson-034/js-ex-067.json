@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-067",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Чайник обещал",
+  "purpose": "Таймер превращают в обещание, чтобы его можно было ждать.",
+  "statement": "Допиши `boil(minutes)`: обещание выполняется через `minutes` миллисекунд со значением `Чай через N мин`. Если `minutes` меньше 1, отклони с ошибкой `Чайник пуст`.",
+  "starterCode": "function boil(minutes) {\n    return new Promise((resolve, reject) => {\n        resolve(\"Чай\");\n    });\n}\n\nawait boil(3)\n    .then(text => console.log(text))\n    .catch(error => console.log(error.message));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Чай через 3 мин\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "boil(3)",
+          "to": "boil(0)"
+        }
+      ],
+      "expectedStdout": "Чайник пуст\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "boil(3)",
+          "to": "boil(8)"
+        }
+      ],
+      "expectedStdout": "Чай через 8 мин\n"
+    }
+  ],
+  "hints": [
+    "Когда вызывать `reject`: сразу или по таймеру?",
+    "Проверь число в начале, а `resolve` вызови внутри `setTimeout`.",
+    "setTimeout(() => resolve(`Чай через ${minutes} мин`), minutes);"
+  ],
+  "solution": "function boil(minutes) {\n    return new Promise((resolve, reject) => {\n        if (minutes < 1) reject(new Error(\"Чайник пуст\"));\n        setTimeout(() => resolve(`Чай через ${minutes} мин`), minutes);\n    });\n}\n\nawait boil(3)\n    .then(text => console.log(text))\n    .catch(error => console.log(error.message));\n",
+  "explanation": "`reject` передаёт объект ошибки, поэтому у неё есть `message`.",
+  "difficulty": "easy"
+}

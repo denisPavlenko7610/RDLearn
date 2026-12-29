@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-065",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Обратный отсчёт по таймеру",
+  "purpose": "Повтор останавливают изнутри, когда работа сделана.",
+  "statement": "Выводи числа от `left` до 1 каждые 5 миллисекунд, а потом `Пуск`. Останови интервал.",
+  "starterCode": "let left = 3;\n\nconst id = setInterval(() => {\n    console.log(left);\n    left--;\n    clearInterval(id);\n}, 5);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "3\n2\n1\nПуск\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "left = 3",
+          "to": "left = 1"
+        }
+      ],
+      "expectedStdout": "1\nПуск\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "left = 3",
+          "to": "left = 5"
+        }
+      ],
+      "expectedStdout": "5\n4\n3\n2\n1\nПуск\n"
+    }
+  ],
+  "hints": [
+    "Что случится, если его не остановить?",
+    "Когда `left` дойдёт до нуля, вызови `clearInterval(id)` и выведи слово.",
+    "if (left === 0) { clearInterval(id); console.log(\"Пуск\"); }"
+  ],
+  "solution": "let left = 3;\n\nconst id = setInterval(() => {\n    console.log(left);\n    left--;\n    if (left === 0) {\n        clearInterval(id);\n        console.log(\"Пуск\");\n    }\n}, 5);\n",
+  "explanation": "Без остановки программа тикала бы вечно.",
+  "difficulty": "easy"
+}

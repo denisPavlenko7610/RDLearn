@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-935",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Позвони ещё раз",
+  "purpose": "Повтор с паузой переживает короткий сбой связи.",
+  "request": {
+    "programId": "call-again",
+    "speaker": "lada",
+    "mood": "thinking",
+    "text": "Датчик на холмах отвечает не с первого раза. Я звоню, жду, звоню. Пусть это делает кто-то терпеливее меня.",
+    "after": {
+      "mood": "happy",
+      "text": "Ответил! Терпение победило, и даже не моё."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Звонок номер много. Датчик уже узнаёт нас по голосу."
+    }
+  },
+  "statement": "Напиши `callAgain(limit, action)`: пробуй до `limit` раз, между попытками жди 5 миллисекунд. Верни ответ первой удачной попытки. Если все неудачны, верни `Нет ответа`.",
+  "starterCode": "const wait = ms => new Promise(resolve => setTimeout(resolve, ms));\nconst works = 3;\n\nasync function sensor(attempt) {\n    if (attempt < works) throw new Error(\"помехи\");\n    return `Тепло на холмах, попытка ${attempt}`;\n}\n\nasync function callAgain(limit, action) {\n    try {\n        return await action(1);\n    } catch {\n        return \"Нет ответа\";\n    }\n}\n\nconsole.log(await callAgain(4, sensor));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Тепло на холмах, попытка 3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "works = 3",
+          "to": "works = 1"
+        }
+      ],
+      "expectedStdout": "Тепло на холмах, попытка 1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "works = 3",
+          "to": "works = 9"
+        }
+      ],
+      "expectedStdout": "Нет ответа\n"
+    }
+  ],
+  "hints": [
+    "Что делать в `catch`, если попытки ещё есть?",
+    "Подожди и дай циклу пойти на следующий круг.",
+    "for (let n = 1; n <= limit; n++) { try { return await action(n); } catch { await wait(5); } }"
+  ],
+  "solution": "const wait = ms => new Promise(resolve => setTimeout(resolve, ms));\nconst works = 3;\n\nasync function sensor(attempt) {\n    if (attempt < works) throw new Error(\"помехи\");\n    return `Тепло на холмах, попытка ${attempt}`;\n}\n\nasync function callAgain(limit, action) {\n    for (let attempt = 1; attempt <= limit; attempt++) {\n        try {\n            return await action(attempt);\n        } catch {\n            await wait(5);\n        }\n    }\n    return \"Нет ответа\";\n}\n\nconsole.log(await callAgain(4, sensor));\n",
+  "explanation": "`return` внутри `try` сразу заканчивает и цикл, и функцию.",
+  "difficulty": "medium"
+}

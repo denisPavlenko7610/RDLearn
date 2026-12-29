@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-074",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Отправить заказ",
+  "purpose": "Метод, вид данных и тело собирают запрос на создание.",
+  "statement": "Отправь заказ методом `POST` на `/api/orders` с телом JSON и выведи `Заказ N принят`, где N это `id` из ответа.",
+  "starterCode": "const fetch = async (url, { method = \"GET\", headers = {}, body } = {}) => {\n    const good = method === \"POST\" && headers[\"Content-Type\"] === \"application/json\" && typeof body === \"string\";\n    if (!good) return { ok: false, status: 400, json: async () => ({}) };\n    const { drink, count } = JSON.parse(body);\n    return { ok: true, status: 201, json: async () => ({ id: `${drink}-${count}` }) };\n};\n\nconst drink = \"какао\";\nconst count = 2;\nconst response = await fetch(\"/api/orders\", { drink, count });\nconst order = await response.json();\nconsole.log(response.ok ? `Заказ ${order.id} принят` : `Ошибка ${response.status}`);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Заказ какао-2 принят\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "drink = \"какао\"",
+          "to": "drink = \"чай\""
+        }
+      ],
+      "expectedStdout": "Заказ чай-2 принят\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "count = 2",
+          "to": "count = 5"
+        }
+      ],
+      "expectedStdout": "Заказ какао-5 принят\n"
+    }
+  ],
+  "hints": [
+    "Что сервер не понял в запросе сейчас?",
+    "Нужны `method`, `headers` с `Content-Type` и `body` через `JSON.stringify`.",
+    "body: JSON.stringify({ drink, count })"
+  ],
+  "solution": "const fetch = async (url, { method = \"GET\", headers = {}, body } = {}) => {\n    const good = method === \"POST\" && headers[\"Content-Type\"] === \"application/json\" && typeof body === \"string\";\n    if (!good) return { ok: false, status: 400, json: async () => ({}) };\n    const { drink, count } = JSON.parse(body);\n    return { ok: true, status: 201, json: async () => ({ id: `${drink}-${count}` }) };\n};\n\nconst drink = \"какао\";\nconst count = 2;\nconst response = await fetch(\"/api/orders\", {\n    method: \"POST\",\n    headers: { \"Content-Type\": \"application/json\" },\n    body: JSON.stringify({ drink, count }),\n});\nconst order = await response.json();\nconsole.log(response.ok ? `Заказ ${order.id} принят` : `Ошибка ${response.status}`);\n",
+  "explanation": "Сервер получил текст и сам превратил его обратно в объект.",
+  "difficulty": "medium"
+}

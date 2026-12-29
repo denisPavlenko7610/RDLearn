@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-068",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Заказ по цепочке",
+  "purpose": "Каждый шаг ждёт предыдущий, а отказ обрабатывают один раз.",
+  "statement": "`findOrder` и `findPrice` возвращают обещания. Собери цепочку: найди заказ, по нему цену, выведи `Итого: N`. При любой ошибке выведи её текст.",
+  "starterCode": "const orders = { 1: { drink: \"какао\" }, 2: { drink: \"эликсир\" } };\nconst prices = { какао: 90 };\n\nconst findOrder = id =>\n    orders[id] ? Promise.resolve(orders[id]) : Promise.reject(new Error(\"Заказа нет\"));\nconst findPrice = drink =>\n    prices[drink] ? Promise.resolve(prices[drink]) : Promise.reject(new Error(\"Цены нет\"));\n\nawait findOrder(1)\n    .then(order => console.log(`Итого: ${order}`))\n    .catch(() => console.log(\"Ошибка\"));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Итого: 90\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "findOrder(1)",
+          "to": "findOrder(2)"
+        }
+      ],
+      "expectedStdout": "Цены нет\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "findOrder(1)",
+          "to": "findOrder(9)"
+        }
+      ],
+      "expectedStdout": "Заказа нет\n"
+    }
+  ],
+  "hints": [
+    "Что должен вернуть первый `then`?",
+    "Верни из него новое обещание: `order => findPrice(order.drink)`.",
+    ".then(price => console.log(`Итого: ${price}`)).catch(error => console.log(error.message))"
+  ],
+  "solution": "const orders = { 1: { drink: \"какао\" }, 2: { drink: \"эликсир\" } };\nconst prices = { какао: 90 };\n\nconst findOrder = id =>\n    orders[id] ? Promise.resolve(orders[id]) : Promise.reject(new Error(\"Заказа нет\"));\nconst findPrice = drink =>\n    prices[drink] ? Promise.resolve(prices[drink]) : Promise.reject(new Error(\"Цены нет\"));\n\nawait findOrder(1)\n    .then(order => findPrice(order.drink))\n    .then(price => console.log(`Итого: ${price}`))\n    .catch(error => console.log(error.message));\n",
+  "explanation": "Один `catch` в конце поймал ошибки обоих шагов.",
+  "difficulty": "medium"
+}

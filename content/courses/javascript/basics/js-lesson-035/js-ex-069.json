@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-069",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Дождись воды",
+  "purpose": "Порядок шагов сохраняется, даже если каждый занимает время.",
+  "statement": "Сделай так, чтобы шаги печатались по порядку, а `Готово` появилось последним.",
+  "starterCode": "const wait = ms => new Promise(resolve => setTimeout(resolve, ms));\nconst steps = [\n    [\"слить воду\", 20],\n    [\"открыть крышку\", 5],\n];\n\nasync function repair() {\n    for (const [name, time] of steps) {\n        setTimeout(() => console.log(name), time);\n    }\n}\nrepair();\nconsole.log(\"Готово\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "слить воду\nоткрыть крышку\nГотово\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"слить воду\", 20]",
+          "to": "[\"слить воду\", 1]"
+        }
+      ],
+      "expectedStdout": "слить воду\nоткрыть крышку\nГотово\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[\"открыть крышку\", 5]",
+          "to": "[\"сменить фильтр\", 5]"
+        }
+      ],
+      "expectedStdout": "слить воду\nсменить фильтр\nГотово\n"
+    }
+  ],
+  "hints": [
+    "Что печатается первым сейчас?",
+    "Внутри функции не хватает ожидания каждого шага, а в конце ожидания самой функции.",
+    "for (const [name, time] of steps) { await wait(time); console.log(name); }"
+  ],
+  "solution": "const wait = ms => new Promise(resolve => setTimeout(resolve, ms));\nconst steps = [\n    [\"слить воду\", 20],\n    [\"открыть крышку\", 5],\n];\n\nasync function repair() {\n    for (const [name, time] of steps) {\n        await wait(time);\n        console.log(name);\n    }\n}\nawait repair();\nconsole.log(\"Готово\");\n",
+  "explanation": "`for...of` вместе с `await` делает шаги по очереди.",
+  "difficulty": "easy"
+}

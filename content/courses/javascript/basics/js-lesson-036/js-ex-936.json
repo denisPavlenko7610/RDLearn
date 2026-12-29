@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-936",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Грузчики по двое",
+  "purpose": "Работа идёт пачками, и лестница выдерживает.",
+  "request": {
+    "programId": "carry-in-pairs",
+    "speaker": "timur",
+    "mood": "neutral",
+    "text": "Лестница держит двоих. Если пойдём все сразу, я опять буду объяснять, откуда шум.",
+    "after": {
+      "mood": "happy",
+      "text": "По двое, без шума. Соседи даже поздоровались."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Ещё партия. Лестница скрипнула, но с уважением."
+    }
+  },
+  "statement": "Напиши `carryAll(items, size)`: носи пачками по `size` штук. Следующая пачка начинается, когда закончилась предыдущая. После каждой пачки печатай её список через запятую с пробелом.",
+  "starterCode": "const items = [\"стол\", \"лампа\", \"книги\", \"чай\"];\nconst size = 2;\nconst carry = item => new Promise(resolve => setTimeout(() => resolve(item), 5));\n\nasync function carryAll(items, size) {\n    const done = await Promise.all(items.map(carry));\n    console.log(done.join(\", \"));\n}\n\nawait carryAll(items, size);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "стол, лампа\nкниги, чай\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "size = 2",
+          "to": "size = 3"
+        }
+      ],
+      "expectedStdout": "стол, лампа, книги\nчай\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[\"стол\", \"лампа\", \"книги\", \"чай\"]",
+          "to": "[\"стол\", \"лампа\", \"книги\", \"чай\", \"кот\"]"
+        }
+      ],
+      "expectedStdout": "стол, лампа\nкниги, чай\nкот\n"
+    }
+  ],
+  "hints": [
+    "Как вырезать из списка очередную пачку?",
+    "`items.slice(i, i + size)` и `Promise.all` на неё.",
+    "for (let i = 0; i < items.length; i += size) { … }"
+  ],
+  "solution": "const items = [\"стол\", \"лампа\", \"книги\", \"чай\"];\nconst size = 2;\nconst carry = item => new Promise(resolve => setTimeout(() => resolve(item), 5));\n\nasync function carryAll(items, size) {\n    for (let i = 0; i < items.length; i += size) {\n        const done = await Promise.all(items.slice(i, i + size).map(carry));\n        console.log(done.join(\", \"));\n    }\n}\n\nawait carryAll(items, size);\n",
+  "explanation": "Внутри пачки все вместе, между пачками по очереди.",
+  "difficulty": "medium"
+}

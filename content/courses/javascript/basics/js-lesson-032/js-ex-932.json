@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-932",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Кто следующий в эфире",
+  "purpose": "Очередь по кругу не заканчивается и не занимает память.",
+  "request": {
+    "programId": "radio-rotation",
+    "speaker": "zoya",
+    "mood": "happy",
+    "text": "Выходим в эфир по кругу. Мне нужен помощник, который всегда знает, кто следующий, хоть до утра!",
+    "after": {
+      "mood": "happy",
+      "text": "Круг замкнулся, и никто не выпал. Даже засоня с третьего поста."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Крутится дальше! Я уже подпеваю списку."
+    }
+  },
+  "statement": "Допиши генератор `rotation(names)`: он без конца отдаёт имена по кругу.",
+  "starterCode": "function* rotation(names) {\n    yield* names;\n}\n\nconst calls = 5;\nconst next = rotation([\"Зоя\", \"Кай\", \"Рен\"]);\nconst order = [];\nfor (let i = 0; i < calls; i++) order.push(next.next().value);\nconsole.log(order.join(\", \"));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Зоя, Кай, Рен, Зоя, Кай\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "calls = 5",
+          "to": "calls = 1"
+        }
+      ],
+      "expectedStdout": "Зоя\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[\"Зоя\", \"Кай\", \"Рен\"]",
+          "to": "[\"Вера\", \"Мира\"]"
+        }
+      ],
+      "expectedStdout": "Вера, Мира, Вера, Мира, Вера\n"
+    }
+  ],
+  "hints": [
+    "Что должно случиться после последнего имени?",
+    "Бесконечный цикл, внутри обход списка.",
+    "while (true) yield* names;"
+  ],
+  "solution": "function* rotation(names) {\n    while (true) yield* names;\n}\n\nconst calls = 5;\nconst next = rotation([\"Зоя\", \"Кай\", \"Рен\"]);\nconst order = [];\nfor (let i = 0; i < calls; i++) order.push(next.next().value);\nconsole.log(order.join(\", \"));\n",
+  "explanation": "`yield*` отдаёт по очереди всё, что лежит в другом списке.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-071",
+  "locale": "ru",
+  "revision": 2,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Две сводки сразу",
+  "purpose": "Вместе быстрее, а порядок ответов остаётся понятным.",
+  "statement": "Запусти оба ожидания одновременно и выведи сводки в порядке списка, а последней строкой `вместе`, если прошло меньше 320 мс, иначе `по очереди`.",
+  "starterCode": "const report = (post, ms) =>\n    new Promise(resolve => setTimeout(() => resolve(`${post}: тихо`), ms));\n\nconst started = Date.now();\nconst lines = [await report(\"крыша\", 200), await report(\"вход\", 150)];\nconsole.log(lines.join(\"\\n\"));\nconsole.log(Date.now() - started < 320 ? \"вместе\" : \"по очереди\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "крыша: тихо\nвход: тихо\nвместе\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"вход\", 150",
+          "to": "\"причал\", 140"
+        }
+      ],
+      "expectedStdout": "крыша: тихо\nпричал: тихо\nвместе\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"крыша\", 200",
+          "to": "\"маяк\", 190"
+        }
+      ],
+      "expectedStdout": "маяк: тихо\nвход: тихо\nвместе\n"
+    }
+  ],
+  "hints": [
+    "Когда начинается второе ожидание сейчас?",
+    "Передай оба обещания в `Promise.all`.",
+    "const lines = await Promise.all([report(\"крыша\", 200), report(\"вход\", 150)]);"
+  ],
+  "solution": "const report = (post, ms) =>\n    new Promise(resolve => setTimeout(() => resolve(`${post}: тихо`), ms));\n\nconst started = Date.now();\nconst lines = await Promise.all([report(\"крыша\", 200), report(\"вход\", 150)]);\nconsole.log(lines.join(\"\\n\"));\nconsole.log(Date.now() - started < 320 ? \"вместе\" : \"по очереди\");\n",
+  "explanation": "Ушло столько, сколько занял самый долгий пост.",
+  "difficulty": "easy"
+}

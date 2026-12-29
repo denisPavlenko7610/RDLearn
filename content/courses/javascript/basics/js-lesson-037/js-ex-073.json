@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-073",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Цена с сервера",
+  "purpose": "Проверка ответа отделяет данные от сообщения об ошибке.",
+  "statement": "Допиши `loadPrice(name)`: верни цену напитка, а если сервер ответил не `ok`, верни строку `Ошибка` и код через пробел.",
+  "starterCode": "const server = { \"/api/tea\": { price: 40 }, \"/api/cocoa\": { price: 90 } };\nconst fetch = async url =>\n    url in server\n        ? { ok: true, status: 200, json: async () => server[url] }\n        : { ok: false, status: 404, json: async () => ({ error: \"not found\" }) };\n\nasync function loadPrice(name) {\n    const response = await fetch(`/api/${name}`);\n    return response.price;\n}\n\nconsole.log(await loadPrice(\"tea\"));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "40\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "loadPrice(\"tea\")",
+          "to": "loadPrice(\"cocoa\")"
+        }
+      ],
+      "expectedStdout": "90\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "loadPrice(\"tea\")",
+          "to": "loadPrice(\"coffee\")"
+        }
+      ],
+      "expectedStdout": "Ошибка 404\n"
+    }
+  ],
+  "hints": [
+    "Что лежит в `drink` при ответе 404?",
+    "Проверь `response.ok` до чтения тела.",
+    "if (!response.ok) return `Ошибка ${response.status}`;"
+  ],
+  "solution": "const server = { \"/api/tea\": { price: 40 }, \"/api/cocoa\": { price: 90 } };\nconst fetch = async url =>\n    url in server\n        ? { ok: true, status: 200, json: async () => server[url] }\n        : { ok: false, status: 404, json: async () => ({ error: \"not found\" }) };\n\nasync function loadPrice(name) {\n    const response = await fetch(`/api/${name}`);\n    if (!response.ok) return `Ошибка ${response.status}`;\n    const drink = await response.json();\n    return drink.price;\n}\n\nconsole.log(await loadPrice(\"tea\"));\n",
+  "explanation": "Тело читают, только когда ответ хороший.",
+  "difficulty": "easy"
+}

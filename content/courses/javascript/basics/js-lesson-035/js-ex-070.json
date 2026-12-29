@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-070",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Запасной склад",
+  "purpose": "Ошибка первого источника не ломает всю работу.",
+  "statement": "Функция `getPart(name)` сначала спрашивает `mainStore`. Если тот отказал, спрашивает `backupStore`. Если отказал и он, возвращает `Нет нигде`.",
+  "starterCode": "async function mainStore(name) {\n    if (name !== \"болт\") throw new Error(\"нет\");\n    return \"болт с главного склада\";\n}\nasync function backupStore(name) {\n    if (name !== \"катушка\") throw new Error(\"нет\");\n    return \"катушка с запасного склада\";\n}\n\nasync function getPart(name) {\n    try {\n        return mainStore(name);\n    } catch {\n        return \"Нет нигде\";\n    }\n}\n\ntry {\n    console.log(await getPart(\"катушка\"));\n} catch (error) {\n    console.log(`Упало: ${error.message}`);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "катушка с запасного склада\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "getPart(\"катушка\")",
+          "to": "getPart(\"болт\")"
+        }
+      ],
+      "expectedStdout": "болт с главного склада\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "getPart(\"катушка\")",
+          "to": "getPart(\"луна\")"
+        }
+      ],
+      "expectedStdout": "Нет нигде\n"
+    }
+  ],
+  "hints": [
+    "Почему сейчас ошибка вылетает наружу?",
+    "`return await` внутри `try`, запасной вариант в `catch`.",
+    "try { return await mainStore(name); } catch { return await backupStore(name).catch(() => \"Нет нигде\"); }"
+  ],
+  "solution": "async function mainStore(name) {\n    if (name !== \"болт\") throw new Error(\"нет\");\n    return \"болт с главного склада\";\n}\nasync function backupStore(name) {\n    if (name !== \"катушка\") throw new Error(\"нет\");\n    return \"катушка с запасного склада\";\n}\n\nasync function getPart(name) {\n    try {\n        return await mainStore(name);\n    } catch {\n        try {\n            return await backupStore(name);\n        } catch {\n            return \"Нет нигде\";\n        }\n    }\n}\n\ntry {\n    console.log(await getPart(\"катушка\"));\n} catch (error) {\n    console.log(`Упало: ${error.message}`);\n}\n",
+  "explanation": "`await` внутри `try` обязателен: без него ошибка ушла бы мимо `catch`.",
+  "difficulty": "medium"
+}

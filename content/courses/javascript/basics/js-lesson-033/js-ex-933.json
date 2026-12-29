@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-933",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Кухня одного повара",
+  "purpose": "Блюда готовятся одновременно, а подаются по мере готовности.",
+  "request": {
+    "programId": "kitchen-timer",
+    "speaker": "sam",
+    "mood": "neutral",
+    "text": "Суп варится долго, чай быстро. Я ставлю всё сразу, но подаю невпопад. Нужен порядок по готовности.",
+    "after": {
+      "mood": "happy",
+      "text": "Первым вышел чай, последним суп. Никто не остыл, включая меня."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Ещё круг. Чайник свистит в такт."
+    }
+  },
+  "statement": "У каждого блюда есть имя и время. Запусти для каждого таймер, который выведет `Готово: имя`, а сразу после запуска выведи `Всё на плите`.",
+  "starterCode": "const dishes = { суп: 40, чай: 20 };\n\nfor (const [name, time] of Object.entries(dishes)) {\n    console.log(`Готово: ${name}`, time);\n}\nconsole.log(\"Всё на плите\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Всё на плите\nГотово: чай\nГотово: суп\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "суп: 40",
+          "to": "суп: 5"
+        }
+      ],
+      "expectedStdout": "Всё на плите\nГотово: суп\nГотово: чай\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "чай: 20",
+          "to": "чай: 60"
+        }
+      ],
+      "expectedStdout": "Всё на плите\nГотово: суп\nГотово: чай\n"
+    }
+  ],
+  "hints": [
+    "Почему сейчас слова «Всё на плите» появляются последними?",
+    "Внутри обхода поставь `setTimeout` со временем блюда.",
+    "setTimeout(() => console.log(`Готово: ${name}`), time);"
+  ],
+  "solution": "const dishes = { суп: 40, чай: 20 };\n\nfor (const [name, time] of Object.entries(dishes)) {\n    setTimeout(() => console.log(`Готово: ${name}`), time);\n}\nconsole.log(\"Всё на плите\");\n",
+  "explanation": "Порядок в списке больше не важен: важно время.",
+  "difficulty": "medium"
+}

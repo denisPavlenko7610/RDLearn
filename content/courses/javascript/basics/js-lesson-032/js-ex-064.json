@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-064",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Первые подходящие",
+  "purpose": "Из бесконечного ряда берут только нужное.",
+  "statement": "Допиши `take(source, count)`: генератор отдаёт первые `count` значений из `source` и останавливается.",
+  "starterCode": "function* squares() {\n    for (let n = 1; ; n++) yield n * n;\n}\n\nfunction* take(source, count) {\n    let taken = 0;\n    for (const value of source) {\n        yield value;\n        return;\n    }\n}\n\nconsole.log([...take(squares(), 4)].join(\" \"));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1 4 9 16\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "take(squares(), 4)",
+          "to": "take(squares(), 1)"
+        }
+      ],
+      "expectedStdout": "1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "take(squares(), 4)",
+          "to": "take(squares(), 6)"
+        }
+      ],
+      "expectedStdout": "1 4 9 16 25 36\n"
+    }
+  ],
+  "hints": [
+    "Когда нужно закончить: до или после очередного значения?",
+    "Обойди `source` через `for...of` и считай отданное.",
+    "if (taken === count) return;"
+  ],
+  "solution": "function* squares() {\n    for (let n = 1; ; n++) yield n * n;\n}\n\nfunction* take(source, count) {\n    let taken = 0;\n    for (const value of source) {\n        if (taken === count) return;\n        yield value;\n        taken++;\n    }\n}\n\nconsole.log([...take(squares(), 4)].join(\" \"));\n",
+  "explanation": "Проверка стоит до `yield`, поэтому и ноль значений работает верно.",
+  "difficulty": "medium"
+}

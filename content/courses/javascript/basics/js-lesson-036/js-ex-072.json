@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-072",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Кто ответил, того и покажем",
+  "purpose": "Один молчащий источник не прячет остальные.",
+  "statement": "Опроси все посты из `posts` сразу. Выведи ответы успешных, каждый на своей строке, а последней `Не ответили: N`.",
+  "starterCode": "const posts = [\"вход\", \"крыша\", \"причал\"];\nconst ask = async post => {\n    if (post === \"крыша\") throw new Error(\"ветер\");\n    return `${post}: на связи`;\n};\nconst results = await Promise.all(posts.map(ask)).catch(() => []);\nconst lines = results;\nfor (const line of lines) console.log(line);\nconsole.log(`Не ответили: ${posts.length - lines.length}`);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "вход: на связи\nпричал: на связи\nНе ответили: 1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"вход\", \"крыша\", \"причал\"]",
+          "to": "[\"крыша\"]"
+        }
+      ],
+      "expectedStdout": "Не ответили: 1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[\"вход\", \"крыша\", \"причал\"]",
+          "to": "[\"вход\", \"депо\"]"
+        }
+      ],
+      "expectedStdout": "вход: на связи\nдепо: на связи\nНе ответили: 0\n"
+    }
+  ],
+  "hints": [
+    "Почему сейчас не видно ни одного ответа?",
+    "`Promise.allSettled` вернёт объекты со `status`.",
+    "results.filter(r => r.status === \"fulfilled\").map(r => r.value)"
+  ],
+  "solution": "const posts = [\"вход\", \"крыша\", \"причал\"];\nconst ask = async post => {\n    if (post === \"крыша\") throw new Error(\"ветер\");\n    return `${post}: на связи`;\n};\nconst results = await Promise.allSettled(posts.map(ask));\nconst lines = results.filter(result => result.status === \"fulfilled\").map(result => result.value);\nfor (const line of lines) console.log(line);\nconsole.log(`Не ответили: ${posts.length - lines.length}`);\n",
+  "explanation": "Каждый результат рассказывает и об удаче, и об отказе.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-937",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Четыре состояния табло",
+  "purpose": "Табло всегда говорит правду: ждём, пусто, сломалось или вот данные.",
+  "request": {
+    "programId": "board-states",
+    "speaker": "dina",
+    "mood": "thinking",
+    "text": "Табло показывает пустоту и когда поездов нет, и когда сеть упала. Люди волнуются одинаково. Разведи, пожалуйста.",
+    "after": {
+      "mood": "happy",
+      "text": "Теперь пустота говорит словами. И волнуются только по делу."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Уронила сеть нарочно. Табло честно призналось."
+    }
+  },
+  "statement": "Функция `showTrains(url)` печатает `Загрузка`, потом одно из трёх: список поездов через запятую с пробелом, `Поездов нет` для пустого списка или `Нет связи` при любой ошибке или плохом ответе.",
+  "starterCode": "const answers = { \"/red\": [\"23:40\", \"00:10\"], \"/empty\": [] };\nconst fetch = async url => {\n    if (url === \"/offline\") throw new TypeError(\"Failed to fetch\");\n    return { ok: url in answers, status: url in answers ? 200 : 500, json: async () => answers[url] };\n};\n\nasync function showTrains(url) {\n    console.log(\"Загрузка\");\n    const response = await fetch(url);\n    const trains = await response.json();\n    console.log(trains);\n}\n\nawait showTrains(\"/red\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Загрузка\n23:40, 00:10\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "showTrains(\"/red\")",
+          "to": "showTrains(\"/empty\")"
+        }
+      ],
+      "expectedStdout": "Загрузка\nПоездов нет\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "showTrains(\"/red\")",
+          "to": "showTrains(\"/broken\")"
+        }
+      ],
+      "expectedStdout": "Загрузка\nНет связи\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "showTrains(\"/red\")",
+          "to": "showTrains(\"/offline\")"
+        }
+      ],
+      "expectedStdout": "Загрузка\nНет связи\n"
+    }
+  ],
+  "hints": [
+    "Какие две разные беды нужно свести к одной строке?",
+    "Плохой код преврати в `throw`, а `catch` поймает и его, и обрыв сети.",
+    "if (!response.ok) throw new Error();"
+  ],
+  "solution": "const answers = { \"/red\": [\"23:40\", \"00:10\"], \"/empty\": [] };\nconst fetch = async url => {\n    if (url === \"/offline\") throw new TypeError(\"Failed to fetch\");\n    return { ok: url in answers, status: url in answers ? 200 : 500, json: async () => answers[url] };\n};\n\nasync function showTrains(url) {\n    console.log(\"Загрузка\");\n    try {\n        const response = await fetch(url);\n        if (!response.ok) throw new Error(`${response.status}`);\n        const trains = await response.json();\n        console.log(trains.length > 0 ? trains.join(\", \") : \"Поездов нет\");\n    } catch {\n        console.log(\"Нет связи\");\n    }\n}\n\nawait showTrains(\"/red\");\n",
+  "explanation": "`try` вокруг всего запроса собрал все неудачи в одном месте.",
+  "difficulty": "medium"
+}
