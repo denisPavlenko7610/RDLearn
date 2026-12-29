@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "vue-ex-912",
+  "locale": "ru",
+  "revision": 1,
+  "language": "vue",
+  "kind": "WebPage",
+  "title": "Измерить вывеску",
+  "purpose": "Мерить нужно то, что уже нарисовано.",
+  "request": {
+    "programId": "measure-sign",
+    "speaker": "dasha",
+    "mood": "neutral",
+    "text": "Меряю вывеску сразу после смены текста и получаю прошлую длину. Рулетка исправна, спешка тоже.",
+    "after": {
+      "mood": "happy",
+      "text": "Подождала миг, и длина совпала. Рулетка оправдана."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Вывеска опять выросла. Стена пока держится."
+    }
+  },
+  "statement": "`measure` меняет текст и читает его длину со страницы, но видит старый. Дождись обновления экрана.",
+  "starterCode": "<script setup>\nimport {ref, useTemplateRef} from 'vue';\n\nconst text = ref('Док');\nconst size = ref(0);\nconst sign = useTemplateRef('sign');\n\nfunction measure() {\n    text.value = 'Ангар 7';\n    size.value = sign.value.textContent.length;\n}\n</script>\n\n<template>\n    <h3 ref=\"sign\">{{ text }}</h3>\n    <p class=\"size\">{{ size }}</p>\n    <button @click=\"measure\">Сменить и измерить</button>\n</template>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Длина нового текста",
+      "select": ".size",
+      "text": "7",
+      "steps": [
+        "click button",
+        "wait 50"
+      ]
+    }
+  ],
+  "hints": [
+    "Когда на странице появится новый текст?",
+    "После `await nextTick()`.",
+    "Не забудь сделать функцию `async`."
+  ],
+  "solution": "<script setup>\nimport {nextTick, ref, useTemplateRef} from 'vue';\n\nconst text = ref('Док');\nconst size = ref(0);\nconst sign = useTemplateRef('sign');\n\nasync function measure() {\n    text.value = 'Ангар 7';\n    await nextTick();\n    size.value = sign.value.textContent.length;\n}\n</script>\n\n<template>\n    <h3 ref=\"sign\">{{ text }}</h3>\n    <p class=\"size\">{{ size }}</p>\n    <button @click=\"measure\">Сменить и измерить</button>\n</template>\n",
+  "explanation": "Данные меняются сразу, а страница на шаг позже.",
+  "difficulty": "medium"
+}

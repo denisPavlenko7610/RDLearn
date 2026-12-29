@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "vue-ex-003",
+  "locale": "ru",
+  "revision": 1,
+  "language": "vue",
+  "kind": "WebPage",
+  "title": "Дверь на замке",
+  "purpose": "Недоступное действие должно и выглядеть недоступным.",
+  "statement": "Кнопка `Открыть` выключена, пока `locked` истинно.",
+  "starterCode": "<script setup>\nimport {ref} from 'vue';\n\nconst locked = ref(true);\n</script>\n\n<template>\n    <button class=\"key\" @click=\"locked = !locked\">Замок</button>\n    <button class=\"open\">Открыть</button>\n</template>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Пока замок закрыт, кнопка выключена",
+      "select": ".open:disabled",
+      "count": 1
+    },
+    {
+      "id": "goal-2",
+      "title": "Замок снят, кнопка работает",
+      "select": ".open:enabled",
+      "count": 1,
+      "steps": [
+        "click .key"
+      ]
+    }
+  ],
+  "hints": [
+    "Какой знак превращает атрибут в выражение?",
+    "Двоеточие.",
+    "<button class=\"open\" :disabled=\"locked\">Открыть</button>"
+  ],
+  "solution": "<script setup>\nimport {ref} from 'vue';\n\nconst locked = ref(true);\n</script>\n\n<template>\n    <button class=\"key\" @click=\"locked = !locked\">Замок</button>\n    <button class=\"open\" :disabled=\"locked\">Открыть</button>\n</template>\n",
+  "explanation": "При `false` Vue убирает атрибут совсем.",
+  "difficulty": "easy"
+}

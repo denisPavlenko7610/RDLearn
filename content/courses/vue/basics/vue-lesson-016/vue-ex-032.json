@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "vue-ex-032",
+  "locale": "ru",
+  "revision": 1,
+  "language": "vue",
+  "kind": "WebPage",
+  "title": "Закладка на месте",
+  "purpose": "Человек вернулся и продолжил, а не начал сначала.",
+  "statement": "Страница атласа сбрасывается при переключении вкладок. Сохрани её через `KeepAlive`.",
+  "starterCode": "<script setup>\nimport {shallowRef} from 'vue';\nimport Atlas from './Atlas.vue';\nimport Guide from './Guide.vue';\n\nconst tab = shallowRef(Atlas);\n</script>\n\n<template>\n    <button class=\"atlas\" @click=\"tab = Atlas\">Атлас</button>\n    <button class=\"guide\" @click=\"tab = Guide\">Справочник</button>\n    <component :is=\"tab\" />\n</template>\n\n<!-- Atlas.vue -->\n<script setup>\nimport {ref} from 'vue';\n\nconst page = ref(1);\n</script>\n\n<template>\n    <section><p>Страница {{ page }}</p><button class=\"next\" @click=\"page++\">Дальше</button></section>\n</template>\n\n<!-- Guide.vue -->\n<template><p>Справочник</p></template>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Третья страница дождалась",
+      "select": "p",
+      "text": "Страница 3",
+      "steps": [
+        "click .next",
+        "click .next",
+        "click .guide",
+        "click .atlas"
+      ]
+    }
+  ],
+  "hints": [
+    "Что происходит с компонентом, когда вкладку сменили?",
+    "Его уничтожают. `KeepAlive` вокруг `component` этому помешает.",
+    "<KeepAlive><component :is=\"tab\" /></KeepAlive>"
+  ],
+  "solution": "<script setup>\nimport {shallowRef} from 'vue';\nimport Atlas from './Atlas.vue';\nimport Guide from './Guide.vue';\n\nconst tab = shallowRef(Atlas);\n</script>\n\n<template>\n    <button class=\"atlas\" @click=\"tab = Atlas\">Атлас</button>\n    <button class=\"guide\" @click=\"tab = Guide\">Справочник</button>\n    <KeepAlive>\n        <component :is=\"tab\" />\n    </KeepAlive>\n</template>\n\n<!-- Atlas.vue -->\n<script setup>\nimport {ref} from 'vue';\n\nconst page = ref(1);\n</script>\n\n<template>\n    <section><p>Страница {{ page }}</p><button class=\"next\" @click=\"page++\">Дальше</button></section>\n</template>\n\n<!-- Guide.vue -->\n<template><p>Справочник</p></template>\n",
+  "explanation": "Компонент подождал в стороне вместе со своим числом.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "vue-ex-010",
+  "locale": "ru",
+  "revision": 1,
+  "language": "vue",
+  "kind": "WebPage",
+  "title": "Кнопка внутри карточки",
+  "purpose": "Всплытие событий находят, когда срабатывает лишнее.",
+  "statement": "Кнопка `♥` ставит отметку, но заодно открывает карточку. Сделай, чтобы открывало только нажатие на саму карточку.",
+  "starterCode": "<script setup>\nimport {ref} from 'vue';\n\nconst opened = ref(false);\nconst liked = ref(false);\n</script>\n\n<template>\n    <article @click=\"opened = true\">\n        <h3>Старый маяк</h3>\n        <button @click=\"liked = true\">♥</button>\n        <p>{{ liked ? '♥' : '♡' }} {{ opened ? 'открыта' : 'закрыта' }}</p>\n    </article>\n</template>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Отметка стоит, карточка закрыта",
+      "select": "p",
+      "text": "♥ закрыта",
+      "steps": [
+        "click button"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Карточка открывается сама",
+      "select": "p",
+      "text": "♡ открыта",
+      "steps": [
+        "click h3"
+      ]
+    }
+  ],
+  "hints": [
+    "Как событие попадает от кнопки к карточке?",
+    "Всплывает. Останови его: `.stop`.",
+    "<button @click.stop=\"liked = true\">♥</button>"
+  ],
+  "solution": "<script setup>\nimport {ref} from 'vue';\n\nconst opened = ref(false);\nconst liked = ref(false);\n</script>\n\n<template>\n    <article @click=\"opened = true\">\n        <h3>Старый маяк</h3>\n        <button @click.stop=\"liked = true\">♥</button>\n        <p>{{ liked ? '♥' : '♡' }} {{ opened ? 'открыта' : 'закрыта' }}</p>\n    </article>\n</template>\n",
+  "explanation": "Нажатие заканчивается на кнопке, карточка о нём не узнает.",
+  "difficulty": "medium"
+}

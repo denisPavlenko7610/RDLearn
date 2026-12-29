@@ -703,3 +703,26 @@
 | Лада | slow-portrait | react-ex-921 |
 | Вера | door-check | react-ex-922 |
 | Сэм | free-cocoa | react-ex-923 |
+
+### Vue
+
+| Герой | Идентификатор программы | Задание |
+|---|---|---|
+| Зоя | chalk-board | vue-ex-901 |
+| Дельта | charge-bar | vue-ex-902 |
+| Тимур | travel-sheet | vue-ex-903 |
+| Арсен | pickup-shelf | vue-ex-904 |
+| Рен | single-lever | vue-ex-905 |
+| Аравинд | tomato-passport | vue-ex-906 |
+| Марк | mark-estimate | vue-ex-907 |
+| Иона | owl-log | vue-ex-908 |
+| Вера | clean-ticket | vue-ex-909 |
+| Сэм | pie-order | vue-ex-910 |
+| Лада | cat-window | vue-ex-911 |
+| Даша | measure-sign | vue-ex-912 |
+| Тимур | patrol-counter | vue-ex-913 |
+| Марк | shared-journal | vue-ex-914 |
+| Кай | retry-call | vue-ex-915 |
+| Арсен | parcel-wizard | vue-ex-916 |
+| Вера | lock-review | vue-ex-917 |
+| Мира | fair-rota | vue-ex-918 |

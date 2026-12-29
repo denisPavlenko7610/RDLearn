@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "vue-ex-028",
+  "locale": "ru",
+  "revision": 1,
+  "language": "vue",
+  "kind": "WebPage",
+  "title": "Один кошелёк",
+  "purpose": "Две копии денег никогда не совпадут.",
+  "statement": "У `Wallet` и `Shop` свои деньги. Сделай их общими: пусть `coins` создаётся в `purse.ts` один раз.",
+  "starterCode": "<script setup>\nimport Wallet from './Wallet.vue';\nimport Shop from './Shop.vue';\n</script>\n\n<template><Wallet /><Shop /></template>\n\n<!-- Wallet.vue -->\n<script setup>\nimport {usePurse} from './purse.ts';\n\nconst coins = usePurse();\n</script>\n\n<template><p>Монет: {{ coins }}</p></template>\n\n<!-- Shop.vue -->\n<script setup>\nimport {usePurse} from './purse.ts';\n\nconst coins = usePurse();\n</script>\n\n<template><button @click=\"coins -= 3\">Купить карту</button></template>\n\n// purse.ts\nimport {ref} from 'vue';\n\nexport function usePurse() {\n    const coins = ref(10);\n    return coins;\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Покупка видна в кошельке",
+      "select": "p",
+      "text": "Монет: 7",
+      "steps": [
+        "click button"
+      ]
+    }
+  ],
+  "hints": [
+    "Где должен появиться `ref`, чтобы он был один?",
+    "В файле, вне функции: `export const coins = ref(10);`",
+    "Функцию `usePurse` перепиши так, чтобы она отдавала этот общий `ref`."
+  ],
+  "solution": "<script setup>\nimport Wallet from './Wallet.vue';\nimport Shop from './Shop.vue';\n</script>\n\n<template><Wallet /><Shop /></template>\n\n<!-- Wallet.vue -->\n<script setup>\nimport {usePurse} from './purse.ts';\n\nconst coins = usePurse();\n</script>\n\n<template><p>Монет: {{ coins }}</p></template>\n\n<!-- Shop.vue -->\n<script setup>\nimport {usePurse} from './purse.ts';\n\nconst coins = usePurse();\n</script>\n\n<template><button @click=\"coins -= 3\">Купить карту</button></template>\n\n// purse.ts\nimport {ref} from 'vue';\n\nconst coins = ref(10);\n\nexport function usePurse() {\n    return coins;\n}\n",
+  "explanation": "Файл выполняется один раз, сколько бы компонентов его ни взяли.",
+  "difficulty": "medium"
+}

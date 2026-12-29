@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import {messages} from '../../../locales/index.ts';
-import {getStartOrder, type Pairs} from './light-steps.ts';
+import {getStartOrder, looksLikeCode, type Pairs} from './light-steps.ts';
 import {InlineText, LessonStepFrame} from '../LessonStepFrame';
 
 type Side = 'concept' | 'example';
@@ -47,7 +47,7 @@ export function LessonPairs({step}: {step: Pairs}) {
                 className={complete ? (solved ? 'correct' : 'wrong') : undefined}
                 onClick={() => press(side, index)}
             >
-                {side === 'example' ? <code>{text}</code> : <span><InlineText>{text}</InlineText></span>}
+                {looksLikeCode(text) ? <code>{text}</code> : <span><InlineText>{text}</InlineText></span>}
                 {linked >= 0 && <span className="lesson-pairs-number">{messages.lesson.pairs.number(linked + 1)}</span>}
             </button>
         );

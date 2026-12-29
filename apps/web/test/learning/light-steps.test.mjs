@@ -3,6 +3,7 @@ import {test} from 'node:test';
 import {
     getStartOrder,
     isOrdered,
+    looksLikeCode,
     normalizeOutput,
     parseBug,
     parseFill,
@@ -182,4 +183,11 @@ test('rejects a talk step with an unknown speaker, no line or one answer', () =>
     ]) {
         assert.equal(parseTalk(source), null, source);
     }
+});
+
+test('code and prose look different in pairs', () => {
+    for (const code of ['HashSet', 'n.value++', "getByText('Имя')", '<b>Стоп</b>', 'a + b'])
+        assert.ok(looksLikeCode(code), code);
+    for (const prose of ['Число, а не текст', 'React Compiler', 'O(n), сдвигается хвост', 'Вызов `stop` при нажатии'])
+        assert.ok(!looksLikeCode(prose), prose);
 });

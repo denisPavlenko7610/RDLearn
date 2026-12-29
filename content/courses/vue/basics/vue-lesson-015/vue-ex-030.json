@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "vue-ex-030",
+  "locale": "ru",
+  "revision": 1,
+  "language": "vue",
+  "kind": "WebPage",
+  "title": "Последний вопрос главный",
+  "purpose": "Ошибка гонки прячется, пока сеть быстрая.",
+  "statement": "Первый ответ приходит позже второго и затирает его. Отбрось его через `onWatcherCleanup`.",
+  "starterCode": "<script setup>\nimport {onWatcherCleanup, ref, watch} from 'vue';\n\nconst people = {1: ['Кай', 300], 2: ['Рен', 40]};\nconst load = id => new Promise(done => setTimeout(() => done(people[id][0]), people[id][1]));\n\nconst id = ref(1);\nconst name = ref('…');\n\nwatch(id, now => {\n    load(now).then(answer => {\n        name.value = answer;\n    });\n}, {immediate: true});\n</script>\n\n<template>\n    <p>{{ name }}</p>\n    <button @click=\"id = 2\">Показать второго</button>\n</template>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "На экране второй",
+      "select": "p",
+      "text": "Рен",
+      "steps": [
+        "click button",
+        "wait 500"
+      ]
+    }
+  ],
+  "hints": [
+    "Когда ответ перестаёт быть нужным?",
+    "Когда `id` сменился: очистка срабатывает как раз перед новым запуском.",
+    "let current = true; onWatcherCleanup(() => (current = false)); load(now).then(answer => { if (current) name.value = answer; });"
+  ],
+  "solution": "<script setup>\nimport {onWatcherCleanup, ref, watch} from 'vue';\n\nconst people = {1: ['Кай', 300], 2: ['Рен', 40]};\nconst load = id => new Promise(done => setTimeout(() => done(people[id][0]), people[id][1]));\n\nconst id = ref(1);\nconst name = ref('…');\n\nwatch(id, now => {\n    let current = true;\n    onWatcherCleanup(() => (current = false));\n    load(now).then(answer => {\n        if (current) name.value = answer;\n    });\n}, {immediate: true});\n</script>\n\n<template>\n    <p>{{ name }}</p>\n    <button @click=\"id = 2\">Показать второго</button>\n</template>\n",
+  "explanation": "Опоздавший ответ пришёл, увидел опущенный флаг и ушёл.",
+  "difficulty": "hard"
+}

@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "id": "vue-ex-909",
+  "locale": "ru",
+  "revision": 1,
+  "language": "vue",
+  "kind": "WebPage",
+  "title": "Билет без ошибок",
+  "purpose": "Кнопка, которая не пускает ошибку дальше, бережёт обоим время.",
+  "request": {
+    "programId": "clean-ticket",
+    "speaker": "vera",
+    "mood": "neutral",
+    "text": "Мне приносят анкеты с пустым именем и почтой «потом». Пусть кнопка ждёт, пока всё заполнят.",
+    "after": {
+      "mood": "happy",
+      "text": "Анкеты приходят целыми. Чай успевает завариться."
+    },
+    "again": {
+      "mood": "proud",
+      "text": "Ни одного «потом» за день. Это рекорд библиотеки."
+    }
+  },
+  "statement": "Кнопка выключена, пока имя пустое или в почте нет `@`. Пробелы вместо имени не считаются.",
+  "starterCode": "<script setup>\nimport {computed, ref} from 'vue';\n\nconst name = ref('');\nconst email = ref('');\nconst ready = ref(true);\n</script>\n\n<template>\n    <input class=\"name\" v-model=\"name\" placeholder=\"Имя\">\n    <input class=\"email\" v-model=\"email\" placeholder=\"Почта\">\n    <button :disabled=\"!ready\">Готово</button>\n</template>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Пустую не отправить",
+      "select": "button:disabled",
+      "count": 1
+    },
+    {
+      "id": "goal-2",
+      "title": "Без собачки тоже",
+      "select": "button:disabled",
+      "count": 1,
+      "steps": [
+        "type .name = Лада",
+        "type .email = потом"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Всё заполнено",
+      "select": "button:enabled",
+      "count": 1,
+      "steps": [
+        "type .name = Лада",
+        "type .email = lada@gorizont.ru"
+      ]
+    }
+  ],
+  "hints": [
+    "Чем выразить «можно ли отправить»?",
+    "Вычисляемым: `name.value.trim() !== '' && email.value.includes('@')`.",
+    "<button :disabled=\"!ready\">Готово</button>"
+  ],
+  "solution": "<script setup>\nimport {computed, ref} from 'vue';\n\nconst name = ref('');\nconst email = ref('');\nconst ready = computed(() => name.value.trim() !== '' && email.value.includes('@'));\n</script>\n\n<template>\n    <input class=\"name\" v-model=\"name\" placeholder=\"Имя\">\n    <input class=\"email\" v-model=\"email\" placeholder=\"Почта\">\n    <button :disabled=\"!ready\">Готово</button>\n</template>\n",
+  "explanation": "Правило записано один раз и читается вслух.",
+  "difficulty": "medium"
+}

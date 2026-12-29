@@ -86,7 +86,7 @@ test("the old practice page opens the playground with every exercise", async ({p
 
 test("a framework branch changes the road map and is remembered", async ({page}) => {
     const roadmap = await openDirection(page, "Frontend-разработчик");
-    await expect(roadmap.getByRole("listitem").filter({hasText: "React"}).last()).toContainText("В подготовке");
+    await expect(roadmap.locator(".direction-title").getByText("React", {exact: true})).toBeVisible();
     await page.getByRole("radio", {name: "Vue"}).check({force: true});
     await page.reload();
     await expect(page.getByRole("radio", {name: "Vue"})).toBeChecked();

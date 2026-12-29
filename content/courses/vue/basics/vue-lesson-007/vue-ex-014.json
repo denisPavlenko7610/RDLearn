@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "vue-ex-014",
+  "locale": "ru",
+  "revision": 1,
+  "language": "vue",
+  "kind": "WebPage",
+  "title": "Поиск по библиотеке",
+  "purpose": "Один список хранят, второй вычисляют.",
+  "statement": "`found` должен содержать книги, в названии которых есть `query`. Регистр не важен.",
+  "starterCode": "<script setup>\nimport {computed, ref} from 'vue';\n\nconst books = ref(['Море зимой', 'Карта звёзд', 'За морем']);\nconst query = ref('');\nconst found = computed(() => books.value);\n</script>\n\n<template>\n    <input v-model=\"query\">\n    <ul><li v-for=\"book in found\" :key=\"book\">{{ book }}</li></ul>\n</template>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Без запроса все три",
+      "select": "li",
+      "count": 3
+    },
+    {
+      "id": "goal-2",
+      "title": "Нашлись две про море",
+      "select": "li",
+      "count": 2,
+      "steps": [
+        "type input = море"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Первая из них",
+      "select": "li:first-child",
+      "text": "Море зимой",
+      "steps": [
+        "type input = море"
+      ]
+    }
+  ],
+  "hints": [
+    "Какой метод оставляет подходящие?",
+    "`filter`, а внутри `includes`. Обе строки приведи к нижнему регистру.",
+    "books.value.filter(book => book.toLowerCase().includes(query.value.toLowerCase()))"
+  ],
+  "solution": "<script setup>\nimport {computed, ref} from 'vue';\n\nconst books = ref(['Море зимой', 'Карта звёзд', 'За морем']);\nconst query = ref('');\nconst found = computed(() => books.value.filter(book => book.toLowerCase().includes(query.value.toLowerCase())));\n</script>\n\n<template>\n    <input v-model=\"query\">\n    <ul><li v-for=\"book in found\" :key=\"book\">{{ book }}</li></ul>\n</template>\n",
+  "explanation": "Пустой запрос есть в любой строке, поэтому без поиска виден весь список.",
+  "difficulty": "medium"
+}

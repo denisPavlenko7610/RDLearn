@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "vue-ex-031",
+  "locale": "ru",
+  "revision": 1,
+  "language": "vue",
+  "kind": "WebPage",
+  "title": "Две вкладки",
+  "purpose": "Одна строка вместо цепочки условий.",
+  "statement": "Покажи компонент, который лежит в `tab`.",
+  "starterCode": "<script setup>\nimport {shallowRef} from 'vue';\nimport MapTab from './MapTab.vue';\nimport WeatherTab from './WeatherTab.vue';\n\nconst tab = shallowRef(MapTab);\n</script>\n\n<template>\n    <button class=\"map\" @click=\"tab = MapTab\">1</button>\n    <button class=\"weather\" @click=\"tab = WeatherTab\">2</button>\n    <MapTab />\n</template>\n\n<!-- MapTab.vue -->\n<template><h3>Карта</h3></template>\n\n<!-- WeatherTab.vue -->\n<template><h3>Погода</h3></template>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Сначала карта",
+      "select": "h3",
+      "text": "Карта"
+    },
+    {
+      "id": "goal-2",
+      "title": "Потом погода",
+      "select": "h3",
+      "text": "Погода",
+      "steps": [
+        "click .weather"
+      ]
+    }
+  ],
+  "hints": [
+    "Какой тег ставит компонент из переменной?",
+    "`<component :is=\"tab\" />`"
+  ],
+  "solution": "<script setup>\nimport {shallowRef} from 'vue';\nimport MapTab from './MapTab.vue';\nimport WeatherTab from './WeatherTab.vue';\n\nconst tab = shallowRef(MapTab);\n</script>\n\n<template>\n    <button class=\"map\" @click=\"tab = MapTab\">1</button>\n    <button class=\"weather\" @click=\"tab = WeatherTab\">2</button>\n    <component :is=\"tab\" />\n</template>\n\n<!-- MapTab.vue -->\n<template><h3>Карта</h3></template>\n\n<!-- WeatherTab.vue -->\n<template><h3>Погода</h3></template>\n",
+  "explanation": "Третья вкладка не добавит в шаблон ни одного условия.",
+  "difficulty": "easy"
+}

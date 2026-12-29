@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "vue-ex-023",
+  "locale": "ru",
+  "revision": 1,
+  "language": "vue",
+  "kind": "WebPage",
+  "title": "Курсор на месте",
+  "purpose": "Человек открыл поиск, чтобы печатать, а не целиться мышью.",
+  "statement": "Поставь курсор в поле, как только компонент появился.",
+  "starterCode": "<script setup>\nimport {onMounted, useTemplateRef} from 'vue';\n\nconst search = useTemplateRef('search');\n\n</script>\n\n<template>\n    <button>Меню</button>\n    <input ref=\"search\">\n</template>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Курсор в поле",
+      "select": "input[data-focused]",
+      "count": 1
+    }
+  ],
+  "hints": [
+    "Когда поле уже существует?",
+    "В `onMounted`.",
+    "onMounted(() => search.value.focus());"
+  ],
+  "solution": "<script setup>\nimport {onMounted, useTemplateRef} from 'vue';\n\nconst search = useTemplateRef('search');\nonMounted(() => search.value.focus());\n</script>\n\n<template>\n    <button>Меню</button>\n    <input ref=\"search\">\n</template>\n",
+  "explanation": "В самом `<script setup>` поля ещё нет, там был бы `null`.",
+  "difficulty": "easy"
+}

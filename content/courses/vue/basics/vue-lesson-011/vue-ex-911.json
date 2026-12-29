@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "id": "vue-ex-911",
+  "locale": "ru",
+  "revision": 1,
+  "language": "vue",
+  "kind": "WebPage",
+  "title": "Витрина Барсика",
+  "purpose": "Компонент отдаёт данные, а вид выбирает тот, кто пользуется.",
+  "request": {
+    "programId": "cat-window",
+    "speaker": "lada",
+    "mood": "neutral",
+    "text": "Витрина умеет показывать предметы, но пишет их одинаково скучно. Барсик требует звёздочек. Он сам предмет, ему виднее.",
+    "after": {
+      "mood": "happy",
+      "text": "Барсик со звёздочкой. Больше он ничего не просит. Пока."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Теперь звёздочку просит клубок."
+    }
+  },
+  "statement": "`Window` перебирает предметы. Отдай каждый через слот под именем `item`, а в `App` напиши `★ имя`.",
+  "starterCode": "<script setup>\nimport Window from './Window.vue';\n\nconst items = ['Барсик', 'Клубок'];\n</script>\n\n<template>\n    <Window :items=\"items\" />\n</template>\n\n<!-- Window.vue -->\n<script setup>\ndefineProps(['items']);\n</script>\n\n<template>\n    <ul>\n        <li v-for=\"item in items\" :key=\"item\">{{ item }}</li>\n    </ul>\n</template>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Два предмета",
+      "select": "li",
+      "count": 2
+    },
+    {
+      "id": "goal-2",
+      "title": "У первого звезда",
+      "select": "li:first-child",
+      "text": "★ Барсик"
+    },
+    {
+      "id": "goal-3",
+      "title": "У второго тоже",
+      "select": "li:last-child",
+      "text": "★ Клубок"
+    }
+  ],
+  "hints": [
+    "Как слот отдаёт данные?",
+    "`<slot :item=\"item\" />`",
+    "В родителе: <Window :items=\"items\" v-slot=\"{item}\">★ {{ item }}</Window>"
+  ],
+  "solution": "<script setup>\nimport Window from './Window.vue';\n\nconst items = ['Барсик', 'Клубок'];\n</script>\n\n<template>\n    <Window :items=\"items\" v-slot=\"{item}\">★ {{ item }}</Window>\n</template>\n\n<!-- Window.vue -->\n<script setup>\ndefineProps(['items']);\n</script>\n\n<template>\n    <ul>\n        <li v-for=\"item in items\" :key=\"item\"><slot :item=\"item\" /></li>\n    </ul>\n</template>\n",
+  "explanation": "Витрина перебирает, хозяйка украшает.",
+  "difficulty": "hard"
+}

@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "vue-ex-019",
+  "locale": "ru",
+  "revision": 1,
+  "language": "vue",
+  "kind": "WebPage",
+  "title": "Попросить добавки",
+  "purpose": "Ребёнок не меняет чужое число, он о нём просит.",
+  "statement": "`Plate` отправляет событие `more` по нажатию. В `App` поймай его и увеличь `portions`.",
+  "starterCode": "<script setup>\nimport {ref} from 'vue';\nimport Plate from './Plate.vue';\n\nconst portions = ref(1);\n</script>\n\n<template>\n    <Plate :count=\"portions\" />\n</template>\n\n<!-- Plate.vue -->\n<script setup>\ndefineProps(['count']);\n\n</script>\n\n<template>\n    <p>Порций: {{ count }}</p>\n    <button>Добавки</button>\n</template>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Две добавки",
+      "select": "p",
+      "text": "Порций: 3",
+      "steps": [
+        "click button",
+        "click button"
+      ]
+    }
+  ],
+  "hints": [
+    "Как отправить событие?",
+    "`emit('more')`, если есть `const emit = defineEmits(['more']);`",
+    "В родителе: <Plate :count=\"portions\" @more=\"portions++\" />"
+  ],
+  "solution": "<script setup>\nimport {ref} from 'vue';\nimport Plate from './Plate.vue';\n\nconst portions = ref(1);\n</script>\n\n<template>\n    <Plate :count=\"portions\" @more=\"portions++\" />\n</template>\n\n<!-- Plate.vue -->\n<script setup>\ndefineProps(['count']);\nconst emit = defineEmits(['more']);\n</script>\n\n<template>\n    <p>Порций: {{ count }}</p>\n    <button @click=\"emit('more')\">Добавки</button>\n</template>\n",
+  "explanation": "Число живёт в `App`, и меняет его только `App`.",
+  "difficulty": "easy"
+}

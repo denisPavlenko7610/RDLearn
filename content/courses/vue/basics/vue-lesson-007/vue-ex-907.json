@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "vue-ex-907",
+  "locale": "ru",
+  "revision": 1,
+  "language": "vue",
+  "kind": "WebPage",
+  "title": "Смета Марка",
+  "purpose": "Вычисление на вычислении спасает от трёх несогласных чисел.",
+  "request": {
+    "programId": "mark-estimate",
+    "speaker": "mark",
+    "mood": "neutral",
+    "text": "Расходы, запас и итог живут в трёх ячейках и не разговаривают друг с другом. Помири их.",
+    "after": {
+      "mood": "happy",
+      "text": "Три числа и одно мнение. Записал как рекорд."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Запас съел премию. Зато арифметика безупречна."
+    }
+  },
+  "statement": "`spent` это сумма `items`. `reserve` это десятая часть `spent`. `total` это их сумма. Все три вычисляются.",
+  "starterCode": "<script setup>\nimport {computed, ref} from 'vue';\n\nconst items = ref([200, 100]);\nconst spent = ref(0);\nconst reserve = ref(0);\nconst total = ref(0);\n</script>\n\n<template>\n    <p class=\"spent\">Расходы: {{ spent }}</p>\n    <p class=\"reserve\">Запас: {{ reserve }}</p>\n    <p class=\"total\">Итог: {{ total }}</p>\n    <button @click=\"items.push(100)\">Ещё сотня</button>\n</template>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Сначала 330",
+      "select": ".total",
+      "text": "Итог: 330"
+    },
+    {
+      "id": "goal-2",
+      "title": "Добавили сотню",
+      "select": ".total",
+      "text": "Итог: 440",
+      "steps": [
+        "click button"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Запас тоже вырос",
+      "select": ".reserve",
+      "text": "Запас: 40",
+      "steps": [
+        "click button"
+      ]
+    }
+  ],
+  "hints": [
+    "С чего начать?",
+    "С суммы: `items.value.reduce((sum, n) => sum + n, 0)`.",
+    "const reserve = computed(() => spent.value / 10); const total = computed(() => spent.value + reserve.value);"
+  ],
+  "solution": "<script setup>\nimport {computed, ref} from 'vue';\n\nconst items = ref([200, 100]);\nconst spent = computed(() => items.value.reduce((sum, item) => sum + item, 0));\nconst reserve = computed(() => spent.value / 10);\nconst total = computed(() => spent.value + reserve.value);\n</script>\n\n<template>\n    <p class=\"spent\">Расходы: {{ spent }}</p>\n    <p class=\"reserve\">Запас: {{ reserve }}</p>\n    <p class=\"total\">Итог: {{ total }}</p>\n    <button @click=\"items.push(100)\">Ещё сотня</button>\n</template>\n",
+  "explanation": "Меняется один список, а за ним всё остальное.",
+  "difficulty": "medium"
+}

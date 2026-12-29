@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "id": "vue-ex-903",
+  "locale": "ru",
+  "revision": 1,
+  "language": "vue",
+  "kind": "WebPage",
+  "title": "Путевой лист",
+  "purpose": "Необязательный проп избавляет от лишних слов в разметке.",
+  "request": {
+    "programId": "travel-sheet",
+    "speaker": "timur",
+    "mood": "neutral",
+    "text": "Лист один, маршруты разные. Если груз хрупкий, пусть пишет. Если нет, пусть молчит, я и так ношу бережно.",
+    "after": {
+      "mood": "happy",
+      "text": "Лист предупредил про вазу. Ваза доехала, я тоже."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Хрупким оказался только мой бутерброд."
+    }
+  },
+  "statement": "`Sheet` принимает `to` и необязательный `fragile`. Абзац `Осторожно` виден только у хрупкого груза.",
+  "starterCode": "<script setup>\nimport Sheet from './Sheet.vue';\n</script>\n\n<template>\n    <Sheet to=\"Музей\" fragile />\n    <Sheet to=\"Склад\" />\n</template>\n\n<!-- Sheet.vue -->\n<script setup lang=\"ts\">\n\n</script>\n\n<template>\n    <h3>?</h3>\n</template>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Два листа",
+      "select": "h3",
+      "count": 2
+    },
+    {
+      "id": "goal-2",
+      "title": "На первом адрес",
+      "select": "h3",
+      "text": "Музей"
+    },
+    {
+      "id": "goal-3",
+      "title": "Предупреждение одно",
+      "select": "p",
+      "count": 1,
+      "text": "Осторожно"
+    }
+  ],
+  "hints": [
+    "Как описать необязательный проп?",
+    "`fragile?: boolean`, а показать через `v-if=\"fragile\"`.",
+    "const {to, fragile = false} = defineProps<{to: string; fragile?: boolean}>();"
+  ],
+  "solution": "<script setup>\nimport Sheet from './Sheet.vue';\n</script>\n\n<template>\n    <Sheet to=\"Музей\" fragile />\n    <Sheet to=\"Склад\" />\n</template>\n\n<!-- Sheet.vue -->\n<script setup lang=\"ts\">\nconst {to, fragile = false} = defineProps<{to: string; fragile?: boolean}>();\n</script>\n\n<template>\n    <h3>{{ to }}</h3>\n    <p v-if=\"fragile\">Осторожно</p>\n</template>\n",
+  "explanation": "Просто `fragile` в теге уже значит «да».",
+  "difficulty": "medium"
+}

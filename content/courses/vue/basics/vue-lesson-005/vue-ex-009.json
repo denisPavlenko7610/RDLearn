@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "vue-ex-009",
+  "locale": "ru",
+  "revision": 1,
+  "language": "vue",
+  "kind": "WebPage",
+  "title": "Страница, не убегай",
+  "purpose": "Перезагрузка при отправке стирает всё, что ввели.",
+  "statement": "При отправке формы страница перезагружается. Останови это добавкой и вызови `save`.",
+  "starterCode": "<script setup>\nimport {ref} from 'vue';\n\nconst status = ref('Черновик');\n\nfunction save() {\n    status.value = 'Сохранено';\n}\n</script>\n\n<template>\n    <form>\n        <button>Сохранить</button>\n    </form>\n    <p>{{ status }}</p>\n</template>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Запись сохранена",
+      "select": "p",
+      "text": "Сохранено",
+      "steps": [
+        "click button"
+      ]
+    }
+  ],
+  "hints": [
+    "Какое событие у формы?",
+    "`submit`, а добавка `.prevent`.",
+    "<form @submit.prevent=\"save\">"
+  ],
+  "solution": "<script setup>\nimport {ref} from 'vue';\n\nconst status = ref('Черновик');\n\nfunction save() {\n    status.value = 'Сохранено';\n}\n</script>\n\n<template>\n    <form @submit.prevent=\"save\">\n        <button>Сохранить</button>\n    </form>\n    <p>{{ status }}</p>\n</template>\n",
+  "explanation": "Функция `save` осталась чистой: в ней только дело.",
+  "difficulty": "easy"
+}

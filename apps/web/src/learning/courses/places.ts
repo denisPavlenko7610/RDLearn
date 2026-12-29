@@ -144,6 +144,11 @@ export const modulePlaces: Readonly<Record<string, PlaceId>> = {
     'react-hooks': 'toolRoom',
     'react-data': 'postOffice',
     'react-quality': 'clinic',
+    // vue
+    'vue-templates': 'printing',
+    'vue-reactivity': 'powerPlant',
+    'vue-structure': 'robotDock',
+    'vue-application': 'controlDesk',
 };
 
 /** The place that stands for a whole course, planned ones included. */

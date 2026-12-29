@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "id": "vue-ex-902",
+  "locale": "ru",
+  "revision": 1,
+  "language": "vue",
+  "kind": "WebPage",
+  "title": "Шкала заряда",
+  "purpose": "Полоска говорит быстрее числа.",
+  "request": {
+    "programId": "charge-bar",
+    "speaker": "delta",
+    "mood": "neutral",
+    "text": "Заряд робота пишу числом. Все спрашивают: «Это много?» Нарисуй полоску, и пусть краснеет, когда мало.",
+    "after": {
+      "mood": "happy",
+      "text": "Полоска красная, и вопросов нет. Все бегут за зарядкой."
+    },
+    "again": {
+      "mood": "proud",
+      "text": "Заряд полный. Полоска во всю ширину, как моё счастье."
+    }
+  },
+  "statement": "Ширина `.bar` равна `charge` процентов. Когда заряд меньше 20, у неё есть класс `low`.",
+  "starterCode": "<script setup>\nimport {ref} from 'vue';\n\nconst charge = ref(30);\n</script>\n\n<template>\n    <div class=\"bar\"></div>\n    <button @click=\"charge -= 20\">Поработать</button>\n</template>\n\n<style scoped>\n.bar { height: 16px; background: limegreen; }\n.low { background: crimson; }\n</style>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Полоска шириной 30 процентов",
+      "select": ".bar",
+      "attributes": {
+        "style": "width: 30%;"
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "При десяти процентах краснеет",
+      "select": ".bar.low",
+      "attributes": {
+        "style": "width: 10%;"
+      },
+      "steps": [
+        "click button"
+      ]
+    }
+  ],
+  "hints": [
+    "Чем задать ширину из данных?",
+    "`:style=\"{width: charge + '%'}\"`",
+    "И рядом :class=\"{low: charge < 20}\"."
+  ],
+  "solution": "<script setup>\nimport {ref} from 'vue';\n\nconst charge = ref(30);\n</script>\n\n<template>\n    <div class=\"bar\" :class=\"{low: charge < 20}\" :style=\"{width: charge + '%'}\"></div>\n    <button @click=\"charge -= 20\">Поработать</button>\n</template>\n\n<style scoped>\n.bar { height: 16px; background: limegreen; }\n.low { background: crimson; }\n</style>\n",
+  "explanation": "Два взгляда на одно число: длина и цвет.",
+  "difficulty": "medium"
+}

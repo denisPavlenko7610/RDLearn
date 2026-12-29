@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "id": "vue-ex-915",
+  "locale": "ru",
+  "revision": 1,
+  "language": "vue",
+  "kind": "WebPage",
+  "title": "Повторить вызов",
+  "purpose": "После ошибки человеку нужна кнопка, а не совет перезагрузить страницу.",
+  "request": {
+    "programId": "retry-call",
+    "speaker": "kai",
+    "mood": "neutral",
+    "text": "Маяк ответил отказом. Экран это честно написал и замолчал навсегда. Дай мне кнопку «Ещё раз».",
+    "after": {
+      "mood": "happy",
+      "text": "Второй вызов прошёл. Маяк просто пил чай."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Маяк ответил сразу. Кажется, ему там скучно."
+    }
+  },
+  "statement": "При ошибке видны текст и кнопка `Ещё раз`. Она вызывает `call` снова и убирает ошибку.",
+  "starterCode": "<script setup>\nimport {ref} from 'vue';\n\nlet tries = 0;\nconst ask = () => new Promise((done, fail) => setTimeout(() => (++tries === 1 ? fail(new Error('Нет связи')) : done('Маяк на связи')), 50));\n\nconst answer = ref('');\nconst error = ref('');\n\nasync function call() {\n    try {\n        answer.value = await ask();\n    } catch (problem) {\n        error.value = problem.message;\n    }\n}\ncall();\n</script>\n\n<template>\n    <p>{{ error || answer }}</p>\n</template>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Первый вызов не удался",
+      "select": "p",
+      "text": "Нет связи",
+      "steps": [
+        "wait 200"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Повтор прошёл",
+      "select": "p",
+      "text": "Маяк на связи",
+      "steps": [
+        "wait 200",
+        "click button",
+        "wait 200"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Кнопка больше не нужна",
+      "select": "button",
+      "count": 0,
+      "steps": [
+        "wait 200",
+        "click button",
+        "wait 200"
+      ]
+    }
+  ],
+  "hints": [
+    "Что очистить перед новым вызовом?",
+    "`error.value = ''`.",
+    "<button v-if=\"error\" @click=\"call\">Ещё раз</button>"
+  ],
+  "solution": "<script setup>\nimport {ref} from 'vue';\n\nlet tries = 0;\nconst ask = () => new Promise((done, fail) => setTimeout(() => (++tries === 1 ? fail(new Error('Нет связи')) : done('Маяк на связи')), 50));\n\nconst answer = ref('');\nconst error = ref('');\n\nasync function call() {\n    error.value = '';\n    try {\n        answer.value = await ask();\n    } catch (problem) {\n        error.value = problem.message;\n    }\n}\ncall();\n</script>\n\n<template>\n    <p>{{ error || answer }}</p>\n    <button v-if=\"error\" @click=\"call\">Ещё раз</button>\n</template>\n",
+  "explanation": "Первый вызов и повтор это одна функция.",
+  "difficulty": "medium"
+}

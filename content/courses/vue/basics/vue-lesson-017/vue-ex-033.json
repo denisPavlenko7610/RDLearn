@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "vue-ex-033",
+  "locale": "ru",
+  "revision": 1,
+  "language": "vue",
+  "kind": "WebPage",
+  "title": "Проверка нашла ошибку",
+  "purpose": "Чтение упавшей проверки экономит час догадок.",
+  "statement": "Проверка пишет: «после двух отмен число не ниже нуля». Исправь `undo` в `useScore`.",
+  "starterCode": "<script setup>\nimport {useScore} from './useScore.ts';\n\nconst {score, add, undo} = useScore();\n</script>\n\n<template>\n    <p>{{ score }}</p>\n    <button class=\"add\" @click=\"add\">Очко</button>\n    <button class=\"undo\" @click=\"undo\">Отмена</button>\n</template>\n\n// useScore.ts\nimport {ref} from 'vue';\n\nexport function useScore() {\n    const score = ref(0);\n    const add = () => score.value++;\n    const undo = () => score.value--;\n    return {score, add, undo};\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Очко засчитано",
+      "select": "p",
+      "text": "1",
+      "steps": [
+        "click .add"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Ниже нуля не ушли",
+      "select": "p",
+      "text": "0",
+      "steps": [
+        "click .add",
+        "click .undo",
+        "click .undo"
+      ]
+    }
+  ],
+  "hints": [
+    "Что происходит при нуле?",
+    "`score.value--` уводит в минус.",
+    "if (score.value > 0) score.value--;"
+  ],
+  "solution": "<script setup>\nimport {useScore} from './useScore.ts';\n\nconst {score, add, undo} = useScore();\n</script>\n\n<template>\n    <p>{{ score }}</p>\n    <button class=\"add\" @click=\"add\">Очко</button>\n    <button class=\"undo\" @click=\"undo\">Отмена</button>\n</template>\n\n// useScore.ts\nimport {ref} from 'vue';\n\nexport function useScore() {\n    const score = ref(0);\n    const add = () => score.value++;\n    const undo = () => {\n        if (score.value > 0) score.value--;\n    };\n    return {score, add, undo};\n}\n",
+  "explanation": "Условие записано там же, где само правило.",
+  "difficulty": "medium"
+}

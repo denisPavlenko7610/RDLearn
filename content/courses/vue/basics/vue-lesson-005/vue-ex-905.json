@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "vue-ex-905",
+  "locale": "ru",
+  "revision": 1,
+  "language": "vue",
+  "kind": "WebPage",
+  "title": "Одноразовый рычаг",
+  "purpose": "Иногда второе нажатие обходится дорого.",
+  "request": {
+    "programId": "single-lever",
+    "speaker": "ren",
+    "mood": "neutral",
+    "text": "Рычаг аварийного сброса дёргают дважды. Для надёжности. Воды потом по колено, для надёжности.",
+    "after": {
+      "mood": "happy",
+      "text": "Дёрнули десять раз, сработало однажды. Сухо."
+    },
+    "again": {
+      "mood": "proud",
+      "text": "Проверил сапоги. Не пригодились."
+    }
+  },
+  "statement": "Рычаг должен сработать только один раз, сколько бы ни нажимали. А кнопка `Доложить` передаёт в `report` слово `Рен`.",
+  "starterCode": "<script setup>\nimport {ref} from 'vue';\n\nconst drops = ref(0);\nconst by = ref('');\n\nfunction report(name) {\n    by.value = `Доложил ${name}`;\n}\n</script>\n\n<template>\n    <p class=\"drops\">{{ drops }}</p>\n    <p class=\"by\">{{ by }}</p>\n    <button class=\"lever\" @click=\"drops++\">Сброс</button>\n    <button class=\"report\">Доложить</button>\n</template>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Сброс один",
+      "select": ".drops",
+      "text": "1",
+      "steps": [
+        "click .lever",
+        "click .lever",
+        "click .lever"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Доклад подписан",
+      "select": ".by",
+      "text": "Доложил Рен",
+      "steps": [
+        "click .report"
+      ]
+    }
+  ],
+  "hints": [
+    "Какая добавка пропускает только первое нажатие?",
+    "`.once`.",
+    "@click.once=\"drops++\" и @click=\"report('Рен')\""
+  ],
+  "solution": "<script setup>\nimport {ref} from 'vue';\n\nconst drops = ref(0);\nconst by = ref('');\n\nfunction report(name) {\n    by.value = `Доложил ${name}`;\n}\n</script>\n\n<template>\n    <p class=\"drops\">{{ drops }}</p>\n    <p class=\"by\">{{ by }}</p>\n    <button class=\"lever\" @click.once=\"drops++\">Сброс</button>\n    <button class=\"report\" @click=\"report('Рен')\">Доложить</button>\n</template>\n",
+  "explanation": "Счётчик не понадобился, хватило слова после точки.",
+  "difficulty": "medium"
+}

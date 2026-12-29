@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "vue-ex-901",
+  "locale": "ru",
+  "revision": 1,
+  "language": "vue",
+  "kind": "WebPage",
+  "title": "Доска кафе",
+  "purpose": "Первый компонент, который кому-то нужен.",
+  "request": {
+    "programId": "chalk-board",
+    "speaker": "zoya",
+    "mood": "neutral",
+    "text": "Мел кончился, а гости идут. Пусть доска сама считает, сколько мест осталось. За столом четверо.",
+    "after": {
+      "mood": "happy",
+      "text": "Доска считает, мел отдыхает. Сэм просит вторую, на кухню."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Мест ноль. Доска невозмутима, в отличие от очереди."
+    }
+  },
+  "statement": "Покажи `Мест: N`: столы, умноженные на четыре. Кнопка занимает один стол.",
+  "starterCode": "<script setup>\nimport {ref} from 'vue';\n\nconst tables = ref(10);\n</script>\n\n<template>\n    <p>Мест: </p>\n    <button>Занять стол</button>\n</template>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Десять столов, сорок мест",
+      "select": "p",
+      "text": "Мест: 40"
+    },
+    {
+      "id": "goal-2",
+      "title": "Минус стол, минус четыре места",
+      "select": "p",
+      "text": "Мест: 36",
+      "steps": [
+        "click button"
+      ]
+    }
+  ],
+  "hints": [
+    "Можно ли считать прямо в скобках?",
+    "Да: `{{ tables * 4 }}`.",
+    "Кнопка: @click=\"tables--\""
+  ],
+  "solution": "<script setup>\nimport {ref} from 'vue';\n\nconst tables = ref(10);\n</script>\n\n<template>\n    <p>Мест: {{ tables * 4 }}</p>\n    <button @click=\"tables--\">Занять стол</button>\n</template>\n",
+  "explanation": "Число мест нигде не хранится, оно получается из столов.",
+  "difficulty": "easy"
+}

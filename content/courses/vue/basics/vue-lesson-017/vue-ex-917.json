@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "vue-ex-917",
+  "locale": "ru",
+  "revision": 1,
+  "language": "vue",
+  "kind": "WebPage",
+  "title": "Приёмка замков",
+  "purpose": "Проверка полезна, когда говорит, что именно не так.",
+  "request": {
+    "programId": "lock-review",
+    "speaker": "vera",
+    "mood": "neutral",
+    "text": "Плотник говорит «всё закрыто». Мне нужен список того, что открыто. Имена, а не настроение.",
+    "after": {
+      "mood": "happy",
+      "text": "Список короткий: «архив». Плотник вздохнул и пошёл."
+    },
+    "again": {
+      "mood": "proud",
+      "text": "Список пуст. Плотник сияет, я проверяю ещё раз."
+    }
+  },
+  "statement": "`failed` это вычисляемый список имён открытых замков. Если он пуст, видно `Принято`, иначе `Открыты: имена через запятую`.",
+  "starterCode": "<script setup>\nimport {computed, ref} from 'vue';\n\nconst locks = ref([{name: 'вход', closed: false}, {name: 'зал', closed: true}, {name: 'архив', closed: false}]);\nconst failed = computed(() => []);\n</script>\n\n<template>\n    <p>Принято</p>\n    <button @click=\"locks.forEach(lock => (lock.closed = true))\">Закрыть всё</button>\n</template>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Названы оба",
+      "select": "p",
+      "text": "Открыты: вход, архив"
+    },
+    {
+      "id": "goal-2",
+      "title": "Всё закрыли",
+      "select": "p",
+      "text": "Принято",
+      "steps": [
+        "click button"
+      ]
+    }
+  ],
+  "hints": [
+    "Какие два метода дадут имена открытых?",
+    "`filter`, потом `map`.",
+    "const failed = computed(() => locks.value.filter(lock => !lock.closed).map(lock => lock.name));"
+  ],
+  "solution": "<script setup>\nimport {computed, ref} from 'vue';\n\nconst locks = ref([{name: 'вход', closed: false}, {name: 'зал', closed: true}, {name: 'архив', closed: false}]);\nconst failed = computed(() => locks.value.filter(lock => !lock.closed).map(lock => lock.name));\n</script>\n\n<template>\n    <p>{{ failed.length ? `Открыты: ${failed.join(', ')}` : 'Принято' }}</p>\n    <button @click=\"locks.forEach(lock => (lock.closed = true))\">Закрыть всё</button>\n</template>\n",
+  "explanation": "Одно вычисление отвечает и на «сколько», и на «какие».",
+  "difficulty": "medium"
+}

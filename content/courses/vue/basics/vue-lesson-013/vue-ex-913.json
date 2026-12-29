@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "vue-ex-913",
+  "locale": "ru",
+  "revision": 1,
+  "language": "vue",
+  "kind": "WebPage",
+  "title": "Счётчик патруля",
+  "purpose": "Логику проверяют в одном месте, а пользуются в десяти.",
+  "request": {
+    "programId": "patrol-counter",
+    "speaker": "timur",
+    "mood": "neutral",
+    "text": "Считаю шаги на трёх маршрутах, и везде один и тот же код. Скопировал ошибку трижды, шагаю в минус.",
+    "after": {
+      "mood": "happy",
+      "text": "Счётчик один, ошибка ушла сразу отовсюду. Ноги тоже довольны."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Дошёл до ста. Дальше только обед."
+    }
+  },
+  "statement": "`useSteps(limit)` возвращает `steps`, `step` и `done`. Шаги не растут выше `limit`, а `done` истинно, когда дошли.",
+  "starterCode": "<script setup>\nimport {useSteps} from './useSteps.ts';\n\nconst {steps: port, step: toPort, done: atPort} = useSteps(2);\nconst {steps: light, step: toLight, done: atLight} = useSteps(3);\n</script>\n\n<template>\n    <button class=\"port\" @click=\"toPort\">{{ port }} {{ atPort ? 'дошли' : 'идём' }}</button>\n    <button class=\"lighthouse\" @click=\"toLight\">{{ light }} {{ atLight ? 'дошли' : 'идём' }}</button>\n</template>\n\n// useSteps.ts\nimport {computed, ref} from 'vue';\n\nexport function useSteps(limit: number) {\n    const steps = ref(0);\n    const done = ref(false);\n    const step = () => steps.value--;\n    return {steps, step, done};\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Прошли два из двух",
+      "select": ".port",
+      "text": "2 дошли",
+      "steps": [
+        "click .port",
+        "click .port",
+        "click .port"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Второй маршрут в пути",
+      "select": ".lighthouse",
+      "text": "1 идём",
+      "steps": [
+        "click .lighthouse"
+      ]
+    }
+  ],
+  "hints": [
+    "Чем выразить «дошли»?",
+    "`computed(() => steps.value >= limit)`.",
+    "const step = () => { if (!done.value) steps.value++; };"
+  ],
+  "solution": "<script setup>\nimport {useSteps} from './useSteps.ts';\n\nconst {steps: port, step: toPort, done: atPort} = useSteps(2);\nconst {steps: light, step: toLight, done: atLight} = useSteps(3);\n</script>\n\n<template>\n    <button class=\"port\" @click=\"toPort\">{{ port }} {{ atPort ? 'дошли' : 'идём' }}</button>\n    <button class=\"lighthouse\" @click=\"toLight\">{{ light }} {{ atLight ? 'дошли' : 'идём' }}</button>\n</template>\n\n// useSteps.ts\nimport {computed, ref} from 'vue';\n\nexport function useSteps(limit: number) {\n    const steps = ref(0);\n    const done = computed(() => steps.value >= limit);\n    const step = () => {\n        if (!done.value) steps.value++;\n    };\n    return {steps, step, done};\n}\n",
+  "explanation": "Правило предела живёт в функции, маршруты о нём не думают.",
+  "difficulty": "medium"
+}

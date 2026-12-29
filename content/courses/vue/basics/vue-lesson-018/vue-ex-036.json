@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "id": "vue-ex-036",
+  "locale": "ru",
+  "revision": 1,
+  "language": "vue",
+  "kind": "WebPage",
+  "title": "Правила доски",
+  "purpose": "Всё, что умеет приложение, помещается в три функции.",
+  "statement": "Допиши в `duties.ts` функции `add`, `toggle` и `remove`. Пустой текст не добавляй.",
+  "starterCode": "<script setup>\nimport {ref} from 'vue';\nimport {add, duties, remove, toggle} from './duties.ts';\n\nconst text = ref('');\n</script>\n\n<template>\n    <input v-model=\"text\"> <button class=\"add\" @click=\"add(text)\">Добавить</button>\n    <ul>\n        <li v-for=\"duty in duties\" :key=\"duty.id\" :class=\"duty.done ? 'done' : 'wait'\">\n            {{ duty.text }}<button class=\"toggle\" @click=\"toggle(duty.id)\" aria-label=\"Готово\"></button><button class=\"remove\" @click=\"remove(duty.id)\" aria-label=\"Удалить\"></button>\n        </li>\n    </ul>\n</template>\n\n// duties.ts\nimport {ref} from 'vue';\n\nexport const duties = ref([{id: 1, text: 'Шлюз', done: false}]);\nlet nextId = 2;\n\nexport function add(text: string) {}\nexport function toggle(id: number) {}\nexport function remove(id: number) {}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Добавилось одно, пустое не прошло",
+      "select": "li",
+      "count": 2,
+      "steps": [
+        "click .add",
+        "type input = Маяк",
+        "click .add"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Первое отмечено",
+      "select": "li:first-child",
+      "attributes": {
+        "class": "done"
+      },
+      "steps": [
+        "click li:first-child .toggle"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Осталось второе",
+      "select": "li",
+      "text": "Маяк",
+      "steps": [
+        "type input = Маяк",
+        "click .add",
+        "click li:first-child .remove"
+      ]
+    }
+  ],
+  "hints": [
+    "Чем найти одно дело, а чем убрать?",
+    "`find` и `filter`.",
+    "const duty = duties.value.find(item => item.id === id); if (duty) duty.done = !duty.done;"
+  ],
+  "solution": "<script setup>\nimport {ref} from 'vue';\nimport {add, duties, remove, toggle} from './duties.ts';\n\nconst text = ref('');\n</script>\n\n<template>\n    <input v-model=\"text\"> <button class=\"add\" @click=\"add(text)\">Добавить</button>\n    <ul>\n        <li v-for=\"duty in duties\" :key=\"duty.id\" :class=\"duty.done ? 'done' : 'wait'\">\n            {{ duty.text }}<button class=\"toggle\" @click=\"toggle(duty.id)\" aria-label=\"Готово\"></button><button class=\"remove\" @click=\"remove(duty.id)\" aria-label=\"Удалить\"></button>\n        </li>\n    </ul>\n</template>\n\n// duties.ts\nimport {ref} from 'vue';\n\nexport const duties = ref([{id: 1, text: 'Шлюз', done: false}]);\nlet nextId = 2;\n\nexport function add(text: string) {\n    if (text.trim()) duties.value.push({id: nextId++, text: text.trim(), done: false});\n}\nexport function toggle(id: number) {\n    const duty = duties.value.find(item => item.id === id);\n    if (duty) duty.done = !duty.done;\n}\nexport function remove(id: number) {\n    duties.value = duties.value.filter(item => item.id !== id);\n}\n",
+  "explanation": "Экран не трогали, а доска ожила.",
+  "difficulty": "hard"
+}

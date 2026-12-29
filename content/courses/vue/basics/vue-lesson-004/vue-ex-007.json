@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "vue-ex-007",
+  "locale": "ru",
+  "revision": 1,
+  "language": "vue",
+  "kind": "WebPage",
+  "title": "Доска рейсов",
+  "purpose": "Список из данных не нужно править руками.",
+  "statement": "Покажи рейсы строками `<li>`: внутри `to`. Ключом возьми `id`.",
+  "starterCode": "<script setup>\nimport {ref} from 'vue';\n\nconst flights = ref([{id: 1, to: 'Маяк'}, {id: 2, to: 'Порт'}]);\n</script>\n\n<template>\n    <ul>\n        <li></li>\n    </ul>\n    <button @click=\"flights.push({id: 3, to: 'Архив'})\">Добавить</button>\n</template>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Два рейса",
+      "select": "li",
+      "count": 2
+    },
+    {
+      "id": "goal-2",
+      "title": "Первый до маяка",
+      "select": "li:first-child",
+      "text": "Маяк"
+    },
+    {
+      "id": "goal-3",
+      "title": "Добавили третий",
+      "select": "li:last-child",
+      "text": "Архив",
+      "steps": [
+        "click button"
+      ]
+    }
+  ],
+  "hints": [
+    "Как повторить тег для каждого элемента?",
+    "`v-for=\"flight in flights\"`",
+    "<li v-for=\"flight in flights\" :key=\"flight.id\">{{ flight.to }}</li>"
+  ],
+  "solution": "<script setup>\nimport {ref} from 'vue';\n\nconst flights = ref([{id: 1, to: 'Маяк'}, {id: 2, to: 'Порт'}]);\n</script>\n\n<template>\n    <ul>\n        <li v-for=\"flight in flights\" :key=\"flight.id\">{{ flight.to }}</li>\n    </ul>\n    <button @click=\"flights.push({id: 3, to: 'Архив'})\">Добавить</button>\n</template>\n",
+  "explanation": "Новый рейс появился сам, шаблон менять не пришлось.",
+  "difficulty": "easy"
+}

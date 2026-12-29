@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "vue-ex-026",
+  "locale": "ru",
+  "revision": 1,
+  "language": "vue",
+  "kind": "WebPage",
+  "title": "Память между визитами",
+  "purpose": "Правило хранения записано один раз и работает везде.",
+  "statement": "`useStored(key, start)` берёт значение из `localStorage`, а при изменении сохраняет. Допиши сохранение.",
+  "starterCode": "<script setup>\nimport {ref} from 'vue';\nimport {useStored} from './useStored.ts';\n\nconst visits = useStored('visits', 0);\nconst saved = ref('');\n\nfunction read() {\n    saved.value = localStorage.getItem('visits') ?? 'пусто';\n}\n</script>\n\n<template>\n    <p>{{ visits }}</p>\n    <button class=\"add\" @click=\"visits++\">Зайти</button>\n    <button class=\"read\" @click=\"read\">Проверить хранилище</button>\n    <p class=\"saved\">{{ saved }}</p>\n</template>\n\n// useStored.ts\nimport {ref, watch} from 'vue';\n\nexport function useStored<T>(key: string, start: T) {\n    const text = localStorage.getItem(key);\n    const value = ref<T>(text === null ? start : JSON.parse(text));\n\n    return value;\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Значение дошло до хранилища",
+      "select": ".saved",
+      "text": "3",
+      "steps": [
+        "click .add",
+        "click .add",
+        "click .add",
+        "click .read"
+      ]
+    }
+  ],
+  "hints": [
+    "Что делает что-то в ответ на изменение?",
+    "`watch`.",
+    "watch(value, now => localStorage.setItem(key, JSON.stringify(now)));"
+  ],
+  "solution": "<script setup>\nimport {ref} from 'vue';\nimport {useStored} from './useStored.ts';\n\nconst visits = useStored('visits', 0);\nconst saved = ref('');\n\nfunction read() {\n    saved.value = localStorage.getItem('visits') ?? 'пусто';\n}\n</script>\n\n<template>\n    <p>{{ visits }}</p>\n    <button class=\"add\" @click=\"visits++\">Зайти</button>\n    <button class=\"read\" @click=\"read\">Проверить хранилище</button>\n    <p class=\"saved\">{{ saved }}</p>\n</template>\n\n// useStored.ts\nimport {ref, watch} from 'vue';\n\nexport function useStored<T>(key: string, start: T) {\n    const text = localStorage.getItem(key);\n    const value = ref<T>(text === null ? start : JSON.parse(text));\n    watch(value, now => localStorage.setItem(key, JSON.stringify(now)));\n    return value;\n}\n",
+  "explanation": "Компонент пользуется обычным `ref` и не знает про хранилище.",
+  "difficulty": "medium"
+}

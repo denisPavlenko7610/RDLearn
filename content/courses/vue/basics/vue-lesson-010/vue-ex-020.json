@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "vue-ex-020",
+  "locale": "ru",
+  "revision": 1,
+  "language": "vue",
+  "kind": "WebPage",
+  "title": "Выключатель со своим v-model",
+  "purpose": "Своё поле должно вести себя как обычное.",
+  "statement": "Допиши `Switch` через `defineModel`: нажатие переключает значение, и родитель это видит.",
+  "starterCode": "<script setup>\nimport {ref} from 'vue';\nimport Switch from './Switch.vue';\n\nconst light = ref(false);\n</script>\n\n<template>\n    <Switch v-model=\"light\" />\n    <p>{{ light ? 'Свет горит' : 'Темно' }}</p>\n</template>\n\n<!-- Switch.vue -->\n<script setup>\nimport {ref} from 'vue';\n\nconst on = ref(false);\n</script>\n\n<template>\n    <button @click=\"on = !on\">{{ on ? 'вкл' : 'выкл' }}</button>\n</template>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Свет включён с обеих сторон",
+      "select": "p",
+      "text": "Свет горит",
+      "steps": [
+        "click button"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "На кнопке то же",
+      "select": "button",
+      "text": "вкл",
+      "steps": [
+        "click button"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Два нажатия гасят",
+      "select": "p",
+      "text": "Темно",
+      "steps": [
+        "click button",
+        "click button"
+      ]
+    }
+  ],
+  "hints": [
+    "Что возвращает `defineModel()`?",
+    "`ref`, запись в который доходит до родителя.",
+    "const on = defineModel(); и @click=\"on = !on\""
+  ],
+  "solution": "<script setup>\nimport {ref} from 'vue';\nimport Switch from './Switch.vue';\n\nconst light = ref(false);\n</script>\n\n<template>\n    <Switch v-model=\"light\" />\n    <p>{{ light ? 'Свет горит' : 'Темно' }}</p>\n</template>\n\n<!-- Switch.vue -->\n<script setup>\nconst on = defineModel();\n</script>\n\n<template>\n    <button @click=\"on = !on\">{{ on ? 'вкл' : 'выкл' }}</button>\n</template>\n",
+  "explanation": "Снаружи обычный `v-model`, внутри одна строка.",
+  "difficulty": "medium"
+}

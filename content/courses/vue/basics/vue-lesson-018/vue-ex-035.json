@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "id": "vue-ex-035",
+  "locale": "ru",
+  "revision": 1,
+  "language": "vue",
+  "kind": "WebPage",
+  "title": "Фильтр дежурств",
+  "purpose": "Хранят один список, а показывают нужную часть.",
+  "statement": "`visible` должен учитывать `filter`: `все`, `ждут`, `готовы`.",
+  "starterCode": "<script setup>\nimport {computed, ref} from 'vue';\n\nconst duties = ref([\n    {id: 1, text: 'Шлюз', done: true},\n    {id: 2, text: 'Маяк', done: false},\n    {id: 3, text: 'Кухня', done: false},\n]);\nconst filter = ref('все');\nconst visible = computed(() => duties.value);\n</script>\n\n<template>\n    <button v-for=\"name in ['все', 'ждут', 'готовы']\" :key=\"name\" @click=\"filter = name\">{{ name }}</button>\n    <ul><li v-for=\"duty in visible\" :key=\"duty.id\">{{ duty.text }}</li></ul>\n</template>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Все три",
+      "select": "li",
+      "count": 3
+    },
+    {
+      "id": "goal-2",
+      "title": "Ждут два",
+      "select": "li",
+      "count": 2,
+      "steps": [
+        "click button:nth-of-type(2)"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Готово одно",
+      "select": "li",
+      "text": "Шлюз",
+      "steps": [
+        "click button:nth-of-type(3)"
+      ]
+    },
+    {
+      "id": "goal-4",
+      "title": "И больше ничего",
+      "select": "li",
+      "count": 1,
+      "steps": [
+        "click button:nth-of-type(3)"
+      ]
+    }
+  ],
+  "hints": [
+    "Из чего вычислить видимые?",
+    "Из `duties` и `filter`.",
+    "duties.value.filter(duty => filter.value === 'все' || (filter.value === 'готовы') === duty.done)"
+  ],
+  "solution": "<script setup>\nimport {computed, ref} from 'vue';\n\nconst duties = ref([\n    {id: 1, text: 'Шлюз', done: true},\n    {id: 2, text: 'Маяк', done: false},\n    {id: 3, text: 'Кухня', done: false},\n]);\nconst filter = ref('все');\nconst visible = computed(() =>\n    duties.value.filter(duty => filter.value === 'все' || (filter.value === 'готовы') === duty.done),\n);\n</script>\n\n<template>\n    <button v-for=\"name in ['все', 'ждут', 'готовы']\" :key=\"name\" @click=\"filter = name\">{{ name }}</button>\n    <ul><li v-for=\"duty in visible\" :key=\"duty.id\">{{ duty.text }}</li></ul>\n</template>\n",
+  "explanation": "Второй список не понадобился, значит, и отстать нечему.",
+  "difficulty": "medium"
+}

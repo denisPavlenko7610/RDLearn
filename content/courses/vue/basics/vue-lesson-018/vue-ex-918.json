@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "id": "vue-ex-918",
+  "locale": "ru",
+  "revision": 1,
+  "language": "vue",
+  "kind": "WebPage",
+  "title": "Честный график",
+  "purpose": "Очередь считает, кто следующий, и ни с кем не ссорится.",
+  "request": {
+    "programId": "fair-rota",
+    "speaker": "mira",
+    "mood": "neutral",
+    "text": "У шлюза дежурят трое по кругу. Все помнят, что вчера дежурили именно они. Пусть считает доска.",
+    "after": {
+      "mood": "happy",
+      "text": "Доска назвала имя. Спорить с доской неловко."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Опять Рен. Доска честная, Рен просто везучий."
+    }
+  },
+  "statement": "Сегодня дежурит `people[day % people.length]`. Покажи `Дежурит: имя`, а кнопка переводит день вперёд.",
+  "starterCode": "<script setup>\nimport {computed, ref} from 'vue';\n\nconst people = ['Рен', 'Даша', 'Кай'];\nconst day = ref(0);\nconst today = computed(() => people[0]);\n</script>\n\n<template>\n    <p>Дежурит: {{ today }}</p>\n    <button>Следующий день</button>\n</template>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Первый день",
+      "select": "p",
+      "text": "Дежурит: Рен"
+    },
+    {
+      "id": "goal-2",
+      "title": "Через три дня снова он",
+      "select": "p",
+      "text": "Дежурит: Рен",
+      "steps": [
+        "click button",
+        "click button",
+        "click button"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Второй день",
+      "select": "p",
+      "text": "Дежурит: Даша",
+      "steps": [
+        "click button"
+      ]
+    }
+  ],
+  "hints": [
+    "Как пойти по кругу?",
+    "Остатком от деления: после последнего снова первый.",
+    "const today = computed(() => people[day.value % people.length]);"
+  ],
+  "solution": "<script setup>\nimport {computed, ref} from 'vue';\n\nconst people = ['Рен', 'Даша', 'Кай'];\nconst day = ref(0);\nconst today = computed(() => people[day.value % people.length]);\n</script>\n\n<template>\n    <p>Дежурит: {{ today }}</p>\n    <button @click=\"day++\">Следующий день</button>\n</template>\n",
+  "explanation": "Имя вычисляется из дня, и вчерашний спор решается сам.",
+  "difficulty": "medium"
+}

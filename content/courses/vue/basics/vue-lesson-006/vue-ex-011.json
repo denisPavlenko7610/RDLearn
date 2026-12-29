@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "vue-ex-011",
+  "locale": "ru",
+  "revision": 1,
+  "language": "vue",
+  "kind": "WebPage",
+  "title": "Датчик на месте",
+  "purpose": "Молчащая копия самая незаметная из ошибок реактивности.",
+  "statement": "`leaves` это копия, поэтому на экране всегда 4. Покажи в шаблоне настоящее поле.",
+  "starterCode": "<script setup>\nimport {reactive} from 'vue';\n\nconst bed = reactive({leaves: 4});\nconst {leaves} = bed;\n</script>\n\n<template>\n    <p>{{ leaves }}</p>\n    <button @click=\"bed.leaves++\">Расти</button>\n</template>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Лист вырос",
+      "select": "p",
+      "text": "5",
+      "steps": [
+        "click button"
+      ]
+    }
+  ],
+  "hints": [
+    "Где живёт настоящее число?",
+    "В `bed.leaves`.",
+    "<p>{{ bed.leaves }}</p>, а строку с разбором можно убрать."
+  ],
+  "solution": "<script setup>\nimport {reactive} from 'vue';\n\nconst bed = reactive({leaves: 4});\n</script>\n\n<template>\n    <p>{{ bed.leaves }}</p>\n    <button @click=\"bed.leaves++\">Расти</button>\n</template>\n",
+  "explanation": "Шаблон читает поле через обёртку, и Vue видит это чтение.",
+  "difficulty": "easy"
+}

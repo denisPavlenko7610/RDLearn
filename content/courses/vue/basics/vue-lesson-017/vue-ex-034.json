@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "vue-ex-034",
+  "locale": "ru",
+  "revision": 1,
+  "language": "vue",
+  "kind": "WebPage",
+  "title": "Тяжёлый расчёт отдельно",
+  "purpose": "Чужая кнопка не должна заставлять считать заново.",
+  "statement": "`sum()` вызывается в шаблоне и считает при каждом обновлении. Сделай `total` вычисляемым и покажи его.",
+  "starterCode": "<script setup>\nimport {computed, ref} from 'vue';\n\nconst numbers = ref([1, 2, 3]);\nconst dark = ref(false);\nconst shownRuns = ref('');\nconst stats = {runs: 0};\n\nfunction total() {\n    stats.runs++;\n    return numbers.value.reduce((sum, n) => sum + n, 0);\n}\n</script>\n\n<template>\n    <main :style=\"{background: dark ? 'lavender' : 'white'}\">\n        <p class=\"total\">{{ total() }}</p>\n        <button class=\"theme\" @click=\"dark = !dark\">Тема</button>\n        <button class=\"show\" @click=\"shownRuns = stats.runs\">Сколько считали?</button>\n        <p class=\"runs\">{{ shownRuns }}</p>\n    </main>\n</template>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Сумма верна",
+      "select": ".total",
+      "text": "6"
+    },
+    {
+      "id": "goal-2",
+      "title": "После смены темы расчёт один",
+      "select": ".runs",
+      "text": "1",
+      "steps": [
+        "click .theme",
+        "click .theme",
+        "click .show"
+      ]
+    }
+  ],
+  "hints": [
+    "Кто помнит ответ, пока источники прежние?",
+    "`computed`.",
+    "const total = computed(() => { stats.runs++; return ... });"
+  ],
+  "solution": "<script setup>\nimport {computed, ref} from 'vue';\n\nconst numbers = ref([1, 2, 3]);\nconst dark = ref(false);\nconst shownRuns = ref('');\nconst stats = {runs: 0};\n\nconst total = computed(() => {\n    stats.runs++;\n    return numbers.value.reduce((sum, n) => sum + n, 0);\n});\n</script>\n\n<template>\n    <main :style=\"{background: dark ? 'lavender' : 'white'}\">\n        <p class=\"total\">{{ total }}</p>\n        <button class=\"theme\" @click=\"dark = !dark\">Тема</button>\n        <button class=\"show\" @click=\"shownRuns = stats.runs\">Сколько считали?</button>\n        <p class=\"runs\">{{ shownRuns }}</p>\n    </main>\n</template>\n",
+  "explanation": "Тему сменили дважды, а расчёт остался один.",
+  "difficulty": "medium"
+}

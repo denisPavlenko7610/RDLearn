@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "vue-ex-910",
+  "locale": "ru",
+  "revision": 1,
+  "language": "vue",
+  "kind": "WebPage",
+  "title": "Заявка на пирог",
+  "purpose": "Вместе с событием передают то, о чём просят.",
+  "request": {
+    "programId": "pie-order",
+    "speaker": "sam",
+    "mood": "neutral",
+    "text": "Кассир кричит «Ещё один!», а чего один, я узнаю по запаху. Пусть кнопка говорит название.",
+    "after": {
+      "mood": "happy",
+      "text": "Кнопка сказала «вишнёвый». Готовлю вишнёвый. Невероятно."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Заказали всё сразу. Кухня аплодирует стоя, сесть некуда."
+    }
+  },
+  "statement": "`Menu` отправляет событие `order` с названием пирога. `App` складывает названия в `orders`.",
+  "starterCode": "<script setup>\nimport {ref} from 'vue';\nimport Menu from './Menu.vue';\n\nconst orders = ref([]);\n</script>\n\n<template>\n    <Menu />\n    <p>{{ orders.join(', ') }}</p>\n</template>\n\n<!-- Menu.vue -->\n<script setup>\nconst pies = ['яблочный', 'вишнёвый'];\n</script>\n\n<template>\n    <section>\n        <button v-for=\"pie in pies\" :key=\"pie\">{{ pie }}</button>\n    </section>\n</template>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Два заказа по порядку",
+      "select": "p",
+      "text": "вишнёвый, яблочный",
+      "steps": [
+        "click button:nth-of-type(2)",
+        "click button:nth-of-type(1)"
+      ]
+    }
+  ],
+  "hints": [
+    "Чем передать название вместе с событием?",
+    "Вторым аргументом: `emit('order', pie)`.",
+    "<Menu @order=\"orders.push($event)\" />"
+  ],
+  "solution": "<script setup>\nimport {ref} from 'vue';\nimport Menu from './Menu.vue';\n\nconst orders = ref([]);\n</script>\n\n<template>\n    <Menu @order=\"orders.push($event)\" />\n    <p>{{ orders.join(', ') }}</p>\n</template>\n\n<!-- Menu.vue -->\n<script setup>\nconst pies = ['яблочный', 'вишнёвый'];\nconst emit = defineEmits(['order']);\n</script>\n\n<template>\n    <section>\n        <button v-for=\"pie in pies\" :key=\"pie\" @click=\"emit('order', pie)\">{{ pie }}</button>\n    </section>\n</template>\n",
+  "explanation": "Меню не знает, что заказы складывают в массив. Ему и не нужно.",
+  "difficulty": "medium"
+}

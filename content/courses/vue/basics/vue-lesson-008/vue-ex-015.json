@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "vue-ex-015",
+  "locale": "ru",
+  "revision": 1,
+  "language": "vue",
+  "kind": "WebPage",
+  "title": "Черновик не пропадёт",
+  "purpose": "Сохранение вручную однажды забывают.",
+  "statement": "При каждом изменении `note` сохрани её в `localStorage` под ключом `note`.",
+  "starterCode": "<script setup>\nimport {ref, watch} from 'vue';\n\nconst note = ref('');\nconst restored = ref('');\n\n\nfunction load() {\n    restored.value = localStorage.getItem('note') ?? 'ничего нет';\n}\n</script>\n\n<template>\n    <input v-model=\"note\">\n    <button @click=\"load\">Загрузить</button>\n    <p>{{ restored }}</p>\n</template>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Заметка вернулась",
+      "select": "p",
+      "text": "Сова в 23:10",
+      "steps": [
+        "type input = Сова в 23:10",
+        "click button"
+      ]
+    }
+  ],
+  "hints": [
+    "Кто следит за значением?",
+    "`watch(note, now => ...)`",
+    "watch(note, now => localStorage.setItem('note', now));"
+  ],
+  "solution": "<script setup>\nimport {ref, watch} from 'vue';\n\nconst note = ref('');\nconst restored = ref('');\nwatch(note, now => localStorage.setItem('note', now));\n\nfunction load() {\n    restored.value = localStorage.getItem('note') ?? 'ничего нет';\n}\n</script>\n\n<template>\n    <input v-model=\"note\">\n    <button @click=\"load\">Загрузить</button>\n    <p>{{ restored }}</p>\n</template>\n",
+  "explanation": "Кнопка «Загрузить» достаёт то, что сохранил наблюдатель.",
+  "difficulty": "easy"
+}

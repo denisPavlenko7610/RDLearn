@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "vue-ex-012",
+  "locale": "ru",
+  "revision": 1,
+  "language": "vue",
+  "kind": "WebPage",
+  "title": "Новый урожай",
+  "purpose": "Список с сервера заменяют целиком, и это не должно ломать экран.",
+  "statement": "После нажатия список остаётся пустым. Переведи `plants` на `ref`.",
+  "starterCode": "<script setup>\nimport {reactive} from 'vue';\n\nconst harvest = () => ['Томат', 'Мята'];\n\nlet plants = reactive([]);\n\nfunction load() {\n    plants = harvest();\n}\n</script>\n\n<template>\n    <button @click=\"load\">Собрать</button>\n    <ul><li v-for=\"plant in plants\" :key=\"plant\">{{ plant }}</li></ul>\n</template>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Урожай на экране",
+      "select": "li",
+      "count": 2,
+      "steps": [
+        "click button"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Первым томат",
+      "select": "li:first-child",
+      "text": "Томат",
+      "steps": [
+        "click button"
+      ]
+    }
+  ],
+  "hints": [
+    "Что происходит с `reactive`, когда переменной дают новый массив?",
+    "Шаблон продолжает смотреть на старый. `ref` хранит коробочку, она та же.",
+    "const plants = ref([]); ... plants.value = harvest();"
+  ],
+  "solution": "<script setup>\nimport {ref} from 'vue';\n\nconst harvest = () => ['Томат', 'Мята'];\n\nconst plants = ref([]);\n\nfunction load() {\n    plants.value = harvest();\n}\n</script>\n\n<template>\n    <button @click=\"load\">Собрать</button>\n    <ul><li v-for=\"plant in plants\" :key=\"plant\">{{ plant }}</li></ul>\n</template>\n",
+  "explanation": "Коробочка осталась на месте, поменялось содержимое.",
+  "difficulty": "medium"
+}

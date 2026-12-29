@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "vue-ex-004",
+  "locale": "ru",
+  "revision": 1,
+  "language": "vue",
+  "kind": "WebPage",
+  "title": "Лампа насоса",
+  "purpose": "Состояние видно раньше, чем прочитан текст.",
+  "statement": "Добавь лампе класс `alarm`, когда давление больше 8. Класс `lamp` должен остаться.",
+  "starterCode": "<script setup>\nimport {ref} from 'vue';\n\nconst pressure = ref(7);\n</script>\n\n<template>\n    <p class=\"lamp\">{{ pressure }}</p>\n    <button @click=\"pressure++\">Добавить</button>\n</template>\n\n<style scoped>\n.lamp { padding: 8px; background: palegreen; }\n.alarm { background: tomato; }\n</style>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Сначала спокойно",
+      "select": ".lamp.alarm",
+      "count": 0
+    },
+    {
+      "id": "goal-2",
+      "title": "Давление 9 включает тревогу",
+      "select": ".lamp.alarm",
+      "text": "9",
+      "steps": [
+        "click button",
+        "click button"
+      ]
+    }
+  ],
+  "hints": [
+    "Как добавить класс по условию?",
+    "`:class=\"{alarm: условие}\"`.",
+    "<p class=\"lamp\" :class=\"{alarm: pressure > 8}\">"
+  ],
+  "solution": "<script setup>\nimport {ref} from 'vue';\n\nconst pressure = ref(7);\n</script>\n\n<template>\n    <p class=\"lamp\" :class=\"{alarm: pressure > 8}\">{{ pressure }}</p>\n    <button @click=\"pressure++\">Добавить</button>\n</template>\n\n<style scoped>\n.lamp { padding: 8px; background: palegreen; }\n.alarm { background: tomato; }\n</style>\n",
+  "explanation": "Постоянный класс и условный не мешают друг другу.",
+  "difficulty": "medium"
+}

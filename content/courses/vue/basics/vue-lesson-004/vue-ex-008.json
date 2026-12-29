@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "vue-ex-008",
+  "locale": "ru",
+  "revision": 1,
+  "language": "vue",
+  "kind": "WebPage",
+  "title": "Пустая полка",
+  "purpose": "Пустой список без объяснения похож на поломку.",
+  "statement": "Если посылок нет, вместо списка покажи `<p>Всё раздали</p>`.",
+  "starterCode": "<script setup>\nimport {ref} from 'vue';\n\nconst parcels = ref(['Чайник']);\n</script>\n\n<template>\n    <ul>\n        <li v-for=\"name in parcels\" :key=\"name\">{{ name }}</li>\n    </ul>\n    <button @click=\"parcels.pop()\">Выдать</button>\n</template>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Пока есть посылка, текста нет",
+      "select": "p",
+      "count": 0
+    },
+    {
+      "id": "goal-2",
+      "title": "Полка пуста",
+      "select": "p",
+      "text": "Всё раздали",
+      "steps": [
+        "click button"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Список убран",
+      "select": "ul",
+      "count": 0,
+      "steps": [
+        "click button"
+      ]
+    }
+  ],
+  "hints": [
+    "Какая пара показывает одно из двух?",
+    "`v-if` на списке, `v-else` сразу после него.",
+    "<ul v-if=\"parcels.length\">…</ul> <p v-else>Всё раздали</p>"
+  ],
+  "solution": "<script setup>\nimport {ref} from 'vue';\n\nconst parcels = ref(['Чайник']);\n</script>\n\n<template>\n    <ul v-if=\"parcels.length\">\n        <li v-for=\"name in parcels\" :key=\"name\">{{ name }}</li>\n    </ul>\n    <p v-else>Всё раздали</p>\n    <button @click=\"parcels.pop()\">Выдать</button>\n</template>\n",
+  "explanation": "Человек видит причину, а не белое место.",
+  "difficulty": "medium"
+}

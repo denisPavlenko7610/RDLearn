@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "vue-ex-914",
+  "locale": "ru",
+  "revision": 1,
+  "language": "vue",
+  "kind": "WebPage",
+  "title": "Общий журнал",
+  "purpose": "Правила изменения держат там же, где данные.",
+  "request": {
+    "programId": "shared-journal",
+    "speaker": "mark",
+    "mood": "neutral",
+    "text": "Журнал один, а пишут в него кто как. Кто-то вписал пустую строку. Трижды. Пусть журнал проверяет сам.",
+    "after": {
+      "mood": "happy",
+      "text": "Пустые строки отклонены. Журнал впервые строже меня."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Мне отказали. Согласен, было пусто."
+    }
+  },
+  "statement": "В `journal.ts` функция `write` добавляет запись, только если после `trim()` в ней что-то есть. `count` считает записи.",
+  "starterCode": "<script setup>\nimport {count, write} from './journal.ts';\n</script>\n\n<template>\n    <p class=\"count\">Записей: {{ count }}</p>\n    <button class=\"good\" @click=\"write('Смена принята')\">Записать</button>\n    <button class=\"empty\" @click=\"write('   ')\">Записать пустоту</button>\n</template>\n\n// journal.ts\nimport {computed, ref} from 'vue';\n\nconst lines = ref<string[]>([]);\n\nexport const count = ref(0);\nexport function write(text: string) {\n    lines.value.push(text);\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Настоящая запись прошла",
+      "select": ".count",
+      "text": "Записей: 1",
+      "steps": [
+        "click .good"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Пустые отклонены",
+      "select": ".count",
+      "text": "Записей: 1",
+      "steps": [
+        "click .good",
+        "click .empty",
+        "click .empty"
+      ]
+    }
+  ],
+  "hints": [
+    "Что проверить до `push`?",
+    "`if (!text.trim()) return;`",
+    "export const count = computed(() => lines.value.length);"
+  ],
+  "solution": "<script setup>\nimport {count, write} from './journal.ts';\n</script>\n\n<template>\n    <p class=\"count\">Записей: {{ count }}</p>\n    <button class=\"good\" @click=\"write('Смена принята')\">Записать</button>\n    <button class=\"empty\" @click=\"write('   ')\">Записать пустоту</button>\n</template>\n\n// journal.ts\nimport {computed, ref} from 'vue';\n\nconst lines = ref<string[]>([]);\n\nexport const count = computed(() => lines.value.length);\nexport function write(text: string) {\n    if (!text.trim()) return;\n    lines.value.push(text);\n}\n",
+  "explanation": "Проверка одна, и обойти её из компонента нельзя.",
+  "difficulty": "medium"
+}

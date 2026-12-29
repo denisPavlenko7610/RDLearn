@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "id": "vue-ex-916",
+  "locale": "ru",
+  "revision": 1,
+  "language": "vue",
+  "kind": "WebPage",
+  "title": "Мастер посылки",
+  "purpose": "Шаги удобно хранить списком и двигаться по нему числом.",
+  "request": {
+    "programId": "parcel-wizard",
+    "speaker": "arsen",
+    "mood": "neutral",
+    "text": "Анкета посылки на четыре листа. Люди теряют второй. Сделай шаги: один экран, одна кнопка «Дальше».",
+    "after": {
+      "mood": "happy",
+      "text": "Три шага, ни одного потерянного листа. Скрепка уволена."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Дошли до конца быстрее, чем нашлась ручка."
+    }
+  },
+  "statement": "Показывай компонент `steps[index]`. Кнопка `Дальше` ведёт к следующему шагу и пропадает на последнем.",
+  "starterCode": "<script setup>\nimport {ref} from 'vue';\nimport Address from './Address.vue';\nimport Weight from './Weight.vue';\nimport Done from './Done.vue';\n\nconst steps = [Address, Weight, Done];\nconst index = ref(0);\n</script>\n\n<template>\n    <Address />\n    <button>Дальше</button>\n</template>\n\n<!-- Address.vue -->\n<template><h3>Адрес</h3></template>\n\n<!-- Weight.vue -->\n<template><h3>Вес</h3></template>\n\n<!-- Done.vue -->\n<template><h3>Готово</h3></template>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Начинаем с адреса",
+      "select": "h3",
+      "text": "Адрес"
+    },
+    {
+      "id": "goal-2",
+      "title": "Второй шаг",
+      "select": "h3",
+      "text": "Вес",
+      "steps": [
+        "click button"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "В конце кнопки нет",
+      "select": "button",
+      "count": 0,
+      "steps": [
+        "click button",
+        "click button"
+      ]
+    }
+  ],
+  "hints": [
+    "Какой компонент сейчас нужен?",
+    "`steps[index]`: подставь его в `:is`.",
+    "<button v-if=\"index < steps.length - 1\" @click=\"index++\">Дальше</button>"
+  ],
+  "solution": "<script setup>\nimport {ref} from 'vue';\nimport Address from './Address.vue';\nimport Weight from './Weight.vue';\nimport Done from './Done.vue';\n\nconst steps = [Address, Weight, Done];\nconst index = ref(0);\n</script>\n\n<template>\n    <component :is=\"steps[index]\" />\n    <button v-if=\"index < steps.length - 1\" @click=\"index++\">Дальше</button>\n</template>\n\n<!-- Address.vue -->\n<template><h3>Адрес</h3></template>\n\n<!-- Weight.vue -->\n<template><h3>Вес</h3></template>\n\n<!-- Done.vue -->\n<template><h3>Готово</h3></template>\n",
+  "explanation": "Новый шаг добавится в массив, и мастер о нём узнает сам.",
+  "difficulty": "medium"
+}

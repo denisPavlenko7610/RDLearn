@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "vue-ex-027",
+  "locale": "ru",
+  "revision": 1,
+  "language": "vue",
+  "kind": "WebPage",
+  "title": "Сигнал через этажи",
+  "purpose": "Промежуточный компонент не должен носить чужие данные.",
+  "statement": "Лампа ждёт `level`. Отдай его в `App` через `provide`, а в `Lamp` возьми через `inject`.",
+  "starterCode": "<script setup>\nimport {provide, ref} from 'vue';\nimport Corridor from './Corridor.vue';\n\nconst level = ref(1);\n</script>\n\n<template>\n    <Corridor />\n    <button @click=\"level++\">Ярче</button>\n</template>\n\n<!-- Corridor.vue -->\n<script setup>\nimport Lamp from './Lamp.vue';\n</script>\n\n<template><Lamp /></template>\n\n<!-- Lamp.vue -->\n<script setup>\nimport {ref} from 'vue';\n\nconst level = ref('?');\n</script>\n\n<template><p>Уровень: {{ level }}</p></template>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Лампа видит начало",
+      "select": "p",
+      "text": "Уровень: 1"
+    },
+    {
+      "id": "goal-2",
+      "title": "И видит изменения",
+      "select": "p",
+      "text": "Уровень: 2",
+      "steps": [
+        "click button"
+      ]
+    }
+  ],
+  "hints": [
+    "Какая пара функций нужна?",
+    "`provide('level', level)` сверху, `inject('level')` снизу.",
+    "Передавай сам `ref`, а не `level.value`, иначе связь порвётся."
+  ],
+  "solution": "<script setup>\nimport {provide, ref} from 'vue';\nimport Corridor from './Corridor.vue';\n\nconst level = ref(1);\nprovide('level', level);\n</script>\n\n<template>\n    <Corridor />\n    <button @click=\"level++\">Ярче</button>\n</template>\n\n<!-- Corridor.vue -->\n<script setup>\nimport Lamp from './Lamp.vue';\n</script>\n\n<template><Lamp /></template>\n\n<!-- Lamp.vue -->\n<script setup>\nimport {inject} from 'vue';\n\nconst level = inject('level');\n</script>\n\n<template><p>Уровень: {{ level }}</p></template>\n",
+  "explanation": "Коридор остался коридором: он ничего не знает.",
+  "difficulty": "easy"
+}

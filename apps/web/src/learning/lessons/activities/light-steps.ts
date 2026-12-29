@@ -232,3 +232,11 @@ export function getStartOrder(lines: readonly string[]): number[] {
     // A rotation always differs from the correct order when not all lines are equal.
     return isOrdered(lines, order) ? lines.map((_, index) => (index + 1) % lines.length) : order;
 }
+
+/** Prose has Russian words outside of quotes and tags; a name such as `HashSet` or a call has none. */
+export function looksLikeCode(text: string): boolean {
+    if (text.includes('`')) return false;
+    const bare = text.replace(/(['"]).*?\1/g, '').replace(/>[^<]*</g, '><');
+    if (/\p{Script=Cyrillic}/u.test(bare)) return false;
+    return !text.includes(' ') || /[(){}[\]<>=;.:@#$_/+*-]/.test(text);
+}

@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "id": "vue-ex-906",
+  "locale": "ru",
+  "revision": 1,
+  "language": "vue",
+  "kind": "WebPage",
+  "title": "Паспорт томата",
+  "purpose": "Поля вложенного объекта можно менять прямо на месте.",
+  "request": {
+    "programId": "tomato-passport",
+    "speaker": "aravind",
+    "mood": "neutral",
+    "text": "У томата есть паспорт: имя, рост, полив. Полил, а паспорт не заметил. Томат обижен.",
+    "after": {
+      "mood": "happy",
+      "text": "Паспорт полон, томат тоже. Растём официально."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Томат выше меня. Паспорт просит новую страницу."
+    }
+  },
+  "statement": "`water()` прибавляет единицу к `tomato.care.water` и два к `tomato.height`.",
+  "starterCode": "<script setup>\nimport {ref} from 'vue';\n\nconst tomato = ref({height: 10, care: {water: 0}});\n\nfunction water() {\n\n}\n</script>\n\n<template>\n    <p class=\"height\">Рост: {{ tomato.height }}</p>\n    <p class=\"water\">Полив: {{ tomato.care.water }}</p>\n    <button @click=\"water\">Полить</button>\n</template>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Полит один раз",
+      "select": ".water",
+      "text": "Полив: 1",
+      "steps": [
+        "click button"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Вырос после двух поливов",
+      "select": ".height",
+      "text": "Рост: 14",
+      "steps": [
+        "click button",
+        "click button"
+      ]
+    }
+  ],
+  "hints": [
+    "`tomato` это `ref`. Как добраться до полей?",
+    "Через `.value`: `tomato.value.height`.",
+    "tomato.value.care.water++; tomato.value.height += 2;"
+  ],
+  "solution": "<script setup>\nimport {ref} from 'vue';\n\nconst tomato = ref({height: 10, care: {water: 0}});\n\nfunction water() {\n    tomato.value.care.water++;\n    tomato.value.height += 2;\n}\n</script>\n\n<template>\n    <p class=\"height\">Рост: {{ tomato.height }}</p>\n    <p class=\"water\">Полив: {{ tomato.care.water }}</p>\n    <button @click=\"water\">Полить</button>\n</template>\n",
+  "explanation": "Vue следит и за вложенным `care`, отдельный `ref` для него не нужен.",
+  "difficulty": "medium"
+}

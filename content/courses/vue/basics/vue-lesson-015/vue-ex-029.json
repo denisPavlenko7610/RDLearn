@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "vue-ex-029",
+  "locale": "ru",
+  "revision": 1,
+  "language": "vue",
+  "kind": "WebPage",
+  "title": "Честное ожидание",
+  "purpose": "Пустой экран похож на поломку, слово «загружаю» нет.",
+  "statement": "Пока `loading` истинно, показывай `<p>Загружаю…</p>`, а список только потом.",
+  "starterCode": "<script setup>\nimport {ref} from 'vue';\n\nconst loading = ref(true);\nconst maps = ref([]);\n\nsetTimeout(() => {\n    maps.value = ['Север', 'Юг'];\n    loading.value = false;\n}, 150);\n</script>\n\n<template>\n    <ul>\n        <li v-for=\"map in maps\" :key=\"map\">{{ map }}</li>\n    </ul>\n</template>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Сначала ожидание",
+      "select": "p",
+      "text": "Загружаю…"
+    },
+    {
+      "id": "goal-2",
+      "title": "Потом список",
+      "select": "li",
+      "count": 2,
+      "steps": [
+        "wait 400"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "И ожидание ушло",
+      "select": "p",
+      "count": 0,
+      "steps": [
+        "wait 400"
+      ]
+    }
+  ],
+  "hints": [
+    "Какая пара показывает одно из двух?",
+    "`v-if=\"loading\"` и `v-else`.",
+    "<p v-if=\"loading\">Загружаю…</p> <ul v-else>…</ul>"
+  ],
+  "solution": "<script setup>\nimport {ref} from 'vue';\n\nconst loading = ref(true);\nconst maps = ref([]);\n\nsetTimeout(() => {\n    maps.value = ['Север', 'Юг'];\n    loading.value = false;\n}, 150);\n</script>\n\n<template>\n    <p v-if=\"loading\">Загружаю…</p>\n    <ul v-else>\n        <li v-for=\"map in maps\" :key=\"map\">{{ map }}</li>\n    </ul>\n</template>\n",
+  "explanation": "Человек знает, что его услышали.",
+  "difficulty": "easy"
+}

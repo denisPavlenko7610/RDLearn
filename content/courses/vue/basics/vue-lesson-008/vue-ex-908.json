@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "id": "vue-ex-908",
+  "locale": "ru",
+  "revision": 1,
+  "language": "vue",
+  "kind": "WebPage",
+  "title": "Журнал сов",
+  "purpose": "Прежнее значение помогает понять, что именно случилось.",
+  "request": {
+    "programId": "owl-log",
+    "speaker": "iona",
+    "mood": "neutral",
+    "text": "Число сов меняется, а я узнаю об этом утром. Пусть журнал пишет сам: сколько было и сколько стало.",
+    "after": {
+      "mood": "happy",
+      "text": "Журнал полон сов. И ни одной моей помарки."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Было две, стало три. Кажется, они тоже читают журнал."
+    }
+  },
+  "statement": "При изменении `owls` добавь в `log` строку `было 2, стало 3` с настоящими числами.",
+  "starterCode": "<script setup>\nimport {ref, watch} from 'vue';\n\nconst owls = ref(2);\nconst log = ref([]);\n\n</script>\n\n<template>\n    <button class=\"in\" @click=\"owls++\">Прилетела</button>\n    <button class=\"out\" @click=\"owls--\">Улетела</button>\n    <ul><li v-for=\"line in log\" :key=\"line\">{{ line }}</li></ul>\n</template>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Первая запись",
+      "select": "li:first-child",
+      "text": "было 2, стало 3",
+      "steps": [
+        "click .in"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Записи две, вторая про отлёт",
+      "select": "li:last-child",
+      "text": "было 3, стало 2",
+      "steps": [
+        "click .in",
+        "click .out"
+      ]
+    }
+  ],
+  "hints": [
+    "Что получает функция `watch`?",
+    "Два значения: новое и старое.",
+    "watch(owls, (now, before) => log.value.push(`было ${before}, стало ${now}`));"
+  ],
+  "solution": "<script setup>\nimport {ref, watch} from 'vue';\n\nconst owls = ref(2);\nconst log = ref([]);\nwatch(owls, (now, before) => log.value.push(`было ${before}, стало ${now}`));\n</script>\n\n<template>\n    <button class=\"in\" @click=\"owls++\">Прилетела</button>\n    <button class=\"out\" @click=\"owls--\">Улетела</button>\n    <ul><li v-for=\"line in log\" :key=\"line\">{{ line }}</li></ul>\n</template>\n",
+  "explanation": "Старое значение дал наблюдатель, хранить его не пришлось.",
+  "difficulty": "medium"
+}

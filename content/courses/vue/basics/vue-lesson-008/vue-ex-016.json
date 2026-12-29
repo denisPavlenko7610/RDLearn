@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "vue-ex-016",
+  "locale": "ru",
+  "revision": 1,
+  "language": "vue",
+  "kind": "WebPage",
+  "title": "Дождись, пока допечатают",
+  "purpose": "Один запрос вместо десяти экономит и сервер, и терпение.",
+  "statement": "`search` вызывается на каждое изменение. Отложи вызов на 100 мс и отменяй прошлый таймер через `onWatcherCleanup`.",
+  "starterCode": "<script setup>\nimport {nextTick, onWatcherCleanup, ref, watch} from 'vue';\n\nconst query = ref('');\nconst calls = ref(0);\nconst last = ref('');\n\nfunction search(text) {\n    calls.value++;\n    last.value = text;\n}\n\nwatch(query, text => {\n    search(text);\n});\n\nasync function typeTwice() {\n    query.value = 'ма';\n    await nextTick();\n    query.value = 'маяк';\n}\n</script>\n\n<template>\n    <button class=\"two\" @click=\"typeTwice\">Набрать «ма», потом «маяк»</button>\n    <p class=\"calls\">{{ calls }}</p>\n    <p class=\"last\">{{ last }}</p>\n</template>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Два изменения подряд, поиск один",
+      "select": ".calls",
+      "text": "1",
+      "steps": [
+        "click .two",
+        "wait 400"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Искали последнее",
+      "select": ".last",
+      "text": "маяк",
+      "steps": [
+        "click .two",
+        "wait 400"
+      ]
+    }
+  ],
+  "hints": [
+    "Что поставить вместо прямого вызова?",
+    "`const timer = setTimeout(() => search(text), 100);`",
+    "onWatcherCleanup(() => clearTimeout(timer));"
+  ],
+  "solution": "<script setup>\nimport {nextTick, onWatcherCleanup, ref, watch} from 'vue';\n\nconst query = ref('');\nconst calls = ref(0);\nconst last = ref('');\n\nfunction search(text) {\n    calls.value++;\n    last.value = text;\n}\n\nwatch(query, text => {\n    const timer = setTimeout(() => search(text), 100);\n    onWatcherCleanup(() => clearTimeout(timer));\n});\n\nasync function typeTwice() {\n    query.value = 'ма';\n    await nextTick();\n    query.value = 'маяк';\n}\n</script>\n\n<template>\n    <button class=\"two\" @click=\"typeTwice\">Набрать «ма», потом «маяк»</button>\n    <p class=\"calls\">{{ calls }}</p>\n    <p class=\"last\">{{ last }}</p>\n</template>\n",
+  "explanation": "Каждое новое изменение снимает прошлый таймер, доживает только последний.",
+  "difficulty": "hard"
+}

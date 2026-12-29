@@ -43,6 +43,9 @@ async function show(kind: LivePageKind, source: string) {
     }
 }
 
+const maxExtraWait = 2_000;
+const retryPause = 100;
+
 async function checkGoal(goal: PageGoal, kind: LivePageKind, source: string): Promise<PageProblem | null> {
     await show(kind, source);
     await settle();
@@ -50,7 +53,14 @@ async function checkGoal(goal: PageGoal, kind: LivePageKind, source: string): Pr
         if (failure !== undefined) break;
         if (!(await doStep(step))) return {kind: 'step', step};
     }
-    return failure === undefined ? findPageProblem(goal, document) : {kind: 'error', message: failure};
+    let problem = findPageProblem(goal, document);
+    // Browsers slow down the timers of hidden frames, so a goal that ends with waiting gets more time.
+    const patience = goal.steps?.at(-1)?.startsWith('wait ') ? maxExtraWait : 0;
+    for (let waited = 0; problem && failure === undefined && waited < patience; waited += retryPause) {
+        await doStep(`wait ${retryPause}`);
+        problem = findPageProblem(goal, document);
+    }
+    return failure === undefined ? problem : {kind: 'error', message: failure};
 }
 
 function describeValue(value: unknown): string {

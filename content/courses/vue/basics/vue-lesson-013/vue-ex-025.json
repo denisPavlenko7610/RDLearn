@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "vue-ex-025",
+  "locale": "ru",
+  "revision": 1,
+  "language": "vue",
+  "kind": "WebPage",
+  "title": "Общий переключатель",
+  "purpose": "Повтор из трёх строк превращается в одно слово.",
+  "statement": "Допиши `useToggle`: верни `on` и функцию `toggle`, которая его переключает.",
+  "starterCode": "<script setup>\nimport {useToggle} from './useToggle.ts';\n\nconst {on: kitchen, toggle: toggleKitchen} = useToggle();\nconst {on: hall, toggle: toggleHall} = useToggle();\n</script>\n\n<template>\n    <button class=\"a\" @click=\"toggleKitchen\">{{ kitchen ? 'горит' : 'темно' }}</button>\n    <button class=\"b\" @click=\"toggleHall\">{{ hall ? 'горит' : 'темно' }}</button>\n</template>\n\n// useToggle.ts\nimport {ref} from 'vue';\n\nexport function useToggle() {\n    const on = ref(false);\n    return {on, toggle: () => {}};\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Первая лампа горит",
+      "select": ".a",
+      "text": "горит",
+      "steps": [
+        "click .a"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Вторая не тронута",
+      "select": ".b",
+      "text": "темно",
+      "steps": [
+        "click .a"
+      ]
+    }
+  ],
+  "hints": [
+    "Что хранит функция внутри?",
+    "`const on = ref(false);`",
+    "return {on, toggle: () => (on.value = !on.value)};"
+  ],
+  "solution": "<script setup>\nimport {useToggle} from './useToggle.ts';\n\nconst {on: kitchen, toggle: toggleKitchen} = useToggle();\nconst {on: hall, toggle: toggleHall} = useToggle();\n</script>\n\n<template>\n    <button class=\"a\" @click=\"toggleKitchen\">{{ kitchen ? 'горит' : 'темно' }}</button>\n    <button class=\"b\" @click=\"toggleHall\">{{ hall ? 'горит' : 'темно' }}</button>\n</template>\n\n// useToggle.ts\nimport {ref} from 'vue';\n\nexport function useToggle() {\n    const on = ref(false);\n    return {on, toggle: () => (on.value = !on.value)};\n}\n",
+  "explanation": "Каждый вызов завёл свой `ref`, поэтому лампы независимы.",
+  "difficulty": "easy"
+}

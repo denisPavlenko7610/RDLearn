@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "vue-ex-018",
+  "locale": "ru",
+  "revision": 1,
+  "language": "vue",
+  "kind": "WebPage",
+  "title": "Дни дежурства",
+  "purpose": "Набор галочек удобно хранить одним списком.",
+  "statement": "Свяжи галочки с массивом `days`, чтобы выбранные дни попадали в него.",
+  "starterCode": "<script setup>\nimport {ref} from 'vue';\n\nconst days = ref([]);\n</script>\n\n<template>\n    <label v-for=\"day in ['пн', 'ср', 'пт']\" :key=\"day\">\n        <input type=\"checkbox\"> {{ day }}\n    </label>\n    <p>{{ days.join(', ') }}</p>\n</template>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Выбраны два дня",
+      "select": "p",
+      "text": "ср, пт",
+      "steps": [
+        "click label:nth-of-type(2) input",
+        "click label:nth-of-type(3) input"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Передумали про среду",
+      "select": "p",
+      "text": "пт",
+      "steps": [
+        "click label:nth-of-type(2) input",
+        "click label:nth-of-type(3) input",
+        "click label:nth-of-type(2) input"
+      ]
+    }
+  ],
+  "hints": [
+    "Что нужно каждой галочке, кроме `v-model`?",
+    "`:value=\"day\"`: это значение и попадёт в массив.",
+    "<input type=\"checkbox\" :value=\"day\" v-model=\"days\">"
+  ],
+  "solution": "<script setup>\nimport {ref} from 'vue';\n\nconst days = ref([]);\n</script>\n\n<template>\n    <label v-for=\"day in ['пн', 'ср', 'пт']\" :key=\"day\">\n        <input type=\"checkbox\" :value=\"day\" v-model=\"days\"> {{ day }}\n    </label>\n    <p>{{ days.join(', ') }}</p>\n</template>\n",
+  "explanation": "Снятая галочка уйдёт из массива сама.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "id": "vue-ex-904",
+  "locale": "ru",
+  "revision": 1,
+  "language": "vue",
+  "kind": "WebPage",
+  "title": "Полка выдачи",
+  "purpose": "Удаление по ключу не задевает соседей.",
+  "request": {
+    "programId": "pickup-shelf",
+    "speaker": "arsen",
+    "mood": "neutral",
+    "text": "Выдаю посылку, а со списка пропадает соседняя. Люди волнуются, соседи тоже.",
+    "after": {
+      "mood": "happy",
+      "text": "Выдал чайник, исчез чайник. Мир снова логичен."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Полка пуста. Стою один, как невостребованная посылка."
+    }
+  },
+  "statement": "Кнопка в строке должна убрать именно эту посылку. Сейчас всегда уходит первая.",
+  "starterCode": "<script setup>\nimport {ref} from 'vue';\n\nconst parcels = ref([{id: 7, name: 'Чайник'}, {id: 8, name: 'Книга'}, {id: 9, name: 'Лампа'}]);\n\nfunction give(id) {\n    parcels.value.shift();\n}\n</script>\n\n<template>\n    <ul>\n        <li v-for=\"parcel in parcels\" :key=\"parcel.id\">\n            <b>{{ parcel.name }}</b> <button @click=\"give(parcel.id)\">Выдать</button>\n        </li>\n    </ul>\n</template>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Осталось две посылки",
+      "select": "li",
+      "count": 2,
+      "steps": [
+        "click li:nth-child(2) button"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Первая на месте",
+      "select": "li:first-child b",
+      "text": "Чайник",
+      "steps": [
+        "click li:nth-child(2) button"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Вторая теперь Лампа",
+      "select": "li:last-child b",
+      "text": "Лампа",
+      "steps": [
+        "click li:nth-child(2) button"
+      ]
+    }
+  ],
+  "hints": [
+    "Как найти посылку по её `id`?",
+    "Оставить все остальные: `filter(p => p.id !== id)`.",
+    "parcels.value = parcels.value.filter(parcel => parcel.id !== id);"
+  ],
+  "solution": "<script setup>\nimport {ref} from 'vue';\n\nconst parcels = ref([{id: 7, name: 'Чайник'}, {id: 8, name: 'Книга'}, {id: 9, name: 'Лампа'}]);\n\nfunction give(id) {\n    parcels.value = parcels.value.filter(parcel => parcel.id !== id);\n}\n</script>\n\n<template>\n    <ul>\n        <li v-for=\"parcel in parcels\" :key=\"parcel.id\">\n            <b>{{ parcel.name }}</b> <button @click=\"give(parcel.id)\">Выдать</button>\n        </li>\n    </ul>\n</template>\n",
+  "explanation": "Условие смотрит на `id`, а не на место в списке.",
+  "difficulty": "medium"
+}
