@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-002",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Тестовый адаптер",
+  "statement": "Передай вывод через интерфейс, чтобы в проверке собирать строки в список.",
+  "starterCode": "using System.Collections.Generic;\n\nint total = 110;\nvar lines = new List<string>();\nvar receipt = new Receipt(new ListOutput(lines));\nreceipt.Print(total);\nConsole.WriteLine($\"{lines.Count}\");\n\ninterface IOutput\n{\n    void Write(string text);\n}\n\nclass ListOutput(List<string> lines) : IOutput\n{\n    public void Write(string text) => lines.Add(text);\n}\n\nclass Receipt(IOutput output)\n{\n    public void Print(int sum) => Console.WriteLine($\"К оплате: {sum}\");\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1 К оплате: 110\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int total = 110;",
+          "to": "int total = 95;"
+        }
+      ],
+      "expectedStdout": "1 К оплате: 95\n"
+    }
+  ],
+  "hints": [
+    "Что должен получать `Receipt`?",
+    "Интерфейс вывода.",
+    "output.Write вместо Console.WriteLine."
+  ],
+  "solution": "using System.Collections.Generic;\n\nint total = 110;\nvar lines = new List<string>();\nvar receipt = new Receipt(new ListOutput(lines));\nreceipt.Print(total);\nConsole.WriteLine($\"{lines.Count} {lines[0]}\");\n\ninterface IOutput\n{\n    void Write(string text);\n}\n\nclass ListOutput(List<string> lines) : IOutput\n{\n    public void Write(string text) => lines.Add(text);\n}\n\nclass Receipt(IOutput output)\n{\n    public void Print(int sum) => output.Write($\"К оплате: {sum}\");\n}\n",
+  "explanation": "Тестовый адаптер видит, что напечатал бы чек.",
+  "difficulty": "medium",
+  "purpose": "Отделить расчёт от вывода."
+}

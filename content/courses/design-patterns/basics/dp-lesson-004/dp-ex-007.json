@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-007",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Прямоугольник и квадрат",
+  "statement": "Выведи площадь обеих фигур через общий интерфейс, без наследования квадрата от прямоугольника.",
+  "starterCode": "int side = 4;\nIShape[] shapes = { new Rect(side, 5), new Square(side) };\nforeach (var shape in shapes)\n    Console.WriteLine(shape.Area());\n\ninterface IShape\n{\n    int Area();\n}\n\nrecord Rect(int Width, int Height) : IShape\n{\n    public int Area() => Width * Height;\n}\n\nrecord Square(int Side) : IShape\n{\n    public int Area() => Side * 2;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "20\n16\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int side = 4;",
+          "to": "int side = 7;"
+        }
+      ],
+      "expectedStdout": "35\n49\n"
+    }
+  ],
+  "hints": [
+    "Что у фигур общее?",
+    "Площадь.",
+    "interface IShape { int Area(); }"
+  ],
+  "solution": "int side = 4;\nIShape[] shapes = { new Rect(side, 5), new Square(side) };\nforeach (var shape in shapes)\n    Console.WriteLine(shape.Area());\n\ninterface IShape\n{\n    int Area();\n}\n\nrecord Rect(int Width, int Height) : IShape\n{\n    public int Area() => Width * Height;\n}\n\nrecord Square(int Side) : IShape\n{\n    public int Area() => Side * Side;\n}\n",
+  "explanation": "Каждая фигура выполняет свой договор.",
+  "difficulty": "medium",
+  "purpose": "Заменить ложное наследование общим договором."
+}

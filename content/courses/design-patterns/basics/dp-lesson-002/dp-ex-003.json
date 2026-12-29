@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-003",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Разделить отчёт",
+  "statement": "Вынеси расчёт суммы из экспорта в метод `Sum`.",
+  "starterCode": "int[] values = { 4, 6 };\nConsole.WriteLine(Export(values));\n\nstatic string Export(int[] items) => $\"total={items.Length}\";\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "total=10\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int[] values = { 4, 6 };",
+          "to": "int[] values = { 1, 2, 3 };"
+        }
+      ],
+      "expectedStdout": "total=6\n"
+    }
+  ],
+  "hints": [
+    "Что знает экспорт?",
+    "Только готовую сумму.",
+    "Sum возвращает int, Export форматирует."
+  ],
+  "solution": "int[] values = { 4, 6 };\nConsole.WriteLine(Export(Sum(values)));\n\nstatic int Sum(int[] items)\n{\n    int sum = 0;\n    foreach (int v in items)\n        sum += v;\n    return sum;\n}\n\nstatic string Export(int total) => $\"total={total}\";\n",
+  "explanation": "Расчёт и формат теперь меняются по отдельности.",
+  "difficulty": "easy",
+  "purpose": "Разделить расчёт и экспорт отчёта."
+}

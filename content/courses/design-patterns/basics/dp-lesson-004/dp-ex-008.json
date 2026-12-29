@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-008",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Подстановка реализаций",
+  "statement": "Все баки должны принимать топливо по общему правилу: не больше вместимости. Почини `Small`.",
+  "starterCode": "int amount = 30;\nTank[] tanks = { new Tank(100), new Small(10) };\nforeach (var tank in tanks)\n    Console.WriteLine(tank.Fill(amount));\n\nclass Tank(int capacity)\n{\n    public virtual int Fill(int value) => Math.Min(value, capacity);\n}\n\nclass Small(int capacity) : Tank(capacity)\n{\n    public override int Fill(int value) => 0;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "30\n10\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int amount = 30;",
+          "to": "int amount = 8;"
+        }
+      ],
+      "expectedStdout": "8\n8\n"
+    }
+  ],
+  "hints": [
+    "Что обещает Fill базового бака?",
+    "Вернуть, сколько вошло, но не больше вместимости.",
+    "Убери переопределение, нарушающее это правило."
+  ],
+  "solution": "int amount = 30;\nTank[] tanks = { new Tank(100), new Small(10) };\nforeach (var tank in tanks)\n    Console.WriteLine(tank.Fill(amount));\n\nclass Tank(int capacity)\n{\n    public virtual int Fill(int value) => Math.Min(value, capacity);\n}\n\nclass Small(int capacity) : Tank(capacity);\n",
+  "explanation": "Наследник не нарушает обещание базового.",
+  "difficulty": "medium",
+  "purpose": "Заменить ложное наследование общим договором."
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-005",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Расширяемые скидки",
+  "statement": "Примени все правила из списка по очереди.",
+  "starterCode": "using System.Collections.Generic;\n\nint start = 200;\nvar rules = new List<IDiscount> { new Partner(), new Bulk() };\nint price = start;\nprice = rules[0].Apply(price);\nConsole.WriteLine(price);\n\ninterface IDiscount\n{\n    int Apply(int price);\n}\n\nclass Partner : IDiscount\n{\n    public int Apply(int price) => price - price / 10;\n}\n\nclass Bulk : IDiscount\n{\n    public int Apply(int price) => price >= 150 ? price - 30 : price;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "150\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int start = 200;",
+          "to": "int start = 100;"
+        }
+      ],
+      "expectedStdout": "90\n"
+    }
+  ],
+  "hints": [
+    "Как пройти все правила?",
+    "Цикл по списку.",
+    "price = rule.Apply(price) в цикле."
+  ],
+  "solution": "using System.Collections.Generic;\n\nint start = 200;\nvar rules = new List<IDiscount> { new Partner(), new Bulk() };\nint price = start;\nforeach (var rule in rules)\n    price = rule.Apply(price);\nConsole.WriteLine(price);\n\ninterface IDiscount\n{\n    int Apply(int price);\n}\n\nclass Partner : IDiscount\n{\n    public int Apply(int price) => price - price / 10;\n}\n\nclass Bulk : IDiscount\n{\n    public int Apply(int price) => price >= 150 ? price - 30 : price;\n}\n",
+  "explanation": "Расчёт не знает, сколько правил.",
+  "difficulty": "medium",
+  "purpose": "Добавить правило расчёта новым классом."
+}

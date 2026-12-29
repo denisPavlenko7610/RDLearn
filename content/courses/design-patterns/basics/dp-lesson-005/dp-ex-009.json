@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-009",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Принтер и сканер",
+  "statement": "Раздели `IMachine` на `IPrinter` и `IScanner`, чтобы принтер не бросал исключений.",
+  "starterCode": "string document = \"отчёт\";\nIMachine printer = new Printer();\nprinter.Scan();\nprinter.Print(document);\n\ninterface IMachine\n{\n    void Print(string text);\n    void Scan();\n}\n\nclass Printer : IMachine\n{\n    public void Print(string text) => Console.WriteLine($\"печать: {text}\");\n    public void Scan() => throw new NotSupportedException();\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "печать: отчёт\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string document = \"отчёт\";",
+          "to": "string document = \"счёт\";"
+        }
+      ],
+      "expectedStdout": "печать: счёт\n"
+    }
+  ],
+  "hints": [
+    "Что принтер умеет на самом деле?",
+    "Только печатать.",
+    "class Printer : IPrinter без Scan."
+  ],
+  "solution": "string document = \"отчёт\";\nIPrinter printer = new Printer();\nprinter.Print(document);\n\ninterface IPrinter\n{\n    void Print(string text);\n}\n\ninterface IScanner\n{\n    void Scan();\n}\n\nclass Printer : IPrinter\n{\n    public void Print(string text) => Console.WriteLine($\"печать: {text}\");\n}\n",
+  "explanation": "Лишнего обещания больше нет.",
+  "difficulty": "medium",
+  "purpose": "Разделить интерфейс по потребностям клиентов."
+}

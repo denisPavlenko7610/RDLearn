@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-010",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Простой принтер",
+  "statement": "Напиши функцию `PrintAll`, которой достаточно `IPrinter`, и напечатай все документы.",
+  "starterCode": "string[] documents = { \"a\", \"b\" };\nPrintAll(new Printer(), documents);\n\nstatic void PrintAll(IPrinter printer, string[] items)\n{\n    printer.Print(items[0]);\n}\n\ninterface IPrinter\n{\n    void Print(string text);\n}\n\nclass Printer : IPrinter\n{\n    public void Print(string text) => Console.WriteLine(text);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "a\nb\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string[] documents = { \"a\", \"b\" };",
+          "to": "string[] documents = { \"x\" };"
+        }
+      ],
+      "expectedStdout": "x\n"
+    }
+  ],
+  "hints": [
+    "Что нужно функции?",
+    "Только печать.",
+    "Параметр типа IPrinter и цикл по документам."
+  ],
+  "solution": "string[] documents = { \"a\", \"b\" };\nPrintAll(new Printer(), documents);\n\nstatic void PrintAll(IPrinter printer, string[] items)\n{\n    foreach (var item in items)\n        printer.Print(item);\n}\n\ninterface IPrinter\n{\n    void Print(string text);\n}\n\nclass Printer : IPrinter\n{\n    public void Print(string text) => Console.WriteLine(text);\n}\n",
+  "explanation": "Функция зависит лишь от того, что использует.",
+  "difficulty": "easy",
+  "purpose": "Разделить интерфейс по потребностям клиентов."
+}
