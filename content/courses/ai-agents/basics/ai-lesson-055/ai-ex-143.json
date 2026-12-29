@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-143",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Без дублей",
+  "purpose": "Защитить действие от повторного выполнения ключом операции.",
+  "statement": "calls — пары «ключ, предмет». Выведи предметы, которые действительно заказаны: повторный ключ пропускай.",
+  "starterCode": "calls = [(\"k1\", \"насос\"), (\"k1\", \"насос\"), (\"k2\", \"фильтр\")]\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "['насос', 'фильтр']\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "calls = [(\"k1\", \"насос\"), (\"k1\", \"насос\"), (\"k2\", \"фильтр\")]",
+          "to": "calls = [(\"k1\", \"чай\"), (\"k2\", \"чай\")]"
+        }
+      ],
+      "expectedStdout": "['чай', 'чай']\n"
+    }
+  ],
+  "hints": [
+    "Что сравнивать: предмет или ключ?",
+    "Ключ: два разных намерения могут заказывать одно и то же.",
+    "if key not in seen:"
+  ],
+  "solution": "calls = [(\"k1\", \"насос\"), (\"k1\", \"насос\"), (\"k2\", \"фильтр\")]\nseen, ordered = set(), []\nfor key, item in calls:\n    if key not in seen:\n        seen.add(key)\n        ordered.append(item)\nprint(ordered)\n",
+  "explanation": "Одинаковые предметы с разными ключами — два заказа.",
+  "difficulty": "medium"
+}

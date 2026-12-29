@@ -391,3 +391,16 @@
 | Иона | book-card | py-ex-145 |
 | Мира | night-shift | py-ex-149 |
 | Арсен | line-timetable | py-ex-150 |
+
+### Одиннадцатые модули Python и AI
+
+| Герой | Идентификатор программы | Задание |
+|---|---|---|
+| Сэм | cafe-queue | ai-ex-138 |
+| Рен | repair-order | ai-ex-140 |
+| Тимур | parcel-count | ai-ex-142 |
+| Мира | night-journal | ai-ex-144 |
+| Дина | screen-check | py-ex-154 |
+| Рен | shift-note-file | py-ex-156 |
+| Зоя | channel-check | py-ex-158 |
+| Кай | meter-readings | py-ex-160 |

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-141",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Продолжить с места",
+  "purpose": "Сохранить прогресс и продолжить работу после сбоя.",
+  "statement": "saved — JSON с полем next. Выведи предметы, которые ещё не обработаны.",
+  "starterCode": "saved = '{\"next\": 2}'\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "['c', 'd']\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "saved = '{\"next\": 2}'",
+          "to": "saved = '{\"next\": 0}'"
+        }
+      ],
+      "expectedStdout": "['a', 'b', 'c', 'd']\n"
+    }
+  ],
+  "hints": [
+    "Какая часть списка ещё впереди?",
+    "Срез начиная с индекса next.",
+    "print(items[json.loads(saved)[\"next\"]:])"
+  ],
+  "solution": "saved = '{\"next\": 2}'\nimport json\nitems = [\"a\", \"b\", \"c\", \"d\"]\nprint(items[json.loads(saved)[\"next\"]:])\n",
+  "explanation": "next — это индекс первого необработанного предмета.",
+  "difficulty": "easy"
+}

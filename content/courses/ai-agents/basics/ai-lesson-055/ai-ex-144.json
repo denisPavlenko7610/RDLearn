@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-144",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Установить, а не переключить",
+  "purpose": "Защитить действие от повторного выполнения ключом операции.",
+  "statement": "Примени команды commands к свету: \"on\" включает, \"off\" выключает, повтор ничего не портит. Выведи «горит» или «темно».",
+  "starterCode": "commands = [\"on\", \"on\"]\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "горит\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "commands = [\"on\", \"on\"]",
+          "to": "commands = [\"on\", \"off\", \"off\"]"
+        }
+      ],
+      "expectedStdout": "темно\n"
+    }
+  ],
+  "hints": [
+    "Зависит ли новое состояние от старого?",
+    "Нет: присваивай значение по команде.",
+    "light = command == \"on\""
+  ],
+  "solution": "commands = [\"on\", \"on\"]\nlight = False\nfor command in commands:\n    light = command == \"on\"\nprint(\"горит\" if light else \"темно\")\n",
+  "explanation": "Присвоение значения идемпотентно, в отличие от переключения.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "night-journal",
+    "speaker": "mira",
+    "mood": "neutral",
+    "text": "Команда на свет иногда приходит дважды, и в коридоре снова темно.",
+    "after": {
+      "mood": "happy",
+      "text": "Дважды включить — всё равно включить."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "И два выключения подряд ничего не сломали."
+    }
+  }
+}

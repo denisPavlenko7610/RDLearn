@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-140",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Выполним ли план",
+  "purpose": "Упорядочить задачи по зависимостям и найти цикл в плане.",
+  "statement": "Выведи «цикл», если план нельзя выполнить, иначе «готов».",
+  "starterCode": "plan = {\"a\": [\"b\"], \"b\": [\"a\"]}\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "цикл\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "plan = {\"a\": [\"b\"], \"b\": [\"a\"]}",
+          "to": "plan = {\"a\": [], \"b\": [\"a\"]}"
+        }
+      ],
+      "expectedStdout": "готов\n"
+    }
+  ],
+  "hints": [
+    "Когда цикл обхода нужно остановить?",
+    "Когда готовых задач больше нет; затем сравни размеры.",
+    "print(\"готов\" if len(done) == len(plan) else \"цикл\")"
+  ],
+  "solution": "plan = {\"a\": [\"b\"], \"b\": [\"a\"]}\ndone = set()\nwhile True:\n    ready = {t for t, needs in plan.items() if t not in done and set(needs) <= done}\n    if not ready:\n        break\n    done |= ready\nprint(\"готов\" if len(done) == len(plan) else \"цикл\")\n",
+  "explanation": "Задачи из цикла никогда не становятся готовыми.",
+  "difficulty": "medium",
+  "request": {
+    "programId": "repair-order",
+    "speaker": "ren",
+    "mood": "thinking",
+    "text": "В списке ремонта две работы ждут друг друга. Хочу узнавать это до того, как разберу насос.",
+    "after": {
+      "mood": "laugh",
+      "text": "Нашлась петля. Хорошо, что насос ещё собран."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Порядок есть. Начинаю с первой работы."
+    }
+  }
+}

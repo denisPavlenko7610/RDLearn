@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-154",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Отклонить мусор",
+  "purpose": "Проверить функцию таблицей случаев, включая ошибочные входы.",
+  "statement": "parse(text) принимает только цифры. Для каждой строки из inputs выведи число или «отклонено».",
+  "starterCode": "inputs = [\"7\", \"-1\", \"\"]\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "7\nотклонено\nотклонено\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "inputs = [\"7\", \"-1\", \"\"]",
+          "to": "inputs = [\"много\"]"
+        }
+      ],
+      "expectedStdout": "отклонено\n"
+    }
+  ],
+  "hints": [
+    "Как поймать отказ для одной строки?",
+    "try внутри цикла, except ValueError.",
+    "except ValueError: print(\"отклонено\")"
+  ],
+  "solution": "inputs = [\"7\", \"-1\", \"\"]\n\ndef parse(text):\n    if not text.isdigit():\n        raise ValueError(text)\n    return int(text)\n\nfor text in inputs:\n    try:\n        print(parse(text))\n    except ValueError:\n        print(\"отклонено\")\n",
+  "explanation": "Негативные случаи — такая же часть контракта.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "screen-check",
+    "speaker": "dina",
+    "mood": "neutral",
+    "text": "В поле номера панели вбивают что угодно. Проверь сразу пачку вариантов.",
+    "after": {
+      "mood": "happy",
+      "text": "Прошло только настоящее число."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Слово не прошло. Панель «много» мне не известна."
+    }
+  }
+}

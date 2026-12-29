@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-153",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Таблица тарифов",
+  "purpose": "Проверить функцию таблицей случаев, включая ошибочные входы.",
+  "statement": "Выведи список расстояний, для которых fare отвечает не так, как ожидается, или «все прошли».",
+  "starterCode": "def fare(d):\n    if d <= 0:\n        return 0\n    return 30 if d <= 5 else 30 + (d - 5) * 4\n\ncases = [(0, 0), (5, 30), (6, 30)]\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "[6]\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "cases = [(0, 0), (5, 30), (6, 30)]",
+          "to": "cases = [(1, 30), (7, 38)]"
+        }
+      ],
+      "expectedStdout": "все прошли\n"
+    }
+  ],
+  "hints": [
+    "Что собрать в список?",
+    "Расстояния, где fare(d) не равно ожиданию.",
+    "failed = [d for d, want in cases if fare(d) != want]"
+  ],
+  "solution": "def fare(d):\n    if d <= 0:\n        return 0\n    return 30 if d <= 5 else 30 + (d - 5) * 4\n\ncases = [(0, 0), (5, 30), (6, 30)]\nfailed = [d for d, want in cases if fare(d) != want]\nprint(failed if failed else \"все прошли\")\n",
+  "explanation": "Отчёт называет именно те случаи, что не сошлись.",
+  "difficulty": "medium"
+}

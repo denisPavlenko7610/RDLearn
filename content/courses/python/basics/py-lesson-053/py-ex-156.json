@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-156",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Сохранение во временную папку",
+  "purpose": "Подготовить независимые данные для тестов и работать с временной папкой.",
+  "statement": "Запиши text в файл save.txt во временной папке, прочитай и выведи.",
+  "starterCode": "text = \"уровень 3\"\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "уровень 3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "text = \"уровень 3\"",
+          "to": "text = \"глава 1\""
+        }
+      ],
+      "expectedStdout": "глава 1\n"
+    }
+  ],
+  "hints": [
+    "Где создать файл, чтобы он сам исчез?",
+    "tempfile.TemporaryDirectory в блоке with.",
+    "path = Path(folder) / \"save.txt\""
+  ],
+  "solution": "text = \"уровень 3\"\nimport tempfile\nfrom pathlib import Path\nwith tempfile.TemporaryDirectory() as folder:\n    path = Path(folder) / \"save.txt\"\n    path.write_text(text, encoding=\"utf-8\")\n    print(path.read_text(encoding=\"utf-8\"))\n",
+  "explanation": "Временная папка удаляется вместе с файлами.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "shift-note-file",
+    "speaker": "ren",
+    "mood": "neutral",
+    "text": "Проверяя сохранение, я уже дважды затёр настоящую заметку. Хватит.",
+    "after": {
+      "mood": "happy",
+      "text": "Проверил на копии, оригинал цел."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "И вторая проверка никого не тронула."
+    }
+  }
+}

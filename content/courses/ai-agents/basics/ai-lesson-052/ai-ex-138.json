@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-138",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Забыть человека",
+  "purpose": "Хранить записи с источником и сроком и удалять их.",
+  "statement": "records — ключ → чьё это. Удали все записи person и выведи оставшиеся ключи.",
+  "starterCode": "records = {\"drink\": \"sam\", \"shift\": \"ren\", \"table\": \"sam\"}\nperson = \"sam\"\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "['shift']\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "person = \"sam\"",
+          "to": "person = \"ren\""
+        }
+      ],
+      "expectedStdout": "['drink', 'table']\n"
+    }
+  ],
+  "hints": [
+    "Можно ли удалять из словаря, пока его обходишь?",
+    "Сначала собери ключи в список, потом удаляй.",
+    "for key in [k for k, owner in records.items() if owner == person]:"
+  ],
+  "solution": "records = {\"drink\": \"sam\", \"shift\": \"ren\", \"table\": \"sam\"}\nperson = \"sam\"\nfor key in [key for key, owner in records.items() if owner == person]:\n    del records[key]\nprint(sorted(records))\n",
+  "explanation": "Удаление убирает все записи человека, а не только первую.",
+  "difficulty": "medium",
+  "request": {
+    "programId": "cafe-queue",
+    "speaker": "sam",
+    "mood": "neutral",
+    "text": "Гость попросил забыть его заказы. Хочу сделать это полностью.",
+    "after": {
+      "mood": "proud",
+      "text": "Всё, что было про этого гостя, стёрто."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "И второй гость тоже забыт по просьбе. Столик свободен."
+    }
+  }
+}

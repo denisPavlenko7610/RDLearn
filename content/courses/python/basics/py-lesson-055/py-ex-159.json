@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-159",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Круг JSON",
+  "purpose": "Проверить запись и чтение вместе и код завершения программы.",
+  "statement": "Преврати data в JSON и обратно. Выведи «сошлось», если получилось то же самое, иначе «потери».",
+  "starterCode": "data = {\"limit\": 5, \"name\": \"депо\"}\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "сошлось\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "data = {\"limit\": 5, \"name\": \"депо\"}",
+          "to": "data = {1: \"один\"}"
+        }
+      ],
+      "expectedStdout": "потери\n"
+    }
+  ],
+  "hints": [
+    "Что происходит с числовыми ключами в JSON?",
+    "Сравни исходный словарь с восстановленным.",
+    "restored = json.loads(json.dumps(data))"
+  ],
+  "solution": "data = {\"limit\": 5, \"name\": \"депо\"}\nimport json\nrestored = json.loads(json.dumps(data))\nprint(\"сошлось\" if restored == data else \"потери\")\n",
+  "explanation": "В JSON ключи всегда строки, поэтому числовой ключ не возвращается числом.",
+  "difficulty": "medium"
+}

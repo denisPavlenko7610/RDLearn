@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-139",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Что можно начать",
+  "purpose": "Упорядочить задачи по зависимостям и найти цикл в плане.",
+  "statement": "Выведи по алфавиту задачи из plan, которых нет в done и все зависимости которых выполнены.",
+  "starterCode": "plan = {\"c\": [\"b\"], \"b\": [\"a\"], \"d\": [\"a\"], \"a\": []}\ndone = [\"a\"]\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "['b', 'd']\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "done = [\"a\"]",
+          "to": "done = []"
+        }
+      ],
+      "expectedStdout": "['a']\n"
+    }
+  ],
+  "hints": [
+    "Какие два условия у готовой задачи?",
+    "Не сделана и все нужные сделаны.",
+    "t not in done and all(n in done for n in needs)"
+  ],
+  "solution": "plan = {\"c\": [\"b\"], \"b\": [\"a\"], \"d\": [\"a\"], \"a\": []}\ndone = [\"a\"]\nprint(sorted(t for t, needs in plan.items() if t not in done and all(n in done for n in needs)))\n",
+  "explanation": "Несколько готовых задач можно выполнять одновременно.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-158",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Клиент без сети",
+  "purpose": "Подменить часы и клиент в тесте и проверить, что вызывалось.",
+  "statement": "status(get) вызывает get(\"/health\") и возвращает «жив», если ответ 200, иначе «нет связи». Подмени get функцией, дающей code.",
+  "starterCode": "code = 200\n\ndef status(get):\n    return \"?\"  # Допиши\n\nprint(status(lambda path: code))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "жив\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "code = 200",
+          "to": "code = 503"
+        }
+      ],
+      "expectedStdout": "нет связи\n"
+    }
+  ],
+  "hints": [
+    "Что заменяет настоящий запрос?",
+    "Функция, принимающая путь и возвращающая code.",
+    "print(status(lambda path: code))"
+  ],
+  "solution": "code = 200\n\ndef status(get):\n    return \"жив\" if get(\"/health\") == 200 else \"нет связи\"\n\nprint(status(lambda path: code))\n",
+  "explanation": "Код проверяется без сервера.",
+  "difficulty": "medium",
+  "request": {
+    "programId": "channel-check",
+    "speaker": "zoya",
+    "mood": "neutral",
+    "text": "Проверить поведение при обрыве связи я не могу: связь не обрывается по заказу.",
+    "after": {
+      "mood": "happy",
+      "text": "Теперь обрывается. На экране «жив», пока код двести."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Обрыв сыгран, ответ правильный."
+    }
+  }
+}

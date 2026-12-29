@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-136",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Состояние одной строкой",
+  "purpose": "Хранить состояние задачи агента в явной структуре.",
+  "statement": "Выведи state как JSON с отсортированными ключами и ensure_ascii=False.",
+  "starterCode": "state = {\"open\": [\"чай\"], \"goal\": \"смена\"}\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "{\"goal\": \"смена\", \"open\": [\"чай\"]}\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "state = {\"open\": [\"чай\"], \"goal\": \"смена\"}",
+          "to": "state = {\"open\": [], \"goal\": \"отчёт\"}"
+        }
+      ],
+      "expectedStdout": "{\"goal\": \"отчёт\", \"open\": []}\n"
+    }
+  ],
+  "hints": [
+    "Какие два параметра нужны dumps?",
+    "sort_keys и ensure_ascii.",
+    "json.dumps(state, ensure_ascii=False, sort_keys=True)"
+  ],
+  "solution": "state = {\"open\": [\"чай\"], \"goal\": \"смена\"}\nimport json\nprint(json.dumps(state, ensure_ascii=False, sort_keys=True))\n",
+  "explanation": "Стабильная запись удобна для сравнения шагов.",
+  "difficulty": "easy"
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-137",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Ещё действует",
+  "purpose": "Хранить записи с источником и сроком и удалять их.",
+  "statement": "Выведи по алфавиту ключи записей, у которых срок expires не меньше day, или «пусто».",
+  "starterCode": "memory = {\"b\": 5, \"a\": 10, \"c\": 2}\nday = 5\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "a, b\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "day = 5",
+          "to": "day = 20"
+        }
+      ],
+      "expectedStdout": "пусто\n"
+    }
+  ],
+  "hints": [
+    "Какое условие оставляет запись?",
+    "expires >= day.",
+    "alive = sorted(key for key, expires in memory.items() if expires >= day)"
+  ],
+  "solution": "memory = {\"b\": 5, \"a\": 10, \"c\": 2}\nday = 5\nalive = sorted(key for key, expires in memory.items() if expires >= day)\nprint(\", \".join(alive) if alive else \"пусто\")\n",
+  "explanation": "Просроченные записи не участвуют в ответе.",
+  "difficulty": "easy"
+}

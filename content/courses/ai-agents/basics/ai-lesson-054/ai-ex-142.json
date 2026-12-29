@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-142",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Отметка после работы",
+  "purpose": "Сохранить прогресс и продолжить работу после сбоя.",
+  "statement": "Складывай items по порядку, пока не встретишь None. Выведи «next: N, total: T», где N — число обработанных.",
+  "starterCode": "items = [5, 3, None, 2]\nstate = {\"next\": 0, \"total\": 0}\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "next: 2, total: 8\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "items = [5, 3, None, 2]",
+          "to": "items = [1, 1]"
+        }
+      ],
+      "expectedStdout": "next: 2, total: 2\n"
+    }
+  ],
+  "hints": [
+    "Когда увеличивать next?",
+    "После того как значение добавлено.",
+    "state[\"total\"] += value, затем state[\"next\"] += 1"
+  ],
+  "solution": "items = [5, 3, None, 2]\nstate = {\"next\": 0, \"total\": 0}\nfor value in items:\n    if value is None:\n        break\n    state[\"total\"] += value\n    state[\"next\"] += 1\nprint(f\"next: {state['next']}, total: {state['total']}\")\n",
+  "explanation": "Сбой до отметки повторит только незавершённый шаг.",
+  "difficulty": "medium",
+  "request": {
+    "programId": "parcel-count",
+    "speaker": "timur",
+    "mood": "worried",
+    "text": "Пересчитываю посылки, меня отвлекают, и я начинаю с первой коробки.",
+    "after": {
+      "mood": "happy",
+      "text": "Отметил, где остановился. Досчитаю с третьей."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Две коробки, без перерывов. Редкий день."
+    }
+  }
+}
