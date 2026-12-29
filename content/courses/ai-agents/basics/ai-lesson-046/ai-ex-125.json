@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-125",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Цикл с пределом",
+  "purpose": "Отличить workflow от агента и написать ограниченный цикл.",
+  "statement": "actions — ответы модели. Выполняй их по порядку, пока не встретишь finish или не сделаешь limit шагов. Выведи число выполненных действий без finish.",
+  "starterCode": "actions = [\"read\", \"check\", \"finish\", \"read\"]\nlimit = 5\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "limit = 5",
+          "to": "limit = 1"
+        }
+      ],
+      "expectedStdout": "1\n"
+    }
+  ],
+  "hints": [
+    "Какие две причины остановки есть у агента?",
+    "Команда finish и предел шагов.",
+    "if action == \"finish\" or done >= limit: break"
+  ],
+  "solution": "actions = [\"read\", \"check\", \"finish\", \"read\"]\nlimit = 5\ndone = 0\nfor action in actions:\n    if action == \"finish\" or done >= limit:\n        break\n    done += 1\nprint(done)\n",
+  "explanation": "Предел защищает от бесконечной работы, finish — обычный конец.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-128",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Дверь с проверкой",
+  "purpose": "Описать инструменты в реестре и вызывать их через проверяющий dispatch.",
+  "statement": "Выполни registry[name](value), только если name есть в реестре и value — int. Иначе выведи «отклонено».",
+  "starterCode": "registry = {\"double\": lambda x: x * 2}\nname, value = \"double\", 4\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "8\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "name, value = \"double\", 4",
+          "to": "name, value = \"double\", \"4\""
+        }
+      ],
+      "expectedStdout": "отклонено\n"
+    }
+  ],
+  "hints": [
+    "Какие два условия нужны?",
+    "Имя в реестре и тип аргумента.",
+    "if name in registry and type(value) is int:"
+  ],
+  "solution": "registry = {\"double\": lambda x: x * 2}\nname, value = \"double\", 4\nif name in registry and type(value) is int:\n    print(registry[name](value))\nelse:\n    print(\"отклонено\")\n",
+  "explanation": "Строка \"4\" удвоилась бы в \"44\", поэтому тип проверяют заранее.",
+  "difficulty": "medium",
+  "request": {
+    "programId": "self-check",
+    "speaker": "delta",
+    "mood": "thinking",
+    "text": "КОМАНДА ПРИШЛА С ТЕКСТОМ ВМЕСТО ЧИСЛА. НУЖЕН ОТКАЗ ДО ЗАПУСКА.",
+    "after": {
+      "mood": "happy",
+      "text": "ЧИСЛО ПРИНЯТО. ВЫПОЛНЕНО."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "ТЕКСТ ОТКЛОНЁН. СИСТЕМА ЦЕЛА."
+    }
+  }
+}

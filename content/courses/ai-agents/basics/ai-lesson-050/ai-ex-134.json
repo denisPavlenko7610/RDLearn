@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-134",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Ходим по кругу",
+  "purpose": "Ограничить агента бюджетом и остановить зацикливание.",
+  "statement": "Выведи первое действие, которое повторилось третий раз, или «нет повтора».",
+  "starterCode": "actions = [\"a\", \"b\", \"a\", \"a\"]\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "a\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "actions = [\"a\", \"b\", \"a\", \"a\"]",
+          "to": "actions = [\"a\", \"b\", \"a\"]"
+        }
+      ],
+      "expectedStdout": "нет повтора\n"
+    }
+  ],
+  "hints": [
+    "Что нужно считать?",
+    "Словарь счётчиков; else у цикла сработает без break.",
+    "if counts[action] == 3: print(action); break"
+  ],
+  "solution": "actions = [\"a\", \"b\", \"a\", \"a\"]\ncounts = {}\nfor action in actions:\n    counts[action] = counts.get(action, 0) + 1\n    if counts[action] == 3:\n        print(action)\n        break\nelse:\n    print(\"нет повтора\")\n",
+  "explanation": "Счётчик вызовов замечает зацикливание.",
+  "difficulty": "medium",
+  "request": {
+    "programId": "courier-doors",
+    "speaker": "timur",
+    "mood": "worried",
+    "text": "Робот-курьер третий раз стучит в одну дверь. Пусть хотя бы скажет, в какую.",
+    "after": {
+      "mood": "neutral",
+      "text": "Дверь найдена. Там давно никто не живёт."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Сегодня без кругов, все двери по разу."
+    }
+  }
+}

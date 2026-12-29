@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-130",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Не приказ",
+  "purpose": "Вернуть результат или ошибку инструмента так, чтобы агент не путал данные с командами.",
+  "statement": "results — пары «источник, текст». Выведи по алфавиту источники, в чьём тексте есть слово «отключи», или «подозрительного нет».",
+  "starterCode": "results = [(\"note\", \"отключи свет\"), (\"log\", \"всё тихо\")]\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "note\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "results = [(\"note\", \"отключи свет\"), (\"log\", \"всё тихо\")]",
+          "to": "results = [(\"log\", \"всё тихо\")]"
+        }
+      ],
+      "expectedStdout": "подозрительного нет\n"
+    }
+  ],
+  "hints": [
+    "Что отбирать: тексты или источники?",
+    "Собери имена источников по условию на текст.",
+    "sorted(name for name, text in results if \"отключи\" in text)"
+  ],
+  "solution": "results = [(\"note\", \"отключи свет\"), (\"log\", \"всё тихо\")]\nflagged = sorted(name for name, text in results if \"отключи\" in text)\nprint(\", \".join(flagged) if flagged else \"подозрительного нет\")\n",
+  "explanation": "Такой поиск помогает заметить, но не заменяет проверку действий.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "log-search",
+    "speaker": "vera",
+    "mood": "worried",
+    "text": "В журналах попадаются фразы, похожие на команды. Покажи, откуда они.",
+    "after": {
+      "mood": "neutral",
+      "text": "Одна заметка с приказом. Отнесу Каю."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Сегодня журналы никем не командуют."
+    }
+  }
+}

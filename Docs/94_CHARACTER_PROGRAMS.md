@@ -378,3 +378,16 @@
 | Иона | archive-sync | ai-ex-116 |
 | Вера | source-card | ai-ex-121 |
 | Марк | model-accuracy | ai-ex-124 |
+
+### Десятые модули Python и AI
+
+| Герой | Идентификатор программы | Задание |
+|---|---|---|
+| Дельта | self-check | ai-ex-128 |
+| Вера | log-search | ai-ex-130 |
+| Вера | night-pass | ai-ex-132 |
+| Тимур | courier-doors | ai-ex-134 |
+| Рен | repair-bill | py-ex-141 |
+| Иона | book-card | py-ex-145 |
+| Мира | night-shift | py-ex-149 |
+| Арсен | line-timetable | py-ex-150 |

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-129",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Явная ошибка",
+  "purpose": "Вернуть результат или ошибку инструмента так, чтобы агент не путал данные с командами.",
+  "statement": "Выведи «ok: значение», если key есть в store, иначе «ошибка: нет ключа». Пустое значение — тоже успех.",
+  "starterCode": "store = {\"a\": \"\"}\nkey = \"a\"\nvalue = store.get(key)\nprint(f\"ok: {value}\" if value else \"ошибка: нет ключа\")\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "ok: \n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "key = \"a\"",
+          "to": "key = \"z\""
+        }
+      ],
+      "expectedStdout": "ошибка: нет ключа\n"
+    }
+  ],
+  "hints": [
+    "Как отличить пустое значение от отсутствующего?",
+    "Проверяй ключ через in, а не значение.",
+    "if key in store:"
+  ],
+  "solution": "store = {\"a\": \"\"}\nkey = \"a\"\nif key in store:\n    print(f\"ok: {store[key]}\")\nelse:\n    print(\"ошибка: нет ключа\")\n",
+  "explanation": "Пустой результат и отсутствие — разные исходы.",
+  "difficulty": "easy"
+}

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-132",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Только разрешённое",
+  "purpose": "Классифицировать действия по риску и проверять разрешение на конкретную цель.",
+  "statement": "granted — множество пар «действие, цель». Для каждой пары из requests выведи «да» или «нет». Разрешение расходуется после использования.",
+  "starterCode": "granted = {(\"del\", \"a\")}\nrequests = [(\"del\", \"a\"), (\"del\", \"a\"), (\"del\", \"b\")]\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "да\nнет\nнет\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "requests = [(\"del\", \"a\"), (\"del\", \"a\"), (\"del\", \"b\")]",
+          "to": "requests = [(\"del\", \"b\")]"
+        }
+      ],
+      "expectedStdout": "нет\n"
+    }
+  ],
+  "hints": [
+    "Что происходит с разрешением после использования?",
+    "Удали пару из granted, когда выполнил.",
+    "granted.remove(request)"
+  ],
+  "solution": "granted = {(\"del\", \"a\")}\nrequests = [(\"del\", \"a\"), (\"del\", \"a\"), (\"del\", \"b\")]\nfor request in requests:\n    if request in granted:\n        granted.remove(request)\n        print(\"да\")\n    else:\n        print(\"нет\")\n",
+  "explanation": "Одно разрешение даёт ровно одно выполнение.",
+  "difficulty": "medium",
+  "request": {
+    "programId": "night-pass",
+    "speaker": "vera",
+    "mood": "neutral",
+    "text": "Пропуск в архив одноразовый. Программа пока пускает по нему сколько угодно раз.",
+    "after": {
+      "mood": "happy",
+      "text": "Один вход по одному пропуску. Как и должно быть."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Чужая дверь осталась закрытой."
+    }
+  }
+}

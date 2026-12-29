@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-146",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Неиспользуемые импорты",
+  "purpose": "Прочитать замечания линтера и привести код к общему стилю.",
+  "statement": "imported — импортированные имена, used — те, что встречаются в коде. Выведи по алфавиту лишние импорты или «чисто».",
+  "starterCode": "imported = [\"os\", \"math\", \"sys\"]\nused = [\"os\"]\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "math, sys\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "used = [\"os\"]",
+          "to": "used = [\"os\", \"math\", \"sys\"]"
+        }
+      ],
+      "expectedStdout": "чисто\n"
+    }
+  ],
+  "hints": [
+    "Какие импорты нигде не встречаются?",
+    "Разность множеств imported и used.",
+    "extra = sorted(set(imported) - set(used))"
+  ],
+  "solution": "imported = [\"os\", \"math\", \"sys\"]\nused = [\"os\"]\nextra = sorted(set(imported) - set(used))\nprint(\", \".join(extra) if extra else \"чисто\")\n",
+  "explanation": "Так линтер находит F401.",
+  "difficulty": "easy"
+}

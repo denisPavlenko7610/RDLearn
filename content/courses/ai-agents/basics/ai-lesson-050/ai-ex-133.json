@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-133",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "В пределах бюджета",
+  "purpose": "Ограничить агента бюджетом и остановить зацикливание.",
+  "statement": "Выполняй costs по порядку, пока сумма не превысит budget. Выведи «шагов: N, потрачено: S».",
+  "starterCode": "costs = [4, 4, 4]\nbudget = 10\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "шагов: 2, потрачено: 8\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "budget = 10",
+          "to": "budget = 3"
+        }
+      ],
+      "expectedStdout": "шагов: 0, потрачено: 0\n"
+    }
+  ],
+  "hints": [
+    "Когда проверять бюджет: до шага или после?",
+    "До: сравни spent + cost с budget.",
+    "if spent + cost > budget: break"
+  ],
+  "solution": "costs = [4, 4, 4]\nbudget = 10\nsteps = spent = 0\nfor cost in costs:\n    if spent + cost > budget:\n        break\n    spent += cost\n    steps += 1\nprint(f\"шагов: {steps}, потрачено: {spent}\")\n",
+  "explanation": "Проверка до действия не даёт выйти за предел.",
+  "difficulty": "medium"
+}
