@@ -17,6 +17,8 @@ import {LessonQuiz} from './activities/LessonQuiz';
 import {LessonTalk} from './activities/LessonTalk';
 import {parseBug, parseFill, parseOrder, parsePairs, parsePredict, parseTalk} from './activities/light-steps.ts';
 import {parseCompare} from './activities/compare.ts';
+import {LessonWork} from './activities/LessonWork';
+import {parseWork} from './activities/work.ts';
 import {parseQuiz} from './activities/quiz.ts';
 import {SafeMarkdown} from '../content/SafeMarkdown';
 import {LessonRunnerContext, useLessonRunner} from './useLessonRunner';
@@ -182,6 +184,10 @@ const lessonComponents: Components = {
         if (classNames.includes('language-compare')) {
             const comparison = parseCompare(meta[0], source);
             return comparison && <LessonCompare comparison={comparison}/>;
+        }
+        if (classNames.includes('language-work')) {
+            const note = parseWork(source);
+            return note && <LessonWork note={note}/>;
         }
         const visual = (['steps', 'diagram'] as const).find(kind => classNames.includes('language-' + kind));
         if (visual) {

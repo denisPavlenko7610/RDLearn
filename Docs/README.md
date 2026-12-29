@@ -15,7 +15,7 @@
 | Запуск, проверки и релиз  | [README](../README.md) · [Тестирование](16_TESTING.md) · [Публикация](17_DEPLOYMENT.md) · [Качество релиза](28_RELEASE_QUALITY.md) |
 | Интерфейс и данные        | [UI/UX](05_UI_UX.md) · [Тексты](06_SITE_TEXTS.md) · [Прогресс](14_PROGRESSION.md) · [Уровни тем](29_TOPIC_LEVELS.md) |
 | Архитектура               | [Обзор](04_ARCHITECTURE.md) · [Runner](15_CODE_RUNNER.md) · [Runner v2](23_RUNNER_V2.md) · [Языки](93_RUNNER_ARCHITECTURE.md) · [ADR-016: повторный ввод](ADR-016-interactive-replay.md) |
-| Подготовка контента       | [Схема](13_CONTENT_FORMAT.md) · [Стандарт](18_CONTENT_GUIDELINES.md) · [Форматы заданий](12_EXERCISES.md) · [Пакет C#](21_CONTENT_INTEGRATION.md) |
+| Подготовка контента       | [Схема](13_CONTENT_FORMAT.md) · [Стандарт](18_CONTENT_GUIDELINES.md) · [Версии](19_VERSIONS.md) · [Форматы заданий](12_EXERCISES.md) · [Пакет C#](21_CONTENT_INTEGRATION.md) |
 | Учебные маршруты          | [Зависимости курсов](88_COURSE_DEPENDENCY_GRAPH.md) · [Маршруты](90_LEARNING_PATHS.md) · [Карта навыков](95_SKILL_MAP.md) · [Программы](../content/courses) · [Проекты и оценивание](27_PROJECTS_AND_ASSESSMENT.md) |
 | Справочник                | [Темы MVP](11_KNOWLEDGE_BASE.md) · [Поиск и версии](25_KNOWLEDGE_V2.md) · [Темы других курсов](91_KNOWLEDGE_BASE_INDEX.md) |
 | Сюжет                     | [Ночная смена «Горизонта»](07_STORY.md) · [Источники фактов](COMPANION_FACTS.md) · [Программы для героев](94_CHARACTER_PROGRAMS.md) · После релиза, не канон: [Библия мира](98_HORIZON_STORY_BIBLE.md) · [Stone Automation](99_STONE_AUTOMATION_GDD.md) · [Narrative RPG](100_HORIZON_NARRATIVE_RPG.md) |

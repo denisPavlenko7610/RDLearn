@@ -540,12 +540,13 @@ export function generateAssets({
     return assets;
 }
 
-/** Answers of lesson steps must not leak into search results or pre-rendered text; comparisons repeat one code in 12 languages. */
+/** Answers of lesson steps must not leak into search results or pre-rendered text; comparisons repeat one code in 12 languages.
+ * A note about real projects stays as text. */
 function withoutAnswers(markdown: string): string {
     return markdown.replace(
         /^```(?:quiz|predict|order|fill|bug|pairs|talk|compare|steps|diagram)(?:[ \t][^\n]*)?\r?\n[\s\S]*?^```[ \t]*$/gm,
         "",
-    );
+    ).replace(/^```work[ \t]*\r?\n([\s\S]*?)^```[ \t]*$/gm, (_block, source: string) => source.split(/^--- /m)[0]);
 }
 
 function escapeHtml(value: string): string {

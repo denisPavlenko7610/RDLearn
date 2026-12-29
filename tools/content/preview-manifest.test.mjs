@@ -604,6 +604,7 @@ test("publishes every course of the author preview", () => {
         "computer-science-basic",
         "godot-basics",
         "lua-basics",
+        "javascript",
     ]);
     assert.deepEqual(ids(generateAssets()), ids(generateAssets({includeDrafts: true})));
 });

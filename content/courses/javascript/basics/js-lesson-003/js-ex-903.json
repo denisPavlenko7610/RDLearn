@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-903",
+  "locale": "ru",
+  "revision": 2,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Какао на всю смену",
+  "purpose": "Округление вверх нужно там, где половина пачки всё равно целая пачка.",
+  "request": {
+    "programId": "cocoa-batch",
+    "speaker": "sam",
+    "mood": "thinking",
+    "text": "Придёт смена, и всем по кружке. Сколько пачек какао открыть?",
+    "after": {
+      "mood": "happy",
+      "text": "Хватило всем, и на донышке осталось ещё на одну кружку. Она досталась ночному диспетчеру."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Пустые пачки складываю стопкой. Стопка выросла."
+    }
+  },
+  "statement": "На кружку уходит `grams` граммов, кружек `cups`, в пачке `pack` граммов. Выведи, сколько пачек открыть. Начатую пачку считай целой.",
+  "starterCode": "const cups = 11;\nconst grams = 25;\nconst pack = 125;\nconsole.log(Math.round(cups * grams / pack));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "cups = 11",
+          "to": "cups = 10"
+        }
+      ],
+      "expectedStdout": "2\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "cups = 11",
+          "to": "cups = 1"
+        }
+      ],
+      "expectedStdout": "1\n"
+    }
+  ],
+  "hints": [
+    "Сколько граммов нужно всего?",
+    "Раздели граммы на вес пачки и округли вверх.",
+    "Math.ceil(cups * grams / pack)"
+  ],
+  "solution": "const cups = 11;\nconst grams = 25;\nconst pack = 125;\nconsole.log(Math.ceil(cups * grams / pack));\n",
+  "explanation": "`Math.ceil` округляет вверх, но целое число не трогает: ровно две пачки остаются двумя.",
+  "difficulty": "medium"
+}

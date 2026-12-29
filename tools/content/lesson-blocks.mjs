@@ -1,6 +1,7 @@
 // Fenced blocks with a special meaning in lesson Markdown. See Docs/13_CONTENT_FORMAT.md.
 import { parseBug, parseFill, parseOrder, parsePairs, parsePredict, parseTalk } from '../../apps/web/src/learning/lessons/activities/light-steps.ts';
-import { findMissingLanguages, parseCompare } from '../../apps/web/src/learning/lessons/activities/compare.ts';
+import { findMissingVersions, parseCompare } from '../../apps/web/src/learning/lessons/activities/compare.ts';
+import { parseWork } from '../../apps/web/src/learning/lessons/activities/work.ts';
 import { readQuestionBlocks } from '../../apps/web/src/learning/lessons/activities/question-blocks.ts';
 import { isRunnerLanguage } from '../../packages/runner-protocol/languages.ts';
 import { parseDiagram } from '../../apps/web/src/learning/visual/diagram.ts';
@@ -72,12 +73,15 @@ export function findLessonProblems(markdown, status, { runnable = true } = {}) {
   if (blocks.some((block) => block.language === 'diagram' && !parseDiagram(block.source))) {
     problems.push('has a diagram block without boxes, "---", known arrows, numbered steps or a ">" caption');
   }
+  if (blocks.some((block) => block.language === 'work' && !parseWork(block.source))) {
+    problems.push('has a work block without a title and text up to 600 characters, or with an empty "--- language" code');
+  }
   for (const block of blocks.filter(({ language }) => language === 'compare')) {
     const comparison = parseCompare(block.flags[0], block.source);
     if (!comparison) {
-      problems.push('has a compare block without a lesson language, code or "=== language" parts with code and a ">" note');
-    } else if (findMissingLanguages(comparison).length > 0) {
-      problems.push(`has a compare block without ${findMissingLanguages(comparison).join(', ')}`);
+      problems.push('has a compare block without a known language or framework, code or "=== language" parts with code and a ">" note');
+    } else if (findMissingVersions(comparison).length > 0) {
+      problems.push(`has a compare block without ${findMissingVersions(comparison).join(', ')}`);
     }
   }
   if (readQuestionBlocks(text).some((block) => block.id === undefined)) {

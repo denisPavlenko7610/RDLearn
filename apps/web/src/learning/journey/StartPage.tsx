@@ -8,7 +8,7 @@ import {useProgressDatabase} from '../../infrastructure/progress/progress-provid
 import {LessonArticle} from '../lessons/LessonArticle';
 import {moduleCheckPath, planModuleCheck} from '../review/module-check';
 import {firstLessonPath, introductionCourseId, type CoursePackage} from '../content/preview-content';
-import {LanguagePicker} from './LanguagePicker';
+import {KnownPicker} from './KnownPicker';
 import {fetchCourse} from './useNextStep';
 import {readStoryEnabled, saveStoryEnabled} from '../story/story-mode';
 import '../lessons/lesson-page.css';
@@ -100,7 +100,7 @@ export function StartPage({course}: {course: CoursePackage}) {
 
                 {screen === 1 && (
                     <>
-                        <LanguagePicker answers={answers} onChange={change => void save(change)} />
+                        <KnownPicker answers={answers} onChange={change => void save(change)} />
                         <p>{text.answerHint}</p>
                     </>
                 )}

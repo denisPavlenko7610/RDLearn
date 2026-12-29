@@ -20,7 +20,7 @@ import {readSoundEnabled, saveSoundEnabled} from '../../appearance/sound';
 import {useTheme} from '../../appearance/use-theme';
 import {ByteSettings} from './ByteSettings';
 import {NeonSettings} from './NeonSettings';
-import {LanguagePicker} from '../journey/LanguagePicker';
+import {KnownPicker} from '../journey/KnownPicker';
 import {useStartAnswers} from '../journey/useStartAnswers';
 import {StartRepository, type StartAnswers} from '../../infrastructure/progress/start-repository';
 import {getProgressStorageErrorMessage} from '../../infrastructure/progress/storage-error';
@@ -33,7 +33,7 @@ export function SettingsPage() {
     const cloud = useCloudAccount();
     const startAnswers = useStartAnswers();
     // Shown at once: a radio button must not jump back while the answer is being saved.
-    const [languagePick, setLanguagePick] = useState<StartAnswers>();
+    const [knownPick, setKnownPick] = useState<StartAnswers>({});
     const [languageError, setLanguageError] = useState<string | null>(null);
     const [look, setLook] = useLook();
     const [theme, setTheme] = useTheme();
@@ -71,11 +71,11 @@ export function SettingsPage() {
         saveAnalyticsEnabled(enabled);
     }
 
-    function selectLanguage(change: StartAnswers) {
-        setLanguagePick(change);
+    function selectKnown(change: StartAnswers) {
+        setKnownPick(current => ({...current, ...change}));
         setLanguageError(null);
         void new StartRepository(database).save(change).catch(error => {
-            setLanguagePick(undefined);
+            setKnownPick({});
             setLanguageError(getProgressStorageErrorMessage(error, messages.start.saveError));
         });
     }
@@ -116,7 +116,7 @@ export function SettingsPage() {
 
             <section className="card settings-section" aria-labelledby="settings-language-title">
                 <h2 id="settings-language-title">{messages.settings.language}</h2>
-                <LanguagePicker answers={languagePick ?? startAnswers ?? {}} onChange={selectLanguage} />
+                <KnownPicker answers={{...startAnswers, ...knownPick}} onChange={selectKnown} />
                 <p>{messages.settings.languageDescription}</p>
                 {languageError && <p role="alert">{languageError}</p>}
             </section>

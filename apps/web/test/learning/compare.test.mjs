@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {languageIds} from '../../src/learning/languages.ts';
-import {findMissingLanguages, parseCompare} from '../../src/learning/lessons/activities/compare.ts';
+import {findMissingVersions, parseCompare} from '../../src/learning/lessons/activities/compare.ts';
 
 const source = `int a = 1;
 === python
@@ -26,7 +26,7 @@ test('a comparison gives one version to every listed language', () => {
     assert.deepEqual(parseCompare('csharp', source.replaceAll('\n', '\r\n')), comparison);
     const covered = ['python', 'javascript', 'typescript', 'csharp'];
     assert.deepEqual(
-        findMissingLanguages(comparison),
+        findMissingVersions(comparison),
         languageIds.filter(id => !covered.includes(id)),
     );
 });

@@ -112,3 +112,31 @@ test("lessons compare the code with the known language, which can be changed in 
     await expect(comparison).toHaveCount(count);
   }
 });
+
+test("known frameworks are asked once after the sign-in and choose the comparison", async ({ page }) => {
+  await openHomeAfterIntroduction(page);
+  // The rest of the page only needs a signed-in account whose progress has been synced.
+  await page.route(/googleapis\.com|gstatic\.com/, (route) => route.abort());
+  await page.evaluate(() =>
+    localStorage.setItem(
+      "rdlearn.cloud-account",
+      JSON.stringify({ uid: "e2e", name: "Тест", savedAt: Date.now(), dirty: false }),
+    ),
+  );
+  await page.goto("/learn");
+  const offer = page.getByRole("dialog", { name: "Что уже знакомо?" });
+  await expect(offer).toBeVisible();
+  const save = offer.getByRole("button", { name: "Сохранить" });
+  await expect(save).toBeDisabled();
+  await expect(offer.getByRole("checkbox", { name: "Unity" })).toHaveCount(0);
+  await offer.getByRole("radio", { name: "C#" }).check();
+  await offer.getByRole("checkbox", { name: "Unity" }).check();
+  await page.setViewportSize({ width: 360, height: 740 });
+  expect(await offer.evaluate((dialog) => dialog.scrollWidth <= dialog.clientWidth)).toBe(true);
+  await save.click();
+  await expect(offer).toHaveCount(0);
+
+  await page.goto("/settings");
+  await expect(page.getByRole("checkbox", { name: "Unity" })).toBeChecked();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});

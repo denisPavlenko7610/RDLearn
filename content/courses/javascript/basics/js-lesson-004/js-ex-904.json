@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-904",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Подпись для табло",
+  "purpose": "Подпись выравнивают, когда ширина экрана известна заранее.",
+  "request": {
+    "programId": "screen-label",
+    "speaker": "dina",
+    "mood": "thinking",
+    "text": "На табло двенадцать клеток. Короткие слова съезжают влево, и всё выглядит криво.",
+    "after": {
+      "mood": "happy",
+      "text": "Ровно по краю. Теперь на табло приятно смотреть."
+    },
+    "again": {
+      "mood": "proud",
+      "text": "Повесили ещё два таких табло, подписи на всех совпадают."
+    }
+  },
+  "statement": "Выведи подпись, дополненную точками справа до 12 символов, а сразу за ней `|`. Для слова `Север` это `Север.......|`.",
+  "starterCode": "const label = \"Север\";\nconsole.log(label + \"...|\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Север.......|\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "label = \"Север\"",
+          "to": "label = \"Мастерская\""
+        }
+      ],
+      "expectedStdout": "Мастерская..|\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "label = \"Север\"",
+          "to": "label = \"Ю\""
+        }
+      ],
+      "expectedStdout": "Ю...........|\n"
+    }
+  ],
+  "hints": [
+    "Сколько точек добавить, если длина слова заранее неизвестна?",
+    "Метод `padEnd(ширина, символ)` дописывает строку справа до нужной длины.",
+    "label.padEnd(12, \".\") + \"|\""
+  ],
+  "solution": "const label = \"Север\";\nconsole.log(label.padEnd(12, \".\") + \"|\");\n",
+  "explanation": "`padEnd` не обрезает: строка длиннее 12 символов останется как есть.",
+  "difficulty": "medium"
+}

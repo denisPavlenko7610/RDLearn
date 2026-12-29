@@ -3,6 +3,7 @@ import {supportUrl} from '../../app/site-links.ts';
 import {trackActivity} from '../../learning/journey/study-pause';
 import {continueTalk, hasCompanion, readTalkPositions, startTalk, takeReturn} from '../../learning/story/companion-talk';
 import {useActiveCoursePath} from '../../learning/courses/useActiveCoursePath';
+import {KnownOffer} from '../../learning/journey/KnownOffer';
 import {messages} from '../../locales/index.ts';
 import {useCharactersVisible} from '../companions/CharacterArt';
 import {CompanionContext} from '../companions/companion-context';
@@ -130,6 +131,7 @@ export function AppShell({path, children}: {path: string; children: ReactNode}) 
                 </CompanionContext>
                 <Footer />
             </div>
+            <KnownOffer quiet={hasCompanion(path) || path.startsWith('/check/')} />
         </div>
     );
 }

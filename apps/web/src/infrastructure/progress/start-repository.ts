@@ -8,6 +8,8 @@ export const sessionLengths = [10, 20, 30] as const;
 export interface StartAnswers {
     /** The language the learner knows best: an ID from `learning/languages.ts`, `none` for a newcomer or `other`. */
     language?: string;
+    /** Known frameworks and platforms: IDs from `learning/technologies.ts`. An empty list is an answer too. */
+    technologies?: string[];
     experience?: (typeof startExperiences)[number];
     minutes?: (typeof sessionLengths)[number];
     /** The introduction was finished or skipped, so the home page no longer leads to it. */

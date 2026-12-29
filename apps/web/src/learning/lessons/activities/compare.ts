@@ -1,18 +1,27 @@
-import {isLanguageId, languageIds, type LanguageId} from '../../languages.ts';
+import {languageIds} from '../../languages.ts';
+import {isSubjectId, isTechnologyId, technologies, technologiesOf, type SubjectId} from '../../technologies.ts';
 
 export interface Comparison {
-    /** The language the lesson teaches and its code. */
-    language: LanguageId;
+    /** The language, framework or platform the lesson teaches and its code. */
+    subject: SubjectId;
     code: string;
-    versions: Partial<Record<LanguageId, {code: string; note: string}>>;
+    versions: Partial<Record<SubjectId, {code: string; note: string}>>;
+}
+
+/** Languages are compared with languages, and a framework with the frameworks of its group. */
+export function comparableWith(subject: SubjectId): SubjectId[] {
+    const all: SubjectId[] = isTechnologyId(subject) ? technologiesOf(technologies[subject].group) : languageIds;
+    return all.filter(id => id !== subject);
 }
 
 /**
  * ```` ```compare csharp ````: code in the lesson language, then `=== python` or `=== javascript typescript` parts
- * with the same code in other languages and a `>` note about the difference.
+ * with the same code in other languages and a `>` note about the difference. `compare godot` does the same
+ * for frameworks and platforms.
  */
-export function parseCompare(language: string | undefined, source: string): Comparison | null {
-    if (!isLanguageId(language)) return null;
+export function parseCompare(subject: string | undefined, source: string): Comparison | null {
+    if (!isSubjectId(subject)) return null;
+    const allowed = comparableWith(subject);
     const [code, ...parts] = source.replace(/\r\n/g, '\n').split(/^=== /m);
     const versions: Comparison['versions'] = {};
     for (const part of parts) {
@@ -29,14 +38,14 @@ export function parseCompare(language: string | undefined, source: string): Comp
         };
         if (!version.code || !version.note) return null;
         for (const id of header.trim().split(/\s+/)) {
-            if (!isLanguageId(id) || id === language || versions[id]) return null;
+            if (!isSubjectId(id) || !allowed.includes(id) || versions[id]) return null;
             versions[id] = version;
         }
     }
-    return code.trim() && parts.length > 0 ? {language, code: code.trim(), versions} : null;
+    return code.trim() && parts.length > 0 ? {subject, code: code.trim(), versions} : null;
 }
 
-/** A learner of any listed language must get the block, so authors cover all of them. */
-export function findMissingLanguages({language, versions}: Comparison): LanguageId[] {
-    return languageIds.filter(id => id !== language && !versions[id]);
+/** A learner who knows any of them must get the block, so authors cover all. */
+export function findMissingVersions({subject, versions}: Comparison): SubjectId[] {
+    return comparableWith(subject).filter(id => !versions[id]);
 }

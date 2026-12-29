@@ -1,47 +1,65 @@
+import {useId, useState} from 'react';
 import {messages} from '../../../locales/index.ts';
 import {SafeMarkdown} from '../../content/SafeMarkdown';
 import {useStartAnswers} from '../../journey/useStartAnswers';
-import {isLanguageId, languages, type LanguageId} from '../../languages.ts';
+import {findKnownSubjects} from '../../known-subjects.ts';
+import {isTechnologyId, subjectCode, subjectName, type SubjectId} from '../../technologies.ts';
 import {InlineText} from '../LessonStepFrame';
-import type {Comparison} from './compare.ts';
+import {comparableWith, type Comparison} from './compare.ts';
+import '../../journey/technology-picker.css';
 import './lesson-compare.css';
 
 const settingsHref = '/settings#settings-language-title';
 
-function Code({language, code}: {language: LanguageId; code: string}) {
+function Code({subject, code}: {subject: SubjectId; code: string}) {
     return (
         <div>
-            <p className="lesson-compare-language">{languages[language].name}</p>
-            <SafeMarkdown>{'```' + language + '\n' + code + '\n```'}</SafeMarkdown>
+            <p className="lesson-compare-language">{subjectName(subject)}</p>
+            <SafeMarkdown>{'```' + subjectCode(subject) + '\n' + code + '\n```'}</SafeMarkdown>
         </div>
     );
 }
 
-/** The same code in the language the learner already knows. Newcomers never see it. */
+/** The same code in the language or framework the learner already knows. Newcomers never see it. */
 export function LessonCompare({comparison}: {comparison: Comparison}) {
     const answers = useStartAnswers();
+    const [choice, setChoice] = useState<SubjectId>();
+    const group = useId();
+    if (!answers) return null;
     const text = messages.lesson.compare;
-    if (!answers || answers.language === 'none' || answers.experience === 'new') return null;
-    if (answers.language === undefined) {
+    const kind = text[isTechnologyId(comparison.subject) ? 'technology' : 'language'];
+    const subjects = findKnownSubjects(answers, comparableWith(comparison.subject));
+    if (!subjects) {
         return (
             <p className="lesson-compare-offer">
-                {text.offer} <a href={settingsHref}>{text.choose}</a>
+                {kind.offer} <a href={settingsHref}>{kind.choose}</a>
             </p>
         );
     }
-    const known = answers.language;
-    const version = isLanguageId(known) ? comparison.versions[known] : undefined;
-    if (!isLanguageId(known) || !version) return null;
+    const known = choice && subjects.includes(choice) ? choice : subjects[0];
+    const version = known && comparison.versions[known];
+    if (!version) return null;
 
     return (
-        <aside className="lesson-step lesson-compare" aria-label={text.label(languages[known].name)}>
+        <aside className="lesson-step lesson-compare" aria-label={text.label(subjectName(known))}>
             <div className="lesson-compare-head">
-                <p className="lesson-step-label">{text.label(languages[known].name)}</p>
-                <a href={settingsHref}>{text.change}</a>
+                <p className="lesson-step-label">{text.label(subjectName(known))}</p>
+                <a href={settingsHref}>{kind.change}</a>
             </div>
+            {subjects.length > 1 && (
+                <fieldset className="lesson-compare-choice">
+                    <legend className="visually-hidden">{text.switch}</legend>
+                    {subjects.map(id => (
+                        <label key={id}>
+                            <input type="radio" name={group} checked={id === known} onChange={() => setChoice(id)} />
+                            {subjectName(id)}
+                        </label>
+                    ))}
+                </fieldset>
+            )}
             <div className="lesson-compare-codes">
-                <Code language={known} code={version.code} />
-                <Code language={comparison.language} code={comparison.code} />
+                <Code subject={known} code={version.code} />
+                <Code subject={comparison.subject} code={comparison.code} />
             </div>
             <p className="lesson-compare-note">
                 <InlineText>{version.note}</InlineText>
