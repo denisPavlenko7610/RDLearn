@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-108",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Смена под запись",
+  "purpose": "Написать менеджер, который освобождает ресурс даже после ошибки.",
+  "statement": "Напиши менеджер shift(who): при входе добавляет «who: начало смены» в список notes, при выходе — «who: конец смены». Внутри блока добавь все tasks, затем выведи notes построчно.",
+  "starterCode": "who, tasks = \"Рен\", [\"проверил лифт\"]\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Рен: начало смены\nпроверил лифт\nРен: конец смены\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "who, tasks = \"Рен\", [\"проверил лифт\"]",
+          "to": "who, tasks = \"Иона\", []"
+        }
+      ],
+      "expectedStdout": "Иона: начало смены\nИона: конец смены\n"
+    }
+  ],
+  "hints": [
+    "Что записывается до и после задач?",
+    "Код до yield — начало, finally — конец.",
+    "notes.extend(tasks) внутри with shift(who)"
+  ],
+  "solution": "who, tasks = \"Рен\", [\"проверил лифт\"]\nfrom contextlib import contextmanager\nnotes = []\n\n@contextmanager\ndef shift(who):\n    notes.append(f\"{who}: начало смены\")\n    try:\n        yield\n    finally:\n        notes.append(f\"{who}: конец смены\")\n\nwith shift(who):\n    notes.extend(tasks)\nprint(\"\\n\".join(notes))\n",
+  "explanation": "Начало и конец записываются сами, что бы ни происходило в смену.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "shift-note-file",
+    "speaker": "ren",
+    "mood": "neutral",
+    "text": "Начало смены я записываю всегда, а конец забываю. Потом выходит, что я ещё на работе.",
+    "after": {
+      "mood": "laugh",
+      "text": "Журнал наконец отпустил меня домой."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Смена без дел тоже закрылась. Редкий случай."
+    }
+  }
+}

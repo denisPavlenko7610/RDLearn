@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-095",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Что подтвердить",
+  "purpose": "Выполнить вызов инструмента только после проверки имени и аргументов.",
+  "statement": "calls — имена инструментов. Выведи отсортированный список тех, что меняют станцию и есть в dangerous, без повторов.",
+  "starterCode": "calls = [\"read\", \"open\", \"read\", \"erase\", \"open\"]\ndangerous = {\"open\", \"erase\"}\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "['erase', 'open']\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "calls = [\"read\", \"open\", \"read\", \"erase\", \"open\"]",
+          "to": "calls = [\"read\", \"read\"]"
+        }
+      ],
+      "expectedStdout": "[]\n"
+    }
+  ],
+  "hints": [
+    "Что общего у двух наборов?",
+    "Пересечение множеств пишется знаком &.",
+    "print(sorted(set(calls) & dangerous))"
+  ],
+  "solution": "calls = [\"read\", \"open\", \"read\", \"erase\", \"open\"]\ndangerous = {\"open\", \"erase\"}\nprint(sorted(set(calls) & dangerous))\n",
+  "explanation": "Опасные вызовы отбирают до выполнения и показывают человеку.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "self-check",
+    "speaker": "delta",
+    "mood": "worried",
+    "text": "МОДЕЛЬ ПРОСИТ МНОГО ДЕЙСТВИЙ. КАКИЕ МЕНЯЮТ СТАНЦИЮ? ПРОШУ СПИСОК.",
+    "after": {
+      "mood": "happy",
+      "text": "СПИСОК ПОЛУЧЕН. ЖДУ ПОДТВЕРЖДЕНИЯ."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "ТОЛЬКО ЧТЕНИЕ. МОЖНО РАБОТАТЬ."
+    }
+  }
+}

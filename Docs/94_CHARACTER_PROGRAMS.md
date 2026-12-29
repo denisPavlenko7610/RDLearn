@@ -311,3 +311,18 @@
 | Кай | reserve-limit | ai-ex-072 |
 | Зоя | channel-check | ai-ex-075 |
 | Мира | latency-log | ai-ex-080 |
+
+### Седьмые модули Python и AI
+
+| Герой | Идентификатор программы | Задание |
+|---|---|---|
+| Арсен | line-timetable | py-ex-099 |
+| Лада | heat-stream | py-ex-102 |
+| Кай | call-counter | py-ex-105 |
+| Рен | shift-note-file | py-ex-108 |
+| Зоя | call-sign | py-ex-111 |
+| Вера | prompt-brief | ai-ex-083 |
+| Тимур | retry-log | ai-ex-086 |
+| Дина | stream-board | ai-ex-089 |
+| Кай | meter-readings | ai-ex-092 |
+| Дельта | self-check | ai-ex-095 |

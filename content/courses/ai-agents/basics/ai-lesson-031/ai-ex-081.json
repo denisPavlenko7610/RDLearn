@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-081",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Подделка для проверки",
+  "purpose": "Спрятать разные модели за общим интерфейсом и проверить код на подделке.",
+  "statement": "Напиши FakeProvider с методом complete(prompt): он возвращает словарь с text «принято: запрос». Выведи text.",
+  "starterCode": "prompt = \"открыть шлюз\"\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "принято: открыть шлюз\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "prompt = \"открыть шлюз\"",
+          "to": "prompt = \"статус\""
+        }
+      ],
+      "expectedStdout": "принято: статус\n"
+    }
+  ],
+  "hints": [
+    "Что должен вернуть метод?",
+    "Верни словарь с ключом text и строкой с запросом.",
+    "return {\"text\": f\"принято: {prompt}\"}"
+  ],
+  "solution": "prompt = \"открыть шлюз\"\n\nclass FakeProvider:\n    def complete(self, prompt):\n        return {\"text\": f\"принято: {prompt}\"}\n\nprint(FakeProvider().complete(prompt)[\"text\"])\n",
+  "explanation": "Подделка отвечает по тому же контракту, что и настоящий провайдер.",
+  "difficulty": "easy"
+}

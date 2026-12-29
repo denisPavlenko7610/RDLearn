@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-093",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Вызов по имени",
+  "purpose": "Выполнить вызов инструмента только после проверки имени и аргументов.",
+  "statement": "tools — словарь функций. Выполни инструмент name с аргументом bay и выведи результат. Если такого нет, выведи «неизвестно».",
+  "starterCode": "name, bay = \"status\", \"A1\"\ntools = {\"status\": lambda bay: f\"{bay}: в норме\"}\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "A1: в норме\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "name, bay = \"status\", \"A1\"",
+          "to": "name, bay = \"launch\", \"A1\""
+        }
+      ],
+      "expectedStdout": "неизвестно\n"
+    }
+  ],
+  "hints": [
+    "Что проверить до обращения к словарю?",
+    "Используй name in tools.",
+    "print(tools[name](bay) if name in tools else \"неизвестно\")"
+  ],
+  "solution": "name, bay = \"status\", \"A1\"\ntools = {\"status\": lambda bay: f\"{bay}: в норме\"}\nprint(tools[name](bay) if name in tools else \"неизвестно\")\n",
+  "explanation": "Неизвестное имя отклоняют, а не угадывают.",
+  "difficulty": "easy"
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-101",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "До первой тревоги",
+  "purpose": "Обрабатывать поток значений генераторами без полного списка в памяти.",
+  "statement": "Генератор before_alarm(lines) должен выдавать записи до строки \"alarm\" и на ней остановиться. Выведи получившийся список.",
+  "starterCode": "lines = [\"ok\", \"ok\", \"alarm\", \"ok\"]\n\ndef before_alarm(lines):\n    for line in lines:\n        yield line  # Остановись на тревоге\n\nprint(list(before_alarm(lines)))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "['ok', 'ok']\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "lines = [\"ok\", \"ok\", \"alarm\", \"ok\"]",
+          "to": "lines = [\"alarm\"]"
+        }
+      ],
+      "expectedStdout": "[]\n"
+    }
+  ],
+  "hints": [
+    "Как закончить генератор досрочно?",
+    "Пустой return внутри генератора завершает обход.",
+    "if line == \"alarm\": return"
+  ],
+  "solution": "lines = [\"ok\", \"ok\", \"alarm\", \"ok\"]\n\ndef before_alarm(lines):\n    for line in lines:\n        if line == \"alarm\":\n            return\n        yield line\n\nprint(list(before_alarm(lines)))\n",
+  "explanation": "return без значения заканчивает генератор, и следующих записей он не читает.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-085",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Не больше трёх",
+  "purpose": "Отличить временный отказ и повторить запрос ограниченное число раз.",
+  "statement": "answers — коды по порядку попыток. Делай не больше трёх попыток: остановись на 200 или на коде не из (429, 503). Выведи «попыток: N, код: C» для последней.",
+  "starterCode": "answers = [429, 503, 200, 200]\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "попыток: 3, код: 200\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "answers = [429, 503, 200, 200]",
+          "to": "answers = [429, 429, 429, 200]"
+        }
+      ],
+      "expectedStdout": "попыток: 3, код: 429\n"
+    }
+  ],
+  "hints": [
+    "Как ограничить число попыток?",
+    "Пройди по первым трём ответам и выйди из цикла на окончательном коде.",
+    "for attempt, status in enumerate(answers[:3], 1):"
+  ],
+  "solution": "answers = [429, 503, 200, 200]\nfor attempt, status in enumerate(answers[:3], 1):\n    if status not in (429, 503):\n        break\nprint(f\"попыток: {attempt}, код: {status}\")\n",
+  "explanation": "Предел попыток действует, даже если успех был бы следующим.",
+  "difficulty": "medium"
+}

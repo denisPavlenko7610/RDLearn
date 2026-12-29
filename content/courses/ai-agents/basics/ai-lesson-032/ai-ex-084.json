@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-084",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Что делать с кодом",
+  "purpose": "Отличить временный отказ и повторить запрос ограниченное число раз.",
+  "statement": "Для каждого кода из statuses выведи код и действие: 200 — «готово», 429 и 503 — «ждать», остальные — «проверить».",
+  "starterCode": "statuses = [200, 429, 401]\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "200 готово\n429 ждать\n401 проверить\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "statuses = [200, 429, 401]",
+          "to": "statuses = [503, 400]"
+        }
+      ],
+      "expectedStdout": "503 ждать\n400 проверить\n"
+    }
+  ],
+  "hints": [
+    "Сколько здесь разных групп кодов?",
+    "Используй if, elif с кортежем и else.",
+    "elif status in (429, 503):"
+  ],
+  "solution": "statuses = [200, 429, 401]\nfor status in statuses:\n    if status == 200:\n        action = \"готово\"\n    elif status in (429, 503):\n        action = \"ждать\"\n    else:\n        action = \"проверить\"\n    print(status, action)\n",
+  "explanation": "Три группы требуют трёх разных действий.",
+  "difficulty": "easy"
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-107",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Свет гасят всегда",
+  "purpose": "Написать менеджер, который освобождает ресурс даже после ошибки.",
+  "statement": "Допиши менеджер из функции так, чтобы «выключено» печаталось в конце блока.",
+  "starterCode": "room = \"архив\"\nfrom contextlib import contextmanager\n\n@contextmanager\ndef light(room):\n    print(f\"{room}: включено\")\n    yield\n    # Выключи свет надёжно\n\nwith light(room):\n    print(\"работаем\")\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "архив: включено\nработаем\nархив: выключено\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "room = \"архив\"",
+          "to": "room = \"кафе\""
+        }
+      ],
+      "expectedStdout": "кафе: включено\nработаем\nкафе: выключено\n"
+    }
+  ],
+  "hints": [
+    "Что выполнится после блока with?",
+    "Оберни yield в try и finally.",
+    "try: yield / finally: print(f\"{room}: выключено\")"
+  ],
+  "solution": "room = \"архив\"\nfrom contextlib import contextmanager\n\n@contextmanager\ndef light(room):\n    print(f\"{room}: включено\")\n    try:\n        yield\n    finally:\n        print(f\"{room}: выключено\")\n\nwith light(room):\n    print(\"работаем\")\n",
+  "explanation": "finally выполняется и после ошибки, поэтому свет не останется включённым.",
+  "difficulty": "easy"
+}

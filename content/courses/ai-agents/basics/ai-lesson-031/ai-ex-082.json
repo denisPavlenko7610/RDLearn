@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-082",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Два сервиса, один ответ",
+  "purpose": "Спрятать разные модели за общим интерфейсом и проверить код на подделке.",
+  "statement": "first отдаёт {\"output\": …}, second — {\"data\": {\"text\": …}}. Напиши adapt(reply), который возвращает текст из любого из двух, и выведи его для reply.",
+  "starterCode": "reply = {\"output\": \"шлюз открыт\"}\n\ndef adapt(reply):\n    return \"\"  # Учти обе формы\n\nprint(adapt(reply))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "шлюз открыт\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "reply = {\"output\": \"шлюз открыт\"}",
+          "to": "reply = {\"data\": {\"text\": \"шлюз закрыт\"}}"
+        }
+      ],
+      "expectedStdout": "шлюз закрыт\n"
+    }
+  ],
+  "hints": [
+    "По какому ключу отличить сервисы?",
+    "Если есть output, верни его, иначе загляни в data.",
+    "if \"output\" in reply: return reply[\"output\"]"
+  ],
+  "solution": "reply = {\"output\": \"шлюз открыт\"}\n\ndef adapt(reply):\n    if \"output\" in reply:\n        return reply[\"output\"]\n    return reply[\"data\"][\"text\"]\n\nprint(adapt(reply))\n",
+  "explanation": "Адаптер прячет различия форм в одной функции.",
+  "difficulty": "medium"
+}

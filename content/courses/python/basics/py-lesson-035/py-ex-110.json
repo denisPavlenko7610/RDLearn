@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-110",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Разные маяки",
+  "purpose": "Задать своему классу вывод, равенство по значению и согласованный hash.",
+  "statement": "Допиши __eq__ и __hash__, чтобы одинаковые координаты считались одной точкой. Выведи, сколько разных точек в coords.",
+  "starterCode": "coords = [(1, 1), (1, 1), (2, 3)]\n\nclass Point:\n    def __init__(self, x, y):\n        self.x = x\n        self.y = y\n\nprint(len({Point(x, y) for x, y in coords}))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "coords = [(1, 1), (1, 1), (2, 3)]",
+          "to": "coords = [(5, 5), (5, 5)]"
+        }
+      ],
+      "expectedStdout": "1\n"
+    }
+  ],
+  "hints": [
+    "По каким данным точки должны считаться равными?",
+    "Сравни пару (x, y) и построй hash из той же пары.",
+    "def __hash__(self): return hash((self.x, self.y))"
+  ],
+  "solution": "coords = [(1, 1), (1, 1), (2, 3)]\n\nclass Point:\n    def __init__(self, x, y):\n        self.x = x\n        self.y = y\n\n    def __eq__(self, other):\n        return (self.x, self.y) == (other.x, other.y)\n\n    def __hash__(self):\n        return hash((self.x, self.y))\n\nprint(len({Point(x, y) for x, y in coords}))\n",
+  "explanation": "Равенство и hash построены на одних и тех же полях.",
+  "difficulty": "medium"
+}

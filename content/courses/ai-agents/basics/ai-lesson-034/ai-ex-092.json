@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-092",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Проверка показаний",
+  "purpose": "Разобрать JSON-ответ модели и проверить поля и типы до использования.",
+  "statement": "data — разобранный ответ. Выведи «принято», если value — целое число от 0 до 100, иначе «отклонено».",
+  "starterCode": "data = {\"value\": 42}\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "принято\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "data = {\"value\": 42}",
+          "to": "data = {\"value\": \"42\"}"
+        }
+      ],
+      "expectedStdout": "отклонено\n"
+    }
+  ],
+  "hints": [
+    "Что проверить раньше диапазона?",
+    "Сначала тип: type(value) is int не пропустит строку и True.",
+    "ok = type(value) is int and 0 <= value <= 100"
+  ],
+  "solution": "data = {\"value\": 42}\nvalue = data.get(\"value\")\nok = type(value) is int and 0 <= value <= 100\nprint(\"принято\" if ok else \"отклонено\")\n",
+  "explanation": "Тип проверяют до сравнения, иначе строка вызовет ошибку.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "meter-readings",
+    "speaker": "kai",
+    "mood": "neutral",
+    "text": "Помощник заполняет показания сам. Мне нужно, чтобы строка вместо числа в журнал не попала.",
+    "after": {
+      "mood": "neutral",
+      "text": "Число в границах. Принимаю."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Число пришло в кавычках, и проверка его остановила. Правильно."
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-088",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Оборванный поток",
+  "purpose": "Собрать ответ из чанков и отличить полный поток от оборванного.",
+  "statement": "chunks — пары «текст, конец». Собери текст до первого конца. Выведи его, а если конца не было — «неполный: текст».",
+  "starterCode": "chunks = [(\"Всё \", False), (\"в норме\", True), (\"лишнее\", False)]\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Всё в норме\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "chunks = [(\"Всё \", False), (\"в норме\", True), (\"лишнее\", False)]",
+          "to": "chunks = [(\"Открой \", False), (\"клапан\", False)]"
+        }
+      ],
+      "expectedStdout": "неполный: Открой клапан\n"
+    }
+  ],
+  "hints": [
+    "Как запомнить, что конец наступил?",
+    "Заведи флаг finished и выйди из цикла на отметке done.",
+    "if done: finished = True; break"
+  ],
+  "solution": "chunks = [(\"Всё \", False), (\"в норме\", True), (\"лишнее\", False)]\ntext, finished = \"\", False\nfor part, done in chunks:\n    text += part\n    if done:\n        finished = True\n        break\nprint(text if finished else f\"неполный: {text}\")\n",
+  "explanation": "Флаг отличает законченный ответ от обрыва.",
+  "difficulty": "medium"
+}

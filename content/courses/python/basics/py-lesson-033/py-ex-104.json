@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-104",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Имя не теряется",
+  "purpose": "Написать декоратор, который считает вызовы и сохраняет имя функции.",
+  "statement": "Почини декоратор: функция должна вернуть результат и сохранить своё имя. Программа выводит результат и имя.",
+  "starterCode": "value = 4\n\ndef traced(func):\n    def wrapper(number):\n        func(number)\n    return wrapper\n\n@traced\ndef double(number):\n    return number * 2\n\nprint(double(value))\nprint(double.__name__)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "8\ndouble\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "value = 4",
+          "to": "value = 10"
+        }
+      ],
+      "expectedStdout": "20\ndouble\n"
+    }
+  ],
+  "hints": [
+    "Что возвращает обёртка сейчас и как называется функция?",
+    "Верни результат func и добавь functools.wraps.",
+    "@wraps(func) над wrapper и return func(number) внутри."
+  ],
+  "solution": "value = 4\nfrom functools import wraps\n\ndef traced(func):\n    @wraps(func)\n    def wrapper(number):\n        return func(number)\n    return wrapper\n\n@traced\ndef double(number):\n    return number * 2\n\nprint(double(value))\nprint(double.__name__)\n",
+  "explanation": "Обёртка должна вести себя как исходная функция: тот же результат и то же имя.",
+  "difficulty": "medium"
+}

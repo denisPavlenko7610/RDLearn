@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-094",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Лишние аргументы",
+  "purpose": "Выполнить вызов инструмента только после проверки имени и аргументов.",
+  "statement": "Инструмент move принимает ровно аргументы robot и bay. Выведи «робот → отсек», а если набор аргументов другой — «отклонено».",
+  "starterCode": "arguments = {\"robot\": \"A7\", \"bay\": \"B2\"}\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "A7 → B2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "arguments = {\"robot\": \"A7\", \"bay\": \"B2\"}",
+          "to": "arguments = {\"robot\": \"A7\", \"bay\": \"B2\", \"force\": True}"
+        }
+      ],
+      "expectedStdout": "отклонено\n"
+    }
+  ],
+  "hints": [
+    "Как сравнить набор ключей?",
+    "set(arguments) даёт множество ключей словаря.",
+    "if set(arguments) == {\"robot\", \"bay\"}:"
+  ],
+  "solution": "arguments = {\"robot\": \"A7\", \"bay\": \"B2\"}\nif set(arguments) == {\"robot\", \"bay\"}:\n    print(f\"{arguments['robot']} → {arguments['bay']}\")\nelse:\n    print(\"отклонено\")\n",
+  "explanation": "Лишний аргумент может означать действие, на которое никто не соглашался.",
+  "difficulty": "medium"
+}

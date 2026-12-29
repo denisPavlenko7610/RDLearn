@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-091",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Не всё — JSON",
+  "purpose": "Разобрать JSON-ответ модели и проверить поля и типы до использования.",
+  "statement": "Выведи значение bay из reply. Если это не JSON, выведи «не JSON», если поля нет — «нет поля».",
+  "starterCode": "reply = '{\"bay\": \"B2\"}'\nimport json\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "B2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "reply = '{\"bay\": \"B2\"}'",
+          "to": "reply = \"Готово, отсек B2\""
+        }
+      ],
+      "expectedStdout": "не JSON\n"
+    }
+  ],
+  "hints": [
+    "Какую ошибку вызывает loads на обычном тексте?",
+    "Оберни разбор в try и поймай json.JSONDecodeError.",
+    "except json.JSONDecodeError: print(\"не JSON\")"
+  ],
+  "solution": "reply = '{\"bay\": \"B2\"}'\nimport json\ntry:\n    data = json.loads(reply)\nexcept json.JSONDecodeError:\n    print(\"не JSON\")\nelse:\n    print(data.get(\"bay\", \"нет поля\"))\n",
+  "explanation": "Неудачный разбор — ожидаемый случай, а не авария.",
+  "difficulty": "medium"
+}

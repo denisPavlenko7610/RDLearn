@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-100",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Записи по одной",
+  "purpose": "Обрабатывать поток значений генераторами без полного списка в памяти.",
+  "statement": "Напиши генератор numbered(records), который выдаёт строки «номер. запись», начиная с 1. Выведи каждую строку, а в конце — «всего: N», где N — число записей.",
+  "starterCode": "records = [\"старт\", \"проверка\"]\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1. старт\n2. проверка\nвсего: 2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "records = [\"старт\", \"проверка\"]",
+          "to": "records = []"
+        }
+      ],
+      "expectedStdout": "всего: 0\n"
+    }
+  ],
+  "hints": [
+    "Что нужно отдавать на каждом шаге?",
+    "enumerate(records, 1) даёт номер и запись, yield отдаёт строку.",
+    "yield f\"{number}. {record}\""
+  ],
+  "solution": "records = [\"старт\", \"проверка\"]\n\ndef numbered(records):\n    for number, record in enumerate(records, 1):\n        yield f\"{number}. {record}\"\n\nfor line in numbered(records):\n    print(line)\nprint(f\"всего: {len(records)}\")\n",
+  "explanation": "Генератор отдаёт строки по одной, цикл печатает их по мере появления.",
+  "difficulty": "easy"
+}
