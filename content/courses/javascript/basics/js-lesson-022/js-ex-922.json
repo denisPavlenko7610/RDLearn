@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-922",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Запасы генераторов",
+  "purpose": "Один список отвечает сразу на три вопроса.",
+  "request": {
+    "programId": "generator-reserve",
+    "speaker": "kai",
+    "mood": "neutral",
+    "text": "Генераторы, цифры, ночь. Скажи коротко: хватит ли топлива и кто подведёт первым.",
+    "after": {
+      "mood": "happy",
+      "text": "Долил второму. Гудят хором, почти музыка."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Третий подмигнул лампочкой. Делаю вид, что не заметил."
+    }
+  },
+  "statement": "В `tanks` литры в баках. Выведи сумму, на второй строке `true`, если есть бак меньше 10 литров, на третьей `true`, если все баки не пустые.",
+  "starterCode": "const tanks = [40, 8, 25];\nconsole.log(tanks.length);\nconsole.log(tanks.every(liters => liters < 10));\nconsole.log(tanks.some(liters => liters > 0));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "73\ntrue\ntrue\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[40, 8, 25]",
+          "to": "[40, 0]"
+        }
+      ],
+      "expectedStdout": "40\ntrue\nfalse\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[40, 8, 25]",
+          "to": "[15, 10]"
+        }
+      ],
+      "expectedStdout": "25\nfalse\ntrue\n"
+    }
+  ],
+  "hints": [
+    "Какой из методов отвечает «есть ли хоть один»?",
+    "`reduce` для суммы, `some` для первого вопроса, `every` для второго.",
+    "tanks.every(liters => liters > 0)"
+  ],
+  "solution": "const tanks = [40, 8, 25];\nconsole.log(tanks.reduce((sum, liters) => sum + liters, 0));\nconsole.log(tanks.some(liters => liters < 10));\nconsole.log(tanks.every(liters => liters > 0));\n",
+  "explanation": "Каждый вопрос записан одной строкой и читается вслух.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-921",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Холодные районы",
+  "purpose": "Из общей сводки остаются только районы, которым нужна помощь.",
+  "request": {
+    "programId": "cold-districts",
+    "speaker": "lada",
+    "mood": "thinking",
+    "text": "Кому сегодня холодно? Мне список районов, а не вся таблица до утра.",
+    "after": {
+      "mood": "happy",
+      "text": "Тёплый воздух пошёл куда надо. Мёрзнет только один сугроб."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Проверила ещё раз. Список короче, чем вчера."
+    }
+  },
+  "statement": "Отбери районы, где `heat` меньше 18, и выведи их в виде `Порт (12)`, каждый на своей строке.",
+  "starterCode": "const districts = [\n    { name: \"Порт\", heat: 12 },\n    { name: \"Центр\", heat: 22 },\n    { name: \"Холмы\", heat: 15 },\n];\nconst cold = districts.map(d => d.name);\nconsole.log(cold.join(\"\\n\"));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Порт (12)\nХолмы (15)\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "heat: 15",
+          "to": "heat: 25"
+        }
+      ],
+      "expectedStdout": "Порт (12)\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "heat: 12",
+          "to": "heat: 18"
+        }
+      ],
+      "expectedStdout": "Холмы (15)\n"
+    }
+  ],
+  "hints": [
+    "Какой район лишний в списке?",
+    "Отфильтруй по теплу, потом сделай надпись через `map`.",
+    ".map(d => `${d.name} (${d.heat})`)"
+  ],
+  "solution": "const districts = [\n    { name: \"Порт\", heat: 12 },\n    { name: \"Центр\", heat: 22 },\n    { name: \"Холмы\", heat: 15 },\n];\nconst cold = districts.filter(d => d.heat < 18).map(d => `${d.name} (${d.heat})`);\nconsole.log(cold.join(\"\\n\"));\n",
+  "explanation": "`join(\"\\n\")` ставит между надписями перевод строки.",
+  "difficulty": "medium"
+}

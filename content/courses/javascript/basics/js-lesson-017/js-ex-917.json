@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-917",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Позывной на свой лад",
+  "purpose": "Оформление передают функцией, и одно сообщение звучит по-разному.",
+  "request": {
+    "programId": "call-sign",
+    "speaker": "zoya",
+    "mood": "happy",
+    "text": "Ночью объявляю шёпотом, утром бодро. Текст один, а настроение разное! Сделаешь?",
+    "after": {
+      "mood": "laugh",
+      "text": "Утренний вариант разбудил даже тех, кто уже не спал."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Попробовала третий, загадочный. Теперь все ждут продолжения."
+    }
+  },
+  "statement": "Напиши `announce(name, style)`: верни `В эфире ` и имя, пропущенное через `style`.",
+  "starterCode": "function announce(name, style) {\n    return `В эфире ${style}`;\n}\n\nconsole.log(announce(\"Зоя\", name => name.toUpperCase()));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "В эфире ЗОЯ\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "name => name.toUpperCase()",
+          "to": "name => `тихо, ${name}`"
+        }
+      ],
+      "expectedStdout": "В эфире тихо, Зоя\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "name => name.toUpperCase()",
+          "to": "name => name + \"!\""
+        }
+      ],
+      "expectedStdout": "В эфире Зоя!\n"
+    }
+  ],
+  "hints": [
+    "Что такое `style`: текст или функция?",
+    "Вызови её с именем и вставь ответ в шаблон.",
+    "return `В эфире ${style(name)}`;"
+  ],
+  "solution": "function announce(name, style) {\n    return `В эфире ${style(name)}`;\n}\n\nconsole.log(announce(\"Зоя\", name => name.toUpperCase()));\n",
+  "explanation": "Функция не знает, что сделает `style`, и поэтому подходит для любого настроения.",
+  "difficulty": "medium"
+}

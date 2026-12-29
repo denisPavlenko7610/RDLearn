@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-913",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Расписание линии",
+  "purpose": "Равные промежутки времени цикл расставляет сам.",
+  "request": {
+    "programId": "line-timetable",
+    "speaker": "arsen",
+    "mood": "neutral",
+    "text": "Поезда ходят через равные промежутки. Писать каждую строчку расписания рукой мне больше не хочется.",
+    "after": {
+      "mood": "happy",
+      "text": "Расписание готово раньше, чем остыл чай. Поезда одобряют."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Повесил новое. Пассажиры решили, что нас стало больше."
+    }
+  },
+  "statement": "Первый поезд уходит в `first` минут, дальше через каждые `step`. Выведи отправления до `last` включительно, в каждой строке `Отправление: ` и число минут.",
+  "starterCode": "const first = 5;\nconst step = 15;\nconst last = 45;\nfor (let minute = first; minute < last; minute++) {\n    console.log(`Отправление: ${minute}`);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Отправление: 5\nОтправление: 20\nОтправление: 35\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "step = 15",
+          "to": "step = 20"
+        }
+      ],
+      "expectedStdout": "Отправление: 5\nОтправление: 25\nОтправление: 45\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "last = 45",
+          "to": "last = 5"
+        }
+      ],
+      "expectedStdout": "Отправление: 5\n"
+    }
+  ],
+  "hints": [
+    "На сколько меняется время за один шаг?",
+    "Шаг цикла не обязан быть единицей: `minute += step`.",
+    "for (let minute = first; minute <= last; minute += step)"
+  ],
+  "solution": "const first = 5;\nconst step = 15;\nconst last = 45;\nfor (let minute = first; minute <= last; minute += step) {\n    console.log(`Отправление: ${minute}`);\n}\n",
+  "explanation": "Последнее отправление попадает в список благодаря `<=`.",
+  "difficulty": "medium"
+}

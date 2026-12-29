@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-046",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Меню на завтра",
+  "purpose": "Новое меню строят из старого, а старое остаётся как было.",
+  "statement": "Получи `tomorrow`: блюда из `today` без `gone`, по алфавиту, а последним `special`. Выведи завтрашнее меню, на второй строке сегодняшнее; блюда через запятую с пробелом.",
+  "starterCode": "const today = [\"суп\", \"каша\", \"чай\"];\nconst gone = \"суп\";\nconst special = \"пирог\";\nconst tomorrow = today.sort();\ntomorrow.push(special);\nconsole.log(tomorrow.join(\", \"));\nconsole.log(today.join(\", \"));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "каша, чай, пирог\nсуп, каша, чай\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "gone = \"суп\"",
+          "to": "gone = \"омлет\""
+        }
+      ],
+      "expectedStdout": "каша, суп, чай, пирог\nсуп, каша, чай\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "special = \"пирог\"",
+          "to": "special = \"блины\""
+        }
+      ],
+      "expectedStdout": "каша, чай, блины\nсуп, каша, чай\n"
+    }
+  ],
+  "hints": [
+    "Что печатает вторая строка сейчас?",
+    "Отфильтруй, отсортируй копию и добавь новое через три точки.",
+    "[...today.filter(dish => dish !== gone).toSorted((a, b) => a.localeCompare(b)), special]"
+  ],
+  "solution": "const today = [\"суп\", \"каша\", \"чай\"];\nconst gone = \"суп\";\nconst special = \"пирог\";\nconst tomorrow = [\n    ...today.filter(dish => dish !== gone).toSorted((a, b) => a.localeCompare(b)),\n    special,\n];\nconsole.log(tomorrow.join(\", \"));\nconsole.log(today.join(\", \"));\n",
+  "explanation": "Ни один из этих методов не трогает `today`, поэтому вторая строка верна.",
+  "difficulty": "medium"
+}

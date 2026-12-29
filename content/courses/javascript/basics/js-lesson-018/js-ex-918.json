@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-918",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Сменный журнал",
+  "purpose": "Каждая запись получает номер, а журнал другой смены его не сбивает.",
+  "request": {
+    "programId": "night-shift",
+    "speaker": "mira",
+    "mood": "thinking",
+    "text": "Нумерую записи смены. Соседняя смена делает то же самое, и номера у нас вечно путаются.",
+    "after": {
+      "mood": "happy",
+      "text": "Мои записи идут по порядку. Соседи завели свои и тоже довольны."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Номер три. Всё спокойно, можно пить чай."
+    }
+  },
+  "statement": "Напиши `createLog(shift)`: возвращённая функция получает текст и отвечает строкой `Ночь #1: текст`. Номер растёт с каждой записью.",
+  "starterCode": "function createLog(shift) {\n    return text => `${shift} #1: ${text}`;\n}\n\nconst write = createLog(\"Ночь\");\nconsole.log(write(\"Пост принят\"));\nconsole.log(write(\"Тихо\"));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Ночь #1: Пост принят\nНочь #2: Тихо\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "createLog(\"Ночь\")",
+          "to": "createLog(\"Утро\")"
+        }
+      ],
+      "expectedStdout": "Утро #1: Пост принят\nУтро #2: Тихо\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "write(\"Тихо\")",
+          "to": "write(\"Чай готов\")"
+        }
+      ],
+      "expectedStdout": "Ночь #1: Пост принят\nНочь #2: Чай готов\n"
+    }
+  ],
+  "hints": [
+    "Кто должен помнить номер последней записи?",
+    "Счётчик создай рядом с возвращаемой функцией.",
+    "return text => { number++; return `${shift} #${number}: ${text}`; };"
+  ],
+  "solution": "function createLog(shift) {\n    let number = 0;\n    return text => {\n        number++;\n        return `${shift} #${number}: ${text}`;\n    };\n}\n\nconst write = createLog(\"Ночь\");\nconsole.log(write(\"Пост принят\"));\nconsole.log(write(\"Тихо\"));\n",
+  "explanation": "У каждой смены своя пара: название и номер.",
+  "difficulty": "medium"
+}

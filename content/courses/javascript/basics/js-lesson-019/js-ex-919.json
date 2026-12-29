@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-919",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Стопка посылок",
+  "purpose": "Последняя положенная посылка выдаётся первой.",
+  "request": {
+    "programId": "parcel-queue",
+    "speaker": "timur",
+    "mood": "happy",
+    "text": "Складываю посылки стопкой, беру сверху. Кто-нибудь запишите, что осталось, пока я бегаю!",
+    "after": {
+      "mood": "laugh",
+      "text": "Осталось ровно столько, сколько донёс. Рекорд по честности."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Ещё круг. Стопка тает на глазах."
+    }
+  },
+  "statement": "К стопке `parcels` добавь `incoming`, потом выдай две верхние. Выведи выданные, каждую на своей строке, и сколько осталось.",
+  "starterCode": "const parcels = [\"Лампа\", \"Карта\"];\nconst incoming = \"Книги\";\nparcels.unshift(incoming);\nconsole.log(parcels.shift());\nconsole.log(parcels.shift());\nconsole.log(parcels.length);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Книги\nКарта\n1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "incoming = \"Книги\"",
+          "to": "incoming = \"Чай\""
+        }
+      ],
+      "expectedStdout": "Чай\nКарта\n1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[\"Лампа\", \"Карта\"]",
+          "to": "[\"Лампа\", \"Карта\", \"Болты\"]"
+        }
+      ],
+      "expectedStdout": "Книги\nБолты\n2\n"
+    }
+  ],
+  "hints": [
+    "С какого конца лежит последняя посылка?",
+    "`push` кладёт сверху, `pop` берёт сверху.",
+    "console.log(parcels.pop());"
+  ],
+  "solution": "const parcels = [\"Лампа\", \"Карта\"];\nconst incoming = \"Книги\";\nparcels.push(incoming);\nconsole.log(parcels.pop());\nconsole.log(parcels.pop());\nconsole.log(parcels.length);\n",
+  "explanation": "Оба метода работают с концом массива, поэтому и получилась стопка.",
+  "difficulty": "medium"
+}

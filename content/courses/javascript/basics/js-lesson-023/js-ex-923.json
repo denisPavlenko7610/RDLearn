@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-923",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Очередь на ремонт",
+  "purpose": "Порядок по двум признакам собирают в одной функции сравнения.",
+  "request": {
+    "programId": "repair-order",
+    "speaker": "ren",
+    "mood": "thinking",
+    "text": "Сначала чиню срочное, внутри срочного то, что быстрее. Каждый раз переставляю бумажки руками.",
+    "after": {
+      "mood": "happy",
+      "text": "Порядок ясен. Бумажки пошли на чертежи, хоть какая-то польза."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Очередь стала короче. Подозрительно спокойно."
+    }
+  },
+  "statement": "Упорядочь `jobs` по `urgency` от большей к меньшей, а при равной срочности по `hours` от меньшего. Выведи названия через ` -> `.",
+  "starterCode": "const jobs = [\n    { name: \"лифт\", urgency: 3, hours: 5 },\n    { name: \"лампа\", urgency: 1, hours: 2 },\n    { name: \"дверь\", urgency: 3, hours: 1 },\n];\nconst order = jobs.toSorted((a, b) => a.hours - b.hours);\nconsole.log(order.map(job => job.name).join(\" -> \"));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "дверь -> лифт -> лампа\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "hours: 1",
+          "to": "hours: 9"
+        }
+      ],
+      "expectedStdout": "лифт -> дверь -> лампа\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "urgency: 3, hours: 5",
+          "to": "urgency: 1, hours: 5"
+        }
+      ],
+      "expectedStdout": "дверь -> лампа -> лифт\n"
+    }
+  ],
+  "hints": [
+    "Что сравнивают первым?",
+    "Если первая разность равна нулю, `||` возьмёт вторую.",
+    "b.urgency - a.urgency || a.hours - b.hours"
+  ],
+  "solution": "const jobs = [\n    { name: \"лифт\", urgency: 3, hours: 5 },\n    { name: \"лампа\", urgency: 1, hours: 2 },\n    { name: \"дверь\", urgency: 3, hours: 1 },\n];\nconst order = jobs.toSorted((a, b) => b.urgency - a.urgency || a.hours - b.hours);\nconsole.log(order.map(job => job.name).join(\" -> \"));\n",
+  "explanation": "Знак первой разности обратный, потому что нужна убывающая срочность.",
+  "difficulty": "medium"
+}

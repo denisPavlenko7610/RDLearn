@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-042",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Кого предупредить",
+  "purpose": "Сначала отбирают людей, потом берут от каждого только имя.",
+  "statement": "В `guests` люди с полями `name` и `age`. Собери имена тех, кому меньше `limit`, и выведи через запятую с пробелом. Если таких нет, выведи `Никого`.",
+  "starterCode": "const limit = 18;\nconst guests = [\n    { name: \"Кай\", age: 34 },\n    { name: \"Ник\", age: 12 },\n    { name: \"Ася\", age: 17 },\n];\nconst names = guests.map(guest => guest.name);\nconsole.log(names.join(\", \") || \"Никого\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Ник, Ася\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "limit = 18",
+          "to": "limit = 10"
+        }
+      ],
+      "expectedStdout": "Никого\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "limit = 18",
+          "to": "limit = 40"
+        }
+      ],
+      "expectedStdout": "Кай, Ник, Ася\n"
+    }
+  ],
+  "hints": [
+    "Что нужно сделать первым: отобрать или взять имя?",
+    "`filter` по возрасту, потом `map` по имени.",
+    "names.join(\", \") || \"Никого\""
+  ],
+  "solution": "const limit = 18;\nconst guests = [\n    { name: \"Кай\", age: 34 },\n    { name: \"Ник\", age: 12 },\n    { name: \"Ася\", age: 17 },\n];\nconst names = guests.filter(guest => guest.age < limit).map(guest => guest.name);\nconsole.log(names.join(\", \") || \"Никого\");\n",
+  "explanation": "Пустой список даёт пустую строку, и `||` заменяет её словом.",
+  "difficulty": "medium"
+}

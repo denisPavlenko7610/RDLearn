@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-912",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Цвет для района",
+  "purpose": "Уровень тепла превращается в понятное слово на карте.",
+  "request": {
+    "programId": "heat-legend",
+    "speaker": "lada",
+    "mood": "neutral",
+    "text": "На карте тепла буквы: C, W, H. Туристы думают, что это туалеты. Подпиши по-человечески.",
+    "after": {
+      "mood": "laugh",
+      "text": "Туалет нашли отдельно. А карту теперь понимают без меня."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Подписи держатся. Горячий район краснеет от гордости."
+    }
+  },
+  "statement": "Для `\"C\"` выведи `холодно`, для `\"W\"` `тепло`, для `\"H\"` `жарко`. Для другого уровня выведи `нет данных`.",
+  "starterCode": "const level = \"H\";\n\nswitch (level) {\n    case \"C\":\n        console.log(\"холодно\");\n    default:\n        console.log(\"тепло\");\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "жарко\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "level = \"H\"",
+          "to": "level = \"C\""
+        }
+      ],
+      "expectedStdout": "холодно\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "level = \"H\"",
+          "to": "level = \"W\""
+        }
+      ],
+      "expectedStdout": "тепло\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "level = \"H\"",
+          "to": "level = \"?\""
+        }
+      ],
+      "expectedStdout": "нет данных\n"
+    }
+  ],
+  "hints": [
+    "Какой вариант не описан сейчас?",
+    "После каждого ответа нужен `break`.",
+    "default: console.log(\"нет данных\");"
+  ],
+  "solution": "const level = \"H\";\n\nswitch (level) {\n    case \"C\":\n        console.log(\"холодно\");\n        break;\n    case \"W\":\n        console.log(\"тепло\");\n        break;\n    case \"H\":\n        console.log(\"жарко\");\n        break;\n    default:\n        console.log(\"нет данных\");\n}\n",
+  "explanation": "Неизвестная буква тоже получает понятный ответ.",
+  "difficulty": "easy"
+}

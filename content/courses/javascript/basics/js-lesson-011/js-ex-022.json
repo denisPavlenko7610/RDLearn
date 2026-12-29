@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-022",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Стоимость проезда",
+  "purpose": "Выбор значения в одну строку делает расчёт коротким.",
+  "statement": "Дети младше 7 ездят бесплатно, остальные платят `price`. Ночью (`isNight`) к цене прибавляют 20, но бесплатный проезд остаётся бесплатным. Выведи стоимость.",
+  "starterCode": "const price = 50;\nconst age = 5;\nconst isNight = true;\nconst cost = (age < 7 ? 0 : price) + (isNight ? 20 : 0);\nconsole.log(cost);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "age = 5",
+          "to": "age = 7"
+        }
+      ],
+      "expectedStdout": "70\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "isNight = true",
+          "to": "isNight = false"
+        },
+        {
+          "from": "age = 5",
+          "to": "age = 30"
+        }
+      ],
+      "expectedStdout": "50\n"
+    }
+  ],
+  "hints": [
+    "Сколько заплатит ребёнок ночью?",
+    "Сначала посчитай цену с ночной надбавкой, потом реши, платит ли пассажир.",
+    "const cost = age < 7 ? 0 : fullPrice;"
+  ],
+  "solution": "const price = 50;\nconst age = 5;\nconst isNight = true;\nconst fullPrice = isNight ? price + 20 : price;\nconst cost = age < 7 ? 0 : fullPrice;\nconsole.log(cost);\n",
+  "explanation": "Надбавку считают отдельно, и правило про детей применяют последним.",
+  "difficulty": "medium"
+}

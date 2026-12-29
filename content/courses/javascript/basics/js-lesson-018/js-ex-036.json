@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-036",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Лимит попыток",
+  "purpose": "Память функции не даёт обойти ограничение снаружи.",
+  "statement": "Напиши `createGate(limit)`: возвращённая функция отвечает `Проходи`, пока её вызвали не больше `limit` раз, а дальше `Закрыто`.",
+  "starterCode": "function createGate(limit) {\n    return () => \"Проходи\";\n}\n\nconst enter = createGate(2);\nconsole.log(enter());\nconsole.log(enter());\nconsole.log(enter());\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Проходи\nПроходи\nЗакрыто\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "createGate(2)",
+          "to": "createGate(0)"
+        }
+      ],
+      "expectedStdout": "Закрыто\nЗакрыто\nЗакрыто\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "createGate(2)",
+          "to": "createGate(3)"
+        }
+      ],
+      "expectedStdout": "Проходи\nПроходи\nПроходи\n"
+    }
+  ],
+  "hints": [
+    "Что нужно помнить между вызовами?",
+    "Храни число оставшихся проходов и уменьшай его.",
+    "if (left === 0) return \"Закрыто\";"
+  ],
+  "solution": "function createGate(limit) {\n    let left = limit;\n    return () => {\n        if (left === 0) return \"Закрыто\";\n        left--;\n        return \"Проходи\";\n    };\n}\n\nconst enter = createGate(2);\nconsole.log(enter());\nconsole.log(enter());\nconsole.log(enter());\n",
+  "explanation": "Снаружи `left` не видно, поэтому лимит меняется только через сами проходы.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-035",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Счётчик с шагом",
+  "purpose": "Функция-создатель даёт каждому счётчику свою память и свой шаг.",
+  "statement": "Допиши `createCounter(step)`: она возвращает функцию, которая при каждом вызове прибавляет `step` и возвращает сумму. Первый вызов возвращает сам `step`.",
+  "starterCode": "function createCounter(step) {\n    return () => {\n        let total = 0;\n        total += step;\n        return total;\n    };\n}\n\nconst next = createCounter(5);\nnext();\nnext();\nconsole.log(next());\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "15\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "createCounter(5)",
+          "to": "createCounter(1)"
+        }
+      ],
+      "expectedStdout": "3\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "createCounter(5)",
+          "to": "createCounter(-2)"
+        }
+      ],
+      "expectedStdout": "-6\n"
+    }
+  ],
+  "hints": [
+    "Где должна родиться переменная с суммой, чтобы не обнуляться?",
+    "Создай её до `return`, а внутри только прибавляй.",
+    "return () => { total += step; return total; };"
+  ],
+  "solution": "function createCounter(step) {\n    let total = 0;\n    return () => {\n        total += step;\n        return total;\n    };\n}\n\nconst next = createCounter(5);\nnext();\nnext();\nconsole.log(next());\n",
+  "explanation": "И `total`, и `step` остались в памяти функции, хотя создатель уже закончил работу.",
+  "difficulty": "easy"
+}

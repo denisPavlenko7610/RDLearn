@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-044",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Можно ли отправлять форму",
+  "purpose": "Один вопрос ко всему списку и поиск первого нарушителя.",
+  "statement": "В `fields` поля формы с `name` и `value`. Если все заполнены, выведи `Отправляем`. Иначе выведи `Заполни: ` и имя первого пустого поля.",
+  "starterCode": "const fields = [\n    { name: \"Имя\", value: \"Кай\" },\n    { name: \"Город\", value: \"\" },\n];\nconst empty = fields[0];\nconsole.log(empty ? `Заполни: ${empty.name}` : \"Отправляем\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Заполни: Город\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "value: \"\"",
+          "to": "value: \"Горизонт\""
+        }
+      ],
+      "expectedStdout": "Отправляем\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "value: \"Кай\"",
+          "to": "value: \"Дина\""
+        },
+        {
+          "from": "name: \"Город\"",
+          "to": "name: \"Улица\""
+        }
+      ],
+      "expectedStdout": "Заполни: Улица\n"
+    }
+  ],
+  "hints": [
+    "Что вернёт `find`, если пустых полей нет?",
+    "Найди первое поле с пустым `value`, ответ зависит от того, нашлось ли оно.",
+    "const empty = fields.find(field => field.value === \"\");"
+  ],
+  "solution": "const fields = [\n    { name: \"Имя\", value: \"Кай\" },\n    { name: \"Город\", value: \"\" },\n];\nconst empty = fields.find(field => field.value === \"\");\nconsole.log(empty ? `Заполни: ${empty.name}` : \"Отправляем\");\n",
+  "explanation": "Одного `find` хватило: `undefined` значит, что всё заполнено.",
+  "difficulty": "medium"
+}

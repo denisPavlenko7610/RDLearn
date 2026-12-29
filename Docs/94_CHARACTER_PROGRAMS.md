@@ -607,3 +607,31 @@
 | Мира | lua-badge-limit | lua-ex-215 |
 | Кай | lua-log-line | lua-ex-217 |
 | Иона | lua-corpus-parse | lua-ex-219 |
+
+### JavaScript
+
+| Герой | Идентификатор программы | Задание |
+|---|---|---|
+| Сэм | cafe-menu | js-ex-901 |
+| Рен | repair-bill | js-ex-902 |
+| Сэм | cocoa-batch | js-ex-903 |
+| Дина | screen-label | js-ex-904 |
+| Лада | last-word | js-ex-905 |
+| Тимур | parcel-label | js-ex-906 |
+| Дина | cocoa-share | js-ex-907 |
+| Сэм | snack-till | js-ex-908 |
+| Вера | quiet-hours | js-ex-909 |
+| Дельта | sensor-report | js-ex-910 |
+| Арсен | track-signal | js-ex-911 |
+| Лада | heat-legend | js-ex-912 |
+| Арсен | line-timetable | js-ex-913 |
+| Мира | tea-cooling | js-ex-914 |
+| Рен | repair-bill | js-ex-915 |
+| Иона | book-card | js-ex-916 |
+| Зоя | call-sign | js-ex-917 |
+| Мира | night-shift | js-ex-918 |
+| Тимур | parcel-queue | js-ex-919 |
+| Дина | dead-pixels | js-ex-920 |
+| Лада | cold-districts | js-ex-921 |
+| Кай | generator-reserve | js-ex-922 |
+| Рен | repair-order | js-ex-923 |

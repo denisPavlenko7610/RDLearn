@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-030",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Можно ли отправлять",
+  "purpose": "Ранний выход отсекает плохие случаи по одному.",
+  "statement": "Напиши `departureStatus(doorsClosed, minutes)`: если двери открыты, верни `Закрой двери`; если до отправления больше 0 минут, `Ждём`; иначе `Отправление`.",
+  "starterCode": "function departureStatus(doorsClosed, minutes) {\n    return minutes > 0 ? \"Ждём\" : \"Отправление\";\n}\n\nconsole.log(departureStatus(false, 3));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Закрой двери\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "departureStatus(false, 3)",
+          "to": "departureStatus(true, 3)"
+        }
+      ],
+      "expectedStdout": "Ждём\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "departureStatus(false, 3)",
+          "to": "departureStatus(true, 0)"
+        }
+      ],
+      "expectedStdout": "Отправление\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "departureStatus(false, 3)",
+          "to": "departureStatus(false, 0)"
+        }
+      ],
+      "expectedStdout": "Закрой двери\n"
+    }
+  ],
+  "hints": [
+    "Что важнее: двери или время?",
+    "Каждая проверка сразу возвращает свой ответ.",
+    "if (!doorsClosed) return \"Закрой двери\";"
+  ],
+  "solution": "function departureStatus(doorsClosed, minutes) {\n    if (!doorsClosed) return \"Закрой двери\";\n    if (minutes > 0) return \"Ждём\";\n    return \"Отправление\";\n}\n\nconsole.log(departureStatus(false, 3));\n",
+  "explanation": "После `return` остальные строки не выполняются, поэтому `else` не понадобился.",
+  "difficulty": "medium"
+}

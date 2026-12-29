@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-034",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Повтори, пока не выйдет",
+  "purpose": "Функция управляет повторами, а действие ей приносят снаружи.",
+  "statement": "Напиши `retry(limit, action)`: вызывай `action(номер попытки)`, пока она не вернёт `true`, но не больше `limit` раз. Верни номер удачной попытки или 0.",
+  "starterCode": "function retry(limit, action) {\n    action();\n    return limit;\n}\n\nconsole.log(retry(5, attempt => attempt === 3));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "attempt => attempt === 3",
+          "to": "attempt => attempt === 1"
+        }
+      ],
+      "expectedStdout": "1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "attempt => attempt === 3",
+          "to": "attempt => false"
+        }
+      ],
+      "expectedStdout": "0\n"
+    }
+  ],
+  "hints": [
+    "Что должна сделать функция после удачи?",
+    "Проверь ответ `action(attempt)` в условии и сразу верни номер.",
+    "if (action(attempt)) return attempt;"
+  ],
+  "solution": "function retry(limit, action) {\n    for (let attempt = 1; attempt <= limit; attempt++) {\n        if (action(attempt)) return attempt;\n    }\n    return 0;\n}\n\nconsole.log(retry(5, attempt => attempt === 3));\n",
+  "explanation": "`return` внутри цикла заканчивает и цикл, и функцию.",
+  "difficulty": "medium"
+}

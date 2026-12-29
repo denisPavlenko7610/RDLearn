@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-915",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Счёт за ремонт",
+  "purpose": "Один расчёт используют дважды, и ошибка исправляется в одном месте.",
+  "request": {
+    "programId": "repair-bill",
+    "speaker": "ren",
+    "mood": "neutral",
+    "text": "Считаю ремонт: работа по часам плюс детали. Выписываю счёт руками и каждый раз по-новому. Дай мне одну формулу.",
+    "after": {
+      "mood": "happy",
+      "text": "Два счёта, одна формула. Спорить стало не о чем."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Посчитал и чайник. Дешевле не ломать."
+    }
+  },
+  "statement": "Напиши `bill(hours, parts)`: час работы стоит 700, к работе прибавь детали. Если работы меньше часа, считай её за полный час.",
+  "starterCode": "function bill(hours, parts) {\n    return hours * 700;\n}\n\nconsole.log(bill(2, 300));\nconsole.log(bill(1, 0));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1700\n700\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "bill(2, 300)",
+          "to": "bill(0.5, 300)"
+        }
+      ],
+      "expectedStdout": "1000\n700\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "bill(1, 0)",
+          "to": "bill(3, 90)"
+        }
+      ],
+      "expectedStdout": "1700\n2190\n"
+    }
+  ],
+  "hints": [
+    "Сколько стоит работа на полчаса?",
+    "Число часов не меньше единицы даёт `Math.max(hours, 1)`.",
+    "return Math.max(hours, 1) * 700 + parts;"
+  ],
+  "solution": "function bill(hours, parts) {\n    return Math.max(hours, 1) * 700 + parts;\n}\n\nconsole.log(bill(2, 300));\nconsole.log(bill(1, 0));\n",
+  "explanation": "Правило про полный час живёт внутри функции, и оба счёта его получают.",
+  "difficulty": "medium"
+}

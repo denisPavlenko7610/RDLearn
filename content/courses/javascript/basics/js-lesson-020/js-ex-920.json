@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-920",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Битые точки",
+  "purpose": "Обход собирает номера плохих мест в один ответ.",
+  "request": {
+    "programId": "dead-pixels",
+    "speaker": "dina",
+    "mood": "thinking",
+    "text": "На табло погасли точки. Мне нужны их номера, а не красивое «примерно вон там».",
+    "after": {
+      "mood": "happy",
+      "text": "Точные номера! Заменила за пять минут, даже кофе не остыл."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Осталась одна. Держится из упрямства."
+    }
+  },
+  "statement": "В `pixels` единица это живая точка, ноль погасшая. Выведи номера погасших с единицы, каждый на своей строке, а последней строкой их число.",
+  "starterCode": "const pixels = [1, 0, 1, 0];\n\nlet dead = 0;\nfor (const [i, pixel] of pixels.entries()) {\n    if (pixel === 1) dead++;\n}\nconsole.log(dead);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2\n4\n2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[1, 0, 1, 0]",
+          "to": "[1, 1]"
+        }
+      ],
+      "expectedStdout": "0\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[1, 0, 1, 0]",
+          "to": "[0, 0, 1]"
+        }
+      ],
+      "expectedStdout": "1\n2\n2\n"
+    }
+  ],
+  "hints": [
+    "Что делать, когда встретился ноль?",
+    "Нужны номер и значение вместе, и ещё копилка.",
+    "if (pixel === 0) { console.log(i + 1); dead++; }"
+  ],
+  "solution": "const pixels = [1, 0, 1, 0];\n\nlet dead = 0;\nfor (const [i, pixel] of pixels.entries()) {\n    if (pixel === 0) {\n        console.log(i + 1);\n        dead++;\n    }\n}\nconsole.log(dead);\n",
+  "explanation": "Копилка создана до цикла и печатается после него.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-916",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Карточка книги",
+  "purpose": "Необязательные сведения получают понятную замену.",
+  "request": {
+    "programId": "book-card",
+    "speaker": "iona",
+    "mood": "thinking",
+    "text": "У половины старых книг год не указан. Пусть карточка не оставляет дырку, а честно об этом говорит.",
+    "after": {
+      "mood": "happy",
+      "text": "Карточки ровные. Книги без года больше не стесняются."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Полка пополнилась. Год неизвестен, зато место известно."
+    }
+  },
+  "statement": "Напиши `bookCard(title, author, year)`: верни `«Название», Автор, год`. Без автора подставь `автор неизвестен`, без года `год не указан`.",
+  "starterCode": "function bookCard(title, author, year) {\n    return `«${title}», ${author}`;\n}\n\nconsole.log(bookCard(\"Лоция\", \"Т. Ветрова\", 1978));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "«Лоция», Т. Ветрова, 1978\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "bookCard(\"Лоция\", \"Т. Ветрова\", 1978)",
+          "to": "bookCard(\"Лоция\")"
+        }
+      ],
+      "expectedStdout": "«Лоция», автор неизвестен, год не указан\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "bookCard(\"Лоция\", \"Т. Ветрова\", 1978)",
+          "to": "bookCard(\"Атлас\", undefined, 1990)"
+        }
+      ],
+      "expectedStdout": "«Атлас», автор неизвестен, 1990\n"
+    }
+  ],
+  "hints": [
+    "Какие параметры могут не прийти?",
+    "Обоим дай значения по умолчанию.",
+    "function bookCard(title, author = \"автор неизвестен\", year = \"год не указан\")"
+  ],
+  "solution": "function bookCard(title, author = \"автор неизвестен\", year = \"год не указан\") {\n    return `«${title}», ${author}, ${year}`;\n}\n\nconsole.log(bookCard(\"Лоция\", \"Т. Ветрова\", 1978));\n",
+  "explanation": "Чтобы пропустить автора и указать год, передают `undefined`: он значит «не знаю».",
+  "difficulty": "medium"
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-040",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Самый длинный перегон",
+  "purpose": "Обход помнит лучшее из увиденного.",
+  "statement": "Найди самый длинный перегон в `lengths`. Выведи его длину и номер, считая с единицы, через запятую в `console.log`. Если таких несколько, нужен первый.",
+  "starterCode": "const lengths = [4, 9, 7, 9];\n\nlet best = 0;\nlet place = 0;\nfor (const length of lengths) {\n    best = length;\n}\nconsole.log(best, place);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "9 2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[4, 9, 7, 9]",
+          "to": "[3]"
+        }
+      ],
+      "expectedStdout": "3 1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[4, 9, 7, 9]",
+          "to": "[1, 2, 5]"
+        }
+      ],
+      "expectedStdout": "5 3\n"
+    }
+  ],
+  "hints": [
+    "Что нужно помнить во время обхода?",
+    "Обновляй ответ, только когда нашёл строго больше.",
+    "if (length > best) { best = length; place = i + 1; }"
+  ],
+  "solution": "const lengths = [4, 9, 7, 9];\n\nlet best = 0;\nlet place = 0;\nfor (const [i, length] of lengths.entries()) {\n    if (length > best) {\n        best = length;\n        place = i + 1;\n    }\n}\nconsole.log(best, place);\n",
+  "explanation": "Строгое сравнение оставляет первый из одинаковых.",
+  "difficulty": "medium"
+}

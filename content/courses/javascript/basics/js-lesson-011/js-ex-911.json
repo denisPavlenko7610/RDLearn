@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-911",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Сигнал для поезда",
+  "purpose": "Порядок проверок решает, что машинист увидит первым.",
+  "request": {
+    "programId": "track-signal",
+    "speaker": "arsen",
+    "mood": "thinking",
+    "text": "Светофору нужны правила. Если на пути кто-то есть, всё остальное уже неважно.",
+    "after": {
+      "mood": "happy",
+      "text": "Красный горит вовремя, поезд стоит, все целы. Лучший вид вечера."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Проверил ещё раз. Красный главнее зелёного, как и надо."
+    }
+  },
+  "statement": "Если путь занят (`busy`), выведи `красный`. Если до станции меньше 500 метров, `жёлтый`. Иначе `зелёный`.",
+  "starterCode": "const busy = true;\nconst distance = 300;\nif (distance < 500) {\n    console.log(\"жёлтый\");\n} else if (busy) {\n    console.log(\"красный\");\n} else {\n    console.log(\"зелёный\");\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "красный\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "busy = true",
+          "to": "busy = false"
+        }
+      ],
+      "expectedStdout": "жёлтый\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "busy = true",
+          "to": "busy = false"
+        },
+        {
+          "from": "distance = 300",
+          "to": "distance = 900"
+        }
+      ],
+      "expectedStdout": "зелёный\n"
+    }
+  ],
+  "hints": [
+    "Что должно победить, если путь занят и станция близко?",
+    "Самое важное условие проверяют первым.",
+    "if (busy) { console.log(\"красный\"); }"
+  ],
+  "solution": "const busy = true;\nconst distance = 300;\nif (busy) {\n    console.log(\"красный\");\n} else if (distance < 500) {\n    console.log(\"жёлтый\");\n} else {\n    console.log(\"зелёный\");\n}\n",
+  "explanation": "Близкая станция важна, только когда путь свободен.",
+  "difficulty": "medium"
+}
