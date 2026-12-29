@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-089",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Два вида противников",
+  "purpose": "Переопределить поведение в наследнике и вызвать конструктор родителя.",
+  "statement": "Напиши классы Turret и Swarm с базовым классом Enemy. Turret бьёт на power, Swarm — на power, умноженный на 3. Выведи суммарный урон.",
+  "starterCode": "power = 4\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "16\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "power = 4",
+          "to": "power = 7"
+        }
+      ],
+      "expectedStdout": "28\n"
+    }
+  ],
+  "hints": [
+    "Что у врагов общее и чем отличается рой?",
+    "Опиши power и attack в Enemy, а в Swarm переопредели только attack.",
+    "return super().attack() * 3"
+  ],
+  "solution": "power = 4\n\nclass Enemy:\n    def __init__(self, power):\n        self.power = power\n\n    def attack(self):\n        return self.power\n\nclass Turret(Enemy):\n    pass\n\nclass Swarm(Enemy):\n    def attack(self):\n        return super().attack() * 3\n\nprint(sum(enemy.attack() for enemy in [Turret(power), Swarm(power)]))\n",
+  "explanation": "Общее лежит в базовом классе, наследник пишет только отличие.",
+  "difficulty": "medium"
+}

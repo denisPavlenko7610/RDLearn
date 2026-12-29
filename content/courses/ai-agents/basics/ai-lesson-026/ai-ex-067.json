@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-067",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Две карточки",
+  "purpose": "Выбрать локальную модель по карточке и лицензии и записать её в манифест.",
+  "statement": "cards — список троек: название, лицензия, миллиарды параметров. Выведи название самой маленькой модели с лицензией из allowed. Если такой нет, выведи «нет подходящей».",
+  "starterCode": "cards = [(\"alpha\", \"cc-by-nc-4.0\", 1), (\"beta\", \"mit\", 7), (\"gamma\", \"apache-2.0\", 3)]\nallowed = [\"mit\", \"apache-2.0\"]\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "gamma\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "cards = [(\"alpha\", \"cc-by-nc-4.0\", 1), (\"beta\", \"mit\", 7), (\"gamma\", \"apache-2.0\", 3)]",
+          "to": "cards = [(\"alpha\", \"cc-by-nc-4.0\", 1)]"
+        }
+      ],
+      "expectedStdout": "нет подходящей\n"
+    }
+  ],
+  "hints": [
+    "Что проверить раньше: размер или лицензию?",
+    "Сначала отбери разрешённые, потом найди минимальный размер.",
+    "fitting = [(size, name) for name, license_name, size in cards if license_name in allowed]"
+  ],
+  "solution": "cards = [(\"alpha\", \"cc-by-nc-4.0\", 1), (\"beta\", \"mit\", 7), (\"gamma\", \"apache-2.0\", 3)]\nallowed = [\"mit\", \"apache-2.0\"]\nfitting = [(size, name) for name, license_name, size in cards if license_name in allowed]\nprint(min(fitting)[1] if fitting else \"нет подходящей\")\n",
+  "explanation": "Неразрешённая модель не подходит, даже если она самая маленькая.",
+  "difficulty": "medium"
+}

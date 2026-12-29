@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-075",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Проверка канала",
+  "purpose": "Собрать запрос к локальной модели и разобрать ответ без настоящего сервера.",
+  "statement": "reply — ответ локального сервера. Если в нём есть поле error, выведи «сбой: текст ошибки», иначе «связь есть».",
+  "starterCode": "reply = {\"response\": \"ок\", \"done\": True}\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "связь есть\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "reply = {\"response\": \"ок\", \"done\": True}",
+          "to": "reply = {\"error\": \"model not found\"}"
+        }
+      ],
+      "expectedStdout": "сбой: model not found\n"
+    }
+  ],
+  "hints": [
+    "Как узнать, есть ли ключ в словаре?",
+    "Используй оператор in и два варианта строки.",
+    "print(f\"сбой: {reply['error']}\" if \"error\" in reply else \"связь есть\")"
+  ],
+  "solution": "reply = {\"response\": \"ок\", \"done\": True}\nprint(f\"сбой: {reply['error']}\" if \"error\" in reply else \"связь есть\")\n",
+  "explanation": "Ошибку сервера проверяют до того, как читать ответ.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "channel-check",
+    "speaker": "zoya",
+    "mood": "neutral",
+    "text": "Перед сменой проверяю помощника. Мне нужен короткий ответ: отвечает или почему нет.",
+    "after": {
+      "mood": "happy",
+      "text": "Коротко и ясно. Канал принят."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Сервер не нашёл модель, и причина видна сразу. Позову Марка."
+    }
+  }
+}

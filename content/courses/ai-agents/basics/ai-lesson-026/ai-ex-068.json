@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-068",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Проверка манифеста",
+  "purpose": "Выбрать локальную модель по карточке и лицензии и записать её в манифест.",
+  "statement": "Выведи отсортированный список обязательных полей, которых в manifest нет или которые пусты. Если всё на месте, выведи ok.",
+  "starterCode": "manifest = {\"model\": \"beta\", \"license\": \"\", \"size\": \"7b\"}\nrequired = [\"model\", \"revision\", \"license\"]\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "['license', 'revision']\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "manifest = {\"model\": \"beta\", \"license\": \"\", \"size\": \"7b\"}",
+          "to": "manifest = {\"model\": \"beta\", \"revision\": \"9c1d\", \"license\": \"mit\"}"
+        }
+      ],
+      "expectedStdout": "ok\n"
+    }
+  ],
+  "hints": [
+    "Как считать пустую строку?",
+    "manifest.get(key) вернёт None или пустую строку, и то и другое ложно.",
+    "missing = sorted(key for key in required if not manifest.get(key))"
+  ],
+  "solution": "manifest = {\"model\": \"beta\", \"license\": \"\", \"size\": \"7b\"}\nrequired = [\"model\", \"revision\", \"license\"]\nmissing = sorted(key for key in required if not manifest.get(key))\nprint(missing if missing else \"ok\")\n",
+  "explanation": "Пустое значение так же бесполезно, как отсутствующее.",
+  "difficulty": "easy"
+}

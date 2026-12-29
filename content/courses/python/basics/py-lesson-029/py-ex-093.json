@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-093",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Смена хода",
+  "purpose": "Собрать объект из частей и заменить поведение без нового класса.",
+  "statement": "Классы Walk и Roll уже готовы. Допиши Robot: метод go() просит движение у drive. Выведи go() для привода, выбранного по mode.",
+  "starterCode": "mode = \"roll\"\n\nclass Walk:\n    def move(self):\n        return \"шагает\"\n\nclass Roll:\n    def move(self):\n        return \"катится\"\n\n# Допиши класс Robot и выведи его движение\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "катится\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "mode = \"roll\"",
+          "to": "mode = \"walk\""
+        }
+      ],
+      "expectedStdout": "шагает\n"
+    }
+  ],
+  "hints": [
+    "Что роботу нужно знать о приводе?",
+    "Сохрани переданный объект и в go вызови его метод move.",
+    "def go(self): return self.drive.move()"
+  ],
+  "solution": "mode = \"roll\"\n\nclass Walk:\n    def move(self):\n        return \"шагает\"\n\nclass Roll:\n    def move(self):\n        return \"катится\"\n\nclass Robot:\n    def __init__(self, drive):\n        self.drive = drive\n\n    def go(self):\n        return self.drive.move()\n\ndrive = Roll() if mode == \"roll\" else Walk()\nprint(Robot(drive).go())\n",
+  "explanation": "Robot зависит только от метода move, поэтому приводы взаимозаменяемы.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-071",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Самый маленький годный",
+  "purpose": "Оценить память весов и сравнить варианты модели по размеру и качеству.",
+  "statement": "variants — список троек: название, гигабайты, доля верных ответов. Выведи название самого маленького варианта с долей не ниже threshold, иначе «нет годного».",
+  "starterCode": "variants = [(\"q4\", 4.1, 0.86), (\"q8\", 7.2, 0.93), (\"f16\", 14.0, 0.95)]\nthreshold = 0.9\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "q8\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "threshold = 0.9",
+          "to": "threshold = 0.99"
+        }
+      ],
+      "expectedStdout": "нет годного\n"
+    }
+  ],
+  "hints": [
+    "Какие варианты вообще проходят по качеству?",
+    "Отбери их по порогу и возьми минимальный размер.",
+    "fitting = [(size, name) for name, size, score in variants if score >= threshold]"
+  ],
+  "solution": "variants = [(\"q4\", 4.1, 0.86), (\"q8\", 7.2, 0.93), (\"f16\", 14.0, 0.95)]\nthreshold = 0.9\nfitting = [(size, name) for name, size, score in variants if score >= threshold]\nprint(min(fitting)[1] if fitting else \"нет годного\")\n",
+  "explanation": "Сначала порог качества, потом размер.",
+  "difficulty": "medium"
+}

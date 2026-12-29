@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-086",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Здоровье в границах",
+  "purpose": "Добавить объекту методы и свойство, которое не пропускает неверное значение.",
+  "statement": "Допиши setter: здоровье всегда остаётся от 0 до 100.",
+  "starterCode": "change = -130\n\nclass Robot:\n    def __init__(self):\n        self.health = 90\n\n    @property\n    def health(self):\n        return self._health\n\n    @health.setter\n    def health(self, value):\n        self._health = value  # Добавь границы\n\nrobot = Robot()\nrobot.health += change\nprint(robot.health)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "change = -130",
+          "to": "change = 25"
+        }
+      ],
+      "expectedStdout": "100\n"
+    }
+  ],
+  "hints": [
+    "Какие значения нужно заменить на границу?",
+    "max поднимает значение до нуля, min опускает его до ста.",
+    "self._health = min(100, max(0, value))"
+  ],
+  "solution": "change = -130\n\nclass Robot:\n    def __init__(self):\n        self.health = 90\n\n    @property\n    def health(self):\n        return self._health\n\n    @health.setter\n    def health(self, value):\n        self._health = min(100, max(0, value))\n\nrobot = Robot()\nrobot.health += change\nprint(robot.health)\n",
+  "explanation": "Setter срабатывает при любом присваивании, поэтому границы нельзя обойти случайно.",
+  "difficulty": "easy"
+}

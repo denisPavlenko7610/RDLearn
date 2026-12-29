@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-096",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Ярлыки на посылки",
+  "purpose": "Описать dataclass для данных и отделить настройки от состояния.",
+  "statement": "Опиши dataclass Parcel с полями code и place. Для каждой пары из parcels создай посылку и выведи «code → place».",
+  "starterCode": "parcels = [(\"K1\", \"маяк\"), (\"K2\", \"депо\")]\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "K1 → маяк\nK2 → депо\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "parcels = [(\"K1\", \"маяк\"), (\"K2\", \"депо\")]",
+          "to": "parcels = [(\"Z9\", \"кафе\")]"
+        }
+      ],
+      "expectedStdout": "Z9 → кафе\n"
+    }
+  ],
+  "hints": [
+    "Какие два поля есть у посылки?",
+    "Опиши их в dataclass и обойди список пар.",
+    "print(f\"{parcel.code} → {parcel.place}\")"
+  ],
+  "solution": "parcels = [(\"K1\", \"маяк\"), (\"K2\", \"депо\")]\nfrom dataclasses import dataclass\n\n@dataclass\nclass Parcel:\n    code: str\n    place: str\n\nfor code, place in parcels:\n    parcel = Parcel(code, place)\n    print(f\"{parcel.code} → {parcel.place}\")\n",
+  "explanation": "Dataclass держит код и место в одной записи.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "parcel-label",
+    "speaker": "timur",
+    "mood": "worried",
+    "text": "Коды и адреса у меня в разных карманах. Вчера две посылки поехали друг к другу.",
+    "after": {
+      "mood": "happy",
+      "text": "На каждой коробке свой код и своё место, перепутать их труднее."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Срочный рейс был с одной коробкой, ярлык вышел сразу."
+    }
+  }
+}

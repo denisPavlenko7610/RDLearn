@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-072",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Запас памяти",
+  "purpose": "Оценить память весов и сравнить варианты модели по размеру и качеству.",
+  "statement": "На компьютере total ГБ памяти, веса занимают weights ГБ, про запас нужно оставить reserve ГБ. Выведи «поместится» или «не хватает N ГБ» с одним знаком после точки.",
+  "starterCode": "total, weights, reserve = 8, 5.5, 2\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "поместится\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "total, weights, reserve = 8, 5.5, 2",
+          "to": "total, weights, reserve = 8, 7, 2"
+        }
+      ],
+      "expectedStdout": "не хватает 1.0 ГБ\n"
+    }
+  ],
+  "hints": [
+    "Сколько памяти нужно всего?",
+    "Сложи веса и запас и сравни с общей памятью.",
+    "lack = weights + reserve - total"
+  ],
+  "solution": "total, weights, reserve = 8, 5.5, 2\nlack = weights + reserve - total\nprint(\"поместится\" if lack <= 0 else f\"не хватает {lack:.1f} ГБ\")\n",
+  "explanation": "Запас входит в потребность наравне с весами.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "reserve-limit",
+    "speaker": "kai",
+    "mood": "neutral",
+    "text": "Модель для пульта должна оставлять запас памяти. Мне нужно знать это до загрузки, а не после сбоя.",
+    "after": {
+      "mood": "neutral",
+      "text": "Расчёт сходится. Загружаю эту."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Вариант крупнее не прошёл по запасу. Хорошо, что это видно заранее."
+    }
+  }
+}

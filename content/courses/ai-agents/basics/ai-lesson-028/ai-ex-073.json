@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-073",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Тело запроса",
+  "purpose": "Собрать запрос к локальной модели и разобрать ответ без настоящего сервера.",
+  "statement": "Собери словарь с полями model, messages и stream — в этом порядке. messages — список из одного сообщения: сначала role со значением user, потом content. Поток выключи. Выведи JSON через json.dumps с ensure_ascii=False.",
+  "starterCode": "model, text = \"station-small\", \"Статус шлюза\"\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "{\"model\": \"station-small\", \"messages\": [{\"role\": \"user\", \"content\": \"Статус шлюза\"}], \"stream\": false}\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "model, text = \"station-small\", \"Статус шлюза\"",
+          "to": "model, text = \"beta\", \"Отсек 3\""
+        }
+      ],
+      "expectedStdout": "{\"model\": \"beta\", \"messages\": [{\"role\": \"user\", \"content\": \"Отсек 3\"}], \"stream\": false}\n"
+    }
+  ],
+  "hints": [
+    "Какие три поля нужны и в каком порядке?",
+    "Сообщение — словарь с ключами role и content.",
+    "payload = {\"model\": model, \"messages\": [{\"role\": \"user\", \"content\": text}], \"stream\": False}"
+  ],
+  "solution": "model, text = \"station-small\", \"Статус шлюза\"\nimport json\npayload = {\"model\": model, \"messages\": [{\"role\": \"user\", \"content\": text}], \"stream\": False}\nprint(json.dumps(payload, ensure_ascii=False))\n",
+  "explanation": "Для /api/chat передают список сообщений, а не одну строку.",
+  "difficulty": "medium"
+}

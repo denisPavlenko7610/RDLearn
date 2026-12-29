@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-088",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Свободные места",
+  "purpose": "Добавить объекту методы и свойство, которое не пропускает неверное значение.",
+  "statement": "Опиши класс Wagon с атрибутами seats и taken и свойством free. Выведи, сколько мест свободно; если свободных нет — «мест нет».",
+  "starterCode": "seats, taken = 40, 31\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "9\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "seats, taken = 40, 31",
+          "to": "seats, taken = 60, 60"
+        }
+      ],
+      "expectedStdout": "мест нет\n"
+    }
+  ],
+  "hints": [
+    "Из каких двух чисел получаются свободные места?",
+    "Свойство free вычитает занятые из всех мест.",
+    "print(wagon.free if wagon.free > 0 else \"мест нет\")"
+  ],
+  "solution": "seats, taken = 40, 31\n\nclass Wagon:\n    def __init__(self, seats, taken):\n        self.seats = seats\n        self.taken = taken\n\n    @property\n    def free(self):\n        return self.seats - self.taken\n\nwagon = Wagon(seats, taken)\nprint(wagon.free if wagon.free > 0 else \"мест нет\")\n",
+  "explanation": "Свободные места вычисляются из двух полей и всегда им соответствуют.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "wagon-seats",
+    "speaker": "arsen",
+    "mood": "neutral",
+    "text": "На вечернем рейсе спрашивают свободные места раньше, чем я успеваю пересчитать вагон.",
+    "after": {
+      "mood": "happy",
+      "text": "Число свободных мест теперь на табло у двери."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Следующий вагон пришёл полным, и очередь сразу перешла к соседнему."
+    }
+  }
+}
