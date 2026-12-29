@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-164",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Сколько успела",
+  "purpose": "Отменить задачу и гарантированно освободить ресурс.",
+  "statement": "Корутина отмечает шаги, пока её не остановят. Продвинь её steps раз, отмени и выведи число отметок.",
+  "starterCode": "steps = 3\n\nclass Pause:\n    def __await__(self):\n        yield\n\nmarks = []\n\nasync def work():\n    while True:\n        marks.append(1)\n        await Pause()\n\ncoro = work()\n# Продвинь корутину, отмени и выведи число отметок\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "steps = 3",
+          "to": "steps = 1"
+        }
+      ],
+      "expectedStdout": "1\n"
+    }
+  ],
+  "hints": [
+    "Что делает один send(None)?",
+    "Продвигает корутину до следующего await.",
+    "for _ in range(steps): coro.send(None)"
+  ],
+  "solution": "steps = 3\n\nclass Pause:\n    def __await__(self):\n        yield\n\nmarks = []\n\nasync def work():\n    while True:\n        marks.append(1)\n        await Pause()\n\ncoro = work()\nfor _ in range(steps):\n    coro.send(None)\ncoro.close()\nprint(len(marks))\n",
+  "explanation": "Каждое продвижение доходит ровно до следующей паузы.",
+  "difficulty": "easy"
+}

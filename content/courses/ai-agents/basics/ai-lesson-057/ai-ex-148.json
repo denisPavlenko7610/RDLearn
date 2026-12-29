@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-148",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Три исхода",
+  "purpose": "Описать читающий инструмент и ответить на вызов тестовым сервером.",
+  "statement": "Для вызова name с деталью part выведи «протокол» (неизвестный инструмент), «ошибка инструмента» (нет детали) или остаток.",
+  "starterCode": "name, part = \"stock_read\", \"насос\"\nstock = {\"насос\": 3}\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "name, part = \"stock_read\", \"насос\"",
+          "to": "name, part = \"stock_read\", \"винт\""
+        }
+      ],
+      "expectedStdout": "ошибка инструмента\n"
+    }
+  ],
+  "hints": [
+    "Что проверять первым?",
+    "Имя инструмента, потом деталь.",
+    "if name != \"stock_read\": ... elif part not in stock:"
+  ],
+  "solution": "name, part = \"stock_read\", \"насос\"\nstock = {\"насос\": 3}\nif name != \"stock_read\":\n    print(\"протокол\")\nelif part not in stock:\n    print(\"ошибка инструмента\")\nelse:\n    print(stock[part])\n",
+  "explanation": "Разные неудачи требуют разных ответов.",
+  "difficulty": "medium",
+  "request": {
+    "programId": "parts-lookup",
+    "speaker": "ren",
+    "mood": "neutral",
+    "text": "Спрашиваю склад о деталях и хочу понимать: их нет или я спросил не то.",
+    "after": {
+      "mood": "happy",
+      "text": "Три штуки. Беру одну."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Такой детали не числится. Значит, спросил верно, а её нет."
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-165",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Кто успел",
+  "purpose": "Ограничить время ожидания и число одновременных операций.",
+  "statement": "delays — имя датчика → секунды ответа. Выведи для каждого по алфавиту «ответ» или «нет ответа», если дольше timeout.",
+  "starterCode": "delays = {\"b\": 9, \"a\": 2}\ntimeout = 5\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "a ответ\nb нет ответа\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "timeout = 5",
+          "to": "timeout = 1"
+        }
+      ],
+      "expectedStdout": "a нет ответа\nb нет ответа\n"
+    }
+  ],
+  "hints": [
+    "С чем сравнить задержку?",
+    "С timeout; равенство считается успехом.",
+    "print(name, \"ответ\" if delays[name] <= timeout else \"нет ответа\")"
+  ],
+  "solution": "delays = {\"b\": 9, \"a\": 2}\ntimeout = 5\nfor name in sorted(delays):\n    print(name, \"ответ\" if delays[name] <= timeout else \"нет ответа\")\n",
+  "explanation": "Молчащий датчик не задерживает отчёт об остальных.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "heat-poll",
+    "speaker": "lada",
+    "mood": "worried",
+    "text": "Один датчик тепла молчит, а я жду его и не вижу остальных.",
+    "after": {
+      "mood": "happy",
+      "text": "Ответившие на экране, молчун помечен."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "С жёстким сроком никто не успел. Срок надо брать с запасом."
+    }
+  }
+}

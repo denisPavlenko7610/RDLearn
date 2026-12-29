@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-163",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Закрыть при отмене",
+  "purpose": "Отменить задачу и гарантированно освободить ресурс.",
+  "statement": "Корутина watch открывает name и ждёт без конца. Сделай так, чтобы после close в журнале появилось закрытие.",
+  "starterCode": "name = \"шлюз\"\n\nclass Pause:\n    def __await__(self):\n        yield\n\nlog = []\n\nasync def watch():\n    log.append(\"открыт \" + name)\n    while True:\n        await Pause()\n\ncoro = watch()\ncoro.send(None)\ncoro.close()\nprint(log)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "['открыт шлюз', 'закрыт шлюз']\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "name = \"шлюз\"",
+          "to": "name = \"файл\""
+        }
+      ],
+      "expectedStdout": "['открыт файл', 'закрыт файл']\n"
+    }
+  ],
+  "hints": [
+    "Какой блок выполняется и при отмене?",
+    "try вокруг цикла и finally с записью о закрытии.",
+    "finally: log.append(\"закрыт \" + name)"
+  ],
+  "solution": "name = \"шлюз\"\n\nclass Pause:\n    def __await__(self):\n        yield\n\nlog = []\n\nasync def watch():\n    log.append(\"открыт \" + name)\n    try:\n        while True:\n            await Pause()\n    finally:\n        log.append(\"закрыт \" + name)\n\ncoro = watch()\ncoro.send(None)\ncoro.close()\nprint(log)\n",
+  "explanation": "finally срабатывает при любом выходе из корутины.",
+  "difficulty": "medium",
+  "request": {
+    "programId": "panel-refresh",
+    "speaker": "dina",
+    "mood": "neutral",
+    "text": "Обновление панели отменяют, а связь остаётся занятой. Пусть отпускает.",
+    "after": {
+      "mood": "happy",
+      "text": "Отменил — и канал тут же свободен."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "С файлом то же самое: закрылся сам."
+    }
+  }
+}

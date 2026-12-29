@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-154",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Есть ли инструмент",
+  "purpose": "Найти инструмент, вызвать его и различить отказы и отмену.",
+  "statement": "Выведи «вызываю», если wanted есть среди имён tools, иначе «доступны: …» с именами по алфавиту.",
+  "starterCode": "tools = [{\"name\": \"stock_read\"}, {\"name\": \"log_read\"}]\nwanted = \"stock_read\"\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "вызываю\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "wanted = \"stock_read\"",
+          "to": "wanted = \"stock\""
+        }
+      ],
+      "expectedStdout": "доступны: log_read, stock_read\n"
+    }
+  ],
+  "hints": [
+    "Откуда взять имена?",
+    "Из списка, полученного через tools/list.",
+    "names = sorted(tool[\"name\"] for tool in tools)"
+  ],
+  "solution": "tools = [{\"name\": \"stock_read\"}, {\"name\": \"log_read\"}]\nwanted = \"stock_read\"\nnames = sorted(tool[\"name\"] for tool in tools)\nprint(\"вызываю\" if wanted in names else \"доступны: \" + \", \".join(names))\n",
+  "explanation": "Список имён помогает заметить переименование.",
+  "difficulty": "medium"
+}

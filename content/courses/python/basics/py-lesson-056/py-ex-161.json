@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-161",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Две корутины",
+  "purpose": "Объяснить корутину и отличить ожидание по очереди от одновременного.",
+  "statement": "Запусти poll(\"A\", first) и poll(\"B\", second) через run_all. Каждая ждёт указанное число раз. Выведи порядок, в котором пришли ответы.",
+  "starterCode": "first, second = 2, 1\nclass Pause:\n    def __await__(self):\n        yield\n\ndef run_all(*coros):\n    queue = list(enumerate(coros))\n    results = [None] * len(coros)\n    while queue:\n        index, coro = queue.pop(0)\n        try:\n            coro.send(None)\n            queue.append((index, coro))\n        except StopIteration as stop:\n            results[index] = stop.value\n    return results\n\norder = []\n\nasync def poll(name, waits):\n    order.append(name)  # Добавь ожидание перед этой строкой\n\nrun_all(poll(\"A\", first), poll(\"B\", second))\nprint(order)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "['B', 'A']\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "first, second = 2, 1",
+          "to": "first, second = 1, 2"
+        }
+      ],
+      "expectedStdout": "['A', 'B']\n"
+    }
+  ],
+  "hints": [
+    "Где корутина отдаёт управление?",
+    "На await Pause(). После цикла запиши имя в order.",
+    "for _ in range(waits): await Pause()"
+  ],
+  "solution": "first, second = 2, 1\nclass Pause:\n    def __await__(self):\n        yield\n\ndef run_all(*coros):\n    queue = list(enumerate(coros))\n    results = [None] * len(coros)\n    while queue:\n        index, coro = queue.pop(0)\n        try:\n            coro.send(None)\n            queue.append((index, coro))\n        except StopIteration as stop:\n            results[index] = stop.value\n    return results\n\norder = []\n\nasync def poll(name, waits):\n    for _ in range(waits):\n        await Pause()\n    order.append(name)\n\nrun_all(poll(\"A\", first), poll(\"B\", second))\nprint(order)\n",
+  "explanation": "Ответы приходят в порядке окончания ожидания, а не в порядке запуска.",
+  "difficulty": "medium",
+  "request": {
+    "programId": "pump-polling",
+    "speaker": "kai",
+    "mood": "worried",
+    "text": "Опрашиваю насосы по очереди и узнаю о беде последним. Покажи, кто отвечает первым.",
+    "after": {
+      "mood": "happy",
+      "text": "Быстрый отвечает сразу, не дожидаясь соседа."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Поменялись местами, и порядок ответов тоже."
+    }
+  }
+}

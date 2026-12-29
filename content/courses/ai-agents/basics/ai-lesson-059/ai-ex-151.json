@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-151",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Внутри или снаружи",
+  "purpose": "Сравнить stdio и HTTP и запретить доступ вне разрешённой папки.",
+  "statement": "Выведи нормализованный путь внутри /srv/docs или «запрещено».",
+  "starterCode": "name = \"a/../guide.txt\"\nimport posixpath\nroot = \"/srv/docs\"\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "/srv/docs/guide.txt\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "name = \"a/../guide.txt\"",
+          "to": "name = \"../docs-private/x\""
+        }
+      ],
+      "expectedStdout": "запрещено\n"
+    }
+  ],
+  "hints": [
+    "Что сделать до проверки начала строки?",
+    "normpath, затем startswith(root + \"/\").",
+    "path = posixpath.normpath(posixpath.join(root, name))"
+  ],
+  "solution": "name = \"a/../guide.txt\"\nimport posixpath\nroot = \"/srv/docs\"\npath = posixpath.normpath(posixpath.join(root, name))\nprint(path if path.startswith(root + \"/\") else \"запрещено\")\n",
+  "explanation": "Проверка после нормализации не даёт обойти папку переходами вверх.",
+  "difficulty": "medium",
+  "request": {
+    "programId": "file-sandbox",
+    "speaker": "delta",
+    "mood": "neutral",
+    "text": "Мне выдали папку с инструкциями. Хочу быть уверенной, что дальше неё не зайду.",
+    "after": {
+      "mood": "neutral",
+      "text": "Путь внутри папки. Читаю."
+    },
+    "again": {
+      "mood": "proud",
+      "text": "Соседняя папка с похожим именем осталась закрытой."
+    }
+  }
+}

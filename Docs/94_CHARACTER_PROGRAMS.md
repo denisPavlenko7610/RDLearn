@@ -404,3 +404,17 @@
 | Рен | shift-note-file | py-ex-156 |
 | Зоя | channel-check | py-ex-158 |
 | Кай | meter-readings | py-ex-160 |
+
+### Двенадцатые модули Python и AI
+
+| Герой | Идентификатор программы | Задание |
+|---|---|---|
+| Рен | parts-lookup | ai-ex-148 |
+| Иона | report-template | ai-ex-150 |
+| Дельта | file-sandbox | ai-ex-151 |
+| Вера | call-report | ai-ex-153 |
+| Кай | pump-polling | py-ex-161 |
+| Дина | panel-refresh | py-ex-163 |
+| Лада | heat-poll | py-ex-165 |
+| Аравинд | sim-batch | py-ex-167 |
+| Тимур | gate-parcels | py-ex-169 |

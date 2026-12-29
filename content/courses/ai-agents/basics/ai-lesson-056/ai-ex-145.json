@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-145",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Собрать запрос",
+  "purpose": "Различить host, client и server и проследить путь запроса.",
+  "statement": "Выведи JSON запроса tools/call: jsonrpc, id, method, params с полями name и arguments.",
+  "starterCode": "name = \"stock\"\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "{\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"tools/call\", \"params\": {\"name\": \"stock\", \"arguments\": {}}}\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "name = \"stock\"",
+          "to": "name = \"weather\""
+        }
+      ],
+      "expectedStdout": "{\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"tools/call\", \"params\": {\"name\": \"weather\", \"arguments\": {}}}\n"
+    }
+  ],
+  "hints": [
+    "Какие четыре поля у запроса?",
+    "jsonrpc, id, method, params.",
+    "\"params\": {\"name\": name, \"arguments\": {}}"
+  ],
+  "solution": "name = \"stock\"\nimport json\nrequest = {\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"tools/call\", \"params\": {\"name\": name, \"arguments\": {}}}\nprint(json.dumps(request))\n",
+  "explanation": "Имя инструмента и его аргументы лежат в params.",
+  "difficulty": "easy"
+}

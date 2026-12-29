@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-153",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Разобрать ответ",
+  "purpose": "Найти инструмент, вызвать его и различить отказы и отмену.",
+  "statement": "Выведи «протокол», «инструмент» или «успех» для ответа reply.",
+  "starterCode": "reply = {\"result\": {\"isError\": False}}\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "успех\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "reply = {\"result\": {\"isError\": False}}",
+          "to": "reply = {\"result\": {\"isError\": True}}"
+        }
+      ],
+      "expectedStdout": "инструмент\n"
+    }
+  ],
+  "hints": [
+    "Какое поле проверить первым?",
+    "error, потом result.isError.",
+    "elif reply[\"result\"][\"isError\"]:"
+  ],
+  "solution": "reply = {\"result\": {\"isError\": False}}\nif \"error\" in reply:\n    print(\"протокол\")\nelif reply[\"result\"][\"isError\"]:\n    print(\"инструмент\")\nelse:\n    print(\"успех\")\n",
+  "explanation": "Один только пустой error ещё не успех.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "call-report",
+    "speaker": "vera",
+    "mood": "neutral",
+    "text": "Помощник докладывает «сделано», а на деле инструмент отказал. Разбирай ответы как следует.",
+    "after": {
+      "mood": "neutral",
+      "text": "Это настоящий успех, записываю."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Отказ виден как отказ. Так честнее."
+    }
+  }
+}

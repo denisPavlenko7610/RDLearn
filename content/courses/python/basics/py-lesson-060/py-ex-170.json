@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-170",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Два обработчика",
+  "purpose": "Передать задания через очередь и завершить обработчики без зависания.",
+  "statement": "Раздай jobs по очереди двум обработчикам: первому, второму, снова первому. Выведи оба списка.",
+  "starterCode": "jobs = [1, 2, 3]\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "[1, 3] [2]\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "jobs = [1, 2, 3]",
+          "to": "jobs = [7]"
+        }
+      ],
+      "expectedStdout": "[7] []\n"
+    }
+  ],
+  "hints": [
+    "Как чередовать двоих?",
+    "Переключай номер: turn = 1 - turn.",
+    "workers[turn].append(queue.popleft())"
+  ],
+  "solution": "jobs = [1, 2, 3]\nfrom collections import deque\nqueue = deque(jobs)\nworkers = [[], []]\nturn = 0\nwhile queue:\n    workers[turn].append(queue.popleft())\n    turn = 1 - turn\nprint(*workers)\n",
+  "explanation": "Одна очередь делит работу между несколькими обработчиками.",
+  "difficulty": "easy"
+}

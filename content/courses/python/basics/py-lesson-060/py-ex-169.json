@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-169",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "До знака конца",
+  "purpose": "Передать задания через очередь и завершить обработчики без зависания.",
+  "statement": "Бери задания из начала очереди и печатай, пока не встретишь None. Потом выведи, сколько осталось.",
+  "starterCode": "jobs = [\"a\", \"b\", None, \"c\"]\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "a\nb\nосталось 1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "jobs = [\"a\", \"b\", None, \"c\"]",
+          "to": "jobs = [None]"
+        }
+      ],
+      "expectedStdout": "осталось 0\n"
+    }
+  ],
+  "hints": [
+    "Что должно остановить цикл?",
+    "Значение None.",
+    "if job is None: break"
+  ],
+  "solution": "jobs = [\"a\", \"b\", None, \"c\"]\nfrom collections import deque\nqueue = deque(jobs)\nwhile queue:\n    job = queue.popleft()\n    if job is None:\n        break\n    print(job)\nprint(\"осталось\", len(queue))\n",
+  "explanation": "Всё после знака конца остаётся в очереди.",
+  "difficulty": "medium",
+  "request": {
+    "programId": "gate-parcels",
+    "speaker": "timur",
+    "mood": "neutral",
+    "text": "Посылки приходят пачками, а после отметки «конец смены» брать ничего нельзя.",
+    "after": {
+      "mood": "happy",
+      "text": "До отметки разобрал, остальное оставил сменщику."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Смена кончилась, не начавшись. Бывает."
+    }
+  }
+}

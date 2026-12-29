@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-147",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Проверить аргументы",
+  "purpose": "Описать читающий инструмент и ответить на вызов тестовым сервером.",
+  "statement": "Выведи по алфавиту обязательные поля из required, которых нет в arguments, или «всё есть».",
+  "starterCode": "required = [\"part\", \"count\"]\narguments = {\"part\": \"насос\"}\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "count\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "arguments = {\"part\": \"насос\"}",
+          "to": "arguments = {\"part\": \"насос\", \"count\": 2}"
+        }
+      ],
+      "expectedStdout": "всё есть\n"
+    }
+  ],
+  "hints": [
+    "Какая операция найдёт недостающее?",
+    "Разность множеств.",
+    "missing = sorted(set(required) - set(arguments))"
+  ],
+  "solution": "required = [\"part\", \"count\"]\narguments = {\"part\": \"насос\"}\nmissing = sorted(set(required) - set(arguments))\nprint(\", \".join(missing) if missing else \"всё есть\")\n",
+  "explanation": "Сервер называет, чего не хватает, а не падает.",
+  "difficulty": "easy"
+}
