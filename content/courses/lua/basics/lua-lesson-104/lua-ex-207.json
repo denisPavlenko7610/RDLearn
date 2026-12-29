@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-207",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Один seed",
+  "purpose": "Повторить последовательность по зерну.",
+  "statement": "Напиши `generator(seed)` и выведи первые два значения.",
+  "starterCode": "local seed = 5\n-- Напиши generator и выведи два значения\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "449\t33749\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local seed = 5",
+          "to": "local seed = 100"
+        }
+      ],
+      "expectedStdout": "7574\t43828\n"
+    }
+  ],
+  "hints": [
+    "Где хранить состояние?",
+    "В локальной переменной заготовки.",
+    "state = (state * 75 + 74) % 65537"
+  ],
+  "solution": "local seed = 5\nlocal function generator(s)\n    local state = s\n    return function()\n        state = (state * 75 + 74) % 65537\n        return state\n    end\nend\nlocal nextv = generator(seed)\nprint(nextv(), nextv())\n",
+  "explanation": "То же зерно даёт те же числа.",
+  "difficulty": "medium",
+  "request": {
+    "programId": "lua-drill-seed",
+    "speaker": "delta",
+    "mood": "neutral",
+    "text": "Учения должны повторяться точь-в-точь.",
+    "after": {
+      "mood": "neutral",
+      "text": "Значения записаны."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Другое зерно — другие, но тоже повторяемые."
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-210",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Свойство неубывания",
+  "purpose": "Подобрать границы и проверить свойство на многих входах.",
+  "statement": "Проверь, что `f(d)` не убывает на 1..limit; выведи «да» или «нет».",
+  "starterCode": "local drop = 0\nlocal function f(d)\n    if d == drop then return 0 end\n    return d * 2\nend\n-- Проверь свойство\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "да\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local drop = 0",
+          "to": "local drop = 7"
+        }
+      ],
+      "expectedStdout": "нет\n"
+    }
+  ],
+  "hints": [
+    "Что сравнивать?",
+    "Соседние значения.",
+    "if f(d) < f(d - 1) then ok = false end"
+  ],
+  "solution": "local drop = 0\nlocal function f(d)\n    if d == drop then return 0 end\n    return d * 2\nend\nlocal ok = true\nfor d = 2, 10 do\n    if f(d) < f(d - 1) then ok = false end\nend\nprint(ok and \"да\" or \"нет\")\n",
+  "explanation": "Свойство ловит одиночную яму.",
+  "difficulty": "medium"
+}

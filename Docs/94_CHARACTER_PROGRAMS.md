@@ -587,3 +587,13 @@
 | Тимур | lua-delivery-once | lua-ex-195 |
 | Дельта | lua-trace-find | lua-ex-197 |
 | Вера | lua-review-empty | lua-ex-199 |
+
+### Lua Middle: числа
+
+| Герой | Идентификатор программы | Задание |
+|---|---|---|
+| Аравинд | lua-fuel-tenths | lua-ex-201 |
+| Сэм | lua-share-percent | lua-ex-203 |
+| Марк | lua-success-rate | lua-ex-206 |
+| Дельта | lua-drill-seed | lua-ex-207 |
+| Рен | lua-fare-edge | lua-ex-209 |

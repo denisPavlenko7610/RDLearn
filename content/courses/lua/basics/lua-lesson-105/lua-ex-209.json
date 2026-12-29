@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-209",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Тариф на границе",
+  "purpose": "Подобрать границы и проверить свойство на многих входах.",
+  "statement": "Почини тариф: до 5 км включительно — 30, дальше по 4 за км. Выведи `fare(d)`.",
+  "starterCode": "local d = 5\nlocal function fare(x)\n    if x < 5 then return 30 end\n    return 30 + (x - 4) * 4\nend\nprint(fare(d))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "30\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local d = 5",
+          "to": "local d = 8"
+        }
+      ],
+      "expectedStdout": "42\n"
+    }
+  ],
+  "hints": [
+    "Какое значение на 5 км?",
+    "30. Используй <= и (x - 5).",
+    "if x <= 5 then return 30 end"
+  ],
+  "solution": "local d = 5\nlocal function fare(x)\n    if x <= 0 then return 0 end\n    if x <= 5 then return 30 end\n    return 30 + (x - 5) * 4\nend\nprint(fare(d))\n",
+  "explanation": "Граница включена в первый участок.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "lua-fare-edge",
+    "speaker": "ren",
+    "mood": "worried",
+    "text": "Ровно пять километров берут дороже.",
+    "after": {
+      "mood": "happy",
+      "text": "Тридцать, как по тарифу."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Восемь — сорок два."
+    }
+  }
+}
