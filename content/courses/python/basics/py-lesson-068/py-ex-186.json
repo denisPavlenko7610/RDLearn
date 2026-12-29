@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-186",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Разделить по объектам",
+  "purpose": "Очистить записи и разделить их без утечки.",
+  "statement": "records — (объект, значение). Всё про объекты из test_ids должно попасть в test, остальное в train. Выведи размеры и общие объекты.",
+  "starterCode": "records = [(\"A\", 1), (\"A\", 2), (\"B\", 3), (\"C\", 4)]\ntest_ids = {\"B\"}\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "3 1 0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "test_ids = {\"B\"}",
+          "to": "test_ids = {\"A\", \"C\"}"
+        }
+      ],
+      "expectedStdout": "1 3 0\n"
+    }
+  ],
+  "hints": [
+    "По какому полю делить?",
+    "По объекту, а не по строке.",
+    "train = [r for r in records if r[0] not in test_ids]"
+  ],
+  "solution": "records = [(\"A\", 1), (\"A\", 2), (\"B\", 3), (\"C\", 4)]\ntest_ids = {\"B\"}\ntrain = [r for r in records if r[0] not in test_ids]\ntest = [r for r in records if r[0] in test_ids]\nshared = {r[0] for r in train} & {r[0] for r in test}\nprint(len(train), len(test), len(shared))\n",
+  "explanation": "Все записи одного объекта остаются по одну сторону.",
+  "difficulty": "medium",
+  "request": {
+    "programId": "training-split",
+    "speaker": "lada",
+    "mood": "thinking",
+    "text": "Один насос попал и в обучение, и в проверку, и результат слишком красивый.",
+    "after": {
+      "mood": "neutral",
+      "text": "Общих насосов нет. Теперь цифре можно верить."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "И при другом разделении пересечений ноль."
+    }
+  }
+}

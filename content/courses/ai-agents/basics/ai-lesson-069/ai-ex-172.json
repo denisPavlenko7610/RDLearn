@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-172",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Показать разницу",
+  "purpose": "Выбрать файлы для анализа и показать правку без записи.",
+  "statement": "Выведи изменённые строки: сначала «-старая», потом «+новая», по одной паре на строку, или «без изменений».",
+  "starterCode": "old = [\"a = 1\", \"b = 2\"]\nnew = [\"a = 1\", \"b = 3\"]\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "-b = 2\n+b = 3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "new = [\"a = 1\", \"b = 3\"]",
+          "to": "new = [\"a = 1\", \"b = 2\"]"
+        }
+      ],
+      "expectedStdout": "без изменений\n"
+    }
+  ],
+  "hints": [
+    "Как идти по двум спискам сразу?",
+    "zip(old, new), берём пары, где строки различны.",
+    "changes = [(o, n) for o, n in zip(old, new) if o != n]"
+  ],
+  "solution": "old = [\"a = 1\", \"b = 2\"]\nnew = [\"a = 1\", \"b = 3\"]\nchanges = [(o, n) for o, n in zip(old, new) if o != n]\nfor o, n in changes:\n    print(\"-\" + o)\n    print(\"+\" + n)\nif not changes:\n    print(\"без изменений\")\n",
+  "explanation": "Это упрощённый diff для списков одной длины.",
+  "difficulty": "medium",
+  "request": {
+    "programId": "code-diff",
+    "speaker": "arsen",
+    "mood": "neutral",
+    "text": "Мне поправили настройку маршрута. Покажи, что именно поменяли, прежде чем я приму.",
+    "after": {
+      "mood": "neutral",
+      "text": "Одна строка. Принимаю."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Изменений нет, расписание прежнее."
+    }
+  }
+}

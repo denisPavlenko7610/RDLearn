@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-169",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Только свежий ответ",
+  "purpose": "Спроектировать асинхронный запрос и не применить отменённый ответ.",
+  "statement": "replies — (номер, текст) в порядке прихода. Выведи текст ответа с номером latest или «ждём».",
+  "starterCode": "replies = [(2, \"новое\"), (1, \"старое\")]\nlatest = 2\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "новое\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "latest = 2",
+          "to": "latest = 3"
+        }
+      ],
+      "expectedStdout": "ждём\n"
+    }
+  ],
+  "hints": [
+    "По чему отбирать?",
+    "По номеру, а не по порядку прихода.",
+    "found = [t for n, t in replies if n == latest]"
+  ],
+  "solution": "replies = [(2, \"новое\"), (1, \"старое\")]\nlatest = 2\nfound = [text for number, text in replies if number == latest]\nprint(found[-1] if found else \"ждём\")\n",
+  "explanation": "Порядок прихода ответов не гарантирован.",
+  "difficulty": "easy"
+}

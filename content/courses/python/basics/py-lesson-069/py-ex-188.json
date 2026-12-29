@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-188",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Проверить поле",
+  "purpose": "Вызвать модель через интерфейс и проверить её JSON без платного API.",
+  "statement": "Разбери text как JSON. Выведи shelves, если это целое не меньше нуля, иначе «отклонено».",
+  "starterCode": "text = '{\"shelves\": 5}'\nimport json\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "5\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "text = '{\"shelves\": 5}'",
+          "to": "text = '{\"shelves\": true}'"
+        }
+      ],
+      "expectedStdout": "отклонено\n"
+    }
+  ],
+  "hints": [
+    "Что может пойти не так?",
+    "Не JSON, не объект, не тот тип.",
+    "type(value) is int and value >= 0"
+  ],
+  "solution": "text = '{\"shelves\": 5}'\nimport json\ntry:\n    value = json.loads(text).get(\"shelves\")\nexcept (json.JSONDecodeError, AttributeError):\n    value = None\nprint(value if type(value) is int and value >= 0 else \"отклонено\")\n",
+  "explanation": "Строка, true и отрицательное число отклоняются.",
+  "difficulty": "medium",
+  "request": {
+    "programId": "model-reply",
+    "speaker": "iona",
+    "mood": "neutral",
+    "text": "Модель отвечает про полки как ей удобно. Пропускай только настоящее число.",
+    "after": {
+      "mood": "happy",
+      "text": "Пять. Записываю."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Это не число, а «да». Вовремя остановили."
+    }
+  }
+}

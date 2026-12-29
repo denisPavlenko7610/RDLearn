@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-168",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Длинная реплика",
+  "purpose": "Проверить ответ модели по списку действий до того, как он попадёт в игру.",
+  "statement": "Если line пустая или длиннее limit знаков, выведи «…», иначе line.",
+  "starterCode": "line = \"Заходи, путник\"\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Заходи, путник\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "line = \"Заходи, путник\"",
+          "to": "line = \"Я расскажу тебе всю историю склада с самого начала\""
+        }
+      ],
+      "expectedStdout": "…\n"
+    }
+  ],
+  "hints": [
+    "Какие два условия хорошей реплики?",
+    "Не пустая и не длиннее limit.",
+    "line if line and len(line) <= limit else \"…\""
+  ],
+  "solution": "line = \"Заходи, путник\"\nlimit = 20\nprint(line if line and len(line) <= limit else \"…\")\n",
+  "explanation": "Окно диалога имеет размер, и его проверяет игра.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "panel-dialogue",
+    "speaker": "dina",
+    "mood": "neutral",
+    "text": "Персонаж на панели иногда выдаёт целую повесть, и текст уезжает за край.",
+    "after": {
+      "mood": "happy",
+      "text": "Короткая реплика помещается."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Слишком длинно, показала многоточие. Экран цел."
+    }
+  }
+}

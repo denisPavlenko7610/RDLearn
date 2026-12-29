@@ -432,3 +432,18 @@
 | Мира | photo-archive | py-ex-176 |
 | Сэм | cafe-stock | py-ex-178 |
 | Иона | shelf-index | py-ex-180 |
+
+### Четырнадцатые модули Python и AI
+
+| Герой | Идентификатор программы | Задание |
+|---|---|---|
+| Зоя | client-check | ai-ex-166 |
+| Дина | panel-dialogue | ai-ex-168 |
+| Мира | npc-guard | ai-ex-170 |
+| Арсен | code-diff | ai-ex-172 |
+| Лада | item-forge | ai-ex-174 |
+| Аравинд | shift-averages | py-ex-182 |
+| Сэм | sales-groups | py-ex-183 |
+| Лада | training-split | py-ex-186 |
+| Иона | model-reply | py-ex-188 |
+| Дельта | game-report | py-ex-190 |

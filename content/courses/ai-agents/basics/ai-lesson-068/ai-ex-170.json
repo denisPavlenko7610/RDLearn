@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-170",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Разбор образца",
+  "purpose": "Спроектировать асинхронный запрос и не применить отменённый ответ.",
+  "statement": "Разбери fixture. Выведи поле line, если status равен 200 и поле есть, иначе «запасная».",
+  "starterCode": "fixture = '{\"line\": \"Добро пожаловать\"}'\nstatus = 200\nimport json\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Добро пожаловать\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "status = 200",
+          "to": "status = 500"
+        }
+      ],
+      "expectedStdout": "запасная\n"
+    }
+  ],
+  "hints": [
+    "Что проверить до разбора?",
+    "Код ответа.",
+    "line = json.loads(fixture).get(\"line\") if status == 200 else None"
+  ],
+  "solution": "fixture = '{\"line\": \"Добро пожаловать\"}'\nstatus = 200\nimport json\nline = json.loads(fixture).get(\"line\") if status == 200 else None\nprint(line or \"запасная\")\n",
+  "explanation": "Образец ответа позволяет проверить разбор без сервера.",
+  "difficulty": "medium",
+  "request": {
+    "programId": "npc-guard",
+    "speaker": "mira",
+    "mood": "neutral",
+    "text": "Ночной вахтёр в симуляторе должен здороваться, даже когда сервер молчит.",
+    "after": {
+      "mood": "happy",
+      "text": "Здоровается по ответу сервера."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Сервер сломан, а вахтёр не молчит."
+    }
+  }
+}

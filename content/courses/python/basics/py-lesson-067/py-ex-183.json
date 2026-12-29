@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-183",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Суммы по местам",
+  "purpose": "Сгруппировать таблицу и отдельно учесть пропуски.",
+  "statement": "rows — (место, цена или None). Выведи суммы по местам и число пропусков.",
+  "starterCode": "rows = [(\"bar\", 3), (\"bar\", None), (\"dock\", 10)]\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "{'bar': 3, 'dock': 10} 1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "rows = [(\"bar\", 3), (\"bar\", None), (\"dock\", 10)]",
+          "to": "rows = [(\"dock\", 1), (\"dock\", 2)]"
+        }
+      ],
+      "expectedStdout": "{'dock': 3} 0\n"
+    }
+  ],
+  "hints": [
+    "Как отличить пропуск от нуля?",
+    "price is None.",
+    "totals[place] = totals.get(place, 0) + price"
+  ],
+  "solution": "rows = [(\"bar\", 3), (\"bar\", None), (\"dock\", 10)]\ntotals, missing = {}, 0\nfor place, price in rows:\n    if price is None:\n        missing += 1\n    else:\n        totals[place] = totals.get(place, 0) + price\nprint(totals, missing)\n",
+  "explanation": "Пропуски видны рядом с итогом.",
+  "difficulty": "medium",
+  "request": {
+    "programId": "sales-groups",
+    "speaker": "sam",
+    "mood": "worried",
+    "text": "Итог по барной стойке меньше, чем в кассе. Где-то не записали цену.",
+    "after": {
+      "mood": "thinking",
+      "text": "Вот она, одна незаписанная цена. Иду искать чек."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Всё записано, итог сходится."
+    }
+  }
+}

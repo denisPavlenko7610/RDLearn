@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-165",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Ответ по коду",
+  "purpose": "Описать интерфейс провайдера и проверить клиент подставным обработчиком.",
+  "statement": "Для status выведи: 200 — body, 429 — «повторить позже», иначе «сбой».",
+  "starterCode": "status, body = 200, \"Привет\"\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Привет\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "status, body = 200, \"Привет\"",
+          "to": "status, body = 429, \"\""
+        }
+      ],
+      "expectedStdout": "повторить позже\n"
+    }
+  ],
+  "hints": [
+    "Сколько веток нужно?",
+    "Три: успех, перегрузка, остальное.",
+    "elif status == 429:"
+  ],
+  "solution": "status, body = 200, \"Привет\"\nif status == 200:\n    print(body)\nelif status == 429:\n    print(\"повторить позже\")\nelse:\n    print(\"сбой\")\n",
+  "explanation": "Каждый код ведёт к своему действию.",
+  "difficulty": "easy"
+}

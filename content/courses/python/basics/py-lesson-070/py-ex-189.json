@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-189",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Отчёт по боям",
+  "purpose": "Собрать анализатор из чтения, расчёта, отчёта и подставной модели.",
+  "statement": "Посчитай победы и выведи строки «имя: число» по убыванию побед, при равенстве по имени. Для пустого списка — «нет боёв».",
+  "starterCode": "winners = [\"танк\", \"лучник\", \"танк\"]\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "танк: 2\nлучник: 1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "winners = [\"танк\", \"лучник\", \"танк\"]",
+          "to": "winners = []"
+        }
+      ],
+      "expectedStdout": "нет боёв\n"
+    }
+  ],
+  "hints": [
+    "Как отсортировать по убыванию, а при равенстве по имени?",
+    "Ключ (-число, имя).",
+    "sorted(wins.items(), key=lambda p: (-p[1], p[0]))"
+  ],
+  "solution": "winners = [\"танк\", \"лучник\", \"танк\"]\nwins = {}\nfor name in winners:\n    wins[name] = wins.get(name, 0) + 1\nif not wins:\n    print(\"нет боёв\")\nfor name, count in sorted(wins.items(), key=lambda pair: (-pair[1], pair[0])):\n    print(f\"{name}: {count}\")\n",
+  "explanation": "Стабильный порядок делает отчёты сравнимыми.",
+  "difficulty": "medium"
+}

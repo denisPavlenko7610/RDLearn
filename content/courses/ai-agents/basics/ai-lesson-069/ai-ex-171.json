@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-171",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Нужные файлы",
+  "purpose": "Выбрать файлы для анализа и показать правку без записи.",
+  "statement": "Выведи по алфавиту пути с расширением .py вне папки build/.",
+  "starterCode": "files = [\"src/b.py\", \"build/a.py\", \"src/a.py\", \".env\", \"tools/c.py\"]\nfolder = \"build/\"\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "['src/a.py', 'src/b.py', 'tools/c.py']\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "folder = \"build/\"",
+          "to": "folder = \"src/\""
+        }
+      ],
+      "expectedStdout": "['build/a.py', 'tools/c.py']\n"
+    }
+  ],
+  "hints": [
+    "Какие два условия?",
+    "Расширение .py и путь не начинается с folder.",
+    "p.endswith(\".py\") and not p.startswith(folder)"
+  ],
+  "solution": "files = [\"src/b.py\", \"build/a.py\", \"src/a.py\", \".env\", \"tools/c.py\"]\nfolder = \"build/\"\nprint(sorted(p for p in files if p.endswith(\".py\") and not p.startswith(folder)))\n",
+  "explanation": "Список разрешённого короче и надёжнее списка запретов.",
+  "difficulty": "easy"
+}

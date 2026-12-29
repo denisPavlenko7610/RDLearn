@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-166",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Повторы с лимитом",
+  "purpose": "Описать интерфейс провайдера и проверить клиент подставным обработчиком.",
+  "statement": "codes — ответы по порядку. Повторяй, пока код 429 и попыток меньше limit. Выведи число попыток и последний код.",
+  "starterCode": "codes = [429, 429, 200]\nlimit = 3\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "3 200\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "codes = [429, 429, 200]",
+          "to": "codes = [429, 429, 429, 429, 200]"
+        }
+      ],
+      "expectedStdout": "3 429\n"
+    }
+  ],
+  "hints": [
+    "Что ограничивает повторы?",
+    "Срез codes[:limit] и выход при коде не 429.",
+    "if code != 429: break"
+  ],
+  "solution": "codes = [429, 429, 200]\nlimit = 3\nused, last = 0, None\nfor code in codes[:limit]:\n    used += 1\n    last = code\n    if code != 429:\n        break\nprint(used, last)\n",
+  "explanation": "Без лимита перегруженный сервис получит бесконечный поток повторов.",
+  "difficulty": "medium",
+  "request": {
+    "programId": "client-check",
+    "speaker": "zoya",
+    "mood": "worried",
+    "text": "Когда связь перегружена, помощник долбит её без остановки. Ограничь.",
+    "after": {
+      "mood": "happy",
+      "text": "С третьей попытки прошло, и хватит."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Три попытки и стоп. Эфир свободен."
+    }
+  }
+}
