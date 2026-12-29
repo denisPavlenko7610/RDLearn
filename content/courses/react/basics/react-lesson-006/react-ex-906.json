@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "id": "react-ex-906",
+  "locale": "ru",
+  "revision": 1,
+  "language": "react",
+  "kind": "WebPage",
+  "title": "Лампа в библиотеке",
+  "purpose": "Переключатель хранит одно слово: да или нет.",
+  "request": {
+    "programId": "reading-lamp",
+    "speaker": "iona",
+    "mood": "neutral",
+    "text": "Лампа над столом одна, а кнопки у неё нет. Приходится вставать. Сделай кнопку, я устала вставать.",
+    "after": {
+      "mood": "happy",
+      "text": "Не встаю уже второй час. Прочитала три дневника."
+    },
+    "again": {
+      "mood": "shy",
+      "text": "Включила, выключила, включила. Просто так."
+    }
+  },
+  "statement": "По кнопке надпись в абзаце меняется: `Темно` на `Светло` и обратно. Сначала темно.",
+  "starterCode": "import {useState} from 'react';\n\nexport default function App() {\n    return (\n        <main>\n            <p>Темно</p>\n            <button>Выключатель</button>\n        </main>\n    );\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Сначала темно",
+      "select": "p",
+      "text": "Темно"
+    },
+    {
+      "id": "goal-2",
+      "title": "Нажали, стало светло",
+      "select": "p",
+      "text": "Светло",
+      "steps": [
+        "click button"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Нажали ещё раз",
+      "select": "p",
+      "text": "Темно",
+      "steps": [
+        "click button",
+        "click button"
+      ]
+    }
+  ],
+  "hints": [
+    "Какое значение хранит переключатель?",
+    "`true` или `false`: `useState(false)`.",
+    "setOn(!on), а в абзаце `{on ? 'Светло' : 'Темно'}`."
+  ],
+  "solution": "import {useState} from 'react';\n\nexport default function App() {\n    const [on, setOn] = useState(false);\n    return (\n        <main>\n            <p>{on ? 'Светло' : 'Темно'}</p>\n            <button onClick={() => setOn(!on)}>Выключатель</button>\n        </main>\n    );\n}\n",
+  "explanation": "Два состояния, одна кнопка, и ничего не перепутать.",
+  "difficulty": "easy"
+}

@@ -1,5 +1,6 @@
 import * as Vue from 'vue';
 import {compileScript, compileStyle, compileTemplate, parse} from 'vue/compiler-sfc';
+import {addBaseStyle} from './base-style.ts';
 import {onClean} from './cleanup.ts';
 import {splitFiles, type SourceFile} from './files.ts';
 import {runFiles, toScript} from './modules.ts';
@@ -49,6 +50,7 @@ function compileComponent(file: SourceFile): string {
 
 /** Mounts the first file as the root component. */
 export function showVue(source: string, onError: (error: unknown) => void) {
+    addBaseStyle();
     const {default: App} = runFiles(splitFiles(source, 'App.vue'), compileComponent, {vue: Vue});
     const host = document.createElement('div');
     host.id = 'app';

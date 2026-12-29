@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "id": "react-ex-909",
+  "locale": "ru",
+  "revision": 1,
+  "language": "react",
+  "kind": "WebPage",
+  "title": "Полив двух грядок",
+  "purpose": "Общий бак один, и считать воду должен один.",
+  "request": {
+    "programId": "shared-tank",
+    "speaker": "aravind",
+    "mood": "neutral",
+    "text": "Бак один, грядки две. Каждая уверена, что вода только её. Помири их.",
+    "after": {
+      "mood": "happy",
+      "text": "Томаты и мята делят воду честно. Базилик просится третьим."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Бак пуст, все довольны, пол мокрый."
+    }
+  },
+  "statement": "В баке `tank` литров. Каждое нажатие `Полить` на любой грядке забирает литр из общего бака. При нуле кнопки выключены.",
+  "starterCode": "import {useState} from 'react';\n\nfunction Bed({name}: {name: string}) {\n    return <button>Полить: {name}</button>;\n}\n\nexport default function App() {\n    const [tank, setTank] = useState(3);\n    return (\n        <main>\n            <p>В баке: {tank} л</p>\n            <Bed name=\"томаты\" />\n            <Bed name=\"мята\" />\n        </main>\n    );\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Две грядки забрали два литра",
+      "select": "p",
+      "text": "В баке: 1 л",
+      "steps": [
+        "click button:nth-of-type(1)",
+        "click button:nth-of-type(2)"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Пустой бак выключил обе",
+      "select": "button:disabled",
+      "count": 2,
+      "steps": [
+        "click button:nth-of-type(1)",
+        "click button:nth-of-type(2)",
+        "click button:nth-of-type(1)"
+      ]
+    }
+  ],
+  "hints": [
+    "Кто должен хранить воду?",
+    "`App`. Грядке нужны `empty` и `onWater`.",
+    "<button disabled={empty} onClick={onWater}>Полить</button>"
+  ],
+  "solution": "import {useState} from 'react';\n\nfunction Bed({name, empty, onWater}: {name: string; empty: boolean; onWater: () => void}) {\n    return <button disabled={empty} onClick={onWater}>Полить: {name}</button>;\n}\n\nexport default function App() {\n    const [tank, setTank] = useState(3);\n    const water = () => setTank(tank - 1);\n    return (\n        <main>\n            <p>В баке: {tank} л</p>\n            <Bed name=\"томаты\" empty={tank === 0} onWater={water} />\n            <Bed name=\"мята\" empty={tank === 0} onWater={water} />\n        </main>\n    );\n}\n",
+  "explanation": "Выключенная кнопка и пустой бак это одно и то же условие, записанное один раз.",
+  "difficulty": "medium"
+}

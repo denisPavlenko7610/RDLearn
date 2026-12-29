@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "react-ex-008",
+  "locale": "ru",
+  "revision": 1,
+  "language": "react",
+  "kind": "WebPage",
+  "title": "Записки не путаются",
+  "purpose": "Неверный ключ заметят гости, а не ты.",
+  "statement": "Напишешь записку второму и уберёшь первого, а записка достанется не тому. Исправь ключ.",
+  "starterCode": "import {useState} from 'react';\n\nconst start = [{id: 1, name: 'Кай'}, {id: 2, name: 'Рен'}, {id: 3, name: 'Иона'}];\n\nfunction Row({name}: {name: string}) {\n    // Имя запоминается один раз, когда строка появилась, как и текст в поле.\n    const [first] = useState(name);\n    return <p>{name}: <input data-guest={first} defaultValue=\"\" /></p>;\n}\n\nexport default function App() {\n    const [guests, setGuests] = useState(start);\n    return (\n        <>\n            {guests.map((guest, index) => <Row key={index} name={guest.name} />)}\n            <button onClick={() => setGuests(guests.slice(1))}>Убрать первого</button>\n        </>\n    );\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Гостей трое",
+      "select": "p",
+      "count": 3
+    },
+    {
+      "id": "goal-2",
+      "title": "После удаления двое",
+      "select": "p",
+      "count": 2,
+      "steps": [
+        "click button"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Записка осталась у Рена",
+      "select": "p:nth-of-type(1) input[data-guest=\"Рен\"]",
+      "attributes": {
+        "value": ""
+      },
+      "steps": [
+        "click button"
+      ]
+    }
+  ],
+  "hints": [
+    "По чему React сейчас узнаёт строки?",
+    "По номеру в массиве. Возьми то, что не меняется.",
+    "key={guest.id}"
+  ],
+  "solution": "import {useState} from 'react';\n\nconst start = [{id: 1, name: 'Кай'}, {id: 2, name: 'Рен'}, {id: 3, name: 'Иона'}];\n\nfunction Row({name}: {name: string}) {\n    // Имя запоминается один раз, когда строка появилась, как и текст в поле.\n    const [first] = useState(name);\n    return <p>{name}: <input data-guest={first} defaultValue=\"\" /></p>;\n}\n\nexport default function App() {\n    const [guests, setGuests] = useState(start);\n    return (\n        <>\n            {guests.map(guest => <Row key={guest.id} name={guest.name} />)}\n            <button onClick={() => setGuests(guests.slice(1))}>Убрать первого</button>\n        </>\n    );\n}\n",
+  "explanation": "После удаления номера сдвигаются, а `id` нет.",
+  "difficulty": "medium"
+}

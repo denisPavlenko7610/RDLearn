@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "react-ex-015",
+  "locale": "ru",
+  "revision": 1,
+  "language": "react",
+  "kind": "WebPage",
+  "title": "Зарядить робота",
+  "purpose": "Одно поле меняется, остальные остаются.",
+  "statement": "Кнопка прибавляет 5 к `power`. Имя робота должно остаться.",
+  "starterCode": "import {useState} from 'react';\n\nexport default function App() {\n    const [robot, setRobot] = useState({name: 'Дельта', power: 50});\n    function charge() {\n        robot.power += 5;\n        setRobot(robot);\n    }\n    return (\n        <main>\n            <p>{robot.name}: {robot.power}</p>\n            <button onClick={charge}>Зарядить</button>\n        </main>\n    );\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Заряд вырос",
+      "select": "p",
+      "text": "Дельта: 55",
+      "steps": [
+        "click button"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Дважды по пять",
+      "select": "p",
+      "text": "Дельта: 60",
+      "steps": [
+        "click button",
+        "click button"
+      ]
+    }
+  ],
+  "hints": [
+    "Что скопировать, прежде чем менять?",
+    "`{...robot, power: ...}`",
+    "setRobot({...robot, power: robot.power + 5})"
+  ],
+  "solution": "import {useState} from 'react';\n\nexport default function App() {\n    const [robot, setRobot] = useState({name: 'Дельта', power: 50});\n    function charge() {\n        setRobot({...robot, power: robot.power + 5});\n    }\n    return (\n        <main>\n            <p>{robot.name}: {robot.power}</p>\n            <button onClick={charge}>Зарядить</button>\n        </main>\n    );\n}\n",
+  "explanation": "Забудешь `...robot`, и робот останется без имени.",
+  "difficulty": "easy"
+}

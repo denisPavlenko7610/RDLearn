@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "react-ex-016",
+  "locale": "ru",
+  "revision": 1,
+  "language": "react",
+  "kind": "WebPage",
+  "title": "Корзина",
+  "purpose": "Число у одного товара меняется, список остаётся.",
+  "statement": "Кнопка `+` у товара увеличивает его `count` на 1. Остальные товары не меняются.",
+  "starterCode": "import {useState} from 'react';\n\nexport default function App() {\n    const [items, setItems] = useState([\n        {id: 'pie', title: 'Пирожок', count: 1},\n        {id: 'tea', title: 'Чай', count: 1},\n    ]);\n    function more(id: string) {\n\n    }\n    return (\n        <ul>\n            {items.map(item => (\n                <li key={item.id}>\n                    {item.title}: <span>{item.count}</span>\n                    <button onClick={() => more(item.id)}>+</button>\n                </li>\n            ))}\n        </ul>\n    );\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Пирожков стало два",
+      "select": "li:nth-child(1) span",
+      "text": "2",
+      "steps": [
+        "click li:nth-child(1) button"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Чай не тронут",
+      "select": "li:nth-child(2) span",
+      "text": "1",
+      "steps": [
+        "click li:nth-child(1) button"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Работает и второй",
+      "select": "li:nth-child(2) span",
+      "text": "3",
+      "steps": [
+        "click li:nth-child(2) button",
+        "click li:nth-child(2) button"
+      ]
+    }
+  ],
+  "hints": [
+    "Какой метод проходит по списку и возвращает новый?",
+    "`map`: нужному вернуть копию, остальным самих себя.",
+    "items.map(item => item.id === id ? {...item, count: item.count + 1} : item)"
+  ],
+  "solution": "import {useState} from 'react';\n\nexport default function App() {\n    const [items, setItems] = useState([\n        {id: 'pie', title: 'Пирожок', count: 1},\n        {id: 'tea', title: 'Чай', count: 1},\n    ]);\n    function more(id: string) {\n        setItems(items.map(item => (item.id === id ? {...item, count: item.count + 1} : item)));\n    }\n    return (\n        <ul>\n            {items.map(item => (\n                <li key={item.id}>\n                    {item.title}: <span>{item.count}</span>\n                    <button onClick={() => more(item.id)}>+</button>\n                </li>\n            ))}\n        </ul>\n    );\n}\n",
+  "explanation": "Изменился один объект и массив вокруг него. Остальные объекты те же самые.",
+  "difficulty": "medium"
+}

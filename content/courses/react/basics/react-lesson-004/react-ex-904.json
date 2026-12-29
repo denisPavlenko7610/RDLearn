@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "id": "react-ex-904",
+  "locale": "ru",
+  "revision": 1,
+  "language": "react",
+  "kind": "WebPage",
+  "title": "Полка с книгами",
+  "purpose": "Перед показом список часто отбирают.",
+  "request": {
+    "programId": "shelf-free",
+    "speaker": "vera",
+    "mood": "neutral",
+    "text": "Спрашивают только то, чего на полке нет. Покажи людям лишь те книги, что свободны.",
+    "after": {
+      "mood": "happy",
+      "text": "Никто не ушёл с пустыми руками. Кроме того, кто пришёл за тишиной."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Осталась одна свободная. Угадай, какая. Правильно, справочник по замкам."
+    }
+  },
+  "statement": "Из `books` покажи в `ul` только свободные (`free`), в каждой строке название.",
+  "starterCode": "const books = [\n    {id: 'b1', title: 'Звёзды', free: true},\n    {id: 'b2', title: 'Шлюзы', free: false},\n    {id: 'b3', title: 'Рецепты', free: true},\n];\n\nexport default function App() {\n    return (\n        <ul>\n            {books.map(book => <li key={book.id}>{book.title}</li>)}\n        </ul>\n    );\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Свободны две книги",
+      "select": "li",
+      "count": 2
+    },
+    {
+      "id": "goal-2",
+      "title": "Первая свободная",
+      "select": "li:nth-child(1)",
+      "text": "Звёзды"
+    },
+    {
+      "id": "goal-3",
+      "title": "Вторая свободная",
+      "select": "li:nth-child(2)",
+      "text": "Рецепты"
+    }
+  ],
+  "hints": [
+    "Что сделать с массивом до `map`?",
+    "`filter` оставит нужное: `books.filter(book => book.free)`.",
+    "Потом `.map(book => <li key={book.id}>{book.title}</li>)`."
+  ],
+  "solution": "const books = [\n    {id: 'b1', title: 'Звёзды', free: true},\n    {id: 'b2', title: 'Шлюзы', free: false},\n    {id: 'b3', title: 'Рецепты', free: true},\n];\n\nexport default function App() {\n    return (\n        <ul>\n            {books\n                .filter(book => book.free)\n                .map(book => <li key={book.id}>{book.title}</li>)}\n        </ul>\n    );\n}\n",
+  "explanation": "`filter` и `map` выстраиваются в цепочку и не портят исходный массив.",
+  "difficulty": "medium"
+}

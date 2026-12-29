@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "react-ex-014",
+  "locale": "ru",
+  "revision": 1,
+  "language": "react",
+  "kind": "WebPage",
+  "title": "Поиск по меню",
+  "purpose": "Поиск это состояние плюс фильтр, а не ещё одно состояние.",
+  "statement": "Пока человек печатает, в списке остаются только блюда, где есть введённый текст. Регистр букв не важен.",
+  "starterCode": "import {useState} from 'react';\n\nconst menu = ['Суп', 'Пирог', 'Какао', 'Чай'];\n\nexport default function App() {\n    const [query, setQuery] = useState('');\n    return (\n        <main>\n            <input value={query} onChange={event => setQuery(event.target.value)} placeholder=\"Поиск\" />\n            <ul>\n                {menu.map(dish => <li key={dish}>{dish}</li>)}\n            </ul>\n        </main>\n    );\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Сначала видно всё",
+      "select": "li",
+      "count": 4
+    },
+    {
+      "id": "goal-2",
+      "title": "По «пи» находится пирог",
+      "select": "li",
+      "count": 1,
+      "text": "Пирог",
+      "steps": [
+        "type input = пи"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "По «А» два блюда",
+      "select": "li",
+      "count": 2,
+      "steps": [
+        "type input = А"
+      ]
+    }
+  ],
+  "hints": [
+    "Нужно ли отдельное состояние для найденного?",
+    "Нет. Посчитай список прямо в рендере: `menu.filter(...)`.",
+    "dish.toLowerCase().includes(query.toLowerCase())"
+  ],
+  "solution": "import {useState} from 'react';\n\nconst menu = ['Суп', 'Пирог', 'Какао', 'Чай'];\n\nexport default function App() {\n    const [query, setQuery] = useState('');\n    const found = menu.filter(dish => dish.toLowerCase().includes(query.toLowerCase()));\n    return (\n        <main>\n            <input value={query} onChange={event => setQuery(event.target.value)} placeholder=\"Поиск\" />\n            <ul>\n                {found.map(dish => <li key={dish}>{dish}</li>)}\n            </ul>\n        </main>\n    );\n}\n",
+  "explanation": "Найденное всегда следует за текстом, рассогласовать их невозможно.",
+  "difficulty": "medium"
+}

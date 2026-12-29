@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "id": "react-ex-903",
+  "locale": "ru",
+  "revision": 1,
+  "language": "react",
+  "kind": "WebPage",
+  "title": "Карточка кота",
+  "purpose": "У каждого жильца свои данные, а карточка общая.",
+  "request": {
+    "programId": "cat-card",
+    "speaker": "lada",
+    "mood": "neutral",
+    "text": "Котов уже четверо, и все просят отдельную страницу. Дай одну карточку, данные я принесу.",
+    "after": {
+      "mood": "happy",
+      "text": "Барсик доволен портретом. Остальные заняли очередь."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Пришёл пятый. Карточка выдержала."
+    }
+  },
+  "statement": "`CatCard` получает `name` и `age` и показывает `h3` с именем и абзац `Возраст: N`.",
+  "starterCode": "function CatCard() {\n    return <article></article>;\n}\n\nexport default function App() {\n    return (\n        <>\n            <CatCard name=\"Барсик\" age={3} />\n            <CatCard name=\"Туча\" age={7} />\n        </>\n    );\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Котов двое",
+      "select": "article",
+      "count": 2
+    },
+    {
+      "id": "goal-2",
+      "title": "Первый кот",
+      "select": "article:nth-of-type(1) h3",
+      "text": "Барсик"
+    },
+    {
+      "id": "goal-3",
+      "title": "Возраст второго",
+      "select": "article:nth-of-type(2) p",
+      "text": "Возраст: 7"
+    }
+  ],
+  "hints": [
+    "Сколько пропсов и каких они типов?",
+    "`{name, age}: {name: string; age: number}`",
+    "<p>Возраст: {age}</p>"
+  ],
+  "solution": "function CatCard({name, age}: {name: string; age: number}) {\n    return (\n        <article>\n            <h3>{name}</h3>\n            <p>Возраст: {age}</p>\n        </article>\n    );\n}\n\nexport default function App() {\n    return (\n        <>\n            <CatCard name=\"Барсик\" age={3} />\n            <CatCard name=\"Туча\" age={7} />\n        </>\n    );\n}\n",
+  "explanation": "Возраст пришёл числом, поэтому завтра к нему можно прибавить год.",
+  "difficulty": "easy"
+}

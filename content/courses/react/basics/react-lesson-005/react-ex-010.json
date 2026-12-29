@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "react-ex-010",
+  "locale": "ru",
+  "revision": 1,
+  "language": "react",
+  "kind": "WebPage",
+  "title": "Лишний ноль",
+  "purpose": "Ноль на экране видят все, а причину почти никто.",
+  "statement": "Когда писем нет, на странице не должно быть ничего: ни нуля, ни значка. Когда письма есть, виден значок `span` с их числом.",
+  "starterCode": "function Badge({count}: {count: number}) {\n    return <>{count && <span>{count}</span>}</>;\n}\n\nexport default function App() {\n    return (\n        <>\n            <p className=\"empty\"><Badge count={0} /></p>\n            <p className=\"full\"><Badge count={3} /></p>\n        </>\n    );\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Без писем пусто",
+      "select": "p.empty:empty",
+      "count": 1
+    },
+    {
+      "id": "goal-2",
+      "title": "Без писем нет значка",
+      "select": ".empty span",
+      "count": 0
+    },
+    {
+      "id": "goal-3",
+      "title": "Три письма на значке",
+      "select": ".full span",
+      "text": "3"
+    }
+  ],
+  "hints": [
+    "Что вернёт `0 && ...`?",
+    "Сам ноль. Нужно сравнение.",
+    "{count > 0 && <span>{count}</span>}"
+  ],
+  "solution": "function Badge({count}: {count: number}) {\n    return <>{count > 0 && <span>{count}</span>}</>;\n}\n\nexport default function App() {\n    return (\n        <>\n            <p className=\"empty\"><Badge count={0} /></p>\n            <p className=\"full\"><Badge count={3} /></p>\n        </>\n    );\n}\n",
+  "explanation": "Теперь слева `false`, а его React не печатает.",
+  "difficulty": "medium"
+}

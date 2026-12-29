@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "id": "react-ex-905",
+  "locale": "ru",
+  "revision": 1,
+  "language": "react",
+  "kind": "WebPage",
+  "title": "Ночная смена",
+  "purpose": "Особый случай проще описать первым.",
+  "request": {
+    "programId": "night-board",
+    "speaker": "timur",
+    "mood": "neutral",
+    "text": "Ночью на табло пустая рамка, и все думают, что оно сломалось. Пусть хоть скажет, что ночь.",
+    "after": {
+      "mood": "happy",
+      "text": "Табло пожелало мне спокойной смены. Впервые за год."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Опять тихо. Табло и я молчим вместе."
+    }
+  },
+  "statement": "`Board` получает `trains`. Если поездов нет, покажи `<p>Ночью поездов нет</p>`, иначе список `ul` с названиями.",
+  "starterCode": "function Board({trains}: {trains: string[]}) {\n    return <ul>{trains.map(train => <li key={train}>{train}</li>)}</ul>;\n}\n\nexport default function App() {\n    return (\n        <>\n            <div className=\"night\"><Board trains={[]} /></div>\n            <div className=\"day\"><Board trains={['Маяк', 'Порт']} /></div>\n        </>\n    );\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Ночью есть объяснение",
+      "select": ".night p",
+      "text": "Ночью поездов нет"
+    },
+    {
+      "id": "goal-2",
+      "title": "Ночью нет пустого списка",
+      "select": ".night ul",
+      "count": 0
+    },
+    {
+      "id": "goal-3",
+      "title": "Днём видно оба поезда",
+      "select": ".day li",
+      "count": 2
+    }
+  ],
+  "hints": [
+    "Что проверить до основного `return`?",
+    "`if (trains.length === 0) return ...`",
+    "Дальше `<ul>` с `trains.map`."
+  ],
+  "solution": "function Board({trains}: {trains: string[]}) {\n    if (trains.length === 0) return <p>Ночью поездов нет</p>;\n    return <ul>{trains.map(train => <li key={train}>{train}</li>)}</ul>;\n}\n\nexport default function App() {\n    return (\n        <>\n            <div className=\"night\"><Board trains={[]} /></div>\n            <div className=\"day\"><Board trains={['Маяк', 'Порт']} /></div>\n        </>\n    );\n}\n",
+  "explanation": "Пустой список это не ошибка, а ответ, и его тоже нужно показать.",
+  "difficulty": "medium"
+}

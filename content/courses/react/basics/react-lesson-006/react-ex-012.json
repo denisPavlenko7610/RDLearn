@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "react-ex-012",
+  "locale": "ru",
+  "revision": 1,
+  "language": "react",
+  "kind": "WebPage",
+  "title": "Полдюжины за раз",
+  "purpose": "Снимок состояния не меняется, пока функция не закончилась.",
+  "statement": "Кнопка `Шесть` должна добавить шесть пирожков, а добавляет один. Оставь цикл, исправь вызов внутри.",
+  "starterCode": "import {useState} from 'react';\n\nexport default function App() {\n    const [pies, setPies] = useState(0);\n    function addSix() {\n        for (let i = 0; i < 6; i++) {\n            setPies(pies + 1);\n        }\n    }\n    return (\n        <main>\n            <p>Пирожков: {pies}</p>\n            <button onClick={addSix}>Шесть</button>\n        </main>\n    );\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Шесть после одного нажатия",
+      "select": "p",
+      "text": "Пирожков: 6",
+      "steps": [
+        "click button"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Двенадцать после двух",
+      "select": "p",
+      "text": "Пирожков: 12",
+      "steps": [
+        "click button",
+        "click button"
+      ]
+    }
+  ],
+  "hints": [
+    "Чему равно `pies` на каждом шаге цикла?",
+    "Одному и тому же снимку. Передай функцию.",
+    "setPies(old => old + 1);"
+  ],
+  "solution": "import {useState} from 'react';\n\nexport default function App() {\n    const [pies, setPies] = useState(0);\n    function addSix() {\n        for (let i = 0; i < 6; i++) {\n            setPies(old => old + 1);\n        }\n    }\n    return (\n        <main>\n            <p>Пирожков: {pies}</p>\n            <button onClick={addSix}>Шесть</button>\n        </main>\n    );\n}\n",
+  "explanation": "React сложил шесть просьб в очередь и выполнил по порядку.",
+  "difficulty": "medium"
+}

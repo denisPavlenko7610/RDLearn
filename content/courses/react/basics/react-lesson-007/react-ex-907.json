@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "id": "react-ex-907",
+  "locale": "ru",
+  "revision": 1,
+  "language": "react",
+  "kind": "WebPage",
+  "title": "Книга отзывов",
+  "purpose": "Форма очищается, а запись остаётся.",
+  "request": {
+    "programId": "feedback-book",
+    "speaker": "zoya",
+    "mood": "neutral",
+    "text": "Отзывы пишут на салфетках, а салфетки уходят с посудой. Сделай книгу, которую не вымыть.",
+    "after": {
+      "mood": "happy",
+      "text": "Первый отзыв: «Верните салфетки». Записано навсегда."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Кто-то написал рецепт. Приняла как отзыв."
+    }
+  },
+  "statement": "При отправке формы добавь текст первым пунктом списка и очисти поле. Страница не должна перезагрузиться.",
+  "starterCode": "import {useState, type FormEvent} from 'react';\n\nexport default function App() {\n    const [text, setText] = useState('');\n    const [notes, setNotes] = useState<string[]>([]);\n\n    function send(event: FormEvent) {\n\n    }\n\n    return (\n        <form onSubmit={send}>\n            <input value={text} onChange={event => setText(event.target.value)} />\n            <button>Записать</button>\n            <ul>{notes.map((note, index) => <li key={notes.length - index}>{note}</li>)}</ul>\n        </form>\n    );\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Запись появилась",
+      "select": "li",
+      "count": 1,
+      "text": "Вкусно",
+      "steps": [
+        "type input = Вкусно",
+        "click button"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Поле очистилось",
+      "select": "input",
+      "attributes": {
+        "value": ""
+      },
+      "steps": [
+        "type input = Вкусно",
+        "click button"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Новая запись первая",
+      "select": "li:nth-child(1)",
+      "text": "Тепло",
+      "steps": [
+        "type input = Вкусно",
+        "click button",
+        "type input = Тепло",
+        "click button"
+      ]
+    }
+  ],
+  "hints": [
+    "Что сделать с событием отправки?",
+    "`event.preventDefault()`, потом новый массив и пустая строка.",
+    "setNotes([text, ...notes]); setText('');"
+  ],
+  "solution": "import {useState, type FormEvent} from 'react';\n\nexport default function App() {\n    const [text, setText] = useState('');\n    const [notes, setNotes] = useState<string[]>([]);\n\n    function send(event: FormEvent) {\n        event.preventDefault();\n        setNotes([text, ...notes]);\n        setText('');\n    }\n\n    return (\n        <form onSubmit={send}>\n            <input value={text} onChange={event => setText(event.target.value)} />\n            <button>Записать</button>\n            <ul>{notes.map((note, index) => <li key={notes.length - index}>{note}</li>)}</ul>\n        </form>\n    );\n}\n",
+  "explanation": "Новый массив с новой записью впереди, старый остался нетронутым.",
+  "difficulty": "medium"
+}

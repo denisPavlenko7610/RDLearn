@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "react-ex-908",
+  "locale": "ru",
+  "revision": 1,
+  "language": "react",
+  "kind": "WebPage",
+  "title": "Очередь на ремонт",
+  "purpose": "Удалить по имени надёжнее, чем по месту.",
+  "request": {
+    "programId": "repair-queue",
+    "speaker": "ren",
+    "mood": "neutral",
+    "text": "Починил — вычеркнул. Но вычёркиваю я карандашом, и список уже не читается. Дай кнопку «Готово».",
+    "after": {
+      "mood": "happy",
+      "text": "Пять дел сделано, пять строк исчезло. Красота."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Нажал «Готово» и вспомнил, что не готово. Моя вина."
+    }
+  },
+  "statement": "Кнопка у строки убирает только её. Состояние меняй через `filter`.",
+  "starterCode": "import {useState} from 'react';\n\nexport default function App() {\n    const [jobs, setJobs] = useState([\n        {id: 1, title: 'Шлюз'},\n        {id: 2, title: 'Лифт'},\n        {id: 3, title: 'Кран'},\n    ]);\n    function finish(id: number) {\n        setJobs(jobs);\n    }\n    return (\n        <ul>\n            {jobs.map(job => (\n                <li key={job.id}>\n                    <b>{job.title}</b> <button onClick={() => finish(job.id)}>Готово</button>\n                </li>\n            ))}\n        </ul>\n    );\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Сначала три дела",
+      "select": "li",
+      "count": 3
+    },
+    {
+      "id": "goal-2",
+      "title": "Убрали среднее",
+      "select": "li",
+      "count": 2,
+      "steps": [
+        "click li:nth-child(2) button"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Последнее осталось",
+      "select": "li:nth-child(2) b",
+      "text": "Кран",
+      "steps": [
+        "click li:nth-child(2) button"
+      ]
+    }
+  ],
+  "hints": [
+    "Какие строки должны остаться?",
+    "Все, у кого `id` другой.",
+    "setJobs(jobs.filter(job => job.id !== id))"
+  ],
+  "solution": "import {useState} from 'react';\n\nexport default function App() {\n    const [jobs, setJobs] = useState([\n        {id: 1, title: 'Шлюз'},\n        {id: 2, title: 'Лифт'},\n        {id: 3, title: 'Кран'},\n    ]);\n    function finish(id: number) {\n        setJobs(jobs.filter(job => job.id !== id));\n    }\n    return (\n        <ul>\n            {jobs.map(job => (\n                <li key={job.id}>\n                    <b>{job.title}</b> <button onClick={() => finish(job.id)}>Готово</button>\n                </li>\n            ))}\n        </ul>\n    );\n}\n",
+  "explanation": "Условие читается как «оставь всех, кроме этого».",
+  "difficulty": "medium"
+}

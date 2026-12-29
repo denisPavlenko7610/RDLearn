@@ -2,6 +2,7 @@ import * as React from 'react';
 import * as ReactDOM from 'react-dom';
 import {createRoot, type RootOptions} from 'react-dom/client';
 import * as jsxRuntime from 'react/jsx-runtime';
+import {addBaseStyle} from './base-style.ts';
 import {onClean} from './cleanup.ts';
 import {splitFiles} from './files.ts';
 import {runFiles, toScript} from './modules.ts';
@@ -11,6 +12,7 @@ const libraries = {react: React, 'react-dom': ReactDOM, 'react/jsx-runtime': jsx
 
 /** Draws the component that the first file exports by default. */
 export function showReact(source: string, onError: (error: unknown) => void) {
+    addBaseStyle();
     const {default: App} = runFiles(
         splitFiles(source, 'App.tsx'),
         (file) => toScript(file, ['jsx']),

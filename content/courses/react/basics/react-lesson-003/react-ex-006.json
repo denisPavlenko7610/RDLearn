@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "react-ex-006",
+  "locale": "ru",
+  "revision": 1,
+  "language": "react",
+  "kind": "WebPage",
+  "title": "Рамка для чего угодно",
+  "purpose": "`children` делает компонент полезным там, где о нём не думали.",
+  "statement": "Компонент `Frame` показывает `section` с заголовком `h3` из пропа `title` и всё, что положили внутрь. Если `title` не передали, заголовок `Без названия`.",
+  "starterCode": "import type {ReactNode} from 'react';\n\nfunction Frame() {\n    return <section></section>;\n}\n\nexport default function App() {\n    return (\n        <>\n            <Frame title=\"Карта\"><p>Три этажа</p></Frame>\n            <Frame><button>Открыть</button></Frame>\n        </>\n    );\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Рамок две",
+      "select": "section",
+      "count": 2
+    },
+    {
+      "id": "goal-2",
+      "title": "Заголовок передан",
+      "select": "section:nth-of-type(1) h3",
+      "text": "Карта"
+    },
+    {
+      "id": "goal-3",
+      "title": "Внутри первой рамки абзац",
+      "select": "section:nth-of-type(1) p",
+      "text": "Три этажа"
+    },
+    {
+      "id": "goal-4",
+      "title": "У второй заголовок по умолчанию",
+      "select": "section:nth-of-type(2) h3",
+      "text": "Без названия"
+    },
+    {
+      "id": "goal-5",
+      "title": "Внутри второй кнопка",
+      "select": "section:nth-of-type(2) button",
+      "text": "Открыть"
+    }
+  ],
+  "hints": [
+    "Как называется содержимое между тегами?",
+    "`children`, а значение по умолчанию пишут через `=`.",
+    "function Frame({title = 'Без названия', children}: {title?: string; children: ReactNode})"
+  ],
+  "solution": "import type {ReactNode} from 'react';\n\nfunction Frame({title = 'Без названия', children}: {title?: string; children: ReactNode}) {\n    return (\n        <section>\n            <h3>{title}</h3>\n            {children}\n        </section>\n    );\n}\n\nexport default function App() {\n    return (\n        <>\n            <Frame title=\"Карта\"><p>Три этажа</p></Frame>\n            <Frame><button>Открыть</button></Frame>\n        </>\n    );\n}\n",
+  "explanation": "Внутри рамки может оказаться картинка, форма или другая рамка.",
+  "difficulty": "medium"
+}

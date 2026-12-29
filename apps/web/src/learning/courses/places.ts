@@ -138,6 +138,9 @@ export const modulePlaces: Readonly<Record<string, PlaceId>> = {
     'dp-behavioral': 'theatre',
     'dp-architecture': 'museum',
     'dp-refactoring': 'construction',
+    // react
+    'react-components': 'signboard',
+    'react-state': 'switchboard',
 };
 
 /** The place that stands for a whole course, planned ones included. */

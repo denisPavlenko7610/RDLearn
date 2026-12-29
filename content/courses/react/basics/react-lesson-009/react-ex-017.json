@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "react-ex-017",
+  "locale": "ru",
+  "revision": 1,
+  "language": "react",
+  "kind": "WebPage",
+  "title": "Сообщить наверх",
+  "purpose": "Кнопка не знает, что считает, и поэтому пригодится везде.",
+  "statement": "`AddButton` получает функцию `onAdd` и вызывает её при нажатии. Число хранит `App`.",
+  "starterCode": "import {useState} from 'react';\n\nfunction AddButton() {\n    return <button>Добавить</button>;\n}\n\nexport default function App() {\n    const [total, setTotal] = useState(0);\n    return (\n        <main>\n            <p>Всего: {total}</p>\n            <AddButton onAdd={() => setTotal(total + 1)} />\n        </main>\n    );\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Два нажатия дошли до родителя",
+      "select": "p",
+      "text": "Всего: 2",
+      "steps": [
+        "click button",
+        "click button"
+      ]
+    }
+  ],
+  "hints": [
+    "Как передать функцию в обычную кнопку?",
+    "`<button onClick={onAdd}>`",
+    "function AddButton({onAdd}: {onAdd: () => void}) { return <button onClick={onAdd}>Добавить</button>; }"
+  ],
+  "solution": "import {useState} from 'react';\n\nfunction AddButton({onAdd}: {onAdd: () => void}) {\n    return <button onClick={onAdd}>Добавить</button>;\n}\n\nexport default function App() {\n    const [total, setTotal] = useState(0);\n    return (\n        <main>\n            <p>Всего: {total}</p>\n            <AddButton onAdd={() => setTotal(total + 1)} />\n        </main>\n    );\n}\n",
+  "explanation": "Компонент сообщает «нажали», а что с этим делать, решает родитель.",
+  "difficulty": "easy"
+}

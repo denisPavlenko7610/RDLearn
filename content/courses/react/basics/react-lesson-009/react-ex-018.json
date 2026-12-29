@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "react-ex-018",
+  "locale": "ru",
+  "revision": 1,
+  "language": "react",
+  "kind": "WebPage",
+  "title": "Одна выбранная платформа",
+  "purpose": "Выбор это свойство группы, а не одной кнопки.",
+  "statement": "Сейчас каждая кнопка помнит свой выбор, и выбрать можно все. Подними состояние в `App`: выбранной остаётся одна, у неё в тексте галочка `✓`.",
+  "starterCode": "import {useState} from 'react';\n\nfunction Platform({name}: {name: string}) {\n    const [selected, setSelected] = useState(false);\n    return (\n        <button className={selected ? 'chosen' : ''} onClick={() => setSelected(true)}>\n            {selected && '✓ '}{name}\n        </button>\n    );\n}\n\nexport default function App() {\n    return <main>{['А', 'Б', 'В'].map(name => <Platform key={name} name={name} />)}</main>;\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Выбрана одна",
+      "select": ".chosen",
+      "count": 1,
+      "steps": [
+        "click button:nth-of-type(2)",
+        "click button:nth-of-type(3)"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Выбрана последняя нажатая",
+      "select": ".chosen",
+      "text": "✓ В",
+      "steps": [
+        "click button:nth-of-type(2)",
+        "click button:nth-of-type(3)"
+      ]
+    }
+  ],
+  "hints": [
+    "Что хранить в родителе: три `true/false` или одно имя?",
+    "Одно имя: `useState('А')`. Кнопке передай `selected` и `onSelect`.",
+    "<Platform name={name} selected={name === current} onSelect={() => setCurrent(name)} />"
+  ],
+  "solution": "import {useState} from 'react';\n\nfunction Platform({name, selected, onSelect}: {name: string; selected: boolean; onSelect: () => void}) {\n    return (\n        <button className={selected ? 'chosen' : ''} onClick={onSelect}>\n            {selected && '✓ '}{name}\n        </button>\n    );\n}\n\nexport default function App() {\n    const [current, setCurrent] = useState('А');\n    return (\n        <main>\n            {['А', 'Б', 'В'].map(name => (\n                <Platform key={name} name={name} selected={name === current} onSelect={() => setCurrent(name)} />\n            ))}\n        </main>\n    );\n}\n",
+  "explanation": "Одно значение не может быть равно двум именам сразу.",
+  "difficulty": "medium"
+}
