@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "alg-ex-046",
+  "locale": "ru",
+  "revision": 2,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Порядок прибытия",
+  "purpose": "Устойчивая сортировка сохраняет прежний порядок равных записей.",
+  "statement": "Отсортируй записи по году слиянием. Записи одного года должны остаться в исходном порядке. Найди в условии выбора ошибку, из-за которой порядок равных теряется.",
+  "starterCode": "using System.Linq;\n\n(string name, int year)[] items = { (\"B\", 2045), (\"A\", 2031), (\"C\", 2045), (\"D\", 2031) };\nSort(0, items.Length);\nConsole.WriteLine(string.Join(\" \", items.Select(x => $\"{x.name}{x.year}\")));\n\nvoid Sort(int from, int to)\n{\n    if (to - from < 2) return;\n    int middle = from + (to - from) / 2;\n    Sort(from, middle);\n    Sort(middle, to);\n\n    var merged = new (string name, int year)[to - from];\n    int l = from, r = middle;\n    for (int i = 0; i < merged.Length; i++)\n    {\n        bool takeLeft = r == to || (l < middle && items[l].year < items[r].year);\n        merged[i] = takeLeft ? items[l++] : items[r++];\n    }\n    merged.CopyTo(items, from);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "A2031 D2031 B2045 C2045\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "(\"B\", 2045), (\"A\", 2031), (\"C\", 2045), (\"D\", 2031)",
+          "to": "(\"x\", 1), (\"y\", 1), (\"z\", 1)"
+        }
+      ],
+      "expectedStdout": "x1 y1 z1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "(\"B\", 2045), (\"A\", 2031), (\"C\", 2045), (\"D\", 2031)",
+          "to": "(\"a\", 3), (\"b\", 2), (\"c\", 1), (\"d\", 2), (\"e\", 3)"
+        }
+      ],
+      "expectedStdout": "c1 b2 d2 a3 e3\n"
+    }
+  ],
+  "hints": [
+    "Откуда берут элемент, когда годы равны?",
+    "Левую запись берут, если правая половина кончилась или если левая ещё есть и её год не больше.",
+    "bool takeLeft = r == to || (l < middle && items[l].year <= items[r].year);"
+  ],
+  "solution": "using System.Linq;\n\n(string name, int year)[] items = { (\"B\", 2045), (\"A\", 2031), (\"C\", 2045), (\"D\", 2031) };\nSort(0, items.Length);\nConsole.WriteLine(string.Join(\" \", items.Select(x => $\"{x.name}{x.year}\")));\n\nvoid Sort(int from, int to)\n{\n    if (to - from < 2) return;\n    int middle = from + (to - from) / 2;\n    Sort(from, middle);\n    Sort(middle, to);\n\n    var merged = new (string name, int year)[to - from];\n    int l = from, r = middle;\n    for (int i = 0; i < merged.Length; i++)\n    {\n        bool takeLeft = r == to || (l < middle && items[l].year <= items[r].year);\n        merged[i] = takeLeft ? items[l++] : items[r++];\n    }\n    merged.CopyTo(items, from);\n}\n",
+  "explanation": "Со знаком `<` равные записи брались бы справа, и более поздняя обгоняла бы раннюю.",
+  "difficulty": "hard"
+}

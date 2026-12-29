@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "alg-ex-043",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Выбор минимума",
+  "purpose": "Выбор минимума делает не больше n − 1 обменов.",
+  "statement": "Отсортируй массив выбором минимума. Меняй элементы местами, только если минимум ещё не на своём месте, и считай обмены. Выведи массив и число обменов.",
+  "starterCode": "int[] data = { 29, 10, 14, 37, 13 };\nint swaps = 0;\n\nfor (int i = 0; i < data.Length - 1; i++)\n{\n    int min = i;\n    if (data[i + 1] < data[min]) min = i + 1;\n    if (min != i)\n    {\n        (data[i], data[min]) = (data[min], data[i]);\n        swaps++;\n    }\n}\n\nConsole.WriteLine(string.Join(\" \", data));\nConsole.WriteLine($\"обменов {swaps}\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "10 13 14 29 37\nобменов 3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ 29, 10, 14, 37, 13 }",
+          "to": "{ 1, 2, 3 }"
+        }
+      ],
+      "expectedStdout": "1 2 3\nобменов 0\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ 29, 10, 14, 37, 13 }",
+          "to": "{ 2, 2, 1 }"
+        }
+      ],
+      "expectedStdout": "1 2 2\nобменов 1\n"
+    }
+  ],
+  "hints": [
+    "Где искать следующий по величине элемент?",
+    "Запомни индекс наименьшего среди элементов от `i` до конца, а меняй один раз, после внутреннего цикла.",
+    "if (data[j] < data[min]) min = j;"
+  ],
+  "solution": "int[] data = { 29, 10, 14, 37, 13 };\nint swaps = 0;\n\nfor (int i = 0; i < data.Length - 1; i++)\n{\n    int min = i;\n    for (int j = i + 1; j < data.Length; j++)\n        if (data[j] < data[min]) min = j;\n    if (min != i)\n    {\n        (data[i], data[min]) = (data[min], data[i]);\n        swaps++;\n    }\n}\n\nConsole.WriteLine(string.Join(\" \", data));\nConsole.WriteLine($\"обменов {swaps}\");\n",
+  "explanation": "Сравнений столько же, сколько у пузырька, а обменов намного меньше: каждый сразу ставит элемент на окончательное место.",
+  "difficulty": "easy"
+}

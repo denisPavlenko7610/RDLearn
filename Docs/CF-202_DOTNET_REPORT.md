@@ -1,6 +1,6 @@
 # CF-202 — .NET эталонные решения
 
-Проверено: 2026-12-29T15:34:59.203Z. Цель: .NET 10, отдельная консольная программа и процесс для каждого упражнения. Сравнение stdout точное, с нормализацией только CRLF/LF.
+Проверено: 2026-12-29T15:51:27.835Z. Цель: .NET 10, отдельная консольная программа и процесс для каждого упражнения. Сравнение stdout точное, с нормализацией только CRLF/LF.
 
 | ID | Результат | Ожидаемый stdout |
 |---|---|---|
@@ -361,6 +361,142 @@
 | alg-ex-020 | PASS | `3 гостей в 12\n` |
 | alg-ex-020/other-data | PASS | `2 гостей в 12\n` |
 | alg-ex-020/other-data-2 | PASS | `3 гостей в 12\n` |
+| alg-ex-021 | PASS | `3 1 4 1 5\nвместимость 8, копирований 6\n` |
+| alg-ex-021/other-data | PASS | `3 1\nвместимость 2, копирований 0\n` |
+| alg-ex-021/other-data-2 | PASS | `1 2 3 4 5 6 7 8 9\nвместимость 16, копирований 14\n` |
+| alg-ex-022 | PASS | `20 40\nудалено 3\n` |
+| alg-ex-022/other-data | PASS | `\nудалено 3\n` |
+| alg-ex-022/other-data-2 | PASS | `10 90\nудалено 0\n` |
+| alg-ex-023 | PASS | `Порт → Рынок → Депо\n` |
+| alg-ex-023/other-data | PASS | `Депо\n` |
+| alg-ex-023/other-data-2 | PASS | `D → C → B → A\n` |
+| alg-ex-024 | PASS | `цикл с узла 2\n` |
+| alg-ex-024/other-data | PASS | `цикла нет\n` |
+| alg-ex-024/other-data-2 | PASS | `цикл с узла 0\n` |
+| alg-ex-024/other-data-3 | PASS | `цикл с узла 0\n` |
+| alg-ex-025 | PASS | `ошибка в символе 11\n` |
+| alg-ex-025/other-data | PASS | `верно\n` |
+| alg-ex-025/other-data-2 | PASS | `не закрыто: 2\n` |
+| alg-ex-025/other-data-3 | PASS | `ошибка в символе 1\n` |
+| alg-ex-026 | PASS | `16\n` |
+| alg-ex-026/other-data | PASS | `18\n` |
+| alg-ex-026/other-data-2 | PASS | `42\n` |
+| alg-ex-026/other-data-3 | PASS | `-5\n` |
+| alg-ex-027 | PASS | `Вера, Марк, Кай\n` |
+| alg-ex-027/other-data | PASS | `Кай, Вера\n` |
+| alg-ex-027/other-data-2 | PASS | `A, C, B\n` |
+| alg-ex-028 | PASS | `6 9 7 \| сумма 22\n` |
+| alg-ex-028/other-data | PASS | `5 8 \| сумма 13\n` |
+| alg-ex-028/other-data-2 | PASS | `5 6 7 \| сумма 18\n` |
+| alg-ex-028/other-data-3 | PASS | `-4 4 0 \| сумма 0\n` |
+| alg-ex-029 | PASS | `забрали 2\nзабрали 0\nосталось: 1 \n` |
+| alg-ex-029/other-data | PASS | `забрали 1\nосталось: 3 2 \n` |
+| alg-ex-029/other-data-2 | PASS | `забрали 7\nзабрали 9\nосталось: 8 \n` |
+| alg-ex-030 | PASS | `5 5 5 5 4\nсравнений 10\n` |
+| alg-ex-030/other-data | PASS | `9 8 7 6 5\nсравнений 7\n` |
+| alg-ex-030/other-data-2 | PASS | `-3\nсравнений 4\n` |
+| alg-ex-031 | PASS | `лампа: 3\nнасос: 2\nклапан: 1\nбольше всего: лампа\n` |
+| alg-ex-031/other-data | PASS | `b: 2\na: 2\nбольше всего: b\n` |
+| alg-ex-031/other-data-2 | PASS | `x: 1\nбольше всего: x\n` |
+| alg-ex-032 | PASS | `0 3\n` |
+| alg-ex-032/other-data | PASS | `0 2\n` |
+| alg-ex-032/other-data-2 | PASS | `нет\n` |
+| alg-ex-032/other-data-3 | PASS | `0 1\n` |
+| alg-ex-033 | PASS | `опись: 7 3 9\nповторы: 7 3\n` |
+| alg-ex-033/other-data | PASS | `опись: 1 2 3\nповторы: нет\n` |
+| alg-ex-033/other-data-2 | PASS | `опись: 5\nповторы: 5\n` |
+| alg-ex-034 | PASS | `общие: 3 7\nпроверок 4\n` |
+| alg-ex-034/other-data | PASS | `общие: 9 7 3\nпроверок 3\n` |
+| alg-ex-034/other-data-2 | PASS | `общие: \nпроверок 2\n` |
+| alg-ex-035 | PASS | `1 0 2 1 1\nсамая полная: 2\n` |
+| alg-ex-035/other-data | PASS | `4 0 0 0 0\nсамая полная: 4\n` |
+| alg-ex-035/other-data-2 | PASS | `0 0 1 0 0\nсамая полная: 1\n` |
+| alg-ex-036 | PASS | `154 587 967 105 731 \| коллизий 0\n` |
+| alg-ex-036/other-data | PASS | `78 108 \| коллизий 0\n` |
+| alg-ex-036/other-data-2 | PASS | `77 78 79 108 109 110 \| коллизий 0\n` |
+| alg-ex-037 | PASS | `(3, 5): 3\n(1, 2): 1\n` |
+| alg-ex-037/other-data | PASS | `(0, 0): 2\n` |
+| alg-ex-037/other-data-2 | PASS | `(1, 2): 1\n(2, 1): 1\n` |
+| alg-ex-038 | PASS | `панелей 2\nA-7: 3\nB-1: 1\n` |
+| alg-ex-038/other-data | PASS | `панелей 1\nx-1-2: 3\n` |
+| alg-ex-038/other-data-2 | PASS | `панелей 3\nq: 1\nw: 1\ne: 1\n` |
+| alg-ex-039 | PASS | `11\n20\nнет\nзаписей 2\n` |
+| alg-ex-039/other-data | PASS | `1\n9\n3\nзаписей 3\n` |
+| alg-ex-039/other-data-2 | PASS | `нет\n7\nзаписей 1\n` |
+| alg-ex-040 | PASS | `корзин 8, самая длинная 2, найдено 6\n` |
+| alg-ex-040/other-data | PASS | `корзин 4, самая длинная 1, найдено 2\n` |
+| alg-ex-040/other-data-2 | PASS | `корзин 16, самая длинная 3, найдено 9\n` |
+| alg-ex-041 | PASS | `1 4 2 5\n1 2 4 5\n1 2 4 5\nобменов 4\n` |
+| alg-ex-041/other-data | PASS | `1 2 3\n1 2 3\nобменов 0\n` |
+| alg-ex-041/other-data-2 | PASS | `3 -1 3\n-1 3 3\nобменов 2\n` |
+| alg-ex-042 | PASS | `1 2 3 4 5\nпроходов 2, сравнений 7\n` |
+| alg-ex-042/other-data | PASS | `1 2 3 4 5 6\nпроходов 1, сравнений 5\n` |
+| alg-ex-042/other-data-2 | PASS | `1 2 3 4\nпроходов 3, сравнений 6\n` |
+| alg-ex-043 | PASS | `10 13 14 29 37\nобменов 3\n` |
+| alg-ex-043/other-data | PASS | `1 2 3\nобменов 0\n` |
+| alg-ex-043/other-data-2 | PASS | `1 2 2\nобменов 1\n` |
+| alg-ex-044 | PASS | `1 2 3 4 5 6\nсдвигов 1\n` |
+| alg-ex-044/other-data | PASS | `1 2 3\nсдвигов 0\n` |
+| alg-ex-044/other-data-2 | PASS | `1 2 3 4\nсдвигов 6\n` |
+| alg-ex-044/other-data-3 | PASS | `2 5 5 5\nсдвигов 3\n` |
+| alg-ex-045 | PASS | `1 2 5 5 7 9 12 15\n` |
+| alg-ex-045/other-data | PASS | `1 1 5 7 12 15\n` |
+| alg-ex-045/other-data-2 | PASS | `1 5 7 10 12 15 20\n` |
+| alg-ex-045/other-data-3 | PASS | `-7 -7 1 3 5 7 12 15\n` |
+| alg-ex-046 | PASS | `A2031 D2031 B2045 C2045\n` |
+| alg-ex-046/other-data | PASS | `x1 y1 z1\n` |
+| alg-ex-046/other-data-2 | PASS | `c1 b2 d2 a3 e3\n` |
+| alg-ex-047 | PASS | `опора 5 на месте 2, верно: True\n` |
+| alg-ex-047/other-data | PASS | `опора 3 на месте 2, верно: True\n` |
+| alg-ex-047/other-data-2 | PASS | `опора 3 на месте 0, верно: True\n` |
+| alg-ex-047/other-data-3 | PASS | `опора 4 на месте 1, верно: True\n` |
+| alg-ex-048 | PASS | `0 0 0 0 0 0 0 0 0 0 0 0 0 0 3 5\nв пределе\n` |
+| alg-ex-048/other-data | PASS | `1 1 1 1 1 1 1 1 1 1 1 1\nв пределе\n` |
+| alg-ex-048/other-data-2 | PASS | `1 1 1 2 2 2 2 2 3 3\nв пределе\n` |
+| alg-ex-049 | PASS | `9 4 5 1 3 2\nкуча: True\n` |
+| alg-ex-049/other-data | PASS | `7 5 6 4 2 1 3\nкуча: True\n` |
+| alg-ex-049/other-data-2 | PASS | `2 1\nкуча: True\n` |
+| alg-ex-050 | PASS | `готовый: вставки 63, куча 593\nобратный: вставки 2016, куча 525\nслучайный: вставки 1090, куча 570\n` |
+| alg-ex-050/other-data | PASS | `готовый: вставки 199, куча 2587\nобратный: вставки 19900, куча 2275\nслучайный: вставки 9730, куча 2473\n` |
+| alg-ex-050/other-data-2 | PASS | `готовый: вставки 2, куча 3\nобратный: вставки 3, куча 3\nслучайный: вставки 3, куча 3\n` |
+| alg-ex-201 | PASS | `9 7 5 5 3 2\n` |
+| alg-ex-201/other-data | PASS | `9 9 5 5 5 3 1\n` |
+| alg-ex-201/other-data-2 | PASS | `10 9 5 5 3\n` |
+| alg-ex-202 | PASS | `[книга]\n` |
+| alg-ex-202/other-data | PASS | `[ac]\n` |
+| alg-ex-202/other-data-2 | PASS | `[]\n` |
+| alg-ex-203 | PASS | `0 3 9 0 \| долго ждали: 1\n` |
+| alg-ex-203/other-data | PASS | `0 0 0 0 \| долго ждали: 0\n` |
+| alg-ex-203/other-data-2 | PASS | `0 5 12 16 \| долго ждали: 2\n` |
+| alg-ex-204 | PASS | `с ночи 4, худшая 33\n` |
+| alg-ex-204/other-data | PASS | `с ночи 1, худшая 30\n` |
+| alg-ex-204/other-data-2 | PASS | `с ночи 1, худшая 5\n` |
+| alg-ex-205 | PASS | `Порт — A1, A2\nРынок — B7\n` |
+| alg-ex-205/other-data | PASS | `Мост — C1\n` |
+| alg-ex-205/other-data-2 | PASS | `Б — 1, 3\nА — 2, 4\n` |
+| alg-ex-206 | PASS | `с 3, подряд 4\n` |
+| alg-ex-206/other-data | PASS | `с 1, подряд 1\n` |
+| alg-ex-206/other-data-2 | PASS | `с 1, подряд 2\n` |
+| alg-ex-207 | PASS | `Orion\nMAST\nKai\nповторов 3\n` |
+| alg-ex-207/other-data | PASS | `a\nB\nc\nповторов 0\n` |
+| alg-ex-207/other-data-2 | PASS | `Zed\nповторов 3\n` |
+| alg-ex-208 | PASS | `12: 2\n7: 3\n17: 4\n4: 0\n` |
+| alg-ex-208/other-data | PASS | `5: 0\n10: 1\n15: 2\n20: 3\n25: 4\n30: нет места\n` |
+| alg-ex-208/other-data-2 | PASS | `9: 4\n` |
+| alg-ex-209 | PASS | `2 и 3\nпервая\n` |
+| alg-ex-209/other-data | PASS | `6 и 3\nвторая\n` |
+| alg-ex-209/other-data-2 | PASS | `0 и 3\nпервая\n` |
+| alg-ex-209/other-data-3 | PASS | `3 и 3\nлюбая\n` |
+| alg-ex-210 | PASS | `2 клапан\n3 насос\n7 насос\n7 насос\n7 клапан\n19 клапан\n20 насос\n` |
+| alg-ex-210/other-data | PASS | `2 клапан\n7 клапан\n19 клапан\n30 насос\n` |
+| alg-ex-210/other-data-2 | PASS | `1 насос\n2 насос\n2 клапан\n7 клапан\n19 клапан\n` |
+| alg-ex-211 | PASS | `44\n` |
+| alg-ex-211/other-data | PASS | `5\n` |
+| alg-ex-211/other-data-2 | PASS | `12\n` |
+| alg-ex-211/other-data-3 | PASS | `58\n` |
+| alg-ex-212 | PASS | `1 Mark 9\n1 Dina 3\n1 Zoya 3\n2 Kai 5\n` |
+| alg-ex-212/other-data | PASS | `1 a 1\n1 b 1\n` |
+| alg-ex-212/other-data-2 | PASS | `2 z 7\n2 y 1\n3 x 1\n` |
 | cs-ex-001 | PASS | `READY\n` |
 | cs-ex-002 | PASS | `ONLINE\nSYSTEM OK\n` |
 | cs-ex-003 | PASS | `75\n45\n` |
@@ -1073,6 +1209,6 @@
 | jun-ex-058 | PASS | `LATE 8\nOK 8\nBAD\n` |
 | jun-ex-058/other-data | PASS | `OK 0\nBAD\nLATE 1\n` |
 
-Итог: **1068/1068**.
+Итог: **1204/1204**.
 
 Повторить: `npm run content:verify-dotnet`.

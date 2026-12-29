@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "alg-ex-044",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Почти по порядку",
+  "purpose": "Вставки двигают только то, что стоит не на месте.",
+  "statement": "Отсортируй массив вставками и посчитай сдвиги. Стартовый код всегда ведёт новый элемент до самого начала и портит порядок. Останови его там, где элементу место.",
+  "starterCode": "int[] data = { 1, 2, 4, 3, 5, 6 };\nint shifts = 0;\n\nfor (int i = 1; i < data.Length; i++)\n{\n    int value = data[i];\n    int j = i - 1;\n    while (j >= 0)\n    {\n        data[j + 1] = data[j];\n        j--;\n        shifts++;\n    }\n    data[j + 1] = value;\n}\n\nConsole.WriteLine(string.Join(\" \", data));\nConsole.WriteLine($\"сдвигов {shifts}\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1 2 3 4 5 6\nсдвигов 1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ 1, 2, 4, 3, 5, 6 }",
+          "to": "{ 1, 2, 3 }"
+        }
+      ],
+      "expectedStdout": "1 2 3\nсдвигов 0\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ 1, 2, 4, 3, 5, 6 }",
+          "to": "{ 4, 3, 2, 1 }"
+        }
+      ],
+      "expectedStdout": "1 2 3 4\nсдвигов 6\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "{ 1, 2, 4, 3, 5, 6 }",
+          "to": "{ 5, 5, 5, 2 }"
+        }
+      ],
+      "expectedStdout": "2 5 5 5\nсдвигов 3\n"
+    }
+  ],
+  "hints": [
+    "До какого соседа нужно двигаться влево?",
+    "Сдвигай, пока сосед строго больше `value`. Равный элемент останавливает движение.",
+    "while (j >= 0 && data[j] > value)"
+  ],
+  "solution": "int[] data = { 1, 2, 4, 3, 5, 6 };\nint shifts = 0;\n\nfor (int i = 1; i < data.Length; i++)\n{\n    int value = data[i];\n    int j = i - 1;\n    while (j >= 0 && data[j] > value)\n    {\n        data[j + 1] = data[j];\n        j--;\n        shifts++;\n    }\n    data[j + 1] = value;\n}\n\nConsole.WriteLine(string.Join(\" \", data));\nConsole.WriteLine($\"сдвигов {shifts}\");\n",
+  "explanation": "На почти упорядоченном массиве внутренний цикл почти не работает. Число сдвигов равно числу инверсий.",
+  "difficulty": "medium"
+}

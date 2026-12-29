@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "alg-ex-050",
+  "locale": "ru",
+  "revision": 2,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Честное сравнение",
+  "purpose": "Сортировки сравнивают на одинаковых данных и считают операции, а не время.",
+  "statement": "Сравни вставки и кучу на трёх наборах: упорядоченный, обратный и случайный с фиксированным зерном. Допиши сортировку кучей, считая сравнения через `Less`. Программа выведет число сравнений для каждого набора и предупредит, если порядок неверный.",
+  "starterCode": "using System.Linq;\n\nconst int n = 64;\nvar random = new Random(7);\nint comparisons = 0;\n\nint[] sorted = Enumerable.Range(1, n).ToArray();\nCompare(\"готовый\", sorted);\nCompare(\"обратный\", sorted.Reverse().ToArray());\nCompare(\"случайный\", sorted.Select(_ => random.Next(1000)).ToArray());\n\nvoid Compare(string name, int[] data)\n{\n    int insertion = Count(InsertionSort, data), heap = Count(HeapSort, data);\n    Console.WriteLine($\"{name}: вставки {insertion}, куча {heap}\");\n}\n\nint Count(Action<int[]> sort, int[] data)\n{\n    int[] copy = data.ToArray();\n    comparisons = 0;\n    sort(copy);\n    if (!copy.SequenceEqual(data.Order())) Console.WriteLine(\"порядок неверный\");\n    return comparisons;\n}\n\nbool Less(int a, int b)\n{\n    comparisons++;\n    return a < b;\n}\n\nvoid InsertionSort(int[] data)\n{\n    for (int i = 1; i < data.Length; i++)\n        for (int j = i; j > 0 && Less(data[j], data[j - 1]); j--)\n            (data[j], data[j - 1]) = (data[j - 1], data[j]);\n}\n\nvoid HeapSort(int[] data)\n{\n    for (int i = data.Length / 2 - 1; i >= 0; i--) SiftDown(data, i, data.Length);\n}\n\nvoid SiftDown(int[] data, int i, int size)\n{\n    while (2 * i + 1 < size)\n    {\n        int child = 2 * i + 1;\n        if (child + 1 < size && Less(data[child], data[child + 1])) child++;\n        if (!Less(data[i], data[child])) break;\n        (data[i], data[child]) = (data[child], data[i]);\n        i = child;\n    }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "готовый: вставки 63, куча 593\nобратный: вставки 2016, куча 525\nслучайный: вставки 1090, куча 570\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "const int n = 64;",
+          "to": "const int n = 200;"
+        }
+      ],
+      "expectedStdout": "готовый: вставки 199, куча 2587\nобратный: вставки 19900, куча 2275\nслучайный: вставки 9730, куча 2473\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "const int n = 64;",
+          "to": "const int n = 3;"
+        }
+      ],
+      "expectedStdout": "готовый: вставки 2, куча 3\nобратный: вставки 3, куча 3\nслучайный: вставки 3, куча 3\n"
+    }
+  ],
+  "hints": [
+    "Что происходит с корнем кучи на каждом шаге?",
+    "Построй кучу, затем меняй корень с последним элементом, уменьшай размер и просеивай корень.",
+    "for (int size = data.Length - 1; size > 0; size--) { (data[0], data[size]) = (data[size], data[0]); SiftDown(data, 0, size); }"
+  ],
+  "solution": "using System.Linq;\n\nconst int n = 64;\nvar random = new Random(7);\nint comparisons = 0;\n\nint[] sorted = Enumerable.Range(1, n).ToArray();\nCompare(\"готовый\", sorted);\nCompare(\"обратный\", sorted.Reverse().ToArray());\nCompare(\"случайный\", sorted.Select(_ => random.Next(1000)).ToArray());\n\nvoid Compare(string name, int[] data)\n{\n    int insertion = Count(InsertionSort, data), heap = Count(HeapSort, data);\n    Console.WriteLine($\"{name}: вставки {insertion}, куча {heap}\");\n}\n\nint Count(Action<int[]> sort, int[] data)\n{\n    int[] copy = data.ToArray();\n    comparisons = 0;\n    sort(copy);\n    if (!copy.SequenceEqual(data.Order())) Console.WriteLine(\"порядок неверный\");\n    return comparisons;\n}\n\nbool Less(int a, int b)\n{\n    comparisons++;\n    return a < b;\n}\n\nvoid InsertionSort(int[] data)\n{\n    for (int i = 1; i < data.Length; i++)\n        for (int j = i; j > 0 && Less(data[j], data[j - 1]); j--)\n            (data[j], data[j - 1]) = (data[j - 1], data[j]);\n}\n\nvoid HeapSort(int[] data)\n{\n    for (int i = data.Length / 2 - 1; i >= 0; i--) SiftDown(data, i, data.Length);\n    for (int size = data.Length - 1; size > 0; size--)\n    {\n        (data[0], data[size]) = (data[size], data[0]);\n        SiftDown(data, 0, size);\n    }\n}\n\nvoid SiftDown(int[] data, int i, int size)\n{\n    while (2 * i + 1 < size)\n    {\n        int child = 2 * i + 1;\n        if (child + 1 < size && Less(data[child], data[child + 1])) child++;\n        if (!Less(data[i], data[child])) break;\n        (data[i], data[child]) = (data[child], data[i]);\n        i = child;\n    }\n}\n",
+  "explanation": "На готовых данных выигрывают вставки, на остальных — куча. Одного набора для вывода не хватило бы.",
+  "difficulty": "hard"
+}

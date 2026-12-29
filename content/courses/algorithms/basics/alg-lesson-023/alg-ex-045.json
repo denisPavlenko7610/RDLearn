@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "alg-ex-045",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Две описи",
+  "purpose": "Упорядоченные списки сливают за один проход, без новой сортировки.",
+  "statement": "Слей два упорядоченных массива в один. Стартовый код останавливается, когда кончился один из них, и теряет остаток. Массивы бывают разной длины и пустыми.",
+  "starterCode": "int[] left = { 2, 5, 9 };\nint[] right = { 1, 5, 7, 12, 15 };\nint[] merged = new int[left.Length + right.Length];\nint i = 0, l = 0, r = 0;\n\nwhile (l < left.Length && r < right.Length)\n    merged[i++] = left[l] <= right[r] ? left[l++] : right[r++];\n\nConsole.WriteLine(string.Join(\" \", merged));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1 2 5 5 7 9 12 15\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ 2, 5, 9 }",
+          "to": "{ 1 }"
+        }
+      ],
+      "expectedStdout": "1 1 5 7 12 15\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ 2, 5, 9 }",
+          "to": "{ 10, 20 }"
+        }
+      ],
+      "expectedStdout": "1 5 7 10 12 15 20\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "{ 2, 5, 9 }",
+          "to": "{ -7, -7, 3 }"
+        }
+      ],
+      "expectedStdout": "-7 -7 1 3 5 7 12 15\n"
+    }
+  ],
+  "hints": [
+    "Что останется, когда один массив закончился?",
+    "После общего цикла допиши два: они перенесут остаток того массива, который ещё не кончился.",
+    "while (l < left.Length) merged[i++] = left[l++]; и так же для right."
+  ],
+  "solution": "int[] left = { 2, 5, 9 };\nint[] right = { 1, 5, 7, 12, 15 };\nint[] merged = new int[left.Length + right.Length];\nint i = 0, l = 0, r = 0;\n\nwhile (l < left.Length && r < right.Length)\n    merged[i++] = left[l] <= right[r] ? left[l++] : right[r++];\nwhile (l < left.Length) merged[i++] = left[l++];\nwhile (r < right.Length) merged[i++] = right[r++];\n\nConsole.WriteLine(string.Join(\" \", merged));\n",
+  "explanation": "Сработает только один из двух последних циклов: второй массив к этому моменту пуст. Всего `n + m` шагов.",
+  "difficulty": "medium"
+}

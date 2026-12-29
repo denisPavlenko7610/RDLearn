@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "alg-ex-042",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Без лишних проходов",
+  "purpose": "Проход без обменов доказывает, что массив упорядочен.",
+  "statement": "Сортировка всегда делает `n - 1` проходов, даже если всё уже на местах. Останови её после первого прохода без обменов. Выведи массив, число проходов и число сравнений.",
+  "starterCode": "int[] data = { 1, 2, 5, 3, 4 };\nint passes = 0, comparisons = 0;\n\nfor (int pass = 0; pass < data.Length - 1; pass++)\n{\n    passes++;\n    for (int i = 0; i + 1 < data.Length - pass; i++)\n    {\n        comparisons++;\n        if (data[i] > data[i + 1])\n        {\n            (data[i], data[i + 1]) = (data[i + 1], data[i]);\n        }\n    }\n}\n\nConsole.WriteLine(string.Join(\" \", data));\nConsole.WriteLine($\"проходов {passes}, сравнений {comparisons}\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1 2 3 4 5\nпроходов 2, сравнений 7\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ 1, 2, 5, 3, 4 }",
+          "to": "{ 1, 2, 3, 4, 5, 6 }"
+        }
+      ],
+      "expectedStdout": "1 2 3 4 5 6\nпроходов 1, сравнений 5\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ 1, 2, 5, 3, 4 }",
+          "to": "{ 2, 3, 4, 1 }"
+        }
+      ],
+      "expectedStdout": "1 2 3 4\nпроходов 3, сравнений 6\n"
+    }
+  ],
+  "hints": [
+    "Что можно сказать о массиве, если ни одна пара соседей не поменялась?",
+    "Заведи флаг внутри внешнего цикла: он относится только к текущему проходу.",
+    "bool swapped = false; ... if (!swapped) break;"
+  ],
+  "solution": "int[] data = { 1, 2, 5, 3, 4 };\nint passes = 0, comparisons = 0;\n\nfor (int pass = 0; pass < data.Length - 1; pass++)\n{\n    passes++;\n    bool swapped = false;\n    for (int i = 0; i + 1 < data.Length - pass; i++)\n    {\n        comparisons++;\n        if (data[i] > data[i + 1])\n        {\n            (data[i], data[i + 1]) = (data[i + 1], data[i]);\n            swapped = true;\n        }\n    }\n    if (!swapped) break;\n}\n\nConsole.WriteLine(string.Join(\" \", data));\nConsole.WriteLine($\"проходов {passes}, сравнений {comparisons}\");\n",
+  "explanation": "Последний проход нужен, чтобы убедиться в порядке. Поэтому для готового массива он один, а не ноль.",
+  "difficulty": "medium"
+}

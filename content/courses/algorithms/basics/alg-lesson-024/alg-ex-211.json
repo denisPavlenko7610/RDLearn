@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "id": "alg-ex-211",
+  "locale": "ru",
+  "revision": 2,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Второй по силе",
+  "purpose": "Разбиение находит нужное место, не сортируя весь массив.",
+  "request": {
+    "programId": "kth-tremor",
+    "speaker": "aravind",
+    "mood": "thinking",
+    "text": "Мне не нужны все толчки по порядку. Нужен один: k-й по силе. Ради него каждый раз сортирую целый год наблюдений.",
+    "after": {
+      "mood": "happy",
+      "text": "Нашёл за один взмах. Остальные толчки так и лежат вразброс, и меня это совсем не беспокоит."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Попросил самый слабый. Программа и до него дошла тем же путём, только с другого конца."
+    }
+  },
+  "statement": "Найди k-е по величине значение: `k = 1` — самое большое. Делай разбиение, но продолжай только в той части, где лежит нужное место. Полностью сортировать нельзя.",
+  "starterCode": "int[] data = { 31, 58, 12, 44, 27, 58 };\nint k = 3;\nint target = data.Length - k;\nint from = 0, to = data.Length - 1;\n\nwhile (from < to)\n{\n    int pivot = data[to], border = from;\n    for (int i = from; i < to; i++)\n        if (data[i] < pivot)\n        {\n            (data[i], data[border]) = (data[border], data[i]);\n            border++;\n        }\n    (data[border], data[to]) = (data[to], data[border]);\n    break;\n}\n\nConsole.WriteLine(data[target]);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "44\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ 31, 58, 12, 44, 27, 58 }",
+          "to": "{ 5 }"
+        },
+        {
+          "from": "int k = 3;",
+          "to": "int k = 1;"
+        }
+      ],
+      "expectedStdout": "5\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "int k = 3;",
+          "to": "int k = 6;"
+        }
+      ],
+      "expectedStdout": "12\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "int k = 3;",
+          "to": "int k = 1;"
+        }
+      ],
+      "expectedStdout": "58\n"
+    }
+  ],
+  "hints": [
+    "Каким индексом в порядке возрастания будет k-е по величине?",
+    "Нужный индекс — `data.Length - k`. Если опора встала правее, ищи слева, если левее — справа.",
+    "if (border == target) break; if (border < target) from = border + 1; else to = border - 1;"
+  ],
+  "solution": "int[] data = { 31, 58, 12, 44, 27, 58 };\nint k = 3;\nint target = data.Length - k;\nint from = 0, to = data.Length - 1;\n\nwhile (from < to)\n{\n    int pivot = data[to], border = from;\n    for (int i = from; i < to; i++)\n        if (data[i] < pivot)\n        {\n            (data[i], data[border]) = (data[border], data[i]);\n            border++;\n        }\n    (data[border], data[to]) = (data[to], data[border]);\n    if (border == target) break;\n    if (border < target) from = border + 1;\n    else to = border - 1;\n}\n\nConsole.WriteLine(data[target]);\n",
+  "explanation": "Каждый раз отбрасывают целую часть, поэтому в среднем хватает `O(n)`. В худшем случае остаётся `O(n²)`, как у самой сортировки.",
+  "difficulty": "hard"
+}

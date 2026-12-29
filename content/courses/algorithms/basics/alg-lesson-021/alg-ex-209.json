@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "alg-ex-209",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Перевёрнутая полка",
+  "purpose": "Число инверсий говорит, насколько ряд далёк от порядка.",
+  "request": {
+    "programId": "shelf-inversions",
+    "speaker": "iona",
+    "mood": "thinking",
+    "text": "Две полки сбились после тряски. Хочу начать с той, где меньше перестановок, а на глаз они одинаково ужасны.",
+    "after": {
+      "mood": "happy",
+      "text": "Первую полку поправила за чашку чая. Вторую оставила на завтра, и теперь знаю, что это честно."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Тряхнуло снова. Обе полки целы, перестановок ноль. Чай пью просто так."
+    }
+  },
+  "statement": "Для каждой полки посчитай инверсии: пары, где книга с большим номером стоит левее книги с меньшим. Выведи число для каждой полки и ту, с которой начать: `первая`, `вторая` или `любая`, если поровну.",
+  "starterCode": "int[] first = { 2, 1, 4, 3 };\nint[] second = { 5, 1, 2, 3 };\n\nint a = Inversions(first), b = Inversions(second);\nConsole.WriteLine($\"{a} и {b}\");\nConsole.WriteLine(a < b ? \"первая\" : a > b ? \"вторая\" : \"любая\");\n\nint Inversions(int[] shelf)\n{\n    int count = 0;\n    for (int i = 0; i + 1 < shelf.Length; i++)\n        if (shelf[i] > shelf[i + 1]) count++;\n    return count;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2 и 3\nпервая\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ 2, 1, 4, 3 }",
+          "to": "{ 4, 3, 2, 1 }"
+        }
+      ],
+      "expectedStdout": "6 и 3\nвторая\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ 2, 1, 4, 3 }",
+          "to": "{ 1, 2, 5 }"
+        }
+      ],
+      "expectedStdout": "0 и 3\nпервая\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "{ 2, 1, 4, 3 }",
+          "to": "{ 3, 1, 2, 9, 8 }"
+        }
+      ],
+      "expectedStdout": "3 и 3\nлюбая\n"
+    }
+  ],
+  "hints": [
+    "Какие пары нужно сравнить?",
+    "Для каждой книги посмотри на все книги правее неё.",
+    "for (int j = i + 1; j < shelf.Length; j++) if (shelf[i] > shelf[j]) count++;"
+  ],
+  "solution": "int[] first = { 2, 1, 4, 3 };\nint[] second = { 5, 1, 2, 3 };\n\nint a = Inversions(first), b = Inversions(second);\nConsole.WriteLine($\"{a} и {b}\");\nConsole.WriteLine(a < b ? \"первая\" : a > b ? \"вторая\" : \"любая\");\n\nint Inversions(int[] shelf)\n{\n    int count = 0;\n    for (int i = 0; i < shelf.Length; i++)\n        for (int j = i + 1; j < shelf.Length; j++)\n            if (shelf[i] > shelf[j]) count++;\n    return count;\n}\n",
+  "explanation": "Столько же обменов соседей понадобится, чтобы навести порядок. Быстрее `O(n²)` инверсии считают слиянием: это задание ждёт в модуле о рекурсии.",
+  "difficulty": "medium"
+}

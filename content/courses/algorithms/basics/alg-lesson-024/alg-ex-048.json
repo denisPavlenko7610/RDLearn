@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "alg-ex-048",
+  "locale": "ru",
+  "revision": 2,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Спящие датчики",
+  "purpose": "Разбиение на три части спасает от квадрата на повторах.",
+  "statement": "Сортировка верна, но на одинаковых значениях делает `O(n²)` сравнений. Раздели отрезок на три части: меньше опоры, равно ей и больше, и дальше сортируй только крайние. Выведи массив и уложилась ли программа в предел `n · log₂ n` шагов.",
+  "starterCode": "int[] data = { 0, 0, 0, 5, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0 };\nint steps = 0;\nSort(0, data.Length - 1);\nConsole.WriteLine(string.Join(\" \", data));\ndouble limit = data.Length * Math.Log2(data.Length);\nConsole.WriteLine(steps <= limit ? \"в пределе\" : \"слишком много шагов\");\n\nvoid Sort(int from, int to)\n{\n    if (from >= to) return;\n    int pivot = data[from + (to - from) / 2];\n    Swap(from + (to - from) / 2, to);\n    int border = from;\n    for (int i = from; i < to; i++)\n    {\n        steps++;\n        if (data[i] < pivot) Swap(i, border++);\n    }\n    Swap(border, to);\n    Sort(from, border - 1);\n    Sort(border + 1, to);\n}\n\nvoid Swap(int a, int b) => (data[a], data[b]) = (data[b], data[a]);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "0 0 0 0 0 0 0 0 0 0 0 0 0 0 3 5\nв пределе\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "0, 0, 0, 5, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0",
+          "to": "1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1"
+        }
+      ],
+      "expectedStdout": "1 1 1 1 1 1 1 1 1 1 1 1\nв пределе\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "0, 0, 0, 5, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0",
+          "to": "2, 1, 2, 3, 2, 1, 3, 2, 2, 1"
+        }
+      ],
+      "expectedStdout": "1 1 1 2 2 2 2 2 3 3\nв пределе\n"
+    }
+  ],
+  "hints": [
+    "Что можно больше не сортировать после разбиения на три части?",
+    "Держи две границы: `less` — конец меньших, `more` — начало больших. Равный опоре элемент просто пропускай.",
+    "if (data[i] < pivot) Swap(i++, less++); else if (data[i] > pivot) Swap(i, more--); else i++;"
+  ],
+  "solution": "int[] data = { 0, 0, 0, 5, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0 };\nint steps = 0;\nSort(0, data.Length - 1);\nConsole.WriteLine(string.Join(\" \", data));\ndouble limit = data.Length * Math.Log2(data.Length);\nConsole.WriteLine(steps <= limit ? \"в пределе\" : \"слишком много шагов\");\n\nvoid Sort(int from, int to)\n{\n    if (from >= to) return;\n    int pivot = data[from + (to - from) / 2];\n    int less = from, more = to, i = from;\n    while (i <= more)\n    {\n        steps++;\n        if (data[i] < pivot) Swap(i++, less++);\n        else if (data[i] > pivot) Swap(i, more--);\n        else i++;\n    }\n    Sort(from, less - 1);\n    Sort(more + 1, to);\n}\n\nvoid Swap(int a, int b) => (data[a], data[b]) = (data[b], data[a]);\n",
+  "explanation": "Равные опоре элементы сразу на месте. Массив из одинаковых чисел сортируется за один проход.",
+  "difficulty": "hard"
+}

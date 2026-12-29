@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "alg-ex-047",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Вокруг опоры",
+  "purpose": "Разбиение за один проход ставит опору на окончательное место.",
+  "statement": "Раздели массив вокруг последнего элемента: меньшие — влево, остальные — вправо, опора — между ними. Выведи место опоры, а затем, верно ли разбиение. Сортировать нельзя.",
+  "starterCode": "int[] data = { 7, 2, 9, 4, 5 };\nint pivot = data[^1];\nint border = 0;\n\nfor (int i = 0; i < data.Length - 1; i++)\n{\n    if (data[i] < pivot) border++;\n}\n(data[border], data[^1]) = (data[^1], data[border]);\n\nbool correct = data[border] == pivot;\nfor (int i = 0; i < data.Length; i++)\n    if (i < border ? data[i] >= pivot : data[i] < pivot) correct = false;\nConsole.WriteLine($\"опора {pivot} на месте {border}, верно: {correct}\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "опора 5 на месте 2, верно: True\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ 7, 2, 9, 4, 5 }",
+          "to": "{ 1, 2, 3 }"
+        }
+      ],
+      "expectedStdout": "опора 3 на месте 2, верно: True\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ 7, 2, 9, 4, 5 }",
+          "to": "{ 8, 6, 9, 3 }"
+        }
+      ],
+      "expectedStdout": "опора 3 на месте 0, верно: True\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "{ 7, 2, 9, 4, 5 }",
+          "to": "{ 4, 4, 1, 4 }"
+        }
+      ],
+      "expectedStdout": "опора 4 на месте 1, верно: True\n"
+    }
+  ],
+  "hints": [
+    "Что должно лежать левее `border` после каждого шага?",
+    "Меньший элемент меняй местами с тем, что стоит на `border`, и сдвигай границу.",
+    "if (data[i] < pivot) { (data[i], data[border]) = (data[border], data[i]); border++; }"
+  ],
+  "solution": "int[] data = { 7, 2, 9, 4, 5 };\nint pivot = data[^1];\nint border = 0;\n\nfor (int i = 0; i < data.Length - 1; i++)\n{\n    if (data[i] < pivot)\n    {\n        (data[i], data[border]) = (data[border], data[i]);\n        border++;\n    }\n}\n(data[border], data[^1]) = (data[^1], data[border]);\n\nbool correct = data[border] == pivot;\nfor (int i = 0; i < data.Length; i++)\n    if (i < border ? data[i] >= pivot : data[i] < pivot) correct = false;\nConsole.WriteLine($\"опора {pivot} на месте {border}, верно: {correct}\");\n",
+  "explanation": "Проверка не требует порядка внутри частей: разбиение его и не обещает.",
+  "difficulty": "medium"
+}

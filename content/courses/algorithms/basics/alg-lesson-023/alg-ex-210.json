@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "alg-ex-210",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Два журнала",
+  "purpose": "Слияние восстанавливает общий ход событий из упорядоченных журналов.",
+  "request": {
+    "programId": "journal-merge",
+    "speaker": "vera",
+    "mood": "worried",
+    "text": "Насос и клапан пишут каждый в свой журнал. После аварии я держу два списка рядом и пытаюсь понять, что случилось раньше.",
+    "after": {
+      "mood": "proud",
+      "text": "Теперь видно: клапан закрылся за минуту до насоса. Обвиняли всё это время не того."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Один журнал пуст. Общий список совпал со вторым, как и должно быть."
+    }
+  },
+  "statement": "Оба журнала упорядочены по минуте. Выведи общий ход событий: `минута источник`. Если минуты совпали, сначала идёт запись насоса. Сортировать нельзя.",
+  "starterCode": "int[] pump = { 3, 7, 7, 20 };\nint[] valve = { 2, 7, 19 };\nint p = 0, v = 0;\n\nwhile (p < pump.Length || v < valve.Length)\n{\n    bool takePump = p < pump.Length;\n    Console.WriteLine(takePump ? $\"{pump[p++]} насос\" : $\"{valve[v++]} клапан\");\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2 клапан\n3 насос\n7 насос\n7 насос\n7 клапан\n19 клапан\n20 насос\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ 3, 7, 7, 20 }",
+          "to": "{ 30 }"
+        }
+      ],
+      "expectedStdout": "2 клапан\n7 клапан\n19 клапан\n30 насос\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ 3, 7, 7, 20 }",
+          "to": "{ 1, 2 }"
+        }
+      ],
+      "expectedStdout": "1 насос\n2 насос\n2 клапан\n7 клапан\n19 клапан\n"
+    }
+  ],
+  "hints": [
+    "Какую запись вывести следующей?",
+    "Сравнивай первые непрочитанные записи. Когда один журнал кончился, выводи остаток другого.",
+    "bool takePump = v == valve.Length || (p < pump.Length && pump[p] <= valve[v]);"
+  ],
+  "solution": "int[] pump = { 3, 7, 7, 20 };\nint[] valve = { 2, 7, 19 };\nint p = 0, v = 0;\n\nwhile (p < pump.Length || v < valve.Length)\n{\n    bool takePump = v == valve.Length || (p < pump.Length && pump[p] <= valve[v]);\n    Console.WriteLine(takePump ? $\"{pump[p++]} насос\" : $\"{valve[v++]} клапан\");\n}\n",
+  "explanation": "Порядок внутри журналов уже есть, и слияние его использует: один проход вместо сортировки.",
+  "difficulty": "medium"
+}
