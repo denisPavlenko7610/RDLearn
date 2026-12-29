@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-037",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Общие виды деревьев",
+  "statement": "Фабрика должна отдавать один объект на один вид.",
+  "starterCode": "using System.Collections.Generic;\n\nint count = 6;\nvar factory = new Factory();\nvar trees = new List<Kind>();\nfor (int i = 0; i < count; i++)\n    trees.Add(factory.Get(i % 3 == 0 ? \"дуб\" : \"ель\"));\nConsole.WriteLine($\"{trees.Count} {factory.Count}\");\n\nrecord Kind(string Name);\n\nclass Factory\n{\n    private int created;\n    public int Count => created;\n\n    public Kind Get(string name)\n    {\n        created++;\n        return new Kind(name);\n    }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "6 2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int count = 6;",
+          "to": "int count = 8;"
+        }
+      ],
+      "expectedStdout": "8 2\n"
+    }
+  ],
+  "hints": [
+    "Где хранить созданные виды?",
+    "В словаре.",
+    "Создавай только если ключа нет."
+  ],
+  "solution": "using System.Collections.Generic;\n\nint count = 6;\nvar factory = new Factory();\nvar trees = new List<Kind>();\nfor (int i = 0; i < count; i++)\n    trees.Add(factory.Get(i % 3 == 0 ? \"дуб\" : \"ель\"));\nConsole.WriteLine($\"{trees.Count} {factory.Count}\");\n\nrecord Kind(string Name);\n\nclass Factory\n{\n    private readonly Dictionary<string, Kind> kinds = new();\n    public int Count => kinds.Count;\n\n    public Kind Get(string name)\n    {\n        if (!kinds.TryGetValue(name, out var kind))\n            kinds[name] = kind = new Kind(name);\n        return kind;\n    }\n}\n",
+  "explanation": "Видов столько, сколько названий.",
+  "difficulty": "medium",
+  "purpose": "Разделить общие данные между объектами."
+}

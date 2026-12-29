@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-034",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Кеш поверх сервиса",
+  "statement": "Кеш не должен вызывать источник повторно для того же ключа.",
+  "starterCode": "using System.Collections.Generic;\n\nint reads = 3;\nvar source = new Source();\nIService service = new CacheService(source);\nstring value = \"\";\nfor (int i = 0; i < reads; i++)\n    value = service.Get(\"dock\");\nConsole.WriteLine($\"{value}, чтений {reads}, вызовов {source.Calls}\");\n\ninterface IService\n{\n    string Get(string key);\n}\n\nclass Source : IService\n{\n    public int Calls { get; private set; }\n    public string Get(string key)\n    {\n        Calls++;\n        return $\"данные {key}\";\n    }\n}\n\nclass CacheService(IService inner) : IService\n{\n    public string Get(string key) => inner.Get(key);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "данные dock, чтений 3, вызовов 1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int reads = 3;",
+          "to": "int reads = 4;"
+        }
+      ],
+      "expectedStdout": "данные dock, чтений 4, вызовов 1\n"
+    }
+  ],
+  "hints": [
+    "Где хранить ответы?",
+    "В словаре по ключу.",
+    "if (!cache.TryGetValue(key, out var value)) cache[key] = value = inner.Get(key);"
+  ],
+  "solution": "using System.Collections.Generic;\n\nint reads = 3;\nvar source = new Source();\nIService service = new CacheService(source);\nstring value = \"\";\nfor (int i = 0; i < reads; i++)\n    value = service.Get(\"dock\");\nConsole.WriteLine($\"{value}, чтений {reads}, вызовов {source.Calls}\");\n\ninterface IService\n{\n    string Get(string key);\n}\n\nclass Source : IService\n{\n    public int Calls { get; private set; }\n    public string Get(string key)\n    {\n        Calls++;\n        return $\"данные {key}\";\n    }\n}\n\nclass CacheService(IService inner) : IService\n{\n    private readonly Dictionary<string, string> cache = new();\n\n    public string Get(string key)\n    {\n        if (!cache.TryGetValue(key, out var value))\n            cache[key] = value = inner.Get(key);\n        return value;\n    }\n}\n",
+  "explanation": "Источник вызван один раз.",
+  "difficulty": "medium",
+  "purpose": "Обернуть сервис декоратором."
+}

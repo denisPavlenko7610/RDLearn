@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-039",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Ленивый документ",
+  "statement": "Создавай настоящий документ только при первом `Read`.",
+  "starterCode": "int reads = 2;\nvar loader = new Loader();\nvar proxy = new Proxy(loader);\nConsole.WriteLine($\"загрузок до чтения {loader.Count}\");\nfor (int i = 0; i < reads; i++)\n    proxy.Read();\nConsole.WriteLine($\"чтений {reads}, загрузок {loader.Count}\");\n\nclass Loader\n{\n    public int Count { get; private set; }\n    public string Load()\n    {\n        Count++;\n        return \"текст\";\n    }\n}\n\nclass Proxy(Loader loader)\n{\n    public string Read() => loader.Load();\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "загрузок до чтения 0\nчтений 2, загрузок 1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int reads = 2;",
+          "to": "int reads = 3;"
+        }
+      ],
+      "expectedStdout": "загрузок до чтения 0\nчтений 3, загрузок 1\n"
+    }
+  ],
+  "hints": [
+    "Когда загружать?",
+    "При первом чтении.",
+    "content ??= loader.Load();"
+  ],
+  "solution": "int reads = 2;\nvar loader = new Loader();\nvar proxy = new Proxy(loader);\nConsole.WriteLine($\"загрузок до чтения {loader.Count}\");\nfor (int i = 0; i < reads; i++)\n    proxy.Read();\nConsole.WriteLine($\"чтений {reads}, загрузок {loader.Count}\");\n\nclass Loader\n{\n    public int Count { get; private set; }\n    public string Load()\n    {\n        Count++;\n        return \"текст\";\n    }\n}\n\nclass Proxy(Loader loader)\n{\n    private string? content;\n\n    public string Read() => content ??= loader.Load();\n}\n",
+  "explanation": "Одна загрузка на любое число чтений.",
+  "difficulty": "medium",
+  "purpose": "Отложить загрузку объекта заместителем."
+}

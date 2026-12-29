@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-032",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Размер вложенного заказа",
+  "statement": "Набор товаров стоит столько, сколько все вложенные позиции.",
+  "starterCode": "using System.Collections.Generic;\n\nint price = 40;\nvar box = new Bundle(new List<ICost>\n{\n    new Item(10),\n    new Bundle(new List<ICost> { new Item(price), new Bundle(new List<ICost>()) })\n});\nConsole.WriteLine(box.Total());\n\ninterface ICost\n{\n    int Total();\n}\n\nrecord Item(int Price) : ICost\n{\n    public int Total() => Price;\n}\n\nrecord Bundle(List<ICost> Parts) : ICost\n{\n    public int Total()\n    {\n        int sum = 0;\n        foreach (var part in Parts)\n            if (part is Item item)\n                sum += item.Price;\n        return sum;\n    }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "50\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int price = 40;",
+          "to": "int price = 55;"
+        }
+      ],
+      "expectedStdout": "65\n"
+    }
+  ],
+  "hints": [
+    "Что вернёт пустой набор?",
+    "0, цикл не выполнится.",
+    "sum += part.Total();"
+  ],
+  "solution": "using System.Collections.Generic;\n\nint price = 40;\nvar box = new Bundle(new List<ICost>\n{\n    new Item(10),\n    new Bundle(new List<ICost> { new Item(price), new Bundle(new List<ICost>()) })\n});\nConsole.WriteLine(box.Total());\n\ninterface ICost\n{\n    int Total();\n}\n\nrecord Item(int Price) : ICost\n{\n    public int Total() => Price;\n}\n\nrecord Bundle(List<ICost> Parts) : ICost\n{\n    public int Total()\n    {\n        int sum = 0;\n        foreach (var part in Parts)\n            sum += part.Total();\n        return sum;\n    }\n}\n",
+  "explanation": "Наборы вкладываются на любую глубину.",
+  "difficulty": "medium",
+  "purpose": "Посчитать значение по вложенному дереву."
+}

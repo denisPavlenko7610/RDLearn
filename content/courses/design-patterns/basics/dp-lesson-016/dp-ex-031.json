@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-031",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Дерево каталога",
+  "statement": "Посчитай размер папки: сумма размеров всех детей.",
+  "starterCode": "using System.Collections.Generic;\n\nint size = 5;\nvar root = new Folder(new List<INode> { new Leaf(3), new Folder(new List<INode> { new Leaf(size) }) });\nConsole.WriteLine(root.Size());\n\ninterface INode\n{\n    int Size();\n}\n\nrecord Leaf(int Bytes) : INode\n{\n    public int Size() => Bytes;\n}\n\nrecord Folder(List<INode> Children) : INode\n{\n    public int Size() => Children.Count;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "8\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int size = 5;",
+          "to": "int size = 11;"
+        }
+      ],
+      "expectedStdout": "14\n"
+    }
+  ],
+  "hints": [
+    "Что делает папка?",
+    "Складывает размеры детей.",
+    "total += child.Size();"
+  ],
+  "solution": "using System.Collections.Generic;\n\nint size = 5;\nvar root = new Folder(new List<INode> { new Leaf(3), new Folder(new List<INode> { new Leaf(size) }) });\nConsole.WriteLine(root.Size());\n\ninterface INode\n{\n    int Size();\n}\n\nrecord Leaf(int Bytes) : INode\n{\n    public int Size() => Bytes;\n}\n\nrecord Folder(List<INode> Children) : INode\n{\n    public int Size()\n    {\n        int total = 0;\n        foreach (var child in Children)\n            total += child.Size();\n        return total;\n    }\n}\n",
+  "explanation": "Код один для всех уровней.",
+  "difficulty": "medium",
+  "purpose": "Посчитать значение по вложенному дереву."
+}

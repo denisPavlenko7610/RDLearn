@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-038",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Считаем общие стили",
+  "statement": "Одинаковые буквы должны делить один объект начертания.",
+  "starterCode": "using System.Collections.Generic;\n\nstring word = \"banana\";\nvar cache = new Dictionary<int, Glyph>();\nvar letters = new List<Glyph>();\nforeach (char c in word)\n{\n    var glyph = new Glyph(c);\n    cache[letters.Count] = glyph;\n    letters.Add(glyph);\n}\nConsole.WriteLine($\"букв {letters.Count}, объектов {cache.Count}\");\n\nrecord Glyph(char Symbol);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "букв 6, объектов 3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string word = \"banana\";",
+          "to": "string word = \"level\";"
+        }
+      ],
+      "expectedStdout": "букв 5, объектов 3\n"
+    }
+  ],
+  "hints": [
+    "Что общее у одинаковых букв?",
+    "Начертание.",
+    "Ищи в словаре перед созданием."
+  ],
+  "solution": "using System.Collections.Generic;\n\nstring word = \"banana\";\nvar cache = new Dictionary<char, Glyph>();\nvar letters = new List<Glyph>();\nforeach (char c in word)\n{\n    if (!cache.TryGetValue(c, out var glyph))\n        cache[c] = glyph = new Glyph(c);\n    letters.Add(glyph);\n}\nConsole.WriteLine($\"букв {letters.Count}, объектов {cache.Count}\");\n\nrecord Glyph(char Symbol);\n",
+  "explanation": "Объектов столько, сколько разных букв.",
+  "difficulty": "medium",
+  "purpose": "Разделить общие данные между объектами."
+}

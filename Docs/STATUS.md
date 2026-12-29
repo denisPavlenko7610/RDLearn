@@ -1,5 +1,9 @@
 # Статус RDLearn
 
+## CF-3202 — Паттерны C#, структурные
+
+2026-12-29, **done**. DP-016–020 в `review`: Composite, Decorator, Facade, Flyweight, Proxy; десять заданий. Закрыты CF-3202. `content:validate` прошла; эталоны, наборы данных и примеры скомпилированы Roslyn из SDK 10.0.116 со ссылками браузерной среды. Не проверено: `preflight`, `content:verify-dotnet`, вид и запуск в браузере.
+
 ## CF-3201 — Паттерны C#, порождающие и первые структурные
 
 2026-12-29, **done**. DP-011–015 в `review`: Builder, Prototype, Singleton, Adapter, Bridge; десять заданий. Закрыты CF-3201. `content:validate` прошла; эталоны, наборы данных и примеры скомпилированы Roslyn из SDK 10.0.116 со ссылками браузерной среды. Не проверено: `preflight`, `content:verify-dotnet`, вид и запуск в браузере.

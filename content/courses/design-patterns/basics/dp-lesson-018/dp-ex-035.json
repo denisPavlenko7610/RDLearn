@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-035",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Запуск станции",
+  "statement": "Вызови подсистемы в порядке: свет, воздух, связь.",
+  "starterCode": "string name = \"Горизонт\";\nvar facade = new Facade(name);\nforeach (var line in facade.Start())\n    Console.WriteLine(line);\n\nclass Facade(string name)\n{\n    public string[] Start() => new[] { $\"{name}: воздух\", $\"{name}: свет\", $\"{name}: связь\" };\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Горизонт: свет\nГоризонт: воздух\nГоризонт: связь\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string name = \"Горизонт\";",
+          "to": "string name = \"Веста\";"
+        }
+      ],
+      "expectedStdout": "Веста: свет\nВеста: воздух\nВеста: связь\n"
+    }
+  ],
+  "hints": [
+    "Что должно быть первым?",
+    "Свет.",
+    "Порядок в массиве: свет, воздух, связь."
+  ],
+  "solution": "string name = \"Горизонт\";\nvar facade = new Facade(name);\nforeach (var line in facade.Start())\n    Console.WriteLine(line);\n\nclass Facade(string name)\n{\n    public string[] Start() => new[] { $\"{name}: свет\", $\"{name}: воздух\", $\"{name}: связь\" };\n}\n",
+  "explanation": "Порядок запуска в одном месте.",
+  "difficulty": "easy",
+  "purpose": "Упростить запуск подсистем фасадом."
+}

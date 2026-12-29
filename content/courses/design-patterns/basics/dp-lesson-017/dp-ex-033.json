@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-033",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Журнал вызовов",
+  "statement": "Напиши декоратор, который добавляет строку в журнал перед вызовом.",
+  "starterCode": "using System.Collections.Generic;\n\nstring key = \"alpha\";\nvar log = new List<string>();\nIService service = new LoggingService(new Echo(), log);\nConsole.WriteLine(service.Get(key));\nConsole.WriteLine(string.Join(\",\", log));\n\ninterface IService\n{\n    string Get(string key);\n}\n\nclass Echo : IService\n{\n    public string Get(string key) => $\"ответ на {key}\";\n}\n\nclass LoggingService(IService inner, List<string> log) : IService\n{\n    public string Get(string key) => inner.Get(key);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "ответ на alpha\nget alpha\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string key = \"alpha\";",
+          "to": "string key = \"omega\";"
+        }
+      ],
+      "expectedStdout": "ответ на omega\nget omega\n"
+    }
+  ],
+  "hints": [
+    "Что декоратор делает до вызова?",
+    "Записывает в журнал.",
+    "log.Add($\"get {key}\"); return inner.Get(key);"
+  ],
+  "solution": "using System.Collections.Generic;\n\nstring key = \"alpha\";\nvar log = new List<string>();\nIService service = new LoggingService(new Echo(), log);\nConsole.WriteLine(service.Get(key));\nConsole.WriteLine(string.Join(\",\", log));\n\ninterface IService\n{\n    string Get(string key);\n}\n\nclass Echo : IService\n{\n    public string Get(string key) => $\"ответ на {key}\";\n}\n\nclass LoggingService(IService inner, List<string> log) : IService\n{\n    public string Get(string key)\n    {\n        log.Add($\"get {key}\");\n        return inner.Get(key);\n    }\n}\n",
+  "explanation": "Контракт сервиса сохранён.",
+  "difficulty": "medium",
+  "purpose": "Обернуть сервис декоратором."
+}

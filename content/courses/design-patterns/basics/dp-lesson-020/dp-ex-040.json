@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-040",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Проверка доступа",
+  "statement": "Заместитель пускает к отчёту только роль `admin`.",
+  "starterCode": "string role = \"guest\";\nIReport report = new Guarded(new Report(), role);\nConsole.WriteLine(report.Read());\n\ninterface IReport\n{\n    string Read();\n}\n\nclass Report : IReport\n{\n    public string Read() => \"секретный отчёт\";\n}\n\nclass Guarded(IReport inner, string role) : IReport\n{\n    public string Read() => inner.Read();\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "доступ запрещён\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string role = \"guest\";",
+          "to": "string role = \"admin\";"
+        }
+      ],
+      "expectedStdout": "секретный отчёт\n"
+    }
+  ],
+  "hints": [
+    "Что проверить перед вызовом?",
+    "Роль.",
+    "role == \"admin\" ? inner.Read() : \"доступ запрещён\""
+  ],
+  "solution": "string role = \"guest\";\nIReport report = new Guarded(new Report(), role);\nConsole.WriteLine(report.Read());\n\ninterface IReport\n{\n    string Read();\n}\n\nclass Report : IReport\n{\n    public string Read() => \"секретный отчёт\";\n}\n\nclass Guarded(IReport inner, string role) : IReport\n{\n    public string Read() => role == \"admin\" ? inner.Read() : \"доступ запрещён\";\n}\n",
+  "explanation": "Настоящий отчёт не знает о ролях.",
+  "difficulty": "medium",
+  "purpose": "Отложить загрузку объекта заместителем."
+}

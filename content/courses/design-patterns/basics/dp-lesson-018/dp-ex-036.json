@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-036",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Сбой при запуске",
+  "statement": "Фасад не должен сообщать об успехе, если диск не подключился.",
+  "starterCode": "bool broken = true;\nvar facade = new Startup(new Disk(broken));\ntry\n{\n    Console.WriteLine(facade.Start());\n}\ncatch (InvalidOperationException error)\n{\n    Console.WriteLine($\"сбой: {error.Message}\");\n}\n\nclass Disk(bool broken)\n{\n    public void Mount()\n    {\n        if (broken)\n            throw new InvalidOperationException(\"диск\");\n    }\n}\n\nclass Startup(Disk disk)\n{\n    public string Start()\n    {\n        try\n        {\n            disk.Mount();\n        }\n        catch (InvalidOperationException)\n        {\n        }\n        return \"запущено\";\n    }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "сбой: диск\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "bool broken = true;",
+          "to": "bool broken = false;"
+        }
+      ],
+      "expectedStdout": "запущено\n"
+    }
+  ],
+  "hints": [
+    "Что делать с исключением внутри фасада?",
+    "Не ловить его там.",
+    "Убери try/catch, оставь вызов Mount."
+  ],
+  "solution": "bool broken = true;\nvar facade = new Startup(new Disk(broken));\ntry\n{\n    Console.WriteLine(facade.Start());\n}\ncatch (InvalidOperationException error)\n{\n    Console.WriteLine($\"сбой: {error.Message}\");\n}\n\nclass Disk(bool broken)\n{\n    public void Mount()\n    {\n        if (broken)\n            throw new InvalidOperationException(\"диск\");\n    }\n}\n\nclass Startup(Disk disk)\n{\n    public string Start()\n    {\n        disk.Mount();\n        return \"запущено\";\n    }\n}\n",
+  "explanation": "Клиент видит настоящий результат.",
+  "difficulty": "medium",
+  "purpose": "Упростить запуск подсистем фасадом."
+}
