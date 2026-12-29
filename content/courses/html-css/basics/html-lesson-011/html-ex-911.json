@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "id": "html-ex-911",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Посылка по размеру",
+  "purpose": "Внешние и внутренние отступы решают разные задачи.",
+  "request": {
+    "programId": "parcel-box",
+    "speaker": "timur",
+    "mood": "neutral",
+    "text": "Три посылки на полке. Содержимое не должно тереться о стенки, а коробки друг о друга. Я проверял на себе, больно.",
+    "after": {
+      "mood": "happy",
+      "text": "Доехали целыми! Коробки, правда, меня толкали. Но это дорога."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Ещё три. Полка уже узнаёт меня по шагам."
+    }
+  },
+  "statement": "Классу `parcel` дай внутренний отступ `12px`, рамку `3px solid brown` и расстояние между посылками `20px`: внешний отступ снизу. У последней посылки отступа снизу нет.",
+  "starterCode": "<style>\n    .parcel { margin: 12px; }\n</style>\n<div>\n    <div class=\"parcel\">Книги</div>\n    <div class=\"parcel\">Лампа</div>\n    <div class=\"parcel\">Чай</div>\n</div>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Содержимое не касается стенок",
+      "select": ".parcel",
+      "styles": {
+        "padding": "12px"
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Коричневая рамка",
+      "select": ".parcel",
+      "styles": {
+        "border": "3px solid brown"
+      }
+    },
+    {
+      "id": "goal-3",
+      "title": "Между посылками 20",
+      "select": ".parcel:not(:last-child)",
+      "styles": {
+        "margin-bottom": "20px"
+      },
+      "count": 2
+    },
+    {
+      "id": "goal-4",
+      "title": "После последней пусто",
+      "select": ".parcel:last-child",
+      "styles": {
+        "margin-bottom": "0px"
+      }
+    }
+  ],
+  "hints": [
+    "Отступ до стенки и отступ до соседа это разные свойства.",
+    "Последнюю выбирает `.parcel:last-child`.",
+    ".parcel:last-child { margin-bottom: 0; }"
+  ],
+  "solution": "<style>\n    .parcel {\n        padding: 12px;\n        border: 3px solid brown;\n        margin-bottom: 20px;\n    }\n    .parcel:last-child { margin-bottom: 0; }\n</style>\n<div>\n    <div class=\"parcel\">Книги</div>\n    <div class=\"parcel\">Лампа</div>\n    <div class=\"parcel\">Чай</div>\n</div>\n",
+  "explanation": "`:last-child` убрал хвост, который отодвинул бы всё, что ниже.",
+  "difficulty": "medium"
+}

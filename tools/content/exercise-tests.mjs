@@ -12,6 +12,8 @@ export function findExerciseProblems({ kind, terminal, tests, starterCode, solut
   const ids = tests.map((test) => test.id);
   if (new Set(ids).size !== ids.length) problems.push('has duplicate test ids');
   if (kind === 'Terminal') return [...problems, ...findTerminalProblems(terminal, tests, solution)];
+  // Only a browser can draw a page: e2e/web-pages.spec.ts checks the solution and the starter code.
+  if (kind === 'WebPage') return starterCode === solution ? [...problems, 'starts with the solution'] : problems;
 
   tests.forEach(({ id, replace, setup }, index) => {
     if (index === 0 && (replace || setup)) problems.push(`test ${id}: the first test must run the code unchanged`);

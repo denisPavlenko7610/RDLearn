@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "id": "html-ex-907",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Запись в журнал",
+  "purpose": "Правила в бланке избавляют от расшифровки чужих записей.",
+  "request": {
+    "programId": "journal-form",
+    "speaker": "vera",
+    "mood": "thinking",
+    "text": "Хочу записи, которые можно прочитать утром: время, пост от одного до девяти и подпись. И никаких «там же».",
+    "after": {
+      "mood": "happy",
+      "text": "Время стоит, пост назван, подпись есть. Почти роман."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Новая запись, всё на месте. Я начинаю привыкать к хорошему."
+    }
+  },
+  "statement": "Настрой поля: `time` принимает время (`type=\"time\"`), `post` число от 1 до 9, `sign` текст не длиннее 20 знаков. Все три обязательны.",
+  "starterCode": "<form>\n    <p><label>Время <input name=\"time\"></label></p>\n    <p><label>Пост <input name=\"post\"></label></p>\n    <p><label>Подпись <input name=\"sign\"></label></p>\n    <button>Записать</button>\n</form>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Время выбирают, а не печатают",
+      "select": "input[name=\"time\"]:required",
+      "attributes": {
+        "type": "time"
+      },
+      "count": 1
+    },
+    {
+      "id": "goal-2",
+      "title": "Пост от 1 до 9",
+      "select": "input[name=\"post\"]:required",
+      "attributes": {
+        "type": "number",
+        "min": "1",
+        "max": "9"
+      },
+      "count": 1
+    },
+    {
+      "id": "goal-3",
+      "title": "Подпись до 20 знаков",
+      "select": "input[name=\"sign\"]:required",
+      "attributes": {
+        "maxlength": "20"
+      },
+      "count": 1
+    }
+  ],
+  "hints": [
+    "Для времени есть свой `type`, как для даты.",
+    "Длину текста ограничивает `maxlength`.",
+    "<input name=\"post\" type=\"number\" min=\"1\" max=\"9\" required>"
+  ],
+  "solution": "<form>\n    <p><label>Время <input name=\"time\" type=\"time\" required></label></p>\n    <p><label>Пост <input name=\"post\" type=\"number\" min=\"1\" max=\"9\" required></label></p>\n    <p><label>Подпись <input name=\"sign\" maxlength=\"20\" required></label></p>\n    <button>Записать</button>\n</form>\n",
+  "explanation": "Каждое правило видно прямо в разметке, искать его в скриптах не придётся.",
+  "difficulty": "medium"
+}

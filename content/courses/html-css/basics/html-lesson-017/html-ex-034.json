@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "id": "html-ex-034",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Меню сбоку, когда есть место",
+  "purpose": "Одна раскладка для телефона, вторая для монитора, разметка общая.",
+  "statement": "На узком экране меню стоит над содержанием. От `700px` ширины сделай два столбца: `200px` и всё остальное.",
+  "starterCode": "<style>\n    body { margin: 0; }\n    nav, main { background: lavender; }\n    .page { display: grid; grid-template-columns: 200px 1fr; }\n</style>\n<div class=\"page\">\n    <nav>Меню</nav>\n    <main>Расписание ночных поездов</main>\n</div>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "На телефоне меню сверху",
+      "select": ".page > *",
+      "width": 360,
+      "layout": "column",
+      "count": 2
+    },
+    {
+      "id": "goal-2",
+      "title": "На 699 всё ещё сверху",
+      "select": ".page > *",
+      "width": 699,
+      "layout": "column",
+      "count": 2
+    },
+    {
+      "id": "goal-3",
+      "title": "На широком экране рядом",
+      "select": ".page > *",
+      "width": 700,
+      "layout": "row",
+      "count": 2
+    },
+    {
+      "id": "goal-4",
+      "title": "Меню шириной 200",
+      "select": ".page > nav",
+      "width": 900,
+      "styles": {
+        "width": "200px"
+      }
+    }
+  ],
+  "hints": [
+    "Что писать без `@media`, а что внутри?",
+    "Сетка общая, столбцы появляются только в `@media (min-width: 700px)`.",
+    "@media (min-width: 700px) { .page { grid-template-columns: 200px 1fr; } }"
+  ],
+  "solution": "<style>\n    body { margin: 0; }\n    nav, main { background: lavender; }\n    .page { display: grid; }\n    @media (min-width: 700px) {\n        .page { grid-template-columns: 200px 1fr; }\n    }\n</style>\n<div class=\"page\">\n    <nav>Меню</nav>\n    <main>Расписание ночных поездов</main>\n</div>\n",
+  "explanation": "Телефон даже не узнал, что у страницы бывает два столбца.",
+  "difficulty": "medium"
+}

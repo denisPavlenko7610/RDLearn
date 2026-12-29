@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "id": "html-ex-921",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Афиша открытия",
+  "purpose": "Своя страница от пустого файла до готовой афиши.",
+  "request": {
+    "programId": "opening-poster",
+    "speaker": "mira",
+    "mood": "happy",
+    "text": "Открываем верхний зал! Нужна афиша: крупно, тепло, и чтобы на телефоне тоже звала прийти.",
+    "after": {
+      "mood": "happy",
+      "text": "Пришли все. И двое, которые просто шли мимо."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Вторая афиша. Теперь у нас традиция, а традиции нельзя отменить."
+    }
+  },
+  "statement": "Собери афишу в `main` с классом `poster`: `h1` `Верхний зал`, абзац `Открытие в субботу`, ссылка `Приду` на `/join`. Всё по центру в колонку, фон `midnightblue`, текст `white`, высота не меньше `300px`. Заголовок от `32px` до `64px` через `clamp` с серединой `10vw`. Ссылка-кнопка: фон `gold`, цвет `black`, отступ `12px 24px`.",
+  "starterCode": "<style>\n\n</style>\n<main class=\"poster\"></main>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Название зала",
+      "select": "main.poster h1",
+      "text": "Верхний зал",
+      "count": 1
+    },
+    {
+      "id": "goal-2",
+      "title": "Когда открытие",
+      "select": "main.poster p",
+      "text": "Открытие в субботу",
+      "count": 1
+    },
+    {
+      "id": "goal-3",
+      "title": "Кнопка-ссылка",
+      "select": "main.poster a",
+      "text": "Приду",
+      "attributes": {
+        "href": "/join"
+      },
+      "count": 1
+    },
+    {
+      "id": "goal-4",
+      "title": "Всё по центру в колонку",
+      "select": ".poster",
+      "styles": {
+        "display": "flex",
+        "flex-direction": "column",
+        "align-items": "center",
+        "justify-content": "center"
+      }
+    },
+    {
+      "id": "goal-5",
+      "title": "Тёмный фон и светлый текст",
+      "select": ".poster",
+      "styles": {
+        "background-color": "midnightblue",
+        "color": "white",
+        "min-height": "300px"
+      }
+    },
+    {
+      "id": "goal-6",
+      "title": "Заголовок на телефоне",
+      "select": "h1",
+      "width": 360,
+      "styles": {
+        "font-size": "36px"
+      }
+    },
+    {
+      "id": "goal-7",
+      "title": "Заголовок на большом экране",
+      "select": "h1",
+      "width": 1000,
+      "styles": {
+        "font-size": "64px"
+      }
+    },
+    {
+      "id": "goal-8",
+      "title": "Золотая кнопка",
+      "select": ".poster a",
+      "styles": {
+        "background-color": "gold",
+        "color": "black",
+        "padding": "12px 24px"
+      }
+    }
+  ],
+  "hints": [
+    "Колонка по центру: `flex-direction: column`, `align-items` и `justify-content`.",
+    "Высоту «не меньше» задаёт `min-height`.",
+    "h1 { font-size: clamp(32px, 10vw, 64px); }"
+  ],
+  "solution": "<style>\n    .poster {\n        display: flex;\n        flex-direction: column;\n        align-items: center;\n        justify-content: center;\n        min-height: 300px;\n        background: midnightblue;\n        color: white;\n    }\n    .poster h1 { font-size: clamp(32px, 10vw, 64px); }\n    .poster a { padding: 12px 24px; background: gold; color: black; }\n</style>\n<main class=\"poster\">\n    <h1>Верхний зал</h1>\n    <p>Открытие в субботу</p>\n    <a href=\"/join\">Приду</a>\n</main>\n",
+  "explanation": "Ссылка внутри flex слушает отступы без `inline-block`: дети ряда перестают быть строчными.",
+  "difficulty": "hard"
+}

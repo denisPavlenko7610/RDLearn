@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "html-ex-919",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Маяк для своих",
+  "purpose": "Спокойное мигание видно издалека и не режет глаза.",
+  "request": {
+    "programId": "beacon-light",
+    "speaker": "zoya",
+    "mood": "neutral",
+    "text": "Хочу маячок на странице эфира! Медленный, тёплый. Прошлый мигал так, что кот вышел из комнаты.",
+    "after": {
+      "mood": "happy",
+      "text": "Кот вернулся. Маячок одобрен всеми, у кого есть усы."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Второй маячок. Кот смотрит на них, как на звёзды."
+    }
+  },
+  "statement": "Опиши кадры `beacon`: в начале и в конце `opacity: 1`, на `50%` `opacity: 0.4`. Запусти у `light` на `3s` без конца. Тем, кто просит меньше движения, анимацию выключи.",
+  "starterCode": "<style>\n    .light { width: 80px; height: 80px; border-radius: 50%; background: orange; }\n    @keyframes beacon { 50% { opacity: 0; } }\n    .light { animation: beacon 0.2s 3; }\n</style>\n<div class=\"light\"></div>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Маячок работает от кадров beacon",
+      "select": ".light",
+      "styles": {
+        "animation-name": "beacon"
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Один круг за три секунды",
+      "select": ".light",
+      "styles": {
+        "animation-duration": "3s"
+      }
+    },
+    {
+      "id": "goal-3",
+      "title": "Без остановки",
+      "select": ".light",
+      "styles": {
+        "animation-iteration-count": "infinite"
+      }
+    }
+  ],
+  "hints": [
+    "Средний кадр пишут в процентах.",
+    "Выключают внутри `@media (prefers-reduced-motion: reduce)`.",
+    "animation: beacon 3s ease-in-out infinite;"
+  ],
+  "solution": "<style>\n    .light { width: 80px; height: 80px; border-radius: 50%; background: orange; }\n    @keyframes beacon {\n        0%, 100% { opacity: 1; }\n        50% { opacity: 0.4; }\n    }\n    .light { animation: beacon 3s ease-in-out infinite; }\n    @media (prefers-reduced-motion: reduce) {\n        .light { animation: none; }\n    }\n</style>\n<div class=\"light\"></div>\n",
+  "explanation": "Три секунды на круг это спокойное дыхание, а не тревога.",
+  "difficulty": "medium"
+}

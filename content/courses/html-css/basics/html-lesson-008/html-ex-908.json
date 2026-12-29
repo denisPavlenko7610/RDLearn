@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "id": "html-ex-908",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Три опыта",
+  "purpose": "Таблица позволяет сравнить результаты взглядом.",
+  "request": {
+    "programId": "test-table",
+    "speaker": "mark",
+    "mood": "neutral",
+    "text": "Три ответа, две оценки у каждого. Я записал их одной фразой и сам себя не понял.",
+    "after": {
+      "mood": "happy",
+      "text": "Теперь видно без лупы: третий ответ лучший."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Повторил опыт. Таблица та же, выводы спокойнее."
+    }
+  },
+  "statement": "Сделай таблицу из данных: заголовки `Ответ`, `Точность`, `Понятность`; строки `А 7 9`, `Б 8 6`, `В 9 9`. Имя ответа это заголовок строки `th` с `scope=\"row\"`.",
+  "starterCode": "<p>А точность 7 понятность 9, Б точность 8 понятность 6, В точность 9 понятность 9</p>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Четыре строки вместе с шапкой",
+      "select": "tr",
+      "count": 4
+    },
+    {
+      "id": "goal-2",
+      "title": "Три заголовка столбцов",
+      "select": "tr:first-child th",
+      "count": 3
+    },
+    {
+      "id": "goal-3",
+      "title": "Имена ответов стоят заголовками строк",
+      "select": "tr th[scope=\"row\"]",
+      "count": 3
+    },
+    {
+      "id": "goal-4",
+      "title": "Шесть оценок",
+      "select": "td",
+      "count": 6
+    },
+    {
+      "id": "goal-5",
+      "title": "Последняя оценка ответа Б",
+      "select": "tr:nth-child(3) td:last-child",
+      "text": "6"
+    }
+  ],
+  "hints": [
+    "Сколько строк всего вместе с шапкой?",
+    "В каждой строке данных один `th` и два `td`.",
+    "<tr><th scope=\"row\">А</th><td>7</td><td>9</td></tr>"
+  ],
+  "solution": "<table>\n    <tr><th scope=\"col\">Ответ</th><th scope=\"col\">Точность</th><th scope=\"col\">Понятность</th></tr>\n    <tr><th scope=\"row\">А</th><td>7</td><td>9</td></tr>\n    <tr><th scope=\"row\">Б</th><td>8</td><td>6</td></tr>\n    <tr><th scope=\"row\">В</th><td>9</td><td>9</td></tr>\n</table>\n",
+  "explanation": "При чтении вслух программа скажет: «В, точность, девять».",
+  "difficulty": "medium"
+}

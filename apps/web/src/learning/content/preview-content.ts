@@ -4,7 +4,7 @@ import type {AchievementModule} from '../../infrastructure/progress/achievement-
 import type {TerminalSetup} from '../../practice/terminal/shell';
 import type {CompanionMood, CompanionName} from '../story/companion-talk';
 
-export type ExerciseLanguage = RunnerLanguage | 'typescript' | 'shell';
+export type ExerciseLanguage = RunnerLanguage | 'typescript' | 'shell' | 'html';
 
 export interface PreviewExerciseLink {
     id: string;
@@ -57,7 +57,7 @@ export interface PreviewModule extends AchievementModule {
 
 export interface PreviewExercise extends PreviewExerciseLink {
     schemaVersion: 1;
-    kind?: 'ConsoleOutput' | 'VisualSimulation' | 'Terminal';
+    kind?: 'ConsoleOutput' | 'VisualSimulation' | 'Terminal' | 'WebPage';
     /** Statements that create the tables of an SQL exercise. */
     database?: string;
     inputMode?: 'replay';
@@ -70,7 +70,7 @@ export interface PreviewExercise extends PreviewExerciseLink {
     request?: ProgramRequest;
     statement: string;
     starterCode: string;
-    /** For a terminal the tests are its goals; see `terminal`. */
+    /** For a terminal and a web page the tests are goals; see `terminal` and `PageGoal`. */
     tests: ({
         id: string;
         expectedStdout?: string;

@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "id": "html-ex-916",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Лампочка на корпусе",
+  "purpose": "Элемент в углу не сдвигает соседей: он живёт вне потока.",
+  "request": {
+    "programId": "status-light",
+    "speaker": "delta",
+    "mood": "neutral",
+    "text": "ЗАКРЕПИ ЛАМПОЧКУ НА МНЕ. ПРОШЛАЯ ВЕРСИЯ УЛЕТЕЛА В УГОЛ КОМНАТЫ. Я ОБИДЕЛАСЬ. НЕМНОГО.",
+    "after": {
+      "mood": "happy",
+      "text": "ЛАМПОЧКА НА МЕСТЕ. Я СНОВА ЦЕЛАЯ."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "ДОБАВЛЕНА ВТОРАЯ ЛАМПОЧКА. ПРИЧИНА: КРАСИВО."
+    }
+  },
+  "statement": "Лампочка `light` должна стоять в правом нижнем углу блока `robot`, на `8px` от краёв, быть круглой: `16px` на `16px`, `border-radius: 50%`, цвет `lime`.",
+  "starterCode": "<style>\n    .robot { width: 200px; height: 120px; background: silver; }\n    .light { position: absolute; bottom: 8px; right: 8px; }\n</style>\n<div class=\"robot\">\n    Дельта\n    <div class=\"light\"></div>\n</div>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Корпус стал точкой отсчёта",
+      "select": ".robot",
+      "styles": {
+        "position": "relative"
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Лампочка в правом нижнем углу",
+      "select": ".robot .light",
+      "styles": {
+        "position": "absolute",
+        "bottom": "8px",
+        "right": "8px"
+      }
+    },
+    {
+      "id": "goal-3",
+      "title": "Круглая и заметная",
+      "select": ".light",
+      "styles": {
+        "width": "16px",
+        "height": "16px",
+        "border-radius": "50%",
+        "background-color": "lime"
+      }
+    }
+  ],
+  "hints": [
+    "Кто должен стать точкой отсчёта?",
+    "Блок `robot` получает `relative`, лампочка `absolute` с `bottom` и `right`.",
+    ".light { position: absolute; bottom: 8px; right: 8px; }"
+  ],
+  "solution": "<style>\n    .robot { width: 200px; height: 120px; background: silver; }\n    .robot { position: relative; }\n    .light {\n        position: absolute;\n        bottom: 8px;\n        right: 8px;\n        width: 16px;\n        height: 16px;\n        border-radius: 50%;\n        background: lime;\n    }\n</style>\n<div class=\"robot\">\n    Дельта\n    <div class=\"light\"></div>\n</div>\n",
+  "explanation": "Пустой элемент без размеров не видно, поэтому лампочке задали ширину и высоту.",
+  "difficulty": "medium"
+}

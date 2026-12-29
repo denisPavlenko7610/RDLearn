@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "html-ex-917",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Табло в кармане",
+  "purpose": "Одно расписание одинаково удобно на стене и в руке.",
+  "request": {
+    "programId": "pocket-timetable",
+    "speaker": "arsen",
+    "mood": "thinking",
+    "text": "На большом табло расписание в три столбца. На телефоне люди видят только первый и опаздывают на остальные два. Поможешь?",
+    "after": {
+      "mood": "happy",
+      "text": "Теперь опаздывают только по собственному желанию."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Проверил с телефона внука. Одобрил сам внук."
+    }
+  },
+  "statement": "По умолчанию линии стоят друг под другом. От `600px` они становятся в три равных столбца. Заголовок пусть меняется от `24px` до `48px` через `clamp` с серединой `6vw`.",
+  "starterCode": "<style>\n    .lines div { background: midnightblue; color: gold; padding: 12px; }\n    h1 { font-size: 48px; }\n    .lines { display: grid; grid-template-columns: repeat(3, 300px); gap: 8px; }\n</style>\n<h1>Ночные поезда</h1>\n<div class=\"lines\">\n    <div>Красная 23:40</div>\n    <div>Синяя 00:10</div>\n    <div>Зелёная 00:25</div>\n</div>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "На телефоне линии друг под другом",
+      "select": ".lines > div",
+      "width": 360,
+      "layout": "column",
+      "count": 3
+    },
+    {
+      "id": "goal-2",
+      "title": "На табло три в ряд",
+      "select": ".lines > div",
+      "width": 900,
+      "layout": "row",
+      "count": 3
+    },
+    {
+      "id": "goal-3",
+      "title": "Заголовок на телефоне 24",
+      "select": "h1",
+      "width": 360,
+      "styles": {
+        "font-size": "24px"
+      }
+    },
+    {
+      "id": "goal-4",
+      "title": "Заголовок на табло 48",
+      "select": "h1",
+      "width": 900,
+      "styles": {
+        "font-size": "48px"
+      }
+    }
+  ],
+  "hints": [
+    "Столбцы нужны только широкому экрану.",
+    "Внутри `@media (min-width: 600px)` поставь `repeat(3, 1fr)`.",
+    "h1 { font-size: clamp(24px, 6vw, 48px); }"
+  ],
+  "solution": "<style>\n    .lines div { background: midnightblue; color: gold; padding: 12px; }\n    h1 { font-size: clamp(24px, 6vw, 48px); }\n    .lines { display: grid; gap: 8px; }\n    @media (min-width: 600px) {\n        .lines { grid-template-columns: repeat(3, 1fr); }\n    }\n</style>\n<h1>Ночные поезда</h1>\n<div class=\"lines\">\n    <div>Красная 23:40</div>\n    <div>Синяя 00:10</div>\n    <div>Зелёная 00:25</div>\n</div>\n",
+  "explanation": "На 360 пикселях `6vw` это 21.6, поэтому сработала нижняя граница.",
+  "difficulty": "medium"
+}

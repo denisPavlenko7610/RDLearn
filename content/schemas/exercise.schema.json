@@ -10,8 +10,8 @@
     "id": { "$ref": "#/$defs/id" },
     "locale": { "$ref": "#/$defs/locale" },
     "revision": { "type": "integer", "minimum": 1 },
-    "language": { "enum": ["csharp", "python", "lua", "luau", "javascript", "typescript", "sql", "shell"] },
-    "kind": { "enum": ["ConsoleOutput", "VisualSimulation", "Terminal"] },
+    "language": { "enum": ["csharp", "python", "lua", "luau", "javascript", "typescript", "sql", "shell", "html"] },
+    "kind": { "enum": ["ConsoleOutput", "VisualSimulation", "Terminal", "WebPage"] },
     "inputMode": { "enum": ["replay"] },
     "grid": { "$ref": "#/$defs/grid" },
     "terminal": { "$ref": "#/$defs/terminal" },
@@ -48,10 +48,23 @@
       "else": {
         "properties": {
           "terminal": false,
-          "language": { "not": { "const": "shell" } },
-          "tests": { "type": "array", "items": { "$ref": "#/$defs/outputTest" } }
+          "language": { "not": { "const": "shell" } }
         }
       }
+    },
+    {
+      "if": { "properties": { "kind": { "const": "WebPage" } } },
+      "then": {
+        "properties": {
+          "language": { "const": "html" },
+          "tests": { "type": "array", "items": { "$ref": "#/$defs/pageGoal" } }
+        }
+      },
+      "else": { "properties": { "language": { "not": { "const": "html" } } } }
+    },
+    {
+      "if": { "properties": { "kind": { "enum": ["ConsoleOutput", "VisualSimulation"] } } },
+      "then": { "properties": { "tests": { "type": "array", "items": { "$ref": "#/$defs/outputTest" } } } }
     },
     {
       "if": { "properties": { "language": { "const": "sql" } } },
@@ -100,6 +113,26 @@
             }
           }
         }
+      }
+    },
+    "pageGoal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "select"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "title": { "$ref": "#/$defs/nonEmpty" },
+        "select": { "$ref": "#/$defs/nonEmpty" },
+        "width": { "type": "integer", "minimum": 240, "maximum": 1920 },
+        "text": { "$ref": "#/$defs/nonEmpty" },
+        "count": { "type": "integer", "minimum": 0 },
+        "attributes": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": { "anyOf": [{ "type": "string" }, { "const": true }] }
+        },
+        "styles": { "type": "object", "minProperties": 1, "additionalProperties": { "$ref": "#/$defs/nonEmpty" } },
+        "layout": { "enum": ["row", "column", "fits"] }
       }
     },
     "terminalGoal": {

@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "html-ex-028",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Меню с переносом",
+  "purpose": "Перенос спасает раскладку на узком экране без отдельного кода.",
+  "statement": "Блюда в ряд с промежутком `10px`. Каждое начинает со `150px`, может расти и сжиматься. Лишние переходят на новую строку.",
+  "starterCode": "<style>\n    .menu div { background: moccasin; padding: 12px; box-sizing: border-box; }\n    .menu { display: flex; }\n    .menu div { flex: none; width: 200px; }\n</style>\n<div class=\"menu\">\n    <div>Какао</div>\n    <div>Чай</div>\n    <div>Суп</div>\n    <div>Пирог</div>\n</div>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "На широком экране все в ряд",
+      "select": ".menu > div",
+      "layout": "row",
+      "count": 4
+    },
+    {
+      "id": "goal-2",
+      "title": "На узком первые два в ряд",
+      "select": ".menu > div:nth-child(-n+2)",
+      "width": 360,
+      "layout": "row",
+      "count": 2
+    },
+    {
+      "id": "goal-3",
+      "title": "Третье ушло на новую строку",
+      "select": ".menu > div:nth-child(2n+1)",
+      "width": 360,
+      "layout": "column",
+      "count": 2
+    },
+    {
+      "id": "goal-4",
+      "title": "За край ничего не вылезает",
+      "select": ".menu > div",
+      "width": 360,
+      "layout": "fits"
+    }
+  ],
+  "hints": [
+    "Какое свойство разрешает новую строку?",
+    "Ряду `flex-wrap: wrap`, блюдам `flex: 1 1 150px`.",
+    ".menu { display: flex; flex-wrap: wrap; gap: 10px; }"
+  ],
+  "solution": "<style>\n    .menu div { background: moccasin; padding: 12px; box-sizing: border-box; }\n    .menu { display: flex; flex-wrap: wrap; gap: 10px; }\n    .menu div { flex: 1 1 150px; }\n</style>\n<div class=\"menu\">\n    <div>Какао</div>\n    <div>Чай</div>\n    <div>Суп</div>\n    <div>Пирог</div>\n</div>\n",
+  "explanation": "На широком экране четыре в ряд, на узком два и два.",
+  "difficulty": "medium"
+}

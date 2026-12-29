@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "html-ex-904",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Афиша ремонта",
+  "purpose": "Картинка может быть ссылкой, а её описание становится названием ссылки.",
+  "request": {
+    "programId": "repair-poster",
+    "speaker": "dina",
+    "mood": "happy",
+    "text": "Хочу картинку, на которую нажмёшь и попадёшь в расписание ремонта. Без слов «нажми сюда», обещаешь?",
+    "after": {
+      "mood": "happy",
+      "text": "Нажимают! И никто не спрашивает, куда попадёт."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Теперь хочу такую же на дверь мастерской. Она не нажимается, проверила."
+    }
+  },
+  "statement": "Сделай картинку `/examples/station.svg` ссылкой на `/repairs`. Описание должно говорить, куда попадёт человек: `Расписание ремонта`.",
+  "starterCode": "<img src=\"/examples/station.svg\" alt=\"картинка\" width=\"240\" height=\"150\">\n<p>Нажми сюда</p>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Картинка внутри ссылки на /repairs",
+      "select": "a[href=\"/repairs\"] > img",
+      "count": 1
+    },
+    {
+      "id": "goal-2",
+      "title": "Описание говорит, куда ведёт ссылка",
+      "select": "a > img",
+      "attributes": {
+        "alt": "Расписание ремонта"
+      }
+    },
+    {
+      "id": "goal-3",
+      "title": "Слов «нажми» нет",
+      "select": "p",
+      "count": 0
+    }
+  ],
+  "hints": [
+    "Внутри `a` может лежать не только текст.",
+    "Оберни `img` в ссылку, а в `alt` напиши, что откроется.",
+    "<a href=\"/repairs\"><img … alt=\"Расписание ремонта\"></a>"
+  ],
+  "solution": "<a href=\"/repairs\">\n    <img src=\"/examples/station.svg\" alt=\"Расписание ремонта\" width=\"240\" height=\"150\">\n</a>\n",
+  "explanation": "Когда картинка это единственное содержимое ссылки, `alt` описывает не рисунок, а цель.",
+  "difficulty": "medium"
+}

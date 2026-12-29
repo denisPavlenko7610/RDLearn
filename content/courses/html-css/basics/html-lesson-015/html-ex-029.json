@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "id": "html-ex-029",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Три в ряд",
+  "purpose": "Равные столбцы получаются одной строкой.",
+  "statement": "Разложи районы сеткой в три равных столбца с промежутком `16px`.",
+  "starterCode": "<style>\n    .city div { background: teal; color: white; padding: 16px; }\n\n</style>\n<div class=\"city\">\n    <div>Порт</div>\n    <div>Центр</div>\n    <div>Холмы</div>\n    <div>Парк</div>\n</div>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Сетка из трёх равных столбцов",
+      "select": ".city",
+      "styles": {
+        "display": "grid",
+        "grid-template-columns": "repeat(3, 1fr)"
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Промежуток 16",
+      "select": ".city",
+      "styles": {
+        "row-gap": "16px",
+        "column-gap": "16px"
+      }
+    },
+    {
+      "id": "goal-3",
+      "title": "Первые три в ряд",
+      "select": ".city > div:nth-child(-n+3)",
+      "layout": "row",
+      "count": 3
+    },
+    {
+      "id": "goal-4",
+      "title": "Четвёртый под первым",
+      "select": ".city > div:nth-child(3n+1)",
+      "layout": "column",
+      "count": 2
+    }
+  ],
+  "hints": [
+    "Сколько раз повторить `1fr`?",
+    "`display: grid` и `grid-template-columns: repeat(3, 1fr)` родителю.",
+    ".city { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }"
+  ],
+  "solution": "<style>\n    .city div { background: teal; color: white; padding: 16px; }\n    .city { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }\n</style>\n<div class=\"city\">\n    <div>Порт</div>\n    <div>Центр</div>\n    <div>Холмы</div>\n    <div>Парк</div>\n</div>\n",
+  "explanation": "Четвёртый район сам начал новую строку.",
+  "difficulty": "easy"
+}

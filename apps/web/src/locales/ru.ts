@@ -320,6 +320,7 @@ export const ru = {
         },
     },
     practiceCatalog: {
+        pages: 'HTML и CSS',
         title: (count: number) => `Задания с проверкой: ${count}`,
         loadError: 'Не удалось загрузить список заданий.',
         language: 'Язык',
@@ -579,6 +580,12 @@ export const ru = {
         brokenExample: 'Сломанный пример: запусти и почини',
         exampleCode: 'Код примера',
         editExample: 'Изменить',
+        page: {
+            title: 'Живая страница: меняй код и смотри',
+            frame: 'Страница примера',
+            width: (pixels: number | undefined) =>
+                pixels === undefined ? 'Ширина экрана: вся' : `Ширина экрана: ${pixels} px`,
+        },
         restoreExample: 'Вернуть как было',
         exampleLoading: (language: RunnerLanguage) =>
             `Загружаем ${runnerLanguages[language].name} в браузер. Первый запуск дольше остальных…`,
@@ -846,6 +853,20 @@ export const ru = {
                 permission: 'Не хватает прав. ls -l покажет владельца и права, whoami — кто ты.',
                 service: 'Служба не найдена или не запустилась. Причину ищи в её журнале.',
             },
+        },
+        webPage: {
+            ready: 'Страница готова',
+            page: 'Твоя страница',
+            intro: 'Страница под кодом меняется вместе с ним.',
+            check: '«Проверить» смотрит на готовую страницу: что на ней есть и как она выглядит. Каким кодом — неважно.',
+            passed: 'Страница готова. Задание завершено!',
+            failed: 'Почти. Отмечено, что уже получилось, а что осталось.',
+            done: 'Готово',
+            left: 'Осталось',
+            missing: 'Сейчас такого на странице нет.',
+            count: (found: number) => `Сейчас таких на странице: ${found}.`,
+            style: (property: string, actual: string) => `Сейчас ${property}: ${actual}`,
+            layout: 'Сейчас стоят иначе.',
         },
         runnerReady: (language: RunnerLanguage) => `${runnerLanguages[language].name} готов`,
         runnerIdle: (language: RunnerLanguage) =>

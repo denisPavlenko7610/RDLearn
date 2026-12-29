@@ -18,6 +18,7 @@ import {LessonTalk} from './activities/LessonTalk';
 import {parseBug, parseFill, parseOrder, parsePairs, parsePredict, parseTalk} from './activities/light-steps.ts';
 import {parseCompare} from './activities/compare.ts';
 import {LessonWork} from './activities/LessonWork';
+import {PageExample} from './activities/PageExample';
 import {parseWork} from './activities/work.ts';
 import {parseQuiz} from './activities/quiz.ts';
 import {SafeMarkdown} from '../content/SafeMarkdown';
@@ -200,6 +201,9 @@ const lessonComponents: Components = {
         if (classNames.includes('language-talk')) {
             const talk = parseTalk(source);
             return talk && <LessonTalk talk={talk}/>;
+        }
+        if (classNames.includes('language-html') && meta.includes('run')) {
+            return <PageExample source={source} resizable={meta.includes('resize')}/>;
         }
         if (
             Object.keys(runnerLanguages).some(language => classNames.includes('language-' + language)) &&

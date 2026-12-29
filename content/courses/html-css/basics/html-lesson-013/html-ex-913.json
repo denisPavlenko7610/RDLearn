@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "html-ex-913",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Полка с инструментом",
+  "purpose": "Ряд сам расставляет предметы, сколько бы их ни было.",
+  "request": {
+    "programId": "tool-shelf",
+    "speaker": "ren",
+    "mood": "neutral",
+    "text": "Каждый раз двигаю ярлыки на пару пикселей. Сделай полку, которая ровняет их сама. Инструменты и так меня слушаются через раз.",
+    "after": {
+      "mood": "happy",
+      "text": "Ровно. Даже отвёртка, которая вечно куда-то катится."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Повесил новый ключ. Полка подвинулась сама, я даже не просил."
+    }
+  },
+  "statement": "Классу `shelf`: ряд, место поровну вокруг предметов (`space-evenly`), по нижнему краю (`flex-end`), высота `120px`.",
+  "starterCode": "<style>\n    .shelf { background: tan; }\n    .shelf div { background: sienna; color: white; padding: 8px; }\n    .shelf div { display: inline-block; margin-left: 17px; }\n</style>\n<div class=\"shelf\">\n    <div>Ключ</div>\n    <div style=\"height: 60px\">Молот</div>\n    <div>Пила</div>\n</div>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Инструменты в ряд",
+      "select": ".shelf > div",
+      "layout": "row",
+      "count": 3
+    },
+    {
+      "id": "goal-2",
+      "title": "Место поровну",
+      "select": ".shelf",
+      "styles": {
+        "justify-content": "space-evenly"
+      }
+    },
+    {
+      "id": "goal-3",
+      "title": "Стоят на нижнем краю полки высотой 120",
+      "select": ".shelf",
+      "styles": {
+        "align-items": "flex-end",
+        "height": "120px"
+      }
+    }
+  ],
+  "hints": [
+    "Какое свойство отвечает за нижний край в ряду?",
+    "`align-items` работает поперёк, для этого нужна высота.",
+    ".shelf { display: flex; justify-content: space-evenly; align-items: flex-end; height: 120px; }"
+  ],
+  "solution": "<style>\n    .shelf { background: tan; }\n    .shelf div { background: sienna; color: white; padding: 8px; }\n    .shelf {\n        display: flex;\n        justify-content: space-evenly;\n        align-items: flex-end;\n        height: 120px;\n    }\n</style>\n<div class=\"shelf\">\n    <div>Ключ</div>\n    <div style=\"height: 60px\">Молот</div>\n    <div>Пила</div>\n</div>\n",
+  "explanation": "Все предметы стоят на полке, а не висят в воздухе.",
+  "difficulty": "medium"
+}

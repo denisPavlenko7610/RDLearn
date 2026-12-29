@@ -1,4 +1,4 @@
-import {runnerLanguages, type RunnerLanguage} from '../../../../../packages/runner-protocol/languages.ts';
+import {runnerLanguages, type LanguageInfo, type RunnerLanguage} from '../../../../../packages/runner-protocol/languages.ts';
 import {lazy, Suspense, useRef, type ReactNode} from 'react';
 import type {CodeEditorHandle} from '../editor/CodeEditor';
 import {Button} from '../../components/ui';
@@ -13,6 +13,13 @@ import {confirmSourceReset} from '../editor/source-reset';
 import {MoreMenu} from './MoreMenu';
 import {SnippetBar} from './SnippetBar';
 
+type EditorLanguage = RunnerLanguage | 'html';
+
+const editorLanguages: Readonly<Record<EditorLanguage, Omit<LanguageInfo, 'runtime'>>> = {
+    ...runnerLanguages,
+    html: {name: 'HTML', icon: '<>', fileName: 'index.html', version: 'HTML · CSS'},
+};
+
 const CodeEditor = lazy(() => import('../editor/CodeEditor'));
 
 export interface EditorPanelProps {
@@ -21,7 +28,7 @@ export interface EditorPanelProps {
     theme: 'dark' | 'light';
     saveStatus: SaveStatus;
     /** Picks the highlighting and the file name. */
-    language?: RunnerLanguage;
+    language?: EditorLanguage;
     snippets: readonly CodeSnippet[];
     draftLoaded: boolean;
     busy: boolean;
@@ -38,6 +45,8 @@ export interface EditorPanelProps {
     onStop: () => void;
     onReset: () => void;
     initialCode: string;
+    /** What the code draws, shown right under it. */
+    preview?: ReactNode;
     /** Rare actions shown in the menu under the reset. */
     menu?: ReactNode;
 }
@@ -62,12 +71,13 @@ export function EditorPanel({
                                 onStop,
                                 onReset,
                                 initialCode,
+                                preview,
                                 menu,
                             }: EditorPanelProps) {
     const editorFontSize = readEditorFontSize();
     const editorRef = useRef<CodeEditorHandle>(null);
 
-    const editor = runnerLanguages[language];
+    const editor: Omit<LanguageInfo, 'runtime'> = editorLanguages[language];
 
     const handleReset = () => {
         if (confirmSourceReset(source, initialCode, message => window.confirm(message))) {
@@ -113,7 +123,8 @@ export function EditorPanel({
                 </div>
             </Suspense>
             {/* Exercises bring their own data, so only the playground takes input. */}
-            {!onCheck && editor.readsInputWith && (
+            {preview}
+            {!onCheck && language !== 'html' && editor.readsInputWith && (
                 <details className="stdin-panel" open>
                     <summary>{messages.practice.standardInput}</summary>
                     <div className="stdin-panel-header">

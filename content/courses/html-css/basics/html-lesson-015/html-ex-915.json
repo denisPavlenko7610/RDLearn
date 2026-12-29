@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "id": "html-ex-915",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "План квартала",
+  "purpose": "План страницы читается прямо в стилях, как карта.",
+  "request": {
+    "programId": "city-plan",
+    "speaker": "aravind",
+    "mood": "neutral",
+    "text": "У моего пульта есть шапка, карта и список жителей. Пока всё стоит столбиком, как в лифте. Разложи по плану.",
+    "after": {
+      "mood": "happy",
+      "text": "Карта большая, жители сбоку. Теперь я чувствую себя мэром."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Житель пожаловался, что его список узкий. Мэр рассмотрел и отказал."
+    }
+  },
+  "statement": "Собери сетку: столбцы `1fr 200px`, первая строка целиком `head`, вторая `map` и `people`. Назначь области элементам `header`, `main` и `aside`.",
+  "starterCode": "<style>\n    .desk > * { background: lavender; padding: 12px; }\n    .desk { display: grid; grid-template-columns: 1fr 200px; }\n</style>\n<div class=\"desk\">\n    <header>Квартал 7</header>\n    <main>Карта</main>\n    <aside>Жители</aside>\n</div>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Два столбца, правый 200",
+      "select": ".desk",
+      "styles": {
+        "display": "grid",
+        "grid-template-columns": "1fr 200px"
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Карта и жители рядом",
+      "select": ".desk > main, .desk > aside",
+      "layout": "row",
+      "count": 2
+    },
+    {
+      "id": "goal-3",
+      "title": "Шапка над картой",
+      "select": ".desk > header, .desk > main",
+      "layout": "column",
+      "count": 2
+    },
+    {
+      "id": "goal-4",
+      "title": "Шапка на всю ширину",
+      "select": ".desk > header",
+      "styles": {
+        "grid-column-start": "head"
+      }
+    }
+  ],
+  "hints": [
+    "Сколько слов в каждой строке плана?",
+    "По числу столбцов: `\"head head\"` и `\"map people\"`.",
+    "grid-template-areas: \"head head\" \"map people\";"
+  ],
+  "solution": "<style>\n    .desk > * { background: lavender; padding: 12px; }\n    .desk {\n        display: grid;\n        grid-template-columns: 1fr 200px;\n        grid-template-areas:\n            \"head head\"\n            \"map people\";\n    }\n    header { grid-area: head; }\n    main { grid-area: map; }\n    aside { grid-area: people; }\n</style>\n<div class=\"desk\">\n    <header>Квартал 7</header>\n    <main>Карта</main>\n    <aside>Жители</aside>\n</div>\n",
+  "explanation": "Захочешь жителей слева — поменяешь местами два слова.",
+  "difficulty": "medium"
+}

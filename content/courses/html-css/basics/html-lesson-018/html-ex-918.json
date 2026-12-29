@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "id": "html-ex-918",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Звонок на стойке",
+  "purpose": "Отклик на нажатие избавляет от повторных нажатий.",
+  "request": {
+    "programId": "counter-bell",
+    "speaker": "sam",
+    "mood": "neutral",
+    "text": "Звонят по пять раз. Звонок-то нажался, просто никак этого не показал. Пусть хоть подвинется.",
+    "after": {
+      "mood": "happy",
+      "text": "Один звонок, один заказ. Какая тишина."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Теперь звонят просто посмотреть, как он двигается."
+    }
+  },
+  "statement": "Кнопке: переход `transform` за `0.1s`, обводка при фокусе с клавиатуры `3px solid gold` и класс `pressed`, который сдвигает её вниз на `4px` через `translateY`.",
+  "starterCode": "<style>\n    button { padding: 14px 28px; background: gold; }\n    .pressed { margin-top: 4px; }\n</style>\n<button>Звонок</button>\n<button class=\"pressed\">Звонок</button>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Движение плавное",
+      "select": "button",
+      "styles": {
+        "transition-property": "transform",
+        "transition-duration": "0.1s"
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Нажатая ушла вниз на 4",
+      "select": "button.pressed",
+      "styles": {
+        "transform": "translateY(4px)"
+      },
+      "count": 1
+    },
+    {
+      "id": "goal-3",
+      "title": "Обычная стоит на месте",
+      "select": "button:not(.pressed)",
+      "styles": {
+        "transform": "none"
+      },
+      "count": 1
+    }
+  ],
+  "hints": [
+    "Сдвиг задаёт `transform: translateY(4px)`.",
+    "Обводку вешают на `:focus-visible`.",
+    ".pressed { transform: translateY(4px); }"
+  ],
+  "solution": "<style>\n    button { padding: 14px 28px; background: gold; }\n    button { transition: transform 0.1s; }\n    button:focus-visible { outline: 3px solid gold; }\n    .pressed { transform: translateY(4px); }\n</style>\n<button>Звонок</button>\n<button class=\"pressed\">Звонок</button>\n",
+  "explanation": "Класс здесь изображает нажатие, чтобы его можно было рассмотреть. В жизни то же самое пишут для `:active`.",
+  "difficulty": "medium"
+}

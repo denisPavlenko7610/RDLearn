@@ -635,3 +635,37 @@
 | Лада | cold-districts | js-ex-921 |
 | Кай | generator-reserve | js-ex-922 |
 | Рен | repair-order | js-ex-923 |
+| Мира | posts-roster | js-ex-924 |
+| Рен | blueprint-copy | js-ex-925 |
+| Иона | archive-snapshot | js-ex-926 |
+| Зоя | silent-posts | js-ex-927 |
+| Аравинд | city-dweller | js-ex-928 |
+| Кай | panel-lock | js-ex-929 |
+| Дельта | double-battery | js-ex-930 |
+| Сэм | order-bell | js-ex-931 |
+
+### HTML и CSS
+
+| Герой | Идентификатор программы | Задание |
+|---|---|---|
+| Арсен | platform-page | html-ex-901 |
+| Тимур | backpack-list | html-ex-902 |
+| Иона | library-links | html-ex-903 |
+| Дина | repair-poster | html-ex-904 |
+| Мира | post-page | html-ex-905 |
+| Зоя | radio-request | html-ex-906 |
+| Вера | journal-form | html-ex-907 |
+| Марк | test-table | html-ex-908 |
+| Дина | display-colors | html-ex-909 |
+| Кай | style-order | html-ex-910 |
+| Тимур | parcel-box | html-ex-911 |
+| Иона | letter-type | html-ex-912 |
+| Рен | tool-shelf | html-ex-913 |
+| Сэм | menu-cards | html-ex-914 |
+| Аравинд | city-plan | html-ex-915 |
+| Дельта | status-light | html-ex-916 |
+| Арсен | pocket-timetable | html-ex-917 |
+| Сэм | counter-bell | html-ex-918 |
+| Зоя | beacon-light | html-ex-919 |
+| Вера | night-theme | html-ex-920 |
+| Мира | opening-poster | html-ex-921 |

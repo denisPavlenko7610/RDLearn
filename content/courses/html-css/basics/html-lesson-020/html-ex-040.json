@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "html-ex-040",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Ночная карточка",
+  "purpose": "Тема меняет значения, а правила остаются одни.",
+  "statement": "У страницы заданы `--back: white` и `--text: black`. Сделай так, чтобы внутри блока `night` они стали `#10172a` и `#e6ebff`. Правило `.card` должно брать оба цвета из переменных.",
+  "starterCode": "<style>\n    :root { --back: white; --text: black; }\n    .card { padding: 12px; background: white; color: black; }\n</style>\n<div class=\"card\">День</div>\n<div class=\"night\">\n    <div class=\"card\">Ночь</div>\n</div>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Обычная карточка светлая",
+      "select": "body > .card",
+      "styles": {
+        "background-color": "white",
+        "color": "black"
+      },
+      "count": 1
+    },
+    {
+      "id": "goal-2",
+      "title": "Ночная карточка тёмная",
+      "select": ".night .card",
+      "styles": {
+        "background-color": "#10172a"
+      },
+      "count": 1
+    },
+    {
+      "id": "goal-3",
+      "title": "Текст ночной карточки светлый",
+      "select": ".night .card",
+      "styles": {
+        "color": "#e6ebff"
+      }
+    }
+  ],
+  "hints": [
+    "Сколько правил нужно для карточки?",
+    "Одно с `var()`. Класс `.night` только меняет переменные.",
+    ".night { --back: #10172a; --text: #e6ebff; }"
+  ],
+  "solution": "<style>\n    :root { --back: white; --text: black; }\n    .night { --back: #10172a; --text: #e6ebff; }\n    .card { padding: 12px; background: var(--back); color: var(--text); }\n</style>\n<div class=\"card\">День</div>\n<div class=\"night\">\n    <div class=\"card\">Ночь</div>\n</div>\n",
+  "explanation": "Любой блок внутри `night` станет ночным, если пользуется теми же переменными.",
+  "difficulty": "medium"
+}

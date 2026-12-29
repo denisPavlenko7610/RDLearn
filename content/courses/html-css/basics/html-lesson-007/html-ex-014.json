@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "html-ex-014",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Вход на пост",
+  "purpose": "Правильные типы полей включают нужную клавиатуру и защиту.",
+  "statement": "Первое поле для почты, второе для пароля не короче 8 знаков, оба обязательны. Кнопка `Показать подсказку` не должна отправлять форму.",
+  "starterCode": "<form>\n    <label>Почта <input name=\"mail\"></label>\n    <label>Пароль <input name=\"password\"></label>\n    <button>Показать подсказку</button>\n    <button>Войти</button>\n</form>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Поле почты обязательно",
+      "select": "input[name=\"mail\"]:required",
+      "attributes": {
+        "type": "email"
+      },
+      "count": 1
+    },
+    {
+      "id": "goal-2",
+      "title": "Поле пароля обязательно",
+      "select": "input[name=\"password\"]:required",
+      "attributes": {
+        "type": "password"
+      },
+      "count": 1
+    },
+    {
+      "id": "goal-3",
+      "title": "Пароль не короче восьми",
+      "select": "input[name=\"password\"]",
+      "attributes": {
+        "minlength": "8"
+      }
+    },
+    {
+      "id": "goal-4",
+      "title": "Подсказка не отправляет форму",
+      "select": "button",
+      "text": "Показать подсказку",
+      "attributes": {
+        "type": "button"
+      },
+      "count": 1
+    }
+  ],
+  "hints": [
+    "Какой `type` прячет введённое точками?",
+    "`email` и `password`, длину задаёт `minlength`, кнопке нужен `type`.",
+    "<button type=\"button\">Показать подсказку</button>"
+  ],
+  "solution": "<form>\n    <label>Почта <input name=\"mail\" type=\"email\" required></label>\n    <label>Пароль <input name=\"password\" type=\"password\" minlength=\"8\" required></label>\n    <button type=\"button\">Показать подсказку</button>\n    <button>Войти</button>\n</form>\n",
+  "explanation": "Без `type=\"button\"` подсказка каждый раз пыталась бы войти.",
+  "difficulty": "medium"
+}

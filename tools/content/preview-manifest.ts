@@ -54,8 +54,8 @@ function readLesson(
         );
         if (
             exercise.id !== id ||
-            (!isRunnerLanguage(exercise.language) && exercise.language !== "shell") ||
-            !["ConsoleOutput", "VisualSimulation", "Terminal"].includes(exercise.kind) ||
+            (!isRunnerLanguage(exercise.language) && !["shell", "html"].includes(exercise.language)) ||
+            !["ConsoleOutput", "VisualSimulation", "Terminal", "WebPage"].includes(exercise.kind) ||
             !exercise.tests.length
         ) {
             throw new Error("Unsupported lesson exercise: " + id);

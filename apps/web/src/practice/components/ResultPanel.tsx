@@ -51,10 +51,12 @@ function getDifferenceHint(hint: OutputDifferenceHint) {
     }
 }
 
+type GoalTexts = Record<'intro' | 'check' | 'passed' | 'failed' | 'done' | 'left', string>;
+
 export interface ResultPanelProps {
     language?: RunnerLanguage;
-    /** The result lists the goals of a pretend terminal instead of program output. */
-    terminal?: boolean;
+    /** The result lists the goals of a pretend terminal or a web page instead of program output. */
+    goals?: GoalTexts;
     result: RunnerResult | null;
     simulationGrid?: readonly string[];
     busy: boolean;
@@ -90,7 +92,7 @@ export interface ResultPanelProps {
 
 export function ResultPanel({
     language = 'csharp',
-    terminal = false,
+    goals,
     result,
     simulationGrid,
     busy,
@@ -179,9 +181,9 @@ export function ResultPanel({
             )}
             {!result && !busy && !startupFailed && (
                 <div className="output-intro">
-                    <p>{terminal ? messages.practice.terminal.intro : messages.practice.beforeFirstRun.intro}</p>
-                    {terminal ? (
-                        <p>{messages.practice.terminal.check}</p>
+                    <p>{goals ? goals.intro : messages.practice.beforeFirstRun.intro}</p>
+                    {goals ? (
+                        <p>{goals.check}</p>
                     ) : (
                         <ul>
                             {canCheck && <li>{messages.practice.beforeFirstRun.check}</li>}
@@ -205,7 +207,7 @@ export function ResultPanel({
                     {result.status === 'passed' && (
                         <div className="task-passed">
                             <strong>
-                                {terminal ? messages.practice.terminal.passed : messages.practice.taskPassed}
+                                {goals ? goals.passed : messages.practice.taskPassed}
                             </strong>
                             {awarded && awarded.exercise + awarded.lesson + awarded.module > 0 && (
                                 <span>
@@ -248,23 +250,26 @@ export function ResultPanel({
                     )}
                     {result.status === 'failed-tests' && (
                         <p>
-                            {terminal
-                                ? messages.practice.terminal.failed
+                            {goals
+                                ? goals.failed
                                 : failedInput === undefined
                                   ? messages.practice.taskFailed
                                   : messages.practice.otherInputFailed}
                         </p>
                     )}
-                    {terminal && (
+                    {goals && (
                         <ul className="terminal-goals">
                             {result.tests.map(test => (
                                 <li key={test.name} data-passed={test.passed}>
                                     <strong>
                                         {test.passed
-                                            ? messages.practice.terminal.done
-                                            : messages.practice.terminal.left}
+                                            ? goals.done
+                                            : goals.left}
                                     </strong>{' '}
                                     {test.expected}
+                                    {!test.passed && test.actual !== null && (
+                                        <span className="page-goal-now">{test.actual}</span>
+                                    )}
                                 </li>
                             ))}
                         </ul>
@@ -301,7 +306,7 @@ export function ResultPanel({
                             </div>
                         );
                     })}
-                    {!terminal &&
+                    {!goals &&
                         result.tests
                             .filter(test => !test.passed)
                             .map(test => {
@@ -361,7 +366,7 @@ export function ResultPanel({
                                     </div>
                                 );
                             })}
-                    {!terminal && testCount > 1 && result.tests.some(test => !test.passed && !test.input) && (
+                    {!goals && testCount > 1 && result.tests.some(test => !test.passed && !test.input) && (
                         <p>{messages.practice.additionalNotRun}</p>
                     )}
                     <ProgramError result={result} />

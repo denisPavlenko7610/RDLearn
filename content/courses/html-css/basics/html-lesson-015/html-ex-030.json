@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "html-ex-030",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Галерея под любой экран",
+  "purpose": "Сетка сама выбирает число столбцов, и отдельный код для телефона не нужен.",
+  "statement": "Сделай столбцы не уже `180px`, сколько поместится, промежуток `10px`. Карточка `wide` занимает два столбца, но только если они есть: задай ей `grid-column: span 2`.",
+  "starterCode": "<style>\n    body { margin: 0; }\n    .gallery div { background: slateblue; color: white; padding: 20px; }\n    .gallery { display: grid; grid-template-columns: 180px 180px; }\n</style>\n<div class=\"gallery\">\n    <div class=\"wide\">Панорама</div>\n    <div>Маяк</div>\n    <div>Мост</div>\n    <div>Кафе</div>\n</div>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "На широком экране четыре столбца",
+      "select": ".gallery",
+      "styles": {
+        "display": "grid",
+        "grid-template-columns": "repeat(4, 1fr)"
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "На телефоне два",
+      "select": ".gallery",
+      "width": 400,
+      "styles": {
+        "grid-template-columns": "repeat(2, 1fr)"
+      }
+    },
+    {
+      "id": "goal-3",
+      "title": "Широкая карточка на два столбца",
+      "select": ".wide",
+      "styles": {
+        "width": "355px"
+      }
+    },
+    {
+      "id": "goal-4",
+      "title": "Промежуток 10",
+      "select": ".gallery",
+      "styles": {
+        "column-gap": "10px"
+      }
+    }
+  ],
+  "hints": [
+    "Какая функция говорит «не уже, но можно шире»?",
+    "`repeat(auto-fit, minmax(180px, 1fr))`.",
+    ".wide { grid-column: span 2; }"
+  ],
+  "solution": "<style>\n    body { margin: 0; }\n    .gallery div { background: slateblue; color: white; padding: 20px; }\n    .gallery {\n        display: grid;\n        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));\n        gap: 10px;\n    }\n    .wide { grid-column: span 2; }\n</style>\n<div class=\"gallery\">\n    <div class=\"wide\">Панорама</div>\n    <div>Маяк</div>\n    <div>Мост</div>\n    <div>Кафе</div>\n</div>\n",
+  "explanation": "На 800 пикселях поместилось четыре столбца, на 400 уже два.",
+  "difficulty": "medium"
+}

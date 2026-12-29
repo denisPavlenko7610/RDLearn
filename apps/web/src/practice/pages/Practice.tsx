@@ -38,6 +38,10 @@ import {PracticeTasks} from '../components/PracticeTasks';
 import {ReplayInput} from '../components/ReplayInput';
 import {TerminalPanel} from '../terminal/TerminalPanel';
 import {checkTerminal, type TerminalGoal} from '../terminal/check';
+import {checkPage} from '../web-page/check';
+import {describePageProblem} from '../web-page/describe';
+import type {PageGoal} from '../web-page/goals';
+import {PageFrame} from '../web-page/PageFrame';
 import '../../styles/App.css';
 
 const playgroundStarterCode = `string name = "RDLearn";
@@ -220,6 +224,19 @@ function Practice({exercise, lessonHref}: { exercise?: PreviewExercise; lessonHr
         const goals = exercise.tests as unknown as TerminalGoal[];
         handleRunnerResult(checkTerminal(crypto.randomUUID(), terminal, goals, draft.source));
     };
+    const webPage = exercise?.kind === 'WebPage';
+    const [checkingPage, setCheckingPage] = useState(false);
+    // The site draws the page itself: without scripts it needs no runner either.
+    const checkWebPage = () => {
+        if (!exercise) return;
+        setCheckingPage(true);
+        const goals = exercise.tests as unknown as PageGoal[];
+        void checkPage(crypto.randomUUID(), goals, draft.source, describePageProblem)
+            .then(handleRunnerResult)
+            .finally(() => setCheckingPage(false));
+    };
+    /** Goals are checked on the site itself, so there is no runner to load and to wait for. */
+    const goalTexts = terminal ? messages.practice.terminal : webPage ? messages.practice.webPage : undefined;
     const replayMode = exercise?.inputMode === 'replay';
 
     const submitReplayAnswer = useCallback(
@@ -296,8 +313,8 @@ function Practice({exercise, lessonHref}: { exercise?: PreviewExercise; lessonHr
                         : [{label: messages.shell.playground}]
                 }
                 status={
-                    terminal ? (
-                        <span className="runtime-status online">{messages.practice.terminal.ready}</span>
+                    goalTexts ? (
+                        <span className="runtime-status online">{goalTexts.ready}</span>
                     ) : (
                         <span
                             className={'runtime-status' + (runner.ready ? ' online' : '')}
@@ -404,24 +421,32 @@ function Practice({exercise, lessonHref}: { exercise?: PreviewExercise; lessonHr
                     ) : (
                         <EditorPanel
                             source={draft.source}
-                            language={language}
+                            language={webPage ? 'html' : language}
                             stdin={stdin}
                             theme={theme}
                             saveStatus={draft.saveStatus}
                             snippets={snippets}
                             draftLoaded={draft.draftLoaded}
-                            busy={runner.busy}
-                            runnerAvailable={Boolean(runner.runnerOrigin) && !runner.startupFailed}
-                            onEngage={runner.load}
+                            busy={runner.busy || checkingPage}
+                            runnerAvailable={webPage || (Boolean(runner.runnerOrigin) && !runner.startupFailed)}
+                            onEngage={webPage ? () => {} : runner.load}
                             diagnosticNavigation={diagnosticNavigation}
                             onSourceChange={handleSourceChange}
                             onStdinChange={setStdin}
                             onRun={() => runner.start('run')}
-                            onCheck={exercise ? () => runner.start('check') : undefined}
+                            onCheck={webPage ? checkWebPage : exercise ? () => runner.start('check') : undefined}
                             checkDisabled={replayMode && replayAnswers.length > 0}
                             onStop={runner.stop}
                             onReset={handleReset}
                             initialCode={initialCode}
+                            preview={
+                                webPage && (
+                                    <div className="page-result">
+                                        <p>{messages.practice.webPage.page}</p>
+                                        <PageFrame source={draft.source} title={messages.practice.webPage.page} />
+                                    </div>
+                                )
+                            }
                             menu={exercise && <BookmarkToggle targetType="exercise" targetId={exercise.id}/>}
                         />
                     )}
@@ -430,7 +455,7 @@ function Practice({exercise, lessonHref}: { exercise?: PreviewExercise; lessonHr
                 <ResultPanel
                     key={exercise?.id ?? 'playground'}
                     language={language}
-                    terminal={terminal !== undefined}
+                    goals={goalTexts}
                     result={result}
                     simulationGrid={simulationGrid}
                     busy={runner.busy}
@@ -452,7 +477,7 @@ function Practice({exercise, lessonHref}: { exercise?: PreviewExercise; lessonHr
                     explanation={exercise?.explanation}
                     purpose={exercise?.purpose}
                     canOfferHelp={
-                        struggling && !terminal && exercise !== undefined && exerciseProgress.hintProgressLoaded
+                        struggling && !goalTexts && exercise !== undefined && exerciseProgress.hintProgressLoaded
                     }
                     onRestartFromBlank={exercise ? handleRestartFromBlank : undefined}
                     onOpenHint={

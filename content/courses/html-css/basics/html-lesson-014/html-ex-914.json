@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "id": "html-ex-914",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Карточки с ценой внизу",
+  "purpose": "Цены стоят на одной линии, даже если описания разной длины.",
+  "request": {
+    "programId": "menu-cards",
+    "speaker": "sam",
+    "mood": "thinking",
+    "text": "Описание супа длиннее описания чая, и цены скачут, как клиенты за последним пирожком. Посади их на одну линию.",
+    "after": {
+      "mood": "happy",
+      "text": "Цены выстроились! Суп по-прежнему болтливый, но это его право."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Добавил пирог. Он тоже оказался разговорчивым."
+    }
+  },
+  "statement": "Карточки `card` стоят в ряд. Каждую карточку сделай колонкой (`flex-direction: column`), а цену `price` прижми к низу через `margin-top: auto`.",
+  "starterCode": "<style>\n    .menu { display: flex; gap: 12px; }\n    .card { flex: 1; padding: 12px; background: lavender; }\n    .price { margin-top: 40px; }\n</style>\n<div class=\"menu\">\n    <div class=\"card\">\n        <strong>Чай</strong>\n        <span>Чёрный.</span>\n        <span class=\"price\">40 ₽</span>\n    </div>\n    <div class=\"card\">\n        <strong>Суп</strong>\n        <span>Густой, с хлебом и историей о том, как его варили трое, а съел один. Подаётся всю ночь, пока не кончится терпение у кастрюли.</span>\n        <span class=\"price\">120 ₽</span>\n    </div>\n</div>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Карточки рядом",
+      "select": ".card",
+      "layout": "row",
+      "count": 2
+    },
+    {
+      "id": "goal-2",
+      "title": "Внутри карточки колонка",
+      "select": ".card",
+      "styles": {
+        "display": "flex",
+        "flex-direction": "column"
+      }
+    },
+    {
+      "id": "goal-3",
+      "title": "Цены на одной линии",
+      "select": ".price",
+      "layout": "row",
+      "count": 2
+    },
+    {
+      "id": "goal-4",
+      "title": "Первая цена внизу карточки",
+      "select": ".card:first-child .price",
+      "styles": {
+        "margin-top": "auto"
+      }
+    }
+  ],
+  "hints": [
+    "Свободное место в карточке появляется, потому что в ряду они одной высоты.",
+    "Карточка сама становится родителем: `display: flex; flex-direction: column`.",
+    ".price { margin-top: auto; }"
+  ],
+  "solution": "<style>\n    .menu { display: flex; gap: 12px; }\n    .card { flex: 1; padding: 12px; background: lavender; }\n    .card { display: flex; flex-direction: column; }\n    .price { margin-top: auto; }\n</style>\n<div class=\"menu\">\n    <div class=\"card\">\n        <strong>Чай</strong>\n        <span>Чёрный.</span>\n        <span class=\"price\">40 ₽</span>\n    </div>\n    <div class=\"card\">\n        <strong>Суп</strong>\n        <span>Густой, с хлебом и историей о том, как его варили трое, а съел один. Подаётся всю ночь, пока не кончится терпение у кастрюли.</span>\n        <span class=\"price\">120 ₽</span>\n    </div>\n</div>\n",
+  "explanation": "Карточка одновременно крючок в большом ряду и рейка для своих строк.",
+  "difficulty": "medium"
+}

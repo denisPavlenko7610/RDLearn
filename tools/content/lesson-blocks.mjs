@@ -93,7 +93,8 @@ export function findLessonProblems(markdown, status, { runnable = true } = {}) {
   }
   if (status === 'review' || status === 'published') {
     if (!/^## Архив Горизонта$/m.test(text)) problems.push('needs a "## Архив Горизонта" section');
-    if (runnable && examples.length === 0) problems.push('needs at least one runnable example');
+    const pages = blocks.some((block) => block.language === 'html' && block.flags.includes('run'));
+    if (runnable && examples.length === 0 && !pages) problems.push('needs at least one runnable example');
     if (quizzes.length === 0) problems.push('needs at least one quiz');
   }
   return problems;

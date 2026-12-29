@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "id": "html-ex-042",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Страница станции",
+  "purpose": "Целая страница с шапкой, сеткой и цветом из переменной.",
+  "statement": "Разметка готова, нужны стили. Шапка: ряд, название и меню по краям. Карточки: сетка со столбцами не уже `200px`, сколько поместится, промежуток `16px`. Цвет `--accent: darkorange` из `:root` для `h1` и верхней рамки карточек `4px solid`.",
+  "starterCode": "<style>\n    body { margin: 0; font-family: sans-serif; }\n    article { padding: 12px; background: #f6f6fb; }\n\n</style>\n<header>\n    <h1>Горизонт</h1>\n    <nav><a href=\"/map\">Карта</a></nav>\n</header>\n<main class=\"cards\">\n    <article>Красная линия</article>\n    <article>Синяя линия</article>\n    <article>Зелёная линия</article>\n</main>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Название и меню по краям шапки",
+      "select": "header",
+      "styles": {
+        "display": "flex",
+        "justify-content": "space-between"
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "На широком экране карточки в ряд",
+      "select": ".cards article",
+      "width": 900,
+      "layout": "row",
+      "count": 3
+    },
+    {
+      "id": "goal-3",
+      "title": "На телефоне друг под другом",
+      "select": ".cards article",
+      "width": 340,
+      "layout": "column",
+      "count": 3
+    },
+    {
+      "id": "goal-4",
+      "title": "Промежуток 16",
+      "select": ".cards",
+      "styles": {
+        "row-gap": "16px",
+        "column-gap": "16px"
+      }
+    },
+    {
+      "id": "goal-5",
+      "title": "Цвет в переменной",
+      "select": ":root",
+      "styles": {
+        "--accent": "darkorange"
+      }
+    },
+    {
+      "id": "goal-6",
+      "title": "Название этого цвета",
+      "select": "h1",
+      "styles": {
+        "color": "darkorange"
+      }
+    },
+    {
+      "id": "goal-7",
+      "title": "Полоска сверху карточек",
+      "select": ".cards article",
+      "styles": {
+        "border-top": "4px solid darkorange"
+      }
+    }
+  ],
+  "hints": [
+    "Три отдельные задачи: шапка, сетка, переменная. Делай по одной.",
+    "`justify-content: space-between` и `repeat(auto-fit, minmax(200px, 1fr))`.",
+    ".cards article { border-top: 4px solid var(--accent); }"
+  ],
+  "solution": "<style>\n    body { margin: 0; font-family: sans-serif; }\n    article { padding: 12px; background: #f6f6fb; }\n    :root { --accent: darkorange; }\n    header { display: flex; justify-content: space-between; align-items: center; }\n    h1 { color: var(--accent); }\n    .cards {\n        display: grid;\n        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));\n        gap: 16px;\n    }\n    .cards article { border-top: 4px solid var(--accent); }\n</style>\n<header>\n    <h1>Горизонт</h1>\n    <nav><a href=\"/map\">Карта</a></nav>\n</header>\n<main class=\"cards\">\n    <article>Красная линия</article>\n    <article>Синяя линия</article>\n    <article>Зелёная линия</article>\n</main>\n",
+  "explanation": "Ни одного `@media`: число столбцов решает ширина экрана.",
+  "difficulty": "hard"
+}

@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "id": "html-ex-920",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Экран для ночной смены",
+  "purpose": "Переключатель темы собирают из галочки и переменных.",
+  "request": {
+    "programId": "night-theme",
+    "speaker": "vera",
+    "mood": "thinking",
+    "text": "Белый экран ночью светит, как допрос. Сделай галочку: поставила, и можно смотреть спокойно.",
+    "after": {
+      "mood": "happy",
+      "text": "Глаза отдыхают. Впервые за смену не щурюсь."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Утром сняла галочку. Экран проснулся вместе со всеми."
+    }
+  },
+  "statement": "Цвета страницы бери из `--back` и `--text`. Пока галочка `#night` не стоит, они `white` и `black`. Когда стоит, `#141414` и `#eeeeee`. Проверка идёт с поставленной галочкой: добавь ей `checked`.",
+  "starterCode": "<style>\n    body { background: white; color: black; }\n</style>\n<label><input type=\"checkbox\" id=\"night\"> Ночная смена</label>\n<p>02:15. Тихо.</p>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Галочка стоит",
+      "select": "#night:checked",
+      "count": 1
+    },
+    {
+      "id": "goal-2",
+      "title": "Фон ночной",
+      "select": "body",
+      "styles": {
+        "background-color": "#141414"
+      }
+    },
+    {
+      "id": "goal-3",
+      "title": "Текст светлый",
+      "select": "p",
+      "styles": {
+        "color": "#eeeeee"
+      }
+    },
+    {
+      "id": "goal-4",
+      "title": "Дневной фон остался в переменной",
+      "select": "html:has(body)",
+      "styles": {
+        "background-color": "transparent"
+      }
+    }
+  ],
+  "hints": [
+    "Как `body` узнает, что внутри него стоит галочка?",
+    "`body:has(#night:checked)` меняет переменные.",
+    "body:has(#night:checked) { --back: #141414; --text: #eeeeee; }"
+  ],
+  "solution": "<style>\n    body { --back: white; --text: black; background: var(--back); color: var(--text); }\n    body:has(#night:checked) { --back: #141414; --text: #eeeeee; }\n</style>\n<label><input type=\"checkbox\" id=\"night\" checked> Ночная смена</label>\n<p>02:15. Тихо.</p>\n",
+  "explanation": "Ни одного скрипта: страница следит за галочкой сама.",
+  "difficulty": "medium"
+}

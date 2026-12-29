@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "html-ex-910",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Чей приказ старше",
+  "purpose": "Лишнее правило находят и убирают, а не перекрикивают.",
+  "request": {
+    "programId": "style-order",
+    "speaker": "kai",
+    "mood": "neutral",
+    "text": "Тревожное объявление почему-то серое. Кто-то ночью «ненадолго» добавил правило с id. Разберись без крика.",
+    "after": {
+      "mood": "happy",
+      "text": "Тревога снова красная. И без единого восклицательного знака."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Ночью добавили ещё одно «ненадолго». Нашёл за минуту."
+    }
+  },
+  "statement": "Объявление с классом `alarm` должно стать цвета `crimson`, обычное остаться `gray`. Не используй `!important` и `id` в стилях.",
+  "starterCode": "<style>\n    #board p { color: gray; }\n    .alarm { color: crimson; }\n</style>\n<div id=\"board\" class=\"board\">\n    <p class=\"alarm\">Мост закрыт</p>\n    <p>Кафе открыто</p>\n</div>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Тревога красная",
+      "select": "p.alarm",
+      "styles": {
+        "color": "crimson"
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Обычное объявление серое",
+      "select": "p:not(.alarm)",
+      "styles": {
+        "color": "gray"
+      }
+    }
+  ],
+  "hints": [
+    "Какая часть `#board p` делает его сильным?",
+    "Замени `#board` на класс `.board`, который уже есть у блока, и подними точность тревоги.",
+    ".board p { color: gray; } .board .alarm { color: crimson; }"
+  ],
+  "solution": "<style>\n    .board p { color: gray; }\n    .board .alarm { color: crimson; }\n</style>\n<div id=\"board\" class=\"board\">\n    <p class=\"alarm\">Мост закрыт</p>\n    <p>Кафе открыто</p>\n</div>\n",
+  "explanation": "Точность всех правил стала похожей, и порядок снова понятен.",
+  "difficulty": "medium"
+}

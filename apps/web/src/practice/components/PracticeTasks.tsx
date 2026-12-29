@@ -19,6 +19,7 @@ const languageLabels: Record<ExerciseLanguage, string> = {
     ...runnerNames,
     typescript: 'TypeScript',
     shell: messages.practice.terminal.name,
+    html: text.pages,
 };
 
 /** Every checked exercise without its lesson, folded under the free editor. */

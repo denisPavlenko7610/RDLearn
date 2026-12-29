@@ -33,7 +33,7 @@ console.log(wallet.balance);
 
 `#balance` видно только внутри класса. Обращение снаружи не запустится вовсе:
 
-```javascript run broken
+```javascript run crash
 class Wallet {
     #balance = 0;
 }

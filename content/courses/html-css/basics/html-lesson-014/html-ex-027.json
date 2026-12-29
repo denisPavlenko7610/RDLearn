@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "id": "html-ex-027",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Строка поиска",
+  "purpose": "Поле тянется вместе с экраном, а кнопка остаётся кнопкой.",
+  "statement": "Поставь поле и кнопку в ряд. Поле должно занять всё свободное место, кнопка сохранить свою ширину `100px`.",
+  "starterCode": "<style>\n    button { width: 100px; }\n    .search input { width: 400px; }\n</style>\n<div class=\"search\">\n    <input name=\"q\">\n    <button>Найти</button>\n</div>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Поле и кнопка рядом",
+      "select": ".search > *",
+      "layout": "row",
+      "count": 2
+    },
+    {
+      "id": "goal-2",
+      "title": "Поле растёт",
+      "select": ".search input",
+      "styles": {
+        "flex-grow": "1"
+      }
+    },
+    {
+      "id": "goal-3",
+      "title": "Кнопка не сжимается",
+      "select": ".search button",
+      "styles": {
+        "flex-shrink": "0",
+        "width": "100px"
+      }
+    },
+    {
+      "id": "goal-4",
+      "title": "На телефоне ничего не вылезает",
+      "select": ".search > *",
+      "width": 320,
+      "layout": "fits"
+    }
+  ],
+  "hints": [
+    "Что даёт элементу право расти?",
+    "Ряду `display: flex`, полю `flex: 1`, кнопке `flex: none`.",
+    "input { flex: 1; }"
+  ],
+  "solution": "<style>\n    button { width: 100px; }\n    .search { display: flex; }\n    .search input { flex: 1; min-width: 0; }\n    .search button { flex: none; }\n</style>\n<div class=\"search\">\n    <input name=\"q\">\n    <button>Найти</button>\n</div>\n",
+  "explanation": "На телефоне поле сузится, а кнопка останется удобной для пальца.",
+  "difficulty": "easy"
+}
