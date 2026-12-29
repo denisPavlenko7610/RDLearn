@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-929",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Мел и мокрая тряпка",
+  "purpose": "Две операции с одной таблицей: принять и показать остаток.",
+  "request": {
+    "programId": "chalk-and-rag",
+    "speaker": "ren",
+    "mood": "worried",
+    "text": "Я пишу список мелом, Сэм его моет, и так пятый день. Запиши детали туда, где нет ни мела, ни тряпки.",
+    "after": {
+      "mood": "laugh",
+      "text": "Дверь чистая, список цел, Сэм доволен. Мы с ним даже поздоровались."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Деталь должна получить номер и потом по нему найтись. Проверь, что сохранение стоит до ответа."
+    }
+  },
+  "statement": "`POST /parts` сохраняет деталь и отвечает 201 с адресом `/parts/{id}`. `GET /parts/{id}` возвращает деталь или 404. Искать по ключу умеет `db.Parts.FindAsync(id)`.",
+  "starterCode": "using Microsoft.EntityFrameworkCore;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddDbContext<Depot>(options => options.UseSqlite(\"Data Source=depot.db\"));\nvar app = builder.Build();\n\nusing (var scope = app.Services.CreateScope())\n    scope.ServiceProvider.GetRequiredService<Depot>().Database.EnsureCreated();\n\napp.MapPost(\"/parts\", async (Part part, Depot db) =>\n{\n    await Task.Yield();\n    return Results.Ok(part);\n});\n\napp.Run();\n\npublic class Part\n{\n    public int Id { get; set; }\n    public required string Name { get; set; }\n    public int Count { get; set; }\n}\n\npublic class Depot(DbContextOptions<Depot> options) : DbContext(options)\n{\n    public DbSet<Part> Parts => Set<Part>();\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "POST /parts\n{\"name\": \"болт\", \"count\": 40}\n\nGET /parts/1\nGET /parts/2",
+      "expectedStdout": "POST /parts\n201 Created\nLocation: /parts/1\n{\"id\":1,\"name\":\"болт\",\"count\":40}\n\nGET /parts/1\n200 OK\n{\"id\":1,\"name\":\"болт\",\"count\":40}\n\nGET /parts/2\n404 Not Found\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "POST /parts\n{\"name\": \"фара\", \"count\": 2}\n\nPOST /parts\n{\"name\": \"гудок\", \"count\": 1}\n\nGET /parts/2",
+      "expectedStdout": "POST /parts\n201 Created\nLocation: /parts/1\n{\"id\":1,\"name\":\"фара\",\"count\":2}\n\nPOST /parts\n201 Created\nLocation: /parts/2\n{\"id\":2,\"name\":\"гудок\",\"count\":1}\n\nGET /parts/2\n200 OK\n{\"id\":2,\"name\":\"гудок\",\"count\":1}\n"
+    }
+  ],
+  "hints": [
+    "Сохранение: `Add`, затем `await db.SaveChangesAsync()`. После него у детали есть `Id`.",
+    "`FindAsync` возвращает `null`, если строки нет.",
+    "Ответ: `await db.Parts.FindAsync(id) is { } part ? Results.Ok(part) : Results.NotFound()`."
+  ],
+  "solution": "using Microsoft.EntityFrameworkCore;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddDbContext<Depot>(options => options.UseSqlite(\"Data Source=depot.db\"));\nvar app = builder.Build();\n\nusing (var scope = app.Services.CreateScope())\n    scope.ServiceProvider.GetRequiredService<Depot>().Database.EnsureCreated();\n\napp.MapPost(\"/parts\", async (Part part, Depot db) =>\n{\n    db.Parts.Add(part);\n    await db.SaveChangesAsync();\n    return Results.Created($\"/parts/{part.Id}\", part);\n});\napp.MapGet(\"/parts/{id:int}\", async (int id, Depot db) =>\n    await db.Parts.FindAsync(id) is { } part ? Results.Ok(part) : Results.NotFound());\n\napp.Run();\n\npublic class Part\n{\n    public int Id { get; set; }\n    public required string Name { get; set; }\n    public int Count { get; set; }\n}\n\npublic class Depot(DbContextOptions<Depot> options) : DbContext(options)\n{\n    public DbSet<Part> Parts => Set<Part>();\n}\n",
+  "explanation": "Номер детали выдала база, поэтому он известен только после сохранения.",
+  "difficulty": "hard"
+}

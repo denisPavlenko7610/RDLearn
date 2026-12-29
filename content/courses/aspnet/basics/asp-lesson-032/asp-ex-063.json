@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-063",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Кто живёт в вагоне",
+  "purpose": "Связанные данные просят явно.",
+  "statement": "`GET /trains/{id}` должен вернуть поезд с вагонами, но список пуст. Попроси вагоны вместе с поездом.",
+  "starterCode": "using Microsoft.EntityFrameworkCore;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddDbContext<Station>(options => options.UseSqlite(\"Data Source=station.db\"));\nvar app = builder.Build();\n\nusing (var scope = app.Services.CreateScope())\n{\n    var db = scope.ServiceProvider.GetRequiredService<Station>();\n    db.Database.EnsureCreated();\n    db.Trains.Add(new Train { Name = \"Синица\", Cars = { new Car { Seats = 40 }, new Car { Seats = 20 } } });\n    db.Trains.Add(new Train { Name = \"Сова\", Cars = { new Car { Seats = 12 } } });\n    db.SaveChanges();\n}\n\napp.MapGet(\"/trains/{id:int}\", async (int id, Station db) =>\n{\n    Train? train = await db.Trains\n        .FirstOrDefaultAsync(train => train.Id == id);\n    return train is null ? Results.NotFound() : Results.Ok(new { train.Name, seats = train.Cars.Select(car => car.Seats) });\n});\n\napp.Run();\n\npublic class Train\n{\n    public int Id { get; set; }\n    public required string Name { get; set; }\n    public List<Car> Cars { get; set; } = [];\n}\n\npublic class Car\n{\n    public int Id { get; set; }\n    public int Seats { get; set; }\n    public int TrainId { get; set; }\n}\n\npublic class Station(DbContextOptions<Station> options) : DbContext(options)\n{\n    public DbSet<Train> Trains => Set<Train>();\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /trains/1",
+      "expectedStdout": "GET /trains/1\n200 OK\n{\"name\":\"Синица\",\"seats\":[40,20]}\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "GET /trains/2\nGET /trains/3",
+      "expectedStdout": "GET /trains/2\n200 OK\n{\"name\":\"Сова\",\"seats\":[12]}\n\nGET /trains/3\n404 Not Found\n"
+    }
+  ],
+  "hints": [
+    "Вагоны привозит `Include`.",
+    "Его ставят сразу после `db.Trains`.",
+    "`.Include(train => train.Cars)`"
+  ],
+  "solution": "using Microsoft.EntityFrameworkCore;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddDbContext<Station>(options => options.UseSqlite(\"Data Source=station.db\"));\nvar app = builder.Build();\n\nusing (var scope = app.Services.CreateScope())\n{\n    var db = scope.ServiceProvider.GetRequiredService<Station>();\n    db.Database.EnsureCreated();\n    db.Trains.Add(new Train { Name = \"Синица\", Cars = { new Car { Seats = 40 }, new Car { Seats = 20 } } });\n    db.Trains.Add(new Train { Name = \"Сова\", Cars = { new Car { Seats = 12 } } });\n    db.SaveChanges();\n}\n\napp.MapGet(\"/trains/{id:int}\", async (int id, Station db) =>\n{\n    Train? train = await db.Trains\n        .Include(train => train.Cars)\n        .FirstOrDefaultAsync(train => train.Id == id);\n    return train is null ? Results.NotFound() : Results.Ok(new { train.Name, seats = train.Cars.Select(car => car.Seats) });\n});\n\napp.Run();\n\npublic class Train\n{\n    public int Id { get; set; }\n    public required string Name { get; set; }\n    public List<Car> Cars { get; set; } = [];\n}\n\npublic class Car\n{\n    public int Id { get; set; }\n    public int Seats { get; set; }\n    public int TrainId { get; set; }\n}\n\npublic class Station(DbContextOptions<Station> options) : DbContext(options)\n{\n    public DbSet<Train> Trains => Set<Train>();\n}\n",
+  "explanation": "Один запрос привёз поезд вместе с вагонами.",
+  "difficulty": "easy"
+}

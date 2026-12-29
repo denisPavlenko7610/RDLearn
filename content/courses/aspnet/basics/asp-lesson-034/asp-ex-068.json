@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-068",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Слово вместо числа",
+  "purpose": "В таблице должно быть понятно без кода программы.",
+  "statement": "Сейчас состояние поезда лежит в базе числом. Настрой `State` так, чтобы в таблице было слово. Адрес `/raw` показывает, что лежит в базе на самом деле.",
+  "starterCode": "using Microsoft.EntityFrameworkCore;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddDbContext<Station>(options => options.UseSqlite(\"Data Source=station.db\"));\nvar app = builder.Build();\n\nusing (var scope = app.Services.CreateScope())\n    scope.ServiceProvider.GetRequiredService<Station>().Database.EnsureCreated();\n\napp.MapPost(\"/trains/{name}/{state}\", async (string name, TrainState state, Station db) =>\n{\n    db.Trains.Add(new Train { Name = name, State = state });\n    await db.SaveChangesAsync();\n    return Results.NoContent();\n});\napp.MapGet(\"/raw\", async (Station db) => await db.Database\n    .SqlQuery<string>($\"SELECT Name || ': ' || State AS Value FROM Trains\").ToListAsync());\n\napp.Run();\n\npublic enum TrainState { Ready, Repair }\n\npublic class Train\n{\n    public int Id { get; set; }\n    public required string Name { get; set; }\n    public TrainState State { get; set; }\n}\n\npublic class Station(DbContextOptions<Station> options) : DbContext(options)\n{\n    public DbSet<Train> Trains => Set<Train>();\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "POST /trains/Синица/Repair\nGET /raw",
+      "expectedStdout": "POST /trains/Синица/Repair\n204 No Content\n\nGET /raw\n200 OK\n[\"Синица: Repair\"]\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "POST /trains/Сова/Ready\nPOST /trains/Чайка/Repair\nGET /raw",
+      "expectedStdout": "POST /trains/Сова/Ready\n204 No Content\n\nPOST /trains/Чайка/Repair\n204 No Content\n\nGET /raw\n200 OK\n[\"Сова: Ready\",\"Чайка: Repair\"]\n"
+    }
+  ],
+  "hints": [
+    "Настройка живёт в `OnModelCreating`.",
+    "Свойство: `model.Entity<Train>().Property(train => train.State)`.",
+    "Превращение: `.HasConversion<string>()`."
+  ],
+  "solution": "using Microsoft.EntityFrameworkCore;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddDbContext<Station>(options => options.UseSqlite(\"Data Source=station.db\"));\nvar app = builder.Build();\n\nusing (var scope = app.Services.CreateScope())\n    scope.ServiceProvider.GetRequiredService<Station>().Database.EnsureCreated();\n\napp.MapPost(\"/trains/{name}/{state}\", async (string name, TrainState state, Station db) =>\n{\n    db.Trains.Add(new Train { Name = name, State = state });\n    await db.SaveChangesAsync();\n    return Results.NoContent();\n});\napp.MapGet(\"/raw\", async (Station db) => await db.Database\n    .SqlQuery<string>($\"SELECT Name || ': ' || State AS Value FROM Trains\").ToListAsync());\n\napp.Run();\n\npublic enum TrainState { Ready, Repair }\n\npublic class Train\n{\n    public int Id { get; set; }\n    public required string Name { get; set; }\n    public TrainState State { get; set; }\n}\n\npublic class Station(DbContextOptions<Station> options) : DbContext(options)\n{\n    public DbSet<Train> Trains => Set<Train>();\n\n    protected override void OnModelCreating(ModelBuilder model) =>\n        model.Entity<Train>().Property(train => train.State).HasConversion<string>();\n}\n",
+  "explanation": "Через год кто-то откроет таблицу и сразу поймёт, что такое `Repair`.",
+  "difficulty": "medium"
+}

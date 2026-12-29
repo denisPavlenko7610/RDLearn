@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-065",
+  "locale": "ru",
+  "revision": 2,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Один звонок на всех",
+  "purpose": "Самая частая причина медленных страниц чинится одной строкой.",
+  "statement": "Адрес `/board` спрашивает базу для каждого поезда. Сделай так, чтобы всё приехало одним запросом. Счётчик под ответом должен показать `1`.",
+  "starterCode": "using Microsoft.EntityFrameworkCore;\nusing Microsoft.EntityFrameworkCore.Diagnostics;\n\nint queries = 0;\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddDbContext<Station>(options => options.UseSqlite(\"Data Source=station.db\")\n    .LogTo(_ => queries++, [RelationalEventId.CommandExecuted]));\nvar app = builder.Build();\n\nusing (var scope = app.Services.CreateScope())\n{\n    var db = scope.ServiceProvider.GetRequiredService<Station>();\n    db.Database.EnsureCreated();\n    db.Trains.Add(new Train { Name = \"Синица\", Cars = { new Car(), new Car() } });\n    db.Trains.Add(new Train { Name = \"Сова\", Cars = { new Car() } });\n    db.SaveChanges();\n}\n\napp.Use(async (context, next) =>\n{\n    queries = 0;\n    await next(context);\n    Console.WriteLine($\"Запросов к базе: {queries}\");\n});\napp.MapGet(\"/board\", async (Station db) =>\n{\n    var board = new List<string>();\n    foreach (Train train in await db.Trains.ToListAsync())\n        board.Add($\"{train.Name}: {await db.Cars.CountAsync(car => car.TrainId == train.Id)}\");\n    return board;\n});\n\napp.Run();\n\npublic class Train\n{\n    public int Id { get; set; }\n    public required string Name { get; set; }\n    public List<Car> Cars { get; set; } = [];\n}\n\npublic class Car\n{\n    public int Id { get; set; }\n    public int TrainId { get; set; }\n}\n\npublic class Station(DbContextOptions<Station> options) : DbContext(options)\n{\n    public DbSet<Train> Trains => Set<Train>();\n    public DbSet<Car> Cars => Set<Car>();\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /board",
+      "expectedStdout": "GET /board\nЗапросов к базе: 1\n200 OK\n[\"Синица: 2\",\"Сова: 1\"]\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Name = \"Сова\", Cars = { new Car() }",
+          "to": "Name = \"Чайка\""
+        }
+      ],
+      "requests": "GET /board",
+      "expectedStdout": "GET /board\nЗапросов к базе: 1\n200 OK\n[\"Синица: 2\",\"Чайка: 0\"]\n"
+    }
+  ],
+  "hints": [
+    "Цикл не нужен: всё умеет `Select`.",
+    "Количество вагонов: `train.Cars.Count`.",
+    "`.Select(train => $\"{train.Name}: {train.Cars.Count}\").ToListAsync()`"
+  ],
+  "solution": "using Microsoft.EntityFrameworkCore;\nusing Microsoft.EntityFrameworkCore.Diagnostics;\n\nint queries = 0;\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddDbContext<Station>(options => options.UseSqlite(\"Data Source=station.db\")\n    .LogTo(_ => queries++, [RelationalEventId.CommandExecuted]));\nvar app = builder.Build();\n\nusing (var scope = app.Services.CreateScope())\n{\n    var db = scope.ServiceProvider.GetRequiredService<Station>();\n    db.Database.EnsureCreated();\n    db.Trains.Add(new Train { Name = \"Синица\", Cars = { new Car(), new Car() } });\n    db.Trains.Add(new Train { Name = \"Сова\", Cars = { new Car() } });\n    db.SaveChanges();\n}\n\napp.Use(async (context, next) =>\n{\n    queries = 0;\n    await next(context);\n    Console.WriteLine($\"Запросов к базе: {queries}\");\n});\napp.MapGet(\"/board\", async (Station db) => await db.Trains\n    .Select(train => $\"{train.Name}: {train.Cars.Count}\")\n    .ToListAsync());\n\napp.Run();\n\npublic class Train\n{\n    public int Id { get; set; }\n    public required string Name { get; set; }\n    public List<Car> Cars { get; set; } = [];\n}\n\npublic class Car\n{\n    public int Id { get; set; }\n    public int TrainId { get; set; }\n}\n\npublic class Station(DbContextOptions<Station> options) : DbContext(options)\n{\n    public DbSet<Train> Trains => Set<Train>();\n    public DbSet<Car> Cars => Set<Car>();\n}\n",
+  "explanation": "Был цикл с запросами, остался один запрос.",
+  "difficulty": "easy"
+}

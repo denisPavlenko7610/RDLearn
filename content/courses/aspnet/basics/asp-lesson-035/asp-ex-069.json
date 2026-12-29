@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-069",
+  "locale": "ru",
+  "revision": 2,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Проехать все шаги",
+  "purpose": "База догоняет код одной строкой.",
+  "statement": "`POST /migrate` должен применить все ожидающие миграции. Без этого `GET /parts` падает: таблицы нет.",
+  "starterCode": "using Microsoft.EntityFrameworkCore;\nusing Microsoft.EntityFrameworkCore.Infrastructure;\nusing Microsoft.EntityFrameworkCore.Migrations;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddDbContext<Depot>(options => options.UseSqlite(\"Data Source=depot.db\"));\nvar app = builder.Build();\n\napp.MapPost(\"/migrate\", async (Depot db) =>\n{\n    await Task.Yield();\n    return await db.Database.GetAppliedMigrationsAsync();\n});\napp.MapGet(\"/parts\", async (Depot db) => await db.Parts.CountAsync());\n\napp.Run();\n\n[DbContext(typeof(Depot)), Migration(\"20270110090000_CreateParts\")]\npublic class CreateParts : Migration\n{\n    protected override void Up(MigrationBuilder migration) => migration.CreateTable(\"Parts\", table => new\n    {\n        Id = table.Column<int>(nullable: false).Annotation(\"Sqlite:Autoincrement\", true),\n        Name = table.Column<string>(nullable: false)\n    }, constraints: table => table.PrimaryKey(\"PK_Parts\", part => part.Id));\n}\n\npublic class Part\n{\n    public int Id { get; set; }\n    public required string Name { get; set; }\n}\n\npublic class Depot(DbContextOptions<Depot> options) : DbContext(options)\n{\n    public DbSet<Part> Parts => Set<Part>();\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "POST /migrate",
+      "expectedStdout": "POST /migrate\n200 OK\n[\"20270110090000_CreateParts\"]\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "POST /migrate\nPOST /migrate\nGET /parts",
+      "expectedStdout": "POST /migrate\n200 OK\n[\"20270110090000_CreateParts\"]\n\nPOST /migrate\n200 OK\n[\"20270110090000_CreateParts\"]\n\nGET /parts\n200 OK\n0\n"
+    }
+  ],
+  "hints": [
+    "Нужный метод живёт в `db.Database`.",
+    "Его имя `MigrateAsync`.",
+    "`await db.Database.MigrateAsync();`"
+  ],
+  "solution": "using Microsoft.EntityFrameworkCore;\nusing Microsoft.EntityFrameworkCore.Infrastructure;\nusing Microsoft.EntityFrameworkCore.Migrations;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddDbContext<Depot>(options => options.UseSqlite(\"Data Source=depot.db\"));\nvar app = builder.Build();\n\napp.MapPost(\"/migrate\", async (Depot db) =>\n{\n    await db.Database.MigrateAsync();\n    return await db.Database.GetAppliedMigrationsAsync();\n});\napp.MapGet(\"/parts\", async (Depot db) => await db.Parts.CountAsync());\n\napp.Run();\n\n[DbContext(typeof(Depot)), Migration(\"20270110090000_CreateParts\")]\npublic class CreateParts : Migration\n{\n    protected override void Up(MigrationBuilder migration) => migration.CreateTable(\"Parts\", table => new\n    {\n        Id = table.Column<int>(nullable: false).Annotation(\"Sqlite:Autoincrement\", true),\n        Name = table.Column<string>(nullable: false)\n    }, constraints: table => table.PrimaryKey(\"PK_Parts\", part => part.Id));\n}\n\npublic class Part\n{\n    public int Id { get; set; }\n    public required string Name { get; set; }\n}\n\npublic class Depot(DbContextOptions<Depot> options) : DbContext(options)\n{\n    public DbSet<Part> Parts => Set<Part>();\n}\n",
+  "explanation": "База выполнила шаг и записала его имя.",
+  "difficulty": "easy"
+}

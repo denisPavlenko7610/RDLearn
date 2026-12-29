@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-933",
+  "locale": "ru",
+  "revision": 2,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Узнали по дыханию",
+  "purpose": "Сводка по нескольким таблицам за одно обращение к базе.",
+  "request": {
+    "programId": "known-by-breath",
+    "speaker": "kai",
+    "mood": "worried",
+    "text": "Я обзваниваю станции по одной, и меня уже узнают по дыханию. Собери сводку за один звонок. Пустые станции не беспокой.",
+    "after": {
+      "mood": "happy",
+      "text": "Один звонок, полная сводка. На станциях спрашивают, не заболел ли я."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "На всю сводку один запрос, счётчик это покажет. И самые людные станции сверху."
+    }
+  },
+  "statement": "`GET /summary` возвращает станции с пассажирами, от самой людной: `{ name, guests, bags }`, где `bags` это сумма багажа. Станции без пассажиров не показывай. Запрос к базе должен быть один.",
+  "starterCode": "using Microsoft.EntityFrameworkCore;\nusing Microsoft.EntityFrameworkCore.Diagnostics;\n\nint queries = 0;\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddDbContext<City>(options => options.UseSqlite(\"Data Source=city.db\")\n    .LogTo(_ => queries++, [RelationalEventId.CommandExecuted]));\nvar app = builder.Build();\n\nusing (var scope = app.Services.CreateScope())\n{\n    var db = scope.ServiceProvider.GetRequiredService<City>();\n    db.Database.EnsureCreated();\n    db.Stops.AddRange(\n        new Stop { Name = \"Порт\", Guests = { new Guest { Bags = 1 } } },\n        new Stop { Name = \"Маяк\", Guests = { new Guest { Bags = 2 }, new Guest { Bags = 3 } } },\n        new Stop { Name = \"Горы\" });\n    db.SaveChanges();\n}\n\napp.Use(async (context, next) =>\n{\n    queries = 0;\n    await next(context);\n    Console.WriteLine($\"Запросов к базе: {queries}\");\n});\napp.MapGet(\"/summary\", async (City db) =>\n{\n    var summary = new List<object>();\n    foreach (Stop stop in await db.Stops.ToListAsync())\n    {\n        List<Guest> guests = await db.Guests.Where(guest => guest.StopId == stop.Id).ToListAsync();\n        summary.Add(new { stop.Name, guests = guests.Count });\n    }\n\n    return summary;\n});\n\napp.Run();\n\npublic class Stop\n{\n    public int Id { get; set; }\n    public required string Name { get; set; }\n    public List<Guest> Guests { get; set; } = [];\n}\n\npublic class Guest\n{\n    public int Id { get; set; }\n    public int Bags { get; set; }\n    public int StopId { get; set; }\n}\n\npublic class City(DbContextOptions<City> options) : DbContext(options)\n{\n    public DbSet<Stop> Stops => Set<Stop>();\n    public DbSet<Guest> Guests => Set<Guest>();\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /summary",
+      "expectedStdout": "GET /summary\nЗапросов к базе: 1\n200 OK\n[{\"name\":\"Маяк\",\"guests\":2,\"bags\":5},{\"name\":\"Порт\",\"guests\":1,\"bags\":1}]\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Name = \"Горы\"",
+          "to": "Name = \"Горы\", Guests = { new Guest(), new Guest(), new Guest { Bags = 7 } }"
+        }
+      ],
+      "requests": "GET /summary",
+      "expectedStdout": "GET /summary\nЗапросов к базе: 1\n200 OK\n[{\"name\":\"Горы\",\"guests\":3,\"bags\":7},{\"name\":\"Маяк\",\"guests\":2,\"bags\":5},{\"name\":\"Порт\",\"guests\":1,\"bags\":1}]\n"
+    }
+  ],
+  "hints": [
+    "Сначала `Where(stop => stop.Guests.Any())`.",
+    "Порядок: `OrderByDescending(stop => stop.Guests.Count)`.",
+    "Сумма: `bags = stop.Guests.Sum(guest => guest.Bags)`"
+  ],
+  "solution": "using Microsoft.EntityFrameworkCore;\nusing Microsoft.EntityFrameworkCore.Diagnostics;\n\nint queries = 0;\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddDbContext<City>(options => options.UseSqlite(\"Data Source=city.db\")\n    .LogTo(_ => queries++, [RelationalEventId.CommandExecuted]));\nvar app = builder.Build();\n\nusing (var scope = app.Services.CreateScope())\n{\n    var db = scope.ServiceProvider.GetRequiredService<City>();\n    db.Database.EnsureCreated();\n    db.Stops.AddRange(\n        new Stop { Name = \"Порт\", Guests = { new Guest { Bags = 1 } } },\n        new Stop { Name = \"Маяк\", Guests = { new Guest { Bags = 2 }, new Guest { Bags = 3 } } },\n        new Stop { Name = \"Горы\" });\n    db.SaveChanges();\n}\n\napp.Use(async (context, next) =>\n{\n    queries = 0;\n    await next(context);\n    Console.WriteLine($\"Запросов к базе: {queries}\");\n});\napp.MapGet(\"/summary\", async (City db) =>\n{\n    return await db.Stops\n        .Where(stop => stop.Guests.Any())\n        .OrderByDescending(stop => stop.Guests.Count)\n        .Select(stop => new { stop.Name, guests = stop.Guests.Count, bags = stop.Guests.Sum(guest => guest.Bags) })\n        .ToListAsync();\n});\n\napp.Run();\n\npublic class Stop\n{\n    public int Id { get; set; }\n    public required string Name { get; set; }\n    public List<Guest> Guests { get; set; } = [];\n}\n\npublic class Guest\n{\n    public int Id { get; set; }\n    public int Bags { get; set; }\n    public int StopId { get; set; }\n}\n\npublic class City(DbContextOptions<City> options) : DbContext(options)\n{\n    public DbSet<Stop> Stops => Set<Stop>();\n    public DbSet<Guest> Guests => Set<Guest>();\n}\n",
+  "explanation": "Вся сводка приехала одной поездкой.",
+  "difficulty": "hard"
+}

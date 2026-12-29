@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-070",
+  "locale": "ru",
+  "revision": 3,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Вперёд и назад",
+  "purpose": "У хорошей миграции есть обратный ход.",
+  "statement": "Допиши миграцию `UniqueName`: `Up` создаёт в таблице `Trains` уникальный индекс `IX_Trains_Name` по колонке `Name`, `Down` его убирает. Адрес `/to/{name}` двигает базу к названной миграции.",
+  "starterCode": "using Microsoft.EntityFrameworkCore;\nusing Microsoft.EntityFrameworkCore.Infrastructure;\nusing Microsoft.EntityFrameworkCore.Migrations;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddDbContext<Station>(options => options.UseSqlite(\"Data Source=station.db\"));\nvar app = builder.Build();\n\napp.MapPost(\"/to/{name}\", async (string name, Station db) =>\n{\n    await db.GetService<IMigrator>().MigrateAsync(name);\n    return Results.NoContent();\n});\napp.MapGet(\"/indexes\", async (Station db) => await db.Database\n    .SqlQuery<string>($\"SELECT name || ', уникальный: ' || \\\"unique\\\" AS Value FROM pragma_index_list('Trains')\")\n    .ToListAsync());\n\napp.Run();\n\n[DbContext(typeof(Station)), Migration(\"20270110090000_CreateTrains\")]\npublic class CreateTrains : Migration\n{\n    protected override void Up(MigrationBuilder migration) => migration.CreateTable(\"Trains\", table => new\n    {\n        Id = table.Column<int>(nullable: false),\n        Name = table.Column<string>(nullable: false)\n    }, constraints: table => table.PrimaryKey(\"PK_Trains\", train => train.Id));\n}\n\n[DbContext(typeof(Station)), Migration(\"20270111090000_UniqueName\")]\npublic class UniqueName : Migration\n{\n    protected override void Up(MigrationBuilder migration)\n    {\n    }\n\n    protected override void Down(MigrationBuilder migration)\n    {\n    }\n}\n\npublic class Station(DbContextOptions<Station> options) : DbContext(options);\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "POST /to/UniqueName\nGET /indexes",
+      "expectedStdout": "POST /to/UniqueName\n204 No Content\n\nGET /indexes\n200 OK\n[\"IX_Trains_Name, уникальный: 1\"]\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "POST /to/UniqueName\nPOST /to/CreateTrains\nGET /indexes",
+      "expectedStdout": "POST /to/UniqueName\n204 No Content\n\nPOST /to/CreateTrains\n204 No Content\n\nGET /indexes\n200 OK\n[]\n"
+    }
+  ],
+  "hints": [
+    "Вперёд: `migration.CreateIndex(\"IX_Trains_Name\", \"Trains\", \"Name\", unique: true)`.",
+    "Назад: `migration.DropIndex(\"IX_Trains_Name\", \"Trains\")`.",
+    "Порядок аргументов: имя индекса, таблица, колонка."
+  ],
+  "solution": "using Microsoft.EntityFrameworkCore;\nusing Microsoft.EntityFrameworkCore.Infrastructure;\nusing Microsoft.EntityFrameworkCore.Migrations;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddDbContext<Station>(options => options.UseSqlite(\"Data Source=station.db\"));\nvar app = builder.Build();\n\napp.MapPost(\"/to/{name}\", async (string name, Station db) =>\n{\n    await db.GetService<IMigrator>().MigrateAsync(name);\n    return Results.NoContent();\n});\napp.MapGet(\"/indexes\", async (Station db) => await db.Database\n    .SqlQuery<string>($\"SELECT name || ', уникальный: ' || \\\"unique\\\" AS Value FROM pragma_index_list('Trains')\")\n    .ToListAsync());\n\napp.Run();\n\n[DbContext(typeof(Station)), Migration(\"20270110090000_CreateTrains\")]\npublic class CreateTrains : Migration\n{\n    protected override void Up(MigrationBuilder migration) => migration.CreateTable(\"Trains\", table => new\n    {\n        Id = table.Column<int>(nullable: false),\n        Name = table.Column<string>(nullable: false)\n    }, constraints: table => table.PrimaryKey(\"PK_Trains\", train => train.Id));\n}\n\n[DbContext(typeof(Station)), Migration(\"20270111090000_UniqueName\")]\npublic class UniqueName : Migration\n{\n    protected override void Up(MigrationBuilder migration) =>\n        migration.CreateIndex(\"IX_Trains_Name\", \"Trains\", \"Name\", unique: true);\n\n    protected override void Down(MigrationBuilder migration) => migration.DropIndex(\"IX_Trains_Name\", \"Trains\");\n}\n\npublic class Station(DbContextOptions<Station> options) : DbContext(options);\n",
+  "explanation": "База сходила вперёд и вернулась, поезд не потерялся.",
+  "difficulty": "medium"
+}

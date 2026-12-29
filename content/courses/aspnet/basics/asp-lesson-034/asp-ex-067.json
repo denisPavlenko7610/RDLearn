@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-067",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Второго семёрочного не будет",
+  "purpose": "Уникальность обещает только база.",
+  "statement": "Сделай номер места `Code` уникальным, чтобы второй билет на то же место не продался.",
+  "starterCode": "using Microsoft.EntityFrameworkCore;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddDbContext<Desk>(options => options.UseSqlite(\"Data Source=desk.db\"));\nvar app = builder.Build();\n\nusing (var scope = app.Services.CreateScope())\n    scope.ServiceProvider.GetRequiredService<Desk>().Database.EnsureCreated();\n\napp.MapPost(\"/tickets/{code}\", async (string code, Desk db) =>\n{\n    db.Tickets.Add(new Ticket { Code = code });\n    try\n    {\n        await db.SaveChangesAsync();\n        return Results.NoContent();\n    }\n    catch (DbUpdateException)\n    {\n        return Results.Conflict(\"Место занято\");\n    }\n});\n\napp.Run();\n\npublic class Ticket\n{\n    public int Id { get; set; }\n    public required string Code { get; set; }\n}\n\npublic class Desk(DbContextOptions<Desk> options) : DbContext(options)\n{\n    public DbSet<Ticket> Tickets => Set<Ticket>();\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "POST /tickets/7A\nPOST /tickets/7A",
+      "expectedStdout": "POST /tickets/7A\n204 No Content\n\nPOST /tickets/7A\nfail: DbUpdateException: An error occurred while saving the entity changes. See the inner exception for details.\n409 Conflict\n\"Место занято\"\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "POST /tickets/1B\nPOST /tickets/2B\nPOST /tickets/1B",
+      "expectedStdout": "POST /tickets/1B\n204 No Content\n\nPOST /tickets/2B\n204 No Content\n\nPOST /tickets/1B\nfail: DbUpdateException: An error occurred while saving the entity changes. See the inner exception for details.\n409 Conflict\n\"Место занято\"\n"
+    }
+  ],
+  "hints": [
+    "Правила пишут в `OnModelCreating`.",
+    "Индекс по свойству: `model.Entity<Ticket>().HasIndex(ticket => ticket.Code)`.",
+    "К нему добавляют `.IsUnique()`."
+  ],
+  "solution": "using Microsoft.EntityFrameworkCore;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddDbContext<Desk>(options => options.UseSqlite(\"Data Source=desk.db\"));\nvar app = builder.Build();\n\nusing (var scope = app.Services.CreateScope())\n    scope.ServiceProvider.GetRequiredService<Desk>().Database.EnsureCreated();\n\napp.MapPost(\"/tickets/{code}\", async (string code, Desk db) =>\n{\n    db.Tickets.Add(new Ticket { Code = code });\n    try\n    {\n        await db.SaveChangesAsync();\n        return Results.NoContent();\n    }\n    catch (DbUpdateException)\n    {\n        return Results.Conflict(\"Место занято\");\n    }\n});\n\napp.Run();\n\npublic class Ticket\n{\n    public int Id { get; set; }\n    public required string Code { get; set; }\n}\n\npublic class Desk(DbContextOptions<Desk> options) : DbContext(options)\n{\n    public DbSet<Ticket> Tickets => Set<Ticket>();\n\n    protected override void OnModelCreating(ModelBuilder model) =>\n        model.Entity<Ticket>().HasIndex(ticket => ticket.Code).IsUnique();\n}\n",
+  "explanation": "Второй билет на место база не приняла.",
+  "difficulty": "easy"
+}

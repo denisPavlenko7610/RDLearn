@@ -15,6 +15,8 @@ export const components: readonly (readonly [title: string, file: string])[] = [
     ['Roslyn (MIT)', 'roslyn.txt'],
     ['Roslyn third-party notices', 'roslyn-third-party.txt'],
     ['ASP.NET Core (MIT)', 'aspnetcore.txt'],
+    ['Entity Framework Core (MIT)', 'dotnet-runtime.txt'],
+    ['SQLitePCLRaw (Apache 2.0)', 'apache-2.0.txt'],
     ['Microsoft.OpenApi (MIT)', 'microsoft-openapi.txt'],
     ['Pyodide (MPL 2.0)', 'pyodide.txt'],
     ['Lua (MIT)', 'lua.txt'],

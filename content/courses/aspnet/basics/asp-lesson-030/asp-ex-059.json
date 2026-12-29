@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-059",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Дешевле ста",
+  "purpose": "Фильтр и порядок должна делать база, а не программа.",
+  "statement": "`GET /tickets?max=100` возвращает названия билетов не дороже `max`, от дешёвых к дорогим.",
+  "starterCode": "using Microsoft.EntityFrameworkCore;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddDbContext<Desk>(options => options.UseSqlite(\"Data Source=desk.db\"));\nvar app = builder.Build();\n\nusing (var scope = app.Services.CreateScope())\n    scope.ServiceProvider.GetRequiredService<Desk>().Database.EnsureCreated();\n\napp.MapGet(\"/tickets\", async (int max, Desk db) => await db.Tickets\n    .Select(ticket => ticket.Name)\n    .ToListAsync());\n\napp.Run();\n\npublic class Ticket\n{\n    public int Id { get; set; }\n    public required string Name { get; set; }\n    public int Price { get; set; }\n}\n\npublic class Desk(DbContextOptions<Desk> options) : DbContext(options)\n{\n    public DbSet<Ticket> Tickets => Set<Ticket>();\n\n    protected override void OnModelCreating(ModelBuilder model) => model.Entity<Ticket>().HasData(\n        new Ticket { Id = 1, Name = \"Маяк\", Price = 90 },\n        new Ticket { Id = 2, Name = \"Горы\", Price = 240 },\n        new Ticket { Id = 3, Name = \"Порт\", Price = 40 });\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /tickets?max=100",
+      "expectedStdout": "GET /tickets?max=100\n200 OK\n[\"Порт\",\"Маяк\"]\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "GET /tickets?max=300\nGET /tickets?max=10",
+      "expectedStdout": "GET /tickets?max=300\n200 OK\n[\"Порт\",\"Маяк\",\"Горы\"]\n\nGET /tickets?max=10\n200 OK\n[]\n"
+    }
+  ],
+  "hints": [
+    "Условие: `Where(ticket => ticket.Price <= max)`.",
+    "Порядок: `OrderBy(ticket => ticket.Price)`.",
+    "Оба вызова ставят до `Select`."
+  ],
+  "solution": "using Microsoft.EntityFrameworkCore;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddDbContext<Desk>(options => options.UseSqlite(\"Data Source=desk.db\"));\nvar app = builder.Build();\n\nusing (var scope = app.Services.CreateScope())\n    scope.ServiceProvider.GetRequiredService<Desk>().Database.EnsureCreated();\n\napp.MapGet(\"/tickets\", async (int max, Desk db) => await db.Tickets\n    .Where(ticket => ticket.Price <= max)\n    .OrderBy(ticket => ticket.Price)\n    .Select(ticket => ticket.Name)\n    .ToListAsync());\n\napp.Run();\n\npublic class Ticket\n{\n    public int Id { get; set; }\n    public required string Name { get; set; }\n    public int Price { get; set; }\n}\n\npublic class Desk(DbContextOptions<Desk> options) : DbContext(options)\n{\n    public DbSet<Ticket> Tickets => Set<Ticket>();\n\n    protected override void OnModelCreating(ModelBuilder model) => model.Entity<Ticket>().HasData(\n        new Ticket { Id = 1, Name = \"Маяк\", Price = 90 },\n        new Ticket { Id = 2, Name = \"Горы\", Price = 240 },\n        new Ticket { Id = 3, Name = \"Порт\", Price = 40 });\n}\n",
+  "explanation": "Условие и порядок уехали в SQL, лишних строк никто не возил.",
+  "difficulty": "easy"
+}

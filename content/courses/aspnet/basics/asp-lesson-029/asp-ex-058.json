@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-058",
+  "locale": "ru",
+  "revision": 2,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Таблица поездов",
+  "purpose": "Класс, DbSet и регистрация: три места, без которых базы нет.",
+  "statement": "Опиши класс `Train` со свойствами `Id`, обязательным `Name` и `Seats`. Добавь в контекст таблицу `Trains`.",
+  "starterCode": "using Microsoft.EntityFrameworkCore;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddDbContext<Station>(options => options.UseSqlite(\"Data Source=station.db\"));\nvar app = builder.Build();\n\nusing (var scope = app.Services.CreateScope())\n    scope.ServiceProvider.GetRequiredService<Station>().Database.EnsureCreated();\n\napp.MapGet(\"/tables\", (Station db) => \"Таблиц пока нет\");\n// Убери решётки, когда появятся класс и таблица\n// app.MapPost(\"/trains\", async (Train train, Station db) =>\n// {\n//     db.Trains.Add(train);\n//     await db.SaveChangesAsync();\n//     return Results.Created($\"/trains/{train.Id}\", train);\n// });\n\napp.Run();\n\npublic class Station(DbContextOptions<Station> options) : DbContext(options)\n{\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "POST /trains\n{\"name\": \"Синица\", \"seats\": 60}",
+      "expectedStdout": "POST /trains\n201 Created\nLocation: /trains/1\n{\"id\":1,\"name\":\"Синица\",\"seats\":60}\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "POST /trains\n{\"name\": \"Сова\", \"seats\": 24}\n\nPOST /trains\n{\"name\": \"Чайка\", \"seats\": 80}",
+      "expectedStdout": "POST /trains\n201 Created\nLocation: /trains/1\n{\"id\":1,\"name\":\"Сова\",\"seats\":24}\n\nPOST /trains\n201 Created\nLocation: /trains/2\n{\"id\":2,\"name\":\"Чайка\",\"seats\":80}\n"
+    }
+  ],
+  "hints": [
+    "Первичный ключ это `public int Id { get; set; }`.",
+    "Обязательное имя: `public required string Name { get; set; }`.",
+    "Таблица: `public DbSet<Train> Trains => Set<Train>();`"
+  ],
+  "solution": "using Microsoft.EntityFrameworkCore;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddDbContext<Station>(options => options.UseSqlite(\"Data Source=station.db\"));\nvar app = builder.Build();\n\nusing (var scope = app.Services.CreateScope())\n    scope.ServiceProvider.GetRequiredService<Station>().Database.EnsureCreated();\n\napp.MapGet(\"/tables\", (Station db) => db.Database.GenerateCreateScript().Trim());\napp.MapPost(\"/trains\", async (Train train, Station db) =>\n{\n    db.Trains.Add(train);\n    await db.SaveChangesAsync();\n    return Results.Created($\"/trains/{train.Id}\", train);\n});\n\napp.Run();\n\npublic class Train\n{\n    public int Id { get; set; }\n    public required string Name { get; set; }\n    public int Seats { get; set; }\n}\n\npublic class Station(DbContextOptions<Station> options) : DbContext(options)\n{\n    public DbSet<Train> Trains => Set<Train>();\n}\n",
+  "explanation": "По трём свойствам EF Core создал таблицу с тремя колонками.",
+  "difficulty": "medium"
+}

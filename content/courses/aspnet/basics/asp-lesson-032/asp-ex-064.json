@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-064",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Добавить станцию",
+  "purpose": "Новую строку можно привязать к другой одним внешним ключом.",
+  "statement": "`POST /lines/{lineId}/stops` принимает `{ \"name\": … }` и добавляет станцию на линию. Нет линии: 404. Ответ 201 с адресом `/stops/{id}` и без тела.",
+  "starterCode": "using Microsoft.EntityFrameworkCore;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddDbContext<City>(options => options.UseSqlite(\"Data Source=city.db\"));\nvar app = builder.Build();\n\nusing (var scope = app.Services.CreateScope())\n    scope.ServiceProvider.GetRequiredService<City>().Database.EnsureCreated();\n\napp.MapPost(\"/lines/{lineId:int}/stops\", async (int lineId, NewStop input, City db) =>\n{\n    await Task.Yield();\n    return Results.Ok();\n});\napp.MapGet(\"/lines\", async (City db) => await db.Lines\n    .Select(line => new { line.Name, stops = line.Stops.Select(stop => stop.Name) })\n    .ToListAsync());\n\napp.Run();\n\nrecord NewStop(string Name);\n\npublic class Line\n{\n    public int Id { get; set; }\n    public required string Name { get; set; }\n    public List<Stop> Stops { get; set; } = [];\n}\n\npublic class Stop\n{\n    public int Id { get; set; }\n    public required string Name { get; set; }\n    public int LineId { get; set; }\n}\n\npublic class City(DbContextOptions<City> options) : DbContext(options)\n{\n    public DbSet<Line> Lines => Set<Line>();\n    public DbSet<Stop> Stops => Set<Stop>();\n\n    protected override void OnModelCreating(ModelBuilder model) => model.Entity<Line>().HasData(\n        new Line { Id = 1, Name = \"Красная\" },\n        new Line { Id = 2, Name = \"Синяя\" });\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "POST /lines/1/stops\n{\"name\": \"Порт\"}\n\nGET /lines",
+      "expectedStdout": "POST /lines/1/stops\n201 Created\nLocation: /stops/1\n\nGET /lines\n200 OK\n[{\"name\":\"Красная\",\"stops\":[\"Порт\"]},{\"name\":\"Синяя\",\"stops\":[]}]\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "POST /lines/2/stops\n{\"name\": \"Маяк\"}\n\nPOST /lines/7/stops\n{\"name\": \"Нигде\"}\n\nGET /lines",
+      "expectedStdout": "POST /lines/2/stops\n201 Created\nLocation: /stops/1\n\nPOST /lines/7/stops\n404 Not Found\n\nGET /lines\n200 OK\n[{\"name\":\"Красная\",\"stops\":[]},{\"name\":\"Синяя\",\"stops\":[\"Маяк\"]}]\n"
+    }
+  ],
+  "hints": [
+    "Есть ли линия, скажет `await db.Lines.AnyAsync(line => line.Id == lineId)`.",
+    "Создай `new Stop { Name = ..., LineId = lineId }`, добавь в `db.Stops`, сохрани.",
+    "`Results.Created($\"/stops/{stop.Id}\", null)`"
+  ],
+  "solution": "using Microsoft.EntityFrameworkCore;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddDbContext<City>(options => options.UseSqlite(\"Data Source=city.db\"));\nvar app = builder.Build();\n\nusing (var scope = app.Services.CreateScope())\n    scope.ServiceProvider.GetRequiredService<City>().Database.EnsureCreated();\n\napp.MapPost(\"/lines/{lineId:int}/stops\", async (int lineId, NewStop input, City db) =>\n{\n    if (!await db.Lines.AnyAsync(line => line.Id == lineId))\n        return Results.NotFound();\n\n    var stop = new Stop { Name = input.Name, LineId = lineId };\n    db.Stops.Add(stop);\n    await db.SaveChangesAsync();\n    return Results.Created($\"/stops/{stop.Id}\", null);\n});\napp.MapGet(\"/lines\", async (City db) => await db.Lines\n    .Select(line => new { line.Name, stops = line.Stops.Select(stop => stop.Name) })\n    .ToListAsync());\n\napp.Run();\n\nrecord NewStop(string Name);\n\npublic class Line\n{\n    public int Id { get; set; }\n    public required string Name { get; set; }\n    public List<Stop> Stops { get; set; } = [];\n}\n\npublic class Stop\n{\n    public int Id { get; set; }\n    public required string Name { get; set; }\n    public int LineId { get; set; }\n}\n\npublic class City(DbContextOptions<City> options) : DbContext(options)\n{\n    public DbSet<Line> Lines => Set<Line>();\n    public DbSet<Stop> Stops => Set<Stop>();\n\n    protected override void OnModelCreating(ModelBuilder model) => model.Entity<Line>().HasData(\n        new Line { Id = 1, Name = \"Красная\" },\n        new Line { Id = 2, Name = \"Синяя\" });\n}\n",
+  "explanation": "Саму линию читать не пришлось: хватило её номера.",
+  "difficulty": "medium"
+}

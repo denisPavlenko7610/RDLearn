@@ -16,7 +16,10 @@ MetadataReference[] references =
 ];
 MetadataReference[] webReferences =
 [
-	.. references, .. platform.Where(file => Path.GetDirectoryName(file) == Path.GetFullPath(web)).Select(file => MetadataReference.CreateFromFile(file))
+	.. references,
+	.. platform
+		.Where(file => Path.GetDirectoryName(file) == Path.GetFullPath(web) || IsDatabase(Path.GetFileName(file)))
+		.Select(file => MetadataReference.CreateFromFile(file))
 ];
 CSharpParseOptions parseOptions = new(LanguageVersion.Latest);
 SyntaxTree languageTypes = CSharpSyntaxTree.ParseText(LanguageSupport.Source, parseOptions);
@@ -59,6 +62,8 @@ Parallel.For(0, programs.Length, index =>
 );
 
 File.WriteAllText(args[2], JsonSerializer.Serialize(results, json));
+
+static bool IsDatabase(string file) => file.StartsWith("Microsoft.EntityFrameworkCore") || file == "Microsoft.Data.Sqlite.dll";
 
 internal record Input(string Source, bool Nullable, bool Web);
 

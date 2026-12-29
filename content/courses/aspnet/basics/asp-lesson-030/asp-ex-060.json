@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-060",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Дополнить по условию",
+  "purpose": "Поиск с необязательными фильтрами есть почти в каждом API.",
+  "statement": "У `GET /trains` два необязательных параметра: `city` и `minSeats`. Каждый добавляет своё условие, только если его передали. Без них приходят все поезда по алфавиту.",
+  "starterCode": "using Microsoft.EntityFrameworkCore;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddDbContext<Station>(options => options.UseSqlite(\"Data Source=station.db\"));\nvar app = builder.Build();\n\nusing (var scope = app.Services.CreateScope())\n    scope.ServiceProvider.GetRequiredService<Station>().Database.EnsureCreated();\n\napp.MapGet(\"/trains\", async (string? city, int? minSeats, Station db) =>\n{\n    IQueryable<Train> trains = db.Trains;\n    return await trains.OrderBy(train => train.Name).Select(train => train.Name).ToListAsync();\n});\n\napp.Run();\n\npublic class Train\n{\n    public int Id { get; set; }\n    public required string Name { get; set; }\n    public required string City { get; set; }\n    public int Seats { get; set; }\n}\n\npublic class Station(DbContextOptions<Station> options) : DbContext(options)\n{\n    public DbSet<Train> Trains => Set<Train>();\n\n    protected override void OnModelCreating(ModelBuilder model) => model.Entity<Train>().HasData(\n        new Train { Id = 1, Name = \"Синица\", City = \"Порт\", Seats = 60 },\n        new Train { Id = 2, Name = \"Сова\", City = \"Порт\", Seats = 24 },\n        new Train { Id = 3, Name = \"Чайка\", City = \"Маяк\", Seats = 80 });\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /trains?city=Порт\nGET /trains?city=Порт&minSeats=50\nGET /trains",
+      "expectedStdout": "GET /trains?city=Порт\n200 OK\n[\"Синица\",\"Сова\"]\n\nGET /trains?city=Порт&minSeats=50\n200 OK\n[\"Синица\"]\n\nGET /trains\n200 OK\n[\"Синица\",\"Сова\",\"Чайка\"]\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "GET /trains?minSeats=50\nGET /trains?city=Маяк",
+      "expectedStdout": "GET /trains?minSeats=50\n200 OK\n[\"Синица\",\"Чайка\"]\n\nGET /trains?city=Маяк\n200 OK\n[\"Чайка\"]\n"
+    }
+  ],
+  "hints": [
+    "Начни с `IQueryable<Train> trains = db.Trains;`.",
+    "Дальше `if (city is not null) trains = trains.Where(...)`.",
+    "Второе условие такое же, только с `minSeats`."
+  ],
+  "solution": "using Microsoft.EntityFrameworkCore;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddDbContext<Station>(options => options.UseSqlite(\"Data Source=station.db\"));\nvar app = builder.Build();\n\nusing (var scope = app.Services.CreateScope())\n    scope.ServiceProvider.GetRequiredService<Station>().Database.EnsureCreated();\n\napp.MapGet(\"/trains\", async (string? city, int? minSeats, Station db) =>\n{\n    IQueryable<Train> trains = db.Trains;\n    if (city is not null)\n        trains = trains.Where(train => train.City == city);\n    if (minSeats is not null)\n        trains = trains.Where(train => train.Seats >= minSeats);\n\n    return await trains.OrderBy(train => train.Name).Select(train => train.Name).ToListAsync();\n});\n\napp.Run();\n\npublic class Train\n{\n    public int Id { get; set; }\n    public required string Name { get; set; }\n    public required string City { get; set; }\n    public int Seats { get; set; }\n}\n\npublic class Station(DbContextOptions<Station> options) : DbContext(options)\n{\n    public DbSet<Train> Trains => Set<Train>();\n\n    protected override void OnModelCreating(ModelBuilder model) => model.Entity<Train>().HasData(\n        new Train { Id = 1, Name = \"Синица\", City = \"Порт\", Seats = 60 },\n        new Train { Id = 2, Name = \"Сова\", City = \"Порт\", Seats = 24 },\n        new Train { Id = 3, Name = \"Чайка\", City = \"Маяк\", Seats = 80 });\n}\n",
+  "explanation": "Два `if` дали четыре разных запроса, и ни одного лишнего условия.",
+  "difficulty": "medium"
+}

@@ -910,3 +910,12 @@
 | Кай | forty-two-times | asp-ex-926 |
 | Рен | repair-box | asp-ex-927 |
 | Марк | busy-line | asp-ex-928 |
+| Рен | chalk-and-rag | asp-ex-929 |
+| Иона | three-carts | asp-ex-930 |
+| Сэм | soup-is-cocoa | asp-ex-931 |
+| Мира | two-notebooks | asp-ex-932 |
+| Кай | known-by-breath | asp-ex-933 |
+| Вера | offended-lock | asp-ex-934 |
+| Аравинд | down-the-pipe | asp-ex-935 |
+| Дельта | one-chair-two | asp-ex-936 |
+| Марк | rule-furniture | asp-ex-937 |

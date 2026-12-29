@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-072",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Перелить какао",
+  "purpose": "Перевод состоит из двух шагов, и половина хуже, чем ничего.",
+  "statement": "`POST /pour?from=1&to=2&amount=5` убавляет в одном термосе и прибавляет в другом. Если в первом не хватает, отвечай 409 и ничего не меняй. Сейчас какао прибавляется из воздуха. Поставь оба шага в транзакцию.",
+  "starterCode": "using Microsoft.EntityFrameworkCore;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddDbContext<Cafe>(options => options.UseSqlite(\"Data Source=cafe.db\"));\nvar app = builder.Build();\n\nusing (var scope = app.Services.CreateScope())\n    scope.ServiceProvider.GetRequiredService<Cafe>().Database.EnsureCreated();\n\napp.MapPost(\"/pour\", async (int from, int to, int amount, Cafe db) =>\n{\n    await db.Flasks.Where(flask => flask.Id == to)\n        .ExecuteUpdateAsync(set => set.SetProperty(flask => flask.Cups, flask => flask.Cups + amount));\n    int poured = await db.Flasks.Where(flask => flask.Id == from && flask.Cups >= amount)\n        .ExecuteUpdateAsync(set => set.SetProperty(flask => flask.Cups, flask => flask.Cups - amount));\n    if (poured == 0)\n        return Results.Conflict(\"Столько не нальёшь\");\n\n    return Results.NoContent();\n});\napp.MapGet(\"/flasks\", async (Cafe db) => await db.Flasks.Select(flask => flask.Cups).ToListAsync());\n\napp.Run();\n\npublic class Flask\n{\n    public int Id { get; set; }\n    public int Cups { get; set; }\n}\n\npublic class Cafe(DbContextOptions<Cafe> options) : DbContext(options)\n{\n    public DbSet<Flask> Flasks => Set<Flask>();\n\n    protected override void OnModelCreating(ModelBuilder model) =>\n        model.Entity<Flask>().HasData(new Flask { Id = 1, Cups = 8 }, new Flask { Id = 2, Cups = 1 });\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "POST /pour?from=1&to=2&amount=20\nGET /flasks",
+      "expectedStdout": "POST /pour?from=1&to=2&amount=20\n409 Conflict\n\"Столько не нальёшь\"\n\nGET /flasks\n200 OK\n[8,1]\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "POST /pour?from=1&to=2&amount=5\nPOST /pour?from=1&to=2&amount=5\nGET /flasks",
+      "expectedStdout": "POST /pour?from=1&to=2&amount=5\n204 No Content\n\nPOST /pour?from=1&to=2&amount=5\n409 Conflict\n\"Столько не нальёшь\"\n\nGET /flasks\n200 OK\n[3,6]\n"
+    }
+  ],
+  "hints": [
+    "В начале: `await using var transaction = await db.Database.BeginTransactionAsync();`.",
+    "`return` без `CommitAsync` вернёт всё как было.",
+    "Перед успешным ответом: `await transaction.CommitAsync();`"
+  ],
+  "solution": "using Microsoft.EntityFrameworkCore;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddDbContext<Cafe>(options => options.UseSqlite(\"Data Source=cafe.db\"));\nvar app = builder.Build();\n\nusing (var scope = app.Services.CreateScope())\n    scope.ServiceProvider.GetRequiredService<Cafe>().Database.EnsureCreated();\n\napp.MapPost(\"/pour\", async (int from, int to, int amount, Cafe db) =>\n{\n    await using var transaction = await db.Database.BeginTransactionAsync();\n\n    await db.Flasks.Where(flask => flask.Id == to)\n        .ExecuteUpdateAsync(set => set.SetProperty(flask => flask.Cups, flask => flask.Cups + amount));\n    int poured = await db.Flasks.Where(flask => flask.Id == from && flask.Cups >= amount)\n        .ExecuteUpdateAsync(set => set.SetProperty(flask => flask.Cups, flask => flask.Cups - amount));\n    if (poured == 0)\n        return Results.Conflict(\"Столько не нальёшь\");\n\n    await transaction.CommitAsync();\n    return Results.NoContent();\n});\napp.MapGet(\"/flasks\", async (Cafe db) => await db.Flasks.Select(flask => flask.Cups).ToListAsync());\n\napp.Run();\n\npublic class Flask\n{\n    public int Id { get; set; }\n    public int Cups { get; set; }\n}\n\npublic class Cafe(DbContextOptions<Cafe> options) : DbContext(options)\n{\n    public DbSet<Flask> Flasks => Set<Flask>();\n\n    protected override void OnModelCreating(ModelBuilder model) =>\n        model.Entity<Flask>().HasData(new Flask { Id = 1, Cups = 8 }, new Flask { Id = 2, Cups = 1 });\n}\n",
+  "explanation": "Какао либо перелили, либо не трогали.",
+  "difficulty": "medium"
+}

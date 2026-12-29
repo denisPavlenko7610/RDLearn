@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-937",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Правило как мебель без инструкции",
+  "purpose": "Собрать разбросанное правило в одну службу.",
+  "request": {
+    "programId": "rule-furniture",
+    "speaker": "mark",
+    "mood": "thinking",
+    "text": "Половину правила знает касса, половину склад, а про вторники помнит только Сэм. Собери его в одном месте, пока Сэм не ушёл в отпуск.",
+    "after": {
+      "mood": "happy",
+      "text": "Правило целое, лишних деталей не осталось. Даже шестигранник вернули."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Проверь порядок: ушедший поезд важнее вторника. И билет без возврата остаётся в базе."
+    }
+  },
+  "statement": "Допиши `RefundService.Refund(id)`. Нет билета: `null`. За сутки и раньше (`HoursLeft >= 24`) возвращают всю цену, позже половину, а во вторник (`IsTuesday`) всегда всю. После ушедшего поезда (`HoursLeft <= 0`) возвращают `0`, и билет остаётся. Возвращённый билет удали.",
+  "starterCode": "using Microsoft.EntityFrameworkCore;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddDbContext<Desk>(options => options.UseSqlite(\"Data Source=desk.db\"));\nbuilder.Services.AddScoped<RefundService>();\nvar app = builder.Build();\n\nusing (var scope = app.Services.CreateScope())\n    scope.ServiceProvider.GetRequiredService<Desk>().Database.EnsureCreated();\n\napp.MapPost(\"/tickets/{id:int}/refund\", async (int id, RefundService refunds) =>\n    await refunds.Refund(id) is { } money ? Results.Ok(money) : Results.NotFound());\napp.MapGet(\"/tickets\", async (Desk db) => await db.Tickets.Select(ticket => ticket.Id).ToListAsync());\n\napp.Run();\n\npublic class RefundService(Desk db)\n{\n    public async Task<int?> Refund(int id)\n    {\n        await Task.Yield();\n        return null;\n    }\n}\n\npublic class Ticket\n{\n    public int Id { get; set; }\n    public int Price { get; set; }\n    public int HoursLeft { get; set; }\n    public bool IsTuesday { get; set; }\n}\n\npublic class Desk(DbContextOptions<Desk> options) : DbContext(options)\n{\n    public DbSet<Ticket> Tickets => Set<Ticket>();\n\n    protected override void OnModelCreating(ModelBuilder model) => model.Entity<Ticket>().HasData(\n        new Ticket { Id = 1, Price = 100, HoursLeft = 48 },\n        new Ticket { Id = 2, Price = 100, HoursLeft = 5 },\n        new Ticket { Id = 3, Price = 80, HoursLeft = 5, IsTuesday = true },\n        new Ticket { Id = 4, Price = 80, HoursLeft = 0, IsTuesday = true });\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "POST /tickets/1/refund\nPOST /tickets/2/refund\nGET /tickets",
+      "expectedStdout": "POST /tickets/1/refund\n200 OK\n100\n\nPOST /tickets/2/refund\n200 OK\n50\n\nGET /tickets\n200 OK\n[3,4]\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "POST /tickets/3/refund\nPOST /tickets/4/refund\nPOST /tickets/9/refund\nGET /tickets",
+      "expectedStdout": "POST /tickets/3/refund\n200 OK\n80\n\nPOST /tickets/4/refund\n200 OK\n0\n\nPOST /tickets/9/refund\n404 Not Found\n\nGET /tickets\n200 OK\n[1,2,4]\n"
+    }
+  ],
+  "hints": [
+    "Сначала отказы: нет билета, поезд ушёл.",
+    "Деньги: `ticket.IsTuesday || ticket.HoursLeft >= 24 ? ticket.Price : ticket.Price / 2`.",
+    "Удаление: `Remove` и `SaveChangesAsync`, только когда деньги возвращают."
+  ],
+  "solution": "using Microsoft.EntityFrameworkCore;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddDbContext<Desk>(options => options.UseSqlite(\"Data Source=desk.db\"));\nbuilder.Services.AddScoped<RefundService>();\nvar app = builder.Build();\n\nusing (var scope = app.Services.CreateScope())\n    scope.ServiceProvider.GetRequiredService<Desk>().Database.EnsureCreated();\n\napp.MapPost(\"/tickets/{id:int}/refund\", async (int id, RefundService refunds) =>\n    await refunds.Refund(id) is { } money ? Results.Ok(money) : Results.NotFound());\napp.MapGet(\"/tickets\", async (Desk db) => await db.Tickets.Select(ticket => ticket.Id).ToListAsync());\n\napp.Run();\n\npublic class RefundService(Desk db)\n{\n    public async Task<int?> Refund(int id)\n    {\n        if (await db.Tickets.FindAsync(id) is not { } ticket)\n            return null;\n        if (ticket.HoursLeft <= 0)\n            return 0;\n\n        db.Tickets.Remove(ticket);\n        await db.SaveChangesAsync();\n        return ticket.IsTuesday || ticket.HoursLeft >= 24 ? ticket.Price : ticket.Price / 2;\n    }\n}\n\npublic class Ticket\n{\n    public int Id { get; set; }\n    public int Price { get; set; }\n    public int HoursLeft { get; set; }\n    public bool IsTuesday { get; set; }\n}\n\npublic class Desk(DbContextOptions<Desk> options) : DbContext(options)\n{\n    public DbSet<Ticket> Tickets => Set<Ticket>();\n\n    protected override void OnModelCreating(ModelBuilder model) => model.Entity<Ticket>().HasData(\n        new Ticket { Id = 1, Price = 100, HoursLeft = 48 },\n        new Ticket { Id = 2, Price = 100, HoursLeft = 5 },\n        new Ticket { Id = 3, Price = 80, HoursLeft = 5, IsTuesday = true },\n        new Ticket { Id = 4, Price = 80, HoursLeft = 0, IsTuesday = true });\n}\n",
+  "explanation": "Правило собрано целиком, и вторники больше не держатся на памяти Сэма.",
+  "difficulty": "hard"
+}

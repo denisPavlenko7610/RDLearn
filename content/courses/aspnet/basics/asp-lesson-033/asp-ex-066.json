@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-066",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Имена по номерам",
+  "purpose": "Когда номера известны заранее, хватает одного запроса с Contains.",
+  "statement": "`GET /names?ids=1&ids=3` возвращает словарь «номер: имя» только для этих гостей, одним запросом. Неизвестные номера пропускай.",
+  "starterCode": "using Microsoft.EntityFrameworkCore;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddDbContext<Desk>(options => options.UseSqlite(\"Data Source=desk.db\"));\nvar app = builder.Build();\n\nusing (var scope = app.Services.CreateScope())\n    scope.ServiceProvider.GetRequiredService<Desk>().Database.EnsureCreated();\n\napp.MapGet(\"/names\", (int[] ids, Desk db) => new Dictionary<int, string>());\n\napp.Run();\n\npublic class Guest\n{\n    public int Id { get; set; }\n    public required string Name { get; set; }\n}\n\npublic class Desk(DbContextOptions<Desk> options) : DbContext(options)\n{\n    public DbSet<Guest> Guests => Set<Guest>();\n\n    protected override void OnModelCreating(ModelBuilder model) => model.Entity<Guest>().HasData(\n        new Guest { Id = 1, Name = \"Зоя\" },\n        new Guest { Id = 2, Name = \"Тимур\" },\n        new Guest { Id = 3, Name = \"Лада\" });\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /names?ids=1&ids=3",
+      "expectedStdout": "GET /names?ids=1&ids=3\n200 OK\n{\"1\":\"Зоя\",\"3\":\"Лада\"}\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "GET /names?ids=2\nGET /names?ids=3&ids=99",
+      "expectedStdout": "GET /names?ids=2\n200 OK\n{\"2\":\"Тимур\"}\n\nGET /names?ids=3&ids=99\n200 OK\n{\"3\":\"Лада\"}\n"
+    }
+  ],
+  "hints": [
+    "Условие: `Where(guest => ids.Contains(guest.Id))`.",
+    "Словарь соберёт `ToDictionaryAsync`.",
+    "`ToDictionaryAsync(guest => guest.Id, guest => guest.Name)`"
+  ],
+  "solution": "using Microsoft.EntityFrameworkCore;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddDbContext<Desk>(options => options.UseSqlite(\"Data Source=desk.db\"));\nvar app = builder.Build();\n\nusing (var scope = app.Services.CreateScope())\n    scope.ServiceProvider.GetRequiredService<Desk>().Database.EnsureCreated();\n\napp.MapGet(\"/names\", async (int[] ids, Desk db) => await db.Guests\n    .Where(guest => ids.Contains(guest.Id))\n    .ToDictionaryAsync(guest => guest.Id, guest => guest.Name));\n\napp.Run();\n\npublic class Guest\n{\n    public int Id { get; set; }\n    public required string Name { get; set; }\n}\n\npublic class Desk(DbContextOptions<Desk> options) : DbContext(options)\n{\n    public DbSet<Guest> Guests => Set<Guest>();\n\n    protected override void OnModelCreating(ModelBuilder model) => model.Entity<Guest>().HasData(\n        new Guest { Id = 1, Name = \"Зоя\" },\n        new Guest { Id = 2, Name = \"Тимур\" },\n        new Guest { Id = 3, Name = \"Лада\" });\n}\n",
+  "explanation": "Сколько бы номеров ни пришло, поездка до базы одна.",
+  "difficulty": "medium"
+}

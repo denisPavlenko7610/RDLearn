@@ -13,6 +13,7 @@ using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Primitives;
 
 /// <summary>
@@ -88,6 +89,8 @@ public sealed partial class WebLessons : IServer, IObserver<DiagnosticListener>,
 		foreach (Match request in RequestLine().Matches(requests.ReplaceLineEndings("\n")))
 		{
 			await Send(request);
+			// The clock of a browser moves by milliseconds, and OutputCache ignores an answer that is zero milliseconds old.
+			await Task.Delay(3);
 		}
 	}
 
@@ -309,7 +312,7 @@ public sealed partial class WebLessons : IServer, IObserver<DiagnosticListener>,
 			}
 		}
 
-		services.AddSingleton<ILoggerProvider, Journal>();
+		services.AddSingleton(this).AddSingleton<ILoggerProvider, Journal>();
 		RuntimeValidation.Add(services);
 		// Controllers are searched for in the assembly of the process, which in a browser is the runner and not the program.
 		if (_program is not null && services.FirstOrDefault(service => service.ImplementationInstance is ApplicationPartManager) is { } parts)
@@ -402,12 +405,34 @@ public sealed partial class WebLessons : IServer, IObserver<DiagnosticListener>,
 	}
 
 	/// <summary>Prints what the learner's code writes to the log, and every error.</summary>
-	private sealed class Journal : ILoggerProvider
+	private sealed class Journal(WebLessons server, IOptions<LoggerFilterOptions> filters) : ILoggerProvider
 	{
-		public ILogger CreateLogger(string categoryName) => new Lines(categoryName);
+		private const string Commands = "Microsoft.EntityFrameworkCore.Database.Command";
+
+		public ILogger CreateLogger(string categoryName) => categoryName == Commands && filters.Value.Rules.Any(rule => rule.CategoryName == Commands)
+			? new Queries(server)
+			: new Lines(categoryName);
 
 		public void Dispose()
 		{
+		}
+
+		/// <summary>
+		/// The SQL that answers a request. A lesson asks for it as a real project does, with a filter of the log;
+		/// the SQL that fills the tables before the first request is left out.
+		/// </summary>
+		private sealed class Queries(WebLessons server) : ILogger
+		{
+			public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+			public bool IsEnabled(LogLevel level) => server._count > 0 && level == LogLevel.Information;
+
+			public void Log<TState>(LogLevel level, EventId id, TState state, Exception? error, Func<TState, Exception?, string> format)
+			{
+				if (IsEnabled(level) && format(state, error).Split('\n', 2) is [_, var sql])
+				{
+					Console.WriteLine("sql: " + sql.ReplaceLineEndings("\n     "));
+				}
+			}
 		}
 
 		private sealed class Lines(string category) : ILogger

@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-073",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Правило переезжает",
+  "purpose": "Правило в службе работает для всех адресов сразу.",
+  "statement": "Билет для школьников до 16 лет вдвое дешевле, но правило знает только адрес `/desk`. Перенеси его в метод `GetPrice(age)` службы `PriceService` и вызови из обоих адресов.",
+  "starterCode": "var builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddScoped<PriceService>();\nvar app = builder.Build();\n\napp.MapGet(\"/desk\", (int age) => $\"Касса: {(age < 16 ? 40 : 80)}\");\napp.MapGet(\"/app\", (int age) => $\"Приложение: {80}\");\n\napp.Run();\n\npublic class PriceService\n{\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /desk?age=12\nGET /app?age=12",
+      "expectedStdout": "GET /desk?age=12\n200 OK\nКасса: 40\n\nGET /app?age=12\n200 OK\nПриложение: 40\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "GET /desk?age=40\nGET /app?age=15\nGET /app?age=16",
+      "expectedStdout": "GET /desk?age=40\n200 OK\nКасса: 80\n\nGET /app?age=15\n200 OK\nПриложение: 40\n\nGET /app?age=16\n200 OK\nПриложение: 80\n"
+    }
+  ],
+  "hints": [
+    "Метод: `public int GetPrice(int age) => age < 16 ? 40 : 80;`",
+    "Адрес просит службу параметром: `(int age, PriceService prices)`.",
+    "Оба адреса вызывают `prices.GetPrice(age)`."
+  ],
+  "solution": "var builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddScoped<PriceService>();\nvar app = builder.Build();\n\napp.MapGet(\"/desk\", (int age, PriceService prices) => $\"Касса: {prices.GetPrice(age)}\");\napp.MapGet(\"/app\", (int age, PriceService prices) => $\"Приложение: {prices.GetPrice(age)}\");\n\napp.Run();\n\npublic class PriceService\n{\n    public int GetPrice(int age) => age < 16 ? 40 : 80;\n}\n",
+  "explanation": "Касса и приложение больше не спорят о цене.",
+  "difficulty": "easy"
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-931",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Суп стал какао",
+  "purpose": "PATCH меняет только то, что прислали.",
+  "request": {
+    "programId": "soup-is-cocoa",
+    "speaker": "sam",
+    "mood": "worried",
+    "text": "Я хотел поменять цену какао, а поменял всё меню. Гости второй день едят сладкий суп. Пусть меняется только то, что я назвал.",
+    "after": {
+      "mood": "laugh",
+      "text": "Какао снова какао. Но один гость попросил вернуть сладкий суп. Подумаю."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Прислал цену, а имя не тронул. Значит, и сервер имя трогать не должен."
+    }
+  },
+  "statement": "`PATCH /menu/{id}` принимает `{ \"name\": …, \"price\": … }`, оба поля необязательны. Меняй только присланные. Нет блюда: 404. Иначе верни изменённое блюдо.",
+  "starterCode": "using Microsoft.EntityFrameworkCore;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddDbContext<Cafe>(options => options.UseSqlite(\"Data Source=cafe.db\"));\nvar app = builder.Build();\n\nusing (var scope = app.Services.CreateScope())\n    scope.ServiceProvider.GetRequiredService<Cafe>().Database.EnsureCreated();\n\napp.MapPatch(\"/menu/{id:int}\", async (int id, DishPatch patch, Cafe db) =>\n{\n    if (await db.Dishes.FindAsync(id) is not { } dish)\n        return Results.NotFound();\n\n    dish.Name = patch.Name!;\n    return Results.Ok(dish);\n});\napp.MapGet(\"/menu\", async (Cafe db) => await db.Dishes.AsNoTracking().ToListAsync());\n\napp.Run();\n\nrecord DishPatch(string? Name, int? Price);\n\npublic class Dish\n{\n    public int Id { get; set; }\n    public required string Name { get; set; }\n    public int Price { get; set; }\n}\n\npublic class Cafe(DbContextOptions<Cafe> options) : DbContext(options)\n{\n    public DbSet<Dish> Dishes => Set<Dish>();\n\n    protected override void OnModelCreating(ModelBuilder model) => model.Entity<Dish>().HasData(\n        new Dish { Id = 1, Name = \"какао\", Price = 30 },\n        new Dish { Id = 2, Name = \"суп\", Price = 70 });\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "PATCH /menu/1\n{\"price\": 35}\n\nGET /menu",
+      "expectedStdout": "PATCH /menu/1\n200 OK\n{\"id\":1,\"name\":\"какао\",\"price\":35}\n\nGET /menu\n200 OK\n[{\"id\":1,\"name\":\"какао\",\"price\":35},{\"id\":2,\"name\":\"суп\",\"price\":70}]\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "PATCH /menu/2\n{\"name\": \"суп дня\"}\n\nPATCH /menu/5\n{\"price\": 1}\n\nGET /menu",
+      "expectedStdout": "PATCH /menu/2\n200 OK\n{\"id\":2,\"name\":\"суп дня\",\"price\":70}\n\nPATCH /menu/5\n404 Not Found\n\nGET /menu\n200 OK\n[{\"id\":1,\"name\":\"какао\",\"price\":30},{\"id\":2,\"name\":\"суп дня\",\"price\":70}]\n"
+    }
+  ],
+  "hints": [
+    "Тело: `record DishPatch(string? Name, int? Price);`, оба свойства могут быть `null`.",
+    "`dish.Name = patch.Name ?? dish.Name;`",
+    "Не забудь `SaveChangesAsync` перед ответом."
+  ],
+  "solution": "using Microsoft.EntityFrameworkCore;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddDbContext<Cafe>(options => options.UseSqlite(\"Data Source=cafe.db\"));\nvar app = builder.Build();\n\nusing (var scope = app.Services.CreateScope())\n    scope.ServiceProvider.GetRequiredService<Cafe>().Database.EnsureCreated();\n\napp.MapPatch(\"/menu/{id:int}\", async (int id, DishPatch patch, Cafe db) =>\n{\n    if (await db.Dishes.FindAsync(id) is not { } dish)\n        return Results.NotFound();\n\n    dish.Name = patch.Name ?? dish.Name;\n    dish.Price = patch.Price ?? dish.Price;\n    await db.SaveChangesAsync();\n    return Results.Ok(dish);\n});\napp.MapGet(\"/menu\", async (Cafe db) => await db.Dishes.AsNoTracking().ToListAsync());\n\napp.Run();\n\nrecord DishPatch(string? Name, int? Price);\n\npublic class Dish\n{\n    public int Id { get; set; }\n    public required string Name { get; set; }\n    public int Price { get; set; }\n}\n\npublic class Cafe(DbContextOptions<Cafe> options) : DbContext(options)\n{\n    public DbSet<Dish> Dishes => Set<Dish>();\n\n    protected override void OnModelCreating(ModelBuilder model) => model.Entity<Dish>().HasData(\n        new Dish { Id = 1, Name = \"какао\", Price = 30 },\n        new Dish { Id = 2, Name = \"суп\", Price = 70 });\n}\n",
+  "explanation": "Прислали цену, поменялась цена. Суп остался супом.",
+  "difficulty": "hard"
+}

@@ -1,6 +1,6 @@
 # CF-203 — C# эталоны в браузерном WASM runner
 
-Проверено: 2026-12-29T22:37:20.814Z. Chromium headless загрузил production preview runner; задания отправлены в собранный runtime Worker через контракт Check. stdout сравнивался с эталоном CF-202 (.NET 10); нормализованы только CRLF/LF.
+Проверено: 2026-12-29T23:04:49.348Z. Chromium headless загрузил production preview runner; задания отправлены в собранный runtime Worker через контракт Check. stdout сравнивался с эталоном CF-202 (.NET 10); нормализованы только CRLF/LF.
 
 | ID | Результат | Статус runner | Ожидалось | Получено |
 |---|---|---|---|---|
@@ -568,6 +568,24 @@
 | asp-ex-054 | PASS | passed | `POST /letters/bad\nwarn: Пропущено: bad\n202 Accepted\n\nPOST /letters/hello\ninfo: Отправлено: hello\n202 Accepted\n` | `POST /letters/bad\nwarn: Пропущено: bad\n202 Accepted\n\nPOST /letters/hello\ninfo: Отправлено: hello\n202 Accepted\n` |
 | asp-ex-055 | PASS | passed | `GET /weather\n200 OK\nПогоды нет, зато есть какао\n` | `GET /weather\n200 OK\nПогоды нет, зато есть какао\n` |
 | asp-ex-056 | PASS | passed | `GET /way/port/north\n200 OK\nкарта для http://maps.example/routes/port/north\n` | `GET /way/port/north\n200 OK\nкарта для http://maps.example/routes/port/north\n` |
+| asp-ex-057 | PASS | passed | `POST /found/зонт\n204 No Content\n\nGET /found\n200 OK\n[{"id":1,"name":"зонт"}]\n` | `POST /found/зонт\n204 No Content\n\nGET /found\n200 OK\n[{"id":1,"name":"зонт"}]\n` |
+| asp-ex-058 | PASS | passed | `POST /trains\n201 Created\nLocation: /trains/1\n{"id":1,"name":"Синица","seats":60}\n` | `POST /trains\n201 Created\nLocation: /trains/1\n{"id":1,"name":"Синица","seats":60}\n` |
+| asp-ex-059 | PASS | passed | `GET /tickets?max=100\n200 OK\n["Порт","Маяк"]\n` | `GET /tickets?max=100\n200 OK\n["Порт","Маяк"]\n` |
+| asp-ex-060 | PASS | passed | `GET /trains?city=Порт\n200 OK\n["Синица","Сова"]\n\nGET /trains?city=Порт&minSeats=50\n200 OK\n["Синица"]\n\nGET /trains\n200 OK\n["Синица","Сова","Чайка"]\n` | `GET /trains?city=Порт\n200 OK\n["Синица","Сова"]\n\nGET /trains?city=Порт&minSeats=50\n200 OK\n["Синица"]\n\nGET /trains\n200 OK\n["Синица","Сова","Чайка"]\n` |
+| asp-ex-061 | PASS | passed | `DELETE /menu/2\n204 No Content\n\nGET /menu\n200 OK\n["какао"]\n` | `DELETE /menu/2\n204 No Content\n\nGET /menu\n200 OK\n["какао"]\n` |
+| asp-ex-062 | PASS | passed | `POST /sale/10\n200 OK\n2\n\nGET /menu\n200 OK\n["какао: 30","суп: 72","пирог: 90"]\n` | `POST /sale/10\n200 OK\n2\n\nGET /menu\n200 OK\n["какао: 30","суп: 72","пирог: 90"]\n` |
+| asp-ex-063 | PASS | passed | `GET /trains/1\n200 OK\n{"name":"Синица","seats":[40,20]}\n` | `GET /trains/1\n200 OK\n{"name":"Синица","seats":[40,20]}\n` |
+| asp-ex-064 | PASS | passed | `POST /lines/1/stops\n201 Created\nLocation: /stops/1\n\nGET /lines\n200 OK\n[{"name":"Красная","stops":["Порт"]},{"name":"Синяя","stops":[]}]\n` | `POST /lines/1/stops\n201 Created\nLocation: /stops/1\n\nGET /lines\n200 OK\n[{"name":"Красная","stops":["Порт"]},{"name":"Синяя","stops":[]}]\n` |
+| asp-ex-065 | PASS | passed | `GET /board\nЗапросов к базе: 1\n200 OK\n["Синица: 2","Сова: 1"]\n` | `GET /board\nЗапросов к базе: 1\n200 OK\n["Синица: 2","Сова: 1"]\n` |
+| asp-ex-066 | PASS | passed | `GET /names?ids=1&ids=3\n200 OK\n{"1":"Зоя","3":"Лада"}\n` | `GET /names?ids=1&ids=3\n200 OK\n{"1":"Зоя","3":"Лада"}\n` |
+| asp-ex-067 | PASS | passed | `POST /tickets/7A\n204 No Content\n\nPOST /tickets/7A\nfail: DbUpdateException: An error occurred while saving the entity changes. See the inner exception for details.\n409 Conflict\n"Место занято"\n` | `POST /tickets/7A\n204 No Content\n\nPOST /tickets/7A\nfail: DbUpdateException: An error occurred while saving the entity changes. See the inner exception for details.\n409 Conflict\n"Место занято"\n` |
+| asp-ex-068 | PASS | passed | `POST /trains/Синица/Repair\n204 No Content\n\nGET /raw\n200 OK\n["Синица: Repair"]\n` | `POST /trains/Синица/Repair\n204 No Content\n\nGET /raw\n200 OK\n["Синица: Repair"]\n` |
+| asp-ex-069 | PASS | passed | `POST /migrate\n200 OK\n["20270110090000_CreateParts"]\n` | `POST /migrate\n200 OK\n["20270110090000_CreateParts"]\n` |
+| asp-ex-070 | PASS | passed | `POST /to/UniqueName\n204 No Content\n\nGET /indexes\n200 OK\n["IX_Trains_Name, уникальный: 1"]\n` | `POST /to/UniqueName\n204 No Content\n\nGET /indexes\n200 OK\n["IX_Trains_Name, уникальный: 1"]\n` |
+| asp-ex-071 | PASS | passed | `POST /cups/take\n204 No Content\n\nPOST /cups/take\n409 Conflict\n"Кружек нет"\n\nGET /cups\n200 OK\n0\n` | `POST /cups/take\n204 No Content\n\nPOST /cups/take\n409 Conflict\n"Кружек нет"\n\nGET /cups\n200 OK\n0\n` |
+| asp-ex-072 | PASS | passed | `POST /pour?from=1&to=2&amount=20\n409 Conflict\n"Столько не нальёшь"\n\nGET /flasks\n200 OK\n[8,1]\n` | `POST /pour?from=1&to=2&amount=20\n409 Conflict\n"Столько не нальёшь"\n\nGET /flasks\n200 OK\n[8,1]\n` |
+| asp-ex-073 | PASS | passed | `GET /desk?age=12\n200 OK\nКасса: 40\n\nGET /app?age=12\n200 OK\nПриложение: 40\n` | `GET /desk?age=12\n200 OK\nКасса: 40\n\nGET /app?age=12\n200 OK\nПриложение: 40\n` |
+| asp-ex-074 | PASS | passed | `POST /trips/1/book\n204 No Content\n\nPOST /trips/1/book\n409 Conflict\n"Мест нет"\n` | `POST /trips/1/book\n204 No Content\n\nPOST /trips/1/book\n409 Conflict\n"Мест нет"\n` |
 | asp-ex-901 | PASS | passed | `GET /north\n200 OK\nСевер: путь 2\n\nGET /south\n200 OK\nЮг: путь 5\n` | `GET /north\n200 OK\nСевер: путь 2\n\nGET /south\n200 OK\nЮг: путь 5\n` |
 | asp-ex-902 | PASS | passed | `GET /doors/5\n200 OK\nСлужебная дверь 5\n\nGET /doors/north\n200 OK\nЗал: north\n` | `GET /doors/5\n200 OK\nСлужебная дверь 5\n\nGET /doors/north\n200 OK\nЗал: north\n` |
 | asp-ex-903 | PASS | passed | `POST /messages/4\n200 OK\n[4] Маяк: туман\n` | `POST /messages/4\n200 OK\n[4] Маяк: туман\n` |
@@ -596,7 +614,16 @@
 | asp-ex-926 | PASS | passed | `POST /lift\n200 OK\nЕду\n\nPOST /lift\n200 OK\nЕду\n\nPOST /lift\n429 Too Many Requests\n\nPOST /lift\n200 OK\nЕду\n` | `POST /lift\n200 OK\nЕду\n\nPOST /lift\n200 OK\nЕду\n\nPOST /lift\n429 Too Many Requests\n\nPOST /lift\n200 OK\nЕду\n` |
 | asp-ex-927 | PASS | passed | `POST /repairs/kettle\n202 Accepted\nLocation: /repairs/kettle\n\nGET /repairs/kettle\n200 OK\nготово\n` | `POST /repairs/kettle\n202 Accepted\nLocation: /repairs/kettle\n\nGET /repairs/kettle\n200 OK\nготово\n` |
 | asp-ex-928 | PASS | passed | `GET /weather\nwarn: Попытка 1 не удалась\nwarn: Попытка 2 не удалась\n200 OK\nясно\n` | `GET /weather\nwarn: Попытка 1 не удалась\nwarn: Попытка 2 не удалась\n200 OK\nясно\n` |
+| asp-ex-929 | PASS | passed | `POST /parts\n201 Created\nLocation: /parts/1\n{"id":1,"name":"болт","count":40}\n\nGET /parts/1\n200 OK\n{"id":1,"name":"болт","count":40}\n\nGET /parts/2\n404 Not Found\n` | `POST /parts\n201 Created\nLocation: /parts/1\n{"id":1,"name":"болт","count":40}\n\nGET /parts/1\n200 OK\n{"id":1,"name":"болт","count":40}\n\nGET /parts/2\n404 Not Found\n` |
+| asp-ex-930 | PASS | passed | `GET /cards?day=вторник&page=1\n200 OK\n{"total":3,"items":[{"title":"Маяк","pages":9},{"title":"Билет","pages":2}]}\n` | `GET /cards?day=вторник&page=1\n200 OK\n{"total":3,"items":[{"title":"Маяк","pages":9},{"title":"Билет","pages":2}]}\n` |
+| asp-ex-931 | PASS | passed | `PATCH /menu/1\n200 OK\n{"id":1,"name":"какао","price":35}\n\nGET /menu\n200 OK\n[{"id":1,"name":"какао","price":35},{"id":2,"name":"суп","price":70}]\n` | `PATCH /menu/1\n200 OK\n{"id":1,"name":"какао","price":35}\n\nGET /menu\n200 OK\n[{"id":1,"name":"какао","price":35},{"id":2,"name":"суп","price":70}]\n` |
+| asp-ex-932 | PASS | passed | `GET /board\n200 OK\n[{"name":"Красная","count":1,"first":"Порт"},{"name":"Синяя","count":2,"first":"Депо"},{"name":"Старая","count":0,"first":null}]\n` | `GET /board\n200 OK\n[{"name":"Красная","count":1,"first":"Порт"},{"name":"Синяя","count":2,"first":"Депо"},{"name":"Старая","count":0,"first":null}]\n` |
+| asp-ex-933 | PASS | passed | `GET /summary\nЗапросов к базе: 1\n200 OK\n[{"name":"Маяк","guests":2,"bags":5},{"name":"Порт","guests":1,"bags":1}]\n` | `GET /summary\nЗапросов к базе: 1\n200 OK\n[{"name":"Маяк","guests":2,"bags":5},{"name":"Порт","guests":1,"bags":1}]\n` |
+| asp-ex-934 | PASS | passed | `POST /keys/7\n204 No Content\n\nPOST /keys/7\nfail: DbUpdateException: An error occurred while saving the entity changes. See the inner exception for details.\n409 Conflict\n"Такого ключа быть не может"\n\nGET /keys\n200 OK\n[7]\n` | `POST /keys/7\n204 No Content\n\nPOST /keys/7\nfail: DbUpdateException: An error occurred while saving the entity changes. See the inner exception for details.\n409 Conflict\n"Такого ключа быть не может"\n\nGET /keys\n200 OK\n[7]\n` |
+| asp-ex-935 | PASS | passed | `POST /migrate\n204 No Content\n\nGET /floors\n200 OK\n[{"id":1,"name":"Депо","height":3},{"id":2,"name":"Чердак","height":2}]\n` | `POST /migrate\n204 No Content\n\nGET /floors\n200 OK\n[{"id":1,"name":"Депо","height":3},{"id":2,"name":"Чердак","height":2}]\n` |
+| asp-ex-936 | PASS | passed | `PUT /seats/1\n200 OK\n{"id":1,"owner":"Марк","version":2}\n\nPUT /seats/1\n409 Conflict\n"Место уже занял Марк"\n` | `PUT /seats/1\n200 OK\n{"id":1,"owner":"Марк","version":2}\n\nPUT /seats/1\n409 Conflict\n"Место уже занял Марк"\n` |
+| asp-ex-937 | PASS | passed | `POST /tickets/1/refund\n200 OK\n100\n\nPOST /tickets/2/refund\n200 OK\n50\n\nGET /tickets\n200 OK\n[3,4]\n` | `POST /tickets/1/refund\n200 OK\n100\n\nPOST /tickets/2/refund\n200 OK\n50\n\nGET /tickets\n200 OK\n[3,4]\n` |
 
-Итог: **592/592**.
+Итог: **619/619**.
 
 Повторить: `npm run content:verify-wasm` (нужны отчёт CF-202 и браузер: Microsoft Edge на Windows, Chromium из Playwright на других системах).

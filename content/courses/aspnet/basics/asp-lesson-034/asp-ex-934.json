@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-934",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Два ключа и обиженный замок",
+  "purpose": "Правила в базе и понятный ответ на каждое нарушение.",
+  "request": {
+    "programId": "offended-lock",
+    "speaker": "vera",
+    "mood": "worried",
+    "text": "Два ключа с номером семь, а я три дня подозревала замок. Он обиделся и сломался по-настоящему. Пусть такое не запишет никто.",
+    "after": {
+      "mood": "happy",
+      "text": "Номер семь один на всё депо. Перед замком я извинилась, он пока думает."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Повтор и номер ноль должна отвергать сама база, а не проверка в коде."
+    }
+  },
+  "statement": "Номер ключа уникален и больше нуля, оба правила держит база. Нарушение любого из них: 409 с текстом `Такого ключа быть не может`. Нарушение правил SQLite это код 19 у `SqliteException`.",
+  "starterCode": "using Microsoft.Data.Sqlite;\nusing Microsoft.EntityFrameworkCore;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddDbContext<Depot>(options => options.UseSqlite(\"Data Source=depot.db\"));\nvar app = builder.Build();\n\nusing (var scope = app.Services.CreateScope())\n    scope.ServiceProvider.GetRequiredService<Depot>().Database.EnsureCreated();\n\napp.MapPost(\"/keys/{number:int}\", async (int number, Depot db) =>\n{\n    db.Keys.Add(new Key { Number = number });\n    await db.SaveChangesAsync();\n    return Results.NoContent();\n});\napp.MapGet(\"/keys\", async (Depot db) => await db.Keys.Select(key => key.Number).ToListAsync());\n\napp.Run();\n\npublic class Key\n{\n    public int Id { get; set; }\n    public int Number { get; set; }\n}\n\npublic class Depot(DbContextOptions<Depot> options) : DbContext(options)\n{\n    public DbSet<Key> Keys => Set<Key>();\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "POST /keys/7\nPOST /keys/7\nGET /keys",
+      "expectedStdout": "POST /keys/7\n204 No Content\n\nPOST /keys/7\nfail: DbUpdateException: An error occurred while saving the entity changes. See the inner exception for details.\n409 Conflict\n\"Такого ключа быть не может\"\n\nGET /keys\n200 OK\n[7]\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "POST /keys/0\nPOST /keys/3\nGET /keys",
+      "expectedStdout": "POST /keys/0\nfail: DbUpdateException: An error occurred while saving the entity changes. See the inner exception for details.\n409 Conflict\n\"Такого ключа быть не может\"\n\nPOST /keys/3\n204 No Content\n\nGET /keys\n200 OK\n[3]\n"
+    }
+  ],
+  "hints": [
+    "Индекс: `HasIndex(key => key.Number).IsUnique()`.",
+    "Условие: `ToTable(table => table.HasCheckConstraint(\"CK_Number\", \"Number > 0\"))`.",
+    "Ловить: `catch (DbUpdateException exception) when (exception.InnerException is SqliteException { SqliteErrorCode: 19 })`."
+  ],
+  "solution": "using Microsoft.Data.Sqlite;\nusing Microsoft.EntityFrameworkCore;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddDbContext<Depot>(options => options.UseSqlite(\"Data Source=depot.db\"));\nvar app = builder.Build();\n\nusing (var scope = app.Services.CreateScope())\n    scope.ServiceProvider.GetRequiredService<Depot>().Database.EnsureCreated();\n\napp.MapPost(\"/keys/{number:int}\", async (int number, Depot db) =>\n{\n    db.Keys.Add(new Key { Number = number });\n    try\n    {\n        await db.SaveChangesAsync();\n        return Results.NoContent();\n    }\n    catch (DbUpdateException exception) when (exception.InnerException is SqliteException { SqliteErrorCode: 19 })\n    {\n        return Results.Conflict(\"Такого ключа быть не может\");\n    }\n});\napp.MapGet(\"/keys\", async (Depot db) => await db.Keys.Select(key => key.Number).ToListAsync());\n\napp.Run();\n\npublic class Key\n{\n    public int Id { get; set; }\n    public int Number { get; set; }\n}\n\npublic class Depot(DbContextOptions<Depot> options) : DbContext(options)\n{\n    public DbSet<Key> Keys => Set<Key>();\n\n    protected override void OnModelCreating(ModelBuilder model) => model.Entity<Key>(key =>\n    {\n        key.HasIndex(item => item.Number).IsUnique();\n        key.ToTable(table => table.HasCheckConstraint(\"CK_Number\", \"Number > 0\"));\n    });\n}\n",
+  "explanation": "Замок цел: ключ либо правильный, либо его нет.",
+  "difficulty": "hard"
+}

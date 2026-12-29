@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-061",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Снять с меню",
+  "purpose": "Удаление это найти, убрать и сохранить.",
+  "statement": "`DELETE /menu/{id}` удаляет блюдо и отвечает 204, а если его нет, отвечает 404.",
+  "starterCode": "using Microsoft.EntityFrameworkCore;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddDbContext<Cafe>(options => options.UseSqlite(\"Data Source=cafe.db\"));\nvar app = builder.Build();\n\nusing (var scope = app.Services.CreateScope())\n    scope.ServiceProvider.GetRequiredService<Cafe>().Database.EnsureCreated();\n\napp.MapDelete(\"/menu/{id:int}\", async (int id, Cafe db) =>\n{\n    if (await db.Dishes.FindAsync(id) is not { } dish)\n        return Results.NotFound();\n\n    return Results.NoContent();\n});\napp.MapGet(\"/menu\", async (Cafe db) => await db.Dishes.Select(dish => dish.Name).ToListAsync());\n\napp.Run();\n\npublic class Dish\n{\n    public int Id { get; set; }\n    public required string Name { get; set; }\n}\n\npublic class Cafe(DbContextOptions<Cafe> options) : DbContext(options)\n{\n    public DbSet<Dish> Dishes => Set<Dish>();\n\n    protected override void OnModelCreating(ModelBuilder model) => model.Entity<Dish>().HasData(\n        new Dish { Id = 1, Name = \"какао\" },\n        new Dish { Id = 2, Name = \"вчерашний суп\" });\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "DELETE /menu/2\nGET /menu",
+      "expectedStdout": "DELETE /menu/2\n204 No Content\n\nGET /menu\n200 OK\n[\"какао\"]\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "DELETE /menu/1\nDELETE /menu/1\nGET /menu",
+      "expectedStdout": "DELETE /menu/1\n204 No Content\n\nDELETE /menu/1\n404 Not Found\n\nGET /menu\n200 OK\n[\"вчерашний суп\"]\n"
+    }
+  ],
+  "hints": [
+    "Найди блюдо через `FindAsync`.",
+    "Удаляет `db.Dishes.Remove(dish)`.",
+    "После него нужен `SaveChangesAsync`."
+  ],
+  "solution": "using Microsoft.EntityFrameworkCore;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddDbContext<Cafe>(options => options.UseSqlite(\"Data Source=cafe.db\"));\nvar app = builder.Build();\n\nusing (var scope = app.Services.CreateScope())\n    scope.ServiceProvider.GetRequiredService<Cafe>().Database.EnsureCreated();\n\napp.MapDelete(\"/menu/{id:int}\", async (int id, Cafe db) =>\n{\n    if (await db.Dishes.FindAsync(id) is not { } dish)\n        return Results.NotFound();\n\n    db.Dishes.Remove(dish);\n    await db.SaveChangesAsync();\n    return Results.NoContent();\n});\napp.MapGet(\"/menu\", async (Cafe db) => await db.Dishes.Select(dish => dish.Name).ToListAsync());\n\napp.Run();\n\npublic class Dish\n{\n    public int Id { get; set; }\n    public required string Name { get; set; }\n}\n\npublic class Cafe(DbContextOptions<Cafe> options) : DbContext(options)\n{\n    public DbSet<Dish> Dishes => Set<Dish>();\n\n    protected override void OnModelCreating(ModelBuilder model) => model.Entity<Dish>().HasData(\n        new Dish { Id = 1, Name = \"какао\" },\n        new Dish { Id = 2, Name = \"вчерашний суп\" });\n}\n",
+  "explanation": "Повторное удаление честно ответило 404.",
+  "difficulty": "easy"
+}

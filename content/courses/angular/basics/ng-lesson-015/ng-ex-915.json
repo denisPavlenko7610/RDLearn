@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "ng-ex-915",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "angular",
   "kind": "WebPage",
   "title": "Нетерпеливый заказ",
@@ -22,7 +22,7 @@
     }
   },
   "statement": "Пока заказ готовится, новые нажатия нужно пропускать. Сейчас `mergeMap` печёт на каждое. Выбери нужный оператор.",
-  "starterCode": "import {Component, signal} from '@angular/core';\nimport {takeUntilDestroyed} from '@angular/core/rxjs-interop';\nimport {delay, mergeMap, of, Subject} from 'rxjs';\n\nconst bake = () => of('пирог').pipe(delay(200));\n\n@Component({\n    selector: 'app-root',\n    template: `<button (click)=\"clicks.next()\">Заказать</button><p>пирогов: {{ pies() }}</p>`,\n})\nexport class App {\n    readonly clicks = new Subject<void>();\n    readonly pies = signal(0);\n\n    constructor() {\n        this.clicks\n            .pipe(mergeMap(bake), takeUntilDestroyed())\n            .subscribe(() => this.pies.update(count => count + 1));\n    }\n}\n",
+  "starterCode": "import {Component, signal} from '@angular/core';\nimport {takeUntilDestroyed} from '@angular/core/rxjs-interop';\nimport {delay, mergeMap, of, Subject} from 'rxjs';\n\nconst bake = () => of('пирог').pipe(delay(800));\n\n@Component({\n    selector: 'app-root',\n    template: `<button (click)=\"clicks.next()\">Заказать</button><p>пирогов: {{ pies() }}</p>`,\n})\nexport class App {\n    readonly clicks = new Subject<void>();\n    readonly pies = signal(0);\n\n    constructor() {\n        this.clicks\n            .pipe(mergeMap(bake), takeUntilDestroyed())\n            .subscribe(() => this.pies.update(count => count + 1));\n    }\n}\n",
   "tests": [
     {
       "id": "goal-1",
@@ -33,7 +33,7 @@
         "click button",
         "click button",
         "click button",
-        "wait 300"
+        "wait 1000"
       ]
     }
   ],
@@ -41,7 +41,7 @@
     "`switchMap` начал бы заново. А нужно не замечать новые.",
     "`exhaustMap` занят, пока не закончит."
   ],
-  "solution": "import {Component, signal} from '@angular/core';\nimport {takeUntilDestroyed} from '@angular/core/rxjs-interop';\nimport {delay, exhaustMap, of, Subject} from 'rxjs';\n\nconst bake = () => of('пирог').pipe(delay(200));\n\n@Component({\n    selector: 'app-root',\n    template: `<button (click)=\"clicks.next()\">Заказать</button><p>пирогов: {{ pies() }}</p>`,\n})\nexport class App {\n    readonly clicks = new Subject<void>();\n    readonly pies = signal(0);\n\n    constructor() {\n        this.clicks\n            .pipe(exhaustMap(bake), takeUntilDestroyed())\n            .subscribe(() => this.pies.update(count => count + 1));\n    }\n}\n",
+  "solution": "import {Component, signal} from '@angular/core';\nimport {takeUntilDestroyed} from '@angular/core/rxjs-interop';\nimport {delay, exhaustMap, of, Subject} from 'rxjs';\n\nconst bake = () => of('пирог').pipe(delay(800));\n\n@Component({\n    selector: 'app-root',\n    template: `<button (click)=\"clicks.next()\">Заказать</button><p>пирогов: {{ pies() }}</p>`,\n})\nexport class App {\n    readonly clicks = new Subject<void>();\n    readonly pies = signal(0);\n\n    constructor() {\n        this.clicks\n            .pipe(exhaustMap(bake), takeUntilDestroyed())\n            .subscribe(() => this.pies.update(count => count + 1));\n    }\n}\n",
   "explanation": "Закончил первый, и следующее нажатие снова сработает.",
   "difficulty": "hard"
 }

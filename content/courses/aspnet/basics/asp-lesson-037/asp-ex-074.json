@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-074",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Служба без HTTP",
+  "purpose": "Итог дела и статус ответа это разные вещи.",
+  "statement": "`BookingService.Book(tripId)` возвращает `Booked`, `Full` или `NoTrip`. Допиши адрес: `Booked` это 204, `Full` это 409 с текстом `Мест нет`, `NoTrip` это 404.",
+  "starterCode": "using Microsoft.EntityFrameworkCore;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddDbContext<Desk>(options => options.UseSqlite(\"Data Source=desk.db\"));\nbuilder.Services.AddScoped<BookingService>();\nvar app = builder.Build();\n\nusing (var scope = app.Services.CreateScope())\n    scope.ServiceProvider.GetRequiredService<Desk>().Database.EnsureCreated();\n\napp.MapPost(\"/trips/{id:int}/book\", async (int id, BookingService booking) =>\n{\n    await booking.Book(id);\n    return Results.Ok();\n});\n\napp.Run();\n\npublic enum Booking { Booked, Full, NoTrip }\n\npublic class BookingService(Desk db)\n{\n    public async Task<Booking> Book(int tripId)\n    {\n        int booked = await db.Trips.Where(trip => trip.Id == tripId && trip.Left > 0)\n            .ExecuteUpdateAsync(set => set.SetProperty(trip => trip.Left, trip => trip.Left - 1));\n        if (booked > 0)\n            return Booking.Booked;\n        return await db.Trips.AnyAsync(trip => trip.Id == tripId) ? Booking.Full : Booking.NoTrip;\n    }\n}\n\npublic class Trip\n{\n    public int Id { get; set; }\n    public int Left { get; set; }\n}\n\npublic class Desk(DbContextOptions<Desk> options) : DbContext(options)\n{\n    public DbSet<Trip> Trips => Set<Trip>();\n\n    protected override void OnModelCreating(ModelBuilder model) => model.Entity<Trip>().HasData(\n        new Trip { Id = 1, Left = 1 }, new Trip { Id = 2, Left = 3 });\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "POST /trips/1/book\nPOST /trips/1/book",
+      "expectedStdout": "POST /trips/1/book\n204 No Content\n\nPOST /trips/1/book\n409 Conflict\n\"Мест нет\"\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "POST /trips/7/book\nPOST /trips/2/book",
+      "expectedStdout": "POST /trips/7/book\n404 Not Found\n\nPOST /trips/2/book\n204 No Content\n"
+    }
+  ],
+  "hints": [
+    "Вызов: `await booking.Book(id)`.",
+    "Удобно выражение `switch` по значениям перечисления.",
+    "`Booking.Full => Results.Conflict(\"Мест нет\")`"
+  ],
+  "solution": "using Microsoft.EntityFrameworkCore;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddDbContext<Desk>(options => options.UseSqlite(\"Data Source=desk.db\"));\nbuilder.Services.AddScoped<BookingService>();\nvar app = builder.Build();\n\nusing (var scope = app.Services.CreateScope())\n    scope.ServiceProvider.GetRequiredService<Desk>().Database.EnsureCreated();\n\napp.MapPost(\"/trips/{id:int}/book\", async (int id, BookingService booking) =>\n{\n    return await booking.Book(id) switch\n    {\n        Booking.Booked => Results.NoContent(),\n        Booking.Full => Results.Conflict(\"Мест нет\"),\n        _ => Results.NotFound()\n    };\n});\n\napp.Run();\n\npublic enum Booking { Booked, Full, NoTrip }\n\npublic class BookingService(Desk db)\n{\n    public async Task<Booking> Book(int tripId)\n    {\n        int booked = await db.Trips.Where(trip => trip.Id == tripId && trip.Left > 0)\n            .ExecuteUpdateAsync(set => set.SetProperty(trip => trip.Left, trip => trip.Left - 1));\n        if (booked > 0)\n            return Booking.Booked;\n        return await db.Trips.AnyAsync(trip => trip.Id == tripId) ? Booking.Full : Booking.NoTrip;\n    }\n}\n\npublic class Trip\n{\n    public int Id { get; set; }\n    public int Left { get; set; }\n}\n\npublic class Desk(DbContextOptions<Desk> options) : DbContext(options)\n{\n    public DbSet<Trip> Trips => Set<Trip>();\n\n    protected override void OnModelCreating(ModelBuilder model) => model.Entity<Trip>().HasData(\n        new Trip { Id = 1, Left = 1 }, new Trip { Id = 2, Left = 3 });\n}\n",
+  "explanation": "Служба сказала, что случилось, а адрес перевёл это на язык HTTP.",
+  "difficulty": "medium"
+}

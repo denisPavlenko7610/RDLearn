@@ -94,6 +94,21 @@
             System.Net.Http; System.Net.Http.Json; System.Security.Cryptography" />
     </ItemGroup>
 
+    <ItemGroup Condition="'$(Edition)' == 'web'">
+        <!-- Entity Framework Core is downloaded by the first program that needs it (ADR-029). -->
+        <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite.Core" Version="10.0.16" />
+        <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="10.0.16" ExcludeAssets="all" />
+        <ProjectReference Include="../RDLearn.Runner.Sqlite/Microsoft.Data.Sqlite.csproj" />
+        <DatabaseReference Include="
+            Microsoft.EntityFrameworkCore; Microsoft.EntityFrameworkCore.Abstractions; Microsoft.EntityFrameworkCore.Relational;
+            Microsoft.EntityFrameworkCore.Sqlite; Microsoft.Data.Sqlite; System.Data.Common; System.Linq.Queryable;
+            System.ComponentModel.TypeConverter" />
+        <!-- Nobody writes against the whole of System.Data, so the trimmer leaves what Entity Framework Core needs. -->
+        <TrimmerRootAssembly Include="@(DatabaseReference)" Exclude="System.Data.Common; System.ComponentModel.TypeConverter" />
+        <BlazorWebAssemblyLazyLoad Include="@(DatabaseReference->'%(Identity).wasm')" Exclude="System.ComponentModel.TypeConverter.wasm" />
+        <AssemblyMetadata Include="DatabaseReferences" Value="@(DatabaseReference, ',')" />
+    </ItemGroup>
+
     <!-- Controllers bring the whole of Razor with them. Lessons have no views, so the learner does not download it. -->
     <Target Name="LeaveViewsOut" AfterTargets="ILLink" BeforeTargets="_GatherWasmFilesToPublish" Condition="'$(Edition)' == 'web'">
         <ItemGroup>

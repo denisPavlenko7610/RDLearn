@@ -1,6 +1,6 @@
 # CF-204 — Отклонение неверных решений
 
-Проверено: 2026-12-29T22:37:20.815Z. Для каждого задания отправлен C# вариант, печатающий уникальную строку `INTENTIONALLY_WRONG_<ID>`. Ожидаемый вывод задания при этом не менялся; production runner обязан вернуть `failed-tests`.
+Проверено: 2026-12-29T23:04:49.350Z. Для каждого задания отправлен C# вариант, печатающий уникальную строку `INTENTIONALLY_WRONG_<ID>`. Ожидаемый вывод задания при этом не менялся; production runner обязан вернуть `failed-tests`.
 
 | ID | Результат | Статус runner | Ожидалось | Неверный вывод |
 |---|---|---|---|---|
@@ -568,6 +568,24 @@
 | asp-ex-054 | REJECTED | failed-tests | `POST /letters/bad\nwarn: Пропущено: bad\n202 Accepted\n\nPOST /letters/hello\ninfo: Отправлено: hello\n202 Accepted\n` | `INTENTIONALLY_WRONG_asp-ex-054\n` |
 | asp-ex-055 | REJECTED | failed-tests | `GET /weather\n200 OK\nПогоды нет, зато есть какао\n` | `INTENTIONALLY_WRONG_asp-ex-055\n` |
 | asp-ex-056 | REJECTED | failed-tests | `GET /way/port/north\n200 OK\nкарта для http://maps.example/routes/port/north\n` | `INTENTIONALLY_WRONG_asp-ex-056\n` |
+| asp-ex-057 | REJECTED | failed-tests | `POST /found/зонт\n204 No Content\n\nGET /found\n200 OK\n[{"id":1,"name":"зонт"}]\n` | `INTENTIONALLY_WRONG_asp-ex-057\n` |
+| asp-ex-058 | REJECTED | failed-tests | `POST /trains\n201 Created\nLocation: /trains/1\n{"id":1,"name":"Синица","seats":60}\n` | `INTENTIONALLY_WRONG_asp-ex-058\n` |
+| asp-ex-059 | REJECTED | failed-tests | `GET /tickets?max=100\n200 OK\n["Порт","Маяк"]\n` | `INTENTIONALLY_WRONG_asp-ex-059\n` |
+| asp-ex-060 | REJECTED | failed-tests | `GET /trains?city=Порт\n200 OK\n["Синица","Сова"]\n\nGET /trains?city=Порт&minSeats=50\n200 OK\n["Синица"]\n\nGET /trains\n200 OK\n["Синица","Сова","Чайка"]\n` | `INTENTIONALLY_WRONG_asp-ex-060\n` |
+| asp-ex-061 | REJECTED | failed-tests | `DELETE /menu/2\n204 No Content\n\nGET /menu\n200 OK\n["какао"]\n` | `INTENTIONALLY_WRONG_asp-ex-061\n` |
+| asp-ex-062 | REJECTED | failed-tests | `POST /sale/10\n200 OK\n2\n\nGET /menu\n200 OK\n["какао: 30","суп: 72","пирог: 90"]\n` | `INTENTIONALLY_WRONG_asp-ex-062\n` |
+| asp-ex-063 | REJECTED | failed-tests | `GET /trains/1\n200 OK\n{"name":"Синица","seats":[40,20]}\n` | `INTENTIONALLY_WRONG_asp-ex-063\n` |
+| asp-ex-064 | REJECTED | failed-tests | `POST /lines/1/stops\n201 Created\nLocation: /stops/1\n\nGET /lines\n200 OK\n[{"name":"Красная","stops":["Порт"]},{"name":"Синяя","stops":[]}]\n` | `INTENTIONALLY_WRONG_asp-ex-064\n` |
+| asp-ex-065 | REJECTED | failed-tests | `GET /board\nЗапросов к базе: 1\n200 OK\n["Синица: 2","Сова: 1"]\n` | `INTENTIONALLY_WRONG_asp-ex-065\n` |
+| asp-ex-066 | REJECTED | failed-tests | `GET /names?ids=1&ids=3\n200 OK\n{"1":"Зоя","3":"Лада"}\n` | `INTENTIONALLY_WRONG_asp-ex-066\n` |
+| asp-ex-067 | REJECTED | failed-tests | `POST /tickets/7A\n204 No Content\n\nPOST /tickets/7A\nfail: DbUpdateException: An error occurred while saving the entity changes. See the inner exception for details.\n409 Conflict\n"Место занято"\n` | `INTENTIONALLY_WRONG_asp-ex-067\n` |
+| asp-ex-068 | REJECTED | failed-tests | `POST /trains/Синица/Repair\n204 No Content\n\nGET /raw\n200 OK\n["Синица: Repair"]\n` | `INTENTIONALLY_WRONG_asp-ex-068\n` |
+| asp-ex-069 | REJECTED | failed-tests | `POST /migrate\n200 OK\n["20270110090000_CreateParts"]\n` | `INTENTIONALLY_WRONG_asp-ex-069\n` |
+| asp-ex-070 | REJECTED | failed-tests | `POST /to/UniqueName\n204 No Content\n\nGET /indexes\n200 OK\n["IX_Trains_Name, уникальный: 1"]\n` | `INTENTIONALLY_WRONG_asp-ex-070\n` |
+| asp-ex-071 | REJECTED | failed-tests | `POST /cups/take\n204 No Content\n\nPOST /cups/take\n409 Conflict\n"Кружек нет"\n\nGET /cups\n200 OK\n0\n` | `INTENTIONALLY_WRONG_asp-ex-071\n` |
+| asp-ex-072 | REJECTED | failed-tests | `POST /pour?from=1&to=2&amount=20\n409 Conflict\n"Столько не нальёшь"\n\nGET /flasks\n200 OK\n[8,1]\n` | `INTENTIONALLY_WRONG_asp-ex-072\n` |
+| asp-ex-073 | REJECTED | failed-tests | `GET /desk?age=12\n200 OK\nКасса: 40\n\nGET /app?age=12\n200 OK\nПриложение: 40\n` | `INTENTIONALLY_WRONG_asp-ex-073\n` |
+| asp-ex-074 | REJECTED | failed-tests | `POST /trips/1/book\n204 No Content\n\nPOST /trips/1/book\n409 Conflict\n"Мест нет"\n` | `INTENTIONALLY_WRONG_asp-ex-074\n` |
 | asp-ex-901 | REJECTED | failed-tests | `GET /north\n200 OK\nСевер: путь 2\n\nGET /south\n200 OK\nЮг: путь 5\n` | `INTENTIONALLY_WRONG_asp-ex-901\n` |
 | asp-ex-902 | REJECTED | failed-tests | `GET /doors/5\n200 OK\nСлужебная дверь 5\n\nGET /doors/north\n200 OK\nЗал: north\n` | `INTENTIONALLY_WRONG_asp-ex-902\n` |
 | asp-ex-903 | REJECTED | failed-tests | `POST /messages/4\n200 OK\n[4] Маяк: туман\n` | `INTENTIONALLY_WRONG_asp-ex-903\n` |
@@ -596,7 +614,16 @@
 | asp-ex-926 | REJECTED | failed-tests | `POST /lift\n200 OK\nЕду\n\nPOST /lift\n200 OK\nЕду\n\nPOST /lift\n429 Too Many Requests\n\nPOST /lift\n200 OK\nЕду\n` | `INTENTIONALLY_WRONG_asp-ex-926\n` |
 | asp-ex-927 | REJECTED | failed-tests | `POST /repairs/kettle\n202 Accepted\nLocation: /repairs/kettle\n\nGET /repairs/kettle\n200 OK\nготово\n` | `INTENTIONALLY_WRONG_asp-ex-927\n` |
 | asp-ex-928 | REJECTED | failed-tests | `GET /weather\nwarn: Попытка 1 не удалась\nwarn: Попытка 2 не удалась\n200 OK\nясно\n` | `INTENTIONALLY_WRONG_asp-ex-928\n` |
+| asp-ex-929 | REJECTED | failed-tests | `POST /parts\n201 Created\nLocation: /parts/1\n{"id":1,"name":"болт","count":40}\n\nGET /parts/1\n200 OK\n{"id":1,"name":"болт","count":40}\n\nGET /parts/2\n404 Not Found\n` | `INTENTIONALLY_WRONG_asp-ex-929\n` |
+| asp-ex-930 | REJECTED | failed-tests | `GET /cards?day=вторник&page=1\n200 OK\n{"total":3,"items":[{"title":"Маяк","pages":9},{"title":"Билет","pages":2}]}\n` | `INTENTIONALLY_WRONG_asp-ex-930\n` |
+| asp-ex-931 | REJECTED | failed-tests | `PATCH /menu/1\n200 OK\n{"id":1,"name":"какао","price":35}\n\nGET /menu\n200 OK\n[{"id":1,"name":"какао","price":35},{"id":2,"name":"суп","price":70}]\n` | `INTENTIONALLY_WRONG_asp-ex-931\n` |
+| asp-ex-932 | REJECTED | failed-tests | `GET /board\n200 OK\n[{"name":"Красная","count":1,"first":"Порт"},{"name":"Синяя","count":2,"first":"Депо"},{"name":"Старая","count":0,"first":null}]\n` | `INTENTIONALLY_WRONG_asp-ex-932\n` |
+| asp-ex-933 | REJECTED | failed-tests | `GET /summary\nЗапросов к базе: 1\n200 OK\n[{"name":"Маяк","guests":2,"bags":5},{"name":"Порт","guests":1,"bags":1}]\n` | `INTENTIONALLY_WRONG_asp-ex-933\n` |
+| asp-ex-934 | REJECTED | failed-tests | `POST /keys/7\n204 No Content\n\nPOST /keys/7\nfail: DbUpdateException: An error occurred while saving the entity changes. See the inner exception for details.\n409 Conflict\n"Такого ключа быть не может"\n\nGET /keys\n200 OK\n[7]\n` | `INTENTIONALLY_WRONG_asp-ex-934\n` |
+| asp-ex-935 | REJECTED | failed-tests | `POST /migrate\n204 No Content\n\nGET /floors\n200 OK\n[{"id":1,"name":"Депо","height":3},{"id":2,"name":"Чердак","height":2}]\n` | `INTENTIONALLY_WRONG_asp-ex-935\n` |
+| asp-ex-936 | REJECTED | failed-tests | `PUT /seats/1\n200 OK\n{"id":1,"owner":"Марк","version":2}\n\nPUT /seats/1\n409 Conflict\n"Место уже занял Марк"\n` | `INTENTIONALLY_WRONG_asp-ex-936\n` |
+| asp-ex-937 | REJECTED | failed-tests | `POST /tickets/1/refund\n200 OK\n100\n\nPOST /tickets/2/refund\n200 OK\n50\n\nGET /tickets\n200 OK\n[3,4]\n` | `INTENTIONALLY_WRONG_asp-ex-937\n` |
 
-Итог: **592/592** неверных вариантов отклонено.
+Итог: **619/619** неверных вариантов отклонено.
 
 Повторить: `npm run content:verify-wasm`.

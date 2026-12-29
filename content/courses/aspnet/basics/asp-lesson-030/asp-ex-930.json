@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-930",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Вторник на трёх тележках",
+  "purpose": "Страница списка: фильтр, порядок, пропустить, взять, только нужные поля.",
+  "request": {
+    "programId": "three-carts",
+    "speaker": "iona",
+    "mood": "thinking",
+    "text": "Мне нужен вторник, две карточки за раз и сколько их всего. Тележки пусть останутся у Кая.",
+    "after": {
+      "mood": "happy",
+      "text": "Две карточки и число. Кай спросил, куда теперь деть тележки. Я предложила возить на них какао."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Посчитай карточки до того, как режешь их на страницы. И не забудь: новые сверху."
+    }
+  },
+  "statement": "`GET /cards?day=вторник&page=1` возвращает карточки дня по две на страницу: `{ title, pages }`, новые сверху (по `Id` от большего). Ещё нужен `total`, сколько всего карточек в этом дне. Ответ: `{ total, items }`.",
+  "starterCode": "using Microsoft.EntityFrameworkCore;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddDbContext<Archive>(options => options.UseSqlite(\"Data Source=archive.db\"));\nvar app = builder.Build();\n\nusing (var scope = app.Services.CreateScope())\n    scope.ServiceProvider.GetRequiredService<Archive>().Database.EnsureCreated();\n\napp.MapGet(\"/cards\", async (string day, int page, Archive db) =>\n{\n    return await db.Cards.ToListAsync();\n});\n\napp.Run();\n\npublic class Card\n{\n    public int Id { get; set; }\n    public required string Title { get; set; }\n    public required string Day { get; set; }\n    public int Pages { get; set; }\n}\n\npublic class Archive(DbContextOptions<Archive> options) : DbContext(options)\n{\n    public DbSet<Card> Cards => Set<Card>();\n\n    protected override void OnModelCreating(ModelBuilder model) => model.Entity<Card>().HasData(\n        new Card { Id = 1, Title = \"Туман\", Day = \"вторник\", Pages = 3 },\n        new Card { Id = 2, Title = \"Гудок\", Day = \"среда\", Pages = 1 },\n        new Card { Id = 3, Title = \"Билет\", Day = \"вторник\", Pages = 2 },\n        new Card { Id = 4, Title = \"Маяк\", Day = \"вторник\", Pages = 9 });\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /cards?day=вторник&page=1",
+      "expectedStdout": "GET /cards?day=вторник&page=1\n200 OK\n{\"total\":3,\"items\":[{\"title\":\"Маяк\",\"pages\":9},{\"title\":\"Билет\",\"pages\":2}]}\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "GET /cards?day=вторник&page=2\nGET /cards?day=среда&page=1",
+      "expectedStdout": "GET /cards?day=вторник&page=2\n200 OK\n{\"total\":3,\"items\":[{\"title\":\"Туман\",\"pages\":3}]}\n\nGET /cards?day=среда&page=1\n200 OK\n{\"total\":1,\"items\":[{\"title\":\"Гудок\",\"pages\":1}]}\n"
+    }
+  ],
+  "hints": [
+    "Сначала `IQueryable<Card> cards = db.Cards.Where(card => card.Day == day);`.",
+    "Количество: `await cards.CountAsync()`.",
+    "Страница: `OrderByDescending(card => card.Id).Skip((page - 1) * 2).Take(2)`, затем `Select`."
+  ],
+  "solution": "using Microsoft.EntityFrameworkCore;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddDbContext<Archive>(options => options.UseSqlite(\"Data Source=archive.db\"));\nvar app = builder.Build();\n\nusing (var scope = app.Services.CreateScope())\n    scope.ServiceProvider.GetRequiredService<Archive>().Database.EnsureCreated();\n\napp.MapGet(\"/cards\", async (string day, int page, Archive db) =>\n{\n    IQueryable<Card> cards = db.Cards.Where(card => card.Day == day);\n    var items = await cards\n        .OrderByDescending(card => card.Id)\n        .Skip((page - 1) * 2)\n        .Take(2)\n        .Select(card => new { card.Title, card.Pages })\n        .ToListAsync();\n    return new { total = await cards.CountAsync(), items };\n});\n\napp.Run();\n\npublic class Card\n{\n    public int Id { get; set; }\n    public required string Title { get; set; }\n    public required string Day { get; set; }\n    public int Pages { get; set; }\n}\n\npublic class Archive(DbContextOptions<Archive> options) : DbContext(options)\n{\n    public DbSet<Card> Cards => Set<Card>();\n\n    protected override void OnModelCreating(ModelBuilder model) => model.Entity<Card>().HasData(\n        new Card { Id = 1, Title = \"Туман\", Day = \"вторник\", Pages = 3 },\n        new Card { Id = 2, Title = \"Гудок\", Day = \"среда\", Pages = 1 },\n        new Card { Id = 3, Title = \"Билет\", Day = \"вторник\", Pages = 2 },\n        new Card { Id = 4, Title = \"Маяк\", Day = \"вторник\", Pages = 9 });\n}\n",
+  "explanation": "Два коротких запроса вместо трёх тележек.",
+  "difficulty": "hard"
+}

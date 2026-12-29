@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-057",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Бюро находок",
+  "purpose": "Всё, что должно пережить перезапуск, проходит через SaveChanges.",
+  "statement": "Запрос `POST /found/{name}` добавляет находку, но в таблице пусто. Сохрани её в базу.",
+  "starterCode": "using Microsoft.EntityFrameworkCore;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddDbContext<Office>(options => options.UseSqlite(\"Data Source=office.db\"));\nvar app = builder.Build();\n\nusing (var scope = app.Services.CreateScope())\n    scope.ServiceProvider.GetRequiredService<Office>().Database.EnsureCreated();\n\napp.MapPost(\"/found/{name}\", async (string name, Office db) =>\n{\n    db.Things.Add(new Thing { Name = name });\n    await Task.Yield();\n    return Results.NoContent();\n});\napp.MapGet(\"/found\", async (Office db) => await db.Things.ToListAsync());\n\napp.Run();\n\npublic class Thing\n{\n    public int Id { get; set; }\n    public required string Name { get; set; }\n}\n\npublic class Office(DbContextOptions<Office> options) : DbContext(options)\n{\n    public DbSet<Thing> Things => Set<Thing>();\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "POST /found/зонт\nGET /found",
+      "expectedStdout": "POST /found/зонт\n204 No Content\n\nGET /found\n200 OK\n[{\"id\":1,\"name\":\"зонт\"}]\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "POST /found/шарф\nPOST /found/варежка\nGET /found",
+      "expectedStdout": "POST /found/шарф\n204 No Content\n\nPOST /found/варежка\n204 No Content\n\nGET /found\n200 OK\n[{\"id\":1,\"name\":\"шарф\"},{\"id\":2,\"name\":\"варежка\"}]\n"
+    }
+  ],
+  "hints": [
+    "`Add` сам ничего не отправляет.",
+    "Нужен вызов у контекста `db`, и его надо дождаться.",
+    "`await db.SaveChangesAsync();`"
+  ],
+  "solution": "using Microsoft.EntityFrameworkCore;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddDbContext<Office>(options => options.UseSqlite(\"Data Source=office.db\"));\nvar app = builder.Build();\n\nusing (var scope = app.Services.CreateScope())\n    scope.ServiceProvider.GetRequiredService<Office>().Database.EnsureCreated();\n\napp.MapPost(\"/found/{name}\", async (string name, Office db) =>\n{\n    db.Things.Add(new Thing { Name = name });\n    await db.SaveChangesAsync();\n    return Results.NoContent();\n});\napp.MapGet(\"/found\", async (Office db) => await db.Things.ToListAsync());\n\napp.Run();\n\npublic class Thing\n{\n    public int Id { get; set; }\n    public required string Name { get; set; }\n}\n\npublic class Office(DbContextOptions<Office> options) : DbContext(options)\n{\n    public DbSet<Thing> Things => Set<Thing>();\n}\n",
+  "explanation": "Зонт записан в книгу находок и дождётся хозяина.",
+  "difficulty": "easy"
+}

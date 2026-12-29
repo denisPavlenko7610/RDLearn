@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-935",
+  "locale": "ru",
+  "revision": 2,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Лестница без записей",
+  "purpose": "Добавить обязательную колонку туда, где уже живут данные.",
+  "request": {
+    "programId": "down-the-pipe",
+    "speaker": "aravind",
+    "mood": "shy",
+    "text": "Я перестраивал лестницу и не записал шаги. Спускаемся по трубе. Запиши перестройку так, чтобы никто не потерялся и чердак остался низким.",
+    "after": {
+      "mood": "laugh",
+      "text": "Лестница на месте, этажи на месте. По трубе теперь спускаются только из любви к трубе."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Старые этажи уже стоят в таблице. Новой обязательной колонке для них нужно значение."
+    }
+  },
+  "statement": "В таблице `Floors` уже есть этажи. Допиши миграцию `AddHeight`: колонка `Height` типа `int`, обязательная, старым этажам по `3`. Затем в той же миграции через `migration.Sql(...)` поставь этажу `Чердак` высоту `2`.",
+  "starterCode": "using Microsoft.EntityFrameworkCore;\nusing Microsoft.EntityFrameworkCore.Infrastructure;\nusing Microsoft.EntityFrameworkCore.Migrations;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddDbContext<House>(options => options.UseSqlite(\"Data Source=house.db\"));\nvar app = builder.Build();\n\napp.MapPost(\"/migrate\", async (House db) =>\n{\n    await db.Database.MigrateAsync();\n    return Results.NoContent();\n});\napp.MapGet(\"/floors\", async (House db) => await db.Floors.ToListAsync());\n\napp.Run();\n\n[DbContext(typeof(House)), Migration(\"20270110090000_CreateFloors\")]\npublic class CreateFloors : Migration\n{\n    protected override void Up(MigrationBuilder migration)\n    {\n        migration.CreateTable(\"Floors\", table => new\n        {\n            Id = table.Column<int>(nullable: false),\n            Name = table.Column<string>(nullable: false)\n        }, constraints: table => table.PrimaryKey(\"PK_Floors\", floor => floor.Id));\n        migration.Sql(\"INSERT INTO Floors (Id, Name) VALUES (1, 'Депо'), (2, 'Чердак')\");\n    }\n}\n\n[DbContext(typeof(House)), Migration(\"20270112090000_AddHeight\")]\npublic class AddHeight : Migration\n{\n    protected override void Up(MigrationBuilder migration)\n    {\n    }\n}\n\npublic class Floor\n{\n    public int Id { get; set; }\n    public required string Name { get; set; }\n    public int Height { get; set; }\n}\n\npublic class House(DbContextOptions<House> options) : DbContext(options)\n{\n    public DbSet<Floor> Floors => Set<Floor>();\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "POST /migrate\nGET /floors",
+      "expectedStdout": "POST /migrate\n204 No Content\n\nGET /floors\n200 OK\n[{\"id\":1,\"name\":\"Депо\",\"height\":3},{\"id\":2,\"name\":\"Чердак\",\"height\":2}]\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "(1, 'Депо'), (2, 'Чердак')",
+          "to": "(1, 'Подвал'), (2, 'Чердак'), (3, 'Кухня')"
+        }
+      ],
+      "requests": "POST /migrate\nGET /floors",
+      "expectedStdout": "POST /migrate\n204 No Content\n\nGET /floors\n200 OK\n[{\"id\":1,\"name\":\"Подвал\",\"height\":3},{\"id\":2,\"name\":\"Чердак\",\"height\":2},{\"id\":3,\"name\":\"Кухня\",\"height\":3}]\n"
+    }
+  ],
+  "hints": [
+    "Колонка: `migration.AddColumn<int>(\"Height\", \"Floors\", nullable: false, defaultValue: 3)`.",
+    "Данные меняют обычным SQL: `migration.Sql(\"UPDATE ...\")`.",
+    "`UPDATE Floors SET Height = 2 WHERE Name = 'Чердак'`"
+  ],
+  "solution": "using Microsoft.EntityFrameworkCore;\nusing Microsoft.EntityFrameworkCore.Infrastructure;\nusing Microsoft.EntityFrameworkCore.Migrations;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddDbContext<House>(options => options.UseSqlite(\"Data Source=house.db\"));\nvar app = builder.Build();\n\napp.MapPost(\"/migrate\", async (House db) =>\n{\n    await db.Database.MigrateAsync();\n    return Results.NoContent();\n});\napp.MapGet(\"/floors\", async (House db) => await db.Floors.ToListAsync());\n\napp.Run();\n\n[DbContext(typeof(House)), Migration(\"20270110090000_CreateFloors\")]\npublic class CreateFloors : Migration\n{\n    protected override void Up(MigrationBuilder migration)\n    {\n        migration.CreateTable(\"Floors\", table => new\n        {\n            Id = table.Column<int>(nullable: false),\n            Name = table.Column<string>(nullable: false)\n        }, constraints: table => table.PrimaryKey(\"PK_Floors\", floor => floor.Id));\n        migration.Sql(\"INSERT INTO Floors (Id, Name) VALUES (1, 'Депо'), (2, 'Чердак')\");\n    }\n}\n\n[DbContext(typeof(House)), Migration(\"20270112090000_AddHeight\")]\npublic class AddHeight : Migration\n{\n    protected override void Up(MigrationBuilder migration)\n    {\n        migration.AddColumn<int>(\"Height\", \"Floors\", nullable: false, defaultValue: 3);\n        migration.Sql(\"UPDATE Floors SET Height = 2 WHERE Name = 'Чердак'\");\n    }\n}\n\npublic class Floor\n{\n    public int Id { get; set; }\n    public required string Name { get; set; }\n    public int Height { get; set; }\n}\n\npublic class House(DbContextOptions<House> options) : DbContext(options)\n{\n    public DbSet<Floor> Floors => Set<Floor>();\n}\n",
+  "explanation": "Перестройка записана, жильцы на месте, чердак как был низким, так и остался.",
+  "difficulty": "hard"
+}

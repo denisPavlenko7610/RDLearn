@@ -16,11 +16,10 @@ CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.CurrentUICulture = Cultu
 public static partial class Runner
 {
 	/// <summary>What the learner may use: LearnerReference in the project file.</summary>
-	private static readonly string[] ReferenceNames =
-	[
-		.. typeof(Runner).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
-			.Single(attribute => attribute.Key == "LearnerReferences").Value!.Split(',')
-	];
+	private static string[] _referenceNames = ReadNames("LearnerReferences");
+
+	private static string[] ReadNames(string key) => typeof(Runner).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
+		.Single(attribute => attribute.Key == key).Value!.Split(',');
 
 	private static readonly CSharpCompilationOptions Options = new(
 		OutputKind.ConsoleApplication, concurrentBuild: false, optimizationLevel: OptimizationLevel.Debug
@@ -51,7 +50,7 @@ public static partial class Runner
 			_last = (source, CSharpCompilation.Create(
 				$"Program{_runs++}",
 				[CSharpSyntaxTree.ParseText(source, ParseOptions), LanguageTypes],
-				_references ??= [.. ReferenceNames.Select(Reference)],
+				_references ??= [.. _referenceNames.Select(Reference)],
 				Options
 			));
 		}
@@ -91,6 +90,16 @@ public static partial class Runner
 		return Encoding.UTF8.GetString(stream.ToArray());
 	}
 
+#if WEB
+	/// <summary>The worker has downloaded Entity Framework Core: programs may use it from now on.</summary>
+	[JSExport]
+	internal static void AddDatabase()
+	{
+		_referenceNames = [.. _referenceNames, .. ReadNames("DatabaseReferences")];
+		(_references, _last) = (null, default);
+	}
+
+#endif
 	[JSExport]
 	internal static string Diagnose(string source) => Json(json => WriteDiagnostics(json, Compile(source).GetDiagnostics()));
 

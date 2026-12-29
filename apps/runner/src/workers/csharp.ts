@@ -17,6 +17,8 @@ export interface Edition {
     imports: string;
     /** The program is a server: `stdin` holds the requests to it. */
     web?: boolean;
+    /** Prepares what this program needs besides .NET itself, for example a database. */
+    prepare?: (source: string, runtime: Awaited<ReturnType<typeof loadDotnet>>) => Promise<void>;
 }
 
 let runtimeReady: ReturnType<typeof loadDotnet>;
@@ -139,6 +141,7 @@ function separateStreams(
 
 async function execute(source: string, input: string, harness = ''): Promise<Execution> {
     const runtime = await runtimeReady;
+    await edition.prepare?.(source, runtime);
     const stdoutMarker = `__RDLEARN_STDOUT_${crypto.randomUUID()}__:`;
     const stderrMarker = `__RDLEARN_STDERR_${crypto.randomUUID()}__:`;
     const defaultImport = edition.imports + '\n';

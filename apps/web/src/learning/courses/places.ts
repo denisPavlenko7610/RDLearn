@@ -143,6 +143,7 @@ export const modulePlaces: Readonly<Record<string, PlaceId>> = {
     'asp-start': 'reception',
     'asp-app': 'factory',
     'asp-safe': 'gates',
+    'asp-data': 'archive',
     'asp-mvc': 'controlDesk',
     'asp-auth': 'securityPost',
     'asp-speed': 'serverRoom',

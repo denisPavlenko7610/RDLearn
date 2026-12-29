@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-936",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Вдвоём на одном стуле",
+  "purpose": "Место с версией: второй узнаёт о занятом сразу.",
+  "request": {
+    "programId": "one-chair-two",
+    "speaker": "delta",
+    "mood": "worried",
+    "text": "Марк и Кай едут вдвоём на одном стуле и делают вид, что так задумано. Кто записался вторым, должен узнать об этом сразу.",
+    "after": {
+      "mood": "laugh",
+      "text": "Второй пересел у окна и доволен больше первого. Стул тоже доволен."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Версия в запросе старая, а в базе новая. Это и есть знак, что место уже отдали."
+    }
+  },
+  "statement": "`PUT /seats/{id}` принимает `{ \"owner\": …, \"version\": … }`. Сделай `Version` токеном параллельности. Успех: 200 с местом и новой версией. Версия устарела: 409 с текстом `Место уже занял {имя}`, имя возьми из базы.",
+  "starterCode": "using Microsoft.EntityFrameworkCore;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddDbContext<Cabin>(options => options.UseSqlite(\"Data Source=cabin.db\"));\nvar app = builder.Build();\n\nusing (var scope = app.Services.CreateScope())\n    scope.ServiceProvider.GetRequiredService<Cabin>().Database.EnsureCreated();\n\napp.MapPut(\"/seats/{id:int}\", async (int id, SeatChange change, Cabin db) =>\n{\n    if (await db.Seats.FindAsync(id) is not { } seat)\n        return Results.NotFound();\n\n    seat.Owner = change.Owner;\n    await db.SaveChangesAsync();\n    return Results.Ok(seat);\n});\n\napp.Run();\n\nrecord SeatChange(string Owner, int Version);\n\npublic class Seat\n{\n    public int Id { get; set; }\n    public string? Owner { get; set; }\n    public int Version { get; set; }\n}\n\npublic class Cabin(DbContextOptions<Cabin> options) : DbContext(options)\n{\n    public DbSet<Seat> Seats => Set<Seat>();\n\n    protected override void OnModelCreating(ModelBuilder model)\n    {\n        model.Entity<Seat>().HasData(new Seat { Id = 1, Version = 1 }, new Seat { Id = 2, Version = 1 });\n    }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "PUT /seats/1\n{\"owner\": \"Марк\", \"version\": 1}\n\nPUT /seats/1\n{\"owner\": \"Кай\", \"version\": 1}",
+      "expectedStdout": "PUT /seats/1\n200 OK\n{\"id\":1,\"owner\":\"Марк\",\"version\":2}\n\nPUT /seats/1\n409 Conflict\n\"Место уже занял Марк\"\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "PUT /seats/2\n{\"owner\": \"Зоя\", \"version\": 1}\n\nPUT /seats/2\n{\"owner\": \"Лада\", \"version\": 2}\n\nPUT /seats/2\n{\"owner\": \"Арсен\", \"version\": 1}",
+      "expectedStdout": "PUT /seats/2\n200 OK\n{\"id\":2,\"owner\":\"Зоя\",\"version\":2}\n\nPUT /seats/2\n200 OK\n{\"id\":2,\"owner\":\"Лада\",\"version\":3}\n\nPUT /seats/2\n409 Conflict\n\"Место уже занял Лада\"\n"
+    }
+  ],
+  "hints": [
+    "Токен: `model.Entity<Seat>().Property(seat => seat.Version).IsConcurrencyToken()`.",
+    "Старая версия: `db.Entry(seat).Property(item => item.Version).OriginalValue = change.Version;`, новая на единицу больше.",
+    "В `catch (DbUpdateConcurrencyException)` перечитай место: `await db.Entry(seat).ReloadAsync();`"
+  ],
+  "solution": "using Microsoft.EntityFrameworkCore;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddDbContext<Cabin>(options => options.UseSqlite(\"Data Source=cabin.db\"));\nvar app = builder.Build();\n\nusing (var scope = app.Services.CreateScope())\n    scope.ServiceProvider.GetRequiredService<Cabin>().Database.EnsureCreated();\n\napp.MapPut(\"/seats/{id:int}\", async (int id, SeatChange change, Cabin db) =>\n{\n    if (await db.Seats.FindAsync(id) is not { } seat)\n        return Results.NotFound();\n\n    db.Entry(seat).Property(item => item.Version).OriginalValue = change.Version;\n    seat.Owner = change.Owner;\n    seat.Version = change.Version + 1;\n    try\n    {\n        await db.SaveChangesAsync();\n        return Results.Ok(seat);\n    }\n    catch (DbUpdateConcurrencyException)\n    {\n        await db.Entry(seat).ReloadAsync();\n        return Results.Conflict($\"Место уже занял {seat.Owner}\");\n    }\n});\n\napp.Run();\n\nrecord SeatChange(string Owner, int Version);\n\npublic class Seat\n{\n    public int Id { get; set; }\n    public string? Owner { get; set; }\n    public int Version { get; set; }\n}\n\npublic class Cabin(DbContextOptions<Cabin> options) : DbContext(options)\n{\n    public DbSet<Seat> Seats => Set<Seat>();\n\n    protected override void OnModelCreating(ModelBuilder model)\n    {\n        model.Entity<Seat>().Property(seat => seat.Version).IsConcurrencyToken();\n        model.Entity<Seat>().HasData(new Seat { Id = 1, Version = 1 }, new Seat { Id = 2, Version = 1 });\n    }\n}\n",
+  "explanation": "Второй пассажир узнал правду до посадки, и стул остался цел.",
+  "difficulty": "hard"
+}

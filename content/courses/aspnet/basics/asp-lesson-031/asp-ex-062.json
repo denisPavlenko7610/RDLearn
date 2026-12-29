@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-062",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Скидка одним запросом",
+  "purpose": "Массовая правка не должна возить строки туда и обратно.",
+  "statement": "`POST /sale/{percent}` снижает цену всех блюд дороже 50 на столько процентов одним запросом и возвращает, сколько блюд изменилось. Новая цена: `dish.Price - dish.Price * percent / 100`.",
+  "starterCode": "using Microsoft.EntityFrameworkCore;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddDbContext<Cafe>(options => options.UseSqlite(\"Data Source=cafe.db\"));\nvar app = builder.Build();\n\nusing (var scope = app.Services.CreateScope())\n    scope.ServiceProvider.GetRequiredService<Cafe>().Database.EnsureCreated();\n\napp.MapPost(\"/sale/{percent:int}\", (int percent, Cafe db) => 0);\napp.MapGet(\"/menu\", async (Cafe db) => await db.Dishes.Select(dish => $\"{dish.Name}: {dish.Price}\").ToListAsync());\n\napp.Run();\n\npublic class Dish\n{\n    public int Id { get; set; }\n    public required string Name { get; set; }\n    public int Price { get; set; }\n}\n\npublic class Cafe(DbContextOptions<Cafe> options) : DbContext(options)\n{\n    public DbSet<Dish> Dishes => Set<Dish>();\n\n    protected override void OnModelCreating(ModelBuilder model) => model.Entity<Dish>().HasData(\n        new Dish { Id = 1, Name = \"какао\", Price = 30 },\n        new Dish { Id = 2, Name = \"суп\", Price = 80 },\n        new Dish { Id = 3, Name = \"пирог\", Price = 100 });\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "POST /sale/10\nGET /menu",
+      "expectedStdout": "POST /sale/10\n200 OK\n2\n\nGET /menu\n200 OK\n[\"какао: 30\",\"суп: 72\",\"пирог: 90\"]\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "POST /sale/50\nPOST /sale/50\nGET /menu",
+      "expectedStdout": "POST /sale/50\n200 OK\n2\n\nPOST /sale/50\n200 OK\n0\n\nGET /menu\n200 OK\n[\"какао: 30\",\"суп: 40\",\"пирог: 50\"]\n"
+    }
+  ],
+  "hints": [
+    "Условие: `Where(dish => dish.Price > 50)`.",
+    "Дальше `ExecuteUpdateAsync(set => set.SetProperty(...))`.",
+    "Второй аргумент `SetProperty` это выражение от блюда: `dish => dish.Price - dish.Price * percent / 100`."
+  ],
+  "solution": "using Microsoft.EntityFrameworkCore;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddDbContext<Cafe>(options => options.UseSqlite(\"Data Source=cafe.db\"));\nvar app = builder.Build();\n\nusing (var scope = app.Services.CreateScope())\n    scope.ServiceProvider.GetRequiredService<Cafe>().Database.EnsureCreated();\n\napp.MapPost(\"/sale/{percent:int}\", async (int percent, Cafe db) => await db.Dishes\n    .Where(dish => dish.Price > 50)\n    .ExecuteUpdateAsync(set => set.SetProperty(dish => dish.Price, dish => dish.Price - dish.Price * percent / 100)));\napp.MapGet(\"/menu\", async (Cafe db) => await db.Dishes.Select(dish => $\"{dish.Name}: {dish.Price}\").ToListAsync());\n\napp.Run();\n\npublic class Dish\n{\n    public int Id { get; set; }\n    public required string Name { get; set; }\n    public int Price { get; set; }\n}\n\npublic class Cafe(DbContextOptions<Cafe> options) : DbContext(options)\n{\n    public DbSet<Dish> Dishes => Set<Dish>();\n\n    protected override void OnModelCreating(ModelBuilder model) => model.Entity<Dish>().HasData(\n        new Dish { Id = 1, Name = \"какао\", Price = 30 },\n        new Dish { Id = 2, Name = \"суп\", Price = 80 },\n        new Dish { Id = 3, Name = \"пирог\", Price = 100 });\n}\n",
+  "explanation": "База поменяла всё сама, программа не прочитала ни строки.",
+  "difficulty": "medium"
+}

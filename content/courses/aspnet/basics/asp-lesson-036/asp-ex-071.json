@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-071",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Последняя кружка",
+  "purpose": "Проверка и списание в одном запросе не оставляют щели.",
+  "statement": "`POST /cups/take` должен списать одну кружку, только если они есть. Добавь условие в запрос, чтобы число не ушло в минус.",
+  "starterCode": "using Microsoft.EntityFrameworkCore;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddDbContext<Cafe>(options => options.UseSqlite(\"Data Source=cafe.db\"));\nvar app = builder.Build();\n\nusing (var scope = app.Services.CreateScope())\n    scope.ServiceProvider.GetRequiredService<Cafe>().Database.EnsureCreated();\n\napp.MapPost(\"/cups/take\", async (Cafe db) =>\n{\n    int taken = await db.Shelves\n        .ExecuteUpdateAsync(set => set.SetProperty(shelf => shelf.Cups, shelf => shelf.Cups - 1));\n    return taken == 0 ? Results.Conflict(\"Кружек нет\") : Results.NoContent();\n});\napp.MapGet(\"/cups\", async (Cafe db) => await db.Shelves.Select(shelf => shelf.Cups).FirstAsync());\n\napp.Run();\n\npublic class Shelf\n{\n    public int Id { get; set; }\n    public int Cups { get; set; }\n}\n\npublic class Cafe(DbContextOptions<Cafe> options) : DbContext(options)\n{\n    public DbSet<Shelf> Shelves => Set<Shelf>();\n\n    protected override void OnModelCreating(ModelBuilder model) =>\n        model.Entity<Shelf>().HasData(new Shelf { Id = 1, Cups = 1 });\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "POST /cups/take\nPOST /cups/take\nGET /cups",
+      "expectedStdout": "POST /cups/take\n204 No Content\n\nPOST /cups/take\n409 Conflict\n\"Кружек нет\"\n\nGET /cups\n200 OK\n0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Cups = 1",
+          "to": "Cups = 2"
+        }
+      ],
+      "requests": "POST /cups/take\nPOST /cups/take\nPOST /cups/take\nGET /cups",
+      "expectedStdout": "POST /cups/take\n204 No Content\n\nPOST /cups/take\n204 No Content\n\nPOST /cups/take\n409 Conflict\n\"Кружек нет\"\n\nGET /cups\n200 OK\n0\n"
+    }
+  ],
+  "hints": [
+    "Условие ставят до `ExecuteUpdateAsync`.",
+    "`.Where(shelf => shelf.Cups > 0)`",
+    "Если изменилось ноль строк, ответ уже готов: 409."
+  ],
+  "solution": "using Microsoft.EntityFrameworkCore;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddDbContext<Cafe>(options => options.UseSqlite(\"Data Source=cafe.db\"));\nvar app = builder.Build();\n\nusing (var scope = app.Services.CreateScope())\n    scope.ServiceProvider.GetRequiredService<Cafe>().Database.EnsureCreated();\n\napp.MapPost(\"/cups/take\", async (Cafe db) =>\n{\n    int taken = await db.Shelves\n        .Where(shelf => shelf.Cups > 0)\n        .ExecuteUpdateAsync(set => set.SetProperty(shelf => shelf.Cups, shelf => shelf.Cups - 1));\n    return taken == 0 ? Results.Conflict(\"Кружек нет\") : Results.NoContent();\n});\napp.MapGet(\"/cups\", async (Cafe db) => await db.Shelves.Select(shelf => shelf.Cups).FirstAsync());\n\napp.Run();\n\npublic class Shelf\n{\n    public int Id { get; set; }\n    public int Cups { get; set; }\n}\n\npublic class Cafe(DbContextOptions<Cafe> options) : DbContext(options)\n{\n    public DbSet<Shelf> Shelves => Set<Shelf>();\n\n    protected override void OnModelCreating(ModelBuilder model) =>\n        model.Entity<Shelf>().HasData(new Shelf { Id = 1, Cups = 1 });\n}\n",
+  "explanation": "База сама проверила и сама списала, без шага между ними.",
+  "difficulty": "easy"
+}

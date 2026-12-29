@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-ex-932",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Две тетради и подбородок",
+  "purpose": "Собрать ответ из двух таблиц без единого Include.",
+  "request": {
+    "programId": "two-notebooks",
+    "speaker": "mira",
+    "mood": "worried",
+    "text": "У меня две тетради и один подбородок. Покажи линию, сколько на ней станций и откуда она начинается, за один раз.",
+    "after": {
+      "mood": "laugh",
+      "text": "Одна строка вместо двух тетрадей. Подбородок свободен, теперь я могу ещё и улыбаться."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Первая станция это та, у которой наименьший Position, а не та, что записана первой."
+    }
+  },
+  "statement": "`GET /board` возвращает линии по алфавиту: имя, число станций в `count` и имя первой станции по порядку `Position` в `first` (или `null`, если станций нет).",
+  "starterCode": "using Microsoft.EntityFrameworkCore;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddDbContext<City>(options => options.UseSqlite(\"Data Source=city.db\"));\nvar app = builder.Build();\n\nusing (var scope = app.Services.CreateScope())\n{\n    var db = scope.ServiceProvider.GetRequiredService<City>();\n    db.Database.EnsureCreated();\n    db.Lines.AddRange(\n        new Line { Name = \"Синяя\", Stops = { new Stop { Name = \"Горы\", Position = 2 }, new Stop { Name = \"Депо\", Position = 1 } } },\n        new Line { Name = \"Красная\", Stops = { new Stop { Name = \"Порт\", Position = 1 } } },\n        new Line { Name = \"Старая\" });\n    db.SaveChanges();\n}\n\napp.MapGet(\"/board\", async (City db) => await db.Lines\n    .Select(line => line.Name)\n    .ToListAsync());\n\napp.Run();\n\npublic class Line\n{\n    public int Id { get; set; }\n    public required string Name { get; set; }\n    public List<Stop> Stops { get; set; } = [];\n}\n\npublic class Stop\n{\n    public int Id { get; set; }\n    public required string Name { get; set; }\n    public int Position { get; set; }\n    public int LineId { get; set; }\n}\n\npublic class City(DbContextOptions<City> options) : DbContext(options)\n{\n    public DbSet<Line> Lines => Set<Line>();\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /board",
+      "expectedStdout": "GET /board\n200 OK\n[{\"name\":\"Красная\",\"count\":1,\"first\":\"Порт\"},{\"name\":\"Синяя\",\"count\":2,\"first\":\"Депо\"},{\"name\":\"Старая\",\"count\":0,\"first\":null}]\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Name = \"Старая\"",
+          "to": "Name = \"Новая\", Stops = { new Stop { Name = \"Маяк\", Position = 5 } }"
+        }
+      ],
+      "requests": "GET /board",
+      "expectedStdout": "GET /board\n200 OK\n[{\"name\":\"Красная\",\"count\":1,\"first\":\"Порт\"},{\"name\":\"Новая\",\"count\":1,\"first\":\"Маяк\"},{\"name\":\"Синяя\",\"count\":2,\"first\":\"Депо\"}]\n"
+    }
+  ],
+  "hints": [
+    "Всё собирается в одном `Select`.",
+    "`count = line.Stops.Count`",
+    "`first = line.Stops.OrderBy(stop => stop.Position).Select(stop => stop.Name).FirstOrDefault()`"
+  ],
+  "solution": "using Microsoft.EntityFrameworkCore;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddDbContext<City>(options => options.UseSqlite(\"Data Source=city.db\"));\nvar app = builder.Build();\n\nusing (var scope = app.Services.CreateScope())\n{\n    var db = scope.ServiceProvider.GetRequiredService<City>();\n    db.Database.EnsureCreated();\n    db.Lines.AddRange(\n        new Line { Name = \"Синяя\", Stops = { new Stop { Name = \"Горы\", Position = 2 }, new Stop { Name = \"Депо\", Position = 1 } } },\n        new Line { Name = \"Красная\", Stops = { new Stop { Name = \"Порт\", Position = 1 } } },\n        new Line { Name = \"Старая\" });\n    db.SaveChanges();\n}\n\napp.MapGet(\"/board\", async (City db) => await db.Lines\n    .OrderBy(line => line.Name)\n    .Select(line => new\n    {\n        line.Name,\n        count = line.Stops.Count,\n        first = line.Stops.OrderBy(stop => stop.Position).Select(stop => stop.Name).FirstOrDefault()\n    })\n    .ToListAsync());\n\napp.Run();\n\npublic class Line\n{\n    public int Id { get; set; }\n    public required string Name { get; set; }\n    public List<Stop> Stops { get; set; } = [];\n}\n\npublic class Stop\n{\n    public int Id { get; set; }\n    public required string Name { get; set; }\n    public int Position { get; set; }\n    public int LineId { get; set; }\n}\n\npublic class City(DbContextOptions<City> options) : DbContext(options)\n{\n    public DbSet<Line> Lines => Set<Line>();\n}\n",
+  "explanation": "База сама сходила во вторую таблицу и вернула готовые строки табло.",
+  "difficulty": "hard"
+}
