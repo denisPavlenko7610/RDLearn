@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-037",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Один проход по датчику",
+  "statement": "Датчик читается дважды. Сохрани результат, чтобы чтений стало ровно столько, сколько элементов.",
+  "starterCode": "using System.Collections.Generic;\nusing System.Linq;\n\nint size = 4;\nint reads = 0;\nvar values = Sensor(size);\nConsole.WriteLine($\"{values.Count()} {values.Sum()} {reads}\");\n\nIEnumerable<int> Sensor(int n)\n{\n    for (int i = 1; i <= n; i++)\n    {\n        reads++;\n        yield return i;\n    }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "4 10 4\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int size = 4;",
+          "to": "int size = 6;"
+        }
+      ],
+      "expectedStdout": "6 21 6\n"
+    }
+  ],
+  "hints": [
+    "Что происходит при каждом Count и Sum?",
+    "Источник читается заново.",
+    "var values = Sensor(size).ToList();"
+  ],
+  "solution": "using System.Collections.Generic;\nusing System.Linq;\n\nint size = 4;\nint reads = 0;\nvar values = Sensor(size).ToList();\nConsole.WriteLine($\"{values.Count} {values.Sum()} {reads}\");\n\nIEnumerable<int> Sensor(int n)\n{\n    for (int i = 1; i <= n; i++)\n    {\n        reads++;\n        yield return i;\n    }\n}\n",
+  "explanation": "Список читает источник один раз.",
+  "difficulty": "medium",
+  "purpose": "Найти повторное перечисление и сохранить результат."
+}

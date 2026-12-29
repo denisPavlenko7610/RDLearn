@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-034",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Остановиться вовремя",
+  "statement": "Итератор считает, сколько раз читал датчик. Прекрати перечисление после первого значения выше порога и выведи его и число чтений.",
+  "starterCode": "using System.Collections.Generic;\nusing System.Linq;\n\nint limit = 4;\nint reads = 0;\nvar all = Sensor().ToList();\nforeach (var value in all)\n{\n    if (value > limit)\n    {\n        Console.WriteLine($\"{value} {reads}\");\n        break;\n    }\n}\n\nIEnumerable<int> Sensor()\n{\n    for (int i = 1; i <= 100; i++)\n    {\n        reads++;\n        yield return i * 2;\n    }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "6 3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int limit = 4;",
+          "to": "int limit = 9;"
+        }
+      ],
+      "expectedStdout": "10 5\n"
+    }
+  ],
+  "hints": [
+    "Что происходит после break?",
+    "Остальные значения не читаются.",
+    "break сразу после первого значения выше limit."
+  ],
+  "solution": "using System.Collections.Generic;\n\nint limit = 4;\nint reads = 0;\nforeach (var value in Sensor())\n{\n    if (value > limit)\n    {\n        Console.WriteLine($\"{value} {reads}\");\n        break;\n    }\n}\n\nIEnumerable<int> Sensor()\n{\n    for (int i = 1; i <= 100; i++)\n    {\n        reads++;\n        yield return i * 2;\n    }\n}\n",
+  "explanation": "Ленивое чтение останавливается вместе с потребителем.",
+  "difficulty": "medium",
+  "purpose": "Написать ленивый итератор и ограничить чтение."
+}

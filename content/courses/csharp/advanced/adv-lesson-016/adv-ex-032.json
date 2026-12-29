@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-032",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Отсутствующий ключ",
+  "statement": "Код может не найтись. Выведи номер или -1 без исключения, ключи без учёта регистра.",
+  "starterCode": "using System.Collections.Frozen;\nusing System.Collections.Generic;\n\nstring query = \"PUMP\";\nvar codes = new Dictionary<string, int> { [\"pump\"] = 7 }.ToFrozenDictionary();\nConsole.WriteLine(codes[query]);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "7\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string query = \"PUMP\";",
+          "to": "string query = \"valve\";"
+        }
+      ],
+      "expectedStdout": "-1\n"
+    }
+  ],
+  "hints": [
+    "Что бросает индексатор?",
+    "KeyNotFoundException.",
+    "TryGetValue и StringComparer.OrdinalIgnoreCase при построении."
+  ],
+  "solution": "using System.Collections.Frozen;\nusing System.Collections.Generic;\n\nstring query = \"PUMP\";\nvar codes = new Dictionary<string, int> { [\"pump\"] = 7 }\n    .ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);\nConsole.WriteLine(codes.TryGetValue(query, out int id) ? id : -1);\n",
+  "explanation": "Сравнитель и отсутствие ключа — части договора справочника.",
+  "difficulty": "medium",
+  "purpose": "Построить неизменяемый справочник с нужным сравнением ключей."
+}

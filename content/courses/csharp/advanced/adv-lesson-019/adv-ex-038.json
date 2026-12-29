@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-038",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Снимок до изменения",
+  "statement": "Отчёт должен содержать показания на момент построения запроса. Сохрани снимок до изменения источника.",
+  "starterCode": "using System.Linq;\n\nint later = 90;\nint[] readings = { 5, 7 };\nvar report = readings.Where(x => x > 1);\nreadings[0] = later;\nConsole.WriteLine(string.Join(\",\", report));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "5,7\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int[] readings = { 5, 7 };",
+          "to": "int[] readings = { 3, 8, 1 };"
+        }
+      ],
+      "expectedStdout": "3,8\n"
+    }
+  ],
+  "hints": [
+    "Когда выполняется Where?",
+    "Когда результат перечисляют, после изменения.",
+    "Добавь .ToArray() до изменения источника."
+  ],
+  "solution": "using System.Linq;\n\nint later = 90;\nint[] readings = { 5, 7 };\nvar report = readings.Where(x => x > 1).ToArray();\nreadings[0] = later;\nConsole.WriteLine(string.Join(\",\", report));\n",
+  "explanation": "ToArray выполняет запрос сразу.",
+  "difficulty": "easy",
+  "purpose": "Найти повторное перечисление и сохранить результат."
+}

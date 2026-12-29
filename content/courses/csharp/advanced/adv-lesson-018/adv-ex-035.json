@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-035",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Таблица лидеров",
+  "statement": "Отсортируй по очкам по убыванию, равных — по имени. Выведи имена.",
+  "starterCode": "using System.Collections.Generic;\n\nint renScore = 7;\nvar players = new List<(string Name, int Score)> { (\"Рен\", renScore), (\"Мира\", 9), (\"Кай\", 7) };\nplayers.Sort((a, b) => b.Score.CompareTo(a.Score));\nforeach (var player in players)\n    Console.Write($\"{player.Name} \");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Мира Кай Рен "
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int renScore = 7;",
+          "to": "int renScore = 10;"
+        }
+      ],
+      "expectedStdout": "Рен Мира Кай "
+    }
+  ],
+  "hints": [
+    "Что делать при равных очках?",
+    "Сравнить имена.",
+    "byScore != 0 ? byScore : StringComparer.Ordinal.Compare(a.Name, b.Name)"
+  ],
+  "solution": "using System.Collections.Generic;\n\nint renScore = 7;\nvar players = new List<(string Name, int Score)> { (\"Рен\", renScore), (\"Мира\", 9), (\"Кай\", 7) };\nplayers.Sort((a, b) =>\n{\n    int byScore = b.Score.CompareTo(a.Score);\n    return byScore != 0 ? byScore : StringComparer.Ordinal.Compare(a.Name, b.Name);\n});\nforeach (var player in players)\n    Console.Write($\"{player.Name} \");\n",
+  "explanation": "Два ключа дают один порядок на любом запуске.",
+  "difficulty": "medium",
+  "purpose": "Отсортировать данные по двум ключам устойчиво к культуре."
+}

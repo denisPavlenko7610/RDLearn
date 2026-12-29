@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-039",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Суммы без групп",
+  "statement": "Посчитай сумму по секторам одним проходом со словарём и выведи секторы по алфавиту.",
+  "starterCode": "using System.Collections.Generic;\n\nvar events = new[] { (\"A\", 3), (\"B\", 1), (\"A\", 2) };\nvar totals = new SortedDictionary<string, int>(StringComparer.Ordinal);\nforeach (var (sector, value) in events)\n    totals[sector] = value;\nforeach (var pair in totals)\n    Console.WriteLine($\"{pair.Key} {pair.Value}\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "A 5\nB 1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "var events = new[] { (\"A\", 3), (\"B\", 1), (\"A\", 2) };",
+          "to": "var events = new[] { (\"C\", 1), (\"A\", 1), (\"C\", 4) };"
+        }
+      ],
+      "expectedStdout": "A 1\nC 5\n"
+    }
+  ],
+  "hints": [
+    "Что копить для каждого ключа?",
+    "Сумму, а не элементы.",
+    "totals[sector] = totals.GetValueOrDefault(sector) + value;"
+  ],
+  "solution": "using System.Collections.Generic;\n\nvar events = new[] { (\"A\", 3), (\"B\", 1), (\"A\", 2) };\nvar totals = new SortedDictionary<string, int>(StringComparer.Ordinal);\nforeach (var (sector, value) in events)\n    totals[sector] = totals.GetValueOrDefault(sector) + value;\nforeach (var pair in totals)\n    Console.WriteLine($\"{pair.Key} {pair.Value}\");\n",
+  "explanation": "Словарь хранит только результат.",
+  "difficulty": "medium",
+  "purpose": "Выбрать группировку или накопление по цене и читаемости."
+}

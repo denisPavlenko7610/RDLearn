@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-031",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Справочник после построения",
+  "statement": "Заморозь справочник так, чтобы поздние изменения источника на него не влияли.",
+  "starterCode": "using System.Collections.Generic;\n\nint late = 99;\nvar source = new Dictionary<string, int> { [\"pump\"] = 10 };\nvar codes = source;\nsource[\"pump\"] = late;\nConsole.WriteLine($\"{codes[\"pump\"]} {source[\"pump\"]}\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "10 99\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int late = 99;",
+          "to": "int late = 50;"
+        }
+      ],
+      "expectedStdout": "10 50\n"
+    }
+  ],
+  "hints": [
+    "Что возвращает присваивание ссылки?",
+    "Тот же словарь.",
+    "var codes = source.ToFrozenDictionary();"
+  ],
+  "solution": "using System.Collections.Frozen;\nusing System.Collections.Generic;\n\nint late = 99;\nvar source = new Dictionary<string, int> { [\"pump\"] = 10 };\nvar codes = source.ToFrozenDictionary();\nsource[\"pump\"] = late;\nConsole.WriteLine($\"{codes[\"pump\"]} {source[\"pump\"]}\");\n",
+  "explanation": "Замороженная копия не зависит от источника.",
+  "difficulty": "easy",
+  "purpose": "Построить неизменяемый справочник с нужным сравнением ключей."
+}

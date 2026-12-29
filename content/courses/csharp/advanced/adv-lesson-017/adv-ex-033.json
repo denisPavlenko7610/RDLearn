@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-033",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Квадраты по требованию",
+  "statement": "Напиши итератор `Squares`, который бесконечно выдаёт квадраты, и выведи первые `count`.",
+  "starterCode": "using System.Collections.Generic;\nusing System.Linq;\n\nint count = 3;\nConsole.WriteLine(string.Join(\",\", Squares().Take(count)));\n\nstatic IEnumerable<int> Squares()\n{\n    var list = new List<int>();\n    for (int i = 1; i <= 2; i++)\n        list.Add(i * i);\n    return list;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1,4,9\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int count = 3;",
+          "to": "int count = 5;"
+        }
+      ],
+      "expectedStdout": "1,4,9,16,25\n"
+    }
+  ],
+  "hints": [
+    "Как выдавать по одному?",
+    "yield return внутри цикла без конца.",
+    "Потребитель ограничивает через Take."
+  ],
+  "solution": "using System.Collections.Generic;\nusing System.Linq;\n\nint count = 3;\nConsole.WriteLine(string.Join(\",\", Squares().Take(count)));\n\nstatic IEnumerable<int> Squares()\n{\n    for (int i = 1; ; i++)\n        yield return i * i;\n}\n",
+  "explanation": "Источник ленив, потребитель решает, сколько взять.",
+  "difficulty": "medium",
+  "purpose": "Написать ленивый итератор и ограничить чтение."
+}

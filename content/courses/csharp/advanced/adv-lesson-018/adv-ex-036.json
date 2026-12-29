@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-036",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Вычитание переполняется",
+  "statement": "Сравнение вычитанием ломается на крайних значениях. Замени его на `CompareTo`.",
+  "starterCode": "int high = int.MaxValue;\nint[] values = { high, -1, 0 };\nArray.Sort(values, (a, b) => a - b);\nConsole.WriteLine(string.Join(\",\", values));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "-1,0,2147483647\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int high = int.MaxValue;",
+          "to": "int high = 100;"
+        }
+      ],
+      "expectedStdout": "-1,0,100\n"
+    }
+  ],
+  "hints": [
+    "Что даст MaxValue - (-1)?",
+    "Переполнение и неверный знак.",
+    "a.CompareTo(b)"
+  ],
+  "solution": "int high = int.MaxValue;\nint[] values = { high, -1, 0 };\nArray.Sort(values, (a, b) => a.CompareTo(b));\nConsole.WriteLine(string.Join(\",\", values));\n",
+  "explanation": "CompareTo не переполняется.",
+  "difficulty": "medium",
+  "purpose": "Отсортировать данные по двум ключам устойчиво к культуре."
+}

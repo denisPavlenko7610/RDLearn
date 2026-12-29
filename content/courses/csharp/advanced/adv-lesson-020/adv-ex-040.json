@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-040",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Оператор по потоку",
+  "statement": "Напиши итератор `RunningMax`, который выдаёт текущий максимум после каждого элемента, не сохраняя поток.",
+  "starterCode": "using System.Collections.Generic;\n\nint[] values = { 2, 5, 3, 9 };\nConsole.WriteLine(string.Join(\",\", RunningMax(values)));\n\nstatic IEnumerable<int> RunningMax(IEnumerable<int> source)\n{\n    foreach (int value in source)\n        yield return value;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2,5,5,9\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int[] values = { 2, 5, 3, 9 };",
+          "to": "int[] values = { 7, 1, 8 };"
+        }
+      ],
+      "expectedStdout": "7,7,8\n"
+    }
+  ],
+  "hints": [
+    "Что помнить между элементами?",
+    "Только максимум.",
+    "best = Math.Max(best, value); yield return best;"
+  ],
+  "solution": "using System.Collections.Generic;\n\nint[] values = { 2, 5, 3, 9 };\nConsole.WriteLine(string.Join(\",\", RunningMax(values)));\n\nstatic IEnumerable<int> RunningMax(IEnumerable<int> source)\n{\n    int? best = null;\n    foreach (int value in source)\n    {\n        best = best is null ? value : Math.Max(best.Value, value);\n        yield return best.Value;\n    }\n}\n",
+  "explanation": "Свой оператор читает поток лениво и помнит одно число.",
+  "difficulty": "medium",
+  "purpose": "Выбрать группировку или накопление по цене и читаемости."
+}
