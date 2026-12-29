@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-060",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Обязательная проверка",
-  "statement": "Пустые данные должны отклоняться в базовом классе для всех форматов.",
-  "starterCode": "string data = \"\";\nConsole.WriteLine(new Csv().Run(data));\n\nabstract class Importer\n{\n    public string Run(string text) => $\"сохранено {Parse(text).Length}\";\n\n    protected abstract string[] Parse(string text);\n}\n\nclass Csv : Importer\n{\n    protected override string[] Parse(string text) => text.Split(',');\n}\n",
+  "title": "Ход противника",
+  "purpose": "Хук добавляет шаг одному наследнику и не мешает остальным.",
+  "statement": "Ход любого врага: осмотреться, действовать, отдохнуть. Добавь боссу рёв перед действием через необязательный шаг `BeforeAct`. Обычные враги меняться не должны.",
+  "starterCode": "foreach (var enemy in new Enemy[] { new Drone(), new Boss() })\n{\n    enemy.Turn();\n    Console.WriteLine(\"--\");\n}\n\nabstract class Enemy\n{\n    public void Turn()\n    {\n        Console.WriteLine(\"осматривается\");\n        Act();\n        Console.WriteLine(\"отдыхает\");\n    }\n\n    protected abstract void Act();\n}\n\nclass Drone : Enemy\n{\n    protected override void Act() => Console.WriteLine(\"стреляет\");\n}\n\nclass Boss : Enemy\n{\n    protected override void Act() => Console.WriteLine(\"топает\");\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "пустой ввод\n"
+      "expectedStdout": "осматривается\nстреляет\nотдыхает\n--\nосматривается\nрёв!\nтопает\nотдыхает\n--\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "string data = \"\";",
-          "to": "string data = \"q,w\";"
+          "from": "{ new Drone(), new Boss() }",
+          "to": "{ new Boss(), new Boss() }"
         }
       ],
-      "expectedStdout": "сохранено 2\n"
+      "expectedStdout": "осматривается\nрёв!\nтопает\nотдыхает\n--\nосматривается\nрёв!\nтопает\nотдыхает\n--\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ new Drone(), new Boss() }",
+          "to": "{ new Drone() }"
+        }
+      ],
+      "expectedStdout": "осматривается\nстреляет\nотдыхает\n--\n"
     }
   ],
   "hints": [
-    "Где разместить проверку?",
-    "До Parse в базовом классе.",
-    "if (text.Length == 0) return \"пустой ввод\";"
+    "Каким должен быть шаг, который большинство пропускает?",
+    "`protected virtual void BeforeAct() { }` вызывается в `Turn`, а `Boss` его переопределяет.",
+    "protected override void BeforeAct() => Console.WriteLine(\"рёв!\");"
   ],
-  "solution": "string data = \"\";\nConsole.WriteLine(new Csv().Run(data));\n\nabstract class Importer\n{\n    public string Run(string text)\n    {\n        if (text.Length == 0)\n            return \"пустой ввод\";\n        return $\"сохранено {Parse(text).Length}\";\n    }\n\n    protected abstract string[] Parse(string text);\n}\n\nclass Csv : Importer\n{\n    protected override string[] Parse(string text) => text.Split(',');\n}\n",
-  "explanation": "Наследники не могут пропустить проверку.",
-  "difficulty": "medium",
-  "purpose": "Задать порядок шагов в базовом классе."
+  "solution": "foreach (var enemy in new Enemy[] { new Drone(), new Boss() })\n{\n    enemy.Turn();\n    Console.WriteLine(\"--\");\n}\n\nabstract class Enemy\n{\n    public void Turn()\n    {\n        Console.WriteLine(\"осматривается\");\n        BeforeAct();\n        Act();\n        Console.WriteLine(\"отдыхает\");\n    }\n\n    protected virtual void BeforeAct() { }\n    protected abstract void Act();\n}\n\nclass Drone : Enemy\n{\n    protected override void Act() => Console.WriteLine(\"стреляет\");\n}\n\nclass Boss : Enemy\n{\n    protected override void BeforeAct() => Console.WriteLine(\"рёв!\");\n    protected override void Act() => Console.WriteLine(\"топает\");\n}\n",
+  "explanation": "`Drone` не изменился: пустой хук ничего не делает. Порядок шагов по-прежнему задаёт базовый класс.",
+  "difficulty": "medium"
 }

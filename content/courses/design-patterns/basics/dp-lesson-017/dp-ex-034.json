@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-034",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Кеш поверх сервиса",
-  "statement": "Кеш не должен вызывать источник повторно для того же ключа.",
-  "starterCode": "using System.Collections.Generic;\n\nint reads = 3;\nvar source = new Source();\nIService service = new CacheService(source);\nstring value = \"\";\nfor (int i = 0; i < reads; i++)\n    value = service.Get(\"dock\");\nConsole.WriteLine($\"{value}, чтений {reads}, вызовов {source.Calls}\");\n\ninterface IService\n{\n    string Get(string key);\n}\n\nclass Source : IService\n{\n    public int Calls { get; private set; }\n    public string Get(string key)\n    {\n        Calls++;\n        return $\"данные {key}\";\n    }\n}\n\nclass CacheService(IService inner) : IService\n{\n    public string Get(string key) => inner.Get(key);\n}\n",
+  "title": "Кеш с ограничением",
+  "purpose": "Кеш как обёртка не мешает ни источнику, ни клиенту.",
+  "statement": "Напиши `CacheService`: для знакомого ключа он не вызывает источник. Хранит не больше `limit` ответов: если места нет, новый ответ не запоминается, но возвращается верно.",
+  "starterCode": "using System.Collections.Generic;\n\nint limit = 1;\nvar source = new Source();\nIService service = new CacheService(source, limit);\nforeach (string key in new[] { \"док\", \"шлюз\", \"док\", \"шлюз\" })\n    Console.WriteLine(service.Get(key));\nConsole.WriteLine($\"обращений к источнику: {source.Calls}\");\n\ninterface IService\n{\n    string Get(string key);\n}\n\nclass Source : IService\n{\n    public int Calls { get; private set; }\n    public string Get(string key)\n    {\n        Calls++;\n        return $\"данные {key}\";\n    }\n}\n\nclass CacheService(IService inner, int limit) : IService\n{\n    private readonly Dictionary<string, string> cache = new();\n\n    public string Get(string key) => inner.Get(key);\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "данные dock, чтений 3, вызовов 1\n"
+      "expectedStdout": "данные док\nданные шлюз\nданные док\nданные шлюз\nобращений к источнику: 3\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "int reads = 3;",
-          "to": "int reads = 4;"
+          "from": "limit = 1;",
+          "to": "limit = 0;"
         }
       ],
-      "expectedStdout": "данные dock, чтений 4, вызовов 1\n"
+      "expectedStdout": "данные док\nданные шлюз\nданные док\nданные шлюз\nобращений к источнику: 4\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "limit = 1;",
+          "to": "limit = 5;"
+        }
+      ],
+      "expectedStdout": "данные док\nданные шлюз\nданные док\nданные шлюз\nобращений к источнику: 2\n"
     }
   ],
   "hints": [
-    "Где хранить ответы?",
-    "В словаре по ключу.",
-    "if (!cache.TryGetValue(key, out var value)) cache[key] = value = inner.Get(key);"
+    "Что вернуть, если ключа нет в кеше и места тоже нет?",
+    "Сначала `TryGetValue`, потом вызов источника, потом запись при `cache.Count < limit`.",
+    "if (cache.Count < limit) cache[key] = value;"
   ],
-  "solution": "using System.Collections.Generic;\n\nint reads = 3;\nvar source = new Source();\nIService service = new CacheService(source);\nstring value = \"\";\nfor (int i = 0; i < reads; i++)\n    value = service.Get(\"dock\");\nConsole.WriteLine($\"{value}, чтений {reads}, вызовов {source.Calls}\");\n\ninterface IService\n{\n    string Get(string key);\n}\n\nclass Source : IService\n{\n    public int Calls { get; private set; }\n    public string Get(string key)\n    {\n        Calls++;\n        return $\"данные {key}\";\n    }\n}\n\nclass CacheService(IService inner) : IService\n{\n    private readonly Dictionary<string, string> cache = new();\n\n    public string Get(string key)\n    {\n        if (!cache.TryGetValue(key, out var value))\n            cache[key] = value = inner.Get(key);\n        return value;\n    }\n}\n",
-  "explanation": "Источник вызван один раз.",
-  "difficulty": "medium",
-  "purpose": "Обернуть сервис декоратором."
+  "solution": "using System.Collections.Generic;\n\nint limit = 1;\nvar source = new Source();\nIService service = new CacheService(source, limit);\nforeach (string key in new[] { \"док\", \"шлюз\", \"док\", \"шлюз\" })\n    Console.WriteLine(service.Get(key));\nConsole.WriteLine($\"обращений к источнику: {source.Calls}\");\n\ninterface IService\n{\n    string Get(string key);\n}\n\nclass Source : IService\n{\n    public int Calls { get; private set; }\n    public string Get(string key)\n    {\n        Calls++;\n        return $\"данные {key}\";\n    }\n}\n\nclass CacheService(IService inner, int limit) : IService\n{\n    private readonly Dictionary<string, string> cache = new();\n\n    public string Get(string key)\n    {\n        if (cache.TryGetValue(key, out string? known))\n            return known;\n        string value = inner.Get(key);\n        if (cache.Count < limit)\n            cache[key] = value;\n        return value;\n    }\n}\n",
+  "explanation": "Источник, кеш и клиент проверяются по отдельности. Кеш без границы рано или поздно занял бы всю память.",
+  "difficulty": "medium"
 }

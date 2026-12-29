@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-048",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Только чётные показания",
-  "statement": "Отдай по одному чётные значения.",
-  "starterCode": "using System.Collections.Generic;\n\nint limit = 8;\nConsole.WriteLine(string.Join(\" \", Even(limit)));\n\nstatic IEnumerable<int> Even(int max)\n{\n    for (int i = 1; i <= max; i++)\n        yield return i;\n}\n",
+  "title": "Страницы по запросу",
+  "purpose": "Итератор прячет постраничную загрузку за обычным `foreach`.",
+  "statement": "`Records` загружает все страницы сразу. Перепиши его с `yield return`, чтобы страница загружалась, только когда до неё дошли. Пустая страница означает конец.",
+  "starterCode": "using System.Collections.Generic;\nusing System.Linq;\n\nint take = 2;\nforeach (string record in Records().Take(take))\n    Console.WriteLine(record);\n\nstatic IEnumerable<string> Records()\n{\n    var all = new List<string>();\n    for (int number = 0; ; number++)\n    {\n        string[] page = LoadPage(number);\n        if (page.Length == 0) return all;\n        all.AddRange(page);\n    }\n}\n\nstatic string[] LoadPage(int number)\n{\n    Console.WriteLine($\"[страница {number}]\");\n    return number < 3 ? new[] { $\"запись {number}а\", $\"запись {number}б\" } : Array.Empty<string>();\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "2 4 6 8\n"
+      "expectedStdout": "[страница 0]\nзапись 0а\nзапись 0б\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "int limit = 8;",
-          "to": "int limit = 11;"
+          "from": "int take = 2;",
+          "to": "int take = 3;"
         }
       ],
-      "expectedStdout": "2 4 6 8 10\n"
+      "expectedStdout": "[страница 0]\nзапись 0а\nзапись 0б\n[страница 1]\nзапись 1а\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "int take = 2;",
+          "to": "int take = 100;"
+        }
+      ],
+      "expectedStdout": "[страница 0]\nзапись 0а\nзапись 0б\n[страница 1]\nзапись 1а\nзапись 1б\n[страница 2]\nзапись 2а\nзапись 2б\n[страница 3]\n"
     }
   ],
   "hints": [
-    "Как отсеять нечётные?",
-    "Остаток от деления на 2.",
-    "if (i % 2 == 0) yield return i;"
+    "Когда нужна вторая страница, если взяли две записи?",
+    "Внутри цикла загрузи страницу, отдай её записи по одной, потом переходи к следующей.",
+    "foreach (string record in page) yield return record;"
   ],
-  "solution": "using System.Collections.Generic;\n\nint limit = 8;\nConsole.WriteLine(string.Join(\" \", Even(limit)));\n\nstatic IEnumerable<int> Even(int max)\n{\n    for (int i = 1; i <= max; i++)\n        if (i % 2 == 0)\n            yield return i;\n}\n",
-  "explanation": "Последовательность строится по требованию.",
-  "difficulty": "easy",
-  "purpose": "Отдать элементы через итератор."
+  "solution": "using System.Collections.Generic;\nusing System.Linq;\n\nint take = 2;\nforeach (string record in Records().Take(take))\n    Console.WriteLine(record);\n\nstatic IEnumerable<string> Records()\n{\n    for (int number = 0; ; number++)\n    {\n        string[] page = LoadPage(number);\n        if (page.Length == 0) yield break;\n        foreach (string record in page)\n            yield return record;\n    }\n}\n\nstatic string[] LoadPage(int number)\n{\n    Console.WriteLine($\"[страница {number}]\");\n    return number < 3 ? new[] { $\"запись {number}а\", $\"запись {number}б\" } : Array.Empty<string>();\n}\n",
+  "explanation": "Клиент взял столько, сколько нужно, и лишние страницы не запросили. О страницах он вообще не знает.",
+  "difficulty": "medium"
 }

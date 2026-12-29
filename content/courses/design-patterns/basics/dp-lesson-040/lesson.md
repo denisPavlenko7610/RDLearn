@@ -1,84 +1,106 @@
-# Service Locator
+# Service Locator: спрятанные зависимости
 
-Ты научишься находить скрытые зависимости и делать их видимыми.
+Реестр выдаёт любую службу по запросу. Удобно, пока не спросишь, что нужно классу для работы.
 
 ## Архив Горизонта
 
-Конструктор класса был пустым, а тесты падали: внутри он доставал из глобального реестра пять сервисов.
+Проверка печати упала с ошибкой «служба IClock не найдена». В конструкторе принтера часов не было.
 
-## Реестр прячет нужды класса
+## Реестр внутри класса
 
-```csharp run
+```csharp run crash
 using System.Collections.Generic;
 
-Locator.Register("clock", "12:00");
-var report = new Report();
-Console.WriteLine(report.Build());
+var printer = new Printer();
+Console.WriteLine("принтер создан");
+printer.Print("отчёт");
 
-static class Locator
+static class Services
 {
-    private static readonly Dictionary<string, string> services = new();
-    public static void Register(string key, string value) => services[key] = value;
-    public static string Get(string key) => services[key];
+    private static readonly Dictionary<Type, object> known = new();
+    public static void Add<T>(T service) where T : notnull => known[typeof(T)] = service;
+    public static T Get<T>() => known.TryGetValue(typeof(T), out object? service)
+        ? (T)service
+        : throw new InvalidOperationException($"служба {typeof(T).Name} не найдена");
 }
 
-class Report
+interface IClock { int Hour { get; } }
+
+class Printer
 {
-    public string Build() => $"отчёт в {Locator.Get("clock")}";
-}
-```
-
-```text output
-отчёт в 12:00
-```
-
-По конструктору нельзя понять, что нужна запись «clock». Если её не добавили, ошибка появится только при вызове.
-
-## Зависимости в сигнатуре
-
-```csharp run
-var report = new Report("12:00");
-Console.WriteLine(report.Build());
-
-class Report(string time)
-{
-    public string Build() => $"отчёт в {time}";
+    public void Print(string text) => Console.WriteLine($"{Services.Get<IClock>().Hour}:00 {text}");
 }
 ```
 
-```text output
-отчёт в 12:00
-```
-
-Теперь без времени объект не создать: компилятор напомнит.
-
-```quiz dp-q-401
-Чем плох Service Locator?
-- [x] Скрывает, что нужно классу
-- [ ] Медленно читает словарь
-- [ ] Запрещает интерфейсы
-> Зависимости не видны снаружи.
-```
+Service Locator — общий реестр, у которого классы сами берут зависимости. Объект создался без ошибок, а сломался при первом вызове. Строка `new Printer()` обещала, что ему ничего не нужно, и это неправда.
 
 ```text
-Report → Locator → ?
-Report(string time) → видно сразу
+Printer ──► Services ──► IClock, ILog, IUser, …
+Из конструктора не видно ни одной зависимости
 ```
 
-## Компромисс
+## Через конструктор
 
-Фабрика из контейнера в точке сборки — нормально. Проблема, когда сам класс вытягивает зависимости где угодно.
+```csharp run broken
+var printer = new Printer();
+printer.Print("отчёт");
 
-```quiz dp-q-402
-Что даёт внедрение в конструктор?
-- [x] Ошибка об отсутствии видна при компиляции
-- [ ] Объекты создаются сами
-- [ ] Меньше памяти
-> Без аргумента объект не построить.
+interface IClock { int Hour { get; } }
+
+class Printer(IClock clock)
+{
+    public void Print(string text) => Console.WriteLine($"{clock.Hour}:00 {text}");
+}
+```
+
+Та же забывчивость, но теперь её находит компилятор: «нет аргумента для параметра `clock`». Передай часы, например `new FixedClock()` с `Hour => 9`, и программа соберётся.
+
+```quiz dp-q-403
+Почему Service Locator называют антипаттерном, хотя он тоже отделяет класс от реализации?
+- [x] Он прячет зависимости: о них узнают при запуске, а не из конструктора
+- [ ] Он работает медленнее конструктора
+- [ ] Его нельзя использовать с интерфейсами
+> Подменить службу в реестре можно, но сначала нужно прочитать весь класс, чтобы узнать, какие службы он возьмёт.
+```
+
+## Контейнер — не то же самое
+
+DI-контейнер тоже хранит службы. Разница в том, кто к нему обращается.
+
+```pairs
+Соедини код и его название.
+класс получает IClock в конструкторе = внедрение зависимости
+класс вызывает provider.GetService<IClock>() внутри метода = Service Locator
+Program один раз просит у контейнера главный объект = корень композиции
+> `IServiceProvider` в параметрах обычного класса — тот же локатор, только без статического поля.
+```
+
+```bug
+Где спрятана зависимость?
+---
+class OrderService(IOrders orders, IServiceProvider provider)
+{
+    public void Place(int id)
+    {
+        orders.Add(id);
+        provider.GetRequiredService<IMailer>().Send(id); <-
+    }
+}
+> Конструктор говорит об `IOrders`, но молчит об `IMailer`. Нужно `OrderService(IOrders orders, IMailer mailer)`.
+```
+
+Иногда без обращения к контейнеру не обойтись: каркас сам создаёт объекты, и в конструктор ничего не передать. В Unity у `MonoBehaviour` конструктора нет, поэтому зависимости передают отдельным методом или через контейнер. Но такое обращение держат на краю программы, а не в правилах.
+
+```quiz dp-q-404
+Как перевести на конструкторы большой старый проект с локатором?
+- [x] По одному классу: добавить параметр, а вызовы локатора поднимать выше, к месту создания
+- [ ] Удалить реестр сразу во всём проекте
+- [ ] Передавать реестр в каждый конструктор
+> Обращения постепенно поднимаются до корня композиции. Там им и место.
 ```
 
 ## Что запомнить
 
-- Зависимости в конструкторе.
-- Глобальный реестр — скрытые связи.
-- Сборка объектов в одном месте.
+- Зависимости видны в конструкторе, а не внутри методов.
+- Локатор переносит ошибку с компиляции на запуск.
+- К контейнеру обращаются только в корне композиции.

@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-043",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Отмена перемещения",
-  "statement": "Реализуй `Undo`, чтобы вернуть позицию.",
-  "starterCode": "int step = 4;\nvar arm = new Arm { Position = 10 };\nvar move = new Move(arm, step);\nmove.Execute();\nConsole.WriteLine(arm.Position);\nmove.Undo();\nConsole.WriteLine(arm.Position);\n\nclass Arm\n{\n    public int Position;\n}\n\nclass Move(Arm arm, int step)\n{\n    public void Execute() => arm.Position += step;\n    public void Undo() => arm.Position = 0;\n}\n",
+  "title": "Перемещение с отменой",
+  "purpose": "Команда помнит прежнее состояние, чтобы вернуть его точно.",
+  "statement": "`MoveTo` переносит героя в точку. Допиши `Undo` так, чтобы он вернулся туда, где был до команды. Команды отменяются в обратном порядке.",
+  "starterCode": "using System.Collections.Generic;\n\nint undo = 1;\nvar hero = new Hero { Position = (5, 5) };\nvar history = new Stack<ICommand>();\nforeach (var target in new[] { (1, 0), (4, 2), (9, 9) })\n{\n    var command = new MoveTo(hero, target);\n    command.Execute();\n    history.Push(command);\n}\nfor (int i = 0; i < undo; i++)\n    history.Pop().Undo();\nConsole.WriteLine($\"{hero.Position}, в истории {history.Count}\");\n\nclass Hero\n{\n    public (int X, int Y) Position { get; set; }\n}\n\ninterface ICommand\n{\n    void Execute();\n    void Undo();\n}\n\nclass MoveTo(Hero hero, (int, int) target) : ICommand\n{\n    public void Execute() => hero.Position = target;\n    public void Undo() => hero.Position = (0, 0);\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "14\n10\n"
+      "expectedStdout": "(4, 2), в истории 2\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "int step = 4;",
-          "to": "int step = 9;"
+          "from": "int undo = 1;",
+          "to": "int undo = 3;"
         }
       ],
-      "expectedStdout": "19\n10\n"
+      "expectedStdout": "(5, 5), в истории 0\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "int undo = 1;",
+          "to": "int undo = 0;"
+        }
+      ],
+      "expectedStdout": "(9, 9), в истории 3\n"
     }
   ],
   "hints": [
-    "Что обратно прибавлению?",
-    "Вычитание того же шага.",
-    "arm.Position -= step;"
+    "Что нужно запомнить и в какой момент?",
+    "Сохрани `before` в `Execute`, до изменения позиции.",
+    "before = hero.Position; hero.Position = target;"
   ],
-  "solution": "int step = 4;\nvar arm = new Arm { Position = 10 };\nvar move = new Move(arm, step);\nmove.Execute();\nConsole.WriteLine(arm.Position);\nmove.Undo();\nConsole.WriteLine(arm.Position);\n\nclass Arm\n{\n    public int Position;\n}\n\nclass Move(Arm arm, int step)\n{\n    public void Execute() => arm.Position += step;\n    public void Undo() => arm.Position -= step;\n}\n",
-  "explanation": "Действие возвращается.",
-  "difficulty": "medium",
-  "purpose": "Отменить действие через команду."
+  "solution": "using System.Collections.Generic;\n\nint undo = 1;\nvar hero = new Hero { Position = (5, 5) };\nvar history = new Stack<ICommand>();\nforeach (var target in new[] { (1, 0), (4, 2), (9, 9) })\n{\n    var command = new MoveTo(hero, target);\n    command.Execute();\n    history.Push(command);\n}\nfor (int i = 0; i < undo; i++)\n    history.Pop().Undo();\nConsole.WriteLine($\"{hero.Position}, в истории {history.Count}\");\n\nclass Hero\n{\n    public (int X, int Y) Position { get; set; }\n}\n\ninterface ICommand\n{\n    void Execute();\n    void Undo();\n}\n\nclass MoveTo(Hero hero, (int, int) target) : ICommand\n{\n    private (int, int) before;\n\n    public void Execute()\n    {\n        before = hero.Position;\n        hero.Position = target;\n    }\n\n    public void Undo() => hero.Position = before;\n}\n",
+  "explanation": "Координаты «назад» не вычисляют, а запоминают: у перехода в точку обратного действия без памяти нет.",
+  "difficulty": "medium"
 }

@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-084",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Извлечь метод",
-  "statement": "Вынеси расчёт налога, сохранив округление вниз.",
-  "starterCode": "int amount = 199;\nConsole.WriteLine(amount + Tax(amount));\n\nstatic int Tax(int value) => value / 100 * 7;\n",
+  "title": "Найти изменившийся случай",
+  "purpose": "Сравнение старой и новой версии на многих входах ловит расхождение раньше людей.",
+  "statement": "`Fast` должен заменить `Old`, но где-то отвечает иначе. Сравни их для всех литров от 0 до 30 и выведи первое расхождение: `литры: было A, стало B`. Затем исправь `Fast`. Для исправленной версии выводится `совпадают`.",
+  "starterCode": "int limit = 30;\nConsole.WriteLine(Compare(limit));\nConsole.WriteLine(Fast(20));\n\nstatic string Compare(int limit)\n{\n    return Old(5) == Fast(5) ? \"совпадают\" : \"различаются\";\n}\n\nstatic int Old(int litres)\n{\n    int price = 10;\n    if (litres >= 10) price = 9;\n    if (litres >= 20) price = 8;\n    return litres * price;\n}\n\nstatic int Fast(int litres) => litres switch\n{\n    > 20 => litres * 8,\n    >= 10 => litres * 9,\n    _ => litres * 10\n};\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "212\n"
+      "expectedStdout": "совпадают\n160\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "int amount = 199;",
-          "to": "int amount = 1000;"
+          "from": "int limit = 30;",
+          "to": "int limit = 19;"
         }
       ],
-      "expectedStdout": "1070\n"
+      "expectedStdout": "совпадают\n160\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "Fast(20)",
+          "to": "Fast(25)"
+        }
+      ],
+      "expectedStdout": "совпадают\n200\n"
     }
   ],
   "hints": [
-    "Что делает деление целых?",
-    "Отбрасывает дробную часть.",
-    "value * 7 / 100"
+    "Какое условие в `Old` включает границу, а какое в `Fast` — нет?",
+    "Найди первое `l`, для которого ответы различаются, и посмотри на границы 10 и 20.",
+    "_ when litres >= 20 => litres * 8,"
   ],
-  "solution": "int amount = 199;\nConsole.WriteLine(amount + Tax(amount));\n\nstatic int Tax(int value) => value * 7 / 100;\n",
-  "explanation": "Результат совпал со старым.",
-  "difficulty": "medium",
-  "purpose": "Зафиксировать поведение перед рефакторингом."
+  "solution": "int limit = 30;\nConsole.WriteLine(Compare(limit));\nConsole.WriteLine(Fast(20));\n\nstatic string Compare(int limit)\n{\n    for (int litres = 0; litres <= limit; litres++)\n        if (Old(litres) != Fast(litres))\n            return $\"{litres}: было {Old(litres)}, стало {Fast(litres)}\";\n    return \"совпадают\";\n}\n\nstatic int Old(int litres)\n{\n    int price = 10;\n    if (litres >= 10) price = 9;\n    if (litres >= 20) price = 8;\n    return litres * price;\n}\n\nstatic int Fast(int litres) => litres switch\n{\n    >= 20 => litres * 8,\n    >= 10 => litres * 9,\n    _ => litres * 10\n};\n",
+  "explanation": "Полный перебор возможен, потому что входов мало. Для больших диапазонов берут границы и случайные значения с записанным зерном.",
+  "difficulty": "hard"
 }

@@ -1,104 +1,146 @@
-# Visitor
+# Visitor: новая операция для готовых типов
 
-Ты научишься добавлять новые операции над деревом, не меняя классы узлов.
+Типы узлов давно устоялись, а операции над ними всё прибывают: посчитать, напечатать, проверить. Научимся добавлять операции, не трогая узлы.
 
 ## Архив Горизонта
 
-Дерево выражений печатали и считали, а потом захотели ещё проверку. Каждая операция правила все узлы.
+В классы чертежа дописали печать, экспорт, проверку и смету. Класс `Pipe` на двадцать строк вырос до четырёхсот, и о трубах в нём осталось мало.
 
 ## Операция отдельно от узлов
 
 ```csharp run
-var tree = new Plus(new Number(2), new Number(5));
-Console.WriteLine(tree.Accept(new Evaluate()));
-Console.WriteLine(tree.Accept(new Print()));
-
-interface IVisitor<T>
-{
-    T Number(Number node);
-    T Plus(Plus node);
-}
+INode[] plan = { new Pipe(12), new Valve("главный"), new Pipe(8) };
+var cost = new CostVisitor();
+foreach (var node in plan)
+    node.Accept(cost);
+Console.WriteLine($"смета {cost.Total}");
 
 interface INode
 {
-    T Accept<T>(IVisitor<T> visitor);
+    void Accept(IVisitor visitor);
 }
 
-record Number(int Value) : INode
+interface IVisitor
 {
-    public T Accept<T>(IVisitor<T> visitor) => visitor.Number(this);
+    void Visit(Pipe pipe);
+    void Visit(Valve valve);
 }
 
-record Plus(INode Left, INode Right) : INode
+record Pipe(int Length) : INode
 {
-    public T Accept<T>(IVisitor<T> visitor) => visitor.Plus(this);
+    public void Accept(IVisitor visitor) => visitor.Visit(this);
 }
 
-class Evaluate : IVisitor<int>
+record Valve(string Name) : INode
 {
-    public int Number(Number node) => node.Value;
-    public int Plus(Plus node) => node.Left.Accept(this) + node.Right.Accept(this);
+    public void Accept(IVisitor visitor) => visitor.Visit(this);
 }
 
-class Print : IVisitor<string>
+class CostVisitor : IVisitor
 {
-    public string Number(Number node) => node.Value.ToString();
-    public string Plus(Plus node) => $"({node.Left.Accept(this)} + {node.Right.Accept(this)})";
+    public int Total { get; private set; }
+    public void Visit(Pipe pipe) => Total += pipe.Length * 10;
+    public void Visit(Valve valve) => Total += 500;
 }
 ```
 
 ```text output
-7
-(2 + 5)
+смета 700
 ```
 
-Новая операция — новый класс-посетитель. Узлы не меняются.
+```text
+INode ◄── Pipe, Valve ──Accept──► IVisitor ◄── CostVisitor
+                                           ◄── PrintVisitor …
+```
 
-## Простой способ в C#
+Visitor выносит операцию в отдельный объект. Узел в `Accept` вызывает `visitor.Visit(this)`, и компилятор уже знает точный тип `this`, поэтому выбирает нужную перегрузку. Это называют двойной диспетчеризацией: метод выбирается и по узлу, и по посетителю.
 
-Сопоставление с образцом часто заменяет весь механизм.
+```quiz dp-q-313
+Почему нельзя просто вызвать `visitor.Visit(node)`, где `node` имеет тип `INode`?
+- [x] Перегрузку выбирает компилятор по типу переменной, а не по настоящему типу объекта
+- [ ] Интерфейсы нельзя передавать в методы
+- [ ] `Visit` доступен только внутри узла
+> Для `INode` подходящей перегрузки нет. Внутри `Pipe` слово `this` имеет тип `Pipe`, и всё сходится.
+```
+
+## Современный способ
+
+Сопоставление с образцом в C# делает то же без `Accept`:
 
 ```csharp run
-object tree = new Plus(new Number(2), new Number(5));
-Console.WriteLine(Evaluate(tree));
+using System.Linq;
 
-static int Evaluate(object node) => node switch
+INode[] plan = { new Pipe(12), new Valve("главный") };
+Console.WriteLine(plan.Sum(Cost));
+Console.WriteLine(string.Join(", ", plan.Select(Describe)));
+
+static int Cost(INode node) => node switch
 {
-    Number number => number.Value,
-    Plus plus => Evaluate(plus.Left) + Evaluate(plus.Right),
-    _ => throw new ArgumentException("неизвестный узел")
+    Pipe pipe => pipe.Length * 10,
+    Valve => 500,
+    _ => throw new NotSupportedException(node.GetType().Name)
 };
 
-record Number(int Value);
-record Plus(object Left, object Right);
+static string Describe(INode node) => node switch
+{
+    Pipe { Length: > 10 } => "длинная труба",
+    Pipe => "труба",
+    Valve valve => $"клапан {valve.Name}",
+    _ => throw new NotSupportedException(node.GetType().Name)
+};
+
+interface INode;
+record Pipe(int Length) : INode;
+record Valve(string Name) : INode;
 ```
 
 ```text output
-7
+620
+длинная труба, клапан главный
 ```
 
-## Компромисс
+Коротко и понятно. Но если добавить `Pump` и забыть о нём в одной из операций, ошибка появится только при запуске.
 
-Visitor удобен, когда операций много, а виды узлов стабильны. Новый вид узла заставит менять всех посетителей.
+```csharp run broken
+new CostVisitor().Visit(new Pipe(12));
 
-```quiz dp-q-311
-Что дёшево добавить в Visitor?
-- [x] Новую операцию
-- [ ] Новый вид узла
-- [ ] Новый язык
-> Узлы при этом не трогают.
+interface IVisitor
+{
+    void Visit(Pipe pipe);
+    void Visit(Pump pump);
+}
+
+record Pipe(int Length);
+record Pump(int Power);
+
+class CostVisitor : IVisitor
+{
+    public void Visit(Pipe pipe) { }
+}
 ```
 
-```quiz dp-q-312
-Чем в простых случаях заменяют Visitor в C#?
-- [x] switch по типам
-- [ ] Наследованием от object
-- [ ] Статическими полями
-> Сопоставление с образцом читается проще.
+С Visitor компилятор называет каждую операцию, где новый тип не обработан. Допиши `Visit(Pump pump)`.
+
+## Что меняется чаще
+
+```pairs
+Соедини то, что меняется, и удобное решение.
+часто новые операции, типы постоянны = Visitor или switch
+часто новые типы, операции постоянны = метод в интерфейсе узла
+и то и другое редко = как короче
+> Эту развилку называют проблемой выражения: удобно расширять либо типы, либо операции.
+```
+
+```quiz dp-q-314
+В игре постоянно добавляют предметы, а действий с ними два. Подойдёт ли Visitor?
+- [x] Нет: каждый новый предмет заставит менять всех посетителей
+- [ ] Да: предметы — это дерево
+- [ ] Да: действий мало, значит, посетителей мало
+> Здесь лучше обычный интерфейс с двумя методами, который реализует каждый предмет.
 ```
 
 ## Что запомнить
 
-- Операция вынесена из узлов.
-- Виды узлов должны быть стабильными.
-- Часто хватает `switch`.
+- Visitor добавляет операции, не меняя классы узлов.
+- `Accept` нужен, чтобы выбрать метод по настоящему типу.
+- Для небольшого набора типов в C# обычно хватает `switch`.

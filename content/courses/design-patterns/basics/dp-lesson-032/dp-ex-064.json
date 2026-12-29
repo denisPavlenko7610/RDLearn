@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-064",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Фиксированное время",
-  "statement": "Пропуск действует включительно до последнего дня.",
-  "starterCode": "int now = 10;\nvar checker = new Checker(new Clock(now));\nConsole.WriteLine(checker.CanEnter(10) ? \"вход\" : \"отказ\");\n\nclass Clock(int today)\n{\n    public int Today => today;\n}\n\nclass Checker(Clock clock)\n{\n    public bool CanEnter(int until) => clock.Today < until;\n}\n",
+  "title": "Кость с известным броском",
+  "purpose": "Случайность, переданную снаружи, можно подменить нужной последовательностью.",
+  "statement": "`Fight` бросает кость через `Random`, и бой нельзя повторить. Передай ему `IDice`. Правило: 1 — промах (0 урона), 6 — двойной урон, иначе урон равен броску.",
+  "starterCode": "int[] rolls = { 1, 6, 4 };\nvar fight = new Fight();\nforeach (int _ in rolls)\n    Console.WriteLine($\"урон {fight.Hit()}\");\n\ninterface IDice\n{\n    int Roll();\n}\n\nclass FixedDice(int[] rolls) : IDice\n{\n    private int next;\n    public int Roll() => rolls[next++];\n}\n\nclass RandomDice : IDice\n{\n    public int Roll() => Random.Shared.Next(1, 7);\n}\n\nclass Fight\n{\n    public int Hit()\n    {\n        return new Random().Next(1, 7);\n    }\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "вход\n"
+      "expectedStdout": "урон 0\nурон 12\nурон 4\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "int now = 10;",
-          "to": "int now = 11;"
+          "from": "{ 1, 6, 4 }",
+          "to": "{ 2, 3, 5 }"
         }
       ],
-      "expectedStdout": "отказ\n"
+      "expectedStdout": "урон 2\nурон 3\nурон 5\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ 1, 6, 4 }",
+          "to": "{ 6, 6 }"
+        }
+      ],
+      "expectedStdout": "урон 12\nурон 12\n"
     }
   ],
   "hints": [
-    "Что происходит в последний день?",
-    "Вход ещё разрешён.",
-    "clock.Today <= until"
+    "Что в этом классе непредсказуемо?",
+    "`class Fight(IDice dice)`, а бросок — `dice.Roll()`.",
+    "return roll switch { 1 => 0, 6 => 12, _ => roll };"
   ],
-  "solution": "int now = 10;\nvar checker = new Checker(new Clock(now));\nConsole.WriteLine(checker.CanEnter(10) ? \"вход\" : \"отказ\");\n\nclass Clock(int today)\n{\n    public int Today => today;\n}\n\nclass Checker(Clock clock)\n{\n    public bool CanEnter(int until) => clock.Today <= until;\n}\n",
-  "explanation": "Граничный день проверен.",
-  "difficulty": "medium",
-  "purpose": "Внедрить часы через конструктор."
+  "solution": "int[] rolls = { 1, 6, 4 };\nvar fight = new Fight(new FixedDice(rolls));\nforeach (int _ in rolls)\n    Console.WriteLine($\"урон {fight.Hit()}\");\n\ninterface IDice\n{\n    int Roll();\n}\n\nclass FixedDice(int[] rolls) : IDice\n{\n    private int next;\n    public int Roll() => rolls[next++];\n}\n\nclass RandomDice : IDice\n{\n    public int Roll() => Random.Shared.Next(1, 7);\n}\n\nclass Fight(IDice dice)\n{\n    public int Hit()\n    {\n        int roll = dice.Roll();\n        return roll switch\n        {\n            1 => 0,\n            6 => 12,\n            _ => roll\n        };\n    }\n}\n",
+  "explanation": "Промах и двойной урон проверены без тысяч случайных боёв. В игре тот же `Fight` получит настоящую кость.",
+  "difficulty": "medium"
 }

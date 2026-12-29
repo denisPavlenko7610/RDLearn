@@ -46,8 +46,10 @@ try {
         const response = await runExercise(exercise, exercise.solution, 'reference');
         const test = response.tests?.find((candidate) => !candidate.passed) ?? response.tests?.[0];
         // Data lines stay as comments; without them the check would ask to restore them instead of judging the answer.
-        const dataLines = [...new Set(exercise.tests.flatMap((item) => item.replace?.map(({from}) => `// ${from}\n`) ?? []))];
-        const wrongSource = dataLines.join('') + `Console.WriteLine("INTENTIONALLY_WRONG_${exercise.id}");`;
+        // A line that is part of another one is not repeated: the check needs each of them exactly once.
+        const inputs = [...new Set(exercise.tests.flatMap((item) => item.replace?.map(({from}) => from) ?? []))];
+        const dataLines = inputs.filter((line) => !inputs.some((other) => other !== line && other.includes(line)));
+        const wrongSource = dataLines.map((line) => `// ${line}\n`).join('') + `Console.WriteLine("INTENTIONALLY_WRONG_${exercise.id}");`;
         const negativeResponse = await runExercise(exercise, wrongSource, 'negative');
         const negativeTest = negativeResponse.tests?.[0];
         results.push({

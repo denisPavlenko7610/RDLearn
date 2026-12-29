@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-081",
   "locale": "ru",
-  "revision": 1,
+  "revision": 3,
   "language": "csharp",
   "kind": "ConsoleOutput",
   "title": "Убрать фабрику",
-  "statement": "Замени фабрику и интерфейс прямым вычислением.",
-  "starterCode": "int price = 40;\nConsole.WriteLine(Total(price, 2));\n\nstatic int Total(int price, int count) => price + count;\n",
+  "purpose": "Прямой код проще читать, если выбора реализации нет.",
+  "statement": "У фабрики один продукт, у интерфейса одна реализация, а настройка никогда не меняется. Замени всё это одним методом `Total` с тем же результатом: сумма плюс 20% налога, деление целочисленное.",
+  "starterCode": "using System.Collections.Generic;\n\nforeach (int price in new[] { 100, 55 })\n    Console.WriteLine($\"{price} -> {new TaxStrategyFactory(new Settings()).Create().Apply(price)}\");\nConsole.WriteLine(typeof(Program).Assembly.GetType(\"TaxStrategyFactory\") is null ? \"фабрики нет\" : \"фабрика на месте\");\n\nclass Settings { public Dictionary<string, int> Values { get; } = new() { [\"tax\"] = 20 }; }\ninterface ITaxStrategy { int Apply(int price); }\nclass TaxStrategyFactory(Settings settings)\n{\n    public ITaxStrategy Create() => new PercentTax(settings.Values[\"tax\"]);\n}\nclass PercentTax(int percent) : ITaxStrategy\n{\n    public int Apply(int price) => price + price * percent / 100;\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "80\n"
+      "expectedStdout": "100 -> 120\n55 -> 66\nфабрики нет\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "int price = 40;",
-          "to": "int price = 90;"
+          "from": "{ 100, 55 }",
+          "to": "{ 0, 9 }"
         }
       ],
-      "expectedStdout": "180\n"
+      "expectedStdout": "0 -> 0\n9 -> 10\nфабрики нет\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ 100, 55 }",
+          "to": "{ 1_000 }"
+        }
+      ],
+      "expectedStdout": "1000 -> 1200\nфабрики нет\n"
     }
   ],
   "hints": [
-    "Что действительно нужно?",
-    "Одно умножение.",
-    "static int Total(int price, int count) => price * count;"
+    "Что останется, если пройти по всей цепочке до самого конца?",
+    "Собери вычисление в `static int Total(int price)`, остальные типы удали.",
+    "static int Total(int price) => price + price * 20 / 100;"
   ],
-  "solution": "int price = 40;\nConsole.WriteLine(Total(price, 2));\n\nstatic int Total(int price, int count) => price * count;\n",
-  "explanation": "Поведение прежнее, кода меньше.",
-  "difficulty": "easy",
-  "purpose": "Упростить лишнюю абстракцию без потери поведения."
+  "solution": "foreach (int price in new[] { 100, 55 })\n    Console.WriteLine($\"{price} -> {Total(price)}\");\nConsole.WriteLine(typeof(Program).Assembly.GetType(\"TaxStrategyFactory\") is null ? \"фабрики нет\" : \"фабрика на месте\");\n\nstatic int Total(int price) => price + price * 20 / 100;\n",
+  "explanation": "Порядок действий сохранён: сначала умножение, потом деление. Иначе `20 / 100` дало бы ноль.",
+  "difficulty": "medium"
 }

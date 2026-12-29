@@ -1,66 +1,96 @@
-# Specification
+# Specification: правило отбора как объект
 
-Ты научишься собирать правила отбора из маленьких проверок.
+Условие на восемь строк трудно прочитать и невозможно использовать дважды. Дадим каждому правилу имя и научим их складываться.
 
 ## Архив Горизонта
 
-Фильтр грузов вырос в одно условие на восемь строк, и никто не мог сказать, что он пропускает.
+Фильтр грузов вырос до восьми строк с тремя уровнями скобок. Опасный груз прошёл мимо проверки: одну скобку закрыли раньше.
 
-## Правило как объект
+## Правило с именем
 
 ```csharp run
-var cheap = new Spec<Item>(item => item.Price < 100);
-var fragile = new Spec<Item>(item => item.Fragile);
-var rule = cheap.And(fragile.Not());
+using System.Linq;
 
-Item[] items = { new("ваза", 50, true), new("трос", 40, false), new("реактор", 900, false) };
-foreach (var item in items)
-    if (rule.Matches(item))
-        Console.WriteLine(item.Name);
+Item[] items = { new("масло", 40, true), new("кабель", 5, false), new("баллон", 5, true) };
+var heavy = new Rule<Item>(i => i.Weight > 20);
+var dangerous = new Rule<Item>(i => i.Dangerous);
 
-record Item(string Name, int Price, bool Fragile);
+Show("тяжёлые или опасные", heavy.Or(dangerous));
+Show("опасные, но лёгкие", dangerous.And(heavy.Not()));
 
-class Spec<T>(Func<T, bool> test)
+void Show(string title, Rule<Item> rule) =>
+    Console.WriteLine($"{title}: {string.Join(", ", items.Where(rule.IsMatch).Select(i => i.Name))}");
+
+record Item(string Name, int Weight, bool Dangerous);
+
+class Rule<T>(Func<T, bool> check)
 {
-    public bool Matches(T value) => test(value);
-    public Spec<T> And(Spec<T> other) => new(value => Matches(value) && other.Matches(value));
-    public Spec<T> Or(Spec<T> other) => new(value => Matches(value) || other.Matches(value));
-    public Spec<T> Not() => new(value => !Matches(value));
+    public bool IsMatch(T value) => check(value);
+    public Rule<T> And(Rule<T> other) => new(v => IsMatch(v) && other.IsMatch(v));
+    public Rule<T> Or(Rule<T> other) => new(v => IsMatch(v) || other.IsMatch(v));
+    public Rule<T> Not() => new(v => !IsMatch(v));
 }
 ```
 
 ```text output
-трос
+тяжёлые или опасные: масло, баллон
+опасные, но лёгкие: баллон
 ```
 
-Каждую часть правила можно проверить отдельно, а затем комбинацию — таблицей случаев.
-
-```quiz dp-q-351
-Что даёт And у спецификаций?
-- [x] Новое правило из двух
-- [ ] Изменение первого правила
-- [ ] Сортировку списка
-> Исходные правила остаются прежними.
-```
-
-## Компромисс
-
-Если правило одно и не переиспользуется, обычная лямбда в `Where` проще. Учти, что такие объекты с делегатами не переводятся в SQL: для запросов к базе нужны деревья выражений.
-
-```quiz dp-q-352
-Что проверяют для комбинации правил?
-- [x] Таблицу случаев с истиной и ложью
-- [ ] Только один пример
-- [ ] Ничего, компилятор проверит
-> Комбинации легко ошибаются на границах.
-```
+Specification — объект, который отвечает на вопрос «подходит ли?» и умеет соединяться с другими. Составное правило — тоже правило, поэтому соединять можно сколько угодно.
 
 ```text
-cheap AND NOT fragile
+Rule.And(Rule) ──► Rule
+Rule.Or(Rule)  ──► Rule
+Rule.Not()     ──► Rule
 ```
+
+## Таблица случаев
+
+Логические правила проверяют таблицей: все сочетания и ответ для каждого.
+
+```csharp run
+foreach (bool heavy in new[] { false, true })
+    foreach (bool dangerous in new[] { false, true })
+        Console.WriteLine($"тяжёлый {heavy,-5} опасный {dangerous,-5} -> {dangerous && !heavy}");
+```
+
+```text output
+тяжёлый False опасный False -> False
+тяжёлый False опасный True  -> True
+тяжёлый True  опасный False -> False
+тяжёлый True  опасный True  -> False
+```
+
+Для двух признаков четыре строки, для трёх — восемь. Пропущенный случай сразу бросается в глаза.
+
+```predict dp-q-353
+Порядок соединения важен. Что напечатает программа?
+---
+bool a = true, b = false, c = false;
+bool first = a || (b && c);
+bool second = (a || b) && c;
+Console.WriteLine($"{first} {second}");
+= True False
+> `a.Or(b.And(c))` и `a.Or(b).And(c)` — разные правила. Цепочка методов читается слева направо, поэтому сложные части лучше сначала назвать.
+```
+
+## Правило для базы данных
+
+`Func` нельзя превратить в SQL: это уже скомпилированный код. Чтобы EF Core отфильтровал в базе, правило хранят как `Expression<Func<T, bool>>` — описание условия, которое можно разобрать и перевести.
+
+```quiz dp-q-354
+Правило хранится как `Func<Order, bool>`, а заказов в базе миллион. Что произойдёт с `Where(rule.IsMatch)`?
+- [x] Программа прочитает из базы все строки и отфильтрует их у себя
+- [ ] EF Core сам переведёт функцию в SQL
+- [ ] Запрос вернёт пустой результат
+> С `Func` вызывается `Where` для коллекций в памяти. Ответ верный, но через сеть проедет весь миллион.
+```
+
+Для одного условия, которое нужно в одном месте, хватает лямбды или метода `IsOverdue`. Паттерн полезен, когда правила комбинируют, показывают пользователю или используют и для отбора, и для проверки.
 
 ## Что запомнить
 
-- Правило — объект с именем.
-- Комбинации строят новое правило.
-- Проверяют таблицей случаев.
+- Правило отбора — объект с именем и методом «подходит ли».
+- Соединение правил снова даёт правило.
+- Для фильтра в базе нужно выражение, а не функция.

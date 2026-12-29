@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-079",
   "locale": "ru",
-  "revision": 1,
+  "revision": 3,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Явные зависимости",
-  "statement": "Передай имя через конструктор вместо глобального реестра.",
-  "starterCode": "string name = \"Горизонт\";\nvar greeter = new Greeter(name);\nConsole.WriteLine(greeter.Hello());\n\nclass Greeter(string station)\n{\n    private static readonly string fallback = \"неизвестно\";\n    public string Hello() => $\"станция {fallback}\";\n}\n",
+  "title": "Честный конструктор",
+  "purpose": "Зависимости в конструкторе видны до запуска.",
+  "statement": "`Greeter` берёт часы и имя из `Services`. Передай `IClock` и `IUser` через конструктор и убери реестр.",
+  "starterCode": "using System.Collections.Generic;\n\nServices.Add<IClock>(new FixedClock(9));\nServices.Add<IUser>(new NamedUser(\"Ори\"));\nConsole.WriteLine(new Greeter().Greet());\nConsole.WriteLine($\"зависимостей в конструкторе: {typeof(Greeter).GetConstructors()[0].GetParameters().Length}\");\n\nstatic class Services\n{\n    private static readonly Dictionary<Type, object> known = new();\n    public static void Add<T>(T service) where T : notnull => known[typeof(T)] = service;\n    public static T Get<T>() => (T)known[typeof(T)];\n}\n\ninterface IClock { int Hour { get; } }\ninterface IUser { string Name { get; } }\nclass FixedClock(int hour) : IClock { public int Hour => hour; }\nclass NamedUser(string name) : IUser { public string Name => name; }\n\nclass Greeter\n{\n    public string Greet()\n    {\n        int hour = Services.Get<IClock>().Hour;\n        string name = Services.Get<IUser>().Name;\n        return $\"{(hour < 18 ? \"Добрый день\" : \"Добрый вечер\")}, {name}\";\n    }\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "станция Горизонт\n"
+      "expectedStdout": "Добрый день, Ори\nзависимостей в конструкторе: 2\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "string name = \"Горизонт\";",
-          "to": "string name = \"Веста\";"
+          "from": "new FixedClock(9)",
+          "to": "new FixedClock(21)"
         }
       ],
-      "expectedStdout": "станция Веста\n"
+      "expectedStdout": "Добрый вечер, Ори\nзависимостей в конструкторе: 2\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "new NamedUser(\"Ори\")",
+          "to": "new NamedUser(\"Кай\")"
+        }
+      ],
+      "expectedStdout": "Добрый день, Кай\nзависимостей в конструкторе: 2\n"
     }
   ],
   "hints": [
-    "Что классу нужно?",
-    "Имя станции.",
-    "class Greeter(string station)"
+    "Какие службы класс берёт внутри `Greet`?",
+    "`class Greeter(IClock clock, IUser user)`, а создаёт его первая строка программы.",
+    "new Greeter(new FixedClock(9), new NamedUser(\"Ори\"))"
   ],
-  "solution": "string name = \"Горизонт\";\nvar greeter = new Greeter(name);\nConsole.WriteLine(greeter.Hello());\n\nclass Greeter(string station)\n{\n    public string Hello() => $\"станция {station}\";\n}\n",
-  "explanation": "Зависимость видна в объявлении.",
-  "difficulty": "easy",
-  "purpose": "Заменить реестр внедрением в конструктор."
+  "solution": "var greeter = new Greeter(new FixedClock(9), new NamedUser(\"Ори\"));\nConsole.WriteLine(greeter.Greet());\nConsole.WriteLine($\"зависимостей в конструкторе: {typeof(Greeter).GetConstructors()[0].GetParameters().Length}\");\n\ninterface IClock { int Hour { get; } }\ninterface IUser { string Name { get; } }\nclass FixedClock(int hour) : IClock { public int Hour => hour; }\nclass NamedUser(string name) : IUser { public string Name => name; }\n\nclass Greeter(IClock clock, IUser user)\n{\n    public string Greet() =>\n        $\"{(clock.Hour < 18 ? \"Добрый день\" : \"Добрый вечер\")}, {user.Name}\";\n}\n",
+  "explanation": "Реестр был нужен только для того, чтобы спрятать две строки сборки. Теперь они на виду.",
+  "difficulty": "medium"
 }

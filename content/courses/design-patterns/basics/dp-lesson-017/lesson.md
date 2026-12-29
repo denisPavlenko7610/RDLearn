@@ -1,21 +1,19 @@
-# Decorator
+# Decorator: обёртка с тем же договором
 
-Ты научишься добавлять поведение, оборачивая объект с тем же интерфейсом.
+Журнал, кеш, повтор запроса — всё это нужно сервису, но ни одно не является его работой. Наденем их сверху.
 
 ## Архив Горизонта
 
-В сервис связи дописывали журнал, потом кеш, потом проверку, и он стал делать всё сразу.
+В сервис погоды дописали журнал, потом кеш, потом повторы. Из ста строк о погоде осталось восемь.
 
-## Обёртка с тем же договором
+## Обёртка притворяется сервисом
+
+Decorator реализует тот же интерфейс, что и оборачиваемый объект, хранит его внутри и добавляет своё до или после вызова.
 
 ```csharp run
-using System.Collections.Generic;
-
-var log = new List<string>();
-IWeather weather = new Logging(new Cached(new Station()), log);
-Console.WriteLine(weather.Read("dock"));
-Console.WriteLine(weather.Read("dock"));
-Console.WriteLine(string.Join(",", log));
+IWeather station = new Station();
+IWeather logged = new Logging(station);
+Console.WriteLine(logged.Read("док"));
 
 interface IWeather
 {
@@ -24,66 +22,113 @@ interface IWeather
 
 class Station : IWeather
 {
-    private int calls;
-    public string Read(string place) => $"{place}: запрос {++calls}";
+    public string Read(string place) => $"{place}: ветер 7";
 }
 
-class Cached(IWeather inner) : IWeather
-{
-    private readonly Dictionary<string, string> cache = new();
-
-    public string Read(string place)
-    {
-        if (!cache.TryGetValue(place, out var value))
-            cache[place] = value = inner.Read(place);
-        return value;
-    }
-}
-
-class Logging(IWeather inner, List<string> log) : IWeather
+class Logging(IWeather inner) : IWeather
 {
     public string Read(string place)
     {
-        log.Add(place);
+        Console.WriteLine($"запрос: {place}");
         return inner.Read(place);
     }
 }
 ```
 
 ```text output
-dock: запрос 1
-dock: запрос 1
-dock,dock
+запрос: док
+док: ветер 7
 ```
 
-Обёртки имеют тот же интерфейс, поэтому складываются в любом порядке. Порядок при этом влияет на поведение.
-
-```quiz dp-q-171
-Что общего у декоратора и оборачиваемого объекта?
-- [x] Интерфейс
-- [ ] Базовый класс с состоянием
-- [ ] Имя
-> Клиент не видит разницы.
-```
+`Station` не изменился. Код, который ждёт `IWeather`, не заметит подмены.
 
 ```text
-Logging → Cached → Station
+клиент ──► IWeather ◄── Station
+                    ◄── Logging ──► IWeather (внутри)
 ```
 
-## Компромисс
+## Обёртки складываются
 
-Длинные цепочки трудно отлаживать: стек показывает много похожих методов. Если нужно одно поведение, иногда проще дописать его в класс или использовать middleware фреймворка.
+```csharp run
+using System.Collections.Generic;
 
-```quiz dp-q-172
-Что изменится, если поменять местами Logging и Cached?
-- [x] Журнал будет писать только обращения мимо кеша
-- [ ] Ничего не изменится
-- [ ] Кеш перестанет компилироваться
-> Внутренняя обёртка вызывается не всегда.
+var station = new Station();
+IWeather weather = new Logging(new Cached(station));
+weather.Read("док");
+weather.Read("док");
+Console.WriteLine($"обращений к станции: {station.Calls}");
+
+interface IWeather { string Read(string place); }
+
+class Station : IWeather
+{
+    public int Calls { get; private set; }
+    public string Read(string place) { Calls++; return $"{place}: ветер 7"; }
+}
+
+class Cached(IWeather inner) : IWeather
+{
+    private readonly Dictionary<string, string> cache = new();
+    public string Read(string place)
+    {
+        if (!cache.TryGetValue(place, out string? value))
+            cache[place] = value = inner.Read(place);
+        return value;
+    }
+}
+
+class Logging(IWeather inner) : IWeather
+{
+    public string Read(string place)
+    {
+        Console.WriteLine($"запрос: {place}");
+        return inner.Read(place);
+    }
+}
 ```
+
+```text output
+запрос: док
+запрос: док
+обращений к станции: 1
+```
+
+Кеш запоминает первый ответ, второй раз станцию не беспокоят. Журнал снаружи записал оба обращения.
+
+```quiz dp-q-173
+Поменяли местами: `new Cached(new Logging(station))`. Что изменится при двух одинаковых запросах?
+- [x] В журнале будет одна запись вместо двух
+- [ ] Ничего: набор обёрток тот же
+- [ ] Станцию вызовут дважды
+> Теперь журнал стоит внутри кеша и видит только промахи. Оба варианта рабочие, но отвечают на разные вопросы: сколько просили и сколько раз ходили к станции.
+```
+
+```order
+Собери вызов `new Logging(new Cached(station)).Read("док")`, когда в кеше пусто.
+1. Logging пишет в журнал
+2. Cached не находит ответ
+3. Station читает погоду
+4. Cached запоминает ответ
+5. ответ возвращается клиенту
+> Вызов проходит обёртки снаружи внутрь, а ответ — изнутри наружу.
+```
+
+## Почему не наследники
+
+`LoggingStation`, `CachedStation`, `CachedLoggingStation`… Для трёх добавок понадобилось бы семь наследников, а обёртки комбинируют при сборке. В .NET так устроены потоки: `new GZipStream(new FileStream(...), ...)` — тоже `Stream` в `Stream`.
+
+```quiz dp-q-174
+Обёртка `Retry` на пятой неудаче возвращает пустую строку вместо ошибки. Это хороший декоратор?
+- [x] Нет: он меняет договор, и клиент примет пустоту за погоду
+- [ ] Да: декоратор может менять что угодно
+- [ ] Да: пустая строка тоже `string`
+> Декоратор добавляет поведение, но соблюдает договор интерфейса. Тот же LSP, только для обёрток.
+```
+
+Цена обёрток — длинная цепочка вызовов при отладке и методы-посредники, если интерфейс большой. Одну постоянную добавку проще дописать в сам класс.
 
 ## Что запомнить
 
-- Тот же интерфейс, новое поведение.
-- Порядок обёрток важен.
-- Одно дело — одна обёртка.
+- Декоратор реализует тот же интерфейс и хранит его внутри.
+- Порядок обёрток меняет поведение.
+- Договор интерфейса обёртка не нарушает.

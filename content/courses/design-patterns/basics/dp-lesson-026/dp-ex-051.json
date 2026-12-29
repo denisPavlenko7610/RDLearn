@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-051",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Откат текста",
-  "statement": "Верни редактор к сохранённому снимку.",
-  "starterCode": "string text = \"план\";\nvar editor = new Editor { Text = text };\nvar saved = editor.Save();\neditor.Text = text + \" (правка)\";\neditor.Restore(saved);\nConsole.WriteLine(editor.Text);\n\nrecord Snapshot(string Text);\n\nclass Editor\n{\n    public string Text = \"\";\n    public Snapshot Save() => new(Text);\n    public void Restore(Snapshot snapshot) { }\n}\n",
+  "title": "Независимый снимок",
+  "purpose": "Снимок должен помнить прошлое, что бы ни случилось с объектом дальше.",
+  "statement": "`Save` кладёт в снимок сам список, поэтому после `Clear` восстанавливать нечего. Исправь `Save` и `Restore`: снимок не должен зависеть от документа, а документ — от снимка.",
+  "starterCode": "using System.Collections.Generic;\n\nvar document = new Document(new[] { \"обход\", \"связь\" });\nvar saved = document.Save();\ndocument.Lines.Clear();\nfor (int attempt = 1; attempt <= 2; attempt++)\n{\n    document.Restore(saved);\n    Console.WriteLine($\"{attempt}: {string.Join(\", \", document.Lines)}\");\n    document.Lines.Add(\"черновик\");\n}\n\nclass Document(string[] start)\n{\n    public List<string> Lines { get; private set; } = new(start);\n    public Memento Save() => new(Lines);\n    public void Restore(Memento memento) => Lines = memento.Lines;\n    public record Memento(List<string> Lines);\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "план\n"
+      "expectedStdout": "1: обход, связь\n2: обход, связь\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "string text = \"план\";",
-          "to": "string text = \"маршрут\";"
+          "from": "document.Lines.Clear();",
+          "to": "document.Lines.Add(\"лишнее\");"
         }
       ],
-      "expectedStdout": "маршрут\n"
+      "expectedStdout": "1: обход, связь\n2: обход, связь\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ \"обход\", \"связь\" }",
+          "to": "{ \"одна\" }"
+        }
+      ],
+      "expectedStdout": "1: одна\n2: одна\n"
     }
   ],
   "hints": [
-    "Что должен вернуть Restore?",
-    "Текст из снимка.",
-    "Text = snapshot.Text;"
+    "Сколько раз список переходит из рук в руки?",
+    "Копируй и при сохранении, и при восстановлении.",
+    "lines = new List<string>(memento.Lines);"
   ],
-  "solution": "string text = \"план\";\nvar editor = new Editor { Text = text };\nvar saved = editor.Save();\neditor.Text = text + \" (правка)\";\neditor.Restore(saved);\nConsole.WriteLine(editor.Text);\n\nrecord Snapshot(string Text);\n\nclass Editor\n{\n    public string Text = \"\";\n    public Snapshot Save() => new(Text);\n    public void Restore(Snapshot snapshot) => Text = snapshot.Text;\n}\n",
-  "explanation": "Редактор восстановил прежнее состояние.",
-  "difficulty": "medium",
-  "purpose": "Восстановить состояние из снимка."
+  "solution": "using System.Collections.Generic;\n\nvar document = new Document(new[] { \"обход\", \"связь\" });\nvar saved = document.Save();\ndocument.Lines.Clear();\nfor (int attempt = 1; attempt <= 2; attempt++)\n{\n    document.Restore(saved);\n    Console.WriteLine($\"{attempt}: {string.Join(\", \", document.Lines)}\");\n    document.Lines.Add(\"черновик\");\n}\n\nclass Document(string[] start)\n{\n    public List<string> Lines { get; private set; } = new(start);\n    public Memento Save() => new(new List<string>(Lines));\n    public void Restore(Memento memento) => Lines = new List<string>(memento.Lines);\n    public record Memento(List<string> Lines);\n}\n",
+  "explanation": "Копия при восстановлении тоже нужна: иначе правка после отката испортит снимок, и второй откат вернёт уже не то.",
+  "difficulty": "medium"
 }

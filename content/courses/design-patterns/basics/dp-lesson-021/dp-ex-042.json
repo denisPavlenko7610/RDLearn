@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-042",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Фильтры сообщения",
-  "statement": "Сообщение проходит проверки: пустое и слишком длинное отклоняются.",
-  "starterCode": "string message = \"привет\";\nvar chain = new Empty(new TooLong(null));\nConsole.WriteLine(chain.Check(message));\n\nabstract class Filter(Filter? next)\n{\n    public string Check(string text) => Reason(text) ?? \"принято\";\n    protected abstract string? Reason(string text);\n}\n\nclass Empty(Filter? next) : Filter(next)\n{\n    protected override string? Reason(string text) => text.Length == 0 ? \"пусто\" : \"проверено\";\n}\n\nclass TooLong(Filter? next) : Filter(next)\n{\n    protected override string? Reason(string text) => text.Length > 20 ? \"слишком длинно\" : null;\n}\n",
+  "title": "Кто ответит на заявку",
+  "purpose": "Запрос находит первого, кто может его выполнить, и не теряется в конце.",
+  "statement": "Заявку на расходы одобряет первый, чьего лимита хватает: смотритель до 100, инженер до 1000, командир до 10000. Если не хватает ни у кого, ответ — `нужен совет станции`. Пройди список по порядку.",
+  "starterCode": "(string name, int limit)[] approvers = { (\"смотритель\", 100), (\"инженер\", 1000), (\"командир\", 10_000) };\nforeach (int amount in new[] { 100, 101, 50_000 })\n    Console.WriteLine($\"{amount}: {Approve(amount)}\");\n\nstring Approve(int amount)\n{\n    string answer = \"\";\n    foreach (var (name, limit) in approvers)\n        if (amount <= limit) answer = name;\n    return answer;\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "принято\n"
+      "expectedStdout": "100: смотритель\n101: инженер\n50000: нужен совет станции\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "string message = \"привет\";",
-          "to": "string message = \"\";"
+          "from": "{ 100, 101, 50_000 }",
+          "to": "{ 10_000, 0 }"
         }
       ],
-      "expectedStdout": "пусто\n"
+      "expectedStdout": "10000: командир\n0: смотритель\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ 100, 101, 50_000 }",
+          "to": "{ 1001 }"
+        }
+      ],
+      "expectedStdout": "1001: командир\n"
     }
   ],
   "hints": [
-    "Что значит null от фильтра?",
-    "Претензий нет, проверять дальше.",
-    "Reason(text) ?? next?.Check(text) ?? \"принято\""
+    "Кого спросить первым и когда остановиться?",
+    "Верни имя сразу, как только `amount <= limit`; строка после цикла — для случая «никто».",
+    "foreach (var (name, limit) in approvers) if (amount <= limit) return name;"
   ],
-  "solution": "string message = \"привет\";\nvar chain = new Empty(new TooLong(null));\nConsole.WriteLine(chain.Check(message));\n\nabstract class Filter(Filter? next)\n{\n    public string Check(string text) => Reason(text) ?? next?.Check(text) ?? \"принято\";\n    protected abstract string? Reason(string text);\n}\n\nclass Empty(Filter? next) : Filter(next)\n{\n    protected override string? Reason(string text) => text.Length == 0 ? \"пусто\" : null;\n}\n\nclass TooLong(Filter? next) : Filter(next)\n{\n    protected override string? Reason(string text) => text.Length > 20 ? \"слишком длинно\" : null;\n}\n",
-  "explanation": "Новую проверку добавляют новым звеном.",
-  "difficulty": "medium",
-  "purpose": "Передать запрос по цепочке обработчиков."
+  "solution": "(string name, int limit)[] approvers = { (\"смотритель\", 100), (\"инженер\", 1000), (\"командир\", 10_000) };\nforeach (int amount in new[] { 100, 101, 50_000 })\n    Console.WriteLine($\"{amount}: {Approve(amount)}\");\n\nstring Approve(int amount)\n{\n    foreach (var (name, limit) in approvers)\n        if (amount <= limit) return name;\n    return \"нужен совет станции\";\n}\n",
+  "explanation": "У цепочки должен быть явный конец. Заявка, на которую никто не ответил, иначе просто исчезнет.",
+  "difficulty": "medium"
 }

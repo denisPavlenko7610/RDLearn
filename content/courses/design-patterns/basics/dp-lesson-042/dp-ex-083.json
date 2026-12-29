@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-083",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Старый калькулятор",
-  "statement": "Извлеки скидку в метод, не меняя результата: скидка 10 при объёме больше 10.",
-  "starterCode": "int litres = 11;\nConsole.WriteLine(Cost(litres));\n\nstatic int Cost(int value) => value * 10 - Discount(value);\nstatic int Discount(int value) => value >= 12 ? 10 : 0;\n",
+  "title": "Извлечь, не изменив",
+  "purpose": "Записанные ответы показывают, что рефакторинг ничего не поменял.",
+  "statement": "Перепиши `Fee` так, чтобы он состоял из вызова двух методов: `Base` (по 7 за километр, но не меньше 30) и `Night` (ночью плюс половина, целочисленно). Ни один ответ не должен измениться.",
+  "starterCode": "foreach (var (km, night) in new[] { (1, false), (1, true), (5, true), (9, true) })\n    Console.WriteLine($\"{km} км, ночь {night}: {Fee(km, night)}\");\nConsole.WriteLine($\"части: {Base(9)} и {Night(63, true)}\");\n\nstatic int Fee(int km, bool night)\n{\n    int r = km * 7;\n    if (r < 30) r = 30;\n    if (night) r = r + r / 2;\n    return r;\n}\n\nstatic int Base(int km) => 0;\nstatic int Night(int sum, bool night) => 0;\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "100\n"
+      "expectedStdout": "1 км, ночь False: 30\n1 км, ночь True: 45\n5 км, ночь True: 52\n9 км, ночь True: 94\nчасти: 63 и 94\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "int litres = 11;",
-          "to": "int litres = 9;"
+          "from": "{ (1, false), (1, true), (5, true), (9, true) }",
+          "to": "{ (0, true), (4, true) }"
         }
       ],
-      "expectedStdout": "90\n"
+      "expectedStdout": "0 км, ночь True: 45\n4 км, ночь True: 45\nчасти: 63 и 94\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ (1, false), (1, true), (5, true), (9, true) }",
+          "to": "{ (100, false) }"
+        }
+      ],
+      "expectedStdout": "100 км, ночь False: 700\nчасти: 63 и 94\n"
     }
   ],
   "hints": [
-    "Где граница скидки?",
-    "Строго больше десяти.",
-    "value > 10 ? 10 : 0"
+    "В каком порядке старый код применяет минимум и ночную надбавку?",
+    "Сначала `Base` с `Math.Max`, потом `Night` получает готовую сумму.",
+    "static int Fee(int km, bool night) => Night(Base(km), night);"
   ],
-  "solution": "int litres = 11;\nConsole.WriteLine(Cost(litres));\n\nstatic int Cost(int value) => value * 10 - Discount(value);\nstatic int Discount(int value) => value > 10 ? 10 : 0;\n",
-  "explanation": "На пороге поведение сохранено.",
-  "difficulty": "medium",
-  "purpose": "Зафиксировать поведение перед рефакторингом."
+  "solution": "foreach (var (km, night) in new[] { (1, false), (1, true), (5, true), (9, true) })\n    Console.WriteLine($\"{km} км, ночь {night}: {Fee(km, night)}\");\nConsole.WriteLine($\"части: {Base(9)} и {Night(63, true)}\");\n\nstatic int Fee(int km, bool night) => Night(Base(km), night);\nstatic int Base(int km) => Math.Max(30, km * 7);\nstatic int Night(int sum, bool night) => night ? sum + sum / 2 : sum;\n",
+  "explanation": "Порядок важен: минимум 30 применяется до надбавки. Наоборот короткая ночная поездка стала бы дешевле.",
+  "difficulty": "medium"
 }

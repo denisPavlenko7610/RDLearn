@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-047",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Обход в обратном порядке",
-  "statement": "Напиши итератор, отдающий элементы с конца.",
-  "starterCode": "using System.Collections.Generic;\n\nstring last = \"c\";\nstring[] items = { \"a\", \"b\", last };\nConsole.WriteLine(string.Join(\",\", Reversed(items)));\n\nstatic IEnumerable<string> Reversed(string[] source)\n{\n    foreach (var item in source)\n        yield return item;\n}\n",
+  "title": "Обход дерева",
+  "purpose": "Итератор отдаёт узлы дерева как обычную последовательность.",
+  "statement": "Напиши `All`: сначала имя узла, потом все вложенные узлы слева направо. Клиент останавливается сам, как только нашёл нужное.",
+  "starterCode": "using System.Collections.Generic;\n\nstring wanted = \"склад\";\nvar root = new Node(\"док\", new Node(\"шлюз\", new Node(\"трап\")), new Node(\"склад\", new Node(\"ящик\")));\nint steps = 0;\nforeach (string name in root.All())\n{\n    steps++;\n    Console.Write(name + \" \");\n    if (name == wanted) break;\n}\nConsole.WriteLine($\"| шагов {steps}\");\n\nclass Node(string name, params Node[] children)\n{\n    public IEnumerable<string> All()\n    {\n        yield return name;\n    }\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "c,b,a\n"
+      "expectedStdout": "док шлюз трап склад | шагов 4\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "string last = \"c\";",
-          "to": "string last = \"z\";"
+          "from": "string wanted = \"склад\";",
+          "to": "string wanted = \"ящик\";"
         }
       ],
-      "expectedStdout": "z,b,a\n"
+      "expectedStdout": "док шлюз трап склад ящик | шагов 5\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "string wanted = \"склад\";",
+          "to": "string wanted = \"нет такого\";"
+        }
+      ],
+      "expectedStdout": "док шлюз трап склад ящик | шагов 5\n"
     }
   ],
   "hints": [
-    "С какого индекса начать?",
-    "С последнего.",
-    "for (int i = source.Length - 1; i >= 0; i--) yield return source[i];"
+    "Что вернуть первым, а что поручить детям?",
+    "Внутри цикла по детям нужен ещё один — по `child.All()`.",
+    "foreach (string inner in child.All()) yield return inner;"
   ],
-  "solution": "using System.Collections.Generic;\n\nstring last = \"c\";\nstring[] items = { \"a\", \"b\", last };\nConsole.WriteLine(string.Join(\",\", Reversed(items)));\n\nstatic IEnumerable<string> Reversed(string[] source)\n{\n    for (int i = source.Length - 1; i >= 0; i--)\n        yield return source[i];\n}\n",
-  "explanation": "Обход спрятан внутри метода.",
-  "difficulty": "medium",
-  "purpose": "Отдать элементы через итератор."
+  "solution": "using System.Collections.Generic;\n\nstring wanted = \"склад\";\nvar root = new Node(\"док\", new Node(\"шлюз\", new Node(\"трап\")), new Node(\"склад\", new Node(\"ящик\")));\nint steps = 0;\nforeach (string name in root.All())\n{\n    steps++;\n    Console.Write(name + \" \");\n    if (name == wanted) break;\n}\nConsole.WriteLine($\"| шагов {steps}\");\n\nclass Node(string name, params Node[] children)\n{\n    public IEnumerable<string> All()\n    {\n        yield return name;\n        foreach (var child in children)\n            foreach (string inner in child.All())\n                yield return inner;\n    }\n}\n",
+  "explanation": "Узлы, до которых клиент не дошёл, не посещаются: обход продолжается только по запросу.",
+  "difficulty": "medium"
 }

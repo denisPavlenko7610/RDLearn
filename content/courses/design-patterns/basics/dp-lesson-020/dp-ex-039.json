@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-039",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Ленивый документ",
-  "statement": "Создавай настоящий документ только при первом `Read`.",
-  "starterCode": "int reads = 2;\nvar loader = new Loader();\nvar proxy = new Proxy(loader);\nConsole.WriteLine($\"загрузок до чтения {loader.Count}\");\nfor (int i = 0; i < reads; i++)\n    proxy.Read();\nConsole.WriteLine($\"чтений {reads}, загрузок {loader.Count}\");\n\nclass Loader\n{\n    public int Count { get; private set; }\n    public string Load()\n    {\n        Count++;\n        return \"текст\";\n    }\n}\n\nclass Proxy(Loader loader)\n{\n    public string Read() => loader.Load();\n}\n",
+  "title": "Отложенная загрузка",
+  "purpose": "Заместитель создаёт дорогой объект один раз и только по необходимости.",
+  "statement": "`ImageProxy` загружает картинку сразу. Отложи загрузку до первого `Draw`. Свойство `Name` должно работать без загрузки.",
+  "starterCode": "using System.Collections.Generic;\n\nvar gallery = new Dictionary<string, ImageProxy>\n{\n    [\"план\"] = new(\"план\"),\n    [\"схема\"] = new(\"схема\"),\n};\nforeach (var image in gallery.Values)\n    Console.WriteLine($\"в списке: {image.Name}\");\nforeach (string name in new string[] { \"план\", \"план\" })\n    gallery[name].Draw();\n\nclass Image\n{\n    private readonly string name;\n    public Image(string name)\n    {\n        this.name = name;\n        Console.WriteLine($\"загрузка {name}\");\n    }\n    public void Draw() => Console.WriteLine($\"рисую {name}\");\n}\n\nclass ImageProxy(string name)\n{\n    public string Name => name;\n    private readonly Image real = new(name);\n    public void Draw() => real.Draw();\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "загрузок до чтения 0\nчтений 2, загрузок 1\n"
+      "expectedStdout": "в списке: план\nв списке: схема\nзагрузка план\nрисую план\nрисую план\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "int reads = 2;",
-          "to": "int reads = 3;"
+          "from": "{ \"план\", \"план\" }",
+          "to": "{ \"план\", \"схема\" }"
         }
       ],
-      "expectedStdout": "загрузок до чтения 0\nчтений 3, загрузок 1\n"
+      "expectedStdout": "в списке: план\nв списке: схема\nзагрузка план\nрисую план\nзагрузка схема\nрисую схема\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ \"план\", \"план\" }",
+          "to": "{ }"
+        }
+      ],
+      "expectedStdout": "в списке: план\nв списке: схема\n"
     }
   ],
   "hints": [
-    "Когда загружать?",
-    "При первом чтении.",
-    "content ??= loader.Load();"
+    "Что из работы заместителя требует настоящей картинки?",
+    "Храни `Image? real` и создавай его внутри `Draw`.",
+    "(real ??= new Image(name)).Draw();"
   ],
-  "solution": "int reads = 2;\nvar loader = new Loader();\nvar proxy = new Proxy(loader);\nConsole.WriteLine($\"загрузок до чтения {loader.Count}\");\nfor (int i = 0; i < reads; i++)\n    proxy.Read();\nConsole.WriteLine($\"чтений {reads}, загрузок {loader.Count}\");\n\nclass Loader\n{\n    public int Count { get; private set; }\n    public string Load()\n    {\n        Count++;\n        return \"текст\";\n    }\n}\n\nclass Proxy(Loader loader)\n{\n    private string? content;\n\n    public string Read() => content ??= loader.Load();\n}\n",
-  "explanation": "Одна загрузка на любое число чтений.",
-  "difficulty": "medium",
-  "purpose": "Отложить загрузку объекта заместителем."
+  "solution": "using System.Collections.Generic;\n\nvar gallery = new Dictionary<string, ImageProxy>\n{\n    [\"план\"] = new(\"план\"),\n    [\"схема\"] = new(\"схема\"),\n};\nforeach (var image in gallery.Values)\n    Console.WriteLine($\"в списке: {image.Name}\");\nforeach (string name in new string[] { \"план\", \"план\" })\n    gallery[name].Draw();\n\nclass Image\n{\n    private readonly string name;\n    public Image(string name)\n    {\n        this.name = name;\n        Console.WriteLine($\"загрузка {name}\");\n    }\n    public void Draw() => Console.WriteLine($\"рисую {name}\");\n}\n\nclass ImageProxy(string name)\n{\n    public string Name => name;\n    private Image? real;\n    public void Draw() => (real ??= new Image(name)).Draw();\n}\n",
+  "explanation": "Список имён выводится мгновенно, а загружается только то, что действительно рисуют.",
+  "difficulty": "medium"
 }

@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-070",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "AND и OR",
-  "statement": "Реализуй объединение правил через `And` и `Or`.",
-  "starterCode": "int number = 8;\nvar even = new Spec(x => x % 2 == 0);\nvar big = new Spec(x => x > 10);\nConsole.WriteLine(even.And(big).Matches(number));\nConsole.WriteLine(even.Or(big).Matches(number));\n\nclass Spec(Func<int, bool> test)\n{\n    public bool Matches(int value) => test(value);\n    public Spec And(Spec other) => new(x => Matches(x) || other.Matches(x));\n    public Spec Or(Spec other) => new(x => Matches(x) || other.Matches(x));\n}\n",
+  "title": "Почему отказано",
+  "purpose": "Правило с именем умеет объяснить, что именно не выполнено.",
+  "statement": "Одного `false` мало: пилоту нужно знать причину. Выведи для каждого имена всех невыполненных правил через запятую или `допущен`, если выполнены все.",
+  "starterCode": "using System.Linq;\n\nRule[] rules =\n{\n    new(\"возраст 18–65\", p => p.Age is >= 18 and <= 65),\n    new(\"налёт от 10 часов\", p => p.Hours >= 10),\n};\nforeach (var pilot in new[] { new Pilot(\"Ори\", 30, 200), new Pilot(\"Кай\", 17, 5) })\n{\n    bool ok = rules[0].Check(pilot);\n    Console.WriteLine($\"{pilot.Name}: {(ok ? \"допущен\" : \"отказ\")}\");\n}\n\nrecord Pilot(string Name, int Age, int Hours);\nrecord Rule(string Name, Func<Pilot, bool> Check);\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "False\nTrue\n"
+      "expectedStdout": "Ори: допущен\nКай: возраст 18–65, налёт от 10 часов\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "int number = 8;",
-          "to": "int number = 12;"
+          "from": "new Pilot(\"Кай\", 17, 5)",
+          "to": "new Pilot(\"Кай\", 18, 10)"
         }
       ],
-      "expectedStdout": "True\nTrue\n"
+      "expectedStdout": "Ори: допущен\nКай: допущен\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "new Pilot(\"Ори\", 30, 200)",
+          "to": "new Pilot(\"Ори\", 70, 9)"
+        }
+      ],
+      "expectedStdout": "Ори: возраст 18–65, налёт от 10 часов\nКай: возраст 18–65, налёт от 10 часов\n"
     }
   ],
   "hints": [
-    "Чем And отличается от Or?",
-    "Требует обе части или хотя бы одну.",
-    "&& и ||"
+    "Что ещё, кроме функции проверки, должно храниться в правиле?",
+    "Отбери правила, у которых `Check` вернул `false`, и возьми их имена.",
+    "var failed = rules.Where(r => !r.Check(pilot)).Select(r => r.Name).ToList();"
   ],
-  "solution": "int number = 8;\nvar even = new Spec(x => x % 2 == 0);\nvar big = new Spec(x => x > 10);\nConsole.WriteLine(even.And(big).Matches(number));\nConsole.WriteLine(even.Or(big).Matches(number));\n\nclass Spec(Func<int, bool> test)\n{\n    public bool Matches(int value) => test(value);\n    public Spec And(Spec other) => new(x => Matches(x) && other.Matches(x));\n    public Spec Or(Spec other) => new(x => Matches(x) || other.Matches(x));\n}\n",
-  "explanation": "Комбинации дают новые правила.",
-  "difficulty": "medium",
-  "purpose": "Составить правило отбора из частей."
+  "solution": "using System.Linq;\n\nRule[] rules =\n{\n    new(\"возраст 18–65\", p => p.Age is >= 18 and <= 65),\n    new(\"налёт от 10 часов\", p => p.Hours >= 10),\n};\nforeach (var pilot in new[] { new Pilot(\"Ори\", 30, 200), new Pilot(\"Кай\", 17, 5) })\n{\n    var failed = rules.Where(r => !r.Check(pilot)).Select(r => r.Name).ToList();\n    Console.WriteLine($\"{pilot.Name}: {(failed.Count == 0 ? \"допущен\" : string.Join(\", \", failed))}\");\n}\n\nrecord Pilot(string Name, int Age, int Hours);\nrecord Rule(string Name, Func<Pilot, bool> Check);\n",
+  "explanation": "Одни и те же правила решают, допустить ли пилота, и объясняют отказ. Сообщение не разойдётся с проверкой.",
+  "difficulty": "medium"
 }

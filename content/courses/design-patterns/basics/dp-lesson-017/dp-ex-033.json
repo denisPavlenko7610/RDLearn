@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-033",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
   "title": "Журнал вызовов",
-  "statement": "Напиши декоратор, который добавляет строку в журнал перед вызовом.",
-  "starterCode": "using System.Collections.Generic;\n\nstring key = \"alpha\";\nvar log = new List<string>();\nIService service = new LoggingService(new Echo(), log);\nConsole.WriteLine(service.Get(key));\nConsole.WriteLine(string.Join(\",\", log));\n\ninterface IService\n{\n    string Get(string key);\n}\n\nclass Echo : IService\n{\n    public string Get(string key) => $\"ответ на {key}\";\n}\n\nclass LoggingService(IService inner, List<string> log) : IService\n{\n    public string Get(string key) => inner.Get(key);\n}\n",
+  "purpose": "Обёртка добавляет поведение, не меняя сервис и его клиента.",
+  "statement": "Допиши `LoggingService`: он записывает `get ключ` до вызова, а после — `ok` или `ошибка`, если внутренний сервис бросил исключение. Исключение должно пройти дальше.",
+  "starterCode": "using System.Collections.Generic;\n\nvar log = new List<string>();\nIService service = new LoggingService(new Echo(), log);\nforeach (string key in new[] { \"alpha\", \"\" })\n{\n    try\n    {\n        Console.WriteLine(service.Get(key));\n    }\n    catch (ArgumentException)\n    {\n        Console.WriteLine(\"клиент увидел ошибку\");\n    }\n}\nConsole.WriteLine(string.Join(\" | \", log));\n\ninterface IService\n{\n    string Get(string key);\n}\n\nclass Echo : IService\n{\n    public string Get(string key) =>\n        key == \"\" ? throw new ArgumentException(\"пустой ключ\") : $\"ответ на {key}\";\n}\n\nclass LoggingService(IService inner, List<string> log) : IService\n{\n    public string Get(string key) => inner.Get(key);\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "ответ на alpha\nget alpha\n"
+      "expectedStdout": "ответ на alpha\nклиент увидел ошибку\nget alpha | ok | get  | ошибка\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "string key = \"alpha\";",
-          "to": "string key = \"omega\";"
+          "from": "{ \"alpha\", \"\" }",
+          "to": "{ \"\" }"
         }
       ],
-      "expectedStdout": "ответ на omega\nget omega\n"
+      "expectedStdout": "клиент увидел ошибку\nget  | ошибка\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ \"alpha\", \"\" }",
+          "to": "{ \"a\", \"b\" }"
+        }
+      ],
+      "expectedStdout": "ответ на a\nответ на b\nget a | ok | get b | ok\n"
     }
   ],
   "hints": [
-    "Что декоратор делает до вызова?",
-    "Записывает в журнал.",
-    "log.Add($\"get {key}\"); return inner.Get(key);"
+    "Как записать в журнал ошибку и не проглотить её?",
+    "В `catch` добавь запись и заверши его словом `throw;` без имени исключения.",
+    "catch { log.Add(\"ошибка\"); throw; }"
   ],
-  "solution": "using System.Collections.Generic;\n\nstring key = \"alpha\";\nvar log = new List<string>();\nIService service = new LoggingService(new Echo(), log);\nConsole.WriteLine(service.Get(key));\nConsole.WriteLine(string.Join(\",\", log));\n\ninterface IService\n{\n    string Get(string key);\n}\n\nclass Echo : IService\n{\n    public string Get(string key) => $\"ответ на {key}\";\n}\n\nclass LoggingService(IService inner, List<string> log) : IService\n{\n    public string Get(string key)\n    {\n        log.Add($\"get {key}\");\n        return inner.Get(key);\n    }\n}\n",
-  "explanation": "Контракт сервиса сохранён.",
-  "difficulty": "medium",
-  "purpose": "Обернуть сервис декоратором."
+  "solution": "using System.Collections.Generic;\n\nvar log = new List<string>();\nIService service = new LoggingService(new Echo(), log);\nforeach (string key in new[] { \"alpha\", \"\" })\n{\n    try\n    {\n        Console.WriteLine(service.Get(key));\n    }\n    catch (ArgumentException)\n    {\n        Console.WriteLine(\"клиент увидел ошибку\");\n    }\n}\nConsole.WriteLine(string.Join(\" | \", log));\n\ninterface IService\n{\n    string Get(string key);\n}\n\nclass Echo : IService\n{\n    public string Get(string key) =>\n        key == \"\" ? throw new ArgumentException(\"пустой ключ\") : $\"ответ на {key}\";\n}\n\nclass LoggingService(IService inner, List<string> log) : IService\n{\n    public string Get(string key)\n    {\n        log.Add($\"get {key}\");\n        try\n        {\n            string result = inner.Get(key);\n            log.Add(\"ok\");\n            return result;\n        }\n        catch\n        {\n            log.Add(\"ошибка\");\n            throw;\n        }\n    }\n}\n",
+  "explanation": "`throw;` сохраняет исходное место ошибки, а `throw error;` начал бы стек заново с этой строки.",
+  "difficulty": "medium"
 }

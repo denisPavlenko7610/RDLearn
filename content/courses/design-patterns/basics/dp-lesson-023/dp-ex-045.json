@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-045",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Дерево выражения",
-  "statement": "Реализуй `Times` для умножения.",
-  "starterCode": "int factor = 4;\nIExpression root = new Times(new Plus(new Number(2), new Number(3)), new Number(factor));\nConsole.WriteLine(root.Value());\n\ninterface IExpression\n{\n    int Value();\n}\n\nrecord Number(int Amount) : IExpression\n{\n    public int Value() => Amount;\n}\n\nrecord Plus(IExpression Left, IExpression Right) : IExpression\n{\n    public int Value() => Left.Value() + Right.Value();\n}\n\nrecord Times(IExpression Left, IExpression Right) : IExpression\n{\n    public int Value() => Left.Value() + Right.Value();\n}\n",
+  "title": "Новый узел",
+  "purpose": "Правило языка добавляется одним классом узла.",
+  "statement": "Добавь узлы `Subtract` и `Max` (наибольшее из двух). Формула урона: `max(атака - защита, 1)`.",
+  "starterCode": "IExpression attack = new Subtract(new Number(12), new Number(5));\nIExpression damage = new Max(attack, new Number(1));\nConsole.WriteLine($\"урон {damage.Evaluate()}\");\n\ninterface IExpression\n{\n    int Evaluate();\n}\n\nrecord Number(int Value) : IExpression\n{\n    public int Evaluate() => Value;\n}\n\nrecord Add(IExpression Left, IExpression Right) : IExpression\n{\n    public int Evaluate() => Left.Evaluate() + Right.Evaluate();\n}\n\nrecord Subtract(IExpression Left, IExpression Right) : IExpression\n{\n    public int Evaluate() => 0;\n}\n\nrecord Max(IExpression Left, IExpression Right) : IExpression\n{\n    public int Evaluate() => 0;\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "20\n"
+      "expectedStdout": "урон 7\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "int factor = 4;",
-          "to": "int factor = 7;"
+          "from": "new Number(12), new Number(5)",
+          "to": "new Number(3), new Number(8)"
         }
       ],
-      "expectedStdout": "35\n"
+      "expectedStdout": "урон 1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "new Number(12), new Number(5)",
+          "to": "new Add(new Number(10), new Number(10)), new Number(5)"
+        }
+      ],
+      "expectedStdout": "урон 15\n"
     }
   ],
   "hints": [
-    "Что делает узел умножения?",
-    "Считает оба поддерева и перемножает.",
-    "Left.Value() * Right.Value()"
+    "Чем новые узлы отличаются от `Add`?",
+    "Каждый хранит два выражения и вычисляет их рекурсивно.",
+    "public int Evaluate() => Math.Max(Left.Evaluate(), Right.Evaluate());"
   ],
-  "solution": "int factor = 4;\nIExpression root = new Times(new Plus(new Number(2), new Number(3)), new Number(factor));\nConsole.WriteLine(root.Value());\n\ninterface IExpression\n{\n    int Value();\n}\n\nrecord Number(int Amount) : IExpression\n{\n    public int Value() => Amount;\n}\n\nrecord Plus(IExpression Left, IExpression Right) : IExpression\n{\n    public int Value() => Left.Value() + Right.Value();\n}\n\nrecord Times(IExpression Left, IExpression Right) : IExpression\n{\n    public int Value() => Left.Value() * Right.Value();\n}\n",
-  "explanation": "Новая операция — новый класс.",
-  "difficulty": "medium",
-  "purpose": "Вычислить выражение из маленького языка."
+  "solution": "IExpression attack = new Subtract(new Number(12), new Number(5));\nIExpression damage = new Max(attack, new Number(1));\nConsole.WriteLine($\"урон {damage.Evaluate()}\");\n\ninterface IExpression\n{\n    int Evaluate();\n}\n\nrecord Number(int Value) : IExpression\n{\n    public int Evaluate() => Value;\n}\n\nrecord Add(IExpression Left, IExpression Right) : IExpression\n{\n    public int Evaluate() => Left.Evaluate() + Right.Evaluate();\n}\n\nrecord Subtract(IExpression Left, IExpression Right) : IExpression\n{\n    public int Evaluate() => Left.Evaluate() - Right.Evaluate();\n}\n\nrecord Max(IExpression Left, IExpression Right) : IExpression\n{\n    public int Evaluate() => Math.Max(Left.Evaluate(), Right.Evaluate());\n}\n",
+  "explanation": "Узел не знает, что лежит внутри: число или целая формула. Поэтому правила свободно вкладываются друг в друга.",
+  "difficulty": "medium"
 }

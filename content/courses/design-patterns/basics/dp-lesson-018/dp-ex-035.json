@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-035",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Запуск станции",
-  "statement": "Вызови подсистемы в порядке: свет, воздух, связь.",
-  "starterCode": "string name = \"Горизонт\";\nvar facade = new Facade(name);\nforeach (var line in facade.Start())\n    Console.WriteLine(line);\n\nclass Facade(string name)\n{\n    public string[] Start() => new[] { $\"{name}: воздух\", $\"{name}: свет\", $\"{name}: связь\" };\n}\n",
+  "title": "Перелёт одним вызовом",
+  "purpose": "Фасад скрывает порядок шагов, который легко перепутать.",
+  "statement": "Допиши `Travel.Book`: сначала найти рейс (`Flights.Find`), потом место (`Seats.Reserve` для этого рейса), потом билет (`Tickets.Issue` по рейсу и месту). Верни номер билета.",
+  "starterCode": "var travel = new Travel(new Flights(), new Seats(), new Tickets());\nConsole.WriteLine(travel.Book(\"Марс\"));\n\nclass Flights { public string Find(string city) => \"R\" + city.Length; }\nclass Seats { public int Reserve(string flight) => flight.Length * 7; }\nclass Tickets { public string Issue(string flight, int seat) => $\"{flight}-{seat}\"; }\n\nclass Travel(Flights flights, Seats seats, Tickets tickets)\n{\n    public string Book(string city)\n    {\n        return tickets.Issue(city, 0);\n    }\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "Горизонт: свет\nГоризонт: воздух\nГоризонт: связь\n"
+      "expectedStdout": "R4-14\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "string name = \"Горизонт\";",
-          "to": "string name = \"Веста\";"
+          "from": "\"Марс\"",
+          "to": "\"Луна\""
         }
       ],
-      "expectedStdout": "Веста: свет\nВеста: воздух\nВеста: связь\n"
+      "expectedStdout": "R4-14\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"Марс\"",
+          "to": "\"Пояс астероидов\""
+        }
+      ],
+      "expectedStdout": "R15-21\n"
     }
   ],
   "hints": [
-    "Что должно быть первым?",
-    "Свет.",
-    "Порядок в массиве: свет, воздух, связь."
+    "Что нужно каждому шагу от предыдущего?",
+    "Результат `Find` передай в `Reserve`, а оба результата — в `Issue`.",
+    "return tickets.Issue(flight, seat);"
   ],
-  "solution": "string name = \"Горизонт\";\nvar facade = new Facade(name);\nforeach (var line in facade.Start())\n    Console.WriteLine(line);\n\nclass Facade(string name)\n{\n    public string[] Start() => new[] { $\"{name}: свет\", $\"{name}: воздух\", $\"{name}: связь\" };\n}\n",
-  "explanation": "Порядок запуска в одном месте.",
-  "difficulty": "easy",
-  "purpose": "Упростить запуск подсистем фасадом."
+  "solution": "var travel = new Travel(new Flights(), new Seats(), new Tickets());\nConsole.WriteLine(travel.Book(\"Марс\"));\n\nclass Flights { public string Find(string city) => \"R\" + city.Length; }\nclass Seats { public int Reserve(string flight) => flight.Length * 7; }\nclass Tickets { public string Issue(string flight, int seat) => $\"{flight}-{seat}\"; }\n\nclass Travel(Flights flights, Seats seats, Tickets tickets)\n{\n    public string Book(string city)\n    {\n        string flight = flights.Find(city);\n        int seat = seats.Reserve(flight);\n        return tickets.Issue(flight, seat);\n    }\n}\n",
+  "explanation": "Клиент не знает о трёх классах и их порядке. Если между местом и билетом появится багаж, изменится только фасад.",
+  "difficulty": "medium"
 }

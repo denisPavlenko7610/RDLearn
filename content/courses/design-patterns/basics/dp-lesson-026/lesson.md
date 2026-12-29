@@ -1,97 +1,130 @@
-# Memento
+# Memento: снимок состояния
 
-Ты научишься сохранять состояние объекта и возвращаться к нему.
+Чтобы вернуться в прошлое, нужно его запомнить. Причём так, чтобы никто не подправил.
 
 ## Архив Горизонта
 
-Редактор журнала не умел откатывать правки: старый текст просто перезаписывался.
+Точку сохранения сделали перед бурей. После загрузки у станции оказалось ноль энергии, как после бури: снимок хранил ссылку, а не значения.
 
-## Снимок
-
-Объект сам создаёт снимок и сам из него восстанавливается. Тот, кто хранит снимки, в них не заглядывает.
+## Объект снимает сам себя
 
 ```csharp run
 using System.Collections.Generic;
+using System.Linq;
 
-var editor = new Editor();
-var history = new Stack<Snapshot>();
+var station = new Station();
+var snapshot = station.Save();
+station.Storm();
+Console.WriteLine(station);
+station.Restore(snapshot);
+Console.WriteLine(station);
 
-editor.Text = "черновик";
-history.Push(editor.Save());
-editor.Text = "черновик с ошибкой";
-editor.Restore(history.Pop());
-Console.WriteLine(editor.Text);
-
-record Snapshot(string Text);
-
-class Editor
+class Station
 {
-    public string Text = "";
-    public Snapshot Save() => new(Text);
-    public void Restore(Snapshot snapshot) => Text = snapshot.Text;
+    private int energy = 100;
+    private readonly List<string> open = new() { "док", "шлюз" };
+
+    public void Storm()
+    {
+        energy = 0;
+        open.Clear();
+    }
+
+    public Memento Save() => new(energy, open.ToArray());
+
+    public void Restore(Memento memento)
+    {
+        energy = memento.Energy;
+        open.Clear();
+        open.AddRange(memento.Open);
+    }
+
+    public override string ToString() => $"энергия {energy}, открыто: {string.Join(", ", open)}";
+
+    public record Memento(int Energy, string[] Open);
 }
 ```
 
 ```text output
-черновик
+энергия 0, открыто: 
+энергия 100, открыто: док, шлюз
 ```
 
-Неизменяемая запись подходит для снимка: после создания её никто не испортит.
-
-## Снимок должен быть независимым
-
-```csharp run
-using System.Collections.Generic;
-
-var list = new TaskList();
-list.Add("проверить шлюз");
-var snapshot = list.Save();
-list.Add("заменить фильтр");
-Console.WriteLine(snapshot.Items.Count);
-
-record Snapshot(IReadOnlyList<string> Items);
-
-class TaskList
-{
-    private readonly List<string> items = new();
-    public void Add(string item) => items.Add(item);
-    public Snapshot Save() => new(items.ToArray());
-}
-```
-
-```text output
-1
-```
-
-`ToArray` копирует список. Без копии снимок менялся бы вместе с оригиналом.
-
-```quiz dp-q-261
-Почему снимок списка делают копией?
-- [x] Иначе дальнейшие изменения попадут в снимок
-- [ ] Иначе список нельзя читать
-- [ ] Чтобы он занимал меньше памяти
-> Ссылка указывает на тот же список.
-```
+Memento — снимок внутреннего состояния. Создать и прочитать его умеет только сам объект, а тот, кто хранит снимки, внутрь не заглядывает. Поэтому поля `Station` остались закрытыми.
 
 ```text
-Editor → Snapshot (создаёт и читает)
-History → Stack<Snapshot> (только хранит)
+история (хранит) ──► Station.Memento ◄── Station (создаёт и читает)
 ```
 
-## Компромисс
+```quiz dp-q-263
+Почему в снимок положили `open.ToArray()`, а не сам `open`?
+- [x] Иначе `Storm` очистил бы список и в снимке
+- [ ] Массив занимает меньше памяти, чем число
+- [ ] Записи не умеют хранить списки
+> Снимок независим от будущего объекта. То же правило, что у глубокой копии: изменяемые части копируют.
+```
 
-Снимки занимают память. Для больших состояний хранят изменения или ограничивают длину истории.
+## История снимков
 
-```quiz dp-q-262
-Кто читает содержимое снимка?
-- [x] Только объект, создавший его
-- [ ] Тот, кто хранит историю
-- [ ] Любой вызывающий код
-> Хранитель лишь передаёт снимок обратно.
+```csharp run
+using System.Collections.Generic;
+
+int value = 10;
+var history = new Stack<int>();
+foreach (int change in new[] { 5, 7 })
+{
+    history.Push(value);
+    value += change;
+}
+Console.WriteLine($"сейчас {value}");
+while (history.TryPop(out int previous))
+{
+    value = previous;
+    Console.WriteLine($"отмена: {value}");
+}
+```
+
+```text output
+сейчас 22
+отмена: 15
+отмена: 10
+```
+
+Снимок делают до изменения. Если сделать после, первая отмена ничего не изменит.
+
+## Command или Memento
+
+```pairs
+Соедини способ отмены и его цену.
+Command с Undo = мало памяти, но каждому действию нужно обратное
+Memento = обратное действие не нужно, но хранится всё состояние
+снимок раз в сто команд = середина: откат к снимку и повтор команд
+> Для рисунка в сто мегабайт копия на каждый штрих невозможна. Для формы из пяти полей снимок проще всего.
+```
+
+```csharp run
+long snapshotKb = 200, steps = 500;
+Console.WriteLine($"история целиком: {snapshotKb * steps / 1024} МБ");
+Console.WriteLine($"последние 20 шагов: {snapshotKb * 20 / 1024.0:F1} МБ");
+```
+
+```text output
+история целиком: 97 МБ
+последние 20 шагов: 3.9 МБ
+```
+
+Поэтому историю ограничивают: держат последние несколько снимков.
+
+```quiz dp-q-264
+Состояние — неизменяемая запись. Что нужно, чтобы сделать снимок?
+- [x] Просто запомнить ссылку на неё
+- [ ] Скопировать каждое поле
+- [ ] Превратить запись в JSON
+> Запись не изменится, значит, прошлое в безопасности. Каждое изменение создаёт новую запись через `with`, а старые копятся в истории.
 ```
 
 ## Что запомнить
 
-- Снимок неизменяемый и независимый.
-- История хранит, но не разбирает.
-- Глубину истории ограничивают.
+- Снимок создаёт и читает только его хозяин.
+- Изменяемые части копируют, неизменяемые можно делить.
+- Историю снимков ограничивают по размеру.

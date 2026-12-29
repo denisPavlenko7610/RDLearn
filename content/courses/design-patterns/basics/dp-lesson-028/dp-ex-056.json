@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-056",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Дверь шлюза",
-  "statement": "Открытую дверь нельзя открыть снова: выведи `отказ`.",
-  "starterCode": "string actions = \"open open\";\nbool isOpen = false;\nforeach (var action in actions.Split(' '))\n{\n    if (action == \"open\")\n    {\n        isOpen = true;\n        Console.WriteLine(\"открыта\");\n    }\n    else\n    {\n        isOpen = false;\n        Console.WriteLine(\"закрыта\");\n    }\n}\n",
+  "title": "Дверь, которая помнит код",
+  "purpose": "Каждое состояние само решает, что значит нажатие кнопки.",
+  "statement": "Допиши состояния шлюза. `Locked`: верный код `42` открывает, третья неверная попытка блокирует (`Blocked`). `Opened`: любой ввод закрывает. `Blocked`: только `сброс` возвращает в `Locked`, и счётчик попыток начинается заново.",
+  "starterCode": "string script = \"1 2 3 42 сброс 42\";\nIState state = new Locked();\nforeach (string input in script.Split(' '))\n{\n    state = state.Enter(input);\n    Console.WriteLine($\"{input}: {state.GetType().Name}\");\n}\n\ninterface IState\n{\n    IState Enter(string input);\n}\n\nclass Locked : IState\n{\n    public IState Enter(string input) => input == \"42\" ? new Opened() : this;\n}\n\nclass Opened : IState\n{\n    public IState Enter(string input) => new Locked();\n}\n\nclass Blocked : IState\n{\n    public IState Enter(string input) => this;\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "открыта\nотказ\n"
+      "expectedStdout": "1: Locked\n2: Locked\n3: Blocked\n42: Blocked\nсброс: Locked\n42: Opened\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "string actions = \"open open\";",
-          "to": "string actions = \"open close open\";"
+          "from": "\"1 2 3 42 сброс 42\"",
+          "to": "\"1 42 x 1 2 42\""
         }
       ],
-      "expectedStdout": "открыта\nзакрыта\nоткрыта\n"
+      "expectedStdout": "1: Locked\n42: Opened\nx: Locked\n1: Locked\n2: Locked\n42: Opened\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"1 2 3 42 сброс 42\"",
+          "to": "\"1 2 3 сброс 1 2\""
+        }
+      ],
+      "expectedStdout": "1: Locked\n2: Locked\n3: Blocked\nсброс: Locked\n1: Locked\n2: Locked\n"
     }
   ],
   "hints": [
-    "Что проверить перед открытием?",
-    "Что дверь закрыта.",
-    "action == \"open\" && !isOpen"
+    "Где хранить число неверных попыток, чтобы оно обнулялось само?",
+    "Счётчик — поле `Locked`; новый объект `Locked` начинает с нуля.",
+    "public IState Enter(string input) => input == \"сброс\" ? new Locked() : this;"
   ],
-  "solution": "string actions = \"open open\";\nbool isOpen = false;\nforeach (var action in actions.Split(' '))\n{\n    if (action == \"open\" && !isOpen)\n    {\n        isOpen = true;\n        Console.WriteLine(\"открыта\");\n    }\n    else if (action == \"close\" && isOpen)\n    {\n        isOpen = false;\n        Console.WriteLine(\"закрыта\");\n    }\n    else\n        Console.WriteLine(\"отказ\");\n}\n",
-  "explanation": "Переход разрешён только из подходящего состояния.",
-  "difficulty": "medium",
-  "purpose": "Запретить недопустимый переход состояния."
+  "solution": "string script = \"1 2 3 42 сброс 42\";\nIState state = new Locked();\nforeach (string input in script.Split(' '))\n{\n    state = state.Enter(input);\n    Console.WriteLine($\"{input}: {state.GetType().Name}\");\n}\n\ninterface IState\n{\n    IState Enter(string input);\n}\n\nclass Locked : IState\n{\n    private int wrong;\n\n    public IState Enter(string input)\n    {\n        if (input == \"42\") return new Opened();\n        wrong++;\n        return wrong >= 3 ? new Blocked() : this;\n    }\n}\n\nclass Opened : IState\n{\n    public IState Enter(string input) => new Locked();\n}\n\nclass Blocked : IState\n{\n    public IState Enter(string input) => input == \"сброс\" ? new Locked() : this;\n}\n",
+  "explanation": "Счётчик живёт ровно столько, сколько само состояние. Отдельно сбрасывать его не нужно.",
+  "difficulty": "hard"
 }

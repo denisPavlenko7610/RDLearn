@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-076",
   "locale": "ru",
-  "revision": 1,
+  "revision": 3,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Список вместо консоли",
-  "statement": "Собери сообщения адаптером в список и выведи их.",
-  "starterCode": "using System.Collections.Generic;\n\nstring first = \"A\";\nvar output = new ListOutput();\nvar booking = new Booking(output);\nbooking.Reserve(first);\nbooking.Reserve(\"B\");\nConsole.WriteLine(string.Join(\"; \", output.Lines));\n\ninterface IOutput\n{\n    void Show(string message);\n}\n\nclass ListOutput : IOutput\n{\n    public List<string> Lines { get; } = new();\n    public void Show(string message) { }\n}\n\nclass Booking(IOutput output)\n{\n    public void Reserve(string name) => output.Show($\"бронь {name}\");\n}\n",
+  "title": "Порт для уведомлений",
+  "purpose": "Ядро описывает, что ему нужно, а проверка подставляет свой адаптер.",
+  "statement": "После брони гостю отправляют письмо, и ядро делает это само. Введи порт `INotifier` с методом `Notify(guest, text)`. Гость получает `отсек А1 ваш`, а при повторной брони уведомления нет.",
+  "starterCode": "using System.Collections.Generic;\n\nvar outbox = new FakeNotifier();\nvar service = new BookingService();\nforeach (var (room, guest) in new[] { (\"А1\", \"Ори\"), (\"А1\", \"Кай\") })\n    Console.WriteLine($\"{room} для {guest}: {service.Book(room, guest)}\");\nConsole.WriteLine($\"уведомления: {string.Join(\"; \", outbox.Sent)}\");\n\nclass FakeNotifier\n{\n    public List<string> Sent { get; } = new();\n    public void Notify(string guest, string text) => Sent.Add($\"{guest} <- {text}\");\n}\n\nclass BookingService\n{\n    private readonly HashSet<string> rooms = new();\n\n    public bool Book(string room, string guest)\n    {\n        if (!rooms.Add(room)) return false;\n        Console.WriteLine($\"SMTP: письмо для {guest}\");\n        return true;\n    }\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "бронь A; бронь B\n"
+      "expectedStdout": "А1 для Ори: True\nА1 для Кай: False\nуведомления: Ори <- отсек А1 ваш\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "string first = \"A\";",
-          "to": "string first = \"C\";"
+          "from": "(\"А1\", \"Кай\")",
+          "to": "(\"Б2\", \"Кай\")"
         }
       ],
-      "expectedStdout": "бронь C; бронь B\n"
+      "expectedStdout": "А1 для Ори: True\nБ2 для Кай: True\nуведомления: Ори <- отсек А1 ваш; Кай <- отсек Б2 ваш\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "(\"А1\", \"Ори\")",
+          "to": "(\"А1\", \"Лу\")"
+        }
+      ],
+      "expectedStdout": "А1 для Лу: True\nА1 для Кай: False\nуведомления: Лу <- отсек А1 ваш\n"
     }
   ],
   "hints": [
-    "Что делает тестовый адаптер?",
-    "Запоминает сообщения.",
-    "public void Show(string message) => Lines.Add(message);"
+    "Какими словами ядро скажет «сообщи гостю», не упоминая почту?",
+    "`BookingService` получает `INotifier` в конструкторе и вызывает его только при успехе.",
+    "class BookingService(INotifier notifier)"
   ],
-  "solution": "using System.Collections.Generic;\n\nstring first = \"A\";\nvar output = new ListOutput();\nvar booking = new Booking(output);\nbooking.Reserve(first);\nbooking.Reserve(\"B\");\nConsole.WriteLine(string.Join(\"; \", output.Lines));\n\ninterface IOutput\n{\n    void Show(string message);\n}\n\nclass ListOutput : IOutput\n{\n    public List<string> Lines { get; } = new();\n    public void Show(string message) => Lines.Add(message);\n}\n\nclass Booking(IOutput output)\n{\n    public void Reserve(string name) => output.Show($\"бронь {name}\");\n}\n",
-  "explanation": "Ядро проверяется без консоли.",
-  "difficulty": "medium",
-  "purpose": "Отделить ядро бронирования от вывода."
+  "solution": "using System.Collections.Generic;\n\nvar outbox = new FakeNotifier();\nvar service = new BookingService(outbox);\nforeach (var (room, guest) in new[] { (\"А1\", \"Ори\"), (\"А1\", \"Кай\") })\n    Console.WriteLine($\"{room} для {guest}: {service.Book(room, guest)}\");\nConsole.WriteLine($\"уведомления: {string.Join(\"; \", outbox.Sent)}\");\n\ninterface INotifier\n{\n    void Notify(string guest, string text);\n}\n\nclass FakeNotifier : INotifier\n{\n    public List<string> Sent { get; } = new();\n    public void Notify(string guest, string text) => Sent.Add($\"{guest} <- {text}\");\n}\n\nclass BookingService(INotifier notifier)\n{\n    private readonly HashSet<string> rooms = new();\n\n    public bool Book(string room, string guest)\n    {\n        if (!rooms.Add(room)) return false;\n        notifier.Notify(guest, $\"отсек {room} ваш\");\n        return true;\n    }\n}\n",
+  "explanation": "В проверке письма никуда не уходят, но видно, кому и что было бы отправлено.",
+  "difficulty": "medium"
 }

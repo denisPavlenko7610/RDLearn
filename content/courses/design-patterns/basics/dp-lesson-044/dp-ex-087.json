@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-087",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Правило срочности",
-  "statement": "Несрочные сообщения идут только на панель.",
-  "starterCode": "bool urgent = false;\nstring[] channels = { \"панель\", \"радио\" };\nforeach (var channel in channels)\n    Console.WriteLine(channel);\n",
+  "title": "Рассылка с правилами",
+  "purpose": "Сбой одного канала не должен остановить остальные.",
+  "statement": "Допиши `Notifier.Send`: обычное сообщение идёт только каналам, где `Always` равно `true`, срочное — всем. Сбой записывается как `имя: сбой`, успех — `имя: ок`. Если не дошло никуда, добавь строку `ВНИМАНИЕ: не доставлено`.",
+  "starterCode": "using System.Collections.Generic;\n\nbool urgent = true;\nvar notifier = new Notifier(new[]\n{\n    new Channel(\"панель\", true, false),\n    new Channel(\"спутник\", false, false),\n    new Channel(\"радио\", false, true),\n});\nforeach (string line in notifier.Send(\"дым\", urgent))\n    Console.WriteLine(line);\n\nclass Channel(string name, bool always, bool works)\n{\n    public string Name => name;\n    public bool Always => always;\n    public void Send(string text)\n    {\n        if (!works) throw new InvalidOperationException(\"нет связи\");\n    }\n}\n\nclass Notifier(Channel[] channels)\n{\n    public List<string> Send(string text, bool urgent)\n    {\n        var log = new List<string>();\n        try\n        {\n            foreach (var channel in channels)\n            {\n                channel.Send(text);\n                log.Add($\"{channel.Name}: ок\");\n            }\n        }\n        catch (InvalidOperationException)\n        {\n            log.Add(\"сбой\");\n        }\n        return log;\n    }\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "панель\n"
+      "expectedStdout": "панель: сбой\nспутник: сбой\nрадио: ок\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "bool urgent = false;",
-          "to": "bool urgent = true;"
+          "from": "bool urgent = true;",
+          "to": "bool urgent = false;"
         }
       ],
-      "expectedStdout": "панель\nрадио\n"
+      "expectedStdout": "панель: сбой\nВНИМАНИЕ: не доставлено\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "new Channel(\"радио\", false, true)",
+          "to": "new Channel(\"радио\", false, false)"
+        }
+      ],
+      "expectedStdout": "панель: сбой\nспутник: сбой\nрадио: сбой\nВНИМАНИЕ: не доставлено\n"
     }
   ],
   "hints": [
-    "Когда канал подходит?",
-    "Срочно — любой, иначе только панель.",
-    "urgent || channel == \"панель\""
+    "Где поставить `try`: вокруг всего цикла или вокруг одной отправки?",
+    "Пропусти неподходящий канал через `continue`, считай успешные отправки.",
+    "if (delivered == 0) log.Add(\"ВНИМАНИЕ: не доставлено\");"
   ],
-  "solution": "bool urgent = false;\nstring[] channels = { \"панель\", \"радио\" };\nforeach (var channel in channels)\n    if (urgent || channel == \"панель\")\n        Console.WriteLine(channel);\n",
-  "explanation": "Правило в одном месте.",
-  "difficulty": "easy",
-  "purpose": "Собрать уведомления с обработкой сбоя канала."
+  "solution": "using System.Collections.Generic;\n\nbool urgent = true;\nvar notifier = new Notifier(new[]\n{\n    new Channel(\"панель\", true, false),\n    new Channel(\"спутник\", false, false),\n    new Channel(\"радио\", false, true),\n});\nforeach (string line in notifier.Send(\"дым\", urgent))\n    Console.WriteLine(line);\n\nclass Channel(string name, bool always, bool works)\n{\n    public string Name => name;\n    public bool Always => always;\n    public void Send(string text)\n    {\n        if (!works) throw new InvalidOperationException(\"нет связи\");\n    }\n}\n\nclass Notifier(Channel[] channels)\n{\n    public List<string> Send(string text, bool urgent)\n    {\n        var log = new List<string>();\n        int delivered = 0;\n        foreach (var channel in channels)\n        {\n            if (!urgent && !channel.Always) continue;\n            try\n            {\n                channel.Send(text);\n                log.Add($\"{channel.Name}: ок\");\n                delivered++;\n            }\n            catch (InvalidOperationException)\n            {\n                log.Add($\"{channel.Name}: сбой\");\n            }\n        }\n        if (delivered == 0)\n            log.Add(\"ВНИМАНИЕ: не доставлено\");\n        return log;\n    }\n}\n",
+  "explanation": "`try` внутри цикла ловит сбой одного канала, а вокруг цикла остановил бы рассылку целиком.",
+  "difficulty": "hard"
 }

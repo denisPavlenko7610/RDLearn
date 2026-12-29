@@ -1,30 +1,22 @@
-# Command
+# Command: действие как объект
 
-Ты научишься превращать действие в объект, чтобы его запоминать и отменять.
+Вызов метода нельзя положить в список, отменить или повторить через минуту. Объект — можно.
 
 ## Архив Горизонта
 
-Оператор двигал манипулятор, а кнопки «отменить» не было: действия никто не записывал.
+В журнале удалили не ту запись. Кнопка «Отменить» вернула последнюю добавленную, потому что помнила лишь одно действие.
 
-## Действие как объект
+## Действие, которое умеет вернуться
 
 ```csharp run
 using System.Collections.Generic;
 
-var arm = new Arm();
-var history = new Stack<ICommand>();
-
-Run(new Move(arm, 3));
-Run(new Move(arm, 5));
-Console.WriteLine(arm.Position);
-history.Pop().Undo();
-Console.WriteLine(arm.Position);
-
-void Run(ICommand command)
-{
-    command.Execute();
-    history.Push(command);
-}
+var text = new List<string> { "обход" };
+ICommand add = new AddLine(text, "связь");
+add.Execute();
+Console.WriteLine(string.Join(", ", text));
+add.Undo();
+Console.WriteLine(string.Join(", ", text));
 
 interface ICommand
 {
@@ -32,88 +24,111 @@ interface ICommand
     void Undo();
 }
 
-class Arm
+class AddLine(List<string> lines, string line) : ICommand
 {
-    public int Position;
-}
-
-class Move(Arm arm, int step) : ICommand
-{
-    public void Execute() => arm.Position += step;
-    public void Undo() => arm.Position -= step;
+    public void Execute() => lines.Add(line);
+    public void Undo() => lines.RemoveAt(lines.Count - 1);
 }
 ```
 
 ```text output
-8
-3
+обход, связь
+обход
 ```
 
-Команда знает, что сделать и как это отменить. История — это стек.
-
-```quiz dp-q-221
-Что нужно команде для отмены?
-- [x] Достаточно сведений, чтобы вернуть прежнее состояние
-- [ ] Только имя
-- [ ] Ссылка на компилятор
-> Иногда запоминают старое значение.
-```
+Command — объект, в котором есть всё для выполнения действия: над чем, какое и с какими данными. Кнопка, клавиша и сценарий могут запустить одну и ту же команду.
 
 ```text
-Пульт → ICommand → Arm
-Stack<ICommand> — история для отмены
+Editor (история) ──► ICommand ◄── AddLine ──► List<string>
+                              ◄── RemoveLine ──► List<string>
 ```
 
-## Отмена, когда прибавить и вычесть мало
+## История и отмена
 
-Если действие нельзя обратить вычислением, команда запоминает прежнее состояние.
+Выполненные команды складывают в стек. `Undo` достаёт последнюю:
 
 ```csharp run
-var light = new Light { Level = 40 };
-var command = new SetLevel(light, 90);
-command.Execute();
-Console.WriteLine(light.Level);
-command.Undo();
-Console.WriteLine(light.Level);
+using System.Collections.Generic;
 
-class Light
+var lines = new List<string> { "обход", "связь" };
+var history = new Stack<ICommand>();
+
+Do(new RemoveLine(lines, 0));
+Do(new RemoveLine(lines, 0));
+Console.WriteLine($"строк: {lines.Count}");
+while (history.Count > 0) history.Pop().Undo();
+Console.WriteLine(string.Join(", ", lines));
+
+void Do(ICommand command)
 {
-    public int Level;
+    command.Execute();
+    history.Push(command);
 }
 
-class SetLevel(Light light, int level)
-{
-    private int previous;
+interface ICommand { void Execute(); void Undo(); }
 
+class RemoveLine(List<string> lines, int index) : ICommand
+{
+    private string removed = "";
     public void Execute()
     {
-        previous = light.Level;
-        light.Level = level;
+        removed = lines[index];
+        lines.RemoveAt(index);
     }
-
-    public void Undo() => light.Level = previous;
+    public void Undo() => lines.Insert(index, removed);
 }
 ```
 
 ```text output
-90
-40
+строк: 0
+обход, связь
 ```
 
-## Компромисс
+Чтобы вернуть удалённое, команда запоминает его до удаления. Без этого `Undo` не знал бы, что вставить.
 
-Обычный делегат проще, если отмена и очередь не нужны. Не всё можно отменить: отправленное письмо не вернуть.
+```bug
+После отмены громкость стала 0 вместо 70. Какая строка виновата?
+---
+class SetVolume(Player player, int value) : ICommand
+{
+    private int before;
+    public void Execute() => player.Volume = value; <-
+    public void Undo() => player.Volume = before;
+}
+> Прежнее значение нигде не сохранили, и `before` остался нулём. В `Execute` сначала нужно записать `before = player.Volume`.
+```
 
-```quiz dp-q-222
-Когда хватит делегата Action?
-- [x] Когда нужен только вызов без отмены
-- [ ] Когда нужна история
-- [ ] Когда команды сериализуют
-> Объект нужен ради памяти о действии.
+## Повтор и новая ветка
+
+Для «Повторить» нужен второй стек: отменённая команда переезжает в него.
+
+```order
+Что происходит, если отменить действие, а потом сделать новое?
+1. команда уходит из истории в стек повтора
+2. выполняется новая команда
+3. новая команда попадает в историю
+4. стек повтора очищается
+> Старое «будущее» больше не подходит к изменившемуся тексту, поэтому повторить его нельзя.
+```
+
+```quiz dp-q-223
+Какое действие нельзя честно отменить командой `Undo`?
+- [x] Отправленное письмо
+- [ ] Удаление строки из списка
+- [ ] Перемещение фигуры
+> Внешний эффект не вернуть. Для таких действий делают новое, исправляющее: второе письмо или возврат платежа.
+```
+
+```quiz dp-q-224
+Кнопка просто запускает насос, ни отмены, ни очереди не нужно. Нужен ли класс-команда?
+- [x] Нет: достаточно делегата `Action`
+- [ ] Да: любое действие должно быть объектом
+- [ ] Да: иначе кнопка узнает о насосе
+> Делегат тоже отделяет кнопку от насоса. Класс нужен, когда у действия есть своё состояние: отмена, имя для журнала, сохранение.
 ```
 
 ## Что запомнить
 
-- Действие становится объектом.
-- История — стек команд.
-- Отмена требует прежнего состояния.
+- Команда хранит всё, что нужно для выполнения и отмены.
+- Отменяют в обратном порядке, прежнее значение запоминают заранее.
+- Без отмены и очереди хватает `Action`.

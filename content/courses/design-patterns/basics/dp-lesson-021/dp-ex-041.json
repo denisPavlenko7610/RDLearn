@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-041",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Согласование расходов",
-  "statement": "Бригадир одобряет до 100, инженер до 1000. Свяжи звенья.",
-  "starterCode": "int cost = 700;\nvar chain = new Step(\"бригадир\", 100, new Step(\"инженер\", 1000, null));\nConsole.WriteLine(chain.Handle(cost));\n\nclass Step(string title, int limit, Step? next)\n{\n    public string Handle(int value) => value <= limit ? title : \"отказ\";\n}\n",
+  "title": "Цепочка валидаторов",
+  "purpose": "Передача следующему звену в базовом классе не даёт её забыть.",
+  "statement": "Базовый `Check` вызывает только своё звено. Допиши `Handle`: если у звена нет возражений (`Verify` вернул `null`), спроси следующее, если оно есть.",
+  "starterCode": "Check chain = new NotEmpty(new HasDigit(new MaxLength(10, null)));\nforeach (string text in new[] { \"\", \"код\", \"код-77\" })\n    Console.WriteLine($\"'{text}': {chain.Handle(text) ?? \"принят\"}\");\n\nabstract class Check(Check? next)\n{\n    public string? Handle(string text) => Verify(text);\n    protected abstract string? Verify(string text);\n}\n\nclass NotEmpty(Check? next) : Check(next)\n{\n    protected override string? Verify(string text) => text == \"\" ? \"пусто\" : null;\n}\n\nclass HasDigit(Check? next) : Check(next)\n{\n    protected override string? Verify(string text)\n    {\n        foreach (char c in text)\n            if (char.IsDigit(c)) return null;\n        return \"нет цифры\";\n    }\n}\n\nclass MaxLength(int limit, Check? next) : Check(next)\n{\n    protected override string? Verify(string text) => text.Length > limit ? $\"длиннее {limit}\" : null;\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "инженер\n"
+      "expectedStdout": "'': пусто\n'код': нет цифры\n'код-77': принят\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "int cost = 700;",
-          "to": "int cost = 60;"
+          "from": "{ \"\", \"код\", \"код-77\" }",
+          "to": "{ \"очень-длинный-код-1\" }"
         }
       ],
-      "expectedStdout": "бригадир\n"
+      "expectedStdout": "'очень-длинный-код-1': длиннее 10\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ \"\", \"код\", \"код-77\" }",
+          "to": "{ \"a1\", \"1\" }"
+        }
+      ],
+      "expectedStdout": "'a1': принят\n'1': принят\n"
     }
   ],
   "hints": [
-    "Что делает звено, если не может?",
-    "Передаёт дальше.",
-    "next?.Handle(value) ?? \"отказ\""
+    "Что вернуть, когда возражений нет, а цепочка закончилась?",
+    "`next` может быть `null`, поэтому вызывай его через `?.`.",
+    "return Verify(text) ?? next?.Handle(text);"
   ],
-  "solution": "int cost = 700;\nvar chain = new Step(\"бригадир\", 100, new Step(\"инженер\", 1000, null));\nConsole.WriteLine(chain.Handle(cost));\n\nclass Step(string title, int limit, Step? next)\n{\n    public string Handle(int value) => value <= limit ? title : next?.Handle(value) ?? \"отказ\";\n}\n",
-  "explanation": "Правила складываются в цепочку.",
-  "difficulty": "medium",
-  "purpose": "Передать запрос по цепочке обработчиков."
+  "solution": "Check chain = new NotEmpty(new HasDigit(new MaxLength(10, null)));\nforeach (string text in new[] { \"\", \"код\", \"код-77\" })\n    Console.WriteLine($\"'{text}': {chain.Handle(text) ?? \"принят\"}\");\n\nabstract class Check(Check? next)\n{\n    public string? Handle(string text) => Verify(text) ?? next?.Handle(text);\n    protected abstract string? Verify(string text);\n}\n\nclass NotEmpty(Check? next) : Check(next)\n{\n    protected override string? Verify(string text) => text == \"\" ? \"пусто\" : null;\n}\n\nclass HasDigit(Check? next) : Check(next)\n{\n    protected override string? Verify(string text)\n    {\n        foreach (char c in text)\n            if (char.IsDigit(c)) return null;\n        return \"нет цифры\";\n    }\n}\n\nclass MaxLength(int limit, Check? next) : Check(next)\n{\n    protected override string? Verify(string text) => text.Length > limit ? $\"длиннее {limit}\" : null;\n}\n",
+  "explanation": "Наследники пишут только своё правило. Забыть передать запрос дальше они уже не могут.",
+  "difficulty": "medium"
 }

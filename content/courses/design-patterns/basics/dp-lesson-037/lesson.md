@@ -1,87 +1,129 @@
 # Result: ошибка как значение
 
-Ты научишься возвращать ожидаемый отказ, а не бросать исключение.
+Неверный код пропуска — не авария, а обычный вторник. Вернём отказ как результат и не дадим о нём забыть.
 
 ## Архив Горизонта
 
-Неверный код пропуска вызывал исключение, и его ловили в трёх местах по-разному.
+Неверный код вызывал исключение. Его ловили в трёх местах, и в одном пустой `catch` открывал шлюз.
 
-## Тип с двумя исходами
+## Два исхода в одном типе
 
 ```csharp run
-Console.WriteLine(Parse("25").Show());
-Console.WriteLine(Parse("abc").Show());
-
-static Result Parse(string text) =>
-    int.TryParse(text, out var number) ? Result.Ok(number) : Result.Fail("не число");
-
-record Result(bool IsOk, int Value, string Error)
+foreach (string code in new[] { "7421", "12" })
 {
-    public static Result Ok(int value) => new(true, value, "");
-    public static Result Fail(string error) => new(false, 0, error);
-    public string Show() => IsOk ? $"значение {Value}" : $"ошибка: {Error}";
+    var result = CheckCode(code);
+    Console.WriteLine(result.IsOk ? $"вход разрешён: {result.Value}" : $"отказ: {result.Error}");
+}
+
+static Result<int> CheckCode(string text)
+{
+    if (text.Length != 4) return Result<int>.Fail("нужно 4 цифры");
+    return int.TryParse(text, out int code)
+        ? Result<int>.Ok(code)
+        : Result<int>.Fail("только цифры");
+}
+
+class Result<T>
+{
+    private readonly T? value;
+    public bool IsOk { get; }
+    public string Error { get; }
+    public T Value => IsOk ? value! : throw new InvalidOperationException($"нет значения: {Error}");
+
+    private Result(bool isOk, T? value, string error) => (IsOk, this.value, Error) = (isOk, value, error);
+    public static Result<T> Ok(T value) => new(true, value, "");
+    public static Result<T> Fail(string error) => new(false, default, error);
 }
 ```
 
 ```text output
-значение 25
-ошибка: не число
+вход разрешён: 7421
+отказ: нужно 4 цифры
 ```
 
-Вызывающий видит отказ в типе и не может его случайно пропустить.
+По типу `Result<int>` видно, что отказ возможен. Закрытый конструктор не даёт создать «и успех, и ошибку сразу», а `Value` при отказе бросает исключение: взять несуществующее значение молча не выйдет.
 
-## Связывание двух шагов
+```pairs
+Соедини ситуацию и способ сообщить о ней.
+пользователь ввёл неверный код = Result с причиной
+заказа с таким номером нет = null или Try-метод
+программист передал отрицательный размер = исключение об аргументе
+> Ожидаемое возвращают, а нарушение договора и аварию бросают. `Try`-методу причина отказа не нужна, `Result` её хранит.
+```
+
+## Цепочка шагов
+
+Несколько шагов подряд, каждый может отказать. Без помощи это лестница из `if`. Метод `Then` выполняет следующий шаг, только если предыдущий удался:
 
 ```csharp run
-Console.WriteLine(Parse("30").Then(Check).Show());
-Console.WriteLine(Parse("500").Then(Check).Show());
-Console.WriteLine(Parse("x").Then(Check).Show());
+foreach (string text in new[] { "20", "x", "-5" })
+    Console.WriteLine(Parse(text).Then(Positive).Then(v => Result.Ok(v * 2)));
 
 static Result Parse(string text) =>
-    int.TryParse(text, out var number) ? Result.Ok(number) : Result.Fail("не число");
+    int.TryParse(text, out int v) ? Result.Ok(v) : Result.Fail("не число");
 
-static Result Check(int value) =>
-    value <= 100 ? Result.Ok(value) : Result.Fail("слишком много");
+static Result Positive(int v) => v > 0 ? Result.Ok(v) : Result.Fail("не больше нуля");
 
-record Result(bool IsOk, int Value, string Error)
+record Result(int Value, string? Error)
 {
-    public static Result Ok(int value) => new(true, value, "");
-    public static Result Fail(string error) => new(false, 0, error);
-    public Result Then(Func<int, Result> next) => IsOk ? next(Value) : this;
-    public string Show() => IsOk ? $"значение {Value}" : $"ошибка: {Error}";
+    public static Result Ok(int value) => new(value, null);
+    public static Result Fail(string error) => new(0, error);
+    public Result Then(Func<int, Result> next) => Error is null ? next(Value) : this;
+    public override string ToString() => Error ?? Value.ToString();
 }
 ```
 
 ```text output
-значение 30
-ошибка: слишком много
-ошибка: не число
+40
+не число
+не больше нуля
 ```
 
-Первая ошибка проходит до конца: следующий шаг не выполняется.
-
-```quiz dp-q-371
-Что происходит со вторым шагом после ошибки первого?
-- [x] Он не выполняется
-- [ ] Выполняется с нулём
-- [ ] Заменяет ошибку
-> Ошибка проходит дальше без изменений.
+```text
+Parse ──ok──► Positive ──ok──► × 2 ──► ответ
+  │ошибка        │ошибка
+  └──────────────┴──────────────────► первая ошибка
 ```
 
-## Компромисс
+```predict dp-q-373
+Шагов три, второй отказал. Что напечатает программа?
+---
+string? error = null;
+int runs = 0;
+foreach (string step in new[] { "адрес", "оплата!", "доставка" })
+{
+    if (error is not null) continue;
+    runs++;
+    if (step.EndsWith('!')) error = step;
+}
+Console.WriteLine($"{runs} {error}");
+= 2 оплата!
+> После отказа оставшиеся шаги пропускаются, а причина доходит до конца.
+```
 
-Исключения остаются для неожиданных сбоев: нет диска, сломан код. Result хорош для отказов, которые ждут.
+## Чего Result не умеет
 
-```quiz dp-q-372
-Для какой ситуации подходит Result?
-- [x] Пользователь ввёл неверные данные
-- [ ] Закончилась память
-- [ ] Обращение к null из-за ошибки в коде
-> Ожидаемый исход — часть контракта.
+```bug
+Отказ потерян. На какой строке?
+---
+Result<int> Reserve(int seats)
+{
+    CheckLimit(seats); <-
+    return Result<int>.Ok(seats);
+}
+> `CheckLimit` вернул `Result`, но его никто не посмотрел. Исключение так не потеряешь, а значение — легко. Поэтому результат всегда присваивают и проверяют.
+```
+
+```quiz dp-q-374
+Стоит ли заменить на `Result` все исключения в программе?
+- [x] Нет: аварии пришлось бы передавать руками через каждый метод
+- [ ] Да: исключения устарели
+- [ ] Да: тогда программа никогда не упадёт
+> Исключение само поднимается до места, где его умеют обработать. Для обрыва сети посреди глубокого вызова это удобнее.
 ```
 
 ## Что запомнить
 
-- Отказ виден в типе.
-- Ошибка не теряется по пути.
-- Исключения для неожиданного.
+- Ожидаемый отказ — значение с причиной, авария — исключение.
+- Цепочка останавливается на первой ошибке.
+- Возвращённый результат нельзя выбросить, не посмотрев.

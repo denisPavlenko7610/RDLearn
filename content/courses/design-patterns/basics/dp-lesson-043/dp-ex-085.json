@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-085",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "State или Strategy",
-  "statement": "Дверь меняет своё состояние сама при нажатии.",
-  "starterCode": "int presses = 1;\nvar door = new Door();\nstring state = \"\";\nfor (int i = 0; i < presses; i++)\n    state = door.Press();\nConsole.WriteLine(state);\n\nclass Door\n{\n    public string Press() => \"закрыта\";\n}\n",
+  "title": "Светофор и маршрут",
+  "purpose": "State меняет поведение сам, а Strategy получает его снаружи.",
+  "statement": "Допиши оба класса. `Signal.Next` переключает: красный → зелёный → жёлтый → красный. `Route.Length` использует переданную функцию расстояния, не выбирая её сам.",
+  "starterCode": "int steps = 4;\nvar signal = new Signal();\nfor (int i = 0; i < steps; i++)\n    Console.Write(signal.Next() + \" \");\nConsole.WriteLine();\nvar route = new Route((dx, dy) => Math.Abs(dx) + Math.Abs(dy));\nConsole.WriteLine($\"путь {route.Length(3, -4)}\");\n\nclass Signal\n{\n    private string color = \"красный\";\n    public string Next() => color;\n}\n\nclass Route(Func<int, int, int> distance)\n{\n    public int Length(int dx, int dy) => (int)Math.Sqrt(dx * dx + dy * dy);\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "открыта\n"
+      "expectedStdout": "зелёный жёлтый красный зелёный \nпуть 7\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "int presses = 1;",
-          "to": "int presses = 2;"
+          "from": "int steps = 4;",
+          "to": "int steps = 2;"
         }
       ],
-      "expectedStdout": "закрыта\n"
+      "expectedStdout": "зелёный жёлтый \nпуть 7\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "(dx, dy) => Math.Abs(dx) + Math.Abs(dy)",
+          "to": "(dx, dy) => Math.Max(Math.Abs(dx), Math.Abs(dy))"
+        }
+      ],
+      "expectedStdout": "зелёный жёлтый красный зелёный \nпуть 4\n"
     }
   ],
   "hints": [
-    "Кто решает, что будет дальше?",
-    "Сама дверь по своему состоянию.",
-    "open = !open;"
+    "Кто решает, что будет дальше: сам объект или тот, кто его создал?",
+    "В `Signal` — `switch` по текущему цвету, в `Route` — вызов поля-функции.",
+    "public int Length(int dx, int dy) => distance(dx, dy);"
   ],
-  "solution": "int presses = 1;\nvar door = new Door();\nstring state = \"\";\nfor (int i = 0; i < presses; i++)\n    state = door.Press();\nConsole.WriteLine(state);\n\nclass Door\n{\n    private bool open;\n    public string Press()\n    {\n        open = !open;\n        return open ? \"открыта\" : \"закрыта\";\n    }\n}\n",
-  "explanation": "Переходы происходят внутри объекта.",
-  "difficulty": "medium",
-  "purpose": "Отличить State от Strategy и Adapter от Decorator."
+  "solution": "int steps = 4;\nvar signal = new Signal();\nfor (int i = 0; i < steps; i++)\n    Console.Write(signal.Next() + \" \");\nConsole.WriteLine();\nvar route = new Route((dx, dy) => Math.Abs(dx) + Math.Abs(dy));\nConsole.WriteLine($\"путь {route.Length(3, -4)}\");\n\nclass Signal\n{\n    private string color = \"красный\";\n    public string Next() => color = color switch\n    {\n        \"красный\" => \"зелёный\",\n        \"зелёный\" => \"жёлтый\",\n        _ => \"красный\"\n    };\n}\n\nclass Route(Func<int, int, int> distance)\n{\n    public int Length(int dx, int dy) => distance(dx, dy);\n}\n",
+  "explanation": "Переходы светофора — его внутреннее дело. А способ измерять путь задают снаружи, и маршрут о нём не знает.",
+  "difficulty": "medium"
 }

@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-052",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Независимый снимок",
-  "statement": "Снимок инвентаря не должен меняться после добавления предмета.",
-  "starterCode": "using System.Collections.Generic;\n\nstring extra = \"фонарь\";\nvar bag = new Bag();\nbag.Add(\"карта\");\nvar saved = bag.Save();\nbag.Add(extra);\nConsole.WriteLine(string.Join(\",\", saved));\nConsole.WriteLine(string.Join(\",\", bag.Save()));\n\nclass Bag\n{\n    private readonly List<string> items = new();\n    public void Add(string item) => items.Add(item);\n    public IReadOnlyList<string> Save() => items;\n}\n",
+  "title": "История с пределом",
+  "purpose": "Ограниченная история хранит последние снимки и не растёт бесконечно.",
+  "statement": "Допиши `History`: `Push` хранит не больше `limit` последних снимков, самый старый выбрасывается. `Undo` возвращает последний снимок, а на пустой истории — `null`.",
+  "starterCode": "using System.Collections.Generic;\n\nint limit = 2;\nvar history = new History(limit);\nstring state = \"пусто\";\nforeach (string next in new[] { \"а\", \"аб\", \"абв\" })\n{\n    history.Push(state);\n    state = next;\n}\nwhile (history.Undo() is string previous)\n{\n    state = previous;\n    Console.WriteLine($\"отмена: {state}\");\n}\nConsole.WriteLine($\"осталось: {state}\");\n\nclass History(int limit)\n{\n    private readonly LinkedList<string> items = new();\n\n    public void Push(string snapshot)\n    {\n        items.AddLast(snapshot);\n    }\n\n    public string? Undo()\n    {\n        return null;\n    }\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "карта\nкарта,фонарь\n"
+      "expectedStdout": "отмена: аб\nотмена: а\nосталось: а\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "string extra = \"фонарь\";",
-          "to": "string extra = \"компас\";"
+          "from": "int limit = 2;",
+          "to": "int limit = 10;"
         }
       ],
-      "expectedStdout": "карта\nкарта,компас\n"
+      "expectedStdout": "отмена: аб\nотмена: а\nотмена: пусто\nосталось: пусто\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "int limit = 2;",
+          "to": "int limit = 1;"
+        }
+      ],
+      "expectedStdout": "отмена: аб\nосталось: аб\n"
     }
   ],
   "hints": [
-    "Что вернуть: список или копию?",
-    "Копию.",
-    "items.ToArray()"
+    "С какой стороны удаляют старые снимки, а с какой берут последний?",
+    "`LinkedList` умеет `AddLast`, `RemoveFirst` и `RemoveLast`.",
+    "if (items.Count > limit) items.RemoveFirst();"
   ],
-  "solution": "using System.Collections.Generic;\n\nstring extra = \"фонарь\";\nvar bag = new Bag();\nbag.Add(\"карта\");\nvar saved = bag.Save();\nbag.Add(extra);\nConsole.WriteLine(string.Join(\",\", saved));\nConsole.WriteLine(string.Join(\",\", bag.Save()));\n\nclass Bag\n{\n    private readonly List<string> items = new();\n    public void Add(string item) => items.Add(item);\n    public IReadOnlyList<string> Save() => items.ToArray();\n}\n",
-  "explanation": "Снимок остался прежним.",
-  "difficulty": "medium",
-  "purpose": "Восстановить состояние из снимка."
+  "solution": "using System.Collections.Generic;\n\nint limit = 2;\nvar history = new History(limit);\nstring state = \"пусто\";\nforeach (string next in new[] { \"а\", \"аб\", \"абв\" })\n{\n    history.Push(state);\n    state = next;\n}\nwhile (history.Undo() is string previous)\n{\n    state = previous;\n    Console.WriteLine($\"отмена: {state}\");\n}\nConsole.WriteLine($\"осталось: {state}\");\n\nclass History(int limit)\n{\n    private readonly LinkedList<string> items = new();\n\n    public void Push(string snapshot)\n    {\n        items.AddLast(snapshot);\n        if (items.Count > limit)\n            items.RemoveFirst();\n    }\n\n    public string? Undo()\n    {\n        if (items.Last is null) return null;\n        string snapshot = items.Last.Value;\n        items.RemoveLast();\n        return snapshot;\n    }\n}\n",
+  "explanation": "`Stack` здесь не подошёл бы: из него нельзя выбросить самый старый элемент снизу.",
+  "difficulty": "medium"
 }

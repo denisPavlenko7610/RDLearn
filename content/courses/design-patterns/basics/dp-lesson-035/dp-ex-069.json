@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-069",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Фильтр товаров",
-  "statement": "Отбери дешёвые товары дешевле порога.",
-  "starterCode": "int limit = 100;\nvar cheap = new Spec<int>(price => true);\nint[] prices = { 40, 250, 900 };\nforeach (var price in prices)\n    if (cheap.Matches(price))\n        Console.WriteLine(price);\n\nclass Spec<T>(Func<T, bool> test)\n{\n    public bool Matches(T value) => test(value);\n}\n",
+  "title": "Составить фильтр",
+  "purpose": "Именованные правила соединяются в новое без копирования условий.",
+  "statement": "Собери правило `offer` из готовых: товар `inStock` и при этом `cheap` или `popular`. Методы `And` и `Or` допиши.",
+  "starterCode": "using System.Linq;\n\nProduct[] products =\n{\n    new(\"фильтр\", 80, 4, false),\n    new(\"лампа\", 900, 5, true),\n    new(\"кабель\", 50, 0, true),\n    new(\"насос\", 700, 2, false),\n};\nvar cheap = new Rule<Product>(p => p.Price < 100);\nvar popular = new Rule<Product>(p => p.Popular);\nvar inStock = new Rule<Product>(p => p.Count > 0);\nvar offer = cheap;\nConsole.WriteLine($\"в витрине: {string.Join(\", \", products.Where(offer.IsMatch).Select(p => p.Name))}\");\n\nrecord Product(string Name, int Price, int Count, bool Popular);\n\nclass Rule<T>(Func<T, bool> check)\n{\n    public bool IsMatch(T value) => check(value);\n    public Rule<T> And(Rule<T> other) => this;\n    public Rule<T> Or(Rule<T> other) => this;\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "40\n"
+      "expectedStdout": "в витрине: фильтр, лампа\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "int limit = 100;",
-          "to": "int limit = 500;"
+          "from": "new(\"лампа\", 900, 5, true)",
+          "to": "new(\"лампа\", 900, 5, false)"
         }
       ],
-      "expectedStdout": "40\n250\n"
+      "expectedStdout": "в витрине: фильтр\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "new(\"кабель\", 50, 0, true)",
+          "to": "new(\"кабель\", 50, 3, false)"
+        }
+      ],
+      "expectedStdout": "в витрине: фильтр, лампа, кабель\n"
     }
   ],
   "hints": [
-    "Что задаёт правило?",
-    "Функцию проверки.",
-    "new Spec<int>(price => price < limit)"
+    "Что должно вычислиться раньше: «дешёвый или популярный» или «в наличии»?",
+    "Сначала соедини `cheap.Or(popular)`, потом добавь `inStock`.",
+    "var offer = inStock.And(cheap.Or(popular));"
   ],
-  "solution": "int limit = 100;\nvar cheap = new Spec<int>(price => price < limit);\nint[] prices = { 40, 250, 900 };\nforeach (var price in prices)\n    if (cheap.Matches(price))\n        Console.WriteLine(price);\n\nclass Spec<T>(Func<T, bool> test)\n{\n    public bool Matches(T value) => test(value);\n}\n",
-  "explanation": "Правило имеет имя и параметр.",
-  "difficulty": "medium",
-  "purpose": "Составить правило отбора из частей."
+  "solution": "using System.Linq;\n\nProduct[] products =\n{\n    new(\"фильтр\", 80, 4, false),\n    new(\"лампа\", 900, 5, true),\n    new(\"кабель\", 50, 0, true),\n    new(\"насос\", 700, 2, false),\n};\nvar cheap = new Rule<Product>(p => p.Price < 100);\nvar popular = new Rule<Product>(p => p.Popular);\nvar inStock = new Rule<Product>(p => p.Count > 0);\nvar offer = inStock.And(cheap.Or(popular));\nConsole.WriteLine($\"в витрине: {string.Join(\", \", products.Where(offer.IsMatch).Select(p => p.Name))}\");\n\nrecord Product(string Name, int Price, int Count, bool Popular);\n\nclass Rule<T>(Func<T, bool> check)\n{\n    public bool IsMatch(T value) => check(value);\n    public Rule<T> And(Rule<T> other) => new(v => IsMatch(v) && other.IsMatch(v));\n    public Rule<T> Or(Rule<T> other) => new(v => IsMatch(v) || other.IsMatch(v));\n}\n",
+  "explanation": "Скобки превратились в порядок вызовов. Каждое из трёх правил по-прежнему можно использовать отдельно.",
+  "difficulty": "medium"
 }

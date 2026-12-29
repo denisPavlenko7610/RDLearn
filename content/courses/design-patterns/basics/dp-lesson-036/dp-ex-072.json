@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-072",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Модель чтения",
-  "statement": "Считай, сколько раз добавили каждое название.",
-  "starterCode": "using System.Collections.Generic;\n\nstring names = \"a b a\";\nvar totals = new SortedDictionary<string, int>(StringComparer.Ordinal);\nforeach (var name in names.Split(' '))\n    totals[name] = 1;\nforeach (var (key, count) in totals)\n    Console.WriteLine($\"{key}={count}\");\n",
+  "title": "Готовая таблица лидеров",
+  "purpose": "Модель чтения обновляется при записи и отвечает без пересчёта.",
+  "statement": "Таблица лидеров каждый раз пересчитывается по всем боям. Заведи словарь `totals`: команда `Handle` прибавляет очки игроку, а `Top` читает готовые суммы. Правило: отрицательные очки команда отклоняет через `ArgumentException`, и таблица не меняется.",
+  "starterCode": "using System.Collections.Generic;\nusing System.Linq;\n\nvar game = new Game();\nforeach (var command in new BattleFinished[] { new(\"Кай\", 25), new(\"Ида\", 30), new(\"Кай\", 10) })\n{\n    try\n    {\n        game.Handle(command);\n    }\n    catch (ArgumentException)\n    {\n        Console.WriteLine($\"отклонено: {command.Player}\");\n    }\n}\nConsole.WriteLine(string.Join(\", \", game.Top()));\nConsole.WriteLine($\"пересчётов: {game.Recounts}\");\n\nrecord BattleFinished(string Player, int Points);\n\nclass Game\n{\n    private readonly List<BattleFinished> battles = new();\n    public int Recounts { get; private set; }\n\n    public void Handle(BattleFinished command) => battles.Add(command);\n\n    public IEnumerable<string> Top()\n    {\n        Recounts++;\n        return battles.GroupBy(b => b.Player)\n            .OrderByDescending(g => g.Sum(b => b.Points))\n            .Select(g => $\"{g.Key} {g.Sum(b => b.Points)}\");\n    }\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "a=2\nb=1\n"
+      "expectedStdout": "Кай 35, Ида 30\nпересчётов: 0\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "string names = \"a b a\";",
-          "to": "string names = \"x x x y\";"
+          "from": "new(\"Ида\", 30)",
+          "to": "new(\"Ида\", -5)"
         }
       ],
-      "expectedStdout": "x=3\ny=1\n"
+      "expectedStdout": "отклонено: Ида\nКай 35\nпересчётов: 0\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "new(\"Кай\", 25)",
+          "to": "new(\"Кай\", 0)"
+        }
+      ],
+      "expectedStdout": "Ида 30, Кай 10\nпересчётов: 0\n"
     }
   ],
   "hints": [
-    "Что хранит модель чтения?",
-    "Уже посчитанные итоги.",
-    "totals.GetValueOrDefault(name) + 1"
+    "Когда дешевле считать сумму: при записи или при каждом чтении?",
+    "Сначала проверка, потом `battles.Add`, потом обновление `totals`.",
+    "totals[command.Player] = totals.GetValueOrDefault(command.Player) + command.Points;"
   ],
-  "solution": "using System.Collections.Generic;\n\nstring names = \"a b a\";\nvar totals = new SortedDictionary<string, int>(StringComparer.Ordinal);\nforeach (var name in names.Split(' '))\n    totals[name] = totals.GetValueOrDefault(name) + 1;\nforeach (var (key, count) in totals)\n    Console.WriteLine($\"{key}={count}\");\n",
-  "explanation": "Экран получает готовые числа.",
-  "difficulty": "medium",
-  "purpose": "Разделить команды и запросы."
+  "solution": "using System.Collections.Generic;\nusing System.Linq;\n\nvar game = new Game();\nforeach (var command in new BattleFinished[] { new(\"Кай\", 25), new(\"Ида\", 30), new(\"Кай\", 10) })\n{\n    try\n    {\n        game.Handle(command);\n    }\n    catch (ArgumentException)\n    {\n        Console.WriteLine($\"отклонено: {command.Player}\");\n    }\n}\nConsole.WriteLine(string.Join(\", \", game.Top()));\nConsole.WriteLine($\"пересчётов: {game.Recounts}\");\n\nrecord BattleFinished(string Player, int Points);\n\nclass Game\n{\n    private readonly List<BattleFinished> battles = new();\n    private readonly Dictionary<string, int> totals = new();\n    public int Recounts { get; private set; }\n\n    public void Handle(BattleFinished command)\n    {\n        if (command.Points < 0)\n            throw new ArgumentException(\"очки не бывают отрицательными\");\n        battles.Add(command);\n        totals[command.Player] = totals.GetValueOrDefault(command.Player) + command.Points;\n    }\n\n    public IEnumerable<string> Top() =>\n        totals.OrderByDescending(t => t.Value).Select(t => $\"{t.Key} {t.Value}\");\n}\n",
+  "explanation": "Чтение стало дешёвым, а запись — чуть дороже. Это выгодно, когда таблицу смотрят чаще, чем заканчивают бой.",
+  "difficulty": "hard"
 }

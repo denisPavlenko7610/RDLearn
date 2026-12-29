@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-077",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Отделить отчёт",
-  "statement": "Вынеси формирование отчёта из `Tank` в `TankReport`.",
-  "starterCode": "int amount = 30;\nvar tank = new Tank();\ntank.Add(amount);\ntank.Add(10);\nConsole.WriteLine(new TankReport().Show(tank));\n\nclass Tank\n{\n    public int Fuel { get; private set; }\n    public void Add(int value) => Fuel = value;\n}\n\nclass TankReport\n{\n    public string Show(Tank tank) => $\"топливо: {tank.Fuel}\";\n}\n",
+  "title": "Вынести бак",
+  "purpose": "Выносить обязанность можно, не меняя код, который пользуется старым классом.",
+  "statement": "Вынеси топливо из `Station` в класс `Tank` со свойством `Level` и методами `Fill` и `Burn`. Уровень остаётся от 0 до 100. Методы `Station` не удаляй: пусть они вызывают `Tank`.",
+  "starterCode": "var station = new Station();\nstation.Refuel(80);\nConsole.WriteLine(station.Report());\nstation.Burn(150);\nConsole.WriteLine(station.Report());\n\nclass Station\n{\n    private int fuel;\n    private int crew = 3;\n\n    public void Refuel(int litres) => fuel = Math.Min(100, fuel + litres);\n    public void Burn(int litres) => fuel -= litres;\n    public string Report() => $\"экипаж {crew}, топливо {fuel}\";\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "топливо: 40\n"
+      "expectedStdout": "экипаж 3, топливо 80\nэкипаж 3, топливо 0\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "int amount = 30;",
-          "to": "int amount = 45;"
+          "from": "station.Burn(150);",
+          "to": "station.Burn(20);"
         }
       ],
-      "expectedStdout": "топливо: 55\n"
+      "expectedStdout": "экипаж 3, топливо 80\nэкипаж 3, топливо 60\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "station.Refuel(80);",
+          "to": "station.Refuel(300);"
+        }
+      ],
+      "expectedStdout": "экипаж 3, топливо 100\nэкипаж 3, топливо 0\n"
     }
   ],
   "hints": [
-    "Что нужно отчёту от бака?",
-    "Только значение топлива.",
-    "tank.Fuel"
+    "Какие поля и методы никогда не трогают экипаж?",
+    "`Station` хранит `Tank tank = new()` и передаёт ему вызовы.",
+    "public void Burn(int litres) => Level = Math.Max(0, Level - litres);"
   ],
-  "solution": "int amount = 30;\nvar tank = new Tank();\ntank.Add(amount);\ntank.Add(10);\nConsole.WriteLine(new TankReport().Show(tank));\n\nclass Tank\n{\n    public int Fuel { get; private set; }\n    public void Add(int value) => Fuel += value;\n}\n\nclass TankReport\n{\n    public string Show(Tank tank) => $\"топливо: {tank.Fuel}\";\n}\n",
-  "explanation": "Состояние и вывод разделены.",
-  "difficulty": "medium",
-  "purpose": "Разделить перегруженный класс без потери поведения."
+  "solution": "var station = new Station();\nstation.Refuel(80);\nConsole.WriteLine(station.Report());\nstation.Burn(150);\nConsole.WriteLine(station.Report());\n\nclass Tank\n{\n    public int Level { get; private set; }\n    public void Fill(int litres) => Level = Math.Min(100, Level + litres);\n    public void Burn(int litres) => Level = Math.Max(0, Level - litres);\n}\n\nclass Station\n{\n    private readonly Tank tank = new();\n    private int crew = 3;\n\n    public void Refuel(int litres) => tank.Fill(litres);\n    public void Burn(int litres) => tank.Burn(litres);\n    public string Report() => $\"экипаж {crew}, топливо {tank.Level}\";\n}\n",
+  "explanation": "Правило «от 0 до 100» было в одном методе из двух: `Burn` мог уйти ниже нуля. В отдельном классе такой пробел заметнее.",
+  "difficulty": "medium"
 }

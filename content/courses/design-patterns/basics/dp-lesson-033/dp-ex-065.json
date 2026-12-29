@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-065",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Контракт заказов",
-  "statement": "Поиск отсутствующего номера должен вернуть `null`.",
-  "starterCode": "using System.Collections.Generic;\n\nint wanted = 7;\nvar orders = new Orders();\norders.Add(1, \"насос\");\nConsole.WriteLine(orders.Find(wanted) ?? \"нет такого\");\n\nclass Orders\n{\n    private readonly Dictionary<int, string> data = new();\n    public void Add(int id, string item) => data[id] = item;\n    public string? Find(int id) => data[1];\n}\n",
+  "title": "Хранилище в памяти",
+  "purpose": "Договор хранилища определяет, что происходит с повтором и отсутствием.",
+  "statement": "Допиши `MemoryOrders`: `Find` возвращает `null`, если заказа нет; `Add` бросает `InvalidOperationException` с текстом `номер N занят`, если номер уже есть; `Remove` возвращает, был ли заказ.",
+  "starterCode": "using System.Collections.Generic;\n\nIOrders orders = new MemoryOrders();\nforeach (int id in new[] { 1, 2, 1 })\n{\n    try\n    {\n        orders.Add(new Order(id, $\"груз {id}\"));\n        Console.WriteLine($\"{id}: добавлен\");\n    }\n    catch (InvalidOperationException error)\n    {\n        Console.WriteLine(error.Message);\n    }\n}\nConsole.WriteLine(orders.Find(2)?.Title ?? \"нет\");\nConsole.WriteLine($\"{orders.Remove(2)} {orders.Remove(2)} {orders.Find(2)?.Title ?? \"нет\"}\");\n\nrecord Order(int Id, string Title);\n\ninterface IOrders\n{\n    Order? Find(int id);\n    void Add(Order order);\n    bool Remove(int id);\n}\n\nclass MemoryOrders : IOrders\n{\n    private readonly Dictionary<int, Order> items = new();\n\n    public Order? Find(int id) => new Order(0, \"\");\n    public void Add(Order order) => items[order.Id] = order;\n    public bool Remove(int id) => true;\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "нет такого\n"
+      "expectedStdout": "1: добавлен\n2: добавлен\nномер 1 занят\nгруз 2\nTrue False нет\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "int wanted = 7;",
-          "to": "int wanted = 1;"
+          "from": "{ 1, 2, 1 }",
+          "to": "{ 3, 3 }"
         }
       ],
-      "expectedStdout": "насос\n"
+      "expectedStdout": "3: добавлен\nномер 3 занят\nнет\nFalse False нет\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ 1, 2, 1 }",
+          "to": "{ 2 }"
+        }
+      ],
+      "expectedStdout": "2: добавлен\nгруз 2\nTrue False нет\n"
     }
   ],
   "hints": [
-    "Что вернёт словарь для отсутствующего ключа?",
-    "GetValueOrDefault вернёт null.",
-    "data.GetValueOrDefault(id)"
+    "Какой метод словаря отвечает сразу на оба вопроса: есть ли ключ и удалён ли он?",
+    "`TryAdd` не перезаписывает, а `Remove` словаря сам возвращает `bool`.",
+    "if (!items.TryAdd(order.Id, order)) throw new InvalidOperationException($\"номер {order.Id} занят\");"
   ],
-  "solution": "using System.Collections.Generic;\n\nint wanted = 7;\nvar orders = new Orders();\norders.Add(1, \"насос\");\nConsole.WriteLine(orders.Find(wanted) ?? \"нет такого\");\n\nclass Orders\n{\n    private readonly Dictionary<int, string> data = new();\n    public void Add(int id, string item) => data[id] = item;\n    public string? Find(int id) => data.GetValueOrDefault(id);\n}\n",
-  "explanation": "Отсутствие заказа не считается ошибкой.",
-  "difficulty": "medium",
-  "purpose": "Создать контракт хранения в памяти."
+  "solution": "using System.Collections.Generic;\n\nIOrders orders = new MemoryOrders();\nforeach (int id in new[] { 1, 2, 1 })\n{\n    try\n    {\n        orders.Add(new Order(id, $\"груз {id}\"));\n        Console.WriteLine($\"{id}: добавлен\");\n    }\n    catch (InvalidOperationException error)\n    {\n        Console.WriteLine(error.Message);\n    }\n}\nConsole.WriteLine(orders.Find(2)?.Title ?? \"нет\");\nConsole.WriteLine($\"{orders.Remove(2)} {orders.Remove(2)} {orders.Find(2)?.Title ?? \"нет\"}\");\n\nrecord Order(int Id, string Title);\n\ninterface IOrders\n{\n    Order? Find(int id);\n    void Add(Order order);\n    bool Remove(int id);\n}\n\nclass MemoryOrders : IOrders\n{\n    private readonly Dictionary<int, Order> items = new();\n\n    public Order? Find(int id) => items.GetValueOrDefault(id);\n\n    public void Add(Order order)\n    {\n        if (!items.TryAdd(order.Id, order))\n            throw new InvalidOperationException($\"номер {order.Id} занят\");\n    }\n\n    public bool Remove(int id) => items.Remove(id);\n}\n",
+  "explanation": "Запись `items[id] = order` молча затёрла бы чужой заказ. Договор требует громкого отказа.",
+  "difficulty": "medium"
 }

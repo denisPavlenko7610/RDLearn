@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-089",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Переходы и отмена",
-  "statement": "Отправленный заказ отменить нельзя.",
-  "starterCode": "string status = \"Shipped\";\nConsole.WriteLine(Cancel(status));\n\nstatic string Cancel(string current) => \"отменён\";\n",
+  "title": "Жизнь заказа",
+  "purpose": "Переходы и возврат денег проверяются в одном месте — в самом заказе.",
+  "statement": "Допиши `Order`: оплатить можно новый заказ, отправить — оплаченный, отменить — новый или оплаченный. При отмене оплаченного `Refund` равен сумме. Недопустимое действие возвращает `false` и ничего не меняет.",
+  "starterCode": "string script = \"pay cancel cancel\";\nvar order = new Order(300);\nforeach (string action in script.Split(' '))\n{\n    bool ok = action switch\n    {\n        \"pay\" => order.Pay(),\n        \"ship\" => order.Ship(),\n        _ => order.Cancel()\n    };\n    Console.WriteLine($\"{action}: {ok}, {order.Status}, возврат {order.Refund}\");\n}\n\nenum Status { New, Paid, Shipped, Cancelled }\n\nclass Order(int sum)\n{\n    public Status Status { get; private set; }\n    public int Refund { get; private set; }\n\n    public bool Pay() { Status = Status.Paid; return true; }\n    public bool Ship() { Status = Status.Shipped; return true; }\n    public bool Cancel() { Refund += sum; Status = Status.Cancelled; return true; }\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "уже отправлен\n"
+      "expectedStdout": "pay: True, Paid, возврат 0\ncancel: True, Cancelled, возврат 300\ncancel: False, Cancelled, возврат 300\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "string status = \"Shipped\";",
-          "to": "string status = \"Paid\";"
+          "from": "\"pay cancel cancel\"",
+          "to": "\"ship pay ship cancel\""
         }
       ],
-      "expectedStdout": "отменён\n"
+      "expectedStdout": "ship: False, New, возврат 0\npay: True, Paid, возврат 0\nship: True, Shipped, возврат 0\ncancel: False, Shipped, возврат 0\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"pay cancel cancel\"",
+          "to": "\"cancel pay\""
+        }
+      ],
+      "expectedStdout": "cancel: True, Cancelled, возврат 0\npay: False, Cancelled, возврат 0\n"
     }
   ],
   "hints": [
-    "Из какого статуса нельзя отменить?",
-    "Из Shipped.",
-    "current == \"Shipped\" ? \"уже отправлен\" : \"отменён\""
+    "Какие статусы разрешают отмену и чем они отличаются?",
+    "Проверь статус первой строкой метода, меняй состояние только после проверки.",
+    "if (Status is Status.Shipped or Status.Cancelled) return false;"
   ],
-  "solution": "string status = \"Shipped\";\nConsole.WriteLine(Cancel(status));\n\nstatic string Cancel(string current) => current == \"Shipped\" ? \"уже отправлен\" : \"отменён\";\n",
-  "explanation": "Инвариант защищён.",
-  "difficulty": "medium",
-  "purpose": "Собрать жизненный цикл заказа с отменой и отчётом."
+  "solution": "string script = \"pay cancel cancel\";\nvar order = new Order(300);\nforeach (string action in script.Split(' '))\n{\n    bool ok = action switch\n    {\n        \"pay\" => order.Pay(),\n        \"ship\" => order.Ship(),\n        _ => order.Cancel()\n    };\n    Console.WriteLine($\"{action}: {ok}, {order.Status}, возврат {order.Refund}\");\n}\n\nenum Status { New, Paid, Shipped, Cancelled }\n\nclass Order(int sum)\n{\n    public Status Status { get; private set; }\n    public int Refund { get; private set; }\n\n    public bool Pay() => Move(Status.New, Status.Paid);\n    public bool Ship() => Move(Status.Paid, Status.Shipped);\n\n    public bool Cancel()\n    {\n        if (Status is Status.Shipped or Status.Cancelled) return false;\n        if (Status == Status.Paid) Refund = sum;\n        Status = Status.Cancelled;\n        return true;\n    }\n\n    private bool Move(Status from, Status to)\n    {\n        if (Status != from) return false;\n        Status = to;\n        return true;\n    }\n}\n",
+  "explanation": "Проверка стоит до изменения, поэтому отказ оставляет заказ прежним. Двойная отмена не удвоит возврат.",
+  "difficulty": "hard"
 }

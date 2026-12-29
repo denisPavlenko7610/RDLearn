@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-062",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Печать и вычисление",
-  "statement": "Добавь в `switch` печать узла `Minus`.",
-  "starterCode": "int right = 2;\nobject tree = new Minus(new Number(9), new Number(right));\nConsole.WriteLine(Print(tree));\nConsole.WriteLine(Evaluate(tree));\n\nstatic int Evaluate(object node) => node switch\n{\n    Number number => number.Value,\n    Minus minus => Evaluate(minus.Left) - Evaluate(minus.Right),\n    _ => 0\n};\n\nstatic string Print(object node) => node switch\n{\n    Number number => number.Value.ToString(),\n    _ => \"?\"\n};\n\nrecord Number(int Value);\nrecord Minus(object Left, object Right);\n",
+  "title": "Две операции через switch",
+  "purpose": "`switch` по типам добавляет операцию к готовым узлам одной функцией.",
+  "statement": "Напиши `Evaluate` и `Print` для дерева выражений. `Print` ставит скобки вокруг каждой операции: `(2 + (3 * 4))`. Неизвестный узел — `NotSupportedException`.",
+  "starterCode": "INode formula = new Add(new Number(2), new Multiply(new Number(3), new Number(4)));\nConsole.WriteLine($\"{Print(formula)} = {Evaluate(formula)}\");\n\nstatic int Evaluate(INode node) => node switch\n{\n    Number(var value) => value,\n    _ => throw new NotSupportedException(node.GetType().Name)\n};\n\nstatic string Print(INode node) => node switch\n{\n    Number(var value) => value.ToString(),\n    _ => throw new NotSupportedException(node.GetType().Name)\n};\n\ninterface INode;\nrecord Number(int Value) : INode;\nrecord Add(INode Left, INode Right) : INode;\nrecord Multiply(INode Left, INode Right) : INode;\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "(9 - 2)\n7\n"
+      "expectedStdout": "(2 + (3 * 4)) = 14\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "int right = 2;",
-          "to": "int right = 6;"
+          "from": "new Number(4)",
+          "to": "new Add(new Number(1), new Number(1))"
         }
       ],
-      "expectedStdout": "(9 - 6)\n3\n"
+      "expectedStdout": "(2 + (3 * (1 + 1))) = 8\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "new Number(2)",
+          "to": "new Multiply(new Number(0), new Number(9))"
+        }
+      ],
+      "expectedStdout": "((0 * 9) + (3 * 4)) = 12\n"
     }
   ],
   "hints": [
-    "Какой шаблон совпадёт с Minus?",
-    "Ветка по типу Minus.",
-    "Minus minus => $\"({Print(minus.Left)} - {Print(minus.Right)})\""
+    "Какие значения нужны из узла и как их достать прямо в образце?",
+    "Записи раскладываются: `Add(var left, var right) => …`.",
+    "Multiply(var left, var right) => $\"({Print(left)} * {Print(right)})\","
   ],
-  "solution": "int right = 2;\nobject tree = new Minus(new Number(9), new Number(right));\nConsole.WriteLine(Print(tree));\nConsole.WriteLine(Evaluate(tree));\n\nstatic int Evaluate(object node) => node switch\n{\n    Number number => number.Value,\n    Minus minus => Evaluate(minus.Left) - Evaluate(minus.Right),\n    _ => 0\n};\n\nstatic string Print(object node) => node switch\n{\n    Number number => number.Value.ToString(),\n    Minus minus => $\"({Print(minus.Left)} - {Print(minus.Right)})\",\n    _ => \"?\"\n};\n\nrecord Number(int Value);\nrecord Minus(object Left, object Right);\n",
-  "explanation": "Две операции не трогают узлы.",
-  "difficulty": "medium",
-  "purpose": "Добавить операцию над деревом посетителем."
+  "solution": "INode formula = new Add(new Number(2), new Multiply(new Number(3), new Number(4)));\nConsole.WriteLine($\"{Print(formula)} = {Evaluate(formula)}\");\n\nstatic int Evaluate(INode node) => node switch\n{\n    Number(var value) => value,\n    Add(var left, var right) => Evaluate(left) + Evaluate(right),\n    Multiply(var left, var right) => Evaluate(left) * Evaluate(right),\n    _ => throw new NotSupportedException(node.GetType().Name)\n};\n\nstatic string Print(INode node) => node switch\n{\n    Number(var value) => value.ToString(),\n    Add(var left, var right) => $\"({Print(left)} + {Print(right)})\",\n    Multiply(var left, var right) => $\"({Print(left)} * {Print(right)})\",\n    _ => throw new NotSupportedException(node.GetType().Name)\n};\n\ninterface INode;\nrecord Number(int Value) : INode;\nrecord Add(INode Left, INode Right) : INode;\nrecord Multiply(INode Left, INode Right) : INode;\n",
+  "explanation": "Обе операции лежат рядом и не трогают узлы. При новом типе узла придётся проверить каждую.",
+  "difficulty": "medium"
 }

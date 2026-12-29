@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-090",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Отчёт по статусам",
-  "statement": "Посчитай заказы по статусам в алфавитном порядке.",
-  "starterCode": "using System.Collections.Generic;\n\nstring list = \"New Paid New\";\nvar counts = new SortedDictionary<string, int>(StringComparer.Ordinal);\nforeach (var status in list.Split(' '))\n    counts[status] = 1;\nforeach (var (name, count) in counts)\n    Console.WriteLine($\"{name}={count}\");\n",
+  "title": "Отчёт, который сходится",
+  "purpose": "Отчёт читает данные, ничего не меняет и учитывает каждый заказ один раз.",
+  "statement": "Выведи для каждого статуса из `Status` число заказов и сумму, включая пустые статусы. Последняя строка — `всего`: число и сумма всех, кроме отменённых. Порядок — как в перечислении.",
+  "starterCode": "using System.Linq;\n\nOrder[] orders =\n{\n    new(1, Status.Paid, 100),\n    new(2, Status.Cancelled, 70),\n    new(3, Status.Paid, 50),\n    new(4, Status.New, 10),\n};\nforeach (var group in orders.GroupBy(o => o.Status))\n    Console.WriteLine($\"{group.Key}: {group.Count()}\");\nConsole.WriteLine($\"всего: {orders.Length}, {orders.Sum(o => o.Sum)}\");\n\nenum Status { New, Paid, Shipped, Cancelled }\nrecord Order(int Id, Status Status, int Sum);\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "New=2\nPaid=1\n"
+      "expectedStdout": "New: 1, 10\nPaid: 2, 150\nShipped: 0, 0\nCancelled: 1, 70\nвсего: 3, 160\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "string list = \"New Paid New\";",
-          "to": "string list = \"Shipped New Shipped\";"
+          "from": "new(3, Status.Paid, 50)",
+          "to": "new(3, Status.Shipped, 50)"
         }
       ],
-      "expectedStdout": "New=1\nShipped=2\n"
+      "expectedStdout": "New: 1, 10\nPaid: 1, 100\nShipped: 1, 50\nCancelled: 1, 70\nвсего: 3, 160\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "new(1, Status.Paid, 100),",
+          "to": "new(1, Status.Cancelled, 100),"
+        }
+      ],
+      "expectedStdout": "New: 1, 10\nPaid: 1, 50\nShipped: 0, 0\nCancelled: 2, 170\nвсего: 2, 60\n"
     }
   ],
   "hints": [
-    "Что копит словарь?",
-    "Количество по каждому статусу.",
-    "counts.GetValueOrDefault(status) + 1"
+    "Как получить все статусы, даже если заказов с ними нет?",
+    "`Enum.GetValues<Status>()` перечисляет значения, `Where` отбирает заказы.",
+    "foreach (Status status in Enum.GetValues<Status>()) { var group = orders.Where(o => o.Status == status).ToList(); … }"
   ],
-  "solution": "using System.Collections.Generic;\n\nstring list = \"New Paid New\";\nvar counts = new SortedDictionary<string, int>(StringComparer.Ordinal);\nforeach (var status in list.Split(' '))\n    counts[status] = counts.GetValueOrDefault(status) + 1;\nforeach (var (name, count) in counts)\n    Console.WriteLine($\"{name}={count}\");\n",
-  "explanation": "Отчёт только читает данные.",
-  "difficulty": "medium",
-  "purpose": "Собрать жизненный цикл заказа с отменой и отчётом."
+  "solution": "using System.Linq;\n\nOrder[] orders =\n{\n    new(1, Status.Paid, 100),\n    new(2, Status.Cancelled, 70),\n    new(3, Status.Paid, 50),\n    new(4, Status.New, 10),\n};\nforeach (Status status in Enum.GetValues<Status>())\n{\n    var group = orders.Where(o => o.Status == status).ToList();\n    Console.WriteLine($\"{status}: {group.Count}, {group.Sum(o => o.Sum)}\");\n}\nvar active = orders.Where(o => o.Status != Status.Cancelled).ToList();\nConsole.WriteLine($\"всего: {active.Count}, {active.Sum(o => o.Sum)}\");\n\nenum Status { New, Paid, Shipped, Cancelled }\nrecord Order(int Id, Status Status, int Sum);\n",
+  "explanation": "Группировка `GroupBy` пропустила бы пустые статусы. Проход по перечислению показывает ноль, и его видно.",
+  "difficulty": "hard"
 }

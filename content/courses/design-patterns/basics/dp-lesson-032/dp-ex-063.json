@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-063",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Часы в конструкторе",
-  "statement": "Проверка должна использовать переданные часы.",
-  "starterCode": "int day = 20;\nvar checker = new Checker(new Clock(day));\nConsole.WriteLine(checker.IsExpired(10));\n\ninterface IClock\n{\n    int Today { get; }\n}\n\nclass Clock(int today) : IClock\n{\n    public int Today => today;\n}\n\nclass Checker(IClock clock)\n{\n    public bool IsExpired(int until) => false;\n}\n",
+  "title": "Приветствие по часам",
+  "purpose": "Время снаружи делает результат предсказуемым.",
+  "statement": "`Greeter` смотрит на системные часы. Передай ему `IClock`: с 6 до 12 — `Доброе утро`, с 12 до 18 — `Добрый день`, иначе `Доброй ночи`. Верхняя граница не входит.",
+  "starterCode": "foreach (int hour in new[] { 5, 6, 12, 18 })\n    Console.WriteLine($\"{hour}: {new Greeter().Greet()}\");\n\ninterface IClock\n{\n    int Hour { get; }\n}\n\nclass FixedClock(int hour) : IClock\n{\n    public int Hour => hour;\n}\n\nclass Greeter\n{\n    public string Greet() => DateTime.Now.Hour < 12 ? \"Доброе утро\" : \"Добрый день\";\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "True\n"
+      "expectedStdout": "5: Доброй ночи\n6: Доброе утро\n12: Добрый день\n18: Доброй ночи\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "int day = 20;",
-          "to": "int day = 5;"
+          "from": "{ 5, 6, 12, 18 }",
+          "to": "{ 11, 17 }"
         }
       ],
-      "expectedStdout": "False\n"
+      "expectedStdout": "11: Доброе утро\n17: Добрый день\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ 5, 6, 12, 18 }",
+          "to": "{ 0, 23 }"
+        }
+      ],
+      "expectedStdout": "0: Доброй ночи\n23: Доброй ночи\n"
     }
   ],
   "hints": [
-    "Откуда брать сегодняшний день?",
-    "Из переданных часов.",
-    "clock.Today > until"
+    "Откуда `Greeter` узнаёт время и кто должен это решать?",
+    "`class Greeter(IClock clock)`, внутри — `clock.Hour`.",
+    "clock.Hour switch { >= 6 and < 12 => \"Доброе утро\", >= 12 and < 18 => \"Добрый день\", _ => \"Доброй ночи\" }"
   ],
-  "solution": "int day = 20;\nvar checker = new Checker(new Clock(day));\nConsole.WriteLine(checker.IsExpired(10));\n\ninterface IClock\n{\n    int Today { get; }\n}\n\nclass Clock(int today) : IClock\n{\n    public int Today => today;\n}\n\nclass Checker(IClock clock)\n{\n    public bool IsExpired(int until) => clock.Today > until;\n}\n",
-  "explanation": "Результат определяется параметром.",
-  "difficulty": "medium",
-  "purpose": "Внедрить часы через конструктор."
+  "solution": "foreach (int hour in new[] { 5, 6, 12, 18 })\n    Console.WriteLine($\"{hour}: {new Greeter(new FixedClock(hour)).Greet()}\");\n\ninterface IClock\n{\n    int Hour { get; }\n}\n\nclass FixedClock(int hour) : IClock\n{\n    public int Hour => hour;\n}\n\nclass Greeter(IClock clock)\n{\n    public string Greet() => clock.Hour switch\n    {\n        >= 6 and < 12 => \"Доброе утро\",\n        >= 12 and < 18 => \"Добрый день\",\n        _ => \"Доброй ночи\"\n    };\n}\n",
+  "explanation": "Границы 6, 12 и 18 проверяются сразу, в любое время суток.",
+  "difficulty": "medium"
 }

@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-044",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Очередь команд",
-  "statement": "Выполни все команды из очереди по порядку.",
-  "starterCode": "using System.Collections.Generic;\n\nint jobs = 3;\nvar queue = new Queue<Action>();\nvar done = new List<string>();\nfor (int i = 1; i <= jobs; i++)\n{\n    int number = i;\n    queue.Enqueue(() => done.Add($\"задача {number}\"));\n}\nqueue.Dequeue()();\nConsole.WriteLine(string.Join(\", \", done));\n",
+  "title": "Отменить и повторить",
+  "purpose": "Два стека дают отмену и повтор без копий всего документа.",
+  "statement": "Допиши `Editor`: `Undo` отменяет последнюю команду и позволяет её повторить, `Redo` выполняет её снова, а новая команда очищает повтор. Если отменять или повторять нечего, методы ничего не делают.",
+  "starterCode": "using System.Collections.Generic;\n\nstring script = \"+а +б < < >\";\nvar text = new List<string>();\nvar editor = new Editor();\nforeach (string step in script.Split(' '))\n{\n    if (step == \"<\") editor.Undo();\n    else if (step == \">\") editor.Redo();\n    else editor.Do(new Add(text, step[1..]));\n    Console.WriteLine($\"{step,-2} [{string.Join(\",\", text)}]\");\n}\n\ninterface ICommand\n{\n    void Execute();\n    void Undo();\n}\n\nclass Add(List<string> text, string value) : ICommand\n{\n    public void Execute() => text.Add(value);\n    public void Undo() => text.RemoveAt(text.Count - 1);\n}\n\nclass Editor\n{\n    private readonly Stack<ICommand> done = new();\n    private readonly Stack<ICommand> undone = new();\n\n    public void Do(ICommand command)\n    {\n        command.Execute();\n        done.Push(command);\n    }\n\n    public void Undo()\n    {\n    }\n\n    public void Redo()\n    {\n    }\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "задача 1, задача 2, задача 3\n"
+      "expectedStdout": "+а [а]\n+б [а,б]\n<  [а]\n<  []\n>  [а]\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "int jobs = 3;",
-          "to": "int jobs = 4;"
+          "from": "\"+а +б < < >\"",
+          "to": "\"+а < +б > >\""
         }
       ],
-      "expectedStdout": "задача 1, задача 2, задача 3, задача 4\n"
+      "expectedStdout": "+а [а]\n<  []\n+б [б]\n>  [б]\n>  [б]\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"+а +б < < >\"",
+          "to": "\"< > +а\""
+        }
+      ],
+      "expectedStdout": "<  []\n>  []\n+а [а]\n"
     }
   ],
   "hints": [
-    "Как обработать всю очередь?",
-    "Пока в ней есть команды.",
-    "while (queue.Count > 0) queue.Dequeue()();"
+    "Куда уходит команда после отмены и после повтора?",
+    "`Undo`: из `done` в `undone`. `Redo`: обратно. `Do` очищает `undone`.",
+    "if (done.TryPop(out var command)) { command.Undo(); undone.Push(command); }"
   ],
-  "solution": "using System.Collections.Generic;\n\nint jobs = 3;\nvar queue = new Queue<Action>();\nvar done = new List<string>();\nfor (int i = 1; i <= jobs; i++)\n{\n    int number = i;\n    queue.Enqueue(() => done.Add($\"задача {number}\"));\n}\nwhile (queue.Count > 0)\n    queue.Dequeue()();\nConsole.WriteLine(string.Join(\", \", done));\n",
-  "explanation": "Команды выполняются в порядке постановки.",
-  "difficulty": "medium",
-  "purpose": "Отменить действие через команду."
+  "solution": "using System.Collections.Generic;\n\nstring script = \"+а +б < < >\";\nvar text = new List<string>();\nvar editor = new Editor();\nforeach (string step in script.Split(' '))\n{\n    if (step == \"<\") editor.Undo();\n    else if (step == \">\") editor.Redo();\n    else editor.Do(new Add(text, step[1..]));\n    Console.WriteLine($\"{step,-2} [{string.Join(\",\", text)}]\");\n}\n\ninterface ICommand\n{\n    void Execute();\n    void Undo();\n}\n\nclass Add(List<string> text, string value) : ICommand\n{\n    public void Execute() => text.Add(value);\n    public void Undo() => text.RemoveAt(text.Count - 1);\n}\n\nclass Editor\n{\n    private readonly Stack<ICommand> done = new();\n    private readonly Stack<ICommand> undone = new();\n\n    public void Do(ICommand command)\n    {\n        command.Execute();\n        done.Push(command);\n        undone.Clear();\n    }\n\n    public void Undo()\n    {\n        if (done.TryPop(out var command))\n        {\n            command.Undo();\n            undone.Push(command);\n        }\n    }\n\n    public void Redo()\n    {\n        if (undone.TryPop(out var command))\n        {\n            command.Execute();\n            done.Push(command);\n        }\n    }\n}\n",
+  "explanation": "`TryPop` возвращает `false` на пустом стеке, поэтому отдельная проверка не нужна.",
+  "difficulty": "hard"
 }

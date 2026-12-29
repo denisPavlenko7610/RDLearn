@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-046",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Разбор команды",
-  "statement": "Посчитай строку вида `10 - 4 + 1` слева направо.",
-  "starterCode": "string line = \"10 - 4 + 1\";\nvar parts = line.Split(' ');\nint result = int.Parse(parts[0]);\nfor (int i = 1; i < parts.Length; i += 2)\n{\n    int next = int.Parse(parts[i + 1]);\n    result = result + next;\n}\nConsole.WriteLine(result);\n",
+  "title": "Понятный отказ",
+  "purpose": "Разбор проверяет ввод сам и объясняет ошибку, а не падает.",
+  "statement": "`Evaluate` считает `+` и `-` слева направо, но падает на неверном вводе. Пусть он бросает `FormatException` с текстом `ожидалось число`, `неизвестный знак X` или `выражение оборвано`.",
+  "starterCode": "foreach (string text in new[] { \"5 + 7 - 2\", \"100 +\", \"5 % 2\", \"\" })\n{\n    try\n    {\n        Console.WriteLine($\"{text} = {Evaluate(text)}\");\n    }\n    catch (FormatException error)\n    {\n        Console.WriteLine($\"{text}: {error.Message}\");\n    }\n}\n\nstatic int Evaluate(string text)\n{\n    string[] parts = text.Split(' ', StringSplitOptions.RemoveEmptyEntries);\n    int result = int.Parse(parts[0]);\n    for (int i = 1; i < parts.Length; i += 2)\n    {\n        int right = int.Parse(parts[i + 1]);\n        result = parts[i] == \"+\" ? result + right : result - right;\n    }\n    return result;\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "7\n"
+      "expectedStdout": "5 + 7 - 2 = 10\n100 +: выражение оборвано\n5 % 2: неизвестный знак %\n: выражение оборвано\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "string line = \"10 - 4 + 1\";",
-          "to": "string line = \"3 + 8\";"
+          "from": "{ \"5 + 7 - 2\", \"100 +\", \"5 % 2\", \"\" }",
+          "to": "{ \"два + 2\", \"1 + x\" }"
         }
       ],
-      "expectedStdout": "11\n"
+      "expectedStdout": "два + 2: ожидалось число\n1 + x: ожидалось число\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ \"5 + 7 - 2\", \"100 +\", \"5 % 2\", \"\" }",
+          "to": "{ \"8\", \"1 - 5\" }"
+        }
+      ],
+      "expectedStdout": "8 = 8\n1 - 5 = -4\n"
     }
   ],
   "hints": [
-    "С какого числа начать?",
-    "С первого.",
-    "Дальше шагай по два: знак и число."
+    "Какие три места в выражении могут оказаться неверными?",
+    "Числа разбирай через `int.TryParse`; перед чтением правого числа проверь, что оно есть.",
+    "if (i + 1 >= parts.Length) throw new FormatException(\"выражение оборвано\");"
   ],
-  "solution": "string line = \"10 - 4 + 1\";\nvar parts = line.Split(' ');\nint result = int.Parse(parts[0]);\nfor (int i = 1; i < parts.Length; i += 2)\n{\n    int next = int.Parse(parts[i + 1]);\n    result = parts[i] == \"+\" ? result + next : result - next;\n}\nConsole.WriteLine(result);\n",
-  "explanation": "Выражение обрабатывается по порядку.",
-  "difficulty": "medium",
-  "purpose": "Вычислить выражение из маленького языка."
+  "solution": "foreach (string text in new[] { \"5 + 7 - 2\", \"100 +\", \"5 % 2\", \"\" })\n{\n    try\n    {\n        Console.WriteLine($\"{text} = {Evaluate(text)}\");\n    }\n    catch (FormatException error)\n    {\n        Console.WriteLine($\"{text}: {error.Message}\");\n    }\n}\n\nstatic int Evaluate(string text)\n{\n    string[] parts = text.Split(' ', StringSplitOptions.RemoveEmptyEntries);\n    int result = ReadNumber(parts, 0);\n    for (int i = 1; i < parts.Length; i += 2)\n    {\n        if (parts[i] != \"+\" && parts[i] != \"-\")\n            throw new FormatException($\"неизвестный знак {parts[i]}\");\n        int right = ReadNumber(parts, i + 1);\n        result = parts[i] == \"+\" ? result + right : result - right;\n    }\n    return result;\n}\n\nstatic int ReadNumber(string[] parts, int index)\n{\n    if (index >= parts.Length)\n        throw new FormatException(\"выражение оборвано\");\n    return int.TryParse(parts[index], out int value)\n        ? value\n        : throw new FormatException(\"ожидалось число\");\n}\n",
+  "explanation": "Пользователь видит, что исправить. А других действий, кроме сложения и вычитания, в этом языке просто нет.",
+  "difficulty": "hard"
 }

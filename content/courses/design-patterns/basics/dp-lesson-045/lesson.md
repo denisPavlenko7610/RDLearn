@@ -1,107 +1,156 @@
 # Проект: обработка заказов
 
-Ты соберёшь жизненный цикл заказа, хранение, отмену и отчёт, не нарушая инвариантов.
+Последний проект курса: заказ от создания до доставки. Каждая часть уже знакома, осталось соединить их так, чтобы правила нельзя было обойти.
 
 ## Архив Горизонта
 
-Склад принимал заказы, отменял отправленные и терял их из отчёта.
+Склад отменил отправленный заказ, вернул деньги, а груз уже летел. В отчёте этот заказ не попал ни в одну графу.
 
 ## Договорённости
 
-- Заказ: `New → Paid → Shipped`, отмена только до отправки.
-- Хранилище знает, что делать с неизвестным номером.
-- Отчёт только читает.
+- `New → Paid → Shipped`, отмена возможна только до отправки;
+- при отмене оплаченного заказа деньги возвращают;
+- неизвестный номер — ожидаемый отказ, а не авария;
+- сумма отчёта сходится: каждый заказ учтён ровно один раз.
+
+## Заказ защищает себя
+
+```csharp run
+var order = new Order(1, 300);
+Console.WriteLine(order.Ship());
+Console.WriteLine(order.Pay());
+Console.WriteLine(order.Ship());
+Console.WriteLine(order.Cancel());
+Console.WriteLine($"{order.Status}, вернуть {order.Refund}");
+
+enum Status { New, Paid, Shipped, Cancelled }
+
+class Order(int id, int sum)
+{
+    public int Id => id;
+    public int Sum => sum;
+    public Status Status { get; private set; }
+    public int Refund { get; private set; }
+
+    public bool Pay() => Move(Status.New, Status.Paid);
+    public bool Ship() => Move(Status.Paid, Status.Shipped);
+
+    public bool Cancel()
+    {
+        if (Status is Status.Shipped or Status.Cancelled) return false;
+        if (Status == Status.Paid) Refund = sum;
+        Status = Status.Cancelled;
+        return true;
+    }
+
+    private bool Move(Status from, Status to)
+    {
+        if (Status != from) return false;
+        Status = to;
+        return true;
+    }
+}
+```
+
+```text output
+False
+True
+True
+False
+Shipped, вернуть 0
+```
+
+Статус меняется только методами заказа: `private set` закрывает остальные пути. Возврат денег записан там же, где отмена, поэтому забыть о нём нельзя.
+
+```quiz dp-q-453
+Повторный вызов `Cancel` у отменённого оплаченного заказа. Что произойдёт?
+- [x] Вернётся `false`, и второй возврат не назначится
+- [ ] Возврат станет вдвое больше
+- [ ] Заказ снова станет новым
+> Повтор команды — обычное дело: пользователь нажал дважды, сеть повторила запрос. Второй вызов не должен ничего портить.
+```
+
+## Служба и хранилище
+
+```text
+экран ──► OrderService ──► IOrders ◄── MemoryOrders
+               │
+               ▼
+             Order (правила переходов)
+```
 
 ```csharp run
 using System.Collections.Generic;
 
-var shop = new Shop();
-shop.Create(1);
-shop.Create(2);
-Console.WriteLine(shop.Pay(1));
-Console.WriteLine(shop.Ship(1));
-Console.WriteLine(shop.Cancel(1));
-Console.WriteLine(shop.Cancel(2));
-Console.WriteLine(shop.Cancel(9));
-Console.WriteLine(shop.Report());
+var service = new OrderService(new MemoryOrders());
+service.Create(1, 300);
+service.Create(2, 200);
+Console.WriteLine(service.Do(1, order => order.Pay()));
+Console.WriteLine(service.Do(2, order => order.Ship()));
+Console.WriteLine(service.Do(9, order => order.Pay()));
 
-enum Status
+class Order(int id, int sum)
 {
-    New,
-    Paid,
-    Shipped,
-    Cancelled
+    public int Id => id;
+    public int Sum => sum;
+    public string Status { get; private set; } = "New";
+    public bool Pay() { if (Status != "New") return false; Status = "Paid"; return true; }
+    public bool Ship() { if (Status != "Paid") return false; Status = "Shipped"; return true; }
 }
 
-class Shop
+interface IOrders
 {
-    private readonly Dictionary<int, Status> orders = new();
+    Order? Find(int id);
+    void Add(Order order);
+}
 
-    public void Create(int id) => orders.Add(id, Status.New);
+class MemoryOrders : IOrders
+{
+    private readonly Dictionary<int, Order> items = new();
+    public Order? Find(int id) => items.GetValueOrDefault(id);
+    public void Add(Order order) => items.Add(order.Id, order);
+}
 
-    public string Pay(int id) => Move(id, Status.New, Status.Paid);
-    public string Ship(int id) => Move(id, Status.Paid, Status.Shipped);
+class OrderService(IOrders orders)
+{
+    public void Create(int id, int sum) => orders.Add(new Order(id, sum));
 
-    public string Cancel(int id)
+    public string Do(int id, Func<Order, bool> action)
     {
-        if (!orders.TryGetValue(id, out var status))
-            return $"{id}: нет заказа";
-        if (status == Status.Shipped)
-            return $"{id}: уже отправлен";
-        orders[id] = Status.Cancelled;
-        return $"{id}: отменён";
-    }
-
-    public string Report()
-    {
-        var counts = new SortedDictionary<string, int>(StringComparer.Ordinal);
-        foreach (var status in orders.Values)
-            counts[status.ToString()] = counts.GetValueOrDefault(status.ToString()) + 1;
-        var parts = new List<string>();
-        foreach (var (name, count) in counts)
-            parts.Add($"{name}={count}");
-        return string.Join(", ", parts);
-    }
-
-    private string Move(int id, Status from, Status to)
-    {
-        if (!orders.TryGetValue(id, out var status) || status != from)
-            return $"{id}: отказ";
-        orders[id] = to;
-        return $"{id}: {to}";
+        var order = orders.Find(id);
+        if (order is null) return $"{id}: нет такого заказа";
+        return action(order) ? $"{id}: {order.Status}" : $"{id}: нельзя, сейчас {order.Status}";
     }
 }
 ```
 
 ```text output
 1: Paid
-1: Shipped
-1: уже отправлен
-2: отменён
-9: нет заказа
-Cancelled=1, Shipped=1
+2: нельзя, сейчас New
+9: нет такого заказа
 ```
 
-Каждый переход проверяется в одном месте, поэтому отправленный заказ нельзя отменить.
+Служба находит заказ, вызывает его метод и объясняет отказ. Правил переходов в ней нет.
 
-```quiz dp-q-451
-Где удобно проверять допустимость перехода?
-- [x] В объекте, который владеет статусом
-- [ ] В коде отчёта
-- [ ] В каждом вызывающем месте
-> Тогда правило нельзя обойти.
+```pairs
+Соедини решение в проекте и знакомую идею.
+статус меняют только методы заказа = инвариант класса
+Find возвращает null = договор репозитория
+отчёт только читает = запрос из CQRS
+служба не создаёт хранилище = внедрение зависимости
+> Полный паттерн State здесь не понадобился: переходов мало, хватило одного метода `Move`.
 ```
 
-```quiz dp-q-452
-Что должен делать отчёт?
-- [x] Только читать
-- [ ] Менять статусы
-- [ ] Удалять отменённые
-> Запрос не меняет состояние.
+```quiz dp-q-454
+Отчёт складывает заказы по статусам. Как проверить, что ни один не потерян?
+- [x] Сумма по всем графам равна общему числу заказов
+- [ ] В отчёте нет пустых строк
+- [ ] Все графы больше нуля
+> Это инвариант отчёта. Его проверяют в тесте на любых данных, даже не зная заранее каждую графу.
 ```
 
 ## Что запомнить
 
-- Инварианты в одном месте.
-- Неизвестный номер — часть контракта.
-- Отчёт ничего не меняет.
+- Правила переходов живут в самом заказе.
+- Служба соединяет хранилище и заказ, но правил не дублирует.
+- Повторная команда не должна ничего ломать.

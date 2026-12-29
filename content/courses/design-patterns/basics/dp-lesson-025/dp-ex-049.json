@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-049",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Узел станции",
-  "statement": "По сигналу `пожар` узел выключает вентиляцию.",
-  "starterCode": "string signal = \"пожар\";\nvar hub = new Hub();\nConsole.WriteLine(hub.Notify(signal));\n\nclass Hub\n{\n    private bool fan = true;\n\n    public string Notify(string value) => fan ? \"вентиляция работает\" : \"вентиляция выключена\";\n}\n",
+  "title": "Форма заказа",
+  "purpose": "Правила зависимости полей живут в одном месте, а поля не знают друг о друге.",
+  "statement": "Правила формы: при доставке `самовывоз` адрес не нужен и очищается, при другой доставке кнопка активна только с адресом. Допиши `OrderForm.Changed`, который вызывается после каждого изменения.",
+  "starterCode": "var form = new OrderForm();\nShow(\"пусто\");\nform.Address.Set(\"док 7\");\nShow(\"адрес\");\nform.Delivery.Set(\"самовывоз\");\nShow(\"доставка\");\n\nvoid Show(string step) =>\n    Console.WriteLine($\"{step}: адрес '{form.Address.Value}', отправить: {form.CanSubmit}\");\n\nclass Field(Action changed)\n{\n    public string Value { get; private set; } = \"\";\n    public void Set(string value)\n    {\n        Value = value;\n        changed();\n    }\n    public void Clear() => Value = \"\";\n}\n\nclass OrderForm\n{\n    public Field Delivery { get; }\n    public Field Address { get; }\n    public bool CanSubmit { get; private set; }\n\n    public OrderForm()\n    {\n        Delivery = new Field(Changed);\n        Address = new Field(Changed);\n    }\n\n    private void Changed()\n    {\n        CanSubmit = true;\n    }\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "вентиляция выключена\n"
+      "expectedStdout": "пусто: адрес '', отправить: False\nадрес: адрес 'док 7', отправить: True\nдоставка: адрес '', отправить: True\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "string signal = \"пожар\";",
-          "to": "string signal = \"норма\";"
+          "from": "form.Delivery.Set(\"самовывоз\");",
+          "to": "form.Delivery.Set(\"курьер\");"
         }
       ],
-      "expectedStdout": "вентиляция работает\n"
+      "expectedStdout": "пусто: адрес '', отправить: False\nадрес: адрес 'док 7', отправить: True\nдоставка: адрес 'док 7', отправить: True\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "form.Address.Set(\"док 7\");",
+          "to": "form.Address.Set(\"\");"
+        }
+      ],
+      "expectedStdout": "пусто: адрес '', отправить: False\nадрес: адрес '', отправить: False\nдоставка: адрес '', отправить: True\n"
     }
   ],
   "hints": [
-    "Где принимается решение?",
-    "В узле.",
-    "if (value == \"пожар\") fan = false;"
+    "От каких двух полей зависит кнопка?",
+    "Сначала очисти адрес при самовывозе, потом реши, активна ли кнопка.",
+    "CanSubmit = pickup || Address.Value != \"\";"
   ],
-  "solution": "string signal = \"пожар\";\nvar hub = new Hub();\nConsole.WriteLine(hub.Notify(signal));\n\nclass Hub\n{\n    private bool fan = true;\n\n    public string Notify(string value)\n    {\n        if (value == \"пожар\")\n            fan = false;\n        return fan ? \"вентиляция работает\" : \"вентиляция выключена\";\n    }\n}\n",
-  "explanation": "Модули не знают друг о друге.",
-  "difficulty": "medium",
-  "purpose": "Связать модули через посредника."
+  "solution": "var form = new OrderForm();\nShow(\"пусто\");\nform.Address.Set(\"док 7\");\nShow(\"адрес\");\nform.Delivery.Set(\"самовывоз\");\nShow(\"доставка\");\n\nvoid Show(string step) =>\n    Console.WriteLine($\"{step}: адрес '{form.Address.Value}', отправить: {form.CanSubmit}\");\n\nclass Field(Action changed)\n{\n    public string Value { get; private set; } = \"\";\n    public void Set(string value)\n    {\n        Value = value;\n        changed();\n    }\n    public void Clear() => Value = \"\";\n}\n\nclass OrderForm\n{\n    public Field Delivery { get; }\n    public Field Address { get; }\n    public bool CanSubmit { get; private set; }\n\n    public OrderForm()\n    {\n        Delivery = new Field(Changed);\n        Address = new Field(Changed);\n    }\n\n    private void Changed()\n    {\n        bool pickup = Delivery.Value == \"самовывоз\";\n        if (pickup)\n            Address.Clear();\n        CanSubmit = pickup || Address.Value != \"\";\n    }\n}\n",
+  "explanation": "Поля лишь сообщают об изменении. Новое правило добавится в одном методе.",
+  "difficulty": "medium"
 }

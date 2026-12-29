@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-078",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Старое поведение",
-  "statement": "После разделения пустой экипаж должен выводиться как раньше: `никого`.",
-  "starterCode": "int people = 0;\nvar crew = new Crew(people);\nConsole.WriteLine(new CrewReport().Show(crew));\n\nclass Crew(int count)\n{\n    public int Count => count;\n}\n\nclass CrewReport\n{\n    public string Show(Crew crew) => $\"людей: {crew.Count}\";\n}\n",
+  "title": "Общая переменная на двоих",
+  "purpose": "Раздельное состояние убирает ошибку, которую создавала общая переменная.",
+  "statement": "`Manager` хранит последнее значение для температуры и давления в одном поле, поэтому тревога срабатывает зря. Раздели его на два независимых `Monitor`: тревога — если новое значение отличается от прошлого больше чем на `limit`. Первое значение тревоги не вызывает.",
+  "starterCode": "var manager = new Manager();\nforeach (var (kind, value) in new[] { (\"t\", 20), (\"p\", 700), (\"t\", 21), (\"p\", 760) })\n{\n    bool alarm = manager.Check(kind, value);\n    Console.WriteLine($\"{kind}={value}: {(alarm ? \"тревога\" : \"норма\")}\");\n}\n\nclass Manager\n{\n    private int last;\n\n    public bool Check(string kind, int value)\n    {\n        int limit = kind == \"t\" ? 5 : 30;\n        bool alarm = Math.Abs(value - last) > limit;\n        last = value;\n        return alarm;\n    }\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "никого\n"
+      "expectedStdout": "t=20: норма\np=700: норма\nt=21: норма\np=760: тревога\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "int people = 0;",
-          "to": "int people = 3;"
+          "from": "{ (\"t\", 20), (\"p\", 700), (\"t\", 21), (\"p\", 760) }",
+          "to": "{ (\"t\", 20), (\"t\", 90) }"
         }
       ],
-      "expectedStdout": "людей: 3\n"
+      "expectedStdout": "t=20: норма\nt=90: тревога\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ (\"t\", 20), (\"p\", 700), (\"t\", 21), (\"p\", 760) }",
+          "to": "{ (\"p\", 700), (\"p\", 703) }"
+        }
+      ],
+      "expectedStdout": "p=700: норма\np=703: норма\n"
     }
   ],
   "hints": [
-    "Какой случай особый?",
-    "Ноль.",
-    "crew.Count == 0 ? \"никого\" : ..."
+    "С чем сравнивается давление после того, как пришла температура?",
+    "Каждому датчику нужен свой `Monitor` со своим `last` типа `int?`.",
+    "bool alarm = last is int previous && Math.Abs(value - previous) > limit;"
   ],
-  "solution": "int people = 0;\nvar crew = new Crew(people);\nConsole.WriteLine(new CrewReport().Show(crew));\n\nclass Crew(int count)\n{\n    public int Count => count;\n}\n\nclass CrewReport\n{\n    public string Show(Crew crew) => crew.Count == 0 ? \"никого\" : $\"людей: {crew.Count}\";\n}\n",
-  "explanation": "Все прежние сценарии сохранены.",
-  "difficulty": "medium",
-  "purpose": "Разделить перегруженный класс без потери поведения."
+  "solution": "var temperature = new Monitor(limit: 5);\nvar pressure = new Monitor(limit: 30);\nforeach (var (kind, value) in new[] { (\"t\", 20), (\"p\", 700), (\"t\", 21), (\"p\", 760) })\n{\n    bool alarm = (kind == \"t\" ? temperature : pressure).Check(value);\n    Console.WriteLine($\"{kind}={value}: {(alarm ? \"тревога\" : \"норма\")}\");\n}\n\nclass Monitor(int limit)\n{\n    private int? last;\n\n    public bool Check(int value)\n    {\n        bool alarm = last is int previous && Math.Abs(value - previous) > limit;\n        last = value;\n        return alarm;\n    }\n}\n",
+  "explanation": "Ошибка жила не в формуле, а в общем поле. После разделения её негде допустить.",
+  "difficulty": "hard"
 }

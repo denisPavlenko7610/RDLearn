@@ -1,96 +1,110 @@
-# Strategy
+# Strategy: заменяемый алгоритм
 
-Ты научишься менять алгоритм, не меняя того, кто им пользуется.
+Цена доставки считается по-разному, а заказ один. Вынем расчёт наружу, чтобы его можно было менять, как насадку.
 
 ## Архив Горизонта
 
-Расчёт доставки оброс условиями: челнок, дрон, курьер и ещё самовывоз.
+Способ доставки дронами добавили в метод из двухсот строк. Заодно сломали курьеров: их ветка стояла строкой ниже.
 
-## Интерфейс алгоритма
+## Алгоритм за интерфейсом
 
 ```csharp run
-var order = new Order(new Shuttle());
-Console.WriteLine(order.Cost(4));
-order.Delivery = new Pickup();
-Console.WriteLine(order.Cost(4));
+var order = new Order(weight: 4);
+foreach (IDelivery delivery in new IDelivery[] { new Courier(), new Drone() })
+    Console.WriteLine($"{delivery.GetType().Name}: {order.Cost(delivery)}");
 
 interface IDelivery
 {
-    int Cost(int weight);
+    int Price(int weight);
 }
 
-class Shuttle : IDelivery
+class Courier : IDelivery
 {
-    public int Cost(int weight) => 100 + weight * 10;
+    public int Price(int weight) => 100 + weight * 20;
 }
 
-class Pickup : IDelivery
+class Drone : IDelivery
 {
-    public int Cost(int weight) => 0;
+    public int Price(int weight) => weight <= 5 ? 150 : throw new InvalidOperationException("слишком тяжело");
 }
 
-class Order(IDelivery delivery)
+class Order(int weight)
 {
-    public IDelivery Delivery { get; set; } = delivery;
-
-    public int Cost(int weight)
-    {
-        if (weight < 0)
-            throw new ArgumentOutOfRangeException(nameof(weight));
-        return Delivery.Cost(weight);
-    }
+    public int Cost(IDelivery delivery) => delivery.Price(weight);
 }
 ```
 
 ```text output
-140
+Courier: 180
+Drone: 150
+```
+
+Strategy: семейство взаимозаменяемых алгоритмов с одним интерфейсом. `Order` не меняется при появлении нового способа, а каждый алгоритм проверяется отдельно.
+
+```text
+Order ──► IDelivery ◄── Courier
+                    ◄── Drone
+```
+
+## Стратегия-функция
+
+Если у алгоритма один метод и нет данных, класс не обязателен. В C# функция — тоже значение:
+
+```csharp run
+using System.Collections.Generic;
+
+var prices = new Dictionary<string, Func<int, int>>
+{
+    ["курьер"] = weight => 100 + weight * 20,
+    ["самовывоз"] = _ => 0,
+};
+Console.WriteLine(prices["курьер"](4));
+Console.WriteLine(prices["самовывоз"](4));
+```
+
+```text output
+180
 0
 ```
 
-`Order` не меняется, когда добавляют новый способ.
+Стратегии-функции ты уже передаёшь постоянно: `OrderBy(x => x.Age)`, `Where(x => x > 0)`, `list.Sort(comparer)`.
 
-## Стратегия как функция
-
-Для алгоритма из одного метода хватит делегата.
-
-```csharp run
-Func<int, int> shuttle = weight => 100 + weight * 10;
-Func<int, int> drone = weight => 50 + weight * 30;
-foreach (var strategy in new[] { shuttle, drone })
-    Console.WriteLine(strategy(4));
+```quiz dp-q-293
+Когда стратегии всё-таки нужен отдельный класс?
+- [x] У неё есть настройки, несколько методов или своё имя в журнале
+- [ ] Всегда: делегат не считается паттерном
+- [ ] Когда стратегий больше двух
+> Класс удобно назвать, настроить через конструктор и проверить. Функция короче, когда всё это не нужно.
 ```
 
-```text output
-140
-170
+## Кто выбирает
+
+```bug
+Новый способ доставки снова заставляет править `Order`. Какая строка мешает?
+---
+class Order(int weight)
+{
+    public int Cost(string kind)
+    {
+        IDelivery delivery = kind == "drone" ? new Drone() : new Courier(); <-
+        return delivery.Price(weight);
+    }
+}
+> Алгоритмы вынесли, а выбор остался внутри. Стратегию получают снаружи, а выбирают там, где знают условия: в настройках, на экране, в фабрике.
 ```
 
-```quiz dp-q-291
-Что меняется при смене стратегии?
-- [x] Алгоритм, а не код клиента
-- [ ] Клиент и алгоритм
-- [ ] Только имя переменной
-> Клиент знает лишь интерфейс.
+```fill dp-q-294
+Сортировка по расстоянию до станции. Какая стратегия подойдёт?
+---
+var ships = new List<(string Name, int Distance)> { ("Орион", 90), ("Кай", 15) };
+Console.WriteLine(ships.[[MinBy(s => s.Distance)|MinBy(s => s.Name)|Min(s => s.Distance)]].Name);
+> `MinBy` вернёт весь элемент с наименьшим расстоянием, а `Min` — только само расстояние, у числа нет `Name`.
 ```
 
-```text
-Order → IDelivery ← Shuttle, Pickup
-```
-
-## Компромисс
-
-Два неизменных варианта проще записать `switch`. Стратегия оправдана, когда варианты появляются или выбираются во время работы.
-
-```quiz dp-q-292
-Когда делегата достаточно вместо интерфейса?
-- [x] Когда стратегия — один метод без состояния
-- [ ] Когда у неё много методов
-- [ ] Когда нужна иерархия
-> Функция проще класса.
-```
+Два алгоритма, которые не будут меняться, спокойно живут в `if`. Стратегия добавляет косвенность: чтобы понять, что посчитается, нужно найти, кого передали.
 
 ## Что запомнить
 
-- Алгоритм передают снаружи.
-- Делегат — тоже стратегия.
-- Не выноси то, что не меняется.
+- Strategy прячет алгоритм за интерфейсом или делегатом.
+- Клиент получает стратегию, а не выбирает её.
+- Для одного метода без данных хватает функции.

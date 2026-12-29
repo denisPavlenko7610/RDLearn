@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-059",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Импорт данных",
-  "statement": "Реализуй разбор по точке с запятой.",
-  "starterCode": "string data = \"a;b;c\";\nConsole.WriteLine(new Semicolon().Run(data));\n\nabstract class Importer\n{\n    public string Run(string text) => $\"сохранено {Parse(text).Length}\";\n    protected abstract string[] Parse(string text);\n}\n\nclass Semicolon : Importer\n{\n    protected override string[] Parse(string text) => new[] { text };\n}\n",
+  "title": "Общий импорт",
+  "purpose": "Наследник меняет только разбор и не может пропустить проверку.",
+  "statement": "Перенеси общий порядок в `Import.Run`: разобрать, отбросить отрицательные, напечатать `тип: верных N, сумма S`. Наследники должны содержать только `Parse`.",
+  "starterCode": "using System.Linq;\n\nnew CsvImport().Run(\"4;-2;6\");\nnew DashImport().Run(\"7-3\");\n\nclass CsvImport\n{\n    public void Run(string text)\n    {\n        int[] values = text.Split(';').Select(int.Parse).Where(v => v >= 0).ToArray();\n        Console.WriteLine($\"CsvImport: верных {values.Length}, сумма {values.Sum()}\");\n    }\n}\n\nclass DashImport\n{\n    public void Run(string text)\n    {\n        int[] values = text.Split('-').Select(int.Parse).ToArray();\n        Console.WriteLine($\"DashImport: сумма {values.Sum()}\");\n    }\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "сохранено 3\n"
+      "expectedStdout": "CsvImport: верных 2, сумма 10\nDashImport: верных 2, сумма 10\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "string data = \"a;b;c\";",
-          "to": "string data = \"x;y\";"
+          "from": "\"4;-2;6\"",
+          "to": "\"-1;-1\""
         }
       ],
-      "expectedStdout": "сохранено 2\n"
+      "expectedStdout": "CsvImport: верных 0, сумма 0\nDashImport: верных 2, сумма 10\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"7-3\"",
+          "to": "\"10-20-30\""
+        }
+      ],
+      "expectedStdout": "CsvImport: верных 2, сумма 10\nDashImport: верных 3, сумма 60\n"
     }
   ],
   "hints": [
-    "Что меняет наследник?",
-    "Только разбор.",
-    "text.Split(';')"
+    "Какие строки у двух классов совпадают?",
+    "Сделай `Run` обычным методом базового класса, а `Parse` — абстрактным.",
+    "protected abstract int[] Parse(string text);"
   ],
-  "solution": "string data = \"a;b;c\";\nConsole.WriteLine(new Semicolon().Run(data));\n\nabstract class Importer\n{\n    public string Run(string text) => $\"сохранено {Parse(text).Length}\";\n    protected abstract string[] Parse(string text);\n}\n\nclass Semicolon : Importer\n{\n    protected override string[] Parse(string text) => text.Split(';');\n}\n",
-  "explanation": "Остальные шаги остались общими.",
-  "difficulty": "medium",
-  "purpose": "Задать порядок шагов в базовом классе."
+  "solution": "using System.Linq;\n\nnew CsvImport().Run(\"4;-2;6\");\nnew DashImport().Run(\"7-3\");\n\nabstract class Import\n{\n    public void Run(string text)\n    {\n        int[] values = Parse(text).Where(v => v >= 0).ToArray();\n        Console.WriteLine($\"{GetType().Name}: верных {values.Length}, сумма {values.Sum()}\");\n    }\n\n    protected abstract int[] Parse(string text);\n}\n\nclass CsvImport : Import\n{\n    protected override int[] Parse(string text) => text.Split(';').Select(int.Parse).ToArray();\n}\n\nclass DashImport : Import\n{\n    protected override int[] Parse(string text) => text.Split('-').Select(int.Parse).ToArray();\n}\n",
+  "explanation": "`DashImport` забывал о проверке. Теперь проверка записана один раз и обойти её нельзя.",
+  "difficulty": "medium"
 }

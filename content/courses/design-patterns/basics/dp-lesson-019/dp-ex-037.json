@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-037",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Общие виды деревьев",
-  "statement": "Фабрика должна отдавать один объект на один вид.",
-  "starterCode": "using System.Collections.Generic;\n\nint count = 6;\nvar factory = new Factory();\nvar trees = new List<Kind>();\nfor (int i = 0; i < count; i++)\n    trees.Add(factory.Get(i % 3 == 0 ? \"дуб\" : \"ель\"));\nConsole.WriteLine($\"{trees.Count} {factory.Count}\");\n\nrecord Kind(string Name);\n\nclass Factory\n{\n    private int created;\n    public int Count => created;\n\n    public Kind Get(string name)\n    {\n        created++;\n        return new Kind(name);\n    }\n}\n",
+  "title": "Один вид на весь лес",
+  "purpose": "Фабрика с памятью создаёт каждый общий объект один раз.",
+  "statement": "`TreeKinds.Get` каждый раз создаёт новый вид. Сделай так, чтобы одинаковые имена давали один и тот же объект, а `Created` считал, сколько видов создано на самом деле.",
+  "starterCode": "using System.Collections.Generic;\n\nstring[] plan = { \"ель\", \"дуб\", \"ель\", \"ель\" };\nvar kinds = new TreeKinds();\nvar forest = new List<TreeKind>();\nforeach (string name in plan)\n    forest.Add(kinds.Get(name));\nConsole.WriteLine($\"деревьев {forest.Count}, создано видов {kinds.Created}\");\nConsole.WriteLine(ReferenceEquals(forest[0], forest[^1]));\n\nclass TreeKind(string name)\n{\n    public string Name => name;\n}\n\nclass TreeKinds\n{\n    public int Created { get; private set; }\n    public TreeKind Get(string name)\n    {\n        Created++;\n        return new TreeKind(name);\n    }\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "6 2\n"
+      "expectedStdout": "деревьев 4, создано видов 2\nTrue\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "int count = 6;",
-          "to": "int count = 8;"
+          "from": "{ \"ель\", \"дуб\", \"ель\", \"ель\" }",
+          "to": "{ \"ель\", \"ель\" }"
         }
       ],
-      "expectedStdout": "8 2\n"
+      "expectedStdout": "деревьев 2, создано видов 1\nTrue\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ \"ель\", \"дуб\", \"ель\", \"ель\" }",
+          "to": "{ \"а\", \"б\", \"в\" }"
+        }
+      ],
+      "expectedStdout": "деревьев 3, создано видов 3\nFalse\n"
     }
   ],
   "hints": [
-    "Где хранить созданные виды?",
-    "В словаре.",
-    "Создавай только если ключа нет."
+    "Где искать вид, прежде чем создавать?",
+    "Храни словарь `Dictionary<string, TreeKind>`.",
+    "if (!known.TryGetValue(name, out var kind)) { Created++; known[name] = kind = new TreeKind(name); }"
   ],
-  "solution": "using System.Collections.Generic;\n\nint count = 6;\nvar factory = new Factory();\nvar trees = new List<Kind>();\nfor (int i = 0; i < count; i++)\n    trees.Add(factory.Get(i % 3 == 0 ? \"дуб\" : \"ель\"));\nConsole.WriteLine($\"{trees.Count} {factory.Count}\");\n\nrecord Kind(string Name);\n\nclass Factory\n{\n    private readonly Dictionary<string, Kind> kinds = new();\n    public int Count => kinds.Count;\n\n    public Kind Get(string name)\n    {\n        if (!kinds.TryGetValue(name, out var kind))\n            kinds[name] = kind = new Kind(name);\n        return kind;\n    }\n}\n",
-  "explanation": "Видов столько, сколько названий.",
-  "difficulty": "medium",
-  "purpose": "Разделить общие данные между объектами."
+  "solution": "using System.Collections.Generic;\n\nstring[] plan = { \"ель\", \"дуб\", \"ель\", \"ель\" };\nvar kinds = new TreeKinds();\nvar forest = new List<TreeKind>();\nforeach (string name in plan)\n    forest.Add(kinds.Get(name));\nConsole.WriteLine($\"деревьев {forest.Count}, создано видов {kinds.Created}\");\nConsole.WriteLine(ReferenceEquals(forest[0], forest[^1]));\n\nclass TreeKind(string name)\n{\n    public string Name => name;\n}\n\nclass TreeKinds\n{\n    public int Created { get; private set; }\n    private readonly Dictionary<string, TreeKind> known = new();\n\n    public TreeKind Get(string name)\n    {\n        if (!known.TryGetValue(name, out var kind))\n        {\n            Created++;\n            known[name] = kind = new TreeKind(name);\n        }\n        return kind;\n    }\n}\n",
+  "explanation": "Сколько бы деревьев ни посадили, видов в памяти столько, сколько разных имён.",
+  "difficulty": "medium"
 }

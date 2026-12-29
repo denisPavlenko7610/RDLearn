@@ -1,88 +1,118 @@
-# Ports and Adapters
+# Ports and Adapters: ядро без технологий
 
-Ты научишься отделять правила приложения от ввода, вывода и хранения.
+Правила бронирования не знают, что такое консоль, веб или база. И это лучшее, что можно о них сказать.
 
 ## Архив Горизонта
 
-Бронирование отсека было написано внутри обработчика консоли, и для веб-экрана его переписали заново.
+Бронь отсека жила в обработчике консоли. Для веб-экрана правила переписали заново, и через неделю два экрана отвечали по-разному.
 
-## Порты у ядра
+## Ядро и порты
 
-**Порт** — интерфейс, который объявляет ядро. **Адаптер** — реализация для конкретной технологии.
+Порт — интерфейс, который объявляет ядро. Адаптер — код, который соединяет порт с конкретной технологией. Второе имя подхода — гексагональная архитектура.
 
 ```csharp run
 using System.Collections.Generic;
 
-var output = new ListOutput();
-var booking = new Booking(new MemoryRooms(), output);
-booking.Reserve("A");
-booking.Reserve("A");
-foreach (var line in output.Lines)
-    Console.WriteLine(line);
+var bookings = new MemoryBookings();
+var console = new ConsoleAdapter(new BookingService(bookings));
+foreach (string command in new[] { "бронь А1 Ори", "бронь А1 Кай", "бронь" })
+    console.Handle(command);
 
-interface IRooms
+interface IBookings
 {
-    bool TryTake(string room);
+    bool IsTaken(string room);
+    void Save(string room, string guest);
 }
 
-interface IOutput
+class BookingService(IBookings bookings)
 {
-    void Show(string message);
+    public string Book(string room, string guest)
+    {
+        if (bookings.IsTaken(room)) return "занято";
+        bookings.Save(room, guest);
+        return "забронировано";
+    }
 }
 
-class MemoryRooms : IRooms
+class ConsoleAdapter(BookingService service)
 {
-    private readonly HashSet<string> taken = new();
-    public bool TryTake(string room) => taken.Add(room);
+    public void Handle(string line)
+    {
+        string[] parts = line.Split(' ');
+        Console.WriteLine(parts.Length == 3
+            ? $"{parts[1]}: {service.Book(parts[1], parts[2])}"
+            : "формат: бронь ОТСЕК ИМЯ");
+    }
 }
 
-class ListOutput : IOutput
+class MemoryBookings : IBookings
 {
-    public List<string> Lines { get; } = new();
-    public void Show(string message) => Lines.Add(message);
-}
-
-class Booking(IRooms rooms, IOutput output)
-{
-    public void Reserve(string room) =>
-        output.Show(rooms.TryTake(room) ? $"{room}: забронирован" : $"{room}: занят");
+    private readonly Dictionary<string, string> rooms = new();
+    public bool IsTaken(string room) => rooms.ContainsKey(room);
+    public void Save(string room, string guest) => rooms[room] = guest;
 }
 ```
 
 ```text output
-A: забронирован
-A: занят
-```
-
-Ядро не знает ни о консоли, ни о файле. Для другого интерфейса пишут новый адаптер.
-
-```quiz dp-q-381
-Кто объявляет интерфейс порта?
-- [x] Ядро приложения
-- [ ] Адаптер
-- [ ] Операционная система
-> Тогда ядро не зависит от технологии.
+А1: забронировано
+А1: занято
+формат: бронь ОТСЕК ИМЯ
 ```
 
 ```text
-ConsoleAdapter → [Booking] ← MemoryRooms
-Зависимости направлены к ядру
+консоль ─► ConsoleAdapter ─► [ BookingService ] ─► IBookings ◄─ MemoryBookings
+веб     ─► WebAdapter     ─►        ядро                     ◄─ SqlBookings
 ```
 
-## Компромисс
+Все стрелки зависимостей смотрят внутрь. Ядро не упоминает ни `Console`, ни базу.
 
-Для маленькой утилиты лишние интерфейсы только мешают. Порты нужны там, где правила живут дольше технологий.
-
-```quiz dp-q-382
-Куда направлены зависимости в этой схеме?
-- [x] От адаптеров к ядру
-- [ ] От ядра к консоли
-- [ ] В обе стороны
-> Ядро не знает о деталях.
+```pairs
+Соедини часть и её место.
+правило «отсек занят» = ядро
+разбор строки «бронь А1 Ори» = входной адаптер
+интерфейс IBookings = порт, лежит в ядре
+класс, который пишет в базу = выходной адаптер
+> Входные адаптеры вызывают ядро, выходные вызывает само ядро через порт.
 ```
+
+```quiz dp-q-383
+В `BookingService` появилась строка `Console.WriteLine("занято")`. Чем это плохо?
+- [x] Веб-экран не сможет показать этот ответ, а проверка — прочитать
+- [ ] Консоль работает медленно
+- [ ] Порты нельзя использовать вместе с консолью
+> Ядро возвращает результат, а показывает его адаптер: текстом, страницей или кодом ответа.
+```
+
+## Что переводят адаптеры
+
+Адаптер переводит не только данные, но и ошибки. «Занято» в консоли — это строка, в вебе — код 409. Ядро о кодах не знает.
+
+```bug
+Какая строка тянет технологию в ядро?
+---
+interface IBookings
+{
+    bool IsTaken(string room);
+    void Save(string room, string guest);
+    SqlConnection Open(); <-
+}
+> Порт говорит словами предметной области. С `SqlConnection` ядро снова зависит от базы, и хранилище в памяти уже не написать.
+```
+
+## Цена
+
+```quiz dp-q-384
+Утилита на сто строк читает файл и печатает сумму. Стоит ли строить порты?
+- [x] Нет: правил почти нет, а файлов станет втрое больше
+- [ ] Да: любой ввод и вывод прячут за порт
+- [ ] Да: иначе её нельзя запустить в проверке
+> Здесь хватит одного метода, который считает сумму и ничего не печатает. Порты окупаются, когда правил много, а способов входа или хранения больше одного.
+```
+
+Чистая архитектура и луковая — родственники этого подхода: слоёв больше, а главное правило то же, зависимости смотрят внутрь.
 
 ## Что запомнить
 
-- Ядро объявляет порты.
-- Адаптеры реализуют их.
-- Правила не знают про UI.
+- Порты объявляет ядро, адаптеры их реализуют или вызывают ядро.
+- Зависимости направлены внутрь, к правилам.
+- Ядро возвращает результат, а не печатает его.

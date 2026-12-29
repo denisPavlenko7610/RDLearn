@@ -1,95 +1,113 @@
-# CQRS
+# CQRS: команды отдельно от запросов
 
-Ты научишься разделять операции, которые меняют данные, и операции, которые их читают.
+Вопрос не должен менять ответ. А чтение и запись часто хотят от данных разного.
 
 ## Архив Горизонта
 
-Метод «получить отчёт» заодно помечал записи прочитанными, и повторный запрос давал другой ответ.
+Кнопка «Показать отчёт» заодно помечала записи прочитанными. Второй, кто открыл отчёт, увидел пустую страницу.
 
-## Команда и запрос
-
-**Команда** меняет состояние и мало что возвращает. **Запрос** только читает.
+## Запрос, который меняет
 
 ```csharp run
-var store = new Store();
-new AddCargo(store).Run("топливо");
-new AddCargo(store).Run("вода");
-var query = new CountCargo(store);
-Console.WriteLine(query.Run());
-Console.WriteLine(query.Run());
+var inbox = new Inbox();
+Console.WriteLine($"новых: {inbox.GetUnread()}");
+Console.WriteLine($"новых: {inbox.GetUnread()}");
 
-class Store
+class Inbox
 {
-    public System.Collections.Generic.List<string> Items = new();
-}
-
-class AddCargo(Store store)
-{
-    public void Run(string name) => store.Items.Add(name);
-}
-
-class CountCargo(Store store)
-{
-    public int Run() => store.Items.Count;
+    private int unread = 3;
+    public int GetUnread()
+    {
+        int result = unread;
+        unread = 0;
+        return result;
+    }
 }
 ```
 
 ```text output
-2
-2
+новых: 3
+новых: 0
 ```
 
-Повторный запрос даёт тот же ответ.
+Два одинаковых вопроса — разные ответы. Принцип CQS (command-query separation) говорит: метод либо меняет состояние (команда), либо отвечает на вопрос (запрос), но не то и другое сразу. Запрос можно повторить сколько угодно раз.
 
-```quiz dp-q-361
-Что должен делать запрос?
-- [x] Читать, не меняя состояние
-- [ ] Менять и сразу возвращать
-- [ ] Только удалять
-> Тогда его безопасно повторять.
+```pairs
+Команда или запрос? Соедини метод и его роль.
+CancelOrder(id) = команда: меняет состояние заказа
+FindOrder(id) = запрос: только читает
+Stack.Pop() = исключение из правила: и меняет, и возвращает
+> `Pop` нарушает принцип осознанно: разделить «взять» и «удалить» без гонки между потоками нельзя.
 ```
 
-## Отдельная модель чтения
+## Две модели
 
-Для экрана удобна своя модель: уже посчитанные итоги.
+CQRS идёт дальше: для записи и чтения делают разные модели. Записи нужны правила и целостность, чтению — готовые строки для экрана.
 
 ```csharp run
 using System.Collections.Generic;
+using System.Linq;
 
-var view = new Summary();
-view.OnAdded("топливо");
-view.OnAdded("топливо");
-view.OnAdded("вода");
-foreach (var (name, count) in view.Totals)
-    Console.WriteLine($"{name}: {count}");
+var shop = new Shop();
+shop.Handle(new PlaceOrder(1, "Ори", 300));
+shop.Handle(new PlaceOrder(2, "Ори", 200));
+shop.Handle(new CancelOrder(1));
+Console.WriteLine(string.Join("; ", shop.CustomerTotals()));
 
-class Summary
+record PlaceOrder(int Id, string Customer, int Sum);
+record CancelOrder(int Id);
+record Order(int Id, string Customer, int Sum) { public bool Cancelled { get; set; } }
+
+class Shop
 {
-    public SortedDictionary<string, int> Totals { get; } = new(StringComparer.Ordinal);
+    private readonly Dictionary<int, Order> orders = new();
 
-    public void OnAdded(string name) => Totals[name] = Totals.GetValueOrDefault(name) + 1;
+    public void Handle(PlaceOrder command)
+    {
+        if (command.Sum <= 0) throw new ArgumentException("сумма должна быть больше нуля");
+        orders.Add(command.Id, new Order(command.Id, command.Customer, command.Sum));
+    }
+
+    public void Handle(CancelOrder command) => orders[command.Id].Cancelled = true;
+
+    public IEnumerable<string> CustomerTotals() =>
+        orders.Values.Where(o => !o.Cancelled)
+            .GroupBy(o => o.Customer)
+            .Select(g => $"{g.Key}: {g.Sum(o => o.Sum)}");
 }
 ```
 
 ```text output
-вода: 1
-топливо: 2
+Ори: 200
 ```
 
-## Компромисс
+```text
+PlaceOrder, CancelOrder ──► модель записи (правила) ──► данные
+экран ──► запрос ──► модель чтения (строки отчёта) ◄── данные
+```
 
-CQRS не требует двух баз и не требует Event Sourcing. Две модели надо держать согласованными. Для простой формы это лишнее.
+База при этом может быть одна. Разделяют код и модели, а не обязательно хранилища.
 
-```quiz dp-q-362
-Нужны ли для CQRS две базы данных?
-- [x] Нет
-- [ ] Да, обязательно
-- [ ] Только для тестов
-> Разделение начинается на уровне кода.
+```quiz dp-q-363
+Обязательны ли для CQRS две базы данных и очередь событий?
+- [x] Нет: это отдельные решения, их добавляют, когда чтение и запись не справляются вместе
+- [ ] Да: без второй базы запросы будут менять данные
+- [ ] Да: иначе это просто CQS
+> Вторая база принесёт задержку: сразу после записи чтение покажет старые данные. За это платят только при настоящей нагрузке.
+```
+
+## Когда это лишнее
+
+```quiz dp-q-364
+Справочник городов: добавить, изменить, показать список. Нужен ли CQRS?
+- [x] Нет: чтение и запись используют одни и те же поля
+- [ ] Да: в нём есть и чтение, и запись
+- [ ] Да: любое веб-приложение строят так
+> Две модели одинакового вида удвоят код и ничего не дадут. CQRS помогает там, где отчёты сложны, а правила записи — тоже.
 ```
 
 ## Что запомнить
 
-- Команды меняют, запросы читают.
-- Модель чтения может отличаться.
-- Не усложняй простую форму.
+- Запрос не меняет состояние, его можно повторять.
+- CQRS — две модели, а не обязательно две базы.
+- Для простых справочников хватает обычного кода.

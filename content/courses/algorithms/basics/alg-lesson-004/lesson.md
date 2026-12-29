@@ -62,6 +62,8 @@ while (left < right)
 `new` видно сразу. Рекурсия тратит память тише: у каждого незавершённого вызова в стеке лежит свой кадр — параметры, локальные переменные и адрес возврата.
 
 ```csharp run
+using System.Linq;
+
 int depth = 0, deepest = 0;
 Console.WriteLine(Sum(100));
 Console.WriteLine($"одновременно в стеке: {deepest}");

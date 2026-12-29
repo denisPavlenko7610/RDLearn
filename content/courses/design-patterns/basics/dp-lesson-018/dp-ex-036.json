@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-036",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Сбой при запуске",
-  "statement": "Фасад не должен сообщать об успехе, если диск не подключился.",
-  "starterCode": "bool broken = true;\nvar facade = new Startup(new Disk(broken));\ntry\n{\n    Console.WriteLine(facade.Start());\n}\ncatch (InvalidOperationException error)\n{\n    Console.WriteLine($\"сбой: {error.Message}\");\n}\n\nclass Disk(bool broken)\n{\n    public void Mount()\n    {\n        if (broken)\n            throw new InvalidOperationException(\"диск\");\n    }\n}\n\nclass Startup(Disk disk)\n{\n    public string Start()\n    {\n        try\n        {\n            disk.Mount();\n        }\n        catch (InvalidOperationException)\n        {\n        }\n        return \"запущено\";\n    }\n}\n",
+  "title": "Запуск с откатом",
+  "purpose": "Фасад отвечает и за успешный порядок, и за отмену при сбое.",
+  "statement": "`Start` включает части по списку. Если какая-то не включилась (`TurnOn` вернул `false`), выключи уже включённые в обратном порядке и верни `false`. Непустой отказ не должен выглядеть успехом.",
+  "starterCode": "using System.Collections.Generic;\n\nstring broken = \"связь\";\nvar names = new[] { \"питание\", \"воздух\", \"связь\" };\nvar parts = new List<Part>();\nforeach (string name in names)\n    parts.Add(new Part(name, name != broken));\nConsole.WriteLine(new StationFacade(parts).Start() ? \"станция работает\" : \"запуск отменён\");\n\nclass Part(string name, bool works)\n{\n    public bool TurnOn()\n    {\n        Console.WriteLine(works ? $\"+ {name}\" : $\"! {name}\");\n        return works;\n    }\n    public void TurnOff() => Console.WriteLine($\"- {name}\");\n}\n\nclass StationFacade(List<Part> parts)\n{\n    public bool Start()\n    {\n        foreach (var part in parts)\n            part.TurnOn();\n        return true;\n    }\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "сбой: диск\n"
+      "expectedStdout": "+ питание\n+ воздух\n! связь\n- воздух\n- питание\nзапуск отменён\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "bool broken = true;",
-          "to": "bool broken = false;"
+          "from": "broken = \"связь\"",
+          "to": "broken = \"нет\""
         }
       ],
-      "expectedStdout": "запущено\n"
+      "expectedStdout": "+ питание\n+ воздух\n+ связь\nстанция работает\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "broken = \"связь\"",
+          "to": "broken = \"питание\""
+        }
+      ],
+      "expectedStdout": "! питание\nзапуск отменён\n"
     }
   ],
   "hints": [
-    "Что делать с исключением внутри фасада?",
-    "Не ловить его там.",
-    "Убери try/catch, оставь вызов Mount."
+    "Какие части нужно выключить, если сломалась третья?",
+    "Складывай включённые в `Stack<Part>`; при отказе доставай их через `Pop`.",
+    "if (!part.TurnOn()) { while (started.Count > 0) started.Pop().TurnOff(); return false; }"
   ],
-  "solution": "bool broken = true;\nvar facade = new Startup(new Disk(broken));\ntry\n{\n    Console.WriteLine(facade.Start());\n}\ncatch (InvalidOperationException error)\n{\n    Console.WriteLine($\"сбой: {error.Message}\");\n}\n\nclass Disk(bool broken)\n{\n    public void Mount()\n    {\n        if (broken)\n            throw new InvalidOperationException(\"диск\");\n    }\n}\n\nclass Startup(Disk disk)\n{\n    public string Start()\n    {\n        disk.Mount();\n        return \"запущено\";\n    }\n}\n",
-  "explanation": "Клиент видит настоящий результат.",
-  "difficulty": "medium",
-  "purpose": "Упростить запуск подсистем фасадом."
+  "solution": "using System.Collections.Generic;\n\nstring broken = \"связь\";\nvar names = new[] { \"питание\", \"воздух\", \"связь\" };\nvar parts = new List<Part>();\nforeach (string name in names)\n    parts.Add(new Part(name, name != broken));\nConsole.WriteLine(new StationFacade(parts).Start() ? \"станция работает\" : \"запуск отменён\");\n\nclass Part(string name, bool works)\n{\n    public bool TurnOn()\n    {\n        Console.WriteLine(works ? $\"+ {name}\" : $\"! {name}\");\n        return works;\n    }\n    public void TurnOff() => Console.WriteLine($\"- {name}\");\n}\n\nclass StationFacade(List<Part> parts)\n{\n    public bool Start()\n    {\n        var started = new Stack<Part>();\n        foreach (var part in parts)\n        {\n            if (!part.TurnOn())\n            {\n                while (started.Count > 0)\n                    started.Pop().TurnOff();\n                return false;\n            }\n            started.Push(part);\n        }\n        return true;\n    }\n}\n",
+  "explanation": "Обратный порядок важен: связь зависит от питания, поэтому питание выключают последним.",
+  "difficulty": "hard"
 }

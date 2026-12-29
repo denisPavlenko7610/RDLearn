@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-071",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Команда и запрос",
-  "statement": "Запрос не должен менять список.",
-  "starterCode": "using System.Collections.Generic;\n\nint reads = 2;\nvar items = new List<string> { \"a\", \"b\" };\nfor (int i = 0; i < reads; i++)\n    Console.WriteLine(Count(items));\n\nstatic int Count(List<string> list)\n{\n    int size = list.Count;\n    if (size > 0)\n        list.RemoveAt(0);\n    return size;\n}\n",
+  "title": "Читать и не портить",
+  "purpose": "Разделение команды и запроса делает чтение безопасным.",
+  "statement": "`ReadAll` возвращает сообщения и сразу помечает их прочитанными. Раздели его: запрос `Unread` только читает, команда `MarkRead` меняет состояние для первых `count` сообщений.",
+  "starterCode": "using System.Collections.Generic;\nusing System.Linq;\n\nvar inbox = new Inbox(new List<string> { \"дым\", \"дождь\", \"груз\" });\nConsole.WriteLine(string.Join(\",\", inbox.Unread()));\nConsole.WriteLine(string.Join(\",\", inbox.Unread()));\ninbox.MarkRead(1);\nConsole.WriteLine($\"осталось: {string.Join(\",\", inbox.Unread())}\");\n\nclass Inbox(List<string> messages)\n{\n    private int read;\n    public List<string> Unread()\n    {\n        var result = messages.Skip(read).ToList();\n        read = messages.Count;\n        return result;\n    }\n    public void MarkRead(int count) { }\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "2\n2\n"
+      "expectedStdout": "дым,дождь,груз\nдым,дождь,груз\nосталось: дождь,груз\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "int reads = 2;",
-          "to": "int reads = 4;"
+          "from": "inbox.MarkRead(1);",
+          "to": "inbox.MarkRead(99);"
         }
       ],
-      "expectedStdout": "2\n2\n2\n2\n"
+      "expectedStdout": "дым,дождь,груз\nдым,дождь,груз\nосталось: \n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ \"дым\", \"дождь\", \"груз\" }",
+          "to": "{ \"дым\" }"
+        }
+      ],
+      "expectedStdout": "дым\nдым\nосталось: \n"
     }
   ],
   "hints": [
-    "Что делает запрос?",
-    "Только читает.",
-    "return list.Count, без удаления."
+    "Что должно случиться, если вопрос задать дважды?",
+    "`Unread` возвращает список без изменений, `MarkRead(count)` двигает счётчик.",
+    "public void MarkRead(int count) => read = Math.Min(read + count, messages.Count);"
   ],
-  "solution": "using System.Collections.Generic;\n\nint reads = 2;\nvar items = new List<string> { \"a\", \"b\" };\nfor (int i = 0; i < reads; i++)\n    Console.WriteLine(Count(items));\n\nstatic int Count(List<string> list) => list.Count;\n",
-  "explanation": "Ответ не зависит от числа вызовов.",
-  "difficulty": "medium",
-  "purpose": "Разделить команды и запросы."
+  "solution": "using System.Collections.Generic;\nusing System.Linq;\n\nvar inbox = new Inbox(new List<string> { \"дым\", \"дождь\", \"груз\" });\nConsole.WriteLine(string.Join(\",\", inbox.Unread()));\nConsole.WriteLine(string.Join(\",\", inbox.Unread()));\ninbox.MarkRead(1);\nConsole.WriteLine($\"осталось: {string.Join(\",\", inbox.Unread())}\");\n\nclass Inbox(List<string> messages)\n{\n    private int read;\n    public List<string> Unread() => messages.Skip(read).ToList();\n    public void MarkRead(int count) => read = Math.Min(read + count, messages.Count);\n}\n",
+  "explanation": "Экран может обновляться сколько угодно раз. Прочитанными сообщения становятся только по явной команде.",
+  "difficulty": "medium"
 }

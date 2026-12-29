@@ -1,65 +1,129 @@
 # Проект: система уведомлений
 
-Ты соберёшь каналы доставки и правила из нескольких паттернов и проверишь их без настоящей отправки.
+Соберём из знакомых частей систему, которая сообщает о тревоге. И ни разу не отправим ничего настоящего.
 
 ## Архив Горизонта
 
-Станция должна сообщать о тревогах разными каналами, и ни одна проверка не должна ничего отправлять по-настоящему.
+Спутник не ответил, и рассылка остановилась на нём. Радио, стоявшее в списке следующим, о пожаре не узнало.
 
-## Части
+## Требования
 
-- `IChannel` — канал доставки.
-- Правило выбирает каналы по важности.
-- Сбой одного канала не должен останавливать остальные.
+- срочное сообщение идёт во все каналы, обычное — только на панель;
+- сбой одного канала не мешает остальным;
+- спутник часто отвечает со второй попытки, поэтому ему нужны повторы;
+- в проверках ничего не отправляется.
+
+```pairs
+Соедини требование и решение.
+новый канал без правки рассылки = общий интерфейс IChannel
+повтор только для спутника = декоратор поверх канала
+кому отправлять = правило-функция, переданная снаружи
+проверка без отправки = канал в памяти
+> Паттерны выбраны по требованиям. Посредник, фабрика и команды здесь не понадобились.
+```
+
+## Каналы и повторы
+
+```csharp run
+var satellite = new FlakyChannel(failures: 1);
+IChannel reliable = new Retry(satellite, attempts: 3);
+reliable.Send("дым");
+Console.WriteLine($"попыток: {satellite.Attempts}");
+
+interface IChannel
+{
+    void Send(string text);
+}
+
+class FlakyChannel(int failures) : IChannel
+{
+    public int Attempts { get; private set; }
+    public void Send(string text)
+    {
+        if (++Attempts <= failures)
+            throw new InvalidOperationException("нет связи");
+        Console.WriteLine($"спутник: {text}");
+    }
+}
+
+class Retry(IChannel inner, int attempts) : IChannel
+{
+    public void Send(string text)
+    {
+        for (int attempt = 1; ; attempt++)
+        {
+            try
+            {
+                inner.Send(text);
+                return;
+            }
+            catch (InvalidOperationException) when (attempt < attempts)
+            {
+            }
+        }
+    }
+}
+```
+
+```text output
+спутник: дым
+попыток: 2
+```
+
+`catch … when` ловит ошибку, только если условие верно. На последней попытке условие ложно, и исключение уходит наружу: повтор не скрывает окончательный отказ. Настоящий повтор ещё и ждёт между попытками.
+
+```quiz dp-q-443
+Почему `Retry` — отдельный класс, а не цикл внутри рассылки?
+- [x] Повторы нужны одному каналу, и рассылка не должна об этом знать
+- [ ] Цикл внутри рассылки не скомпилируется
+- [ ] Декоратор отправляет быстрее
+> Завтра повторы понадобятся почте: хватит обернуть и её.
+```
+
+## Рассылка
 
 ```csharp run
 using System.Collections.Generic;
 
-var panel = new MemoryChannel("панель");
-var broken = new BrokenChannel();
-var radio = new MemoryChannel("радио");
-var notifier = new Notifier(new IChannel[] { panel, broken, radio });
-
-foreach (var line in notifier.Send("давление падает", urgent: true))
+var panel = new MemoryChannel();
+var radio = new MemoryChannel();
+var notifier = new Notifier(new (string, IChannel)[]
+{
+    ("панель", panel), ("спутник", new BrokenChannel()), ("радио", radio)
+});
+foreach (string line in notifier.Send("дым в отсеке 3", (name, urgent) => urgent || name == "панель", urgent: true))
     Console.WriteLine(line);
-Console.WriteLine(panel.Sent.Count);
+Console.WriteLine($"радио получило: {radio.Sent.Count}");
 
-interface IChannel
-{
-    string Name { get; }
-    void Send(string text);
-}
+interface IChannel { void Send(string text); }
 
-class MemoryChannel(string name) : IChannel
+class MemoryChannel : IChannel
 {
-    public string Name => name;
     public List<string> Sent { get; } = new();
     public void Send(string text) => Sent.Add(text);
 }
 
 class BrokenChannel : IChannel
 {
-    public string Name => "спутник";
     public void Send(string text) => throw new InvalidOperationException("нет связи");
 }
 
-class Notifier(IChannel[] channels)
+class Notifier((string Name, IChannel Channel)[] channels)
 {
-    public List<string> Send(string text, bool urgent)
+    public List<string> Send(string text, Func<string, bool, bool> rule, bool urgent)
     {
         var log = new List<string>();
-        foreach (var channel in channels)
+        foreach (var (name, channel) in channels)
         {
-            if (!urgent && channel.Name != "панель")
-                continue;
+            if (!rule(name, urgent)) continue;
             try
             {
                 channel.Send(text);
-                log.Add($"{channel.Name}: отправлено");
+                log.Add($"{name}: отправлено");
             }
             catch (InvalidOperationException error)
             {
-                log.Add($"{channel.Name}: {error.Message}");
+                log.Add($"{name}: {error.Message}");
             }
         }
         return log;
@@ -71,37 +135,24 @@ class Notifier(IChannel[] channels)
 панель: отправлено
 спутник: нет связи
 радио: отправлено
-1
-```
-
-Сбойный канал записан в журнал, а остальные получили сообщение.
-
-```quiz dp-q-441
-Что должно произойти при сбое одного канала?
-- [x] Остальные получают сообщение, сбой записывается
-- [ ] Всё отменяется молча
-- [ ] Программа завершается
-> Одна поломка не должна лишать всех.
-```
-
-## Проверка без отправки
-
-Тестовый канал просто запоминает сообщения. Настоящая сеть в проверках не нужна и мешает.
-
-```quiz dp-q-442
-Зачем тестовый канал в памяти?
-- [x] Проверять правила без реальной отправки
-- [ ] Ускорить настоящую сеть
-- [ ] Заменить все каналы навсегда
-> Он фиксирует, что было бы отправлено.
+радио получило: 1
 ```
 
 ```text
-Notifier → IChannel ← Memory, Broken, …
+Notifier ──► IChannel ◄── MemoryChannel (проверки)
+                      ◄── Retry ──► IChannel (спутник)
+```
+
+```quiz dp-q-444
+Все каналы отказали. Что должна сделать рассылка?
+- [x] Сообщить об этом вызывающему: журнал покажет, что не дошло никуда
+- [ ] Ничего: каждая ошибка уже обработана
+- [ ] Повторять, пока один не ответит
+> Сбой одного канала — ожидаемое событие, а отказ всех — авария. Для тревоги такой случай обрабатывают отдельно.
 ```
 
 ## Что запомнить
 
-- Каналы — за одним интерфейсом.
-- Сбой не распространяется.
-- Проверки без внешнего мира.
+- Каждое решение отвечает на одно требование.
+- Сбой канала записывают и идут дальше.
+- Канал в памяти показывает, что было бы отправлено.

@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-061",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Обход выражения",
-  "statement": "Реализуй умножение в посетителе, считающем значение.",
-  "starterCode": "int factor = 3;\nINode tree = new Times(new Number(4), new Number(factor));\nConsole.WriteLine(tree.Accept(new Evaluate()));\n\ninterface IVisitor\n{\n    int Number(Number node);\n    int Times(Times node);\n}\n\ninterface INode\n{\n    int Accept(IVisitor visitor);\n}\n\nrecord Number(int Value) : INode\n{\n    public int Accept(IVisitor visitor) => visitor.Number(this);\n}\n\nrecord Times(INode Left, INode Right) : INode\n{\n    public int Accept(IVisitor visitor) => visitor.Times(this);\n}\n\nclass Evaluate : IVisitor\n{\n    public int Number(Number node) => node.Value;\n    public int Times(Times node) => 0;\n}\n",
+  "title": "Посетитель-счётчик",
+  "purpose": "Новая операция — новый класс, а узлы остаются прежними.",
+  "statement": "Напиши `StatsVisitor`: он считает общую длину труб и число клапанов. Для папки-участка `Section` он обходит вложенные узлы. Узлы не меняй.",
+  "starterCode": "INode plan = new Section(\n    new Pipe(12),\n    new Section(new Pipe(8), new Valve()));\nvar stats = new StatsVisitor();\nplan.Accept(stats);\nConsole.WriteLine($\"труб {stats.Length} м, клапанов {stats.Valves}\");\n\ninterface INode { void Accept(IVisitor visitor); }\n\ninterface IVisitor\n{\n    void Visit(Pipe pipe);\n    void Visit(Valve valve);\n    void Visit(Section section);\n}\n\nclass Pipe(int length) : INode\n{\n    public int Length => length;\n    public void Accept(IVisitor visitor) => visitor.Visit(this);\n}\n\nclass Valve : INode\n{\n    public void Accept(IVisitor visitor) => visitor.Visit(this);\n}\n\nclass Section(params INode[] nodes) : INode\n{\n    public INode[] Nodes => nodes;\n    public void Accept(IVisitor visitor) => visitor.Visit(this);\n}\n\nclass StatsVisitor : IVisitor\n{\n    public int Length { get; private set; }\n    public int Valves { get; private set; }\n    public void Visit(Pipe pipe) => Length++;\n    public void Visit(Valve valve) { }\n    public void Visit(Section section) { }\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "12\n"
+      "expectedStdout": "труб 20 м, клапанов 1\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "int factor = 3;",
-          "to": "int factor = 8;"
+          "from": "new Pipe(8)",
+          "to": "new Pipe(100)"
         }
       ],
-      "expectedStdout": "32\n"
+      "expectedStdout": "труб 112 м, клапанов 1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "new Valve()",
+          "to": "new Section()"
+        }
+      ],
+      "expectedStdout": "труб 20 м, клапанов 0\n"
     }
   ],
   "hints": [
-    "Что считает Times?",
-    "Произведение поддеревьев.",
-    "node.Left.Accept(this) * node.Right.Accept(this)"
+    "Что посетитель делает с участком, у которого своей длины нет?",
+    "В `Visit(Section section)` вызови `Accept(this)` у каждого вложенного узла.",
+    "foreach (var node in section.Nodes) node.Accept(this);"
   ],
-  "solution": "int factor = 3;\nINode tree = new Times(new Number(4), new Number(factor));\nConsole.WriteLine(tree.Accept(new Evaluate()));\n\ninterface IVisitor\n{\n    int Number(Number node);\n    int Times(Times node);\n}\n\ninterface INode\n{\n    int Accept(IVisitor visitor);\n}\n\nrecord Number(int Value) : INode\n{\n    public int Accept(IVisitor visitor) => visitor.Number(this);\n}\n\nrecord Times(INode Left, INode Right) : INode\n{\n    public int Accept(IVisitor visitor) => visitor.Times(this);\n}\n\nclass Evaluate : IVisitor\n{\n    public int Number(Number node) => node.Value;\n    public int Times(Times node) => node.Left.Accept(this) * node.Right.Accept(this);\n}\n",
-  "explanation": "Посетитель сам обходит дерево.",
-  "difficulty": "medium",
-  "purpose": "Добавить операцию над деревом посетителем."
+  "solution": "INode plan = new Section(\n    new Pipe(12),\n    new Section(new Pipe(8), new Valve()));\nvar stats = new StatsVisitor();\nplan.Accept(stats);\nConsole.WriteLine($\"труб {stats.Length} м, клапанов {stats.Valves}\");\n\ninterface INode { void Accept(IVisitor visitor); }\n\ninterface IVisitor\n{\n    void Visit(Pipe pipe);\n    void Visit(Valve valve);\n    void Visit(Section section);\n}\n\nclass Pipe(int length) : INode\n{\n    public int Length => length;\n    public void Accept(IVisitor visitor) => visitor.Visit(this);\n}\n\nclass Valve : INode\n{\n    public void Accept(IVisitor visitor) => visitor.Visit(this);\n}\n\nclass Section(params INode[] nodes) : INode\n{\n    public INode[] Nodes => nodes;\n    public void Accept(IVisitor visitor) => visitor.Visit(this);\n}\n\nclass StatsVisitor : IVisitor\n{\n    public int Length { get; private set; }\n    public int Valves { get; private set; }\n    public void Visit(Pipe pipe) => Length += pipe.Length;\n    public void Visit(Valve valve) => Valves++;\n    public void Visit(Section section)\n    {\n        foreach (var node in section.Nodes)\n            node.Accept(this);\n    }\n}\n",
+  "explanation": "Посетитель копит результат в полях, поэтому обход вложенных участков складывается сам.",
+  "difficulty": "medium"
 }

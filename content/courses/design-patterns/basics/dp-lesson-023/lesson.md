@@ -1,91 +1,124 @@
-# Interpreter
+# Interpreter: маленький язык внутри программы
 
-Ты научишься описывать маленький язык как дерево объектов.
+Дизайнер хочет писать формулы урона сам, без программиста. Дадим ему крошечный язык и не дадим сломать программу.
 
 ## Архив Горизонта
 
-Правила сигнализации писали кодом, и каждое новое требовало пересборки.
+Формулу мощности меняли в коде и пересобирали станцию. Потом позволили вводить её текстом, и кто-то ввёл «100 +».
 
-## Грамматика из узлов
+## Выражение как дерево
 
-Выражение `2 + 3 - 1` — это дерево: числа в листьях, операции в узлах.
+`2 + 3 * 4` — это сумма, у которой справа произведение. Каждый узел дерева умеет вычислить себя:
 
 ```csharp run
-var expression = new Minus(new Plus(new Number(2), new Number(3)), new Number(1));
-Console.WriteLine(expression.Value());
+IExpression formula = new Add(new Number(2), new Multiply(new Number(3), new Number(4)));
+Console.WriteLine($"{formula} = {formula.Evaluate()}");
 
 interface IExpression
 {
-    int Value();
+    int Evaluate();
 }
 
-record Number(int Amount) : IExpression
+record Number(int Value) : IExpression
 {
-    public int Value() => Amount;
+    public int Evaluate() => Value;
+    public override string ToString() => Value.ToString();
 }
 
-record Plus(IExpression Left, IExpression Right) : IExpression
+record Add(IExpression Left, IExpression Right) : IExpression
 {
-    public int Value() => Left.Value() + Right.Value();
+    public int Evaluate() => Left.Evaluate() + Right.Evaluate();
+    public override string ToString() => $"({Left} + {Right})";
 }
 
-record Minus(IExpression Left, IExpression Right) : IExpression
+record Multiply(IExpression Left, IExpression Right) : IExpression
 {
-    public int Value() => Left.Value() - Right.Value();
+    public int Evaluate() => Left.Evaluate() * Right.Evaluate();
+    public override string ToString() => $"({Left} * {Right})";
 }
 ```
 
 ```text output
-4
-```
-
-## Разбор строки
-
-Простые выражения без приоритетов читаются по порядку.
-
-```csharp run
-var parts = "2 + 3 - 1".Split(' ');
-int result = int.Parse(parts[0]);
-for (int i = 1; i < parts.Length; i += 2)
-{
-    int next = int.Parse(parts[i + 1]);
-    result = parts[i] == "+" ? result + next : result - next;
-}
-Console.WriteLine(result);
-```
-
-```text output
-4
-```
-
-Если язык растёт, появляются приоритеты и скобки, и самодельный разбор становится хрупким. Тогда берут библиотеку разбора.
-
-```quiz dp-q-231
-Что в дереве выражения является листом?
-- [x] Число
-- [ ] Операция сложения
-- [ ] Скобка
-> Узел-операция состоит из других выражений.
+(2 + (3 * 4)) = 14
 ```
 
 ```text
-Minus(Plus(Number 2, Number 3), Number 1)
+        Add
+       /   \
+      2   Multiply
+            /  \
+           3    4
 ```
 
-## Компромисс
+Interpreter: у каждого правила языка свой класс узла, а вычисление — рекурсивный обход. Дерево узнаётся: это тот же Composite.
 
-Паттерн хорош для крошечной грамматики. Не выполняй пользовательский ввод как код: это дыра в безопасности.
+## От текста к дереву
 
-```quiz dp-q-232
-Когда Interpreter не подходит?
-- [x] Когда язык большой и быстро растёт
-- [ ] Когда правил три
-- [ ] Когда выражения — дерево
-> Классов и разбора становится слишком много.
+Разбор текста в каталог паттерна не входит, но без него узлы пришлось бы создавать руками. Для выражений вида `5 + 7 - 2`, где всё считается слева направо, хватает цикла:
+
+```csharp run
+Console.WriteLine(Evaluate("5 + 7 - 2"));
+
+static int Evaluate(string text)
+{
+    string[] parts = text.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+    int result = int.Parse(parts[0]);
+    for (int i = 1; i < parts.Length; i += 2)
+    {
+        int right = int.Parse(parts[i + 1]);
+        result = parts[i] switch
+        {
+            "+" => result + right,
+            "-" => result - right,
+            _ => throw new FormatException($"неизвестный знак {parts[i]}")
+        };
+    }
+    return result;
+}
+```
+
+```text output
+10
+```
+
+```predict dp-q-233
+Этот цикл встретил умножение, и знак `*` добавили в `switch`. Что напечатает программа?
+---
+int result = 2;
+foreach (var (sign, value) in new[] { ('+', 3), ('*', 4) })
+    result = sign == '+' ? result + value : result * value;
+Console.WriteLine(result);
+= 20
+> Вышло `(2 + 3) * 4`. Чтобы умножение выполнялось раньше, разбор делят на уровни: сумма состоит из произведений, а произведения — из чисел.
+```
+
+## Ввод может быть любым
+
+```csharp run crash
+string[] parts = "100 +".Split(' ');
+int right = int.Parse(parts[2]);
+```
+
+Пользователь ошибётся, это нормально. Программа должна ответить понятным сообщением: что не так и где. И важно, чего она не делает: текст не превращается в код C#, а складывается из заранее известных узлов. Удалить файл такой формулой нельзя.
+
+```quiz dp-q-234
+Почему опасно передать формулу пользователя компилятору C# или `eval` другого языка?
+- [x] Вместо формулы можно прислать любой код, и он выполнится
+- [ ] Компилятор не понимает арифметику
+- [ ] Формулы станут считаться слишком быстро
+> В своём языке можно ровно то, для чего есть узлы. Это и есть граница безопасности.
+```
+
+```pairs
+Соедини задачу и решение.
+5 постоянных правил скидок = обычный код
+простые формулы от пользователя = Interpreter
+полноценный язык с функциями = готовая библиотека или встроенный Lua
+> Паттерн хорош для маленьких грамматик. С ростом языка классов становится слишком много.
 ```
 
 ## Что запомнить
 
-- Выражение — дерево объектов.
-- Значение считается рекурсивно.
-- Большой язык требует настоящего парсера.
+- Узел дерева соответствует правилу языка и умеет вычислить себя.
+- Неверный ввод получает понятный отказ, а не падение.
+- Для большого языка берут готовый инструмент.

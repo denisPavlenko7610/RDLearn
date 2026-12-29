@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-058",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Самовывоз",
-  "statement": "Добавь стратегию `Pickup` с нулевой ценой и выбери её по имени.",
-  "starterCode": "string kind = \"pickup\";\nIDelivery delivery = new Shuttle();\nConsole.WriteLine(delivery.Cost(5));\n\ninterface IDelivery\n{\n    int Cost(int weight);\n}\n\nclass Shuttle : IDelivery\n{\n    public int Cost(int weight) => 100 + weight * 10;\n}\n",
+  "title": "Самый дешёвый способ",
+  "purpose": "Набор функций позволяет сравнить алгоритмы, не меняя код сравнения.",
+  "statement": "Добавь в словарь `самовывоз` с ценой 0, доступный только до 3 кг: для остальных он возвращает `null`. Затем выбери самый дешёвый из доступных способов.",
+  "starterCode": "using System.Collections.Generic;\n\nvar prices = new Dictionary<string, Func<int, int?>>\n{\n    [\"курьер\"] = weight => 100 + weight * 20,\n    [\"грузовик\"] = _ => 260,\n};\n\nforeach (int weight in new[] { 2, 10 })\n{\n    int best = int.MaxValue;\n    string name = \"нет\";\n    foreach (var (kind, price) in prices)\n    {\n        best = price(weight) ?? 0;\n        name = kind;\n    }\n    Console.WriteLine($\"{weight} кг: {name} за {best}\");\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "0\n"
+      "expectedStdout": "2 кг: самовывоз за 0\n10 кг: грузовик за 260\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "string kind = \"pickup\";",
-          "to": "string kind = \"shuttle\";"
+          "from": "{ 2, 10 }",
+          "to": "{ 3, 4 }"
         }
       ],
-      "expectedStdout": "150\n"
+      "expectedStdout": "3 кг: самовывоз за 0\n4 кг: курьер за 180\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ 2, 10 }",
+          "to": "{ 30 }"
+        }
+      ],
+      "expectedStdout": "30 кг: грузовик за 260\n"
     }
   ],
   "hints": [
-    "Что возвращает самовывоз?",
-    "Ноль.",
-    "class Pickup : IDelivery { public int Cost(int weight) => 0; }"
+    "Как стратегии сказать «я не подхожу», не бросая исключение?",
+    "Тип `Func<int, int?>` допускает `null`; отбрось такие способы до поиска минимума.",
+    "if (price is int value && value < best) { best = value; name = kind; }"
   ],
-  "solution": "string kind = \"pickup\";\nIDelivery delivery = kind == \"pickup\" ? new Pickup() : new Shuttle();\nConsole.WriteLine(delivery.Cost(5));\n\ninterface IDelivery\n{\n    int Cost(int weight);\n}\n\nclass Shuttle : IDelivery\n{\n    public int Cost(int weight) => 100 + weight * 10;\n}\n\nclass Pickup : IDelivery\n{\n    public int Cost(int weight) => 0;\n}\n",
-  "explanation": "Новый способ добавлен классом.",
-  "difficulty": "medium",
-  "purpose": "Переключить алгоритм расчёта стратегией."
+  "solution": "using System.Collections.Generic;\n\nvar prices = new Dictionary<string, Func<int, int?>>\n{\n    [\"курьер\"] = weight => 100 + weight * 20,\n    [\"грузовик\"] = _ => 260,\n    [\"самовывоз\"] = weight => weight <= 3 ? 0 : null,\n};\n\nforeach (int weight in new[] { 2, 10 })\n{\n    int best = int.MaxValue;\n    string name = \"нет\";\n    foreach (var (kind, price) in prices)\n    {\n        if (price(weight) is int value && value < best)\n        {\n            best = value;\n            name = kind;\n        }\n    }\n    Console.WriteLine($\"{weight} кг: {name} за {best}\");\n}\n",
+  "explanation": "Недоступность здесь ожидаема, поэтому это `null`, а не исключение. Новый способ — ещё одна строка словаря.",
+  "difficulty": "medium"
 }

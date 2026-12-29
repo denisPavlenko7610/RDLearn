@@ -1,103 +1,155 @@
-# Iterator
+# Iterator: обход без раскрытия структуры
 
-Ты научишься обходить коллекцию, не раскрывая, как она устроена.
+Вызывающему нужны элементы, а не то, как они хранятся. Дадим ему `foreach` и оставим внутренности закрытыми.
 
 ## Архив Горизонта
 
-Журнал переписали со списка на кольцевой буфер, и сломались все циклы, читавшие индексы.
+Журнал отдал наружу свой список, «только посмотреть». К утру кто-то вызвал у него `Clear`.
 
-## Доступ к внутренностям
-
-```csharp
-for (int i = 0; i < log.Items.Count; i++) { /* знает, что это список */ }
-```
-
-## Свой порядок обхода
-
-`yield return` превращает метод в итератор.
+## Отдать элементы, а не список
 
 ```csharp run
 using System.Collections.Generic;
 
-var shelf = new Shelf();
-foreach (var item in shelf.InReverse())
-    Console.WriteLine(item);
+var journal = new Journal();
+journal.Add("обход");
+journal.Add("связь");
+foreach (string line in journal)
+    Console.WriteLine(line);
 
-class Shelf
+class Journal : IEnumerable<string>
 {
-    private readonly string[] items = { "воздух", "вода", "топливо" };
+    private readonly List<string> lines = new();
+    public void Add(string line) => lines.Add(line);
 
-    public IEnumerable<string> InReverse()
+    public IEnumerator<string> GetEnumerator()
     {
-        for (int i = items.Length - 1; i >= 0; i--)
-            yield return items[i];
+        foreach (string line in lines)
+            yield return line;
     }
+
+    System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
 }
 ```
 
 ```text output
-топливо
-вода
-воздух
+обход
+связь
 ```
 
-Вызывающий видит последовательность, а массив остаётся внутри.
+Iterator отделяет обход от хранения. В C# паттерн встроен в язык: `IEnumerable<T>` говорит «меня можно обойти», `IEnumerator<T>` помнит место. Слово `yield return` просит компилятор написать `IEnumerator` за тебя. Вторая строка с `GetEnumerator` — старый интерфейс без типа, его требует `IEnumerable<T>`.
 
-```csharp run
+```text
+foreach ──► IEnumerable<string> ──► IEnumerator<string> (своё место у каждого обхода)
+```
+
+## Обход выполняется по шагам
+
+```predict dp-q-243
+В каком порядке появятся строки?
+---
 using System.Collections.Generic;
 
-foreach (var value in Numbers())
+foreach (int n in Numbers())
 {
-    Console.WriteLine($"получили {value}");
-    if (value == 2)
-        break;
+    Console.WriteLine($"взял {n}");
+    if (n == 2) break;
 }
 
 static IEnumerable<int> Numbers()
 {
-    for (int i = 1; i <= 1000; i++)
+    for (int i = 1; i <= 100; i++)
     {
-        Console.WriteLine($"создаём {i}");
+        Console.WriteLine($"готовлю {i}");
         yield return i;
+    }
+}
+= готовлю 1
+= взял 1
+= готовлю 2
+= взял 2
+> Метод останавливается на каждом `yield return` и продолжает, когда попросят следующий элемент. До 100 дело не дошло: чисел взяли два.
+```
+
+Это отложенное выполнение. Оно экономит работу, но у него есть обратная сторона.
+
+```csharp run
+using System.Collections.Generic;
+using System.Linq;
+
+int calls = 0;
+IEnumerable<int> query = Load();
+Console.WriteLine($"после создания: {calls}");
+Console.WriteLine(query.Sum());
+Console.WriteLine(query.Max());
+Console.WriteLine($"загрузок: {calls}");
+
+IEnumerable<int> Load()
+{
+    calls++;
+    yield return 3;
+    yield return 8;
+}
+```
+
+```text output
+после создания: 0
+11
+8
+загрузок: 2
+```
+
+Создание последовательности ничего не выполнило, а каждый обход начал всё заново. Если загрузка дорогая, результат сохраняют: `var data = Load().ToList();`.
+
+```quiz dp-q-244
+Метод с `yield return` проверяет аргумент и бросает исключение в первой строке. Когда вызывающий его увидит?
+- [x] При первом шаге обхода, а не при вызове метода
+- [ ] Сразу при вызове метода
+- [ ] Никогда: `yield` поглощает исключения
+> Тело не начинает работать, пока не попросят первый элемент. Поэтому проверку выносят в обычный метод, а он возвращает результат второго, с `yield`.
+```
+
+## Дерево в одну строку
+
+Рекурсивный обход тоже умещается в итератор:
+
+```csharp run
+using System.Collections.Generic;
+
+var root = new Node("док", new Node("шлюз"), new Node("склад", new Node("ящик")));
+Console.WriteLine(string.Join(" ", root.All()));
+
+class Node(string name, params Node[] children)
+{
+    public IEnumerable<string> All()
+    {
+        yield return name;
+        foreach (var child in children)
+            foreach (string inner in child.All())
+                yield return inner;
     }
 }
 ```
 
 ```text output
-создаём 1
-получили 1
-создаём 2
-получили 2
+док шлюз склад ящик
 ```
 
-Элементы появляются по требованию: до третьего дело не дошло.
+Клиент не знает, что внутри дерево. Для глубоких деревьев выгоднее обход со стеком: здесь каждый элемент проходит через все уровни вложенных итераторов.
 
-```quiz dp-q-241
-Когда выполняется тело метода с yield?
-- [x] По мере обхода
-- [ ] Сразу при вызове
-- [ ] После программы
-> Это отложенное выполнение.
+```csharp run crash
+using System.Collections.Generic;
+
+var tasks = new List<string> { "обход", "связь" };
+foreach (string task in tasks)
+    if (task == "обход")
+        tasks.Remove(task);
 ```
 
-```text
-foreach → MoveNext → до следующего yield return
-```
-
-## Компромисс
-
-Отложенный обход удивляет, когда источник изменили между созданием и чтением. Если нужен снимок, сделай `ToArray`.
-
-```quiz dp-q-242
-Что даёт итератор вместо открытого списка?
-- [x] Скрытое внутреннее устройство
-- [ ] Сортировку бесплатно
-- [ ] Потокобезопасность
-> Структуру можно поменять, не ломая вызывающих.
-```
+Менять список во время обхода нельзя: итератор замечает это и бросает `InvalidOperationException`. Обойди копию, `tasks.ToList()`, или вызови `RemoveAll`.
 
 ## Что запомнить
 
-- `yield return` строит итератор.
-- Обход ленивый.
-- Снимок делают явно.
+- Итератор отдаёт элементы и скрывает хранение.
+- `yield return` выполняется по шагам и заново при каждом обходе.
+- Коллекцию не меняют, пока её обходят.

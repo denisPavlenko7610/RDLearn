@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-050",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Чат экипажа",
-  "statement": "Посредник доставляет сообщение всем, кроме отправителя.",
-  "starterCode": "using System.Collections.Generic;\n\nstring sender = \"kai\";\nvar chat = new Chat(new[] { \"kai\", \"mira\", \"sam\" });\nforeach (var line in chat.Send(sender, \"на связи\"))\n    Console.WriteLine(line);\n\nclass Chat(string[] members)\n{\n    public List<string> Send(string from, string text)\n    {\n        var delivered = new List<string>();\n        foreach (var member in members)\n            delivered.Add($\"{member} ← {from}: {text}\");\n        return delivered;\n    }\n}\n",
+  "title": "Новый участник тревоги",
+  "purpose": "Новый модуль подключают в посреднике, не меняя остальные.",
+  "statement": "На сигнал `дым` теперь должна включаться и сирена, а на новый сигнал `отбой` всё возвращается: шлюз открыт, лифт едет, сирена молчит. Измени только `Station`.",
+  "starterCode": "var station = new Station();\nforeach (string signal in new[] { \"дым\", \"отбой\" })\n{\n    station.Notify(signal);\n    Console.WriteLine($\"{signal}: {station.State}\");\n}\n\nclass Device\n{\n    public bool On { get; set; }\n}\n\nclass Station\n{\n    private readonly Device gate = new() { On = true };\n    private readonly Device lift = new() { On = true };\n    private readonly Device siren = new();\n\n    public string State => $\"шлюз {gate.On}, лифт {lift.On}, сирена {siren.On}\";\n\n    public void Notify(string signal)\n    {\n        if (signal != \"дым\") return;\n        gate.On = false;\n        lift.On = false;\n    }\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "mira ← kai: на связи\nsam ← kai: на связи\n"
+      "expectedStdout": "дым: шлюз False, лифт False, сирена True\nотбой: шлюз True, лифт True, сирена False\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "string sender = \"kai\";",
-          "to": "string sender = \"mira\";"
+          "from": "{ \"дым\", \"отбой\" }",
+          "to": "{ \"дым\", \"пыль\" }"
         }
       ],
-      "expectedStdout": "kai ← mira: на связи\nsam ← mira: на связи\n"
+      "expectedStdout": "дым: шлюз False, лифт False, сирена True\nпыль: шлюз False, лифт False, сирена True\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ \"дым\", \"отбой\" }",
+          "to": "{ \"пыль\" }"
+        }
+      ],
+      "expectedStdout": "пыль: шлюз True, лифт True, сирена False\n"
     }
   ],
   "hints": [
-    "Кому не нужно получать сообщение?",
-    "Отправителю.",
-    "if (member != from) delivered.Add(...);"
+    "Чем отличаются действия для двух сигналов?",
+    "Значение «тревога или нет» одинаково для всех трёх устройств.",
+    "bool alarm = signal == \"дым\"; Lift.On = !alarm; Gate.Open = !alarm; Siren.On = alarm;"
   ],
-  "solution": "using System.Collections.Generic;\n\nstring sender = \"kai\";\nvar chat = new Chat(new[] { \"kai\", \"mira\", \"sam\" });\nforeach (var line in chat.Send(sender, \"на связи\"))\n    Console.WriteLine(line);\n\nclass Chat(string[] members)\n{\n    public List<string> Send(string from, string text)\n    {\n        var delivered = new List<string>();\n        foreach (var member in members)\n            if (member != from)\n                delivered.Add($\"{member} ← {from}: {text}\");\n        return delivered;\n    }\n}\n",
-  "explanation": "Участники не хранят ссылок друг на друга.",
-  "difficulty": "medium",
-  "purpose": "Связать модули через посредника."
+  "solution": "var station = new Station();\nforeach (string signal in new[] { \"дым\", \"отбой\" })\n{\n    station.Notify(signal);\n    Console.WriteLine($\"{signal}: {station.State}\");\n}\n\nclass Device\n{\n    public bool On { get; set; }\n}\n\nclass Station\n{\n    private readonly Device gate = new() { On = true };\n    private readonly Device lift = new() { On = true };\n    private readonly Device siren = new();\n\n    public string State => $\"шлюз {gate.On}, лифт {lift.On}, сирена {siren.On}\";\n\n    public void Notify(string signal)\n    {\n        if (signal != \"дым\" && signal != \"отбой\") return;\n        bool alarm = signal == \"дым\";\n        gate.On = !alarm;\n        lift.On = !alarm;\n        siren.On = alarm;\n    }\n}\n",
+  "explanation": "Датчик и устройства не изменились. Неизвестный сигнал игнорируется явно, а не случайно.",
+  "difficulty": "medium"
 }

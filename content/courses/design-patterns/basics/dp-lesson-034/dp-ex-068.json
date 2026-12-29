@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-068",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Сбой при сохранении",
-  "statement": "Если второй шаг невозможен, первый не должен примениться.",
-  "starterCode": "int amount = 150;\nvar from = new Account(100);\nvar to = new Account(0);\nbool done = Transfer(from, to, amount);\nConsole.WriteLine($\"{done} {from.Balance} {to.Balance}\");\n\nstatic bool Transfer(Account source, Account target, int sum)\n{\n    target.Balance += sum;\n    if (source.Balance < sum)\n        return false;\n    source.Balance -= sum;\n    return true;\n}\n\nclass Account(int start)\n{\n    public int Balance = start;\n}\n",
+  "title": "Откат при сбое записи",
+  "purpose": "Если запись сорвалась на середине, прежние значения возвращают.",
+  "statement": "Диск может отказать на любой записи (`Write` бросает `InvalidOperationException`). Допиши `Commit`: при сбое верни уже записанным ключам прежние значения и передай исключение дальше.",
+  "starterCode": "using System.Collections.Generic;\n\nint failAt = 2;\nvar disk = new Disk(failAt);\nvar changes = new Dictionary<string, int> { [\"а\"] = 10, [\"б\"] = 20, [\"в\"] = 30 };\ntry\n{\n    Commit(disk, changes);\n    Console.WriteLine(\"сохранено\");\n}\ncatch (InvalidOperationException error)\n{\n    Console.WriteLine($\"откат: {error.Message}\");\n}\nConsole.WriteLine(disk);\n\nstatic void Commit(Disk disk, Dictionary<string, int> changes)\n{\n    foreach (var (key, value) in changes)\n        disk.Write(key, value);\n}\n\nclass Disk(int failAt)\n{\n    private readonly SortedDictionary<string, int> data = new() { [\"а\"] = 1, [\"б\"] = 2, [\"в\"] = 3 };\n    private int writes;\n\n    public int Read(string key) => data[key];\n    public void Restore(string key, int value) => data[key] = value;\n    public void Write(string key, int value)\n    {\n        if (++writes == failAt) throw new InvalidOperationException($\"запись {writes}\");\n        data[key] = value;\n    }\n    public override string ToString() => string.Join(\", \", data);\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "False 100 0\n"
+      "expectedStdout": "откат: запись 2\n[а, 1], [б, 2], [в, 3]\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "int amount = 150;",
-          "to": "int amount = 40;"
+          "from": "failAt = 2",
+          "to": "failAt = 1"
         }
       ],
-      "expectedStdout": "True 60 40\n"
+      "expectedStdout": "откат: запись 1\n[а, 1], [б, 2], [в, 3]\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "failAt = 2",
+          "to": "failAt = 9"
+        }
+      ],
+      "expectedStdout": "сохранено\n[а, 10], [б, 20], [в, 30]\n"
     }
   ],
   "hints": [
-    "Что проверить раньше изменений?",
-    "Хватает ли средств.",
-    "if (source.Balance < sum) return false;"
+    "Что нужно запомнить перед каждой записью, чтобы её можно было отменить?",
+    "Сохраняй пары «ключ, старое значение» и в `catch` верни их через `Restore`.",
+    "foreach (var (key, old) in written) disk.Restore(key, old); throw;"
   ],
-  "solution": "int amount = 150;\nvar from = new Account(100);\nvar to = new Account(0);\nbool done = Transfer(from, to, amount);\nConsole.WriteLine($\"{done} {from.Balance} {to.Balance}\");\n\nstatic bool Transfer(Account source, Account target, int sum)\n{\n    if (source.Balance < sum)\n        return false;\n    source.Balance -= sum;\n    target.Balance += sum;\n    return true;\n}\n\nclass Account(int start)\n{\n    public int Balance = start;\n}\n",
-  "explanation": "Частичного перевода не бывает.",
-  "difficulty": "medium",
-  "purpose": "Применить группу изменений целиком."
+  "solution": "using System.Collections.Generic;\n\nint failAt = 2;\nvar disk = new Disk(failAt);\nvar changes = new Dictionary<string, int> { [\"а\"] = 10, [\"б\"] = 20, [\"в\"] = 30 };\ntry\n{\n    Commit(disk, changes);\n    Console.WriteLine(\"сохранено\");\n}\ncatch (InvalidOperationException error)\n{\n    Console.WriteLine($\"откат: {error.Message}\");\n}\nConsole.WriteLine(disk);\n\nstatic void Commit(Disk disk, Dictionary<string, int> changes)\n{\n    var written = new List<(string Key, int Old)>();\n    try\n    {\n        foreach (var (key, value) in changes)\n        {\n            int old = disk.Read(key);\n            disk.Write(key, value);\n            written.Add((key, old));\n        }\n    }\n    catch\n    {\n        foreach (var (key, old) in written)\n            disk.Restore(key, old);\n        throw;\n    }\n}\n\nclass Disk(int failAt)\n{\n    private readonly SortedDictionary<string, int> data = new() { [\"а\"] = 1, [\"б\"] = 2, [\"в\"] = 3 };\n    private int writes;\n\n    public int Read(string key) => data[key];\n    public void Restore(string key, int value) => data[key] = value;\n    public void Write(string key, int value)\n    {\n        if (++writes == failAt) throw new InvalidOperationException($\"запись {writes}\");\n        data[key] = value;\n    }\n    public override string ToString() => string.Join(\", \", data);\n}\n",
+  "explanation": "Так в общих чертах работает журнал отката в базах данных: сначала записать, как вернуть, потом менять.",
+  "difficulty": "hard"
 }

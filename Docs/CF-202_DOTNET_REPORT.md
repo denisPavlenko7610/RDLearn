@@ -1,6 +1,6 @@
 # CF-202 — .NET эталонные решения
 
-Проверено: 2026-12-29T15:12:11.974Z. Цель: .NET 10, отдельная консольная программа и процесс для каждого упражнения. Сравнение stdout точное, с нормализацией только CRLF/LF.
+Проверено: 2026-12-29T15:29:37.485Z. Цель: .NET 10, отдельная консольная программа и процесс для каждого упражнения. Сравнение stdout точное, с нормализацией только CRLF/LF.
 
 | ID | Результат | Ожидаемый stdout |
 |---|---|---|
@@ -487,7 +487,7 @@
 | dp-ex-020/other-data | PASS | `панель чёрная, кнопка жёлтая\n` |
 | dp-ex-020/other-data-2 | PASS | `панель белая, кнопка синяя\nпанель белая, кнопка синяя\n` |
 | dp-ex-021 | PASS | `sensor/7: таймаут 5000, повторов 3\n` |
-| dp-ex-021/other-data | PASS | `sensor/7: таймаут 1000, повторов 3\n` |
+| dp-ex-021/other-data | PASS | `sensor/7: таймаут 1000, повторов 1\n` |
 | dp-ex-021/other-data-2 | PASS | `sensor/7: таймаут 5000, повторов 9\n` |
 | dp-ex-022 | PASS | `lamp: a\nlamp: a,b\n` |
 | dp-ex-022/other-data | PASS | `повторы без таймаута\n` |
@@ -522,122 +522,180 @@
 | dp-ex-032 | PASS | `Станция\n  Обзор\n  Связь\n    Радио\n    Архив …\n  Выход\n` |
 | dp-ex-032/other-data | PASS | `Станция\n  Обзор\n  Связь\n    Радио\n    Архив\n      Старые записи\n  Выход\n` |
 | dp-ex-032/other-data-2 | PASS | `Станция\n  Обзор\n  Связь …\n  Выход\n` |
-| dp-ex-033 | PASS | `ответ на alpha\nget alpha\n` |
-| dp-ex-033/other-data | PASS | `ответ на omega\nget omega\n` |
-| dp-ex-034 | PASS | `данные dock, чтений 3, вызовов 1\n` |
-| dp-ex-034/other-data | PASS | `данные dock, чтений 4, вызовов 1\n` |
-| dp-ex-035 | PASS | `Горизонт: свет\nГоризонт: воздух\nГоризонт: связь\n` |
-| dp-ex-035/other-data | PASS | `Веста: свет\nВеста: воздух\nВеста: связь\n` |
-| dp-ex-036 | PASS | `сбой: диск\n` |
-| dp-ex-036/other-data | PASS | `запущено\n` |
-| dp-ex-037 | PASS | `6 2\n` |
-| dp-ex-037/other-data | PASS | `8 2\n` |
-| dp-ex-038 | PASS | `букв 6, объектов 3\n` |
-| dp-ex-038/other-data | PASS | `букв 5, объектов 3\n` |
-| dp-ex-039 | PASS | `загрузок до чтения 0\nчтений 2, загрузок 1\n` |
-| dp-ex-039/other-data | PASS | `загрузок до чтения 0\nчтений 3, загрузок 1\n` |
-| dp-ex-040 | PASS | `доступ запрещён\n` |
-| dp-ex-040/other-data | PASS | `секретный отчёт\n` |
-| dp-ex-041 | PASS | `инженер\n` |
-| dp-ex-041/other-data | PASS | `бригадир\n` |
-| dp-ex-042 | PASS | `принято\n` |
-| dp-ex-042/other-data | PASS | `пусто\n` |
-| dp-ex-043 | PASS | `14\n10\n` |
-| dp-ex-043/other-data | PASS | `19\n10\n` |
-| dp-ex-044 | PASS | `задача 1, задача 2, задача 3\n` |
-| dp-ex-044/other-data | PASS | `задача 1, задача 2, задача 3, задача 4\n` |
-| dp-ex-045 | PASS | `20\n` |
-| dp-ex-045/other-data | PASS | `35\n` |
-| dp-ex-046 | PASS | `7\n` |
-| dp-ex-046/other-data | PASS | `11\n` |
-| dp-ex-047 | PASS | `c,b,a\n` |
-| dp-ex-047/other-data | PASS | `z,b,a\n` |
-| dp-ex-048 | PASS | `2 4 6 8\n` |
-| dp-ex-048/other-data | PASS | `2 4 6 8 10\n` |
-| dp-ex-049 | PASS | `вентиляция выключена\n` |
-| dp-ex-049/other-data | PASS | `вентиляция работает\n` |
-| dp-ex-050 | PASS | `mira ← kai: на связи\nsam ← kai: на связи\n` |
-| dp-ex-050/other-data | PASS | `kai ← mira: на связи\nsam ← mira: на связи\n` |
-| dp-ex-051 | PASS | `план\n` |
-| dp-ex-051/other-data | PASS | `маршрут\n` |
-| dp-ex-052 | PASS | `карта\nкарта,фонарь\n` |
-| dp-ex-052/other-data | PASS | `карта\nкарта,компас\n` |
-| dp-ex-053 | PASS | `счёт 7\nсчёт 14\n` |
-| dp-ex-053/other-data | PASS | `счёт 4\nсчёт 8\n` |
-| dp-ex-054 | PASS | `получено a\nконец\n` |
-| dp-ex-054/other-data | PASS | `получено z\nконец\n` |
-| dp-ex-055 | PASS | `отказ\n` |
-| dp-ex-055/other-data | PASS | `оплачен\n` |
-| dp-ex-056 | PASS | `открыта\nотказ\n` |
-| dp-ex-056/other-data | PASS | `открыта\nзакрыта\nоткрыта\n` |
-| dp-ex-057 | PASS | `170\n` |
-| dp-ex-057/other-data | PASS | `260\n` |
-| dp-ex-058 | PASS | `0\n` |
-| dp-ex-058/other-data | PASS | `150\n` |
-| dp-ex-059 | PASS | `сохранено 3\n` |
-| dp-ex-059/other-data | PASS | `сохранено 2\n` |
-| dp-ex-060 | PASS | `пустой ввод\n` |
-| dp-ex-060/other-data | PASS | `сохранено 2\n` |
-| dp-ex-061 | PASS | `12\n` |
-| dp-ex-061/other-data | PASS | `32\n` |
-| dp-ex-062 | PASS | `(9 - 2)\n7\n` |
-| dp-ex-062/other-data | PASS | `(9 - 6)\n3\n` |
-| dp-ex-063 | PASS | `True\n` |
-| dp-ex-063/other-data | PASS | `False\n` |
-| dp-ex-064 | PASS | `вход\n` |
-| dp-ex-064/other-data | PASS | `отказ\n` |
-| dp-ex-065 | PASS | `нет такого\n` |
-| dp-ex-065/other-data | PASS | `насос\n` |
-| dp-ex-066 | PASS | `True\nFalse\n1\n` |
-| dp-ex-066/other-data | PASS | `True\nTrue\n2\n` |
-| dp-ex-067 | PASS | `100 0\n70 30\n` |
-| dp-ex-067/other-data | PASS | `100 0\n90 10\n` |
-| dp-ex-068 | PASS | `False 100 0\n` |
-| dp-ex-068/other-data | PASS | `True 60 40\n` |
-| dp-ex-069 | PASS | `40\n` |
-| dp-ex-069/other-data | PASS | `40\n250\n` |
-| dp-ex-070 | PASS | `False\nTrue\n` |
-| dp-ex-070/other-data | PASS | `True\nTrue\n` |
-| dp-ex-071 | PASS | `2\n2\n` |
-| dp-ex-071/other-data | PASS | `2\n2\n2\n2\n` |
-| dp-ex-072 | PASS | `a=2\nb=1\n` |
-| dp-ex-072/other-data | PASS | `x=3\ny=1\n` |
-| dp-ex-073 | PASS | `ошибка: вес меньше нуля\n` |
-| dp-ex-073/other-data | PASS | `вес 6\n` |
-| dp-ex-074 | PASS | `ошибка: не число\n` |
-| dp-ex-074/other-data | PASS | `итог 24\n` |
-| dp-ex-075 | PASS | `A: забронирован\n` |
-| dp-ex-075/other-data | PASS | `B: забронирован\n` |
-| dp-ex-076 | PASS | `бронь A; бронь B\n` |
-| dp-ex-076/other-data | PASS | `бронь C; бронь B\n` |
-| dp-ex-077 | PASS | `топливо: 40\n` |
-| dp-ex-077/other-data | PASS | `топливо: 55\n` |
-| dp-ex-078 | PASS | `никого\n` |
-| dp-ex-078/other-data | PASS | `людей: 3\n` |
-| dp-ex-079 | PASS | `станция Горизонт\n` |
-| dp-ex-079/other-data | PASS | `станция Веста\n` |
-| dp-ex-080 | PASS | `топливо 40, людей 3\n` |
-| dp-ex-080/other-data | PASS | `топливо 75, людей 3\n` |
-| dp-ex-081 | PASS | `80\n` |
-| dp-ex-081/other-data | PASS | `180\n` |
-| dp-ex-082 | PASS | `100\n` |
-| dp-ex-082/other-data | PASS | `200\n` |
-| dp-ex-083 | PASS | `100\n` |
-| dp-ex-083/other-data | PASS | `90\n` |
-| dp-ex-084 | PASS | `212\n` |
-| dp-ex-084/other-data | PASS | `1070\n` |
-| dp-ex-085 | PASS | `открыта\n` |
-| dp-ex-085/other-data | PASS | `закрыта\n` |
-| dp-ex-086 | PASS | `[Горизонт] готово\n` |
-| dp-ex-086/other-data | PASS | `[Горизонт] ждём\n` |
-| dp-ex-087 | PASS | `панель\n` |
-| dp-ex-087/other-data | PASS | `панель\nрадио\n` |
-| dp-ex-088 | PASS | `панель: отправлено\nрадио: нет связи\nсвязь: отправлено\n` |
-| dp-ex-088/other-data | PASS | `панель: отправлено\nрадио: отправлено\nсвязь: нет связи\n` |
-| dp-ex-089 | PASS | `уже отправлен\n` |
-| dp-ex-089/other-data | PASS | `отменён\n` |
-| dp-ex-090 | PASS | `New=2\nPaid=1\n` |
-| dp-ex-090/other-data | PASS | `New=1\nShipped=2\n` |
+| dp-ex-033 | PASS | `ответ на alpha\nклиент увидел ошибку\nget alpha \| ok \| get  \| ошибка\n` |
+| dp-ex-033/other-data | PASS | `клиент увидел ошибку\nget  \| ошибка\n` |
+| dp-ex-033/other-data-2 | PASS | `ответ на a\nответ на b\nget a \| ok \| get b \| ok\n` |
+| dp-ex-034 | PASS | `данные док\nданные шлюз\nданные док\nданные шлюз\nобращений к источнику: 3\n` |
+| dp-ex-034/other-data | PASS | `данные док\nданные шлюз\nданные док\nданные шлюз\nобращений к источнику: 4\n` |
+| dp-ex-034/other-data-2 | PASS | `данные док\nданные шлюз\nданные док\nданные шлюз\nобращений к источнику: 2\n` |
+| dp-ex-035 | PASS | `R4-14\n` |
+| dp-ex-035/other-data | PASS | `R4-14\n` |
+| dp-ex-035/other-data-2 | PASS | `R15-21\n` |
+| dp-ex-036 | PASS | `+ питание\n+ воздух\n! связь\n- воздух\n- питание\nзапуск отменён\n` |
+| dp-ex-036/other-data | PASS | `+ питание\n+ воздух\n+ связь\nстанция работает\n` |
+| dp-ex-036/other-data-2 | PASS | `! питание\nзапуск отменён\n` |
+| dp-ex-037 | PASS | `деревьев 4, создано видов 2\nTrue\n` |
+| dp-ex-037/other-data | PASS | `деревьев 2, создано видов 1\nTrue\n` |
+| dp-ex-037/other-data-2 | PASS | `деревьев 3, создано видов 3\nFalse\n` |
+| dp-ex-038 | PASS | `жук 70 / жук 100\n` |
+| dp-ex-038/other-data | PASS | `жук 0 / жук 100\n` |
+| dp-ex-038/other-data-2 | PASS | `краб 10 / краб 40\n` |
+| dp-ex-039 | PASS | `в списке: план\nв списке: схема\nзагрузка план\nрисую план\nрисую план\n` |
+| dp-ex-039/other-data | PASS | `в списке: план\nв списке: схема\nзагрузка план\nрисую план\nзагрузка схема\nрисую схема\n` |
+| dp-ex-039/other-data-2 | PASS | `в списке: план\nв списке: схема\n` |
+| dp-ex-040 | PASS | `гость: нельзя, записей 12\nинженер: очищено, записей 0\n` |
+| dp-ex-040/other-data | PASS | `гость: нельзя, записей 12\nпилот: нельзя, записей 12\n` |
+| dp-ex-040/other-data-2 | PASS | `инженер: очищено, записей 0\n` |
+| dp-ex-041 | PASS | `'': пусто\n'код': нет цифры\n'код-77': принят\n` |
+| dp-ex-041/other-data | PASS | `'очень-длинный-код-1': длиннее 10\n` |
+| dp-ex-041/other-data-2 | PASS | `'a1': принят\n'1': принят\n` |
+| dp-ex-042 | PASS | `100: смотритель\n101: инженер\n50000: нужен совет станции\n` |
+| dp-ex-042/other-data | PASS | `10000: командир\n0: смотритель\n` |
+| dp-ex-042/other-data-2 | PASS | `1001: командир\n` |
+| dp-ex-043 | PASS | `(4, 2), в истории 2\n` |
+| dp-ex-043/other-data | PASS | `(5, 5), в истории 0\n` |
+| dp-ex-043/other-data-2 | PASS | `(9, 9), в истории 3\n` |
+| dp-ex-044 | PASS | `+а [а]\n+б [а,б]\n<  [а]\n<  []\n>  [а]\n` |
+| dp-ex-044/other-data | PASS | `+а [а]\n<  []\n+б [б]\n>  [б]\n>  [б]\n` |
+| dp-ex-044/other-data-2 | PASS | `<  []\n>  []\n+а [а]\n` |
+| dp-ex-045 | PASS | `урон 7\n` |
+| dp-ex-045/other-data | PASS | `урон 1\n` |
+| dp-ex-045/other-data-2 | PASS | `урон 15\n` |
+| dp-ex-046 | PASS | `5 + 7 - 2 = 10\n100 +: выражение оборвано\n5 % 2: неизвестный знак %\n: выражение оборвано\n` |
+| dp-ex-046/other-data | PASS | `два + 2: ожидалось число\n1 + x: ожидалось число\n` |
+| dp-ex-046/other-data-2 | PASS | `8 = 8\n1 - 5 = -4\n` |
+| dp-ex-047 | PASS | `док шлюз трап склад \| шагов 4\n` |
+| dp-ex-047/other-data | PASS | `док шлюз трап склад ящик \| шагов 5\n` |
+| dp-ex-047/other-data-2 | PASS | `док шлюз трап склад ящик \| шагов 5\n` |
+| dp-ex-048 | PASS | `[страница 0]\nзапись 0а\nзапись 0б\n` |
+| dp-ex-048/other-data | PASS | `[страница 0]\nзапись 0а\nзапись 0б\n[страница 1]\nзапись 1а\n` |
+| dp-ex-048/other-data-2 | PASS | `[страница 0]\nзапись 0а\nзапись 0б\n[страница 1]\nзапись 1а\nзапись 1б\n[страница 2]\nзапись 2а\nзапись 2б\n[страница 3]\n` |
+| dp-ex-049 | PASS | `пусто: адрес '', отправить: False\nадрес: адрес 'док 7', отправить: True\nдоставка: адрес '', отправить: True\n` |
+| dp-ex-049/other-data | PASS | `пусто: адрес '', отправить: False\nадрес: адрес 'док 7', отправить: True\nдоставка: адрес 'док 7', отправить: True\n` |
+| dp-ex-049/other-data-2 | PASS | `пусто: адрес '', отправить: False\nадрес: адрес '', отправить: False\nдоставка: адрес '', отправить: True\n` |
+| dp-ex-050 | PASS | `дым: шлюз False, лифт False, сирена True\nотбой: шлюз True, лифт True, сирена False\n` |
+| dp-ex-050/other-data | PASS | `дым: шлюз False, лифт False, сирена True\nпыль: шлюз False, лифт False, сирена True\n` |
+| dp-ex-050/other-data-2 | PASS | `пыль: шлюз True, лифт True, сирена False\n` |
+| dp-ex-051 | PASS | `1: обход, связь\n2: обход, связь\n` |
+| dp-ex-051/other-data | PASS | `1: обход, связь\n2: обход, связь\n` |
+| dp-ex-051/other-data-2 | PASS | `1: одна\n2: одна\n` |
+| dp-ex-052 | PASS | `отмена: аб\nотмена: а\nосталось: а\n` |
+| dp-ex-052/other-data | PASS | `отмена: аб\nотмена: а\nотмена: пусто\nосталось: пусто\n` |
+| dp-ex-052/other-data-2 | PASS | `отмена: аб\nосталось: аб\n` |
+| dp-ex-053 | PASS | `счёт 15\nсчёт 40\nрекорд 40\n` |
+| dp-ex-053/other-data | PASS | `рекорд 0\n` |
+| dp-ex-053/other-data-2 | PASS | `счёт 55\nсчёт 35\nрекорд 55\n` |
+| dp-ex-054 | PASS | `окно: 10\nокно видело обновлений: 1, подписчиков: 0\n` |
+| dp-ex-054/other-data | PASS | `окно: 10\nокно видело обновлений: 1, подписчиков: 0\n` |
+| dp-ex-054/other-data-2 | PASS | `окно: 77\nокно видело обновлений: 1, подписчиков: 0\n` |
+| dp-ex-055 | PASS | `New -> Paid\nPaid -> Shipped\nShipped -> Returned\n` |
+| dp-ex-055/other-data | PASS | `New -> Cancelled\nCancelled: нельзя pay\nCancelled: нельзя ship\n` |
+| dp-ex-055/other-data-2 | PASS | `New: нельзя ship\nNew -> Paid\nPaid -> Cancelled\nCancelled: нельзя return\n` |
+| dp-ex-056 | PASS | `1: Locked\n2: Locked\n3: Blocked\n42: Blocked\nсброс: Locked\n42: Opened\n` |
+| dp-ex-056/other-data | PASS | `1: Locked\n42: Opened\nx: Locked\n1: Locked\n2: Locked\n42: Opened\n` |
+| dp-ex-056/other-data-2 | PASS | `1: Locked\n2: Locked\n3: Blocked\nсброс: Locked\n1: Locked\n2: Locked\n` |
+| dp-ex-057 | PASS | `4 кг, Courier: 180\n4 кг, Drone: 150\n9 кг, Courier: 280\n9 кг, Drone: слишком тяжело\n` |
+| dp-ex-057/other-data | PASS | `5 кг, Courier: 200\n5 кг, Drone: 150\n` |
+| dp-ex-057/other-data-2 | PASS | `0 кг, Courier: 100\n0 кг, Drone: 150\n6 кг, Courier: 220\n6 кг, Drone: слишком тяжело\n` |
+| dp-ex-058 | PASS | `2 кг: самовывоз за 0\n10 кг: грузовик за 260\n` |
+| dp-ex-058/other-data | PASS | `3 кг: самовывоз за 0\n4 кг: курьер за 180\n` |
+| dp-ex-058/other-data-2 | PASS | `30 кг: грузовик за 260\n` |
+| dp-ex-059 | PASS | `CsvImport: верных 2, сумма 10\nDashImport: верных 2, сумма 10\n` |
+| dp-ex-059/other-data | PASS | `CsvImport: верных 0, сумма 0\nDashImport: верных 2, сумма 10\n` |
+| dp-ex-059/other-data-2 | PASS | `CsvImport: верных 2, сумма 10\nDashImport: верных 3, сумма 60\n` |
+| dp-ex-060 | PASS | `осматривается\nстреляет\nотдыхает\n--\nосматривается\nрёв!\nтопает\nотдыхает\n--\n` |
+| dp-ex-060/other-data | PASS | `осматривается\nрёв!\nтопает\nотдыхает\n--\nосматривается\nрёв!\nтопает\nотдыхает\n--\n` |
+| dp-ex-060/other-data-2 | PASS | `осматривается\nстреляет\nотдыхает\n--\n` |
+| dp-ex-061 | PASS | `труб 20 м, клапанов 1\n` |
+| dp-ex-061/other-data | PASS | `труб 112 м, клапанов 1\n` |
+| dp-ex-061/other-data-2 | PASS | `труб 20 м, клапанов 0\n` |
+| dp-ex-062 | PASS | `(2 + (3 * 4)) = 14\n` |
+| dp-ex-062/other-data | PASS | `(2 + (3 * (1 + 1))) = 8\n` |
+| dp-ex-062/other-data-2 | PASS | `((0 * 9) + (3 * 4)) = 12\n` |
+| dp-ex-063 | PASS | `5: Доброй ночи\n6: Доброе утро\n12: Добрый день\n18: Доброй ночи\n` |
+| dp-ex-063/other-data | PASS | `11: Доброе утро\n17: Добрый день\n` |
+| dp-ex-063/other-data-2 | PASS | `0: Доброй ночи\n23: Доброй ночи\n` |
+| dp-ex-064 | PASS | `урон 0\nурон 12\nурон 4\n` |
+| dp-ex-064/other-data | PASS | `урон 2\nурон 3\nурон 5\n` |
+| dp-ex-064/other-data-2 | PASS | `урон 12\nурон 12\n` |
+| dp-ex-065 | PASS | `1: добавлен\n2: добавлен\nномер 1 занят\nгруз 2\nTrue False нет\n` |
+| dp-ex-065/other-data | PASS | `3: добавлен\nномер 3 занят\nнет\nFalse False нет\n` |
+| dp-ex-065/other-data-2 | PASS | `2: добавлен\nгруз 2\nTrue False нет\n` |
+| dp-ex-066 | PASS | `заказ 4, срок 2\nзаказ 1, срок 8\nконец списка\n` |
+| dp-ex-066/other-data | PASS | `заказ 4, срок 2\nконец списка\n` |
+| dp-ex-066/other-data-2 | PASS | `заказ 4, срок 2\nзаказ 1, срок 8\nзаказ 3, срок 10\nзаказ 5, срок 25\nконец списка\n` |
+| dp-ex-067 | PASS | `нет такого счёта\nА 100, Б 50, всего 150\n` |
+| dp-ex-067/other-data | PASS | `переведено\nА 40, Б 110, всего 150\n` |
+| dp-ex-067/other-data-2 | PASS | `переведено\nА 110, Б 40, всего 150\n` |
+| dp-ex-068 | PASS | `откат: запись 2\n[а, 1], [б, 2], [в, 3]\n` |
+| dp-ex-068/other-data | PASS | `откат: запись 1\n[а, 1], [б, 2], [в, 3]\n` |
+| dp-ex-068/other-data-2 | PASS | `сохранено\n[а, 10], [б, 20], [в, 30]\n` |
+| dp-ex-069 | PASS | `в витрине: фильтр, лампа\n` |
+| dp-ex-069/other-data | PASS | `в витрине: фильтр\n` |
+| dp-ex-069/other-data-2 | PASS | `в витрине: фильтр, лампа, кабель\n` |
+| dp-ex-070 | PASS | `Ори: допущен\nКай: возраст 18–65, налёт от 10 часов\n` |
+| dp-ex-070/other-data | PASS | `Ори: допущен\nКай: допущен\n` |
+| dp-ex-070/other-data-2 | PASS | `Ори: возраст 18–65, налёт от 10 часов\nКай: возраст 18–65, налёт от 10 часов\n` |
+| dp-ex-071 | PASS | `дым,дождь,груз\nдым,дождь,груз\nосталось: дождь,груз\n` |
+| dp-ex-071/other-data | PASS | `дым,дождь,груз\nдым,дождь,груз\nосталось: \n` |
+| dp-ex-071/other-data-2 | PASS | `дым\nдым\nосталось: \n` |
+| dp-ex-072 | PASS | `Кай 35, Ида 30\nпересчётов: 0\n` |
+| dp-ex-072/other-data | PASS | `отклонено: Ида\nКай 35\nпересчётов: 0\n` |
+| dp-ex-072/other-data-2 | PASS | `Ида 30, Кай 10\nпересчётов: 0\n` |
+| dp-ex-073 | PASS | `ящик: 300\nотказ: нет имени\nотказ: неверный вес\n` |
+| dp-ex-073/other-data | PASS | `отказ: слишком тяжело\nотказ: нет имени\nотказ: неверный вес\n` |
+| dp-ex-073/other-data-2 | PASS | `ящик: 300\nотказ: неверный вес\nотказ: неверный вес\n` |
+| dp-ex-074 | PASS | `оплачено 300\nне число\nмест от 1 до 5\nсписаний: 1\n` |
+| dp-ex-074/other-data | PASS | `мест от 1 до 5\nоплачено 500\nсписаний: 1\n` |
+| dp-ex-074/other-data-2 | PASS | `мест от 1 до 5\nоплачено 100\nсписаний: 1\n` |
+| dp-ex-075 | PASS | `А1: консоль 'готово', веб 201\nА1: консоль 'занято', веб 409\nБ2: консоль 'готово', веб 201\n` |
+| dp-ex-075/other-data | PASS | `Б2: консоль 'готово', веб 201\n` |
+| dp-ex-075/other-data-2 | PASS | `В3: консоль 'готово', веб 201\nВ3: консоль 'занято', веб 409\nВ3: консоль 'занято', веб 409\n` |
+| dp-ex-076 | PASS | `А1 для Ори: True\nА1 для Кай: False\nуведомления: Ори <- отсек А1 ваш\n` |
+| dp-ex-076/other-data | PASS | `А1 для Ори: True\nБ2 для Кай: True\nуведомления: Ори <- отсек А1 ваш; Кай <- отсек Б2 ваш\n` |
+| dp-ex-076/other-data-2 | PASS | `А1 для Лу: True\nА1 для Кай: False\nуведомления: Лу <- отсек А1 ваш\n` |
+| dp-ex-077 | PASS | `экипаж 3, топливо 80\nэкипаж 3, топливо 0\n` |
+| dp-ex-077/other-data | PASS | `экипаж 3, топливо 80\nэкипаж 3, топливо 60\n` |
+| dp-ex-077/other-data-2 | PASS | `экипаж 3, топливо 100\nэкипаж 3, топливо 0\n` |
+| dp-ex-078 | PASS | `t=20: норма\np=700: норма\nt=21: норма\np=760: тревога\n` |
+| dp-ex-078/other-data | PASS | `t=20: норма\nt=90: тревога\n` |
+| dp-ex-078/other-data-2 | PASS | `p=700: норма\np=703: норма\n` |
+| dp-ex-079 | PASS | `Добрый день, Ори\nзависимостей в конструкторе: 2\n` |
+| dp-ex-079/other-data | PASS | `Добрый вечер, Ори\nзависимостей в конструкторе: 2\n` |
+| dp-ex-079/other-data-2 | PASS | `Добрый день, Кай\nзависимостей в конструкторе: 2\n` |
+| dp-ex-080 | PASS | `!тревога: дым\n!тревога: вода\n` |
+| dp-ex-080/other-data | PASS | `!тревога: пыль\n!тревога: вода\n` |
+| dp-ex-080/other-data-2 | PASS | `#тревога: дым\n#тревога: вода\n` |
+| dp-ex-081 | PASS | `100 -> 120\n55 -> 66\nфабрики нет\n` |
+| dp-ex-081/other-data | PASS | `0 -> 0\n9 -> 10\nфабрики нет\n` |
+| dp-ex-081/other-data-2 | PASS | `1000 -> 1200\nфабрики нет\n` |
+| dp-ex-082 | PASS | `город: 60\nпорт: 50\nсувенир: 55\nлуна: 60\n` |
+| dp-ex-082/other-data | PASS | `сувенир: 55\n` |
+| dp-ex-082/other-data-2 | PASS | `город: 240\nпорт: 200\nсувенир: 205\nлуна: 240\n` |
+| dp-ex-083 | PASS | `1 км, ночь False: 30\n1 км, ночь True: 45\n5 км, ночь True: 52\n9 км, ночь True: 94\nчасти: 63 и 94\n` |
+| dp-ex-083/other-data | PASS | `0 км, ночь True: 45\n4 км, ночь True: 45\nчасти: 63 и 94\n` |
+| dp-ex-083/other-data-2 | PASS | `100 км, ночь False: 700\nчасти: 63 и 94\n` |
+| dp-ex-084 | PASS | `совпадают\n160\n` |
+| dp-ex-084/other-data | PASS | `совпадают\n160\n` |
+| dp-ex-084/other-data-2 | PASS | `совпадают\n200\n` |
+| dp-ex-085 | PASS | `зелёный жёлтый красный зелёный \nпуть 7\n` |
+| dp-ex-085/other-data | PASS | `зелёный жёлтый \nпуть 7\n` |
+| dp-ex-085/other-data-2 | PASS | `зелёный жёлтый красный зелёный \nпуть 4\n` |
+| dp-ex-086 | PASS | `23C: 23, до десятков 20\n-5C: -5, до десятков -10\n` |
+| dp-ex-086/other-data | PASS | `0C: 0, до десятков 0\n-10C: -10, до десятков -10\n` |
+| dp-ex-086/other-data-2 | PASS | `99C: 99, до десятков 90\n` |
+| dp-ex-087 | PASS | `панель: сбой\nспутник: сбой\nрадио: ок\n` |
+| dp-ex-087/other-data | PASS | `панель: сбой\nВНИМАНИЕ: не доставлено\n` |
+| dp-ex-087/other-data-2 | PASS | `панель: сбой\nспутник: сбой\nрадио: сбой\nВНИМАНИЕ: не доставлено\n` |
+| dp-ex-088 | PASS | `'': ArgumentException\nобращений: 1\n'дым': доставлено\nобращений: 4\n` |
+| dp-ex-088/other-data | PASS | `'': ArgumentException\nобращений: 1\n'дым': InvalidOperationException\nобращений: 2\n` |
+| dp-ex-088/other-data-2 | PASS | `'': ArgumentException\nобращений: 1\n'дым': InvalidOperationException\nобращений: 4\n` |
+| dp-ex-089 | PASS | `pay: True, Paid, возврат 0\ncancel: True, Cancelled, возврат 300\ncancel: False, Cancelled, возврат 300\n` |
+| dp-ex-089/other-data | PASS | `ship: False, New, возврат 0\npay: True, Paid, возврат 0\nship: True, Shipped, возврат 0\ncancel: False, Shipped, возврат 0\n` |
+| dp-ex-089/other-data-2 | PASS | `cancel: True, Cancelled, возврат 0\npay: False, Cancelled, возврат 0\n` |
+| dp-ex-090 | PASS | `New: 1, 10\nPaid: 2, 150\nShipped: 0, 0\nCancelled: 1, 70\nвсего: 3, 160\n` |
+| dp-ex-090/other-data | PASS | `New: 1, 10\nPaid: 1, 100\nShipped: 1, 50\nCancelled: 1, 70\nвсего: 3, 160\n` |
+| dp-ex-090/other-data-2 | PASS | `New: 1, 10\nPaid: 1, 50\nShipped: 0, 0\nCancelled: 2, 170\nвсего: 2, 60\n` |
 | int-ex-001 | PASS | `4\n100\n` |
 | int-ex-001/other-data | PASS | `7\n100\n` |
 | int-ex-002 | PASS | `30\n45\n` |
@@ -960,6 +1018,6 @@
 | jun-ex-058 | PASS | `LATE 8\nOK 8\nBAD\n` |
 | jun-ex-058/other-data | PASS | `OK 0\nBAD\nLATE 1\n` |
 
-Итог: **955/955**.
+Итог: **1013/1013**.
 
 Повторить: `npm run content:verify-dotnet`.

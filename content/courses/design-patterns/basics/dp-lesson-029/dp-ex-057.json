@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-057",
   "locale": "ru",
-  "revision": 1,
+  "revision": 3,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Способы доставки",
-  "statement": "Заверши расчёт дрона: 50 плюс 30 за килограмм.",
-  "starterCode": "int weight = 4;\nIDelivery delivery = new Drone();\nConsole.WriteLine(delivery.Cost(weight));\n\ninterface IDelivery\n{\n    int Cost(int weight);\n}\n\nclass Drone : IDelivery\n{\n    public int Cost(int weight) => 50 + weight;\n}\n",
+  "title": "Доставка на выбор",
+  "purpose": "Клиент считает цену, не зная, какой алгоритм ему передали.",
+  "statement": "`Order.Cost` сам разбирается, кто доставляет, и не знает о пределе дрона. Перенеси расчёт в стратегии: `Courier` — 100 и по 20 за кг, `Drone` — 150, а тяжелее 5 кг он бросает `InvalidOperationException` с текстом `слишком тяжело`.",
+  "starterCode": "foreach (int weight in new[] { 4, 9 })\n{\n    foreach (var delivery in new IDelivery[] { new Courier(), new Drone() })\n    {\n        try\n        {\n            int cost = new Order(weight).Cost(delivery);\n            Console.WriteLine($\"{weight} кг, {delivery.GetType().Name}: {cost}\");\n        }\n        catch (InvalidOperationException error)\n        {\n            Console.WriteLine($\"{weight} кг, {delivery.GetType().Name}: {error.Message}\");\n        }\n    }\n}\n\ninterface IDelivery\n{\n    int Price(int weight);\n}\n\nclass Courier : IDelivery\n{\n    public int Price(int weight) => 0;\n}\n\nclass Drone : IDelivery\n{\n    public int Price(int weight) => 0;\n}\n\nclass Order(int weight)\n{\n    public int Cost(IDelivery delivery) => delivery is Drone ? 150 : 100 + weight * 20;\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "170\n"
+      "expectedStdout": "4 кг, Courier: 180\n4 кг, Drone: 150\n9 кг, Courier: 280\n9 кг, Drone: слишком тяжело\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "int weight = 4;",
-          "to": "int weight = 7;"
+          "from": "{ 4, 9 }",
+          "to": "{ 5 }"
         }
       ],
-      "expectedStdout": "260\n"
+      "expectedStdout": "5 кг, Courier: 200\n5 кг, Drone: 150\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ 4, 9 }",
+          "to": "{ 0, 6 }"
+        }
+      ],
+      "expectedStdout": "0 кг, Courier: 100\n0 кг, Drone: 150\n6 кг, Courier: 220\n6 кг, Drone: слишком тяжело\n"
     }
   ],
   "hints": [
-    "Из каких частей складывается цена?",
-    "База и плата за вес.",
-    "50 + weight * 30"
+    "Какой вопрос заказ задаёт любой стратегии?",
+    "Перенеси каждую ветку в `Price` своего класса, а в `Order` оставь один вызов.",
+    "public int Cost(IDelivery delivery) => delivery.Price(weight);"
   ],
-  "solution": "int weight = 4;\nIDelivery delivery = new Drone();\nConsole.WriteLine(delivery.Cost(weight));\n\ninterface IDelivery\n{\n    int Cost(int weight);\n}\n\nclass Drone : IDelivery\n{\n    public int Cost(int weight) => 50 + weight * 30;\n}\n",
-  "explanation": "Клиент знает только интерфейс.",
-  "difficulty": "easy",
-  "purpose": "Переключить алгоритм расчёта стратегией."
+  "solution": "foreach (int weight in new[] { 4, 9 })\n{\n    foreach (var delivery in new IDelivery[] { new Courier(), new Drone() })\n    {\n        try\n        {\n            int cost = new Order(weight).Cost(delivery);\n            Console.WriteLine($\"{weight} кг, {delivery.GetType().Name}: {cost}\");\n        }\n        catch (InvalidOperationException error)\n        {\n            Console.WriteLine($\"{weight} кг, {delivery.GetType().Name}: {error.Message}\");\n        }\n    }\n}\n\ninterface IDelivery\n{\n    int Price(int weight);\n}\n\nclass Courier : IDelivery\n{\n    public int Price(int weight) => 100 + weight * 20;\n}\n\nclass Drone : IDelivery\n{\n    public int Price(int weight) =>\n        weight <= 5 ? 150 : throw new InvalidOperationException(\"слишком тяжело\");\n}\n\nclass Order(int weight)\n{\n    public int Cost(IDelivery delivery) => delivery.Price(weight);\n}\n",
+  "explanation": "Ограничение дрона записано в самом дроне. Заказ о нём не знает и не должен.",
+  "difficulty": "medium"
 }

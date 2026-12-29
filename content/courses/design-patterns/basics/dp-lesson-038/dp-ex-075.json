@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-075",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Ядро бронирования",
-  "statement": "Бронирование должно использовать переданный вывод.",
-  "starterCode": "string room = \"A\";\nvar booking = new Booking(new ConsoleOutput());\nbooking.Reserve(room);\n\ninterface IOutput\n{\n    void Show(string message);\n}\n\nclass ConsoleOutput : IOutput\n{\n    public void Show(string message) => Console.WriteLine(message);\n}\n\nclass Booking(IOutput output)\n{\n    public void Reserve(string name) { }\n}\n",
+  "title": "Ядро без консоли",
+  "purpose": "Одно ядро обслуживает разные экраны, если само ничего не печатает.",
+  "statement": "Ядро печатает ответ и поэтому не подходит веб-экрану. Пусть `Book` возвращает `BookingResult`, а `ConsoleAdapter` и `WebAdapter` переводят его: `Booked` — `готово` / `201`, `Taken` — `занято` / `409`.",
+  "starterCode": "using System.Collections.Generic;\n\nstring[] requests = { \"А1\", \"А1\", \"Б2\" };\nvar console = new ConsoleAdapter(new BookingService());\nvar web = new WebAdapter(new BookingService());\nforeach (string room in requests)\n    Console.WriteLine($\"{room}: консоль '{console.Handle(room)}', веб {web.Handle(room)}\");\n\nenum BookingResult { Booked, Taken }\n\nclass BookingService\n{\n    private readonly HashSet<string> rooms = new();\n    public BookingResult Book(string room)\n    {\n        rooms.Add(room);\n        Console.WriteLine(\"готово\");\n        return BookingResult.Booked;\n    }\n}\n\nclass ConsoleAdapter(BookingService service)\n{\n    public string Handle(string room) => service.Book(room).ToString();\n}\n\nclass WebAdapter(BookingService service)\n{\n    public string Handle(string room) => service.Book(room).ToString();\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "A: забронирован\n"
+      "expectedStdout": "А1: консоль 'готово', веб 201\nА1: консоль 'занято', веб 409\nБ2: консоль 'готово', веб 201\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "string room = \"A\";",
-          "to": "string room = \"B\";"
+          "from": "{ \"А1\", \"А1\", \"Б2\" }",
+          "to": "{ \"Б2\" }"
         }
       ],
-      "expectedStdout": "B: забронирован\n"
+      "expectedStdout": "Б2: консоль 'готово', веб 201\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ \"А1\", \"А1\", \"Б2\" }",
+          "to": "{ \"В3\", \"В3\", \"В3\" }"
+        }
+      ],
+      "expectedStdout": "В3: консоль 'готово', веб 201\nВ3: консоль 'занято', веб 409\nВ3: консоль 'занято', веб 409\n"
     }
   ],
   "hints": [
-    "Что вызывает ядро?",
-    "Метод порта.",
-    "output.Show(...)"
+    "Кто знает слова «занято» и «409»?",
+    "Ядро возвращает значение перечисления, каждый адаптер — свой `switch` или условие.",
+    "service.Book(room) == BookingResult.Booked ? \"201\" : \"409\""
   ],
-  "solution": "string room = \"A\";\nvar booking = new Booking(new ConsoleOutput());\nbooking.Reserve(room);\n\ninterface IOutput\n{\n    void Show(string message);\n}\n\nclass ConsoleOutput : IOutput\n{\n    public void Show(string message) => Console.WriteLine(message);\n}\n\nclass Booking(IOutput output)\n{\n    public void Reserve(string name) => output.Show($\"{name}: забронирован\");\n}\n",
-  "explanation": "Ядро не знает о консоли.",
-  "difficulty": "medium",
-  "purpose": "Отделить ядро бронирования от вывода."
+  "solution": "using System.Collections.Generic;\n\nstring[] requests = { \"А1\", \"А1\", \"Б2\" };\nvar console = new ConsoleAdapter(new BookingService());\nvar web = new WebAdapter(new BookingService());\nforeach (string room in requests)\n    Console.WriteLine($\"{room}: консоль '{console.Handle(room)}', веб {web.Handle(room)}\");\n\nenum BookingResult { Booked, Taken }\n\nclass BookingService\n{\n    private readonly HashSet<string> rooms = new();\n    public BookingResult Book(string room) =>\n        rooms.Add(room) ? BookingResult.Booked : BookingResult.Taken;\n}\n\nclass ConsoleAdapter(BookingService service)\n{\n    public string Handle(string room) =>\n        service.Book(room) == BookingResult.Booked ? \"готово\" : \"занято\";\n}\n\nclass WebAdapter(BookingService service)\n{\n    public string Handle(string room) =>\n        service.Book(room) == BookingResult.Booked ? \"201\" : \"409\";\n}\n",
+  "explanation": "Правило «отсек занят» проверяется один раз. Третий экран не потребует менять ядро.",
+  "difficulty": "medium"
 }

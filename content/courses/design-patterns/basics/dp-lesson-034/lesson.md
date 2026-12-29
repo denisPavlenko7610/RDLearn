@@ -1,81 +1,112 @@
-# Unit of Work
+# Unit of Work: всё или ничего
 
-Ты научишься применять несколько изменений целиком или никак.
+Перевод — это два изменения. Если второе не случилось, первого тоже не должно быть.
 
 ## Архив Горизонта
 
-Деньги списали с одного счёта, а на второй зачислить не успели: сбой случился посередине.
+Деньги списали с одного счёта, а на второй не зачислили: между двумя сохранениями пропало питание.
 
-## Копить, потом применить
+## Сохранение по одному
 
 ```csharp run
-var bank = new Bank(100, 0);
-var work = new UnitOfWork(bank);
-work.Change(from: -30, to: +30);
-Console.WriteLine($"{bank.From} {bank.To}");
-work.Commit();
-Console.WriteLine($"{bank.From} {bank.To}");
+using System.Collections.Generic;
+using System.Linq;
 
-class Bank(int from, int to)
+var balances = new Dictionary<string, int> { ["А"] = 100, ["Б"] = 0 };
+try
 {
-    public int From = from;
-    public int To = to;
+    balances["А"] -= 60;
+    throw new InvalidOperationException("сбой питания");
 }
-
-class UnitOfWork(Bank bank)
+catch (InvalidOperationException)
 {
-    private int fromDelta;
-    private int toDelta;
+    Console.WriteLine($"А {balances["А"]}, Б {balances["Б"]}, всего {balances.Values.Sum()}");
+}
+```
 
-    public void Change(int from, int to)
-    {
-        fromDelta += from;
-        toDelta += to;
-    }
+```text output
+А 40, Б 0, всего 40
+```
+
+60 единиц исчезли. Каждое сохранение по отдельности прошло верно, но смысл был в паре.
+
+## Накопить и применить вместе
+
+Unit of Work, единица работы, копит изменения в стороне, а потом применяет их одной операцией.
+
+```csharp run
+using System.Collections.Generic;
+
+var storage = new Dictionary<string, int> { ["А"] = 100, ["Б"] = 0 };
+var work = new UnitOfWork(storage);
+work.Set("А", 40);
+work.Set("Б", 60);
+Console.WriteLine($"до Commit: {storage["А"]} {storage["Б"]}");
+work.Commit();
+Console.WriteLine($"после: {storage["А"]} {storage["Б"]}");
+
+class UnitOfWork(Dictionary<string, int> storage)
+{
+    private readonly Dictionary<string, int> changes = new();
+
+    public void Set(string name, int value) => changes[name] = value;
 
     public void Commit()
     {
-        if (bank.From + fromDelta < 0)
-            throw new InvalidOperationException("мало средств");
-        bank.From += fromDelta;
-        bank.To += toDelta;
+        foreach (int value in changes.Values)
+            if (value < 0) throw new InvalidOperationException("баланс ниже нуля");
+        foreach (var (name, value) in changes)
+            storage[name] = value;
+        changes.Clear();
     }
 }
 ```
 
 ```text output
-100 0
-70 30
-```
-
-До `Commit` ничего не меняется, а проверка идёт раньше любых правок. Это модель в памяти: настоящие базы дают транзакции, которые переживают и сбой процесса.
-
-```quiz dp-q-341
-Что происходит до Commit?
-- [x] Изменения только накапливаются
-- [ ] Данные уже меняются
-- [ ] Всё откатывается
-> Применяют разом в конце.
+до Commit: 100 0
+после: 40 60
 ```
 
 ```text
-Change → Change → Commit (всё или ничего)
+правила ──► UnitOfWork (список изменений) ──Commit──► хранилище
 ```
 
-## Компромисс
+До `Commit` хранилище не тронуто. Проверка идёт до первой записи: если что-то не так, не применяется ничего.
 
-`DbContext` в EF Core уже ведёт себя как Unit of Work. Свой слой поверх него нужен редко.
+```order
+Расставь шаги перевода через единицу работы.
+1. прочитать оба счёта
+2. запомнить новые значения в единице работы
+3. проверить правила
+4. применить все изменения одной операцией
+5. очистить список изменений
+> Сбой на любом шаге до четвёртого оставляет данные прежними.
+```
 
-```quiz dp-q-342
-Что в EF Core уже играет роль Unit of Work?
-- [x] DbContext
-- [ ] DbSet
-- [ ] Connection string
-> Он копит изменения до SaveChanges.
+## Кто обеспечивает «одной операцией»
+
+Две записи в словарь мы сделали подряд, и сбой между ними всё ещё возможен. Настоящую неделимость даёт транзакция базы: она либо фиксирует все изменения, либо откатывает.
+
+В Entity Framework Core единица работы уже есть: это `DbContext`. Он копит изменения, а `SaveChanges` записывает их в одной транзакции.
+
+```quiz dp-q-343
+В цикле по ста заказам вызывают `SaveChanges` после каждого. Что не так?
+- [x] Сбой на пятидесятом оставит половину работы сделанной, да и обращений к базе сто
+- [ ] `SaveChanges` можно вызвать только один раз
+- [ ] Ничего: каждое сохранение и так в транзакции
+> Каждый вызов — отдельная транзакция. Если заказы связаны, их сохраняют одним вызовом в конце.
+```
+
+```quiz dp-q-344
+Операция списывает деньги в базе и отправляет запрос в чужой сервис. Поможет ли единица работы?
+- [x] Нет: транзакция базы не откатит запрос, который уже ушёл
+- [ ] Да: `Commit` отправит запрос вместе с изменениями
+- [ ] Да, если сначала вызвать сервис, а потом сохранить
+> Чужой сервис в транзакцию не входит. Обычно в той же транзакции сохраняют задание «отправить», а выполняют его отдельно и с повторами. Это называют outbox.
 ```
 
 ## Что запомнить
 
-- Изменения копят и применяют вместе.
-- Проверки раньше записи.
-- ORM часто это уже делает.
+- Связанные изменения применяют одной операцией.
+- Проверки проходят до первой записи.
+- `DbContext` в EF Core уже единица работы.

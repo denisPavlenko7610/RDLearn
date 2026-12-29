@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-067",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Две записи вместе",
-  "statement": "Накапливай изменения и применяй их только в `Commit`.",
-  "starterCode": "int amount = 30;\nvar a = new Account(100);\nvar b = new Account(0);\nvar work = new Work();\nwork.Add(a, -amount);\nwork.Add(b, amount);\nConsole.WriteLine($\"{a.Balance} {b.Balance}\");\nwork.Commit();\nConsole.WriteLine($\"{a.Balance} {b.Balance}\");\n\nclass Account(int start)\n{\n    public int Balance = start;\n}\n\nclass Work\n{\n    public void Add(Account account, int delta) => account.Balance += delta;\n    public void Commit() { }\n}\n",
+  "title": "Перевод без потерь",
+  "purpose": "Изменения попадают в хранилище вместе или не попадают вовсе.",
+  "statement": "`Transfer` пишет в хранилище сразу и при неизвестном получателе теряет деньги. Накопи оба изменения в `UnitOfWork` и вызови `Commit` в конце.",
+  "starterCode": "using System.Collections.Generic;\nusing System.Linq;\n\nvar storage = new Dictionary<string, int> { [\"А\"] = 100, [\"Б\"] = 50 };\ntry\n{\n    Transfer(\"А\", \"В\", 60);\n    Console.WriteLine(\"переведено\");\n}\ncatch (KeyNotFoundException)\n{\n    Console.WriteLine(\"нет такого счёта\");\n}\nConsole.WriteLine($\"А {storage[\"А\"]}, Б {storage[\"Б\"]}, всего {storage.Values.Sum()}\");\n\nvoid Transfer(string from, string to, int amount)\n{\n    storage[from] -= amount;\n    storage[to] += amount;\n}\n\nclass UnitOfWork(Dictionary<string, int> storage)\n{\n    private readonly Dictionary<string, int> changes = new();\n    public void Set(string name, int value) => changes[name] = value;\n    public void Commit()\n    {\n        foreach (var (name, value) in changes)\n            storage[name] = value;\n        changes.Clear();\n    }\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "100 0\n70 30\n"
+      "expectedStdout": "нет такого счёта\nА 100, Б 50, всего 150\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "int amount = 30;",
-          "to": "int amount = 10;"
+          "from": "\"А\", \"В\", 60",
+          "to": "\"А\", \"Б\", 60"
         }
       ],
-      "expectedStdout": "100 0\n90 10\n"
+      "expectedStdout": "переведено\nА 40, Б 110, всего 150\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"А\", \"В\", 60",
+          "to": "\"Б\", \"А\", 10"
+        }
+      ],
+      "expectedStdout": "переведено\nА 110, Б 40, всего 150\n"
     }
   ],
   "hints": [
-    "Когда менять баланс?",
-    "Только при Commit.",
-    "changes.Add(() => account.Balance += delta);"
+    "Что уже изменилось к моменту, когда выяснилось, что получателя нет?",
+    "Читай из `storage`, а записывай через `work.Set`.",
+    "work.Set(from, storage[from] - amount); work.Set(to, storage[to] + amount); work.Commit();"
   ],
-  "solution": "int amount = 30;\nvar a = new Account(100);\nvar b = new Account(0);\nvar work = new Work();\nwork.Add(a, -amount);\nwork.Add(b, amount);\nConsole.WriteLine($\"{a.Balance} {b.Balance}\");\nwork.Commit();\nConsole.WriteLine($\"{a.Balance} {b.Balance}\");\n\nclass Account(int start)\n{\n    public int Balance = start;\n}\n\nclass Work\n{\n    private readonly System.Collections.Generic.List<Action> changes = new();\n    public void Add(Account account, int delta) => changes.Add(() => account.Balance += delta);\n    public void Commit()\n    {\n        foreach (var change in changes)\n            change();\n        changes.Clear();\n    }\n}\n",
-  "explanation": "До подтверждения счета не меняются.",
-  "difficulty": "medium",
-  "purpose": "Применить группу изменений целиком."
+  "solution": "using System.Collections.Generic;\nusing System.Linq;\n\nvar storage = new Dictionary<string, int> { [\"А\"] = 100, [\"Б\"] = 50 };\ntry\n{\n    Transfer(\"А\", \"В\", 60);\n    Console.WriteLine(\"переведено\");\n}\ncatch (KeyNotFoundException)\n{\n    Console.WriteLine(\"нет такого счёта\");\n}\nConsole.WriteLine($\"А {storage[\"А\"]}, Б {storage[\"Б\"]}, всего {storage.Values.Sum()}\");\n\nvoid Transfer(string from, string to, int amount)\n{\n    var work = new UnitOfWork(storage);\n    work.Set(from, storage[from] - amount);\n    work.Set(to, storage[to] + amount);\n    work.Commit();\n}\n\nclass UnitOfWork(Dictionary<string, int> storage)\n{\n    private readonly Dictionary<string, int> changes = new();\n    public void Set(string name, int value) => changes[name] = value;\n    public void Commit()\n    {\n        foreach (var (name, value) in changes)\n            storage[name] = value;\n        changes.Clear();\n    }\n}\n",
+  "explanation": "Обращение к неизвестному счёту бросает исключение до `Commit`, и накопленные изменения просто пропадают.",
+  "difficulty": "medium"
 }

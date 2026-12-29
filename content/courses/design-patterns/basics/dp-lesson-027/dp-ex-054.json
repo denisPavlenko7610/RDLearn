@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-054",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Отписка наблюдателя",
-  "statement": "Сними обработчик перед вторым изменением.",
-  "starterCode": "string first = \"a\";\nvar news = new News();\nAction<string> handler = text => Console.WriteLine($\"получено {text}\");\nnews.Published += handler;\nnews.Publish(first);\nnews.Publish(\"b\");\nConsole.WriteLine(\"конец\");\n\nclass News\n{\n    public event Action<string>? Published;\n    public void Publish(string text) => Published?.Invoke(text);\n}\n",
+  "title": "Закрытое окно молчит",
+  "purpose": "Отписка возвращается вместе с подпиской, поэтому её трудно потерять.",
+  "statement": "Окно отписывается новой лямбдой, и подписка остаётся. Исправь `Window`: после `Close` обновления не приходят, а повторный `Close` безопасен.",
+  "starterCode": "int extra = 1;\nvar score = new Score();\nvar window = new Window(score);\nscore.Set(10);\nwindow.Close();\nwindow.Close();\nfor (int i = 0; i < extra; i++)\n    score.Set(100 + i);\nConsole.WriteLine($\"окно видело обновлений: {window.Seen}, подписчиков: {score.Subscribers}\");\n\nclass Score\n{\n    public event Action<int>? Changed;\n    public void Set(int value) => Changed?.Invoke(value);\n    public int Subscribers => Changed?.GetInvocationList().Length ?? 0;\n}\n\nclass Window\n{\n    private readonly Score score;\n    public int Seen { get; private set; }\n\n    public Window(Score score)\n    {\n        this.score = score;\n        score.Changed += value => Show(value);\n    }\n\n    public void Close() => score.Changed -= value => Show(value);\n\n    private void Show(int value)\n    {\n        Seen++;\n        Console.WriteLine($\"окно: {value}\");\n    }\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "получено a\nконец\n"
+      "expectedStdout": "окно: 10\nокно видело обновлений: 1, подписчиков: 0\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "string first = \"a\";",
-          "to": "string first = \"z\";"
+          "from": "int extra = 1;",
+          "to": "int extra = 3;"
         }
       ],
-      "expectedStdout": "получено z\nконец\n"
+      "expectedStdout": "окно: 10\nокно видело обновлений: 1, подписчиков: 0\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "score.Set(10);",
+          "to": "score.Set(77);"
+        }
+      ],
+      "expectedStdout": "окно: 77\nокно видело обновлений: 1, подписчиков: 0\n"
     }
   ],
   "hints": [
-    "Чем снять обработчик?",
-    "Оператором -=.",
-    "news.Published -= handler;"
+    "Одинаковы ли две лямбды с одинаковым текстом?",
+    "Подпиши и отпиши один и тот же метод `Show`.",
+    "public void Close() => score.Changed -= Show;"
   ],
-  "solution": "string first = \"a\";\nvar news = new News();\nAction<string> handler = text => Console.WriteLine($\"получено {text}\");\nnews.Published += handler;\nnews.Publish(first);\nnews.Published -= handler;\nnews.Publish(\"b\");\nConsole.WriteLine(\"конец\");\n\nclass News\n{\n    public event Action<string>? Published;\n    public void Publish(string text) => Published?.Invoke(text);\n}\n",
-  "explanation": "После отписки уведомлений нет.",
-  "difficulty": "medium",
-  "purpose": "Подписать и отписать наблюдателя."
+  "solution": "int extra = 1;\nvar score = new Score();\nvar window = new Window(score);\nscore.Set(10);\nwindow.Close();\nwindow.Close();\nfor (int i = 0; i < extra; i++)\n    score.Set(100 + i);\nConsole.WriteLine($\"окно видело обновлений: {window.Seen}, подписчиков: {score.Subscribers}\");\n\nclass Score\n{\n    public event Action<int>? Changed;\n    public void Set(int value) => Changed?.Invoke(value);\n    public int Subscribers => Changed?.GetInvocationList().Length ?? 0;\n}\n\nclass Window\n{\n    private readonly Score score;\n    public int Seen { get; private set; }\n\n    public Window(Score score)\n    {\n        this.score = score;\n        score.Changed += Show;\n    }\n\n    public void Close() => score.Changed -= Show;\n\n    private void Show(int value)\n    {\n        Seen++;\n        Console.WriteLine($\"окно: {value}\");\n    }\n}\n",
+  "explanation": "Отписка от того, на что не подписан, ничего не делает, поэтому второй `Close` не опасен.",
+  "difficulty": "medium"
 }

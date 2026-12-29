@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-074",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Связать два шага",
-  "statement": "Второй шаг выполняется только после успешного первого.",
-  "starterCode": "string input = \"abc\";\nConsole.WriteLine(Parse(input).Then(value => Result.Ok(value * 2)).Show());\n\nstatic Result Parse(string text) =>\n    int.TryParse(text, out var number) ? Result.Ok(number) : Result.Fail(\"не число\");\n\nrecord Result(bool IsOk, int Value, string Error)\n{\n    public static Result Ok(int value) => new(true, value, \"\");\n    public static Result Fail(string error) => new(false, 0, error);\n    public Result Then(Func<int, Result> next) => next(Value);\n    public string Show() => IsOk ? $\"итог {Value}\" : $\"ошибка: {Error}\";\n}\n",
+  "title": "Шаги без лестницы",
+  "purpose": "`Then` продолжает цепочку при успехе и проносит первую ошибку до конца.",
+  "statement": "Напиши `Then`: при успехе он вызывает следующий шаг со значением, при ошибке возвращает её без вызова. Потом собери `Book` из `Parse`, `CheckSeats` и `Charge` в одну цепочку.",
+  "starterCode": "int charged = 0;\nforeach (string text in new[] { \"3\", \"x\", \"9\" })\n{\n    var result = Book(text);\n    Console.WriteLine(result.Error ?? $\"оплачено {result.Value}\");\n}\nConsole.WriteLine($\"списаний: {charged}\");\n\nResult Book(string text)\n{\n    var seats = Parse(text);\n    CheckSeats(seats.Value);\n    return Charge(seats.Value);\n}\n\nResult Parse(string text) =>\n    int.TryParse(text, out int v) ? Result.Ok(v) : Result.Fail(\"не число\");\n\nResult CheckSeats(int seats) =>\n    seats is >= 1 and <= 5 ? Result.Ok(seats) : Result.Fail(\"мест от 1 до 5\");\n\nResult Charge(int seats)\n{\n    charged++;\n    return Result.Ok(seats * 100);\n}\n\nrecord Result(int Value, string? Error)\n{\n    public static Result Ok(int value) => new(value, null);\n    public static Result Fail(string error) => new(0, error);\n    public Result Then(Func<int, Result> next) => this;\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "ошибка: не число\n"
+      "expectedStdout": "оплачено 300\nне число\nмест от 1 до 5\nсписаний: 1\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "string input = \"abc\";",
-          "to": "string input = \"12\";"
+          "from": "{ \"3\", \"x\", \"9\" }",
+          "to": "{ \"0\", \"5\" }"
         }
       ],
-      "expectedStdout": "итог 24\n"
+      "expectedStdout": "мест от 1 до 5\nоплачено 500\nсписаний: 1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ \"3\", \"x\", \"9\" }",
+          "to": "{ \"6\", \"1\" }"
+        }
+      ],
+      "expectedStdout": "мест от 1 до 5\nоплачено 100\nсписаний: 1\n"
     }
   ],
   "hints": [
-    "Что вернуть, если уже ошибка?",
-    "Её же.",
-    "IsOk ? next(Value) : this"
+    "Что должен вернуть `Then`, если ошибка уже есть?",
+    "Метод `CheckSeats` можно передать прямо по имени.",
+    "Parse(text).Then(CheckSeats).Then(Charge)"
   ],
-  "solution": "string input = \"abc\";\nConsole.WriteLine(Parse(input).Then(value => Result.Ok(value * 2)).Show());\n\nstatic Result Parse(string text) =>\n    int.TryParse(text, out var number) ? Result.Ok(number) : Result.Fail(\"не число\");\n\nrecord Result(bool IsOk, int Value, string Error)\n{\n    public static Result Ok(int value) => new(true, value, \"\");\n    public static Result Fail(string error) => new(false, 0, error);\n    public Result Then(Func<int, Result> next) => IsOk ? next(Value) : this;\n    public string Show() => IsOk ? $\"итог {Value}\" : $\"ошибка: {Error}\";\n}\n",
-  "explanation": "Ошибка доходит до конца без изменений.",
-  "difficulty": "medium",
-  "purpose": "Вернуть отказ значением и не потерять ошибку."
+  "solution": "int charged = 0;\nforeach (string text in new[] { \"3\", \"x\", \"9\" })\n{\n    var result = Book(text);\n    Console.WriteLine(result.Error ?? $\"оплачено {result.Value}\");\n}\nConsole.WriteLine($\"списаний: {charged}\");\n\nResult Book(string text)\n{\n    return Parse(text).Then(CheckSeats).Then(Charge);\n}\n\nResult Parse(string text) =>\n    int.TryParse(text, out int v) ? Result.Ok(v) : Result.Fail(\"не число\");\n\nResult CheckSeats(int seats) =>\n    seats is >= 1 and <= 5 ? Result.Ok(seats) : Result.Fail(\"мест от 1 до 5\");\n\nResult Charge(int seats)\n{\n    charged++;\n    return Result.Ok(seats * 100);\n}\n\nrecord Result(int Value, string? Error)\n{\n    public static Result Ok(int value) => new(value, null);\n    public static Result Fail(string error) => new(0, error);\n    public Result Then(Func<int, Result> next) => Error is null ? next(Value) : this;\n}\n",
+  "explanation": "Деньги списываются, только если прошли все предыдущие шаги. Ни одного `if` в `Book` не понадобилось.",
+  "difficulty": "hard"
 }

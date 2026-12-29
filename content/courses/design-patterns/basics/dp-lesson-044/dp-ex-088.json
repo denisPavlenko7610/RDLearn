@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-088",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Сбой канала",
-  "statement": "Если канал бросает исключение, остальные всё равно получают сообщение.",
-  "starterCode": "string broken = \"радио\";\nstring[] channels = { \"панель\", \"радио\", \"связь\" };\ntry\n{\n    foreach (var channel in channels)\n    {\n        if (channel == broken)\n            throw new InvalidOperationException(\"нет связи\");\n        Console.WriteLine($\"{channel}: отправлено\");\n    }\n}\ncatch (InvalidOperationException error)\n{\n    Console.WriteLine(error.Message);\n}\n",
+  "title": "Повтор как обёртка",
+  "purpose": "Декоратор повторяет отправку и не скрывает окончательный отказ.",
+  "statement": "Напиши `Retry`: до `attempts` попыток, после последней неудачи исключение уходит наружу. Повторяется только `InvalidOperationException`; `ArgumentException` (пустой текст) повторять бессмысленно.",
+  "starterCode": "var satellite = new Flaky(failures: 2);\nIChannel channel = new Retry(satellite, attempts: 3);\nforeach (string text in new[] { \"\", \"дым\" })\n{\n    try\n    {\n        channel.Send(text);\n        Console.WriteLine($\"'{text}': доставлено\");\n    }\n    catch (Exception error)\n    {\n        Console.WriteLine($\"'{text}': {error.GetType().Name}\");\n    }\n    Console.WriteLine($\"обращений: {satellite.Calls}\");\n}\n\ninterface IChannel\n{\n    void Send(string text);\n}\n\nclass Flaky(int failures) : IChannel\n{\n    private int left = failures;\n    public int Calls { get; private set; }\n    public void Send(string text)\n    {\n        Calls++;\n        if (text == \"\") throw new ArgumentException(\"пустой текст\");\n        if (left-- > 0) throw new InvalidOperationException(\"нет связи\");\n    }\n}\n\nclass Retry(IChannel inner, int attempts) : IChannel\n{\n    public void Send(string text) => inner.Send(text);\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "панель: отправлено\nрадио: нет связи\nсвязь: отправлено\n"
+      "expectedStdout": "'': ArgumentException\nобращений: 1\n'дым': доставлено\nобращений: 4\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "string broken = \"радио\";",
-          "to": "string broken = \"связь\";"
+          "from": "attempts: 3",
+          "to": "attempts: 1"
         }
       ],
-      "expectedStdout": "панель: отправлено\nрадио: отправлено\nсвязь: нет связи\n"
+      "expectedStdout": "'': ArgumentException\nобращений: 1\n'дым': InvalidOperationException\nобращений: 2\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "failures: 2",
+          "to": "failures: 5"
+        }
+      ],
+      "expectedStdout": "'': ArgumentException\nобращений: 1\n'дым': InvalidOperationException\nобращений: 4\n"
     }
   ],
   "hints": [
-    "Где ловить исключение?",
-    "Внутри цикла, на каждый канал.",
-    "try/catch внутри foreach."
+    "Какую ошибку повтор может исправить, а какую нет?",
+    "Условие в `catch (InvalidOperationException) when (attempt < attempts)`.",
+    "for (int attempt = 1; ; attempt++) { try { inner.Send(text); return; } catch … when … { } }"
   ],
-  "solution": "string broken = \"радио\";\nstring[] channels = { \"панель\", \"радио\", \"связь\" };\nforeach (var channel in channels)\n{\n    try\n    {\n        if (channel == broken)\n            throw new InvalidOperationException(\"нет связи\");\n        Console.WriteLine($\"{channel}: отправлено\");\n    }\n    catch (InvalidOperationException error)\n    {\n        Console.WriteLine($\"{channel}: {error.Message}\");\n    }\n}\n",
-  "explanation": "Один сбой не останавливает рассылку.",
-  "difficulty": "medium",
-  "purpose": "Собрать уведомления с обработкой сбоя канала."
+  "solution": "var satellite = new Flaky(failures: 2);\nIChannel channel = new Retry(satellite, attempts: 3);\nforeach (string text in new[] { \"\", \"дым\" })\n{\n    try\n    {\n        channel.Send(text);\n        Console.WriteLine($\"'{text}': доставлено\");\n    }\n    catch (Exception error)\n    {\n        Console.WriteLine($\"'{text}': {error.GetType().Name}\");\n    }\n    Console.WriteLine($\"обращений: {satellite.Calls}\");\n}\n\ninterface IChannel\n{\n    void Send(string text);\n}\n\nclass Flaky(int failures) : IChannel\n{\n    private int left = failures;\n    public int Calls { get; private set; }\n    public void Send(string text)\n    {\n        Calls++;\n        if (text == \"\") throw new ArgumentException(\"пустой текст\");\n        if (left-- > 0) throw new InvalidOperationException(\"нет связи\");\n    }\n}\n\nclass Retry(IChannel inner, int attempts) : IChannel\n{\n    public void Send(string text)\n    {\n        for (int attempt = 1; ; attempt++)\n        {\n            try\n            {\n                inner.Send(text);\n                return;\n            }\n            catch (InvalidOperationException) when (attempt < attempts)\n            {\n            }\n        }\n    }\n}\n",
+  "explanation": "Ошибка в данных не исчезнет от повторов. Слепой повтор любых ошибок только прячет их и тратит время.",
+  "difficulty": "hard"
 }

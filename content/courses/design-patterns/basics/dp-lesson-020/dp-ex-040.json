@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-040",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Проверка доступа",
-  "statement": "Заместитель пускает к отчёту только роль `admin`.",
-  "starterCode": "string role = \"guest\";\nIReport report = new Guarded(new Report(), role);\nConsole.WriteLine(report.Read());\n\ninterface IReport\n{\n    string Read();\n}\n\nclass Report : IReport\n{\n    public string Read() => \"секретный отчёт\";\n}\n\nclass Guarded(IReport inner, string role) : IReport\n{\n    public string Read() => inner.Read();\n}\n",
+  "title": "Доступ по роли",
+  "purpose": "Защитный заместитель проверяет права до обращения к объекту.",
+  "statement": "Читать журнал могут все, а очищать — только `инженер`. Напиши `GuardedJournal`: для остальных `Clear` бросает `UnauthorizedAccessException`, и журнал не меняется.",
+  "starterCode": "var journal = new Journal();\nforeach (string role in new[] { \"гость\", \"инженер\" })\n{\n    IJournal access = new GuardedJournal(journal, role);\n    try\n    {\n        access.Clear();\n        Console.WriteLine($\"{role}: очищено, записей {access.Count}\");\n    }\n    catch (UnauthorizedAccessException)\n    {\n        Console.WriteLine($\"{role}: нельзя, записей {access.Count}\");\n    }\n}\n\ninterface IJournal\n{\n    int Count { get; }\n    void Clear();\n}\n\nclass Journal : IJournal\n{\n    public int Count { get; private set; } = 12;\n    public void Clear() => Count = 0;\n}\n\nclass GuardedJournal(IJournal inner, string role) : IJournal\n{\n    public int Count => inner.Count;\n    public void Clear()\n    {\n        inner.Clear();\n        if (role != \"инженер\")\n            throw new UnauthorizedAccessException();\n    }\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "доступ запрещён\n"
+      "expectedStdout": "гость: нельзя, записей 12\nинженер: очищено, записей 0\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "string role = \"guest\";",
-          "to": "string role = \"admin\";"
+          "from": "{ \"гость\", \"инженер\" }",
+          "to": "{ \"гость\", \"пилот\" }"
         }
       ],
-      "expectedStdout": "секретный отчёт\n"
+      "expectedStdout": "гость: нельзя, записей 12\nпилот: нельзя, записей 12\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ \"гость\", \"инженер\" }",
+          "to": "{ \"инженер\" }"
+        }
+      ],
+      "expectedStdout": "инженер: очищено, записей 0\n"
     }
   ],
   "hints": [
-    "Что проверить перед вызовом?",
-    "Роль.",
-    "role == \"admin\" ? inner.Read() : \"доступ запрещён\""
+    "Для какого метода проверка нужна, а какой просто передаётся дальше?",
+    "Проверь роль до вызова `inner.Clear()`.",
+    "if (role != \"инженер\") throw new UnauthorizedAccessException();"
   ],
-  "solution": "string role = \"guest\";\nIReport report = new Guarded(new Report(), role);\nConsole.WriteLine(report.Read());\n\ninterface IReport\n{\n    string Read();\n}\n\nclass Report : IReport\n{\n    public string Read() => \"секретный отчёт\";\n}\n\nclass Guarded(IReport inner, string role) : IReport\n{\n    public string Read() => role == \"admin\" ? inner.Read() : \"доступ запрещён\";\n}\n",
-  "explanation": "Настоящий отчёт не знает о ролях.",
-  "difficulty": "medium",
-  "purpose": "Отложить загрузку объекта заместителем."
+  "solution": "var journal = new Journal();\nforeach (string role in new[] { \"гость\", \"инженер\" })\n{\n    IJournal access = new GuardedJournal(journal, role);\n    try\n    {\n        access.Clear();\n        Console.WriteLine($\"{role}: очищено, записей {access.Count}\");\n    }\n    catch (UnauthorizedAccessException)\n    {\n        Console.WriteLine($\"{role}: нельзя, записей {access.Count}\");\n    }\n}\n\ninterface IJournal\n{\n    int Count { get; }\n    void Clear();\n}\n\nclass Journal : IJournal\n{\n    public int Count { get; private set; } = 12;\n    public void Clear() => Count = 0;\n}\n\nclass GuardedJournal(IJournal inner, string role) : IJournal\n{\n    public int Count => inner.Count;\n    public void Clear()\n    {\n        if (role != \"инженер\")\n            throw new UnauthorizedAccessException();\n        inner.Clear();\n    }\n}\n",
+  "explanation": "Проверка стоит перед вызовом: сначала права, потом действие. Сам журнал о ролях не знает.",
+  "difficulty": "medium"
 }

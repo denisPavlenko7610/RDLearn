@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-053",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Подписка на счёт",
-  "statement": "Вызывай событие при изменении счёта.",
-  "starterCode": "int points = 7;\nvar score = new Score();\nscore.Changed += value => Console.WriteLine($\"счёт {value}\");\nscore.Add(points);\nscore.Add(points);\n\nclass Score\n{\n    public event Action<int>? Changed;\n    private int total;\n\n    public void Add(int amount)\n    {\n        total += amount;\n    }\n}\n",
+  "title": "Обновить экран и рекорд",
+  "purpose": "Источник сообщает об изменении один раз, а реагируют все, кто подписан.",
+  "statement": "Добавь в `Score` событие `Changed` и вызывай его, только если счёт действительно изменился. Без подписчиков программа не должна падать.",
+  "starterCode": "var score = new Score();\nscore.Add(5);\nint best = 0;\nscore.Changed += value => Console.WriteLine($\"счёт {value}\");\nscore.Changed += value => best = Math.Max(best, value);\nforeach (int points in new[] { 10, 0, 25 })\n    score.Add(points);\nConsole.WriteLine($\"рекорд {best}\");\n\nclass Score\n{\n    private int total;\n    public event Action<int>? Changed;\n\n    public void Add(int points)\n    {\n        total += points;\n        Changed!.Invoke(total);\n    }\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "счёт 7\nсчёт 14\n"
+      "expectedStdout": "счёт 15\nсчёт 40\nрекорд 40\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "int points = 7;",
-          "to": "int points = 4;"
+          "from": "{ 10, 0, 25 }",
+          "to": "{ 0, 0 }"
         }
       ],
-      "expectedStdout": "счёт 4\nсчёт 8\n"
+      "expectedStdout": "рекорд 0\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ 10, 0, 25 }",
+          "to": "{ 50, -20 }"
+        }
+      ],
+      "expectedStdout": "счёт 55\nсчёт 35\nрекорд 55\n"
     }
   ],
   "hints": [
-    "Как вызвать событие без подписчиков безопасно?",
-    "Через ?.Invoke.",
-    "Changed?.Invoke(total);"
+    "Когда событие лишнее?",
+    "Сравни старое и новое значение до вызова, а вызывай через `?.Invoke`.",
+    "if (points == 0) return; total += points; Changed?.Invoke(total);"
   ],
-  "solution": "int points = 7;\nvar score = new Score();\nscore.Changed += value => Console.WriteLine($\"счёт {value}\");\nscore.Add(points);\nscore.Add(points);\n\nclass Score\n{\n    public event Action<int>? Changed;\n    private int total;\n\n    public void Add(int amount)\n    {\n        total += amount;\n        Changed?.Invoke(total);\n    }\n}\n",
-  "explanation": "Подписчик узнаёт о каждом изменении.",
-  "difficulty": "medium",
-  "purpose": "Подписать и отписать наблюдателя."
+  "solution": "var score = new Score();\nscore.Add(5);\nint best = 0;\nscore.Changed += value => Console.WriteLine($\"счёт {value}\");\nscore.Changed += value => best = Math.Max(best, value);\nforeach (int points in new[] { 10, 0, 25 })\n    score.Add(points);\nConsole.WriteLine($\"рекорд {best}\");\n\nclass Score\n{\n    private int total;\n    public event Action<int>? Changed;\n\n    public void Add(int points)\n    {\n        if (points == 0) return;\n        total += points;\n        Changed?.Invoke(total);\n    }\n}\n",
+  "explanation": "Подписчиков в первой строке ещё нет, и это нормальная ситуация, а не ошибка.",
+  "difficulty": "medium"
 }

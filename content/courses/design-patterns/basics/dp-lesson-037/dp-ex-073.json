@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-073",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Проверка ввода",
-  "statement": "Верни ошибку для отрицательного веса.",
-  "starterCode": "int weight = -3;\nConsole.WriteLine(Check(weight));\n\nstatic string Check(int value) => $\"вес {value}\";\n",
+  "title": "Проверка заявки",
+  "purpose": "Причина отказа возвращается вместе с результатом.",
+  "statement": "Допиши `Validate`: пустое имя — `нет имени`, вес не больше нуля — `неверный вес`, вес больше 100 — `слишком тяжело`. Верная заявка возвращает `Ok` со стоимостью: вес умножить на 3.",
+  "starterCode": "foreach (var (name, weight) in new[] { (\"ящик\", 100), (\"\", 5), (\"камень\", 0) })\n{\n    var result = Validate(name, weight);\n    Console.WriteLine(result.Error is null ? $\"{name}: {result.Value}\" : $\"отказ: {result.Error}\");\n}\n\nstatic Result Validate(string name, int weight)\n{\n    return Result.Ok(weight * 3);\n}\n\nrecord Result(int Value, string? Error)\n{\n    public static Result Ok(int value) => new(value, null);\n    public static Result Fail(string error) => new(0, error);\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "ошибка: вес меньше нуля\n"
+      "expectedStdout": "ящик: 300\nотказ: нет имени\nотказ: неверный вес\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "int weight = -3;",
-          "to": "int weight = 6;"
+          "from": "(\"ящик\", 100)",
+          "to": "(\"ящик\", 101)"
         }
       ],
-      "expectedStdout": "вес 6\n"
+      "expectedStdout": "отказ: слишком тяжело\nотказ: нет имени\nотказ: неверный вес\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "(\"\", 5)",
+          "to": "(\"бак\", -1)"
+        }
+      ],
+      "expectedStdout": "ящик: 300\nотказ: неверный вес\nотказ: неверный вес\n"
     }
   ],
   "hints": [
-    "Что вернуть при отрицательном?",
-    "Текст ошибки.",
-    "value < 0 ? \"ошибка: вес меньше нуля\" : $\"вес {value}\""
+    "Сколько разных причин отказа и как их различит вызывающий?",
+    "Каждая проверка заканчивается `return Result.Fail(\"…\")`, успех — в самом конце.",
+    "if (weight > 100) return Result.Fail(\"слишком тяжело\");"
   ],
-  "solution": "int weight = -3;\nConsole.WriteLine(Check(weight));\n\nstatic string Check(int value) => value < 0 ? \"ошибка: вес меньше нуля\" : $\"вес {value}\";\n",
-  "explanation": "Отказ возвращается, а не бросается.",
-  "difficulty": "easy",
-  "purpose": "Вернуть отказ значением и не потерять ошибку."
+  "solution": "foreach (var (name, weight) in new[] { (\"ящик\", 100), (\"\", 5), (\"камень\", 0) })\n{\n    var result = Validate(name, weight);\n    Console.WriteLine(result.Error is null ? $\"{name}: {result.Value}\" : $\"отказ: {result.Error}\");\n}\n\nstatic Result Validate(string name, int weight)\n{\n    if (name == \"\") return Result.Fail(\"нет имени\");\n    if (weight <= 0) return Result.Fail(\"неверный вес\");\n    if (weight > 100) return Result.Fail(\"слишком тяжело\");\n    return Result.Ok(weight * 3);\n}\n\nrecord Result(int Value, string? Error)\n{\n    public static Result Ok(int value) => new(value, null);\n    public static Result Fail(string error) => new(0, error);\n}\n",
+  "explanation": "Вызывающий получает либо цену, либо причину. Забыть про отказ трудно: он виден в типе.",
+  "difficulty": "medium"
 }

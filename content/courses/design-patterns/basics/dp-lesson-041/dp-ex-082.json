@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-082",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Обосновать абстракцию",
-  "statement": "Появился второй способ скидки. Теперь интерфейс нужен: выбери по имени.",
-  "starterCode": "string kind = \"half\";\nIDiscount discount = new None();\nConsole.WriteLine(discount.Apply(200));\n\ninterface IDiscount\n{\n    int Apply(int price);\n}\n\nclass None : IDiscount\n{\n    public int Apply(int price) => price;\n}\n",
+  "title": "Когда слой вернулся",
+  "purpose": "Абстракцию вводят в момент, когда появилась вторая причина.",
+  "statement": "Заказчик просит: в портовой зоне налог 0, а с сувениров — фиксированные 5 за штуку. Правил стало три. Замени растущее условие словарём функций `rules`; неизвестная зона считается по обычному правилу `город`.",
+  "starterCode": "using System.Collections.Generic;\n\nint price = 50;\nforeach (string zone in new[] { \"город\", \"порт\", \"сувенир\", \"луна\" })\n    Console.WriteLine($\"{zone}: {Total(zone, price)}\");\n\nstatic int Total(string zone, int price) => zone == \"порт\" ? price : price + price * 20 / 100;\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "100\n"
+      "expectedStdout": "город: 60\nпорт: 50\nсувенир: 55\nлуна: 60\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "string kind = \"half\";",
-          "to": "string kind = \"none\";"
+          "from": "{ \"город\", \"порт\", \"сувенир\", \"луна\" }",
+          "to": "{ \"сувенир\" }"
         }
       ],
-      "expectedStdout": "200\n"
+      "expectedStdout": "сувенир: 55\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "int price = 50;",
+          "to": "int price = 200;"
+        }
+      ],
+      "expectedStdout": "город: 240\nпорт: 200\nсувенир: 205\nлуна: 240\n"
     }
   ],
   "hints": [
-    "Что появилось, чтобы интерфейс был оправдан?",
-    "Вторая реализация.",
-    "kind == \"half\" ? new Half() : new None()"
+    "Что общего у трёх правил: какие данные они получают и что возвращают?",
+    "Тип значения — `Func<int, int>`; для неизвестного ключа возьми `rules[\"город\"]`.",
+    "var rule = rules.GetValueOrDefault(zone, rules[\"город\"]);"
   ],
-  "solution": "string kind = \"half\";\nIDiscount discount = kind == \"half\" ? new Half() : new None();\nConsole.WriteLine(discount.Apply(200));\n\ninterface IDiscount\n{\n    int Apply(int price);\n}\n\nclass None : IDiscount\n{\n    public int Apply(int price) => price;\n}\n\nclass Half : IDiscount\n{\n    public int Apply(int price) => price / 2;\n}\n",
-  "explanation": "Абстракция появилась вместе с изменчивостью.",
-  "difficulty": "medium",
-  "purpose": "Упростить лишнюю абстракцию без потери поведения."
+  "solution": "using System.Collections.Generic;\n\nint price = 50;\nvar rules = new Dictionary<string, Func<int, int>>\n{\n    [\"город\"] = p => p + p * 20 / 100,\n    [\"порт\"] = p => p,\n    [\"сувенир\"] = p => p + 5,\n};\nforeach (string zone in new[] { \"город\", \"порт\", \"сувенир\", \"луна\" })\n{\n    var rule = rules.GetValueOrDefault(zone, rules[\"город\"]);\n    Console.WriteLine($\"{zone}: {rule(price)}\");\n}\n",
+  "explanation": "Хватило функций: ни интерфейса, ни фабрики. Если у правил появятся настройки или имена, их можно будет превратить в классы.",
+  "difficulty": "medium"
 }

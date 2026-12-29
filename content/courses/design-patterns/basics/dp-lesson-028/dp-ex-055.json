@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-055",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Переходы заказа",
-  "statement": "Разреши оплату только из состояния `New`.",
-  "starterCode": "string start = \"Cancelled\";\nConsole.WriteLine(Pay(Enum.Parse<Status>(start)));\n\nstatic string Pay(Status status) => \"оплачен\";\n\nenum Status\n{\n    New,\n    Paid,\n    Cancelled\n}\n",
+  "title": "Состояния заказа",
+  "purpose": "Таблица разрешённых переходов отклоняет всё остальное.",
+  "statement": "Допиши `Next`. Разрешено: `New` — оплатить или отменить, `Paid` — отправить или отменить, `Shipped` — вернуть (`return`) в состояние `Returned`. Остальное возвращает `null`.",
+  "starterCode": "string script = \"pay ship return\";\nvar state = OrderState.New;\nforeach (string action in script.Split(' '))\n{\n    var next = Next(state, action);\n    Console.WriteLine(next is null ? $\"{state}: нельзя {action}\" : $\"{state} -> {next}\");\n    state = next ?? state;\n}\n\nstatic OrderState? Next(OrderState state, string action) => (state, action) switch\n{\n    (OrderState.New, \"pay\") => OrderState.Paid,\n    (_, \"ship\") => OrderState.Shipped,\n    _ => null\n};\n\nenum OrderState { New, Paid, Shipped, Cancelled, Returned }\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "отказ\n"
+      "expectedStdout": "New -> Paid\nPaid -> Shipped\nShipped -> Returned\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "string start = \"Cancelled\";",
-          "to": "string start = \"New\";"
+          "from": "\"pay ship return\"",
+          "to": "\"cancel pay ship\""
         }
       ],
-      "expectedStdout": "оплачен\n"
+      "expectedStdout": "New -> Cancelled\nCancelled: нельзя pay\nCancelled: нельзя ship\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"pay ship return\"",
+          "to": "\"ship pay cancel return\""
+        }
+      ],
+      "expectedStdout": "New: нельзя ship\nNew -> Paid\nPaid -> Cancelled\nCancelled: нельзя return\n"
     }
   ],
   "hints": [
-    "Из какого состояния можно платить?",
-    "Только из New.",
-    "Status.New => \"оплачен\", _ => \"отказ\""
+    "Сколько строк с разрешёнными переходами должно получиться?",
+    "Сопоставь пару `(state, action)` в `switch`, последняя ветка — `_ => null`.",
+    "(OrderState.Shipped, \"return\") => OrderState.Returned,"
   ],
-  "solution": "string start = \"Cancelled\";\nConsole.WriteLine(Pay(Enum.Parse<Status>(start)));\n\nstatic string Pay(Status status) => status switch\n{\n    Status.New => \"оплачен\",\n    _ => \"отказ\"\n};\n\nenum Status\n{\n    New,\n    Paid,\n    Cancelled\n}\n",
-  "explanation": "Недопустимый переход отклонён.",
-  "difficulty": "medium",
-  "purpose": "Запретить недопустимый переход состояния."
+  "solution": "string script = \"pay ship return\";\nvar state = OrderState.New;\nforeach (string action in script.Split(' '))\n{\n    var next = Next(state, action);\n    Console.WriteLine(next is null ? $\"{state}: нельзя {action}\" : $\"{state} -> {next}\");\n    state = next ?? state;\n}\n\nstatic OrderState? Next(OrderState state, string action) => (state, action) switch\n{\n    (OrderState.New, \"pay\") => OrderState.Paid,\n    (OrderState.New, \"cancel\") => OrderState.Cancelled,\n    (OrderState.Paid, \"ship\") => OrderState.Shipped,\n    (OrderState.Paid, \"cancel\") => OrderState.Cancelled,\n    (OrderState.Shipped, \"return\") => OrderState.Returned,\n    _ => null\n};\n\nenum OrderState { New, Paid, Shipped, Cancelled, Returned }\n",
+  "explanation": "Оплата отменённого заказа нигде не запрещена явно: её просто нет среди разрешённых.",
+  "difficulty": "medium"
 }

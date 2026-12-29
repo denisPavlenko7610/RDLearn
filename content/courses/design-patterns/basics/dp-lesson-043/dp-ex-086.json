@@ -2,35 +2,45 @@
   "schemaVersion": 1,
   "id": "dp-ex-086",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "csharp",
   "kind": "ConsoleOutput",
-  "title": "Adapter или Decorator",
-  "statement": "Нужно добавить метку к тексту, не меняя интерфейс.",
-  "starterCode": "string text = \"готово\";\nIMessage message = new Tagged(new Plain(text));\nConsole.WriteLine(message.Read());\n\ninterface IMessage\n{\n    string Read();\n}\n\nclass Plain(string value) : IMessage\n{\n    public string Read() => value;\n}\n\nclass Tagged(IMessage inner) : IMessage\n{\n    public string Read() => inner.Read();\n}\n",
+  "title": "Две обёртки для датчика",
+  "purpose": "Adapter меняет интерфейс, Decorator сохраняет его и добавляет поведение.",
+  "statement": "Старый датчик отдаёт строку `\"-5C\"`, а коду нужен `ISensor.Read()` с числом. Напиши `SensorAdapter`, а затем `RoundedSensor` — декоратор, который округляет показание вниз до десятков.",
+  "starterCode": "foreach (string raw in new[] { \"23C\", \"-5C\" })\n{\n    ISensor sensor = new SensorAdapter(new OldSensor(raw));\n    ISensor rounded = new RoundedSensor(sensor);\n    Console.WriteLine($\"{raw}: {sensor.Read()}, до десятков {rounded.Read()}\");\n}\n\ninterface ISensor\n{\n    int Read();\n}\n\nclass OldSensor(string raw)\n{\n    public string Get() => raw;\n}\n\nclass SensorAdapter(OldSensor old) : ISensor\n{\n    public int Read() => old.Get().Length;\n}\n\nclass RoundedSensor(ISensor inner) : ISensor\n{\n    public int Read() => inner.Read();\n}\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "[Горизонт] готово\n"
+      "expectedStdout": "23C: 23, до десятков 20\n-5C: -5, до десятков -10\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "string text = \"готово\";",
-          "to": "string text = \"ждём\";"
+          "from": "{ \"23C\", \"-5C\" }",
+          "to": "{ \"0C\", \"-10C\" }"
         }
       ],
-      "expectedStdout": "[Горизонт] ждём\n"
+      "expectedStdout": "0C: 0, до десятков 0\n-10C: -10, до десятков -10\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ \"23C\", \"-5C\" }",
+          "to": "{ \"99C\" }"
+        }
+      ],
+      "expectedStdout": "99C: 99, до десятков 90\n"
     }
   ],
   "hints": [
-    "Какой паттерн сохраняет интерфейс?",
-    "Decorator.",
-    "Tagged реализует IMessage и добавляет метку."
+    "У какой обёртки внутри тот же интерфейс, что и снаружи?",
+    "`SensorAdapter` хранит `OldSensor`, `RoundedSensor` хранит `ISensor`.",
+    "public int Read() => (int)Math.Floor(inner.Read() / 10.0) * 10;"
   ],
-  "solution": "string text = \"готово\";\nIMessage message = new Tagged(new Plain(text));\nConsole.WriteLine(message.Read());\n\ninterface IMessage\n{\n    string Read();\n}\n\nclass Plain(string value) : IMessage\n{\n    public string Read() => value;\n}\n\nclass Tagged(IMessage inner) : IMessage\n{\n    public string Read() => $\"[Горизонт] {inner.Read()}\";\n}\n",
-  "explanation": "Клиент не замечает разницы.",
-  "difficulty": "medium",
-  "purpose": "Отличить State от Strategy и Adapter от Decorator."
+  "solution": "foreach (string raw in new[] { \"23C\", \"-5C\" })\n{\n    ISensor sensor = new SensorAdapter(new OldSensor(raw));\n    ISensor rounded = new RoundedSensor(sensor);\n    Console.WriteLine($\"{raw}: {sensor.Read()}, до десятков {rounded.Read()}\");\n}\n\ninterface ISensor\n{\n    int Read();\n}\n\nclass OldSensor(string raw)\n{\n    public string Get() => raw;\n}\n\nclass SensorAdapter(OldSensor old) : ISensor\n{\n    public int Read() => int.Parse(old.Get().TrimEnd('C'));\n}\n\nclass RoundedSensor(ISensor inner) : ISensor\n{\n    public int Read() => (int)Math.Floor(inner.Read() / 10.0) * 10;\n}\n",
+  "explanation": "`RoundedSensor` подойдёт любому датчику, а `SensorAdapter` — только старому. Целочисленное деление для −5 дало бы 0, поэтому нужен `Math.Floor`.",
+  "difficulty": "medium"
 }

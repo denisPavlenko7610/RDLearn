@@ -1,76 +1,122 @@
-# Template Method
+# Template Method: общий порядок шагов
 
-Ты научишься задавать порядок шагов в базовом классе и менять отдельные шаги в наследниках.
+Импорт всегда идёт одинаково: прочитать, разобрать, проверить, сохранить. Меняется только разбор. Порядок запишем один раз.
 
 ## Архив Горизонта
 
-Два импорта отличались только разбором строки, но проверку в одном из них забыли вызвать.
+Импорт из CSV проверял записи до сохранения, импорт из JSON — после. Во второй раз в базу попало сорок неверных строк.
 
-## Скелет алгоритма
+## Скелет в базовом классе
 
 ```csharp run
-foreach (var importer in new Importer[] { new CsvImporter(), new PipeImporter() })
-    Console.WriteLine(importer.Run(importer is CsvImporter ? "a,b" : "a|b|c"));
+using System.Linq;
 
-abstract class Importer
+new CsvImport().Run("5;-1;8");
+new SpaceImport().Run("3 4");
+
+abstract class Import
 {
-    public string Run(string data)
+    public void Run(string text)
     {
-        if (data.Length == 0)
-            return "пусто";
-        var parts = Parse(data);
-        return Save(parts);
+        int[] values = Parse(text);
+        int[] valid = values.Where(v => v >= 0).ToArray();
+        Console.WriteLine($"{GetType().Name}: сохранено {valid.Length} из {values.Length}");
+        Finished();
     }
 
-    protected abstract string[] Parse(string data);
-
-    protected virtual string Save(string[] parts) => $"сохранено {parts.Length}";
+    protected abstract int[] Parse(string text);
+    protected virtual void Finished() { }
 }
 
-class CsvImporter : Importer
+class CsvImport : Import
 {
-    protected override string[] Parse(string data) => data.Split(',');
+    protected override int[] Parse(string text) => text.Split(';').Select(int.Parse).ToArray();
 }
 
-class PipeImporter : Importer
+class SpaceImport : Import
 {
-    protected override string[] Parse(string data) => data.Split('|');
+    protected override int[] Parse(string text) => text.Split(' ').Select(int.Parse).ToArray();
+    protected override void Finished() => Console.WriteLine("архив удалён");
 }
 ```
 
 ```text output
-сохранено 2
-сохранено 3
+CsvImport: сохранено 2 из 3
+SpaceImport: сохранено 2 из 2
+архив удалён
 ```
 
-`Run` не виртуальный: порядок шагов наследник изменить не может.
-
-```quiz dp-q-301
-Кто задаёт порядок шагов?
-- [x] Базовый класс
-- [ ] Каждый наследник по-своему
-- [ ] Вызывающий код
-> Наследники меняют только отдельные шаги.
-```
+Template Method: базовый класс задаёт порядок, наследники заполняют шаги. `Run` не объявлен `virtual`, поэтому пропустить проверку или поменять шаги местами наследник не может.
 
 ```text
-Run: проверка → Parse (абстрактный) → Save (можно переопределить)
+Import.Run: Parse ──► проверка ──► сохранение ──► Finished
+             ▲                                      ▲
+       обязательный шаг                     необязательный (хук)
 ```
 
-## Компромисс
-
-Наследование связывает крепко. Если шаги независимы, передай их функциями: это проще проверять.
-
-```quiz dp-q-302
-Зачем метод Run не делают виртуальным?
-- [x] Чтобы наследник не нарушил порядок
-- [ ] Чтобы он быстрее работал
-- [ ] Иначе нельзя наследовать
-> Обязательные этапы защищены.
+```pairs
+Соедини слово и смысл для метода базового класса.
+abstract = наследник обязан написать этот шаг
+virtual с пустым телом = хук: можно дополнить, можно не трогать
+обычный метод = порядок фиксирован, менять нельзя
+> Чем меньше точек расширения, тем проще наследнику не ошибиться.
 ```
+
+```quiz dp-q-303
+Наследнику нужно сохранять данные до проверки. Что это значит?
+- [x] Это другой процесс, и этот шаблон ему не подходит
+- [ ] Нужно сделать `Run` виртуальным
+- [ ] Нужно скрыть `Run` методом с `new`
+> Если открыть порядок для изменения, базовый класс перестаёт что-либо гарантировать.
+```
+
+## Ловушка конструктора
+
+```predict dp-q-304
+Шаг наследника вызвали из конструктора базового класса. Что напечатает программа?
+---
+new Child();
+
+abstract class Base
+{
+    protected Base() => Step();
+    protected abstract void Step();
+}
+
+class Child : Base
+{
+    private readonly string name;
+    public Child() => name = "готов";
+    protected override void Step() => Console.WriteLine(name ?? "имени ещё нет");
+}
+= имени ещё нет
+> Сначала выполняется конструктор базового класса, и поле наследника ещё пусто. Поэтому виртуальные методы из конструктора не вызывают.
+```
+
+## Наследование или функция
+
+Тот же порядок можно задать без наследования, передав отличающийся шаг функцией:
+
+```csharp run
+using System.Linq;
+
+Run("5;-1;8", text => text.Split(';').Select(int.Parse).ToArray());
+
+static void Run(string text, Func<string, int[]> parse)
+{
+    int[] values = parse(text);
+    Console.WriteLine($"верных {values.Count(v => v >= 0)}");
+}
+```
+
+```text output
+верных 2
+```
+
+Это уже Strategy. Template Method выбирают, когда шагов несколько и у них общее состояние, а функцию — когда отличается один. На хуках построены и готовые каркасы: в Unity ты заполняешь `Start` и `Update`, а порядок вызова определяет движок.
 
 ## Что запомнить
 
-- Скелет в базовом классе.
-- Меняются только шаги.
-- Функции — более лёгкая замена.
+- Порядок шагов живёт в невиртуальном методе базового класса.
+- Обязательные шаги — `abstract`, необязательные — пустые `virtual`.
+- Один отличающийся шаг проще передать функцией.
