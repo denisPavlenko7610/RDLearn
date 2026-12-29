@@ -1,51 +1,50 @@
-import {useEffect} from 'react';
-import {LoadingState, Page, PageHeader} from '../../components/Page';
+import {useEffect, useState} from 'react';
+import {Page, PageHeader} from '../../components/Page';
 import {messages} from '../../locales/index.ts';
 import type {CourseManifest} from '../content/preview-content';
-import {LevelLadder} from '../courses/LevelLadder';
-import {useLadders} from '../courses/useLadders';
 import {CourseTracks} from './CourseTracks';
-import {IntroductionCard} from './IntroductionCard';
 import './course-catalog.css';
 
-/** The learning map: levels of every subject, then the directions built from them. */
+const text = messages.courseCatalog;
+
 export function CourseCatalog({courses, tracks = []}: Pick<CourseManifest, 'courses' | 'tracks'>) {
-    const state = useLadders();
-    const directions = tracks.filter(track => track.courses);
-    // A link to a part of this page arrives before the levels above it have their height.
-    const laidOut = state.status !== 'loading';
+    const [query, setQuery] = useState('');
+    const search = query.trim().toLocaleLowerCase('ru');
+    const matches = search
+        ? courses.filter(({id, title, description}) =>
+            `${title} ${description} ${id}`.toLocaleLowerCase('ru').includes(search))
+        : [];
+
     useEffect(() => {
-        if (laidOut) document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
-    }, [laidOut]);
+        document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
+    }, []);
+
     return (
-        <Page className="course-catalog" crumbs={[{label: messages.courseCatalog.title}]}>
-            <PageHeader
-                title={messages.courseCatalog.title}
-                description={messages.courseCatalog.description}
-                character="mira"
-            />
-            <IntroductionCard />
-            {state.status === 'ready' ? (
-                <div className="learning-map">
-                    {state.ladders.map(ladder => (
-                        <LevelLadder key={ladder.id} ladder={ladder} />
-                    ))}
+        <Page className="course-catalog" crumbs={[{label: text.title}]}>
+            <PageHeader title={text.title} description={text.description} character="mira" />
+            {tracks.length > 0 && <CourseTracks tracks={tracks} courses={courses} />}
+            <details className="practice-tasks">
+                <summary>{text.individualCourses}</summary>
+                <div className="catalog-filters">
+                    <label>
+                        {text.searchCourses}
+                        <input type="search" value={query} onChange={event => setQuery(event.target.value)} />
+                    </label>
                 </div>
-            ) : state.status === 'loading' ? (
-                <LoadingState label={messages.levels.loading} />
-            ) : (
-                <>
-                    <p role="alert">{messages.course.progressError}</p>
-                    <ul>
-                        {courses.map(course => (
+                {search && (matches.length > 0 ? (
+                    <ul className="catalog-count">
+                        {matches.map(course => (
                             <li key={course.id}>
-                                <a href={'/learn/' + course.id}>{course.title}</a>
+                                {course.availability === 'in-preparation' ? (
+                                    <>{course.title} <span>{text.inPreparation}</span></>
+                                ) : (
+                                    <a href={'/learn/' + course.id}>{course.title}</a>
+                                )}
                             </li>
                         ))}
                     </ul>
-                </>
-            )}
-            {directions.length > 0 && <CourseTracks tracks={directions} courses={courses} />}
+                ) : <p role="status">{text.noCourses}</p>)}
+            </details>
         </Page>
     );
 }

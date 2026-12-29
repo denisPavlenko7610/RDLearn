@@ -72,6 +72,29 @@
           "required": {
             "type": "boolean"
           },
+          "level": {
+            "enum": [
+              "junior",
+              "middle",
+              "senior"
+            ]
+          },
+          "moduleLevels": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "junior",
+              "middle"
+            ],
+            "properties": {
+              "junior": {
+                "$ref": "#/$defs/moduleNumbers"
+              },
+              "middle": {
+                "$ref": "#/$defs/moduleNumbers"
+              }
+            }
+          },
           "prerequisiteCourseIds": {
             "type": "array",
             "items": {
@@ -92,6 +115,15 @@
     }
   },
   "$defs": {
+    "moduleNumbers": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      }
+    },
     "nonEmpty": {
       "type": "string",
       "minLength": 1

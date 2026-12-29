@@ -70,7 +70,13 @@ interface TrackManifest {
     id: string;
     title: string;
     courseIds?: string[];
-    courses?: { courseId: string; required: boolean; prerequisiteCourseIds: string[] }[];
+    courses?: {
+        courseId: string;
+        required: boolean;
+        prerequisiteCourseIds: string[];
+        level?: 'junior' | 'middle' | 'senior';
+        moduleLevels?: Record<'junior' | 'middle', number[]>;
+    }[];
 }
 
 const plannedCourses: Record<string, string> = JSON.parse(

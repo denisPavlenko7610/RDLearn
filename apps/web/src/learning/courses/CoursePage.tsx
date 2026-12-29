@@ -69,7 +69,8 @@ export function CoursePage({course}: { course: CoursePackage }) {
             ? levels.ladders.find(({levels}) => levels.some(({courseId}) => courseId === course.id))
             : undefined;
     const level = ladder?.levels.find(({courseId}) => courseId === course.id);
-    const lockedBy = findLock(ladder, course.id);
+    const free = new URLSearchParams(window.location.search).get('free') === '1';
+    const lockedBy = free ? undefined : findLock(ladder, course.id);
     // A closed level has no current place yet, all of it lies ahead.
     const districts =
         currentProgressState?.status === 'ready' && !lockedBy ? currentProgressState.districts : buildCourseMap(course);

@@ -71,7 +71,11 @@ export interface PreviewExercise extends PreviewExerciseLink {
     statement: string;
     starterCode: string;
     /** For a terminal the tests are its goals; see `terminal`. */
-    tests: ({id: string; expectedStdout?: string; grid?: string[]} & Omit<ConsoleOutputTest, 'name' | 'expectedStdout'>)[];
+    tests: ({
+        id: string;
+        expectedStdout?: string;
+        grid?: string[]
+    } & Omit<ConsoleOutputTest, 'name' | 'expectedStdout'>)[];
     /** The pretend computer of a `Terminal` exercise. */
     terminal?: TerminalSetup;
     hints: string[];
@@ -82,7 +86,7 @@ export interface PreviewExercise extends PreviewExerciseLink {
         revision: number;
         /** Only the required ones: programs for characters do not hold back the lesson. */
         exercises: AchievementModule['exercises'];
-        requests?: {id: string; title: string; speaker: StorySpeaker}[];
+        requests?: { id: string; title: string; speaker: StorySpeaker }[];
         after?: StoryLine;
     };
     next?: ContentLink & { kind: 'exercise' | 'lesson' | 'course' };
@@ -109,9 +113,9 @@ export interface LessonPreview {
     exercises: PreviewExerciseLink[];
     relatedLessons?: ContentLink[];
     /** A topic that explains why; voluntary and outside the progress. */
-    deeper?: ContentLink & {question: string};
+    deeper?: ContentLink & { question: string };
     /** Lessons that lead here, to offer the way back. */
-    sources?: (ContentLink & {id: string})[];
+    sources?: (ContentLink & { id: string })[];
     articles?: ContentLink[];
 }
 
@@ -138,7 +142,7 @@ export interface CoursePackage extends CoursePreview {
     outcome?: string;
     prerequisites?: string[];
     /** The same subject one step harder; absent on the last ready level. */
-    nextLevel?: {title: string; lessonTitle: string; href: string};
+    nextLevel?: { title: string; lessonTitle: string; href: string };
     modules: {
         id: string;
         title: string;
@@ -185,6 +189,8 @@ export interface TrackPreview {
 export interface TrackCourse {
     courseId: string;
     required: boolean;
+    level?: 'junior' | 'middle' | 'senior';
+    moduleLevels?: Record<'junior' | 'middle', number[]>;
     prerequisiteCourseIds: string[];
     title: string;
     hasPackage: boolean;
@@ -202,7 +208,7 @@ export interface LevelLadder {
     id: string;
     title: string;
     /** A level without a course is still being written. */
-    levels: {title: string; description?: string; courseId?: string}[];
+    levels: { title: string; description?: string; courseId?: string }[];
 }
 
 export interface PracticeManifest {

@@ -45,4 +45,4 @@
 в [проекте v2](23_RUNNER_V2.md). Числа из раннего spike (64 KiB, 20 тестов, 5 секунд после инициализации) были
 предварительными ориентирами. Измеренные ограничения и результаты фиксируются в [статусе](STATUS.md).
 
-Python выполняется тем же runner в отдельном Worker: [ADR-014](ADR-014-python-runner.md).
+Python выполняется тем же runner в отдельном Worker: [ADR-014](ADR-014-python-runner.md). JavaScript и SQL — [ADR-025](ADR-025-javascript-sql-runners.md).

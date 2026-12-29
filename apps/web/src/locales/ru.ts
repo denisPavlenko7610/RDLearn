@@ -252,7 +252,10 @@ export const ru = {
         direction: {
             loading: 'Проверяем доступность курсов…',
             optional: 'Дополнительный',
-            blocked: (courses: string) => `Откроется после зачёта: ${courses}`,
+            levels: {junior: 'Базовое понимание', middle: 'Глубокое понимание', senior: 'Экспертный уровень'},
+            levelModules: (level: string, modules: string) => `${level} · модули ${modules}`,
+            freeDescription: 'Замки показывают рекомендуемый порядок. Кнопка Free открывает курсы без прохождения предыдущих.',
+            blocked: (courses: string) => `Откроется после прохождения или зачёта: ${courses}`,
             credit: {
                 course: 'Курс пройден',
                 assessment: 'Знания подтверждены проверкой',
@@ -268,8 +271,11 @@ export const ru = {
             selfCredit: 'Зачесть без проверки',
             back: 'Ко всем курсам',
         },
-        title: 'Все курсы',
-        description: 'Каждый уровень проходит те же темы, но глубже. Пройди один, и откроется следующий.',
+        title: 'Уроки',
+        description: 'Выбери направление, чтобы открыть дорожную карту.',
+        individualCourses: 'Отдельные курсы',
+        searchCourses: 'Поиск по курсам',
+        noCourses: 'Курсы не найдены.',
         tracks: 'Направления',
         trackProgress: (completed: number, total: number) => `Пройдено уроков: ${completed} из ${total}`,
         inPreparation: 'В подготовке',
@@ -291,8 +297,7 @@ export const ru = {
             description: (previous: string) =>
                 `Здесь те же темы, но сложнее, и простые объяснения не повторяются. Сначала пройди «${previous}» или подтверди знания проверкой: она есть в каждом его разделе.`,
             openPrevious: 'К предыдущему уровню',
-            skip: 'Открыть без прохождения',
-            saveFailed: 'Не удалось открыть уровень. Попробуй ещё раз.',
+            free: 'Free открывает уровень без прохождения предыдущего.',
         },
     },
     practiceCatalog: {

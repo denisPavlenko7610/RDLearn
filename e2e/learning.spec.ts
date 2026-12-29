@@ -30,7 +30,9 @@ test("learner completes the first C# exercise in the browser runtime", async ({
                                                                                   page,
                                                                               }) => {
     await page.goto("/learn");
-    await page.locator('.learning-map a[href="/learn/csharp-basic"]').click();
+    await page.getByText("Отдельные курсы", {exact: true}).click();
+    await page.getByRole("searchbox", {name: "Поиск по курсам"}).fill("csharp-basic");
+    await page.locator('.practice-tasks a[href="/learn/csharp-basic"]').click();
     await expect(page.getByRole("heading", {name: "C#: основы"})).toBeVisible();
 
     await page.getByRole("link", {name: "Вывод в консоль: Console.WriteLine"}).click();
@@ -95,7 +97,7 @@ test("learner completes the first C# exercise in the browser runtime", async ({
 
 test("deep links open directly and survive reload", async ({page}) => {
     const routes = [
-        {path: "/learn", heading: "Все курсы"},
+        {path: "/learn", heading: "Уроки"},
         {path: "/learn/csharp-basic", heading: "C#: основы"},
         {
             path: "/learn/csharp-basic/cs-lesson-001",
@@ -651,7 +653,7 @@ test("guests are offered to sign in, may refuse, and never download Firebase", a
     await expect(panel).toBeHidden();
 
     await page.goto("/learn");
-    await expect(page.getByRole("heading", {name: "Все курсы"})).toBeVisible();
+    await expect(page.getByRole("heading", {name: "Уроки"})).toBeVisible();
     await expect(panel).toBeHidden();
     await page.getByRole("button", {name: "Войти", exact: true}).click();
     await expect(panel).toBeVisible();
