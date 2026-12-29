@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-084",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Повреждённый JSON",
+  "statement": "Выведи «повреждено», если текст не разбирается.",
+  "starterCode": "using System.Text.Json;\n\nstring text = \"{broken\";\nvar save = JsonSerializer.Deserialize<Save>(text)!;\nConsole.WriteLine(save.Level);\n\nrecord Save(int Level);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "повреждено\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string text = \"{broken\";",
+          "to": "string text = \"{\\\"Level\\\":2}\";"
+        }
+      ],
+      "expectedStdout": "2\n"
+    }
+  ],
+  "hints": [
+    "Какое исключение даёт разбор?",
+    "JsonException.",
+    "try { Deserialize } catch (JsonException)"
+  ],
+  "solution": "using System.Text.Json;\n\nstring text = \"{broken\";\ntry\n{\n    var save = JsonSerializer.Deserialize<Save>(text)!;\n    Console.WriteLine(save.Level);\n}\ncatch (JsonException)\n{\n    Console.WriteLine(\"повреждено\");\n}\n\nrecord Save(int Level);\n",
+  "explanation": "Ошибка разбора не должна ронять программу.",
+  "difficulty": "easy",
+  "purpose": "Проверить импортируемые данные до применения."
+}

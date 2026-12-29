@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-086",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Убрать случайность",
+  "statement": "Сделай данные теста воспроизводимыми: генератор с фиксированным зерном даёт одну и ту же последовательность.",
+  "starterCode": "int seed = 42;\nvar first = new Random();\nvar second = new Random();\nbool same = true;\nfor (int i = 0; i < 5; i++)\n    same &= first.Next(100) == second.Next(100);\nConsole.WriteLine($\"{seed} {same}\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "42 True\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int seed = 42;",
+          "to": "int seed = 7;"
+        }
+      ],
+      "expectedStdout": "7 True\n"
+    }
+  ],
+  "hints": [
+    "Что делает генератор повторяемым?",
+    "Одинаковое зерно.",
+    "new Random(seed)"
+  ],
+  "solution": "int seed = 42;\nvar first = new Random(seed);\nvar second = new Random(seed);\nbool same = true;\nfor (int i = 0; i < 5; i++)\n    same &= first.Next(100) == second.Next(100);\nConsole.WriteLine($\"{seed} {same}\");\n",
+  "explanation": "Одно зерно даёт одну последовательность в пределах одной версии среды.",
+  "difficulty": "medium",
+  "purpose": "Проверить границы набором случаев и убрать случайность из теста."
+}

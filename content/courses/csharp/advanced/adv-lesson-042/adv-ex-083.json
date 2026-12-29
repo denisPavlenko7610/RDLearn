@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-083",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Импорт сохранения",
+  "statement": "Прими уровень только из диапазона 1–10, иначе выведи «отклонено».",
+  "starterCode": "using System.Text.Json;\n\nint level = 50;\nvar save = JsonSerializer.Deserialize<Save>($$\"\"\"{\"Level\":{{level}}}\"\"\")!;\nConsole.WriteLine($\"уровень {save.Level}\");\n\nrecord Save(int Level);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "отклонено\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int level = 50;",
+          "to": "int level = 3;"
+        }
+      ],
+      "expectedStdout": "уровень 3\n"
+    }
+  ],
+  "hints": [
+    "Что проверить после разбора?",
+    "Диапазон значения.",
+    "save.Level is < 1 or > 10"
+  ],
+  "solution": "using System.Text.Json;\n\nint level = 50;\nvar save = JsonSerializer.Deserialize<Save>($$\"\"\"{\"Level\":{{level}}}\"\"\")!;\nif (save.Level is < 1 or > 10)\n    Console.WriteLine(\"отклонено\");\nelse\n    Console.WriteLine($\"уровень {save.Level}\");\n\nrecord Save(int Level);\n",
+  "explanation": "Синтаксически верные данные могут быть неверными по смыслу.",
+  "difficulty": "medium",
+  "purpose": "Проверить импортируемые данные до применения."
+}

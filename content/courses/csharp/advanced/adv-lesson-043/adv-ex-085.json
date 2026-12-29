@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-085",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Прогон случаев",
+  "statement": "Выведи число случаев, где `IsValid` отвечает не так, как ожидается.",
+  "starterCode": "int max = 10;\nvar cases = new (int Level, bool Expected)[] { (0, false), (1, true), (10, true), (11, false) };\nint failed = 0;\nforeach (var (level, expected) in cases)\n    if (level <= max != expected)\n        failed++;\nConsole.WriteLine(failed);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int max = 10;",
+          "to": "int max = 9;"
+        }
+      ],
+      "expectedStdout": "1\n"
+    }
+  ],
+  "hints": [
+    "Что сравнивать?",
+    "Полученное с ожидаемым.",
+    "if (result != expected) failed++;"
+  ],
+  "solution": "int max = 10;\nvar cases = new (int Level, bool Expected)[] { (0, false), (1, true), (10, true), (11, false) };\nint failed = 0;\nforeach (var (level, expected) in cases)\n    if ((level >= 1 && level <= max) != expected)\n        failed++;\nConsole.WriteLine(failed);\n",
+  "explanation": "Ошибка в границе видна по провалившимся случаям.",
+  "difficulty": "medium",
+  "purpose": "Проверить границы набором случаев и убрать случайность из теста."
+}

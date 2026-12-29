@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-088",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Отправить один раз",
+  "statement": "Тревога должна уйти один раз, даже если показаний выше порога несколько. Выведи число отправок.",
+  "starterCode": "int[] readings = { 3, 9, 8 };\nvar spy = new Spy();\nforeach (int reading in readings)\n    if (reading > 5)\n        spy.Send(\"тревога\");\nConsole.WriteLine(spy.Count);\n\nclass Spy\n{\n    public int Count;\n    public void Send(string text) => Count++;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int[] readings = { 3, 9, 8 };",
+          "to": "int[] readings = { 1, 2 };"
+        }
+      ],
+      "expectedStdout": "0\n"
+    }
+  ],
+  "hints": [
+    "Как запомнить, что уже отправили?",
+    "Флагом.",
+    "if (reading > 5 && !sent)"
+  ],
+  "solution": "int[] readings = { 3, 9, 8 };\nvar spy = new Spy();\nbool sent = false;\nforeach (int reading in readings)\n    if (reading > 5 && !sent)\n    {\n        spy.Send(\"тревога\");\n        sent = true;\n    }\nConsole.WriteLine(spy.Count);\n\nclass Spy\n{\n    public int Count;\n    public void Send(string text) => Count++;\n}\n",
+  "explanation": "Шпион показывает, сколько раз вызвали отправку.",
+  "difficulty": "medium",
+  "purpose": "Подменить часы и отправителя в тесте."
+}

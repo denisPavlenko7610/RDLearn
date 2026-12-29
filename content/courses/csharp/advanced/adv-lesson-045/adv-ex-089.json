@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-089",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Убрать за собой",
+  "statement": "Хранилище в памяти должно очищаться после каждого прогона. Выведи, сколько записей осталось.",
+  "starterCode": "using System.Collections.Generic;\n\nint runs = 3;\nvar store = new Dictionary<int, string>();\nfor (int run = 0; run < runs; run++)\n{\n    try\n    {\n        store[run] = \"данные\";\n    }\n    finally\n    {\n    }\n}\nConsole.WriteLine($\"{runs} {store.Count}\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "3 0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int runs = 3;",
+          "to": "int runs = 6;"
+        }
+      ],
+      "expectedStdout": "6 0\n"
+    }
+  ],
+  "hints": [
+    "Где чистить?",
+    "В finally.",
+    "store.Clear() в блоке finally."
+  ],
+  "solution": "using System.Collections.Generic;\n\nint runs = 3;\nvar store = new Dictionary<int, string>();\nfor (int run = 0; run < runs; run++)\n{\n    try\n    {\n        store[run] = \"данные\";\n    }\n    finally\n    {\n        store.Clear();\n    }\n}\nConsole.WriteLine($\"{runs} {store.Count}\");\n",
+  "explanation": "Очистка выполняется при любом исходе прогона.",
+  "difficulty": "easy",
+  "purpose": "Изолировать тест и проверить договор хранилища."
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-081",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Миграция v1 → v2",
+  "statement": "Сохранение версии 1 не содержит единицу измерения. При миграции добавь `\"C\"`.",
+  "starterCode": "int celsius = 21;\nvar save = Migrate(new Save(1, celsius, null));\nConsole.WriteLine($\"{save.Version} {save.Celsius} {save.Unit}\");\n\nstatic Save Migrate(Save value) => value;\n\nrecord Save(int Version, int Celsius, string? Unit);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2 21 C\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int celsius = 21;",
+          "to": "int celsius = -5;"
+        }
+      ],
+      "expectedStdout": "2 -5 C\n"
+    }
+  ],
+  "hints": [
+    "Что меняется при переходе на v2?",
+    "Версия и появление единицы.",
+    "1 => new Save(2, value.Celsius, \"C\")"
+  ],
+  "solution": "int celsius = 21;\nvar save = Migrate(new Save(1, celsius, null));\nConsole.WriteLine($\"{save.Version} {save.Celsius} {save.Unit}\");\n\nstatic Save Migrate(Save value) => value.Version switch\n{\n    1 => new Save(2, value.Celsius, \"C\"),\n    _ => value\n};\n\nrecord Save(int Version, int Celsius, string? Unit);\n",
+  "explanation": "Значения старой записи переносятся в новую.",
+  "difficulty": "easy",
+  "purpose": "Мигрировать данные между версиями и отклонить неизвестную."
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-082",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Неизвестная версия",
+  "statement": "Отклони версию, которую программа не знает, и выведи причину.",
+  "starterCode": "int version = 7;\ntry\n{\n    Console.WriteLine(Read(version));\n}\ncatch (NotSupportedException error)\n{\n    Console.WriteLine(error.Message);\n}\n\nstatic string Read(int version) => \"прочитано\";\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "версия 7\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int version = 7;",
+          "to": "int version = 2;"
+        }
+      ],
+      "expectedStdout": "прочитано\n"
+    }
+  ],
+  "hints": [
+    "Что вернуть для неизвестной версии?",
+    "Ничего: бросить исключение.",
+    "_ => throw new NotSupportedException(...)"
+  ],
+  "solution": "int version = 7;\ntry\n{\n    Console.WriteLine(Read(version));\n}\ncatch (NotSupportedException error)\n{\n    Console.WriteLine(error.Message);\n}\n\nstatic string Read(int version) => version switch\n{\n    1 or 2 => \"прочитано\",\n    _ => throw new NotSupportedException($\"версия {version}\")\n};\n",
+  "explanation": "Явный отказ лучше тихой порчи данных.",
+  "difficulty": "medium",
+  "purpose": "Мигрировать данные между версиями и отклонить неизвестную."
+}

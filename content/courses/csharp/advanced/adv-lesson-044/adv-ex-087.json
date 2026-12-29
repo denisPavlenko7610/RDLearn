@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-087",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Подменить часы",
+  "statement": "Логика должна брать время из `IClock`, а не из настоящих часов.",
+  "starterCode": "int now = 80;\nvar checker = new Deadline(new FixedClock(now), 90);\nConsole.WriteLine(checker.IsLate() ? \"просрочено\" : \"в срок\");\n\ninterface IClock\n{\n    int Now { get; }\n}\n\nclass FixedClock(int now) : IClock\n{\n    public int Now => now;\n}\n\nclass Deadline(IClock clock, int due)\n{\n    public bool IsLate() => due > 0;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "в срок\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int now = 80;",
+          "to": "int now = 100;"
+        }
+      ],
+      "expectedStdout": "просрочено\n"
+    }
+  ],
+  "hints": [
+    "Откуда брать «сейчас»?",
+    "Из переданной зависимости.",
+    "clock.Now > due"
+  ],
+  "solution": "int now = 80;\nvar checker = new Deadline(new FixedClock(now), 90);\nConsole.WriteLine(checker.IsLate() ? \"просрочено\" : \"в срок\");\n\ninterface IClock\n{\n    int Now { get; }\n}\n\nclass FixedClock(int now) : IClock\n{\n    public int Now => now;\n}\n\nclass Deadline(IClock clock, int due)\n{\n    public bool IsLate() => clock.Now > due;\n}\n",
+  "explanation": "Подменённые часы дают предсказуемый тест.",
+  "difficulty": "medium",
+  "purpose": "Подменить часы и отправителя в тесте."
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-090",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Договор хранилища",
+  "statement": "Допиши `Load` так, чтобы для отсутствующего ключа возвращался null, а не исключение.",
+  "starterCode": "using System.Collections.Generic;\n\nstring key = \"b\";\nvar store = new MemoryStore();\nstore.Save(\"a\", \"1\");\nConsole.WriteLine(store.Load(key) ?? \"нет\");\n\nclass MemoryStore\n{\n    private readonly Dictionary<string, string> data = new();\n    public void Save(string name, string value) => data[name] = value;\n    public string? Load(string name) => data[name];\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "нет\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string key = \"b\";",
+          "to": "string key = \"a\";"
+        }
+      ],
+      "expectedStdout": "1\n"
+    }
+  ],
+  "hints": [
+    "Что бросает индексатор?",
+    "KeyNotFoundException.",
+    "data.GetValueOrDefault(name)"
+  ],
+  "solution": "using System.Collections.Generic;\n\nstring key = \"b\";\nvar store = new MemoryStore();\nstore.Save(\"a\", \"1\");\nConsole.WriteLine(store.Load(key) ?? \"нет\");\n\nclass MemoryStore\n{\n    private readonly Dictionary<string, string> data = new();\n    public void Save(string name, string value) => data[name] = value;\n    public string? Load(string name) => data.GetValueOrDefault(name);\n}\n",
+  "explanation": "Договор говорит, что отсутствие — не ошибка.",
+  "difficulty": "medium",
+  "purpose": "Изолировать тест и проверить договор хранилища."
+}
