@@ -99,8 +99,9 @@ test('checks a terminal exercise by its goals', () => {
   const terminal = readJson('courses/foundations/command-line/cli-lesson-001/cli-ex-002.json');
   assert.ok(isValid(terminal), JSON.stringify(isValid.errors));
   assert.deepEqual(findExerciseProblems(terminal), []);
-  assert.match(findExerciseProblems({ ...terminal, solution: 'ls' }).join(), /goal note: the solution does not reach it/);
+  assert.match(findExerciseProblems({ ...terminal, solution: 'ls' }).join(), /goal goal-2: the solution does not reach it/);
   assert.match(findExerciseProblems({ ...terminal, solution: 'ls\ncat nte.txt\ncat note.txt' }).join(), /No such file/);
+  assert.deepEqual(findExerciseProblems({ ...terminal, solution: 'ls\ncat nte.txt || cat note.txt' }), []);
   const idle = [{ id: 'here', title: 'Здесь', cwd: terminal.terminal.cwd }];
   assert.match(findExerciseProblems({ ...terminal, tests: idle }).join(), /without a single command/);
   assert.equal(isValid({ ...terminal, terminal: undefined }), false);

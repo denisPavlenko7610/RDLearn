@@ -135,7 +135,9 @@ test('answers and moves history like the installed Git', {skip: process.platform
             if (!shown.test(line)) return;
             const {stdout, stderr} = steps[index];
             // The real Git also names the main branch of the server.
-            const answer = answers[index].replaceAll(', origin/HEAD', '').replace(/^ {2}remotes\/origin\/HEAD.*\n/m, '');
+            const answer = answers[index]
+                .replaceAll(', origin/HEAD', '')
+                .replace(/^ {2}remotes\/origin\/HEAD.*\n/m, '');
             assert.equal(normalize(stdout + stderr), normalize(answer), `${index}: ${line}`);
         });
     } finally {
@@ -199,10 +201,19 @@ test('checks the result and not the way to it', () => {
         {
             id: 'joined',
             title: 'Joined',
-            git: {[cwd]: {head: 'main', clean: true, branches: {main: {has: ['One', 'Two'], files: {'b.txt': 'b'}}, two: null}}},
+            git: {
+                [cwd]: {
+                    head: 'main',
+                    clean: true,
+                    branches: {main: {has: ['One', 'Two'], files: {'b.txt': 'b'}}, two: null},
+                },
+            },
         },
     ];
-    const setup = {...base, prepare: [...start.split('\n'), 'git switch -c two', 'echo b > b.txt', 'git add .', 'git commit -m "Two"']};
+    const setup = {
+        ...base,
+        prepare: [...start.split('\n'), 'git switch -c two', 'echo b > b.txt', 'git add .', 'git commit -m "Two"'],
+    };
     const check = commands => checkTerminal('id', setup, goals, commands).status;
     assert.equal(check('git switch main\ngit merge two\ngit branch -d two'), 'passed');
     assert.equal(check('git switch main\ngit cherry-pick two\ngit branch -D two'), 'passed');

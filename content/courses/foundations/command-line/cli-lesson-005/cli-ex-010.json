@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "cli-ex-010",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Старые отчёты",
+  "purpose": "Точный шаблон отделяет похожие имена.",
+  "statement": "Удали отчёты с одной цифрой: `report-1.txt` … `report-3.txt`. Отчёты `report-10.txt` и `report-final.txt` нужны. Заодно удали папку `cache` со всем содержимым.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/report-1.txt": "1\n",
+      "/home/trainee/station/report-2.txt": "2\n",
+      "/home/trainee/station/report-3.txt": "3\n",
+      "/home/trainee/station/report-10.txt": "10\n",
+      "/home/trainee/station/report-final.txt": "итог\n",
+      "/home/trainee/station/cache/a.bin": "0\n",
+      "/home/trainee/station/cache/deep/b.bin": "0\n"
+    }
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Старые отчёты и cache удалены",
+      "missing": [
+        "/home/trainee/station/report-1.txt",
+        "/home/trainee/station/report-2.txt",
+        "/home/trainee/station/report-3.txt",
+        "/home/trainee/station/cache"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Нужные отчёты на месте",
+      "exists": [
+        "/home/trainee/station/report-10.txt",
+        "/home/trainee/station/report-final.txt"
+      ]
+    }
+  ],
+  "hints": [
+    "Звёздочка захватит лишнее. Какой знак заменяет ровно один символ?",
+    "`rm report-?.txt`, а папке нужен ключ `-r`."
+  ],
+  "solution": "ls report-?.txt\nrm report-?.txt\nrm -r cache",
+  "explanation": "`?` не подошёл к `10` и `final`, поэтому они уцелели.",
+  "difficulty": "medium"
+}

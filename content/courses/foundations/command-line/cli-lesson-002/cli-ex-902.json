@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "id": "cli-ex-902",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Рен вышел через окно",
+  "purpose": "Заблудиться не страшно, если помнить дорогу домой.",
+  "request": {
+    "programId": "lost-in-archive",
+    "speaker": "iona",
+    "mood": "thinking",
+    "text": "Рен в архиве с утра. Кричит, что видит букву «Я» и чью-то обувь. Обувь его. Проведи его домой, а по пути загляни в карточку.",
+    "after": {
+      "mood": "happy",
+      "text": "Рен дома. Карточка прочитана, обувь на месте. Обе."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Рен снова у буквы «Я». Говорит, там теплее."
+    }
+  },
+  "statement": "Прочитай `card.txt` в папке, которая на уровень выше текущей. Потом вернись в домашнюю папку.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/archive/room-z/shelf",
+    "files": {
+      "/home/trainee/archive/room-z/card.txt": "Комната Я, полка тёплая\n",
+      "/home/trainee/archive/room-z/shelf/shoe.txt": "левый\n"
+    }
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Карточка прочитана",
+      "printed": "Комната Я, полка тёплая"
+    },
+    {
+      "id": "goal-2",
+      "title": "Терминал открыт в домашней папке",
+      "cwd": "/home/trainee"
+    }
+  ],
+  "hints": [
+    "Переходить для чтения не обязательно: путь к файлу может начинаться с `..`.",
+    "`cat ../card.txt`, потом `cd` без аргументов."
+  ],
+  "solution": "cat ../card.txt\ncd",
+  "explanation": "`cat` прочитал файл в другой папке, не уходя из текущей. А `cd` без имени всегда ведёт домой.",
+  "difficulty": "medium"
+}

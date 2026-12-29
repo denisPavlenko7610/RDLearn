@@ -130,6 +130,8 @@ export const modulePlaces: Readonly<Record<string, PlaceId>> = {
     'alg-sorting': 'sortingYard',
     // command-line
     'cli-files': 'terminal',
+    'cli-text': 'printing',
+    'cli-programs': 'factory',
     // git
     'git-history': 'library',
     'git-branches': 'sortingYard',

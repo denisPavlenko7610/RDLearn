@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "id": "cli-ex-904",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Полка «потом разберёмся»",
+  "purpose": "Готовую структуру папок копируют целиком.",
+  "request": {
+    "programId": "sort-later",
+    "speaker": "sam",
+    "mood": "worried",
+    "text": "Четырнадцать банок без подписи. Одна тикает. Разложи хоть что-то, а тикающую отнеси Рену.",
+    "after": {
+      "mood": "happy",
+      "text": "Крупы, специи, порядок! Рен говорит, это был будильник. Верю."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "На полке снова банка. Внутри записка: «потом»."
+    }
+  },
+  "statement": "Создай папку `kitchen/spices`. Перенеси туда `pepper.txt` и `salt.txt`. Файл `ticking.txt` отправь в `workshop` под именем `for-ren.txt`. Потом сделай копию всей папки `kitchen` под именем `kitchen-backup`.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/pepper.txt": "перец\n",
+      "/home/trainee/station/salt.txt": "соль\n",
+      "/home/trainee/station/ticking.txt": "тик\n",
+      "/home/trainee/station/workshop": null
+    }
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Специи на своей полке",
+      "exists": [
+        "/home/trainee/station/kitchen/spices/pepper.txt",
+        "/home/trainee/station/kitchen/spices/salt.txt"
+      ],
+      "missing": [
+        "/home/trainee/station/pepper.txt",
+        "/home/trainee/station/salt.txt"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Тикающая банка у Рена",
+      "contents": {
+        "/home/trainee/station/workshop/for-ren.txt": "тик"
+      },
+      "missing": [
+        "/home/trainee/station/ticking.txt"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Копия кухни готова",
+      "exists": [
+        "/home/trainee/station/kitchen-backup/spices/pepper.txt",
+        "/home/trainee/station/kitchen-backup/spices/salt.txt"
+      ]
+    }
+  ],
+  "hints": [
+    "Цепочку папок создаёт `mkdir -p`.",
+    "Папку копируют с ключом: `cp -r kitchen kitchen-backup`."
+  ],
+  "solution": "mkdir -p kitchen/spices\nmv pepper.txt salt.txt kitchen/spices\nmv ticking.txt workshop/for-ren.txt\ncp -r kitchen kitchen-backup",
+  "explanation": "`mv` одной командой и перенёс файл, и дал ему новое имя.",
+  "difficulty": "medium"
+}

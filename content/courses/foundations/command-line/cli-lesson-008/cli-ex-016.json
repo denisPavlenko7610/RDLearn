@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "cli-ex-016",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Найти и перенести",
+  "purpose": "Найденное имя сразу идёт в дело.",
+  "statement": "Где-то в папках спрятан файл `key.txt`. Найди его и перенеси в папку `safe`.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/rooms/3/drawer/key.txt": "7781\n",
+      "/home/trainee/station/rooms/1/lamp.txt": "лампа\n",
+      "/home/trainee/station/safe": null
+    }
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Ключ в сейфе",
+      "contents": {
+        "/home/trainee/station/safe/key.txt": "7781"
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "На старом месте его нет",
+      "missing": [
+        "/home/trainee/station/rooms/3/drawer/key.txt"
+      ]
+    }
+  ],
+  "hints": [
+    "Сначала узнай путь: `find . -name \"key.txt\"`.",
+    "Потом `mv` с этим путём, последней папка `safe`."
+  ],
+  "solution": "find . -name \"key.txt\"\nmv rooms/3/drawer/key.txt safe",
+  "explanation": "`find` дал готовый путь, его осталось передать `mv`.",
+  "difficulty": "medium"
+}

@@ -38,6 +38,8 @@ test('moves between folders and shows paths', () => {
     assert.equal(out('cd logs/../logs/.', 'cd ..', 'pwd'), '/home/trainee\n');
     assert.equal(out('cd /', 'cd', 'pwd'), '/home/trainee\n');
     assert.equal(out('cd ../../../..', 'pwd'), '/\n');
+    assert.equal(out('cd logs', 'cd ..', 'cd -'), '/home/trainee/logs\n');
+    assert.equal(last('cd -').problem, 'path');
     assert.equal(last('cd nowhere').problem, 'path');
     assert.equal(last('cd logs/day.txt').problem, 'folder');
     assert.equal(shortPath(setup, '/home/trainee/logs'), '~/logs');
@@ -130,7 +132,7 @@ test('explains mistakes instead of crashing', () => {
         assert.equal(step.problem, problem, command);
         assert.ok(step.stderr, command);
     }
-    assert.equal(out('rm --help'), 'rm [-r] <path>\n');
+    assert.equal(out('rm --help'), 'usage: rm [-r] <path>\n');
     assert.equal(run(...Array(maxTerminalCommands + 5).fill('pwd')).steps.length, maxTerminalCommands);
     const grown = run('echo 0123456789 > a', ...Array(40).fill('cat a a > b; cat b b > a'));
     assert.ok(grown.steps.some(step => step.problem === 'unsupported'));
@@ -204,4 +206,14 @@ test('rejects wrong solutions and names the goal that is left', () => {
     assert.deepEqual(left(check(...right.with(2, 'kill -9 101 202'))), ['stopped']);
     assert.deepEqual(left(check(...right.with(4, 'echo "ERROR pump"'))), ['seen']);
     assert.ok(isRunnerResult(check()));
+});
+
+test('searches in folders, sorts and counts repeats', () => {
+    assert.equal(out('grep -rin error logs'), 'logs/day.txt:2:ERROR pump\nlogs/night.txt:1:error door\n');
+    assert.equal(out('grep -v ok logs/day.txt'), 'ERROR pump\n');
+    assert.equal(out('grep -c ok logs/day.txt'), '2\n');
+    assert.equal(last('grep -c missing logs/day.txt').code, 1);
+    assert.equal(out('sort logs/day.txt | uniq -c | sort -rn'), '      2 ok\n      1 ERROR pump\n');
+    assert.equal(out('ls', 'pwd', 'history'), '    1  ls\n    2  pwd\n    3  history\n');
+    assert.equal(last('grep -iz error logs/day.txt').problem, 'usage');
 });

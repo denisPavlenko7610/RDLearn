@@ -116,18 +116,54 @@ function cut(call: Call, fromEnd: boolean) {
     return joinLines(fromEnd ? all.slice(Math.max(all.length - amount, 0)) : all.slice(0, amount));
 }
 
+function grep(call: Call): string {
+    need(call, 1);
+    const {flags, state} = call;
+    const [text, ...paths] = call.values;
+    // Select-String ignores the case on its own.
+    const anyCase = flags.has('-i') || call.name.toLowerCase() === 'select-string';
+    const fold = (value: string) => (anyCase ? value.toLowerCase() : value);
+    const find = (source: string, label = '') => {
+        const found = lines(source)
+            .map((line, index) => ({line, number: index + 1}))
+            .filter(({line}) => fold(line).includes(fold(text)) !== flags.has('-v'));
+        if (flags.has('-c')) return [`${label}${found.length}`];
+        return found.map(({line, number}) => `${label}${flags.has('-n') ? `${number}:` : ''}${line}`);
+    };
+    const files = !flags.has('-r')
+        ? paths
+        : (paths.length ? paths : ['.']).flatMap(path => {
+              const root = existing(call, path);
+              const prefix = path.replace(/\/+$/, '');
+              return [...state.files.keys()]
+                  .filter(item => isInside(item, root) && !isFolder(state, item) && !item.includes('/.git/'))
+                  .sort()
+                  .map(item => `${prefix}/${item.slice(root === '/' ? 1 : root.length + 1)}`);
+          });
+    const found =
+        files.length > 1 || flags.has('-r')
+            ? files.flatMap(path => find(readFile(call, path), `${path}:`))
+            : find(input(call, files));
+    // As in bash: nothing found is a failure for `&&`, though not a mistake.
+    if (found.length === 0 || (flags.has('-c') && found.every(line => /(?:^|:)0$/.test(line)))) state.code = 1;
+    return joinLines(found);
+}
+
 export const fileCommands: Command[] = [
     {names: ['pwd', 'get-location'], usage: 'pwd', run: ({state}) => `${state.cwd}\n`},
     {
         names: ['cd', 'set-location'],
-        usage: 'cd <folder>',
+        usage: 'cd <folder>|..|-',
         run: call => {
-            const path = call.values[0] ?? '~';
+            const isBack = call.values[0] === '-';
+            if (isBack && !call.state.previousCwd) fail(call, 'path', 'there is no previous folder yet');
+            const path = isBack ? call.state.previousCwd! : (call.values[0] ?? '~');
             const full = existing(call, path);
             if (!isFolder(call.state, full)) fail(call, 'folder', `${path}: Not a directory`);
             if (!mayUse(call.state, full, runRight)) fail(call, 'permission', `${path}: Permission denied`);
+            call.state.previousCwd = call.state.cwd;
             call.state.cwd = full;
-            return '';
+            return isBack ? `${full}\n` : '';
         },
     },
     {
@@ -247,22 +283,36 @@ export const fileCommands: Command[] = [
     {names: ['tail'], usage: 'tail [-n 10] <file>', options: ['-n'], run: call => cut(call, true)},
     {
         names: ['grep', 'select-string'],
-        usage: 'grep [-i] <text> <file>',
-        flags: ['-i'],
+        usage: 'grep [-i] [-n] [-v] [-c] [-r] <text> <file>',
+        flags: ['-i', '-n', '-v', '-c', '-r', '-pattern', '-path'],
+        run: grep,
+    },
+    {
+        names: ['sort', 'sort-object'],
+        usage: 'sort [-r] [-n] <file>',
+        flags: ['-r', '-n', '-descending'],
         run: call => {
-            need(call, 1);
-            const [text, ...paths] = call.values;
-            // Select-String ignores the case on its own.
-            const anyCase = call.flags.has('-i') || call.name.toLowerCase() === 'select-string';
-            const fold = (value: string) => (anyCase ? value.toLowerCase() : value);
-            const matches = (source: string) => lines(source).filter(line => fold(line).includes(fold(text)));
-            const found =
-                paths.length < 2
-                    ? matches(input(call, paths))
-                    : paths.flatMap(path => matches(readFile(call, path)).map(line => `${path}:${line}`));
-            // As in bash: nothing found is a failure for `&&`, though not a mistake.
-            if (found.length === 0) call.state.code = 1;
-            return joinLines(found);
+            const byNumber = (left: string, right: string) => (parseFloat(left) || 0) - (parseFloat(right) || 0);
+            const byText = (left: string, right: string) => (left < right ? -1 : left > right ? 1 : 0);
+            const sorted = lines(input(call, call.values)).sort(call.flags.has('-n') ? byNumber : byText);
+            return joinLines(call.flags.has('-r') || call.flags.has('-descending') ? sorted.reverse() : sorted);
+        },
+    },
+    {
+        names: ['uniq', 'get-unique'],
+        usage: 'uniq [-c] <file>',
+        flags: ['-c'],
+        run: call => {
+            const groups: {line: string; count: number}[] = [];
+            // Only neighbours are compared, so the text is usually sorted first.
+            for (const line of lines(input(call, call.values))) {
+                const previous = groups.at(-1);
+                if (previous?.line === line) previous.count++;
+                else groups.push({line, count: 1});
+            }
+            return joinLines(
+                groups.map(({line, count}) => (call.flags.has('-c') ? `${String(count).padStart(7)} ${line}` : line)),
+            );
         },
     },
     {
@@ -273,7 +323,8 @@ export const fileCommands: Command[] = [
             if (!call.flags.has('-l') && !call.flags.has('-line')) {
                 fail(call, 'unsupported', 'only counting lines (-l) is supported in this terminal');
             }
-            return `${lines(input(call, call.values)).length}\n`;
+            const count = lines(input(call, call.values)).length;
+            return call.values.length ? `${count} ${call.values.join(' ')}\n` : `${count}\n`;
         },
     },
     {

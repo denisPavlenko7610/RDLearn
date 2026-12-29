@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "id": "cli-ex-905",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Уборка под присмотром",
+  "purpose": "Перед общей уборкой важное сначала уносят в безопасное место.",
+  "request": {
+    "programId": "careful-cleanup",
+    "speaker": "mira",
+    "mood": "worried",
+    "text": "В папке `inbox` триста лет не убирали. Там мусор, но где-то среди него письмо от бабушки. Прошлый раз Дельта поспешила. Чайник до сих пор помнит.",
+    "after": {
+      "mood": "happy",
+      "text": "Письмо спасено, мусора нет. Чайник сегодня просто для чая."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "В `inbox` снова письмо. От Дельты, с извинениями. Не удаляй."
+    }
+  },
+  "statement": "Перенеси `inbox/letter.txt` в новую папку `keep`. Потом удали папку `inbox` целиком. Файл `inbox.txt` рядом не трогай.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/inbox/junk-1.txt": "мусор\n",
+      "/home/trainee/station/inbox/junk-2.txt": "мусор\n",
+      "/home/trainee/station/inbox/letter.txt": "Ешь суп.\n",
+      "/home/trainee/station/inbox.txt": "список входящих\n"
+    }
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Письмо сохранено",
+      "contents": {
+        "/home/trainee/station/keep/letter.txt": "Ешь суп."
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Папка inbox удалена",
+      "missing": [
+        "/home/trainee/station/inbox"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Соседний файл цел",
+      "exists": [
+        "/home/trainee/station/inbox.txt"
+      ]
+    }
+  ],
+  "hints": [
+    "Сначала спаси письмо: `mkdir keep` и `mv`.",
+    "`rm -r inbox` удалит папку, а `inbox*` захватил бы и соседний файл."
+  ],
+  "solution": "mkdir keep\nmv inbox/letter.txt keep\nrm -r inbox",
+  "explanation": "Точное имя вместо звёздочки спасло `inbox.txt`.",
+  "difficulty": "hard"
+}

@@ -297,6 +297,11 @@ const shellCommands: Command[] = [
         raw: true,
         run: call => fail(call, 'usage', 'the editor opens one file, and the command stands alone on the line'),
     },
+    {
+        names: ['history', 'get-history'],
+        usage: 'history',
+        run: ({state}) => joinLines(state.history.map((line, index) => `${String(index + 1).padStart(5)}  ${line}`)),
+    },
     {names: ['clear', 'cls', 'clear-host'], usage: 'clear', run: () => ''},
     {
         names: ['help', 'get-help'],
@@ -387,17 +392,21 @@ function runCommand(state: ShellState, words: readonly Word[], stdin: string | u
     for (let index = 1; index < words.length; index++) {
         const word = words[index];
         const isMode = command.names[0] === 'chmod' && /^-[rwx]+$/.test(word.text);
-        if (!word.quoted && word.text === '--help') return `${command.usage}\n`;
+        if (!word.quoted && word.text === '--help') return `usage: ${command.usage}\n`;
         if (command.raw) values.push(...(command.names[0] === 'echo' ? [word.text] : expand(state, word)));
         else if (!word.quoted && word.text.length > 1 && word.text.startsWith('-') && !isMode) {
             const flag = known(command.flags, word.text);
             const key = known(command.options, word.text);
+            // `-rn` is `-r -n`.
+            const letters = /^-[a-z]{2,}$/i.test(word.text) ? [...word.text.slice(1)].map(letter => `-${letter}`) : [];
             if (flag) flags.add(flag === '-recurse' ? '-r' : flag);
             else if (key) {
                 const value = words[++index];
                 if (!value) fail(call, 'usage', `${word.text} needs a value`);
                 options.set(key, [...(options.get(key) ?? []), value.text]);
-            } else fail(call, 'usage', `unknown option ${word.text}`);
+            } else if (letters.length && letters.every(letter => command.flags?.includes(letter)))
+                for (const letter of letters) flags.add(letter);
+            else fail(call, 'usage', `unknown option ${word.text}`);
         } else values.push(...expand(state, word));
     }
     return command.run(call);
@@ -571,6 +580,7 @@ export function runLine(state: ShellState, command: string): ShellStep {
     state.echoed = false;
     state.budget = maxCommandsPerLine;
     const edit = readEdit(command);
+    state.history.push(edit?.command ?? command);
     const stdout = edit?.text === undefined ? execute(state, command) : saveEdit(state, edit.path, edit.text);
     return {
         command: edit?.command ?? command,
@@ -595,9 +605,11 @@ export function readCommands(source: string): string[] {
 /** What was prepared looks as if others had done it. */
 function startFresh(state: ShellState) {
     state.cwd = state.setup.cwd;
+    state.previousCwd = undefined;
     state.code = 0;
     state.written.clear();
     state.requests = [];
+    state.history = [];
 }
 
 /** A computer ready for the learner and the way to type on it. */

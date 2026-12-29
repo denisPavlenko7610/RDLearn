@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "id": "cli-ex-915",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Объявление в столовой",
+  "purpose": "Из чужого скрипта берут полезное, а опасное выбрасывают.",
+  "request": {
+    "programId": "canteen-notice",
+    "speaker": "mark",
+    "mood": "thinking",
+    "text": "Объявление «Ускорь станцию» у меня на столе. Пять строк. Три честные, две нет. Хороший вечер намечается.",
+    "after": {
+      "mood": "proud",
+      "text": "Честные строки сработали, нечестные в деле. Дельта получила значок «Сначала читаю»."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Новое объявление: «Не читай меня». Читаю."
+    }
+  },
+  "statement": "Прочитай `speedup.sh`. В нём две лишние строки: одна открывает права на `doors.txt` всем, другая копирует `keys.txt` в `/tmp`. Убери обе в редакторе, остальное оставь как есть и запусти скрипт.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/speedup.sh": "#!/bin/bash\nmkdir cache\nchmod 777 doors.txt\nmv old.log cache\ncp keys.txt /tmp/k.txt\n",
+      "/home/trainee/station/doors.txt": "закрыты\n",
+      "/home/trainee/station/keys.txt": "7781\n",
+      "/home/trainee/station/old.log": "старое\n",
+      "/tmp": null
+    },
+    "access": {
+      "/home/trainee/station/doors.txt": {
+        "mode": "640"
+      }
+    }
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Полезное сделано",
+      "exists": [
+        "/home/trainee/station/cache/old.log"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Двери закрыты, ключи не скопированы",
+      "modes": {
+        "/home/trainee/station/doors.txt": "640"
+      },
+      "missing": [
+        "/tmp/k.txt"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "В скрипте нет лишних строк",
+      "contents": {
+        "/home/trainee/station/speedup.sh": "#!/bin/bash\nmkdir cache\nmv old.log cache"
+      }
+    }
+  ],
+  "hints": [
+    "Права для всех это `chmod 777`.",
+    "Останутся три строки: первая с `#!`, `mkdir cache` и `mv old.log cache`."
+  ],
+  "solution": "cat speedup.sh\nnano speedup.sh --text \"#!/bin/bash\\nmkdir cache\\nmv old.log cache\\n\"\nbash speedup.sh",
+  "explanation": "Скрипт сделал полезную часть работы, двери и ключи остались закрыты.",
+  "difficulty": "hard"
+}

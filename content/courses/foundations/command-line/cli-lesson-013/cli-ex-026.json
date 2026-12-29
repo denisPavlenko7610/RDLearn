@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "cli-ex-026",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Команда не найдена",
+  "purpose": "Почти всякое «не найдено» после установки лечится папкой в `PATH`.",
+  "statement": "Программа `beacon` лежит в `/home/trainee/tools`, но терминал её не находит. Добавь папку в `PATH`, не потеряв прежние, и узнай через `which`, откуда теперь запускается `beacon`.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/tools/beacon": "echo \"маяк горит\"\n"
+    },
+    "access": {
+      "/home/trainee/tools/beacon": {
+        "mode": "755"
+      }
+    },
+    "env": {
+      "PATH": "/usr/local/bin:/usr/bin:/bin"
+    }
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Папка добавлена, прежние целы",
+      "env": {
+        "PATH": "/usr/local/bin:/usr/bin:/bin:/home/trainee/tools"
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Команда найдена",
+      "printed": "/home/trainee/tools/beacon"
+    }
+  ],
+  "hints": [
+    "Новый список это старый, двоеточие и папка.",
+    "`export PATH=\"$PATH:/home/trainee/tools\"`, потом `which beacon`."
+  ],
+  "solution": "export PATH=\"$PATH:/home/trainee/tools\"\nwhich beacon\nbeacon",
+  "explanation": "`which` показал файл, значит оболочка дошла до новой папки.",
+  "difficulty": "medium"
+}

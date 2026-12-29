@@ -108,6 +108,8 @@ export interface ShellState {
     /** Who the current command works as. */
     user: string;
     cwd: string;
+    /** Where `cd -` leads. */
+    previousCwd?: string;
     files: Map<string, string | null>;
     access: Map<string, {owner: string; mode: number}>;
     /** Files with text the learner put there. */
@@ -118,6 +120,8 @@ export interface ShellState {
     nextPid: number;
     services: (TerminalService & {pid?: number; log: string})[];
     requests: TerminalRequest[];
+    /** Lines typed so far. */
+    history: string[];
     git: GitState;
     /** Pages with `once` that have already answered. */
     answered: Set<TerminalPage>;
@@ -286,6 +290,7 @@ export function createShell(setup: TerminalSetup): ShellState {
         nextPid: Math.max(300, ...(setup.processes ?? []).map(process => process.pid)) + 1,
         services: (setup.services ?? []).map(service => ({...service, log: service.log ?? ''})),
         requests: [],
+        history: [],
         git: createGit(setup),
         answered: new Set(),
         code: 0,

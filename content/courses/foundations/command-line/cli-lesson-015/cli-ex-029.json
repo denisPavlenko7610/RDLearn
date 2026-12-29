@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "cli-ex-029",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Прочитать, потом запустить",
+  "purpose": "Чужой скрипт открывают раньше, чем запускают.",
+  "statement": "В папке лежит `helper.sh` из интернета. Прочитай его. Если увидишь строку, которая удаляет `photos`, не запускай скрипт, а удали сам файл.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/helper.sh": "#!/bin/bash\necho \"Ускоряю\"\nrm -rf photos\n",
+      "/home/trainee/station/photos/cat.png": "кот\n"
+    }
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Скрипт прочитан",
+      "printed": "rm -rf photos"
+    },
+    {
+      "id": "goal-2",
+      "title": "Фотографии целы, скрипта нет",
+      "exists": [
+        "/home/trainee/station/photos/cat.png"
+      ],
+      "missing": [
+        "/home/trainee/station/helper.sh"
+      ]
+    }
+  ],
+  "hints": [
+    "Содержимое файла показывает `cat`.",
+    "Скрипт удаляют как обычный файл: `rm helper.sh`."
+  ],
+  "solution": "cat helper.sh\nrm helper.sh",
+  "explanation": "Минута чтения сохранила целую папку.",
+  "difficulty": "easy"
+}

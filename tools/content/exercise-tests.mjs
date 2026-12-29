@@ -84,7 +84,9 @@ function findTerminalProblems(terminal, goals, solution) {
     if (step.problem) problems.push(`prepare: "${step.command}" fails: ${step.stderr.trim()}`);
   }
   for (const step of replay(terminal, solution).steps) {
-    if (step.problem) problems.push(`solution: "${step.command}" fails: ${step.stderr.trim()}`);
+    // `first || second` is written for a first command that may fail.
+    const recovered = step.code === 0 && step.command.includes('||');
+    if (step.problem && !recovered) problems.push(`solution: "${step.command}" fails: ${step.stderr.trim()}`);
   }
   for (const test of checkTerminal('validate', terminal, goals, solution).tests) {
     if (!test.passed) problems.push(`goal ${test.name}: the solution does not reach it`);

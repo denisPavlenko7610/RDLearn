@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "id": "cli-ex-913",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Полка, которой нет в списке",
+  "purpose": "Из двух программ с одним именем запускается та, что раньше в списке.",
+  "request": {
+    "programId": "unlisted-shelf",
+    "speaker": "mira",
+    "mood": "thinking",
+    "text": "У нас два файла с именем `scan`: старый на первой полке, новый на полке Рена. Запускается всегда старый. Рен делает вид, что не обижен.",
+    "after": {
+      "mood": "happy",
+      "text": "Новый сканер первым в очереди. Рен улыбается. Старый ушёл на пенсию, в музей."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Проверь на всякий случай `which`. Доверяю, но полки подписаны."
+    }
+  },
+  "statement": "Сделай так, чтобы по имени `scan` запускался `/home/trainee/new/scan`. Папка `/home/trainee/old` должна остаться в `PATH`. Проверь через `which scan`.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/old/scan": "echo \"сканер 1\"\n",
+      "/home/trainee/new/scan": "echo \"сканер 2\"\n"
+    },
+    "access": {
+      "/home/trainee/old/scan": {
+        "mode": "755"
+      },
+      "/home/trainee/new/scan": {
+        "mode": "755"
+      }
+    },
+    "env": {
+      "PATH": "/home/trainee/old:/usr/bin:/bin"
+    }
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Новая папка первая, старая на месте",
+      "env": {
+        "PATH": "/home/trainee/new:/home/trainee/old:/usr/bin:/bin"
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Находится новый сканер",
+      "printed": "/home/trainee/new/scan"
+    }
+  ],
+  "hints": [
+    "Папки проверяют слева направо.",
+    "Новую папку ставят в начало: `export PATH=\"/home/trainee/new:$PATH\"`."
+  ],
+  "solution": "export PATH=\"/home/trainee/new:$PATH\"\nwhich scan\nscan",
+  "explanation": "Порядок в `PATH` решает, какая из одноимённых программ победит.",
+  "difficulty": "hard"
+}

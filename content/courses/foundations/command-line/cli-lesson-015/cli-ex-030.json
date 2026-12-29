@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "cli-ex-030",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Секрет под замок",
+  "purpose": "Файл с ключом должен читать только владелец.",
+  "statement": "Файл `token.txt` открыт для всех. Закрой его правами `600`. Потом найди через поиск по папке `app`, не записан ли этот ключ где-то в коде, и убери строку с ним из `app/config.sh`.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/token.txt": "7781-abc\n",
+      "/home/trainee/station/app/config.sh": "export PORT=80\nexport TOKEN=7781-abc\n",
+      "/home/trainee/station/app/main.sh": "echo \"старт\"\n"
+    }
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Файл с ключом закрыт",
+      "modes": {
+        "/home/trainee/station/token.txt": "600"
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Место с ключом найдено",
+      "printed": "app/config.sh:2:"
+    },
+    {
+      "id": "goal-3",
+      "title": "В настройках остался только порт",
+      "contents": {
+        "/home/trainee/station/app/config.sh": "export PORT=80"
+      }
+    }
+  ],
+  "hints": [
+    "`chmod 600 token.txt`, поиск: `grep -rn 7781 app`.",
+    "Строку убирают в редакторе: `nano app/config.sh`."
+  ],
+  "solution": "chmod 600 token.txt\ngrep -rn 7781 app\nnano app/config.sh --text \"export PORT=80\\n\"",
+  "explanation": "Ключ остался в одном месте, и читать его может только владелец.",
+  "difficulty": "medium"
+}

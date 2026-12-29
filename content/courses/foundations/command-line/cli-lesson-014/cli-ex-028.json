@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "cli-ex-028",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Одна команда для любой комнаты",
+  "purpose": "Аргумент делает скрипт полезным не один раз.",
+  "statement": "Допиши `room.sh`: он должен создать папку с именем из первого аргумента и положить в неё копию `rules.txt`. Запусти его для `garden` и для `night shift`.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/rules.txt": "Гасить свет\n",
+      "/home/trainee/station/room.sh": "#!/bin/bash\nset -e\n"
+    }
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Комната garden готова",
+      "contents": {
+        "/home/trainee/station/garden/rules.txt": "Гасить свет"
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Комната night shift тоже",
+      "contents": {
+        "/home/trainee/station/night shift/rules.txt": "Гасить свет"
+      },
+      "missing": [
+        "/home/trainee/station/night",
+        "/home/trainee/station/shift"
+      ]
+    }
+  ],
+  "hints": [
+    "Первый аргумент это `$1`, в кавычках: `\"$1\"`.",
+    "Две строки: `mkdir \"$1\"` и `cp rules.txt \"$1\"`."
+  ],
+  "solution": "nano room.sh --text \"#!/bin/bash\\nset -e\\nmkdir \\\"$1\\\"\\ncp rules.txt \\\"$1\\\"\\n\"\nbash room.sh garden\nbash room.sh \"night shift\"",
+  "explanation": "Кавычки сохранили имя с пробелом целым.",
+  "difficulty": "medium"
+}

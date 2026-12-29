@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "id": "cli-ex-914",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Утро одной командой",
+  "purpose": "Скрипт должен остановиться, если первый шаг не удался.",
+  "request": {
+    "programId": "morning-script",
+    "speaker": "ren",
+    "mood": "worried",
+    "text": "Мой утренний скрипт льёт чайник даже без воды. Радио булькает новый куплет. Пусть он останавливается, если воды нет.",
+    "after": {
+      "mood": "proud",
+      "text": "Без воды чайник молчит. Радио высохло и поёт чисто. Почти."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Попросили вернуть бульканье. Говорят, без него песня не та."
+    }
+  },
+  "statement": "Скрипт `morning.sh` проверяет воду строкой `cat water.txt`, а потом включает чайник. Файла `water.txt` нет, но чайник всё равно включается. Добавь второй строкой `set -e` и запусти так: `./morning.sh || echo \"Воды нет\"`. Файл `kettle.txt` появиться не должен.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/morning.sh": "#!/bin/bash\ncat water.txt\ntouch kettle.txt\n"
+    }
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Скрипт останавливается на ошибке",
+      "contents": {
+        "/home/trainee/station/morning.sh": "#!/bin/bash\nset -e\ncat water.txt\ntouch kettle.txt"
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Его можно запускать",
+      "modes": {
+        "/home/trainee/station/morning.sh": "755"
+      }
+    },
+    {
+      "id": "goal-3",
+      "title": "Чайник без воды не включился",
+      "missing": [
+        "/home/trainee/station/kettle.txt"
+      ]
+    }
+  ],
+  "hints": [
+    "Открой файл: `nano morning.sh`. Строка `set -e` идёт сразу после `#!/bin/bash`.",
+    "Права на запуск у файла пока нет: `chmod +x morning.sh`."
+  ],
+  "solution": "nano morning.sh --text \"#!/bin/bash\\nset -e\\ncat water.txt\\ntouch kettle.txt\\n\"\nchmod +x morning.sh\n./morning.sh || echo \"Воды нет\"",
+  "explanation": "`cat` вернул не ноль, и `set -e` остановил скрипт до чайника.",
+  "difficulty": "hard"
+}

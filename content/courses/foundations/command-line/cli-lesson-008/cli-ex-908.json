@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "cli-ex-908",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Отчёт под чашкой",
+  "purpose": "Имя забыто наполовину, но этого хватает.",
+  "request": {
+    "programId": "under-the-cup",
+    "speaker": "iona",
+    "mood": "worried",
+    "text": "Отчёт точно есть. В имени что-то про чай и заканчивается на `.md`. На нём круглый след. От чашки, не от автора.",
+    "after": {
+      "mood": "happy",
+      "text": "Нашла! «Чайная ведомость». Круглый след в комплекте."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Кто-то поставил на отчёт вторую чашку. Теперь это бесконечность."
+    }
+  },
+  "statement": "Найди файл, в имени которого есть `tea` и который заканчивается на `.md`. Скопируй его в текущую папку под именем `found.md`.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/shelf/2024/old-tea-list.md": "Чайная ведомость\n",
+      "/home/trainee/station/shelf/2024/tea.txt": "не то\n",
+      "/home/trainee/station/shelf/2025/coffee-list.md": "тоже не то\n"
+    }
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Файл найден",
+      "printed": "./shelf/2024/old-tea-list.md"
+    },
+    {
+      "id": "goal-2",
+      "title": "Копия рядом",
+      "contents": {
+        "/home/trainee/station/found.md": "Чайная ведомость"
+      }
+    }
+  ],
+  "hints": [
+    "Звёздочек в шаблоне может быть две: `\"*tea*.md\"`.",
+    "Путь из ответа подставь в `cp`."
+  ],
+  "solution": "find . -name \"*tea*.md\"\ncp shelf/2024/old-tea-list.md found.md",
+  "explanation": "Две звёздочки описали всё, что было известно об имени.",
+  "difficulty": "medium"
+}

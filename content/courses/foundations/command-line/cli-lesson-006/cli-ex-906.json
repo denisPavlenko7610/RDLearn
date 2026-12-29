@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "id": "cli-ex-906",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Поливали ли папоротник",
+  "purpose": "Нужная запись находится в конце, а прошлое остаётся прошлым.",
+  "request": {
+    "programId": "fern-watering",
+    "speaker": "aravind",
+    "mood": "thinking",
+    "text": "Папоротник смотрит на меня с укором. Кажется, сегодня его не поливали. Или поливали дважды. Он не признаётся.",
+    "after": {
+      "mood": "happy",
+      "text": "Поливали один раз, в семь утра. Укор был за музыку."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Папоротник попросил вести его собственный журнал. Веду."
+    }
+  },
+  "statement": "В папке `logs` два журнала: `monday.log` и `today.log`. Выведи последние три записи сегодняшнего, потом первую запись понедельника.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/logs/monday.log": "06:00 свет\n07:00 полив\n",
+      "/home/trainee/station/logs/today.log": "05:00 тихо\n06:00 свет\n07:00 полив\n08:00 музыка\n"
+    }
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Конец сегодняшнего журнала показан",
+      "printed": "06:00 свет\n07:00 полив\n08:00 музыка\n"
+    },
+    {
+      "id": "goal-2",
+      "title": "Начало понедельника тоже",
+      "printed": "06:00 свет\n"
+    }
+  ],
+  "hints": [
+    "Путь к файлу: `logs/today.log`.",
+    "`tail -n 3` для конца, `head -n 1` для начала."
+  ],
+  "solution": "tail -n 3 logs/today.log\nhead -n 1 logs/monday.log",
+  "explanation": "Обе команды читают файл по пути, переходить в папку не понадобилось.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "id": "cli-ex-912",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Двери, потом отправление",
+  "purpose": "Порядок «проверить, потом действовать» записывают прямо в команде.",
+  "request": {
+    "programId": "doors-first",
+    "speaker": "vera",
+    "mood": "worried",
+    "text": "Автомат снова отправился с открытыми дверями. Шляпа догоняет поезд. Свяжи отправление с проверкой, пожалуйста.",
+    "after": {
+      "mood": "happy",
+      "text": "Двери закрыты, отправление разрешено. Шляпа едет внутри."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Пассажиры просят поездку с ветерком. По билетам, разумеется."
+    }
+  },
+  "statement": "Строка `closed` должна быть в файле `doors.txt`. Найди её через `grep` и только при успехе скопируй `ticket.txt` в `departed.txt`. Точно так же проверь `lights.txt`: там нет слова `ready`, поэтому вместо отправления создай файл `alarm.txt` через `touch`.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/doors.txt": "closed\n",
+      "/home/trainee/station/lights.txt": "off\n",
+      "/home/trainee/station/ticket.txt": "Поезд 7\n"
+    }
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Двери проверены, отправление записано",
+      "contents": {
+        "/home/trainee/station/departed.txt": "Поезд 7"
+      },
+      "printed": "closed"
+    },
+    {
+      "id": "goal-2",
+      "title": "Тревога из-за света поднята",
+      "exists": [
+        "/home/trainee/station/alarm.txt"
+      ]
+    }
+  ],
+  "hints": [
+    "`grep` возвращает ноль, если слово нашлось, и единицу, если нет.",
+    "`grep closed doors.txt && cp ticket.txt departed.txt`, а во второй строке `||`."
+  ],
+  "solution": "grep closed doors.txt && cp ticket.txt departed.txt\ngrep ready lights.txt || touch alarm.txt",
+  "explanation": "`grep` здесь работает не ради текста, а ради кода выхода: им проверяют условие.",
+  "difficulty": "hard"
+}

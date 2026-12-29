@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "cli-ex-008",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Копия перед правкой",
+  "purpose": "Перед заменой важного файла рядом оставляют прежний.",
+  "statement": "Новые настройки лежат в `new.conf`. Сделай копию текущих под именем `app.conf.bak`, а потом поставь новые вместо `app.conf`.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/app.conf": "port=80\n",
+      "/home/trainee/station/new.conf": "port=8080\n"
+    }
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Работают новые настройки",
+      "contents": {
+        "/home/trainee/station/app.conf": "port=8080"
+      },
+      "missing": [
+        "/home/trainee/station/new.conf"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Прежние сохранены",
+      "contents": {
+        "/home/trainee/station/app.conf.bak": "port=80"
+      }
+    }
+  ],
+  "hints": [
+    "Сначала копия, потом замена.",
+    "`cp app.conf app.conf.bak`, затем `mv new.conf app.conf`."
+  ],
+  "solution": "cp app.conf app.conf.bak\nmv new.conf app.conf",
+  "explanation": "Если новые настройки подведут, `mv app.conf.bak app.conf` вернёт всё назад.",
+  "difficulty": "medium"
+}

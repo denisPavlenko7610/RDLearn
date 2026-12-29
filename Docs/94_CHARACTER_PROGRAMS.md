@@ -822,3 +822,23 @@
 | Кай | that-very-show | git-ex-919 |
 | Дельта | cat-on-salary | git-ex-920 |
 | Марк | find-and-revert | git-ex-921 |
+
+### Командная строка
+
+| Герой | Идентификатор программы | Задание |
+|---|---|---|
+| Рен | no-buttons | cli-ex-901 |
+| Иона | lost-in-archive | cli-ex-902 |
+| Вера | second-turn | cli-ex-903 |
+| Сэм | sort-later | cli-ex-904 |
+| Мира | careful-cleanup | cli-ex-905 |
+| Аравинд | fern-watering | cli-ex-906 |
+| Марк | fridge-case | cli-ex-907 |
+| Иона | under-the-cup | cli-ex-908 |
+| Рен | fridge-rating | cli-ex-909 |
+| Дельта | delta-week | cli-ex-910 |
+| Кай | forty-knobs | cli-ex-911 |
+| Вера | doors-first | cli-ex-912 |
+| Мира | unlisted-shelf | cli-ex-913 |
+| Рен | morning-script | cli-ex-914 |
+| Марк | canteen-notice | cli-ex-915 |
