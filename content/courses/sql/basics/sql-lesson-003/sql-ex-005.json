@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "sql-ex-005",
+  "locale": "ru",
+  "revision": 1,
+  "language": "sql",
+  "kind": "ConsoleOutput",
+  "title": "Без прописки",
+  "purpose": "Пустые графы ищут отдельной проверкой.",
+  "statement": "Выведи `name` тех, у кого палуба не указана.",
+  "database": "CREATE TABLE crew (id INTEGER PRIMARY KEY, name TEXT NOT NULL, job TEXT NOT NULL, deck INTEGER, pay INTEGER NOT NULL);\nINSERT INTO crew VALUES\n  (1, 'Мира', 'смотритель', 1, 900),\n  (2, 'Рен', 'механик', 2, 700),\n  (3, 'Дельта', 'механик', 2, 700),\n  (4, 'Кай', 'диспетчер', 1, 650),\n  (5, 'Иона', 'архивариус', 3, 600),\n  (6, 'Сэм', 'повар', 3, 550),\n  (7, 'Аравинд', 'садовник', NULL, 500),\n  (8, 'Вера', 'архивариус', 3, 620);\n",
+  "starterCode": "SELECT name\nFROM crew\nWHERE deck = NULL;\n",
+  "tests": [
+    {
+      "id": "output",
+      "anyOrder": true,
+      "expectedStdout": "name\nАравинд\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "INSERT INTO crew VALUES (9, 'Даша', 'курьер', NULL, 480);",
+      "anyOrder": true,
+      "expectedStdout": "name\nАравинд\nДаша\n"
+    }
+  ],
+  "hints": [
+    "Подойдёт ли `= NULL`?",
+    "Нет, нужно `IS NULL`."
+  ],
+  "solution": "SELECT name\nFROM crew\nWHERE deck IS NULL;\n",
+  "explanation": "Сравнение через `=` с неизвестным никогда не даёт «да».",
+  "difficulty": "easy"
+}

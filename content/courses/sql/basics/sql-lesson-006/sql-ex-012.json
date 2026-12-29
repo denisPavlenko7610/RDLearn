@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "sql-ex-012",
+  "locale": "ru",
+  "revision": 1,
+  "language": "sql",
+  "kind": "ConsoleOutput",
+  "title": "Постоянные гости",
+  "purpose": "Условие про группу и условие про строку стоят в разных местах.",
+  "statement": "Выведи `guest` тех, кто заказал не меньше трёх раз, **не считая чай**. И число таких заказов `n`.",
+  "database": "CREATE TABLE orders (id INTEGER PRIMARY KEY, guest TEXT NOT NULL, dish TEXT NOT NULL, price INTEGER NOT NULL, day TEXT NOT NULL);\nINSERT INTO orders VALUES\n  (1, 'Кай', 'уха', 8, '2291-03-01'),\n  (2, 'Рен', 'пирог', 5, '2291-03-01'),\n  (3, 'Кай', 'пирог', 5, '2291-03-02'),\n  (4, 'Мира', 'чай', 2, '2291-03-02'),\n  (5, 'Рен', 'уха', 8, '2291-03-02'),\n  (6, 'Кай', 'чай', 2, '2291-03-03'),\n  (7, 'Рен', 'пирог', 5, '2291-03-04');\n",
+  "starterCode": "SELECT guest, count(*) AS n\nFROM orders\nGROUP BY guest\nHAVING count(*) >= 3;\n",
+  "tests": [
+    {
+      "id": "output",
+      "anyOrder": true,
+      "expectedStdout": "guest | n\nРен | 3\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "INSERT INTO orders VALUES (8, 'Мира', 'уха', 8, '2291-03-05'), (9, 'Мира', 'уха', 8, '2291-03-06'), (10, 'Мира', 'пирог', 5, '2291-03-06');",
+      "anyOrder": true,
+      "expectedStdout": "guest | n\nМира | 3\nРен | 3\n"
+    }
+  ],
+  "hints": [
+    "Где отбросить чай?",
+    "В `WHERE`, до группировки.",
+    "HAVING count(*) >= 3"
+  ],
+  "solution": "SELECT guest, count(*) AS n\nFROM orders\nWHERE dish <> 'чай'\nGROUP BY guest\nHAVING count(*) >= 3;\n",
+  "explanation": "Без `WHERE` в счёт попал бы и чай, а порог бы не изменился.",
+  "difficulty": "medium"
+}

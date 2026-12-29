@@ -1,5 +1,6 @@
-/** What a part of the drawing is: `body` is filled, `lit` glows once the place works, see place-art.css. */
-type Shape = 'body' | 'lit' | 'line' | 'ink';
+/** What a part of the drawing is: `body` is filled, `ink` is drawn on `lit` and `mark` on `body`, `lit` glows once the place works, see place-art.css. */
+type Shape = 'body' | 'lit' | 'line' | 'ink' | 'mark';
+export type Drawing = readonly (readonly [Shape, string])[];
 
 /** Places of the city "Horizon", drawn on a sheet of 120 by 84 that stands on the line `y = 76`. */
 export const placeDrawings = {
@@ -486,6 +487,6 @@ export const placeDrawings = {
         ['line', 'M88 76c0-10 12-10 12-22s-12-10-12-22 8-8 8-16'],
         ['body', 'M88 6h16v10H88z'],
     ],
-} as const satisfies Record<string, readonly (readonly [Shape, string])[]>;
+} as const satisfies Record<string, Drawing>;
 
 export type PlaceId = keyof typeof placeDrawings;

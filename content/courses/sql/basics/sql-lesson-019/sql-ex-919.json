@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "sql-ex-919",
+  "locale": "ru",
+  "revision": 1,
+  "language": "sql",
+  "kind": "ConsoleOutput",
+  "title": "Дни без перерыва",
+  "purpose": "Задачу про острова решают одной разностью.",
+  "request": {
+    "programId": "day-streaks",
+    "speaker": "aravind",
+    "mood": "neutral",
+    "text": "Хочу знать, сколько дней подряд датчик работал без капризов. Он говорит «долго». Я ему не очень верю.",
+    "after": {
+      "mood": "happy",
+      "text": "Три дня подряд. Для датчика это почти подвиг."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Новый рекорд. Подарил ему бантик. Перегрелся."
+    }
+  },
+  "statement": "Выведи одно число `best`: самую длинную череду дней подряд в `readings`.",
+  "database": "CREATE TABLE readings (day TEXT PRIMARY KEY, heat INTEGER NOT NULL);\nINSERT INTO readings VALUES\n  ('2291-03-01', 21), ('2291-03-02', 23), ('2291-03-03', 22), ('2291-03-05', 30), ('2291-03-06', 31), ('2291-03-09', 20);\n",
+  "starterCode": "WITH numbered AS (\n    SELECT day, julianday(day) - row_number() OVER (ORDER BY day) AS island\n    FROM readings\n)\nSELECT count(*) AS best\nFROM numbered;\n",
+  "tests": [
+    {
+      "id": "output",
+      "anyOrder": true,
+      "expectedStdout": "best\n3\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "INSERT INTO readings VALUES ('2291-03-07', 30), ('2291-03-08', 30);",
+      "anyOrder": true,
+      "expectedStdout": "best\n5\n"
+    }
+  ],
+  "hints": [
+    "У дней подряд разность даты и номера одинаковая.",
+    "Посчитай размер каждой группы, потом возьми максимум.",
+    "SELECT max(days) AS best FROM (SELECT count(*) AS days FROM numbered GROUP BY island)"
+  ],
+  "solution": "WITH numbered AS (\n    SELECT day, julianday(day) - row_number() OVER (ORDER BY day) AS island\n    FROM readings\n)\nSELECT max(days) AS best\nFROM (SELECT count(*) AS days FROM numbered GROUP BY island) AS islands;\n",
+  "explanation": "Сначала острова, потом их размеры, потом самый большой: три маленьких шага.",
+  "difficulty": "hard"
+}

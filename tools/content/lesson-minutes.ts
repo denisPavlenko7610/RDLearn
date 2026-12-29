@@ -1,3 +1,5 @@
+import {visualKinds} from "../../apps/web/src/learning/visual/kinds.ts";
+
 const wordsPerMinute = 150;
 const exampleMinutes = 1;
 /** A question or another step without typing. */
@@ -5,7 +7,7 @@ const stepMinutes = 0.5;
 const exerciseMinutes: Record<string, number> = { easy: 4, medium: 7, hard: 12 };
 
 const fencedBlock = /^```([^\n]*)\n[\s\S]*?^```[ \t]*$/gm;
-const stepNames = ["quiz", "predict", "order", "fill", "bug", "pairs", "talk", "work", "steps", "diagram"];
+const stepNames = ["quiz", "predict", "order", "fill", "bug", "pairs", "talk", "work", ...visualKinds];
 
 /** Time for a lesson with its required exercises, rounded up to five minutes. */
 export function estimateLessonMinutes(

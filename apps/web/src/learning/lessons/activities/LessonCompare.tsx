@@ -3,7 +3,7 @@ import {messages} from '../../../locales/index.ts';
 import {SafeMarkdown} from '../../content/SafeMarkdown';
 import {useStartAnswers} from '../../journey/useStartAnswers';
 import {findKnownSubjects} from '../../known-subjects.ts';
-import {isTechnologyId, subjectCode, subjectName, type SubjectId} from '../../technologies.ts';
+import {isTechnologyId, subjectCode, subjectName, type LessonSubjectId, type SubjectId} from '../../technologies.ts';
 import {InlineText} from '../LessonStepFrame';
 import {comparableWith, type Comparison} from './compare.ts';
 import '../../journey/technology-picker.css';
@@ -18,7 +18,7 @@ function isWide(...codes: string[]): boolean {
 
 const settingsHref = '/settings#settings-language-title';
 
-function Code({subject, code}: {subject: SubjectId; code: string}) {
+function Code({subject, code}: {subject: LessonSubjectId; code: string}) {
     return (
         <div>
             <p className="lesson-compare-language">{subjectName(subject)}</p>

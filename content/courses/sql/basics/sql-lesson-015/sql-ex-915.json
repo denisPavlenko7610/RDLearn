@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "sql-ex-915",
+  "locale": "ru",
+  "revision": 1,
+  "language": "sql",
+  "kind": "ConsoleOutput",
+  "title": "Календарь без дыр",
+  "purpose": "Дни без записей тоже должны быть в отчёте.",
+  "request": {
+    "programId": "calendar-gaps",
+    "speaker": "aravind",
+    "mood": "neutral",
+    "text": "Датчик в теплице иногда молчит. В отчёте такие дни просто пропадают. Как будто их не было, а я в них жил.",
+    "after": {
+      "mood": "happy",
+      "text": "Вот они, пропавшие дни. Два были хорошие, помню."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Пропусков нет. Датчик впервые дожил до конца недели."
+    }
+  },
+  "statement": "Для дней с `2291-03-01` по `2291-03-06` выведи `day` и `heat`. Дни без показаний нужны с `NULL`.",
+  "database": "CREATE TABLE readings (day TEXT PRIMARY KEY, heat INTEGER NOT NULL);\nINSERT INTO readings VALUES\n  ('2291-03-01', 21), ('2291-03-02', 23), ('2291-03-03', 22), ('2291-03-05', 30), ('2291-03-06', 31), ('2291-03-09', 20);\n",
+  "starterCode": "WITH RECURSIVE days(day) AS (\n    SELECT '2291-03-01'\n)\nSELECT d.day, r.heat\nFROM days AS d\nJOIN readings AS r ON r.day = d.day\nORDER BY d.day;\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "day | heat\n2291-03-01 | 21\n2291-03-02 | 23\n2291-03-03 | 22\n2291-03-04 | NULL\n2291-03-05 | 30\n2291-03-06 | 31\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "DELETE FROM readings WHERE day = '2291-03-02';",
+      "expectedStdout": "day | heat\n2291-03-01 | 21\n2291-03-02 | NULL\n2291-03-03 | 22\n2291-03-04 | NULL\n2291-03-05 | 30\n2291-03-06 | 31\n"
+    }
+  ],
+  "hints": [
+    "Рекурсия строит дни, начало уже есть.",
+    "Следующий день: `date(day, '+1 day')`, пока `day < '2291-03-06'`.",
+    "LEFT JOIN readings AS r ON r.day = d.day"
+  ],
+  "solution": "WITH RECURSIVE days(day) AS (\n    SELECT '2291-03-01'\n    UNION ALL\n    SELECT date(day, '+1 day') FROM days WHERE day < '2291-03-06'\n)\nSELECT d.day, r.heat\nFROM days AS d\nLEFT JOIN readings AS r ON r.day = d.day\nORDER BY d.day;\n",
+  "explanation": "Календарь слева, данные справа: пустой день теперь некуда деть.",
+  "difficulty": "hard"
+}

@@ -2,13 +2,13 @@
   "schemaVersion": 1,
   "id": "ng-ex-026",
   "locale": "ru",
-  "revision": 2,
+  "revision": 3,
   "language": "angular",
   "kind": "WebPage",
   "title": "Последний выбор главный",
   "purpose": "Быстрый человек не должен видеть чужой ответ.",
   "statement": "Ответ для `медленный` приходит позже, чем для `быстрый`, и затирает его. Перепиши на `resource` с `params`.",
-  "starterCode": "import {Component, resource, signal} from '@angular/core';\n\n// Медленный ответ придёт сразу после быстрого, как бывает в плохой сети.\nconst fastCame = Promise.withResolvers<void>();\nconst load = async (city: string) => {\n    if (city === 'медленный') await fastCame.promise;\n    else setTimeout(fastCame.resolve, 60);\n    await new Promise(done => setTimeout(done, 40));\n    return `погода: ${city}`;\n};\n\n@Component({\n    selector: 'app-root',\n    template: `\n        <button class=\"slow\" (click)=\"choose('медленный')\">Медленный</button>\n        <button class=\"fast\" (click)=\"choose('быстрый')\">Быстрый</button>\n        <p>{{ text() }}</p>\n    `,\n})\nexport class App {\n    readonly city = signal<string | undefined>(undefined);\n    readonly text = signal('');\n\n    async choose(city: string) {\n        this.city.set(city);\n        this.text.set(await load(city));\n    }\n}\n",
+  "starterCode": "import {Component, resource, signal} from '@angular/core';\n\n// Медленный ответ придёт сразу после быстрого, как бывает в плохой сети.\nconst slow = Promise.withResolvers<string>();\nconst load = (city: string) => {\n    if (city === 'медленный') return slow.promise;\n    setTimeout(() => slow.resolve('погода: медленный'), 60);\n    return new Promise<string>(done => setTimeout(() => done(`погода: ${city}`), 40));\n};\n\n@Component({\n    selector: 'app-root',\n    template: `\n        <button class=\"slow\" (click)=\"choose('медленный')\">Медленный</button>\n        <button class=\"fast\" (click)=\"choose('быстрый')\">Быстрый</button>\n        <p>{{ text() }}</p>\n    `,\n})\nexport class App {\n    readonly city = signal<string | undefined>(undefined);\n    readonly text = signal('');\n\n    async choose(city: string) {\n        this.city.set(city);\n        this.text.set(await load(city));\n    }\n}\n",
   "tests": [
     {
       "id": "goal-1",
@@ -27,7 +27,7 @@
     "`params: () => this.city()`.",
     "readonly weather = resource({params: () => this.city(), loader: ({params}) => load(params)});"
   ],
-  "solution": "import {Component, resource, signal} from '@angular/core';\n\n// Медленный ответ придёт сразу после быстрого, как бывает в плохой сети.\nconst fastCame = Promise.withResolvers<void>();\nconst load = async (city: string) => {\n    if (city === 'медленный') await fastCame.promise;\n    else setTimeout(fastCame.resolve, 60);\n    await new Promise(done => setTimeout(done, 40));\n    return `погода: ${city}`;\n};\n\n@Component({\n    selector: 'app-root',\n    template: `\n        <button class=\"slow\" (click)=\"choose('медленный')\">Медленный</button>\n        <button class=\"fast\" (click)=\"choose('быстрый')\">Быстрый</button>\n        <p>{{ weather.value() }}</p>\n    `,\n})\nexport class App {\n    readonly city = signal<string | undefined>(undefined);\n    readonly weather = resource({params: () => this.city(), loader: ({params}) => load(params)});\n\n    async choose(city: string) {\n        this.city.set(city);\n    }\n}\n",
+  "solution": "import {Component, resource, signal} from '@angular/core';\n\n// Медленный ответ придёт сразу после быстрого, как бывает в плохой сети.\nconst slow = Promise.withResolvers<string>();\nconst load = (city: string) => {\n    if (city === 'медленный') return slow.promise;\n    setTimeout(() => slow.resolve('погода: медленный'), 60);\n    return new Promise<string>(done => setTimeout(() => done(`погода: ${city}`), 40));\n};\n\n@Component({\n    selector: 'app-root',\n    template: `\n        <button class=\"slow\" (click)=\"choose('медленный')\">Медленный</button>\n        <button class=\"fast\" (click)=\"choose('быстрый')\">Быстрый</button>\n        <p>{{ weather.value() }}</p>\n    `,\n})\nexport class App {\n    readonly city = signal<string | undefined>(undefined);\n    readonly weather = resource({params: () => this.city(), loader: ({params}) => load(params)});\n\n    async choose(city: string) {\n        this.city.set(city);\n    }\n}\n",
   "explanation": "Опоздавший ответ больше никому не нужен, и `resource` его не слушает.",
   "difficulty": "medium"
 }

@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "sql-ex-028",
+  "locale": "ru",
+  "revision": 1,
+  "language": "sql",
+  "kind": "ConsoleOutput",
+  "title": "Сколько в пути",
+  "purpose": "Один запрос вместо двух даёт цифры из одного и того же мгновения.",
+  "statement": "Одной строкой выведи `on_way` (сколько посылок ещё едет) и `arrived` (сколько пришло).",
+  "database": "CREATE TABLE parcels (id INTEGER PRIMARY KEY, guest TEXT NOT NULL, sent TEXT NOT NULL, came TEXT);\nINSERT INTO parcels VALUES\n  (1, 'Кай', '2291-02-26', '2291-03-01'),\n  (2, 'Рен', '2291-02-28', '2291-03-02'),\n  (3, 'Мира', '2291-03-01', NULL),\n  (4, 'Кай', '2291-03-03', '2291-03-04'),\n  (5, 'Сэм', '2291-03-04', NULL);\n",
+  "starterCode": "SELECT count(*) AS on_way, count(*) AS arrived\nFROM parcels;\n",
+  "tests": [
+    {
+      "id": "output",
+      "anyOrder": true,
+      "expectedStdout": "on_way | arrived\n2 | 3\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "UPDATE parcels SET came = '2291-03-06' WHERE id = 5;",
+      "anyOrder": true,
+      "expectedStdout": "on_way | arrived\n1 | 4\n"
+    }
+  ],
+  "hints": [
+    "Что посчитает `count(came)`?",
+    "Только непустые, значит, пришедшие.",
+    "sum(CASE WHEN came IS NULL THEN 1 ELSE 0 END) AS on_way"
+  ],
+  "solution": "SELECT sum(CASE WHEN came IS NULL THEN 1 ELSE 0 END) AS on_way, count(came) AS arrived\nFROM parcels;\n",
+  "explanation": "Каждая строка попала ровно в один из двух счётчиков.",
+  "difficulty": "medium"
+}

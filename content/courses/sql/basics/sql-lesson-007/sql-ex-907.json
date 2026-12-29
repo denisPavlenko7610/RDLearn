@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "sql-ex-907",
+  "locale": "ru",
+  "revision": 1,
+  "language": "sql",
+  "kind": "ConsoleOutput",
+  "title": "Табло с именами",
+  "purpose": "Людям нужны имена, а номера нужны базе.",
+  "request": {
+    "programId": "named-board",
+    "speaker": "kai",
+    "mood": "neutral",
+    "text": "На табло «корабль 2, корабль 1». Пассажиры спрашивают, который из них с окнами. Оба с окнами. Но не в этом дело.",
+    "after": {
+      "mood": "happy",
+      "text": "На табло «Кит» и «Чайка». Все сразу хотят на «Кита»."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Спросили, правда ли «Улитка» опаздывает. Она ещё не вылетала."
+    }
+  },
+  "statement": "Табло на `2291-03-02` и позже: `name`, `port`, `day`. По дню, в один день по имени корабля.",
+  "database": "CREATE TABLE ships (id INTEGER PRIMARY KEY, name TEXT NOT NULL, kind TEXT NOT NULL);\nINSERT INTO ships VALUES\n  (1, 'Чайка', 'грузовой'),\n  (2, 'Кит', 'пассажирский'),\n  (3, 'Искра', 'почтовый'),\n  (4, 'Улитка', 'грузовой');\n\nCREATE TABLE flights (\n  id INTEGER PRIMARY KEY,\n  ship_id INTEGER REFERENCES ships (id),\n  port TEXT NOT NULL,\n  day TEXT NOT NULL,\n  boxes INTEGER NOT NULL\n);\nINSERT INTO flights VALUES\n  (1, 1, 'Маяк', '2291-03-01', 40),\n  (2, 2, 'Порт', '2291-03-01', 15),\n  (3, 1, 'Порт', '2291-03-02', 35),\n  (4, 3, 'Маяк', '2291-03-02', 2),\n  (5, 2, 'Маяк', '2291-03-04', 20),\n  (6, 1, 'Архив', '2291-03-05', 50);\n",
+  "starterCode": "SELECT ship_id AS name, port, day\nFROM flights\nORDER BY day;\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "name | port | day\nИскра | Маяк | 2291-03-02\nЧайка | Порт | 2291-03-02\nКит | Маяк | 2291-03-04\nЧайка | Архив | 2291-03-05\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "INSERT INTO flights VALUES (7, 4, 'Гавань', '2291-03-02', 1);",
+      "expectedStdout": "name | port | day\nИскра | Маяк | 2291-03-02\nУлитка | Гавань | 2291-03-02\nЧайка | Порт | 2291-03-02\nКит | Маяк | 2291-03-04\nЧайка | Архив | 2291-03-05\n"
+    }
+  ],
+  "hints": [
+    "Соедини, отбери, отсортируй.",
+    "Дни сравнивают как текст: `f.day >= '2291-03-02'`.",
+    "ORDER BY f.day, s.name"
+  ],
+  "solution": "SELECT s.name, f.port, f.day\nFROM flights AS f\nJOIN ships AS s ON s.id = f.ship_id\nWHERE f.day >= '2291-03-02'\nORDER BY f.day, s.name;\n",
+  "explanation": "Порядок слов в запросе не меняется: `JOIN`, `WHERE`, `ORDER BY`.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "sql-ex-902",
+  "locale": "ru",
+  "revision": 1,
+  "language": "sql",
+  "kind": "ConsoleOutput",
+  "title": "Кто забыл шапку",
+  "purpose": "По обрывку имени можно найти человека, а не весь экипаж.",
+  "request": {
+    "programId": "lost-hat",
+    "speaker": "dasha",
+    "mood": "neutral",
+    "text": "Нашла шапку. Внутри вышито «…а», начало стёрлось. Хожу и всем примеряю. Рен сказал, что это не шапка, а чехол.",
+    "after": {
+      "mood": "happy",
+      "text": "Осталось трое. Шапка нашла голову с первого раза."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Это правда был чехол. Но в нём было тепло."
+    }
+  },
+  "statement": "Выведи `name` тех, чьё имя заканчивается на «а», а палуба не вторая.",
+  "database": "CREATE TABLE crew (id INTEGER PRIMARY KEY, name TEXT NOT NULL, job TEXT NOT NULL, deck INTEGER, pay INTEGER NOT NULL);\nINSERT INTO crew VALUES\n  (1, 'Мира', 'смотритель', 1, 900),\n  (2, 'Рен', 'механик', 2, 700),\n  (3, 'Дельта', 'механик', 2, 700),\n  (4, 'Кай', 'диспетчер', 1, 650),\n  (5, 'Иона', 'архивариус', 3, 600),\n  (6, 'Сэм', 'повар', 3, 550),\n  (7, 'Аравинд', 'садовник', NULL, 500),\n  (8, 'Вера', 'архивариус', 3, 620);\n",
+  "starterCode": "SELECT name\nFROM crew\nWHERE name LIKE 'а%';\n",
+  "tests": [
+    {
+      "id": "output",
+      "anyOrder": true,
+      "expectedStdout": "name\nМира\nИона\nВера\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "INSERT INTO crew VALUES (9, 'Лада', 'пилот', 1, 800), (10, 'Ада', 'механик', 2, 800);",
+      "anyOrder": true,
+      "expectedStdout": "name\nМира\nИона\nВера\nЛада\n"
+    }
+  ],
+  "hints": [
+    "Какой знак заменяет любое начало?",
+    "`%`: `name LIKE '%а'`.",
+    "WHERE name LIKE '%а' AND deck <> 2"
+  ],
+  "solution": "SELECT name\nFROM crew\nWHERE name LIKE '%а' AND deck <> 2;\n",
+  "explanation": "Дельту отсеяла палуба, остальных шаблон.",
+  "difficulty": "medium"
+}

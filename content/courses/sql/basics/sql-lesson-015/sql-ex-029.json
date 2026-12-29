@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "sql-ex-029",
+  "locale": "ru",
+  "revision": 1,
+  "language": "sql",
+  "kind": "ConsoleOutput",
+  "title": "Средний чек гостя",
+  "purpose": "Итог по итогам требует двух шагов.",
+  "statement": "Шаг `totals` уже считает сумму каждого гостя. Выведи `average`: среднюю сумму на гостя, округлённую до одного знака.",
+  "database": "CREATE TABLE orders (id INTEGER PRIMARY KEY, guest TEXT NOT NULL, dish TEXT NOT NULL, price INTEGER NOT NULL, day TEXT NOT NULL);\nINSERT INTO orders VALUES\n  (1, 'Кай', 'уха', 8, '2291-03-01'),\n  (2, 'Рен', 'пирог', 5, '2291-03-01'),\n  (3, 'Кай', 'пирог', 5, '2291-03-02'),\n  (4, 'Мира', 'чай', 2, '2291-03-02'),\n  (5, 'Рен', 'уха', 8, '2291-03-02'),\n  (6, 'Кай', 'чай', 2, '2291-03-03'),\n  (7, 'Рен', 'пирог', 5, '2291-03-04');\n",
+  "starterCode": "WITH totals AS (\n    SELECT guest, sum(price) AS total\n    FROM orders\n    GROUP BY guest\n)\nSELECT avg(price) AS average\nFROM orders;\n",
+  "tests": [
+    {
+      "id": "output",
+      "anyOrder": true,
+      "expectedStdout": "average\n11.7\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "INSERT INTO orders VALUES (8, 'Ада', 'пир', 100, '2291-03-05');",
+      "anyOrder": true,
+      "expectedStdout": "average\n33.8\n"
+    }
+  ],
+  "hints": [
+    "Из чего теперь выбирать?",
+    "Из `totals`, как из таблицы.",
+    "SELECT round(avg(total), 1) AS average FROM totals"
+  ],
+  "solution": "WITH totals AS (\n    SELECT guest, sum(price) AS total\n    FROM orders\n    GROUP BY guest\n)\nSELECT round(avg(total), 1) AS average\nFROM totals;\n",
+  "explanation": "`avg(price)` по заказам ответил бы на другой вопрос: средняя цена заказа.",
+  "difficulty": "medium"
+}

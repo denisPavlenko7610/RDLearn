@@ -6,6 +6,7 @@ import { readQuestionBlocks } from '../../apps/web/src/learning/lessons/activiti
 import {isLivePageKind} from '../../packages/live-page/kinds.ts';
 import { isRunnerLanguage } from '../../packages/runner-protocol/languages.ts';
 import { parseDiagram } from '../../apps/web/src/learning/visual/diagram.ts';
+import { parseJoin, parseQuery } from '../../apps/web/src/learning/visual/tables.ts';
 import { parseSteps } from '../../apps/web/src/learning/visual/registry.ts';
 import { parseQuiz } from '../../apps/web/src/learning/lessons/activities/quiz.ts';
 
@@ -73,6 +74,12 @@ export function findLessonProblems(markdown, status, { runnable = true } = {}) {
   }
   if (blocks.some((block) => block.language === 'diagram' && !parseDiagram(block.source))) {
     problems.push('has a diagram block without boxes, "---", known arrows, numbered steps or a ">" caption');
+  }
+  if (blocks.some((block) => block.language === 'join' && !parseJoin(block.source))) {
+    problems.push('has a join block without "left.key = right.key", two tables after "---" or a ">" caption');
+  }
+  if (blocks.some((block) => block.language === 'query' && !parseQuery(block.source))) {
+    problems.push('has a query block without a query and "=== line of the query" parts with columns, rows and a ">" note');
   }
   if (blocks.some((block) => block.language === 'work' && !parseWork(block.source))) {
     problems.push('has a work block without a title and text up to 600 characters, or with an empty "--- language" code');

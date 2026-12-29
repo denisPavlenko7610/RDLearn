@@ -1,5 +1,6 @@
 import {isRunnerLanguage} from '../../../../../packages/runner-protocol/languages.ts';
-import {alignOutput} from '../sql-table';
+import {alignOutput} from '../database/align-output';
+import {DatabaseTables} from '../database/DatabaseTables';
 import {SafeMarkdown} from '../../learning/content/SafeMarkdown';
 import {ByteDragon} from '../../components/companions/ByteDragon';
 import {Button} from '../../components/ui';
@@ -62,10 +63,7 @@ export function ExercisePanel({
             <div className="task-copy">
                 <SafeMarkdown>{exercise.statement}</SafeMarkdown>
                 {exercise.database && (
-                    <details>
-                        <summary>{messages.practice.databaseTables}</summary>
-                        <pre>{exercise.database}</pre>
-                    </details>
+                    <DatabaseTables source={exercise.database} title={messages.practice.databaseTables} />
                 )}
                 {checkQuery && (
                     <>

@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "sql-ex-036",
+  "locale": "ru",
+  "revision": 1,
+  "language": "sql",
+  "kind": "ConsoleOutput",
+  "title": "Кавычка в имени",
+  "purpose": "Склейка ломается и без злодеев, на обычной фамилии.",
+  "statement": "Добавь в `crew` человека `О'Нил`: должность `гость`, палуба `1`, зарплата `0`. Кавычка внутри текста сейчас ломает команду.",
+  "database": "CREATE TABLE crew (id INTEGER PRIMARY KEY, name TEXT NOT NULL, job TEXT NOT NULL, deck INTEGER, pay INTEGER NOT NULL);\nINSERT INTO crew VALUES\n  (1, 'Мира', 'смотритель', 1, 900),\n  (2, 'Рен', 'механик', 2, 700),\n  (3, 'Дельта', 'механик', 2, 700),\n  (4, 'Кай', 'диспетчер', 1, 650),\n  (5, 'Иона', 'архивариус', 3, 600),\n  (6, 'Сэм', 'повар', 3, 550),\n  (7, 'Аравинд', 'садовник', NULL, 500),\n  (8, 'Вера', 'архивариус', 3, 620);\n",
+  "starterCode": "INSERT INTO crew (name, job, deck, pay)\nVALUES ('О'Нил', 'гость', 1, 0);\n",
+  "tests": [
+    {
+      "id": "output",
+      "query": "SELECT name, job FROM crew WHERE id > 8;",
+      "anyOrder": true,
+      "expectedStdout": "name | job\nО'Нил | гость\n"
+    }
+  ],
+  "hints": [
+    "Как записать кавычку внутри текста в SQL?",
+    "Удвоить её: `'О''Нил'`."
+  ],
+  "solution": "INSERT INTO crew (name, job, deck, pay)\nVALUES ('О''Нил', 'гость', 1, 0);\n",
+  "explanation": "Руками удваивают только в таких разовых командах. Программа передаёт имя параметром и о кавычках не думает.",
+  "difficulty": "medium"
+}

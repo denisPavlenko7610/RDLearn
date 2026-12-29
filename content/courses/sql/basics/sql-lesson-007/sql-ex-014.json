@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "sql-ex-014",
+  "locale": "ru",
+  "revision": 1,
+  "language": "sql",
+  "kind": "ConsoleOutput",
+  "title": "Ящики по видам",
+  "purpose": "Соединили, а потом сгруппировали: так построена половина отчётов.",
+  "statement": "Выведи `kind` корабля и `boxes`: сколько всего ящиков перевезли корабли этого вида.",
+  "database": "CREATE TABLE ships (id INTEGER PRIMARY KEY, name TEXT NOT NULL, kind TEXT NOT NULL);\nINSERT INTO ships VALUES\n  (1, 'Чайка', 'грузовой'),\n  (2, 'Кит', 'пассажирский'),\n  (3, 'Искра', 'почтовый'),\n  (4, 'Улитка', 'грузовой');\n\nCREATE TABLE flights (\n  id INTEGER PRIMARY KEY,\n  ship_id INTEGER REFERENCES ships (id),\n  port TEXT NOT NULL,\n  day TEXT NOT NULL,\n  boxes INTEGER NOT NULL\n);\nINSERT INTO flights VALUES\n  (1, 1, 'Маяк', '2291-03-01', 40),\n  (2, 2, 'Порт', '2291-03-01', 15),\n  (3, 1, 'Порт', '2291-03-02', 35),\n  (4, 3, 'Маяк', '2291-03-02', 2),\n  (5, 2, 'Маяк', '2291-03-04', 20),\n  (6, 1, 'Архив', '2291-03-05', 50);\n",
+  "starterCode": "SELECT ship_id, boxes\nFROM flights;\n",
+  "tests": [
+    {
+      "id": "output",
+      "anyOrder": true,
+      "expectedStdout": "kind | boxes\nгрузовой | 125\nпассажирский | 35\nпочтовый | 2\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "INSERT INTO flights VALUES (7, 4, 'Маяк', '2291-03-09', 100);",
+      "anyOrder": true,
+      "expectedStdout": "kind | boxes\nгрузовой | 225\nпассажирский | 35\nпочтовый | 2\n"
+    }
+  ],
+  "hints": [
+    "По чему группировать?",
+    "По `s.kind`.",
+    "SELECT s.kind, sum(f.boxes) AS boxes … GROUP BY s.kind"
+  ],
+  "solution": "SELECT s.kind, sum(f.boxes) AS boxes\nFROM flights AS f\nJOIN ships AS s ON s.id = f.ship_id\nGROUP BY s.kind;\n",
+  "explanation": "Вид лежит в одной таблице, ящики в другой, а отчёт один.",
+  "difficulty": "medium"
+}

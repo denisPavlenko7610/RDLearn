@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "sql-ex-024",
+  "locale": "ru",
+  "revision": 1,
+  "language": "sql",
+  "kind": "ConsoleOutput",
+  "title": "Записи на кружки",
+  "purpose": "Таблицу связи однажды проектирует каждый.",
+  "statement": "Есть `people` и `clubs`. Создай таблицу `members` с колонками `person_id` и `club_id`: ссылки на обе таблицы, а одну и ту же пару записать дважды нельзя.",
+  "database": "CREATE TABLE people (id INTEGER PRIMARY KEY, name TEXT NOT NULL);\nINSERT INTO people VALUES (1, 'Кай'), (2, 'Даша');\n\nCREATE TABLE clubs (id INTEGER PRIMARY KEY, name TEXT NOT NULL);\nINSERT INTO clubs VALUES (1, 'шахматы'), (2, 'хор');\n",
+  "starterCode": "CREATE TABLE members (\n    person_id INTEGER,\n    club_id INTEGER\n);\n",
+  "tests": [
+    {
+      "id": "output",
+      "query": "INSERT OR IGNORE INTO members (person_id, club_id) VALUES (1, 1), (1, 1), (2, 1); SELECT (SELECT count(*) FROM members) AS n, (SELECT count(*) FROM pragma_foreign_key_list('members')) AS links;",
+      "anyOrder": true,
+      "expectedStdout": "n | links\n2 | 2\n"
+    }
+  ],
+  "hints": [
+    "Что сделает пару неповторимой?",
+    "`PRIMARY KEY (person_id, club_id)`.",
+    "person_id INTEGER NOT NULL REFERENCES people (id)"
+  ],
+  "solution": "CREATE TABLE members (\n    person_id INTEGER NOT NULL REFERENCES people (id),\n    club_id INTEGER NOT NULL REFERENCES clubs (id),\n    PRIMARY KEY (person_id, club_id)\n);\n",
+  "explanation": "Проверка попробовала записать повтор, и таблица его не пустила.",
+  "difficulty": "hard"
+}

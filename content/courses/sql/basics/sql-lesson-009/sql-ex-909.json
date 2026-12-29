@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "sql-ex-909",
+  "locale": "ru",
+  "revision": 1,
+  "language": "sql",
+  "kind": "ConsoleOutput",
+  "title": "Порты без почты",
+  "purpose": "«Нет ни одного» спрашивают через NOT EXISTS.",
+  "request": {
+    "programId": "no-mail-ports",
+    "speaker": "dasha",
+    "mood": "neutral",
+    "text": "В один порт никто не возит почту. Какой, не знаю. Оттуда ведь не пишут, что писем нет.",
+    "after": {
+      "mood": "happy",
+      "text": "Нашла два порта. Отвезла по письму. Ответили."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Теперь в каждый порт летает почта. Некоторые просят потише."
+    }
+  },
+  "statement": "Выведи без повторов порты `port`, куда **ни разу** не летал почтовый корабль.",
+  "database": "CREATE TABLE ships (id INTEGER PRIMARY KEY, name TEXT NOT NULL, kind TEXT NOT NULL);\nINSERT INTO ships VALUES\n  (1, 'Чайка', 'грузовой'),\n  (2, 'Кит', 'пассажирский'),\n  (3, 'Искра', 'почтовый'),\n  (4, 'Улитка', 'грузовой');\n\nCREATE TABLE flights (\n  id INTEGER PRIMARY KEY,\n  ship_id INTEGER REFERENCES ships (id),\n  port TEXT NOT NULL,\n  day TEXT NOT NULL,\n  boxes INTEGER NOT NULL\n);\nINSERT INTO flights VALUES\n  (1, 1, 'Маяк', '2291-03-01', 40),\n  (2, 2, 'Порт', '2291-03-01', 15),\n  (3, 1, 'Порт', '2291-03-02', 35),\n  (4, 3, 'Маяк', '2291-03-02', 2),\n  (5, 2, 'Маяк', '2291-03-04', 20),\n  (6, 1, 'Архив', '2291-03-05', 50);\n",
+  "starterCode": "SELECT DISTINCT f.port\nFROM flights AS f\nJOIN ships AS s ON s.id = f.ship_id\nWHERE s.kind <> 'почтовый';\n",
+  "tests": [
+    {
+      "id": "output",
+      "anyOrder": true,
+      "expectedStdout": "port\nПорт\nАрхив\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "INSERT INTO flights VALUES (7, 3, 'Порт', '2291-03-09', 1);",
+      "anyOrder": true,
+      "expectedStdout": "port\nАрхив\n"
+    }
+  ],
+  "hints": [
+    "Что спросить у подзапроса?",
+    "«Есть ли рейс в этот порт на почтовом корабле?»",
+    "WHERE NOT EXISTS (SELECT 1 FROM flights AS m JOIN ships AS s ON s.id = m.ship_id WHERE m.port = f.port AND s.kind = 'почтовый')"
+  ],
+  "solution": "SELECT DISTINCT f.port\nFROM flights AS f\nWHERE NOT EXISTS (\n    SELECT 1\n    FROM flights AS m\n    JOIN ships AS s ON s.id = m.ship_id\n    WHERE m.port = f.port AND s.kind = 'почтовый'\n);\n",
+  "explanation": "Условие `kind <> 'почтовый'` ответило бы на другой вопрос: «куда летал кто-то ещё».",
+  "difficulty": "medium"
+}

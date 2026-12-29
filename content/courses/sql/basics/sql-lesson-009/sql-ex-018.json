@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "sql-ex-018",
+  "locale": "ru",
+  "revision": 1,
+  "language": "sql",
+  "kind": "ConsoleOutput",
+  "title": "Лучший в своём деле",
+  "purpose": "Связанный подзапрос сравнивает строку с её собственной группой.",
+  "statement": "Для каждой профессии выведи того, кто получает больше всех в ней: `job`, `name`.",
+  "database": "CREATE TABLE crew (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  job TEXT NOT NULL,\n  pay INTEGER NOT NULL,\n  chief_id INTEGER REFERENCES crew (id)\n);\nINSERT INTO crew VALUES\n  (1, 'Мира', 'смотритель', 900, NULL),\n  (2, 'Рен', 'механик', 700, 1),\n  (3, 'Дельта', 'механик', 720, 2),\n  (4, 'Кай', 'диспетчер', 650, 1),\n  (5, 'Вера', 'архивариус', 620, 1),\n  (6, 'Иона', 'архивариус', 640, 5);\n",
+  "starterCode": "SELECT c.job, c.name\nFROM crew AS c\nWHERE c.pay = (SELECT max(b.pay) FROM crew AS b);\n",
+  "tests": [
+    {
+      "id": "output",
+      "anyOrder": true,
+      "expectedStdout": "job | name\nсмотритель | Мира\nмеханик | Дельта\nдиспетчер | Кай\nархивариус | Иона\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "INSERT INTO crew VALUES (7, 'Ада', 'механик', 999, 2);",
+      "anyOrder": true,
+      "expectedStdout": "job | name\nсмотритель | Мира\nдиспетчер | Кай\nархивариус | Иона\nмеханик | Ада\n"
+    }
+  ],
+  "hints": [
+    "С чем сравнить зарплату?",
+    "С максимумом среди людей той же профессии.",
+    "WHERE c.pay = (SELECT max(b.pay) FROM crew AS b WHERE b.job = c.job)"
+  ],
+  "solution": "SELECT c.job, c.name\nFROM crew AS c\nWHERE c.pay = (SELECT max(b.pay) FROM crew AS b WHERE b.job = c.job);\n",
+  "explanation": "Внутренний запрос выполняется для профессии каждой строки. Через урок-другой то же сделаем оконной функцией.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "sql-ex-031",
+  "locale": "ru",
+  "revision": 1,
+  "language": "sql",
+  "kind": "ConsoleOutput",
+  "title": "Нарастающая выручка",
+  "purpose": "График «с начала месяца» это одна оконная функция.",
+  "statement": "Выведи `id`, `price` и `running`: сумму всех заказов от первого до этого. По порядку `id`.",
+  "database": "CREATE TABLE orders (id INTEGER PRIMARY KEY, guest TEXT NOT NULL, dish TEXT NOT NULL, price INTEGER NOT NULL, day TEXT NOT NULL);\nINSERT INTO orders VALUES\n  (1, 'Кай', 'уха', 8, '2291-03-01'),\n  (2, 'Рен', 'пирог', 5, '2291-03-01'),\n  (3, 'Кай', 'пирог', 5, '2291-03-02'),\n  (4, 'Мира', 'чай', 2, '2291-03-02'),\n  (5, 'Рен', 'уха', 8, '2291-03-02'),\n  (6, 'Кай', 'чай', 2, '2291-03-03'),\n  (7, 'Рен', 'пирог', 5, '2291-03-04');\n",
+  "starterCode": "SELECT id, price, sum(price) AS running\nFROM orders\nORDER BY id;\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "id | price | running\n1 | 8 | 8\n2 | 5 | 13\n3 | 5 | 18\n4 | 2 | 20\n5 | 8 | 28\n6 | 2 | 30\n7 | 5 | 35\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "INSERT INTO orders VALUES (8, 'Ада', 'чай', 2, '2291-03-05');",
+      "expectedStdout": "id | price | running\n1 | 8 | 8\n2 | 5 | 13\n3 | 5 | 18\n4 | 2 | 20\n5 | 8 | 28\n6 | 2 | 30\n7 | 5 | 35\n8 | 2 | 37\n"
+    }
+  ],
+  "hints": [
+    "Что внутри `OVER`?",
+    "`ORDER BY id`.",
+    "sum(price) OVER (ORDER BY id) AS running"
+  ],
+  "solution": "SELECT id, price, sum(price) OVER (ORDER BY id) AS running\nFROM orders\nORDER BY id;\n",
+  "explanation": "Последняя строка равна сумме всей таблицы.",
+  "difficulty": "medium"
+}

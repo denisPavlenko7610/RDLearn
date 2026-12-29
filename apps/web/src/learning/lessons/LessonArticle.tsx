@@ -5,7 +5,9 @@ import type {CompanionName} from '../story/companion-talk';
 import type {Components, ExtraProps} from 'react-markdown';
 import {ProgramError} from '../../components/ProgramError';
 import {Button} from '../../components/ui';
-import {alignOutput} from '../../practice/sql-table';
+import {alignOutput} from '../../practice/database/align-output';
+import {DatabaseTables} from '../../practice/database/DatabaseTables';
+import {visualKinds} from '../visual/kinds.ts';
 import {messages} from '../../locales/index.ts';
 import {LessonBug} from './activities/LessonBug';
 import {LessonCompare} from './activities/LessonCompare';
@@ -200,7 +202,7 @@ const lessonComponents: Components = {
             const note = parseWork(source);
             return note && <LessonWork note={note}/>;
         }
-        const visual = (['steps', 'diagram'] as const).find(kind => classNames.includes('language-' + kind));
+        const visual = visualKinds.find(kind => classNames.includes('language-' + kind));
         if (visual) {
             return (
                 <Suspense fallback={<div className="lesson-step lesson-visual-loading"/>}>
@@ -229,12 +231,7 @@ const lessonComponents: Components = {
             );
         }
         if (classNames.includes('language-sql') && meta.includes('database')) {
-            return (
-                <details className="lesson-output">
-                    <summary>{messages.lesson.databaseTables}</summary>
-                    <pre>{children}</pre>
-                </details>
-            );
+            return <DatabaseTables source={source} title={messages.lesson.databaseTables} />;
         }
         if (meta.includes('output')) {
             return (

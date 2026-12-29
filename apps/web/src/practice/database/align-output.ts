@@ -1,4 +1,4 @@
-import type {RunnerLanguage} from '../../../../packages/runner-protocol/languages.ts';
+import type {RunnerLanguage} from '../../../../../packages/runner-protocol/languages.ts';
 
 const separator = ' | ';
 
@@ -14,7 +14,10 @@ export function alignOutput(output: string, language: RunnerLanguage): string {
                 .map(row =>
                     // A value with the separator inside would shift the columns; such a row stays as it is.
                     row.length === widths.length
-                        ? row.map((cell, column) => cell.padEnd(widths[column])).join(separator).trimEnd()
+                        ? row
+                              .map((cell, column) => cell.padEnd(widths[column]))
+                              .join(separator)
+                              .trimEnd()
                         : row.join(separator),
                 )
                 .join('\n');

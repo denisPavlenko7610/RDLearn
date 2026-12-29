@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "sql-ex-002",
+  "locale": "ru",
+  "revision": 1,
+  "language": "sql",
+  "kind": "ConsoleOutput",
+  "title": "Прибавка к празднику",
+  "purpose": "Новую колонку считают на лету, таблица остаётся прежней.",
+  "statement": "Выведи `name` и колонку `bonus`: десятая часть зарплаты `pay`.",
+  "database": "CREATE TABLE crew (id INTEGER PRIMARY KEY, name TEXT NOT NULL, job TEXT NOT NULL, deck INTEGER, pay INTEGER NOT NULL);\nINSERT INTO crew VALUES\n  (1, 'Мира', 'смотритель', 1, 900),\n  (2, 'Рен', 'механик', 2, 700),\n  (3, 'Дельта', 'механик', 2, 700),\n  (4, 'Кай', 'диспетчер', 1, 650),\n  (5, 'Иона', 'архивариус', 3, 600),\n  (6, 'Сэм', 'повар', 3, 550),\n  (7, 'Аравинд', 'садовник', NULL, 500),\n  (8, 'Вера', 'архивариус', 3, 620);\n",
+  "starterCode": "SELECT name, pay\nFROM crew;\n",
+  "tests": [
+    {
+      "id": "output",
+      "anyOrder": true,
+      "expectedStdout": "name | bonus\nМира | 90\nРен | 70\nДельта | 70\nКай | 65\nИона | 60\nСэм | 55\nАравинд | 50\nВера | 62\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "INSERT INTO crew VALUES (9, 'Даша', 'курьер', 2, 480);",
+      "anyOrder": true,
+      "expectedStdout": "name | bonus\nМира | 90\nРен | 70\nДельта | 70\nКай | 65\nИона | 60\nСэм | 55\nАравинд | 50\nВера | 62\nДаша | 48\n"
+    }
+  ],
+  "hints": [
+    "Как посчитать десятую часть?",
+    "`pay / 10`.",
+    "SELECT name, pay / 10 AS bonus"
+  ],
+  "solution": "SELECT name, pay / 10 AS bonus\nFROM crew;\n",
+  "explanation": "Деление целого на целое даёт целое. Для дробей пишут `pay / 10.0`.",
+  "difficulty": "easy"
+}

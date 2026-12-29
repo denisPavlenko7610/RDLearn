@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "sql-ex-019",
+  "locale": "ru",
+  "revision": 1,
+  "language": "sql",
+  "kind": "ConsoleOutput",
+  "title": "Новая деталь",
+  "purpose": "Добавление строки стоит за каждой кнопкой «Создать».",
+  "statement": "Добавь деталь `клапан`: 25 штук, место `A2`.",
+  "database": "CREATE TABLE parts (id INTEGER PRIMARY KEY, name TEXT NOT NULL, amount INTEGER NOT NULL, place TEXT);\nINSERT INTO parts VALUES\n  (1, 'болт', 120, 'A1'),\n  (2, 'гайка', 90, 'A1'),\n  (3, 'насос', 2, 'B4'),\n  (4, 'лампа', 0, 'C2'),\n  (5, 'ремень', 7, NULL);\n",
+  "starterCode": "INSERT INTO parts (name)\nVALUES ('клапан');\n",
+  "tests": [
+    {
+      "id": "output",
+      "query": "SELECT name, amount, place FROM parts WHERE name = 'клапан';",
+      "anyOrder": true,
+      "expectedStdout": "name | amount | place\nклапан | 25 | A2\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "INSERT INTO parts VALUES (6, 'клапан', 1, 'Z9');",
+      "query": "SELECT name, amount, place FROM parts WHERE name = 'клапан';",
+      "anyOrder": true,
+      "expectedStdout": "name | amount | place\nклапан | 1 | Z9\nклапан | 25 | A2\n"
+    }
+  ],
+  "hints": [
+    "Какие колонки нужны?",
+    "`name`, `amount`, `place`.",
+    "INSERT INTO parts (name, amount, place) VALUES (…)"
+  ],
+  "solution": "INSERT INTO parts (name, amount, place)\nVALUES ('клапан', 25, 'A2');\n",
+  "explanation": "Номер строке база выдала сама.",
+  "difficulty": "easy"
+}

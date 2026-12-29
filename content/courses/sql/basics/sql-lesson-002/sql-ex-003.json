@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "sql-ex-003",
+  "locale": "ru",
+  "revision": 1,
+  "language": "sql",
+  "kind": "ConsoleOutput",
+  "title": "Третья палуба",
+  "purpose": "Отбор по одному условию нужен почти в каждом запросе.",
+  "statement": "Выведи `name` и `job` всех, кто работает на третьей палубе.",
+  "database": "CREATE TABLE crew (id INTEGER PRIMARY KEY, name TEXT NOT NULL, job TEXT NOT NULL, deck INTEGER, pay INTEGER NOT NULL);\nINSERT INTO crew VALUES\n  (1, 'Мира', 'смотритель', 1, 900),\n  (2, 'Рен', 'механик', 2, 700),\n  (3, 'Дельта', 'механик', 2, 700),\n  (4, 'Кай', 'диспетчер', 1, 650),\n  (5, 'Иона', 'архивариус', 3, 600),\n  (6, 'Сэм', 'повар', 3, 550),\n  (7, 'Аравинд', 'садовник', NULL, 500),\n  (8, 'Вера', 'архивариус', 3, 620);\n",
+  "starterCode": "SELECT name, job\nFROM crew;\n",
+  "tests": [
+    {
+      "id": "output",
+      "anyOrder": true,
+      "expectedStdout": "name | job\nИона | архивариус\nСэм | повар\nВера | архивариус\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "INSERT INTO crew VALUES (9, 'Даша', 'курьер', 3, 480);",
+      "anyOrder": true,
+      "expectedStdout": "name | job\nИона | архивариус\nСэм | повар\nВера | архивариус\nДаша | курьер\n"
+    }
+  ],
+  "hints": [
+    "Какое слово отбирает строки?",
+    "`WHERE`, сразу после `FROM`.",
+    "WHERE deck = 3"
+  ],
+  "solution": "SELECT name, job\nFROM crew\nWHERE deck = 3;\n",
+  "explanation": "Число пишут без кавычек, текст в одинарных.",
+  "difficulty": "easy"
+}

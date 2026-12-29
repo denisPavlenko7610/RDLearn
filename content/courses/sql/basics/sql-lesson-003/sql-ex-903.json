@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "sql-ex-903",
+  "locale": "ru",
+  "revision": 1,
+  "language": "sql",
+  "kind": "ConsoleOutput",
+  "title": "Список для почты",
+  "purpose": "В письме вместо пустоты нужны слова.",
+  "request": {
+    "programId": "mail-list",
+    "speaker": "dasha",
+    "mood": "neutral",
+    "text": "Разношу почту по палубам. На конверте Аравинда вместо палубы дырка. Я заглянула в дырку. Там садовник.",
+    "after": {
+      "mood": "happy",
+      "text": "Теперь написано «спросить в саду». Спросила. В саду."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Письма в сад идут первыми. Там угощают клубникой."
+    }
+  },
+  "statement": "Выведи `name` и колонку `place`: номер палубы, а если его нет, текст `спросить в саду`.",
+  "database": "CREATE TABLE crew (id INTEGER PRIMARY KEY, name TEXT NOT NULL, job TEXT NOT NULL, deck INTEGER, pay INTEGER NOT NULL);\nINSERT INTO crew VALUES\n  (1, 'Мира', 'смотритель', 1, 900),\n  (2, 'Рен', 'механик', 2, 700),\n  (3, 'Дельта', 'механик', 2, 700),\n  (4, 'Кай', 'диспетчер', 1, 650),\n  (5, 'Иона', 'архивариус', 3, 600),\n  (6, 'Сэм', 'повар', 3, 550),\n  (7, 'Аравинд', 'садовник', NULL, 500),\n  (8, 'Вера', 'архивариус', 3, 620);\n",
+  "starterCode": "SELECT name, deck AS place\nFROM crew;\n",
+  "tests": [
+    {
+      "id": "output",
+      "anyOrder": true,
+      "expectedStdout": "name | place\nМира | 1\nРен | 2\nДельта | 2\nКай | 1\nИона | 3\nСэм | 3\nАравинд | спросить в саду\nВера | 3\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "INSERT INTO crew VALUES (9, 'Лев', 'садовник', NULL, 480);",
+      "anyOrder": true,
+      "expectedStdout": "name | place\nМира | 1\nРен | 2\nДельта | 2\nКай | 1\nИона | 3\nСэм | 3\nАравинд | спросить в саду\nВера | 3\nЛев | спросить в саду\n"
+    }
+  ],
+  "hints": [
+    "Какая функция берёт первое непустое?",
+    "`coalesce(deck, …)`.",
+    "SELECT name, coalesce(deck, 'спросить в саду') AS place"
+  ],
+  "solution": "SELECT name, coalesce(deck, 'спросить в саду') AS place\nFROM crew;\n",
+  "explanation": "SQLite позволяет смешать число и текст. В PostgreSQL число сначала превратят в текст: `deck::text`.",
+  "difficulty": "medium"
+}

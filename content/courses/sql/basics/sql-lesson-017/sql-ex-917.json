@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "sql-ex-917",
+  "locale": "ru",
+  "revision": 1,
+  "language": "sql",
+  "kind": "ConsoleOutput",
+  "title": "Быстрый архив",
+  "purpose": "Порядок колонок в индексе повторяет вопрос.",
+  "request": {
+    "programId": "fast-archive",
+    "speaker": "iona",
+    "mood": "neutral",
+    "text": "Кай спрашивает рейсы одного корабля за последние дни. По сто раз на день. Архив каждый раз перечитывает всё и вздыхает.",
+    "after": {
+      "mood": "happy",
+      "text": "Архив отвечает раньше, чем Кай договорит. Немного обидно, но быстро."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Кай спросил про все корабли сразу. Архив вздохнул. Справедливо."
+    }
+  },
+  "statement": "Создай индекс `flights_by_ship` так, чтобы сначала шёл `ship_id`, а внутри корабля `day`.",
+  "database": "CREATE TABLE ships (id INTEGER PRIMARY KEY, name TEXT NOT NULL, kind TEXT NOT NULL);\nINSERT INTO ships VALUES\n  (1, 'Чайка', 'грузовой'),\n  (2, 'Кит', 'пассажирский'),\n  (3, 'Искра', 'почтовый'),\n  (4, 'Улитка', 'грузовой');\n\nCREATE TABLE flights (\n  id INTEGER PRIMARY KEY,\n  ship_id INTEGER REFERENCES ships (id),\n  port TEXT NOT NULL,\n  day TEXT NOT NULL,\n  boxes INTEGER NOT NULL\n);\nINSERT INTO flights VALUES\n  (1, 1, 'Маяк', '2291-03-01', 40),\n  (2, 2, 'Порт', '2291-03-01', 15),\n  (3, 1, 'Порт', '2291-03-02', 35),\n  (4, 3, 'Маяк', '2291-03-02', 2),\n  (5, 2, 'Маяк', '2291-03-04', 20),\n  (6, 1, 'Архив', '2291-03-05', 50);\n",
+  "starterCode": "CREATE INDEX flights_by_ship ON flights (day, ship_id);\n",
+  "tests": [
+    {
+      "id": "output",
+      "query": "SELECT seqno, name FROM pragma_index_info('flights_by_ship') ORDER BY seqno;",
+      "anyOrder": true,
+      "expectedStdout": "seqno | name\n0 | ship_id\n1 | day\n"
+    }
+  ],
+  "hints": [
+    "Первой идёт колонка, которую сравнивают через `=`.",
+    "`CREATE INDEX flights_by_ship ON flights (ship_id, day);`"
+  ],
+  "solution": "CREATE INDEX flights_by_ship ON flights (ship_id, day);\n",
+  "explanation": "Проверка прочитала колонки индекса по порядку: первая `ship_id`, вторая `day`.",
+  "difficulty": "hard"
+}

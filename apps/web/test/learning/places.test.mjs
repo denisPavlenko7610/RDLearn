@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {globSync, readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {test} from 'node:test';
-import {placeDrawings} from '../../src/components/companions/place-drawings.ts';
+import {drawings} from '../../src/components/companions/drawings.ts';
 import {coursePlaces, directionPlaces, modulePlaces} from '../../src/learning/courses/places.ts';
 
 const content = resolve(import.meta.dirname, '../../../../content');
@@ -23,10 +23,12 @@ test('every course and every direction has a place', () => {
     for (const id of [...courses.map(course => course.id), ...planned])
         assert.ok(coursePlaces[id], `add ${id} to places.ts`);
     for (const {id} of read('tracks/*.json')) assert.ok(directionPlaces[id], `add ${id} to places.ts`);
+    const signs = Object.values(directionPlaces);
+    assert.equal(new Set(signs).size, signs.length, 'two directions share a sign');
 });
 
 test('nothing stands on an unknown place', () => {
     for (const places of [modulePlaces, coursePlaces, directionPlaces]) {
-        for (const [id, place] of Object.entries(places)) assert.ok(place in placeDrawings, `${id}: ${place}`);
+        for (const [id, place] of Object.entries(places)) assert.ok(place in drawings, `${id}: ${place}`);
     }
 });

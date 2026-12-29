@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "sql-ex-011",
+  "locale": "ru",
+  "revision": 1,
+  "language": "sql",
+  "kind": "ConsoleOutput",
+  "title": "Выручка по дням",
+  "purpose": "График продаж строят именно из такого запроса.",
+  "statement": "Выведи `day` и `total` (сумму заказов за день) для каждого дня.",
+  "database": "CREATE TABLE orders (id INTEGER PRIMARY KEY, guest TEXT NOT NULL, dish TEXT NOT NULL, price INTEGER NOT NULL, day TEXT NOT NULL);\nINSERT INTO orders VALUES\n  (1, 'Кай', 'уха', 8, '2291-03-01'),\n  (2, 'Рен', 'пирог', 5, '2291-03-01'),\n  (3, 'Кай', 'пирог', 5, '2291-03-02'),\n  (4, 'Мира', 'чай', 2, '2291-03-02'),\n  (5, 'Рен', 'уха', 8, '2291-03-02'),\n  (6, 'Кай', 'чай', 2, '2291-03-03'),\n  (7, 'Рен', 'пирог', 5, '2291-03-04');\n",
+  "starterCode": "SELECT day, price AS total\nFROM orders;\n",
+  "tests": [
+    {
+      "id": "output",
+      "anyOrder": true,
+      "expectedStdout": "day | total\n2291-03-01 | 13\n2291-03-02 | 15\n2291-03-03 | 2\n2291-03-04 | 5\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "INSERT INTO orders VALUES (8, 'Ада', 'чай', 2, '2291-03-04'), (9, 'Ада', 'уха', 8, '2291-03-06');",
+      "anyOrder": true,
+      "expectedStdout": "day | total\n2291-03-01 | 13\n2291-03-02 | 15\n2291-03-03 | 2\n2291-03-04 | 7\n2291-03-06 | 8\n"
+    }
+  ],
+  "hints": [
+    "По чему раскладывать?",
+    "`GROUP BY day`."
+  ],
+  "solution": "SELECT day, sum(price) AS total\nFROM orders\nGROUP BY day;\n",
+  "explanation": "Дни без заказов в ответ не попадут: для них нет ни одной строки.",
+  "difficulty": "easy"
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "sql-ex-020",
+  "locale": "ru",
+  "revision": 1,
+  "language": "sql",
+  "kind": "ConsoleOutput",
+  "title": "Приехала коробка",
+  "purpose": "Новое значение считают из старого прямо в базе.",
+  "statement": "Приехало 30 гаек. Увеличь количество только у них.",
+  "database": "CREATE TABLE parts (id INTEGER PRIMARY KEY, name TEXT NOT NULL, amount INTEGER NOT NULL, place TEXT);\nINSERT INTO parts VALUES\n  (1, 'болт', 120, 'A1'),\n  (2, 'гайка', 90, 'A1'),\n  (3, 'насос', 2, 'B4'),\n  (4, 'лампа', 0, 'C2'),\n  (5, 'ремень', 7, NULL);\n",
+  "starterCode": "UPDATE parts\nSET amount = 30;\n",
+  "tests": [
+    {
+      "id": "output",
+      "query": "SELECT name, amount FROM parts ORDER BY id;",
+      "anyOrder": true,
+      "expectedStdout": "name | amount\nболт | 120\nгайка | 120\nнасос | 2\nлампа | 0\nремень | 7\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "UPDATE parts SET amount = 1 WHERE name = 'гайка';",
+      "query": "SELECT name, amount FROM parts ORDER BY id;",
+      "anyOrder": true,
+      "expectedStdout": "name | amount\nболт | 120\nгайка | 31\nнасос | 2\nлампа | 0\nремень | 7\n"
+    }
+  ],
+  "hints": [
+    "Как прибавить к тому, что есть?",
+    "`SET amount = amount + 30`.",
+    "И не забудь `WHERE name = 'гайка'`."
+  ],
+  "solution": "UPDATE parts\nSET amount = amount + 30\nWHERE name = 'гайка';\n",
+  "explanation": "База прибавила сама: читать число в программу и писать обратно не нужно.",
+  "difficulty": "medium"
+}

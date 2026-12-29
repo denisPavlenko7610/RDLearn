@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "sql-ex-908",
+  "locale": "ru",
+  "revision": 1,
+  "language": "sql",
+  "kind": "ConsoleOutput",
+  "title": "Кто чей начальник",
+  "purpose": "Связь внутри одной таблицы встречается в каждой компании.",
+  "request": {
+    "programId": "who-is-chief",
+    "speaker": "mark",
+    "mood": "neutral",
+    "text": "По тревоге каждый звонит начальнику. Рен позвонил Каю. Кай ему не начальник, но разговор вышел хороший.",
+    "after": {
+      "mood": "happy",
+      "text": "Список есть. Рен звонит Мире. Кай скучает."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Мира спросила, кто её начальник. В списке прочерк. Мира довольна."
+    }
+  },
+  "statement": "Выведи `name` и `chief`: имя начальника. Мира никому не подчиняется, но в списке быть должна, с `NULL`.",
+  "database": "CREATE TABLE crew (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  job TEXT NOT NULL,\n  pay INTEGER NOT NULL,\n  chief_id INTEGER REFERENCES crew (id)\n);\nINSERT INTO crew VALUES\n  (1, 'Мира', 'смотритель', 900, NULL),\n  (2, 'Рен', 'механик', 700, 1),\n  (3, 'Дельта', 'механик', 720, 2),\n  (4, 'Кай', 'диспетчер', 650, 1),\n  (5, 'Вера', 'архивариус', 620, 1),\n  (6, 'Иона', 'архивариус', 640, 5);\n",
+  "starterCode": "SELECT name, chief_id AS chief\nFROM crew;\n",
+  "tests": [
+    {
+      "id": "output",
+      "anyOrder": true,
+      "expectedStdout": "name | chief\nМира | NULL\nРен | Мира\nДельта | Рен\nКай | Мира\nВера | Мира\nИона | Вера\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "INSERT INTO crew VALUES (7, 'Даша', 'курьер', 480, 4);",
+      "anyOrder": true,
+      "expectedStdout": "name | chief\nМира | NULL\nРен | Мира\nДельта | Рен\nКай | Мира\nВера | Мира\nИона | Вера\nДаша | Кай\n"
+    }
+  ],
+  "hints": [
+    "Соедини `crew` с самой собой под другим именем.",
+    "`LEFT JOIN crew AS b ON b.id = c.chief_id`.",
+    "SELECT c.name, b.name AS chief"
+  ],
+  "solution": "SELECT c.name, b.name AS chief\nFROM crew AS c\nLEFT JOIN crew AS b ON b.id = c.chief_id;\n",
+  "explanation": "Без `LEFT` Мира исчезла бы: у неё нет пары.",
+  "difficulty": "medium"
+}

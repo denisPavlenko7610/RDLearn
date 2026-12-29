@@ -2,13 +2,13 @@
   "schemaVersion": 1,
   "id": "react-ex-032",
   "locale": "ru",
-  "revision": 2,
+  "revision": 3,
   "language": "react",
   "kind": "WebPage",
   "title": "Опоздавший ответ",
   "purpose": "Ошибку с гонкой видно редко, поэтому и ищут её долго.",
   "statement": "Первый запрос отвечает медленнее второго и затирает его. Отбрось ответ, который уже не нужен.",
-  "starterCode": "import {useEffect, useState} from 'react';\n\n// Первый ответ придёт сразу после второго, как бывает в плохой сети.\nconst secondCame = Promise.withResolvers<void>();\nconst load = async (id: number) => {\n    if (id === 1) await secondCame.promise;\n    else setTimeout(secondCame.resolve, 60);\n    await new Promise(done => setTimeout(done, 40));\n    return id === 1 ? 'Кай' : 'Рен';\n};\n\nexport default function App() {\n    const [id, setId] = useState(1);\n    const [name, setName] = useState('…');\n    useEffect(() => {\n        load(id).then(name => setName(name));\n    }, [id]);\n    return (\n        <main>\n            <p>{name}</p>\n            <button onClick={() => setId(2)}>Показать второго</button>\n        </main>\n    );\n}\n",
+  "starterCode": "import {useEffect, useState} from 'react';\n\n// Первый ответ придёт сразу после второго, как бывает в плохой сети.\nconst first = Promise.withResolvers<string>();\nconst load = (id: number) => {\n    if (id === 1) return first.promise;\n    setTimeout(() => first.resolve('Кай'), 60);\n    return new Promise<string>(done => setTimeout(() => done('Рен'), 40));\n};\n\nexport default function App() {\n    const [id, setId] = useState(1);\n    const [name, setName] = useState('…');\n    useEffect(() => {\n        load(id).then(name => setName(name));\n    }, [id]);\n    return (\n        <main>\n            <p>{name}</p>\n            <button onClick={() => setId(2)}>Показать второго</button>\n        </main>\n    );\n}\n",
   "tests": [
     {
       "id": "goal-1",
@@ -26,7 +26,7 @@
     "Когда сработала очистка: `id` сменился.",
     "let current = true; ... if (current) setName(name); ... return () => { current = false; };"
   ],
-  "solution": "import {useEffect, useState} from 'react';\n\n// Первый ответ придёт сразу после второго, как бывает в плохой сети.\nconst secondCame = Promise.withResolvers<void>();\nconst load = async (id: number) => {\n    if (id === 1) await secondCame.promise;\n    else setTimeout(secondCame.resolve, 60);\n    await new Promise(done => setTimeout(done, 40));\n    return id === 1 ? 'Кай' : 'Рен';\n};\n\nexport default function App() {\n    const [id, setId] = useState(1);\n    const [name, setName] = useState('…');\n    useEffect(() => {\n        let current = true;\n        load(id).then(name => {\n            if (current) setName(name);\n        });\n        return () => {\n            current = false;\n        };\n    }, [id]);\n    return (\n        <main>\n            <p>{name}</p>\n            <button onClick={() => setId(2)}>Показать второго</button>\n        </main>\n    );\n}\n",
+  "solution": "import {useEffect, useState} from 'react';\n\n// Первый ответ придёт сразу после второго, как бывает в плохой сети.\nconst first = Promise.withResolvers<string>();\nconst load = (id: number) => {\n    if (id === 1) return first.promise;\n    setTimeout(() => first.resolve('Кай'), 60);\n    return new Promise<string>(done => setTimeout(() => done('Рен'), 40));\n};\n\nexport default function App() {\n    const [id, setId] = useState(1);\n    const [name, setName] = useState('…');\n    useEffect(() => {\n        let current = true;\n        load(id).then(name => {\n            if (current) setName(name);\n        });\n        return () => {\n            current = false;\n        };\n    }, [id]);\n    return (\n        <main>\n            <p>{name}</p>\n            <button onClick={() => setId(2)}>Показать второго</button>\n        </main>\n    );\n}\n",
   "explanation": "Запрос всё равно дойдёт, но компонент его не послушает.",
   "difficulty": "hard"
 }

@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "sql-ex-023",
+  "locale": "ru",
+  "revision": 1,
+  "language": "sql",
+  "kind": "ConsoleOutput",
+  "title": "Кто на рейсе",
+  "purpose": "Через таблицу связи проходят в каждом втором запросе.",
+  "statement": "Таблицы `people` и `seats` уже есть. Выведи `name` людей, у которых есть место на рейс в порт `Маяк`, без повторов.",
+  "database": "CREATE TABLE flights (id INTEGER PRIMARY KEY, port TEXT NOT NULL, day TEXT NOT NULL);\nINSERT INTO flights VALUES (1, 'Маяк', '2291-03-01'), (2, 'Порт', '2291-03-01'), (3, 'Архив', '2291-03-05'), (4, 'Маяк', '2291-03-06');\n\nCREATE TABLE people (id INTEGER PRIMARY KEY, name TEXT NOT NULL);\nINSERT INTO people VALUES (1, 'Кай'), (2, 'Даша'), (3, 'Рен');\n\nCREATE TABLE seats (\n  flight_id INTEGER NOT NULL REFERENCES flights (id),\n  person_id INTEGER NOT NULL REFERENCES people (id),\n  PRIMARY KEY (flight_id, person_id)\n);\nINSERT INTO seats VALUES (1, 1), (1, 2), (2, 3), (3, 1), (4, 2);\n",
+  "starterCode": "SELECT name\nFROM people;\n",
+  "tests": [
+    {
+      "id": "output",
+      "anyOrder": true,
+      "expectedStdout": "name\nКай\nДаша\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "INSERT INTO seats VALUES (4, 3);",
+      "anyOrder": true,
+      "expectedStdout": "name\nКай\nДаша\nРен\n"
+    }
+  ],
+  "hints": [
+    "Сколько соединений?",
+    "Два: `seats` с `flights` и с `people`.",
+    "SELECT DISTINCT p.name"
+  ],
+  "solution": "SELECT DISTINCT p.name\nFROM seats\nJOIN flights AS f ON f.id = seats.flight_id\nJOIN people AS p ON p.id = seats.person_id\nWHERE f.port = 'Маяк';\n",
+  "explanation": "`seats` в ответе не видно, но без неё связать людей и рейсы нечем.",
+  "difficulty": "medium"
+}

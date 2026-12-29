@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "sql-ex-001",
+  "locale": "ru",
+  "revision": 1,
+  "language": "sql",
+  "kind": "ConsoleOutput",
+  "title": "Список смены",
+  "purpose": "Самый частый запрос: пара колонок из одной таблицы.",
+  "statement": "Выведи колонки `name` и `deck` для всех из таблицы `crew`.",
+  "database": "CREATE TABLE crew (id INTEGER PRIMARY KEY, name TEXT NOT NULL, job TEXT NOT NULL, deck INTEGER, pay INTEGER NOT NULL);\nINSERT INTO crew VALUES\n  (1, 'Мира', 'смотритель', 1, 900),\n  (2, 'Рен', 'механик', 2, 700),\n  (3, 'Дельта', 'механик', 2, 700),\n  (4, 'Кай', 'диспетчер', 1, 650),\n  (5, 'Иона', 'архивариус', 3, 600),\n  (6, 'Сэм', 'повар', 3, 550),\n  (7, 'Аравинд', 'садовник', NULL, 500),\n  (8, 'Вера', 'архивариус', 3, 620);\n",
+  "starterCode": "SELECT id\nFROM crew;\n",
+  "tests": [
+    {
+      "id": "output",
+      "anyOrder": true,
+      "expectedStdout": "name | deck\nМира | 1\nРен | 2\nДельта | 2\nКай | 1\nИона | 3\nСэм | 3\nАравинд | NULL\nВера | 3\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "INSERT INTO crew VALUES (9, 'Даша', 'курьер', 2, 480);",
+      "anyOrder": true,
+      "expectedStdout": "name | deck\nМира | 1\nРен | 2\nДельта | 2\nКай | 1\nИона | 3\nСэм | 3\nАравинд | NULL\nВера | 3\nДаша | 2\n"
+    }
+  ],
+  "hints": [
+    "Какие два слова есть в каждом запросе?",
+    "`SELECT` и `FROM`.",
+    "SELECT name, deck"
+  ],
+  "solution": "SELECT name, deck\nFROM crew;\n",
+  "explanation": "Колонки пришли в том порядке, в каком ты их назвал в запросе.",
+  "difficulty": "easy"
+}

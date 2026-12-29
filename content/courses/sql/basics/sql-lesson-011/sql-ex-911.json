@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "sql-ex-911",
+  "locale": "ru",
+  "revision": 1,
+  "language": "sql",
+  "kind": "ConsoleOutput",
+  "title": "Журнал тревог",
+  "purpose": "Журнал, в который нельзя записать «ничего».",
+  "request": {
+    "programId": "alarm-journal",
+    "speaker": "mark",
+    "mood": "neutral",
+    "text": "В журнале тревог запись: «Тревога. Причина: . Важность: синяя». Что горело, не знаем. Подозреваю журнал.",
+    "after": {
+      "mood": "happy",
+      "text": "Без причины больше не пишут. Все тревоги с причинами, даже ложные."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Попробовали важность «ой-ой». Таблица отказала. Уважаю."
+    }
+  },
+  "statement": "Создай `alarms`: `id` первичный ключ, `reason` текст обязателен, `level` целое, по умолчанию `1`, только `1`, `2` или `3`.",
+  "database": "CREATE TABLE parts (id INTEGER PRIMARY KEY, name TEXT NOT NULL, amount INTEGER NOT NULL, place TEXT);\nINSERT INTO parts VALUES\n  (1, 'болт', 120, 'A1'),\n  (2, 'гайка', 90, 'A1'),\n  (3, 'насос', 2, 'B4'),\n  (4, 'лампа', 0, 'C2'),\n  (5, 'ремень', 7, NULL);\n",
+  "starterCode": "CREATE TABLE alarms (\n    id INTEGER PRIMARY KEY,\n    reason TEXT,\n    level INTEGER\n);\n",
+  "tests": [
+    {
+      "id": "output",
+      "query": "INSERT OR IGNORE INTO alarms (reason) VALUES ('дым'); INSERT OR IGNORE INTO alarms (reason, level) VALUES ('шум', 3), (NULL, 2), ('кот', 9); SELECT reason, level FROM alarms ORDER BY id;",
+      "anyOrder": true,
+      "expectedStdout": "reason | level\nдым | 1\nшум | 3\n"
+    }
+  ],
+  "hints": [
+    "Как разрешить только три значения?",
+    "`CHECK (level IN (1, 2, 3))`.",
+    "level INTEGER NOT NULL DEFAULT 1 CHECK (level IN (1, 2, 3))"
+  ],
+  "solution": "CREATE TABLE alarms (\n    id INTEGER PRIMARY KEY,\n    reason TEXT NOT NULL,\n    level INTEGER NOT NULL DEFAULT 1 CHECK (level IN (1, 2, 3))\n);\n",
+  "explanation": "Одна строка правил заменила десяток проверок в разных программах.",
+  "difficulty": "medium"
+}

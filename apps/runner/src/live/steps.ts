@@ -1,6 +1,16 @@
 const pause = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 /** Lets a framework draw the change; hidden frames get no animation frames. */
 const redrawMs = 30;
+const sliceMs = 25;
+
+/**
+ * Waits in short slices. When a slow computer freezes the page, one long timer would be due at once,
+ * ahead of the timers that the program is only about to start.
+ */
+async function waitFor(ms: number) {
+    for (let left = ms; left > 0; left -= sliceMs) await pause(Math.min(sliceMs, left));
+    await pause(redrawMs);
+}
 
 /** React keeps its own copy of the value, so the change must look like one made by the browser. */
 function setValue(element: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement, value: string) {
@@ -19,7 +29,7 @@ function setValue(element: HTMLInputElement | HTMLTextAreaElement | HTMLSelectEl
 export async function doStep(step: string): Promise<boolean> {
     const [, action, rest] = /^(\w+) (.+)$/.exec(step) ?? [];
     if (action === 'wait') {
-        await pause(Number(rest));
+        await waitFor(Number(rest));
         return true;
     }
     // `press input Enter` and `type #name = Мира`: the selector itself may contain spaces and `=`.

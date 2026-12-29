@@ -654,6 +654,10 @@ export const ru = {
         visual: {
             label: (title: string) => `Посмотри по шагам: ${title}`,
             diagram: 'Схема',
+            join: 'Переключай и смотри, кто останется',
+            joinKind: 'Вид соединения',
+            answer: (rows: number) => `ответ, строк: ${rows}`,
+            query: 'Как база выполняет запрос',
             diagramStart: 'Нажми «Пуск» или стрелку вправо: схема покажет, кто кого вызывает.',
             edge: {
                 uses: (from: string, to: string, label?: string) => `${from} обращается к ${to}${label ? `, ${label}` : ''}`,
@@ -1044,6 +1048,11 @@ export const ru = {
         otherInputFailed:
             'С исходными данными всё верно, а с другими — нет. Решение должно считать ответ, а не помнить его.',
         databaseTables: 'Таблицы этой задачи',
+        database: {
+            key: 'ключ',
+            target: (table: string) => `ссылка на таблицу ${table}`,
+            commands: 'Команды, которые их создают',
+        },
         checkQuery: 'После твоего кода проверка выполнит запрос:',
         otherInputs: 'Проверка запустит программу ещё раз с другими данными. Не меняй эти строки:',
         restoreInput:

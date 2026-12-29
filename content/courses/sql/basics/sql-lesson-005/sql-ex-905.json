@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "sql-ex-905",
+  "locale": "ru",
+  "revision": 1,
+  "language": "sql",
+  "kind": "ConsoleOutput",
+  "title": "Итог кассы",
+  "purpose": "Отчёт должен работать и в день, когда никто не пришёл.",
+  "request": {
+    "programId": "cash-total",
+    "speaker": "sam",
+    "mood": "neutral",
+    "text": "В пустой день касса показала «NULL». Я искал этого Налла весь вечер, чтобы вернуть ему деньги.",
+    "after": {
+      "mood": "happy",
+      "text": "Теперь в пустой день ноль. Никого искать не надо."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Пустой день. Ноль. Сам съел пирог, стало восемь."
+    }
+  },
+  "statement": "Для блюда `кисель` выведи `n` (число заказов) и `total` (сумма, а если заказов нет, `0`).",
+  "database": "CREATE TABLE orders (id INTEGER PRIMARY KEY, guest TEXT NOT NULL, dish TEXT NOT NULL, price INTEGER NOT NULL, day TEXT NOT NULL);\nINSERT INTO orders VALUES\n  (1, 'Кай', 'уха', 8, '2291-03-01'),\n  (2, 'Рен', 'пирог', 5, '2291-03-01'),\n  (3, 'Кай', 'пирог', 5, '2291-03-02'),\n  (4, 'Мира', 'чай', 2, '2291-03-02'),\n  (5, 'Рен', 'уха', 8, '2291-03-02'),\n  (6, 'Кай', 'чай', 2, '2291-03-03'),\n  (7, 'Рен', 'пирог', 5, '2291-03-04');\n",
+  "starterCode": "SELECT count(*) AS n, sum(price) AS total\nFROM orders\nWHERE dish = 'кисель';\n",
+  "tests": [
+    {
+      "id": "output",
+      "anyOrder": true,
+      "expectedStdout": "n | total\n0 | 0\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "INSERT INTO orders VALUES (8, 'Ада', 'кисель', 3, '2291-03-05'), (9, 'Кай', 'кисель', 3, '2291-03-05');",
+      "anyOrder": true,
+      "expectedStdout": "n | total\n2 | 6\n"
+    }
+  ],
+  "hints": [
+    "Что вернёт `sum`, когда строк нет?",
+    "`NULL`. Поможет `coalesce`.",
+    "SELECT count(*) AS n, coalesce(sum(price), 0) AS total"
+  ],
+  "solution": "SELECT count(*) AS n, coalesce(sum(price), 0) AS total\nFROM orders\nWHERE dish = 'кисель';\n",
+  "explanation": "`count` нулём отвечает сам, а сумме нужна помощь.",
+  "difficulty": "medium"
+}

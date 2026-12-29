@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "sql-ex-918",
+  "locale": "ru",
+  "revision": 1,
+  "language": "sql",
+  "kind": "ConsoleOutput",
+  "title": "Проверка гостя",
+  "purpose": "Доступ проверяют запросом, который отвечает «да» или «нет».",
+  "request": {
+    "programId": "guest-check",
+    "speaker": "mark",
+    "mood": "neutral",
+    "text": "Дежурный спрашивает у базы всю таблицу и ищет гостя глазами. На третьей странице он забывает, кого искал.",
+    "after": {
+      "mood": "happy",
+      "text": "Ответ в одно слово. Дежурный теперь смотрит на гостя, а не в список."
+    },
+    "again": {
+      "mood": "proud",
+      "text": "Гостя нет в списке. Гость есть у двери. Работаем."
+    }
+  },
+  "statement": "Выведи одну колонку `allowed`: `1`, если в `crew` есть механик **с палубой 2** по имени `Рен`, иначе `0`.",
+  "database": "CREATE TABLE crew (id INTEGER PRIMARY KEY, name TEXT NOT NULL, job TEXT NOT NULL, deck INTEGER, pay INTEGER NOT NULL);\nINSERT INTO crew VALUES\n  (1, 'Мира', 'смотритель', 1, 900),\n  (2, 'Рен', 'механик', 2, 700),\n  (3, 'Дельта', 'механик', 2, 700),\n  (4, 'Кай', 'диспетчер', 1, 650),\n  (5, 'Иона', 'архивариус', 3, 600),\n  (6, 'Сэм', 'повар', 3, 550),\n  (7, 'Аравинд', 'садовник', NULL, 500),\n  (8, 'Вера', 'архивариус', 3, 620);\n",
+  "starterCode": "SELECT name AS allowed\nFROM crew\nWHERE name = 'Рен';\n",
+  "tests": [
+    {
+      "id": "output",
+      "anyOrder": true,
+      "expectedStdout": "allowed\n1\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "UPDATE crew SET deck = 3 WHERE name = 'Рен';",
+      "anyOrder": true,
+      "expectedStdout": "allowed\n0\n"
+    }
+  ],
+  "hints": [
+    "Какая проверка отвечает «есть или нет»?",
+    "`EXISTS (…)`, она сама даёт 1 или 0.",
+    "SELECT EXISTS (SELECT 1 FROM crew WHERE name = 'Рен' AND job = 'механик' AND deck = 2) AS allowed"
+  ],
+  "solution": "SELECT EXISTS (\n    SELECT 1\n    FROM crew\n    WHERE name = 'Рен' AND job = 'механик' AND deck = 2\n) AS allowed;\n",
+  "explanation": "База остановится на первой же найденной строке.",
+  "difficulty": "medium"
+}

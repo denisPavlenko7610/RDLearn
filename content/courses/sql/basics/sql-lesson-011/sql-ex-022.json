@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "sql-ex-022",
+  "locale": "ru",
+  "revision": 1,
+  "language": "sql",
+  "kind": "ConsoleOutput",
+  "title": "Уровень в баке",
+  "purpose": "CHECK ловит то, что пропустили все остальные проверки.",
+  "statement": "Создай `tanks` с колонками `name` (текст, без повторов) и `level` (целое от 0 до 100). Неверные строки проверка попробует вставить сама: они не должны попасть в таблицу.",
+  "database": "CREATE TABLE parts (id INTEGER PRIMARY KEY, name TEXT NOT NULL, amount INTEGER NOT NULL, place TEXT);\nINSERT INTO parts VALUES\n  (1, 'болт', 120, 'A1'),\n  (2, 'гайка', 90, 'A1'),\n  (3, 'насос', 2, 'B4'),\n  (4, 'лампа', 0, 'C2'),\n  (5, 'ремень', 7, NULL);\n",
+  "starterCode": "CREATE TABLE tanks (\n    name TEXT,\n    level INTEGER\n);\n",
+  "tests": [
+    {
+      "id": "output",
+      "query": "INSERT OR IGNORE INTO tanks VALUES ('вода', 40), ('вода', 50), ('масло', 140), ('топливо', 0); SELECT name, level FROM tanks ORDER BY name;",
+      "anyOrder": true,
+      "expectedStdout": "name | level\nвода | 40\nтопливо | 0\n"
+    }
+  ],
+  "hints": [
+    "Какие два правила?",
+    "`UNIQUE` для имени и `CHECK` для уровня.",
+    "CHECK (level BETWEEN 0 AND 100)"
+  ],
+  "solution": "CREATE TABLE tanks (\n    name TEXT UNIQUE,\n    level INTEGER CHECK (level BETWEEN 0 AND 100)\n);\n",
+  "explanation": "Проверка пользуется `INSERT OR IGNORE`: в SQLite он молча пропускает строки, которые нарушили правила.",
+  "difficulty": "medium"
+}

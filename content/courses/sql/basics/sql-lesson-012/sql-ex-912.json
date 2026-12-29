@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "sql-ex-912",
+  "locale": "ru",
+  "revision": 1,
+  "language": "sql",
+  "kind": "ConsoleOutput",
+  "title": "Грядки и садовники",
+  "purpose": "Удаление связанной строки должно быть решением, а не сюрпризом.",
+  "request": {
+    "programId": "garden-beds",
+    "speaker": "aravind",
+    "mood": "neutral",
+    "text": "Убрал из тетради старую теплицу. Грядки остались и ведут в никуда. Одна там, кажется, цветёт.",
+    "after": {
+      "mood": "happy",
+      "text": "Теплицу убрали вместе с грядками. Цветок я пересадил сам."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Удалил теплицу ещё раз. Удалять нечего, но приятно."
+    }
+  },
+  "statement": "Создай `beds`: `id` первичный ключ, `plant` текст обязателен, `house_id` ссылка на `houses (id)`. Когда теплицу удаляют, её грядки должны удалиться сами.",
+  "database": "CREATE TABLE houses (id INTEGER PRIMARY KEY, name TEXT NOT NULL);\nINSERT INTO houses VALUES (1, 'старая'), (2, 'южная');\n",
+  "starterCode": "CREATE TABLE beds (\n    id INTEGER PRIMARY KEY,\n    plant TEXT NOT NULL,\n    house_id INTEGER\n);\n",
+  "tests": [
+    {
+      "id": "output",
+      "query": "INSERT INTO beds VALUES (1, 'мята', 1), (2, 'томат', 2), (3, 'укроп', 1); DELETE FROM houses WHERE id = 1; SELECT plant FROM beds;",
+      "anyOrder": true,
+      "expectedStdout": "plant\nтомат\n"
+    }
+  ],
+  "hints": [
+    "Что дописать к `REFERENCES houses (id)`?",
+    "`ON DELETE CASCADE`."
+  ],
+  "solution": "CREATE TABLE beds (\n    id INTEGER PRIMARY KEY,\n    plant TEXT NOT NULL,\n    house_id INTEGER REFERENCES houses (id) ON DELETE CASCADE\n);\n",
+  "explanation": "Осторожно с каскадом: одно удаление может унести больше, чем кажется.",
+  "difficulty": "hard"
+}

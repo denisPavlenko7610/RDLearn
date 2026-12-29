@@ -1,15 +1,23 @@
 import {languageIds} from '../../languages.ts';
-import {isSubjectId, isTechnologyId, technologies, technologiesOf, type SubjectId} from '../../technologies.ts';
+import {
+    isLessonSubjectId,
+    isSubjectId,
+    isTechnologyId,
+    technologies,
+    technologiesOf,
+    type LessonSubjectId,
+    type SubjectId,
+} from '../../technologies.ts';
 
 export interface Comparison {
     /** The language, framework or platform the lesson teaches and its code. */
-    subject: SubjectId;
+    subject: LessonSubjectId;
     code: string;
     versions: Partial<Record<SubjectId, {code: string; note: string}>>;
 }
 
-/** Languages are compared with languages, and a framework with the frameworks of its group. */
-export function comparableWith(subject: SubjectId): SubjectId[] {
+/** Languages are compared with languages, a framework with the frameworks of its group, SQL with every language. */
+export function comparableWith(subject: LessonSubjectId): SubjectId[] {
     const all: SubjectId[] = isTechnologyId(subject) ? technologiesOf(technologies[subject].group) : languageIds;
     return all.filter(id => id !== subject);
 }
@@ -20,7 +28,7 @@ export function comparableWith(subject: SubjectId): SubjectId[] {
  * for frameworks and platforms.
  */
 export function parseCompare(subject: string | undefined, source: string): Comparison | null {
-    if (!isSubjectId(subject)) return null;
+    if (!isLessonSubjectId(subject)) return null;
     const allowed = comparableWith(subject);
     const [code, ...parts] = source.replace(/\r\n/g, '\n').split(/^=== /m);
     const versions: Comparison['versions'] = {};

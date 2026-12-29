@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "sql-ex-026",
+  "locale": "ru",
+  "revision": 1,
+  "language": "sql",
+  "kind": "ConsoleOutput",
+  "title": "Только если хватает",
+  "purpose": "Условие внутри UPDATE защищает от минуса и от спешки.",
+  "statement": "Спиши 30 монет с каждого счёта, где их **хватает**. Остальные не трогай, иначе сработает `CHECK` и не изменится ничего.",
+  "database": "CREATE TABLE accounts (\n  id INTEGER PRIMARY KEY,\n  owner TEXT NOT NULL UNIQUE,\n  coins INTEGER NOT NULL CHECK (coins >= 0)\n);\nINSERT INTO accounts VALUES (1, 'Кай', 100), (2, 'Сэм', 40), (3, 'Рен', 5);\n",
+  "starterCode": "UPDATE accounts\nSET coins = coins - 30;\n",
+  "tests": [
+    {
+      "id": "output",
+      "query": "SELECT owner, coins FROM accounts ORDER BY id;",
+      "anyOrder": true,
+      "expectedStdout": "owner | coins\nКай | 70\nСэм | 10\nРен | 5\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "INSERT INTO accounts VALUES (4, 'Ада', 30), (5, 'Лев', 29);",
+      "query": "SELECT owner, coins FROM accounts ORDER BY id;",
+      "anyOrder": true,
+      "expectedStdout": "owner | coins\nКай | 70\nСэм | 10\nРен | 5\nАда | 0\nЛев | 29\n"
+    }
+  ],
+  "hints": [
+    "Какое условие?",
+    "`WHERE coins >= 30`."
+  ],
+  "solution": "UPDATE accounts\nSET coins = coins - 30\nWHERE coins >= 30;\n",
+  "explanation": "Проверка и списание слились в одну команду, вклиниться между ними нельзя.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "sql-ex-033",
+  "locale": "ru",
+  "revision": 1,
+  "language": "sql",
+  "kind": "ConsoleOutput",
+  "title": "Указатель для порта",
+  "purpose": "План запроса показывает, помог ли индекс.",
+  "statement": "Создай индекс `flights_day` на колонку `day`. Проверка посмотрит, пойдёт ли по нему поиск рейсов одного дня.",
+  "database": "CREATE TABLE ships (id INTEGER PRIMARY KEY, name TEXT NOT NULL, kind TEXT NOT NULL);\nINSERT INTO ships VALUES\n  (1, 'Чайка', 'грузовой'),\n  (2, 'Кит', 'пассажирский'),\n  (3, 'Искра', 'почтовый'),\n  (4, 'Улитка', 'грузовой');\n\nCREATE TABLE flights (\n  id INTEGER PRIMARY KEY,\n  ship_id INTEGER REFERENCES ships (id),\n  port TEXT NOT NULL,\n  day TEXT NOT NULL,\n  boxes INTEGER NOT NULL\n);\nINSERT INTO flights VALUES\n  (1, 1, 'Маяк', '2291-03-01', 40),\n  (2, 2, 'Порт', '2291-03-01', 15),\n  (3, 1, 'Порт', '2291-03-02', 35),\n  (4, 3, 'Маяк', '2291-03-02', 2),\n  (5, 2, 'Маяк', '2291-03-04', 20),\n  (6, 1, 'Архив', '2291-03-05', 50);\n",
+  "starterCode": "CREATE INDEX flights_day ON flights (port);\n",
+  "tests": [
+    {
+      "id": "output",
+      "query": "SELECT count(*) AS used FROM pragma_index_info('flights_day') WHERE name = 'day';",
+      "anyOrder": true,
+      "expectedStdout": "used\n1\n"
+    }
+  ],
+  "hints": [
+    "С чего начинается команда?",
+    "`CREATE INDEX имя ON таблица (колонка);`"
+  ],
+  "solution": "CREATE INDEX flights_day ON flights (day);\n",
+  "explanation": "Запрос остался прежним, изменилась только дорога к строкам.",
+  "difficulty": "medium"
+}

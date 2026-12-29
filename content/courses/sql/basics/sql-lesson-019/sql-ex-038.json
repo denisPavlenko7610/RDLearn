@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "sql-ex-038",
+  "locale": "ru",
+  "revision": 1,
+  "language": "sql",
+  "kind": "ConsoleOutput",
+  "title": "Убрать двойников",
+  "purpose": "Повторы удаляют так, чтобы один экземпляр остался.",
+  "statement": "Удали из `users` повторы почты: у каждой должна остаться запись с **наименьшим** `id`.",
+  "database": "CREATE TABLE users (id INTEGER PRIMARY KEY, email TEXT NOT NULL);\nINSERT INTO users VALUES (1, 'kai@horizon'), (2, 'ren@horizon'), (3, 'kai@horizon'), (4, 'sam@horizon'), (5, 'kai@horizon'), (6, 'ren@horizon');\n",
+  "starterCode": "DELETE FROM users\nWHERE id > 3;\n",
+  "tests": [
+    {
+      "id": "output",
+      "query": "SELECT id, email FROM users ORDER BY id;",
+      "anyOrder": true,
+      "expectedStdout": "id | email\n1 | kai@horizon\n2 | ren@horizon\n4 | sam@horizon\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "INSERT INTO users VALUES (7, 'ada@horizon'), (8, 'ada@horizon');",
+      "query": "SELECT id, email FROM users ORDER BY id;",
+      "anyOrder": true,
+      "expectedStdout": "id | email\n1 | kai@horizon\n2 | ren@horizon\n4 | sam@horizon\n7 | ada@horizon\n"
+    }
+  ],
+  "hints": [
+    "Какие номера оставить?",
+    "`SELECT min(id) FROM users GROUP BY email`.",
+    "DELETE FROM users WHERE id NOT IN (…)"
+  ],
+  "solution": "DELETE FROM users\nWHERE id NOT IN (SELECT min(id) FROM users GROUP BY email);\n",
+  "explanation": "После чистки ставят `UNIQUE`, иначе двойники вернутся.",
+  "difficulty": "medium"
+}

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {alignOutput} from '../../src/practice/sql-table.ts';
+import {alignOutput} from '../../src/practice/database/align-output.ts';
 
 test('SQL columns stand under each other and lines keep their numbers', () => {
     assert.equal(

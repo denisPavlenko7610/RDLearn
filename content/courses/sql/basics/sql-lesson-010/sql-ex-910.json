@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "sql-ex-910",
+  "locale": "ru",
+  "revision": 1,
+  "language": "sql",
+  "kind": "ConsoleOutput",
+  "title": "Чистка склада",
+  "purpose": "Точное условие отделяет мусор от запасов.",
+  "request": {
+    "programId": "storage-cleanup",
+    "speaker": "ren",
+    "mood": "neutral",
+    "text": "Надо вычеркнуть пустые позиции без места. Ремень без места, но его семь штук. Ремень не трогать, он мне как родной.",
+    "after": {
+      "mood": "happy",
+      "text": "Вычеркнул лишнее. Ремень на поясе, теперь у него есть место."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Чистить нечего. Подмёл пол. Нашёл болт."
+    }
+  },
+  "statement": "Удали детали, у которых количество `0` **или** место `NULL`, но только если штук меньше пяти.",
+  "database": "CREATE TABLE parts (id INTEGER PRIMARY KEY, name TEXT NOT NULL, amount INTEGER NOT NULL, place TEXT);\nINSERT INTO parts VALUES\n  (1, 'болт', 120, 'A1'),\n  (2, 'гайка', 90, 'A1'),\n  (3, 'насос', 2, 'B4'),\n  (4, 'лампа', 0, 'C2'),\n  (5, 'ремень', 7, NULL);\n",
+  "starterCode": "DELETE FROM parts\nWHERE amount = 0 OR place IS NULL;\n",
+  "tests": [
+    {
+      "id": "output",
+      "query": "SELECT name, amount FROM parts ORDER BY id;",
+      "anyOrder": true,
+      "expectedStdout": "name | amount\nболт | 120\nгайка | 90\nнасос | 2\nремень | 7\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "INSERT INTO parts VALUES (6, 'шайба', 2, NULL), (7, 'скоба', 3, 'A1');",
+      "query": "SELECT name, amount FROM parts ORDER BY id;",
+      "anyOrder": true,
+      "expectedStdout": "name | amount\nболт | 120\nгайка | 90\nнасос | 2\nремень | 7\nскоба | 3\n"
+    }
+  ],
+  "hints": [
+    "Проверь условие через `SELECT`.",
+    "Скобки вокруг `OR` обязательны.",
+    "WHERE (amount = 0 OR place IS NULL) AND amount < 5"
+  ],
+  "solution": "DELETE FROM parts\nWHERE (amount = 0 OR place IS NULL) AND amount < 5;\n",
+  "explanation": "Лампа ушла, ремень остался.",
+  "difficulty": "medium"
+}

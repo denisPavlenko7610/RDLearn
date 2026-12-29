@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "sql-ex-914",
+  "locale": "ru",
+  "revision": 1,
+  "language": "sql",
+  "kind": "ConsoleOutput",
+  "title": "Где моя посылка",
+  "purpose": "Человеку нужен ответ словами, а не пара дат.",
+  "request": {
+    "programId": "where-is-parcel",
+    "speaker": "dasha",
+    "mood": "neutral",
+    "text": "Спрашивают, сколько ехала посылка. Я считаю на пальцах. С февраля в март пальцев не хватает, и месяц коварный.",
+    "after": {
+      "mood": "happy",
+      "text": "Ехала три дня. Пальцы свободны, несу следующую."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Посылка пришла раньше, чем её отправили? Нет, это я перевернула карточку."
+    }
+  },
+  "statement": "Для **пришедших** посылок выведи `id` и `days`: сколько дней они ехали, целым числом.",
+  "database": "CREATE TABLE parcels (id INTEGER PRIMARY KEY, guest TEXT NOT NULL, sent TEXT NOT NULL, came TEXT);\nINSERT INTO parcels VALUES\n  (1, 'Кай', '2291-02-26', '2291-03-01'),\n  (2, 'Рен', '2291-02-28', '2291-03-02'),\n  (3, 'Мира', '2291-03-01', NULL),\n  (4, 'Кай', '2291-03-03', '2291-03-04'),\n  (5, 'Сэм', '2291-03-04', NULL);\n",
+  "starterCode": "SELECT id, came - sent AS days\nFROM parcels;\n",
+  "tests": [
+    {
+      "id": "output",
+      "anyOrder": true,
+      "expectedStdout": "id | days\n1 | 3\n2 | 2\n4 | 1\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "INSERT INTO parcels VALUES (6, 'Ада', '2291-12-30', '2292-01-02');",
+      "anyOrder": true,
+      "expectedStdout": "id | days\n1 | 3\n2 | 2\n4 | 1\n6 | 3\n"
+    }
+  ],
+  "hints": [
+    "Как вычесть даты?",
+    "Через `julianday`, а целое даст `CAST(… AS INTEGER)`.",
+    "SELECT id, CAST(julianday(came) - julianday(sent) AS INTEGER) AS days"
+  ],
+  "solution": "SELECT id, CAST(julianday(came) - julianday(sent) AS INTEGER) AS days\nFROM parcels\nWHERE came IS NOT NULL;\n",
+  "explanation": "Функция знает, что в этом феврале 28 дней.",
+  "difficulty": "medium"
+}

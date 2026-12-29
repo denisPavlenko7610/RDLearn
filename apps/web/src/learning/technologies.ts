@@ -48,10 +48,23 @@ export function isSubjectId(value: unknown): value is SubjectId {
     return isLanguageId(value) || isTechnologyId(value);
 }
 
-export function subjectName(id: SubjectId): string {
+/** Languages with courses that are never asked about on `/start`: knowing them does not help to read other code. */
+const taughtOnly = {sql: 'SQL'} as const;
+export type LessonSubjectId = SubjectId | keyof typeof taughtOnly;
+
+function isTaughtOnly(value: unknown): value is keyof typeof taughtOnly {
+    return typeof value === 'string' && Object.hasOwn(taughtOnly, value);
+}
+
+export function isLessonSubjectId(value: unknown): value is LessonSubjectId {
+    return isSubjectId(value) || isTaughtOnly(value);
+}
+
+export function subjectName(id: LessonSubjectId): string {
+    if (isTaughtOnly(id)) return taughtOnly[id];
     return isTechnologyId(id) ? technologies[id].name : languages[id].name;
 }
 
-export function subjectCode(id: SubjectId): string {
+export function subjectCode(id: LessonSubjectId): string {
     return isTechnologyId(id) ? technologies[id].code : id;
 }

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "sql-ex-025",
+  "locale": "ru",
+  "revision": 1,
+  "language": "sql",
+  "kind": "ConsoleOutput",
+  "title": "Честный перевод",
+  "purpose": "Два изменения, которым нельзя разлучаться.",
+  "statement": "Переведи 15 монет от Сэма Каю в одной транзакции.",
+  "database": "CREATE TABLE accounts (\n  id INTEGER PRIMARY KEY,\n  owner TEXT NOT NULL UNIQUE,\n  coins INTEGER NOT NULL CHECK (coins >= 0)\n);\nINSERT INTO accounts VALUES (1, 'Кай', 100), (2, 'Сэм', 40), (3, 'Рен', 5);\n",
+  "starterCode": "BEGIN;\nUPDATE accounts SET coins = coins - 15 WHERE owner = 'Сэм';\nCOMMIT;\n",
+  "tests": [
+    {
+      "id": "output",
+      "query": "SELECT owner, coins, (SELECT sum(coins) FROM accounts) AS total FROM accounts ORDER BY id;",
+      "anyOrder": true,
+      "expectedStdout": "owner | coins | total\nКай | 115 | 145\nСэм | 25 | 145\nРен | 5 | 145\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "UPDATE accounts SET coins = 300 WHERE owner = 'Сэм';",
+      "query": "SELECT owner, coins, (SELECT sum(coins) FROM accounts) AS total FROM accounts ORDER BY id;",
+      "anyOrder": true,
+      "expectedStdout": "owner | coins | total\nКай | 115 | 405\nСэм | 285 | 405\nРен | 5 | 405\n"
+    }
+  ],
+  "hints": [
+    "Чем открыть и чем закрыть?",
+    "`BEGIN;` и `COMMIT;`.",
+    "Два `UPDATE`: один с минусом, другой с плюсом."
+  ],
+  "solution": "BEGIN;\nUPDATE accounts SET coins = coins - 15 WHERE owner = 'Сэм';\nUPDATE accounts SET coins = coins + 15 WHERE owner = 'Кай';\nCOMMIT;\n",
+  "explanation": "Сумма всех монет не изменилась, это хорошая проверка любого перевода.",
+  "difficulty": "medium"
+}

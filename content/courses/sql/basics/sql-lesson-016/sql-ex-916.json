@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "sql-ex-916",
+  "locale": "ru",
+  "revision": 1,
+  "language": "sql",
+  "kind": "ConsoleOutput",
+  "title": "Стало теплее",
+  "purpose": "Сосед по времени стоит в соседней строке, и lag до него дотянется.",
+  "request": {
+    "programId": "warmer-days",
+    "speaker": "aravind",
+    "mood": "neutral",
+    "text": "Томаты спрашивают, теплее сегодня или холоднее. Я отвечаю «примерно». Томаты такой ответ не уважают.",
+    "after": {
+      "mood": "happy",
+      "text": "Томаты получили точную цифру. Покраснели."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Похолодало на одиннадцать. Томатам не скажу."
+    }
+  },
+  "statement": "Для каждого показания выведи `day`, `heat` и `change`: разницу с предыдущим показанием. По порядку дней.",
+  "database": "CREATE TABLE readings (day TEXT PRIMARY KEY, heat INTEGER NOT NULL);\nINSERT INTO readings VALUES\n  ('2291-03-01', 21), ('2291-03-02', 23), ('2291-03-03', 22), ('2291-03-05', 30), ('2291-03-06', 31), ('2291-03-09', 20);\n",
+  "starterCode": "SELECT day, heat, heat AS change\nFROM readings\nORDER BY day;\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "day | heat | change\n2291-03-01 | 21 | NULL\n2291-03-02 | 23 | 2\n2291-03-03 | 22 | -1\n2291-03-05 | 30 | 8\n2291-03-06 | 31 | 1\n2291-03-09 | 20 | -11\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "INSERT INTO readings VALUES ('2291-03-04', 10);",
+      "expectedStdout": "day | heat | change\n2291-03-01 | 21 | NULL\n2291-03-02 | 23 | 2\n2291-03-03 | 22 | -1\n2291-03-04 | 10 | -12\n2291-03-05 | 30 | 20\n2291-03-06 | 31 | 1\n2291-03-09 | 20 | -11\n"
+    }
+  ],
+  "hints": [
+    "Как взять значение из прошлой строки?",
+    "`lag(heat) OVER (ORDER BY day)`.",
+    "heat - lag(heat) OVER (ORDER BY day) AS change"
+  ],
+  "solution": "SELECT day, heat, heat - lag(heat) OVER (ORDER BY day) AS change\nFROM readings\nORDER BY day;\n",
+  "explanation": "У первого дня разницы нет, там `NULL`. Это честнее нуля.",
+  "difficulty": "medium"
+}

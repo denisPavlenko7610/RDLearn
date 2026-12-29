@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "sql-ex-913",
+  "locale": "ru",
+  "revision": 1,
+  "language": "sql",
+  "kind": "ConsoleOutput",
+  "title": "Копилка экипажа",
+  "purpose": "Upsert заменяет «проверь, а потом запиши» одной командой.",
+  "request": {
+    "programId": "crew-piggy",
+    "speaker": "sam",
+    "mood": "neutral",
+    "text": "Записываю, кто сколько сдал на праздник. Рен сдавал трижды и стоит в списке трижды. Требует три торта.",
+    "after": {
+      "mood": "happy",
+      "text": "Рен в списке один раз, сумма верная. Торт тоже один."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Рен сдал ещё раз. Просит не торт, а сдачу."
+    }
+  },
+  "statement": "Добавь взносы: Рен 10, Ада 25. Кто уже есть в `accounts`, тому монеты **прибавить**, кого нет, того добавить. Одной командой.",
+  "database": "CREATE TABLE accounts (\n  id INTEGER PRIMARY KEY,\n  owner TEXT NOT NULL UNIQUE,\n  coins INTEGER NOT NULL CHECK (coins >= 0)\n);\nINSERT INTO accounts VALUES (1, 'Кай', 100), (2, 'Сэм', 40), (3, 'Рен', 5);\n",
+  "starterCode": "INSERT INTO accounts (owner, coins)\nVALUES ('Рен', 10), ('Ада', 25)\nON CONFLICT (owner) DO NOTHING;\n",
+  "tests": [
+    {
+      "id": "output",
+      "query": "SELECT owner, coins FROM accounts ORDER BY owner;",
+      "anyOrder": true,
+      "expectedStdout": "owner | coins\nАда | 25\nКай | 100\nРен | 15\nСэм | 40\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "INSERT INTO accounts VALUES (4, 'Ада', 30);",
+      "query": "SELECT owner, coins FROM accounts ORDER BY owner;",
+      "anyOrder": true,
+      "expectedStdout": "owner | coins\nАда | 55\nКай | 100\nРен | 15\nСэм | 40\n"
+    }
+  ],
+  "hints": [
+    "Что написать после `VALUES`?",
+    "`ON CONFLICT (owner) DO UPDATE SET …`.",
+    "coins = coins + excluded.coins"
+  ],
+  "solution": "INSERT INTO accounts (owner, coins)\nVALUES ('Рен', 10), ('Ада', 25)\nON CONFLICT (owner) DO UPDATE SET coins = coins + excluded.coins;\n",
+  "explanation": "`UNIQUE` у колонки `owner` подсказал базе, что считать совпадением.",
+  "difficulty": "hard"
+}

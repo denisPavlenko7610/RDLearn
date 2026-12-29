@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "sql-ex-016",
+  "locale": "ru",
+  "revision": 1,
+  "language": "sql",
+  "kind": "ConsoleOutput",
+  "title": "Честный ноль",
+  "purpose": "В отчёте новичок должен стоять с нулём, а не пропасть.",
+  "statement": "Выведи `name` каждого корабля и `boxes`: сколько он перевёз. У кого рейсов не было, пусть будет `0`.",
+  "database": "CREATE TABLE ships (id INTEGER PRIMARY KEY, name TEXT NOT NULL, kind TEXT NOT NULL);\nINSERT INTO ships VALUES\n  (1, 'Чайка', 'грузовой'),\n  (2, 'Кит', 'пассажирский'),\n  (3, 'Искра', 'почтовый'),\n  (4, 'Улитка', 'грузовой');\n\nCREATE TABLE flights (\n  id INTEGER PRIMARY KEY,\n  ship_id INTEGER REFERENCES ships (id),\n  port TEXT NOT NULL,\n  day TEXT NOT NULL,\n  boxes INTEGER NOT NULL\n);\nINSERT INTO flights VALUES\n  (1, 1, 'Маяк', '2291-03-01', 40),\n  (2, 2, 'Порт', '2291-03-01', 15),\n  (3, 1, 'Порт', '2291-03-02', 35),\n  (4, 3, 'Маяк', '2291-03-02', 2),\n  (5, 2, 'Маяк', '2291-03-04', 20),\n  (6, 1, 'Архив', '2291-03-05', 50);\n",
+  "starterCode": "SELECT s.name, sum(f.boxes) AS boxes\nFROM ships AS s\nJOIN flights AS f ON f.ship_id = s.id\nGROUP BY s.id, s.name;\n",
+  "tests": [
+    {
+      "id": "output",
+      "anyOrder": true,
+      "expectedStdout": "name | boxes\nЧайка | 125\nКит | 35\nИскра | 2\nУлитка | 0\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "INSERT INTO ships VALUES (5, 'Стриж', 'почтовый');",
+      "anyOrder": true,
+      "expectedStdout": "name | boxes\nЧайка | 125\nКит | 35\nИскра | 2\nУлитка | 0\nСтриж | 0\n"
+    }
+  ],
+  "hints": [
+    "Что вернёт `sum` для корабля без рейсов?",
+    "`NULL`, замени его через `coalesce`.",
+    "LEFT JOIN … GROUP BY s.id, s.name"
+  ],
+  "solution": "SELECT s.name, coalesce(sum(f.boxes), 0) AS boxes\nFROM ships AS s\nLEFT JOIN flights AS f ON f.ship_id = s.id\nGROUP BY s.id, s.name;\n",
+  "explanation": "Два приёма вместе: `LEFT JOIN` спас строку, `coalesce` спас число.",
+  "difficulty": "medium"
+}

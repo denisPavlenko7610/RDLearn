@@ -10,7 +10,7 @@ import type {NextStep} from '../../learning/journey/next-step';
 import type {PreviewExercise, PreviewModule, StoryLine} from '../../learning/content/preview-content';
 import type {RunnerLanguage, RunnerResult, RunnerDiagnostic} from '../../../../../packages/runner-protocol/protocol.ts';
 import type {CheckAward} from '../../learning/lessons/lesson-progress';
-import {alignOutput} from '../sql-table';
+import {alignOutput} from '../database/align-output';
 import {findOutputDifference, type OutputDifferenceHint} from '../output-difference';
 import {explainCompileError} from '../runtime/compile-error';
 import {getModuleCompletion} from '../module-completion';

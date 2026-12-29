@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "sql-ex-901",
+  "locale": "ru",
+  "revision": 1,
+  "language": "sql",
+  "kind": "ConsoleOutput",
+  "title": "Карточки на двери",
+  "purpose": "Готовая подпись собирается прямо в запросе.",
+  "request": {
+    "programId": "door-cards",
+    "speaker": "vera",
+    "mood": "neutral",
+    "text": "Таблички на дверях писали от руки. Почерк Рена приняли за схему проводки и чуть не подключили.",
+    "after": {
+      "mood": "happy",
+      "text": "Таблички печатные. Рен обижен, проводка цела."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Кто-то прикрутил табличку к коту. Кот теперь архивариус."
+    }
+  },
+  "statement": "Выведи одну колонку `card` с текстом вида `Мира, смотритель` для каждого человека.",
+  "database": "CREATE TABLE crew (id INTEGER PRIMARY KEY, name TEXT NOT NULL, job TEXT NOT NULL, deck INTEGER, pay INTEGER NOT NULL);\nINSERT INTO crew VALUES\n  (1, 'Мира', 'смотритель', 1, 900),\n  (2, 'Рен', 'механик', 2, 700),\n  (3, 'Дельта', 'механик', 2, 700),\n  (4, 'Кай', 'диспетчер', 1, 650),\n  (5, 'Иона', 'архивариус', 3, 600),\n  (6, 'Сэм', 'повар', 3, 550),\n  (7, 'Аравинд', 'садовник', NULL, 500),\n  (8, 'Вера', 'архивариус', 3, 620);\n",
+  "starterCode": "SELECT name\nFROM crew;\n",
+  "tests": [
+    {
+      "id": "output",
+      "anyOrder": true,
+      "expectedStdout": "card\nМира, смотритель\nРен, механик\nДельта, механик\nКай, диспетчер\nИона, архивариус\nСэм, повар\nАравинд, садовник\nВера, архивариус\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "INSERT INTO crew VALUES (9, 'Даша', 'курьер', 2, 480);",
+      "anyOrder": true,
+      "expectedStdout": "card\nМира, смотритель\nРен, механик\nДельта, механик\nКай, диспетчер\nИона, архивариус\nСэм, повар\nАравинд, садовник\nВера, архивариус\nДаша, курьер\n"
+    }
+  ],
+  "hints": [
+    "Чем склеить текст?",
+    "Двумя палочками: `name || ', ' || job`.",
+    "SELECT name || ', ' || job AS card"
+  ],
+  "solution": "SELECT name || ', ' || job AS card\nFROM crew;\n",
+  "explanation": "Кавычки одинарные, запятая и пробел внутри них.",
+  "difficulty": "easy"
+}

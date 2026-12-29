@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "sql-ex-032",
+  "locale": "ru",
+  "revision": 1,
+  "language": "sql",
+  "kind": "ConsoleOutput",
+  "title": "Последний заказ каждого",
+  "purpose": "«Последний по каждому» спрашивают и в отчётах, и на собеседованиях.",
+  "statement": "Для каждого гостя выведи его последний заказ: `guest`, `dish`, `day`. Последний это с самым большим `id`.",
+  "database": "CREATE TABLE orders (id INTEGER PRIMARY KEY, guest TEXT NOT NULL, dish TEXT NOT NULL, price INTEGER NOT NULL, day TEXT NOT NULL);\nINSERT INTO orders VALUES\n  (1, 'Кай', 'уха', 8, '2291-03-01'),\n  (2, 'Рен', 'пирог', 5, '2291-03-01'),\n  (3, 'Кай', 'пирог', 5, '2291-03-02'),\n  (4, 'Мира', 'чай', 2, '2291-03-02'),\n  (5, 'Рен', 'уха', 8, '2291-03-02'),\n  (6, 'Кай', 'чай', 2, '2291-03-03'),\n  (7, 'Рен', 'пирог', 5, '2291-03-04');\n",
+  "starterCode": "WITH numbered AS (\n    SELECT guest, dish, day,\n        row_number() OVER (ORDER BY id) AS n\n    FROM orders\n)\nSELECT guest, dish, day\nFROM numbered\nWHERE n = 1;\n",
+  "tests": [
+    {
+      "id": "output",
+      "anyOrder": true,
+      "expectedStdout": "guest | dish | day\nКай | чай | 2291-03-03\nМира | чай | 2291-03-02\nРен | пирог | 2291-03-04\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "INSERT INTO orders VALUES (8, 'Мира', 'уха', 8, '2291-03-05'), (9, 'Ада', 'чай', 2, '2291-03-05');",
+      "anyOrder": true,
+      "expectedStdout": "guest | dish | day\nАда | чай | 2291-03-05\nКай | чай | 2291-03-03\nМира | уха | 2291-03-05\nРен | пирог | 2291-03-04\n"
+    }
+  ],
+  "hints": [
+    "Пронумеруй заказы внутри гостя, начиная с последнего.",
+    "`row_number() OVER (PARTITION BY guest ORDER BY id DESC)`.",
+    "WHERE n = 1"
+  ],
+  "solution": "WITH numbered AS (\n    SELECT guest, dish, day,\n        row_number() OVER (PARTITION BY guest ORDER BY id DESC) AS n\n    FROM orders\n)\nSELECT guest, dish, day\nFROM numbered\nWHERE n = 1;\n",
+  "explanation": "Замени 1 на 3, и получишь три последних заказа каждого.",
+  "difficulty": "hard"
+}

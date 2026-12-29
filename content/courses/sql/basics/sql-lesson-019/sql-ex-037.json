@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "sql-ex-037",
+  "locale": "ru",
+  "revision": 1,
+  "language": "sql",
+  "kind": "ConsoleOutput",
+  "title": "Третья зарплата",
+  "purpose": "Решение должно пережить одинаковые числа.",
+  "statement": "Выведи `pay`: третью по величине **разную** зарплату. У Рена и Дельты они одинаковые, это одна сумма.",
+  "database": "CREATE TABLE crew (id INTEGER PRIMARY KEY, name TEXT NOT NULL, job TEXT NOT NULL, deck INTEGER, pay INTEGER NOT NULL);\nINSERT INTO crew VALUES\n  (1, 'Мира', 'смотритель', 1, 900),\n  (2, 'Рен', 'механик', 2, 700),\n  (3, 'Дельта', 'механик', 2, 700),\n  (4, 'Кай', 'диспетчер', 1, 650),\n  (5, 'Иона', 'архивариус', 3, 600),\n  (6, 'Сэм', 'повар', 3, 550),\n  (7, 'Аравинд', 'садовник', NULL, 500),\n  (8, 'Вера', 'архивариус', 3, 620);\n",
+  "starterCode": "SELECT pay\nFROM crew\nORDER BY pay DESC\nLIMIT 1 OFFSET 2;\n",
+  "tests": [
+    {
+      "id": "output",
+      "anyOrder": true,
+      "expectedStdout": "pay\n650\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "INSERT INTO crew VALUES (9, 'Ада', 'пилот', 1, 900), (10, 'Лев', 'пилот', 1, 850);",
+      "anyOrder": true,
+      "expectedStdout": "pay\n700\n"
+    }
+  ],
+  "hints": [
+    "Как убрать повторы?",
+    "`SELECT DISTINCT pay`, потом порядок и `OFFSET 2`."
+  ],
+  "solution": "SELECT DISTINCT pay\nFROM crew\nORDER BY pay DESC\nLIMIT 1 OFFSET 2;\n",
+  "explanation": "Третья в списке людей это 700, а третья разная сумма уже 650.",
+  "difficulty": "medium"
+}

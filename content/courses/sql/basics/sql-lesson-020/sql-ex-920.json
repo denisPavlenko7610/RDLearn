@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "sql-ex-920",
+  "locale": "ru",
+  "revision": 1,
+  "language": "sql",
+  "kind": "ConsoleOutput",
+  "title": "Отчёт для совета",
+  "purpose": "Весь курс на одной странице отчёта.",
+  "request": {
+    "programId": "council-report",
+    "speaker": "mira",
+    "mood": "neutral",
+    "text": "Совет собирается завтра. Нужна одна таблица, где видны все корабли и даже те, кто весь год простоял. Кофеварку в этот раз не зовём.",
+    "after": {
+      "mood": "proud",
+      "text": "Совет поверил с первого раза. Кофеварка обижена."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Второй отчёт подряд без вопросов. Начинаю привыкать."
+    }
+  },
+  "statement": "Отчёт: `place` (место по ящикам, `rank`), `name`, `boxes` (без рейсов `0`) и `mood`: `работает`, если рейсы были, иначе `стоит`. По месту, потом по имени.",
+  "database": "CREATE TABLE ships (id INTEGER PRIMARY KEY, name TEXT NOT NULL, kind TEXT NOT NULL);\nINSERT INTO ships VALUES\n  (1, 'Чайка', 'грузовой'),\n  (2, 'Кит', 'пассажирский'),\n  (3, 'Искра', 'почтовый'),\n  (4, 'Улитка', 'грузовой');\n\nCREATE TABLE flights (\n  id INTEGER PRIMARY KEY,\n  ship_id INTEGER REFERENCES ships (id),\n  port TEXT NOT NULL,\n  day TEXT NOT NULL,\n  boxes INTEGER NOT NULL\n);\nINSERT INTO flights VALUES\n  (1, 1, 'Маяк', '2291-03-01', 40),\n  (2, 2, 'Порт', '2291-03-01', 15),\n  (3, 1, 'Порт', '2291-03-02', 35),\n  (4, 3, 'Маяк', '2291-03-02', 2),\n  (5, 2, 'Маяк', '2291-03-04', 20),\n  (6, 1, 'Архив', '2291-03-05', 50);\n",
+  "starterCode": "WITH totals AS (\n    SELECT s.name, count(f.id) AS flights, sum(f.boxes) AS boxes\n    FROM ships AS s\n    JOIN flights AS f ON f.ship_id = s.id\n    GROUP BY s.id, s.name\n)\nSELECT 1 AS place, name, boxes\nFROM totals;\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "place | name | boxes | mood\n1 | Чайка | 125 | работает\n2 | Кит | 35 | работает\n3 | Искра | 2 | работает\n4 | Улитка | 0 | стоит\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "INSERT INTO ships VALUES (5, 'Стриж', 'почтовый'); INSERT INTO flights VALUES (7, 4, 'Гавань', '2291-03-09', 35);",
+      "expectedStdout": "place | name | boxes | mood\n1 | Чайка | 125 | работает\n2 | Кит | 35 | работает\n2 | Улитка | 35 | работает\n4 | Искра | 2 | работает\n5 | Стриж | 0 | стоит\n"
+    }
+  ],
+  "hints": [
+    "Первый шаг `totals` соедини через `LEFT JOIN` и посчитай рейсы и ящики.",
+    "`coalesce(sum(f.boxes), 0)`, `count(f.id)`.",
+    "CASE WHEN flights > 0 THEN 'работает' ELSE 'стоит' END AS mood"
+  ],
+  "solution": "WITH totals AS (\n    SELECT s.name, count(f.id) AS flights, coalesce(sum(f.boxes), 0) AS boxes\n    FROM ships AS s\n    LEFT JOIN flights AS f ON f.ship_id = s.id\n    GROUP BY s.id, s.name\n)\nSELECT\n    rank() OVER (ORDER BY boxes DESC) AS place,\n    name,\n    boxes,\n    CASE WHEN flights > 0 THEN 'работает' ELSE 'стоит' END AS mood\nFROM totals\nORDER BY place, name;\n",
+  "explanation": "Все приёмы вместе: соединение, группы, окно, условие и порядок.",
+  "difficulty": "hard"
+}

@@ -1,8 +1,8 @@
-import {placeDrawings, type PlaceId} from './place-drawings.ts';
+import {drawings, type DrawingId} from './drawings.ts';
 import './place-art.css';
 
 /** Decorative: whatever the drawing shows is also said in text. */
-export function PlaceArt({place, lit = false}: {place: PlaceId; lit?: boolean}) {
+export function PlaceArt({place, lit = false}: {place: DrawingId; lit?: boolean}) {
     return (
         <svg
             className="place-art"
@@ -12,7 +12,7 @@ export function PlaceArt({place, lit = false}: {place: PlaceId; lit?: boolean}) 
             focusable="false"
         >
             <path className="place-line" d="M4 76h112" />
-            {placeDrawings[place].map(([shape, path], index) => (
+            {drawings[place].map(([shape, path], index) => (
                 <path className={'place-' + shape} d={path} key={index} />
             ))}
         </svg>

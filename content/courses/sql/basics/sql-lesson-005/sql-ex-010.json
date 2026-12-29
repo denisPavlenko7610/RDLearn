@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "sql-ex-010",
+  "locale": "ru",
+  "revision": 1,
+  "language": "sql",
+  "kind": "ConsoleOutput",
+  "title": "Сколько людей ели уху",
+  "purpose": "Число заказов и число людей легко перепутать в отчёте.",
+  "statement": "Посчитай, сколько **разных** гостей заказывали уху. Колонка `guests`.",
+  "database": "CREATE TABLE orders (id INTEGER PRIMARY KEY, guest TEXT NOT NULL, dish TEXT NOT NULL, price INTEGER NOT NULL, day TEXT NOT NULL);\nINSERT INTO orders VALUES\n  (1, 'Кай', 'уха', 8, '2291-03-01'),\n  (2, 'Рен', 'пирог', 5, '2291-03-01'),\n  (3, 'Кай', 'пирог', 5, '2291-03-02'),\n  (4, 'Мира', 'чай', 2, '2291-03-02'),\n  (5, 'Рен', 'уха', 8, '2291-03-02'),\n  (6, 'Кай', 'чай', 2, '2291-03-03'),\n  (7, 'Рен', 'пирог', 5, '2291-03-04');\n",
+  "starterCode": "SELECT count(*) AS guests\nFROM orders;\n",
+  "tests": [
+    {
+      "id": "output",
+      "anyOrder": true,
+      "expectedStdout": "guests\n2\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "INSERT INTO orders VALUES (8, 'Кай', 'уха', 8, '2291-03-05'), (9, 'Ада', 'уха', 8, '2291-03-05');",
+      "anyOrder": true,
+      "expectedStdout": "guests\n3\n"
+    }
+  ],
+  "hints": [
+    "Что внутри `count`?",
+    "`count(DISTINCT guest)`."
+  ],
+  "solution": "SELECT count(DISTINCT guest) AS guests\nFROM orders\nWHERE dish = 'уха';\n",
+  "explanation": "Один гость может съесть две порции, но человеком он останется одним.",
+  "difficulty": "medium"
+}

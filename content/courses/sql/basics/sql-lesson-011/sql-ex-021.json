@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "sql-ex-021",
+  "locale": "ru",
+  "revision": 1,
+  "language": "sql",
+  "kind": "ConsoleOutput",
+  "title": "Таблица гостей",
+  "purpose": "Правила в таблице работают, даже когда программа ошиблась.",
+  "statement": "Создай таблицу `guests`: `id` первичный ключ, `name` текст, обязателен, `visits` целое, обязательно, по умолчанию `0`.",
+  "database": "CREATE TABLE parts (id INTEGER PRIMARY KEY, name TEXT NOT NULL, amount INTEGER NOT NULL, place TEXT);\nINSERT INTO parts VALUES\n  (1, 'болт', 120, 'A1'),\n  (2, 'гайка', 90, 'A1'),\n  (3, 'насос', 2, 'B4'),\n  (4, 'лампа', 0, 'C2'),\n  (5, 'ремень', 7, NULL);\n",
+  "starterCode": "CREATE TABLE guests (\n    id INTEGER PRIMARY KEY,\n    name TEXT\n);\n",
+  "tests": [
+    {
+      "id": "output",
+      "query": "INSERT INTO guests (name) VALUES ('Кай'); SELECT id, name, visits FROM guests;",
+      "anyOrder": true,
+      "expectedStdout": "id | name | visits\n1 | Кай | 0\n"
+    }
+  ],
+  "hints": [
+    "У каждой колонки: имя, тип, правила.",
+    "`visits INTEGER NOT NULL DEFAULT 0`."
+  ],
+  "solution": "CREATE TABLE guests (\n    id INTEGER PRIMARY KEY,\n    name TEXT NOT NULL,\n    visits INTEGER NOT NULL DEFAULT 0\n);\n",
+  "explanation": "Гость добавлен только с именем, а посещения уже стоят нулём.",
+  "difficulty": "medium"
+}

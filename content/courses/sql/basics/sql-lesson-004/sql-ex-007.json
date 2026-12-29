@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "sql-ex-007",
+  "locale": "ru",
+  "revision": 1,
+  "language": "sql",
+  "kind": "ConsoleOutput",
+  "title": "Самые свежие",
+  "purpose": "Лента новостей устроена именно так.",
+  "statement": "Выведи `port` и `day` трёх последних рейсов из `flights`: сначала самый поздний. При равных днях сначала тот, у кого больше `id`.",
+  "database": "CREATE TABLE ships (id INTEGER PRIMARY KEY, name TEXT NOT NULL, kind TEXT NOT NULL);\nINSERT INTO ships VALUES\n  (1, 'Чайка', 'грузовой'),\n  (2, 'Кит', 'пассажирский'),\n  (3, 'Искра', 'почтовый'),\n  (4, 'Улитка', 'грузовой');\n\nCREATE TABLE flights (\n  id INTEGER PRIMARY KEY,\n  ship_id INTEGER REFERENCES ships (id),\n  port TEXT NOT NULL,\n  day TEXT NOT NULL,\n  boxes INTEGER NOT NULL\n);\nINSERT INTO flights VALUES\n  (1, 1, 'Маяк', '2291-03-01', 40),\n  (2, 2, 'Порт', '2291-03-01', 15),\n  (3, 1, 'Порт', '2291-03-02', 35),\n  (4, 3, 'Маяк', '2291-03-02', 2),\n  (5, 2, 'Маяк', '2291-03-04', 20),\n  (6, 1, 'Архив', '2291-03-05', 50);\n",
+  "starterCode": "SELECT port, day\nFROM flights;\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "port | day\nАрхив | 2291-03-05\nМаяк | 2291-03-04\nМаяк | 2291-03-02\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "INSERT INTO flights VALUES (7, 4, 'Гавань', '2291-03-09', 1);",
+      "expectedStdout": "port | day\nГавань | 2291-03-09\nАрхив | 2291-03-05\nМаяк | 2291-03-04\n"
+    }
+  ],
+  "hints": [
+    "Как поставить поздние вперёд?",
+    "`ORDER BY day DESC, id DESC`.",
+    "И `LIMIT 3` в самом конце."
+  ],
+  "solution": "SELECT port, day\nFROM flights\nORDER BY day DESC, id DESC\nLIMIT 3;\n",
+  "explanation": "Дата вида `2291-03-05` сортируется правильно и как текст: год, месяц, день идут от важного к мелкому.",
+  "difficulty": "easy"
+}

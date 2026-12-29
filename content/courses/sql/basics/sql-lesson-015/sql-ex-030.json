@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "sql-ex-030",
+  "locale": "ru",
+  "revision": 1,
+  "language": "sql",
+  "kind": "ConsoleOutput",
+  "title": "Вся команда",
+  "purpose": "Дерево подчинения обходят рекурсией.",
+  "statement": "Выведи `name` всех, кто подчиняется Мире: напрямую **и через других**. Саму Миру не показывай.",
+  "database": "CREATE TABLE crew (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  job TEXT NOT NULL,\n  pay INTEGER NOT NULL,\n  chief_id INTEGER REFERENCES crew (id)\n);\nINSERT INTO crew VALUES\n  (1, 'Мира', 'смотритель', 900, NULL),\n  (2, 'Рен', 'механик', 700, 1),\n  (3, 'Дельта', 'механик', 720, 2),\n  (4, 'Кай', 'диспетчер', 650, 1),\n  (5, 'Вера', 'архивариус', 620, 1),\n  (6, 'Иона', 'архивариус', 640, 5);\n",
+  "starterCode": "WITH RECURSIVE team AS (\n    SELECT id, name\n    FROM crew\n    WHERE chief_id = 1\n)\nSELECT name FROM team;\n",
+  "tests": [
+    {
+      "id": "output",
+      "anyOrder": true,
+      "expectedStdout": "name\nРен\nКай\nВера\nДельта\nИона\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "INSERT INTO crew VALUES (7, 'Ада', 'ученик', 300, 3), (8, 'Лев', 'гость', 0, NULL);",
+      "anyOrder": true,
+      "expectedStdout": "name\nРен\nКай\nВера\nДельта\nИона\nАда\n"
+    }
+  ],
+  "hints": [
+    "С кого начать?",
+    "С тех, чей `chief_id` равен номеру Миры.",
+    "UNION ALL SELECT c.id, c.name FROM team AS t JOIN crew AS c ON c.chief_id = t.id"
+  ],
+  "solution": "WITH RECURSIVE team AS (\n    SELECT id, name\n    FROM crew\n    WHERE chief_id = 1\n    UNION ALL\n    SELECT c.id, c.name\n    FROM team AS t\n    JOIN crew AS c ON c.chief_id = t.id\n)\nSELECT name FROM team;\n",
+  "explanation": "Глубина дерева любая: запрос остановится сам, когда подчинённых больше нет.",
+  "difficulty": "hard"
+}

@@ -771,3 +771,28 @@
 | Рен | light-lift | ng-ex-917 |
 | Даша | fair-lot | ng-ex-918 |
 | Рен | repair-journal | ng-ex-919 |
+
+### SQL
+
+| Герой | Идентификатор программы | Задание |
+|---|---|---|
+| Вера | door-cards | sql-ex-901 |
+| Даша | lost-hat | sql-ex-902 |
+| Даша | mail-list | sql-ex-903 |
+| Кай | second-page | sql-ex-904 |
+| Сэм | cash-total | sql-ex-905 |
+| Сэм | busy-days | sql-ex-906 |
+| Кай | named-board | sql-ex-907 |
+| Марк | who-is-chief | sql-ex-908 |
+| Даша | no-mail-ports | sql-ex-909 |
+| Рен | storage-cleanup | sql-ex-910 |
+| Марк | alarm-journal | sql-ex-911 |
+| Аравинд | garden-beds | sql-ex-912 |
+| Сэм | crew-piggy | sql-ex-913 |
+| Даша | where-is-parcel | sql-ex-914 |
+| Аравинд | calendar-gaps | sql-ex-915 |
+| Аравинд | warmer-days | sql-ex-916 |
+| Иона | fast-archive | sql-ex-917 |
+| Марк | guest-check | sql-ex-918 |
+| Аравинд | day-streaks | sql-ex-919 |
+| Мира | council-report | sql-ex-920 |

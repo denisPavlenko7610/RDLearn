@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "sql-ex-904",
+  "locale": "ru",
+  "revision": 1,
+  "language": "sql",
+  "kind": "ConsoleOutput",
+  "title": "Вторая страница",
+  "purpose": "Длинный список показывают частями, и ни одна строка не должна потеряться.",
+  "request": {
+    "programId": "second-page",
+    "speaker": "kai",
+    "mood": "neutral",
+    "text": "Список экипажа не помещается на табло. Показываю первую страницу. Вторую показываю жестами.",
+    "after": {
+      "mood": "happy",
+      "text": "Вторая страница на табло. Жесты приберегу для праздника."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Попросили третью. Там никого. Помахал пустоте."
+    }
+  },
+  "statement": "Экипаж показывают по алфавиту, по три имени. Выведи `name` для **второй** страницы.",
+  "database": "CREATE TABLE crew (id INTEGER PRIMARY KEY, name TEXT NOT NULL, job TEXT NOT NULL, deck INTEGER, pay INTEGER NOT NULL);\nINSERT INTO crew VALUES\n  (1, 'Мира', 'смотритель', 1, 900),\n  (2, 'Рен', 'механик', 2, 700),\n  (3, 'Дельта', 'механик', 2, 700),\n  (4, 'Кай', 'диспетчер', 1, 650),\n  (5, 'Иона', 'архивариус', 3, 600),\n  (6, 'Сэм', 'повар', 3, 550),\n  (7, 'Аравинд', 'садовник', NULL, 500),\n  (8, 'Вера', 'архивариус', 3, 620);\n",
+  "starterCode": "SELECT name\nFROM crew\nLIMIT 3;\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "name\nИона\nКай\nМира\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "INSERT INTO crew VALUES (9, 'Ада', 'пилот', 1, 700);",
+      "expectedStdout": "name\nДельта\nИона\nКай\n"
+    }
+  ],
+  "hints": [
+    "Сколько строк пропустить?",
+    "Три: `OFFSET 3`.",
+    "ORDER BY name LIMIT 3 OFFSET 3"
+  ],
+  "solution": "SELECT name\nFROM crew\nORDER BY name\nLIMIT 3 OFFSET 3;\n",
+  "explanation": "Порядок нужен на каждой странице одинаковый, иначе люди начнут пропадать.",
+  "difficulty": "medium"
+}
