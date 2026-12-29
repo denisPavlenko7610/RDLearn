@@ -18,7 +18,10 @@ import {LessonTalk} from './activities/LessonTalk';
 import {parseBug, parseFill, parseOrder, parsePairs, parsePredict, parseTalk} from './activities/light-steps.ts';
 import {parseCompare} from './activities/compare.ts';
 import {LessonWork} from './activities/LessonWork';
+import {LiveExample} from './activities/LiveExample';
 import {PageExample} from './activities/PageExample';
+import {livePageKinds} from '../../../../../packages/live-page/kinds.ts';
+import {findLivePageKind} from '../../practice/live-page/live-page-kind.ts';
 import {parseWork} from './activities/work.ts';
 import {parseQuiz} from './activities/quiz.ts';
 import {SafeMarkdown} from '../content/SafeMarkdown';
@@ -143,7 +146,14 @@ function LessonSection({step, children}: { step: string; children: ReactNode }) 
             </section>
         );
     }
-    return <section hidden={hiddenSteps.has(step)}>{children}</section>;
+    return (
+        <section
+            className={step === messages.lesson.summaryStep ? 'lesson-summary' : undefined}
+            hidden={hiddenSteps.has(step)}
+        >
+            {children}
+        </section>
+    );
 }
 
 const lessonComponents: Components = {
@@ -202,7 +212,10 @@ const lessonComponents: Components = {
             const talk = parseTalk(source);
             return talk && <LessonTalk talk={talk}/>;
         }
-        if (classNames.includes('language-html') && meta.includes('run')) {
+        const page = livePageKinds.find(kind => classNames.includes('language-' + kind));
+        if (page && meta.includes('run')) {
+            const kind = findLivePageKind(page, source);
+            if (kind) return <LiveExample source={source} kind={kind}>{children}</LiveExample>;
             return <PageExample source={source} resizable={meta.includes('resize')}/>;
         }
         if (

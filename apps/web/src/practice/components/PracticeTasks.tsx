@@ -20,6 +20,8 @@ const languageLabels: Record<ExerciseLanguage, string> = {
     typescript: 'TypeScript',
     shell: messages.practice.terminal.name,
     html: text.pages,
+    react: text.react,
+    vue: text.vue,
 };
 
 /** Every checked exercise without its lesson, folded under the free editor. */

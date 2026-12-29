@@ -1,5 +1,5 @@
 import type {RunnerResult} from '../../../../../packages/runner-protocol/protocol.ts';
-import {defaultPageWidth, findPageProblem, type PageGoal, type PageProblem} from './goals.ts';
+import {defaultPageWidth, findPageProblem, type PageGoal, type PageProblem} from '../../../../../packages/live-page/goals.ts';
 import {pageSandbox} from './page-sandbox.ts';
 
 /** Pictures from other sites are blocked at once, so a page that is still loading is broken in some other way. */

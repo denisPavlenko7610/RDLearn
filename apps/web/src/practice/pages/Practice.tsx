@@ -40,8 +40,12 @@ import {TerminalPanel} from '../terminal/TerminalPanel';
 import {checkTerminal, type TerminalGoal} from '../terminal/check';
 import {checkPage} from '../web-page/check';
 import {describePageProblem} from '../web-page/describe';
-import type {PageGoal} from '../web-page/goals';
+import type {PageGoal} from '../../../../../packages/live-page/goals.ts';
 import {PageFrame} from '../web-page/PageFrame';
+import {isLivePageKind} from '../../../../../packages/live-page/kinds.ts';
+import {checkLivePage} from '../live-page/check-live-page';
+import {findLivePageKind} from '../live-page/live-page-kind';
+import {LivePreview} from '../live-page/LivePreview';
 import '../../styles/App.css';
 
 const playgroundStarterCode = `string name = "RDLearn";
@@ -225,13 +229,19 @@ function Practice({exercise, lessonHref}: { exercise?: PreviewExercise; lessonHr
         handleRunnerResult(checkTerminal(crypto.randomUUID(), terminal, goals, draft.source));
     };
     const webPage = exercise?.kind === 'WebPage';
+    const pageLanguage = webPage && isLivePageKind(exercise.language) ? exercise.language : undefined;
     const [checkingPage, setCheckingPage] = useState(false);
     // The site draws the page itself: without scripts it needs no runner either.
     const checkWebPage = () => {
         if (!exercise) return;
         setCheckingPage(true);
         const goals = exercise.tests as unknown as PageGoal[];
-        void checkPage(crypto.randomUUID(), goals, draft.source, describePageProblem)
+        const id = crypto.randomUUID();
+        const live = findLivePageKind(pageLanguage, initialCode + draft.source);
+        const check = live
+            ? checkLivePage(id, live, goals, draft.source, describePageProblem)
+            : checkPage(id, goals, draft.source, describePageProblem);
+        void check
             .then(handleRunnerResult)
             .finally(() => setCheckingPage(false));
     };
@@ -421,7 +431,7 @@ function Practice({exercise, lessonHref}: { exercise?: PreviewExercise; lessonHr
                     ) : (
                         <EditorPanel
                             source={draft.source}
-                            language={webPage ? 'html' : language}
+                            language={pageLanguage ?? language}
                             stdin={stdin}
                             theme={theme}
                             saveStatus={draft.saveStatus}
@@ -443,7 +453,18 @@ function Practice({exercise, lessonHref}: { exercise?: PreviewExercise; lessonHr
                                 webPage && (
                                     <div className="page-result">
                                         <p>{messages.practice.webPage.page}</p>
-                                        <PageFrame source={draft.source} title={messages.practice.webPage.page} />
+                                        {pageLanguage && findLivePageKind(pageLanguage, initialCode + draft.source) ? (
+                                            draft.draftLoaded && (
+                                                <LivePreview
+                                                    key={draftExerciseId}
+                                                    source={draft.source}
+                                                    initialSource={initialCode}
+                                                    kind={pageLanguage}
+                                                />
+                                            )
+                                        ) : (
+                                            <PageFrame source={draft.source} title={messages.practice.webPage.page} />
+                                        )}
                                     </div>
                                 )
                             }

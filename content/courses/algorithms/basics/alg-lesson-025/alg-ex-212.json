@@ -22,17 +22,17 @@
     }
   },
   "statement": "Отсортируй дежурных: по смене по возрастанию, внутри смены по стажу по убыванию, при равном стаже по имени (`string.CompareOrdinal`). Выведи по одному в строке: `смена имя стаж`.",
-  "starterCode": "(string name, int shift, int years)[] crew =\n    { (\"Kai\", 2, 5), (\"Zoya\", 1, 3), (\"Mark\", 1, 9), (\"Dina\", 1, 3) };\n\nArray.Sort(crew, (a, b) =>\n{\n    int order = a.shift.CompareTo(b.shift);\n    return order;\n});\n\nforeach (var (name, shift, years) in crew)\n    Console.WriteLine($\"{shift} {name} {years}\");\n",
+  "starterCode": "(string name, int shift, int years)[] crew =\n    { (\"Kai\", 2, 5), (\"Zoya\", 1, 3), (\"Mark\", 1, 9), (\"Dasha\", 1, 3) };\n\nArray.Sort(crew, (a, b) =>\n{\n    int order = a.shift.CompareTo(b.shift);\n    return order;\n});\n\nforeach (var (name, shift, years) in crew)\n    Console.WriteLine($\"{shift} {name} {years}\");\n",
   "tests": [
     {
       "id": "output",
-      "expectedStdout": "1 Mark 9\n1 Dina 3\n1 Zoya 3\n2 Kai 5\n"
+      "expectedStdout": "1 Mark 9\n1 Dasha 3\n1 Zoya 3\n2 Kai 5\n"
     },
     {
       "id": "other-data",
       "replace": [
         {
-          "from": "(\"Kai\", 2, 5), (\"Zoya\", 1, 3), (\"Mark\", 1, 9), (\"Dina\", 1, 3)",
+          "from": "(\"Kai\", 2, 5), (\"Zoya\", 1, 3), (\"Mark\", 1, 9), (\"Dasha\", 1, 3)",
           "to": "(\"b\", 1, 1), (\"a\", 1, 1)"
         }
       ],
@@ -42,7 +42,7 @@
       "id": "other-data-2",
       "replace": [
         {
-          "from": "(\"Kai\", 2, 5), (\"Zoya\", 1, 3), (\"Mark\", 1, 9), (\"Dina\", 1, 3)",
+          "from": "(\"Kai\", 2, 5), (\"Zoya\", 1, 3), (\"Mark\", 1, 9), (\"Dasha\", 1, 3)",
           "to": "(\"x\", 3, 1), (\"y\", 2, 1), (\"z\", 2, 7)"
         }
       ],
@@ -54,7 +54,7 @@
     "Сравнение возвращает отрицательное число, ноль или положительное. Переходи к следующему полю только при нуле.",
     "int order = a.shift.CompareTo(b.shift); if (order == 0) order = b.years.CompareTo(a.years);"
   ],
-  "solution": "(string name, int shift, int years)[] crew =\n    { (\"Kai\", 2, 5), (\"Zoya\", 1, 3), (\"Mark\", 1, 9), (\"Dina\", 1, 3) };\n\nArray.Sort(crew, (a, b) =>\n{\n    int order = a.shift.CompareTo(b.shift);\n    if (order == 0) order = b.years.CompareTo(a.years);\n    if (order == 0) order = string.CompareOrdinal(a.name, b.name);\n    return order;\n});\n\nforeach (var (name, shift, years) in crew)\n    Console.WriteLine($\"{shift} {name} {years}\");\n",
+  "solution": "(string name, int shift, int years)[] crew =\n    { (\"Kai\", 2, 5), (\"Zoya\", 1, 3), (\"Mark\", 1, 9), (\"Dasha\", 1, 3) };\n\nArray.Sort(crew, (a, b) =>\n{\n    int order = a.shift.CompareTo(b.shift);\n    if (order == 0) order = b.years.CompareTo(a.years);\n    if (order == 0) order = string.CompareOrdinal(a.name, b.name);\n    return order;\n});\n\nforeach (var (name, shift, years) in crew)\n    Console.WriteLine($\"{shift} {name} {years}\");\n",
   "explanation": "Для порядка по убыванию меняют местами `a` и `b`. Имя в конце убирает последнюю неопределённость: `Array.Sort` не обещает порядка равных.",
   "difficulty": "medium"
 }

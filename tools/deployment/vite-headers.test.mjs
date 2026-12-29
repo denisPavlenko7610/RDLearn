@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
   cspOrigin,
+  livePageSecurityHeaders,
   pagesHeaders,
   runnerSecurityHeaders,
   webSecurityHeaders,
@@ -101,4 +102,19 @@ test("Pages plugin emits the configured headers file", () => {
       "",
     ].join("\n"),
   );
+});
+
+test("the live page gets its own policy instead of the common one", () => {
+  const headers = runnerSecurityHeaders("https://app.example.test");
+  const live = livePageSecurityHeaders("https://app.example.test");
+  const policy = live["Content-Security-Policy"];
+  // Without an origin the learner's code reaches neither the runner's storage nor the network.
+  assert.match(policy, /sandbox allow-scripts allow-forms$/);
+  assert.match(policy, /default-src 'none'/);
+  assert.doesNotMatch(policy, /allow-same-origin|connect-src/);
+  assert.match(policy, /frame-ancestors https:\/\/app\.example\.test;/);
+
+  let source;
+  pagesHeaders(headers, [], { "/live/*": live }).generateBundle.call({ emitFile: (file) => (source = file.source) });
+  assert.ok(source.includes(`/live/*\n  ! Content-Security-Policy\n  Content-Security-Policy: ${policy}\n`), source);
 });

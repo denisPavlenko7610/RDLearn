@@ -2,6 +2,8 @@ import {useEffect, useState} from 'react';
 import {Page, PageHeader} from '../../components/Page';
 import {messages} from '../../locales/index.ts';
 import type {CourseManifest} from '../content/preview-content';
+import {PlaceArt} from '../../components/companions/PlaceArt';
+import {coursePlaces} from '../courses/places.ts';
 import {CourseTracks} from './CourseTracks';
 import {LessonProgress} from './LessonProgress';
 import {useCompletedLessons} from './useCompletedLessons';
@@ -40,6 +42,7 @@ export function CourseCatalog({courses, tracks = []}: Pick<CourseManifest, 'cour
                     <ul className="course-cards">
                         {matches.map(({id, title, description, availability, lessonIds = []}) => (
                             <li className="card" key={id}>
+                                {coursePlaces[id] && <PlaceArt place={coursePlaces[id]} lit={lessonIds.length > 0} />}
                                 <h3>{availability === 'in-preparation' ? title : <a href={'/learn/' + id}>{title}</a>}</h3>
                                 <p>{description}</p>
                                 <LessonProgress lessonIds={lessonIds} completed={completed} />

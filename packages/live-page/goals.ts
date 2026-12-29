@@ -1,10 +1,18 @@
-/** What must be true on the learner's page. Every named condition has to hold. */
+/**
+ * What must be true on the learner's page. Every named condition has to hold.
+ * The site checks pages without scripts itself, `apps/runner/live` checks the others.
+ */
 export interface PageGoal {
     id: string;
     /** The goal in the learner's words, shown in the result. */
     title: string;
     /** CSS selector of the elements that the goal is about. */
     select: string;
+    /**
+     * What a person does before the look, one act in a line: `click button`, `type #name = Мира`, `press input Enter`,
+     * `wait 50`. Only pages with scripts have steps, and every goal starts from a new page.
+     */
+    steps?: string[];
     /** Width of the page in pixels; `defaultPageWidth` without it. */
     width?: number;
     /** Keeps the elements with exactly this text; line breaks and extra spaces do not matter. */
@@ -24,7 +32,11 @@ export type PageProblem =
     | {kind: 'missing'}
     | {kind: 'count'; found: number}
     | {kind: 'style'; property: string; actual: string}
-    | {kind: 'layout'};
+    | {kind: 'layout'}
+    /** The element of this step is not on the page. */
+    | {kind: 'step'; step: string}
+    /** The learner's code stopped with an error. */
+    | {kind: 'error'; message: string};
 
 export const defaultPageWidth = 800;
 

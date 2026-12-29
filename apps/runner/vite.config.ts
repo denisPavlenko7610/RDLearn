@@ -3,12 +3,18 @@ import {dirname, resolve} from 'node:path';
 import {createRequire} from 'node:module';
 import {defineConfig, loadEnv, type Plugin} from 'vite';
 import {dotnetAssets, dotnetBase} from './dotnet-assets.ts';
-import {cspOrigin, pagesHeaders, runnerSecurityHeaders} from '../../tools/deployment/vite-headers.ts';
+import {
+    cspOrigin,
+    livePagePath,
+    livePageSecurityHeaders,
+    pagesHeaders,
+    runnerSecurityHeaders,
+} from '../../tools/deployment/vite-headers.ts';
 
 /** The version in the address lets the browser keep these files for good and still get an update. */
 function pyodideBase() {
     const root = dirname(createRequire(import.meta.url).resolve('pyodide'));
-    const {version} = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8')) as { version: string };
+    const {version} = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8')) as {version: string};
     return `pyodide/${version}`;
 }
 
@@ -40,19 +46,75 @@ function pyodideAssets(): Plugin {
     };
 }
 
+/** The live page has its own policy in the local preview too. */
+function livePagePreview(headers: Record<string, string>): Plugin {
+    return {
+        name: 'rdlearn-live-page-preview',
+        configurePreviewServer(server) {
+            server.middlewares.use((request, response, next) => {
+                if (request.url?.startsWith(livePagePath)) {
+                    const setHeader = response.setHeader.bind(response);
+                    response.setHeader = (name, value) => setHeader(name, headers[name] ?? value);
+                }
+                next();
+            });
+        },
+    };
+}
+
 export default defineConfig(({mode}) => {
     const appOrigin = cspOrigin(loadEnv(mode, process.cwd()).VITE_APP_ORIGIN, 'VITE_APP_ORIGIN');
     const dotnet = dotnetBase();
     const headers = runnerSecurityHeaders(appOrigin);
+    const livePage = livePageSecurityHeaders(appOrigin);
+    // The live page has no origin of its own, so its scripts are requests from a stranger.
+    const openAssets = {'Access-Control-Allow-Origin': '*'};
 
     return {
-        plugins: [dotnetAssets(dotnet), pyodideAssets(), pagesHeaders(headers, ['/assets/*', '/dotnet/*', '/pyodide/*'])],
-        define: {__DOTNET_URL__: JSON.stringify(`/${dotnet}/`), __PYODIDE_URL__: JSON.stringify(`/${pyodideBase()}/`)},
-        optimizeDeps: {noDiscovery: true, include: ['wasmoon', 'sql.js']},
+        plugins: [
+            dotnetAssets(dotnet),
+            pyodideAssets(),
+            livePagePreview(livePage),
+            pagesHeaders(headers, ['/assets/*', '/dotnet/*', '/pyodide/*'], {
+                [`${livePagePath}*`]: livePage,
+                '/assets/*': openAssets,
+            }),
+        ],
+        define: {
+            __DOTNET_URL__: JSON.stringify(`/${dotnet}/`),
+            __PYODIDE_URL__: JSON.stringify(`/${pyodideBase()}/`),
+            __VUE_OPTIONS_API__: true,
+            __VUE_PROD_DEVTOOLS__: false,
+            __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: false,
+        },
+        optimizeDeps: {
+            noDiscovery: true,
+            include: [
+                'wasmoon',
+                'sql.js',
+                'react',
+                'react-dom',
+                'react-dom/client',
+                'react/jsx-runtime',
+                '@babel/parser',
+                'sucrase',
+                'vue',
+                'vue/compiler-sfc',
+            ],
+        },
         // The Python worker is an ES module: Pyodide imports its own parts at run time.
         worker: {format: 'es'},
-        server: {port: 5174, strictPort: true},
-        preview: {port: 4174, strictPort: true, headers},
-        build: {sourcemap: false, target: 'esnext'},
+        server: {port: 5174, strictPort: true, cors: {origin: ['null', 'http://127.0.0.1:5173']}},
+        preview: {port: 4174, strictPort: true, headers: {...headers, ...openAssets}},
+        build: {
+            sourcemap: false,
+            target: 'esnext',
+            rolldownOptions: {
+                input: {
+                    index: resolve(import.meta.dirname, 'index.html'),
+                    live: resolve(import.meta.dirname, 'live/index.html'),
+                },
+            },
+        },
     };
 });

@@ -8,6 +8,7 @@ import 'monaco-editor/languages/definitions/javascript/register.js';
 import 'monaco-editor/languages/definitions/sql/register.js';
 import 'monaco-editor/languages/definitions/lua/register.js';
 import 'monaco-editor/languages/definitions/html/register.js';
+import 'monaco-editor/languages/definitions/typescript/register.js';
 import 'monaco-editor/min/vs/editor/editor.main.css';
 import type {EditorFontSize} from './editor-font-size';
 import {shouldRejectEditorValue} from './editor-limits';

@@ -1,4 +1,5 @@
 import {runnerLanguages, type LanguageInfo, type RunnerLanguage} from '../../../../../packages/runner-protocol/languages.ts';
+import {isLivePageKind, type LivePageKind} from '../../../../../packages/live-page/kinds.ts';
 import {lazy, Suspense, useRef, type ReactNode} from 'react';
 import type {CodeEditorHandle} from '../editor/CodeEditor';
 import {Button} from '../../components/ui';
@@ -13,11 +14,15 @@ import {confirmSourceReset} from '../editor/source-reset';
 import {MoreMenu} from './MoreMenu';
 import {SnippetBar} from './SnippetBar';
 
-type EditorLanguage = RunnerLanguage | 'html';
+type EditorLanguage = RunnerLanguage | LivePageKind;
 
-const editorLanguages: Readonly<Record<EditorLanguage, Omit<LanguageInfo, 'runtime'>>> = {
+type EditorLook = Omit<LanguageInfo, 'runtime' | 'highlighting'> & {highlighting?: string};
+
+const editorLanguages: Readonly<Record<EditorLanguage, EditorLook>> = {
     ...runnerLanguages,
     html: {name: 'HTML', icon: '<>', fileName: 'index.html', version: 'HTML · CSS'},
+    react: {name: 'React', icon: '⚛', fileName: 'App.tsx', version: 'React 19', highlighting: 'typescript'},
+    vue: {name: 'Vue', icon: 'V', fileName: 'App.vue', version: 'Vue 3.5', highlighting: 'html'},
 };
 
 const CodeEditor = lazy(() => import('../editor/CodeEditor'));
@@ -77,7 +82,7 @@ export function EditorPanel({
     const editorFontSize = readEditorFontSize();
     const editorRef = useRef<CodeEditorHandle>(null);
 
-    const editor: Omit<LanguageInfo, 'runtime'> = editorLanguages[language];
+    const editor = editorLanguages[language];
 
     const handleReset = () => {
         if (confirmSourceReset(source, initialCode, message => window.confirm(message))) {
@@ -124,7 +129,7 @@ export function EditorPanel({
             </Suspense>
             {/* Exercises bring their own data, so only the playground takes input. */}
             {preview}
-            {!onCheck && language !== 'html' && editor.readsInputWith && (
+            {!onCheck && !isLivePageKind(language) && editor.readsInputWith && (
                 <details className="stdin-panel" open>
                     <summary>{messages.practice.standardInput}</summary>
                     <div className="stdin-panel-header">

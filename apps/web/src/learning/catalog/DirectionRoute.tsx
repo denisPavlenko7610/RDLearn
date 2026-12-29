@@ -1,5 +1,6 @@
 import {liveQuery} from 'dexie';
 import {Fragment, useEffect, useState} from 'react';
+import {PlaceArt} from '../../components/companions/PlaceArt';
 import {Icon} from '../../components/Icon';
 import {Button} from '../../components/ui';
 import {useProgressDatabase} from '../../infrastructure/progress/progress-provider';
@@ -7,6 +8,7 @@ import {messages} from '../../locales/index.ts';
 import type {CoursePreview, TrackCourse, TrackPreview} from '../content/preview-content';
 import {fetchCourse} from '../journey/useNextStep';
 import {moduleCheckPath} from '../review/module-check';
+import {coursePlaces} from '../courses/places.ts';
 import {UnlockRibbon} from '../courses/UnlockRibbon';
 import {assessCourse, directionStates, saveSelfCredit, selfCreditPrefix} from './direction-progress';
 import {LessonProgress} from './LessonProgress';
@@ -275,6 +277,9 @@ export function DirectionRoute({
                                             </details>
                                         )}
                                 </div>
+                                {coursePlaces[courseId] && (
+                                    <PlaceArt place={coursePlaces[courseId]} lit={state === 'open' || state === 'done'} />
+                                )}
                             </li>
                         </Fragment>
                     );

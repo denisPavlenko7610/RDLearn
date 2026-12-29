@@ -82,7 +82,14 @@ export function StartPage({course}: {course: CoursePackage}) {
     return (
         <main className="start-page">
             <div className="start-top">
-                <p>{text.progress(screen + 1, screenCount)}</p>
+                <div className="start-progress">
+                    <p>{text.progress(screen + 1, screenCount)}</p>
+                    <div aria-hidden="true">
+                        {text.titles.map((title, index) => (
+                            <span key={title} className={index <= screen ? 'done' : undefined} />
+                        ))}
+                    </div>
+                </div>
                 <Button onClick={() => void (isNew ? openIntroduction() : leave(lessonHref))}>{text.skip}</Button>
             </div>
 
@@ -100,14 +107,17 @@ export function StartPage({course}: {course: CoursePackage}) {
 
                 {screen === 1 && (
                     <>
+                        <div className="start-say">
+                            <CharacterArt name="mira" mood="happy" />
+                            <p>{text.answerHint}</p>
+                        </div>
                         <KnownPicker answers={answers} onChange={change => void save(change)} />
-                        <p>{text.answerHint}</p>
                     </>
                 )}
 
                 {screen === 2 && (
                     <>
-                        <fieldset>
+                        <fieldset className="start-choice">
                             <legend>{text.minutesQuestion}</legend>
                             {sessionLengths.map(minutes => (
                                 <label key={minutes}>
@@ -121,7 +131,7 @@ export function StartPage({course}: {course: CoursePackage}) {
                                 </label>
                             ))}
                         </fieldset>
-                        <fieldset>
+                        <fieldset className="start-choice start-choice-wide">
                             <legend>{messages.settings.story}</legend>
                             <label>
                                 <input

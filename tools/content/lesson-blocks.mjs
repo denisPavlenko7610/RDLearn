@@ -3,6 +3,7 @@ import { parseBug, parseFill, parseOrder, parsePairs, parsePredict, parseTalk } 
 import { findMissingVersions, parseCompare } from '../../apps/web/src/learning/lessons/activities/compare.ts';
 import { parseWork } from '../../apps/web/src/learning/lessons/activities/work.ts';
 import { readQuestionBlocks } from '../../apps/web/src/learning/lessons/activities/question-blocks.ts';
+import {isLivePageKind} from '../../packages/live-page/kinds.ts';
 import { isRunnerLanguage } from '../../packages/runner-protocol/languages.ts';
 import { parseDiagram } from '../../apps/web/src/learning/visual/diagram.ts';
 import { parseSteps } from '../../apps/web/src/learning/visual/registry.ts';
@@ -93,7 +94,7 @@ export function findLessonProblems(markdown, status, { runnable = true } = {}) {
   }
   if (status === 'review' || status === 'published') {
     if (!/^## Архив Горизонта$/m.test(text)) problems.push('needs a "## Архив Горизонта" section');
-    const pages = blocks.some((block) => block.language === 'html' && block.flags.includes('run'));
+    const pages = blocks.some((block) => isLivePageKind(block.language) && block.flags.includes('run'));
     if (runnable && examples.length === 0 && !pages) problems.push('needs at least one runnable example');
     if (quizzes.length === 0) problems.push('needs at least one quiz');
   }

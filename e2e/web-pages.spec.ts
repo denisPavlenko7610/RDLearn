@@ -27,11 +27,12 @@ function readPageExercises(): PageExercise[] {
 
 /** The check of the site as one script, so it also runs on a production build. */
 function readPageCheck(): string {
-  const root = new URL("../apps/web/src/practice/web-page/", import.meta.url);
-  return ["page-sandbox.ts", "goals.ts", "check.ts"]
+  const root = new URL("../", import.meta.url);
+  const site = "apps/web/src/practice/web-page/";
+  return ["packages/live-page/goals.ts", `${site}page-sandbox.ts`, `${site}check.ts`]
     .map((file) => stripTypeScriptTypes(readFileSync(new URL(file, root), "utf8")))
     .join("\n")
-    .replace(/^import .*$/gm, "")
+    .replace(/^import [\s\S]*?from '.*?';$/gm, "")
     .replace(/^export /gm, "");
 }
 

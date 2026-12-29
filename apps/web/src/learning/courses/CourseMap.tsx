@@ -1,8 +1,10 @@
-import {DistrictArt} from '../../components/companions/DistrictArt';
+import {PlaceArt} from '../../components/companions/PlaceArt';
 import {Icon} from '../../components/Icon';
 import {messages} from '../../locales/index.ts';
 import {moduleCheckPath} from '../review/module-check';
+import {places} from '../../locales/ru-places.ts';
 import type {MapDistrict, MapLesson} from './course-map';
+import {modulePlaces} from './places.ts';
 import {lessonPath, type CoursePackage} from '../content/preview-content';
 
 const text = messages.course.map;
@@ -47,12 +49,12 @@ interface DistrictProps {
 }
 
 function District({courseId, district, number, storyEnabled, locked, open}: DistrictProps) {
-    const name = storyEnabled ? text.districts[district.id] : undefined;
+    const place = storyEnabled ? modulePlaces[district.id] : undefined;
     const heading = (
         <>
-            {storyEnabled && <DistrictArt id={district.id} />}
+            {place && <PlaceArt place={place} lit={['now', 'done', 'caught-up'].includes(district.state)} />}
             <div className="district-copy">
-                {name && <p className="district-eyebrow">{name}</p>}
+                {place && <p className="district-eyebrow">{places[place]}</p>}
                 <h2>
                     {number}. {district.title}
                 </h2>

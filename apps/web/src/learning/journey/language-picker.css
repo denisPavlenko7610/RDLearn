@@ -1,39 +1,32 @@
-.language-picker {
+.language-group {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.5rem), 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: var(--space-2);
-    min-width: 0;
-    margin: 0;
-    border: 0;
-    padding: 0;
 }
 
-.language-picker legend {
-    margin-bottom: var(--space-3);
+.language-group > p {
+    grid-column: 1 / -1;
+    margin: var(--space-1) 0 0;
+    color: var(--color-text-title);
+    font-size: 0.9375rem;
     font-weight: 600;
 }
 
 .language-picker .language-option {
-    --language-color: var(--color-accent-violet);
+    --language-color: var(--color-accent-violet-strong);
     position: relative;
     display: flex;
     align-items: center;
-    gap: var(--space-3);
+    gap: var(--space-2);
     min-width: 0;
-    min-height: 3.75rem;
+    min-height: 3.5rem;
     box-sizing: border-box;
     overflow: hidden;
     border: 1px solid var(--color-border-button);
     border-radius: var(--radius-md);
-    padding: var(--space-2) var(--space-3) var(--space-2) 0;
+    padding: 0 var(--space-3) 0 0;
     background: var(--color-background-button);
     cursor: pointer;
-}
-
-.language-picker .language-option-wide {
-    grid-column: 1 / -1;
-    border-left: 6px solid var(--language-color);
-    padding-left: var(--space-4);
 }
 
 /* The invisible radio covers its tile and takes the clicks. */
@@ -50,21 +43,19 @@
 
 .language-option > span:last-child {
     display: grid;
+    flex: 1;
     min-width: 0;
+    padding: var(--space-2) 0;
 }
 
-.language-option small,
-.language-option code {
-    overflow: hidden;
+.language-option strong {
+    color: var(--color-text-title);
+}
+
+.language-option small {
     color: var(--color-text-secondary);
-    font-size: 0.75rem;
-    text-overflow: ellipsis;
-}
-
-.language-option code {
-    font-family: var(--font-mono);
-    font-size: 0.6875rem;
-    white-space: nowrap;
+    font-size: 0.875rem;
+    line-height: 1.4;
 }
 
 /* A slanted livery plate with the short name. */
@@ -74,7 +65,6 @@
     place-items: center;
     align-self: stretch;
     width: 3.5rem;
-    margin: calc(var(--space-2) * -1) 0;
     padding-right: 0.5rem;
     box-sizing: border-box;
     clip-path: polygon(0 0, 100% 0, 78% 100%, 0 100%);
@@ -85,8 +75,13 @@
     font-weight: 800;
 }
 
+.language-option-wide .language-badge {
+    --language-ink: var(--color-on-accent);
+}
+
 .language-option:hover {
     border-color: var(--color-border-button-hover);
+    background: var(--color-background-button-hover);
 }
 
 .language-option:has(input:checked) {
@@ -149,23 +144,18 @@
     --language-color: #8a3b1c;
 }
 
-@media (max-width: 480px) {
-    .language-picker {
+@media (max-width: 640px) {
+    .language-group {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .language-picker .language-option {
-        gap: var(--space-1);
-        padding-right: var(--space-1);
+    .language-group .language-option {
+        padding-right: var(--space-2);
         font-size: 0.875rem;
     }
 
-    .language-badge {
+    .language-group .language-badge {
         width: 2.75rem;
         font-size: 0.875rem;
-    }
-
-    .language-option code {
-        display: none;
     }
 }

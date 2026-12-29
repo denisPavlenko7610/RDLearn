@@ -321,6 +321,8 @@ export const ru = {
     },
     practiceCatalog: {
         pages: 'HTML и CSS',
+        react: 'React',
+        vue: 'Vue',
         title: (count: number) => `Задания с проверкой: ${count}`,
         loadError: 'Не удалось загрузить список заданий.',
         language: 'Язык',
@@ -363,18 +365,39 @@ export const ru = {
         skip: 'Пропустить',
         back: 'Назад',
         next: 'Дальше',
-        titles: ['Привет', 'Пара слов о тебе', 'Как удобнее заниматься', 'Первая программа'],
-        greeting: 'Привет. Здесь учатся с нуля. Математика и опыт не нужны, установить ничего не придётся.',
+        titles: ['Привет', 'Что тебе уже знакомо?', 'Как удобнее заниматься?', 'Первая программа'],
+        greeting: 'Здесь учатся писать программы. Математика и опыт не нужны, установить ничего не придётся.',
         language: {
-            question: 'Какой язык программирования тебе знаком лучше всего?',
+            question: 'Какой язык программирования знаешь лучше всего?',
+            hint: 'Выбери один ответ.',
             none: 'Пока никакой',
-            noneHint: 'Начинаю с нуля',
+            noneHint: 'Это моё первое знакомство с программированием',
+            or: 'или уже есть опыт с языком',
+            groups: {
+                web: 'Веб, данные и скрипты',
+                apps: 'Приложения и серверы',
+                systems: 'Скорость и системы',
+            },
             other: 'Другой язык',
             otherHint: 'Его нет в списке, но основы знакомы',
         },
+        outcome: {
+            none: {
+                title: 'Начнём с введения в программирование',
+                text: 'Пять коротких уроков: что такое программа, данные, условия и повторы.',
+            },
+            other: {
+                title: 'Можно сразу браться за новый язык',
+                text: 'Введение не понадобится, а знакомый модуль закрывается короткой проверкой.',
+            },
+            language: (name: string) => `Рядом с новым кодом появится такой же на ${name}`,
+            languageText: 'Так это выглядит в уроке:',
+            newCode: (name: string) => `Новое: ${name}`,
+            knownCode: (name: string) => `Знакомое: ${name}`,
+        },
         technologies: {
-            question: 'С какими фреймворками и платформами есть опыт?',
-            hint: 'Отметь всё, что знакомо. Если ничего, оставь пустым.',
+            question: 'С чем уже приходилось работать?',
+            hint: 'Отметь всё знакомое. Если ничего, просто иди дальше.',
             groups: {
                 interface: 'Интерфейс в браузере',
                 server: 'Сервер',
@@ -382,7 +405,7 @@ export const ru = {
                 mobile: 'Мобильные приложения',
             },
         },
-        answerHint: 'С нуля начнём с введения в программирование. Со знакомым языком в уроках появятся короткие сравнения с ним. Ответ можно поменять в настройках, а после входа через Google он сохранится в аккаунте.',
+        answerHint: 'Подберу старт и примеры под твой опыт. Ответ можно поменять в настройках, а после входа через Google он сохранится в аккаунте.',
         knownOffer: {
             title: 'Что уже знакомо?',
             text: 'Рядом с новым кодом в уроках появится такой же на том, что ты знаешь. Ответ сохранится в аккаунте и подойдёт на любом устройстве.',
@@ -522,13 +545,6 @@ export const ru = {
                 soon: 'Скоро',
             },
             /** Names from the story, by the module ID. */
-            districts: {
-                awakening: 'Терминал',
-                control: 'Шлюзы и антенна',
-                data: 'Склад',
-                objects: 'Ангар',
-                recovery: 'Пульт',
-            } as Readonly<Record<string, string>>,
         },
         city: {
             title: 'Огни «Горизонта»',
@@ -552,6 +568,7 @@ export const ru = {
     lesson: {
         /** The id of the step that opens a lesson with its story; it is made from the heading. */
         storyStep: 'архив-горизонта',
+        summaryStep: 'что-запомнить',
         compare: {
             label: (subject: string) => `Сравни: ${subject}`,
             switch: 'С чем сравнить',
@@ -582,6 +599,8 @@ export const ru = {
         editExample: 'Изменить',
         page: {
             title: 'Живая страница: меняй код и смотри',
+            liveTitle: 'Живой пример: нажимай, меняй и смотри',
+            show: 'Показать',
             frame: 'Страница примера',
             width: (pixels: number | undefined) =>
                 pixels === undefined ? 'Ширина экрана: вся' : `Ширина экрана: ${pixels} px`,
@@ -854,6 +873,14 @@ export const ru = {
                 service: 'Служба не найдена или не запустилась. Причину ищи в её журнале.',
             },
         },
+        livePage: {
+            loading: 'Загружаю страницу…',
+            unavailable: 'Живая страница здесь не работает.',
+            errorAt: (line: number, message: string) => `Строка ${line}: ${message}`,
+            console: 'Консоль',
+            show: 'Показать',
+            changed: 'Код изменился. Нажми «Показать», чтобы увидеть страницу.',
+        },
         webPage: {
             ready: 'Страница готова',
             page: 'Твоя страница',
@@ -867,6 +894,8 @@ export const ru = {
             count: (found: number) => `Сейчас таких на странице: ${found}.`,
             style: (property: string, actual: string) => `Сейчас ${property}: ${actual}`,
             layout: 'Сейчас стоят иначе.',
+            step: (step: string) => `Не вышло выполнить шаг: ${step}`,
+            error: (message: string) => `Код остановился: ${message}`,
         },
         runnerReady: (language: RunnerLanguage) => `${runnerLanguages[language].name} готов`,
         runnerIdle: (language: RunnerLanguage) =>

@@ -16,7 +16,7 @@ export const companions = {
         vera: {name: 'Вера', role: 'ведёт курс Python'},
         mark: {name: 'Марк', role: 'ведёт курс AI'},
         lada: {name: 'Лада', role: 'картографирует тепло в районах'},
-        dina: {name: 'Дина', role: 'восстанавливает экраны станции'},
+        dasha: {name: 'Даша', role: 'восстанавливает экраны станции'},
         arsen: {name: 'Арсен', role: 'обслуживает ночную линию вагонов'},
     },
 } as const;

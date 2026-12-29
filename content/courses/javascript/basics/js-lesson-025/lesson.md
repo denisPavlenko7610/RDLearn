@@ -28,7 +28,7 @@ console.log(model, power, made, owner);
 С массивом то же самое, только важен порядок:
 
 ```javascript run
-const [first, , third] = ["Кай", "Рен", "Дина"];
+const [first, , third] = ["Кай", "Рен", "Даша"];
 console.log(first, third);
 
 let a = 1;
@@ -38,7 +38,7 @@ console.log(a, b);
 ```
 
 ```text output
-Кай Дина
+Кай Даша
 2 1
 ```
 

@@ -10,7 +10,7 @@
     "id": { "$ref": "#/$defs/id" },
     "locale": { "$ref": "#/$defs/locale" },
     "revision": { "type": "integer", "minimum": 1 },
-    "language": { "enum": ["csharp", "python", "lua", "luau", "javascript", "typescript", "sql", "shell", "html"] },
+    "language": { "enum": ["csharp", "python", "lua", "luau", "javascript", "typescript", "sql", "shell", "html", "react", "vue"] },
     "kind": { "enum": ["ConsoleOutput", "VisualSimulation", "Terminal", "WebPage"] },
     "inputMode": { "enum": ["replay"] },
     "grid": { "$ref": "#/$defs/grid" },
@@ -56,11 +56,11 @@
       "if": { "properties": { "kind": { "const": "WebPage" } } },
       "then": {
         "properties": {
-          "language": { "const": "html" },
+          "language": { "enum": ["html", "react", "vue"] },
           "tests": { "type": "array", "items": { "$ref": "#/$defs/pageGoal" } }
         }
       },
-      "else": { "properties": { "language": { "not": { "const": "html" } } } }
+      "else": { "properties": { "language": { "not": { "enum": ["html", "react", "vue"] } } } }
     },
     {
       "if": { "properties": { "kind": { "enum": ["ConsoleOutput", "VisualSimulation"] } } },
@@ -123,6 +123,11 @@
         "id": { "$ref": "#/$defs/id" },
         "title": { "$ref": "#/$defs/nonEmpty" },
         "select": { "$ref": "#/$defs/nonEmpty" },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "pattern": "^(click .+|type .+ = .*|press .+ \\S+|wait \\d{1,4})$" }
+        },
         "width": { "type": "integer", "minimum": 240, "maximum": 1920 },
         "text": { "$ref": "#/$defs/nonEmpty" },
         "count": { "type": "integer", "minimum": 0 },
@@ -338,7 +343,7 @@
       "properties": {
         "programId": { "$ref": "#/$defs/id" },
         "speaker": {
-          "enum": ["mira", "ren", "iona", "kai", "sam", "aravind", "zoya", "timur", "vera", "mark", "lada", "dina", "arsen", "delta"]
+          "enum": ["mira", "ren", "iona", "kai", "sam", "aravind", "zoya", "timur", "vera", "mark", "lada", "dasha", "arsen", "delta"]
         },
         "mood": { "$ref": "#/$defs/mood" },
         "text": { "$ref": "#/$defs/line" },

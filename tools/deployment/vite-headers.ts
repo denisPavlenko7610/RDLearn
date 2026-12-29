@@ -3,8 +3,7 @@ import type {AnalyticsConfig} from '../../apps/web/src/infrastructure/analytics/
 
 export function cspOrigin(value: string | undefined, name: string): string {
     if (!value) return "'none'";
-    if (!/^https?:\/\/(?:[a-z0-9.-]+|\[[a-f0-9:]+\])(?::[0-9]+)?$/.test(value)
-        || new URL(value).origin !== value) {
+    if (!/^https?:\/\/(?:[a-z0-9.-]+|\[[a-f0-9:]+\])(?::[0-9]+)?$/.test(value) || new URL(value).origin !== value) {
         throw new Error(`${name} must be a canonical HTTP(S) origin without a trailing slash.`);
     }
     return value;
@@ -28,7 +27,7 @@ export function webSecurityHeaders(
     const script = analytics ? ` ${analytics.scriptUrl}` : '';
     const collect = analytics ? ` ${analytics.collectUrl}` : '';
     return {
-        'Content-Security-Policy': `default-src 'self'; script-src 'self' ${firebaseSources.script}${script}; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' ${firebaseSources.connect}${collect}; frame-src ${[runnerOrigin, firebaseSources.frame].filter(source => source !== "'none'").join(' ')}; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'`,
+        'Content-Security-Policy': `default-src 'self'; script-src 'self' ${firebaseSources.script}${script}; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' ${firebaseSources.connect}${collect}; frame-src ${[runnerOrigin, firebaseSources.frame].filter((source) => source !== "'none'").join(' ')}; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'`,
         'X-Content-Type-Options': 'nosniff',
         'Referrer-Policy': 'no-referrer',
         'X-Frame-Options': 'DENY',
@@ -43,8 +42,25 @@ export function runnerSecurityHeaders(appOrigin: string): Record<string, string>
     };
 }
 
+/** The page with the learner's own scripts lives here, see Docs/ADR-026-web-page-preview.md. */
+export const livePagePath = '/live/';
+
+/**
+ * The learner's code needs `eval`, so the page gets no origin (`sandbox` without `allow-same-origin`), no network and
+ * no other frames. Nothing else on the runner's origin may use this policy.
+ */
+export function livePageSecurityHeaders(appOrigin: string): Record<string, string> {
+    return {
+        'Content-Security-Policy': `default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors ${appOrigin}; sandbox allow-scripts allow-forms`,
+    };
+}
+
 /** `immutable` lists paths whose content never changes under the same address. */
-export function pagesHeaders(headers: Record<string, string>, immutable: string[] = []): Plugin {
+export function pagesHeaders(
+    headers: Record<string, string>,
+    immutable: string[] = [],
+    overrides: Record<string, Record<string, string>> = {},
+): Plugin {
     return {
         name: 'rdlearn-pages-headers',
         apply: 'build',
@@ -56,7 +72,15 @@ export function pagesHeaders(headers: Record<string, string>, immutable: string[
                 source: [
                     '/*',
                     ...rules,
-                    ...immutable.flatMap(path => [path, '  Cache-Control: public, max-age=31536000, immutable']),
+                    // Rules of the same address are joined, so the common value has to be removed first.
+                    ...Object.entries(overrides).flatMap(([path, values]) => [
+                        path,
+                        ...Object.keys(values)
+                            .filter((name) => name in headers)
+                            .map((name) => `  ! ${name}`),
+                        ...Object.entries(values).map(([name, value]) => `  ${name}: ${value}`),
+                    ]),
+                    ...immutable.flatMap((path) => [path, '  Cache-Control: public, max-age=31536000, immutable']),
                     '',
                 ].join('\n'),
             });

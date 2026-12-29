@@ -1,0 +1,135 @@
+.known-picker {
+    display: grid;
+    gap: var(--space-5);
+    min-width: 0;
+    counter-reset: known-question;
+}
+
+.known-question {
+    display: grid;
+    gap: var(--space-3);
+    min-width: 0;
+    margin: 0;
+    border: 0;
+    padding: 0;
+    counter-increment: known-question;
+}
+
+.known-question > legend {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+    padding: 0;
+    color: var(--color-text-title);
+    font-size: 1.1875rem;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+/* The number is only a mark of the order, so it is not read aloud. */
+.known-question > legend::before {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: var(--radius-pill);
+    color: var(--color-on-accent);
+    background: var(--color-accent-violet-strong);
+    font-size: 1rem;
+    content: counter(known-question) / '';
+}
+
+.known-picker .known-hint {
+    margin: 0;
+    padding-left: 2.75rem;
+    color: var(--color-text-description);
+    font-size: 0.9375rem;
+}
+
+.known-picker .known-divider {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+    margin: var(--space-1) 0;
+    color: var(--color-text-description);
+    font-size: 0.875rem;
+}
+
+.known-divider::before,
+.known-divider::after {
+    flex: 1;
+    height: 1px;
+    background: var(--color-border-panel);
+    content: '';
+}
+
+/* One look of a chosen answer for the languages and for the frameworks. */
+.known-picker label:has(input:checked)::after {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 1.375rem;
+    height: 1.375rem;
+    border-radius: var(--radius-pill);
+    color: var(--color-on-accent);
+    background: var(--color-accent-violet-strong);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    content: '✓' / '';
+}
+
+.known-outcome {
+    border-left: 4px solid var(--color-success);
+    border-radius: var(--radius-md);
+    padding: var(--space-4);
+    background: var(--color-surface-raised);
+    animation: known-outcome 0.25s ease-out;
+}
+
+@keyframes known-outcome {
+    from {
+        opacity: 0;
+        transform: translateY(0.5rem);
+    }
+}
+
+.known-outcome strong {
+    color: var(--color-text-title);
+    font-size: 1.0625rem;
+}
+
+.known-outcome p {
+    margin: var(--space-1) 0 0;
+    color: var(--color-text-secondary);
+}
+
+.known-codes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: var(--space-3);
+    margin-top: var(--space-3);
+}
+
+.known-codes figure {
+    min-width: 0;
+    margin: 0;
+}
+
+.known-codes figcaption {
+    margin-bottom: var(--space-1);
+    color: var(--color-text-description);
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+.known-codes code {
+    display: block;
+    border: 1px solid var(--color-border-panel);
+    border-radius: var(--radius-md);
+    padding: var(--space-3);
+    color: var(--color-text-editor);
+    background: var(--color-background-editor);
+    font: 0.875rem/1.5 var(--font-mono);
+    overflow-wrap: anywhere;
+}

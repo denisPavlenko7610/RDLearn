@@ -1,4 +1,5 @@
 import {isRunnerLanguage, runnerLanguages} from "../../packages/runner-protocol/languages.ts";
+import {isLivePageKind} from "../../packages/live-page/kinds.ts";
 import {existsSync, readdirSync, readFileSync} from "node:fs";
 import type {Plugin} from "vite";
 import {readQuestionIds} from "../../apps/web/src/learning/lessons/activities/question-blocks.ts";
@@ -54,7 +55,7 @@ function readLesson(
         );
         if (
             exercise.id !== id ||
-            (!isRunnerLanguage(exercise.language) && !["shell", "html"].includes(exercise.language)) ||
+            (!isRunnerLanguage(exercise.language) && !isLivePageKind(exercise.language) && exercise.language !== "shell") ||
             !["ConsoleOutput", "VisualSimulation", "Terminal", "WebPage"].includes(exercise.kind) ||
             !exercise.tests.length
         ) {

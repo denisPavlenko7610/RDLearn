@@ -1,5 +1,5 @@
 import {messages} from '../../locales/index.ts';
-import type {PageProblem} from './goals.ts';
+import type {PageProblem} from '../../../../../packages/live-page/goals.ts';
 
 export function describePageProblem(problem: PageProblem): string {
     const text = messages.practice.webPage;
@@ -12,5 +12,9 @@ export function describePageProblem(problem: PageProblem): string {
             return text.style(problem.property, problem.actual);
         case 'layout':
             return text.layout;
+        case 'step':
+            return text.step(problem.step);
+        case 'error':
+            return text.error(problem.message);
     }
 }

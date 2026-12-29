@@ -70,7 +70,7 @@ console.log(original.tags);
 
 ## Объект текстом
 
-По сети и в файл уходит текст. Его формат называется JSON:
+По сети и в файл уходит текст. Его формат называется **JSON**:
 
 ```javascript run
 const order = { id: 7, items: ["чай"], note: undefined };

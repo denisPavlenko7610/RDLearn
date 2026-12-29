@@ -1,5 +1,7 @@
+import {PlaceArt} from '../../components/companions/PlaceArt';
 import {messages} from '../../locales/index.ts';
 import type {CoursePreview, TrackPreview} from '../content/preview-content';
+import {directionPlaces} from '../courses/places.ts';
 import {coursesOfBranch, lessonsOfCourses, readBranch} from './branches';
 import {LessonProgress} from './LessonProgress';
 import './direction-card.css';
@@ -19,6 +21,7 @@ function DirectionCards({tracks, courses, completed}: CardsProps) {
                 const nodes = coursesOfBranch(track, readBranch(track));
                 return (
                     <li key={track.id} className="card direction-card" data-start={track.start || undefined}>
+                        {directionPlaces[track.id] && <PlaceArt place={directionPlaces[track.id]} lit />}
                         {track.start && <span className="badge badge-available">{text.start}</span>}
                         <h3>
                             <a href={'/directions/' + track.id}>{track.title}</a>

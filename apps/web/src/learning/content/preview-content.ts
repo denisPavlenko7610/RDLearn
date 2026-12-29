@@ -1,10 +1,11 @@
 import type {ExerciseDifficulty} from '../../infrastructure/progress/completion-repository';
+import type {LivePageKind} from '../../../../../packages/live-page/kinds.ts';
 import type {ConsoleOutputTest, RunnerLanguage} from '../../../../../packages/runner-protocol/protocol.ts';
 import type {AchievementModule} from '../../infrastructure/progress/achievement-repository';
 import type {TerminalSetup} from '../../practice/terminal/shell';
 import type {CompanionMood, CompanionName} from '../story/companion-talk';
 
-export type ExerciseLanguage = RunnerLanguage | 'typescript' | 'shell' | 'html';
+export type ExerciseLanguage = RunnerLanguage | 'typescript' | 'shell' | LivePageKind;
 
 export interface PreviewExerciseLink {
     id: string;

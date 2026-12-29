@@ -11,9 +11,9 @@ export function TechnologyPicker({known, onChange}: {known: string[]; onChange: 
     }
 
     return (
-        <fieldset className="technology-picker">
+        <fieldset className="known-question technology-picker">
             <legend>{text.question}</legend>
-            <p>{text.hint}</p>
+            <p className="known-hint">{text.hint}</p>
             {technologyGroups.map(group => (
                 <div className="technology-group" role="group" aria-label={text.groups[group]} key={group}>
                     <p aria-hidden="true">{text.groups[group]}</p>

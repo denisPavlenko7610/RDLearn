@@ -7,13 +7,20 @@ import { commandLines, simulate } from '../../apps/web/src/practice/simulation/s
 const countOf = (text, part) => text.split(part).length - 1;
 
 /** Returns the problems of a schema-valid exercise's tests, or an empty list. */
-export function findExerciseProblems({ kind, terminal, tests, starterCode, solution, grid }) {
+export function findExerciseProblems({ kind, language, terminal, tests, starterCode, solution, grid }) {
   const problems = [];
   const ids = tests.map((test) => test.id);
   if (new Set(ids).size !== ids.length) problems.push('has duplicate test ids');
   if (kind === 'Terminal') return [...problems, ...findTerminalProblems(terminal, tests, solution)];
-  // Only a browser can draw a page: e2e/web-pages.spec.ts checks the solution and the starter code.
-  if (kind === 'WebPage') return starterCode === solution ? [...problems, 'starts with the solution'] : problems;
+  if (kind === 'WebPage') {
+    // Only a browser can draw a page: e2e/web-pages.spec.ts checks the solution and the starter code.
+    if (starterCode === solution) problems.push('starts with the solution');
+    if (tests.some((test) => test.steps && test.width)) problems.push('has a goal with both "steps" and "width"');
+    if (tests.some((test) => test.steps) && language === 'html' && !starterCode.includes('<script')) {
+      problems.push('needs a <script> in the starter code: a page without scripts has no steps');
+    }
+    return problems;
+  }
 
   tests.forEach(({ id, replace, setup }, index) => {
     if (index === 0 && (replace || setup)) problems.push(`test ${id}: the first test must run the code unchanged`);
