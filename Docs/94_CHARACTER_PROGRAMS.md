@@ -567,3 +567,9 @@
 | Вера | lua-fresh-kit | lua-ex-175 |
 | Дельта | lua-debug-switch | lua-ex-178 |
 | Марк | lua-suite-report | lua-ex-179 |
+
+### Lua Junior: встраивание
+
+| Герой | Идентификатор программы | Задание |
+|---|---|---|
+
