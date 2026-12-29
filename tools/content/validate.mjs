@@ -143,7 +143,7 @@ for (const lesson of lessons) {
   else if (!(await stat(bodyPath).catch(() => null))?.isFile()) errors.push(`${lesson.value.id} body file is missing: ${lesson.value.body}`);
   else {
     const markdown = await readFile(bodyPath, 'utf8');
-    for (const problem of findLessonProblems(markdown, lesson.value.status)) errors.push(`${lesson.value.id} ${problem}`);
+    for (const problem of findLessonProblems(markdown, lesson.value.status, { runnable: !['godot-basics', 'command-line'].includes(lesson.value.courseId) })) errors.push(`${lesson.value.id} ${problem}`);
     for (const id of readQuestionIds(markdown)) registerId('question', id, bodyPath);
   }
   const owner = courses.find(({ file }) => path.dirname(file) === lesson.contentRoot);

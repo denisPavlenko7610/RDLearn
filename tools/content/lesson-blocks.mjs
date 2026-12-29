@@ -30,8 +30,11 @@ export function readExamples(markdown) {
 
 const serviceHeadings = /^## (?:Цель|Перед началом|Ограничения проверки|Практика.*|Начальный код)$/m;
 
-/** Checks the lesson standard; reviewed lessons must also be interactive and have a story. */
-export function findLessonProblems(markdown, status) {
+/**
+ * Checks the lesson standard; reviewed lessons must also be interactive and have a story.
+ * Courses practised in a local editor or in the terminal simulator have no code that the runner can execute.
+ */
+export function findLessonProblems(markdown, status, { runnable = true } = {}) {
   const text = markdown.replace(/\r\n/g, '\n');
   const problems = [];
   const serviceHeading = text.match(serviceHeadings)?.[0];
@@ -78,7 +81,7 @@ export function findLessonProblems(markdown, status) {
   }
   if (status === 'review' || status === 'published') {
     if (!/^## Архив Горизонта$/m.test(text)) problems.push('needs a "## Архив Горизонта" section');
-    if (examples.length === 0) problems.push('needs at least one runnable example');
+    if (runnable && examples.length === 0) problems.push('needs at least one runnable example');
     if (quizzes.length === 0) problems.push('needs at least one quiz');
   }
   return problems;

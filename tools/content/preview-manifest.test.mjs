@@ -130,7 +130,8 @@ test("publishes small course and exercise indexes separately from route content"
                 .map(({id, revision}) => ({id, revision})),
         );
         assert.ok(content.statement);
-        assert.ok(content.starterCode);
+        // A terminal exercise is typed into the simulator and starts from its files, not from code.
+        if (content.kind !== "Terminal") assert.ok(content.starterCode);
         assert.ok(content.tests.length > 0);
     }
 });
@@ -584,7 +585,7 @@ test("estimates lesson time from text, examples, steps and required exercises", 
     assert.equal(estimate("\n```csharp\n" + words(900) + "\n```\n", [easy]), 5);
 });
 
-test("lists the advanced sample only in author preview", () => {
+test("publishes every course of the author preview", () => {
     const ids = (assets) =>
         parseAsset(assets, "content/courses.json").courses.map(({id}) => id);
 
@@ -601,10 +602,7 @@ test("lists the advanced sample only in author preview", () => {
         "godot-basics",
         "lua-basics",
     ]);
-    assert.deepEqual(
-        ids(generateAssets()),
-        ids(generateAssets({includeDrafts: true})).filter((id) => !["csharp-advanced", "command-line", "godot-basics", "lua-basics"].includes(id)),
-    );
+    assert.deepEqual(ids(generateAssets()), ids(generateAssets({includeDrafts: true})));
 });
 
 test("leads from a lesson to a published topic and back", () => {
@@ -628,13 +626,16 @@ test("leads from a lesson to a published topic and back", () => {
 test("shares existing course and lesson IDs in both pilot tracks", () => {
     const assets = generateAssets();
     const {tracks} = parseAsset(assets, "content/courses.json");
-    const courseIds = ["csharp-basic", "csharp-junior", "csharp-intermediate"];
-    const expected = courseIds.flatMap((id) =>
-        parseAsset(assets, `content/courses/${id}.json`).modules.flatMap((module) =>
-            module.lessons.map((lesson) => lesson.id),
-        ),
-    );
+    const published = new Set(parseAsset(assets, "content/courses.json").courses.map((course) => course.id));
     for (const id of ["backend-dotnet", "unity-developer"]) {
+        const definition = JSON.parse(readFileSync(new URL(`../../content/tracks/${id}.json`, import.meta.url), "utf8"));
+        const courseIds = definition.courses.map(({courseId}) => courseId).filter((courseId) => published.has(courseId));
+        assert.ok(courseIds.includes("csharp-basic"));
+        const expected = courseIds.flatMap((courseId) =>
+            parseAsset(assets, `content/courses/${courseId}.json`).modules.flatMap((module) =>
+                module.lessons.map((lesson) => lesson.id),
+            ),
+        );
         const track = tracks.find((entry) => entry.id === id);
         assert.deepEqual(track?.courseIds, courseIds);
         assert.deepEqual(track?.lessonIds, [...new Set(expected)]);
@@ -684,7 +685,7 @@ test("numbers the topics and links each level to the next one", () => {
     const csharp = ladders.find(({id}) => id === "csharp");
     assert.deepEqual(
         csharp.levels.map(({courseId}) => courseId),
-        ["csharp-basic", "csharp-junior", "csharp-intermediate", undefined],
+        ["csharp-basic", "csharp-junior", "csharp-intermediate", "csharp-advanced"],
     );
 
     const basic = parseAsset(assets, "content/courses/csharp-basic.json");
@@ -695,10 +696,12 @@ test("numbers the topics and links each level to the next one", () => {
         lessonTitle: junior.modules[0].lessons[0].title,
         href: "/learn/csharp-junior/" + junior.modules[0].lessons[0].slug,
     });
+    const advanced = parseAsset(assets, "content/courses/csharp-advanced.json");
     assert.equal(
-        parseAsset(assets, "content/courses/csharp-intermediate.json").nextLevel,
-        undefined,
+        parseAsset(assets, "content/courses/csharp-intermediate.json").nextLevel.href,
+        "/learn/csharp-advanced/" + advanced.modules[0].lessons[0].slug,
     );
+    assert.equal(advanced.nextLevel, undefined);
 });
 
 test("never publishes the author's solution", () => {

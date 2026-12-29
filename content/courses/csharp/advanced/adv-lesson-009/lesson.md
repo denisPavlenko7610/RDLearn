@@ -33,7 +33,7 @@ Console.WriteLine(boxed);
 
 ## Как увидеть скрытую упаковку
 
-```csharp run
+```csharp
 long first = GC.GetAllocatedBytesForCurrentThread();
 object last = 0;
 for (int i = 0; i < 1000; i++)
@@ -43,10 +43,7 @@ Console.WriteLine(boxed > 0);
 Console.WriteLine(last);
 ```
 
-```text output
-True
-999
-```
+На настольном .NET эта программа выведет `True` и `999`.
 
 Счётчик аллокаций показывает расход без догадок. Точное число байт зависит от платформы, поэтому в программе проверяют только факт.
 
