@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-052",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Две причины",
+  "statement": "Операция должна отменяться и по просьбе пользователя, и при остановке программы.",
+  "starterCode": "using System.Threading;\n\nbool stopping = true;\nusing var user = new CancellationTokenSource();\nusing var shutdown = new CancellationTokenSource();\nif (stopping)\n    shutdown.Cancel();\nConsole.WriteLine(user.IsCancellationRequested ? \"отмена\" : \"работаю\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "отмена\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "bool stopping = true;",
+          "to": "bool stopping = false;"
+        }
+      ],
+      "expectedStdout": "работаю\n"
+    }
+  ],
+  "hints": [
+    "Какой токен должна слушать операция?",
+    "Тот, что объединяет оба.",
+    "CreateLinkedTokenSource(user.Token, shutdown.Token)"
+  ],
+  "solution": "using System.Threading;\n\nbool stopping = true;\nusing var user = new CancellationTokenSource();\nusing var shutdown = new CancellationTokenSource();\nif (stopping)\n    shutdown.Cancel();\nusing var linked = CancellationTokenSource.CreateLinkedTokenSource(user.Token, shutdown.Token);\nConsole.WriteLine(linked.IsCancellationRequested ? \"отмена\" : \"работаю\");\n",
+  "explanation": "Связанный источник учитывает обоих родителей.",
+  "difficulty": "medium",
+  "purpose": "Отменить обработку и объединить два токена."
+}

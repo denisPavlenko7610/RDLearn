@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-058",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Остановить поток",
+  "statement": "Прочитай значения, пока они меньше `limit`, и выведи число прочитанных источником.",
+  "starterCode": "using System.Collections.Generic;\nusing System.Threading.Tasks;\n\nint limit = 3;\nint produced = 0;\nvar all = new List<int>();\nawait foreach (var value in Numbers())\n    all.Add(value);\nConsole.WriteLine(produced);\n\nasync IAsyncEnumerable<int> Numbers()\n{\n    for (int i = 1; i <= 100; i++)\n    {\n        produced++;\n        await Task.CompletedTask;\n        yield return i;\n    }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int limit = 3;",
+          "to": "int limit = 5;"
+        }
+      ],
+      "expectedStdout": "5\n"
+    }
+  ],
+  "hints": [
+    "Когда источник перестаёт работать?",
+    "Когда потребитель выходит из цикла.",
+    "break внутри await foreach."
+  ],
+  "solution": "using System.Collections.Generic;\nusing System.Threading.Tasks;\n\nint limit = 3;\nint produced = 0;\nawait foreach (var value in Numbers())\n{\n    if (value >= limit)\n        break;\n}\nConsole.WriteLine(produced);\n\nasync IAsyncEnumerable<int> Numbers()\n{\n    for (int i = 1; i <= 100; i++)\n    {\n        produced++;\n        await Task.CompletedTask;\n        yield return i;\n    }\n}\n",
+  "explanation": "Ленивый поток не готовит лишнее.",
+  "difficulty": "medium",
+  "purpose": "Прочитать асинхронный поток и остановить его."
+}

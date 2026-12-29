@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-054",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Что удалось собрать",
+  "statement": "Выведи сумму успешных ответов, даже если один запрос упал.",
+  "starterCode": "using System.Threading.Tasks;\n\nint last = 30;\nTask<int>[] tasks =\n{\n    Task.FromResult(10),\n    Task.FromException<int>(new InvalidOperationException()),\n    Task.FromResult(last)\n};\nint total = 0;\ntry\n{\n    foreach (var value in await Task.WhenAll(tasks))\n        total += value;\n}\ncatch (InvalidOperationException)\n{\n}\nConsole.WriteLine(total);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "40\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int last = 30;",
+          "to": "int last = 5;"
+        }
+      ],
+      "expectedStdout": "15\n"
+    }
+  ],
+  "hints": [
+    "Что делать с упавшей задачей?",
+    "Пропустить её, но остальные учесть.",
+    "task.IsCompletedSuccessfully"
+  ],
+  "solution": "using System.Threading.Tasks;\n\nint last = 30;\nTask<int>[] tasks =\n{\n    Task.FromResult(10),\n    Task.FromException<int>(new InvalidOperationException()),\n    Task.FromResult(last)\n};\ntry\n{\n    await Task.WhenAll(tasks);\n}\ncatch (InvalidOperationException)\n{\n}\nint total = 0;\nforeach (var task in tasks)\n    if (task.IsCompletedSuccessfully)\n        total += task.Result;\nConsole.WriteLine(total);\n",
+  "explanation": "Статус задачи говорит, есть ли у неё результат.",
+  "difficulty": "medium",
+  "purpose": "Собрать успешные результаты группы задач."
+}

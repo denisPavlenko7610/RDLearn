@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-051",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Остановить обработку",
+  "statement": "Обрабатывай числа, пока не встретишь `stopAt`, затем отмени токен. Выведи, сколько обработано.",
+  "starterCode": "using System.Threading;\n\nint stopAt = 3;\nusing var source = new CancellationTokenSource();\nint done = 0;\nfor (int i = 1; i <= 10; i++)\n{\n    done++;\n    if (i == stopAt)\n        source.Cancel();\n}\nConsole.WriteLine(done);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int stopAt = 3;",
+          "to": "int stopAt = 5;"
+        }
+      ],
+      "expectedStdout": "5\n"
+    }
+  ],
+  "hints": [
+    "Кто останавливает цикл?",
+    "Сам код по флагу.",
+    "ThrowIfCancellationRequested в начале итерации."
+  ],
+  "solution": "using System.Threading;\n\nint stopAt = 3;\nusing var source = new CancellationTokenSource();\nint done = 0;\ntry\n{\n    for (int i = 1; i <= 10; i++)\n    {\n        source.Token.ThrowIfCancellationRequested();\n        done++;\n        if (i == stopAt)\n            source.Cancel();\n    }\n}\ncatch (OperationCanceledException)\n{\n}\nConsole.WriteLine(done);\n",
+  "explanation": "Проверка в начале шага не даёт выполнить лишнюю работу.",
+  "difficulty": "medium",
+  "purpose": "Отменить обработку и объединить два токена."
+}
