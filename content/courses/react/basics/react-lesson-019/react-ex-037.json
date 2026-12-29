@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "react-ex-037",
+  "locale": "ru",
+  "revision": 1,
+  "language": "react",
+  "kind": "WebPage",
+  "title": "Звезда на полях",
+  "purpose": "Отклик за миг меняет впечатление сильнее, чем быстрый сервер.",
+  "statement": "Звезда должна загореться сразу после нажатия, не дожидаясь `save`. Используй `useOptimistic`.",
+  "starterCode": "import {useOptimistic, useState} from 'react';\n\nconst save = () => new Promise(done => setTimeout(done, 200));\n\nexport default function App() {\n    const [starred, setStarred] = useState(false);\n    async function star() {\n        await save();\n        setStarred(true);\n    }\n    return (\n        <form action={star}>\n            <span>{starred ? '★' : '☆'}</span>\n            <button>Отметить</button>\n        </form>\n    );\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Загорелась сразу",
+      "select": "span",
+      "text": "★",
+      "steps": [
+        "click button"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "И осталась гореть",
+      "select": "span",
+      "text": "★",
+      "steps": [
+        "click button",
+        "wait 350"
+      ]
+    }
+  ],
+  "hints": [
+    "Что показывать: `starred` или временное значение?",
+    "Временное: `const [shown, showNow] = useOptimistic(starred)`.",
+    "В действии первой строкой `showNow(true);`, а в разметке `shown`."
+  ],
+  "solution": "import {useOptimistic, useState} from 'react';\n\nconst save = () => new Promise(done => setTimeout(done, 200));\n\nexport default function App() {\n    const [starred, setStarred] = useState(false);\n    const [shown, showNow] = useOptimistic(starred);\n    async function star() {\n        showNow(true);\n        await save();\n        setStarred(true);\n    }\n    return (\n        <form action={star}>\n            <span>{shown ? '★' : '☆'}</span>\n            <button>Отметить</button>\n        </form>\n    );\n}\n",
+  "explanation": "Когда `save` закончится, `starred` станет `true`, и подмены никто не заметит.",
+  "difficulty": "medium"
+}

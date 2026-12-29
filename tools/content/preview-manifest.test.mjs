@@ -607,6 +607,7 @@ test("publishes every course of the author preview", () => {
         "lua-basics",
         "html-css",
         "javascript",
+        "react",
     ]);
     assert.deepEqual(ids(generateAssets()), ids(generateAssets({includeDrafts: true})));
 });

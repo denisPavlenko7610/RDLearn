@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "id": "react-ex-036",
+  "locale": "ru",
+  "revision": 1,
+  "language": "react",
+  "kind": "WebPage",
+  "title": "Шесть супов",
+  "purpose": "Выключенная кнопка дешевле пяти лишних супов.",
+  "statement": "Пока заказ отправляется, кнопка выключена и на ней `Отправляю…`. Потом снова `Заказать`.",
+  "starterCode": "import {useActionState} from 'react';\n\nasync function cook(soups: number) {\n    await new Promise(done => setTimeout(done, 150));\n    return soups + 1;\n}\n\nexport default function App() {\n    const [soups, send] = useActionState(cook, 0);\n    return (\n        <form action={send}>\n            <button>Заказать</button>\n            <p>Супов: {soups}</p>\n        </form>\n    );\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Во время отправки кнопка выключена",
+      "select": "button:disabled",
+      "text": "Отправляю…",
+      "steps": [
+        "click button"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Потом снова включена",
+      "select": "button:enabled",
+      "text": "Заказать",
+      "steps": [
+        "click button",
+        "wait 300"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Суп один",
+      "select": "p",
+      "text": "Супов: 1",
+      "steps": [
+        "click button",
+        "click button",
+        "click button",
+        "wait 300"
+      ]
+    }
+  ],
+  "hints": [
+    "Какое третье значение возвращает `useActionState`?",
+    "`isPending`.",
+    "<button disabled={isPending}>{isPending ? 'Отправляю…' : 'Заказать'}</button>"
+  ],
+  "solution": "import {useActionState} from 'react';\n\nasync function cook(soups: number) {\n    await new Promise(done => setTimeout(done, 150));\n    return soups + 1;\n}\n\nexport default function App() {\n    const [soups, send, isPending] = useActionState(cook, 0);\n    return (\n        <form action={send}>\n            <button disabled={isPending}>{isPending ? 'Отправляю…' : 'Заказать'}</button>\n            <p>Супов: {soups}</p>\n        </form>\n    );\n}\n",
+  "explanation": "Следить за началом и концом отправки больше не твоя забота.",
+  "difficulty": "medium"
+}

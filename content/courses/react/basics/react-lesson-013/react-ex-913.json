@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "id": "react-ex-913",
+  "locale": "ru",
+  "revision": 1,
+  "language": "react",
+  "kind": "WebPage",
+  "title": "Обход станции",
+  "purpose": "Одна логика шага служит и коридорам, и лестницам.",
+  "request": {
+    "programId": "patrol-steps",
+    "speaker": "timur",
+    "mood": "neutral",
+    "text": "У меня два обхода, коридоры и лестницы. Оба по кругу, оба я путаю. Сделай так, чтобы круг считал не я.",
+    "after": {
+      "mood": "happy",
+      "text": "Прошёл оба круга и не сбился. Лестница скрипнула в знак уважения."
+    },
+    "again": {
+      "mood": "proud",
+      "text": "Третий обход. Кнопка помнит, где я, лучше меня."
+    }
+  },
+  "statement": "Хук `useCycle(places)` возвращает текущее место и функцию `next`. После последнего места снова идёт первое.",
+  "starterCode": "import {useState} from 'react';\n\nfunction useCycle(places: string[]) {\n    return [places[0], () => {}] as const;\n}\n\nexport default function App() {\n    const [hall, nextHall] = useCycle(['А', 'Б']);\n    const [stairs, nextStairs] = useCycle(['низ', 'верх', 'крыша']);\n    return (\n        <main>\n            <button className=\"halls\" onClick={nextHall}>{hall}</button>\n            <button className=\"stairs\" onClick={nextStairs}>{stairs}</button>\n        </main>\n    );\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Коридор сменился",
+      "select": ".halls",
+      "text": "Б",
+      "steps": [
+        "click .halls"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Круг замкнулся",
+      "select": ".halls",
+      "text": "А",
+      "steps": [
+        "click .halls",
+        "click .halls"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Лестницы считают отдельно",
+      "select": ".stairs",
+      "text": "верх",
+      "steps": [
+        "click .halls",
+        "click .stairs",
+        "click .stairs",
+        "click .stairs",
+        "click .stairs"
+      ]
+    }
+  ],
+  "hints": [
+    "Что хранить: само место или его номер?",
+    "Номер. Следующий: `(index + 1) % places.length`.",
+    "return [places[index], () => setIndex(old => (old + 1) % places.length)] as const;"
+  ],
+  "solution": "import {useState} from 'react';\n\nfunction useCycle(places: string[]) {\n    const [index, setIndex] = useState(0);\n    return [places[index], () => setIndex(old => (old + 1) % places.length)] as const;\n}\n\nexport default function App() {\n    const [hall, nextHall] = useCycle(['А', 'Б']);\n    const [stairs, nextStairs] = useCycle(['низ', 'верх', 'крыша']);\n    return (\n        <main>\n            <button className=\"halls\" onClick={nextHall}>{hall}</button>\n            <button className=\"stairs\" onClick={nextStairs}>{stairs}</button>\n        </main>\n    );\n}\n",
+  "explanation": "Остаток от деления заворачивает счёт в круг без единого `if`.",
+  "difficulty": "medium"
+}

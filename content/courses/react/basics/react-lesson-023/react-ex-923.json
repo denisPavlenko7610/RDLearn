@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "id": "react-ex-923",
+  "locale": "ru",
+  "revision": 1,
+  "language": "react",
+  "kind": "WebPage",
+  "title": "Бесплатный какао",
+  "purpose": "Итог считается из заказов, и спорить с ним невозможно.",
+  "request": {
+    "programId": "free-cocoa",
+    "speaker": "sam",
+    "mood": "neutral",
+    "text": "Шестой какао бесплатно. Но шестой у всех разный, особенно у Кая. Пусть считает доска.",
+    "after": {
+      "mood": "happy",
+      "text": "Кай возразил доске. Доска показала расчёт."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Кай просит седьмой бесплатным. Доска непреклонна."
+    }
+  },
+  "statement": "Каждый шестой какао бесплатный, остальные по 3 монеты. Покажи `К оплате: N`. Новых состояний не нужно.",
+  "starterCode": "import {useState} from 'react';\n\nexport default function App() {\n    const [cups, setCups] = useState(5);\n    const total = cups * 3;\n    return (\n        <main>\n            <p>К оплате: {total}</p>\n            <button onClick={() => setCups(cups + 1)}>Ещё какао</button>\n        </main>\n    );\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Пять стоят пятнадцать",
+      "select": "p",
+      "text": "К оплате: 15"
+    },
+    {
+      "id": "goal-2",
+      "title": "Шестой бесплатно",
+      "select": "p",
+      "text": "К оплате: 15",
+      "steps": [
+        "click button"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Седьмой снова платный",
+      "select": "p",
+      "text": "К оплате: 18",
+      "steps": [
+        "click button",
+        "click button"
+      ]
+    }
+  ],
+  "hints": [
+    "Сколько бесплатных среди `cups`?",
+    "`Math.floor(cups / 6)`.",
+    "const total = (cups - Math.floor(cups / 6)) * 3;"
+  ],
+  "solution": "import {useState} from 'react';\n\nexport default function App() {\n    const [cups, setCups] = useState(5);\n    const total = (cups - Math.floor(cups / 6)) * 3;\n    return (\n        <main>\n            <p>К оплате: {total}</p>\n            <button onClick={() => setCups(cups + 1)}>Ещё какао</button>\n        </main>\n    );\n}\n",
+  "explanation": "Скидка это правило, а не ещё одно число в памяти.",
+  "difficulty": "medium"
+}

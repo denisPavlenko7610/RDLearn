@@ -5,7 +5,7 @@ export const luaCourseDirectories = ["lua/basics"];
 export const scriptCourseDirectories = ["javascript/basics"];
 /** HTML, CSS and frameworks: e2e/web-pages.spec.ts draws their pages in a browser. */
 export const pageCourseDirectories = ["html-css/basics", "react/basics"];
-export const courseDirectories = ["csharp/basic", "csharp/junior", "csharp/intermediate", "csharp/advanced", "design-patterns/basics", "algorithms/basics", "python/basics", "ai-agents/basics", "foundations/intro", "foundations/command-line", "computer-science/basics", ...localPracticeCourseDirectories, ...luaCourseDirectories, ...pageCourseDirectories, ...scriptCourseDirectories];
+export const courseDirectories = ["csharp/basic", "csharp/junior", "csharp/intermediate", "csharp/advanced", "design-patterns/basics", "algorithms/basics", "python/basics", "ai-agents/basics", "foundations/intro", "foundations/command-line", "computer-science/basics", ...localPracticeCourseDirectories, ...luaCourseDirectories, "html-css/basics", "javascript/basics", "react/basics"];
 export const csharpCourseDirectories = courseDirectories.filter((directory) => /^(csharp|computer-science|design-patterns|algorithms)\//.test(directory));
 /** Their exercises run in the pretend terminal and are checked by content:validate. */
 export const terminalCourseDirectories = ["foundations/command-line"];

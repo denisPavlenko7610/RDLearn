@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "react-ex-040",
+  "locale": "ru",
+  "revision": 1,
+  "language": "react",
+  "kind": "WebPage",
+  "title": "Обработчик сам за себя",
+  "purpose": "Ошибку нажатия граница не увидит, её ловят на месте.",
+  "statement": "`open()` падает при нажатии. Поймай ошибку в обработчике и покажи её текст в абзаце.",
+  "starterCode": "import {useState} from 'react';\n\nfunction open() {\n    throw new Error('Шлюз заело');\n}\n\nexport default function App() {\n    const [message, setMessage] = useState('');\n    function handleClick() {\n        open();\n    }\n    return <main><button onClick={handleClick}>Открыть</button><p>{message}</p></main>;\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Сначала тихо",
+      "select": "p:empty",
+      "count": 1
+    },
+    {
+      "id": "goal-2",
+      "title": "Видна причина",
+      "select": "p",
+      "text": "Шлюз заело",
+      "steps": [
+        "click button"
+      ]
+    }
+  ],
+  "hints": [
+    "Чем ловят ошибку в обычном коде?",
+    "`try { open(); } catch (error) { ... }`",
+    "setMessage((error as Error).message);"
+  ],
+  "solution": "import {useState} from 'react';\n\nfunction open() {\n    throw new Error('Шлюз заело');\n}\n\nexport default function App() {\n    const [message, setMessage] = useState('');\n    function handleClick() {\n        try {\n            open();\n        } catch (error) {\n            setMessage((error as Error).message);\n        }\n    }\n    return <main><button onClick={handleClick}>Открыть</button><p>{message}</p></main>;\n}\n",
+  "explanation": "Состояние с текстом ошибки, и человек знает, что произошло.",
+  "difficulty": "medium"
+}

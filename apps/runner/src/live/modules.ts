@@ -41,7 +41,7 @@ export function runFiles(
         loaded.set(file.name, exports);
         const require = (path: string): unknown => {
             if (Object.hasOwn(libraries, path)) return libraries[path];
-            const found = files.find((other) => path.startsWith('./') && baseName(other.name) === baseName(path));
+            const found = files.find(other => path.startsWith('./') && baseName(other.name) === baseName(path));
             if (!found) throw new SourceError(`Не найден файл или библиотека «${path}».`);
             return load(found);
         };

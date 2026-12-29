@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "react-ex-922",
+  "locale": "ru",
+  "revision": 1,
+  "language": "react",
+  "kind": "WebPage",
+  "title": "Проверка дверей",
+  "purpose": "Проверка тоже код, и ошибиться можно в ней самой.",
+  "request": {
+    "programId": "door-check",
+    "speaker": "vera",
+    "mood": "neutral",
+    "text": "Моя проверка говорит, что все двери закрыты. А сквозняк говорит, что нет. Кто-то из них врёт.",
+    "after": {
+      "mood": "happy",
+      "text": "Нашлась открытая. Сквозняк был прав, извинилась."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Все закрыты. Проверила проверку. На всякий случай."
+    }
+  },
+  "statement": "`check` должна вернуть имена открытых дверей через запятую, а если таких нет, `все закрыты`. Сейчас она смотрит только на первую.",
+  "starterCode": "interface Door { name: string; open: boolean }\n\nfunction check(doors: Door[]): string {\n    return doors[0].open ? doors[0].name : 'все закрыты';\n}\n\nconst evening = [{name: 'вход', open: false}, {name: 'читальня', open: true}, {name: 'архив', open: true}];\nconst morning = evening.map(door => ({...door, open: false}));\n\nexport default function App() {\n    return (\n        <>\n            <p className=\"evening\">{check(evening)}</p>\n            <p className=\"morning\">{check(morning)}</p>\n        </>\n    );\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Найдены обе открытые",
+      "select": ".evening",
+      "text": "читальня, архив"
+    },
+    {
+      "id": "goal-2",
+      "title": "Утром всё закрыто",
+      "select": ".morning",
+      "text": "все закрыты"
+    }
+  ],
+  "hints": [
+    "Как найти все открытые?",
+    "`doors.filter(door => door.open)`, потом имена.",
+    "return open.map(door => door.name).join(', ') || 'все закрыты';"
+  ],
+  "solution": "interface Door { name: string; open: boolean }\n\nfunction check(doors: Door[]): string {\n    const open = doors.filter(door => door.open);\n    return open.map(door => door.name).join(', ') || 'все закрыты';\n}\n\nconst evening = [{name: 'вход', open: false}, {name: 'читальня', open: true}, {name: 'архив', open: true}];\nconst morning = evening.map(door => ({...door, open: false}));\n\nexport default function App() {\n    return (\n        <>\n            <p className=\"evening\">{check(evening)}</p>\n            <p className=\"morning\">{check(morning)}</p>\n        </>\n    );\n}\n",
+  "explanation": "Пустая строка ложна, поэтому `||` подставит вторую фразу.",
+  "difficulty": "medium"
+}

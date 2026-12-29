@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "react-ex-038",
+  "locale": "ru",
+  "revision": 1,
+  "language": "react",
+  "kind": "WebPage",
+  "title": "Строка ещё в пути",
+  "purpose": "Бледная строка честнее, чем внезапно появившаяся.",
+  "statement": "Новая строка появляется сразу с классом `sending`, а после сохранения класс исчезает.",
+  "starterCode": "import {useOptimistic, useState} from 'react';\n\ninterface Task { text: string; sending?: boolean }\n\nexport default function App() {\n    const [tasks, setTasks] = useState<Task[]>([{text: 'Шлюз'}]);\n    const shown = tasks;\n    async function add(data: FormData) {\n        const text = String(data.get('text'));\n        await new Promise(done => setTimeout(done, 200));\n        setTasks(old => [...old, {text}]);\n    }\n    return (\n        <form action={add}>\n            <ul>{shown.map(task => <li key={task.text} className={task.sending ? 'sending' : ''}>{task.text}</li>)}</ul>\n            <input name=\"text\" /><button>Добавить</button>\n        </form>\n    );\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Строка в пути",
+      "select": "li.sending",
+      "text": "Лифт",
+      "steps": [
+        "type input = Лифт",
+        "click button"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Доставлено",
+      "select": "li:not(.sending)",
+      "count": 2,
+      "steps": [
+        "type input = Лифт",
+        "click button",
+        "wait 350"
+      ]
+    }
+  ],
+  "hints": [
+    "Как из старого списка получить временный?",
+    "Вторым аргументом: `(old, text: string) => [...old, {text, sending: true}]`.",
+    "Потом `addNow(text)` в начале действия и `shown.map` в разметке."
+  ],
+  "solution": "import {useOptimistic, useState} from 'react';\n\ninterface Task { text: string; sending?: boolean }\n\nexport default function App() {\n    const [tasks, setTasks] = useState<Task[]>([{text: 'Шлюз'}]);\n    const [shown, addNow] = useOptimistic(tasks, (old, text: string) => [...old, {text, sending: true}]);\n    async function add(data: FormData) {\n        const text = String(data.get('text'));\n        addNow(text);\n        await new Promise(done => setTimeout(done, 200));\n        setTasks(old => [...old, {text}]);\n    }\n    return (\n        <form action={add}>\n            <ul>{shown.map(task => <li key={task.text} className={task.sending ? 'sending' : ''}>{task.text}</li>)}</ul>\n            <input name=\"text\" /><button>Добавить</button>\n        </form>\n    );\n}\n",
+  "explanation": "Настоящая строка приходит без пометки и заменяет временную.",
+  "difficulty": "hard"
+}

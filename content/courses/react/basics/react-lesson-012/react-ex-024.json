@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "react-ex-024",
+  "locale": "ru",
+  "revision": 1,
+  "language": "react",
+  "kind": "WebPage",
+  "title": "Остановить отсчёт",
+  "purpose": "Номер таймера нужен потом, но на экране его не показывают.",
+  "statement": "Кнопка «Стоп» должна остановить таймер, который запустила «Старт». Номер таймера храни в ссылке.",
+  "starterCode": "import {useRef, useState} from 'react';\n\nexport default function App() {\n    const [ticks, setTicks] = useState(0);\n    const [saved, setSaved] = useState(-1);\n    const [answer, setAnswer] = useState('');\n    const start = () => { setInterval(() => setTicks(old => old + 1), 20); };\n    const stop = () => {};\n    return (\n        <main>\n            <p className={ticks === 0 ? 'zero' : ''}>{ticks}</p>\n            <button className=\"start\" onClick={start}>Старт</button>\n            <button className=\"stop\" onClick={stop}>Стоп</button>\n            <button className=\"remember\" onClick={() => setSaved(ticks)}>Запомнить</button>\n            <button className=\"compare\" onClick={() => setAnswer(saved === ticks ? 'стоит' : 'идёт')}>Сравнить</button>\n            <p className=\"same\">{answer}</p>\n        </main>\n    );\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "После остановки число не растёт",
+      "select": ".same",
+      "text": "стоит",
+      "steps": [
+        "click .start",
+        "wait 80",
+        "click .stop",
+        "click .remember",
+        "wait 80",
+        "click .compare"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Отсчёт вообще шёл",
+      "select": ".zero",
+      "count": 0,
+      "steps": [
+        "click .start",
+        "wait 80"
+      ]
+    }
+  ],
+  "hints": [
+    "Почему обычная переменная не подойдёт?",
+    "Она забудется после рендера. Возьми `useRef(0)`.",
+    "timer.current = window.setInterval(...); и clearInterval(timer.current);"
+  ],
+  "solution": "import {useRef, useState} from 'react';\n\nexport default function App() {\n    const [ticks, setTicks] = useState(0);\n    const [saved, setSaved] = useState(-1);\n    const [answer, setAnswer] = useState('');\n    const timer = useRef(0);\n    const start = () => { timer.current = window.setInterval(() => setTicks(old => old + 1), 20); };\n    const stop = () => clearInterval(timer.current);\n    return (\n        <main>\n            <p className={ticks === 0 ? 'zero' : ''}>{ticks}</p>\n            <button className=\"start\" onClick={start}>Старт</button>\n            <button className=\"stop\" onClick={stop}>Стоп</button>\n            <button className=\"remember\" onClick={() => setSaved(ticks)}>Запомнить</button>\n            <button className=\"compare\" onClick={() => setAnswer(saved === ticks ? 'стоит' : 'идёт')}>Сравнить</button>\n            <p className=\"same\">{answer}</p>\n        </main>\n    );\n}\n",
+  "explanation": "Состояние тоже сработало бы, но дало бы лишний рендер.",
+  "difficulty": "medium"
+}

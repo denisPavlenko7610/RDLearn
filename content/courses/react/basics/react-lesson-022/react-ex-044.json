@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "react-ex-044",
+  "locale": "ru",
+  "revision": 1,
+  "language": "react",
+  "kind": "WebPage",
+  "title": "Кнопку видно всем",
+  "purpose": "Что не находит проверка по роли, не находит и экранный диктор.",
+  "statement": "Картинка-корзина нажимается мышкой, но для диктора и клавиатуры её нет. Сделай из `div` кнопку с именем `Удалить`.",
+  "starterCode": "import {useState} from 'react';\n\nexport default function App() {\n    const [full, setFull] = useState(true);\n    return (\n        <main>\n            <p>{full ? 'Черновик' : 'Пусто'}</p>\n            <div onClick={() => setFull(false)}>🗑</div>\n        </main>\n    );\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Это настоящая кнопка с именем",
+      "select": "button[aria-label=\"Удалить\"]",
+      "count": 1
+    },
+    {
+      "id": "goal-2",
+      "title": "Она удаляет",
+      "select": "p",
+      "text": "Пусто",
+      "steps": [
+        "click button"
+      ]
+    }
+  ],
+  "hints": [
+    "Какой тег сам умеет фокус и клавиши?",
+    "`button`. Имя для диктора даёт `aria-label`.",
+    "<button aria-label=\"Удалить\" onClick={...}>🗑</button>"
+  ],
+  "solution": "import {useState} from 'react';\n\nexport default function App() {\n    const [full, setFull] = useState(true);\n    return (\n        <main>\n            <p>{full ? 'Черновик' : 'Пусто'}</p>\n            <button aria-label=\"Удалить\" onClick={() => setFull(false)}>🗑</button>\n        </main>\n    );\n}\n",
+  "explanation": "Теперь сработает и `getByRole('button', {name: 'Удалить'})`, и клавиша Enter.",
+  "difficulty": "medium"
+}

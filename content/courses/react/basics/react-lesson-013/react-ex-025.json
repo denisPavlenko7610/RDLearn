@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "react-ex-025",
+  "locale": "ru",
+  "revision": 1,
+  "language": "react",
+  "kind": "WebPage",
+  "title": "Хук-счётчик",
+  "purpose": "Логика уехала из компонента, и он стал коротким.",
+  "statement": "Напиши хук `useCounter(start)`: возвращает объект `{count, add, reset}`. `reset` возвращает к начальному числу.",
+  "starterCode": "import {useState} from 'react';\n\nfunction useCounter(start: number) {\n    return {count: start, add: () => {}, reset: () => {}};\n}\n\nexport default function App() {\n    const {count, add, reset} = useCounter(5);\n    return (\n        <main>\n            <p>{count}</p>\n            <button onClick={add}>Ещё</button>\n            <button onClick={reset}>Сброс</button>\n        </main>\n    );\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Два раза добавили к пяти",
+      "select": "p",
+      "text": "7",
+      "steps": [
+        "click button:nth-of-type(1)",
+        "click button:nth-of-type(1)"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Сброс вернул пять",
+      "select": "p",
+      "text": "5",
+      "steps": [
+        "click button:nth-of-type(1)",
+        "click button:nth-of-type(2)"
+      ]
+    }
+  ],
+  "hints": [
+    "Что внутри хука хранит число?",
+    "`useState(start)`, а рядом две функции.",
+    "return {count, add: () => setCount(old => old + 1), reset: () => setCount(start)};"
+  ],
+  "solution": "import {useState} from 'react';\n\nfunction useCounter(start: number) {\n    const [count, setCount] = useState(start);\n    return {count, add: () => setCount(old => old + 1), reset: () => setCount(start)};\n}\n\nexport default function App() {\n    const {count, add, reset} = useCounter(5);\n    return (\n        <main>\n            <p>{count}</p>\n            <button onClick={add}>Ещё</button>\n            <button onClick={reset}>Сброс</button>\n        </main>\n    );\n}\n",
+  "explanation": "Компонент читается вслух: взял счётчик, показал, добавил, сбросил.",
+  "difficulty": "easy"
+}

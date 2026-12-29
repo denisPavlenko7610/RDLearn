@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "id": "react-ex-912",
+  "locale": "ru",
+  "revision": 1,
+  "language": "react",
+  "kind": "WebPage",
+  "title": "Следующий в очереди",
+  "purpose": "После записи курсор возвращается туда, где он нужен.",
+  "request": {
+    "programId": "queue-focus",
+    "speaker": "lada",
+    "mood": "neutral",
+    "text": "Записываю котов на осмотр. После каждого тянусь к мышке, а коты за это время расходятся.",
+    "after": {
+      "mood": "happy",
+      "text": "Записала шестерых не отрывая рук. Все на месте, даже хвосты."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Записался пёс. Говорит, он тоже кот."
+    }
+  },
+  "statement": "После добавления имени очисти поле и верни в него курсор.",
+  "starterCode": "import {useRef, useState} from 'react';\n\nexport default function App() {\n    const [name, setName] = useState('');\n    const [cats, setCats] = useState<string[]>([]);\n    function add() {\n        setCats([...cats, name]);\n    }\n    return (\n        <main>\n            <input value={name} onChange={event => setName(event.target.value)} />\n            <button onClick={add}>Записать</button>\n            <ol>{cats.map(cat => <li key={cat}>{cat}</li>)}</ol>\n        </main>\n    );\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Кот записан",
+      "select": "li",
+      "count": 1,
+      "text": "Туча",
+      "steps": [
+        "type input = Туча",
+        "click button"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Поле пустое",
+      "select": "input",
+      "attributes": {
+        "value": ""
+      },
+      "steps": [
+        "type input = Туча",
+        "click button"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Курсор вернулся в поле",
+      "select": "input[data-focused]",
+      "count": 1,
+      "steps": [
+        "type input = Туча",
+        "click button"
+      ]
+    }
+  ],
+  "hints": [
+    "Чем очистить управляемое поле, а чем поставить курсор?",
+    "`setName('')` и `field.current?.focus()`.",
+    "Не забудь `ref={field}` у поля."
+  ],
+  "solution": "import {useRef, useState} from 'react';\n\nexport default function App() {\n    const [name, setName] = useState('');\n    const [cats, setCats] = useState<string[]>([]);\n    const field = useRef<HTMLInputElement>(null);\n    function add() {\n        setCats([...cats, name]);\n        setName('');\n        field.current?.focus();\n    }\n    return (\n        <main>\n            <input ref={field} value={name} onChange={event => setName(event.target.value)} />\n            <button onClick={add}>Записать</button>\n            <ol>{cats.map(cat => <li key={cat}>{cat}</li>)}</ol>\n        </main>\n    );\n}\n",
+  "explanation": "Состояние меняет текст, ссылка двигает курсор: у каждого своя работа.",
+  "difficulty": "medium"
+}

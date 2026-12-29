@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "id": "react-ex-919",
+  "locale": "ru",
+  "revision": 1,
+  "language": "react",
+  "kind": "WebPage",
+  "title": "Росток подписан",
+  "purpose": "Ошибка возвращает экран назад без лишнего кода.",
+  "request": {
+    "programId": "sprout-label",
+    "speaker": "aravind",
+    "mood": "neutral",
+    "text": "Подписал росток «Дыня», а он не взошёл. Табличка стоит до сих пор и всех обманывает.",
+    "after": {
+      "mood": "happy",
+      "text": "Не взошло, и табличка исчезла сама. Честный сад."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Взошла тыква. Табличку пришлось уговаривать."
+    }
+  },
+  "statement": "`plant` завершается ошибкой. Табличка должна появиться сразу, а после отказа исчезнуть. Покажи временное значение.",
+  "starterCode": "import {useOptimistic, useState} from 'react';\n\nconst plant = () => new Promise<string>((_, fail) => setTimeout(() => fail(new Error('не взошло')), 200));\n\nexport default function App() {\n    const [label, setLabel] = useState('пусто');\n    const shown = label;\n    async function sow() {\n        setLabel('Дыня');\n        try {\n            setLabel(await plant());\n        } catch {\n            console.log('Не взошло');\n        }\n    }\n    return <form action={sow}><p>{shown}</p><button>Посадить</button></form>;\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Табличка появилась сразу",
+      "select": "p",
+      "text": "Дыня",
+      "steps": [
+        "click button"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "После отказа её нет",
+      "select": "p",
+      "text": "пусто",
+      "steps": [
+        "click button",
+        "wait 350"
+      ]
+    }
+  ],
+  "hints": [
+    "Кто уберёт табличку после отказа?",
+    "`useOptimistic` сам вернётся к `label`.",
+    "const [shown, showNow] = useOptimistic(label); и showNow('Дыня');"
+  ],
+  "solution": "import {useOptimistic, useState} from 'react';\n\nconst plant = () => new Promise<string>((_, fail) => setTimeout(() => fail(new Error('не взошло')), 200));\n\nexport default function App() {\n    const [label, setLabel] = useState('пусто');\n    const [shown, showNow] = useOptimistic(label);\n    async function sow() {\n        showNow('Дыня');\n        try {\n            setLabel(await plant());\n        } catch {\n            console.log('Не взошло');\n        }\n    }\n    return <form action={sow}><p>{shown}</p><button>Посадить</button></form>;\n}\n",
+  "explanation": "В блоке `catch` нет ни слова о табличке, а она всё равно исчезла.",
+  "difficulty": "medium"
+}

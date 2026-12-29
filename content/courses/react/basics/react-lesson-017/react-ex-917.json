@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "react-ex-917",
+  "locale": "ru",
+  "revision": 1,
+  "language": "react",
+  "kind": "WebPage",
+  "title": "Меню на завтра",
+  "purpose": "Новый запрос снова показывает заставку сам.",
+  "request": {
+    "programId": "tomorrow-menu",
+    "speaker": "zoya",
+    "mood": "neutral",
+    "text": "Спрашивают меню на завтра, а я его ещё пишу. Пусть подождут красиво, а не хмурятся на пустую страницу.",
+    "after": {
+      "mood": "happy",
+      "text": "Ждали и улыбались. Меню было коротким: пирог."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Завтра опять пирог. Но заставку все дочитали до конца."
+    }
+  },
+  "statement": "`Dish` получает промис и показывает блюдо в `h3` через `use`. Пока его нет, видно `<p>Зоя думает…</p>`.",
+  "starterCode": "import {Suspense, use} from 'react';\n\nconst tomorrow = new Promise<string>(done => setTimeout(() => done('Пирог'), 150));\n\nfunction Dish({promise}: {promise: Promise<string>}) {\n    return <h3>?</h3>;\n}\n\nexport default function App() {\n    return <Dish promise={tomorrow} />;\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Гости видят заставку",
+      "select": "p",
+      "text": "Зоя думает…"
+    },
+    {
+      "id": "goal-2",
+      "title": "Блюдо готово",
+      "select": "h3",
+      "text": "Пирог",
+      "steps": [
+        "wait 700"
+      ]
+    }
+  ],
+  "hints": [
+    "Чего не хватает и в `Dish`, и в `App`?",
+    "В `Dish` вызова `use(promise)`, в `App` границы `Suspense`.",
+    "function Dish({promise}: {promise: Promise<string>}) { return <h3>{use(promise)}</h3>; }"
+  ],
+  "solution": "import {Suspense, use} from 'react';\n\nconst tomorrow = new Promise<string>(done => setTimeout(() => done('Пирог'), 150));\n\nfunction Dish({promise}: {promise: Promise<string>}) {\n    return <h3>{use(promise)}</h3>;\n}\n\nexport default function App() {\n    return (\n        <Suspense fallback={<p>Зоя думает…</p>}>\n            <Dish promise={tomorrow} />\n        </Suspense>\n    );\n}\n",
+  "explanation": "Два компонента поделили работу: один читает, второй занимает гостей.",
+  "difficulty": "medium"
+}

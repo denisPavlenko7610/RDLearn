@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "react-ex-910",
+  "locale": "ru",
+  "revision": 1,
+  "language": "react",
+  "kind": "WebPage",
+  "title": "Чайник с таймером",
+  "purpose": "Обратный отсчёт это эффект, который останавливает сам себя.",
+  "request": {
+    "programId": "kettle-timer",
+    "speaker": "sam",
+    "mood": "neutral",
+    "text": "Чайник закипает, а я у стойки. Пусть скажет сам, когда пора. Без свистка, у нас библиотека за стеной.",
+    "after": {
+      "mood": "happy",
+      "text": "Чайник вежливо сообщил. Библиотека не заметила."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Забыл воду. Таймер сработал честно, чай не получился."
+    }
+  },
+  "statement": "Пока `left` больше нуля, каждые 20 мс уменьшай его на 1. На нуле показывай `Готово`, таймер больше не нужен.",
+  "starterCode": "import {useEffect, useState} from 'react';\n\nexport default function App() {\n    const [left, setLeft] = useState(3);\n    useEffect(() => {\n\n    }, [left]);\n    return <p>{left === 0 ? 'Готово' : `Осталось ${left}`}</p>;\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Отсчёт дошёл до конца",
+      "select": "p",
+      "text": "Готово",
+      "steps": [
+        "wait 250"
+      ]
+    }
+  ],
+  "hints": [
+    "Когда эффекту делать нечего?",
+    "Когда `left === 0`: просто выйди из него. Иначе `setTimeout`.",
+    "const timer = setTimeout(() => setLeft(left - 1), 20); return () => clearTimeout(timer);"
+  ],
+  "solution": "import {useEffect, useState} from 'react';\n\nexport default function App() {\n    const [left, setLeft] = useState(3);\n    useEffect(() => {\n        if (left === 0) return;\n        const timer = setTimeout(() => setLeft(left - 1), 20);\n        return () => clearTimeout(timer);\n    }, [left]);\n    return <p>{left === 0 ? 'Готово' : `Осталось ${left}`}</p>;\n}\n",
+  "explanation": "Каждое новое `left` запускает эффект ещё раз, получается цепочка.",
+  "difficulty": "medium"
+}

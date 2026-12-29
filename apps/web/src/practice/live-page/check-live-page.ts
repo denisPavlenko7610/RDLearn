@@ -7,41 +7,42 @@ import {livePageSandbox, livePageTarget, livePageUrl, readLivePageReply} from '.
 /** Long enough for the first download of a framework; an endless loop ends here as well. */
 const checkLimit = 30_000;
 
+/** One frame for one goal: timers and unfinished requests of a previous run would spoil the next one. */
 function askFrame(
     id: string,
     kind: LivePageKind,
     source: string,
-    goals: PageGoal[],
-): Promise<(PageProblem | null)[] | null> {
+    goal: PageGoal,
+): Promise<PageProblem | null | 'timeout'> {
     const frame = document.createElement('iframe');
     frame.setAttribute('sandbox', livePageSandbox);
     frame.setAttribute('aria-hidden', 'true');
     frame.tabIndex = -1;
     frame.style.cssText = 'position: fixed; top: 0; left: -10000px; width: 800px; height: 900px; border: 0;';
     frame.src = livePageUrl;
-    return new Promise((resolve) => {
-        const finish = (problems: (PageProblem | null)[] | null) => {
+    return new Promise(resolve => {
+        const finish = (problem: PageProblem | null | 'timeout') => {
             clearTimeout(timer);
             window.removeEventListener('message', listen);
             frame.remove();
-            resolve(problems);
+            resolve(problem);
         };
         const listen = (event: MessageEvent<unknown>) => {
             const reply = readLivePageReply(event, frame);
             if (reply?.type === 'ready') {
-                const request: LivePageRequest = {channel: livePageChannel, id, type: 'check', kind, source, goals};
+                const request: LivePageRequest = {channel: livePageChannel, id, type: 'check', kind, source, goal};
                 frame.contentWindow?.postMessage(request, livePageTarget);
-            } else if (reply?.type === 'checked' && reply.id === id && reply.problems.length === goals.length) {
-                finish(reply.problems);
+            } else if (reply?.type === 'checked' && reply.id === id) {
+                finish(reply.problem);
             }
         };
-        const timer = setTimeout(() => finish(null), checkLimit);
+        const timer = setTimeout(() => finish('timeout'), checkLimit);
         window.addEventListener('message', listen);
         document.body.append(frame);
     });
 }
 
-/** Runs the code in a hidden frame, acts as the goals say and looks at the page after that. */
+/** Runs the code in hidden frames, acts as the goals say and looks at the page after that. */
 export async function checkLivePage(
     id: string,
     kind: LivePageKind,
@@ -50,23 +51,25 @@ export async function checkLivePage(
     explain: (problem: PageProblem) => string,
 ): Promise<RunnerResult> {
     const started = performance.now();
-    const problems = await askFrame(id, kind, source, goals);
+    const problems = await Promise.all(goals.map(goal => askFrame(id, kind, source, goal)));
+    const timedOut = problems.includes('timeout');
     const tests = goals.map((goal, index) => {
-        const problem = problems?.[index] ?? null;
+        const problem = problems[index];
+        const passed = problem === null;
         return {
             name: goal.id,
-            passed: problems !== null && problem === null,
+            passed,
             expected: goal.title,
-            actual: problem === null ? goal.title : explain(problem),
+            actual: passed || problem === 'timeout' ? goal.title : explain(problem),
         };
     });
     return {
         id,
-        status: problems === null ? 'timeout' : tests.every((test) => test.passed) ? 'passed' : 'failed-tests',
+        status: timedOut ? 'timeout' : tests.every(test => test.passed) ? 'passed' : 'failed-tests',
         stdout: '',
         stderr: '',
         diagnostics: [],
-        tests: problems === null ? [] : tests,
+        tests: timedOut ? [] : tests,
         durationMs: Math.round(performance.now() - started),
     };
 }

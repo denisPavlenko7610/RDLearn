@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "react-ex-021",
+  "locale": "ru",
+  "revision": 1,
+  "language": "react",
+  "kind": "WebPage",
+  "title": "Лишний эффект",
+  "purpose": "Без второго состояния нечему отставать.",
+  "statement": "Убери состояние `total` и эффект. Сумму посчитай прямо в компоненте.",
+  "starterCode": "import {useEffect, useState} from 'react';\n\nconst price = 3;\nconst firstShown: number[] = [];\n\nexport default function App() {\n    const [cups, setCups] = useState(2);\n    const [total, setTotal] = useState(0);\n    useEffect(() => setTotal(cups * price), [cups]);\n    if (firstShown.length === 0) firstShown.push(total);\n    return (\n        <main>\n            <p>К оплате: {total}</p>\n            <small>Самая первая сумма: <span className=\"log\">{firstShown[0]}</span></small>\n            <button onClick={() => setCups(cups + 1)}>Ещё кружку</button>\n        </main>\n    );\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Сумма верная сразу",
+      "select": ".log",
+      "text": "6"
+    },
+    {
+      "id": "goal-2",
+      "title": "Сумма следит за числом",
+      "select": "p",
+      "text": "К оплате: 9",
+      "steps": [
+        "click button"
+      ]
+    }
+  ],
+  "hints": [
+    "Из чего складывается сумма?",
+    "`cups * price`, обе величины уже есть.",
+    "const total = cups * price;"
+  ],
+  "solution": "import {useState} from 'react';\n\nconst price = 3;\nconst firstShown: number[] = [];\n\nexport default function App() {\n    const [cups, setCups] = useState(2);\n    const total = cups * price;\n    if (firstShown.length === 0) firstShown.push(total);\n    return (\n        <main>\n            <p>К оплате: {total}</p>\n            <small>Самая первая сумма: <span className=\"log\">{firstShown[0]}</span></small>\n            <button onClick={() => setCups(cups + 1)}>Ещё кружку</button>\n        </main>\n    );\n}\n",
+  "explanation": "Код короче, рендеров вдвое меньше, а сумма всегда верная. Теперь она верна и в самом первом кадре.",
+  "difficulty": "easy"
+}

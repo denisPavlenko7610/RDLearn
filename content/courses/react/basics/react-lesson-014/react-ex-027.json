@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "react-ex-027",
+  "locale": "ru",
+  "revision": 1,
+  "language": "react",
+  "kind": "WebPage",
+  "title": "Имя смены",
+  "purpose": "Имя нужно в глубине страницы, а не посередине.",
+  "statement": "`Badge` должен показать имя из `NameContext`. `Panel` между ними не меняй.",
+  "starterCode": "import {createContext, useContext} from 'react';\n\nconst NameContext = createContext('неизвестно');\n\nfunction Badge() {\n    return <b>?</b>;\n}\n\nfunction Panel() {\n    return <p>На смене: <Badge /></p>;\n}\n\nexport default function App() {\n    return (\n        <NameContext value=\"Мира\">\n            <Panel />\n        </NameContext>\n    );\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Имя дошло до значка",
+      "select": "b",
+      "text": "Мира"
+    }
+  ],
+  "hints": [
+    "Каким хуком слушают контекст?",
+    "`useContext(NameContext)`.",
+    "const name = useContext(NameContext);"
+  ],
+  "solution": "import {createContext, useContext} from 'react';\n\nconst NameContext = createContext('неизвестно');\n\nfunction Badge() {\n    const name = useContext(NameContext);\n    return <b>{name}</b>;\n}\n\nfunction Panel() {\n    return <p>На смене: <Badge /></p>;\n}\n\nexport default function App() {\n    return (\n        <NameContext value=\"Мира\">\n            <Panel />\n        </NameContext>\n    );\n}\n",
+  "explanation": "`Panel` может переехать, исчезнуть или удвоиться, а значок всё равно найдёт имя.",
+  "difficulty": "easy"
+}

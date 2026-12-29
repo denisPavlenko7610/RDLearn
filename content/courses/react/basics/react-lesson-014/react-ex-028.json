@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "react-ex-028",
+  "locale": "ru",
+  "revision": 1,
+  "language": "react",
+  "kind": "WebPage",
+  "title": "Язык табло",
+  "purpose": "Одно переключение, и поменялись все надписи.",
+  "statement": "Оберни страницу в `LanguageContext` так, чтобы кнопка меняла язык у обеих надписей.",
+  "starterCode": "import {createContext, useContext, useState} from 'react';\n\nconst LanguageContext = createContext('ru');\nconst words: Record<string, Record<string, string>> = {\n    ru: {title: 'Отправление', bye: 'Удачи'},\n    en: {title: 'Departures', bye: 'Good luck'},\n};\n\nfunction Text({id}: {id: string}) {\n    return words[useContext(LanguageContext)][id];\n}\n\nexport default function App() {\n    const [language, setLanguage] = useState('ru');\n    const toggle = () => setLanguage(language === 'ru' ? 'en' : 'ru');\n    return (\n        <>\n            <h2><Text id=\"title\" /></h2>\n            <button onClick={toggle}>RU / EN</button>\n            <footer><Text id=\"bye\" /></footer>\n        </>\n    );\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Сначала по-русски",
+      "select": "h2",
+      "text": "Отправление"
+    },
+    {
+      "id": "goal-2",
+      "title": "Заголовок переключился",
+      "select": "h2",
+      "text": "Departures",
+      "steps": [
+        "click button"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "И подвал тоже",
+      "select": "footer",
+      "text": "Good luck",
+      "steps": [
+        "click button"
+      ]
+    }
+  ],
+  "hints": [
+    "Что должно лежать в `value`?",
+    "Состояние `language`, а кнопка его меняет.",
+    "<LanguageContext value={language}>...</LanguageContext>"
+  ],
+  "solution": "import {createContext, useContext, useState} from 'react';\n\nconst LanguageContext = createContext('ru');\nconst words: Record<string, Record<string, string>> = {\n    ru: {title: 'Отправление', bye: 'Удачи'},\n    en: {title: 'Departures', bye: 'Good luck'},\n};\n\nfunction Text({id}: {id: string}) {\n    return words[useContext(LanguageContext)][id];\n}\n\nexport default function App() {\n    const [language, setLanguage] = useState('ru');\n    const toggle = () => setLanguage(language === 'ru' ? 'en' : 'ru');\n    return (\n        <LanguageContext value={language}>\n            <h2><Text id=\"title\" /></h2>\n            <button onClick={toggle}>RU / EN</button>\n            <footer><Text id=\"bye\" /></footer>\n        </LanguageContext>\n    );\n}\n",
+  "explanation": "Надписи слушают канал и перерисовались сами.",
+  "difficulty": "medium"
+}

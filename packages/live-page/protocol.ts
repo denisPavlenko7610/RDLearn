@@ -3,10 +3,9 @@ import {isLivePageKind, type LivePageKind} from './kinds.ts';
 
 export const livePageChannel = 'rdlearn-live-page-v1';
 
-/** From the site to the frame. */
+/** From the site to the frame: one request for one frame, so that nothing is left from the previous run. */
 export type LivePageRequest = {channel: typeof livePageChannel; id: string; kind: LivePageKind; source: string} & (
-    | {type: 'show'}
-    | {type: 'check'; goals: PageGoal[]}
+    {type: 'show'} | {type: 'check'; goal: PageGoal}
 );
 
 /** From the frame to the site. */
@@ -16,7 +15,7 @@ export type LivePageReply = {channel: typeof livePageChannel} & (
     | {type: 'console'; id: string; text: string}
     /** The code does not compile or has stopped with an error. */
     | {type: 'error'; id: string; message: string; line?: number}
-    | {type: 'checked'; id: string; problems: (PageProblem | null)[]}
+    | {type: 'checked'; id: string; problem: PageProblem | null}
 );
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
@@ -28,7 +27,7 @@ export function isLivePageRequest(value: unknown): value is LivePageRequest {
         typeof value.id === 'string' &&
         typeof value.source === 'string' &&
         isLivePageKind(value.kind) &&
-        (value.type === 'show' || (value.type === 'check' && Array.isArray(value.goals)))
+        (value.type === 'show' || (value.type === 'check' && isRecord(value.goal)))
     );
 }
 
@@ -51,8 +50,7 @@ export function isLivePageReply(value: unknown): value is LivePageReply {
         case 'checked':
             return (
                 typeof value.id === 'string' &&
-                Array.isArray(value.problems) &&
-                value.problems.every(problem => problem === null || (isRecord(problem) && typeof problem.kind === 'string'))
+                (value.problem === null || (isRecord(value.problem) && typeof value.problem.kind === 'string'))
             );
         default:
             return false;

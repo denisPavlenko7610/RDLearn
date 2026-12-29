@@ -141,6 +141,9 @@ export const modulePlaces: Readonly<Record<string, PlaceId>> = {
     // react
     'react-components': 'signboard',
     'react-state': 'switchboard',
+    'react-hooks': 'toolRoom',
+    'react-data': 'postOffice',
+    'react-quality': 'clinic',
 };
 
 /** The place that stands for a whole course, planned ones included. */

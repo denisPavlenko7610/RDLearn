@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "react-ex-921",
+  "locale": "ru",
+  "revision": 1,
+  "language": "react",
+  "kind": "WebPage",
+  "title": "Портрет рисуют один раз",
+  "purpose": "Дорогую картинку не перерисовывают из-за соседнего счётчика.",
+  "request": {
+    "programId": "slow-portrait",
+    "speaker": "lada",
+    "mood": "neutral",
+    "text": "Портрет Барсика рисуется долго, а счётчик поглаживаний рядом. Каждое поглаживание — новый портрет. Барсик устал позировать.",
+    "after": {
+      "mood": "happy",
+      "text": "Портрет один, поглаживаний сто. Все в плюсе."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Погладила ещё. Портрет даже усом не повёл."
+    }
+  },
+  "statement": "Оберни `Portrait` в `memo`, чтобы при поглаживании он не рисовался заново.",
+  "starterCode": "import {memo, useState} from 'react';\n\nlet drawn = 0;\n\nfunction Portrait({name}: {name: string}) {\n    drawn += 1;\n    return <figure>🐈 {name}</figure>;\n}\n\nexport default function App() {\n    const [pets, setPets] = useState(0);\n    return (\n        <main>\n            <Portrait name=\"Барсик\" />\n            <p>Поглажен: {pets}</p>\n            <i>рисовали: {drawn}</i>\n            <button onClick={() => setPets(pets + 1)}>Погладить</button>\n        </main>\n    );\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Портрет нарисован однажды",
+      "select": "i",
+      "text": "рисовали: 1",
+      "steps": [
+        "click button",
+        "click button"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Поглаживания считаются",
+      "select": "p",
+      "text": "Поглажен: 2",
+      "steps": [
+        "click button",
+        "click button"
+      ]
+    }
+  ],
+  "hints": [
+    "Что изменилось в пропсах портрета?",
+    "Ничего, `name` тот же. `memo` это заметит.",
+    "const Portrait = memo(function Portrait({name}: {name: string}) { ... });"
+  ],
+  "solution": "import {memo, useState} from 'react';\n\nlet drawn = 0;\n\nconst Portrait = memo(function Portrait({name}: {name: string}) {\n    drawn += 1;\n    return <figure>🐈 {name}</figure>;\n});\n\nexport default function App() {\n    const [pets, setPets] = useState(0);\n    return (\n        <main>\n            <Portrait name=\"Барсик\" />\n            <p>Поглажен: {pets}</p>\n            <i>рисовали: {drawn}</i>\n            <button onClick={() => setPets(pets + 1)}>Погладить</button>\n        </main>\n    );\n}\n",
+  "explanation": "Проп это строка, она равна самой себе. С объектом такой фокус не прошёл бы.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "react-ex-920",
+  "locale": "ru",
+  "revision": 1,
+  "language": "react",
+  "kind": "WebPage",
+  "title": "Экран с характером",
+  "purpose": "Каждому экрану своя перегородка.",
+  "request": {
+    "programId": "fuse-screens",
+    "speaker": "dasha",
+    "mood": "neutral",
+    "text": "Три экрана на стене. Один мигнёт, и гаснут все. Поставь каждому свой предохранитель.",
+    "after": {
+      "mood": "happy",
+      "text": "Средний погас, соседи светят. Чиню без спешки."
+    },
+    "again": {
+      "mood": "proud",
+      "text": "Предохранители целы. Экраны тоже. Скучно даже."
+    }
+  },
+  "statement": "Каждый экран из списка оберни в свой `Boundary` с запасным текстом `<p className=\"off\">погас</p>`. Соседи должны работать.",
+  "starterCode": "import {Component, type ReactNode} from 'react';\n\nclass Boundary extends Component<{children: ReactNode; fallback: ReactNode}, {failed: boolean}> {\n    state = {failed: false};\n    static getDerivedStateFromError() {\n        return {failed: true};\n    }\n    render() {\n        return this.state.failed ? this.props.fallback : this.props.children;\n    }\n}\n\nfunction Screen({name}: {name: string}) {\n    if (name === 'средний') throw new Error('искрит');\n    return <p className=\"on\">{name}</p>;\n}\n\nexport default function App() {\n    return (\n        <main>\n            {['левый', 'средний', 'правый'].map(name => <Screen key={name} name={name} />)}\n        </main>\n    );\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Два экрана светят",
+      "select": ".on",
+      "count": 2
+    },
+    {
+      "id": "goal-2",
+      "title": "Один погас",
+      "select": ".off",
+      "count": 1,
+      "text": "погас"
+    }
+  ],
+  "hints": [
+    "Внутри или снаружи `map` стоит граница?",
+    "Внутри: граница на каждый экран. Ключ переезжает на неё.",
+    "<Boundary key={name} fallback={...}><Screen name={name} /></Boundary>"
+  ],
+  "solution": "import {Component, type ReactNode} from 'react';\n\nclass Boundary extends Component<{children: ReactNode; fallback: ReactNode}, {failed: boolean}> {\n    state = {failed: false};\n    static getDerivedStateFromError() {\n        return {failed: true};\n    }\n    render() {\n        return this.state.failed ? this.props.fallback : this.props.children;\n    }\n}\n\nfunction Screen({name}: {name: string}) {\n    if (name === 'средний') throw new Error('искрит');\n    return <p className=\"on\">{name}</p>;\n}\n\nexport default function App() {\n    return (\n        <main>\n            {['левый', 'средний', 'правый'].map(name => (\n                <Boundary key={name} fallback={<p className=\"off\">погас</p>}>\n                    <Screen name={name} />\n                </Boundary>\n            ))}\n        </main>\n    );\n}\n",
+  "explanation": "Одна граница снаружи погасила бы всю стену.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "react-ex-022",
+  "locale": "ru",
+  "revision": 1,
+  "language": "react",
+  "kind": "WebPage",
+  "title": "Черновик чужому не показывать",
+  "purpose": "Один атрибут заменяет целый эффект со сбросом.",
+  "statement": "При смене гостя поле записки должно стать пустым. Внутри `Note` ничего не меняй.",
+  "starterCode": "import {useState} from 'react';\n\nfunction Note({guest}: {guest: string}) {\n    const [text, setText] = useState('');\n    return <label>{guest} <input value={text} onChange={event => setText(event.target.value)} /></label>;\n}\n\nexport default function App() {\n    const [guest, setGuest] = useState('Кай');\n    return (\n        <main>\n            <button onClick={() => setGuest('Кай')}>К</button>\n            <button onClick={() => setGuest('Рен')}>Р</button>\n            <Note guest={guest} />\n        </main>\n    );\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Записка Рена пустая",
+      "select": "input",
+      "attributes": {
+        "value": ""
+      },
+      "steps": [
+        "type input = Секрет",
+        "click button:nth-of-type(2)"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Гость сменился",
+      "select": "label",
+      "text": "Рен",
+      "steps": [
+        "click button:nth-of-type(2)"
+      ]
+    }
+  ],
+  "hints": [
+    "Как сказать React, что это уже другая записка?",
+    "Дать `Note` ключ, который меняется вместе с гостем.",
+    "<Note key={guest} guest={guest} />"
+  ],
+  "solution": "import {useState} from 'react';\n\nfunction Note({guest}: {guest: string}) {\n    const [text, setText] = useState('');\n    return <label>{guest} <input value={text} onChange={event => setText(event.target.value)} /></label>;\n}\n\nexport default function App() {\n    const [guest, setGuest] = useState('Кай');\n    return (\n        <main>\n            <button onClick={() => setGuest('Кай')}>К</button>\n            <button onClick={() => setGuest('Рен')}>Р</button>\n            <Note key={guest} guest={guest} />\n        </main>\n    );\n}\n",
+  "explanation": "Старая записка со своим состоянием исчезла, появилась новая.",
+  "difficulty": "medium"
+}

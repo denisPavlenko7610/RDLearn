@@ -14,7 +14,7 @@ export function splitFiles(text: string, mainName: string): SourceFile[] {
     let name = mainName;
     let firstLine = 0;
     const finish = () => {
-        if (lines.some((line) => line.trim())) files.push({name, source: lines.join('\n'), firstLine});
+        if (lines.some(line => line.trim())) files.push({name, source: lines.join('\n'), firstLine});
     };
     text.replaceAll('\r\n', '\n')
         .split('\n')

@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "react-ex-042",
+  "locale": "ru",
+  "revision": 1,
+  "language": "react",
+  "kind": "WebPage",
+  "title": "Запомни расчёт",
+  "purpose": "Тяжёлый расчёт не должен повторяться из-за чужой кнопки.",
+  "statement": "`countWays` дорогой. Сейчас он выполняется и при смене темы. Запомни результат через `useMemo`, чтобы расчётов при смене темы не прибавлялось.",
+  "starterCode": "import {useMemo, useState} from 'react';\n\nlet runs = 0;\nfunction countWays(floors: number): number {\n    runs += 1;\n    let [a, b] = [1, 1];\n    for (let i = 1; i < floors; i++) [a, b] = [b, a + b];\n    return b;\n}\n\nexport default function App() {\n    const [floors, setFloors] = useState(4);\n    const [dark, setDark] = useState(false);\n    const ways = countWays(floors);\n    return (\n        <main style={{background: dark ? 'lavender' : 'white'}}>\n            <p>Способов: {ways}, расчётов: {runs}</p>\n            <button className=\"theme\" onClick={() => setDark(!dark)}>Тема</button>\n            <button className=\"floor\" onClick={() => setFloors(floors + 1)}>Этаж +1</button>\n        </main>\n    );\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Две смены темы, расчёт один",
+      "select": "p",
+      "text": "Способов: 5, расчётов: 1",
+      "steps": [
+        "click .theme",
+        "click .theme"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Новый этаж считает заново",
+      "select": "p",
+      "text": "Способов: 8, расчётов: 2",
+      "steps": [
+        "click .floor"
+      ]
+    }
+  ],
+  "hints": [
+    "От чего зависит результат?",
+    "Только от `floors`.",
+    "const ways = useMemo(() => countWays(floors), [floors]);"
+  ],
+  "solution": "import {useMemo, useState} from 'react';\n\nlet runs = 0;\nfunction countWays(floors: number): number {\n    runs += 1;\n    let [a, b] = [1, 1];\n    for (let i = 1; i < floors; i++) [a, b] = [b, a + b];\n    return b;\n}\n\nexport default function App() {\n    const [floors, setFloors] = useState(4);\n    const [dark, setDark] = useState(false);\n    const ways = useMemo(() => countWays(floors), [floors]);\n    return (\n        <main style={{background: dark ? 'lavender' : 'white'}}>\n            <p>Способов: {ways}, расчётов: {runs}</p>\n            <button className=\"theme\" onClick={() => setDark(!dark)}>Тема</button>\n            <button className=\"floor\" onClick={() => setFloors(floors + 1)}>Этаж +1</button>\n        </main>\n    );\n}\n",
+  "explanation": "Зависимости читаются как вопрос: «от чего это меняется?»",
+  "difficulty": "medium"
+}

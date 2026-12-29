@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "react-ex-035",
+  "locale": "ru",
+  "revision": 1,
+  "language": "react",
+  "kind": "WebPage",
+  "title": "Записка дежурному",
+  "purpose": "Все поля приходят вместе, без состояния на каждое.",
+  "statement": "Допиши действие: верни строку `Дежурному: текст`, где текст из поля `note`.",
+  "starterCode": "import {useActionState} from 'react';\n\nasync function leave(previous: string, data: FormData) {\n    return '';\n}\n\nexport default function App() {\n    const [message, send] = useActionState(leave, '');\n    return (\n        <form action={send}>\n            <input name=\"note\" />\n            <button>Оставить</button>\n            <p>{message}</p>\n        </form>\n    );\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Записка принята",
+      "select": "p",
+      "text": "Дежурному: Закрой шлюз",
+      "steps": [
+        "type input = Закрой шлюз",
+        "click button",
+        "wait 60"
+      ]
+    }
+  ],
+  "hints": [
+    "Как прочитать поле по имени?",
+    "`data.get('note')`",
+    "return `Дежурному: ${data.get('note')}`;"
+  ],
+  "solution": "import {useActionState} from 'react';\n\nasync function leave(previous: string, data: FormData) {\n    return `Дежурному: ${data.get('note')}`;\n}\n\nexport default function App() {\n    const [message, send] = useActionState(leave, '');\n    return (\n        <form action={send}>\n            <input name=\"note\" />\n            <button>Оставить</button>\n            <p>{message}</p>\n        </form>\n    );\n}\n",
+  "explanation": "Второе поле добавится одной строкой в разметке и одной в действии.",
+  "difficulty": "easy"
+}

@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "react-ex-043",
+  "locale": "ru",
+  "revision": 1,
+  "language": "react",
+  "kind": "WebPage",
+  "title": "Почини по проверке",
+  "purpose": "Упавшая проверка подсказывает, что именно сломано.",
+  "statement": "Проверка говорит: «после Очистить список пуст, а поле остаётся». Кнопка сейчас стирает поле. Исправь компонент.",
+  "starterCode": "import {useState} from 'react';\n\nexport default function App() {\n    const [text, setText] = useState('');\n    const [items, setItems] = useState<string[]>([]);\n    return (\n        <main>\n            <input value={text} onChange={event => setText(event.target.value)} />\n            <button className=\"add\" onClick={() => setItems([...items, text])}>Добавить</button>\n            <button className=\"clear\" onClick={() => setText('')}>Очистить</button>\n            <ul>{items.map((item, index) => <li key={index}>{item}</li>)}</ul>\n        </main>\n    );\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Строка добавлена",
+      "select": "li",
+      "count": 1,
+      "steps": [
+        "type input = Суп",
+        "click .add"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Список пуст",
+      "select": "li",
+      "count": 0,
+      "steps": [
+        "type input = Суп",
+        "click .add",
+        "click .clear"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Поле не тронуто",
+      "select": "input",
+      "attributes": {
+        "value": "Суп"
+      },
+      "steps": [
+        "type input = Суп",
+        "click .add",
+        "click .clear"
+      ]
+    }
+  ],
+  "hints": [
+    "Что должна менять кнопка: текст или строки?",
+    "Строки: `setItems([])`.",
+    "onClick={() => setItems([])}"
+  ],
+  "solution": "import {useState} from 'react';\n\nexport default function App() {\n    const [text, setText] = useState('');\n    const [items, setItems] = useState<string[]>([]);\n    return (\n        <main>\n            <input value={text} onChange={event => setText(event.target.value)} />\n            <button className=\"add\" onClick={() => setItems([...items, text])}>Добавить</button>\n            <button className=\"clear\" onClick={() => setItems([])}>Очистить</button>\n            <ul>{items.map((item, index) => <li key={index}>{item}</li>)}</ul>\n        </main>\n    );\n}\n",
+  "explanation": "Проверка описала поведение словами, поэтому догадываться не пришлось.",
+  "difficulty": "medium"
+}

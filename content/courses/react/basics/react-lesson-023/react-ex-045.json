@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "react-ex-045",
+  "locale": "ru",
+  "revision": 1,
+  "language": "react",
+  "kind": "WebPage",
+  "title": "Фильтр доски",
+  "purpose": "Три списка на экране, а хранится один.",
+  "statement": "Кнопки меняют `filter`: `все`, `ждут`, `готовы`. Покажи подходящие заказы, не заводя новых состояний.",
+  "starterCode": "import {useState} from 'react';\n\nconst orders = [\n    {id: 1, dish: 'Суп', done: true},\n    {id: 2, dish: 'Пирог', done: false},\n    {id: 3, dish: 'Чай', done: false},\n];\n\nexport default function App() {\n    const [filter, setFilter] = useState('все');\n    const shown = orders;\n    return (\n        <main>\n            {['все', 'ждут', 'готовы'].map(name => <button key={name} onClick={() => setFilter(name)}>{name}</button>)}\n            <ul>{shown.map(order => <li key={order.id}>{order.dish}</li>)}</ul>\n        </main>\n    );\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Сначала все три",
+      "select": "li",
+      "count": 3
+    },
+    {
+      "id": "goal-2",
+      "title": "Ждут двое",
+      "select": "li",
+      "count": 2,
+      "steps": [
+        "click button:nth-of-type(2)"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Готов один",
+      "select": "li",
+      "count": 1,
+      "text": "Суп",
+      "steps": [
+        "click button:nth-of-type(3)"
+      ]
+    }
+  ],
+  "hints": [
+    "Из чего получается видимый список?",
+    "Из `orders` и `filter`: `orders.filter(...)`.",
+    "filter === 'все' || (filter === 'готовы') === order.done"
+  ],
+  "solution": "import {useState} from 'react';\n\nconst orders = [\n    {id: 1, dish: 'Суп', done: true},\n    {id: 2, dish: 'Пирог', done: false},\n    {id: 3, dish: 'Чай', done: false},\n];\n\nexport default function App() {\n    const [filter, setFilter] = useState('все');\n    const shown = orders.filter(order => filter === 'все' || (filter === 'готовы') === order.done);\n    return (\n        <main>\n            {['все', 'ждут', 'готовы'].map(name => <button key={name} onClick={() => setFilter(name)}>{name}</button>)}\n            <ul>{shown.map(order => <li key={order.id}>{order.dish}</li>)}</ul>\n        </main>\n    );\n}\n",
+  "explanation": "Списки не могут разойтись, потому что он один.",
+  "difficulty": "medium"
+}

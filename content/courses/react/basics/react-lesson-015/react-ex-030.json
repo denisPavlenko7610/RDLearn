@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "id": "react-ex-030",
+  "locale": "ru",
+  "revision": 1,
+  "language": "react",
+  "kind": "WebPage",
+  "title": "Отменить",
+  "purpose": "Отмена проста, когда старое не испортили.",
+  "statement": "Действие `add` прибавляет 1 и запоминает прошлое число в `past`. Действие `undo` возвращает последнее из `past`. Если отменять нечего, ничего не меняется.",
+  "starterCode": "import {useReducer} from 'react';\n\ninterface State { now: number; past: number[] }\n\nfunction counter(state: State, action: 'add' | 'undo'): State {\n    if (action === 'add') return {now: state.now + 1, past: []};\n    return state;\n}\n\nexport default function App() {\n    const [state, dispatch] = useReducer(counter, {now: 0, past: []});\n    return (\n        <main>\n            <p>{state.now}</p>\n            <button className=\"add\" onClick={() => dispatch('add')}>+1</button>\n            <button className=\"undo\" onClick={() => dispatch('undo')}>Отменить</button>\n        </main>\n    );\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Добавили дважды, отменили раз",
+      "select": "p",
+      "text": "1",
+      "steps": [
+        "click .add",
+        "click .add",
+        "click .undo"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Отменять нечего",
+      "select": "p",
+      "text": "0",
+      "steps": [
+        "click .undo"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Отменили всё",
+      "select": "p",
+      "text": "0",
+      "steps": [
+        "click .add",
+        "click .add",
+        "click .undo",
+        "click .undo"
+      ]
+    }
+  ],
+  "hints": [
+    "Что лежит в конце `past`?",
+    "Прошлое число: `state.past.at(-1)`. Остаток без него: `slice(0, -1)`.",
+    "return {now: state.past.at(-1)!, past: state.past.slice(0, -1)};"
+  ],
+  "solution": "import {useReducer} from 'react';\n\ninterface State { now: number; past: number[] }\n\nfunction counter(state: State, action: 'add' | 'undo'): State {\n    if (action === 'add') return {now: state.now + 1, past: [...state.past, state.now]};\n    if (state.past.length === 0) return state;\n    return {now: state.past.at(-1)!, past: state.past.slice(0, -1)};\n}\n\nexport default function App() {\n    const [state, dispatch] = useReducer(counter, {now: 0, past: []});\n    return (\n        <main>\n            <p>{state.now}</p>\n            <button className=\"add\" onClick={() => dispatch('add')}>+1</button>\n            <button className=\"undo\" onClick={() => dispatch('undo')}>Отменить</button>\n        </main>\n    );\n}\n",
+  "explanation": "История это просто список прошлых состояний.",
+  "difficulty": "medium"
+}

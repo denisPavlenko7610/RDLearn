@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "id": "react-ex-915",
+  "locale": "ru",
+  "revision": 1,
+  "language": "react",
+  "kind": "WebPage",
+  "title": "Книга на руках",
+  "purpose": "Правило выдачи одно, сколько бы кнопок ни было.",
+  "request": {
+    "programId": "loan-rules",
+    "speaker": "vera",
+    "mood": "neutral",
+    "text": "Книгу выдали дважды. Одну. Кто-то нажал кнопку, пока другой нажимал кнопку. Пусть правило будет одно на всех.",
+    "after": {
+      "mood": "happy",
+      "text": "Вторая попытка вежливо отклонена. Книга цела, читатели тоже."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Книга вернулась раньше срока. Проверила: последняя страница на месте."
+    }
+  },
+  "statement": "`take` выдаёт книгу читателю из `action.reader`, но только если она свободна (`null`). `giveBack` делает её свободной.",
+  "starterCode": "import {useReducer} from 'react';\n\ntype Action = {type: 'take'; reader: string} | {type: 'giveBack'};\n\nfunction book(holder: string | null, action: Action): string | null {\n    if (action.type === 'take') return action.reader;\n    return holder;\n}\n\nexport default function App() {\n    const [holder, dispatch] = useReducer(book, null);\n    return (\n        <main>\n            <p>У кого: {holder ?? 'на полке'}</p>\n            <button className=\"kai\" onClick={() => dispatch({type: 'take', reader: 'Кай'})}>Кай берёт</button>\n            <button className=\"ren\" onClick={() => dispatch({type: 'take', reader: 'Рен'})}>Рен берёт</button>\n            <button className=\"back\" onClick={() => dispatch({type: 'giveBack'})}>Вернуть</button>\n        </main>\n    );\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Книгу взял Кай",
+      "select": "p",
+      "text": "У кого: Кай",
+      "steps": [
+        "click .kai"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Рен опоздал",
+      "select": "p",
+      "text": "У кого: Кай",
+      "steps": [
+        "click .kai",
+        "click .ren"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Вернули, теперь у Рена",
+      "select": "p",
+      "text": "У кого: Рен",
+      "steps": [
+        "click .kai",
+        "click .back",
+        "click .ren"
+      ]
+    }
+  ],
+  "hints": [
+    "Что вернуть, если книга уже на руках?",
+    "То же самое состояние: `return holder`.",
+    "if (action.type === 'take') return holder ?? action.reader;"
+  ],
+  "solution": "import {useReducer} from 'react';\n\ntype Action = {type: 'take'; reader: string} | {type: 'giveBack'};\n\nfunction book(holder: string | null, action: Action): string | null {\n    if (action.type === 'take') return holder ?? action.reader;\n    return null;\n}\n\nexport default function App() {\n    const [holder, dispatch] = useReducer(book, null);\n    return (\n        <main>\n            <p>У кого: {holder ?? 'на полке'}</p>\n            <button className=\"kai\" onClick={() => dispatch({type: 'take', reader: 'Кай'})}>Кай берёт</button>\n            <button className=\"ren\" onClick={() => dispatch({type: 'take', reader: 'Рен'})}>Рен берёт</button>\n            <button className=\"back\" onClick={() => dispatch({type: 'giveBack'})}>Вернуть</button>\n        </main>\n    );\n}\n",
+  "explanation": "`??` берёт правую часть только вместо `null`: занятая книга останется у первого.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "react-ex-023",
+  "locale": "ru",
+  "revision": 1,
+  "language": "react",
+  "kind": "WebPage",
+  "title": "Курсор уже здесь",
+  "purpose": "Одно лишнее движение мышкой повторяется тысячи раз.",
+  "statement": "Как только форма появилась, поставь курсор в поле `Код`.",
+  "starterCode": "import {useEffect, useRef} from 'react';\n\nexport default function App() {\n\n    return (\n        <form>\n            <input className=\"name\" placeholder=\"Имя\" />\n            <input className=\"code\" placeholder=\"Код\" />\n        </form>\n    );\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Курсор стоит в коде",
+      "select": "input.code[data-focused]",
+      "count": 1
+    }
+  ],
+  "hints": [
+    "Когда элемент уже точно есть на странице?",
+    "В эффекте с пустыми зависимостями.",
+    "useEffect(() => { code.current?.focus(); }, []);"
+  ],
+  "solution": "import {useEffect, useRef} from 'react';\n\nexport default function App() {\n    const code = useRef<HTMLInputElement>(null);\n    useEffect(() => {\n        code.current?.focus();\n    }, []);\n    return (\n        <form>\n            <input className=\"name\" placeholder=\"Имя\" />\n            <input className=\"code\" placeholder=\"Код\" ref={code} />\n        </form>\n    );\n}\n",
+  "explanation": "Атрибут `ref` кладёт поле в коробку раньше, чем сработает эффект.",
+  "difficulty": "easy"
+}

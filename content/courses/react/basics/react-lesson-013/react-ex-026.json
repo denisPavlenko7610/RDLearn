@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "react-ex-026",
+  "locale": "ru",
+  "revision": 1,
+  "language": "react",
+  "kind": "WebPage",
+  "title": "Подожди, пока допечатают",
+  "purpose": "Запрос на каждую букву утомит любой сервер.",
+  "statement": "Хук `useDelayed(value, ms)` возвращает значение с опозданием: только когда оно не менялось `ms` миллисекунд.",
+  "starterCode": "import {useEffect, useState} from 'react';\n\nfunction useDelayed(value: string, ms: number) {\n    return value;\n}\n\nexport default function App() {\n    const [text, setText] = useState('');\n    const late = useDelayed(text, 120);\n    return (\n        <main>\n            <input value={text} onChange={event => setText(event.target.value)} />\n            <p className=\"late\">{late}</p>\n        </main>\n    );\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Сразу после ввода ещё пусто",
+      "select": ".late:empty",
+      "count": 1,
+      "steps": [
+        "type input = М",
+        "type input = Ма"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Через паузу текст дошёл",
+      "select": ".late",
+      "text": "Маяк",
+      "steps": [
+        "type input = Ма",
+        "type input = Маяк",
+        "wait 250"
+      ]
+    }
+  ],
+  "hints": [
+    "Что сделать с прошлым таймером, если пришла новая буква?",
+    "Отменить его в очистке эффекта.",
+    "const timer = setTimeout(() => setLate(value), ms); return () => clearTimeout(timer);"
+  ],
+  "solution": "import {useEffect, useState} from 'react';\n\nfunction useDelayed(value: string, ms: number) {\n    const [late, setLate] = useState(value);\n    useEffect(() => {\n        const timer = setTimeout(() => setLate(value), ms);\n        return () => clearTimeout(timer);\n    }, [value, ms]);\n    return late;\n}\n\nexport default function App() {\n    const [text, setText] = useState('');\n    const late = useDelayed(text, 120);\n    return (\n        <main>\n            <input value={text} onChange={event => setText(event.target.value)} />\n            <p className=\"late\">{late}</p>\n        </main>\n    );\n}\n",
+  "explanation": "Приём зовут **debounce**. Очистка эффекта делает его почти бесплатным.",
+  "difficulty": "medium"
+}

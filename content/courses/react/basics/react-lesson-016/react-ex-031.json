@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "react-ex-031",
+  "locale": "ru",
+  "revision": 1,
+  "language": "react",
+  "kind": "WebPage",
+  "title": "Не молчи",
+  "purpose": "Человек ждёт спокойнее, когда видит, что его услышали.",
+  "statement": "Пока `forecast` равен `null`, покажи абзац `Узнаю погоду…`. Когда придёт, покажи сам прогноз.",
+  "starterCode": "import {useEffect, useState} from 'react';\n\nconst loadForecast = () => new Promise<string>(done => setTimeout(() => done('Ясно'), 150));\n\nexport default function App() {\n    const [forecast, setForecast] = useState<string | null>(null);\n    useEffect(() => {\n        loadForecast().then(setForecast);\n    }, []);\n    return <p>{forecast}</p>;\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Сначала видно ожидание",
+      "select": "p",
+      "text": "Узнаю погоду…"
+    },
+    {
+      "id": "goal-2",
+      "title": "Потом сам прогноз",
+      "select": "p",
+      "text": "Ясно",
+      "steps": [
+        "wait 250"
+      ]
+    }
+  ],
+  "hints": [
+    "Чем отличить «ещё не пришло» от «пришло»?",
+    "`forecast === null`.",
+    "<p>{forecast ?? 'Узнаю погоду…'}</p>"
+  ],
+  "solution": "import {useEffect, useState} from 'react';\n\nconst loadForecast = () => new Promise<string>(done => setTimeout(() => done('Ясно'), 150));\n\nexport default function App() {\n    const [forecast, setForecast] = useState<string | null>(null);\n    useEffect(() => {\n        loadForecast().then(setForecast);\n    }, []);\n    return <p>{forecast ?? 'Узнаю погоду…'}</p>;\n}\n",
+  "explanation": "Начальное значение `null` честно говорит: ответа ещё не было.",
+  "difficulty": "easy"
+}

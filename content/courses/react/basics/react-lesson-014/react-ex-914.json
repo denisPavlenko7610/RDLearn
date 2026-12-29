@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "react-ex-914",
+  "locale": "ru",
+  "revision": 1,
+  "language": "react",
+  "kind": "WebPage",
+  "title": "Объявление по станции",
+  "purpose": "Слышат все, а передаёт один.",
+  "request": {
+    "programId": "station-announce",
+    "speaker": "zoya",
+    "mood": "neutral",
+    "text": "Кричу «пирожки готовы», а слышит только первый стол. Хочу сказать один раз, чтобы дошло до кухни и до зала.",
+    "after": {
+      "mood": "happy",
+      "text": "Пришли все. Даже те, кто не хотел пирожков. Теперь хотят."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Объявила добавку. Очередь выстроилась раньше, чем я договорила."
+    }
+  },
+  "statement": "`Hall` и `Kitchen` показывают сообщение из `NewsContext`, а `Speaker` по кнопке меняет его на `Пирожки готовы`. Все трое внутри `App`, пропсы им не передавай.",
+  "starterCode": "import {createContext, useContext, useState} from 'react';\n\nconst NewsContext = createContext({message: 'Тишина', say: (text: string) => {}});\n\nconst Hall = () => <p className=\"hall\">{useContext(NewsContext).message}</p>;\nconst Kitchen = () => <p className=\"kitchen\">{useContext(NewsContext).message}</p>;\n\nfunction Speaker() {\n    return <button>Объявить</button>;\n}\n\nexport default function App() {\n    return (\n        <>\n            <Hall /><Kitchen /><Speaker />\n        </>\n    );\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Зал услышал",
+      "select": ".hall",
+      "text": "Пирожки готовы",
+      "steps": [
+        "click button"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Кухня услышала",
+      "select": ".kitchen",
+      "text": "Пирожки готовы",
+      "steps": [
+        "click button"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Сначала было тихо",
+      "select": ".hall",
+      "text": "Тишина"
+    }
+  ],
+  "hints": [
+    "Что нужно слушателям, а что говорящему?",
+    "Слушателям `message`, говорящему `say`. Положи в `value` объект с обоими.",
+    "<NewsContext value={{message, say: setMessage}}>"
+  ],
+  "solution": "import {createContext, useContext, useState} from 'react';\n\nconst NewsContext = createContext({message: 'Тишина', say: (text: string) => {}});\n\nconst Hall = () => <p className=\"hall\">{useContext(NewsContext).message}</p>;\nconst Kitchen = () => <p className=\"kitchen\">{useContext(NewsContext).message}</p>;\n\nfunction Speaker() {\n    const {say} = useContext(NewsContext);\n    return <button onClick={() => say('Пирожки готовы')}>Объявить</button>;\n}\n\nexport default function App() {\n    const [message, setMessage] = useState('Тишина');\n    return (\n        <NewsContext value={{message, say: setMessage}}>\n            <Hall /><Kitchen /><Speaker />\n        </NewsContext>\n    );\n}\n",
+  "explanation": "Говорящий и слушатели не знают друг о друге, их связывает только канал.",
+  "difficulty": "medium"
+}

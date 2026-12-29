@@ -1,4 +1,4 @@
-const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+const pause = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 /** Lets a framework draw the change; hidden frames get no animation frames. */
 const redrawMs = 15;
 

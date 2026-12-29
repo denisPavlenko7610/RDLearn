@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "id": "react-ex-046",
+  "locale": "ru",
+  "revision": 1,
+  "language": "react",
+  "kind": "WebPage",
+  "title": "Доска целиком",
+  "purpose": "Маленькое приложение проверяет, что все приёмы сложились.",
+  "statement": "Допиши редьюсер: `add` добавляет заказ с новым `id`, `toggle` меняет `done` у нужного, `remove` убирает его. Старый список не меняй.",
+  "starterCode": "import {useReducer, useState} from 'react';\n\ninterface Order { id: number; dish: string; done: boolean }\ntype Action = {type: 'add'; dish: string} | {type: 'toggle'; id: number} | {type: 'remove'; id: number};\n\nfunction change(list: Order[], action: Action): Order[] {\n    return list;\n}\n\nexport default function App() {\n    const [list, dispatch] = useReducer(change, [{id: 1, dish: 'Суп', done: false}]);\n    const [dish, setDish] = useState('');\n    return (\n        <main>\n            <input value={dish} onChange={event => setDish(event.target.value)} />\n            <button className=\"add\" onClick={() => dispatch({type: 'add', dish})}>Добавить</button>\n            <ul>\n                {list.map(order => (\n                    <li key={order.id} className={order.done ? 'done' : 'wait'}>\n                        {order.dish}\n                        <button className=\"toggle\" onClick={() => dispatch({type: 'toggle', id: order.id})}>✓</button>\n                        <button className=\"remove\" onClick={() => dispatch({type: 'remove', id: order.id})}>✕</button>\n                    </li>\n                ))}\n            </ul>\n        </main>\n    );\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Заказ добавился",
+      "select": "li",
+      "count": 2,
+      "steps": [
+        "type input = Чай",
+        "click .add"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Отметили первый",
+      "select": "li:nth-child(1)",
+      "attributes": {
+        "class": "done"
+      },
+      "steps": [
+        "click li:nth-child(1) .toggle"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Второй не тронут",
+      "select": "li:nth-child(2)",
+      "attributes": {
+        "class": "wait"
+      },
+      "steps": [
+        "type input = Чай",
+        "click .add",
+        "click li:nth-child(1) .toggle"
+      ]
+    },
+    {
+      "id": "goal-4",
+      "title": "Удалили первый, остался чай",
+      "select": "li",
+      "count": 1,
+      "steps": [
+        "type input = Чай",
+        "click .add",
+        "click li:nth-child(1) .remove"
+      ]
+    }
+  ],
+  "hints": [
+    "Какой приём у каждого из трёх действий?",
+    "`[...list, новый]`, `map` с копией, `filter`.",
+    "case 'toggle': return list.map(order => order.id === action.id ? {...order, done: !order.done} : order);"
+  ],
+  "solution": "import {useReducer, useState} from 'react';\n\ninterface Order { id: number; dish: string; done: boolean }\ntype Action = {type: 'add'; dish: string} | {type: 'toggle'; id: number} | {type: 'remove'; id: number};\n\nfunction change(list: Order[], action: Action): Order[] {\n    switch (action.type) {\n        case 'add':\n            return [...list, {id: Math.max(0, ...list.map(order => order.id)) + 1, dish: action.dish, done: false}];\n        case 'toggle':\n            return list.map(order => (order.id === action.id ? {...order, done: !order.done} : order));\n        case 'remove':\n            return list.filter(order => order.id !== action.id);\n    }\n}\n\nexport default function App() {\n    const [list, dispatch] = useReducer(change, [{id: 1, dish: 'Суп', done: false}]);\n    const [dish, setDish] = useState('');\n    return (\n        <main>\n            <input value={dish} onChange={event => setDish(event.target.value)} />\n            <button className=\"add\" onClick={() => dispatch({type: 'add', dish})}>Добавить</button>\n            <ul>\n                {list.map(order => (\n                    <li key={order.id} className={order.done ? 'done' : 'wait'}>\n                        {order.dish}\n                        <button className=\"toggle\" onClick={() => dispatch({type: 'toggle', id: order.id})}>✓</button>\n                        <button className=\"remove\" onClick={() => dispatch({type: 'remove', id: order.id})}>✕</button>\n                    </li>\n                ))}\n            </ul>\n        </main>\n    );\n}\n",
+  "explanation": "Экран не знает правил, а правила не знают об экране.",
+  "difficulty": "hard"
+}

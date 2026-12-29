@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "react-ex-020",
+  "locale": "ru",
+  "revision": 1,
+  "language": "react",
+  "kind": "WebPage",
+  "title": "Выключи за собой",
+  "purpose": "Забытый таймер продолжает работать, даже когда его никто не видит.",
+  "statement": "`Beacon` каждые 20 мс добавляет сигнал в журнал. После кнопки «Убрать» сигналы должны прекратиться. Добавь очистку.",
+  "starterCode": "import {useEffect, useState} from 'react';\n\nlet signals = 0;\n\nfunction Beacon() {\n    useEffect(() => {\n        setInterval(() => { signals += 1; }, 20);\n    }, []);\n    return <p className=\"beacon\">Маяк пищит</p>;\n}\n\nexport default function App() {\n    const [on, setOn] = useState(true);\n    const [before, setBefore] = useState(0);\n    const [result, setResult] = useState('');\n    return (\n        <main>\n            <button onClick={() => setOn(false)}>Убрать</button>\n            <button className=\"remember\" onClick={() => setBefore(signals)}>Запомнить счёт</button>\n            <button className=\"compare\" onClick={() => setResult(signals === before ? 'тихо' : 'всё ещё пищит')}>\n                Сравнить\n            </button>\n            {on && <Beacon />}\n            <p className=\"quiet\">{result}</p>\n        </main>\n    );\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Маяка нет",
+      "select": ".beacon",
+      "count": 0,
+      "steps": [
+        "click button"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Журнал замолчал",
+      "select": ".quiet",
+      "text": "тихо",
+      "steps": [
+        "wait 60",
+        "click button",
+        "click .remember",
+        "wait 90",
+        "click .compare"
+      ]
+    }
+  ],
+  "hints": [
+    "Что должен вернуть эффект?",
+    "Функцию, которая остановит таймер.",
+    "return () => clearInterval(timer);"
+  ],
+  "solution": "import {useEffect, useState} from 'react';\n\nlet signals = 0;\n\nfunction Beacon() {\n    useEffect(() => {\n        const timer = setInterval(() => { signals += 1; }, 20);\n        return () => clearInterval(timer);\n    }, []);\n    return <p className=\"beacon\">Маяк пищит</p>;\n}\n\nexport default function App() {\n    const [on, setOn] = useState(true);\n    const [before, setBefore] = useState(0);\n    const [result, setResult] = useState('');\n    return (\n        <main>\n            <button onClick={() => setOn(false)}>Убрать</button>\n            <button className=\"remember\" onClick={() => setBefore(signals)}>Запомнить счёт</button>\n            <button className=\"compare\" onClick={() => setResult(signals === before ? 'тихо' : 'всё ещё пищит')}>\n                Сравнить\n            </button>\n            {on && <Beacon />}\n            <p className=\"quiet\">{result}</p>\n        </main>\n    );\n}\n",
+  "explanation": "Включение и выключение стоят рядом, забыть одно без другого труднее.",
+  "difficulty": "medium"
+}

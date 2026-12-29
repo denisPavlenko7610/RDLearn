@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "react-ex-041",
+  "locale": "ru",
+  "revision": 1,
+  "language": "react",
+  "kind": "WebPage",
+  "title": "Опусти состояние",
+  "purpose": "Перестановка убирает лишнюю работу без единого нового хука.",
+  "statement": "Поле ввода заставляет рисоваться `Heavy`. Вынеси поле вместе с состоянием в компонент `Search`. Число рендеров `Heavy` должно остаться 1.",
+  "starterCode": "import {useEffect, useRef, useState} from 'react';\n\nfunction Heavy() {\n    const box = useRef<HTMLElement>(null);\n    const renders = useRef(0);\n    useEffect(() => {\n        renders.current += 1;\n        box.current!.dataset.renders = String(renders.current);\n    });\n    return <b ref={box}>Пять тысяч строк</b>;\n}\n\nexport default function App() {\n    const [text, setText] = useState('');\n    return (\n        <main>\n            <input value={text} onChange={event => setText(event.target.value)} />\n            <Heavy />\n        </main>\n    );\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Тяжёлый список нарисован один раз",
+      "select": "b[data-renders]",
+      "attributes": {
+        "data-renders": "1"
+      },
+      "steps": [
+        "type input = Маяк"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Поле работает",
+      "select": "input",
+      "attributes": {
+        "value": "Маяк"
+      },
+      "steps": [
+        "type input = Маяк"
+      ]
+    }
+  ],
+  "hints": [
+    "Кому нужен `text`?",
+    "Только полю. Значит, и жить он должен рядом с полем.",
+    "function Search() { const [text, setText] = useState(''); return <input ... />; }"
+  ],
+  "solution": "import {useEffect, useRef, useState} from 'react';\n\nfunction Heavy() {\n    const box = useRef<HTMLElement>(null);\n    const renders = useRef(0);\n    useEffect(() => {\n        renders.current += 1;\n        box.current!.dataset.renders = String(renders.current);\n    });\n    return <b ref={box}>Пять тысяч строк</b>;\n}\n\nfunction Search() {\n    const [text, setText] = useState('');\n    return <input value={text} onChange={event => setText(event.target.value)} />;\n}\n\nexport default function App() {\n    return (\n        <main>\n            <Search />\n            <Heavy />\n        </main>\n    );\n}\n",
+  "explanation": "`App` теперь не меняется, поэтому и `Heavy` незачем рисовать.",
+  "difficulty": "medium"
+}

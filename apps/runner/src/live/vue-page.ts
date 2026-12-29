@@ -1,7 +1,6 @@
 import * as Vue from 'vue';
 import {compileScript, compileStyle, compileTemplate, parse} from 'vue/compiler-sfc';
 import {addBaseStyle} from './base-style.ts';
-import {onClean} from './cleanup.ts';
 import {splitFiles, type SourceFile} from './files.ts';
 import {runFiles, toScript} from './modules.ts';
 import {SourceError} from './source-error.ts';
@@ -21,7 +20,7 @@ function compileComponent(file: SourceFile): string {
     const {descriptor, errors} = parse(file.source, {filename, sourceMap: false});
     if (errors.length) fail(errors[0], file);
     const id = `data-v-${filename.replace(/\W/g, '')}`;
-    const scoped = descriptor.styles.some((style) => style.scoped);
+    const scoped = descriptor.styles.some(style => style.scoped);
     for (const style of descriptor.styles) {
         const element = document.createElement('style');
         element.textContent = compileStyle({source: style.content, filename, id, scoped: style.scoped}).code;
@@ -45,7 +44,11 @@ function compileComponent(file: SourceFile): string {
         code += `\n${template.code}`;
     }
     const finish = `\nif (exports.render) exports.default.render = exports.render;\nexports.default.__name ??= ${JSON.stringify(filename.replace('.vue', ''))};`;
-    return toScript({...file, source: code}) + finish + (scoped ? `\nexports.default.__scopeId = ${JSON.stringify(id)};` : '');
+    return (
+        toScript({...file, source: code}) +
+        finish +
+        (scoped ? `\nexports.default.__scopeId = ${JSON.stringify(id)};` : '')
+    );
 }
 
 /** Mounts the first file as the root component. */
@@ -57,6 +60,5 @@ export function showVue(source: string, onError: (error: unknown) => void) {
     document.body.append(host);
     const app = Vue.createApp(App as Vue.Component);
     app.config.errorHandler = onError;
-    onClean(() => app.unmount());
     app.mount(host);
 }

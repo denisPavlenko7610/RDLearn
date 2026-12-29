@@ -14,7 +14,12 @@ const maxConsoleLines = 100;
  * Runs a page with scripts or a component. The code changes only when the learner asks for it: a half-typed loop must
  * not run, and an endless one must not come back after a reload.
  */
-export function LivePage({source, kind, title}: {source: string; kind: LivePageKind; title: string}) {
+export function LivePage(props: {source: string; kind: LivePageKind; title: string}) {
+    // A new page for every run: nothing is left from the previous code.
+    return <LivePageRun key={props.source} {...props} />;
+}
+
+function LivePageRun({source, kind, title}: {source: string; kind: LivePageKind; title: string}) {
     const text = messages.practice.livePage;
     const frame = useRef<HTMLIFrameElement>(null);
     const [ready, setReady] = useState(false);
@@ -30,7 +35,7 @@ export function LivePage({source, kind, title}: {source: string; kind: LivePageK
             if (reply.type === 'ready') setReady(true);
             else if (reply.type === 'height') setHeight(Math.min(Math.max(reply.height, minHeight), maxHeight));
             else if (reply.id !== requestId.current) return;
-            else if (reply.type === 'console') setLines((old) => [...old, reply.text].slice(-maxConsoleLines));
+            else if (reply.type === 'console') setLines(old => [...old, reply.text].slice(-maxConsoleLines));
             else if (reply.type === 'error') setError({message: reply.message, line: reply.line});
         };
         window.addEventListener('message', listen);

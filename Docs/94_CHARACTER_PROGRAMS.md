@@ -643,6 +643,12 @@
 | Кай | panel-lock | js-ex-929 |
 | Дельта | double-battery | js-ex-930 |
 | Сэм | order-bell | js-ex-931 |
+| Зоя | radio-rotation | js-ex-932 |
+| Сэм | kitchen-timer | js-ex-933 |
+| Кай | bridge-signal | js-ex-934 |
+| Лада | call-again | js-ex-935 |
+| Тимур | carry-in-pairs | js-ex-936 |
+| Даша | board-states | js-ex-937 |
 
 ### HTML и CSS
 
@@ -669,3 +675,31 @@
 | Зоя | beacon-light | html-ex-919 |
 | Вера | night-theme | html-ex-920 |
 | Мира | opening-poster | html-ex-921 |
+
+### React
+
+| Герой | Идентификатор программы | Задание |
+|---|---|---|
+| Даша | door-plates | react-ex-901 |
+| Арсен | parcel-form | react-ex-902 |
+| Лада | cat-card | react-ex-903 |
+| Вера | shelf-free | react-ex-904 |
+| Тимур | night-board | react-ex-905 |
+| Иона | reading-lamp | react-ex-906 |
+| Зоя | feedback-book | react-ex-907 |
+| Рен | repair-queue | react-ex-908 |
+| Аравинд | shared-tank | react-ex-909 |
+| Сэм | kettle-timer | react-ex-910 |
+| Арсен | heaviest-parcel | react-ex-911 |
+| Лада | queue-focus | react-ex-912 |
+| Тимур | patrol-steps | react-ex-913 |
+| Зоя | station-announce | react-ex-914 |
+| Вера | loan-rules | react-ex-915 |
+| Кай | beacon-link | react-ex-916 |
+| Зоя | tomorrow-menu | react-ex-917 |
+| Иона | library-card | react-ex-918 |
+| Аравинд | sprout-label | react-ex-919 |
+| Даша | fuse-screens | react-ex-920 |
+| Лада | slow-portrait | react-ex-921 |
+| Вера | door-check | react-ex-922 |
+| Сэм | free-cocoa | react-ex-923 |

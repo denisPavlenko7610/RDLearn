@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "react-ex-033",
+  "locale": "ru",
+  "revision": 1,
+  "language": "react",
+  "kind": "WebPage",
+  "title": "Заставка для карты",
+  "purpose": "Компонент с данными не должен знать про ожидание.",
+  "statement": "Оберни `Map` в `Suspense` с заставкой `<p>Рисую карту…</p>`.",
+  "starterCode": "import {Suspense, use} from 'react';\n\nconst request = new Promise<string>(done => setTimeout(() => done('Три этажа'), 150));\n\nfunction Map({promise}: {promise: Promise<string>}) {\n    return <h2>{use(promise)}</h2>;\n}\n\nexport default function App() {\n    return <main><Map promise={request} /></main>;\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Видна заставка",
+      "select": "p",
+      "text": "Рисую карту…"
+    },
+    {
+      "id": "goal-2",
+      "title": "Потом карта",
+      "select": "h2",
+      "text": "Три этажа",
+      "steps": [
+        "wait 700"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Заставка ушла",
+      "select": "p",
+      "count": 0,
+      "steps": [
+        "wait 700"
+      ]
+    }
+  ],
+  "hints": [
+    "Какой проп принимает заставку?",
+    "`fallback`.",
+    "<Suspense fallback={<p>Рисую карту…</p>}><Map promise={request} /></Suspense>"
+  ],
+  "solution": "import {Suspense, use} from 'react';\n\nconst request = new Promise<string>(done => setTimeout(() => done('Три этажа'), 150));\n\nfunction Map({promise}: {promise: Promise<string>}) {\n    return <h2>{use(promise)}</h2>;\n}\n\nexport default function App() {\n    return (\n        <main>\n            <Suspense fallback={<p>Рисую карту…</p>}>\n                <Map promise={request} />\n            </Suspense>\n        </main>\n    );\n}\n",
+  "explanation": "`Map` остался прежним, об ожидании позаботился родитель.",
+  "difficulty": "easy"
+}

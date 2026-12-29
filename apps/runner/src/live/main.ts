@@ -2,10 +2,11 @@ import {findPageProblem, type PageGoal, type PageProblem} from '../../../../pack
 import {type LivePageKind} from '../../../../packages/live-page/kinds.ts';
 import {isLivePageRequest, livePageChannel, type LivePageReply} from '../../../../packages/live-page/protocol.ts';
 import {isSourceWithinLimit} from '../frame/source-limit';
-import {cleanPage, replaceStorage, trackLeftovers} from './cleanup.ts';
+import {markFocus} from './focus-mark.ts';
 import {showHtml} from './html-page.ts';
 import {SourceError} from './source-error.ts';
 import {doStep, settle} from './steps.ts';
+import {replaceStorage} from './storage.ts';
 
 const appOrigin = import.meta.env.VITE_APP_ORIGIN || (import.meta.env.DEV ? 'http://127.0.0.1:5173' : '');
 type Unsent<T> = T extends unknown ? Omit<T, 'channel'> : never;
@@ -15,7 +16,7 @@ function report(reply: Unsent<LivePageReply>) {
     site.postMessage({...reply, channel: livePageChannel}, appOrigin);
 }
 
-/** The request whose code is on the page now. */
+/** The request that this page serves. */
 let current = '';
 /** The first error of this run; later ones usually follow from it. */
 let failure: string | undefined;
@@ -32,8 +33,6 @@ function fail(error: unknown) {
 }
 
 async function show(kind: LivePageKind, source: string) {
-    cleanPage();
-    failure = undefined;
     try {
         // Only the framework of the lesson is downloaded.
         if (kind === 'react') (await import('./react-page.ts')).showReact(source, fail);
@@ -74,11 +73,11 @@ for (const name of ['log', 'info', 'warn', 'error'] as const) {
     };
 }
 
-window.addEventListener('error', (event) => fail(event.error ?? event.message));
-window.addEventListener('unhandledrejection', (event) => fail(event.reason));
+window.addEventListener('error', event => fail(event.error ?? event.message));
+window.addEventListener('unhandledrejection', event => fail(event.reason));
 // A link or a form would replace the lesson's page with an error of the browser.
-window.addEventListener('submit', (event) => event.preventDefault());
-window.addEventListener('click', (event) => {
+window.addEventListener('submit', event => event.preventDefault());
+window.addEventListener('click', event => {
     const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
     if (link && !link.getAttribute('href')!.startsWith('#')) event.preventDefault();
 });
@@ -86,21 +85,20 @@ new ResizeObserver(() => {
     report({type: 'height', height: Math.ceil(document.documentElement.getBoundingClientRect().height)});
 }).observe(document.documentElement);
 
-let queue = Promise.resolve();
 window.addEventListener('message', (event: MessageEvent<unknown>) => {
-    if (event.source !== site || event.origin !== appOrigin || !isLivePageRequest(event.data)) return;
+    if (current || event.source !== site || event.origin !== appOrigin || !isLivePageRequest(event.data)) return;
     const request = event.data;
     if (!isSourceWithinLimit(request.source)) return;
-    // Runs share one document, so they go one after another.
-    queue = queue.then(async () => {
-        current = request.id;
-        if (request.type === 'show') return show(request.kind, request.source);
-        const problems: (PageProblem | null)[] = [];
-        for (const goal of request.goals) problems.push(await checkGoal(goal, request.kind, request.source));
-        report({type: 'checked', id: request.id, problems});
-    });
+    current = request.id;
+    if (request.type === 'show') {
+        void show(request.kind, request.source);
+        return;
+    }
+    void checkGoal(request.goal, request.kind, request.source).then(problem =>
+        report({type: 'checked', id: request.id, problem}),
+    );
 });
 
 replaceStorage();
-trackLeftovers();
+markFocus();
 report({type: 'ready'});

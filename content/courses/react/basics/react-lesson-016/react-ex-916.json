@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "react-ex-916",
+  "locale": "ru",
+  "revision": 1,
+  "language": "react",
+  "kind": "WebPage",
+  "title": "Связь с маяком",
+  "purpose": "Ошибку показывают словами, а не пустым местом.",
+  "request": {
+    "programId": "beacon-link",
+    "speaker": "kai",
+    "mood": "neutral",
+    "text": "Маяк то отвечает, то нет. А на экране всегда одно: ничего. Хочу знать, это маяк молчит или я жду.",
+    "after": {
+      "mood": "happy",
+      "text": "Экран сказал «Связи нет». Я аж обрадовался. Хоть кто-то ответил."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Опять нет связи. Зато какая честная надпись."
+    }
+  },
+  "statement": "`call()` завершается ошибкой. Покажи `Вызываю маяк…`, пока ждём, и `Связи нет`, когда промис отклонён.",
+  "starterCode": "import {useEffect, useState} from 'react';\n\nconst call = () => new Promise<void>((_, fail) => setTimeout(() => fail(new Error('тишина')), 120));\n\nexport default function App() {\n    const [status, setStatus] = useState('');\n    useEffect(() => {\n        call().then(() => setStatus('Маяк ответил'), () => {});\n    }, []);\n    return <p>{status}</p>;\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Сначала вызов",
+      "select": "p",
+      "text": "Вызываю маяк…"
+    },
+    {
+      "id": "goal-2",
+      "title": "Потом честный ответ",
+      "select": "p",
+      "text": "Связи нет",
+      "steps": [
+        "wait 250"
+      ]
+    }
+  ],
+  "hints": [
+    "Чем поймать отказ промиса?",
+    "Вторым аргументом `then` или методом `catch`.",
+    "call().then(() => setStatus('Маяк ответил'), () => setStatus('Связи нет'));"
+  ],
+  "solution": "import {useEffect, useState} from 'react';\n\nconst call = () => new Promise<void>((_, fail) => setTimeout(() => fail(new Error('тишина')), 120));\n\nexport default function App() {\n    const [status, setStatus] = useState('Вызываю маяк…');\n    useEffect(() => {\n        call().then(() => setStatus('Маяк ответил'), () => setStatus('Связи нет'));\n    }, []);\n    return <p>{status}</p>;\n}\n",
+  "explanation": "Без обработчика отказа экран ждал бы вечно.",
+  "difficulty": "medium"
+}
