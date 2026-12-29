@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "alg-ex-006",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "n против log n",
+  "statement": "Выведи рядом n и число его делений пополам для 16, затем для заданного n.",
+  "starterCode": "int big = 1024;\nforeach (var n in new[] { 16, big })\n{\n    Console.WriteLine($\"{n} {n / 2}\");\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "16 4\n1024 10\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int big = 1024;",
+          "to": "int big = 4096;"
+        }
+      ],
+      "expectedStdout": "16 4\n4096 12\n"
+    }
+  ],
+  "hints": [
+    "Что вывести для каждого?",
+    "Само n и число делений.",
+    "Внутри цикла по массиву посчитай log."
+  ],
+  "solution": "int big = 1024;\nforeach (var n in new[] { 16, big })\n{\n    int log = 0;\n    for (int s = n; s > 1; s /= 2)\n        log++;\n    Console.WriteLine($\"{n} {log}\");\n}\n",
+  "explanation": "n растёт в разы, log n — на единицы.",
+  "difficulty": "medium",
+  "purpose": "Посчитать число делений пополам."
+}

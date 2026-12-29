@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "alg-ex-007",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Размер вспомогательного массива",
+  "statement": "Создай массив префиксов длиной на единицу больше входа и выведи его длину и сумму.",
+  "starterCode": "int[] values = { 2, 4, 6 };\nint[] prefix = new int[values.Length];\nConsole.WriteLine($\"{prefix.Length} {prefix[^1]}\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "4 12\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int[] values = { 2, 4, 6 };",
+          "to": "int[] values = { 1, 1, 1, 1, 1 };"
+        }
+      ],
+      "expectedStdout": "6 5\n"
+    }
+  ],
+  "hints": [
+    "Зачем лишняя ячейка?",
+    "Сумма пустого префикса равна нулю.",
+    "prefix[i + 1] = prefix[i] + values[i];"
+  ],
+  "solution": "int[] values = { 2, 4, 6 };\nint[] prefix = new int[values.Length + 1];\nfor (int i = 0; i < values.Length; i++)\n    prefix[i + 1] = prefix[i] + values[i];\nConsole.WriteLine($\"{prefix.Length} {prefix[^1]}\");\n",
+  "explanation": "Дополнительная память растёт вместе со входом.",
+  "difficulty": "medium",
+  "purpose": "Переписать копирование на обработку на месте."
+}

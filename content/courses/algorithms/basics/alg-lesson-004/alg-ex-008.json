@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "alg-ex-008",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Разворот на месте",
+  "statement": "Разверни массив без второго массива.",
+  "starterCode": "int[] data = { 1, 2, 3, 4, 5 };\nfor (int left = 0, right = data.Length - 1; left < data.Length; left++, right--)\n    (data[left], data[right]) = (data[right], data[left]);\nConsole.WriteLine(string.Join(\",\", data));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "5,4,3,2,1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int[] data = { 1, 2, 3, 4, 5 };",
+          "to": "int[] data = { 7, 8, 9, 10 };"
+        }
+      ],
+      "expectedStdout": "10,9,8,7\n"
+    }
+  ],
+  "hints": [
+    "Какие элементы менять?",
+    "Первый с последним, затем ближе к центру.",
+    "Два индекса навстречу друг другу."
+  ],
+  "solution": "int[] data = { 1, 2, 3, 4, 5 };\nfor (int left = 0, right = data.Length - 1; left < right; left++, right--)\n    (data[left], data[right]) = (data[right], data[left]);\nConsole.WriteLine(string.Join(\",\", data));\n",
+  "explanation": "Дополнительная память постоянна.",
+  "difficulty": "medium",
+  "purpose": "Переписать копирование на обработку на месте."
+}
