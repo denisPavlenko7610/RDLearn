@@ -1,43 +1,54 @@
 # CF-202 — .NET эталонные решения
 
-Проверено: 2026-12-29T15:29:37.485Z. Цель: .NET 10, отдельная консольная программа и процесс для каждого упражнения. Сравнение stdout точное, с нормализацией только CRLF/LF.
+Проверено: 2026-12-29T15:34:59.203Z. Цель: .NET 10, отдельная консольная программа и процесс для каждого упражнения. Сравнение stdout точное, с нормализацией только CRLF/LF.
 
 | ID | Результат | Ожидаемый stdout |
 |---|---|---|
 | adv-ex-001 | PASS | `2\n` |
 | adv-ex-001/other-data | PASS | `1\n` |
+| adv-ex-001/other-data-2 | PASS | `3\n` |
 | adv-ex-002 | PASS | `2\n` |
 | adv-ex-002/other-data | PASS | `3\n` |
 | adv-ex-003 | PASS | `фильтр,насос\n` |
 | adv-ex-003/other-data | PASS | `кабель\n` |
+| adv-ex-003/other-data-2 | PASS | `\n` |
 | adv-ex-004 | PASS | `1 2 фильтр,насос\n` |
 | adv-ex-004/other-data | PASS | `1 2 фильтр,клапан\n` |
 | adv-ex-005 | PASS | `2,3 -> 3,3\n` |
 | adv-ex-005/other-data | PASS | `-1,0 -> 0,0\n` |
 | adv-ex-006 | PASS | `3 4\n` |
 | adv-ex-006/other-data | PASS | `5 6\n` |
+| adv-ex-006/other-data-2 | PASS | `0 1\n` |
 | adv-ex-007 | PASS | `12\n` |
 | adv-ex-007/other-data | PASS | `8\n` |
+| adv-ex-007/other-data-2 | PASS | `0\n` |
 | adv-ex-008 | PASS | `40,15,70\n` |
 | adv-ex-008/other-data | PASS | `11,9\n` |
+| adv-ex-008/other-data-2 | PASS | `15,9,5\n` |
 | adv-ex-009 | PASS | `True\n` |
 | adv-ex-009/other-data | PASS | `False\n` |
+| adv-ex-009/other-data-2 | PASS | `True\n` |
 | adv-ex-010 | PASS | `ошибка: min\n` |
 | adv-ex-010/other-data | PASS | `1..5\n` |
+| adv-ex-010/other-data-2 | PASS | `3..3\n` |
 | adv-ex-011 | PASS | `4\n` |
 | adv-ex-011/other-data | PASS | `7\n` |
+| adv-ex-011/other-data-2 | PASS | `нет смены\n` |
 | adv-ex-012 | PASS | `не найден\n` |
 | adv-ex-012/other-data | PASS | `уровень 4\n` |
 | adv-ex-013 | PASS | `3 4\n` |
 | adv-ex-013/other-data | PASS | `8 9\n` |
 | adv-ex-014 | PASS | `0 1 2 ` |
 | adv-ex-014/other-data | PASS | `0 1 2 3 ` |
+| adv-ex-014/other-data-2 | PASS | `0 ` |
 | adv-ex-015 | PASS | `0;1;2;\n` |
 | adv-ex-015/other-data | PASS | `0;1;2;3;4;\n` |
+| adv-ex-015/other-data-2 | PASS | `\n` |
 | adv-ex-016 | PASS | `3 5 6 ` |
 | adv-ex-016/other-data | PASS | `18 1 ` |
 | adv-ex-017 | PASS | `9\n` |
 | adv-ex-017/other-data | PASS | `30\n` |
+| adv-ex-017/other-data-2 | PASS | `0\n` |
 | adv-ex-018 | PASS | `4 14\n` |
 | adv-ex-018/other-data | PASS | `7 17\n` |
 | adv-ex-019 | PASS | `99,0,12,42\n` |
@@ -47,58 +58,75 @@
 | adv-ex-020/one-reading | PASS | `99\n` |
 | adv-ex-021 | PASS | `1,4,6,4\n` |
 | adv-ex-021/other-data | PASS | `2,4,6,4\n` |
+| adv-ex-021/other-data-2 | PASS | `1,2,3,4\n` |
 | adv-ex-022 | PASS | `1,2 9\n` |
 | adv-ex-022/other-data | PASS | `1,2 0\n` |
 | adv-ex-023 | PASS | `3\n` |
 | adv-ex-023/other-data | PASS | `6\n` |
+| adv-ex-023/other-data-2 | PASS | `1\n` |
 | adv-ex-024 | PASS | `сбой\n0\n` |
 | adv-ex-024/other-data | PASS | `готово\n0\n` |
 | adv-ex-025 | PASS | `есть\nнет\n` |
 | adv-ex-025/other-data | PASS | `есть\nесть\nнет\n` |
+| adv-ex-025/other-data-2 | PASS | `есть\nесть\n` |
 | adv-ex-026 | PASS | `False 4\n` |
 | adv-ex-026/other-data | PASS | `True 2\n` |
+| adv-ex-026/other-data-2 | PASS | `False 0\n` |
 | adv-ex-027 | PASS | `тревога\nпроверка\nотчёт\n` |
 | adv-ex-027/other-data | PASS | `проверка\nотчёт\nтревога\n` |
+| adv-ex-027/other-data-2 | PASS | `проверка\nтревога\nотчёт\n` |
 | adv-ex-028 | PASS | `насос\nклапан\nдатчик\n` |
 | adv-ex-028/other-data | PASS | `B\nA\nC\n` |
 | adv-ex-029 | PASS | `1 4\n` |
 | adv-ex-029/other-data | PASS | `1 6\n` |
 | adv-ex-030 | PASS | `1,4,9\n` |
 | adv-ex-030/other-data | PASS | `1,4,9,16\n` |
+| adv-ex-030/other-data-2 | PASS | `\n` |
 | adv-ex-031 | PASS | `10 99\n` |
 | adv-ex-031/other-data | PASS | `10 50\n` |
 | adv-ex-032 | PASS | `7\n` |
 | adv-ex-032/other-data | PASS | `-1\n` |
+| adv-ex-032/other-data-2 | PASS | `-1\n` |
 | adv-ex-033 | PASS | `1,4,9\n` |
 | adv-ex-033/other-data | PASS | `1,4,9,16,25\n` |
+| adv-ex-033/other-data-2 | PASS | `\n` |
 | adv-ex-034 | PASS | `6 3\n` |
 | adv-ex-034/other-data | PASS | `10 5\n` |
+| adv-ex-034/other-data-2 | PASS | `2 1\n` |
 | adv-ex-035 | PASS | `Мира Кай Рен ` |
 | adv-ex-035/other-data | PASS | `Рен Мира Кай ` |
 | adv-ex-036 | PASS | `-1,0,2147483647\n` |
 | adv-ex-036/other-data | PASS | `-1,0,100\n` |
+| adv-ex-036/other-data-2 | PASS | `-2147483648,-1,0\n` |
 | adv-ex-037 | PASS | `4 10 4\n` |
 | adv-ex-037/other-data | PASS | `6 21 6\n` |
+| adv-ex-037/other-data-2 | PASS | `0 0 0\n` |
 | adv-ex-038 | PASS | `5,7\n` |
 | adv-ex-038/other-data | PASS | `3,8\n` |
 | adv-ex-039 | PASS | `A 5\nB 1\n` |
 | adv-ex-039/other-data | PASS | `A 1\nC 5\n` |
+| adv-ex-039/other-data-2 | PASS | `B -4\n` |
 | adv-ex-040 | PASS | `2,5,5,9\n` |
 | adv-ex-040/other-data | PASS | `7,7,8\n` |
+| adv-ex-040/other-data-2 | PASS | `-5,-5,-1\n` |
 | adv-ex-041 | PASS | `температура\nнеизвестный\nдавление\n` |
 | adv-ex-041/other-data | PASS | `неизвестный\nдавление\n` |
 | adv-ex-042 | PASS | `1 12\n2 0\n` |
 | adv-ex-042/other-data | PASS | `1 0\n2 3\n` |
+| adv-ex-042/other-data-2 | PASS | `1 0\n2 -1\n` |
 | adv-ex-043 | PASS | `Кай:фильтр,Рен:насос,Рен:кабель\n` |
 | adv-ex-043/other-data | PASS | `Кай:фильтр,Рен:клапан,Рен:кабель\n` |
 | adv-ex-044 | PASS | `1,2,3\n` |
 | adv-ex-044/other-data | PASS | `7,8,9\n` |
+| adv-ex-044/other-data-2 | PASS | `0\n` |
 | adv-ex-045 | PASS | `0\n` |
 | adv-ex-045/other-data | PASS | `9\n` |
 | adv-ex-046 | PASS | `3 18\n` |
 | adv-ex-046/other-data | PASS | `2 2\n` |
+| adv-ex-046/other-data-2 | PASS | `0 0\n` |
 | adv-ex-047 | PASS | `4,6,8\n` |
 | adv-ex-047/other-data | PASS | `6,8\n` |
+| adv-ex-047/other-data-2 | PASS | `\n` |
 | adv-ex-048 | PASS | `4,6,8\n` |
 | adv-ex-048/other-data | PASS | `3,4,5,6,7,8\n` |
 | adv-ex-049 | PASS | `сбой насоса\n` |
@@ -107,20 +135,24 @@
 | adv-ex-050/other-data | PASS | `насос\nдатчик\n` |
 | adv-ex-051 | PASS | `3\n` |
 | adv-ex-051/other-data | PASS | `5\n` |
+| adv-ex-051/other-data-2 | PASS | `10\n` |
 | adv-ex-052 | PASS | `отмена\n` |
 | adv-ex-052/other-data | PASS | `работаю\n` |
 | adv-ex-053 | PASS | `1,2\n` |
 | adv-ex-053/other-data | PASS | `5,9\n` |
 | adv-ex-054 | PASS | `40\n` |
 | adv-ex-054/other-data | PASS | `15\n` |
+| adv-ex-054/other-data-2 | PASS | `0\n` |
 | adv-ex-055 | PASS | `дальний\n` |
 | adv-ex-055/other-data | PASS | `ближний\n` |
 | adv-ex-056 | PASS | `резерв\n` |
 | adv-ex-056/other-data | PASS | `нет ответа\n` |
 | adv-ex-057 | PASS | `6\n` |
 | adv-ex-057/other-data | PASS | `21\n` |
+| adv-ex-057/other-data-2 | PASS | `0\n` |
 | adv-ex-058 | PASS | `3\n` |
 | adv-ex-058/other-data | PASS | `5\n` |
+| adv-ex-058/other-data-2 | PASS | `1\n` |
 | adv-ex-059 | PASS | `таймаут\n` |
 | adv-ex-059/other-data | PASS | `ответ\n` |
 | adv-ex-060 | PASS | `таймаут\n` |
@@ -129,24 +161,30 @@
 | adv-ex-061/other-data | PASS | `12\n` |
 | adv-ex-062 | PASS | `8\n` |
 | adv-ex-062/other-data | PASS | `14\n` |
+| adv-ex-062/other-data-2 | PASS | `0\n` |
 | adv-ex-063 | PASS | `6 4 10\n` |
 | adv-ex-063/other-data | PASS | `1 9 10\n` |
 | adv-ex-064 | PASS | `не хватает\n10\n` |
 | adv-ex-064/other-data | PASS | `выдано\n4\n` |
+| adv-ex-064/other-data-2 | PASS | `выдано\n0\n` |
 | adv-ex-065 | PASS | `5\n` |
 | adv-ex-065/other-data | PASS | `12\n` |
 | adv-ex-066 | PASS | `9\n` |
 | adv-ex-066/other-data | PASS | `12\n` |
+| adv-ex-066/other-data-2 | PASS | `0\n` |
 | adv-ex-067 | PASS | `2\n` |
 | adv-ex-067/other-data | PASS | `4\n` |
+| adv-ex-067/other-data-2 | PASS | `5\n` |
 | adv-ex-068 | PASS | `сбой\n1\n` |
 | adv-ex-068/other-data | PASS | `готово\n1\n` |
 | adv-ex-069 | PASS | `2\n` |
 | adv-ex-069/other-data | PASS | `1\n` |
+| adv-ex-069/other-data-2 | PASS | `0\n` |
 | adv-ex-070 | PASS | `70 70 1\n` |
 | adv-ex-070/other-data | PASS | `20 20 1\n` |
 | adv-ex-071 | PASS | `6\n` |
 | adv-ex-071/other-data | PASS | `15\n` |
+| adv-ex-071/other-data-2 | PASS | `0\n` |
 | adv-ex-072 | PASS | `2\n` |
 | adv-ex-072/other-data | PASS | `1\n` |
 | adv-ex-073 | PASS | `1 2\n` |
@@ -159,26 +197,33 @@
 | adv-ex-076/other-data | PASS | `буфер\nфайл\n` |
 | adv-ex-077 | PASS | `3\n` |
 | adv-ex-077/other-data | PASS | `4\n` |
+| adv-ex-077/other-data-2 | PASS | `0\n` |
 | adv-ex-078 | PASS | `5 3\n` |
 | adv-ex-078/other-data | PASS | `0 0\n` |
+| adv-ex-078/other-data-2 | PASS | `2 1\n` |
 | adv-ex-079 | PASS | `{"Level":3,"Name":"base"}\nTrue\n` |
 | adv-ex-079/other-data | PASS | `{"Level":0,"Name":"base"}\nTrue\n` |
 | adv-ex-080 | PASS | `"3;4" Point { X = 3, Y = 4 }\n` |
 | adv-ex-080/other-data | PASS | `"-1;7" Point { X = -1, Y = 7 }\n` |
+| adv-ex-080/other-data-2 | PASS | `"0;0" Point { X = 0, Y = 0 }\n` |
 | adv-ex-081 | PASS | `2 21 C\n` |
 | adv-ex-081/other-data | PASS | `2 -5 C\n` |
 | adv-ex-082 | PASS | `версия 7\n` |
 | adv-ex-082/other-data | PASS | `прочитано\n` |
+| adv-ex-082/other-data-2 | PASS | `версия 0\n` |
 | adv-ex-083 | PASS | `отклонено\n` |
 | adv-ex-083/other-data | PASS | `уровень 3\n` |
+| adv-ex-083/other-data-2 | PASS | `уровень 1\n` |
 | adv-ex-084 | PASS | `повреждено\n` |
 | adv-ex-084/other-data | PASS | `2\n` |
 | adv-ex-085 | PASS | `0\n` |
 | adv-ex-085/other-data | PASS | `1\n` |
+| adv-ex-085/other-data-2 | PASS | `1\n` |
 | adv-ex-086 | PASS | `42 True\n` |
 | adv-ex-086/other-data | PASS | `7 True\n` |
 | adv-ex-087 | PASS | `в срок\n` |
 | adv-ex-087/other-data | PASS | `просрочено\n` |
+| adv-ex-087/other-data-2 | PASS | `в срок\n` |
 | adv-ex-088 | PASS | `1\n` |
 | adv-ex-088/other-data | PASS | `0\n` |
 | adv-ex-089 | PASS | `3 0\n` |
@@ -187,6 +232,7 @@
 | adv-ex-090/other-data | PASS | `1\n` |
 | adv-ex-091 | PASS | `True\n` |
 | adv-ex-091/other-data | PASS | `False\n` |
+| adv-ex-091/other-data-2 | PASS | `True\n` |
 | adv-ex-092 | PASS | `False\n` |
 | adv-ex-092/other-data | PASS | `True\n` |
 | adv-ex-093 | PASS | `event=login user=mira\n` |
@@ -195,8 +241,10 @@
 | adv-ex-094/other-data | PASS | `user=mira\ntoken=***\nsize=3\n` |
 | adv-ex-095 | PASS | `True 5050\n` |
 | adv-ex-095/other-data | PASS | `True 500500\n` |
+| adv-ex-095/other-data-2 | PASS | `True 0\n` |
 | adv-ex-096 | PASS | `701 True\n` |
 | adv-ex-096/other-data | PASS | `6 True\n` |
+| adv-ex-096/other-data-2 | PASS | `1024 True\n` |
 | adv-ex-097 | PASS | `Name=Кай\nLevel=3\n` |
 | adv-ex-097/other-data | PASS | `Name=Кай\nLevel=8\n` |
 | adv-ex-098 | PASS | `нет\n` |
@@ -207,16 +255,19 @@
 | adv-ex-100/other-data | PASS | `есть\n` |
 | adv-ex-101 | PASS | `True\n` |
 | adv-ex-101/other-data | PASS | `False\n` |
+| adv-ex-101/other-data-2 | PASS | `False\n` |
 | adv-ex-102 | PASS | `норма\n` |
 | adv-ex-102/other-data | PASS | `тревога\n` |
 | adv-ex-103 | PASS | `N-1 5 C\n` |
 | adv-ex-103/other-data | PASS | `N-1 9 C\n` |
 | adv-ex-104 | PASS | `нет поля: Unit\n` |
 | adv-ex-104/other-data | PASS | `нет поля: Value\n` |
+| adv-ex-104/other-data-2 | PASS | `ок\n` |
 | adv-ex-105 | PASS | `2\n` |
 | adv-ex-105/other-data | PASS | `1\n2\n` |
 | adv-ex-106 | PASS | `1\n` |
 | adv-ex-106/other-data | PASS | `0\n` |
+| adv-ex-106/other-data-2 | PASS | `1\n` |
 | adv-ex-107 | PASS | `pong\n` |
 | adv-ex-107/other-data | PASS | `нет команды\n` |
 | adv-ex-108 | PASS | `pong\nполдень\n` |
@@ -225,6 +276,7 @@
 | adv-ex-109/other-data | PASS | `итого 11\n` |
 | adv-ex-110 | PASS | `8\n` |
 | adv-ex-110/other-data | PASS | `7\n` |
+| adv-ex-110/other-data-2 | PASS | `0\n` |
 | adv-ex-111 | PASS | `3\n` |
 | adv-ex-111/other-data | PASS | `5\n` |
 | adv-ex-112 | PASS | `отчёт: mira\nотчёт: ren\n` |
@@ -235,14 +287,17 @@
 | adv-ex-114/other-data | PASS | `отправлено\n` |
 | adv-ex-115 | PASS | `80\n` |
 | adv-ex-115/other-data | PASS | `90\n` |
+| adv-ex-115/other-data-2 | PASS | `80\n` |
 | adv-ex-116 | PASS | `70\n70\n` |
 | adv-ex-116/other-data | PASS | `95\n95\n` |
 | adv-ex-117 | PASS | `всего 12\n` |
 | adv-ex-117/other-data | PASS | `всего 11\n` |
+| adv-ex-117/other-data-2 | PASS | `всего 0\n` |
 | adv-ex-118 | PASS | `True 3\n` |
 | adv-ex-118/other-data | PASS | `True 5\n` |
 | adv-ex-119 | PASS | `pump=8\nvalve=7\n` |
 | adv-ex-119/other-data | PASS | `a=2\nb=1\n` |
+| adv-ex-119/other-data-2 | PASS | `b=-3\n` |
 | adv-ex-120 | PASS | `{"pump":5,"valve":7}\nTrue\n` |
 | adv-ex-120/other-data | PASS | `{"pump":8,"valve":7}\nTrue\n` |
 | alg-ex-001 | PASS | `1: 4 -> 4\n2: 7 -> 11\n3: 2 -> 13\n` |
@@ -1018,6 +1073,6 @@
 | jun-ex-058 | PASS | `LATE 8\nOK 8\nBAD\n` |
 | jun-ex-058/other-data | PASS | `OK 0\nBAD\nLATE 1\n` |
 
-Итог: **1013/1013**.
+Итог: **1068/1068**.
 
 Повторить: `npm run content:verify-dotnet`.

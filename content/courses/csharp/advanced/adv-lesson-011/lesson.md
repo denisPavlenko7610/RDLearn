@@ -1,6 +1,6 @@
 # Memory: буфер через await
 
-Ты научишься передавать участок буфера в асинхронный метод и отвечать за срок его жизни.
+Участок буфера нужно передать в метод, который подождёт ответа и продолжит. `Span<T>` такого не переживёт, а `Memory<T>` — да.
 
 ## Архив Горизонта
 
@@ -63,6 +63,22 @@ Console.WriteLine(view.Length);
 - [ ] Только если массив маленький
 > Данные общие.
 ```
+
+```csharp run broken
+using System.Threading.Tasks;
+
+int[] readings = { 3, 4 };
+await Fill(readings);
+
+static async Task Fill(int[] data)
+{
+    Span<int> window = data.AsSpan(0, 1);
+    await Task.CompletedTask;
+    window[0] = 40;
+}
+```
+
+Компилятор не даёт перенести `Span` через `await`. Прими `Memory<int>` и возьми `.Span` после ожидания, и программа соберётся.
 
 ## Ограничения
 

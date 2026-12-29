@@ -1,6 +1,6 @@
 # Дерево выражений своими руками
 
-Ты научишься представлять условие объектами и обходить их.
+Условие, записанное объектами, можно не только вычислить, но и показать оператору словами.
 
 ## Архив Горизонта
 
@@ -50,6 +50,27 @@ True
 - [ ] Оно выполняется быстрее всего
 - [ ] Оно не требует памяти
 > Делегат можно только вызвать.
+```
+
+```predict csa-q-513
+Правило составлено из трёх узлов. Что напечатает программа?
+---
+Node rule = new And(new Greater(5), new Greater(8));
+Console.WriteLine($"{Count(rule)} {Eval(rule, 7)}");
+
+static int Count(Node node) => node is And a ? 1 + Count(a.Left) + Count(a.Right) : 1;
+static bool Eval(Node node, int x) => node switch
+{
+    Greater g => x > g.Value,
+    And a => Eval(a.Left, x) && Eval(a.Right, x),
+    _ => false
+};
+
+abstract record Node;
+record Greater(int Value) : Node;
+record And(Node Left, Node Right) : Node;
+= 3 False
+> Третья функция — подсчёт узлов — появилась без правки самих узлов. А 7 больше пяти, но не больше восьми.
 ```
 
 ## В .NET

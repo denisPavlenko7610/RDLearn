@@ -1,6 +1,6 @@
 # Неизменяемые объекты
 
-Ты научишься делать снимок, который не меняется вслед за источником, и оценивать цену копий.
+Отчёт должен запомнить данные такими, какими они были утром. Разберёмся, какие приёмы дают снимок, а какие лишь обещают его.
 
 ## Архив Горизонта
 
@@ -10,6 +10,7 @@
 
 ```csharp run
 using System.Collections.Generic;
+using System.Linq;
 
 var items = new List<string> { "фильтр" };
 IReadOnlyList<string> view = items;
@@ -52,6 +53,19 @@ record Report(string Title, List<int> Values);
 ```
 
 `with` копирует поля. Поле `Values` — ссылка, поэтому оба отчёта делят один список. `record` сам по себе не делает данные неизменяемыми.
+
+```predict csa-q-023
+Что напечатает программа?
+---
+var parts = new[] { "насос" };
+var first = new Report("утро", parts);
+var second = first with { Parts = new[] { "клапан" } };
+Console.WriteLine($"{first.Parts[0]} {second.Parts[0]} {first == second}");
+
+record Report(string Title, string[] Parts);
+= насос клапан False
+> Поле заменили целиком, а не изменили общий массив, поэтому первый отчёт цел. Записи не равны: массивы внутри сравниваются по ссылке.
+```
 
 ## Версии без полного копирования
 
