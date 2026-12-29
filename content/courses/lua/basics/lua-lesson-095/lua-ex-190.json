@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-190",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Скобки вызова",
+  "purpose": "Проверить сценарий на подставном хосте до настоящего запуска.",
+  "statement": "Почини сценарий: сравнивается результат вызова, а не сама функция. Выведи true или false.",
+  "starterCode": "local value = 9\nlocal host = {pressure = function() return value end}\nprint(host.pressure > 8)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "true\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local value = 9",
+          "to": "local value = 2"
+        }
+      ],
+      "expectedStdout": "false\n"
+    }
+  ],
+  "hints": [
+    "Чем вызов отличается от имени?",
+    "Скобками.",
+    "host.pressure() > 8"
+  ],
+  "solution": "local value = 9\nlocal host = {pressure = function() return value end}\nprint(host.pressure() > 8)\n",
+  "explanation": "Без скобок сравнивалась бы функция.",
+  "difficulty": "easy"
+}

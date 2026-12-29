@@ -572,4 +572,8 @@
 
 | Герой | Идентификатор программы | Задание |
 |---|---|---|
-
+| Арсен | lua-radio-adapter | lua-ex-181 |
+| Вера | lua-engine-check | lua-ex-184 |
+| Сэм | lua-roblox-port | lua-ex-186 |
+| Лада | lua-type-guard | lua-ex-187 |
+| Кай | lua-fake-station | lua-ex-189 |

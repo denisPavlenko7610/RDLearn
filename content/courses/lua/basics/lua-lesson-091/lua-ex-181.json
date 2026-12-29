@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-181",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Одна точка замены",
+  "purpose": "Отделить свой код от чужого API адаптером.",
+  "statement": "Напиши `radio.say(text)`, которая зовёт `host.post`, и выведи текст.",
+  "starterCode": "local text = \"подъём\"\nlocal host = {post = function(t) print(\"станция: \" .. t) end}\n-- Напиши radio.say\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "станция: подъём\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local text = \"подъём\"",
+          "to": "local text = \"отбой\""
+        }
+      ],
+      "expectedStdout": "станция: отбой\n"
+    }
+  ],
+  "hints": [
+    "Что вызывает say?",
+    "host.post внутри функции.",
+    "function radio.say(t) host.post(t) end"
+  ],
+  "solution": "local text = \"подъём\"\nlocal host = {post = function(t) print(\"станция: \" .. t) end}\nlocal radio = {}\nfunction radio.say(t)\n    host.post(t)\nend\nradio.say(text)\n",
+  "explanation": "Сценарий не знает, как называется функция хоста.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "lua-radio-adapter",
+    "speaker": "arsen",
+    "mood": "neutral",
+    "text": "Станция переименовала отправку, и сценарии замолчали.",
+    "after": {
+      "mood": "happy",
+      "text": "Теперь правка в одном месте."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Отбой тоже дошёл."
+    }
+  }
+}

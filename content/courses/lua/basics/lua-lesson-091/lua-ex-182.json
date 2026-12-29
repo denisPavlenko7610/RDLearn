@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-182",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Проверить отправку",
+  "purpose": "Отделить свой код от чужого API адаптером.",
+  "statement": "Передай адаптеру запись в список и выведи, что в нём оказалось.",
+  "starterCode": "local name = \"Кай\"\nlocal function make_radio(send)\n    return {say = function(t) send(\"> \" .. t) end}\nend\n-- Передай запись в список\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "> Кай\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local name = \"Кай\"",
+          "to": "local name = \"Зоя\""
+        }
+      ],
+      "expectedStdout": "> Зоя\n"
+    }
+  ],
+  "hints": [
+    "Что передать в make_radio?",
+    "Функцию, кладущую в список.",
+    "function(t) table.insert(log, t) end"
+  ],
+  "solution": "local name = \"Кай\"\nlocal function make_radio(send)\n    return {say = function(t) send(\"> \" .. t) end}\nend\nlocal log = {}\nmake_radio(function(t) table.insert(log, t) end).say(name)\nprint(log[1])\n",
+  "explanation": "Так проверяют, не печатая настоящие сообщения.",
+  "difficulty": "medium"
+}
