@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "alg-ex-020",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Несколько обновлений",
+  "statement": "Объедини все обновления и восстанови массив.",
+  "starterCode": "int extra = 4;\nint n = 6;\nvar diff = new int[n + 1];\n(int L, int R, int V)[] updates = { (0, 2, 1), (1, 4, extra), (3, 5, 2) };\nforeach (var (l, r, v) in updates)\n{\n    diff[l] += v;\n    diff[r] -= v;\n}\nint current = 0;\nvar result = new int[n];\nfor (int i = 0; i < n; i++)\n{\n    current += diff[i];\n    result[i] = current;\n}\nConsole.WriteLine(string.Join(\" \", result));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1 5 5 6 6 2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int extra = 4;",
+          "to": "int extra = 1;"
+        }
+      ],
+      "expectedStdout": "1 2 2 3 3 2\n"
+    }
+  ],
+  "hints": [
+    "Что происходит с каждым обновлением?",
+    "Две записи в diff.",
+    "diff[l] += v; diff[r + 1] -= v;"
+  ],
+  "solution": "int extra = 4;\nint n = 6;\nvar diff = new int[n + 1];\n(int L, int R, int V)[] updates = { (0, 2, 1), (1, 4, extra), (3, 5, 2) };\nforeach (var (l, r, v) in updates)\n{\n    diff[l] += v;\n    diff[r + 1] -= v;\n}\nint current = 0;\nvar result = new int[n];\nfor (int i = 0; i < n; i++)\n{\n    current += diff[i];\n    result[i] = current;\n}\nConsole.WriteLine(string.Join(\" \", result));\n",
+  "explanation": "Восстановление выполняется один раз.",
+  "difficulty": "medium",
+  "purpose": "Применить прибавки к диапазонам."
+}

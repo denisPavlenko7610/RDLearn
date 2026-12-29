@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "alg-ex-012",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Сдвиг на k",
+  "statement": "Сдвинь массив вправо на `k` позиций.",
+  "starterCode": "int[] data = { 1, 2, 3, 4, 5 };\nint k = 7;\nint n = data.Length;\nint[] result = new int[n];\nfor (int i = 0; i < n - k; i++)\n    result[i + k] = data[i];\nConsole.WriteLine(string.Join(\" \", result));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "4 5 1 2 3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int k = 7;",
+          "to": "int k = 1;"
+        }
+      ],
+      "expectedStdout": "5 1 2 3 4\n"
+    }
+  ],
+  "hints": [
+    "Что делать, если k больше длины?",
+    "Взять остаток.",
+    "result[(i + k) % n] = data[i];"
+  ],
+  "solution": "int[] data = { 1, 2, 3, 4, 5 };\nint k = 7;\nint n = data.Length;\nint[] result = new int[n];\nfor (int i = 0; i < n; i++)\n    result[(i + k) % n] = data[i];\nConsole.WriteLine(string.Join(\" \", result));\n",
+  "explanation": "Индексы не выходят за край.",
+  "difficulty": "medium",
+  "purpose": "Найти крайние значения и сдвинуть массив по кругу."
+}
