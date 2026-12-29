@@ -9,6 +9,13 @@ import {comparableWith, type Comparison} from './compare.ts';
 import '../../journey/technology-picker.css';
 import './lesson-compare.css';
 
+/** Code with longer lines does not fit two columns and goes one under the other. */
+const maxColumnLine = 34;
+
+function isWide(...codes: string[]): boolean {
+    return codes.some(code => code.split('\n').some(line => line.replaceAll('\t', '    ').length > maxColumnLine));
+}
+
 const settingsHref = '/settings#settings-language-title';
 
 function Code({subject, code}: {subject: SubjectId; code: string}) {
@@ -57,7 +64,7 @@ export function LessonCompare({comparison}: {comparison: Comparison}) {
                     ))}
                 </fieldset>
             )}
-            <div className="lesson-compare-codes">
+            <div className={'lesson-compare-codes' + (isWide(version.code, comparison.code) ? ' is-wide' : '')}>
                 <Code subject={known} code={version.code} />
                 <Code subject={comparison.subject} code={comparison.code} />
             </div>

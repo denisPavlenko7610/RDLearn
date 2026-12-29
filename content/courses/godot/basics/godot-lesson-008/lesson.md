@@ -56,6 +56,36 @@ func _process(_delta: float) -> void:
 
 Два коротких нажатия и одно длинное: `HoldState` должен повторить их точь-в-точь. Не оставляй в `_process` вызов `print`: он напишет десятки строк в секунду, и в **Output** ничего не найти.
 
+```compare godot
+func _process(_delta: float) -> void:
+	if Input.is_action_pressed("gas"):
+		drive()
+=== unity
+void Update()
+{
+    if (gas.IsPressed()) Drive();
+}
+> `_process` — это `Update`. А `is_action_just_pressed` — это `WasPressedThisFrame`.
+=== unreal
+void ACar::Tick(float DeltaTime)
+{
+    if (bGasPressed) Drive();
+}
+> `_process` — это `Tick`. Включать его не нужно, хватает написать функцию.
+=== roblox
+RunService.PreSimulation:Connect(function()
+    if UserInputService:IsKeyDown(Enum.KeyCode.W) then drive() end
+end)
+> Подписки нет: Godot сам вызывает `_process` у каждого узла, где она написана.
+```
+
+```work
+Каждый кадр проверяют только то, что меняется каждый кадр
+Функция `_process` у тысячи монет — это тысяча вызовов на каждый кадр, даже если монеты просто лежат. Счёт, здоровье и открытую дверь обновляют по сигналу, а в `_process` оставляют движение и ввод.
+--- gdscript
+set_process(false)  # монета лежит, проверять нечего
+```
+
 ## Что запомнить
 
 - `event` рассказывает, что случилось, `Input` — что происходит сейчас.

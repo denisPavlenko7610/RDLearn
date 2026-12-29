@@ -71,6 +71,28 @@ var direction := (player.position - position).[[normalized|length|abs]]()
 
 Проедь две секунды вправо, вернись и проедь две секунды по диагонали. Путь одинаковый, а по каждой оси за вторую поездку набралось меньше: около 170 вместо 240.
 
+```compare godot
+var direction := (player.position - position).normalized()
+=== unity
+Vector2 direction = (player.position - transform.position).normalized;
+> `normalized()` — функция, скобки обязательны.
+=== unreal
+const FVector Direction = (PlayerLocation - Location).GetSafeNormal();
+> Безопасной версии нет, но обычная для нулевого вектора и так вернёт ноль.
+=== roblox
+local direction = (player.Position - part.Position).Unit
+> `Unit` у нулевого вектора даёт `NaN`, а `normalized()` вернёт ноль. Проверка не нужна.
+```
+
+```work
+Мгновенный разгон чувствуется дёшево
+Герой, который за один кадр набирает полную скорость, кажется картонным. В играх скорость подводят к нужной за доли секунды: чуть-чуть при старте и чуть-чуть при остановке. Для этого есть `move_toward`.
++ движение ощущается живым
+- слишком долгий разгон раздражает: герой будто на льду
+--- gdscript
+velocity = velocity.move_toward(direction * SPEED, ACCELERATION * delta)
+```
+
 ## Что запомнить
 
 - Две оси, сложенные без ограничения, дают лишнюю скорость.

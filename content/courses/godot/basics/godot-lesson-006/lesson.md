@@ -10,7 +10,7 @@
 
 Имя команды в Godot называется **действием**. Клавиши к нему привязывают в карте ввода.
 
-1. Сохрани копию `panel.tscn` под именем `input_panel.tscn`. Отсоедини от корня старый скрипт и прикрепи новый: `input_panel.gd`. Старое подключение кнопки удали во вкладке **Node → Signals**.
+1. Сохрани копию `panel.tscn` под именем `input_panel.tscn`. Отсоедини от корня старый скрипт и прикрепи новый: `input_panel.gd`. Старое подключение кнопки удали в панели **Signals**.
 2. Открой **Project → Project Settings → Input Map** и добавь действие `station_confirm`.
 3. Нажми **+** рядом с ним и добавь клавишу K, потом так же L.
 
@@ -67,7 +67,31 @@ func _input(event: InputEvent) -> void:
 
 ## Попробуй в проекте
 
-Запусти `input_panel.tscn` через F6 и щёлкни по окну игры. K и L дают по одной одинаковой строке, J не делает ничего. Потом замени K на пробел в Input Map и убедись, что скрипт трогать не пришлось.
+Запусти `input_panel.tscn` через F6 и щёлкни по игре. K и L дают по одной одинаковой строке, J не делает ничего. Потом замени K на пробел в Input Map и убедись, что скрипт трогать не пришлось.
+
+```compare godot
+if event.is_action_pressed("station_confirm"):
+	print("Связь подтверждена")
+=== unity
+InputAction confirm = InputSystem.actions.FindAction("StationConfirm");
+if (confirm.WasPressedThisFrame())
+    Debug.Log("Связь подтверждена");
+> Input Map — это те же Input Actions, один общий список на проект. Проверку пишут в обработчике события, а не в `Update`.
+=== unreal
+EnhancedInput->BindAction(ConfirmAction, ETriggerEvent::Started, this, &AStation::Confirm);
+> Вместо контекстов ввода одна карта на проект, а действие находят по имени.
+=== roblox
+ContextActionService:BindAction("StationConfirm", confirm, false, Enum.KeyCode.K)
+> Имя действия тоже строка, но клавиши задают в настройках проекта, а не в коде.
+```
+
+```work
+Клавиши отдают игроку
+Экран «Управление» есть почти в каждой игре, и без него плохо людям с другой раскладкой или с одной рабочей рукой. Действия делают такой экран простым: клавишу меняют через `InputMap` во время игры, а выбор сохраняют в файл.
+--- gdscript
+InputMap.action_erase_events("station_confirm")
+InputMap.action_add_event("station_confirm", new_key)
+```
 
 ## Что запомнить
 

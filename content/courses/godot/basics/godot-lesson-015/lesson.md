@@ -82,6 +82,25 @@ func _physics_process(delta: float) -> void:
 
 Из точки (120, 90) зажми D: маркер остановится у стены. Не отпуская D, зажми S: он поедет вниз вдоль неё. Чтобы увидеть формы, включи **Debug → Visible Collision Shapes** и запусти сцену снова.
 
+```compare godot
+velocity = direction * SPEED
+move_and_slide()
+=== unity
+controller.Move(direction * (speed * Time.fixedDeltaTime));
+> На время умножать не нужно: `move_and_slide()` сам берёт `velocity` и длину шага.
+=== unreal
+AddMovementInput(Direction);
+> Готового CharacterMovement с ходьбой и прыжком нет: скорость каждый шаг задаёшь сам.
+=== roblox
+humanoid:Move(direction)
+> Готового персонажа с `Humanoid` нет, поэтому скорость и остановку пишут в своём скрипте.
+```
+
+```work
+Кто с кем сталкивается, решают слои
+Пули героя не должны задевать героя, а монеты мешать врагам. У каждого тела есть **Layer** — кто я, и **Mask** — кого замечаю. Слоям сразу дают имена в **Project Settings → Layer Names**: «игрок», «враг», «стена». Без имён через неделю никто не помнит, что такое слой 3.
+```
+
 ## Что запомнить
 
 - Столкновения считают по `CollisionShape2D`.

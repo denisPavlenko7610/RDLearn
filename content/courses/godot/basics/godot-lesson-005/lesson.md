@@ -70,6 +70,28 @@ $CheckButton.[[disabled|visible|text]] = true
 > Выключенная кнопка остаётся на месте, но не отвечает на нажатия.
 ```
 
+```compare godot
+@onready var status: Label = $Readout/Status
+=== unity
+[SerializeField] TMP_Text status;
+> Отдельных компонентов нет: надпись и есть узел. Перетащить ссылку в Inspector тоже можно, для этого пишут `@export var status: Label`.
+=== unreal
+UPROPERTY(meta = (BindWidget)) UTextBlock* Status;
+> Узел находят по пути в дереве, а не по совпавшему имени переменной.
+=== roblox
+local status = panel:WaitForChild("Readout"):WaitForChild("Status")
+> Ждать не нужно: к моменту `_ready()` все дети уже на месте.
+```
+
+```work
+Длинные пути ломаются первыми
+Надпись перенесли в другой контейнер, и `$Readout/Status` больше не находит её. Поэтому важным узлам включают **Access as Unique Name** и пишут `%Status`: такой путь переживёт перестановку внутри сцены.
+
+Переводы тоже ломают интерфейс: немецкая подпись часто длиннее русской. С Godot 4.8 надпись умеет уменьшать шрифт сама, свойство называется `resize_font_to_fit`.
+--- gdscript
+@onready var status: Label = %Status
+```
+
 ## Что запомнить
 
 - `$Путь/Узел` начинается от узла со скриптом.

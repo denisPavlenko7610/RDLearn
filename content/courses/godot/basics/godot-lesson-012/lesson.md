@@ -64,6 +64,33 @@ func _process(delta: float) -> void:
 
 Запусти сцену и сосчитай до двух: маркер пройдёт около 240 пикселей. Потом поставь в **Project Settings → Application → Run → Max FPS** значение 20. Движение станет рваным, но путь за две секунды останется прежним.
 
+```compare godot
+func _process(delta: float) -> void:
+	position.x += SPEED * delta
+=== unity
+void Update()
+{
+    transform.position += Vector3.right * (speed * Time.deltaTime);
+}
+> Время кадра приходит параметром `delta`, отдельного `Time.deltaTime` нет.
+=== unreal
+void AMarker::Tick(float DeltaTime)
+{
+    AddActorWorldOffset(FVector(Speed * DeltaTime, 0, 0));
+}
+> Смысл тот же, `delta` — это `DeltaTime` в секундах.
+=== roblox
+RunService.PreSimulation:Connect(function(delta)
+    part.Position += Vector3.new(SPEED * delta, 0, 0)
+end)
+> `delta` тоже приходит в функцию, только подписываться на кадр не нужно.
+```
+
+```work
+Проверяют на 30 и на 144 кадрах
+У разработчика мощный компьютер и быстрый монитор, у игрока может быть старый ноутбук. Забытая `delta` на своей машине незаметна. Поэтому перед выпуском игру запускают с ограничением кадров: сначала 30, потом без него, и сравнивают скорость.
+```
+
 ## Что запомнить
 
 - Скорость задают в пикселях в секунду.

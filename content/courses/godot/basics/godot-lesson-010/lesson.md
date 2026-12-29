@@ -52,12 +52,12 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ```gdscript
 func _process(_delta: float) -> void:
-	if $LogEntry.has_focus():
+	if $LogEntry.is_editing():
 		return
 	var direction := Input.get_axis("station_left", "station_right")
 ```
 
-`has_focus()` отвечает, выбрано ли поле, а `return` заканчивает функцию раньше.
+`is_editing()` отвечает, пишут ли сейчас в поле, а `return` заканчивает функцию раньше.
 
 ```order
 Поле выбрано, игрок нажал K. Расставь, кто и что сделает.
@@ -74,6 +74,16 @@ func _process(_delta: float) -> void:
 2. Щёлкни в поле и нажми K: появилась буква, новых строк нет.
 
 Во втором случае строка всё же появилась? Проверь, что проверка не осталась в `_input`.
+
+```work
+Открыли меню — игра не должна слышать клавиши
+Инвентарь, чат и пауза забирают ввод себе. Окно, которое обработало клавишу, отмечает событие использованным, и до игры оно не дойдёт. Без этого Escape закрывает меню и тут же открывает паузу.
+--- gdscript
+func _input(event: InputEvent) -> void:
+	if visible and event.is_action_pressed("ui_cancel"):
+		hide()
+		get_viewport().set_input_as_handled()
+```
 
 ## Что запомнить
 

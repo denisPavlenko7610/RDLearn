@@ -72,6 +72,32 @@ func _ready() -> void:
 
 Сделай так, чтобы оба индикатора показывали «Канал проверен», изменив текст в одном месте. Если обновился один, поищи у другого круглую стрелку рядом с **Text**.
 
+```compare godot
+const INDICATOR := preload("res://indicator.tscn")
+var post := INDICATOR.instantiate()
+add_child(post)
+=== unity
+[SerializeField] GameObject indicator;
+GameObject post = Instantiate(indicator, transform);
+> Префаб здесь — обычная сцена. `instantiate()` только создаёт узел, в игру он попадает после `add_child()`.
+=== unreal
+UPROPERTY(EditAnywhere) TSubclassOf<AIndicator> IndicatorClass;
+auto* Post = GetWorld()->SpawnActor<AIndicator>(IndicatorClass);
+> Вместо Blueprint-класса — сцена. Создание и добавление в игру разделены на два вызова.
+=== roblox
+local post = ServerStorage.Indicator:Clone()
+post.Parent = workspace
+> `instantiate()` похож на `Clone()`, а `add_child()` — на запись в `Parent`.
+```
+
+```work
+Повторилось второй раз — выносят в сцену
+Кнопку меню, врага, монету делают отдельной сценой, как только они понадобились в двух местах. Дизайнер правит одну сцену, и новая версия появляется на всех уровнях.
++ одна правка вместо сорока
++ сцену можно запустить отдельно по F6 и проверить
+- у экземпляра с десятком своих значений уже трудно понять, что пришло из образца
+```
+
 ## Что запомнить
 
 - Сцена служит образцом, экземпляр её повторяет.

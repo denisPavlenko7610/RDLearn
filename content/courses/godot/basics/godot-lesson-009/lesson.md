@@ -63,6 +63,28 @@ var lift := Input.get_axis([["station_up"|"station_down"]], "station_down")
 
 Проверь все четыре строки таблицы. Если стороны перепутаны, поменяй местами аргументы `get_axis`: первым идёт то, что даёт минус.
 
+```compare godot
+var direction := Input.get_axis("station_left", "station_right")
+=== unity
+float direction = move.ReadValue<float>();
+> Ось не настраивают заранее: её собирают из двух обычных действий прямо в коде.
+=== unreal
+const float Direction = Value.Get<float>();
+> Модификатор Negate не нужен: минус даёт первое действие, плюс второе.
+=== roblox
+local left = UserInputService:IsKeyDown(Enum.KeyCode.A) and 1 or 0
+local right = UserInputService:IsKeyDown(Enum.KeyCode.D) and 1 or 0
+local direction = right - left
+> Вычитание делает сам `get_axis`, и для стика геймпада он тоже подходит.
+```
+
+```work
+Стик никогда не стоит ровно посередине
+Старый геймпад в покое даёт не 0, а 0,05, и герой медленно ползёт сам. Поэтому слабый наклон отбрасывают. В Input Map у каждого действия есть поле **Deadzone**: всё, что меньше этого числа, считается нулём.
+
+Проверять управление на одной клавиатуре мало. Геймпад на столе находит такие ошибки за минуту.
+```
+
 ## Что запомнить
 
 - `Input.get_axis(минус, плюс)` даёт число от -1 до 1.

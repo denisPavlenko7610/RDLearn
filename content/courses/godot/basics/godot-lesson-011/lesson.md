@@ -68,6 +68,30 @@ position.y -= 10 = вверх
 
 Поставь маркер в правый нижний угол окна. Размер окна по умолчанию 1152 на 648, он указан в **Project Settings → Display → Window**. Потом верни (120, 90): дальше начнём отсюда.
 
+```compare godot
+position.x += 80
+position.y -= 30
+=== unity
+transform.position += new Vector3(0.8f, 0.3f, 0f);
+> Вверх — это минус, потому что Y растёт вниз. Единица длины — пиксель. Менять `position.x` отдельно можно.
+=== unreal
+AddActorWorldOffset(FVector(80, 0, 30));
+> Высота в 2D — это Y, а не Z, и вверх идут с минусом.
+=== roblox
+part.Position += Vector3.new(8, 3, 0)
+> Вверх — это минус по Y, а `position.x` меняют прямо на месте.
+```
+
+```work
+Числа из редактора, а не из головы
+Уровень расставляют мышью: узел `Marker2D` отмечает место появления врага, а код читает его координаты. Когда дизайнер подвинет метку, скрипт править не придётся.
+--- gdscript
+@export var spawn_point: Marker2D
+
+func spawn(enemy: Node2D) -> void:
+	enemy.global_position = spawn_point.global_position
+```
+
 ## Что запомнить
 
 - Начало координат в левом верхнем углу.

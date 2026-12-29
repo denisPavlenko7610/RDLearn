@@ -72,6 +72,33 @@ elif event.[[is_action_released|is_action_pressed|is_released]]("station_confirm
 
 Нажми K коротко, потом подержи. Надпись «Связь активна» должна жить ровно столько, сколько ты держишь клавишу. Добавь в каждую ветку `print` и проверь, что на одно удержание приходится две строки.
 
+```compare godot
+if event.is_action_pressed("talk"):
+	start_talk()
+elif event.is_action_released("talk"):
+	stop_talk()
+=== unity
+talk.started += _ => StartTalk();
+talk.canceled += _ => StopTalk();
+> Подписываться не нужно: оба события приходят в одну функцию `_input`.
+=== unreal
+EnhancedInput->BindAction(TalkAction, ETriggerEvent::Started, this, &ARadio::StartTalk);
+EnhancedInput->BindAction(TalkAction, ETriggerEvent::Completed, this, &ARadio::StopTalk);
+> `Started` и `Completed` — это нажатие и отпускание в одном `if`.
+=== roblox
+UserInputService.InputBegan:Connect(startTalk)
+UserInputService.InputEnded:Connect(stopTalk)
+> Здесь тоже две стороны одного события, но клавишу проверяет имя действия.
+```
+
+```work
+Держать удобно не всем
+Прицел или бег с зажатой клавишей утомляет руку. Поэтому в настройках часто есть выбор «удерживать» или «переключать». Когда нажатие и отпускание разнесены по веткам, второй режим добавляют парой строк.
+--- gdscript
+if event.is_action_pressed("aim") and aim_toggle:
+	aiming = not aiming
+```
+
 ## Что запомнить
 
 - Нажатие и отпускание — разные события.
