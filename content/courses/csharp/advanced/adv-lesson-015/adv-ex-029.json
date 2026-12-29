@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-029",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Версии склада",
+  "statement": "Выведи количество в старой и новой версии словаря.",
+  "starterCode": "using System.Collections.Immutable;\n\nint added = 3;\nvar before = ImmutableDictionary<string, int>.Empty.SetItem(\"насос\", 1);\nvar after = before;\nafter.SetItem(\"насос\", before[\"насос\"] + added);\nConsole.WriteLine($\"{before[\"насос\"]} {after[\"насос\"]}\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1 4\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int added = 3;",
+          "to": "int added = 5;"
+        }
+      ],
+      "expectedStdout": "1 6\n"
+    }
+  ],
+  "hints": [
+    "Что делает SetItem со старым словарём?",
+    "Ничего: возвращает новый.",
+    "var after = before.SetItem(\"насос\", before[\"насос\"] + added);"
+  ],
+  "solution": "using System.Collections.Immutable;\n\nint added = 3;\nvar before = ImmutableDictionary<string, int>.Empty.SetItem(\"насос\", 1);\nvar after = before.SetItem(\"насос\", before[\"насос\"] + added);\nConsole.WriteLine($\"{before[\"насос\"]} {after[\"насос\"]}\");\n",
+  "explanation": "Обе версии можно читать.",
+  "difficulty": "easy",
+  "purpose": "Собрать неизменяемую версию через построитель."
+}

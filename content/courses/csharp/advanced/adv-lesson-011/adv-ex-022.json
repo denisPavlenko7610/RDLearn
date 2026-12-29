@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-022",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Снимок перед переиспользованием",
+  "statement": "Отчёт должен сохранить значения до того, как буфер переиспользуют. Выведи снимок и первый элемент буфера.",
+  "starterCode": "int[] buffer = { 1, 2 };\nint next = 9;\nReadOnlyMemory<int> snapshot = buffer;\nbuffer[0] = next;\nConsole.WriteLine($\"{string.Join(\",\", snapshot.ToArray())} {buffer[0]}\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1,2 9\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int next = 9;",
+          "to": "int next = 0;"
+        }
+      ],
+      "expectedStdout": "1,2 0\n"
+    }
+  ],
+  "hints": [
+    "Что видит Memory после записи в массив?",
+    "Новые значения.",
+    "Скопируй данные до записи: ToArray()."
+  ],
+  "solution": "int[] buffer = { 1, 2 };\nint next = 9;\nint[] snapshot = buffer.AsMemory().ToArray();\nbuffer[0] = next;\nConsole.WriteLine($\"{string.Join(\",\", snapshot)} {buffer[0]}\");\n",
+  "explanation": "Копия отделяет отчёт от следующих записей.",
+  "difficulty": "medium",
+  "purpose": "Передать участок буфера в асинхронный метод без копии."
+}

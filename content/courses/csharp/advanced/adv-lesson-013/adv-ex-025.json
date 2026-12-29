@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-025",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Список или множество",
+  "statement": "Для каждого запроса выведи, есть ли деталь на складе. Замени поиск по списку на множество.",
+  "starterCode": "using System.Collections.Generic;\n\nint[] stock = { 1, 2, 4, 6 };\nint[] queries = { 4, 8 };\nvar set = new List<int>(stock);\nforeach (int query in queries)\n    Console.WriteLine(query);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "есть\nнет\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int[] queries = { 4, 8 };",
+          "to": "int[] queries = { 1, 2, 3 };"
+        }
+      ],
+      "expectedStdout": "есть\nесть\nнет\n"
+    }
+  ],
+  "hints": [
+    "Что дороже при множестве запросов?",
+    "Каждый раз просматривать весь список.",
+    "var set = new HashSet<int>(stock); затем set.Contains."
+  ],
+  "solution": "using System.Collections.Generic;\n\nint[] stock = { 1, 2, 4, 6 };\nint[] queries = { 4, 8 };\nvar set = new HashSet<int>(stock);\nforeach (int query in queries)\n    Console.WriteLine(set.Contains(query) ? \"есть\" : \"нет\");\n",
+  "explanation": "Множество строят один раз, ищут много раз.",
+  "difficulty": "easy",
+  "purpose": "Сравнить поиск в списке и множестве по числу шагов."
+}

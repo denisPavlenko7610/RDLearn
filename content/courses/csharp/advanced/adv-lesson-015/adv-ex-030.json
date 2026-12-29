@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-030",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Построитель",
+  "statement": "Собери квадраты чисел через `CreateBuilder` и зафиксируй их. Добавление после фиксации не должно менять результат.",
+  "starterCode": "using System.Collections.Immutable;\n\nint count = 3;\nvar builder = ImmutableArray.CreateBuilder<int>();\nfor (int i = 1; i <= count; i++)\n    builder.Add(i * i);\nbuilder.Add(0);\nvar result = builder.ToImmutable();\nConsole.WriteLine(string.Join(\",\", result));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1,4,9\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int count = 3;",
+          "to": "int count = 4;"
+        }
+      ],
+      "expectedStdout": "1,4,9,16\n"
+    }
+  ],
+  "hints": [
+    "Что фиксирует ToImmutable?",
+    "Состояние построителя в этот момент.",
+    "Вызови ToImmutable после цикла, до следующих Add."
+  ],
+  "solution": "using System.Collections.Immutable;\n\nint count = 3;\nvar builder = ImmutableArray.CreateBuilder<int>();\nfor (int i = 1; i <= count; i++)\n    builder.Add(i * i);\nvar result = builder.ToImmutable();\nbuilder.Add(0);\nConsole.WriteLine(string.Join(\",\", result));\n",
+  "explanation": "Готовая версия отделена от построителя.",
+  "difficulty": "medium",
+  "purpose": "Собрать неизменяемую версию через построитель."
+}

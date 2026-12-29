@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-023",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Только свои элементы",
+  "statement": "В пуле буфер длиннее нужного и хранит старые числа. Посчитай сумму только первых `count` элементов.",
+  "starterCode": "using System.Buffers;\n\nint count = 2;\nvar pool = ArrayPool<int>.Create();\nint[] old = pool.Rent(8);\nArray.Fill(old, 100);\npool.Return(old);\n\nint[] buffer = pool.Rent(8);\ntry\n{\n    for (int i = 0; i < count; i++)\n        buffer[i] = i + 1;\n    int total = 0;\n    for (int i = 0; i < buffer.Length; i++)\n        total += buffer[i];\n    Console.WriteLine(total);\n}\nfinally\n{\n    pool.Return(buffer);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int count = 2;",
+          "to": "int count = 3;"
+        }
+      ],
+      "expectedStdout": "6\n"
+    }
+  ],
+  "hints": [
+    "Какой длины может быть буфер?",
+    "Больше count.",
+    "Цикл суммы до count, а не buffer.Length."
+  ],
+  "solution": "using System.Buffers;\n\nint count = 2;\nvar pool = ArrayPool<int>.Create();\nint[] old = pool.Rent(8);\nArray.Fill(old, 100);\npool.Return(old);\n\nint[] buffer = pool.Rent(count);\ntry\n{\n    for (int i = 0; i < count; i++)\n        buffer[i] = i + 1;\n    int total = 0;\n    for (int i = 0; i < count; i++)\n        total += buffer[i];\n    Console.WriteLine(total);\n}\nfinally\n{\n    pool.Return(buffer);\n}\n",
+  "explanation": "Длина аренды не равна длине данных.",
+  "difficulty": "medium",
+  "purpose": "Арендовать буфер, вернуть его и считать только свои данные."
+}

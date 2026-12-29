@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-021",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Передать окно",
+  "statement": "Метод удваивает элементы окна после `await`. Передай ему участок массива без копии и выведи весь массив.",
+  "starterCode": "using System.Threading.Tasks;\n\nint[] data = { 1, 2, 3, 4 };\nint start = 1, length = 2;\nawait Double(data[start..(start + length)]);\nConsole.WriteLine(string.Join(\",\", data));\n\nstatic async Task Double(Memory<int> window)\n{\n    await Task.CompletedTask;\n    var span = window.Span;\n    for (int i = 0; i < span.Length; i++)\n        span[i] *= 2;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1,4,6,4\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int start = 1, length = 2;",
+          "to": "int start = 0, length = 3;"
+        }
+      ],
+      "expectedStdout": "2,4,6,4\n"
+    }
+  ],
+  "hints": [
+    "Что создаёт срез data[1..3]?",
+    "Копию, изменения до массива не дойдут.",
+    "data.AsMemory(start, length)"
+  ],
+  "solution": "using System.Threading.Tasks;\n\nint[] data = { 1, 2, 3, 4 };\nint start = 1, length = 2;\nawait Double(data.AsMemory(start, length));\nConsole.WriteLine(string.Join(\",\", data));\n\nstatic async Task Double(Memory<int> window)\n{\n    await Task.CompletedTask;\n    var span = window.Span;\n    for (int i = 0; i < span.Length; i++)\n        span[i] *= 2;\n}\n",
+  "explanation": "Memory указывает на тот же массив.",
+  "difficulty": "medium",
+  "purpose": "Передать участок буфера в асинхронный метод без копии."
+}

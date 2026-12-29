@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-027",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Сначала срочное",
+  "statement": "Выведи события по приоритету: меньшее число раньше.",
+  "starterCode": "using System.Collections.Generic;\n\nint alarm = 1;\nvar queue = new Queue<string>();\nqueue.Enqueue(\"отчёт\");\nqueue.Enqueue(\"тревога\");\nqueue.Enqueue(\"проверка\");\nwhile (queue.Count > 0)\n    Console.WriteLine(queue.Dequeue());\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "тревога\nпроверка\nотчёт\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int alarm = 1;",
+          "to": "int alarm = 9;"
+        }
+      ],
+      "expectedStdout": "проверка\nотчёт\nтревога\n"
+    }
+  ],
+  "hints": [
+    "Чем заменить List и порядок добавления?",
+    "PriorityQueue<string, int>.",
+    "Enqueue(название, приоритет) и Dequeue в цикле."
+  ],
+  "solution": "using System.Collections.Generic;\n\nint alarm = 1;\nvar queue = new PriorityQueue<string, int>();\nqueue.Enqueue(\"отчёт\", 5);\nqueue.Enqueue(\"тревога\", alarm);\nqueue.Enqueue(\"проверка\", 3);\nwhile (queue.Count > 0)\n    Console.WriteLine(queue.Dequeue());\n",
+  "explanation": "Порядок зависит от приоритета, а не от времени добавления.",
+  "difficulty": "medium",
+  "purpose": "Выдать события по приоритету с порядком поступления."
+}

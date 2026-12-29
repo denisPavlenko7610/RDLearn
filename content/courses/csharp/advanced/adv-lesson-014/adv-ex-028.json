@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-028",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Равные по порядку",
+  "statement": "При одинаковом уровне события должны выходить в порядке поступления. Добавь номер в приоритет.",
+  "starterCode": "using System.Collections.Generic;\n\nstring[] names = { \"насос\", \"клапан\", \"датчик\" };\nvar queue = new PriorityQueue<string, int>();\nforeach (string name in names)\n    queue.Enqueue(name, 1);\nwhile (queue.Count > 0)\n    Console.WriteLine(queue.Dequeue());\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "насос\nклапан\nдатчик\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string[] names = { \"насос\", \"клапан\", \"датчик\" };",
+          "to": "string[] names = { \"B\", \"A\", \"C\" };"
+        }
+      ],
+      "expectedStdout": "B\nA\nC\n"
+    }
+  ],
+  "hints": [
+    "Что различает равные события?",
+    "Номер поступления.",
+    "Приоритет (уровень, номер) — кортеж."
+  ],
+  "solution": "using System.Collections.Generic;\n\nstring[] names = { \"насос\", \"клапан\", \"датчик\" };\nvar queue = new PriorityQueue<string, (int, int)>();\nfor (int i = 0; i < names.Length; i++)\n    queue.Enqueue(names[i], (1, i));\nwhile (queue.Count > 0)\n    Console.WriteLine(queue.Dequeue());\n",
+  "explanation": "Второй ключ делает порядок определённым.",
+  "difficulty": "medium",
+  "purpose": "Выдать события по приоритету с порядком поступления."
+}

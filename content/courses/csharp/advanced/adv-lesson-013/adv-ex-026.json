@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-026",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Шаги до отсутствующего",
+  "statement": "Посчитай, сколько элементов проверит линейный поиск. Если элемента нет, проверяются все.",
+  "starterCode": "int[] items = { 5, 3, 9, 1 };\nint wanted = 7;\nint steps = 0;\nbool found = false;\nforeach (int item in items)\n{\n    if (item == wanted)\n    {\n        found = true;\n        steps++;\n    }\n}\nConsole.WriteLine($\"{found} {steps}\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "False 4\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int wanted = 7;",
+          "to": "int wanted = 3;"
+        }
+      ],
+      "expectedStdout": "True 2\n"
+    }
+  ],
+  "hints": [
+    "Когда цикл прерывается?",
+    "Только когда нашёл.",
+    "steps++ внутри цикла и break при совпадении."
+  ],
+  "solution": "int[] items = { 5, 3, 9, 1 };\nint wanted = 7;\nint steps = 0;\nbool found = false;\nforeach (int item in items)\n{\n    steps++;\n    if (item == wanted)\n    {\n        found = true;\n        break;\n    }\n}\nConsole.WriteLine($\"{found} {steps}\");\n",
+  "explanation": "Отсутствие стоит полного просмотра.",
+  "difficulty": "medium",
+  "purpose": "Сравнить поиск в списке и множестве по числу шагов."
+}

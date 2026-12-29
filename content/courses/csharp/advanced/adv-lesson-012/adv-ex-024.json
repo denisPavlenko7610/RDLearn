@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-024",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Возврат после сбоя",
+  "statement": "Обработка может бросить исключение. Счётчик арендованных буферов после неё должен быть нулём.",
+  "starterCode": "int rented = 0;\nbool broken = true;\ntry\n{\n    Use(broken);\n    Console.WriteLine(\"готово\");\n}\ncatch (InvalidOperationException)\n{\n    Console.WriteLine(\"сбой\");\n}\nConsole.WriteLine(rented);\n\nvoid Use(bool fail)\n{\n    rented++;\n    if (fail)\n        throw new InvalidOperationException();\n    rented--;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "сбой\n0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "bool broken = true;",
+          "to": "bool broken = false;"
+        }
+      ],
+      "expectedStdout": "готово\n0\n"
+    }
+  ],
+  "hints": [
+    "Что выполняется и при исключении?",
+    "Блок finally.",
+    "Перенеси rented-- в finally."
+  ],
+  "solution": "int rented = 0;\nbool broken = true;\ntry\n{\n    Use(broken);\n    Console.WriteLine(\"готово\");\n}\ncatch (InvalidOperationException)\n{\n    Console.WriteLine(\"сбой\");\n}\nConsole.WriteLine(rented);\n\nvoid Use(bool fail)\n{\n    rented++;\n    try\n    {\n        if (fail)\n            throw new InvalidOperationException();\n    }\n    finally\n    {\n        rented--;\n    }\n}\n",
+  "explanation": "finally возвращает буфер при любом исходе.",
+  "difficulty": "easy",
+  "purpose": "Арендовать буфер, вернуть его и считать только свои данные."
+}
