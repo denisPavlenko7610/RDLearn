@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-060",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Своя ошибка",
+  "purpose": "По виду ошибки программа понимает, что ответить человеку.",
+  "statement": "Сделай `LimitError` наследником `Error` с полем `limit`. Функция `lift(kg)` бросает её, если вес больше 300. Внизу программа ловит ошибку и выводит `Не больше 300 кг`.",
+  "starterCode": "class LimitError {\n    constructor(limit) {\n        this.max = limit;\n    }\n}\n\nfunction lift(kg) {\n    if (kg > 300) throw new LimitError(300);\n    return \"Поднимаем\";\n}\n\ntry {\n    console.log(lift(450));\n} catch (error) {\n    if (error instanceof Error && error.limit) console.log(`Не больше ${error.limit} кг`);\n    else console.log(\"Другая ошибка\");\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Не больше 300 кг\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "lift(450)",
+          "to": "lift(300)"
+        }
+      ],
+      "expectedStdout": "Поднимаем\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "lift(450)",
+          "to": "lift(301)"
+        }
+      ],
+      "expectedStdout": "Не больше 300 кг\n"
+    }
+  ],
+  "hints": [
+    "Почему сейчас печатается «Другая ошибка»?",
+    "Передай сообщение в `super`, потом запиши `this.limit`.",
+    "class LimitError extends Error { constructor(limit) { super(\"Слишком тяжело\"); this.limit = limit; } }"
+  ],
+  "solution": "class LimitError extends Error {\n    constructor(limit) {\n        super(\"Слишком тяжело\");\n        this.limit = limit;\n    }\n}\n\nfunction lift(kg) {\n    if (kg > 300) throw new LimitError(300);\n    return \"Поднимаем\";\n}\n\ntry {\n    console.log(lift(450));\n} catch (error) {\n    if (error instanceof Error && error.limit) console.log(`Не больше ${error.limit} кг`);\n    else console.log(\"Другая ошибка\");\n}\n",
+  "explanation": "`instanceof` отличил ожидаемую ошибку от случайной.",
+  "difficulty": "medium"
+}

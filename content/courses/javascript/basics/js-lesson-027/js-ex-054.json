@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-054",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Самый частый гость",
+  "purpose": "Счётчик по именам строится за один проход.",
+  "statement": "Посчитай посещения в `Map` и выведи имя самого частого гостя и число его посещений. Если таких несколько, нужен тот, кто пришёл первым.",
+  "starterCode": "const guests = [\"Рен\", \"Кай\", \"Кай\"];\n\nconst visits = new Map();\nfor (const name of guests) {\n    visits.set(name, 1);\n}\n\nlet best = null;\nfor (const [name, count] of visits) {\n    if (best === null || count > best.count) best = { name, count };\n}\nconsole.log(best.name, best.count);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Кай 2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"Рен\", \"Кай\", \"Кай\"]",
+          "to": "[\"Дина\"]"
+        }
+      ],
+      "expectedStdout": "Дина 1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[\"Рен\", \"Кай\", \"Кай\"]",
+          "to": "[\"Сэм\", \"Лада\", \"Лада\", \"Сэм\"]"
+        }
+      ],
+      "expectedStdout": "Сэм 2\n"
+    }
+  ],
+  "hints": [
+    "Что вернёт `get` для нового имени?",
+    "Сначала собери счётчик, потом обойди пары и запомни лучшую.",
+    "visits.set(name, (visits.get(name) ?? 0) + 1);"
+  ],
+  "solution": "const guests = [\"Рен\", \"Кай\", \"Кай\"];\n\nconst visits = new Map();\nfor (const name of guests) {\n    visits.set(name, (visits.get(name) ?? 0) + 1);\n}\n\nlet best = null;\nfor (const [name, count] of visits) {\n    if (best === null || count > best.count) best = { name, count };\n}\nconsole.log(best.name, best.count);\n",
+  "explanation": "`Map` обходится в порядке добавления, поэтому при равенстве остаётся первый.",
+  "difficulty": "medium"
+}

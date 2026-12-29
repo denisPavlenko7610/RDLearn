@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-930",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Дрон на двух батареях",
+  "purpose": "Часть внутри легко заменить, не переписывая целое.",
+  "request": {
+    "programId": "double-battery",
+    "speaker": "delta",
+    "mood": "neutral",
+    "text": "ОДНОЙ БАТАРЕИ МАЛО. СОЕДИНИ ДВЕ. Я НЕ БОЮСЬ. Я ПРЕДУПРЕЖДАЮ.",
+    "after": {
+      "mood": "happy",
+      "text": "ЗАРЯДА ХВАТАЕТ НА ТУДА И ОБРАТНО. ОБРАТНО БЫЛО ВАЖНО."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "ПОВТОРНЫЙ ПОЛЁТ УСПЕШЕН. КОТ НАБЛЮДАЛ."
+    }
+  },
+  "statement": "Допиши `DoubleBattery`: внутри две батареи. `use(percent)` тратит сначала первую, остаток берёт у второй. `charge` это сумма зарядов.",
+  "starterCode": "class Battery {\n    charge = 100;\n    use(percent) {\n        this.charge -= percent;\n    }\n}\n\nclass DoubleBattery {\n    first = new Battery();\n    second = new Battery();\n\n    get charge() {\n        return this.first.charge + this.second.charge;\n    }\n\n    use(percent) {\n        this.first.use(percent);\n        this.second.use(percent);\n    }\n}\n\nconst drone = { battery: new DoubleBattery() };\ndrone.battery.use(130);\nconsole.log(drone.battery.first.charge, drone.battery.second.charge);\nconsole.log(drone.battery.charge);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "0 70\n70\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "drone.battery.use(130)",
+          "to": "drone.battery.use(60)"
+        }
+      ],
+      "expectedStdout": "40 100\n140\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "drone.battery.use(130)",
+          "to": "drone.battery.use(200)"
+        }
+      ],
+      "expectedStdout": "0 0\n0\n"
+    }
+  ],
+  "hints": [
+    "Сколько можно взять у первой, если просят больше, чем в ней есть?",
+    "Возьми меньшее из двух чисел, остальное отдай второй.",
+    "const fromFirst = Math.min(percent, this.first.charge);"
+  ],
+  "solution": "class Battery {\n    charge = 100;\n    use(percent) {\n        this.charge -= percent;\n    }\n}\n\nclass DoubleBattery {\n    first = new Battery();\n    second = new Battery();\n\n    get charge() {\n        return this.first.charge + this.second.charge;\n    }\n\n    use(percent) {\n        const fromFirst = Math.min(percent, this.first.charge);\n        this.first.use(fromFirst);\n        this.second.use(percent - fromFirst);\n    }\n}\n\nconst drone = { battery: new DoubleBattery() };\ndrone.battery.use(130);\nconsole.log(drone.battery.first.charge, drone.battery.second.charge);\nconsole.log(drone.battery.charge);\n",
+  "explanation": "Дрон не узнал, что батарей стало две: ему нужны только `use` и `charge`.",
+  "difficulty": "medium"
+}

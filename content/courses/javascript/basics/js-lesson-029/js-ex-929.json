@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-929",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Замок щитовой",
+  "purpose": "Счётчик ошибок спрятан, и обнулить его снаружи нельзя.",
+  "request": {
+    "programId": "panel-lock",
+    "speaker": "kai",
+    "mood": "thinking",
+    "text": "Замок должен закрыться после трёх ошибок. И чтобы никто не «поправил» счётчик снаружи. Да, Рен, я про тебя.",
+    "after": {
+      "mood": "laugh",
+      "text": "Рен попробовал. Замок даже не моргнул."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Дверь цела, нервы тоже. Хорошая защита скучная."
+    }
+  },
+  "statement": "Допиши `open(code)`: верный код открывает и возвращает `открыто`, неверный возвращает `неверно`. После трёх ошибок любой код возвращает `заблокировано`.",
+  "starterCode": "class PanelLock {\n    #code = 77;\n    #mistakes = 0;\n\n    open(code) {\n        return code === this.#code ? \"открыто\" : \"неверно\";\n    }\n}\n\nconst lock = new PanelLock();\nfor (const code of [1, 2, 3, 77]) {\n    console.log(lock.open(code));\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "неверно\nневерно\nневерно\nзаблокировано\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[1, 2, 3, 77]",
+          "to": "[77]"
+        }
+      ],
+      "expectedStdout": "открыто\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[1, 2, 3, 77]",
+          "to": "[5, 77, 6]"
+        }
+      ],
+      "expectedStdout": "неверно\nоткрыто\nневерно\n"
+    }
+  ],
+  "hints": [
+    "В каком порядке идут проверки?",
+    "Сначала блокировка, потом код, потом учёт ошибки.",
+    "if (this.#mistakes >= 3) return \"заблокировано\";"
+  ],
+  "solution": "class PanelLock {\n    #code = 77;\n    #mistakes = 0;\n\n    open(code) {\n        if (this.#mistakes >= 3) return \"заблокировано\";\n        if (code === this.#code) return \"открыто\";\n        this.#mistakes++;\n        return \"неверно\";\n    }\n}\n\nconst lock = new PanelLock();\nfor (const code of [1, 2, 3, 77]) {\n    console.log(lock.open(code));\n}\n",
+  "explanation": "Блокировка стоит первой, поэтому даже верный код уже не поможет.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-051",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Не тронь журнал",
+  "purpose": "Функция возвращает новый объект, а чужой оставляет как был.",
+  "statement": "Исправь `closeShift(shift)`: она возвращает копию смены с `open: false`, а исходная остаётся открытой.",
+  "starterCode": "function closeShift(shift) {\n    shift.open = false;\n    return shift;\n}\n\nconst shift = { name: \"Ночь\", people: 4, open: true };\nconst closed = closeShift(shift);\nconsole.log(shift.open, closed.open);\nconsole.log(closed.name, closed.people);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "true false\nНочь 4\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "name: \"Ночь\"",
+          "to": "name: \"Утро\""
+        }
+      ],
+      "expectedStdout": "true false\nУтро 4\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "people: 4",
+          "to": "people: 1"
+        }
+      ],
+      "expectedStdout": "true false\nНочь 1\n"
+    }
+  ],
+  "hints": [
+    "Почему исходная смена тоже закрылась?",
+    "Создай новый объект через три точки.",
+    "return { ...shift, open: false };"
+  ],
+  "solution": "function closeShift(shift) {\n    return { ...shift, open: false };\n}\n\nconst shift = { name: \"Ночь\", people: 4, open: true };\nconst closed = closeShift(shift);\nconsole.log(shift.open, closed.open);\nconsole.log(closed.name, closed.people);\n",
+  "explanation": "Тот, кто вызвал, получил ответ и не потерял свои данные.",
+  "difficulty": "easy"
+}

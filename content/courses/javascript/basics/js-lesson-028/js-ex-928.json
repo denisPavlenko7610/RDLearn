@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-928",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Житель макета",
+  "purpose": "Экземпляры живут по одному правилу, но каждый в своём состоянии.",
+  "request": {
+    "programId": "city-dweller",
+    "speaker": "aravind",
+    "mood": "neutral",
+    "text": "Мой житель гуляет до утра и падает без сил. Научи его беречь энергию, как взрослого.",
+    "after": {
+      "mood": "happy",
+      "text": "Он дошёл до дома сам. Почти слеза."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Теперь он спит, а я нет. Кто из нас программа?"
+    }
+  },
+  "statement": "Допиши метод `walk(blocks)`: каждый квартал тратит 10 энергии. Если сил не хватает, житель не идёт, а метод возвращает `false`. Иначе возвращает `true`.",
+  "starterCode": "class Dweller {\n    constructor(name, energy) {\n        this.name = name;\n        this.energy = energy;\n    }\n\n    walk(blocks) {\n        const cost = blocks * 10;\n        this.energy -= cost;\n        return true;\n    }\n}\n\nconst asya = new Dweller(\"Ася\", 50);\nconsole.log(asya.walk(3), asya.energy);\nconsole.log(asya.walk(4), asya.energy);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "true 20\nfalse 20\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "walk(3)",
+          "to": "walk(9)"
+        }
+      ],
+      "expectedStdout": "false 50\ntrue 10\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "new Dweller(\"Ася\", 50)",
+          "to": "new Dweller(\"Ася\", 10)"
+        }
+      ],
+      "expectedStdout": "false 10\nfalse 10\n"
+    }
+  ],
+  "hints": [
+    "Сколько энергии нужно на `blocks` кварталов?",
+    "Сначала проверь, потом трать.",
+    "if (cost > this.energy) return false;"
+  ],
+  "solution": "class Dweller {\n    constructor(name, energy) {\n        this.name = name;\n        this.energy = energy;\n    }\n\n    walk(blocks) {\n        const cost = blocks * 10;\n        if (cost > this.energy) return false;\n        this.energy -= cost;\n        return true;\n    }\n}\n\nconst asya = new Dweller(\"Ася\", 50);\nconsole.log(asya.walk(3), asya.energy);\nconsole.log(asya.walk(4), asya.energy);\n",
+  "explanation": "Проверка стоит до изменения, поэтому энергия никогда не уходит в минус.",
+  "difficulty": "medium"
+}

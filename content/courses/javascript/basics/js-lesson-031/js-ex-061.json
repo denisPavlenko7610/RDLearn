@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-061",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Кнопка и счётчик",
+  "purpose": "Обработчик передают так, чтобы метод помнил свой объект.",
+  "statement": "`press` вызывает переданную функцию. Сейчас программа падает. Передай обработчик так, чтобы счётчик увеличился.",
+  "starterCode": "const counter = {\n    count: 0,\n    add() {\n        this.count++;\n    },\n};\n\nfunction press(handler) {\n    handler();\n}\npress(counter.add);\nconsole.log(counter.count);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "count: 0",
+          "to": "count: 9"
+        }
+      ],
+      "expectedStdout": "10\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "count: 0",
+          "to": "count: -1"
+        }
+      ],
+      "expectedStdout": "0\n"
+    }
+  ],
+  "hints": [
+    "Что стоит слева от точки в момент вызова внутри `press`?",
+    "Оберни вызов стрелкой.",
+    "press(() => counter.add());"
+  ],
+  "solution": "const counter = {\n    count: 0,\n    add() {\n        this.count++;\n    },\n};\n\nfunction press(handler) {\n    handler();\n}\npress(() => counter.add());\nconsole.log(counter.count);\n",
+  "explanation": "Внутри стрелки вызов снова с точкой, и `this` на месте.",
+  "difficulty": "easy"
+}

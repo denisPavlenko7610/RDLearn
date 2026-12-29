@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-052",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Заказ из письма",
+  "purpose": "Текст превращают в объект, меняют и собирают обратно в текст.",
+  "statement": "В `text` заказ в формате JSON. Прибавь к `total` доставку `delivery`, поставь `status` равным `\"готов\"` и выведи новый JSON.",
+  "starterCode": "const text = '{\"id\":7,\"total\":300}';\nconst delivery = 50;\nconst order = { text };\norder.total = delivery;\nconsole.log(JSON.stringify(order));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "{\"id\":7,\"total\":350,\"status\":\"готов\"}\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"total\":300",
+          "to": "\"total\":0"
+        }
+      ],
+      "expectedStdout": "{\"id\":7,\"total\":50,\"status\":\"готов\"}\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "delivery = 50",
+          "to": "delivery = 120"
+        }
+      ],
+      "expectedStdout": "{\"id\":7,\"total\":420,\"status\":\"готов\"}\n"
+    }
+  ],
+  "hints": [
+    "Что вернёт `text.total`, пока это текст?",
+    "Разбери, измени поля, собери обратно.",
+    "const order = JSON.parse(text);"
+  ],
+  "solution": "const text = '{\"id\":7,\"total\":300}';\nconst delivery = 50;\nconst order = JSON.parse(text);\norder.total += delivery;\norder.status = \"готов\";\nconsole.log(JSON.stringify(order));\n",
+  "explanation": "Порядок полей сохранился, а новое поле встало в конец.",
+  "difficulty": "medium"
+}

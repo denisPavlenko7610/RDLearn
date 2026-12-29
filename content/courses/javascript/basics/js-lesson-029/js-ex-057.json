@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-057",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Термометр на двух шкалах",
+  "purpose": "`get` вычисляет значение из закрытого поля при каждом обращении.",
+  "statement": "Добавь `get fahrenheit()`: он возвращает температуру по Фаренгейту, то есть `C * 9 / 5 + 32`.",
+  "starterCode": "class Thermometer {\n    #celsius;\n\n    constructor(celsius) {\n        this.#celsius = celsius;\n    }\n\n    warm(degrees) {\n        this.#celsius += degrees;\n    }\n\n    get fahrenheit() {\n        return this.#celsius;\n    }\n}\n\nconst room = new Thermometer(20);\nconsole.log(room.fahrenheit);\nroom.warm(5);\nconsole.log(room.fahrenheit);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "68\n77\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "new Thermometer(20)",
+          "to": "new Thermometer(-40)"
+        }
+      ],
+      "expectedStdout": "-40\n-31\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "warm(5)",
+          "to": "warm(80)"
+        }
+      ],
+      "expectedStdout": "68\n212\n"
+    }
+  ],
+  "hints": [
+    "Нужно ли хранить второе число отдельно?",
+    "Считай его из `#celsius` в момент обращения.",
+    "return this.#celsius * 9 / 5 + 32;"
+  ],
+  "solution": "class Thermometer {\n    #celsius;\n\n    constructor(celsius) {\n        this.#celsius = celsius;\n    }\n\n    warm(degrees) {\n        this.#celsius += degrees;\n    }\n\n    get fahrenheit() {\n        return this.#celsius * 9 / 5 + 32;\n    }\n}\n\nconst room = new Thermometer(20);\nconsole.log(room.fahrenheit);\nroom.warm(5);\nconsole.log(room.fahrenheit);\n",
+  "explanation": "Хранится одно число, поэтому шкалы не могут разойтись.",
+  "difficulty": "easy"
+}

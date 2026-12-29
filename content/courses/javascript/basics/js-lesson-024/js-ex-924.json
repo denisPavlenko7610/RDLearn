@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-924",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Кто на посту",
+  "purpose": "Обход свойств отвечает, где смена неполная.",
+  "request": {
+    "programId": "posts-roster",
+    "speaker": "mira",
+    "mood": "thinking",
+    "text": "У каждого поста своё число дежурных. Найди, где их меньше двух, а я пока найду чай.",
+    "after": {
+      "mood": "happy",
+      "text": "Подмога уже идёт. И чай, кстати, нашёлся."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Все посты полные. Непривычно, но приятно."
+    }
+  },
+  "statement": "Выведи названия постов, где меньше `need` человек, каждое на своей строке. Последней строкой выведи, сколько людей на всех постах.",
+  "starterCode": "const posts = { вход: 3, крыша: 1, причал: 0 };\nconst need = 2;\n\nlet total = 0;\nfor (const name of Object.keys(posts)) {\n    console.log(name);\n    total++;\n}\nconsole.log(total);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "крыша\nпричал\n4\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "крыша: 1",
+          "to": "крыша: 5"
+        }
+      ],
+      "expectedStdout": "причал\n8\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "need = 2",
+          "to": "need = 4"
+        }
+      ],
+      "expectedStdout": "вход\nкрыша\nпричал\n4\n"
+    }
+  ],
+  "hints": [
+    "Как получить и название, и число?",
+    "Обойди `Object.entries(posts)` и копи сумму.",
+    "for (const [name, people] of Object.entries(posts))"
+  ],
+  "solution": "const posts = { вход: 3, крыша: 1, причал: 0 };\nconst need = 2;\n\nlet total = 0;\nfor (const [name, people] of Object.entries(posts)) {\n    if (people < need) console.log(name);\n    total += people;\n}\nconsole.log(total);\n",
+  "explanation": "Один обход и отобрал посты, и посчитал людей.",
+  "difficulty": "medium"
+}

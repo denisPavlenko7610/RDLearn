@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-048",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Сколько каких букв",
+  "purpose": "Объект служит счётчиком: имя свойства это буква.",
+  "statement": "Посчитай, сколько раз встречается каждая буква в `word`. Выведи пары `буква: число`, каждую на своей строке, в порядке первого появления.",
+  "starterCode": "const word = \"какао\";\n\nconst counts = {};\nfor (const letter of word) {\n    counts[letter] = 1;\n}\nfor (const [letter, count] of Object.entries(counts)) {\n    console.log(`${letter}: ${count}`);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "к: 2\nа: 2\nо: 1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "word = \"какао\"",
+          "to": "word = \"мама\""
+        }
+      ],
+      "expectedStdout": "м: 2\nа: 2\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "word = \"какао\"",
+          "to": "word = \"я\""
+        }
+      ],
+      "expectedStdout": "я: 1\n"
+    }
+  ],
+  "hints": [
+    "Что лежит в `counts[letter]`, пока букву не встречали?",
+    "Возьми старое число или ноль и прибавь единицу.",
+    "counts[letter] = (counts[letter] ?? 0) + 1;"
+  ],
+  "solution": "const word = \"какао\";\n\nconst counts = {};\nfor (const letter of word) {\n    counts[letter] = (counts[letter] ?? 0) + 1;\n}\nfor (const [letter, count] of Object.entries(counts)) {\n    console.log(`${letter}: ${count}`);\n}\n",
+  "explanation": "`??` превращает «ещё не было» в ноль.",
+  "difficulty": "medium"
+}

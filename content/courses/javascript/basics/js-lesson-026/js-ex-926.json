@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-926",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Посылка в архив",
+  "purpose": "Копия списка не даёт новым записям попасть в старый снимок.",
+  "request": {
+    "programId": "archive-snapshot",
+    "speaker": "iona",
+    "mood": "thinking",
+    "text": "Хочу снимок каталога на сегодня. Чтобы завтрашние книги в него не пробрались задним числом.",
+    "after": {
+      "mood": "happy",
+      "text": "Снимок честный. Завтрашние книги ждут своей очереди."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Ещё один день сохранён. Полка снимков растёт."
+    }
+  },
+  "statement": "Напиши `snapshot(catalog)`: верни новый объект с тем же `day` и **копией** списка `books`. Потом программа добавит книгу в каталог, а в снимке её быть не должно.",
+  "starterCode": "function snapshot(catalog) {\n    return { ...catalog };\n}\n\nconst catalog = { day: 12, books: [\"Атлас\"] };\nconst saved = snapshot(catalog);\ncatalog.books.push(\"Письма\");\nconsole.log(saved.day, saved.books.length);\nconsole.log(catalog.books.at(-1));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "12 1\nПисьма\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"Атлас\"]",
+          "to": "[\"Атлас\", \"Лоция\", \"План\"]"
+        }
+      ],
+      "expectedStdout": "12 3\nПисьма\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"Письма\"",
+          "to": "\"Карты\""
+        }
+      ],
+      "expectedStdout": "12 1\nКарты\n"
+    }
+  ],
+  "hints": [
+    "Сколько списков существует, если написать `{ ...catalog }`?",
+    "Список внутри скопируй отдельно.",
+    "return { ...catalog, books: [...catalog.books] };"
+  ],
+  "solution": "function snapshot(catalog) {\n    return { ...catalog, books: [...catalog.books] };\n}\n\nconst catalog = { day: 12, books: [\"Атлас\"] };\nconst saved = snapshot(catalog);\ncatalog.books.push(\"Письма\");\nconsole.log(saved.day, saved.books.length);\nconsole.log(catalog.books.at(-1));\n",
+  "explanation": "Верхний слой копируют одни три точки, список внутри другие.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-055",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Не перелить бак",
+  "purpose": "Правило «не больше объёма» живёт рядом с самими данными.",
+  "statement": "Допиши метод `fill(liters)`: он доливает воду, но не больше `capacity`.",
+  "starterCode": "class Tank {\n    constructor(capacity) {\n        this.capacity = capacity;\n        this.level = 0;\n    }\n\n    fill(liters) {\n        this.level = liters;\n    }\n}\n\nconst tank = new Tank(100);\ntank.fill(40);\ntank.fill(30);\nconsole.log(tank.level);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "70\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "fill(30)",
+          "to": "fill(500)"
+        }
+      ],
+      "expectedStdout": "100\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "new Tank(100)",
+          "to": "new Tank(20)"
+        }
+      ],
+      "expectedStdout": "20\n"
+    }
+  ],
+  "hints": [
+    "Что случится, если долить больше, чем помещается?",
+    "Сложи и ограничь через `Math.min`.",
+    "this.level = Math.min(this.level + liters, this.capacity);"
+  ],
+  "solution": "class Tank {\n    constructor(capacity) {\n        this.capacity = capacity;\n        this.level = 0;\n    }\n\n    fill(liters) {\n        this.level = Math.min(this.level + liters, this.capacity);\n    }\n}\n\nconst tank = new Tank(100);\ntank.fill(40);\ntank.fill(30);\nconsole.log(tank.level);\n",
+  "explanation": "Переполнить бак нельзя, откуда бы его ни наполняли.",
+  "difficulty": "easy"
+}

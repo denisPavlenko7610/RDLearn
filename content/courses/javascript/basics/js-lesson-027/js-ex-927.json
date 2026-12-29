@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-927",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Кто не вышел на связь",
+  "purpose": "Два списка сравнивают через набор, а не перебором каждого с каждым.",
+  "request": {
+    "programId": "silent-posts",
+    "speaker": "zoya",
+    "mood": "thinking",
+    "text": "Перекличка закончилась, а я не помню, кто промолчал. Список постов есть, список ответивших тоже!",
+    "after": {
+      "mood": "happy",
+      "text": "Нашлись! Один просто забыл включить микрофон."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Опять тот же пост. Дарю им наклейку «Кнопка здесь»."
+    }
+  },
+  "statement": "Выведи посты из `posts`, которых нет в `answered`, каждый на своей строке. Если ответили все, выведи `Все на связи`.",
+  "starterCode": "const posts = [\"Маяк\", \"Крыша\", \"Депо\"];\nconst answered = [\"Маяк\", \"Депо\", \"Маяк\"];\nconst silent = answered;\nconsole.log(silent.length > 0 ? silent.join(\"\\n\") : \"Все на связи\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Крыша\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"Маяк\", \"Депо\", \"Маяк\"]",
+          "to": "[\"Маяк\", \"Депо\", \"Крыша\"]"
+        }
+      ],
+      "expectedStdout": "Все на связи\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[\"Маяк\", \"Депо\", \"Маяк\"]",
+          "to": "[]"
+        }
+      ],
+      "expectedStdout": "Маяк\nКрыша\nДепо\n"
+    }
+  ],
+  "hints": [
+    "На какой вопрос быстро отвечает `Set`?",
+    "Сделай набор из ответивших и отфильтруй посты.",
+    "const silent = posts.filter(post => !heard.has(post));"
+  ],
+  "solution": "const posts = [\"Маяк\", \"Крыша\", \"Депо\"];\nconst answered = [\"Маяк\", \"Депо\", \"Маяк\"];\nconst heard = new Set(answered);\nconst silent = posts.filter(post => !heard.has(post));\nconsole.log(silent.length > 0 ? silent.join(\"\\n\") : \"Все на связи\");\n",
+  "explanation": "Набор строится один раз, а спрашивают его для каждого поста.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-056",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Список дел",
+  "purpose": "Экземпляр хранит свой список и отвечает на вопросы о нём.",
+  "statement": "Напиши класс `TodoList`: `add(title)` добавляет дело, `done(title)` отмечает выполненным, `left()` возвращает число невыполненных.",
+  "starterCode": "class TodoList {\n    items = [];\n\n    add(title) {\n        this.items.push({ title, isDone: false });\n    }\n    done(title) {}\n\n    left() {\n        return this.items.length;\n    }\n}\n\nconst list = new TodoList();\nlist.add(\"чай\");\nlist.add(\"журнал\");\nlist.done(\"чай\");\nconsole.log(list.left());\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "list.done(\"чай\")",
+          "to": "list.done(\"сон\")"
+        }
+      ],
+      "expectedStdout": "2\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "list.done(\"чай\")",
+          "to": "list.add(\"обход\")"
+        }
+      ],
+      "expectedStdout": "3\n"
+    }
+  ],
+  "hints": [
+    "Что нужно помнить о каждом деле?",
+    "Храни объекты с `title` и `isDone`, в `done` найди нужный.",
+    "return this.items.filter(item => !item.isDone).length;"
+  ],
+  "solution": "class TodoList {\n    items = [];\n\n    add(title) {\n        this.items.push({ title, isDone: false });\n    }\n    done(title) {\n        const item = this.items.find(item => item.title === title);\n        if (item) item.isDone = true;\n    }\n\n    left() {\n        return this.items.filter(item => !item.isDone).length;\n    }\n}\n\nconst list = new TodoList();\nlist.add(\"чай\");\nlist.add(\"журнал\");\nlist.done(\"чай\");\nconsole.log(list.left());\n",
+  "explanation": "`?.` помогает не упасть, если такого дела нет.",
+  "difficulty": "medium"
+}

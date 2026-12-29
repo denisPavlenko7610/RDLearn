@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-062",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Список с заголовком",
+  "purpose": "Стрелка внутри метода берёт `this` у самого метода.",
+  "statement": "Метод `lines()` должен вернуть массив строк вида `Меню: чай`. Исправь функцию внутри `map`.",
+  "starterCode": "class Menu {\n    title = \"Меню\";\n    items = [\"чай\", \"суп\"];\n\n    lines() {\n        return this.items.map(function (item) {\n            return `${this.title}: ${item}`;\n        });\n    }\n}\n\nconsole.log(new Menu().lines().join(\"\\n\"));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Меню: чай\nМеню: суп\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"чай\", \"суп\"]",
+          "to": "[\"какао\"]"
+        }
+      ],
+      "expectedStdout": "Меню: какао\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "title = \"Меню\"",
+          "to": "title = \"Ночью\""
+        }
+      ],
+      "expectedStdout": "Ночью: чай\nНочью: суп\n"
+    }
+  ],
+  "hints": [
+    "Чему равен `this` в обычной функции, которую вызвал `map`?",
+    "Замени её стрелочной.",
+    "return this.items.map(item => `${this.title}: ${item}`);"
+  ],
+  "solution": "class Menu {\n    title = \"Меню\";\n    items = [\"чай\", \"суп\"];\n\n    lines() {\n        return this.items.map(item => `${this.title}: ${item}`);\n    }\n}\n\nconsole.log(new Menu().lines().join(\"\\n\"));\n",
+  "explanation": "Стрелка своего `this` не заводит, поэтому заголовок нашёлся.",
+  "difficulty": "medium"
+}

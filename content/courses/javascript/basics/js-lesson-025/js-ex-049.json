@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-049",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Адрес одной строкой",
+  "purpose": "Нужные поля достают сразу, вместе с запасным значением.",
+  "statement": "Напиши `format`, которая из объекта с полями `city`, `street` и, возможно, `flat` собирает `Город, Улица, кв. 5`. Без квартиры последней части нет.",
+  "starterCode": "function format(address) {\n    return `${address}`;\n}\n\nconsole.log(format({ city: \"Порт\", street: \"Лесная 2\", flat: 5, floor: 3 }));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Порт, Лесная 2, кв. 5\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "flat: 5",
+          "to": "flat: 0"
+        }
+      ],
+      "expectedStdout": "Порт, Лесная 2\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "street: \"Лесная 2\"",
+          "to": "street: \"Мостовая 9\""
+        }
+      ],
+      "expectedStdout": "Порт, Мостовая 9, кв. 5\n"
+    }
+  ],
+  "hints": [
+    "Чему равно `flat`, если его не передали?",
+    "Достань поля в параметрах и выбери хвост по `flat`.",
+    "return `${city}, ${street}${flat ? `, кв. ${flat}` : \"\"}`;"
+  ],
+  "solution": "function format({ city, street, flat }) {\n    return `${city}, ${street}${flat ? `, кв. ${flat}` : \"\"}`;\n}\n\nconsole.log(format({ city: \"Порт\", street: \"Лесная 2\", flat: 5, floor: 3 }));\n",
+  "explanation": "Лишние поля объекта функцию не беспокоят.",
+  "difficulty": "easy"
+}

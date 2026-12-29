@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-058",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Кошелёк с правилами",
+  "purpose": "Закрытое поле меняется только там, где есть проверка.",
+  "statement": "Допиши `spend(amount)`: если денег хватает, спиши и верни `true`, иначе ничего не меняй и верни `false`. Отрицательную сумму тоже не принимай.",
+  "starterCode": "class Wallet {\n    #balance = 300;\n\n    get balance() {\n        return this.#balance;\n    }\n\n    spend(amount) {\n        this.#balance += amount;\n        return true;\n    }\n}\n\nconst wallet = new Wallet();\nconsole.log(wallet.spend(120));\nconsole.log(wallet.balance);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "true\n180\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "spend(120)",
+          "to": "spend(500)"
+        }
+      ],
+      "expectedStdout": "false\n300\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "spend(120)",
+          "to": "spend(-100)"
+        }
+      ],
+      "expectedStdout": "false\n300\n"
+    }
+  ],
+  "hints": [
+    "Что произойдёт, если потратить минус сто?",
+    "Одна проверка на два плохих случая, потом списание.",
+    "if (amount <= 0 || amount > this.#balance) return false;"
+  ],
+  "solution": "class Wallet {\n    #balance = 300;\n\n    get balance() {\n        return this.#balance;\n    }\n\n    spend(amount) {\n        if (amount <= 0 || amount > this.#balance) return false;\n        this.#balance -= amount;\n        return true;\n    }\n}\n\nconst wallet = new Wallet();\nconsole.log(wallet.spend(120));\nconsole.log(wallet.balance);\n",
+  "explanation": "Без первой половины проверки «трата» минус ста добавила бы сотню.",
+  "difficulty": "medium"
+}

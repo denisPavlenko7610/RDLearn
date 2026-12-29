@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-925",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Копия чертежа",
+  "purpose": "Вариант строят из оригинала, и оригинал остаётся верным.",
+  "request": {
+    "programId": "blueprint-copy",
+    "speaker": "ren",
+    "mood": "neutral",
+    "text": "Сделай вариант чертежа помощнее. Но оригинал не трогай: он один, и на нём ещё кофейное пятно тридцатилетней выдержки.",
+    "after": {
+      "mood": "happy",
+      "text": "Вариант отдельно, пятно отдельно. Работаем."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Третий вариант. Пятно всё ещё лучшая часть чертежа."
+    }
+  },
+  "statement": "Напиши `upgrade(plan, extra)`: верни копию плана, где `power` больше на `extra`, а `version` больше на единицу. Выведи новый план и мощность старого.",
+  "starterCode": "function upgrade(plan, extra) {\n    plan.power += extra;\n    return plan;\n}\n\nconst original = { name: \"ГЗ\", power: 40, version: 1 };\nconst next = upgrade(original, 15);\nconsole.log(next.name, next.power, next.version);\nconsole.log(original.power);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "ГЗ 55 2\n40\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "upgrade(original, 15)",
+          "to": "upgrade(original, 0)"
+        }
+      ],
+      "expectedStdout": "ГЗ 40 2\n40\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "power: 40",
+          "to": "power: 100"
+        }
+      ],
+      "expectedStdout": "ГЗ 115 2\n100\n"
+    }
+  ],
+  "hints": [
+    "Что будет со старым планом, если писать в него напрямую?",
+    "Разложи план тремя точками, потом запиши новые поля.",
+    "return { ...plan, power: plan.power + extra, version: plan.version + 1 };"
+  ],
+  "solution": "function upgrade(plan, extra) {\n    return { ...plan, power: plan.power + extra, version: plan.version + 1 };\n}\n\nconst original = { name: \"ГЗ\", power: 40, version: 1 };\nconst next = upgrade(original, 15);\nconsole.log(next.name, next.power, next.version);\nconsole.log(original.power);\n",
+  "explanation": "Новые поля записаны после трёх точек, поэтому победили они.",
+  "difficulty": "medium"
+}

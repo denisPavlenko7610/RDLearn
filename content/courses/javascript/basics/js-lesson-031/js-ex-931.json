@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-931",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Заказ по звонку",
+  "purpose": "Метод отдают чужому коду вместе с объектом.",
+  "request": {
+    "programId": "order-bell",
+    "speaker": "sam",
+    "mood": "neutral",
+    "text": "Звонок звенит, а заказ не записывается. Говорит, что не знает, куда. Блокнот же вот он!",
+    "after": {
+      "mood": "happy",
+      "text": "Звонок нашёл блокнот. Кухня нашла работу. Все при деле."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Звонили дважды. Второй раз просто понравился звук."
+    }
+  },
+  "statement": "Функция `ring(times, action)` вызывает `action` с номером звонка. Передай ей `pad.write` так, чтобы записи попали в `pad`.",
+  "starterCode": "const pad = {\n    notes: [],\n    write(number) {\n        this.notes.push(`Заказ ${number}`);\n    },\n};\n\nfunction ring(times, action) {\n    for (let i = 1; i <= times; i++) action(i);\n}\n\nconst count = 2;\nring(count, pad.write);\nconsole.log(pad.notes.join(\", \"));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Заказ 1, Заказ 2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "count = 2",
+          "to": "count = 1"
+        }
+      ],
+      "expectedStdout": "Заказ 1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "count = 2",
+          "to": "count = 4"
+        }
+      ],
+      "expectedStdout": "Заказ 1, Заказ 2, Заказ 3, Заказ 4\n"
+    }
+  ],
+  "hints": [
+    "Почему `this.notes` не найден?",
+    "Стрелка получает номер и сама вызывает `pad.write`.",
+    "ring(count, number => pad.write(number));"
+  ],
+  "solution": "const pad = {\n    notes: [],\n    write(number) {\n        this.notes.push(`Заказ ${number}`);\n    },\n};\n\nfunction ring(times, action) {\n    for (let i = 1; i <= times; i++) action(i);\n}\n\nconst count = 2;\nring(count, number => pad.write(number));\nconsole.log(pad.notes.join(\", \"));\n",
+  "explanation": "Аргумент от звонка надо принять и передать дальше.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-050",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Настройки поверх обычных",
+  "purpose": "Новый объект собирают слоями, а исходные не трогают.",
+  "statement": "Собери `result`: сначала `defaults`, поверх `saved`, поверх `now`. Выведи тему, громкость и язык через пробел, а второй строкой громкость из `defaults`.",
+  "starterCode": "const defaults = { theme: \"тёмная\", volume: 5, language: \"ru\" };\nconst saved = { volume: 9 };\nconst now = { theme: \"светлая\" };\nconst result = Object.assign(defaults, now, saved, { volume: 5 });\nconsole.log(result.theme, result.volume, result.language);\nconsole.log(defaults.volume);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "светлая 9 ru\n5\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "volume: 9",
+          "to": "volume: 1"
+        }
+      ],
+      "expectedStdout": "светлая 1 ru\n5\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ theme: \"светлая\" }",
+          "to": "{ language: \"uk\" }"
+        }
+      ],
+      "expectedStdout": "тёмная 9 uk\n5\n"
+    }
+  ],
+  "hints": [
+    "Чья громкость должна победить?",
+    "Раскладывай слои от самого слабого к самому сильному.",
+    "const result = { ...defaults, ...saved, ...now };"
+  ],
+  "solution": "const defaults = { theme: \"тёмная\", volume: 5, language: \"ru\" };\nconst saved = { volume: 9 };\nconst now = { theme: \"светлая\" };\nconst result = { ...defaults, ...saved, ...now };\nconsole.log(result.theme, result.volume, result.language);\nconsole.log(defaults.volume);\n",
+  "explanation": "`defaults` не изменился, поэтому настройки можно сбросить в любой момент.",
+  "difficulty": "medium"
+}

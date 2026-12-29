@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "js-ex-059",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Ночной билет",
+  "purpose": "Наследник меняет только то, чем отличается.",
+  "statement": "Допиши класс `NightTicket`: его цена на `extra` больше обычной. Конструктор получает направление, цену и `extra`.",
+  "starterCode": "class Ticket {\n    constructor(to, price) {\n        this.to = to;\n        this.price = price;\n    }\n    cost() {\n        return this.price;\n    }\n    describe() {\n        return `${this.to}: ${this.cost()} ₽`;\n    }\n}\n\nclass NightTicket extends Ticket {}\n\nconsole.log(new NightTicket(\"Маяк\", 80, 20).describe());\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Маяк: 100 ₽\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"Маяк\", 80, 20",
+          "to": "\"Маяк\", 80, 0"
+        }
+      ],
+      "expectedStdout": "Маяк: 80 ₽\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"Маяк\", 80, 20",
+          "to": "\"Депо\", 50, 45"
+        }
+      ],
+      "expectedStdout": "Депо: 95 ₽\n"
+    }
+  ],
+  "hints": [
+    "Что нужно вызвать в конструкторе раньше всего?",
+    "Сначала `super(to, price)`, потом `this.extra = extra`, и свой `cost`.",
+    "return super.cost() + this.extra;"
+  ],
+  "solution": "class Ticket {\n    constructor(to, price) {\n        this.to = to;\n        this.price = price;\n    }\n    cost() {\n        return this.price;\n    }\n    describe() {\n        return `${this.to}: ${this.cost()} ₽`;\n    }\n}\n\nclass NightTicket extends Ticket {\n    constructor(to, price, extra) {\n        super(to, price);\n        this.extra = extra;\n    }\n    cost() {\n        return super.cost() + this.extra;\n    }\n}\n\nconsole.log(new NightTicket(\"Маяк\", 80, 20).describe());\n",
+  "explanation": "Метод `describe` остался общим и подхватил новую цену.",
+  "difficulty": "easy"
+}
