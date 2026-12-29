@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-108",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Чистый запуск",
+  "purpose": "Ограничить набор имён, доступных сценарию.",
+  "statement": "Запусти сценарий `runs` раз, каждый раз с новым окружением, и выведи последнее значение `count`.",
+  "starterCode": "local runs = 3\nlocal function script(env)\n    env.count = env.count + 1\nend\nlocal env = {count = 0}\nfor _ = 1, runs do\n    script(env)\nend\nprint(env.count, runs)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1\t3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local runs = 3",
+          "to": "local runs = 5"
+        }
+      ],
+      "expectedStdout": "1\t5\n"
+    }
+  ],
+  "hints": [
+    "Где создавать окружение?",
+    "Внутри цикла.",
+    "local env = {count = 0} внутри цикла"
+  ],
+  "solution": "local runs = 3\nlocal function script(env)\n    env.count = env.count + 1\nend\nlocal last = 0\nfor _ = 1, runs do\n    local env = {count = 0}\n    script(env)\n    last = env.count\nend\nprint(last, runs)\n",
+  "explanation": "Каждый запуск начинает с нуля.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "lua-clean-run",
+    "speaker": "mira",
+    "mood": "neutral",
+    "text": "Каждый запуск сценария должен начинаться с чистого листа.",
+    "after": {
+      "mood": "neutral",
+      "text": "Единица после трёх запусков. Чисто."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "И после пяти тоже."
+    }
+  }
+}

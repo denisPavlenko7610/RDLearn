@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-103",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Свой счётчик",
+  "purpose": "Создать функцию, которая помнит своё состояние.",
+  "statement": "Напиши `counter()`, возвращающую функцию-счётчик; вызови её `n` раз и выведи последнее значение.",
+  "starterCode": "local n = 3\n-- Напиши counter и вызови его n раз\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local n = 3",
+          "to": "local n = 1"
+        }
+      ],
+      "expectedStdout": "1\n"
+    }
+  ],
+  "hints": [
+    "Где держать счёт?",
+    "В локальной переменной снаружи возвращаемой функции.",
+    "local c = 0, затем return function() ... end"
+  ],
+  "solution": "local n = 3\nlocal function counter()\n    local c = 0\n    return function()\n        c = c + 1\n        return c\n    end\nend\nlocal next_value = counter()\nlocal last = 0\nfor _ = 1, n do\n    last = next_value()\nend\nprint(last)\n",
+  "explanation": "Состояние скрыто внутри замыкания.",
+  "difficulty": "easy"
+}

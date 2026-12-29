@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-110",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Замени and/or",
+  "purpose": "Убрать повторы и проверить, что поведение не изменилось.",
+  "statement": "Функция должна вернуть `false`, когда `closed` истинно. Почини и выведи результат.",
+  "starterCode": "local closed = true\nlocal function allow(c)\n    return c and false or \"открыто\"\nend\nprint(allow(closed))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "false\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local closed = true",
+          "to": "local closed = false"
+        }
+      ],
+      "expectedStdout": "открыто\n"
+    }
+  ],
+  "hints": [
+    "Почему and/or вернул не то?",
+    "Значение false уходит в ветку or.",
+    "if c then return false end"
+  ],
+  "solution": "local closed = true\nlocal function allow(c)\n    if c then\n        return false\n    end\n    return \"открыто\"\nend\nprint(allow(closed))\n",
+  "explanation": "С ложным результатом нужен обычный if.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "lua-gate-flag",
+    "speaker": "kai",
+    "mood": "worried",
+    "text": "Закрытый шлюз показывается открытым.",
+    "after": {
+      "mood": "happy",
+      "text": "Теперь закрыт — закрыт."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Открытый открыт."
+    }
+  }
+}

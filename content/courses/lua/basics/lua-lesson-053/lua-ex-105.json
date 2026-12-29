@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-105",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Приход и расход",
+  "purpose": "Сделать две функции с общим скрытым состоянием.",
+  "statement": "Напиши `add` и `get` с общим запасом, добавь `first`, спиши `second` и выведи остаток.",
+  "starterCode": "local first, second = 5, 2\n-- Напиши make, add и get\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local first, second = 5, 2",
+          "to": "local first, second = 10, 10"
+        }
+      ],
+      "expectedStdout": "0\n"
+    }
+  ],
+  "hints": [
+    "Что должны разделять функции?",
+    "Одну локальную amount.",
+    "local amount = 0 внутри make"
+  ],
+  "solution": "local first, second = 5, 2\nlocal function make()\n    local amount = 0\n    local function add(n) amount = amount + n end\n    local function get() return amount end\n    return add, get\nend\nlocal add, get = make()\nadd(first)\nadd(-second)\nprint(get())\n",
+  "explanation": "Менять запас можно только через add.",
+  "difficulty": "medium"
+}

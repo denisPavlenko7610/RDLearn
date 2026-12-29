@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-109",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Одна функция вместо копий",
+  "purpose": "Убрать повторы и проверить, что поведение не изменилось.",
+  "statement": "Замени три одинаковые строки расчёта функцией `fee` (10 + 2·вес) и выведи три тарифа.",
+  "starterCode": "local a, b, c = 1, 2, 3\n-- Напиши fee и выведи три тарифа\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "12\t14\t16\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local a, b, c = 1, 2, 3",
+          "to": "local a, b, c = 4, 5, 6"
+        }
+      ],
+      "expectedStdout": "18\t20\t22\n"
+    }
+  ],
+  "hints": [
+    "Что повторяется?",
+    "Формула 10 + w * 2.",
+    "local function fee(w) return 10 + w * 2 end"
+  ],
+  "solution": "local a, b, c = 1, 2, 3\nlocal function fee(w)\n    return 10 + w * 2\nend\nprint(fee(a), fee(b), fee(c))\n",
+  "explanation": "Формула теперь живёт в одном месте.",
+  "difficulty": "easy"
+}

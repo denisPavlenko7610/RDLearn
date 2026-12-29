@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-128",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Сохранить пустое",
+  "purpose": "Разделить строку на поля, не теряя пустые.",
+  "statement": "Почини разбор: пустые поля должны считаться. Выведи число полей.",
+  "starterCode": "local line = \"a;;b\"\nlocal count = 0\nfor _ in string.gmatch(line, \"[^;]+\") do\n    count = count + 1\nend\nprint(count)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local line = \"a;;b\"",
+          "to": "local line = \"a;b\""
+        }
+      ],
+      "expectedStdout": "2\n"
+    }
+  ],
+  "hints": [
+    "Что поставить, чтобы поле могло быть пустым?",
+    "* вместо + и ; в конец строки.",
+    "string.gmatch(line .. \";\", \"([^;]*);\")"
+  ],
+  "solution": "local line = \"a;;b\"\nlocal count = 0\nfor _ in string.gmatch(line .. \";\", \"([^;]*);\") do\n    count = count + 1\nend\nprint(count)\n",
+  "explanation": "Пустые значения видны и считаются.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "lua-empty-fields",
+    "speaker": "delta",
+    "mood": "worried",
+    "text": "Пропуски в отчёте исчезают, и столбцы съезжают.",
+    "after": {
+      "mood": "proud",
+      "text": "Пустое поле на месте."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Два поля без пропусков — два."
+    }
+  }
+}

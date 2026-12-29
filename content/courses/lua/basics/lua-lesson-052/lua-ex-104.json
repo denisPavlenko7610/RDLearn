@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-104",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Функции с разными номерами",
+  "purpose": "Создать функцию, которая помнит своё состояние.",
+  "statement": "Почини: каждая функция должна возвращать свой номер. Выведи первый и третий.",
+  "starterCode": "local limit = 3\nlocal list = {}\nlocal i = 1\nwhile i <= limit do\n    list[i] = function() return i end\n    i = i + 1\nend\nprint(list[1](), list[limit]())\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1\t3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local limit = 3",
+          "to": "local limit = 4"
+        }
+      ],
+      "expectedStdout": "1\t4\n"
+    }
+  ],
+  "hints": [
+    "Почему все возвращают одно?",
+    "Все видят одну i. Сделай копию внутри тела.",
+    "local j = i"
+  ],
+  "solution": "local limit = 3\nlocal list = {}\nlocal i = 1\nwhile i <= limit do\n    local j = i\n    list[i] = function() return j end\n    i = i + 1\nend\nprint(list[1](), list[limit]())\n",
+  "explanation": "У каждого повтора появилась своя переменная.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "lua-door-numbers",
+    "speaker": "arsen",
+    "mood": "neutral",
+    "text": "Все кнопки вагонов называют один и тот же номер.",
+    "after": {
+      "mood": "happy",
+      "text": "Первый и третий — разные."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "С четырьмя вагонами тоже."
+    }
+  }
+}

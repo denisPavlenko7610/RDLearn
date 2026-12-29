@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-130",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Первые буквы",
+  "purpose": "Отличить длину в байтах от длины в символах и обрезать по границе.",
+  "statement": "Выведи первые `n` символов `name`, не разрезая буквы.",
+  "starterCode": "local name = \"Аравинд\"\nlocal n = 2\nprint(string.sub(name, 1, n))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Ар\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local n = 2",
+          "to": "local n = 3"
+        }
+      ],
+      "expectedStdout": "Ара\n"
+    }
+  ],
+  "hints": [
+    "Где начинается символ n+1?",
+    "utf8.offset(name, n + 1) даёт его первый байт.",
+    "string.sub(name, 1, utf8.offset(name, n + 1) - 1)"
+  ],
+  "solution": "local name = \"Аравинд\"\nlocal n = 2\nlocal stop = utf8.offset(name, n + 1)\nprint(string.sub(name, 1, stop - 1))\n",
+  "explanation": "Обрезаем перед началом следующего символа.",
+  "difficulty": "medium",
+  "request": {
+    "programId": "lua-badge-cut",
+    "speaker": "mira",
+    "mood": "worried",
+    "text": "Имя на бейдже обрезается посреди буквы.",
+    "after": {
+      "mood": "happy",
+      "text": "Две целые буквы."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Три тоже целые."
+    }
+  }
+}

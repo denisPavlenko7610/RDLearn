@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-124",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Первая пара",
+  "purpose": "Получить несколько частей строки захватами.",
+  "statement": "Почини шаблон: из `text` нужна только первая пара ключ=значение.",
+  "starterCode": "local text = \"a=1;b=2\"\nlocal key, value = string.match(text, \"(.+)=(.+)\")\nprint(key, value)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "a\t1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local text = \"a=1;b=2\"",
+          "to": "local text = \"speed=40;mode=2\""
+        }
+      ],
+      "expectedStdout": "speed\t40\n"
+    }
+  ],
+  "hints": [
+    "Что захватывает .+ ?",
+    "Слишком много. Запрети ; и =.",
+    "\"^([^=;]+)=([^;]+)\""
+  ],
+  "solution": "local text = \"a=1;b=2\"\nlocal key, value = string.match(text, \"^([^=;]+)=([^;]+)\")\nprint(key, value)\n",
+  "explanation": "Набор «всё кроме разделителей» не выходит за пару.",
+  "difficulty": "easy"
+}

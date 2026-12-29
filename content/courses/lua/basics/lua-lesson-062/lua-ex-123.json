@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-123",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Имя и значение",
+  "purpose": "Получить несколько частей строки захватами.",
+  "statement": "Разбери `line` вида «имя: число» и выведи «имя=число» или «формат».",
+  "starterCode": "local line = \"T-42: 7.5\"\n-- Разбери строку\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "T-42=7.5\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local line = \"T-42: 7.5\"",
+          "to": "local line = \"сломано\""
+        }
+      ],
+      "expectedStdout": "формат\n"
+    }
+  ],
+  "hints": [
+    "Что проверить, если шаблон не совпал?",
+    "name равно nil.",
+    "if name then ... else print(\"формат\") end"
+  ],
+  "solution": "local line = \"T-42: 7.5\"\nlocal name, value = string.match(line, \"^([%w-]+): ([%d.]+)$\")\nif name then\n    print(name .. \"=\" .. value)\nelse\n    print(\"формат\")\nend\n",
+  "explanation": "Неверная строка даёт nil, а не обрывок.",
+  "difficulty": "medium",
+  "request": {
+    "programId": "lua-reading-parse",
+    "speaker": "iona",
+    "mood": "neutral",
+    "text": "Приходят показания «имя: значение», иногда мусор.",
+    "after": {
+      "mood": "happy",
+      "text": "Имя и значение разложены."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Это не показание."
+    }
+  }
+}

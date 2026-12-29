@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-126",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Заполнить шаблон",
+  "purpose": "Заменить все совпадения и заполнить шаблон из таблицы.",
+  "statement": "Замени {name} значениями из `data`; неизвестные — на «?».",
+  "starterCode": "local template = \"{name}: {role}\"\nlocal data = {name = \"Мира\", role = \"дежурный\"}\n-- Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Мира: дежурный\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local template = \"{name}: {role}\"",
+          "to": "local template = \"{name} {age}\""
+        }
+      ],
+      "expectedStdout": "Мира ?\n"
+    }
+  ],
+  "hints": [
+    "Чем заменять захваченное имя?",
+    "Значением data[key].",
+    "function(key) return data[key] or \"?\" end"
+  ],
+  "solution": "local template = \"{name}: {role}\"\nlocal data = {name = \"Мира\", role = \"дежурный\"}\nlocal filled = string.gsub(template, \"{(%w+)}\", function(key)\n    return data[key] or \"?\"\nend)\nprint(filled)\n",
+  "explanation": "Неизвестное поле помечается, а не теряется.",
+  "difficulty": "medium",
+  "request": {
+    "programId": "lua-badge-fill",
+    "speaker": "mira",
+    "mood": "neutral",
+    "text": "Бейджи печатаются с фигурными скобками вместо имён.",
+    "after": {
+      "mood": "happy",
+      "text": "Имя и роль на месте."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Возраста нет — поставлен вопрос."
+    }
+  }
+}

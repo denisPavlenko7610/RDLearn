@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-107",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Только нужное",
+  "purpose": "Ограничить набор имён, доступных сценарию.",
+  "statement": "Передай сценарию только `print` и `limit` и выведи «лимит N».",
+  "starterCode": "local limit = 5\nlocal function script(env)\n    env.print(\"лимит \" .. env.limit)\nend\n-- Вызови script\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "лимит 5\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local limit = 5",
+          "to": "local limit = 9"
+        }
+      ],
+      "expectedStdout": "лимит 9\n"
+    }
+  ],
+  "hints": [
+    "Что положить в таблицу?",
+    "print и limit.",
+    "script({print = print, limit = limit})"
+  ],
+  "solution": "local limit = 5\nlocal function script(env)\n    env.print(\"лимит \" .. env.limit)\nend\nscript({print = print, limit = limit})\n",
+  "explanation": "Сценарий получает ровно то, что перечислено.",
+  "difficulty": "easy"
+}

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-106",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Независимые склады",
+  "purpose": "Сделать две функции с общим скрытым состоянием.",
+  "statement": "Почини `make`, чтобы второй склад не обнулял первый.",
+  "starterCode": "local first = 5\nlocal amount = 0\nlocal function make()\n    amount = 0\n    return function(n) amount = amount + n return amount end\nend\nlocal a = make()\na(first)\nlocal b = make()\nprint(a(0), b(0))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "5\t0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local first = 5",
+          "to": "local first = 8"
+        }
+      ],
+      "expectedStdout": "8\t0\n"
+    }
+  ],
+  "hints": [
+    "Где живёт amount?",
+    "Объяви её внутри make.",
+    "local amount = 0 внутри make"
+  ],
+  "solution": "local first = 5\nlocal function make()\n    local amount = 0\n    return function(n) amount = amount + n return amount end\nend\nlocal a = make()\na(first)\nlocal b = make()\nprint(a(0), b(0))\n",
+  "explanation": "Каждый склад получил свою переменную.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "lua-two-stores",
+    "speaker": "ren",
+    "mood": "worried",
+    "text": "Открыл второй склад, и первый обнулился.",
+    "after": {
+      "mood": "happy",
+      "text": "Первый не тронут."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "И с восемью то же."
+    }
+  }
+}

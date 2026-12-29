@@ -512,3 +512,23 @@
 | Вера | lua-price-guard | lua-ex-095 |
 | Лада | lua-old-module | lua-ex-097 |
 | Дельта | lua-adapter-move | lua-ex-099 |
+
+### Lua Junior: первые программы, числа, строки
+
+| Герой | Идентификатор программы | Задание |
+|---|---|---|
+| Лада | lua-status-scope | lua-ex-101 |
+| Арсен | lua-door-numbers | lua-ex-104 |
+| Рен | lua-two-stores | lua-ex-106 |
+| Мира | lua-clean-run | lua-ex-108 |
+| Кай | lua-gate-flag | lua-ex-110 |
+| Сэм | lua-pack-count | lua-ex-111 |
+| Дина | lua-field-number | lua-ex-114 |
+| Тимур | lua-shift-clock | lua-ex-115 |
+| Кай | lua-turbine-count | lua-ex-117 |
+| Сэм | lua-cash-cents | lua-ex-120 |
+| Аравинд | lua-sensor-id | lua-ex-121 |
+| Иона | lua-reading-parse | lua-ex-123 |
+| Мира | lua-badge-fill | lua-ex-126 |
+| Дельта | lua-empty-fields | lua-ex-128 |
+| Мира | lua-badge-cut | lua-ex-130 |

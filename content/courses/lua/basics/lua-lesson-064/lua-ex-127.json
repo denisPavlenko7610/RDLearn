@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-127",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Три поля",
+  "purpose": "Разделить строку на поля, не теряя пустые.",
+  "statement": "Раздели `line` по «;» без пустых полей и выведи число полей и второе поле.",
+  "starterCode": "local line = \"насос;7;ok\"\n-- Раздели строку\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "3\t7\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local line = \"насос;7;ok\"",
+          "to": "local line = \"x;y\""
+        }
+      ],
+      "expectedStdout": "2\ty\n"
+    }
+  ],
+  "hints": [
+    "Чем перебрать части?",
+    "string.gmatch с шаблоном [^;]+.",
+    "for part in string.gmatch(line, \"[^;]+\") do"
+  ],
+  "solution": "local line = \"насос;7;ok\"\nlocal parts = {}\nfor part in string.gmatch(line, \"[^;]+\") do\n    table.insert(parts, part)\nend\nprint(#parts, parts[2])\n",
+  "explanation": "Каждая часть без разделителя попадает в список.",
+  "difficulty": "easy"
+}
