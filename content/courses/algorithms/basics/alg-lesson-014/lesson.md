@@ -87,9 +87,12 @@ int Dequeue()
 int capacity = 5, head = 3, count = 4;
 Console.WriteLine((head + count) % capacity);
 for (int i = 0; i < count; i++)
-    Console.Write((head + i) % capacity + " ");
+    Console.WriteLine($"{i + 1}-й в ячейке {(head + i) % capacity}");
 = 2
-= 3 4 0 1 
+= 1-й в ячейке 3
+= 2-й в ячейке 4
+= 3-й в ячейке 0
+= 4-й в ячейке 1
 > Занятые ячейки — 3, 4, 0 и 1. Свободной осталась только ячейка 2.
 ```
 

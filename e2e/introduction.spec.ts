@@ -25,8 +25,13 @@ test("a newcomer starts with the introduction and may mark it as known", async (
   await page.goto("/learn/python-basics/py-lesson-001");
   await offer.getByRole("button", { name: "Уже знаю основы" }).click();
   await expect(offer).toHaveCount(0);
-  await page.goto("/learn");
-  await expect(page.getByRole("region", { name: "Введение в программирование" })).toContainText("Зачтено без проверки");
+
+  // The answer is saved, so no other subject asks again.
+  const courses = page.waitForResponse((response) => response.url().endsWith("/api/v1/courses"));
+  await page.goto("/learn/csharp-basic/first-output");
+  await courses;
+  await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+  await expect(offer).toHaveCount(0);
 });
 
 test("the introduction is not offered to those who know another language", async ({ page }) => {
@@ -36,10 +41,11 @@ test("the introduction is not offered to those who know another language", async
   await page.getByRole("radio", { name: "Python" }).check();
   await page.getByRole("button", { name: "Пропустить" }).click();
   await expect(page).toHaveURL(/\/learn\/csharp-basic\//);
-  await page.goto("/learn");
-  const card = page.getByRole("region", { name: "Введение в программирование" });
-  await expect(card).toContainText("Можно пропустить");
-  await expect(page.getByRole("article").getByText("Введение в программирование")).toHaveCount(0);
+  const courses = page.waitForResponse((response) => response.url().endsWith("/api/v1/courses"));
+  await page.goto("/learn/csharp-basic/first-output");
+  await courses;
+  await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+  await expect(page.getByRole("region", { name: "Программирование с нуля?" })).toHaveCount(0);
 });
 
 test("cropped characters stand on the block below them", async ({ page }) => {

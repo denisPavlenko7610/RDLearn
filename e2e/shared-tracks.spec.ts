@@ -1,12 +1,14 @@
 import { expect, test } from "@playwright/test";
+import { openDirection } from "./direction-card";
 import { replaceSource } from "./monaco-helper";
 import { readSolution } from "./solutions";
 
 test("one completed lesson counts in both pilot directions and is stored once", async ({ page }) => {
   await page.goto("/learn");
-  const pilots = ["Backend .NET — основы", "Unity Developer — основы"].map((name) =>
-    page.getByRole("article", { name, exact: true }),
-  );
+  const pilots = [
+    await openDirection(page, "Backend .NET — основы"),
+    await openDirection(page, "Unity Developer — основы"),
+  ];
   for (const pilot of pilots) {
     await expect(pilot).toContainText(/Пройдено уроков: 0 из \d+/);
     await expect(pilot.getByRole("link", { name: "C#: основы", exact: true })).toHaveAttribute("href", "/learn/csharp-basic");
