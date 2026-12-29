@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-159",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Своё или общее",
+  "purpose": "Объяснить __index и подставить значения по умолчанию без потери false.",
+  "statement": "Выведи значение `panel[key]`, а если его нет, из `defaults`.",
+  "starterCode": "local key = \"color\"\nlocal defaults = {color = \"серый\", size = 2}\nlocal panel = {size = 5}\nprint(panel[key])\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "серый\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local key = \"color\"",
+          "to": "local key = \"size\""
+        }
+      ],
+      "expectedStdout": "5\n"
+    }
+  ],
+  "hints": [
+    "Когда брать из defaults?",
+    "Только если panel[key] == nil.",
+    "if value == nil then value = defaults[key] end"
+  ],
+  "solution": "local key = \"color\"\nlocal defaults = {color = \"серый\", size = 2}\nlocal panel = {size = 5}\nlocal value = panel[key]\nif value == nil then value = defaults[key] end\nprint(value)\n",
+  "explanation": "Своё значение имеет приоритет.",
+  "difficulty": "easy"
+}

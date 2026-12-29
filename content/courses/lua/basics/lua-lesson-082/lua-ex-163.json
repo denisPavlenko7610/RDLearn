@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-163",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Один раз",
+  "purpose": "Объяснить кеш require и сделать свой кеш результатов.",
+  "statement": "Напиши `get(name)` с кешем; вызови для имён из `names` и выведи число загрузок.",
+  "starterCode": "local names = {\"a\", \"a\", \"b\"}\n-- Напиши get и посчитай загрузки\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local names = {\"a\", \"a\", \"b\"}",
+          "to": "local names = {\"x\", \"x\", \"x\"}"
+        }
+      ],
+      "expectedStdout": "1\n"
+    }
+  ],
+  "hints": [
+    "Когда загружать?",
+    "Только если в кеше нет.",
+    "if cache[name] == nil then"
+  ],
+  "solution": "local names = {\"a\", \"a\", \"b\"}\nlocal cache, loads = {}, 0\nlocal function get(name)\n    if cache[name] == nil then\n        loads = loads + 1\n        cache[name] = true\n    end\n    return cache[name]\nend\nfor _, n in ipairs(names) do get(n) end\nprint(loads)\n",
+  "explanation": "Повторы берутся из кеша.",
+  "difficulty": "medium",
+  "request": {
+    "programId": "lua-load-once",
+    "speaker": "aravind",
+    "mood": "neutral",
+    "text": "Модуль датчиков грузится каждый раз заново.",
+    "after": {
+      "mood": "happy",
+      "text": "Два разных — две загрузки."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Три одинаковых — одна."
+    }
+  }
+}

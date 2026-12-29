@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-161",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Модуль отдаёт таблицу",
+  "purpose": "Объяснить, что отдаёт require, и подменить зависимость.",
+  "statement": "Допиши `load_module`, чтобы он возвращал таблицу с `hello`, и выведи результат вызова.",
+  "starterCode": "local who = \"мир\"\nlocal function load_module()\n    local m = {}\n    function m.hello(name) return \"привет, \" .. name end\nend\nprint(load_module().hello(who))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "привет, мир\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local who = \"мир\"",
+          "to": "local who = \"станция\""
+        }
+      ],
+      "expectedStdout": "привет, станция\n"
+    }
+  ],
+  "hints": [
+    "Чего не хватает модулю?",
+    "return m в конце.",
+    "return m"
+  ],
+  "solution": "local who = \"мир\"\nlocal function load_module()\n    local m = {}\n    function m.hello(name) return \"привет, \" .. name end\n    return m\nend\nprint(load_module().hello(who))\n",
+  "explanation": "Без return вызывающий получит nil.",
+  "difficulty": "easy"
+}

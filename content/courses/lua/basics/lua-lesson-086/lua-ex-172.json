@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-172",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Строка или таблица",
+  "purpose": "Бросить ошибку с кодом и принять решение по нему.",
+  "statement": "Выведи `err.code`, если ошибка — таблица, иначе саму строку.",
+  "starterCode": "local kind = \"table\"\nlocal ok, err = pcall(function()\n    if kind == \"table\" then error({code = \"A1\"}) end\n    error(\"просто текст\", 0)\nend)\nprint(err)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "A1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local kind = \"table\"",
+          "to": "local kind = \"text\""
+        }
+      ],
+      "expectedStdout": "просто текст\n"
+    }
+  ],
+  "hints": [
+    "Как узнать тип ошибки?",
+    "type(err).",
+    "if type(err) == \"table\" then"
+  ],
+  "solution": "local kind = \"table\"\nlocal ok, err = pcall(function()\n    if kind == \"table\" then error({code = \"A1\"}) end\n    error(\"просто текст\", 0)\nend)\nif type(err) == \"table\" then\n    print(err.code)\nelse\n    print(err)\nend\n",
+  "explanation": "Обработчик не падает на неожиданном виде ошибки.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-164",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Кешировать false",
+  "purpose": "Объяснить кеш require и сделать свой кеш результатов.",
+  "statement": "Почини: функция не должна вычислять повторно, когда результат `false`.",
+  "starterCode": "local times = 3\nlocal cache, loads = {}, 0\nlocal function get()\n    if not cache.x then\n        loads = loads + 1\n        cache.x = false\n    end\n    return cache.x\nend\nfor _ = 1, times do get() end\nprint(loads)\nprint(times)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1\n3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local times = 3",
+          "to": "local times = 1"
+        }
+      ],
+      "expectedStdout": "1\n1\n"
+    }
+  ],
+  "hints": [
+    "Как отличить «нет» от false?",
+    "== nil.",
+    "if cache.x == nil then"
+  ],
+  "solution": "local times = 3\nlocal cache, loads = {}, 0\nlocal function get()\n    if cache.x == nil then\n        loads = loads + 1\n        cache.x = false\n    end\n    return cache.x\nend\nfor _ = 1, times do get() end\nprint(loads)\nprint(times)\n",
+  "explanation": "false сохраняется как обычный результат.",
+  "difficulty": "easy"
+}

@@ -1,0 +1,79 @@
+# Метатаблицы
+
+Узнаем, как таблица может «подставить» значения, которых в ней нет.
+
+## Архив Горизонта
+
+Десять панелей копировали одни и те же настройки, и правка добралась только до девяти.
+
+Метатаблица — вторая таблица, задающая поведение первой. Поле `__index` говорит, где искать отсутствующий ключ. В окружении этого курса `setmetatable` не дан, поэтому пример выполни на своём компьютере:
+
+```lua
+local defaults = {color = "серый", size = 2}
+local panel = setmetatable({size = 5}, {__index = defaults})
+print(panel.color, panel.size)
+```
+
+```text
+серый	5
+```
+
+Своё поле `size` имеет приоритет, а `color` берётся из `defaults`. Изменение `defaults` сразу видно всем панелям.
+
+```quiz lua-q-128
+Откуда берётся panel.color?
+- [x] Из таблицы по __index
+- [ ] Копируется при создании
+- [ ] Из глобальных переменных
+> __index спрашивают, когда своего поля нет.
+```
+
+То же без метатаблицы делает функция:
+
+```lua run
+local defaults = {color = "серый", size = 2}
+local panel = {size = 5}
+
+local function get(key)
+    local value = panel[key]
+    if value == nil then
+        return defaults[key]
+    end
+    return value
+end
+
+print(get("color"), get("size"))
+```
+
+```text output
+серый	5
+```
+
+```quiz lua-q-129
+Почему проверяют value == nil, а не not value?
+- [x] false тоже настоящее значение
+- [ ] Так короче
+- [ ] nil нельзя сравнить
+> not value заменило бы и false.
+```
+
+## Найди ошибку
+
+```lua run
+local defaults = {enabled = true}
+local panel = {enabled = false}
+local value = panel.enabled or defaults.enabled
+print(value)
+```
+
+```text output
+true
+```
+
+Выключенная панель получила `true`: `or` считает `false` отсутствием. Проверяй `== nil`.
+
+## Что запомнить
+
+- `__index` подставляет отсутствующее.
+- Своё значение важнее.
+- `false` — тоже значение.

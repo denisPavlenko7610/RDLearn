@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-176",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Уборка после сбоя",
+  "purpose": "Подготовить свежие данные для каждой проверки.",
+  "statement": "Выведи «убрано» даже если `test` падает, и признак успеха.",
+  "starterCode": "local broken = true\nlocal function test() if broken then error(\"x\") end end\ntest()\nprint(\"убрано\", true)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "убрано\tfalse\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local broken = true",
+          "to": "local broken = false"
+        }
+      ],
+      "expectedStdout": "убрано\ttrue\n"
+    }
+  ],
+  "hints": [
+    "Где поставить уборку?",
+    "После pcall.",
+    "local ok = pcall(test); print(\"убрано\", ok)"
+  ],
+  "solution": "local broken = true\nlocal function test() if broken then error(\"x\") end end\nlocal ok = pcall(test)\nprint(\"убрано\", ok)\n",
+  "explanation": "Уборка не зависит от успеха.",
+  "difficulty": "easy"
+}

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-167",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Одно направление",
+  "purpose": "Заметить круг зависимостей и разорвать его параметром.",
+  "statement": "Передай тревоге двери и выведи состояние после `fire`.",
+  "starterCode": "local start = \"закрыты\"\nlocal doors = {state = start}\nfunction doors.open() doors.state = \"открыты\" end\nprint(doors.state)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "закрыты\nоткрыты\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local start = \"закрыты\"",
+          "to": "local start = \"заперты\""
+        }
+      ],
+      "expectedStdout": "заперты\nоткрыты\n"
+    }
+  ],
+  "hints": [
+    "Что отдать тревоге?",
+    "Таблицу дверей.",
+    "make_alarm(doors).fire()"
+  ],
+  "solution": "local start = \"закрыты\"\nlocal doors = {state = start}\nfunction doors.open() doors.state = \"открыты\" end\nlocal function make_alarm(d)\n    return {fire = function() d.open() end}\nend\nprint(doors.state)\nmake_alarm(doors).fire()\nprint(doors.state)\n",
+  "explanation": "Двери ничего не знают о тревоге.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "lua-alarm-doors",
+    "speaker": "vera",
+    "mood": "worried",
+    "text": "Тревога и двери зовут друг друга по кругу.",
+    "after": {
+      "mood": "neutral",
+      "text": "Открылись по тревоге."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Запертые тоже открыл."
+    }
+  }
+}

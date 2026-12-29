@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-162",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Подставной модуль",
+  "purpose": "Объяснить, что отдаёт require, и подменить зависимость.",
+  "statement": "Передай `report` подставной `pumps`, у которого `start` возвращает «тест X».",
+  "starterCode": "local name = \"A\"\nlocal function report(pumps, n)\n    print(pumps.start(n))\nend\n-- Сделай fake и вызови report\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "тест A\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local name = \"A\"",
+          "to": "local name = \"B\""
+        }
+      ],
+      "expectedStdout": "тест B\n"
+    }
+  ],
+  "hints": [
+    "Что должна иметь таблица?",
+    "Функцию start.",
+    "local fake = {start = function(n) return \"тест \" .. n end}"
+  ],
+  "solution": "local name = \"A\"\nlocal function report(pumps, n)\n    print(pumps.start(n))\nend\nlocal fake = {start = function(n) return \"тест \" .. n end}\nreport(fake, name)\n",
+  "explanation": "report не знает, настоящий модуль или подставной.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "lua-pump-fake",
+    "speaker": "arsen",
+    "mood": "neutral",
+    "text": "Проверить отчёт без настоящих насосов.",
+    "after": {
+      "mood": "happy",
+      "text": "Подставной насос ответил."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Второй тоже."
+    }
+  }
+}

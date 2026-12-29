@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-170",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Сообщить о провале",
+  "purpose": "Проверить модуль отдельно с подставной зависимостью.",
+  "statement": "Напиши `check(name, got, want)`, печатающую «ок» или «провал: name».",
+  "starterCode": "local got = 4\n-- Напиши check и вызови check(\"сумма\", got, 4)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "ок\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local got = 4",
+          "to": "local got = 5"
+        }
+      ],
+      "expectedStdout": "провал: сумма\n"
+    }
+  ],
+  "hints": [
+    "Что напечатать при расхождении?",
+    "Имя проверки.",
+    "print(\"провал: \" .. name)"
+  ],
+  "solution": "local got = 4\nlocal function check(name, value, want)\n    if value == want then\n        print(\"ок\")\n    else\n        print(\"провал: \" .. name)\n    end\nend\ncheck(\"сумма\", got, 4)\n",
+  "explanation": "Имя подсказывает, где искать.",
+  "difficulty": "easy"
+}

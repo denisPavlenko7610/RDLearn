@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-175",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Свежий набор",
+  "purpose": "Подготовить свежие данные для каждой проверки.",
+  "statement": "Напиши `fresh()`, возвращающую новый список, добавь `item` в один и выведи длины обоих.",
+  "starterCode": "local item = \"ключ\"\nlocal shared = {\"лампа\"}\nlocal a, b = shared, shared\nif item then table.insert(a, item) end\nprint(#a, #b)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2\t1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local item = \"ключ\"",
+          "to": "local item = nil"
+        }
+      ],
+      "expectedStdout": "1\t1\n"
+    }
+  ],
+  "hints": [
+    "Как получить два независимых набора?",
+    "Вызови fresh дважды.",
+    "local a, b = fresh(), fresh()"
+  ],
+  "solution": "local item = \"ключ\"\nlocal function fresh() return {\"лампа\"} end\nlocal a, b = fresh(), fresh()\nif item then table.insert(a, item) end\nprint(#a, #b)\n",
+  "explanation": "Наборы не связаны.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "lua-fresh-kit",
+    "speaker": "vera",
+    "mood": "neutral",
+    "text": "Проверки портят друг другу набор ящиков.",
+    "after": {
+      "mood": "happy",
+      "text": "Набор второй не тронут."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Без добавки оба одинаковы."
+    }
+  }
+}

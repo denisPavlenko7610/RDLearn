@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-178",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Переключаемый лог",
+  "purpose": "Составить сообщение об ошибке, по которому видна причина.",
+  "statement": "Напиши `log`, печатающую только при `debug_on`, и в конце выведи «готово».",
+  "starterCode": "local debug_on = true\n-- Напиши log, вызови и выведи «готово»\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "[debug] старт\nготово\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local debug_on = true",
+          "to": "local debug_on = false"
+        }
+      ],
+      "expectedStdout": "готово\n"
+    }
+  ],
+  "hints": [
+    "Где проверить переключатель?",
+    "Внутри log.",
+    "if debug_on then print(...) end"
+  ],
+  "solution": "local debug_on = true\nlocal function log(text)\n    if debug_on then print(\"[debug] \" .. text) end\nend\nlog(\"старт\")\nprint(\"готово\")\n",
+  "explanation": "Отладка отключается в одном месте.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "lua-debug-switch",
+    "speaker": "delta",
+    "mood": "neutral",
+    "text": "Отладочный шум забил весь экран учений.",
+    "after": {
+      "mood": "neutral",
+      "text": "С включённой отладкой видно старт."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "С выключенной — чисто."
+    }
+  }
+}

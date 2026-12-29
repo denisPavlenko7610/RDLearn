@@ -547,3 +547,23 @@
 | Дельта | lua-turret-ammo | lua-ex-145 |
 | Аравинд | lua-alarm-filter | lua-ex-147 |
 | Зоя | lua-radio-callback | lua-ex-149 |
+
+### Lua Junior: таблицы, модули, ошибки
+
+| Герой | Идентификатор программы | Задание |
+|---|---|---|
+| Рен | lua-crew-board | lua-ex-151 |
+| Иона | lua-settings-copy | lua-ex-154 |
+| Рен | lua-cell-count | lua-ex-155 |
+| Сэм | lua-guest-unique | lua-ex-157 |
+| Дина | lua-panel-off | lua-ex-160 |
+| Арсен | lua-pump-fake | lua-ex-162 |
+| Аравинд | lua-load-once | lua-ex-163 |
+| Лада | lua-limit-config | lua-ex-166 |
+| Вера | lua-alarm-doors | lua-ex-167 |
+| Кай | lua-fuel-stub | lua-ex-169 |
+| Сэм | lua-retry-code | lua-ex-171 |
+| Кай | lua-chain-why | lua-ex-174 |
+| Вера | lua-fresh-kit | lua-ex-175 |
+| Дельта | lua-debug-switch | lua-ex-178 |
+| Марк | lua-suite-report | lua-ex-179 |

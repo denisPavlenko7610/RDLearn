@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-165",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Порог по умолчанию",
+  "purpose": "Принять настройки таблицей с значениями по умолчанию.",
+  "statement": "Выведи, превышает ли `value` порог из `options.limit`, а без порога — 8.",
+  "starterCode": "local value = 9\nlocal options = nil\nprint(value > options.limit)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "true\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local options = nil",
+          "to": "local options = {limit = 20}"
+        }
+      ],
+      "expectedStdout": "false\n"
+    }
+  ],
+  "hints": [
+    "Что сделать, если options нет?",
+    "options = options or {}.",
+    "local limit = options.limit or 8"
+  ],
+  "solution": "local value = 9\nlocal options = nil\noptions = options or {}\nlocal limit = options.limit or 8\nprint(value > limit)\n",
+  "explanation": "Отсутствующие настройки не роняют программу.",
+  "difficulty": "easy"
+}

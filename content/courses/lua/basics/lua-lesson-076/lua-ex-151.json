@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-151",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Смены и имена",
+  "purpose": "Отсортировать список объектов по двум полям.",
+  "statement": "Отсортируй `names` по длине, а при равенстве по алфавиту, и выведи через пробел.",
+  "starterCode": "local names = {\"ccc\", \"b\", \"a\"}\n-- Отсортируй и выведи\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "a b ccc\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local names = {\"ccc\", \"b\", \"a\"}",
+          "to": "local names = {\"dd\", \"cc\"}"
+        }
+      ],
+      "expectedStdout": "cc dd\n"
+    }
+  ],
+  "hints": [
+    "Какой ключ главный?",
+    "Длина, потом сами строки.",
+    "if #x ~= #y then return #x < #y end; return x < y"
+  ],
+  "solution": "local names = {\"ccc\", \"b\", \"a\"}\ntable.sort(names, function(x, y)\n    if #x ~= #y then return #x < #y end\n    return x < y\nend)\nprint(table.concat(names, \" \"))\n",
+  "explanation": "Второй ключ делает порядок однозначным.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "lua-crew-board",
+    "speaker": "ren",
+    "mood": "neutral",
+    "text": "Табло смен каждый раз в разном порядке.",
+    "after": {
+      "mood": "happy",
+      "text": "Порядок один и тот же."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Две равные длины по алфавиту."
+    }
+  }
+}

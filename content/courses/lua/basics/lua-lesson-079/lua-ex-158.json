@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-158",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Общие элементы",
+  "purpose": "Использовать таблицу как множество и найти пересечение.",
+  "statement": "Выведи общие элементы `a` и `b` по алфавиту через пробел или «нет».",
+  "starterCode": "local a = {\"a\", \"b\", \"c\"}\nlocal b = {\"c\", \"b\", \"d\"}\n-- Найди общие\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "b c\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local b = {\"c\", \"b\", \"d\"}",
+          "to": "local b = {\"x\"}"
+        }
+      ],
+      "expectedStdout": "нет\n"
+    }
+  ],
+  "hints": [
+    "Как быстро проверять наличие?",
+    "Сначала сделайте множество из a.",
+    "for _, v in ipairs(a) do set[v] = true end"
+  ],
+  "solution": "local a = {\"a\", \"b\", \"c\"}\nlocal b = {\"c\", \"b\", \"d\"}\nlocal set = {}\nfor _, v in ipairs(a) do set[v] = true end\nlocal common = {}\nfor _, v in ipairs(b) do\n    if set[v] then table.insert(common, v) end\nend\ntable.sort(common)\nprint(#common > 0 and table.concat(common, \" \") or \"нет\")\n",
+  "explanation": "Множество делает проверку мгновенной.",
+  "difficulty": "medium"
+}

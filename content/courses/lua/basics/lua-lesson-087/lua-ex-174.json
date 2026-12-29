@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-174",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Не теряй причину",
+  "purpose": "Дописать к ошибке место и не потерять причину.",
+  "statement": "Почини: новое сообщение должно содержать и внутреннее.",
+  "starterCode": "local inner = \"глубоко\"\nlocal ok, message = pcall(function()\n    local ok2, why = pcall(error, inner, 0)\n    error(\"сверху\", 0)\nend)\nprint(message)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "сверху: глубоко\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local inner = \"глубоко\"",
+          "to": "local inner = \"мало места\""
+        }
+      ],
+      "expectedStdout": "сверху: мало места\n"
+    }
+  ],
+  "hints": [
+    "Где взять внутреннюю ошибку?",
+    "Второе значение внутреннего pcall.",
+    "error(\"сверху: \" .. why, 0)"
+  ],
+  "solution": "local inner = \"глубоко\"\nlocal ok, message = pcall(function()\n    local ok2, why = pcall(error, inner, 0)\n    error(\"сверху: \" .. why, 0)\nend)\nprint(message)\n",
+  "explanation": "Цепочка причин сохраняется.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "lua-chain-why",
+    "speaker": "kai",
+    "mood": "worried",
+    "text": "В журнале только «сверху», а почему — пусто.",
+    "after": {
+      "mood": "happy",
+      "text": "Причина видна."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "И другая причина тоже."
+    }
+  }
+}

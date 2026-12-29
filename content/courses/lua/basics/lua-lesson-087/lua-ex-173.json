@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-173",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Добавить место",
+  "purpose": "Дописать к ошибке место и не потерять причину.",
+  "statement": "Оберни `action`: при ошибке выведи «место: причина».",
+  "starterCode": "local place = \"отчёт\"\nlocal ok, err = pcall(function() error(\"нет данных\", 0) end)\n-- Выведи место и причину\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "отчёт: нет данных\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local place = \"отчёт\"",
+          "to": "local place = \"склад\""
+        }
+      ],
+      "expectedStdout": "склад: нет данных\n"
+    }
+  ],
+  "hints": [
+    "Откуда взять причину?",
+    "Второе значение pcall.",
+    "print(place .. \": \" .. err)"
+  ],
+  "solution": "local place = \"отчёт\"\nlocal ok, err = pcall(function() error(\"нет данных\", 0) end)\nif not ok then\n    print(place .. \": \" .. err)\nend\n",
+  "explanation": "Причина идёт вместе с местом.",
+  "difficulty": "easy"
+}

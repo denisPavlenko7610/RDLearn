@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-169",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Датчик-заглушка",
+  "purpose": "Проверить модуль отдельно с подставной зависимостью.",
+  "statement": "Выведи «мало», если `sensor()` меньше 10, иначе «достаточно»; датчик возвращает `level`.",
+  "starterCode": "local level = 5\nlocal function low(sensor) return sensor() < 10 end\n-- Вызови с заглушкой\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "мало\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local level = 5",
+          "to": "local level = 10"
+        }
+      ],
+      "expectedStdout": "достаточно\n"
+    }
+  ],
+  "hints": [
+    "Что подставить вместо датчика?",
+    "Функцию, возвращающую level.",
+    "low(function() return level end)"
+  ],
+  "solution": "local level = 5\nlocal function low(sensor) return sensor() < 10 end\nprint(low(function() return level end) and \"мало\" or \"достаточно\")\n",
+  "explanation": "Ровно десять — уже достаточно.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "lua-fuel-stub",
+    "speaker": "kai",
+    "mood": "neutral",
+    "text": "Проверить тревогу топлива, не трогая настоящий бак.",
+    "after": {
+      "mood": "happy",
+      "text": "Мало, тревога сработала."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Десять — достаточно."
+    }
+  }
+}

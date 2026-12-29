@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-160",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Не потерять false",
+  "purpose": "Объяснить __index и подставить значения по умолчанию без потери false.",
+  "statement": "Почини: выключенная панель должна остаться выключенной.",
+  "starterCode": "local enabled = false\nlocal default = true\nlocal value = enabled or default\nprint(value)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "false\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local enabled = false",
+          "to": "local enabled = nil"
+        }
+      ],
+      "expectedStdout": "true\n"
+    }
+  ],
+  "hints": [
+    "Чем false отличается от nil?",
+    "false — настоящее значение.",
+    "if value == nil then value = default end"
+  ],
+  "solution": "local enabled = false\nlocal default = true\nlocal value = enabled\nif value == nil then value = default end\nprint(value)\n",
+  "explanation": "Подставляют только отсутствующее.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "lua-panel-off",
+    "speaker": "dina",
+    "mood": "worried",
+    "text": "Выключенная панель снова включается сама.",
+    "after": {
+      "mood": "proud",
+      "text": "Выключенное осталось выключенным."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Без настройки берётся общая."
+    }
+  }
+}

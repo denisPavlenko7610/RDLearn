@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-171",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Решить по коду",
+  "purpose": "Бросить ошибку с кодом и принять решение по нему.",
+  "statement": "Выведи «повторить», если код ошибки timeout, иначе «остановить».",
+  "starterCode": "local code = \"timeout\"\nlocal ok, err = pcall(function() error({code = code}) end)\n-- Допиши решение\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "повторить\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local code = \"timeout\"",
+          "to": "local code = \"access\""
+        }
+      ],
+      "expectedStdout": "остановить\n"
+    }
+  ],
+  "hints": [
+    "Как получить поле ошибки?",
+    "err.code из pcall.",
+    "err.code == \"timeout\""
+  ],
+  "solution": "local code = \"timeout\"\nlocal ok, err = pcall(function() error({code = code}) end)\nprint(err.code == \"timeout\" and \"повторить\" or \"остановить\")\n",
+  "explanation": "Решение зависит от кода.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "lua-retry-code",
+    "speaker": "sam",
+    "mood": "neutral",
+    "text": "Кухонный заказ повторять стоит только при молчании склада.",
+    "after": {
+      "mood": "neutral",
+      "text": "Молчал — повторяю."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Отказ в доступе не повторяю."
+    }
+  }
+}
