@@ -462,3 +462,18 @@
 | Тимур | manifest-check | ai-ex-190 |
 | Иона | catalog-tools | ai-ex-192 |
 | Мира | final-demo | ai-ex-194 |
+
+### Lua: управление потоком и функции
+
+| Герой | Идентификатор программы | Задание |
+|---|---|---|
+| Тимур | lua-load-sort | lua-ex-032 |
+| Дина | lua-lock-rule | lua-ex-033 |
+| Арсен | lua-walk-count | lua-ex-036 |
+| Мира | lua-filter-blow | lua-ex-037 |
+| Аравинд | lua-hot-sensor | lua-ex-040 |
+| Вера | lua-shift-call | lua-ex-042 |
+| Сэм | lua-door-hello | lua-ex-044 |
+| Тимур | lua-fare-guard | lua-ex-046 |
+| Лада | lua-heat-bounds | lua-ex-047 |
+| Рен | lua-stock-preview | lua-ex-049 |

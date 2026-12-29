@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-042",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Порядок имени",
+  "purpose": "Объявить функцию и вызвать её несколько раз.",
+  "statement": "Почини код: вызов стоит раньше объявления.",
+  "starterCode": "local who = \"Марк\"\ncall()\nlocal function call()\n    print(who)\nend\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Марк\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local who = \"Марк\"",
+          "to": "local who = \"Вера\""
+        }
+      ],
+      "expectedStdout": "Вера\n"
+    }
+  ],
+  "hints": [
+    "С какого места видна локальная функция?",
+    "После объявления. Перенеси вызов ниже.",
+    "call() после end"
+  ],
+  "solution": "local who = \"Марк\"\nlocal function call()\n    print(who)\nend\ncall()\n",
+  "explanation": "Порядок строк решает, какие имена уже известны.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "lua-shift-call",
+    "speaker": "vera",
+    "mood": "neutral",
+    "text": "Помощник зовёт дежурного раньше, чем сам этот вызов объявлен. Падает.",
+    "after": {
+      "mood": "happy",
+      "text": "Дежурный отозвался."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "И второй отозвался тоже."
+    }
+  }
+}
