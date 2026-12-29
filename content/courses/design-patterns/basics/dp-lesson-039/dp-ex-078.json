@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-078",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Старое поведение",
+  "statement": "После разделения пустой экипаж должен выводиться как раньше: `никого`.",
+  "starterCode": "int people = 0;\nvar crew = new Crew(people);\nConsole.WriteLine(new CrewReport().Show(crew));\n\nclass Crew(int count)\n{\n    public int Count => count;\n}\n\nclass CrewReport\n{\n    public string Show(Crew crew) => $\"людей: {crew.Count}\";\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "никого\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int people = 0;",
+          "to": "int people = 3;"
+        }
+      ],
+      "expectedStdout": "людей: 3\n"
+    }
+  ],
+  "hints": [
+    "Какой случай особый?",
+    "Ноль.",
+    "crew.Count == 0 ? \"никого\" : ..."
+  ],
+  "solution": "int people = 0;\nvar crew = new Crew(people);\nConsole.WriteLine(new CrewReport().Show(crew));\n\nclass Crew(int count)\n{\n    public int Count => count;\n}\n\nclass CrewReport\n{\n    public string Show(Crew crew) => crew.Count == 0 ? \"никого\" : $\"людей: {crew.Count}\";\n}\n",
+  "explanation": "Все прежние сценарии сохранены.",
+  "difficulty": "medium",
+  "purpose": "Разделить перегруженный класс без потери поведения."
+}

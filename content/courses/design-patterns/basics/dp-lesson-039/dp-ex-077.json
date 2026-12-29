@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-077",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Отделить отчёт",
+  "statement": "Вынеси формирование отчёта из `Tank` в `TankReport`.",
+  "starterCode": "int amount = 30;\nvar tank = new Tank();\ntank.Add(amount);\ntank.Add(10);\nConsole.WriteLine(new TankReport().Show(tank));\n\nclass Tank\n{\n    public int Fuel { get; private set; }\n    public void Add(int value) => Fuel = value;\n}\n\nclass TankReport\n{\n    public string Show(Tank tank) => $\"топливо: {tank.Fuel}\";\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "топливо: 40\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int amount = 30;",
+          "to": "int amount = 45;"
+        }
+      ],
+      "expectedStdout": "топливо: 55\n"
+    }
+  ],
+  "hints": [
+    "Что нужно отчёту от бака?",
+    "Только значение топлива.",
+    "tank.Fuel"
+  ],
+  "solution": "int amount = 30;\nvar tank = new Tank();\ntank.Add(amount);\ntank.Add(10);\nConsole.WriteLine(new TankReport().Show(tank));\n\nclass Tank\n{\n    public int Fuel { get; private set; }\n    public void Add(int value) => Fuel += value;\n}\n\nclass TankReport\n{\n    public string Show(Tank tank) => $\"топливо: {tank.Fuel}\";\n}\n",
+  "explanation": "Состояние и вывод разделены.",
+  "difficulty": "medium",
+  "purpose": "Разделить перегруженный класс без потери поведения."
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-075",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Ядро бронирования",
+  "statement": "Бронирование должно использовать переданный вывод.",
+  "starterCode": "string room = \"A\";\nvar booking = new Booking(new ConsoleOutput());\nbooking.Reserve(room);\n\ninterface IOutput\n{\n    void Show(string message);\n}\n\nclass ConsoleOutput : IOutput\n{\n    public void Show(string message) => Console.WriteLine(message);\n}\n\nclass Booking(IOutput output)\n{\n    public void Reserve(string name) { }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "A: забронирован\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string room = \"A\";",
+          "to": "string room = \"B\";"
+        }
+      ],
+      "expectedStdout": "B: забронирован\n"
+    }
+  ],
+  "hints": [
+    "Что вызывает ядро?",
+    "Метод порта.",
+    "output.Show(...)"
+  ],
+  "solution": "string room = \"A\";\nvar booking = new Booking(new ConsoleOutput());\nbooking.Reserve(room);\n\ninterface IOutput\n{\n    void Show(string message);\n}\n\nclass ConsoleOutput : IOutput\n{\n    public void Show(string message) => Console.WriteLine(message);\n}\n\nclass Booking(IOutput output)\n{\n    public void Reserve(string name) => output.Show($\"{name}: забронирован\");\n}\n",
+  "explanation": "Ядро не знает о консоли.",
+  "difficulty": "medium",
+  "purpose": "Отделить ядро бронирования от вывода."
+}

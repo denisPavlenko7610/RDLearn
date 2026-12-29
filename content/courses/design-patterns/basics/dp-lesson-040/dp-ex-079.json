@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-079",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Явные зависимости",
+  "statement": "Передай имя через конструктор вместо глобального реестра.",
+  "starterCode": "string name = \"Горизонт\";\nvar greeter = new Greeter(name);\nConsole.WriteLine(greeter.Hello());\n\nclass Greeter(string station)\n{\n    private static readonly string fallback = \"неизвестно\";\n    public string Hello() => $\"станция {fallback}\";\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "станция Горизонт\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string name = \"Горизонт\";",
+          "to": "string name = \"Веста\";"
+        }
+      ],
+      "expectedStdout": "станция Веста\n"
+    }
+  ],
+  "hints": [
+    "Что классу нужно?",
+    "Имя станции.",
+    "class Greeter(string station)"
+  ],
+  "solution": "string name = \"Горизонт\";\nvar greeter = new Greeter(name);\nConsole.WriteLine(greeter.Hello());\n\nclass Greeter(string station)\n{\n    public string Hello() => $\"станция {station}\";\n}\n",
+  "explanation": "Зависимость видна в объявлении.",
+  "difficulty": "easy",
+  "purpose": "Заменить реестр внедрением в конструктор."
+}

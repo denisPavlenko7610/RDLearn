@@ -1,5 +1,9 @@
 # Статус RDLearn
 
+## CF-3206 — Паттерны C#, архитектурные и рефакторинг
+
+2026-12-29, **done**. DP-036–040 в `review`: CQRS, Result, Ports and Adapters, God Object, Service Locator; десять заданий. Закрыты CF-3206. `content:validate` прошла; эталоны, наборы данных и примеры скомпилированы Roslyn из SDK 10.0.116 со ссылками браузерной среды. Не проверено: `preflight`, `content:verify-dotnet`, вид и запуск в браузере.
+
 ## CF-3205 — Паттерны C#, Visitor и архитектурные
 
 2026-12-29, **done**. DP-031–035 в `review`: Visitor, Dependency Injection, Repository, Unit of Work, Specification; десять заданий. Закрыты CF-3205. `content:validate` прошла; эталоны, наборы данных и примеры скомпилированы Roslyn из SDK 10.0.116 со ссылками браузерной среды. Не проверено: `preflight`, `content:verify-dotnet`, вид и запуск в браузере.

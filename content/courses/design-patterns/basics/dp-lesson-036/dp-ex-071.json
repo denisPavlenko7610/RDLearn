@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-071",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Команда и запрос",
+  "statement": "Запрос не должен менять список.",
+  "starterCode": "using System.Collections.Generic;\n\nint reads = 2;\nvar items = new List<string> { \"a\", \"b\" };\nfor (int i = 0; i < reads; i++)\n    Console.WriteLine(Count(items));\n\nstatic int Count(List<string> list)\n{\n    int size = list.Count;\n    if (size > 0)\n        list.RemoveAt(0);\n    return size;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2\n2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int reads = 2;",
+          "to": "int reads = 4;"
+        }
+      ],
+      "expectedStdout": "2\n2\n2\n2\n"
+    }
+  ],
+  "hints": [
+    "Что делает запрос?",
+    "Только читает.",
+    "return list.Count, без удаления."
+  ],
+  "solution": "using System.Collections.Generic;\n\nint reads = 2;\nvar items = new List<string> { \"a\", \"b\" };\nfor (int i = 0; i < reads; i++)\n    Console.WriteLine(Count(items));\n\nstatic int Count(List<string> list) => list.Count;\n",
+  "explanation": "Ответ не зависит от числа вызовов.",
+  "difficulty": "medium",
+  "purpose": "Разделить команды и запросы."
+}

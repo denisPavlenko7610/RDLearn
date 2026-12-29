@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-076",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Список вместо консоли",
+  "statement": "Собери сообщения адаптером в список и выведи их.",
+  "starterCode": "using System.Collections.Generic;\n\nstring first = \"A\";\nvar output = new ListOutput();\nvar booking = new Booking(output);\nbooking.Reserve(first);\nbooking.Reserve(\"B\");\nConsole.WriteLine(string.Join(\"; \", output.Lines));\n\ninterface IOutput\n{\n    void Show(string message);\n}\n\nclass ListOutput : IOutput\n{\n    public List<string> Lines { get; } = new();\n    public void Show(string message) { }\n}\n\nclass Booking(IOutput output)\n{\n    public void Reserve(string name) => output.Show($\"бронь {name}\");\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "бронь A; бронь B\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string first = \"A\";",
+          "to": "string first = \"C\";"
+        }
+      ],
+      "expectedStdout": "бронь C; бронь B\n"
+    }
+  ],
+  "hints": [
+    "Что делает тестовый адаптер?",
+    "Запоминает сообщения.",
+    "public void Show(string message) => Lines.Add(message);"
+  ],
+  "solution": "using System.Collections.Generic;\n\nstring first = \"A\";\nvar output = new ListOutput();\nvar booking = new Booking(output);\nbooking.Reserve(first);\nbooking.Reserve(\"B\");\nConsole.WriteLine(string.Join(\"; \", output.Lines));\n\ninterface IOutput\n{\n    void Show(string message);\n}\n\nclass ListOutput : IOutput\n{\n    public List<string> Lines { get; } = new();\n    public void Show(string message) => Lines.Add(message);\n}\n\nclass Booking(IOutput output)\n{\n    public void Reserve(string name) => output.Show($\"бронь {name}\");\n}\n",
+  "explanation": "Ядро проверяется без консоли.",
+  "difficulty": "medium",
+  "purpose": "Отделить ядро бронирования от вывода."
+}

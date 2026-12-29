@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-072",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Модель чтения",
+  "statement": "Считай, сколько раз добавили каждое название.",
+  "starterCode": "using System.Collections.Generic;\n\nstring names = \"a b a\";\nvar totals = new SortedDictionary<string, int>(StringComparer.Ordinal);\nforeach (var name in names.Split(' '))\n    totals[name] = 1;\nforeach (var (key, count) in totals)\n    Console.WriteLine($\"{key}={count}\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "a=2\nb=1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string names = \"a b a\";",
+          "to": "string names = \"x x x y\";"
+        }
+      ],
+      "expectedStdout": "x=3\ny=1\n"
+    }
+  ],
+  "hints": [
+    "Что хранит модель чтения?",
+    "Уже посчитанные итоги.",
+    "totals.GetValueOrDefault(name) + 1"
+  ],
+  "solution": "using System.Collections.Generic;\n\nstring names = \"a b a\";\nvar totals = new SortedDictionary<string, int>(StringComparer.Ordinal);\nforeach (var name in names.Split(' '))\n    totals[name] = totals.GetValueOrDefault(name) + 1;\nforeach (var (key, count) in totals)\n    Console.WriteLine($\"{key}={count}\");\n",
+  "explanation": "Экран получает готовые числа.",
+  "difficulty": "medium",
+  "purpose": "Разделить команды и запросы."
+}

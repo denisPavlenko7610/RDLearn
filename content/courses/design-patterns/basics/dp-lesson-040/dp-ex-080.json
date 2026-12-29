@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-080",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Два сервиса",
+  "statement": "Передай оба источника в конструктор отчёта.",
+  "starterCode": "int fuel = 40;\nvar report = new Report(new Fuel(fuel), new Crew(3));\nConsole.WriteLine(report.Build());\n\nclass Fuel(int value)\n{\n    public int Value => value;\n}\n\nclass Crew(int count)\n{\n    public int Count => count;\n}\n\nclass Report(Fuel fuel, Crew crew)\n{\n    public string Build() => $\"топливо {crew.Count}, людей {fuel.Value}\";\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "топливо 40, людей 3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int fuel = 40;",
+          "to": "int fuel = 75;"
+        }
+      ],
+      "expectedStdout": "топливо 75, людей 3\n"
+    }
+  ],
+  "hints": [
+    "Где хранить ссылки?",
+    "В параметрах конструктора.",
+    "class Report(Fuel fuel, Crew crew)"
+  ],
+  "solution": "int fuel = 40;\nvar report = new Report(new Fuel(fuel), new Crew(3));\nConsole.WriteLine(report.Build());\n\nclass Fuel(int value)\n{\n    public int Value => value;\n}\n\nclass Crew(int count)\n{\n    public int Count => count;\n}\n\nclass Report(Fuel fuel, Crew crew)\n{\n    public string Build() => $\"топливо {fuel.Value}, людей {crew.Count}\";\n}\n",
+  "explanation": "Класс нельзя создать без зависимостей.",
+  "difficulty": "medium",
+  "purpose": "Заменить реестр внедрением в конструктор."
+}

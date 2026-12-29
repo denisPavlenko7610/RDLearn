@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-074",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Связать два шага",
+  "statement": "Второй шаг выполняется только после успешного первого.",
+  "starterCode": "string input = \"abc\";\nConsole.WriteLine(Parse(input).Then(value => Result.Ok(value * 2)).Show());\n\nstatic Result Parse(string text) =>\n    int.TryParse(text, out var number) ? Result.Ok(number) : Result.Fail(\"не число\");\n\nrecord Result(bool IsOk, int Value, string Error)\n{\n    public static Result Ok(int value) => new(true, value, \"\");\n    public static Result Fail(string error) => new(false, 0, error);\n    public Result Then(Func<int, Result> next) => next(Value);\n    public string Show() => IsOk ? $\"итог {Value}\" : $\"ошибка: {Error}\";\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "ошибка: не число\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string input = \"abc\";",
+          "to": "string input = \"12\";"
+        }
+      ],
+      "expectedStdout": "итог 24\n"
+    }
+  ],
+  "hints": [
+    "Что вернуть, если уже ошибка?",
+    "Её же.",
+    "IsOk ? next(Value) : this"
+  ],
+  "solution": "string input = \"abc\";\nConsole.WriteLine(Parse(input).Then(value => Result.Ok(value * 2)).Show());\n\nstatic Result Parse(string text) =>\n    int.TryParse(text, out var number) ? Result.Ok(number) : Result.Fail(\"не число\");\n\nrecord Result(bool IsOk, int Value, string Error)\n{\n    public static Result Ok(int value) => new(true, value, \"\");\n    public static Result Fail(string error) => new(false, 0, error);\n    public Result Then(Func<int, Result> next) => IsOk ? next(Value) : this;\n    public string Show() => IsOk ? $\"итог {Value}\" : $\"ошибка: {Error}\";\n}\n",
+  "explanation": "Ошибка доходит до конца без изменений.",
+  "difficulty": "medium",
+  "purpose": "Вернуть отказ значением и не потерять ошибку."
+}
