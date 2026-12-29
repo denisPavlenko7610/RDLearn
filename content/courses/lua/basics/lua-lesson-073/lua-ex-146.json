@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-146",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Раздельные турели",
+  "purpose": "Сделать объект с закрытым состоянием на замыканиях.",
+  "statement": "Почини: у каждой турели свой запас. Выведи остаток второй после выстрела первой.",
+  "starterCode": "local start = 3\nlocal ammo = start\nlocal function turret()\n    return {fire = function() ammo = ammo - 1 return ammo end}\nend\nlocal a, b = turret(), turret()\na.fire()\nprint(b.fire())\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local start = 3",
+          "to": "local start = 9"
+        }
+      ],
+      "expectedStdout": "8\n"
+    }
+  ],
+  "hints": [
+    "Где объявить ammo?",
+    "Внутри turret.",
+    "local ammo = start внутри turret"
+  ],
+  "solution": "local start = 3\nlocal function turret()\n    local ammo = start\n    return {fire = function() ammo = ammo - 1 return ammo end}\nend\nlocal a, b = turret(), turret()\na.fire()\nprint(b.fire())\n",
+  "explanation": "Каждая турель получила свою переменную.",
+  "difficulty": "easy"
+}

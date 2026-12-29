@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-139",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Недостижимая ветка",
+  "purpose": "Подобрать случаи на каждую ветку и найти недостижимую.",
+  "statement": "Почини порядок: для 0 должно быть «пусто», меньше 10 — «мало», иначе «норма».",
+  "starterCode": "local fuel = 0\nif fuel < 10 then\n    print(\"мало\")\nelseif fuel <= 0 then\n    print(\"пусто\")\nelse\n    print(\"норма\")\nend\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "пусто\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local fuel = 0",
+          "to": "local fuel = 5"
+        }
+      ],
+      "expectedStdout": "мало\n"
+    }
+  ],
+  "hints": [
+    "Какое условие строже?",
+    "fuel <= 0, поставь первым.",
+    "if fuel <= 0 then ... elseif fuel < 10 then"
+  ],
+  "solution": "local fuel = 0\nif fuel <= 0 then\n    print(\"пусто\")\nelseif fuel < 10 then\n    print(\"мало\")\nelse\n    print(\"норма\")\nend\n",
+  "explanation": "Строгий случай не должен перехватываться общим.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "lua-fuel-branch",
+    "speaker": "zoya",
+    "mood": "worried",
+    "text": "Пустой бак показывается как «мало», и дозаправку ждут.",
+    "after": {
+      "mood": "surprised",
+      "text": "Пусто! Хорошо, что видно."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Пять — мало, всё верно."
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-141",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Найти или объяснить",
+  "purpose": "Вернуть из функции результат или причину отказа.",
+  "statement": "Напиши `find(stock, name)`: количество или `nil` и «нет»; выведи количество или причину.",
+  "starterCode": "local name = \"pump\"\n-- Напиши find и выведи результат\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local name = \"pump\"",
+          "to": "local name = \"key\""
+        }
+      ],
+      "expectedStdout": "нет\n"
+    }
+  ],
+  "hints": [
+    "Что вернуть при неудаче?",
+    "nil и строку.",
+    "return nil, \"нет\""
+  ],
+  "solution": "local name = \"pump\"\nlocal function find(stock, n)\n    local c = stock[n]\n    if not c then return nil, \"нет\" end\n    return c\nend\nlocal count, why = find({pump = 3}, name)\nprint(count or why)\n",
+  "explanation": "Причина не теряется.",
+  "difficulty": "medium",
+  "request": {
+    "programId": "lua-part-why",
+    "speaker": "ren",
+    "mood": "neutral",
+    "text": "Спрашиваю про деталь и получаю пустоту без объяснений.",
+    "after": {
+      "mood": "happy",
+      "text": "Три штуки."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Нет такой. Теперь ясно."
+    }
+  }
+}

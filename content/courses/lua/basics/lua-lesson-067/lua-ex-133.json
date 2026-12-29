@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-133",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Три подряд",
+  "purpose": "Отслеживать серии и максимум при одном проходе.",
+  "statement": "Выведи «тревога», если есть три значения выше 8 подряд, иначе «норма».",
+  "starterCode": "local readings = {9, 9, 9}\n-- Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "тревога\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local readings = {9, 9, 9}",
+          "to": "local readings = {9, 9, 1, 9}"
+        }
+      ],
+      "expectedStdout": "норма\n"
+    }
+  ],
+  "hints": [
+    "Когда сбрасывать серию?",
+    "На значении не выше 8.",
+    "streak = v > 8 and streak + 1 or 0"
+  ],
+  "solution": "local readings = {9, 9, 9}\nlocal streak, found = 0, false\nfor _, v in ipairs(readings) do\n    streak = v > 8 and streak + 1 or 0\n    if streak >= 3 then found = true end\nend\nprint(found and \"тревога\" or \"норма\")\n",
+  "explanation": "Разрыв серии обнуляет счётчик.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "lua-heat-streak",
+    "speaker": "lada",
+    "mood": "worried",
+    "text": "Тревожить надо только за три перегрева подряд, а не за три в сутки.",
+    "after": {
+      "mood": "neutral",
+      "text": "Три подряд — тревога."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "С разрывом — тихо."
+    }
+  }
+}

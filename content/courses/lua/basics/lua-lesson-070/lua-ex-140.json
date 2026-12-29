@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-140",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Отметки веток",
+  "purpose": "Подобрать случаи на каждую ветку и найти недостижимую.",
+  "statement": "Прогони `values` через `grade` и выведи, сколько разных ответов получилось.",
+  "starterCode": "local values = {-1, 5, 50}\nlocal function grade(f)\n    if f <= 0 then return \"пусто\" end\n    if f < 10 then return \"мало\" end\n    return \"норма\"\nend\n-- Посчитай разные ответы\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local values = {-1, 5, 50}",
+          "to": "local values = {20, 30}"
+        }
+      ],
+      "expectedStdout": "1\n"
+    }
+  ],
+  "hints": [
+    "Как не считать ответ дважды?",
+    "Таблица seen.",
+    "if not seen[g] then seen[g] = true; count = count + 1 end"
+  ],
+  "solution": "local values = {-1, 5, 50}\nlocal function grade(f)\n    if f <= 0 then return \"пусто\" end\n    if f < 10 then return \"мало\" end\n    return \"норма\"\nend\nlocal seen, count = {}, 0\nfor _, v in ipairs(values) do\n    local g = grade(v)\n    if not seen[g] then\n        seen[g] = true\n        count = count + 1\n    end\nend\nprint(count)\n",
+  "explanation": "Три разных ответа значат, что все ветки задеты.",
+  "difficulty": "medium"
+}

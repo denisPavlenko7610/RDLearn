@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-143",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Сумма любых",
+  "purpose": "Принять любое число аргументов и посчитать их.",
+  "statement": "Напиши `sum(...)` и выведи сумму трёх чисел из переменных.",
+  "starterCode": "local a, b, c = 1, 2, 3\n-- Напиши sum(...)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "6\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local a, b, c = 1, 2, 3",
+          "to": "local a, b, c = 10, 0, 5"
+        }
+      ],
+      "expectedStdout": "15\n"
+    }
+  ],
+  "hints": [
+    "Как узнать число аргументов?",
+    "select(\"#\", ...).",
+    "for i = 1, select(\"#\", ...) do"
+  ],
+  "solution": "local a, b, c = 1, 2, 3\nlocal function sum(...)\n    local total = 0\n    for i = 1, select(\"#\", ...) do\n        total = total + (select(i, ...))\n    end\n    return total\nend\nprint(sum(a, b, c))\n",
+  "explanation": "Функция работает для любого числа значений.",
+  "difficulty": "medium"
+}

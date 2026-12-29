@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-149",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Отложенный ответ",
+  "purpose": "Передать обратный вызов и выполнить его позже.",
+  "statement": "Сохрани callback, выведи «отправлено», затем вызови его с `reply`.",
+  "starterCode": "local reply = \"склад\"\nlocal saved\nlocal function request(on_done)\n    saved = on_done\nend\nrequest(function(text) print(\"ответ: \" .. text) end)\nprint(\"отправлено\")\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "отправлено\nответ: склад\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local reply = \"склад\"",
+          "to": "local reply = \"док\""
+        }
+      ],
+      "expectedStdout": "отправлено\nответ: док\n"
+    }
+  ],
+  "hints": [
+    "Что сделать с сохранённой функцией?",
+    "Вызвать позже.",
+    "saved(reply)"
+  ],
+  "solution": "local reply = \"склад\"\nlocal saved\nlocal function request(on_done)\n    saved = on_done\nend\nrequest(function(text) print(\"ответ: \" .. text) end)\nprint(\"отправлено\")\nsaved(reply)\n",
+  "explanation": "Порядок: запрос, потом ответ.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "lua-radio-callback",
+    "speaker": "zoya",
+    "mood": "neutral",
+    "text": "Жду ответа по радио и не хочу молчать всё это время.",
+    "after": {
+      "mood": "happy",
+      "text": "Сначала отправила, потом услышала."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Док тоже ответил."
+    }
+  }
+}

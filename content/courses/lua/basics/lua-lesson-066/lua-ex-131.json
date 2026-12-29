@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-131",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Три отказа",
+  "purpose": "Переписать вложенные проверки в плоскую цепочку с ранним выходом.",
+  "statement": "Функция возвращает причину отказа или «вход»: нет пропуска, уровень меньше 2, закрыто.",
+  "starterCode": "local badge, level, open = true, 1, true\n-- Напиши entry и вызови\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "мал уровень\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local badge, level, open = true, 1, true",
+          "to": "local badge, level, open = true, 3, true"
+        }
+      ],
+      "expectedStdout": "вход\n"
+    }
+  ],
+  "hints": [
+    "Что вернуть первым?",
+    "Отсутствие пропуска.",
+    "if not b then return \"нет пропуска\" end"
+  ],
+  "solution": "local badge, level, open = true, 1, true\nlocal function entry(b, l, o)\n    if not b then return \"нет пропуска\" end\n    if l < 2 then return \"мал уровень\" end\n    if not o then return \"закрыто\" end\n    return \"вход\"\nend\nprint(entry(badge, level, open))\n",
+  "explanation": "Плоская цепочка показывает все причины отказа.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "lua-door-reasons",
+    "speaker": "dina",
+    "mood": "neutral",
+    "text": "Панель пишет «нет доступа», а почему — не говорит.",
+    "after": {
+      "mood": "thinking",
+      "text": "Уровень мал. Теперь понятно."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Вход разрешён."
+    }
+  }
+}

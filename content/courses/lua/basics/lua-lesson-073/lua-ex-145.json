@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-145",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Заряд турели",
+  "purpose": "Сделать объект с закрытым состоянием на замыканиях.",
+  "statement": "Напиши `turret(n)` с `fire` и `left`; выстрели `shots` раз и выведи остаток.",
+  "starterCode": "local ammo, shots = 3, 2\n-- Напиши turret\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local ammo, shots = 3, 2",
+          "to": "local ammo, shots = 1, 5"
+        }
+      ],
+      "expectedStdout": "0\n"
+    }
+  ],
+  "hints": [
+    "Где защититься от минуса?",
+    "В fire: уменьшать только при n > 0.",
+    "if n > 0 then n = n - 1 end"
+  ],
+  "solution": "local ammo, shots = 3, 2\nlocal function turret(n)\n    return {\n        fire = function()\n            if n > 0 then n = n - 1 end\n        end,\n        left = function() return n end,\n    }\nend\nlocal t = turret(ammo)\nfor _ = 1, shots do\n    t.fire()\nend\nprint(t.left())\n",
+  "explanation": "Запас не уходит ниже нуля.",
+  "difficulty": "medium",
+  "request": {
+    "programId": "lua-turret-ammo",
+    "speaker": "delta",
+    "mood": "worried",
+    "text": "После лишних выстрелов счётчик уходит в минус.",
+    "after": {
+      "mood": "neutral",
+      "text": "Один в запасе."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Пусто, но не минус."
+    }
+  }
+}

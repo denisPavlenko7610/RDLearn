@@ -532,3 +532,18 @@
 | Мира | lua-badge-fill | lua-ex-126 |
 | Дельта | lua-empty-fields | lua-ex-128 |
 | Мира | lua-badge-cut | lua-ex-130 |
+
+### Lua Junior: управление потоком и функции
+
+| Герой | Идентификатор программы | Задание |
+|---|---|---|
+| Дина | lua-door-reasons | lua-ex-131 |
+| Лада | lua-heat-streak | lua-ex-133 |
+| Арсен | lua-hatch-commands | lua-ex-135 |
+| Кай | lua-door-machine | lua-ex-137 |
+| Зоя | lua-fuel-branch | lua-ex-139 |
+| Рен | lua-part-why | lua-ex-141 |
+| Сэм | lua-guest-list | lua-ex-144 |
+| Дельта | lua-turret-ammo | lua-ex-145 |
+| Аравинд | lua-alarm-filter | lua-ex-147 |
+| Зоя | lua-radio-callback | lua-ex-149 |

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-132",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Не забыть ноль",
+  "purpose": "Переписать вложенные проверки в плоскую цепочку с ранним выходом.",
+  "statement": "Почини функцию: для нуля она должна возвращать «ноль».",
+  "starterCode": "local x = 0\nlocal function sign(v)\n    if v > 0 then return \"плюс\" end\n    return \"минус\"\nend\nprint(sign(x))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "ноль\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local x = 0",
+          "to": "local x = -4"
+        }
+      ],
+      "expectedStdout": "минус\n"
+    }
+  ],
+  "hints": [
+    "Какой случай остался без ветки?",
+    "Ноль.",
+    "Добавь проверку v < 0 и верни «ноль» в конце."
+  ],
+  "solution": "local x = 0\nlocal function sign(v)\n    if v > 0 then return \"плюс\" end\n    if v < 0 then return \"минус\" end\n    return \"ноль\"\nend\nprint(sign(x))\n",
+  "explanation": "У знака три случая, а не два.",
+  "difficulty": "easy"
+}

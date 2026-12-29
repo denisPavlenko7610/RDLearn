@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-138",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Защита от незнакомого состояния",
+  "purpose": "Описать переходы состояний таблицей и пройти по событиям.",
+  "statement": "Почини: для состояния без описания выведи «нет правил».",
+  "starterCode": "local state = \"broken\"\nlocal rules = {closed = {open = \"opening\"}}\nprint(rules[state].open)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "нет правил\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local state = \"broken\"",
+          "to": "local state = \"closed\""
+        }
+      ],
+      "expectedStdout": "opening\n"
+    }
+  ],
+  "hints": [
+    "Что проверить до rules[state].open?",
+    "Что rules[state] есть.",
+    "if rules[state] then"
+  ],
+  "solution": "local state = \"broken\"\nlocal rules = {closed = {open = \"opening\"}}\nif rules[state] then\n    print(rules[state].open)\nelse\n    print(\"нет правил\")\nend\n",
+  "explanation": "Проверка отделяет неизвестное состояние от перехода.",
+  "difficulty": "easy"
+}

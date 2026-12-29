@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-150",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Защитить вызов",
+  "purpose": "Передать обратный вызов и выполнить его позже.",
+  "statement": "Вызови `handler` под pcall и выведи «ок» или «сбой».",
+  "starterCode": "local broken = false\nlocal function handler()\n    if broken then error(\"x\") end\nend\n-- Вызови handler безопасно\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "ок\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local broken = false",
+          "to": "local broken = true"
+        }
+      ],
+      "expectedStdout": "сбой\n"
+    }
+  ],
+  "hints": [
+    "Чем защитить?",
+    "pcall(handler).",
+    "if pcall(handler) then"
+  ],
+  "solution": "local broken = false\nlocal function handler()\n    if broken then error(\"x\") end\nend\nif pcall(handler) then\n    print(\"ок\")\nelse\n    print(\"сбой\")\nend\n",
+  "explanation": "Падение callback не роняет программу.",
+  "difficulty": "easy"
+}

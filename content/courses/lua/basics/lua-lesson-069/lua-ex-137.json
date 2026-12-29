@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-137",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Пройти по событиям",
+  "purpose": "Описать переходы состояний таблицей и пройти по событиям.",
+  "statement": "Выведи конечное состояние после `events`; неизвестные события пропускай.",
+  "starterCode": "local events = {\"open\", \"done\"}\nlocal rules = {closed = {open = \"opening\"}, opening = {done = \"opened\"}, opened = {close = \"closed\"}}\nlocal state = \"closed\"\n-- Пройди по events\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "opened\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local events = {\"open\", \"done\"}",
+          "to": "local events = {\"close\", \"open\"}"
+        }
+      ],
+      "expectedStdout": "opening\n"
+    }
+  ],
+  "hints": [
+    "Что делать с неизвестным событием?",
+    "Оставить состояние: or state.",
+    "state = rules[state][e] or state"
+  ],
+  "solution": "local events = {\"open\", \"done\"}\nlocal rules = {closed = {open = \"opening\"}, opening = {done = \"opened\"}, opened = {close = \"closed\"}}\nlocal state = \"closed\"\nfor _, e in ipairs(events) do\n    state = rules[state][e] or state\nend\nprint(state)\n",
+  "explanation": "Лишние события не ломают автомат.",
+  "difficulty": "medium",
+  "request": {
+    "programId": "lua-door-machine",
+    "speaker": "kai",
+    "mood": "worried",
+    "text": "Дверь получает команды в любом порядке и путается.",
+    "after": {
+      "mood": "happy",
+      "text": "Открыта, как и должно."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Открывается — ждёт «done»."
+    }
+  }
+}

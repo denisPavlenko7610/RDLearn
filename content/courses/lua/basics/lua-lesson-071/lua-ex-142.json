@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "lua-ex-142",
+  "locale": "ru",
+  "revision": 1,
+  "language": "lua",
+  "kind": "ConsoleOutput",
+  "title": "Безопасное деление",
+  "purpose": "Вернуть из функции результат или причину отказа.",
+  "statement": "Выведи частное `a // b` или «деление на ноль».",
+  "starterCode": "local a, b = 8, 2\n-- Напиши divide\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "4\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "local a, b = 8, 2",
+          "to": "local a, b = 8, 0"
+        }
+      ],
+      "expectedStdout": "деление на ноль\n"
+    }
+  ],
+  "hints": [
+    "Что проверить перед делением?",
+    "y == 0.",
+    "if y == 0 then return nil, \"...\" end"
+  ],
+  "solution": "local a, b = 8, 2\nlocal function divide(x, y)\n    if y == 0 then return nil, \"деление на ноль\" end\n    return x // y\nend\nlocal value, why = divide(a, b)\nprint(value or why)\n",
+  "explanation": "Ноль не делят.",
+  "difficulty": "easy"
+}
