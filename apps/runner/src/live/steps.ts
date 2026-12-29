@@ -2,13 +2,17 @@ const pause = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 /** Lets a framework draw the change; hidden frames get no animation frames. */
 const redrawMs = 30;
 const sliceMs = 25;
+const minSlices = 8;
 
 /**
  * Waits in short slices. When a slow computer freezes the page, one long timer would be due at once,
- * ahead of the timers that the program is only about to start.
+ * ahead of the timers that the program is only about to start; so a few slices pass even after the time is up.
  */
 async function waitFor(ms: number) {
-    for (let left = ms; left > 0; left -= sliceMs) await pause(Math.min(sliceMs, left));
+    const end = performance.now() + ms;
+    const least = Math.min(minSlices, Math.ceil(ms / sliceMs));
+    for (let slice = 0; slice < least || performance.now() < end; slice++)
+        await pause(Math.min(sliceMs, Math.max(end - performance.now(), 0)));
     await pause(redrawMs);
 }
 

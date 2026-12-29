@@ -8,7 +8,7 @@
   "title": "Быстрое не ждёт медленного",
   "purpose": "Готовое показывают сразу, а не вместе с самым медленным.",
   "statement": "Имя приходит быстро, отзывы медленно. Раздели границу на две, чтобы имя появилось раньше. Заставка у отзывов `<i>Читаю отзывы…</i>`.",
-  "starterCode": "import {Suspense, use} from 'react';\n\nconst later = (text: string, ms: number) => new Promise<string>(done => setTimeout(() => done(text), ms));\nconst name = later('Кафе Сэма', 30);\nconst reviews = later('Вкусно', 900);\n\nfunction Text({tag: Tag, promise}: {tag: 'h2' | 'q'; promise: Promise<string>}) {\n    return <Tag>{use(promise)}</Tag>;\n}\n\nexport default function App() {\n    return (\n        <main>\n            <Suspense fallback={<i>Жду всё сразу…</i>}>\n                <Text tag=\"h2\" promise={name} />\n                <Text tag=\"q\" promise={reviews} />\n            </Suspense>\n        </main>\n    );\n}\n",
+  "starterCode": "import {Suspense, use} from 'react';\n\nconst later = (text: string, ms: number) => new Promise<string>(done => setTimeout(() => done(text), ms));\nconst name = later('Кафе Сэма', 30);\nconst reviews = later('Вкусно', 1600);\n\nfunction Text({tag: Tag, promise}: {tag: 'h2' | 'q'; promise: Promise<string>}) {\n    return <Tag>{use(promise)}</Tag>;\n}\n\nexport default function App() {\n    return (\n        <main>\n            <Suspense fallback={<i>Жду всё сразу…</i>}>\n                <Text tag=\"h2\" promise={name} />\n                <Text tag=\"q\" promise={reviews} />\n            </Suspense>\n        </main>\n    );\n}\n",
   "tests": [
     {
       "id": "goal-1",
@@ -25,7 +25,7 @@
       "select": "q",
       "text": "Вкусно",
       "steps": [
-        "wait 1500"
+        "wait 2100"
       ]
     }
   ],
@@ -34,7 +34,7 @@
     "Две: своя у имени, своя у отзывов.",
     "<Suspense fallback={<i>Читаю отзывы…</i>}><Text tag=\"q\" promise={reviews} /></Suspense>"
   ],
-  "solution": "import {Suspense, use} from 'react';\n\nconst later = (text: string, ms: number) => new Promise<string>(done => setTimeout(() => done(text), ms));\nconst name = later('Кафе Сэма', 30);\nconst reviews = later('Вкусно', 900);\n\nfunction Text({tag: Tag, promise}: {tag: 'h2' | 'q'; promise: Promise<string>}) {\n    return <Tag>{use(promise)}</Tag>;\n}\n\nexport default function App() {\n    return (\n        <main>\n            <Suspense fallback={<i>Ищу название…</i>}>\n                <Text tag=\"h2\" promise={name} />\n            </Suspense>\n            <Suspense fallback={<i>Читаю отзывы…</i>}>\n                <Text tag=\"q\" promise={reviews} />\n            </Suspense>\n        </main>\n    );\n}\n",
+  "solution": "import {Suspense, use} from 'react';\n\nconst later = (text: string, ms: number) => new Promise<string>(done => setTimeout(() => done(text), ms));\nconst name = later('Кафе Сэма', 30);\nconst reviews = later('Вкусно', 1600);\n\nfunction Text({tag: Tag, promise}: {tag: 'h2' | 'q'; promise: Promise<string>}) {\n    return <Tag>{use(promise)}</Tag>;\n}\n\nexport default function App() {\n    return (\n        <main>\n            <Suspense fallback={<i>Ищу название…</i>}>\n                <Text tag=\"h2\" promise={name} />\n            </Suspense>\n            <Suspense fallback={<i>Читаю отзывы…</i>}>\n                <Text tag=\"q\" promise={reviews} />\n            </Suspense>\n        </main>\n    );\n}\n",
   "explanation": "Границы повторяют смысл страницы: главное отдельно, дополнение отдельно.",
   "difficulty": "medium"
 }
