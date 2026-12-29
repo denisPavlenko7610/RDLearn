@@ -44,7 +44,7 @@ function DirectionCards({tracks, courses, completed}: CardsProps) {
 export function CourseTracks({tracks, ...rest}: CardsProps) {
     const groups = [
         {id: 'start', title: text.categories.start, tracks: tracks.filter(({start}) => start)},
-        ...(['web', 'games', 'mobile', 'data', 'systems'] as const).map(id => ({
+        ...(['web', 'games', 'mobile', 'data', 'systems', 'operations', 'career'] as const).map(id => ({
             id,
             title: text.categories[id],
             tracks: tracks.filter(({category, start}) => !start && category === id),

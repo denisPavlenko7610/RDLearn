@@ -187,7 +187,7 @@ export interface TrackPreview {
     description?: string;
     /** For a person who has never written code. */
     start?: boolean;
-    category?: 'web' | 'games' | 'mobile' | 'data' | 'systems';
+    category?: 'web' | 'games' | 'mobile' | 'data' | 'systems' | 'operations' | 'career';
     /** Frameworks to choose from; a course with `branch` belongs to one of them. */
     branches?: {id: string; title: string}[];
     courseIds: string[];
