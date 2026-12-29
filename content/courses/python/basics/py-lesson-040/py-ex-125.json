@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-125",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Ночной журнал",
+  "purpose": "Вести журнал с уровнями и не записывать в него секреты.",
+  "statement": "events — пары «уровень, текст». Выведи только записи WARNING и ERROR в виде «уровень: текст», а если их нет — «тихая ночь».",
+  "starterCode": "events = [(\"INFO\", \"обход\"), (\"ERROR\", \"насос\"), (\"WARNING\", \"тепло\")]\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "ERROR: насос\nWARNING: тепло\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "events = [(\"INFO\", \"обход\"), (\"ERROR\", \"насос\"), (\"WARNING\", \"тепло\")]",
+          "to": "events = [(\"INFO\", \"обход\")]"
+        }
+      ],
+      "expectedStdout": "тихая ночь\n"
+    }
+  ],
+  "hints": [
+    "Какие уровни нужно оставить?",
+    "Отбери записи, где level входит в (\"WARNING\", \"ERROR\").",
+    "print(\"\\n\".join(important) if important else \"тихая ночь\")"
+  ],
+  "solution": "events = [(\"INFO\", \"обход\"), (\"ERROR\", \"насос\"), (\"WARNING\", \"тепло\")]\nimportant = [f\"{level}: {text}\" for level, text in events if level in (\"WARNING\", \"ERROR\")]\nprint(\"\\n\".join(important) if important else \"тихая ночь\")\n",
+  "explanation": "Фильтр по уровню убирает шум и оставляет то, что требует внимания.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "night-journal",
+    "speaker": "mira",
+    "mood": "neutral",
+    "text": "Утром в журнале сотни строк, и одну тревогу я нашла только к обеду.",
+    "after": {
+      "mood": "happy",
+      "text": "Две строки вместо сотни. Начну смену с насоса."
+    },
+    "again": {
+      "mood": "proud",
+      "text": "Тихая ночь. Приятно, когда это видно за секунду."
+    }
+  }
+}

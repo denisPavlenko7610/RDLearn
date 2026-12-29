@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-116",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Не хватает деталей",
+  "purpose": "Отклонить неверные данные через raise и описать свой вид ошибки.",
+  "statement": "Опиши ShortageError. take(stock, need) возвращает остаток или вызывает эту ошибку. Выведи «осталось N» или «не хватает N».",
+  "starterCode": "stock, need = 10, 4\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "осталось 6\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "stock, need = 10, 4",
+          "to": "stock, need = 2, 9"
+        }
+      ],
+      "expectedStdout": "не хватает 7\n"
+    }
+  ],
+  "hints": [
+    "Какие данные должна нести ошибка?",
+    "Сохрани в ней недостающее количество.",
+    "raise ShortageError(need - stock)"
+  ],
+  "solution": "stock, need = 10, 4\n\nclass ShortageError(Exception):\n    def __init__(self, missing):\n        super().__init__(missing)\n        self.missing = missing\n\ndef take(stock, need):\n    if need > stock:\n        raise ShortageError(need - stock)\n    return stock - need\n\ntry:\n    print(f\"осталось {take(stock, need)}\")\nexcept ShortageError as error:\n    print(f\"не хватает {error.missing}\")\n",
+  "explanation": "Своё исключение несёт не только текст, но и число.",
+  "difficulty": "medium"
+}

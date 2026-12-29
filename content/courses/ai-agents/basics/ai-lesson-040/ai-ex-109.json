@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-109",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Слияние списков",
+  "purpose": "Объединить поиск по словам и по смыслу через слияние рангов.",
+  "statement": "Объедини keyword и vector по RRF с k = 60 и выведи идентификаторы по убыванию оценки, при равенстве — по алфавиту.",
+  "starterCode": "keyword, vector = [\"a\", \"b\"], [\"b\", \"c\"]\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "['b', 'a', 'c']\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "keyword, vector = [\"a\", \"b\"], [\"b\", \"c\"]",
+          "to": "keyword, vector = [\"c\"], [\"a\"]"
+        }
+      ],
+      "expectedStdout": "['a', 'c']\n"
+    }
+  ],
+  "hints": [
+    "Что получает документ за каждое место?",
+    "Пройди оба списка с enumerate, начиная с 1.",
+    "scores[doc] = scores.get(doc, 0) + 1 / (60 + place)"
+  ],
+  "solution": "keyword, vector = [\"a\", \"b\"], [\"b\", \"c\"]\nscores = {}\nfor ranking in (keyword, vector):\n    for place, doc in enumerate(ranking, 1):\n        scores[doc] = scores.get(doc, 0) + 1 / (60 + place)\nprint(sorted(scores, key=lambda doc: (-scores[doc], doc)))\n",
+  "explanation": "Документ из двух списков набирает два вклада и поднимается.",
+  "difficulty": "medium"
+}

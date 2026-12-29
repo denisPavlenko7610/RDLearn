@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-123",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Три события",
+  "purpose": "Вести журнал с уровнями и не записывать в него секреты.",
+  "statement": "Настроенный журнал уже есть. Запиши charge: ниже 10 — error «заряд N», ниже 30 — warning, иначе info.",
+  "starterCode": "charge = 80\nimport logging\nimport sys\n\nlogging.basicConfig(level=logging.INFO, format=\"%(levelname)s %(message)s\", stream=sys.stdout, force=True)\n# Запиши событие нужного уровня\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "INFO заряд 80\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "charge = 80",
+          "to": "charge = 5"
+        }
+      ],
+      "expectedStdout": "ERROR заряд 5\n"
+    }
+  ],
+  "hints": [
+    "Какие границы разделяют уровни?",
+    "Проверь сначала самый срочный случай.",
+    "if charge < 10: logging.error(\"заряд %s\", charge)"
+  ],
+  "solution": "charge = 80\nimport logging\nimport sys\n\nlogging.basicConfig(level=logging.INFO, format=\"%(levelname)s %(message)s\", stream=sys.stdout, force=True)\nif charge < 10:\n    logging.error(\"заряд %s\", charge)\nelif charge < 30:\n    logging.warning(\"заряд %s\", charge)\nelse:\n    logging.info(\"заряд %s\", charge)\n",
+  "explanation": "Уровень выбирают по важности события.",
+  "difficulty": "medium"
+}

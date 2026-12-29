@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-100",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Точность и полнота",
+  "purpose": "Выбрать top-k записей с порогом и оценить точность поиска.",
+  "statement": "Выведи precision и recall с двумя знаками после точки через пробел. Если found пуст, precision равна 0.",
+  "starterCode": "relevant = {\"a\", \"c\", \"d\", \"e\"}\nfound = [\"a\", \"b\"]\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "0.50 0.25\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "found = [\"a\", \"b\"]",
+          "to": "found = []"
+        }
+      ],
+      "expectedStdout": "0.00 0.00\n"
+    }
+  ],
+  "hints": [
+    "Чем отличаются знаменатели двух метрик?",
+    "Precision делят на число найденных, recall — на число подходящих.",
+    "precision = hits / len(found) if found else 0"
+  ],
+  "solution": "relevant = {\"a\", \"c\", \"d\", \"e\"}\nfound = [\"a\", \"b\"]\nhits = len(relevant & set(found))\nprecision = hits / len(found) if found else 0\nprint(f\"{precision:.2f} {hits / len(relevant):.2f}\")\n",
+  "explanation": "Пустой результат не должен приводить к делению на ноль.",
+  "difficulty": "medium"
+}

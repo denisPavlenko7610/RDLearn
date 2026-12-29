@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-118",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Освободи стенд",
+  "purpose": "Освободить ресурс в finally и перевести ошибку, сохранив причину.",
+  "statement": "Допиши: стенд занимают добавлением \"busy\" в state и всегда освобождают. Выведи результат 100 // parts или «нет деталей», затем state.",
+  "starterCode": "parts = 4\nstate = []\nstate.append(\"busy\")\nprint(100 // parts)\n# Освободи стенд при любом исходе\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "25\n[]\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "parts = 4",
+          "to": "parts = 0"
+        }
+      ],
+      "expectedStdout": "нет деталей\n[]\n"
+    }
+  ],
+  "hints": [
+    "Какой блок выполняется и при успехе, и при ошибке?",
+    "Освобождай стенд в finally.",
+    "finally: state.clear()"
+  ],
+  "solution": "parts = 4\nstate = []\ntry:\n    state.append(\"busy\")\n    print(100 // parts)\nexcept ZeroDivisionError:\n    print(\"нет деталей\")\nfinally:\n    state.clear()\nprint(state)\n",
+  "explanation": "Стенд свободен при любом исходе.",
+  "difficulty": "medium"
+}

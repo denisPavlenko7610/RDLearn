@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-106",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Замена и удаление",
+  "purpose": "Реализовать точный векторный индекс с добавлением, поиском и удалением.",
+  "statement": "Примени операции ops к индексу: (\"put\", id, value) добавляет или заменяет, (\"drop\", id, None) удаляет, даже если записи нет. Выведи индекс.",
+  "starterCode": "ops = [(\"put\", \"a\", 1), (\"put\", \"a\", 2), (\"drop\", \"b\", None)]\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "{'a': 2}\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "ops = [(\"put\", \"a\", 1), (\"put\", \"a\", 2), (\"drop\", \"b\", None)]",
+          "to": "ops = [(\"put\", \"x\", 5), (\"drop\", \"x\", None)]"
+        }
+      ],
+      "expectedStdout": "{}\n"
+    }
+  ],
+  "hints": [
+    "Как удалить ключ, которого может не быть?",
+    "pop со вторым аргументом не падает.",
+    "index.pop(doc_id, None)"
+  ],
+  "solution": "ops = [(\"put\", \"a\", 1), (\"put\", \"a\", 2), (\"drop\", \"b\", None)]\nindex = {}\nfor kind, doc_id, value in ops:\n    if kind == \"put\":\n        index[doc_id] = value\n    else:\n        index.pop(doc_id, None)\nprint(index)\n",
+  "explanation": "Повторное удаление не должно ронять программу.",
+  "difficulty": "easy"
+}

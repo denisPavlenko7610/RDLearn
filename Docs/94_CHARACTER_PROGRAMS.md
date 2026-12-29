@@ -326,3 +326,16 @@
 | Дина | stream-board | ai-ex-089 |
 | Кай | meter-readings | ai-ex-092 |
 | Дельта | self-check | ai-ex-095 |
+
+### Восьмые модули Python и AI
+
+| Герой | Идентификатор программы | Задание |
+|---|---|---|
+| Дина | screen-check | py-ex-114 |
+| Кай | reserve-limit | py-ex-117 |
+| Тимур | stair-count | py-ex-122 |
+| Мира | night-journal | py-ex-125 |
+| Лада | heat-similar | ai-ex-098 |
+| Иона | book-finder | ai-ex-101 |
+| Вера | log-search | ai-ex-104 |
+| Сэм | menu-search | ai-ex-110 |

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-103",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Куски с адресом",
+  "purpose": "Разрезать текст с перекрытием и сохранить источник и смещения.",
+  "statement": "Разрежь text по size символов без перекрытия. Для каждого куска выведи «source@start: кусок».",
+  "starterCode": "source, text, size = \"log\", \"abcdefg\", 3\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "log@0: abc\nlog@3: def\nlog@6: g\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "source, text, size = \"log\", \"abcdefg\", 3",
+          "to": "source, text, size = \"map\", \"xy\", 5"
+        }
+      ],
+      "expectedStdout": "map@0: xy\n"
+    }
+  ],
+  "hints": [
+    "Откуда взять смещение?",
+    "Начало каждого куска уже есть в range.",
+    "print(f\"{source}@{start}: {text[start:start + size]}\")"
+  ],
+  "solution": "source, text, size = \"log\", \"abcdefg\", 3\nfor start in range(0, len(text), size):\n    print(f\"{source}@{start}: {text[start:start + size]}\")\n",
+  "explanation": "Смещение позволяет вернуться к месту в документе.",
+  "difficulty": "easy"
+}

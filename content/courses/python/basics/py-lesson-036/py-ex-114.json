@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-114",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Показания с помехами",
+  "purpose": "Обработать плохой ввод и отличить одну причину отказа от другой.",
+  "statement": "readings — строки. Сложи те, что являются целыми числами, и выведи «сумма: S, помех: N».",
+  "starterCode": "readings = [\"5\", \"??\", \"7\"]\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "сумма: 12, помех: 1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "readings = [\"5\", \"??\", \"7\"]",
+          "to": "readings = [\"шум\"]"
+        }
+      ],
+      "expectedStdout": "сумма: 0, помех: 1\n"
+    }
+  ],
+  "hints": [
+    "Где должен стоять try: вокруг цикла или внутри?",
+    "Ставь try внутри цикла, тогда одна помеха не остановит остальные.",
+    "except ValueError: bad += 1"
+  ],
+  "solution": "readings = [\"5\", \"??\", \"7\"]\ntotal = bad = 0\nfor raw in readings:\n    try:\n        total += int(raw)\n    except ValueError:\n        bad += 1\nprint(f\"сумма: {total}, помех: {bad}\")\n",
+  "explanation": "try внутри цикла пропускает только плохую строку.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "screen-check",
+    "speaker": "dina",
+    "mood": "neutral",
+    "text": "Половина показаний с панелей приходит с помехами. Нужна сумма того, что читается, и число помех.",
+    "after": {
+      "mood": "happy",
+      "text": "Панель считает дальше, а помехи посчитаны отдельно."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "В этот раз одна помеха. Пойду смотреть кабель."
+    }
+  }
+}
