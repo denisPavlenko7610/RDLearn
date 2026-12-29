@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-042",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Сумма по прибору",
+  "statement": "Для каждого прибора из списка выведи сумму его показаний, включая 0, если показаний нет.",
+  "starterCode": "using System.Collections.Generic;\n\nvar values = new[] { (Id: 1, Value: 5), (Id: 1, Value: 7) };\nvar totals = new Dictionary<int, int>();\nforeach (var (id, value) in values)\n    totals[id] = value;\nforeach (var pair in totals)\n    Console.WriteLine($\"{pair.Key} {pair.Value}\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1 12\n2 0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "var values = new[] { (Id: 1, Value: 5), (Id: 1, Value: 7) };",
+          "to": "var values = new[] { (Id: 2, Value: 3) };"
+        }
+      ],
+      "expectedStdout": "1 0\n2 3\n"
+    }
+  ],
+  "hints": [
+    "Как не потерять приборы без показаний?",
+    "Перебирать приборы, а не показания.",
+    "totals.GetValueOrDefault(sensor)"
+  ],
+  "solution": "using System.Collections.Generic;\n\nvar values = new[] { (Id: 1, Value: 5), (Id: 1, Value: 7) };\nvar totals = new Dictionary<int, int>();\nforeach (var (id, value) in values)\n    totals[id] = totals.GetValueOrDefault(id) + value;\nforeach (int sensor in new[] { 1, 2 })\n    Console.WriteLine($\"{sensor} {totals.GetValueOrDefault(sensor)}\");\n",
+  "explanation": "Обход по приборам сохраняет и пустые.",
+  "difficulty": "medium",
+  "purpose": "Соединить данные по ключу без вложенного цикла."
+}

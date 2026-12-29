@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-049",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Поймать ошибку задачи",
+  "statement": "Задача может завершиться ошибкой. Выведи сообщение или «всё в порядке».",
+  "starterCode": "using System.Threading.Tasks;\n\nbool broken = true;\ntry\n{\n    Run(broken);\n    Console.WriteLine(\"всё в порядке\");\n}\ncatch (InvalidOperationException error)\n{\n    Console.WriteLine(error.Message);\n}\n\nstatic Task Run(bool fail) =>\n    fail ? Task.FromException(new InvalidOperationException(\"сбой насоса\")) : Task.CompletedTask;\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "сбой насоса\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "bool broken = true;",
+          "to": "bool broken = false;"
+        }
+      ],
+      "expectedStdout": "всё в порядке\n"
+    }
+  ],
+  "hints": [
+    "Что делает задачу неуспешной?",
+    "Исключение внутри неё.",
+    "await задачу внутри try."
+  ],
+  "solution": "using System.Threading.Tasks;\n\nbool broken = true;\ntry\n{\n    await Run(broken);\n    Console.WriteLine(\"всё в порядке\");\n}\ncatch (InvalidOperationException error)\n{\n    Console.WriteLine(error.Message);\n}\n\nstatic Task Run(bool fail) =>\n    fail ? Task.FromException(new InvalidOperationException(\"сбой насоса\")) : Task.CompletedTask;\n",
+  "explanation": "await переносит ошибку в обычный try/catch.",
+  "difficulty": "easy",
+  "purpose": "Получить все исключения группы задач."
+}

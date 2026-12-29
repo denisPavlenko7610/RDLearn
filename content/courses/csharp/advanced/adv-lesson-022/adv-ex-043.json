@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-043",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Общий список деталей",
+  "statement": "Выведи все детали всех роботов через запятую с именем владельца: `Кай:фильтр`.",
+  "starterCode": "using System.Linq;\n\nstring second = \"насос\";\nvar robots = new[]\n{\n    (Name: \"Кай\", Parts: new[] { \"фильтр\" }),\n    (Name: \"Рен\", Parts: new[] { second, \"кабель\" })\n};\nvar rows = robots.Select(r => r.Parts);\nConsole.WriteLine(string.Join(\",\", rows));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Кай:фильтр,Рен:насос,Рен:кабель\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string second = \"насос\";",
+          "to": "string second = \"клапан\";"
+        }
+      ],
+      "expectedStdout": "Кай:фильтр,Рен:клапан,Рен:кабель\n"
+    }
+  ],
+  "hints": [
+    "Что вернёт Select по Parts?",
+    "Список массивов, а не деталей.",
+    "SelectMany(r => r.Parts, (r, part) => ...)"
+  ],
+  "solution": "using System.Linq;\n\nstring second = \"насос\";\nvar robots = new[]\n{\n    (Name: \"Кай\", Parts: new[] { \"фильтр\" }),\n    (Name: \"Рен\", Parts: new[] { second, \"кабель\" })\n};\nvar rows = robots.SelectMany(r => r.Parts, (r, part) => $\"{r.Name}:{part}\");\nConsole.WriteLine(string.Join(\",\", rows));\n",
+  "explanation": "SelectMany разворачивает и помнит владельца.",
+  "difficulty": "medium",
+  "purpose": "Развернуть вложенные списки с сохранением владельца."
+}

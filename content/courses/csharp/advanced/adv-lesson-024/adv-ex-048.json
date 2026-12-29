@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-048",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Добавить условие по запросу",
+  "statement": "Условие на чётность нужно, только если `onlyEven` равен true. Добавляй его вторым `Where`.",
+  "starterCode": "using System.Linq;\n\nbool onlyEven = true;\nvar query = Enumerable.Range(1, 8).Where(x => x > 2);\nif (onlyEven)\n    query.Where(x => x % 2 == 0);\nConsole.WriteLine(string.Join(\",\", query));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "4,6,8\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "bool onlyEven = true;",
+          "to": "bool onlyEven = false;"
+        }
+      ],
+      "expectedStdout": "3,4,5,6,7,8\n"
+    }
+  ],
+  "hints": [
+    "Что возвращает Where?",
+    "Новый запрос; старый не меняется.",
+    "query = query.Where(...) внутри if."
+  ],
+  "solution": "using System.Linq;\n\nbool onlyEven = true;\nvar query = Enumerable.Range(1, 8).Where(x => x > 2);\nif (onlyEven)\n    query = query.Where(x => x % 2 == 0);\nConsole.WriteLine(string.Join(\",\", query));\n",
+  "explanation": "Результат Where нужно присвоить.",
+  "difficulty": "easy",
+  "purpose": "Отличить перевод запроса от выполнения в памяти и составить фильтр из правил."
+}

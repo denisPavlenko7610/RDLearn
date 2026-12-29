@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-050",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Все сбои сразу",
+  "statement": "Выведи сообщения всех неудачных задач, по одному в строке.",
+  "starterCode": "using System.Threading.Tasks;\n\nstring second = \"клапан\";\nvar all = Task.WhenAll(\n    Task.FromException(new InvalidOperationException(\"насос\")),\n    Task.FromException(new InvalidOperationException(second)));\ntry\n{\n    await all;\n}\ncatch (InvalidOperationException error)\n{\n    Console.WriteLine(error.Message);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "насос\nклапан\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string second = \"клапан\";",
+          "to": "string second = \"датчик\";"
+        }
+      ],
+      "expectedStdout": "насос\nдатчик\n"
+    }
+  ],
+  "hints": [
+    "Что пробрасывает await?",
+    "Только первую ошибку.",
+    "Прочитай all.Exception.InnerExceptions."
+  ],
+  "solution": "using System.Threading.Tasks;\n\nstring second = \"клапан\";\nvar all = Task.WhenAll(\n    Task.FromException(new InvalidOperationException(\"насос\")),\n    Task.FromException(new InvalidOperationException(second)));\ntry\n{\n    await all;\n}\ncatch (InvalidOperationException)\n{\n    foreach (var error in all.Exception!.InnerExceptions)\n        Console.WriteLine(error.Message);\n}\n",
+  "explanation": "Задача WhenAll хранит все исключения.",
+  "difficulty": "medium",
+  "purpose": "Получить все исключения группы задач."
+}

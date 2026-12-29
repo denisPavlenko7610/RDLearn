@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-041",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Показать и неизвестные",
+  "statement": "Выведи для каждого id имя прибора или «неизвестный». Строй словарь один раз.",
+  "starterCode": "using System.Collections.Generic;\nusing System.Linq;\n\nint[] ids = { 2, 3, 1 };\nvar names = new Dictionary<int, string> { [1] = \"давление\", [2] = \"температура\" };\nforeach (var name in ids.Join(names, id => id, pair => pair.Key, (id, pair) => pair.Value))\n    Console.WriteLine(name);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "температура\nнеизвестный\nдавление\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int[] ids = { 2, 3, 1 };",
+          "to": "int[] ids = { 4, 1 };"
+        }
+      ],
+      "expectedStdout": "неизвестный\nдавление\n"
+    }
+  ],
+  "hints": [
+    "Что Join делает с лишним id?",
+    "Отбрасывает его, а его нужно показать.",
+    "TryGetValue по словарю."
+  ],
+  "solution": "using System.Collections.Generic;\n\nint[] ids = { 2, 3, 1 };\nvar names = new Dictionary<int, string> { [1] = \"давление\", [2] = \"температура\" };\nforeach (int id in ids)\n    Console.WriteLine(names.TryGetValue(id, out var name) ? name : \"неизвестный\");\n",
+  "explanation": "Отсутствие обрабатывают явно.",
+  "difficulty": "medium",
+  "purpose": "Соединить данные по ключу без вложенного цикла."
+}

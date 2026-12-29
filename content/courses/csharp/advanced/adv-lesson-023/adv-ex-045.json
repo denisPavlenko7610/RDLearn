@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-045",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Пустая смена",
+  "statement": "Выведи максимум показаний или 0, если их нет.",
+  "starterCode": "using System.Linq;\n\nint[] values = { };\nint max = values.Aggregate((best, x) => Math.Max(best, x));\nConsole.WriteLine(max);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int[] values = { };",
+          "to": "int[] values = { 2, 9, 4 };"
+        }
+      ],
+      "expectedStdout": "9\n"
+    }
+  ],
+  "hints": [
+    "Что бросает Aggregate без начального значения?",
+    "InvalidOperationException на пустом списке.",
+    "Aggregate(0, (best, x) => Math.Max(best, x))"
+  ],
+  "solution": "using System.Linq;\n\nint[] values = { };\nint max = values.Aggregate(0, (best, x) => Math.Max(best, x));\nConsole.WriteLine(max);\n",
+  "explanation": "Начальное значение задаёт ответ для пустых данных.",
+  "difficulty": "easy",
+  "purpose": "Свернуть последовательность с начальным значением."
+}
