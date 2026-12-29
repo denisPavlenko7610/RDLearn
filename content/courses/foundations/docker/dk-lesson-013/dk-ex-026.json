@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "id": "dk-ex-026",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Кафе не видит базу",
+  "purpose": "Исправить самую частую ошибку: localhost внутри контейнера.",
+  "statement": "Кафе берёт адрес базы из переменной `DB_HOST`. Сейчас контейнер `cafe` запущен с `DB_HOST=localhost` и падает. База `db` уже в сети `station`. Запусти `cafe` заново: сеть `station`, порт 8080 на 3000, правильный адрес базы.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/Dockerfile": "FROM node:24-alpine\nWORKDIR /app\nCOPY server.js .\nCMD [\"node\", \"server.js\"]\n",
+      "/home/trainee/station/server.js": "connect(process.env.DB_HOST)\n"
+    },
+    "docker": {
+      "programs": [
+        {
+          "command": "node server.js",
+          "port": 3000,
+          "connects": "$DB_HOST:6379",
+          "log": "cafe is open",
+          "pages": [
+            {
+              "path": "/",
+              "status": 200,
+              "body": "Гостей: 7"
+            }
+          ]
+        }
+      ]
+    },
+    "prepare": [
+      "docker build -t cafe .",
+      "docker network create station",
+      "docker run -d --name db --network station redis:8-alpine",
+      "docker run -d --name cafe --network station -p 8080:3000 -e DB_HOST=localhost cafe"
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Кафе работает с базой",
+      "docker": {
+        "containers": {
+          "cafe": {
+            "running": true,
+            "networks": [
+              "station"
+            ],
+            "ports": [
+              "8080:3000"
+            ],
+            "env": {
+              "DB_HOST": "db"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "База закрыта снаружи",
+      "docker": {
+        "containers": {
+          "db": {
+            "running": true
+          }
+        }
+      },
+      "requests": [
+        {
+          "method": "GET",
+          "url": "http://localhost:8080/",
+          "status": 200
+        }
+      ]
+    }
+  ],
+  "hints": [
+    "`localhost` внутри `cafe` это сам `cafe`.",
+    "Адрес базы это имя контейнера: `-e DB_HOST=db`.",
+    "`docker rm cafe`, потом `docker run -d --name cafe --network station -p 8080:3000 -e DB_HOST=db cafe`."
+  ],
+  "solution": "docker logs cafe\ndocker rm cafe\ndocker run -d --name cafe --network station -p 8080:3000 -e DB_HOST=db cafe\ncurl http://localhost:8080",
+  "explanation": "Та же программа, другой адрес, и всё сошлось.",
+  "difficulty": "medium"
+}

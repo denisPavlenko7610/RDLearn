@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "id": "dk-ex-034",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Готово к серверу",
+  "purpose": "Превратить учебный файл в боевой.",
+  "statement": "Подготовь `compose.yaml` для сервера. Сервис `web`: образ с точной версией `nginx:1.29-alpine` вместо `latest`, порт 80, сам встаёт после сбоя (`unless-stopped`), память не больше `256m`. Базу `cache` закрой снаружи. Подними проект.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/compose.yaml": "services:\n  web:\n    image: nginx\n    ports:\n      - \"8080:80\"\n  cache:\n    image: redis:8-alpine\n    ports:\n      - \"6379:6379\"\n"
+    },
+    "prepare": [
+      "docker compose up -d"
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Веб готов к серверу",
+      "docker": {
+        "containers": {
+          "station-web-1": {
+            "running": true,
+            "image": "nginx:1.29-alpine",
+            "ports": [
+              "80:80"
+            ],
+            "restart": "unless-stopped",
+            "memoryMb": 256
+          }
+        }
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "База закрыта",
+      "docker": {
+        "containers": {
+          "station-cache-1": {
+            "running": true,
+            "closed": true
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "`restart: unless-stopped` и `mem_limit: 256m` пишут внутри сервиса.",
+    "У `cache` убери `ports` целиком.",
+    "`docker compose up -d` приведёт контейнеры к файлу."
+  ],
+  "solution": "nano compose.yaml --text \"services:\\n  web:\\n    image: nginx:1.29-alpine\\n    restart: unless-stopped\\n    mem_limit: 256m\\n    ports:\\n      - \\\"80:80\\\"\\n  cache:\\n    image: redis:8-alpine\\n\"\ndocker compose up -d\ndocker compose ps",
+  "explanation": "Те же два сервиса, но теперь за них не страшно ночью.",
+  "difficulty": "medium"
+}

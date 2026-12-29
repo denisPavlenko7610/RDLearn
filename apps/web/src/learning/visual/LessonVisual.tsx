@@ -4,12 +4,14 @@ import {LessonPlane} from './LessonPlane';
 import {LessonQuery} from './LessonQuery';
 import {LessonTerminal} from './LessonTerminal';
 import {LessonSteps} from './LessonSteps';
+import {LessonWalk} from './LessonWalk';
 import {parseDiagram} from './diagram.ts';
 import type {VisualKind} from './kinds.ts';
 import {parsePlane} from './planes.ts';
 import {parseSteps} from './registry.ts';
 import {parseTerminal} from './terminal.ts';
 import {parseJoin, parseQuery} from './tables.ts';
+import {parseWalk} from './walk.ts';
 
 /** Loaded on demand: most lessons have no picture. */
 export default function LessonVisual({kind, name, source}: {kind: VisualKind; name: string; source: string}) {
@@ -28,6 +30,10 @@ export default function LessonVisual({kind, name, source}: {kind: VisualKind; na
     if (kind === 'terminal') {
         const picture = parseTerminal(name, source);
         return picture && <LessonTerminal picture={picture} />;
+    }
+    if (kind === 'walk') {
+        const walk = parseWalk(source);
+        return walk && <LessonWalk walk={walk} />;
     }
     if (kind === 'plane') {
         const picture = parsePlane(name, source);

@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "id": "dk-ex-009",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Рецепт для меню",
+  "purpose": "Написать первый Dockerfile и увидеть его в работе.",
+  "statement": "В папке лежат `server.js` и `Dockerfile` без последней строки. Добавь команду запуска `node server.js`, собери образ `menu` и запусти контейнер `menu` на порту 8080. Внутри программа слушает 3000.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/Dockerfile": "FROM node:24-alpine\nWORKDIR /app\nCOPY server.js .\n",
+      "/home/trainee/station/server.js": "listen(3000)\n"
+    },
+    "docker": {
+      "programs": [
+        {
+          "command": "node server.js",
+          "port": 3000,
+          "log": "menu is open",
+          "pages": [
+            {
+              "path": "/",
+              "status": 200,
+              "body": "Суп дня: тыквенный"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Образ собран",
+      "docker": {
+        "images": {
+          "menu": {
+            "has": [
+              "/app/server.js"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Меню открывается",
+      "docker": {
+        "containers": {
+          "menu": {
+            "running": true,
+            "image": "menu",
+            "ports": [
+              "8080:3000"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "Последняя строка: `CMD [\"node\", \"server.js\"]`.",
+    "Открыть файл: `nano Dockerfile`. Или дописать: `echo 'CMD [\"node\", \"server.js\"]' >> Dockerfile`.",
+    "`docker build -t menu .`, потом `docker run -d --name menu -p 8080:3000 menu`."
+  ],
+  "solution": "echo 'CMD [\"node\", \"server.js\"]' >> Dockerfile\ndocker build -t menu .\ndocker run -d --name menu -p 8080:3000 menu\ncurl http://localhost:8080",
+  "explanation": "Без `CMD` контейнер из `node` открыл бы пустую консоль Node и сразу закончился.",
+  "difficulty": "easy"
+}

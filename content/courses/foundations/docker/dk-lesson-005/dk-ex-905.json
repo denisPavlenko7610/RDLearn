@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "id": "dk-ex-905",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Робот по бумажке",
+  "purpose": "Собрать образ для программы на другом языке, зная только правила.",
+  "request": {
+    "programId": "robot-on-paper",
+    "speaker": "ren",
+    "mood": "shy",
+    "text": "Мира просит рецепт робота. Не «и ещё вот это прикрутить», а чтобы собрал любой. Напишешь? Робот на Python, руки две. Я пересчитал.",
+    "after": {
+      "mood": "laugh",
+      "text": "Собрали трёх роботов, у всех по две руки. Мой старый обиделся: у него три."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Начни с `python:3.14-slim`. Дальше папка `/app`, список библиотек, `pip install`, код и команда."
+    }
+  },
+  "statement": "Напиши `Dockerfile` с нуля. База `python:3.14-slim`, папка `/app`, библиотеки из `requirements.txt`, потом весь код, запуск `python barista.py`. Собери образ `barista` и запусти контейнер `barista` на порту 8000, внутри порт тоже 8000.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/requirements.txt": "fastapi==0.128.0\n",
+      "/home/trainee/station/barista.py": "open(\"recipes.txt\")\n",
+      "/home/trainee/station/recipes.txt": "молоко не пугать\n"
+    },
+    "docker": {
+      "programs": [
+        {
+          "command": "python barista.py",
+          "port": 8000,
+          "needs": "/app/recipes.txt",
+          "log": "barista is ready",
+          "pages": [
+            {
+              "path": "/",
+              "status": 200,
+              "body": "Кофе готов, руки две"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Библиотеки внутри",
+      "docker": {
+        "images": {
+          "barista": {
+            "base": "python:3.14-slim",
+            "has": [
+              "/app/barista.py",
+              "/app/recipes.txt"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Робот отвечает",
+      "requests": [
+        {
+          "method": "GET",
+          "url": "http://localhost:8000/",
+          "status": 200
+        }
+      ],
+      "docker": {
+        "containers": {
+          "barista": {
+            "running": true
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "Шесть строк: `FROM`, `WORKDIR`, `COPY requirements.txt .`, `RUN pip install -r requirements.txt`, `COPY . .`, `CMD`.",
+    "`CMD [\"python\", \"barista.py\"]`",
+    "Собрать: `docker build -t barista .`. Запустить: `docker run -d --name barista -p 8000:8000 barista`."
+  ],
+  "solution": "nano Dockerfile --text \"FROM python:3.14-slim\\nWORKDIR /app\\nCOPY requirements.txt .\\nRUN pip install --no-cache-dir -r requirements.txt\\nCOPY . .\\nCMD [\\\"python\\\", \\\"barista.py\\\"]\\n\"\ndocker build -t barista .\ndocker run -d --name barista -p 8000:8000 barista\ncurl http://localhost:8000",
+  "explanation": "Теперь робота соберёт любой, у кого есть Docker. Память Рена больше не нужна.",
+  "difficulty": "hard"
+}

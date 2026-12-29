@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "id": "dk-ex-909",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Робот и реактор",
+  "purpose": "Дать программе ровно те права, которые ей нужны.",
+  "request": {
+    "programId": "robot-reactor",
+    "speaker": "delta",
+    "mood": "worried",
+    "text": "Робот-уборщик снова с ключом от всего. Выдай ему обычный пропуск. Только журнал уборки пусть пишет, а то не узнаем, что он убрал. Вдруг снова реактор.",
+    "after": {
+      "mood": "happy",
+      "text": "Пишет журнал, реактор на месте. Сегодня убрал два фантика и мою тревогу."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Пропуск это `USER`. А папку журнала нужно заранее отдать этому пользователю через `chown`."
+    }
+  },
+  "statement": "Образ `sweeper` на `alpine` работает от `root` и пишет в `/app/log`. Создай пользователя `robot`, отдай ему папку `/app/log` и запускай программу от него. Проверь: `docker run --rm sweeper` печатает `убрано`.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/Dockerfile": "FROM alpine\nWORKDIR /app\nCMD [\"sh\", \"-c\", \"echo убрано > /app/log/day.txt && cat /app/log/day.txt\"]\n"
+    }
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Робот без ключа от всего",
+      "docker": {
+        "images": {
+          "sweeper": {
+            "user": "robot",
+            "has": [
+              "/app/log"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Журнал пишется",
+      "printed": "убрано"
+    }
+  ],
+  "hints": [
+    "Пользователь: `RUN adduser -D robot`.",
+    "Папка: `RUN mkdir -p /app/log && chown robot /app/log`.",
+    "`USER robot` ставится после этих строк и до `CMD`."
+  ],
+  "solution": "nano Dockerfile --text \"FROM alpine\\nWORKDIR /app\\nRUN adduser -D robot\\nRUN mkdir -p /app/log && chown robot /app/log\\nUSER robot\\nCMD [\\\"sh\\\", \\\"-c\\\", \\\"echo убрано > /app/log/day.txt && cat /app/log/day.txt\\\"]\\n\"\ndocker build -t sweeper .\ndocker run --rm sweeper",
+  "explanation": "Прав ровно столько, сколько нужно: одна папка для журнала.",
+  "difficulty": "hard"
+}

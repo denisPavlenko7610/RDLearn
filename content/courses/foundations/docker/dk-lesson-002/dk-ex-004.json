@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "id": "dk-ex-004",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Порт уже занят",
+  "purpose": "Прочитать ошибку и найти, кто занял порт.",
+  "statement": "Нужно запустить `news` из `nginx:1.29-alpine` на порту 8080. Но порт держит старый контейнер, он больше не нужен. Найди его, удали и запусти `news`.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "prepare": [
+      "docker run -d --name forgotten-poster -p 8080:80 nginx:1.29-alpine",
+      "docker run -d --name clock -p 9000:80 nginx:1.29-alpine"
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Старый плакат убран",
+      "docker": {
+        "containers": {
+          "forgotten-poster": null
+        }
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Новости открыты на 8080",
+      "docker": {
+        "containers": {
+          "news": {
+            "running": true,
+            "ports": [
+              "8080:80"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "goal-3",
+      "title": "Часы идут",
+      "docker": {
+        "containers": {
+          "clock": {
+            "running": true
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "Кто держит порт, видно в колонке PORTS у `docker ps`.",
+    "Работающий контейнер удалит `docker rm -f <имя>`.",
+    "Потом `docker run -d --name news -p 8080:80 nginx:1.29-alpine`."
+  ],
+  "solution": "docker ps\ndocker rm -f forgotten-poster\ndocker run -d --name news -p 8080:80 nginx:1.29-alpine",
+  "explanation": "`port is already allocated` почти всегда значит «забытый контейнер».",
+  "difficulty": "medium"
+}

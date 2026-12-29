@@ -1,3 +1,5 @@
+import type {Command} from './command.ts';
+import {createDockerState, type DockerSetup, type DockerState} from './docker/model.ts';
 import {createGitState, createRepository, type GitState, type RemoteRepository} from './git/model.ts';
 /** The pretend computer: what an exercise describes and what the commands change. See Docs/ADR-021. */
 export interface TerminalProcess {
@@ -27,6 +29,8 @@ export interface TerminalPage {
     once?: true;
     /** The request arrives, but the answer gets lost on the way back. */
     lost?: true;
+    /** Of a program in a container: the body of the request is added to this file. */
+    saves?: string;
 }
 
 export interface TerminalHost {
@@ -40,6 +44,23 @@ export interface TerminalHost {
         certificate?: 'valid' | 'expired' | 'wrong-host' | 'self-signed';
         pages: TerminalPage[];
     }[];
+}
+
+/** A port of a container: its pages come from the files inside, and every request gets into its log. */
+export interface LiveService {
+    port: number;
+    certificate?: undefined;
+    pages: TerminalPage[];
+    onAnswer: (method: string, path: string, page: TerminalPage, body: string) => void;
+    /** The port is published, but nobody listens behind it. */
+    isDeaf?: boolean;
+}
+
+export interface GuestHost {
+    down?: undefined;
+    name: string;
+    address: string;
+    services: LiveService[];
 }
 
 export type ServiceStatus = 'running' | 'stopped' | 'failed';
@@ -78,6 +99,7 @@ export interface TerminalSetup {
         /** Repositories that others see, by address; branches in `closed` change only through a pull request. */
         remotes?: Record<string, {closed?: string[]}>;
     };
+    docker?: DockerSetup;
     /** Lines run before the learner sees the terminal: they make the history of a repository. */
     prepare?: string[];
 }
@@ -92,7 +114,8 @@ export type ShellProblem =
     | 'network'
     | 'permission'
     | 'service'
-    | 'git';
+    | 'git'
+    | 'docker';
 
 export interface TerminalRequest {
     method: string;
@@ -123,6 +146,9 @@ export interface ShellState {
     /** Lines typed so far. */
     history: string[];
     git: GitState;
+    docker: DockerState;
+    /** The shell works inside a container: it has the programs of its image and sees the network of the container. */
+    guest?: {commands: Command[]; has: (name: string) => boolean; findHost: (name: string) => GuestHost | undefined};
     /** Pages with `once` that have already answered. */
     answered: Set<TerminalPage>;
     /** The exit code of the last command. */
@@ -292,6 +318,7 @@ export function createShell(setup: TerminalSetup): ShellState {
         requests: [],
         history: [],
         git: createGit(setup),
+        docker: createDockerState(setup.docker?.accounts),
         answered: new Set(),
         code: 0,
         stderr: '',

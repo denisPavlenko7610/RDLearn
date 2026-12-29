@@ -15,6 +15,11 @@ export const modulePlaces: Readonly<Record<string, PlaceId>> = {
     // computer-science-basic
     'csc-data': 'memoryHall',
     'csc-speed': 'elevator',
+    // docker
+    'dk-containers': 'port',
+    'dk-images': 'factory',
+    'dk-data': 'storehouse',
+    'dk-compose': 'controlDesk',
     // game-math
     'gm-numbers': 'scales',
     'gm-vectors': 'mapRoom',

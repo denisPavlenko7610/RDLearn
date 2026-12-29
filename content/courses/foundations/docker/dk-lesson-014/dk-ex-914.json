@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "id": "dk-ex-914",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Кот не в чайнике",
+  "purpose": "Перевести ручной запуск в один файл.",
+  "request": {
+    "programId": "cat-not-in-kettle",
+    "speaker": "mira",
+    "mood": "worried",
+    "text": "Вот мой утренний список: две команды и сеть. Вчера я запустила их в другом порядке, и кот… В общем, сделай один файл. Чтобы кот не участвовал.",
+    "after": {
+      "mood": "laugh",
+      "text": "Одна команда! Кот сидит рядом и обижен: его вычеркнули из процесса."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Прочитай `morning.txt`: каждая строка `docker run` станет сервисом. Сеть описывать не нужно."
+    }
+  },
+  "statement": "В `morning.txt` лежат старые команды запуска. Опиши то же самое в `compose.yaml` (сервисы `menu` и `orders`, том `orders`) и подними в фоне.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/morning.txt": "docker network create cafe\ndocker run -d --name menu --network cafe -p 8080:80 nginx:1.29-alpine\ndocker run -d --name orders --network cafe -v orders:/data --restart unless-stopped redis:8-alpine\n"
+    }
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Меню открыто на 8080",
+      "docker": {
+        "containers": {
+          "station-menu-1": {
+            "running": true,
+            "image": "nginx:1.29-alpine",
+            "ports": [
+              "8080:80"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Заказы хранятся в томе и встают сами",
+      "docker": {
+        "containers": {
+          "station-orders-1": {
+            "running": true,
+            "image": "redis:8-alpine",
+            "restart": "unless-stopped",
+            "closed": true,
+            "mounts": {
+              "/data": "station_orders"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "Прочитай список: `cat morning.txt`.",
+    "`-v orders:/data` станет строкой в `volumes` сервиса и записью внизу файла.",
+    "Имена контейнеров Compose придумает сам, `--network` не нужен."
+  ],
+  "solution": "cat morning.txt\nnano compose.yaml --text \"services:\\n  menu:\\n    image: nginx:1.29-alpine\\n    ports:\\n      - \\\"8080:80\\\"\\n  orders:\\n    image: redis:8-alpine\\n    restart: unless-stopped\\n    volumes:\\n      - orders:/data\\n\\nvolumes:\\n  orders:\\n\"\ndocker compose up -d\ndocker compose ps",
+  "explanation": "Порядок теперь не важен: Compose знает его сам.",
+  "difficulty": "hard"
+}

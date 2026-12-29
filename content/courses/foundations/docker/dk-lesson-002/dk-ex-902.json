@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "id": "dk-ex-902",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Радио без двери",
+  "purpose": "Порты не меняют у готового контейнера: его создают заново.",
+  "request": {
+    "programId": "radio-no-door",
+    "speaker": "kai",
+    "mood": "shy",
+    "text": "Радио играет третий день, а слушателей нет. Диджей не жалуется. Кажется, я забыл прорезать дверь. Можно без остановки вещания? Нельзя? Ну ладно, быстро.",
+    "after": {
+      "mood": "laugh",
+      "text": "Первый слушатель позвонил! Просит сделать потише. Успех."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "У работающего контейнера дверь не прорезать. Убери его и запусти снова, уже с портом."
+    }
+  },
+  "statement": "Контейнер `radio` запустили без порта. Сделай так, чтобы радио отвечало на `http://localhost:9090`. Имя и образ должны остаться прежними: `radio` из `nginx:1.29-alpine`.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "prepare": [
+      "docker run -d --name radio nginx:1.29-alpine"
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Радио открыто на 9090",
+      "docker": {
+        "containers": {
+          "radio": {
+            "running": true,
+            "image": "nginx:1.29-alpine",
+            "ports": [
+              "9090:80"
+            ]
+          }
+        },
+        "maxContainers": 1
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Слышно снаружи",
+      "requests": [
+        {
+          "method": "GET",
+          "url": "http://localhost:9090/",
+          "status": 200
+        }
+      ]
+    }
+  ],
+  "hints": [
+    "`docker ps` покажет, что у `radio` нет внешнего порта.",
+    "Удали контейнер: `docker rm -f radio`.",
+    "Запусти снова с `-p 9090:80`."
+  ],
+  "solution": "docker rm -f radio\ndocker run -d --name radio -p 9090:80 nginx:1.29-alpine\ncurl http://localhost:9090",
+  "explanation": "Настройки задают при создании. Поэтому команды запуска хранят в файле, но об этом позже.",
+  "difficulty": "hard"
+}

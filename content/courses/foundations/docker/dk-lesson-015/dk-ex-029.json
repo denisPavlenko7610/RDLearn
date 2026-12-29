@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "id": "dk-ex-029",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Пароль из .env",
+  "purpose": "Убрать пароль из файла, который увидят все.",
+  "statement": "В `compose.yaml` пароль базы записан открыто. Создай `.env` со строкой `DB_PASSWORD=lemon`, в `compose.yaml` поставь `${DB_PASSWORD}` и подними проект.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/compose.yaml": "services:\n  db:\n    image: postgres:18\n    environment:\n      POSTGRES_PASSWORD: lemon\n"
+    }
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "В файле нет пароля",
+      "lacks": {
+        "/home/trainee/station/compose.yaml": "lemon"
+      },
+      "exists": [
+        "/home/trainee/station/.env"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "База работает с паролем",
+      "docker": {
+        "containers": {
+          "station-db-1": {
+            "running": true,
+            "env": {
+              "POSTGRES_PASSWORD": "lemon"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "`echo DB_PASSWORD=lemon > .env`",
+    "В файле: `POSTGRES_PASSWORD: ${DB_PASSWORD}`.",
+    "Проверить подстановку: `docker compose config`."
+  ],
+  "solution": "echo DB_PASSWORD=lemon > .env\nnano compose.yaml --text \"services:\\n  db:\\n    image: postgres:18\\n    environment:\\n      POSTGRES_PASSWORD: ${DB_PASSWORD}\\n\"\ndocker compose up -d",
+  "explanation": "Файл можно показывать всем, пароль остался у тебя.",
+  "difficulty": "easy"
+}

@@ -67,7 +67,7 @@ const companionEvents: Partial<Record<RunnerResult['status'], CompanionEvent>> =
     timeout: 'stuck',
 };
 
-function Practice({exercise, lessonHref}: { exercise?: PreviewExercise; lessonHref?: string }) {
+function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHref?: string}) {
     const draftExerciseId = exercise?.id ?? 'prototype-csharp-add';
     const revision = exercise?.revision ?? 1;
     const language = isRunnerLanguage(exercise?.language) ? exercise.language : 'csharp';
@@ -116,8 +116,8 @@ function Practice({exercise, lessonHref}: { exercise?: PreviewExercise; lessonHr
         nextStep.status === 'ready'
             ? (nextStep.step ?? undefined)
             : nextStep.status === 'error' || exerciseProgress.progressError
-                ? exercise?.next
-                : undefined;
+              ? exercise?.next
+              : undefined;
 
     const awarded = savedRequestId === result?.id ? exerciseProgress.savedCheck?.awarded : undefined;
     /** The passed check under which a break is offered. */
@@ -148,7 +148,7 @@ function Practice({exercise, lessonHref}: { exercise?: PreviewExercise; lessonHr
     }, [exerciseProgress.revealHint, requestSound, setPanel]);
 
     const handleRunnerResult = useCallback(
-        (message: RunnerResult & { environmentFailure?: true }) => {
+        (message: RunnerResult & {environmentFailure?: true}) => {
             if (message.environmentFailure) {
                 setResult(message);
                 setPanel('result');
@@ -180,10 +180,10 @@ function Practice({exercise, lessonHref}: { exercise?: PreviewExercise; lessonHr
             const testResult =
                 status === 'passed' || status === 'failed-tests'
                     ? {
-                        passedTests: message.tests.filter((t: { passed: boolean }) => t.passed).length,
-                        // The check stops at the first failure, so the result may not list every test.
-                        totalTests: exercise.tests.length,
-                    }
+                          passedTests: message.tests.filter((t: {passed: boolean}) => t.passed).length,
+                          // The check stops at the first failure, so the result may not list every test.
+                          totalTests: exercise.tests.length,
+                      }
                     : undefined;
             const attempt: ExerciseAttempt = {
                 requestId: message.id,
@@ -242,9 +242,7 @@ function Practice({exercise, lessonHref}: { exercise?: PreviewExercise; lessonHr
         const check = live
             ? checkLivePage(id, live, goals, draft.source, describePageProblem)
             : checkPage(id, goals, draft.source, describePageProblem);
-        void check
-            .then(handleRunnerResult)
-            .finally(() => setCheckingPage(false));
+        void check.then(handleRunnerResult).finally(() => setCheckingPage(false));
     };
     /** Goals are checked on the site itself, so there is no runner to load and to wait for. */
     const goalTexts = terminal ? messages.practice.terminal : webPage ? messages.practice.webPage : undefined;
@@ -338,15 +336,15 @@ function Practice({exercise, lessonHref}: { exercise?: PreviewExercise; lessonHr
                             {!runner.requested
                                 ? messages.practice.runnerIdle(language)
                                 : runner.ready
-                                    ? messages.practice.runnerReady(language)
-                                    : runner.startupFailed
-                                        ? messages.practice.startupError
-                                        : messages.practice.loadingRuntime(language)}
+                                  ? messages.practice.runnerReady(language)
+                                  : runner.startupFailed
+                                    ? messages.practice.startupError
+                                    : messages.practice.loadingRuntime(language)}
                         </span>
                     )
                 }
             >
-                <PracticeHeading exercise={exercise} lessonHref={lessonHref}/>
+                <PracticeHeading exercise={exercise} lessonHref={lessonHref} />
                 {!exercise && draft.progressError && <p role="alert">{draft.progressError}</p>}
 
                 {soundOffer && (
@@ -427,7 +425,7 @@ function Practice({exercise, lessonHref}: { exercise?: PreviewExercise; lessonHr
                             disabled={!draft.draftLoaded}
                             onSourceChange={handleSourceChange}
                             onCheck={checkGoals}
-                            menu={exercise && <BookmarkToggle targetType="exercise" targetId={exercise.id}/>}
+                            menu={exercise && <BookmarkToggle targetType="exercise" targetId={exercise.id} />}
                         />
                     ) : (
                         <EditorPanel
@@ -469,7 +467,7 @@ function Practice({exercise, lessonHref}: { exercise?: PreviewExercise; lessonHr
                                     </div>
                                 )
                             }
-                            menu={exercise && <BookmarkToggle targetType="exercise" targetId={exercise.id}/>}
+                            menu={exercise && <BookmarkToggle targetType="exercise" targetId={exercise.id} />}
                         />
                     )}
                 </section>
@@ -530,7 +528,11 @@ function Practice({exercise, lessonHref}: { exercise?: PreviewExercise; lessonHr
 
                 {exercise && (
                     <nav className="practice-navigation" aria-label={messages.practice.navigation}>
-                        {lessonHref && <a href={lessonHref}>{messages.practice.backToLesson}</a>}
+                        {lessonHref && (
+                            <a className="button-secondary" href={lessonHref}>
+                                {messages.practice.backToLesson}
+                            </a>
+                        )}
                         {/* The order of the course: it stays open even when nothing is solved on this visit. */}
                         {exercise.next && result?.status !== 'passed' && (
                             <a className="button-secondary practice-navigation-next" href={exercise.next.href}>
@@ -540,7 +542,7 @@ function Practice({exercise, lessonHref}: { exercise?: PreviewExercise; lessonHr
                     </nav>
                 )}
 
-                {!exercise && <PracticeTasks/>}
+                {!exercise && <PracticeTasks />}
             </Page>
 
             {runner.requested && runner.runnerOrigin && (

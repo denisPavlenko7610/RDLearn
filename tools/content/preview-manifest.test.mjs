@@ -604,6 +604,7 @@ test("publishes every course of the author preview", () => {
         "git",
         "network-basics",
         "os-basics",
+        "docker",
         "computer-science-basic",
         "game-math",
         "godot-basics",

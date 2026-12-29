@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "id": "dk-ex-015",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Два приветствия",
+  "purpose": "Запустить один образ с разными настройками.",
+  "statement": "Образ `sign` показывает текст из переменной `TEXT`. Запусти два контейнера: `day` на порту 8081 с текстом `Открыто` и `night` на порту 8082 с текстом `Закрыто`. Внутри порт 3000.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/Dockerfile": "FROM node:24-alpine\nWORKDIR /app\nCOPY sign.js .\nCMD [\"node\", \"sign.js\"]\n",
+      "/home/trainee/station/sign.js": "listen(3000)\n"
+    },
+    "docker": {
+      "programs": [
+        {
+          "command": "node sign.js",
+          "port": 3000,
+          "env": [
+            "TEXT"
+          ],
+          "log": "$TEXT"
+        }
+      ]
+    },
+    "prepare": [
+      "docker build -t sign ."
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Днём открыто",
+      "docker": {
+        "containers": {
+          "day": {
+            "running": true,
+            "ports": [
+              "8081:3000"
+            ],
+            "env": {
+              "TEXT": "Открыто"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Ночью закрыто",
+      "docker": {
+        "containers": {
+          "night": {
+            "running": true,
+            "ports": [
+              "8082:3000"
+            ],
+            "env": {
+              "TEXT": "Закрыто"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "Переменная: `-e TEXT=Открыто`.",
+    "`docker run -d --name day -p 8081:3000 -e TEXT=Открыто sign`",
+    "Второй такой же, меняются имя, порт и текст."
+  ],
+  "solution": "docker run -d --name day -p 8081:3000 -e TEXT=Открыто sign\ndocker run -d --name night -p 8082:3000 -e TEXT=Закрыто sign\ndocker logs night",
+  "explanation": "Перепаковывать ничего не пришлось.",
+  "difficulty": "easy"
+}

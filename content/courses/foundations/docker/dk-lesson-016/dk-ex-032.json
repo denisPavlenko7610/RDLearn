@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "id": "dk-ex-032",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Опечатка в имени",
+  "purpose": "Найти поломку по шагам, а не наугад.",
+  "statement": "Сервис `bot` упал. Найди причину по журналу и настройкам, исправь её и подними проект снова.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/compose.yaml": "services:\n  bot:\n    build: .\n    environment:\n      BOT_TOKEN: ${BOT_TOKEN}\n",
+      "/home/trainee/station/Dockerfile": "FROM python:3.14-slim\nWORKDIR /app\nCOPY bot.py .\nCMD [\"python\", \"bot.py\"]\n",
+      "/home/trainee/station/bot.py": "run()\n",
+      "/home/trainee/station/.env": "BOT_TOKEM=honey\n"
+    },
+    "docker": {
+      "programs": [
+        {
+          "command": "python bot.py",
+          "port": 8000,
+          "env": [
+            "BOT_TOKEN"
+          ],
+          "log": "bot is online"
+        }
+      ]
+    },
+    "prepare": [
+      "docker compose up -d"
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Бот на связи",
+      "docker": {
+        "containers": {
+          "station-bot-1": {
+            "running": true,
+            "env": {
+              "BOT_TOKEN": "honey"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "`docker compose logs bot` назовёт переменную.",
+    "`docker compose config` покажет, что подставилось.",
+    "В `.env` имя с ошибкой: нужно `BOT_TOKEN`."
+  ],
+  "solution": "docker compose logs bot\ndocker compose config\ncat .env\necho BOT_TOKEN=honey > .env\ndocker compose up -d",
+  "explanation": "Файл настроек не меняли: ошибка сидела в одной букве рядом.",
+  "difficulty": "medium"
+}

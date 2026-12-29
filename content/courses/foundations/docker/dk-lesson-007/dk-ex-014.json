@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "dk-ex-014",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Витрина без кухни",
+  "purpose": "Собрать сайт в Node, а отдавать лёгким nginx.",
+  "statement": "Сайт собирает `npm run build`, готовые файлы ложатся в `dist`. Сделай два этапа: первый на `node:24-alpine` с именем `build`, второй на `nginx:1.29-alpine` с файлами из `/app/dist` в `/usr/share/nginx/html`. Образ `site` должен быть легче 100 МБ.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/Dockerfile": "FROM node:24-alpine\nWORKDIR /app\nCOPY package*.json ./\nRUN npm ci\nCOPY . .\nRUN npm run build\nCMD [\"npm\", \"run\", \"preview\"]\n",
+      "/home/trainee/station/package.json": "{\"scripts\": {\"build\": \"vite build\"}, \"dependencies\": {\"vite\": \"^7.0.0\"}}\n",
+      "/home/trainee/station/package-lock.json": "{\"lockfileVersion\": 3}\n",
+      "/home/trainee/station/index.html": "<h1>Витрина</h1>\n"
+    }
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Лёгкий образ с сайтом",
+      "docker": {
+        "images": {
+          "site": {
+            "maxMb": 100,
+            "base": "nginx:1.29-alpine",
+            "has": [
+              "/usr/share/nginx/html/index.html"
+            ],
+            "lacks": [
+              "/app/node_modules"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "Первый этап: `FROM node:24-alpine AS build`.",
+    "Второй: `FROM nginx:1.29-alpine` и `COPY --from=build /app/dist /usr/share/nginx/html`.",
+    "`CMD` второму не нужен: nginx знает, как себя запустить."
+  ],
+  "solution": "nano Dockerfile --text \"FROM node:24-alpine AS build\\nWORKDIR /app\\nCOPY package*.json ./\\nRUN npm ci\\nCOPY . .\\nRUN npm run build\\n\\nFROM nginx:1.29-alpine\\nCOPY --from=build /app/dist /usr/share/nginx/html\\n\"\ndocker build -t site .\ndocker images",
+  "explanation": "На сервер едут готовые страницы. Node остаётся там, где собирали.",
+  "difficulty": "medium"
+}

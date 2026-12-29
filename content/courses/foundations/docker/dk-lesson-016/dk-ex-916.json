@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "id": "dk-ex-916",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Лучший понедельник за вторник",
+  "purpose": "Разобраться в проекте, где сломано сразу несколько вещей.",
+  "request": {
+    "programId": "best-monday",
+    "speaker": "sam",
+    "mood": "shy",
+    "text": "Я тут поправил пару мест, и теперь кафе не встаёт. Кажется, в трёх местах. Может, в двух. Я не считал, было весело. Поможешь?",
+    "after": {
+      "mood": "laugh",
+      "text": "Встало! Мест было три. Записал в дневник как личный рекорд."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Иди по порядку: что скажет `up`, потом `ps -a`, потом `logs`. Одна ошибка прячет следующую."
+    }
+  },
+  "statement": "Подними проект так, чтобы `http://localhost:8080` отвечал. Сервисы: `cafe` (внутри порт 3000, адрес базы в `DB_HOST`) и `db` (Redis). Чини `compose.yaml` по одной ошибке.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/compose.yaml": "services:\n  cafe:\n    build: .\n    ports:\n      - \"3000:8080\"\n    environment:\n      DB_HOST: localhost\n    depends_on:\n      - db\n  db:\n    images: redis:8-alpine\n",
+      "/home/trainee/station/Dockerfile": "FROM node:24-alpine\nWORKDIR /app\nCOPY server.js .\nCMD [\"node\", \"server.js\"]\n",
+      "/home/trainee/station/server.js": "connect(process.env.DB_HOST)\n"
+    },
+    "docker": {
+      "programs": [
+        {
+          "command": "node server.js",
+          "port": 3000,
+          "connects": "$DB_HOST:6379",
+          "log": "cafe is open",
+          "pages": [
+            {
+              "path": "/",
+              "status": 200,
+              "body": "Понедельник"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Кафе видит базу",
+      "docker": {
+        "containers": {
+          "station-cafe-1": {
+            "running": true,
+            "ports": [
+              "8080:3000"
+            ],
+            "env": {
+              "DB_HOST": "db"
+            }
+          },
+          "station-db-1": {
+            "running": true
+          }
+        }
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Страница открылась",
+      "requests": [
+        {
+          "method": "GET",
+          "url": "http://localhost:8080/",
+          "status": 200
+        }
+      ]
+    }
+  ],
+  "hints": [
+    "Первая ошибка в слове: сервису нужен `image`, а у `db` оно с лишней буквой. Compose его назовёт.",
+    "Вторая в адресе: внутри контейнера `localhost` это сам контейнер.",
+    "Третья в портах: сначала внешний, потом внутренний."
+  ],
+  "solution": "nano compose.yaml --text \"services:\\n  cafe:\\n    build: .\\n    ports:\\n      - \\\"8080:3000\\\"\\n    environment:\\n      DB_HOST: db\\n    depends_on:\\n      - db\\n  db:\\n    image: redis:8-alpine\\n\"\ndocker compose up -d\ndocker compose ps\ncurl http://localhost:8080",
+  "explanation": "Каждая ошибка по отдельности простая. Трудно, когда чинишь все сразу и наугад.",
+  "difficulty": "hard"
+}

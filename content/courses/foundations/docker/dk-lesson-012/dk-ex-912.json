@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "id": "dk-ex-912",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Сорок первая запятая",
+  "purpose": "Настроить удобную разработку и вернуть спрятанные библиотеки.",
+  "request": {
+    "programId": "forty-first-comma",
+    "speaker": "ren",
+    "mood": "shy",
+    "text": "Вставил свою папку в коробку, а программа кричит, что библиотек нет. Вчера были! Верни их, только окошко оставь. У меня ещё запятые.",
+    "after": {
+      "mood": "laugh",
+      "text": "Работает! Сорок первую запятую поставил без курьера. Он прислал открытку."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Папка закрыла `node_modules` из образа. Добавь ещё один `-v`, без имени: `-v /app/node_modules`."
+    }
+  },
+  "statement": "Контейнер `cafe` падает: папка с компьютера закрыла библиотеки. Запусти его заново: образ `cafe`, порт 3000 снаружи и внутри, папка `.` в `/app`, а `node_modules` пусть останется из образа.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/Dockerfile": "FROM node:24-alpine\nWORKDIR /app\nCOPY package*.json ./\nRUN npm ci\nCOPY . .\nCMD [\"node\", \"server.js\"]\n",
+      "/home/trainee/station/.dockerignore": "node_modules\n",
+      "/home/trainee/station/package.json": "{\"dependencies\": {\"express\": \"^5.2.0\"}}\n",
+      "/home/trainee/station/package-lock.json": "{\"lockfileVersion\": 3}\n",
+      "/home/trainee/station/server.js": "listen(3000)\n"
+    },
+    "docker": {
+      "programs": [
+        {
+          "command": "node server.js",
+          "port": 3000,
+          "needs": "/app/node_modules/express",
+          "log": "menu is open",
+          "pages": [
+            {
+              "path": "/",
+              "status": 200,
+              "body": "Меню, запятая"
+            }
+          ]
+        }
+      ]
+    },
+    "prepare": [
+      "docker build -t cafe .",
+      "docker run -d --name cafe -p 3000:3000 -v .:/app cafe"
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Кафе работает с окошком",
+      "docker": {
+        "containers": {
+          "cafe": {
+            "running": true,
+            "ports": [
+              "3000:3000"
+            ],
+            "mounts": {
+              "/app": "/home/trainee/station"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Страница отвечает",
+      "requests": [
+        {
+          "method": "GET",
+          "url": "http://localhost:3000/",
+          "status": 200
+        }
+      ]
+    }
+  ],
+  "hints": [
+    "`docker logs cafe` скажет, чего не хватает.",
+    "Удали упавший: `docker rm cafe`.",
+    "`docker run -d --name cafe -p 3000:3000 -v .:/app -v /app/node_modules cafe`"
+  ],
+  "solution": "docker logs cafe\ndocker rm cafe\ndocker run -d --name cafe -p 3000:3000 -v .:/app -v /app/node_modules cafe\ncurl http://localhost:3000",
+  "explanation": "Код с твоего стола, библиотеки из образа.",
+  "difficulty": "hard"
+}

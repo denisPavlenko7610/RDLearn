@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "id": "dk-ex-033",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Коробки на всякий случай",
+  "purpose": "Освободить место, не тронув нужное.",
+  "statement": "На компьютере остались остановленные контейнеры и старые образы без метки. Убери их. Контейнер `db` и его том должны остаться.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/Dockerfile": "FROM alpine\nRUN echo one > /one.txt\n",
+      "/home/trainee/station/Next": "FROM alpine\nRUN echo two > /two.txt\n"
+    },
+    "prepare": [
+      "docker build -t tool .",
+      "docker run --name try-one tool cat /one.txt",
+      "docker build -t tool -f Next .",
+      "docker run --name try-two tool cat /two.txt",
+      "docker run -d --name db -v data:/data redis:8-alpine",
+      "docker exec db redis-cli SET day 1",
+      "docker exec db redis-cli SAVE"
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Остановленные убраны",
+      "docker": {
+        "maxContainers": 1,
+        "containers": {
+          "db": {
+            "running": true
+          }
+        }
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Старых образов нет, данные целы",
+      "docker": {
+        "untagged": 0,
+        "volumes": {
+          "data": {
+            "/dump.rdb": "day"
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "`docker ps -a` и `docker images` покажут, что лежит.",
+    "`docker container prune -f`, потом `docker image prune -f`.",
+    "Никаких `--volumes`."
+  ],
+  "solution": "docker ps -a\ndocker images\ndocker container prune -f\ndocker image prune -f\ndocker system df",
+  "explanation": "Ушло только то, что никому не нужно.",
+  "difficulty": "easy"
+}

@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "dk-ex-021",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Журнал в шкафу",
+  "purpose": "Подключить том и убедиться, что запись пережила контейнер.",
+  "statement": "Запусти `db` из `redis:8-alpine` с томом `journal` в папке `/data`. Запиши `SET day 412`, останови и удали контейнер, создай такой же заново и прочитай `GET day`.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {}
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Запись пережила контейнер",
+      "printed": "\"412\"",
+      "docker": {
+        "containers": {
+          "db": {
+            "running": true,
+            "mounts": {
+              "/data": "journal"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Контейнер создавали заново",
+      "docker": {
+        "removed": [
+          "db"
+        ]
+      }
+    }
+  ],
+  "hints": [
+    "Том: `-v journal:/data`.",
+    "Команда внутри: `docker exec db redis-cli SET day 412`.",
+    "`docker stop db`, `docker rm db`, потом тот же `docker run`. С `rm -f` база не успеет сохраниться."
+  ],
+  "solution": "docker run -d --name db -v journal:/data redis:8-alpine\ndocker exec db redis-cli SET day 412\ndocker stop db\ndocker rm db\ndocker run -d --name db -v journal:/data redis:8-alpine\ndocker exec db redis-cli GET day",
+  "explanation": "Контейнер другой, а журнал тот же.",
+  "difficulty": "easy"
+}

@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "dk-ex-011",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Не ставь заново",
+  "purpose": "Поменять две строки местами и выиграть минуты.",
+  "statement": "После каждой правки кода `npm ci` работает заново. Переставь строки в `Dockerfile`, собери образ `cafe`, поменяй `server.js` и собери ещё раз. Во второй сборке `npm ci` должен взяться из кэша.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/Dockerfile": "FROM node:24-alpine\nWORKDIR /app\nCOPY . .\nRUN npm ci\nCMD [\"node\", \"server.js\"]\n",
+      "/home/trainee/station/package.json": "{\"dependencies\": {\"express\": \"^5.2.0\"}}\n",
+      "/home/trainee/station/package-lock.json": "{\"lockfileVersion\": 3}\n",
+      "/home/trainee/station/server.js": "listen(3000)\n"
+    }
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Код новый, а библиотеки взяты из кэша",
+      "docker": {
+        "images": {
+          "cafe": {
+            "has": [
+              "/app/server.js",
+              "/app/node_modules/express"
+            ]
+          }
+        },
+        "cached": [
+          "RUN npm ci"
+        ],
+        "fresh": [
+          "COPY . ."
+        ]
+      }
+    }
+  ],
+  "hints": [
+    "Сначала `COPY package*.json ./`, потом `RUN npm ci`, потом `COPY . .`.",
+    "Правка: `echo \"// новое\" >> server.js`.",
+    "Собрать нужно дважды: до правки и после."
+  ],
+  "solution": "nano Dockerfile --text \"FROM node:24-alpine\\nWORKDIR /app\\nCOPY package*.json ./\\nRUN npm ci\\nCOPY . .\\nCMD [\\\"node\\\", \\\"server.js\\\"]\\n\"\ndocker build -t cafe .\necho \"// новое\" >> server.js\ndocker build -t cafe .",
+  "explanation": "Один и тот же результат, а ждать почти не нужно.",
+  "difficulty": "easy"
+}

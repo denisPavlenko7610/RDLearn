@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "id": "dk-ex-030",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Кафе не дождалось",
+  "purpose": "Заставить программу ждать готовую базу.",
+  "statement": "Кафе падает при первом запуске: база ещё не готова. Добавь базе `healthcheck` с командой `pg_isready -U postgres`, а кафе условие `service_healthy`. Подними проект.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/compose.yaml": "services:\n  cafe:\n    build: .\n    ports:\n      - \"8080:3000\"\n    depends_on:\n      - db\n  db:\n    image: postgres:18\n    environment:\n      POSTGRES_PASSWORD: mint\n",
+      "/home/trainee/station/Dockerfile": "FROM node:24-alpine\nWORKDIR /app\nCOPY server.js .\nCMD [\"node\", \"server.js\"]\n",
+      "/home/trainee/station/server.js": "connect(\"db\")\n"
+    },
+    "docker": {
+      "programs": [
+        {
+          "command": "node server.js",
+          "port": 3000,
+          "connects": "db:5432",
+          "log": "cafe is open",
+          "pages": [
+            {
+              "path": "/",
+              "status": 200,
+              "body": "Открыто"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "База здорова",
+      "docker": {
+        "containers": {
+          "station-db-1": {
+            "running": true,
+            "health": "healthy"
+          }
+        }
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Кафе работает",
+      "docker": {
+        "containers": {
+          "station-cafe-1": {
+            "running": true
+          }
+        }
+      },
+      "requests": [
+        {
+          "method": "GET",
+          "url": "http://localhost:8080/",
+          "status": 200
+        }
+      ]
+    }
+  ],
+  "hints": [
+    "У `db`: `healthcheck:` и `test: [\"CMD-SHELL\", \"pg_isready -U postgres\"]`.",
+    "У `cafe`: `depends_on:`, под ним `db:`, под ним `condition: service_healthy`.",
+    "`docker compose up -d`, потом `docker compose ps`."
+  ],
+  "solution": "nano compose.yaml --text \"services:\\n  cafe:\\n    build: .\\n    ports:\\n      - \\\"8080:3000\\\"\\n    depends_on:\\n      db:\\n        condition: service_healthy\\n  db:\\n    image: postgres:18\\n    environment:\\n      POSTGRES_PASSWORD: mint\\n    healthcheck:\\n      test: [\\\"CMD-SHELL\\\", \\\"pg_isready -U postgres\\\"]\\n      interval: 5s\\n\"\ndocker compose up -d\ndocker compose ps\ncurl http://localhost:8080",
+  "explanation": "Кафе открылось только после того, как база ответила.",
+  "difficulty": "medium"
+}

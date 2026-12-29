@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "id": "dk-ex-911",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Обновление, ничего личного",
+  "purpose": "Обновить версию базы, не потеряв ни одной записи.",
+  "request": {
+    "programId": "nothing-personal",
+    "speaker": "iona",
+    "mood": "worried",
+    "text": "Завтра коробку с базой снова меняют на новую. Журнал в томе `log`, но я всё равно волнуюсь. Поменяешь при мне? И покажи, что запись «first» цела.",
+    "after": {
+      "mood": "happy",
+      "text": "Новая коробка, старая запись. «Ничего личного» теперь правда ничего личного."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Удали контейнер, но не том. Новый запусти из `redis:8-alpine` с тем же `-v log:/data`."
+    }
+  },
+  "statement": "Контейнер `db` работает на образе `redis:8`. Замени его на `redis:8-alpine`: имя `db`, тот же том `log` в `/data`. Потом прочитай запись `first`.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "prepare": [
+      "docker run -d --name db -v log:/data redis:8",
+      "docker exec db redis-cli SET first tea",
+      "docker exec db redis-cli SAVE"
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Новый образ и старый том",
+      "docker": {
+        "containers": {
+          "db": {
+            "running": true,
+            "image": "redis:8-alpine",
+            "mounts": {
+              "/data": "log"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Запись цела",
+      "printed": "\"tea\""
+    }
+  ],
+  "hints": [
+    "Том удалять нельзя: никаких `volume rm`.",
+    "`docker stop db` и `docker rm db`, потом `docker run` с новым образом.",
+    "`docker exec db redis-cli GET first`"
+  ],
+  "solution": "docker stop db\ndocker rm db\ndocker run -d --name db -v log:/data redis:8-alpine\ndocker exec db redis-cli GET first",
+  "explanation": "Программу обновили, данные даже не заметили.",
+  "difficulty": "hard"
+}

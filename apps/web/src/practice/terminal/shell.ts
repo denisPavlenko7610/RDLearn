@@ -23,6 +23,7 @@ import {
 } from './computer.ts';
 import {maxEditorLength, readEdit} from './editor.ts';
 import {fileCommands, wildcard} from './file-commands.ts';
+import {createDockerCommand} from './docker/docker.ts';
 import {createGitCommand} from './git/git.ts';
 import {networkCommands} from './network-commands.ts';
 import {systemCommands} from './system-commands.ts';
@@ -241,6 +242,7 @@ const shellCommands: Command[] = [
         usage: 'bash <script> [values]',
         raw: true,
         run: call => {
+            if (call.values[0] === '-c') return execute(call.state, call.values[1] ?? '');
             const [path, ...args] = call.values.filter(value => value.toLowerCase() !== '-file');
             if (path === undefined) fail(call, 'usage', 'missing script name');
             return runScript(call, path, args);
@@ -322,8 +324,10 @@ const commands = [
     ...networkCommands,
     ...shellCommands,
     createGitCommand(runScript),
+    createDockerCommand(runLine),
 ];
-const findCommand = (name: string) => commands.find(item => item.names.includes(name.toLowerCase()));
+const findCommand = (name: string, guest?: ShellState['guest']) =>
+    [...(guest?.commands ?? []), ...commands].find(item => item.names.includes(name.toLowerCase()));
 const keywords = ['if', 'then', 'else', 'fi', 'for', 'foreach', 'while', 'do', 'done', 'function', 'param', 'case'];
 
 function runAsRoot(state: ShellState, words: readonly Word[], stdin: string | undefined): string {
@@ -367,7 +371,9 @@ function runCommand(state: ShellState, words: readonly Word[], stdin: string | u
     if (keywords.includes(name.toLowerCase())) {
         throw new ShellError('unsupported', `"${name}" is not supported in this terminal`);
     }
-    const command = findCommand(name);
+    if (state.guest && !name.includes('/') && !state.guest.has(name))
+        throw new ShellError('unknown-command', `sh: ${name}: not found`, 127);
+    const command = findCommand(name.replace(/^\/bin\//, ''), state.guest);
     const values: string[] = [];
     const flags = new Set<string>();
     const options = new Map<string, string[]>();

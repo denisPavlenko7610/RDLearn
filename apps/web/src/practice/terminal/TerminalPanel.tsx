@@ -5,7 +5,9 @@ import {MoreMenu} from '../components/MoreMenu';
 import type {SaveStatus} from '../hooks/useDraft';
 import {maxEditorLength, readEdit, writeEdit, type Edit} from './editor.ts';
 import {resolvePath} from './computer.ts';
+import {DockerView} from './docker/DockerView';
 import {RepositoryView} from './RepositoryView';
+import {isTable} from './table.ts';
 import {maxCommandLength, maxTerminalCommands, replay, shortPath, type TerminalSetup} from './shell';
 import './terminal.css';
 
@@ -99,7 +101,7 @@ export function TerminalPanel({
                         <pre className="terminal-command">
                             <span className="terminal-prompt">{shortPath(setup, step.cwd)} $</span> {step.command}
                         </pre>
-                        {step.stdout && <pre>{step.stdout}</pre>}
+                        {step.stdout && <pre data-table={isTable(step.stdout) || undefined}>{step.stdout}</pre>}
                         {step.stderr && <pre className="terminal-error">{step.stderr}</pre>}
                         {step.problem && <p>{text.problems[step.problem]}</p>}
                     </div>
@@ -153,6 +155,7 @@ export function TerminalPanel({
                 </form>
             )}
             <RepositoryView state={state} />
+            <DockerView state={state} />
             {full && (
                 <p className="terminal-note" role="status">
                     {text.limit}

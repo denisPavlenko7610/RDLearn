@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "dk-ex-012",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Уборка в той же строке",
+  "purpose": "Убрать из образа вес, который остался в старом слое.",
+  "statement": "Образ `scanner` весит полгигабайта. Инструменты нужны только во время `pip install`, а удаляют их отдельной строкой. Собери образ так, чтобы он был легче 250 МБ, а библиотека осталась.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/Dockerfile": "FROM python:3.14-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN apt-get update && apt-get install -y build-essential\nRUN pip install --no-cache-dir -r requirements.txt\nRUN apt-get purge -y --auto-remove build-essential\nCOPY scanner.py .\nCMD [\"python\", \"scanner.py\"]\n",
+      "/home/trainee/station/requirements.txt": "pyserial==3.5\n",
+      "/home/trainee/station/scanner.py": "print(\"скан\")\n"
+    },
+    "prepare": [
+      "docker build -t scanner ."
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Образ легче 250 МБ",
+      "docker": {
+        "images": {
+          "scanner": {
+            "maxMb": 250,
+            "has": [
+              "/app/scanner.py"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "Слой с установкой уже не изменить, нужна одна строка `RUN`.",
+    "Соедини установку, `pip install` и удаление через `&&`.",
+    "`--auto-remove` забирает и то, что приехало вместе с пакетом: `... && apt-get purge -y --auto-remove build-essential`"
+  ],
+  "solution": "docker history scanner\nnano Dockerfile --text \"FROM python:3.14-slim\\nWORKDIR /app\\nCOPY requirements.txt .\\nRUN apt-get update && apt-get install -y build-essential && pip install --no-cache-dir -r requirements.txt && apt-get purge -y --auto-remove build-essential\\nCOPY scanner.py .\\nCMD [\\\"python\\\", \\\"scanner.py\\\"]\\n\"\ndocker build -t scanner .\ndocker images",
+  "explanation": "Слой запоминает то, что осталось к концу строки. Поэтому уборка должна успеть до него.",
+  "difficulty": "medium"
+}

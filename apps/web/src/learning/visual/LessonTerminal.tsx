@@ -1,5 +1,6 @@
 import {useEffect, useMemo, useRef} from 'react';
 import {messages} from '../../locales/index.ts';
+import {DockerView} from '../../practice/terminal/docker/DockerView';
 import {RepositoryView} from '../../practice/terminal/RepositoryView';
 import {findRepository} from '../../practice/terminal/git/repository.ts';
 import {InlineText} from '../lessons/LessonStepFrame';
@@ -8,6 +9,7 @@ import {NetworkView} from './NetworkView';
 import {SystemView} from './SystemView';
 import {listFiles, listHosts, type TerminalPicture} from './terminal.ts';
 import {useStepper} from './useStepper.ts';
+import {isTable} from '../../practice/terminal/table.ts';
 import './terminal.css';
 
 /** Commands one after another: the answer of the terminal and what became of the files or the history. */
@@ -40,7 +42,14 @@ export function LessonTerminal({picture}: {picture: TerminalPicture}) {
                         <pre>
                             <span>{moment.place} $</span> <b>{moment.command}</b>
                         </pre>
-                        {moment.output && <pre data-failed={moment.failed || undefined}>{moment.output}</pre>}
+                        {moment.output && (
+                            <pre
+                                data-failed={moment.failed || undefined}
+                                data-table={isTable(moment.output) || undefined}
+                            >
+                                {moment.output}
+                            </pre>
+                        )}
                     </div>
                 ))}
                 {next && (
@@ -58,6 +67,8 @@ export function LessonTerminal({picture}: {picture: TerminalPicture}) {
                     hosts={listHosts(state, before, index ? moments[index - 1].command : '')}
                     failed={index > 0 && moments[index - 1].failed}
                 />
+            ) : mode === 'docker' ? (
+                <DockerView state={state} before={before} />
             ) : mode === 'system' ? (
                 <SystemView state={state} before={before} start={start} />
             ) : mode === 'files' || !findRepository(state) ? (

@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "dk-ex-023",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Окошко для меню",
+  "purpose": "Показать контейнеру свою папку и увидеть правку сразу.",
+  "statement": "Запусти `menu` из `nginx:1.29-alpine` на порту 8080. Папку `./menu` вставь в `/usr/share/nginx/html` только для чтения. Потом запиши в `menu/index.html` слово `Пирог` и открой страницу.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/menu/index.html": "Суп\n"
+    }
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Папка вставлена, контейнер работает",
+      "docker": {
+        "containers": {
+          "menu": {
+            "running": true,
+            "ports": [
+              "8080:80"
+            ],
+            "mounts": {
+              "/usr/share/nginx/html": "/home/trainee/station/menu"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "На странице пирог",
+      "printed": "Пирог"
+    }
+  ],
+  "hints": [
+    "`-v ./menu:/usr/share/nginx/html:ro`",
+    "Запись: `echo Пирог > menu/index.html`.",
+    "`curl http://localhost:8080`"
+  ],
+  "solution": "docker run -d --name menu -p 8080:80 -v ./menu:/usr/share/nginx/html:ro nginx:1.29-alpine\necho Пирог > menu/index.html\ncurl http://localhost:8080",
+  "explanation": "Правка на столе, результат в контейнере.",
+  "difficulty": "easy"
+}

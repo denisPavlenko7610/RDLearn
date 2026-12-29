@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "id": "dk-ex-013",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Пароль в коробке",
+  "purpose": "Не дать секрету попасть в образ.",
+  "statement": "В образ `shop` попадают `.env` с паролем и папка `node_modules`. Создай `.dockerignore` и собери образ заново.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/Dockerfile": "FROM node:24-alpine\nWORKDIR /app\nCOPY . .\nCMD [\"node\", \"shop.js\"]\n",
+      "/home/trainee/station/shop.js": "listen(3000)\n",
+      "/home/trainee/station/.env": "DB_PASSWORD=mint\n",
+      "/home/trainee/station/node_modules/express/index.js": "express\n"
+    },
+    "prepare": [
+      "docker build -t shop ."
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Пароля в образе нет",
+      "docker": {
+        "images": {
+          "shop": {
+            "has": [
+              "/app/shop.js"
+            ],
+            "lacks": [
+              "/app/.env",
+              "/app/node_modules/express"
+            ],
+            "hides": "mint"
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "В файле по одному имени на строке.",
+    "`echo \".env\" > .dockerignore`, вторая строка через `>>`.",
+    "После правки собери: `docker build -t shop .`."
+  ],
+  "solution": "echo \".env\" > .dockerignore\necho \"node_modules\" >> .dockerignore\ndocker build -t shop .",
+  "explanation": "`.dockerignore` пишут сразу вместе с Dockerfile, а не после первой утечки.",
+  "difficulty": "easy"
+}

@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "id": "dk-ex-907",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Суп без повара",
+  "purpose": "Разделить сборку и запуск у программы на .NET.",
+  "request": {
+    "programId": "soup-no-cook",
+    "speaker": "aravind",
+    "mood": "laugh",
+    "text": "Я снова отправил суп вместе с поваром. Коробка весит больше гигабайта и просится домой. Оставь в ней только термос.",
+    "after": {
+      "mood": "happy",
+      "text": "Шлюз свободен, суп горячий. Повар передаёт спасибо и просит отпуск."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Готовят в `sdk`, едят из `aspnet`. Во второй этап едет только папка `/out`."
+    }
+  },
+  "statement": "Образ `soup` собран на `dotnet/sdk` и весит слишком много. Перепиши `Dockerfile` в два этапа: сборка на `mcr.microsoft.com/dotnet/sdk:10.0`, запуск на `mcr.microsoft.com/dotnet/aspnet:10.0-alpine`. Папка запуска `/app`, программа `Soup.dll`. Контейнер `soup` должен отвечать на порту 8080.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/Dockerfile": "FROM mcr.microsoft.com/dotnet/sdk:10.0\nWORKDIR /src\nCOPY . .\nRUN dotnet publish -c Release -o /out\nWORKDIR /out\nENTRYPOINT [\"dotnet\", \"Soup.dll\"]\n",
+      "/home/trainee/station/Soup.csproj": "<Project Sdk=\"Microsoft.NET.Sdk.Web\" />\n",
+      "/home/trainee/station/Program.cs": "app.Run();\n"
+    },
+    "docker": {
+      "programs": [
+        {
+          "command": "dotnet Soup.dll",
+          "port": 8080,
+          "log": "Now listening on: http://[::]:8080",
+          "pages": [
+            {
+              "path": "/",
+              "status": 200,
+              "body": "Суп горячий"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "В образе только готовое",
+      "docker": {
+        "images": {
+          "soup": {
+            "maxMb": 200,
+            "has": [
+              "/app/Soup.dll"
+            ],
+            "lacks": [
+              "/src",
+              "/app/Program.cs"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Суп подают",
+      "docker": {
+        "containers": {
+          "soup": {
+            "running": true,
+            "ports": [
+              "8080:8080"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "`FROM ...sdk:10.0 AS build`, и публикация в `/out`.",
+    "Второй этап: `WORKDIR /app`, `COPY --from=build /out .`",
+    "Последняя строка: `ENTRYPOINT [\"dotnet\", \"Soup.dll\"]`."
+  ],
+  "solution": "nano Dockerfile --text \"FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build\\nWORKDIR /src\\nCOPY *.csproj ./\\nRUN dotnet restore\\nCOPY . .\\nRUN dotnet publish -c Release -o /out\\n\\nFROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine\\nWORKDIR /app\\nCOPY --from=build /out .\\nENTRYPOINT [\\\"dotnet\\\", \\\"Soup.dll\\\"]\\n\"\ndocker build -t soup .\ndocker run -d --name soup -p 8080:8080 soup\ncurl http://localhost:8080",
+  "explanation": "Компилятор не поехал. Вместе с ним не поехали и его уязвимости.",
+  "difficulty": "hard"
+}

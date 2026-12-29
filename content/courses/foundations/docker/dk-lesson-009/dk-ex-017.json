@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "dk-ex-017",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Ключ от швабры",
+  "purpose": "Запустить программу обычным пользователем.",
+  "statement": "Образ `cleaner` работает от `root`. Добавь в `Dockerfile` строку, чтобы программа работала от пользователя `node`, и собери образ заново.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/Dockerfile": "FROM node:24-alpine\nWORKDIR /app\nCOPY package*.json ./\nRUN npm ci\nCOPY cleaner.js .\nCMD [\"node\", \"cleaner.js\"]\n",
+      "/home/trainee/station/package.json": "{\"dependencies\": {\"broom\": \"^1.0.0\"}}\n",
+      "/home/trainee/station/package-lock.json": "{\"lockfileVersion\": 3}\n",
+      "/home/trainee/station/cleaner.js": "sweep()\n"
+    },
+    "prepare": [
+      "docker build -t cleaner ."
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Работает обычный пользователь",
+      "docker": {
+        "images": {
+          "cleaner": {
+            "user": "node",
+            "has": [
+              "/app/cleaner.js",
+              "/app/node_modules/broom"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "Нужна строка `USER node`.",
+    "Поставь её перед `CMD`.",
+    "Проверка: `docker run --rm cleaner whoami`."
+  ],
+  "solution": "nano Dockerfile --text \"FROM node:24-alpine\\nWORKDIR /app\\nCOPY package*.json ./\\nRUN npm ci\\nCOPY cleaner.js .\\nUSER node\\nCMD [\\\"node\\\", \\\"cleaner.js\\\"]\\n\"\ndocker build -t cleaner .\ndocker run --rm cleaner whoami",
+  "explanation": "Одна строка, и ключа от реактора больше нет.",
+  "difficulty": "easy"
+}

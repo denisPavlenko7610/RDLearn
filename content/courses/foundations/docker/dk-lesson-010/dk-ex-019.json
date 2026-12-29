@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "dk-ex-019",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Подпиши коробку",
+  "purpose": "Дать образу понятное имя и отправить его.",
+  "statement": "Образ `tea` собран. Дай ему имя `dasha/tea:1.0` и отправь в реестр.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/Dockerfile": "FROM nginx:1.29-alpine\nCOPY index.html /usr/share/nginx/html/\n",
+      "/home/trainee/station/index.html": "<h1>Чай</h1>\n"
+    },
+    "docker": {
+      "accounts": [
+        "docker.io"
+      ]
+    },
+    "prepare": [
+      "docker build -t tea ."
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Образ в реестре",
+      "docker": {
+        "published": [
+          "dasha/tea:1.0"
+        ]
+      }
+    }
+  ],
+  "hints": [
+    "Второе имя: `docker tag tea dasha/tea:1.0`.",
+    "Отправить: `docker push dasha/tea:1.0`.",
+    "Без владельца Docker Hub не примет: `tea` это чужое имя."
+  ],
+  "solution": "docker tag tea dasha/tea:1.0\ndocker push dasha/tea:1.0",
+  "explanation": "Теперь чай могут запустить на любой станции.",
+  "difficulty": "easy"
+}

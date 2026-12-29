@@ -15,8 +15,8 @@ export interface TerminalMoment {
     note: string;
 }
 
-/** What is drawn under the commands: branches, a tree of files, computers of a network or work of one computer. */
-const modes = ['git', 'files', 'net', 'system'] as const;
+/** What is drawn under the commands: branches, a tree of files, computers of a network, work of one computer or containers. */
+const modes = ['git', 'files', 'net', 'system', 'docker'] as const;
 export type TerminalMode = (typeof modes)[number];
 const isMode = (mode: string): mode is TerminalMode => (modes as readonly string[]).includes(mode);
 
@@ -47,10 +47,15 @@ function readSetup(text: string): Partial<TerminalSetup> | undefined {
 
 /** Lists of several `setup` lines are put together, so that every host may have its own line. */
 function join(all: Partial<TerminalSetup>, part: Partial<TerminalSetup> | undefined): Partial<TerminalSetup> {
-    const {hosts = [], processes = [], services = [], ...rest} = part ?? {};
+    const {hosts = [], processes = [], services = [], docker, ...rest} = part ?? {};
     return {
         ...all,
         ...rest,
+        files: {...all.files, ...rest.files},
+        docker: {
+            programs: [...(all.docker?.programs ?? []), ...(docker?.programs ?? [])],
+            accounts: docker?.accounts ?? all.docker?.accounts,
+        },
         hosts: [...(all.hosts ?? []), ...hosts],
         processes: [...(all.processes ?? []), ...processes],
         services: [...(all.services ?? []), ...services],

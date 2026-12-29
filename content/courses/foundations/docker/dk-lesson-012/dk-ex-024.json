@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "dk-ex-024",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Одна вывеска вместо папки",
+  "purpose": "Подменить один файл настроек, не собирая образ.",
+  "statement": "Вставь файл `./index.html` в контейнер `sign` на место `/usr/share/nginx/html/index.html` так, чтобы контейнер не мог его изменить. Образ `nginx:1.29-alpine`, порт 80 снаружи и внутри.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/index.html": "<h1>Вход со двора</h1>\n"
+    }
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Вывеска на месте",
+      "docker": {
+        "containers": {
+          "sign": {
+            "running": true,
+            "ports": [
+              "80:80"
+            ],
+            "mounts": {
+              "/usr/share/nginx/html/index.html": "/home/trainee/station/index.html"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Вывеску видно",
+      "requests": [
+        {
+          "method": "GET",
+          "url": "http://localhost/",
+          "status": 200
+        }
+      ],
+      "printed": "Вход со двора"
+    }
+  ],
+  "hints": [
+    "Вставить можно не только папку, но и один файл.",
+    "`-v ./index.html:/usr/share/nginx/html/index.html:ro`",
+    "Порт: `-p 80:80`."
+  ],
+  "solution": "docker run -d --name sign -p 80:80 -v ./index.html:/usr/share/nginx/html/index.html:ro nginx:1.29-alpine\ncurl http://localhost",
+  "explanation": "Так подкладывают файлы настроек: один файл вместо своего образа.",
+  "difficulty": "medium"
+}

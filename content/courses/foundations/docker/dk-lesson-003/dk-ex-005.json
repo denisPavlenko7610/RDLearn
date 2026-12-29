@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "dk-ex-005",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Что говорит кафе",
+  "purpose": "Журнал отвечает на первый вопрос: что пошло не так.",
+  "statement": "Контейнер `cafe` работает, но меню не открывается. Посмотри журнал и создай на компьютере файл `answer.txt` с номером ошибки, которым отвечал сервер.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "prepare": [
+      "docker run -d --name cafe -p 8080:80 nginx:1.29-alpine",
+      "curl http://localhost:8080/menu",
+      "curl http://localhost:8080/menu"
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Причина записана",
+      "contents": {
+        "/home/trainee/station/answer.txt": "404"
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Журнал прочитан",
+      "printed": "GET /menu 404"
+    }
+  ],
+  "hints": [
+    "Журнал: `docker logs cafe`.",
+    "Код ответа стоит в конце строки запроса.",
+    "Записать: `echo 404 > answer.txt`."
+  ],
+  "solution": "docker logs cafe\necho 404 > answer.txt",
+  "explanation": "Сервер жив и честно отвечает: такой страницы нет.",
+  "difficulty": "easy"
+}

@@ -205,6 +205,7 @@
             }
           }
         },
+        "docker": { "$ref": "#/$defs/dockerGoal" },
         "git": {
           "type": "object",
           "minProperties": 1,
@@ -214,6 +215,112 @@
         "running": { "$ref": "#/$defs/pids" },
         "stopped": { "$ref": "#/$defs/pids" },
         "printed": { "$ref": "#/$defs/nonEmpty" }
+      }
+    },
+    "page": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "status", "body"],
+      "properties": {
+        "method": { "$ref": "#/$defs/method" },
+        "path": { "type": "string", "pattern": "^/" },
+        "headers": { "$ref": "#/$defs/headers" },
+        "sent": { "type": "string" },
+        "status": { "$ref": "#/$defs/httpStatus" },
+        "body": { "type": "string" },
+        "responseHeaders": { "$ref": "#/$defs/headers" },
+        "once": { "const": true },
+        "lost": { "const": true },
+        "saves": { "$ref": "#/$defs/path" }
+      }
+    },
+    "docker": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "accounts": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/nonEmpty" } },
+        "programs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["command"],
+            "properties": {
+              "command": { "$ref": "#/$defs/nonEmpty" },
+              "port": { "$ref": "#/$defs/port" },
+              "local": { "const": true },
+              "pages": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/page" } },
+              "log": { "$ref": "#/$defs/nonEmpty" },
+              "env": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/nonEmpty" } },
+              "needs": { "$ref": "#/$defs/path" },
+              "connects": { "type": "string", "pattern": "^[\\w.$-]+:\\d+$" },
+              "writes": { "$ref": "#/$defs/fileTexts" },
+              "exits": { "type": "integer", "minimum": 0, "maximum": 255 },
+              "memoryMb": { "type": "integer", "minimum": 1 }
+            }
+          }
+        }
+      }
+    },
+    "dockerGoal": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "containers": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": ["object", "null"],
+            "additionalProperties": false,
+            "properties": {
+              "image": { "$ref": "#/$defs/nonEmpty" },
+              "running": { "type": "boolean" },
+              "health": { "enum": ["healthy", "unhealthy"] },
+              "ports": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^\\d+:\\d+$" } },
+              "closed": { "const": true },
+              "env": { "$ref": "#/$defs/variables" },
+              "networks": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/nonEmpty" } },
+              "mounts": { "$ref": "#/$defs/fileTexts" },
+              "restart": { "$ref": "#/$defs/nonEmpty" },
+              "memoryMb": { "type": "integer", "minimum": 1 },
+              "user": { "$ref": "#/$defs/nonEmpty" },
+              "exitCode": { "type": "integer", "minimum": 0 },
+              "log": { "$ref": "#/$defs/nonEmpty" }
+            }
+          }
+        },
+        "images": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": ["object", "null"],
+            "additionalProperties": false,
+            "properties": {
+              "maxMb": { "type": "number", "minimum": 1 },
+              "user": { "$ref": "#/$defs/nonEmpty" },
+              "has": { "$ref": "#/$defs/paths" },
+              "lacks": { "$ref": "#/$defs/paths" },
+              "hides": { "$ref": "#/$defs/nonEmpty" },
+              "health": { "const": true },
+              "base": { "$ref": "#/$defs/nonEmpty" }
+            }
+          }
+        },
+        "volumes": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": { "anyOf": [{ "type": "null" }, { "type": "object", "propertyNames": { "$ref": "#/$defs/path" }, "additionalProperties": { "type": "string" } }] }
+        },
+        "networks": { "type": "object", "minProperties": 1, "additionalProperties": { "enum": [true, null] } },
+        "published": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/nonEmpty" } },
+        "cached": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/nonEmpty" } },
+        "fresh": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/nonEmpty" } },
+        "removed": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/nonEmpty" } },
+        "untagged": { "type": "integer", "minimum": 0 },
+        "maxContainers": { "type": "integer", "minimum": 0 }
       }
     },
     "repositoryGoal": {
@@ -276,6 +383,7 @@
         },
         "sudo": { "const": true },
         "prepare": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/nonEmpty" } },
+        "docker": { "$ref": "#/$defs/docker" },
         "git": {
           "type": "object",
           "additionalProperties": false,
@@ -354,22 +462,7 @@
                     "certificate": { "enum": ["valid", "expired", "wrong-host", "self-signed"] },
                     "pages": {
                       "type": "array",
-                      "items": {
-                        "type": "object",
-                        "additionalProperties": false,
-                        "required": ["path", "status", "body"],
-                        "properties": {
-                          "method": { "$ref": "#/$defs/method" },
-                          "path": { "type": "string", "pattern": "^/" },
-                          "headers": { "$ref": "#/$defs/headers" },
-                          "sent": { "type": "string" },
-                          "status": { "$ref": "#/$defs/httpStatus" },
-                          "body": { "type": "string" },
-                          "responseHeaders": { "$ref": "#/$defs/headers" },
-                          "once": { "const": true },
-                          "lost": { "const": true }
-                        }
-                      }
+                      "items": { "$ref": "#/$defs/page" }
                     }
                   }
                 }

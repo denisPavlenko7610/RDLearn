@@ -108,3 +108,36 @@ test("a picture of game math counts again while a point moves", async ({ page })
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
 });
+
+test("a compose file is taken apart line by line and its containers come up one command at a time", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/learn/docker/docker-compose");
+  await page.getByRole("button", { name: "Показать урок целиком" }).click();
+  const walk = page.getByRole("region", { name: /^Разбери по строкам/ });
+  await walk.getByRole("button", { name: "guests:", exact: true }).click();
+  await expect(walk.locator(".visual-note")).toContainText("Тома, которые завёл себе проект");
+
+  const terminal = page.getByRole("region", { name: "Команды по шагам" }).first();
+  await terminal.getByRole("button", { name: "Шаг вперёд" }).click();
+  await expect(terminal).toContainText("Сеть station_default");
+  await expect(terminal).toContainText("localhost:8080 → 80");
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+});
+
+test("an image is built and answers in the pretend Docker", async ({ page }) => {
+  await page.goto("/practice/dk-ex-009");
+  const command = page.getByLabel("Команда", { exact: false }).and(page.getByRole("textbox"));
+  for (const line of [
+    `echo 'CMD ["node", "server.js"]' >> Dockerfile`,
+    "docker build -t menu .",
+    "docker run -d --name menu -p 8080:3000 menu",
+    "curl http://localhost:8080",
+  ]) {
+    await command.fill(line);
+    await command.press("Enter");
+  }
+  await expect(page.getByRole("log")).toContainText("Суп дня: тыквенный");
+  await page.getByRole("button", { name: "Проверить" }).click();
+  await expect(page.getByText("Всё сделано. Задание завершено!")).toBeVisible();
+});

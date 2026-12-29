@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "dk-ex-025",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Позвать по имени",
+  "purpose": "Создать сеть и проверить связь.",
+  "statement": "Создай сеть `garden`. Запусти в ней `cache` из `redis:8-alpine` без внешнего порта. Проверь связь из второго, временного контейнера командой `redis-cli -h cache PING`.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {}
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Кэш в своей сети",
+      "docker": {
+        "networks": {
+          "garden": true
+        },
+        "containers": {
+          "cache": {
+            "running": true,
+            "networks": [
+              "garden"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Сосед отозвался",
+      "printed": "PONG"
+    }
+  ],
+  "hints": [
+    "`docker network create garden`",
+    "Ключ `--network garden` нужен обоим контейнерам.",
+    "`docker run --rm --network garden redis:8-alpine redis-cli -h cache PING`"
+  ],
+  "solution": "docker network create garden\ndocker run -d --name cache --network garden redis:8-alpine\ndocker run --rm --network garden redis:8-alpine redis-cli -h cache PING",
+  "explanation": "Имя контейнера стало адресом.",
+  "difficulty": "easy"
+}

@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "id": "dk-ex-917",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Кафе без присмотра",
+  "purpose": "Собрать всё из курса: образ, база, проверка, данные, запуск.",
+  "request": {
+    "programId": "cafe-alone",
+    "speaker": "aravind",
+    "mood": "thinking",
+    "text": "Мы улетаем на неделю. Кафе должно работать само: падать нельзя, данные терять нельзя, базу чужим не показывать. Соберёшь? Повара я спрашивал, он в отпуске.",
+    "after": {
+      "mood": "laugh",
+      "text": "Неделя прошла, кафе открыто, данные целы. Нас, кажется, даже не хватились."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Иди от Dockerfile к Compose. В конце проверь: `ps`, страница, `closed` база, том."
+    }
+  },
+  "statement": "Напиши `Dockerfile` (база `node:24-alpine`, папка `/app`, файл `server.js`, пользователь `node`, запуск `node server.js`) и `compose.yaml`. Сервис `cafe`: сборка из папки, порт 80 на 3000, `DB_HOST: db`, ждёт здоровую базу. Сервис `db`: `postgres:18`, пароль `mint`, проверка `pg_isready -U postgres`, том `cafe-data` в `/var/lib/postgresql`. Оба встают сами.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/server.js": "connect(process.env.DB_HOST)\n"
+    },
+    "docker": {
+      "programs": [
+        {
+          "command": "node server.js",
+          "port": 3000,
+          "connects": "$DB_HOST:5432",
+          "log": "cafe is open",
+          "pages": [
+            {
+              "path": "/",
+              "status": 200,
+              "body": "Открыто и без нас"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Кафе работает от обычного пользователя",
+      "docker": {
+        "containers": {
+          "station-cafe-1": {
+            "running": true,
+            "user": "node",
+            "ports": [
+              "80:3000"
+            ],
+            "restart": "unless-stopped"
+          }
+        }
+      },
+      "requests": [
+        {
+          "method": "GET",
+          "url": "http://localhost/",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "База здорова, закрыта и хранит данные",
+      "docker": {
+        "containers": {
+          "station-db-1": {
+            "running": true,
+            "health": "healthy",
+            "closed": true,
+            "restart": "unless-stopped",
+            "mounts": {
+              "/var/lib/postgresql": "station_cafe-data"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "`USER node` стоит перед `CMD`.",
+    "Обоим сервисам `restart: unless-stopped`.",
+    "Базе `ports` не нужен, а том объяви внизу файла."
+  ],
+  "solution": "nano Dockerfile --text \"FROM node:24-alpine\\nWORKDIR /app\\nCOPY server.js .\\nUSER node\\nCMD [\\\"node\\\", \\\"server.js\\\"]\\n\"\nnano compose.yaml --text \"services:\\n  cafe:\\n    build: .\\n    restart: unless-stopped\\n    ports:\\n      - \\\"80:3000\\\"\\n    environment:\\n      DB_HOST: db\\n    depends_on:\\n      db:\\n        condition: service_healthy\\n  db:\\n    image: postgres:18\\n    restart: unless-stopped\\n    environment:\\n      POSTGRES_PASSWORD: mint\\n    healthcheck:\\n      test: [\\\"CMD-SHELL\\\", \\\"pg_isready -U postgres\\\"]\\n      interval: 5s\\n    volumes:\\n      - cafe-data:/var/lib/postgresql\\n\\nvolumes:\\n  cafe-data:\\n\"\ndocker compose up -d\ndocker compose ps\ncurl http://localhost",
+  "explanation": "Это уже настоящий проект: его можно отдать на сервер как есть.",
+  "difficulty": "hard"
+}

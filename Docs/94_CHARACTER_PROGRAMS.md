@@ -948,3 +948,25 @@
 | Вера | with-dignity | gm-ex-922 |
 | Иона | monument-in-pond | gm-ex-923 |
 | Дельта | do-not-touch | gm-ex-924 |
+
+### Docker
+
+| Герой | Идентификатор программы | Задание |
+|---|---|---|
+| Мира | singing-kettle | dk-ex-901 |
+| Кай | radio-no-door | dk-ex-902 |
+| Иона | tape-box | dk-ex-903 |
+| Дельта | not-stolen | dk-ex-904 |
+| Рен | robot-on-paper | dk-ex-905 |
+| Тимур | robot-label | dk-ex-906 |
+| Аравинд | soup-no-cook | dk-ex-907 |
+| Иона | forty-boxes | dk-ex-908 |
+| Дельта | robot-reactor | dk-ex-909 |
+| Мира | latest-for-sure | dk-ex-910 |
+| Иона | nothing-personal | dk-ex-911 |
+| Рен | forty-first-comma | dk-ex-912 |
+| Кай | voice-in-wall | dk-ex-913 |
+| Мира | cat-not-in-kettle | dk-ex-914 |
+| Рен | yawning-base | dk-ex-915 |
+| Сэм | best-monday | dk-ex-916 |
+| Аравинд | cafe-alone | dk-ex-917 |

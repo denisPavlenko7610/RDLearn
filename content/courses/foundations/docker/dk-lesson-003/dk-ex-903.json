@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "id": "dk-ex-903",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Коробка из скотча",
+  "purpose": "Достать файл из контейнера, не разбирая его.",
+  "request": {
+    "programId": "tape-box",
+    "speaker": "iona",
+    "mood": "worried",
+    "text": "В коробке `archive` лежит письмо первой смены. Я её уже пять раз вскрывала, шестого скотч не выдержит. Достань письмо аккуратно.",
+    "after": {
+      "mood": "happy",
+      "text": "Письмо у меня, коробка цела. Там написано: «Не вскрывать». Теперь-то."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Сначала найди файл внутри: `docker exec archive ls`. Потом его копирует `docker cp`."
+    }
+  },
+  "statement": "В контейнере `archive`, в папке `/letters`, лежит одно письмо. Скопируй его на компьютер в файл `letter.txt`. Контейнер должен продолжать работать.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "prepare": [
+      "docker run -d --name archive alpine sleep infinity",
+      "docker exec archive sh -c \"mkdir -p /letters && echo 'Сад полит. Чайник не трогать.' > /letters/first-shift.txt\""
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Письмо на компьютере",
+      "contents": {
+        "/home/trainee/station/letter.txt": "Сад полит. Чайник не трогать."
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Коробка цела",
+      "docker": {
+        "containers": {
+          "archive": {
+            "running": true
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "Имя письма: `docker exec archive ls /letters`.",
+    "Копирует `docker cp контейнер:путь куда`.",
+    "`docker cp archive:/letters/first-shift.txt letter.txt`"
+  ],
+  "solution": "docker exec archive ls /letters\ndocker cp archive:/letters/first-shift.txt letter.txt",
+  "explanation": "`docker cp` работает в обе стороны и не требует, чтобы внутри была оболочка.",
+  "difficulty": "hard"
+}

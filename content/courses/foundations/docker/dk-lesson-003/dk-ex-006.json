@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "id": "dk-ex-006",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Вывеска внутри",
+  "purpose": "Изменить файл в работающем контейнере, чтобы проверить догадку.",
+  "statement": "Замени главную страницу в контейнере `web`: файл `/usr/share/nginx/html/index.html` должен содержать `Открыто`. Проверь через `curl` на порту 8080.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "prepare": [
+      "docker run -d --name web -p 8080:80 nginx:1.29-alpine"
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Вывеска видна снаружи",
+      "printed": "Открыто"
+    },
+    {
+      "id": "goal-2",
+      "title": "Контейнер тот же",
+      "docker": {
+        "containers": {
+          "web": {
+            "running": true
+          }
+        },
+        "maxContainers": 1
+      }
+    },
+    {
+      "id": "goal-3",
+      "title": "На компьютере лишнего нет",
+      "missing": [
+        "/usr/share/nginx/html/index.html"
+      ]
+    }
+  ],
+  "hints": [
+    "Нужна оболочка внутри: `docker exec web sh -c \"...\"`.",
+    "Внутри кавычек: `echo Открыто > /usr/share/nginx/html/index.html`.",
+    "Без `sh -c` стрелка `>` создаст файл на компьютере."
+  ],
+  "solution": "docker exec web sh -c \"echo Открыто > /usr/share/nginx/html/index.html\"\ncurl http://localhost:8080",
+  "explanation": "Кавычки отдали стрелку той оболочке, которая внутри.",
+  "difficulty": "medium"
+}

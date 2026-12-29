@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "id": "dk-ex-913",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Голос в стене",
+  "purpose": "Собрать связку из двух контейнеров и убрать лишнюю дверь.",
+  "request": {
+    "programId": "voice-in-wall",
+    "speaker": "kai",
+    "mood": "worried",
+    "text": "База открыта на весь космос: порт 6379 наружу. Стучатся какие-то роботы, спрашивают пароль. Закрой дверь, но кафе пусть её слышит. Гостей не потеряй!",
+    "after": {
+      "mood": "happy",
+      "text": "Роботы постучали в стену и ушли. Кафе с базой болтают внутри. Тихо."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Базу придётся создать заново: без `-p`, с тем же томом и в сети `station`."
+    }
+  },
+  "statement": "Контейнер `db` из `redis:8-alpine` открыт наружу, его данные в томе `guests`. Создай его заново без внешнего порта, с томом `guests` в `/data` и в сети `station`. Контейнер `cafe` уже в этой сети. Проверь число гостей через `docker exec db redis-cli GET guests`.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "prepare": [
+      "docker network create station",
+      "docker run -d --name db --network station -p 6379:6379 -v guests:/data redis:8-alpine",
+      "docker exec db redis-cli SET guests 212",
+      "docker exec db redis-cli SAVE",
+      "docker run -d --name cafe --network station -p 8080:80 nginx:1.29-alpine"
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "База внутри сети, с тем же томом",
+      "docker": {
+        "containers": {
+          "db": {
+            "running": true,
+            "networks": [
+              "station"
+            ],
+            "mounts": {
+              "/data": "guests"
+            },
+            "closed": true
+          },
+          "cafe": {
+            "running": true
+          }
+        }
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Гости на месте",
+      "printed": "\"212\""
+    }
+  ],
+  "hints": [
+    "Порт у готового контейнера не убрать: `docker stop db` и `docker rm db`.",
+    "Том остаётся, его подключают снова: `-v guests:/data`.",
+    "Наружу ничего не открывай: никакого `-p`."
+  ],
+  "solution": "docker stop db\ndocker rm db\ndocker run -d --name db --network station -v guests:/data redis:8-alpine\ndocker exec db redis-cli GET guests",
+  "explanation": "Одной дверью меньше, а данные и связь на месте.",
+  "difficulty": "hard"
+}

@@ -1,5 +1,7 @@
 import {fail, need, option, type Call, type Command} from './command.ts';
-import type {TerminalHost, TerminalPage} from './computer.ts';
+import type {GuestHost, LiveService, TerminalHost, TerminalPage} from './computer.ts';
+import {writeFile} from './computer.ts';
+import {findPublished} from './docker/container.ts';
 
 const reasons: Record<number, string> = {
     200: 'OK',
@@ -28,7 +30,9 @@ const certificateProblems = {
     'self-signed': 'self-signed certificate',
 };
 
-function findHost(call: Call, name: string): TerminalHost {
+function findHost(call: Call, name: string): TerminalHost | GuestHost {
+    const {guest} = call.state;
+    if (guest) return guest.findHost(name) ?? fail(call, 'network', `Could not resolve host: ${name}`, 6);
     const local = name === 'localhost' || name === '127.0.0.1';
     const host = call.state.setup.hosts?.find(
         item => item.name === (local ? 'localhost' : name) || item.address === name,
@@ -57,6 +61,9 @@ export function isSameBody(left: string, right: string): boolean {
 export const hasHeaders = (actual: Record<string, string>, wanted: Record<string, string> = {}) =>
     Object.entries(wanted).every(([name, value]) => actual[name.toLowerCase()] === value);
 
+/** Behind this port stands a container and not a page of the exercise. */
+const isLive = (service: object): service is LiveService => 'onAnswer' in service;
+
 interface Request {
     method: string;
     headers: Record<string, string>;
@@ -75,8 +82,11 @@ function send(call: Call, address: string, {method, headers, body}: Request): {u
     const path = (parsed[4] ?? '/').replace(/^\?/, '/?');
     const where = `Failed to connect to ${parsed[2]} port ${port}`;
     if (host.down) fail(call, 'network', `${where}: Connection timed out`, 28);
-    const service = host.services?.find(item => item.port === port);
-    const listens = host.name !== 'localhost' || state.processes.some(process => process.port === port);
+    const published = host.name === 'localhost' && !state.guest ? findPublished(state, port) : undefined;
+    const service = published ?? host.services?.find(item => item.port === port);
+    const listens = published || host.name !== 'localhost' || state.processes.some(process => process.port === port);
+    const live = service && isLive(service) ? service : undefined;
+    if (live?.isDeaf) fail(call, 'network', 'Recv failure: Connection reset by peer', 56);
     if (!service || !listens) fail(call, 'network', `${where}: Connection refused`, 7);
     if (secure && !service.certificate) fail(call, 'network', `${parsed[2]}:${port} does not speak HTTPS`, 35);
     if (!secure && service.certificate) fail(call, 'network', `${parsed[2]}:${port} speaks only HTTPS`, 52);
@@ -101,6 +111,7 @@ function send(call: Call, address: string, {method, headers, body}: Request): {u
                 : 'Not Found',
     };
     if (page.once) state.answered.add(page);
+    live?.onAnswer?.(method, path, page, body);
     const url = `${secure ? 'https' : 'http'}://${host.name}${port === standardPort ? '' : `:${port}`}${path}`;
     state.requests.push({method, url, headers, body, status: page.status});
     if (page.lost) fail(call, 'network', 'Operation timed out: the request was sent, but no answer came', 28);
@@ -169,6 +180,38 @@ export const networkCommands: Command[] = [
                 fail(call, 'network', `The requested URL returned error: ${answer.page.status}`, 22);
             }
             return onlyHeaders || !answer.page.body ? output : output + answer.page.body.replace(/\n?$/, '\n');
+        },
+    },
+    {
+        names: ['wget'],
+        usage: 'wget -qO- <url>',
+        raw: true,
+        run: call => {
+            const address = call.values.find((item, index) => !item.startsWith('-') && call.values[index - 1] !== '-O');
+            if (!address) fail(call, 'usage', 'missing URL');
+            const {page, url} = send(call, address, {
+                method: call.values.includes('--spider') ? 'HEAD' : 'GET',
+                headers: {},
+                body: '',
+            });
+            if (page.status >= 400)
+                fail(
+                    call,
+                    'network',
+                    `server returned error: HTTP/1.1 ${page.status} ${reasons[page.status] ?? ''}`,
+                    8,
+                );
+            if (call.values.includes('--spider')) return '';
+            const body = page.body.replace(/\n?$/, '\n');
+            if (call.values.some(item => /^-q?O-$/.test(item))) return body;
+            const named = call.values[call.values.indexOf('-O') + 1];
+            writeFile(
+                call.state,
+                'wget',
+                call.values.includes('-O') ? named : new URL(url).pathname.split('/').at(-1) || 'index.html',
+                body,
+            );
+            return '';
         },
     },
     {

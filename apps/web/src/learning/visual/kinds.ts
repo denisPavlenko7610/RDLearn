@@ -1,3 +1,3 @@
 /** Lesson blocks that are drawn by `LessonVisual`. */
-export const visualKinds = ['steps', 'diagram', 'join', 'query', 'terminal', 'plane'] as const;
+export const visualKinds = ['steps', 'diagram', 'join', 'query', 'terminal', 'plane', 'walk'] as const;
 export type VisualKind = (typeof visualKinds)[number];

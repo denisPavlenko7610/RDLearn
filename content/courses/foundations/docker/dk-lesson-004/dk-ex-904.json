@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "id": "dk-ex-904",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Контейнер не украли",
+  "purpose": "Восстановить упавшую службу и научить её подниматься самой.",
+  "request": {
+    "programId": "not-stolen",
+    "speaker": "delta",
+    "mood": "shy",
+    "text": "Я объявила тревогу: контейнер украли. Он лежит остановленный, с запиской. Подними его и сделай так, чтобы после сбоя вставал сам. Тревогу я уже отменила.",
+    "after": {
+      "mood": "laugh",
+      "text": "Работает и встаёт сам. Поисковую группу отправила пить чай."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Записка в `docker logs guard`. Имя переменной там, а перезапуск задаёт `--restart`."
+    }
+  },
+  "statement": "Контейнер `guard` из образа `guard` упал: ему не дали переменную. Узнай её имя и запусти `guard` заново, значение `green`. Он должен подниматься сам, пока его не остановят. Порт 7000 снаружи и внутри.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/Dockerfile": "FROM node:24-alpine\nWORKDIR /app\nCOPY guard.js .\nCMD [\"node\", \"guard.js\"]\n",
+      "/home/trainee/station/guard.js": "listen(7000)\n"
+    },
+    "docker": {
+      "programs": [
+        {
+          "command": "node guard.js",
+          "port": 7000,
+          "env": [
+            "ALARM_CODE"
+          ],
+          "log": "guard is on duty",
+          "pages": [
+            {
+              "path": "/",
+              "status": 200,
+              "body": "На посту"
+            }
+          ]
+        }
+      ]
+    },
+    "prepare": [
+      "docker build -t guard .",
+      "docker run -d --name guard guard"
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Охранник на посту и встаёт сам",
+      "docker": {
+        "containers": {
+          "guard": {
+            "running": true,
+            "env": {
+              "ALARM_CODE": "green"
+            },
+            "restart": "unless-stopped",
+            "ports": [
+              "7000:7000"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "Имя переменной в журнале.",
+    "Перезапуск: `--restart unless-stopped`.",
+    "Не забудь удалить упавший контейнер и открыть порт `-p 7000:7000`."
+  ],
+  "solution": "docker logs guard\ndocker rm guard\ndocker run -d --name guard --restart unless-stopped -e ALARM_CODE=green -p 7000:7000 guard\ncurl http://localhost:7000",
+  "explanation": "Причина исправлена, и только после этого перезапуск имеет смысл.",
+  "difficulty": "hard"
+}

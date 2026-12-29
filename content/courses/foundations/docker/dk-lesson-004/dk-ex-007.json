@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "dk-ex-007",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "База молчит",
+  "purpose": "Пройти путь от «не работает» до причины.",
+  "statement": "Контейнер `db` упал. Найди причину в журнале, удали его и запусти снова из `postgres:18` с тем же именем и паролем `mint` в нужной переменной.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "prepare": [
+      "docker run -d --name db postgres:18"
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "База работает с паролем",
+      "docker": {
+        "containers": {
+          "db": {
+            "running": true,
+            "env": {
+              "POSTGRES_PASSWORD": "mint"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "`docker logs db` назовёт переменную.",
+    "Удалить: `docker rm db`.",
+    "`docker run -d --name db -e POSTGRES_PASSWORD=mint postgres:18`"
+  ],
+  "solution": "docker logs db\ndocker rm db\ndocker run -d --name db -e POSTGRES_PASSWORD=mint postgres:18",
+  "explanation": "Журнал сам сказал, чего не хватает.",
+  "difficulty": "easy"
+}

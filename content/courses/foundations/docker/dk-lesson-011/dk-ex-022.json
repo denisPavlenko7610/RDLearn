@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "dk-ex-022",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Том не туда",
+  "purpose": "Найти ошибку, о которой Docker молчит.",
+  "statement": "Контейнер `cache` запустили с томом, но после пересоздания данные пропадают: том `cache-data` вставили в `/redis`, а Redis пишет в `/data`. Создай контейнер заново с правильным путём.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "prepare": [
+      "docker run -d --name cache -v cache-data:/redis redis:8-alpine"
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Том на своём месте",
+      "docker": {
+        "containers": {
+          "cache": {
+            "running": true,
+            "image": "redis:8-alpine",
+            "mounts": {
+              "/data": "cache-data"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "Куда вставлен том, покажет `docker inspect cache`.",
+    "Удали контейнер: `docker rm -f cache`.",
+    "`docker run -d --name cache -v cache-data:/data redis:8-alpine`"
+  ],
+  "solution": "docker inspect cache\ndocker rm -f cache\ndocker run -d --name cache -v cache-data:/data redis:8-alpine",
+  "explanation": "Docker не знает, где программа хранит данные. Путь проверяешь ты.",
+  "difficulty": "medium"
+}

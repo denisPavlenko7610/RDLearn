@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "id": "dk-ex-908",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Сорок одна коробка",
+  "purpose": "Свести много образов к одному с настройкой.",
+  "request": {
+    "programId": "forty-boxes",
+    "speaker": "iona",
+    "mood": "shy",
+    "text": "У меня сорок одна коробка, и все отличаются одной фразой. Сделаешь одну, чтобы фразу говорили при запуске? По умолчанию пусть здоровается сама.",
+    "after": {
+      "mood": "laugh",
+      "text": "Одна коробка! Сорок пустых отдаю котам. Очередь из котов уже стоит."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Нужны `ENTRYPOINT` с тем, что не меняется, и `CMD` с фразой по умолчанию."
+    }
+  },
+  "statement": "Напиши `Dockerfile` на `alpine`. Команда `docker run --rm hello` должна печатать `Станция: Доброе утро`, а `docker run --rm hello Спокойной ночи` печатать `Станция: Спокойной ночи`. Собери образ `hello` и проверь оба варианта.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {}
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "По умолчанию доброе утро",
+      "printed": "Станция: Доброе утро"
+    },
+    {
+      "id": "goal-2",
+      "title": "Фразу можно заменить",
+      "printed": "Станция: Спокойной ночи"
+    },
+    {
+      "id": "goal-3",
+      "title": "Коробка одна",
+      "docker": {
+        "images": {
+          "hello": {
+            "base": "alpine"
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "Постоянная часть: `ENTRYPOINT [\"echo\", \"Станция:\"]`.",
+    "Фраза по умолчанию: `CMD [\"Доброе утро\"]`.",
+    "Слова после имени образа заменяют только `CMD`."
+  ],
+  "solution": "nano Dockerfile --text \"FROM alpine\\nENTRYPOINT [\\\"echo\\\", \\\"Станция:\\\"]\\nCMD [\\\"Доброе утро\\\"]\\n\"\ndocker build -t hello .\ndocker run --rm hello\ndocker run --rm hello Спокойной ночи",
+  "explanation": "Коробка ведёт себя как программа с аргументом.",
+  "difficulty": "hard"
+}

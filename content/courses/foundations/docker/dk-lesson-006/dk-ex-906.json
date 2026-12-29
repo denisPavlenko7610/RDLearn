@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "id": "dk-ex-906",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Надпись на роботе",
+  "purpose": "Ускорить чужую сборку, не сломав её.",
+  "request": {
+    "programId": "robot-label",
+    "speaker": "timur",
+    "mood": "worried",
+    "text": "Меняю на роботе одно слово и жду две минуты, пока ему заново прикручивают руки. Рен говорит «так положено». Может, переложим?",
+    "after": {
+      "mood": "laugh",
+      "text": "Надпись меняется за секунду. Теперь робот здоровается шестнадцатью способами. Рен просит остановиться."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Надпись лежит в `label.txt`. Подумай, какая строка её копирует и что стоит ниже."
+    }
+  },
+  "statement": "Надпись в `label.txt` меняют часто. Перепиши `Dockerfile` образа `robot` так, чтобы после правки надписи `pip install` брался из кэша. Собери, запиши в `label.txt` слово `Привет` и собери ещё раз.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/Dockerfile": "FROM python:3.14-slim\nWORKDIR /app\nCOPY . .\nRUN pip install --no-cache-dir -r requirements.txt\nCMD [\"python\", \"robot.py\"]\n",
+      "/home/trainee/station/requirements.txt": "gpiozero==2.0.1\n",
+      "/home/trainee/station/robot.py": "print(open(\"label.txt\").read())\n",
+      "/home/trainee/station/label.txt": "Здравствуйте\n"
+    }
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Надпись внутри образа",
+      "contents": {
+        "/home/trainee/station/label.txt": "Привет"
+      },
+      "docker": {
+        "images": {
+          "robot": {
+            "has": [
+              "/app/label.txt",
+              "/app/robot.py"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Руки не прикручивали заново",
+      "docker": {
+        "cached": [
+          "RUN pip install"
+        ],
+        "fresh": [
+          "COPY . ."
+        ]
+      }
+    }
+  ],
+  "hints": [
+    "`COPY . .` стоит слишком высоко.",
+    "Сначала копируй только `requirements.txt`.",
+    "Для кэша нужны две сборки: до правки и после."
+  ],
+  "solution": "nano Dockerfile --text \"FROM python:3.14-slim\\nWORKDIR /app\\nCOPY requirements.txt .\\nRUN pip install --no-cache-dir -r requirements.txt\\nCOPY . .\\nCMD [\\\"python\\\", \\\"robot.py\\\"]\\n\"\ndocker build -t robot .\necho Привет > label.txt\ndocker build -t robot .",
+  "explanation": "Робот тот же, просто надпись теперь клеят в конце.",
+  "difficulty": "hard"
+}

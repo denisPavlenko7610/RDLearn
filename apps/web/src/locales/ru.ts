@@ -781,6 +781,7 @@ export const ru = {
             startsByHand: 'запуск вручную',
             here: '← ты здесь',
             query: 'Как база выполняет запрос',
+            walk: 'Разбери по строкам: нажми на строку',
             diagramStart: 'Нажми «Пуск» или стрелку вправо: схема покажет, кто кого вызывает.',
             edge: {
                 uses: (from: string, to: string, label?: string) =>
@@ -1004,12 +1005,35 @@ export const ru = {
                 permission: 'Не хватает прав. ls -l покажет владельца и права, whoami — кто ты.',
                 service: 'Служба не найдена или не запустилась. Причину ищи в её журнале.',
                 git: 'Git объяснил причину по-английски: начни с первой строки, а готовая команда часто стоит в подсказке hint.',
+                docker: 'Docker объяснил причину по-английски. Ответ контейнера ищи в docker logs, а остановленные видны в docker ps -a.',
             },
             editor: {
                 title: (path: string) => `Редактор: ${path}`,
                 text: 'Текст файла',
                 save: 'Сохранить',
                 cancel: 'Закрыть без изменений',
+            },
+            docker: {
+                containers: 'Контейнеры',
+                network: (name: string) => `Сеть ${name}`,
+                emptyNetwork: 'Здесь пока никого.',
+                removed: 'Удалены последней командой',
+                images: 'Образы',
+                volumes: 'Тома',
+                from: 'из образа',
+                port: 'порт',
+                volume: 'том',
+                folder: 'папка',
+                unnamed: 'без имени',
+                code: (code: number) => `, код ${code}`,
+                status: {
+                    created: 'создан, не запущен',
+                    running: 'работает',
+                    exited: 'остановлен',
+                    restarting: 'падает и запускается снова',
+                    paused: 'на паузе',
+                },
+                health: {healthy: 'здоров', unhealthy: 'нездоров', starting: 'готовится'},
             },
             repository: {
                 label: 'Репозиторий',

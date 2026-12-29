@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "dk-ex-003",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Открыть витрину",
+  "purpose": "Запустить готовый сервер и открыть его по адресу.",
+  "statement": "Запусти в фоне контейнер `shop` из образа `nginx:1.29-alpine` так, чтобы он отвечал на `http://localhost:8080`. Сервер внутри слушает порт 80. Проверь адрес через `curl`.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {}
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Контейнер shop работает и открыт на 8080",
+      "docker": {
+        "containers": {
+          "shop": {
+            "running": true,
+            "ports": [
+              "8080:80"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Адрес отвечает",
+      "requests": [
+        {
+          "method": "GET",
+          "url": "http://localhost:8080/",
+          "status": 200
+        }
+      ]
+    }
+  ],
+  "hints": [
+    "В фоне: `-d`, имя: `--name shop`.",
+    "Порт: `-p 8080:80`.",
+    "Все ключи стоят до имени образа."
+  ],
+  "solution": "docker run -d --name shop -p 8080:80 nginx:1.29-alpine\ncurl http://localhost:8080",
+  "explanation": "Четыре ключа, и сервер отвечает, хотя на компьютере его никто не ставил.",
+  "difficulty": "easy"
+}

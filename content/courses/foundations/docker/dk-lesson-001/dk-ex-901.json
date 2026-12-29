@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "id": "dk-ex-901",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Чайник, который пел",
+  "purpose": "Разобраться в чужом беспорядке: что работает, а что просто лежит.",
+  "request": {
+    "programId": "singing-kettle",
+    "speaker": "mira",
+    "mood": "worried",
+    "text": "После переезда на складе куча коробок. Одна ещё работает, остальные пустые и занимают полку. Убери пустые, рабочую не тронь. В ней чайник.",
+    "after": {
+      "mood": "laugh",
+      "text": "Чайник поёт, полка свободна. Соседи просят сменить репертуар."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "`docker ps -a` покажет, кто работает, а кто нет. Рабочий контейнер останавливать не нужно."
+    }
+  },
+  "statement": "На компьютере несколько контейнеров. Удали все остановленные. Контейнер `kettle` должен продолжать работать.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "prepare": [
+      "docker run -d --name kettle nginx:1.29-alpine",
+      "docker run --name old-menu hello-world",
+      "docker run --name old-list hello-world",
+      "docker run --name broken alpine cat /menu.txt"
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Чайник работает",
+      "docker": {
+        "containers": {
+          "kettle": {
+            "running": true
+          }
+        }
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Пустых коробок нет",
+      "docker": {
+        "maxContainers": 1
+      }
+    }
+  ],
+  "hints": [
+    "Посмотри статусы: `docker ps -a`.",
+    "Удаляет `docker rm <имя>`, имён можно несколько.",
+    "Все остановленные разом уберёт `docker container prune -f`."
+  ],
+  "solution": "docker ps -a\ndocker container prune -f",
+  "explanation": "Остановленный контейнер ничего не делает, но имя и место занимает.",
+  "difficulty": "hard"
+}

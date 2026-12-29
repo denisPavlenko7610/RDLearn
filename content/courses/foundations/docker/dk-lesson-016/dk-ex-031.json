@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "id": "dk-ex-031",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Старая страница",
+  "purpose": "Обновить сервис после правки кода.",
+  "statement": "Проект уже поднят. Запиши в `page.html` слово `Весна` и сделай так, чтобы оно появилось на `http://localhost:8080`.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/compose.yaml": "services:\n  cafe:\n    build: .\n    ports:\n      - \"8080:3000\"\n",
+      "/home/trainee/station/Dockerfile": "FROM node:24-alpine\nWORKDIR /app\nCOPY . .\nCMD [\"node\", \"server.js\"]\n",
+      "/home/trainee/station/server.js": "listen(3000)\n",
+      "/home/trainee/station/page.html": "Зима\n"
+    },
+    "docker": {
+      "programs": [
+        {
+          "command": "node server.js",
+          "port": 3000,
+          "log": "open",
+          "pages": [
+            {
+              "path": "/",
+              "status": 200,
+              "body": "@/app/page.html"
+            }
+          ]
+        }
+      ]
+    },
+    "prepare": [
+      "docker compose up -d"
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "На странице весна",
+      "printed": "Весна",
+      "requests": [
+        {
+          "method": "GET",
+          "url": "http://localhost:8080/",
+          "status": 200
+        }
+      ]
+    }
+  ],
+  "hints": [
+    "Правка: `echo Весна > page.html`.",
+    "Обычный `up -d` не соберёт образ заново.",
+    "`docker compose up -d --build`"
+  ],
+  "solution": "echo Весна > page.html\ndocker compose up -d --build\ncurl http://localhost:8080",
+  "explanation": "Образ собран заново, контейнер новый, страница новая.",
+  "difficulty": "easy"
+}

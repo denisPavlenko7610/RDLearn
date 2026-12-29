@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "dk-ex-018",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Пульс кафе",
+  "purpose": "Добавить проверку, которая ловит зависшую программу.",
+  "statement": "У программы есть адрес `http://localhost:3000/health`. Добавь в `Dockerfile` проверку здоровья через `wget`, собери образ `cafe` и запусти контейнер `cafe`. Он должен стать `healthy`.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/Dockerfile": "FROM node:24-alpine\nWORKDIR /app\nCOPY server.js .\nUSER node\nCMD [\"node\", \"server.js\"]\n",
+      "/home/trainee/station/server.js": "listen(3000)\n"
+    },
+    "docker": {
+      "programs": [
+        {
+          "command": "node server.js",
+          "port": 3000,
+          "log": "open",
+          "pages": [
+            {
+              "path": "/health",
+              "status": 200,
+              "body": "ok"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Проверка записана в образ",
+      "docker": {
+        "images": {
+          "cafe": {
+            "health": true,
+            "user": "node"
+          }
+        }
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Кафе здорово",
+      "docker": {
+        "containers": {
+          "cafe": {
+            "running": true,
+            "health": "healthy"
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "`HEALTHCHECK CMD wget -qO- http://localhost:3000/health || exit 1`",
+    "Строка ставится до `CMD`.",
+    "Состояние видно в `docker ps`."
+  ],
+  "solution": "nano Dockerfile --text \"FROM node:24-alpine\\nWORKDIR /app\\nCOPY server.js .\\nUSER node\\nHEALTHCHECK --interval=10s CMD wget -qO- http://localhost:3000/health || exit 1\\nCMD [\\\"node\\\", \\\"server.js\\\"]\\n\"\ndocker build -t cafe .\ndocker run -d --name cafe cafe\ndocker ps",
+  "explanation": "Адрес проверяют изнутри, поэтому порт 3000, а не тот, что снаружи.",
+  "difficulty": "medium"
+}

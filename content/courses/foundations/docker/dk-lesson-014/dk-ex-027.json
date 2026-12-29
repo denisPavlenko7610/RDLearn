@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "id": "dk-ex-027",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Открыть кафе одной командой",
+  "purpose": "Описать один сервис и поднять его.",
+  "statement": "Создай `compose.yaml` с сервисом `web`: образ `nginx:1.29-alpine`, порт 8080 снаружи, 80 внутри. Подними проект в фоне и открой страницу.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {}
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Сервис работает",
+      "docker": {
+        "containers": {
+          "station-web-1": {
+            "running": true,
+            "image": "nginx:1.29-alpine",
+            "ports": [
+              "8080:80"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Страница открылась",
+      "requests": [
+        {
+          "method": "GET",
+          "url": "http://localhost:8080/",
+          "status": 200
+        }
+      ]
+    }
+  ],
+  "hints": [
+    "Файл начинается с `services:`, под ним с двумя пробелами `web:`.",
+    "Порты это список: `- \"8080:80\"`.",
+    "Запуск: `docker compose up -d`."
+  ],
+  "solution": "nano compose.yaml --text \"services:\\n  web:\\n    image: nginx:1.29-alpine\\n    ports:\\n      - \\\"8080:80\\\"\\n\"\ndocker compose up -d\ncurl http://localhost:8080",
+  "explanation": "Всё, что было ключами команды, теперь лежит в файле.",
+  "difficulty": "easy"
+}

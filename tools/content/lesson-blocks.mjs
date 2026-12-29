@@ -9,6 +9,7 @@ import { isRunnerLanguage } from '../../packages/runner-protocol/languages.ts';
 import { parseDiagram } from '../../apps/web/src/learning/visual/diagram.ts';
 import { parsePlane } from '../../apps/web/src/learning/visual/planes.ts';
 import { parseJoin, parseQuery } from '../../apps/web/src/learning/visual/tables.ts';
+import { parseWalk } from '../../apps/web/src/learning/visual/walk.ts';
 import { findTerminalMistake } from '../../apps/web/src/learning/visual/terminal.ts';
 import { parseSteps } from '../../apps/web/src/learning/visual/registry.ts';
 import { parseQuiz } from '../../apps/web/src/learning/lessons/activities/quiz.ts';
@@ -88,6 +89,9 @@ export function findLessonProblems(markdown, status, { runnable = true } = {}) {
   }
   if (blocks.some((block) => block.language === 'join' && !parseJoin(block.source))) {
     problems.push('has a join block without "left.key = right.key", two tables after "---" or a ">" caption');
+  }
+  if (blocks.some((block) => block.language === 'walk' && !parseWalk(block.source))) {
+    problems.push('has a walk block without a text, "---" and pairs of a note and "> 1-3, 7", the lines it speaks of');
   }
   if (blocks.some((block) => block.language === 'query' && !parseQuery(block.source))) {
     problems.push('has a query block without a query and "=== line of the query" parts with columns, rows and a ">" note');

@@ -1,8 +1,9 @@
 import type {RunnerResult} from '../../../../../packages/runner-protocol/protocol.ts';
 import type {ServiceStatus} from './computer.ts';
+import {isDockerRight, type DockerGoal} from './docker/goal.ts';
 import {isRepositoryRight, type RepositoryGoal} from './git/goal.ts';
 import {hasHeaders, isSameBody} from './network-commands.ts';
-import {replay, type ShellState, type ShellStep, type TerminalSetup} from './shell.ts';
+import {replay, runLine, type ShellState, type ShellStep, type TerminalSetup} from './shell.ts';
 
 /** What must be true after the learner's commands. Every named condition has to hold. */
 export interface TerminalGoal {
@@ -35,6 +36,7 @@ export interface TerminalGoal {
     }[];
     /** What the repositories became, by the folder or by the address of the server. */
     git?: Record<string, RepositoryGoal>;
+    docker?: DockerGoal;
     /** Text that some command printed; what `echo` prints does not count. */
     printed?: string;
 }
@@ -84,6 +86,7 @@ export function isGoalReached(goal: TerminalGoal, state: ShellState, steps: read
             return wanted.times === undefined ? found > 0 : found === wanted.times;
         }) &&
         Object.entries(goal.git ?? {}).every(([place, wanted]) => isRepositoryRight(state, place, wanted)) &&
+        (goal.docker === undefined || isDockerRight(state, goal.docker, runLine)) &&
         (goal.printed === undefined || steps.some(step => !step.echoed && step.stdout.includes(goal.printed!)))
     );
 }

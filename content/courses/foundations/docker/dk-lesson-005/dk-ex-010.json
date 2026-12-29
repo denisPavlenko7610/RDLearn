@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "dk-ex-010",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Сборка не идёт",
+  "purpose": "Прочитать ошибку сборки и поправить рецепт.",
+  "statement": "`docker build -t weather .` падает. В Dockerfile две ошибки: одна в слове, другая в имени файла. Исправь обе и собери образ `weather`.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/Dockerfile": "FROM python:3.14-slim\nWORKDIR /app\nCOPY requirement.txt .\nRUM pip install --no-cache-dir -r requirements.txt\nCOPY . .\nCMD [\"python\", \"weather.py\"]\n",
+      "/home/trainee/station/requirements.txt": "httpx==0.28.1\n",
+      "/home/trainee/station/weather.py": "print(\"ясно\")\n"
+    }
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Образ собран",
+      "docker": {
+        "images": {
+          "weather": {
+            "has": [
+              "/app/weather.py",
+              "/app/requirements.txt"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "Docker называет строку: `unknown instruction`.",
+    "Посмотри настоящее имя файла через `ls`.",
+    "`RUM` это `RUN`, а файл зовут `requirements.txt`."
+  ],
+  "solution": "nano Dockerfile --text \"FROM python:3.14-slim\\nWORKDIR /app\\nCOPY requirements.txt .\\nRUN pip install --no-cache-dir -r requirements.txt\\nCOPY . .\\nCMD [\\\"python\\\", \\\"weather.py\\\"]\\n\"\ndocker build -t weather .",
+  "explanation": "Docker проверяет рецепт по порядку, поэтому ошибки всплывают по одной.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "id": "dk-ex-016",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Пароль виден всем",
+  "purpose": "Вынести секрет из образа.",
+  "statement": "В `Dockerfile` образа `bot` записан пароль. Убери его из образа, собери заново и запусти контейнер `bot`, передав `TOKEN=lemon` через файл `bot.env`.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/Dockerfile": "FROM python:3.14-slim\nWORKDIR /app\nCOPY bot.py .\nENV TOKEN=lemon\nCMD [\"python\", \"bot.py\"]\n",
+      "/home/trainee/station/bot.py": "run()\n"
+    },
+    "docker": {
+      "programs": [
+        {
+          "command": "python bot.py",
+          "port": 8000,
+          "env": [
+            "TOKEN"
+          ],
+          "log": "bot is online"
+        }
+      ]
+    },
+    "prepare": [
+      "docker build -t bot ."
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "В образе пароля нет",
+      "docker": {
+        "images": {
+          "bot": {
+            "has": [
+              "/app/bot.py"
+            ],
+            "hides": "lemon"
+          }
+        }
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Бот работает с паролем",
+      "docker": {
+        "containers": {
+          "bot": {
+            "running": true,
+            "env": {
+              "TOKEN": "lemon"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "Удали строку `ENV TOKEN=...`.",
+    "Файл: `echo TOKEN=lemon > bot.env`.",
+    "Сначала сборка, потом `docker run -d --name bot --env-file bot.env bot`."
+  ],
+  "solution": "docker history bot\nnano Dockerfile --text \"FROM python:3.14-slim\\nWORKDIR /app\\nCOPY bot.py .\\nCMD [\\\"python\\\", \\\"bot.py\\\"]\\n\"\ndocker build -t bot .\necho TOKEN=lemon > bot.env\ndocker run -d --name bot --env-file bot.env bot",
+  "explanation": "Старый пароль побывал в образе, поэтому на работе его ещё и сменили бы.",
+  "difficulty": "medium"
+}

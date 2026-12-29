@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "dk-ex-008",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Мало памяти",
+  "purpose": "Отличить нехватку памяти от ошибки в коде.",
+  "statement": "Контейнер `forecast` падает, а журнал пустой. Проверь код выхода. Запусти `forecast` заново из образа `forecast` с лимитом 512 мегабайт.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/Dockerfile": "FROM python:3.14-slim\nWORKDIR /app\nCOPY forecast.py .\nCMD [\"python\", \"forecast.py\"]\n",
+      "/home/trainee/station/forecast.py": "serve()\n"
+    },
+    "docker": {
+      "programs": [
+        {
+          "command": "python forecast.py",
+          "port": 8000,
+          "memoryMb": 340,
+          "log": "forecast is ready"
+        }
+      ]
+    },
+    "prepare": [
+      "docker build -t forecast .",
+      "docker run -d --name forecast -m 128m forecast"
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Прогноз работает",
+      "docker": {
+        "containers": {
+          "forecast": {
+            "running": true,
+            "memoryMb": 512
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "Код виден в `docker ps -a`.",
+    "137 это нехватка памяти, `docker inspect` покажет `OOMKilled`.",
+    "`docker rm forecast`, потом `docker run -d --name forecast -m 512m forecast`."
+  ],
+  "solution": "docker ps -a\ndocker inspect -f \"{{.State.OOMKilled}}\" forecast\ndocker rm forecast\ndocker run -d --name forecast -m 512m forecast",
+  "explanation": "Пустой журнал и 137 вместе почти всегда означают память.",
+  "difficulty": "medium"
+}
