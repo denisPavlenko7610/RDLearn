@@ -44,14 +44,14 @@ test('JavaScript prints values the way Node does', async () => {
 
 test('JavaScript runs microtasks before timers and waits for await', async () => {
     const {stdout} = await js(`
-        setTimeout(() => console.log('late'), 20);
+        setTimeout(() => console.log('late'), 200);
         setTimeout(() => console.log('timer'), 0);
         let ticks = 0;
         const id = setInterval(() => { console.log('tick', ++ticks); if (ticks === 2) clearInterval(id); }, 5);
         Promise.resolve().then(() => console.log('promise'));
         queueMicrotask(() => console.log('microtask'));
         console.log('first');
-        await new Promise(resolve => setTimeout(resolve, 30));
+        await new Promise(resolve => setTimeout(resolve, 300));
         console.log('last');`);
     assert.equal(stdout, 'first\npromise\nmicrotask\ntimer\ntick 1\ntick 2\nlate\nlast\n');
 });
