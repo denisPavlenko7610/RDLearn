@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-052",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Независимый снимок",
+  "statement": "Снимок инвентаря не должен меняться после добавления предмета.",
+  "starterCode": "using System.Collections.Generic;\n\nstring extra = \"фонарь\";\nvar bag = new Bag();\nbag.Add(\"карта\");\nvar saved = bag.Save();\nbag.Add(extra);\nConsole.WriteLine(string.Join(\",\", saved));\nConsole.WriteLine(string.Join(\",\", bag.Save()));\n\nclass Bag\n{\n    private readonly List<string> items = new();\n    public void Add(string item) => items.Add(item);\n    public IReadOnlyList<string> Save() => items;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "карта\nкарта,фонарь\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string extra = \"фонарь\";",
+          "to": "string extra = \"компас\";"
+        }
+      ],
+      "expectedStdout": "карта\nкарта,компас\n"
+    }
+  ],
+  "hints": [
+    "Что вернуть: список или копию?",
+    "Копию.",
+    "items.ToArray()"
+  ],
+  "solution": "using System.Collections.Generic;\n\nstring extra = \"фонарь\";\nvar bag = new Bag();\nbag.Add(\"карта\");\nvar saved = bag.Save();\nbag.Add(extra);\nConsole.WriteLine(string.Join(\",\", saved));\nConsole.WriteLine(string.Join(\",\", bag.Save()));\n\nclass Bag\n{\n    private readonly List<string> items = new();\n    public void Add(string item) => items.Add(item);\n    public IReadOnlyList<string> Save() => items.ToArray();\n}\n",
+  "explanation": "Снимок остался прежним.",
+  "difficulty": "medium",
+  "purpose": "Восстановить состояние из снимка."
+}

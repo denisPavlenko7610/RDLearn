@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-060",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Обязательная проверка",
+  "statement": "Пустые данные должны отклоняться в базовом классе для всех форматов.",
+  "starterCode": "string data = \"\";\nConsole.WriteLine(new Csv().Run(data));\n\nabstract class Importer\n{\n    public string Run(string text) => $\"сохранено {Parse(text).Length}\";\n\n    protected abstract string[] Parse(string text);\n}\n\nclass Csv : Importer\n{\n    protected override string[] Parse(string text) => text.Split(',');\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "пустой ввод\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string data = \"\";",
+          "to": "string data = \"q,w\";"
+        }
+      ],
+      "expectedStdout": "сохранено 2\n"
+    }
+  ],
+  "hints": [
+    "Где разместить проверку?",
+    "До Parse в базовом классе.",
+    "if (text.Length == 0) return \"пустой ввод\";"
+  ],
+  "solution": "string data = \"\";\nConsole.WriteLine(new Csv().Run(data));\n\nabstract class Importer\n{\n    public string Run(string text)\n    {\n        if (text.Length == 0)\n            return \"пустой ввод\";\n        return $\"сохранено {Parse(text).Length}\";\n    }\n\n    protected abstract string[] Parse(string text);\n}\n\nclass Csv : Importer\n{\n    protected override string[] Parse(string text) => text.Split(',');\n}\n",
+  "explanation": "Наследники не могут пропустить проверку.",
+  "difficulty": "medium",
+  "purpose": "Задать порядок шагов в базовом классе."
+}

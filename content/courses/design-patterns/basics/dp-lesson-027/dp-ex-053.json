@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-053",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Подписка на счёт",
+  "statement": "Вызывай событие при изменении счёта.",
+  "starterCode": "int points = 7;\nvar score = new Score();\nscore.Changed += value => Console.WriteLine($\"счёт {value}\");\nscore.Add(points);\nscore.Add(points);\n\nclass Score\n{\n    public event Action<int>? Changed;\n    private int total;\n\n    public void Add(int amount)\n    {\n        total += amount;\n    }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "счёт 7\nсчёт 14\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int points = 7;",
+          "to": "int points = 4;"
+        }
+      ],
+      "expectedStdout": "счёт 4\nсчёт 8\n"
+    }
+  ],
+  "hints": [
+    "Как вызвать событие без подписчиков безопасно?",
+    "Через ?.Invoke.",
+    "Changed?.Invoke(total);"
+  ],
+  "solution": "int points = 7;\nvar score = new Score();\nscore.Changed += value => Console.WriteLine($\"счёт {value}\");\nscore.Add(points);\nscore.Add(points);\n\nclass Score\n{\n    public event Action<int>? Changed;\n    private int total;\n\n    public void Add(int amount)\n    {\n        total += amount;\n        Changed?.Invoke(total);\n    }\n}\n",
+  "explanation": "Подписчик узнаёт о каждом изменении.",
+  "difficulty": "medium",
+  "purpose": "Подписать и отписать наблюдателя."
+}

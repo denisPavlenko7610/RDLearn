@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-059",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Импорт данных",
+  "statement": "Реализуй разбор по точке с запятой.",
+  "starterCode": "string data = \"a;b;c\";\nConsole.WriteLine(new Semicolon().Run(data));\n\nabstract class Importer\n{\n    public string Run(string text) => $\"сохранено {Parse(text).Length}\";\n    protected abstract string[] Parse(string text);\n}\n\nclass Semicolon : Importer\n{\n    protected override string[] Parse(string text) => new[] { text };\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "сохранено 3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string data = \"a;b;c\";",
+          "to": "string data = \"x;y\";"
+        }
+      ],
+      "expectedStdout": "сохранено 2\n"
+    }
+  ],
+  "hints": [
+    "Что меняет наследник?",
+    "Только разбор.",
+    "text.Split(';')"
+  ],
+  "solution": "string data = \"a;b;c\";\nConsole.WriteLine(new Semicolon().Run(data));\n\nabstract class Importer\n{\n    public string Run(string text) => $\"сохранено {Parse(text).Length}\";\n    protected abstract string[] Parse(string text);\n}\n\nclass Semicolon : Importer\n{\n    protected override string[] Parse(string text) => text.Split(';');\n}\n",
+  "explanation": "Остальные шаги остались общими.",
+  "difficulty": "medium",
+  "purpose": "Задать порядок шагов в базовом классе."
+}

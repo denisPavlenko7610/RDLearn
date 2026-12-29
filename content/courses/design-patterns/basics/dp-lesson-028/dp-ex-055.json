@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-055",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Переходы заказа",
+  "statement": "Разреши оплату только из состояния `New`.",
+  "starterCode": "string start = \"Cancelled\";\nConsole.WriteLine(Pay(Enum.Parse<Status>(start)));\n\nstatic string Pay(Status status) => \"оплачен\";\n\nenum Status\n{\n    New,\n    Paid,\n    Cancelled\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "отказ\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string start = \"Cancelled\";",
+          "to": "string start = \"New\";"
+        }
+      ],
+      "expectedStdout": "оплачен\n"
+    }
+  ],
+  "hints": [
+    "Из какого состояния можно платить?",
+    "Только из New.",
+    "Status.New => \"оплачен\", _ => \"отказ\""
+  ],
+  "solution": "string start = \"Cancelled\";\nConsole.WriteLine(Pay(Enum.Parse<Status>(start)));\n\nstatic string Pay(Status status) => status switch\n{\n    Status.New => \"оплачен\",\n    _ => \"отказ\"\n};\n\nenum Status\n{\n    New,\n    Paid,\n    Cancelled\n}\n",
+  "explanation": "Недопустимый переход отклонён.",
+  "difficulty": "medium",
+  "purpose": "Запретить недопустимый переход состояния."
+}

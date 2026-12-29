@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-054",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Отписка наблюдателя",
+  "statement": "Сними обработчик перед вторым изменением.",
+  "starterCode": "string first = \"a\";\nvar news = new News();\nAction<string> handler = text => Console.WriteLine($\"получено {text}\");\nnews.Published += handler;\nnews.Publish(first);\nnews.Publish(\"b\");\nConsole.WriteLine(\"конец\");\n\nclass News\n{\n    public event Action<string>? Published;\n    public void Publish(string text) => Published?.Invoke(text);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "получено a\nконец\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string first = \"a\";",
+          "to": "string first = \"z\";"
+        }
+      ],
+      "expectedStdout": "получено z\nконец\n"
+    }
+  ],
+  "hints": [
+    "Чем снять обработчик?",
+    "Оператором -=.",
+    "news.Published -= handler;"
+  ],
+  "solution": "string first = \"a\";\nvar news = new News();\nAction<string> handler = text => Console.WriteLine($\"получено {text}\");\nnews.Published += handler;\nnews.Publish(first);\nnews.Published -= handler;\nnews.Publish(\"b\");\nConsole.WriteLine(\"конец\");\n\nclass News\n{\n    public event Action<string>? Published;\n    public void Publish(string text) => Published?.Invoke(text);\n}\n",
+  "explanation": "После отписки уведомлений нет.",
+  "difficulty": "medium",
+  "purpose": "Подписать и отписать наблюдателя."
+}

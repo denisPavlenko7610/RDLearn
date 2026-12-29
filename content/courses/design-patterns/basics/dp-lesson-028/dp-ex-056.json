@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-056",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Дверь шлюза",
+  "statement": "Открытую дверь нельзя открыть снова: выведи `отказ`.",
+  "starterCode": "string actions = \"open open\";\nbool isOpen = false;\nforeach (var action in actions.Split(' '))\n{\n    if (action == \"open\")\n    {\n        isOpen = true;\n        Console.WriteLine(\"открыта\");\n    }\n    else\n    {\n        isOpen = false;\n        Console.WriteLine(\"закрыта\");\n    }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "открыта\nотказ\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string actions = \"open open\";",
+          "to": "string actions = \"open close open\";"
+        }
+      ],
+      "expectedStdout": "открыта\nзакрыта\nоткрыта\n"
+    }
+  ],
+  "hints": [
+    "Что проверить перед открытием?",
+    "Что дверь закрыта.",
+    "action == \"open\" && !isOpen"
+  ],
+  "solution": "string actions = \"open open\";\nbool isOpen = false;\nforeach (var action in actions.Split(' '))\n{\n    if (action == \"open\" && !isOpen)\n    {\n        isOpen = true;\n        Console.WriteLine(\"открыта\");\n    }\n    else if (action == \"close\" && isOpen)\n    {\n        isOpen = false;\n        Console.WriteLine(\"закрыта\");\n    }\n    else\n        Console.WriteLine(\"отказ\");\n}\n",
+  "explanation": "Переход разрешён только из подходящего состояния.",
+  "difficulty": "medium",
+  "purpose": "Запретить недопустимый переход состояния."
+}

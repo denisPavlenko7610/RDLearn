@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-051",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Откат текста",
+  "statement": "Верни редактор к сохранённому снимку.",
+  "starterCode": "string text = \"план\";\nvar editor = new Editor { Text = text };\nvar saved = editor.Save();\neditor.Text = text + \" (правка)\";\neditor.Restore(saved);\nConsole.WriteLine(editor.Text);\n\nrecord Snapshot(string Text);\n\nclass Editor\n{\n    public string Text = \"\";\n    public Snapshot Save() => new(Text);\n    public void Restore(Snapshot snapshot) { }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "план\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string text = \"план\";",
+          "to": "string text = \"маршрут\";"
+        }
+      ],
+      "expectedStdout": "маршрут\n"
+    }
+  ],
+  "hints": [
+    "Что должен вернуть Restore?",
+    "Текст из снимка.",
+    "Text = snapshot.Text;"
+  ],
+  "solution": "string text = \"план\";\nvar editor = new Editor { Text = text };\nvar saved = editor.Save();\neditor.Text = text + \" (правка)\";\neditor.Restore(saved);\nConsole.WriteLine(editor.Text);\n\nrecord Snapshot(string Text);\n\nclass Editor\n{\n    public string Text = \"\";\n    public Snapshot Save() => new(Text);\n    public void Restore(Snapshot snapshot) => Text = snapshot.Text;\n}\n",
+  "explanation": "Редактор восстановил прежнее состояние.",
+  "difficulty": "medium",
+  "purpose": "Восстановить состояние из снимка."
+}

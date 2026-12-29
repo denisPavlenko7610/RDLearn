@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-058",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Самовывоз",
+  "statement": "Добавь стратегию `Pickup` с нулевой ценой и выбери её по имени.",
+  "starterCode": "string kind = \"pickup\";\nIDelivery delivery = new Shuttle();\nConsole.WriteLine(delivery.Cost(5));\n\ninterface IDelivery\n{\n    int Cost(int weight);\n}\n\nclass Shuttle : IDelivery\n{\n    public int Cost(int weight) => 100 + weight * 10;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string kind = \"pickup\";",
+          "to": "string kind = \"shuttle\";"
+        }
+      ],
+      "expectedStdout": "150\n"
+    }
+  ],
+  "hints": [
+    "Что возвращает самовывоз?",
+    "Ноль.",
+    "class Pickup : IDelivery { public int Cost(int weight) => 0; }"
+  ],
+  "solution": "string kind = \"pickup\";\nIDelivery delivery = kind == \"pickup\" ? new Pickup() : new Shuttle();\nConsole.WriteLine(delivery.Cost(5));\n\ninterface IDelivery\n{\n    int Cost(int weight);\n}\n\nclass Shuttle : IDelivery\n{\n    public int Cost(int weight) => 100 + weight * 10;\n}\n\nclass Pickup : IDelivery\n{\n    public int Cost(int weight) => 0;\n}\n",
+  "explanation": "Новый способ добавлен классом.",
+  "difficulty": "medium",
+  "purpose": "Переключить алгоритм расчёта стратегией."
+}
