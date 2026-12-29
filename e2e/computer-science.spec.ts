@@ -57,9 +57,10 @@ test("a lesson offers the topic and the topic leads back", async ({ page }) => {
   await page.goto("/learn/computer-science-basic/hash-tables");
   await back.click();
   await expect(page).toHaveURL(/\/learn\/csharp-basic\//);
+  // Compare the scrollable area with the layout viewport, which excludes scrollbars.
   expect(
     await page.evaluate(
-      () => document.documentElement.scrollWidth - window.innerWidth,
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     ),
   ).toBeLessThanOrEqual(0);
 });
