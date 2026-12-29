@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-017",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Обобщение вместо object",
+  "statement": "Сумма считается через `object`, и каждое число упаковывается. Переделай `Sum` на обобщённый метод с `List<int>` и выведи сумму.",
+  "starterCode": "using System.Collections.Generic;\n\nint[] source = { 2, 3, 4 };\nvar numbers = new List<object>();\nforeach (int value in source)\n    numbers.Add(value);\nConsole.WriteLine(Sum(numbers));\n\nstatic string Sum(List<object> items) => $\"{items.Count} значений\";\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "9\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int[] source = { 2, 3, 4 };",
+          "to": "int[] source = { 10, 20 };"
+        }
+      ],
+      "expectedStdout": "30\n"
+    }
+  ],
+  "hints": [
+    "Где число приводится к object?",
+    "В списке и при распаковке.",
+    "Замени List<object> на List<int>."
+  ],
+  "solution": "using System.Collections.Generic;\n\nint[] source = { 2, 3, 4 };\nvar numbers = new List<int>(source);\nConsole.WriteLine(Sum(numbers));\n\nstatic int Sum(List<int> items)\n{\n    int total = 0;\n    foreach (int value in items)\n        total += value;\n    return total;\n}\n",
+  "explanation": "Без object значения хранятся в списке как числа.",
+  "difficulty": "easy",
+  "purpose": "Найти скрытую упаковку и заменить object на обобщение."
+}

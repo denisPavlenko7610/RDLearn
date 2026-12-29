@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-015",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Строка без копий на каждом шаге",
+  "statement": "Собери строку `0;1;2;` с помощью `StringBuilder` и выведи её.",
+  "starterCode": "using System.Text;\n\nint count = 3;\nvar text = new StringBuilder();\nfor (int i = 0; i < count; i++)\n    text.Append(i);\nConsole.WriteLine(text.ToString());\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "0;1;2;\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int count = 3;",
+          "to": "int count = 5;"
+        }
+      ],
+      "expectedStdout": "0;1;2;3;4;\n"
+    }
+  ],
+  "hints": [
+    "Какой тип растит буфер?",
+    "StringBuilder.",
+    "text.Append(i).Append(';')"
+  ],
+  "solution": "using System.Text;\n\nint count = 3;\nvar text = new StringBuilder();\nfor (int i = 0; i < count; i++)\n    text.Append(i).Append(';');\nConsole.WriteLine(text.ToString());\n",
+  "explanation": "Буфер изменяется на месте, строка создаётся один раз.",
+  "difficulty": "easy",
+  "purpose": "Уменьшить лишние аллокации и не зависеть от момента сборки."
+}

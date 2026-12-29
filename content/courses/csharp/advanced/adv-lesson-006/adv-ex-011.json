@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-011",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Обещание при успехе",
+  "statement": "Добавь к `value` атрибут, чтобы внутри `if` компилятор знал, что значение есть. Программа должна вывести длину имени.",
+  "starterCode": "#nullable enable\nusing System.Collections.Generic;\n\nint id = 7;\nvar shifts = new Dictionary<int, string> { [7] = \"Мира\", [8] = \"Аравинд\" };\nif (TryFind(shifts, id, out string? name))\n    Console.WriteLine(name);\nelse\n    Console.WriteLine(\"нет смены\");\n\nstatic bool TryFind(Dictionary<int, string> map, int key, out string? value)\n    => map.TryGetValue(key, out value);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "4\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int id = 7;",
+          "to": "int id = 8;"
+        }
+      ],
+      "expectedStdout": "7\n"
+    }
+  ],
+  "hints": [
+    "Когда значение точно есть?",
+    "Когда метод вернул true.",
+    "[NotNullWhen(true)] out string? value"
+  ],
+  "solution": "#nullable enable\nusing System.Collections.Generic;\nusing System.Diagnostics.CodeAnalysis;\n\nint id = 7;\nvar shifts = new Dictionary<int, string> { [7] = \"Мира\", [8] = \"Аравинд\" };\nif (TryFind(shifts, id, out string? name))\n    Console.WriteLine(name.Length);\nelse\n    Console.WriteLine(\"нет смены\");\n\nstatic bool TryFind(Dictionary<int, string> map, int key, [NotNullWhen(true)] out string? value)\n    => map.TryGetValue(key, out value);\n",
+  "explanation": "Атрибут связывает результат метода и значение параметра.",
+  "difficulty": "medium",
+  "purpose": "Описать договор метода атрибутами nullable-анализа."
+}

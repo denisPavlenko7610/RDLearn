@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-012",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Отсутствие без падения",
+  "statement": "Игрока может не быть в словаре. Верни из `Level` значение `int?` и выведи «уровень N» или «не найден», не скрывая отсутствие оператором `!`.",
+  "starterCode": "#nullable enable\nusing System.Collections.Generic;\n\nstring query = \"Кай\";\nvar players = new Dictionary<string, int> { [\"Мира\"] = 4 };\nConsole.WriteLine($\"уровень {players[query]}\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "не найден\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string query = \"Кай\";",
+          "to": "string query = \"Мира\";"
+        }
+      ],
+      "expectedStdout": "уровень 4\n"
+    }
+  ],
+  "hints": [
+    "Что вернуть, если ключа нет?",
+    "null в типе int?.",
+    "map.TryGetValue(name, out int value) ? value : null"
+  ],
+  "solution": "#nullable enable\nusing System.Collections.Generic;\n\nstring query = \"Кай\";\nvar players = new Dictionary<string, int> { [\"Мира\"] = 4 };\nint? level = Level(players, query);\nConsole.WriteLine(level is int found ? $\"уровень {found}\" : \"не найден\");\n\nstatic int? Level(Dictionary<string, int> map, string name)\n    => map.TryGetValue(name, out int value) ? value : null;\n",
+  "explanation": "Тип `int?` делает отсутствие частью договора.",
+  "difficulty": "medium",
+  "purpose": "Описать договор метода атрибутами nullable-анализа."
+}

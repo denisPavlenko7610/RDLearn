@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "adv-ex-016",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Один буфер на все опросы",
+  "statement": "Каждый опрос должен переиспользовать один массив, но сумма остаётся правильной. Очищай буфер перед заполнением.",
+  "starterCode": "int[][] polls = { new[] { 1, 2 }, new[] { 5 }, new[] { 3, 3 } };\nint[] buffer = new int[2];\nforeach (int[] poll in polls)\n{\n    poll.CopyTo(buffer, 0);\n    int total = 0;\n    foreach (int value in buffer)\n        total += value;\n    Console.Write($\"{total} \");\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "3 5 6 "
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int[][] polls = { new[] { 1, 2 }, new[] { 5 }, new[] { 3, 3 } };",
+          "to": "int[][] polls = { new[] { 9, 9 }, new[] { 1 } };"
+        }
+      ],
+      "expectedStdout": "18 1 "
+    }
+  ],
+  "hints": [
+    "Что остаётся в буфере после прошлого опроса?",
+    "Старые значения, если новый опрос короче.",
+    "Array.Clear(buffer) перед копированием."
+  ],
+  "solution": "int[][] polls = { new[] { 1, 2 }, new[] { 5 }, new[] { 3, 3 } };\nint[] buffer = new int[2];\nforeach (int[] poll in polls)\n{\n    Array.Clear(buffer);\n    poll.CopyTo(buffer, 0);\n    int total = 0;\n    foreach (int value in buffer)\n        total += value;\n    Console.Write($\"{total} \");\n}\n",
+  "explanation": "Переиспользованный буфер нужно очищать или учитывать длину.",
+  "difficulty": "medium",
+  "purpose": "Уменьшить лишние аллокации и не зависеть от момента сборки."
+}
