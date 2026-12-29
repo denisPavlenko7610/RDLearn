@@ -274,7 +274,8 @@ export const ru = {
             loading: 'Проверяем доступность курсов…',
             optional: 'Дополнительный',
             levels: {junior: 'Базовое понимание', middle: 'Глубокое понимание', senior: 'Экспертный уровень'},
-            levelModules: (level: string, modules: string) => `${level} · модули ${modules}`,
+            levelModules: (level: string, modules: string) =>
+                `${level} · ${modules.includes(',') ? 'модули' : 'модуль'} ${modules}`,
             freeDescription: 'Курсы открываются по порядку. Unlock открывает всё сразу, это бесплатно.',
             blocked: (courses: string) => `Откроется после прохождения или зачёта: ${courses}`,
             credit: {
