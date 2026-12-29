@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-090",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Отчёт по статусам",
+  "statement": "Посчитай заказы по статусам в алфавитном порядке.",
+  "starterCode": "using System.Collections.Generic;\n\nstring list = \"New Paid New\";\nvar counts = new SortedDictionary<string, int>(StringComparer.Ordinal);\nforeach (var status in list.Split(' '))\n    counts[status] = 1;\nforeach (var (name, count) in counts)\n    Console.WriteLine($\"{name}={count}\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "New=2\nPaid=1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string list = \"New Paid New\";",
+          "to": "string list = \"Shipped New Shipped\";"
+        }
+      ],
+      "expectedStdout": "New=1\nShipped=2\n"
+    }
+  ],
+  "hints": [
+    "Что копит словарь?",
+    "Количество по каждому статусу.",
+    "counts.GetValueOrDefault(status) + 1"
+  ],
+  "solution": "using System.Collections.Generic;\n\nstring list = \"New Paid New\";\nvar counts = new SortedDictionary<string, int>(StringComparer.Ordinal);\nforeach (var status in list.Split(' '))\n    counts[status] = counts.GetValueOrDefault(status) + 1;\nforeach (var (name, count) in counts)\n    Console.WriteLine($\"{name}={count}\");\n",
+  "explanation": "Отчёт только читает данные.",
+  "difficulty": "medium",
+  "purpose": "Собрать жизненный цикл заказа с отменой и отчётом."
+}

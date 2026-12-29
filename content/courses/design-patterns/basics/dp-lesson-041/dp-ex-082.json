@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-082",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Обосновать абстракцию",
+  "statement": "Появился второй способ скидки. Теперь интерфейс нужен: выбери по имени.",
+  "starterCode": "string kind = \"half\";\nIDiscount discount = new None();\nConsole.WriteLine(discount.Apply(200));\n\ninterface IDiscount\n{\n    int Apply(int price);\n}\n\nclass None : IDiscount\n{\n    public int Apply(int price) => price;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "100\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string kind = \"half\";",
+          "to": "string kind = \"none\";"
+        }
+      ],
+      "expectedStdout": "200\n"
+    }
+  ],
+  "hints": [
+    "Что появилось, чтобы интерфейс был оправдан?",
+    "Вторая реализация.",
+    "kind == \"half\" ? new Half() : new None()"
+  ],
+  "solution": "string kind = \"half\";\nIDiscount discount = kind == \"half\" ? new Half() : new None();\nConsole.WriteLine(discount.Apply(200));\n\ninterface IDiscount\n{\n    int Apply(int price);\n}\n\nclass None : IDiscount\n{\n    public int Apply(int price) => price;\n}\n\nclass Half : IDiscount\n{\n    public int Apply(int price) => price / 2;\n}\n",
+  "explanation": "Абстракция появилась вместе с изменчивостью.",
+  "difficulty": "medium",
+  "purpose": "Упростить лишнюю абстракцию без потери поведения."
+}

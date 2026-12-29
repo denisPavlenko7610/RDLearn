@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-086",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Adapter или Decorator",
+  "statement": "Нужно добавить метку к тексту, не меняя интерфейс.",
+  "starterCode": "string text = \"готово\";\nIMessage message = new Tagged(new Plain(text));\nConsole.WriteLine(message.Read());\n\ninterface IMessage\n{\n    string Read();\n}\n\nclass Plain(string value) : IMessage\n{\n    public string Read() => value;\n}\n\nclass Tagged(IMessage inner) : IMessage\n{\n    public string Read() => inner.Read();\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "[Горизонт] готово\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string text = \"готово\";",
+          "to": "string text = \"ждём\";"
+        }
+      ],
+      "expectedStdout": "[Горизонт] ждём\n"
+    }
+  ],
+  "hints": [
+    "Какой паттерн сохраняет интерфейс?",
+    "Decorator.",
+    "Tagged реализует IMessage и добавляет метку."
+  ],
+  "solution": "string text = \"готово\";\nIMessage message = new Tagged(new Plain(text));\nConsole.WriteLine(message.Read());\n\ninterface IMessage\n{\n    string Read();\n}\n\nclass Plain(string value) : IMessage\n{\n    public string Read() => value;\n}\n\nclass Tagged(IMessage inner) : IMessage\n{\n    public string Read() => $\"[Горизонт] {inner.Read()}\";\n}\n",
+  "explanation": "Клиент не замечает разницы.",
+  "difficulty": "medium",
+  "purpose": "Отличить State от Strategy и Adapter от Decorator."
+}

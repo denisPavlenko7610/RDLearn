@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-087",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Правило срочности",
+  "statement": "Несрочные сообщения идут только на панель.",
+  "starterCode": "bool urgent = false;\nstring[] channels = { \"панель\", \"радио\" };\nforeach (var channel in channels)\n    Console.WriteLine(channel);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "панель\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "bool urgent = false;",
+          "to": "bool urgent = true;"
+        }
+      ],
+      "expectedStdout": "панель\nрадио\n"
+    }
+  ],
+  "hints": [
+    "Когда канал подходит?",
+    "Срочно — любой, иначе только панель.",
+    "urgent || channel == \"панель\""
+  ],
+  "solution": "bool urgent = false;\nstring[] channels = { \"панель\", \"радио\" };\nforeach (var channel in channels)\n    if (urgent || channel == \"панель\")\n        Console.WriteLine(channel);\n",
+  "explanation": "Правило в одном месте.",
+  "difficulty": "easy",
+  "purpose": "Собрать уведомления с обработкой сбоя канала."
+}

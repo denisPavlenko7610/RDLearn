@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-085",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "State или Strategy",
+  "statement": "Дверь меняет своё состояние сама при нажатии.",
+  "starterCode": "int presses = 1;\nvar door = new Door();\nstring state = \"\";\nfor (int i = 0; i < presses; i++)\n    state = door.Press();\nConsole.WriteLine(state);\n\nclass Door\n{\n    public string Press() => \"закрыта\";\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "открыта\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int presses = 1;",
+          "to": "int presses = 2;"
+        }
+      ],
+      "expectedStdout": "закрыта\n"
+    }
+  ],
+  "hints": [
+    "Кто решает, что будет дальше?",
+    "Сама дверь по своему состоянию.",
+    "open = !open;"
+  ],
+  "solution": "int presses = 1;\nvar door = new Door();\nstring state = \"\";\nfor (int i = 0; i < presses; i++)\n    state = door.Press();\nConsole.WriteLine(state);\n\nclass Door\n{\n    private bool open;\n    public string Press()\n    {\n        open = !open;\n        return open ? \"открыта\" : \"закрыта\";\n    }\n}\n",
+  "explanation": "Переходы происходят внутри объекта.",
+  "difficulty": "medium",
+  "purpose": "Отличить State от Strategy и Adapter от Decorator."
+}

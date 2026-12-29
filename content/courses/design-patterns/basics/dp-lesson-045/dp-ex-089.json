@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-089",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Переходы и отмена",
+  "statement": "Отправленный заказ отменить нельзя.",
+  "starterCode": "string status = \"Shipped\";\nConsole.WriteLine(Cancel(status));\n\nstatic string Cancel(string current) => \"отменён\";\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "уже отправлен\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string status = \"Shipped\";",
+          "to": "string status = \"Paid\";"
+        }
+      ],
+      "expectedStdout": "отменён\n"
+    }
+  ],
+  "hints": [
+    "Из какого статуса нельзя отменить?",
+    "Из Shipped.",
+    "current == \"Shipped\" ? \"уже отправлен\" : \"отменён\""
+  ],
+  "solution": "string status = \"Shipped\";\nConsole.WriteLine(Cancel(status));\n\nstatic string Cancel(string current) => current == \"Shipped\" ? \"уже отправлен\" : \"отменён\";\n",
+  "explanation": "Инвариант защищён.",
+  "difficulty": "medium",
+  "purpose": "Собрать жизненный цикл заказа с отменой и отчётом."
+}

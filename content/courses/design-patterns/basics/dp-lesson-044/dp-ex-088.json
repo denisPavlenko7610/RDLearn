@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dp-ex-088",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Сбой канала",
+  "statement": "Если канал бросает исключение, остальные всё равно получают сообщение.",
+  "starterCode": "string broken = \"радио\";\nstring[] channels = { \"панель\", \"радио\", \"связь\" };\ntry\n{\n    foreach (var channel in channels)\n    {\n        if (channel == broken)\n            throw new InvalidOperationException(\"нет связи\");\n        Console.WriteLine($\"{channel}: отправлено\");\n    }\n}\ncatch (InvalidOperationException error)\n{\n    Console.WriteLine(error.Message);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "панель: отправлено\nрадио: нет связи\nсвязь: отправлено\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string broken = \"радио\";",
+          "to": "string broken = \"связь\";"
+        }
+      ],
+      "expectedStdout": "панель: отправлено\nрадио: отправлено\nсвязь: нет связи\n"
+    }
+  ],
+  "hints": [
+    "Где ловить исключение?",
+    "Внутри цикла, на каждый канал.",
+    "try/catch внутри foreach."
+  ],
+  "solution": "string broken = \"радио\";\nstring[] channels = { \"панель\", \"радио\", \"связь\" };\nforeach (var channel in channels)\n{\n    try\n    {\n        if (channel == broken)\n            throw new InvalidOperationException(\"нет связи\");\n        Console.WriteLine($\"{channel}: отправлено\");\n    }\n    catch (InvalidOperationException error)\n    {\n        Console.WriteLine($\"{channel}: {error.Message}\");\n    }\n}\n",
+  "explanation": "Один сбой не останавливает рассылку.",
+  "difficulty": "medium",
+  "purpose": "Собрать уведомления с обработкой сбоя канала."
+}
