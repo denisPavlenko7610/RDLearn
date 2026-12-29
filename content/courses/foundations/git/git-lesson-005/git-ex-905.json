@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "id": "git-ex-905",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Три идеи Кая",
+  "purpose": "Несколько задач сразу живут в разных ветках и не мешают друг другу.",
+  "request": {
+    "programId": "three-ideas",
+    "speaker": "kai",
+    "mood": "happy",
+    "text": "У меня три идеи! Джаз, лотерея и час молчания. Последняя от Миры. Давай попробуем все, но по отдельности.",
+    "after": {
+      "mood": "laugh",
+      "text": "Час молчания победил. Рейтинг рекордный, никто не решился переключить."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Лотерею выиграл кот. Приз пришлось отдать."
+    }
+  },
+  "statement": "От `main` заведи две ветки: `jazz` и `lottery`. В `jazz` создай и сохрани файл `jazz.txt`, в `lottery` файл `lottery.txt`. Ни одна не должна видеть файл другой. В конце вернись в `main`.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "prepare": [
+      "git init",
+      "echo \"20:00 погода\" > air.txt",
+      "git add .",
+      "git commit -m \"Начало\""
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "В ветке jazz только джаз",
+      "git": {
+        "/home/trainee/station": {
+          "branches": {
+            "jazz": {
+              "commits": 2,
+              "files": {
+                "jazz.txt": "джаз",
+                "lottery.txt": null
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "В ветке lottery только лотерея",
+      "git": {
+        "/home/trainee/station": {
+          "branches": {
+            "lottery": {
+              "commits": 2,
+              "files": {
+                "lottery.txt": "лотерея",
+                "jazz.txt": null
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "goal-3",
+      "title": "Ты снова в main",
+      "git": {
+        "/home/trainee/station": {
+          "head": "main",
+          "clean": true,
+          "branches": {
+            "lottery": {}
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "Вторую ветку начинай от `main`, а не от первой.",
+    "`git switch -c lottery main` создаст ветку от нужного места."
+  ],
+  "solution": "git switch -c jazz\necho \"джаз\" > jazz.txt\ngit add .\ngit commit -m \"Добавить джаз\"\ngit switch -c lottery main\necho \"лотерея\" > lottery.txt\ngit add .\ngit commit -m \"Добавить лотерею\"\ngit switch main",
+  "explanation": "Обе ветки растут из одного коммита и ничего не знают друг о друге.",
+  "difficulty": "medium"
+}

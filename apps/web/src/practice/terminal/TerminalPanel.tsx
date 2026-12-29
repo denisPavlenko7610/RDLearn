@@ -3,6 +3,9 @@ import {Button, TextInput} from '../../components/ui';
 import {messages} from '../../locales/index.ts';
 import {MoreMenu} from '../components/MoreMenu';
 import type {SaveStatus} from '../hooks/useDraft';
+import {maxEditorLength, readEdit, writeEdit, type Edit} from './editor.ts';
+import {resolvePath} from './computer.ts';
+import {RepositoryView} from './RepositoryView';
 import {maxCommandLength, maxTerminalCommands, replay, shortPath, type TerminalSetup} from './shell';
 import './terminal.css';
 
@@ -33,6 +36,7 @@ export function TerminalPanel({
     const [command, setCommand] = useState('');
     /** How far back the arrows went; 0 is the line being typed. */
     const [back, setBack] = useState(0);
+    const [edit, setEdit] = useState<Edit>();
     const log = useRef<HTMLDivElement>(null);
     const full = steps.length >= maxTerminalCommands;
     const visible = steps.slice(steps.findLastIndex(step => clearing.test(step.command)) + 1);
@@ -41,13 +45,25 @@ export function TerminalPanel({
         log.current?.scrollTo({top: log.current.scrollHeight});
     }, [steps]);
 
+    const addLine = (line: string) => onSourceChange(source ? `${source}\n${line}` : line);
+
     const submit = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         const line = command.trim();
         if (!line || disabled || full) return;
-        onSourceChange(source ? `${source}\n${line}` : line);
         setCommand('');
         setBack(0);
+        const opened = readEdit(line);
+        if (opened && opened.text === undefined) {
+            setEdit({...opened, text: state.files.get(resolvePath(state, opened.path)) ?? ''});
+        } else addLine(line);
+    };
+
+    const saveEdit = (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        if (!edit) return;
+        addLine(writeEdit(edit.command, edit.text ?? ''));
+        setEdit(undefined);
     };
 
     const recall = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -89,30 +105,54 @@ export function TerminalPanel({
                     </div>
                 ))}
             </div>
-            <form className="terminal-form" onSubmit={submit}>
-                <label className="terminal-prompt" htmlFor="terminal-command">
-                    <span className="terminal-label">{text.input}</span>
-                    {shortPath(setup, state.cwd)} $
-                </label>
-                <TextInput
-                    id="terminal-command"
-                    value={command}
-                    maxLength={maxCommandLength}
-                    disabled={disabled || full}
-                    autoComplete="off"
-                    autoCapitalize="off"
-                    autoCorrect="off"
-                    spellCheck={false}
-                    onKeyDown={recall}
-                    onChange={event => {
-                        setCommand(event.currentTarget.value);
-                        setBack(0);
-                    }}
-                />
-                <Button type="submit" disabled={disabled || full || !command.trim()}>
-                    {text.send}
-                </Button>
-            </form>
+            {edit ? (
+                <form className="terminal-editor" onSubmit={saveEdit}>
+                    <strong>{text.editor.title(edit.path)}</strong>
+                    <textarea
+                        aria-label={text.editor.text}
+                        value={edit.text}
+                        maxLength={maxEditorLength}
+                        rows={Math.min(Math.max((edit.text ?? '').split('\n').length + 1, 6), 16)}
+                        autoFocus
+                        spellCheck={false}
+                        autoCapitalize="off"
+                        autoCorrect="off"
+                        onChange={event => setEdit({...edit, text: event.currentTarget.value})}
+                    />
+                    <div className="terminal-editor-actions">
+                        <Button type="submit" variant="primary">
+                            {text.editor.save}
+                        </Button>
+                        <Button onClick={() => setEdit(undefined)}>{text.editor.cancel}</Button>
+                    </div>
+                </form>
+            ) : (
+                <form className="terminal-form" onSubmit={submit}>
+                    <label className="terminal-prompt" htmlFor="terminal-command">
+                        <span className="terminal-label">{text.input}</span>
+                        {shortPath(setup, state.cwd)} $
+                    </label>
+                    <TextInput
+                        id="terminal-command"
+                        value={command}
+                        maxLength={maxCommandLength}
+                        disabled={disabled || full}
+                        autoComplete="off"
+                        autoCapitalize="off"
+                        autoCorrect="off"
+                        spellCheck={false}
+                        onKeyDown={recall}
+                        onChange={event => {
+                            setCommand(event.currentTarget.value);
+                            setBack(0);
+                        }}
+                    />
+                    <Button type="submit" disabled={disabled || full || !command.trim()}>
+                        {text.send}
+                    </Button>
+                </form>
+            )}
+            <RepositoryView state={state} />
             {full && (
                 <p className="terminal-note" role="status">
                     {text.limit}

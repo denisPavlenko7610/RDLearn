@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "id": "git-ex-007",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Без журналов и сборки",
+  "purpose": "Список правил пишут до первого коммита, а не после.",
+  "statement": "Сделай так, чтобы Git не видел файлы с окончанием `.log` и папку `build`. Потом сохрани всё остальное коммитом.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/app.txt": "код\n",
+      "/home/trainee/station/run.log": "1\n",
+      "/home/trainee/station/build/app.bin": "01\n"
+    },
+    "prepare": [
+      "git init"
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Код и правила сохранены, лишнего нет",
+      "git": {
+        "/home/trainee/station": {
+          "clean": true,
+          "branches": {
+            "main": {
+              "commits": 1,
+              "files": {
+                "app.txt": "код",
+                "run.log": null,
+                "build/app.bin": null
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Сами файлы на месте",
+      "exists": [
+        "/home/trainee/station/run.log",
+        "/home/trainee/station/build/app.bin",
+        "/home/trainee/station/.gitignore"
+      ]
+    }
+  ],
+  "hints": [
+    "Правила пишут по одному в строке в файле `.gitignore`.",
+    "`echo \"*.log\" > .gitignore`, вторую строку допиши через `>>`."
+  ],
+  "solution": "echo \"*.log\" > .gitignore\necho \"build/\" >> .gitignore\ngit add .\ngit commit -m \"Начать проект\"",
+  "explanation": "Журнал и сборка остались в папке, но в историю не попали.",
+  "difficulty": "easy"
+}

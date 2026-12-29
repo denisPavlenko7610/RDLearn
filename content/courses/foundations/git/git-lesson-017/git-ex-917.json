@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "id": "git-ex-917",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Коммит ушёл не туда",
+  "purpose": "Коммит, сделанный не в той ветке, переносят и убирают со старого места.",
+  "request": {
+    "programId": "wrong-kitchen",
+    "speaker": "sam",
+    "mood": "worried",
+    "text": "Записал рецепт пирога. В ветку про сигнализацию. Теперь сирена пахнет корицей.",
+    "after": {
+      "mood": "happy",
+      "text": "Пирог в пирогах, сирена в сиренах. Корицу проветрили."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Сирена всё ещё пахнет корицей. Никто не против."
+    }
+  },
+  "statement": "Последний коммит ветки `siren` это рецепт, ему место в ветке `recipes`. Перенеси его туда и убери из `siren`. Ничего ещё не отправлено.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "prepare": [
+      "git init",
+      "echo \"архив\" > readme.txt",
+      "git add .",
+      "git commit -m \"Начало\"",
+      "git branch recipes",
+      "git switch -c siren",
+      "echo \"сирена\" > siren.txt",
+      "git add .",
+      "git commit -m \"Добавить сирену\"",
+      "echo \"пирог с корицей\" > pie.txt",
+      "git add .",
+      "git commit -m \"Рецепт пирога\""
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Рецепт в своей ветке",
+      "git": {
+        "/home/trainee/station": {
+          "branches": {
+            "recipes": {
+              "commits": 2,
+              "files": {
+                "pie.txt": "пирог с корицей",
+                "siren.txt": null
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "В siren его больше нет",
+      "git": {
+        "/home/trainee/station": {
+          "branches": {
+            "siren": {
+              "commits": 2,
+              "files": {
+                "pie.txt": null,
+                "siren.txt": "сирена"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "Сначала перенеси, потом убирай: `cherry-pick` из `siren` в `recipes`.",
+    "Вернись в `siren` и сделай `git reset --hard HEAD~1`."
+  ],
+  "solution": "git switch recipes\ngit cherry-pick siren\ngit switch siren\ngit reset --hard HEAD~1",
+  "explanation": "Порядок важен: коммит сначала получил новое место, и только потом лишился старого.",
+  "difficulty": "hard"
+}

@@ -1,10 +1,12 @@
 import {LessonDiagram} from './LessonDiagram';
 import {LessonJoin} from './LessonJoin';
 import {LessonQuery} from './LessonQuery';
+import {LessonTerminal} from './LessonTerminal';
 import {LessonSteps} from './LessonSteps';
 import {parseDiagram} from './diagram.ts';
 import type {VisualKind} from './kinds.ts';
 import {parseSteps} from './registry.ts';
+import {parseTerminal} from './terminal.ts';
 import {parseJoin, parseQuery} from './tables.ts';
 
 /** Loaded on demand: most lessons have no picture. */
@@ -20,6 +22,10 @@ export default function LessonVisual({kind, name, source}: {kind: VisualKind; na
     if (kind === 'query') {
         const picture = parseQuery(source);
         return picture && <LessonQuery picture={picture} />;
+    }
+    if (kind === 'terminal') {
+        const picture = parseTerminal(name, source);
+        return picture && <LessonTerminal picture={picture} />;
     }
     const steps = parseSteps(name, source);
     return steps && <LessonSteps algorithm={steps.algorithm} texts={steps.texts} />;

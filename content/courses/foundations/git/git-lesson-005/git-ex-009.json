@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "id": "git-ex-009",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Запасная частота",
+  "purpose": "Любую пробу начинают с отдельной ветки.",
+  "statement": "Создай ветку `night-show` и сделай в ней коммит, в котором `air.txt` дополнен строкой `23:00 джаз`. Ветка `main` должна остаться прежней.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "prepare": [
+      "git init",
+      "echo \"20:00 погода\" > air.txt",
+      "git add .",
+      "git commit -m \"Начало\""
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Джаз в ветке night-show",
+      "git": {
+        "/home/trainee/station": {
+          "branches": {
+            "night-show": {
+              "commits": 2,
+              "files": {
+                "air.txt": "20:00 погода\n23:00 джаз"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "В main всё по-старому",
+      "git": {
+        "/home/trainee/station": {
+          "branches": {
+            "main": {
+              "commits": 1,
+              "files": {
+                "air.txt": "20:00 погода"
+              }
+            },
+            "night-show": {}
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "`git switch -c` создаёт ветку и сразу переходит в неё.",
+    "Строку допишет `echo \"23:00 джаз\" >> air.txt`."
+  ],
+  "solution": "git switch -c night-show\necho \"23:00 джаз\" >> air.txt\ngit commit -am \"Поставить джаз\"",
+  "explanation": "Ветка разошлась с `main` на один коммит. Слушатели `main` джаза пока не слышат.",
+  "difficulty": "easy"
+}

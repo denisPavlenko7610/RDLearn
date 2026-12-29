@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "id": "git-ex-921",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Найти и обезвредить",
+  "purpose": "Найденный коммит отменяют, а всё сделанное после него остаётся.",
+  "request": {
+    "programId": "find-and-revert",
+    "speaker": "mark",
+    "mood": "neutral",
+    "text": "Свет в холле мигает. Утром не мигал. Коммитов за день семь, признаний ноль. Найдите и отмените. Без жестокости.",
+    "after": {
+      "mood": "proud",
+      "text": "Мигание отменено, остальная работа цела. Подозреваемый отпущен с кружкой чая."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Свет снова мигнул. Это Рен подмигнул выключателю."
+    }
+  },
+  "statement": "В коммите `HEAD~6` в `light.txt` было `ровный`. Найди коммит, где свет начал мигать, заверши поиск и отмени только его.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "prepare": [
+      "git init",
+      "echo \"ровный\" > light.txt",
+      "git add .",
+      "git commit -m \"Утро\"",
+      "echo \"1\" > work.txt",
+      "git add . && git commit -m \"Дело 1\"",
+      "echo \"2\" > work.txt",
+      "git commit -am \"Дело 2\"",
+      "echo \"3\" > work.txt",
+      "git commit -am \"Дело 3\"",
+      "echo \"4\" > work.txt",
+      "git commit -am \"Дело 4\"",
+      "echo \"мигает\" > light.txt",
+      "git commit -am \"Сделать веселее\"",
+      "echo \"6\" > work.txt",
+      "git commit -am \"Дело 6\""
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Поиск закончен верным ответом",
+      "printed": "    Сделать веселее\n"
+    },
+    {
+      "id": "goal-2",
+      "title": "Свет ровный, работа цела, история честная",
+      "git": {
+        "/home/trainee/station": {
+          "head": "main",
+          "clean": true,
+          "branches": {
+            "main": {
+              "commits": 8,
+              "has": [
+                "Сделать веселее"
+              ],
+              "files": {
+                "light.txt": "ровный",
+                "work.txt": "6"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "Сначала полный поиск: `start`, `bad`, `good HEAD~6`, ответы, `reset`.",
+    "Номер найденного коммита напечатан в ответе. Отменяет его `git revert --no-edit номер`."
+  ],
+  "solution": "git bisect start\ngit bisect bad\ngit bisect good HEAD~6\ngit bisect good\ngit bisect bad\ngit bisect good\ngit bisect reset\ngit revert --no-edit HEAD~1",
+  "explanation": "Поиск назвал коммит, а `revert` убрал только его действие.",
+  "difficulty": "hard"
+}

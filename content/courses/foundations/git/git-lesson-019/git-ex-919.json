@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "git-ex-919",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Та самая передача",
+  "purpose": "По тегу возвращают файл из любой выпущенной версии.",
+  "request": {
+    "programId": "that-very-show",
+    "speaker": "kai",
+    "mood": "worried",
+    "text": "Просят заставку из второго выпуска. А я её с тех пор улучшил. Восемь раз. Кажется, зря.",
+    "after": {
+      "mood": "happy",
+      "text": "Та самая заставка! Слушатели плачут. От радости, я проверил."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Просят заставку из нулевого выпуска. Там я репетирую в ванной."
+    }
+  },
+  "statement": "Верни файл `intro.txt` таким, каким он был в `v2.0.0`, и сохрани коммитом. `air.txt` не трогай.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "prepare": [
+      "git init",
+      "echo \"труба\" > intro.txt",
+      "echo \"погода\" > air.txt",
+      "git add .",
+      "git commit -m \"Начало\"",
+      "git tag -a v1.0.0 -m \"Первый\"",
+      "echo \"саксофон\" > intro.txt",
+      "git commit -am \"Новая заставка\"",
+      "git tag -a v2.0.0 -m \"Второй\"",
+      "echo \"саксофон и пила\" > intro.txt",
+      "echo \"погода, джаз\" > air.txt",
+      "git commit -am \"Улучшить\""
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Заставка из второго выпуска, остальное новое",
+      "git": {
+        "/home/trainee/station": {
+          "clean": true,
+          "branches": {
+            "main": {
+              "commits": 4,
+              "files": {
+                "intro.txt": "саксофон",
+                "air.txt": "погода, джаз"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "Имя тега годится везде, где нужен коммит.",
+    "`git restore --source=v2.0.0 intro.txt`."
+  ],
+  "solution": "git restore --source=v2.0.0 intro.txt\ngit commit -am \"Вернуть заставку второго выпуска\"",
+  "explanation": "Тег сработал как закладка: искать нужный коммит не пришлось.",
+  "difficulty": "medium"
+}

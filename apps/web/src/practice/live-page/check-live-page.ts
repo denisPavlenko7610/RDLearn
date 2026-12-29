@@ -18,7 +18,9 @@ function askFrame(
     frame.setAttribute('sandbox', livePageSandbox);
     frame.setAttribute('aria-hidden', 'true');
     frame.tabIndex = -1;
-    frame.style.cssText = 'position: fixed; top: 0; left: -10000px; width: 800px; height: 900px; border: 0;';
+    // Invisible but inside the window: browsers slow down the timers of frames that are scrolled away.
+    frame.style.cssText =
+        'position: fixed; top: 0; left: 0; z-index: -1; width: 800px; height: 900px; border: 0; opacity: 0; pointer-events: none;';
     frame.src = livePageUrl;
     return new Promise(resolve => {
         const finish = (problem: PageProblem | null | 'timeout') => {

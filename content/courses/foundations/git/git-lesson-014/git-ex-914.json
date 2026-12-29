@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "id": "git-ex-914",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Коробка «не хлам»",
+  "purpose": "Срочное дело не ждёт, пока закончится начатое.",
+  "request": {
+    "programId": "not-junk-box",
+    "speaker": "ren",
+    "mood": "worried",
+    "text": "Насос на столе, табло горит, Дельта бегает. У меня одна коробка и две руки. Одна рука держит табло.",
+    "after": {
+      "mood": "happy",
+      "text": "Табло погасло, насос вернулся на стол. Гайка снова лишняя."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Коробка пуста. Насос собрал кот. Работает лучше."
+    }
+  },
+  "statement": "В `pump.txt` незаконченная правка. Отложи её, исправь `board.txt` на `норма`, сохрани это коммитом и верни правку насоса в папку.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "prepare": [
+      "git init",
+      "echo \"насос\" > pump.txt",
+      "echo \"горит\" > board.txt",
+      "git add .",
+      "git commit -m \"Начало\"",
+      "echo \"насос, разобран\" > pump.txt"
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Табло починено отдельным коммитом",
+      "git": {
+        "/home/trainee/station": {
+          "branches": {
+            "main": {
+              "commits": 2,
+              "files": {
+                "board.txt": "норма",
+                "pump.txt": "насос"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Правка насоса снова в папке, запас пуст",
+      "contents": {
+        "/home/trainee/station/pump.txt": "насос, разобран"
+      },
+      "git": {
+        "/home/trainee/station": {
+          "stash": 0,
+          "branches": {
+            "main": {
+              "commits": 2
+            }
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "Сначала `git stash`, папка станет чистой.",
+    "После коммита `git stash pop`."
+  ],
+  "solution": "git stash\necho \"норма\" > board.txt\ngit commit -am \"Погасить табло\"\ngit stash pop",
+  "explanation": "Коммит содержит только табло. Насос снова в работе.",
+  "difficulty": "medium"
+}

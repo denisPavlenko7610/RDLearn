@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "id": "git-ex-906",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Туннель с двух концов",
+  "purpose": "Две готовые ветки собирают в одну по очереди.",
+  "request": {
+    "programId": "two-ends",
+    "speaker": "mira",
+    "mood": "thinking",
+    "text": "Западная бригада закончила, восточная тоже. Осталось, чтобы они узнали друг о друге.",
+    "after": {
+      "mood": "happy",
+      "text": "Туннель сквозной. Сквозняк тоже."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Рен вошёл с запада и вышел с востока. Теперь так ходит за чаем."
+    }
+  },
+  "statement": "Влей в `main` обе ветки: сначала `west`, потом `east`. После этого удали их.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "prepare": [
+      "git init",
+      "echo \"вход\" > plan.txt",
+      "git add .",
+      "git commit -m \"Начало\"",
+      "git switch -c west",
+      "echo \"рельсы\" > west.txt",
+      "git add .",
+      "git commit -m \"Рельсы на западе\"",
+      "git switch -c east main",
+      "echo \"лампы\" > east.txt",
+      "git add .",
+      "git commit -m \"Свет на востоке\"",
+      "git switch main"
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "В main есть обе половины",
+      "git": {
+        "/home/trainee/station": {
+          "branches": {
+            "main": {
+              "merges": 1,
+              "files": {
+                "west.txt": "рельсы",
+                "east.txt": "лампы"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Ветки бригад убраны",
+      "git": {
+        "/home/trainee/station": {
+          "branches": {
+            "west": null,
+            "east": null
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "Обе вливают, стоя в `main`.",
+    "Первая пройдёт коротким путём, для второй понадобится коммит слияния."
+  ],
+  "solution": "git merge west\ngit merge east\ngit branch -d west east",
+  "explanation": "После первого слияния `main` ушла вперёд, поэтому вторую ветку пришлось соединять коммитом с двумя родителями.",
+  "difficulty": "medium"
+}

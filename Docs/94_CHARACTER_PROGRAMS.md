@@ -796,3 +796,29 @@
 | Марк | guest-check | sql-ex-918 |
 | Аравинд | day-streaks | sql-ex-919 |
 | Мира | council-report | sql-ex-920 |
+
+### Git и GitHub
+
+| Герой | Идентификатор программы | Задание |
+|---|---|---|
+| Иона | one-true-scheme | git-ex-901 |
+| Сэм | soup-and-door | git-ex-902 |
+| Марк | missing-cat | git-ex-903 |
+| Дельта | key-under-mat | git-ex-904 |
+| Кай | three-ideas | git-ex-905 |
+| Мира | two-ends | git-ex-906 |
+| Сэм | stop-merge | git-ex-907 |
+| Вера | two-disputes | git-ex-908 |
+| Даша | parcel-list | git-ex-909 |
+| Сэм | two-cooks | git-ex-910 |
+| Дельта | old-branches | git-ex-911 |
+| Марк | review-notes | git-ex-912 |
+| Иона | honest-journal | git-ex-913 |
+| Рен | not-junk-box | git-ex-914 |
+| Мира | public-mistake | git-ex-915 |
+| Вера | fresh-train | git-ex-916 |
+| Сэм | wrong-kitchen | git-ex-917 |
+| Аравинд | roof-fern | git-ex-918 |
+| Кай | that-very-show | git-ex-919 |
+| Дельта | cat-on-salary | git-ex-920 |
+| Марк | find-and-revert | git-ex-921 |

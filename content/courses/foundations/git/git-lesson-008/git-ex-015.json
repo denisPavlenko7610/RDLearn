@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "id": "git-ex-015",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Подтянуть свежее",
+  "purpose": "Ветка, которая знает про свежий main, сливается легко.",
+  "statement": "Ты в ветке `new-stop`, а в `main` появились коммиты. Принеси их в свою ветку. Саму `main` не меняй.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "prepare": [
+      "git init",
+      "echo \"1 Депо\" > route.txt",
+      "git add .",
+      "git commit -m \"Маршрут\"",
+      "git switch -c new-stop",
+      "echo \"Оранжерея\" > stop.txt",
+      "git add .",
+      "git commit -m \"Новая остановка\"",
+      "git switch main",
+      "echo \"утро\" > day.txt",
+      "git add .",
+      "git commit -m \"Дневной график\"",
+      "git switch new-stop"
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "В ветке есть всё",
+      "git": {
+        "/home/trainee/station": {
+          "branches": {
+            "new-stop": {
+              "files": {
+                "route.txt": "1 Депо",
+                "stop.txt": "Оранжерея",
+                "day.txt": "утро"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "main осталась прежней",
+      "git": {
+        "/home/trainee/station": {
+          "branches": {
+            "main": {
+              "commits": 2
+            },
+            "new-stop": {
+              "has": [
+                "Дневной график"
+              ]
+            }
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "Меняться должна ветка, на которой ты стоишь.",
+    "`git merge main`."
+  ],
+  "solution": "git merge main",
+  "explanation": "Теперь ветка содержит и твою работу, и всё новое из `main`.",
+  "difficulty": "easy"
+}

@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "id": "git-ex-019",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Утро начинается с pull",
+  "purpose": "Работать поверх вчерашней версии опасно: можно спорить с тем, что уже исправлено.",
+  "statement": "Забери новые коммиты с сервера в свою `main`.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "git": {
+      "remotes": {
+        "https://git.horizon.example/pump.git": {}
+      }
+    },
+    "prepare": [
+      "git clone https://git.horizon.example/pump.git .",
+      "echo \"Напор: 4\" > pump.txt",
+      "git add .",
+      "git commit -m \"Завести проект\"",
+      "git push",
+      "git clone https://git.horizon.example/pump.git ~/mira",
+      "cd ~/mira",
+      "echo \"Напор: 5\" > pump.txt",
+      "git commit -am \"Поднять напор\"",
+      "echo \"Свет: да\" > light.txt",
+      "git add .",
+      "git commit -m \"Добавить свет\"",
+      "git push"
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Всё новое у тебя",
+      "git": {
+        "/home/trainee/station": {
+          "clean": true,
+          "branches": {
+            "main": {
+              "commits": 3,
+              "files": {
+                "pump.txt": "Напор: 5",
+                "light.txt": "Свет: да"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "Своих новых коммитов у тебя нет, поэтому хватит одной команды.",
+    "`git pull`."
+  ],
+  "solution": "git pull",
+  "explanation": "Своих коммитов не было, поэтому `main` просто проехала вперёд.",
+  "difficulty": "easy"
+}

@@ -1,0 +1,195 @@
+/* The history of a pretend repository: lanes are branches, circles are commits. */
+.repository {
+    --lane-0: var(--color-accent-violet);
+    --lane-1: var(--color-success);
+    --lane-2: var(--color-warning);
+    --lane-3: var(--color-text-link);
+    --lane-4: var(--color-error);
+    display: grid;
+    gap: var(--space-3);
+    container-type: inline-size;
+    border-radius: var(--radius-lg);
+    padding: var(--space-3) var(--space-4);
+    background: var(--color-background-code);
+    font-size: 0.875rem;
+}
+
+.repository p,
+.repository figure,
+.repository ol,
+.repository dl,
+.repository dd,
+.repository .repository-rows li {
+    margin: 0;
+    padding: 0;
+}
+
+.repository-pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: var(--space-4);
+}
+
+.repository .repository-graph figcaption,
+.repository-places dt {
+    margin: 0 0 var(--space-1);
+    color: var(--color-text-meta);
+    font: 0.75rem/1.4 var(--font-mono);
+    text-align: start;
+}
+
+.repository-rows {
+    position: relative;
+    padding-inline-start: calc(var(--lanes) + var(--space-2));
+}
+
+.repository-rows svg {
+    position: absolute;
+    inset: 0 auto auto 0;
+    overflow: visible;
+}
+
+.repository-rows path {
+    fill: none;
+    stroke-width: 2.5;
+}
+
+.repository-rows circle {
+    stroke: var(--color-background-code);
+    stroke-width: 2;
+}
+
+.repository-rows [data-lane='0'] {
+    stroke: var(--lane-0);
+    fill: var(--lane-0);
+}
+
+.repository-rows [data-lane='1'] {
+    stroke: var(--lane-1);
+    fill: var(--lane-1);
+}
+
+.repository-rows [data-lane='2'] {
+    stroke: var(--lane-2);
+    fill: var(--lane-2);
+}
+
+.repository-rows [data-lane='3'] {
+    stroke: var(--lane-3);
+    fill: var(--lane-3);
+}
+
+.repository-rows [data-lane='4'] {
+    stroke: var(--lane-4);
+    fill: var(--lane-4);
+}
+
+.repository-rows path[data-lane] {
+    fill: none;
+}
+
+.repository-rows circle[data-lane] {
+    stroke: var(--color-background-code);
+}
+
+.repository-rows svg [data-lost] {
+    opacity: 0.45;
+    stroke-dasharray: 3 4;
+}
+
+.repository-rows ol {
+    list-style: none;
+}
+
+.repository-rows li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    height: 40px;
+    min-width: 0;
+    white-space: nowrap;
+}
+
+.repository-rows li[data-lost] .repository-title {
+    color: var(--color-text-meta);
+}
+
+.repository-rows code {
+    padding: 0;
+    color: var(--color-text-meta);
+    background: none;
+    font-size: 0.75rem;
+}
+
+.repository-title {
+    flex: 0 1 auto;
+    min-width: 2rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.repository-label {
+    flex: none;
+    max-width: 11rem;
+    overflow: hidden;
+    border: 1.5px solid currentcolor;
+    border-radius: var(--radius-pill);
+    padding: 0 0.5rem;
+    color: var(--color-text-description);
+    font: 600 0.75rem/1.5 var(--font-mono);
+    text-overflow: ellipsis;
+}
+
+.repository-label[data-kind='head'] {
+    border-color: transparent;
+    background: var(--color-accent-violet);
+    color: var(--color-on-accent);
+}
+
+.repository-label[data-kind='head'] b {
+    margin-inline-end: 0.35rem;
+    opacity: 0.8;
+}
+
+.repository-label[data-kind='remote'] {
+    border-style: dashed;
+}
+
+.repository-label[data-kind='tag'] {
+    border-radius: var(--radius-sm);
+    color: var(--color-warning);
+}
+
+.repository-lost {
+    color: var(--color-text-meta);
+    font-size: 0.75rem;
+}
+
+.repository-places {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+}
+
+.repository-places dd {
+    display: inline-block;
+    margin-inline-end: var(--space-2);
+    border-inline-start: 3px solid var(--color-warning);
+    padding-inline-start: var(--space-2);
+    font-family: var(--font-mono);
+}
+
+.repository-places [data-place='staged'] dd {
+    border-color: var(--color-success);
+}
+
+.repository-places [data-place='conflict'] dd {
+    border-color: var(--color-error);
+}
+
+@container (max-width: 26rem) {
+    .repository-rows li > code,
+    .repository-label b {
+        display: none;
+    }
+}

@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "id": "git-ex-030",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Поторопились с коммитом",
+  "purpose": "Неотправленный коммит можно разобрать и собрать иначе.",
+  "statement": "Последний коммит смешал два дела. Он не отправлен. Разбери его и сделай два: сначала `Починить кран` с `tap.txt`, потом `Обновить меню` с `menu.txt`.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "prepare": [
+      "git init",
+      "echo \"кран течёт\" > tap.txt",
+      "echo \"суп\" > menu.txt",
+      "git add .",
+      "git commit -m \"Начало\"",
+      "echo \"кран закрыт\" > tap.txt",
+      "echo \"суп, чай\" > menu.txt",
+      "git commit -am \"Всякое\""
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Два понятных коммита вместо одного",
+      "git": {
+        "/home/trainee/station": {
+          "clean": true,
+          "branches": {
+            "main": {
+              "commits": 3,
+              "has": [
+                "Починить кран",
+                "Обновить меню"
+              ],
+              "lacks": [
+                "Всякое"
+              ],
+              "files": {
+                "tap.txt": "кран закрыт",
+                "menu.txt": "суп, чай"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "Верни ветку на один коммит, сохранив правки в папке.",
+    "`git reset HEAD~1`, дальше `git add` по одному файлу."
+  ],
+  "solution": "git reset HEAD~1\ngit add tap.txt\ngit commit -m \"Починить кран\"\ngit add menu.txt\ngit commit -m \"Обновить меню\"",
+  "explanation": "Обычный `reset` оставил правки в папке, и их удалось разложить заново.",
+  "difficulty": "medium"
+}

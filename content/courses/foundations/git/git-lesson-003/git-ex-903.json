@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "id": "git-ex-903",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Дело о пропавшем коте",
+  "purpose": "Файл удалили, но прошлое его помнит.",
+  "request": {
+    "programId": "missing-cat",
+    "speaker": "mark",
+    "mood": "thinking",
+    "text": "Кот числился в списке экипажа. Сегодня его там нет. Кот всё отрицает и требует обед.",
+    "after": {
+      "mood": "proud",
+      "text": "Коммит найден, кот восстановлен в должности. Обед за счёт виновных."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Кот подписал обязательство о невыезде. Лапой."
+    }
+  },
+  "statement": "Из `crew.txt` пропала строка про кота. Посмотри, какой она была до последнего коммита, и верни её последней строкой в `crew.txt`. Сохрани коммитом.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "prepare": [
+      "git init",
+      "echo \"Мира, смотритель\" > crew.txt",
+      "echo \"Рен, механик\" >> crew.txt",
+      "echo \"Кот, старший по мышам\" >> crew.txt",
+      "git add .",
+      "git commit -m \"Список экипажа\"",
+      "echo \"Мира, смотритель\" > crew.txt",
+      "echo \"Рен, механик\" >> crew.txt",
+      "git commit -am \"Навести порядок\""
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Кот снова в списке",
+      "git": {
+        "/home/trainee/station": {
+          "clean": true,
+          "branches": {
+            "main": {
+              "commits": 3,
+              "files": {
+                "crew.txt": "Мира, смотритель\nРен, механик\nКот, старший по мышам"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "`git show` покажет, что убрал последний коммит.",
+    "Строку допишет `echo \"...\" >> crew.txt`, дальше обычный коммит."
+  ],
+  "solution": "git show\necho \"Кот, старший по мышам\" >> crew.txt\ngit commit -am \"Вернуть кота\"",
+  "explanation": "Удалённая строка осталась в истории. Пока есть коммит, есть и текст.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "id": "git-ex-017",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Скачать и отправить",
+  "purpose": "Полный круг: взять проект, поправить, вернуть.",
+  "statement": "Скачай проект `https://git.horizon.example/pump.git`. В файле `pump.txt` должно стать `Напор: 6`. Сохрани это коммитом и отправь на сервер.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "git": {
+      "remotes": {
+        "https://git.horizon.example/pump.git": {}
+      }
+    },
+    "prepare": [
+      "git clone https://git.horizon.example/pump.git ~/iona",
+      "cd ~/iona",
+      "echo \"Напор: 4\" > pump.txt",
+      "git add .",
+      "git commit -m \"Завести проект\"",
+      "git push"
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Проект скачан",
+      "exists": [
+        "/home/trainee/station/pump/.git"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "На сервере новый напор",
+      "git": {
+        "https://git.horizon.example/pump.git": {
+          "branches": {
+            "main": {
+              "commits": 2,
+              "files": {
+                "pump.txt": "Напор: 6"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "`git clone` создаст папку `pump`, в неё нужно перейти.",
+    "`echo \"Напор: 6\" > pump.txt`, коммит, `git push`."
+  ],
+  "solution": "git clone https://git.horizon.example/pump.git\ncd pump\necho \"Напор: 6\" > pump.txt\ngit commit -am \"Поднять напор\"\ngit push",
+  "explanation": "После `push` твой коммит может скачать любой человек из команды.",
+  "difficulty": "easy"
+}

@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "id": "git-ex-023",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Подготовить к проверке",
+  "purpose": "Всё, что нужно для PR со стороны Git: ветка с коммитом на сервере.",
+  "statement": "Сервер не принимает коммиты прямо в `main`. Поправь `pump.txt` на `Напор: 6` в ветке `fix-pressure` и отправь её для проверки.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "git": {
+      "remotes": {
+        "https://git.horizon.example/pump.git": {
+          "closed": [
+            "main"
+          ]
+        }
+      }
+    },
+    "prepare": [
+      "git clone https://git.horizon.example/pump.git .",
+      "echo \"Напор: 4\" > pump.txt",
+      "git add .",
+      "git commit -m \"Завести проект\"",
+      "git push"
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Ветка ждёт проверки на сервере",
+      "git": {
+        "https://git.horizon.example/pump.git": {
+          "branches": {
+            "fix-pressure": {
+              "commits": 2,
+              "files": {
+                "pump.txt": "Напор: 6"
+              }
+            },
+            "main": {
+              "commits": 1
+            }
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "Ветка, правка, коммит, отправка.",
+    "`git push -u origin fix-pressure`."
+  ],
+  "solution": "git switch -c fix-pressure\necho \"Напор: 6\" > pump.txt\ngit commit -am \"Поднять напор до 6\"\ngit push -u origin fix-pressure",
+  "explanation": "Осталось открыть PR на сайте. Ветка `main` изменится только после проверки.",
+  "difficulty": "easy"
+}

@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "id": "git-ex-031",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Перецепить вагоны",
+  "purpose": "Освежить свою ветку перед проверкой, не добавляя лишних слияний.",
+  "statement": "Ты в ветке `night`. Поставь её коммиты поверх `main`, без коммита слияния.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "prepare": [
+      "git init",
+      "echo \"локомотив\" > train.txt",
+      "git add .",
+      "git commit -m \"Локомотив\"",
+      "git switch -c night",
+      "echo \"вагон\" > w1.txt",
+      "git add .",
+      "git commit -m \"Вагон\"",
+      "git switch main",
+      "echo \"новый локомотив\" > train.txt",
+      "git commit -am \"Сменить локомотив\"",
+      "git switch night"
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Вагон стоит после нового локомотива",
+      "git": {
+        "/home/trainee/station": {
+          "head": "night",
+          "branches": {
+            "night": {
+              "commits": 3,
+              "merges": 0,
+              "has": [
+                "Сменить локомотив",
+                "Вагон"
+              ]
+            }
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "Меняться должна ветка, на которой ты стоишь.",
+    "`git rebase main`."
+  ],
+  "solution": "git rebase main",
+  "explanation": "Коммиты ветки созданы заново, а `main` осталась на месте.",
+  "difficulty": "easy"
+}

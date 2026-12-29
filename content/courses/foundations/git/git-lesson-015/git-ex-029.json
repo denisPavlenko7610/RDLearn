@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "git-ex-029",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Отменить зелёный свет",
+  "purpose": "Общий коммит отменяют новым коммитом.",
+  "statement": "Коммит `Сделать зелёным` уже видели все. Отмени его действие, не убирая его из истории. Музыка должна остаться.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "prepare": [
+      "git init",
+      "echo \"свет: белый\" > hall.txt",
+      "git add .",
+      "git commit -m \"Начало\"",
+      "echo \"свет: зелёный\" > hall.txt",
+      "git commit -am \"Сделать зелёным\"",
+      "echo \"музыка\" > sound.txt",
+      "git add .",
+      "git commit -m \"Добавить музыку\""
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Свет белый, музыка на месте, история цела",
+      "git": {
+        "/home/trainee/station": {
+          "clean": true,
+          "branches": {
+            "main": {
+              "commits": 4,
+              "has": [
+                "Сделать зелёным"
+              ],
+              "files": {
+                "hall.txt": "свет: белый",
+                "sound.txt": "музыка"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "Нужна команда, которая создаёт обратный коммит.",
+    "Это предпоследний коммит: `HEAD~1`. С ключом `--no-edit` подпись придумает Git."
+  ],
+  "solution": "git revert --no-edit HEAD~1",
+  "explanation": "Отмена касается одного коммита, даже если после него были другие.",
+  "difficulty": "easy"
+}

@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "id": "git-ex-038",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Забыли отметить",
+  "purpose": "Тег можно поставить и на прошлый коммит.",
+  "statement": "Версию `v1.1.0` выпустили на коммите `Добавить джаз`, но не отметили. Поставь тег на него и отправь тег на сервер.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "git": {
+      "remotes": {
+        "https://git.horizon.example/air.git": {}
+      }
+    },
+    "prepare": [
+      "git clone https://git.horizon.example/air.git .",
+      "echo \"погода\" > air.txt",
+      "git add .",
+      "git commit -m \"Погода\"",
+      "echo \"джаз\" >> air.txt",
+      "git commit -am \"Добавить джаз\"",
+      "echo \"лотерея\" >> air.txt",
+      "git commit -am \"Добавить лотерею\"",
+      "git push"
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Тег на верном коммите",
+      "git": {
+        "/home/trainee/station": {
+          "tags": {
+            "v1.1.0": "Добавить джаз"
+          }
+        }
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Тег есть и на сервере",
+      "git": {
+        "https://git.horizon.example/air.git": {
+          "tags": {
+            "v1.1.0": "Добавить джаз"
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "Место коммита покажет `git log --oneline`.",
+    "`git tag -a v1.1.0 -m \"...\" HEAD~1`, потом `git push origin v1.1.0`."
+  ],
+  "solution": "git log --oneline\ngit tag -a v1.1.0 -m \"Вечерний джаз\" HEAD~1\ngit push origin v1.1.0",
+  "explanation": "Сам `push` без имени тега отправил бы только коммиты.",
+  "difficulty": "medium"
+}

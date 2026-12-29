@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "id": "git-ex-902",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Суп отдельно, дверь отдельно",
+  "purpose": "Два дела, сделанные вместе, расходятся по двум коммитам.",
+  "request": {
+    "programId": "soup-and-door",
+    "speaker": "sam",
+    "mood": "worried",
+    "text": "Опять! Отменили дверь, и вернулся суп из хомутов. Гости спрашивают, свежие ли хомуты.",
+    "after": {
+      "mood": "happy",
+      "text": "Меню живёт своей жизнью. Дверь своей. Аппетит вернулся."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Суп из хомутов попросили на вынос. Это был Рен."
+    }
+  },
+  "statement": "Изменены `door.txt`, `menu.txt` и `price.txt`. Меню и цены одно дело, дверь другое. Сделай два коммита: первый `Обновить меню`, второй `Починить дверь`.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/door.txt": "скрипит\n",
+      "/home/trainee/station/menu.txt": "Суп из хомутов\n",
+      "/home/trainee/station/price.txt": "90\n"
+    },
+    "prepare": [
+      "git init",
+      "git add .",
+      "git commit -m \"Начало\"",
+      "echo \"не скрипит\" > door.txt",
+      "echo \"Суп из кабачков\" > menu.txt",
+      "echo 110 > price.txt"
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Два коммита в нужном порядке",
+      "git": {
+        "/home/trainee/station": {
+          "clean": true,
+          "branches": {
+            "main": {
+              "commits": 3,
+              "has": [
+                "Обновить меню",
+                "Починить дверь"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Все правки сохранены",
+      "git": {
+        "/home/trainee/station": {
+          "branches": {
+            "main": {
+              "files": {
+                "door.txt": "не скрипит",
+                "menu.txt": "Суп из кабачков",
+                "price.txt": "110"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "`git add` принимает несколько имён сразу.",
+    "После первого коммита останется только дверь: проверь `git status`."
+  ],
+  "solution": "git add menu.txt price.txt\ngit commit -m \"Обновить меню\"\ngit add door.txt\ngit commit -m \"Починить дверь\"",
+  "explanation": "Теперь дверь можно отменить, не трогая суп.",
+  "difficulty": "medium"
+}

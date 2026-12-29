@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "id": "git-ex-913",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Журнал без «ааа»",
+  "purpose": "Перед отправкой черновые коммиты собирают в один понятный.",
+  "request": {
+    "programId": "honest-journal",
+    "speaker": "iona",
+    "mood": "worried",
+    "text": "«Правки», «ещё правки», «ааа». Три коммита об одном датчике дыма. Архив такое хранить не обязан.",
+    "after": {
+      "mood": "happy",
+      "text": "Один коммит, одна мысль. Архив вздохнул. Возможно, это сквозняк."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Новая запись: «ааа 2». Кажется, снова погас свет."
+    }
+  },
+  "statement": "Последние три коммита ещё не отправлены. Собери их в один с подписью `Добавить датчик дыма`, сохранив итоговые файлы.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "prepare": [
+      "git init",
+      "echo \"щит\" > board.txt",
+      "git add .",
+      "git commit -m \"Начало\"",
+      "echo \"дым\" > smoke.txt",
+      "git add .",
+      "git commit -m \"Правки\"",
+      "echo \"дым, сирена\" > smoke.txt",
+      "git commit -am \"Ещё правки\"",
+      "echo \"дым, сирена, лампа\" > smoke.txt",
+      "git commit -am \"ааа\""
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Вместо трёх коммитов один понятный",
+      "git": {
+        "/home/trainee/station": {
+          "clean": true,
+          "branches": {
+            "main": {
+              "commits": 2,
+              "has": [
+                "Добавить датчик дыма"
+              ],
+              "lacks": [
+                "Правки",
+                "Ещё правки",
+                "ааа"
+              ],
+              "files": {
+                "smoke.txt": "дым, сирена, лампа"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "Нужно вернуть ветку на три коммита назад, но оставить все правки готовыми к коммиту.",
+    "`git reset --soft HEAD~3`, потом обычный `git commit`."
+  ],
+  "solution": "git reset --soft HEAD~3\ngit commit -m \"Добавить датчик дыма\"",
+  "explanation": "`--soft` передвигает только метку ветки. Правки остаются в индексе, поэтому собрать их в один коммит можно сразу.",
+  "difficulty": "hard"
+}

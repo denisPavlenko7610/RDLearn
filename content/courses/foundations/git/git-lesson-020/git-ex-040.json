@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "id": "git-ex-040",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Включить сторожа",
+  "purpose": "Скрипт без права на запуск Git просто пропускает.",
+  "statement": "В проекте есть папка `.githooks` с готовым `pre-commit`, но он не работает. Дай ему право на запуск и подключи папку настройкой `core.hooksPath`.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/.githooks/pre-commit": "echo \"Проверка пройдена\"\nexit 0\n",
+      "/home/trainee/station/map.txt": "карта\n"
+    },
+    "prepare": [
+      "git init",
+      "git add .",
+      "git commit -m \"Начало\"",
+      "echo \"док 4\" >> map.txt"
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Скрипт можно запускать",
+      "modes": {
+        "/home/trainee/station/.githooks/pre-commit": "755"
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Коммит сделан, и проверка сработала",
+      "printed": "Проверка пройдена",
+      "git": {
+        "/home/trainee/station": {
+          "branches": {
+            "main": {
+              "commits": 2,
+              "files": {
+                "map.txt": "карта\nдок 4"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "Право на запуск даёт `chmod +x`.",
+    "`git config core.hooksPath .githooks`."
+  ],
+  "solution": "chmod +x .githooks/pre-commit\ngit config core.hooksPath .githooks\ngit commit -am \"Добавить док 4\"",
+  "explanation": "Папка `.githooks` лежит в репозитории, поэтому проверка будет у всей команды. Каждому остаётся один раз выполнить настройку.",
+  "difficulty": "medium"
+}

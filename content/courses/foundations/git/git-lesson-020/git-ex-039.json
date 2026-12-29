@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "id": "git-ex-039",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Что смущает сторожа",
+  "purpose": "Отказ хука читают как любую ошибку: там написано, что исправить.",
+  "statement": "Коммит не проходит. Узнай причину, исправь файл и сохрани правку коммитом. Хук обходить нельзя.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "prepare": [
+      "git init",
+      "echo \"насос: норма\" > pump.txt",
+      "git add .",
+      "git commit -m \"Начало\"",
+      "echo 'grep TODO pump.txt && echo \"Стоп: в pump.txt осталось TODO\" && exit 1' > .git/hooks/pre-commit",
+      "echo 'exit 0' >> .git/hooks/pre-commit",
+      "chmod +x .git/hooks/pre-commit",
+      "echo \"насос: TODO\" > pump.txt",
+      "echo \"напор: 6\" >> pump.txt"
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Правка в истории, TODO нет",
+      "git": {
+        "/home/trainee/station": {
+          "clean": true,
+          "branches": {
+            "main": {
+              "commits": 2,
+              "files": {
+                "pump.txt": "насос: норма\nнапор: 6"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "Попробуй `git commit -am \"...\"` и прочитай ответ.",
+    "Слово, которое не нравится скрипту, замени на `норма`."
+  ],
+  "solution": "nano pump.txt --text \"насос: норма\\nнапор: 6\\n\"\ngit commit -am \"Записать напор\"",
+  "explanation": "Хук пропустил коммит, как только причина исчезла.",
+  "difficulty": "easy"
+}

@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "git-ex-034",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Исправление для старой версии",
+  "purpose": "Одно и то же исправление нужно и новой версии, и выпущенной.",
+  "statement": "Ошибка исправлена в `main` коммитом `Не падать без сети`. Перенеси его в ветку `release`. Новинку `Добавить темы` туда брать нельзя.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "prepare": [
+      "git init",
+      "echo \"сеть: падает\" > net.txt",
+      "git add .",
+      "git commit -m \"Версия 1\"",
+      "git branch release",
+      "echo \"сеть: держится\" > net.txt",
+      "git commit -am \"Не падать без сети\"",
+      "echo \"тёмная\" > themes.txt",
+      "git add .",
+      "git commit -m \"Добавить темы\""
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "В release только исправление",
+      "git": {
+        "/home/trainee/station": {
+          "branches": {
+            "release": {
+              "commits": 2,
+              "has": [
+                "Не падать без сети"
+              ],
+              "files": {
+                "net.txt": "сеть: держится",
+                "themes.txt": null
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "Найди номер или место нужного коммита: `git log --oneline main`.",
+    "`git switch release`, потом `git cherry-pick main~1`."
+  ],
+  "solution": "git switch release\ngit cherry-pick main~1",
+  "explanation": "Выпущенная версия получила только исправление.",
+  "difficulty": "medium"
+}

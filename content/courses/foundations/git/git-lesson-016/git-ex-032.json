@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "id": "git-ex-032",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Спор во время перестановки",
+  "purpose": "Конфликт в rebase решают почти так же, как в слиянии.",
+  "statement": "Поставь ветку `night` поверх `main`. В `train.txt` будет спор: оставь `локомотив 9, ночной`.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "prepare": [
+      "git init",
+      "echo \"локомотив 7\" > train.txt",
+      "git add .",
+      "git commit -m \"Локомотив\"",
+      "git switch -c night",
+      "echo \"локомотив 7, ночной\" > train.txt",
+      "git commit -am \"Ночная окраска\"",
+      "echo \"проводник\" > crew.txt",
+      "git add .",
+      "git commit -m \"Проводник\"",
+      "git switch main",
+      "echo \"локомотив 9\" > train.txt",
+      "git commit -am \"Сменить локомотив\"",
+      "git switch night"
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Ветка поверх main, спор решён",
+      "git": {
+        "/home/trainee/station": {
+          "head": "night",
+          "clean": true,
+          "branches": {
+            "night": {
+              "commits": 4,
+              "merges": 0,
+              "has": [
+                "Сменить локомотив",
+                "Ночная окраска",
+                "Проводник"
+              ],
+              "files": {
+                "train.txt": "локомотив 9, ночной"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "Rebase остановится и расскажет, что делать.",
+    "Исправь файл, `git add train.txt`, `git rebase --continue`."
+  ],
+  "solution": "git rebase main\necho \"локомотив 9, ночной\" > train.txt\ngit add train.txt\ngit rebase --continue",
+  "explanation": "Вместо `git commit` пишут `git rebase --continue`: дальше могли идти и другие коммиты.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "id": "git-ex-020",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Сервер отказал",
+  "purpose": "Этот отказ видит каждый, кто работает не один.",
+  "statement": "Отправь свой коммит. На сервере уже есть чужой, поэтому сначала поставь свой поверх него, без коммита слияния.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "git": {
+      "remotes": {
+        "https://git.horizon.example/pump.git": {}
+      }
+    },
+    "prepare": [
+      "git clone https://git.horizon.example/pump.git .",
+      "echo \"Напор: 4\" > pump.txt",
+      "git add .",
+      "git commit -m \"Завести проект\"",
+      "git push",
+      "git clone https://git.horizon.example/pump.git ~/mira",
+      "cd ~/mira",
+      "echo \"Свет: да\" > light.txt",
+      "git add .",
+      "git commit -m \"Добавить свет\"",
+      "git push",
+      "cd ~/station",
+      "echo \"Напор: 6\" > pump.txt",
+      "git commit -am \"Поднять напор\""
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "На сервере оба коммита по порядку, без слияния",
+      "git": {
+        "https://git.horizon.example/pump.git": {
+          "branches": {
+            "main": {
+              "commits": 3,
+              "merges": 0,
+              "has": [
+                "Добавить свет",
+                "Поднять напор"
+              ]
+            }
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "Попробуй `git push` и прочитай отказ.",
+    "`git pull --rebase`, потом снова `git push`."
+  ],
+  "solution": "git pull --rebase\ngit push",
+  "explanation": "История осталась прямой: сначала чужой коммит, за ним твой.",
+  "difficulty": "medium"
+}

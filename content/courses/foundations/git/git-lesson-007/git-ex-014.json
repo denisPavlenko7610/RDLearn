@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "id": "git-ex-014",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Нужны обе строки",
+  "purpose": "Часто верный ответ это обе правки сразу.",
+  "statement": "Ветки добавили в список по одному человеку в одно и то же место. Влей `night` в `main` так, чтобы в `crew.txt` остались оба: сначала Кай, потом Дельта.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "prepare": [
+      "git init",
+      "echo \"Мира\" > crew.txt",
+      "git add .",
+      "git commit -m \"Список\"",
+      "git switch -c night",
+      "echo \"Дельта\" >> crew.txt",
+      "git commit -am \"Записать Дельту\"",
+      "git switch main",
+      "echo \"Кай\" >> crew.txt",
+      "git commit -am \"Записать Кая\""
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "В списке все трое по порядку",
+      "git": {
+        "/home/trainee/station": {
+          "clean": true,
+          "branches": {
+            "main": {
+              "merges": 1,
+              "files": {
+                "crew.txt": "Мира\nКай\nДельта"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "Git не знает порядка, поэтому и спрашивает.",
+    "Убери только метки, обе строки между ними оставь."
+  ],
+  "solution": "git merge night\nnano crew.txt --text \"Мира\\nКай\\nДельта\\n\"\ngit add crew.txt\ngit commit -m \"Собрать список\"",
+  "explanation": "Обе строки нужны, и порядок тоже решает человек.",
+  "difficulty": "medium"
+}

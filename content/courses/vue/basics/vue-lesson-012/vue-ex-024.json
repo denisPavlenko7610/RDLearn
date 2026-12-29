@@ -8,7 +8,7 @@
   "title": "Тишина после ухода",
   "purpose": "Таймер ушедшего компонента тратит силы впустую.",
   "statement": "После скрытия `Beep` счётчик `beeps` продолжает расти. Останови таймер, когда компонент убрали.",
-  "starterCode": "<script setup>\nimport {ref} from 'vue';\nimport Beep from './Beep.vue';\nimport {beeps} from './bell.ts';\n\nconst shown = ref(true);\nconst verdict = ref('');\n\nfunction check() {\n    const before = beeps.value;\n    setTimeout(() => (verdict.value = beeps.value === before ? 'тихо' : 'пищит'), 150);\n}\n</script>\n\n<template>\n    <Beep v-if=\"shown\" />\n    <button class=\"hide\" @click=\"shown = false\">Убрать</button>\n    <button class=\"check\" @click=\"check\">Послушать</button>\n    <p>{{ verdict }}</p>\n</template>\n\n<!-- Beep.vue -->\n<script setup>\nimport {onMounted} from 'vue';\nimport {beeps} from './bell.ts';\n\nlet timer;\n\nonMounted(() => (timer = setInterval(() => beeps.value++, 20)));\n</script>\n\n<template><b>бип</b></template>\n\n// bell.ts\nimport {ref} from 'vue';\n\nexport const beeps = ref(0);\n",
+  "starterCode": "<script setup>\nimport {ref} from 'vue';\nimport Beep from './Beep.vue';\nimport {beeps} from './bell.ts';\n\nconst shown = ref(true);\nconst verdict = ref('');\n\nfunction check() {\n    const before = beeps.value;\n    setTimeout(() => (verdict.value = beeps.value === before ? 'тихо' : 'пищит'), 400);\n}\n</script>\n\n<template>\n    <Beep v-if=\"shown\" />\n    <button class=\"hide\" @click=\"shown = false\">Убрать</button>\n    <button class=\"check\" @click=\"check\">Послушать</button>\n    <p>{{ verdict }}</p>\n</template>\n\n<!-- Beep.vue -->\n<script setup>\nimport {onMounted} from 'vue';\nimport {beeps} from './bell.ts';\n\nlet timer;\n\nonMounted(() => (timer = setInterval(() => beeps.value++, 20)));\n</script>\n\n<template><b>бип</b></template>\n\n// bell.ts\nimport {ref} from 'vue';\n\nexport const beeps = ref(0);\n",
   "tests": [
     {
       "id": "goal-1",
@@ -19,7 +19,7 @@
         "click .hide",
         "wait 60",
         "click .check",
-        "wait 300"
+        "wait 700"
       ]
     }
   ],
@@ -28,7 +28,7 @@
     "`onUnmounted`.",
     "onUnmounted(() => clearInterval(timer));"
   ],
-  "solution": "<script setup>\nimport {ref} from 'vue';\nimport Beep from './Beep.vue';\nimport {beeps} from './bell.ts';\n\nconst shown = ref(true);\nconst verdict = ref('');\n\nfunction check() {\n    const before = beeps.value;\n    setTimeout(() => (verdict.value = beeps.value === before ? 'тихо' : 'пищит'), 150);\n}\n</script>\n\n<template>\n    <Beep v-if=\"shown\" />\n    <button class=\"hide\" @click=\"shown = false\">Убрать</button>\n    <button class=\"check\" @click=\"check\">Послушать</button>\n    <p>{{ verdict }}</p>\n</template>\n\n<!-- Beep.vue -->\n<script setup>\nimport {onMounted, onUnmounted} from 'vue';\nimport {beeps} from './bell.ts';\n\nlet timer;\n\nonMounted(() => (timer = setInterval(() => beeps.value++, 20)));\nonUnmounted(() => clearInterval(timer));\n</script>\n\n<template><b>бип</b></template>\n\n// bell.ts\nimport {ref} from 'vue';\n\nexport const beeps = ref(0);\n",
+  "solution": "<script setup>\nimport {ref} from 'vue';\nimport Beep from './Beep.vue';\nimport {beeps} from './bell.ts';\n\nconst shown = ref(true);\nconst verdict = ref('');\n\nfunction check() {\n    const before = beeps.value;\n    setTimeout(() => (verdict.value = beeps.value === before ? 'тихо' : 'пищит'), 400);\n}\n</script>\n\n<template>\n    <Beep v-if=\"shown\" />\n    <button class=\"hide\" @click=\"shown = false\">Убрать</button>\n    <button class=\"check\" @click=\"check\">Послушать</button>\n    <p>{{ verdict }}</p>\n</template>\n\n<!-- Beep.vue -->\n<script setup>\nimport {onMounted, onUnmounted} from 'vue';\nimport {beeps} from './bell.ts';\n\nlet timer;\n\nonMounted(() => (timer = setInterval(() => beeps.value++, 20)));\nonUnmounted(() => clearInterval(timer));\n</script>\n\n<template><b>бип</b></template>\n\n// bell.ts\nimport {ref} from 'vue';\n\nexport const beeps = ref(0);\n",
   "explanation": "Включили при появлении, выключили при уходе: пара сошлась.",
   "difficulty": "medium"
 }

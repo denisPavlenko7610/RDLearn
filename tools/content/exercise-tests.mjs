@@ -79,6 +79,10 @@ function findTerminalProblems(terminal, goals, solution) {
     for (const name of Object.keys(wanted ?? {})) if (!services.includes(name)) problems.push(`goal ${id}: unknown service ${name}`);
   }
   if (problems.length) return problems;
+  const { prepare = [], ...bare } = terminal;
+  for (const step of replay(bare, prepare.join('\n')).steps) {
+    if (step.problem) problems.push(`prepare: "${step.command}" fails: ${step.stderr.trim()}`);
+  }
   for (const step of replay(terminal, solution).steps) {
     if (step.problem) problems.push(`solution: "${step.command}" fails: ${step.stderr.trim()}`);
   }

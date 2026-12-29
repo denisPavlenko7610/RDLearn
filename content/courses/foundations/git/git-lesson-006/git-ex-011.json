@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "id": "git-ex-011",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Принять работу",
+  "purpose": "Так готовая задача попадает в общую линию.",
+  "statement": "Ветка `lamp` готова. Влей её в `main` и удали.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "prepare": [
+      "git init",
+      "echo \"стена\" > hall.txt",
+      "git add .",
+      "git commit -m \"Стена\"",
+      "git switch -c lamp",
+      "echo \"лампа\" >> hall.txt",
+      "git commit -am \"Повесить лампу\""
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Лампа в main",
+      "git": {
+        "/home/trainee/station": {
+          "head": "main",
+          "branches": {
+            "main": {
+              "files": {
+                "hall.txt": "стена\nлампа"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Ветка lamp убрана",
+      "git": {
+        "/home/trainee/station": {
+          "branches": {
+            "lamp": null
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "Сначала встань в ту ветку, которая должна измениться.",
+    "`git merge lamp`, затем `git branch -d lamp`."
+  ],
+  "solution": "git switch main\ngit merge lamp\ngit branch -d lamp",
+  "explanation": "У `main` не было своих новых коммитов, поэтому хватило fast-forward.",
+  "difficulty": "easy"
+}

@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "id": "git-ex-911",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Генеральная уборка",
+  "purpose": "Старые ветки мешают найти живые.",
+  "request": {
+    "programId": "old-branches",
+    "speaker": "delta",
+    "mood": "thinking",
+    "text": "На сервере ветка `old-siren`. Сирена давно в `main`. Воет исправно. Ветка всё ещё ждёт, что её позовут.",
+    "after": {
+      "mood": "happy",
+      "text": "Чисто! Сирена осталась, ветка нет. Тихо стало. Кроме сирены."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Кто-то завёл ветку `old-siren-2`. Я слышу её шаги."
+    }
+  },
+  "statement": "Ветка `old-siren` уже влита в `main`. Удали её и у себя, и на сервере.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "git": {
+      "remotes": {
+        "https://git.horizon.example/siren.git": {}
+      }
+    },
+    "prepare": [
+      "git clone https://git.horizon.example/siren.git .",
+      "echo \"сирена\" > siren.txt",
+      "git add .",
+      "git commit -m \"Начало\"",
+      "git push",
+      "git switch -c old-siren",
+      "echo \"громче\" >> siren.txt",
+      "git commit -am \"Сделать громче\"",
+      "git push -u origin old-siren",
+      "git switch main",
+      "git merge old-siren",
+      "git push"
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Местной ветки нет, работа в main",
+      "git": {
+        "/home/trainee/station": {
+          "branches": {
+            "old-siren": null,
+            "main": {
+              "has": [
+                "Сделать громче"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "На сервере ветки тоже нет",
+      "git": {
+        "https://git.horizon.example/siren.git": {
+          "branches": {
+            "old-siren": null,
+            "main": {
+              "commits": 2
+            }
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "Это два разных действия.",
+    "`git branch -d old-siren` и `git push origin --delete old-siren`."
+  ],
+  "solution": "git branch -d old-siren\ngit push origin --delete old-siren",
+  "explanation": "Коммиты никуда не делись: они часть `main`. Удалились только метки.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "id": "git-ex-916",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Освежить PR",
+  "purpose": "Так приводят в порядок открытый PR, пока main ушла вперёд.",
+  "request": {
+    "programId": "fresh-train",
+    "speaker": "vera",
+    "mood": "thinking",
+    "text": "Моя ветка на сервере стоит у старой платформы. Попросили перецепить к новой, ровно, без муфт. И чтобы сервер не обиделся.",
+    "after": {
+      "mood": "proud",
+      "text": "Состав подан, пломбы целы. Отправление вовремя."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Арсен попросил прицепить ещё вагон-ресторан. Без ресторана."
+    }
+  },
+  "statement": "Ты в ветке `night`, она уже на сервере. Забери новое, поставь ветку поверх `origin/main` и обнови её на сервере безопасным способом.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "git": {
+      "remotes": {
+        "https://git.horizon.example/train.git": {}
+      }
+    },
+    "prepare": [
+      "git clone https://git.horizon.example/train.git .",
+      "echo \"локомотив\" > train.txt",
+      "git add .",
+      "git commit -m \"Локомотив\"",
+      "git push",
+      "git switch -c night",
+      "echo \"вагон\" > w1.txt",
+      "git add .",
+      "git commit -m \"Вагон\"",
+      "git push -u origin night",
+      "git clone https://git.horizon.example/train.git ~/arsen",
+      "cd ~/arsen",
+      "echo \"новый локомотив\" > train.txt",
+      "git commit -am \"Сменить локомотив\"",
+      "git push"
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Ветка на сервере поверх новой main",
+      "git": {
+        "https://git.horizon.example/train.git": {
+          "branches": {
+            "night": {
+              "commits": 3,
+              "merges": 0,
+              "has": [
+                "Сменить локомотив",
+                "Вагон"
+              ]
+            },
+            "main": {
+              "commits": 2
+            }
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "`git fetch` обновит метку `origin/main`.",
+    "После `git rebase origin/main` обычный `push` откажет: нужен `--force-with-lease`."
+  ],
+  "solution": "git fetch\ngit rebase origin/main\ngit push --force-with-lease",
+  "explanation": "В PR остались те же изменения, но поверх свежей `main`.",
+  "difficulty": "hard"
+}

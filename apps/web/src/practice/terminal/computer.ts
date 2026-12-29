@@ -1,3 +1,4 @@
+import {createGitState, createRepository, type GitState, type RemoteRepository} from './git/model.ts';
 /** The pretend computer: what an exercise describes and what the commands change. See Docs/ADR-021. */
 export interface TerminalProcess {
     pid: number;
@@ -70,10 +71,28 @@ export interface TerminalSetup {
     processes?: TerminalProcess[];
     services?: TerminalService[];
     hosts?: TerminalHost[];
+    /** Git works everywhere; this describes what is there before the learner comes. */
+    git?: {
+        /** Nobody has introduced themselves to Git yet. */
+        anonymous?: true;
+        /** Repositories that others see, by address; branches in `closed` change only through a pull request. */
+        remotes?: Record<string, {closed?: string[]}>;
+    };
+    /** Lines run before the learner sees the terminal: they make the history of a repository. */
+    prepare?: string[];
 }
 
 export type ShellProblem =
-    'unknown-command' | 'unsupported' | 'usage' | 'path' | 'folder' | 'process' | 'network' | 'permission' | 'service';
+    | 'unknown-command'
+    | 'unsupported'
+    | 'usage'
+    | 'path'
+    | 'folder'
+    | 'process'
+    | 'network'
+    | 'permission'
+    | 'service'
+    | 'git';
 
 export interface TerminalRequest {
     method: string;
@@ -99,6 +118,7 @@ export interface ShellState {
     nextPid: number;
     services: (TerminalService & {pid?: number; log: string})[];
     requests: TerminalRequest[];
+    git: GitState;
     /** Pages with `once` that have already answered. */
     answered: Set<TerminalPage>;
     /** The exit code of the last command. */
@@ -114,6 +134,9 @@ export interface ShellState {
 /** Doubling a file with `cat` must not eat the memory of the page. */
 export const maxFileLength = 100_000;
 export const userName = 'trainee';
+/** Who signs the commits of the learner until Git is told otherwise. */
+const learnerName = 'Trainee';
+const learnerEmail = 'trainee@horizon.example';
 
 export class ShellError extends Error {
     readonly problem: ShellProblem;
@@ -218,6 +241,19 @@ export function remove(state: ShellState, path: string) {
     state.written.delete(path);
 }
 
+function createGit({git}: TerminalSetup): GitState {
+    const state = createGitState();
+    if (!git?.anonymous) {
+        state.settings.set('user.name', learnerName);
+        state.settings.set('user.email', learnerEmail);
+    }
+    for (const [address, {closed = []}] of Object.entries(git?.remotes ?? {})) {
+        const remote: RemoteRepository = {...createRepository(''), closed};
+        state.remotes.set(address, remote);
+    }
+    return state;
+}
+
 export function createShell(setup: TerminalSetup): ShellState {
     const files = new Map<string, string | null>([['/', null]]);
     for (const [path, text] of Object.entries({...setup.files, [setup.home]: null, [setup.cwd]: null})) {
@@ -250,6 +286,7 @@ export function createShell(setup: TerminalSetup): ShellState {
         nextPid: Math.max(300, ...(setup.processes ?? []).map(process => process.pid)) + 1,
         services: (setup.services ?? []).map(service => ({...service, log: service.log ?? ''})),
         requests: [],
+        git: createGit(setup),
         answered: new Set(),
         code: 0,
         stderr: '',

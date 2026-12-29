@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "id": "git-ex-909",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Посылка от Даши",
+  "purpose": "Незаконченное на сервер не отправляют, а законченное не забывают.",
+  "request": {
+    "programId": "parcel-list",
+    "speaker": "dasha",
+    "mood": "neutral",
+    "text": "Список посылок у меня в кармане. На сервере он вчерашний. В кармане дырка. Кажется, пора отправлять.",
+    "after": {
+      "mood": "happy",
+      "text": "Отправила! Дырка осталась, но теперь она мне не страшна."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Посылка вернулась. Внутри тот же список и конфета."
+    }
+  },
+  "statement": "В `parcels.txt` есть несохранённая строка, а один коммит ещё не отправлен. Сохрани строку вторым коммитом и отправь на сервер всё.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "git": {
+      "remotes": {
+        "https://git.horizon.example/parcels.git": {}
+      }
+    },
+    "prepare": [
+      "git clone https://git.horizon.example/parcels.git .",
+      "echo \"Порт: ящик\" > parcels.txt",
+      "git add .",
+      "git commit -m \"Начать список\"",
+      "git push",
+      "echo \"Кафе: зёрна\" >> parcels.txt",
+      "git commit -am \"Добавить зёрна\"",
+      "echo \"Депо: письмо\" >> parcels.txt"
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "На сервере все три посылки",
+      "git": {
+        "https://git.horizon.example/parcels.git": {
+          "branches": {
+            "main": {
+              "commits": 3,
+              "files": {
+                "parcels.txt": "Порт: ящик\nКафе: зёрна\nДепо: письмо"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "`git status` расскажет и про правку, и про неотправленный коммит.",
+    "Одного `git push` хватит на все коммиты сразу."
+  ],
+  "solution": "git commit -am \"Добавить письмо\"\ngit push",
+  "explanation": "`push` отправляет все коммиты, которых нет на сервере, а не только последний.",
+  "difficulty": "medium"
+}

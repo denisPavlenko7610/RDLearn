@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "id": "git-ex-021",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Поделиться веткой",
+  "purpose": "Чтобы работу увидели, ветку нужно отправить хотя бы раз.",
+  "statement": "Создай ветку `jazz`, допиши в `air.txt` строку `23:00 джаз`, сделай коммит и отправь ветку на сервер.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "git": {
+      "remotes": {
+        "https://git.horizon.example/air.git": {}
+      }
+    },
+    "prepare": [
+      "git clone https://git.horizon.example/air.git .",
+      "echo \"20:00 погода\" > air.txt",
+      "git add .",
+      "git commit -m \"Начало\"",
+      "git push"
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "На сервере появилась ветка jazz",
+      "git": {
+        "https://git.horizon.example/air.git": {
+          "branches": {
+            "jazz": {
+              "commits": 2,
+              "files": {
+                "air.txt": "20:00 погода\n23:00 джаз"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "main на сервере прежняя",
+      "git": {
+        "https://git.horizon.example/air.git": {
+          "branches": {
+            "main": {
+              "commits": 1
+            },
+            "jazz": {}
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "Обычный `git push` откажет и сам покажет нужную команду.",
+    "`git push -u origin jazz`."
+  ],
+  "solution": "git switch -c jazz\necho \"23:00 джаз\" >> air.txt\ngit commit -am \"Поставить джаз\"\ngit push -u origin jazz",
+  "explanation": "`main` на сервере не изменилась: туда работа попадёт после проверки.",
+  "difficulty": "easy"
+}

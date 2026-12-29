@@ -56,8 +56,8 @@ async function checkGoal(goal: PageGoal, kind: LivePageKind, source: string): Pr
     }
     let problem = findPageProblem(goal, document);
     // Browsers slow down the timers of hidden frames, so a goal that ends with waiting gets more time.
-    const patience = goal.steps?.at(-1)?.startsWith('wait ') ? maxExtraWait : 0;
-    for (let waited = 0; problem && failure === undefined && waited < patience; waited += retryPause) {
+    const end = performance.now() + (goal.steps?.at(-1)?.startsWith('wait ') ? maxExtraWait : 0);
+    while (problem && failure === undefined && performance.now() < end) {
         await doStep(`wait ${retryPause}`);
         problem = findPageProblem(goal, document);
     }

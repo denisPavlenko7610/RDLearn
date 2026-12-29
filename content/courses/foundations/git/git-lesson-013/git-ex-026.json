@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "git-ex-026",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Забытый файл",
+  "purpose": "Коммит без нужного файла чинят, а не догоняют вторым.",
+  "statement": "Коммит `Добавить датчик` сделан, но файл `sensor.txt` в него не попал. Добавь его в тот же коммит. Подпись менять не нужно.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "prepare": [
+      "git init",
+      "echo \"щит\" > board.txt",
+      "git add .",
+      "git commit -m \"Начало\"",
+      "echo \"щит, датчик\" > board.txt",
+      "git commit -am \"Добавить датчик\"",
+      "echo \"датчик 7\" > sensor.txt"
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Файл в том же коммите",
+      "git": {
+        "/home/trainee/station": {
+          "clean": true,
+          "branches": {
+            "main": {
+              "commits": 2,
+              "has": [
+                "Добавить датчик"
+              ],
+              "files": {
+                "sensor.txt": "датчик 7",
+                "board.txt": "щит, датчик"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "Сначала файл кладут в индекс.",
+    "`git commit --amend --no-edit` оставит подпись прежней."
+  ],
+  "solution": "git add sensor.txt\ngit commit --amend --no-edit",
+  "explanation": "В истории один полный коммит вместо «Добавить датчик» и «Забыл файл».",
+  "difficulty": "medium"
+}

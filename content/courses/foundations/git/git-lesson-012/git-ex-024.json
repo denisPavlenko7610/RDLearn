@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "id": "git-ex-024",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Коммит не в ту ветку",
+  "purpose": "Сервер защитил main, но коммит уже лежит в твоей main.",
+  "statement": "Коммит по привычке сделан в `main`, и сервер его не принял. Отправь этот коммит веткой `night-light`, а свою `main` верни туда, где она на сервере.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "git": {
+      "remotes": {
+        "https://git.horizon.example/light.git": {
+          "closed": [
+            "main"
+          ]
+        }
+      }
+    },
+    "prepare": [
+      "git clone https://git.horizon.example/light.git .",
+      "echo \"свет: белый\" > light.txt",
+      "git add .",
+      "git commit -m \"Начало\"",
+      "git push",
+      "echo \"свет: тёплый\" > light.txt",
+      "git commit -am \"Тёплый свет ночью\""
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Работа на сервере в своей ветке",
+      "git": {
+        "https://git.horizon.example/light.git": {
+          "branches": {
+            "night-light": {
+              "commits": 2,
+              "files": {
+                "light.txt": "свет: тёплый"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Твоя main снова как на сервере",
+      "git": {
+        "/home/trainee/station": {
+          "branches": {
+            "main": {
+              "commits": 1
+            },
+            "night-light": {}
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "Новая ветка запомнит коммит, поэтому сначала создай её: `git branch night-light`.",
+    "`git reset --hard origin/main` вернёт `main`, потом отправь `night-light`."
+  ],
+  "solution": "git branch night-light\ngit reset --hard origin/main\ngit push -u origin night-light",
+  "explanation": "Ветка удержала коммит, поэтому сброс `main` ничего не потерял.",
+  "difficulty": "medium"
+}

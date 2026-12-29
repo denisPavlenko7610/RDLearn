@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "git-ex-006",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Кто нагрел оранжерею",
+  "purpose": "История отвечает на вопрос «когда это поменялось».",
+  "statement": "В одном из коммитов температура стала 40. Найди его и покажи с правками. Потом создай файл `answer.txt` с подписью этого коммита.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "prepare": [
+      "git init",
+      "echo \"температура 22\" > garden.txt",
+      "git add .",
+      "git commit -m \"Настроить оранжерею\"",
+      "echo \"полив 3\" >> garden.txt",
+      "git commit -am \"Поливать чаще\"",
+      "echo \"температура 40\" > garden.txt",
+      "echo \"полив 3\" >> garden.txt",
+      "git commit -am \"Сделать уютнее\"",
+      "echo \"свет 8\" >> garden.txt",
+      "git commit -am \"Добавить свет\""
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Правки коммита показаны",
+      "printed": "-температура 22\n+температура 40"
+    },
+    {
+      "id": "goal-2",
+      "title": "Подпись записана в ответ",
+      "contents": {
+        "/home/trainee/station/answer.txt": "Сделать уютнее"
+      }
+    }
+  ],
+  "hints": [
+    "Слово «40» когда-то появилось в файле. Какой ключ `git log` ищет такие коммиты?",
+    "`git log -S 40 --oneline`, потом `git show номер`."
+  ],
+  "solution": "git log -S 40 --oneline\ngit show HEAD~1\necho \"Сделать уютнее\" > answer.txt",
+  "explanation": "`-S` нашёл коммит сразу, без просмотра всех подряд.",
+  "difficulty": "medium"
+}

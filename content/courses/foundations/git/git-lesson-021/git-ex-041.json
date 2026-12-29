@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "id": "git-ex-041",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Кто съел грушу",
+  "purpose": "Двоичный поиск по истории находит виновный коммит за пару шагов.",
+  "statement": "Сейчас в `pear.txt` написано `груши нет`, а в первом коммите (`HEAD~6`) груша была. Найди через `git bisect` коммит, где она пропала, и заверши поиск.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "prepare": [
+      "git init",
+      "echo \"груша на месте\" > pear.txt",
+      "git add .",
+      "git commit -m \"8:00\"",
+      "echo \"x\" > a.txt",
+      "git add . && git commit -m \"9:00\"",
+      "echo \"груши нет\" > pear.txt",
+      "git commit -am \"10:00 приходил кот\"",
+      "echo \"xx\" > a.txt",
+      "git commit -am \"11:00\"",
+      "echo \"xxx\" > a.txt",
+      "git commit -am \"12:00\"",
+      "echo \"xxxx\" > a.txt",
+      "git commit -am \"13:00\"",
+      "echo \"xxxxx\" > a.txt",
+      "git commit -am \"14:00\""
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Виновный коммит найден",
+      "printed": "is the first bad commit"
+    },
+    {
+      "id": "goal-2",
+      "title": "Это визит кота",
+      "printed": "    10:00 приходил кот\n"
+    },
+    {
+      "id": "goal-3",
+      "title": "Ты снова в main",
+      "git": {
+        "/home/trainee/station": {
+          "head": "main",
+          "branches": {
+            "main": {
+              "commits": 7
+            }
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "`git bisect start`, `git bisect bad`, `git bisect good HEAD~6`.",
+    "На каждой остановке смотри `cat pear.txt` и отвечай `good` или `bad`. В конце `git bisect reset`."
+  ],
+  "solution": "git bisect start\ngit bisect bad\ngit bisect good HEAD~6\ncat pear.txt\ngit bisect bad\ncat pear.txt\ngit bisect bad\ncat pear.txt\ngit bisect good\ngit bisect reset",
+  "explanation": "Шесть подозреваемых, и всего три проверки.",
+  "difficulty": "easy"
+}

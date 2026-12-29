@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "id": "git-ex-033",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Крышка для сахара",
+  "purpose": "Одно исправление нужно сейчас, остальное подождёт.",
+  "statement": "В ветке `new-kitchen` последний коммит `Закрыть сахар`. Перенеси в `main` только его.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "prepare": [
+      "git init",
+      "echo \"сахар открыт\" > sugar.txt",
+      "git add .",
+      "git commit -m \"Начало\"",
+      "git switch -c new-kitchen",
+      "echo \"полплиты\" > stove.txt",
+      "git add .",
+      "git commit -m \"Начать плиту\"",
+      "echo \"сахар закрыт\" > sugar.txt",
+      "git commit -am \"Закрыть сахар\""
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "В main только крышка",
+      "git": {
+        "/home/trainee/station": {
+          "branches": {
+            "main": {
+              "commits": 2,
+              "has": [
+                "Закрыть сахар"
+              ],
+              "lacks": [
+                "Начать плиту"
+              ],
+              "files": {
+                "sugar.txt": "сахар закрыт",
+                "stove.txt": null
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "Встань в `main`: коммит появится там, где стоишь.",
+    "Имя ветки значит её последний коммит: `git cherry-pick new-kitchen`."
+  ],
+  "solution": "git switch main\ngit cherry-pick new-kitchen",
+  "explanation": "Плита осталась в своей ветке, а сахар закрыт уже сейчас.",
+  "difficulty": "easy"
+}

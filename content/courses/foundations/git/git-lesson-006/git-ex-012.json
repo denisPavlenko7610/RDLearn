@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "id": "git-ex-012",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Видно, где была задача",
+  "purpose": "Коммит слияния сохраняет границы задачи в истории.",
+  "statement": "Влей ветку `rails` в `main` так, чтобы появился коммит слияния, хотя можно обойтись и без него.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "prepare": [
+      "git init",
+      "echo \"опора\" > tunnel.txt",
+      "git add .",
+      "git commit -m \"Опора\"",
+      "git switch -c rails",
+      "echo \"рельс 1\" >> tunnel.txt",
+      "git commit -am \"Первый рельс\"",
+      "echo \"рельс 2\" >> tunnel.txt",
+      "git commit -am \"Второй рельс\""
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "В main есть коммит слияния",
+      "git": {
+        "/home/trainee/station": {
+          "branches": {
+            "main": {
+              "commits": 4,
+              "merges": 1,
+              "files": {
+                "tunnel.txt": "опора\nрельс 1\nрельс 2"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "Обычное слияние здесь просто передвинет метку.",
+    "За это отвечает ключ `--no-ff`."
+  ],
+  "solution": "git switch main\ngit merge --no-ff rails -m \"Проложить рельсы\"",
+  "explanation": "`main` помнит, что два коммита были одной задачей: их объединяет коммит слияния.",
+  "difficulty": "medium"
+}

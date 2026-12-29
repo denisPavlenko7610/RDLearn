@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "id": "git-ex-920",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Кот на зарплате",
+  "purpose": "Проверка из двух строк бережёт от самой частой ошибки.",
+  "request": {
+    "programId": "cat-on-salary",
+    "speaker": "delta",
+    "mood": "neutral",
+    "text": "Кот устал спрашивать «А точно?». Хочет, чтобы спрашивал скрипт. Я обещала коту выходной.",
+    "after": {
+      "mood": "happy",
+      "text": "Скрипт не пустил проверочный текст. Кот спит. Город спокоен."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Кот вернулся на пост. Скучно, говорит. Теперь проверяет скрипт."
+    }
+  },
+  "statement": "Напиши хук `pre-commit`: если в `board.txt` есть слово `ПРОВЕРКА`, он останавливает коммит. Включи его и убедись, что коммит с текущим `board.txt` не проходит. Потом поменяй текст на `добро пожаловать` и сохрани.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "prepare": [
+      "git init",
+      "echo \"ждём поезд\" > board.txt",
+      "git add .",
+      "git commit -m \"Начало\"",
+      "echo \"ПРОВЕРКА\" > board.txt"
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Хук на месте и включён",
+      "exists": [
+        "/home/trainee/station/.git/hooks/pre-commit"
+      ],
+      "modes": {
+        "/home/trainee/station/.git/hooks/pre-commit": "755"
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Хук нашёл проверочный текст",
+      "printed": "ПРОВЕРКА\n"
+    },
+    {
+      "id": "goal-3",
+      "title": "В истории только хороший текст",
+      "git": {
+        "/home/trainee/station": {
+          "clean": true,
+          "branches": {
+            "main": {
+              "commits": 2,
+              "files": {
+                "board.txt": "добро пожаловать"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "Хватит двух строк: `grep ПРОВЕРКА board.txt && exit 1` и `exit 0`. Файл удобно создать через `nano .git/hooks/pre-commit`.",
+    "Не забудь `chmod +x .git/hooks/pre-commit`."
+  ],
+  "solution": "nano .git/hooks/pre-commit --text \"grep ПРОВЕРКА board.txt && exit 1\\nexit 0\\n\"\nchmod +x .git/hooks/pre-commit\ngit commit -am \"Обновить табло\"\necho \"добро пожаловать\" > board.txt\ngit commit -am \"Поприветствовать гостей\"",
+  "explanation": "`grep` находит слово и возвращает успех, поэтому срабатывает `exit 1`. Слова нет, и скрипт доходит до `exit 0`.",
+  "difficulty": "hard"
+}

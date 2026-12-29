@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "id": "git-ex-018",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Проект переезжает на сервер",
+  "purpose": "Так начинают, когда код уже написан, а репозиторий на сервере пустой.",
+  "statement": "История есть только в этой папке. Подключи адрес `https://git.horizon.example/lamp.git` под именем `origin` и отправь туда ветку `main`, запомнив пару.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "git": {
+      "remotes": {
+        "https://git.horizon.example/lamp.git": {}
+      }
+    },
+    "prepare": [
+      "git init",
+      "echo \"лампа\" > lamp.txt",
+      "git add .",
+      "git commit -m \"Начать проект\"",
+      "echo \"провод\" >> lamp.txt",
+      "git commit -am \"Добавить провод\""
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Вся история на сервере",
+      "git": {
+        "https://git.horizon.example/lamp.git": {
+          "branches": {
+            "main": {
+              "commits": 2,
+              "files": {
+                "lamp.txt": "лампа\nпровод"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "`git remote add имя адрес`.",
+    "Для первой отправки нужен ключ `-u`."
+  ],
+  "solution": "git remote add origin https://git.horizon.example/lamp.git\ngit push -u origin main",
+  "explanation": "Теперь `git push` и `git pull` работают без уточнений.",
+  "difficulty": "medium"
+}

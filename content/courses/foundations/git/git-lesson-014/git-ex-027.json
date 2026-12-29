@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "git-ex-027",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Вернуть схему",
+  "purpose": "Неудачную правку проще отменить, чем вычищать руками.",
+  "statement": "В `scheme.txt` лишняя правка. Верни файл к версии из последнего коммита. Правку в `notes.txt` не трогай.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "prepare": [
+      "git init",
+      "echo \"схема верная\" > scheme.txt",
+      "echo \"заметки\" > notes.txt",
+      "git add .",
+      "git commit -m \"Начало\"",
+      "echo \"схема с пятном\" > scheme.txt",
+      "echo \"новая мысль\" >> notes.txt"
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Схема как в последнем коммите",
+      "contents": {
+        "/home/trainee/station/scheme.txt": "схема верная"
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Заметки не пострадали",
+      "contents": {
+        "/home/trainee/station/notes.txt": "заметки\nновая мысль"
+      }
+    }
+  ],
+  "hints": [
+    "Команда принимает имя файла, поэтому второй файл не пострадает.",
+    "`git restore scheme.txt`."
+  ],
+  "solution": "git restore scheme.txt",
+  "explanation": "Вернулся один файл. Точка вместо имени вернула бы сразу всё.",
+  "difficulty": "easy"
+}

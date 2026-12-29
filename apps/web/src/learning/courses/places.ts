@@ -130,6 +130,14 @@ export const modulePlaces: Readonly<Record<string, PlaceId>> = {
     'alg-sorting': 'sortingYard',
     // command-line
     'cli-files': 'terminal',
+    // git
+    'git-history': 'library',
+    'git-branches': 'sortingYard',
+    'git-conflicts': 'bureau',
+    'git-remote': 'postOffice',
+    'git-review': 'signboard',
+    'git-undo': 'workshop',
+    'git-tools': 'toolRoom',
     // programming-intro
     'intro-programming': 'classroom',
     // csharp-patterns

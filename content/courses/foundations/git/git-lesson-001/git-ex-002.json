@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "git-ex-002",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Кто это написал",
+  "purpose": "Без имени и почты Git откажется делать коммит.",
+  "statement": "Git ещё не знает, кто ты. Представься именем `Trainee` и почтой `trainee@horizon.example`, потом сохрани правку в `log.txt` коммитом.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/log.txt": "Смена началась\n"
+    },
+    "git": {
+      "anonymous": true
+    },
+    "prepare": [
+      "git init",
+      "git config user.name Mira",
+      "git config user.email mira@horizon.example",
+      "git add log.txt",
+      "git commit -m \"Начать журнал\"",
+      "git config --unset user.name",
+      "git config --unset user.email",
+      "echo \"Насос запущен\" >> log.txt"
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Правка в истории, и она вторая",
+      "git": {
+        "/home/trainee/station": {
+          "clean": true,
+          "branches": {
+            "main": {
+              "commits": 2,
+              "files": {
+                "log.txt": "Смена началась\nНасос запущен"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "Попробуй сделать коммит: Git сам покажет две нужные команды.",
+    "`git config --global user.name \"...\"` и такая же для `user.email`."
+  ],
+  "solution": "git config --global user.name \"Trainee\"\ngit config --global user.email \"trainee@horizon.example\"\ngit commit -am \"Отметить запуск насоса\"",
+  "explanation": "Подпись стоит на каждом коммите. По ней потом находят, у кого спросить про строку.",
+  "difficulty": "easy"
+}

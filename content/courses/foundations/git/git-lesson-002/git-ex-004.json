@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "id": "git-ex-004",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Лишнее в очереди",
+  "purpose": "Перед коммитом смотрят, что именно в него войдёт.",
+  "statement": "В индекс попало всё подряд, даже личная записка `todo.txt`. Вынь её, не удаляя, и сделай коммит с остальным.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/map.txt": "Док 3\n"
+    },
+    "prepare": [
+      "git init",
+      "git add .",
+      "git commit -m \"Карта дока\"",
+      "echo \"Док 4\" >> map.txt",
+      "echo \"купить чай\" > todo.txt",
+      "git add ."
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Карта сохранена, записки в коммите нет",
+      "git": {
+        "/home/trainee/station": {
+          "staged": [],
+          "branches": {
+            "main": {
+              "commits": 2,
+              "files": {
+                "map.txt": "Док 3\nДок 4",
+                "todo.txt": null
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Записка осталась в папке",
+      "contents": {
+        "/home/trainee/station/todo.txt": "купить чай"
+      }
+    }
+  ],
+  "hints": [
+    "`git status` сам подсказывает команду, которая вынимает файл из индекса.",
+    "`git restore --staged имя`."
+  ],
+  "solution": "git restore --staged todo.txt\ngit commit -m \"Добавить док 4\"",
+  "explanation": "Файл остался в папке, просто Git о нём больше не заботится.",
+  "difficulty": "medium"
+}

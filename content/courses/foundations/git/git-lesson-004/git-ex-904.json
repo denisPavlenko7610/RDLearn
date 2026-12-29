@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "id": "git-ex-904",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Ключ под ковриком",
+  "purpose": "Секрет хранят отдельно, а в репозиторий кладут образец.",
+  "request": {
+    "programId": "key-under-mat",
+    "speaker": "delta",
+    "mood": "worried",
+    "text": "Я собиралась сохранить проект. А там `.env` с ключом от шлюза. Живым. Шлюз пока не в курсе.",
+    "after": {
+      "mood": "happy",
+      "text": "Образец вместо ключа! Новичок увидит, что вписать, а шлюз увидит, что заперт."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Кто-то вписал в образец настоящий ключ. Кот смотрит в сторону."
+    }
+  },
+  "statement": "Репозиторий пуст. Спрячь `.env` от Git, а вместо него положи файл `.env.example` со строкой `GATE_KEY=`. Сохрани коммитом код, правила и образец.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/gate.txt": "код шлюза\n",
+      "/home/trainee/station/.env": "GATE_KEY=7781\n"
+    },
+    "prepare": [
+      "git init"
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Ключ не попал в историю, образец попал",
+      "git": {
+        "/home/trainee/station": {
+          "clean": true,
+          "branches": {
+            "main": {
+              "files": {
+                ".env": null,
+                ".env.example": "GATE_KEY=",
+                "gate.txt": "код шлюза"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Рабочий файл цел",
+      "contents": {
+        "/home/trainee/station/.env": "GATE_KEY=7781"
+      }
+    }
+  ],
+  "hints": [
+    "Правило должно прятать только `.env`, а не всё, что с него начинается.",
+    "Строка `.env` в `.gitignore` совпадает с именем целиком, поэтому `.env.example` останется виден."
+  ],
+  "solution": "echo \".env\" > .gitignore\necho \"GATE_KEY=\" > .env.example\ngit add .\ngit commit -m \"Начать проект шлюза\"",
+  "explanation": "По образцу видно, какие настройки нужны, но самих секретов в истории нет.",
+  "difficulty": "medium"
+}

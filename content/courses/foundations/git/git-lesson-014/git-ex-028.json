@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "git-ex-028",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Старая версия одного файла",
+  "purpose": "Иногда нужен один файл из прошлого, а не всё прошлое.",
+  "statement": "В `scheme.txt` два коммита назад был верный текст. Верни только этот файл и сохрани новым коммитом. `notes.txt` должен остаться новым.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "prepare": [
+      "git init",
+      "echo \"схема верная\" > scheme.txt",
+      "echo \"заметки 1\" > notes.txt",
+      "git add .",
+      "git commit -m \"Начало\"",
+      "echo \"схема испорчена\" > scheme.txt",
+      "echo \"заметки 2\" > notes.txt",
+      "git commit -am \"Правки\"",
+      "echo \"заметки 3\" > notes.txt",
+      "git commit -am \"Ещё заметки\""
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Схема прежняя, заметки новые, всё в истории",
+      "git": {
+        "/home/trainee/station": {
+          "clean": true,
+          "branches": {
+            "main": {
+              "commits": 4,
+              "files": {
+                "scheme.txt": "схема верная",
+                "notes.txt": "заметки 3"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "У `restore` есть ключ, который называет источник.",
+    "`git restore --source=HEAD~2 scheme.txt`, потом коммит."
+  ],
+  "solution": "git restore --source=HEAD~2 scheme.txt\ngit commit -am \"Вернуть верную схему\"",
+  "explanation": "История не переписана: возврат записан как обычное новое изменение.",
+  "difficulty": "medium"
+}

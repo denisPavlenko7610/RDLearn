@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "id": "git-ex-915",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Ошибка уже на сервере",
+  "purpose": "В общей ветке историю не переписывают, а дополняют.",
+  "request": {
+    "programId": "public-mistake",
+    "speaker": "mira",
+    "mood": "worried",
+    "text": "Коммит с ценой ноль уже на сервере. Гости довольны. Очень довольны. Очередь до порта.",
+    "after": {
+      "mood": "happy",
+      "text": "Цена вернулась, история честная. Очередь стала обычной."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Сэм спрашивает, нельзя ли повторить. Говорит, реклама вышла отличная."
+    }
+  },
+  "statement": "Коммит `Поменять цены` поставил кофе ноль. Он в общей `main` на сервере. Отмени его так, чтобы другим не пришлось чинить свою историю, и отправь отмену.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "git": {
+      "remotes": {
+        "https://git.horizon.example/menu.git": {}
+      }
+    },
+    "prepare": [
+      "git clone https://git.horizon.example/menu.git .",
+      "echo \"кофе 100\" > price.txt",
+      "git add .",
+      "git commit -m \"Цены\"",
+      "git push",
+      "echo \"кофе 0\" > price.txt",
+      "git commit -am \"Поменять цены\"",
+      "git push"
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "На сервере верная цена и вся история",
+      "git": {
+        "https://git.horizon.example/menu.git": {
+          "branches": {
+            "main": {
+              "commits": 3,
+              "has": [
+                "Цены",
+                "Поменять цены"
+              ],
+              "files": {
+                "price.txt": "кофе 100"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "Сервер уже хранит этот коммит, поэтому `reset` не подходит.",
+    "`git revert --no-edit HEAD`, потом `git push`."
+  ],
+  "solution": "git revert --no-edit HEAD\ngit push",
+  "explanation": "Команда просто скачает ещё один коммит. Чинить у себя никому ничего не нужно.",
+  "difficulty": "hard"
+}

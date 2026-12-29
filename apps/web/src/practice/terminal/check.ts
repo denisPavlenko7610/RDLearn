@@ -1,5 +1,6 @@
 import type {RunnerResult} from '../../../../../packages/runner-protocol/protocol.ts';
 import type {ServiceStatus} from './computer.ts';
+import {isRepositoryRight, type RepositoryGoal} from './git/goal.ts';
 import {hasHeaders, isSameBody} from './network-commands.ts';
 import {replay, type ShellState, type ShellStep, type TerminalSetup} from './shell.ts';
 
@@ -32,6 +33,8 @@ export interface TerminalGoal {
         status?: number;
         times?: number;
     }[];
+    /** What the repositories became, by the folder or by the address of the server. */
+    git?: Record<string, RepositoryGoal>;
     /** Text that some command printed; what `echo` prints does not count. */
     printed?: string;
 }
@@ -80,6 +83,7 @@ export function isGoalReached(goal: TerminalGoal, state: ShellState, steps: read
             ).length;
             return wanted.times === undefined ? found > 0 : found === wanted.times;
         }) &&
+        Object.entries(goal.git ?? {}).every(([place, wanted]) => isRepositoryRight(state, place, wanted)) &&
         (goal.printed === undefined || steps.some(step => !step.echoed && step.stdout.includes(goal.printed!)))
     );
 }

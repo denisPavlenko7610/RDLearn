@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "id": "git-ex-013",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Цена кофе",
+  "purpose": "Самый обычный конфликт: одна строка, две версии.",
+  "statement": "Влей ветку `mira` в `main`. Кофе должен стоить `100`, остальное не меняй. Файл можно открыть командой `nano price.txt`.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "prepare": [
+      "git init",
+      "echo \"чай 60\" > price.txt",
+      "echo \"кофе 90\" >> price.txt",
+      "git add .",
+      "git commit -m \"Цены\"",
+      "git switch -c mira",
+      "echo \"чай 60\" > price.txt",
+      "echo \"кофе 80\" >> price.txt",
+      "git commit -am \"Скидка на кофе\"",
+      "git switch main",
+      "echo \"чай 60\" > price.txt",
+      "echo \"кофе 120\" >> price.txt",
+      "git commit -am \"Кофе подорожал\""
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Цена одна, меток нет",
+      "contents": {
+        "/home/trainee/station/price.txt": "чай 60\nкофе 100"
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Слияние закончено",
+      "git": {
+        "/home/trainee/station": {
+          "clean": true,
+          "branches": {
+            "main": {
+              "merges": 1,
+              "files": {
+                "price.txt": "чай 60\nкофе 100"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "После `git merge mira` открой файл: спорное место отмечено метками.",
+    "Оставь три строки без меток, потом `git add price.txt` и `git commit`."
+  ],
+  "solution": "git merge mira\nnano price.txt --text \"чай 60\\nкофе 100\\n\"\ngit add price.txt\ngit commit -m \"Договориться о цене кофе\"",
+  "explanation": "Правильной оказалась третья версия, и её выбрал человек, а не Git.",
+  "difficulty": "easy"
+}

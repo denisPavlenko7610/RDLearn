@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "id": "git-ex-910",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Два повара у одного меню",
+  "purpose": "Чужая правка пришла в ту же строку: решаем спор и отправляем.",
+  "request": {
+    "programId": "two-cooks",
+    "speaker": "sam",
+    "mood": "worried",
+    "text": "Мы с Тимуром одновременно меняли суп. Он уже отправил. Я тоже хочу, а меня не пускают. На моей же кухне!",
+    "after": {
+      "mood": "happy",
+      "text": "Суп общий, меню на сервере. На кухню снова пускают."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Тимур прислал третий вариант супа. Я сделал вид, что нет сети."
+    }
+  },
+  "statement": "Забери чужое так, чтобы твой коммит встал поверх. Будет конфликт в `menu.txt`: оставь строку `суп дня: гороховый с тыквой`. Закончи и отправь на сервер.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "git": {
+      "remotes": {
+        "https://git.horizon.example/menu.git": {}
+      }
+    },
+    "prepare": [
+      "git clone https://git.horizon.example/menu.git .",
+      "echo \"суп дня: луковый\" > menu.txt",
+      "git add .",
+      "git commit -m \"Меню\"",
+      "git push",
+      "git clone https://git.horizon.example/menu.git ~/timur",
+      "cd ~/timur",
+      "git config user.name Тимур",
+      "echo \"суп дня: с тыквой\" > menu.txt",
+      "git commit -am \"Суп с тыквой\"",
+      "git push",
+      "cd ~/station",
+      "echo \"суп дня: гороховый\" > menu.txt",
+      "git commit -am \"Гороховый суп\""
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "На сервере общий суп",
+      "git": {
+        "https://git.horizon.example/menu.git": {
+          "branches": {
+            "main": {
+              "commits": 3,
+              "merges": 0,
+              "files": {
+                "menu.txt": "суп дня: гороховый с тыквой"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "У тебя всё закончено",
+      "git": {
+        "/home/trainee/station": {
+          "head": "main",
+          "clean": true
+        }
+      }
+    }
+  ],
+  "hints": [
+    "`git pull --rebase` остановится и подскажет, что делать дальше.",
+    "Исправь файл, `git add menu.txt`, `git rebase --continue`, `git push`."
+  ],
+  "solution": "git pull --rebase\necho \"суп дня: гороховый с тыквой\" > menu.txt\ngit add menu.txt\ngit rebase --continue\ngit push",
+  "explanation": "При перестановке конфликт решают тем же способом, только вместо `commit` пишут `git rebase --continue`.",
+  "difficulty": "hard"
+}

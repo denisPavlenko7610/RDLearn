@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "id": "git-ex-025",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Опечатка в подписи",
+  "purpose": "Последний коммит легко поправить, пока он не ушёл на сервер.",
+  "statement": "Подпись последнего коммита `Дабавить свет`. Исправь её на `Добавить свет`, не создавая нового коммита.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "prepare": [
+      "git init",
+      "echo \"стена\" > hall.txt",
+      "git add .",
+      "git commit -m \"Начало\"",
+      "echo \"свет\" >> hall.txt",
+      "git commit -am \"Дабавить свет\""
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Подпись верная, коммитов столько же",
+      "git": {
+        "/home/trainee/station": {
+          "branches": {
+            "main": {
+              "commits": 2,
+              "has": [
+                "Добавить свет"
+              ],
+              "lacks": [
+                "Дабавить свет"
+              ]
+            }
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "Нужен ключ, который переделывает последний коммит.",
+    "`git commit --amend -m \"Добавить свет\"`."
+  ],
+  "solution": "git commit --amend -m \"Добавить свет\"",
+  "explanation": "Коммит заменён целиком, поэтому номер у него теперь другой.",
+  "difficulty": "easy"
+}

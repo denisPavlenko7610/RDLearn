@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "git-ex-016",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Взять их версию",
+  "purpose": "Спорный файл не всегда нужно править строка за строкой.",
+  "statement": "Влей `east` в `main`. Файл `route.txt` нужен целиком таким, как в `east`.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "prepare": [
+      "git init",
+      "echo \"1 Депо\" > route.txt",
+      "echo \"2 Порт\" >> route.txt",
+      "git add .",
+      "git commit -m \"Маршрут\"",
+      "git switch -c east",
+      "echo \"1 Обсерватория\" > route.txt",
+      "echo \"2 Оранжерея\" >> route.txt",
+      "git commit -am \"Восточный маршрут\"",
+      "git switch main",
+      "echo \"1 Рынок\" > route.txt",
+      "echo \"2 Порт\" >> route.txt",
+      "git commit -am \"Рынок вместо депо\""
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Маршрут восточный, слияние закончено",
+      "git": {
+        "/home/trainee/station": {
+          "clean": true,
+          "branches": {
+            "main": {
+              "merges": 1,
+              "files": {
+                "route.txt": "1 Обсерватория\n2 Оранжерея"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "Сначала начни слияние: появится конфликт.",
+    "`git checkout --theirs route.txt`, потом `git add` и коммит."
+  ],
+  "solution": "git merge east\ngit checkout --theirs route.txt\ngit add route.txt\ngit commit -m \"Принять восточный маршрут\"",
+  "explanation": "`theirs` это пришедшая сторона. Открывать файл не понадобилось.",
+  "difficulty": "medium"
+}

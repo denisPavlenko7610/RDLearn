@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "id": "git-ex-901",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Четыре последние версии",
+  "purpose": "История заменяет папку, полную копий.",
+  "request": {
+    "programId": "one-true-scheme",
+    "speaker": "iona",
+    "mood": "worried",
+    "text": "Рен собирал насос по файлу «точно», Мира по файлу «новая». Насос теперь качает в обе стороны.",
+    "after": {
+      "mood": "happy",
+      "text": "Одна схема, одна история. Насос определился с направлением."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Рен завёл файл «схема-git.txt». На всякий случай."
+    }
+  },
+  "statement": "Верная схема лежит в `scheme-new.txt`. Начни историю в этой папке так: в первом коммите только `scheme.txt` с верным текстом. Лишние `scheme-new.txt` и `scheme-old.txt` удали.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/scheme.txt": "Напор: 2\n",
+      "/home/trainee/station/scheme-new.txt": "Напор: 6\n",
+      "/home/trainee/station/scheme-old.txt": "Напор: 1\n"
+    }
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "В папке осталась одна схема",
+      "missing": [
+        "/home/trainee/station/scheme-new.txt",
+        "/home/trainee/station/scheme-old.txt"
+      ],
+      "contents": {
+        "/home/trainee/station/scheme.txt": "Напор: 6"
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "В первом коммите только она",
+      "git": {
+        "/home/trainee/station": {
+          "clean": true,
+          "branches": {
+            "main": {
+              "commits": 1,
+              "files": {
+                "scheme.txt": "Напор: 6",
+                "scheme-new.txt": null,
+                "scheme-old.txt": null
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "Сначала порядок в папке: `mv` заменит старый файл новым.",
+    "`rm` уберёт лишнее, а потом обычные `git init`, `git add`, `git commit`."
+  ],
+  "solution": "mv scheme-new.txt scheme.txt\nrm scheme-old.txt\ngit init\ngit add scheme.txt\ngit commit -m \"Записать верную схему\"",
+  "explanation": "Лишние копии больше не нужны: каждую прежнюю версию хранит история.",
+  "difficulty": "easy"
+}

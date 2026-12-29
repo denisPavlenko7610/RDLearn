@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "id": "git-ex-912",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Замечания следователя",
+  "purpose": "Замечания исправляют в той же ветке, PR обновится сам.",
+  "request": {
+    "programId": "review-notes",
+    "speaker": "mark",
+    "mood": "thinking",
+    "text": "Осмотрел вашу ветку `alarm`. Опечатка в слове «тревога» и лишний файл `cat.txt`. Кот к делу не относится.",
+    "after": {
+      "mood": "proud",
+      "text": "Замечания устранены. Кот переведён в свидетели."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "В новой ветке снова кот. Он явно пользуется доверием."
+    }
+  },
+  "statement": "Ты в ветке `alarm`, она уже на сервере. Исправь в `alarm.txt` текст на `тревога: да`, удали `cat.txt` и отправь всё одним коммитом в ту же ветку.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "git": {
+      "remotes": {
+        "https://git.horizon.example/alarm.git": {
+          "closed": [
+            "main"
+          ]
+        }
+      }
+    },
+    "prepare": [
+      "git clone https://git.horizon.example/alarm.git .",
+      "echo \"сирена\" > siren.txt",
+      "git add .",
+      "git commit -m \"Начало\"",
+      "git push",
+      "git switch -c alarm",
+      "echo \"тривога: да\" > alarm.txt",
+      "echo \"мяу\" > cat.txt",
+      "git add .",
+      "git commit -m \"Добавить тревогу\"",
+      "git push -u origin alarm"
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Опечатки и кота больше нет",
+      "git": {
+        "https://git.horizon.example/alarm.git": {
+          "branches": {
+            "alarm": {
+              "commits": 3,
+              "files": {
+                "alarm.txt": "тревога: да",
+                "cat.txt": null
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "`git rm cat.txt` удаляет файл и сразу кладёт удаление в индекс.",
+    "`git commit -am` захватит и правку, и удаление."
+  ],
+  "solution": "echo \"тревога: да\" > alarm.txt\ngit rm cat.txt\ngit commit -am \"Исправить по замечаниям\"\ngit push",
+  "explanation": "Для ревьюера появился один новый коммит, и видно, что именно исправлено.",
+  "difficulty": "medium"
+}

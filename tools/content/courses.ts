@@ -5,8 +5,8 @@ export const luaCourseDirectories = ["lua/basics"];
 export const scriptCourseDirectories = ["javascript/basics", "typescript/basics", "sql/basics"];
 /** HTML, CSS and frameworks: e2e/web-pages.spec.ts draws their pages in a browser. */
 export const pageCourseDirectories = ["html-css/basics", "react/basics", "vue/basics", "angular/basics"];
-export const courseDirectories = ["csharp/basic", "csharp/junior", "csharp/intermediate", "csharp/advanced", "design-patterns/basics", "algorithms/basics", "python/basics", "ai-agents/basics", "foundations/intro", "foundations/command-line", "computer-science/basics", ...localPracticeCourseDirectories, ...luaCourseDirectories, "html-css/basics", "javascript/basics", "typescript/basics", "react/basics", "vue/basics", "angular/basics", "sql/basics"];
+export const courseDirectories = ["csharp/basic", "csharp/junior", "csharp/intermediate", "csharp/advanced", "design-patterns/basics", "algorithms/basics", "python/basics", "ai-agents/basics", "foundations/intro", "foundations/command-line", "foundations/git", "computer-science/basics", ...localPracticeCourseDirectories, ...luaCourseDirectories, "html-css/basics", "javascript/basics", "typescript/basics", "react/basics", "vue/basics", "angular/basics", "sql/basics"];
 export const csharpCourseDirectories = courseDirectories.filter((directory) => /^(csharp|computer-science|design-patterns|algorithms)\//.test(directory));
 /** Their exercises run in the pretend terminal and are checked by content:validate. */
-export const terminalCourseDirectories = ["foundations/command-line"];
+export const terminalCourseDirectories = ["foundations/command-line", "foundations/git"];
 export const pythonCourseDirectories = courseDirectories.filter((directory) => !terminalCourseDirectories.includes(directory) && !csharpCourseDirectories.includes(directory) && !localPracticeCourseDirectories.includes(directory) && !luaCourseDirectories.includes(directory) && !scriptCourseDirectories.includes(directory) && !pageCourseDirectories.includes(directory));

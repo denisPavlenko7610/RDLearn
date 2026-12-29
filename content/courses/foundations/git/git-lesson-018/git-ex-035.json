@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "id": "git-ex-035",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Лишний reset",
+  "purpose": "После неудачного reset --hard коммиты ещё можно вернуть.",
+  "statement": "Кто-то сделал `git reset --hard`, и `main` потеряла два последних коммита. Верни её туда, где она была до этого.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "prepare": [
+      "git init",
+      "echo \"семена\" > garden.txt",
+      "git add .",
+      "git commit -m \"Семена\"",
+      "echo \"росток\" > garden.txt",
+      "git commit -am \"Росток\"",
+      "echo \"папоротник\" > garden.txt",
+      "git commit -am \"Папоротник\"",
+      "git reset --hard HEAD~2"
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Папоротник снова в main",
+      "git": {
+        "/home/trainee/station": {
+          "branches": {
+            "main": {
+              "commits": 3,
+              "has": [
+                "Росток",
+                "Папоротник"
+              ],
+              "files": {
+                "garden.txt": "папоротник"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "`git reflog` покажет, где `HEAD` был один шаг назад.",
+    "`git reset --hard HEAD@{1}`."
+  ],
+  "solution": "git reflog\ngit reset --hard HEAD@{1}",
+  "explanation": "`reset` передвинул метку назад, такой же `reset` вернул её обратно.",
+  "difficulty": "easy"
+}

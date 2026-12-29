@@ -21,7 +21,9 @@ import {
     type ShellState,
     type TerminalSetup,
 } from './computer.ts';
+import {maxEditorLength, readEdit} from './editor.ts';
 import {fileCommands, wildcard} from './file-commands.ts';
+import {createGitCommand} from './git/git.ts';
 import {networkCommands} from './network-commands.ts';
 import {systemCommands} from './system-commands.ts';
 
@@ -289,6 +291,12 @@ const shellCommands: Command[] = [
             fail(call, 'unknown-command', `no ${name} in (${call.state.env.get('PATH')?.value ?? ''})`);
         },
     },
+    {
+        names: ['nano', 'vim', 'vi', 'notepad', 'code'],
+        usage: 'nano <file>',
+        raw: true,
+        run: call => fail(call, 'usage', 'the editor opens one file, and the command stands alone on the line'),
+    },
     {names: ['clear', 'cls', 'clear-host'], usage: 'clear', run: () => ''},
     {
         names: ['help', 'get-help'],
@@ -303,7 +311,13 @@ const shellCommands: Command[] = [
     },
 ];
 
-const commands = [...fileCommands, ...systemCommands, ...networkCommands, ...shellCommands];
+const commands = [
+    ...fileCommands,
+    ...systemCommands,
+    ...networkCommands,
+    ...shellCommands,
+    createGitCommand(runScript),
+];
 const findCommand = (name: string) => commands.find(item => item.names.includes(name.toLowerCase()));
 const keywords = ['if', 'then', 'else', 'fi', 'for', 'foreach', 'while', 'do', 'done', 'function', 'param', 'case'];
 
@@ -537,6 +551,18 @@ function execute(state: ShellState, line: string): string {
     return output;
 }
 
+/** Keeps what the learner wrote in the editor. */
+function saveEdit(state: ShellState, path: string, text: string): string {
+    state.code = 0;
+    try {
+        if (text.length > maxEditorLength) throw new ShellError('unsupported', `nano: ${path}: File too large`);
+        writeFile(state, 'nano', path, text.replace(/\n?$/, '\n'));
+    } catch (error) {
+        report(state, error);
+    }
+    return '';
+}
+
 /** Runs one typed line; a mistake becomes a message, never an exception. */
 export function runLine(state: ShellState, command: string): ShellStep {
     const {cwd} = state;
@@ -544,8 +570,17 @@ export function runLine(state: ShellState, command: string): ShellStep {
     state.problem = undefined;
     state.echoed = false;
     state.budget = maxCommandsPerLine;
-    const stdout = execute(state, command);
-    return {command, cwd, stdout, stderr: state.stderr, problem: state.problem, code: state.code, echoed: state.echoed};
+    const edit = readEdit(command);
+    const stdout = edit?.text === undefined ? execute(state, command) : saveEdit(state, edit.path, edit.text);
+    return {
+        command: edit?.command ?? command,
+        cwd,
+        stdout,
+        stderr: state.stderr,
+        problem: state.problem,
+        code: state.code,
+        echoed: state.echoed,
+    };
 }
 
 /** The saved work is the list of typed lines; the computer is rebuilt from it every time. */
@@ -557,10 +592,25 @@ export function readCommands(source: string): string[] {
         .slice(0, maxTerminalCommands);
 }
 
-export function replay(setup: TerminalSetup, source: string): {state: ShellState; steps: ShellStep[]} {
+/** What was prepared looks as if others had done it. */
+function startFresh(state: ShellState) {
+    state.cwd = state.setup.cwd;
+    state.code = 0;
+    state.written.clear();
+    state.requests = [];
+}
+
+/** A computer ready for the learner and the way to type on it. */
+export function createSession(setup: TerminalSetup) {
     const state = createShell(setup);
-    const steps = readCommands(source).map(command => runLine(state, command));
-    return {state, steps};
+    for (const line of setup.prepare ?? []) runLine(state, line);
+    if (setup.prepare) startFresh(state);
+    return {state, run: (line: string) => runLine(state, line)};
+}
+
+export function replay(setup: TerminalSetup, source: string): {state: ShellState; steps: ShellStep[]} {
+    const {state, run} = createSession(setup);
+    return {state, steps: readCommands(source).map(run)};
 }
 
 /** The folder as a prompt shows it: the home folder becomes `~`. */

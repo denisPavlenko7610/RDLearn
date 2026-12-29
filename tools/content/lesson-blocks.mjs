@@ -7,6 +7,7 @@ import {isLivePageKind} from '../../packages/live-page/kinds.ts';
 import { isRunnerLanguage } from '../../packages/runner-protocol/languages.ts';
 import { parseDiagram } from '../../apps/web/src/learning/visual/diagram.ts';
 import { parseJoin, parseQuery } from '../../apps/web/src/learning/visual/tables.ts';
+import { findTerminalMistake } from '../../apps/web/src/learning/visual/terminal.ts';
 import { parseSteps } from '../../apps/web/src/learning/visual/registry.ts';
 import { parseQuiz } from '../../apps/web/src/learning/lessons/activities/quiz.ts';
 
@@ -80,6 +81,10 @@ export function findLessonProblems(markdown, status, { runnable = true } = {}) {
   }
   if (blocks.some((block) => block.language === 'query' && !parseQuery(block.source))) {
     problems.push('has a query block without a query and "=== line of the query" parts with columns, rows and a ">" note');
+  }
+  for (const { flags, source } of blocks.filter((block) => block.language === 'terminal')) {
+    const mistake = findTerminalMistake(flags[0] ?? '', source);
+    if (mistake) problems.push(`has a wrong terminal block: ${mistake}`);
   }
   if (blocks.some((block) => block.language === 'work' && !parseWork(block.source))) {
     problems.push('has a work block without a title and text up to 600 characters, or with an empty "--- language" code');

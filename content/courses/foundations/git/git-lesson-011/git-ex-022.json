@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "git-ex-022",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Помочь с чужой веткой",
+  "purpose": "Чужую ветку забирают, чтобы проверить её или помочь.",
+  "statement": "Дельта отправила ветку `robot-hour`. Забери её, исправь в `air.txt` время на `21:30 час робота` и верни на сервер в ту же ветку.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "git": {
+      "remotes": {
+        "https://git.horizon.example/air.git": {}
+      }
+    },
+    "prepare": [
+      "git clone https://git.horizon.example/air.git .",
+      "echo \"20:00 погода\" > air.txt",
+      "git add .",
+      "git commit -m \"Начало\"",
+      "git push",
+      "git clone https://git.horizon.example/air.git ~/delta",
+      "cd ~/delta",
+      "git switch -c robot-hour",
+      "echo \"22:30 час робота\" >> air.txt",
+      "git commit -am \"Час робота\"",
+      "git push -u origin robot-hour"
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Ветка на сервере исправлена",
+      "git": {
+        "https://git.horizon.example/air.git": {
+          "branches": {
+            "robot-hour": {
+              "commits": 3,
+              "files": {
+                "air.txt": "20:00 погода\n21:30 час робота"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "Сначала узнай, что нового на сервере: `git fetch`.",
+    "`git switch robot-hour` создаст местную ветку, связанную с серверной."
+  ],
+  "solution": "git fetch\ngit switch robot-hour\nnano air.txt --text \"20:00 погода\\n21:30 час робота\\n\"\ngit commit -am \"Перенести час робота\"\ngit push",
+  "explanation": "Пара уже запомнена, поэтому хватило простого `git push`.",
+  "difficulty": "medium"
+}

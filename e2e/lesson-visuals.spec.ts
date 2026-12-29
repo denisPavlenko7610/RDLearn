@@ -36,3 +36,38 @@ test("a class diagram shows the calls and fits a phone", async ({ page }) => {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
 });
+
+test("commands of a lesson show their answers and the branches", async ({ page }) => {
+  await page.goto("/learn/git/git-branches");
+  await page.getByRole("button", { name: "Показать урок целиком" }).click();
+  const player = page.getByRole("region", { name: "Команды по шагам" }).first();
+  const next = player.getByRole("button", { name: "Шаг вперёд" });
+  const repository = player.getByRole("region", { name: "Репозиторий" });
+  await next.press("Enter");
+  await expect(player.getByRole("group", { name: "Команды и ответы" })).toContainText("Switched to a new branch");
+  await next.press("Enter");
+  await expect(repository).toContainText("Изменены в папке");
+  await next.press("Enter");
+  await expect(repository.getByRole("listitem")).toHaveCount(3);
+});
+
+test("a merge conflict is solved in the editor of the terminal", async ({ page }) => {
+  await page.goto("/practice/git-ex-013");
+  const command = page.getByLabel("Команда", { exact: false }).and(page.getByRole("textbox"));
+  const run = async (line: string) => {
+    await command.fill(line);
+    await command.press("Enter");
+  };
+  await run("git merge mira");
+  await expect(page.getByRole("log")).toContainText("CONFLICT (content)");
+  await run("nano price.txt");
+  const text = page.getByRole("textbox", { name: "Текст файла" });
+  await expect(text).toHaveValue(/<<<<<<< HEAD/);
+  await text.fill("чай 60\nкофе 100");
+  await page.getByRole("button", { name: "Сохранить", exact: true }).click();
+  await run("git add price.txt");
+  await run('git commit -m "Договориться"');
+  await expect(page.getByRole("region", { name: "Репозиторий" })).toContainText("Договориться");
+  await page.getByRole("button", { name: "Проверить" }).click();
+  await expect(page.getByText("Всё сделано. Задание завершено!")).toBeVisible();
+});

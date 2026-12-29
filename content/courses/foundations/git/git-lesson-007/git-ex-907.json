@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "id": "git-ex-907",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Сначала поговорить",
+  "purpose": "Слияние можно спокойно отменить и вернуться к нему позже.",
+  "request": {
+    "programId": "stop-merge",
+    "speaker": "sam",
+    "mood": "worried",
+    "text": "Слияние началось само! Ну, я нажал. Теперь в меню стрелочки и знаки равенства. Гости читают вслух.",
+    "after": {
+      "mood": "happy",
+      "text": "Меню как было. Поговорю с Мирой, потом сольём."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Гость просит «семь знаков равенства». Говорит, понравились."
+    }
+  },
+  "statement": "Слияние остановилось на конфликте. Отмени его, а потом заведи ветку `price-talk`, чтобы продолжить там.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "prepare": [
+      "git init",
+      "echo \"кофе 90\" > menu.txt",
+      "git add .",
+      "git commit -m \"Меню\"",
+      "git switch -c mira",
+      "echo \"кофе 80\" > menu.txt",
+      "git commit -am \"Скидка\"",
+      "git switch main",
+      "echo \"кофе 120\" > menu.txt",
+      "git commit -am \"Подорожание\"",
+      "git merge mira"
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Меню снова без меток",
+      "contents": {
+        "/home/trainee/station/menu.txt": "кофе 120"
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Слияние отменено, ты в новой ветке",
+      "git": {
+        "/home/trainee/station": {
+          "head": "price-talk",
+          "clean": true,
+          "branches": {
+            "main": {
+              "merges": 0
+            },
+            "mira": {
+              "commits": 2
+            }
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "`git status` прямо говорит, какой командой отменить слияние.",
+    "`git merge --abort`, а потом `git switch -c price-talk`."
+  ],
+  "solution": "git merge --abort\ngit switch -c price-talk",
+  "explanation": "Отмена вернула `main` к моменту до слияния. Ветка Миры при этом цела.",
+  "difficulty": "medium"
+}

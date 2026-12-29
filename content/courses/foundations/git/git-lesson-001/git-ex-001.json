@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "git-ex-001",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Схема под охраной",
+  "purpose": "С этих трёх команд начинается любой проект.",
+  "statement": "В папке лежит `pump.txt`. Сделай папку репозиторием и сохрани файл коммитом. Подпись может быть любой.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/pump.txt": "Напор: 4\n"
+    }
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Папка стала репозиторием",
+      "exists": [
+        "/home/trainee/station/.git"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Файл сохранён в первом коммите",
+      "git": {
+        "/home/trainee/station": {
+          "clean": true,
+          "branches": {
+            "main": {
+              "commits": 1,
+              "files": {
+                "pump.txt": "Напор: 4"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "Нужны три команды: начать историю, добавить файл, сохранить.",
+    "Подпись пишут после `-m` в кавычках."
+  ],
+  "solution": "git init\ngit add pump.txt\ngit commit -m \"Записать схему насоса\"",
+  "explanation": "Репозиторий начинается с `git init`, а история с первого коммита. До него Git хранит только очередь.",
+  "difficulty": "easy"
+}

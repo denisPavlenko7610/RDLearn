@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "id": "git-ex-908",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Два спора в одном слиянии",
+  "purpose": "Каждый спорный файл решают отдельно, а коммит у них общий.",
+  "request": {
+    "programId": "two-disputes",
+    "speaker": "vera",
+    "mood": "thinking",
+    "text": "Мы с Арсеном поправили и маршрут, и тариф. Маршрут верный у него. С тарифом сложнее: сошлись на сорока пяти.",
+    "after": {
+      "mood": "proud",
+      "text": "Оба спора закрыты одним коммитом. Отправляемся по расписанию."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Арсен просит тариф сорок шесть. Говорит, на чай."
+    }
+  },
+  "statement": "Влей `arsen` в `main`. `route.txt` возьми как в ветке Арсена, а в `fare.txt` должно быть `45`.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "prepare": [
+      "git init",
+      "echo \"1 Депо\" > route.txt",
+      "echo 40 > fare.txt",
+      "git add .",
+      "git commit -m \"Начало\"",
+      "git switch -c arsen",
+      "echo \"1 Порт\" > route.txt",
+      "echo 50 > fare.txt",
+      "git commit -am \"Как у Арсена\"",
+      "git switch main",
+      "echo \"1 Рынок\" > route.txt",
+      "echo 42 > fare.txt",
+      "git commit -am \"Как у Веры\""
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Маршрут Арсена, тариф общий",
+      "git": {
+        "/home/trainee/station": {
+          "clean": true,
+          "branches": {
+            "main": {
+              "merges": 1,
+              "files": {
+                "route.txt": "1 Порт",
+                "fare.txt": "45"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "`git status` покажет, какие файлы ещё не решены.",
+    "Для первого хватит `--theirs`, второй проще записать заново через `echo`."
+  ],
+  "solution": "git merge arsen\ngit checkout --theirs route.txt\necho 45 > fare.txt\ngit add .\ngit commit -m \"Решить маршрут и тариф\"",
+  "explanation": "Пока хоть один файл не решён, Git не даст сделать коммит.",
+  "difficulty": "hard"
+}

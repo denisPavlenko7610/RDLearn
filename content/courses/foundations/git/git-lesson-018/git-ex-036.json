@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "id": "git-ex-036",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Удалённая ветка",
+  "purpose": "Вместе с веткой удаляется метка, а не работа.",
+  "statement": "Ветку `idea` удалили, хотя её коммит `Лунный сад` ещё нужен. Найди его и снова заведи ветку `idea` на этом коммите. Из `main` не уходи.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "prepare": [
+      "git init",
+      "echo \"сад\" > garden.txt",
+      "git add .",
+      "git commit -m \"Начало\"",
+      "git switch -c idea",
+      "echo \"лунный сад\" > garden.txt",
+      "git commit -am \"Лунный сад\"",
+      "git switch main",
+      "git branch -D idea"
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Ветка idea вернулась с работой",
+      "git": {
+        "/home/trainee/station": {
+          "head": "main",
+          "branches": {
+            "idea": {
+              "commits": 2,
+              "has": [
+                "Лунный сад"
+              ]
+            },
+            "main": {
+              "commits": 1
+            }
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "`git reflog` помнит коммиты всех веток, где ты был.",
+    "Найди строку с «Лунный сад» и возьми её номер: `git branch idea HEAD@{1}`."
+  ],
+  "solution": "git reflog\ngit branch idea HEAD@{1}",
+  "explanation": "Ветка это только имя, поэтому восстановить её дело одной команды.",
+  "difficulty": "medium"
+}

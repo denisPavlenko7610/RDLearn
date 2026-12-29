@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "id": "git-ex-010",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Не в той ветке",
+  "purpose": "Начать работу в `main` по забывчивости случается со всеми.",
+  "statement": "Правка в `air.txt` сделана, но ты стоишь в `main`. Коммита ещё нет. Перенеси работу в новую ветку `fix-time` и сохрани её там.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "prepare": [
+      "git init",
+      "echo \"20:00 погода\" > air.txt",
+      "git add .",
+      "git commit -m \"Начало\"",
+      "echo \"20:30 погода\" > air.txt"
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Правка сохранена в fix-time",
+      "git": {
+        "/home/trainee/station": {
+          "clean": true,
+          "branches": {
+            "fix-time": {
+              "commits": 2,
+              "files": {
+                "air.txt": "20:30 погода"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "В main её нет",
+      "git": {
+        "/home/trainee/station": {
+          "branches": {
+            "main": {
+              "commits": 1
+            },
+            "fix-time": {}
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "Незаконченная правка переезжает вместе с тобой.",
+    "`git switch -c fix-time`, а потом обычный коммит."
+  ],
+  "solution": "git switch -c fix-time\ngit commit -am \"Перенести погоду на 20:30\"",
+  "explanation": "Правка была только в папке, поэтому новая ветка забрала её, а `main` осталась чистой.",
+  "difficulty": "medium"
+}

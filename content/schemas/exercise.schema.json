@@ -196,9 +196,51 @@
             }
           }
         },
+        "git": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "pattern": "^(?:/|https://)" },
+          "additionalProperties": { "$ref": "#/$defs/repositoryGoal" }
+        },
         "running": { "$ref": "#/$defs/pids" },
         "stopped": { "$ref": "#/$defs/pids" },
         "printed": { "$ref": "#/$defs/nonEmpty" }
+      }
+    },
+    "repositoryGoal": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "head": { "$ref": "#/$defs/nonEmpty" },
+        "clean": { "const": true },
+        "staged": { "type": "array", "items": { "$ref": "#/$defs/nonEmpty" } },
+        "stash": { "type": "integer", "minimum": 0 },
+        "tags": { "type": "object", "minProperties": 1, "additionalProperties": { "$ref": "#/$defs/nonEmpty" } },
+        "branches": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "anyOf": [
+              { "type": "null" },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "commits": { "type": "integer", "minimum": 1 },
+                  "merges": { "type": "integer", "minimum": 0 },
+                  "has": { "type": "array", "items": { "$ref": "#/$defs/nonEmpty" } },
+                  "lacks": { "type": "array", "items": { "$ref": "#/$defs/nonEmpty" } },
+                  "files": {
+                    "type": "object",
+                    "minProperties": 1,
+                    "additionalProperties": { "anyOf": [{ "type": "string" }, { "type": "null" }] }
+                  }
+                }
+              }
+            ]
+          }
+        }
       }
     },
     "terminal": {
@@ -224,6 +266,25 @@
           }
         },
         "sudo": { "const": true },
+        "prepare": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/nonEmpty" } },
+        "git": {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": {
+            "anonymous": { "const": true },
+            "remotes": {
+              "type": "object",
+              "minProperties": 1,
+              "propertyNames": { "pattern": "^https://[^\\s]+[^/]$" },
+              "additionalProperties": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": { "closed": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/nonEmpty" } } }
+              }
+            }
+          }
+        },
         "env": { "$ref": "#/$defs/variables" },
         "services": {
           "type": "array",
