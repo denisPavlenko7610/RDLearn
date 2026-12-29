@@ -82,6 +82,19 @@ true
 
 Три тревоги есть, но не подряд. Обнуляй счётчик на спокойном значении.
 
+```bug lua-q-1673
+Счёт идёт неверно: серия из трёх тревог превращается в шесть. Какая строка лишняя?
+---
+local readings = {9, 9, 9, 1}
+local streak, total = 0, 0
+for _, value in ipairs(readings) do
+    streak = value > 8 and streak + 1 or 0
+    total = total + streak <-
+end
+print(total)
+> Серию складывают саму с собой: 1 + 2 + 3. Хранить нужно наибольшую длину: `if streak > best then best = streak end`.
+```
+
 ## Что запомнить
 
 - Состояние переносится между шагами.

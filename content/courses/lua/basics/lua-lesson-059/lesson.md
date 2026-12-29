@@ -67,6 +67,20 @@ true
 
 Счётчик ушёл в минус без предупреждения. Ограничь его или проверяй перед сложением.
 
+```bug lua-q-1593
+Проверка на переполнение никогда не срабатывает. Какая строка опоздала?
+---
+local function add(a, b)
+    local sum = a + b <-
+    if sum > math.maxinteger then
+        return nil
+    end
+    return sum
+end
+print(add(math.maxinteger, 1))
+> Сумма уже ушла в минус, а целое больше `maxinteger` не бывает. Сравнивать нужно до сложения: `a > math.maxinteger - b`.
+```
+
 ## Что запомнить
 
 - Целые имеют предел.

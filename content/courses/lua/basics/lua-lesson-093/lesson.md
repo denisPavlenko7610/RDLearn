@@ -62,6 +62,22 @@ x += 1
 
 `+=` не входит в Lua 5.4. Пиши `x = x + 1`.
 
+```predict lua-q-1933
+Сценарий на Luau с continue переписали на Lua 5.4. Что он напечатает?
+---
+local log = {}
+for i = 1, 5 do
+    if i % 2 == 1 then
+        goto next
+    end
+    log[#log + 1] = i
+    ::next::
+end
+print(table.concat(log, " "))
+= 2 4
+> В Lua 5.2 и новее есть `goto` с меткой. Переход на `::next::` в конце тела делает то же, что `continue`.
+```
+
 ## Что запомнить
 
 - Luau — диалект с дополнениями.

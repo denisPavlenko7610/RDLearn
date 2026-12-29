@@ -66,6 +66,14 @@ print(half(7))
 
 Ждали целое, а `/` дал дробное. Пиши `math.floor(n / 2)` — это годится везде.
 
+```pairs lua-q-1923
+Сценарий для Lua 5.4 переносят на LuaJIT. Соедини запись и замену.
+total // 2 = math.floor(total / 2)
+table.unpack(list) = unpack(list)
+math.type(n) == "integer" = n == math.floor(n)
+> Всё это появилось после Lua 5.1, на которую опирается LuaJIT.
+```
+
 ## Что запомнить
 
 - LuaJIT близок к 5.1.

@@ -83,6 +83,22 @@ print(value)
 
 Причина потерялась: принято только первое значение, а `nil` заменён нулём. Прими оба: `local value, why = find()`.
 
+```bug lua-q-1713
+Причина неудачи всегда nil. Какая строка её теряет?
+---
+local function load(name)
+    if name == "" then return nil, "пустое имя" end
+    return "данные " .. name
+end
+local function open(name)
+    local data = load(name) <-
+    if not data then return nil end
+    return data
+end
+print(open(""))
+> Второе значение никуда не записали. Нужно `local data, why = load(name)` и дальше `return nil, why`.
+```
+
 ## Что запомнить
 
 - `nil, причина` — обычный отказ.

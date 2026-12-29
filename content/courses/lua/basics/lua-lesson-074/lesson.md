@@ -83,6 +83,27 @@ print(table.concat(r, " "))
 
 Результат функции выброшен. Записывай его в новый список.
 
+```predict lua-q-1743
+Сначала отбор, потом преобразование. Что напечатает программа?
+---
+local function map(list, f)
+    local r = {}
+    for i, v in ipairs(list) do r[i] = f(v) end
+    return r
+end
+local function filter(list, keep)
+    local r = {}
+    for _, v in ipairs(list) do
+        if keep(v) then r[#r + 1] = v end
+    end
+    return r
+end
+local even = filter({1, 2, 3, 4}, function(x) return x % 2 == 0 end)
+print(table.concat(map(even, function(x) return x * 10 end), " "))
+= 20 40
+> Каждая функция возвращает новый список, поэтому их легко соединять в любом порядке.
+```
+
 ## Что запомнить
 
 - Функции передают как значения.

@@ -83,6 +83,20 @@ print(#a.list)
 
 Копия получила тот же список. Скопируй сам `list`.
 
+```predict lua-q-1773
+Копия сделана на один уровень. Что напечатает программа?
+---
+local base = {level = 1, tags = {"a"}}
+local copy = {}
+for k, v in pairs(base) do copy[k] = v end
+copy.level = 2
+copy.tags[1] = "z"
+copy.tags = {"новый"}
+print(base.level, base.tags[1], copy.tags[1])
+= 1	z	новый
+> Изменение внутри общей таблицы видно обоим. А присваивание `copy.tags` заменило поле только у копии.
+```
+
 ## Что запомнить
 
 - Поверхностная копия делит вложенное.

@@ -64,6 +64,16 @@ print(err.code.x)
 
 Здесь ошибка — строка, а не таблица: поля `code` у неё нет. Проверяй `type(err) == "table"`.
 
+```fill lua-q-1863
+Ошибкой может быть таблица, строка и даже число. Какое условие не сломается само?
+---
+local ok, err = pcall(action)
+if not ok and [[type(err) == "table" and err.code == "timeout"|err.code == "timeout"|err == "timeout"]] then
+    print("повторить")
+end
+> У строки `err.code` даст `nil`, а на числе остановит программу прямо внутри обработки ошибки. Сравнение `err == "timeout"` никогда не совпадёт с таблицей.
+```
+
 ## Что запомнить
 
 - `error` принимает таблицу.

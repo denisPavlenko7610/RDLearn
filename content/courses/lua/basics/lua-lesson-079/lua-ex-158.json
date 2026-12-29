@@ -23,11 +23,21 @@
         }
       ],
       "expectedStdout": "нет\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "local b = {\"c\", \"b\", \"d\"}",
+          "to": "local b = {\"a\", \"z\"}"
+        }
+      ],
+      "expectedStdout": "a\n"
     }
   ],
   "hints": [
     "Как быстро проверять наличие?",
-    "Сначала сделайте множество из a.",
+    "Сначала сделай множество из a.",
     "for _, v in ipairs(a) do set[v] = true end"
   ],
   "solution": "local a = {\"a\", \"b\", \"c\"}\nlocal b = {\"c\", \"b\", \"d\"}\nlocal set = {}\nfor _, v in ipairs(a) do set[v] = true end\nlocal common = {}\nfor _, v in ipairs(b) do\n    if set[v] then table.insert(common, v) end\nend\ntable.sort(common)\nprint(#common > 0 and table.concat(common, \" \") or \"нет\")\n",

@@ -81,6 +81,20 @@ print(message)
 
 Внутреннюю ошибку поймали и выбросили, а новая её не содержит. Дописывай причину: `error("сверху: " .. inner, 0)`.
 
+```predict lua-q-1873
+Ошибка прошла через два уровня. Каким станет сообщение?
+---
+local function wrap(place, action)
+    local ok, err = pcall(action)
+    if not ok then error(place .. ": " .. err, 0) end
+end
+print(select(2, pcall(wrap, "смена", function()
+    wrap("насос", function() error("нет воды", 0) end)
+end)))
+= смена: насос: нет воды
+> Каждый уровень дописал своё место слева. Читается как путь: где, в чём и что случилось.
+```
+
 ## Что запомнить
 
 - `xpcall` обрабатывает ошибку на месте.

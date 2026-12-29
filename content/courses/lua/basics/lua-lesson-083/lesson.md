@@ -73,6 +73,14 @@ print(new_monitor())
 
 Без аргумента `options` равен `nil`, и чтение поля падает. Начни с `options = options or {}`.
 
+```fill lua-q-1833
+Настройку silent могут передать как false. Как подставить значение по умолчанию true?
+---
+local silent = options.silent
+[[if silent == nil then silent = true end|silent = silent or true|if not silent then silent = true end]]
+> Два других способа превращают честное `false` в `true`: выключить настройку станет невозможно.
+```
+
 ## Что запомнить
 
 - Настройки передают таблицей.

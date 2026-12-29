@@ -83,6 +83,19 @@ false	lesson.lua:3: attempt to compare number with function
 
 Функцию сравнили с числом, забыв скобки. Пиши `h.pressure() > 8`.
 
+```bug lua-q-1953
+Проверка на подставном хосте прошла, а на станции сценарий упал. Какая строка обходит адаптер?
+---
+local function script(host)
+    local level = host.pressure()
+    if level > 8 then
+        host.log("тревога")
+        station.siren(true) <-
+    end
+end
+> `station` взяли из глобального имени, а не из `host`. В подставном хосте такой вызов не виден, пока тест не дойдёт до тревоги.
+```
+
 ## Что запомнить
 
 - Хост передают параметром.

@@ -72,6 +72,19 @@ print(result)
 
 Переменная `result` утекла наружу. Напиши `local result`, и снаружи будет `nil`.
 
+```bug lua-q-1343
+После вызова report пропала внешняя переменная name. Какая строка её испортила?
+---
+name = "Дельта"
+local function report(value)
+    local text = "итог " .. value
+    name = text <-
+    return text
+end
+print(report(5), name)
+> У `text` есть `local`, а у `name` нет: присваивание ушло в глобальную переменную.
+```
+
 ## Что запомнить
 
 - Пиши `local` почти всегда.

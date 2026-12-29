@@ -64,6 +64,17 @@ nil
 
 `table.sort` ничего не возвращает. Пользуйся самим `list`.
 
+```bug lua-q-1293
+Сортировка по убыванию иногда падает с «invalid order function». Какая строка виновата?
+---
+local scores = {5, 9, 5, 2}
+table.sort(scores, function(a, b)
+    return a >= b <-
+end)
+print(table.concat(scores, " "))
+> Для двух пятёрок функция отвечает `true` в обе стороны: каждая должна стоять раньше другой. Нужно строгое `a > b`.
+```
+
 ## Что запомнить
 
 - `table.sort` меняет список на месте.

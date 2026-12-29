@@ -72,6 +72,19 @@ true
 
 Выключенная панель получила `true`: `or` считает `false` отсутствием. Проверяй `== nil`.
 
+```predict lua-q-1803
+Поле есть, но в нём false. Что вернёт каждый способ?
+---
+local defaults = {sound = true}
+local panel = {sound = false}
+local first = panel.sound or defaults.sound
+local second = panel.sound
+if second == nil then second = defaults.sound end
+print(first, second)
+= true	false
+> `__index` ведёт себя как второй способ: заглядывает в запасную таблицу только при `nil`.
+```
+
 ## Что запомнить
 
 - `__index` подставляет отсутствующее.

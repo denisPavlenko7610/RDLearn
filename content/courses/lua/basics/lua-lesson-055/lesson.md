@@ -75,6 +75,20 @@ print(value)
 
 `b` здесь равно `false`, поэтому приём не сработал. Пиши обычный `if`.
 
+```bug lua-q-1553
+При переделке одна строка изменила поведение. Какая?
+---
+local function old(on)
+    if on then return false end
+    return "ждёт"
+end
+local function new(on)
+    return on and false or "ждёт" <-
+end
+print(old(true), new(true))
+> Средний операнд ложен, и `or` отдаёт запасное значение. С таким результатом оставляют обычный `if`.
+```
+
 ## Что запомнить
 
 - Рефакторинг не меняет результат.

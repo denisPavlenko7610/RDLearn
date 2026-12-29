@@ -89,6 +89,21 @@ print(first(0))
 
 Обе функции делят одну внешнюю `amount`, и создание второй обнулило первую. Объяви `local amount` внутри `make_add`.
 
+```predict lua-q-1533
+Две функции из одного вызова и одна из другого. Что напечатает программа?
+---
+local function make(start)
+    local value = start
+    return function(n) value = value + n end, function() return value end
+end
+local add, get = make(10)
+local _, other = make(10)
+add(5)
+print(get(), other())
+= 15	10
+> `add` и `get` делят один `value`. Второй вызов `make` создал другой, и до него никто не дотронулся.
+```
+
 ## Что запомнить
 
 - Upvalue — связь с внешней переменной.

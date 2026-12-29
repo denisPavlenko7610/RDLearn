@@ -78,6 +78,21 @@ print(actions["close"]())
 
 Команды нет, вызывается `nil`. Проверь `actions[name]`.
 
+```predict lua-q-1683
+Команда существует, но её результат — false. Что напечатает диспетчер?
+---
+local actions = {
+    locked = function() return false end,
+}
+local function run(name)
+    local action = actions[name]
+    return action and action() or "нет команды"
+end
+print(run("locked"))
+= нет команды
+> Приём `a and b or c` снова подвёл: результат ложен, и подставился запасной ответ. Здесь нужен `if not action then`.
+```
+
 ## Что запомнить
 
 - Таблица вместо длинной цепочки.

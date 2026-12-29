@@ -87,6 +87,18 @@ print(count)
 
 Функция изменила внешнюю переменную. Если это не задумано, объяви внутри `local count`.
 
+```fill lua-q-1253
+Функция не должна менять внешний total. Что поставить в пропуск?
+---
+local total = 100
+local function preview(price)
+    [[local total|total|return total]] = price * 2
+    return total
+end
+print(preview(5), total)
+> `local` создаёт своё имя внутри функции. Без него присваивание изменит внешний `total`, а `return total =` не разбирается.
+```
+
 ## Что запомнить
 
 - `local` держит имя внутри блока.

@@ -83,6 +83,23 @@ print(b.fire())
 
 Обе турели делят один `ammo`. Перенеси `local ammo` внутрь `turret`.
 
+```fill lua-q-1733
+Турель должна вернуть себя целиком, чтобы вызовы шли цепочкой. Что поставить в пропуск?
+---
+local function turret()
+    local ammo = 3
+    local self = {}
+    self.fire = function()
+        ammo = ammo - 1
+        return [[self|ammo|turret()]]
+    end
+    self.left = function() return ammo end
+    return self
+end
+print(turret().fire().fire().left())
+> Число не умеет стрелять, а `turret()` создал бы новую турель с полным запасом.
+```
+
 ## Что запомнить
 
 - Замыкания могут образовать объект.
