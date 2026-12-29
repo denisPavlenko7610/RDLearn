@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-162",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Ворота ревью",
+  "purpose": "Распределить задачу по ролям и провести результат через QA и человека.",
+  "statement": "Выведи «отклонено», если qa ложно, «ждёт человека», если approved не True, иначе «применить».",
+  "starterCode": "qa, approved = True, None\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "ждёт человека\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "qa, approved = True, None",
+          "to": "qa, approved = True, True"
+        }
+      ],
+      "expectedStdout": "применить\n"
+    }
+  ],
+  "hints": [
+    "Что проверяется раньше человека?",
+    "QA.",
+    "if not qa: ... elif approved is not True:"
+  ],
+  "solution": "qa, approved = True, None\nif not qa:\n    print(\"отклонено\")\nelif approved is not True:\n    print(\"ждёт человека\")\nelse:\n    print(\"применить\")\n",
+  "explanation": "Оба шлюза должны пройти явно.",
+  "difficulty": "medium",
+  "request": {
+    "programId": "feature-review",
+    "speaker": "vera",
+    "mood": "neutral",
+    "text": "Мне приносят результаты с пометкой «готово». Пусть сначала пройдут проверку и спросят меня.",
+    "after": {
+      "mood": "neutral",
+      "text": "Ждёт моего решения. Правильно."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Проверено и одобрено. Применяйте."
+    }
+  }
+}

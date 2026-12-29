@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-160",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Согласие на то же самое",
+  "purpose": "Остановиться перед действием и продолжить только после явного согласия.",
+  "statement": "Человек одобрил approved. Выполни action, только если он совпадает с одобренным, иначе выведи «спросить заново».",
+  "starterCode": "action = \"насос x2\"\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "выполнено: насос x2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "action = \"насос x2\"",
+          "to": "action = \"насос x20\""
+        }
+      ],
+      "expectedStdout": "спросить заново\n"
+    }
+  ],
+  "hints": [
+    "Что сравнить перед действием?",
+    "Действие с тем, что видел человек.",
+    "if action == approved"
+  ],
+  "solution": "action = \"насос x2\"\napproved = \"насос x2\"\nprint(\"выполнено: \" + action if action == approved else \"спросить заново\")\n",
+  "explanation": "Изменившееся действие требует нового согласия.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "valve-confirm",
+    "speaker": "kai",
+    "mood": "worried",
+    "text": "Я подтвердил две детали, а в заявке их может стать двадцать. Проверь перед отправкой.",
+    "after": {
+      "mood": "neutral",
+      "text": "Совпало с тем, что я видел. Отправляем."
+    },
+    "again": {
+      "mood": "surprised",
+      "text": "Уже двадцать? Хорошо, что спросил заново."
+    }
+  }
+}

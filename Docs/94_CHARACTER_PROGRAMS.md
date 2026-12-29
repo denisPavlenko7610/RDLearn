@@ -418,3 +418,17 @@
 | Лада | heat-poll | py-ex-165 |
 | Аравинд | sim-batch | py-ex-167 |
 | Тимур | gate-parcels | py-ex-169 |
+
+### Тринадцатые модули Python и AI
+
+| Герой | Идентификатор программы | Задание |
+|---|---|---|
+| Марк | chain-demo | ai-ex-156 |
+| Кай | valve-confirm | ai-ex-160 |
+| Вера | feature-review | ai-ex-162 |
+| Рен | task-routing | ai-ex-164 |
+| Кай | meter-api | py-ex-172 |
+| Дельта | drill-report | py-ex-174 |
+| Мира | photo-archive | py-ex-176 |
+| Сэм | cafe-stock | py-ex-178 |
+| Иона | shelf-index | py-ex-180 |

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-180",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Только данные",
+  "purpose": "Объяснить параметризованный запрос и транзакцию в SQLite.",
+  "statement": "Найди в rows запись с именем name. Ввод сравнивается как обычный текст. Выведи количество или «нет».",
+  "starterCode": "name = \"насос\"\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "name = \"насос\"",
+          "to": "name = \"x' OR '1'='1\""
+        }
+      ],
+      "expectedStdout": "нет\n"
+    }
+  ],
+  "hints": [
+    "Чем ввод должен остаться?",
+    "Значением для сравнения, а не частью программы.",
+    "found = [count for item, count in rows if item == name]"
+  ],
+  "solution": "name = \"насос\"\nrows = [(\"насос\", 3), (\"винт\", 40)]\nfound = [count for item, count in rows if item == name]\nprint(found[0] if found else \"нет\")\n",
+  "explanation": "Параметр в SQL ведёт себя так же: кавычки внутри ничего не меняют.",
+  "difficulty": "easy",
+  "request": {
+    "programId": "shelf-index",
+    "speaker": "iona",
+    "mood": "worried",
+    "text": "В поиске по каталогу вводят всякое. Пусть странная строка остаётся просто строкой.",
+    "after": {
+      "mood": "neutral",
+      "text": "Нашлось то, что искали."
+    },
+    "again": {
+      "mood": "proud",
+      "text": "Хитрая строка ничего не открыла. Просто «нет»."
+    }
+  }
+}

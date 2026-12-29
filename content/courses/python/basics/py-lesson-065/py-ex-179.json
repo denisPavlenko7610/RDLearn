@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-179",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Перенос целиком",
+  "purpose": "Объяснить параметризованный запрос и транзакцию в SQLite.",
+  "statement": "Перенеси amount из A в B. Если в A не хватает, не меняй ничего. Выведи stock.",
+  "starterCode": "amount = 2\nstock = {\"A\": 5, \"B\": 0}\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "{'A': 3, 'B': 2}\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "amount = 2",
+          "to": "amount = 9"
+        }
+      ],
+      "expectedStdout": "{'A': 5, 'B': 0}\n"
+    }
+  ],
+  "hints": [
+    "Как не оставить половину переноса?",
+    "Меняй копию и заменяй оригинал, только если всё верно.",
+    "draft = dict(stock) ... if draft[\"A\"] >= 0: stock = draft"
+  ],
+  "solution": "amount = 2\nstock = {\"A\": 5, \"B\": 0}\ndraft = dict(stock)\ndraft[\"A\"] -= amount\ndraft[\"B\"] += amount\nif draft[\"A\"] >= 0:\n    stock = draft\nprint(stock)\n",
+  "explanation": "Так работает транзакция: всё или ничего.",
+  "difficulty": "medium"
+}

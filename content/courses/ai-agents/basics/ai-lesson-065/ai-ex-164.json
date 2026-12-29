@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-164",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Выбор по порогу",
+  "purpose": "Сравнить решения по метрикам и записать обоснование выбора.",
+  "statement": "options — (имя, доля успеха, цена). Выведи самое дешёвое имя среди тех, где доля не ниже need, или «никто».",
+  "starterCode": "need = 0.9\noptions = [(\"три агента\", 0.95, 13), (\"один агент\", 0.9, 4), (\"правило\", 0.6, 1)]\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "один агент\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "need = 0.9",
+          "to": "need = 0.99"
+        }
+      ],
+      "expectedStdout": "никто\n"
+    }
+  ],
+  "hints": [
+    "Что отсечь сначала, а что выбирать потом?",
+    "Сначала порог успеха, потом минимум цены.",
+    "fit = [(cost, name) for name, rate, cost in options if rate >= need]"
+  ],
+  "solution": "need = 0.9\noptions = [(\"три агента\", 0.95, 13), (\"один агент\", 0.9, 4), (\"правило\", 0.6, 1)]\nfit = [(cost, name) for name, rate, cost in options if rate >= need]\nprint(min(fit)[1] if fit else \"никто\")\n",
+  "explanation": "Порог качества задают до того, как смотреть на цену.",
+  "difficulty": "medium",
+  "request": {
+    "programId": "task-routing",
+    "speaker": "ren",
+    "mood": "thinking",
+    "text": "Три помощника вместо одного стоят заметно дороже. Покажи, где это оправдано.",
+    "after": {
+      "mood": "happy",
+      "text": "Хватает одного. Лишние расходы долой."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Такой планки не берёт никто. Значит, оставляю проверку человеком."
+    }
+  }
+}

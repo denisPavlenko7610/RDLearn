@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-155",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Три шага",
+  "purpose": "Собрать цепочку без фреймворка и объяснить её вариант на LangChain.",
+  "statement": "Составь строку «Тема: X», «ответь» моделью, переведя её в верхний регистр, и выведи с удалёнными пробелами по краям.",
+  "starterCode": "topic = \"шлюз \"\n# Напиши prompt и model, затем соедини их\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "ТЕМА: ШЛЮЗ\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "topic = \"шлюз \"",
+          "to": "topic = \"насос\""
+        }
+      ],
+      "expectedStdout": "ТЕМА: НАСОС\n"
+    }
+  ],
+  "hints": [
+    "В каком порядке вызывать функции?",
+    "Сначала prompt, потом model, потом strip.",
+    "print(model(prompt(topic)).strip())"
+  ],
+  "solution": "topic = \"шлюз \"\n\ndef prompt(value):\n    return f\"Тема: {value}\"\n\ndef model(text):\n    return text.upper()\n\nprint(model(prompt(topic)).strip())\n",
+  "explanation": "Результат одного шага — вход следующего.",
+  "difficulty": "easy"
+}

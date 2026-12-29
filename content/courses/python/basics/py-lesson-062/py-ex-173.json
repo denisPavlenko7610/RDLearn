@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-173",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Команда отчёта",
+  "purpose": "Сделать команду с аргументами и понятными кодами выхода.",
+  "statement": "Разбери argv: обязательный source и --days (int, по умолчанию 7). Выведи оба значения.",
+  "starterCode": "argv = [\"log.txt\", \"--days\", \"3\"]\nimport argparse\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "log.txt 3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "argv = [\"log.txt\", \"--days\", \"3\"]",
+          "to": "argv = [\"shift.txt\"]"
+        }
+      ],
+      "expectedStdout": "shift.txt 7\n"
+    }
+  ],
+  "hints": [
+    "Чем позиционный аргумент отличается от --days?",
+    "Имя без дефисов обязательно; --days задай type и default.",
+    "parser.add_argument(\"--days\", type=int, default=7)"
+  ],
+  "solution": "argv = [\"log.txt\", \"--days\", \"3\"]\nimport argparse\nparser = argparse.ArgumentParser()\nparser.add_argument(\"source\")\nparser.add_argument(\"--days\", type=int, default=7)\nargs = parser.parse_args(argv)\nprint(args.source, args.days)\n",
+  "explanation": "Значение по умолчанию работает, когда параметр не назван.",
+  "difficulty": "medium"
+}

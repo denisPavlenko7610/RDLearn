@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-ex-158",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Пройти граф",
+  "purpose": "Описать граф состояний с условным переходом и лимитом.",
+  "statement": "Начни с узла \"plan\", переходы заданы словарём edges. Выведи путь, но не длиннее limit узлов.",
+  "starterCode": "limit = 5\nedges = {\"plan\": \"code\", \"code\": \"test\", \"test\": None}\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "['plan', 'code', 'test']\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "limit = 5",
+          "to": "limit = 2"
+        }
+      ],
+      "expectedStdout": "['plan', 'code']\n"
+    }
+  ],
+  "hints": [
+    "Когда остановить цикл?",
+    "Когда следующего узла нет или путь достиг limit.",
+    "while node and len(path) < limit:"
+  ],
+  "solution": "limit = 5\nedges = {\"plan\": \"code\", \"code\": \"test\", \"test\": None}\npath, node = [], \"plan\"\nwhile node and len(path) < limit:\n    path.append(node)\n    node = edges[node]\nprint(path)\n",
+  "explanation": "Два независимых условия выхода защищают от зацикливания.",
+  "difficulty": "medium"
+}

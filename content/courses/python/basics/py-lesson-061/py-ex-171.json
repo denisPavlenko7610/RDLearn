@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-171",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Разобрать ответ",
+  "purpose": "Разобрать ответ API, обработать код ошибки и таймаут.",
+  "statement": "Если status равен 200, выведи поле count из JSON body, иначе «ошибка N».",
+  "starterCode": "status, body = 200, '{\"count\": 7}'\nimport json\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "7\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "status, body = 200, '{\"count\": 7}'",
+          "to": "status, body = 503, \"Service Unavailable\""
+        }
+      ],
+      "expectedStdout": "ошибка 503\n"
+    }
+  ],
+  "hints": [
+    "Что проверить до разбора?",
+    "Код состояния.",
+    "if status == 200: print(json.loads(body)[\"count\"])"
+  ],
+  "solution": "status, body = 200, '{\"count\": 7}'\nimport json\nif status == 200:\n    print(json.loads(body)[\"count\"])\nelse:\n    print(\"ошибка\", status)\n",
+  "explanation": "Тело разбирают только при успехе.",
+  "difficulty": "easy"
+}

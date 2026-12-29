@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-172",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Молчащий сервер",
+  "purpose": "Разобрать ответ API, обработать код ошибки и таймаут.",
+  "statement": "fetch() может бросить TimeoutError. Выведи ответ или «сервер молчит». Значение delay задаёт задержку, срок — 3 секунды.",
+  "starterCode": "delay = 1\n\ndef fetch():\n    if delay > 3:\n        raise TimeoutError\n    return \"7\"\n\n# Допиши программу\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "7\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "delay = 1",
+          "to": "delay = 9"
+        }
+      ],
+      "expectedStdout": "сервер молчит\n"
+    }
+  ],
+  "hints": [
+    "Какое исключение ловить?",
+    "TimeoutError вокруг вызова fetch().",
+    "except TimeoutError: print(\"сервер молчит\")"
+  ],
+  "solution": "delay = 1\n\ndef fetch():\n    if delay > 3:\n        raise TimeoutError\n    return \"7\"\n\ntry:\n    print(fetch())\nexcept TimeoutError:\n    print(\"сервер молчит\")\n",
+  "explanation": "Молчание — отдельный исход, а не ноль деталей.",
+  "difficulty": "medium",
+  "request": {
+    "programId": "meter-api",
+    "speaker": "kai",
+    "mood": "worried",
+    "text": "Если склад не отвечает, мне нужно это увидеть, а не пустую цифру.",
+    "after": {
+      "mood": "happy",
+      "text": "Склад ответил, цифра настоящая."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Молчит. Значит, заказывать пока не буду."
+    }
+  }
+}
