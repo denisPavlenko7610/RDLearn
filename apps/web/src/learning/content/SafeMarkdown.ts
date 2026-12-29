@@ -1,7 +1,9 @@
 import {createElement} from 'react';
+import {common} from 'lowlight';
 import rehypeHighlight from 'rehype-highlight';
 import remarkGfm from 'remark-gfm';
 import Markdown, {defaultUrlTransform, type Components} from 'react-markdown';
+import {gdscript} from './gdscript.ts';
 import {rehypeHeadingAnchors, rehypeLessonSections} from './heading-anchors.ts';
 
 interface SafeMarkdownProps {
@@ -20,7 +22,7 @@ export function SafeMarkdown({children, components, sections = false}: SafeMarkd
             // A single tilde stays text: it is ordinary prose, not strikethrough.
             remarkPlugins: [[remarkGfm, {singleTilde: false}]],
             rehypePlugins: [
-                [rehypeHighlight, {plainText: ['text', 'quiz', 'predict', 'order', 'fill', 'bug', 'pairs', 'talk', 'compare', 'steps', 'diagram']}],
+                [rehypeHighlight, {languages: {...common, gdscript}, plainText: ['text', 'quiz', 'predict', 'order', 'fill', 'bug', 'pairs', 'talk', 'compare', 'steps', 'diagram']}],
                 rehypeHeadingAnchors,
                 ...(sections ? [rehypeLessonSections] : []),
             ],

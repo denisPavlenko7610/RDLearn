@@ -1,4 +1,4 @@
-import type {LanguageFn} from 'highlight.js';
+import type {LanguageFn} from 'lowlight';
 
 /** Colors for the GDScript of the Godot lessons: highlight.js has no grammar for it. */
 export const gdscript: LanguageFn = hljs => ({
