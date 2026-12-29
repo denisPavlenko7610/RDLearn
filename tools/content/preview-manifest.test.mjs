@@ -603,6 +603,7 @@ test("publishes every course of the author preview", () => {
         "command-line",
         "computer-science-basic",
         "godot-basics",
+        "unity-core",
         "lua-basics",
         "javascript",
     ]);

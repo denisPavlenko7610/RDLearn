@@ -1,5 +1,5 @@
 // Course packages under content/courses, in the order the site lists them. The first one is the default course.
-const localPracticeCourseDirectories = ["godot/basics"];
+const localPracticeCourseDirectories = ["godot/basics", "unity/basics"];
 export const luaCourseDirectories = ["lua/basics"];
 /** JavaScript and SQL: test:content runs their programs. */
 export const scriptCourseDirectories = ["javascript/basics"];
