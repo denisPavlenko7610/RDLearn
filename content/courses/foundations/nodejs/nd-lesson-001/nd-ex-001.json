@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "nd-ex-001",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Чайник по команде",
+  "purpose": "Достать аргументы программы и превратить текст в число.",
+  "statement": "Программу запустили как `node tea.js улун 4`. Достань из `process.argv` напиток и количество и выведи `улун: 4 чашки, 1000 мл`. Одна чашка это 250 мл.",
+  "starterCode": "process.argv.push(\"улун\", \"4\");\n\nconst [drink, count] = process.argv;\n\nconsole.log(`${drink}: ${count} чашки, ${count * 250} мл`);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "улун: 4 чашки, 1000 мл\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"улун\", \"4\"",
+          "to": "\"пуэр\", \"2\""
+        }
+      ],
+      "expectedStdout": "пуэр: 2 чашки, 500 мл\n"
+    }
+  ],
+  "hints": [
+    "Пропусти два первых места.",
+    "`const [, , drink, count] = process.argv;`",
+    "const [, , drink, count] = process.argv;"
+  ],
+  "solution": "process.argv.push(\"улун\", \"4\");\n\nconst [, , drink, count] = process.argv;\n\nconsole.log(`${drink}: ${count} чашки, ${count * 250} мл`);\n",
+  "explanation": "Умножение само превратит `'4'` в число. А вот `count + 1` дало бы `'41'`.",
+  "difficulty": "easy"
+}

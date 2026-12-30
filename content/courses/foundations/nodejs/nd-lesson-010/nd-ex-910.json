@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "nd-ex-910",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Бак на двести литров",
+  "purpose": "Уважать противодавление руками.",
+  "request": {
+    "programId": "two-hundred-liters",
+    "speaker": "kai",
+    "mood": "laugh",
+    "text": "Доктор разрешил компот, если по чуть-чуть. Лей, пока я говорю «ещё». Сказал «стой», жди, пока проглочу. Не перельёшь, поделюсь. Наверное.",
+    "after": {
+      "mood": "happy",
+      "text": "Ни капли мимо. Рубашка белая впервые с понедельника."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "`write` вернул `false`? Тогда `await once(kai, \"drain\")`, и только потом следующий глоток."
+    }
+  },
+  "statement": "Допиши `pour(sips, target)`: запиши все глотки в поток, но после каждого `false` жди `drain`. В конце заверши поток и дождись `finish`. Больше `limit` букв в очереди копиться не должно.",
+  "starterCode": "import { once } from \"node:events\";\nimport { Writable } from \"node:stream\";\n\nconst limit = 8;\nlet drunk = 0;\nlet most = 0;\nconst kai = new Writable({\n    highWaterMark: limit,\n    write(chunk, encoding, done) {\n        drunk += chunk.length;\n        setImmediate(done);\n    },\n});\n\nasync function pour(sips, target) {\n    for (const sip of sips) {\n        target.write(sip);\n        most = Math.max(most, target.writableLength);\n    }\n    target.end();\n}\n\nawait pour(Array.from({ length: 12 }, () => \"глык\"[0].repeat(2)), kai);\nconsole.log(\"выпито букв\", drunk / 2);\nconsole.log(most <= limit ? \"рубашка белая\" : `перелили, в очереди ${most}`);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "выпито букв 24\nрубашка белая\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "length: 12",
+          "to": "length: 4"
+        }
+      ],
+      "expectedStdout": "выпито букв 8\nрубашка белая\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "limit = 8",
+          "to": "limit = 4"
+        }
+      ],
+      "expectedStdout": "выпито букв 24\nрубашка белая\n"
+    }
+  ],
+  "hints": [
+    "`if (!target.write(sip)) await once(target, \"drain\");`",
+    "`target.end()` и `await once(target, \"finish\")`.",
+    "if (!target.write(sip)) await once(target, \"drain\");"
+  ],
+  "solution": "import { once } from \"node:events\";\nimport { Writable } from \"node:stream\";\n\nconst limit = 8;\nlet drunk = 0;\nlet most = 0;\nconst kai = new Writable({\n    highWaterMark: limit,\n    write(chunk, encoding, done) {\n        drunk += chunk.length;\n        setImmediate(done);\n    },\n});\n\nasync function pour(sips, target) {\n    for (const sip of sips) {\n        const more = target.write(sip);\n        most = Math.max(most, target.writableLength);\n        if (!more) await once(target, \"drain\");\n    }\n    target.end();\n    await once(target, \"finish\");\n}\n\nawait pour(Array.from({ length: 12 }, () => \"глык\"[0].repeat(2)), kai);\nconsole.log(\"выпито букв\", drunk / 2);\nconsole.log(most <= limit ? \"рубашка белая\" : `перелили, в очереди ${most}`);\n",
+  "explanation": "Это то самое, что `pipeline` делает внутри. Один раз написать полезно, дальше бери готовое.",
+  "difficulty": "hard"
+}

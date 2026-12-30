@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "nd-ex-034",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Собрать новости обратно",
+  "purpose": "Разобрать поток SSE.",
+  "statement": "Допиши `readEvents(text)`: верни массив объектов `{ event, data }`. Сообщения разделены пустой строкой. Без строки `event:` имя равно `message`. Несколько строк `data:` склей через перевод строки. Строки с `:` в начале это комментарии, пропусти.",
+  "starterCode": "const text = [\n    \"event: heat\", \"data: 305\", \"\",\n    \": пинг\", \"\",\n    \"data: всё спокойно\", \"data: идите спать\", \"\", \"\",\n].join(\"\\n\");\n\nfunction readEvents(text) {\n    const events = [];\n    for (const block of text.split(\"\\n\\n\").filter(Boolean)) {\n        events.push({ event: \"message\", data: block });\n    }\n    return events;\n}\n\nfor (const event of readEvents(text)) console.log(JSON.stringify(event));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "{\"event\":\"heat\",\"data\":\"305\"}\n{\"event\":\"message\",\"data\":\"всё спокойно\\nидите спать\"}\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"event: heat\"",
+          "to": "\"event: cold\""
+        }
+      ],
+      "expectedStdout": "{\"event\":\"cold\",\"data\":\"305\"}\n{\"event\":\"message\",\"data\":\"всё спокойно\\nидите спать\"}\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"data: всё спокойно\"",
+          "to": "\": молчим\""
+        }
+      ],
+      "expectedStdout": "{\"event\":\"heat\",\"data\":\"305\"}\n{\"event\":\"message\",\"data\":\"идите спать\"}\n"
+    }
+  ],
+  "hints": [
+    "Сначала `text.split(\"\\n\\n\")`, пустые выбрось.",
+    "Значение: `line.slice(line.indexOf(\":\") + 1).trim()`.",
+    "if (!data.length) continue;"
+  ],
+  "solution": "const text = [\n    \"event: heat\", \"data: 305\", \"\",\n    \": пинг\", \"\",\n    \"data: всё спокойно\", \"data: идите спать\", \"\", \"\",\n].join(\"\\n\");\n\nfunction readEvents(text) {\n    const events = [];\n    for (const block of text.split(\"\\n\\n\").filter(Boolean)) {\n        let event = \"message\";\n        const data = [];\n        for (const line of block.split(\"\\n\")) {\n            const value = line.slice(line.indexOf(\":\") + 1).trim();\n            if (line.startsWith(\"event:\")) event = value;\n            if (line.startsWith(\"data:\")) data.push(value);\n        }\n        if (data.length) events.push({ event, data: data.join(\"\\n\") });\n    }\n    return events;\n}\n\nfor (const event of readEvents(text)) console.log(JSON.stringify(event));\n",
+  "explanation": "Комментарий `: пинг` шлют раз в полминуты, чтобы соединение не закрыли от скуки.",
+  "difficulty": "medium"
+}

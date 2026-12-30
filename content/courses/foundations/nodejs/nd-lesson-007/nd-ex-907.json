@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "nd-ex-907",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Рен слышит завтра",
+  "purpose": "Подписаться и вовремя отписаться.",
+  "request": {
+    "programId": "ren-hears-tomorrow",
+    "speaker": "mira",
+    "mood": "laugh",
+    "text": "Рупор хороший, но люди уходят, а рупор им всё кричит. Сделай подписку с выходом: ушёл, и тишина. Рену оставь, он всё равно слышит без рупора.",
+    "after": {
+      "mood": "happy",
+      "text": "Кто ушёл, того не зовём. Рен услышал тишину и пришёл узнать, что на обед."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Чтобы отписать, нужна **та же самая** функция, что и в `on`. Сохрани её в переменную."
+    }
+  },
+  "statement": "Допиши `subscribe(name)`: подпиши человека на `новость`, он печатает `<имя>: <текст>`. Верни функцию, которая отписывает именно его. Повторная отписка ничего не ломает.",
+  "starterCode": "import { EventEmitter } from \"node:events\";\n\nconst news = new EventEmitter();\n\nfunction subscribe(name) {\n    news.on(\"новость\", text => console.log(`${name}: ${text}`));\n    return () => news.removeAllListeners(\"новость\");\n}\n\nconst leaveKai = subscribe(\"Кай\");\nconst leaveRen = subscribe(\"Рен\");\nnews.emit(\"новость\", \"обед\");\nconst leave = leaveKai;\nleave();\nleave();\nnews.emit(\"новость\", \"ужин\");\nconsole.log(\"слушают:\", news.listenerCount(\"новость\"));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Кай: обед\nРен: обед\nРен: ужин\nслушают: 1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "leave = leaveKai",
+          "to": "leave = leaveRen"
+        }
+      ],
+      "expectedStdout": "Кай: обед\nРен: обед\nКай: ужин\nслушают: 1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"обед\"",
+          "to": "\"пожар\""
+        }
+      ],
+      "expectedStdout": "Кай: пожар\nРен: пожар\nРен: ужин\nслушают: 1\n"
+    }
+  ],
+  "hints": [
+    "Слушатель в переменной: `const listen = text => …`.",
+    "`news.on(\"новость\", listen)`.",
+    "return () => news.off(\"новость\", listen);"
+  ],
+  "solution": "import { EventEmitter } from \"node:events\";\n\nconst news = new EventEmitter();\n\nfunction subscribe(name) {\n    const listen = text => console.log(`${name}: ${text}`);\n    news.on(\"новость\", listen);\n    return () => news.off(\"новость\", listen);\n}\n\nconst leaveKai = subscribe(\"Кай\");\nconst leaveRen = subscribe(\"Рен\");\nnews.emit(\"новость\", \"обед\");\nconst leave = leaveKai;\nleave();\nleave();\nnews.emit(\"новость\", \"ужин\");\nconsole.log(\"слушают:\", news.listenerCount(\"новость\"));\n",
+  "explanation": "Функция отписки это тот же приём, что и уборка в `useEffect` из React.",
+  "difficulty": "hard"
+}

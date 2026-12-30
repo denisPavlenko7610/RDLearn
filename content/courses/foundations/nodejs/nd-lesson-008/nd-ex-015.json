@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "nd-ex-015",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Дневник без отпуска",
+  "purpose": "Записать файл и прочитать его обратно.",
+  "statement": "Допиши `note(day, text)`: добавь в конец файла `дневник.txt` строку `<день>: <текст>` и перевод строки. Старые записи должны остаться.",
+  "starterCode": "import { appendFile, readFile, writeFile } from \"node:fs/promises\";\n\nasync function note(day, text) {\n    await writeFile(\"дневник.txt\", `${day}: ${text}\\n`);\n}\n\nawait note(\"пн\", \"ел кашу\");\nawait note(\"вт\", \"ел суп\");\nawait note(\"ср\", \"не в отпуске\");\nconsole.log(await readFile(\"дневник.txt\", \"utf8\"));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "пн: ел кашу\nвт: ел суп\nср: не в отпуске\n\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"ел суп\"",
+          "to": "\"спал\""
+        }
+      ],
+      "expectedStdout": "пн: ел кашу\nвт: спал\nср: не в отпуске\n\n"
+    }
+  ],
+  "hints": [
+    "`writeFile` стёр бы прошлое.",
+    "Перевод строки это `\\n`.",
+    "await appendFile(\"дневник.txt\", `${day}: ${text}\\n`);"
+  ],
+  "solution": "import { appendFile, readFile, writeFile } from \"node:fs/promises\";\n\nasync function note(day, text) {\n    await appendFile(\"дневник.txt\", `${day}: ${text}\\n`);\n}\n\nawait note(\"пн\", \"ел кашу\");\nawait note(\"вт\", \"ел суп\");\nawait note(\"ср\", \"не в отпуске\");\nconsole.log(await readFile(\"дневник.txt\", \"utf8\"));\n",
+  "explanation": "`appendFile` сам создаст файл, если его ещё нет.",
+  "difficulty": "easy"
+}

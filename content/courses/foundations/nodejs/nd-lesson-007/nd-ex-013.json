@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "nd-ex-013",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Рупор для обеда",
+  "purpose": "Подписаться на событие навсегда и на один раз.",
+  "statement": "Подпиши Кая на каждый обед (`Кай ест <блюдо>`), а Веру только на первый (`Вера ест <блюдо>`). Кай должен быть первым.",
+  "starterCode": "import { EventEmitter } from \"node:events\";\n\nconst kitchen = new EventEmitter();\nkitchen.once(\"обед\", dish => console.log(`Кай ест ${dish}`));\n\nkitchen.emit(\"обед\", \"борщ\");\nkitchen.emit(\"обед\", \"кашу\");\nconsole.log(\"слушают:\", kitchen.listenerCount(\"обед\"));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Кай ест борщ\nВера ест борщ\nКай ест кашу\nслушают: 1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"борщ\"",
+          "to": "\"пельмени\""
+        }
+      ],
+      "expectedStdout": "Кай ест пельмени\nВера ест пельмени\nКай ест кашу\nслушают: 1\n"
+    }
+  ],
+  "hints": [
+    "`kitchen.on(…)` и `kitchen.once(…)`.",
+    "Порядок подписки и есть порядок вызова.",
+    "kitchen.once(\"обед\", dish => console.log(`Вера ест ${dish}`));"
+  ],
+  "solution": "import { EventEmitter } from \"node:events\";\n\nconst kitchen = new EventEmitter();\nkitchen.on(\"обед\", dish => console.log(`Кай ест ${dish}`));\nkitchen.once(\"обед\", dish => console.log(`Вера ест ${dish}`));\n\nkitchen.emit(\"обед\", \"борщ\");\nkitchen.emit(\"обед\", \"кашу\");\nconsole.log(\"слушают:\", kitchen.listenerCount(\"обед\"));\n",
+  "explanation": "`once` отписывает слушателя перед вызовом, поэтому второй раз он не сработает.",
+  "difficulty": "easy"
+}

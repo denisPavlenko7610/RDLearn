@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "nd-ex-029",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Салфетка в базе",
+  "purpose": "Записать и найти данные через подготовленные запросы.",
+  "statement": "Допиши `addDebt(name, cups)`: вставь строку в `debts` и верни её номер. И `getTotal(name)`: верни сумму чашек человека, а если долгов нет, `0`.",
+  "starterCode": "import { DatabaseSync } from \"node:sqlite\";\n\nconst db = new DatabaseSync(\":memory:\");\ndb.exec(\"CREATE TABLE debts (id INTEGER PRIMARY KEY, name TEXT, cups INTEGER)\");\n\nfunction addDebt(name, cups) {\n    return 0;\n}\nfunction getTotal(name) {\n    return 0;\n}\n\nfor (const [name, cups] of [[\"Кай\", 7], [\"Рен\", 3], [\"Кай\", 2]]) console.log(\"запись\", addDebt(name, cups), name);\nfor (const name of [\"Кай\", \"Мира\", \"Рен\"]) console.log(name, \"должен\", getTotal(name));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "запись 1 Кай\nзапись 2 Рен\nзапись 3 Кай\nКай должен 9\nМира должен 0\nРен должен 3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"Кай\", 7]",
+          "to": "[\"Кай\", 1]"
+        }
+      ],
+      "expectedStdout": "запись 1 Кай\nзапись 2 Рен\nзапись 3 Кай\nКай должен 3\nМира должен 0\nРен должен 3\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"Мира\",",
+          "to": "\"Сэм\","
+        }
+      ],
+      "expectedStdout": "запись 1 Кай\nзапись 2 Рен\nзапись 3 Кай\nКай должен 9\nСэм должен 0\nРен должен 3\n"
+    }
+  ],
+  "hints": [
+    "Номер это `lastInsertRowid` в ответе `run`.",
+    "`SELECT SUM(cups) AS total` вернёт `null`, если строк нет.",
+    "return db.prepare(\"SELECT SUM(cups) AS total FROM debts WHERE name = ?\").get(name).total ?? 0;"
+  ],
+  "solution": "import { DatabaseSync } from \"node:sqlite\";\n\nconst db = new DatabaseSync(\":memory:\");\ndb.exec(\"CREATE TABLE debts (id INTEGER PRIMARY KEY, name TEXT, cups INTEGER)\");\n\nfunction addDebt(name, cups) {\n    return db.prepare(\"INSERT INTO debts (name, cups) VALUES (?, ?)\").run(name, cups).lastInsertRowid;\n}\nfunction getTotal(name) {\n    return db.prepare(\"SELECT SUM(cups) AS total FROM debts WHERE name = ?\").get(name).total ?? 0;\n}\n\nfor (const [name, cups] of [[\"Кай\", 7], [\"Рен\", 3], [\"Кай\", 2]]) console.log(\"запись\", addDebt(name, cups), name);\nfor (const name of [\"Кай\", \"Мира\", \"Рен\"]) console.log(name, \"должен\", getTotal(name));\n",
+  "explanation": "`COALESCE(SUM(cups), 0)` сделал бы то же самое прямо в базе.",
+  "difficulty": "easy"
+}

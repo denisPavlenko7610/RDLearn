@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "nd-ex-012",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Не считай дважды",
+  "purpose": "Запомнить дорогой результат, даже пока он считается.",
+  "statement": "Отчёт строится долго, а просят его все сразу. Допиши `getReport(day)`: на один день должен быть один расчёт. Сохраняй в `cache` само **обещание**, а не результат. Если расчёт упал, запись убери.",
+  "starterCode": "let builds = 0;\nasync function build(day) {\n    builds++;\n    await new Promise(done => setTimeout(done, 5));\n    if (day === \"сб\") throw new Error(\"выходной\");\n    return `отчёт за ${day}`;\n}\n\nconst cache = new Map();\nfunction getReport(day) {\n    return build(day);\n}\n\nconst results = await Promise.allSettled([\"пн\", \"пн\", \"вт\", \"пн\"].map(getReport));\nconsole.log(results.map(({ value, reason }) => value ?? reason.message).join(\"\\n\"));\nconsole.log(\"расчётов\", builds, \"в памяти\", cache.size);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "отчёт за пн\nотчёт за пн\nотчёт за вт\nотчёт за пн\nрасчётов 2 в памяти 2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"пн\", \"пн\", \"вт\", \"пн\"]",
+          "to": "[\"пн\", \"вт\", \"ср\", \"ср\"]"
+        }
+      ],
+      "expectedStdout": "отчёт за пн\nотчёт за вт\nотчёт за ср\nотчёт за ср\nрасчётов 3 в памяти 3\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[\"пн\", \"пн\", \"вт\", \"пн\"]",
+          "to": "[\"сб\", \"сб\"]"
+        }
+      ],
+      "expectedStdout": "выходной\nвыходной\nрасчётов 1 в памяти 0\n"
+    }
+  ],
+  "hints": [
+    "Нашлось в `cache`, верни.",
+    "Обещание кладут до `await`.",
+    "promise.catch(() => cache.delete(day));"
+  ],
+  "solution": "let builds = 0;\nasync function build(day) {\n    builds++;\n    await new Promise(done => setTimeout(done, 5));\n    if (day === \"сб\") throw new Error(\"выходной\");\n    return `отчёт за ${day}`;\n}\n\nconst cache = new Map();\nfunction getReport(day) {\n    if (cache.has(day)) return cache.get(day);\n    const promise = build(day);\n    cache.set(day, promise);\n    promise.catch(() => cache.delete(day));\n    return promise;\n}\n\nconst results = await Promise.allSettled([\"пн\", \"пн\", \"вт\", \"пн\"].map(getReport));\nconsole.log(results.map(({ value, reason }) => value ?? reason.message).join(\"\\n\"));\nconsole.log(\"расчётов\", builds, \"в памяти\", cache.size);\n",
+  "explanation": "Если хранить только готовый результат, пять запросов подряд запустят пять расчётов: первый ещё не закончился.",
+  "difficulty": "medium"
+}

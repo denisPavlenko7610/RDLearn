@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "nd-ex-010",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Сто столов сразу",
+  "purpose": "Запустить ожидания вместе, а не по очереди.",
+  "statement": "`serve(table)` ждёт 20 мс. Обслужи все столы **одновременно** и напечатай ответы в порядке столов. Последняя строка должна быть `вместе`, а не `по очереди`.",
+  "starterCode": "const tables = [\"окно\", \"дверь\", \"сцена\", \"бар\", \"балкон\"];\nlet active = 0;\nlet most = 0;\n\nasync function serve(table) {\n    most = Math.max(most, ++active);\n    await new Promise(done => setTimeout(done, 20));\n    active--;\n    return `${table}: сыт`;\n}\n\nconst answers = [];\nfor (const table of tables) answers.push(await serve(table));\nconsole.log(answers.join(\"\\n\"));\nconsole.log(most === tables.length ? \"вместе\" : \"по очереди\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "окно: сыт\nдверь: сыт\nсцена: сыт\nбар: сыт\nбалкон: сыт\nвместе\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"окно\", \"дверь\", \"сцена\", \"бар\", \"балкон\"]",
+          "to": "[\"крыша\", \"подвал\", \"кухня\", \"бар\", \"балкон\"]"
+        }
+      ],
+      "expectedStdout": "крыша: сыт\nподвал: сыт\nкухня: сыт\nбар: сыт\nбалкон: сыт\nвместе\n"
+    }
+  ],
+  "hints": [
+    "Не ставь `await` внутри цикла.",
+    "`await Promise.all(tables.map(serve))`.",
+    "const answers = await Promise.all(tables.map(serve));"
+  ],
+  "solution": "const tables = [\"окно\", \"дверь\", \"сцена\", \"бар\", \"балкон\"];\nlet active = 0;\nlet most = 0;\n\nasync function serve(table) {\n    most = Math.max(most, ++active);\n    await new Promise(done => setTimeout(done, 20));\n    active--;\n    return `${table}: сыт`;\n}\n\nconst answers = await Promise.all(tables.map(serve));\nconsole.log(answers.join(\"\\n\"));\nconsole.log(most === tables.length ? \"вместе\" : \"по очереди\");\n",
+  "explanation": "Поток свободен, пока все ждут. Десять ожиданий по 20 мс вместе занимают те же 20 мс.",
+  "difficulty": "medium"
+}

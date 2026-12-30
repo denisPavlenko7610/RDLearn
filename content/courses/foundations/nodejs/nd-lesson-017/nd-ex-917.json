@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "nd-ex-917",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Реактор сам напишет",
+  "purpose": "Разослать событие всем открытым ответам и забыть ушедших.",
+  "request": {
+    "programId": "reactor-writes",
+    "speaker": "iona",
+    "mood": "happy",
+    "text": "Реактор согласился писать сам. Но слушателей много, и они приходят и уходят. Рассылай новость тем, кто на связи, а ушедших вычёркивай. И скажи, сколько нас осталось.",
+    "after": {
+      "mood": "laugh",
+      "text": "Реактор написал: «Мне нормально. А тебе?» Кажется, мы подружились."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Держи открытые ответы в `Set`. Пришёл, добавь. На `close` удали."
+    }
+  },
+  "statement": "Допиши маршрут `/news`: отправь заголовок `text/event-stream` вызовом `response.flushHeaders()`, добавь ответ в `clients`, а когда гость уйдёт, удали. И `broadcast(text)`: напиши всем `data: <текст>` с пустой строкой и верни число получателей.",
+  "starterCode": "import express from \"express\";\n\nconst clients = new Set();\nconst app = express();\napp.get(\"/news\", (request, response) => response.send(\"новостей нет\"));\nconst broadcast = text => clients.size;\nconst server = app.listen(3000);\nconst pause = () => new Promise(done => setTimeout(done, 20));\n\nasync function listen(name) {\n    const stop = new AbortController();\n    const answer = await fetch(\"http://localhost:3000/news\", { signal: stop.signal });\n    (async () => {\n        for await (const chunk of answer.body) console.log(`${name}:`, Buffer.from(chunk).toString().trim());\n    })().catch(() => {});\n    return stop;\n}\n\nconst guests = [await listen(\"Иона\"), await listen(\"Рен\")];\nconsole.log(\"получили\", broadcast(\"пуск\"));\nawait pause();\nconst [text, leaving] = [\"нагрев\", 1];\nguests[leaving].abort();\nawait pause();\nconsole.log(\"получили\", broadcast(text));\nawait pause();\nfor (const guest of guests) guest.abort();\nserver.close();\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "получили 2\nИона: data: пуск\nРен: data: пуск\nполучили 1\nИона: data: нагрев\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"нагрев\", 1",
+          "to": "\"остыл\", 1"
+        }
+      ],
+      "expectedStdout": "получили 2\nИона: data: пуск\nРен: data: пуск\nполучили 1\nИона: data: остыл\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"нагрев\", 1",
+          "to": "\"нагрев\", 0"
+        }
+      ],
+      "expectedStdout": "получили 2\nИона: data: пуск\nРен: data: пуск\nполучили 1\nРен: data: нагрев\n"
+    }
+  ],
+  "hints": [
+    "`response.set(\"Content-Type\", \"text/event-stream\").flushHeaders()`.",
+    "Уход: `request.on(\"close\", () => clients.delete(response))`.",
+    "for (const client of clients) client.write(`data: ${text}\\n\\n`);"
+  ],
+  "solution": "import express from \"express\";\n\nconst clients = new Set();\nconst app = express();\napp.get(\"/news\", (request, response) => {\n    response.set(\"Content-Type\", \"text/event-stream\").flushHeaders();\n    clients.add(response);\n    request.on(\"close\", () => clients.delete(response));\n});\nconst broadcast = text => {\n    for (const client of clients) client.write(`data: ${text}\\n\\n`);\n    return clients.size;\n};\nconst server = app.listen(3000);\nconst pause = () => new Promise(done => setTimeout(done, 20));\n\nasync function listen(name) {\n    const stop = new AbortController();\n    const answer = await fetch(\"http://localhost:3000/news\", { signal: stop.signal });\n    (async () => {\n        for await (const chunk of answer.body) console.log(`${name}:`, Buffer.from(chunk).toString().trim());\n    })().catch(() => {});\n    return stop;\n}\n\nconst guests = [await listen(\"Иона\"), await listen(\"Рен\")];\nconsole.log(\"получили\", broadcast(\"пуск\"));\nawait pause();\nconst [text, leaving] = [\"нагрев\", 1];\nguests[leaving].abort();\nawait pause();\nconsole.log(\"получили\", broadcast(text));\nawait pause();\nfor (const guest of guests) guest.abort();\nserver.close();\n",
+  "explanation": "`flushHeaders` нужен, чтобы `fetch` у гостя открылся сразу, а не при первой новости.",
+  "difficulty": "hard"
+}

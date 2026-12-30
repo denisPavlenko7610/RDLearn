@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "nd-ex-918",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Сэм стал круглым",
+  "purpose": "Проверить сервис с дублёром.",
+  "request": {
+    "programId": "sam-round",
+    "speaker": "sam",
+    "mood": "laugh",
+    "text": "Письма об обеде я больше не читаю: их сорок, и все про кашу. Проверь отправку на дублёре. Кто на диете, тем ничего. А если почта сломалась, остальные всё равно должны узнать.",
+    "after": {
+      "mood": "happy",
+      "text": "Сорок писем ушли дублёру. Он не жалуется. Он и не ел."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Дублёр: `context.mock.fn(функция)`. Отказ на второй вызов: `send.mock.mockImplementationOnce(() => Promise.reject(…), 1)`."
+    }
+  },
+  "statement": "`notify(people, send)` шлёт письмо каждому, кроме `diet: true`, и возвращает имена тех, кому не дошло. Допиши два теста. Первый: `send` вызван `2` раза, первый раз с `\"Кай\"` и `\"обед\"`. Второй: на **втором** вызове отказ, результат `[\"Рен\"]`, а вызовов всё равно `2`.",
+  "starterCode": "import assert from \"node:assert/strict\";\nimport { test } from \"node:test\";\n\nasync function notify(people, send) {\n    const failed = [];\n    for (const person of people) {\n        if (person.diet) continue;\n        try {\n            await send(person.name, \"обед\");\n        } catch {\n            failed.push(person.name);\n        }\n    }\n    return failed;\n}\n\nconst people = [{ name: \"Кай\" }, { name: \"Сэм\", diet: true }, { name: \"Рен\" }];\n\ntest(\"одно письмо каждому, кто ест\", async context => {\n    const send = context.mock.fn(async () => {});\n    assert.deepEqual(await notify([], send), []);\n});\ntest(\"почта сломалась на одном\", async context => {\n    const send = context.mock.fn(async () => {});\n    console.log(\"допиши отказ\");\n});\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "✔ одно письмо каждому, кто ест\n✔ почта сломалась на одном\nℹ tests 2\nℹ pass 2\nℹ fail 0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "if (person.diet) continue;",
+          "to": "if (person.name === \"Вера\") continue;"
+        }
+      ],
+      "expectedStdout": "✖ одно письмо каждому, кто ест\n✖ почта сломалась на одном\nℹ tests 2\nℹ pass 0\nℹ fail 2\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "failed.push(person.name);",
+          "to": "return failed;"
+        }
+      ],
+      "expectedStdout": "✔ одно письмо каждому, кто ест\n✖ почта сломалась на одном\nℹ tests 2\nℹ pass 1\nℹ fail 1\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "send(person.name, \"обед\")",
+          "to": "send(person.name, \"ужин\")"
+        }
+      ],
+      "expectedStdout": "✖ одно письмо каждому, кто ест\n✔ почта сломалась на одном\nℹ tests 2\nℹ pass 1\nℹ fail 1\n"
+    }
+  ],
+  "hints": [
+    "`send.mock.callCount()` и `send.mock.calls[0].arguments`.",
+    "`context.mock.fn(async () => {})` это дублёр, который всегда согласен.",
+    "assert.deepEqual(await notify(people, send), [\"Рен\"]);"
+  ],
+  "solution": "import assert from \"node:assert/strict\";\nimport { test } from \"node:test\";\n\nasync function notify(people, send) {\n    const failed = [];\n    for (const person of people) {\n        if (person.diet) continue;\n        try {\n            await send(person.name, \"обед\");\n        } catch {\n            failed.push(person.name);\n        }\n    }\n    return failed;\n}\n\nconst people = [{ name: \"Кай\" }, { name: \"Сэм\", diet: true }, { name: \"Рен\" }];\n\ntest(\"одно письмо каждому, кто ест\", async context => {\n    const send = context.mock.fn(async () => {});\n    assert.deepEqual(await notify(people, send), []);\n    assert.equal(send.mock.callCount(), 2);\n    assert.deepEqual(send.mock.calls[0].arguments, [\"Кай\", \"обед\"]);\n});\ntest(\"почта сломалась на одном\", async context => {\n    const send = context.mock.fn(async () => {});\n    send.mock.mockImplementationOnce(() => Promise.reject(new Error(\"почта легла\")), 1);\n    assert.deepEqual(await notify(people, send), [\"Рен\"]);\n    assert.equal(send.mock.callCount(), 2);\n});\n",
+  "explanation": "Один тест на хорошую погоду, один на бурю. Без второго мы бы узнали о проблеме от голодных.",
+  "difficulty": "hard"
+}

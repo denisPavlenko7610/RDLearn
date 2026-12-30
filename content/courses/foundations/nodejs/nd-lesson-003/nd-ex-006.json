@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "nd-ex-006",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Новее, но не страшно",
+  "purpose": "Выбрать лучшую версию в пределах той же главной.",
+  "statement": "Допиши `pick(current, versions)`: верни самую новую версию с тем же первым числом, что у `current`. Список не отсортирован. Сравнивай числа, а не строки.",
+  "starterCode": "function pick(current, versions) {\n    return [...versions].sort().at(-1);\n}\n\nconsole.log(pick(\"2.1.0\", [\"2.9.0\", \"3.1.0\", \"2.10.0\", \"2.9.7\", \"3.0.2\"]));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2.10.0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"2.10.0\"",
+          "to": "\"2.11.3\""
+        }
+      ],
+      "expectedStdout": "2.11.3\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "pick(\"2.1.0\"",
+          "to": "pick(\"3.0.0\""
+        }
+      ],
+      "expectedStdout": "3.1.0\n"
+    }
+  ],
+  "hints": [
+    "Отбери по первому числу.",
+    "Сравни второе число, при равенстве третье.",
+    ".sort((a, b) => b[1] - a[1] || b[2] - a[2])"
+  ],
+  "solution": "function pick(current, versions) {\n    const major = Number(current.split(\".\")[0]);\n    return versions\n        .map(version => version.split(\".\").map(Number))\n        .filter(parts => parts[0] === major)\n        .sort((a, b) => b[1] - a[1] || b[2] - a[2])[0]\n        .join(\".\");\n}\n\nconsole.log(pick(\"2.1.0\", [\"2.9.0\", \"3.1.0\", \"2.10.0\", \"2.9.7\", \"3.0.2\"]));\n",
+  "explanation": "Строкой `\"2.10.0\"` меньше `\"2.9.0\"`. Это классическая ошибка в самодельных скриптах.",
+  "difficulty": "medium"
+}

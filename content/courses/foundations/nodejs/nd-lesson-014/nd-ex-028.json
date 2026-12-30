@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "nd-ex-028",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Правило без сервера",
+  "purpose": "Написать сервис, который не знает про HTTP.",
+  "statement": "Допиши `createOrderService(store)` с методом `buy(name, cups)`. Нет чая: ошибка `нет чая <имя>`. Мало чашек на складе: ошибка `осталось <N>`. Иначе уменьши остаток через `store.setLeft(name, число)` и верни цену. С трёх чашек скидка 10%.",
+  "starterCode": "import { createOrderService } from \"./orders.js\";\n\nconst teas = new Map([[\"улун\", { price: 100, left: 5 }], [\"пуэр\", { price: 80, left: 2 }]]);\nconst service = createOrderService({\n    find: async name => teas.get(name),\n    setLeft: async (name, left) => void (teas.get(name).left = left),\n});\n\nfor (const [name, cups] of [[\"улун\", 3], [\"пуэр\", 9], [\"улун\", 1]]) {\n    try {\n        console.log(name, await service.buy(name, cups), \"осталось\", teas.get(name).left);\n    } catch (error) {\n        console.log(\"отказ:\", error.message);\n    }\n}\n\n// orders.js\nexport function createOrderService(store) {\n    return {\n        async buy(name, cups) {\n            const tea = await store.find(name);\n            return tea.price * cups;\n        },\n    };\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "улун 270 осталось 2\nотказ: осталось 2\nулун 100 осталось 1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"улун\", 3]",
+          "to": "[\"улун\", 2]"
+        }
+      ],
+      "expectedStdout": "улун 200 осталось 3\nотказ: осталось 2\nулун 100 осталось 2\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[\"пуэр\", 9]",
+          "to": "[\"ромашка\", 1]"
+        }
+      ],
+      "expectedStdout": "улун 270 осталось 2\nотказ: нет чая ромашка\nулун 100 осталось 1\n"
+    }
+  ],
+  "hints": [
+    "Чай даёт `await store.find(name)`: в нём `price` и `left`.",
+    "Скидка: `cups >= 3 ? 0.9 : 1`.",
+    "if (tea.left < cups) throw new Error(`осталось ${tea.left}`);"
+  ],
+  "solution": "import { createOrderService } from \"./orders.js\";\n\nconst teas = new Map([[\"улун\", { price: 100, left: 5 }], [\"пуэр\", { price: 80, left: 2 }]]);\nconst service = createOrderService({\n    find: async name => teas.get(name),\n    setLeft: async (name, left) => void (teas.get(name).left = left),\n});\n\nfor (const [name, cups] of [[\"улун\", 3], [\"пуэр\", 9], [\"улун\", 1]]) {\n    try {\n        console.log(name, await service.buy(name, cups), \"осталось\", teas.get(name).left);\n    } catch (error) {\n        console.log(\"отказ:\", error.message);\n    }\n}\n\n// orders.js\nexport function createOrderService(store) {\n    return {\n        async buy(name, cups) {\n            const tea = await store.find(name);\n            if (!tea) throw new Error(`нет чая ${name}`);\n            if (tea.left < cups) throw new Error(`осталось ${tea.left}`);\n            await store.setLeft(name, tea.left - cups);\n            return tea.price * cups * (cups >= 3 ? 0.9 : 1);\n        },\n    };\n}\n",
+  "explanation": "Проверили четыре правила, и ни один сервер не понадобился.",
+  "difficulty": "medium"
+}

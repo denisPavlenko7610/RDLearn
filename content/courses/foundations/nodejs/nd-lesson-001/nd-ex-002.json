@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "nd-ex-002",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Программа сказала «ой»",
+  "purpose": "Закончить программу с кодом ошибки.",
+  "statement": "Если города нет в `known`, выведи `не знаю город <имя>` и заверши программу кодом `1`. Иначе выведи `лечу в <имя>`. Последнюю строку при ошибке печатать нельзя.",
+  "starterCode": "process.argv.push(\"Марс\");\nprocess.on(\"exit\", code => console.log(\"код выхода\", code));\n\nconst known = [\"Луна\", \"Европа\"];\nconst [, , city] = process.argv;\nconsole.log(`не знаю город ${city}`);\nconsole.log(\"пристегнитесь\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "не знаю город Марс\nкод выхода 1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"Марс\"",
+          "to": "\"Луна\""
+        }
+      ],
+      "expectedStdout": "лечу в Луна\nпристегнитесь\nкод выхода 0\n"
+    }
+  ],
+  "hints": [
+    "Завершает `process.exit(код)`.",
+    "Код `0` это успех, остальное это беда.",
+    "process.exit(1);"
+  ],
+  "solution": "process.argv.push(\"Марс\");\nprocess.on(\"exit\", code => console.log(\"код выхода\", code));\n\nconst known = [\"Луна\", \"Европа\"];\nconst [, , city] = process.argv;\nif (!known.includes(city)) {\n    console.log(`не знаю город ${city}`);\n    process.exit(1);\n}\nconsole.log(`лечу в ${city}`);\nconsole.log(\"пристегнитесь\");\n",
+  "explanation": "По коду выхода другие программы понимают, всё ли хорошо. Так CI узнаёт, что тесты упали.",
+  "difficulty": "medium"
+}

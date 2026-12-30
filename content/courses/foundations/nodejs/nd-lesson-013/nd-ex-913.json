@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "nd-ex-913",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Рен владеет буфетом",
+  "purpose": "Сделать проверку по схеме.",
+  "request": {
+    "programId": "ren-owns-buffet",
+    "speaker": "vera",
+    "mood": "laugh",
+    "text": "Дырок в заказах много, а у меня один калькулятор. Опиши правила таблицей, и пусть один шаг проверяет любой запрос. Лишние поля выкидывай молча. Рен дописал себе «владелец: да».",
+    "after": {
+      "mood": "happy",
+      "text": "Поле «владелец» исчезло. Рен тоже. Нашли в буфете, он там просто ест."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Верни из `check` и ошибки, и чистый объект. В чистый клади только поля из схемы."
+    }
+  },
+  "statement": "Допиши `validate(schema)`: middleware проверяет `request.body`. Правило это `{ type, required, min, max }`. Нет обязательного: `нужно`. Не тот `typeof`: `не тот тип`. Меньше `min` или больше `max`: `от <min> до <max>`. Есть ошибки, ответь `400` и `{ errors }`. Нет, положи в `request.body` только поля схемы и зови `next()`.",
+  "starterCode": "import express from \"express\";\n\nfunction validate(schema) {\n    return (request, response, next) => {\n        next();\n    };\n}\n\nconst order = {\n    drink: { type: \"string\", required: true },\n    cups: { type: \"number\", required: true, min: 1, max: 10 },\n    note: { type: \"string\" },\n};\nconst app = express();\napp.use(express.json());\napp.post(\"/orders\", validate(order), (request, response) => response.status(201).json(request.body));\n\nconst server = app.listen(3000);\nfor (const body of [{ drink: \"чай\", cups: 2, owner: true }, { cups: -3 }]) {\n    const answer = await fetch(\"http://localhost:3000/orders\", {\n        method: \"POST\",\n        headers: { \"Content-Type\": \"application/json\" },\n        body: JSON.stringify(body),\n    });\n    console.log(answer.status, JSON.stringify(await answer.json()));\n}\nserver.close();\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "201 {\"drink\":\"чай\",\"cups\":2}\n400 {\"errors\":{\"drink\":\"нужно\",\"cups\":\"от 1 до 10\"}}\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ drink: \"чай\", cups: 2, owner: true }",
+          "to": "{ drink: \"чай\", cups: 2, note: \"с мёдом\", tip: 5 }"
+        }
+      ],
+      "expectedStdout": "201 {\"drink\":\"чай\",\"cups\":2,\"note\":\"с мёдом\"}\n400 {\"errors\":{\"drink\":\"нужно\",\"cups\":\"от 1 до 10\"}}\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ cups: -3 }",
+          "to": "{ drink: 5, cups: 10 }"
+        }
+      ],
+      "expectedStdout": "201 {\"drink\":\"чай\",\"cups\":2}\n400 {\"errors\":{\"drink\":\"не тот тип\"}}\n"
+    }
+  ],
+  "hints": [
+    "Пройди по `Object.entries(schema)`.",
+    "Необязательное и пропущенное поле просто пропусти.",
+    "if (value === undefined) { if (rule.required) errors[name] = \"нужно\"; continue; }"
+  ],
+  "solution": "import express from \"express\";\n\nfunction validate(schema) {\n    return (request, response, next) => {\n        const errors = {};\n        const clean = {};\n        for (const [name, rule] of Object.entries(schema)) {\n            const value = request.body?.[name];\n            if (value === undefined) {\n                if (rule.required) errors[name] = \"нужно\";\n            } else if (typeof value !== rule.type) errors[name] = \"не тот тип\";\n            else if (value < rule.min || value > rule.max) errors[name] = `от ${rule.min} до ${rule.max}`;\n            else clean[name] = value;\n        }\n        if (Object.keys(errors).length) return response.status(400).json({ errors });\n        request.body = clean;\n        next();\n    };\n}\n\nconst order = {\n    drink: { type: \"string\", required: true },\n    cups: { type: \"number\", required: true, min: 1, max: 10 },\n    note: { type: \"string\" },\n};\nconst app = express();\napp.use(express.json());\napp.post(\"/orders\", validate(order), (request, response) => response.status(201).json(request.body));\n\nconst server = app.listen(3000);\nfor (const body of [{ drink: \"чай\", cups: 2, owner: true }, { cups: -3 }]) {\n    const answer = await fetch(\"http://localhost:3000/orders\", {\n        method: \"POST\",\n        headers: { \"Content-Type\": \"application/json\" },\n        body: JSON.stringify(body),\n    });\n    console.log(answer.status, JSON.stringify(await answer.json()));\n}\nserver.close();\n",
+  "explanation": "Поздравляю, это маленький Zod. В работе бери большой.",
+  "difficulty": "hard"
+}

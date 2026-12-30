@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "nd-ex-037",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Вместо «ой»",
+  "purpose": "Сделать запись журнала с полями.",
+  "statement": "Допиши `log(level, message, fields)`: напечатай одну строку JSON с полями `level`, `message` и всеми из `fields`. Уровень `debug` печатай, только если `isDebug` равно `true`.",
+  "starterCode": "const isDebug = false;\n\nfunction log(level, message, fields) {\n    console.log(\"ой\", message);\n}\n\nlog(\"debug\", \"открываю дверь\");\nlog(\"info\", \"гость вошёл\", { room: 7 });\nlog(\"error\", \"потолок упал\", { room: 3, hurt: false });\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "{\"level\":\"info\",\"message\":\"гость вошёл\",\"room\":7}\n{\"level\":\"error\",\"message\":\"потолок упал\",\"room\":3,\"hurt\":false}\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "isDebug = false",
+          "to": "isDebug = true"
+        }
+      ],
+      "expectedStdout": "{\"level\":\"debug\",\"message\":\"открываю дверь\"}\n{\"level\":\"info\",\"message\":\"гость вошёл\",\"room\":7}\n{\"level\":\"error\",\"message\":\"потолок упал\",\"room\":3,\"hurt\":false}\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ room: 7 }",
+          "to": "{ room: 9, guest: \"Рен\" }"
+        }
+      ],
+      "expectedStdout": "{\"level\":\"info\",\"message\":\"гость вошёл\",\"room\":9,\"guest\":\"Рен\"}\n{\"level\":\"error\",\"message\":\"потолок упал\",\"room\":3,\"hurt\":false}\n"
+    }
+  ],
+  "hints": [
+    "Собери объект через `{ level, message, ...fields }`.",
+    "Выйти раньше: `if (…) return;`.",
+    "console.log(JSON.stringify({ level, message, ...fields }));"
+  ],
+  "solution": "const isDebug = false;\n\nfunction log(level, message, fields) {\n    if (level === \"debug\" && !isDebug) return;\n    console.log(JSON.stringify({ level, message, ...fields }));\n}\n\nlog(\"debug\", \"открываю дверь\");\nlog(\"info\", \"гость вошёл\", { room: 7 });\nlog(\"error\", \"потолок упал\", { room: 3, hurt: false });\n",
+  "explanation": "Уровень обычно берут из окружения: `LOG_LEVEL=debug` включают на час, пока ищут беду.",
+  "difficulty": "easy"
+}

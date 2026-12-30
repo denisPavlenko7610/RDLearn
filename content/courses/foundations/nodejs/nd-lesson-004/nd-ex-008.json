@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "nd-ex-008",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Журнал читают многие",
+  "purpose": "Напечатать настройки, спрятав секреты.",
+  "statement": "Допиши `hide(env)`: верни новый объект, где у ключей, в имени которых есть `PASSWORD`, `SECRET` или `TOKEN`, значение заменено на `***`. Если секрет пустой, поставь `пусто`: это полезно знать.",
+  "starterCode": "function hide(env) {\n    return env;\n}\n\nconsole.log(hide({ PORT: \"3000\", DB_PASSWORD: \"мёд\", API_TOKEN: \"\" }));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "{ PORT: '3000', DB_PASSWORD: '***', API_TOKEN: 'пусто' }\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "API_TOKEN: \"\"",
+          "to": "API_TOKEN: \"гусь\""
+        }
+      ],
+      "expectedStdout": "{ PORT: '3000', DB_PASSWORD: '***', API_TOKEN: '***' }\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "DB_PASSWORD: \"мёд\"",
+          "to": "ADMIN_SECRET: \"кот\""
+        }
+      ],
+      "expectedStdout": "{ PORT: '3000', ADMIN_SECRET: '***', API_TOKEN: 'пусто' }\n"
+    }
+  ],
+  "hints": [
+    "Пройди по `Object.entries(env)`.",
+    "`/PASSWORD|SECRET|TOKEN/.test(name)`.",
+    "[name, /PASSWORD|SECRET|TOKEN/.test(name) ? (value ? \"***\" : \"пусто\") : value]"
+  ],
+  "solution": "function hide(env) {\n    return Object.fromEntries(\n        Object.entries(env).map(([name, value]) => [\n            name,\n            /PASSWORD|SECRET|TOKEN/.test(name) ? (value ? \"***\" : \"пусто\") : value,\n        ]),\n    );\n}\n\nconsole.log(hide({ PORT: \"3000\", DB_PASSWORD: \"мёд\", API_TOKEN: \"\" }));\n",
+  "explanation": "Так можно печатать настройки при запуске: видно, что подхватилось, и ничего не утекло.",
+  "difficulty": "medium"
+}

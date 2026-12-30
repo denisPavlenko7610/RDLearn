@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "nd-ex-007",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Код не на сейфе",
+  "purpose": "Прочитать настройки с запасными значениями и нужными типами.",
+  "statement": "Собери `config`: `port` число из `PORT`, без него `3000`; `debug` это `true` только если `DEBUG` равен `\"true\"`; `name` из `NAME`, без него `\"станция\"`.",
+  "starterCode": "process.env.PORT = \"8080\";\nprocess.env.DEBUG = \"false\";\n\nconst config = {\n    port: process.env.PORT,\n    debug: Boolean(process.env.DEBUG),\n    name: process.env.NAME,\n};\n\nconsole.log(config);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "{ port: 8080, debug: false, name: 'станция' }\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "process.env.PORT = \"8080\";",
+          "to": "process.env.NAME = \"купол\";"
+        }
+      ],
+      "expectedStdout": "{ port: 3000, debug: false, name: 'купол' }\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "process.env.DEBUG = \"false\";",
+          "to": "process.env.DEBUG = \"true\";"
+        }
+      ],
+      "expectedStdout": "{ port: 8080, debug: true, name: 'станция' }\n"
+    }
+  ],
+  "hints": [
+    "Запасное значение даёт `??`.",
+    "`Number(process.env.PORT ?? 3000)`.",
+    "debug: process.env.DEBUG === \"true\","
+  ],
+  "solution": "process.env.PORT = \"8080\";\nprocess.env.DEBUG = \"false\";\n\nconst config = {\n    port: Number(process.env.PORT ?? 3000),\n    debug: process.env.DEBUG === \"true\",\n    name: process.env.NAME ?? \"станция\",\n};\n\nconsole.log(config);\n",
+  "explanation": "Собери настройки в одном месте. Тогда остальной код не знает, что они были строками.",
+  "difficulty": "easy"
+}

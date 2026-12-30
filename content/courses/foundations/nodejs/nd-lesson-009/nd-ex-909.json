@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "nd-ex-909",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Борщ без буквы щ",
+  "purpose": "Собрать сообщения из потока байтов.",
+  "request": {
+    "programId": "borsch-no-letter",
+    "speaker": "delta",
+    "mood": "worried",
+    "text": "Письма приходят кусками где попало: то половина буквы, то полтора письма. Письма разделены байтом перевода строки. Собери их целыми. Экипаж ждёт меню, а у нас «бор» и загадка.",
+    "after": {
+      "mood": "laugh",
+      "text": "Борщ собран, все буквы на месте. Рен просит вернуть загадку."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Держи остаток байтов. Нашёл байт 10, отрежь письмо и превращай в текст только его."
+    }
+  },
+  "statement": "Допиши `receive(chunk)`: прибавь кусок к остатку `rest`. Пока в остатке есть байт `10`, вырезай письмо до него и печатай текстом. Хвост без перевода строки оставь в `rest`.",
+  "starterCode": "let rest = Buffer.alloc(0);\n\nfunction receive(chunk) {\n    console.log(chunk.toString());\n}\n\nconst size = 5;\nconst bytes = Buffer.from([\"борщ\", \"чай с мёдом\", \"каш\"].join(\"\\n\"));\nfor (let start = 0; start < bytes.length; start += size) receive(bytes.subarray(start, start + size));\nconsole.log(\"ждём ещё\", rest.length, \"байт\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "борщ\nчай с мёдом\nждём ещё 6 байт\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "size = 5",
+          "to": "size = 3"
+        }
+      ],
+      "expectedStdout": "борщ\nчай с мёдом\nждём ещё 6 байт\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"борщ\", \"чай с мёдом\", \"каш\"",
+          "to": "\"щи\", \"каша\", \"\""
+        }
+      ],
+      "expectedStdout": "щи\nкаша\nждём ещё 0 байт\n"
+    }
+  ],
+  "hints": [
+    "Где перевод строки, скажет `rest.indexOf(10)`.",
+    "Остаток после письма: `rest.subarray(end + 1)`.",
+    "console.log(rest.toString(\"utf8\", 0, end));"
+  ],
+  "solution": "let rest = Buffer.alloc(0);\n\nfunction receive(chunk) {\n    rest = Buffer.concat([rest, chunk]);\n    for (let end = rest.indexOf(10); end >= 0; end = rest.indexOf(10)) {\n        console.log(rest.toString(\"utf8\", 0, end));\n        rest = rest.subarray(end + 1);\n    }\n}\n\nconst size = 5;\nconst bytes = Buffer.from([\"борщ\", \"чай с мёдом\", \"каш\"].join(\"\\n\"));\nfor (let start = 0; start < bytes.length; start += size) receive(bytes.subarray(start, start + size));\nconsole.log(\"ждём ещё\", rest.length, \"байт\");\n",
+  "explanation": "Так читают любой построчный протокол. Байт 10 никогда не встретится внутри русской буквы: так задуман UTF-8.",
+  "difficulty": "hard"
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "nd-ex-021",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Швейцар здоровается",
+  "purpose": "Ответить на запрос с нужным кодом и типом.",
+  "statement": "На `/hello?name=…` ответь кодом `200` и текстом `Привет, <имя>`. Без имени говори `Привет, гость`. На остальные адреса ответь кодом `404` и текстом `не сюда`.",
+  "starterCode": "import { createServer } from \"node:http\";\n\nconst server = createServer((request, response) => {\n    const { pathname, searchParams } = new URL(request.url, \"http://localhost\");\n    const send = (status, text) => {\n        response.writeHead(status, { \"Content-Type\": \"text/plain; charset=utf-8\" });\n        response.end(text);\n    };\n    send(200, \"Привет\");\n});\nserver.listen(3000);\n\nfor (const path of [\"/hello?name=Кай\", \"/hello\", \"/слоны\"]) {\n    const answer = await fetch(`http://localhost:3000${path}`);\n    console.log(answer.status, await answer.text());\n}\nserver.close();\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "200 Привет, Кай\n200 Привет, гость\n404 не сюда\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"/hello?name=Кай\"",
+          "to": "\"/hello?name=Рен\""
+        }
+      ],
+      "expectedStdout": "200 Привет, Рен\n200 Привет, гость\n404 не сюда\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"/слоны\"",
+          "to": "\"/hello/world\""
+        }
+      ],
+      "expectedStdout": "200 Привет, Кай\n200 Привет, гость\n404 не сюда\n"
+    }
+  ],
+  "hints": [
+    "Адрес разбирает `new URL(request.url, \"http://localhost\")`.",
+    "Имя: `searchParams.get(\"name\") ?? \"гость\"`.",
+    "if (pathname !== \"/hello\") return send(404, \"не сюда\");"
+  ],
+  "solution": "import { createServer } from \"node:http\";\n\nconst server = createServer((request, response) => {\n    const { pathname, searchParams } = new URL(request.url, \"http://localhost\");\n    const send = (status, text) => {\n        response.writeHead(status, { \"Content-Type\": \"text/plain; charset=utf-8\" });\n        response.end(text);\n    };\n    if (pathname !== \"/hello\") return send(404, \"не сюда\");\n    send(200, `Привет, ${searchParams.get(\"name\") ?? \"гость\"}`);\n});\nserver.listen(3000);\n\nfor (const path of [\"/hello?name=Кай\", \"/hello\", \"/слоны\"]) {\n    const answer = await fetch(`http://localhost:3000${path}`);\n    console.log(answer.status, await answer.text());\n}\nserver.close();\n",
+  "explanation": "Русское имя в адресе едет закодированным, `URL` раскодирует его сам.",
+  "difficulty": "easy"
+}

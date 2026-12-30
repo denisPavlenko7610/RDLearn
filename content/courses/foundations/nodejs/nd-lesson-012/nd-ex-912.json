@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "nd-ex-912",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Четыре чая Рена",
+  "purpose": "Собрать цепочку с памятью о гостях.",
+  "request": {
+    "programId": "four-teas-ren",
+    "speaker": "iona",
+    "mood": "laugh",
+    "text": "Рен проходит очередь снова и снова. Сделай шаг, который считает, сколько раз гость пришёл, и после второго чая говорит «хватит». Дежурному мастеру можно всегда, он работает.",
+    "after": {
+      "mood": "happy",
+      "text": "Рен выпил два и ушёл думать. Мастер выпил девять и починил реактор."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Счётчик живёт в `Map` снаружи функции, иначе на каждый запрос он будет новый."
+    }
+  },
+  "statement": "Допиши `limit(max)`: он возвращает middleware. Гость это заголовок `X-Guest`. На запрос сверх `max` ответь кодом `429`, текстом `хватит, <гость>` и заголовком `Retry-After: 60`. Гостя `master` не ограничивай.",
+  "starterCode": "import express from \"express\";\n\nfunction limit(max) {\n    return (request, response, next) => next();\n}\n\nconst app = express();\napp.get(\"/tea\", limit(2), (request, response) => response.send(`чай для ${request.get(\"X-Guest\")}`));\n\nconst server = app.listen(3000);\nfor (const guest of [\"ren\", \"ren\", \"ren\", \"iona\"]) {\n    const answer = await fetch(\"http://localhost:3000/tea\", { headers: { \"X-Guest\": guest } });\n    console.log(answer.status, await answer.text(), answer.headers.get(\"retry-after\"));\n}\nserver.close();\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "200 чай для ren null\n200 чай для ren null\n429 хватит, ren 60\n200 чай для iona null\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "limit(2)",
+          "to": "limit(1)"
+        }
+      ],
+      "expectedStdout": "200 чай для ren null\n429 хватит, ren 60\n429 хватит, ren 60\n200 чай для iona null\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"ren\", \"ren\", \"ren\", \"iona\"",
+          "to": "\"master\", \"master\", \"master\", \"ren\""
+        }
+      ],
+      "expectedStdout": "200 чай для master null\n200 чай для master null\n200 чай для master null\n200 чай для ren null\n"
+    }
+  ],
+  "hints": [
+    "`const visits = new Map()` внутри `limit`, но снаружи возвращаемой функции.",
+    "`response.set(\"Retry-After\", \"60\")`.",
+    "if (count > max && guest !== \"master\") return response.set(\"Retry-After\", \"60\").status(429).send(`хватит, ${guest}`);"
+  ],
+  "solution": "import express from \"express\";\n\nfunction limit(max) {\n    const visits = new Map();\n    return (request, response, next) => {\n        const guest = request.get(\"X-Guest\");\n        const count = (visits.get(guest) ?? 0) + 1;\n        visits.set(guest, count);\n        if (count > max && guest !== \"master\") {\n            return response.set(\"Retry-After\", \"60\").status(429).send(`хватит, ${guest}`);\n        }\n        next();\n    };\n}\n\nconst app = express();\napp.get(\"/tea\", limit(2), (request, response) => response.send(`чай для ${request.get(\"X-Guest\")}`));\n\nconst server = app.listen(3000);\nfor (const guest of [\"ren\", \"ren\", \"ren\", \"iona\"]) {\n    const answer = await fetch(\"http://localhost:3000/tea\", { headers: { \"X-Guest\": guest } });\n    console.log(answer.status, await answer.text(), answer.headers.get(\"retry-after\"));\n}\nserver.close();\n",
+  "explanation": "Настоящий ограничитель считает за минуту, а счётчик держит в Redis: серверов обычно несколько.",
+  "difficulty": "hard"
+}

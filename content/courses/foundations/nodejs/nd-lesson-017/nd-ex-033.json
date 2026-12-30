@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "nd-ex-033",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Меню по мере готовности",
+  "purpose": "Отдать ответ частями.",
+  "statement": "Для каждого блюда дождись `cook(dish)` и сразу отправь строку `<блюдо> готов` с переводом строки. После последнего закончи ответ.",
+  "starterCode": "import { createServer } from \"node:http\";\n\nconst cook = async dish => {\n    await new Promise(done => setTimeout(done, 15));\n    return `${dish} готов`;\n};\nconst menu = [\"суп\", \"омлет\"];\n\nconst server = createServer(async (request, response) => {\n    const dishes = await Promise.all(menu.map(cook));\n    response.end(dishes.join(\"\\n\"));\n});\nserver.listen(3000);\n\nconst answer = await fetch(\"http://localhost:3000\");\nlet parts = 0;\nfor await (const chunk of answer.body) {\n    parts++;\n    console.log(Buffer.from(chunk).toString().trim());\n}\nconsole.log(\"частей\", parts);\nserver.close();\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "суп готов\nомлет готов\nчастей 2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"суп\", \"омлет\"",
+          "to": "\"чай\", \"пирог\""
+        }
+      ],
+      "expectedStdout": "чай готов\nпирог готов\nчастей 2\n"
+    }
+  ],
+  "hints": [
+    "`response.write(…)` на каждое блюдо.",
+    "`response.end()` в конце.",
+    "response.write(`${await cook(dish)}\\n`);"
+  ],
+  "solution": "import { createServer } from \"node:http\";\n\nconst cook = async dish => {\n    await new Promise(done => setTimeout(done, 15));\n    return `${dish} готов`;\n};\nconst menu = [\"суп\", \"омлет\"];\n\nconst server = createServer(async (request, response) => {\n    for (const dish of menu) response.write(`${await cook(dish)}\\n`);\n    response.end();\n});\nserver.listen(3000);\n\nconst answer = await fetch(\"http://localhost:3000\");\nlet parts = 0;\nfor await (const chunk of answer.body) {\n    parts++;\n    console.log(Buffer.from(chunk).toString().trim());\n}\nconsole.log(\"частей\", parts);\nserver.close();\n",
+  "explanation": "Первый кусок гость увидел раньше, чем сварился второй.",
+  "difficulty": "easy"
+}

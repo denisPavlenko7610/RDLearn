@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "nd-ex-905",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Второй официант",
+  "purpose": "Ограничить число одновременных задач.",
+  "request": {
+    "programId": "second-waiter",
+    "speaker": "aravind",
+    "mood": "laugh",
+    "text": "Официант один, а плит три. Если отдать на кухню все заказы сразу, повар плачет в суп. Держи в работе не больше трёх. Второго официанта я больше не ищу. Почти.",
+    "after": {
+      "mood": "happy",
+      "text": "Повар не плачет, суп обычной солёности. Под стол я заглянул в последний раз."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Запусти столько «рук», сколько разрешено. Каждая рука берёт следующий заказ, пока они есть."
+    }
+  },
+  "statement": "Допиши `runAll(jobs, limit)`: выполни все функции `jobs`, но одновременно не больше `limit`. Верни результаты в порядке `jobs`. Следующий заказ бери сразу, как освободилась плита.",
+  "starterCode": "let active = 0;\nlet most = 0;\nconst jobs = Array.from({ length: 7 }, (_, index) => async () => {\n    most = Math.max(most, ++active);\n    await new Promise(done => setTimeout(done, 5 + (index % 3) * 5));\n    active--;\n    return `заказ ${index + 1}`;\n});\n\nasync function runAll(jobs, limit) {\n    return Promise.all(jobs.map(job => job()));\n}\n\nconsole.log((await runAll(jobs, 3)).join(\", \"));\nconsole.log(\"на плитах было\", most);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "заказ 1, заказ 2, заказ 3, заказ 4, заказ 5, заказ 6, заказ 7\nна плитах было 3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "runAll(jobs, 3)",
+          "to": "runAll(jobs, 2)"
+        }
+      ],
+      "expectedStdout": "заказ 1, заказ 2, заказ 3, заказ 4, заказ 5, заказ 6, заказ 7\nна плитах было 2\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "length: 7",
+          "to": "length: 2"
+        }
+      ],
+      "expectedStdout": "заказ 1, заказ 2\nна плитах было 2\n"
+    }
+  ],
+  "hints": [
+    "Общий счётчик `next` на всех.",
+    "Рука: `while (next < jobs.length) { const index = next++; results[index] = await jobs[index](); }`.",
+    "await Promise.all(Array.from({ length: limit }, work));"
+  ],
+  "solution": "let active = 0;\nlet most = 0;\nconst jobs = Array.from({ length: 7 }, (_, index) => async () => {\n    most = Math.max(most, ++active);\n    await new Promise(done => setTimeout(done, 5 + (index % 3) * 5));\n    active--;\n    return `заказ ${index + 1}`;\n});\n\nasync function runAll(jobs, limit) {\n    const results = [];\n    let next = 0;\n    const work = async () => {\n        while (next < jobs.length) {\n            const index = next++;\n            results[index] = await jobs[index]();\n        }\n    };\n    await Promise.all(Array.from({ length: limit }, work));\n    return results;\n}\n\nconsole.log((await runAll(jobs, 3)).join(\", \"));\nconsole.log(\"на плитах было\", most);\n",
+  "explanation": "Так берегут базу и чужие серверы от собственной скорости. В npm этим занимается `p-limit`.",
+  "difficulty": "hard"
+}

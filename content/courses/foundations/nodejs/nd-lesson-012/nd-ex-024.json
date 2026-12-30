@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "nd-ex-024",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Засечь время",
+  "purpose": "Написать шаг, который срабатывает до и после ответа.",
+  "statement": "Напиши middleware `log`: когда ответ **закончился**, выведи `<метод> <адрес> <код>`. Запрос на `/health` в журнал не пиши.",
+  "starterCode": "import express from \"express\";\n\nconst app = express();\n\nfunction log(request, response, next) {\n    next();\n}\n\napp.use(log);\napp.get(\"/tea\", (request, response) => response.send(\"чай\"));\napp.get(\"/health\", (request, response) => response.send(\"ок\"));\n\nconst server = app.listen(3000);\nfor (const path of [\"/tea\", \"/health\", \"/coffee\"]) {\n    const answer = await fetch(`http://localhost:3000${path}`);\n    await answer.text();\n}\nserver.close(() => console.log(\"смена закончена\"));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "GET /tea 200\nGET /coffee 404\nсмена закончена\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"/tea\", \"/health\"",
+          "to": "\"/health\", \"/слон\""
+        }
+      ],
+      "expectedStdout": "GET /слон 404\nGET /coffee 404\nсмена закончена\n"
+    }
+  ],
+  "hints": [
+    "Конец ответа это событие `finish` у `response`.",
+    "`next()` зови сразу, не дожидаясь.",
+    "response.on(\"finish\", () => console.log(request.method, request.path, response.statusCode));"
+  ],
+  "solution": "import express from \"express\";\n\nconst app = express();\n\nfunction log(request, response, next) {\n    if (request.path !== \"/health\") {\n        response.on(\"finish\", () => console.log(request.method, decodeURI(request.path), response.statusCode));\n    }\n    next();\n}\n\napp.use(log);\napp.get(\"/tea\", (request, response) => response.send(\"чай\"));\napp.get(\"/health\", (request, response) => response.send(\"ок\"));\n\nconst server = app.listen(3000);\nfor (const path of [\"/tea\", \"/health\", \"/coffee\"]) {\n    const answer = await fetch(`http://localhost:3000${path}`);\n    await answer.text();\n}\nserver.close(() => console.log(\"смена закончена\"));\n",
+  "explanation": "Код ответа известен только в конце, поэтому журнал пишут по событию, а не в начале.",
+  "difficulty": "medium"
+}

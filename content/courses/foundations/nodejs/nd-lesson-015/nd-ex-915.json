@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "nd-ex-915",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Постиранная салфетка",
+  "purpose": "Перевести долг между людьми одной транзакцией.",
+  "request": {
+    "programId": "washed-napkin",
+    "speaker": "mark",
+    "mood": "shy",
+    "text": "Кай хочет отдать свой долг Рену. Рен хочет отдать его Миру, то есть Мире. Главное, чтобы чашки по дороге не пропали и не размножились. Салфетку я высушил, но цифры уплыли.",
+    "after": {
+      "mood": "laugh",
+      "text": "Долг переехал целиком. Рен думает, что ему подарили чай. Не говорите ему."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Сначала `BEGIN`. Беда на любом шаге ведёт в `ROLLBACK`, и ошибку надо бросить дальше."
+    }
+  },
+  "statement": "Допиши `move(from, to, cups)`: в одной транзакции уменьши долг `from` и увеличь долг `to`. Если у `from` меньше `cups`, брось ошибку `у <имя> столько нет`. Если `to` нет в таблице, `нет такого: <имя>`. После любой ошибки данные прежние.",
+  "starterCode": "import { DatabaseSync } from \"node:sqlite\";\n\nconst db = new DatabaseSync(\":memory:\");\ndb.exec(\"CREATE TABLE debts (name TEXT PRIMARY KEY, cups INTEGER)\");\ndb.exec(\"INSERT INTO debts VALUES ('Кай', 7), ('Рен', 3), ('Мира', 0)\");\nconst take = db.prepare(\"UPDATE debts SET cups = cups - ? WHERE name = ? AND cups >= ?\");\nconst give = db.prepare(\"UPDATE debts SET cups = cups + ? WHERE name = ?\");\n\nfunction move(from, to, cups) {\n    take.run(cups, from, cups);\n    give.run(cups, to);\n}\n\nfor (const [from, to, cups] of [[\"Кай\", \"Рен\", 5], [\"Кай\", \"Мира\", 5], [\"Рен\", \"Гусь\", 1]]) {\n    try {\n        move(from, to, cups);\n        console.log(`${from} -> ${to}: ${cups}`);\n    } catch (error) {\n        console.log(\"отказ:\", error.message);\n    }\n}\nconst rows = db.prepare(\"SELECT name, cups FROM debts ORDER BY name\").all();\nconsole.log(rows.map(row => `${row.name} ${row.cups}`).join(\", \"));\nconsole.log(\"всего\", rows.reduce((sum, row) => sum + row.cups, 0));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Кай -> Рен: 5\nотказ: у Кай столько нет\nотказ: нет такого: Гусь\nКай 2, Мира 0, Рен 8\nвсего 10\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"Кай\", \"Рен\", 5]",
+          "to": "[\"Кай\", \"Рен\", 7]"
+        }
+      ],
+      "expectedStdout": "Кай -> Рен: 7\nотказ: у Кай столько нет\nотказ: нет такого: Гусь\nКай 0, Мира 0, Рен 10\nвсего 10\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[\"Рен\", \"Гусь\", 1]",
+          "to": "[\"Рен\", \"Мира\", 1]"
+        }
+      ],
+      "expectedStdout": "Кай -> Рен: 5\nотказ: у Кай столько нет\nРен -> Мира: 1\nКай 2, Мира 1, Рен 7\nвсего 10\n"
+    }
+  ],
+  "hints": [
+    "Сколько строк изменилось, говорит `changes` в ответе `run`.",
+    "В условии: `WHERE name = ? AND cups >= ?`.",
+    "if (take.run(cups, from, cups).changes === 0) throw new Error(`у ${from} столько нет`);"
+  ],
+  "solution": "import { DatabaseSync } from \"node:sqlite\";\n\nconst db = new DatabaseSync(\":memory:\");\ndb.exec(\"CREATE TABLE debts (name TEXT PRIMARY KEY, cups INTEGER)\");\ndb.exec(\"INSERT INTO debts VALUES ('Кай', 7), ('Рен', 3), ('Мира', 0)\");\nconst take = db.prepare(\"UPDATE debts SET cups = cups - ? WHERE name = ? AND cups >= ?\");\nconst give = db.prepare(\"UPDATE debts SET cups = cups + ? WHERE name = ?\");\n\nfunction move(from, to, cups) {\n    db.exec(\"BEGIN\");\n    try {\n        if (take.run(cups, from, cups).changes === 0) throw new Error(`у ${from} столько нет`);\n        if (give.run(cups, to).changes === 0) throw new Error(`нет такого: ${to}`);\n        db.exec(\"COMMIT\");\n    } catch (error) {\n        db.exec(\"ROLLBACK\");\n        throw error;\n    }\n}\n\nfor (const [from, to, cups] of [[\"Кай\", \"Рен\", 5], [\"Кай\", \"Мира\", 5], [\"Рен\", \"Гусь\", 1]]) {\n    try {\n        move(from, to, cups);\n        console.log(`${from} -> ${to}: ${cups}`);\n    } catch (error) {\n        console.log(\"отказ:\", error.message);\n    }\n}\nconst rows = db.prepare(\"SELECT name, cups FROM debts ORDER BY name\").all();\nconsole.log(rows.map(row => `${row.name} ${row.cups}`).join(\", \"));\nconsole.log(\"всего\", rows.reduce((sum, row) => sum + row.cups, 0));\n",
+  "explanation": "Проверка прямо в `WHERE` надёжнее, чем «сначала прочитать, потом сравнить»: между ними не влезет другой запрос.",
+  "difficulty": "hard"
+}

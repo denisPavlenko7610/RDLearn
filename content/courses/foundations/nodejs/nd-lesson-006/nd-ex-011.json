@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "nd-ex-011",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Холодильник открыт",
+  "purpose": "Разбить длинный цикл паузами.",
+  "statement": "После каждых `size` звёзд отдавай очередь другим через `await pause()`, чтобы холодильник открывался во время счёта, а не после него.",
+  "starterCode": "import { setImmediate as pause } from \"node:timers/promises\";\n\nconst size = 100;\nlet opened = 0;\nconst door = setInterval(() => {}, 1000);\nconst knock = () => { opened++; if (opened < 100) setImmediate(knock); };\nsetImmediate(knock);\n\nasync function countStars(total) {\n    let stars = 0;\n    for (let index = 0; index < total; index++) {\n        stars++;\n    }\n    return stars;\n}\n\nconsole.log(\"звёзд\", await countStars(400));\nconsole.log(\"холодильник открывали\", opened, \"раз\");\nopened = 100;\nclearInterval(door);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "звёзд 400\nхолодильник открывали 4 раз\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "size = 100",
+          "to": "size = 50"
+        }
+      ],
+      "expectedStdout": "звёзд 400\nхолодильник открывали 8 раз\n"
+    }
+  ],
+  "hints": [
+    "`pause()` уже готова.",
+    "Условие: `(index + 1) % size === 0`.",
+    "if ((index + 1) % size === 0) await pause();"
+  ],
+  "solution": "import { setImmediate as pause } from \"node:timers/promises\";\n\nconst size = 100;\nlet opened = 0;\nconst door = setInterval(() => {}, 1000);\nconst knock = () => { opened++; if (opened < 100) setImmediate(knock); };\nsetImmediate(knock);\n\nasync function countStars(total) {\n    let stars = 0;\n    for (let index = 0; index < total; index++) {\n        stars++;\n        if ((index + 1) % size === 0) await pause();\n    }\n    return stars;\n}\n\nconsole.log(\"звёзд\", await countStars(400));\nconsole.log(\"холодильник открывали\", opened, \"раз\");\nopened = 100;\nclearInterval(door);\n",
+  "explanation": "Меньше порция, отзывчивее сервер, но дольше сам расчёт.",
+  "difficulty": "easy"
+}

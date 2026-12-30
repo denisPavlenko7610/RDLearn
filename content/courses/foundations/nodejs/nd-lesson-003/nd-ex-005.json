@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "nd-ex-005",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Накладная без сюрпризов",
+  "purpose": "Найти записи, которые разрешают что угодно.",
+  "statement": "Дан `package.json` текстом. Выведи имена зависимостей, у которых версия `*` или `latest`, каждое с новой строки. Если таких нет, выведи `всё точно`.",
+  "starterCode": "const text = `{\n  \"dependencies\": { \"express\": \"^5.3.0\", \"kettle\": \"2.1.4\", \"tea-grove\": \"*\" }\n}`;\n\nconst { dependencies } = JSON.parse(text);\nconst loose = Object.entries(dependencies);\nconsole.log(loose.length ? loose.map(([name]) => name).join(\"\\n\") : \"всё точно\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "tea-grove\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"tea-grove\": \"*\"",
+          "to": "\"tea-grove\": \"1.0.0\""
+        }
+      ],
+      "expectedStdout": "всё точно\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"tea-grove\": \"*\"",
+          "to": "\"tea-grove\": \"latest\""
+        }
+      ],
+      "expectedStdout": "tea-grove\n"
+    }
+  ],
+  "hints": [
+    "Сначала `JSON.parse(text)`.",
+    "Пары даёт `Object.entries(…)`.",
+    "const loose = Object.entries(dependencies).filter(([, version]) => version === \"*\" || version === \"latest\");"
+  ],
+  "solution": "const text = `{\n  \"dependencies\": { \"express\": \"^5.3.0\", \"kettle\": \"2.1.4\", \"tea-grove\": \"*\" }\n}`;\n\nconst { dependencies } = JSON.parse(text);\nconst loose = Object.entries(dependencies).filter(([, version]) => version === \"*\" || version === \"latest\");\nconsole.log(loose.length ? loose.map(([name]) => name).join(\"\\n\") : \"всё точно\");\n",
+  "explanation": "Такая запись сегодня ставит одно, а через месяц другое. И ты ничего не менял.",
+  "difficulty": "easy"
+}

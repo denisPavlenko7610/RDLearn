@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "nd-ex-911",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Полчаса про слонов",
+  "purpose": "Собрать таблицу маршрутов руками.",
+  "request": {
+    "programId": "half-hour-elephants",
+    "speaker": "mira",
+    "mood": "laugh",
+    "text": "Швейцар справляется, но условий у него уже на три страницы. Сделай ему табличку: метод, адрес, что ответить. И чтобы номер комнаты в адресе понимал сам. Рен опять идёт.",
+    "after": {
+      "mood": "proud",
+      "text": "Одна табличка вместо трёх страниц. Рен спросил про слона номер семь. Ему ответили и тут."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Сравни адрес с образцом по кусочкам. Кусок с двоеточием подходит всегда и попадает в `params`."
+    }
+  },
+  "statement": "Допиши `match(pattern, path)`: верни объект параметров или `null`. Куски образца с `:` подходят к любому куску и кладут его в объект, остальные должны совпасть. Число кусков должно быть одинаковым. Если адрес подошёл, а метод нет, сервер сам ответит `405`.",
+  "starterCode": "import { createServer } from \"node:http\";\n\nconst routes = [\n    [\"GET\", \"/rooms\", () => \"все комнаты\"],\n    [\"GET\", \"/rooms/:id\", ({ id }) => `комната ${id}`],\n    [\"DELETE\", \"/rooms/:id\", ({ id }) => `закрыли ${id}`],\n    [\"GET\", \"/rooms/:id/keys\", ({ id }) => `ключи от ${id}`],\n];\n\nfunction match(pattern, path) {\n    return pattern === path ? {} : null;\n}\n\nconst server = createServer((request, response) => {\n    const found = routes.map(([method, pattern, answer]) => ({ method, answer, params: match(pattern, request.url) })).filter(route => route.params);\n    const route = found.find(one => one.method === request.method);\n    response.statusCode = route ? 200 : found.length ? 405 : 404;\n    response.end(route ? route.answer(route.params) : found.length ? \"метод не тот\" : \"слонов нет\");\n});\nserver.listen(3000);\n\nfor (const [method, path] of [[\"GET\", \"/rooms\"], [\"GET\", \"/rooms/7/keys\"], [\"DELETE\", \"/rooms\"], [\"GET\", \"/elephants\"]]) {\n    const answer = await fetch(`http://localhost:3000${path}`, { method });\n    console.log(answer.status, await answer.text());\n}\nserver.close();\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "200 все комнаты\n200 ключи от 7\n405 метод не тот\n404 слонов нет\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"/rooms/7/keys\"",
+          "to": "\"/rooms/12\""
+        }
+      ],
+      "expectedStdout": "200 все комнаты\n200 комната 12\n405 метод не тот\n404 слонов нет\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[\"DELETE\", \"/rooms\"]",
+          "to": "[\"DELETE\", \"/rooms/3\"]"
+        }
+      ],
+      "expectedStdout": "200 все комнаты\n200 ключи от 7\n200 закрыли 3\n404 слонов нет\n"
+    }
+  ],
+  "hints": [
+    "Раздели оба через `split(\"/\")`.",
+    "`if (part.startsWith(\":\")) params[part.slice(1)] = given[index]`.",
+    "else if (part !== given[index]) return null;"
+  ],
+  "solution": "import { createServer } from \"node:http\";\n\nconst routes = [\n    [\"GET\", \"/rooms\", () => \"все комнаты\"],\n    [\"GET\", \"/rooms/:id\", ({ id }) => `комната ${id}`],\n    [\"DELETE\", \"/rooms/:id\", ({ id }) => `закрыли ${id}`],\n    [\"GET\", \"/rooms/:id/keys\", ({ id }) => `ключи от ${id}`],\n];\n\nfunction match(pattern, path) {\n    const given = path.split(\"/\");\n    const parts = pattern.split(\"/\");\n    if (given.length !== parts.length) return null;\n    const params = {};\n    for (const [index, part] of parts.entries()) {\n        if (part.startsWith(\":\")) params[part.slice(1)] = given[index];\n        else if (part !== given[index]) return null;\n    }\n    return params;\n}\n\nconst server = createServer((request, response) => {\n    const found = routes.map(([method, pattern, answer]) => ({ method, answer, params: match(pattern, request.url) })).filter(route => route.params);\n    const route = found.find(one => one.method === request.method);\n    response.statusCode = route ? 200 : found.length ? 405 : 404;\n    response.end(route ? route.answer(route.params) : found.length ? \"метод не тот\" : \"слонов нет\");\n});\nserver.listen(3000);\n\nfor (const [method, path] of [[\"GET\", \"/rooms\"], [\"GET\", \"/rooms/7/keys\"], [\"DELETE\", \"/rooms\"], [\"GET\", \"/elephants\"]]) {\n    const answer = await fetch(`http://localhost:3000${path}`, { method });\n    console.log(answer.status, await answer.text());\n}\nserver.close();\n",
+  "explanation": "Внутри Express ровно это, только образец заранее превращают в быстрое выражение.",
+  "difficulty": "hard"
+}

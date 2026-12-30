@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "nd-ex-027",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Официант отдельно",
+  "purpose": "Вынести маршруты в роутер.",
+  "statement": "Перенеси маршруты чая в `Router` из файла `teas.js` и подключи его по адресу `/teas`. Ответы должны остаться прежними.",
+  "starterCode": "import express from \"express\";\nimport { teas } from \"./teas.js\";\n\nconst app = express();\napp.use(teas);\n\nconst server = app.listen(3000);\nfor (const path of [\"/teas\", \"/teas/1\"]) {\n    const answer = await fetch(`http://localhost:3000${path}`);\n    console.log(answer.status, await answer.text());\n}\nserver.close();\n\n// teas.js\nimport { Router } from \"express\";\n\nconst names = [\"улун\", \"пуэр\"];\nexport const teas = Router();\nteas.get(\"/list\", (request, response) => response.send(names.join(\", \")));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "200 улун, пуэр\n200 пуэр\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"/teas/1\"",
+          "to": "\"/teas/0\""
+        }
+      ],
+      "expectedStdout": "200 улун, пуэр\n200 улун\n"
+    }
+  ],
+  "hints": [
+    "В `teas.js`: `export const teas = Router();`.",
+    "Внутри роутера адрес `/teas/:id` становится `/:id`.",
+    "app.use(\"/teas\", teas);"
+  ],
+  "solution": "import express from \"express\";\nimport { teas } from \"./teas.js\";\n\nconst app = express();\napp.use(\"/teas\", teas);\n\nconst server = app.listen(3000);\nfor (const path of [\"/teas\", \"/teas/1\"]) {\n    const answer = await fetch(`http://localhost:3000${path}`);\n    console.log(answer.status, await answer.text());\n}\nserver.close();\n\n// teas.js\nimport { Router } from \"express\";\n\nconst names = [\"улун\", \"пуэр\"];\nexport const teas = Router();\nteas.get(\"/\", (request, response) => response.send(names.join(\", \")));\nteas.get(\"/:id\", (request, response) => response.send(names[request.params.id]));\n",
+  "explanation": "Теперь адрес раздела можно поменять в одном месте.",
+  "difficulty": "easy"
+}

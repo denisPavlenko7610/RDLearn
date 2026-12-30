@@ -4,6 +4,7 @@ import {createRequire} from 'node:module';
 import {defineConfig, loadEnv, type Plugin} from 'vite';
 import {dotnetAssets, dotnetBase, dotnetEditions} from './dotnet-assets.ts';
 import {readTypeScriptLib, typeScriptLibName} from './typescript-lib.ts';
+import {nodeKit} from '../../packages/node-kit/bundle.ts';
 import {
     cspOrigin,
     livePagePath,
@@ -92,6 +93,7 @@ export default defineConfig(({mode}) => {
             pyodideAssets(),
             livePagePreview(livePage),
             typeScriptLib(),
+            nodeKit(),
             pagesHeaders(headers, ['/assets/*', '/dotnet/*', '/dotnet-web/*', '/pyodide/*'], {
                 [`${livePagePath}*`]: livePage,
                 '/assets/*': openAssets,
@@ -135,7 +137,7 @@ export default defineConfig(({mode}) => {
             ],
         },
         // The Python worker is an ES module: Pyodide imports its own parts at run time.
-        worker: {format: 'es', plugins: () => [typeScriptLib()]},
+        worker: {format: 'es', plugins: () => [typeScriptLib(), nodeKit()]},
         server: {port: 5174, strictPort: true, cors: {origin: ['null', 'http://127.0.0.1:5173']}},
         preview: {port: 4174, strictPort: true, headers: {...headers, ...openAssets}},
         build: {

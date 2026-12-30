@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "nd-ex-903",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Жители чайной рощи",
+  "purpose": "Посчитать всё дерево зависимостей.",
+  "request": {
+    "programId": "tea-grove-people",
+    "speaker": "sam",
+    "mood": "laugh",
+    "text": "Я взял один пакет, а на кухне спят трое. Скажи, кого я привёз на самом деле и по чьей вине. Выселять не буду, они варят хороший чай. Просто хочу знать имена.",
+    "after": {
+      "mood": "happy",
+      "text": "Теперь знаю всех по именам. Один оказался поваром. Завтрак удался."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Записывай, кого уже видел: пакеты могут просить друг друга по кругу."
+    }
+  },
+  "statement": "Обойди дерево от `root`. Для каждого пакета, кроме `root`, один раз выведи `имя <- кто привёл`. Порядок: сначала все прямые, потом их зависимости, то есть в ширину. Последней строкой `всего N`.",
+  "starterCode": "const packages = {\n    app: [\"tea\"],\n    tea: [\"grove\", \"kettle\"],\n    grove: [\"leaf\", \"kettle\"],\n    kettle: [\"water\"],\n    leaf: [\"water\"],\n    water: [\"leaf\"],\n};\nconst root = \"app\";\n\nfor (const name of packages[root]) console.log(`${name} <- ${root}`);\nconsole.log(\"всего\", packages[root].length);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "tea <- app\ngrove <- tea\nkettle <- tea\nleaf <- grove\nwater <- kettle\nвсего 5\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "leaf: [\"water\"]",
+          "to": "leaf: [\"water\", \"goose\"]"
+        }
+      ],
+      "expectedStdout": "tea <- app\ngrove <- tea\nkettle <- tea\nleaf <- grove\nwater <- kettle\ngoose <- leaf\nвсего 6\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "tea: [\"grove\", \"kettle\"]",
+          "to": "tea: [\"kettle\"]"
+        }
+      ],
+      "expectedStdout": "tea <- app\nkettle <- tea\nwater <- kettle\nleaf <- water\nвсего 4\n"
+    }
+  ],
+  "hints": [
+    "Очередь пар `[имя, кто привёл]`.",
+    "Уже виденных храни в `Set`.",
+    "if (seen.has(name)) continue;"
+  ],
+  "solution": "const packages = {\n    app: [\"tea\"],\n    tea: [\"grove\", \"kettle\"],\n    grove: [\"leaf\", \"kettle\"],\n    kettle: [\"water\"],\n    leaf: [\"water\"],\n    water: [\"leaf\"],\n};\nconst root = \"app\";\n\nconst seen = new Set([root]);\nconst queue = packages[root].map(name => [name, root]);\nwhile (queue.length) {\n    const [name, parent] = queue.shift();\n    if (seen.has(name)) continue;\n    seen.add(name);\n    console.log(`${name} <- ${parent}`);\n    for (const next of packages[name] ?? []) queue.push([next, name]);\n}\nconsole.log(\"всего\", seen.size - 1);\n",
+  "explanation": "То же самое показывает `npm ls --all`, а вопрос «кто привёл» решает `npm why имя`.",
+  "difficulty": "hard"
+}

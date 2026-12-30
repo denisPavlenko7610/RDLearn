@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "nd-ex-920",
+  "locale": "ru",
+  "revision": 2,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Рен закрывает столовую",
+  "purpose": "Собрать полное прощание со страховкой.",
+  "request": {
+    "programId": "ren-closes-canteen",
+    "speaker": "ren",
+    "mood": "laugh",
+    "text": "Я научился ждать. Но один гость может жевать вечно, я сам такой. Поставь предел: подождали, и хватит. Базу закрой после гостей, а не до. И второй сигнал не должен начинать всё сначала.",
+    "after": {
+      "mood": "proud",
+      "text": "Закрыл красиво, даже дважды попрощался. Кай доел. Почти."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "`Promise.race` между «все ушли» и «время вышло». База закрывается после, в любом случае."
+    }
+  },
+  "statement": "Допиши `stop(signal)`. Повторный вызов ничего не делает. Выведи `стоп: <signal>`, перестань принимать новых и жди гостей, но не дольше `patience` мс. Успели, выведи `все ушли`, нет, `ждать больше нельзя`. Потом `await db.close()` и `process.exit(успели ? 0 : 1)`.",
+  "starterCode": "import { createServer } from \"node:http\";\nimport { setTimeout as wait } from \"node:timers/promises\";\n\nconst patience = 80;\nconst supper = 20;\nconst db = { close: async () => console.log(\"база закрыта\") };\nlet isStopping = false;\nconst server = createServer((request, response) => {\n    setTimeout(() => {\n        if (isStopping) response.setHeader(\"Connection\", \"close\");\n        response.end(\"доели\");\n    }, supper);\n});\nserver.listen(3000);\nprocess.on(\"exit\", code => console.log(\"код\", code));\n\nasync function stop(signal) {\n    console.log(`стоп: ${signal}`);\n    await db.close();\n    process.exit(0);\n}\nprocess.on(\"SIGTERM\", stop);\nprocess.on(\"SIGINT\", stop);\n\nfetch(\"http://localhost:3000\").then(answer => answer.text()).catch(() => {});\nawait wait(5);\nprocess.kill(process.pid, \"SIGTERM\");\nprocess.kill(process.pid, \"SIGINT\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "стоп: SIGTERM\nвсе ушли\nбаза закрыта\nкод 0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "supper = 20",
+          "to": "supper = 200"
+        }
+      ],
+      "expectedStdout": "стоп: SIGTERM\nждать больше нельзя\nбаза закрыта\nкод 1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"SIGTERM\");",
+          "to": "\"SIGINT\");"
+        }
+      ],
+      "expectedStdout": "стоп: SIGINT\nвсе ушли\nбаза закрыта\nкод 0\n"
+    }
+  ],
+  "hints": [
+    "`const closed = new Promise(done => server.close(() => done(true)))`.",
+    "`const late = wait(patience, false)`.",
+    "const isDone = await Promise.race([closed, late]);"
+  ],
+  "solution": "import { createServer } from \"node:http\";\nimport { setTimeout as wait } from \"node:timers/promises\";\n\nconst patience = 80;\nconst supper = 20;\nconst db = { close: async () => console.log(\"база закрыта\") };\nlet isStopping = false;\nconst server = createServer((request, response) => {\n    setTimeout(() => {\n        if (isStopping) response.setHeader(\"Connection\", \"close\");\n        response.end(\"доели\");\n    }, supper);\n});\nserver.listen(3000);\nprocess.on(\"exit\", code => console.log(\"код\", code));\n\nasync function stop(signal) {\n    if (isStopping) return;\n    isStopping = true;\n    console.log(`стоп: ${signal}`);\n    const closed = new Promise(done => server.close(() => done(true)));\n    const isDone = await Promise.race([closed, wait(patience, false)]);\n    console.log(isDone ? \"все ушли\" : \"ждать больше нельзя\");\n    await db.close();\n    process.exit(isDone ? 0 : 1);\n}\nprocess.on(\"SIGTERM\", stop);\nprocess.on(\"SIGINT\", stop);\n\nfetch(\"http://localhost:3000\").then(answer => answer.text()).catch(() => {});\nawait wait(5);\nprocess.kill(process.pid, \"SIGTERM\");\nprocess.kill(process.pid, \"SIGINT\");\n",
+  "explanation": "Код `1` заметит тот, кто следит, и ты узнаешь, что прощания не хватило.",
+  "difficulty": "hard"
+}

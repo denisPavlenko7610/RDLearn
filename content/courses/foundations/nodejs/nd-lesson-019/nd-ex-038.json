@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "nd-ex-038",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "База моргнула",
+  "purpose": "Повторить только то, что имеет смысл повторять.",
+  "statement": "Допиши `retry(action, times)`: зови `action`, пока не получится, но не больше `times` раз. Повторяй только ошибки, у которых `isTemporary` равно `true`, остальные бросай сразу. Между попытками жди `5`, `10`, `20`… мс.",
+  "starterCode": "const base = { failures: 2, isTemporary: true, calls: 0 };\nasync function query() {\n    base.calls++;\n    if (base.calls <= base.failures) throw Object.assign(new Error(\"база моргнула\"), { isTemporary: base.isTemporary });\n    return \"42 чашки\";\n}\n\nasync function retry(action, times) {\n    return action();\n}\n\ntry {\n    console.log(await retry(query, 4));\n} catch (error) {\n    console.log(\"сдаюсь:\", error.message);\n}\nconsole.log(\"попыток\", base.calls);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "42 чашки\nпопыток 3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "failures: 2",
+          "to": "failures: 5"
+        }
+      ],
+      "expectedStdout": "сдаюсь: база моргнула\nпопыток 4\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "isTemporary: true",
+          "to": "isTemporary: false"
+        }
+      ],
+      "expectedStdout": "сдаюсь: база моргнула\nпопыток 1\n"
+    }
+  ],
+  "hints": [
+    "Пауза растёт вдвое: `5 * 2 ** attempt`.",
+    "Последнюю ошибку бросай наружу.",
+    "if (!error.isTemporary || attempt === times - 1) throw error;"
+  ],
+  "solution": "const base = { failures: 2, isTemporary: true, calls: 0 };\nasync function query() {\n    base.calls++;\n    if (base.calls <= base.failures) throw Object.assign(new Error(\"база моргнула\"), { isTemporary: base.isTemporary });\n    return \"42 чашки\";\n}\n\nasync function retry(action, times) {\n    for (let attempt = 0; ; attempt++) {\n        try {\n            return await action();\n        } catch (error) {\n            if (!error.isTemporary || attempt === times - 1) throw error;\n            await new Promise(done => setTimeout(done, 5 * 2 ** attempt));\n        }\n    }\n}\n\ntry {\n    console.log(await retry(query, 4));\n} catch (error) {\n    console.log(\"сдаюсь:\", error.message);\n}\nconsole.log(\"попыток\", base.calls);\n",
+  "explanation": "К паузе ещё добавляют случайность, чтобы тысяча серверов не постучалась в базу одновременно.",
+  "difficulty": "medium"
+}

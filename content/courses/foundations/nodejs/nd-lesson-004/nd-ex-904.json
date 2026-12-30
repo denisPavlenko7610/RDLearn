@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "nd-ex-904",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Код в столовой",
+  "purpose": "Собрать все ошибки настроек сразу.",
+  "request": {
+    "programId": "safe-in-canteen",
+    "speaker": "mark",
+    "mood": "shy",
+    "text": "Код сейфа видела вся столовая. Повар уже шутит. Сделай, чтобы программа перед стартом проверила настройки и назвала сразу все беды. Не по одной, пожалуйста. По одной я расстраиваюсь дольше.",
+    "after": {
+      "mood": "happy",
+      "text": "Назвала три беды за раз. Я расстроился один раз. Экономия."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Собирай беды в массив и печатай все, а не выходи на первой."
+    }
+  },
+  "statement": "Каждое правило это `{ name, type, required }`. Для пропавшей обязательной добавь `<имя>: нужна`. Для `type: \"number\"` с нечислом `<имя>: не число`. Для `type: \"url\"` проверь `URL.canParse`, иначе `<имя>: не адрес`. Если беды есть, выведи их и заверши с кодом `1`, иначе выведи `готов к запуску`.",
+  "starterCode": "const env = { PORT: \"три\", DATABASE_URL: \"дом\" };\nconst rules = [\n    { name: \"PORT\", type: \"number\" },\n    { name: \"DATABASE_URL\", type: \"url\", required: true },\n    { name: \"SECRET\", type: \"text\", required: true },\n];\nprocess.on(\"exit\", code => console.log(\"код\", code));\n\nconst problems = [];\nfor (const rule of rules) {\n    const value = env[rule.name];\n    if (!value) problems.push(`${rule.name}: нужна`);\n}\nif (problems.length) {\n    console.log(problems.join(\"\\n\"));\n    process.exit(1);\n}\nconsole.log(\"готов к запуску\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "PORT: не число\nDATABASE_URL: не адрес\nSECRET: нужна\nкод 1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "PORT: \"три\", DATABASE_URL: \"дом\"",
+          "to": "PORT: \"80\", DATABASE_URL: \"postgres://base/tea\", SECRET: \"мёд\""
+        }
+      ],
+      "expectedStdout": "готов к запуску\nкод 0\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "PORT: \"три\", DATABASE_URL: \"дом\"",
+          "to": "PORT: \"\", SECRET: \"мёд\""
+        }
+      ],
+      "expectedStdout": "DATABASE_URL: нужна\nкод 1\n"
+    }
+  ],
+  "hints": [
+    "Пустая строка это тоже «нет значения».",
+    "Число: `Number.isNaN(Number(value))`.",
+    "if (rule.type === \"url\" && !URL.canParse(value)) problems.push(`${rule.name}: не адрес`);"
+  ],
+  "solution": "const env = { PORT: \"три\", DATABASE_URL: \"дом\" };\nconst rules = [\n    { name: \"PORT\", type: \"number\" },\n    { name: \"DATABASE_URL\", type: \"url\", required: true },\n    { name: \"SECRET\", type: \"text\", required: true },\n];\nprocess.on(\"exit\", code => console.log(\"код\", code));\n\nconst problems = [];\nfor (const rule of rules) {\n    const value = env[rule.name];\n    if (!value) {\n        if (rule.required) problems.push(`${rule.name}: нужна`);\n        continue;\n    }\n    if (rule.type === \"number\" && Number.isNaN(Number(value))) problems.push(`${rule.name}: не число`);\n    if (rule.type === \"url\" && !URL.canParse(value)) problems.push(`${rule.name}: не адрес`);\n}\nif (problems.length) {\n    console.log(problems.join(\"\\n\"));\n    process.exit(1);\n}\nconsole.log(\"готов к запуску\");\n",
+  "explanation": "Готовые проверялки вроде Zod делают то же самое и ещё дают типы.",
+  "difficulty": "hard"
+}

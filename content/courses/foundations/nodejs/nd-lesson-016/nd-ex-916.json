@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "nd-ex-916",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Тетрадь «не читать»",
+  "purpose": "Собрать вход, проверку и выход.",
+  "request": {
+    "programId": "notebook-do-not-read",
+    "speaker": "delta",
+    "mood": "laugh",
+    "text": "Тетрадь сожгла. Теперь нужен настоящий вход: пустить, узнать, выпустить. И чтобы ответ «нет такого» и «пароль не тот» звучал одинаково. А то Рен по ответам узнаёт, кто у нас живёт.",
+    "after": {
+      "mood": "proud",
+      "text": "Все входят сами. Рен ввёл «тетрадь3» и гордо ушёл обратно."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Номерок при выходе удаляй на сервере, а не только у гостя."
+    }
+  },
+  "statement": "Допиши три обработчика. `POST /login` с `{ name, password }`: верный пароль, новая сессия и кука `sid` с `httpOnly`, ответ `привет`. Неверное имя **или** пароль: `401`, `имя или пароль не те`. `needGuest`: по куке кладёт имя в `request.guest` или отвечает `401`, `сначала войди`. `POST /logout` удаляет сессию и отвечает `пока`.",
+  "starterCode": "import express from \"express\";\nimport { randomUUID, scryptSync, timingSafeEqual } from \"node:crypto\";\n\nconst hash = password => scryptSync(password, \"соль\", 32, { N: 1024 });\nconst check = (password, key) => timingSafeEqual(hash(password), key);\nconst users = { Кай: hash(\"какао\"), Мира: hash(\"звезда\") };\nconst sessions = new Map();\nconst readId = request => /sid=([^;]+)/.exec(request.get(\"Cookie\") ?? \"\")?.[1];\n\nconst app = express();\napp.use(express.json());\napp.post(\"/login\", (request, response) => response.send(\"привет\"));\nconst needGuest = (request, response, next) => next();\napp.post(\"/logout\", (request, response) => response.send(\"пока\"));\napp.get(\"/me\", needGuest, (request, response) => response.send(`это ${request.guest}`));\n\nconst server = app.listen(3000);\nlet cookie = \"\";\nasync function ask(method, path, body) {\n    const answer = await fetch(`http://localhost:3000${path}`, {\n        method,\n        headers: { \"Content-Type\": \"application/json\", Cookie: cookie },\n        body: body && JSON.stringify(body),\n    });\n    if (path === \"/login\") cookie = answer.headers.get(\"set-cookie\")?.split(\";\")[0] ?? \"\";\n    console.log(method, path, answer.status, await answer.text());\n}\nawait ask(\"GET\", \"/me\");\nawait ask(\"POST\", \"/login\", { name: \"Гусь\", password: \"га\" });\nawait ask(\"POST\", \"/login\", { name: \"Кай\", password: \"какао\" });\nawait ask(\"GET\", \"/me\");\nawait ask(\"POST\", \"/logout\");\nawait ask(\"GET\", \"/me\");\nserver.close();\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "GET /me 401 сначала войди\nPOST /login 401 имя или пароль не те\nPOST /login 200 привет\nGET /me 200 это Кай\nPOST /logout 200 пока\nGET /me 401 сначала войди\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ name: \"Кай\", password: \"какао\" }",
+          "to": "{ name: \"Мира\", password: \"звезда\" }"
+        }
+      ],
+      "expectedStdout": "GET /me 401 сначала войди\nPOST /login 401 имя или пароль не те\nPOST /login 200 привет\nGET /me 200 это Мира\nPOST /logout 200 пока\nGET /me 401 сначала войди\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ name: \"Кай\", password: \"какао\" }",
+          "to": "{ name: \"Кай\", password: \"чай\" }"
+        }
+      ],
+      "expectedStdout": "GET /me 401 сначала войди\nPOST /login 401 имя или пароль не те\nPOST /login 401 имя или пароль не те\nGET /me 401 сначала войди\nPOST /logout 200 пока\nGET /me 401 сначала войди\n"
+    }
+  ],
+  "hints": [
+    "Номер придумывает `randomUUID()`.",
+    "Для пустого пользователя тоже вернёт `false`: `users[name] !== undefined && check(…)`.",
+    "request.guest = sessions.get(readId(request));"
+  ],
+  "solution": "import express from \"express\";\nimport { randomUUID, scryptSync, timingSafeEqual } from \"node:crypto\";\n\nconst hash = password => scryptSync(password, \"соль\", 32, { N: 1024 });\nconst check = (password, key) => timingSafeEqual(hash(password), key);\nconst users = { Кай: hash(\"какао\"), Мира: hash(\"звезда\") };\nconst sessions = new Map();\nconst readId = request => /sid=([^;]+)/.exec(request.get(\"Cookie\") ?? \"\")?.[1];\n\nconst app = express();\napp.use(express.json());\napp.post(\"/login\", (request, response) => {\n    const { name, password } = request.body;\n    if (users[name] === undefined || !check(password, users[name])) {\n        return response.status(401).send(\"имя или пароль не те\");\n    }\n    const id = randomUUID();\n    sessions.set(id, name);\n    response.cookie(\"sid\", id, { httpOnly: true }).send(\"привет\");\n});\nconst needGuest = (request, response, next) => {\n    request.guest = sessions.get(readId(request));\n    if (!request.guest) return response.status(401).send(\"сначала войди\");\n    next();\n};\napp.post(\"/logout\", (request, response) => {\n    sessions.delete(readId(request));\n    response.clearCookie(\"sid\").send(\"пока\");\n});\napp.get(\"/me\", needGuest, (request, response) => response.send(`это ${request.guest}`));\n\nconst server = app.listen(3000);\nlet cookie = \"\";\nasync function ask(method, path, body) {\n    const answer = await fetch(`http://localhost:3000${path}`, {\n        method,\n        headers: { \"Content-Type\": \"application/json\", Cookie: cookie },\n        body: body && JSON.stringify(body),\n    });\n    if (path === \"/login\") cookie = answer.headers.get(\"set-cookie\")?.split(\";\")[0] ?? \"\";\n    console.log(method, path, answer.status, await answer.text());\n}\nawait ask(\"GET\", \"/me\");\nawait ask(\"POST\", \"/login\", { name: \"Гусь\", password: \"га\" });\nawait ask(\"POST\", \"/login\", { name: \"Кай\", password: \"какао\" });\nawait ask(\"GET\", \"/me\");\nawait ask(\"POST\", \"/logout\");\nawait ask(\"GET\", \"/me\");\nserver.close();\n",
+  "explanation": "Одинаковый ответ и одинаковое время. Настоящий сервер считает хеш и для несуществующего имени.",
+  "difficulty": "hard"
+}

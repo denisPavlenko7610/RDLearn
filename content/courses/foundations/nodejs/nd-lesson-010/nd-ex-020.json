@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "nd-ex-020",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Цензор в трубе",
+  "purpose": "Написать свой Transform.",
+  "statement": "Сделай поток `mask`: он принимает строки (`objectMode`), в каждой заменяет слово `компот` на `******` и отдаёт дальше. Пустые строки пропускает мимо.",
+  "starterCode": "import { Readable, Transform } from \"node:stream\";\nimport { pipeline } from \"node:stream/promises\";\n\nconst mask = new Transform({\n    objectMode: true,\n    transform(line, encoding, done) {\n        done(null, line);\n    },\n});\n\nconst lines = Readable.from([\"Кай пьёт компот\", \"\", \"всё тихо\", \"компот кончился\"]);\nawait pipeline(lines, mask, async source => {\n    for await (const line of source) console.log(\"-\", line);\n});\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "- Кай пьёт ******\n- всё тихо\n- ****** кончился\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"Кай пьёт компот\"",
+          "to": "\"компот и компот\""
+        }
+      ],
+      "expectedStdout": "- ****** и ******\n- всё тихо\n- ****** кончился\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"всё тихо\"",
+          "to": "\"\""
+        }
+      ],
+      "expectedStdout": "- Кай пьёт ******\n- ****** кончился\n"
+    }
+  ],
+  "hints": [
+    "В `transform` вызови `done()` без данных, чтобы ничего не отдать.",
+    "Замена всех: `line.replaceAll(\"компот\", \"******\")`.",
+    "done(null, line.replaceAll(\"компот\", \"******\"));"
+  ],
+  "solution": "import { Readable, Transform } from \"node:stream\";\nimport { pipeline } from \"node:stream/promises\";\n\nconst mask = new Transform({\n    objectMode: true,\n    transform(line, encoding, done) {\n        if (!line) return done();\n        done(null, line.replaceAll(\"компот\", \"******\"));\n    },\n});\n\nconst lines = Readable.from([\"Кай пьёт компот\", \"\", \"всё тихо\", \"компот кончился\"]);\nawait pipeline(lines, mask, async source => {\n    for await (const line of source) console.log(\"-\", line);\n});\n",
+  "explanation": "`objectMode` позволяет гонять по трубе не байты, а целые строки и объекты.",
+  "difficulty": "medium"
+}

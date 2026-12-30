@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "nd-ex-031",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Тетрадь закрыта",
+  "purpose": "Проверить пароль по сохранённому хешу.",
+  "statement": "Допиши `check(password, user)`: посчитай ключ через `scryptSync(password, user.salt, 32)` и сравни с `user.key` функцией `timingSafeEqual`.",
+  "starterCode": "import { scryptSync, timingSafeEqual } from \"node:crypto\";\n\nconst user = { salt: \"соль со станции\", key: scryptSync(\"тетрадь2\", \"соль со станции\", 32) };\n\nfunction check(password, user) {\n    return scryptSync(password, user.salt, 32) === user.key;\n}\n\nfor (const password of [\"луна\", \"тетрадь\", \"тетрадь2\"]) console.log(password, check(password, user));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "луна false\nтетрадь false\nтетрадь2 true\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"тетрадь2\"]",
+          "to": "\"кот\"]"
+        }
+      ],
+      "expectedStdout": "луна false\nтетрадь false\nкот false\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"луна\"",
+          "to": "\"тетрадь3\""
+        }
+      ],
+      "expectedStdout": "тетрадь3 false\nтетрадь false\nтетрадь2 true\n"
+    }
+  ],
+  "hints": [
+    "Оба значения это `Buffer` одной длины.",
+    "Сравнивать буферы через `===` нельзя: это разные объекты.",
+    "return timingSafeEqual(scryptSync(password, user.salt, 32), user.key);"
+  ],
+  "solution": "import { scryptSync, timingSafeEqual } from \"node:crypto\";\n\nconst user = { salt: \"соль со станции\", key: scryptSync(\"тетрадь2\", \"соль со станции\", 32) };\n\nfunction check(password, user) {\n    return timingSafeEqual(scryptSync(password, user.salt, 32), user.key);\n}\n\nfor (const password of [\"луна\", \"тетрадь\", \"тетрадь2\"]) console.log(password, check(password, user));\n",
+  "explanation": "В сервере бери `scrypt` без `Sync`, чтобы вход одного гостя не держал остальных.",
+  "difficulty": "easy"
+}

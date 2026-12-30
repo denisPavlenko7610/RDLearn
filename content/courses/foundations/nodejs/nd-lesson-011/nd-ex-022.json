@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "nd-ex-022",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Предел на болтовню",
+  "purpose": "Прочитать тело и остановиться на пределе.",
+  "statement": "Допиши `readBody(request)`: собери тело в строку, но если байтов больше `limit`, брось ошибку с полем `status: 413`. Обработчик превратит её в ответ.",
+  "starterCode": "import { createServer } from \"node:http\";\n\nconst limit = 40;\n\nasync function readBody(request) {\n    const chunks = [];\n    for await (const chunk of request) chunks.push(chunk);\n    return Buffer.concat(chunks).toString();\n}\n\nconst server = createServer(async (request, response) => {\n    try {\n        response.end(`слышу: ${await readBody(request)}`);\n    } catch (error) {\n        response.statusCode = error.status ?? 500;\n        response.end(error.message);\n    }\n});\nserver.listen(3000);\n\nfor (const body of [\"чай, пожалуйста\", \"а ещё расскажу про слонов, их было сорок\"]) {\n    const answer = await fetch(\"http://localhost:3000\", { method: \"POST\", body });\n    console.log(answer.status, await answer.text());\n}\nserver.close();\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "200 слышу: чай, пожалуйста\n413 слишком длинно\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"чай, пожалуйста\"",
+          "to": "\"ч\""
+        }
+      ],
+      "expectedStdout": "200 слышу: ч\n413 слишком длинно\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "limit = 40",
+          "to": "limit = 5"
+        }
+      ],
+      "expectedStdout": "413 слишком длинно\n413 слишком длинно\n"
+    }
+  ],
+  "hints": [
+    "Считай `size += chunk.length` в цикле.",
+    "Ошибка со статусом: `Object.assign(new Error(\"длинно\"), { status: 413 })`.",
+    "if (size > limit) throw Object.assign(new Error(\"слишком длинно\"), { status: 413 });"
+  ],
+  "solution": "import { createServer } from \"node:http\";\n\nconst limit = 40;\n\nasync function readBody(request) {\n    const chunks = [];\n    let size = 0;\n    for await (const chunk of request) {\n        size += chunk.length;\n        if (size > limit) throw Object.assign(new Error(\"слишком длинно\"), { status: 413 });\n        chunks.push(chunk);\n    }\n    return Buffer.concat(chunks).toString();\n}\n\nconst server = createServer(async (request, response) => {\n    try {\n        response.end(`слышу: ${await readBody(request)}`);\n    } catch (error) {\n        response.statusCode = error.status ?? 500;\n        response.end(error.message);\n    }\n});\nserver.listen(3000);\n\nfor (const body of [\"чай, пожалуйста\", \"а ещё расскажу про слонов, их было сорок\"]) {\n    const answer = await fetch(\"http://localhost:3000\", { method: \"POST\", body });\n    console.log(answer.status, await answer.text());\n}\nserver.close();\n",
+  "explanation": "Проверять нужно по ходу, а не в конце: иначе память уже занята.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "nd-ex-009",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Официант и порядок",
+  "purpose": "Расставить вызовы так, чтобы получился нужный порядок.",
+  "statement": "Не меняя порядок строк с `later`, выбери способ для каждой, чтобы вышло: `заказ`, `суп`, `чай`, `счёт`. Для супа промис, для чая `setImmediate`, для счёта таймер на 20 мс.",
+  "starterCode": "const later = {\n    bill: action => action(),\n    tea: action => action(),\n    soup: action => action(),\n};\n\nlater.bill(() => console.log(\"счёт\"));\nlater.tea(() => console.log(\"чай\"));\nlater.soup(() => console.log(\"суп\"));\nconsole.log(\"заказ\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "заказ\nсуп\nчай\nсчёт\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"суп\"",
+          "to": "\"борщ\""
+        }
+      ],
+      "expectedStdout": "заказ\nборщ\nчай\nсчёт\n"
+    }
+  ],
+  "hints": [
+    "Промис: `Promise.resolve().then(action)`.",
+    "`setImmediate(action)`.",
+    "soup: action => Promise.resolve().then(action),"
+  ],
+  "solution": "const later = {\n    bill: action => setTimeout(action, 20),\n    tea: action => setImmediate(action),\n    soup: action => Promise.resolve().then(action),\n};\n\nlater.bill(() => console.log(\"счёт\"));\nlater.tea(() => console.log(\"чай\"));\nlater.soup(() => console.log(\"суп\"));\nconsole.log(\"заказ\");\n",
+  "explanation": "Промис обгонит всё, что ждёт круга.",
+  "difficulty": "easy"
+}

@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "nd-ex-906",
+  "locale": "ru",
+  "revision": 2,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Станция разлюбила Рена",
+  "purpose": "Найти, кто держит цикл.",
+  "request": {
+    "programId": "door-loves-ren",
+    "speaker": "iona",
+    "mood": "thinking",
+    "text": "Я дала серверу три дела, и одно из них держит всех. Какое, не знаю, они все говорят «это не я». Поставь сторожа: пусть меряет, насколько опоздал таймер, и называет виноватого. Рену нужна дверь.",
+    "after": {
+      "mood": "laugh",
+      "text": "Виноваты звёзды. Рен их простил, он отходчивый. Дверь его тоже."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Опоздание это «сколько прошло на самом деле» минус «сколько просили»."
+    }
+  },
+  "statement": "Допиши `watch(name, job)`: поставь таймер на `5` мс, запусти `job()`, дождись таймера и верни `{ name, isBlocking }`. `isBlocking` равно `true`, если таймер опоздал больше чем на `60` мс. Потом выведи имена виноватых через запятую или `все вежливые`.",
+  "starterCode": "const wait = time => new Promise(done => setTimeout(done, time));\nconst busy = time => {\n    const start = Date.now();\n    while (Date.now() - start < time);\n};\nconst jobs = { mail: () => wait(60), stars: () => busy(120), tea: () => wait(60) };\n\nasync function watch(name, job) {\n    await job();\n    return { name, isBlocking: false };\n}\n\nconst guilty = [];\nfor (const [name, job] of Object.entries(jobs)) {\n    const result = await watch(name, job);\n    if (result.isBlocking) guilty.push(result.name);\n}\nconsole.log(guilty.join(\", \") || \"все вежливые\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "stars\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "busy(120), tea",
+          "to": "busy(0), tea"
+        }
+      ],
+      "expectedStdout": "все вежливые\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "tea: () => wait(60)",
+          "to": "tea: () => busy(130)"
+        }
+      ],
+      "expectedStdout": "stars, tea\n"
+    }
+  ],
+  "hints": [
+    "Таймер ставь **до** `job()`.",
+    "`const timer = new Promise(done => setTimeout(done, 5));`",
+    "const late = Date.now() - start - 5;"
+  ],
+  "solution": "const wait = time => new Promise(done => setTimeout(done, time));\nconst busy = time => {\n    const start = Date.now();\n    while (Date.now() - start < time);\n};\nconst jobs = { mail: () => wait(60), stars: () => busy(120), tea: () => wait(60) };\n\nasync function watch(name, job) {\n    const start = Date.now();\n    const timer = new Promise(done => setTimeout(done, 5));\n    const work = job();\n    await timer;\n    const late = Date.now() - start - 5;\n    await work;\n    return { name, isBlocking: late > 60 };\n}\n\nconst guilty = [];\nfor (const [name, job] of Object.entries(jobs)) {\n    const result = await watch(name, job);\n    if (result.isBlocking) guilty.push(result.name);\n}\nconsole.log(guilty.join(\", \") || \"все вежливые\");\n",
+  "explanation": "Точно так работают сторожа в мониторинге: простой таймер, который меряет своё опоздание.",
+  "difficulty": "hard"
+}

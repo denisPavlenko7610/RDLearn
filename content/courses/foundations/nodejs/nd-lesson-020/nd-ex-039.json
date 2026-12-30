@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "nd-ex-039",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Кай с супом в темноте",
+  "purpose": "Закрыть сервер, дождавшись начатых запросов.",
+  "statement": "По `SIGTERM` выведи `закрываемся`, закрой сервер, и только **после** последнего гостя выведи `свет выключен` и заверши программу кодом `0`.",
+  "starterCode": "import { createServer } from \"node:http\";\n\nconst server = createServer((request, response) => {\n    setTimeout(() => response.end(\"суп доели\"), 30);\n});\nserver.listen(3000);\nprocess.on(\"exit\", code => console.log(\"код\", code));\n\nprocess.on(\"SIGTERM\", () => {\n    console.log(\"закрываемся\");\n    process.exit(0);\n});\n\nconst supper = fetch(\"http://localhost:3000\").then(async answer => console.log(\"Кай:\", await answer.text()));\nawait new Promise(done => setTimeout(done, 10));\nprocess.kill(process.pid, \"SIGTERM\");\nawait supper;\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "закрываемся\nКай: суп доели\nсвет выключен\nкод 0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"суп доели\"",
+          "to": "\"чай допили\""
+        }
+      ],
+      "expectedStdout": "закрываемся\nКай: чай допили\nсвет выключен\nкод 0\n"
+    }
+  ],
+  "hints": [
+    "Обратный вызов `server.close(…)` сработает, когда все ушли.",
+    "`process.exit(0)` внутри него.",
+    "server.close(() => { console.log(\"свет выключен\"); process.exit(0); });"
+  ],
+  "solution": "import { createServer } from \"node:http\";\n\nconst server = createServer((request, response) => {\n    setTimeout(() => response.end(\"суп доели\"), 30);\n});\nserver.listen(3000);\nprocess.on(\"exit\", code => console.log(\"код\", code));\n\nprocess.on(\"SIGTERM\", () => {\n    console.log(\"закрываемся\");\n    server.close(() => {\n        console.log(\"свет выключен\");\n        process.exit(0);\n    });\n});\n\nconst supper = fetch(\"http://localhost:3000\").then(async answer => console.log(\"Кай:\", await answer.text()));\nawait new Promise(done => setTimeout(done, 10));\nprocess.kill(process.pid, \"SIGTERM\");\nawait supper;\n",
+  "explanation": "Гость получил ответ, а новый стук после `close` уже не принимают.",
+  "difficulty": "easy"
+}

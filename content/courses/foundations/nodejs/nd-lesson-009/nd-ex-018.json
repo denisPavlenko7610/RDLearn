@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "nd-ex-018",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Кто пришёл на самом деле",
+  "purpose": "Узнать тип файла по первым байтам.",
+  "statement": "Допиши `getType(bytes)`: первые байты `89504e47` это `png`, `ffd8ff` это `jpg`, `25504446` это `pdf`, иначе `не знаю`.",
+  "starterCode": "const kinds = [[\"89504e47\", \"png\"], [\"ffd8ff\", \"jpg\"], [\"25504446\", \"pdf\"]];\n\nfunction getType(bytes) {\n    return kinds[0][1];\n}\n\nconsole.log(getType(Buffer.from(\"25504446aa\", \"hex\")));\nconsole.log(getType(Buffer.from(\"3c68746d6c\", \"hex\")));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "pdf\nне знаю\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"25504446aa\"",
+          "to": "\"ffd8ffe0\""
+        }
+      ],
+      "expectedStdout": "jpg\nне знаю\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"3c68746d6c\"",
+          "to": "\"89504e470d\""
+        }
+      ],
+      "expectedStdout": "pdf\npng\n"
+    }
+  ],
+  "hints": [
+    "Первые четыре байта в hex: `bytes.subarray(0, 4).toString(\"hex\")`.",
+    "Для jpg хватит трёх: проверяй `startsWith`.",
+    "return kinds.find(([mark]) => start.startsWith(mark))?.[1] ?? \"не знаю\";"
+  ],
+  "solution": "const kinds = [[\"89504e47\", \"png\"], [\"ffd8ff\", \"jpg\"], [\"25504446\", \"pdf\"]];\n\nfunction getType(bytes) {\n    const start = bytes.subarray(0, 4).toString(\"hex\");\n    return kinds.find(([mark]) => start.startsWith(mark))?.[1] ?? \"не знаю\";\n}\n\nconsole.log(getType(Buffer.from(\"25504446aa\", \"hex\")));\nconsole.log(getType(Buffer.from(\"3c68746d6c\", \"hex\")));\n",
+  "explanation": "Гость может назвать `вирус.exe` именем `кот.png`. Байты врать не станут.",
+  "difficulty": "medium"
+}

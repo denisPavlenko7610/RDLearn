@@ -205,6 +205,13 @@ export const modulePlaces: Readonly<Record<string, PlaceId>> = {
     'gp-contact': 'testRange',
     'gp-spin': 'bridge',
     'gp-engine': 'laboratory',
+    // nodejs
+    'nd-start': 'robotDock',
+    'nd-loop': 'clockTower',
+    'nd-files': 'archive',
+    'nd-server': 'serverRoom',
+    'nd-data': 'vault',
+    'nd-life': 'controlDesk',
     // frontend-testing
     'ft-logic': 'laboratory',
     'ft-time': 'clockTower',

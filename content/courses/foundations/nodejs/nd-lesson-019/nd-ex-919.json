@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "nd-ex-919",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Детектив без страниц",
+  "purpose": "Восстановить историю запроса по журналу.",
+  "request": {
+    "programId": "detective-no-pages",
+    "speaker": "aravind",
+    "mood": "thinking",
+    "text": "Журнал теперь правильный, но строк в нём миллион. Рен говорит, что ему ответили «сломалось», номер r2. Достань всю его историю по порядку, скажи, сколько она длилась и чем кончилась. Очки я уже нашёл.",
+    "after": {
+      "mood": "laugh",
+      "text": "Виноват чайник. Он признался на третьей строке. Дело закрыто, чай остыл."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Каждая строка это отдельный JSON. Кривую строку пропусти, она не должна сломать разбор."
+    }
+  },
+  "statement": "Прочитай `журнал.txt` построчно. Собери записи с `id` равным `wanted`, строки, которые не разбираются, пропусти. Напечатай их как `+<мс от первой> <level> <message>`. Затем `итог: <status последней записи со status> за <всего> мс`. Нет записей, напечатай `следов нет`.",
+  "starterCode": "import { createReadStream } from \"node:fs\";\nimport { writeFile } from \"node:fs/promises\";\nimport { createInterface } from \"node:readline\";\n\nawait writeFile(\"журнал.txt\", [\n    '{\"time\":100,\"id\":\"r1\",\"level\":\"info\",\"message\":\"вошёл\"}',\n    '{\"time\":120,\"id\":\"r2\",\"level\":\"info\",\"message\":\"просит чай\"}',\n    \"Ой\",\n    '{\"time\":130,\"id\":\"r1\",\"level\":\"info\",\"message\":\"ответ\",\"status\":200}',\n    '{\"time\":150,\"id\":\"r2\",\"level\":\"error\",\"message\":\"чайник пуст\"}',\n    '{\"time\":155,\"id\":\"r2\",\"level\":\"info\",\"message\":\"ответ\",\"status\":500}',\n].join(\"\\n\"));\nconst wanted = \"r2\";\n\nconst records = [];\nif (!records.length) console.log(\"следов нет\");\nelse {\n    console.log(\"ой\");\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "+0 info просит чай\n+30 error чайник пуст\n+35 info ответ\nитог: 500 за 35 мс\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "wanted = \"r2\"",
+          "to": "wanted = \"r1\""
+        }
+      ],
+      "expectedStdout": "+0 info вошёл\n+30 info ответ\nитог: 200 за 30 мс\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "wanted = \"r2\"",
+          "to": "wanted = \"r9\""
+        }
+      ],
+      "expectedStdout": "следов нет\n"
+    }
+  ],
+  "hints": [
+    "Строки даёт `createInterface({ input: createReadStream(\"журнал.txt\") })`.",
+    "`JSON.parse` в своём `try`.",
+    "const status = records.findLast(record => record.status)?.status;"
+  ],
+  "solution": "import { createReadStream } from \"node:fs\";\nimport { writeFile } from \"node:fs/promises\";\nimport { createInterface } from \"node:readline\";\n\nawait writeFile(\"журнал.txt\", [\n    '{\"time\":100,\"id\":\"r1\",\"level\":\"info\",\"message\":\"вошёл\"}',\n    '{\"time\":120,\"id\":\"r2\",\"level\":\"info\",\"message\":\"просит чай\"}',\n    \"Ой\",\n    '{\"time\":130,\"id\":\"r1\",\"level\":\"info\",\"message\":\"ответ\",\"status\":200}',\n    '{\"time\":150,\"id\":\"r2\",\"level\":\"error\",\"message\":\"чайник пуст\"}',\n    '{\"time\":155,\"id\":\"r2\",\"level\":\"info\",\"message\":\"ответ\",\"status\":500}',\n].join(\"\\n\"));\nconst wanted = \"r2\";\n\nconst records = [];\nfor await (const line of createInterface({ input: createReadStream(\"журнал.txt\") })) {\n    try {\n        const record = JSON.parse(line);\n        if (record.id === wanted) records.push(record);\n    } catch {\n        continue;\n    }\n}\nif (!records.length) console.log(\"следов нет\");\nelse {\n    const [{ time: start }] = records;\n    for (const { time, level, message } of records) console.log(`+${time - start} ${level} ${message}`);\n    const status = records.findLast(record => record.status)?.status;\n    console.log(`итог: ${status} за ${records.at(-1).time - start} мс`);\n}\n",
+  "explanation": "Ровно это делает `grep r2 app.log | jq`. Полезно знать оба способа.",
+  "difficulty": "hard"
+}

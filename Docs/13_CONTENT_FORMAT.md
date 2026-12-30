@@ -140,6 +140,10 @@ GET /trips/{{id}}
 видит `title`, а проверка смотрит на готовую страницу. Устройство — [ADR-026](ADR-026-web-page-preview.md) и
 [ADR-027](ADR-027-live-page.md) для кода со скриптами. В уроке такие примеры пишут как ```` ```react run ````.
 
+Программа на JavaScript может быть сервером: `node:http`, `express`, `node:fs` и другие модули Node.js работают в уроках и заданиях
+с языком `javascript`. Запросы шлёт она сама через `fetch('http://localhost:3000/…')`. Подробности и ограничения в
+[ADR-031](ADR-031-node-runner.md).
+
 Тесты пишут настоящим API Vitest: `import {test, expect, vi} from 'vitest'` работает в программах на JavaScript и на странице React. На странице
 файл с тестами отмечают строкой `// Counter.test.jsx`, а компонент берут из `./App`; доступны ещё `@testing-library/react` и
 `@testing-library/user-event`. Результаты лежат под страницей в списке `#tests`, цель пишут как

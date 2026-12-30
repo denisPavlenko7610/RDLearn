@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "nd-ex-003",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Подписанный ящик",
+  "purpose": "Вынести функцию в модуль и подключить её.",
+  "statement": "В файле `price.js` сделай видимыми `rate` и `convert`, а в главном подключи обе.",
+  "starterCode": "const rate = 0;\nconst convert = value => value;\n\nconsole.log(\"курс\", rate);\nconsole.log(\"10 чашек стоят\", convert(10));\n\n// price.js\nconst rate = 90;\nconst convert = cups => cups * rate;\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "курс 90\n10 чашек стоят 900\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "rate = 90",
+          "to": "rate = 80"
+        }
+      ],
+      "expectedStdout": "курс 80\n10 чашек стоят 800\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "convert(10)",
+          "to": "convert(25)"
+        }
+      ],
+      "expectedStdout": "курс 90\n10 чашек стоят 2250\n"
+    }
+  ],
+  "hints": [
+    "Перед `const` поставь `export`.",
+    "В главном: `import { rate, convert } from \"./price.js\";`",
+    "import { rate, convert } from \"./price.js\";"
+  ],
+  "solution": "import { rate, convert } from \"./price.js\";\n\nconsole.log(\"курс\", rate);\nconsole.log(\"10 чашек стоят\", convert(10));\n\n// price.js\nexport const rate = 90;\nexport const convert = cups => cups * rate;\n",
+  "explanation": "Имена в фигурных скобках должны совпасть с именами после `export`.",
+  "difficulty": "easy"
+}

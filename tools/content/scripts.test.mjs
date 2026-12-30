@@ -9,6 +9,7 @@ import Ajv from 'ajv';
 import initSqlJs from 'sql.js';
 import ts from 'typescript-browser';
 import { checkOutput } from '../../apps/runner/src/workers/check.ts';
+import { bundleNodeModule } from '../../packages/node-kit/bundle.ts';
 import { createJavaScript } from '../../apps/runner/src/workers/javascript.ts';
 import { createPostgres } from '../../apps/runner/src/workers/postgres.ts';
 import { executeScript } from '../../apps/runner/src/workers/script-worker.ts';
@@ -22,7 +23,7 @@ import { readBlocks, readExamples } from './lesson-blocks.mjs';
 
 const require = createRequire(import.meta.url);
 const wasm = readFileSync(require.resolve('@jitl/quickjs-wasmfile-release-sync/wasm'));
-const javascript = createJavaScript(variant, await WebAssembly.compile(wasm));
+const javascript = createJavaScript(variant, await WebAssembly.compile(wasm), { read: bundleNodeModule, sqlite: () => initSqlJs() });
 const startServer = () => PGlite.create();
 const interpreters = {
   javascript: (source, write) => javascript(source, write),

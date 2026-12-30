@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "nd-ex-016",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Счётчик чашек",
+  "purpose": "Хранить данные в JSON и пережить пропавший файл.",
+  "statement": "Допиши `addCup(name)`: прочитай `чашки.json` (если файла нет, начни с `{}`), прибавь человеку одну чашку, запиши обратно и верни его число. Другие ошибки диска не глотай.",
+  "starterCode": "import { readFile, rm, writeFile } from \"node:fs/promises\";\n\nasync function addCup(name) {\n    const cups = {};\n    cups[name] = (cups[name] ?? 0) + 1;\n    await writeFile(\"чашки.json\", JSON.stringify(cups));\n    return cups[name];\n}\n\nawait rm(\"чашки.json\", { force: true });\nfor (const name of [\"Кай\", \"Мира\", \"Кай\"]) console.log(name, await addCup(name));\nconsole.log(await readFile(\"чашки.json\", \"utf8\"));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Кай 1\nМира 1\nКай 2\n{\"Кай\":2,\"Мира\":1}\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"Кай\", \"Мира\", \"Кай\"",
+          "to": "\"Рен\", \"Рен\", \"Рен\""
+        }
+      ],
+      "expectedStdout": "Рен 1\nРен 2\nРен 3\n{\"Рен\":3}\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "await rm(\"чашки.json\", { force: true });",
+          "to": "await writeFile(\"чашки.json\", \"{\\\"Кай\\\":10}\");"
+        }
+      ],
+      "expectedStdout": "Кай 11\nМира 1\nКай 12\n{\"Кай\":12,\"Мира\":1}\n"
+    }
+  ],
+  "hints": [
+    "Код пропавшего файла `ENOENT`.",
+    "`cups[name] = (cups[name] ?? 0) + 1`.",
+    "if (error.code !== \"ENOENT\") throw error;"
+  ],
+  "solution": "import { readFile, rm, writeFile } from \"node:fs/promises\";\n\nasync function addCup(name) {\n    let cups = {};\n    try {\n        cups = JSON.parse(await readFile(\"чашки.json\", \"utf8\"));\n    } catch (error) {\n        if (error.code !== \"ENOENT\") throw error;\n    }\n    cups[name] = (cups[name] ?? 0) + 1;\n    await writeFile(\"чашки.json\", JSON.stringify(cups));\n    return cups[name];\n}\n\nawait rm(\"чашки.json\", { force: true });\nfor (const name of [\"Кай\", \"Мира\", \"Кай\"]) console.log(name, await addCup(name));\nconsole.log(await readFile(\"чашки.json\", \"utf8\"));\n",
+  "explanation": "Сломанный JSON тоже ошибка, и её прятать нельзя: иначе программа молча обнулит всем чашки.",
+  "difficulty": "medium"
+}

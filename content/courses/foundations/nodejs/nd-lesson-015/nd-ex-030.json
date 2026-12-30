@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "nd-ex-030",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Миграции по порядку",
+  "purpose": "Выполнить каждую миграцию ровно один раз.",
+  "statement": "Допиши `migrate(db)`: какие миграции уже прошли, помнит таблица `done`. Выполни остальные по порядку, каждую в своей транзакции вместе с записью номера в `done`, и верни число выполненных.",
+  "starterCode": "import { DatabaseSync } from \"node:sqlite\";\n\nconst migrations = [\n    { id: 1, sql: \"CREATE TABLE guests (id INTEGER PRIMARY KEY, name TEXT)\" },\n    { id: 2, sql: \"ALTER TABLE guests ADD COLUMN role TEXT DEFAULT 'гость'\" },\n];\n\nfunction migrate(db) {\n    db.exec(\"CREATE TABLE IF NOT EXISTS done (id INTEGER PRIMARY KEY)\");\n    for (const { sql } of migrations) db.exec(sql);\n    return migrations.length;\n}\n\nconst db = new DatabaseSync(\":memory:\");\nconsole.log(\"выполнено\", migrate(db));\ndb.prepare(\"INSERT INTO guests (name) VALUES (?)\").run(\"Кай\");\ntry {\n    console.log(\"выполнено\", migrate(db));\n} catch (error) {\n    console.log(\"упало:\", error.message);\n}\nconsole.log(db.prepare(\"SELECT name, role FROM guests\").get().role);\nconsole.log(db.prepare(\"SELECT id FROM done\").all().map(row => row.id));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "выполнено 2\nвыполнено 0\nгость\n[ 1, 2 ]\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ id: 2,",
+          "to": "{ id: 5,"
+        }
+      ],
+      "expectedStdout": "выполнено 2\nвыполнено 0\nгость\n[ 1, 5 ]\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "'гость'",
+          "to": "'житель'"
+        }
+      ],
+      "expectedStdout": "выполнено 2\nвыполнено 0\nжитель\n[ 1, 2 ]\n"
+    }
+  ],
+  "hints": [
+    "Номера: `db.prepare(\"SELECT id FROM done\").all()`.",
+    "Внутри `BEGIN` и `COMMIT` и сама миграция, и запись о ней.",
+    "db.prepare(\"INSERT INTO done (id) VALUES (?)\").run(id);"
+  ],
+  "solution": "import { DatabaseSync } from \"node:sqlite\";\n\nconst migrations = [\n    { id: 1, sql: \"CREATE TABLE guests (id INTEGER PRIMARY KEY, name TEXT)\" },\n    { id: 2, sql: \"ALTER TABLE guests ADD COLUMN role TEXT DEFAULT 'гость'\" },\n];\n\nfunction migrate(db) {\n    db.exec(\"CREATE TABLE IF NOT EXISTS done (id INTEGER PRIMARY KEY)\");\n    const done = new Set(db.prepare(\"SELECT id FROM done\").all().map(row => row.id));\n    let count = 0;\n    for (const { id, sql } of migrations) {\n        if (done.has(id)) continue;\n        db.exec(\"BEGIN\");\n        db.exec(sql);\n        db.prepare(\"INSERT INTO done (id) VALUES (?)\").run(id);\n        db.exec(\"COMMIT\");\n        count++;\n    }\n    return count;\n}\n\nconst db = new DatabaseSync(\":memory:\");\nconsole.log(\"выполнено\", migrate(db));\ndb.prepare(\"INSERT INTO guests (name) VALUES (?)\").run(\"Кай\");\ntry {\n    console.log(\"выполнено\", migrate(db));\n} catch (error) {\n    console.log(\"упало:\", error.message);\n}\nconsole.log(db.prepare(\"SELECT name, role FROM guests\").get().role);\nconsole.log(db.prepare(\"SELECT id FROM done\").all().map(row => row.id));\n",
+  "explanation": "Если записывать отметку отдельно, свет погаснет ровно между ними. Проверено поколениями.",
+  "difficulty": "medium"
+}

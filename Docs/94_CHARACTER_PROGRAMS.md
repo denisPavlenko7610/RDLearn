@@ -1132,3 +1132,28 @@
 | Иона | ticket-to-loading | ft-ex-912 |
 | Сэм | third-floor-window | ft-ex-913 |
 | Аравинд | director-tasted-twice | ft-ex-914 |
+
+### Node.js
+
+| Герой | Идентификатор программы | Задание |
+|---|---|---|
+| Кай | server-no-body | nd-ex-901 |
+| Вера | drawer-ren | nd-ex-902 |
+| Сэм | tea-grove-people | nd-ex-903 |
+| Марк | safe-in-canteen | nd-ex-904 |
+| Аравинд | second-waiter | nd-ex-905 |
+| Иона | door-loves-ren | nd-ex-906 |
+| Мира | ren-hears-tomorrow | nd-ex-907 |
+| Рен | three-diaries | nd-ex-908 |
+| Дельта | borsch-no-letter | nd-ex-909 |
+| Кай | two-hundred-liters | nd-ex-910 |
+| Мира | half-hour-elephants | nd-ex-911 |
+| Иона | four-teas-ren | nd-ex-912 |
+| Вера | ren-owns-buffet | nd-ex-913 |
+| Аравинд | water-with-soap | nd-ex-914 |
+| Марк | washed-napkin | nd-ex-915 |
+| Дельта | notebook-do-not-read | nd-ex-916 |
+| Иона | reactor-writes | nd-ex-917 |
+| Сэм | sam-round | nd-ex-918 |
+| Аравинд | detective-no-pages | nd-ex-919 |
+| Рен | ren-closes-canteen | nd-ex-920 |

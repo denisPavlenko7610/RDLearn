@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "nd-ex-019",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Компот по глоткам",
+  "purpose": "Прочитать поток и посчитать нужное.",
+  "statement": "Посчитай, сколько раз в файле встречается байт перевода строки (число `10`), не читая файл целиком. Иди по потоку через `for await`.",
+  "starterCode": "import { createReadStream } from \"node:fs\";\nimport { writeFile } from \"node:fs/promises\";\n\nawait writeFile(\"компот.txt\", \"глоток\\n\".repeat(30));\n\nlet lines = 0;\nlet biggest = 0;\nfor await (const chunk of createReadStream(\"компот.txt\", { highWaterMark: 50 })) {\n    biggest = Math.max(biggest, chunk.length);\n    lines++;\n}\nconsole.log(\"строк\", lines, \"самый большой кусок\", biggest);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "строк 30 самый большой кусок 50\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "repeat(30)",
+          "to": "repeat(7)"
+        }
+      ],
+      "expectedStdout": "строк 7 самый большой кусок 50\n"
+    }
+  ],
+  "hints": [
+    "Кусок это `Buffer`, по нему можно идти циклом `for … of`.",
+    "`if (byte === 10) lines++`.",
+    "for (const byte of chunk) if (byte === 10) lines++;"
+  ],
+  "solution": "import { createReadStream } from \"node:fs\";\nimport { writeFile } from \"node:fs/promises\";\n\nawait writeFile(\"компот.txt\", \"глоток\\n\".repeat(30));\n\nlet lines = 0;\nlet biggest = 0;\nfor await (const chunk of createReadStream(\"компот.txt\", { highWaterMark: 50 })) {\n    biggest = Math.max(biggest, chunk.length);\n    for (const byte of chunk) if (byte === 10) lines++;\n}\nconsole.log(\"строк\", lines, \"самый большой кусок\", biggest);\n",
+  "explanation": "Байты не режут буквы и не требуют превращать кусок в текст, поэтому это ещё и быстро.",
+  "difficulty": "easy"
+}

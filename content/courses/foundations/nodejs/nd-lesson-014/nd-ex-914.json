@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "nd-ex-914",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Вода с мылом",
+  "purpose": "Собрать приложение из слоёв и перевести ошибки сервиса в коды.",
+  "request": {
+    "programId": "water-with-soap",
+    "speaker": "aravind",
+    "mood": "worried",
+    "text": "Повар снова всё делает сам. Раздели: сервис решает, роутер отвечает. Сервис пусть говорит «занято» и «нет такого», а роутер сам знает, какой это код. Мыло верни в шкаф.",
+    "after": {
+      "mood": "laugh",
+      "text": "Суп как суп. Немного скучаю по пене. Совсем немного."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Сервис бросает ошибку с полем `reason`, а роутер ищет код в табличке."
+    }
+  },
+  "statement": "Допиши `createRoomRouter(service)`. `POST /:id/guests` с телом `{ name }` зовёт `service.settle(id, name)` и отвечает `201` и результатом. Ошибку с `reason` преврати в код по таблице `statuses` и ответ `{ \"error\": <текст> }`. Ошибку без `reason` передай дальше через `next(error)`.",
+  "starterCode": "import express from \"express\";\nimport { createRoomRouter } from \"./router.js\";\nimport { createRoomService } from \"./service.js\";\n\nconst app = express();\napp.use(express.json());\napp.use(\"/rooms\", createRoomRouter(createRoomService(new Map([[1, \"Мира\"], [2, null], [3, \"бум\"]]))));\napp.use((error, request, response, next) => response.status(500).json({ error: \"сломалось\" }));\n\nconst server = app.listen(3000);\nfor (const [id, name] of [[\"2\", \"Кай\"], [\"2\", \"Сэм\"], [\"9\", \"Рен\"]]) {\n    const answer = await fetch(`http://localhost:3000/rooms/${id}/guests`, {\n        method: \"POST\",\n        headers: { \"Content-Type\": \"application/json\" },\n        body: JSON.stringify({ name }),\n    });\n    console.log(answer.status, JSON.stringify(await answer.json()));\n}\nserver.close();\n\n// service.js\nconst refuse = (reason, message) => Object.assign(new Error(message), { reason });\nexport const createRoomService = rooms => ({\n    async settle(id, name) {\n        if (!rooms.has(id)) throw refuse(\"missing\", `комнаты ${id} нет`);\n        if (rooms.get(id) === \"бум\") throw new Error(\"потолок упал\");\n        if (rooms.get(id)) throw refuse(\"busy\", `там уже живёт ${rooms.get(id)}`);\n        rooms.set(id, name);\n        return { id, guest: name };\n    },\n});\n\n// router.js\nimport { Router } from \"express\";\n\nconst statuses = { missing: 404, busy: 409 };\nexport function createRoomRouter(service) {\n    const router = Router();\n    router.post(\"/:id/guests\", async (request, response) => {\n        response.json(await service.settle(request.params.id, request.body.name));\n    });\n    return router;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "201 {\"id\":2,\"guest\":\"Кай\"}\n409 {\"error\":\"там уже живёт Кай\"}\n404 {\"error\":\"комнаты 9 нет\"}\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"2\", \"Кай\"]",
+          "to": "[\"1\", \"Кай\"]"
+        }
+      ],
+      "expectedStdout": "409 {\"error\":\"там уже живёт Мира\"}\n201 {\"id\":2,\"guest\":\"Сэм\"}\n404 {\"error\":\"комнаты 9 нет\"}\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[\"9\", \"Рен\"]",
+          "to": "[\"3\", \"Рен\"]"
+        }
+      ],
+      "expectedStdout": "201 {\"id\":2,\"guest\":\"Кай\"}\n409 {\"error\":\"там уже живёт Кай\"}\n500 {\"error\":\"сломалось\"}\n"
+    }
+  ],
+  "hints": [
+    "`id` приведи к числу.",
+    "Лови через `try/catch` внутри обработчика.",
+    "const status = statuses[error.reason]; if (!status) return next(error);"
+  ],
+  "solution": "import express from \"express\";\nimport { createRoomRouter } from \"./router.js\";\nimport { createRoomService } from \"./service.js\";\n\nconst app = express();\napp.use(express.json());\napp.use(\"/rooms\", createRoomRouter(createRoomService(new Map([[1, \"Мира\"], [2, null], [3, \"бум\"]]))));\napp.use((error, request, response, next) => response.status(500).json({ error: \"сломалось\" }));\n\nconst server = app.listen(3000);\nfor (const [id, name] of [[\"2\", \"Кай\"], [\"2\", \"Сэм\"], [\"9\", \"Рен\"]]) {\n    const answer = await fetch(`http://localhost:3000/rooms/${id}/guests`, {\n        method: \"POST\",\n        headers: { \"Content-Type\": \"application/json\" },\n        body: JSON.stringify({ name }),\n    });\n    console.log(answer.status, JSON.stringify(await answer.json()));\n}\nserver.close();\n\n// service.js\nconst refuse = (reason, message) => Object.assign(new Error(message), { reason });\nexport const createRoomService = rooms => ({\n    async settle(id, name) {\n        if (!rooms.has(id)) throw refuse(\"missing\", `комнаты ${id} нет`);\n        if (rooms.get(id) === \"бум\") throw new Error(\"потолок упал\");\n        if (rooms.get(id)) throw refuse(\"busy\", `там уже живёт ${rooms.get(id)}`);\n        rooms.set(id, name);\n        return { id, guest: name };\n    },\n});\n\n// router.js\nimport { Router } from \"express\";\n\nconst statuses = { missing: 404, busy: 409 };\nexport function createRoomRouter(service) {\n    const router = Router();\n    router.post(\"/:id/guests\", async (request, response, next) => {\n        try {\n            const result = await service.settle(Number(request.params.id), request.body.name);\n            response.status(201).json(result);\n        } catch (error) {\n            const status = statuses[error.reason];\n            if (!status) return next(error);\n            response.status(status).json({ error: error.message });\n        }\n    });\n    return router;\n}\n",
+  "explanation": "Завтра сервис позовёт не роутер, а робот из очереди. И правила уже готовы.",
+  "difficulty": "hard"
+}

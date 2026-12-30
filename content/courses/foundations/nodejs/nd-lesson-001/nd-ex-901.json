@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "nd-ex-901",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Сервер без боди",
+  "purpose": "Разобрать команду с флагами.",
+  "request": {
+    "programId": "server-no-body",
+    "speaker": "kai",
+    "mood": "worried",
+    "text": "Сервер не красится. Зато слушает команды. Сделай ему пульт: напиток, флаг --сахар с числом и флаг --срочно. А то он принёс мне чай без сахара и не срочно.",
+    "after": {
+      "mood": "happy",
+      "text": "Теперь сахар есть, скорость есть. Чая много. Пульт прячу от Рена."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Иди по словам слева направо. Увидел --сахар, забери и следующее слово."
+    }
+  },
+  "statement": "Разбери слова `words`. Слово без `--` это напиток. `--сахар N` задаёт число ложек (без флага `0`), `--срочно` ставит `true`. Незнакомый флаг: выведи `не знаю флаг <флаг>` и заверши с кодом `2`. В конце напечатай объект `order`.",
+  "starterCode": "process.argv.push(\"чай\", \"--сахар\", \"2\", \"--срочно\");\nprocess.on(\"exit\", code => console.log(\"код\", code));\n\nconst words = process.argv.slice(2);\nconst order = { drink: null, sugar: 0, urgent: false };\n\norder.drink = words[0];\nconsole.log(order);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "{ drink: 'чай', sugar: 2, urgent: true }\nкод 0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"чай\", \"--сахар\", \"2\", \"--срочно\"",
+          "to": "\"--срочно\", \"какао\""
+        }
+      ],
+      "expectedStdout": "{ drink: 'какао', sugar: 0, urgent: true }\nкод 0\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"чай\", \"--сахар\", \"2\", \"--срочно\"",
+          "to": "\"чай\", \"--сахар\", \"1\", \"--танцы\""
+        }
+      ],
+      "expectedStdout": "не знаю флаг --танцы\nкод 2\n"
+    }
+  ],
+  "hints": [
+    "`while (words.length) { const word = words.shift(); … }`.",
+    "Для сахара забери следующее слово: `Number(words.shift())`.",
+    "if (word === \"--сахар\") order.sugar = Number(words.shift());"
+  ],
+  "solution": "process.argv.push(\"чай\", \"--сахар\", \"2\", \"--срочно\");\nprocess.on(\"exit\", code => console.log(\"код\", code));\n\nconst words = process.argv.slice(2);\nconst order = { drink: null, sugar: 0, urgent: false };\n\nwhile (words.length) {\n    const word = words.shift();\n    if (word === \"--сахар\") order.sugar = Number(words.shift());\n    else if (word === \"--срочно\") order.urgent = true;\n    else if (word.startsWith(\"--\")) {\n        console.log(`не знаю флаг ${word}`);\n        process.exit(2);\n    } else order.drink = word;\n}\nconsole.log(order);\n",
+  "explanation": "В Node.js для этого есть готовый `parseArgs` из `node:util`. Он ещё знает короткие флаги вроде `-s`.",
+  "difficulty": "hard"
+}

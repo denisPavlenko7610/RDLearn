@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "nd-ex-035",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Термометр вместо Сэма",
+  "purpose": "Написать проверки на границе.",
+  "statement": "`isEdible(degrees)` пускает еду от `40` до `65` градусов включительно. Напиши четыре проверки: `40` и `65` это `true`, `39` и `66` это `false`.",
+  "starterCode": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\n\nconst isEdible = degrees => degrees >= 40 && degrees <= 65;\n\ntest(\"границы внутри\", () => {\n    assert.equal(isEdible(50), true);\n});\ntest(\"границы снаружи\", () => {\n    assert.equal(isEdible(0), false);\n    console.log(\"допиши соседей\");\n});\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "✔ границы внутри\n✔ границы снаружи\nℹ tests 2\nℹ pass 2\nℹ fail 0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "degrees >= 40",
+          "to": "degrees > 40"
+        }
+      ],
+      "expectedStdout": "✖ границы внутри\n✔ границы снаружи\nℹ tests 2\nℹ pass 1\nℹ fail 1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "degrees <= 65",
+          "to": "degrees <= 66"
+        }
+      ],
+      "expectedStdout": "✔ границы внутри\n✖ границы снаружи\nℹ tests 2\nℹ pass 1\nℹ fail 1\n"
+    }
+  ],
+  "hints": [
+    "`assert.equal(isEdible(40), true)`.",
+    "Все четыре поместятся в двух тестах.",
+    "assert.equal(isEdible(39), false);"
+  ],
+  "solution": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\n\nconst isEdible = degrees => degrees >= 40 && degrees <= 65;\n\ntest(\"границы внутри\", () => {\n    assert.equal(isEdible(40), true);\n    assert.equal(isEdible(65), true);\n});\ntest(\"границы снаружи\", () => {\n    assert.equal(isEdible(39), false);\n    assert.equal(isEdible(66), false);\n});\n",
+  "explanation": "Ошибки любят границы. Подменим `>=` на `>`, и твой тест обязан покраснеть.",
+  "difficulty": "easy"
+}

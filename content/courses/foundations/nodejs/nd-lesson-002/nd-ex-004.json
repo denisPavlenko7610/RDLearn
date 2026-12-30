@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "nd-ex-004",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Один журнал на всех",
+  "purpose": "Использовать то, что модуль выполняется один раз.",
+  "statement": "Сделай общий журнал. В `log.js` экспортируй `write(text)`, она добавляет строку в спрятанный массив с номером: `1. текст`. И `read()`, она возвращает копию массива. Сам массив не показывай.",
+  "starterCode": "import { write, read } from \"./log.js\";\nimport { wake } from \"./station.js\";\n\nwrite(\"включила свет\");\nwake();\nread().push(\"0. тут был Рен\");\nconsole.log(read().join(\"\\n\"));\n\n// station.js\nimport { write } from \"./log.js\";\nexport const wake = () => write(\"станция проснулась\");\n\n// log.js\nexport const write = text => {};\nexport const read = () => [];\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1. включила свет\n2. станция проснулась\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "проснулась\"",
+          "to": "зевнула\""
+        }
+      ],
+      "expectedStdout": "1. включила свет\n2. станция зевнула\n"
+    }
+  ],
+  "hints": [
+    "Массив живёт в модуле без `export`.",
+    "Номер это длина массива плюс один.",
+    "export const write = text => void lines.push(`${lines.length + 1}. ${text}`);"
+  ],
+  "solution": "import { write, read } from \"./log.js\";\nimport { wake } from \"./station.js\";\n\nwrite(\"включила свет\");\nwake();\nread().push(\"0. тут был Рен\");\nconsole.log(read().join(\"\\n\"));\n\n// station.js\nimport { write } from \"./log.js\";\nexport const wake = () => write(\"станция проснулась\");\n\n// log.js\nconst lines = [];\nexport const write = text => void lines.push(`${lines.length + 1}. ${text}`);\nexport const read = () => [...lines];\n",
+  "explanation": "Копию отдают, чтобы снаружи журнал нельзя было подделать.",
+  "difficulty": "medium"
+}

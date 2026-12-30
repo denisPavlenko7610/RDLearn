@@ -6,6 +6,7 @@ export const javascriptPrelude = String.raw`(function (write, promiseState) {
     const maxDepth = 2;
     const maxItems = 100;
     const lineLength = 72;
+    const inspect = Symbol.for('nodejs.util.inspect.custom');
 
     function quote(text) {
         const mark = !text.includes("'") ? "'" : !text.includes('"') ? '"' : !text.includes(${"'`'"}) ? ${"'`'"} : "'";
@@ -35,6 +36,10 @@ export const javascriptPrelude = String.raw`(function (write, promiseState) {
         if (Object.is(value, -0)) return '-0';
         if (typeof value !== 'object' || value === null) return String(value);
         if (parents.includes(value)) return '[Circular]';
+        if (typeof value[inspect] === 'function') {
+            const own = value[inspect](maxDepth - depth, {}, item => show(item, depth, [value]));
+            return typeof own === 'string' ? own.replaceAll('\n', '\n' + indent) : show(own, depth, [...parents, value], indent);
+        }
         if (value instanceof Error) {
             const text = value.name + ': ' + value.message;
             return parents.length ? '[' + text + ']' : text;
@@ -106,14 +111,65 @@ export const javascriptPrelude = String.raw`(function (write, promiseState) {
     globalThis.queueMicrotask = action => { Promise.resolve().then(() => action()); };
 
     const next = () => [...timers.values()].sort((left, right) => left.due - right.due || left.order - right.order)[0];
+
+    // A turn of the event loop: the timers that are due, then what the outside world has answered, then setImmediate.
+    const poll = [];
+    let immediates = [];
+    const quiet = new Set();
+    const phases = [
+        () => [...timers.values()]
+            .filter(timer => timer.due <= Date.now())
+            .sort((left, right) => left.due - right.due || left.order - right.order)
+            .map(timer => () => {
+                if (timers.get(timer.id) !== timer) return false;
+                timers.delete(timer.id);
+                if (timer.repeats) add(timer.id, timer.action, timer.wait, timer.args, true);
+                timer.action(...timer.args);
+            }),
+        () => poll.splice(0),
+        () => {
+            const batch = immediates;
+            immediates = [];
+            return batch.map(immediate => () => (immediate.isOff ? false : immediate.action()));
+        },
+    ];
+    let phase = -1;
+    let batch = [];
+    const ticks = [];
     return {
-        /** Milliseconds until the next timer, or -1 without timers. */
-        delay: () => next() ? Math.max(0, next().due - Date.now()) : -1,
-        fire: () => {
-            const {id, action, wait, args, repeats} = next();
-            timers.delete(id);
-            if (repeats) add(id, action, wait, args, true);
-            action(...args);
+        /** Milliseconds until the next timer, or -1 when nothing can happen any more. */
+        delay() {
+            if (batch.length || poll.length || immediates.length) return 0;
+            if ([...timers.keys()].every(id => quiet.has(id))) return -1;
+            return Math.max(0, next().due - Date.now());
+        },
+        /** Runs one callback: between two of them come the microtasks. */
+        fire() {
+            for (let turn = 0; turn <= phases.length; turn++) {
+                while (batch.length) if (batch.shift()() !== false) return;
+                phase = (phase + 1) % phases.length;
+                batch = phases[phase]();
+            }
+        },
+        /** The queue of process.nextTick. */
+        tick() {
+            if (!ticks.length) return false;
+            while (ticks.length) ticks.shift()();
+            return true;
+        },
+        node: {
+            show,
+            write,
+            nextTick: action => { ticks.push(action); },
+            poll: action => { poll.push(action); },
+            setImmediate(action) {
+                const immediate = {action, isOff: false};
+                immediates.push(immediate);
+                return immediate;
+            },
+            clearImmediate: immediate => { if (immediate) immediate.isOff = true; },
+            unref: (id, isQuiet) => { quiet[isQuiet ? 'add' : 'delete'](id); },
+            isUnref: id => quiet.has(id),
         },
     };
 })`;

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "nd-ex-032",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Номерок с подписью",
+  "purpose": "Подписать данные и заметить подделку.",
+  "statement": "Допиши пару функций. `sign(text)` возвращает `<text>.<подпись>`, где подпись это HMAC-SHA256 от текста с ключом `secret` в `base64url`. `read(token)` возвращает текст, если подпись верная, иначе `null`.",
+  "starterCode": "import { createHmac } from \"node:crypto\";\n\nconst secret = \"мёд\";\nconst sign = text => `${text}.подпись`;\nconst read = token => token.split(\".\")[0];\n\nconst token = sign(\"Рен:гость\");\nconsole.log(token);\nconsole.log(read(token));\nconsole.log(read(token.replace(\"гость\", \"король\")));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Рен:гость.G7kAbxiKzDGQGO5t1VFYENgaF91003yVCn26vGtFtdw\nРен:гость\nnull\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "sign(\"Рен:гость\")",
+          "to": "sign(\"Кай:гость\")"
+        }
+      ],
+      "expectedStdout": "Кай:гость.jEv_Kn9SiJbGc3IaOzkhl6vkfk9NXSIHHyNazFHkX3Q\nКай:гость\nnull\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "secret = \"мёд\"",
+          "to": "secret = \"дёготь\""
+        }
+      ],
+      "expectedStdout": "Рен:гость.5UAMew-6GpIMAuJFAGUlSDu8wh874C2NYgMBg1XNdQQ\nРен:гость\nnull\n"
+    }
+  ],
+  "hints": [
+    "`createHmac(\"sha256\", secret).update(text).digest(\"base64url\")`.",
+    "Текст это всё до последней точки.",
+    "return sign(text) === token ? text : null;"
+  ],
+  "solution": "import { createHmac } from \"node:crypto\";\n\nconst secret = \"мёд\";\nconst sign = text => `${text}.${createHmac(\"sha256\", secret).update(text).digest(\"base64url\")}`;\nconst read = token => {\n    const text = token.slice(0, token.lastIndexOf(\".\"));\n    return sign(text) === token ? text : null;\n};\n\nconst token = sign(\"Рен:гость\");\nconsole.log(token);\nconsole.log(read(token));\nconsole.log(read(token.replace(\"гость\", \"король\")));\n",
+  "explanation": "Так подписывают куки и JWT: прочитать может каждый, подделать только владелец ключа. В бою сравнивай через `timingSafeEqual`.",
+  "difficulty": "medium"
+}

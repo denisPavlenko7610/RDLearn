@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "nd-ex-908",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Три дневника Рена",
+  "purpose": "Обойти папки и собрать найденное.",
+  "request": {
+    "programId": "three-diaries",
+    "speaker": "ren",
+    "mood": "shy",
+    "text": "Дневников уже пять, и в каждом я живу по-разному. Обойди все папки, собери записи в один файл по порядку имён. Где я в отпуске, оставь. Там мне хорошо.",
+    "after": {
+      "mood": "laugh",
+      "text": "Собрал. Оказывается, я интересный. Пятницу перечитаю отдельно."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "`readdir(папка, { recursive: true })` вернёт пути вместе с вложенными папками."
+    }
+  },
+  "statement": "Найди во всех вложенных папках `станция` файлы с именем `дневник.txt`. Возьми их по алфавиту полных путей. Собери в `все.txt` строки вида `<папка>: <текст>`, где папка это путь внутри `станция`. Напечатай этот файл.",
+  "starterCode": "import { mkdir, readdir, readFile, writeFile } from \"node:fs/promises\";\nimport { basename, dirname, join } from \"node:path\";\n\nfor (const [folder, text] of [[\"кухня/полка\", \"отпуск\"], [\"ангар\", \"чинил\"]]) {\n    await mkdir(join(\"станция\", folder), { recursive: true });\n    await writeFile(join(\"станция\", folder, \"дневник.txt\"), text);\n}\nawait writeFile(join(\"станция\", \"ангар\", \"гайки.txt\"), \"40 штук\");\nawait mkdir(join(\"станция\", \"сон\"));\nawait writeFile(join(\"станция\", \"сон\", \"дневник.txt\"), \"спал\");\n\nconst lines = [\"кухня: отпуск\"];\nawait writeFile(\"все.txt\", lines.join(\"\\n\"));\nconsole.log(await readFile(\"все.txt\", \"utf8\"));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "ангар: чинил\nкухня/полка: отпуск\nсон: спал\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"кухня/полка\", \"отпуск\"",
+          "to": "\"крыша\", \"отпуск\""
+        }
+      ],
+      "expectedStdout": "ангар: чинил\nкрыша: отпуск\nсон: спал\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"дневник.txt\"), \"спал\"",
+          "to": "\"дневник.txt\"), \"летал\""
+        }
+      ],
+      "expectedStdout": "ангар: чинил\nкухня/полка: отпуск\nсон: летал\n"
+    }
+  ],
+  "hints": [
+    "`const all = await readdir(\"станция\", { recursive: true })`.",
+    "Отбери через `basename`, папку даст `dirname`.",
+    "const diaries = all.filter(file => basename(file) === \"дневник.txt\").sort();"
+  ],
+  "solution": "import { mkdir, readdir, readFile, writeFile } from \"node:fs/promises\";\nimport { basename, dirname, join } from \"node:path\";\n\nfor (const [folder, text] of [[\"кухня/полка\", \"отпуск\"], [\"ангар\", \"чинил\"]]) {\n    await mkdir(join(\"станция\", folder), { recursive: true });\n    await writeFile(join(\"станция\", folder, \"дневник.txt\"), text);\n}\nawait writeFile(join(\"станция\", \"ангар\", \"гайки.txt\"), \"40 штук\");\nawait mkdir(join(\"станция\", \"сон\"));\nawait writeFile(join(\"станция\", \"сон\", \"дневник.txt\"), \"спал\");\n\nconst all = await readdir(\"станция\", { recursive: true });\nconst diaries = all.filter(file => basename(file) === \"дневник.txt\").sort();\nconst lines = [];\nfor (const file of diaries) {\n    lines.push(`${dirname(file)}: ${await readFile(join(\"станция\", file), \"utf8\")}`);\n}\nawait writeFile(\"все.txt\", lines.join(\"\\n\"));\nconsole.log(await readFile(\"все.txt\", \"utf8\"));\n",
+  "explanation": "`readdir` с `withFileTypes` ещё и скажет, что папка, а что файл.",
+  "difficulty": "hard"
+}

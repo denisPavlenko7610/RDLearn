@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "nd-ex-023",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Комнаты станции",
+  "purpose": "Описать маршрут с параметром и отбором.",
+  "statement": "Сделай два маршрута. `GET /rooms` отдаёт все комнаты, а с `?floor=N` только этого этажа. `GET /rooms/:id` отдаёт одну, а если нет такой, код `404` и `{ \"error\": \"нет комнаты\" }`.",
+  "starterCode": "import express from \"express\";\n\nconst rooms = [{ id: 1, name: \"рубка\", floor: 1 }, { id: 2, name: \"сад\", floor: 2 }, { id: 3, name: \"кухня\", floor: 1 }];\nconst app = express();\n\napp.get(\"/rooms\", (request, response) => response.json(rooms));\n\nconst server = app.listen(3000);\nfor (const path of [\"/rooms\", \"/rooms?floor=2\", \"/rooms/1\", \"/rooms/9\"]) {\n    const answer = await fetch(`http://localhost:3000${path}`);\n    const isJson = answer.headers.get(\"content-type\").includes(\"json\");\n    console.log(answer.status, isJson ? JSON.stringify(await answer.json()) : \"не JSON\");\n}\nserver.close();\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "200 [{\"id\":1,\"name\":\"рубка\",\"floor\":1},{\"id\":2,\"name\":\"сад\",\"floor\":2},{\"id\":3,\"name\":\"кухня\",\"floor\":1}]\n200 [{\"id\":2,\"name\":\"сад\",\"floor\":2}]\n200 {\"id\":1,\"name\":\"рубка\",\"floor\":1}\n404 {\"error\":\"нет комнаты\"}\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"/rooms?floor=2\"",
+          "to": "\"/rooms?floor=1\""
+        }
+      ],
+      "expectedStdout": "200 [{\"id\":1,\"name\":\"рубка\",\"floor\":1},{\"id\":2,\"name\":\"сад\",\"floor\":2},{\"id\":3,\"name\":\"кухня\",\"floor\":1}]\n200 [{\"id\":1,\"name\":\"рубка\",\"floor\":1},{\"id\":3,\"name\":\"кухня\",\"floor\":1}]\n200 {\"id\":1,\"name\":\"рубка\",\"floor\":1}\n404 {\"error\":\"нет комнаты\"}\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"/rooms/9\"",
+          "to": "\"/rooms/3\""
+        }
+      ],
+      "expectedStdout": "200 [{\"id\":1,\"name\":\"рубка\",\"floor\":1},{\"id\":2,\"name\":\"сад\",\"floor\":2},{\"id\":3,\"name\":\"кухня\",\"floor\":1}]\n200 [{\"id\":2,\"name\":\"сад\",\"floor\":2}]\n200 {\"id\":1,\"name\":\"рубка\",\"floor\":1}\n200 {\"id\":3,\"name\":\"кухня\",\"floor\":1}\n"
+    }
+  ],
+  "hints": [
+    "`request.query.floor` это строка или `undefined`.",
+    "`Number(request.params.id)`.",
+    "response.json(floor ? rooms.filter(room => room.floor === Number(floor)) : rooms);"
+  ],
+  "solution": "import express from \"express\";\n\nconst rooms = [{ id: 1, name: \"рубка\", floor: 1 }, { id: 2, name: \"сад\", floor: 2 }, { id: 3, name: \"кухня\", floor: 1 }];\nconst app = express();\n\napp.get(\"/rooms\", (request, response) => {\n    const { floor } = request.query;\n    response.json(floor ? rooms.filter(room => room.floor === Number(floor)) : rooms);\n});\napp.get(\"/rooms/:id\", (request, response) => {\n    const room = rooms.find(one => one.id === Number(request.params.id));\n    if (!room) return response.status(404).json({ error: \"нет комнаты\" });\n    response.json(room);\n});\n\nconst server = app.listen(3000);\nfor (const path of [\"/rooms\", \"/rooms?floor=2\", \"/rooms/1\", \"/rooms/9\"]) {\n    const answer = await fetch(`http://localhost:3000${path}`);\n    const isJson = answer.headers.get(\"content-type\").includes(\"json\");\n    console.log(answer.status, isJson ? JSON.stringify(await answer.json()) : \"не JSON\");\n}\nserver.close();\n",
+  "explanation": "Забытый `Number` самая частая причина «ничего не находит»: `7 === '7'` это ложь.",
+  "difficulty": "easy"
+}

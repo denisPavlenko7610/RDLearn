@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "nd-ex-040",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Табличка на двери",
+  "purpose": "Сделать проверку готовности честной.",
+  "statement": "Допиши `/ready`: собери проверки из `checks`, каждая это `async`-функция. Все прошли, ответь `200` и `{ \"ready\": true }`. Иначе `503` и `{ \"ready\": false, \"failed\": [имена] }`. Запускай проверки **одновременно**, и пусть упавшая не мешает остальным.",
+  "starterCode": "import express from \"express\";\n\nconst station = { isBaseUp: true, isMailUp: false };\nconst checks = {\n    base: async () => { if (!station.isBaseUp) throw new Error(\"база спит\"); },\n    mail: async () => { if (!station.isMailUp) throw new Error(\"почта ушла\"); },\n};\n\nconst app = express();\napp.get(\"/ready\", (request, response) => response.json({ ready: true }));\n\nconst server = app.listen(3000);\nconst answer = await fetch(\"http://localhost:3000/ready\");\nconsole.log(answer.status, JSON.stringify(await answer.json()));\nserver.close();\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "503 {\"ready\":false,\"failed\":[\"mail\"]}\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "isBaseUp: true",
+          "to": "isBaseUp: false"
+        }
+      ],
+      "expectedStdout": "503 {\"ready\":false,\"failed\":[\"base\",\"mail\"]}\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "isMailUp: false",
+          "to": "isMailUp: true"
+        }
+      ],
+      "expectedStdout": "200 {\"ready\":true}\n"
+    }
+  ],
+  "hints": [
+    "`Promise.allSettled` не бросает ошибок.",
+    "Имена: `Object.keys(checks)`.",
+    "const failed = names.filter((name, index) => results[index].status === \"rejected\");"
+  ],
+  "solution": "import express from \"express\";\n\nconst station = { isBaseUp: true, isMailUp: false };\nconst checks = {\n    base: async () => { if (!station.isBaseUp) throw new Error(\"база спит\"); },\n    mail: async () => { if (!station.isMailUp) throw new Error(\"почта ушла\"); },\n};\n\nconst app = express();\napp.get(\"/ready\", async (request, response) => {\n    const names = Object.keys(checks);\n    const results = await Promise.allSettled(names.map(name => checks[name]()));\n    const failed = names.filter((name, index) => results[index].status === \"rejected\");\n    if (failed.length) return response.status(503).json({ ready: false, failed });\n    response.json({ ready: true });\n});\n\nconst server = app.listen(3000);\nconst answer = await fetch(\"http://localhost:3000/ready\");\nconsole.log(answer.status, JSON.stringify(await answer.json()));\nserver.close();\n",
+  "explanation": "Каждой проверке ещё дают предел времени: `AbortSignal.timeout(1000)`. Иначе зависшая база подвесит и саму проверку.",
+  "difficulty": "medium"
+}

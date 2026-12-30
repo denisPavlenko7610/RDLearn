@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "nd-ex-025",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Касса не раздаёт деньги",
+  "purpose": "Проверить число в теле запроса.",
+  "statement": "Перед созданием заказа проверь `cups`: целое число от `1` до `10`. Иначе ответь кодом `400` и `{ \"error\": \"чашек от 1 до 10\" }`.",
+  "starterCode": "import express from \"express\";\n\nconst app = express();\napp.use(express.json());\n\napp.post(\"/orders\", (request, response) => {\n    const { cups } = request.body;\n    response.status(201).json({ price: cups * 50 });\n});\n\nconst server = app.listen(3000);\nfor (const order of [{ cups: 2 }, { cups: -3 }]) {\n    const answer = await fetch(\"http://localhost:3000/orders\", {\n        method: \"POST\",\n        headers: { \"Content-Type\": \"application/json\" },\n        body: JSON.stringify(order),\n    });\n    console.log(answer.status, JSON.stringify(await answer.json()));\n}\nserver.close();\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "201 {\"price\":100}\n400 {\"error\":\"чашек от 1 до 10\"}\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ cups: 2 }",
+          "to": "{ cups: 11 }"
+        }
+      ],
+      "expectedStdout": "400 {\"error\":\"чашек от 1 до 10\"}\n400 {\"error\":\"чашек от 1 до 10\"}\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ cups: -3 }",
+          "to": "{ cups: \"2\" }"
+        }
+      ],
+      "expectedStdout": "201 {\"price\":100}\n400 {\"error\":\"чашек от 1 до 10\"}\n"
+    }
+  ],
+  "hints": [
+    "`Number.isInteger(cups)`.",
+    "Не забудь `return`, чтобы код не пошёл дальше.",
+    "if (!Number.isInteger(cups) || cups < 1 || cups > 10) return response.status(400).json({ error: \"чашек от 1 до 10\" });"
+  ],
+  "solution": "import express from \"express\";\n\nconst app = express();\napp.use(express.json());\n\napp.post(\"/orders\", (request, response) => {\n    const { cups } = request.body;\n    if (!Number.isInteger(cups) || cups < 1 || cups > 10) {\n        return response.status(400).json({ error: \"чашек от 1 до 10\" });\n    }\n    response.status(201).json({ price: cups * 50 });\n});\n\nconst server = app.listen(3000);\nfor (const order of [{ cups: 2 }, { cups: -3 }]) {\n    const answer = await fetch(\"http://localhost:3000/orders\", {\n        method: \"POST\",\n        headers: { \"Content-Type\": \"application/json\" },\n        body: JSON.stringify(order),\n    });\n    console.log(answer.status, JSON.stringify(await answer.json()));\n}\nserver.close();\n",
+  "explanation": "`\"2\"` строкой тоже не пройдёт. Это правильно: клиент должен слать число.",
+  "difficulty": "easy"
+}

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "nd-ex-902",
+  "locale": "ru",
+  "revision": 2,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Ящик «Рен»",
+  "purpose": "Подключать модули по имени во время работы.",
+  "request": {
+    "programId": "drawer-ren",
+    "speaker": "vera",
+    "mood": "thinking",
+    "text": "Ящиков стало сорок. Открывать все сразу долго. Пусть инструмент достают, только когда он нужен. А если ящика нет, скажи человеку спокойно. Рен из своего ящика вышел, но просил дочитать.",
+    "after": {
+      "mood": "laugh",
+      "text": "Достаёт один ящик и закрывает. Рен спросил, можно ли ему такой же. Ну нет."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "`await import(путь)` возвращает модуль, а его главный экспорт лежит в `default`."
+    }
+  },
+  "statement": "Допиши `use(name)`: подключи `./<name>.js` через `import()` и верни результат его функции `default`. Если файла нет, верни `ящика <name> нет`. Каждый файл подключай только тогда, когда его просят.",
+  "starterCode": "async function use(name) {\n    return `ищу ${name}`;\n}\n\nfor (const name of [\"screwdriver\", \"goose\"]) console.log(await use(name));\n\n// screwdriver.js\nconsole.log(\"открываю отвёртки\");\nexport default () => \"кручу\";\n\n// tape.js\nconsole.log(\"открываю изоленту\");\nexport default () => \"клею\";\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "открываю отвёртки\nкручу\nящика goose нет\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"screwdriver\", \"goose\"]",
+          "to": "[\"tape\", \"screwdriver\"]"
+        }
+      ],
+      "expectedStdout": "открываю изоленту\nклею\nоткрываю отвёртки\nкручу\n"
+    }
+  ],
+  "hints": [
+    "`const tool = await import(`./${name}.js`);`",
+    "Отказ лови через `try/catch`.",
+    "return tool.default();"
+  ],
+  "solution": "async function use(name) {\n    try {\n        const tool = await import(`./${name}.js`);\n        return tool.default();\n    } catch {\n        return `ящика ${name} нет`;\n    }\n}\n\nfor (const name of [\"screwdriver\", \"goose\"]) console.log(await use(name));\n\n// screwdriver.js\nconsole.log(\"открываю отвёртки\");\nexport default () => \"кручу\";\n\n// tape.js\nconsole.log(\"открываю изоленту\");\nexport default () => \"клею\";\n",
+  "explanation": "Так грузят тяжёлое по требованию: модуль отчётов не нужен серверу, пока отчёт не попросили.",
+  "difficulty": "hard"
+}

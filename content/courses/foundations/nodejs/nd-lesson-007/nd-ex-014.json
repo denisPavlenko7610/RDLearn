@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "nd-ex-014",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Печь, которая жалуется",
+  "purpose": "Сделать свой класс с событиями.",
+  "statement": "Допиши класс `Oven`. `bake(dish, minutes)`: если минут больше 60, отправь `error` с ошибкой `<блюдо> сгорит`. Иначе отправь `старт` с блюдом, потом `готово` с блюдом и минутами.",
+  "starterCode": "import { EventEmitter } from \"node:events\";\n\nclass Oven extends EventEmitter {\n    bake(dish, minutes) {\n        this.emit(\"старт\", dish);\n    }\n}\n\nconst oven = new Oven();\noven.on(\"старт\", dish => console.log(\"в печи\", dish));\noven.on(\"готово\", (dish, minutes) => console.log(\"готово\", dish, minutes));\noven.on(\"error\", error => console.log(\"беда:\", error.message));\n\noven.bake(\"пирог\", 40);\noven.bake(\"уголь\", 90);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "в печи пирог\nготово пирог 40\nбеда: уголь сгорит\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "bake(\"пирог\", 40)",
+          "to": "bake(\"гусь\", 61)"
+        }
+      ],
+      "expectedStdout": "беда: гусь сгорит\nбеда: уголь сгорит\n"
+    }
+  ],
+  "hints": [
+    "Класс уже наследует `EventEmitter`.",
+    "`this.emit(\"готово\", dish, minutes)`.",
+    "if (minutes > 60) return this.emit(\"error\", new Error(`${dish} сгорит`));"
+  ],
+  "solution": "import { EventEmitter } from \"node:events\";\n\nclass Oven extends EventEmitter {\n    bake(dish, minutes) {\n        if (minutes > 60) return this.emit(\"error\", new Error(`${dish} сгорит`));\n        this.emit(\"старт\", dish);\n        this.emit(\"готово\", dish, minutes);\n    }\n}\n\nconst oven = new Oven();\noven.on(\"старт\", dish => console.log(\"в печи\", dish));\noven.on(\"готово\", (dish, minutes) => console.log(\"готово\", dish, minutes));\noven.on(\"error\", error => console.log(\"беда:\", error.message));\n\noven.bake(\"пирог\", 40);\noven.bake(\"уголь\", 90);\n",
+  "explanation": "Так устроены `Server` и `ReadStream`: обычные классы, которые наследуют `EventEmitter`.",
+  "difficulty": "medium"
+}

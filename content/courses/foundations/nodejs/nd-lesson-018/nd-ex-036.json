@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "nd-ex-036",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Стучимся по-настоящему",
+  "purpose": "Поднять сервер в тесте и проверить ответ.",
+  "statement": "Допиши тест: подними `app` на порту `0`, дождись события `listening`, запроси `/tea`, проверь код `200` и тело `{ \"drink\": \"чай\" }`. Сервер закрой через `context.after`.",
+  "starterCode": "import express from \"express\";\nimport assert from \"node:assert/strict\";\nimport { once } from \"node:events\";\nimport { test } from \"node:test\";\n\nconst app = express();\napp.get(\"/tea\", (request, response) => response.json({ drink: \"чай\" }));\n\ntest(\"наливает чай\", async context => {\n    assert.ok(app);\n    console.log(\"пока никто не стучал\");\n});\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "✔ наливает чай\nℹ tests 1\nℹ pass 1\nℹ fail 0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "json({ drink: \"чай\" })",
+          "to": "json({ drink: \"какао\" })"
+        }
+      ],
+      "expectedStdout": "✖ наливает чай\nℹ tests 1\nℹ pass 0\nℹ fail 1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "app.get(\"/tea\"",
+          "to": "app.get(\"/coffee\""
+        }
+      ],
+      "expectedStdout": "✖ наливает чай\nℹ tests 1\nℹ pass 0\nℹ fail 1\n"
+    }
+  ],
+  "hints": [
+    "`const server = app.listen(0)`, потом `await once(server, \"listening\")`.",
+    "Порт: `server.address().port`.",
+    "context.after(() => server.close());"
+  ],
+  "solution": "import express from \"express\";\nimport assert from \"node:assert/strict\";\nimport { once } from \"node:events\";\nimport { test } from \"node:test\";\n\nconst app = express();\napp.get(\"/tea\", (request, response) => response.json({ drink: \"чай\" }));\n\ntest(\"наливает чай\", async context => {\n    const server = app.listen(0);\n    context.after(() => server.close());\n    await once(server, \"listening\");\n    const answer = await fetch(`http://localhost:${server.address().port}/tea`);\n    assert.equal(answer.status, 200);\n    assert.deepEqual(await answer.json(), { drink: \"чай\" });\n});\n",
+  "explanation": "`context.after` сработает, даже если проверка упала. Поэтому закрывать в конце теста хуже.",
+  "difficulty": "medium"
+}

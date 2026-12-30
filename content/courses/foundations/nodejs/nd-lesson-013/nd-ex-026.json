@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "nd-ex-026",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Все беды одним ответом",
+  "purpose": "Написать общий обработчик ошибок.",
+  "statement": "Допиши обработчик `handleError`. Код бери из `error.status`, без него `500`. Для `500` ответь `{ \"error\": \"что-то сломалось\" }` и напечатай `в журнал: <текст>`. Для остальных `{ \"error\": <текст> }`. Подключи его последним.",
+  "starterCode": "import express from \"express\";\n\nconst app = express();\napp.get(\"/room/:id\", async (request, response) => {\n    const id = Number(request.params.id);\n    if (id > 7) throw Object.assign(new Error(`нет комнаты ${id}`), { status: 404 });\n    if (id === 3) throw new Error(\"база уснула\");\n    response.json({ id });\n});\n\napp.use((request, response) => response.status(404).json({ error: \"нет страницы\" }));\n\nconst server = app.listen(3000);\nfor (const path of [\"/room/1\", \"/room/9\", \"/room/3\", \"/слон\"]) {\n    const answer = await fetch(`http://localhost:3000${path}`);\n    const isJson = answer.headers.get(\"content-type\").includes(\"json\");\n    console.log(answer.status, isJson ? JSON.stringify(await answer.json()) : \"страница с ошибкой Express\");\n}\nserver.close();\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "200 {\"id\":1}\n404 {\"error\":\"нет комнаты 9\"}\nв журнал: база уснула\n500 {\"error\":\"что-то сломалось\"}\n404 {\"error\":\"нет страницы\"}\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"/room/9\"",
+          "to": "\"/room/5\""
+        }
+      ],
+      "expectedStdout": "200 {\"id\":1}\n200 {\"id\":5}\nв журнал: база уснула\n500 {\"error\":\"что-то сломалось\"}\n404 {\"error\":\"нет страницы\"}\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "Error(\"база уснула\")",
+          "to": "Error(\"пароль мёд\")"
+        }
+      ],
+      "expectedStdout": "200 {\"id\":1}\n404 {\"error\":\"нет комнаты 9\"}\nв журнал: пароль мёд\n500 {\"error\":\"что-то сломалось\"}\n404 {\"error\":\"нет страницы\"}\n"
+    }
+  ],
+  "hints": [
+    "У обработчика четыре параметра.",
+    "`express.json()` сам кладёт `status: 400` в свою ошибку.",
+    "app.use(handleError);"
+  ],
+  "solution": "import express from \"express\";\n\nconst app = express();\napp.get(\"/room/:id\", async (request, response) => {\n    const id = Number(request.params.id);\n    if (id > 7) throw Object.assign(new Error(`нет комнаты ${id}`), { status: 404 });\n    if (id === 3) throw new Error(\"база уснула\");\n    response.json({ id });\n});\n\napp.use((request, response) => response.status(404).json({ error: \"нет страницы\" }));\n\nfunction handleError(error, request, response, next) {\n    const status = error.status ?? 500;\n    if (status === 500) console.log(\"в журнал:\", error.message);\n    response.status(status).json({ error: status === 500 ? \"что-то сломалось\" : error.message });\n}\napp.use(handleError);\n\nconst server = app.listen(3000);\nfor (const path of [\"/room/1\", \"/room/9\", \"/room/3\", \"/слон\"]) {\n    const answer = await fetch(`http://localhost:3000${path}`);\n    const isJson = answer.headers.get(\"content-type\").includes(\"json\");\n    console.log(answer.status, isJson ? JSON.stringify(await answer.json()) : \"страница с ошибкой Express\");\n}\nserver.close();\n",
+  "explanation": "Параметр `next` не нужен, но убирать его нельзя: по числу параметров Express отличает обработчик ошибок.",
+  "difficulty": "medium"
+}
