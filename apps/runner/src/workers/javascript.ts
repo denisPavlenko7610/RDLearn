@@ -5,6 +5,7 @@ import {
     type QuickJSHandle,
     type QuickJSSyncVariant,
 } from 'quickjs-emscripten-core';
+import {bugLab} from '../../../../packages/test-kit/bug-lab.ts';
 import {testKit, testKitNames} from '../../../../packages/test-kit/test-kit.ts';
 import {splitFiles} from '../live/files.ts';
 import {javascriptPrelude} from './javascript-prelude.ts';
@@ -128,6 +129,7 @@ export function createJavaScript(variant: QuickJSSyncVariant, wasmModule: WebAss
         let nodeNames: Record<string, string[]> = {};
         runtime.setModuleLoader(name => {
             if (name === 'vitest') return vitestModule;
+            if (name === 'bug-lab') return bugLab;
             const module = name.replace(/^node:/, '');
             if (Object.hasOwn(nodeNames, module)) {
                 return `const value = globalThis[Symbol.for('rdlearn.node')][${JSON.stringify(module)}]; export default value; export const {${nodeNames[module].join(', ')}} = value;`;
