@@ -112,9 +112,7 @@ export default function resolveRoute(path: string) {
         return (
             <ContentRoute<CourseManifest>
                 url="/api/v1/courses"
-                render={({courses, tracks}) => (
-                    <DirectionPage id={directionMatch[1]} courses={courses} tracks={tracks} />
-                )}
+                render={manifest => <DirectionPage id={directionMatch[1]} {...manifest} />}
             />
         );
     }

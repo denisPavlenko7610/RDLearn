@@ -154,8 +154,6 @@ export const ru = {
             const size = new Intl.NumberFormat('ru-RU', {maximumFractionDigits: 1}).format(bytes / (1024 * 1024));
             return `${name}: ${files.toLocaleString('ru-RU')} из ${limit.toLocaleString('ru-RU')} файлов, осталось ${remaining.toLocaleString('ru-RU')}; размер сборки — ${size} МиБ.`;
         },
-        pagesUsageNote:
-            'Сумма байтов не включает release.json и не равна занятому месту аккаунта. У Pages нет общего лимита байтов; лимит файлов отдельный для каждого проекта.',
         pagesUsageLink: 'Лимиты Cloudflare Pages',
     },
     privacy: {
@@ -273,8 +271,7 @@ export const ru = {
                 operations: 'Инфраструктура, качество и защита',
                 career: 'Архитектура',
             },
-            branchTitle: 'Выбери ветку',
-            branchDescription: 'Подход у веток похожий, а инструменты разные. Ветку можно сменить в любой момент.',
+            branchTitle: (title: string) => `Выбери ветку: ${title}`,
             ready: (ready: number, total: number) =>
                 ready === total ? `Курсов: ${total}` : `Готово курсов: ${ready} из ${total}`,
             growing: 'Пополняется',
@@ -309,12 +306,15 @@ export const ru = {
             open: 'Открыть уровень',
             openLevel: (number: number, title: string) => `Открыть уровень ${number}: ${title}`,
             soon: 'Уроки этого уровня готовятся.',
+            planned: (total: number) => `Готовятся: ${total}`,
             categories: {
                 start: 'Начало',
                 languages: 'Языки',
                 web: 'Веб',
                 games: 'Игры',
+                mobile: 'Мобильные приложения',
                 data: 'Данные и AI',
+                systems: 'Системы и железо',
                 foundation: 'Как всё устроено',
                 tools: 'Инструменты и качество',
                 projects: 'Пет-проекты для портфолио',

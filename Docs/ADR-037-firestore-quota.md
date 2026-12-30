@@ -17,7 +17,8 @@
 Доступ даёт секрет `FIREBASE_USAGE_KEY`: JSON-ключ сервисного аккаунта с одной ролью **Monitoring Viewer**
 (`roles/monitoring.viewer`). Такой аккаунт видит статистику, но не данные учеников. Для уборки старых копий ключ другой:
 этот к документам не подходит. Без секрета функция отвечает `503`, и блока на странице нет.
-При отказе она отвечает `502` и коротко называет причину: `key is not JSON`, `token 400 …`, `monitoring 403 SERVICE_DISABLED`
+При отказе она отвечает `502` и коротко называет причину: `key is not JSON`, `key of another project`,
+`token 400 …`, `monitoring 403 SERVICE_DISABLED`
 (не включён Cloud Monitoring API) или `monitoring 403 IAM_PERMISSION_DENIED` (нет роли Monitoring Viewer).
 
 ## Ограничения

@@ -2,21 +2,24 @@ import {useState} from 'react';
 import {MissingContent} from '../../components/ContentRoute';
 import {Page, PageHeader} from '../../components/Page';
 import {messages} from '../../locales/index.ts';
-import type {CourseManifest, CoursePreview, TrackPreview} from '../content/preview-content';
-import {coursesOfBranch, lessonsOfCourses, readBranch, saveBranch} from './branches';
+import type {CourseManifest, TrackPreview} from '../content/preview-content';
+import {coursesOfBranches, lessonsOfCourses, readBranches, saveBranches} from './branches';
 import {DirectionRoute} from './DirectionRoute';
 import {LessonProgress} from './LessonProgress';
 import {useCompletedLessons} from './useCompletedLessons';
 
 const text = messages.courseCatalog;
 
-function DirectionMap({track, courses}: {track: TrackPreview; courses: CoursePreview[]}) {
+type DirectionProps = Pick<CourseManifest, 'courses' | 'planned'>;
+
+function DirectionMap({track, courses, planned}: DirectionProps & {track: TrackPreview}) {
     const {completed, failed} = useCompletedLessons();
-    const [branch, setBranch] = useState(() => readBranch(track));
-    const nodes = coursesOfBranch(track, branch);
-    const choose = (id: string) => {
-        saveBranch(track.id, id);
-        setBranch(id);
+    const [branches, setBranches] = useState(() => readBranches(track));
+    const nodes = coursesOfBranches(track, branches);
+    const choose = (choiceIndex: number, id: string) => {
+        const next = branches.with(choiceIndex, id);
+        saveBranches(track.id, next);
+        setBranches(next);
     };
     return (
         <div className="course-layout">
@@ -32,9 +35,10 @@ function DirectionMap({track, courses}: {track: TrackPreview; courses: CoursePre
                     track={track}
                     nodes={nodes}
                     courses={courses}
+                    planned={planned}
                     completed={completed}
-                    branch={branch}
-                    onChooseBranch={choose}
+                    branches={branches}
+                    onChoose={choose}
                 />
             </section>
         </div>
@@ -42,7 +46,11 @@ function DirectionMap({track, courses}: {track: TrackPreview; courses: CoursePre
 }
 
 /** The road map of one direction. */
-export function DirectionPage({id, courses, tracks = []}: Pick<CourseManifest, 'courses' | 'tracks'> & {id: string}) {
+export function DirectionPage({
+    id,
+    tracks = [],
+    ...rest
+}: DirectionProps & Pick<CourseManifest, 'tracks'> & {id: string}) {
     const track = tracks.find(candidate => candidate.id === id);
     if (!track) return <MissingContent />;
     const {title, description, notice} = track;
@@ -54,7 +62,7 @@ export function DirectionPage({id, courses, tracks = []}: Pick<CourseManifest, '
                 </p>
             )}
             <PageHeader eyebrow={text.direction.eyebrow} title={title} description={description} character="mira" />
-            <DirectionMap key={id} track={track} courses={courses} />
+            <DirectionMap key={id} track={track} {...rest} />
         </Page>
     );
 }

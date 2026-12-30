@@ -27,7 +27,7 @@ export interface StoryLine {
     text: string;
 }
 
-export type CompletionSceneEntry = StoryLine | { action: string };
+export type CompletionSceneEntry = StoryLine | {action: string};
 
 /** A small program for a character. The same `programId` comes back in other languages and levels. */
 export interface ProgramRequest extends StoryLine {
@@ -52,8 +52,8 @@ export interface ContentLink {
 
 export interface PreviewModule extends AchievementModule {
     title: string;
-    completion?: { story: string; skills: string[]; scene?: CompletionSceneEntry[] };
-    nextModule: ContentLink & { kind: 'module' | 'course' };
+    completion?: {story: string; skills: string[]; scene?: CompletionSceneEntry[]};
+    nextModule: ContentLink & {kind: 'module' | 'course'};
 }
 
 export interface PreviewExercise extends PreviewExerciseLink {
@@ -75,7 +75,7 @@ export interface PreviewExercise extends PreviewExerciseLink {
     tests: ({
         id: string;
         expectedStdout?: string;
-        grid?: string[]
+        grid?: string[];
     } & Omit<ConsoleOutputTest, 'name' | 'expectedStdout'>)[];
     /** The pretend computer of a `Terminal` exercise. */
     terminal?: TerminalSetup;
@@ -89,18 +89,18 @@ export interface PreviewExercise extends PreviewExerciseLink {
         revision: number;
         /** Only the required ones: programs for characters do not hold back the lesson. */
         exercises: AchievementModule['exercises'];
-        requests?: { id: string; title: string; speaker: StorySpeaker }[];
+        requests?: {id: string; title: string; speaker: StorySpeaker}[];
         after?: StoryLine;
     };
-    next?: ContentLink & { kind: 'exercise' | 'lesson' | 'course' };
+    next?: ContentLink & {kind: 'exercise' | 'lesson' | 'course'};
 }
 
 export type ExerciseVersion = Pick<PreviewExercise, 'statement' | 'starterCode' | 'tests' | 'hints' | 'explanation'>;
 
 export interface LessonPreview {
     schemaVersion: 1;
-    course: { id: string; title: string };
-    module?: { id: string; title: string };
+    course: {id: string; title: string};
+    module?: {id: string; title: string};
     position?: number;
     lessonCount?: number;
     minutes?: number;
@@ -122,9 +122,9 @@ export interface LessonPreview {
     exercises: PreviewExerciseLink[];
     relatedLessons?: ContentLink[];
     /** A topic that explains why; voluntary and outside the progress. */
-    deeper?: ContentLink & { question: string };
+    deeper?: ContentLink & {question: string};
     /** Lessons that lead here, to offer the way back. */
-    sources?: (ContentLink & { id: string })[];
+    sources?: (ContentLink & {id: string})[];
     articles?: ContentLink[];
 }
 
@@ -155,7 +155,7 @@ export interface CoursePackage extends CoursePreview {
     outcome?: string;
     prerequisites?: string[];
     /** The same subject one step harder; absent on the last ready level. */
-    nextLevel?: { title: string; lessonTitle: string; href: string };
+    nextLevel?: {title: string; lessonTitle: string; href: string};
     modules: {
         id: string;
         title: string;
@@ -200,8 +200,7 @@ export interface TrackPreview {
     /** For a person who has never written code. */
     start?: boolean;
     category?: 'web' | 'games' | 'mobile' | 'data' | 'systems' | 'operations' | 'career';
-    /** Frameworks to choose from; a course with `branch` belongs to one of them. */
-    branches?: {id: string; title: string}[];
+    choices?: TrackChoice[];
     courseIds: string[];
     lessonIds: string[];
     courses?: TrackCourse[];
@@ -210,7 +209,8 @@ export interface TrackPreview {
 export interface TrackCourse {
     courseId: string;
     required: boolean;
-    branch?: string;
+    /** The options that lead through this course; without them everybody takes it. */
+    branch?: string | string[];
     level?: 'junior' | 'middle' | 'senior';
     moduleLevels?: Record<'junior' | 'middle', number[]>;
     prerequisiteCourseIds: string[];
@@ -218,11 +218,28 @@ export interface TrackCourse {
     hasPackage: boolean;
 }
 
+/** A fork of the road: the learner takes one of the options, such as React or Vue. */
+export interface TrackChoice {
+    id: string;
+    title: string;
+    description: string;
+    options: {id: string; title: string}[];
+}
+
+/** A course that is still to be written. */
+export interface PlannedCourse {
+    id: string;
+    title: string;
+    description?: string;
+    category?: string;
+}
+
 export interface CourseManifest {
     schemaVersion: 1;
     courses: CoursePreview[];
     tracks?: TrackPreview[];
     ladders?: LevelLadder[];
+    planned?: PlannedCourse[];
 }
 
 /** One subject as levels of growing difficulty, see content/levels.json. */

@@ -309,10 +309,15 @@ for (const track of tracks) {
     if (!nodes) continue;
     const byId = new Map(nodes.map(node => [node.courseId, node]));
     if (byId.size !== nodes.length) errors.push(`track ${track.value.id} repeats a course`);
-    const branchIds = new Set((track.value.branches ?? []).map(({id}) => id));
+    const choices = track.value.choices ?? [];
+    const branchIds = new Set(choices.flatMap(({options}) => options.map(({id}) => id)));
+    const optionsOf = node => (node.branch === undefined ? undefined : [node.branch].flat());
+    if (branchIds.size !== choices.flatMap(({options}) => options).length) errors.push(`track ${track.value.id} repeats an option`);
+    const emptyBranches = new Set(branchIds);
     for (const node of nodes) {
-        if (node.branch !== undefined && !branchIds.delete(node.branch) && !track.value.branches?.some(({id}) => id === node.branch)) {
-            errors.push(`track ${track.value.id}: unknown branch ${node.branch} for ${node.courseId}`);
+        for (const branch of optionsOf(node) ?? []) {
+            if (!branchIds.has(branch)) errors.push(`track ${track.value.id}: unknown branch ${branch} for ${node.courseId}`);
+            emptyBranches.delete(branch);
         }
         const levels = node.moduleLevels;
         if (levels?.junior.some(number => levels.middle.includes(number))) {
@@ -321,13 +326,14 @@ for (const track of tracks) {
         for (const dependency of node.prerequisiteCourseIds) {
             const prerequisite = byId.get(dependency);
             // A course after the choice may not wait for a branch that the learner did not take.
-            const otherBranch = prerequisite?.branch !== undefined && prerequisite.branch !== node.branch;
+            const needed = prerequisite && optionsOf(prerequisite);
+            const otherBranch = needed && !(optionsOf(node)?.every(branch => needed.includes(branch)) ?? false);
             if (!prerequisite || otherBranch || (node.required && !prerequisite.required)) {
                 errors.push(`track ${track.value.id}: invalid prerequisite ${dependency} for ${node.courseId}`);
             }
         }
     }
-    if (branchIds.size > 0) errors.push(`track ${track.value.id}: branch without courses: ${[...branchIds].join(', ')}`);
+    if (emptyBranches.size > 0) errors.push(`track ${track.value.id}: branch without courses: ${[...emptyBranches].join(', ')}`);
     const settled = new Set();
     const active = new Set();
 

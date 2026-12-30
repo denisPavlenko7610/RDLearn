@@ -114,3 +114,21 @@ test("a framework branch changes the road map and is remembered", async ({page})
     await expect(roadmap.locator(".direction-title").getByText("Vue", {exact: true})).toBeVisible();
     await expect(roadmap.locator(".direction-title").getByText("React", {exact: true})).toHaveCount(0);
 });
+
+test("every fork of a direction keeps its own choice", async ({page}) => {
+    const titles = (await openDirection(page, "Fullstack Python-разработчик")).locator(".direction-title");
+    await expect(titles.getByText("FastAPI: серверы на Python")).toBeVisible();
+    await page.getByRole("radio", {name: "Django"}).check({force: true});
+    await page.getByRole("radio", {name: "Vue"}).check({force: true});
+    await page.reload();
+    await expect(titles.getByText("Django", {exact: true})).toBeVisible();
+    await expect(titles.getByText("Vue", {exact: true})).toBeVisible();
+    await expect(titles.getByText("FastAPI: серверы на Python")).toHaveCount(0);
+});
+
+test("the catalog shows and finds courses that are still being written", async ({page}) => {
+    await page.goto("/learn");
+    await page.getByText(/^Готовятся: \d+$/).first().click();
+    await page.getByLabel("Поиск по курсам").fill("flask");
+    await expect(page.getByText("Flask", {exact: true})).toBeVisible();
+});

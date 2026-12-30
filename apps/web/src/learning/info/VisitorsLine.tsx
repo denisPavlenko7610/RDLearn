@@ -75,7 +75,6 @@ export function VisitorsLine() {
                         )}
                     </p>
                     <p>
-                        {messages.support.pagesUsageNote}{' '}
                         <a href="https://developers.cloudflare.com/pages/platform/limits/" rel="noreferrer">
                             {messages.support.pagesUsageLink}
                         </a>

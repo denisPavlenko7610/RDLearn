@@ -2,7 +2,7 @@ import {PlaceArt} from '../../components/companions/PlaceArt';
 import {messages} from '../../locales/index.ts';
 import type {CoursePreview, TrackPreview} from '../content/preview-content';
 import {directionPlaces} from '../courses/places.ts';
-import {coursesOfBranch, lessonsOfCourses, readBranch} from './branches';
+import {coursesOfBranches, lessonsOfCourses, readBranches} from './branches';
 import {LessonProgress} from './LessonProgress';
 import './direction-card.css';
 
@@ -18,7 +18,7 @@ function DirectionCards({tracks, courses, completed}: CardsProps) {
     return (
         <ul className="direction-grid">
             {tracks.map(track => {
-                const nodes = coursesOfBranch(track, readBranch(track));
+                const nodes = coursesOfBranches(track, readBranches(track));
                 return (
                     <li key={track.id} className="card direction-card" data-start={track.start || undefined}>
                         {directionPlaces[track.id] && <PlaceArt place={directionPlaces[track.id]} lit />}

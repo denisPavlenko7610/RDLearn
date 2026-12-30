@@ -5,7 +5,7 @@ import {Icon} from '../../components/Icon';
 import {Button} from '../../components/ui';
 import {useProgressDatabase} from '../../infrastructure/progress/progress-provider';
 import {messages} from '../../locales/index.ts';
-import type {CoursePreview, TrackCourse, TrackPreview} from '../content/preview-content';
+import type {CoursePreview, PlannedCourse, TrackChoice, TrackCourse, TrackPreview} from '../content/preview-content';
 import {fetchCourse} from '../journey/useNextStep';
 import {moduleCheckPath} from '../review/module-check';
 import {coursePlaces} from '../courses/places.ts';
@@ -17,12 +17,12 @@ import './direction-card.css';
 const text = messages.courseCatalog.direction;
 
 function BranchChoice({
-    branches,
+    choice: {id, title, description, options},
     chosen,
     onChoose,
 }: {
-    branches: NonNullable<TrackPreview['branches']>;
-    chosen?: string;
+    choice: TrackChoice;
+    chosen: string;
     onChoose: (id: string) => void;
 }) {
     return (
@@ -33,19 +33,19 @@ function BranchChoice({
                 </svg>
             </span>
             <fieldset className="direction-stop">
-                <legend>{text.branchTitle}</legend>
-                <p>{text.branchDescription}</p>
+                <legend>{text.branchTitle(title)}</legend>
+                <p>{description}</p>
                 <div className="direction-branches">
-                    {branches.map(({id, title}) => (
-                        <label key={id}>
+                    {options.map(option => (
+                        <label key={option.id}>
                             <input
                                 type="radio"
-                                name="direction-branch"
-                                value={id}
-                                checked={id === chosen}
-                                onChange={() => onChoose(id)}
+                                name={'direction-' + id}
+                                value={option.id}
+                                checked={option.id === chosen}
+                                onChange={() => onChoose(option.id)}
                             />
-                            <span>{title}</span>
+                            <span>{option.title}</span>
                         </label>
                     ))}
                 </div>
@@ -59,17 +59,20 @@ export function DirectionRoute({
     track,
     nodes,
     courses,
+    planned = [],
     completed,
-    branch,
-    onChooseBranch,
+    branches,
+    onChoose,
 }: {
     track: TrackPreview;
-    /** Courses of the chosen branch. */
+    /** Courses of the chosen branches. */
     nodes: TrackCourse[];
     courses: CoursePreview[];
+    planned?: PlannedCourse[];
     completed?: ReadonlySet<string>;
-    branch?: string;
-    onChooseBranch: (id: string) => void;
+    /** One option of every choice. */
+    branches: string[];
+    onChoose: (choiceIndex: number, id: string) => void;
 }) {
     const database = useProgressDatabase();
     const [progress, setProgress] = useState<ReadonlyMap<string, ReturnType<typeof assessCourse>>>();
@@ -140,8 +143,11 @@ export function DirectionRoute({
             </p>
         );
     const states = directionStates(nodes, progress);
-    const fork = nodes.findIndex(node => node.branch !== undefined);
+    const forks = (track.choices ?? []).map(({options}) =>
+        nodes.findIndex(({branch}) => options.some(({id}) => [branch].flat().includes(id))),
+    );
     const previews = new Map(courses.map(course => [course.id, course]));
+    const descriptions = new Map([...planned, ...courses].map(({id, description}) => [id, description]));
     return (
         <>
             {states.some(({node, blockers}) => node.hasPackage && blockers.length > 0) && (
@@ -165,8 +171,16 @@ export function DirectionRoute({
                     const preview = previews.get(courseId);
                     return (
                         <Fragment key={courseId}>
-                            {index === fork && track.branches && (
-                                <BranchChoice branches={track.branches} chosen={branch} onChoose={onChooseBranch} />
+                            {track.choices?.map(
+                                (choice, choiceIndex) =>
+                                    index === forks[choiceIndex] && (
+                                        <BranchChoice
+                                            key={choice.id}
+                                            choice={choice}
+                                            chosen={branches[choiceIndex]}
+                                            onChoose={id => onChoose(choiceIndex, id)}
+                                        />
+                                    ),
                             )}
                             <li data-state={state}>
                                 <span className="direction-marker" aria-hidden="true">
@@ -195,7 +209,7 @@ export function DirectionRoute({
                                             </span>
                                         )}
                                     </div>
-                                    {preview && <p>{preview.description}</p>}
+                                    {descriptions.get(courseId) && <p>{descriptions.get(courseId)}</p>}
                                     {preview && (
                                         <LessonProgress lessonIds={preview.lessonIds ?? []} completed={completed} />
                                     )}

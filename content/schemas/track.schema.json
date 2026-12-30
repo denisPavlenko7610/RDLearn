@@ -58,20 +58,40 @@
     "category": {
       "enum": ["web", "games", "mobile", "data", "systems", "operations", "career"]
     },
-    "branches": {
-      "description": "Frameworks to choose from; a course with `branch` belongs to one of them.",
+    "choices": {
+      "description": "Forks of the road: the learner takes one option of each. A course with `branch` belongs to the options it names.",
       "type": "array",
-      "minItems": 2,
+      "minItems": 1,
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "title"],
+        "required": ["id", "title", "description", "options"],
         "properties": {
           "id": {
             "$ref": "#/$defs/id"
           },
           "title": {
             "$ref": "#/$defs/nonEmpty"
+          },
+          "description": {
+            "$ref": "#/$defs/nonEmpty"
+          },
+          "options": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "title"],
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/id"
+                },
+                "title": {
+                  "$ref": "#/$defs/nonEmpty"
+                }
+              }
+            }
           }
         }
       }
@@ -110,7 +130,19 @@
             "type": "boolean"
           },
           "branch": {
-            "$ref": "#/$defs/id"
+            "anyOf": [
+              {
+                "$ref": "#/$defs/id"
+              },
+              {
+                "type": "array",
+                "minItems": 2,
+                "uniqueItems": true,
+                "items": {
+                  "$ref": "#/$defs/id"
+                }
+              }
+            ]
           },
           "level": {
             "enum": [

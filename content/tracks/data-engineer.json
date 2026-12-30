@@ -6,20 +6,278 @@
   "category": "data",
   "title": "Инженер данных",
   "description": "Сбор и хранение больших данных: конвейеры, хранилища и потоки событий.",
+  "choices": [
+    {
+      "id": "orchestrator",
+      "title": "Расписание задач",
+      "description": "Airflow стоит почти везде, Dagster и Prefect удобнее в новых проектах.",
+      "options": [
+        {
+          "id": "airflow",
+          "title": "Airflow"
+        },
+        {
+          "id": "dagster",
+          "title": "Dagster"
+        },
+        {
+          "id": "prefect",
+          "title": "Prefect"
+        }
+      ]
+    },
+    {
+      "id": "warehouse",
+      "title": "Хранилище",
+      "description": "ClickHouse ставят у себя, Snowflake и BigQuery берут в облаке.",
+      "options": [
+        {
+          "id": "clickhouse",
+          "title": "ClickHouse"
+        },
+        {
+          "id": "snowflake",
+          "title": "Snowflake"
+        },
+        {
+          "id": "bigquery",
+          "title": "BigQuery"
+        }
+      ]
+    },
+    {
+      "id": "cloud",
+      "title": "Облако",
+      "description": "Идеи общие, названия разные. Бери то, что чаще просят в вакансиях рядом.",
+      "options": [
+        {
+          "id": "aws",
+          "title": "AWS"
+        },
+        {
+          "id": "azure",
+          "title": "Azure"
+        },
+        {
+          "id": "google-cloud",
+          "title": "Google Cloud"
+        }
+      ]
+    }
+  ],
   "courses": [
-    {"courseId": "python-basics", "required": true, "prerequisiteCourseIds": []},
-    {"courseId": "sql-basics", "required": true, "prerequisiteCourseIds": ["python-basics"]},
-    {"courseId": "command-line", "required": true, "prerequisiteCourseIds": []},
-    {"courseId": "git", "required": true, "prerequisiteCourseIds": ["command-line"]},
-    {"courseId": "postgresql", "required": true, "prerequisiteCourseIds": ["sql-basics"]},
-    {"courseId": "linux", "required": true, "prerequisiteCourseIds": ["command-line"]},
-    {"courseId": "docker", "required": true, "prerequisiteCourseIds": ["git"]},
-    {"courseId": "data-pipelines", "required": true, "prerequisiteCourseIds": ["postgresql", "docker"]},
-    {"courseId": "data-warehouse", "required": true, "prerequisiteCourseIds": ["data-pipelines"]},
-    {"courseId": "message-brokers", "required": true, "prerequisiteCourseIds": ["data-pipelines"]},
-    {"courseId": "cloud-basics", "required": true, "prerequisiteCourseIds": ["linux"]},
-    {"courseId": "data-analysis", "required": false, "prerequisiteCourseIds": ["python-basics"]},
-    {"courseId": "data-engineer-project", "required": true, "prerequisiteCourseIds": []},
-    {"courseId": "data-engineer-interview", "required": true, "prerequisiteCourseIds": []}
+    {
+      "courseId": "python-basics",
+      "required": true,
+      "prerequisiteCourseIds": []
+    },
+    {
+      "courseId": "sql-basics",
+      "required": true,
+      "prerequisiteCourseIds": [
+        "python-basics"
+      ]
+    },
+    {
+      "courseId": "command-line",
+      "required": true,
+      "prerequisiteCourseIds": []
+    },
+    {
+      "courseId": "git",
+      "required": true,
+      "prerequisiteCourseIds": [
+        "command-line"
+      ]
+    },
+    {
+      "courseId": "postgresql",
+      "required": true,
+      "prerequisiteCourseIds": [
+        "sql-basics"
+      ]
+    },
+    {
+      "courseId": "linux",
+      "required": true,
+      "prerequisiteCourseIds": [
+        "command-line"
+      ]
+    },
+    {
+      "courseId": "docker",
+      "required": true,
+      "prerequisiteCourseIds": [
+        "git"
+      ]
+    },
+    {
+      "courseId": "python-advanced",
+      "required": true,
+      "prerequisiteCourseIds": [
+        "python-basics"
+      ]
+    },
+    {
+      "courseId": "airflow",
+      "required": true,
+      "prerequisiteCourseIds": [
+        "python-basics",
+        "docker"
+      ],
+      "branch": "airflow"
+    },
+    {
+      "courseId": "dagster",
+      "required": true,
+      "prerequisiteCourseIds": [
+        "python-basics",
+        "docker"
+      ],
+      "branch": "dagster"
+    },
+    {
+      "courseId": "prefect",
+      "required": true,
+      "prerequisiteCourseIds": [
+        "python-basics",
+        "docker"
+      ],
+      "branch": "prefect"
+    },
+    {
+      "courseId": "data-warehouse",
+      "required": true,
+      "prerequisiteCourseIds": [
+        "postgresql"
+      ]
+    },
+    {
+      "courseId": "clickhouse",
+      "required": true,
+      "prerequisiteCourseIds": [
+        "sql-basics"
+      ],
+      "branch": "clickhouse"
+    },
+    {
+      "courseId": "snowflake",
+      "required": true,
+      "prerequisiteCourseIds": [
+        "sql-basics"
+      ],
+      "branch": "snowflake"
+    },
+    {
+      "courseId": "bigquery",
+      "required": true,
+      "prerequisiteCourseIds": [
+        "sql-basics"
+      ],
+      "branch": "bigquery"
+    },
+    {
+      "courseId": "dbt",
+      "required": true,
+      "prerequisiteCourseIds": [
+        "sql-basics"
+      ]
+    },
+    {
+      "courseId": "big-data-spark",
+      "required": true,
+      "prerequisiteCourseIds": [
+        "python-basics",
+        "sql-basics"
+      ]
+    },
+    {
+      "courseId": "message-brokers",
+      "required": true,
+      "prerequisiteCourseIds": []
+    },
+    {
+      "courseId": "data-streaming",
+      "required": true,
+      "prerequisiteCourseIds": [
+        "message-brokers"
+      ]
+    },
+    {
+      "courseId": "data-quality",
+      "required": true,
+      "prerequisiteCourseIds": [
+        "sql-basics"
+      ]
+    },
+    {
+      "courseId": "aws",
+      "required": true,
+      "prerequisiteCourseIds": [
+        "docker"
+      ],
+      "branch": "aws"
+    },
+    {
+      "courseId": "azure",
+      "required": true,
+      "prerequisiteCourseIds": [
+        "docker"
+      ],
+      "branch": "azure"
+    },
+    {
+      "courseId": "google-cloud",
+      "required": true,
+      "prerequisiteCourseIds": [
+        "docker"
+      ],
+      "branch": "google-cloud"
+    },
+    {
+      "courseId": "lakehouse",
+      "required": false,
+      "prerequisiteCourseIds": [
+        "data-warehouse"
+      ]
+    },
+    {
+      "courseId": "data-analysis",
+      "required": false,
+      "prerequisiteCourseIds": [
+        "python-basics"
+      ]
+    },
+    {
+      "courseId": "terraform",
+      "required": false,
+      "prerequisiteCourseIds": [
+        "docker"
+      ]
+    },
+    {
+      "courseId": "ci-cd",
+      "required": false,
+      "prerequisiteCourseIds": [
+        "docker"
+      ]
+    },
+    {
+      "courseId": "kubernetes",
+      "required": false,
+      "prerequisiteCourseIds": [
+        "docker"
+      ]
+    },
+    {
+      "courseId": "data-engineer-project",
+      "required": true,
+      "prerequisiteCourseIds": []
+    },
+    {
+      "courseId": "data-engineer-interview",
+      "required": true,
+      "prerequisiteCourseIds": []
+    }
   ]
 }

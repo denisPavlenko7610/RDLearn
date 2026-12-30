@@ -60,7 +60,7 @@ const { privateKey } = generateKeyPairSync("rsa", {
   publicKeyEncoding: { type: "spki", format: "pem" },
   privateKeyEncoding: { type: "pkcs8", format: "pem" },
 });
-const key = JSON.stringify({ project_id: "demo", client_email: "stats@demo", private_key: privateKey });
+const key = JSON.stringify({ project_id: "rdlearn-f57a1", client_email: "stats@demo", private_key: privateKey });
 
 /** The cache of Cloudflare and Google itself, both in memory. */
 function fakeWorld(t, answer) {
@@ -113,12 +113,14 @@ test("a refusal of Google, a broken key and a missing one are only an unavailabl
 
   assert.equal((await worker.fetch(quotaRequest(), {}, context)).status, 503);
   const broken = JSON.stringify({ ...JSON.parse(key), project_id: undefined });
+  const foreign = JSON.stringify({ ...JSON.parse(key), project_id: "demo" });
   const withLineBreaks = key.replaceAll("\\n", "\n");
   for (const [value, cause] of [
     [key, "monitoring 403"],
     [withLineBreaks, "monitoring 403"],
     ["{", "key is not JSON"],
     [broken, "key has no project_id"],
+    [foreign, "key of another project"],
   ]) {
     const response = await worker.fetch(quotaRequest(), { FIREBASE_USAGE_KEY: value }, context);
     assert.equal(response.status, 502);

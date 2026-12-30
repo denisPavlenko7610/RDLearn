@@ -54,6 +54,8 @@ async function answerVisits(request, env, origin) {
 }
 
 const quotaSeconds = 15 * 60;
+/** The same as in apps/web/src/infrastructure/cloud/firebase-client.ts. */
+const projectId = "rdlearn-f57a1";
 const metric = (name) => `metric.type="firestore.googleapis.com/${name}"`;
 
 const base64url = (bytes) =>
@@ -85,6 +87,7 @@ function readKey(text) {
   for (const field of ["client_email", "private_key", "project_id"]) {
     if (typeof key?.[field] !== "string") throw new QuotaError(`key has no ${field}`);
   }
+  if (key.project_id !== projectId) throw new QuotaError("key of another project");
   return key;
 }
 
