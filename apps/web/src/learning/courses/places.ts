@@ -170,6 +170,11 @@ export const modulePlaces: Readonly<Record<string, PlaceId>> = {
     'pw-auth': 'gates',
     'pw-live': 'radioTower',
     'pw-release': 'station',
+    // web-performance
+    'wp-load': 'observatory',
+    'wp-run': 'controlDesk',
+    'wp-people': 'reception',
+    'wp-team': 'testRange',
     // api-integration
     'fs-start': 'bridge',
     'fs-forms': 'printing',

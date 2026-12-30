@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "wp-ex-008",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Кухня уронила поднос",
+  "purpose": "Не запоминать неудачную загрузку навсегда.",
+  "statement": "Обещание запоминается, но первая загрузка падает, и дальше кнопка сломана навсегда. Забудь неудачу: следующий клик должен попробовать снова. При ошибке покажи `Не довезли`.",
+  "starterCode": "<button>Открыть редактор</button>\n<p id=\"out\"></p>\n<p>Попыток: <b id=\"trips\">0</b></p>\n\n<script type=\"module\">\n    const out = document.querySelector('#out');\n    let editor;\n\n    async function loadEditor() {\n        document.querySelector('#trips').textContent++;\n        const response = await fetch('/assets/editor.js');\n        if (!response.ok) throw new Error('Файла нет');\n        return response.text();\n    }\n\n    document.querySelector('button').onclick = async () => {\n        editor ??= loadEditor();\n        out.textContent = await editor.catch(() => 'Не довезли');\n    };\n</script>\n<!-- server.js -->\nlet count = 0;\nexport default () => new Response('Редактор готов', {status: ++count === 1 ? 404 : 200});\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Первая попытка не удалась",
+      "select": "#out",
+      "text": "Не довезли",
+      "steps": [
+        "click button",
+        "wait 80"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Второй клик пробует снова",
+      "select": "#out",
+      "text": "Редактор готов",
+      "steps": [
+        "click button",
+        "wait 80",
+        "click button",
+        "wait 80"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Удача запомнилась",
+      "select": "#trips",
+      "text": "2",
+      "steps": [
+        "click button",
+        "wait 80",
+        "click button",
+        "wait 80",
+        "click button",
+        "wait 80"
+      ]
+    }
+  ],
+  "hints": [
+    "Поймай ошибку там, где ждёшь обещание.",
+    "В `catch` верни переменной `undefined`.",
+    "editor = undefined;"
+  ],
+  "solution": "<button>Открыть редактор</button>\n<p id=\"out\"></p>\n<p>Попыток: <b id=\"trips\">0</b></p>\n\n<script type=\"module\">\n    const out = document.querySelector('#out');\n    let editor;\n\n    async function loadEditor() {\n        document.querySelector('#trips').textContent++;\n        const response = await fetch('/assets/editor.js');\n        if (!response.ok) throw new Error('Файла нет');\n        return response.text();\n    }\n\n    document.querySelector('button').onclick = async () => {\n        editor ??= loadEditor();\n        try {\n            out.textContent = await editor;\n        } catch {\n            editor = undefined;\n            out.textContent = 'Не довезли';\n        }\n    };\n</script>\n<!-- server.js -->\nlet count = 0;\nexport default () => new Response('Редактор готов', {status: ++count === 1 ? 404 : 200});\n",
+  "explanation": "Удачная загрузка по-прежнему одна, повторяется только неудачная.",
+  "difficulty": "medium"
+}

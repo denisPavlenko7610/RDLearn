@@ -613,6 +613,7 @@ test("publishes every course of the author preview", () => {
         "api-design",
         "frontend-testing",
         "api-integration",
+        "web-performance",
         "nodejs",
         "cpp-basics",
         "unreal-core",

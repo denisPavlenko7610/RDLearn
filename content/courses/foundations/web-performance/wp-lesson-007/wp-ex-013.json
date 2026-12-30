@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "wp-ex-013",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Слово перед делом",
+  "purpose": "Показать ответ до начала долгой работы.",
+  "statement": "По клику сразу должно появиться `Считаю…`, а потом итог. Сейчас первая надпись не успевает показаться. Уступи кадр перед счётом: вызови `nextFrame()` и дождись её.",
+  "starterCode": "<button>Посчитать породу</button>\n<p id=\"status\"></p>\n<p>Успели прочитать: <span id=\"seen\"></span></p>\n\n<script type=\"module\">\n    const status = document.querySelector('#status');\n    const nextFrame = () => new Promise(done => setTimeout(done, 30));\n    // Глаз: видит только то, что стоит на экране между делами.\n    setInterval(() => {\n        const seen = document.querySelector('#seen');\n        if (!seen.textContent) seen.textContent = status.textContent;\n    }, 5);\n\n    function count() {\n        const end = performance.now() + 120;\n        while (performance.now() < end);\n        return 42;\n    }\n\n    document.querySelector('button').onclick = () => {\n        status.textContent = 'Считаю…';\n        status.textContent = `Итого ${count()}`;\n    };\n</script>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Сразу видно ответ",
+      "select": "#seen",
+      "text": "Считаю…",
+      "steps": [
+        "click button",
+        "wait 300"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "И итог на месте",
+      "select": "#status",
+      "text": "Итого 42",
+      "steps": [
+        "click button",
+        "wait 300"
+      ]
+    }
+  ],
+  "hints": [
+    "Функция `nextFrame` уже написана.",
+    "Обработчик станет `async`.",
+    "await nextFrame();"
+  ],
+  "solution": "<button>Посчитать породу</button>\n<p id=\"status\"></p>\n<p>Успели прочитать: <span id=\"seen\"></span></p>\n\n<script type=\"module\">\n    const status = document.querySelector('#status');\n    const nextFrame = () => new Promise(done => setTimeout(done, 30));\n    // Глаз: видит только то, что стоит на экране между делами.\n    setInterval(() => {\n        const seen = document.querySelector('#seen');\n        if (!seen.textContent) seen.textContent = status.textContent;\n    }, 5);\n\n    function count() {\n        const end = performance.now() + 120;\n        while (performance.now() < end);\n        return 42;\n    }\n\n    document.querySelector('button').onclick = async () => {\n        status.textContent = 'Считаю…';\n        await nextFrame();\n        status.textContent = `Итого ${count()}`;\n    };\n</script>\n",
+  "explanation": "Общее время не изменилось. Но теперь человек знает, что его услышали.",
+  "difficulty": "easy"
+}

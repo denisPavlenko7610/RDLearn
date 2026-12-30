@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "id": "wp-ex-024",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Ошибка вслух",
+  "purpose": "Связать поле с ошибкой, чтобы её услышали.",
+  "statement": "В `check()`: телефон без цифр плохой. Тогда полю `aria-invalid=\"true\"`, а в `#phone-error` текст `Нужны цифры`. Хороший телефон: `aria-invalid=\"false\"`, ошибка пустая, в `#status` `Записали`. Полю уже в HTML добавь `aria-describedby=\"phone-error\"`, а `#status` роль `status`.",
+  "starterCode": "<style>[aria-invalid=true] { border: 2px solid crimson; }</style>\n<label>Телефон <input></label>\n<p id=\"phone-error\"></p>\n<button>Записать</button>\n<p id=\"status\"></p>\n\n<script type=\"module\">\n    const input = document.querySelector('input');\n\n    function check() {\n        document.querySelector('#status').textContent = 'Записали';\n    }\n\n    document.querySelector('button').onclick = check;\n</script>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Поле связано с ошибкой",
+      "select": "input",
+      "attributes": {
+        "aria-describedby": "phone-error"
+      },
+      "count": 1
+    },
+    {
+      "id": "goal-2",
+      "title": "Место для новостей помечено",
+      "select": "#status",
+      "attributes": {
+        "role": "status"
+      },
+      "count": 1
+    },
+    {
+      "id": "goal-3",
+      "title": "Плохой телефон помечен",
+      "select": "input[aria-invalid=true]",
+      "count": 1,
+      "steps": [
+        "type input = алло",
+        "click button"
+      ]
+    },
+    {
+      "id": "goal-4",
+      "title": "И объяснён",
+      "select": "#phone-error",
+      "text": "Нужны цифры",
+      "steps": [
+        "type input = алло",
+        "click button"
+      ]
+    },
+    {
+      "id": "goal-5",
+      "title": "Хороший принят",
+      "select": "#status",
+      "text": "Записали",
+      "steps": [
+        "type input = алло",
+        "click button",
+        "type input = 555-01",
+        "click button"
+      ]
+    },
+    {
+      "id": "goal-6",
+      "title": "Отметка снята",
+      "select": "input[aria-invalid=false]",
+      "count": 1,
+      "steps": [
+        "type input = алло",
+        "click button",
+        "type input = 555-01",
+        "click button"
+      ]
+    }
+  ],
+  "hints": [
+    "Цифру ищет `/\\d/.test(value)`.",
+    "Атрибут ставит `setAttribute`.",
+    "input.setAttribute('aria-invalid', String(!isGood));"
+  ],
+  "solution": "<style>[aria-invalid=true] { border: 2px solid crimson; }</style>\n<label>Телефон <input aria-describedby=\"phone-error\"></label>\n<p id=\"phone-error\"></p>\n<button>Записать</button>\n<p id=\"status\" role=\"status\"></p>\n\n<script type=\"module\">\n    const input = document.querySelector('input');\n\n    function check() {\n        const isGood = /\\d/.test(input.value);\n        input.setAttribute('aria-invalid', String(!isGood));\n        document.querySelector('#phone-error').textContent = isGood ? '' : 'Нужны цифры';\n        document.querySelector('#status').textContent = isGood ? 'Записали' : '';\n    }\n\n    document.querySelector('button').onclick = check;\n</script>\n",
+  "explanation": "Рамку красят по `[aria-invalid=true]`: одно место отвечает и за цвет, и за звук.",
+  "difficulty": "medium"
+}

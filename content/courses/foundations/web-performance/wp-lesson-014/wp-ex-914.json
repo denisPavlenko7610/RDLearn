@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "id": "wp-ex-914",
+  "locale": "ru",
+  "revision": 2,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Комната с выходом",
+  "purpose": "Вернуть фокус туда, откуда человек пришёл.",
+  "request": {
+    "programId": "room-with-exit",
+    "speaker": "arsen",
+    "mood": "worried",
+    "text": "Люди в комнате уже выбрали старосту! Сделай меню вагона, из которого выходят. Открыл, фокус на первом пункте. Закрыл, фокус снова на кнопке, что открыла. А вагонов три, не перепутай.",
+    "after": {
+      "mood": "laugh",
+      "text": "Все вышли! Староста отказался, у него там теперь огород."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Запомни кнопку при открытии. Закрытие у Escape и у выбора общее."
+    }
+  },
+  "statement": "Допиши `open(button)`: запомни кнопку, покажи меню (`hidden = false`), поставь фокус на первый пункт. `close()`: спрячь меню и верни фокус на запомненную кнопку. Escape внутри меню закрывает. Выбор пункта пишет в `#out` `<вагон>: <пункт>` и закрывает.",
+  "starterCode": "<button class=\"wagon\" id=\"w1\">Вагон 1</button>\n<button class=\"wagon\" id=\"w2\">Вагон 2</button>\n<button class=\"wagon\" id=\"w3\">Вагон 3</button>\n<div id=\"menu\" hidden>\n    <button id=\"tea\">Чай</button>\n    <button id=\"blanket\">Плед</button>\n</div>\n<p id=\"out\"></p>\n<style>:focus { outline: 3px solid dodgerblue; }</style>\n\n<script type=\"module\">\n    const menu = document.querySelector('#menu');\n    let opener;\n\n    function open(button) {\n        menu.hidden = false;\n    }\n\n    function close() {\n        menu.hidden = true;\n    }\n\n    document.querySelectorAll('.wagon').forEach(button => {\n        button.onclick = () => open(button);\n    });\n    menu.querySelectorAll('button').forEach(item => {\n        item.onclick = () => {\n            document.querySelector('#out').textContent = item.textContent;\n            close();\n        };\n    });\n</script>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Меню открылось",
+      "select": "#menu:not([hidden])",
+      "count": 1,
+      "steps": [
+        "click #w2"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Фокус на первом пункте",
+      "select": "#tea[data-focused]",
+      "count": 1,
+      "steps": [
+        "click #w2"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Escape закрыл",
+      "select": "#menu[hidden]",
+      "count": 1,
+      "steps": [
+        "click #w2",
+        "press #tea Escape"
+      ]
+    },
+    {
+      "id": "goal-4",
+      "title": "Фокус вернулся на свой вагон",
+      "select": "#w2[data-focused]",
+      "count": 1,
+      "steps": [
+        "click #w2",
+        "press #tea Escape"
+      ]
+    },
+    {
+      "id": "goal-5",
+      "title": "Выбор записан",
+      "select": "#out",
+      "text": "Вагон 3: Плед",
+      "steps": [
+        "click #w3",
+        "click #blanket"
+      ]
+    },
+    {
+      "id": "goal-6",
+      "title": "И после выбора фокус на месте",
+      "select": "#w3[data-focused]",
+      "count": 1,
+      "steps": [
+        "click #w3",
+        "click #blanket"
+      ]
+    }
+  ],
+  "hints": [
+    "Фокус ставит `element.focus()`.",
+    "Кнопку храни в переменной снаружи.",
+    "opener.focus();"
+  ],
+  "solution": "<button class=\"wagon\" id=\"w1\">Вагон 1</button>\n<button class=\"wagon\" id=\"w2\">Вагон 2</button>\n<button class=\"wagon\" id=\"w3\">Вагон 3</button>\n<div id=\"menu\" hidden>\n    <button id=\"tea\">Чай</button>\n    <button id=\"blanket\">Плед</button>\n</div>\n<p id=\"out\"></p>\n<style>:focus { outline: 3px solid dodgerblue; }</style>\n\n<script type=\"module\">\n    const menu = document.querySelector('#menu');\n    let opener;\n\n    function open(button) {\n        opener = button;\n        menu.hidden = false;\n        menu.querySelector('button').focus();\n    }\n\n    function close() {\n        menu.hidden = true;\n        opener.focus();\n    }\n\n    menu.onkeydown = event => {\n        if (event.key === 'Escape') close();\n    };\n\n    document.querySelectorAll('.wagon').forEach(button => {\n        button.onclick = () => open(button);\n    });\n    menu.querySelectorAll('button').forEach(item => {\n        item.onclick = () => {\n            document.querySelector('#out').textContent = `${opener.textContent}: ${item.textContent}`;\n            close();\n        };\n    });\n</script>\n",
+  "explanation": "Потерянный фокус это как если бы после каждой двери человека возвращали на вокзал.",
+  "difficulty": "hard"
+}

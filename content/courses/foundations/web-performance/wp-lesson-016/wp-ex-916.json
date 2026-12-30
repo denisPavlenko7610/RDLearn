@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 1,
+  "id": "wp-ex-916",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Поезд, который жалуется по делу",
+  "purpose": "Собрать страницу с быстрым откликом, скелетом и понятными сообщениями.",
+  "request": {
+    "programId": "honest-train",
+    "speaker": "dasha",
+    "mood": "happy",
+    "text": "Финальный осмотр! Собери табло отправлений: место занято сразу, данные грузим один раз, поиск ждёт, пока допишут, а новости слышны даже с закрытыми глазами. Поезд проверит. Он любит жаловаться.",
+    "after": {
+      "mood": "proud",
+      "text": "Поезд осмотрел себя и промолчал. Впервые в жизни! Мы записали это как «отлично»."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Собери по частям: сначала загрузка и скелет, потом фильтр с паузой, потом сообщение."
+    }
+  },
+  "statement": "Допиши `start()`. Пока грузим, у `#board` класс `skeleton`. Потом покажи все поезда через `draw`. На ввод: через 100 мс после последней буквы покажи поезда, где `city` содержит текст без учёта регистра, запрос на сервер один на всё время. `#status` роль `status` и текст `Найдено: N`.",
+  "starterCode": "<style>\n    #board { min-height: 120px; }\n    .skeleton { background: #cfd6e6; border-radius: 8px; }\n</style>\n<h1>Отправления</h1>\n<label>Город <input></label>\n<p id=\"status\"></p>\n<ul id=\"board\" class=\"skeleton\"></ul>\n<p>Запросов: <span id=\"trips\">0</span>. Отрисовок: <span id=\"draws\">0</span></p>\n\n<script type=\"module\">\n    const board = document.querySelector('#board');\n    const input = document.querySelector('input');\n\n    async function loadTrains() {\n        document.querySelector('#trips').textContent++;\n        return (await fetch('/api/trains')).json();\n    }\n\n    function draw(trains) {\n        document.querySelector('#draws').textContent++;\n        board.replaceChildren(...trains.map(({city}) =>\n            Object.assign(document.createElement('li'), {textContent: city})));\n    }\n\n    async function start() {\n        draw(await loadTrains());\n        input.oninput = async () => draw(await loadTrains());\n    }\n\n    start();\n</script>\n<!-- server.js -->\nconst wait = ms => new Promise(done => setTimeout(done, ms));\n\nexport default async function () {\n    await wait(120);\n    return Response.json([{city: 'Порт Северный'}, {city: 'Порт Южный'}, {city: 'Маяк'}, {city: 'Обсерватория'}]);\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Место занято сразу",
+      "select": "#board.skeleton",
+      "styles": {
+        "min-height": "120px"
+      },
+      "count": 1
+    },
+    {
+      "id": "goal-2",
+      "title": "Поезда приехали",
+      "select": "#board:not(.skeleton) li",
+      "count": 4,
+      "steps": [
+        "wait 250"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Новости слышны",
+      "select": "#status[role=status]",
+      "text": "Найдено: 4",
+      "count": 1,
+      "steps": [
+        "wait 250"
+      ]
+    },
+    {
+      "id": "goal-4",
+      "title": "Поиск без учёта регистра",
+      "select": "#board li",
+      "text": "Порт Южный",
+      "count": 1,
+      "steps": [
+        "wait 250",
+        "type input = юж",
+        "wait 250"
+      ]
+    },
+    {
+      "id": "goal-5",
+      "title": "Сообщение обновилось",
+      "select": "#status",
+      "text": "Найдено: 2",
+      "steps": [
+        "wait 250",
+        "type input = порт",
+        "wait 250"
+      ]
+    },
+    {
+      "id": "goal-6",
+      "title": "Рисовали один раз на слово",
+      "select": "#draws",
+      "text": "2",
+      "steps": [
+        "wait 250",
+        "type input = п",
+        "type input = по",
+        "type input = порт",
+        "wait 250"
+      ]
+    },
+    {
+      "id": "goal-7",
+      "title": "Запрос был один",
+      "select": "#trips",
+      "text": "1",
+      "steps": [
+        "wait 250",
+        "type input = маяк",
+        "wait 250"
+      ]
+    }
+  ],
+  "hints": [
+    "Поезда загрузи один раз и храни в переменной.",
+    "Таймер ввода снимай перед новым.",
+    "trains.filter(({city}) => city.toLowerCase().includes(text.toLowerCase()))"
+  ],
+  "solution": "<style>\n    #board { min-height: 120px; }\n    .skeleton { background: #cfd6e6; border-radius: 8px; }\n</style>\n<h1>Отправления</h1>\n<label>Город <input></label>\n<p id=\"status\" role=\"status\"></p>\n<ul id=\"board\" class=\"skeleton\"></ul>\n<p>Запросов: <span id=\"trips\">0</span>. Отрисовок: <span id=\"draws\">0</span></p>\n\n<script type=\"module\">\n    const board = document.querySelector('#board');\n    const input = document.querySelector('input');\n\n    async function loadTrains() {\n        document.querySelector('#trips').textContent++;\n        return (await fetch('/api/trains')).json();\n    }\n\n    function draw(trains) {\n        document.querySelector('#draws').textContent++;\n        board.replaceChildren(...trains.map(({city}) =>\n            Object.assign(document.createElement('li'), {textContent: city})));\n    }\n\n    async function start() {\n        const trains = await loadTrains();\n        board.classList.remove('skeleton');\n\n        const show = text => {\n            const found = trains.filter(({city}) => city.toLowerCase().includes(text.toLowerCase()));\n            draw(found);\n            document.querySelector('#status').textContent = `Найдено: ${found.length}`;\n        };\n        show('');\n\n        let timer;\n        input.oninput = () => {\n            clearTimeout(timer);\n            timer = setTimeout(() => show(input.value), 100);\n        };\n    }\n\n    start();\n</script>\n<!-- server.js -->\nconst wait = ms => new Promise(done => setTimeout(done, ms));\n\nexport default async function () {\n    await wait(120);\n    return Response.json([{city: 'Порт Северный'}, {city: 'Порт Южный'}, {city: 'Маяк'}, {city: 'Обсерватория'}]);\n}\n",
+  "explanation": "Скелет, один запрос, пауза ввода и живое сообщение. Четыре маленькие привычки, и страницу приятно открыть второй раз.",
+  "difficulty": "hard"
+}

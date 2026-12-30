@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "wp-ex-016",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Сто досок одним рейсом",
+  "purpose": "Добавить много элементов одним действием.",
+  "statement": "Наблюдатель считает, сколько раз менялся список. Добавь все сто строк за один раз, чтобы счётчик показал `1`.",
+  "starterCode": "<button>Привезти доски</button>\n<p>Рейсов: <b id=\"trips\">0</b></p>\n<ul id=\"list\"></ul>\n\n<script type=\"module\">\n    const list = document.querySelector('#list');\n    new MutationObserver(records => {\n        document.querySelector('#trips').textContent = records.length;\n    }).observe(list, {childList: true});\n\n    const toRow = number => Object.assign(document.createElement('li'), {textContent: `Доска ${number}`});\n\n    document.querySelector('button').onclick = () => {\n        for (let number = 1; number <= 100; number++) list.append(toRow(number));\n    };\n</script>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Все сто на месте",
+      "select": "#list li",
+      "count": 100,
+      "steps": [
+        "click button"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Рейс был один",
+      "select": "#trips",
+      "text": "1",
+      "steps": [
+        "click button"
+      ]
+    }
+  ],
+  "hints": [
+    "Сначала собери массив элементов.",
+    "`append` принимает много элементов сразу.",
+    "list.append(...rows);"
+  ],
+  "solution": "<button>Привезти доски</button>\n<p>Рейсов: <b id=\"trips\">0</b></p>\n<ul id=\"list\"></ul>\n\n<script type=\"module\">\n    const list = document.querySelector('#list');\n    new MutationObserver(records => {\n        document.querySelector('#trips').textContent = records.length;\n    }).observe(list, {childList: true});\n\n    const toRow = number => Object.assign(document.createElement('li'), {textContent: `Доска ${number}`});\n\n    document.querySelector('button').onclick = () => {\n        const rows = Array.from({length: 100}, (item, index) => toRow(index + 1));\n        list.append(...rows);\n    };\n</script>\n",
+  "explanation": "Сборка элементов в памяти страницу не трогает. Дорого только само добавление.",
+  "difficulty": "medium"
+}

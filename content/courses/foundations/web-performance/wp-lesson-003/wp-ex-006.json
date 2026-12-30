@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "wp-ex-006",
+  "locale": "ru",
+  "revision": 2,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Три конверта",
+  "purpose": "Дать браузеру выбор формата с запасным вариантом.",
+  "statement": "Оберни картинку в `<picture>`. Сначала `<source>` с `srcset=\"/poster.avif\"` и `type=\"image/avif\"`, потом с `/poster.webp` и `image/webp`. Последней остаётся прежняя `<img>`.",
+  "starterCode": "<img src=\"/examples/station.svg\" alt=\"Афиша концерта\" width=\"300\" height=\"200\">\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Первым предложен AVIF",
+      "select": "picture > source:nth-child(1)",
+      "attributes": {
+        "srcset": "/poster.avif",
+        "type": "image/avif"
+      },
+      "count": 1
+    },
+    {
+      "id": "goal-2",
+      "title": "Вторым WebP",
+      "select": "picture > source:nth-child(2)",
+      "attributes": {
+        "srcset": "/poster.webp",
+        "type": "image/webp"
+      },
+      "count": 1
+    },
+    {
+      "id": "goal-3",
+      "title": "Картинка осталась последней",
+      "select": "picture > img:last-child",
+      "attributes": {
+        "alt": "Афиша концерта"
+      },
+      "count": 1
+    }
+  ],
+  "hints": [
+    "Браузер берёт первый подходящий `<source>`.",
+    "`<img>` внутри обязательна: без неё ничего не покажут.",
+    "<source srcset=\"/poster.avif\" type=\"image/avif\">"
+  ],
+  "solution": "<picture>\n    <source srcset=\"/poster.avif\" type=\"image/avif\">\n    <source srcset=\"/poster.webp\" type=\"image/webp\">\n    <img src=\"/examples/station.svg\" alt=\"Афиша концерта\" width=\"300\" height=\"200\">\n</picture>\n",
+  "explanation": "`alt`, `width` и `height` остались на `<img>`: рисует всё равно она, меняется только файл.",
+  "difficulty": "medium"
+}

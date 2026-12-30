@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "wp-ex-002",
+  "locale": "ru",
+  "revision": 2,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Медленная четверть",
+  "purpose": "Посчитать процентиль и увидеть, что прячет среднее.",
+  "statement": "Напиши `percentile(times, share)`: отсортируй копию по возрастанию и верни элемент с номером `Math.ceil(times.length * share) - 1`. Страница покажет среднее и 75-й процентиль.",
+  "starterCode": "<p>Среднее: <b id=\"average\"></b></p>\n<p>Половина не хуже: <b id=\"p50\"></b></p>\n<p>Три четверти не хуже: <b id=\"p75\"></b></p>\n<p>Первый замер: <span id=\"first\"></span></p>\n\n<script type=\"module\">\n    const times = [3000, 800, 900, 1000, 900, 1000, 3000, 3800];\n\n    const percentile = (times, share) => times[0] * share;\n\n    const show = (id, value) => {\n        document.querySelector(id).textContent = value;\n    };\n    show('#average', times.reduce((sum, time) => sum + time) / times.length);\n    show('#p50', percentile(times, 0.5));\n    show('#p75', percentile(times, 0.75));\n    show('#first', times[0]);\n</script>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Среднее",
+      "select": "#average",
+      "text": "1800"
+    },
+    {
+      "id": "goal-2",
+      "title": "75-й процентиль",
+      "select": "#p75",
+      "text": "3000"
+    },
+    {
+      "id": "goal-3",
+      "title": "Медиана",
+      "select": "#p50",
+      "text": "1000"
+    },
+    {
+      "id": "goal-4",
+      "title": "Исходный список не тронут",
+      "select": "#first",
+      "text": "3000"
+    }
+  ],
+  "hints": [
+    "Копию сортирует `toSorted`.",
+    "Числам нужна функция сравнения: `(a, b) => a - b`.",
+    "return times.toSorted((a, b) => a - b)[Math.ceil(times.length * share) - 1];"
+  ],
+  "solution": "<p>Среднее: <b id=\"average\"></b></p>\n<p>Половина не хуже: <b id=\"p50\"></b></p>\n<p>Три четверти не хуже: <b id=\"p75\"></b></p>\n<p>Первый замер: <span id=\"first\"></span></p>\n\n<script type=\"module\">\n    const times = [3000, 800, 900, 1000, 900, 1000, 3000, 3800];\n\n    const percentile = (times, share) => times.toSorted((a, b) => a - b)[Math.ceil(times.length * share) - 1];\n\n    const show = (id, value) => {\n        document.querySelector(id).textContent = value;\n    };\n    show('#average', times.reduce((sum, time) => sum + time) / times.length);\n    show('#p50', percentile(times, 0.5));\n    show('#p75', percentile(times, 0.75));\n    show('#first', times[0]);\n</script>\n",
+  "explanation": "Среднее 1800 выглядит прилично. А трое из восьми ждут три секунды и дольше.",
+  "difficulty": "medium"
+}

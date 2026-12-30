@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "id": "wp-ex-905",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Полка кота",
+  "purpose": "Показать скелет, данные и отказ на одном и том же месте.",
+  "request": {
+    "programId": "cat-shelf",
+    "speaker": "lada",
+    "mood": "worried",
+    "text": "Кота опять сдвинуло на пол, теперь новостями! Сделай полку, где место занято сразу: сначала заглушка, потом новость или извинение. Высота всегда одна. Кот подпишет приёмку лапой.",
+    "after": {
+      "mood": "happy",
+      "text": "Полка не дрогнула. Подпись кота прилагается, она на трёх страницах."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Высоту держит сама полка, а не то, что на ней лежит. Заглушку снимай в любом исходе."
+    }
+  },
+  "statement": "Полке `.shelf` задай `min-height: 100px`. Кнопки вызывают `load(имя)`: сразу добавь полке класс `skeleton` и убери текст, после ответа класс сними. Удача: заголовок из поля `title`. Ошибка: `Новостей сегодня нет`.",
+  "starterCode": "<style>\n    .shelf { border-radius: 8px; }\n    .skeleton { background: #cfd6e6; }\n</style>\n<section class=\"shelf\"></section>\n<button id=\"good\">Новость</button> <button id=\"bad\">Плохой день</button>\n\n<script type=\"module\">\n    const shelf = document.querySelector('.shelf');\n\n    async function load(name) {\n        const response = await fetch(`/news/${name}`);\n        shelf.textContent = (await response.json()).title;\n    }\n\n    document.querySelectorAll('button').forEach(button => {\n        button.onclick = () => load(button.id);\n    });\n</script>\n<!-- server.js -->\nconst wait = ms => new Promise(done => setTimeout(done, ms));\n\nexport default async function (request) {\n    await wait(120);\n    return request.url.endsWith('good')\n        ? Response.json({title: 'Кот найден'})\n        : Response.json({title: 'Ой'}, {status: 500});\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Полка держит место",
+      "select": ".shelf",
+      "styles": {
+        "min-height": "100px"
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Сразу видна заглушка",
+      "select": ".shelf.skeleton",
+      "count": 1,
+      "steps": [
+        "click #good"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Приехала новость",
+      "select": ".shelf:not(.skeleton)",
+      "text": "Кот найден",
+      "count": 1,
+      "steps": [
+        "click #good",
+        "wait 250"
+      ]
+    },
+    {
+      "id": "goal-4",
+      "title": "Отказ на том же месте",
+      "select": ".shelf:not(.skeleton)",
+      "text": "Новостей сегодня нет",
+      "count": 1,
+      "steps": [
+        "click #bad",
+        "wait 250"
+      ]
+    },
+    {
+      "id": "goal-5",
+      "title": "Старый текст не висит под заглушкой",
+      "select": ".shelf.skeleton:empty",
+      "count": 1,
+      "steps": [
+        "click #good",
+        "wait 250",
+        "click #bad"
+      ]
+    }
+  ],
+  "hints": [
+    "Снять класс в любом случае поможет `finally`.",
+    "Класс ставь до `await`.",
+    "shelf.classList.add('skeleton');"
+  ],
+  "solution": "<style>\n    .shelf { border-radius: 8px; }\n    .shelf { min-height: 100px; }\n    .skeleton { background: #cfd6e6; }\n</style>\n<section class=\"shelf\"></section>\n<button id=\"good\">Новость</button> <button id=\"bad\">Плохой день</button>\n\n<script type=\"module\">\n    const shelf = document.querySelector('.shelf');\n\n    async function load(name) {\n        shelf.textContent = '';\n        shelf.classList.add('skeleton');\n        try {\n            const response = await fetch(`/news/${name}`);\n            if (!response.ok) throw new Error(`Код ${response.status}`);\n            shelf.textContent = (await response.json()).title;\n        } catch {\n            shelf.textContent = 'Новостей сегодня нет';\n        } finally {\n            shelf.classList.remove('skeleton');\n        }\n    }\n\n    document.querySelectorAll('button').forEach(button => {\n        button.onclick = () => load(button.id);\n    });\n</script>\n<!-- server.js -->\nconst wait = ms => new Promise(done => setTimeout(done, ms));\n\nexport default async function (request) {\n    await wait(120);\n    return request.url.endsWith('good')\n        ? Response.json({title: 'Кот найден'})\n        : Response.json({title: 'Ой'}, {status: 500});\n}\n",
+  "explanation": "Ни одно из трёх состояний не меняет высоту. Поэтому кнопка под полкой стоит как вкопанная.",
+  "difficulty": "hard"
+}

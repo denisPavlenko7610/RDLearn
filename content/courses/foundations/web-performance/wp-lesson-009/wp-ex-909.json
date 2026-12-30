@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "id": "wp-ex-909",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Весь архив сразу",
+  "purpose": "Собрать виртуальный список из ста тысяч строк.",
+  "request": {
+    "programId": "whole-archive",
+    "speaker": "vera",
+    "mood": "worried",
+    "text": "Посетитель между «К» и «Л» завёл там цветок! Сделай окно в архив: полоса прокрутки на все сто тысяч, а папок на столе не больше пятнадцати. И чтобы нужная открывалась по номеру. Цветок полью сама.",
+    "after": {
+      "mood": "proud",
+      "text": "Папка нашлась за секунду. Посетитель ушёл, цветок остался. Он теперь сотрудник."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Высоту держит пустой блок. Окно сдвигай на высоту всех строк, что выше."
+    }
+  },
+  "statement": "Допиши `draw(first)`. Блоку `#full` задай высоту всех строк. В `#window` нарисуй 10 папок с номера `first` (счёт с нуля) плюс по 2 запасных с каждой стороны, не выходя за край. Сдвинь окно через `transform: translateY(…)` на высоту строк выше него. Высота строки 20.",
+  "starterCode": "<label>Папка № <input type=\"number\" value=\"1\"></label>\n<div id=\"view\"><div id=\"full\"><div id=\"window\"></div></div></div>\n<style>\n    #view { height: 200px; overflow: auto; }\n    #window div { height: 20px; }\n</style>\n\n<script type=\"module\">\n    const total = 100_000;\n    const rowHeight = 20;\n    const full = document.querySelector('#full');\n    const windowRows = document.querySelector('#window');\n    const toRow = index => Object.assign(document.createElement('div'), {textContent: `Папка ${index + 1}`});\n\n    function draw(first) {\n        windowRows.replaceChildren(toRow(first));\n    }\n\n    document.querySelector('input').oninput = event => {\n        const first = Number(event.target.value) - 1;\n        draw(first);\n        document.querySelector('#view').scrollTop = first * rowHeight;\n    };\n    draw(0);\n</script>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Полоса на весь архив",
+      "select": "#full",
+      "styles": {
+        "height": "2000000px"
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "В начале запас только снизу",
+      "select": "#window div",
+      "count": 12
+    },
+    {
+      "id": "goal-3",
+      "title": "Строк не больше пятнадцати",
+      "select": "#window div",
+      "count": 14,
+      "steps": [
+        "type input = 50001"
+      ]
+    },
+    {
+      "id": "goal-4",
+      "title": "Нужная папка на столе",
+      "select": "#window div:nth-child(3)",
+      "text": "Папка 50001",
+      "steps": [
+        "type input = 50001"
+      ]
+    },
+    {
+      "id": "goal-5",
+      "title": "Окно сдвинуто на место",
+      "select": "#window",
+      "styles": {
+        "transform": "translateY(999960px)"
+      },
+      "steps": [
+        "type input = 50001"
+      ]
+    },
+    {
+      "id": "goal-6",
+      "title": "За край не вышли",
+      "select": "#window div:last-child",
+      "text": "Папка 100000",
+      "steps": [
+        "type input = 99995"
+      ]
+    }
+  ],
+  "hints": [
+    "Начало: `Math.max(0, first - 2)`, конец: `Math.min(total, first + 12)`.",
+    "Сдвиг это начало, умноженное на высоту строки.",
+    "windowRows.style.transform = `translateY(${from * rowHeight}px)`;"
+  ],
+  "solution": "<label>Папка № <input type=\"number\" value=\"1\"></label>\n<div id=\"view\"><div id=\"full\"><div id=\"window\"></div></div></div>\n<style>\n    #view { height: 200px; overflow: auto; }\n    #window div { height: 20px; }\n</style>\n\n<script type=\"module\">\n    const total = 100_000;\n    const rowHeight = 20;\n    const full = document.querySelector('#full');\n    const windowRows = document.querySelector('#window');\n    const toRow = index => Object.assign(document.createElement('div'), {textContent: `Папка ${index + 1}`});\n\n    function draw(first) {\n        const from = Math.max(0, first - 2);\n        const to = Math.min(total, first + 12);\n        full.style.height = `${total * rowHeight}px`;\n        windowRows.style.transform = `translateY(${from * rowHeight}px)`;\n        windowRows.replaceChildren(...Array.from({length: to - from}, (item, index) => toRow(from + index)));\n    }\n\n    document.querySelector('input').oninput = event => {\n        const first = Number(event.target.value) - 1;\n        draw(first);\n        document.querySelector('#view').scrollTop = first * rowHeight;\n    };\n    draw(0);\n</script>\n",
+  "explanation": "На странице четырнадцать строк вместо ста тысяч, а полоса прокрутки об этом не догадывается.",
+  "difficulty": "hard"
+}

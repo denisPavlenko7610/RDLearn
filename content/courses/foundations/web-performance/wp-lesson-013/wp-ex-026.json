@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "id": "wp-ex-026",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Танцы по согласию",
+  "purpose": "Слушаться просьбы двигать поменьше.",
+  "statement": "`wantsCalm()` говорит, просит ли человек покоя. Напиши `reveal(card)`: обычно карточке нужен класс `slide`, спокойным нужен `show`. Кнопка «Пауза» останавливает карусель: по клику `isPaused` меняется на противоположный, а надпись становится `Играть` или `Пауза`.",
+  "starterCode": "<label><input type=\"checkbox\" id=\"calm\"> мне поменьше движения</label>\n<p class=\"card\">Новая афиша</p>\n<button id=\"reveal\">Показать</button> <button id=\"pause\">Пауза</button>\n<style>\n    .slide { animation: slide 0.4s; }\n    @keyframes slide { from { transform: translateX(-60px); } }\n</style>\n\n<script type=\"module\">\n    const wantsCalm = () => document.querySelector('#calm').checked;\n    const pause = document.querySelector('#pause');\n    let isPaused = false;\n\n    function reveal(card) {\n        card.classList.add('slide');\n    }\n\n    pause.onclick = () => {\n        console.log('Карусель не слышит', isPaused);\n    };\n    document.querySelector('#reveal').onclick = () => reveal(document.querySelector('.card'));\n</script>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Обычно карточка выезжает",
+      "select": ".card",
+      "attributes": {
+        "class": "card slide"
+      },
+      "count": 1,
+      "steps": [
+        "click #reveal"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Спокойным она просто видна",
+      "select": ".card",
+      "attributes": {
+        "class": "card show"
+      },
+      "count": 1,
+      "steps": [
+        "click #calm",
+        "click #reveal"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Пауза нажата",
+      "select": "#pause",
+      "text": "Играть",
+      "steps": [
+        "click #pause"
+      ]
+    },
+    {
+      "id": "goal-4",
+      "title": "И снова играет",
+      "select": "#pause",
+      "text": "Пауза",
+      "steps": [
+        "click #pause",
+        "click #pause"
+      ]
+    }
+  ],
+  "hints": [
+    "Класс выбери условием.",
+    "Переключатель: `isPaused = !isPaused;`",
+    "card.classList.add(wantsCalm() ? 'show' : 'slide');"
+  ],
+  "solution": "<label><input type=\"checkbox\" id=\"calm\"> мне поменьше движения</label>\n<p class=\"card\">Новая афиша</p>\n<button id=\"reveal\">Показать</button> <button id=\"pause\">Пауза</button>\n<style>\n    .slide { animation: slide 0.4s; }\n    @keyframes slide { from { transform: translateX(-60px); } }\n</style>\n\n<script type=\"module\">\n    const wantsCalm = () => document.querySelector('#calm').checked;\n    const pause = document.querySelector('#pause');\n    let isPaused = false;\n\n    function reveal(card) {\n        card.classList.add(wantsCalm() ? 'show' : 'slide');\n    }\n\n    pause.onclick = () => {\n        isPaused = !isPaused;\n        pause.textContent = isPaused ? 'Играть' : 'Пауза';\n    };\n    document.querySelector('#reveal').onclick = () => reveal(document.querySelector('.card'));\n</script>\n",
+  "explanation": "Всё, что двигается само дольше пяти секунд, обязано иметь паузу. Это тоже правило WCAG.",
+  "difficulty": "medium"
+}

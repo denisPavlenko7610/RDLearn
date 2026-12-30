@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "wp-ex-030",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Оживить готовое",
+  "purpose": "Подключить кнопки к HTML, который прислал сервер.",
+  "statement": "HTML уже на странице. Напиши `hydrate(root)`: найди в `root` все `[data-counter]`, возьми начальное число из атрибута `data-counter` и подключи клик, который его увеличивает и пишет в текст кнопки. Сами теги не пересоздавай.",
+  "starterCode": "<section id=\"root\">\n    <p>Сердечек: <button id=\"likes\" data-counter=\"41\">41</button></p>\n    <p>Тортов: <button id=\"cakes\" data-counter=\"3\">3</button></p>\n</section>\n<p>Пересоздано тегов: <b id=\"rebuilt\">0</b></p>\n\n<script type=\"module\">\n    const root = document.querySelector('#root');\n    new MutationObserver(records => {\n        const added = records.flatMap(({addedNodes}) => [...addedNodes]).filter(node => node.nodeType === 1);\n        document.querySelector('#rebuilt').textContent = added.length;\n    }).observe(root, {childList: true, subtree: true});\n\n    function hydrate(root) {\n        root.innerHTML = '<p>Собираю всё заново…</p>';\n    }\n\n    hydrate(root);\n</script>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Первый считает от своего числа",
+      "select": "#likes",
+      "text": "42",
+      "steps": [
+        "click #likes"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Второй живёт отдельно",
+      "select": "#cakes",
+      "text": "5",
+      "steps": [
+        "click #likes",
+        "click #cakes",
+        "click #cakes"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Разметку не трогали",
+      "select": "#rebuilt",
+      "text": "0",
+      "steps": [
+        "click #likes"
+      ]
+    }
+  ],
+  "hints": [
+    "Число из атрибута это строка: `Number(button.dataset.counter)`.",
+    "Наблюдатель заметит, если ты заменишь разметку.",
+    "let count = Number(button.dataset.counter);"
+  ],
+  "solution": "<section id=\"root\">\n    <p>Сердечек: <button id=\"likes\" data-counter=\"41\">41</button></p>\n    <p>Тортов: <button id=\"cakes\" data-counter=\"3\">3</button></p>\n</section>\n<p>Пересоздано тегов: <b id=\"rebuilt\">0</b></p>\n\n<script type=\"module\">\n    const root = document.querySelector('#root');\n    new MutationObserver(records => {\n        const added = records.flatMap(({addedNodes}) => [...addedNodes]).filter(node => node.nodeType === 1);\n        document.querySelector('#rebuilt').textContent = added.length;\n    }).observe(root, {childList: true, subtree: true});\n\n    function hydrate(root) {\n        root.querySelectorAll('[data-counter]').forEach(button => {\n            let count = Number(button.dataset.counter);\n            button.onclick = () => {\n                count++;\n                button.textContent = count;\n            };\n        });\n    }\n\n    hydrate(root);\n</script>\n",
+  "explanation": "Человек видел счётчики ещё до скрипта. Скрипт лишь научил их слушать.",
+  "difficulty": "medium"
+}

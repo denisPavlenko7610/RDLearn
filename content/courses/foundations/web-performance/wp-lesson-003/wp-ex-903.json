@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "wp-ex-903",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Афиша для телефона",
+  "purpose": "Выбрать файл по месту и плотности экрана.",
+  "request": {
+    "programId": "poster-diet",
+    "speaker": "kai",
+    "mood": "worried",
+    "text": "Афиши уезжают в телефоны целым домом! Помоги посадить их на диету: каждому экрану свой размер, ни килобайта лишнего. И покажи, сколько сэкономили. Дракона в углу не обрезай, он позировал три часа.",
+    "after": {
+      "mood": "happy",
+      "text": "Два мегабайта сэкономили! Дракон поместился целиком и доволен профилем."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Нужна самая маленькая из подходящих. Ни одна не дотягивает, бери самую большую."
+    }
+  },
+  "statement": "`choose(files, slot, dpr)` возвращает самый узкий файл, где `width` не меньше `slot * dpr`. Если таких нет, самый широкий. Файлы идут вразнобой. `getSaved(files, screens)` возвращает, сколько `kb` сэкономили все экраны вместе против самого тяжёлого файла.",
+  "starterCode": "<p>Окошко 300, плотность 1: <b id=\"a\"></b></p>\n<p>Телефон 390, плотность 3: <b id=\"b\"></b></p>\n<p>Стена 3000, плотность 1: <b id=\"c\"></b></p>\n<p>Сэкономили: <b id=\"saved\"></b></p>\n\n<script type=\"module\">\n    const files = [\n        {width: 1600, kb: 280},\n        {width: 400, kb: 40},\n        {width: 2400, kb: 840},\n        {width: 800, kb: 110},\n    ];\n\n    const choose = files => files[0];\n    const getSaved = () => 0;\n\n    const screens = [{slot: 300, dpr: 1}, {slot: 390, dpr: 3}, {slot: 3000, dpr: 1}];\n    ['#a', '#b', '#c'].forEach((id, index) => {\n        const {slot, dpr} = screens[index];\n        document.querySelector(id).textContent = choose(files, slot, dpr).width;\n    });\n    document.querySelector('#saved').textContent = `${getSaved(files, screens)} КБ`;\n</script>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Маленькому окну маленький файл",
+      "select": "#a",
+      "text": "400"
+    },
+    {
+      "id": "goal-2",
+      "title": "Телефону с плотным экраном средний",
+      "select": "#b",
+      "text": "1600"
+    },
+    {
+      "id": "goal-3",
+      "title": "Огромному экрану самый большой",
+      "select": "#c",
+      "text": "2400"
+    },
+    {
+      "id": "goal-4",
+      "title": "Экономия на троих",
+      "select": "#saved",
+      "text": "1360 КБ"
+    }
+  ],
+  "hints": [
+    "Отсортируй копию по ширине, потом ищи через `find`.",
+    "Последний элемент: `sorted.at(-1)`.",
+    "screens.reduce((sum, {slot, dpr}) => sum + heaviest - choose(files, slot, dpr).kb, 0)"
+  ],
+  "solution": "<p>Окошко 300, плотность 1: <b id=\"a\"></b></p>\n<p>Телефон 390, плотность 3: <b id=\"b\"></b></p>\n<p>Стена 3000, плотность 1: <b id=\"c\"></b></p>\n<p>Сэкономили: <b id=\"saved\"></b></p>\n\n<script type=\"module\">\n    const files = [\n        {width: 1600, kb: 280},\n        {width: 400, kb: 40},\n        {width: 2400, kb: 840},\n        {width: 800, kb: 110},\n    ];\n\n    function choose(files, slot, dpr) {\n        const sorted = files.toSorted((a, b) => a.width - b.width);\n        return sorted.find(file => file.width >= slot * dpr) ?? sorted.at(-1);\n    }\n\n    function getSaved(files, screens) {\n        const heaviest = Math.max(...files.map(file => file.kb));\n        return screens.reduce((sum, {slot, dpr}) => sum + heaviest - choose(files, slot, dpr).kb, 0);\n    }\n\n    const screens = [{slot: 300, dpr: 1}, {slot: 390, dpr: 3}, {slot: 3000, dpr: 1}];\n    ['#a', '#b', '#c'].forEach((id, index) => {\n        const {slot, dpr} = screens[index];\n        document.querySelector(id).textContent = choose(files, slot, dpr).width;\n    });\n    document.querySelector('#saved').textContent = `${getSaved(files, screens)} КБ`;\n</script>\n",
+  "explanation": "Чёткий телефон с узким экраном взял средний файл, а не маленький: точек у него втрое больше.",
+  "difficulty": "hard"
+}

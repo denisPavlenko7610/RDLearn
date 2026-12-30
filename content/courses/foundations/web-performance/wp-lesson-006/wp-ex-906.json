@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "id": "wp-ex-906",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Девять вагонов воздуха",
+  "purpose": "Написать кэш, который обновляется в фоне.",
+  "request": {
+    "programId": "nine-wagons",
+    "speaker": "ren",
+    "mood": "laugh",
+    "text": "Я больше не вожу воздух! Но теперь каждый раз гоняю поезд за одним и тем же чертежом. Сделай склад: копию отдаём сразу, а поезд тихо везёт свежую. Нет копии, ждём. Обед на склад не класть.",
+    "after": {
+      "mood": "proud",
+      "text": "Склад полон, рельсы отдыхают. Обед всё-таки кто-то положил. Это был Тимур."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Есть копия, верни её сразу, без await. Обновление запусти и не жди."
+    }
+  },
+  "statement": "Напиши `get(url)` с хранилищем `store` (`Map`). Нет копии: дождись `load(url)`, сохрани и верни. Есть копия: верни её сразу, а `load(url)` запусти в фоне и сохрани результат. Если фоновое обновление упало, старая копия остаётся.",
+  "starterCode": "<button id=\"ask\">Дай чертёж</button> <button id=\"break\">Разобрать рельсы</button>\n<p id=\"out\"></p>\n\n<script type=\"module\">\n    const store = new Map();\n    let isBroken = false;\n\n    async function load(url) {\n        const response = await fetch(url);\n        if (isBroken || !response.ok) throw new Error('Поезд не дошёл');\n        return response.text();\n    }\n\n    async function get(url) {\n        return load(url);\n    }\n\n    document.querySelector('#ask').onclick = async () => {\n        document.querySelector('#out').textContent = await get('/plans/7');\n    };\n    document.querySelector('#break').onclick = () => {\n        isBroken = true;\n    };\n</script>\n<!-- server.js -->\nlet version = 0;\nconst wait = ms => new Promise(done => setTimeout(done, ms));\n\nexport default async function () {\n    await wait(50);\n    return new Response(`чертёж ${++version}`);\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Первый раз ждём поезд",
+      "select": "#out",
+      "text": "чертёж 1",
+      "steps": [
+        "click #ask",
+        "wait 150"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Второй раз копия со склада",
+      "select": "#out",
+      "text": "чертёж 1",
+      "steps": [
+        "click #ask",
+        "wait 150",
+        "click #ask",
+        "wait 20"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "А на третий уже свежая",
+      "select": "#out",
+      "text": "чертёж 2",
+      "steps": [
+        "click #ask",
+        "wait 150",
+        "click #ask",
+        "wait 150",
+        "click #ask",
+        "wait 20"
+      ]
+    },
+    {
+      "id": "goal-4",
+      "title": "Рельсы сломались, копия цела",
+      "select": "#out",
+      "text": "чертёж 1",
+      "steps": [
+        "click #ask",
+        "wait 150",
+        "click #break",
+        "click #ask",
+        "wait 150",
+        "click #ask",
+        "wait 150"
+      ]
+    }
+  ],
+  "hints": [
+    "Проверка: `store.has(url)`.",
+    "Фоновое обещание без `catch` превратится в ошибку страницы.",
+    "load(url).then(value => store.set(url, value)).catch(() => {});"
+  ],
+  "solution": "<button id=\"ask\">Дай чертёж</button> <button id=\"break\">Разобрать рельсы</button>\n<p id=\"out\"></p>\n\n<script type=\"module\">\n    const store = new Map();\n    let isBroken = false;\n\n    async function load(url) {\n        const response = await fetch(url);\n        if (isBroken || !response.ok) throw new Error('Поезд не дошёл');\n        return response.text();\n    }\n\n    async function get(url) {\n        if (store.has(url)) {\n            load(url).then(value => store.set(url, value)).catch(() => {});\n            return store.get(url);\n        }\n        const value = await load(url);\n        store.set(url, value);\n        return value;\n    }\n\n    document.querySelector('#ask').onclick = async () => {\n        document.querySelector('#out').textContent = await get('/plans/7');\n    };\n    document.querySelector('#break').onclick = () => {\n        isBroken = true;\n    };\n</script>\n<!-- server.js -->\nlet version = 0;\nconst wait = ms => new Promise(done => setTimeout(done, ms));\n\nexport default async function () {\n    await wait(50);\n    return new Response(`чертёж ${++version}`);\n}\n",
+  "explanation": "Приём называется stale-while-revalidate. Service worker и CDN умеют его из коробки.",
+  "difficulty": "hard"
+}

@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "wp-ex-015",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Померил, потом отпилил",
+  "purpose": "Разделить чтение размеров и запись стилей.",
+  "statement": "Доски надо сделать на 10 пикселей длиннее. `read(board)` меряет, `write(board, width)` пилит, журнал пишет порядок. Перестрой цикл так, чтобы сначала шли все чтения, потом все записи.",
+  "starterCode": "<style>.board { width: 100px; height: 12px; margin: 4px; background: peru; }</style>\n<div class=\"board\"></div>\n<div class=\"board\"></div>\n<div class=\"board\"></div>\n<button>Удлинить</button>\n<p id=\"log\"></p>\n\n<script type=\"module\">\n    const boards = [...document.querySelectorAll('.board')];\n    const log = document.querySelector('#log');\n\n    const read = board => {\n        log.textContent += ' читаю';\n        return board.offsetWidth;\n    };\n    const write = (board, width) => {\n        log.textContent += ' пишу';\n        board.style.width = `${width}px`;\n    };\n\n    document.querySelector('button').onclick = () => {\n        boards.forEach(board => write(board, read(board) + 10));\n    };\n</script>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Сначала читаем, потом пишем",
+      "select": "#log",
+      "text": "читаю читаю читаю пишу пишу пишу",
+      "steps": [
+        "click button"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Доски удлинились",
+      "select": ".board",
+      "styles": {
+        "width": "110px"
+      },
+      "count": 3,
+      "steps": [
+        "click button"
+      ]
+    }
+  ],
+  "hints": [
+    "Сначала собери ширины через `map`.",
+    "Во втором цикле возьми ширину по номеру.",
+    "const widths = boards.map(read);"
+  ],
+  "solution": "<style>.board { width: 100px; height: 12px; margin: 4px; background: peru; }</style>\n<div class=\"board\"></div>\n<div class=\"board\"></div>\n<div class=\"board\"></div>\n<button>Удлинить</button>\n<p id=\"log\"></p>\n\n<script type=\"module\">\n    const boards = [...document.querySelectorAll('.board')];\n    const log = document.querySelector('#log');\n\n    const read = board => {\n        log.textContent += ' читаю';\n        return board.offsetWidth;\n    };\n    const write = (board, width) => {\n        log.textContent += ' пишу';\n        board.style.width = `${width}px`;\n    };\n\n    document.querySelector('button').onclick = () => {\n        const widths = boards.map(read);\n        boards.forEach((board, index) => write(board, widths[index] + 10));\n    };\n</script>\n",
+  "explanation": "Журнал говорит сам за себя: вместо трёх пересчётов раскладки остался один.",
+  "difficulty": "easy"
+}

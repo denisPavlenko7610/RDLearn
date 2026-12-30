@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "id": "wp-ex-913",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Палитра на все глаза",
+  "purpose": "Проверить палитру и предложить читаемый цвет текста.",
+  "request": {
+    "programId": "palette-for-all",
+    "speaker": "kai",
+    "mood": "worried",
+    "text": "Мне сказали, что моё благородное серое видят только привидения! Проверь палитру: каким писать на каждом фоне, чёрным или белым, и хватает ли контраста. Лиловый не выбрасывай, он ранимый.",
+    "after": {
+      "mood": "laugh",
+      "text": "Лиловый прошёл проверку! Плачет от счастья. Контрастно плачет."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Посчитай контраст для обоих цветов текста и возьми больший."
+    }
+  },
+  "statement": "`getContrast` готова. Напиши `getBestText(back)`: верни `#000000` или `#ffffff`, тот, у которого контраст с фоном больше. Напиши `check(text, back)`: `хорошо` от 7, `читается` от 4.5, `крупно` от 3, иначе `не видно`.",
+  "starterCode": "<p>Золотой: <b id=\"gold\"></b></p>\n<p>Лиловый: <b id=\"plum\"></b></p>\n<p>Кирпичный: <b id=\"brick\"></b></p>\n<p>Благородное серое: <b id=\"gray\"></b></p>\n<p>Серое потемнее: <b id=\"darker\"></b></p>\n\n<script type=\"module\">\n    function getLight(color) {\n        const [red, green, blue] = [1, 3, 5]\n            .map(start => parseInt(color.slice(start, start + 2), 16) / 255)\n            .map(part => (part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4));\n        return 0.2126 * red + 0.7152 * green + 0.0722 * blue;\n    }\n\n    function getContrast(first, second) {\n        const [dark, light] = [getLight(first), getLight(second)].toSorted((a, b) => a - b);\n        return (light + 0.05) / (dark + 0.05);\n    }\n\n    const getBestText = () => '#000000';\n    const check = () => 'хорошо';\n\n    const show = (id, text) => {\n        document.querySelector(id).textContent = text;\n    };\n    for (const [id, back] of [['#gold', '#ffd700'], ['#plum', '#5b2a86'], ['#brick', '#b5452c']]) {\n        const text = getBestText(back);\n        show(id, `${text}, ${check(text, back)}`);\n    }\n    show('#gray', check('#c4c4c4', '#ffffff'));\n    show('#darker', check('#8a8a8a', '#ffffff'));\n</script>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "На золотом пишем чёрным",
+      "select": "#gold",
+      "text": "#000000, хорошо"
+    },
+    {
+      "id": "goal-2",
+      "title": "На лиловом белым",
+      "select": "#plum",
+      "text": "#ffffff, хорошо"
+    },
+    {
+      "id": "goal-3",
+      "title": "На кирпичном белым",
+      "select": "#brick",
+      "text": "#ffffff, читается"
+    },
+    {
+      "id": "goal-4",
+      "title": "Серое на белом",
+      "select": "#gray",
+      "text": "не видно"
+    },
+    {
+      "id": "goal-5",
+      "title": "Серое потемнее",
+      "select": "#darker",
+      "text": "крупно"
+    }
+  ],
+  "hints": [
+    "Сравни два вызова `getContrast`.",
+    "Пороги проверяй от большего к меньшему.",
+    "return getContrast('#000000', back) > getContrast('#ffffff', back) ? '#000000' : '#ffffff';"
+  ],
+  "solution": "<p>Золотой: <b id=\"gold\"></b></p>\n<p>Лиловый: <b id=\"plum\"></b></p>\n<p>Кирпичный: <b id=\"brick\"></b></p>\n<p>Благородное серое: <b id=\"gray\"></b></p>\n<p>Серое потемнее: <b id=\"darker\"></b></p>\n\n<script type=\"module\">\n    function getLight(color) {\n        const [red, green, blue] = [1, 3, 5]\n            .map(start => parseInt(color.slice(start, start + 2), 16) / 255)\n            .map(part => (part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4));\n        return 0.2126 * red + 0.7152 * green + 0.0722 * blue;\n    }\n\n    function getContrast(first, second) {\n        const [dark, light] = [getLight(first), getLight(second)].toSorted((a, b) => a - b);\n        return (light + 0.05) / (dark + 0.05);\n    }\n\n    const getBestText = back =>\n        getContrast('#000000', back) > getContrast('#ffffff', back) ? '#000000' : '#ffffff';\n\n    function check(text, back) {\n        const ratio = getContrast(text, back);\n        if (ratio >= 7) return 'хорошо';\n        if (ratio >= 4.5) return 'читается';\n        return ratio >= 3 ? 'крупно' : 'не видно';\n    }\n\n    const show = (id, text) => {\n        document.querySelector(id).textContent = text;\n    };\n    for (const [id, back] of [['#gold', '#ffd700'], ['#plum', '#5b2a86'], ['#brick', '#b5452c']]) {\n        const text = getBestText(back);\n        show(id, `${text}, ${check(text, back)}`);\n    }\n    show('#gray', check('#c4c4c4', '#ffffff'));\n    show('#darker', check('#8a8a8a', '#ffffff'));\n</script>\n",
+  "explanation": "Одно из двух, чёрный или белый, читается на любом фоне. А вот серый не обещает ничего.",
+  "difficulty": "hard"
+}

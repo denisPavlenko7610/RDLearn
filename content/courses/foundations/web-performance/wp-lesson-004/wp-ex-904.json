@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "wp-ex-904",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Поднос с пределом",
+  "purpose": "Проверить сборку по пределам веса.",
+  "request": {
+    "programId": "tray-limit",
+    "speaker": "sam",
+    "mood": "laugh",
+    "text": "Поднос держит двести, а мне опять грузят люстру! Сделай весы: каждому файлу свой предел, кто тяжелее, того называем по имени. Люстру я всё равно спрячу, но хотя бы осознанно.",
+    "after": {
+      "mood": "happy",
+      "text": "Весы работают. Люстра призналась и ушла в отдельный файл."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Предел ищи по имени без хеша. Нет своего, бери общий."
+    }
+  },
+  "statement": "Имена файлов с хешем: `main-a81c.js`. Напиши `findHeavy(files, limits)`: предел ищи по части имени до дефиса, а если его нет, бери `limits.default`. Верни строки `main: +20 КБ` для всех, кто превысил, от самого большого превышения.",
+  "starterCode": "<p>Не помещаются: <b id=\"out\"></b></p>\n\n<script type=\"module\">\n    const files = [\n        {name: 'main-a81c.js', kb: 170},\n        {name: 'chart-77fe.js', kb: 190},\n        {name: 'editor-0b3d.js', kb: 300},\n        {name: 'about-c0de.js', kb: 100},\n    ];\n    const limits = {main: 150, editor: 300, default: 100};\n\n    function findHeavy(files, limits) {\n        return files.map(({name}) => name);\n    }\n\n    document.querySelector('#out').textContent = findHeavy(files, limits).join(', ');\n</script>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Нашлись двое, самый наглый первый",
+      "select": "#out",
+      "text": "chart: +90 КБ, main: +20 КБ"
+    }
+  ],
+  "hints": [
+    "Имя без хеша: `file.name.split('-')[0]`.",
+    "Сначала посчитай превышение, потом отсеки и отсортируй.",
+    "limits[name] ?? limits.default"
+  ],
+  "solution": "<p>Не помещаются: <b id=\"out\"></b></p>\n\n<script type=\"module\">\n    const files = [\n        {name: 'main-a81c.js', kb: 170},\n        {name: 'chart-77fe.js', kb: 190},\n        {name: 'editor-0b3d.js', kb: 300},\n        {name: 'about-c0de.js', kb: 100},\n    ];\n    const limits = {main: 150, editor: 300, default: 100};\n\n    function findHeavy(files, limits) {\n        return files\n            .map(({name, kb}) => {\n                const [short] = name.split('-');\n                return {short, extra: kb - (limits[short] ?? limits.default)};\n            })\n            .filter(({extra}) => extra > 0)\n            .toSorted((a, b) => b.extra - a.extra)\n            .map(({short, extra}) => `${short}: +${extra} КБ`);\n    }\n\n    document.querySelector('#out').textContent = findHeavy(files, limits).join(', ');\n</script>\n",
+  "explanation": "Такая проверка в сборке отвечает на вопрос «когда страница потяжелела» с точностью до коммита.",
+  "difficulty": "hard"
+}

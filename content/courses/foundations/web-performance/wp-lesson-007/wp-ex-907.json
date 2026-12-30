@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "id": "wp-ex-907",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Тоннель с передышками",
+  "purpose": "Обработать длинный список по времени, а не по счёту.",
+  "request": {
+    "programId": "polite-tunnel",
+    "speaker": "timur",
+    "mood": "laugh",
+    "text": "Камни разные: один щёлкаю семечкой, другой грызу минуту. Сделай передышки по часам: поработал двадцать миллисекунд, поднял голову, послушал. Обед я больше не пропущу.",
+    "after": {
+      "mood": "happy",
+      "text": "Слышу всё! Обед, ужин и что тоннель опять не туда. Но вовремя!"
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Запоминай время начала куска. После паузы начни отсчёт заново."
+    }
+  },
+  "statement": "Напиши `processAll(items, work)`: выполни `work` для каждого элемента и верни список результатов. Если с начала куска прошло 20 мс или больше, вызови `await pause()` и засеки время заново. Без нужды не останавливайся.",
+  "starterCode": "<button id=\"small\">200 камешков</button> <button id=\"big\">40 валунов</button>\n<p id=\"light\"></p>\n<p>Пауз: <b id=\"pauses\">0</b></p>\n<p id=\"enough\"></p>\n<p id=\"toomany\"></p>\n\n<script type=\"module\">\n    const show = (id, text) => {\n        document.querySelector(id).textContent = text;\n    };\n    let pauses = 0;\n\n    function pause() {\n        pauses++;\n        return new Promise(done => setTimeout(done));\n    }\n\n    function dig(ms) {\n        const end = performance.now() + ms;\n        while (performance.now() < end);\n    }\n\n    async function processAll(items, work) {\n        const results = [];\n        for (const item of items) {\n            results.push(work(item));\n            await pause();\n        }\n        return results;\n    }\n\n    document.querySelector('#small').onclick = async () => {\n        pauses = 0;\n        const stones = Array.from({length: 200}, (item, index) => index + 1);\n        const results = await processAll(stones, stone => stone);\n        show('#light', `${results.length} камней, последний ${results.at(-1)}`);\n        show('#pauses', pauses);\n    };\n    document.querySelector('#big').onclick = async () => {\n        pauses = 0;\n        await processAll(Array(40).fill(4), dig);\n        show('#enough', pauses >= 2 ? 'слышу' : 'не слышу');\n        show('#toomany', pauses < 30 ? 'копаю' : 'только отдыхаю');\n    };\n</script>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Все результаты по порядку",
+      "select": "#light",
+      "text": "200 камней, последний 200",
+      "steps": [
+        "click #small",
+        "wait 100"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Лёгкая работа без пауз",
+      "select": "#pauses",
+      "text": "0",
+      "steps": [
+        "click #small",
+        "wait 100"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Тяжёлая работа с паузами",
+      "select": "#enough",
+      "text": "слышу",
+      "steps": [
+        "click #big",
+        "wait 500"
+      ]
+    },
+    {
+      "id": "goal-4",
+      "title": "Но не после каждого камня",
+      "select": "#toomany",
+      "text": "копаю",
+      "steps": [
+        "click #big",
+        "wait 500"
+      ]
+    }
+  ],
+  "hints": [
+    "Начало куска: `let start = performance.now();`",
+    "Проверяй время после каждого элемента.",
+    "if (performance.now() - start >= 20) { await pause(); start = performance.now(); }"
+  ],
+  "solution": "<button id=\"small\">200 камешков</button> <button id=\"big\">40 валунов</button>\n<p id=\"light\"></p>\n<p>Пауз: <b id=\"pauses\">0</b></p>\n<p id=\"enough\"></p>\n<p id=\"toomany\"></p>\n\n<script type=\"module\">\n    const show = (id, text) => {\n        document.querySelector(id).textContent = text;\n    };\n    let pauses = 0;\n\n    function pause() {\n        pauses++;\n        return new Promise(done => setTimeout(done));\n    }\n\n    function dig(ms) {\n        const end = performance.now() + ms;\n        while (performance.now() < end);\n    }\n\n    async function processAll(items, work) {\n        const results = [];\n        let start = performance.now();\n        for (const item of items) {\n            results.push(work(item));\n            if (performance.now() - start >= 20) {\n                await pause();\n                start = performance.now();\n            }\n        }\n        return results;\n    }\n\n    document.querySelector('#small').onclick = async () => {\n        pauses = 0;\n        const stones = Array.from({length: 200}, (item, index) => index + 1);\n        const results = await processAll(stones, stone => stone);\n        show('#light', `${results.length} камней, последний ${results.at(-1)}`);\n        show('#pauses', pauses);\n    };\n    document.querySelector('#big').onclick = async () => {\n        pauses = 0;\n        await processAll(Array(40).fill(4), dig);\n        show('#enough', pauses >= 2 ? 'слышу' : 'не слышу');\n        show('#toomany', pauses < 30 ? 'копаю' : 'только отдыхаю');\n    };\n</script>\n",
+  "explanation": "Двести лёгких камней прошли без единой паузы, а тяжёлые с несколькими. Число пауз зависит от работы, а не от списка.",
+  "difficulty": "hard"
+}

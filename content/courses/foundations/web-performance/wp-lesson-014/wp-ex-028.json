@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "id": "wp-ex-028",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Точно отцепить?",
+  "purpose": "Спросить в окне и получить ответ.",
+  "statement": "Напиши `ask()`: открой окно через `showModal()` и верни обещание, которое по событию `close` станет `true`, если `returnValue` равен `yes`. Кнопки закрывают окно сами. Перед открытием очисти `returnValue`.",
+  "starterCode": "<button id=\"detach\">Отцепить вагон</button>\n<p id=\"out\"></p>\n\n<dialog aria-labelledby=\"question\">\n    <h2 id=\"question\">Точно отцепить?</h2>\n    <form method=\"dialog\">\n        <button id=\"no\" value=\"no\">Нет</button>\n        <button id=\"yes\" value=\"yes\">Да</button>\n    </form>\n    <button id=\"escape\">Как будто Escape</button>\n</dialog>\n\n<script type=\"module\">\n    const dialog = document.querySelector('dialog');\n    // Форма в уроке не отправляется сама, поэтому окно закрывает этот код.\n    dialog.querySelectorAll('form button').forEach(button => {\n        button.onclick = () => dialog.close(button.value);\n    });\n    document.querySelector('#escape').onclick = () => dialog.close();\n\n    function ask() {\n        dialog.showModal();\n        return true;\n    }\n\n    document.querySelector('#detach').onclick = async () => {\n        document.querySelector('#out').textContent = (await ask()) ? 'Вагон отцеплен' : 'Едем вместе';\n    };\n</script>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Окно открылось",
+      "select": "dialog[open]",
+      "count": 1,
+      "steps": [
+        "click #detach"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Согласились",
+      "select": "#out",
+      "text": "Вагон отцеплен",
+      "steps": [
+        "click #detach",
+        "click #yes",
+        "wait 60"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Отказались",
+      "select": "#out",
+      "text": "Едем вместе",
+      "steps": [
+        "click #detach",
+        "click #no",
+        "wait 60"
+      ]
+    },
+    {
+      "id": "goal-4",
+      "title": "Прошлый ответ не помнится",
+      "select": "#out",
+      "text": "Едем вместе",
+      "steps": [
+        "click #detach",
+        "click #yes",
+        "wait 60",
+        "click #detach",
+        "click #escape",
+        "wait 60"
+      ]
+    }
+  ],
+  "hints": [
+    "Обещание: `new Promise(resolve => …)`.",
+    "Слушай `close` один раз: `{once: true}`.",
+    "dialog.addEventListener('close', () => resolve(dialog.returnValue === 'yes'), {once: true});"
+  ],
+  "solution": "<button id=\"detach\">Отцепить вагон</button>\n<p id=\"out\"></p>\n\n<dialog aria-labelledby=\"question\">\n    <h2 id=\"question\">Точно отцепить?</h2>\n    <form method=\"dialog\">\n        <button id=\"no\" value=\"no\">Нет</button>\n        <button id=\"yes\" value=\"yes\">Да</button>\n    </form>\n    <button id=\"escape\">Как будто Escape</button>\n</dialog>\n\n<script type=\"module\">\n    const dialog = document.querySelector('dialog');\n    // Форма в уроке не отправляется сама, поэтому окно закрывает этот код.\n    dialog.querySelectorAll('form button').forEach(button => {\n        button.onclick = () => dialog.close(button.value);\n    });\n    document.querySelector('#escape').onclick = () => dialog.close();\n\n    function ask() {\n        return new Promise(resolve => {\n            dialog.returnValue = '';\n            dialog.addEventListener('close', () => resolve(dialog.returnValue === 'yes'), {once: true});\n            dialog.showModal();\n        });\n    }\n\n    document.querySelector('#detach').onclick = async () => {\n        document.querySelector('#out').textContent = (await ask()) ? 'Вагон отцеплен' : 'Едем вместе';\n    };\n</script>\n",
+  "explanation": "Окно превратилось в обычную функцию: `if (await ask()) …`. А Escape честно означает «нет».",
+  "difficulty": "medium"
+}

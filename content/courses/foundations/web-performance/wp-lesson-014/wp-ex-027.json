@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "wp-ex-027",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Раскрывашка без кода",
+  "purpose": "Сделать список вопросов на готовом теге.",
+  "statement": "Сделай из вопроса и ответа блок `<details>`: вопрос в `<summary>`, ответ в `<p>` после него. Первый блок пусть будет открыт сразу (`open`), второй закрыт.",
+  "starterCode": "<h1>Вопросы пассажиров</h1>\n<h2>Куда идёт поезд?</h2>\n<p>Туда.</p>\n<h2>А обратно?</h2>\n<p>Тоже туда, но с другой стороны.</p>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Два вопроса",
+      "select": "details > summary:first-child",
+      "count": 2
+    },
+    {
+      "id": "goal-2",
+      "title": "Первый открыт",
+      "select": "details:nth-of-type(1)[open] > summary",
+      "text": "Куда идёт поезд?",
+      "count": 1
+    },
+    {
+      "id": "goal-3",
+      "title": "Второй закрыт",
+      "select": "details:nth-of-type(2):not([open]) > summary",
+      "text": "А обратно?",
+      "count": 1
+    },
+    {
+      "id": "goal-4",
+      "title": "Ответы внутри",
+      "select": "details > p",
+      "count": 2
+    }
+  ],
+  "hints": [
+    "`<summary>` стоит первым внутри `<details>`.",
+    "Открытому добавь атрибут `open`.",
+    "<details open><summary>Куда идёт поезд?</summary><p>Туда.</p></details>"
+  ],
+  "solution": "<h1>Вопросы пассажиров</h1>\n<details open>\n    <summary>Куда идёт поезд?</summary>\n    <p>Туда.</p>\n</details>\n<details>\n    <summary>А обратно?</summary>\n    <p>Тоже туда, но с другой стороны.</p>\n</details>\n",
+  "explanation": "Enter, пробел и поиск по странице уже работают. Кода ноль строк.",
+  "difficulty": "easy"
+}

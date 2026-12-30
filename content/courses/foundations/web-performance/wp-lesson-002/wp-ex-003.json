@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "wp-ex-003",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Билет без очереди",
+  "purpose": "Пометить главный файл и чужой сервер.",
+  "statement": "Добавь в `<head>` две строки: ранняя загрузка картинки `/examples/station.svg` через `preload` с `as=\"image\"` и раннее знакомство с `https://maps.example` через `preconnect`.",
+  "starterCode": "<!doctype html>\n<html lang=\"ru\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Станция</title>\n</head>\n<body>\n    <h1>Станция Горизонт</h1>\n    <img src=\"/examples/station.svg\" alt=\"Станция ночью\" width=\"400\" height=\"220\">\n</body>\n</html>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Картинка грузится заранее",
+      "select": "link[rel=\"preload\"]",
+      "attributes": {
+        "as": "image",
+        "href": "/examples/station.svg"
+      },
+      "count": 1
+    },
+    {
+      "id": "goal-2",
+      "title": "С картами уже поздоровались",
+      "select": "link[rel=\"preconnect\"]",
+      "attributes": {
+        "href": "https://maps.example"
+      },
+      "count": 1
+    }
+  ],
+  "hints": [
+    "Обе строки это тег `<link>`.",
+    "Вид связи пишут в `rel`, адрес в `href`.",
+    "<link rel=\"preconnect\" href=\"https://maps.example\">"
+  ],
+  "solution": "<!doctype html>\n<html lang=\"ru\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Станция</title>\n    <link rel=\"preload\" as=\"image\" href=\"/examples/station.svg\">\n    <link rel=\"preconnect\" href=\"https://maps.example\">\n</head>\n<body>\n    <h1>Станция Горизонт</h1>\n    <img src=\"/examples/station.svg\" alt=\"Станция ночью\" width=\"400\" height=\"220\">\n</body>\n</html>\n",
+  "explanation": "Картинка начнёт качаться раньше, чем браузер дойдёт до тега `<img>`.",
+  "difficulty": "easy"
+}

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "wp-ex-004",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Кого ждёт экран",
+  "purpose": "Посчитать момент первого кадра.",
+  "statement": "Напиши `getFirstPaint(files)`: верни самое позднее время `end` среди тех, кто держит экран. Держат стили (`kind: 'css'`) и скрипты без `defer`. Картинки не держат. Если никто не держит, верни `end` первого файла, это HTML.",
+  "starterCode": "<p>Обычный скрипт: <b id=\"a\"></b></p>\n<p>С defer: <b id=\"b\"></b></p>\n<p>Без стилей и скриптов: <b id=\"c\"></b></p>\n\n<script type=\"module\">\n    const html = {kind: 'html', end: 200};\n    const css = {kind: 'css', end: 600};\n    const script = {kind: 'script', end: 1100};\n    const image = {kind: 'image', end: 3000};\n\n    function getFirstPaint(files) {\n        return Math.max(...files.map(file => file.end));\n    }\n\n    const show = (id, files) => {\n        document.querySelector(id).textContent = getFirstPaint(files);\n    };\n    show('#a', [html, css, script, image]);\n    show('#b', [html, css, {...script, defer: true}, image]);\n    show('#c', [html, image]);\n</script>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Скрипт держит",
+      "select": "#a",
+      "text": "1100"
+    },
+    {
+      "id": "goal-2",
+      "title": "Скрипт с defer уже нет",
+      "select": "#b",
+      "text": "600"
+    },
+    {
+      "id": "goal-3",
+      "title": "Только текст и картинка",
+      "select": "#c",
+      "text": "200"
+    }
+  ],
+  "hints": [
+    "Отбери нужных через `filter`.",
+    "Самое позднее: `Math.max(...times)`.",
+    "Math.max(files[0].end, ...blockers.map(file => file.end))"
+  ],
+  "solution": "<p>Обычный скрипт: <b id=\"a\"></b></p>\n<p>С defer: <b id=\"b\"></b></p>\n<p>Без стилей и скриптов: <b id=\"c\"></b></p>\n\n<script type=\"module\">\n    const html = {kind: 'html', end: 200};\n    const css = {kind: 'css', end: 600};\n    const script = {kind: 'script', end: 1100};\n    const image = {kind: 'image', end: 3000};\n\n    function getFirstPaint(files) {\n        const blockers = files.filter(({kind, defer}) => kind === 'css' || (kind === 'script' && !defer));\n        return Math.max(files[0].end, ...blockers.map(file => file.end));\n    }\n\n    const show = (id, files) => {\n        document.querySelector(id).textContent = getFirstPaint(files);\n    };\n    show('#a', [html, css, script, image]);\n    show('#b', [html, css, {...script, defer: true}, image]);\n    show('#c', [html, image]);\n</script>\n",
+  "explanation": "С `defer` скрипт остался таким же большим. Просто его перестали ждать.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "wp-ex-001",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Светофор скорости",
+  "purpose": "Запомнить границы хороших и плохих чисел.",
+  "statement": "Допиши `rate(name, value)`. Границы лежат в `limits`: первое число ещё «хорошо», второе ещё «так себе», больше второго «плохо».",
+  "starterCode": "<ul id=\"list\"></ul>\n\n<script type=\"module\">\n    const limits = {LCP: [2500, 4000], INP: [200, 500], CLS: [0.1, 0.25]};\n\n    function rate(name, value) {\n        return 'хорошо';\n    }\n\n    const measures = [['LCP', 2000], ['LCP', 3000], ['INP', 200], ['INP', 700], ['CLS', 0.3]];\n    document.querySelector('#list').innerHTML = measures\n        .map(([name, value], index) => `<li>${name} ${value}: <b id=\"r${index}\">${rate(name, value)}</b></li>`)\n        .join('');\n</script>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "LCP 2 секунды",
+      "select": "#r0",
+      "text": "хорошо"
+    },
+    {
+      "id": "goal-2",
+      "title": "LCP 3 секунды",
+      "select": "#r1",
+      "text": "так себе"
+    },
+    {
+      "id": "goal-3",
+      "title": "INP ровно на границе",
+      "select": "#r2",
+      "text": "хорошо"
+    },
+    {
+      "id": "goal-4",
+      "title": "INP 700 мс",
+      "select": "#r3",
+      "text": "плохо"
+    },
+    {
+      "id": "goal-5",
+      "title": "CLS 0,3",
+      "select": "#r4",
+      "text": "плохо"
+    }
+  ],
+  "hints": [
+    "Достань пару: `const [good, poor] = limits[name];`",
+    "Проверяй сначала хорошее, потом среднее.",
+    "if (value <= good) return 'хорошо';"
+  ],
+  "solution": "<ul id=\"list\"></ul>\n\n<script type=\"module\">\n    const limits = {LCP: [2500, 4000], INP: [200, 500], CLS: [0.1, 0.25]};\n\n    function rate(name, value) {\n        const [good, poor] = limits[name];\n        if (value <= good) return 'хорошо';\n        return value <= poor ? 'так себе' : 'плохо';\n    }\n\n    const measures = [['LCP', 2000], ['LCP', 3000], ['INP', 200], ['INP', 700], ['CLS', 0.3]];\n    document.querySelector('#list').innerHTML = measures\n        .map(([name, value], index) => `<li>${name} ${value}: <b id=\"r${index}\">${rate(name, value)}</b></li>`)\n        .join('');\n</script>\n",
+  "explanation": "Между «хорошо» и «плохо» есть полоса, где чинить стоит, но можно успеть попить какао.",
+  "difficulty": "easy"
+}

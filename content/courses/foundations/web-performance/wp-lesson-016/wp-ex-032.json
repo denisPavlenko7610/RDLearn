@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "wp-ex-032",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Стало ли лучше",
+  "purpose": "Сравнить замеры до и после и не обмануть себя.",
+  "statement": "Напиши `compare(before, after)`. Для каждого имени из `before` верни строку: `LCP: лучше на 40%`, `INP: хуже на 50%` или `CLS: без изменений`, если разница меньше 5%. Меньше значит лучше. Проценты округли.",
+  "starterCode": "<ul id=\"out\"></ul>\n\n<script type=\"module\">\n    const before = {LCP: 4000, INP: 160, CLS: 0.1};\n    const after = {LCP: 2400, INP: 240, CLS: 0.102};\n\n    function compare(before, after) {\n        return Object.keys(before).map(name => `${name}: лучше`);\n    }\n\n    document.querySelector('#out').innerHTML = compare(before, after).map(text => `<li>${text}</li>`).join('');\n</script>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "LCP ускорили",
+      "select": "#out li:nth-child(1)",
+      "text": "LCP: лучше на 40%"
+    },
+    {
+      "id": "goal-2",
+      "title": "INP испортили",
+      "select": "#out li:nth-child(2)",
+      "text": "INP: хуже на 50%"
+    },
+    {
+      "id": "goal-3",
+      "title": "CLS не изменился",
+      "select": "#out li:nth-child(3)",
+      "text": "CLS: без изменений"
+    }
+  ],
+  "hints": [
+    "Разница: `(after[name] - before[name]) / before[name] * 100`.",
+    "Знак убирает `Math.abs`.",
+    "if (Math.abs(change) < 5) return `${name}: без изменений`;"
+  ],
+  "solution": "<ul id=\"out\"></ul>\n\n<script type=\"module\">\n    const before = {LCP: 4000, INP: 160, CLS: 0.1};\n    const after = {LCP: 2400, INP: 240, CLS: 0.102};\n\n    function compare(before, after) {\n        return Object.keys(before).map(name => {\n            const change = ((after[name] - before[name]) / before[name]) * 100;\n            if (Math.abs(change) < 5) return `${name}: без изменений`;\n            return `${name}: ${change < 0 ? 'лучше' : 'хуже'} на ${Math.round(Math.abs(change))}%`;\n        });\n    }\n\n    document.querySelector('#out').innerHTML = compare(before, after).map(text => `<li>${text}</li>`).join('');\n</script>\n",
+  "explanation": "Замеры всегда немного пляшут. Разница в 2% это погода, а не победа.",
+  "difficulty": "medium"
+}

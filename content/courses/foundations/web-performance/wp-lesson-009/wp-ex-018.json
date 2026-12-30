@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "id": "wp-ex-018",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Живёт в данных",
+  "purpose": "Сохранить отметки, когда строки рисуются заново.",
+  "statement": "Окно показывает три папки, кнопки листают. Отметка пропадает, если уйти и вернуться. Храни номера отмеченных папок в `marked` и расставляй их при каждой отрисовке.",
+  "starterCode": "<style>.marked { background: gold; color: black; }</style>\n<ul id=\"window\"></ul>\n<button id=\"up\">Вверх</button> <button id=\"down\">Вниз</button>\n\n<script type=\"module\">\n    const marked = new Set();\n    let first = 1;\n\n    function draw() {\n        const items = [first, first + 1, first + 2].map(number => {\n            const item = document.createElement('li');\n            item.textContent = `Папка ${number}`;\n            item.onclick = () => item.classList.toggle('marked');\n            return item;\n        });\n        document.querySelector('#window').replaceChildren(...items);\n    }\n\n    document.querySelector('#down').onclick = () => {\n        first += 3;\n        draw();\n    };\n    document.querySelector('#up').onclick = () => {\n        first = Math.max(1, first - 3);\n        draw();\n    };\n    draw();\n</script>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Отметка видна",
+      "select": "#window li.marked",
+      "text": "Папка 2",
+      "count": 1,
+      "steps": [
+        "click #window li:nth-child(2)"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Пережила прокрутку",
+      "select": "#window li.marked",
+      "text": "Папка 2",
+      "count": 1,
+      "steps": [
+        "click #window li:nth-child(2)",
+        "click #down",
+        "click #up"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "На другой странице её нет",
+      "select": "#window li.marked",
+      "count": 0,
+      "steps": [
+        "click #window li:nth-child(2)",
+        "click #down"
+      ]
+    },
+    {
+      "id": "goal-4",
+      "title": "Второй клик снимает",
+      "select": "#window li.marked",
+      "count": 0,
+      "steps": [
+        "click #window li:nth-child(2)",
+        "click #window li:nth-child(2)"
+      ]
+    }
+  ],
+  "hints": [
+    "`marked` уже есть, это `Set`.",
+    "Клик меняет данные, потом зовёт `draw()`.",
+    "item.className = marked.has(number) ? 'marked' : '';"
+  ],
+  "solution": "<style>.marked { background: gold; color: black; }</style>\n<ul id=\"window\"></ul>\n<button id=\"up\">Вверх</button> <button id=\"down\">Вниз</button>\n\n<script type=\"module\">\n    const marked = new Set();\n    let first = 1;\n\n    function draw() {\n        const items = [first, first + 1, first + 2].map(number => {\n            const item = document.createElement('li');\n            item.textContent = `Папка ${number}`;\n            item.className = marked.has(number) ? 'marked' : '';\n            item.onclick = () => {\n                if (!marked.delete(number)) marked.add(number);\n                draw();\n            };\n            return item;\n        });\n        document.querySelector('#window').replaceChildren(...items);\n    }\n\n    document.querySelector('#down').onclick = () => {\n        first += 3;\n        draw();\n    };\n    document.querySelector('#up').onclick = () => {\n        first = Math.max(1, first - 3);\n        draw();\n    };\n    draw();\n</script>\n",
+  "explanation": "Строка на экране временная. Правда о папке лежит в `marked`.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "wp-ex-005",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Галерея без прыжков",
+  "purpose": "Расставить картинкам место и очередь.",
+  "statement": "Обеим картинкам дай `width=\"200\"` и `height=\"120\"`. Первой добавь `fetchpriority=\"high\"`, второй `loading=\"lazy\"`.",
+  "starterCode": "<h1>Афиши Кая</h1>\n<img src=\"/examples/station.svg\" alt=\"Станция ночью\">\n<p>А внизу висит самая любимая.</p>\n<img src=\"/examples/cocoa.svg\" alt=\"Кружка какао\">\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Обе держат место",
+      "select": "img[width=\"200\"][height=\"120\"]",
+      "count": 2
+    },
+    {
+      "id": "goal-2",
+      "title": "Первая едет без очереди",
+      "select": "img:first-of-type",
+      "attributes": {
+        "fetchpriority": "high"
+      },
+      "count": 1
+    },
+    {
+      "id": "goal-3",
+      "title": "Первая не ленится",
+      "select": "img:first-of-type[loading=\"lazy\"]",
+      "count": 0
+    },
+    {
+      "id": "goal-4",
+      "title": "Вторая подождёт",
+      "select": "img:last-of-type",
+      "attributes": {
+        "loading": "lazy"
+      },
+      "count": 1
+    }
+  ],
+  "hints": [
+    "Все четыре слова это атрибуты тега `<img>`.",
+    "Первая картинка ленивой быть не должна.",
+    "<img src=\"/examples/cocoa.svg\" alt=\"Какао\" width=\"200\" height=\"120\" loading=\"lazy\">"
+  ],
+  "solution": "<h1>Афиши Кая</h1>\n<img src=\"/examples/station.svg\" alt=\"Станция ночью\" width=\"200\" height=\"120\" fetchpriority=\"high\">\n<p>А внизу висит самая любимая.</p>\n<img src=\"/examples/cocoa.svg\" alt=\"Кружка какао\" width=\"200\" height=\"120\" loading=\"lazy\">\n",
+  "explanation": "Текст между картинками теперь стоит на месте с самого первого кадра.",
+  "difficulty": "easy"
+}

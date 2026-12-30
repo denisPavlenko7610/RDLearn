@@ -1263,3 +1263,24 @@
 | Рен | three-engines | fs-ex-914 |
 | Арсен | bridge-guards | fs-ex-915 |
 | Даша | new-shift-log | fs-ex-916 |
+
+### Скорость и доступность страниц
+
+| Герой | Идентификатор программы | Задание |
+|---|---|---|
+| Иона | iona-stopwatch | wp-ex-901 |
+| Арсен | late-orchestra | wp-ex-902 |
+| Кай | poster-diet | wp-ex-903 |
+| Сэм | tray-limit | wp-ex-904 |
+| Лада | cat-shelf | wp-ex-905 |
+| Рен | nine-wagons | wp-ex-906 |
+| Тимур | polite-tunnel | wp-ex-907 |
+| Марк | measured-tunnel | wp-ex-908 |
+| Вера | whole-archive | wp-ex-909 |
+| Даша | lights-from-space | wp-ex-910 |
+| Мира | no-mouse-console | wp-ex-911 |
+| Сэм | boiled-button | wp-ex-912 |
+| Кай | palette-for-all | wp-ex-913 |
+| Арсен | room-with-exit | wp-ex-914 |
+| Аравинд | ready-cake | wp-ex-915 |
+| Даша | honest-train | wp-ex-916 |

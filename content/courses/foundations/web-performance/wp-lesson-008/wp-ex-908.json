@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "id": "wp-ex-908",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Измеренный тоннель",
+  "purpose": "Собрать планировщик, который читает и пишет раздельно.",
+  "request": {
+    "programId": "measured-tunnel",
+    "speaker": "mark",
+    "mood": "thinking",
+    "text": "Бригад стало три, и каждая мерит и пилит, когда ей вздумается. Нужен бригадир: сначала все мерят, потом все пилят. Попросили пилить во время замера, успей в тот же кадр.",
+    "after": {
+      "mood": "laugh",
+      "text": "Бригады работают хором. Поют тоже хором, но это уже не просил никто."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Очередей две. Кадр заказывай один раз, пока он не наступил."
+    }
+  },
+  "statement": "Напиши `measure(task)` и `mutate(task)`. Они кладут задачу в свою очередь и один раз заказывают `flush` через `requestAnimationFrame`. `flush` выполняет все замеры, потом все изменения, включая добавленные во время замеров. Следующий заказ после кадра снова работает.",
+  "starterCode": "<button id=\"two\">Две бригады</button> <button id=\"nested\">Бригада В</button>\n<p id=\"log\"></p>\n<p>Кадров: <b id=\"frames\">0</b></p>\n\n<script type=\"module\">\n    const log = document.querySelector('#log');\n    const say = text => {\n        log.textContent += ` ${text}`;\n    };\n\n    function onNextFrame(action) {\n        document.querySelector('#frames').textContent++;\n        // Скрытая страница кадров не рисует, поэтому есть запасной таймер.\n        let isDone = false;\n        const run = () => {\n            if (isDone) return;\n            isDone = true;\n            action();\n        };\n        requestAnimationFrame(run);\n        setTimeout(run, 30);\n    }\n\n    const measure = task => onNextFrame(task);\n    const mutate = task => onNextFrame(task);\n\n    document.querySelector('#two').onclick = () => {\n        log.textContent = '';\n        for (const team of ['А', 'Б']) {\n            mutate(() => say(`пилю ${team}`));\n            measure(() => say(`мерю ${team}`));\n        }\n    };\n    document.querySelector('#nested').onclick = () => {\n        log.textContent = '';\n        measure(() => {\n            say('мерю В');\n            mutate(() => say('пилю В'));\n        });\n    };\n</script>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Замеры первыми",
+      "select": "#log",
+      "text": "мерю А мерю Б пилю А пилю Б",
+      "steps": [
+        "click #two",
+        "wait 80"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Просьба во время замера успела",
+      "select": "#log",
+      "text": "мерю В пилю В",
+      "steps": [
+        "click #nested",
+        "wait 80"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Кадр заказан один раз",
+      "select": "#frames",
+      "text": "1",
+      "steps": [
+        "click #two",
+        "wait 80"
+      ]
+    },
+    {
+      "id": "goal-4",
+      "title": "Второй раз тоже работает",
+      "select": "#frames",
+      "text": "2",
+      "steps": [
+        "click #two",
+        "wait 80",
+        "click #two",
+        "wait 80"
+      ]
+    }
+  ],
+  "hints": [
+    "Заказан ли кадр, помнит флаг `isScheduled`.",
+    "В `flush` сначала сними флаг, потом разбирай очереди.",
+    "while (reads.length) reads.shift()();"
+  ],
+  "solution": "<button id=\"two\">Две бригады</button> <button id=\"nested\">Бригада В</button>\n<p id=\"log\"></p>\n<p>Кадров: <b id=\"frames\">0</b></p>\n\n<script type=\"module\">\n    const log = document.querySelector('#log');\n    const say = text => {\n        log.textContent += ` ${text}`;\n    };\n\n    function onNextFrame(action) {\n        document.querySelector('#frames').textContent++;\n        // Скрытая страница кадров не рисует, поэтому есть запасной таймер.\n        let isDone = false;\n        const run = () => {\n            if (isDone) return;\n            isDone = true;\n            action();\n        };\n        requestAnimationFrame(run);\n        setTimeout(run, 30);\n    }\n\n    const reads = [];\n    const writes = [];\n    let isScheduled = false;\n\n    function flush() {\n        isScheduled = false;\n        while (reads.length) reads.shift()();\n        while (writes.length) writes.shift()();\n    }\n\n    function add(queue, task) {\n        queue.push(task);\n        if (isScheduled) return;\n        isScheduled = true;\n        onNextFrame(flush);\n    }\n\n    const measure = task => add(reads, task);\n    const mutate = task => add(writes, task);\n\n    document.querySelector('#two').onclick = () => {\n        log.textContent = '';\n        for (const team of ['А', 'Б']) {\n            mutate(() => say(`пилю ${team}`));\n            measure(() => say(`мерю ${team}`));\n        }\n    };\n    document.querySelector('#nested').onclick = () => {\n        log.textContent = '';\n        measure(() => {\n            say('мерю В');\n            mutate(() => say('пилю В'));\n        });\n    };\n</script>\n",
+  "explanation": "Библиотека FastDOM устроена именно так. Теперь ты можешь написать её за чаем.",
+  "difficulty": "hard"
+}

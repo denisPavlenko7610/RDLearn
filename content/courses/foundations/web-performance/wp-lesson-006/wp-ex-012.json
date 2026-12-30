@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "wp-ex-012",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Стоит ли сжимать",
+  "purpose": "Измерить настоящий выигрыш от сжатия.",
+  "statement": "Напиши `isWorth(text)`: сожми текст через `CompressionStream('gzip')` и верни `true`, если сжатый хотя бы на 10% легче исходного. Размер исходного: `new Blob([text]).size`.",
+  "starterCode": "<p>Сто раз «гайка»: <b id=\"repeat\"></b></p>\n<p>Слово «болт»: <b id=\"short\"></b></p>\n<p>Случайные байты: <b id=\"random\"></b></p>\n\n<script type=\"module\">\n    const isWorth = async text => text.length > 0;\n\n    const random = crypto.getRandomValues(new Uint8Array(2000));\n    const show = async (id, text) => {\n        document.querySelector(id).textContent = (await isWorth(text)) ? 'стоит' : 'не стоит';\n    };\n    await show('#repeat', 'гайка '.repeat(100));\n    await show('#short', 'болт');\n    await show('#random', random);\n</script>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Повторяющийся текст стоит",
+      "select": "#repeat",
+      "text": "стоит"
+    },
+    {
+      "id": "goal-2",
+      "title": "Короткий не стоит",
+      "select": "#short",
+      "text": "не стоит"
+    },
+    {
+      "id": "goal-3",
+      "title": "Случайный не стоит",
+      "select": "#random",
+      "text": "не стоит"
+    }
+  ],
+  "hints": [
+    "Поток из текста: `new Blob([text]).stream()`.",
+    "Собрать поток обратно: `new Response(stream).arrayBuffer()`.",
+    "return size < new Blob([text]).size * 0.9;"
+  ],
+  "solution": "<p>Сто раз «гайка»: <b id=\"repeat\"></b></p>\n<p>Слово «болт»: <b id=\"short\"></b></p>\n<p>Случайные байты: <b id=\"random\"></b></p>\n\n<script type=\"module\">\n    async function isWorth(text) {\n        const stream = new Blob([text]).stream().pipeThrough(new CompressionStream('gzip'));\n        const size = (await new Response(stream).arrayBuffer()).byteLength;\n        return size < new Blob([text]).size * 0.9;\n    }\n\n    const random = crypto.getRandomValues(new Uint8Array(2000));\n    const show = async (id, text) => {\n        document.querySelector(id).textContent = (await isWorth(text)) ? 'стоит' : 'не стоит';\n    };\n    await show('#repeat', 'гайка '.repeat(100));\n    await show('#short', 'болт');\n    await show('#random', random);\n</script>\n",
+  "explanation": "Случайный набор букв почти не сжался: в нём нет повторов. Так же ведут себя фото и архивы.",
+  "difficulty": "medium"
+}

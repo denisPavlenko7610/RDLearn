@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "id": "wp-ex-007",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Один официант",
+  "purpose": "Загрузить часть страницы только один раз.",
+  "statement": "Каждый клик заново везёт меню. Сделай так, чтобы запрос был один, сколько ни нажимай, даже быстро.",
+  "starterCode": "<button>Меню</button>\n<p id=\"menu\"></p>\n<p>Походов на кухню: <b id=\"trips\">0</b></p>\n\n<script type=\"module\">\n    async function loadMenu() {\n        document.querySelector('#trips').textContent++;\n        return (await fetch('/menu')).text();\n    }\n\n    document.querySelector('button').onclick = async () => {\n        document.querySelector('#menu').textContent = await loadMenu();\n    };\n</script>\n<!-- server.js -->\nconst wait = ms => new Promise(done => setTimeout(done, ms));\n\nexport default async function () {\n    await wait(60);\n    return new Response('какао, чай');\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Меню показано",
+      "select": "#menu",
+      "text": "какао, чай",
+      "steps": [
+        "click button",
+        "wait 150"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Два быстрых клика, один запрос",
+      "select": "#trips",
+      "text": "1",
+      "steps": [
+        "click button",
+        "click button",
+        "wait 150"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "И потом запросов не больше",
+      "select": "#trips",
+      "text": "1",
+      "steps": [
+        "click button",
+        "wait 150",
+        "click button",
+        "wait 150"
+      ]
+    }
+  ],
+  "hints": [
+    "Храни снаружи обещание, а не готовый ответ.",
+    "Присвой, только если его ещё нет: `??=`.",
+    "menu ??= loadMenu();"
+  ],
+  "solution": "<button>Меню</button>\n<p id=\"menu\"></p>\n<p>Походов на кухню: <b id=\"trips\">0</b></p>\n\n<script type=\"module\">\n    async function loadMenu() {\n        document.querySelector('#trips').textContent++;\n        return (await fetch('/menu')).text();\n    }\n\n    let menu;\n    document.querySelector('button').onclick = async () => {\n        menu ??= loadMenu();\n        document.querySelector('#menu').textContent = await menu;\n    };\n</script>\n<!-- server.js -->\nconst wait = ms => new Promise(done => setTimeout(done, ms));\n\nexport default async function () {\n    await wait(60);\n    return new Response('какао, чай');\n}\n",
+  "explanation": "Запомнить готовый ответ мало: при двух быстрых кликах он ещё не пришёл, и запросов было бы два.",
+  "difficulty": "easy"
+}

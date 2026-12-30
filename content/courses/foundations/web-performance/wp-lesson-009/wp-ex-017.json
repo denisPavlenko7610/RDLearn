@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "wp-ex-017",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Папка по номеру",
+  "purpose": "Посчитать, какие строки видны.",
+  "statement": "Напиши `getRange(scrollTop, viewHeight, rowHeight, total)`. Верни `[first, last]`: первая видимая строка и первая уже невидимая снизу. Не выходи за `total`.",
+  "starterCode": "<p>Прокрутка 0: <b id=\"r0\"></b></p>\n<p>Прокрутка 115: <b id=\"r1\"></b></p>\n<p>Прокрутка 2760: <b id=\"r2\"></b></p>\n\n<script type=\"module\">\n    function getRange(scrollTop, viewHeight, rowHeight, total) {\n        return [0, total];\n    }\n\n    [0, 115, 2760].forEach((scrollTop, index) => {\n        document.querySelector(`#r${index}`).textContent = getRange(scrollTop, 240, 30, 100).join('–');\n    });\n</script>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "В самом начале",
+      "select": "#r0",
+      "text": "0–8"
+    },
+    {
+      "id": "goal-2",
+      "title": "Половинки тоже видны",
+      "select": "#r1",
+      "text": "3–12"
+    },
+    {
+      "id": "goal-3",
+      "title": "Конец списка",
+      "select": "#r2",
+      "text": "92–100"
+    }
+  ],
+  "hints": [
+    "Первая: деление с округлением вниз.",
+    "Последняя: `Math.ceil((scrollTop + viewHeight) / rowHeight)`, но не больше `total`.",
+    "Math.min(total, Math.ceil((scrollTop + viewHeight) / rowHeight))"
+  ],
+  "solution": "<p>Прокрутка 0: <b id=\"r0\"></b></p>\n<p>Прокрутка 115: <b id=\"r1\"></b></p>\n<p>Прокрутка 2760: <b id=\"r2\"></b></p>\n\n<script type=\"module\">\n    function getRange(scrollTop, viewHeight, rowHeight, total) {\n        const first = Math.floor(scrollTop / rowHeight);\n        const last = Math.min(total, Math.ceil((scrollTop + viewHeight) / rowHeight));\n        return [first, last];\n    }\n\n    [0, 115, 2760].forEach((scrollTop, index) => {\n        document.querySelector(`#r${index}`).textContent = getRange(scrollTop, 240, 30, 100).join('–');\n    });\n</script>\n",
+  "explanation": "Строка, видимая наполовину, тоже нужна. Поэтому сверху округляем вниз, а снизу вверх.",
+  "difficulty": "easy"
+}

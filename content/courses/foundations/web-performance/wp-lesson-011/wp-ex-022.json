@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "wp-ex-022",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Мимо сорока пунктов",
+  "purpose": "Дать клавиатуре быстрый путь к содержанию.",
+  "statement": "Первой в `<body>` поставь ссылку `К содержанию` с классом `skip`, она ведёт на `#main`. Разделу `main` дай `id=\"main\"` и `tabindex=\"-1\"`. Пока ссылка без фокуса, она уезжает вверх через `transform: translateY(-200%)`.",
+  "starterCode": "<style>\n    .skip { position: absolute; top: 0; left: 0; padding: 8px; background: gold; color: black; }\n</style>\n<nav><a href=\"/1\">Первый</a> <a href=\"/2\">Второй</a> <a href=\"/40\">Сороковой</a></nav>\n<main><h1>Наконец-то</h1></main>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Первая на странице",
+      "select": "body > a.skip:first-of-type",
+      "text": "К содержанию",
+      "attributes": {
+        "href": "#main"
+      },
+      "count": 1
+    },
+    {
+      "id": "goal-2",
+      "title": "Стоит перед меню",
+      "select": "a.skip ~ nav",
+      "count": 1
+    },
+    {
+      "id": "goal-3",
+      "title": "Без фокуса спрятана наверху",
+      "select": "a.skip",
+      "styles": {
+        "position": "absolute",
+        "transform": "translateY(-200%)"
+      }
+    },
+    {
+      "id": "goal-4",
+      "title": "Содержание принимает фокус",
+      "select": "main#main",
+      "attributes": {
+        "tabindex": "-1"
+      },
+      "count": 1
+    }
+  ],
+  "hints": [
+    "Ссылка внутри страницы: `href=\"#main\"`.",
+    "Прячь `transform`, а не `display: none`: спрятанное фокус не получит.",
+    ".skip:not(:focus) { transform: translateY(-200%); }"
+  ],
+  "solution": "<style>\n    .skip { position: absolute; top: 0; left: 0; padding: 8px; background: gold; color: black; }\n    .skip:not(:focus) { transform: translateY(-200%); }\n</style>\n<a class=\"skip\" href=\"#main\">К содержанию</a>\n<nav><a href=\"/1\">Первый</a> <a href=\"/2\">Второй</a> <a href=\"/40\">Сороковой</a></nav>\n<main id=\"main\" tabindex=\"-1\"><h1>Наконец-то</h1></main>\n",
+  "explanation": "`tabindex=\"-1\"` нужен, чтобы вслед за прокруткой переехал и фокус.",
+  "difficulty": "medium"
+}

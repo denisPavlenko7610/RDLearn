@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "id": "wp-ex-010",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Мягкая посадка",
+  "purpose": "Сдвинуть элемент, не трогая соседей.",
+  "statement": "Кнопка добавляет меню класс `open`. Сейчас меню выталкивает текст отступом. Пусть закрытое меню уезжает за край через `transform: translateX(-100%)`, а у открытого `transform` равен `none`. Положение `position: fixed`.",
+  "starterCode": "<style>\n    .menu { width: 200px; height: 120px; background: gold; color: black; }\n    .menu { margin-top: -140px; }\n    .menu.open { margin-top: 0; }\n    .menu { transition: transform 0.2s; }\n</style>\n<nav class=\"menu\">Меню станции</nav>\n<p>Очень важный текст, который хочет стоять на месте.</p>\n<button id=\"toggle\">Меню</button>\n\n<script type=\"module\">\n    document.querySelector('#toggle').onclick = () => {\n        document.querySelector('.menu').classList.toggle('open');\n    };\n</script>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Закрытое меню вне потока",
+      "select": ".menu",
+      "styles": {
+        "position": "fixed"
+      },
+      "count": 1
+    },
+    {
+      "id": "goal-2",
+      "title": "Закрытое уехало за край",
+      "select": ".menu",
+      "styles": {
+        "transform": "translateX(-100%)"
+      },
+      "count": 1
+    },
+    {
+      "id": "goal-3",
+      "title": "Открытое на месте",
+      "select": ".menu.open",
+      "styles": {
+        "transform": "none"
+      },
+      "count": 1,
+      "steps": [
+        "click #toggle"
+      ]
+    },
+    {
+      "id": "goal-4",
+      "title": "Отступов больше нет",
+      "select": ".menu.open",
+      "styles": {
+        "margin-left": "0px",
+        "margin-top": "0px"
+      },
+      "count": 1,
+      "steps": [
+        "click #toggle"
+      ]
+    }
+  ],
+  "hints": [
+    "`fixed` вынимает меню из общего потока.",
+    "Закрытое состояние пиши в `.menu`, открытое в `.menu.open`.",
+    ".menu.open { transform: none; }"
+  ],
+  "solution": "<style>\n    .menu { width: 200px; height: 120px; background: gold; color: black; }\n    .menu { position: fixed; top: 0; left: 0; transform: translateX(-100%); }\n    .menu.open { transform: none; }\n    .menu { transition: transform 0.2s; }\n</style>\n<nav class=\"menu\">Меню станции</nav>\n<p>Очень важный текст, который хочет стоять на месте.</p>\n<button id=\"toggle\">Меню</button>\n\n<script type=\"module\">\n    document.querySelector('#toggle').onclick = () => {\n        document.querySelector('.menu').classList.toggle('open');\n    };\n</script>\n",
+  "explanation": "Текст не сдвинулся ни на пиксель, а движением занялась видеокарта.",
+  "difficulty": "medium"
+}

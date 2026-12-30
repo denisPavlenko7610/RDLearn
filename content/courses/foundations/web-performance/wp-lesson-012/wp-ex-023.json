@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "id": "wp-ex-023",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Меню на слух",
+  "purpose": "Дать имена картинке, полю и кнопке.",
+  "statement": "Картинке напиши `alt=\"Кружка какао\"`. Завитушке дай пустой `alt`. Поле подпиши словом `Сколько` через `<label>`, который его обнимает. Кнопке со значком дай `aria-label=\"Заказать\"`.",
+  "starterCode": "<img src=\"/examples/cocoa.svg\" width=\"100\" height=\"100\">\n<img src=\"/examples/lamp.svg\" width=\"40\" height=\"40\">\n<input type=\"number\" value=\"1\">\n<button>🛒</button>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "У какао есть имя",
+      "select": "img[src*=\"cocoa\"]",
+      "attributes": {
+        "alt": "Кружка какао"
+      },
+      "count": 1
+    },
+    {
+      "id": "goal-2",
+      "title": "Завитушку пропустят",
+      "select": "img[src*=\"lamp\"][alt=\"\"]",
+      "count": 1
+    },
+    {
+      "id": "goal-3",
+      "title": "Поле подписано",
+      "select": "label:has(> input)",
+      "text": "Сколько",
+      "count": 1
+    },
+    {
+      "id": "goal-4",
+      "title": "Кнопка названа",
+      "select": "button",
+      "attributes": {
+        "aria-label": "Заказать"
+      },
+      "count": 1
+    }
+  ],
+  "hints": [
+    "Пустой `alt` пишут `alt=\"\"`.",
+    "`<label>Сколько <input></label>`",
+    "<button aria-label=\"Заказать\">🛒</button>"
+  ],
+  "solution": "<img src=\"/examples/cocoa.svg\" alt=\"Кружка какао\" width=\"100\" height=\"100\">\n<img src=\"/examples/lamp.svg\" alt=\"\" width=\"40\" height=\"40\">\n<label>Сколько <input type=\"number\" value=\"1\"></label>\n<button aria-label=\"Заказать\">🛒</button>\n",
+  "explanation": "Теперь меню звучит как меню, а не как список картинок.",
+  "difficulty": "easy"
+}

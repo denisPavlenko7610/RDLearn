@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "id": "wp-ex-901",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Секундомер Ионы",
+  "purpose": "Измерить любое действие и отметить долгие.",
+  "request": {
+    "programId": "iona-stopwatch",
+    "speaker": "iona",
+    "mood": "happy",
+    "text": "У меня три кнопки и одно подозрение: какая-то из них думает дольше всех. Сделай секундомер для любого действия. Больше двухсот миллисекунд, пишем «долго». Чайку не измеряй, она обидчивая.",
+    "after": {
+      "mood": "laugh",
+      "text": "Виновата кнопка «Туман». Она грузила настоящий туман, целиком."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Засеки время до действия и после. Действие может быть и медленным обещанием."
+    }
+  },
+  "statement": "Напиши `measure(name, action)`. Она ждёт `action()`, меряет время и добавляет в `#log` строку `<li>`: `<имя>: быстро` или `<имя>: долго`, если прошло больше 200 мс. Результат действия верни. Если действие упало, строка всё равно появляется, а ошибка летит дальше.",
+  "starterCode": "<button id=\"ray\">Луч</button> <button id=\"fog\">Туман</button> <button id=\"siren\">Сирена</button>\n<p id=\"out\"></p>\n<ul id=\"log\"></ul>\n\n<script type=\"module\">\n    const wait = ms => new Promise(done => setTimeout(done, ms));\n    const write = text => {\n        document.querySelector('#log').append(Object.assign(document.createElement('li'), {textContent: text}));\n    };\n\n    async function measure(name, action) {\n        write(`${name}: готово`);\n    }\n\n    const actions = {\n        ray: () => 'луч горит',\n        fog: async () => {\n            await wait(300);\n            return 'туман рассеян';\n        },\n        siren: () => {\n            throw new Error('сирена охрипла');\n        },\n    };\n    document.querySelectorAll('button').forEach(button => {\n        button.onclick = async () => {\n            const out = document.querySelector('#out');\n            try {\n                out.textContent = await measure(button.textContent, actions[button.id]);\n            } catch (error) {\n                out.textContent = error.message;\n            }\n        };\n    });\n</script>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Быстрое действие",
+      "select": "#log li",
+      "text": "Луч: быстро",
+      "steps": [
+        "click #ray",
+        "wait 60"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Долгое действие",
+      "select": "#log li",
+      "text": "Туман: долго",
+      "steps": [
+        "click #fog",
+        "wait 500"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Результат вернулся",
+      "select": "#out",
+      "text": "туман рассеян",
+      "steps": [
+        "click #fog",
+        "wait 500"
+      ]
+    },
+    {
+      "id": "goal-4",
+      "title": "Упавшее тоже записано",
+      "select": "#log li",
+      "text": "Сирена: быстро",
+      "steps": [
+        "click #siren",
+        "wait 60"
+      ]
+    },
+    {
+      "id": "goal-5",
+      "title": "Ошибка дошла до страницы",
+      "select": "#out",
+      "text": "сирена охрипла",
+      "steps": [
+        "click #siren",
+        "wait 60"
+      ]
+    }
+  ],
+  "hints": [
+    "Начало: `const start = performance.now();`",
+    "Записать и при ошибке поможет `finally`.",
+    "try { return await action(); } finally { … }"
+  ],
+  "solution": "<button id=\"ray\">Луч</button> <button id=\"fog\">Туман</button> <button id=\"siren\">Сирена</button>\n<p id=\"out\"></p>\n<ul id=\"log\"></ul>\n\n<script type=\"module\">\n    const wait = ms => new Promise(done => setTimeout(done, ms));\n    const write = text => {\n        document.querySelector('#log').append(Object.assign(document.createElement('li'), {textContent: text}));\n    };\n\n    async function measure(name, action) {\n        const start = performance.now();\n        try {\n            return await action();\n        } finally {\n            write(`${name}: ${performance.now() - start > 200 ? 'долго' : 'быстро'}`);\n        }\n    }\n\n    const actions = {\n        ray: () => 'луч горит',\n        fog: async () => {\n            await wait(300);\n            return 'туман рассеян';\n        },\n        siren: () => {\n            throw new Error('сирена охрипла');\n        },\n    };\n    document.querySelectorAll('button').forEach(button => {\n        button.onclick = async () => {\n            const out = document.querySelector('#out');\n            try {\n                out.textContent = await measure(button.textContent, actions[button.id]);\n            } catch (error) {\n                out.textContent = error.message;\n            }\n        };\n    });\n</script>\n",
+  "explanation": "`finally` записал время и для упавшего действия. Именно упавшие обычно и самые долгие.",
+  "difficulty": "hard"
+}

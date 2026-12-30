@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "wp-ex-902",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Оркестр опаздывает",
+  "purpose": "Написать проверку, которая находит виновных в голове страницы.",
+  "request": {
+    "programId": "late-orchestra",
+    "speaker": "arsen",
+    "mood": "worried",
+    "text": "Вагоны стоят, потому что ждут оркестр! Проверь расписание посадки и назови поимённо, кто держит состав. Кто едет сам по себе, того не трогай. Оркестр я потом сам обниму и высажу.",
+    "after": {
+      "mood": "laugh",
+      "text": "Виновных трое. Один из них тромбон, он упирался."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Скрипт с defer, async или type=\"module\" никого не держит. Стили для печати тоже."
+    }
+  },
+  "statement": "Допиши `findBlockers(html)`. Разбери текст через `DOMParser` и верни адреса тех, кто держит экран: стили `link[rel=stylesheet]`, кроме `media=\"print\"`, и `script[src]` без `defer`, `async` и `type=\"module\"`. Порядок как в тексте.",
+  "starterCode": "<p>Держат состав: <b id=\"out\"></b></p>\n\n<script type=\"module\">\n    const html = `\n        <link rel=\"stylesheet\" href=\"/site.css\">\n        <link rel=\"stylesheet\" href=\"/print.css\" media=\"print\">\n        <link rel=\"icon\" href=\"/icon.svg\">\n        <script src=\"/chat.js\"><\\/script>\n        <script src=\"/app.js\" defer><\\/script>\n        <script src=\"/counter.js\" async><\\/script>\n        <script src=\"/new.js\" type=\"module\"><\\/script>\n        <script src=\"/old-slider.js\"><\\/script>\n        <script>console.log('я маленький')<\\/script>`;\n\n    function findBlockers(html) {\n        const page = new DOMParser().parseFromString(html, 'text/html');\n        const found = page.querySelectorAll('link, script');\n        return [...found].map(element => element.getAttribute('src') ?? element.getAttribute('href'));\n    }\n\n    document.querySelector('#out').textContent = findBlockers(html).join(', ');\n</script>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Держат трое, по порядку",
+      "select": "#out",
+      "text": "/site.css, /chat.js, /old-slider.js"
+    }
+  ],
+  "hints": [
+    "Хватит одного `querySelectorAll` с двумя селекторами через запятую.",
+    "Лишних убирает `:not([defer], [async], [type=\"module\"])`.",
+    "element.getAttribute('src') ?? element.getAttribute('href')"
+  ],
+  "solution": "<p>Держат состав: <b id=\"out\"></b></p>\n\n<script type=\"module\">\n    const html = `\n        <link rel=\"stylesheet\" href=\"/site.css\">\n        <link rel=\"stylesheet\" href=\"/print.css\" media=\"print\">\n        <link rel=\"icon\" href=\"/icon.svg\">\n        <script src=\"/chat.js\"><\\/script>\n        <script src=\"/app.js\" defer><\\/script>\n        <script src=\"/counter.js\" async><\\/script>\n        <script src=\"/new.js\" type=\"module\"><\\/script>\n        <script src=\"/old-slider.js\"><\\/script>\n        <script>console.log('я маленький')<\\/script>`;\n\n    function findBlockers(html) {\n        const page = new DOMParser().parseFromString(html, 'text/html');\n        const found = page.querySelectorAll(\n            'link[rel=\"stylesheet\"]:not([media=\"print\"]), script[src]:not([defer], [async], [type=\"module\"])',\n        );\n        return [...found].map(element => element.getAttribute('src') ?? element.getAttribute('href'));\n    }\n\n    document.querySelector('#out').textContent = findBlockers(html).join(', ');\n</script>\n",
+  "explanation": "Так и устроены настоящие проверки вроде Lighthouse: правила, селекторы и понятный список.",
+  "difficulty": "hard"
+}

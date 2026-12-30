@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "id": "wp-ex-911",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Пульт без мыши",
+  "purpose": "Сделать вкладки, которыми управляют стрелками.",
+  "request": {
+    "programId": "no-mouse-console",
+    "speaker": "mira",
+    "mood": "happy",
+    "text": "Мышь ушла в отпуск, а пульт работать должен! Сделай вкладки, по которым ходят стрелками. Дошли до края, идём по кругу. Tab останавливается на них один раз. Мыши пришлём открытку.",
+    "after": {
+      "mood": "proud",
+      "text": "Пульт слушается одних стрелок. Мышь прислала фото с моря и не торопится."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Активная вкладка одна: у неё tabindex 0, у остальных минус один. Фокус переводи вместе с ней."
+    }
+  },
+  "statement": "Напиши `select(index)`: у выбранной вкладки `aria-selected=\"true\"` и `tabIndex = 0`, у остальных `\"false\"` и `-1`; панель показывает текст из `data-text`. Стрелки вправо и влево выбирают соседнюю по кругу и ставят на неё фокус (`focus()`).",
+  "starterCode": "<div role=\"tablist\" aria-label=\"Пульт\">\n    <button role=\"tab\" id=\"air\" data-text=\"Воздух свежий\">Воздух</button>\n    <button role=\"tab\" id=\"light\" data-text=\"Лампы горят\">Свет</button>\n    <button role=\"tab\" id=\"doors\" data-text=\"Двери закрыты\">Двери</button>\n</div>\n<div role=\"tabpanel\"></div>\n<style>[aria-selected=true] { background: gold; color: black; }</style>\n\n<script type=\"module\">\n    const tabs = [...document.querySelectorAll('[role=tab]')];\n    const panel = document.querySelector('[role=tabpanel]');\n\n    function select(index) {\n        panel.textContent = tabs[index].dataset.text;\n    }\n\n    tabs.forEach((tab, index) => {\n        tab.onclick = () => select(index);\n        tab.onkeydown = event => {\n            console.log(event.key);\n        };\n    });\n    select(0);\n</script>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Клик выбирает",
+      "select": "[role=tab][aria-selected=true]",
+      "text": "Свет",
+      "count": 1,
+      "steps": [
+        "click #light"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Панель сменилась",
+      "select": "[role=tabpanel]",
+      "text": "Лампы горят",
+      "steps": [
+        "click #light"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Стрелка вправо",
+      "select": "[role=tab][aria-selected=true]",
+      "text": "Свет",
+      "count": 1,
+      "steps": [
+        "press #air ArrowRight"
+      ]
+    },
+    {
+      "id": "goal-4",
+      "title": "По кругу влево",
+      "select": "[role=tab][aria-selected=true]",
+      "text": "Двери",
+      "count": 1,
+      "steps": [
+        "press #air ArrowLeft"
+      ]
+    },
+    {
+      "id": "goal-5",
+      "title": "В очереди Tab только одна",
+      "select": "[role=tab][tabindex=\"0\"]",
+      "text": "Двери",
+      "count": 1,
+      "steps": [
+        "press #air ArrowLeft"
+      ]
+    },
+    {
+      "id": "goal-6",
+      "title": "Фокус переехал следом",
+      "select": "#light[data-focused]",
+      "count": 1,
+      "steps": [
+        "press #air ArrowRight"
+      ]
+    },
+    {
+      "id": "goal-7",
+      "title": "Остальные вне очереди",
+      "select": "[role=tab][tabindex=\"-1\"]",
+      "count": 2,
+      "steps": [
+        "press #air ArrowRight"
+      ]
+    }
+  ],
+  "hints": [
+    "По кругу: `(index + step + tabs.length) % tabs.length`.",
+    "Клавиша лежит в `event.key`: `ArrowRight` и `ArrowLeft`.",
+    "tab.tabIndex = isActive ? 0 : -1;"
+  ],
+  "solution": "<div role=\"tablist\" aria-label=\"Пульт\">\n    <button role=\"tab\" id=\"air\" data-text=\"Воздух свежий\">Воздух</button>\n    <button role=\"tab\" id=\"light\" data-text=\"Лампы горят\">Свет</button>\n    <button role=\"tab\" id=\"doors\" data-text=\"Двери закрыты\">Двери</button>\n</div>\n<div role=\"tabpanel\"></div>\n<style>[aria-selected=true] { background: gold; color: black; }</style>\n\n<script type=\"module\">\n    const tabs = [...document.querySelectorAll('[role=tab]')];\n    const panel = document.querySelector('[role=tabpanel]');\n\n    function select(index) {\n        tabs.forEach((tab, number) => {\n            const isActive = number === index;\n            tab.setAttribute('aria-selected', String(isActive));\n            tab.tabIndex = isActive ? 0 : -1;\n        });\n        panel.textContent = tabs[index].dataset.text;\n    }\n\n    tabs.forEach((tab, index) => {\n        tab.onclick = () => select(index);\n        tab.onkeydown = event => {\n            const step = {ArrowRight: 1, ArrowLeft: -1}[event.key];\n            if (!step) return;\n            const next = (index + step + tabs.length) % tabs.length;\n            select(next);\n            tabs[next].focus();\n        };\n    });\n    select(0);\n</script>\n",
+  "explanation": "Приём называется roving tabindex: внутрь ходят стрелками, а Tab перешагивает весь набор сразу.",
+  "difficulty": "hard"
+}

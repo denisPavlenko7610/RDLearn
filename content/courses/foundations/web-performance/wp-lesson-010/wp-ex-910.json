@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "id": "wp-ex-910",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Станция видна из космоса",
+  "purpose": "Выключить всё, что включило окно, одним действием.",
+  "request": {
+    "programId": "lights-from-space",
+    "speaker": "dasha",
+    "mood": "happy",
+    "text": "Гости обещали вернуться за печеньем, так что свет гасим сами! Окно с картой включает таймер, слушает клавиши и размер экрана. Пусть закрытие гасит всё разом, и лишнего не копится.",
+    "after": {
+      "mood": "laugh",
+      "text": "Космос спрашивает, живы ли мы. Живы, просто экономные. Печенье цело."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Один AbortController на одно открытие. Слушателям отдай signal, таймер останови на событии abort."
+    }
+  },
+  "statement": "Допиши `openMap()`: включи таймер `setInterval(tick, 20)`, слушатель `keydown` на `document` и `resize` на `window`, оба зовут `hear`. Верни функцию закрытия, которая выключает всё. Повторное открытие сначала закрывает прошлое окно.",
+  "starterCode": "<button id=\"open\">Открыть карту</button> <button id=\"close\">Закрыть</button> <button id=\"noise\">Пошуметь</button>\n<p>Услышано: <b id=\"heard\">0</b>. Таймер: <b id=\"ticking\">тихо</b></p>\n\n<script type=\"module\">\n    let closeMap;\n    let lastTick = -1000;\n    const tick = () => {\n        lastTick = performance.now();\n    };\n    const hear = () => {\n        document.querySelector('#heard').textContent++;\n    };\n\n    function openMap() {\n        setInterval(tick, 20);\n        document.addEventListener('keydown', hear);\n        window.addEventListener('resize', hear);\n        return () => {};\n    }\n\n    document.querySelector('#open').onclick = () => {\n        closeMap = openMap();\n    };\n\n    document.querySelector('#close').onclick = () => closeMap?.();\n    document.querySelector('#noise').onclick = () => {\n        document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape'}));\n        window.dispatchEvent(new Event('resize'));\n    };\n    setInterval(() => {\n        const isTicking = performance.now() - lastTick < 100;\n        document.querySelector('#ticking').textContent = isTicking ? 'тикает' : 'тихо';\n    }, 20);\n</script>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Открытое окно слышит",
+      "select": "#heard",
+      "text": "2",
+      "steps": [
+        "click #open",
+        "click #noise"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Сколько ни открывай, слушатель один",
+      "select": "#heard",
+      "text": "2",
+      "steps": [
+        "click #open",
+        "click #open",
+        "click #open",
+        "click #noise"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Закрытое не слышит",
+      "select": "#heard",
+      "text": "0",
+      "steps": [
+        "click #open",
+        "click #close",
+        "click #noise"
+      ]
+    },
+    {
+      "id": "goal-4",
+      "title": "И таймер погас",
+      "select": "#ticking",
+      "text": "тихо",
+      "steps": [
+        "click #open",
+        "click #open",
+        "wait 60",
+        "click #close",
+        "wait 200"
+      ]
+    }
+  ],
+  "hints": [
+    "Слушателю передают третий аргумент: `{signal}`.",
+    "Таймер: `signal.addEventListener('abort', () => clearInterval(timer))`.",
+    "closeMap?.();"
+  ],
+  "solution": "<button id=\"open\">Открыть карту</button> <button id=\"close\">Закрыть</button> <button id=\"noise\">Пошуметь</button>\n<p>Услышано: <b id=\"heard\">0</b>. Таймер: <b id=\"ticking\">тихо</b></p>\n\n<script type=\"module\">\n    let closeMap;\n    let lastTick = -1000;\n    const tick = () => {\n        lastTick = performance.now();\n    };\n    const hear = () => {\n        document.querySelector('#heard').textContent++;\n    };\n\n    function openMap() {\n        const life = new AbortController();\n        const {signal} = life;\n        const timer = setInterval(tick, 20);\n        signal.addEventListener('abort', () => clearInterval(timer));\n        document.addEventListener('keydown', hear, {signal});\n        window.addEventListener('resize', hear, {signal});\n        return () => life.abort();\n    }\n\n    document.querySelector('#open').onclick = () => {\n        closeMap?.();\n        closeMap = openMap();\n    };\n\n    document.querySelector('#close').onclick = () => closeMap?.();\n    document.querySelector('#noise').onclick = () => {\n        document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape'}));\n        window.dispatchEvent(new Event('resize'));\n    };\n    setInterval(() => {\n        const isTicking = performance.now() - lastTick < 100;\n        document.querySelector('#ticking').textContent = isTicking ? 'тикает' : 'тихо';\n    }, 20);\n</script>\n",
+  "explanation": "Новый слушатель добавится со словом `signal` и погаснет вместе с остальными. Забыть его уже нельзя.",
+  "difficulty": "hard"
+}

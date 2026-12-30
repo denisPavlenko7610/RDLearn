@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "wp-ex-915",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Торт заранее",
+  "purpose": "Собрать готовый HTML из данных и не пустить в него чужой код.",
+  "request": {
+    "programId": "ready-cake",
+    "speaker": "aravind",
+    "mood": "laugh",
+    "text": "Мука больше не приедет, обещаю! Собери страницу с тортами заранее, на сервере: данные на входе, готовый HTML на выходе. Один гость назвал свой торт тегом script. Его мы, конечно, запишем. Но буквами.",
+    "after": {
+      "mood": "happy",
+      "text": "Торт приехал целым. Гость со скриптом разочарован: его просто прочитали вслух."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Экранируй всё, что пришло из данных. Амперсанд меняй первым."
+    }
+  },
+  "statement": "Напиши `escape(text)`: замени `&`, `<`, `>`, `\"` на `&amp;`, `&lt;`, `&gt;`, `&quot;`. Напиши `render(cakes)`: верни строку `<ul>` с `<li>` на каждый торт, внутри `<a href=\"/cakes/<id>\">имя</a>`. Пустой список: `<p>Тортов нет</p>`.",
+  "starterCode": "<section id=\"page\"></section>\n<section id=\"empty\"></section>\n\n<script type=\"module\">\n    const render = cakes => `<p>${JSON.stringify(cakes)}</p>`;\n\n    const cakes = [\n        {id: 3, name: 'Медовик'},\n        {id: 7, name: 'Наполеон'},\n        {id: 9, name: '<b>Жирный</b> & \"сладкий\"'},\n    ];\n    document.querySelector('#page').innerHTML = render(cakes);\n    document.querySelector('#empty').innerHTML = render([]);\n</script>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Торты стали ссылками",
+      "select": "#page ul li a",
+      "count": 3
+    },
+    {
+      "id": "goal-2",
+      "title": "Адреса на месте",
+      "select": "#page li:nth-child(2) a",
+      "text": "Наполеон",
+      "attributes": {
+        "href": "/cakes/7"
+      },
+      "count": 1
+    },
+    {
+      "id": "goal-3",
+      "title": "Имя со скобками прочитано буквами",
+      "select": "#page li:nth-child(3) a",
+      "text": "<b>Жирный</b> & \"сладкий\""
+    },
+    {
+      "id": "goal-4",
+      "title": "Чужих тегов нет",
+      "select": "#page b",
+      "count": 0
+    },
+    {
+      "id": "goal-5",
+      "title": "Пустая витрина",
+      "select": "#empty p",
+      "text": "Тортов нет"
+    }
+  ],
+  "hints": [
+    "Замени все сразу: `text.replace(/[&<>\"]/g, sign => signs[sign])`.",
+    "Строки склей через `join('')`.",
+    "`<li><a href=\"/cakes/${id}\">${escape(name)}</a></li>`"
+  ],
+  "solution": "<section id=\"page\"></section>\n<section id=\"empty\"></section>\n\n<script type=\"module\">\n    const signs = {'&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;'};\n    const escape = text => text.replace(/[&<>\"]/g, sign => signs[sign]);\n\n    function render(cakes) {\n        if (!cakes.length) return '<p>Тортов нет</p>';\n        const items = cakes.map(({id, name}) => `<li><a href=\"/cakes/${id}\">${escape(name)}</a></li>`);\n        return `<ul>${items.join('')}</ul>`;\n    }\n\n    const cakes = [\n        {id: 3, name: 'Медовик'},\n        {id: 7, name: 'Наполеон'},\n        {id: 9, name: '<b>Жирный</b> & \"сладкий\"'},\n    ];\n    document.querySelector('#page').innerHTML = render(cakes);\n    document.querySelector('#empty').innerHTML = render([]);\n</script>\n",
+  "explanation": "Фреймворки экранируют сами. Но в тот день, когда ты напишешь `dangerouslySetInnerHTML`, вспомни этого гостя.",
+  "difficulty": "hard"
+}

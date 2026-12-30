@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "wp-ex-020",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Не так часто",
+  "purpose": "Написать throttle, который не теряет последнее событие.",
+  "statement": "Напиши `throttle(action, ms)`. Первый вызов срабатывает сразу. Вызовы внутри паузы запоминаются, и когда она кончится, `action` вызывается ещё раз с **последним** значением. Если за паузу никто не звал, лишнего вызова нет.",
+  "starterCode": "<button id=\"burst\">Пять событий подряд</button> <button id=\"single\">Одно событие</button>\n<p id=\"log\"></p>\n\n<script type=\"module\">\n    const log = document.querySelector('#log');\n    const write = value => {\n        log.textContent += ` ${value}`;\n    };\n\n    const throttle = action => action;\n\n    const report = throttle(write, 100);\n    document.querySelector('#burst').onclick = () => [1, 2, 3, 4, 5].forEach(value => report(value));\n    document.querySelector('#single').onclick = () => report(7);\n</script>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Первый сразу, последний потом",
+      "select": "#log",
+      "text": "1 5",
+      "steps": [
+        "click #burst",
+        "wait 300"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Одиночный вызов не двоится",
+      "select": "#log",
+      "text": "7",
+      "steps": [
+        "click #single",
+        "wait 300"
+      ]
+    }
+  ],
+  "hints": [
+    "Пока идёт пауза, только запоминай значение.",
+    "По таймеру проверь, есть ли запомненное, и начни новую паузу.",
+    "if (timer) { saved = [value]; return; }"
+  ],
+  "solution": "<button id=\"burst\">Пять событий подряд</button> <button id=\"single\">Одно событие</button>\n<p id=\"log\"></p>\n\n<script type=\"module\">\n    const log = document.querySelector('#log');\n    const write = value => {\n        log.textContent += ` ${value}`;\n    };\n\n    function throttle(action, ms) {\n        let timer;\n        let saved;\n\n        function run(value) {\n            action(value);\n            timer = setTimeout(() => {\n                timer = undefined;\n                if (!saved) return;\n                const [last] = saved;\n                saved = undefined;\n                run(last);\n            }, ms);\n        }\n\n        return value => {\n            if (timer) saved = [value];\n            else run(value);\n        };\n    }\n\n    const report = throttle(write, 100);\n    document.querySelector('#burst').onclick = () => [1, 2, 3, 4, 5].forEach(value => report(value));\n    document.querySelector('#single').onclick = () => report(7);\n</script>\n",
+  "explanation": "Без последнего вызова полоска чтения застряла бы на 97%, хотя человек дочитал.",
+  "difficulty": "medium"
+}
