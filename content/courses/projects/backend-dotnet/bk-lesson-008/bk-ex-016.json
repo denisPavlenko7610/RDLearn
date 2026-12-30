@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "bk-ex-016",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Кто первый, того и правка",
+  "purpose": "Не терять чужие правки",
+  "statement": "Напиши `Save(row, name, seen)`: если ревизия строки не равна `seen`, верни `(row, 409)`. Иначе верни строку с новым именем, ревизией на единицу больше и код 200.",
+  "starterCode": "var row = new Row(\"Старое\", 1);\nforeach (var (seen, name) in new[] { (1, \"Табло\"), (1, \"Часы\") })\n{\n    (row, int code) = Save(row, name, seen);\n    Console.WriteLine($\"{code}: {row.Name}, ревизия {row.Revision}\");\n}\n\nstatic (Row Row, int Code) Save(Row row, string name, int seen)\n{\n    // Не обогнали ли нас?\n    return (row with { Name = name }, 200);\n}\n\nrecord Row(string Name, int Revision);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "200: Табло, ревизия 2\n409: Табло, ревизия 2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "(1, \"Табло\"), (1, \"Часы\")",
+          "to": "(1, \"Табло\"), (2, \"Часы\")"
+        }
+      ],
+      "expectedStdout": "200: Табло, ревизия 2\n200: Часы, ревизия 3\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "(1, \"Табло\"), (1, \"Часы\")",
+          "to": "(2, \"Рано\"), (1, \"Вовремя\")"
+        }
+      ],
+      "expectedStdout": "409: Старое, ревизия 1\n200: Вовремя, ревизия 2\n"
+    }
+  ],
+  "hints": [
+    "Что сравнить, прежде чем менять?",
+    "Запись удобно копировать: `row with { Name = name, Revision = row.Revision + 1 }`.",
+    "`return row.Revision != seen ? (row, 409) : (row with { ... }, 200);`"
+  ],
+  "solution": "var row = new Row(\"Старое\", 1);\nforeach (var (seen, name) in new[] { (1, \"Табло\"), (1, \"Часы\") })\n{\n    (row, int code) = Save(row, name, seen);\n    Console.WriteLine($\"{code}: {row.Name}, ревизия {row.Revision}\");\n}\n\nstatic (Row Row, int Code) Save(Row row, string name, int seen)\n{\n    if (row.Revision != seen)\n        return (row, 409);\n    return (row with { Name = name, Revision = row.Revision + 1 }, 200);\n}\n\nrecord Row(string Name, int Revision);\n",
+  "explanation": "В базе сравнение и запись — одна команда, поэтому между ними никто не вклинится. В памяти двух потоков такой код пришлось бы ещё и защищать замком.",
+  "difficulty": "medium"
+}

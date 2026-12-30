@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "bk-ex-013",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Названия для базы",
+  "purpose": "Понять, как имена классов превращаются в имена колонок",
+  "statement": "Напиши `ToSnake(name)`: `NextCheckAt` → `next_check_at`. Перед каждой большой буквой, кроме первой, ставь подчёркивание, а сами буквы делай маленькими.",
+  "starterCode": "using System.Text;\n\nConsole.WriteLine(ToSnake(\"NextCheckAt\"));\n\nstatic string ToSnake(string name)\n{\n    // Подчёркивание перед большой буквой\n    return name.ToLower();\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "next_check_at\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "ToSnake(\"NextCheckAt\")",
+          "to": "ToSnake(\"Id\")"
+        }
+      ],
+      "expectedStdout": "id\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "ToSnake(\"NextCheckAt\")",
+          "to": "ToSnake(\"ExpectedText\")"
+        }
+      ],
+      "expectedStdout": "expected_text\n"
+    }
+  ],
+  "hints": [
+    "Пройди строку по буквам. Когда нужно подчёркивание?",
+    "`char.IsUpper(c) && i > 0`",
+    "Собирай ответ в `StringBuilder` или через `string.Concat`."
+  ],
+  "solution": "using System.Text;\n\nConsole.WriteLine(ToSnake(\"NextCheckAt\"));\n\nstatic string ToSnake(string name)\n{\n    var result = new StringBuilder();\n    for (int i = 0; i < name.Length; i++)\n    {\n        if (char.IsUpper(name[i]) && i > 0)\n            result.Append('_');\n        result.Append(char.ToLower(name[i]));\n    }\n    return result.ToString();\n}\n",
+  "explanation": "Это правило применяет EFCore.NamingConventions. В настоящем ещё есть сложные случаи вроде `HTTPStatus`, но принцип тот же.",
+  "difficulty": "easy"
+}

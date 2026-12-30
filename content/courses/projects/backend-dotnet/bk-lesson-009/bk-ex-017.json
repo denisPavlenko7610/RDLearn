@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "bk-ex-017",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Почему сборка мигает",
+  "purpose": "Понять цену одного ненадёжного теста",
+  "statement": "Напиши `RedChance(tests, percent)`: каждый из `tests` тестов случайно падает в `percent` процентах запусков. Верни, в скольких процентах запусков упадёт хотя бы один, с одним знаком после точки.",
+  "starterCode": "using System.Globalization;\n\nConsole.WriteLine(RedChance(300, 0.1));\n\nstatic string RedChance(int tests, double percent)\n{\n    // Когда все прошли?\n    return \"0.0\";\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "25.9\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "RedChance(300, 0.1)",
+          "to": "RedChance(1000, 0.1)"
+        }
+      ],
+      "expectedStdout": "63.2\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "RedChance(300, 0.1)",
+          "to": "RedChance(1, 5)"
+        }
+      ],
+      "expectedStdout": "5.0\n"
+    }
+  ],
+  "hints": [
+    "С какой вероятностью все пройдут?",
+    "`Math.Pow(1 - percent / 100, tests)`",
+    "Ответ: `(1 - всеПрошли) * 100`, формат `F1`."
+  ],
+  "solution": "using System.Globalization;\n\nConsole.WriteLine(RedChance(300, 0.1));\n\nstatic string RedChance(int tests, double percent)\n{\n    double allGreen = Math.Pow(1 - percent / 100, tests);\n    return ((1 - allGreen) * 100).ToString(\"F1\", CultureInfo.InvariantCulture);\n}\n",
+  "explanation": "Поэтому с мигающими тестами борются, пока их мало. Когда их сотня, зелёная сборка становится везением.",
+  "difficulty": "medium"
+}

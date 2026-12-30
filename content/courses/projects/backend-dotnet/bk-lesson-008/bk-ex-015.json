@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "bk-ex-015",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Страница по ключу",
+  "purpose": "Листать длинный список без OFFSET",
+  "statement": "Напиши `Page(ids, after, limit)`: номера отсортированы. Возьми не больше `limit` номеров, которые больше `after`, и добавь `next=` с последним показанным, если дальше ещё что-то есть, иначе `next=нет`.",
+  "starterCode": "using System.Linq;\n\nint[] ids = [2, 5, 9, 11, 14, 20];\nConsole.WriteLine(Page(ids, 0, 3));\n\nstatic string Page(int[] ids, int after, int limit)\n{\n    // Одна лишняя строка скажет, есть ли дальше\n    return string.Join(\" \", ids) + \" next=нет\";\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2 5 9 next=9\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Page(ids, 0, 3)",
+          "to": "Page(ids, 9, 3)"
+        }
+      ],
+      "expectedStdout": "11 14 20 next=нет\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "Page(ids, 0, 3)",
+          "to": "Page(ids, 5, 2)"
+        }
+      ],
+      "expectedStdout": "9 11 next=11\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "Page(ids, 0, 3)",
+          "to": "Page(ids, 20, 5)"
+        }
+      ],
+      "expectedStdout": " next=нет\n"
+    }
+  ],
+  "hints": [
+    "Сколько строк попросить, чтобы узнать о продолжении?",
+    "`ids.Where(id => id > after).Take(limit + 1).ToList()`",
+    "Если пришло больше `limit`, убери лишнюю и возьми последнюю из оставшихся."
+  ],
+  "solution": "using System.Linq;\n\nint[] ids = [2, 5, 9, 11, 14, 20];\nConsole.WriteLine(Page(ids, 0, 3));\n\nstatic string Page(int[] ids, int after, int limit)\n{\n    var rows = ids.Where(id => id > after).Take(limit + 1).ToList();\n    string next = \"нет\";\n    if (rows.Count > limit)\n    {\n        rows.RemoveAt(limit);\n        next = rows[^1].ToString();\n    }\n    return $\"{string.Join(\" \", rows)} next={next}\";\n}\n",
+  "explanation": "Настоящая база не просматривает номера с начала: по индексу она сразу встаёт на нужное место.",
+  "difficulty": "medium"
+}

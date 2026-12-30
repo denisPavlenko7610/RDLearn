@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "bk-ex-014",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Какие миграции применить",
+  "purpose": "Понять, что делает инструмент миграций",
+  "statement": "База помнит применённые шаги, в коде лежат все. Напиши `Plan(all, applied)`: верни через запятую те шаги из `all`, которых ещё нет в базе, по порядку. Если в базе есть шаг, которого нет в коде, верни «база новее кода».",
+  "starterCode": "using System.Linq;\n\nConsole.WriteLine(Plan([\"1_Sites\", \"2_Checks\", \"3_Teams\"], [\"1_Sites\"]));\n\nstatic string Plan(string[] all, string[] applied)\n{\n    // Что в базе лишнее? Чего в ней не хватает?\n    return \"\";\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2_Checks, 3_Teams\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"1_Sites\"]));",
+          "to": "[\"1_Sites\", \"2_Checks\", \"3_Teams\"]));"
+        }
+      ],
+      "expectedStdout": "\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[\"1_Sites\"]));",
+          "to": "[]));"
+        }
+      ],
+      "expectedStdout": "1_Sites, 2_Checks, 3_Teams\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "[\"1_Sites\"]));",
+          "to": "[\"1_Sites\", \"9_Future\"]));"
+        }
+      ],
+      "expectedStdout": "база новее кода\n"
+    }
+  ],
+  "hints": [
+    "Сначала проверь странный случай: `applied` содержит то, чего нет в `all`.",
+    "`applied.Except(all).Any()`",
+    "Потом `all.Except(applied)`: порядок сохранится."
+  ],
+  "solution": "using System.Linq;\n\nConsole.WriteLine(Plan([\"1_Sites\", \"2_Checks\", \"3_Teams\"], [\"1_Sites\"]));\n\nstatic string Plan(string[] all, string[] applied)\n{\n    if (applied.Except(all).Any())\n        return \"база новее кода\";\n    return string.Join(\", \", all.Except(applied));\n}\n",
+  "explanation": "«База новее кода» случается, когда на сервер выкатили старую версию. Лучше остановиться, чем писать в незнакомые таблицы.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "bk-ex-018",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Гонка на бумаге",
+  "purpose": "Увидеть, при каком порядке шагов появляется дубль",
+  "statement": "Два запроса добавляют один адрес, каждый в два шага: `спросить` и `добавить`. Расписание — строка из номеров запросов, например `1122`: кто делает следующий шаг. Напиши `Rows(order)`: сколько строк окажется в таблице, если запрос добавляет только тогда, когда на вопрос ответили «такого нет».",
+  "starterCode": "Console.WriteLine(Rows(\"1122\"));\n\nstatic int Rows(string order)\n{\n    int rows = 0;\n    var heard = new bool?[3];\n    foreach (char c in order)\n    {\n        int request = c - '0';\n        // Первый шаг: спросить. Второй: добавить, если не было\n        rows += request;\n    }\n    return rows;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Rows(\"1122\")",
+          "to": "Rows(\"1212\")"
+        }
+      ],
+      "expectedStdout": "2\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "Rows(\"1122\")",
+          "to": "Rows(\"2211\")"
+        }
+      ],
+      "expectedStdout": "1\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "Rows(\"1122\")",
+          "to": "Rows(\"2112\")"
+        }
+      ],
+      "expectedStdout": "2\n"
+    }
+  ],
+  "hints": [
+    "Для каждого запроса помни, спросил ли он уже и что услышал.",
+    "Первый шаг запроса: запомни, есть ли строка. Второй: добавь, если не было.",
+    "Массив `bool?[]`: `null` — ещё не спрашивал."
+  ],
+  "solution": "Console.WriteLine(Rows(\"1122\"));\n\nstatic int Rows(string order)\n{\n    int rows = 0;\n    var heard = new bool?[3];\n    foreach (char c in order)\n    {\n        int request = c - '0';\n        if (heard[request] is null)\n            heard[request] = rows > 0;\n        else if (heard[request] == false)\n            rows++;\n    }\n    return rows;\n}\n",
+  "explanation": "Из шести возможных расписаний четыре дают две строки. Тест может ни разу в них не попасть, поэтому нужен индекс.",
+  "difficulty": "hard"
+}
