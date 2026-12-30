@@ -112,10 +112,17 @@ test("a refusal of Google, a broken key and a missing one are only an unavailabl
   const context = { waitUntil: () => {} };
 
   assert.equal((await worker.fetch(quotaRequest(), {}, context)).status, 503);
-  for (const value of [key, "{"]) {
+  const broken = JSON.stringify({ ...JSON.parse(key), project_id: undefined });
+  const withLineBreaks = key.replaceAll("\\n", "\n");
+  for (const [value, cause] of [
+    [key, "monitoring 403"],
+    [withLineBreaks, "monitoring 403"],
+    ["{", "key is not JSON"],
+    [broken, "key has no project_id"],
+  ]) {
     const response = await worker.fetch(quotaRequest(), { FIREBASE_USAGE_KEY: value }, context);
     assert.equal(response.status, 502);
-    assert.equal(await response.text(), "");
+    assert.deepEqual(await response.json(), { cause });
   }
 });
 

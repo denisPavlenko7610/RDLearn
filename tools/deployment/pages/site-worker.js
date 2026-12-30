@@ -62,6 +62,32 @@ const base64url = (bytes) =>
     .replaceAll("/", "_")
     .replaceAll("=", "");
 
+/** What went wrong, in words that are safe to show: never a part of the key or a text of Google. */
+class QuotaError extends Error {}
+
+/** Google names the cause with a constant such as SERVICE_DISABLED or IAM_PERMISSION_DENIED. */
+async function failed(step, response) {
+  const { error } = await response.json().catch(() => ({}));
+  const cause = [error?.details?.find(({ reason }) => reason)?.reason, error?.status, error].find(
+    (name) => typeof name === "string" && /^[A-Za-z_]{3,60}$/.test(name),
+  );
+  return new QuotaError([step, response.status, cause].filter(Boolean).join(" "));
+}
+
+function readKey(text) {
+  let key;
+  try {
+    // A key copied from a text editor may have real line breaks inside its string.
+    key = JSON.parse(text.replace(/-----BEGIN[^"]*/, (block) => block.replace(/\r?\n/g, "\\n")));
+  } catch {
+    throw new QuotaError("key is not JSON");
+  }
+  for (const field of ["client_email", "private_key", "project_id"]) {
+    if (typeof key?.[field] !== "string") throw new QuotaError(`key has no ${field}`);
+  }
+  return key;
+}
+
 /** A short-lived token that may only read statistics, whatever else the account is allowed. */
 async function getToken(key, now) {
   const encode = (value) => base64url(new TextEncoder().encode(JSON.stringify(value)));
@@ -85,7 +111,7 @@ async function getToken(key, now) {
       assertion: `${unsigned}.${base64url(signature)}`,
     }),
   });
-  if (!response.ok) throw new Error(`Google token: ${response.status}`);
+  if (!response.ok) throw await failed("token", response);
   return (await response.json()).access_token;
 }
 
@@ -119,7 +145,7 @@ async function readQuota(key, now) {
       `https://monitoring.googleapis.com/v3/projects/${key.project_id}/timeSeries?${query}`,
       { headers: { Authorization: `Bearer ${token}` } },
     );
-    if (!response.ok) throw new Error(`Google monitoring: ${response.status}`);
+    if (!response.ok) throw await failed("monitoring", response);
     return (await response.json()).timeSeries ?? [];
   };
   // Every series holds its own points; the newest one comes first.
@@ -153,14 +179,14 @@ async function answerQuota(request, env, context) {
   const saved = await caches.default.match(cacheKey);
   if (saved) return saved;
   try {
-    const response = reply(200, await readQuota(JSON.parse(env.FIREBASE_USAGE_KEY), Date.now()));
+    const response = reply(200, await readQuota(readKey(env.FIREBASE_USAGE_KEY), Date.now()));
     response.headers.set("Cache-Control", `public, max-age=${quotaSeconds}`);
     context.waitUntil(caches.default.put(cacheKey, response.clone()));
     return response;
   } catch (error) {
-    // The message has a status only: neither the key nor the answer of Google may reach the log.
-    console.error(error instanceof SyntaxError ? "FIREBASE_USAGE_KEY is not JSON" : error.message);
-    return reply(502);
+    const cause = error instanceof QuotaError ? error.message : `key or network: ${error.name}`;
+    console.error(cause);
+    return reply(502, { cause });
   }
 }
 
