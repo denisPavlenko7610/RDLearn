@@ -304,6 +304,9 @@
 }
 
 .lesson-steps p {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-3);
     margin: 0;
     color: var(--color-text-description);
     font-size: 0.875rem;
@@ -315,8 +318,10 @@
     gap: var(--space-1);
 }
 
+/* A chapter is as wide as the number of its steps. */
 .lesson-steps-bar button {
-    flex: 1;
+    flex: 1 1 0;
+    min-width: 0.5rem;
     height: 1.5rem;
     min-height: 0;
     padding: 0;
@@ -325,24 +330,53 @@
     cursor: pointer;
 }
 
-.lesson-steps-bar button::before {
-    content: '';
+.lesson-steps-bar progress {
     display: block;
+    width: 100%;
     height: 0.375rem;
+    overflow: hidden;
+    border: 0;
     border-radius: var(--radius-pill);
+    background: var(--color-background-result);
+    appearance: none;
+}
+
+.lesson-steps-bar progress::-webkit-progress-bar {
     background: var(--color-background-result);
 }
 
-.lesson-steps-bar .open::before {
+.lesson-steps-bar progress::-webkit-progress-value {
+    background: var(--color-accent-violet);
+    transition: width 0.25s ease-out;
+}
+
+.lesson-steps-bar progress::-moz-progress-bar {
     background: var(--color-accent-violet);
 }
 
-.lesson-steps-bar [aria-current]::before {
+.lesson-steps-bar [aria-current] progress {
     height: 0.75rem;
 }
 
 .lesson-steps-bar button:disabled {
     cursor: default;
+}
+
+/* The previous step stays in view above the new one. */
+.lesson-piece {
+    scroll-margin-top: 30vh;
+    outline: none;
+}
+
+.lesson-piece:not([hidden]) {
+    animation: lesson-piece 0.35s ease-out;
+}
+
+@keyframes lesson-piece {
+    from {
+        opacity: 0;
+        transform: translateY(0.75rem);
+    }
 }
 
 .lesson-steps-actions {

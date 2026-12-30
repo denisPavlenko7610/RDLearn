@@ -15,7 +15,7 @@ import {RenRepair} from './activities/RenRepair';
 import {LessonArticle} from './LessonArticle';
 import {LessonTableOfContents} from './LessonTableOfContents';
 import {readReturnLesson} from './lesson-return';
-import {exercisesStepId, getLessonSteps} from './lesson-steps';
+import {exercisesStepId, findHidden, getLessonPlan} from './lesson-steps';
 import {IntroductionOffer} from '../journey/IntroductionOffer';
 import {exercisePath, type LessonPreview} from '../content/preview-content';
 import {getVisibleLessonMarkdown} from './LessonBody';
@@ -34,7 +34,7 @@ const introPortraits: Readonly<Partial<Record<string, CompanionName>>> = {
     'cs-lesson-005': 'kai',
 };
 
-export function LessonPreviewPage({content}: { content: LessonPreview }) {
+export function LessonPreviewPage({content}: {content: LessonPreview}) {
     const database = useProgressDatabase();
     const [progressError, setProgressError] = useState<string | null>(null);
     // The step depends on this lesson being the last opened one, so it waits for the record.
@@ -68,12 +68,13 @@ export function LessonPreviewPage({content}: { content: LessonPreview }) {
         };
     }, [database, content.id, content.revision]);
     const markdown = getVisibleLessonMarkdown(content.markdown, storyEnabled, messages.settings.storySectionHeading);
-    const steps = useMemo(() => getLessonSteps(markdown), [markdown]);
-    const {current, shown, whole, saveError, show, next, showWhole} = useLessonSteps(content.id, steps);
+    const plan = useMemo(() => getLessonPlan(markdown), [markdown]);
+    const {steps, chapters} = plan;
+    const {current, chapter, shown, whole, saveError, next, showChapter, showWhole} = useLessonSteps(content.id, plan);
     const finished = shown === steps.length - 1;
     const hiddenSteps = useMemo(
-        () => new Set(whole ? [] : steps.filter((_, index) => index !== shown).map(step => step.id)),
-        [shown, steps, whole],
+        () => (whole ? new Set<string>() : findHidden(plan, chapter, current)),
+        [chapter, current, plan, whole],
     );
     const stopForToday = (
         <>
@@ -101,17 +102,17 @@ export function LessonPreviewPage({content}: { content: LessonPreview }) {
                         {content.minutes !== undefined && ` · ${messages.course.duration(content.minutes)}`}
                     </span>
                 )}
-                <BookmarkToggle targetType="lesson" targetId={content.id}/>
+                <BookmarkToggle targetType="lesson" targetId={content.id} />
                 <Button onClick={() => showWhole(!whole)}>
                     {whole ? messages.lesson.steps.showSteps : messages.lesson.steps.showWhole}
                 </Button>
             </div>
             {returnLink}
             {progressError && <p role="alert">{progressError}</p>}
-            {content.number === '1.1' && <IntroductionOffer courseId={content.course.id}/>}
+            {content.number === '1.1' && <IntroductionOffer courseId={content.course.id} />}
             <div className="lesson-aside">
-                {whole && <LessonTableOfContents markdown={markdown}/>}
-                <CourseOutline courseId={content.course.id} lessonId={content.id}/>
+                {whole && <LessonTableOfContents markdown={markdown} />}
+                <CourseOutline courseId={content.course.id} lessonId={content.id} />
             </div>
             <LessonArticle
                 markdown={markdown}
@@ -119,33 +120,47 @@ export function LessonPreviewPage({content}: { content: LessonPreview }) {
                 storyPortrait={storyEnabled ? introPortraits[content.id] : undefined}
             >
                 {(whole || finished) && content.next && content.course.id === 'csharp-basic' && (
-                    <RenRepair key={content.id} lessonId={content.id}/>
+                    <RenRepair key={content.id} lessonId={content.id} />
                 )}
             </LessonArticle>
             {!whole && (
                 <div className="lesson-steps">
-                    <p>{messages.lesson.steps.progress(shown + 1, steps.length)}</p>
+                    <p>
+                        {messages.lesson.steps.progress(shown + 1, steps.length)}
+                        <span>{messages.lesson.steps.chapter(chapter + 1, chapters.length)}</span>
+                    </p>
                     <div className="lesson-steps-bar">
-                        {steps.map((step, index) => (
+                        {chapters.map(({id, title, first, last}, index) => (
                             <button
-                                key={step.id}
+                                key={id}
                                 type="button"
-                                className={index <= current ? 'open' : undefined}
-                                aria-label={messages.lesson.steps.step(index + 1)}
-                                aria-current={index === shown ? 'step' : undefined}
-                                disabled={index > current}
-                                onClick={() => show(index)}
-                            />
+                                aria-label={messages.lesson.steps.openChapter(
+                                    index + 1,
+                                    title ?? messages.lesson.exercises,
+                                )}
+                                title={title ?? messages.lesson.exercises}
+                                aria-current={index === chapter ? 'step' : undefined}
+                                disabled={first > current}
+                                style={{flexGrow: last - first + 1}}
+                                onClick={() => showChapter(index)}
+                            >
+                                <progress
+                                    max={last - first + 1}
+                                    value={Math.max(0, Math.min(current, last) - first + 1)}
+                                />
+                            </button>
                         ))}
                     </div>
                     <div className="lesson-steps-actions">
-                        {shown > 0 && <Button onClick={() => show(shown - 1)}>{messages.lesson.steps.back}</Button>}
+                        {chapter > 0 && (
+                            <Button onClick={() => showChapter(chapter - 1)}>{messages.lesson.steps.back}</Button>
+                        )}
                         {!finished && (
                             <Button
                                 variant="primary"
                                 onClick={() => {
                                     next();
-                                    tellCompanion({type: 'step'});
+                                    if (shown === chapters[chapter].last) tellCompanion({type: 'step'});
                                 }}
                             >
                                 {messages.lesson.steps.next}
@@ -156,7 +171,7 @@ export function LessonPreviewPage({content}: { content: LessonPreview }) {
                 </div>
             )}
             <div className="lesson-finish" hidden={!whole && !finished}>
-                {content.exercises.length > 0 &&
+                {content.exercises.length > 0 && (
                     <section className="lesson-exercises" aria-labelledby={exercisesStepId}>
                         <h2 id={exercisesStepId} tabIndex={-1}>
                             {messages.lesson.exercises}
@@ -165,9 +180,9 @@ export function LessonPreviewPage({content}: { content: LessonPreview }) {
                         <ol className="row-list">
                             {content.exercises.map((exercise, index) => (
                                 <li key={exercise.id}>
-                                <span className="row-marker" aria-hidden="true">
-                                    {index + 1}
-                                </span>
+                                    <span className="row-marker" aria-hidden="true">
+                                        {index + 1}
+                                    </span>
                                     <a href={exercisePath(exercise)}>
                                         {exercise.title}
                                         {exercise.requestedBy && (
@@ -179,13 +194,14 @@ export function LessonPreviewPage({content}: { content: LessonPreview }) {
                                         )}
                                     </a>
                                     <span className="row-meta">
-                                    {messages.practiceCatalog.difficultyLabels[exercise.difficulty]}
-                                </span>
-                                    <Icon name="arrow" size={18}/>
+                                        {messages.practiceCatalog.difficultyLabels[exercise.difficulty]}
+                                    </span>
+                                    <Icon name="arrow" size={18} />
                                 </li>
                             ))}
                         </ol>
-                    </section>}
+                    </section>
+                )}
                 {content.articles && content.articles.length > 0 && (
                     <section className="lesson-exercises" aria-labelledby="lesson-articles-title">
                         <h2 id="lesson-articles-title">{messages.lesson.articles}</h2>
@@ -194,7 +210,7 @@ export function LessonPreviewPage({content}: { content: LessonPreview }) {
                             {content.articles.map(article => (
                                 <li key={article.href}>
                                     <a href={article.href}>{article.title}</a>
-                                    <Icon name="arrow" size={18}/>
+                                    <Icon name="arrow" size={18} />
                                 </li>
                             ))}
                         </ul>
@@ -209,7 +225,7 @@ export function LessonPreviewPage({content}: { content: LessonPreview }) {
                                     {content.deeper.title}
                                     <small className="row-note">{content.deeper.question}</small>
                                 </a>
-                                <Icon name="arrow" size={18}/>
+                                <Icon name="arrow" size={18} />
                             </li>
                         </ul>
                     </section>
@@ -222,7 +238,7 @@ export function LessonPreviewPage({content}: { content: LessonPreview }) {
                             {content.relatedLessons.map(({href, title}) => (
                                 <li key={href}>
                                     <a href={href}>{title}</a>
-                                    <Icon name="arrow" size={18}/>
+                                    <Icon name="arrow" size={18} />
                                 </li>
                             ))}
                         </ul>

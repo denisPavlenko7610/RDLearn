@@ -20,6 +20,15 @@ function nextButton(page: Page) {
     return page.getByRole("button", {name: "Дальше", exact: true});
 }
 
+/** A chapter opens after all the small steps of the previous one. */
+async function openChapter(page: Page, name: string) {
+    // A heading of a closed chapter has no role, only its text.
+    const heading = page.locator(`h2:text-is("${name}")`);
+    await expect(heading).toBeAttached();
+    while (!(await heading.isVisible())) await nextButton(page).click();
+    await expect(heading).toBeFocused();
+}
+
 async function openAllSteps(page: Page) {
     const nextButton = page.getByRole("button", {name: "Дальше", exact: true});
     await expect(nextButton).toBeVisible();
@@ -146,7 +155,7 @@ test("keyboard navigation keeps visible focus through learning controls", async 
         while (await nextButton.isVisible()) {
             await tabTo(page, nextButton);
             await page.keyboard.press("Enter");
-            await expect(page.locator("h2:focus")).toBeVisible();
+            await expect(page.locator("h2:focus, .lesson-piece:focus")).toBeVisible();
         }
 
         const exerciseLink = page.getByRole("link", {
@@ -348,7 +357,7 @@ test("lesson example runs, can be edited, and quiz explains the answer", async (
     await page.goto("http://127.0.0.1:5173/learn/csharp-basic/cs-lesson-003");
     await expect(page.locator("iframe.runner-frame")).toHaveCount(0);
 
-    await page.getByRole("button", {name: "Дальше", exact: true}).click();
+    await openChapter(page, "Четыре типа на каждый день");
     const example = page.locator(".lesson-example").first();
     await example.getByRole("button", {name: /Запустить/}).click();
     await expect(example.locator(".lesson-example-output")).toHaveText(
@@ -393,21 +402,32 @@ test("a lesson opens step by step and remembers the place", async ({page}) => {
     await page.setViewportSize({width: 360, height: 740});
     await page.goto(lesson);
 
-    await expect(page.getByText("Шаг 1 из 6")).toBeVisible();
+    const position = page.locator(".lesson-steps");
+    await expect(position).toContainText("Глава 1 из 6");
     await expect(heading("Коробка с подписью")).toBeHidden();
     await expect(heading("Задания")).toBeHidden();
 
-    await nextButton.click();
-    await expect(heading("Коробка с подписью")).toBeFocused();
+    await openChapter(page, "Коробка с подписью");
     await expect(heading("Коробка с подписью")).toBeInViewport();
-    // One step on the screen: the next one takes the place of the previous.
+    // One chapter on the screen: the next one takes the place of the previous.
     await expect(heading("Архив Горизонта")).toBeHidden();
+    // The steps of a chapter come one under another.
+    const pieces = page.locator(".lesson-piece:visible");
+    await expect(pieces).toHaveCount(0);
+    await nextButton.click();
+    await expect(pieces).toHaveCount(1);
+    await expect(pieces).toBeFocused();
+    await expect(pieces).toBeInViewport();
+    await expect(heading("Коробка с подписью")).toBeVisible();
     await page.getByRole("button", {name: "Назад"}).click();
     await expect(heading("Архив Горизонта")).toBeVisible();
     await expect(heading("Коробка с подписью")).toBeHidden();
+    // What was opened stays open after a return.
     await nextButton.click();
+    await expect(pieces).toHaveCount(1);
+    await openChapter(page, "Знак = не значит «равно»");
     await nextButton.click();
-    await expect(heading("Знак = не значит «равно»")).toBeFocused();
+    await expect(page.locator(".lesson-piece:focus")).toBeVisible();
 
     // Reload only after the place is committed to IndexedDB.
     const stepId = await page.evaluate(() => document.activeElement?.id);
@@ -432,21 +452,21 @@ test("a lesson opens step by step and remembers the place", async ({page}) => {
         .toBe(stepId);
 
     await page.reload();
-    await expect(page.getByText("Шаг 3 из 6")).toBeVisible();
-    await expect(heading("Знак = не значит «равно»")).toBeInViewport();
+    await expect(position).toContainText("Глава 3 из 6");
+    await expect(pieces).toHaveCount(1);
+    await expect(pieces).toBeInViewport();
     await expect(heading("Сломай и почини")).toBeHidden();
 
     // A link to a section opens it, both on load and on the open page.
     await page.goto(lesson + "#" + encodeURIComponent("сломай-и-почини"));
-    await expect(page.getByText("Шаг 4 из 6")).toBeVisible();
+    await expect(position).toContainText("Глава 4 из 6");
     await expect(heading("Сломай и почини")).toBeInViewport();
     await page.setViewportSize({width: 1440, height: 900});
     // The topics of the course stay beside the lesson, the current one is marked.
     await expect(
         page.getByRole("navigation", {name: "Темы курса"}).locator('[aria-current="page"]'),
     ).toContainText("1.2");
-    await nextButton.click();
-    await expect(heading("Что запомнить")).toBeFocused();
+    await openChapter(page, "Что запомнить");
     await expect(heading("Что запомнить")).toBeInViewport();
 
     await nextButton.click();
@@ -455,7 +475,7 @@ test("a lesson opens step by step and remembers the place", async ({page}) => {
     await page.getByRole("button", {name: "На сегодня хватит"}).click();
     await expect(page.getByText(/сайт запомнит место/)).toBeVisible();
     await page.reload();
-    await expect(page.getByText("Шаг 6 из 6")).toBeVisible();
+    await expect(position).toContainText("Глава 6 из 6");
 
     // The whole view is a preference for every lesson.
     await page.getByRole("button", {name: "Показать урок целиком"}).click();
@@ -464,7 +484,7 @@ test("a lesson opens step by step and remembers the place", async ({page}) => {
     await expect(heading("Задания")).toBeVisible();
     await expect(nextButton).toHaveCount(0);
     await page.getByRole("button", {name: "Показывать по шагам"}).click();
-    await expect(page.getByText("Шаг 1 из 6")).toBeVisible();
+    await expect(position).toContainText("Глава 1 из 6");
 });
 
 test("a constant answer fails with other data and a changed data line is explained", async ({

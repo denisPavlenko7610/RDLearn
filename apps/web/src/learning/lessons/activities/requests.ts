@@ -11,7 +11,7 @@ interface MarkdownNode {
     lang?: string | null;
     meta?: string | null;
     value?: string;
-    data?: {hProperties?: Record<string, string>};
+    data?: {hProperties?: Record<string, unknown>};
     children?: MarkdownNode[];
 }
 
@@ -22,7 +22,7 @@ export function remarkRequests() {
             if (node.type !== 'code' || !isServerLanguage(node.lang) || !node.value) continue;
             const {code, requests} = splitRequests(node.value);
             node.value = code;
-            if (requests) node.data = {...node.data, hProperties: {dataRequests: requests}};
+            if (requests) node.data = {...node.data, hProperties: {...node.data?.hProperties, dataRequests: requests}};
         }
     };
 }

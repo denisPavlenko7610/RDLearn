@@ -4,7 +4,7 @@ import {getProgressStorageErrorMessage} from '../../infrastructure/progress/stor
 import {messages} from '../../locales/index.ts';
 import {isMotionAllowed} from '../../appearance/use-motion';
 import {useProgressDatabase} from '../../infrastructure/progress/progress-provider';
-import {findStepIndex, type LessonStep} from './lesson-steps';
+import {findStepIndex, type LessonPlan} from './lesson-steps';
 import {readWholeLesson, saveWholeLesson} from './lesson-view';
 
 interface ScrollTarget {
@@ -21,14 +21,18 @@ function readLinkedHeading(): string {
     }
 }
 
-/** Shows a lesson one step at a time. `steps` must stay the same object while the lesson does not change. */
-export function useLessonSteps(lessonId: string, steps: readonly LessonStep[]) {
+/**
+ * Shows a lesson one step at a time: the steps of a chapter come one under another, a new chapter takes the place of the
+ * old one. `plan` must stay the same object while the lesson does not change.
+ */
+export function useLessonSteps(lessonId: string, plan: LessonPlan) {
+    const {steps, chapters} = plan;
     const database = useProgressDatabase();
     const [whole, setWhole] = useState(readWholeLesson);
     /** Index of the furthest opened step; the learner can return to any step up to it. */
     const [current, setCurrent] = useState(0);
-    /** Index of the step on the screen. */
-    const [shown, setShown] = useState(0);
+    /** Index of the chapter on the screen. */
+    const [chapter, setChapter] = useState(0);
     const [target, setTarget] = useState<ScrollTarget | null>(null);
     const [saveError, setSaveError] = useState<string | null>(null);
 
@@ -36,7 +40,7 @@ export function useLessonSteps(lessonId: string, steps: readonly LessonStep[]) {
         let active = true;
         const open = (index: number, next: ScrollTarget) => {
             setCurrent(previous => Math.max(previous, index));
-            setShown(index);
+            setChapter(steps[index].chapter);
             setTarget(next);
         };
         const openLinked = (focus: boolean) => {
@@ -66,18 +70,18 @@ export function useLessonSteps(lessonId: string, steps: readonly LessonStep[]) {
     }, [database, lessonId, steps]);
 
     useEffect(() => {
-        const heading = target && document.getElementById(target.id);
-        if (!heading) return;
-        if (target.focus) heading.focus({preventScroll: true});
-        heading.scrollIntoView({block: 'start', behavior: isMotionAllowed() ? target.behavior : 'instant'});
+        const place = target && document.getElementById(target.id);
+        if (!place) return;
+        if (target.focus) place.focus({preventScroll: true});
+        place.scrollIntoView({block: 'start', behavior: isMotionAllowed() ? target.behavior : 'instant'});
     }, [target]);
 
-    /** Puts another step on the screen in place of this one. */
-    function show(index: number) {
-        const step = steps[index];
-        if (!step) return;
-        setShown(index);
-        setTarget({id: step.id, behavior: 'smooth', focus: true});
+    /** The last step that the learner sees: an opened chapter shows everything that was opened in it. */
+    const shown = Math.min(Math.max(current, chapters[chapter].first), chapters[chapter].last);
+
+    function open(index: number) {
+        setChapter(steps[index].chapter);
+        setTarget({id: steps[index].id, behavior: 'smooth', focus: true});
         // An old section link would win over the saved place after a reload.
         if (window.location.hash) {
             window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
@@ -85,16 +89,22 @@ export function useLessonSteps(lessonId: string, steps: readonly LessonStep[]) {
     }
 
     function next() {
-        const step = steps[shown + 1];
-        if (!step) return;
-        show(shown + 1);
+        const index = shown + 1;
+        if (!steps[index]) return;
+        open(index);
         // Going forward again after a return does not move the saved place.
-        if (shown < current) return;
-        setCurrent(shown + 1);
-        void new LessonPlaceRepository(database).save(lessonId, step.id).then(
+        if (index <= current) return;
+        setCurrent(index);
+        void new LessonPlaceRepository(database).save(lessonId, steps[index].id).then(
             () => setSaveError(null),
             error => setSaveError(getProgressStorageErrorMessage(error, messages.lesson.steps.saveError)),
         );
+    }
+
+    /** Returns to the beginning of a chapter that is already open. */
+    function showChapter(index: number) {
+        const target = chapters[index];
+        if (target && target.first <= current) open(target.first);
     }
 
     function showWhole(enabled: boolean) {
@@ -102,5 +112,5 @@ export function useLessonSteps(lessonId: string, steps: readonly LessonStep[]) {
         saveWholeLesson(enabled);
     }
 
-    return {current, shown, whole, saveError, show, next, showWhole};
+    return {current, chapter, shown, whole, saveError, next, showChapter, showWhole};
 }

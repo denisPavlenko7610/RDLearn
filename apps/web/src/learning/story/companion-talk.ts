@@ -12,7 +12,7 @@ export interface CompanionTalk {
     speaker: CompanionName;
     /** Lines the current speaker has said in a row. */
     said: number;
-    /** Lesson steps opened so far on this page. */
+    /** Lesson chapters opened so far on this page. */
     steps?: number;
     /** Next chatter line of each character. It is kept between visits, so stories do not start over. */
     positions: Partial<Record<CompanionName, number>>;
@@ -43,7 +43,7 @@ const absenceMs = 7 * 24 * 60 * 60 * 1000;
 /** So many failed checks in a row mean the learner is stuck. */
 export const failuresToStruggle = 3;
 const linesPerSpeaker = 3;
-/** A new line on every step would pull the eyes away from the lesson. */
+/** A new line on every chapter would pull the eyes away from the lesson. */
 const stepsPerLine = 10;
 
 export const companionNames = Object.keys(crew) as CompanionName[];

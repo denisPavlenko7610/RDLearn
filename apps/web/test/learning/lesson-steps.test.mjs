@@ -5,7 +5,7 @@ import {test} from 'node:test';
 import 'fake-indexeddb/auto';
 import {ProgressDatabase} from '../../src/infrastructure/progress/database.ts';
 import {LessonPlaceRepository} from '../../src/infrastructure/progress/lesson-place-repository.ts';
-import {exercisesStepId, findStepIndex, getLessonSteps} from '../../src/learning/lessons/lesson-steps.ts';
+import {exercisesStepId, findHidden, findStepIndex, getLessonPlan} from '../../src/learning/lessons/lesson-steps.ts';
 import {readWholeLesson, saveWholeLesson} from '../../src/learning/lessons/lesson-view.ts';
 import {SafeMarkdown} from '../../src/learning/content/SafeMarkdown.ts';
 
@@ -20,18 +20,77 @@ const lesson = [
     'End.',
 ].join('\n\n');
 
-test('every section is a step, the introduction joins the first one and exercises come last', () => {
-    const steps = getLessonSteps(lesson);
+test('every section is a chapter, the introduction joins the first one and exercises come last', () => {
+    const {steps, chapters} = getLessonPlan(lesson);
 
     assert.deepEqual(steps, [
-        {id: 'first', headingIds: ['lesson', 'first', 'detail', 'quoted']},
-        {id: 'first-1', headingIds: ['first-1']},
-        {id: exercisesStepId, headingIds: [exercisesStepId]},
+        {id: 'first', headingIds: ['lesson', 'first', 'detail', 'quoted'], chapter: 0},
+        {id: 'first-1', headingIds: ['first-1'], chapter: 1},
+        {id: exercisesStepId, headingIds: [exercisesStepId], chapter: 2},
+    ]);
+    assert.deepEqual(chapters, [
+        {id: 'first', title: 'First', first: 0, last: 0},
+        {id: 'first-1', title: 'First', first: 1, last: 1},
+        {id: exercisesStepId, first: 2, last: 2},
     ]);
     assert.equal(findStepIndex(steps, 'detail'), 0);
     assert.equal(findStepIndex(steps, 'first-1'), 1);
     assert.equal(findStepIndex(steps, 'missing'), -1);
-    assert.equal(getLessonSteps('# Only text').length, 1);
+    assert.equal(getLessonPlan('# Only text').steps.length, 1);
+});
+
+const words = count => Array.from({length: count}, (_, index) => `word${index}`).join(' ');
+const longLesson = [
+    '## Boxes',
+    'A box keeps a value.',
+    '```csharp run\nint a = 1;\n```',
+    '```text output\n1\n```',
+    'Now two boxes:',
+    '- one\n- two',
+    '```quiz\n? Which\n```',
+    words(50),
+    '### Names',
+    words(50) + ' like these:',
+    '- first\n- second',
+    words(30),
+    '```pairs\na = b\n```',
+    'That is all.',
+    '## Story',
+    words(80),
+    words(80),
+].join('\n\n');
+
+test('a chapter comes in small steps that end with an activity', () => {
+    const {steps, chapters} = getLessonPlan(longLesson);
+    assert.deepEqual(
+        steps.map(({id}) => id),
+        ['boxes', 'boxes~2', 'boxes~3', 'boxes~4', 'boxes~5', 'story', exercisesStepId],
+    );
+    assert.deepEqual(chapters.map(({first, last}) => [first, last]), [[0, 4], [5, 5], [6, 6]]);
+    // The place saved before the chapter was divided is its heading.
+    assert.equal(findStepIndex(steps, 'boxes'), 0);
+    assert.equal(findStepIndex(steps, 'names'), 3);
+    // The chapter had more steps when the place was saved.
+    assert.equal(findStepIndex(steps, 'boxes~9'), 4);
+
+    const plan = {steps, chapters};
+    assert.deepEqual([...findHidden(plan, 0, 1)], ['story', exercisesStepId, 'boxes~3', 'boxes~4', 'boxes~5']);
+    assert.deepEqual([...findHidden(plan, 1, 5)], ['boxes', exercisesStepId]);
+});
+
+test('rendered steps match the plan and keep every block', () => {
+    const html = renderToStaticMarkup(React.createElement(SafeMarkdown, {sections: true}, longLesson));
+    const pieces = [...html.matchAll(/<div id="([^"]+)" data-piece="\1" tabindex="-1">([\s\S]*?)<\/div>/gi)];
+    assert.deepEqual(
+        pieces.map(match => match[1]),
+        getLessonPlan(longLesson).steps.map(({id}) => id).filter(id => id.includes('~')),
+    );
+    assert.match(pieces[0][2], /Now two boxes:[\s\S]*<li>one<\/li>[\s\S]*Which/);
+    assert.match(pieces[3][2], /a = b[\s\S]*That is all\./);
+    assert.ok(html.indexOf('A box keeps') < html.indexOf('data-piece'));
+    assert.doesNotMatch(html, /data-piece="\d/);
+    const plain = renderToStaticMarkup(React.createElement(SafeMarkdown, null, longLesson));
+    assert.equal(html.replace(/<[^>]+>|\s/g, ''), plain.replace(/<[^>]+>|\s/g, ''));
 });
 
 test('rendered sections match the steps and keep the introduction outside', () => {

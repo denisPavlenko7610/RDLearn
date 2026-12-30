@@ -1,5 +1,7 @@
+import remarkGfm from 'remark-gfm';
 import remarkParse from 'remark-parse';
 import {unified} from 'unified';
+import {pieceId, splitLesson} from './lesson-pieces.ts';
 
 interface MarkdownNode {
     type: string;
@@ -55,15 +57,18 @@ function getMarkdownText(node: MarkdownNode): string {
     return (node.children ?? []).map(getMarkdownText).join('');
 }
 
-export function getMarkdownHeadings(markdown: string): MarkdownHeading[] {
-    const tree = unified().use(remarkParse).parse(markdown) as unknown as MarkdownNode;
-    const headings: MarkdownHeading[] = [];
+function parseMarkdown(markdown: string): MarkdownNode {
+    return unified().use(remarkParse).use(remarkGfm, {singleTilde: false}).parse(markdown) as unknown as MarkdownNode;
+}
+
+function collectHeadings(tree: MarkdownNode): Map<MarkdownNode, MarkdownHeading> {
+    const headings = new Map<MarkdownNode, MarkdownHeading>();
     const used = new Set<string>();
     const visit = (node: MarkdownNode) => {
         if (node.type === 'heading' && node.depth) {
             const text = getMarkdownText(node);
             const heading: MarkdownHeading = {id: uniqueSlug(headingSlug(text), used), text, depth: node.depth};
-            headings.push(tree.children?.includes(node) ? heading : {...heading, nested: true});
+            headings.set(node, tree.children?.includes(node) ? heading : {...heading, nested: true});
         }
 
         node.children?.forEach(visit);
@@ -71,6 +76,38 @@ export function getMarkdownHeadings(markdown: string): MarkdownHeading[] {
 
     visit(tree);
     return headings;
+}
+
+export function getMarkdownHeadings(markdown: string): MarkdownHeading[] {
+    return [...collectHeadings(parseMarkdown(markdown)).values()];
+}
+
+export interface LessonChapterOutline {
+    id: string;
+    title: string;
+    /** Ids of the headings inside every step of the chapter. */
+    pieces: {id: string; headingIds: string[]}[];
+}
+
+/** The chapters and steps of a lesson, the same as SafeMarkdown renders them. */
+export function getLessonOutline(markdown: string): LessonChapterOutline[] {
+    const tree = parseMarkdown(markdown);
+    const headings = collectHeadings(tree);
+    const findHeadings = (node: MarkdownNode): string[] => [
+        ...(headings.has(node) ? [headings.get(node)!.id] : []),
+        ...(node.children ?? []).flatMap(findHeadings),
+    ];
+    return splitLesson(tree.children ?? []).map(pieces => {
+        const {id, text} = headings.get(pieces[0][0])!;
+        return {
+            id,
+            title: text,
+            pieces: pieces.map((nodes, index) => ({
+                id: pieceId(id, index + 1),
+                headingIds: nodes.flatMap(findHeadings),
+            })),
+        };
+    });
 }
 
 export function rehypeHeadingAnchors() {
@@ -93,7 +130,40 @@ export function rehypeHeadingAnchors() {
     };
 }
 
-/** Wraps every top-level `##` section, so a lesson can hide the ones that are not open yet. Needs the anchors. */
+/** remark puts the marks of a code block on the code inside `pre`. */
+function takePiece(node: MarkdownNode): unknown {
+    const owner = node.tagName === 'pre' ? node.children?.[0] : node;
+    const piece = owner?.properties?.dataPiece;
+    delete owner?.properties?.dataPiece;
+    return piece;
+}
+
+/** Puts the later steps of a section into elements of their own. */
+function wrapPieces(section: MarkdownNode) {
+    const chapterId = String(section.properties?.dataStep);
+    const children: MarkdownNode[] = [];
+    let opened: unknown;
+    for (const node of section.children ?? []) {
+        const piece = node.type === 'element' ? takePiece(node) : opened;
+        if (piece !== opened) {
+            opened = piece;
+            const id = pieceId(chapterId, Number(piece));
+            children.push({
+                type: 'element',
+                tagName: 'div',
+                properties: {id, dataPiece: id, tabIndex: -1},
+                children: [],
+            });
+        }
+        (opened ? children.at(-1)!.children! : children).push(node);
+    }
+    section.children = children;
+}
+
+/**
+ * Wraps every top-level `##` section, so a lesson can hide the ones that are not open yet. Needs the anchors and the
+ * marks of remarkLessonPieces.
+ */
 export function rehypeLessonSections() {
     return (tree: MarkdownNode) => {
         const children: MarkdownNode[] = [];
@@ -112,6 +182,7 @@ export function rehypeLessonSections() {
             }
             (section?.children ?? children).push(node);
         }
+        for (const node of children) if (node.tagName === 'section') wrapPieces(node);
         tree.children = children;
     };
 }

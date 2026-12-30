@@ -1,5 +1,20 @@
-import {isRunnerLanguage, runnerLanguages, type RunnerLanguage} from '../../../../../packages/runner-protocol/languages.ts';
-import {Children, createContext, lazy, Suspense, useContext, useEffect, useId, useMemo, useState, type ReactNode} from 'react';
+import {
+    isRunnerLanguage,
+    runnerLanguages,
+    type RunnerLanguage,
+} from '../../../../../packages/runner-protocol/languages.ts';
+import {
+    Children,
+    createContext,
+    lazy,
+    Suspense,
+    useContext,
+    useEffect,
+    useId,
+    useMemo,
+    useState,
+    type ReactNode,
+} from 'react';
 import {CharacterArt} from '../../components/companions/CharacterArt';
 import type {CompanionName} from '../story/companion-talk';
 import type {Components, ExtraProps} from 'react-markdown';
@@ -107,8 +122,11 @@ function RunnableExample({source, requests: initialRequests = '', broken, childr
                         {messages.practice.stop}
                     </Button>
                 ) : (
-                    <Button variant="primary" disabled={runner.activeId !== null || (waitForPreload && !runner.ready)}
-                            onClick={() => runner.run(id, code, requests)}>
+                    <Button
+                        variant="primary"
+                        disabled={runner.activeId !== null || (waitForPreload && !runner.ready)}
+                        onClick={() => runner.run(id, code, requests)}
+                    >
                         <span aria-hidden="true">▶</span> {messages.practice.run}
                     </Button>
                 )}
@@ -144,7 +162,7 @@ function RunnableExample({source, requests: initialRequests = '', broken, childr
                     <>
                         {result.stdout &&
                             (initialRequests ? (
-                                <ServerAnswers output={result.stdout}/>
+                                <ServerAnswers output={result.stdout} />
                             ) : (
                                 <pre className="lesson-example-output">
                                     {alignOutput(result.stdout, runner.language)}
@@ -162,9 +180,11 @@ function RunnableExample({source, requests: initialRequests = '', broken, childr
                                 {messages.lesson.exampleDiagnostic(diagnostic.line, diagnostic.message)}
                             </p>
                         ))}
-                        <ProgramError result={result}/>
+                        <ProgramError result={result} />
                         <ProgramPictures pictures={result.pictures} />
-                        {result.status === 'success' && !result.stdout && !result.pictures && <p>{messages.lesson.exampleNoOutput}</p>}
+                        {result.status === 'success' && !result.stdout && !result.pictures && (
+                            <p>{messages.lesson.exampleNoOutput}</p>
+                        )}
                     </>
                 )}
             </div>
@@ -177,7 +197,7 @@ const HiddenStepsContext = createContext(noHiddenSteps);
 const StoryPortraitContext = createContext<CompanionName | undefined>(undefined);
 
 /** Steps that are not open yet stay in the page, so their examples and answers keep their state. */
-function LessonSection({step, children}: { step: string; children: ReactNode }) {
+function LessonSection({step, children}: {step: string; children: ReactNode}) {
     const hiddenSteps = useContext(HiddenStepsContext);
     const portrait = useContext(StoryPortraitContext);
     if (portrait && step === messages.lesson.storyStep) {
@@ -186,7 +206,7 @@ function LessonSection({step, children}: { step: string; children: ReactNode }) 
             <section className="lesson-manga" hidden={hiddenSteps.has(step)}>
                 <div className="lesson-manga-city">{heading}</div>
                 <div className="lesson-manga-dialogue">
-                    <CharacterArt name={portrait} mood="happy"/>
+                    <CharacterArt name={portrait} mood="happy" />
                     <div>{story}</div>
                 </div>
             </section>
@@ -202,7 +222,20 @@ function LessonSection({step, children}: { step: string; children: ReactNode }) 
     );
 }
 
+/** A small step inside a chapter. */
+function LessonPiece({id, children}: {id: string; children: ReactNode}) {
+    const hiddenSteps = useContext(HiddenStepsContext);
+    return (
+        <div id={id} className="lesson-piece" tabIndex={-1} hidden={hiddenSteps.has(id)}>
+            {children}
+        </div>
+    );
+}
+
 const lessonComponents: Components = {
+    div({node, children}) {
+        return <LessonPiece id={String(node?.properties.dataPiece)}>{children}</LessonPiece>;
+    },
     section({node, children}) {
         return <LessonSection step={String(node?.properties.dataStep)}>{children}</LessonSection>;
     },
@@ -216,53 +249,58 @@ const lessonComponents: Components = {
 
         if (classNames.includes('language-quiz')) {
             const quiz = parseQuiz(source);
-            return quiz && <LessonQuiz quiz={quiz}/>;
+            return quiz && <LessonQuiz quiz={quiz} />;
         }
         if (classNames.includes('language-predict')) {
             const predict = parsePredict(source);
-            return predict && <LessonPredict predict={predict}/>;
+            return predict && <LessonPredict predict={predict} />;
         }
         if (classNames.includes('language-order')) {
             const step = parseOrder(source);
-            return step && <LessonOrder step={step}/>;
+            return step && <LessonOrder step={step} />;
         }
         if (classNames.includes('language-fill')) {
             const fill = parseFill(source);
-            return fill && <LessonFill fill={fill}/>;
+            return fill && <LessonFill fill={fill} />;
         }
         if (classNames.includes('language-bug')) {
             const step = parseBug(source);
-            return step && <LessonBug step={step}/>;
+            return step && <LessonBug step={step} />;
         }
         if (classNames.includes('language-pairs')) {
             const step = parsePairs(source);
-            return step && <LessonPairs step={step}/>;
+            return step && <LessonPairs step={step} />;
         }
         if (classNames.includes('language-compare')) {
             const comparison = parseCompare(meta[0], source);
-            return comparison && <LessonCompare comparison={comparison}/>;
+            return comparison && <LessonCompare comparison={comparison} />;
         }
         if (classNames.includes('language-work')) {
             const note = parseWork(source);
-            return note && <LessonWork note={note}/>;
+            return note && <LessonWork note={note} />;
         }
         const visual = visualKinds.find(kind => classNames.includes('language-' + kind));
         if (visual) {
             return (
-                <Suspense fallback={<div className="lesson-step lesson-visual-loading"/>}>
-                    <LessonVisual kind={visual} name={meta[0]} source={source}/>
+                <Suspense fallback={<div className="lesson-step lesson-visual-loading" />}>
+                    <LessonVisual kind={visual} name={meta[0]} source={source} />
                 </Suspense>
             );
         }
         if (classNames.includes('language-talk')) {
             const talk = parseTalk(source);
-            return talk && <LessonTalk talk={talk}/>;
+            return talk && <LessonTalk talk={talk} />;
         }
         const page = livePageKinds.find(kind => classNames.includes('language-' + kind));
         if (page && meta.includes('run')) {
             const kind = findLivePageKind(page, source);
-            if (kind) return <LiveExample source={source} kind={kind}>{children}</LiveExample>;
-            return <PageExample source={source} resizable={meta.includes('resize')}/>;
+            if (kind)
+                return (
+                    <LiveExample source={source} kind={kind}>
+                        {children}
+                    </LiveExample>
+                );
+            return <PageExample source={source} resizable={meta.includes('resize')} />;
         }
         if (
             Object.keys(runnerLanguages).some(language => classNames.includes('language-' + language)) &&
@@ -304,12 +342,12 @@ function findDatabase(markdown: string): string | undefined {
 }
 
 export function LessonArticle({
-                                  markdown,
-                                  hiddenSteps = noHiddenSteps,
-                                  preload = false,
-                                  children,
-                                  storyPortrait,
-                              }: {
+    markdown,
+    hiddenSteps = noHiddenSteps,
+    preload = false,
+    children,
+    storyPortrait,
+}: {
     markdown: string;
     children?: ReactNode;
     storyPortrait?: CompanionName;
@@ -343,7 +381,7 @@ export function LessonArticle({
                         </p>
                     ) : (
                         <p>
-                            <span className="loading-ring" aria-hidden="true"/>{' '}
+                            <span className="loading-ring" aria-hidden="true" />{' '}
                             {messages.lesson.exampleLoading(lessonRunner.language)}
                         </p>
                     )}

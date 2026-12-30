@@ -960,9 +960,10 @@ export const ru = {
         contents: 'Содержание урока',
         steps: {
             progress: (current: number, total: number) => `Шаг ${current} из ${total}`,
+            chapter: (current: number, total: number) => `Глава ${current} из ${total}`,
             next: 'Дальше',
             back: 'Назад',
-            step: (number: number) => `Шаг ${number}`,
+            openChapter: (number: number, title: string) => `Глава ${number}: ${title}`,
             showWhole: 'Показать урок целиком',
             showSteps: 'Показывать по шагам',
             saveError: 'Не удалось запомнить место в уроке.',
