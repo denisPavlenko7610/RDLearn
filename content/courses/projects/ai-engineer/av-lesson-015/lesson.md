@@ -261,7 +261,10 @@ async def ask_archive(body: Question, db: Db, models: ModelsDep) -> AnswerView:
 @router.get("/talks/{talk_id}")
 async def show_talk(talk_id: UUID, db: Db) -> list[TurnView]:
     turns = await db.scalars(select(Turn).where(Turn.talk_id == talk_id).order_by(Turn.id))
-    return [TurnView(question=turn.question, answer=Answer(turn.answer, turn.known, turn.sources)) for turn in turns]
+    return [
+        TurnView(question=turn.question, answer={"text": turn.answer, "known": turn.known, "sources": turn.sources})
+        for turn in turns
+    ]
 ```
 
 ```quiz av-q-1504
