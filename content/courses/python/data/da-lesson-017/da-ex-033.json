@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-033",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Отчёт для начальника",
+  "purpose": "Построить сводную таблицу.",
+  "statement": "Построй сводную таблицу ремонтов: строки это `robot`, столбцы это `part`, в клетках сумма столбца `value`, пустые клетки ноль. Напечатай таблицу только для роботов из списка `robots`.",
+  "starterCode": "import pandas as pd\n\nrepairs = pd.read_csv(\"repairs.csv\")\nvalue = \"cost\"\nrobots = [\"Р-01\", \"Р-02\", \"Р-07\"]\ntable = repairs.set_index(\"robot\")\nprint(table.loc[robots])\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "part   батарея  датчик  колесо  рука  экран\nrobot                                      \nР-01      1850     930    1020  1640   1340\nР-02      2050       0     570  2830      0\nР-07      1060     490     290  1460    700\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "value = \"cost\"",
+          "to": "value = \"hours\""
+        }
+      ],
+      "expectedStdout": "part   батарея  датчик  колесо  рука  экран\nrobot                                      \nР-01       9.5     3.5    11.4   5.6   10.3\nР-02       6.6     0.0     5.4   6.5    0.0\nР-07       0.7     3.6     2.6   1.9    4.6\n"
+    }
+  ],
+  "hints": [
+    "`pivot_table(index=…, columns=…, values=value, aggfunc=\"sum\", fill_value=0)`",
+    "Строки по именам: `table.loc[robots]`."
+  ],
+  "solution": "import pandas as pd\n\nrepairs = pd.read_csv(\"repairs.csv\")\nvalue = \"cost\"\nrobots = [\"Р-01\", \"Р-02\", \"Р-07\"]\ntable = repairs.pivot_table(index=\"robot\", columns=\"part\", values=value, aggfunc=\"sum\", fill_value=0)\nprint(table.loc[robots])\n",
+  "explanation": "После сводной роботы стали индексом, поэтому `loc` принимает список кодов.",
+  "difficulty": "easy"
+}

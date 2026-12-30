@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-041",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Погода и трамвай",
+  "purpose": "Посчитать корреляцию двух столбцов.",
+  "statement": "Для линии `line` напечатай корреляцию пассажиров с температурой и с дождём, обе с двумя знаками: `температура 0.12`, `дождь 0.30`.",
+  "starterCode": "import pandas as pd\n\nrides = pd.read_csv(\"rides.csv\")\nline = \"B\"\nown = rides\nprint(f\"температура {own['passengers'].corr(own['temperature']):.2f}\")\nprint(f\"дождь {own['passengers'].corr(own['rain_mm']):.2f}\")\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "температура 0.10\nдождь 0.28\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "line = \"B\"",
+          "to": "line = \"C\""
+        }
+      ],
+      "expectedStdout": "температура 0.32\nдождь 0.10\n"
+    }
+  ],
+  "hints": [
+    "Сначала фильтр по линии.",
+    "`own[\"passengers\"].corr(own[\"temperature\"])`",
+    "round(..., 2) и f-строка с `:.2f`."
+  ],
+  "solution": "import pandas as pd\n\nrides = pd.read_csv(\"rides.csv\")\nline = \"B\"\nown = rides[rides[\"line\"] == line]\nprint(f\"температура {own['passengers'].corr(own['temperature']):.2f}\")\nprint(f\"дождь {own['passengers'].corr(own['rain_mm']):.2f}\")\n",
+  "explanation": "Перемешай линии, и корреляция начнёт говорить о разнице между линиями, а не о погоде.",
+  "difficulty": "easy"
+}

@@ -1314,3 +1314,35 @@
 | Лада | plate-memory | ca-ex-923 |
 | Иона | fbread | ca-ex-924 |
 | Рен | kettle-champion | ca-ex-925 |
+
+### Анализ данных: pandas и NumPy
+
+| Герой | Идентификатор программы | Задание |
+|---|---|---|
+| Вера | hangar-roster | da-ex-901 |
+| Рен | shelf-mixup | da-ex-902 |
+| Сэм | battery-notice | da-ex-903 |
+| Лада | cafe-receipts | da-ex-904 |
+| Аравинд | average-citizen | da-ex-905 |
+| Кай | courier-temps | da-ex-906 |
+| Дельта | floor-bills | da-ex-907 |
+| Марк | street-speakers | da-ex-908 |
+| Зоя | butter-side | da-ex-909 |
+| Даша | cactus-form | da-ex-910 |
+| Иона | lighthouse-log | da-ex-911 |
+| Мира | district-sign | da-ex-912 |
+| Тимур | square-meeting | da-ex-913 |
+| Лада | employee-month | da-ex-914 |
+| Арсен | ficus-race | da-ex-915 |
+| Даша | umbrella-match | da-ex-916 |
+| Вера | boss-table | da-ex-917 |
+| Иона | false-alarm | da-ex-918 |
+| Зоя | window-curve | da-ex-919 |
+| Мира | tram-wheel | da-ex-920 |
+| Аравинд | summer-order | da-ex-921 |
+| Марк | radio-ceiling | da-ex-922 |
+| Арсен | wedding-check | da-ex-923 |
+| Лада | soup-waits | da-ex-924 |
+| Аравинд | two-lifts | da-ex-925 |
+| Дельта | city-key | da-ex-926 |
+| Вера | first-line | da-ex-927 |

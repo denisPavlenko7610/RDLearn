@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-901",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Тетрадка Веры",
+  "purpose": "Описать таблицу одной фразой по её свойствам.",
+  "request": {
+    "programId": "hangar-roster",
+    "speaker": "vera",
+    "mood": "worried",
+    "text": "Начальник спрашивает, что у нас в ангаре. У меня только файл. Помоги ответить одной строкой, пока он не ушёл.",
+    "after": {
+      "mood": "happy",
+      "text": "Он кивнул и ушёл. Впервые за год ушёл, а не сел рядом."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Он прислал другой файл. Наш ответ годится и для него?"
+    }
+  },
+  "statement": "Открой файл `name` и напечатай `Строк: …, столбцов: …`. Ниже напечатай имена столбцов с числами, через запятую и пробел. Число здесь это столбец, у которого тип не `str`.",
+  "starterCode": "import pandas as pd\n\nname = \"robots.csv\"\nprint(\"Строк: много\")\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Строк: 10, столбцов: 6\nyear, battery, hours\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "name = \"robots.csv\"",
+          "to": "name = \"orders.csv\""
+        }
+      ],
+      "expectedStdout": "Строк: 323, столбцов: 8\norder_id, price, quantity\n"
+    }
+  ],
+  "hints": [
+    "Из `shape` можно взять две переменные сразу: `rows, columns = table.shape`.",
+    "`table.select_dtypes(\"number\")` оставит только числовые столбцы.",
+    "print(\", \".join(table.select_dtypes(\"number\").columns))"
+  ],
+  "solution": "import pandas as pd\n\nname = \"robots.csv\"\ntable = pd.read_csv(name)\nrows, columns = table.shape\nprint(f\"Строк: {rows}, столбцов: {columns}\")\nprint(\", \".join(table.select_dtypes(\"number\").columns))\n",
+  "explanation": "`select_dtypes` выбирает столбцы по типу, имена знать не нужно.",
+  "difficulty": "medium"
+}

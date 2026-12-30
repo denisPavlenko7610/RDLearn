@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-045",
+  "locale": "ru",
+  "revision": 2,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Подозрительные ремонты",
+  "purpose": "Найти выбросы по правилу полутора размахов.",
+  "statement": "Для ремонтов детали `part` посчитай верхнюю границу: 75-й процентиль плюс `times` размахов между четвертями. Напечатай границу и список роботов, чей ремонт дороже неё.",
+  "starterCode": "import pandas as pd\n\nrepairs = pd.read_csv(\"repairs.csv\")\npart = \"рука\"\ntimes = 0.4\nown = repairs[repairs[\"part\"] == part]\nlimit = own[\"cost\"].mean()\nprint(limit)\nprint(own[own[\"cost\"] > limit][\"robot\"].tolist())\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1732.5\n['Р-08']\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "times = 0.4",
+          "to": "times = 0.1"
+        }
+      ],
+      "expectedStdout": "1653.75\n['Р-06', 'Р-08']\n"
+    }
+  ],
+  "hints": [
+    "Четверти: `cost.quantile([0.25, 0.75])`.",
+    "Граница: `high + times * (high - low)`.",
+    "own[own[\"cost\"] > limit][\"robot\"].tolist()"
+  ],
+  "solution": "import pandas as pd\n\nrepairs = pd.read_csv(\"repairs.csv\")\npart = \"рука\"\ntimes = 0.4\nown = repairs[repairs[\"part\"] == part]\nlow, high = own[\"cost\"].quantile([0.25, 0.75])\nlimit = high + times * (high - low)\nprint(limit)\nprint(own[own[\"cost\"] > limit][\"robot\"].tolist())\n",
+  "explanation": "Чем больше `times`, тем терпимее правило. Полтора это обычай, а не закон.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-003",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Робот по коду",
+  "purpose": "Достать клетку по имени строки и столбца.",
+  "statement": "Сделай код робота индексом таблицы. Для робота `code` напечатай его вид и заряд в форме `грузчик, заряд 89%`.",
+  "starterCode": "import pandas as pd\n\ncode = \"Р-01\"\nrobots = pd.read_csv(\"robots.csv\")\nprint(robots.iloc[0])\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "грузчик, заряд 89%\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "code = \"Р-01\"",
+          "to": "code = \"Р-08\""
+        }
+      ],
+      "expectedStdout": "грузчик, заряд 50%\n"
+    }
+  ],
+  "hints": [
+    "`set_index(\"robot\")` вернёт новую таблицу, её нужно сохранить.",
+    "Клетка: `robots.loc[code, \"kind\"]`.",
+    "print(f\"{kind}, заряд {battery}%\")"
+  ],
+  "solution": "import pandas as pd\n\ncode = \"Р-01\"\nrobots = pd.read_csv(\"robots.csv\").set_index(\"robot\")\nkind = robots.loc[code, \"kind\"]\nbattery = robots.loc[code, \"battery\"]\nprint(f\"{kind}, заряд {battery}%\")\n",
+  "explanation": "`loc` с двумя именами читается как адрес: строка, столбец.",
+  "difficulty": "easy"
+}

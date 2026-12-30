@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-926",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Ключ от города",
+  "purpose": "Заменить построчную функцию словарём и столбцами.",
+  "request": {
+    "programId": "city-key",
+    "speaker": "delta",
+    "mood": "happy",
+    "text": "НАДБАВКИ СЧИТАЮТСЯ ПО ОДНОМУ РОБОТУ. ОЧЕРЕДЬ РОБОТОВ ДОШЛА ДО МОРЯ. НУЖЕН СПОСОБ СРАЗУ ДЛЯ ВСЕХ.",
+    "after": {
+      "mood": "proud",
+      "text": "ГОТОВО ДО ТОГО, КАК ПЕРВЫЙ РОБОТ СКАЗАЛ «ЗДРАВСТВУЙТЕ». ОН РАССТРОЕН."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "НАДБАВКИ ПЕРЕСМОТРЕНЫ. ОЧЕРЕДЬ НЕ СОБИРАТЬ."
+    }
+  },
+  "statement": "Надбавка робота: коэффициент его вида из словаря `rate`, умноженный на сотни часов пробега `hours // 100`. Если вида в словаре нет, коэффициент 1. Роботам с зарядом ниже 50 надбавки нет вовсе. Напечатай `robot` и `bonus` тремя самыми большими и сумму всех надбавок.",
+  "starterCode": "import numpy as np\nimport pandas as pd\n\nrobots = pd.read_csv(\"robots.csv\")\nrate = {\"грузчик\": 3, \"курьер\": 2}\nrobots[\"bonus\"] = robots[\"hours\"] // 100\nprint(robots.nlargest(3, \"bonus\")[[\"robot\", \"bonus\"]])\nprint(robots[\"bonus\"].sum())\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "  robot  bonus\n0  Р-01    219\n7  Р-08    156\n2  Р-03    154\n958\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "rate = {\"грузчик\": 3, \"курьер\": 2}",
+          "to": "rate = {\"садовник\": 5, \"уборщик\": 4}"
+        }
+      ],
+      "expectedStdout": "  robot  bonus\n6  Р-07    332\n4  Р-05    185\n2  Р-03     77\n854\n"
+    }
+  ],
+  "hints": [
+    "Коэффициент: `robots[\"kind\"].map(rate).fillna(1)`.",
+    "Условие для столбца: `np.where(robots[\"battery\"] < 50, 0, …)`.",
+    "robots.nlargest(3, \"bonus\")[[\"robot\", \"bonus\"]]"
+  ],
+  "solution": "import numpy as np\nimport pandas as pd\n\nrobots = pd.read_csv(\"robots.csv\")\nrate = {\"грузчик\": 3, \"курьер\": 2}\nfactor = robots[\"kind\"].map(rate).fillna(1)\nrobots[\"bonus\"] = np.where(robots[\"battery\"] < 50, 0, factor * (robots[\"hours\"] // 100)).astype(int)\nprint(robots.nlargest(3, \"bonus\")[[\"robot\", \"bonus\"]])\nprint(robots[\"bonus\"].sum())\n",
+  "explanation": "Ни одного цикла и ни одного `apply`: три действия со столбцами.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-020",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Возраст без выдумок",
+  "purpose": "Отсеять невозможные значения.",
+  "statement": "Столбец `age` гостей превратить в числа, а всё непонятное в пропуски. Возраст меньше нуля и больше `oldest` тоже считай пропуском. Напечатай, сколько пропусков получилось, и средний возраст остальных, округлённый до одного знака.",
+  "starterCode": "import pandas as pd\n\nvisits = pd.read_csv(\"visits.csv\")\noldest = 120\nage = pd.to_numeric(visits[\"age\"], errors=\"coerce\")\nprint(age.isna().sum())\nprint(round(age.mean(), 1))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "5\n45.1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "oldest = 120",
+          "to": "oldest = 65"
+        }
+      ],
+      "expectedStdout": "13\n37.5\n"
+    }
+  ],
+  "hints": [
+    "`pd.to_numeric(..., errors=\"coerce\")`",
+    "`age.where(age.between(0, oldest))` оставит подходящие, остальное станет `NaN`.",
+    "`mean()` сам пропускает `NaN`."
+  ],
+  "solution": "import pandas as pd\n\nvisits = pd.read_csv(\"visits.csv\")\noldest = 120\nage = pd.to_numeric(visits[\"age\"], errors=\"coerce\")\nage = age.where(age.between(0, oldest))\nprint(age.isna().sum())\nprint(round(age.mean(), 1))\n",
+  "explanation": "`where` у столбца оставляет значения, где условие верно, и ставит пропуск в остальных местах.",
+  "difficulty": "medium"
+}

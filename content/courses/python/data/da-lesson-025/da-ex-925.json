@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-925",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Левый и правый лифт",
+  "purpose": "Сравнить две группы и не поспешить с выводом.",
+  "request": {
+    "programId": "two-lifts",
+    "speaker": "aravind",
+    "mood": "worried",
+    "text": "Два лифта, по восемь замеров. Дом требует назвать быстрый, но в прошлый раз из-за моего ответа все стояли в одной очереди.",
+    "after": {
+      "mood": "laugh",
+      "text": "Дом услышал слово «случайно» и впервые разделился поровну."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Правый починили. Проверь, теперь разница настоящая?"
+    }
+  },
+  "statement": "В `left` и `right` время ожидания в секундах. Посчитай разницу медиан, правый минус левый. Перемешай все замеры вместе 1000 раз генератором `rng`: первые восемь считай левыми, остальные правыми. Напечатай разницу и долю перемешиваний с разницей по модулю не меньше настоящей, с двумя знаками.",
+  "starterCode": "import numpy as np\n\nleft = [28, 40, 35, 61, 30, 44, 39, 33]\nright = [30, 52, 41, 38, 60, 45, 33, 47]\nrng = np.random.default_rng(4)\nreal = np.median(right) - np.median(left)\nfake = np.zeros(1000)\nprint(f\"{real:.1f}\")\nprint(f\"{(np.abs(fake) >= abs(real)).mean():.2f}\")\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "6.0\n0.32\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "right = [30, 52, 41, 38, 60, 45, 33, 47]",
+          "to": "right = [70, 82, 66, 90, 75, 58, 81, 77]"
+        }
+      ],
+      "expectedStdout": "39.0\n0.00\n"
+    }
+  ],
+  "hints": [
+    "Все вместе: `times = np.array(left + right)`.",
+    "Одно перемешивание: `mixed = rng.permutation(times)`, потом `mixed[:8]` и `mixed[8:]`.",
+    "np.median(mixed[8:]) - np.median(mixed[:8])"
+  ],
+  "solution": "import numpy as np\n\nleft = [28, 40, 35, 61, 30, 44, 39, 33]\nright = [30, 52, 41, 38, 60, 45, 33, 47]\nrng = np.random.default_rng(4)\nreal = np.median(right) - np.median(left)\ntimes = np.array(left + right)\nfake = np.zeros(1000)\nfor i in range(1000):\n    mixed = rng.permutation(times)\n    fake[i] = np.median(mixed[8:]) - np.median(mixed[:8])\nprint(f\"{real:.1f}\")\nprint(f\"{(np.abs(fake) >= abs(real)).mean():.2f}\")\n",
+  "explanation": "Перемешиванию всё равно, что сравнивать: среднее, медиану или самый долгий случай.",
+  "difficulty": "medium"
+}

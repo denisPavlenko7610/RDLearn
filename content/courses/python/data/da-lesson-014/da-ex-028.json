@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-028",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Отчёт по линиям",
+  "purpose": "Собрать несколько итогов сразу.",
+  "statement": "По `rides.csv` собери отчёт по столбцу `line` для дней, когда дождь был не меньше `rain` миллиметров. Столбцы отчёта: `days` это число дней, `average` это среднее число пассажиров, `best` это самое большое. Среднее округли до целых методом `round()` и напечатай таблицу.",
+  "starterCode": "import pandas as pd\n\nrides = pd.read_csv(\"rides.csv\")\nrain = 5\nreport = rides.groupby(\"line\")[\"passengers\"].mean()\nprint(report)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "      days  average  best\nline                     \nA       14   1007.0  1152\nB       14    719.0   827\nC       14    385.0   559\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "rain = 5",
+          "to": "rain = 8"
+        }
+      ],
+      "expectedStdout": "      days  average  best\nline                     \nA        5   1080.0  1135\nB        5    774.0   803\nC        5    365.0   397\n"
+    }
+  ],
+  "hints": [
+    "Сначала фильтр: `rides[rides[\"rain_mm\"] >= rain]`.",
+    "`agg(days=(\"date\", \"count\"), average=(\"passengers\", \"mean\"), …)`",
+    "В конце `.round()`."
+  ],
+  "solution": "import pandas as pd\n\nrides = pd.read_csv(\"rides.csv\")\nrain = 5\nreport = rides[rides[\"rain_mm\"] >= rain].groupby(\"line\").agg(\n    days=(\"date\", \"count\"),\n    average=(\"passengers\", \"mean\"),\n    best=(\"passengers\", \"max\"),\n).round()\nprint(report)\n",
+  "explanation": "В `agg` слева имя для людей, справа столбец и действие.",
+  "difficulty": "medium"
+}

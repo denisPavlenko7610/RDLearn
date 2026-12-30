@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-053",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Функция чистки",
+  "purpose": "Собрать чистку в одну функцию.",
+  "statement": "Допиши функцию `clean`: она возвращает таблицу, где район приведён к виду «Порт», билет стал числом, а повторы по `id` удалены. Программа печатает выручку по районам.",
+  "starterCode": "import pandas as pd\n\nhow = \"sum\"\n\n\ndef clean(visits):\n    return visits\n\n\nvisits = pd.read_csv(\"visits.csv\").pipe(clean)\nprint(visits.groupby(\"district\")[\"ticket\"].agg(how))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "district\nПорт     1170.0\nСады      510.0\nЦентр    2250.0\nName: ticket, dtype: float64\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "how = \"sum\"",
+          "to": "how = \"count\""
+        }
+      ],
+      "expectedStdout": "district\nПорт      9\nСады      4\nЦентр    18\nName: ticket, dtype: int64\n"
+    }
+  ],
+  "hints": [
+    "Билет: убери ` кр.`, замени запятую точкой, потом `astype(float)`.",
+    "Район: `.str.strip().str.capitalize()`.",
+    "return visits.assign(district=…, ticket=…).drop_duplicates(subset=\"id\")"
+  ],
+  "solution": "import pandas as pd\n\nhow = \"sum\"\n\n\ndef clean(visits):\n    ticket = visits[\"ticket\"].str.replace(\" кр.\", \"\", regex=False).str.replace(\",\", \".\", regex=False)\n    district = visits[\"district\"].str.strip().str.capitalize()\n    return visits.assign(district=district, ticket=ticket.astype(float)).drop_duplicates(subset=\"id\")\n\n\nvisits = pd.read_csv(\"visits.csv\").pipe(clean)\nprint(visits.groupby(\"district\")[\"ticket\"].agg(how))\n",
+  "explanation": "Завтра придёт новый файл, и функция сделает с ним то же самое.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-005",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Очередь к розетке",
+  "purpose": "Отобрать строки по одному условию.",
+  "statement": "Напечатай коды роботов с зарядом меньше `limit` списком Python, а ниже их количество.",
+  "starterCode": "import pandas as pd\n\nrobots = pd.read_csv(\"robots.csv\")\nlimit = 60\ncodes = robots[\"robot\"].tolist()\nprint(codes)\nprint(len(codes))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "['Р-02', 'Р-07', 'Р-08', 'Р-09']\n4\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "limit = 60",
+          "to": "limit = 80"
+        }
+      ],
+      "expectedStdout": "['Р-02', 'Р-05', 'Р-07', 'Р-08', 'Р-09', 'Р-10']\n6\n"
+    }
+  ],
+  "hints": [
+    "Маска: `robots[\"battery\"] < limit`.",
+    "`tolist()` превращает столбец в обычный список.",
+    "robots[маска][\"robot\"].tolist()"
+  ],
+  "solution": "import pandas as pd\n\nrobots = pd.read_csv(\"robots.csv\")\nlimit = 60\ncodes = robots[robots[\"battery\"] < limit][\"robot\"].tolist()\nprint(codes)\nprint(len(codes))\n",
+  "explanation": "Порог лежит в переменной: завтра его поменяют, а код останется.",
+  "difficulty": "easy"
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-007",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Скидка на пирог",
+  "purpose": "Посчитать столбец из других столбцов.",
+  "statement": "Добавь в заказы столбец `total`: цена на количество, минус скидка `discount` процентов. Напечатай сумму всего столбца, округлённую до целого.",
+  "starterCode": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\ndiscount = 10\norders[\"total\"] = orders[\"price\"]\nprint(round(orders[\"total\"].sum()))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "38286\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "discount = 10",
+          "to": "discount = 25"
+        }
+      ],
+      "expectedStdout": "31905\n"
+    }
+  ],
+  "hints": [
+    "Скидка 10 процентов значит, что остаётся 90 из 100.",
+    "`orders[\"price\"] * orders[\"quantity\"] * (100 - discount) / 100`",
+    "print(round(orders[\"total\"].sum()))"
+  ],
+  "solution": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\ndiscount = 10\norders[\"total\"] = orders[\"price\"] * orders[\"quantity\"] * (100 - discount) / 100\nprint(round(orders[\"total\"].sum()))\n",
+  "explanation": "Скидка одна на всех, а умножилась каждая строка: число само растянулось на весь столбец.",
+  "difficulty": "easy"
+}

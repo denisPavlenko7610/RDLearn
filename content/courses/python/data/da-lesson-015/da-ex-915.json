@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-915",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Фикус на дистанции",
+  "purpose": "Посчитать место строки внутри группы и в общем зачёте.",
+  "request": {
+    "programId": "ficus-race",
+    "speaker": "arsen",
+    "mood": "worried",
+    "text": "Мне нужно сравнение, в котором я выгляжу хорошо. И честное тоже, для порядка. Покажи оба места на примере робота.",
+    "after": {
+      "mood": "laugh",
+      "text": "Третий среди своих! Это медаль. Общее место мы тактично не печатаем."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Возьмём другого робота. Вдруг ему повезёт с соседями."
+    }
+  },
+  "statement": "Для робота `code` напечатай его место по пробегу `hours`: `среди своих: …`, то есть внутри вида, и `среди всех: …`. Первое место у самого большого пробега.",
+  "starterCode": "import pandas as pd\n\nrobots = pd.read_csv(\"robots.csv\")\ncode = \"Р-10\"\nrobots[\"own\"] = robots[\"hours\"].rank().astype(int)\nrobots[\"common\"] = robots[\"hours\"].rank().astype(int)\nrow = robots[robots[\"robot\"] == code]\nprint(f\"среди своих: {row['own'].item()}\")\nprint(f\"среди всех: {row['common'].item()}\")\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "среди своих: 3\nсреди всех: 10\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "code = \"Р-10\"",
+          "to": "code = \"Р-04\""
+        }
+      ],
+      "expectedStdout": "среди своих: 3\nсреди всех: 8\n"
+    }
+  ],
+  "hints": [
+    "`rank(ascending=False)` раздаёт места, первое самому большому.",
+    "Для вида сначала `groupby(\"kind\")[\"hours\"]`.",
+    "robots.loc[robots[\"robot\"] == code, \"own\"].item()"
+  ],
+  "solution": "import pandas as pd\n\nrobots = pd.read_csv(\"robots.csv\")\ncode = \"Р-10\"\nrobots[\"own\"] = robots.groupby(\"kind\")[\"hours\"].rank(ascending=False).astype(int)\nrobots[\"common\"] = robots[\"hours\"].rank(ascending=False).astype(int)\nrow = robots[robots[\"robot\"] == code]\nprint(f\"среди своих: {row['own'].item()}\")\nprint(f\"среди всех: {row['common'].item()}\")\n",
+  "explanation": "Место всегда чьё-то: среди своих и среди всех. В отчёте говорят, среди кого считали.",
+  "difficulty": "medium"
+}

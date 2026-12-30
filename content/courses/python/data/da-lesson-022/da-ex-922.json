@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-922",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Низкий потолок",
+  "purpose": "Нарисовать два графика рядом с общей осью.",
+  "request": {
+    "programId": "radio-ceiling",
+    "speaker": "mark",
+    "mood": "laugh",
+    "text": "Хочу сравнить свою станцию с соседской. В прошлый раз у каждой была своя ось, и мы обе победили.",
+    "after": {
+      "mood": "happy",
+      "text": "Соседи впереди, зато честно. Они прислали пирог. Кусочками, но без процентов."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Пришли новые числа соседей. Рисуем снова, ось общая."
+    }
+  },
+  "statement": "Нарисуй столбцы двух станций рядом: слева `ours`, справа `theirs`, подписи снизу `months`. Ось Y у обоих рисунков должна быть общей. Заголовки `наша` и `соседи`.",
+  "starterCode": "import matplotlib.pyplot as plt\n\nmonths = [\"май\", \"июнь\"]\nours = [102, 105]\ntheirs = [300, 340]\nfig, axes = plt.subplots(1, 2)\naxes[0].bar(months, ours)\naxes[1].bar(months, ours)\nplt.show()\n\nfor ax in axes:\n    low, high = ax.get_ylim()\n    print(ax.get_title(), [int(bar.get_height()) for bar in ax.patches], round(float(high)))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "наша [102, 105] 357\nсоседи [300, 340] 357\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "theirs = [300, 340]",
+          "to": "theirs = [90, 120]"
+        }
+      ],
+      "expectedStdout": "наша [102, 105] 126\nсоседи [90, 120] 126\n"
+    }
+  ],
+  "hints": [
+    "`plt.subplots(1, 2, sharey=True)` создаёт два рисунка с общей осью Y.",
+    "Рисунки достают по номеру: `axes[0]`, `axes[1]`.",
+    "axes[0].bar(months, ours), axes[0].set_title(\"наша\")"
+  ],
+  "solution": "import matplotlib.pyplot as plt\n\nmonths = [\"май\", \"июнь\"]\nours = [102, 105]\ntheirs = [300, 340]\nfig, axes = plt.subplots(1, 2, sharey=True)\naxes[0].bar(months, ours)\naxes[0].set_title(\"наша\")\naxes[1].bar(months, theirs)\naxes[1].set_title(\"соседи\")\nplt.show()\n\nfor ax in axes:\n    low, high = ax.get_ylim()\n    print(ax.get_title(), [int(bar.get_height()) for bar in ax.patches], round(float(high)))\n",
+  "explanation": "Разные оси у соседних графиков это тот же обман с отрезанной осью, только в двух картинках.",
+  "difficulty": "medium"
+}

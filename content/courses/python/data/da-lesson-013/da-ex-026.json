@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-026",
+  "locale": "ru",
+  "revision": 2,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Сколько робот проработал",
+  "purpose": "Посчитать промежуток между датами.",
+  "statement": "Для робота `code` напечатай, сколько ремонтов у него было и сколько дней прошло между первым и последним: `ремонтов: 9, дней: 120`.",
+  "starterCode": "import pandas as pd\n\ncode = \"Р-02\"\nrepairs = pd.read_csv(\"repairs.csv\")\ndates = repairs[\"date\"]\nprint(f\"ремонтов: {len(dates)}, дней: {dates.max()}\")\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "ремонтов: 6, дней: 141\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "code = \"Р-02\"",
+          "to": "code = \"Р-07\""
+        }
+      ],
+      "expectedStdout": "ремонтов: 5, дней: 100\n"
+    }
+  ],
+  "hints": [
+    "Даты нужно разобрать: `parse_dates=[\"date\"]`.",
+    "Разность `max() - min()` это `Timedelta`, у неё есть `.days`.",
+    "dates = repairs[repairs[\"robot\"] == code][\"date\"]"
+  ],
+  "solution": "import pandas as pd\n\ncode = \"Р-02\"\nrepairs = pd.read_csv(\"repairs.csv\", parse_dates=[\"date\"])\ndates = repairs[repairs[\"robot\"] == code][\"date\"]\nprint(f\"ремонтов: {len(dates)}, дней: {(dates.max() - dates.min()).days}\")\n",
+  "explanation": "Пока даты текст, разность строк невозможна: Python честно откажется.",
+  "difficulty": "medium"
+}

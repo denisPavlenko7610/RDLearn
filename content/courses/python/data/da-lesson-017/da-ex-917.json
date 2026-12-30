@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-917",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Начальник думает",
+  "purpose": "Посчитать доли по строкам сводной таблицы.",
+  "request": {
+    "programId": "boss-table",
+    "speaker": "vera",
+    "mood": "thinking",
+    "text": "Начальник спросил, что чаще берут с собой, а что едят в зале. Я хочу дать ему таблицу на две строки. Больше он не прочитает.",
+    "after": {
+      "mood": "happy",
+      "text": "Прочитал обе! И задал вопрос. Настоящий, по делу."
+    },
+    "again": {
+      "mood": "worried",
+      "text": "Теперь он хочет по каждому блюду. Кажется, я его разбудила."
+    }
+  },
+  "statement": "Для каждого значения столбца `by` посчитай, какая доля его заказов приходится на каждый канал. Напечатай таблицу долей в процентах, округлённых до целого, а ниже значение, которое чаще всех берут `с собой`.",
+  "starterCode": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\nby = \"category\"\nshares = pd.crosstab(orders[by], orders[\"channel\"])\nprint((shares * 100).round())\nprint(shares[\"с собой\"].idxmax())\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "channel   доставка   зал  с собой\ncategory                         \nеда           11.0  56.0     33.0\nнапитки       14.0  52.0     34.0\nнапитки\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "by = \"category\"",
+          "to": "by = \"item\""
+        }
+      ],
+      "expectedStdout": "channel  доставка   зал  с собой\nitem                            \nкакао        16.0  45.0     39.0\nкофе          7.0  59.0     34.0\nпирог        12.0  56.0     32.0\nрагу         16.0  44.0     40.0\nсуп          10.0  56.0     34.0\nсырники       7.0  67.0     26.0\nчай          21.0  47.0     32.0\nрагу\n"
+    }
+  ],
+  "hints": [
+    "`pd.crosstab(orders[by], orders[\"channel\"], normalize=\"index\")`",
+    "Проценты: умножить на 100 и `round()`.",
+    "shares[\"с собой\"].idxmax() бери до округления."
+  ],
+  "solution": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\nby = \"category\"\nshares = pd.crosstab(orders[by], orders[\"channel\"], normalize=\"index\")\nprint((shares * 100).round())\nprint(shares[\"с собой\"].idxmax())\n",
+  "explanation": "Доли сравнивают честно: у чая заказов много, у рагу мало, а проценты рядом.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-004",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Край списка",
+  "purpose": "Не перепутать границы loc и iloc.",
+  "statement": "Напечатай столбцы `robot` и `year` для строк с номерами от `first` до `last` включительно. Номера считаются с нуля.",
+  "starterCode": "import pandas as pd\n\nrobots = pd.read_csv(\"robots.csv\")\nfirst = 2\nlast = 3\nprint(robots.iloc[first:last])\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "  robot  year\n2  Р-03  2030\n3  Р-04  2025\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "last = 3",
+          "to": "last = 5"
+        }
+      ],
+      "expectedStdout": "  robot  year\n2  Р-03  2030\n3  Р-04  2025\n4  Р-05  2028\n5  Р-06  2031\n"
+    }
+  ],
+  "hints": [
+    "`iloc` не берёт правую границу, поэтому к ней прибавляют единицу.",
+    "Сначала можно выбрать столбцы двойными скобками, потом строки.",
+    "print(robots[[\"robot\", \"year\"]].iloc[first:last + 1])"
+  ],
+  "solution": "import pandas as pd\n\nrobots = pd.read_csv(\"robots.csv\")\nfirst = 2\nlast = 3\nprint(robots[[\"robot\", \"year\"]].iloc[first:last + 1])\n",
+  "explanation": "Можно и `loc[first:last]`: номера здесь ещё и имена строк, а у `loc` обе границы входят.",
+  "difficulty": "medium"
+}

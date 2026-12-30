@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-010",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Середина и среднее",
+  "purpose": "Сравнить среднее с медианой.",
+  "statement": "Для столбца `cost` ремонтов детали `part` напечатай среднее и медиану, каждое округли до целого: `среднее 953, медиана 950`. Ниже напечатай, что больше: `среднее`, `медиана` или `равны`, сравнивая округлённые числа.",
+  "starterCode": "import pandas as pd\n\nrepairs = pd.read_csv(\"repairs.csv\")\npart = \"батарея\"\nmean = round(repairs[\"cost\"].mean())\nprint(mean)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "среднее 936, медиана 935\nсреднее\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "part = \"батарея\"",
+          "to": "part = \"экран\""
+        }
+      ],
+      "expectedStdout": "среднее 726, медиана 740\nмедиана\n"
+    }
+  ],
+  "hints": [
+    "Сначала оставь ремонты нужной детали.",
+    "`round(cost.mean())` и `round(cost.median())`",
+    "Три исхода это `if`, `elif`, `else`."
+  ],
+  "solution": "import pandas as pd\n\nrepairs = pd.read_csv(\"repairs.csv\")\npart = \"батарея\"\ncost = repairs[repairs[\"part\"] == part][\"cost\"]\nmean = round(cost.mean())\nmedian = round(cost.median())\nprint(f\"среднее {mean}, медиана {median}\")\nif mean > median:\n    print(\"среднее\")\nelif mean < median:\n    print(\"медиана\")\nelse:\n    print(\"равны\")\n",
+  "explanation": "Чем дальше среднее от медианы, тем сильнее его тянут редкие значения.",
+  "difficulty": "medium"
+}

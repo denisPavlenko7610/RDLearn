@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-036",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Тихая неделя",
+  "purpose": "Сгладить ряд и найти перелом.",
+  "statement": "Для линии `line` посчитай скользящее среднее пассажиров за 7 дней. Напечатай дату, на которой оно самое маленькое, и само значение, округлённое до целого: `2032-03-15 850`.",
+  "starterCode": "import pandas as pd\n\nrides = pd.read_csv(\"rides.csv\", parse_dates=[\"date\"])\nline = \"B\"\nride = rides[rides[\"line\"] == line].set_index(\"date\")[\"passengers\"]\nsmooth = ride\nday = smooth.idxmin()\nprint(f\"{day:%Y-%m-%d} {round(smooth.min())}\")\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2032-04-19 555\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "line = \"B\"",
+          "to": "line = \"C\""
+        }
+      ],
+      "expectedStdout": "2032-03-10 336\n"
+    }
+  ],
+  "hints": [
+    "Ряд одной линии: фильтр, `set_index(\"date\")[\"passengers\"]`.",
+    "`rolling(7).mean()`, потом `idxmin()` и `min()`.",
+    "Дата без времени: `f\"{day:%Y-%m-%d}\"`."
+  ],
+  "solution": "import pandas as pd\n\nrides = pd.read_csv(\"rides.csv\", parse_dates=[\"date\"])\nline = \"B\"\nride = rides[rides[\"line\"] == line].set_index(\"date\")[\"passengers\"]\nsmooth = ride.rolling(7).mean()\nday = smooth.idxmin()\nprint(f\"{day:%Y-%m-%d} {round(smooth.min())}\")\n",
+  "explanation": "Пропуски первых шести дней `idxmin` просто не замечает.",
+  "difficulty": "medium"
+}

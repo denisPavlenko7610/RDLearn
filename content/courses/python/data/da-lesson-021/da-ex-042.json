@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-042",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Два облака",
+  "purpose": "Раскрасить точки по третьему столбцу.",
+  "statement": "Нарисуй роботов точками: вправо год `year`, вверх столбец `measure`. Каждый вид `kind` своим цветом и с подписью, виды по алфавиту. Включи легенду.",
+  "starterCode": "import matplotlib.pyplot as plt\nimport pandas as pd\n\nrobots = pd.read_csv(\"robots.csv\")\nmeasure = \"hours\"\nfig, ax = plt.subplots()\nax.scatter(robots[\"year\"], robots[measure])\nax.set_xlabel(\"год выпуска\")\nax.set_ylabel(measure)\nplt.show()\n\nfor cloud in ax.collections:\n    points = [(int(x), int(y)) for x, y in cloud.get_offsets()]\n    print(cloud.get_label() if ax.get_legend() else \"все\", points)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "грузчик [(2027, 7379), (2025, 3937), (2030, 5220)]\nкурьер [(2030, 7765), (2031, 6708), (2027, 2949)]\nсадовник [(2028, 3794), (2031, 4536)]\nуборщик [(2029, 4217), (2026, 8380)]\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "measure = \"hours\"",
+          "to": "measure = \"battery\""
+        }
+      ],
+      "expectedStdout": "грузчик [(2027, 89), (2025, 81), (2030, 50)]\nкурьер [(2030, 85), (2031, 82), (2027, 77)]\nсадовник [(2028, 77), (2031, 41)]\nуборщик [(2029, 43), (2026, 59)]\n"
+    }
+  ],
+  "hints": [
+    "По группам удобно пройти циклом: `for kind, group in robots.groupby(\"kind\")`.",
+    "Внутри: `ax.scatter(group[\"year\"], group[measure], label=kind)`.",
+    "После цикла `ax.legend()`."
+  ],
+  "solution": "import matplotlib.pyplot as plt\nimport pandas as pd\n\nrobots = pd.read_csv(\"robots.csv\")\nmeasure = \"hours\"\nfig, ax = plt.subplots()\nfor kind, group in robots.groupby(\"kind\"):\n    ax.scatter(group[\"year\"], group[measure], label=kind)\nax.legend()\nax.set_xlabel(\"год выпуска\")\nax.set_ylabel(measure)\nplt.show()\n\nfor cloud in ax.collections:\n    points = [(int(x), int(y)) for x, y in cloud.get_offsets()]\n    print(cloud.get_label() if ax.get_legend() else \"все\", points)\n",
+  "explanation": "Каждый вызов `scatter` берёт следующий цвет сам.",
+  "difficulty": "medium"
+}

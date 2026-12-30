@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-039",
+  "locale": "ru",
+  "revision": 2,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Столбцы по порядку",
+  "purpose": "Нарисовать отсортированные столбцы.",
+  "statement": "Посчитай, сколько раз меняли каждую деталь у роботов, начиная с даты `since`, и нарисуй лежачие столбцы: самый длинный сверху.",
+  "starterCode": "import matplotlib.pyplot as plt\nimport pandas as pd\n\nrepairs = pd.read_csv(\"repairs.csv\")\nsince = \"2032-01-01\"\nfig, ax = plt.subplots()\nparts = repairs[\"part\"].value_counts()\nax.bar(parts.index, parts)\nplt.show()\n\nnames = [label.get_text() for label in ax.get_yticklabels()]\nprint(names)\nprint([round(float(bar.get_width()), 1) for bar in ax.patches])\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "['экран', 'рука', 'батарея', 'датчик', 'колесо']\n[5.0, 10.0, 12.0, 14.0, 19.0]\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "since = \"2032-01-01\"",
+          "to": "since = \"2032-04-10\""
+        }
+      ],
+      "expectedStdout": "['датчик', 'экран', 'батарея', 'рука', 'колесо']\n[1.0, 2.0, 4.0, 4.0, 7.0]\n"
+    }
+  ],
+  "hints": [
+    "Счёт: `value_counts()` на столбце `part`.",
+    "`barh` рисует снизу вверх, поэтому самый большой должен идти последним: `sort_values()`.",
+    "При равных числах порядок задай сам: `sort_index()` перед `sort_values(kind=\"stable\")`."
+  ],
+  "solution": "import matplotlib.pyplot as plt\nimport pandas as pd\n\nrepairs = pd.read_csv(\"repairs.csv\")\nsince = \"2032-01-01\"\nfig, ax = plt.subplots()\nfresh = repairs[repairs[\"date\"] >= since]\nparts = fresh[\"part\"].value_counts().sort_index().sort_values(kind=\"stable\")\nax.barh(parts.index, parts)\nplt.show()\n\nnames = [label.get_text() for label in ax.get_yticklabels()]\nprint(names)\nprint([round(float(bar.get_width()), 1) for bar in ax.patches])\n",
+  "explanation": "`barh` ставит первую строку вниз, как ось Y, которая растёт вверх.",
+  "difficulty": "easy"
+}

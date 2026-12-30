@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-025",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Когда приходят гости",
+  "purpose": "Достать часть даты из столбца.",
+  "statement": "Напечатай, сколько заказов сделано в часы от `start` до `end` включительно и какая это доля всех заказов, в процентах без дробной части. Два числа на двух строках.",
+  "starterCode": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\", parse_dates=[\"time\"])\nstart = 12\nend = 13\nbusy = orders[\"time\"].notna()\nprint(busy.sum())\nprint(f\"{busy.mean():.0%}\")\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "87\n27%\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "start = 12",
+          "to": "start = 9"
+        }
+      ],
+      "expectedStdout": "139\n43%\n"
+    }
+  ],
+  "hints": [
+    "Час лежит в `orders[\"time\"].dt.hour`.",
+    "`between(start, end)` берёт обе границы.",
+    "print(f\"{busy.mean():.0%}\")"
+  ],
+  "solution": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\", parse_dates=[\"time\"])\nstart = 12\nend = 13\nbusy = orders[\"time\"].dt.hour.between(start, end)\nprint(busy.sum())\nprint(f\"{busy.mean():.0%}\")\n",
+  "explanation": "Одна маска, два ответа: сумма и среднее.",
+  "difficulty": "easy"
+}

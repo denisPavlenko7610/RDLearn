@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-902",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Пылесос на складе",
+  "purpose": "Найти строку по коду и соседнюю по номеру.",
+  "request": {
+    "programId": "shelf-mixup",
+    "speaker": "ren",
+    "mood": "worried",
+    "text": "Мне опять выдали не того. Покажи рядом, кто стоит на полке под этим номером и кто на самом деле носит такой код.",
+    "after": {
+      "mood": "laugh",
+      "text": "Теперь прошу словами. Пылесос обиделся, но почту доставил."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Попробуй другой код. Вдруг мне просто не везёт с тройкой."
+    }
+  },
+  "statement": "По номеру `number` напечатай две строки. `Полка: …` это код робота, который стоит в таблице на месте `number`, счёт с нуля. `Код: …` это вид робота, чей код `Р-` и `number` в две цифры.",
+  "starterCode": "import pandas as pd\n\nrobots = pd.read_csv(\"robots.csv\")\nnumber = 3\nprint(\"Полка:\", number)\nprint(\"Код:\", number)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Полка: Р-04\nКод: курьер\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "number = 3",
+          "to": "number = 7"
+        }
+      ],
+      "expectedStdout": "Полка: Р-08\nКод: уборщик\n"
+    }
+  ],
+  "hints": [
+    "Место на полке это `iloc`, код это `loc`.",
+    "Код собирают так: `f\"Р-{number:02}\"`.",
+    "robots.set_index(\"robot\").loc[f\"Р-{number:02}\", \"kind\"]"
+  ],
+  "solution": "import pandas as pd\n\nrobots = pd.read_csv(\"robots.csv\")\nnumber = 3\nprint(\"Полка:\", robots.iloc[number][\"robot\"])\nprint(\"Код:\", robots.set_index(\"robot\").loc[f\"Р-{number:02}\", \"kind\"])\n",
+  "explanation": "Третий на полке это Р-04. С нуля считают только программисты и `iloc`.",
+  "difficulty": "medium"
+}

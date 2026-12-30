@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-911",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Журнал маяка",
+  "purpose": "Не принять молчание за ноль.",
+  "request": {
+    "programId": "lighthouse-log",
+    "speaker": "iona",
+    "mood": "worried",
+    "text": "Комиссия снова считает пустые ночи нулём. Покажи им разницу: сколько кораблей в среднем с нулями и сколько без.",
+    "after": {
+      "mood": "proud",
+      "text": "Они увидели два числа рядом и замолчали. Но не как пустая клетка, а уважительно."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Нашлась ещё неделя журнала. Посчитаешь и её?"
+    }
+  },
+  "statement": "В `ships` корабли по ночам, `None` это ночь без записи. Напечатай `с нулями: …`, `без пропусков: …`, оба средних с одним знаком после точки, и `не записано ночей: …`.",
+  "starterCode": "import pandas as pd\n\nships = [4, None, 7, 5, None, 9, 3]\nlog = pd.Series(ships, dtype=float)\nprint(f\"с нулями: {log.mean():.1f}\")\nprint(f\"без пропусков: {log.mean():.1f}\")\nprint(f\"не записано ночей: {len(log)}\")\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "с нулями: 4.0\nбез пропусков: 5.6\nне записано ночей: 2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "ships = [4, None, 7, 5, None, 9, 3]",
+          "to": "ships = [2, None, None, None, 8, 6, 4]"
+        }
+      ],
+      "expectedStdout": "с нулями: 2.9\nбез пропусков: 5.0\nне записано ночей: 3\n"
+    }
+  ],
+  "hints": [
+    "С нулями это `fillna(0).mean()`.",
+    "Обычный `mean()` пропуски не считает.",
+    "log.isna().sum()"
+  ],
+  "solution": "import pandas as pd\n\nships = [4, None, 7, 5, None, 9, 3]\nlog = pd.Series(ships, dtype=float)\nprint(f\"с нулями: {log.fillna(0).mean():.1f}\")\nprint(f\"без пропусков: {log.mean():.1f}\")\nprint(f\"не записано ночей: {log.isna().sum()}\")\n",
+  "explanation": "Ноль это утверждение «кораблей не было». Пропуск ничего не утверждает.",
+  "difficulty": "medium"
+}

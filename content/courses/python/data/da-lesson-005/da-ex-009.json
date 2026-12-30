@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-009",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Самое частое блюдо",
+  "purpose": "Посчитать, что встречается чаще.",
+  "statement": "Для столбца `column` заказов напечатай самое частое значение и сколько раз оно встретилось, например `кофе 70`. Ниже напечатай, сколько в столбце разных значений.",
+  "starterCode": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\ncolumn = \"item\"\nprint(orders[column].iloc[0])\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "кофе 76\n7\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "column = \"item\"",
+          "to": "column = \"channel\""
+        }
+      ],
+      "expectedStdout": "зал 174\n3\n"
+    }
+  ],
+  "hints": [
+    "`value_counts()` ставит частые значения сверху.",
+    "Имя лежит в индексе: `counts.index[0]`, число это `counts.iloc[0]`.",
+    "orders[column].nunique()"
+  ],
+  "solution": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\ncolumn = \"item\"\ncounts = orders[column].value_counts()\nprint(counts.index[0], counts.iloc[0])\nprint(orders[column].nunique())\n",
+  "explanation": "У результата `value_counts` индексом стали сами слова.",
+  "difficulty": "easy"
+}

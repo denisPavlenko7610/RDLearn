@@ -12,6 +12,7 @@
 | React | 19 | курс в плане | |
 | Angular | 22 | курс в плане | |
 | FastAPI | 0.170 | 0.170 | Вместе с Pydantic 2.14, SQLAlchemy 2.1 и pytest 9.2: `packages/python-kit/lock.py` берёт новые |
+| pandas | 3.1 | 3.0 | Колесо для браузера и Python 3.14 собирает Pyodide: новое придёт вместе с ним. NumPy 2.6 и Matplotlib 3.10 рядом |
 | Vue | 3.5 | курс в плане | |
 | Lua | 5.5 | 5.4 | Wasmoon, среда Lua на сайте, выпущен под 5.4 |
 | Godot | 4.8 (10.12.2026) | 4.8 | Для C# в Godot 4.8 нужен .NET 10 или новее |

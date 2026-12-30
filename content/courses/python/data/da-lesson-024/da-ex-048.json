@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-048",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Таблица когорт",
+  "purpose": "Построить удержание по когортам.",
+  "statement": "По таблице `visits` построй удержание: строки это месяц первого визита, столбцы это возраст в месяцах, в клетках доля гостей когорты с двумя знаками.",
+  "starterCode": "import pandas as pd\n\nrows = [(\"а\", 1), (\"б\", 1), (\"в\", 1), (\"г\", 1), (\"а\", 2), (\"в\", 2), (\"д\", 2), (\"а\", 3), (\"д\", 2), (\"е\", 2)]\nvisits = pd.DataFrame(rows, columns=[\"guest\", \"month\"])\nvisits[\"cohort\"] = visits[\"month\"]\nvisits[\"age\"] = visits[\"month\"] - visits[\"cohort\"]\ntable = visits.pivot_table(index=\"cohort\", columns=\"age\", values=\"guest\", aggfunc=\"count\")\nprint(table)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "age       0    1     2\ncohort                \n1       1.0  0.5  0.25\n2       1.0  NaN   NaN\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "(\"в\", 2)",
+          "to": "(\"д\", 3)"
+        }
+      ],
+      "expectedStdout": "age       0     1     2\ncohort                 \n1       1.0  0.25  0.25\n2       1.0  0.50   NaN\n"
+    }
+  ],
+  "hints": [
+    "Первый месяц гостя: `groupby(\"guest\")[\"month\"].transform(\"min\")`.",
+    "`pivot_table(index=\"cohort\", columns=\"age\", values=\"guest\", aggfunc=\"nunique\")`",
+    "table.div(table[0], axis=0).round(2)"
+  ],
+  "solution": "import pandas as pd\n\nrows = [(\"а\", 1), (\"б\", 1), (\"в\", 1), (\"г\", 1), (\"а\", 2), (\"в\", 2), (\"д\", 2), (\"а\", 3), (\"д\", 2), (\"е\", 2)]\nvisits = pd.DataFrame(rows, columns=[\"guest\", \"month\"])\nvisits[\"cohort\"] = visits.groupby(\"guest\")[\"month\"].transform(\"min\")\nvisits[\"age\"] = visits[\"month\"] - visits[\"cohort\"]\ntable = visits.pivot_table(index=\"cohort\", columns=\"age\", values=\"guest\", aggfunc=\"nunique\")\nprint(table.div(table[0], axis=0).round(2))\n",
+  "explanation": "Пустые клетки справа внизу это не нули, а будущее: эти месяцы ещё не наступили.",
+  "difficulty": "hard"
+}

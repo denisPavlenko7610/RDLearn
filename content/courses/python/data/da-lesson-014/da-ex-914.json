@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-914",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Сотрудник месяца",
+  "purpose": "Найти победителя в каждой группе.",
+  "request": {
+    "programId": "employee-month",
+    "speaker": "lada",
+    "mood": "laugh",
+    "text": "Выбираю блюдо месяца. Кот голосует за рагу, но он и на бухгалтерию голосует лапой. Что говорят деньги?",
+    "after": {
+      "mood": "proud",
+      "text": "Портрет блюда повесили на стену. Кот сел под ним с видом автора."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "А если считать не деньги, а порции? Вдруг победит чай."
+    }
+  },
+  "statement": "Для каждой категории `category` напечатай победителя по столбцу `measure`: сумма этого столбца самая большая. Формат: `еда: суп 11400`. Категории идут по алфавиту.",
+  "starterCode": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\norders[\"total\"] = orders[\"price\"] * orders[\"quantity\"]\nmeasure = \"total\"\nfor category, group in orders.groupby(\"category\"):\n    print(f\"{category}: {len(group)}\")\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "еда: суп 11400\nнапитки: кофе 7700\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "measure = \"total\"",
+          "to": "measure = \"quantity\""
+        }
+      ],
+      "expectedStdout": "еда: суп 95\nнапитки: кофе 110\n"
+    }
+  ],
+  "hints": [
+    "Сначала сумма по паре: `groupby([\"category\", \"item\"])[measure].sum()`.",
+    "Внутри категории победителя найдёт `idxmax()`, а число `max()`.",
+    "for category, group in orders.groupby(\"category\"): … group.groupby(\"item\")[measure].sum()"
+  ],
+  "solution": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\norders[\"total\"] = orders[\"price\"] * orders[\"quantity\"]\nmeasure = \"total\"\nfor category, group in orders.groupby(\"category\"):\n    totals = group.groupby(\"item\")[measure].sum()\n    print(f\"{category}: {totals.idxmax()} {totals.max()}\")\n",
+  "explanation": "По `groupby` можно и пройти циклом: он отдаёт имя группы и её строки.",
+  "difficulty": "medium"
+}

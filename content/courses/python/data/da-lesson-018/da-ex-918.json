@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-918",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Ложная тревога",
+  "purpose": "Отличить выходной от поломки.",
+  "request": {
+    "programId": "false-alarm",
+    "speaker": "iona",
+    "mood": "worried",
+    "text": "Диспетчер бьёт тревогу каждую субботу. Нужен звонок, который молчит в выходные и звенит, когда правда беда.",
+    "after": {
+      "mood": "proud",
+      "text": "За три месяца тревога звенела по делу. Диспетчер от тишины занервничал и пришёл пить чай."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Сделаем звонок чуть чувствительнее. Не начнёт ли он врать?"
+    }
+  },
+  "statement": "Для каждой линии сравни день с тем же днём неделю назад. Напечатай строки `date`, `line`, `passengers`, где пассажиров стало меньше хотя бы на долю `drop`. Порядок строк как в файле.",
+  "starterCode": "import pandas as pd\n\nrides = pd.read_csv(\"rides.csv\")\ndrop = 0.5\nweek_ago = rides[\"passengers\"].shift(1)\nalarm = rides[\"passengers\"] / week_ago - 1 <= -drop\nprint(rides[alarm][[\"date\", \"line\", \"passengers\"]])\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "           date line  passengers\n142  2032-04-17    B           0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "drop = 0.5",
+          "to": "drop = 0.18"
+        }
+      ],
+      "expectedStdout": "           date line  passengers\n24   2032-03-09    A         866\n68   2032-03-23    C         305\n79   2032-03-27    B         356\n142  2032-04-17    B           0\n"
+    }
+  ],
+  "hints": [
+    "Сдвиг внутри линии: `rides.groupby(\"line\")[\"passengers\"].shift(7)`.",
+    "Доля изменения: `passengers / week_ago - 1`, тревога когда она не больше `-drop`.",
+    "alarm = rides[\"passengers\"] / week_ago - 1 <= -drop"
+  ],
+  "solution": "import pandas as pd\n\nrides = pd.read_csv(\"rides.csv\")\ndrop = 0.5\nweek_ago = rides.groupby(\"line\")[\"passengers\"].shift(7)\nalarm = rides[\"passengers\"] / week_ago - 1 <= -drop\nprint(rides[alarm][[\"date\", \"line\", \"passengers\"]])\n",
+  "explanation": "У первых семи дней сравнивать не с чем: пропуск условие не проходит, и ложной тревоги нет.",
+  "difficulty": "hard"
+}

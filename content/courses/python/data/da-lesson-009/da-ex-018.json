@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-018",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Дождь на параде",
+  "purpose": "Оценить вероятность опытом.",
+  "statement": "Каждый день дождь идёт с вероятностью `chance`. Парад длится `days` дней. Таблица `rolls` уже держит случайные числа от 0 до 1: 10 000 парадов по дням. Дождь в этот день идёт, если число меньше `chance`. Напечатай долю парадов, где не было ни одного дождя, округлённую до двух знаков.",
+  "starterCode": "import numpy as np\n\nchance = 0.3\ndays = 3\nrolls = np.random.default_rng(5).random((10_000, days))\nrain = rolls < chance\nprint(rain.mean().round(2))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "0.34\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "chance = 0.3",
+          "to": "chance = 0.1"
+        }
+      ],
+      "expectedStdout": "0.73\n"
+    }
+  ],
+  "hints": [
+    "`rolls < chance` это таблица дождей.",
+    "«Был хоть один дождь» это `any(axis=1)`, «ни одного» это `~`.",
+    "(~rain.any(axis=1)).mean().round(2)"
+  ],
+  "solution": "import numpy as np\n\nchance = 0.3\ndays = 3\nrolls = np.random.default_rng(5).random((10_000, days))\nrain = rolls < chance\nprint((~rain.any(axis=1)).mean().round(2))\n",
+  "explanation": "Точный ответ для трёх дней: 0.7 в кубе, это 0.34. Опыт попал рядом.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-908",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Динамик на всю улицу",
+  "purpose": "Посчитать расстояния от каждой точки до каждой.",
+  "request": {
+    "programId": "street-speakers",
+    "speaker": "mark",
+    "mood": "worried",
+    "text": "Ставлю динамики так, чтобы у каждого дома был близкий. Дома и динамики стоят вдоль одной улицы. Считать пальцем устал.",
+    "after": {
+      "mood": "proud",
+      "text": "Каждый дом слышит рецепт супа. Личных разговоров больше нет, я проверил дважды."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Один динамик переехал. У кого теперь тихо?"
+    }
+  },
+  "statement": "В `houses` и `speakers` лежат места вдоль улицы, в метрах. Напечатай таблицу расстояний: строка это дом, столбец это динамик. Ниже напечатай для каждого дома расстояние до ближайшего динамика.",
+  "starterCode": "import numpy as np\n\nhouses = np.array([0, 30, 70, 120])\nspeakers = np.array([20, 100])\ndistance = np.abs(houses - speakers[0])\nprint(distance)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "[[ 20 100]\n [ 10  70]\n [ 50  30]\n [100  20]]\n[20 10 30 20]\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "speakers = np.array([20, 100])",
+          "to": "speakers = np.array([20, 60])"
+        }
+      ],
+      "expectedStdout": "[[ 20  60]\n [ 10  30]\n [ 50  10]\n [100  60]]\n[20 10 10 60]\n"
+    }
+  ],
+  "hints": [
+    "Дома столбиком, динамики строкой: `houses.reshape(-1, 1) - speakers`.",
+    "Расстояние без знака даёт `np.abs`.",
+    "Ближайший это `min(axis=1)`."
+  ],
+  "solution": "import numpy as np\n\nhouses = np.array([0, 30, 70, 120])\nspeakers = np.array([20, 100])\ndistance = np.abs(houses.reshape(-1, 1) - speakers)\nprint(distance)\nprint(distance.min(axis=1))\n",
+  "explanation": "Два массива из 4 и 2 чисел дали таблицу `(4, 2)` без единого цикла. Тем же приёмом ищут ближайший склад или похожего покупателя.",
+  "difficulty": "hard"
+}

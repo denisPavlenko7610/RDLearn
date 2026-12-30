@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-046",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Сколько ждут почти все",
+  "purpose": "Описать ожидание медианой и процентилем.",
+  "statement": "В `waits` минуты ожидания. Напечатай три строки: `среднее …`, `половина ждёт до …`, `почти все до …`. Последнее это 90-й процентиль. Все числа с одним знаком после точки.",
+  "starterCode": "import pandas as pd\n\nwaits = pd.Series([4, 5, 5, 6, 7, 5, 6, 8, 5, 6, 90])\nprint(f\"среднее {waits.mean():.1f}\")\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "среднее 13.4\nполовина ждёт до 6.0\nпочти все до 8.0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "6, 90]",
+          "to": "6, 7]"
+        }
+      ],
+      "expectedStdout": "среднее 5.8\nполовина ждёт до 6.0\nпочти все до 7.0\n"
+    }
+  ],
+  "hints": [
+    "`waits.mean()`, `waits.median()`, `waits.quantile(0.9)`",
+    "Один знак: `f\"{число:.1f}\"`."
+  ],
+  "solution": "import pandas as pd\n\nwaits = pd.Series([4, 5, 5, 6, 7, 5, 6, 8, 5, 6, 90])\nprint(f\"среднее {waits.mean():.1f}\")\nprint(f\"половина ждёт до {waits.median():.1f}\")\nprint(f\"почти все до {waits.quantile(0.9):.1f}\")\n",
+  "explanation": "Три числа рассказывают о хвосте то, что среднее прячет.",
+  "difficulty": "easy"
+}

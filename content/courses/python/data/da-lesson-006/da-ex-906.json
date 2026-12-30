@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-906",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Мешок температур",
+  "purpose": "Сравнить два массива поэлементно.",
+  "request": {
+    "programId": "courier-temps",
+    "speaker": "kai",
+    "mood": "worried",
+    "text": "Утром и вечером датчики прислали по мешку чисел. Диспетчер хочет знать, где потеплело сильнее всего. Не в каком мешке, а на какой улице.",
+    "after": {
+      "mood": "happy",
+      "text": "Нашёл! Там новая пекарня. Климат ни при чём, это булочки."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Вечерние числа поменялись. Едем опять?"
+    }
+  },
+  "statement": "В списках `morning` и `evening` температура на улицах `streets`, порядок одинаковый. Напечатай массив разниц вечер минус утро. Ниже напечатай улицу, где разница самая большая.",
+  "starterCode": "import numpy as np\n\nstreets = [\"Портовая\", \"Пекарская\", \"Садовая\", \"Звёздная\"]\nmorning = [11, 15, 12, 13]\nevening = [14, 25, 15, 18]\nprint(evening + morning)\nprint(streets[0])\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "[ 3 10  3  5]\nПекарская\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "evening = [14, 25, 15, 18]",
+          "to": "evening = [22, 25, 15, 18]"
+        }
+      ],
+      "expectedStdout": "[11 10  3  5]\nПортовая\n"
+    }
+  ],
+  "hints": [
+    "Преврати оба списка в массивы, тогда их можно вычитать.",
+    "`argmax()` вернёт номер самого большого элемента.",
+    "streets[difference.argmax()]"
+  ],
+  "solution": "import numpy as np\n\nstreets = [\"Портовая\", \"Пекарская\", \"Садовая\", \"Звёздная\"]\nmorning = [11, 15, 12, 13]\nevening = [14, 25, 15, 18]\ndifference = np.array(evening) - np.array(morning)\nprint(difference)\nprint(streets[difference.argmax()])\n",
+  "explanation": "`max` говорит сколько, `argmax` говорит где.",
+  "difficulty": "medium"
+}

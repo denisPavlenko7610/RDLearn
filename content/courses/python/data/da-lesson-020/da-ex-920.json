@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-920",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Колесо для трамвая",
+  "purpose": "Заменить круг столбцами и свернуть мелочь.",
+  "request": {
+    "programId": "tram-wheel",
+    "speaker": "mira",
+    "mood": "worried",
+    "text": "Мой круг по гостям кафе снова просят на трамвай. Сделай из него график, который останется графиком.",
+    "after": {
+      "mood": "happy",
+      "text": "На трамвай не просят! Значит, теперь понятно. Немного скучаю."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Покажем больше строк. Не превратится ли он обратно в колесо?"
+    }
+  },
+  "statement": "В `guests` число заказов каждого гостя. Оставь `top` самых частых, при равенстве по имени, а всех остальных сложи в строку `остальные`. Нарисуй лежачие столбцы, порядок сверху вниз: первый гость, второй и так далее, `остальные` внизу.",
+  "starterCode": "import matplotlib.pyplot as plt\nimport pandas as pd\n\nguests = pd.read_csv(\"orders.csv\")[\"guest\"]\ncounts = guests.value_counts().sort_index().sort_values(ascending=False, kind=\"stable\")\ntop = 3\nfig, ax = plt.subplots()\nax.pie(counts, labels=counts.index)\nplt.show()\n\nprint([label.get_text() for label in ax.get_yticklabels()])\nprint([int(bar.get_width()) for bar in ax.patches] if ax.containers else \"это круг\")\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "['g11', 'g29', 'g08', 'остальные']\n[11, 10, 9, 293]\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "top = 3",
+          "to": "top = 5"
+        }
+      ],
+      "expectedStdout": "['g11', 'g29', 'g08', 'g35', 'g49', 'остальные']\n[11, 10, 9, 9, 9, 275]\n"
+    }
+  ],
+  "hints": [
+    "`counts.head(top)` и `counts.iloc[top:].sum()`",
+    "Добавить строку к Series: `rows.loc[\"остальные\"] = число`.",
+    "`ax.invert_yaxis()` ставит первую строку наверх."
+  ],
+  "solution": "import matplotlib.pyplot as plt\nimport pandas as pd\n\nguests = pd.read_csv(\"orders.csv\")[\"guest\"]\ncounts = guests.value_counts().sort_index().sort_values(ascending=False, kind=\"stable\")\ntop = 3\nfig, ax = plt.subplots()\nrows = counts.head(top).copy()\nrows.loc[\"остальные\"] = counts.iloc[top:].sum()\nax.barh(rows.index, rows)\nax.invert_yaxis()\nplt.show()\n\nprint([label.get_text() for label in ax.get_yticklabels()])\nprint([int(bar.get_width()) for bar in ax.patches] if ax.containers else \"это круг\")\n",
+  "explanation": "«Остальные» честнее, чем пропавшие строки: видно, сколько спрятано.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-907",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Счета для жильцов",
+  "purpose": "Не испортить исходный массив срезом.",
+  "request": {
+    "programId": "floor-bills",
+    "speaker": "delta",
+    "mood": "worried",
+    "text": "ИСПРАВЛЯЛА ПОКАЗАНИЯ ДВУХ ЭТАЖЕЙ. ИСХОДНЫЕ ДАННЫЕ ИСПРАВИЛИСЬ ТОЖЕ. ОНИ НЕ ПРОСИЛИ.",
+    "after": {
+      "mood": "happy",
+      "text": "ОРИГИНАЛ ЦЕЛ. ЖИЛЬЦЫ СНОВА СПОРЯТ. НОРМАЛЬНАЯ РАБОТА ДОМА."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "СКИДКА ИЗМЕНИЛАСЬ. ПРОВЕРИТЬ, ЧТО ОРИГИНАЛ СНОВА ЦЕЛ."
+    }
+  },
+  "statement": "Возьми первые два этажа массива `meters` и вычти из каждого числа `discount`. Напечатай исправленные этажи, а ниже сумму исходного массива: она должна остаться прежней, если его не испортили.",
+  "starterCode": "import numpy as np\n\nmeters = np.array([[12, 9, 14], [8, 11, 7], [10, 10, 10]])\ndiscount = 2\nfixed = meters[:2]\nfixed -= discount\nprint(fixed)\nprint(meters.sum())\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "[[10  7 12]\n [ 6  9  5]]\n91\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "discount = 2",
+          "to": "discount = 4"
+        }
+      ],
+      "expectedStdout": "[[ 8  5 10]\n [ 4  7  3]]\n91\n"
+    }
+  ],
+  "hints": [
+    "`meters[:2]` это вид на ту же память.",
+    "Вычитание `-=` меняет массив на месте, обычный минус создаёт новый.",
+    "fixed = meters[:2] - discount"
+  ],
+  "solution": "import numpy as np\n\nmeters = np.array([[12, 9, 14], [8, 11, 7], [10, 10, 10]])\ndiscount = 2\nfixed = meters[:2] - discount\nprint(fixed)\nprint(meters.sum())\n",
+  "explanation": "`fixed = meters[:2] - discount` создаёт новый массив, копия не нужна. А `fixed -= discount` правил бы оригинал.",
+  "difficulty": "medium"
+}

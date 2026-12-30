@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-927",
+  "locale": "ru",
+  "revision": 2,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Первая строка отчёта",
+  "purpose": "Провести анализ от файлов до одной фразы.",
+  "request": {
+    "programId": "first-line",
+    "speaker": "vera",
+    "mood": "proud",
+    "text": "Последнее дело этого курса. Начальник спрашивает, какой робот обходится городу дороже всего. Он прочитает только первую строку. Сделай её хорошей.",
+    "after": {
+      "mood": "laugh",
+      "text": "Прочитал, кивнул и сам спросил про вторую. Я чуть не уронила тетрадку."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Теперь его интересует только последнее время. Меняется ли ответ?"
+    }
+  },
+  "statement": "Цена робота за час пробега: сумма его ремонтов с даты `since`, делённая на `hours`. Роботы без ремонтов стоят ноль. Напечатай первой строкой `Дороже всех Р-03: 0.90 за час`, второй долю трёх самых дорогих роботов в общей сумме ремонтов: `Трое из десяти дают 40% расходов`.",
+  "starterCode": "import pandas as pd\n\nrobots = pd.read_csv(\"robots.csv\")\nrepairs = pd.read_csv(\"repairs.csv\")\nsince = \"2032-01-01\"\nfull = robots.assign(cost=1)\nfull[\"price\"] = full[\"cost\"] / full[\"hours\"]\nworst = full.loc[full[\"price\"].idxmax()]\nshare = full.nlargest(3, \"cost\")[\"cost\"].sum() / full[\"cost\"].sum()\nprint(f\"Дороже всех {worst['robot']}: {worst['price']:.2f} за час\")\nprint(f\"Трое из десяти дают {share:.0%} расходов\")\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Дороже всех Р-08: 1.71 за час\nТрое из десяти дают 50% расходов\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "since = \"2032-01-01\"",
+          "to": "since = \"2032-04-01\""
+        }
+      ],
+      "expectedStdout": "Дороже всех Р-08: 0.70 за час\nТрое из десяти дают 57% расходов\n"
+    }
+  ],
+  "hints": [
+    "Суммы: `groupby(\"robot\", as_index=False)[\"cost\"].sum()`, потом `robots.merge(..., how=\"left\")` и `fillna(0)`.",
+    "Цена за час: `full[\"cost\"] / full[\"hours\"]`, самый дорогой через `idxmax()`.",
+    "Доля троих: `full.nlargest(3, \"cost\")[\"cost\"].sum() / full[\"cost\"].sum()`"
+  ],
+  "solution": "import pandas as pd\n\nrobots = pd.read_csv(\"robots.csv\")\nrepairs = pd.read_csv(\"repairs.csv\")\nsince = \"2032-01-01\"\ncosts = repairs[repairs[\"date\"] >= since].groupby(\"robot\", as_index=False)[\"cost\"].sum()\nfull = robots.merge(costs, on=\"robot\", how=\"left\").fillna({\"cost\": 0})\nfull[\"price\"] = full[\"cost\"] / full[\"hours\"]\nworst = full.loc[full[\"price\"].idxmax()]\nshare = full.nlargest(3, \"cost\")[\"cost\"].sum() / full[\"cost\"].sum()\nprint(f\"Дороже всех {worst['robot']}: {worst['price']:.2f} за час\")\nprint(f\"Трое из десяти дают {share:.0%} расходов\")\n",
+  "explanation": "Чистка, соединение, группа и вывод: весь курс в двух строках для начальника.",
+  "difficulty": "hard"
+}

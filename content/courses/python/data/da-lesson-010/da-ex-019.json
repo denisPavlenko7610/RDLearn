@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-019",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Билеты в оранжерею",
+  "purpose": "Превратить текст с припиской в число.",
+  "statement": "Цены записаны строками с припиской `unit`. Убери приписку, превратить в целые числа и напечатай сумму.",
+  "starterCode": "import pandas as pd\n\nunit = \"кр.\"\nprices = pd.Series([\"120\", f\"150 {unit}\", f\"90 {unit}\", \"75\"])\nprint(prices.sum())\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "435\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"75\"",
+          "to": "\"80\""
+        }
+      ],
+      "expectedStdout": "440\n"
+    }
+  ],
+  "hints": [
+    "`.str.replace(\" \" + unit, \"\", regex=False)` убирает приписку вместе с пробелом.",
+    "После чистки `astype(int)`.",
+    "prices.str.replace(...).astype(int).sum()"
+  ],
+  "solution": "import pandas as pd\n\nunit = \"кр.\"\nprices = pd.Series([\"120\", f\"150 {unit}\", f\"90 {unit}\", \"75\"])\nclean = prices.str.replace(\" \" + unit, \"\", regex=False).astype(int)\nprint(clean.sum())\n",
+  "explanation": "`regex=False` говорит, что точка в `кр.` это просто точка, а не знак «любой символ».",
+  "difficulty": "easy"
+}

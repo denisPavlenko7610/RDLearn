@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-037",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Подпиши рисунок",
+  "purpose": "Нарисовать линию с заголовком и подписями осей.",
+  "statement": "Нарисуй линию: снизу `hours`, вверх `visitors`. Заголовок `title`, подпись снизу `час`, слева `гостей`. Последние строки сами напечатают, что нарисовано.",
+  "starterCode": "import matplotlib.pyplot as plt\n\nhours = [9, 12, 15, 18]\nvisitors = [5, 22, 31, 12]\ntitle = \"Гости оранжереи\"\nfig, ax = plt.subplots()\nax.plot(visitors)\nplt.show()\n\nprint(ax.get_title(), \"|\", ax.get_xlabel(), \"|\", ax.get_ylabel())\nprint([list(map(int, line.get_xdata())) for line in ax.lines])\nprint([list(map(int, line.get_ydata())) for line in ax.lines])\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Гости оранжереи | час | гостей\n[[9, 12, 15, 18]]\n[[5, 22, 31, 12]]\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "title = \"Гости оранжереи\"",
+          "to": "title = \"Гости маяка\""
+        }
+      ],
+      "expectedStdout": "Гости маяка | час | гостей\n[[9, 12, 15, 18]]\n[[5, 22, 31, 12]]\n"
+    }
+  ],
+  "hints": [
+    "Линия: `ax.plot(hours, visitors)`.",
+    "Заголовок: `ax.set_title(title)`.",
+    "`ax.set_xlabel(\"час\")` и `ax.set_ylabel(\"гостей\")`"
+  ],
+  "solution": "import matplotlib.pyplot as plt\n\nhours = [9, 12, 15, 18]\nvisitors = [5, 22, 31, 12]\ntitle = \"Гости оранжереи\"\nfig, ax = plt.subplots()\nax.plot(hours, visitors)\nax.set_title(title)\nax.set_xlabel(\"час\")\nax.set_ylabel(\"гостей\")\nplt.show()\n\nprint(ax.get_title(), \"|\", ax.get_xlabel(), \"|\", ax.get_ylabel())\nprint([list(map(int, line.get_xdata())) for line in ax.lines])\nprint([list(map(int, line.get_ydata())) for line in ax.lines])\n",
+  "explanation": "Проверка смотрит на сам рисунок: данные линии и подписи лежат внутри осей.",
+  "difficulty": "easy"
+}

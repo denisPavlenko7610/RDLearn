@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-905",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Средний житель",
+  "purpose": "Найти строку с рекордом, а не только само число.",
+  "request": {
+    "programId": "average-citizen",
+    "speaker": "aravind",
+    "mood": "worried",
+    "text": "Прошу назвать день, когда линию штурмовали сильнее всего. Одно число без даты я уже докладывал. Надо мной смеялись.",
+    "after": {
+      "mood": "proud",
+      "text": "Дата, число и погода. Теперь это доклад, а не гороскоп."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Возьмём другую линию. Проверим, совпадут ли дни."
+    }
+  },
+  "statement": "В `rides.csv` лежат поездки по дням. Для линии `line` напечатай день с самым большим числом пассажиров: `2032-05-25: 1100 пассажиров, 14.2 градуса`. Второй строкой напечатай медиану пассажиров этой линии.",
+  "starterCode": "import pandas as pd\n\nrides = pd.read_csv(\"rides.csv\")\nline = \"A\"\nprint(rides[\"passengers\"].max())\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2032-05-05: 1152 пассажиров, 13.8 градуса\n942.5\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "line = \"A\"",
+          "to": "line = \"C\""
+        }
+      ],
+      "expectedStdout": "2032-05-30: 559 пассажиров, 18.8 градуса\n354.5\n"
+    }
+  ],
+  "hints": [
+    "`idxmax()` вернёт имя строки с рекордом.",
+    "`best = rides.loc[...]` даст строку, из неё берут `best[\"date\"]`.",
+    "Сначала фильтр по линии: `rides[rides[\"line\"] == line]`."
+  ],
+  "solution": "import pandas as pd\n\nrides = pd.read_csv(\"rides.csv\")\nline = \"A\"\nown = rides[rides[\"line\"] == line]\nbest = own.loc[own[\"passengers\"].idxmax()]\nprint(f\"{best['date']}: {best['passengers']} пассажиров, {best['temperature']} градуса\")\nprint(own[\"passengers\"].median())\n",
+  "explanation": "После фильтра индекс прежний, поэтому `loc` находит строку и в новой таблице.",
+  "difficulty": "medium"
+}

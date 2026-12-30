@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-024",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Гость пришёл дважды",
+  "purpose": "Удалить повторы по ключу.",
+  "statement": "В `visits.csv` некоторые анкеты записаны два раза с одним `id`. Напечатай список `id`, которые повторяются. Потом оставь по одной строке на каждый ключ `key` и напечатай, сколько строк осталось.",
+  "starterCode": "import pandas as pd\n\nvisits = pd.read_csv(\"visits.csv\")\nkey = \"id\"\nprint(visits[\"id\"].tolist())\nprint(len(visits))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "[8, 19, 29]\n40\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "key = \"id\"",
+          "to": "key = \"guest\""
+        }
+      ],
+      "expectedStdout": "[8, 19, 29]\n13\n"
+    }
+  ],
+  "hints": [
+    "Повторы: `visits[visits.duplicated(subset=\"id\")][\"id\"].tolist()`.",
+    "`drop_duplicates(subset=key)`",
+    "len(...) даст число строк."
+  ],
+  "solution": "import pandas as pd\n\nvisits = pd.read_csv(\"visits.csv\")\nkey = \"id\"\nprint(visits[visits.duplicated(subset=\"id\")][\"id\"].tolist())\nprint(len(visits.drop_duplicates(subset=key)))\n",
+  "explanation": "По имени гостя повторов гораздо больше, но это разные визиты. Ключ выбирают по смыслу.",
+  "difficulty": "medium"
+}

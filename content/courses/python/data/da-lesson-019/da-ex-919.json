@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-919",
+  "locale": "ru",
+  "revision": 2,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Кривая на окне",
+  "purpose": "Собрать данные и нарисовать вывод, а не тему.",
+  "request": {
+    "programId": "window-curve",
+    "speaker": "zoya",
+    "mood": "thinking",
+    "text": "Окно высохло, а кривая была хорошая. Нарисуй её заново, насовсем. И пусть заголовок сам говорит, какой месяц самый мокрый.",
+    "after": {
+      "mood": "laugh",
+      "text": "Начальство снова проснулось. Просят ещё одну, про снег. В мае."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "А если считать только сильные дожди? Самый мокрый месяц тот же?"
+    }
+  },
+  "statement": "В `rides.csv` на каждую дату три строки с одинаковым дождём, поэтому оставлены только строки линии A. Сложи `rain_mm` по месяцам, считая дни с дождём не меньше `least`. Нарисуй линию по месяцам и дай ей заголовок `Самый мокрый месяц: 5`, где 5 это номер месяца.",
+  "starterCode": "import matplotlib.pyplot as plt\nimport pandas as pd\n\ndays = pd.read_csv(\"rides.csv\", parse_dates=[\"date\"]).query(\"line == 'A'\")\nleast = 0\nrain = days.groupby(days[\"date\"].dt.month)[\"rain_mm\"].count()\n\nfig, ax = plt.subplots()\nax.plot(rain)\nax.set_title(\"Дождь\")\nax.set_ylabel(\"мм\")\nax.set_xticks(rain.index)\nplt.show()\n\nprint(ax.get_title())\nprint([round(float(value), 1) for value in ax.lines[0].get_ydata()])\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Самый мокрый месяц: 3\n[83.8, 58.4, 78.9]\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "least = 0",
+          "to": "least = 5.9"
+        }
+      ],
+      "expectedStdout": "Самый мокрый месяц: 3\n[34.2, 28.2, 26.4]\n"
+    }
+  ],
+  "hints": [
+    "Месяц: `days[\"date\"].dt.month`.",
+    "`days[days[\"rain_mm\"] >= least].groupby(…)[\"rain_mm\"].sum()`",
+    "Номер месяца с самой большой суммой даст `idxmax()`."
+  ],
+  "solution": "import matplotlib.pyplot as plt\nimport pandas as pd\n\ndays = pd.read_csv(\"rides.csv\", parse_dates=[\"date\"]).query(\"line == 'A'\")\nleast = 0\nwet = days[days[\"rain_mm\"] >= least]\nrain = wet.groupby(wet[\"date\"].dt.month)[\"rain_mm\"].sum()\n\nfig, ax = plt.subplots()\nax.plot(rain, marker=\"o\")\nax.set_title(f\"Самый мокрый месяц: {rain.idxmax()}\")\nax.set_ylabel(\"мм\")\nax.set_xticks(rain.index)\nplt.show()\n\nprint(ax.get_title())\nprint([round(float(value), 1) for value in ax.lines[0].get_ydata()])\n",
+  "explanation": "Заголовок посчитан из данных. Придут новые дожди, и вывод обновится сам.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-910",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Анкета кактуса",
+  "purpose": "Показать, какие значения не стали числами.",
+  "request": {
+    "programId": "cactus-form",
+    "speaker": "dasha",
+    "mood": "worried",
+    "text": "Мне не нужен кактус в отчёте. Но и живых гостей терять жалко. Покажи, кто именно не прошёл проверку, я их обзвоню.",
+    "after": {
+      "mood": "laugh",
+      "text": "Обзвонила. Кактус не взял трубку, остальные извинились."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Есть ещё одна анкета, с билетами. Там тоже кто-то творчески заполнил."
+    }
+  },
+  "statement": "Для столбца `column` таблицы гостей напечатай список исходных значений, которые **не пусты**, но в число не превращаются. Повторы убери, порядок оставь как в файле. Ниже напечатай количество таких строк.",
+  "starterCode": "import pandas as pd\n\nvisits = pd.read_csv(\"visits.csv\")\ncolumn = \"age\"\nraw = visits[column]\nbad = raw[raw.isna()]\nprint(list(bad.unique()))\nprint(len(bad))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "['нет']\n1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "column = \"age\"",
+          "to": "column = \"ticket\""
+        }
+      ],
+      "expectedStdout": "['90 кр.', '150 кр.', '90,0', '120 кр.']\n12\n"
+    }
+  ],
+  "hints": [
+    "Исходный столбец сохрани: после превращения мусор уже не увидеть.",
+    "Нужны строки, где `raw.notna()` и одновременно `number.isna()`.",
+    "bad = raw[raw.notna() & number.isna()], потом list(bad.unique())"
+  ],
+  "solution": "import pandas as pd\n\nvisits = pd.read_csv(\"visits.csv\")\ncolumn = \"age\"\nraw = visits[column]\nnumber = pd.to_numeric(raw, errors=\"coerce\")\nbad = raw[raw.notna() & number.isna()]\nprint(list(bad.unique()))\nprint(len(bad))\n",
+  "explanation": "Мусор показывают людям, а не выбрасывают молча: часто он подсказывает, что сломалось в анкете.",
+  "difficulty": "medium"
+}

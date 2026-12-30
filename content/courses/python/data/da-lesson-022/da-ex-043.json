@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-043",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Верни ноль",
+  "purpose": "Нарисовать столбцы с честной осью.",
+  "statement": "Нарисуй столбцы `values` над `names`. Ось должна начинаться с нуля, а сверху над самым высоким столбцом оставь запас в десятую часть его высоты: верх оси это `max * 1.1`.",
+  "starterCode": "import matplotlib.pyplot as plt\n\nnames = [\"май\", \"июнь\", \"июль\"]\nvalues = [102, 105, 104]\nfig, ax = plt.subplots()\nax.bar(names, values)\nax.set_ylim(min(values) - 1, max(values))\nplt.show()\n\nlow, high = ax.get_ylim()\nprint(round(float(low), 1), round(float(high), 1))\nprint([float(bar.get_height()) for bar in ax.patches])\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "0.0 115.5\n[102.0, 105.0, 104.0]\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "values = [102, 105, 104]",
+          "to": "values = [80, 95, 60]"
+        }
+      ],
+      "expectedStdout": "0.0 104.5\n[80.0, 95.0, 60.0]\n"
+    }
+  ],
+  "hints": [
+    "`ax.bar(names, values)`",
+    "Границы задаёт `ax.set_ylim(низ, верх)`.",
+    "ax.set_ylim(0, max(values) * 1.1)"
+  ],
+  "solution": "import matplotlib.pyplot as plt\n\nnames = [\"май\", \"июнь\", \"июль\"]\nvalues = [102, 105, 104]\nfig, ax = plt.subplots()\nax.bar(names, values)\nax.set_ylim(0, max(values) * 1.1)\nplt.show()\n\nlow, high = ax.get_ylim()\nprint(round(float(low), 1), round(float(high), 1))\nprint([float(bar.get_height()) for bar in ax.patches])\n",
+  "explanation": "Обычно `bar` и сам начинает с нуля. Обман появляется, когда ось обрезали руками.",
+  "difficulty": "easy"
+}

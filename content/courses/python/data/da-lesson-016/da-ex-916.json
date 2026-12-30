@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-916",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Сорок зонтов",
+  "purpose": "Поймать размножение строк при соединении.",
+  "request": {
+    "programId": "umbrella-match",
+    "speaker": "dasha",
+    "mood": "worried",
+    "text": "После моего соединения зонтов стало больше, чем было людей. Полиция уже спрашивает, где я открыла фабрику.",
+    "after": {
+      "mood": "happy",
+      "text": "Сошлось! Фабрику закрыли, зонты раздали. Один остался, он ничей, но милый."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Принесли ещё одну находку. Проверь, не размножилось ли снова."
+    }
+  },
+  "statement": "В `lost` потери, в `found` находки. Соединять нужно сразу по двум столбцам, `color` и `size`, оставив все потери. Напечатай таблицу, где видно место находки, а ниже `нашлось: … из …`.",
+  "starterCode": "import pandas as pd\n\nlost = pd.DataFrame(\n    [[\"Рен\", \"чёрный\", \"большой\"], [\"Кай\", \"чёрный\", \"малый\"], [\"Мира\", \"синий\", \"малый\"]],\n    columns=[\"owner\", \"color\", \"size\"],\n)\nfound = pd.DataFrame(\n    [[\"чёрный\", \"большой\", \"парк\"], [\"чёрный\", \"малый\", \"порт\"], [\"жёлтый\", \"малый\", \"кафе\"]],\n    columns=[\"color\", \"size\", \"place\"],\n)\nfull = lost.merge(found, on=\"color\")\nprint(full)\nprint(f\"нашлось: {full['place'].notna().sum()} из {len(lost)}\")\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "  owner   color     size place\n0   Рен  чёрный  большой  парк\n1   Кай  чёрный    малый  порт\n2  Мира   синий    малый   NaN\nнашлось: 2 из 3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"чёрный\", \"малый\", \"порт\"]",
+          "to": "[\"синий\", \"малый\", \"порт\"]"
+        }
+      ],
+      "expectedStdout": "  owner   color     size place\n0   Рен  чёрный  большой  парк\n1   Кай  чёрный    малый   NaN\n2  Мира   синий    малый  порт\nнашлось: 2 из 3\n"
+    }
+  ],
+  "hints": [
+    "`on` принимает список столбцов.",
+    "Все потери остаются при `how=\"left\"`.",
+    "Нашлось столько, сколько непустых `place`: `full[\"place\"].notna().sum()`."
+  ],
+  "solution": "import pandas as pd\n\nlost = pd.DataFrame(\n    [[\"Рен\", \"чёрный\", \"большой\"], [\"Кай\", \"чёрный\", \"малый\"], [\"Мира\", \"синий\", \"малый\"]],\n    columns=[\"owner\", \"color\", \"size\"],\n)\nfound = pd.DataFrame(\n    [[\"чёрный\", \"большой\", \"парк\"], [\"чёрный\", \"малый\", \"порт\"], [\"жёлтый\", \"малый\", \"кафе\"]],\n    columns=[\"color\", \"size\", \"place\"],\n)\nfull = lost.merge(found, on=[\"color\", \"size\"], how=\"left\", validate=\"many_to_one\")\nprint(full)\nprint(f\"нашлось: {full['place'].notna().sum()} из {len(lost)}\")\n",
+  "explanation": "Чем точнее ключ, тем меньше ложных пар. Один цвет ключом быть не мог.",
+  "difficulty": "hard"
+}

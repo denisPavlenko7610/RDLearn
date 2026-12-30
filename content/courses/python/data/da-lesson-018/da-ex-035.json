@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-035",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Кафе по дням",
+  "purpose": "Сложить события по отрезкам времени.",
+  "statement": "Посчитай выручку кафе за каждый отрезок `step` и напечатай её. `\"D\"` это день, `\"W\"` неделя.",
+  "starterCode": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\", parse_dates=[\"time\"])\norders[\"total\"] = orders[\"price\"] * orders[\"quantity\"]\nstep = \"D\"\nprint(orders[\"total\"].sum())\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "time\n2032-05-03    3505\n2032-05-04    2265\n2032-05-05    3145\n2032-05-06    3160\n2032-05-07    2950\n2032-05-08    3770\n2032-05-09    2275\n2032-05-10    2595\n2032-05-11    2230\n2032-05-12    2430\n2032-05-13    2960\n2032-05-14    2835\n2032-05-15    3685\n2032-05-16    4735\nFreq: D, Name: total, dtype: int64\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "step = \"D\"",
+          "to": "step = \"W\""
+        }
+      ],
+      "expectedStdout": "time\n2032-05-09    21070\n2032-05-16    21470\nFreq: W-SUN, Name: total, dtype: int64\n"
+    }
+  ],
+  "hints": [
+    "Индексом должно стать время: `set_index(\"time\")`.",
+    "Дальше `[\"total\"].resample(step).sum()`."
+  ],
+  "solution": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\", parse_dates=[\"time\"])\norders[\"total\"] = orders[\"price\"] * orders[\"quantity\"]\nstep = \"D\"\nprint(orders.set_index(\"time\")[\"total\"].resample(step).sum())\n",
+  "explanation": "Отрезок лежит в переменной: день, неделя и месяц считаются одним кодом.",
+  "difficulty": "easy"
+}

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-052",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Большой журнал",
+  "purpose": "Посчитать итог по кускам файла.",
+  "statement": "Прочитай `rides.csv` кусками по `size` строк и посчитай средний пассажиропоток линии `line` за всё время, не держа весь файл в памяти. Напечатай число кусков и среднее, округлённое до одного знака.",
+  "starterCode": "import pandas as pd\n\nsize = 100\nline = \"A\"\nparts = 1\ntable = pd.read_csv(\"rides.csv\")\nprint(parts)\nprint(round(table[\"passengers\"].mean(), 1))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "3\n881.9\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "size = 100",
+          "to": "size = 50"
+        },
+        {
+          "from": "line = \"A\"",
+          "to": "line = \"C\""
+        }
+      ],
+      "expectedStdout": "6\n377.4\n"
+    }
+  ],
+  "hints": [
+    "Среднее из средних даст неверный ответ: копи сумму и количество.",
+    "`for part in pd.read_csv(\"rides.csv\", chunksize=size)`",
+    "own = part[part[\"line\"] == line][\"passengers\"]"
+  ],
+  "solution": "import pandas as pd\n\nsize = 100\nline = \"A\"\nparts = total = count = 0\nfor part in pd.read_csv(\"rides.csv\", chunksize=size):\n    own = part[part[\"line\"] == line][\"passengers\"]\n    parts += 1\n    total += own.sum()\n    count += len(own)\nprint(parts)\nprint(round(total / count, 1))\n",
+  "explanation": "Сумму и количество можно собирать по частям, а среднее получить в самом конце.",
+  "difficulty": "medium"
+}

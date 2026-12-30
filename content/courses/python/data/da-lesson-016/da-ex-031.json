@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-031",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Пассажиры на километр",
+  "purpose": "Соединить таблицы и посчитать новый показатель.",
+  "statement": "Сложи пассажиров по линиям, соедини с `lines.csv` и напечатай для каждой линии, у которой были поездки, название и число пассажиров на километр пути, округлённое до целого: `Кольцо: 5600`. Порядок линий как в `lines.csv`. Считай только дни начиная с `since`.",
+  "starterCode": "import pandas as pd\n\nrides = pd.read_csv(\"rides.csv\")\nlines = pd.read_csv(\"lines.csv\")\nsince = \"2032-03-01\"\nfor row in lines.itertuples():\n    print(f\"{row.name}: {row.stops}\")\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Кольцо: 5595\nПорт: 7015\nОбсерватория: 2893\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "since = \"2032-03-01\"",
+          "to": "since = \"2032-05-01\""
+        }
+      ],
+      "expectedStdout": "Кольцо: 1964\nПорт: 2461\nОбсерватория: 1034\n"
+    }
+  ],
+  "hints": [
+    "Сначала фильтр, потом `groupby(\"line\", as_index=False)[\"passengers\"].sum()`.",
+    "`lines.merge(total, on=\"line\")` потеряет линию без поездок, и здесь это верно.",
+    "for row in full.itertuples(): print(f\"{row.name}: {round(row.passengers / row.length_km)}\")"
+  ],
+  "solution": "import pandas as pd\n\nrides = pd.read_csv(\"rides.csv\")\nlines = pd.read_csv(\"lines.csv\")\nsince = \"2032-03-01\"\ntotal = rides[rides[\"date\"] >= since].groupby(\"line\", as_index=False)[\"passengers\"].sum()\nfull = lines.merge(total, on=\"line\")\nfor row in full.itertuples():\n    print(f\"{row.name}: {round(row.passengers / row.length_km)}\")\n",
+  "explanation": "`itertuples` годится для печати нескольких строк. Для расчётов циклы не нужны.",
+  "difficulty": "easy"
+}

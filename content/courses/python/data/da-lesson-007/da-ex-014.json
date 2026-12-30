@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-014",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Самый шумный час",
+  "purpose": "Разложить ряд чисел по дням и часам.",
+  "statement": "В массиве `noise` шум за каждые шесть часов подряд, по четыре измерения в день. Разложи его по дням и напечатай средний шум каждого из четырёх отрезков дня. Ниже напечатай номер самого шумного отрезка, счёт с нуля.",
+  "starterCode": "import numpy as np\n\nnoise = np.array([\n    20, 65, 71, 40,\n    24, 60, 73, 38,\n    28, 70, 66, 30,\n])\naverage = noise.mean()\nprint(average)\nprint(average.argmax())\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "[24. 65. 70. 36.]\n2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "28, 70, 66, 30,",
+          "to": "28, 99, 66, 30,"
+        }
+      ],
+      "expectedStdout": "[24.         74.66666667 70.         36.        ]\n1\n"
+    }
+  ],
+  "hints": [
+    "`noise.reshape(-1, 4)`: строки это дни, столбцы это отрезки.",
+    "Дни должны исчезнуть: `mean(axis=0)`.",
+    "Номер найдёт `argmax()`."
+  ],
+  "solution": "import numpy as np\n\nnoise = np.array([\n    20, 65, 71, 40,\n    24, 60, 73, 38,\n    28, 70, 66, 30,\n])\naverage = noise.reshape(-1, 4).mean(axis=0)\nprint(average)\nprint(average.argmax())\n",
+  "explanation": "`-1` вместо числа дней: код не сломается, когда неделя кончится и дней станет больше.",
+  "difficulty": "medium"
+}

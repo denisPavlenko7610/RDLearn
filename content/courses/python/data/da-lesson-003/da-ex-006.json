@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-006",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Дорогой ремонт",
+  "purpose": "Соединить два условия.",
+  "statement": "В `repairs.csv` лежат ремонты. Напечатай столбцы `robot`, `part`, `cost` для ремонтов детали `part`, которые стоили дороже `price`.",
+  "starterCode": "import pandas as pd\n\nrepairs = pd.read_csv(\"repairs.csv\")\npart = \"батарея\"\nprice = 1000\nfound = repairs[repairs[\"part\"] == part]\nprint(found[[\"robot\", \"part\", \"cost\"]])\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "   robot     part  cost\n0   Р-02  батарея  1060\n16  Р-01  батарея  1040\n46  Р-09  батарея  1070\n53  Р-07  батарея  1060\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "price = 1000",
+          "to": "price = 960"
+        }
+      ],
+      "expectedStdout": "   robot     part  cost\n0   Р-02  батарея  1060\n5   Р-02  батарея   990\n16  Р-01  батарея  1040\n46  Р-09  батарея  1070\n51  Р-05  батарея   970\n53  Р-07  батарея  1060\n"
+    }
+  ],
+  "hints": [
+    "Каждое сравнение в своих скобках, между ними `&`.",
+    "Столбцы выбирают списком в двойных скобках.",
+    "repairs[(repairs[\"part\"] == part) & (repairs[\"cost\"] > price)]"
+  ],
+  "solution": "import pandas as pd\n\nrepairs = pd.read_csv(\"repairs.csv\")\npart = \"батарея\"\nprice = 1000\nfound = repairs[(repairs[\"part\"] == part) & (repairs[\"cost\"] > price)]\nprint(found[[\"robot\", \"part\", \"cost\"]])\n",
+  "explanation": "Скобки обязательны: без них Python сначала посчитает `part & repairs[\"cost\"]`.",
+  "difficulty": "medium"
+}

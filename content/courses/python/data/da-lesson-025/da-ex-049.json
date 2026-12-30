@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-049",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Две кнопки",
+  "purpose": "Сравнить группы опыта одним показателем.",
+  "statement": "Для столбца `measure` напечатай среднее в группе A, среднее в группе B и разницу B минус A, каждое число на своей строке с тремя знаками после точки.",
+  "starterCode": "import pandas as pd\n\ntest = pd.read_csv(\"experiment.csv\")\nmeasure = \"bought\"\nprint(test[measure].mean())\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "0.117\n0.160\n0.043\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "measure = \"bought\"",
+          "to": "measure = \"seconds\""
+        }
+      ],
+      "expectedStdout": "42.257\n37.463\n-4.793\n"
+    }
+  ],
+  "hints": [
+    "Средние по группам: `test.groupby(\"group\")[measure].mean()`.",
+    "Значение группы: `means[\"A\"]`.",
+    "print(f\"{means['B'] - means['A']:.3f}\")"
+  ],
+  "solution": "import pandas as pd\n\ntest = pd.read_csv(\"experiment.csv\")\nmeasure = \"bought\"\nmeans = test.groupby(\"group\")[measure].mean()\nprint(f\"{means['A']:.3f}\")\nprint(f\"{means['B']:.3f}\")\nprint(f\"{means['B'] - means['A']:.3f}\")\n",
+  "explanation": "Одним кодом считается и конверсия, и время: среднее из нулей и единиц это доля.",
+  "difficulty": "easy"
+}

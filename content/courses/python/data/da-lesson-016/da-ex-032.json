@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-032",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Кого не чинили",
+  "purpose": "Найти строки, которым не досталось пары.",
+  "statement": "Напечатай список роботов, у которых не было ни одного ремонта детали `part`, в порядке таблицы `robots.csv`.",
+  "starterCode": "import pandas as pd\n\nrobots = pd.read_csv(\"robots.csv\")\nrepairs = pd.read_csv(\"repairs.csv\")\npart = \"батарея\"\nprint(robots[\"robot\"].tolist())\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "['Р-06', 'Р-10']\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "part = \"батарея\"",
+          "to": "part = \"датчик\""
+        }
+      ],
+      "expectedStdout": "['Р-02', 'Р-04', 'Р-05']\n"
+    }
+  ],
+  "hints": [
+    "Оставь ремонты этой детали и по одной строке на робота: `drop_duplicates()`.",
+    "Соедини слева с `indicator=True`, нужны строки `left_only`.",
+    "full[full[\"_merge\"] == \"left_only\"][\"robot\"].tolist()"
+  ],
+  "solution": "import pandas as pd\n\nrobots = pd.read_csv(\"robots.csv\")\nrepairs = pd.read_csv(\"repairs.csv\")\npart = \"батарея\"\ndone = repairs[repairs[\"part\"] == part][[\"robot\"]].drop_duplicates()\nfull = robots.merge(done, on=\"robot\", how=\"left\", indicator=True)\nprint(full[full[\"_merge\"] == \"left_only\"][\"robot\"].tolist())\n",
+  "explanation": "Тот же ответ даст маска `~robots[\"robot\"].isin(...)`. Для одного столбца это короче.",
+  "difficulty": "medium"
+}

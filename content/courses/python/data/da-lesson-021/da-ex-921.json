@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-921",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Приказ о лете",
+  "purpose": "Проверить, исчезает ли связь при одинаковой третьей переменной.",
+  "request": {
+    "programId": "summer-order",
+    "speaker": "aravind",
+    "mood": "worried",
+    "text": "Мэр просит доказать, что мороженое ни при чём, пока он не запретил ещё и лодки. Я подозреваю жару, но подозревать я уже пробовал.",
+    "after": {
+      "mood": "proud",
+      "text": "Приказ отменён, лето вернули. Мороженое дали каждому, кто пострадал."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Мэр хочет увидеть и прохладные дни. Там тоже чисто?"
+    }
+  },
+  "statement": "В таблице `days` столбцы `heat`, `ice_cream`, `boats`. Напечатай корреляцию мороженого и лодок по всем дням: `все дни 0.86`. Ниже ту же корреляцию по дням, где жара от `low` до `low + 2` градусов включительно, и сколько таких дней: `одинаковая жара 0.05, дней 90`. Числа с двумя знаками.",
+  "starterCode": "import numpy as np\nimport pandas as pd\n\nrng = np.random.default_rng(11)\nheat = rng.normal(24, 5, size=600)\ndays = pd.DataFrame({\n    \"heat\": heat,\n    \"ice_cream\": heat * 4 + rng.normal(0, 8, size=600),\n    \"boats\": heat * 2 + rng.normal(0, 4, size=600),\n})\nlow = 24\nsame = days\nprint(f\"все дни {days['ice_cream'].corr(days['boats']):.2f}\")\nprint(f\"одинаковая жара {same['ice_cream'].corr(same['boats']):.2f}, дней {len(same)}\")\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "все дни 0.84\nодинаковая жара 0.02, дней 99\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "low = 24",
+          "to": "low = 18"
+        }
+      ],
+      "expectedStdout": "все дни 0.84\nодинаковая жара -0.14, дней 45\n"
+    }
+  ],
+  "hints": [
+    "Общая: `days[\"ice_cream\"].corr(days[\"boats\"])`.",
+    "Похожие дни: `days[days[\"heat\"].between(low, low + 2)]`."
+  ],
+  "solution": "import numpy as np\nimport pandas as pd\n\nrng = np.random.default_rng(11)\nheat = rng.normal(24, 5, size=600)\ndays = pd.DataFrame({\n    \"heat\": heat,\n    \"ice_cream\": heat * 4 + rng.normal(0, 8, size=600),\n    \"boats\": heat * 2 + rng.normal(0, 4, size=600),\n})\nlow = 24\nsame = days[days[\"heat\"].between(low, low + 2)]\nprint(f\"все дни {days['ice_cream'].corr(days['boats']):.2f}\")\nprint(f\"одинаковая жара {same['ice_cream'].corr(same['boats']):.2f}, дней {len(same)}\")\n",
+  "explanation": "Связь пропала, когда жара стала одинаковой. Значит, она шла через жару.",
+  "difficulty": "hard"
+}

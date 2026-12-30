@@ -1,4 +1,4 @@
-// Runs the JavaScript, TypeScript, SQL, PostgreSQL and FastAPI programs of the courses in the same interpreters as the browser does.
+// Runs the JavaScript, TypeScript, SQL, PostgreSQL, FastAPI and pandas programs of the courses in the same interpreters as the browser does.
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -16,6 +16,7 @@ import { createTypeScript } from '../../apps/runner/src/workers/typescript.ts';
 import { readTypeScriptLib, typeScriptLibName } from '../../apps/runner/typescript-lib.ts';
 import { findExerciseProblems } from './exercise-tests.mjs';
 import { createFastApi } from './fastapi-programs.mjs';
+import { createPandas } from './pandas-programs.mjs';
 import { createVerifier, isValidExercise, listLessons } from './program-verifier.mjs';
 
 const require = createRequire(import.meta.url);
@@ -34,6 +35,7 @@ const { verifyExercise, verifyLesson, verifyCourseLesson } = createVerifier({
   ...Object.fromEntries(Object.entries(interpreters).map(([language, interpreter]) =>
     [language, (source, data) => executeScript(language, interpreter, source, data)])),
   fastapi: await createFastApi(),
+  pandas: await createPandas(),
 });
 
 test('the sample exercises follow the content contract', async () => {
@@ -55,6 +57,6 @@ test('an SQL lesson runs its examples over its own tables', async () => {
   await assert.rejects(verifyLesson('sample', lesson.replace('n\n1\n', 'n\n2\n')));
 });
 
-test('every JavaScript, TypeScript, SQL, PostgreSQL and FastAPI program of the courses works as written', async () => {
+test('every JavaScript, TypeScript, SQL, PostgreSQL, FastAPI and pandas program of the courses works as written', async () => {
   for (const lesson of listLessons()) await verifyCourseLesson(lesson);
 });

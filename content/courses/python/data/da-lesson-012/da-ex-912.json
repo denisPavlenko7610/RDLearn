@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-912",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Табличка на въезд",
+  "purpose": "Почистить столбец и найти самый частый ответ.",
+  "request": {
+    "programId": "district-sign",
+    "speaker": "mira",
+    "mood": "thinking",
+    "text": "Вешаю табличку в самом посещаемом районе. По сырому файлу выходит «Центр», «центр» и « Центр», и все по чуть-чуть. Кто же победил на самом деле?",
+    "after": {
+      "mood": "happy",
+      "text": "Табличка заказана. Одна! Я проверила договор три раза."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Посмотрим только на гостей с хорошей оценкой. Победитель тот же?"
+    }
+  },
+  "statement": "Удали повторы по `id`, приведи `district` к одному виду и оставь гостей с оценкой не ниже `best`. Напечатай самый частый район и число гостей в нём, например `Центр 12`.",
+  "starterCode": "import pandas as pd\n\nvisits = pd.read_csv(\"visits.csv\")\nbest = 3\ncounts = visits[\"district\"].value_counts()\nprint(counts.index[0], counts.iloc[0])\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Центр 16\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "best = 3",
+          "to": "best = 5"
+        }
+      ],
+      "expectedStdout": "Центр 5\n"
+    }
+  ],
+  "hints": [
+    "Начни с `drop_duplicates(subset=\"id\")`.",
+    "Гости без оценки условие `>=` не пройдут, это нам подходит.",
+    "counts = good[\"district\"].value_counts(), потом counts.index[0] и counts.iloc[0]"
+  ],
+  "solution": "import pandas as pd\n\nvisits = pd.read_csv(\"visits.csv\")\nbest = 3\nclean = visits.drop_duplicates(subset=\"id\")\nclean = clean.assign(district=clean[\"district\"].str.strip().str.capitalize())\ncounts = clean[clean[\"rating\"] >= best][\"district\"].value_counts()\nprint(counts.index[0], counts.iloc[0])\n",
+  "explanation": "Три маленькие чистки, и вопрос «где больше гостей» получил один ответ вместо шести.",
+  "difficulty": "medium"
+}

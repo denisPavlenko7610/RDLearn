@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-008",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Три лучших чека",
+  "purpose": "Собрать цепочку с сортировкой.",
+  "statement": "Напечатай столбцы `order_id`, `item`, `total` для трёх самых дорогих заказов канала `channel`. При равных суммах первым идёт меньший номер заказа.",
+  "starterCode": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\nchannel = \"зал\"\nbest = orders.assign(total=orders[\"price\"]).head(3)\nprint(best[[\"order_id\", \"item\", \"total\"]])\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "     order_id  item  total\n37       1038  рагу    495\n308      1309  рагу    495\n0        1001   суп    360\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "channel = \"зал\"",
+          "to": "channel = \"с собой\""
+        }
+      ],
+      "expectedStdout": "     order_id  item  total\n299      1300  рагу    495\n14       1015   суп    360\n68       1069   суп    360\n"
+    }
+  ],
+  "hints": [
+    "Сумма заказа это цена на количество.",
+    "`sort_values([\"total\", \"order_id\"], ascending=[False, True])`",
+    "Сначала фильтр и сортировка, потом `head(3)`."
+  ],
+  "solution": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\nchannel = \"зал\"\nbest = (\n    orders.assign(total=orders[\"price\"] * orders[\"quantity\"])\n    .query(\"channel == @channel\")\n    .sort_values([\"total\", \"order_id\"], ascending=[False, True])\n    .head(3)\n)\nprint(best[[\"order_id\", \"item\", \"total\"]])\n",
+  "explanation": "Без второго столбца порядок равных строк мог бы меняться от запуска к запуску.",
+  "difficulty": "medium"
+}

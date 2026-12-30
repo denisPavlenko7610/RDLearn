@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-001",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Перекличка в ангаре",
+  "purpose": "Открыть файл и познакомиться с таблицей.",
+  "statement": "Открой файл `name`. Напечатай размер таблицы, список её столбцов и две первые строки.",
+  "starterCode": "import pandas as pd\n\nname = \"robots.csv\"\ntable = name\nprint(len(table))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "(10, 6)\n['robot', 'kind', 'year', 'battery', 'hours', 'district']\n  robot     kind  year  battery  hours district\n0  Р-01  грузчик  2027       89   7379     Сады\n1  Р-02  уборщик  2029       43   4217    Центр\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "name = \"robots.csv\"",
+          "to": "name = \"lines.csv\""
+        }
+      ],
+      "expectedStdout": "(4, 4)\n['line', 'name', 'stops', 'length_km']\n  line    name  stops  length_km\n0    A  Кольцо     18       14.5\n1    B    Порт     11        8.2\n"
+    }
+  ],
+  "hints": [
+    "Размер лежит в `shape`, это свойство, скобки не нужны.",
+    "Имена столбцов удобно печатать списком: `list(table.columns)`.",
+    "print(table.head(2))"
+  ],
+  "solution": "import pandas as pd\n\nname = \"robots.csv\"\ntable = pd.read_csv(name)\nprint(table.shape)\nprint(list(table.columns))\nprint(table.head(2))\n",
+  "explanation": "Три строки кода заменяют пять минут прокрутки файла.",
+  "difficulty": "easy"
+}

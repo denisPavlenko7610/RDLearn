@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-904",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Кот по имени Итого",
+  "purpose": "Разложить заказы по размеру и посчитать каждый.",
+  "request": {
+    "programId": "cafe-receipts",
+    "speaker": "lada",
+    "mood": "laugh",
+    "text": "Хочу знать, сколько у нас больших заказов. Для них нужен большой поднос. А он один, и на нём спит кот.",
+    "after": {
+      "mood": "happy",
+      "text": "Подносов купим три. Кот пусть выберет любимый."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "А если большим считать другой заказ? Проверь, хватит ли двух."
+    }
+  },
+  "statement": "Заказ большой, если его сумма не меньше `limit`. Добавь столбец `tray` со словами `большой` или `обычный` и напечатай, сколько каких, в форме `большой: 12` и `обычный: 300`.",
+  "starterCode": "import numpy as np\nimport pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\nlimit = 300\norders[\"tray\"] = \"обычный\"\nfor name in [\"большой\", \"обычный\"]:\n    print(f\"{name}: {(orders['tray'] == name).sum()}\")\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "большой: 24\nобычный: 299\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "limit = 300",
+          "to": "limit = 200"
+        }
+      ],
+      "expectedStdout": "большой: 55\nобычный: 268\n"
+    }
+  ],
+  "hints": [
+    "Слова в столбец ставит `np.where`.",
+    "Количество: `(orders[\"tray\"] == \"большой\").sum()`.",
+    "np.where(total >= limit, \"большой\", \"обычный\")"
+  ],
+  "solution": "import numpy as np\nimport pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\nlimit = 300\ntotal = orders[\"price\"] * orders[\"quantity\"]\norders[\"tray\"] = np.where(total >= limit, \"большой\", \"обычный\")\nfor name in [\"большой\", \"обычный\"]:\n    print(f\"{name}: {(orders['tray'] == name).sum()}\")\n",
+  "explanation": "`value_counts()` посчитал бы оба слова сразу, об этом следующий урок.",
+  "difficulty": "medium"
+}

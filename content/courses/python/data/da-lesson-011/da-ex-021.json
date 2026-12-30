@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-021",
+  "locale": "ru",
+  "revision": 2,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Доля молчунов",
+  "purpose": "Посчитать пропуски в столбце.",
+  "statement": "Для столбца `column` таблицы гостей напечатай количество пропусков и их долю в процентах без дробной части: `3 (10%)`.",
+  "starterCode": "import pandas as pd\n\nvisits = pd.read_csv(\"visits.csv\")\ncolumn = \"rating\"\nprint(len(visits[column]))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "9 (21%)\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "column = \"rating\"",
+          "to": "column = \"ticket\""
+        }
+      ],
+      "expectedStdout": "6 (14%)\n"
+    }
+  ],
+  "hints": [
+    "Маска пропусков: `visits[column].isna()`.",
+    "Сумма маски это количество, среднее это доля.",
+    "f\"{empty.sum()} ({empty.mean():.0%})\""
+  ],
+  "solution": "import pandas as pd\n\nvisits = pd.read_csv(\"visits.csv\")\ncolumn = \"rating\"\nempty = visits[column].isna()\nprint(f\"{empty.sum()} ({empty.mean():.0%})\")\n",
+  "explanation": "Одна маска ответила на оба вопроса.",
+  "difficulty": "easy"
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-040",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Корзины для чеков",
+  "purpose": "Построить гистограмму с нужными границами.",
+  "statement": "Нарисуй гистограмму сумм заказов канала `channel`: корзины по 100, от 0 до 500. Последние строки напечатают, сколько чеков попало в каждую.",
+  "starterCode": "import matplotlib.pyplot as plt\nimport pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\nchannel = \"зал\"\nfig, ax = plt.subplots()\nax.hist(orders[\"price\"])\nplt.show()\n\nprint([int(bar.get_height()) for bar in ax.patches])\nprint([round(bar.get_x()) for bar in ax.patches])\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "[84, 59, 19, 10, 2]\n[0, 100, 200, 300, 400]\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "channel = \"зал\"",
+          "to": "channel = \"доставка\""
+        }
+      ],
+      "expectedStdout": "[22, 10, 3, 5, 0]\n[0, 100, 200, 300, 400]\n"
+    }
+  ],
+  "hints": [
+    "Сумма: цена на количество, канал выбирается фильтром.",
+    "Границы: `range(0, 501, 100)`, правая граница `range` не входит.",
+    "ax.hist(total, bins=range(0, 501, 100))"
+  ],
+  "solution": "import matplotlib.pyplot as plt\nimport pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\nchannel = \"зал\"\nfig, ax = plt.subplots()\nchosen = orders[orders[\"channel\"] == channel]\ntotal = chosen[\"price\"] * chosen[\"quantity\"]\nax.hist(total, bins=range(0, 501, 100))\nplt.show()\n\nprint([int(bar.get_height()) for bar in ax.patches])\nprint([round(bar.get_x()) for bar in ax.patches])\n",
+  "explanation": "Чек ровно на 100 попадает во вторую корзину: левая граница входит, правая нет. Исключение только у последней.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-047",
+  "locale": "ru",
+  "revision": 2,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Где уходят гости",
+  "purpose": "Найти самый слабый шаг воронки.",
+  "statement": "В `steps` число людей на каждом шаге. Напечатай долю от предыдущего шага для каждого шага, кроме первого, с двумя знаками, а ниже название самого слабого шага.",
+  "starterCode": "import pandas as pd\n\nsteps = pd.Series({\"открыл\": 1000, \"выбрал\": 620, \"оформил\": 180, \"оплатил\": 171})\nshare = steps / steps.sum()\nprint(share.round(2))\nprint(share.idxmin())\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "выбрал     0.62\nоформил    0.29\nоплатил    0.95\ndtype: float64\nоформил\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"выбрал\": 620",
+          "to": "\"выбрал\": 300"
+        }
+      ],
+      "expectedStdout": "выбрал     0.30\nоформил    0.60\nоплатил    0.95\ndtype: float64\nвыбрал\n"
+    }
+  ],
+  "hints": [
+    "Предыдущий шаг: `steps.shift(1)`.",
+    "Первый шаг пустой, его убирает `dropna()`.",
+    "share.idxmin()"
+  ],
+  "solution": "import pandas as pd\n\nsteps = pd.Series({\"открыл\": 1000, \"выбрал\": 620, \"оформил\": 180, \"оплатил\": 171})\nshare = (steps / steps.shift(1)).dropna()\nprint(share.round(2))\nprint(share.idxmin())\n",
+  "explanation": "Самый слабый шаг чинят первым: там одна правка возвращает больше всего людей.",
+  "difficulty": "easy"
+}

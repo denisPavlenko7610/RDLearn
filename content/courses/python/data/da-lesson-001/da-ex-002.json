@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-002",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Заряд в среднем",
+  "purpose": "Посчитать один столбец без цикла.",
+  "statement": "Для столбца `column` таблицы `robots.csv` напечатай среднее, самое маленькое и самое большое значение, каждое на своей строке.",
+  "starterCode": "import pandas as pd\n\nrobots = pd.read_csv(\"robots.csv\")\ncolumn = \"battery\"\ntotal = 0\nfor value in robots:\n    total += 1\nprint(total)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "68.4\n41\n89\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "column = \"battery\"",
+          "to": "column = \"hours\""
+        }
+      ],
+      "expectedStdout": "5488.5\n2949\n8380\n"
+    }
+  ],
+  "hints": [
+    "Столбец берут в квадратных скобках: `robots[column]`.",
+    "`mean()`, `min()`, `max()`",
+    "Имя столбца уже лежит в переменной, кавычки вокруг неё не нужны."
+  ],
+  "solution": "import pandas as pd\n\nrobots = pd.read_csv(\"robots.csv\")\ncolumn = \"battery\"\nvalues = robots[column]\nprint(values.mean())\nprint(values.min())\nprint(values.max())\n",
+  "explanation": "Один и тот же код считает любой числовой столбец.",
+  "difficulty": "easy"
+}

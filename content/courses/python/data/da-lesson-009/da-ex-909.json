@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-909",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Бутерброд Зои",
+  "purpose": "Проверить догадку на многих повторах.",
+  "request": {
+    "programId": "butter-side",
+    "speaker": "zoya",
+    "mood": "thinking",
+    "text": "Мой бутерброд упал маслом вниз много раз из сорока. Голуби говорят, это случайность. А сколько раз так повезло бы честному бутерброду?",
+    "after": {
+      "mood": "happy",
+      "text": "Теперь у меня есть число, а не обида. Голубям я его зачитала."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Допустим, упал ещё пару раз. Это уже подозрительно?"
+    }
+  },
+  "statement": "Честный бутерброд падает маслом вниз с вероятностью 0.5. В `falls` лежат 10 000 опытов: сколько раз из 40 он упал маслом вниз. Напечатай, в какой доле опытов вышло `count` или больше, с тремя знаками. Ниже напечатай `похоже на случайность`, если доля не меньше 0.05, иначе `подозрительно`.",
+  "starterCode": "import numpy as np\n\nfalls = np.random.default_rng(40).binomial(40, 0.5, size=10_000)\ncount = 24\nshare = (falls > 0).mean()\nprint(round(share, 3))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "0.132\nпохоже на случайность\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "count = 24",
+          "to": "count = 28"
+        }
+      ],
+      "expectedStdout": "0.008\nподозрительно\n"
+    }
+  ],
+  "hints": [
+    "«Не меньше `count`» это `falls >= count`.",
+    "Доля это среднее маски.",
+    "share = (falls >= count).mean()"
+  ],
+  "solution": "import numpy as np\n\nfalls = np.random.default_rng(40).binomial(40, 0.5, size=10_000)\ncount = 24\nshare = (falls >= count).mean()\nprint(round(share, 3))\nprint(\"похоже на случайность\" if share >= 0.05 else \"подозрительно\")\n",
+  "explanation": "Так рассуждает статистика: насколько редок результат, если никакого секрета нет. Граница 0.05 это договорённость, а не закон природы.",
+  "difficulty": "medium"
+}

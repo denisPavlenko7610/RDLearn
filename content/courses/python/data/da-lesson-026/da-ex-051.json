@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-051",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Зарядить порт",
+  "purpose": "Изменить исходную таблицу по условию.",
+  "statement": "Роботам из района `district` поставь в исходной таблице заряд 100, остальных не трогай. Напечатай столбцы `robot`, `district`, `battery` для первых четырёх строк.",
+  "starterCode": "import pandas as pd\n\nrobots = pd.read_csv(\"robots.csv\")\ndistrict = \"Сады\"\nchosen = robots[robots[\"district\"] == district]\nchosen.loc[:, \"battery\"] = 100\nprint(robots[[\"robot\", \"district\", \"battery\"]].head(4))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "  robot district  battery\n0  Р-01     Сады      100\n1  Р-02    Центр       43\n2  Р-03    Центр       85\n3  Р-04     Порт       81\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "district = \"Сады\"",
+          "to": "district = \"Центр\""
+        }
+      ],
+      "expectedStdout": "  robot district  battery\n0  Р-01     Сады       89\n1  Р-02    Центр      100\n2  Р-03    Центр      100\n3  Р-04     Порт       81\n"
+    }
+  ],
+  "hints": [
+    "Условие и столбец пишут в одном `loc`.",
+    "robots.loc[robots[\"district\"] == district, \"battery\"] = 100"
+  ],
+  "solution": "import pandas as pd\n\nrobots = pd.read_csv(\"robots.csv\")\ndistrict = \"Сады\"\nrobots.loc[robots[\"district\"] == district, \"battery\"] = 100\nprint(robots[[\"robot\", \"district\", \"battery\"]].head(4))\n",
+  "explanation": "Одна пара скобок у `loc`, и меняется именно эта таблица.",
+  "difficulty": "medium"
+}

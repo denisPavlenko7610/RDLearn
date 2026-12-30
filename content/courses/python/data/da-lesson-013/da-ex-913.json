@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-913",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Огород на площади",
+  "purpose": "Разобрать даты в двух форматах и посчитать дни недели.",
+  "request": {
+    "programId": "square-meeting",
+    "speaker": "timur",
+    "mood": "worried",
+    "text": "Хочу знать, в какой день недели люди реально приходят. А в файле даты записаны кто во что горазд. Жители шалаша тоже ждут ответа.",
+    "after": {
+      "mood": "happy",
+      "text": "Собираемся в этот день! Шалаш просили не сносить, там уже помидоры."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Считаем только с определённого числа. День всё тот же?"
+    }
+  },
+  "statement": "Разбери столбец `date`: часть строк вида `2032-06-07`, часть вида `01.06.2032`. Оставь визиты не раньше `since`. Напечатай сколько их, а ниже номер самого частого дня недели (понедельник это 0) и число визитов в этот день.",
+  "starterCode": "import pandas as pd\n\nvisits = pd.read_csv(\"visits.csv\").drop_duplicates(subset=\"id\")\nsince = \"2032-06-01\"\ndate = pd.to_datetime(visits[\"date\"], format=\"%Y-%m-%d\", errors=\"coerce\")\ndate = date[date >= since]\nprint(len(date))\ncounts = date.dt.dayofweek.value_counts().sort_index()\nprint(counts.idxmax(), counts.max())\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "40\n4 8\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "since = \"2032-06-01\"",
+          "to": "since = \"2032-06-10\""
+        }
+      ],
+      "expectedStdout": "24\n0 5\n"
+    }
+  ],
+  "hints": [
+    "Два вызова `to_datetime` с разным `format` и `errors=\"coerce\"`, потом `fillna`.",
+    "С датой можно сравнить строку: `date >= \"2032-06-10\"`.",
+    "counts = date.dt.dayofweek.value_counts()"
+  ],
+  "solution": "import pandas as pd\n\nvisits = pd.read_csv(\"visits.csv\").drop_duplicates(subset=\"id\")\nsince = \"2032-06-01\"\niso = pd.to_datetime(visits[\"date\"], format=\"%Y-%m-%d\", errors=\"coerce\")\ndotted = pd.to_datetime(visits[\"date\"], format=\"%d.%m.%Y\", errors=\"coerce\")\ndate = iso.fillna(dotted)\ndate = date[date >= since]\nprint(len(date))\ncounts = date.dt.dayofweek.value_counts().sort_index()\nprint(counts.idxmax(), counts.max())\n",
+  "explanation": "Разобранные даты сравнивают со строкой вида год-месяц-день, pandas переведёт её сам.",
+  "difficulty": "hard"
+}

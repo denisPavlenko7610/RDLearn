@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-034",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Месяцы в столбик",
+  "purpose": "Превратить широкую таблицу в длинную и ответить на вопрос.",
+  "statement": "В таблице `wide` столбец на каждый месяц. Напечатай для каждой линии её лучший месяц и число пассажиров: `A апрель 120`. Порядок линий как в таблице.",
+  "starterCode": "import pandas as pd\n\nwide = pd.DataFrame({\n    \"line\": [\"A\", \"B\", \"C\"],\n    \"март\": [100, 60, 30],\n    \"апрель\": [120, 55, 35],\n    \"май\": [110, 58, 41],\n})\nfor row in wide.itertuples():\n    print(row.line)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "A апрель 120\nB март 60\nC май 41\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"май\": [110, 58, 41]",
+          "to": "\"май\": [130, 50, 20]"
+        }
+      ],
+      "expectedStdout": "A май 130\nB март 60\nC апрель 35\n"
+    }
+  ],
+  "hints": [
+    "`wide.melt(id_vars=\"line\", var_name=\"month\", value_name=\"riders\")`",
+    "Отсортируй по `riders` от большего и возьми `groupby(\"line\").head(1)`, потом верни порядок `sort_values(\"line\")`.",
+    "for row in best.itertuples(): print(row.line, row.month, row.riders)"
+  ],
+  "solution": "import pandas as pd\n\nwide = pd.DataFrame({\n    \"line\": [\"A\", \"B\", \"C\"],\n    \"март\": [100, 60, 30],\n    \"апрель\": [120, 55, 35],\n    \"май\": [110, 58, 41],\n})\nlong = wide.melt(id_vars=\"line\", var_name=\"month\", value_name=\"riders\")\nbest = long.sort_values(\"riders\", ascending=False).groupby(\"line\").head(1).sort_values(\"line\")\nfor row in best.itertuples():\n    print(row.line, row.month, row.riders)\n",
+  "explanation": "Без `melt` пришлось бы перебирать имена месяцев руками, а в мае столбец добавят.",
+  "difficulty": "medium"
+}

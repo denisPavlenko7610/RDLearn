@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-050",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Перемешать наклейки",
+  "purpose": "Посчитать p-значение перестановками.",
+  "statement": "Посчитай p-значение для столбца `measure`: доля перемешиваний, где разница средних по модулю не меньше настоящей. Перемешивай `is_b` готовым генератором `rng`, 2000 раз. Напечатай настоящую разницу с тремя знаками и `случайно` при p не меньше 0.05, иначе `не случайно`.",
+  "starterCode": "import numpy as np\nimport pandas as pd\n\ntest = pd.read_csv(\"experiment.csv\")\nmeasure = \"bought\"\nvalues = test[measure].to_numpy()\nis_b = (test[\"group\"] == \"B\").to_numpy()\nrng = np.random.default_rng(8)\n\nreal = values[is_b].mean() - values[~is_b].mean()\np = 0\nprint(f\"{real:.3f}\")\nprint(\"случайно\" if p >= 0.05 else \"не случайно\")\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "0.043\nслучайно\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "measure = \"bought\"",
+          "to": "measure = \"seconds\""
+        }
+      ],
+      "expectedStdout": "-4.793\nне случайно\n"
+    }
+  ],
+  "hints": [
+    "Одно перемешивание: `mixed = rng.permutation(is_b)`.",
+    "Разница: `values[mixed].mean() - values[~mixed].mean()`.",
+    "(np.abs(np.array(fake)) >= abs(real)).mean()"
+  ],
+  "solution": "import numpy as np\nimport pandas as pd\n\ntest = pd.read_csv(\"experiment.csv\")\nmeasure = \"bought\"\nvalues = test[measure].to_numpy()\nis_b = (test[\"group\"] == \"B\").to_numpy()\nrng = np.random.default_rng(8)\n\nreal = values[is_b].mean() - values[~is_b].mean()\nfake = []\nfor _ in range(2000):\n    mixed = rng.permutation(is_b)\n    fake.append(values[mixed].mean() - values[~mixed].mean())\np = (np.abs(np.array(fake)) >= abs(real)).mean()\nprint(f\"{real:.3f}\")\nprint(\"случайно\" if p >= 0.05 else \"не случайно\")\n",
+  "explanation": "Время на странице изменилось заметно, а покупки пока нет. Один опыт, два разных ответа.",
+  "difficulty": "hard"
+}

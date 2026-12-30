@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-038",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Две линии и легенда",
+  "purpose": "Показать шум и сглаженный ряд вместе.",
+  "statement": "На одних осях нарисуй для линии трамвая `line` две кривые: пассажиров по дням с подписью `по дням` и скользящее среднее за 7 дней с подписью `среднее`. Включи легенду.",
+  "starterCode": "import matplotlib.pyplot as plt\nimport pandas as pd\n\nrides = pd.read_csv(\"rides.csv\", parse_dates=[\"date\"])\nline = \"A\"\nride = rides[rides[\"line\"] == line].set_index(\"date\")[\"passengers\"]\nfig, ax = plt.subplots(figsize=(9, 4))\nax.plot(ride)\nplt.show()\n\nprint([text.get_text() for text in ax.get_legend().get_texts()] if ax.get_legend() else \"без легенды\")\nprint([round(float(curve.get_ydata()[-1])) for curve in ax.lines])\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "['по дням', 'среднее']\n[1091, 966]\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "line = \"A\"",
+          "to": "line = \"C\""
+        }
+      ],
+      "expectedStdout": "['по дням', 'среднее']\n[350, 410]\n"
+    }
+  ],
+  "hints": [
+    "Подпись кривой задаёт `label=\"…\"` внутри `ax.plot`.",
+    "Среднее: `ride.rolling(7).mean()`.",
+    "Легенда появится после `ax.legend()`."
+  ],
+  "solution": "import matplotlib.pyplot as plt\nimport pandas as pd\n\nrides = pd.read_csv(\"rides.csv\", parse_dates=[\"date\"])\nline = \"A\"\nride = rides[rides[\"line\"] == line].set_index(\"date\")[\"passengers\"]\nfig, ax = plt.subplots(figsize=(9, 4))\nax.plot(ride, label=\"по дням\")\nax.plot(ride.rolling(7).mean(), label=\"среднее\")\nax.legend()\nplt.show()\n\nprint([text.get_text() for text in ax.get_legend().get_texts()] if ax.get_legend() else \"без легенды\")\nprint([round(float(curve.get_ydata()[-1])) for curve in ax.lines])\n",
+  "explanation": "Легенда собирает подписи сама, поэтому без `label` она была бы пустой.",
+  "difficulty": "medium"
+}

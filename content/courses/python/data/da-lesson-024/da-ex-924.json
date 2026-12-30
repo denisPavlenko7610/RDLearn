@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-924",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Суп ждёт",
+  "purpose": "Отделить постоянных гостей от случайных.",
+  "request": {
+    "programId": "soup-waits",
+    "speaker": "lada",
+    "mood": "worried",
+    "text": "Хочу позвать постоянных гостей на бесплатный суп. Но кто постоянный? Тот, кто съел три супа за раз, просто голодный.",
+    "after": {
+      "mood": "happy",
+      "text": "Пришли все из списка! И ещё один, который здоровается. Ему тоже налили."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Поднимем планку. Хватит ли одной кастрюли?"
+    }
+  },
+  "statement": "Постоянный гость это тот, кто приходил хотя бы в `least` **разных** дней. Напечатай, сколько таких гостей, какая это доля всех гостей в процентах без дробной части и какую долю выручки они приносят: `гостей 20 (33%), выручка 58%`.",
+  "starterCode": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\", parse_dates=[\"time\"])\norders[\"total\"] = orders[\"price\"] * orders[\"quantity\"]\nleast = 6\ndays = orders.groupby(\"guest\")[\"time\"].count()\nregular = days.index\nmoney = orders[orders[\"guest\"].isin(regular)][\"total\"].sum() / orders[\"total\"].sum()\nprint(f\"гостей {len(regular)} ({len(regular) / len(days):.0%}), выручка {money:.0%}\")\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "гостей 18 (30%), выручка 43%\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "least = 6",
+          "to": "least = 8"
+        }
+      ],
+      "expectedStdout": "гостей 3 (5%), выручка 10%\n"
+    }
+  ],
+  "hints": [
+    "День визита: `orders[\"time\"].dt.date`, разные дни считает `nunique`.",
+    "Имена постоянных: `days[days >= least].index`.",
+    "orders[orders[\"guest\"].isin(regular)][\"total\"].sum() / orders[\"total\"].sum()"
+  ],
+  "solution": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\", parse_dates=[\"time\"])\norders[\"total\"] = orders[\"price\"] * orders[\"quantity\"]\nleast = 6\ndays = orders[\"time\"].dt.date.groupby(orders[\"guest\"]).nunique()\nregular = days[days >= least].index\nmoney = orders[orders[\"guest\"].isin(regular)][\"total\"].sum() / orders[\"total\"].sum()\nprint(f\"гостей {len(regular)} ({len(regular) / len(days):.0%}), выручка {money:.0%}\")\n",
+  "explanation": "Обычная картина: небольшая часть гостей приносит заметно большую часть денег.",
+  "difficulty": "medium"
+}

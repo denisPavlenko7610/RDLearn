@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-029",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Дороже своих",
+  "purpose": "Сравнить строку со средним своей группы.",
+  "statement": "Напечатай `robot`, `part`, `cost` для ремонтов, которые стоили больше среднего по своей детали хотя бы на `extra`.",
+  "starterCode": "import pandas as pd\n\nrepairs = pd.read_csv(\"repairs.csv\")\nextra = 150\naverage = repairs[\"cost\"].mean()\nprint(repairs[repairs[\"cost\"] - average >= extra][[\"robot\", \"part\", \"cost\"]])\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "  robot  part  cost\n2  Р-06  рука  1680\n4  Р-08  рука  1750\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "extra = 150",
+          "to": "extra = 110"
+        }
+      ],
+      "expectedStdout": "   robot     part  cost\n0   Р-02  батарея  1060\n2   Р-06     рука  1680\n4   Р-08     рука  1750\n46  Р-09  батарея  1070\n53  Р-07  батарея  1060\n58  Р-01     рука  1640\n"
+    }
+  ],
+  "hints": [
+    "Среднее детали для каждой строки: `groupby(\"part\")[\"cost\"].transform(\"mean\")`.",
+    "Условие: `cost - average >= extra`.",
+    "repairs[repairs[\"cost\"] - average >= extra]"
+  ],
+  "solution": "import pandas as pd\n\nrepairs = pd.read_csv(\"repairs.csv\")\nextra = 150\naverage = repairs.groupby(\"part\")[\"cost\"].transform(\"mean\")\nprint(repairs[repairs[\"cost\"] - average >= extra][[\"robot\", \"part\", \"cost\"]])\n",
+  "explanation": "Рука дороже колеса, и это нормально. А вот рука дороже других рук это повод спросить почему.",
+  "difficulty": "medium"
+}

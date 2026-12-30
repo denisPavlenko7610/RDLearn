@@ -146,6 +146,10 @@ GET /trips/{{id}}
 
 Подробности и ограничения в [ADR-034](ADR-034-fastapi-runner.md).
 
+Язык `pandas` это Python с NumPy, pandas и Matplotlib. Рядом с программой лежат таблицы из `packages/python-kit/tables`, `plt.show()` рисует под
+примером. В заданиях с графиком последние строки печатают, что лежит на осях: `ax.get_title()`, высоту столбцов, точки линии. Числа NumPy перед
+печатью списком превращай в обычные: `float(...)`. Подробности в [ADR-035](ADR-035-pandas-runner.md).
+
 ## Задания HTML, CSS, React, Vue и Angular
 
 `"kind": "WebPage"`, `"language"`: `html`, `react`, `vue` или `angular`. Стили лежат в `<style>` того же файла. `tests` — цели: ученик

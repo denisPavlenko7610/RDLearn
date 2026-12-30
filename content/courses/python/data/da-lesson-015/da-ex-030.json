@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-030",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Первые в своём виде",
+  "purpose": "Взять лучшие строки каждой группы.",
+  "statement": "Для каждого вида роботов напечатай `top` роботов с самым большим зарядом. Столбцы `kind`, `robot`, `battery`, порядок: вид по алфавиту, внутри вида заряд от большего.",
+  "starterCode": "import pandas as pd\n\nrobots = pd.read_csv(\"robots.csv\")\ntop = 1\nbest = robots.sort_values(\"battery\", ascending=False).head(top)\nprint(best[[\"kind\", \"robot\", \"battery\"]])\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "       kind robot  battery\n0   грузчик  Р-01       89\n2    курьер  Р-03       85\n4  садовник  Р-05       77\n6   уборщик  Р-07       59\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "top = 1",
+          "to": "top = 2"
+        }
+      ],
+      "expectedStdout": "       kind robot  battery\n0   грузчик  Р-01       89\n3   грузчик  Р-04       81\n2    курьер  Р-03       85\n5    курьер  Р-06       82\n4  садовник  Р-05       77\n8  садовник  Р-09       41\n6   уборщик  Р-07       59\n1   уборщик  Р-02       43\n"
+    }
+  ],
+  "hints": [
+    "Сначала сортировка: `sort_values([\"kind\", \"battery\"], ascending=[True, False])`.",
+    "Потом `groupby(\"kind\").head(top)`."
+  ],
+  "solution": "import pandas as pd\n\nrobots = pd.read_csv(\"robots.csv\")\ntop = 1\nbest = robots.sort_values([\"kind\", \"battery\"], ascending=[True, False]).groupby(\"kind\").head(top)\nprint(best[[\"kind\", \"robot\", \"battery\"]])\n",
+  "explanation": "`head` после `groupby` берёт первые строки каждой группы, а не всей таблицы.",
+  "difficulty": "medium"
+}

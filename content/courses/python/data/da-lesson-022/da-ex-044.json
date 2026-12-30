@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-044",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Целые недели",
+  "purpose": "Не показать неполный отрезок как падение.",
+  "statement": "Посчитай пассажиров линии `line` по неделям, оставь только недели, где есть все семь дней, и нарисуй их линией.",
+  "starterCode": "import matplotlib.pyplot as plt\nimport pandas as pd\n\nrides = pd.read_csv(\"rides.csv\", parse_dates=[\"date\"])\nline = \"A\"\nride = rides[rides[\"line\"] == line].set_index(\"date\")[\"passengers\"].iloc[2:]\nfull = ride.resample(\"W\").sum()\nfig, ax = plt.subplots(figsize=(9, 4))\nax.plot(full, marker=\"o\")\nax.set_title(\"Пассажиры за полные недели\")\nplt.show()\n\nprint(len(full))\nprint(full.iloc[[0, -1]].tolist())\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "12\n[5762, 6806]\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "line = \"A\"",
+          "to": "line = \"B\""
+        }
+      ],
+      "expectedStdout": "12\n[4141, 4748]\n"
+    }
+  ],
+  "hints": [
+    "Кроме суммы нужен счёт дней: `ride.resample(\"W\").agg([\"sum\", \"count\"])`.",
+    "Оставь строки, где `count` равен 7.",
+    "full = week[week[\"count\"] == 7][\"sum\"]"
+  ],
+  "solution": "import matplotlib.pyplot as plt\nimport pandas as pd\n\nrides = pd.read_csv(\"rides.csv\", parse_dates=[\"date\"])\nline = \"A\"\nride = rides[rides[\"line\"] == line].set_index(\"date\")[\"passengers\"].iloc[2:]\nweek = ride.resample(\"W\").agg([\"sum\", \"count\"])\nfull = week[week[\"count\"] == 7][\"sum\"]\nfig, ax = plt.subplots(figsize=(9, 4))\nax.plot(full, marker=\"o\")\nax.set_title(\"Пассажиры за полные недели\")\nplt.show()\n\nprint(len(full))\nprint(full.iloc[[0, -1]].tolist())\n",
+  "explanation": "Счёт дней надёжнее, чем `iloc[:-1]`: неполной бывает и первая неделя.",
+  "difficulty": "medium"
+}

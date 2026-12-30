@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-027",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Сколько чинили каждого",
+  "purpose": "Посчитать сумму по каждой группе.",
+  "statement": "По таблице ремонтов напечатай сумму `cost` для каждого значения столбца `by`, от самой большой к самой маленькой.",
+  "starterCode": "import pandas as pd\n\nrepairs = pd.read_csv(\"repairs.csv\")\nby = \"part\"\nprint(repairs[\"cost\"].sum())\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "part\nрука       14950\nбатарея    11230\nдатчик      6540\nколесо      5940\nэкран       3630\nName: cost, dtype: int64\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "by = \"part\"",
+          "to": "by = \"robot\""
+        }
+      ],
+      "expectedStdout": "robot\nР-08    8920\nР-01    6780\nР-02    5450\nР-05    4860\nР-03    4450\nР-07    4000\nР-09    2670\nР-06    2470\nР-04    2170\nР-10     520\nName: cost, dtype: int64\n"
+    }
+  ],
+  "hints": [
+    "`repairs.groupby(by)[\"cost\"]`",
+    "Дальше `sum()` и `sort_values(ascending=False)`."
+  ],
+  "solution": "import pandas as pd\n\nrepairs = pd.read_csv(\"repairs.csv\")\nby = \"part\"\nprint(repairs.groupby(by)[\"cost\"].sum().sort_values(ascending=False))\n",
+  "explanation": "Имя столбца в переменной: один код отвечает и про роботов, и про детали.",
+  "difficulty": "easy"
+}

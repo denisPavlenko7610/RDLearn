@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-023",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Три таблички",
+  "purpose": "Привести слова к одному виду.",
+  "statement": "Приведи `names` к виду «первая буква большая, пробелов по краям нет» и напечатай, сколько раз встретилось каждое название.",
+  "starterCode": "import pandas as pd\n\nnames = pd.Series([\"Порт\", \"порт \", \"ПОРТ\", \"Сады\", \" сады\", \"сАДЫ\", \"центр\"])\nprint(names.value_counts())\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Порт     3\nСады     3\nЦентр    1\nName: count, dtype: int64\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\" сады\"",
+          "to": "\" порт\""
+        }
+      ],
+      "expectedStdout": "Порт     4\nСады     2\nЦентр    1\nName: count, dtype: int64\n"
+    }
+  ],
+  "hints": [
+    "Методы строк для столбца стоят после `.str`.",
+    "`strip()` убирает пробелы, `capitalize()` правит буквы.",
+    "names.str.strip().str.capitalize().value_counts()"
+  ],
+  "solution": "import pandas as pd\n\nnames = pd.Series([\"Порт\", \"порт \", \"ПОРТ\", \"Сады\", \" сады\", \"сАДЫ\", \"центр\"])\nprint(names.str.strip().str.capitalize().value_counts())\n",
+  "explanation": "Порядок методов здесь не важен, но пробел в начале помешал бы `capitalize`: первой «буквой» был бы он.",
+  "difficulty": "easy"
+}

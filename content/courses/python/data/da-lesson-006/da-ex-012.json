@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-012",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Яркость фонарей",
+  "purpose": "Не дать маленькому типу переполниться.",
+  "statement": "Массив `light` хранит яркость фонарей в `uint8`, до 255. Прибавь к каждой `boost`, но так, чтобы результат не вышел за 255, и напечатай его.",
+  "starterCode": "import numpy as np\n\nlight = np.array([10, 180, 230], dtype=np.uint8)\nboost = 60\nprint(light + np.uint8(boost))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "[ 70 240 255]\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "boost = 60",
+          "to": "boost = 120"
+        }
+      ],
+      "expectedStdout": "[130 255 255]\n"
+    }
+  ],
+  "hints": [
+    "Сначала перейди к большому типу: `light.astype(int)`.",
+    "`np.minimum(числа, 255)` ограничит сверху.",
+    "np.minimum(light.astype(int) + boost, 255)"
+  ],
+  "solution": "import numpy as np\n\nlight = np.array([10, 180, 230], dtype=np.uint8)\nboost = 60\nprint(np.minimum(light.astype(int) + boost, 255))\n",
+  "explanation": "Если ограничивать после сложения в `uint8`, будет поздно: число уже пошло по кругу.",
+  "difficulty": "medium"
+}

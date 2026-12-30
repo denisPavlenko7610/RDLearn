@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-903",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Объявление Сэма",
+  "purpose": "Посчитать долю строк по условию.",
+  "request": {
+    "programId": "battery-notice",
+    "speaker": "sam",
+    "mood": "worried",
+    "text": "Мне велели написать, какой процент роботов еле ходит. Я написал «много». Не приняли.",
+    "after": {
+      "mood": "happy",
+      "text": "Точное число! Повешу рядом с «кофе кончился», там тоже точное."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Начальство передумало, что такое «еле». Поменяй порог, пожалуйста."
+    }
+  },
+  "statement": "Напечатай, какая доля роботов вида `kind` имеет заряд ниже `limit`, в процентах без дробной части: `грузчик: 33%`. Ниже напечатай ту же долю для всех роботов: `все: …%`.",
+  "starterCode": "import pandas as pd\n\nrobots = pd.read_csv(\"robots.csv\")\nkind = \"грузчик\"\nlimit = 70\nshare = len(robots)\ntotal = len(robots)\nprint(f\"{kind}: {share:.0%}\")\nprint(f\"все: {total:.0%}\")\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "грузчик: 33%\nвсе: 40%\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "kind = \"грузчик\"",
+          "to": "kind = \"курьер\""
+        },
+        {
+          "from": "limit = 70",
+          "to": "limit = 86"
+        }
+      ],
+      "expectedStdout": "курьер: 100%\nвсе: 90%\n"
+    }
+  ],
+  "hints": [
+    "Доля это среднее маски.",
+    "Сначала оставь роботов нужного вида, потом спроси среднее.",
+    "f\"{share:.0%}\" само умножит на сто и допишет знак процента."
+  ],
+  "solution": "import pandas as pd\n\nrobots = pd.read_csv(\"robots.csv\")\nkind = \"грузчик\"\nlimit = 70\nshare = (robots[robots[\"kind\"] == kind][\"battery\"] < limit).mean()\ntotal = (robots[\"battery\"] < limit).mean()\nprint(f\"{kind}: {share:.0%}\")\nprint(f\"все: {total:.0%}\")\n",
+  "explanation": "Формат `.0%` превращает 0.3333 в `33%`.",
+  "difficulty": "medium"
+}

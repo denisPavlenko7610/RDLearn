@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-923",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Свадьба в кафе",
+  "purpose": "Сравнить средний чек с выбросами и без.",
+  "request": {
+    "programId": "wedding-check",
+    "speaker": "arsen",
+    "mood": "surprised",
+    "text": "Средний чек подскочил, и Лада хочет поднять цены. А я видел, кто это был: свадьба, сорок порций рагу. Покажи ей разницу.",
+    "after": {
+      "mood": "happy",
+      "text": "Цены остались! Молодожёны прислали Ладе торт. Он тоже выброс."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "А если свадьба была скромнее? Обычный чек изменится?"
+    }
+  },
+  "statement": "К обычным чекам добавили один особый, `wedding`. Границу посчитай по правилу полутора размахов. Напечатай, `все:` среднее и медиану, потом `без выбросов:` среднее и медиану, а потом сколько чеков убрано. Числа округли до целого.",
+  "starterCode": "import pandas as pd\n\nwedding = 6600\nchecks = pd.Series([95, 110, 70, 120, 140, 165, 90, 110, 80, 135, wedding])\nusual = checks\nprint(\"все:\", round(checks.mean()), round(checks.median()))\nprint(\"без выбросов:\", round(usual.mean()), round(usual.median()))\nprint(\"убрано:\", len(checks) - len(usual))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "все: 701 110\nбез выбросов: 112 110\nубрано: 1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "wedding = 6600",
+          "to": "wedding = 990"
+        }
+      ],
+      "expectedStdout": "все: 191 110\nбез выбросов: 112 110\nубрано: 1\n"
+    }
+  ],
+  "hints": [
+    "Граница: `high + 1.5 * (high - low)` по всем чекам вместе.",
+    "Обычные: `usual = checks[checks <= limit]`.",
+    "print(\"все:\", round(checks.mean()), round(checks.median()))"
+  ],
+  "solution": "import pandas as pd\n\nwedding = 6600\nchecks = pd.Series([95, 110, 70, 120, 140, 165, 90, 110, 80, 135, wedding])\nlow, high = checks.quantile([0.25, 0.75])\nusual = checks[checks <= high + 1.5 * (high - low)]\nprint(\"все:\", round(checks.mean()), round(checks.median()))\nprint(\"без выбросов:\", round(usual.mean()), round(usual.median()))\nprint(\"убрано:\", len(checks) - len(usual))\n",
+  "explanation": "Среднее сильно изменилось, медиана почти нет. Её и стоило показать первой.",
+  "difficulty": "medium"
+}

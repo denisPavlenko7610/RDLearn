@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "da-ex-054",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Чему верить",
+  "purpose": "Отделить выводы с опорой от догадок.",
+  "statement": "Для каждого значения столбца `by` посчитай среднюю оценку и число ответов. Напечатай по алфавиту строки вида `Порт: 3.9, ответов 11`. Если ответов меньше `least`, допиши в конце `, мало`.",
+  "starterCode": "import pandas as pd\n\nvisits = pd.read_csv(\"visits.csv\").drop_duplicates(subset=\"id\")\nvisits[\"district\"] = visits[\"district\"].str.strip().str.capitalize()\nby = \"district\"\nleast = 5\nreport = visits.groupby(by)[\"rating\"].agg([\"mean\", \"count\"])\nfor name, row in report.iterrows():\n    print(f\"{name}: {row['mean']}\")\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Порт: 4.0, ответов 9\nСады: 3.3, ответов 3, мало\nЦентр: 3.9, ответов 18\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "least = 5",
+          "to": "least = 12"
+        }
+      ],
+      "expectedStdout": "Порт: 4.0, ответов 9, мало\nСады: 3.3, ответов 3, мало\nЦентр: 3.9, ответов 18\n"
+    }
+  ],
+  "hints": [
+    "`groupby(by)[\"rating\"].agg([\"mean\", \"count\"])`",
+    "Пройти по строкам: `for name, row in report.iterrows()`.",
+    "note = \", мало\" if row[\"count\"] < least else \"\""
+  ],
+  "solution": "import pandas as pd\n\nvisits = pd.read_csv(\"visits.csv\").drop_duplicates(subset=\"id\")\nvisits[\"district\"] = visits[\"district\"].str.strip().str.capitalize()\nby = \"district\"\nleast = 5\nreport = visits.groupby(by)[\"rating\"].agg([\"mean\", \"count\"])\nfor name, row in report.iterrows():\n    note = \", мало\" if row[\"count\"] < least else \"\"\n    print(f\"{name}: {row['mean']:.1f}, ответов {row['count']:.0f}{note}\")\n",
+  "explanation": "`count` считает только заполненные оценки, а `size` посчитал бы и молчунов.",
+  "difficulty": "medium"
+}
