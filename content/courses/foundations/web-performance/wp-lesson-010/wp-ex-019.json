@@ -8,7 +8,7 @@
   "title": "Лампа с выключателем",
   "purpose": "Остановить таймер вместе с закрытием окна.",
   "statement": "Кнопка открывает и закрывает часы. После закрытия таймер продолжает тикать. Исправь `close`: таймер должен останавливаться.",
-  "starterCode": "<button id=\"open\">Открыть часы</button> <button id=\"close\">Закрыть</button>\n<p id=\"clock\"></p>\n<p>Сейчас: <b id=\"state\">тихо</b></p>\n\n<script type=\"module\">\n    let timer;\n    let lastTick = 0;\n\n    function open() {\n        clearInterval(timer);\n        timer = setInterval(() => {\n            lastTick = performance.now();\n            document.querySelector('#clock').textContent = '⏱';\n        }, 10);\n    }\n\n    function close() {\n        document.querySelector('#clock').textContent = '';\n    }\n\n    document.querySelector('#open').onclick = open;\n    document.querySelector('#close').onclick = close;\n    setInterval(() => {\n        document.querySelector('#state').textContent = performance.now() - lastTick < 80 ? 'тикают' : 'тихо';\n    }, 20);\n</script>\n",
+  "starterCode": "<button id=\"open\">Открыть часы</button> <button id=\"close\">Закрыть</button>\n<p id=\"clock\"></p>\n<p>Сейчас: <b id=\"state\">тихо</b></p>\n\n<script type=\"module\">\n    let timer;\n    let lastTick = 0;\n\n    function open() {\n        clearInterval(timer);\n        timer = setInterval(() => {\n            lastTick = performance.now();\n            document.querySelector('#clock').textContent = '⏱';\n        }, 10);\n    }\n\n    function close() {\n        document.querySelector('#clock').textContent = '';\n    }\n\n    document.querySelector('#open').onclick = open;\n    document.querySelector('#close').onclick = close;\n    setInterval(() => {\n        document.querySelector('#state').textContent = performance.now() - lastTick < 400 ? 'тикают' : 'тихо';\n    }, 20);\n</script>\n",
   "tests": [
     {
       "id": "goal-1",
@@ -29,7 +29,7 @@
         "click #open",
         "wait 100",
         "click #close",
-        "wait 150"
+        "wait 900"
       ]
     }
   ],
@@ -38,7 +38,7 @@
     "Останавливает `clearInterval`.",
     "clearInterval(timer);"
   ],
-  "solution": "<button id=\"open\">Открыть часы</button> <button id=\"close\">Закрыть</button>\n<p id=\"clock\"></p>\n<p>Сейчас: <b id=\"state\">тихо</b></p>\n\n<script type=\"module\">\n    let timer;\n    let lastTick = 0;\n\n    function open() {\n        clearInterval(timer);\n        timer = setInterval(() => {\n            lastTick = performance.now();\n            document.querySelector('#clock').textContent = '⏱';\n        }, 10);\n    }\n\n    function close() {\n        document.querySelector('#clock').textContent = '';\n        clearInterval(timer);\n    }\n\n    document.querySelector('#open').onclick = open;\n    document.querySelector('#close').onclick = close;\n    setInterval(() => {\n        document.querySelector('#state').textContent = performance.now() - lastTick < 80 ? 'тикают' : 'тихо';\n    }, 20);\n</script>\n",
+  "solution": "<button id=\"open\">Открыть часы</button> <button id=\"close\">Закрыть</button>\n<p id=\"clock\"></p>\n<p>Сейчас: <b id=\"state\">тихо</b></p>\n\n<script type=\"module\">\n    let timer;\n    let lastTick = 0;\n\n    function open() {\n        clearInterval(timer);\n        timer = setInterval(() => {\n            lastTick = performance.now();\n            document.querySelector('#clock').textContent = '⏱';\n        }, 10);\n    }\n\n    function close() {\n        document.querySelector('#clock').textContent = '';\n        clearInterval(timer);\n    }\n\n    document.querySelector('#open').onclick = open;\n    document.querySelector('#close').onclick = close;\n    setInterval(() => {\n        document.querySelector('#state').textContent = performance.now() - lastTick < 400 ? 'тикают' : 'тихо';\n    }, 20);\n</script>\n",
   "explanation": "Открой часы десять раз без этой строки, и тикать будут десять таймеров сразу.",
   "difficulty": "easy"
 }

@@ -253,6 +253,7 @@ for n in fibonacci():
     if n > 50:
         break
     print(n, end=" ")
+print()
 ```
 
 ```text output
