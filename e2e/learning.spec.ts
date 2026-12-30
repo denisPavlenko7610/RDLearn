@@ -384,6 +384,8 @@ test("lesson example runs, can be edited, and quiz explains the answer", async (
     // Leaving a step must not reset its example.
     await nextButton(page).click();
     await page.getByRole("button", {name: "Назад"}).click();
+    await expect(example).toBeHidden();
+    await openChapter(page, "Четыре типа на каждый день");
     await expect(example.getByRole("textbox")).toHaveValue(/12a/);
     await page.getByRole("button", {name: "Показать урок целиком"}).click();
     const quiz = page.locator(".lesson-quiz");
