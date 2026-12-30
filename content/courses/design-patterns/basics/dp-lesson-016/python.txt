@@ -1,0 +1,212 @@
+=== example 1
+archive = [100, [20, [5]]]
+total = 0
+for item in archive:
+    if isinstance(item, int):
+        total += item
+    else:
+        for inner in item:
+            if isinstance(inner, int):
+                total += inner
+print(total)
+
+=== example 2
+from dataclasses import dataclass
+
+
+@dataclass
+class File:
+    name: str
+    size: int
+
+
+class Folder:
+    def __init__(self, name, *items):
+        self.name = name
+        self._items = list(items)
+
+    def add(self, item):
+        self._items.append(item)
+
+    @property
+    def size(self):
+        return sum(item.size for item in self._items)
+
+
+archive = Folder(
+    "архив",
+    File("карта", 100),
+    Folder(
+        "журналы",
+        File("январь", 20),
+        Folder("черновики", File("заметка", 5)),
+    ),
+)
+print(archive.size)
+
+=== text Метод `Add` вместе с `IEnumerable` позволяет писать содержимое в фигурных скобках.
+Звёздочка в `*items` позволяет перечислить содержимое прямо при создании.
+
+=== dp-q-163
+Чему равен размер пустой папки в этом решении?
+- [x] 0: сумма пустого списка
+- [ ] Программа упадёт
+- [ ] `None`: файлов нет
+> Отдельная проверка не понадобилась. Пустой случай вышел правильным сам.
+
+=== dp-q-164
+Стоит ли добавить метод `add` и классу `File`, чтобы не различать узлы?
+- [x] Нет: файл не может принять вложенный элемент, и пришлось бы бросать исключение
+- [ ] Да: тогда все узлы полностью одинаковы
+- [ ] Да: иначе папку нельзя наполнить
+> Одинаковость ценой заглушек нарушает LSP. Каталог паттернов допускает оба варианта, но обычно `add` оставляют только у контейнера.
+
+=== bug 1
+Подсчёт не заканчивается. Какая строка создала бесконечное дерево?
+---
+root = Folder("root")
+logs = Folder("logs")
+root.add(logs)
+logs.add(root) <-
+print(root.size)
+> Папка оказалась внутри самой себя. Рекурсия не найдёт листа, и Python остановит её с `RecursionError`. `add` должен отказывать, если новый элемент уже содержит эту папку.
+
+=== dp-ex-031 starter
+from dataclasses import dataclass
+
+
+@dataclass
+class File:
+    size: int
+
+
+class Folder:
+    def __init__(self, *items):
+        self.items = list(items)
+
+    @property
+    def size(self):
+        total = 0
+        for item in self.items:
+            if isinstance(item, File):
+                total += item.size
+        return total
+
+
+archive = Folder(File(100), Folder(File(20), Folder(File(5))))
+print("всего", archive.size)
+print("пустая", Folder().size)
+
+=== dp-ex-031 solution
+from dataclasses import dataclass
+
+
+@dataclass
+class File:
+    size: int
+
+
+class Folder:
+    def __init__(self, *items):
+        self.items = list(items)
+
+    @property
+    def size(self):
+        total = 0
+        for item in self.items:
+            total += item.size
+        return total
+
+
+archive = Folder(File(100), Folder(File(20), Folder(File(5))))
+print("всего", archive.size)
+print("пустая", Folder().size)
+
+=== dp-ex-031 statement
+`Folder.size` учитывает только файлы первого уровня. Сделай так, чтобы считались и вложенные папки, без проверок типа.
+
+=== dp-ex-031 hint 2
+Сложи `size` всех элементов: у вложенной папки это свойство работает так же.
+
+=== dp-ex-031 hint 3
+for item in self.items: total += item.size
+
+=== dp-ex-031 data
+File(5) ==> File(500)
+File(5) ==> Folder()
+
+=== dp-ex-032 starter
+class Command:
+    def __init__(self, name):
+        self._name = name
+
+    def show(self, depth):
+        print(self._name)
+
+
+class Section:
+    def __init__(self, name, is_open, *children):
+        self._name = name
+        self._is_open = is_open
+        self._children = children
+
+    def show(self, depth):
+        print(self._name)
+        for child in self._children:
+            child.show(depth)
+
+
+archive = Section("Архив", False, Command("Старые записи"))
+link = Section("Связь", True, Command("Радио"), archive)
+menu = Section("Станция", True, Command("Обзор"), link, Command("Выход"))
+menu.show(0)
+
+=== dp-ex-032 solution
+class Command:
+    def __init__(self, name):
+        self._name = name
+
+    def show(self, depth):
+        print("  " * depth + self._name)
+
+
+class Section:
+    def __init__(self, name, is_open, *children):
+        self._name = name
+        self._is_open = is_open
+        self._children = children
+
+    def show(self, depth):
+        indent = "  " * depth
+        if not self._is_open:
+            print(f"{indent}{self._name} …")
+            return
+        print(indent + self._name)
+        for child in self._children:
+            child.show(depth + 1)
+
+
+archive = Section("Архив", False, Command("Старые записи"))
+link = Section("Связь", True, Command("Радио"), archive)
+menu = Section("Станция", True, Command("Обзор"), link, Command("Выход"))
+menu.show(0)
+
+=== dp-ex-032 statement
+Выведи меню деревом: каждый уровень вложенности добавляет два пробела. Закрытый раздел (`is_open` равно `False`) печатает имя с ` …`, а своих детей не показывает.
+
+=== dp-ex-032 hint 2
+`show(depth)` печатает `"  " * depth` и имя, а детей вызывает с `depth + 1`.
+
+=== dp-ex-032 hint 3
+for child in self._children: child.show(depth + 1)
+
+=== dp-ex-032 data
+Section("Архив", False, ==> Section("Архив", True,
+Section("Связь", True, ==> Section("Связь", False,
+
+=== rename
+Add add
+INode Node
+Items items
+Print print
+Size size

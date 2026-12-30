@@ -1,0 +1,201 @@
+=== example 1
+for modules in [3, 5, 10]:
+    print(f"модулей {modules}: связей до {modules * (modules - 1)}, через посредника {modules}")
+
+=== example 2
+class SmokeSensor:
+    def __init__(self, station):
+        self._station = station
+
+    def detect(self):
+        self._station.notify(self, "дым")
+
+
+class Gate:
+    closed = False
+
+
+class Lift:
+    stopped = False
+
+
+class Station:
+    def __init__(self):
+        self.smoke = SmokeSensor(self)
+        self.gate = Gate()
+        self.lift = Lift()
+
+    def notify(self, sender, signal):
+        if signal != "дым":
+            return
+        self.lift.stopped = True
+        self.gate.closed = True
+
+
+station = Station()
+station.smoke.detect()
+print(f"шлюз закрыт: {station.gate.closed}, лифт стоит: {station.lift.stopped}")
+
+=== dp-ex-049 starter
+class Field:
+    def __init__(self, changed):
+        self._changed = changed
+        self.value = ""
+
+    def set(self, value):
+        self.value = value
+        self._changed()
+
+    def clear(self):
+        self.value = ""
+
+
+class OrderForm:
+    def __init__(self):
+        self.delivery = Field(self._on_change)
+        self.address = Field(self._on_change)
+        self.can_submit = False
+
+    def _on_change(self):
+        self.can_submit = True
+
+
+form = OrderForm()
+
+
+def show(step):
+    print(f"{step}: адрес '{form.address.value}', отправить: {form.can_submit}")
+
+
+show("пусто")
+form.address.set("док 7")
+show("адрес")
+form.delivery.set("самовывоз")
+show("доставка")
+
+=== dp-ex-049 solution
+class Field:
+    def __init__(self, changed):
+        self._changed = changed
+        self.value = ""
+
+    def set(self, value):
+        self.value = value
+        self._changed()
+
+    def clear(self):
+        self.value = ""
+
+
+class OrderForm:
+    def __init__(self):
+        self.delivery = Field(self._on_change)
+        self.address = Field(self._on_change)
+        self.can_submit = False
+
+    def _on_change(self):
+        pickup = self.delivery.value == "самовывоз"
+        if pickup:
+            self.address.clear()
+        self.can_submit = pickup or self.address.value != ""
+
+
+form = OrderForm()
+
+
+def show(step):
+    print(f"{step}: адрес '{form.address.value}', отправить: {form.can_submit}")
+
+
+show("пусто")
+form.address.set("док 7")
+show("адрес")
+form.delivery.set("самовывоз")
+show("доставка")
+
+=== dp-ex-049 statement
+Правила формы: при доставке `самовывоз` адрес не нужен и очищается, при другой доставке кнопка активна только с адресом. Допиши `_on_change`, который вызывается после каждого изменения.
+
+=== dp-ex-049 hint 3
+self.can_submit = pickup or self.address.value != ""
+
+=== dp-ex-049 data
+form.delivery.set("самовывоз") ==> form.delivery.set("курьер")
+form.address.set("док 7") ==> form.address.set("")
+
+=== dp-ex-050 starter
+class Device:
+    def __init__(self, on=False):
+        self.on = on
+
+
+class Station:
+    def __init__(self):
+        self._gate = Device(on=True)
+        self._lift = Device(on=True)
+        self._siren = Device()
+
+    @property
+    def state(self):
+        return f"шлюз {self._gate.on}, лифт {self._lift.on}, сирена {self._siren.on}"
+
+    def notify(self, signal):
+        if signal != "дым":
+            return
+        self._gate.on = False
+        self._lift.on = False
+
+
+station = Station()
+for signal in ["дым", "отбой"]:
+    station.notify(signal)
+    print(f"{signal}: {station.state}")
+
+=== dp-ex-050 solution
+class Device:
+    def __init__(self, on=False):
+        self.on = on
+
+
+class Station:
+    def __init__(self):
+        self._gate = Device(on=True)
+        self._lift = Device(on=True)
+        self._siren = Device()
+
+    @property
+    def state(self):
+        return f"шлюз {self._gate.on}, лифт {self._lift.on}, сирена {self._siren.on}"
+
+    def notify(self, signal):
+        if signal not in ("дым", "отбой"):
+            return
+        alarm = signal == "дым"
+        self._gate.on = not alarm
+        self._lift.on = not alarm
+        self._siren.on = alarm
+
+
+station = Station()
+for signal in ["дым", "отбой"]:
+    station.notify(signal)
+    print(f"{signal}: {station.state}")
+
+=== dp-ex-050 hint 3
+alarm = signal == "дым"; self._gate.on = not alarm; self._siren.on = alarm
+
+=== dp-ex-050 data
+["дым", "отбой"] ==> ["дым", "пыль"]
+["дым", "отбой"] ==> ["пыль"]
+
+=== rename
+Address address
+CanSubmit can_submit
+Changed changed
+Closed closed
+Detect detect
+IStation Mediator
+Notify notify
+On on
+Stopped stopped
+Value value

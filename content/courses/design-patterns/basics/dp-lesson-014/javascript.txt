@@ -1,0 +1,193 @@
+=== example 1
+class OldSensor {
+    readF() {
+        return "95F";
+    }
+}
+
+class OldSensorAdapter {
+    #sensor;
+
+    constructor(sensor) {
+        this.#sensor = sensor;
+    }
+
+    celsius() {
+        const fahrenheit = Number(this.#sensor.readF().replace("F", ""));
+        return ((fahrenheit - 32) * 5) / 9;
+    }
+}
+
+const sensor = new OldSensorAdapter(new OldSensor());
+console.log(`${sensor.celsius().toFixed(1)} °C`);
+
+=== dp-q-143
+Датчик отвечает строкой, и её забыли превратить в число. Что напечатает программа?
+---
+const raw = "95F".replace("F", "");
+console.log(raw + 5);
+= 955
+> `raw` осталась строкой, поэтому `+` склеил её с пятёркой. Адаптер первым делом превращает ответ в число: `Number(raw)`.
+
+=== example 2
+function adapt(raw) {
+    const fahrenheit = Number(raw.replace("F", ""));
+    return Number.isNaN(fahrenheit) ? null : ((fahrenheit - 32) * 5) / 9;
+}
+
+for (const raw of ["212F", "ERR"]) {
+    const value = adapt(raw);
+    console.log(value === null ? "нет показаний" : `${value} °C`);
+}
+
+=== text Если пропустить наружу `FormatException`, станция снова узнает о внутреннем устройстве датчика.
+`Number("ERR")` молча даёт `NaN`, и без проверки он разойдётся по всем расчётам станции.
+
+=== dp-ex-027 starter
+class OldSensor {
+    #raw;
+
+    constructor(raw) {
+        this.#raw = raw;
+    }
+
+    readF() {
+        return this.#raw;
+    }
+}
+
+class OldSensorAdapter {
+    #sensor;
+
+    constructor(sensor) {
+        this.#sensor = sensor;
+    }
+
+    celsius() {
+        return Number(this.#sensor.readF().replace("F", ""));
+    }
+}
+
+for (const raw of ["32F", "95F", "212F"]) {
+    const sensor = new OldSensorAdapter(new OldSensor(raw));
+    console.log(`${raw} -> ${sensor.celsius()}`);
+}
+
+=== dp-ex-027 solution
+class OldSensor {
+    #raw;
+
+    constructor(raw) {
+        this.#raw = raw;
+    }
+
+    readF() {
+        return this.#raw;
+    }
+}
+
+class OldSensorAdapter {
+    #sensor;
+
+    constructor(sensor) {
+        this.#sensor = sensor;
+    }
+
+    celsius() {
+        const fahrenheit = Number(this.#sensor.readF().replace("F", ""));
+        return Math.round((((fahrenheit - 32) * 5) / 9) * 10) / 10;
+    }
+}
+
+for (const raw of ["32F", "95F", "212F"]) {
+    const sensor = new OldSensorAdapter(new OldSensor(raw));
+    console.log(`${raw} -> ${sensor.celsius()}`);
+}
+
+=== dp-ex-027 hint 2
+Убери букву через `replace`, преврати остаток в `Number` и посчитай. Для округления умножь на 10, вызови `Math.round` и раздели на 10.
+
+=== dp-ex-027 hint 3
+Math.round((((fahrenheit - 32) * 5) / 9) * 10) / 10
+
+=== dp-ex-028 starter
+class LegacyBank {
+    static limitKopecks = 100_000;
+
+    doTransfer(kopecks) {
+        if (kopecks < 0) return 13;
+        return kopecks > LegacyBank.limitKopecks ? 7 : 0;
+    }
+}
+
+class BankAdapter {
+    #bank;
+
+    constructor(bank) {
+        this.#bank = bank;
+    }
+
+    pay(rubles) {
+        this.#bank.doTransfer(rubles);
+        return "Paid";
+    }
+}
+
+const payments = new BankAdapter(new LegacyBank());
+for (const amount of [500, 1500, -1]) console.log(`${amount}: ${payments.pay(amount)}`);
+
+=== dp-ex-028 solution
+class LegacyBank {
+    static limitKopecks = 100_000;
+
+    doTransfer(kopecks) {
+        if (kopecks < 0) return 13;
+        return kopecks > LegacyBank.limitKopecks ? 7 : 0;
+    }
+}
+
+class BankAdapter {
+    #bank;
+
+    constructor(bank) {
+        this.#bank = bank;
+    }
+
+    pay(rubles) {
+        switch (this.#bank.doTransfer(rubles * 100)) {
+            case 0:
+                return "Paid";
+            case 7:
+                return "NotEnoughMoney";
+            default:
+                return "Failed";
+        }
+    }
+}
+
+const payments = new BankAdapter(new LegacyBank());
+for (const amount of [500, 1500, -1]) console.log(`${amount}: ${payments.pay(amount)}`);
+
+=== dp-ex-028 statement
+Библиотека оплаты сообщает результат кодами: 0 — успех, 7 — нет средств, остальное — сбой. Наш код ждёт одно из слов `Paid`, `NotEnoughMoney`, `Failed`. Сделай перевод в `BankAdapter`, а сумму передавай в копейках: библиотека считает в них.
+
+=== dp-ex-028 hint 3
+case 7: return "NotEnoughMoney";
+
+=== dp-ex-028 data
+[500, 1500, -1] ==> [1000]
+[500, 1500, -1] ==> [1001, 0]
+
+=== rename
+Celsius celsius
+IThermometer Thermometer
+ReadF readF
+
+=== text Adapter реализует интерфейс, который ждёт наш код,
+Adapter даёт методы, которых ждёт наш код,
+
+=== dp-ex-027 statement
+Напиши `OldSensorAdapter`: метод `celsius` переводит строки вида `212F` в градусы Цельсия. Результат округли до одного знака.
+
+=== dp-ex-027 explanation
+Станция вызывает `celsius` и не знает ни про строки, ни про фаренгейты. Новый датчик потребует только нового адаптера.

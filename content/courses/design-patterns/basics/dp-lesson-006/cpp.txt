@@ -1,0 +1,277 @@
+=== example 1
+#include <iostream>
+#include <string>
+
+class FileStore {
+public:
+    void save(const std::string& id) { std::cout << "запись в файл: " << id << '\n'; }
+};
+
+class OrderService {
+public:
+    void place(const std::string& id) { store.save(id); }
+
+private:
+    FileStore store;
+};
+
+int main() {
+    OrderService service;
+    service.place("A-1");
+}
+
+=== example 2
+#include <algorithm>
+#include <iostream>
+#include <string>
+#include <vector>
+
+class OrderStore {
+public:
+    virtual ~OrderStore() = default;
+    virtual bool contains(const std::string& id) const = 0;
+    virtual void save(const std::string& id) = 0;
+};
+
+class OrderService {
+public:
+    explicit OrderService(OrderStore& store) : store(store) {}
+
+    void place(const std::string& id) {
+        if (!store.contains(id)) store.save(id);
+    }
+
+private:
+    OrderStore& store;
+};
+
+class MemoryStore : public OrderStore {
+public:
+    std::vector<std::string> saved;
+    bool contains(const std::string& id) const override { return std::ranges::contains(saved, id); }
+    void save(const std::string& id) override { saved.push_back(id); }
+};
+
+int main() {
+    MemoryStore memory;
+    OrderService service(memory);
+    service.place("A-1");
+    service.place("A-1");
+    std::cout << "сохранено:";
+    for (const auto& id : memory.saved) std::cout << ' ' << id;
+    std::cout << '\n';
+}
+
+=== dp-q-063
+Где должен создаваться `FileStore`?
+- [x] Там, где программа собирается: в `main`, рядом с созданием сервиса
+- [ ] Внутри `OrderService`, но в конструкторе
+- [ ] Внутри абстрактного класса `OrderStore`
+> Место, где создают и связывают объекты, называют корнем композиции. Только оно знает конкретные классы.
+
+=== text Слово `new` внутри сервиса решило всё
+Поле `FileStore store` внутри сервиса решило всё
+
+=== text `Math.Max` и `List<T>` через интерфейс не прячут.
+`std::max` и `std::vector` через абстрактный класс не прячут.
+
+=== dp-ex-011 starter
+#include <iostream>
+#include <string>
+#include <vector>
+
+class FileStore {
+public:
+    void save(const std::string& id) { std::cout << "файл: " << id << '\n'; }
+};
+
+class MemoryStore {
+public:
+    std::vector<std::string> saved;
+    void save(const std::string& id) { saved.push_back(id); }
+};
+
+class OrderService {
+public:
+    void place(const std::string& id) {
+        if (id.find_first_not_of(' ') != std::string::npos) store.save(id);
+    }
+
+private:
+    FileStore store;
+};
+
+int main() {
+    MemoryStore memory;
+    OrderService service;
+    service.place("A-1");
+    service.place("A-2");
+    std::cout << "в памяти: ";
+    for (std::size_t i = 0; i < memory.saved.size(); i++)
+        std::cout << (i ? "," : "") << memory.saved[i];
+    std::cout << '\n';
+}
+
+=== dp-ex-011 solution
+#include <iostream>
+#include <string>
+#include <vector>
+
+class OrderStore {
+public:
+    virtual ~OrderStore() = default;
+    virtual void save(const std::string& id) = 0;
+};
+
+class FileStore : public OrderStore {
+public:
+    void save(const std::string& id) override { std::cout << "файл: " << id << '\n'; }
+};
+
+class MemoryStore : public OrderStore {
+public:
+    std::vector<std::string> saved;
+    void save(const std::string& id) override { saved.push_back(id); }
+};
+
+class OrderService {
+public:
+    explicit OrderService(OrderStore& store) : store(store) {}
+
+    void place(const std::string& id) {
+        if (id.find_first_not_of(' ') != std::string::npos) store.save(id);
+    }
+
+private:
+    OrderStore& store;
+};
+
+int main() {
+    MemoryStore memory;
+    OrderService service(memory);
+    service.place("A-1");
+    service.place("A-2");
+    std::cout << "в памяти: ";
+    for (std::size_t i = 0; i < memory.saved.size(); i++)
+        std::cout << (i ? "," : "") << memory.saved[i];
+    std::cout << '\n';
+}
+
+=== dp-ex-011 hint 3
+explicit OrderService(OrderStore& store) : store(store) {}
+
+=== dp-ex-011 data
+place("A-1") ==> place("B-7")
+place("A-2") ==> place(" ")
+
+=== dp-ex-012 starter
+#include <iostream>
+#include <stdexcept>
+#include <string>
+#include <utility>
+
+class OrderStore {
+public:
+    virtual ~OrderStore() = default;
+    virtual void save(const std::string& id) = 0;
+};
+
+class BrokenStore : public OrderStore {
+public:
+    explicit BrokenStore(std::string failOn) : failOn(std::move(failOn)) {}
+
+    void save(const std::string& id) override {
+        if (id == failOn) throw std::runtime_error("диск недоступен");
+    }
+
+private:
+    std::string failOn;
+};
+
+class OrderService {
+public:
+    explicit OrderService(OrderStore& store) : store(store) {}
+
+    bool place(const std::string& id) {
+        store.save(id);
+        return true;
+    }
+
+private:
+    OrderStore& store;
+};
+
+int main() {
+    BrokenStore store("A-2");
+    OrderService service(store);
+    for (std::string id : {"A-1", "A-2", "A-3"})
+        std::cout << id << ": " << (service.place(id) ? "принят" : "повторить позже") << '\n';
+}
+
+=== dp-ex-012 solution
+#include <iostream>
+#include <stdexcept>
+#include <string>
+#include <utility>
+
+class OrderStore {
+public:
+    virtual ~OrderStore() = default;
+    virtual void save(const std::string& id) = 0;
+};
+
+class BrokenStore : public OrderStore {
+public:
+    explicit BrokenStore(std::string failOn) : failOn(std::move(failOn)) {}
+
+    void save(const std::string& id) override {
+        if (id == failOn) throw std::runtime_error("диск недоступен");
+    }
+
+private:
+    std::string failOn;
+};
+
+class OrderService {
+public:
+    explicit OrderService(OrderStore& store) : store(store) {}
+
+    bool place(const std::string& id) {
+        try {
+            store.save(id);
+            return true;
+        } catch (const std::runtime_error&) {
+            return false;
+        }
+    }
+
+private:
+    OrderStore& store;
+};
+
+int main() {
+    BrokenStore store("A-2");
+    OrderService service(store);
+    for (std::string id : {"A-1", "A-2", "A-3"})
+        std::cout << id << ": " << (service.place(id) ? "принят" : "повторить позже") << '\n';
+}
+
+=== dp-ex-012 statement
+Если хранилище бросает `std::runtime_error`, `place` должен вернуть `false`, а не ронять программу. Успешный заказ возвращает `true`. Подставное `BrokenStore` ломается на номере `failOn`.
+
+=== dp-ex-012 hint 2
+Оберни вызов `save` в `try` и лови только `std::runtime_error`.
+
+=== dp-ex-012 hint 3
+catch (const std::runtime_error&) { return false; }
+
+=== dp-ex-012 data
+store("A-2") ==> store("нет")
+store("A-2") ==> store("A-1")
+
+=== rename
+Contains contains
+IOrderStore OrderStore
+InvalidOperationException invalidOperationException
+Place place
+Save save

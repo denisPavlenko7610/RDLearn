@@ -1,0 +1,228 @@
+=== example 1
+class Station:
+    def read(self, place):
+        return f"{place}: ветер 7"
+
+
+class Logging:
+    def __init__(self, inner):
+        self._inner = inner
+
+    def read(self, place):
+        print("запрос:", place)
+        return self._inner.read(place)
+
+
+station = Station()
+logged = Logging(station)
+print(logged.read("док"))
+
+=== text Код, который ждёт `IWeather`, не заметит подмены.
+Код, который вызывает `read`, не заметит подмены. В Python то же слово есть в синтаксисе: запись `@logged` над функцией заменяет её обёрткой с тем же вызовом.
+
+=== example 2
+class Station:
+    def __init__(self):
+        self.calls = 0
+
+    def read(self, place):
+        self.calls += 1
+        return f"{place}: ветер 7"
+
+
+class Cached:
+    def __init__(self, inner):
+        self._inner = inner
+        self._cache = {}
+
+    def read(self, place):
+        if place not in self._cache:
+            self._cache[place] = self._inner.read(place)
+        return self._cache[place]
+
+
+class Logging:
+    def __init__(self, inner):
+        self._inner = inner
+
+    def read(self, place):
+        print("запрос:", place)
+        return self._inner.read(place)
+
+
+station = Station()
+weather = Logging(Cached(station))
+weather.read("док")
+weather.read("док")
+print("обращений к станции:", station.calls)
+
+=== dp-q-173
+Поменяли местами: `Cached(Logging(station))`. Что изменится при двух одинаковых запросах?
+- [x] В журнале будет одна запись вместо двух
+- [ ] Ничего: набор обёрток тот же
+- [ ] Станцию вызовут дважды
+> Теперь журнал стоит внутри кеша и видит только промахи. Оба варианта рабочие, но отвечают на разные вопросы: сколько просили и сколько раз ходили к станции.
+
+=== order 1
+Собери вызов `Logging(Cached(station)).read("док")`, когда в кеше пусто.
+1. Logging пишет в журнал
+2. Cached не находит ответ
+3. Station читает погоду
+4. Cached запоминает ответ
+5. ответ возвращается клиенту
+> Вызов проходит обёртки снаружи внутрь, а ответ — изнутри наружу.
+
+=== dp-q-174
+Обёртка `Retry` на пятой неудаче возвращает пустую строку вместо ошибки. Это хороший декоратор?
+- [x] Нет: он меняет договор, и клиент примет пустоту за погоду
+- [ ] Да: декоратор может менять что угодно
+- [ ] Да: пустая строка тоже `str`
+> Декоратор добавляет поведение, но соблюдает прежний договор. Тот же LSP, только для обёрток.
+
+=== text В .NET так устроены потоки: `new GZipStream(new FileStream(...), ...)` — тоже `Stream` в `Stream`.
+Так устроены файлы в Python: `io.TextIOWrapper(gzip.open(...))` — файл в файле. А `functools.lru_cache` — готовый кеширующий декоратор для функций.
+
+=== dp-ex-033 starter
+class Echo:
+    def get(self, key):
+        if key == "":
+            raise ValueError("пустой ключ")
+        return f"ответ на {key}"
+
+
+class LoggingService:
+    def __init__(self, inner, log):
+        self._inner = inner
+        self._log = log
+
+    def get(self, key):
+        return self._inner.get(key)
+
+
+log = []
+service = LoggingService(Echo(), log)
+for key in ["alpha", ""]:
+    try:
+        print(service.get(key))
+    except ValueError:
+        print("клиент увидел ошибку")
+print(" | ".join(log))
+
+=== dp-ex-033 solution
+class Echo:
+    def get(self, key):
+        if key == "":
+            raise ValueError("пустой ключ")
+        return f"ответ на {key}"
+
+
+class LoggingService:
+    def __init__(self, inner, log):
+        self._inner = inner
+        self._log = log
+
+    def get(self, key):
+        self._log.append(f"get {key}")
+        try:
+            result = self._inner.get(key)
+            self._log.append("ok")
+            return result
+        except Exception:
+            self._log.append("ошибка")
+            raise
+
+
+log = []
+service = LoggingService(Echo(), log)
+for key in ["alpha", ""]:
+    try:
+        print(service.get(key))
+    except ValueError:
+        print("клиент увидел ошибку")
+print(" | ".join(log))
+
+=== dp-ex-033 hint 2
+В `except` добавь запись и заверши его словом `raise` без имени исключения.
+
+=== dp-ex-033 hint 3
+except Exception: self._log.append("ошибка"); raise
+
+=== dp-ex-033 explanation
+`raise` без имени передаёт то же исключение дальше вместе с исходным местом ошибки.
+
+=== dp-ex-033 data
+["alpha", ""] ==> [""]
+["alpha", ""] ==> ["a", "b"]
+
+=== dp-ex-034 starter
+class Source:
+    def __init__(self):
+        self.calls = 0
+
+    def get(self, key):
+        self.calls += 1
+        return f"данные {key}"
+
+
+class CacheService:
+    def __init__(self, inner, limit):
+        self._inner = inner
+        self._limit = limit
+        self._cache = {}
+
+    def get(self, key):
+        return self._inner.get(key)
+
+
+limit = 1
+source = Source()
+service = CacheService(source, limit)
+for key in ["док", "шлюз", "док", "шлюз"]:
+    print(service.get(key))
+print("обращений к источнику:", source.calls)
+
+=== dp-ex-034 solution
+class Source:
+    def __init__(self):
+        self.calls = 0
+
+    def get(self, key):
+        self.calls += 1
+        return f"данные {key}"
+
+
+class CacheService:
+    def __init__(self, inner, limit):
+        self._inner = inner
+        self._limit = limit
+        self._cache = {}
+
+    def get(self, key):
+        if key in self._cache:
+            return self._cache[key]
+        value = self._inner.get(key)
+        if len(self._cache) < self._limit:
+            self._cache[key] = value
+        return value
+
+
+limit = 1
+source = Source()
+service = CacheService(source, limit)
+for key in ["док", "шлюз", "док", "шлюз"]:
+    print(service.get(key))
+print("обращений к источнику:", source.calls)
+
+=== dp-ex-034 hint 2
+Сначала проверка `key in self._cache`, потом вызов источника, потом запись, если `len(self._cache) < self._limit`.
+
+=== dp-ex-034 hint 3
+if len(self._cache) < self._limit: self._cache[key] = value
+
+=== dp-ex-034 data
+limit = 1 ==> limit = 0
+limit = 1 ==> limit = 5
+
+=== rename
+IWeather Weather
+Read read

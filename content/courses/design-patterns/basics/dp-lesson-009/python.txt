@@ -1,0 +1,251 @@
+=== example 1
+class CsvExporter:
+    def export(self, total):
+        return f"total;{total}"
+
+
+class TextExporter:
+    def export(self, total):
+        return f"total={total}"
+
+
+def save(kind, total):
+    if kind == "csv":
+        print("файл:", CsvExporter().export(total))
+    else:
+        print("файл:", TextExporter().export(total))
+
+
+def send(kind, total):
+    if kind == "csv":
+        print("почта:", CsvExporter().export(total))
+    else:
+        print("почта:", TextExporter().export(total))
+
+
+save("csv", 12)
+send("csv", 12)
+
+=== example 2
+class CsvExporter:
+    def export(self, total):
+        return f"total;{total}"
+
+
+class TextExporter:
+    def export(self, total):
+        return f"total={total}"
+
+
+def create_exporter(kind):
+    match kind:
+        case "csv":
+            return CsvExporter()
+        case "text":
+            return TextExporter()
+        case _:
+            raise ValueError(f"неизвестный формат: {kind}")
+
+
+for kind in ["csv", "text"]:
+    print(create_exporter(kind).export(12))
+
+=== dp-q-093
+Почему фабрика бросает исключение, а не возвращает `None` для неизвестного формата?
+- [x] Ошибка видна сразу и там, где её допустили
+- [ ] Функция не может вернуть `None`
+- [ ] Исключения работают быстрее
+> С `None` программа упала бы позже, на вызове `export`, и причину пришлось бы искать.
+
+=== example 3
+from abc import ABC, abstractmethod
+
+
+class CsvExporter:
+    def export(self, total):
+        return f"total;{total}"
+
+
+class TextExporter:
+    def export(self, total):
+        return f"total={total}"
+
+
+class ReportJob(ABC):
+    @abstractmethod
+    def create_exporter(self): ...
+
+    def run(self, total):
+        exporter = self.create_exporter()
+        print(f"готово: {exporter.export(total)}")
+
+
+class CsvJob(ReportJob):
+    def create_exporter(self):
+        return CsvExporter()
+
+
+class TextJob(ReportJob):
+    def create_exporter(self):
+        return TextExporter()
+
+
+for job in [CsvJob(), TextJob()]:
+    job.run(12)
+
+=== dp-q-094
+Класс один, создаётся в одном месте, выбора нет. Что взять?
+- [x] Обычный вызов класса
+- [ ] Простую фабрику, чтобы спрятать создание
+- [ ] Factory Method с одним наследником
+> Фабрика окупается, когда есть выбор или создание требует нескольких шагов.
+
+=== text Компилятор не напомнит о пропущенном.
+Никто не напомнит о пропущенном.
+
+=== text - Без выбора хватает `new`.
+- Без выбора хватает обычного вызова класса.
+
+=== dp-ex-017 starter
+class CsvExporter:
+    def export(self, total):
+        return f"total;{total}"
+
+
+class TextExporter:
+    def export(self, total):
+        return f"total={total}"
+
+
+def create_exporter(kind):
+    return TextExporter()
+
+
+for kind in ["CSV", "text", "xml"]:
+    try:
+        print(create_exporter(kind).export(7))
+    except ValueError:
+        print("неизвестный формат")
+
+=== dp-ex-017 solution
+class CsvExporter:
+    def export(self, total):
+        return f"total;{total}"
+
+
+class TextExporter:
+    def export(self, total):
+        return f"total={total}"
+
+
+def create_exporter(kind):
+    match kind.lower():
+        case "csv":
+            return CsvExporter()
+        case "text":
+            return TextExporter()
+        case _:
+            raise ValueError(kind)
+
+
+for kind in ["CSV", "text", "xml"]:
+    try:
+        print(create_exporter(kind).export(7))
+    except ValueError:
+        print("неизвестный формат")
+
+=== dp-ex-017 statement
+Напиши `create_exporter`: по строке `csv` или `text` верни экспортёр, а для остальных брось `ValueError`. Регистр букв не важен.
+
+=== dp-ex-017 hint 1
+Что должно быть общего у объектов, чтобы вызывающий не знал конкретный класс?
+
+=== dp-ex-017 hint 2
+Приведи строку к нижнему регистру и выбери через `match`.
+
+=== dp-ex-017 hint 3
+match kind.lower(): case "csv": return CsvExporter() ... case _: raise ValueError(kind)
+
+=== dp-ex-017 explanation
+Вызывающий код обошёлся одним `except`. Когда появится третий формат, изменится только фабрика.
+
+=== dp-ex-017 data
+["CSV", "text", "xml"] ==> ["Text", "csv"]
+["CSV", "text", "xml"] ==> ["", "TEXT"]
+
+=== dp-ex-018 starter
+from abc import ABC, abstractmethod
+
+
+class CsvExporter:
+    def export(self, total):
+        return f"total;{total}"
+
+
+class ReportJob(ABC):
+    @abstractmethod
+    def create_exporter(self): ...
+
+    def run(self, total):
+        exporter = self.create_exporter()
+        print(f"готово: {exporter.export(total)}")
+
+
+class CsvJob(ReportJob):
+    def create_exporter(self):
+        return CsvExporter()
+
+
+for job in [CsvJob()]:
+    job.run(12)
+
+=== dp-ex-018 solution
+from abc import ABC, abstractmethod
+
+
+class CsvExporter:
+    def export(self, total):
+        return f"total;{total}"
+
+
+class ReportJob(ABC):
+    @abstractmethod
+    def create_exporter(self): ...
+
+    def run(self, total):
+        exporter = self.create_exporter()
+        print(f"готово: {exporter.export(total)}")
+
+
+class CsvJob(ReportJob):
+    def create_exporter(self):
+        return CsvExporter()
+
+
+class JsonExporter:
+    def export(self, total):
+        return f'{{"total":{total}}}'
+
+
+class JsonJob(ReportJob):
+    def create_exporter(self):
+        return JsonExporter()
+
+
+for job in [CsvJob(), JsonJob()]:
+    job.run(12)
+
+=== dp-ex-018 hint 3
+return f'{{"total":{total}}}'
+
+=== dp-ex-018 data
+job.run(12) ==> job.run(0)
+job.run(12) ==> job.run(345)
+
+=== rename
+ArgumentException argument_exception
+Create create_exporter
+CreateExporter create_exporter
+Export export
+IExporter Exporter
+Run run

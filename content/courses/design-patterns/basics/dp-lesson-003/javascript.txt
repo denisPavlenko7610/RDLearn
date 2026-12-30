@@ -1,0 +1,148 @@
+=== example 1
+function price(amount, kind) {
+    switch (kind) {
+        case "partner":
+            return amount - amount / 10;
+        case "bulk":
+            return amount - 30;
+        default:
+            return amount;
+    }
+}
+
+console.log(price(200, "partner"));
+console.log(price(200, "bulk"));
+
+=== example 2
+class Partner {
+    apply(amount) {
+        return amount - amount / 10;
+    }
+}
+
+class Bulk {
+    apply(amount) {
+        return amount >= 150 ? amount - 30 : amount;
+    }
+}
+
+function price(amount, rules) {
+    for (const rule of rules) amount = rule.apply(amount);
+    return amount;
+}
+
+console.log(price(200, [new Partner(), new Bulk()]));
+
+=== dp-q-033
+Те же правила, но в другом порядке. Что напечатает программа?
+---
+const partner = x => x - x / 10;
+const bulk = x => (x >= 150 ? x - 30 : x);
+
+let amount = 200;
+amount = bulk(amount);
+amount = partner(amount);
+console.log(amount);
+= 153
+> 200 − 30 = 170, потом минус 17. В прошлом примере вышло 150. Порядок правил — часть решения, и его задают в одном месте.
+
+=== dp-ex-005 starter
+class Partner {
+    apply(amount) {
+        return amount - amount / 10;
+    }
+}
+
+class Bulk {
+    apply(amount) {
+        return amount >= 150 ? amount - 30 : amount;
+    }
+}
+
+function price(amount, rules) {
+    return amount - amount / 10;
+}
+
+const rules = [new Partner(), new Bulk()];
+console.log(price(200, rules));
+
+=== dp-ex-005 solution
+class Partner {
+    apply(amount) {
+        return amount - amount / 10;
+    }
+}
+
+class Bulk {
+    apply(amount) {
+        return amount >= 150 ? amount - 30 : amount;
+    }
+}
+
+function price(amount, rules) {
+    for (const rule of rules) amount = rule.apply(amount);
+    return amount;
+}
+
+const rules = [new Partner(), new Bulk()];
+console.log(price(200, rules));
+
+=== dp-ex-005 hint 3
+for (const rule of rules) amount = rule.apply(amount);
+
+=== dp-ex-005 data
+[new Partner(), new Bulk()] ==> [new Bulk(), new Bulk()]
+[new Partner(), new Bulk()] ==> []
+
+=== dp-ex-006 starter
+class Bulk {
+    apply(amount) {
+        return amount >= 150 ? amount - 30 : amount;
+    }
+}
+
+function price(amount, rules) {
+    for (const rule of rules) amount = rule.apply(amount);
+    return amount;
+}
+
+const start = 300;
+const rules = [new Bulk()];
+console.log(price(start, rules));
+
+=== dp-ex-006 solution
+class Bulk {
+    apply(amount) {
+        return amount >= 150 ? amount - 30 : amount;
+    }
+}
+
+class Season {
+    apply(amount) {
+        return Math.max(0, amount - 20);
+    }
+}
+
+function price(amount, rules) {
+    for (const rule of rules) amount = rule.apply(amount);
+    return amount;
+}
+
+const start = 300;
+const rules = [new Bulk(), new Season()];
+console.log(price(start, rules));
+
+=== dp-ex-006 hint 3
+return Math.max(0, amount - 20);
+
+=== dp-ex-006 data
+start = 300; ==> start = 15;
+start = 300; ==> start = 150;
+
+=== rename
+Apply apply
+IDiscount Discount
+Price price
+
+=== dp-ex-006 hint 2
+Класс с методом `apply` и запись в конце списка.

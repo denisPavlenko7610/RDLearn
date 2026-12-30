@@ -1,0 +1,197 @@
+=== example 1
+def check(name, age):
+    if name == "":
+        return "нет имени"
+    if age < 18:
+        return "мал возраст"
+    if len(name) > 20:
+        return "имя слишком длинное"
+    return "допущен"
+
+
+print(check("", 30))
+print(check("Ори", 12))
+print(check("Ори", 30))
+
+=== example 2
+from dataclasses import dataclass
+
+
+@dataclass
+class Pass:
+    name: str
+    age: int
+
+
+class Check:
+    def __init__(self, next_check=None):
+        self._next = next_check
+
+    def handle(self, request):
+        error = self.verify(request)
+        if error is None and self._next:
+            return self._next.handle(request)
+        return error
+
+
+class NameCheck(Check):
+    def verify(self, request):
+        return "нет имени" if request.name == "" else None
+
+
+class AgeCheck(Check):
+    def verify(self, request):
+        return "мал возраст" if request.age < 18 else None
+
+
+chain = NameCheck(AgeCheck())
+for request in [Pass("", 30), Pass("Ори", 12), Pass("Ори", 30)]:
+    print(chain.handle(request) or "допущен")
+
+=== example 3
+checks = [
+    lambda name: "нет имени" if name == "" else None,
+    lambda name: "длиннее 5" if len(name) > 5 else None,
+]
+for name in ["", "Арабелла", "Кай"]:
+    errors = (error for check in checks if (error := check(name)))
+    print(next(errors, "допущен"))
+
+=== text `Verify` возвращает текст отказа или `null`. Оператор `??` берёт правую часть, только если слева `null`: следующее звено вызывается, лишь когда у текущего нет возражений. Договор «`null` — возражений нет» обязателен для всех звеньев.
+`verify` возвращает текст отказа или `None`. Следующее звено вызывается, лишь когда у текущего нет возражений. Договор «`None` — возражений нет» обязателен для всех звеньев.
+
+=== text LINQ ленив: `FirstOrDefault` прекращает проверки на первом отказе.
+Генератор ленив: `next` прекращает проверки на первом отказе.
+
+=== text Конвейер ASP.NET Core устроен похоже: каждый слой либо отвечает на запрос, либо вызывает следующий.
+Слои middleware в FastAPI и Django устроены похоже: каждый либо отвечает на запрос, либо вызывает следующий.
+
+=== bug 1
+Заявку проверило только первое звено. Какая строка обрывает цепочку?
+---
+class NameCheck(Check):
+    def handle(self, request):
+        if request.name == "":
+            return "нет имени"
+        return None <-
+> `None` здесь означает «цепочка закончилась, возражений нет», а остальные звенья даже не вызваны. Нужно передать заявку дальше: `return self._next.handle(request)`. Поэтому передачу дальше лучше держать в базовом классе.
+
+=== dp-ex-041 starter
+class Check:
+    def __init__(self, next_check=None):
+        self._next = next_check
+
+    def handle(self, text):
+        return self.verify(text)
+
+
+class NotEmpty(Check):
+    def verify(self, text):
+        return "пусто" if text == "" else None
+
+
+class HasDigit(Check):
+    def verify(self, text):
+        return None if any(char.isdigit() for char in text) else "нет цифры"
+
+
+class MaxLength(Check):
+    def __init__(self, limit, next_check=None):
+        super().__init__(next_check)
+        self._limit = limit
+
+    def verify(self, text):
+        return f"длиннее {self._limit}" if len(text) > self._limit else None
+
+
+chain = NotEmpty(HasDigit(MaxLength(10)))
+for text in ["", "код", "код-77"]:
+    print(f"'{text}': {chain.handle(text) or 'принят'}")
+
+=== dp-ex-041 solution
+class Check:
+    def __init__(self, next_check=None):
+        self._next = next_check
+
+    def handle(self, text):
+        error = self.verify(text)
+        if error is None and self._next:
+            return self._next.handle(text)
+        return error
+
+
+class NotEmpty(Check):
+    def verify(self, text):
+        return "пусто" if text == "" else None
+
+
+class HasDigit(Check):
+    def verify(self, text):
+        return None if any(char.isdigit() for char in text) else "нет цифры"
+
+
+class MaxLength(Check):
+    def __init__(self, limit, next_check=None):
+        super().__init__(next_check)
+        self._limit = limit
+
+    def verify(self, text):
+        return f"длиннее {self._limit}" if len(text) > self._limit else None
+
+
+chain = NotEmpty(HasDigit(MaxLength(10)))
+for text in ["", "код", "код-77"]:
+    print(f"'{text}': {chain.handle(text) or 'принят'}")
+
+=== dp-ex-041 statement
+Базовый `Check` вызывает только своё звено. Допиши `handle`: если у звена нет возражений (`verify` вернул `None`), спроси следующее, если оно есть.
+
+=== dp-ex-041 hint 2
+`_next` может быть `None`, поэтому сначала проверь, что следующее звено есть.
+
+=== dp-ex-041 hint 3
+if error is None and self._next: return self._next.handle(text)
+
+=== dp-ex-041 data
+["", "код", "код-77"] ==> ["очень-длинный-код-1"]
+["", "код", "код-77"] ==> ["a1", "1"]
+
+=== dp-ex-042 starter
+approvers = [("смотритель", 100), ("инженер", 1000), ("командир", 10_000)]
+
+
+def approve(amount):
+    answer = ""
+    for name, limit in approvers:
+        if amount <= limit:
+            answer = name
+    return answer
+
+
+for amount in [100, 101, 50_000]:
+    print(f"{amount}: {approve(amount)}")
+
+=== dp-ex-042 solution
+approvers = [("смотритель", 100), ("инженер", 1000), ("командир", 10_000)]
+
+
+def approve(amount):
+    for name, limit in approvers:
+        if amount <= limit:
+            return name
+    return "нужен совет станции"
+
+
+for amount in [100, 101, 50_000]:
+    print(f"{amount}: {approve(amount)}")
+
+=== dp-ex-042 hint 3
+for name, limit in approvers: if amount <= limit: return name
+
+=== dp-ex-042 data
+[100, 101, 50_000] ==> [10_000, 0]
+[100, 101, 50_000] ==> [1001]
+
+=== rename
+Handle handle
+Verify verify

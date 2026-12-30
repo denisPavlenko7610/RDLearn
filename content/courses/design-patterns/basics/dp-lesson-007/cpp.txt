@@ -1,0 +1,326 @@
+=== example 1
+#include <iostream>
+
+int main() {
+    for (int features : {2, 4, 8})
+        std::cout << "признаков " << features << ": наследников до " << (1 << features) << ", частей " << features << '\n';
+}
+
+=== example 2
+#include <iostream>
+#include <memory>
+#include <string>
+#include <utility>
+
+class Movement {
+public:
+    virtual ~Movement() = default;
+    virtual std::string describe() const = 0;
+};
+
+class Wings : public Movement {
+public:
+    std::string describe() const override { return "летит над куполом"; }
+};
+
+class Tracks : public Movement {
+public:
+    std::string describe() const override { return "едет по гравию"; }
+};
+
+class Drone {
+public:
+    std::unique_ptr<Movement> move;
+    explicit Drone(std::unique_ptr<Movement> move) : move(std::move(move)) {}
+    void go() const { std::cout << "дрон " << move->describe() << '\n'; }
+};
+
+int main() {
+    Drone drone(std::make_unique<Wings>());
+    drone.go();
+    drone.move = std::make_unique<Tracks>();
+    drone.go();
+}
+
+=== dp-q-074
+`CountingLog` считает добавленные записи. Что напечатает программа?
+---
+#include <iostream>
+#include <string>
+#include <vector>
+
+class Log {
+public:
+    virtual ~Log() = default;
+    virtual void add(const std::string&) {}
+    virtual void addRange(const std::vector<std::string>& lines) {
+        for (const auto& line : lines) add(line);
+    }
+};
+
+class CountingLog : public Log {
+public:
+    std::size_t count = 0;
+    void add(const std::string& line) override { count++; Log::add(line); }
+    void addRange(const std::vector<std::string>& lines) override { count += lines.size(); Log::addRange(lines); }
+};
+
+int main() {
+    CountingLog log;
+    log.addRange({"a", "b"});
+    std::cout << log.count;
+}
+= 4
+> Каждую запись посчитали дважды: базовый `addRange` внутри вызывает `add`. Узнать об этом можно, только прочитав чужой код. Обёртка, которая хранит журнал в поле, не зависела бы от его внутреннего устройства.
+
+=== text Общий код в C# вынести в два базовых класса тоже нельзя: у класса только один предок.
+В C++ у класса может быть и два предка, но легче не станет: при общем дедушке он повторится дважды, и приходится разбираться с виртуальным наследованием.
+
+=== dp-ex-013 starter
+#include <iostream>
+#include <memory>
+#include <string>
+#include <utility>
+#include <vector>
+
+class Ability {
+public:
+    virtual ~Ability() = default;
+    virtual std::string use() const = 0;
+};
+
+class Fly : public Ability {
+public:
+    std::string use() const override { return "взлетает"; }
+};
+
+class Scan : public Ability {
+public:
+    std::string use() const override { return "сканирует"; }
+};
+
+class Dig : public Ability {
+public:
+    std::string use() const override { return "копает"; }
+};
+
+class Unit {
+public:
+    Unit(std::string name, std::vector<std::shared_ptr<Ability>> abilities)
+        : name(std::move(name)), abilities(std::move(abilities)) {}
+
+    void act() const {
+        std::string actions;
+        actions = "взлетает";
+        std::cout << name << ": " << actions << '\n';
+    }
+
+private:
+    std::string name;
+    std::vector<std::shared_ptr<Ability>> abilities;
+};
+
+int main() {
+    auto fly = std::make_shared<Fly>();
+    auto scan = std::make_shared<Scan>();
+    auto dig = std::make_shared<Dig>();
+    Unit("разведчик", {fly, scan}).act();
+    Unit("бур", {dig}).act();
+}
+
+=== dp-ex-013 solution
+#include <iostream>
+#include <memory>
+#include <string>
+#include <utility>
+#include <vector>
+
+class Ability {
+public:
+    virtual ~Ability() = default;
+    virtual std::string use() const = 0;
+};
+
+class Fly : public Ability {
+public:
+    std::string use() const override { return "взлетает"; }
+};
+
+class Scan : public Ability {
+public:
+    std::string use() const override { return "сканирует"; }
+};
+
+class Dig : public Ability {
+public:
+    std::string use() const override { return "копает"; }
+};
+
+class Unit {
+public:
+    Unit(std::string name, std::vector<std::shared_ptr<Ability>> abilities)
+        : name(std::move(name)), abilities(std::move(abilities)) {}
+
+    void act() const {
+        std::string actions;
+        for (const auto& ability : abilities)
+            actions += (actions.empty() ? "" : ", ") + ability->use();
+        if (actions.empty()) actions = "ждёт";
+        std::cout << name << ": " << actions << '\n';
+    }
+
+private:
+    std::string name;
+    std::vector<std::shared_ptr<Ability>> abilities;
+};
+
+int main() {
+    auto fly = std::make_shared<Fly>();
+    auto scan = std::make_shared<Scan>();
+    auto dig = std::make_shared<Dig>();
+    Unit("разведчик", {fly, scan}).act();
+    Unit("бур", {dig}).act();
+}
+
+=== dp-ex-013 hint 2
+Пройди по `abilities` и допиши к строке `use()` каждой, а перед всеми, кроме первой, запятую.
+
+=== dp-ex-013 hint 3
+actions += (actions.empty() ? "" : ", ") + ability->use();
+
+=== dp-ex-013 data
+{fly, scan} ==> {scan}
+{fly, scan} ==> {}
+
+=== dp-ex-014 starter
+#include <iostream>
+#include <memory>
+#include <string>
+#include <utility>
+
+class Weapon {
+public:
+    virtual ~Weapon() = default;
+    virtual std::string name() const = 0;
+    virtual bool empty() const { return false; }
+    virtual int hit() = 0;
+};
+
+class Laser : public Weapon {
+public:
+    explicit Laser(int charges) : left(charges) {}
+    std::string name() const override { return "Laser"; }
+    bool empty() const override { return left == 0; }
+    int hit() override { left--; return 50; }
+
+private:
+    int left;
+};
+
+class Hammer : public Weapon {
+public:
+    std::string name() const override { return "Hammer"; }
+    int hit() override { return 10; }
+};
+
+class Hero {
+public:
+    int score = 0;
+
+    Hero(std::shared_ptr<Weapon> weapon, std::shared_ptr<Weapon> backup)
+        : weapon(std::move(weapon)), backup(std::move(backup)) {}
+
+    std::string attack() {
+        if (weapon->empty()) return "щелчок, зарядов нет";
+        int damage = weapon->hit();
+        score += damage;
+        return weapon->name() + " " + std::to_string(damage);
+    }
+
+private:
+    std::shared_ptr<Weapon> weapon, backup;
+};
+
+int main() {
+    Hero hero(std::make_shared<Laser>(2), std::make_shared<Hammer>());
+    for (int turn = 1; turn <= 4; turn++)
+        std::cout << "ход " << turn << ": " << hero.attack() << '\n';
+    std::cout << "очки: " << hero.score << '\n';
+}
+
+=== dp-ex-014 solution
+#include <iostream>
+#include <memory>
+#include <string>
+#include <utility>
+
+class Weapon {
+public:
+    virtual ~Weapon() = default;
+    virtual std::string name() const = 0;
+    virtual bool empty() const { return false; }
+    virtual int hit() = 0;
+};
+
+class Laser : public Weapon {
+public:
+    explicit Laser(int charges) : left(charges) {}
+    std::string name() const override { return "Laser"; }
+    bool empty() const override { return left == 0; }
+    int hit() override { left--; return 50; }
+
+private:
+    int left;
+};
+
+class Hammer : public Weapon {
+public:
+    std::string name() const override { return "Hammer"; }
+    int hit() override { return 10; }
+};
+
+class Hero {
+public:
+    int score = 0;
+
+    Hero(std::shared_ptr<Weapon> weapon, std::shared_ptr<Weapon> backup)
+        : weapon(std::move(weapon)), backup(std::move(backup)) {}
+
+    std::string attack() {
+        if (weapon->empty()) weapon = backup;
+        int damage = weapon->hit();
+        score += damage;
+        return weapon->name() + " " + std::to_string(damage);
+    }
+
+private:
+    std::shared_ptr<Weapon> weapon, backup;
+};
+
+int main() {
+    Hero hero(std::make_shared<Laser>(2), std::make_shared<Hammer>());
+    for (int turn = 1; turn <= 4; turn++)
+        std::cout << "ход " << turn << ": " << hero.attack() << '\n';
+    std::cout << "очки: " << hero.score << '\n';
+}
+
+=== dp-ex-014 hint 2
+`weapon` можно присвоить заново, если `weapon->empty()`.
+
+=== dp-ex-014 hint 3
+if (weapon->empty()) weapon = backup;
+
+=== dp-ex-014 data
+<Laser>(2) ==> <Laser>(0)
+<Laser>(2) ==> <Laser>(9)
+
+=== rename
+Act act
+Add add
+Describe describe
+Empty empty
+Go go
+IMovement Movement
+Move move
+Use use
+Weapon weapon

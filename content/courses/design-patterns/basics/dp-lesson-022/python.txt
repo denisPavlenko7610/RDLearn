@@ -1,0 +1,258 @@
+=== example 1
+class AddLine:
+    def __init__(self, lines, line):
+        self._lines = lines
+        self._line = line
+
+    def execute(self):
+        self._lines.append(self._line)
+
+    def undo(self):
+        self._lines.pop()
+
+
+text = ["обход"]
+add = AddLine(text, "связь")
+add.execute()
+print(", ".join(text))
+add.undo()
+print(", ".join(text))
+
+=== example 2
+class RemoveLine:
+    def __init__(self, lines, index):
+        self._lines = lines
+        self._index = index
+
+    def execute(self):
+        self._removed = self._lines.pop(self._index)
+
+    def undo(self):
+        self._lines.insert(self._index, self._removed)
+
+
+lines = ["обход", "связь"]
+history = []
+
+
+def do(command):
+    command.execute()
+    history.append(command)
+
+
+do(RemoveLine(lines, 0))
+do(RemoveLine(lines, 0))
+print("строк:", len(lines))
+while history:
+    history.pop().undo()
+print(", ".join(lines))
+
+=== bug 1
+После отмены громкость стала 0 вместо 70. Какая строка виновата?
+---
+class SetVolume:
+    def __init__(self, player, value):
+        self._player = player
+        self._value = value
+        self._before = 0
+    def execute(self):
+        self._player.volume = self._value <-
+    def undo(self):
+        self._player.volume = self._before
+> Прежнее значение нигде не сохранили, и `_before` остался нулём. В `execute` сначала нужно записать `self._before = self._player.volume`.
+
+=== dp-q-224
+Кнопка просто запускает насос, ни отмены, ни очереди не нужно. Нужен ли класс-команда?
+- [x] Нет: достаточно передать функцию `pump.start`
+- [ ] Да: любое действие должно быть объектом
+- [ ] Да: иначе кнопка узнает о насосе
+> Функция тоже отделяет кнопку от насоса. Класс нужен, когда у действия есть своё состояние: отмена, имя для журнала, сохранение.
+
+=== text - Без отмены и очереди хватает `Action`.
+- Без отмены и очереди хватает функции.
+
+=== order 1
+Что происходит, если отменить действие, а потом сделать новое?
+1. команда уходит из истории в стек повтора
+2. выполняется новая команда
+3. новая команда попадает в историю
+4. стек повтора очищается
+> Старое «будущее» больше не подходит к изменившемуся тексту, поэтому повторить его нельзя.
+
+=== dp-ex-043 starter
+class Hero:
+    def __init__(self, position):
+        self.position = position
+
+
+class MoveTo:
+    def __init__(self, hero, target):
+        self._hero = hero
+        self._target = target
+
+    def execute(self):
+        self._hero.position = self._target
+
+    def undo(self):
+        self._hero.position = (0, 0)
+
+
+undo = 1
+hero = Hero((5, 5))
+history = []
+for target in [(1, 0), (4, 2), (9, 9)]:
+    command = MoveTo(hero, target)
+    command.execute()
+    history.append(command)
+for _ in range(undo):
+    history.pop().undo()
+print(f"{hero.position}, в истории {len(history)}")
+
+=== dp-ex-043 solution
+class Hero:
+    def __init__(self, position):
+        self.position = position
+
+
+class MoveTo:
+    def __init__(self, hero, target):
+        self._hero = hero
+        self._target = target
+
+    def execute(self):
+        self._before = self._hero.position
+        self._hero.position = self._target
+
+    def undo(self):
+        self._hero.position = self._before
+
+
+undo = 1
+hero = Hero((5, 5))
+history = []
+for target in [(1, 0), (4, 2), (9, 9)]:
+    command = MoveTo(hero, target)
+    command.execute()
+    history.append(command)
+for _ in range(undo):
+    history.pop().undo()
+print(f"{hero.position}, в истории {len(history)}")
+
+=== dp-ex-043 hint 2
+Сохрани `_before` в `execute`, до изменения позиции.
+
+=== dp-ex-043 hint 3
+self._before = self._hero.position
+
+=== dp-ex-043 data
+undo = 1 ==> undo = 3
+undo = 1 ==> undo = 0
+
+=== dp-ex-044 starter
+class Add:
+    def __init__(self, text, value):
+        self._text = text
+        self._value = value
+
+    def execute(self):
+        self._text.append(self._value)
+
+    def undo(self):
+        self._text.pop()
+
+
+class Editor:
+    def __init__(self):
+        self._done = []
+        self._undone = []
+
+    def do(self, command):
+        command.execute()
+        self._done.append(command)
+
+    def undo(self):
+        pass
+
+    def redo(self):
+        pass
+
+
+script = "+а +б < < >"
+text = []
+editor = Editor()
+for step in script.split():
+    if step == "<":
+        editor.undo()
+    elif step == ">":
+        editor.redo()
+    else:
+        editor.do(Add(text, step[1:]))
+    print(f"{step:<2} [{','.join(text)}]")
+
+=== dp-ex-044 solution
+class Add:
+    def __init__(self, text, value):
+        self._text = text
+        self._value = value
+
+    def execute(self):
+        self._text.append(self._value)
+
+    def undo(self):
+        self._text.pop()
+
+
+class Editor:
+    def __init__(self):
+        self._done = []
+        self._undone = []
+
+    def do(self, command):
+        command.execute()
+        self._done.append(command)
+        self._undone.clear()
+
+    def undo(self):
+        if self._done:
+            command = self._done.pop()
+            command.undo()
+            self._undone.append(command)
+
+    def redo(self):
+        if self._undone:
+            command = self._undone.pop()
+            command.execute()
+            self._done.append(command)
+
+
+script = "+а +б < < >"
+text = []
+editor = Editor()
+for step in script.split():
+    if step == "<":
+        editor.undo()
+    elif step == ">":
+        editor.redo()
+    else:
+        editor.do(Add(text, step[1:]))
+    print(f"{step:<2} [{','.join(text)}]")
+
+=== dp-ex-044 statement
+Допиши `Editor`: `undo` отменяет последнюю команду и позволяет её повторить, `redo` выполняет её снова, а новая команда очищает повтор. Если отменять или повторять нечего, методы ничего не делают.
+
+=== dp-ex-044 hint 2
+`undo`: из `_done` в `_undone`. `redo`: обратно. `do` очищает `_undone`.
+
+=== dp-ex-044 hint 3
+if self._done: command = self._done.pop(); command.undo(); self._undone.append(command)
+
+=== dp-ex-044 explanation
+Пустой список в условии считается ложью, поэтому `if self._done` защищает от лишней отмены.
+
+=== rename
+Do do
+Execute execute
+ICommand Command
+Position position
+Redo redo
+Undo undo

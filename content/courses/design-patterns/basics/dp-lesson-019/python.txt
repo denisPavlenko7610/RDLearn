@@ -1,0 +1,191 @@
+=== example 1
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class TreeKind:
+    name: str
+    texture: str
+
+
+@dataclass(frozen=True)
+class Tree:
+    x: int
+    y: int
+    kind: TreeKind
+
+
+class TreeKinds:
+    def __init__(self):
+        self._known = {}
+
+    @property
+    def count(self):
+        return len(self._known)
+
+    def get(self, name):
+        if name not in self._known:
+            self._known[name] = TreeKind(name, f"{name}.png")
+        return self._known[name]
+
+
+kinds = TreeKinds()
+forest = [Tree(i, i * 2, kinds.get("ель" if i % 3 == 0 else "берёза")) for i in range(1000)]
+print(f"деревьев {len(forest)}, видов в памяти {kinds.count}")
+print(forest[0].kind is forest[3].kind)
+
+=== text `ReferenceEquals` проверяет, что две ссылки ведут к одному объекту.
+Оператор `is` проверяет, что две ссылки ведут к одному объекту.
+
+=== example 2
+trees, texture, own, reference = 10_000, 4_000, 16, 8
+print(f"копии: {trees * (texture + own):,} байт")
+print(f"общий вид: {trees * (own + reference) + texture:,} байт")
+
+=== dp-q-193
+Общий объект сделали изменяемым. Что напечатает программа?
+---
+class Kind:
+    def __init__(self, color):
+        self.color = color
+
+
+class Tree:
+    def __init__(self, kind):
+        self.kind = kind
+
+
+kind = Kind("зелёная")
+first = Tree(kind)
+second = Tree(kind)
+first.kind.color = "жёлтая"
+print(second.kind.color)
+= жёлтая
+> Осень наступила для всего леса сразу. Поэтому общую часть делают неизменяемой: `@dataclass(frozen=True)`. Если цвет у деревьев разный, это уже «своё» состояние.
+
+=== text Строковые литералы в C# — готовый легковес: одинаковые литералы в программе ссылаются на один объект.
+Маленькие целые числа в CPython — готовый легковес: числа от −5 до 256 созданы заранее и общие для всей программы.
+
+=== dp-ex-037 starter
+class TreeKind:
+    def __init__(self, name):
+        self.name = name
+
+
+class TreeKinds:
+    def __init__(self):
+        self.created = 0
+
+    def get(self, name):
+        self.created += 1
+        return TreeKind(name)
+
+
+plan = ["ель", "дуб", "ель", "ель"]
+kinds = TreeKinds()
+forest = [kinds.get(name) for name in plan]
+print(f"деревьев {len(forest)}, создано видов {kinds.created}")
+print(forest[0] is forest[-1])
+
+=== dp-ex-037 solution
+class TreeKind:
+    def __init__(self, name):
+        self.name = name
+
+
+class TreeKinds:
+    def __init__(self):
+        self.created = 0
+        self._known = {}
+
+    def get(self, name):
+        if name not in self._known:
+            self.created += 1
+            self._known[name] = TreeKind(name)
+        return self._known[name]
+
+
+plan = ["ель", "дуб", "ель", "ель"]
+kinds = TreeKinds()
+forest = [kinds.get(name) for name in plan]
+print(f"деревьев {len(forest)}, создано видов {kinds.created}")
+print(forest[0] is forest[-1])
+
+=== dp-ex-037 hint 2
+Храни словарь: ключ — имя, значение — готовый вид.
+
+=== dp-ex-037 hint 3
+if name not in self._known: self.created += 1; self._known[name] = TreeKind(name)
+
+=== dp-ex-037 data
+["ель", "дуб", "ель", "ель"] ==> ["ель", "ель"]
+["ель", "дуб", "ель", "ель"] ==> ["а", "б", "в"]
+
+=== dp-ex-038 starter
+class EnemyKind:
+    def __init__(self, name, max_health):
+        self.name = name
+        self.health = max_health
+
+
+class Enemy:
+    def __init__(self, kind):
+        self._kind = kind
+
+    def hit(self, damage):
+        self._kind.health = max(0, self._kind.health - damage)
+
+    def __str__(self):
+        return f"{self._kind.name} {self._kind.health}"
+
+
+kind = EnemyKind("жук", 100)
+first = Enemy(kind)
+second = Enemy(kind)
+first.hit(30)
+print(f"{first} / {second}")
+
+=== dp-ex-038 solution
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class EnemyKind:
+    name: str
+    max_health: int
+
+
+class Enemy:
+    def __init__(self, kind):
+        self._kind = kind
+        self._health = kind.max_health
+
+    def hit(self, damage):
+        self._health = max(0, self._health - damage)
+
+    def __str__(self):
+        return f"{self._kind.name} {self._health}"
+
+
+kind = EnemyKind("жук", 100)
+first = Enemy(kind)
+second = Enemy(kind)
+first.hit(30)
+print(f"{first} / {second}")
+
+=== dp-ex-038 hint 2
+`Enemy` начинает со здоровья `kind.max_health` и меняет только своё поле.
+
+=== dp-ex-038 hint 3
+self._health = kind.max_health
+
+=== dp-ex-038 data
+first.hit(30) ==> first.hit(500)
+"жук", 100 ==> "краб", 40
+
+=== rename
+Created created
+Get get
+Health health
+MaxHealth max_health
+Texture texture

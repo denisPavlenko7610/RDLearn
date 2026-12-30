@@ -1,0 +1,267 @@
+=== example 1
+class RealDocument {
+    #text;
+
+    constructor(name) {
+        console.log(`загружаю ${name}…`);
+        this.#text = `текст: ${name}`;
+    }
+
+    read() {
+        return this.#text;
+    }
+}
+
+class LazyDocument {
+    #name;
+    #real;
+
+    constructor(name) {
+        this.#name = name;
+    }
+
+    read() {
+        this.#real ??= new RealDocument(this.#name);
+        return this.#real.read();
+    }
+}
+
+const archive = new LazyDocument("архив");
+console.log("станция запущена");
+console.log(archive.read());
+console.log(archive.read());
+
+=== text `??=` присваивает значение, только если слева `null`.
+`??=` присваивает значение, только если слева `null` или `undefined`.
+
+=== dp-q-203
+Документ ни разу не прочитали. Сколько раз он загрузится?
+- [x] Ни разу
+- [ ] Один раз, при создании заместителя
+- [ ] Один раз, в конце программы
+> Конструктор `RealDocument` вызывается внутри `read`. В этом и есть выгода отложенной загрузки.
+
+=== example 2
+class Journal {
+    read() {
+        return "записи смены";
+    }
+}
+
+class AccessError extends Error {}
+
+class GuardedDocument {
+    #inner;
+    #role;
+
+    constructor(inner, role) {
+        this.#inner = inner;
+        this.#role = role;
+    }
+
+    read() {
+        if (this.#role !== "смотритель") throw new AccessError();
+        return this.#inner.read();
+    }
+}
+
+for (const role of ["смотритель", "гость"]) {
+    const log = new GuardedDocument(new Journal(), role);
+    try {
+        console.log(`${role}: ${log.read()}`);
+    } catch {
+        console.log(`${role}: доступ закрыт`);
+    }
+}
+
+=== text Если нужна только отложенная загрузка одного значения, отдельный класс не обязателен: есть готовый `Lazy<T>`.
+Если нужна только отложенная загрузка одного значения, отдельный класс не обязателен: хватает поля и `??=`. А встроенный объект `Proxy` перехватывает любое обращение к чужому объекту: на нём работает реактивность Vue.
+
+=== text - Для одного значения хватает `Lazy<T>`.
+- Для одного значения хватает поля и `??=`.
+
+=== dp-ex-039 starter
+class Image {
+    #name;
+
+    constructor(name) {
+        this.#name = name;
+        console.log(`загрузка ${name}`);
+    }
+
+    draw() {
+        console.log(`рисую ${this.#name}`);
+    }
+}
+
+class ImageProxy {
+    name;
+    #real;
+
+    constructor(name) {
+        this.name = name;
+        this.#real = new Image(name);
+    }
+
+    draw() {
+        this.#real.draw();
+    }
+}
+
+const gallery = new Map([
+    ["план", new ImageProxy("план")],
+    ["схема", new ImageProxy("схема")],
+]);
+for (const image of gallery.values()) console.log(`в списке: ${image.name}`);
+const visits = ["план", "план"];
+for (const name of visits) gallery.get(name)?.draw();
+
+=== dp-ex-039 solution
+class Image {
+    #name;
+
+    constructor(name) {
+        this.#name = name;
+        console.log(`загрузка ${name}`);
+    }
+
+    draw() {
+        console.log(`рисую ${this.#name}`);
+    }
+}
+
+class ImageProxy {
+    name;
+    #real;
+
+    constructor(name) {
+        this.name = name;
+    }
+
+    draw() {
+        this.#real ??= new Image(this.name);
+        this.#real.draw();
+    }
+}
+
+const gallery = new Map([
+    ["план", new ImageProxy("план")],
+    ["схема", new ImageProxy("схема")],
+]);
+for (const image of gallery.values()) console.log(`в списке: ${image.name}`);
+const visits = ["план", "план"];
+for (const name of visits) gallery.get(name)?.draw();
+
+=== dp-ex-039 hint 2
+Не создавай картинку в конструкторе, а внутри `draw` заполни пустое поле `#real`.
+
+=== dp-ex-039 hint 3
+this.#real ??= new Image(this.name);
+
+=== dp-ex-039 data
+["план", "план"] ==> ["план", "схема"]
+["план", "план"] ==> []
+
+=== dp-ex-040 starter
+class Journal {
+    count = 12;
+
+    clear() {
+        this.count = 0;
+    }
+}
+
+class AccessError extends Error {}
+
+class GuardedJournal {
+    #inner;
+    #role;
+
+    constructor(inner, role) {
+        this.#inner = inner;
+        this.#role = role;
+    }
+
+    get count() {
+        return this.#inner.count;
+    }
+
+    clear() {
+        this.#inner.clear();
+        if (this.#role !== "инженер") throw new AccessError();
+    }
+}
+
+const journal = new Journal();
+for (const role of ["гость", "инженер"]) {
+    const access = new GuardedJournal(journal, role);
+    try {
+        access.clear();
+        console.log(`${role}: очищено, записей ${access.count}`);
+    } catch {
+        console.log(`${role}: нельзя, записей ${access.count}`);
+    }
+}
+
+=== dp-ex-040 solution
+class Journal {
+    count = 12;
+
+    clear() {
+        this.count = 0;
+    }
+}
+
+class AccessError extends Error {}
+
+class GuardedJournal {
+    #inner;
+    #role;
+
+    constructor(inner, role) {
+        this.#inner = inner;
+        this.#role = role;
+    }
+
+    get count() {
+        return this.#inner.count;
+    }
+
+    clear() {
+        if (this.#role !== "инженер") throw new AccessError();
+        this.#inner.clear();
+    }
+}
+
+const journal = new Journal();
+for (const role of ["гость", "инженер"]) {
+    const access = new GuardedJournal(journal, role);
+    try {
+        access.clear();
+        console.log(`${role}: очищено, записей ${access.count}`);
+    } catch {
+        console.log(`${role}: нельзя, записей ${access.count}`);
+    }
+}
+
+=== dp-ex-040 statement
+Читать журнал могут все, а очищать — только `инженер`. Напиши `GuardedJournal`: для остальных `clear` бросает `AccessError`, и журнал не меняется.
+
+=== dp-ex-040 hint 2
+Проверь роль до вызова `this.#inner.clear()`.
+
+=== dp-ex-040 hint 3
+if (this.#role !== "инженер") throw new AccessError();
+
+=== dp-ex-040 data
+["гость", "инженер"] ==> ["гость", "пилот"]
+["гость", "инженер"] ==> ["инженер"]
+
+=== rename
+Clear clear
+Document RealDocument
+Draw draw
+IDocument Document
+Name name
+Read read
+UnauthorizedAccessException AccessError

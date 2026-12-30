@@ -1,0 +1,272 @@
+=== example 1
+#include <iostream>
+#include <string>
+
+class Log {
+public:
+    static Log& instance() {
+        static Log log;
+        return log;
+    }
+
+    Log(const Log&) = delete;
+    Log& operator=(const Log&) = delete;
+
+    void write(const std::string&) { lines++; }
+    int count() const { return lines; }
+
+private:
+    Log() = default;
+    int lines = 0;
+};
+
+int main() {
+    Log::instance().write("шлюз открыт");
+    Log::instance().write("шлюз закрыт");
+    std::cout << Log::instance().count() << '\n';
+    std::cout << std::boolalpha << (&Log::instance() == &Log::instance()) << '\n';
+}
+
+=== text Закрытый конструктор не даёт создать второй объект снаружи. `Lazy<T>` создаёт значение при первом обращении и по умолчанию безопасен для потоков: сколько бы их ни пришло одновременно, создание выполнится один раз.
+Закрытый конструктор и `= delete` не дают создать второй объект снаружи. Статическая переменная внутри функции создаётся при первом вызове, и стандарт обещает безопасность для потоков: создание выполнится один раз. Такую запись называют Singleton Майерса.
+
+=== bug 1
+Два потока получили разные экземпляры. Какая строка это позволяет?
+---
+class Log {
+public:
+    static Log* instance() {
+        if (log == nullptr) <-
+            log = new Log();
+        return log;
+    }
+private:
+    Log() = default;
+    inline static Log* log = nullptr;
+};
+> Оба потока могут проверить `nullptr` до того, как первый успеет присвоить. Спасает статическая переменная внутри функции: `static Log log; return log;`. Её компилятор создаёт под замком, один раз.
+
+=== example 2
+#include <iostream>
+#include <string>
+#include <vector>
+
+class Journal {
+public:
+    static Journal& instance() {
+        static Journal journal;
+        return journal;
+    }
+    std::vector<std::string> lines;
+
+private:
+    Journal() = default;
+};
+
+class Gate {
+public:
+    void open() { Journal::instance().lines.push_back("открыт"); }
+};
+
+int main() {
+    Gate gate;
+    gate.open();
+    std::cout << Journal::instance().lines.size() << '\n';
+}
+
+=== example 3
+#include <iostream>
+#include <string>
+#include <vector>
+
+struct Journal {
+    std::vector<std::string> lines;
+};
+
+class Gate {
+public:
+    explicit Gate(Journal& journal) : journal(journal) {}
+    void open() { journal.lines.push_back("шлюз"); }
+
+private:
+    Journal& journal;
+};
+
+class Pump {
+public:
+    explicit Pump(Journal& journal) : journal(journal) {}
+    void start() { journal.lines.push_back("насос"); }
+
+private:
+    Journal& journal;
+};
+
+int main() {
+    Journal journal;
+    Gate(journal).open();
+    Pump(journal).start();
+    std::cout << journal.lines[0] << ", " << journal.lines[1] << '\n';
+}
+
+=== text По строке `new Gate()` не видно
+По строке `Gate gate;` не видно
+
+=== dp-q-133
+Журнал создали один раз в `main` и передают всем по ссылке. Это паттерн Singleton?
+- [x] Нет: экземпляр один, но сам класс его не навязывает
+- [ ] Да: объект один, значит, и устройство то же
+- [ ] Нет: ссылка каждый раз создаёт копию
+> Это время жизни. Класс остаётся обычным, его получают через конструктор и легко подменяют в проверке.
+
+=== dp-q-134
+Когда глобальный доступ почти не вредит?
+- [x] Объект неизменяемый и не хранит состояния, как `std::numbers::pi`
+- [ ] Объект копит данные из разных частей программы
+- [ ] Объект открывает соединение с базой
+> Вредит не единственность, а общее изменяемое состояние, о котором не говорит ни один конструктор.
+
+=== text - Потокобезопасный Singleton — `Lazy<T>` или `static readonly`.
+- Потокобезопасный Singleton — статическая переменная внутри функции.
+
+=== dp-ex-025 starter
+#include <iostream>
+
+class Config {
+public:
+    static Config instance() {
+        return Config();
+    }
+
+    Config() { std::cout << "читаю настройки\n"; }
+    int brightness() const { return 80; }
+};
+
+int main() {
+    int uses = 3;
+    std::cout << "старт\n";
+    for (int i = 0; i < uses; i++) {
+        int brightness = Config::instance().brightness();
+        std::cout << "яркость " << brightness << '\n';
+    }
+}
+
+=== dp-ex-025 solution
+#include <iostream>
+
+class Config {
+public:
+    static Config& instance() {
+        static Config config;
+        return config;
+    }
+
+    Config(const Config&) = delete;
+    Config& operator=(const Config&) = delete;
+    int brightness() const { return 80; }
+
+private:
+    Config() { std::cout << "читаю настройки\n"; }
+};
+
+int main() {
+    int uses = 3;
+    std::cout << "старт\n";
+    for (int i = 0; i < uses; i++) {
+        int brightness = Config::instance().brightness();
+        std::cout << "яркость " << brightness << '\n';
+    }
+}
+
+=== dp-ex-025 statement
+`Config` создаётся при каждом обращении. Сделай его Singleton: статическая переменная внутри `instance`, закрытый конструктор, запрет копирования.
+
+=== dp-ex-025 hint 2
+`instance` возвращает ссылку на `static Config config`.
+
+=== dp-ex-025 hint 3
+static Config& instance() { static Config config; return config; }
+
+=== dp-ex-026 starter
+#include <iostream>
+#include <string>
+#include <vector>
+
+struct Journal {
+    static Journal& instance() {
+        static Journal journal;
+        return journal;
+    }
+    std::vector<std::string> lines;
+};
+
+class Gate {
+public:
+    void open() { Journal::instance().lines.push_back("открыт"); }
+};
+
+void check(const std::string& name, int times) {
+    Gate gate;
+    for (int i = 0; i < times; i++) gate.open();
+    std::size_t actual = Journal::instance().lines.size();
+    std::cout << name << ": записей " << actual << ", ждали " << times << '\n';
+}
+
+int main() {
+    check("первая", 1);
+    check("вторая", 1);
+}
+
+=== dp-ex-026 solution
+#include <iostream>
+#include <string>
+#include <vector>
+
+struct Journal {
+    std::vector<std::string> lines;
+};
+
+class Gate {
+public:
+    explicit Gate(Journal& journal) : journal(journal) {}
+    void open() { journal.lines.push_back("открыт"); }
+
+private:
+    Journal& journal;
+};
+
+void check(const std::string& name, int times) {
+    Journal journal;
+    Gate gate(journal);
+    for (int i = 0; i < times; i++) gate.open();
+    std::size_t actual = journal.lines.size();
+    std::cout << name << ": записей " << actual << ", ждали " << times << '\n';
+}
+
+int main() {
+    check("первая", 1);
+    check("вторая", 1);
+}
+
+=== dp-ex-026 statement
+Две проверки пишут в общий `Journal::instance()`, и вторая видит чужую запись. Передай журнал в `Gate` по ссылке через конструктор, чтобы у каждой проверки был свой, и сделай `Journal` обычной структурой.
+
+=== dp-ex-026 hint 2
+В `check` создай `Journal journal;` и передай его в `Gate gate(journal);`.
+
+=== dp-ex-026 hint 3
+explicit Gate(Journal& journal) : journal(journal) {}
+
+=== dp-ex-026 data
+check("вторая", 1); ==> check("вторая", 3);
+check("первая", 1); ==> check("первая", 0);
+
+=== output 1
+2
+true
+
+=== rename
+Check check
+Instance instance
+Lines lines
+Open open
+Start start

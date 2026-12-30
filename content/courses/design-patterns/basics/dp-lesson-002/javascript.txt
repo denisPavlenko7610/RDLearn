@@ -1,0 +1,167 @@
+=== example 1
+class OxygenReport {
+    #values;
+
+    constructor(values) {
+        this.#values = values;
+    }
+
+    export() {
+        let sum = 0;
+        for (const v of this.#values) sum += v;
+        return `total=${sum}`;
+    }
+}
+
+const report = new OxygenReport([4, 6]);
+console.log(report.export());
+
+=== example 2
+class OxygenTotals {
+    #values;
+
+    constructor(values) {
+        this.#values = values;
+    }
+
+    sum() {
+        return this.#values.reduce((sum, v) => sum + v, 0);
+    }
+}
+
+class TextExport {
+    write(totals) {
+        return `total=${totals.sum()}`;
+    }
+}
+
+class CsvExport {
+    write(totals) {
+        return `total;${totals.sum()}`;
+    }
+}
+
+const totals = new OxygenTotals([4, 6]);
+console.log(new TextExport().write(totals));
+console.log(new CsvExport().write(totals));
+
+=== order 1
+Расставь шаги разделения класса.
+1. выписать, кто и зачем просит менять класс
+2. проверить поведение, которое нельзя сломать
+3. вынести одну из причин в отдельный класс
+4. убедиться, что результат прежний
+> Проверки идут до переноса: иначе нечем подтвердить, что поведение не изменилось.
+
+=== dp-ex-003 starter
+const values = [];
+console.log(exportText(values));
+
+function exportText(items) {
+    let sum = 0;
+    for (const v of items) sum += v;
+    return `среднее: ${Math.trunc(sum / items.length)}`;
+}
+
+=== dp-ex-003 solution
+const values = [];
+console.log(exportText(average(values)));
+
+function average(items) {
+    if (items.length === 0) return 0;
+    let sum = 0;
+    for (const v of items) sum += v;
+    return Math.trunc(sum / items.length);
+}
+
+function exportText(average) {
+    return `среднее: ${average}`;
+}
+
+=== dp-ex-003 statement
+`exportText` считает среднее сам и на пустом массиве выводит `NaN`. Вынеси расчёт в `average` (для пустого массива верни 0) и пусть `exportText` только форматирует готовое число.
+
+=== dp-ex-003 hint 1
+Что должен знать `exportText`: значения или уже готовое среднее?
+
+=== dp-ex-003 hint 3
+if (items.length === 0) return 0;
+
+=== dp-ex-003 data
+= []; ==> = [4, 6, 11];
+= []; ==> = [9];
+
+=== dp-ex-004 starter
+class Totals {
+    #values;
+
+    constructor(values) {
+        this.#values = values;
+    }
+
+    sum() {
+        return this.#values.filter(v => v >= 0).reduce((sum, v) => sum + v, 0);
+    }
+}
+
+class TextExport {
+    write(totals) {
+        return `сумма: ${totals.sum()}`;
+    }
+}
+
+class CsvExport {
+    write(items) {
+        let sum = 0;
+        for (const v of items) sum += v;
+        return `sum;${sum}`;
+    }
+}
+
+const values = [5, -1, 7];
+const totals = new Totals(values);
+console.log(new TextExport().write(totals));
+console.log(new CsvExport().write(values));
+
+=== dp-ex-004 solution
+class Totals {
+    #values;
+
+    constructor(values) {
+        this.#values = values;
+    }
+
+    sum() {
+        return this.#values.filter(v => v >= 0).reduce((sum, v) => sum + v, 0);
+    }
+}
+
+class TextExport {
+    write(totals) {
+        return `сумма: ${totals.sum()}`;
+    }
+}
+
+class CsvExport {
+    write(totals) {
+        return `sum;${totals.sum()}`;
+    }
+}
+
+const values = [5, -1, 7];
+const totals = new Totals(values);
+console.log(new TextExport().write(totals));
+console.log(new CsvExport().write(totals));
+
+=== dp-ex-004 hint 3
+return `sum;${totals.sum()}`;
+
+=== dp-ex-004 data
+[5, -1, 7] ==> [-3]
+[5, -1, 7] ==> [2, 2, 2]
+
+=== rename
+Average average
+Export export
+Sum sum
+Write write

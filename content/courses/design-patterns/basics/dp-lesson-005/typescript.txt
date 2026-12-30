@@ -1,0 +1,263 @@
+=== example 1
+interface Machine {
+    print(text: string): void;
+    scan(): void;
+}
+
+class Printer implements Machine {
+    print(text: string): void {
+        console.log(`печать: ${text}`);
+    }
+    scan(): void {
+        throw new Error("Не поддерживается");
+    }
+}
+
+const device: Machine = new Printer();
+device.print("отчёт");
+device.scan();
+
+=== example 2
+interface CanPrint {
+    print(text: string): void;
+}
+
+interface CanScan {
+    scan(): string;
+}
+
+class Printer implements CanPrint {
+    print(text: string): void {
+        console.log(`принтер: ${text}`);
+    }
+}
+
+class Combo implements CanPrint, CanScan {
+    print(text: string): void {
+        console.log(`комбайн: ${text}`);
+    }
+    scan(): string {
+        return "скан протокола";
+    }
+}
+
+function printReport(device: CanPrint): void {
+    device.print("отчёт");
+}
+
+function copy(from: CanScan, to: CanPrint): void {
+    to.print(from.scan());
+}
+
+const printer = new Printer();
+const combo = new Combo();
+printReport(printer);
+printReport(combo);
+copy(combo, printer);
+
+=== example 3
+interface CanScan {
+    scan(): string;
+}
+
+class Printer {
+    print(text: string): void {
+        console.log(text);
+    }
+}
+
+function copy(device: CanScan): void {
+    console.log(device.scan());
+}
+
+copy(new Printer());
+
+=== dp-q-053
+Функция только читает остаток. Какой тип параметра ей подходит лучше всего?
+---
+interface HasLevel {
+    readonly level: number;
+}
+interface Pump {
+    fill(litres: number): void;
+}
+
+function show(source: [[HasLevel|Pump|Tank]]): void {
+    console.log(source.level);
+}
+
+show(new Tank());
+> `Tank` тоже скомпилировался бы, но разрешил бы функции менять уровень. Узкий интерфейс говорит читателю: здесь только смотрят.
+
+=== text Так устроена и сама библиотека .NET: методу, который только перебирает, хватает `IEnumerable<T>`, а не `List<T>`.
+Так устроены и встроенные типы TypeScript: функции, которая только читает, хватает `Iterable<T>` или `readonly T[]`, а не `T[]`.
+
+=== text - Заглушка с `NotSupportedException` — признак лишнего метода.
+- Заглушка, которая бросает «не поддерживается», — признак лишнего метода.
+
+=== dp-ex-009 starter
+const documentName = "отчёт";
+
+interface Machine {
+    print(text: string): void;
+    scan(): string;
+}
+
+class Printer implements Machine {
+    print(text: string): void {
+        console.log(`печать: ${text}`);
+    }
+    scan(): string {
+        throw new Error("Не поддерживается");
+    }
+}
+
+class Combo implements Machine {
+    print(text: string): void {
+        console.log(`печать: ${text}`);
+    }
+    scan(): string {
+        return "скан";
+    }
+}
+
+function copy(device: Machine): void {
+    console.log(device.scan());
+}
+
+for (const device of [new Printer(), new Combo()]) {
+    device.print(documentName);
+    copy(device);
+}
+
+=== dp-ex-009 solution
+const documentName = "отчёт";
+
+interface CanPrint {
+    print(text: string): void;
+}
+
+interface CanScan {
+    scan(): string;
+}
+
+class Printer implements CanPrint {
+    print(text: string): void {
+        console.log(`печать: ${text}`);
+    }
+}
+
+class Combo implements CanPrint, CanScan {
+    print(text: string): void {
+        console.log(`печать: ${text}`);
+    }
+    scan(): string {
+        return "скан";
+    }
+}
+
+function copy(device: CanScan): void {
+    console.log(device.scan());
+}
+
+for (const device of [new Printer(), new Combo()]) {
+    device.print(documentName);
+}
+copy(new Combo());
+
+=== dp-ex-009 statement
+Раздели `Machine` на `CanPrint` и `CanScan`. `Printer` должен только печатать, `Combo` — печатать и сканировать, а `copy` — принимать лишь сканер. Документ печатают оба, копию делает один `Combo`. Заглушку удали.
+
+=== dp-ex-009 hint 1
+Какой метод нужен циклу, а какой — функции `copy`?
+
+=== dp-ex-009 hint 2
+Цикл вызывает только `print`, параметр `copy` получает тип `CanScan`.
+
+=== dp-ex-009 hint 3
+class Combo implements CanPrint, CanScan
+
+=== dp-ex-009 data
+"отчёт" ==> "схема"
+"скан" ==> "копия паспорта"
+
+=== dp-ex-010 starter
+class Tank {
+    #level: number;
+
+    constructor(level: number) {
+        this.#level = level;
+    }
+
+    get level(): number {
+        return this.#level;
+    }
+
+    drain(litres: number): void {
+        this.#level -= litres;
+    }
+}
+
+function report(tank: Tank): void {
+    console.log(`остаток: ${tank.level}`);
+    tank.drain(1);
+}
+
+const tank = new Tank(50);
+report(tank);
+report(tank);
+
+=== dp-ex-010 solution
+interface HasLevel {
+    readonly level: number;
+}
+
+class Tank implements HasLevel {
+    #level: number;
+
+    constructor(level: number) {
+        this.#level = level;
+    }
+
+    get level(): number {
+        return this.#level;
+    }
+
+    drain(litres: number): void {
+        this.#level -= litres;
+    }
+}
+
+function report(source: HasLevel): void {
+    console.log(`остаток: ${source.level}`);
+}
+
+const tank = new Tank(50);
+report(tank);
+report(tank);
+
+=== dp-ex-010 statement
+`report` должен только показывать остаток, но получает весь `Tank` и по ошибке сливает топливо. Введи `HasLevel` со свойством `level`, пусть `report` принимает его и ничего не меняет.
+
+=== dp-ex-010 hint 2
+`Tank` реализует `HasLevel`, а `report` принимает этот интерфейс.
+
+=== dp-ex-010 hint 3
+interface HasLevel { readonly level: number; }
+
+=== dp-ex-010 explanation
+С параметром `HasLevel` вызов `drain` не скомпилируется: функция физически не может изменить бак.
+
+=== rename
+Copy copy
+Drain drain
+ILevelReader HasLevel
+IMachine Machine
+IPrinter CanPrint
+IScanner CanScan
+Level level
+NotSupportedException notSupportedException
+Print print
+PrintReport printReport
+Report report
+Scan scan

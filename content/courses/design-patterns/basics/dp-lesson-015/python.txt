@@ -1,0 +1,212 @@
+=== example 1
+kinds, channels = 4, 3
+print(f"одно дерево: {kinds * channels} классов")
+print(f"две оси: {kinds + channels} классов")
+
+=== example 2
+class Radio:
+    def deliver(self, line):
+        print("[радио]", line)
+
+
+class Board:
+    def deliver(self, line):
+        print("[табло]", line)
+
+
+class Message:
+    def __init__(self, channel):
+        self._channel = channel
+
+
+class Alarm(Message):
+    def send(self, text):
+        self._channel.deliver(f"ТРЕВОГА: {text.upper()}")
+
+
+class Report(Message):
+    def send(self, text):
+        self._channel.deliver(f"отчёт: {text}")
+
+
+for channel in [Radio(), Board()]:
+    Alarm(channel).send("дым в отсеке 3")
+    Report(channel).send("смена окончена")
+
+=== dp-q-153
+Добавили канал «Динамик». Сколько классов сообщений придётся изменить?
+- [x] Ни одного
+- [ ] По одному на каждый вид
+- [ ] Только базовый `Message`
+> Сообщения знают лишь то, что у канала есть метод `deliver`. В этом и смысл моста.
+
+=== dp-ex-029 starter
+class TextRenderer:
+    def shape(self, name, size):
+        print(f"{name} размера {size}")
+
+
+class SvgRenderer:
+    def shape(self, name, size):
+        print(f'<{name} size="{size}" />')
+
+
+class Figure:
+    def __init__(self, renderer, size):
+        self._renderer = renderer
+        self._size = size
+
+
+class Circle(Figure):
+    def draw(self):
+        print(f"круг размера {self._size}")
+
+
+class Box(Figure):
+    def draw(self):
+        print(f"коробка размера {self._size}")
+
+
+size = 5
+for renderer in [TextRenderer(), SvgRenderer()]:
+    for figure in [Circle(renderer, size), Box(renderer, size)]:
+        figure.draw()
+
+=== dp-ex-029 solution
+class TextRenderer:
+    def shape(self, name, size):
+        print(f"{name} размера {size}")
+
+
+class SvgRenderer:
+    def shape(self, name, size):
+        print(f'<{name} size="{size}" />')
+
+
+class Figure:
+    def __init__(self, renderer, size):
+        self._renderer = renderer
+        self._size = size
+
+
+class Circle(Figure):
+    def draw(self):
+        self._renderer.shape("круг", self._size)
+
+
+class Box(Figure):
+    def draw(self):
+        self._renderer.shape("коробка", self._size)
+
+
+size = 5
+for renderer in [TextRenderer(), SvgRenderer()]:
+    for figure in [Circle(renderer, size), Box(renderer, size)]:
+        figure.draw()
+
+=== dp-ex-029 statement
+`Circle` и `Box` рисуют себя только текстом. Поручи это рендереру: круг вызывает `shape("круг", размер)`, коробка — `shape("коробка", размер)`. Как это выглядит, решает рендерер.
+
+=== dp-ex-029 hint 2
+Фигура хранит рендерер в `_renderer` и вызывает его метод в `draw`.
+
+=== dp-ex-029 hint 3
+self._renderer.shape("круг", self._size)
+
+=== dp-ex-029 data
+size = 5 ==> size = 1
+[TextRenderer(), SvgRenderer()] ==> [SvgRenderer()]
+
+=== dp-ex-030 starter
+class Speaker:
+    def __init__(self):
+        self.level = 20
+
+
+class Remote:
+    def __init__(self, device):
+        self._device = device
+
+    def up(self):
+        self._device.level += 4
+
+
+class MuteRemote(Remote):
+    def mute(self):
+        self._device.level = 0
+
+
+devices = [Speaker()]
+for device in devices:
+    remote = MuteRemote(device)
+    for _ in range(3):
+        remote.up()
+    print(f"{type(device).__name__}: {device.level}")
+    remote.mute()
+    print(f"{type(device).__name__}: {device.level}")
+
+=== dp-ex-030 solution
+class Speaker:
+    def __init__(self):
+        self.level = 20
+
+
+class Lamp:
+    def __init__(self):
+        self._level = 0
+
+    @property
+    def level(self):
+        return self._level
+
+    @level.setter
+    def level(self, value):
+        self._level = max(0, min(value, 10))
+
+
+class Remote:
+    def __init__(self, device):
+        self._device = device
+
+    def up(self):
+        self._device.level += 4
+
+
+class MuteRemote(Remote):
+    def mute(self):
+        self._device.level = 0
+
+
+devices = [Speaker(), Lamp()]
+for device in devices:
+    remote = MuteRemote(device)
+    for _ in range(3):
+        remote.up()
+    print(f"{type(device).__name__}: {device.level}")
+    remote.mute()
+    print(f"{type(device).__name__}: {device.level}")
+
+=== dp-ex-030 statement
+Пульты умеют управлять любым устройством со свойством `level`. Добавь `Lamp`: громкость у неё — яркость от 0 до 10, за границы она не выходит. Классы пультов не меняй.
+
+=== dp-ex-030 hint 1
+Что пульт ждёт от устройства и какое правило добавляет лампа?
+
+=== dp-ex-030 hint 2
+Сделай `level` свойством и ограничь значение при записи.
+
+=== dp-ex-030 hint 3
+self._level = max(0, min(value, 10))
+
+=== dp-ex-030 data
+for _ in range(3): ==> for _ in range(1):
+for _ in range(3): ==> for _ in range(9):
+
+=== rename
+Deliver deliver
+Draw draw
+IChannel Channel
+IDevice Device
+IRenderer Renderer
+Send send
+Shape shape

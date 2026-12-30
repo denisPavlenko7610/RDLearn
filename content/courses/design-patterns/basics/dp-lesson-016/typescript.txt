@@ -1,0 +1,258 @@
+=== example 1
+type Item = number | Item[];
+
+const archive: Item[] = [100, [20, [5]]];
+let total = 0;
+for (const item of archive) {
+    if (typeof item === "number") total += item;
+    else
+        for (const inner of item) {
+            if (typeof inner === "number") total += inner;
+        }
+}
+console.log(total);
+
+=== example 2
+interface TreeNode {
+    readonly size: number;
+}
+
+class File implements TreeNode {
+    readonly name: string;
+    readonly size: number;
+
+    constructor(name: string, size: number) {
+        this.name = name;
+        this.size = size;
+    }
+}
+
+class Folder implements TreeNode {
+    readonly name: string;
+    #items: TreeNode[];
+
+    constructor(name: string, ...items: TreeNode[]) {
+        this.name = name;
+        this.#items = items;
+    }
+
+    add(item: TreeNode): void {
+        this.#items.push(item);
+    }
+
+    get size(): number {
+        return this.#items.reduce((total, item) => total + item.size, 0);
+    }
+}
+
+const archive = new Folder(
+    "архив",
+    new File("карта", 100),
+    new Folder("журналы", new File("январь", 20), new Folder("черновики", new File("заметка", 5))),
+);
+console.log(archive.size);
+
+=== text Метод `Add` вместе с `IEnumerable` позволяет писать содержимое в фигурных скобках.
+Три точки в `...items` позволяют перечислить содержимое прямо при создании.
+
+=== dp-q-163
+Чему равен размер пустой папки в этом решении?
+- [x] 0: `reduce` начинает с нуля
+- [ ] Программа упадёт
+- [ ] `undefined`: файлов нет
+> Отдельная проверка не понадобилась. Пустой случай вышел правильным сам, потому что `reduce` получил начальное значение.
+
+=== dp-q-164
+Стоит ли добавить метод `add` и файлу, чтобы не различать узлы?
+- [x] Нет: файл не может принять вложенный элемент, и пришлось бы бросать исключение
+- [ ] Да: тогда все узлы полностью одинаковы
+- [ ] Да: иначе папку нельзя наполнить
+> Одинаковость ценой заглушек нарушает LSP. Каталог паттернов допускает оба варианта, но обычно `add` оставляют только у контейнера.
+
+=== bug 1
+Подсчёт не заканчивается. Какая строка создала бесконечное дерево?
+---
+const root = new Folder("root");
+const logs = new Folder("logs");
+root.add(logs);
+logs.add(root); <-
+console.log(root.size);
+> Папка оказалась внутри самой себя. Рекурсия не найдёт листа и переполнит стек: `Maximum call stack size exceeded`. `add` должен отказывать, если новый элемент уже содержит эту папку.
+
+=== dp-ex-031 starter
+interface TreeNode {
+    readonly size: number;
+}
+
+class File implements TreeNode {
+    readonly size: number;
+
+    constructor(size: number) {
+        this.size = size;
+    }
+}
+
+class Folder implements TreeNode {
+    #items: TreeNode[];
+
+    constructor(...items: TreeNode[]) {
+        this.#items = items;
+    }
+
+    get size(): number {
+        let total = 0;
+        for (const item of this.#items) {
+            if (item instanceof File) total += item.size;
+        }
+        return total;
+    }
+}
+
+const archive = new Folder(new File(100), new Folder(new File(20), new Folder(new File(5))));
+console.log(`всего ${archive.size}`);
+console.log(`пустая ${new Folder().size}`);
+
+=== dp-ex-031 solution
+interface TreeNode {
+    readonly size: number;
+}
+
+class File implements TreeNode {
+    readonly size: number;
+
+    constructor(size: number) {
+        this.size = size;
+    }
+}
+
+class Folder implements TreeNode {
+    #items: TreeNode[];
+
+    constructor(...items: TreeNode[]) {
+        this.#items = items;
+    }
+
+    get size(): number {
+        let total = 0;
+        for (const item of this.#items) {
+            total += item.size;
+        }
+        return total;
+    }
+}
+
+const archive = new Folder(new File(100), new Folder(new File(20), new Folder(new File(5))));
+console.log(`всего ${archive.size}`);
+console.log(`пустая ${new Folder().size}`);
+
+=== dp-ex-031 statement
+`Folder.size` учитывает только файлы первого уровня. Сделай так, чтобы считались и вложенные папки, без проверок типа.
+
+=== dp-ex-031 hint 2
+Сложи `size` всех элементов: у вложенной папки это свойство работает так же.
+
+=== dp-ex-031 hint 3
+for (const item of this.#items) total += item.size;
+
+=== dp-ex-032 starter
+interface MenuItem {
+    show(depth: number): void;
+}
+
+class Command implements MenuItem {
+    #name: string;
+
+    constructor(name: string) {
+        this.#name = name;
+    }
+
+    show(depth: number): void {
+        console.log(this.#name);
+    }
+}
+
+class Section implements MenuItem {
+    #name: string;
+    #open: boolean;
+    #children: MenuItem[];
+
+    constructor(name: string, open: boolean, ...children: MenuItem[]) {
+        this.#name = name;
+        this.#open = open;
+        this.#children = children;
+    }
+
+    show(depth: number): void {
+        console.log(this.#name);
+        for (const child of this.#children) child.show(depth);
+    }
+}
+
+const archive = new Section("Архив", false, new Command("Старые записи"));
+const link = new Section("Связь", true, new Command("Радио"), archive);
+const menu = new Section("Станция", true, new Command("Обзор"), link, new Command("Выход"));
+menu.show(0);
+
+=== dp-ex-032 solution
+interface MenuItem {
+    show(depth: number): void;
+}
+
+class Command implements MenuItem {
+    #name: string;
+
+    constructor(name: string) {
+        this.#name = name;
+    }
+
+    show(depth: number): void {
+        console.log("  ".repeat(depth) + this.#name);
+    }
+}
+
+class Section implements MenuItem {
+    #name: string;
+    #open: boolean;
+    #children: MenuItem[];
+
+    constructor(name: string, open: boolean, ...children: MenuItem[]) {
+        this.#name = name;
+        this.#open = open;
+        this.#children = children;
+    }
+
+    show(depth: number): void {
+        const indent = "  ".repeat(depth);
+        if (!this.#open) {
+            console.log(`${indent}${this.#name} …`);
+            return;
+        }
+        console.log(indent + this.#name);
+        for (const child of this.#children) child.show(depth + 1);
+    }
+}
+
+const archive = new Section("Архив", false, new Command("Старые записи"));
+const link = new Section("Связь", true, new Command("Радио"), archive);
+const menu = new Section("Станция", true, new Command("Обзор"), link, new Command("Выход"));
+menu.show(0);
+
+=== dp-ex-032 statement
+Выведи меню деревом: каждый уровень вложенности добавляет два пробела. Закрытый раздел (`open` равно `false`) печатает имя с ` …`, а своих детей не показывает.
+
+=== dp-ex-032 hint 2
+`show(depth)` печатает `"  ".repeat(depth)` и имя, а детей вызывает с `depth + 1`.
+
+=== dp-ex-032 hint 3
+for (const child of this.#children) child.show(depth + 1);
+
+=== dp-ex-032 data
+new Section("Архив", false, ==> new Section("Архив", true,
+new Section("Связь", true, ==> new Section("Связь", false,
+
+=== rename
+Add add
+INode Node
+Items items
+Print print
+Size size

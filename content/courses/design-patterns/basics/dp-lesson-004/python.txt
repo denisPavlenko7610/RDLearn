@@ -1,0 +1,189 @@
+=== example 1
+class Rectangle:
+    def set_width(self, value):
+        self.width = value
+
+    def set_height(self, value):
+        self.height = value
+
+
+class Square(Rectangle):
+    def set_width(self, value):
+        self.width = self.height = value
+
+    def set_height(self, value):
+        self.width = self.height = value
+
+
+shape = Square()
+shape.set_width(4)
+shape.set_height(5)
+print(shape.width * shape.height)
+
+=== example 2
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Rect:
+    width: int
+    height: int
+
+    def area(self) -> int:
+        return self.width * self.height
+
+
+@dataclass(frozen=True)
+class Square:
+    side: int
+
+    def area(self) -> int:
+        return self.side * self.side
+
+
+for shape in [Rect(4, 5), Square(4)]:
+    print(f"{type(shape).__name__}: {shape.area()}")
+
+=== bug 1
+Какая строка нарушает договор «`fill` возвращает, сколько литров вошло»?
+---
+class Tank:
+    def __init__(self, capacity):
+        self.capacity = capacity
+
+    def fill(self, value):
+        return min(value, self.capacity)
+
+
+class ReserveTank(Tank):
+    def fill(self, value):
+        raise NotImplementedError <-
+> Исключение «не поддерживается» в переопределённом методе — самый частый признак нарушения LSP. Если запасной бак нельзя заправлять, он не должен быть `Tank`.
+
+=== dp-q-044
+В коде появилось `if isinstance(tank, ReserveTank): return`. О чём это говорит?
+- [x] Вызывающий уже знает, что подстановка не работает, и обходит наследника
+- [ ] Код стал безопаснее и соответствует LSP
+- [ ] Не хватает ещё одного наследника
+> Каждый новый наследник потребует новой проверки. Лучше изменить договор: например, отделить бак, который заправляют, от всего, что просто хранит топливо.
+
+=== text - `NotSupportedException` и проверки типа выдают нарушение.
+- `NotImplementedError` и проверки типа выдают нарушение.
+
+=== dp-ex-007 starter
+side = 4
+
+
+class Rectangle:
+    def __init__(self, width, height):
+        self.width = width
+        self.height = height
+
+    def set_width(self, value):
+        self.width = value
+
+
+class Square(Rectangle):
+    def set_width(self, value):
+        self.width = self.height = value
+
+
+for shape in [Rectangle(side, 5), Square(side, side)]:
+    shape.set_width(10)
+    print(shape.width * shape.height)
+
+=== dp-ex-007 solution
+from dataclasses import dataclass, replace
+
+side = 4
+
+
+@dataclass(frozen=True)
+class Rect:
+    width: int
+    height: int
+
+    def area(self):
+        return self.width * self.height
+
+
+@dataclass(frozen=True)
+class Square:
+    side: int
+
+    def area(self):
+        return self.side * self.side
+
+
+rect = Rect(side, 5)
+for shape in [replace(rect, width=10), Square(side)]:
+    print(shape.area())
+
+=== dp-ex-007 statement
+Программа меняет ширину на 10 и ждёт, что высота останется прежней. С квадратом это неправда. Убери наследование: сделай `Rect` и `Square` независимыми классами данных с методом `area`. Ширину 10 получает только прямоугольник.
+
+=== dp-ex-007 hint 3
+@dataclass(frozen=True) class Square: side: int и метод area, который возвращает self.side * self.side
+
+=== dp-ex-007 explanation
+Менять ширину теперь можно только у прямоугольника, через `replace`. У квадрата такой операции нет, и ошибиться нельзя.
+
+=== dp-ex-007 data
+side = 4 ==> side = 7
+side = 4 ==> side = 0
+
+=== dp-ex-008 starter
+class Tank:
+    def __init__(self, capacity):
+        self.capacity = capacity
+
+    def fill(self, value):
+        return min(value, self.capacity)
+
+
+class LeakyTank(Tank):
+    def fill(self, value):
+        return super().fill(value) - 1
+
+
+amount = 0
+for tank in [Tank(100), LeakyTank(10)]:
+    filled = tank.fill(amount)
+    verdict = "договор соблюдён" if 0 <= filled <= tank.capacity else "договор нарушен"
+    print(f"{filled}: {verdict}")
+
+=== dp-ex-008 solution
+class Tank:
+    def __init__(self, capacity):
+        self.capacity = capacity
+
+    def fill(self, value):
+        return min(value, self.capacity)
+
+
+class LeakyTank(Tank):
+    def fill(self, value):
+        return max(0, super().fill(value) - 1)
+
+
+amount = 0
+for tank in [Tank(100), LeakyTank(10)]:
+    filled = tank.fill(amount)
+    verdict = "договор соблюдён" if 0 <= filled <= tank.capacity else "договор нарушен"
+    print(f"{filled}: {verdict}")
+
+=== dp-ex-008 hint 3
+return max(0, super().fill(value) - 1)
+
+=== dp-ex-008 data
+amount = 0 ==> amount = 30
+amount = 0 ==> amount = 1
+
+=== rename
+Area area
+Fill fill
+Height height
+IShape Shape
+NotSupportedException not_supported_exception
+Side side
+Width width

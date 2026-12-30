@@ -1,0 +1,266 @@
+=== example 1
+from dataclasses import dataclass
+
+
+@dataclass
+class Request:
+    address: str
+    timeout_ms: int
+    retries: int
+    compress: bool
+
+
+request = Request("sensor/7", 3, 5000, True)
+print(request)
+
+=== output 1
+Request(address='sensor/7', timeout_ms=3, retries=5000, compress=True)
+
+=== example 2
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True, kw_only=True)
+class Request:
+    address: str
+    timeout_ms: int = 1000
+    retries: int = 0
+
+
+request = Request(address="sensor/7", timeout_ms=5000)
+print(request)
+
+=== output 2
+Request(address='sensor/7', timeout_ms=5000, retries=0)
+
+=== example 3
+class RequestBuilder:
+    def __init__(self, address):
+        self.address = address
+        self.headers = []
+        self.retries = 0
+
+    def with_retries(self, count):
+        self.retries = count
+        return self
+
+    def with_header(self, name, value):
+        self.headers.append(f"{name}={value}")
+        return self
+
+    def build(self):
+        if not self.address.strip():
+            raise ValueError("нужен адрес")
+        return f"{self.address} повторы:{self.retries} [{', '.join(self.headers)}]"
+
+
+request = (
+    RequestBuilder("sensor/7")
+    .with_retries(3)
+    .with_header("role", "keeper")
+    .with_header("shift", "night")
+    .build()
+)
+print(request)
+
+=== bug 1
+Из двух запросов второй получил заголовки первого. Где причина?
+---
+class RequestBuilder:
+    def __init__(self):
+        self.headers = []
+
+    def add(self, header):
+        self.headers.append(header)
+        return self
+
+    def build(self):
+        return Request(self.headers) <-
+> Готовый объект получил тот же список, что и строитель. Следующий вызов `add` изменит уже созданный запрос. `build` должен отдать копию: `list(self.headers)`.
+
+=== dp-q-113
+Где проверять, что у запроса с повторами задан таймаут?
+- [x] В `build`: только там известны все части
+- [ ] В `with_retries`: таймаут должны указать раньше
+- [ ] После создания, в коде, который отправляет запрос
+> Методы `with_…` вызывают в любом порядке, поэтому сочетание частей проверяют в конце. А после `build` неверного объекта уже не должно существовать.
+
+=== dp-q-114
+У объекта два обязательных поля и ни одной зависимости между ними. Что выбрать?
+- [x] Конструктор с именованными аргументами
+- [ ] Builder с двумя методами
+- [ ] Builder и отдельный класс-директор
+> Директор — объект из каталога паттернов, который знает готовые рецепты сборки. Для двух полей и строитель лишний.
+
+=== text Для простых объектов в C# хватает именованных аргументов или инициализатора:
+Для простых объектов в Python хватает именованных аргументов:
+
+=== text Слово `required` обязывает указать адрес, `init` запрещает менять его потом. Часто этого достаточно, и паттерн не нужен.
+`kw_only=True` требует писать имена полей, а `frozen=True` запрещает менять их потом. Часто этого достаточно, и паттерн не нужен.
+
+=== text `return this` возвращает того же строителя
+`return self` возвращает того же строителя
+
+=== text `StringBuilder` — тоже строитель: накапливает части, а `ToString` выдаёт неизменяемую строку. По той же схеме устроена сборка веб-приложения в ASP.NET Core: сначала настройки, потом `builder.Build()`.
+По той же схеме устроены запросы в SQLAlchemy: `select(User).where(...).order_by(...)` накапливает части, а в базу уходит готовый запрос. Так же собирают команды `argparse`: сначала `add_argument`, потом `parse_args()`.
+
+=== text - В C# часто хватает `required`, `init` и именованных аргументов.
+- В Python часто хватает именованных аргументов и `@dataclass`.
+
+=== dp-ex-021 starter
+class RequestBuilder:
+    def __init__(self, address):
+        self.address = address
+        self.timeout = 1000
+        self.retries = 0
+
+    def with_timeout(self, ms):
+        return self
+
+    def with_retries(self, count):
+        return self
+
+    def build(self):
+        return f"{self.address}: таймаут {self.timeout}, повторов {self.retries}"
+
+
+request = RequestBuilder("sensor/7").with_retries(3).with_timeout(5000).build()
+print(request)
+
+=== dp-ex-021 solution
+class RequestBuilder:
+    def __init__(self, address):
+        self.address = address
+        self.timeout = 1000
+        self.retries = 0
+
+    def with_timeout(self, ms):
+        self.timeout = ms
+        return self
+
+    def with_retries(self, count):
+        self.retries = count
+        return self
+
+    def build(self):
+        return f"{self.address}: таймаут {self.timeout}, повторов {self.retries}"
+
+
+request = RequestBuilder("sensor/7").with_retries(3).with_timeout(5000).build()
+print(request)
+
+=== dp-ex-021 hint 2
+Поле `timeout` начинается с 1000, методы заканчиваются `return self`.
+
+=== dp-ex-021 hint 3
+self.timeout = ms, затем return self
+
+=== dp-ex-021 data
+.with_timeout(5000) ==> .with_retries(1)
+.with_retries(3) ==> .with_retries(9)
+
+=== dp-ex-022 starter
+from dataclasses import dataclass
+
+
+@dataclass
+class Request:
+    address: str
+    headers: list[str]
+
+
+class RequestBuilder:
+    def __init__(self, address):
+        self.address = address
+        self.headers = []
+        self.timeout_ms = 0
+        self.retry_count = 0
+
+    def header(self, value):
+        self.headers.append(value)
+        return self
+
+    def timeout(self, ms):
+        self.timeout_ms = ms
+        return self
+
+    def retries(self, count):
+        self.retry_count = count
+        return self
+
+    def build(self):
+        return Request(self.address, self.headers)
+
+
+try:
+    builder = RequestBuilder("lamp").header("a")
+    first = builder.build()
+    second = builder.retries(0).header("b").build()
+    print(f"{first.address}: {','.join(first.headers)}")
+    print(f"{second.address}: {','.join(second.headers)}")
+except ValueError as error:
+    print(error)
+
+=== dp-ex-022 solution
+from dataclasses import dataclass
+
+
+@dataclass
+class Request:
+    address: str
+    headers: list[str]
+
+
+class RequestBuilder:
+    def __init__(self, address):
+        self.address = address
+        self.headers = []
+        self.timeout_ms = 0
+        self.retry_count = 0
+
+    def header(self, value):
+        self.headers.append(value)
+        return self
+
+    def timeout(self, ms):
+        self.timeout_ms = ms
+        return self
+
+    def retries(self, count):
+        self.retry_count = count
+        return self
+
+    def build(self):
+        if not self.address.strip():
+            raise ValueError("нет адреса")
+        if self.retry_count > 0 and self.timeout_ms == 0:
+            raise ValueError("повторы без таймаута")
+        return Request(self.address, list(self.headers))
+
+
+try:
+    builder = RequestBuilder("lamp").header("a")
+    first = builder.build()
+    second = builder.retries(0).header("b").build()
+    print(f"{first.address}: {','.join(first.headers)}")
+    print(f"{second.address}: {','.join(second.headers)}")
+except ValueError as error:
+    print(error)
+
+=== dp-ex-022 statement
+`build` должен бросать `ValueError`, если адрес пустой (`нет адреса`) или заданы повторы без таймаута (`повторы без таймаута`). И ещё: готовый запрос меняется, когда строителя используют снова. Исправь оба недостатка.
+
+=== dp-ex-022 hint 3
+return Request(self.address, list(self.headers))
+
+=== dp-ex-022 data
+retries(0).header("b") ==> retries(2).header("b")
+RequestBuilder("lamp") ==> RequestBuilder(" ")
+
+=== rename
+Build build
+InvalidOperationException invalid_operation_exception
+With with
+WithHeader with_header
+WithRetries with_retries
+WithTimeout with_timeout

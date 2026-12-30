@@ -1,0 +1,192 @@
+=== example 1
+class Document:
+    def __init__(self, title):
+        self.title = title
+
+
+template = Document("Шаблон")
+other = template
+other.title = "Отчёт"
+print(template.title)
+
+=== example 2
+from copy import copy
+
+
+class Document:
+    def __init__(self, title, sections):
+        self.title = title
+        self.sections = sections
+
+
+template = Document("Шаблон", ["итоги"])
+report = copy(template)
+report.title = "Отчёт"
+report.sections.append("графики")
+print(f"{template.title}: {', '.join(template.sections)}")
+
+=== dp-q-123
+Объект копируют через `replace`. Что напечатает программа?
+---
+from dataclasses import dataclass, replace
+
+
+@dataclass
+class Plan:
+    name: str
+    steps: list[str]
+
+
+first = Plan("смена", ["обход"])
+second = replace(first, name="ночь")
+second.steps.append("связь")
+print(first.name, len(first.steps))
+= смена 2
+> `replace` тоже делает поверхностную копию. Имя заменили, а список остался общим.
+
+=== example 3
+class Document:
+    def __init__(self, title, sections):
+        self.title = title
+        self.sections = sections
+
+    def clone(self):
+        return Document(self.title, list(self.sections))
+
+
+template = Document("Шаблон", ["итоги"])
+report = template.clone()
+report.sections.append("графики")
+print(", ".join(template.sections))
+print(", ".join(report.sections))
+
+=== dp-q-124
+В списке лежат изменяемые объекты `Section`. Достаточно ли `list(self.sections)`?
+- [x] Нет: список новый, но объекты внутри общие
+- [ ] Да: новый список копирует всё содержимое
+- [ ] Да, если объектов немного
+> Копировать нужно каждый изменяемый уровень: `[s.clone() for s in self.sections]`. Или поручить всё `copy.deepcopy`.
+
+=== text `MemberwiseClone` копирует значения полей.
+`copy.copy` копирует значения полей.
+
+=== text Готовый интерфейс `ICloneable` в новом коде не советуют использовать: он не говорит, глубокая копия или поверхностная, и возвращает `object`. Лучше свой метод с понятным именем, например `DeepClone`.
+Готовая глубокая копия в Python есть: `copy.deepcopy`. Она обходит весь объект, поэтому бывает медленной и копирует лишнее, например открытое соединение. Свой метод с понятным именем копирует ровно то, что нужно.
+
+=== text глубокая копия вообще не нужна: `with` хватает.
+глубокая копия вообще не нужна: `replace` хватает.
+
+=== text - `MemberwiseClone` и `with` делают поверхностную копию.
+- `copy.copy` и `replace` делают поверхностную копию.
+
+=== dp-ex-023 starter
+from copy import copy
+
+
+class Document:
+    def __init__(self, title, sections):
+        self.title = title
+        self.sections = sections
+
+    def clone(self):
+        return copy(self)
+
+
+template = Document("Шаблон", ["итоги", "риски"])
+report = template.clone()
+report.title = "Отчёт"
+report.sections.append("графики")
+print(f"{template.title}: {', '.join(template.sections)}")
+print(f"{report.title}: {', '.join(report.sections)}")
+
+=== dp-ex-023 solution
+class Document:
+    def __init__(self, title, sections):
+        self.title = title
+        self.sections = sections
+
+    def clone(self):
+        return Document(self.title, list(self.sections))
+
+
+template = Document("Шаблон", ["итоги", "риски"])
+report = template.clone()
+report.title = "Отчёт"
+report.sections.append("графики")
+print(f"{template.title}: {', '.join(template.sections)}")
+print(f"{report.title}: {', '.join(report.sections)}")
+
+=== dp-ex-023 hint 2
+Строка неизменяема, а для списка нужен новый `list`.
+
+=== dp-ex-023 hint 3
+return Document(self.title, list(self.sections))
+
+=== dp-ex-023 data
+report.sections.append("графики") ==> report.sections.clear()
+report.sections.append("графики") ==> report.sections[0] = "вывод"
+
+=== dp-ex-024 starter
+class Unit:
+    def __init__(self, name, health):
+        self.name = name
+        self.health = health
+
+
+class Squad:
+    def __init__(self, units):
+        self.units = units
+
+    def clone(self):
+        return Squad(list(self.units))
+
+    def __str__(self):
+        return ", ".join(f"{unit.name} {unit.health}" for unit in self.units)
+
+
+prototype = Squad([Unit("дрон", 100), Unit("танк", 300)])
+wave = prototype.clone()
+wave.units[0].health -= 30
+print(f"образец: {prototype}")
+print(f"волна: {wave}")
+
+=== dp-ex-024 solution
+class Unit:
+    def __init__(self, name, health):
+        self.name = name
+        self.health = health
+
+    def clone(self):
+        return Unit(self.name, self.health)
+
+
+class Squad:
+    def __init__(self, units):
+        self.units = units
+
+    def clone(self):
+        return Squad([unit.clone() for unit in self.units])
+
+    def __str__(self):
+        return ", ".join(f"{unit.name} {unit.health}" for unit in self.units)
+
+
+prototype = Squad([Unit("дрон", 100), Unit("танк", 300)])
+wave = prototype.clone()
+wave.units[0].health -= 30
+print(f"образец: {prototype}")
+print(f"волна: {wave}")
+
+=== dp-ex-024 hint 3
+return Squad([unit.clone() for unit in self.units])
+
+=== dp-ex-024 data
+wave.units[0].health -= 30 ==> wave.units[1].health = 0
+wave.units[0].health -= 30 ==> wave.units.pop(0)
+
+=== rename
+Clone clone
+List list
+Sections sections
+Title title
+Units units

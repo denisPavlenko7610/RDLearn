@@ -1,0 +1,309 @@
+=== example 1
+#include <iostream>
+#include <string>
+
+std::string check(const std::string& name, int age) {
+    if (name.empty()) return "нет имени";
+    if (age < 18) return "мал возраст";
+    if (name.size() > 40) return "имя слишком длинное";
+    return "допущен";
+}
+
+int main() {
+    std::cout << check("", 30) << '\n' << check("Ори", 12) << '\n' << check("Ори", 30) << '\n';
+}
+
+=== example 2
+#include <iostream>
+#include <memory>
+#include <optional>
+#include <string>
+#include <utility>
+
+struct Pass {
+    std::string name;
+    int age;
+};
+
+using Error = std::optional<std::string>;
+
+class Check {
+public:
+    explicit Check(std::unique_ptr<Check> next = nullptr) : next(std::move(next)) {}
+    virtual ~Check() = default;
+
+    Error handle(const Pass& pass) const {
+        if (Error error = verify(pass)) return error;
+        return next ? next->handle(pass) : std::nullopt;
+    }
+
+private:
+    virtual Error verify(const Pass& pass) const = 0;
+    std::unique_ptr<Check> next;
+};
+
+class NameCheck : public Check {
+    using Check::Check;
+    Error verify(const Pass& pass) const override {
+        if (pass.name.empty()) return "нет имени";
+        return std::nullopt;
+    }
+};
+
+class AgeCheck : public Check {
+    using Check::Check;
+    Error verify(const Pass& pass) const override {
+        if (pass.age < 18) return "мал возраст";
+        return std::nullopt;
+    }
+};
+
+int main() {
+    auto chain = std::make_unique<NameCheck>(std::make_unique<AgeCheck>());
+    for (const Pass& pass : {Pass{"", 30}, Pass{"Ори", 12}, Pass{"Ори", 30}})
+        std::cout << chain->handle(pass).value_or("допущен") << '\n';
+}
+
+=== example 3
+#include <functional>
+#include <iostream>
+#include <string>
+#include <vector>
+
+int main() {
+    std::vector<std::function<std::string(int)>> checks = {
+        [](int age) { return age <= 0 ? "нет возраста" : ""; },
+        [](int age) { return age < 18 ? "мал возраст" : ""; },
+    };
+    for (int age : {0, 12, 30}) {
+        std::string answer = "допущен";
+        for (const auto& check : checks) {
+            std::string error = check(age);
+            if (error.empty()) continue;
+            answer = error;
+            break;
+        }
+        std::cout << answer << '\n';
+    }
+}
+
+=== output 3
+нет возраста
+мал возраст
+допущен
+
+=== text `Verify` возвращает текст отказа или `null`. Оператор `??` берёт правую часть, только если слева `null`: следующее звено вызывается, лишь когда у текущего нет возражений. Договор «`null` — возражений нет» обязателен для всех звеньев.
+`verify` возвращает текст отказа или `std::nullopt`. Следующее звено вызывается, лишь когда у текущего нет возражений. Договор «пусто — возражений нет» обязателен для всех звеньев.
+
+=== text LINQ ленив: `FirstOrDefault` прекращает проверки на первом отказе.
+`break` прекращает проверки на первом отказе.
+
+=== text Конвейер ASP.NET Core устроен похоже: каждый слой либо отвечает на запрос, либо вызывает следующий.
+Веб-серверы устроены похоже: каждый слой либо отвечает на запрос, либо вызывает следующий.
+
+=== bug 1
+Заявку проверило только первое звено. Какая строка обрывает цепочку?
+---
+Error NameCheck::handle(const Pass& pass) const {
+    if (pass.name.empty()) return "нет имени";
+    return std::nullopt; <-
+}
+> `std::nullopt` здесь означает «цепочка закончилась, возражений нет», а остальные звенья даже не вызваны. Нужно `return next ? next->handle(pass) : std::nullopt;`. Поэтому передачу дальше лучше держать в базовом классе.
+
+=== dp-ex-041 starter
+#include <cctype>
+#include <iostream>
+#include <memory>
+#include <optional>
+#include <string>
+#include <utility>
+
+using Error = std::optional<std::string>;
+
+class Check {
+public:
+    explicit Check(std::unique_ptr<Check> next = nullptr) : next(std::move(next)) {}
+    virtual ~Check() = default;
+
+    Error handle(const std::string& text) const {
+        return verify(text);
+    }
+
+private:
+    virtual Error verify(const std::string& text) const = 0;
+    std::unique_ptr<Check> next;
+};
+
+class NotEmpty : public Check {
+    using Check::Check;
+    Error verify(const std::string& text) const override {
+        if (text.empty()) return "пусто";
+        return std::nullopt;
+    }
+};
+
+class HasDigit : public Check {
+    using Check::Check;
+    Error verify(const std::string& text) const override {
+        for (unsigned char c : text)
+            if (std::isdigit(c)) return std::nullopt;
+        return "нет цифры";
+    }
+};
+
+class MaxLength : public Check {
+public:
+    explicit MaxLength(std::size_t limit) : limit(limit) {}
+
+private:
+    Error verify(const std::string& text) const override {
+        if (text.size() > limit) return "длиннее " + std::to_string(limit);
+        return std::nullopt;
+    }
+    std::size_t limit;
+};
+
+int main() {
+    NotEmpty chain(std::make_unique<HasDigit>(std::make_unique<MaxLength>(10)));
+    for (std::string text : {"", "code", "code-77"})
+        std::cout << "'" << text << "': " << chain.handle(text).value_or("принят") << '\n';
+}
+
+=== dp-ex-041 solution
+#include <cctype>
+#include <iostream>
+#include <memory>
+#include <optional>
+#include <string>
+#include <utility>
+
+using Error = std::optional<std::string>;
+
+class Check {
+public:
+    explicit Check(std::unique_ptr<Check> next = nullptr) : next(std::move(next)) {}
+    virtual ~Check() = default;
+
+    Error handle(const std::string& text) const {
+        if (Error error = verify(text)) return error;
+        return next ? next->handle(text) : std::nullopt;
+    }
+
+private:
+    virtual Error verify(const std::string& text) const = 0;
+    std::unique_ptr<Check> next;
+};
+
+class NotEmpty : public Check {
+    using Check::Check;
+    Error verify(const std::string& text) const override {
+        if (text.empty()) return "пусто";
+        return std::nullopt;
+    }
+};
+
+class HasDigit : public Check {
+    using Check::Check;
+    Error verify(const std::string& text) const override {
+        for (unsigned char c : text)
+            if (std::isdigit(c)) return std::nullopt;
+        return "нет цифры";
+    }
+};
+
+class MaxLength : public Check {
+public:
+    explicit MaxLength(std::size_t limit) : limit(limit) {}
+
+private:
+    Error verify(const std::string& text) const override {
+        if (text.size() > limit) return "длиннее " + std::to_string(limit);
+        return std::nullopt;
+    }
+    std::size_t limit;
+};
+
+int main() {
+    NotEmpty chain(std::make_unique<HasDigit>(std::make_unique<MaxLength>(10)));
+    for (std::string text : {"", "code", "code-77"})
+        std::cout << "'" << text << "': " << chain.handle(text).value_or("принят") << '\n';
+}
+
+=== dp-ex-041 output output
+'': пусто
+'code': нет цифры
+'code-77': принят
+
+
+=== dp-ex-041 output other-data
+'very-long-code-1': длиннее 10
+
+
+=== dp-ex-041 statement
+Базовый `Check` вызывает только своё звено. Допиши `handle`: если у звена нет возражений (`verify` вернул `std::nullopt`), спроси следующее, если оно есть.
+
+=== dp-ex-041 hint 2
+`next` может быть пустым, поэтому сначала проверь его в условии.
+
+=== dp-ex-041 hint 3
+return next ? next->handle(text) : std::nullopt;
+
+=== dp-ex-041 data
+{"", "code", "code-77"} ==> {"very-long-code-1"}
+{"", "code", "code-77"} ==> {"a1", "1"}
+
+=== dp-ex-042 starter
+#include <iostream>
+#include <string>
+#include <vector>
+
+struct Approver {
+    std::string name;
+    int limit;
+};
+
+const std::vector<Approver> approvers = {{"смотритель", 100}, {"инженер", 1000}, {"командир", 10'000}};
+
+std::string approve(int amount) {
+    std::string answer;
+    for (const auto& [name, limit] : approvers)
+        if (amount <= limit) answer = name;
+    return answer;
+}
+
+int main() {
+    for (int amount : {100, 101, 50'000}) std::cout << amount << ": " << approve(amount) << '\n';
+}
+
+=== dp-ex-042 solution
+#include <iostream>
+#include <string>
+#include <vector>
+
+struct Approver {
+    std::string name;
+    int limit;
+};
+
+const std::vector<Approver> approvers = {{"смотритель", 100}, {"инженер", 1000}, {"командир", 10'000}};
+
+std::string approve(int amount) {
+    for (const auto& [name, limit] : approvers)
+        if (amount <= limit) return name;
+    return "нужен совет станции";
+}
+
+int main() {
+    for (int amount : {100, 101, 50'000}) std::cout << amount << ": " << approve(amount) << '\n';
+}
+
+=== dp-ex-042 hint 3
+for (const auto& [name, limit] : approvers) if (amount <= limit) return name;
+
+=== dp-ex-042 data
+{100, 101, 50'000} ==> {10'000, 0}
+{100, 101, 50'000} ==> {1001}
+
+=== rename
+Handle handle
+Verify verify

@@ -1,0 +1,152 @@
+=== example 1
+class OxygenReport:
+    def __init__(self, values):
+        self.values = values
+
+    def export(self):
+        total = 0
+        for v in self.values:
+            total += v
+        return f"total={total}"
+
+
+report = OxygenReport([4, 6])
+print(report.export())
+
+=== example 2
+class OxygenTotals:
+    def __init__(self, values):
+        self.values = values
+
+    def total(self):
+        return sum(self.values)
+
+
+class TextExport:
+    def write(self, totals):
+        return f"total={totals.total()}"
+
+
+class CsvExport:
+    def write(self, totals):
+        return f"total;{totals.total()}"
+
+
+totals = OxygenTotals([4, 6])
+print(TextExport().write(totals))
+print(CsvExport().write(totals))
+
+=== order 1
+Расставь шаги разделения класса.
+1. выписать, кто и зачем просит менять класс
+2. проверить поведение, которое нельзя сломать
+3. вынести одну из причин в отдельный класс
+4. убедиться, что результат прежний
+> Проверки идут до переноса: иначе нечем подтвердить, что поведение не изменилось.
+
+=== dp-ex-003 starter
+values = []
+
+
+def export(items):
+    return f"среднее: {sum(items) // len(items)}"
+
+
+print(export(values))
+
+=== dp-ex-003 solution
+values = []
+
+
+def average(items):
+    if not items:
+        return 0
+    return sum(items) // len(items)
+
+
+def export(value):
+    return f"среднее: {value}"
+
+
+print(export(average(values)))
+
+=== dp-ex-003 statement
+`export` считает среднее сам и падает на пустом списке. Вынеси расчёт в `average` (для пустого списка верни 0) и пусть `export` только форматирует готовое число.
+
+=== dp-ex-003 hint 2
+Проверку пустого списка держи рядом с формулой.
+
+=== dp-ex-003 hint 3
+if not items: return 0, затем return sum(items) // len(items)
+
+=== dp-ex-003 data
+values = [] ==> values = [4, 6, 11]
+values = [] ==> values = [9]
+
+=== dp-ex-004 starter
+values = [5, -1, 7]
+
+
+class Totals:
+    def __init__(self, values):
+        self.values = values
+
+    def total(self):
+        return sum(v for v in self.values if v >= 0)
+
+
+class TextExport:
+    def write(self, totals):
+        return f"сумма: {totals.total()}"
+
+
+class CsvExport:
+    def write(self, items):
+        return f"sum;{sum(items)}"
+
+
+totals = Totals(values)
+print(TextExport().write(totals))
+print(CsvExport().write(values))
+
+=== dp-ex-004 solution
+values = [5, -1, 7]
+
+
+class Totals:
+    def __init__(self, values):
+        self.values = values
+
+    def total(self):
+        return sum(v for v in self.values if v >= 0)
+
+
+class TextExport:
+    def write(self, totals):
+        return f"сумма: {totals.total()}"
+
+
+class CsvExport:
+    def write(self, totals):
+        return f"sum;{totals.total()}"
+
+
+totals = Totals(values)
+print(TextExport().write(totals))
+print(CsvExport().write(totals))
+
+=== dp-ex-004 hint 2
+`CsvExport` не нужен список, ему нужен `Totals`.
+
+=== dp-ex-004 hint 3
+return f"sum;{totals.total()}"
+
+=== dp-ex-004 data
+[5, -1, 7] ==> [-3]
+[5, -1, 7] ==> [2, 2, 2]
+
+=== rename
+Average average
+Export export
+Sum total
+Write write

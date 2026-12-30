@@ -1,0 +1,249 @@
+=== example 1
+class Power {
+    on(): void {
+        console.log("питание");
+    }
+}
+
+class Air {
+    open(level: number): void {
+        console.log(`воздух ${level}%`);
+    }
+}
+
+class Radio {
+    connect(channel: string): void {
+        console.log(`связь: ${channel}`);
+    }
+}
+
+class StationFacade {
+    #power = new Power();
+    #air = new Air();
+    #radio = new Radio();
+
+    start(): void {
+        this.#power.on();
+        this.#air.open(80);
+        this.#radio.connect("главный");
+    }
+}
+
+const station = new StationFacade();
+station.start();
+
+=== example 2
+class StationFacade {
+    start(radioWorks: boolean): void {
+        const undo: (() => void)[] = [];
+        try {
+            console.log("питание включено");
+            undo.push(() => console.log("питание выключено"));
+            console.log("воздух открыт");
+            undo.push(() => console.log("воздух закрыт"));
+            if (!radioWorks) throw new Error("нет связи");
+        } catch (error) {
+            while (undo.length > 0) undo.pop()?.();
+            throw error;
+        }
+    }
+}
+
+const station = new StationFacade();
+try {
+    station.start(false);
+} catch (error) {
+    if (error instanceof Error) console.log(`запуск отменён: ${error.message}`);
+}
+
+=== text `Stack` отдаёт последнее добавленное первым, поэтому шаги отменяются в обратном порядке. `throw;` передаёт ошибку клиенту.
+`pop` отдаёт последнее добавленное первым, поэтому шаги отменяются в обратном порядке. `throw error` передаёт ошибку клиенту.
+
+=== bug 1
+Клиент видит «станция работает», хотя связи нет. Какая строка обманывает?
+---
+start() {
+    this.#power.on();
+    try { this.#radio.connect("главный"); }
+    catch {} <-
+    return true;
+}
+> Пустой `catch` проглотил отказ. Фасад упрощает вызов, но не скрывает, что работа не сделана.
+
+=== dp-ex-035 starter
+class Flights {
+    find(city: string): string {
+        return `R${city.length}`;
+    }
+}
+
+class Seats {
+    reserve(flight: string): number {
+        return flight.length * 7;
+    }
+}
+
+class Tickets {
+    issue(flight: string, seat: number): string {
+        return `${flight}-${seat}`;
+    }
+}
+
+class Travel {
+    #flights = new Flights();
+    #seats = new Seats();
+    #tickets = new Tickets();
+
+    book(city: string): string {
+        return this.#tickets.issue(city, 0);
+    }
+}
+
+const travel = new Travel();
+console.log(travel.book("Марс"));
+
+=== dp-ex-035 solution
+class Flights {
+    find(city: string): string {
+        return `R${city.length}`;
+    }
+}
+
+class Seats {
+    reserve(flight: string): number {
+        return flight.length * 7;
+    }
+}
+
+class Tickets {
+    issue(flight: string, seat: number): string {
+        return `${flight}-${seat}`;
+    }
+}
+
+class Travel {
+    #flights = new Flights();
+    #seats = new Seats();
+    #tickets = new Tickets();
+
+    book(city: string): string {
+        const flight = this.#flights.find(city);
+        const seat = this.#seats.reserve(flight);
+        return this.#tickets.issue(flight, seat);
+    }
+}
+
+const travel = new Travel();
+console.log(travel.book("Марс"));
+
+=== dp-ex-035 hint 3
+return this.#tickets.issue(flight, seat);
+
+=== dp-ex-036 starter
+class Part {
+    #name: string;
+    #works: boolean;
+
+    constructor(name: string, works: boolean) {
+        this.#name = name;
+        this.#works = works;
+    }
+
+    turnOn(): boolean {
+        console.log(`${this.#works ? "+" : "!"} ${this.#name}`);
+        return this.#works;
+    }
+
+    turnOff(): void {
+        console.log(`- ${this.#name}`);
+    }
+}
+
+class StationFacade {
+    #parts: Part[];
+
+    constructor(parts: Part[]) {
+        this.#parts = parts;
+    }
+
+    start(): boolean {
+        for (const part of this.#parts) part.turnOn();
+        return true;
+    }
+}
+
+const broken: string = "связь";
+const names = ["питание", "воздух", "связь"];
+const station = new StationFacade(names.map(name => new Part(name, name !== broken)));
+console.log(station.start() ? "станция работает" : "запуск отменён");
+
+=== dp-ex-036 solution
+class Part {
+    #name: string;
+    #works: boolean;
+
+    constructor(name: string, works: boolean) {
+        this.#name = name;
+        this.#works = works;
+    }
+
+    turnOn(): boolean {
+        console.log(`${this.#works ? "+" : "!"} ${this.#name}`);
+        return this.#works;
+    }
+
+    turnOff(): void {
+        console.log(`- ${this.#name}`);
+    }
+}
+
+class StationFacade {
+    #parts: Part[];
+
+    constructor(parts: Part[]) {
+        this.#parts = parts;
+    }
+
+    start(): boolean {
+        const started: Part[] = [];
+        for (const part of this.#parts) {
+            if (!part.turnOn()) {
+                while (started.length > 0) started.pop()?.turnOff();
+                return false;
+            }
+            started.push(part);
+        }
+        return true;
+    }
+}
+
+const broken: string = "связь";
+const names = ["питание", "воздух", "связь"];
+const station = new StationFacade(names.map(name => new Part(name, name !== broken)));
+console.log(station.start() ? "станция работает" : "запуск отменён");
+
+=== dp-ex-036 statement
+`start` включает части по списку. Если какая-то не включилась (`turnOn` вернул `false`), выключи уже включённые в обратном порядке и верни `false`. Отказ не должен выглядеть успехом.
+
+=== dp-ex-036 hint 2
+Складывай включённые в массив; при отказе доставай их через `pop`.
+
+=== dp-ex-036 hint 3
+if (!part.turnOn()) { while (started.length > 0) started.pop()?.turnOff(); return false; }
+
+=== dp-ex-036 data
+= "связь"; ==> = "нет";
+= "связь"; ==> = "питание";
+
+=== rename
+Book book
+Connect connect
+Find find
+Issue issue
+On on
+Open open
+Reserve reserve
+Stack stack
+Start start
+TurnOff turnOff
+TurnOn turnOn

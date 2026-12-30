@@ -1,0 +1,237 @@
+=== example 1
+class Rectangle {
+    width = 0;
+    height = 0;
+
+    setWidth(value: number): void {
+        this.width = value;
+    }
+
+    setHeight(value: number): void {
+        this.height = value;
+    }
+}
+
+class Square extends Rectangle {
+    override setWidth(value: number): void {
+        this.width = this.height = value;
+    }
+
+    override setHeight(value: number): void {
+        this.width = this.height = value;
+    }
+}
+
+const shape: Rectangle = new Square();
+shape.setWidth(4);
+shape.setHeight(5);
+console.log(shape.width * shape.height);
+
+=== example 2
+interface Shape {
+    area(): number;
+}
+
+class Rect implements Shape {
+    readonly width: number;
+    readonly height: number;
+
+    constructor(width: number, height: number) {
+        this.width = width;
+        this.height = height;
+    }
+
+    area(): number {
+        return this.width * this.height;
+    }
+}
+
+class Square implements Shape {
+    readonly side: number;
+
+    constructor(side: number) {
+        this.side = side;
+    }
+
+    area(): number {
+        return this.side * this.side;
+    }
+}
+
+const shapes: Shape[] = [new Rect(4, 5), new Square(4)];
+for (const shape of shapes) console.log(`${shape.constructor.name}: ${shape.area()}`);
+
+=== bug 1
+Какая строка нарушает договор «`fill` возвращает, сколько литров вошло»?
+---
+class Tank {
+    constructor(capacity) {
+        this.capacity = capacity;
+    }
+    fill(value) {
+        return Math.min(value, this.capacity);
+    }
+}
+
+class ReserveTank extends Tank {
+    fill(value) {
+        throw new Error("не поддерживается"); <-
+    }
+}
+> Исключение «не поддерживается» в переопределённом методе — самый частый признак нарушения LSP. Если запасной бак нельзя заправлять, он не должен быть `Tank`.
+
+=== dp-q-044
+В коде появилось `if (tank instanceof ReserveTank) return;`. О чём это говорит?
+- [x] Вызывающий уже знает, что подстановка не работает, и обходит наследника
+- [ ] Код стал безопаснее и соответствует LSP
+- [ ] Не хватает ещё одного наследника
+> Каждый новый наследник потребует новой проверки. Лучше изменить договор: например, отделить бак, который заправляют, от всего, что просто хранит топливо.
+
+=== text - `NotSupportedException` и проверки типа выдают нарушение.
+- Ошибка «не поддерживается» и проверки типа выдают нарушение.
+
+=== dp-ex-007 starter
+const side = 4;
+
+class Rectangle {
+    width: number;
+    height: number;
+
+    constructor(width: number, height: number) {
+        this.width = width;
+        this.height = height;
+    }
+
+    setWidth(value: number): void {
+        this.width = value;
+    }
+}
+
+class Square extends Rectangle {
+    override setWidth(value: number): void {
+        this.width = this.height = value;
+    }
+}
+
+for (const shape of [new Rectangle(side, 5), new Square(side, side)]) {
+    shape.setWidth(10);
+    console.log(shape.width * shape.height);
+}
+
+=== dp-ex-007 solution
+const side = 4;
+
+class Rect {
+    readonly width: number;
+    readonly height: number;
+
+    constructor(width: number, height: number) {
+        this.width = width;
+        this.height = height;
+    }
+
+    withWidth(width: number): Rect {
+        return new Rect(width, this.height);
+    }
+
+    area(): number {
+        return this.width * this.height;
+    }
+}
+
+class Square {
+    readonly side: number;
+
+    constructor(side: number) {
+        this.side = side;
+    }
+
+    area(): number {
+        return this.side * this.side;
+    }
+}
+
+for (const shape of [new Rect(side, 5).withWidth(10), new Square(side)]) {
+    console.log(shape.area());
+}
+
+=== dp-ex-007 statement
+Программа меняет ширину на 10 и ждёт, что высота останется прежней. С квадратом это неправда. Убери наследование: сделай `Rect` и `Square` независимыми классами с методом `area`. Ширину 10 получает только прямоугольник.
+
+=== dp-ex-007 hint 3
+class Square { ... area() { return this.side * this.side; } }
+
+=== dp-ex-007 explanation
+Менять ширину теперь можно только у прямоугольника, через `withWidth`. У квадрата такой операции нет, и ошибиться нельзя.
+
+=== dp-ex-007 data
+side = 4; ==> side = 7;
+side = 4; ==> side = 0;
+
+=== dp-ex-008 starter
+class Tank {
+    readonly capacity: number;
+
+    constructor(capacity: number) {
+        this.capacity = capacity;
+    }
+
+    fill(value: number): number {
+        return Math.min(value, this.capacity);
+    }
+}
+
+class LeakyTank extends Tank {
+    override fill(value: number): number {
+        return super.fill(value) - 1;
+    }
+}
+
+const amount: number = 0;
+for (const tank of [new Tank(100), new LeakyTank(10)]) {
+    const filled = tank.fill(amount);
+    const kept = filled >= 0 && filled <= tank.capacity;
+    console.log(`${filled}: ${kept ? "договор соблюдён" : "договор нарушен"}`);
+}
+
+=== dp-ex-008 solution
+class Tank {
+    readonly capacity: number;
+
+    constructor(capacity: number) {
+        this.capacity = capacity;
+    }
+
+    fill(value: number): number {
+        return Math.min(value, this.capacity);
+    }
+}
+
+class LeakyTank extends Tank {
+    override fill(value: number): number {
+        return Math.max(0, super.fill(value) - 1);
+    }
+}
+
+const amount: number = 0;
+for (const tank of [new Tank(100), new LeakyTank(10)]) {
+    const filled = tank.fill(amount);
+    const kept = filled >= 0 && filled <= tank.capacity;
+    console.log(`${filled}: ${kept ? "договор соблюдён" : "договор нарушен"}`);
+}
+
+=== dp-ex-008 hint 3
+return Math.max(0, super.fill(value) - 1);
+
+=== dp-ex-008 data
+= 0; ==> = 30;
+= 0; ==> = 1;
+
+=== rename
+Area area
+Fill fill
+Height height
+IShape Shape
+NotSupportedException notSupportedException
+Side side
+Width width

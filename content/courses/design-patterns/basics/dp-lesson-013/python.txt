@@ -1,0 +1,219 @@
+=== example 1
+from functools import lru_cache
+
+
+class Log:
+    def __init__(self):
+        self.count = 0
+
+    def write(self, text):
+        self.count += 1
+
+
+@lru_cache
+def get_log():
+    return Log()
+
+
+get_log().write("шлюз открыт")
+get_log().write("шлюз закрыт")
+print(get_log().count)
+print(get_log() is get_log())
+
+=== output 1
+2
+True
+
+=== text Закрытый конструктор не даёт создать второй объект снаружи. `Lazy<T>` создаёт значение при первом обращении и по умолчанию безопасен для потоков: сколько бы их ни пришло одновременно, создание выполнится один раз.
+`lru_cache` запоминает результат первого вызова, поэтому `get_log` всегда отдаёт один объект. Закрыть конструктор в Python нельзя, единственность держится на договорённости. Ещё проще создать объект прямо в модуле: Python выполняет модуль один раз, и все импорты получают тот же объект.
+
+=== bug 1
+Два потока получили разные экземпляры. Какая строка это позволяет?
+---
+class Log:
+    _instance = None
+
+    @classmethod
+    def instance(cls):
+        if cls._instance is None: <-
+            cls._instance = cls()
+        return cls._instance
+> Оба потока могут проверить `None` до того, как первый успеет присвоить. Спасает `threading.Lock` вокруг проверки, а если ленивость не нужна — обычная переменная модуля: модуль выполняется один раз под замком импорта.
+
+=== example 2
+class Gate:
+    def open(self):
+        journal.append("открыт")
+
+
+journal = []
+
+gate = Gate()
+gate.open()
+print(len(journal))
+
+=== example 3
+class Journal:
+    def __init__(self):
+        self.lines = []
+
+
+class Gate:
+    def __init__(self, journal):
+        self._journal = journal
+
+    def open(self):
+        self._journal.lines.append("шлюз")
+
+
+class Pump:
+    def __init__(self, journal):
+        self._journal = journal
+
+    def start(self):
+        self._journal.lines.append("насос")
+
+
+journal = Journal()
+Gate(journal).open()
+Pump(journal).start()
+print(", ".join(journal.lines))
+
+=== text По строке `new Gate()` не видно
+По строке `Gate()` не видно
+
+=== dp-q-133
+В FastAPI журнал получают через `Depends(get_journal)`, а функция обёрнута в `lru_cache`. Это паттерн Singleton?
+- [x] Нет: экземпляр один, но сам класс его не навязывает
+- [ ] Да: объект один, значит, и устройство то же
+- [ ] Нет: `lru_cache` создаёт объект на каждый запрос
+> Это время жизни. Класс остаётся обычным, его получают параметром и легко подменяют в тестах через `dependency_overrides`.
+
+=== dp-q-134
+Когда глобальный доступ почти не вредит?
+- [x] Объект неизменяемый и не хранит состояния, как `math.pi`
+- [ ] Объект копит данные из разных частей программы
+- [ ] Объект открывает соединение с базой
+> Вредит не единственность, а общее изменяемое состояние, о котором не говорит ни один конструктор.
+
+=== text - Потокобезопасный Singleton — `Lazy<T>` или `static readonly`.
+- Самый простой Singleton в Python — переменная модуля или функция с `lru_cache`.
+
+=== dp-ex-025 starter
+from functools import lru_cache
+
+
+class Config:
+    def __init__(self):
+        print("читаю настройки")
+        self.brightness = 80
+
+
+def get_config():
+    return Config()
+
+
+uses = 3
+print("старт")
+for _ in range(uses):
+    print("яркость", get_config().brightness)
+
+=== dp-ex-025 solution
+from functools import lru_cache
+
+
+class Config:
+    def __init__(self):
+        print("читаю настройки")
+        self.brightness = 80
+
+
+@lru_cache
+def get_config():
+    return Config()
+
+
+uses = 3
+print("старт")
+for _ in range(uses):
+    print("яркость", get_config().brightness)
+
+=== dp-ex-025 statement
+`get_config` создаёт настройки при каждом обращении. Сделай так, чтобы они создавались один раз, при первом вызове.
+
+=== dp-ex-025 hint 2
+Декоратор `lru_cache` запоминает результат функции.
+
+=== dp-ex-025 hint 3
+@lru_cache над def get_config():
+
+=== dp-ex-025 data
+uses = 3 ==> uses = 1
+uses = 3 ==> uses = 0
+
+=== dp-ex-026 starter
+class Journal:
+    lines = []
+
+
+class Gate:
+    def open(self):
+        Journal.lines.append("открыт")
+
+
+def check(name, times):
+    gate = Gate()
+    for _ in range(times):
+        gate.open()
+    actual = len(Journal.lines)
+    print(f"{name}: записей {actual}, ждали {times}")
+
+
+check("первая", 1)
+check("вторая", 1)
+
+=== dp-ex-026 solution
+class Journal:
+    def __init__(self):
+        self.lines = []
+
+
+class Gate:
+    def __init__(self, journal):
+        self._journal = journal
+
+    def open(self):
+        self._journal.lines.append("открыт")
+
+
+def check(name, times):
+    journal = Journal()
+    gate = Gate(journal)
+    for _ in range(times):
+        gate.open()
+    actual = len(journal.lines)
+    print(f"{name}: записей {actual}, ждали {times}")
+
+
+check("первая", 1)
+check("вторая", 1)
+
+=== dp-ex-026 statement
+Две проверки пишут в общий список `Journal.lines`, и вторая видит чужую запись. Передай журнал в `Gate` через конструктор, чтобы у каждой проверки был свой, и заведи список в конструкторе `Journal`.
+
+=== dp-ex-026 hint 2
+В `check` создай `Journal()` и передай его в `Gate(journal)`.
+
+=== dp-ex-026 hint 3
+def __init__(self, journal): self._journal = journal
+
+=== dp-ex-026 data
+check("вторая", 1) ==> check("вторая", 3)
+check("первая", 1) ==> check("первая", 0)
+
+=== rename
+Check check
+Instance instance
+Lines lines
+Open open
+Start start

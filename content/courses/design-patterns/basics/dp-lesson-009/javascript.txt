@@ -1,0 +1,236 @@
+=== example 1
+class CsvExporter {
+    export(total) {
+        return `total;${total}`;
+    }
+}
+
+class TextExporter {
+    export(total) {
+        return `total=${total}`;
+    }
+}
+
+function save(format, total) {
+    if (format === "csv") console.log("файл: " + new CsvExporter().export(total));
+    else console.log("файл: " + new TextExporter().export(total));
+}
+
+function send(format, total) {
+    if (format === "csv") console.log("почта: " + new CsvExporter().export(total));
+    else console.log("почта: " + new TextExporter().export(total));
+}
+
+save("csv", 12);
+send("csv", 12);
+
+=== example 2
+class CsvExporter {
+    export(total) {
+        return `total;${total}`;
+    }
+}
+
+class TextExporter {
+    export(total) {
+        return `total=${total}`;
+    }
+}
+
+function createExporter(format) {
+    switch (format) {
+        case "csv":
+            return new CsvExporter();
+        case "text":
+            return new TextExporter();
+        default:
+            throw new RangeError(`неизвестный формат: ${format}`);
+    }
+}
+
+for (const format of ["csv", "text"]) console.log(createExporter(format).export(12));
+
+=== dp-q-093
+Почему фабрика бросает исключение, а не возвращает `undefined` для неизвестного формата?
+- [x] Ошибка видна сразу и там, где её допустили
+- [ ] Функция не может вернуть `undefined`
+- [ ] Исключения работают быстрее
+> С `undefined` программа упала бы позже, на вызове `export`, и причину пришлось бы искать.
+
+=== example 3
+class CsvExporter {
+    export(total) {
+        return `total;${total}`;
+    }
+}
+
+class TextExporter {
+    export(total) {
+        return `total=${total}`;
+    }
+}
+
+class ReportJob {
+    run(total) {
+        const exporter = this.createExporter();
+        console.log(`готово: ${exporter.export(total)}`);
+    }
+}
+
+class CsvJob extends ReportJob {
+    createExporter() {
+        return new CsvExporter();
+    }
+}
+
+class TextJob extends ReportJob {
+    createExporter() {
+        return new TextExporter();
+    }
+}
+
+for (const job of [new CsvJob(), new TextJob()]) job.run(12);
+
+=== dp-ex-017 starter
+class CsvExporter {
+    export(total) {
+        return `total;${total}`;
+    }
+}
+
+class TextExporter {
+    export(total) {
+        return `total=${total}`;
+    }
+}
+
+function createExporter(format) {
+    return new TextExporter();
+}
+
+for (const format of ["CSV", "text", "xml"]) {
+    try {
+        console.log(createExporter(format).export(7));
+    } catch {
+        console.log("неизвестный формат");
+    }
+}
+
+=== dp-ex-017 solution
+class CsvExporter {
+    export(total) {
+        return `total;${total}`;
+    }
+}
+
+class TextExporter {
+    export(total) {
+        return `total=${total}`;
+    }
+}
+
+function createExporter(format) {
+    switch (format.toLowerCase()) {
+        case "csv":
+            return new CsvExporter();
+        case "text":
+            return new TextExporter();
+        default:
+            throw new RangeError(format);
+    }
+}
+
+for (const format of ["CSV", "text", "xml"]) {
+    try {
+        console.log(createExporter(format).export(7));
+    } catch {
+        console.log("неизвестный формат");
+    }
+}
+
+=== dp-ex-017 statement
+Напиши `createExporter`: по строке `csv` или `text` верни экспортёр, а для остальных брось `RangeError`. Регистр букв не важен.
+
+=== dp-ex-017 hint 3
+switch (format.toLowerCase()) { case "csv": return new CsvExporter(); ... default: throw new RangeError(format); }
+
+=== dp-ex-017 explanation
+Вызывающий код обошёлся одним `catch`. Когда появится третий формат, изменится только фабрика.
+
+=== dp-ex-017 data
+["CSV", "text", "xml"] ==> ["Text", "csv"]
+["CSV", "text", "xml"] ==> ["", "TEXT"]
+
+=== dp-ex-018 starter
+class CsvExporter {
+    export(total) {
+        return `total;${total}`;
+    }
+}
+
+class ReportJob {
+    run(total) {
+        const exporter = this.createExporter();
+        console.log(`готово: ${exporter.export(total)}`);
+    }
+}
+
+class CsvJob extends ReportJob {
+    createExporter() {
+        return new CsvExporter();
+    }
+}
+
+for (const job of [new CsvJob()]) job.run(12);
+
+=== dp-ex-018 solution
+class CsvExporter {
+    export(total) {
+        return `total;${total}`;
+    }
+}
+
+class ReportJob {
+    run(total) {
+        const exporter = this.createExporter();
+        console.log(`готово: ${exporter.export(total)}`);
+    }
+}
+
+class CsvJob extends ReportJob {
+    createExporter() {
+        return new CsvExporter();
+    }
+}
+
+class JsonExporter {
+    export(total) {
+        return JSON.stringify({ total });
+    }
+}
+
+class JsonJob extends ReportJob {
+    createExporter() {
+        return new JsonExporter();
+    }
+}
+
+for (const job of [new CsvJob(), new JsonJob()]) job.run(12);
+
+=== dp-ex-018 hint 3
+return JSON.stringify({total});
+
+=== dp-ex-018 data
+job.run(12) ==> job.run(0)
+job.run(12) ==> job.run(345)
+
+=== rename
+ArgumentException argumentException
+Create createExporter
+CreateExporter createExporter
+Export export
+IExporter Exporter
+Run run
+
+=== text Компилятор не напомнит о пропущенном.
+Никто не напомнит о пропущенном.

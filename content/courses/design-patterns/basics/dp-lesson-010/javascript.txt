@@ -1,0 +1,191 @@
+=== example 1
+const night = true;
+const panel = night ? "тёмная панель" : "светлая панель";
+const button = night ? "тёмная кнопка" : "светлая кнопка";
+const text = "тёмный текст";
+console.log(`${panel}, ${button}, ${text}`);
+
+=== example 2
+class NightTheme {
+    createPanel() {
+        return { render: () => "тёмная панель" };
+    }
+    createButton() {
+        return { render: () => "янтарная кнопка" };
+    }
+}
+
+class DayTheme {
+    createPanel() {
+        return { render: () => "белая панель" };
+    }
+    createButton() {
+        return { render: () => "синяя кнопка" };
+    }
+}
+
+function draw(theme) {
+    const panel = theme.createPanel();
+    const button = theme.createButton();
+    console.log(`${panel.render()} + ${button.render()}`);
+}
+
+draw(new NightTheme());
+draw(new DayTheme());
+
+=== example 3
+class Theme {
+    createButton() {
+        throw new Error("Допиши createButton");
+    }
+    createSlider() {
+        throw new Error("Допиши createSlider");
+    }
+}
+
+class DayTheme extends Theme {
+    createButton() {
+        return "синяя кнопка";
+    }
+}
+
+const theme = new DayTheme();
+console.log(theme.createButton());
+console.log(theme.createSlider());
+
+=== dp-ex-019 starter
+function describe(biome) {
+    const enemy = biome === "пустыня" ? "скорпион" : "волк";
+    return `${enemy} за укрытием: ель`;
+}
+
+for (const name of ["пустыня", "лес"]) console.log(describe(name));
+
+=== dp-ex-019 solution
+class Desert {
+    createEnemy() {
+        return "скорпион";
+    }
+    createCover() {
+        return "скала";
+    }
+}
+
+class Forest {
+    createEnemy() {
+        return "волк";
+    }
+    createCover() {
+        return "ель";
+    }
+}
+
+function describe(biome) {
+    return `${biome.createEnemy()} за укрытием: ${biome.createCover()}`;
+}
+
+for (const name of ["пустыня", "лес"]) {
+    const biome = name === "пустыня" ? new Desert() : new Forest();
+    console.log(describe(biome));
+}
+
+=== dp-ex-019 hint 3
+return `${biome.createEnemy()} за укрытием: ${biome.createCover()}`;
+
+=== dp-ex-019 data
+["пустыня", "лес"] ==> ["лес", "лес"]
+["пустыня", "лес"] ==> ["пустыня"]
+
+=== dp-ex-020 starter
+class DayTheme {
+    panel() {
+        return "белая";
+    }
+    button() {
+        return "синяя";
+    }
+}
+
+function createTheme(name) {
+    switch (name) {
+        default:
+            return new DayTheme();
+    }
+}
+
+function draw(theme) {
+    console.log(`панель ${theme.panel()}, кнопка ${theme.button()}`);
+}
+
+for (const name of ["day", "contrast"]) draw(createTheme(name));
+
+=== dp-ex-020 solution
+class DayTheme {
+    panel() {
+        return "белая";
+    }
+    button() {
+        return "синяя";
+    }
+}
+
+class ContrastTheme {
+    panel() {
+        return "чёрная";
+    }
+    button() {
+        return "жёлтая";
+    }
+}
+
+function createTheme(name) {
+    switch (name) {
+        case "contrast":
+            return new ContrastTheme();
+        default:
+            return new DayTheme();
+    }
+}
+
+function draw(theme) {
+    console.log(`панель ${theme.panel()}, кнопка ${theme.button()}`);
+}
+
+for (const name of ["day", "contrast"]) draw(createTheme(name));
+
+=== dp-ex-020 statement
+Добавь тему `ContrastTheme`: панель `чёрная`, кнопка `жёлтая`. Подключи её под именем `contrast` в `createTheme`. Функцию `draw` не меняй.
+
+=== dp-ex-020 hint 3
+case "contrast": return new ContrastTheme();
+
+=== dp-ex-020 data
+["day", "contrast"] ==> ["contrast"]
+["day", "contrast"] ==> ["day", "day"]
+
+=== rename
+Create create
+CreateButton createButton
+CreateCover createCover
+CreateEnemy createEnemy
+CreatePanel createPanel
+CreateSlider createSlider
+Describe describe
+Draw draw
+IBiome Biome
+ITheme Theme
+
+=== mode 3
+crash
+
+=== text Компилятор хотя бы перечислит фабрики, где ползунка нет. Допиши метод `CreateSlider`, и программа соберётся.
+Базовый класс с заглушками хотя бы громко скажет, какого метода не хватает. Допиши `createSlider`, и программа заработает.
+
+=== dp-ex-019 statement
+Программа создаёт врага и укрытие отдельно, и в пустыне оказалась ёлка. Сделай классы `Forest` (волк, ель) и `Desert` (скорпион, скала) с методами `createEnemy` и `createCover`, а `describe` пусть берёт оба объекта у биома.
+
+=== dp-ex-019 hint 2
+`describe` принимает биом и берёт у него оба объекта.
+
+=== dp-ex-020 hint 2
+У новой фабрики те же методы, что у `DayTheme`, а в `switch` появляется ветка.

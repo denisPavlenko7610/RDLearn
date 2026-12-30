@@ -1,0 +1,222 @@
+=== example 1
+type Memento = {readonly energy: number; readonly open: readonly string[]};
+
+class Station {
+    #energy = 100;
+    #open = ["док", "шлюз"];
+
+    storm(): void {
+        this.#energy = 0;
+        this.#open.length = 0;
+    }
+
+    save(): Memento {
+        return {energy: this.#energy, open: [...this.#open]};
+    }
+
+    restore(memento: Memento): void {
+        this.#energy = memento.energy;
+        this.#open = [...memento.open];
+    }
+
+    toString(): string {
+        return `энергия ${this.#energy}, открыто: ${this.#open.join(", ")}`;
+    }
+}
+
+const station = new Station();
+const snapshot = station.save();
+station.storm();
+console.log(`${station}`);
+station.restore(snapshot);
+console.log(`${station}`);
+
+=== dp-q-263
+Почему в снимок положили `[...this.#open]`, а не сам `this.#open`?
+- [x] Иначе `storm` очистил бы массив и в снимке
+- [ ] Копия занимает меньше памяти, чем число
+- [ ] Снимки не умеют хранить массивы
+> Снимок независим от будущего объекта. То же правило, что у глубокой копии: изменяемые части копируют.
+
+=== example 2
+let value = 10;
+const history: number[] = [];
+for (const change of [5, 7]) {
+    history.push(value);
+    value += change;
+}
+console.log(`сейчас ${value}`);
+while (history.length > 0) {
+    value = history.pop() ?? value;
+    console.log(`отмена: ${value}`);
+}
+
+=== example 3
+const snapshotKb = 200;
+const steps = 500;
+console.log(`история целиком: ${Math.floor((snapshotKb * steps) / 1024)} МБ`);
+console.log(`последние 20 шагов: ${((snapshotKb * 20) / 1024).toFixed(1)} МБ`);
+
+=== dp-q-264
+Состояние — неизменяемый объект. Что нужно, чтобы сделать снимок?
+- [x] Просто запомнить ссылку на него
+- [ ] Скопировать каждое поле
+- [ ] Превратить объект в JSON
+> Объект не изменится, значит, прошлое в безопасности. Каждое изменение создаёт новый объект: `{...state, energy: 0}`, а старые копятся в истории. На этом держится отмена в Redux.
+
+=== dp-ex-051 starter
+type Memento = {lines: string[]};
+
+class Document {
+    lines: string[];
+
+    constructor(start: string[]) {
+        this.lines = [...start];
+    }
+
+    save(): Memento {
+        return {lines: this.lines};
+    }
+
+    restore(memento: Memento): void {
+        this.lines = memento.lines;
+    }
+}
+
+const document = new Document(["обход", "связь"]);
+const saved = document.save();
+document.lines.length = 0;
+for (const attempt of [1, 2]) {
+    document.restore(saved);
+    console.log(`${attempt}: ${document.lines.join(", ")}`);
+    document.lines.push("черновик");
+}
+
+=== dp-ex-051 solution
+type Memento = {lines: string[]};
+
+class Document {
+    lines: string[];
+
+    constructor(start: string[]) {
+        this.lines = [...start];
+    }
+
+    save(): Memento {
+        return {lines: [...this.lines]};
+    }
+
+    restore(memento: Memento): void {
+        this.lines = [...memento.lines];
+    }
+}
+
+const document = new Document(["обход", "связь"]);
+const saved = document.save();
+document.lines.length = 0;
+for (const attempt of [1, 2]) {
+    document.restore(saved);
+    console.log(`${attempt}: ${document.lines.join(", ")}`);
+    document.lines.push("черновик");
+}
+
+=== dp-ex-051 statement
+`save` кладёт в снимок сам массив, поэтому после очистки восстанавливать нечего. Исправь `save` и `restore`: снимок не должен зависеть от документа, а документ — от снимка.
+
+=== dp-ex-051 hint 3
+this.lines = [...memento.lines];
+
+=== dp-ex-051 data
+document.lines.length = 0; ==> document.lines.push("лишнее");
+["обход", "связь"] ==> ["одна"]
+
+=== dp-ex-052 starter
+class History {
+    #limit: number;
+    #items: string[] = [];
+
+    constructor(limit: number) {
+        this.#limit = limit;
+    }
+
+    push(snapshot: string): void {
+        this.#items.push(snapshot);
+    }
+
+    undo(): string | undefined {
+        return undefined;
+    }
+}
+
+const limit = 2;
+const history = new History(limit);
+let state = "пусто";
+for (const next of ["а", "аб", "абв"]) {
+    history.push(state);
+    state = next;
+}
+for (let previous = history.undo(); previous !== undefined; previous = history.undo()) {
+    state = previous;
+    console.log(`отмена: ${state}`);
+}
+console.log(`осталось: ${state}`);
+
+=== dp-ex-052 solution
+class History {
+    #limit: number;
+    #items: string[] = [];
+
+    constructor(limit: number) {
+        this.#limit = limit;
+    }
+
+    push(snapshot: string): void {
+        this.#items.push(snapshot);
+        if (this.#items.length > this.#limit) this.#items.shift();
+    }
+
+    undo(): string | undefined {
+        return this.#items.pop();
+    }
+}
+
+const limit = 2;
+const history = new History(limit);
+let state = "пусто";
+for (const next of ["а", "аб", "абв"]) {
+    history.push(state);
+    state = next;
+}
+for (let previous = history.undo(); previous !== undefined; previous = history.undo()) {
+    state = previous;
+    console.log(`отмена: ${state}`);
+}
+console.log(`осталось: ${state}`);
+
+=== dp-ex-052 statement
+Допиши `History`: `push` хранит не больше `limit` последних снимков, самый старый выбрасывается. `undo` возвращает последний снимок, а на пустой истории — `undefined`.
+
+=== dp-ex-052 hint 2
+`push` и `pop` работают с концом массива, а `shift` убирает первый элемент.
+
+=== dp-ex-052 hint 3
+if (this.#items.length > this.#limit) this.#items.shift();
+
+=== dp-ex-052 explanation
+`pop` на пустом массиве сам возвращает `undefined`, отдельная проверка не нужна.
+
+=== dp-ex-052 data
+const limit = 2; ==> const limit = 10;
+const limit = 2; ==> const limit = 1;
+
+=== rename
+Energy energy
+Lines lines
+List list
+Open open
+Push push
+Restore restore
+Save save
+Stack stack
+Storm storm
+Undo undo

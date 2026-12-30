@@ -1,0 +1,120 @@
+=== example 1
+class Till:
+    def sell(self, count, price):
+        total = count * price
+        if total > 100:
+            total -= 10
+        print(f"К оплате: {total}")
+
+
+Till().sell(3, 40)
+
+=== example 2
+class Calculator:
+    def total(self, count, price):
+        total = count * price
+        return total - 10 if total > 100 else total
+
+
+class ReceiptPrinter:
+    def show(self, total):
+        print(f"К оплате: {total}")
+
+
+calculator = Calculator()
+printer = ReceiptPrinter()
+printer.show(calculator.total(3, 40))
+
+=== dp-ex-001 starter
+def total(count, price):
+    amount = count * price
+    print(amount - 10 if amount > 100 else amount)
+    return 0
+
+
+fuel = total(3, 40)
+water = total(1, 50)
+print(f"топливо {fuel}, вода {water}, всего {fuel + water}")
+
+=== dp-ex-001 solution
+def total(count, price):
+    amount = count * price
+    return amount - 10 if amount > 100 else amount
+
+
+fuel = total(3, 40)
+water = total(1, 50)
+print(f"топливо {fuel}, вода {water}, всего {fuel + water}")
+
+=== dp-ex-001 hint 3
+return amount - 10 if amount > 100 else amount
+
+=== dp-ex-001 data
+total(3, 40) ==> total(2, 40)
+total(1, 50) ==> total(10, 50)
+
+=== dp-ex-002 starter
+class ListOutput:
+    def __init__(self):
+        self.lines = []
+
+    def write(self, text):
+        self.lines.append(text)
+
+
+class Receipt:
+    def show(self, items):
+        total = 0
+        for name, price in items:
+            print(f"{name}: {price}")
+            total += price
+        print(f"итого: {total}")
+
+
+output = ListOutput()
+receipt = Receipt()
+receipt.show([("масло", 40), ("фильтр", 15)])
+print(f"строк: {len(output.lines)}")
+print(" | ".join(output.lines))
+
+=== dp-ex-002 solution
+class ListOutput:
+    def __init__(self):
+        self.lines = []
+
+    def write(self, text):
+        self.lines.append(text)
+
+
+class Receipt:
+    def __init__(self, output):
+        self.output = output
+
+    def show(self, items):
+        total = 0
+        for name, price in items:
+            self.output.write(f"{name}: {price}")
+            total += price
+        self.output.write(f"итого: {total}")
+
+
+output = ListOutput()
+receipt = Receipt(output)
+receipt.show([("масло", 40), ("фильтр", 15)])
+print(f"строк: {len(output.lines)}")
+print(" | ".join(output.lines))
+
+=== dp-ex-002 statement
+`Receipt` пишет прямо в консоль, и проверить чек нельзя. Передай ему через конструктор объект с методом `write`, чтобы строки попали в `ListOutput`.
+
+=== dp-ex-002 hint 2
+Допиши `__init__(self, output)` и передай `Receipt(output)`.
+
+=== dp-ex-002 hint 3
+self.output.write(f"{name}: {price}")
+
+=== rename
+IOutput Output
+Print show
+Total total
+Write write

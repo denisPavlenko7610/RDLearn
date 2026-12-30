@@ -1,0 +1,324 @@
+=== example 1
+#include <iostream>
+#include <string>
+
+std::string toCsv(int total) { return "total;" + std::to_string(total); }
+std::string toText(int total) { return "total=" + std::to_string(total); }
+
+void save(const std::string& format, int total) {
+    if (format == "csv") std::cout << "файл: " << toCsv(total) << '\n';
+    else std::cout << "файл: " << toText(total) << '\n';
+}
+
+void send(const std::string& format, int total) {
+    if (format == "csv") std::cout << "почта: " << toCsv(total) << '\n';
+    else std::cout << "почта: " << toText(total) << '\n';
+}
+
+int main() {
+    save("csv", 12);
+    send("csv", 12);
+}
+
+=== example 2
+#include <iostream>
+#include <memory>
+#include <stdexcept>
+#include <string>
+
+class Exporter {
+public:
+    virtual ~Exporter() = default;
+    virtual std::string text(int total) const = 0;
+};
+
+class CsvExporter : public Exporter {
+public:
+    std::string text(int total) const override { return "total;" + std::to_string(total); }
+};
+
+class TextExporter : public Exporter {
+public:
+    std::string text(int total) const override { return "total=" + std::to_string(total); }
+};
+
+std::unique_ptr<Exporter> createExporter(const std::string& format) {
+    if (format == "csv") return std::make_unique<CsvExporter>();
+    if (format == "text") return std::make_unique<TextExporter>();
+    throw std::invalid_argument("неизвестный формат: " + format);
+}
+
+int main() {
+    for (std::string format : {"csv", "text"})
+        std::cout << createExporter(format)->text(12) << '\n';
+}
+
+=== dp-q-093
+Почему фабрика бросает исключение, а не возвращает `nullptr` для неизвестного формата?
+- [x] Ошибка видна сразу и там, где её допустили
+- [ ] `std::unique_ptr` не может быть пустым
+- [ ] Исключения работают быстрее
+> С `nullptr` программа сломалась бы позже, на вызове `text`, и это было бы неопределённое поведение.
+
+=== example 3
+#include <iostream>
+#include <memory>
+#include <string>
+#include <vector>
+
+class Exporter {
+public:
+    virtual ~Exporter() = default;
+    virtual std::string text(int total) const = 0;
+};
+
+class CsvExporter : public Exporter {
+public:
+    std::string text(int total) const override { return "total;" + std::to_string(total); }
+};
+
+class TextExporter : public Exporter {
+public:
+    std::string text(int total) const override { return "total=" + std::to_string(total); }
+};
+
+class ReportJob {
+public:
+    virtual ~ReportJob() = default;
+
+    void run(int total) const {
+        auto exporter = createExporter();
+        std::cout << "готово: " << exporter->text(total) << '\n';
+    }
+
+private:
+    virtual std::unique_ptr<Exporter> createExporter() const = 0;
+};
+
+class CsvJob : public ReportJob {
+    std::unique_ptr<Exporter> createExporter() const override { return std::make_unique<CsvExporter>(); }
+};
+
+class TextJob : public ReportJob {
+    std::unique_ptr<Exporter> createExporter() const override { return std::make_unique<TextExporter>(); }
+};
+
+int main() {
+    std::vector<std::shared_ptr<ReportJob>> jobs = {std::make_shared<CsvJob>(), std::make_shared<TextJob>()};
+    for (const auto& job : jobs) job->run(12);
+}
+
+=== dp-q-094
+Класс один, создаётся в одном месте, выбора нет. Что взять?
+- [x] Обычный объект: `CsvExporter exporter;`
+- [ ] Простую фабрику, чтобы спрятать создание
+- [ ] Factory Method с одним наследником
+> Фабрика окупается, когда есть выбор или создание требует нескольких шагов.
+
+=== text - Без выбора хватает `new`.
+- Без выбора хватает обычного объекта.
+
+=== dp-ex-017 starter
+#include <cctype>
+#include <iostream>
+#include <memory>
+#include <stdexcept>
+#include <string>
+
+class Exporter {
+public:
+    virtual ~Exporter() = default;
+    virtual std::string text(int total) const = 0;
+};
+
+class CsvExporter : public Exporter {
+public:
+    std::string text(int total) const override { return "total;" + std::to_string(total); }
+};
+
+class TextExporter : public Exporter {
+public:
+    std::string text(int total) const override { return "total=" + std::to_string(total); }
+};
+
+std::string lower(std::string text) {
+    for (char& c : text) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    return text;
+}
+
+std::unique_ptr<Exporter> createExporter(const std::string& format) {
+    return std::make_unique<TextExporter>();
+}
+
+int main() {
+    for (std::string format : {"CSV", "text", "xml"}) {
+        try {
+            std::cout << createExporter(format)->text(7) << '\n';
+        } catch (const std::invalid_argument&) {
+            std::cout << "неизвестный формат\n";
+        }
+    }
+}
+
+=== dp-ex-017 solution
+#include <cctype>
+#include <iostream>
+#include <memory>
+#include <stdexcept>
+#include <string>
+
+class Exporter {
+public:
+    virtual ~Exporter() = default;
+    virtual std::string text(int total) const = 0;
+};
+
+class CsvExporter : public Exporter {
+public:
+    std::string text(int total) const override { return "total;" + std::to_string(total); }
+};
+
+class TextExporter : public Exporter {
+public:
+    std::string text(int total) const override { return "total=" + std::to_string(total); }
+};
+
+std::string lower(std::string text) {
+    for (char& c : text) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    return text;
+}
+
+std::unique_ptr<Exporter> createExporter(const std::string& format) {
+    std::string name = lower(format);
+    if (name == "csv") return std::make_unique<CsvExporter>();
+    if (name == "text") return std::make_unique<TextExporter>();
+    throw std::invalid_argument(format);
+}
+
+int main() {
+    for (std::string format : {"CSV", "text", "xml"}) {
+        try {
+            std::cout << createExporter(format)->text(7) << '\n';
+        } catch (const std::invalid_argument&) {
+            std::cout << "неизвестный формат\n";
+        }
+    }
+}
+
+=== dp-ex-017 statement
+Напиши `createExporter`: по строке `csv` или `text` верни экспортёр, а для остальных брось `std::invalid_argument`. Регистр букв не важен, функция `lower` уже готова.
+
+=== dp-ex-017 hint 2
+Приведи строку к нижнему регистру и проверь оба формата по очереди.
+
+=== dp-ex-017 hint 3
+if (name == "csv") return std::make_unique<CsvExporter>(); ... throw std::invalid_argument(format);
+
+=== dp-ex-017 explanation
+Вызывающий код обошёлся одним `catch`. Когда появится третий формат, изменится только фабрика.
+
+=== dp-ex-017 data
+{"CSV", "text", "xml"} ==> {"Text", "csv"}
+{"CSV", "text", "xml"} ==> {"", "TEXT"}
+
+=== dp-ex-018 starter
+#include <iostream>
+#include <memory>
+#include <string>
+#include <vector>
+
+class Exporter {
+public:
+    virtual ~Exporter() = default;
+    virtual std::string text(int total) const = 0;
+};
+
+class CsvExporter : public Exporter {
+public:
+    std::string text(int total) const override { return "total;" + std::to_string(total); }
+};
+
+class ReportJob {
+public:
+    virtual ~ReportJob() = default;
+
+    void run(int total) const {
+        auto exporter = createExporter();
+        std::cout << "готово: " << exporter->text(total) << '\n';
+    }
+
+private:
+    virtual std::unique_ptr<Exporter> createExporter() const = 0;
+};
+
+class CsvJob : public ReportJob {
+    std::unique_ptr<Exporter> createExporter() const override { return std::make_unique<CsvExporter>(); }
+};
+
+int main() {
+    std::vector<std::shared_ptr<ReportJob>> jobs = {std::make_shared<CsvJob>()};
+    for (const auto& job : jobs) job->run(12);
+}
+
+=== dp-ex-018 solution
+#include <iostream>
+#include <memory>
+#include <string>
+#include <vector>
+
+class Exporter {
+public:
+    virtual ~Exporter() = default;
+    virtual std::string text(int total) const = 0;
+};
+
+class CsvExporter : public Exporter {
+public:
+    std::string text(int total) const override { return "total;" + std::to_string(total); }
+};
+
+class ReportJob {
+public:
+    virtual ~ReportJob() = default;
+
+    void run(int total) const {
+        auto exporter = createExporter();
+        std::cout << "готово: " << exporter->text(total) << '\n';
+    }
+
+private:
+    virtual std::unique_ptr<Exporter> createExporter() const = 0;
+};
+
+class CsvJob : public ReportJob {
+    std::unique_ptr<Exporter> createExporter() const override { return std::make_unique<CsvExporter>(); }
+};
+
+class JsonExporter : public Exporter {
+public:
+    std::string text(int total) const override { return "{\"total\":" + std::to_string(total) + "}"; }
+};
+
+class JsonJob : public ReportJob {
+    std::unique_ptr<Exporter> createExporter() const override { return std::make_unique<JsonExporter>(); }
+};
+
+int main() {
+    std::vector<std::shared_ptr<ReportJob>> jobs = {std::make_shared<CsvJob>(), std::make_shared<JsonJob>()};
+    for (const auto& job : jobs) job->run(12);
+}
+
+=== dp-ex-018 hint 3
+return "{\"total\":" + std::to_string(total) + "}";
+
+=== dp-ex-018 data
+job->run(12) ==> job->run(0)
+job->run(12) ==> job->run(345)
+
+=== rename
+ArgumentException argumentException
+Create createExporter
+CreateExporter createExporter
+Export text
+IExporter Exporter
+Run run

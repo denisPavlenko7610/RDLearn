@@ -1,0 +1,237 @@
+=== example 1
+#include <iostream>
+#include <string>
+
+int main() {
+    bool night = true;
+    std::string panel = night ? "тёмная панель" : "светлая панель";
+    std::string button = night ? "тёмная кнопка" : "светлая кнопка";
+    std::string text = "тёмный текст";
+    std::cout << panel << ", " << button << ", " << text << '\n';
+}
+
+=== example 2
+#include <iostream>
+#include <memory>
+#include <string>
+
+struct Panel {
+    virtual ~Panel() = default;
+    virtual std::string render() const = 0;
+};
+
+struct Button {
+    virtual ~Button() = default;
+    virtual std::string render() const = 0;
+};
+
+struct NightPanel : Panel { std::string render() const override { return "тёмная панель"; } };
+struct NightButton : Button { std::string render() const override { return "янтарная кнопка"; } };
+struct DayPanel : Panel { std::string render() const override { return "белая панель"; } };
+struct DayButton : Button { std::string render() const override { return "синяя кнопка"; } };
+
+class Theme {
+public:
+    virtual ~Theme() = default;
+    virtual std::unique_ptr<Panel> createPanel() const = 0;
+    virtual std::unique_ptr<Button> createButton() const = 0;
+};
+
+class NightTheme : public Theme {
+public:
+    std::unique_ptr<Panel> createPanel() const override { return std::make_unique<NightPanel>(); }
+    std::unique_ptr<Button> createButton() const override { return std::make_unique<NightButton>(); }
+};
+
+class DayTheme : public Theme {
+public:
+    std::unique_ptr<Panel> createPanel() const override { return std::make_unique<DayPanel>(); }
+    std::unique_ptr<Button> createButton() const override { return std::make_unique<DayButton>(); }
+};
+
+void draw(const Theme& theme) {
+    auto panel = theme.createPanel();
+    auto button = theme.createButton();
+    std::cout << panel->render() << " + " << button->render() << '\n';
+}
+
+int main() {
+    draw(NightTheme());
+    draw(DayTheme());
+}
+
+=== dp-q-103
+Чем Abstract Factory отличается от Factory Method?
+- [x] Создаёт несколько связанных объектов, а не один
+- [ ] Она всегда шаблон с `template`
+- [ ] Она не использует наследование
+> Слово «абстрактная» — о том, что клиент знает фабрику по общему типу, а не о чём-то туманном.
+
+=== example 3
+#include <iostream>
+#include <string>
+
+class Theme {
+public:
+    virtual ~Theme() = default;
+    virtual std::string createButton() const = 0;
+    virtual std::string createSlider() const = 0;
+};
+
+class DayTheme : public Theme {
+public:
+    std::string createButton() const override { return "синяя кнопка"; }
+};
+
+int main() {
+    DayTheme theme;
+    std::cout << theme.createButton() << '\n';
+}
+
+=== dp-ex-019 starter
+#include <iostream>
+#include <string>
+
+std::string describe(const std::string& biome) {
+    std::string enemy = biome == "пустыня" ? "скорпион" : "волк";
+    return enemy + " за укрытием: ель";
+}
+
+int main() {
+    for (std::string name : {"пустыня", "лес"})
+        std::cout << describe(name) << '\n';
+}
+
+=== dp-ex-019 solution
+#include <iostream>
+#include <string>
+
+class Biome {
+public:
+    virtual ~Biome() = default;
+    virtual std::string createEnemy() const = 0;
+    virtual std::string createCover() const = 0;
+};
+
+class Desert : public Biome {
+public:
+    std::string createEnemy() const override { return "скорпион"; }
+    std::string createCover() const override { return "скала"; }
+};
+
+class Forest : public Biome {
+public:
+    std::string createEnemy() const override { return "волк"; }
+    std::string createCover() const override { return "ель"; }
+};
+
+std::string describe(const Biome& biome) {
+    return biome.createEnemy() + " за укрытием: " + biome.createCover();
+}
+
+int main() {
+    for (std::string name : {"пустыня", "лес"})
+        std::cout << (name == "пустыня" ? describe(Desert()) : describe(Forest())) << '\n';
+}
+
+=== dp-ex-019 hint 2
+`describe` принимает `const Biome&` и берёт у него оба объекта.
+
+=== dp-ex-019 hint 3
+return biome.createEnemy() + " за укрытием: " + biome.createCover();
+
+=== dp-ex-019 data
+{"пустыня", "лес"} ==> {"лес", "лес"}
+{"пустыня", "лес"} ==> {"пустыня"}
+
+=== dp-ex-020 starter
+#include <iostream>
+#include <memory>
+#include <string>
+
+class Theme {
+public:
+    virtual ~Theme() = default;
+    virtual std::string panel() const = 0;
+    virtual std::string button() const = 0;
+};
+
+class DayTheme : public Theme {
+public:
+    std::string panel() const override { return "белая"; }
+    std::string button() const override { return "синяя"; }
+};
+
+std::unique_ptr<Theme> createTheme(const std::string& name) {
+    return std::make_unique<DayTheme>();
+}
+
+void draw(const Theme& theme) {
+    std::cout << "панель " << theme.panel() << ", кнопка " << theme.button() << '\n';
+}
+
+int main() {
+    for (std::string name : {"day", "contrast"}) draw(*createTheme(name));
+}
+
+=== dp-ex-020 solution
+#include <iostream>
+#include <memory>
+#include <string>
+
+class Theme {
+public:
+    virtual ~Theme() = default;
+    virtual std::string panel() const = 0;
+    virtual std::string button() const = 0;
+};
+
+class DayTheme : public Theme {
+public:
+    std::string panel() const override { return "белая"; }
+    std::string button() const override { return "синяя"; }
+};
+
+class ContrastTheme : public Theme {
+public:
+    std::string panel() const override { return "чёрная"; }
+    std::string button() const override { return "жёлтая"; }
+};
+
+std::unique_ptr<Theme> createTheme(const std::string& name) {
+    if (name == "contrast") return std::make_unique<ContrastTheme>();
+    return std::make_unique<DayTheme>();
+}
+
+void draw(const Theme& theme) {
+    std::cout << "панель " << theme.panel() << ", кнопка " << theme.button() << '\n';
+}
+
+int main() {
+    for (std::string name : {"day", "contrast"}) draw(*createTheme(name));
+}
+
+=== dp-ex-020 statement
+Добавь тему `ContrastTheme`: панель `чёрная`, кнопка `жёлтая`. Подключи её под именем `contrast` в `createTheme`. Функцию `draw` не меняй.
+
+=== dp-ex-020 hint 2
+Новая фабрика наследует `Theme`, а в `createTheme` появляется условие.
+
+=== dp-ex-020 hint 3
+if (name == "contrast") return std::make_unique<ContrastTheme>();
+
+=== dp-ex-020 data
+{"day", "contrast"} ==> {"contrast"}
+{"day", "contrast"} ==> {"day", "day"}
+
+=== rename
+Create create
+CreateButton createButton
+CreateCover createCover
+CreateEnemy createEnemy
+CreatePanel createPanel
+CreateSlider createSlider
+Describe describe
+Draw draw
+IBiome Biome
+ITheme Theme

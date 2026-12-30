@@ -1,0 +1,239 @@
+=== example 1
+class Printer {
+    print(text) {
+        console.log(`печать: ${text}`);
+    }
+    scan() {
+        throw new Error("Не поддерживается");
+    }
+}
+
+const device = new Printer();
+device.print("отчёт");
+device.scan();
+
+=== example 2
+class Printer {
+    print(text) {
+        console.log(`принтер: ${text}`);
+    }
+}
+
+class Combo {
+    print(text) {
+        console.log(`комбайн: ${text}`);
+    }
+    scan() {
+        return "скан протокола";
+    }
+}
+
+function printReport(device) {
+    device.print("отчёт");
+}
+
+function copy(from, to) {
+    to.print(from.scan());
+}
+
+const printer = new Printer();
+const combo = new Combo();
+printReport(printer);
+printReport(combo);
+copy(combo, printer);
+
+=== example 3
+class Printer {
+    print(text) {
+        console.log(text);
+    }
+}
+
+function copy(device) {
+    console.log(device.scan());
+}
+
+copy(new Printer());
+
+=== dp-q-053
+Функция только читает остаток. Что ей лучше передать?
+---
+class Tank {
+    level = 40;
+    fill(litres) {
+        this.level += litres;
+    }
+}
+
+function show(level) {
+    console.log(level);
+}
+
+const tank = new Tank();
+show([[tank.level|tank|tank.fill]]);
+> Получив весь бак, функция могла бы изменить уровень. Готовое число говорит читателю: здесь только смотрят.
+
+=== text Так устроена и сама библиотека .NET: методу, который только перебирает, хватает `IEnumerable<T>`, а не `List<T>`.
+Так устроен и сам язык: `for...of` требует от объекта только умения перебираться, и ему подходят массив, `Map`, строка и генератор.
+
+=== text - Заглушка с `NotSupportedException` — признак лишнего метода.
+- Заглушка, которая бросает «не поддерживается», — признак лишнего метода.
+
+=== dp-ex-009 starter
+const documentName = "отчёт";
+
+class Printer {
+    print(text) {
+        console.log(`печать: ${text}`);
+    }
+    scan() {
+        throw new Error("Не поддерживается");
+    }
+}
+
+class Combo {
+    print(text) {
+        console.log(`печать: ${text}`);
+    }
+    scan() {
+        return "скан";
+    }
+}
+
+function copy(device) {
+    console.log(device.scan());
+}
+
+for (const device of [new Printer(), new Combo()]) {
+    device.print(documentName);
+    copy(device);
+}
+
+=== dp-ex-009 solution
+const documentName = "отчёт";
+
+class Printer {
+    print(text) {
+        console.log(`печать: ${text}`);
+    }
+}
+
+class Combo {
+    print(text) {
+        console.log(`печать: ${text}`);
+    }
+    scan() {
+        return "скан";
+    }
+}
+
+function copy(device) {
+    console.log(device.scan());
+}
+
+for (const device of [new Printer(), new Combo()]) {
+    device.print(documentName);
+}
+copy(new Combo());
+
+=== dp-ex-009 statement
+От каждого устройства здесь требуют и печать, и сканер, поэтому у `Printer` появилась заглушка, и программа падает. Удали заглушку. Документ печатают оба устройства, копию делает один `Combo`.
+
+=== dp-ex-009 hint 1
+Какой метод нужен циклу, а какой — функции `copy`?
+
+=== dp-ex-009 hint 2
+В цикле остаётся только печать, а `copy` вызови один раз, для того, кто умеет сканировать.
+
+=== dp-ex-009 hint 3
+copy(new Combo());
+
+=== dp-ex-009 data
+"отчёт" ==> "схема"
+"скан" ==> "копия паспорта"
+
+=== dp-ex-010 starter
+class Tank {
+    #level;
+
+    constructor(level) {
+        this.#level = level;
+    }
+
+    get level() {
+        return this.#level;
+    }
+
+    drain(litres) {
+        this.#level -= litres;
+    }
+}
+
+function report(tank) {
+    console.log(`остаток: ${tank.level}`);
+    tank.drain(1);
+}
+
+const tank = new Tank(50);
+report(tank);
+report(tank);
+
+=== dp-ex-010 solution
+class Tank {
+    #level;
+
+    constructor(level) {
+        this.#level = level;
+    }
+
+    get level() {
+        return this.#level;
+    }
+
+    drain(litres) {
+        this.#level -= litres;
+    }
+}
+
+function report(source) {
+    console.log(`остаток: ${source.level}`);
+}
+
+const tank = new Tank(50);
+report(tank);
+report(tank);
+
+=== dp-ex-010 statement
+`report` должен только показывать остаток, но по ошибке ещё и сливает топливо. Сделай так, чтобы он ничего не менял.
+
+=== dp-ex-010 hint 2
+Отчёту хватает одного свойства `level`. Вызов `drain` ему не нужен.
+
+=== dp-ex-010 hint 3
+console.log(`остаток: ${source.level}`);
+
+=== dp-ex-010 explanation
+Язык не запретит отчёту вызвать `drain`. Поэтому часто передают не весь бак, а только нужное число: `report(tank.level)`.
+
+=== rename
+Copy copy
+Drain drain
+ILevelReader HasLevel
+IMachine Machine
+IPrinter CanPrint
+IScanner CanScan
+Level level
+NotSupportedException notSupportedException
+Print print
+PrintReport printReport
+Report report
+Scan scan
+
+=== mode 3
+crash
+
+=== text Компилятор доволен: `Printer` реализует все методы. Ошибка обнаружилась только при работе.
+Класс выглядит честно: у `Printer` есть все методы. Ошибка обнаружилась только при работе.
+
+=== text А `Copy` просит ровно то, что использует, и принтер вместо сканера ему уже не передать.
+Интерфейсов в JavaScript нет, но мысль та же: `copy` пользуется одним методом `scan` и большего от объекта не требует.

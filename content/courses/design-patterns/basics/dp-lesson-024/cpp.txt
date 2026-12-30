@@ -1,0 +1,338 @@
+=== example 1
+#include <iostream>
+#include <string>
+#include <vector>
+
+class Journal {
+public:
+    void add(const std::string& line) { lines.push_back(line); }
+
+    auto begin() const { return lines.begin(); }
+    auto end() const { return lines.end(); }
+
+private:
+    std::vector<std::string> lines;
+};
+
+int main() {
+    Journal journal;
+    journal.add("обход");
+    journal.add("связь");
+    for (const std::string& line : journal) std::cout << line << '\n';
+}
+
+=== text Дадим ему `foreach` и оставим внутренности закрытыми.
+Дадим ему цикл `for` и оставим внутренности закрытыми.
+
+=== text кто-то вызвал у него `Clear`.
+кто-то вызвал у него `clear`.
+
+=== text Iterator отделяет обход от хранения. В C# паттерн встроен в язык: `IEnumerable<T>` говорит «меня можно обойти», `IEnumerator<T>` помнит место. Слово `yield return` просит компилятор написать `IEnumerator` за тебя. Вторая строка с `GetEnumerator` — старый интерфейс без типа, его требует `IEnumerable<T>`.
+Iterator отделяет обход от хранения. В C++ паттерн встроен в язык: цикл `for` просит у объекта `begin` и `end`, а итератор помнит место, двигается через `++` и отдаёт элемент через `*`. Слово `const` в `begin` и `end` не даёт менять журнал через итератор.
+
+=== dp-q-243
+Свой итератор сообщает о каждом шаге. В каком порядке появятся строки?
+---
+#include <iostream>
+
+struct Numbers {
+    int value = 1;
+    Numbers begin() const { return *this; }
+    int end() const { return 101; }
+    bool operator!=(int last) const { return value != last; }
+    void operator++() { value++; }
+    int operator*() const {
+        std::cout << "готовлю " << value << '\n';
+        return value;
+    }
+};
+
+int main() {
+    for (int n : Numbers{}) {
+        std::cout << "взял " << n << '\n';
+        if (n == 2) break;
+    }
+}
+= готовлю 1
+= взял 1
+= готовлю 2
+= взял 2
+> Элемент готовится, только когда цикл его просит. До 100 дело не дошло: чисел взяли два.
+
+=== example 2
+#include <iostream>
+#include <ranges>
+#include <vector>
+
+int main() {
+    int calls = 0;
+    std::vector<int> raw = {3, 8};
+    auto query = raw | std::views::transform([&](int n) {
+        calls++;
+        return n * 10;
+    });
+    std::cout << "после создания: " << calls << '\n';
+    int sum = 0;
+    for (int n : query) sum += n;
+    std::cout << sum << '\n';
+    int last = 0;
+    for (int n : query) last = n;
+    std::cout << last << '\n';
+    std::cout << "вызовов: " << calls << '\n';
+}
+
+=== output 2
+после создания: 0
+110
+80
+вызовов: 4
+
+=== text Создание последовательности ничего не выполнило, а каждый обход начал всё заново. Если загрузка дорогая, результат сохраняют: `var data = Load().ToList();`.
+Создание представления ничего не выполнило, а каждый обход посчитал всё заново. Если вычисление дорогое, результат сохраняют в `std::vector`.
+
+=== dp-q-244
+Функция внутри `std::views::transform` может бросить исключение. Когда вызывающий его увидит?
+- [x] При обходе, на том элементе, который не посчитался
+- [ ] Сразу при создании представления
+- [ ] Никогда: представления поглощают исключения
+> Представление ленивое: функция не работает, пока не попросят элемент. Поэтому аргументы проверяют заранее, до создания представления.
+
+=== example 3
+#include <functional>
+#include <iostream>
+#include <string>
+#include <utility>
+#include <vector>
+
+class Node {
+public:
+    Node(std::string name, std::vector<Node> children = {}) : name(std::move(name)), children(std::move(children)) {}
+
+    void all(const std::function<void(const std::string&)>& visit) const {
+        visit(name);
+        for (const Node& child : children) child.all(visit);
+    }
+
+private:
+    std::string name;
+    std::vector<Node> children;
+};
+
+int main() {
+    Node root("док", {Node("шлюз"), Node("склад", {Node("ящик")})});
+    root.all([](const std::string& name) { std::cout << name << '\n'; });
+}
+
+=== output 3
+док
+шлюз
+склад
+ящик
+
+=== mode 4
+run
+
+=== example 4
+#include <iostream>
+#include <string>
+#include <vector>
+
+int main() {
+    std::vector<std::string> tasks = {"обход", "обход", "связь"};
+    for (std::size_t i = 0; i < tasks.size(); i++)
+        if (tasks[i] == "обход") tasks.erase(tasks.begin() + i);
+    for (const auto& task : tasks) std::cout << task << '\n';
+}
+
+=== output 4
+обход
+связь
+
+=== text Менять список во время обхода нельзя: итератор замечает это и бросает `InvalidOperationException`. Обойди копию, `tasks.ToList()`, или вызови `RemoveAll`.
+Менять вектор во время обхода опасно: элементы сдвинулись, и цикл перешагнул через второй «обход». А в цикле `for (auto& task : tasks)` итератор после `erase` недействителен, и это неопределённое поведение. Удаляй через `std::erase(tasks, "обход")`.
+
+=== text - `yield return` выполняется по шагам и заново при каждом обходе.
+- Представления из `std::views` ленивы и считаются заново при каждом обходе.
+
+=== dp-ex-047 starter
+#include <functional>
+#include <iostream>
+#include <string>
+#include <utility>
+#include <vector>
+
+class Node {
+public:
+    Node(std::string name, std::vector<Node> children = {}) : name(std::move(name)), children(std::move(children)) {}
+
+    bool all(const std::function<bool(const std::string&)>& visit) const {
+        return visit(name);
+    }
+
+private:
+    std::string name;
+    std::vector<Node> children;
+};
+
+int main() {
+    std::string wanted = "склад";
+    Node root("док", {Node("шлюз", {Node("трап")}), Node("склад", {Node("ящик")})});
+    int steps = 0;
+    root.all([&](const std::string& name) {
+        steps++;
+        std::cout << name << ' ';
+        return name != wanted;
+    });
+    std::cout << "| шагов " << steps << '\n';
+}
+
+=== dp-ex-047 solution
+#include <functional>
+#include <iostream>
+#include <string>
+#include <utility>
+#include <vector>
+
+class Node {
+public:
+    Node(std::string name, std::vector<Node> children = {}) : name(std::move(name)), children(std::move(children)) {}
+
+    bool all(const std::function<bool(const std::string&)>& visit) const {
+        if (!visit(name)) return false;
+        for (const Node& child : children)
+            if (!child.all(visit)) return false;
+        return true;
+    }
+
+private:
+    std::string name;
+    std::vector<Node> children;
+};
+
+int main() {
+    std::string wanted = "склад";
+    Node root("док", {Node("шлюз", {Node("трап")}), Node("склад", {Node("ящик")})});
+    int steps = 0;
+    root.all([&](const std::string& name) {
+        steps++;
+        std::cout << name << ' ';
+        return name != wanted;
+    });
+    std::cout << "| шагов " << steps << '\n';
+}
+
+=== dp-ex-047 statement
+Напиши `all`: сначала имя узла, потом все вложенные узлы слева направо. Функция `visit` возвращает `false`, когда клиент нашёл нужное. Тогда обход должен остановиться на всех уровнях.
+
+=== dp-ex-047 hint 1
+Что вернуть родителю, если ребёнок получил `false`?
+
+=== dp-ex-047 hint 2
+Обойди детей и вызови у каждого `child.all(visit)`. Если вернулось `false`, сразу верни `false` и сам.
+
+=== dp-ex-047 hint 3
+for (const Node& child : children) if (!child.all(visit)) return false;
+
+=== dp-ex-047 data
+wanted = "склад"; ==> wanted = "ящик";
+wanted = "склад"; ==> wanted = "нет такого";
+
+=== dp-ex-048 starter
+#include <iostream>
+#include <optional>
+#include <string>
+#include <vector>
+
+std::vector<std::string> loadPage(int number) {
+    std::cout << "[страница " << number << "]\n";
+    if (number >= 3) return {};
+    std::string title = "запись " + std::to_string(number);
+    return {title + "а", title + "б"};
+}
+
+class Records {
+public:
+    Records() {
+        for (int number = 0;; number++) {
+            auto next = loadPage(number);
+            if (next.empty()) break;
+            page.insert(page.end(), next.begin(), next.end());
+        }
+    }
+
+    std::optional<std::string> next() {
+        if (index == page.size()) return std::nullopt;
+        return page[index++];
+    }
+
+private:
+    std::vector<std::string> page;
+    std::size_t index = 0;
+};
+
+int main() {
+    int take = 2;
+    Records records;
+    for (int i = 0; i < take; i++) {
+        auto record = records.next();
+        if (!record) break;
+        std::cout << *record << '\n';
+    }
+}
+
+=== dp-ex-048 solution
+#include <iostream>
+#include <optional>
+#include <string>
+#include <vector>
+
+std::vector<std::string> loadPage(int number) {
+    std::cout << "[страница " << number << "]\n";
+    if (number >= 3) return {};
+    std::string title = "запись " + std::to_string(number);
+    return {title + "а", title + "б"};
+}
+
+class Records {
+public:
+    std::optional<std::string> next() {
+        if (index == page.size()) {
+            page = loadPage(number++);
+            index = 0;
+            if (page.empty()) return std::nullopt;
+        }
+        return page[index++];
+    }
+
+private:
+    std::vector<std::string> page;
+    std::size_t index = 0;
+    int number = 0;
+};
+
+int main() {
+    int take = 2;
+    Records records;
+    for (int i = 0; i < take; i++) {
+        auto record = records.next();
+        if (!record) break;
+        std::cout << *record << '\n';
+    }
+}
+
+=== dp-ex-048 statement
+`Records` загружает все страницы сразу, в конструкторе. Перепиши его так, чтобы `next` загружал страницу, только когда до неё дошли. Пустая страница означает конец.
+
+=== dp-ex-048 hint 2
+Храни текущую страницу и место в ней. Когда страница кончилась, загрузи следующую и начни с её начала.
+
+=== dp-ex-048 hint 3
+if (index == page.size()) { page = loadPage(number++); index = 0; }
+
+=== rename
+All all
+GetEnumerator getEnumerator
+List list
+Load load
+Records records
+foreach for

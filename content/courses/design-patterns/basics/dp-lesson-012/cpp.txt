@@ -1,0 +1,272 @@
+=== example 1
+#include <iostream>
+#include <string>
+
+struct Document {
+    std::string title;
+};
+
+int main() {
+    Document original{"Шаблон"};
+    Document& alias = original;
+    alias.title = "Отчёт";
+    std::cout << original.title << '\n';
+}
+
+=== example 2
+#include <iostream>
+#include <memory>
+#include <string>
+#include <vector>
+
+struct Document {
+    std::string title;
+    std::shared_ptr<std::vector<std::string>> sections;
+};
+
+int main() {
+    Document original{"Шаблон", std::make_shared<std::vector<std::string>>(1, "итоги")};
+    Document copy = original;
+    copy.title = "Отчёт";
+    copy.sections->push_back("графики");
+    std::cout << original.title << ": " << original.sections->at(0) << ", " << original.sections->at(1) << '\n';
+}
+
+=== dp-q-123
+В структуре лежит указатель. Что напечатает программа?
+---
+#include <iostream>
+#include <memory>
+#include <string>
+
+struct Plan {
+    std::string name;
+    std::shared_ptr<int> steps;
+};
+
+int main() {
+    Plan first{"смена", std::make_shared<int>(1)};
+    Plan second = first;
+    second.name = "ночь";
+    ++*second.steps;
+    std::cout << first.name << ' ' << *first.steps;
+}
+= смена 2
+> Копирование структуры копирует каждое поле. Имя у копии своё, а указатель показывает на то же число.
+
+=== example 3
+#include <iostream>
+#include <string>
+#include <vector>
+
+struct Document {
+    std::string title;
+    std::vector<std::string> sections;
+};
+
+void show(const Document& document) {
+    for (std::size_t i = 0; i < document.sections.size(); i++)
+        std::cout << (i ? ", " : "") << document.sections[i];
+    std::cout << '\n';
+}
+
+int main() {
+    Document original{"Шаблон", {"итоги"}};
+    Document copy = original;
+    copy.sections.push_back("графики");
+    show(original);
+    show(copy);
+}
+
+=== dp-q-124
+В векторе лежат `std::shared_ptr<Section>`. Достаточно ли скопировать вектор?
+- [x] Нет: вектор новый, но объекты по указателям общие
+- [ ] Да: вектор всегда копирует всё содержимое
+- [ ] Да, если класс `Section` объявлен `final`
+> Копировать нужно каждый уровень, который хранится по указателю. Если хранить сами объекты, `std::vector<Section>`, вектор скопирует их без твоей помощи.
+
+=== text `MemberwiseClone` копирует значения полей. Для списка значение поля — это ссылка, поэтому обе копии указывают на один список. Такую копию называют поверхностной.
+Структура копируется по полям. Для `shared_ptr` значение поля — это адрес, поэтому обе копии указывают на один вектор. Такую копию называют поверхностной.
+
+=== text Готовый интерфейс `ICloneable` в новом коде не советуют использовать: он не говорит, глубокая копия или поверхностная, и возвращает `object`. Лучше свой метод с понятным именем, например `DeepClone`.
+Когда в полях лежат сами значения, `std::string` и `std::vector`, обычная копия в C++ уже глубокая. Свой метод `clone` нужен для другого: скопировать объект через указатель на базовый класс, не зная точного типа.
+
+=== text глубокая копия вообще не нужна: `with` хватает.
+глубокая копия вообще не нужна: общий `shared_ptr<const T>` безопасен.
+
+=== text - `MemberwiseClone` и `with` делают поверхностную копию.
+- Копия структуры с указателями — поверхностная, со значениями — глубокая.
+
+=== dp-ex-023 starter
+#include <iostream>
+#include <memory>
+#include <string>
+#include <vector>
+
+struct Document {
+    std::string title;
+    std::shared_ptr<std::vector<std::string>> sections;
+
+    Document clone() const {
+        return {title, sections};
+    }
+};
+
+void show(const Document& document) {
+    std::cout << document.title << ": ";
+    for (std::size_t i = 0; i < document.sections->size(); i++)
+        std::cout << (i ? ", " : "") << (*document.sections)[i];
+    std::cout << '\n';
+}
+
+int main() {
+    Document original{"Шаблон", std::make_shared<std::vector<std::string>>()};
+    original.sections->assign({"итоги", "риски"});
+    Document copy = original.clone();
+    copy.title = "Отчёт";
+    copy.sections->push_back("графики");
+    show(original);
+    show(copy);
+}
+
+=== dp-ex-023 solution
+#include <iostream>
+#include <memory>
+#include <string>
+#include <vector>
+
+struct Document {
+    std::string title;
+    std::shared_ptr<std::vector<std::string>> sections;
+
+    Document clone() const {
+        return {title, std::make_shared<std::vector<std::string>>(*sections)};
+    }
+};
+
+void show(const Document& document) {
+    std::cout << document.title << ": ";
+    for (std::size_t i = 0; i < document.sections->size(); i++)
+        std::cout << (i ? ", " : "") << (*document.sections)[i];
+    std::cout << '\n';
+}
+
+int main() {
+    Document original{"Шаблон", std::make_shared<std::vector<std::string>>()};
+    original.sections->assign({"итоги", "риски"});
+    Document copy = original.clone();
+    copy.title = "Отчёт";
+    copy.sections->push_back("графики");
+    show(original);
+    show(copy);
+}
+
+=== dp-ex-023 statement
+`clone` отдаёт копии тот же `shared_ptr`, поэтому правка отчёта меняет шаблон. Сделай глубокую копию.
+
+=== dp-ex-023 hint 2
+Строка копируется сама, а для вектора нужен новый `std::make_shared`, построенный из старого.
+
+=== dp-ex-023 hint 3
+return {title, std::make_shared<std::vector<std::string>>(*sections)};
+
+=== dp-ex-023 data
+copy.sections->push_back("графики"); ==> copy.sections->clear();
+copy.sections->push_back("графики"); ==> copy.sections->front() = "вывод";
+
+=== dp-ex-024 starter
+#include <iostream>
+#include <memory>
+#include <string>
+#include <utility>
+#include <vector>
+
+class Unit {
+public:
+    int health;
+    Unit(std::string name, int health) : health(health), title(std::move(name)) {}
+    const std::string& name() const { return title; }
+
+private:
+    std::string title;
+};
+
+struct Squad {
+    std::vector<std::shared_ptr<Unit>> units;
+
+    Squad clone() const {
+        return {units};
+    }
+
+    void show(const std::string& title) const {
+        std::cout << title << ": ";
+        for (std::size_t i = 0; i < units.size(); i++)
+            std::cout << (i ? ", " : "") << units[i]->name() << ' ' << units[i]->health;
+        std::cout << '\n';
+    }
+};
+
+int main() {
+    Squad prototype{{std::make_shared<Unit>("дрон", 100), std::make_shared<Unit>("танк", 300)}};
+    Squad wave = prototype.clone();
+    wave.units[0]->health -= 30;
+    prototype.show("образец");
+    wave.show("волна");
+}
+
+=== dp-ex-024 solution
+#include <iostream>
+#include <memory>
+#include <string>
+#include <utility>
+#include <vector>
+
+class Unit {
+public:
+    int health;
+    Unit(std::string name, int health) : health(health), title(std::move(name)) {}
+    const std::string& name() const { return title; }
+    std::shared_ptr<Unit> clone() const { return std::make_shared<Unit>(title, health); }
+
+private:
+    std::string title;
+};
+
+struct Squad {
+    std::vector<std::shared_ptr<Unit>> units;
+
+    Squad clone() const {
+        Squad copy;
+        for (const auto& unit : units) copy.units.push_back(unit->clone());
+        return copy;
+    }
+
+    void show(const std::string& title) const {
+        std::cout << title << ": ";
+        for (std::size_t i = 0; i < units.size(); i++)
+            std::cout << (i ? ", " : "") << units[i]->name() << ' ' << units[i]->health;
+        std::cout << '\n';
+    }
+};
+
+int main() {
+    Squad prototype{{std::make_shared<Unit>("дрон", 100), std::make_shared<Unit>("танк", 300)}};
+    Squad wave = prototype.clone();
+    wave.units[0]->health -= 30;
+    prototype.show("образец");
+    wave.show("волна");
+}
+
+=== dp-ex-024 hint 3
+for (const auto& unit : units) copy.units.push_back(unit->clone());
+
+=== dp-ex-024 data
+wave.units[0]->health -= 30; ==> wave.units[1]->health = 0;
+wave.units[0]->health -= 30; ==> wave.units.erase(wave.units.begin());
+
+=== rename
+Clone clone
+List list
+Sections sections
+Title title
+Units units

@@ -1,0 +1,250 @@
+=== example 1
+class Score:
+    def __init__(self):
+        self._total = 0
+        self.changed = []
+
+    def add(self, points):
+        self._total += points
+        for handler in self.changed:
+            handler(self._total)
+
+
+def achievement(value):
+    if value >= 100:
+        print("достижение!")
+
+
+score = Score()
+score.changed.append(lambda value: print("на экране", value))
+score.changed.append(achievement)
+score.add(60)
+score.add(50)
+
+=== text ## Событие в C#
+## Список подписчиков
+
+=== text В C# этот список встроен в `event`. Снаружи с событием можно только подписаться (`+=`) и отписаться (`-=`): вызвать его или стереть чужие подписки нельзя.
+Готового события в Python нет, и это обычный список функций. Открытый список позволяет постороннему стереть чужие подписки, поэтому его прячут за методом `subscribe`.
+
+=== text `?.Invoke` нужен потому, что событие без подписчиков равно `null`.
+Когда подписчиков нет, цикл просто не выполнится ни разу.
+
+=== dp-q-273
+Чем метод `subscribe` лучше открытого списка `changed`?
+- [x] Посторонний не сможет вызвать подписчиков или стереть их через `clear`
+- [ ] Метод вызывает обработчики одновременно в разных потоках
+- [ ] Метод сам отписывает закрытые окна
+> Обработчики вызываются по очереди, в том же потоке и в порядке подписки. А отписка — забота подписчика.
+
+=== bug 1
+После закрытия окно всё равно получает обновления, а программа падает с `ValueError`. Какая строка не работает?
+---
+class Window:
+    def open(self):
+        self._score.changed.append(lambda v: self._show(v))
+    def close(self):
+        self._score.changed.remove(lambda v: self._show(v)) <-
+    def _show(self, value):
+        print(value)
+> Во второй строке создаётся новая лямбда, а не та, которую подписали, и `remove` её не находит. Отписывают тот же метод: `append(self._show)` и `remove(self._show)`.
+
+=== text Событие хранит ссылку на подписчика. Пока жив источник, живо и закрытое окно со всеми данными: сборщик мусора не вправе его убрать. Это самая частая утечка памяти в приложениях на C#, и в Unity тоже: подписку в `OnEnable` снимают в `OnDisable`.
+Список хранит ссылку на подписчика. Пока жив источник, живо и закрытое окно со всеми данными: сборщик мусора не вправе его убрать. Это частая утечка памяти. Иногда вместо списка берут `weakref.WeakSet`: он не держит подписчиков.
+
+=== example 2
+from contextlib import contextmanager
+
+
+class Score:
+    def __init__(self):
+        self._handlers = []
+
+    def set(self, value):
+        for handler in list(self._handlers):
+            handler(value)
+
+    @contextmanager
+    def subscribe(self, handler):
+        self._handlers.append(handler)
+        try:
+            yield
+        finally:
+            self._handlers.remove(handler)
+
+
+score = Score()
+with score.subscribe(lambda value: print("окно видит", value)):
+    score.set(10)
+score.set(20)
+print("окно закрыто")
+
+=== text `using` вызовет `Dispose` при выходе из блока, даже если внутри случится ошибка.
+`with` выполнит часть `finally` при выходе из блока, даже если внутри случится ошибка.
+
+=== dp-q-274
+Первый подписчик бросает исключение. Что напечатает программа?
+---
+def broken():
+    raise RuntimeError("сбой")
+
+
+handlers = [broken, lambda: print("второй подписчик")]
+try:
+    for handler in handlers:
+        handler()
+except RuntimeError:
+    print("ошибка у источника")
+= ошибка у источника
+> Исключение прервало рассылку и вернулось к источнику. Второй подписчик ничего не узнал. Если это недопустимо, источник вызывает каждый обработчик в своём `try`.
+
+=== dp-ex-053 starter
+class Score:
+    def __init__(self):
+        self._total = 0
+        self._handlers = []
+
+    def subscribe(self, handler):
+        self._handlers.append(handler)
+
+    def add(self, points):
+        self._total += points
+        self._handlers[0](self._total)
+
+
+score = Score()
+seen = []
+score.subscribe(lambda value: print("счёт", value))
+score.subscribe(seen.append)
+for points in [10, 0, 25]:
+    score.add(points)
+print("рекорд", max(seen, default=0))
+
+=== dp-ex-053 solution
+class Score:
+    def __init__(self):
+        self._total = 0
+        self._handlers = []
+
+    def subscribe(self, handler):
+        self._handlers.append(handler)
+
+    def add(self, points):
+        if points == 0:
+            return
+        self._total += points
+        for handler in self._handlers:
+            handler(self._total)
+
+
+score = Score()
+score.add(5)
+seen = []
+score.subscribe(lambda value: print("счёт", value))
+score.subscribe(seen.append)
+for points in [10, 0, 25]:
+    score.add(points)
+print("рекорд", max(seen, default=0))
+
+=== dp-ex-053 statement
+`add` вызывает только первого подписчика и падает, если подписчиков нет. Сообщай всем и только тогда, когда счёт действительно изменился. Проверь себя: до первой подписки добавь `score.add(5)`.
+
+=== dp-ex-053 hint 2
+Если очков 0, выйди сразу. Иначе пройди циклом по всем обработчикам.
+
+=== dp-ex-053 hint 3
+for handler in self._handlers: handler(self._total)
+
+=== dp-ex-053 data
+[10, 0, 25] ==> [0, 0]
+[10, 0, 25] ==> [50, -20]
+
+=== dp-ex-054 starter
+class Score:
+    def __init__(self):
+        self.handlers = []
+
+    def set(self, value):
+        for handler in list(self.handlers):
+            handler(value)
+
+
+class Window:
+    def __init__(self, score):
+        self._score = score
+        self.seen = 0
+        score.handlers.append(lambda value: self._show(value))
+
+    def close(self):
+        handler = lambda value: self._show(value)
+        if handler in self._score.handlers:
+            self._score.handlers.remove(handler)
+
+    def _show(self, value):
+        self.seen += 1
+        print("окно:", value)
+
+
+extra = 1
+score = Score()
+window = Window(score)
+score.set(10)
+window.close()
+window.close()
+for i in range(extra):
+    score.set(100 + i)
+print(f"окно видело обновлений: {window.seen}, подписчиков: {len(score.handlers)}")
+
+=== dp-ex-054 solution
+class Score:
+    def __init__(self):
+        self.handlers = []
+
+    def set(self, value):
+        for handler in list(self.handlers):
+            handler(value)
+
+
+class Window:
+    def __init__(self, score):
+        self._score = score
+        self.seen = 0
+        score.handlers.append(self._show)
+
+    def close(self):
+        if self._show in self._score.handlers:
+            self._score.handlers.remove(self._show)
+
+    def _show(self, value):
+        self.seen += 1
+        print("окно:", value)
+
+
+extra = 1
+score = Score()
+window = Window(score)
+score.set(10)
+window.close()
+window.close()
+for i in range(extra):
+    score.set(100 + i)
+print(f"окно видело обновлений: {window.seen}, подписчиков: {len(score.handlers)}")
+
+=== dp-ex-054 hint 2
+Подпиши и отпиши один и тот же метод `_show`.
+
+=== dp-ex-054 hint 3
+if self._show in self._score.handlers: self._score.handlers.remove(self._show)
+
+=== dp-ex-054 explanation
+`remove` бросает исключение, если элемента нет. Проверка `in` делает второй `close` безопасным.
+
+=== dp-ex-054 data
+extra = 1 ==> extra = 3
+score.set(10) ==> score.set(77)
+
+=== rename
+Add add
+Close close
+Dispose dispose
+Show show

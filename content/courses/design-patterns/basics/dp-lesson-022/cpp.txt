@@ -1,0 +1,371 @@
+=== example 1
+#include <iostream>
+#include <string>
+#include <utility>
+#include <vector>
+
+class Command {
+public:
+    virtual ~Command() = default;
+    virtual void execute() = 0;
+    virtual void undo() = 0;
+};
+
+class AddLine : public Command {
+public:
+    AddLine(std::vector<std::string>& lines, std::string line) : lines(lines), line(std::move(line)) {}
+    void execute() override { lines.push_back(line); }
+    void undo() override { lines.pop_back(); }
+
+private:
+    std::vector<std::string>& lines;
+    std::string line;
+};
+
+void show(const std::vector<std::string>& lines) {
+    for (std::size_t i = 0; i < lines.size(); i++) std::cout << (i ? ", " : "") << lines[i];
+    std::cout << '\n';
+}
+
+int main() {
+    std::vector<std::string> text = {"обход"};
+    AddLine add(text, "связь");
+    add.execute();
+    show(text);
+    add.undo();
+    show(text);
+}
+
+=== example 2
+#include <iostream>
+#include <memory>
+#include <stack>
+#include <string>
+#include <vector>
+
+class Command {
+public:
+    virtual ~Command() = default;
+    virtual void execute() = 0;
+    virtual void undo() = 0;
+};
+
+class RemoveLine : public Command {
+public:
+    RemoveLine(std::vector<std::string>& lines, int index) : lines(lines), index(index) {}
+
+    void execute() override {
+        removed = lines[index];
+        lines.erase(lines.begin() + index);
+    }
+    void undo() override { lines.insert(lines.begin() + index, removed); }
+
+private:
+    std::vector<std::string>& lines;
+    int index;
+    std::string removed;
+};
+
+int main() {
+    std::vector<std::string> lines = {"обход", "связь"};
+    std::stack<std::unique_ptr<Command>> history;
+    for (int i = 0; i < 2; i++) {
+        history.push(std::make_unique<RemoveLine>(lines, 0));
+        history.top()->execute();
+    }
+    std::cout << "строк: " << lines.size() << '\n';
+    for (; !history.empty(); history.pop()) history.top()->undo();
+    std::cout << lines[0] << ", " << lines[1] << '\n';
+}
+
+=== bug 1
+После отмены громкость стала 0 вместо 70. Какая строка виновата?
+---
+class SetVolume : public Command {
+public:
+    SetVolume(Player& player, int value) : player(player), value(value) {}
+    void execute() override { player.volume = value; } <-
+    void undo() override { player.volume = before; }
+private:
+    Player& player;
+    int value, before = 0;
+};
+> Прежнее значение нигде не сохранили, и `before` остался нулём. В `execute` сначала нужно записать `before = player.volume`.
+
+=== dp-q-224
+Кнопка просто запускает насос, ни отмены, ни очереди не нужно. Нужен ли класс-команда?
+- [x] Нет: достаточно `std::function<void()>`
+- [ ] Да: любое действие должно быть объектом
+- [ ] Да: иначе кнопка узнает о насосе
+> Функция тоже отделяет кнопку от насоса. Класс нужен, когда у действия есть своё состояние: отмена, имя для журнала, сохранение.
+
+=== text - Без отмены и очереди хватает `Action`.
+- Без отмены и очереди хватает `std::function`.
+
+=== text `Undo` достаёт последнюю
+Отмена достаёт последнюю
+
+=== order 1
+Что происходит, если отменить действие, а потом сделать новое?
+1. команда уходит из истории в стек повтора
+2. выполняется новая команда
+3. новая команда попадает в историю
+4. стек повтора очищается
+> Старое «будущее» больше не подходит к изменившемуся тексту, поэтому повторить его нельзя.
+
+=== dp-ex-043 starter
+#include <iostream>
+#include <stack>
+
+struct Point {
+    int x = 0, y = 0;
+};
+
+struct Hero {
+    Point position;
+};
+
+class MoveTo {
+public:
+    MoveTo(Hero& hero, Point target) : hero(hero), target(target) {}
+
+    void execute() {
+        hero.position = target;
+    }
+    void undo() { hero.position = {0, 0}; }
+
+private:
+    Hero& hero;
+    Point target;
+};
+
+int main() {
+    int undo = 1;
+    Hero hero{{5, 5}};
+    std::stack<MoveTo> history;
+    for (Point target : {Point{1, 0}, Point{4, 2}, Point{9, 9}}) {
+        history.emplace(hero, target);
+        history.top().execute();
+    }
+    for (int i = 0; i < undo; i++) {
+        history.top().undo();
+        history.pop();
+    }
+    std::cout << '(' << hero.position.x << ", " << hero.position.y << "), в истории " << history.size() << '\n';
+}
+
+=== dp-ex-043 solution
+#include <iostream>
+#include <stack>
+
+struct Point {
+    int x = 0, y = 0;
+};
+
+struct Hero {
+    Point position;
+};
+
+class MoveTo {
+public:
+    MoveTo(Hero& hero, Point target) : hero(hero), target(target) {}
+
+    void execute() {
+        before = hero.position;
+        hero.position = target;
+    }
+    void undo() { hero.position = before; }
+
+private:
+    Hero& hero;
+    Point target;
+    Point before;
+};
+
+int main() {
+    int undo = 1;
+    Hero hero{{5, 5}};
+    std::stack<MoveTo> history;
+    for (Point target : {Point{1, 0}, Point{4, 2}, Point{9, 9}}) {
+        history.emplace(hero, target);
+        history.top().execute();
+    }
+    for (int i = 0; i < undo; i++) {
+        history.top().undo();
+        history.pop();
+    }
+    std::cout << '(' << hero.position.x << ", " << hero.position.y << "), в истории " << history.size() << '\n';
+}
+
+=== dp-ex-044 starter
+#include <iostream>
+#include <memory>
+#include <sstream>
+#include <string>
+#include <utility>
+#include <vector>
+
+class Command {
+public:
+    virtual ~Command() = default;
+    virtual void execute() = 0;
+    virtual void undo() = 0;
+};
+
+using CommandPtr = std::shared_ptr<Command>;
+
+class Add : public Command {
+public:
+    Add(std::vector<std::string>& text, std::string value) : text(text), value(std::move(value)) {}
+    void execute() override { text.push_back(value); }
+    void undo() override { text.pop_back(); }
+
+private:
+    std::vector<std::string>& text;
+    std::string value;
+};
+
+class Editor {
+public:
+    void run(CommandPtr command) {
+        command->execute();
+        done.push_back(command);
+    }
+
+    void undo() {
+    }
+
+    void redo() {
+    }
+
+private:
+    std::vector<CommandPtr> done, undone;
+};
+
+int main() {
+    std::istringstream script("+a +b < < >");
+    std::vector<std::string> text;
+    Editor editor;
+    for (std::string step; script >> step;) {
+        if (step == "<") editor.undo();
+        else if (step == ">") editor.redo();
+        else editor.run(std::make_shared<Add>(text, step.substr(1)));
+        std::cout << step << " [";
+        for (std::size_t i = 0; i < text.size(); i++) std::cout << (i ? "," : "") << text[i];
+        std::cout << "]\n";
+    }
+}
+
+=== dp-ex-044 solution
+#include <iostream>
+#include <memory>
+#include <sstream>
+#include <string>
+#include <utility>
+#include <vector>
+
+class Command {
+public:
+    virtual ~Command() = default;
+    virtual void execute() = 0;
+    virtual void undo() = 0;
+};
+
+using CommandPtr = std::shared_ptr<Command>;
+
+class Add : public Command {
+public:
+    Add(std::vector<std::string>& text, std::string value) : text(text), value(std::move(value)) {}
+    void execute() override { text.push_back(value); }
+    void undo() override { text.pop_back(); }
+
+private:
+    std::vector<std::string>& text;
+    std::string value;
+};
+
+class Editor {
+public:
+    void run(CommandPtr command) {
+        command->execute();
+        done.push_back(command);
+        undone.clear();
+    }
+
+    void undo() {
+        if (done.empty()) return;
+        done.back()->undo();
+        undone.push_back(done.back());
+        done.pop_back();
+    }
+
+    void redo() {
+        if (undone.empty()) return;
+        undone.back()->execute();
+        done.push_back(undone.back());
+        undone.pop_back();
+    }
+
+private:
+    std::vector<CommandPtr> done, undone;
+};
+
+int main() {
+    std::istringstream script("+a +b < < >");
+    std::vector<std::string> text;
+    Editor editor;
+    for (std::string step; script >> step;) {
+        if (step == "<") editor.undo();
+        else if (step == ">") editor.redo();
+        else editor.run(std::make_shared<Add>(text, step.substr(1)));
+        std::cout << step << " [";
+        for (std::size_t i = 0; i < text.size(); i++) std::cout << (i ? "," : "") << text[i];
+        std::cout << "]\n";
+    }
+}
+
+=== dp-ex-044 output output
++a [a]
++b [a,b]
+< [a]
+< []
+> [a]
+
+
+=== dp-ex-044 output other-data
++a [a]
+< []
++b [b]
+> [b]
+> [b]
+
+
+=== dp-ex-044 output other-data-2
+< []
+> []
++a [a]
+
+
+=== dp-ex-044 statement
+Допиши `Editor`: `undo` отменяет последнюю команду и позволяет её повторить, `redo` выполняет её снова, а новая команда в `run` очищает повтор. Если отменять или повторять нечего, методы ничего не делают.
+
+=== dp-ex-044 hint 2
+`undo`: из `done` в `undone`. `redo`: обратно. `run` очищает `undone`.
+
+=== dp-ex-044 hint 3
+if (done.empty()) return; done.back()->undo(); undone.push_back(done.back()); done.pop_back();
+
+=== dp-ex-044 explanation
+`back` и `pop_back` на пустом векторе — неопределённое поведение, поэтому проверка `empty` обязательна.
+
+=== dp-ex-044 data
+"+a +b < < >" ==> "+a < +b > >"
+"+a +b < < >" ==> "< > +a"
+
+=== rename
+Do do
+Execute execute
+ICommand Command
+Position position
+Redo redo
+Undo undo

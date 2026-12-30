@@ -1,0 +1,247 @@
+=== example 1
+class Journal {
+    #lines = [];
+
+    add(line) {
+        this.#lines.push(line);
+    }
+
+    *[Symbol.iterator]() {
+        for (const line of this.#lines) yield line;
+    }
+}
+
+const journal = new Journal();
+journal.add("обход");
+journal.add("связь");
+for (const line of journal) console.log(line);
+
+=== text Дадим ему `foreach` и оставим внутренности закрытыми.
+Дадим ему цикл `for...of` и оставим внутренности закрытыми.
+
+=== text кто-то вызвал у него `Clear`.
+кто-то записал ему `length = 0`.
+
+=== text Iterator отделяет обход от хранения. В C# паттерн встроен в язык: `IEnumerable<T>` говорит «меня можно обойти», `IEnumerator<T>` помнит место. Слово `yield return` просит компилятор написать `IEnumerator` за тебя. Вторая строка с `GetEnumerator` — старый интерфейс без типа, его требует `IEnumerable<T>`.
+Iterator отделяет обход от хранения. В JavaScript паттерн встроен в язык: метод `Symbol.iterator` говорит «меня можно обойти», а итератор с методом `next` помнит место. Звёздочка и слово `yield` превращают метод в генератор, готовый итератор.
+
+=== dp-q-243
+В каком порядке появятся строки?
+---
+function* numbers() {
+    for (let i = 1; i <= 100; i++) {
+        console.log(`готовлю ${i}`);
+        yield i;
+    }
+}
+
+for (const n of numbers()) {
+    console.log(`взял ${n}`);
+    if (n === 2) break;
+}
+= готовлю 1
+= взял 1
+= готовлю 2
+= взял 2
+> Генератор останавливается на каждом `yield` и продолжает, когда попросят следующий элемент. До 100 дело не дошло: чисел взяли два.
+
+=== example 2
+let calls = 0;
+
+function* load() {
+    calls++;
+    yield 3;
+    yield 8;
+}
+
+function total(numbers) {
+    let sum = 0;
+    for (const n of numbers) sum += n;
+    return sum;
+}
+
+const query = load();
+console.log(`после создания: ${calls}`);
+console.log(total(query));
+console.log(total(query));
+console.log(`загрузок: ${calls}`);
+
+=== output 2
+после создания: 0
+11
+0
+загрузок: 1
+
+=== text Создание последовательности ничего не выполнило, а каждый обход начал всё заново. Если загрузка дорогая, результат сохраняют: `var data = Load().ToList();`.
+Создание генератора ничего не выполнило, а второй обход получил пустоту: генератор одноразовый и уже закончился. Если данные нужны дважды, результат сохраняют: `const data = [...load()];`.
+
+=== dp-q-244
+Генератор проверяет аргумент и бросает исключение в первой строке. Когда вызывающий его увидит?
+- [x] При первом шаге обхода, а не при вызове функции
+- [ ] Сразу при вызове функции
+- [ ] Никогда: `yield` поглощает исключения
+> Тело не начинает работать, пока не попросят первый элемент. Поэтому проверку выносят в обычную функцию, а она возвращает результат генератора.
+
+=== example 3
+class TreeNode {
+    #name;
+    #children;
+
+    constructor(name, ...children) {
+        this.#name = name;
+        this.#children = children;
+    }
+
+    *all() {
+        yield this.#name;
+        for (const child of this.#children) yield* child.all();
+    }
+}
+
+const root = new TreeNode("док", new TreeNode("шлюз"), new TreeNode("склад", new TreeNode("ящик")));
+console.log([...root.all()].join(" "));
+
+=== mode 4
+run
+
+=== example 4
+const tasks = ["обход", "обход", "связь"];
+for (const task of tasks) {
+    if (task === "обход") tasks.splice(tasks.indexOf(task), 1);
+}
+console.log(tasks.join(", "));
+
+=== output 4
+обход, связь
+
+=== text Менять список во время обхода нельзя: итератор замечает это и бросает `InvalidOperationException`. Обойди копию, `tasks.ToList()`, или вызови `RemoveAll`.
+Менять массив во время обхода нельзя: после удаления элементы сдвинулись, и цикл перешагнул через второй «обход». Ошибки при этом нет. Обойди копию, `[...tasks]`, или собери новый массив: `tasks.filter(task => task !== "обход")`.
+
+=== text - `yield return` выполняется по шагам и заново при каждом обходе.
+- `yield` выполняется по шагам, а генератор обходят только один раз.
+
+=== dp-ex-047 starter
+class TreeNode {
+    #name;
+    #children;
+
+    constructor(name, ...children) {
+        this.#name = name;
+        this.#children = children;
+    }
+
+    *all() {
+        yield this.#name;
+    }
+}
+
+const wanted = "склад";
+const gate = new TreeNode("шлюз", new TreeNode("трап"));
+const store = new TreeNode("склад", new TreeNode("ящик"));
+const root = new TreeNode("док", gate, store);
+
+const visited = [];
+for (const name of root.all()) {
+    visited.push(name);
+    if (name === wanted) break;
+}
+console.log(`${visited.join(" ")} | шагов ${visited.length}`);
+
+=== dp-ex-047 solution
+class TreeNode {
+    #name;
+    #children;
+
+    constructor(name, ...children) {
+        this.#name = name;
+        this.#children = children;
+    }
+
+    *all() {
+        yield this.#name;
+        for (const child of this.#children) yield* child.all();
+    }
+}
+
+const wanted = "склад";
+const gate = new TreeNode("шлюз", new TreeNode("трап"));
+const store = new TreeNode("склад", new TreeNode("ящик"));
+const root = new TreeNode("док", gate, store);
+
+const visited = [];
+for (const name of root.all()) {
+    visited.push(name);
+    if (name === wanted) break;
+}
+console.log(`${visited.join(" ")} | шагов ${visited.length}`);
+
+=== dp-ex-047 hint 2
+Внутри цикла по детям отдай всё, что вернул `child.all()`. Для этого есть `yield*`.
+
+=== dp-ex-047 hint 3
+for (const child of this.#children) yield* child.all();
+
+=== dp-ex-047 data
+= "склад"; ==> = "ящик";
+= "склад"; ==> = "нет такого";
+
+=== dp-ex-048 starter
+function loadPage(number) {
+    console.log(`[страница ${number}]`);
+    return number < 3 ? [`запись ${number}а`, `запись ${number}б`] : [];
+}
+
+function records() {
+    const result = [];
+    for (let number = 0; ; number++) {
+        const page = loadPage(number);
+        if (page.length === 0) return result;
+        result.push(...page);
+    }
+}
+
+const take = 2;
+let taken = 0;
+for (const record of records()) {
+    console.log(record);
+    if (++taken === take) break;
+}
+
+=== dp-ex-048 solution
+function loadPage(number) {
+    console.log(`[страница ${number}]`);
+    return number < 3 ? [`запись ${number}а`, `запись ${number}б`] : [];
+}
+
+function* records() {
+    for (let number = 0; ; number++) {
+        const page = loadPage(number);
+        if (page.length === 0) return;
+        yield* page;
+    }
+}
+
+const take = 2;
+let taken = 0;
+for (const record of records()) {
+    console.log(record);
+    if (++taken === take) break;
+}
+
+=== dp-ex-048 statement
+`records` загружает все страницы сразу. Перепиши его генератором с `yield`, чтобы страница загружалась, только когда до неё дошли. Пустая страница означает конец.
+
+=== dp-ex-048 hint 3
+if (page.length === 0) return; yield* page;
+
+=== dp-ex-048 data
+const take = 2; ==> const take = 3;
+const take = 2; ==> const take = 100;
+
+=== rename
+All all
+GetEnumerator getEnumerator
+List list
+Load load
+Records records
+foreach for...of

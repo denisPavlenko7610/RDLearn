@@ -1,0 +1,254 @@
+=== example 1
+const kinds = 4;
+const channels = 3;
+console.log(`одно дерево: ${kinds * channels} классов`);
+console.log(`две оси: ${kinds + channels} классов`);
+
+=== example 2
+interface Channel {
+    deliver(line: string): void;
+}
+
+class Radio implements Channel {
+    deliver(line: string): void {
+        console.log(`[радио] ${line}`);
+    }
+}
+
+class Board implements Channel {
+    deliver(line: string): void {
+        console.log(`[табло] ${line}`);
+    }
+}
+
+abstract class Message {
+    protected channel: Channel;
+
+    constructor(channel: Channel) {
+        this.channel = channel;
+    }
+
+    abstract send(text: string): void;
+}
+
+class Alarm extends Message {
+    send(text: string): void {
+        this.channel.deliver(`ТРЕВОГА: ${text.toUpperCase()}`);
+    }
+}
+
+class Report extends Message {
+    send(text: string): void {
+        this.channel.deliver(`отчёт: ${text}`);
+    }
+}
+
+for (const channel of [new Radio(), new Board()]) {
+    new Alarm(channel).send("дым в отсеке 3");
+    new Report(channel).send("смена окончена");
+}
+
+=== dp-ex-029 starter
+interface Renderer {
+    shape(name: string, size: number): void;
+}
+
+class TextRenderer implements Renderer {
+    shape(name: string, size: number): void {
+        console.log(`${name} размера ${size}`);
+    }
+}
+
+class SvgRenderer implements Renderer {
+    shape(name: string, size: number): void {
+        console.log(`<${name} size="${size}" />`);
+    }
+}
+
+abstract class Figure {
+    protected renderer: Renderer;
+    protected size: number;
+
+    constructor(renderer: Renderer, size: number) {
+        this.renderer = renderer;
+        this.size = size;
+    }
+
+    abstract draw(): void;
+}
+
+class Circle extends Figure {
+    draw(): void {
+        console.log(`круг размера ${this.size}`);
+    }
+}
+
+class Box extends Figure {
+    draw(): void {
+        console.log(`коробка размера ${this.size}`);
+    }
+}
+
+const size = 5;
+for (const renderer of [new TextRenderer(), new SvgRenderer()]) {
+    for (const figure of [new Circle(renderer, size), new Box(renderer, size)]) figure.draw();
+}
+
+=== dp-ex-029 solution
+interface Renderer {
+    shape(name: string, size: number): void;
+}
+
+class TextRenderer implements Renderer {
+    shape(name: string, size: number): void {
+        console.log(`${name} размера ${size}`);
+    }
+}
+
+class SvgRenderer implements Renderer {
+    shape(name: string, size: number): void {
+        console.log(`<${name} size="${size}" />`);
+    }
+}
+
+abstract class Figure {
+    protected renderer: Renderer;
+    protected size: number;
+
+    constructor(renderer: Renderer, size: number) {
+        this.renderer = renderer;
+        this.size = size;
+    }
+
+    abstract draw(): void;
+}
+
+class Circle extends Figure {
+    draw(): void {
+        this.renderer.shape("круг", this.size);
+    }
+}
+
+class Box extends Figure {
+    draw(): void {
+        this.renderer.shape("коробка", this.size);
+    }
+}
+
+const size = 5;
+for (const renderer of [new TextRenderer(), new SvgRenderer()]) {
+    for (const figure of [new Circle(renderer, size), new Box(renderer, size)]) figure.draw();
+}
+
+=== dp-ex-029 statement
+`Circle` и `Box` рисуют себя только текстом. Поручи это рендереру: круг вызывает `shape("круг", размер)`, коробка — `shape("коробка", размер)`. Как это выглядит, решает рендерер.
+
+=== dp-ex-029 hint 3
+this.renderer.shape("круг", this.size);
+
+=== dp-ex-029 data
+const size = 5; ==> const size = 1;
+[new TextRenderer(), new SvgRenderer()] ==> [new SvgRenderer()]
+
+=== dp-ex-030 starter
+interface Device {
+    level: number;
+}
+
+class Speaker implements Device {
+    level = 20;
+}
+
+class Remote {
+    protected device: Device;
+
+    constructor(device: Device) {
+        this.device = device;
+    }
+
+    up(): void {
+        this.device.level += 4;
+    }
+}
+
+class MuteRemote extends Remote {
+    mute(): void {
+        this.device.level = 0;
+    }
+}
+
+const devices: Device[] = [new Speaker()];
+for (const device of devices) {
+    const remote = new MuteRemote(device);
+    for (let i = 0; i < 3; i++) remote.up();
+    console.log(`${device.constructor.name}: ${device.level}`);
+    remote.mute();
+    console.log(`${device.constructor.name}: ${device.level}`);
+}
+
+=== dp-ex-030 solution
+interface Device {
+    level: number;
+}
+
+class Speaker implements Device {
+    level = 20;
+}
+
+class Lamp implements Device {
+    #level = 0;
+
+    get level(): number {
+        return this.#level;
+    }
+
+    set level(value: number) {
+        this.#level = Math.min(Math.max(value, 0), 10);
+    }
+}
+
+class Remote {
+    protected device: Device;
+
+    constructor(device: Device) {
+        this.device = device;
+    }
+
+    up(): void {
+        this.device.level += 4;
+    }
+}
+
+class MuteRemote extends Remote {
+    mute(): void {
+        this.device.level = 0;
+    }
+}
+
+const devices: Device[] = [new Speaker(), new Lamp()];
+for (const device of devices) {
+    const remote = new MuteRemote(device);
+    for (let i = 0; i < 3; i++) remote.up();
+    console.log(`${device.constructor.name}: ${device.level}`);
+    remote.mute();
+    console.log(`${device.constructor.name}: ${device.level}`);
+}
+
+=== dp-ex-030 hint 2
+Сделай `level` парой `get` и `set` и ограничь значение при записи.
+
+=== dp-ex-030 hint 3
+this.#level = Math.min(Math.max(value, 0), 10);
+
+=== dp-ex-030 data
+for (let i = 0; i < 3; i++) ==> for (let i = 0; i < 1; i++)
+for (let i = 0; i < 3; i++) ==> for (let i = 0; i < 9; i++)
+
+=== rename
+Deliver deliver
+Draw draw
+IChannel Channel
+IDevice Device
+IRenderer Renderer
+Send send
+Shape shape

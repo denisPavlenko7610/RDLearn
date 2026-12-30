@@ -1,0 +1,226 @@
+=== example 1
+for (const modules of [3, 5, 10])
+    console.log(`модулей ${modules}: связей до ${modules * (modules - 1)}, через посредника ${modules}`);
+
+=== example 2
+interface Mediator {
+    notify(sender: object, signal: string): void;
+}
+
+class SmokeSensor {
+    #station: Mediator;
+
+    constructor(station: Mediator) {
+        this.#station = station;
+    }
+
+    detect(): void {
+        this.#station.notify(this, "дым");
+    }
+}
+
+class Station implements Mediator {
+    readonly smoke = new SmokeSensor(this);
+    readonly gate = {closed: false};
+    readonly lift = {stopped: false};
+
+    notify(sender: object, signal: string): void {
+        if (signal !== "дым") return;
+        this.lift.stopped = true;
+        this.gate.closed = true;
+    }
+}
+
+const station = new Station();
+station.smoke.detect();
+console.log(`шлюз закрыт: ${station.gate.closed}, лифт стоит: ${station.lift.stopped}`);
+
+=== dp-ex-049 starter
+class Field {
+    #changed: () => void;
+    value = "";
+
+    constructor(changed: () => void) {
+        this.#changed = changed;
+    }
+
+    set(value: string): void {
+        this.value = value;
+        this.#changed();
+    }
+
+    clear(): void {
+        this.value = "";
+    }
+}
+
+class OrderForm {
+    readonly delivery = new Field(() => this.#changed());
+    readonly address = new Field(() => this.#changed());
+    canSubmit = false;
+
+    #changed(): void {
+        this.canSubmit = true;
+    }
+}
+
+const form = new OrderForm();
+
+function show(step: string): void {
+    console.log(`${step}: адрес '${form.address.value}', отправить: ${form.canSubmit}`);
+}
+
+show("пусто");
+form.address.set("док 7");
+show("адрес");
+form.delivery.set("самовывоз");
+show("доставка");
+
+=== dp-ex-049 solution
+class Field {
+    #changed: () => void;
+    value = "";
+
+    constructor(changed: () => void) {
+        this.#changed = changed;
+    }
+
+    set(value: string): void {
+        this.value = value;
+        this.#changed();
+    }
+
+    clear(): void {
+        this.value = "";
+    }
+}
+
+class OrderForm {
+    readonly delivery = new Field(() => this.#changed());
+    readonly address = new Field(() => this.#changed());
+    canSubmit = false;
+
+    #changed(): void {
+        const pickup = this.delivery.value === "самовывоз";
+        if (pickup) this.address.clear();
+        this.canSubmit = pickup || this.address.value !== "";
+    }
+}
+
+const form = new OrderForm();
+
+function show(step: string): void {
+    console.log(`${step}: адрес '${form.address.value}', отправить: ${form.canSubmit}`);
+}
+
+show("пусто");
+form.address.set("док 7");
+show("адрес");
+form.delivery.set("самовывоз");
+show("доставка");
+
+=== dp-ex-049 statement
+Правила формы: при доставке `самовывоз` адрес не нужен и очищается, при другой доставке кнопка активна только с адресом. Допиши `#changed`, который вызывается после каждого изменения.
+
+=== dp-ex-049 hint 3
+this.canSubmit = pickup || this.address.value !== "";
+
+=== dp-ex-049 output output
+пусто: адрес '', отправить: false
+адрес: адрес 'док 7', отправить: true
+доставка: адрес '', отправить: true
+
+=== dp-ex-049 output other-data
+пусто: адрес '', отправить: false
+адрес: адрес 'док 7', отправить: true
+доставка: адрес 'док 7', отправить: true
+
+=== dp-ex-049 output other-data-2
+пусто: адрес '', отправить: false
+адрес: адрес '', отправить: false
+доставка: адрес '', отправить: true
+
+=== dp-ex-049 data
+form.delivery.set("самовывоз"); ==> form.delivery.set("курьер");
+form.address.set("док 7"); ==> form.address.set("");
+
+=== dp-ex-050 starter
+class Station {
+    #gate = {on: true};
+    #lift = {on: true};
+    #siren = {on: false};
+
+    get state(): string {
+        return `шлюз ${this.#gate.on}, лифт ${this.#lift.on}, сирена ${this.#siren.on}`;
+    }
+
+    notify(signal: string): void {
+        if (signal !== "дым") return;
+        this.#gate.on = false;
+        this.#lift.on = false;
+    }
+}
+
+const station = new Station();
+for (const signal of ["дым", "отбой"]) {
+    station.notify(signal);
+    console.log(`${signal}: ${station.state}`);
+}
+
+=== dp-ex-050 solution
+class Station {
+    #gate = {on: true};
+    #lift = {on: true};
+    #siren = {on: false};
+
+    get state(): string {
+        return `шлюз ${this.#gate.on}, лифт ${this.#lift.on}, сирена ${this.#siren.on}`;
+    }
+
+    notify(signal: string): void {
+        if (signal !== "дым" && signal !== "отбой") return;
+        const alarm = signal === "дым";
+        this.#gate.on = !alarm;
+        this.#lift.on = !alarm;
+        this.#siren.on = alarm;
+    }
+}
+
+const station = new Station();
+for (const signal of ["дым", "отбой"]) {
+    station.notify(signal);
+    console.log(`${signal}: ${station.state}`);
+}
+
+=== dp-ex-050 hint 3
+const alarm = signal === "дым"; this.#gate.on = !alarm; this.#siren.on = alarm;
+
+=== dp-ex-050 output output
+дым: шлюз false, лифт false, сирена true
+отбой: шлюз true, лифт true, сирена false
+
+=== dp-ex-050 output other-data
+дым: шлюз false, лифт false, сирена true
+пыль: шлюз false, лифт false, сирена true
+
+=== dp-ex-050 output other-data-2
+пыль: шлюз true, лифт true, сирена false
+
+=== dp-ex-050 data
+["дым", "отбой"] ==> ["дым", "пыль"]
+["дым", "отбой"] ==> ["пыль"]
+
+=== output 2
+шлюз закрыт: true, лифт стоит: true
+
+=== rename
+Address address
+CanSubmit canSubmit
+Changed changed
+Closed closed
+Detect detect
+IStation Mediator
+Notify notify
+On on
+Stopped stopped
+Value value

@@ -1,0 +1,171 @@
+=== example 1
+#include <iostream>
+
+class Till {
+public:
+    void sell(int count, int price) {
+        int total = count * price;
+        if (total > 100) total -= 10;
+        std::cout << "К оплате: " << total << '\n';
+    }
+};
+
+int main() {
+    Till().sell(3, 40);
+}
+
+=== example 2
+#include <iostream>
+
+class Calculator {
+public:
+    int total(int count, int price) const {
+        int total = count * price;
+        return total > 100 ? total - 10 : total;
+    }
+};
+
+class ReceiptPrinter {
+public:
+    void show(int total) const { std::cout << "К оплате: " << total << '\n'; }
+};
+
+int main() {
+    Calculator calculator;
+    ReceiptPrinter printer;
+    printer.show(calculator.total(3, 40));
+}
+
+=== dp-ex-001 starter
+#include <iostream>
+
+int total(int count, int price) {
+    int sum = count * price;
+    std::cout << (sum > 100 ? sum - 10 : sum) << '\n';
+    return 0;
+}
+
+int main() {
+    int fuel = total(3, 40);
+    int water = total(1, 50);
+    std::cout << "топливо " << fuel << ", вода " << water << ", всего " << fuel + water << '\n';
+}
+
+=== dp-ex-001 solution
+#include <iostream>
+
+int total(int count, int price) {
+    int sum = count * price;
+    return sum > 100 ? sum - 10 : sum;
+}
+
+int main() {
+    int fuel = total(3, 40);
+    int water = total(1, 50);
+    std::cout << "топливо " << fuel << ", вода " << water << ", всего " << fuel + water << '\n';
+}
+
+=== dp-ex-001 data
+total(3, 40) ==> total(2, 40)
+total(1, 50) ==> total(10, 50)
+
+=== dp-ex-002 starter
+#include <iostream>
+#include <string>
+#include <utility>
+#include <vector>
+
+class Output {
+public:
+    virtual ~Output() = default;
+    virtual void write(const std::string& text) = 0;
+};
+
+class ListOutput : public Output {
+public:
+    std::vector<std::string> lines;
+    void write(const std::string& text) override { lines.push_back(text); }
+};
+
+class Receipt {
+public:
+    void show(const std::vector<std::pair<std::string, int>>& items) {
+        int total = 0;
+        for (const auto& [name, price] : items) {
+            std::cout << name << ": " << price << '\n';
+            total += price;
+        }
+        std::cout << "итого: " << total << '\n';
+    }
+};
+
+int main() {
+    ListOutput output;
+    Receipt receipt;
+    receipt.show({{"масло", 40}, {"фильтр", 15}});
+    std::cout << "строк: " << output.lines.size() << '\n';
+    for (std::size_t i = 0; i < output.lines.size(); i++)
+        std::cout << (i ? " | " : "") << output.lines[i];
+    std::cout << '\n';
+}
+
+=== dp-ex-002 solution
+#include <iostream>
+#include <string>
+#include <utility>
+#include <vector>
+
+class Output {
+public:
+    virtual ~Output() = default;
+    virtual void write(const std::string& text) = 0;
+};
+
+class ListOutput : public Output {
+public:
+    std::vector<std::string> lines;
+    void write(const std::string& text) override { lines.push_back(text); }
+};
+
+class Receipt {
+public:
+    explicit Receipt(Output& output) : output(output) {}
+
+    void show(const std::vector<std::pair<std::string, int>>& items) {
+        int total = 0;
+        for (const auto& [name, price] : items) {
+            output.write(name + ": " + std::to_string(price));
+            total += price;
+        }
+        output.write("итого: " + std::to_string(total));
+    }
+
+private:
+    Output& output;
+};
+
+int main() {
+    ListOutput output;
+    Receipt receipt(output);
+    receipt.show({{"масло", 40}, {"фильтр", 15}});
+    std::cout << "строк: " << output.lines.size() << '\n';
+    for (std::size_t i = 0; i < output.lines.size(); i++)
+        std::cout << (i ? " | " : "") << output.lines[i];
+    std::cout << '\n';
+}
+
+=== dp-ex-002 hint 2
+Объяви конструктор `explicit Receipt(Output& output)`, сохрани ссылку в поле и создай `Receipt receipt(output)`.
+
+=== dp-ex-002 hint 3
+output.write(name + ": " + std::to_string(price));
+
+=== dp-ex-002 data
+{"масло", 40} ==> {"вода", 5}
+{"масло", 40} ==> {"свет", 0}
+
+=== rename
+IOutput Output
+Print show
+Total total
+Write write

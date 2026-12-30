@@ -1,0 +1,272 @@
+=== example 1
+#include <iostream>
+
+int main() {
+    for (int modules : {3, 5, 10})
+        std::cout << "модулей " << modules << ": связей до " << modules * (modules - 1)
+                  << ", через посредника " << modules << '\n';
+}
+
+=== example 2
+#include <iostream>
+#include <string>
+
+class Mediator {
+public:
+    virtual ~Mediator() = default;
+    virtual void notify(const std::string& signal) = 0;
+};
+
+class SmokeSensor {
+public:
+    explicit SmokeSensor(Mediator& station) : station(station) {}
+    void detect() { station.notify("дым"); }
+
+private:
+    Mediator& station;
+};
+
+struct Gate { bool closed = false; };
+struct Lift { bool stopped = false; };
+
+class Station : public Mediator {
+public:
+    SmokeSensor smoke{*this};
+    Gate gate;
+    Lift lift;
+
+    void notify(const std::string& signal) override {
+        if (signal != "дым") return;
+        lift.stopped = true;
+        gate.closed = true;
+    }
+};
+
+int main() {
+    Station station;
+    station.smoke.detect();
+    std::cout << std::boolalpha << "шлюз закрыт: " << station.gate.closed << ", лифт стоит: " << station.lift.stopped
+              << '\n';
+}
+
+=== dp-ex-049 starter
+#include <functional>
+#include <iostream>
+#include <string>
+#include <utility>
+
+class Field {
+public:
+    explicit Field(std::function<void()> changed) : changed(std::move(changed)) {}
+    const std::string& value() const { return text; }
+    void set(const std::string& value) {
+        text = value;
+        changed();
+    }
+    void clear() { text.clear(); }
+
+private:
+    std::function<void()> changed;
+    std::string text;
+};
+
+class OrderForm {
+public:
+    Field delivery{[this] { changed(); }};
+    Field address{[this] { changed(); }};
+    bool canSubmit = false;
+
+private:
+    void changed() {
+        canSubmit = true;
+    }
+};
+
+void show(const std::string& step, const OrderForm& form) {
+    std::cout << step << ": адрес '" << form.address.value() << "', отправить: " << std::boolalpha << form.canSubmit
+              << '\n';
+}
+
+int main() {
+    OrderForm form;
+    show("пусто", form);
+    form.address.set("док 7");
+    show("адрес", form);
+    form.delivery.set("самовывоз");
+    show("доставка", form);
+}
+
+=== dp-ex-049 solution
+#include <functional>
+#include <iostream>
+#include <string>
+#include <utility>
+
+class Field {
+public:
+    explicit Field(std::function<void()> changed) : changed(std::move(changed)) {}
+    const std::string& value() const { return text; }
+    void set(const std::string& value) {
+        text = value;
+        changed();
+    }
+    void clear() { text.clear(); }
+
+private:
+    std::function<void()> changed;
+    std::string text;
+};
+
+class OrderForm {
+public:
+    Field delivery{[this] { changed(); }};
+    Field address{[this] { changed(); }};
+    bool canSubmit = false;
+
+private:
+    void changed() {
+        bool pickup = delivery.value() == "самовывоз";
+        if (pickup) address.clear();
+        canSubmit = pickup || !address.value().empty();
+    }
+};
+
+void show(const std::string& step, const OrderForm& form) {
+    std::cout << step << ": адрес '" << form.address.value() << "', отправить: " << std::boolalpha << form.canSubmit
+              << '\n';
+}
+
+int main() {
+    OrderForm form;
+    show("пусто", form);
+    form.address.set("док 7");
+    show("адрес", form);
+    form.delivery.set("самовывоз");
+    show("доставка", form);
+}
+
+=== dp-ex-049 statement
+Правила формы: при доставке `самовывоз` адрес не нужен и очищается, при другой доставке кнопка активна только с адресом. Допиши `changed`, который вызывается после каждого изменения.
+
+=== dp-ex-049 hint 3
+canSubmit = pickup || !address.value().empty();
+
+=== dp-ex-049 output output
+пусто: адрес '', отправить: false
+адрес: адрес 'док 7', отправить: true
+доставка: адрес '', отправить: true
+
+=== dp-ex-049 output other-data
+пусто: адрес '', отправить: false
+адрес: адрес 'док 7', отправить: true
+доставка: адрес 'док 7', отправить: true
+
+=== dp-ex-049 output other-data-2
+пусто: адрес '', отправить: false
+адрес: адрес '', отправить: false
+доставка: адрес '', отправить: true
+
+=== dp-ex-049 data
+form.delivery.set("самовывоз"); ==> form.delivery.set("курьер");
+form.address.set("док 7"); ==> form.address.set("");
+
+=== dp-ex-050 starter
+#include <iostream>
+#include <string>
+
+struct Device {
+    bool on = false;
+};
+
+class Station {
+public:
+    void show() const {
+        std::cout << std::boolalpha << "шлюз " << gate.on << ", лифт " << lift.on << ", сирена " << siren.on << '\n';
+    }
+
+    void notify(const std::string& signal) {
+        if (signal != "дым") return;
+        gate.on = false;
+        lift.on = false;
+    }
+
+private:
+    Device gate{true}, lift{true}, siren;
+};
+
+int main() {
+    Station station;
+    for (std::string signal : {"дым", "отбой"}) {
+        station.notify(signal);
+        std::cout << signal << ": ";
+        station.show();
+    }
+}
+
+=== dp-ex-050 solution
+#include <iostream>
+#include <string>
+
+struct Device {
+    bool on = false;
+};
+
+class Station {
+public:
+    void show() const {
+        std::cout << std::boolalpha << "шлюз " << gate.on << ", лифт " << lift.on << ", сирена " << siren.on << '\n';
+    }
+
+    void notify(const std::string& signal) {
+        if (signal != "дым" && signal != "отбой") return;
+        bool alarm = signal == "дым";
+        gate.on = !alarm;
+        lift.on = !alarm;
+        siren.on = alarm;
+    }
+
+private:
+    Device gate{true}, lift{true}, siren;
+};
+
+int main() {
+    Station station;
+    for (std::string signal : {"дым", "отбой"}) {
+        station.notify(signal);
+        std::cout << signal << ": ";
+        station.show();
+    }
+}
+
+=== dp-ex-050 hint 3
+bool alarm = signal == "дым"; gate.on = !alarm; siren.on = alarm;
+
+=== dp-ex-050 output output
+дым: шлюз false, лифт false, сирена true
+отбой: шлюз true, лифт true, сирена false
+
+=== dp-ex-050 output other-data
+дым: шлюз false, лифт false, сирена true
+пыль: шлюз false, лифт false, сирена true
+
+=== dp-ex-050 output other-data-2
+пыль: шлюз true, лифт true, сирена false
+
+=== dp-ex-050 data
+{"дым", "отбой"} ==> {"дым", "пыль"}
+{"дым", "отбой"} ==> {"пыль"}
+
+=== output 2
+шлюз закрыт: true, лифт стоит: true
+
+=== rename
+Address address
+CanSubmit canSubmit
+Changed changed
+Closed closed
+Detect detect
+IStation Mediator
+Notify notify
+On on
+Stopped stopped
+Value value

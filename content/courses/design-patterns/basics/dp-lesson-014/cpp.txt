@@ -1,0 +1,271 @@
+=== example 1
+#include <format>
+#include <iostream>
+#include <string>
+
+class Thermometer {
+public:
+    virtual ~Thermometer() = default;
+    virtual double celsius() const = 0;
+};
+
+class OldSensor {
+public:
+    std::string readF() const { return "95F"; }
+};
+
+class OldSensorAdapter : public Thermometer {
+public:
+    explicit OldSensorAdapter(OldSensor sensor) : sensor(sensor) {}
+
+    double celsius() const override {
+        double fahrenheit = std::stod(sensor.readF());
+        return (fahrenheit - 32) * 5 / 9;
+    }
+
+private:
+    OldSensor sensor;
+};
+
+int main() {
+    OldSensorAdapter sensor{OldSensor()};
+    std::cout << std::format("{:.1f} °C\n", sensor.celsius());
+}
+
+=== dp-q-143
+В формуле деление целых чисел. Что напечатает программа?
+---
+#include <iostream>
+
+int main() {
+    int f = 95;
+    std::cout << 5 / 9 * (f - 32);
+}
+= 0
+> `5 / 9` для целых равно 0, и любой градус станет нулём. В адаптере сначала умножают, а считают в `double`.
+
+=== example 2
+#include <iostream>
+#include <optional>
+#include <stdexcept>
+#include <string>
+
+std::optional<double> adapt(const std::string& raw) {
+    try {
+        return (std::stod(raw) - 32) * 5 / 9;
+    } catch (const std::invalid_argument&) {
+        return std::nullopt;
+    }
+}
+
+int main() {
+    for (std::string raw : {"212F", "ERR"}) {
+        auto value = adapt(raw);
+        if (value) std::cout << *value << " °C\n";
+        else std::cout << "нет показаний\n";
+    }
+}
+
+=== text Adapter реализует интерфейс, который ждёт наш код,
+Adapter наследует тип, который ждёт наш код,
+
+=== text пропустить наружу `FormatException`
+пропустить наружу `std::invalid_argument`
+
+=== dp-ex-027 starter
+#include <cmath>
+#include <iostream>
+#include <string>
+#include <utility>
+
+class Thermometer {
+public:
+    virtual ~Thermometer() = default;
+    virtual double celsius() const = 0;
+};
+
+class OldSensor {
+public:
+    explicit OldSensor(std::string raw) : raw(std::move(raw)) {}
+    std::string readF() const { return raw; }
+
+private:
+    std::string raw;
+};
+
+class OldSensorAdapter : public Thermometer {
+public:
+    explicit OldSensorAdapter(OldSensor sensor) : sensor(std::move(sensor)) {}
+
+    double celsius() const override {
+        return std::stod(sensor.readF());
+    }
+
+private:
+    OldSensor sensor;
+};
+
+int main() {
+    for (std::string raw : {"32F", "95F", "212F"}) {
+        OldSensorAdapter sensor{OldSensor(raw)};
+        std::cout << raw << " -> " << sensor.celsius() << '\n';
+    }
+}
+
+=== dp-ex-027 solution
+#include <cmath>
+#include <iostream>
+#include <string>
+#include <utility>
+
+class Thermometer {
+public:
+    virtual ~Thermometer() = default;
+    virtual double celsius() const = 0;
+};
+
+class OldSensor {
+public:
+    explicit OldSensor(std::string raw) : raw(std::move(raw)) {}
+    std::string readF() const { return raw; }
+
+private:
+    std::string raw;
+};
+
+class OldSensorAdapter : public Thermometer {
+public:
+    explicit OldSensorAdapter(OldSensor sensor) : sensor(std::move(sensor)) {}
+
+    double celsius() const override {
+        double fahrenheit = std::stod(sensor.readF());
+        return std::round((fahrenheit - 32) * 5 / 9 * 10) / 10;
+    }
+
+private:
+    OldSensor sensor;
+};
+
+int main() {
+    for (std::string raw : {"32F", "95F", "212F"}) {
+        OldSensorAdapter sensor{OldSensor(raw)};
+        std::cout << raw << " -> " << sensor.celsius() << '\n';
+    }
+}
+
+=== dp-ex-027 statement
+Напиши `OldSensorAdapter`: он наследует `Thermometer` и переводит строки вида `212F` в градусы Цельсия. Результат округли до одного знака.
+
+=== dp-ex-027 hint 1
+Что вернёт `std::stod` для строки `212F`?
+
+=== dp-ex-027 hint 2
+`std::stod` читает число и останавливается на букве. Дальше формула, а для округления умножь на 10, вызови `std::round` и раздели на 10.
+
+=== dp-ex-027 hint 3
+std::round((fahrenheit - 32) * 5 / 9 * 10) / 10
+
+=== dp-ex-028 starter
+#include <iostream>
+#include <string>
+
+enum class PaymentResult { Paid, NotEnoughMoney, Failed };
+
+class Payments {
+public:
+    virtual ~Payments() = default;
+    virtual PaymentResult pay(int rubles) = 0;
+};
+
+class LegacyBank {
+public:
+    int doTransfer(long long kopecks) const {
+        if (kopecks < 0) return 13;
+        return kopecks > 100'000 ? 7 : 0;
+    }
+};
+
+class BankAdapter : public Payments {
+public:
+    PaymentResult pay(int rubles) override {
+        bank.doTransfer(rubles);
+        return PaymentResult::Paid;
+    }
+
+private:
+    LegacyBank bank;
+};
+
+std::string title(PaymentResult result) {
+    switch (result) {
+        case PaymentResult::Paid: return "Paid";
+        case PaymentResult::NotEnoughMoney: return "NotEnoughMoney";
+        default: return "Failed";
+    }
+}
+
+int main() {
+    BankAdapter payments;
+    for (int amount : {500, 1500, -1})
+        std::cout << amount << ": " << title(payments.pay(amount)) << '\n';
+}
+
+=== dp-ex-028 solution
+#include <iostream>
+#include <string>
+
+enum class PaymentResult { Paid, NotEnoughMoney, Failed };
+
+class Payments {
+public:
+    virtual ~Payments() = default;
+    virtual PaymentResult pay(int rubles) = 0;
+};
+
+class LegacyBank {
+public:
+    int doTransfer(long long kopecks) const {
+        if (kopecks < 0) return 13;
+        return kopecks > 100'000 ? 7 : 0;
+    }
+};
+
+class BankAdapter : public Payments {
+public:
+    PaymentResult pay(int rubles) override {
+        switch (bank.doTransfer(rubles * 100LL)) {
+            case 0: return PaymentResult::Paid;
+            case 7: return PaymentResult::NotEnoughMoney;
+            default: return PaymentResult::Failed;
+        }
+    }
+
+private:
+    LegacyBank bank;
+};
+
+std::string title(PaymentResult result) {
+    switch (result) {
+        case PaymentResult::Paid: return "Paid";
+        case PaymentResult::NotEnoughMoney: return "NotEnoughMoney";
+        default: return "Failed";
+    }
+}
+
+int main() {
+    BankAdapter payments;
+    for (int amount : {500, 1500, -1})
+        std::cout << amount << ": " << title(payments.pay(amount)) << '\n';
+}
+
+=== dp-ex-028 hint 3
+case 7: return PaymentResult::NotEnoughMoney;
+
+=== dp-ex-028 data
+{500, 1500, -1} ==> {1000}
+{500, 1500, -1} ==> {1001, 0}
+
+=== rename
+Celsius celsius
+IThermometer Thermometer
+ReadF readF

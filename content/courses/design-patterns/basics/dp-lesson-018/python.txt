@@ -1,0 +1,216 @@
+=== example 1
+class Power:
+    def on(self):
+        print("питание")
+
+
+class Air:
+    def open(self, level):
+        print(f"воздух {level}%")
+
+
+class Radio:
+    def connect(self, channel):
+        print("связь:", channel)
+
+
+class StationFacade:
+    def __init__(self, power, air, radio):
+        self._power = power
+        self._air = air
+        self._radio = radio
+
+    def start(self):
+        self._power.on()
+        self._air.open(80)
+        self._radio.connect("главный")
+
+
+station = StationFacade(Power(), Air(), Radio())
+station.start()
+
+=== example 2
+class StationFacade:
+    def start(self, radio_works):
+        undo = []
+        try:
+            print("питание включено")
+            undo.append(lambda: print("питание выключено"))
+            print("воздух открыт")
+            undo.append(lambda: print("воздух закрыт"))
+            if not radio_works:
+                raise ConnectionError("нет связи")
+        except Exception:
+            while undo:
+                undo.pop()()
+            raise
+
+
+station = StationFacade()
+try:
+    station.start(radio_works=False)
+except ConnectionError as error:
+    print("запуск отменён:", error)
+
+=== text `Stack` отдаёт последнее добавленное первым, поэтому шаги отменяются в обратном порядке. `throw;` передаёт ошибку клиенту.
+`pop` отдаёт последнее добавленное первым, поэтому шаги отменяются в обратном порядке. `raise` передаёт ошибку клиенту.
+
+=== bug 1
+Клиент видит «станция работает», хотя связи нет. Какая строка обманывает?
+---
+def start(self):
+    self._power.on()
+    try:
+        self._radio.connect("главный")
+    except Exception:
+        pass <-
+    return True
+> Пустой `except` проглотил отказ. Фасад упрощает вызов, но не скрывает, что работа не сделана.
+
+=== dp-ex-035 starter
+class Flights:
+    def find(self, city):
+        return f"R{len(city)}"
+
+
+class Seats:
+    def reserve(self, flight):
+        return len(flight) * 7
+
+
+class Tickets:
+    def issue(self, flight, seat):
+        return f"{flight}-{seat}"
+
+
+class Travel:
+    def __init__(self, flights, seats, tickets):
+        self._flights = flights
+        self._seats = seats
+        self._tickets = tickets
+
+    def book(self, city):
+        return self._tickets.issue(city, 0)
+
+
+travel = Travel(Flights(), Seats(), Tickets())
+print(travel.book("Марс"))
+
+=== dp-ex-035 solution
+class Flights:
+    def find(self, city):
+        return f"R{len(city)}"
+
+
+class Seats:
+    def reserve(self, flight):
+        return len(flight) * 7
+
+
+class Tickets:
+    def issue(self, flight, seat):
+        return f"{flight}-{seat}"
+
+
+class Travel:
+    def __init__(self, flights, seats, tickets):
+        self._flights = flights
+        self._seats = seats
+        self._tickets = tickets
+
+    def book(self, city):
+        flight = self._flights.find(city)
+        seat = self._seats.reserve(flight)
+        return self._tickets.issue(flight, seat)
+
+
+travel = Travel(Flights(), Seats(), Tickets())
+print(travel.book("Марс"))
+
+=== dp-ex-035 hint 3
+return self._tickets.issue(flight, seat)
+
+=== dp-ex-036 starter
+class Part:
+    def __init__(self, name, works):
+        self._name = name
+        self._works = works
+
+    def turn_on(self):
+        print("+" if self._works else "!", self._name)
+        return self._works
+
+    def turn_off(self):
+        print("-", self._name)
+
+
+class StationFacade:
+    def __init__(self, parts):
+        self._parts = parts
+
+    def start(self):
+        for part in self._parts:
+            part.turn_on()
+        return True
+
+
+broken = "связь"
+names = ["питание", "воздух", "связь"]
+station = StationFacade([Part(name, name != broken) for name in names])
+print("станция работает" if station.start() else "запуск отменён")
+
+=== dp-ex-036 solution
+class Part:
+    def __init__(self, name, works):
+        self._name = name
+        self._works = works
+
+    def turn_on(self):
+        print("+" if self._works else "!", self._name)
+        return self._works
+
+    def turn_off(self):
+        print("-", self._name)
+
+
+class StationFacade:
+    def __init__(self, parts):
+        self._parts = parts
+
+    def start(self):
+        started = []
+        for part in self._parts:
+            if not part.turn_on():
+                while started:
+                    started.pop().turn_off()
+                return False
+            started.append(part)
+        return True
+
+
+broken = "связь"
+names = ["питание", "воздух", "связь"]
+station = StationFacade([Part(name, name != broken) for name in names])
+print("станция работает" if station.start() else "запуск отменён")
+
+=== dp-ex-036 statement
+`start` включает части по списку. Если какая-то не включилась (`turn_on` вернул `False`), выключи уже включённые в обратном порядке и верни `False`. Отказ не должен выглядеть успехом.
+
+=== dp-ex-036 hint 2
+Складывай включённые в список; при отказе доставай их через `pop`.
+
+=== dp-ex-036 hint 3
+if not part.turn_on(): while started: started.pop().turn_off(); return False
+
+=== rename
+Book book
+Connect connect
+Find find
+Issue issue
+On on
+Open open
+Reserve reserve
+Stack stack
+Start start
+TurnOff turn_off
+TurnOn turn_on

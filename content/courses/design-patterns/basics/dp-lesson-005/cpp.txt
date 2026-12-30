@@ -1,0 +1,289 @@
+=== example 1
+#include <iostream>
+#include <stdexcept>
+#include <string>
+
+class Machine {
+public:
+    virtual ~Machine() = default;
+    virtual void print(const std::string& text) = 0;
+    virtual void scan() = 0;
+};
+
+class Printer : public Machine {
+public:
+    void print(const std::string& text) override { std::cout << "печать: " << text << '\n'; }
+    void scan() override { throw std::logic_error("Не поддерживается"); }
+};
+
+int main() {
+    Printer printer;
+    Machine& device = printer;
+    device.print("отчёт");
+    device.scan();
+}
+
+=== example 2
+#include <iostream>
+#include <string>
+
+class CanPrint {
+public:
+    virtual ~CanPrint() = default;
+    virtual void print(const std::string& text) = 0;
+};
+
+class CanScan {
+public:
+    virtual ~CanScan() = default;
+    virtual std::string scan() = 0;
+};
+
+class Printer : public CanPrint {
+public:
+    void print(const std::string& text) override { std::cout << "принтер: " << text << '\n'; }
+};
+
+class Combo : public CanPrint, public CanScan {
+public:
+    void print(const std::string& text) override { std::cout << "комбайн: " << text << '\n'; }
+    std::string scan() override { return "скан протокола"; }
+};
+
+void printReport(CanPrint& device) { device.print("отчёт"); }
+void copy(CanScan& from, CanPrint& to) { to.print(from.scan()); }
+
+int main() {
+    Printer printer;
+    Combo combo;
+    printReport(printer);
+    printReport(combo);
+    copy(combo, printer);
+}
+
+=== example 3
+#include <iostream>
+#include <string>
+
+class CanScan {
+public:
+    virtual ~CanScan() = default;
+    virtual std::string scan() = 0;
+};
+
+class Printer {
+public:
+    void print(const std::string& text) { std::cout << text << '\n'; }
+};
+
+void copy(CanScan& device) { std::cout << device.scan() << '\n'; }
+
+int main() {
+    Printer printer;
+    copy(printer);
+}
+
+=== dp-q-053
+Функция только читает остаток. Какой параметр ей подходит лучше всего?
+---
+class HasLevel {
+public:
+    virtual ~HasLevel() = default;
+    virtual int level() const = 0;
+};
+
+class Pump {
+public:
+    virtual ~Pump() = default;
+    virtual void fill(int litres) = 0;
+};
+
+class Tank : public HasLevel, public Pump { /* ... */ };
+
+void show(const [[HasLevel|Pump|Tank]]& source) {
+    std::cout << source.level();
+}
+> `Tank` тоже скомпилировался бы, но говорил бы больше, чем нужно. Узкий класс и `const` говорят читателю: здесь только смотрят.
+
+=== text Класс может реализовать сколько угодно интерфейсов.
+Интерфейсом в C++ служит абстрактный класс, и наследовать их можно сколько угодно.
+
+=== text Так устроена и сама библиотека .NET: методу, который только перебирает, хватает `IEnumerable<T>`, а не `List<T>`.
+Так устроена и сама библиотека C++: функции, которая только читает массив, хватает `std::span<const int>`, а не `std::vector<int>&`.
+
+=== text - Заглушка с `NotSupportedException` — признак лишнего метода.
+- Заглушка, которая бросает «не поддерживается», — признак лишнего метода.
+
+=== dp-ex-009 starter
+#include <iostream>
+#include <stdexcept>
+#include <string>
+
+class Machine {
+public:
+    virtual ~Machine() = default;
+    virtual void print(const std::string& text) = 0;
+    virtual std::string scan() = 0;
+};
+
+class Printer : public Machine {
+public:
+    void print(const std::string& text) override { std::cout << "печать: " << text << '\n'; }
+    std::string scan() override { throw std::logic_error("Не поддерживается"); }
+};
+
+class Combo : public Machine {
+public:
+    void print(const std::string& text) override { std::cout << "печать: " << text << '\n'; }
+    std::string scan() override { return "скан"; }
+};
+
+void copy(Machine& device) { std::cout << device.scan() << '\n'; }
+
+int main() {
+    std::string document = "отчёт";
+    Printer printer;
+    Combo combo;
+    for (Machine* device : {static_cast<Machine*>(&printer), static_cast<Machine*>(&combo)}) {
+        device->print(document);
+        copy(*device);
+    }
+}
+
+=== dp-ex-009 solution
+#include <iostream>
+#include <stdexcept>
+#include <string>
+
+class CanPrint {
+public:
+    virtual ~CanPrint() = default;
+    virtual void print(const std::string& text) = 0;
+};
+
+class CanScan {
+public:
+    virtual ~CanScan() = default;
+    virtual std::string scan() = 0;
+};
+
+class Printer : public CanPrint {
+public:
+    void print(const std::string& text) override { std::cout << "печать: " << text << '\n'; }
+};
+
+class Combo : public CanPrint, public CanScan {
+public:
+    void print(const std::string& text) override { std::cout << "печать: " << text << '\n'; }
+    std::string scan() override { return "скан"; }
+};
+
+void copy(CanScan& device) { std::cout << device.scan() << '\n'; }
+
+int main() {
+    std::string document = "отчёт";
+    Printer printer;
+    Combo combo;
+    for (CanPrint* device : {static_cast<CanPrint*>(&printer), static_cast<CanPrint*>(&combo)})
+        device->print(document);
+    copy(combo);
+}
+
+=== dp-ex-009 statement
+Раздели `Machine` на `CanPrint` и `CanScan`. `Printer` должен только печатать, `Combo` — печатать и сканировать, а `copy` — принимать лишь сканер. Документ печатают оба, копию делает один `Combo`. Заглушку удали.
+
+=== dp-ex-009 hint 1
+Какой метод нужен циклу, а какой — функции `copy`?
+
+=== dp-ex-009 hint 2
+Цикл обходит `CanPrint*`, параметр `copy` получает тип `CanScan&`.
+
+=== dp-ex-009 hint 3
+class Combo : public CanPrint, public CanScan
+
+=== dp-ex-009 data
+"отчёт" ==> "схема"
+"скан" ==> "копия паспорта"
+
+=== dp-ex-010 starter
+#include <iostream>
+
+class Tank {
+public:
+    explicit Tank(int litres) : litres(litres) {}
+    int level() const { return litres; }
+    void drain(int amount) { litres -= amount; }
+
+private:
+    int litres;
+};
+
+void report(Tank& tank) {
+    std::cout << "остаток: " << tank.level() << '\n';
+    tank.drain(1);
+}
+
+int main() {
+    Tank tank(50);
+    report(tank);
+    report(tank);
+}
+
+=== dp-ex-010 solution
+#include <iostream>
+
+class HasLevel {
+public:
+    virtual ~HasLevel() = default;
+    virtual int level() const = 0;
+};
+
+class Tank : public HasLevel {
+public:
+    explicit Tank(int litres) : litres(litres) {}
+    int level() const override { return litres; }
+    void drain(int amount) { litres -= amount; }
+
+private:
+    int litres;
+};
+
+void report(const HasLevel& source) {
+    std::cout << "остаток: " << source.level() << '\n';
+}
+
+int main() {
+    Tank tank(50);
+    report(tank);
+    report(tank);
+}
+
+=== dp-ex-010 statement
+`report` должен только показывать остаток, но получает весь `Tank` и по ошибке сливает топливо. Введи `HasLevel` с методом `level`, пусть `report` принимает его и ничего не меняет.
+
+=== dp-ex-010 hint 2
+`Tank` наследует `HasLevel`, а `report` принимает константную ссылку на него.
+
+=== dp-ex-010 hint 3
+void report(const HasLevel& source)
+
+=== dp-ex-010 explanation
+С параметром `const HasLevel&` вызов `drain` не скомпилируется: функция физически не может изменить бак.
+
+=== dp-ex-010 data
+tank(50) ==> tank(5)
+tank(50) ==> tank(0)
+
+=== rename
+Copy copy
+Drain drain
+ILevelReader HasLevel
+IMachine Machine
+IPrinter CanPrint
+IScanner CanScan
+Level level
+NotSupportedException notSupportedException
+Print print
+PrintReport printReport
+Report report
+Scan scan

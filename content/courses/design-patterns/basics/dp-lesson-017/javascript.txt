@@ -1,0 +1,247 @@
+=== example 1
+class Station {
+    read(place) {
+        return `${place}: ветер 7`;
+    }
+}
+
+class Logging {
+    #inner;
+
+    constructor(inner) {
+        this.#inner = inner;
+    }
+
+    read(place) {
+        console.log(`запрос: ${place}`);
+        return this.#inner.read(place);
+    }
+}
+
+const station = new Station();
+const logged = new Logging(station);
+console.log(logged.read("док"));
+
+=== example 2
+class Station {
+    calls = 0;
+
+    read(place) {
+        this.calls++;
+        return `${place}: ветер 7`;
+    }
+}
+
+class Cached {
+    #inner;
+    #cache = new Map();
+
+    constructor(inner) {
+        this.#inner = inner;
+    }
+
+    read(place) {
+        const known = this.#cache.get(place);
+        if (known !== undefined) return known;
+        const value = this.#inner.read(place);
+        this.#cache.set(place, value);
+        return value;
+    }
+}
+
+class Logging {
+    #inner;
+
+    constructor(inner) {
+        this.#inner = inner;
+    }
+
+    read(place) {
+        console.log(`запрос: ${place}`);
+        return this.#inner.read(place);
+    }
+}
+
+const station = new Station();
+const weather = new Logging(new Cached(station));
+weather.read("док");
+weather.read("док");
+console.log(`обращений к станции: ${station.calls}`);
+
+=== order 1
+Собери вызов `new Logging(new Cached(station)).read("док")`, когда в кеше пусто.
+1. Logging пишет в журнал
+2. Cached не находит ответ
+3. Station читает погоду
+4. Cached запоминает ответ
+5. ответ возвращается клиенту
+> Вызов проходит обёртки снаружи внутрь, а ответ — изнутри наружу.
+
+=== text В .NET так устроены потоки: `new GZipStream(new FileStream(...), ...)` — тоже `Stream` в `Stream`.
+Так устроены обработчики в Express и Redux: каждый слой вызывает следующий. А в React похожим образом `memo(Component)` возвращает компонент с тем же вызовом.
+
+=== dp-ex-033 starter
+class Echo {
+    get(key) {
+        if (key === "") throw new RangeError("пустой ключ");
+        return `ответ на ${key}`;
+    }
+}
+
+class LoggingService {
+    #inner;
+    #log;
+
+    constructor(inner, log) {
+        this.#inner = inner;
+        this.#log = log;
+    }
+
+    get(key) {
+        return this.#inner.get(key);
+    }
+}
+
+const log = [];
+const service = new LoggingService(new Echo(), log);
+for (const key of ["alpha", ""]) {
+    try {
+        console.log(service.get(key));
+    } catch {
+        console.log("клиент увидел ошибку");
+    }
+}
+console.log(log.join(" | "));
+
+=== dp-ex-033 solution
+class Echo {
+    get(key) {
+        if (key === "") throw new RangeError("пустой ключ");
+        return `ответ на ${key}`;
+    }
+}
+
+class LoggingService {
+    #inner;
+    #log;
+
+    constructor(inner, log) {
+        this.#inner = inner;
+        this.#log = log;
+    }
+
+    get(key) {
+        this.#log.push(`get ${key}`);
+        try {
+            const result = this.#inner.get(key);
+            this.#log.push("ok");
+            return result;
+        } catch (error) {
+            this.#log.push("ошибка");
+            throw error;
+        }
+    }
+}
+
+const log = [];
+const service = new LoggingService(new Echo(), log);
+for (const key of ["alpha", ""]) {
+    try {
+        console.log(service.get(key));
+    } catch {
+        console.log("клиент увидел ошибку");
+    }
+}
+console.log(log.join(" | "));
+
+=== dp-ex-033 hint 2
+В `catch (error)` добавь запись и заверши его строкой `throw error;`.
+
+=== dp-ex-033 hint 3
+catch (error) { this.#log.push("ошибка"); throw error; }
+
+=== dp-ex-033 explanation
+`throw error` передаёт тот же объект дальше. Место ошибки в нём сохранилось, потому что стек записан при создании.
+
+=== dp-ex-033 data
+["alpha", ""] ==> [""]
+["alpha", ""] ==> ["a", "b"]
+
+=== dp-ex-034 starter
+class Source {
+    calls = 0;
+
+    get(key) {
+        this.calls++;
+        return `данные ${key}`;
+    }
+}
+
+class CacheService {
+    #inner;
+    #limit;
+    #cache = new Map();
+
+    constructor(inner, limit) {
+        this.#inner = inner;
+        this.#limit = limit;
+    }
+
+    get(key) {
+        return this.#inner.get(key);
+    }
+}
+
+const limit = 1;
+const source = new Source();
+const service = new CacheService(source, limit);
+for (const key of ["док", "шлюз", "док", "шлюз"]) console.log(service.get(key));
+console.log(`обращений к источнику: ${source.calls}`);
+
+=== dp-ex-034 solution
+class Source {
+    calls = 0;
+
+    get(key) {
+        this.calls++;
+        return `данные ${key}`;
+    }
+}
+
+class CacheService {
+    #inner;
+    #limit;
+    #cache = new Map();
+
+    constructor(inner, limit) {
+        this.#inner = inner;
+        this.#limit = limit;
+    }
+
+    get(key) {
+        const known = this.#cache.get(key);
+        if (known !== undefined) return known;
+        const value = this.#inner.get(key);
+        if (this.#cache.size < this.#limit) this.#cache.set(key, value);
+        return value;
+    }
+}
+
+const limit = 1;
+const source = new Source();
+const service = new CacheService(source, limit);
+for (const key of ["док", "шлюз", "док", "шлюз"]) console.log(service.get(key));
+console.log(`обращений к источнику: ${source.calls}`);
+
+=== dp-ex-034 hint 2
+Сначала `cache.get(key)`, потом вызов источника, потом запись, если `cache.size < limit`.
+
+=== dp-ex-034 hint 3
+if (this.#cache.size < this.#limit) this.#cache.set(key, value);
+
+=== rename
+IWeather Weather
+Read read
+
+=== text Код, который ждёт `IWeather`, не заметит подмены.
+Код, который вызывает `read`, не заметит подмены.

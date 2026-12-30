@@ -1,0 +1,314 @@
+=== example 1
+#include <iostream>
+#include <string>
+
+struct Request {
+    std::string address;
+    int timeoutMs;
+    int retries;
+    bool compress;
+};
+
+int main() {
+    Request request{"sensor/7", 3, 5000, true};
+    std::cout << request.address << ": таймаут " << request.timeoutMs << ", повторов " << request.retries << '\n';
+}
+
+=== output 1
+sensor/7: таймаут 3, повторов 5000
+
+=== example 2
+#include <iostream>
+#include <string>
+
+struct Request {
+    std::string address;
+    int timeoutMs = 1000;
+    int retries = 0;
+};
+
+int main() {
+    const Request request{.address = "sensor/7", .timeoutMs = 5000};
+    std::cout << request.address << ": таймаут " << request.timeoutMs << ", повторов " << request.retries << '\n';
+}
+
+=== output 2
+sensor/7: таймаут 5000, повторов 0
+
+=== example 3
+#include <iostream>
+#include <stdexcept>
+#include <string>
+#include <utility>
+
+class RequestBuilder {
+public:
+    explicit RequestBuilder(std::string address) : address(std::move(address)) {}
+
+    RequestBuilder& withRetries(int count) {
+        retries = count;
+        return *this;
+    }
+
+    RequestBuilder& withHeader(const std::string& name, const std::string& value) {
+        headers += (headers.empty() ? "" : ", ") + name + "=" + value;
+        return *this;
+    }
+
+    std::string build() const {
+        if (address.empty()) throw std::logic_error("нужен адрес");
+        return address + " повторы:" + std::to_string(retries) + " [" + headers + "]";
+    }
+
+private:
+    std::string address, headers;
+    int retries = 0;
+};
+
+int main() {
+    std::string request = RequestBuilder("sensor/7")
+                              .withRetries(3)
+                              .withHeader("role", "keeper")
+                              .withHeader("shift", "night")
+                              .build();
+    std::cout << request << '\n';
+}
+
+=== bug 1
+Из двух запросов второй получил заголовки первого. Где причина?
+---
+class RequestBuilder {
+public:
+    RequestBuilder& add(std::string header) { headers->push_back(header); return *this; }
+    Request build() const { return Request(headers); } <-
+private:
+    std::shared_ptr<std::vector<std::string>> headers = std::make_shared<std::vector<std::string>>();
+};
+> Готовый объект получил тот же `shared_ptr`, что и строитель. Следующий вызов `add` изменит уже созданный запрос. `build` должен отдать копию самого вектора: `Request(*headers)`.
+
+=== dp-q-113
+Где проверять, что у запроса с повторами задан таймаут?
+- [x] В `build`: только там известны все части
+- [ ] В `withRetries`: таймаут должны указать раньше
+- [ ] После создания, в коде, который отправляет запрос
+> Методы `with…` вызывают в любом порядке, поэтому сочетание частей проверяют в конце. А после `build` неверного объекта уже не должно существовать.
+
+=== dp-q-114
+У объекта два обязательных поля и ни одной зависимости между ними. Что выбрать?
+- [x] Конструктор или инициализацию по именам полей
+- [ ] Builder с двумя методами
+- [ ] Builder и отдельный класс-директор
+> Директор — объект из каталога паттернов, который знает готовые рецепты сборки. Для двух полей и строитель лишний.
+
+=== text Для простых объектов в C# хватает именованных аргументов или инициализатора:
+Для простых объектов в C++ хватает инициализации по именам полей:
+
+=== text Слово `required` обязывает указать адрес, `init` запрещает менять его потом. Часто этого достаточно, и паттерн не нужен.
+У остальных полей есть значения по умолчанию, а `const` запрещает менять объект потом. Часто этого достаточно, и паттерн не нужен.
+
+=== text `return this` возвращает того же строителя
+`return *this` возвращает ссылку на того же строителя
+
+=== text `StringBuilder` — тоже строитель: накапливает части, а `ToString` выдаёт неизменяемую строку. По той же схеме устроена сборка веб-приложения в ASP.NET Core: сначала настройки, потом `builder.Build()`.
+`std::ostringstream` — тоже строитель: накапливает части, а `str()` выдаёт готовую строку. По той же схеме в игровых движках собирают конвейер отрисовки: сначала десятки настроек, потом один вызов создания.
+
+=== text - В C# часто хватает `required`, `init` и именованных аргументов.
+- В C++ часто хватает инициализации по именам полей.
+
+=== dp-ex-021 starter
+#include <iostream>
+#include <string>
+#include <utility>
+
+class RequestBuilder {
+public:
+    explicit RequestBuilder(std::string address) : address(std::move(address)) {}
+
+    RequestBuilder& withTimeout(int ms) {
+        return *this;
+    }
+
+    RequestBuilder& withRetries(int count) {
+        return *this;
+    }
+
+    std::string build() const {
+        return address + ": таймаут " + std::to_string(timeout) + ", повторов " + std::to_string(retries);
+    }
+
+private:
+    std::string address;
+    int timeout = 1000;
+    int retries = 0;
+};
+
+int main() {
+    std::cout << RequestBuilder("sensor/7").withRetries(3).withTimeout(5000).build() << '\n';
+}
+
+=== dp-ex-021 solution
+#include <iostream>
+#include <string>
+#include <utility>
+
+class RequestBuilder {
+public:
+    explicit RequestBuilder(std::string address) : address(std::move(address)) {}
+
+    RequestBuilder& withTimeout(int ms) {
+        timeout = ms;
+        return *this;
+    }
+
+    RequestBuilder& withRetries(int count) {
+        retries = count;
+        return *this;
+    }
+
+    std::string build() const {
+        return address + ": таймаут " + std::to_string(timeout) + ", повторов " + std::to_string(retries);
+    }
+
+private:
+    std::string address;
+    int timeout = 1000;
+    int retries = 0;
+};
+
+int main() {
+    std::cout << RequestBuilder("sensor/7").withRetries(3).withTimeout(5000).build() << '\n';
+}
+
+=== dp-ex-021 hint 2
+Поле `timeout` начинается с 1000, методы заканчиваются `return *this`.
+
+=== dp-ex-021 hint 3
+RequestBuilder& withTimeout(int ms) { timeout = ms; return *this; }
+
+=== dp-ex-021 data
+.withTimeout(5000) ==> .withRetries(1)
+.withRetries(3) ==> .withRetries(9)
+
+=== dp-ex-022 starter
+#include <iostream>
+#include <stdexcept>
+#include <string>
+#include <utility>
+#include <vector>
+
+struct Request {
+    std::string address;
+    std::vector<std::string> headers;
+};
+
+class RequestBuilder {
+public:
+    explicit RequestBuilder(std::string address) : address(std::move(address)) {}
+
+    RequestBuilder& header(std::string value) { headers.push_back(std::move(value)); return *this; }
+    RequestBuilder& timeout(int ms) { timeoutMs = ms; return *this; }
+    RequestBuilder& retries(int count) { retryCount = count; return *this; }
+
+    Request build() {
+        return {address, std::move(headers)};
+    }
+
+private:
+    std::string address;
+    std::vector<std::string> headers;
+    int timeoutMs = 0, retryCount = 0;
+};
+
+void show(const Request& request) {
+    std::cout << request.address << ": ";
+    for (std::size_t i = 0; i < request.headers.size(); i++)
+        std::cout << (i ? "," : "") << request.headers[i];
+    std::cout << '\n';
+}
+
+int main() {
+    try {
+        RequestBuilder builder("lamp");
+        Request first = builder.header("a").build();
+        Request second = builder.retries(0).header("b").build();
+        show(first);
+        show(second);
+    } catch (const std::logic_error& error) {
+        std::cout << error.what() << '\n';
+    }
+}
+
+=== dp-ex-022 solution
+#include <iostream>
+#include <stdexcept>
+#include <string>
+#include <utility>
+#include <vector>
+
+struct Request {
+    std::string address;
+    std::vector<std::string> headers;
+};
+
+class RequestBuilder {
+public:
+    explicit RequestBuilder(std::string address) : address(std::move(address)) {}
+
+    RequestBuilder& header(std::string value) { headers.push_back(std::move(value)); return *this; }
+    RequestBuilder& timeout(int ms) { timeoutMs = ms; return *this; }
+    RequestBuilder& retries(int count) { retryCount = count; return *this; }
+
+    Request build() {
+        if (address.find_first_not_of(' ') == std::string::npos) throw std::logic_error("нет адреса");
+        if (retryCount > 0 && timeoutMs == 0) throw std::logic_error("повторы без таймаута");
+        return {address, headers};
+    }
+
+private:
+    std::string address;
+    std::vector<std::string> headers;
+    int timeoutMs = 0, retryCount = 0;
+};
+
+void show(const Request& request) {
+    std::cout << request.address << ": ";
+    for (std::size_t i = 0; i < request.headers.size(); i++)
+        std::cout << (i ? "," : "") << request.headers[i];
+    std::cout << '\n';
+}
+
+int main() {
+    try {
+        RequestBuilder builder("lamp");
+        Request first = builder.header("a").build();
+        Request second = builder.retries(0).header("b").build();
+        show(first);
+        show(second);
+    } catch (const std::logic_error& error) {
+        std::cout << error.what() << '\n';
+    }
+}
+
+=== dp-ex-022 statement
+`build` должен бросать `std::logic_error`, если адрес пустой (`нет адреса`) или заданы повторы без таймаута (`повторы без таймаута`). И ещё: после первого `build` строитель теряет заголовки, потому что они уезжают через `std::move`. Исправь оба недостатка.
+
+=== dp-ex-022 hint 1
+Когда известны все части запроса? Что остаётся у строителя после `std::move`?
+
+=== dp-ex-022 hint 2
+Проверки стоят в начале `build`, а в `Request` уходит копия вектора.
+
+=== dp-ex-022 hint 3
+return {address, headers};
+
+=== dp-ex-022 data
+retries(0).header("b") ==> retries(2).header("b")
+builder("lamp") ==> builder(" ")
+
+=== rename
+Build build
+InvalidOperationException invalidOperationException
+With with
+WithHeader withHeader
+WithRetries withRetries
+WithTimeout withTimeout

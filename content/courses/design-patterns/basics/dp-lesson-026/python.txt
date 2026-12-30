@@ -1,0 +1,217 @@
+=== example 1
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Memento:
+    energy: int
+    open: tuple
+
+
+class Station:
+    def __init__(self):
+        self._energy = 100
+        self._open = ["док", "шлюз"]
+
+    def storm(self):
+        self._energy = 0
+        self._open.clear()
+
+    def save(self):
+        return Memento(self._energy, tuple(self._open))
+
+    def restore(self, memento):
+        self._energy = memento.energy
+        self._open = list(memento.open)
+
+    def __str__(self):
+        return f"энергия {self._energy}, открыто: {', '.join(self._open)}"
+
+
+station = Station()
+snapshot = station.save()
+station.storm()
+print(station)
+station.restore(snapshot)
+print(station)
+
+=== dp-q-263
+Почему в снимок положили `tuple(self._open)`, а не сам `self._open`?
+- [x] Иначе `storm` очистил бы список и в снимке
+- [ ] Кортеж занимает меньше памяти, чем число
+- [ ] Снимки не умеют хранить списки
+> Снимок независим от будущего объекта. То же правило, что у глубокой копии: изменяемые части копируют.
+
+=== example 2
+value = 10
+history = []
+for change in [5, 7]:
+    history.append(value)
+    value += change
+print("сейчас", value)
+while history:
+    value = history.pop()
+    print("отмена:", value)
+
+=== example 3
+snapshot_kb, steps = 200, 500
+print(f"история целиком: {snapshot_kb * steps // 1024} МБ")
+print(f"последние 20 шагов: {snapshot_kb * 20 / 1024:.1f} МБ")
+
+=== dp-q-264
+Состояние — неизменяемый `@dataclass(frozen=True)`. Что нужно, чтобы сделать снимок?
+- [x] Просто запомнить ссылку на него
+- [ ] Скопировать каждое поле
+- [ ] Превратить объект в JSON
+> Объект не изменится, значит, прошлое в безопасности. Каждое изменение создаёт новый объект через `replace`, а старые копятся в истории.
+
+=== dp-ex-051 starter
+from dataclasses import dataclass
+
+
+@dataclass
+class Memento:
+    lines: list[str]
+
+
+class Document:
+    def __init__(self, start):
+        self.lines = list(start)
+
+    def save(self):
+        return Memento(self.lines)
+
+    def restore(self, memento):
+        self.lines = memento.lines
+
+
+document = Document(["обход", "связь"])
+saved = document.save()
+document.lines.clear()
+for attempt in [1, 2]:
+    document.restore(saved)
+    print(f"{attempt}: {', '.join(document.lines)}")
+    document.lines.append("черновик")
+
+=== dp-ex-051 solution
+from dataclasses import dataclass
+
+
+@dataclass
+class Memento:
+    lines: list[str]
+
+
+class Document:
+    def __init__(self, start):
+        self.lines = list(start)
+
+    def save(self):
+        return Memento(list(self.lines))
+
+    def restore(self, memento):
+        self.lines = list(memento.lines)
+
+
+document = Document(["обход", "связь"])
+saved = document.save()
+document.lines.clear()
+for attempt in [1, 2]:
+    document.restore(saved)
+    print(f"{attempt}: {', '.join(document.lines)}")
+    document.lines.append("черновик")
+
+=== dp-ex-051 statement
+`save` кладёт в снимок сам список, поэтому после `clear` восстанавливать нечего. Исправь `save` и `restore`: снимок не должен зависеть от документа, а документ — от снимка.
+
+=== dp-ex-051 hint 3
+self.lines = list(memento.lines)
+
+=== dp-ex-051 data
+document.lines.clear() ==> document.lines.append("лишнее")
+["обход", "связь"] ==> ["одна"]
+
+=== dp-ex-052 starter
+from collections import deque
+
+
+class History:
+    def __init__(self, limit):
+        self._limit = limit
+        self._items = deque()
+
+    def push(self, snapshot):
+        self._items.append(snapshot)
+
+    def undo(self):
+        return None
+
+
+limit = 2
+history = History(limit)
+state = "пусто"
+for text in ["а", "аб", "абв"]:
+    history.push(state)
+    state = text
+while (previous := history.undo()) is not None:
+    state = previous
+    print("отмена:", state)
+print("осталось:", state)
+
+=== dp-ex-052 solution
+from collections import deque
+
+
+class History:
+    def __init__(self, limit):
+        self._limit = limit
+        self._items = deque()
+
+    def push(self, snapshot):
+        self._items.append(snapshot)
+        if len(self._items) > self._limit:
+            self._items.popleft()
+
+    def undo(self):
+        return self._items.pop() if self._items else None
+
+
+limit = 2
+history = History(limit)
+state = "пусто"
+for text in ["а", "аб", "абв"]:
+    history.push(state)
+    state = text
+while (previous := history.undo()) is not None:
+    state = previous
+    print("отмена:", state)
+print("осталось:", state)
+
+=== dp-ex-052 statement
+Допиши `History`: `push` хранит не больше `limit` последних снимков, самый старый выбрасывается. `undo` возвращает последний снимок, а на пустой истории — `None`.
+
+=== dp-ex-052 hint 2
+`deque` умеет `append`, `popleft` и `pop`.
+
+=== dp-ex-052 hint 3
+if len(self._items) > self._limit: self._items.popleft()
+
+=== dp-ex-052 explanation
+У `deque` есть и готовый предел: `deque(maxlen=2)` сам выбрасывает старые элементы.
+
+=== dp-ex-052 data
+limit = 2 ==> limit = 10
+limit = 2 ==> limit = 1
+
+=== rename
+Clear clear
+Energy energy
+Lines lines
+List list
+Open open
+Push push
+Restore restore
+Save save
+Stack stack
+Storm storm
+Undo undo

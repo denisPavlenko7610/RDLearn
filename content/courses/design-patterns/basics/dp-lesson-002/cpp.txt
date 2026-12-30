@@ -1,0 +1,214 @@
+=== example 1
+#include <iostream>
+#include <string>
+#include <utility>
+#include <vector>
+
+class OxygenReport {
+public:
+    explicit OxygenReport(std::vector<int> values) : values(std::move(values)) {}
+
+    std::string text() const {
+        int sum = 0;
+        for (int v : values) sum += v;
+        return "total=" + std::to_string(sum);
+    }
+
+private:
+    std::vector<int> values;
+};
+
+int main() {
+    OxygenReport report({4, 6});
+    std::cout << report.text() << '\n';
+}
+
+=== example 2
+#include <iostream>
+#include <string>
+#include <utility>
+#include <vector>
+
+class OxygenTotals {
+public:
+    explicit OxygenTotals(std::vector<int> values) : values(std::move(values)) {}
+
+    int sum() const {
+        int sum = 0;
+        for (int v : values) sum += v;
+        return sum;
+    }
+
+private:
+    std::vector<int> values;
+};
+
+class TextExport {
+public:
+    std::string write(const OxygenTotals& totals) const { return "total=" + std::to_string(totals.sum()); }
+};
+
+class CsvExport {
+public:
+    std::string write(const OxygenTotals& totals) const { return "total;" + std::to_string(totals.sum()); }
+};
+
+int main() {
+    OxygenTotals totals({4, 6});
+    std::cout << TextExport().write(totals) << '\n';
+    std::cout << CsvExport().write(totals) << '\n';
+}
+
+=== order 1
+Расставь шаги разделения класса.
+1. выписать, кто и зачем просит менять класс
+2. проверить поведение, которое нельзя сломать
+3. вынести одну из причин в отдельный класс
+4. убедиться, что результат прежний
+> Проверки идут до переноса: иначе нечем подтвердить, что поведение не изменилось.
+
+=== dp-ex-003 starter
+#include <iostream>
+#include <string>
+#include <vector>
+
+std::string text(const std::vector<int>& items) {
+    int sum = 0;
+    for (int v : items) sum += v;
+    return "среднее: " + std::to_string(sum / static_cast<int>(items.size()));
+}
+
+int main() {
+    std::vector<int> values = {};
+    std::cout << text(values) << '\n';
+}
+
+=== dp-ex-003 solution
+#include <iostream>
+#include <string>
+#include <vector>
+
+int average(const std::vector<int>& items) {
+    if (items.empty()) return 0;
+    int sum = 0;
+    for (int v : items) sum += v;
+    return sum / static_cast<int>(items.size());
+}
+
+std::string text(int average) {
+    return "среднее: " + std::to_string(average);
+}
+
+int main() {
+    std::vector<int> values = {};
+    std::cout << text(average(values)) << '\n';
+}
+
+=== dp-ex-003 statement
+`text` считает среднее сам и на пустом векторе делит на ноль. Вынеси расчёт в `average` (для пустого вектора верни 0) и пусть `text` только форматирует готовое число.
+
+=== dp-ex-003 hint 1
+Что должен знать `text`: значения или уже готовое среднее?
+
+=== dp-ex-003 hint 3
+if (items.empty()) return 0;
+
+=== dp-ex-003 data
+values = {} ==> values = {4, 6, 11}
+values = {} ==> values = {9}
+
+=== dp-ex-004 starter
+#include <iostream>
+#include <string>
+#include <utility>
+#include <vector>
+
+class Totals {
+public:
+    explicit Totals(std::vector<int> values) : values(std::move(values)) {}
+
+    int sum() const {
+        int sum = 0;
+        for (int v : values)
+            if (v >= 0) sum += v;
+        return sum;
+    }
+
+private:
+    std::vector<int> values;
+};
+
+class TextExport {
+public:
+    std::string write(const Totals& totals) const { return "сумма: " + std::to_string(totals.sum()); }
+};
+
+class CsvExport {
+public:
+    std::string write(const std::vector<int>& items) const {
+        int sum = 0;
+        for (int v : items) sum += v;
+        return "sum;" + std::to_string(sum);
+    }
+};
+
+int main() {
+    std::vector<int> values = {5, -1, 7};
+    Totals totals(values);
+    std::cout << TextExport().write(totals) << '\n';
+    std::cout << CsvExport().write(values) << '\n';
+}
+
+=== dp-ex-004 solution
+#include <iostream>
+#include <string>
+#include <utility>
+#include <vector>
+
+class Totals {
+public:
+    explicit Totals(std::vector<int> values) : values(std::move(values)) {}
+
+    int sum() const {
+        int sum = 0;
+        for (int v : values)
+            if (v >= 0) sum += v;
+        return sum;
+    }
+
+private:
+    std::vector<int> values;
+};
+
+class TextExport {
+public:
+    std::string write(const Totals& totals) const { return "сумма: " + std::to_string(totals.sum()); }
+};
+
+class CsvExport {
+public:
+    std::string write(const Totals& totals) const { return "sum;" + std::to_string(totals.sum()); }
+};
+
+int main() {
+    std::vector<int> values = {5, -1, 7};
+    Totals totals(values);
+    std::cout << TextExport().write(totals) << '\n';
+    std::cout << CsvExport().write(totals) << '\n';
+}
+
+=== dp-ex-004 hint 2
+`CsvExport` не нужен вектор, ему нужен `Totals`.
+
+=== dp-ex-004 hint 3
+return "sum;" + std::to_string(totals.sum());
+
+=== dp-ex-004 data
+{5, -1, 7} ==> {-3}
+{5, -1, 7} ==> {2, 2, 2}
+
+=== rename
+Average average
+Export text
+Sum sum
+Write write

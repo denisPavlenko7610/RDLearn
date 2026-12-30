@@ -1,0 +1,221 @@
+=== example 1
+class Log {
+    static #instance: Log | undefined;
+    count = 0;
+
+    private constructor() {}
+
+    static get instance(): Log {
+        return (Log.#instance ??= new Log());
+    }
+
+    write(text: string): void {
+        this.count++;
+    }
+}
+
+Log.instance.write("шлюз открыт");
+Log.instance.write("шлюз закрыт");
+console.log(Log.instance.count);
+console.log(Log.instance === Log.instance);
+
+=== text Закрытый конструктор не даёт создать второй объект снаружи. `Lazy<T>` создаёт значение при первом обращении и по умолчанию безопасен для потоков: сколько бы их ни пришло одновременно, создание выполнится один раз.
+Закрытый конструктор не даёт создать второй объект снаружи. Запись `??=` создаёт значение при первом обращении. Ещё проще экспортировать готовый объект из модуля: модуль выполняется один раз, и все импорты получают тот же объект.
+
+=== bug 1
+Соединение открывается асинхронно, и две части программы получили разные экземпляры. Какая строка это позволяет?
+---
+class Database {
+    static #instance;
+    static async connect() {
+        if (!Database.#instance) <-
+            Database.#instance = await open();
+        return Database.#instance;
+    }
+}
+> Поток один, но пока первый вызов ждёт `await`, второй тоже видит пустое поле и открывает своё соединение. Храни сам промис: `return (Database.#instance ??= open());`. Тогда все ждут одного и того же.
+
+=== example 2
+class Journal {
+    static readonly instance = new Journal();
+    readonly lines: string[] = [];
+    private constructor() {}
+}
+
+class Gate {
+    open(): void {
+        Journal.instance.lines.push("открыт");
+    }
+}
+
+const gate = new Gate();
+gate.open();
+console.log(Journal.instance.lines.length);
+
+=== example 3
+class Journal {
+    readonly lines: string[] = [];
+}
+
+class Gate {
+    #journal: Journal;
+    constructor(journal: Journal) {
+        this.#journal = journal;
+    }
+    open(): void {
+        this.#journal.lines.push("шлюз");
+    }
+}
+
+class Pump {
+    #journal: Journal;
+    constructor(journal: Journal) {
+        this.#journal = journal;
+    }
+    start(): void {
+        this.#journal.lines.push("насос");
+    }
+}
+
+const journal = new Journal();
+new Gate(journal).open();
+new Pump(journal).start();
+console.log(journal.lines.join(", "));
+
+=== dp-q-133
+В Angular сервис помечен `@Injectable({providedIn: "root"})`, и экземпляр один на всё приложение. Это паттерн Singleton?
+- [x] Нет: один экземпляр хранит контейнер, а класс его не навязывает
+- [ ] Да: объект один, значит, и устройство то же
+- [ ] Нет: сервис создаётся заново для каждого компонента
+> Это время жизни. Класс остаётся обычным, его получают через внедрение и легко подменяют в тестах.
+
+=== dp-q-134
+Когда глобальный доступ почти не вредит?
+- [x] Объект неизменяемый и не хранит состояния, как `Math.PI`
+- [ ] Объект копит данные из разных частей программы
+- [ ] Объект открывает соединение с базой
+> Вредит не единственность, а общее изменяемое состояние, о котором не говорит ни один конструктор.
+
+=== text - Потокобезопасный Singleton — `Lazy<T>` или `static readonly`.
+- Самый простой Singleton — объект, который экспортирует модуль.
+
+=== dp-ex-025 starter
+class Config {
+    static get instance(): Config {
+        return new Config();
+    }
+
+    constructor() {
+        console.log("читаю настройки");
+    }
+
+    get brightness(): number {
+        return 80;
+    }
+}
+
+const uses = 3;
+console.log("старт");
+for (let i = 0; i < uses; i++) console.log(`яркость ${Config.instance.brightness}`);
+
+=== dp-ex-025 solution
+class Config {
+    static #instance: Config | undefined;
+
+    static get instance(): Config {
+        return (Config.#instance ??= new Config());
+    }
+
+    private constructor() {
+        console.log("читаю настройки");
+    }
+
+    get brightness(): number {
+        return 80;
+    }
+}
+
+const uses = 3;
+console.log("старт");
+for (let i = 0; i < uses; i++) console.log(`яркость ${Config.instance.brightness}`);
+
+=== dp-ex-025 statement
+`Config` создаётся при каждом обращении. Сделай его Singleton: экземпляр хранится в закрытом статическом поле и создаётся при первом обращении к `instance`, а конструктор закрыт словом `private`.
+
+=== dp-ex-025 hint 2
+Статическое поле `#instance` хранит объект, а `??=` создаёт его, если поле пустое.
+
+=== dp-ex-025 hint 3
+return (Config.#instance ??= new Config());
+
+=== dp-ex-025 data
+const uses = 3; ==> const uses = 1;
+const uses = 3; ==> const uses = 0;
+
+=== dp-ex-026 starter
+class Journal {
+    static readonly instance = new Journal();
+    readonly lines: string[] = [];
+}
+
+class Gate {
+    open(): void {
+        Journal.instance.lines.push("открыт");
+    }
+}
+
+function check(name: string, times: number): void {
+    const gate = new Gate();
+    for (let i = 0; i < times; i++) gate.open();
+    const actual = Journal.instance.lines.length;
+    console.log(`${name}: записей ${actual}, ждали ${times}`);
+}
+
+check("первая", 1);
+check("вторая", 1);
+
+=== dp-ex-026 solution
+class Journal {
+    readonly lines: string[] = [];
+}
+
+class Gate {
+    #journal: Journal;
+
+    constructor(journal: Journal) {
+        this.#journal = journal;
+    }
+
+    open(): void {
+        this.#journal.lines.push("открыт");
+    }
+}
+
+function check(name: string, times: number): void {
+    const journal = new Journal();
+    const gate = new Gate(journal);
+    for (let i = 0; i < times; i++) gate.open();
+    const actual = journal.lines.length;
+    console.log(`${name}: записей ${actual}, ждали ${times}`);
+}
+
+check("первая", 1);
+check("вторая", 1);
+
+=== dp-ex-026 hint 3
+constructor(journal: Journal) { this.#journal = journal; }
+
+=== dp-ex-026 data
+check("вторая", 1); ==> check("вторая", 3);
+check("первая", 1); ==> check("первая", 0);
+
+=== output 1
+2
+true
+
+=== rename
+Check check
+Instance instance
+Lines lines
+Open open
+Start start

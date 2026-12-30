@@ -1,0 +1,211 @@
+=== example 1
+#include <iostream>
+
+struct Account {
+    int balance;
+};
+
+int main() {
+    Account account{100};
+    account.balance -= 150;
+    std::cout << account.balance << '\n';
+}
+
+=== example 2
+#include <iostream>
+#include <stdexcept>
+
+class Account {
+public:
+    explicit Account(int balance) : amountLeft(balance) {
+        if (balance < 0) throw std::invalid_argument("баланс не может быть отрицательным");
+    }
+
+    int balance() const { return amountLeft; }
+
+    void withdraw(int amount) {
+        if (amount <= 0) throw std::invalid_argument("сумма должна быть положительной");
+        if (amount > amountLeft) throw std::runtime_error("не хватает энергии");
+        amountLeft -= amount;
+    }
+
+private:
+    int amountLeft;
+};
+
+int main() {
+    Account account(100);
+    account.withdraw(30);
+    std::cout << account.balance() << '\n';
+    try {
+        account.withdraw(500);
+    } catch (const std::runtime_error& error) {
+        std::cout << error.what() << ", баланс " << account.balance() << '\n';
+    }
+}
+
+=== dp-q-083
+Вызывающий передал отрицательную сумму. Какое исключение точнее?
+- [x] `std::invalid_argument`: неверен сам аргумент
+- [ ] `std::runtime_error`: объект в неподходящем состоянии
+- [ ] `std::bad_alloc`: не хватило памяти
+> `std::runtime_error` подходит, когда аргумент нормальный, но сейчас операция невозможна: сумма 500 верна, просто столько нет.
+
+=== bug 1
+После неудачного перевода энергия исчезает. На какой строке ошибка?
+---
+void transfer(Account& from, Account& to, int amount) {
+    from.balance -= amount; <-
+    if (to.closed) throw std::runtime_error("счёт закрыт");
+    to.balance += amount;
+}
+> Списали до проверки. Если операция не удалась, состояние должно остаться прежним: сначала все проверки, потом все изменения.
+
+=== text Но с открытым `set` за ним должен следить каждый
+Но если поле открыто, за ним должен следить каждый
+
+=== text - Инвариант защищает сам объект: закрытый `set` и проверки в методах.
+- Инвариант защищает сам объект: закрытое поле и проверки в методах.
+
+=== dp-ex-015 starter
+#include <iostream>
+
+class Account {
+public:
+    int amountLeft;
+    explicit Account(int balance) : amountLeft(balance) {}
+    int balance() const { return amountLeft; }
+
+    bool tryWithdraw(int amount) {
+        amountLeft -= amount;
+        return amountLeft >= 0;
+    }
+};
+
+int main() {
+    Account account(100);
+    std::cout << std::boolalpha;
+    for (int amount : {30, 500, -50}) {
+        bool done = account.tryWithdraw(amount);
+        std::cout << amount << ": " << done << ", баланс " << account.balance() << '\n';
+    }
+}
+
+=== dp-ex-015 solution
+#include <iostream>
+
+class Account {
+public:
+    explicit Account(int balance) : amountLeft(balance) {}
+    int balance() const { return amountLeft; }
+
+    bool tryWithdraw(int amount) {
+        if (amount <= 0 || amount > amountLeft) return false;
+        amountLeft -= amount;
+        return true;
+    }
+
+private:
+    int amountLeft;
+};
+
+int main() {
+    Account account(100);
+    std::cout << std::boolalpha;
+    for (int amount : {30, 500, -50}) {
+        bool done = account.tryWithdraw(amount);
+        std::cout << amount << ": " << done << ", баланс " << account.balance() << '\n';
+    }
+}
+
+=== dp-ex-015 statement
+Сделай поле `amountLeft` закрытым и напиши `tryWithdraw`: он списывает сумму и возвращает `true`. Если сумма не положительная или больше баланса, он возвращает `false` и ничего не меняет.
+
+=== dp-ex-015 hint 3
+if (amount <= 0 || amount > amountLeft) return false;
+
+=== dp-ex-015 output output
+30: true, баланс 70
+500: false, баланс 70
+-50: false, баланс 70
+
+=== dp-ex-015 output other-data
+100: true, баланс 0
+1: false, баланс 0
+
+=== dp-ex-015 output other-data-2
+0: false, баланс 100
+
+=== dp-ex-015 data
+{30, 500, -50} ==> {100, 1}
+{30, 500, -50} ==> {0}
+
+=== dp-ex-016 starter
+#include <iostream>
+
+struct Account {
+    int balance;
+    int limit;
+};
+
+bool transfer(Account& from, Account& to, int amount) {
+    if (amount > from.balance) return false;
+    from.balance -= amount;
+    if (to.balance + amount > to.limit) return false;
+    to.balance += amount;
+    return true;
+}
+
+int main() {
+    int amount = 60;
+    Account from{100, 200};
+    Account to{10, 50};
+    std::cout << std::boolalpha << transfer(from, to, amount) << '\n';
+    std::cout << from.balance << " + " << to.balance << " = " << from.balance + to.balance << '\n';
+}
+
+=== dp-ex-016 solution
+#include <iostream>
+
+struct Account {
+    int balance;
+    int limit;
+};
+
+bool transfer(Account& from, Account& to, int amount) {
+    if (amount <= 0 || amount > from.balance || to.balance + amount > to.limit) return false;
+    from.balance -= amount;
+    to.balance += amount;
+    return true;
+}
+
+int main() {
+    int amount = 60;
+    Account from{100, 200};
+    Account to{10, 50};
+    std::cout << std::boolalpha << transfer(from, to, amount) << '\n';
+    std::cout << from.balance << " + " << to.balance << " = " << from.balance + to.balance << '\n';
+}
+
+=== dp-ex-016 hint 3
+if (amount <= 0 || amount > from.balance || to.balance + amount > to.limit) return false;
+
+=== dp-ex-016 output output
+false
+100 + 10 = 110
+
+=== dp-ex-016 output other-data
+true
+60 + 50 = 110
+
+=== dp-ex-016 output other-data-2
+false
+100 + 10 = 110
+
+=== rename
+Balance balance
+InvalidOperationException invalidOperationException
+Limit limit
+Transfer transfer
+TryWithdraw tryWithdraw
+Withdraw withdraw

@@ -1,0 +1,170 @@
+=== example 1
+def price(amount, kind):
+    match kind:
+        case "partner":
+            return amount - amount // 10
+        case "bulk":
+            return amount - 30
+        case _:
+            return amount
+
+
+print(price(200, "partner"))
+print(price(200, "bulk"))
+
+=== example 2
+from typing import Protocol
+
+
+class Discount(Protocol):
+    def apply(self, amount: int) -> int: ...
+
+
+class Partner:
+    def apply(self, amount: int) -> int:
+        return amount - amount // 10
+
+
+class Bulk:
+    def apply(self, amount: int) -> int:
+        return amount - 30 if amount >= 150 else amount
+
+
+def price(amount: int, rules: list[Discount]) -> int:
+    for rule in rules:
+        amount = rule.apply(amount)
+    return amount
+
+
+print(price(200, [Partner(), Bulk()]))
+
+=== dp-q-033
+Те же правила, но в другом порядке. Что напечатает программа?
+---
+def partner(x):
+    return x - x // 10
+
+
+def bulk(x):
+    return x - 30 if x >= 150 else x
+
+
+amount = 200
+amount = bulk(amount)
+amount = partner(amount)
+print(amount)
+= 153
+> 200 − 30 = 170, потом минус 17. В прошлом примере вышло 150. Порядок правил — часть решения, и его задают в одном месте.
+
+=== dp-q-034
+В программе ровно два типа билетов, и третьего не планируют. Что лучше?
+- [x] Оставить `match`: он короче, и все варианты видны рядом
+- [ ] Сразу завести протокол, чтобы соблюсти OCP
+- [ ] Завести базовый класс с двумя наследниками на будущее
+> Расширяемость тоже стоит денег: больше файлов и переходов. За неё платят, когда она нужна.
+
+=== text Две скидки в `switch` — хорошее решение
+Две скидки в `match` — хорошее решение
+
+=== text интерфейс `IDiscount` спасает от новых скидок
+протокол `Discount` спасает от новых скидок
+
+=== text - Два постоянных варианта спокойно живут в `switch`.
+- Два постоянных варианта спокойно живут в `match`.
+
+=== dp-ex-005 starter
+class Partner:
+    def apply(self, amount):
+        return amount - amount // 10
+
+
+class Bulk:
+    def apply(self, amount):
+        return amount - 30 if amount >= 150 else amount
+
+
+def price(amount, rules):
+    return amount - amount // 10
+
+
+rules = [Partner(), Bulk()]
+print(price(200, rules))
+
+=== dp-ex-005 solution
+class Partner:
+    def apply(self, amount):
+        return amount - amount // 10
+
+
+class Bulk:
+    def apply(self, amount):
+        return amount - 30 if amount >= 150 else amount
+
+
+def price(amount, rules):
+    for rule in rules:
+        amount = rule.apply(amount)
+    return amount
+
+
+rules = [Partner(), Bulk()]
+print(price(200, rules))
+
+=== dp-ex-005 hint 3
+for rule in rules: amount = rule.apply(amount)
+
+=== dp-ex-005 data
+[Partner(), Bulk()] ==> [Bulk(), Bulk()]
+[Partner(), Bulk()] ==> []
+
+=== dp-ex-006 starter
+class Bulk:
+    def apply(self, amount):
+        return amount - 30 if amount >= 150 else amount
+
+
+def price(amount, rules):
+    for rule in rules:
+        amount = rule.apply(amount)
+    return amount
+
+
+start = 300
+rules = [Bulk()]
+print(price(start, rules))
+
+=== dp-ex-006 solution
+class Bulk:
+    def apply(self, amount):
+        return amount - 30 if amount >= 150 else amount
+
+
+class Season:
+    def apply(self, amount):
+        return max(0, amount - 20)
+
+
+def price(amount, rules):
+    for rule in rules:
+        amount = rule.apply(amount)
+    return amount
+
+
+start = 300
+rules = [Bulk(), Season()]
+print(price(start, rules))
+
+=== dp-ex-006 hint 2
+Класс с методом `apply` и запись в конце списка.
+
+=== dp-ex-006 hint 3
+return max(0, amount - 20)
+
+=== dp-ex-006 data
+start = 300 ==> start = 15
+start = 300 ==> start = 150
+
+=== rename
+Apply apply
+IDiscount Discount
+Price price

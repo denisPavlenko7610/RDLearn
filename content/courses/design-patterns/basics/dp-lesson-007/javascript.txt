@@ -1,0 +1,229 @@
+=== example 1
+for (const features of [2, 4, 8]) {
+    console.log(`признаков ${features}: наследников до ${2 ** features}, частей ${features}`);
+}
+
+=== example 2
+class Wings {
+    describe() {
+        return "летит над куполом";
+    }
+}
+
+class Tracks {
+    describe() {
+        return "едет по гравию";
+    }
+}
+
+class Drone {
+    move;
+
+    constructor(move) {
+        this.move = move;
+    }
+
+    go() {
+        console.log(`дрон ${this.move.describe()}`);
+    }
+}
+
+const drone = new Drone(new Wings());
+drone.go();
+drone.move = new Tracks();
+drone.go();
+
+=== dp-q-074
+`CountingLog` считает добавленные записи. Что напечатает программа?
+---
+class Log {
+    add(line) {}
+    addRange(lines) {
+        for (const line of lines) this.add(line);
+    }
+}
+
+class CountingLog extends Log {
+    count = 0;
+    add(line) {
+        this.count++;
+        super.add(line);
+    }
+    addRange(lines) {
+        this.count += lines.length;
+        super.addRange(lines);
+    }
+}
+
+const log = new CountingLog();
+log.addRange(["a", "b"]);
+console.log(log.count);
+= 4
+> Каждую запись посчитали дважды: базовый `addRange` внутри вызывает `add`. Узнать об этом можно, только прочитав чужой код. Обёртка, которая хранит журнал в поле, не зависела бы от его внутреннего устройства.
+
+=== text Общий код в C# вынести в два базовых класса тоже нельзя: у класса только один предок.
+Общий код вынести в два базовых класса тоже нельзя: у класса в JavaScript и TypeScript только один предок.
+
+=== dp-ex-013 starter
+const fly = { use: () => "взлетает" };
+const scan = { use: () => "сканирует" };
+const dig = { use: () => "копает" };
+
+class Unit {
+    #name;
+    #abilities;
+
+    constructor(name, abilities) {
+        this.#name = name;
+        this.#abilities = abilities;
+    }
+
+    act() {
+        const actions = ["взлетает"];
+        console.log(`${this.#name}: ${actions.join(", ")}`);
+    }
+}
+
+new Unit("разведчик", [fly, scan]).act();
+new Unit("бур", [dig]).act();
+
+=== dp-ex-013 solution
+const fly = { use: () => "взлетает" };
+const scan = { use: () => "сканирует" };
+const dig = { use: () => "копает" };
+
+class Unit {
+    #name;
+    #abilities;
+
+    constructor(name, abilities) {
+        this.#name = name;
+        this.#abilities = abilities;
+    }
+
+    act() {
+        const actions = this.#abilities.map(ability => ability.use());
+        if (actions.length === 0) actions.push("ждёт");
+        console.log(`${this.#name}: ${actions.join(", ")}`);
+    }
+}
+
+new Unit("разведчик", [fly, scan]).act();
+new Unit("бур", [dig]).act();
+
+=== dp-ex-013 hint 3
+const actions = this.#abilities.map(ability => ability.use());
+
+=== dp-ex-013 data
+[fly, scan] ==> [scan]
+[fly, scan] ==> []
+
+=== dp-ex-014 starter
+class Laser {
+    #left;
+
+    constructor(charges) {
+        this.#left = charges;
+    }
+
+    get empty() {
+        return this.#left === 0;
+    }
+
+    hit() {
+        this.#left--;
+        return 50;
+    }
+}
+
+class Hammer {
+    empty = false;
+
+    hit() {
+        return 10;
+    }
+}
+
+class Hero {
+    weapon;
+    score = 0;
+    #backup;
+
+    constructor(weapon, backup) {
+        this.weapon = weapon;
+        this.#backup = backup;
+    }
+
+    attack() {
+        if (this.weapon.empty) return "щелчок, зарядов нет";
+        const damage = this.weapon.hit();
+        this.score += damage;
+        return `${this.weapon.constructor.name} ${damage}`;
+    }
+}
+
+const hero = new Hero(new Laser(2), new Hammer());
+for (let turn = 1; turn <= 4; turn++) console.log(`ход ${turn}: ${hero.attack()}`);
+console.log(`очки: ${hero.score}`);
+
+=== dp-ex-014 solution
+class Laser {
+    #left;
+
+    constructor(charges) {
+        this.#left = charges;
+    }
+
+    get empty() {
+        return this.#left === 0;
+    }
+
+    hit() {
+        this.#left--;
+        return 50;
+    }
+}
+
+class Hammer {
+    empty = false;
+
+    hit() {
+        return 10;
+    }
+}
+
+class Hero {
+    weapon;
+    score = 0;
+    #backup;
+
+    constructor(weapon, backup) {
+        this.weapon = weapon;
+        this.#backup = backup;
+    }
+
+    attack() {
+        if (this.weapon.empty) this.weapon = this.#backup;
+        const damage = this.weapon.hit();
+        this.score += damage;
+        return `${this.weapon.constructor.name} ${damage}`;
+    }
+}
+
+const hero = new Hero(new Laser(2), new Hammer());
+for (let turn = 1; turn <= 4; turn++) console.log(`ход ${turn}: ${hero.attack()}`);
+console.log(`очки: ${hero.score}`);
+
+=== dp-ex-014 hint 3
+if (this.weapon.empty) this.weapon = this.#backup;
+
+=== rename
+Act act
+Add add
+Describe describe
+Empty empty
+Go go
+IMovement Movement
+Move move
+Use use
+Weapon weapon

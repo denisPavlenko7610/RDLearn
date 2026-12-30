@@ -1,0 +1,211 @@
+=== example 1
+night = True
+panel = "тёмная панель" if night else "светлая панель"
+button = "тёмная кнопка" if night else "светлая кнопка"
+text = "тёмный текст"
+print(f"{panel}, {button}, {text}")
+
+=== example 2
+class NightPanel:
+    def render(self):
+        return "тёмная панель"
+
+
+class NightButton:
+    def render(self):
+        return "янтарная кнопка"
+
+
+class DayPanel:
+    def render(self):
+        return "белая панель"
+
+
+class DayButton:
+    def render(self):
+        return "синяя кнопка"
+
+
+class NightTheme:
+    def create_panel(self):
+        return NightPanel()
+
+    def create_button(self):
+        return NightButton()
+
+
+class DayTheme:
+    def create_panel(self):
+        return DayPanel()
+
+    def create_button(self):
+        return DayButton()
+
+
+def draw(theme):
+    panel = theme.create_panel()
+    button = theme.create_button()
+    print(f"{panel.render()} + {button.render()}")
+
+
+draw(NightTheme())
+draw(DayTheme())
+
+=== dp-q-103
+Чем Abstract Factory отличается от Factory Method?
+- [x] Создаёт несколько связанных объектов, а не один
+- [ ] Она всегда наследует `ABC`
+- [ ] Она не использует классы
+> Слово «абстрактная» — о том, что клиент знает фабрику по общему набору методов, а не о модуле `abc`.
+
+=== mode 3
+crash
+
+=== example 3
+from abc import ABC, abstractmethod
+
+
+class Theme(ABC):
+    @abstractmethod
+    def create_button(self): ...
+
+    @abstractmethod
+    def create_slider(self): ...
+
+
+class DayTheme(Theme):
+    def create_button(self):
+        return "синяя кнопка"
+
+
+theme = DayTheme()
+print(theme.create_button())
+
+=== text Компилятор хотя бы перечислит фабрики, где ползунка нет. Допиши метод `CreateSlider`, и программа соберётся.
+С базовым классом из `abc` Python хотя бы откажется создать фабрику без ползунка. Допиши метод `create_slider`, и программа заработает.
+
+=== dp-ex-019 starter
+def describe(biome):
+    enemy = "скорпион" if biome == "пустыня" else "волк"
+    return f"{enemy} за укрытием: ель"
+
+
+for name in ["пустыня", "лес"]:
+    print(describe(name))
+
+=== dp-ex-019 solution
+class Desert:
+    def create_enemy(self):
+        return "скорпион"
+
+    def create_cover(self):
+        return "скала"
+
+
+class Forest:
+    def create_enemy(self):
+        return "волк"
+
+    def create_cover(self):
+        return "ель"
+
+
+def describe(biome):
+    return f"{biome.create_enemy()} за укрытием: {biome.create_cover()}"
+
+
+for name in ["пустыня", "лес"]:
+    biome = Desert() if name == "пустыня" else Forest()
+    print(describe(biome))
+
+=== dp-ex-019 statement
+Программа создаёт врага и укрытие отдельно, и в пустыне оказалась ёлка. Сделай классы `Forest` (волк, ель) и `Desert` (скорпион, скала) с методами `create_enemy` и `create_cover`, а `describe` пусть берёт оба объекта у биома.
+
+=== dp-ex-019 hint 2
+`describe` принимает биом и берёт у него оба объекта.
+
+=== dp-ex-019 hint 3
+return f"{biome.create_enemy()} за укрытием: {biome.create_cover()}"
+
+=== dp-ex-019 data
+["пустыня", "лес"] ==> ["лес", "лес"]
+["пустыня", "лес"] ==> ["пустыня"]
+
+=== dp-ex-020 starter
+class DayTheme:
+    def panel(self):
+        return "белая"
+
+    def button(self):
+        return "синяя"
+
+
+def create_theme(name):
+    match name:
+        case _:
+            return DayTheme()
+
+
+def draw(theme):
+    print(f"панель {theme.panel()}, кнопка {theme.button()}")
+
+
+for name in ["day", "contrast"]:
+    draw(create_theme(name))
+
+=== dp-ex-020 solution
+class DayTheme:
+    def panel(self):
+        return "белая"
+
+    def button(self):
+        return "синяя"
+
+
+class ContrastTheme:
+    def panel(self):
+        return "чёрная"
+
+    def button(self):
+        return "жёлтая"
+
+
+def create_theme(name):
+    match name:
+        case "contrast":
+            return ContrastTheme()
+        case _:
+            return DayTheme()
+
+
+def draw(theme):
+    print(f"панель {theme.panel()}, кнопка {theme.button()}")
+
+
+for name in ["day", "contrast"]:
+    draw(create_theme(name))
+
+=== dp-ex-020 statement
+Добавь тему `ContrastTheme`: панель `чёрная`, кнопка `жёлтая`. Подключи её под именем `contrast` в `create_theme`. Функцию `draw` не меняй.
+
+=== dp-ex-020 hint 2
+У новой фабрики те же методы, что у `DayTheme`, а в `match` появляется ветка.
+
+=== dp-ex-020 hint 3
+case "contrast": return ContrastTheme()
+
+=== dp-ex-020 data
+["day", "contrast"] ==> ["contrast"]
+["day", "contrast"] ==> ["day", "day"]
+
+=== rename
+Create create
+CreateButton create_button
+CreateCover create_cover
+CreateEnemy create_enemy
+CreatePanel create_panel
+CreateSlider create_slider
+Describe describe
+Draw draw
+IBiome Biome
+ITheme Theme

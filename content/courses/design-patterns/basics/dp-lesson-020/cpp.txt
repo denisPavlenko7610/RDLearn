@@ -1,0 +1,318 @@
+=== example 1
+#include <iostream>
+#include <memory>
+#include <string>
+#include <utility>
+
+class Document {
+public:
+    virtual ~Document() = default;
+    virtual std::string read() = 0;
+};
+
+class RealDocument : public Document {
+public:
+    explicit RealDocument(const std::string& name) : text("текст: " + name) {
+        std::cout << "загружаю " << name << "…\n";
+    }
+    std::string read() override { return text; }
+
+private:
+    std::string text;
+};
+
+class LazyDocument : public Document {
+public:
+    explicit LazyDocument(std::string name) : name(std::move(name)) {}
+
+    std::string read() override {
+        if (!real) real = std::make_unique<RealDocument>(name);
+        return real->read();
+    }
+
+private:
+    std::string name;
+    std::unique_ptr<RealDocument> real;
+};
+
+int main() {
+    LazyDocument archive("архив");
+    std::cout << "станция запущена\n";
+    for (int i = 0; i < 2; i++) {
+        std::string text = archive.read();
+        std::cout << text << '\n';
+    }
+}
+
+=== text `??=` присваивает значение, только если слева `null`. Загрузка случилась после запуска и один раз.
+Пустой `unique_ptr` в условии считается ложью, значит, документа ещё нет. Загрузка случилась после запуска и один раз.
+
+=== dp-q-203
+Документ ни разу не прочитали. Сколько раз он загрузится?
+- [x] Ни разу
+- [ ] Один раз, при создании заместителя
+- [ ] Один раз, в конце программы
+> Конструктор `RealDocument` вызывается внутри `read`. В этом и есть выгода отложенной загрузки.
+
+=== example 2
+#include <iostream>
+#include <stdexcept>
+#include <string>
+#include <utility>
+
+class Document {
+public:
+    virtual ~Document() = default;
+    virtual std::string read() = 0;
+};
+
+class Journal : public Document {
+public:
+    std::string read() override { return "записи смены"; }
+};
+
+class GuardedDocument : public Document {
+public:
+    GuardedDocument(Document& inner, std::string role) : inner(inner), role(std::move(role)) {}
+
+    std::string read() override {
+        if (role != "смотритель") throw std::runtime_error("нет доступа");
+        return inner.read();
+    }
+
+private:
+    Document& inner;
+    std::string role;
+};
+
+int main() {
+    Journal journal;
+    for (std::string role : {"смотритель", "гость"}) {
+        GuardedDocument log(journal, role);
+        try {
+            std::string text = log.read();
+            std::cout << role << ": " << text << '\n';
+        } catch (const std::runtime_error&) {
+            std::cout << role << ": доступ закрыт\n";
+        }
+    }
+}
+
+=== text отдельный класс не обязателен: есть готовый `Lazy<T>`.
+отдельный класс не обязателен: хватает поля `std::optional<T>`. А `std::shared_ptr` — готовый заместитель: ведёт себя как указатель и попутно считает владельцев.
+
+=== text - Для одного значения хватает `Lazy<T>`.
+- Для одного значения хватает `std::optional<T>`.
+
+=== dp-ex-039 starter
+#include <iostream>
+#include <map>
+#include <optional>
+#include <string>
+#include <utility>
+#include <vector>
+
+class Image {
+public:
+    explicit Image(std::string name) : name(std::move(name)) { std::cout << "загрузка " << this->name << '\n'; }
+    void draw() const { std::cout << "рисую " << name << '\n'; }
+
+private:
+    std::string name;
+};
+
+class ImageProxy {
+public:
+    explicit ImageProxy(std::string name) : title(name), real(name) {}
+    const std::string& name() const { return title; }
+    void draw() { real.draw(); }
+
+private:
+    std::string title;
+    Image real;
+};
+
+int main() {
+    std::vector<ImageProxy> gallery;
+    gallery.reserve(2);
+    gallery.emplace_back("план");
+    gallery.emplace_back("схема");
+    for (const auto& image : gallery) std::cout << "в списке: " << image.name() << '\n';
+
+    std::vector<int> visits = {0, 0};
+    for (int index : visits) gallery[index].draw();
+}
+
+=== dp-ex-039 solution
+#include <iostream>
+#include <map>
+#include <optional>
+#include <string>
+#include <utility>
+#include <vector>
+
+class Image {
+public:
+    explicit Image(std::string name) : name(std::move(name)) { std::cout << "загрузка " << this->name << '\n'; }
+    void draw() const { std::cout << "рисую " << name << '\n'; }
+
+private:
+    std::string name;
+};
+
+class ImageProxy {
+public:
+    explicit ImageProxy(std::string name) : title(std::move(name)) {}
+    const std::string& name() const { return title; }
+    void draw() {
+        if (!real) real.emplace(title);
+        real->draw();
+    }
+
+private:
+    std::string title;
+    std::optional<Image> real;
+};
+
+int main() {
+    std::vector<ImageProxy> gallery;
+    gallery.reserve(2);
+    gallery.emplace_back("план");
+    gallery.emplace_back("схема");
+    for (const auto& image : gallery) std::cout << "в списке: " << image.name() << '\n';
+
+    std::vector<int> visits = {0, 0};
+    for (int index : visits) gallery[index].draw();
+}
+
+=== dp-ex-039 statement
+`ImageProxy` загружает картинку сразу. Отложи загрузку до первого `draw`. Метод `name` должен работать без загрузки.
+
+=== dp-ex-039 hint 2
+Храни `std::optional<Image>` и создавай картинку внутри `draw` через `emplace`.
+
+=== dp-ex-039 hint 3
+if (!real) real.emplace(title);
+
+=== dp-ex-039 data
+{0, 0} ==> {0, 1}
+{0, 0} ==> {}
+
+=== dp-ex-040 starter
+#include <iostream>
+#include <stdexcept>
+#include <string>
+#include <utility>
+
+class Clearable {
+public:
+    virtual ~Clearable() = default;
+    virtual int count() const = 0;
+    virtual void clear() = 0;
+};
+
+class Journal : public Clearable {
+public:
+    int count() const override { return lines; }
+    void clear() override { lines = 0; }
+
+private:
+    int lines = 12;
+};
+
+class GuardedJournal : public Clearable {
+public:
+    GuardedJournal(Clearable& inner, std::string role) : inner(inner), role(std::move(role)) {}
+    int count() const override { return inner.count(); }
+
+    void clear() override {
+        inner.clear();
+        if (role != "инженер") throw std::runtime_error("нет доступа");
+    }
+
+private:
+    Clearable& inner;
+    std::string role;
+};
+
+int main() {
+    Journal journal;
+    for (std::string role : {"гость", "инженер"}) {
+        GuardedJournal access(journal, role);
+        try {
+            access.clear();
+            std::cout << role << ": очищено, записей " << access.count() << '\n';
+        } catch (const std::runtime_error&) {
+            std::cout << role << ": нельзя, записей " << access.count() << '\n';
+        }
+    }
+}
+
+=== dp-ex-040 solution
+#include <iostream>
+#include <stdexcept>
+#include <string>
+#include <utility>
+
+class Clearable {
+public:
+    virtual ~Clearable() = default;
+    virtual int count() const = 0;
+    virtual void clear() = 0;
+};
+
+class Journal : public Clearable {
+public:
+    int count() const override { return lines; }
+    void clear() override { lines = 0; }
+
+private:
+    int lines = 12;
+};
+
+class GuardedJournal : public Clearable {
+public:
+    GuardedJournal(Clearable& inner, std::string role) : inner(inner), role(std::move(role)) {}
+    int count() const override { return inner.count(); }
+
+    void clear() override {
+        if (role != "инженер") throw std::runtime_error("нет доступа");
+        inner.clear();
+    }
+
+private:
+    Clearable& inner;
+    std::string role;
+};
+
+int main() {
+    Journal journal;
+    for (std::string role : {"гость", "инженер"}) {
+        GuardedJournal access(journal, role);
+        try {
+            access.clear();
+            std::cout << role << ": очищено, записей " << access.count() << '\n';
+        } catch (const std::runtime_error&) {
+            std::cout << role << ": нельзя, записей " << access.count() << '\n';
+        }
+    }
+}
+
+=== dp-ex-040 statement
+Читать журнал могут все, а очищать — только `инженер`. Напиши `GuardedJournal`: для остальных `clear` бросает `std::runtime_error`, и журнал не меняется.
+
+=== dp-ex-040 hint 3
+if (role != "инженер") throw std::runtime_error("нет доступа");
+
+=== dp-ex-040 data
+{"гость", "инженер"} ==> {"гость", "пилот"}
+{"гость", "инженер"} ==> {"инженер"}
+
+=== rename
+Clear clear
+Document RealDocument
+Draw draw
+IDocument Document
+Name name
+Read read
+UnauthorizedAccessException std::runtime_error

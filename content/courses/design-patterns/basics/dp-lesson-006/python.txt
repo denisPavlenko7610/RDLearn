@@ -1,0 +1,211 @@
+=== example 1
+class FileStore:
+    def save(self, id):
+        print(f"запись в файл: {id}")
+
+
+class OrderService:
+    def __init__(self):
+        self.store = FileStore()
+
+    def place(self, id):
+        self.store.save(id)
+
+
+service = OrderService()
+service.place("A-1")
+
+=== example 2
+from typing import Protocol
+
+
+class OrderStore(Protocol):
+    def contains(self, id: str) -> bool: ...
+    def save(self, id: str) -> None: ...
+
+
+class OrderService:
+    def __init__(self, store: OrderStore) -> None:
+        self.store = store
+
+    def place(self, id: str) -> None:
+        if not self.store.contains(id):
+            self.store.save(id)
+
+
+class MemoryStore:
+    def __init__(self) -> None:
+        self.saved: list[str] = []
+
+    def contains(self, id: str) -> bool:
+        return id in self.saved
+
+    def save(self, id: str) -> None:
+        self.saved.append(id)
+
+
+memory = MemoryStore()
+service = OrderService(memory)
+service.place("A-1")
+service.place("A-1")
+print(f"сохранено: {', '.join(memory.saved)}")
+
+=== dp-q-063
+Где должно встретиться `FileStore()`?
+- [x] Там, где программа собирается: в начале, рядом с созданием сервиса
+- [ ] Внутри `OrderService`, но в конструкторе
+- [ ] Внутри протокола `OrderStore`
+> Место, где создают и связывают объекты, называют корнем композиции. Только оно знает конкретные классы.
+
+=== dp-q-064
+Какой протокол оставит сервис зависимым от файлов?
+- [x] `OrderStore` с методом `open_file(path)`
+- [ ] `OrderStore` с методами `contains` и `save`
+- [ ] `OrderStore` с методом `find_by_id`
+> Протокол протёк: для базы данных или памяти «открыть файл» не имеет смысла. Имя ничего не меняет, важны методы.
+
+=== text Слово `new` внутри сервиса решило всё
+Вызов `FileStore()` внутри сервиса решил всё
+
+=== text `Math.Max` и `List<T>` через интерфейс не прячут.
+`max` и `list` через протокол не прячут.
+
+=== dp-ex-011 starter
+class FileStore:
+    def save(self, id):
+        print(f"файл: {id}")
+
+
+class MemoryStore:
+    def __init__(self):
+        self.saved = []
+
+    def save(self, id):
+        self.saved.append(id)
+
+
+class OrderService:
+    def __init__(self):
+        self.store = FileStore()
+
+    def place(self, id):
+        if id.strip():
+            self.store.save(id)
+
+
+memory = MemoryStore()
+service = OrderService()
+service.place("A-1")
+service.place("A-2")
+print(f"в памяти: {','.join(memory.saved)}")
+
+=== dp-ex-011 solution
+class FileStore:
+    def save(self, id):
+        print(f"файл: {id}")
+
+
+class MemoryStore:
+    def __init__(self):
+        self.saved = []
+
+    def save(self, id):
+        self.saved.append(id)
+
+
+class OrderService:
+    def __init__(self, store):
+        self.store = store
+
+    def place(self, id):
+        if id.strip():
+            self.store.save(id)
+
+
+memory = MemoryStore()
+service = OrderService(memory)
+service.place("A-1")
+service.place("A-2")
+print(f"в памяти: {','.join(memory.saved)}")
+
+=== dp-ex-011 statement
+`OrderService` сам создаёт `FileStore`. Передай хранилище через конструктор и подставь `MemoryStore`.
+
+=== dp-ex-011 hint 2
+Сервису нужен любой объект с методом `save`. Он принимает его в `__init__`.
+
+=== dp-ex-011 hint 3
+def __init__(self, store): self.store = store
+
+=== dp-ex-011 data
+place("A-1") ==> place("B-7")
+place("A-2") ==> place(" ")
+
+=== dp-ex-012 starter
+class BrokenStore:
+    def __init__(self, fail_on):
+        self.fail_on = fail_on
+
+    def save(self, id):
+        if id == self.fail_on:
+            raise OSError("диск недоступен")
+
+
+class OrderService:
+    def __init__(self, store):
+        self.store = store
+
+    def place(self, id):
+        self.store.save(id)
+        return True
+
+
+service = OrderService(BrokenStore("A-2"))
+for id in ["A-1", "A-2", "A-3"]:
+    print(f"{id}: {'принят' if service.place(id) else 'повторить позже'}")
+
+=== dp-ex-012 solution
+class BrokenStore:
+    def __init__(self, fail_on):
+        self.fail_on = fail_on
+
+    def save(self, id):
+        if id == self.fail_on:
+            raise OSError("диск недоступен")
+
+
+class OrderService:
+    def __init__(self, store):
+        self.store = store
+
+    def place(self, id):
+        try:
+            self.store.save(id)
+            return True
+        except OSError:
+            return False
+
+
+service = OrderService(BrokenStore("A-2"))
+for id in ["A-1", "A-2", "A-3"]:
+    print(f"{id}: {'принят' if service.place(id) else 'повторить позже'}")
+
+=== dp-ex-012 statement
+Если хранилище бросает `OSError`, `place` должен вернуть `False`, а не ронять программу. Успешный заказ возвращает `True`. Подставное `BrokenStore` ломается на номере `fail_on`.
+
+=== dp-ex-012 hint 2
+Оберни вызов `save` в `try` и лови только `OSError`.
+
+=== dp-ex-012 hint 3
+except OSError: return False
+
+=== dp-ex-012 data
+BrokenStore("A-2") ==> BrokenStore("нет")
+BrokenStore("A-2") ==> BrokenStore("A-1")
+
+=== rename
+Contains contains
+IOrderStore OrderStore
+InvalidOperationException invalid_operation_exception
+Place place
+Save save

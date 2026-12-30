@@ -1,0 +1,241 @@
+=== example 1
+class Machine:
+    def print(self, text):
+        raise NotImplementedError
+
+    def scan(self):
+        raise NotImplementedError
+
+
+class Printer(Machine):
+    def print(self, text):
+        print(f"печать: {text}")
+
+
+device = Printer()
+device.print("отчёт")
+device.scan()
+
+=== example 2
+from typing import Protocol
+
+
+class CanPrint(Protocol):
+    def print(self, text: str) -> None: ...
+
+
+class CanScan(Protocol):
+    def scan(self) -> str: ...
+
+
+class Printer:
+    def print(self, text: str) -> None:
+        print(f"принтер: {text}")
+
+
+class Combo:
+    def print(self, text: str) -> None:
+        print(f"комбайн: {text}")
+
+    def scan(self) -> str:
+        return "скан протокола"
+
+
+def print_report(device: CanPrint) -> None:
+    device.print("отчёт")
+
+
+def copy(source: CanScan, target: CanPrint) -> None:
+    target.print(source.scan())
+
+
+printer, combo = Printer(), Combo()
+print_report(printer)
+print_report(combo)
+copy(combo, printer)
+
+=== mode 3
+crash
+
+=== example 3
+from typing import Protocol
+
+
+class CanScan(Protocol):
+    def scan(self) -> str: ...
+
+
+class Printer:
+    def print(self, text: str) -> None:
+        print(text)
+
+
+def copy(device: CanScan) -> None:
+    print(device.scan())
+
+
+copy(Printer())
+
+=== dp-q-053
+Функция только читает остаток. Какой тип параметра ей подходит лучше всего?
+---
+class HasLevel(Protocol):
+    level: int
+
+
+class Pump(Protocol):
+    def fill(self, litres: int) -> None: ...
+
+
+def show(source: [[HasLevel|Pump|Tank]]) -> None:
+    print(source.level)
+
+
+show(Tank())
+> `Tank` тоже подошёл бы, но говорил бы больше, чем нужно: у бака можно менять уровень. Узкий протокол говорит читателю: здесь только смотрят.
+
+=== text Компилятор доволен: `Printer` реализует все методы. Ошибка обнаружилась только при работе.
+Класс создался без жалоб: метод `scan` у него есть, пусть и чужой. Ошибка обнаружилась только при работе.
+
+=== text А `Copy` просит ровно то, что использует, и принтер вместо сканера ему уже не передать.
+А `copy` просит ровно то, что использует. Python проверит это только при вызове, зато `mypy` и редактор предупредят заранее.
+
+=== text Так устроена и сама библиотека .NET: методу, который только перебирает, хватает `IEnumerable<T>`, а не `List<T>`.
+Так устроена и сама библиотека Python: функции, которая только перебирает, хватает `Iterable`, а не `list`.
+
+=== text - Заглушка с `NotSupportedException` — признак лишнего метода.
+- Заглушка с `NotImplementedError` — признак лишнего метода.
+
+=== dp-ex-009 starter
+document = "отчёт"
+
+
+class Printer:
+    def print(self, text):
+        print(f"печать: {text}")
+
+    def scan(self):
+        raise NotImplementedError
+
+
+class Combo:
+    def print(self, text):
+        print(f"печать: {text}")
+
+    def scan(self):
+        return "скан"
+
+
+def copy(device):
+    print(device.scan())
+
+
+for device in [Printer(), Combo()]:
+    device.print(document)
+    copy(device)
+
+=== dp-ex-009 solution
+document = "отчёт"
+
+
+class Printer:
+    def print(self, text):
+        print(f"печать: {text}")
+
+
+class Combo:
+    def print(self, text):
+        print(f"печать: {text}")
+
+    def scan(self):
+        return "скан"
+
+
+def copy(device):
+    print(device.scan())
+
+
+for device in [Printer(), Combo()]:
+    device.print(document)
+copy(Combo())
+
+=== dp-ex-009 statement
+От каждого устройства здесь требуют и печать, и сканер, поэтому у `Printer` появилась заглушка, и программа падает. Удали заглушку. Документ печатают оба устройства, копию делает один `Combo`.
+
+=== dp-ex-009 hint 1
+Какой метод нужен циклу, а какой — функции `copy`?
+
+=== dp-ex-009 hint 2
+В цикле остаётся только печать, а `copy` вызови один раз, для того, кто умеет сканировать.
+
+=== dp-ex-009 hint 3
+copy(Combo())
+
+=== dp-ex-009 data
+"отчёт" ==> "схема"
+"скан" ==> "копия паспорта"
+
+=== dp-ex-010 starter
+class Tank:
+    def __init__(self, level):
+        self.level = level
+
+    def drain(self, litres):
+        self.level -= litres
+
+
+def report(tank):
+    print(f"остаток: {tank.level}")
+    tank.drain(1)
+
+
+tank = Tank(50)
+report(tank)
+report(tank)
+
+=== dp-ex-010 solution
+class Tank:
+    def __init__(self, level):
+        self.level = level
+
+    def drain(self, litres):
+        self.level -= litres
+
+
+def report(level):
+    print(f"остаток: {level}")
+
+
+tank = Tank(50)
+report(tank.level)
+report(tank.level)
+
+=== dp-ex-010 statement
+`report` должен только показывать остаток, но получает весь `Tank` и по ошибке сливает топливо. Пусть он принимает само число и ничего не меняет.
+
+=== dp-ex-010 hint 2
+Передай в функцию `tank.level` вместо бака.
+
+=== dp-ex-010 hint 3
+def report(level): print(f"остаток: {level}")
+
+=== dp-ex-010 explanation
+Самый узкий интерфейс — готовое значение. Функция, у которой есть только число, физически не может изменить бак.
+
+=== dp-ex-010 data
+Tank(50) ==> Tank(5)
+Tank(50) ==> Tank(0)
+
+=== rename
+Copy copy
+Drain drain
+ILevelReader HasLevel
+IMachine Machine
+IPrinter CanPrint
+IScanner CanScan
+Level level
+NotSupportedException not_supported_exception
+Print print
+PrintReport print_report
+Report report
+Scan scan

@@ -1,0 +1,135 @@
+=== example 1
+class Till {
+    sell(count: number, price: number): void {
+        let total = count * price;
+        if (total > 100) total -= 10;
+        console.log(`К оплате: ${total}`);
+    }
+}
+
+new Till().sell(3, 40);
+
+=== example 2
+class Calculator {
+    total(count: number, price: number): number {
+        const total = count * price;
+        return total > 100 ? total - 10 : total;
+    }
+}
+
+class ReceiptPrinter {
+    print(total: number): void {
+        console.log(`К оплате: ${total}`);
+    }
+}
+
+const calculator = new Calculator();
+const printer = new ReceiptPrinter();
+printer.print(calculator.total(3, 40));
+
+=== dp-ex-001 starter
+function total(count: number, price: number): number {
+    const sum = count * price;
+    console.log(sum > 100 ? sum - 10 : sum);
+    return 0;
+}
+
+const fuel = total(3, 40);
+const water = total(1, 50);
+console.log(`топливо ${fuel}, вода ${water}, всего ${fuel + water}`);
+
+=== dp-ex-001 solution
+function total(count: number, price: number): number {
+    const sum = count * price;
+    return sum > 100 ? sum - 10 : sum;
+}
+
+const fuel = total(3, 40);
+const water = total(1, 50);
+console.log(`топливо ${fuel}, вода ${water}, всего ${fuel + water}`);
+
+=== dp-ex-001 data
+total(3, 40) ==> total(2, 40)
+total(1, 50) ==> total(10, 50)
+
+=== dp-ex-002 starter
+interface Output {
+    write(text: string): void;
+}
+
+class ListOutput implements Output {
+    readonly lines: string[] = [];
+    write(text: string): void {
+        this.lines.push(text);
+    }
+}
+
+class Receipt {
+    print(items: Map<string, number>): void {
+        let total = 0;
+        for (const [name, price] of items) {
+            console.log(`${name}: ${price}`);
+            total += price;
+        }
+        console.log(`итого: ${total}`);
+    }
+}
+
+const output = new ListOutput();
+const receipt = new Receipt();
+const items = new Map([["масло", 40]]).set("фильтр", 15);
+receipt.print(items);
+console.log(`строк: ${output.lines.length}`);
+console.log(output.lines.join(" | "));
+
+=== dp-ex-002 solution
+interface Output {
+    write(text: string): void;
+}
+
+class ListOutput implements Output {
+    readonly lines: string[] = [];
+    write(text: string): void {
+        this.lines.push(text);
+    }
+}
+
+class Receipt {
+    #output: Output;
+
+    constructor(output: Output) {
+        this.#output = output;
+    }
+
+    print(items: Map<string, number>): void {
+        let total = 0;
+        for (const [name, price] of items) {
+            this.#output.write(`${name}: ${price}`);
+            total += price;
+        }
+        this.#output.write(`итого: ${total}`);
+    }
+}
+
+const output = new ListOutput();
+const receipt = new Receipt(output);
+const items = new Map([["масло", 40]]).set("фильтр", 15);
+receipt.print(items);
+console.log(`строк: ${output.lines.length}`);
+console.log(output.lines.join(" | "));
+
+=== dp-ex-002 hint 2
+Объяви `constructor(output)`, сохрани его в поле и передай `new Receipt(output)`.
+
+=== dp-ex-002 hint 3
+this.#output.write(`${name}: ${price}`);
+
+=== dp-ex-002 data
+["масло", 40] ==> ["вода", 5]
+["масло", 40] ==> ["свет", 0]
+
+=== rename
+IOutput Output
+Print print
+Total total
+Write write

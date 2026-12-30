@@ -1,0 +1,223 @@
+=== example 1
+for features in [2, 4, 8]:
+    print(f"признаков {features}: наследников до {2**features}, частей {features}")
+
+=== example 2
+class Wings:
+    def describe(self):
+        return "летит над куполом"
+
+
+class Tracks:
+    def describe(self):
+        return "едет по гравию"
+
+
+class Drone:
+    def __init__(self, move):
+        self.move = move
+
+    def go(self):
+        print(f"дрон {self.move.describe()}")
+
+
+drone = Drone(Wings())
+drone.go()
+drone.move = Tracks()
+drone.go()
+
+=== dp-q-074
+`CountingLog` считает добавленные записи. Что напечатает программа?
+---
+class Log:
+    def add(self, line):
+        pass
+
+    def add_range(self, lines):
+        for line in lines:
+            self.add(line)
+
+
+class CountingLog(Log):
+    count = 0
+
+    def add(self, line):
+        self.count += 1
+        super().add(line)
+
+    def add_range(self, lines):
+        self.count += len(lines)
+        super().add_range(lines)
+
+
+log = CountingLog()
+log.add_range(["a", "b"])
+print(log.count)
+= 4
+> Каждую запись посчитали дважды: базовый `add_range` внутри вызывает `add`. Узнать об этом можно, только прочитав чужой код. Обёртка, которая хранит журнал в поле, не зависела бы от его внутреннего устройства.
+
+=== text Общий код в C# вынести в два базовых класса тоже нельзя: у класса только один предок.
+В Python у класса может быть и два предка, но легче не станет: если метод есть у обоих, приходится помнить порядок поиска, и любая правка одного предка задевает всех.
+
+=== dp-ex-013 starter
+class Fly:
+    def use(self):
+        return "взлетает"
+
+
+class Scan:
+    def use(self):
+        return "сканирует"
+
+
+class Dig:
+    def use(self):
+        return "копает"
+
+
+class Unit:
+    def __init__(self, name, abilities):
+        self.name = name
+        self.abilities = abilities
+
+    def act(self):
+        actions = ["взлетает"]
+        print(f"{self.name}: {', '.join(actions)}")
+
+
+Unit("разведчик", [Fly(), Scan()]).act()
+Unit("бур", [Dig()]).act()
+
+=== dp-ex-013 solution
+class Fly:
+    def use(self):
+        return "взлетает"
+
+
+class Scan:
+    def use(self):
+        return "сканирует"
+
+
+class Dig:
+    def use(self):
+        return "копает"
+
+
+class Unit:
+    def __init__(self, name, abilities):
+        self.name = name
+        self.abilities = abilities
+
+    def act(self):
+        actions = [ability.use() for ability in self.abilities] or ["ждёт"]
+        print(f"{self.name}: {', '.join(actions)}")
+
+
+Unit("разведчик", [Fly(), Scan()]).act()
+Unit("бур", [Dig()]).act()
+
+=== dp-ex-013 hint 3
+actions = [ability.use() for ability in self.abilities]
+
+=== dp-ex-013 data
+[Fly(), Scan()] ==> [Scan()]
+[Fly(), Scan()] ==> []
+
+=== dp-ex-014 starter
+class Laser:
+    def __init__(self, charges):
+        self.charges = charges
+
+    @property
+    def empty(self):
+        return self.charges == 0
+
+    def hit(self):
+        self.charges -= 1
+        return 50
+
+
+class Hammer:
+    empty = False
+
+    def hit(self):
+        return 10
+
+
+class Hero:
+    def __init__(self, weapon, backup):
+        self.weapon = weapon
+        self.backup = backup
+        self.score = 0
+
+    def attack(self):
+        if self.weapon.empty:
+            return "щелчок, зарядов нет"
+        damage = self.weapon.hit()
+        self.score += damage
+        return f"{type(self.weapon).__name__} {damage}"
+
+
+hero = Hero(Laser(2), Hammer())
+for turn in range(1, 5):
+    print(f"ход {turn}: {hero.attack()}")
+print(f"очки: {hero.score}")
+
+=== dp-ex-014 solution
+class Laser:
+    def __init__(self, charges):
+        self.charges = charges
+
+    @property
+    def empty(self):
+        return self.charges == 0
+
+    def hit(self):
+        self.charges -= 1
+        return 50
+
+
+class Hammer:
+    empty = False
+
+    def hit(self):
+        return 10
+
+
+class Hero:
+    def __init__(self, weapon, backup):
+        self.weapon = weapon
+        self.backup = backup
+        self.score = 0
+
+    def attack(self):
+        if self.weapon.empty:
+            self.weapon = self.backup
+        damage = self.weapon.hit()
+        self.score += damage
+        return f"{type(self.weapon).__name__} {damage}"
+
+
+hero = Hero(Laser(2), Hammer())
+for turn in range(1, 5):
+    print(f"ход {turn}: {hero.attack()}")
+print(f"очки: {hero.score}")
+
+=== dp-ex-014 hint 3
+if self.weapon.empty: self.weapon = self.backup
+
+=== dp-ex-014 data
+Laser(2) ==> Laser(0)
+Laser(2) ==> Laser(9)
+
+=== rename
+Act act
+Add add
+Describe describe
+Empty empty
+Go go
+IMovement Movement
+Move move
+Use use
+Weapon weapon

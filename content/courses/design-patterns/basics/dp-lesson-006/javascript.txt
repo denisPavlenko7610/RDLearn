@@ -1,0 +1,217 @@
+=== example 1
+class FileStore {
+    save(id) {
+        console.log(`запись в файл: ${id}`);
+    }
+}
+
+class OrderService {
+    #store = new FileStore();
+
+    place(id) {
+        this.#store.save(id);
+    }
+}
+
+const service = new OrderService();
+service.place("A-1");
+
+=== example 2
+class OrderService {
+    #store;
+
+    constructor(store) {
+        this.#store = store;
+    }
+
+    place(id) {
+        if (!this.#store.contains(id)) this.#store.save(id);
+    }
+}
+
+class MemoryStore {
+    saved = [];
+
+    contains(id) {
+        return this.saved.includes(id);
+    }
+
+    save(id) {
+        this.saved.push(id);
+    }
+}
+
+const memory = new MemoryStore();
+const service = new OrderService(memory);
+service.place("A-1");
+service.place("A-1");
+console.log(`сохранено: ${memory.saved.join(", ")}`);
+
+=== text `Math.Max` и `List<T>` через интерфейс не прячут.
+`Math.max` и массив через интерфейс не прячут.
+
+=== dp-ex-011 starter
+class FileStore {
+    save(id) {
+        console.log(`файл: ${id}`);
+    }
+}
+
+class MemoryStore {
+    saved = [];
+
+    save(id) {
+        this.saved.push(id);
+    }
+}
+
+class OrderService {
+    #store = new FileStore();
+
+    place(id) {
+        if (id.trim()) this.#store.save(id);
+    }
+}
+
+const memory = new MemoryStore();
+const service = new OrderService();
+service.place("A-1");
+service.place("A-2");
+console.log(`в памяти: ${memory.saved.join(",")}`);
+
+=== dp-ex-011 solution
+class FileStore {
+    save(id) {
+        console.log(`файл: ${id}`);
+    }
+}
+
+class MemoryStore {
+    saved = [];
+
+    save(id) {
+        this.saved.push(id);
+    }
+}
+
+class OrderService {
+    #store;
+
+    constructor(store) {
+        this.#store = store;
+    }
+
+    place(id) {
+        if (id.trim()) this.#store.save(id);
+    }
+}
+
+const memory = new MemoryStore();
+const service = new OrderService(memory);
+service.place("A-1");
+service.place("A-2");
+console.log(`в памяти: ${memory.saved.join(",")}`);
+
+=== dp-ex-011 hint 3
+constructor(store) { this.#store = store; }
+
+=== dp-ex-011 data
+place("A-1") ==> place("B-7")
+place("A-2") ==> place(" ")
+
+=== dp-ex-012 starter
+class StoreError extends Error {}
+
+class BrokenStore {
+    #failOn;
+
+    constructor(failOn) {
+        this.#failOn = failOn;
+    }
+
+    save(id) {
+        if (id === this.#failOn) throw new StoreError("диск недоступен");
+    }
+}
+
+class OrderService {
+    #store;
+
+    constructor(store) {
+        this.#store = store;
+    }
+
+    place(id) {
+        this.#store.save(id);
+        return true;
+    }
+}
+
+const service = new OrderService(new BrokenStore("A-2"));
+for (const id of ["A-1", "A-2", "A-3"]) {
+    console.log(`${id}: ${service.place(id) ? "принят" : "повторить позже"}`);
+}
+
+=== dp-ex-012 solution
+class StoreError extends Error {}
+
+class BrokenStore {
+    #failOn;
+
+    constructor(failOn) {
+        this.#failOn = failOn;
+    }
+
+    save(id) {
+        if (id === this.#failOn) throw new StoreError("диск недоступен");
+    }
+}
+
+class OrderService {
+    #store;
+
+    constructor(store) {
+        this.#store = store;
+    }
+
+    place(id) {
+        try {
+            this.#store.save(id);
+            return true;
+        } catch (error) {
+            if (error instanceof StoreError) return false;
+            throw error;
+        }
+    }
+}
+
+const service = new OrderService(new BrokenStore("A-2"));
+for (const id of ["A-1", "A-2", "A-3"]) {
+    console.log(`${id}: ${service.place(id) ? "принят" : "повторить позже"}`);
+}
+
+=== dp-ex-012 statement
+Если хранилище бросает `StoreError`, `place` должен вернуть `false`, а не ронять программу. Остальные ошибки пусть летят дальше. Успешный заказ возвращает `true`. Подставное `BrokenStore` ломается на номере `failOn`.
+
+=== dp-ex-012 hint 2
+Оберни вызов `save` в `try`. В `catch` проверь вид ошибки, чужую брось снова.
+
+=== dp-ex-012 hint 3
+if (error instanceof StoreError) return false; throw error;
+
+=== dp-ex-012 data
+BrokenStore("A-2") ==> BrokenStore("нет")
+BrokenStore("A-2") ==> BrokenStore("A-1")
+
+=== rename
+Contains contains
+IOrderStore OrderStore
+InvalidOperationException invalidOperationException
+Place place
+Save save
+
+=== dp-ex-011 statement
+`OrderService` сам создаёт `FileStore`. Передай хранилище через конструктор и подставь `MemoryStore`.
+
+=== dp-ex-011 hint 2
+Сервису нужен любой объект с методом `save`. Он принимает его в конструкторе.

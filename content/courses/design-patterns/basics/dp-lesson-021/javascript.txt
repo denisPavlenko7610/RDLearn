@@ -1,0 +1,214 @@
+=== example 1
+function check(name, age) {
+    if (name === "") return "нет имени";
+    if (age < 18) return "мал возраст";
+    if (name.length > 20) return "имя слишком длинное";
+    return "допущен";
+}
+
+console.log(check("", 30));
+console.log(check("Ори", 12));
+console.log(check("Ори", 30));
+
+=== example 2
+class Check {
+    #next;
+
+    constructor(next = null) {
+        this.#next = next;
+    }
+
+    handle(pass) {
+        return this.verify(pass) ?? this.#next?.handle(pass) ?? null;
+    }
+}
+
+class NameCheck extends Check {
+    verify(pass) {
+        return pass.name === "" ? "нет имени" : null;
+    }
+}
+
+class AgeCheck extends Check {
+    verify(pass) {
+        return pass.age < 18 ? "мал возраст" : null;
+    }
+}
+
+const chain = new NameCheck(new AgeCheck());
+const passes = [
+    { name: "", age: 30 },
+    { name: "Ори", age: 12 },
+    { name: "Ори", age: 30 },
+];
+for (const pass of passes) console.log(chain.handle(pass) ?? "допущен");
+
+=== example 3
+const checks = [
+    name => (name === "" ? "нет имени" : null),
+    name => (name.length > 5 ? "длиннее 5" : null),
+];
+
+function firstError(name) {
+    for (const check of checks) {
+        const error = check(name);
+        if (error) return error;
+    }
+    return null;
+}
+
+for (const name of ["", "Арабелла", "Кай"]) console.log(firstError(name) ?? "допущен");
+
+=== text Оператор `??` берёт правую часть, только если слева `null`: следующее
+Оператор `??` берёт правую часть, только если слева `null` или `undefined`: следующее
+
+=== text LINQ ленив: `FirstOrDefault` прекращает проверки на первом отказе.
+`return` внутри цикла прекращает проверки на первом отказе.
+
+=== text Конвейер ASP.NET Core устроен похоже: каждый слой либо отвечает на запрос, либо вызывает следующий.
+Слои Express устроены похоже: каждый либо отвечает на запрос, либо вызывает `next()`.
+
+=== bug 1
+Заявку проверило только первое звено. Какая строка обрывает цепочку?
+---
+class NameCheck extends Check {
+    handle(pass) {
+        if (pass.name === "") return "нет имени";
+        return null; <-
+    }
+}
+> `null` здесь означает «цепочка закончилась, возражений нет», а остальные звенья даже не вызваны. Нужно передать заявку дальше: `return this.next?.handle(pass) ?? null`. Поэтому передачу дальше лучше держать в базовом классе.
+
+=== dp-ex-041 starter
+class Check {
+    #next;
+
+    constructor(next = null) {
+        this.#next = next;
+    }
+
+    handle(text) {
+        return this.verify(text);
+    }
+}
+
+class NotEmpty extends Check {
+    verify(text) {
+        return text === "" ? "пусто" : null;
+    }
+}
+
+class HasDigit extends Check {
+    verify(text) {
+        return /\d/.test(text) ? null : "нет цифры";
+    }
+}
+
+class MaxLength extends Check {
+    #limit;
+
+    constructor(limit, next = null) {
+        super(next);
+        this.#limit = limit;
+    }
+
+    verify(text) {
+        return text.length > this.#limit ? `длиннее ${this.#limit}` : null;
+    }
+}
+
+const chain = new NotEmpty(new HasDigit(new MaxLength(10)));
+for (const text of ["", "код", "код-77"])
+    console.log(`'${text}': ${chain.handle(text) ?? "принят"}`);
+
+=== dp-ex-041 solution
+class Check {
+    #next;
+
+    constructor(next = null) {
+        this.#next = next;
+    }
+
+    handle(text) {
+        return this.verify(text) ?? this.#next?.handle(text) ?? null;
+    }
+}
+
+class NotEmpty extends Check {
+    verify(text) {
+        return text === "" ? "пусто" : null;
+    }
+}
+
+class HasDigit extends Check {
+    verify(text) {
+        return /\d/.test(text) ? null : "нет цифры";
+    }
+}
+
+class MaxLength extends Check {
+    #limit;
+
+    constructor(limit, next = null) {
+        super(next);
+        this.#limit = limit;
+    }
+
+    verify(text) {
+        return text.length > this.#limit ? `длиннее ${this.#limit}` : null;
+    }
+}
+
+const chain = new NotEmpty(new HasDigit(new MaxLength(10)));
+for (const text of ["", "код", "код-77"])
+    console.log(`'${text}': ${chain.handle(text) ?? "принят"}`);
+
+=== dp-ex-041 hint 2
+`#next` может быть `null`, поэтому вызывай его через `?.`.
+
+=== dp-ex-041 hint 3
+return this.verify(text) ?? this.#next?.handle(text) ?? null;
+
+=== dp-ex-041 data
+["", "код", "код-77"] ==> ["очень-длинный-код-1"]
+["", "код", "код-77"] ==> ["a1", "1"]
+
+=== dp-ex-042 starter
+const approvers = [
+    { name: "смотритель", limit: 100 },
+    { name: "инженер", limit: 1000 },
+    { name: "командир", limit: 10_000 },
+];
+
+function approve(amount) {
+    let answer = "";
+    for (const { name, limit } of approvers) if (amount <= limit) answer = name;
+    return answer;
+}
+
+for (const amount of [100, 101, 50_000]) console.log(`${amount}: ${approve(amount)}`);
+
+=== dp-ex-042 solution
+const approvers = [
+    { name: "смотритель", limit: 100 },
+    { name: "инженер", limit: 1000 },
+    { name: "командир", limit: 10_000 },
+];
+
+function approve(amount) {
+    for (const { name, limit } of approvers) if (amount <= limit) return name;
+    return "нужен совет станции";
+}
+
+for (const amount of [100, 101, 50_000]) console.log(`${amount}: ${approve(amount)}`);
+
+=== dp-ex-042 hint 3
+for (const {name, limit} of approvers) if (amount <= limit) return name;
+
+=== dp-ex-042 data
+[100, 101, 50_000] ==> [10_000, 0]
+[100, 101, 50_000] ==> [1001]
+
+=== rename
+Handle handle
+Verify verify

@@ -1,0 +1,315 @@
+=== example 1
+#include <iostream>
+
+int main() {
+    int kinds = 4, channels = 3;
+    std::cout << "одно дерево: " << kinds * channels << " классов\n";
+    std::cout << "две оси: " << kinds + channels << " классов\n";
+}
+
+=== example 2
+#include <iostream>
+#include <memory>
+#include <string>
+#include <vector>
+
+class Channel {
+public:
+    virtual ~Channel() = default;
+    virtual void deliver(const std::string& line) = 0;
+};
+
+class Radio : public Channel {
+public:
+    void deliver(const std::string& line) override { std::cout << "[радио] " << line << '\n'; }
+};
+
+class Board : public Channel {
+public:
+    void deliver(const std::string& line) override { std::cout << "[табло] " << line << '\n'; }
+};
+
+class Message {
+public:
+    explicit Message(Channel& channel) : channel(channel) {}
+    virtual ~Message() = default;
+    virtual void send(const std::string& text) = 0;
+
+protected:
+    Channel& channel;
+};
+
+class Alarm : public Message {
+public:
+    using Message::Message;
+    void send(const std::string& text) override { channel.deliver("ТРЕВОГА: " + text); }
+};
+
+class Report : public Message {
+public:
+    using Message::Message;
+    void send(const std::string& text) override { channel.deliver("отчёт: " + text); }
+};
+
+int main() {
+    std::vector<std::shared_ptr<Channel>> channels = {std::make_shared<Radio>(), std::make_shared<Board>()};
+    for (auto& channel : channels) {
+        Alarm(*channel).send("ДЫМ В ОТСЕКЕ 3");
+        Report(*channel).send("смена окончена");
+    }
+}
+
+=== dp-ex-029 starter
+#include <iostream>
+#include <memory>
+#include <string>
+#include <vector>
+
+class Renderer {
+public:
+    virtual ~Renderer() = default;
+    virtual void shape(const std::string& name, int size) = 0;
+};
+
+class TextRenderer : public Renderer {
+public:
+    void shape(const std::string& name, int size) override {
+        std::cout << name << " размера " << size << '\n';
+    }
+};
+
+class SvgRenderer : public Renderer {
+public:
+    void shape(const std::string& name, int size) override {
+        std::cout << '<' << name << " size=\"" << size << "\" />\n";
+    }
+};
+
+class Figure {
+public:
+    Figure(Renderer& renderer, int size) : renderer(renderer), size(size) {}
+    virtual ~Figure() = default;
+    virtual void draw() = 0;
+
+protected:
+    Renderer& renderer;
+    int size;
+};
+
+class Circle : public Figure {
+public:
+    using Figure::Figure;
+    void draw() override { std::cout << "круг размера " << size << '\n'; }
+};
+
+class Box : public Figure {
+public:
+    using Figure::Figure;
+    void draw() override { std::cout << "коробка размера " << size << '\n'; }
+};
+
+using Renderers = std::vector<std::shared_ptr<Renderer>>;
+
+int main() {
+    int size = 5;
+    for (auto& renderer : Renderers{std::make_shared<TextRenderer>(), std::make_shared<SvgRenderer>()}) {
+        Circle(*renderer, size).draw();
+        Box(*renderer, size).draw();
+    }
+}
+
+=== dp-ex-029 solution
+#include <iostream>
+#include <memory>
+#include <string>
+#include <vector>
+
+class Renderer {
+public:
+    virtual ~Renderer() = default;
+    virtual void shape(const std::string& name, int size) = 0;
+};
+
+class TextRenderer : public Renderer {
+public:
+    void shape(const std::string& name, int size) override {
+        std::cout << name << " размера " << size << '\n';
+    }
+};
+
+class SvgRenderer : public Renderer {
+public:
+    void shape(const std::string& name, int size) override {
+        std::cout << '<' << name << " size=\"" << size << "\" />\n";
+    }
+};
+
+class Figure {
+public:
+    Figure(Renderer& renderer, int size) : renderer(renderer), size(size) {}
+    virtual ~Figure() = default;
+    virtual void draw() = 0;
+
+protected:
+    Renderer& renderer;
+    int size;
+};
+
+class Circle : public Figure {
+public:
+    using Figure::Figure;
+    void draw() override { renderer.shape("круг", size); }
+};
+
+class Box : public Figure {
+public:
+    using Figure::Figure;
+    void draw() override { renderer.shape("коробка", size); }
+};
+
+using Renderers = std::vector<std::shared_ptr<Renderer>>;
+
+int main() {
+    int size = 5;
+    for (auto& renderer : Renderers{std::make_shared<TextRenderer>(), std::make_shared<SvgRenderer>()}) {
+        Circle(*renderer, size).draw();
+        Box(*renderer, size).draw();
+    }
+}
+
+=== dp-ex-029 statement
+`Circle` и `Box` рисуют себя только текстом. Поручи это рендереру: круг вызывает `shape("круг", размер)`, коробка — `shape("коробка", размер)`. Как это выглядит, решает рендерер.
+
+=== dp-ex-029 hint 2
+Фигура хранит ссылку `renderer` и вызывает его метод в `draw`.
+
+=== dp-ex-029 hint 3
+void draw() override { renderer.shape("круг", size); }
+
+=== dp-ex-029 data
+int size = 5; ==> int size = 1;
+{std::make_shared<TextRenderer>(), std::make_shared<SvgRenderer>()} ==> {std::make_shared<SvgRenderer>()}
+
+=== dp-ex-030 starter
+#include <algorithm>
+#include <iostream>
+#include <memory>
+#include <string>
+#include <vector>
+
+class Device {
+public:
+    virtual ~Device() = default;
+    virtual std::string name() const = 0;
+    virtual int level() const = 0;
+    virtual void setLevel(int value) = 0;
+};
+
+class Speaker : public Device {
+public:
+    std::string name() const override { return "Speaker"; }
+    int level() const override { return current; }
+    void setLevel(int value) override { current = value; }
+
+private:
+    int current = 20;
+};
+
+class Remote {
+public:
+    explicit Remote(Device& device) : device(device) {}
+    void up() { device.setLevel(device.level() + 4); }
+
+protected:
+    Device& device;
+};
+
+class MuteRemote : public Remote {
+public:
+    using Remote::Remote;
+    void mute() { device.setLevel(0); }
+};
+
+int main() {
+    std::vector<std::shared_ptr<Device>> devices = {std::make_shared<Speaker>()};
+    for (auto& device : devices) {
+        MuteRemote remote(*device);
+        for (int i = 0; i < 3; i++) remote.up();
+        std::cout << device->name() << ": " << device->level() << '\n';
+        remote.mute();
+        std::cout << device->name() << ": " << device->level() << '\n';
+    }
+}
+
+=== dp-ex-030 solution
+#include <algorithm>
+#include <iostream>
+#include <memory>
+#include <string>
+#include <vector>
+
+class Device {
+public:
+    virtual ~Device() = default;
+    virtual std::string name() const = 0;
+    virtual int level() const = 0;
+    virtual void setLevel(int value) = 0;
+};
+
+class Speaker : public Device {
+public:
+    std::string name() const override { return "Speaker"; }
+    int level() const override { return current; }
+    void setLevel(int value) override { current = value; }
+
+private:
+    int current = 20;
+};
+
+class Lamp : public Device {
+public:
+    std::string name() const override { return "Lamp"; }
+    int level() const override { return current; }
+    void setLevel(int value) override { current = std::clamp(value, 0, 10); }
+
+private:
+    int current = 0;
+};
+
+class Remote {
+public:
+    explicit Remote(Device& device) : device(device) {}
+    void up() { device.setLevel(device.level() + 4); }
+
+protected:
+    Device& device;
+};
+
+class MuteRemote : public Remote {
+public:
+    using Remote::Remote;
+    void mute() { device.setLevel(0); }
+};
+
+int main() {
+    std::vector<std::shared_ptr<Device>> devices = {std::make_shared<Speaker>(), std::make_shared<Lamp>()};
+    for (auto& device : devices) {
+        MuteRemote remote(*device);
+        for (int i = 0; i < 3; i++) remote.up();
+        std::cout << device->name() << ": " << device->level() << '\n';
+        remote.mute();
+        std::cout << device->name() << ": " << device->level() << '\n';
+    }
+}
+
+=== dp-ex-030 hint 3
+current = std::clamp(value, 0, 10);
+
+=== rename
+Deliver deliver
+Draw draw
+IChannel Channel
+IDevice Device
+IRenderer Renderer
+Send send
+Shape shape

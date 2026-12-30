@@ -1,0 +1,228 @@
+=== example 1
+class FileStore {
+    save(id: string): void {
+        console.log(`запись в файл: ${id}`);
+    }
+}
+
+class OrderService {
+    #store = new FileStore();
+
+    place(id: string): void {
+        this.#store.save(id);
+    }
+}
+
+const service = new OrderService();
+service.place("A-1");
+
+=== example 2
+interface OrderStore {
+    contains(id: string): boolean;
+    save(id: string): void;
+}
+
+class OrderService {
+    #store: OrderStore;
+
+    constructor(store: OrderStore) {
+        this.#store = store;
+    }
+
+    place(id: string): void {
+        if (!this.#store.contains(id)) this.#store.save(id);
+    }
+}
+
+class MemoryStore implements OrderStore {
+    readonly saved: string[] = [];
+
+    contains(id: string): boolean {
+        return this.saved.includes(id);
+    }
+
+    save(id: string): void {
+        this.saved.push(id);
+    }
+}
+
+const memory = new MemoryStore();
+const service = new OrderService(memory);
+service.place("A-1");
+service.place("A-1");
+console.log(`сохранено: ${memory.saved.join(", ")}`);
+
+=== text `Math.Max` и `List<T>` через интерфейс не прячут.
+`Math.max` и массив через интерфейс не прячут.
+
+=== dp-ex-011 starter
+class FileStore {
+    save(id: string): void {
+        console.log(`файл: ${id}`);
+    }
+}
+
+class MemoryStore {
+    readonly saved: string[] = [];
+
+    save(id: string): void {
+        this.saved.push(id);
+    }
+}
+
+class OrderService {
+    #store = new FileStore();
+
+    place(id: string): void {
+        if (id.trim()) this.#store.save(id);
+    }
+}
+
+const memory = new MemoryStore();
+const service = new OrderService();
+service.place("A-1");
+service.place("A-2");
+console.log(`в памяти: ${memory.saved.join(",")}`);
+
+=== dp-ex-011 solution
+interface OrderStore {
+    save(id: string): void;
+}
+
+class FileStore implements OrderStore {
+    save(id: string): void {
+        console.log(`файл: ${id}`);
+    }
+}
+
+class MemoryStore implements OrderStore {
+    readonly saved: string[] = [];
+
+    save(id: string): void {
+        this.saved.push(id);
+    }
+}
+
+class OrderService {
+    #store: OrderStore;
+
+    constructor(store: OrderStore) {
+        this.#store = store;
+    }
+
+    place(id: string): void {
+        if (id.trim()) this.#store.save(id);
+    }
+}
+
+const memory = new MemoryStore();
+const service = new OrderService(memory);
+service.place("A-1");
+service.place("A-2");
+console.log(`в памяти: ${memory.saved.join(",")}`);
+
+=== dp-ex-011 hint 3
+constructor(store: OrderStore) { this.#store = store; }
+
+=== dp-ex-011 data
+place("A-1") ==> place("B-7")
+place("A-2") ==> place(" ")
+
+=== dp-ex-012 starter
+interface OrderStore {
+    save(id: string): void;
+}
+
+class StoreError extends Error {}
+
+class BrokenStore implements OrderStore {
+    #failOn: string;
+
+    constructor(failOn: string) {
+        this.#failOn = failOn;
+    }
+
+    save(id: string): void {
+        if (id === this.#failOn) throw new StoreError("диск недоступен");
+    }
+}
+
+class OrderService {
+    #store: OrderStore;
+
+    constructor(store: OrderStore) {
+        this.#store = store;
+    }
+
+    place(id: string): boolean {
+        this.#store.save(id);
+        return true;
+    }
+}
+
+const service = new OrderService(new BrokenStore("A-2"));
+for (const id of ["A-1", "A-2", "A-3"]) {
+    console.log(`${id}: ${service.place(id) ? "принят" : "повторить позже"}`);
+}
+
+=== dp-ex-012 solution
+interface OrderStore {
+    save(id: string): void;
+}
+
+class StoreError extends Error {}
+
+class BrokenStore implements OrderStore {
+    #failOn: string;
+
+    constructor(failOn: string) {
+        this.#failOn = failOn;
+    }
+
+    save(id: string): void {
+        if (id === this.#failOn) throw new StoreError("диск недоступен");
+    }
+}
+
+class OrderService {
+    #store: OrderStore;
+
+    constructor(store: OrderStore) {
+        this.#store = store;
+    }
+
+    place(id: string): boolean {
+        try {
+            this.#store.save(id);
+            return true;
+        } catch (error) {
+            if (error instanceof StoreError) return false;
+            throw error;
+        }
+    }
+}
+
+const service = new OrderService(new BrokenStore("A-2"));
+for (const id of ["A-1", "A-2", "A-3"]) {
+    console.log(`${id}: ${service.place(id) ? "принят" : "повторить позже"}`);
+}
+
+=== dp-ex-012 statement
+Если хранилище бросает `StoreError`, `place` должен вернуть `false`, а не ронять программу. Остальные ошибки пусть летят дальше. Успешный заказ возвращает `true`. Подставное `BrokenStore` ломается на номере `failOn`.
+
+=== dp-ex-012 hint 2
+Оберни вызов `save` в `try`. В `catch` проверь вид ошибки, чужую брось снова.
+
+=== dp-ex-012 hint 3
+if (error instanceof StoreError) return false; throw error;
+
+=== dp-ex-012 data
+BrokenStore("A-2") ==> BrokenStore("нет")
+BrokenStore("A-2") ==> BrokenStore("A-1")
+
+=== rename
+Contains contains
+IOrderStore OrderStore
+InvalidOperationException invalidOperationException
+Place place
+Save save

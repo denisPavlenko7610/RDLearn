@@ -1,0 +1,176 @@
+=== example 1
+class Account:
+    def __init__(self, balance):
+        self.balance = balance
+
+
+account = Account(100)
+account.balance -= 150
+print(account.balance)
+
+=== example 2
+class NotEnough(Exception):
+    pass
+
+
+class Account:
+    def __init__(self, balance):
+        if balance < 0:
+            raise ValueError("баланс не может быть отрицательным")
+        self._balance = balance
+
+    @property
+    def balance(self):
+        return self._balance
+
+    def withdraw(self, amount):
+        if amount <= 0:
+            raise ValueError("сумма должна быть положительной")
+        if amount > self._balance:
+            raise NotEnough("не хватает энергии")
+        self._balance -= amount
+
+
+account = Account(100)
+account.withdraw(30)
+print(account.balance)
+try:
+    account.withdraw(500)
+except NotEnough as error:
+    print(f"{error}, баланс {account.balance}")
+
+=== dp-q-083
+Вызывающий передал отрицательную сумму. Какое исключение точнее?
+- [x] `ValueError`: неверен сам аргумент
+- [ ] `NotEnough`: объект в неподходящем состоянии
+- [ ] `TypeError`: значение не того типа
+> Своё `NotEnough` подходит, когда аргумент нормальный, но сейчас операция невозможна: сумма 500 верна, просто столько нет.
+
+=== bug 1
+После неудачного перевода энергия исчезает. На какой строке ошибка?
+---
+def transfer(source, target, amount):
+    source.balance -= amount <-
+    if target.is_closed:
+        raise ValueError("счёт закрыт")
+    target.balance += amount
+> Списали до проверки. Если операция не удалась, состояние должно остаться прежним: сначала все проверки, потом все изменения.
+
+=== dp-q-084
+Пользователь вводит в форму слишком большую сумму. Это случается каждый день. Что лучше?
+- [x] Метод `try_withdraw`, который возвращает `False`
+- [ ] Молча списать сколько есть
+- [ ] Только исключение, и поймать его в форме
+> Исключения оставляют для нарушений договора. Ожидаемый отказ — обычный результат, и имя с `try` сразу о нём говорит.
+
+=== text Но с открытым `set` за ним должен следить каждый
+Но если поле открыто, за ним должен следить каждый
+
+=== text - Инвариант защищает сам объект: закрытый `set` и проверки в методах.
+- Инвариант защищает сам объект: свойство только для чтения и проверки в методах.
+
+=== dp-ex-015 starter
+class Account:
+    def __init__(self, balance):
+        self.balance = balance
+
+    def try_withdraw(self, amount):
+        self.balance -= amount
+        return self.balance >= 0
+
+
+account = Account(100)
+for amount in [30, 500, -50]:
+    print(f"{amount}: {account.try_withdraw(amount)}, баланс {account.balance}")
+
+=== dp-ex-015 solution
+class Account:
+    def __init__(self, balance):
+        self._balance = balance
+
+    @property
+    def balance(self):
+        return self._balance
+
+    def try_withdraw(self, amount):
+        if amount <= 0 or amount > self._balance:
+            return False
+        self._balance -= amount
+        return True
+
+
+account = Account(100)
+for amount in [30, 500, -50]:
+    print(f"{amount}: {account.try_withdraw(amount)}, баланс {account.balance}")
+
+=== dp-ex-015 statement
+Сделай `balance` свойством только для чтения и напиши `try_withdraw`: он списывает сумму и возвращает `True`. Если сумма не положительная или больше баланса, он возвращает `False` и ничего не меняет.
+
+=== dp-ex-015 hint 2
+Сначала проверка и `return False`, потом вычитание.
+
+=== dp-ex-015 hint 3
+if amount <= 0 or amount > self._balance: return False
+
+=== dp-ex-015 data
+[30, 500, -50] ==> [100, 1]
+[30, 500, -50] ==> [0]
+
+=== dp-ex-016 starter
+class Account:
+    def __init__(self, balance, limit):
+        self.balance = balance
+        self.limit = limit
+
+
+def transfer(source, target, amount):
+    if amount > source.balance:
+        return False
+    source.balance -= amount
+    if target.balance + amount > target.limit:
+        return False
+    target.balance += amount
+    return True
+
+
+amount = 60
+source = Account(100, 200)
+target = Account(10, 50)
+print(transfer(source, target, amount))
+print(f"{source.balance} + {target.balance} = {source.balance + target.balance}")
+
+=== dp-ex-016 solution
+class Account:
+    def __init__(self, balance, limit):
+        self.balance = balance
+        self.limit = limit
+
+
+def transfer(source, target, amount):
+    if amount <= 0 or amount > source.balance or target.balance + amount > target.limit:
+        return False
+    source.balance -= amount
+    target.balance += amount
+    return True
+
+
+amount = 60
+source = Account(100, 200)
+target = Account(10, 50)
+print(transfer(source, target, amount))
+print(f"{source.balance} + {target.balance} = {source.balance + target.balance}")
+
+=== dp-ex-016 hint 3
+if amount <= 0 or amount > source.balance or target.balance + amount > target.limit: return False
+
+=== dp-ex-016 data
+amount = 60 ==> amount = 40
+amount = 60 ==> amount = 101
+
+=== rename
+Balance balance
+InvalidOperationException invalid_operation_exception
+Limit limit
+Transfer transfer
+TryWithdraw try_withdraw
+Withdraw withdraw

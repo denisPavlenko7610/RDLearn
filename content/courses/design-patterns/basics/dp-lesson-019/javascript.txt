@@ -1,0 +1,216 @@
+=== example 1
+class TreeKinds {
+    #known = new Map();
+
+    get count() {
+        return this.#known.size;
+    }
+
+    get(name) {
+        let kind = this.#known.get(name);
+        if (!kind) {
+            kind = { name, texture: `${name}.png` };
+            this.#known.set(name, kind);
+        }
+        return kind;
+    }
+}
+
+const kinds = new TreeKinds();
+const forest = [];
+for (let i = 0; i < 1000; i++)
+    forest.push({ x: i, y: i * 2, kind: kinds.get(i % 3 === 0 ? "ель" : "берёза") });
+
+console.log(`деревьев ${forest.length}, видов в памяти ${kinds.count}`);
+console.log(forest[0].kind === forest[3].kind);
+
+=== text `ReferenceEquals` проверяет, что две ссылки ведут к одному объекту.
+Для объектов `===` проверяет именно это: две ссылки ведут к одному объекту.
+
+=== example 2
+const trees = 10_000;
+const texture = 4_000;
+const own = 16;
+const reference = 8;
+console.log(`копии: ${trees * (texture + own)} байт`);
+console.log(`общий вид: ${trees * (own + reference) + texture} байт`);
+
+=== output 2
+копии: 40160000 байт
+общий вид: 244000 байт
+
+=== dp-q-193
+Общий объект сделали изменяемым. Что напечатает программа?
+---
+const kind = { color: "зелёная" };
+const first = { kind };
+const second = { kind };
+first.kind.color = "жёлтая";
+console.log(second.kind.color);
+= жёлтая
+> Осень наступила для всего леса сразу. Поэтому общую часть делают неизменяемой: `Object.freeze(kind)`. Если цвет у деревьев разный, это уже «своё» состояние.
+
+=== text Строковые литералы в C# — готовый легковес: одинаковые литералы в программе ссылаются на один объект. В Unity ту же роль играют общие материалы и `ScriptableObject` с параметрами врага.
+Методы класса в JavaScript — готовый легковес: они лежат в прототипе один раз, а не копируются в каждый объект. В Three.js ту же роль играют общие геометрия и материал, которые передают тысячам моделей.
+
+=== dp-ex-037 starter
+class TreeKind {
+    name;
+
+    constructor(name) {
+        this.name = name;
+    }
+}
+
+class TreeKinds {
+    created = 0;
+
+    get(name) {
+        this.created++;
+        return new TreeKind(name);
+    }
+}
+
+const plan = ["ель", "дуб", "ель", "ель"];
+const kinds = new TreeKinds();
+const forest = plan.map(name => kinds.get(name));
+console.log(`деревьев ${forest.length}, создано видов ${kinds.created}`);
+console.log(forest[0] === forest.at(-1));
+
+=== dp-ex-037 solution
+class TreeKind {
+    name;
+
+    constructor(name) {
+        this.name = name;
+    }
+}
+
+class TreeKinds {
+    created = 0;
+    #known = new Map();
+
+    get(name) {
+        let kind = this.#known.get(name);
+        if (!kind) {
+            this.created++;
+            kind = new TreeKind(name);
+            this.#known.set(name, kind);
+        }
+        return kind;
+    }
+}
+
+const plan = ["ель", "дуб", "ель", "ель"];
+const kinds = new TreeKinds();
+const forest = plan.map(name => kinds.get(name));
+console.log(`деревьев ${forest.length}, создано видов ${kinds.created}`);
+console.log(forest[0] === forest.at(-1));
+
+=== dp-ex-037 hint 2
+Храни `Map`: ключ — имя, значение — готовый вид.
+
+=== dp-ex-037 hint 3
+if (!kind) { this.created++; kind = new TreeKind(name); this.#known.set(name, kind); }
+
+=== dp-ex-037 output output
+деревьев 4, создано видов 2
+true
+
+=== dp-ex-037 output other-data
+деревьев 2, создано видов 1
+true
+
+=== dp-ex-037 output other-data-2
+деревьев 3, создано видов 3
+false
+
+=== dp-ex-037 data
+["ель", "дуб", "ель", "ель"] ==> ["ель", "ель"]
+["ель", "дуб", "ель", "ель"] ==> ["а", "б", "в"]
+
+=== dp-ex-038 starter
+class EnemyKind {
+    name;
+    health;
+
+    constructor(name, maxHealth) {
+        this.name = name;
+        this.health = maxHealth;
+    }
+}
+
+class Enemy {
+    #kind;
+
+    constructor(kind) {
+        this.#kind = kind;
+    }
+
+    hit(damage) {
+        this.#kind.health = Math.max(0, this.#kind.health - damage);
+    }
+
+    toString() {
+        return `${this.#kind.name} ${this.#kind.health}`;
+    }
+}
+
+const kind = new EnemyKind("жук", 100);
+const first = new Enemy(kind);
+const second = new Enemy(kind);
+first.hit(30);
+console.log(`${first} / ${second}`);
+
+=== dp-ex-038 solution
+class EnemyKind {
+    name;
+    maxHealth;
+
+    constructor(name, maxHealth) {
+        this.name = name;
+        this.maxHealth = maxHealth;
+    }
+}
+
+class Enemy {
+    #kind;
+    #health;
+
+    constructor(kind) {
+        this.#kind = kind;
+        this.#health = kind.maxHealth;
+    }
+
+    hit(damage) {
+        this.#health = Math.max(0, this.#health - damage);
+    }
+
+    toString() {
+        return `${this.#kind.name} ${this.#health}`;
+    }
+}
+
+const kind = new EnemyKind("жук", 100);
+const first = new Enemy(kind);
+const second = new Enemy(kind);
+first.hit(30);
+console.log(`${first} / ${second}`);
+
+=== dp-ex-038 hint 3
+this.#health = kind.maxHealth;
+
+=== dp-ex-038 data
+first.hit(30); ==> first.hit(500);
+"жук", 100 ==> "краб", 40
+
+=== output 1
+деревьев 1000, видов в памяти 2
+true
+
+=== rename
+Created created
+Get get
+Health health
+MaxHealth maxHealth
+Texture texture

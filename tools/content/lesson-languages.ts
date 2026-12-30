@@ -30,6 +30,8 @@ export interface VariedExercise {
 const fence = /^```([^\n]*)\n([\s\S]*?)^```[ \t]*$/gm;
 /** Steps with code of the lesson language; a quiz is usually about an idea. */
 const codeSteps = ["predict", "order", "fill", "bug"];
+/** Blocks that name classes and methods of the examples. */
+const namingBlocks = ["diagram", "pairs", "quiz", "walk", "work"];
 const exercisePart = /^(\S+-ex-\d+) /;
 
 export function readParts(source: string): Parts {
@@ -79,6 +81,20 @@ function stepNamer() {
     };
 }
 
+/** Names of the examples follow the habits of the language: `rename` lists them as `IDiscount Discount`. */
+function readRenames(parts: Parts, used: Set<string>): (text: string) => string {
+    const list = parts.get("rename");
+    if (!list) return (text) => text;
+    used.add("rename");
+    const names = new Map(list.trim().split("\n").map((line) => line.split(" ") as [string, string]));
+    const pattern = new RegExp(`(?<![\\p{L}\\p{N}_])(?:${[...names.keys()].join("|")})(?![\\p{L}\\p{N}_])`, "gu");
+    return (text) => text.replace(pattern, (name) => names.get(name) ?? name);
+}
+
+function renameInCode(text: string, rename: (text: string) => string): string {
+    return text.replace(/`[^`\n]+`/g, rename);
+}
+
 /** Collects the parts that found their place, so an unused one is reported as a mistake. */
 export function applyToLesson(markdown: string, from: string, to: string, parts: Parts, used = new Set<string>()): string {
     const take = (name: string) => {
@@ -92,7 +108,13 @@ export function applyToLesson(markdown: string, from: string, to: string, parts:
         if (name === from) {
             examples += 1;
             const code = take(`example ${examples}`);
-            return code ? `\`\`\`${[to, id, ...flags].filter(Boolean).join(" ")}\n${code}\`\`\`` : block;
+            const mode = take(`mode ${examples}`)?.trim();
+            // The same mistake may stop one language and pass silently in another, and then there is something to print.
+            const output = mode === "run" && flags.length > 0 ? take(`output ${examples}`) : undefined;
+            if (mode) flags.splice(0, flags.length, ...(mode === "run" ? [] : [mode]));
+            if (!code) return block;
+            const example = `\`\`\`${[to, id, ...flags].filter(Boolean).join(" ")}\n${code}\`\`\``;
+            return output ? `${example}\n\n\`\`\`text output\n${output}\`\`\`` : example;
         }
         if (id === "output") {
             const output = take(`output ${examples}`);
@@ -109,7 +131,15 @@ export function applyToLesson(markdown: string, from: string, to: string, parts:
         used.add(name);
         result = result.replace(old, () => text.trimEnd());
     }
-    return result;
+    const rename = readRenames(parts, used);
+    return result
+        .split(/(^```[^\n]*\n[\s\S]*?^```[ \t]*$)/m)
+        .map((piece, index) => {
+            if (index % 2 === 0) return renameInCode(piece, rename);
+            const [name, id] = piece.slice(3, piece.indexOf("\n")).trim().split(/\s+/);
+            return namingBlocks.includes(name) && !parts.has(id) ? rename(piece) : piece;
+        })
+        .join("");
 }
 
 export function applyToExercise<T extends VariedExercise>(exercise: T, to: LessonLanguage, parts: Parts, used = new Set<string>()): T {
@@ -122,14 +152,15 @@ export function applyToExercise<T extends VariedExercise>(exercise: T, to: Lesso
         const [from, to] = line.split(" ==> ");
         return {from, to};
     });
+    const rename = readRenames(parts, used);
     return {
         ...exercise,
         language: to,
-        statement: take("statement")?.trimEnd() ?? exercise.statement,
+        statement: take("statement")?.trimEnd() ?? renameInCode(exercise.statement, rename),
         starterCode: take("starter") ?? exercise.starterCode,
         solution: take("solution") ?? exercise.solution,
-        hints: exercise.hints.map((hint, index) => take(`hint ${index + 1}`)?.trimEnd() ?? hint),
-        explanation: take("explanation")?.trimEnd() ?? exercise.explanation,
+        hints: exercise.hints.map((hint, index) => take(`hint ${index + 1}`)?.trimEnd() ?? renameInCode(hint, rename)),
+        explanation: take("explanation")?.trimEnd() ?? (exercise.explanation && renameInCode(exercise.explanation, rename)),
         tests: exercise.tests.map((test) => ({
             ...test,
             ...(test.replace && {replace: test.replace.map((replacement) => replacements.shift() ?? replacement)}),

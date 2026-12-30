@@ -1,0 +1,323 @@
+=== example 1
+#include <iostream>
+#include <string>
+
+class Weather {
+public:
+    virtual ~Weather() = default;
+    virtual std::string read(const std::string& place) = 0;
+};
+
+class Station : public Weather {
+public:
+    std::string read(const std::string& place) override { return place + ": ветер 7"; }
+};
+
+class Logging : public Weather {
+public:
+    explicit Logging(Weather& inner) : inner(inner) {}
+
+    std::string read(const std::string& place) override {
+        std::cout << "запрос: " << place << '\n';
+        return inner.read(place);
+    }
+
+private:
+    Weather& inner;
+};
+
+int main() {
+    Station station;
+    Logging logged(station);
+    std::string answer = logged.read("док");
+    std::cout << answer << '\n';
+}
+
+=== example 2
+#include <iostream>
+#include <map>
+#include <string>
+
+class Weather {
+public:
+    virtual ~Weather() = default;
+    virtual std::string read(const std::string& place) = 0;
+};
+
+class Station : public Weather {
+public:
+    int calls = 0;
+    std::string read(const std::string& place) override {
+        calls++;
+        return place + ": ветер 7";
+    }
+};
+
+class Cached : public Weather {
+public:
+    explicit Cached(Weather& inner) : inner(inner) {}
+
+    std::string read(const std::string& place) override {
+        if (!cache.contains(place)) cache[place] = inner.read(place);
+        return cache[place];
+    }
+
+private:
+    Weather& inner;
+    std::map<std::string, std::string> cache;
+};
+
+class Logging : public Weather {
+public:
+    explicit Logging(Weather& inner) : inner(inner) {}
+
+    std::string read(const std::string& place) override {
+        std::cout << "запрос: " << place << '\n';
+        return inner.read(place);
+    }
+
+private:
+    Weather& inner;
+};
+
+int main() {
+    Station station;
+    Cached cached(station);
+    Logging weather(cached);
+    weather.read("док");
+    weather.read("док");
+    std::cout << "обращений к станции: " << station.calls << '\n';
+}
+
+=== dp-q-173
+Поменяли местами: теперь `Cached` снаружи, а `Logging` внутри. Что изменится при двух одинаковых запросах?
+- [x] В журнале будет одна запись вместо двух
+- [ ] Ничего: набор обёрток тот же
+- [ ] Станцию вызовут дважды
+> Теперь журнал стоит внутри кеша и видит только промахи. Оба варианта рабочие, но отвечают на разные вопросы: сколько просили и сколько раз ходили к станции.
+
+=== order 1
+`Logging` обёрнут вокруг `Cached`, а тот вокруг `Station`. Собери вызов `weather.read("док")`, когда в кеше пусто.
+1. Logging пишет в журнал
+2. Cached не находит ответ
+3. Station читает погоду
+4. Cached запоминает ответ
+5. ответ возвращается клиенту
+> Вызов проходит обёртки снаружи внутрь, а ответ — изнутри наружу.
+
+=== text В .NET так устроены потоки: `new GZipStream(new FileStream(...), ...)` — тоже `Stream` в `Stream`.
+В C++ так устроены диапазоны: `std::views::take(std::views::filter(numbers, even), 3)` — диапазон в диапазоне.
+
+=== dp-ex-033 starter
+#include <iostream>
+#include <stdexcept>
+#include <string>
+#include <vector>
+
+class Service {
+public:
+    virtual ~Service() = default;
+    virtual std::string get(const std::string& key) = 0;
+};
+
+class Echo : public Service {
+public:
+    std::string get(const std::string& key) override {
+        if (key.empty()) throw std::invalid_argument("пустой ключ");
+        return "ответ на " + key;
+    }
+};
+
+class LoggingService : public Service {
+public:
+    LoggingService(Service& inner, std::vector<std::string>& log) : inner(inner), log(log) {}
+
+    std::string get(const std::string& key) override {
+        return inner.get(key);
+    }
+
+private:
+    Service& inner;
+    std::vector<std::string>& log;
+};
+
+int main() {
+    std::vector<std::string> log;
+    Echo echo;
+    LoggingService service(echo, log);
+    for (std::string key : {"alpha", ""}) {
+        try {
+            std::cout << service.get(key) << '\n';
+        } catch (const std::invalid_argument&) {
+            std::cout << "клиент увидел ошибку\n";
+        }
+    }
+    for (std::size_t i = 0; i < log.size(); i++) std::cout << (i ? " | " : "") << log[i];
+    std::cout << '\n';
+}
+
+=== dp-ex-033 solution
+#include <iostream>
+#include <stdexcept>
+#include <string>
+#include <vector>
+
+class Service {
+public:
+    virtual ~Service() = default;
+    virtual std::string get(const std::string& key) = 0;
+};
+
+class Echo : public Service {
+public:
+    std::string get(const std::string& key) override {
+        if (key.empty()) throw std::invalid_argument("пустой ключ");
+        return "ответ на " + key;
+    }
+};
+
+class LoggingService : public Service {
+public:
+    LoggingService(Service& inner, std::vector<std::string>& log) : inner(inner), log(log) {}
+
+    std::string get(const std::string& key) override {
+        log.push_back("get " + key);
+        try {
+            std::string result = inner.get(key);
+            log.push_back("ok");
+            return result;
+        } catch (...) {
+            log.push_back("ошибка");
+            throw;
+        }
+    }
+
+private:
+    Service& inner;
+    std::vector<std::string>& log;
+};
+
+int main() {
+    std::vector<std::string> log;
+    Echo echo;
+    LoggingService service(echo, log);
+    for (std::string key : {"alpha", ""}) {
+        try {
+            std::cout << service.get(key) << '\n';
+        } catch (const std::invalid_argument&) {
+            std::cout << "клиент увидел ошибку\n";
+        }
+    }
+    for (std::size_t i = 0; i < log.size(); i++) std::cout << (i ? " | " : "") << log[i];
+    std::cout << '\n';
+}
+
+=== dp-ex-033 hint 2
+В `catch (...)` добавь запись и заверши его словом `throw;` без имени исключения.
+
+=== dp-ex-033 hint 3
+catch (...) { log.push_back("ошибка"); throw; }
+
+=== dp-ex-033 explanation
+`throw;` передаёт дальше то же исключение. А `throw error;` скопировал бы его и мог бы обрезать до базового класса.
+
+=== dp-ex-033 data
+{"alpha", ""} ==> {""}
+{"alpha", ""} ==> {"a", "b"}
+
+=== dp-ex-034 starter
+#include <iostream>
+#include <map>
+#include <string>
+
+class Service {
+public:
+    virtual ~Service() = default;
+    virtual std::string get(const std::string& key) = 0;
+};
+
+class Source : public Service {
+public:
+    int calls = 0;
+    std::string get(const std::string& key) override {
+        calls++;
+        return "данные " + key;
+    }
+};
+
+class CacheService : public Service {
+public:
+    CacheService(Service& inner, std::size_t limit) : inner(inner), limit(limit) {}
+
+    std::string get(const std::string& key) override {
+        return inner.get(key);
+    }
+
+private:
+    Service& inner;
+    std::size_t limit;
+    std::map<std::string, std::string> cache;
+};
+
+int main() {
+    std::size_t limit = 1;
+    Source source;
+    CacheService service(source, limit);
+    for (std::string key : {"док", "шлюз", "док", "шлюз"}) std::cout << service.get(key) << '\n';
+    std::cout << "обращений к источнику: " << source.calls << '\n';
+}
+
+=== dp-ex-034 solution
+#include <iostream>
+#include <map>
+#include <string>
+
+class Service {
+public:
+    virtual ~Service() = default;
+    virtual std::string get(const std::string& key) = 0;
+};
+
+class Source : public Service {
+public:
+    int calls = 0;
+    std::string get(const std::string& key) override {
+        calls++;
+        return "данные " + key;
+    }
+};
+
+class CacheService : public Service {
+public:
+    CacheService(Service& inner, std::size_t limit) : inner(inner), limit(limit) {}
+
+    std::string get(const std::string& key) override {
+        if (auto known = cache.find(key); known != cache.end()) return known->second;
+        std::string value = inner.get(key);
+        if (cache.size() < limit) cache[key] = value;
+        return value;
+    }
+
+private:
+    Service& inner;
+    std::size_t limit;
+    std::map<std::string, std::string> cache;
+};
+
+int main() {
+    std::size_t limit = 1;
+    Source source;
+    CacheService service(source, limit);
+    for (std::string key : {"док", "шлюз", "док", "шлюз"}) std::cout << service.get(key) << '\n';
+    std::cout << "обращений к источнику: " << source.calls << '\n';
+}
+
+=== dp-ex-034 hint 2
+Сначала `cache.find(key)`, потом вызов источника, потом запись при `cache.size() < limit`.
+
+=== dp-ex-034 hint 3
+if (cache.size() < limit) cache[key] = value;
+
+=== rename
+IWeather Weather
+Read read

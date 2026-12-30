@@ -1,0 +1,223 @@
+=== example 1
+#include <iostream>
+
+class Rectangle {
+public:
+    int width = 0, height = 0;
+    virtual ~Rectangle() = default;
+    virtual void setWidth(int value) { width = value; }
+    virtual void setHeight(int value) { height = value; }
+};
+
+class Square : public Rectangle {
+public:
+    void setWidth(int value) override { width = height = value; }
+    void setHeight(int value) override { width = height = value; }
+};
+
+int main() {
+    Square square;
+    Rectangle& shape = square;
+    shape.setWidth(4);
+    shape.setHeight(5);
+    std::cout << shape.width * shape.height << '\n';
+}
+
+=== example 2
+#include <iostream>
+#include <memory>
+#include <string>
+#include <vector>
+
+class Shape {
+public:
+    virtual ~Shape() = default;
+    virtual std::string name() const = 0;
+    virtual int area() const = 0;
+};
+
+class Rect : public Shape {
+public:
+    Rect(int width, int height) : width(width), height(height) {}
+    std::string name() const override { return "Rect"; }
+    int area() const override { return width * height; }
+
+private:
+    int width, height;
+};
+
+class Square : public Shape {
+public:
+    explicit Square(int side) : side(side) {}
+    std::string name() const override { return "Square"; }
+    int area() const override { return side * side; }
+
+private:
+    int side;
+};
+
+int main() {
+    std::vector<std::shared_ptr<Shape>> shapes = {std::make_shared<Rect>(4, 5), std::make_shared<Square>(4)};
+    for (const auto& shape : shapes) std::cout << shape->name() << ": " << shape->area() << '\n';
+}
+
+=== bug 1
+Какая строка нарушает договор «`fill` возвращает, сколько литров вошло»?
+---
+class Tank {
+public:
+    explicit Tank(int capacity) : capacity(capacity) {}
+    virtual ~Tank() = default;
+    virtual int fill(int value) { return std::min(value, capacity); }
+protected:
+    int capacity;
+};
+
+class ReserveTank : public Tank {
+public:
+    using Tank::Tank;
+    int fill(int) override { throw std::logic_error("не поддерживается"); } <-
+};
+> Исключение «не поддерживается» в переопределённом методе — самый частый признак нарушения LSP. Если запасной бак нельзя заправлять, он не должен быть `Tank`.
+
+=== dp-q-044
+В коде появилось `if (dynamic_cast<ReserveTank*>(tank)) return;`. О чём это говорит?
+- [x] Вызывающий уже знает, что подстановка не работает, и обходит наследника
+- [ ] Код стал безопаснее и соответствует LSP
+- [ ] Не хватает ещё одного наследника
+> Каждый новый наследник потребует новой проверки. Лучше изменить договор: например, отделить бак, который заправляют, от всего, что просто хранит топливо.
+
+=== text - `NotSupportedException` и проверки типа выдают нарушение.
+- Исключение «не поддерживается» и проверки типа выдают нарушение.
+
+=== dp-ex-007 starter
+#include <iostream>
+
+class Rectangle {
+public:
+    int width, height;
+    Rectangle(int width, int height) : width(width), height(height) {}
+    virtual ~Rectangle() = default;
+    virtual void setWidth(int value) { width = value; }
+};
+
+class Square : public Rectangle {
+public:
+    explicit Square(int side) : Rectangle(side, side) {}
+    void setWidth(int value) override { width = height = value; }
+};
+
+void resize(Rectangle& shape) {
+    shape.setWidth(10);
+    std::cout << shape.width * shape.height << '\n';
+}
+
+int main() {
+    int side = 4;
+    Rectangle rect(side, 5);
+    Square square(side);
+    resize(rect);
+    resize(square);
+}
+
+=== dp-ex-007 solution
+#include <iostream>
+
+struct Rect {
+    int width, height;
+    int area() const { return width * height; }
+};
+
+struct Square {
+    int side;
+    int area() const { return side * side; }
+};
+
+int main() {
+    int side = 4;
+    Rect rect{side, 5};
+    rect.width = 10;
+    std::cout << rect.area() << '\n';
+    std::cout << Square{side}.area() << '\n';
+}
+
+=== dp-ex-007 statement
+`resize` меняет ширину на 10 и ждёт, что высота останется прежней. С квадратом это неправда. Убери наследование: сделай `Rect` и `Square` независимыми структурами с методом `area`. Ширину 10 получает только прямоугольник.
+
+=== dp-ex-007 hint 3
+struct Square { int side; int area() const { return side * side; } };
+
+=== dp-ex-007 explanation
+Менять ширину теперь можно только у прямоугольника. У квадрата такого поля нет, и ошибиться нельзя.
+
+=== dp-ex-008 starter
+#include <algorithm>
+#include <iostream>
+#include <memory>
+#include <vector>
+
+class Tank {
+public:
+    const int capacity;
+    explicit Tank(int capacity) : capacity(capacity) {}
+    virtual ~Tank() = default;
+    virtual int fill(int value) const { return std::min(value, capacity); }
+};
+
+class LeakyTank : public Tank {
+public:
+    using Tank::Tank;
+    int fill(int value) const override { return Tank::fill(value) - 1; }
+};
+
+int main() {
+    int amount = 0;
+    std::vector<std::shared_ptr<Tank>> tanks = {std::make_shared<Tank>(100), std::make_shared<LeakyTank>(10)};
+    for (const auto& tank : tanks) {
+        int filled = tank->fill(amount);
+        bool kept = filled >= 0 && filled <= tank->capacity;
+        std::cout << filled << ": " << (kept ? "договор соблюдён" : "договор нарушен") << '\n';
+    }
+}
+
+=== dp-ex-008 solution
+#include <algorithm>
+#include <iostream>
+#include <memory>
+#include <vector>
+
+class Tank {
+public:
+    const int capacity;
+    explicit Tank(int capacity) : capacity(capacity) {}
+    virtual ~Tank() = default;
+    virtual int fill(int value) const { return std::min(value, capacity); }
+};
+
+class LeakyTank : public Tank {
+public:
+    using Tank::Tank;
+    int fill(int value) const override { return std::max(0, Tank::fill(value) - 1); }
+};
+
+int main() {
+    int amount = 0;
+    std::vector<std::shared_ptr<Tank>> tanks = {std::make_shared<Tank>(100), std::make_shared<LeakyTank>(10)};
+    for (const auto& tank : tanks) {
+        int filled = tank->fill(amount);
+        bool kept = filled >= 0 && filled <= tank->capacity;
+        std::cout << filled << ": " << (kept ? "договор соблюдён" : "договор нарушен") << '\n';
+    }
+}
+
+=== dp-ex-008 hint 3
+return std::max(0, Tank::fill(value) - 1);
+
+=== rename
+Area area
+Fill fill
+Height height
+IShape Shape
+NotSupportedException notSupportedException
+Side side
+Width width

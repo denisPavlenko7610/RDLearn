@@ -1,0 +1,130 @@
+=== example 1
+class Till {
+    sell(count, price) {
+        let total = count * price;
+        if (total > 100) total -= 10;
+        console.log(`К оплате: ${total}`);
+    }
+}
+
+new Till().sell(3, 40);
+
+=== example 2
+class Calculator {
+    total(count, price) {
+        const total = count * price;
+        return total > 100 ? total - 10 : total;
+    }
+}
+
+class ReceiptPrinter {
+    print(total) {
+        console.log(`К оплате: ${total}`);
+    }
+}
+
+const calculator = new Calculator();
+const printer = new ReceiptPrinter();
+printer.print(calculator.total(3, 40));
+
+=== dp-ex-001 starter
+function total(count, price) {
+    const sum = count * price;
+    console.log(sum > 100 ? sum - 10 : sum);
+    return 0;
+}
+
+const fuel = total(3, 40);
+const water = total(1, 50);
+console.log(`топливо ${fuel}, вода ${water}, всего ${fuel + water}`);
+
+=== dp-ex-001 solution
+function total(count, price) {
+    const sum = count * price;
+    return sum > 100 ? sum - 10 : sum;
+}
+
+const fuel = total(3, 40);
+const water = total(1, 50);
+console.log(`топливо ${fuel}, вода ${water}, всего ${fuel + water}`);
+
+=== dp-ex-001 data
+total(3, 40) ==> total(2, 40)
+total(1, 50) ==> total(10, 50)
+
+=== dp-ex-002 starter
+class ListOutput {
+    lines = [];
+    write(text) {
+        this.lines.push(text);
+    }
+}
+
+class Receipt {
+    print(items) {
+        let total = 0;
+        for (const [name, price] of items) {
+            console.log(`${name}: ${price}`);
+            total += price;
+        }
+        console.log(`итого: ${total}`);
+    }
+}
+
+const output = new ListOutput();
+const receipt = new Receipt();
+const items = new Map([["масло", 40]]).set("фильтр", 15);
+receipt.print(items);
+console.log(`строк: ${output.lines.length}`);
+console.log(output.lines.join(" | "));
+
+=== dp-ex-002 solution
+class ListOutput {
+    lines = [];
+    write(text) {
+        this.lines.push(text);
+    }
+}
+
+class Receipt {
+    #output;
+
+    constructor(output) {
+        this.#output = output;
+    }
+
+    print(items) {
+        let total = 0;
+        for (const [name, price] of items) {
+            this.#output.write(`${name}: ${price}`);
+            total += price;
+        }
+        this.#output.write(`итого: ${total}`);
+    }
+}
+
+const output = new ListOutput();
+const receipt = new Receipt(output);
+const items = new Map([["масло", 40]]).set("фильтр", 15);
+receipt.print(items);
+console.log(`строк: ${output.lines.length}`);
+console.log(output.lines.join(" | "));
+
+=== dp-ex-002 hint 2
+Объяви `constructor(output)`, сохрани его в поле и передай `new Receipt(output)`.
+
+=== dp-ex-002 hint 3
+this.#output.write(`${name}: ${price}`);
+
+=== dp-ex-002 data
+["масло", 40] ==> ["вода", 5]
+["масло", 40] ==> ["свет", 0]
+
+=== rename
+IOutput Output
+Print print
+Total total
+Write write
+
+=== dp-ex-002 statement
+`Receipt` пишет прямо в консоль, и проверить чек нельзя. Передай ему через конструктор объект с методом `write`, чтобы строки попали в `ListOutput`.

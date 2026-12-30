@@ -1,0 +1,210 @@
+=== example 1
+class Document:
+    def __init__(self, name):
+        print(f"загружаю {name}…")
+        self._text = f"текст: {name}"
+
+    def read(self):
+        return self._text
+
+
+class LazyDocument:
+    def __init__(self, name):
+        self._name = name
+        self._real = None
+
+    def read(self):
+        if self._real is None:
+            self._real = Document(self._name)
+        return self._real.read()
+
+
+archive = LazyDocument("архив")
+print("станция запущена")
+print(archive.read())
+print(archive.read())
+
+=== text `??=` присваивает значение, только если слева `null`. Загрузка случилась после запуска и один раз.
+Пока `_real` равен `None`, документа ещё нет. Загрузка случилась после запуска и один раз.
+
+=== example 2
+class Journal:
+    def read(self):
+        return "записи смены"
+
+
+class GuardedDocument:
+    def __init__(self, inner, role):
+        self._inner = inner
+        self._role = role
+
+    def read(self):
+        if self._role != "смотритель":
+            raise PermissionError
+        return self._inner.read()
+
+
+for role in ["смотритель", "гость"]:
+    log = GuardedDocument(Journal(), role)
+    try:
+        print(f"{role}: {log.read()}")
+    except PermissionError:
+        print(f"{role}: доступ закрыт")
+
+=== text отдельный класс не обязателен: есть готовый `Lazy<T>`.
+отдельный класс не обязателен: есть готовый `functools.cached_property`.
+
+=== text - Для одного значения хватает `Lazy<T>`.
+- Для одного значения хватает `cached_property`.
+
+=== dp-ex-039 starter
+class Image:
+    def __init__(self, name):
+        self._name = name
+        print("загрузка", name)
+
+    def draw(self):
+        print("рисую", self._name)
+
+
+class ImageProxy:
+    def __init__(self, name):
+        self.name = name
+        self._real = Image(name)
+
+    def draw(self):
+        self._real.draw()
+
+
+gallery = {name: ImageProxy(name) for name in ["план", "схема"]}
+for image in gallery.values():
+    print("в списке:", image.name)
+for name in ["план", "план"]:
+    gallery[name].draw()
+
+=== dp-ex-039 solution
+class Image:
+    def __init__(self, name):
+        self._name = name
+        print("загрузка", name)
+
+    def draw(self):
+        print("рисую", self._name)
+
+
+class ImageProxy:
+    def __init__(self, name):
+        self.name = name
+        self._real = None
+
+    def draw(self):
+        if self._real is None:
+            self._real = Image(self.name)
+        self._real.draw()
+
+
+gallery = {name: ImageProxy(name) for name in ["план", "схема"]}
+for image in gallery.values():
+    print("в списке:", image.name)
+for name in ["план", "план"]:
+    gallery[name].draw()
+
+=== dp-ex-039 statement
+`ImageProxy` загружает картинку сразу. Отложи загрузку до первого `draw`. Поле `name` должно работать без загрузки.
+
+=== dp-ex-039 hint 2
+Храни `None` в `_real` и создавай `Image` внутри `draw`.
+
+=== dp-ex-039 hint 3
+if self._real is None: self._real = Image(self.name)
+
+=== dp-ex-039 data
+["план", "план"] ==> ["план", "схема"]
+["план", "план"] ==> []
+
+=== dp-ex-040 starter
+class Journal:
+    def __init__(self):
+        self.count = 12
+
+    def clear(self):
+        self.count = 0
+
+
+class GuardedJournal:
+    def __init__(self, inner, role):
+        self._inner = inner
+        self._role = role
+
+    @property
+    def count(self):
+        return self._inner.count
+
+    def clear(self):
+        self._inner.clear()
+        if self._role != "инженер":
+            raise PermissionError
+
+
+journal = Journal()
+for role in ["гость", "инженер"]:
+    access = GuardedJournal(journal, role)
+    try:
+        access.clear()
+        print(f"{role}: очищено, записей {access.count}")
+    except PermissionError:
+        print(f"{role}: нельзя, записей {access.count}")
+
+=== dp-ex-040 solution
+class Journal:
+    def __init__(self):
+        self.count = 12
+
+    def clear(self):
+        self.count = 0
+
+
+class GuardedJournal:
+    def __init__(self, inner, role):
+        self._inner = inner
+        self._role = role
+
+    @property
+    def count(self):
+        return self._inner.count
+
+    def clear(self):
+        if self._role != "инженер":
+            raise PermissionError
+        self._inner.clear()
+
+
+journal = Journal()
+for role in ["гость", "инженер"]:
+    access = GuardedJournal(journal, role)
+    try:
+        access.clear()
+        print(f"{role}: очищено, записей {access.count}")
+    except PermissionError:
+        print(f"{role}: нельзя, записей {access.count}")
+
+=== dp-ex-040 statement
+Читать журнал могут все, а очищать — только `инженер`. Напиши `GuardedJournal`: для остальных `clear` бросает `PermissionError`, и журнал не меняется.
+
+=== dp-ex-040 hint 2
+Проверь роль до вызова `self._inner.clear()`.
+
+=== dp-ex-040 hint 3
+if self._role != "инженер": raise PermissionError
+
+=== dp-ex-040 data
+["гость", "инженер"] ==> ["гость", "пилот"]
+["гость", "инженер"] ==> ["инженер"]
+
+=== rename
+Clear clear
+Draw draw
+IDocument Readable
+Name name
+Read read
+UnauthorizedAccessException PermissionError

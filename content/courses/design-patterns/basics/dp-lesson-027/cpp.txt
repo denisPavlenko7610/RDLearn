@@ -1,0 +1,335 @@
+=== example 1
+#include <functional>
+#include <iostream>
+#include <utility>
+#include <vector>
+
+class Score {
+public:
+    using Handler = std::function<void(int)>;
+
+    void subscribe(Handler handler) { handlers.push_back(std::move(handler)); }
+
+    void add(int points) {
+        total += points;
+        for (const Handler& handler : handlers) handler(total);
+    }
+
+private:
+    int total = 0;
+    std::vector<Handler> handlers;
+};
+
+int main() {
+    Score score;
+    score.subscribe([](int value) { std::cout << "на экране " << value << '\n'; });
+    score.subscribe([](int value) {
+        if (value >= 100) std::cout << "достижение!\n";
+    });
+    score.add(60);
+    score.add(50);
+}
+
+=== text ## Событие в C#
+## Список подписчиков
+
+=== text В C# этот список встроен в `event`. Снаружи с событием можно только подписаться (`+=`) и отписаться (`-=`): вызвать его или стереть чужие подписки нельзя.
+Здесь это закрытый вектор `std::function`. Снаружи можно только подписаться: вызвать подписчиков или стереть чужих нельзя. В Unreal Engine тот же паттерн — делегаты: `AddDynamic` и `Broadcast`.
+
+=== text `?.Invoke` нужен потому, что событие без подписчиков равно `null`.
+Когда подписчиков нет, цикл просто не выполнится ни разу.
+
+=== dp-q-273
+Чем метод `subscribe` лучше открытого вектора `handlers`?
+- [x] Посторонний не сможет вызвать подписчиков или стереть их через `clear`
+- [ ] Метод вызывает обработчики одновременно в разных потоках
+- [ ] Метод сам отписывает закрытые окна
+> Обработчики вызываются по очереди, в том же потоке и в порядке подписки. А отписка — забота подписчика.
+
+=== bug 1
+Окно закрыли, а при следующем обновлении программа падает. Какая строка виновата?
+---
+void openWindow(Score& score) {
+    Window window;
+    score.subscribe([&window](int value) { window.show(value); }); <-
+    window.waitUntilClosed();
+}
+> Лямбда хранит ссылку на `window`, а окно исчезает в конце функции. Источник этого не знает и обращается к уничтоженному объекту. Перед закрытием окно должно отписаться.
+
+=== text Событие хранит ссылку на подписчика. Пока жив источник, живо и закрытое окно со всеми данными: сборщик мусора не вправе его убрать. Это самая частая утечка памяти в приложениях на C#, и в Unity тоже: подписку в `OnEnable` снимают в `OnDisable`.
+Источник хранит функцию подписчика, но не следит, жив ли он сам. Если окно уничтожено, а подписка осталась, следующий вызов обратится к чужой памяти. Поэтому отписку делают в деструкторе, а в Unreal — в `EndPlay`.
+
+=== example 2
+#include <functional>
+#include <iostream>
+#include <map>
+#include <utility>
+
+class Score {
+public:
+    using Handler = std::function<void(int)>;
+
+    class Subscription {
+    public:
+        Subscription(Score& score, int id) : score(score), id(id) {}
+        ~Subscription() { score.handlers.erase(id); }
+        Subscription(const Subscription&) = delete;
+
+    private:
+        Score& score;
+        int id;
+    };
+
+    void set(int value) {
+        for (const auto& [id, handler] : handlers) handler(value);
+    }
+
+    Subscription subscribe(Handler handler) {
+        handlers[++last] = std::move(handler);
+        return Subscription(*this, last);
+    }
+
+private:
+    int last = 0;
+    std::map<int, Handler> handlers;
+};
+
+int main() {
+    Score score;
+    {
+        auto subscription = score.subscribe([](int value) { std::cout << "окно видит " << value << '\n'; });
+        score.set(10);
+    }
+    score.set(20);
+    std::cout << "окно закрыто\n";
+}
+
+=== text `using` вызовет `Dispose` при выходе из блока, даже если внутри случится ошибка.
+Деструктор `Subscription` отпишет окно при выходе из блока, даже если внутри случится ошибка. Это тот же RAII, что у `unique_ptr`.
+
+=== dp-q-274
+Первый подписчик бросает исключение. Что напечатает программа?
+---
+#include <functional>
+#include <iostream>
+#include <stdexcept>
+#include <vector>
+
+int main() {
+    std::vector<std::function<void()>> handlers = {
+        [] { throw std::runtime_error("сбой"); },
+        [] { std::cout << "второй подписчик\n"; },
+    };
+    try {
+        for (const auto& handler : handlers) handler();
+    } catch (const std::runtime_error&) {
+        std::cout << "ошибка у источника";
+    }
+}
+= ошибка у источника
+> Исключение прервало рассылку и вернулось к источнику. Второй подписчик ничего не узнал. Если это недопустимо, источник вызывает каждый обработчик в своём `try`.
+
+=== dp-ex-053 starter
+#include <algorithm>
+#include <functional>
+#include <iostream>
+#include <utility>
+#include <vector>
+
+class Score {
+public:
+    using Handler = std::function<void(int)>;
+
+    void subscribe(Handler handler) { handlers.push_back(std::move(handler)); }
+
+    void add(int points) {
+        total += points;
+        handlers.at(0)(total);
+    }
+
+private:
+    int total = 0;
+    std::vector<Handler> handlers;
+};
+
+int main() {
+    Score score;
+    int best = 0;
+    score.subscribe([](int value) { std::cout << "счёт " << value << '\n'; });
+    score.subscribe([&best](int value) { best = std::max(best, value); });
+    for (int points : {10, 0, 25}) score.add(points);
+    std::cout << "рекорд " << best << '\n';
+}
+
+=== dp-ex-053 solution
+#include <algorithm>
+#include <functional>
+#include <iostream>
+#include <utility>
+#include <vector>
+
+class Score {
+public:
+    using Handler = std::function<void(int)>;
+
+    void subscribe(Handler handler) { handlers.push_back(std::move(handler)); }
+
+    void add(int points) {
+        if (points == 0) return;
+        total += points;
+        for (const Handler& handler : handlers) handler(total);
+    }
+
+private:
+    int total = 0;
+    std::vector<Handler> handlers;
+};
+
+int main() {
+    Score score;
+    score.add(5);
+    int best = 0;
+    score.subscribe([](int value) { std::cout << "счёт " << value << '\n'; });
+    score.subscribe([&best](int value) { best = std::max(best, value); });
+    for (int points : {10, 0, 25}) score.add(points);
+    std::cout << "рекорд " << best << '\n';
+}
+
+=== dp-ex-053 statement
+`add` вызывает только первого подписчика и падает, если подписчиков нет. Сообщай всем и только тогда, когда счёт действительно изменился. Проверь себя: до первой подписки добавь `score.add(5)`.
+
+=== dp-ex-053 hint 2
+Если очков 0, выйди сразу. Иначе пройди циклом по всем обработчикам.
+
+=== dp-ex-053 hint 3
+for (const Handler& handler : handlers) handler(total);
+
+=== dp-ex-053 data
+{10, 0, 25} ==> {0, 0}
+{10, 0, 25} ==> {50, -20}
+
+=== dp-ex-054 starter
+#include <functional>
+#include <iostream>
+#include <map>
+#include <utility>
+
+class Score {
+public:
+    int subscribe(std::function<void(int)> handler) {
+        handlers[++last] = std::move(handler);
+        return last;
+    }
+    void unsubscribe(int id) { handlers.erase(id); }
+    void set(int value) {
+        for (const auto& [id, handler] : handlers) handler(value);
+    }
+    std::size_t subscribers() const { return handlers.size(); }
+
+private:
+    int last = 0;
+    std::map<int, std::function<void(int)>> handlers;
+};
+
+class Window {
+public:
+    int seen = 0;
+    explicit Window(Score& score) : score(score) {
+        score.subscribe([this](int value) { show(value); });
+    }
+    void close() { score.unsubscribe(0); }
+
+private:
+    void show(int value) {
+        seen++;
+        std::cout << "окно: " << value << '\n';
+    }
+    Score& score;
+};
+
+int main() {
+    int extra = 1;
+    Score score;
+    Window window(score);
+    score.set(10);
+    window.close();
+    window.close();
+    for (int i = 0; i < extra; i++) score.set(100 + i);
+    std::cout << "окно видело обновлений: " << window.seen << ", подписчиков: " << score.subscribers() << '\n';
+}
+
+=== dp-ex-054 solution
+#include <functional>
+#include <iostream>
+#include <map>
+#include <utility>
+
+class Score {
+public:
+    int subscribe(std::function<void(int)> handler) {
+        handlers[++last] = std::move(handler);
+        return last;
+    }
+    void unsubscribe(int id) { handlers.erase(id); }
+    void set(int value) {
+        for (const auto& [id, handler] : handlers) handler(value);
+    }
+    std::size_t subscribers() const { return handlers.size(); }
+
+private:
+    int last = 0;
+    std::map<int, std::function<void(int)>> handlers;
+};
+
+class Window {
+public:
+    int seen = 0;
+    explicit Window(Score& score) : score(score) {
+        id = score.subscribe([this](int value) { show(value); });
+    }
+    void close() { score.unsubscribe(id); }
+
+private:
+    void show(int value) {
+        seen++;
+        std::cout << "окно: " << value << '\n';
+    }
+    Score& score;
+    int id = 0;
+};
+
+int main() {
+    int extra = 1;
+    Score score;
+    Window window(score);
+    score.set(10);
+    window.close();
+    window.close();
+    for (int i = 0; i < extra; i++) score.set(100 + i);
+    std::cout << "окно видело обновлений: " << window.seen << ", подписчиков: " << score.subscribers() << '\n';
+}
+
+=== dp-ex-054 statement
+Окно отписывается с неверным номером, и подписка остаётся. Исправь `Window`: после `close` обновления не приходят, а повторный `close` безопасен.
+
+=== dp-ex-054 hint 1
+Что вернул `subscribe` и куда этот номер делся?
+
+=== dp-ex-054 hint 2
+Сохрани номер подписки в поле и передай его в `unsubscribe`.
+
+=== dp-ex-054 hint 3
+id = score.subscribe([this](int value) { show(value); });
+
+=== dp-ex-054 explanation
+`erase` с номером, которого уже нет, ничего не делает, поэтому второй `close` не опасен.
+
+=== dp-ex-054 data
+int extra = 1; ==> int extra = 3;
+score.set(10); ==> score.set(77);
+
+=== rename
+Add add
+Close close
+Dispose dispose
+Show show

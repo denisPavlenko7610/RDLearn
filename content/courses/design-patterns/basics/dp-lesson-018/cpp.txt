@@ -1,0 +1,291 @@
+=== example 1
+#include <iostream>
+#include <string>
+
+class Power {
+public:
+    void on() { std::cout << "питание\n"; }
+};
+
+class Air {
+public:
+    void open(int level) { std::cout << "воздух " << level << "%\n"; }
+};
+
+class Radio {
+public:
+    void connect(const std::string& channel) { std::cout << "связь: " << channel << '\n'; }
+};
+
+class StationFacade {
+public:
+    void start() {
+        power.on();
+        air.open(80);
+        radio.connect("главный");
+    }
+
+private:
+    Power power;
+    Air air;
+    Radio radio;
+};
+
+int main() {
+    StationFacade station;
+    station.start();
+}
+
+=== example 2
+#include <functional>
+#include <iostream>
+#include <stack>
+#include <stdexcept>
+
+class StationFacade {
+public:
+    void start(bool radioWorks) {
+        std::stack<std::function<void()>> undo;
+        try {
+            std::cout << "питание включено\n";
+            undo.push([] { std::cout << "питание выключено\n"; });
+            std::cout << "воздух открыт\n";
+            undo.push([] { std::cout << "воздух закрыт\n"; });
+            if (!radioWorks) throw std::runtime_error("нет связи");
+        } catch (...) {
+            for (; !undo.empty(); undo.pop()) undo.top()();
+            throw;
+        }
+    }
+};
+
+int main() {
+    StationFacade station;
+    try {
+        station.start(false);
+    } catch (const std::runtime_error& error) {
+        std::cout << "запуск отменён: " << error.what() << '\n';
+    }
+}
+
+=== text `Stack` отдаёт последнее добавленное первым
+`std::stack` отдаёт последнее добавленное первым
+
+=== bug 1
+Клиент видит «станция работает», хотя связи нет. Какая строка обманывает?
+---
+bool start() {
+    power.on();
+    try { radio.connect("главный"); }
+    catch (...) {} <-
+    return true;
+}
+> Пустой `catch` проглотил отказ. Фасад упрощает вызов, но не скрывает, что работа не сделана.
+
+=== dp-ex-035 starter
+#include <iostream>
+#include <string>
+
+class Flights {
+public:
+    std::string find(int planet) const { return "R" + std::to_string(planet); }
+};
+
+class Seats {
+public:
+    int reserve(const std::string& flight) const { return static_cast<int>(flight.size()) * 7; }
+};
+
+class Tickets {
+public:
+    std::string issue(const std::string& flight, int seat) const { return flight + "-" + std::to_string(seat); }
+};
+
+class Travel {
+public:
+    std::string book(int planet) const {
+        return tickets.issue(std::to_string(planet), 0);
+    }
+
+private:
+    Flights flights;
+    Seats seats;
+    Tickets tickets;
+};
+
+int main() {
+    Travel travel;
+    std::cout << travel.book(4) << '\n';
+}
+
+=== dp-ex-035 solution
+#include <iostream>
+#include <string>
+
+class Flights {
+public:
+    std::string find(int planet) const { return "R" + std::to_string(planet); }
+};
+
+class Seats {
+public:
+    int reserve(const std::string& flight) const { return static_cast<int>(flight.size()) * 7; }
+};
+
+class Tickets {
+public:
+    std::string issue(const std::string& flight, int seat) const { return flight + "-" + std::to_string(seat); }
+};
+
+class Travel {
+public:
+    std::string book(int planet) const {
+        std::string flight = flights.find(planet);
+        int seat = seats.reserve(flight);
+        return tickets.issue(flight, seat);
+    }
+
+private:
+    Flights flights;
+    Seats seats;
+    Tickets tickets;
+};
+
+int main() {
+    Travel travel;
+    std::cout << travel.book(4) << '\n';
+}
+
+=== dp-ex-035 statement
+Допиши `Travel::book`: по номеру планеты сначала найти рейс (`Flights::find`), потом место (`Seats::reserve` для этого рейса), потом билет (`Tickets::issue` по рейсу и месту). Верни номер билета.
+
+=== dp-ex-035 output output
+R4-14
+
+
+=== dp-ex-035 output other-data
+R5-14
+
+
+=== dp-ex-035 output other-data-2
+R15-21
+
+
+=== dp-ex-035 hint 3
+return tickets.issue(flight, seat);
+
+=== dp-ex-035 data
+travel.book(4) ==> travel.book(5)
+travel.book(4) ==> travel.book(15)
+
+=== dp-ex-036 starter
+#include <iostream>
+#include <stack>
+#include <string>
+#include <utility>
+#include <vector>
+
+class Part {
+public:
+    Part(std::string name, bool works) : name(std::move(name)), works(works) {}
+
+    bool turnOn() const {
+        std::cout << (works ? "+ " : "! ") << name << '\n';
+        return works;
+    }
+    void turnOff() const { std::cout << "- " << name << '\n'; }
+
+private:
+    std::string name;
+    bool works;
+};
+
+class StationFacade {
+public:
+    explicit StationFacade(std::vector<Part> parts) : parts(std::move(parts)) {}
+
+    bool start() const {
+        for (const Part& part : parts) part.turnOn();
+        return true;
+    }
+
+private:
+    std::vector<Part> parts;
+};
+
+int main() {
+    std::string broken = "связь";
+    std::vector<Part> parts;
+    for (std::string name : {"питание", "воздух", "связь"}) parts.emplace_back(name, name != broken);
+    StationFacade station(parts);
+    std::cout << (station.start() ? "станция работает" : "запуск отменён") << '\n';
+}
+
+=== dp-ex-036 solution
+#include <iostream>
+#include <stack>
+#include <string>
+#include <utility>
+#include <vector>
+
+class Part {
+public:
+    Part(std::string name, bool works) : name(std::move(name)), works(works) {}
+
+    bool turnOn() const {
+        std::cout << (works ? "+ " : "! ") << name << '\n';
+        return works;
+    }
+    void turnOff() const { std::cout << "- " << name << '\n'; }
+
+private:
+    std::string name;
+    bool works;
+};
+
+class StationFacade {
+public:
+    explicit StationFacade(std::vector<Part> parts) : parts(std::move(parts)) {}
+
+    bool start() const {
+        std::stack<const Part*> started;
+        for (const Part& part : parts) {
+            if (!part.turnOn()) {
+                for (; !started.empty(); started.pop()) started.top()->turnOff();
+                return false;
+            }
+            started.push(&part);
+        }
+        return true;
+    }
+
+private:
+    std::vector<Part> parts;
+};
+
+int main() {
+    std::string broken = "связь";
+    std::vector<Part> parts;
+    for (std::string name : {"питание", "воздух", "связь"}) parts.emplace_back(name, name != broken);
+    StationFacade station(parts);
+    std::cout << (station.start() ? "станция работает" : "запуск отменён") << '\n';
+}
+
+=== dp-ex-036 hint 2
+Складывай указатели на включённые части в `std::stack`; при отказе бери верхний через `top` и убирай через `pop`.
+
+=== dp-ex-036 hint 3
+for (; !started.empty(); started.pop()) started.top()->turnOff(); return false;
+
+=== rename
+Book book
+Connect connect
+Find find
+Issue issue
+On on
+Open open
+Reserve reserve
+Stack stack
+Start start
+TurnOff turnOff
+TurnOn turnOn

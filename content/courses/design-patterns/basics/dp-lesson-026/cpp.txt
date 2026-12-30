@@ -1,0 +1,296 @@
+=== example 1
+#include <iostream>
+#include <string>
+#include <vector>
+
+class Station {
+public:
+    struct Memento {
+        int energy;
+        std::vector<std::string> open;
+    };
+
+    void storm() {
+        energy = 0;
+        open.clear();
+    }
+
+    Memento save() const { return {energy, open}; }
+
+    void restore(const Memento& memento) {
+        energy = memento.energy;
+        open = memento.open;
+    }
+
+    void show() const {
+        std::cout << "энергия " << energy << ", открыто:";
+        for (const auto& name : open) std::cout << ' ' << name;
+        std::cout << '\n';
+    }
+
+private:
+    int energy = 100;
+    std::vector<std::string> open = {"док", "шлюз"};
+};
+
+int main() {
+    Station station;
+    const auto snapshot = station.save();
+    station.storm();
+    station.show();
+    station.restore(snapshot);
+    station.show();
+}
+
+=== output 1
+энергия 0, открыто:
+энергия 100, открыто: док шлюз
+
+=== dp-q-263
+Почему в `Memento` лежит сам вектор, а не указатель или ссылка на `open`?
+- [x] Иначе `storm` очистил бы список и в снимке
+- [ ] Вектор занимает меньше памяти, чем число
+- [ ] Структуры не умеют хранить указатели
+> Снимок независим от будущего объекта. Вектор при копировании копирует и элементы, поэтому снимок получился глубоким сам.
+
+=== example 2
+#include <iostream>
+#include <stack>
+
+int main() {
+    int value = 10;
+    std::stack<int> history;
+    for (int change : {5, 7}) {
+        history.push(value);
+        value += change;
+    }
+    std::cout << "сейчас " << value << '\n';
+    for (; !history.empty(); history.pop()) {
+        value = history.top();
+        std::cout << "отмена: " << value << '\n';
+    }
+}
+
+=== example 3
+#include <format>
+#include <iostream>
+
+int main() {
+    int snapshotKb = 200, steps = 500;
+    std::cout << "история целиком: " << snapshotKb * steps / 1024 << " МБ\n";
+    std::cout << std::format("последние 20 шагов: {:.1f} МБ\n", snapshotKb * 20 / 1024.0);
+}
+
+=== dp-q-264
+Состояние хранится в `std::shared_ptr<const State>`. Что нужно, чтобы сделать снимок?
+- [x] Просто скопировать указатель
+- [ ] Скопировать каждое поле
+- [ ] Превратить состояние в JSON
+> Объект под `const` не изменится, значит, прошлое в безопасности. Каждое изменение создаёт новый объект, а старые живут, пока на них указывает история.
+
+=== dp-ex-051 starter
+#include <iostream>
+#include <memory>
+#include <string>
+#include <utility>
+#include <vector>
+
+using Lines = std::vector<std::string>;
+
+struct Memento {
+    std::shared_ptr<Lines> lines;
+};
+
+class Document {
+public:
+    std::shared_ptr<Lines> lines;
+    explicit Document(Lines start) : lines(std::make_shared<Lines>(std::move(start))) {}
+
+    Memento save() const { return {lines}; }
+    void restore(const Memento& memento) { lines = memento.lines; }
+};
+
+int main() {
+    Document document({"обход", "связь"});
+    Memento saved = document.save();
+    document.lines->clear();
+    for (int attempt = 1; attempt <= 2; attempt++) {
+        document.restore(saved);
+        std::cout << attempt << ':';
+        for (const auto& line : *document.lines) std::cout << ' ' << line;
+        std::cout << '\n';
+        document.lines->push_back("черновик");
+    }
+}
+
+=== dp-ex-051 solution
+#include <iostream>
+#include <memory>
+#include <string>
+#include <utility>
+#include <vector>
+
+using Lines = std::vector<std::string>;
+
+struct Memento {
+    std::shared_ptr<Lines> lines;
+};
+
+class Document {
+public:
+    std::shared_ptr<Lines> lines;
+    explicit Document(Lines start) : lines(std::make_shared<Lines>(std::move(start))) {}
+
+    Memento save() const { return {std::make_shared<Lines>(*lines)}; }
+    void restore(const Memento& memento) { lines = std::make_shared<Lines>(*memento.lines); }
+};
+
+int main() {
+    Document document({"обход", "связь"});
+    Memento saved = document.save();
+    document.lines->clear();
+    for (int attempt = 1; attempt <= 2; attempt++) {
+        document.restore(saved);
+        std::cout << attempt << ':';
+        for (const auto& line : *document.lines) std::cout << ' ' << line;
+        std::cout << '\n';
+        document.lines->push_back("черновик");
+    }
+}
+
+=== dp-ex-051 output output
+1: обход связь
+2: обход связь
+
+
+=== dp-ex-051 output other-data
+1: обход связь
+2: обход связь
+
+
+=== dp-ex-051 output other-data-2
+1: одна
+2: одна
+
+
+=== dp-ex-051 statement
+`save` кладёт в снимок тот же `shared_ptr`, поэтому после `clear` восстанавливать нечего. Исправь `save` и `restore`: снимок не должен зависеть от документа, а документ — от снимка.
+
+=== dp-ex-051 hint 1
+Сколько векторов на самом деле существует в памяти?
+
+=== dp-ex-051 hint 3
+lines = std::make_shared<Lines>(*memento.lines);
+
+=== dp-ex-051 data
+document.lines->clear(); ==> document.lines->push_back("лишнее");
+{"обход", "связь"} ==> {"одна"}
+
+=== dp-ex-052 starter
+#include <deque>
+#include <iostream>
+#include <optional>
+#include <string>
+
+class History {
+public:
+    explicit History(std::size_t limit) : limit(limit) {}
+
+    void push(const std::string& snapshot) {
+        items.push_back(snapshot);
+    }
+
+    std::optional<std::string> undo() {
+        return std::nullopt;
+    }
+
+private:
+    std::size_t limit;
+    std::deque<std::string> items;
+};
+
+int main() {
+    std::size_t limit = 2;
+    History history(limit);
+    std::string state = "пусто";
+    for (std::string next : {"а", "аб", "абв"}) {
+        history.push(state);
+        state = next;
+    }
+    while (auto previous = history.undo()) {
+        state = *previous;
+        std::cout << "отмена: " << state << '\n';
+    }
+    std::cout << "осталось: " << state << '\n';
+}
+
+=== dp-ex-052 solution
+#include <deque>
+#include <iostream>
+#include <optional>
+#include <string>
+
+class History {
+public:
+    explicit History(std::size_t limit) : limit(limit) {}
+
+    void push(const std::string& snapshot) {
+        items.push_back(snapshot);
+        if (items.size() > limit) items.pop_front();
+    }
+
+    std::optional<std::string> undo() {
+        if (items.empty()) return std::nullopt;
+        std::string snapshot = items.back();
+        items.pop_back();
+        return snapshot;
+    }
+
+private:
+    std::size_t limit;
+    std::deque<std::string> items;
+};
+
+int main() {
+    std::size_t limit = 2;
+    History history(limit);
+    std::string state = "пусто";
+    for (std::string next : {"а", "аб", "абв"}) {
+        history.push(state);
+        state = next;
+    }
+    while (auto previous = history.undo()) {
+        state = *previous;
+        std::cout << "отмена: " << state << '\n';
+    }
+    std::cout << "осталось: " << state << '\n';
+}
+
+=== dp-ex-052 statement
+Допиши `History`: `push` хранит не больше `limit` последних снимков, самый старый выбрасывается. `undo` возвращает последний снимок, а на пустой истории — `std::nullopt`.
+
+=== dp-ex-052 hint 2
+`std::deque` умеет `push_back`, `pop_front` и `pop_back`.
+
+=== dp-ex-052 hint 3
+if (items.size() > limit) items.pop_front();
+
+=== dp-ex-052 explanation
+`std::stack` здесь не подошёл бы: из него нельзя выбросить самый старый элемент снизу.
+
+=== dp-ex-052 data
+limit = 2; ==> limit = 10;
+limit = 2; ==> limit = 1;
+
+=== rename
+Clear clear
+Energy energy
+Lines lines
+List list
+Open open
+Push push
+Restore restore
+Save save
+Stack stack
+Storm storm
+Undo undo

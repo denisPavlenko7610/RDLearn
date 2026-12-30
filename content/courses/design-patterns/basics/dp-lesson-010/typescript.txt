@@ -1,0 +1,199 @@
+=== example 1
+const night = true;
+const panel = night ? "тёмная панель" : "светлая панель";
+const button = night ? "тёмная кнопка" : "светлая кнопка";
+const text = "тёмный текст";
+console.log(`${panel}, ${button}, ${text}`);
+
+=== example 2
+interface Panel {
+    render(): string;
+}
+
+interface Button {
+    render(): string;
+}
+
+interface Theme {
+    createPanel(): Panel;
+    createButton(): Button;
+}
+
+class NightTheme implements Theme {
+    createPanel(): Panel {
+        return {render: () => "тёмная панель"};
+    }
+    createButton(): Button {
+        return {render: () => "янтарная кнопка"};
+    }
+}
+
+class DayTheme implements Theme {
+    createPanel(): Panel {
+        return {render: () => "белая панель"};
+    }
+    createButton(): Button {
+        return {render: () => "синяя кнопка"};
+    }
+}
+
+function draw(theme: Theme): void {
+    const panel = theme.createPanel();
+    const button = theme.createButton();
+    console.log(`${panel.render()} + ${button.render()}`);
+}
+
+draw(new NightTheme());
+draw(new DayTheme());
+
+=== example 3
+interface Theme {
+    createButton(): string;
+    createSlider(): string;
+}
+
+class DayTheme implements Theme {
+    createButton(): string {
+        return "синяя кнопка";
+    }
+}
+
+const theme: Theme = new DayTheme();
+console.log(theme.createButton());
+
+=== dp-ex-019 starter
+function describe(biome: string): string {
+    const enemy = biome === "пустыня" ? "скорпион" : "волк";
+    return `${enemy} за укрытием: ель`;
+}
+
+for (const name of ["пустыня", "лес"]) console.log(describe(name));
+
+=== dp-ex-019 solution
+interface Biome {
+    createEnemy(): string;
+    createCover(): string;
+}
+
+class Desert implements Biome {
+    createEnemy(): string {
+        return "скорпион";
+    }
+    createCover(): string {
+        return "скала";
+    }
+}
+
+class Forest implements Biome {
+    createEnemy(): string {
+        return "волк";
+    }
+    createCover(): string {
+        return "ель";
+    }
+}
+
+function describe(biome: Biome): string {
+    return `${biome.createEnemy()} за укрытием: ${biome.createCover()}`;
+}
+
+for (const name of ["пустыня", "лес"]) {
+    const biome = name === "пустыня" ? new Desert() : new Forest();
+    console.log(describe(biome));
+}
+
+=== dp-ex-019 hint 3
+return `${biome.createEnemy()} за укрытием: ${biome.createCover()}`;
+
+=== dp-ex-019 data
+["пустыня", "лес"] ==> ["лес", "лес"]
+["пустыня", "лес"] ==> ["пустыня"]
+
+=== dp-ex-020 starter
+interface Theme {
+    panel(): string;
+    button(): string;
+}
+
+class DayTheme implements Theme {
+    panel(): string {
+        return "белая";
+    }
+    button(): string {
+        return "синяя";
+    }
+}
+
+function createTheme(name: string): Theme {
+    switch (name) {
+        default:
+            return new DayTheme();
+    }
+}
+
+function draw(theme: Theme): void {
+    console.log(`панель ${theme.panel()}, кнопка ${theme.button()}`);
+}
+
+for (const name of ["day", "contrast"]) draw(createTheme(name));
+
+=== dp-ex-020 solution
+interface Theme {
+    panel(): string;
+    button(): string;
+}
+
+class DayTheme implements Theme {
+    panel(): string {
+        return "белая";
+    }
+    button(): string {
+        return "синяя";
+    }
+}
+
+class ContrastTheme implements Theme {
+    panel(): string {
+        return "чёрная";
+    }
+    button(): string {
+        return "жёлтая";
+    }
+}
+
+function createTheme(name: string): Theme {
+    switch (name) {
+        case "contrast":
+            return new ContrastTheme();
+        default:
+            return new DayTheme();
+    }
+}
+
+function draw(theme: Theme): void {
+    console.log(`панель ${theme.panel()}, кнопка ${theme.button()}`);
+}
+
+for (const name of ["day", "contrast"]) draw(createTheme(name));
+
+=== dp-ex-020 statement
+Добавь тему `ContrastTheme`: панель `чёрная`, кнопка `жёлтая`. Подключи её под именем `contrast` в `createTheme`. Функцию `draw` не меняй.
+
+=== dp-ex-020 hint 3
+case "contrast": return new ContrastTheme();
+
+=== dp-ex-020 data
+["day", "contrast"] ==> ["contrast"]
+["day", "contrast"] ==> ["day", "day"]
+
+=== rename
+Create create
+CreateButton createButton
+CreateCover createCover
+CreateEnemy createEnemy
+CreatePanel createPanel
+CreateSlider createSlider
+Describe describe
+Draw draw
+IBiome Biome
+ITheme Theme

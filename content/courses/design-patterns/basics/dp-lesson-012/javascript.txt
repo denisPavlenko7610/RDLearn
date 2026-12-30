@@ -1,0 +1,211 @@
+=== example 1
+class Document {
+    title;
+
+    constructor(title) {
+        this.title = title;
+    }
+}
+
+const template = new Document("Шаблон");
+const copy = template;
+copy.title = "Отчёт";
+console.log(template.title);
+
+=== example 2
+const template = { title: "Шаблон", sections: ["итоги"] };
+const copy = { ...template };
+copy.title = "Отчёт";
+copy.sections.push("графики");
+console.log(`${template.title}: ${template.sections.join(", ")}`);
+
+=== dp-q-123
+Объект копируют через `Object.assign`. Что напечатает программа?
+---
+const first = { name: "смена", steps: ["обход"] };
+const second = Object.assign({}, first, { name: "ночь" });
+second.steps.push("связь");
+console.log(`${first.name} ${first.steps.length}`);
+= смена 2
+> `Object.assign` тоже делает поверхностную копию. Имя заменили, а массив остался общим.
+
+=== example 3
+class Document {
+    title;
+    sections;
+
+    constructor(title, sections) {
+        this.title = title;
+        this.sections = sections;
+    }
+
+    clone() {
+        return new Document(this.title, [...this.sections]);
+    }
+}
+
+const template = new Document("Шаблон", ["итоги"]);
+const copy = template.clone();
+copy.sections.push("графики");
+console.log(template.sections.join(", "));
+console.log(copy.sections.join(", "));
+
+=== dp-q-124
+В массиве лежат изменяемые объекты `Section`. Достаточно ли `[...this.sections]`?
+- [x] Нет: массив новый, но объекты внутри общие
+- [ ] Да: новый массив копирует всё содержимое
+- [ ] Да, если объектов немного
+> Копировать нужно каждый изменяемый уровень: `this.sections.map(s => s.clone())`. Для простых данных без методов хватит `structuredClone`.
+
+=== text `MemberwiseClone` копирует значения полей.
+Запись `{...template}` копирует значения полей.
+
+=== text Готовый интерфейс `ICloneable` в новом коде не советуют использовать: он не говорит, глубокая копия или поверхностная, и возвращает `object`. Лучше свой метод с понятным именем, например `DeepClone`.
+Готовая глубокая копия есть: `structuredClone`. Она годится для простых данных, но теряет методы класса и падает на функциях. Для объектов с поведением пишут свой метод с понятным именем.
+
+=== text глубокая копия вообще не нужна: `with` хватает.
+глубокая копия вообще не нужна: `{...template, title: "Отчёт"}` хватает.
+
+=== text - `MemberwiseClone` и `with` делают поверхностную копию.
+- `{...object}` и `Object.assign` делают поверхностную копию.
+
+=== dp-ex-023 starter
+class Document {
+    title;
+    sections;
+
+    constructor(title, sections) {
+        this.title = title;
+        this.sections = sections;
+    }
+
+    clone() {
+        return new Document(this.title, this.sections);
+    }
+}
+
+const template = new Document("Шаблон", ["итоги", "риски"]);
+const copy = template.clone();
+copy.title = "Отчёт";
+copy.sections.push("графики");
+console.log(`${template.title}: ${template.sections.join(", ")}`);
+console.log(`${copy.title}: ${copy.sections.join(", ")}`);
+
+=== dp-ex-023 solution
+class Document {
+    title;
+    sections;
+
+    constructor(title, sections) {
+        this.title = title;
+        this.sections = sections;
+    }
+
+    clone() {
+        return new Document(this.title, [...this.sections]);
+    }
+}
+
+const template = new Document("Шаблон", ["итоги", "риски"]);
+const copy = template.clone();
+copy.title = "Отчёт";
+copy.sections.push("графики");
+console.log(`${template.title}: ${template.sections.join(", ")}`);
+console.log(`${copy.title}: ${copy.sections.join(", ")}`);
+
+=== dp-ex-023 statement
+`clone` отдаёт копии тот же массив, поэтому правка отчёта меняет шаблон. Сделай глубокую копию.
+
+=== dp-ex-023 hint 2
+Строка неизменяема, а для массива нужен новый: `[...массив]`.
+
+=== dp-ex-023 hint 3
+return new Document(this.title, [...this.sections]);
+
+=== dp-ex-023 data
+copy.sections.push("графики"); ==> copy.sections.length = 0;
+copy.sections.push("графики"); ==> copy.sections[0] = "вывод";
+
+=== dp-ex-024 starter
+class Unit {
+    name;
+    health;
+
+    constructor(name, health) {
+        this.name = name;
+        this.health = health;
+    }
+}
+
+class Squad {
+    units;
+
+    constructor(units) {
+        this.units = units;
+    }
+
+    clone() {
+        return new Squad([...this.units]);
+    }
+
+    toString() {
+        return this.units.map(({ name, health }) => `${name} ${health}`).join(", ");
+    }
+}
+
+const prototype = new Squad([new Unit("дрон", 100), new Unit("танк", 300)]);
+const wave = prototype.clone();
+wave.units[0].health -= 30;
+console.log(`образец: ${prototype}`);
+console.log(`волна: ${wave}`);
+
+=== dp-ex-024 solution
+class Unit {
+    name;
+    health;
+
+    constructor(name, health) {
+        this.name = name;
+        this.health = health;
+    }
+
+    clone() {
+        return new Unit(this.name, this.health);
+    }
+}
+
+class Squad {
+    units;
+
+    constructor(units) {
+        this.units = units;
+    }
+
+    clone() {
+        return new Squad(this.units.map(unit => unit.clone()));
+    }
+
+    toString() {
+        return this.units.map(({ name, health }) => `${name} ${health}`).join(", ");
+    }
+}
+
+const prototype = new Squad([new Unit("дрон", 100), new Unit("танк", 300)]);
+const wave = prototype.clone();
+wave.units[0].health -= 30;
+console.log(`образец: ${prototype}`);
+console.log(`волна: ${wave}`);
+
+=== dp-ex-024 hint 3
+return new Squad(this.units.map(unit => unit.clone()));
+
+=== dp-ex-024 data
+wave.units[0].health -= 30; ==> wave.units[1].health = 0;
+wave.units[0].health -= 30; ==> wave.units.shift();
+
+=== rename
+Clone clone
+List list
+Sections sections
+Title title
+Units units

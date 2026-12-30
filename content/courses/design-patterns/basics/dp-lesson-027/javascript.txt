@@ -1,0 +1,258 @@
+=== example 1
+class Score {
+    #total = 0;
+    #handlers = new Set();
+
+    subscribe(handler) {
+        this.#handlers.add(handler);
+    }
+
+    add(points) {
+        this.#total += points;
+        for (const handler of this.#handlers) handler(this.#total);
+    }
+}
+
+const score = new Score();
+score.subscribe(value => console.log(`на экране ${value}`));
+score.subscribe(value => {
+    if (value >= 100) console.log("достижение!");
+});
+score.add(60);
+score.add(50);
+
+=== text ## Событие в C#
+## Список подписчиков
+
+=== text В C# этот список встроен в `event`. Снаружи с событием можно только подписаться (`+=`) и отписаться (`-=`): вызвать его или стереть чужие подписки нельзя.
+Здесь это закрытое множество функций, `Set`. Снаружи можно только подписаться: вызвать подписчиков или стереть чужих нельзя. На странице тот же паттерн готов: `addEventListener`.
+
+=== text `?.Invoke` нужен потому, что событие без подписчиков равно `null`.
+Когда подписчиков нет, цикл просто не выполнится ни разу.
+
+=== dp-q-273
+Чем метод `subscribe` лучше открытого поля с обработчиками?
+- [x] Посторонний не сможет вызвать подписчиков или стереть их через `clear`
+- [ ] Метод вызывает обработчики одновременно в разных потоках
+- [ ] Метод сам отписывает закрытые окна
+> Обработчики вызываются по очереди, в том же потоке и в порядке подписки. А отписка — забота подписчика.
+
+=== bug 1
+После закрытия окно всё равно получает обновления. Какая строка не работает?
+---
+class Window {
+    open() { button.addEventListener("click", event => this.show(event)); }
+    close() { button.removeEventListener("click", event => this.show(event)); } <-
+    show(event) { console.log(event.type); }
+}
+> Во второй строке создаётся новая функция, а не та, которую подписали. Сохрани её в поле один раз, `#onClick = event => this.show(event)`, и передавай в оба метода.
+
+=== text Событие хранит ссылку на подписчика. Пока жив источник, живо и закрытое окно со всеми данными: сборщик мусора не вправе его убрать. Это самая частая утечка памяти в приложениях на C#, и в Unity тоже: подписку в `OnEnable` снимают в `OnDisable`.
+Источник хранит ссылку на подписчика. Пока он жив, живо и закрытое окно со всеми данными: сборщик мусора не вправе его убрать. Это частая утечка памяти на страницах. В React подписку, сделанную в `useEffect`, снимает функция, которую он возвращает.
+
+=== example 2
+class Score {
+    #handlers = new Set();
+
+    set(value) {
+        for (const handler of this.#handlers) handler(value);
+    }
+
+    subscribe(handler) {
+        this.#handlers.add(handler);
+        return () => this.#handlers.delete(handler);
+    }
+}
+
+const score = new Score();
+const unsubscribe = score.subscribe(value => console.log(`окно видит ${value}`));
+try {
+    score.set(10);
+} finally {
+    unsubscribe();
+}
+score.set(20);
+console.log("окно закрыто");
+
+=== text `using` вызовет `Dispose` при выходе из блока, даже если внутри случится ошибка.
+`subscribe` возвращает функцию отписки, поэтому обработчик не нужно запоминать отдельно. `finally` вызовет её, даже если внутри случится ошибка.
+
+=== dp-q-274
+Первый подписчик бросает исключение. Что напечатает программа?
+---
+const handlers = [
+    () => {
+        throw new Error("сбой");
+    },
+    () => console.log("второй подписчик"),
+];
+try {
+    for (const handler of handlers) handler();
+} catch {
+    console.log("ошибка у источника");
+}
+= ошибка у источника
+> Исключение прервало рассылку и вернулось к источнику. Второй подписчик ничего не узнал. Если это недопустимо, источник вызывает каждый обработчик в своём `try`. Так поступает и `addEventListener`.
+
+=== dp-ex-053 starter
+class Score {
+    #total = 0;
+    #handlers = [];
+
+    subscribe(handler) {
+        this.#handlers.push(handler);
+    }
+
+    add(points) {
+        this.#total += points;
+        this.#handlers[0](this.#total);
+    }
+}
+
+const score = new Score();
+let best = 0;
+score.subscribe(value => console.log(`счёт ${value}`));
+score.subscribe(value => {
+    best = Math.max(best, value);
+});
+for (const points of [10, 0, 25]) score.add(points);
+console.log(`рекорд ${best}`);
+
+=== dp-ex-053 solution
+class Score {
+    #total = 0;
+    #handlers = [];
+
+    subscribe(handler) {
+        this.#handlers.push(handler);
+    }
+
+    add(points) {
+        if (points === 0) return;
+        this.#total += points;
+        for (const handler of this.#handlers) handler(this.#total);
+    }
+}
+
+const score = new Score();
+score.add(5);
+let best = 0;
+score.subscribe(value => console.log(`счёт ${value}`));
+score.subscribe(value => {
+    best = Math.max(best, value);
+});
+for (const points of [10, 0, 25]) score.add(points);
+console.log(`рекорд ${best}`);
+
+=== dp-ex-053 statement
+`add` вызывает только первого подписчика и падает, если подписчиков нет. Сообщай всем и только тогда, когда счёт действительно изменился. Проверь себя: до первой подписки добавь `score.add(5)`.
+
+=== dp-ex-053 hint 2
+Если очков 0, выйди сразу. Иначе пройди циклом по всем обработчикам.
+
+=== dp-ex-053 hint 3
+for (const handler of this.#handlers) handler(this.#total);
+
+=== dp-ex-053 data
+[10, 0, 25] ==> [0, 0]
+[10, 0, 25] ==> [50, -20]
+
+=== dp-ex-054 starter
+class Score {
+    handlers = new Set();
+
+    set(value) {
+        for (const handler of this.handlers) handler(value);
+    }
+}
+
+class Window {
+    #score;
+    seen = 0;
+
+    constructor(score) {
+        this.#score = score;
+        score.handlers.add(value => this.#show(value));
+    }
+
+    close() {
+        this.#score.handlers.delete(value => this.#show(value));
+    }
+
+    #show(value) {
+        this.seen++;
+        console.log(`окно: ${value}`);
+    }
+}
+
+const extra = 1;
+const score = new Score();
+const screen = new Window(score);
+score.set(10);
+screen.close();
+screen.close();
+for (let i = 0; i < extra; i++) score.set(100 + i);
+console.log(`окно видело обновлений: ${screen.seen}, подписчиков: ${score.handlers.size}`);
+
+=== dp-ex-054 solution
+class Score {
+    handlers = new Set();
+
+    set(value) {
+        for (const handler of this.handlers) handler(value);
+    }
+}
+
+class Window {
+    #score;
+    seen = 0;
+    #handler = value => this.#show(value);
+
+    constructor(score) {
+        this.#score = score;
+        score.handlers.add(this.#handler);
+    }
+
+    close() {
+        this.#score.handlers.delete(this.#handler);
+    }
+
+    #show(value) {
+        this.seen++;
+        console.log(`окно: ${value}`);
+    }
+}
+
+const extra = 1;
+const score = new Score();
+const screen = new Window(score);
+score.set(10);
+screen.close();
+screen.close();
+for (let i = 0; i < extra; i++) score.set(100 + i);
+console.log(`окно видело обновлений: ${screen.seen}, подписчиков: ${score.handlers.size}`);
+
+=== dp-ex-054 statement
+Окно отписывается новой функцией, и подписка остаётся. Исправь `Window`: после `close` обновления не приходят, а повторный `close` безопасен.
+
+=== dp-ex-054 hint 1
+Одинаковы ли две функции с одинаковым текстом?
+
+=== dp-ex-054 hint 2
+Сохрани функцию в поле один раз и передавай её и в `add`, и в `delete`.
+
+=== dp-ex-054 hint 3
+#handler = value => this.#show(value);
+
+=== dp-ex-054 explanation
+`delete` на том, чего нет, ничего не делает, поэтому второй `close` не опасен.
+
+=== dp-ex-054 data
+const extra = 1; ==> const extra = 3;
+score.set(10); ==> score.set(77);
+
+=== rename
+Add add
+Close close
+Dispose dispose
+Show show

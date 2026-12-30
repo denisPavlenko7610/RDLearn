@@ -1,0 +1,268 @@
+=== example 1
+class Num {
+    #value;
+    constructor(value) {
+        this.#value = value;
+    }
+    evaluate() {
+        return this.#value;
+    }
+    toString() {
+        return String(this.#value);
+    }
+}
+
+class Add {
+    #left;
+    #right;
+    constructor(left, right) {
+        this.#left = left;
+        this.#right = right;
+    }
+    evaluate() {
+        return this.#left.evaluate() + this.#right.evaluate();
+    }
+    toString() {
+        return `(${this.#left} + ${this.#right})`;
+    }
+}
+
+class Multiply {
+    #left;
+    #right;
+    constructor(left, right) {
+        this.#left = left;
+        this.#right = right;
+    }
+    evaluate() {
+        return this.#left.evaluate() * this.#right.evaluate();
+    }
+    toString() {
+        return `(${this.#left} * ${this.#right})`;
+    }
+}
+
+const formula = new Add(new Num(2), new Multiply(new Num(3), new Num(4)));
+console.log(`${formula} = ${formula.evaluate()}`);
+
+=== example 2
+function evaluate(text) {
+    const parts = text.split(" ").filter(part => part !== "");
+    let result = Number(parts[0]);
+    for (let i = 1; i < parts.length; i += 2) {
+        const right = Number(parts[i + 1]);
+        switch (parts[i]) {
+            case "+":
+                result += right;
+                break;
+            case "-":
+                result -= right;
+                break;
+            default:
+                throw new SyntaxError(`неизвестный знак ${parts[i]}`);
+        }
+    }
+    return result;
+}
+
+console.log(evaluate("5 + 7 - 2"));
+
+=== dp-q-233
+Этот цикл встретил умножение, и знак `*` просто добавили в условие. Что напечатает программа?
+---
+const steps = [
+    { sign: "+", value: 3 },
+    { sign: "*", value: 4 },
+];
+let result = 2;
+for (const { sign, value } of steps) result = sign === "+" ? result + value : result * value;
+console.log(result);
+= 20
+> Вышло `(2 + 3) * 4`. Чтобы умножение выполнялось раньше, разбор делят на уровни: сумма состоит из произведений, а произведения — из чисел.
+
+=== mode 3
+run
+
+=== example 3
+const parts = "100 +".split(" ");
+const right = Number(parts[2]);
+console.log(right, 100 + right);
+
+=== output 3
+NaN NaN
+
+=== dp-q-234
+Почему опасно передать формулу пользователя функции `eval`?
+- [x] Вместо формулы можно прислать любой код, и он выполнится
+- [ ] `eval` не понимает арифметику
+- [ ] Формулы станут считаться слишком быстро
+> В своём языке можно ровно то, для чего есть узлы. Это и есть граница безопасности.
+
+=== text Пользователь ошибётся, это нормально. Программа должна ответить понятным сообщением: что не так и где.
+Пользователь ошибётся, это нормально. Плохо, что программа молча посчитала `NaN`. Она должна ответить понятным сообщением: что не так и где.
+
+=== text текст не превращается в код C#
+текст не превращается в код
+
+=== dp-ex-045 starter
+class Num {
+    #value;
+
+    constructor(value) {
+        this.#value = value;
+    }
+
+    evaluate() {
+        return this.#value;
+    }
+}
+
+class Pair {
+    left;
+    right;
+
+    constructor(left, right) {
+        this.left = left;
+        this.right = right;
+    }
+}
+
+class Add extends Pair {
+    evaluate() {
+        return this.left.evaluate() + this.right.evaluate();
+    }
+}
+
+class Subtract extends Pair {
+    evaluate() {
+        return 0;
+    }
+}
+
+class Max extends Pair {
+    evaluate() {
+        return 0;
+    }
+}
+
+const attack = new Subtract(new Num(12), new Num(5));
+const damage = new Max(attack, new Num(1));
+console.log(`урон ${damage.evaluate()}`);
+
+=== dp-ex-045 solution
+class Num {
+    #value;
+
+    constructor(value) {
+        this.#value = value;
+    }
+
+    evaluate() {
+        return this.#value;
+    }
+}
+
+class Pair {
+    left;
+    right;
+
+    constructor(left, right) {
+        this.left = left;
+        this.right = right;
+    }
+}
+
+class Add extends Pair {
+    evaluate() {
+        return this.left.evaluate() + this.right.evaluate();
+    }
+}
+
+class Subtract extends Pair {
+    evaluate() {
+        return this.left.evaluate() - this.right.evaluate();
+    }
+}
+
+class Max extends Pair {
+    evaluate() {
+        return Math.max(this.left.evaluate(), this.right.evaluate());
+    }
+}
+
+const attack = new Subtract(new Num(12), new Num(5));
+const damage = new Max(attack, new Num(1));
+console.log(`урон ${damage.evaluate()}`);
+
+=== dp-ex-045 hint 3
+return Math.max(this.left.evaluate(), this.right.evaluate());
+
+=== dp-ex-045 data
+new Num(12), new Num(5) ==> new Num(3), new Num(8)
+new Num(12), new Num(5) ==> new Add(new Num(10), new Num(10)), new Num(5)
+
+=== dp-ex-046 starter
+function evaluate(text) {
+    const parts = text.split(" ").filter(part => part !== "");
+    let result = Number(parts[0]);
+    for (let i = 1; i < parts.length; i += 2) {
+        const right = Number(parts[i + 1]);
+        result = parts[i] === "+" ? result + right : result - right;
+    }
+    return result;
+}
+
+for (const text of ["5 + 7 - 2", "100 +", "5 % 2", ""]) {
+    try {
+        console.log(`${text} = ${evaluate(text)}`);
+    } catch (error) {
+        if (error instanceof SyntaxError) console.log(`${text}: ${error.message}`);
+    }
+}
+
+=== dp-ex-046 solution
+function readNumber(parts, index) {
+    if (index >= parts.length) throw new SyntaxError("выражение оборвано");
+    const value = Number(parts[index]);
+    if (Number.isNaN(value)) throw new SyntaxError("ожидалось число");
+    return value;
+}
+
+function evaluate(text) {
+    const parts = text.split(" ").filter(part => part !== "");
+    let result = readNumber(parts, 0);
+    for (let i = 1; i < parts.length; i += 2) {
+        if (parts[i] !== "+" && parts[i] !== "-")
+            throw new SyntaxError(`неизвестный знак ${parts[i]}`);
+        const right = readNumber(parts, i + 1);
+        result = parts[i] === "+" ? result + right : result - right;
+    }
+    return result;
+}
+
+for (const text of ["5 + 7 - 2", "100 +", "5 % 2", ""]) {
+    try {
+        console.log(`${text} = ${evaluate(text)}`);
+    } catch (error) {
+        if (error instanceof SyntaxError) console.log(`${text}: ${error.message}`);
+    }
+}
+
+=== dp-ex-046 statement
+`evaluate` считает `+` и `-` слева направо, но на неверном вводе молча отвечает `NaN` или считает неправду. Пусть он бросает `SyntaxError` с текстом `ожидалось число`, `неизвестный знак X` или `выражение оборвано`.
+
+=== dp-ex-046 hint 2
+Вынеси чтение числа в функцию: она проверит, что часть есть и что `Number` вернул не `NaN`.
+
+=== dp-ex-046 hint 3
+if (index >= parts.length) throw new SyntaxError("выражение оборвано");
+
+=== dp-ex-046 data
+["5 + 7 - 2", "100 +", "5 % 2", ""] ==> ["два + 2", "1 + x"]
+["5 + 7 - 2", "100 +", "5 % 2", ""] ==> ["8", "1 - 5"]
+
+=== rename
+Evaluate evaluate
+FormatException formatException
+Left left
+Right right

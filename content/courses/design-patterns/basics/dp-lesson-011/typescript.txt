@@ -1,0 +1,283 @@
+=== example 1
+class Request {
+    readonly address: string;
+    readonly timeoutMs: number;
+    readonly retries: number;
+    readonly compress: boolean;
+
+    constructor(address: string, timeoutMs: number, retries: number, compress: boolean) {
+        this.address = address;
+        this.timeoutMs = timeoutMs;
+        this.retries = retries;
+        this.compress = compress;
+    }
+}
+
+const request = new Request("sensor/7", 3, 5000, true);
+console.log(JSON.stringify(request));
+
+=== output 1
+{"address":"sensor/7","timeoutMs":3,"retries":5000,"compress":true}
+
+=== example 2
+type Request = {
+    readonly address: string;
+    readonly timeoutMs?: number;
+    readonly retries?: number;
+};
+
+function createRequest({address, timeoutMs = 1000, retries = 0}: Request) {
+    return {address, timeoutMs, retries};
+}
+
+const request = createRequest({address: "sensor/7", timeoutMs: 5000});
+console.log(JSON.stringify(request));
+
+=== output 2
+{"address":"sensor/7","timeoutMs":5000,"retries":0}
+
+=== example 3
+class RequestBuilder {
+    #address: string;
+    #headers: string[] = [];
+    #retries = 0;
+
+    constructor(address: string) {
+        this.#address = address;
+    }
+
+    withRetries(count: number): this {
+        this.#retries = count;
+        return this;
+    }
+
+    withHeader(name: string, value: string): this {
+        this.#headers.push(`${name}=${value}`);
+        return this;
+    }
+
+    build(): string {
+        if (!this.#address.trim()) throw new Error("нужен адрес");
+        return `${this.#address} повторы:${this.#retries} [${this.#headers.join(", ")}]`;
+    }
+}
+
+const request = new RequestBuilder("sensor/7")
+    .withRetries(3)
+    .withHeader("role", "keeper")
+    .withHeader("shift", "night")
+    .build();
+console.log(request);
+
+=== bug 1
+Из двух запросов второй получил заголовки первого. Где причина?
+---
+class RequestBuilder {
+    #headers = [];
+    add(header) {
+        this.#headers.push(header);
+        return this;
+    }
+    build() {
+        return new Request(this.#headers); <-
+    }
+}
+> Готовый объект получил тот же массив, что и строитель. Следующий вызов `add` изменит уже созданный запрос. `build` должен отдать копию: `[...this.#headers]`.
+
+=== dp-q-113
+Где проверять, что у запроса с повторами задан таймаут?
+- [x] В `build`: только там известны все части
+- [ ] В `withRetries`: таймаут должны указать раньше
+- [ ] После создания, в коде, который отправляет запрос
+> Методы `with…` вызывают в любом порядке, поэтому сочетание частей проверяют в конце. А после `build` неверного объекта уже не должно существовать.
+
+=== dp-q-114
+У объекта два обязательных поля и ни одной зависимости между ними. Что выбрать?
+- [x] Один объект с именованными свойствами
+- [ ] Builder с двумя методами
+- [ ] Builder и отдельный класс-директор
+> Директор — объект из каталога паттернов, который знает готовые рецепты сборки. Для двух полей и строитель лишний.
+
+=== text Для простых объектов в C# хватает именованных аргументов или инициализатора:
+Для простых объектов хватает одного аргумента-объекта, где у каждого значения есть имя:
+
+=== text Слово `required` обязывает указать адрес, `init` запрещает менять его потом. Часто этого достаточно, и паттерн не нужен.
+TypeScript обязывает указать адрес, а `readonly` запрещает менять его потом. Часто этого достаточно, и паттерн не нужен.
+
+=== text `StringBuilder` — тоже строитель: накапливает части, а `ToString` выдаёт неизменяемую строку. По той же схеме устроена сборка веб-приложения в ASP.NET Core: сначала настройки, потом `builder.Build()`.
+По той же схеме устроен `URLSearchParams`: накапливает части, а `toString()` выдаёт готовую строку. Так же собирают запросы к базе в Knex и Drizzle: `select().from(...).where(...)`.
+
+=== text - В C# часто хватает `required`, `init` и именованных аргументов.
+- В JavaScript и TypeScript часто хватает одного объекта с именованными свойствами.
+
+=== dp-ex-021 starter
+class RequestBuilder {
+    #address: string;
+    #timeout = 1000;
+    #retries = 0;
+
+    constructor(address: string) {
+        this.#address = address;
+    }
+
+    withTimeout(ms: number): this {
+        return this;
+    }
+
+    withRetries(count: number): this {
+        return this;
+    }
+
+    build(): string {
+        return `${this.#address}: таймаут ${this.#timeout}, повторов ${this.#retries}`;
+    }
+}
+
+const request = new RequestBuilder("sensor/7").withRetries(3).withTimeout(5000).build();
+console.log(request);
+
+=== dp-ex-021 solution
+class RequestBuilder {
+    #address: string;
+    #timeout = 1000;
+    #retries = 0;
+
+    constructor(address: string) {
+        this.#address = address;
+    }
+
+    withTimeout(ms: number): this {
+        this.#timeout = ms;
+        return this;
+    }
+
+    withRetries(count: number): this {
+        this.#retries = count;
+        return this;
+    }
+
+    build(): string {
+        return `${this.#address}: таймаут ${this.#timeout}, повторов ${this.#retries}`;
+    }
+}
+
+const request = new RequestBuilder("sensor/7").withRetries(3).withTimeout(5000).build();
+console.log(request);
+
+=== dp-ex-021 hint 3
+withTimeout(ms) { this.#timeout = ms; return this; }
+
+=== dp-ex-021 data
+.withTimeout(5000) ==> .withRetries(1)
+.withRetries(3) ==> .withRetries(9)
+
+=== dp-ex-022 starter
+type Request = {address: string; headers: string[]};
+
+class RequestBuilder {
+    #address: string;
+    #headers: string[] = [];
+    #timeout = 0;
+    #retries = 0;
+
+    constructor(address: string) {
+        this.#address = address;
+    }
+
+    header(value: string): this {
+        this.#headers.push(value);
+        return this;
+    }
+
+    timeout(ms: number): this {
+        this.#timeout = ms;
+        return this;
+    }
+
+    retries(count: number): this {
+        this.#retries = count;
+        return this;
+    }
+
+    build(): Request {
+        return {address: this.#address, headers: this.#headers};
+    }
+}
+
+try {
+    const builder = new RequestBuilder("lamp").header("a");
+    const first = builder.build();
+    const second = builder.retries(0).header("b").build();
+    console.log(`${first.address}: ${first.headers.join(",")}`);
+    console.log(`${second.address}: ${second.headers.join(",")}`);
+} catch (error) {
+    if (!(error instanceof RangeError)) throw error;
+    console.log(error.message);
+}
+
+=== dp-ex-022 solution
+type Request = {address: string; headers: string[]};
+
+class RequestBuilder {
+    #address: string;
+    #headers: string[] = [];
+    #timeout = 0;
+    #retries = 0;
+
+    constructor(address: string) {
+        this.#address = address;
+    }
+
+    header(value: string): this {
+        this.#headers.push(value);
+        return this;
+    }
+
+    timeout(ms: number): this {
+        this.#timeout = ms;
+        return this;
+    }
+
+    retries(count: number): this {
+        this.#retries = count;
+        return this;
+    }
+
+    build(): Request {
+        if (!this.#address.trim()) throw new RangeError("нет адреса");
+        if (this.#retries > 0 && this.#timeout === 0) throw new RangeError("повторы без таймаута");
+        return {address: this.#address, headers: [...this.#headers]};
+    }
+}
+
+try {
+    const builder = new RequestBuilder("lamp").header("a");
+    const first = builder.build();
+    const second = builder.retries(0).header("b").build();
+    console.log(`${first.address}: ${first.headers.join(",")}`);
+    console.log(`${second.address}: ${second.headers.join(",")}`);
+} catch (error) {
+    if (!(error instanceof RangeError)) throw error;
+    console.log(error.message);
+}
+
+=== dp-ex-022 statement
+`build` должен бросать `RangeError`, если адрес пустой (`нет адреса`) или заданы повторы без таймаута (`повторы без таймаута`). И ещё: готовый запрос меняется, когда строителя используют снова. Исправь оба недостатка.
+
+=== dp-ex-022 hint 2
+Проверки стоят в начале `build`, а в готовый запрос уходит копия массива.
+
+=== dp-ex-022 hint 3
+return {address: this.#address, headers: [...this.#headers]};
+
+=== dp-ex-022 data
+retries(0).header("b") ==> retries(2).header("b")
+RequestBuilder("lamp") ==> RequestBuilder(" ")
+
+=== rename
+Build build
+InvalidOperationException invalidOperationException
+With with
+WithHeader withHeader
+WithRetries withRetries
+WithTimeout withTimeout

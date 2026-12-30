@@ -1,0 +1,327 @@
+=== example 1
+interface Command {
+    execute(): void;
+    undo(): void;
+}
+
+class AddLine implements Command {
+    #lines: string[];
+    #line: string;
+
+    constructor(lines: string[], line: string) {
+        this.#lines = lines;
+        this.#line = line;
+    }
+
+    execute(): void {
+        this.#lines.push(this.#line);
+    }
+
+    undo(): void {
+        this.#lines.pop();
+    }
+}
+
+const text = ["обход"];
+const add: Command = new AddLine(text, "связь");
+add.execute();
+console.log(text.join(", "));
+add.undo();
+console.log(text.join(", "));
+
+=== example 2
+interface Command {
+    execute(): void;
+    undo(): void;
+}
+
+class RemoveLine implements Command {
+    #lines: string[];
+    #index: number;
+    #removed: string[] = [];
+
+    constructor(lines: string[], index: number) {
+        this.#lines = lines;
+        this.#index = index;
+    }
+
+    execute(): void {
+        this.#removed = this.#lines.splice(this.#index, 1);
+    }
+
+    undo(): void {
+        this.#lines.splice(this.#index, 0, ...this.#removed);
+    }
+}
+
+const lines = ["обход", "связь"];
+const history: Command[] = [];
+
+function run(command: Command): void {
+    command.execute();
+    history.push(command);
+}
+
+run(new RemoveLine(lines, 0));
+run(new RemoveLine(lines, 0));
+console.log(`строк: ${lines.length}`);
+while (history.length > 0) history.pop()?.undo();
+console.log(lines.join(", "));
+
+=== bug 1
+После отмены громкость стала 0 вместо 70. Какая строка виновата?
+---
+class SetVolume {
+    #before = 0;
+    constructor(player, value) {
+        this.player = player;
+        this.value = value;
+    }
+    execute() { this.player.volume = this.value; } <-
+    undo() { this.player.volume = this.#before; }
+}
+> Прежнее значение нигде не сохранили, и `#before` остался нулём. В `execute` сначала нужно записать `this.#before = this.player.volume`.
+
+=== dp-q-224
+Кнопка просто запускает насос, ни отмены, ни очереди не нужно. Нужен ли класс-команда?
+- [x] Нет: достаточно функции `() => pump.start()`
+- [ ] Да: любое действие должно быть объектом
+- [ ] Да: иначе кнопка узнает о насосе
+> Функция тоже отделяет кнопку от насоса. Класс нужен, когда у действия есть своё состояние: отмена, имя для журнала, сохранение.
+
+=== text - Без отмены и очереди хватает `Action`.
+- Без отмены и очереди хватает функции.
+
+=== order 1
+Что происходит, если отменить действие, а потом сделать новое?
+1. команда уходит из истории в стек повтора
+2. выполняется новая команда
+3. новая команда попадает в историю
+4. стек повтора очищается
+> Старое «будущее» больше не подходит к изменившемуся тексту, поэтому повторить его нельзя.
+
+=== dp-ex-043 starter
+type Point = [number, number];
+
+class Hero {
+    position: Point;
+
+    constructor(position: Point) {
+        this.position = position;
+    }
+}
+
+class MoveTo {
+    #hero: Hero;
+    #target: Point;
+
+    constructor(hero: Hero, target: Point) {
+        this.#hero = hero;
+        this.#target = target;
+    }
+
+    execute(): void {
+        this.#hero.position = this.#target;
+    }
+
+    undo(): void {
+        this.#hero.position = [0, 0];
+    }
+}
+
+const undo = 1;
+const hero = new Hero([5, 5]);
+const history: MoveTo[] = [];
+const route: Point[] = [
+    [1, 0],
+    [4, 2],
+    [9, 9],
+];
+for (const target of route) {
+    const command = new MoveTo(hero, target);
+    command.execute();
+    history.push(command);
+}
+for (let i = 0; i < undo; i++) history.pop()?.undo();
+console.log(`(${hero.position.join(", ")}), в истории ${history.length}`);
+
+=== dp-ex-043 solution
+type Point = [number, number];
+
+class Hero {
+    position: Point;
+
+    constructor(position: Point) {
+        this.position = position;
+    }
+}
+
+class MoveTo {
+    #hero: Hero;
+    #target: Point;
+    #before: Point;
+
+    constructor(hero: Hero, target: Point) {
+        this.#hero = hero;
+        this.#target = target;
+        this.#before = hero.position;
+    }
+
+    execute(): void {
+        this.#before = this.#hero.position;
+        this.#hero.position = this.#target;
+    }
+
+    undo(): void {
+        this.#hero.position = this.#before;
+    }
+}
+
+const undo = 1;
+const hero = new Hero([5, 5]);
+const history: MoveTo[] = [];
+const route: Point[] = [
+    [1, 0],
+    [4, 2],
+    [9, 9],
+];
+for (const target of route) {
+    const command = new MoveTo(hero, target);
+    command.execute();
+    history.push(command);
+}
+for (let i = 0; i < undo; i++) history.pop()?.undo();
+console.log(`(${hero.position.join(", ")}), в истории ${history.length}`);
+
+=== dp-ex-043 hint 3
+this.#before = this.#hero.position; this.#hero.position = this.#target;
+
+=== dp-ex-043 data
+const undo = 1; ==> const undo = 3;
+const undo = 1; ==> const undo = 0;
+
+=== dp-ex-044 starter
+interface Command {
+    execute(): void;
+    undo(): void;
+}
+
+class Add implements Command {
+    #text: string[];
+    #value: string;
+
+    constructor(text: string[], value: string) {
+        this.#text = text;
+        this.#value = value;
+    }
+
+    execute(): void {
+        this.#text.push(this.#value);
+    }
+
+    undo(): void {
+        this.#text.pop();
+    }
+}
+
+class Editor {
+    #done: Command[] = [];
+    #undone: Command[] = [];
+
+    do(command: Command): void {
+        command.execute();
+        this.#done.push(command);
+    }
+
+    undo(): void {
+    }
+
+    redo(): void {
+    }
+}
+
+const script = "+а +б < < >";
+const text: string[] = [];
+const editor = new Editor();
+for (const step of script.split(" ")) {
+    if (step === "<") editor.undo();
+    else if (step === ">") editor.redo();
+    else editor.do(new Add(text, step.slice(1)));
+    console.log(`${step.padEnd(2)} [${text.join(",")}]`);
+}
+
+=== dp-ex-044 solution
+interface Command {
+    execute(): void;
+    undo(): void;
+}
+
+class Add implements Command {
+    #text: string[];
+    #value: string;
+
+    constructor(text: string[], value: string) {
+        this.#text = text;
+        this.#value = value;
+    }
+
+    execute(): void {
+        this.#text.push(this.#value);
+    }
+
+    undo(): void {
+        this.#text.pop();
+    }
+}
+
+class Editor {
+    #done: Command[] = [];
+    #undone: Command[] = [];
+
+    do(command: Command): void {
+        command.execute();
+        this.#done.push(command);
+        this.#undone.length = 0;
+    }
+
+    undo(): void {
+        const command = this.#done.pop();
+        if (!command) return;
+        command.undo();
+        this.#undone.push(command);
+    }
+
+    redo(): void {
+        const command = this.#undone.pop();
+        if (!command) return;
+        command.execute();
+        this.#done.push(command);
+    }
+}
+
+const script = "+а +б < < >";
+const text: string[] = [];
+const editor = new Editor();
+for (const step of script.split(" ")) {
+    if (step === "<") editor.undo();
+    else if (step === ">") editor.redo();
+    else editor.do(new Add(text, step.slice(1)));
+    console.log(`${step.padEnd(2)} [${text.join(",")}]`);
+}
+
+=== dp-ex-044 hint 2
+`undo`: из `#done` в `#undone`. `redo`: обратно. `do` очищает `#undone`.
+
+=== dp-ex-044 hint 3
+const command = this.#done.pop(); if (!command) return; command.undo(); this.#undone.push(command);
+
+=== dp-ex-044 explanation
+`pop` на пустом массиве возвращает `undefined`, поэтому хватает одной проверки.
+
+=== rename
+Do do
+Execute execute
+ICommand Command
+Position position
+Redo redo
+Undo undo

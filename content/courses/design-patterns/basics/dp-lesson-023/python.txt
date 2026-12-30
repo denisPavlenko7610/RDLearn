@@ -1,0 +1,237 @@
+=== example 1
+from dataclasses import dataclass
+
+
+@dataclass
+class Number:
+    value: int
+
+    def evaluate(self):
+        return self.value
+
+    def __str__(self):
+        return str(self.value)
+
+
+@dataclass
+class Add:
+    left: object
+    right: object
+
+    def evaluate(self):
+        return self.left.evaluate() + self.right.evaluate()
+
+    def __str__(self):
+        return f"({self.left} + {self.right})"
+
+
+@dataclass
+class Multiply:
+    left: object
+    right: object
+
+    def evaluate(self):
+        return self.left.evaluate() * self.right.evaluate()
+
+    def __str__(self):
+        return f"({self.left} * {self.right})"
+
+
+formula = Add(Number(2), Multiply(Number(3), Number(4)))
+print(formula, "=", formula.evaluate())
+
+=== example 2
+def evaluate(text):
+    parts = text.split()
+    result = int(parts[0])
+    for i in range(1, len(parts), 2):
+        right = int(parts[i + 1])
+        match parts[i]:
+            case "+":
+                result += right
+            case "-":
+                result -= right
+            case sign:
+                raise ValueError(f"неизвестный знак {sign}")
+    return result
+
+
+print(evaluate("5 + 7 - 2"))
+
+=== dp-q-233
+Этот цикл встретил умножение, и знак `*` просто добавили в условие. Что напечатает программа?
+---
+result = 2
+for sign, value in [("+", 3), ("*", 4)]:
+    result = result + value if sign == "+" else result * value
+print(result)
+= 20
+> Вышло `(2 + 3) * 4`. Чтобы умножение выполнялось раньше, разбор делят на уровни: сумма состоит из произведений, а произведения — из чисел.
+
+=== example 3
+parts = "100 +".split()
+right = int(parts[2])
+
+=== dp-q-234
+Почему опасно передать формулу пользователя функции `eval`?
+- [x] Вместо формулы можно прислать любой код, и он выполнится
+- [ ] `eval` не понимает арифметику
+- [ ] Формулы станут считаться слишком быстро
+> В своём языке можно ровно то, для чего есть узлы. Это и есть граница безопасности.
+
+=== text текст не превращается в код C#
+текст не превращается в код Python
+
+=== dp-ex-045 starter
+from dataclasses import dataclass
+
+
+@dataclass
+class Number:
+    value: int
+
+    def evaluate(self):
+        return self.value
+
+
+@dataclass
+class Add:
+    left: object
+    right: object
+
+    def evaluate(self):
+        return self.left.evaluate() + self.right.evaluate()
+
+
+@dataclass
+class Subtract:
+    left: object
+    right: object
+
+    def evaluate(self):
+        return 0
+
+
+@dataclass
+class Max:
+    left: object
+    right: object
+
+    def evaluate(self):
+        return 0
+
+
+attack = Subtract(Number(12), Number(5))
+damage = Max(attack, Number(1))
+print("урон", damage.evaluate())
+
+=== dp-ex-045 solution
+from dataclasses import dataclass
+
+
+@dataclass
+class Number:
+    value: int
+
+    def evaluate(self):
+        return self.value
+
+
+@dataclass
+class Add:
+    left: object
+    right: object
+
+    def evaluate(self):
+        return self.left.evaluate() + self.right.evaluate()
+
+
+@dataclass
+class Subtract:
+    left: object
+    right: object
+
+    def evaluate(self):
+        return self.left.evaluate() - self.right.evaluate()
+
+
+@dataclass
+class Max:
+    left: object
+    right: object
+
+    def evaluate(self):
+        return max(self.left.evaluate(), self.right.evaluate())
+
+
+attack = Subtract(Number(12), Number(5))
+damage = Max(attack, Number(1))
+print("урон", damage.evaluate())
+
+=== dp-ex-045 hint 3
+return max(self.left.evaluate(), self.right.evaluate())
+
+=== dp-ex-045 data
+Number(12), Number(5) ==> Number(3), Number(8)
+Number(12), Number(5) ==> Add(Number(10), Number(10)), Number(5)
+
+=== dp-ex-046 starter
+def evaluate(text):
+    parts = text.split()
+    result = int(parts[0])
+    for i in range(1, len(parts), 2):
+        right = int(parts[i + 1])
+        result = result + right if parts[i] == "+" else result - right
+    return result
+
+
+for text in ["5 + 7 - 2", "100 +", "5 % 2", ""]:
+    try:
+        print(f"{text} = {evaluate(text)}")
+    except ValueError as error:
+        print(f"{text}: {error}")
+
+=== dp-ex-046 solution
+def read_number(parts, index):
+    if index >= len(parts):
+        raise ValueError("выражение оборвано")
+    if not parts[index].isdecimal():
+        raise ValueError("ожидалось число")
+    return int(parts[index])
+
+
+def evaluate(text):
+    parts = text.split()
+    result = read_number(parts, 0)
+    for i in range(1, len(parts), 2):
+        if parts[i] not in ("+", "-"):
+            raise ValueError(f"неизвестный знак {parts[i]}")
+        right = read_number(parts, i + 1)
+        result = result + right if parts[i] == "+" else result - right
+    return result
+
+
+for text in ["5 + 7 - 2", "100 +", "5 % 2", ""]:
+    try:
+        print(f"{text} = {evaluate(text)}")
+    except ValueError as error:
+        print(f"{text}: {error}")
+
+=== dp-ex-046 statement
+`evaluate` считает `+` и `-` слева направо, но падает на неверном вводе. Пусть он бросает `ValueError` с текстом `ожидалось число`, `неизвестный знак X` или `выражение оборвано`.
+
+=== dp-ex-046 hint 2
+Вынеси чтение числа в функцию: она проверит, что часть есть и что в ней только цифры (`isdecimal`).
+
+=== dp-ex-046 hint 3
+if index >= len(parts): raise ValueError("выражение оборвано")
+
+=== dp-ex-046 data
+["5 + 7 - 2", "100 +", "5 % 2", ""] ==> ["два + 2", "1 + x"]
+["5 + 7 - 2", "100 +", "5 % 2", ""] ==> ["8", "1 - 5"]
+
+=== rename
+Evaluate evaluate
+FormatException format_exception
+Left left
+Right right

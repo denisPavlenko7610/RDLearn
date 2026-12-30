@@ -1,0 +1,234 @@
+=== example 1
+const kinds = 4;
+const channels = 3;
+console.log(`одно дерево: ${kinds * channels} классов`);
+console.log(`две оси: ${kinds + channels} классов`);
+
+=== example 2
+class Radio {
+    deliver(line) {
+        console.log(`[радио] ${line}`);
+    }
+}
+
+class Board {
+    deliver(line) {
+        console.log(`[табло] ${line}`);
+    }
+}
+
+class Message {
+    channel;
+
+    constructor(channel) {
+        this.channel = channel;
+    }
+}
+
+class Alarm extends Message {
+    send(text) {
+        this.channel.deliver(`ТРЕВОГА: ${text.toUpperCase()}`);
+    }
+}
+
+class Report extends Message {
+    send(text) {
+        this.channel.deliver(`отчёт: ${text}`);
+    }
+}
+
+for (const channel of [new Radio(), new Board()]) {
+    new Alarm(channel).send("дым в отсеке 3");
+    new Report(channel).send("смена окончена");
+}
+
+=== dp-ex-029 starter
+class TextRenderer {
+    shape(name, size) {
+        console.log(`${name} размера ${size}`);
+    }
+}
+
+class SvgRenderer {
+    shape(name, size) {
+        console.log(`<${name} size="${size}" />`);
+    }
+}
+
+class Figure {
+    renderer;
+    size;
+
+    constructor(renderer, size) {
+        this.renderer = renderer;
+        this.size = size;
+    }
+}
+
+class Circle extends Figure {
+    draw() {
+        console.log(`круг размера ${this.size}`);
+    }
+}
+
+class Box extends Figure {
+    draw() {
+        console.log(`коробка размера ${this.size}`);
+    }
+}
+
+const size = 5;
+for (const renderer of [new TextRenderer(), new SvgRenderer()]) {
+    for (const figure of [new Circle(renderer, size), new Box(renderer, size)]) figure.draw();
+}
+
+=== dp-ex-029 solution
+class TextRenderer {
+    shape(name, size) {
+        console.log(`${name} размера ${size}`);
+    }
+}
+
+class SvgRenderer {
+    shape(name, size) {
+        console.log(`<${name} size="${size}" />`);
+    }
+}
+
+class Figure {
+    renderer;
+    size;
+
+    constructor(renderer, size) {
+        this.renderer = renderer;
+        this.size = size;
+    }
+}
+
+class Circle extends Figure {
+    draw() {
+        this.renderer.shape("круг", this.size);
+    }
+}
+
+class Box extends Figure {
+    draw() {
+        this.renderer.shape("коробка", this.size);
+    }
+}
+
+const size = 5;
+for (const renderer of [new TextRenderer(), new SvgRenderer()]) {
+    for (const figure of [new Circle(renderer, size), new Box(renderer, size)]) figure.draw();
+}
+
+=== dp-ex-029 statement
+`Circle` и `Box` рисуют себя только текстом. Поручи это рендереру: круг вызывает `shape("круг", размер)`, коробка — `shape("коробка", размер)`. Как это выглядит, решает рендерер.
+
+=== dp-ex-029 hint 3
+this.renderer.shape("круг", this.size);
+
+=== dp-ex-029 data
+const size = 5; ==> const size = 1;
+[new TextRenderer(), new SvgRenderer()] ==> [new SvgRenderer()]
+
+=== dp-ex-030 starter
+class Speaker {
+    level = 20;
+}
+
+class Remote {
+    device;
+
+    constructor(device) {
+        this.device = device;
+    }
+
+    up() {
+        this.device.level += 4;
+    }
+}
+
+class MuteRemote extends Remote {
+    mute() {
+        this.device.level = 0;
+    }
+}
+
+const devices = [new Speaker()];
+for (const device of devices) {
+    const remote = new MuteRemote(device);
+    for (let i = 0; i < 3; i++) remote.up();
+    console.log(`${device.constructor.name}: ${device.level}`);
+    remote.mute();
+    console.log(`${device.constructor.name}: ${device.level}`);
+}
+
+=== dp-ex-030 solution
+class Speaker {
+    level = 20;
+}
+
+class Lamp {
+    #level = 0;
+
+    get level() {
+        return this.#level;
+    }
+
+    set level(value) {
+        this.#level = Math.min(Math.max(value, 0), 10);
+    }
+}
+
+class Remote {
+    device;
+
+    constructor(device) {
+        this.device = device;
+    }
+
+    up() {
+        this.device.level += 4;
+    }
+}
+
+class MuteRemote extends Remote {
+    mute() {
+        this.device.level = 0;
+    }
+}
+
+const devices = [new Speaker(), new Lamp()];
+for (const device of devices) {
+    const remote = new MuteRemote(device);
+    for (let i = 0; i < 3; i++) remote.up();
+    console.log(`${device.constructor.name}: ${device.level}`);
+    remote.mute();
+    console.log(`${device.constructor.name}: ${device.level}`);
+}
+
+=== dp-ex-030 hint 2
+Сделай `level` парой `get` и `set` и ограничь значение при записи.
+
+=== dp-ex-030 hint 3
+this.#level = Math.min(Math.max(value, 0), 10);
+
+=== dp-ex-030 data
+for (let i = 0; i < 3; i++) ==> for (let i = 0; i < 1; i++)
+for (let i = 0; i < 3; i++) ==> for (let i = 0; i < 9; i++)
+
+=== rename
+Deliver deliver
+Draw draw
+IChannel Channel
+IDevice Device
+IRenderer Renderer
+Send send
+Shape shape
+
+=== dp-ex-030 statement
+Пульты умеют управлять любым устройством со свойством `level`. Добавь `Lamp`: громкость у неё — яркость от 0 до 10, за границы она не выходит. Классы пультов не меняй.
+
+=== dp-ex-030 hint 1
+Что пульт ждёт от устройства и какое правило добавляет лампа?

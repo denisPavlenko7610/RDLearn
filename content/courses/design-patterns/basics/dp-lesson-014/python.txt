@@ -1,0 +1,182 @@
+=== example 1
+class OldSensor:
+    def read_f(self):
+        return "95F"
+
+
+class OldSensorAdapter:
+    def __init__(self, sensor):
+        self._sensor = sensor
+
+    def celsius(self):
+        fahrenheit = float(self._sensor.read_f().rstrip("F"))
+        return (fahrenheit - 32) * 5 / 9
+
+
+sensor = OldSensorAdapter(OldSensor())
+print(f"{sensor.celsius():.1f} °C")
+
+=== dp-q-143
+В формуле лишняя косая черта. Что напечатает программа?
+---
+f = 95
+print(5 // 9 * (f - 32))
+= 0
+> `//` делит нацело, и `5 // 9` равно 0. Любой градус станет нулём. В адаптере нужен обычный `/`.
+
+=== example 2
+def adapt(raw):
+    try:
+        return (float(raw.rstrip("F")) - 32) * 5 / 9
+    except ValueError:
+        return None
+
+
+for raw in ["212F", "ERR"]:
+    value = adapt(raw)
+    print("нет показаний" if value is None else f"{value:g} °C")
+
+=== text Adapter реализует интерфейс, который ждёт наш код,
+Adapter даёт методы, которых ждёт наш код,
+
+=== text пропустить наружу `FormatException`
+пропустить наружу `ValueError`
+
+=== dp-ex-027 starter
+class OldSensor:
+    def __init__(self, raw):
+        self._raw = raw
+
+    def read_f(self):
+        return self._raw
+
+
+class OldSensorAdapter:
+    def __init__(self, sensor):
+        self._sensor = sensor
+
+    def celsius(self):
+        return float(self._sensor.read_f().rstrip("F"))
+
+
+for raw in ["32F", "95F", "212F"]:
+    sensor = OldSensorAdapter(OldSensor(raw))
+    print(f"{raw} -> {sensor.celsius():g}")
+
+=== dp-ex-027 solution
+class OldSensor:
+    def __init__(self, raw):
+        self._raw = raw
+
+    def read_f(self):
+        return self._raw
+
+
+class OldSensorAdapter:
+    def __init__(self, sensor):
+        self._sensor = sensor
+
+    def celsius(self):
+        fahrenheit = float(self._sensor.read_f().rstrip("F"))
+        return round((fahrenheit - 32) * 5 / 9, 1)
+
+
+for raw in ["32F", "95F", "212F"]:
+    sensor = OldSensorAdapter(OldSensor(raw))
+    print(f"{raw} -> {sensor.celsius():g}")
+
+=== dp-ex-027 statement
+Напиши `OldSensorAdapter`: метод `celsius` переводит строки вида `212F` в градусы Цельсия. Результат округли до одного знака.
+
+=== dp-ex-027 hint 2
+`rstrip("F")`, затем `float` и формула перевода.
+
+=== dp-ex-027 hint 3
+round((fahrenheit - 32) * 5 / 9, 1)
+
+=== dp-ex-027 explanation
+Станция вызывает `celsius` и не знает ни про строки, ни про фаренгейты. Новый датчик потребует только нового адаптера.
+
+=== dp-ex-028 starter
+from enum import Enum
+
+
+class PaymentResult(Enum):
+    PAID = "Paid"
+    NOT_ENOUGH_MONEY = "NotEnoughMoney"
+    FAILED = "Failed"
+
+
+class LegacyBank:
+    LIMIT_KOPECKS = 100_000
+
+    def do_transfer(self, kopecks):
+        if kopecks < 0:
+            return 13
+        return 7 if kopecks > self.LIMIT_KOPECKS else 0
+
+
+class BankAdapter:
+    def __init__(self, bank):
+        self._bank = bank
+
+    def pay(self, rubles):
+        self._bank.do_transfer(rubles)
+        return PaymentResult.PAID
+
+
+payments = BankAdapter(LegacyBank())
+for amount in [500, 1500, -1]:
+    print(f"{amount}: {payments.pay(amount).value}")
+
+=== dp-ex-028 solution
+from enum import Enum
+
+
+class PaymentResult(Enum):
+    PAID = "Paid"
+    NOT_ENOUGH_MONEY = "NotEnoughMoney"
+    FAILED = "Failed"
+
+
+class LegacyBank:
+    LIMIT_KOPECKS = 100_000
+
+    def do_transfer(self, kopecks):
+        if kopecks < 0:
+            return 13
+        return 7 if kopecks > self.LIMIT_KOPECKS else 0
+
+
+class BankAdapter:
+    def __init__(self, bank):
+        self._bank = bank
+
+    def pay(self, rubles):
+        match self._bank.do_transfer(rubles * 100):
+            case 0:
+                return PaymentResult.PAID
+            case 7:
+                return PaymentResult.NOT_ENOUGH_MONEY
+            case _:
+                return PaymentResult.FAILED
+
+
+payments = BankAdapter(LegacyBank())
+for amount in [500, 1500, -1]:
+    print(f"{amount}: {payments.pay(amount).value}")
+
+=== dp-ex-028 hint 2
+Умножь сумму на 100, а код переведи через `match`.
+
+=== dp-ex-028 hint 3
+case 7: return PaymentResult.NOT_ENOUGH_MONEY
+
+=== dp-ex-028 data
+[500, 1500, -1] ==> [1000]
+[500, 1500, -1] ==> [1001, 0]
+
+=== rename
+Celsius celsius
+IThermometer Thermometer
+ReadF read_f

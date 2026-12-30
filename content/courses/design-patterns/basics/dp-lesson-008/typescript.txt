@@ -1,0 +1,208 @@
+=== example 1
+class Account {
+    balance: number;
+
+    constructor(balance: number) {
+        this.balance = balance;
+    }
+}
+
+const account = new Account(100);
+account.balance -= 150;
+console.log(account.balance);
+
+=== example 2
+class NotEnough extends Error {}
+
+class Account {
+    #balance: number;
+
+    constructor(balance: number) {
+        if (balance < 0) throw new RangeError("баланс не может быть отрицательным");
+        this.#balance = balance;
+    }
+
+    get balance(): number {
+        return this.#balance;
+    }
+
+    withdraw(amount: number): void {
+        if (amount <= 0) throw new RangeError("сумма должна быть положительной");
+        if (amount > this.#balance) throw new NotEnough("не хватает энергии");
+        this.#balance -= amount;
+    }
+}
+
+const account = new Account(100);
+account.withdraw(30);
+console.log(account.balance);
+try {
+    account.withdraw(500);
+} catch (error) {
+    if (!(error instanceof NotEnough)) throw error;
+    console.log(`${error.message}, баланс ${account.balance}`);
+}
+
+=== dp-q-083
+Вызывающий передал отрицательную сумму. Какая ошибка точнее?
+- [x] `RangeError`: неверен сам аргумент
+- [ ] `NotEnough`: объект в неподходящем состоянии
+- [ ] `TypeError`: значение не того типа
+> Своя `NotEnough` подходит, когда аргумент нормальный, но сейчас операция невозможна: сумма 500 верна, просто столько нет.
+
+=== bug 1
+После неудачного перевода энергия исчезает. На какой строке ошибка?
+---
+function transfer(from, to, amount) {
+    from.balance -= amount; <-
+    if (to.isClosed) throw new Error("счёт закрыт");
+    to.balance += amount;
+}
+> Списали до проверки. Если операция не удалась, состояние должно остаться прежним: сначала все проверки, потом все изменения.
+
+=== text Но с открытым `set` за ним должен следить каждый
+Но если поле открыто, за ним должен следить каждый
+
+=== text - Инвариант защищает сам объект: закрытый `set` и проверки в методах.
+- Инвариант защищает сам объект: закрытое поле `#balance` и проверки в методах.
+
+=== dp-ex-015 starter
+class Account {
+    balance: number;
+
+    constructor(balance: number) {
+        this.balance = balance;
+    }
+
+    tryWithdraw(amount: number): boolean {
+        this.balance -= amount;
+        return this.balance >= 0;
+    }
+}
+
+const account = new Account(100);
+for (const amount of [30, 500, -50]) {
+    console.log(`${amount}: ${account.tryWithdraw(amount)}, баланс ${account.balance}`);
+}
+
+=== dp-ex-015 solution
+class Account {
+    #balance: number;
+
+    constructor(balance: number) {
+        this.#balance = balance;
+    }
+
+    get balance(): number {
+        return this.#balance;
+    }
+
+    tryWithdraw(amount: number): boolean {
+        if (amount <= 0 || amount > this.#balance) return false;
+        this.#balance -= amount;
+        return true;
+    }
+}
+
+const account = new Account(100);
+for (const amount of [30, 500, -50]) {
+    console.log(`${amount}: ${account.tryWithdraw(amount)}, баланс ${account.balance}`);
+}
+
+=== dp-ex-015 statement
+Спрячь баланс в поле `#balance`, оставь снаружи только чтение и напиши `tryWithdraw`: он списывает сумму и возвращает `true`. Если сумма не положительная или больше баланса, он возвращает `false` и ничего не меняет.
+
+=== dp-ex-015 hint 3
+if (amount <= 0 || amount > this.#balance) return false;
+
+=== dp-ex-015 output output
+30: true, баланс 70
+500: false, баланс 70
+-50: false, баланс 70
+
+=== dp-ex-015 output other-data
+100: true, баланс 0
+1: false, баланс 0
+
+=== dp-ex-015 output other-data-2
+0: false, баланс 100
+
+=== dp-ex-015 data
+[30, 500, -50] ==> [100, 1]
+[30, 500, -50] ==> [0]
+
+=== dp-ex-016 starter
+class Account {
+    balance: number;
+    readonly limit: number;
+
+    constructor(balance: number, limit: number) {
+        this.balance = balance;
+        this.limit = limit;
+    }
+}
+
+function transfer(from: Account, to: Account, amount: number): boolean {
+    if (amount > from.balance) return false;
+    from.balance -= amount;
+    if (to.balance + amount > to.limit) return false;
+    to.balance += amount;
+    return true;
+}
+
+const amount = 60;
+const from = new Account(100, 200);
+const to = new Account(10, 50);
+console.log(transfer(from, to, amount));
+console.log(`${from.balance} + ${to.balance} = ${from.balance + to.balance}`);
+
+=== dp-ex-016 solution
+class Account {
+    balance: number;
+    readonly limit: number;
+
+    constructor(balance: number, limit: number) {
+        this.balance = balance;
+        this.limit = limit;
+    }
+}
+
+function transfer(from: Account, to: Account, amount: number): boolean {
+    if (amount <= 0 || amount > from.balance || to.balance + amount > to.limit) return false;
+    from.balance -= amount;
+    to.balance += amount;
+    return true;
+}
+
+const amount = 60;
+const from = new Account(100, 200);
+const to = new Account(10, 50);
+console.log(transfer(from, to, amount));
+console.log(`${from.balance} + ${to.balance} = ${from.balance + to.balance}`);
+
+=== dp-ex-016 hint 3
+if (amount <= 0 || amount > from.balance || to.balance + amount > to.limit) return false;
+
+=== dp-ex-016 output output
+false
+100 + 10 = 110
+
+=== dp-ex-016 output other-data
+true
+60 + 50 = 110
+
+=== dp-ex-016 output other-data-2
+false
+100 + 10 = 110
+
+=== dp-ex-016 data
+amount = 60; ==> amount = 40;
+amount = 60; ==> amount = 101;
+
+=== rename
+Balance balance
+InvalidOperationException invalidOperationException
+Limit limit
+Transfer transfer
+TryWithdraw tryWithdraw
+Withdraw withdraw

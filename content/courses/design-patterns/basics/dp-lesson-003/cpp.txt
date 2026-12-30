@@ -1,0 +1,220 @@
+=== example 1
+#include <iostream>
+#include <string>
+
+int price(int amount, const std::string& kind) {
+    if (kind == "partner") return amount - amount / 10;
+    if (kind == "bulk") return amount - 30;
+    return amount;
+}
+
+int main() {
+    std::cout << price(200, "partner") << '\n';
+    std::cout << price(200, "bulk") << '\n';
+}
+
+=== example 2
+#include <iostream>
+#include <memory>
+#include <vector>
+
+class Discount {
+public:
+    virtual ~Discount() = default;
+    virtual int apply(int amount) const = 0;
+};
+
+class Partner : public Discount {
+public:
+    int apply(int amount) const override { return amount - amount / 10; }
+};
+
+class Bulk : public Discount {
+public:
+    int apply(int amount) const override { return amount >= 150 ? amount - 30 : amount; }
+};
+
+int price(int amount, const std::vector<std::unique_ptr<Discount>>& rules) {
+    for (const auto& rule : rules) amount = rule->apply(amount);
+    return amount;
+}
+
+int main() {
+    std::vector<std::unique_ptr<Discount>> rules;
+    rules.push_back(std::make_unique<Partner>());
+    rules.push_back(std::make_unique<Bulk>());
+    std::cout << price(200, rules) << '\n';
+}
+
+=== dp-q-033
+Те же правила, но в другом порядке. Что напечатает программа?
+---
+#include <iostream>
+
+int partner(int x) { return x - x / 10; }
+int bulk(int x) { return x >= 150 ? x - 30 : x; }
+
+int main() {
+    int amount = 200;
+    amount = bulk(amount);
+    amount = partner(amount);
+    std::cout << amount;
+}
+= 153
+> 200 − 30 = 170, потом минус 17. В прошлом примере вышло 150. Порядок правил — часть решения, и его задают в одном месте.
+
+=== dp-q-034
+В программе ровно два типа билетов, и третьего не планируют. Что лучше?
+- [x] Оставить два условия рядом: это короче, и все варианты видны
+- [ ] Сразу завести абстрактный класс, чтобы соблюсти OCP
+- [ ] Завести базовый класс с двумя наследниками на будущее
+> Расширяемость тоже стоит денег: больше файлов и переходов. За неё платят, когда она нужна.
+
+=== text Две скидки в `switch` — хорошее решение
+Две скидки в двух условиях — хорошее решение
+
+=== text интерфейс `IDiscount` спасает от новых скидок
+абстрактный класс `Discount` спасает от новых скидок
+
+=== text - Два постоянных варианта спокойно живут в `switch`.
+- Два постоянных варианта спокойно живут в двух условиях.
+
+=== dp-ex-005 starter
+#include <iostream>
+#include <memory>
+#include <vector>
+
+class Discount {
+public:
+    virtual ~Discount() = default;
+    virtual int apply(int amount) const = 0;
+};
+
+class Partner : public Discount {
+public:
+    int apply(int amount) const override { return amount - amount / 10; }
+};
+
+class Bulk : public Discount {
+public:
+    int apply(int amount) const override { return amount >= 150 ? amount - 30 : amount; }
+};
+
+int price(int amount, const std::vector<std::shared_ptr<Discount>>& rules) {
+    return amount - amount / 10;
+}
+
+int main() {
+    auto partner = std::make_shared<Partner>();
+    auto bulk = std::make_shared<Bulk>();
+    std::cout << price(200, {partner, bulk}) << '\n';
+}
+
+=== dp-ex-005 solution
+#include <iostream>
+#include <memory>
+#include <vector>
+
+class Discount {
+public:
+    virtual ~Discount() = default;
+    virtual int apply(int amount) const = 0;
+};
+
+class Partner : public Discount {
+public:
+    int apply(int amount) const override { return amount - amount / 10; }
+};
+
+class Bulk : public Discount {
+public:
+    int apply(int amount) const override { return amount >= 150 ? amount - 30 : amount; }
+};
+
+int price(int amount, const std::vector<std::shared_ptr<Discount>>& rules) {
+    for (const auto& rule : rules) amount = rule->apply(amount);
+    return amount;
+}
+
+int main() {
+    auto partner = std::make_shared<Partner>();
+    auto bulk = std::make_shared<Bulk>();
+    std::cout << price(200, {partner, bulk}) << '\n';
+}
+
+=== dp-ex-005 hint 3
+for (const auto& rule : rules) amount = rule->apply(amount);
+
+=== dp-ex-005 data
+{partner, bulk} ==> {bulk, bulk}
+{partner, bulk} ==> {}
+
+=== dp-ex-006 starter
+#include <algorithm>
+#include <iostream>
+#include <memory>
+#include <vector>
+
+class Discount {
+public:
+    virtual ~Discount() = default;
+    virtual int apply(int amount) const = 0;
+};
+
+class Bulk : public Discount {
+public:
+    int apply(int amount) const override { return amount >= 150 ? amount - 30 : amount; }
+};
+
+int price(int amount, const std::vector<std::shared_ptr<Discount>>& rules) {
+    for (const auto& rule : rules) amount = rule->apply(amount);
+    return amount;
+}
+
+int main() {
+    int start = 300;
+    std::cout << price(start, {std::make_shared<Bulk>()}) << '\n';
+}
+
+=== dp-ex-006 solution
+#include <algorithm>
+#include <iostream>
+#include <memory>
+#include <vector>
+
+class Discount {
+public:
+    virtual ~Discount() = default;
+    virtual int apply(int amount) const = 0;
+};
+
+class Bulk : public Discount {
+public:
+    int apply(int amount) const override { return amount >= 150 ? amount - 30 : amount; }
+};
+
+class Season : public Discount {
+public:
+    int apply(int amount) const override { return std::max(0, amount - 20); }
+};
+
+int price(int amount, const std::vector<std::shared_ptr<Discount>>& rules) {
+    for (const auto& rule : rules) amount = rule->apply(amount);
+    return amount;
+}
+
+int main() {
+    int start = 300;
+    std::cout << price(start, {std::make_shared<Bulk>(), std::make_shared<Season>()}) << '\n';
+}
+
+=== dp-ex-006 hint 2
+Класс-наследник `Discount` и запись в конце списка.
+
+=== dp-ex-006 hint 3
+int apply(int amount) const override { return std::max(0, amount - 20); }
+
+=== rename
+Apply apply
+IDiscount Discount
+Price price

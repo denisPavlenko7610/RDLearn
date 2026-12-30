@@ -1,0 +1,249 @@
+=== example 1
+#include <iostream>
+#include <map>
+#include <memory>
+#include <string>
+#include <vector>
+
+struct TreeKind {
+    std::string name, texture;
+};
+
+using KindPtr = std::shared_ptr<const TreeKind>;
+
+struct Tree {
+    int x, y;
+    KindPtr kind;
+};
+
+class TreeKinds {
+public:
+    std::size_t count() const { return known.size(); }
+
+    KindPtr get(const std::string& name) {
+        KindPtr& kind = known[name];
+        if (!kind) kind = std::make_shared<TreeKind>(name, name + ".png");
+        return kind;
+    }
+
+private:
+    std::map<std::string, KindPtr> known;
+};
+
+int main() {
+    TreeKinds kinds;
+    std::vector<Tree> forest;
+    for (int i = 0; i < 1000; i++) forest.push_back({i, i * 2, kinds.get(i % 3 == 0 ? "ель" : "берёза")});
+
+    std::cout << "деревьев " << forest.size() << ", видов в памяти " << kinds.count() << '\n';
+    std::cout << std::boolalpha << (forest[0].kind == forest[3].kind) << '\n';
+}
+
+=== text `ReferenceEquals` проверяет, что две ссылки ведут к одному объекту.
+Сравнение двух `shared_ptr` проверяет, что они ведут к одному объекту.
+
+=== example 2
+#include <iostream>
+
+int main() {
+    long long trees = 10'000, texture = 4'000, own = 16, reference = 16;
+    std::cout << "копии: " << trees * (texture + own) << " байт\n";
+    std::cout << "общий вид: " << trees * (own + reference) + texture << " байт\n";
+}
+
+=== output 2
+копии: 40160000 байт
+общий вид: 324000 байт
+
+=== dp-q-193
+Общий объект сделали изменяемым. Что напечатает программа?
+---
+#include <iostream>
+#include <memory>
+#include <string>
+
+struct Kind { std::string color; };
+struct Tree { std::shared_ptr<Kind> kind; };
+
+int main() {
+    auto kind = std::make_shared<Kind>("зелёная");
+    Tree first{kind}, second{kind};
+    first.kind->color = "жёлтая";
+    std::cout << second.kind->color;
+}
+= жёлтая
+> Осень наступила для всего леса сразу. Поэтому общую часть делают неизменяемой: `std::shared_ptr<const Kind>`. Если цвет у деревьев разный, это уже «своё» состояние.
+
+=== text Строковые литералы в C# — готовый легковес: одинаковые литералы в программе ссылаются на один объект. В Unity ту же роль играют общие материалы и `ScriptableObject` с параметрами врага.
+Методы класса в C++ — готовый легковес: код один на все объекты, а у каждого только свои поля. В Unreal Engine ту же роль играют `UStaticMesh` и материалы: одна сетка дерева на весь лес.
+
+=== dp-ex-037 starter
+#include <iostream>
+#include <map>
+#include <memory>
+#include <string>
+#include <vector>
+
+struct TreeKind {
+    std::string name;
+};
+
+using KindPtr = std::shared_ptr<const TreeKind>;
+
+class TreeKinds {
+public:
+    int created = 0;
+
+    KindPtr get(const std::string& name) {
+        created++;
+        return std::make_shared<TreeKind>(name);
+    }
+};
+
+int main() {
+    TreeKinds kinds;
+    std::vector<KindPtr> forest;
+    for (std::string name : {"ель", "дуб", "ель", "ель"}) forest.push_back(kinds.get(name));
+    std::cout << "деревьев " << forest.size() << ", создано видов " << kinds.created << '\n';
+    std::cout << std::boolalpha << (forest.front() == forest.back()) << '\n';
+}
+
+=== dp-ex-037 solution
+#include <iostream>
+#include <map>
+#include <memory>
+#include <string>
+#include <vector>
+
+struct TreeKind {
+    std::string name;
+};
+
+using KindPtr = std::shared_ptr<const TreeKind>;
+
+class TreeKinds {
+public:
+    int created = 0;
+
+    KindPtr get(const std::string& name) {
+        KindPtr& kind = known[name];
+        if (!kind) {
+            created++;
+            kind = std::make_shared<TreeKind>(name);
+        }
+        return kind;
+    }
+
+private:
+    std::map<std::string, KindPtr> known;
+};
+
+int main() {
+    TreeKinds kinds;
+    std::vector<KindPtr> forest;
+    for (std::string name : {"ель", "дуб", "ель", "ель"}) forest.push_back(kinds.get(name));
+    std::cout << "деревьев " << forest.size() << ", создано видов " << kinds.created << '\n';
+    std::cout << std::boolalpha << (forest.front() == forest.back()) << '\n';
+}
+
+=== dp-ex-037 hint 2
+Храни `std::map<std::string, KindPtr>`. Квадратные скобки создадут пустой указатель, если имени ещё нет.
+
+=== dp-ex-037 hint 3
+KindPtr& kind = known[name]; if (!kind) { created++; kind = std::make_shared<TreeKind>(name); }
+
+=== dp-ex-037 output output
+деревьев 4, создано видов 2
+true
+
+=== dp-ex-037 output other-data
+деревьев 2, создано видов 1
+true
+
+=== dp-ex-037 output other-data-2
+деревьев 3, создано видов 3
+false
+
+=== dp-ex-037 data
+{"ель", "дуб", "ель", "ель"} ==> {"ель", "ель"}
+{"ель", "дуб", "ель", "ель"} ==> {"а", "б", "в"}
+
+=== dp-ex-038 starter
+#include <algorithm>
+#include <iostream>
+#include <memory>
+#include <string>
+#include <utility>
+
+struct EnemyKind {
+    std::string name;
+    int health;
+};
+
+class Enemy {
+public:
+    explicit Enemy(std::shared_ptr<EnemyKind> kind) : kind(std::move(kind)) {}
+    void hit(int damage) { kind->health = std::max(0, kind->health - damage); }
+    std::string text() const { return kind->name + " " + std::to_string(kind->health); }
+
+private:
+    std::shared_ptr<EnemyKind> kind;
+};
+
+int main() {
+    auto kind = std::make_shared<EnemyKind>("жук", 100);
+    Enemy first(kind), second(kind);
+    first.hit(30);
+    std::cout << first.text() << " / " << second.text() << '\n';
+}
+
+=== dp-ex-038 solution
+#include <algorithm>
+#include <iostream>
+#include <memory>
+#include <string>
+#include <utility>
+
+struct EnemyKind {
+    std::string name;
+    int maxHealth;
+};
+
+class Enemy {
+public:
+    explicit Enemy(std::shared_ptr<const EnemyKind> shared) : kind(std::move(shared)), health(kind->maxHealth) {}
+    void hit(int damage) { health = std::max(0, health - damage); }
+    std::string text() const { return kind->name + " " + std::to_string(health); }
+
+private:
+    std::shared_ptr<const EnemyKind> kind;
+    int health;
+};
+
+int main() {
+    auto kind = std::make_shared<EnemyKind>("жук", 100);
+    Enemy first(kind), second(kind);
+    first.hit(30);
+    std::cout << first.text() << " / " << second.text() << '\n';
+}
+
+=== dp-ex-038 hint 2
+`Enemy` начинает со здоровья `kind->maxHealth` и меняет только своё поле.
+
+=== dp-ex-038 hint 3
+explicit Enemy(std::shared_ptr<const EnemyKind> shared) : kind(std::move(shared)), health(kind->maxHealth) {}
+
+=== dp-ex-038 data
+first.hit(30); ==> first.hit(500);
+"жук", 100 ==> "краб", 40
+
+=== output 1
+деревьев 1000, видов в памяти 2
+true
+
+=== rename
+Created created
+Get get
+Health health
+MaxHealth maxHealth
+Texture texture
