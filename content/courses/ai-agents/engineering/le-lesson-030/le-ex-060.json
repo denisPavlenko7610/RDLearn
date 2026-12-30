@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-060",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Склад фактов",
+  "purpose": "Принимать тройки с проверкой и забывать их вместе с документом.",
+  "statement": "Допиши класс `Facts`. `add(document, text, triples)` заменяет все факты документа: принимай тройку, только если связь есть в `ALLOWED` и оба имени встречаются в тексте; имена приводи через `canonical`. Верни, сколько **разных** троек принято. `remove(document)` забывает документ. `about(name)` возвращает отсортированный список троек с этим именем (с любой стороны), без повторов, даже если факт есть в двух документах.",
+  "starterCode": "ALLOWED = {\"капитан\", \"стоит у\"}\nALIASES = {\"Чайку\": \"Чайка\", \"Чайки\": \"Чайка\"}\n\ndef canonical(name):\n    return ALIASES.get(name, name)\n\nclass Facts:\n    def __init__(self):\n        self.documents = {}\n\n    def add(self, document, text, triples):\n        return 0\n\n    def remove(self, document):\n        pass\n\n    def about(self, name):\n        return []\n\nfacts = Facts()\nprint(facts.add(\"приказ\", \"Капитан Чайки Аравинд\", [(\"Чайки\", \"капитан\", \"Аравинд\"), (\"Чайки\", \"друг\", \"Аравинд\")]))\nprint(facts.add(\"журнал\", \"Аравинд ведёт Чайку. Кит стоит у Причала\", [(\"Чайку\", \"капитан\", \"Аравинд\"), (\"Кит\", \"капитан\", \"Тимур\")]))\nprint(facts.about(\"Аравинд\"))\nfacts.remove(\"журнал\")\nprint(facts.about(\"Чайка\"))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1\n1\n[('Чайка', 'капитан', 'Аравинд')]\n[('Чайка', 'капитан', 'Аравинд')]\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"Капитан Чайки Аравинд\"",
+          "to": "\"Капитан Чайки Тимур\""
+        }
+      ],
+      "expectedStdout": "0\n1\n[('Чайка', 'капитан', 'Аравинд')]\n[]\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "ALLOWED = {\"капитан\", \"стоит у\"}",
+          "to": "ALLOWED = {\"капитан\", \"друг\"}"
+        }
+      ],
+      "expectedStdout": "2\n1\n[('Чайка', 'друг', 'Аравинд'), ('Чайка', 'капитан', 'Аравинд')]\n[('Чайка', 'друг', 'Аравинд'), ('Чайка', 'капитан', 'Аравинд')]\n"
+    }
+  ],
+  "hints": [
+    "Храни словарь `документ: множество троек`.",
+    "Проверяй имена в тексте до приведения, а сохраняй после.",
+    "set().union(*self.documents.values()) соединит множества всех документов."
+  ],
+  "solution": "ALLOWED = {\"капитан\", \"стоит у\"}\nALIASES = {\"Чайку\": \"Чайка\", \"Чайки\": \"Чайка\"}\n\ndef canonical(name):\n    return ALIASES.get(name, name)\n\nclass Facts:\n    def __init__(self):\n        self.documents = {}\n\n    def add(self, document, text, triples):\n        good = {\n            (canonical(who), link, canonical(other))\n            for who, link, other in triples\n            if link in ALLOWED and who in text and other in text\n        }\n        self.documents[document] = good\n        return len(good)\n\n    def remove(self, document):\n        self.documents.pop(document, None)\n\n    def about(self, name):\n        everything = set().union(*self.documents.values())\n        return sorted(triple for triple in everything if name in (triple[0], triple[2]))\n\nfacts = Facts()\nprint(facts.add(\"приказ\", \"Капитан Чайки Аравинд\", [(\"Чайки\", \"капитан\", \"Аравинд\"), (\"Чайки\", \"друг\", \"Аравинд\")]))\nprint(facts.add(\"журнал\", \"Аравинд ведёт Чайку. Кит стоит у Причала\", [(\"Чайку\", \"капитан\", \"Аравинд\"), (\"Кит\", \"капитан\", \"Тимур\")]))\nprint(facts.about(\"Аравинд\"))\nfacts.remove(\"журнал\")\nprint(facts.about(\"Чайка\"))\n",
+  "explanation": "Факт из двух документов переживёт удаление одного из них. Именно этого и ждут.",
+  "difficulty": "hard"
+}

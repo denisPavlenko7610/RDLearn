@@ -10,7 +10,7 @@ const ref = args.find((arg) => !arg.startsWith('--')) ?? 'HEAD';
 const only = args.find((arg) => arg.startsWith('--only='))?.slice('--only='.length).split(',');
 const root = mkdtempSync(path.join(tmpdir(), 'rdlearn-preflight-'));
 
-/** One-line `run:` steps and literal `env:` values of every job; publishing is left to CI. */
+/** One-line `run:` steps (longer ones only prepare the Linux image) and literal `env:` values of every job; publishing is left to CI. */
 function readJobs(workflow) {
     const jobs = [];
     let job;
@@ -22,7 +22,7 @@ function readJobs(workflow) {
         const variable = inEnv && line.match(/^ {6}(\w+): (.+)$/);
         if (variable && !variable[2].includes('${{')) job.env[variable[1]] = variable[2].replace(/^'|'$/g, '');
         inEnv = line === '    env:' || (inEnv && line.startsWith('      '));
-        const command = line.match(/^ {6}(?:- | {2})run: (.+)$/)?.[1];
+        const command = line.match(/^ {6}(?:- | {2})run: ([^|].*)$/)?.[1];
         if (command) job.commands.push(command);
     }
     return jobs.filter(({name, commands}) => name !== 'publish-pages' && commands.length > 0);

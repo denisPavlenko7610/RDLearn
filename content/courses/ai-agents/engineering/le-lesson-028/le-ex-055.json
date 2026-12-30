@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-055",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Отчёт о поиске",
+  "purpose": "Посчитать полноту и MRR и показать вопросы, где поиск промахнулся.",
+  "statement": "Допиши `report(cases, search, k)`. Случаи: `(вопрос, множество нужных)`. Случаи без нужных кусков пропусти. Верни словарь: `recall` и `mrr`, средние, округлённые до двух знаков, и `misses`: вопросы, для которых в первых `k` нет **ни одного** нужного. MRR тоже считай только по первым `k`.",
+  "starterCode": "FOUND = {\n    \"собака\": [\"порт\", \"касса\"],\n    \"рейс\": [\"касса\", \"порт\", \"г-1042\"],\n    \"кошка\": [\"порт\"],\n}\nCASES = [(\"собака\", {\"порт\"}), (\"рейс\", {\"г-1042\", \"отмены\"}), (\"кошка\", set())]\n\ndef report(cases, search, k):\n    return {\"recall\": 1.0, \"mrr\": 1.0, \"misses\": []}\n\nprint(report(CASES, FOUND.get, 3))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "{'recall': 0.75, 'mrr': 0.67, 'misses': []}\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "3)",
+          "to": "1)"
+        }
+      ],
+      "expectedStdout": "{'recall': 0.5, 'mrr': 0.5, 'misses': ['рейс']}\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"рейс\": [\"касса\", \"порт\", \"г-1042\"]",
+          "to": "\"рейс\": [\"касса\", \"порт\", \"двор\"]"
+        }
+      ],
+      "expectedStdout": "{'recall': 0.5, 'mrr': 0.5, 'misses': ['рейс']}\n"
+    }
+  ],
+  "hints": [
+    "Один вызов `search(question)[:k]` на вопрос.",
+    "Место первого верного: `next((1 / p for p, n in enumerate(found, 1) if n in need), 0)`.",
+    "recalls.append(len(set(found) & need) / len(need))"
+  ],
+  "solution": "FOUND = {\n    \"собака\": [\"порт\", \"касса\"],\n    \"рейс\": [\"касса\", \"порт\", \"г-1042\"],\n    \"кошка\": [\"порт\"],\n}\nCASES = [(\"собака\", {\"порт\"}), (\"рейс\", {\"г-1042\", \"отмены\"}), (\"кошка\", set())]\n\ndef report(cases, search, k):\n    recalls, ranks, misses = [], [], []\n    for question, need in cases:\n        if not need:\n            continue\n        found = search(question)[:k]\n        hits = set(found) & need\n        recalls.append(len(hits) / len(need))\n        ranks.append(next((1 / place for place, name in enumerate(found, 1) if name in need), 0))\n        if not hits:\n            misses.append(question)\n    count = len(recalls)\n    return {\"recall\": round(sum(recalls) / count, 2), \"mrr\": round(sum(ranks) / count, 2), \"misses\": misses}\n\nprint(report(CASES, FOUND.get, 3))\n",
+  "explanation": "Список промахов полезнее среднего: по нему сразу видно, что чинить.",
+  "difficulty": "medium"
+}

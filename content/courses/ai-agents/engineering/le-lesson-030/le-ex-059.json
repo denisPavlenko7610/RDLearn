@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-059",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Путь между людьми",
+  "purpose": "Найти, как связаны два имени, и показать цепочку.",
+  "statement": "Допиши `path(start, goal)`: самая короткая цепочка от `start` до `goal` по `LINKS`, по стрелкам. Верни строку вида `\"Лада -летит на-> Чайка -капитан-> Аравинд\"`. Если пути нет, верни `\"связи нет\"`. Если `start == goal`, верни само имя.",
+  "starterCode": "from collections import deque\n\nLINKS = {\n    \"Лада\": [(\"летит на\", \"Чайка\")],\n    \"Чайка\": [(\"капитан\", \"Аравинд\"), (\"стоит у\", \"Причал 2\")],\n    \"Причал 2\": [(\"дежурный\", \"Сэм\")],\n}\n\ndef path(start, goal):\n    return \"связи нет\"\n\nprint(path(\"Лада\", \"Сэм\"))\nprint(path(\"Сэм\", \"Лада\"))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Лада -летит на-> Чайка -стоит у-> Причал 2 -дежурный-> Сэм\nсвязи нет\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "path(\"Лада\", \"Сэм\")",
+          "to": "path(\"Лада\", \"Лада\")"
+        }
+      ],
+      "expectedStdout": "Лада\nсвязи нет\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"Причал 2\": [(\"дежурный\", \"Сэм\")]",
+          "to": "\"Причал 2\": [(\"дежурный\", \"Кай\")]"
+        }
+      ],
+      "expectedStdout": "связи нет\nсвязи нет\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "\"Чайка\": [",
+          "to": "\"Чайка\": [(\"знает\", \"Лада\"), (\"отвечает\", \"Сэм\"), "
+        }
+      ],
+      "expectedStdout": "Лада -летит на-> Чайка -отвечает-> Сэм\nсвязи нет\n"
+    }
+  ],
+  "hints": [
+    "Храни в очереди пару: имя и уже собранную строку.",
+    "Обход в ширину сам находит кратчайший путь.",
+    "queue.append((other, f\"{line} -{link}-> {other}\"))"
+  ],
+  "solution": "from collections import deque\n\nLINKS = {\n    \"Лада\": [(\"летит на\", \"Чайка\")],\n    \"Чайка\": [(\"капитан\", \"Аравинд\"), (\"стоит у\", \"Причал 2\")],\n    \"Причал 2\": [(\"дежурный\", \"Сэм\")],\n}\n\ndef path(start, goal):\n    queue, seen = deque([(start, start)]), {start}\n    while queue:\n        name, line = queue.popleft()\n        if name == goal:\n            return line\n        for link, other in LINKS.get(name, []):\n            if other not in seen:\n                seen.add(other)\n                queue.append((other, f\"{line} -{link}-> {other}\"))\n    return \"связи нет\"\n\nprint(path(\"Лада\", \"Сэм\"))\nprint(path(\"Сэм\", \"Лада\"))\n",
+  "explanation": "Такая цепочка хороша и для человека: он видит, почему помощник связал эти имена.",
+  "difficulty": "medium"
+}

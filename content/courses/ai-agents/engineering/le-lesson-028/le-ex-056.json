@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-056",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Что стало хуже",
+  "purpose": "Сравнить два поиска и не пропустить сломанные вопросы.",
+  "statement": "Есть результаты двух версий: словари `вопрос: полнота` с одинаковыми ключами. Допиши `compare(before, after)`. Верни `(разница средних, хуже, решение)`: разницу округли до двух знаков; `хуже`: вопросы, где число упало, от самого большого падения, при равенстве по алфавиту; решение: `\"берём\"`, если среднее выросло **и** ни один вопрос из `CRITICAL` не стал хуже, иначе `\"не берём\"`.",
+  "starterCode": "CRITICAL = {\"рейс\"}\n\ndef compare(before, after):\n    return 0, [], \"берём\"\n\nBEFORE = {\"собака\": 0.0, \"рейс\": 0.5, \"цена\": 1.0, \"часы\": 1.0}\nAFTER = {\"собака\": 1.0, \"рейс\": 1.0, \"цена\": 0.0, \"часы\": 0.8}\nprint(compare(BEFORE, AFTER))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "(0.07, ['цена', 'часы'], 'берём')\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "CRITICAL = {\"рейс\"}",
+          "to": "CRITICAL = {\"цена\"}"
+        }
+      ],
+      "expectedStdout": "(0.07, ['цена', 'часы'], 'не берём')\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"собака\": 0.0",
+          "to": "\"собака\": 1.0"
+        }
+      ],
+      "expectedStdout": "(-0.18, ['цена', 'часы'], 'не берём')\n"
+    }
+  ],
+  "hints": [
+    "Падение: `before[q] - after[q]`.",
+    "Сортируй ключом `(after[q] - before[q], q)`.",
+    "ok = delta > 0 and not CRITICAL & set(worse)"
+  ],
+  "solution": "CRITICAL = {\"рейс\"}\n\ndef compare(before, after):\n    delta = sum(after.values()) / len(after) - sum(before.values()) / len(before)\n    worse = sorted((q for q in before if after[q] < before[q]), key=lambda q: (after[q] - before[q], q))\n    ok = delta > 0 and not CRITICAL & set(worse)\n    return round(delta, 2), worse, \"берём\" if ok else \"не берём\"\n\nBEFORE = {\"собака\": 0.0, \"рейс\": 0.5, \"цена\": 1.0, \"часы\": 1.0}\nAFTER = {\"собака\": 1.0, \"рейс\": 1.0, \"цена\": 0.0, \"часы\": 0.8}\nprint(compare(BEFORE, AFTER))\n",
+  "explanation": "Важные вопросы это правила безопасности и деньги. Там среднее не оправдание.",
+  "difficulty": "medium"
+}

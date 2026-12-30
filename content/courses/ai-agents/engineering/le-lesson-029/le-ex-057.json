@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-057",
+  "locale": "ru",
+  "revision": 1,
+  "language": "postgres",
+  "kind": "ConsoleOutput",
+  "title": "Запрос по смыслу, а не по словам",
+  "purpose": "Написать запрос, который понимает «продажу» так же, как в пояснении к столбцу.",
+  "statement": "Для каждого корабля верни `ship`, `sold` (сколько оплаченных билетов) и `total` (сумма цен оплаченных). Корабль без продаж тоже должен быть в ответе, с нулями. Порядок: по `ship`.",
+  "database": "CREATE TABLE flights (\n    id int PRIMARY KEY,\n    ship text NOT NULL,\n    city text NOT NULL,\n    departs date NOT NULL,\n    price int NOT NULL\n);\nCREATE TABLE tickets (\n    id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    flight_id int NOT NULL REFERENCES flights (id),\n    passenger text NOT NULL,\n    paid boolean NOT NULL\n);\nCOMMENT ON COLUMN tickets.paid IS 'билет оплачен; неоплаченный не считается продажей';\nINSERT INTO flights VALUES\n    (1, 'Чайка', 'Север', '2026-12-28', 30),\n    (2, 'Чайка', 'Юг', '2026-12-29', 45),\n    (3, 'Кит', 'Север', '2026-12-30', 25);\nINSERT INTO tickets (flight_id, passenger, paid) VALUES\n    (1, 'Лада', true), (1, 'Арсен', true), (2, 'Рен', false), (3, 'Мира', true);\nCREATE ROLE reader;\nGRANT SELECT ON flights, tickets TO reader;\n",
+  "starterCode": "SELECT f.ship, count(*) AS sold, sum(f.price) AS total\nFROM flights f JOIN tickets t ON t.flight_id = f.id\nGROUP BY f.ship\nORDER BY f.ship;\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "ship | sold | total\nКит | 1 | 25\nЧайка | 2 | 60\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "UPDATE tickets SET paid = false WHERE passenger = 'Мира';",
+      "expectedStdout": "ship | sold | total\nКит | 0 | 0\nЧайка | 2 | 60\n"
+    },
+    {
+      "id": "other-data-2",
+      "setup": "INSERT INTO flights VALUES (4, 'Аист', 'Запад', '2026-12-31', 90);",
+      "expectedStdout": "ship | sold | total\nАист | 0 | 0\nКит | 1 | 25\nЧайка | 2 | 60\n"
+    }
+  ],
+  "hints": [
+    "Чтобы не потерять корабль без продаж, нужен `LEFT JOIN`.",
+    "Условие `t.paid` ставь в `ON`, а не в `WHERE`.",
+    "count(t.id) и coalesce(sum(f.price) FILTER (WHERE t.id IS NOT NULL), 0)"
+  ],
+  "solution": "SELECT f.ship,\n       count(t.id) AS sold,\n       coalesce(sum(f.price) FILTER (WHERE t.id IS NOT NULL), 0) AS total\nFROM flights f\nLEFT JOIN tickets t ON t.flight_id = f.id AND t.paid\nGROUP BY f.ship\nORDER BY f.ship;\n",
+  "explanation": "Условие в `WHERE` превратило бы `LEFT JOIN` в обычный и выбросило бы строки без билетов.",
+  "difficulty": "medium"
+}
