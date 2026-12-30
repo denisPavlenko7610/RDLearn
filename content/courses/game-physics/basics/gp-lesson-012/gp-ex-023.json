@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "gp-ex-023",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Земля в гардеробе",
+  "purpose": "Поставить строки в правильном порядке.",
+  "statement": "Модель считает явным методом и улетает. Поправь две строки в цикле: сначала новая скорость, потом место **новой** скоростью.",
+  "starterCode": "double x = 1, v = 0;\nconst double k = 4, dt = 0.1;\n\ndouble far = 0;\nfor (int step = 0; step < 500; step++)\n{\n    double old = v;\n    v -= k * x * dt;\n    x += old * dt;\n    far = Math.Max(far, Math.Abs(x));\n}\n\nConsole.WriteLine($\"дальше всего была в {far:0.00}\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "дальше всего была в 1.01\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "dt = 0.1",
+          "to": "dt = 0.05"
+        }
+      ],
+      "expectedStdout": "дальше всего была в 1.00\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "k = 4",
+          "to": "k = 9"
+        }
+      ],
+      "expectedStdout": "дальше всего была в 1.01\n"
+    }
+  ],
+  "hints": [
+    "Переменная `old` больше не нужна.",
+    "Место меняют последним.",
+    "v -= k * x * dt; x += v * dt;"
+  ],
+  "solution": "double x = 1, v = 0;\nconst double k = 4, dt = 0.1;\n\ndouble far = 0;\nfor (int step = 0; step < 500; step++)\n{\n    v -= k * x * dt;\n    x += v * dt;\n    far = Math.Max(far, Math.Abs(x));\n}\n\nConsole.WriteLine($\"дальше всего была в {far:0.00}\");\n",
+  "explanation": "Одна перестановка, и модель стоит в холле годами.",
+  "difficulty": "easy"
+}

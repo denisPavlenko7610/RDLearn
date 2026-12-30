@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "gp-ex-008",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Отпустил кнопку",
+  "purpose": "Сделать высоту прыжка зависимой от нажатия.",
+  "statement": "На каждом шаге: если кнопка уже отпущена (`time > hold`) и тело ещё летит **вверх**, притяжение умножается на `cut`. Допиши, чему равно притяжение `pull` в этот шаг.",
+  "starterCode": "const double gravity = 25, jump = 10, cut = 4, dt = 0.001;\n\nforeach (double hold in new double[] { 0.05, 1 }) Console.WriteLine($\"держал {hold} с: высота {Jump(hold):0.0} м\");\n\nstatic double Jump(double hold)\n{\n    double speed = jump, y = 0, best = 0;\n    for (double time = 0; y >= 0; time += dt)\n    {\n        double pull = gravity;\n        speed -= pull * dt;\n        y += speed * dt;\n        best = Math.Max(best, y);\n    }\n    return best;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "держал 0.05 с: высота 0.8 м\nдержал 1 с: высота 2.0 м\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ 0.05, 1 }",
+          "to": "{ 0.2 }"
+        }
+      ],
+      "expectedStdout": "держал 0.2 с: высота 1.6 м\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ 0.05, 1 }",
+          "to": "{ 0, 0.1 }"
+        }
+      ],
+      "expectedStdout": "держал 0 с: высота 0.5 м\nдержал 0.1 с: высота 1.2 м\n"
+    }
+  ],
+  "hints": [
+    "Условий два, и оба должны выполняться.",
+    "Летит вверх, значит `speed > 0`.",
+    "double pull = time > hold && speed > 0 ? gravity * cut : gravity;"
+  ],
+  "solution": "const double gravity = 25, jump = 10, cut = 4, dt = 0.001;\n\nforeach (double hold in new double[] { 0.05, 1 }) Console.WriteLine($\"держал {hold} с: высота {Jump(hold):0.0} м\");\n\nstatic double Jump(double hold)\n{\n    double speed = jump, y = 0, best = 0;\n    for (double time = 0; y >= 0; time += dt)\n    {\n        double pull = time > hold && speed > 0 ? gravity * cut : gravity;\n        speed -= pull * dt;\n        y += speed * dt;\n        best = Math.Max(best, y);\n    }\n    return best;\n}\n",
+  "explanation": "Короткое нажатие даёт низкий прыжок. На этом стоят все платформеры, от Марио до Celeste.",
+  "difficulty": "medium"
+}

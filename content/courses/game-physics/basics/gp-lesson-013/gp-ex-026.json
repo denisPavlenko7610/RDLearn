@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "gp-ex-026",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Пули не дружат с пулями",
+  "purpose": "Посчитать пары с учётом слоёв.",
+  "statement": "В `layers` слой каждого тела. Пара проверяется, только если множество `allowed` содержит эту пару слоёв в любом порядке. Верни число пар, которые попадут в проверку.",
+  "starterCode": "using System.Collections.Generic;\n\nstring[] layers = { \"пуля\", \"пуля\", \"враг\", \"стена\" };\nHashSet<(string, string)> allowed = new() { (\"пуля\", \"враг\"), (\"пуля\", \"стена\"), (\"враг\", \"стена\") };\nConsole.WriteLine($\"пар: {CountPairs()}\");\n\nint CountPairs()\n{\n    int count = 0;\n    for (int i = 0; i < layers.Length; i++) count += i;\n    return count;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "пар: 5\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"пуля\", \"пуля\", \"враг\", \"стена\"",
+          "to": "\"пуля\", \"пуля\", \"пуля\""
+        }
+      ],
+      "expectedStdout": "пар: 0\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"пуля\", \"пуля\", \"враг\", \"стена\"",
+          "to": "\"стена\", \"враг\", \"враг\", \"пуля\""
+        }
+      ],
+      "expectedStdout": "пар: 5\n"
+    }
+  ],
+  "hints": [
+    "Два цикла: `j` начинается с `i + 1`.",
+    "Проверь `(a, b)` и `(b, a)`.",
+    "if (allowed.Contains((a, b)) || allowed.Contains((b, a))) count++;"
+  ],
+  "solution": "using System.Collections.Generic;\n\nstring[] layers = { \"пуля\", \"пуля\", \"враг\", \"стена\" };\nHashSet<(string, string)> allowed = new() { (\"пуля\", \"враг\"), (\"пуля\", \"стена\"), (\"враг\", \"стена\") };\nConsole.WriteLine($\"пар: {CountPairs()}\");\n\nint CountPairs()\n{\n    int count = 0;\n    for (int i = 0; i < layers.Length; i++)\n    {\n        for (int j = i + 1; j < layers.Length; j++)\n        {\n            var (a, b) = (layers[i], layers[j]);\n            if (allowed.Contains((a, b)) || allowed.Contains((b, a))) count++;\n        }\n    }\n    return count;\n}\n",
+  "explanation": "Сто пуль без матрицы слоёв это почти пять тысяч лишних пар на каждый шаг.",
+  "difficulty": "medium"
+}

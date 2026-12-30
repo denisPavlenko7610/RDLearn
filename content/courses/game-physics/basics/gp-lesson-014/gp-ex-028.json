@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "gp-ex-028",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Остановись у стены",
+  "purpose": "Проверить путь между двумя местами.",
+  "statement": "Тело движется вправо от `before` до `after`. В `walls` места стен. Верни место первой стены на пути (`before < стена <= after`), а если стен нет, верни `after`.",
+  "starterCode": "using System.Linq;\n\ndouble[] walls = { 18, 12, 10 };\nConsole.WriteLine($\"остановилась в {Move(9, 14)}\");\n\ndouble Move(double before, double after)\n{\n    foreach (double wall in walls)\n    {\n        if (wall <= after) return wall;\n    }\n    return after;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "остановилась в 10\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Move(9, 14)",
+          "to": "Move(0, 3)"
+        }
+      ],
+      "expectedStdout": "остановилась в 3\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "Move(9, 14)",
+          "to": "Move(10, 20)"
+        }
+      ],
+      "expectedStdout": "остановилась в 12\n"
+    }
+  ],
+  "hints": [
+    "Стены идут не по порядку.",
+    "Отфильтруй те, что на пути, и возьми самую близкую.",
+    "walls.Where(wall => wall > before && wall <= after).DefaultIfEmpty(after).Min()"
+  ],
+  "solution": "using System.Linq;\n\ndouble[] walls = { 18, 12, 10 };\nConsole.WriteLine($\"остановилась в {Move(9, 14)}\");\n\ndouble Move(double before, double after)\n{\n    return walls.Where(wall => wall > before && wall <= after).DefaultIfEmpty(after).Min();\n}\n",
+  "explanation": "«Первая на пути» это не «первая в массиве». Из-за этой разницы пули иногда попадают в стену за стеной.",
+  "difficulty": "medium"
+}

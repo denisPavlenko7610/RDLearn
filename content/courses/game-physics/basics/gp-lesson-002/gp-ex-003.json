@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "gp-ex-003",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Кто перетянет",
+  "purpose": "Сложить силы и найти ускорение.",
+  "statement": "В `forces` силы вдоль одной оси: вправо плюс, влево минус. Верни ускорение тела массы `mass`.",
+  "starterCode": "using System.Linq;\n\nConsole.WriteLine($\"ускорение {GetAcceleration(new double[] { 30, -10, -5 }, 5)}\");\n\nstatic double GetAcceleration(double[] forces, double mass)\n{\n    return forces[0] / mass;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "ускорение 3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ 30, -10, -5 }, 5",
+          "to": "{ 7, -7 }, 3"
+        }
+      ],
+      "expectedStdout": "ускорение 0\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ 30, -10, -5 }, 5",
+          "to": "{ -4, -8 }, 2"
+        }
+      ],
+      "expectedStdout": "ускорение -6\n"
+    }
+  ],
+  "hints": [
+    "Сначала сумма: `forces.Sum()`.",
+    "Потом раздели на массу.",
+    "return forces.Sum() / mass;"
+  ],
+  "solution": "using System.Linq;\n\nConsole.WriteLine($\"ускорение {GetAcceleration(new double[] { 30, -10, -5 }, 5)}\");\n\nstatic double GetAcceleration(double[] forces, double mass)\n{\n    return forces.Sum() / mass;\n}\n",
+  "explanation": "Двадцать сил или одна, телу всё равно: оно чувствует только сумму.",
+  "difficulty": "easy"
+}

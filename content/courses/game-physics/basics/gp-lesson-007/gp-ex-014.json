@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "gp-ex-014",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Больно ли падать",
+  "purpose": "Посчитать урон по потерянной скорости.",
+  "statement": "Урон это `(потерянная скорость - safe) * 5`, но не меньше нуля, округлённый вниз. Потерянная скорость это разница между скоростью до и после удара, по модулю. Верни урон.",
+  "starterCode": "const double safe = 8;\n\nforeach (var (before, after) in new (double, double)[] { (-12, 0), (-6, 0) })\n{\n    Console.WriteLine($\"{before} → {after}: урон {GetDamage(before, after)}\");\n}\n\nstatic int GetDamage(double before, double after)\n{\n    return (int)before;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "-12 → 0: урон 20\n-6 → 0: урон 0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "(-12, 0), (-6, 0)",
+          "to": "(-20, -15)"
+        }
+      ],
+      "expectedStdout": "-20 → -15: урон 0\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "(-12, 0), (-6, 0)",
+          "to": "(-10, 8), (0, 0)"
+        }
+      ],
+      "expectedStdout": "-10 → 8: урон 50\n0 → 0: урон 0\n"
+    }
+  ],
+  "hints": [
+    "Модуль: `Math.Abs(before - after)`.",
+    "Не меньше нуля: `Math.Max(0, …)`.",
+    "return (int)Math.Max(0, (Math.Abs(before - after) - safe) * 5);"
+  ],
+  "solution": "const double safe = 8;\n\nforeach (var (before, after) in new (double, double)[] { (-12, 0), (-6, 0) })\n{\n    Console.WriteLine($\"{before} → {after}: урон {GetDamage(before, after)}\");\n}\n\nstatic int GetDamage(double before, double after)\n{\n    return (int)Math.Max(0, (Math.Abs(before - after) - safe) * 5);\n}\n",
+  "explanation": "На батуте скорость разворачивается, и потеря больше, чем при падении на пол! Поэтому для батута урон выключают отдельно.",
+  "difficulty": "medium"
+}

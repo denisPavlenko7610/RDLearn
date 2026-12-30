@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "gp-ex-024",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Не догоним, так не догоним",
+  "purpose": "Накопить время и не попасть в спираль смерти.",
+  "statement": "Для каждого кадра прибавь к накопленному его длину, но не больше `limit`. Потом трать по `step` и считай шаги. Верни число шагов в каждом кадре. Время в миллисекундах, целое.",
+  "starterCode": "using System.Collections.Generic;\n\nconst int step = 20, limit = 100;\n\nConsole.WriteLine(string.Join(\" \", CountSteps(new[] { 16, 1000, 30 })));\n\nstatic List<int> CountSteps(int[] frames)\n{\n    List<int> result = new();\n    int accumulator = 0;\n    foreach (int frame in frames)\n    {\n        result.Add(frame / step);\n    }\n    return result;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "0 5 2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ 16, 1000, 30 }",
+          "to": "{ 7, 7, 7 }"
+        }
+      ],
+      "expectedStdout": "0 0 1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ 16, 1000, 30 }",
+          "to": "{ 200, 101, 19 }"
+        }
+      ],
+      "expectedStdout": "5 5 0\n"
+    }
+  ],
+  "hints": [
+    "Ограничение: `Math.Min(frame, limit)`.",
+    "Остаток переходит в следующий кадр.",
+    "accumulator += Math.Min(frame, limit);"
+  ],
+  "solution": "using System.Collections.Generic;\n\nconst int step = 20, limit = 100;\n\nConsole.WriteLine(string.Join(\" \", CountSteps(new[] { 16, 1000, 30 })));\n\nstatic List<int> CountSteps(int[] frames)\n{\n    List<int> result = new();\n    int accumulator = 0;\n    foreach (int frame in frames)\n    {\n        accumulator += Math.Min(frame, limit);\n        int steps = 0;\n        while (accumulator >= step)\n        {\n            accumulator -= step;\n            steps++;\n        }\n        result.Add(steps);\n    }\n    return result;\n}\n",
+  "explanation": "Во время зависания мир замедлится, зато не застрянет. Игроки это прощают.",
+  "difficulty": "medium"
+}

@@ -1075,3 +1075,24 @@
 | Вера | no-pie | mb-ex-910 |
 | Сэм | no-hall | mb-ex-911 |
 | Дельта | thinking-lift | mb-ex-912 |
+
+### Физика в играх
+
+| Герой | Идентификатор программы | Задание |
+|---|---|---|
+| Мира | twenty-meters | gp-ex-901 |
+| Рен | wagon-dining | gp-ex-902 |
+| Кай | week-flight | gp-ex-903 |
+| Сэм | key-is-fine | gp-ex-904 |
+| Рен | corridor-wax | gp-ex-905 |
+| Аравинд | space-books | gp-ex-906 |
+| Сэм | low-flyer | gp-ex-907 |
+| Дельта | finding-of-year | gp-ex-908 |
+| Арсен | van-nap | gp-ex-909 |
+| Иона | chair-till-wednesday | gp-ex-910 |
+| Вера | robot-swing | gp-ex-911 |
+| Кай | earth-ticket | gp-ex-912 |
+| Сэм | club-robot | gp-ex-913 |
+| Рен | garage-gazebo | gp-ex-914 |
+| Иона | rolling-courier | gp-ex-915 |
+| Кай | kai-boat | gp-ex-916 |

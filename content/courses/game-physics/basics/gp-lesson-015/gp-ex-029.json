@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "gp-ex-029",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Не прилипай к стене",
+  "purpose": "Оставить движение вдоль стены.",
+  "statement": "Если герой движется **в стену** (`Vector2.Dot(move, normal) < 0`), верни движение вдоль неё: `move - normal * dot`. Если от стены, верни `move` как есть.",
+  "starterCode": "using System.Numerics;\n\nVector2 normal = new(-1, 0);\nConsole.WriteLine(Slide(new Vector2(3, 2), normal));\n\nstatic Vector2 Slide(Vector2 move, Vector2 normal)\n{\n    return Vector2.Zero;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "<0, 2>\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "new Vector2(3, 2)",
+          "to": "new Vector2(-3, 2)"
+        }
+      ],
+      "expectedStdout": "<-3, 2>\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "new Vector2(3, 2)",
+          "to": "new Vector2(5, 0)"
+        }
+      ],
+      "expectedStdout": "<0, 0>\n"
+    }
+  ],
+  "hints": [
+    "Посчитай `float dot = Vector2.Dot(move, normal);`",
+    "Знак показывает, в стену или от неё.",
+    "return dot < 0 ? move - normal * dot : move;"
+  ],
+  "solution": "using System.Numerics;\n\nVector2 normal = new(-1, 0);\nConsole.WriteLine(Slide(new Vector2(3, 2), normal));\n\nstatic Vector2 Slide(Vector2 move, Vector2 normal)\n{\n    float dot = Vector2.Dot(move, normal);\n    return dot < 0 ? move - normal * dot : move;\n}\n",
+  "explanation": "Без проверки знака стена стала бы липкой: от неё тоже нельзя было бы отойти.",
+  "difficulty": "easy"
+}

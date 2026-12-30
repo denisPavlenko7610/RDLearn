@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "gp-ex-902",
+  "locale": "ru",
+  "revision": 2,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Вагон в столовой",
+  "purpose": "Посчитать, где остановится вагон под тягой и трением.",
+  "request": {
+    "programId": "wagon-dining",
+    "speaker": "ren",
+    "mood": "worried",
+    "text": "Вагон в столовой надо вернуть. Толкаем вдвоём, потом отпускаем, и он катится сам. Скажи, доедет ли до двери и не выедет ли за неё. За дверью буфет, а за буфетом Мира. Мира с половником.",
+    "after": {
+      "mood": "laugh",
+      "text": "Вагон встал у двери. Мира опустила половник. На сантиметр."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Пока время меньше `pushTime`, тяга есть. Трение направлено против движения, а ниже нуля скорость не опускается."
+    }
+  },
+  "statement": "Симулируй по шагам `dt`: первые `pushTime` секунд действует сила `push`, всегда действует трение `friction` против движения. Ускорение это `(сила - friction) / mass`. Скорость не меньше нуля. Остановись, когда тяга кончилась и скорость стала `0`. Верни пройденный путь.",
+  "starterCode": "const double mass = 200, push = 300, friction = 100, pushTime = 4, dt = 0.125;\n\ndouble way = Roll();\nConsole.WriteLine($\"проехал {way:0.0} м\");\nConsole.WriteLine(way < 30 ? \"у двери\" : \"встречайте Миру\");\n\ndouble Roll()\n{\n    double speed = 0, place = 0;\n    speed = push / mass * pushTime;\n    place = speed * pushTime / 2;\n    return place;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "проехал 24.0 м\nу двери\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "push = 300",
+          "to": "push = 500"
+        }
+      ],
+      "expectedStdout": "проехал 80.0 м\nвстречайте Миру\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "pushTime = 4",
+          "to": "pushTime = 8"
+        }
+      ],
+      "expectedStdout": "проехал 96.0 м\nвстречайте Миру\n"
+    }
+  ],
+  "hints": [
+    "Считай время: `for (double time = 0; ; time += dt)`.",
+    "Сила в этот шаг: `time < pushTime ? push : 0`.",
+    "Выход: `if (time >= pushTime && speed == 0) return place;`"
+  ],
+  "solution": "const double mass = 200, push = 300, friction = 100, pushTime = 4, dt = 0.125;\n\ndouble way = Roll();\nConsole.WriteLine($\"проехал {way:0.0} м\");\nConsole.WriteLine(way < 30 ? \"у двери\" : \"встречайте Миру\");\n\ndouble Roll()\n{\n    double speed = 0, place = 0;\n    for (int step = 0; ; step++)\n    {\n        double time = step * dt;\n        double force = time < pushTime ? push : 0;\n        speed = Math.Max(0, speed + (force - friction) / mass * dt);\n        place += speed * dt;\n        if (time >= pushTime && speed == 0) return place;\n    }\n}\n",
+  "explanation": "Разгон и торможение это один и тот же цикл, меняется только сумма сил.",
+  "difficulty": "hard"
+}

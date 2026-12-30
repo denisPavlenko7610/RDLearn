@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "gp-ex-005",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Ключ с башни",
+  "purpose": "Посчитать время и скорость падения.",
+  "statement": "Для высоты `h` верни время падения `√(2h / g)` и скорость у земли `g · время`.",
+  "starterCode": "const double g = 10;\n\nforeach (double height in new double[] { 5, 20 })\n{\n    var (time, speed) = Fall(height);\n    Console.WriteLine($\"{height} м: {time:0.00} с, {speed:0.0} м/с\");\n}\n\nstatic (double Time, double Speed) Fall(double h)\n{\n    return (h / g, g);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "5 м: 1.00 с, 10.0 м/с\n20 м: 2.00 с, 20.0 м/с\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ 5, 20 }",
+          "to": "{ 10 }"
+        }
+      ],
+      "expectedStdout": "10 м: 1.41 с, 14.1 м/с\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ 5, 20 }",
+          "to": "{ 45, 0 }"
+        }
+      ],
+      "expectedStdout": "45 м: 3.00 с, 30.0 м/с\n0 м: 0.00 с, 0.0 м/с\n"
+    }
+  ],
+  "hints": [
+    "Корень: `Math.Sqrt`.",
+    "Сначала найди время, потом умножь его на `g`.",
+    "double time = Math.Sqrt(2 * h / g);"
+  ],
+  "solution": "const double g = 10;\n\nforeach (double height in new double[] { 5, 20 })\n{\n    var (time, speed) = Fall(height);\n    Console.WriteLine($\"{height} м: {time:0.00} с, {speed:0.0} м/с\");\n}\n\nstatic (double Time, double Speed) Fall(double h)\n{\n    double time = Math.Sqrt(2 * h / g);\n    return (time, g * time);\n}\n",
+  "explanation": "У земли ключ летит со скоростью больше семидесяти километров в час. Поэтому внизу ставят ограждение.",
+  "difficulty": "easy"
+}

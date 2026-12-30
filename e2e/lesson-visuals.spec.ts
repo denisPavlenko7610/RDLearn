@@ -141,3 +141,19 @@ test("an image is built and answers in the pretend Docker", async ({ page }) => 
   await page.getByRole("button", { name: "Проверить" }).click();
   await expect(page.getByText("Всё сделано. Задание завершено!")).toBeVisible();
 });
+
+test("a spring swings, settles with more damping and fits a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/learn/game-physics/spring-and-damping");
+  await page.getByRole("button", { name: "Показать урок целиком" }).click();
+  const spring = page.getByRole("region", { name: "Запусти: груз на пружине" });
+  const swing = spring.locator(".plane-value").first();
+  await expect(swing).toHaveText("3");
+  await expect(spring).toContainText("сейчас качается");
+  await spring.getByRole("button", { name: "Пуск" }).click();
+  await expect(swing).not.toHaveText("3");
+  await spring.getByRole("slider", { name: /затухание/ }).fill("16");
+  await expect(spring).not.toContainText("сейчас качается");
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+});

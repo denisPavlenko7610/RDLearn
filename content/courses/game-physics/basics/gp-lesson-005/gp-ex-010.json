@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "gp-ex-010",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Ящик на горке",
+  "purpose": "Решить, поедет ли ящик, и с каким ускорением.",
+  "statement": "Угол `degrees`, трение `mu`. Вниз тянет `g · sin`, держит не больше `mu · g · cos`. Верни ускорение вниз по склону: разницу, если тянет сильнее, иначе `0`.",
+  "starterCode": "const double g = 10;\n\nforeach (var (degrees, mu) in new (double, double)[] { (10, 0.3), (45, 0.3) })\n{\n    Console.WriteLine($\"{degrees}°: {GetSlide(degrees, mu):0.00} м/с²\");\n}\n\nstatic double GetSlide(double degrees, double mu)\n{\n    return g * Math.Sin(degrees);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "10°: 0.00 м/с²\n45°: 4.95 м/с²\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "(10, 0.3), (45, 0.3)",
+          "to": "(30, 0)"
+        }
+      ],
+      "expectedStdout": "30°: 5.00 м/с²\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "(10, 0.3), (45, 0.3)",
+          "to": "(60, 1), (0, 0)"
+        }
+      ],
+      "expectedStdout": "60°: 3.66 м/с²\n0°: 0.00 м/с²\n"
+    }
+  ],
+  "hints": [
+    "Градусы в радианы: `degrees * Math.PI / 180`.",
+    "`Math.Max(0, …)` уберёт отрицательную разницу.",
+    "return Math.Max(0, g * Math.Sin(angle) - mu * g * Math.Cos(angle));"
+  ],
+  "solution": "const double g = 10;\n\nforeach (var (degrees, mu) in new (double, double)[] { (10, 0.3), (45, 0.3) })\n{\n    Console.WriteLine($\"{degrees}°: {GetSlide(degrees, mu):0.00} м/с²\");\n}\n\nstatic double GetSlide(double degrees, double mu)\n{\n    double angle = degrees * Math.PI / 180;\n    return Math.Max(0, g * Math.Sin(angle) - mu * g * Math.Cos(angle));\n}\n",
+  "explanation": "Масса снова сократилась. Полный ящик и пустой поедут одинаково.",
+  "difficulty": "medium"
+}

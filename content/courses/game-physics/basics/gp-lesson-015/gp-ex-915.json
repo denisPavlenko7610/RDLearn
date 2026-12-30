@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "gp-ex-915",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Курьер не катится",
+  "purpose": "Провести героя мимо стен со скольжением.",
+  "request": {
+    "programId": "rolling-courier",
+    "speaker": "iona",
+    "mood": "laugh",
+    "text": "Робот-курьер больше не катится по лестнице, он теперь прилипает к углам. Дай ему скользить вдоль стен. В комнате четыре стены и шкаф. Проверь, куда он дойдёт. Посылка хрупкая, внутри чай.",
+    "after": {
+      "mood": "happy",
+      "text": "Дошёл сам, без лестницы. Чай тёплый. Получатели даже немного скучают."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "По каждой оси отдельно: новое место за стеной, значит, эту ось не меняй, а вторая пусть едет."
+    }
+  },
+  "statement": "Комната это прямоугольник от `0` до `width` и от `0` до `height`, плюс квадратный шкаф. Каждый шаг пробуй сдвиг по `X`, потом по `Y`: если новое место `Free`, прими его, иначе эту ось пропусти. Верни путь после `steps` шагов.",
+  "starterCode": "using System.Numerics;\n\nconst float width = 10, height = 6;\nconst int steps = 8;\nVector2 move = new(1, 0.5f);\n\nConsole.WriteLine($\"курьер в {Walk(new Vector2(1, 1))}\");\n\nVector2 Walk(Vector2 place)\n{\n    for (int i = 0; i < steps; i++)\n    {\n        if (Free(place + move)) place += move;\n    }\n    return place;\n}\n\nstatic bool Free(Vector2 at)\n{\n    bool inRoom = at.X >= 0 && at.X <= width && at.Y >= 0 && at.Y <= height;\n    bool inWardrobe = at.X >= 4 && at.X <= 6 && at.Y >= 0 && at.Y <= 3;\n    return inRoom && !inWardrobe;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "курьер в <6, 5>\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "new(1, 0.5f)",
+          "to": "new(0.5f, 1)"
+        }
+      ],
+      "expectedStdout": "курьер в <5, 6>\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "new(1, 0.5f)",
+          "to": "new(1, 0)"
+        }
+      ],
+      "expectedStdout": "курьер в <3, 1>\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "steps = 8",
+          "to": "steps = 40"
+        }
+      ],
+      "expectedStdout": "курьер в <10, 6>\n"
+    }
+  ],
+  "hints": [
+    "`Vector2 next = place + new Vector2(move.X, 0);`",
+    "Для второй оси бери уже изменённое место.",
+    "if (Free(next)) place = next;"
+  ],
+  "solution": "using System.Numerics;\n\nconst float width = 10, height = 6;\nconst int steps = 8;\nVector2 move = new(1, 0.5f);\n\nConsole.WriteLine($\"курьер в {Walk(new Vector2(1, 1))}\");\n\nVector2 Walk(Vector2 place)\n{\n    for (int i = 0; i < steps; i++)\n    {\n        Vector2 next = place + new Vector2(move.X, 0);\n        if (Free(next)) place = next;\n        next = place + new Vector2(0, move.Y);\n        if (Free(next)) place = next;\n    }\n    return place;\n}\n\nstatic bool Free(Vector2 at)\n{\n    bool inRoom = at.X >= 0 && at.X <= width && at.Y >= 0 && at.Y <= height;\n    bool inWardrobe = at.X >= 4 && at.X <= 6 && at.Y >= 0 && at.Y <= 3;\n    return inRoom && !inWardrobe;\n}\n",
+  "explanation": "Двигать по осям отдельно это самое простое скольжение на свете. На нём держатся тысячи двумерных игр.",
+  "difficulty": "hard"
+}

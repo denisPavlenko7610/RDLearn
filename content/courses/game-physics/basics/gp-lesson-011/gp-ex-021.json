@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "gp-ex-021",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Маятник для часов",
+  "purpose": "Найти длину под нужный период.",
+  "statement": "Часам нужен период `period`. Из `T = 2π · √(l / g)` получается `l = g · (T / 2π)²`. Верни длину.",
+  "starterCode": "const double g = 9.8;\n\nforeach (double period in new double[] { 1, 2 }) Console.WriteLine($\"{period} с: {GetLength(period):0.000} м\");\n\nstatic double GetLength(double period)\n{\n    return g * period;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1 с: 0.248 м\n2 с: 0.993 м\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ 1, 2 }",
+          "to": "{ 3 }"
+        }
+      ],
+      "expectedStdout": "3 с: 2.234 м\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ 1, 2 }",
+          "to": "{ 0.5, 10 }"
+        }
+      ],
+      "expectedStdout": "0.5 с: 0.062 м\n10 с: 24.824 м\n"
+    }
+  ],
+  "hints": [
+    "Сначала `period / (2 * Math.PI)`.",
+    "Потом умножь это на само себя и на `g`.",
+    "return g * turn * turn;"
+  ],
+  "solution": "const double g = 9.8;\n\nforeach (double period in new double[] { 1, 2 }) Console.WriteLine($\"{period} с: {GetLength(period):0.000} м\");\n\nstatic double GetLength(double period)\n{\n    double turn = period / (2 * Math.PI);\n    return g * turn * turn;\n}\n",
+  "explanation": "Маятник с периодом две секунды почти ровно метровый. Когда-то так и хотели определить метр.",
+  "difficulty": "easy"
+}

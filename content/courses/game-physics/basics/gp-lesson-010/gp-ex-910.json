@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "gp-ex-910",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Кресло до среды",
+  "purpose": "Найти, когда пружина успокоится.",
+  "request": {
+    "programId": "chair-till-wednesday",
+    "speaker": "iona",
+    "mood": "laugh",
+    "text": "Кресло качается третий день. На совещаниях все кивают мне в такт. Приятно, но нечестно. Посчитай, когда оно затихнет при разном затухании, и найди лучшее.",
+    "after": {
+      "mood": "happy",
+      "text": "Кресло стоит. На совещании впервые возразили. Я даже скучала."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Затихло, значит, с какого-то момента отклонение больше не выходит за `quiet`. Запоминай последний шаг, когда вышло."
+    }
+  },
+  "statement": "Допиши `Settle(c)`: симулируй `steps` шагов из `x = 1` и верни номер последнего шага, на котором `|x| > quiet` (номера с `1`). Чем меньше число, тем быстрее успокоилось. Программа выберет лучшее `c` сама.",
+  "starterCode": "using System.Linq;\n\nconst double k = 36, mass = 1, dt = 0.01, quiet = 0.05;\nconst int steps = 3000;\n\ndouble[] options = { 2, 12, 60 };\nforeach (double c in options) Console.WriteLine($\"c {c}: {Settle(c)} шагов\");\nConsole.WriteLine($\"лучшее: {options.OrderBy(Settle).First()}\");\n\nstatic int Settle(double c)\n{\n    double x = 1, v = 0;\n    int last = 0;\n    last = (int)(1000 / c);\n    return last;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "c 2: 276 шагов\nc 12: 79 шагов\nc 60: 496 шагов\nлучшее: 12\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ 2, 12, 60 }",
+          "to": "{ 0.5, 6 }"
+        }
+      ],
+      "expectedStdout": "c 0.5: 1158 шагов\nc 6: 86 шагов\nлучшее: 6\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ 2, 12, 60 }",
+          "to": "{ 90, 30 }"
+        }
+      ],
+      "expectedStdout": "c 90: 747 шагов\nc 30: 243 шагов\nлучшее: 30\n"
+    }
+  ],
+  "hints": [
+    "На каждом шаге: сила, скорость, место.",
+    "Проверяй после изменения места: `Math.Abs(x) > quiet`.",
+    "if (Math.Abs(x) > quiet) last = step;"
+  ],
+  "solution": "using System.Linq;\n\nconst double k = 36, mass = 1, dt = 0.01, quiet = 0.05;\nconst int steps = 3000;\n\ndouble[] options = { 2, 12, 60 };\nforeach (double c in options) Console.WriteLine($\"c {c}: {Settle(c)} шагов\");\nConsole.WriteLine($\"лучшее: {options.OrderBy(Settle).First()}\");\n\nstatic int Settle(double c)\n{\n    double x = 1, v = 0;\n    int last = 0;\n    for (int step = 1; step <= steps; step++)\n    {\n        v += (-k * x - c * v) / mass * dt;\n        x += v * dt;\n        if (Math.Abs(x) > quiet) last = step;\n    }\n    return last;\n}\n",
+  "explanation": "Запоминать последнее нарушение надёжнее, чем искать первое спокойствие: качели проходят через ноль и на полном ходу.",
+  "difficulty": "hard"
+}

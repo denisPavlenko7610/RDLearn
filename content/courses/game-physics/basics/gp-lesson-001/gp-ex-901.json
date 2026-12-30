@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "gp-ex-901",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Двадцать метров до платформы",
+  "purpose": "Начать тормозить вовремя.",
+  "request": {
+    "programId": "twenty-meters",
+    "speaker": "mira",
+    "mood": "laugh",
+    "text": "Поезд опять остановился в поле! Пассажиры уже собирают ромашки. Посчитай по шагам, сколько он едет на тормозах, и начни тормозить так, чтобы дверь открылась у платформы. Ромашки пусть оставят.",
+    "after": {
+      "mood": "happy",
+      "text": "Двери открылись у платформы. Ромашки стоят в кассе."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Прогони торможение в отдельном цикле, пока скорость больше нуля, и сложи путь."
+    }
+  },
+  "statement": "Допиши `GetBrakeDistance(speed)`: по шагам `dt` уменьшай скорость на `brake * dt`, но не ниже нуля, и складывай путь `speed * dt` **после** уменьшения. Верни путь до остановки. Программа сама вычтет его из места платформы.",
+  "starterCode": "const double platform = 100, brake = 2.5, dt = 0.1;\ndouble speed = 10;\n\ndouble distance = GetBrakeDistance(speed);\nConsole.WriteLine($\"тормозной путь {distance:0.0} м\");\nConsole.WriteLine($\"тормозить с отметки {platform - distance:0.0} м\");\n\ndouble GetBrakeDistance(double speed)\n{\n    double distance = 0;\n    distance = speed;\n    return distance;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "тормозной путь 19.5 м\nтормозить с отметки 80.5 м\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "speed = 10",
+          "to": "speed = 20"
+        }
+      ],
+      "expectedStdout": "тормозной путь 79.0 м\nтормозить с отметки 21.0 м\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "brake = 2.5",
+          "to": "brake = 1.25"
+        }
+      ],
+      "expectedStdout": "тормозной путь 39.5 м\nтормозить с отметки 60.5 м\n"
+    }
+  ],
+  "hints": [
+    "Цикл `while (speed > 0)`.",
+    "Не ниже нуля: `Math.Max(0, speed - brake * dt)`.",
+    "distance += speed * dt;"
+  ],
+  "solution": "const double platform = 100, brake = 2.5, dt = 0.1;\ndouble speed = 10;\n\ndouble distance = GetBrakeDistance(speed);\nConsole.WriteLine($\"тормозной путь {distance:0.0} м\");\nConsole.WriteLine($\"тормозить с отметки {platform - distance:0.0} м\");\n\ndouble GetBrakeDistance(double speed)\n{\n    double distance = 0;\n    while (speed > 0)\n    {\n        speed = Math.Max(0, speed - brake * dt);\n        distance += speed * dt;\n    }\n    return distance;\n}\n",
+  "explanation": "Это и есть симуляция наперёд: прежде чем решить, программа проигрывает будущее.",
+  "difficulty": "hard"
+}

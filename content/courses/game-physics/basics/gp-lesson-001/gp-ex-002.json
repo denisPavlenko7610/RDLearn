@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "gp-ex-002",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Метры и сантиметры",
+  "purpose": "Привести величины к одним единицам.",
+  "statement": "Дизайнер пишет расстояние в сантиметрах, а скорость в километрах в час. Верни время пути в **секундах**. Для расстояния 100 см и скорости 3,6 км/ч это 1 секунда.",
+  "starterCode": "foreach (var (distance, speed) in new (double, double)[] { (100, 3.6), (5000, 36) })\n{\n    Console.WriteLine($\"{GetSeconds(distance, speed):0.00}\");\n}\n\nstatic double GetSeconds(double centimeters, double kilometersPerHour)\n{\n    return centimeters / kilometersPerHour;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1.00\n5.00\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "(100, 3.6), (5000, 36)",
+          "to": "(250, 9)"
+        }
+      ],
+      "expectedStdout": "1.00\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "(100, 3.6), (5000, 36)",
+          "to": "(360000, 360), (0, 5)"
+        }
+      ],
+      "expectedStdout": "36.00\n0.00\n"
+    }
+  ],
+  "hints": [
+    "Сантиметры в метры: разделить на 100.",
+    "Километры в час в метры в секунду: разделить на 3,6.",
+    "return centimeters / 100 / (kilometersPerHour / 3.6);"
+  ],
+  "solution": "foreach (var (distance, speed) in new (double, double)[] { (100, 3.6), (5000, 36) })\n{\n    Console.WriteLine($\"{GetSeconds(distance, speed):0.00}\");\n}\n\nstatic double GetSeconds(double centimeters, double kilometersPerHour)\n{\n    return centimeters / 100 / (kilometersPerHour / 3.6);\n}\n",
+  "explanation": "Переводят один раз, на входе. Внутри расчёта только метры, секунды и килограммы.",
+  "difficulty": "medium"
+}

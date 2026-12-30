@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "gp-ex-001",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Ровно у платформы",
+  "purpose": "Сдвинуть тело за один шаг.",
+  "statement": "Допиши шаг поезда: сначала измени `speed` на ускорение за время `dt`, потом `place` на путь за это же время.",
+  "starterCode": "double place = 0, speed = 6;\nconst double acceleration = -2, dt = 0.5;\n\nfor (int step = 0; step < 4; step++)\n{\n    place += speed;\n}\n\nConsole.WriteLine($\"скорость {speed}, место {place}\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "скорость 2, место 7\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "acceleration = -2",
+          "to": "acceleration = 1"
+        }
+      ],
+      "expectedStdout": "скорость 8, место 14.5\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "speed = 6",
+          "to": "speed = 10"
+        }
+      ],
+      "expectedStdout": "скорость 6, место 15\n"
+    }
+  ],
+  "hints": [
+    "Изменение скорости: `acceleration * dt`.",
+    "Путь за шаг: `speed * dt`.",
+    "speed += acceleration * dt;"
+  ],
+  "solution": "double place = 0, speed = 6;\nconst double acceleration = -2, dt = 0.5;\n\nfor (int step = 0; step < 4; step++)\n{\n    speed += acceleration * dt;\n    place += speed * dt;\n}\n\nConsole.WriteLine($\"скорость {speed}, место {place}\");\n",
+  "explanation": "Порядок строк важен, об этом будет целый урок ближе к концу курса.",
+  "difficulty": "easy"
+}

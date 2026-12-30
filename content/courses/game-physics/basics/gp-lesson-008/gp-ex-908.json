@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "gp-ex-908",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Открытие года",
+  "purpose": "Найти минимальное усилие для двери с тугой петлёй.",
+  "request": {
+    "programId": "finding-of-year",
+    "speaker": "delta",
+    "mood": "laugh",
+    "text": "Дверь склада ржавая: петля держит, пока её не пересилишь. Нас трое, у каждого своё место и своя сила. Скажи, откроем ли. И если нет, кому пересесть к ручке. Тимура не зовём, он и так загордился.",
+    "after": {
+      "mood": "happy",
+      "text": "Открыли! Рен пересел к ручке, и всё. Робот ждёт премию за открытие."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Сложи моменты всех. Не хватает, попробуй переставить каждого по очереди на `handle`."
+    }
+  },
+  "statement": "Момент каждого это `Force * Arm`. Если сумма больше `rust`, верни `откроем`. Иначе проверь каждого: что будет, если его плечо станет `handle`. Верни `пересадить ИМЯ` для первого, с кем сумма станет больше `rust`, или `зовите Тимура`.",
+  "starterCode": "using System.Linq;\n\nconst double rust = 60, handle = 1;\n(string Name, double Force, double Arm)[] team =\n{\n    (\"Кай\", 40, 0.2),\n    (\"Рен\", 50, 0.3),\n    (\"Робот\", 20, 0.8),\n};\n\nConsole.WriteLine(Decide());\n\nstring Decide()\n{\n    return team.Sum(one => one.Force) > rust ? \"откроем\" : \"зовите Тимура\";\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "пересадить Кай\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "rust = 60",
+          "to": "rust = 30"
+        }
+      ],
+      "expectedStdout": "откроем\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "rust = 60",
+          "to": "rust = 200"
+        }
+      ],
+      "expectedStdout": "зовите Тимура\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "(\"Кай\", 40, 0.2),",
+          "to": "(\"Кай\", 90, 0.2),"
+        }
+      ],
+      "expectedStdout": "пересадить Кай\n"
+    }
+  ],
+  "hints": [
+    "Сумму посчитай один раз.",
+    "Перестановка меняет её на `Force * (handle - Arm)`.",
+    "if (total + one.Force * (handle - one.Arm) > rust) return $\"пересадить {one.Name}\";"
+  ],
+  "solution": "using System.Linq;\n\nconst double rust = 60, handle = 1;\n(string Name, double Force, double Arm)[] team =\n{\n    (\"Кай\", 40, 0.2),\n    (\"Рен\", 50, 0.3),\n    (\"Робот\", 20, 0.8),\n};\n\nConsole.WriteLine(Decide());\n\nstring Decide()\n{\n    double total = team.Sum(one => one.Force * one.Arm);\n    if (total > rust) return \"откроем\";\n    foreach (var one in team)\n    {\n        if (total + one.Force * (handle - one.Arm) > rust) return $\"пересадить {one.Name}\";\n    }\n    return \"зовите Тимура\";\n}\n",
+  "explanation": "Пересаживать выгоднее того, кто сильный и сидит близко к петле.",
+  "difficulty": "hard"
+}

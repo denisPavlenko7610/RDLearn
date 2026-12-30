@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "gp-ex-905",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Воск в коридоре",
+  "purpose": "Провести тело через участки с разным трением.",
+  "request": {
+    "programId": "corridor-wax",
+    "speaker": "ren",
+    "mood": "shy",
+    "text": "Я натёр коридор. Не весь. И не помню, где. Есть список участков: длина и трение. Скажи, на каком участке остановится человек, если въедет с разбегу. Или вылетит в столовую. Там сегодня суп.",
+    "after": {
+      "mood": "laugh",
+      "text": "Поставил ковёр ровно там, где надо. Суп цел. Начальник смены тоже."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "На участке теряется `2 · μ · g · длина` от квадрата скорости. Стало меньше нуля, значит, остановился тут."
+    }
+  },
+  "statement": "Квадрат скорости на участке уменьшается на `2 * mu * g * length`. Пройди участки по порядку. Если квадрат стал не больше нуля, верни `участок N, проехал X м по нему`, где `N` с единицы, а `X` это `квадрат до участка / (2 * mu * g)`. Если участки кончились, верни `столовая`.",
+  "starterCode": "const double g = 10, speed = 6;\n(double Length, double Mu)[] floor =\n{\n    (2, 0.1),\n    (3, 0.5),\n    (4, 0.6),\n};\n\nConsole.WriteLine(Slide(speed));\n\nstring Slide(double speed)\n{\n    double square = speed * speed;\n    for (int i = 0; i < floor.Length; i++)\n    {\n        var (length, mu) = floor[i];\n        if (mu > 0.3) return $\"участок {i + 1}\";\n    }\n    return \"столовая\";\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "участок 3, проехал 0.2 м по нему\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "speed = 6",
+          "to": "speed = 12"
+        }
+      ],
+      "expectedStdout": "столовая\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "speed = 6",
+          "to": "speed = 2"
+        }
+      ],
+      "expectedStdout": "участок 1, проехал 2.0 м по нему\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "(3, 0.5),",
+          "to": "(3, 0.05),"
+        }
+      ],
+      "expectedStdout": "участок 3, проехал 2.4 м по нему\n"
+    }
+  ],
+  "hints": [
+    "Держи `square = speed * speed`.",
+    "Потери участка: `double loss = 2 * mu * g * length`.",
+    "if (square <= loss) return $\"участок {i + 1}, проехал {square / (2 * mu * g):0.0} м по нему\";"
+  ],
+  "solution": "const double g = 10, speed = 6;\n(double Length, double Mu)[] floor =\n{\n    (2, 0.1),\n    (3, 0.5),\n    (4, 0.6),\n};\n\nConsole.WriteLine(Slide(speed));\n\nstring Slide(double speed)\n{\n    double square = speed * speed;\n    for (int i = 0; i < floor.Length; i++)\n    {\n        var (length, mu) = floor[i];\n        double loss = 2 * mu * g * length;\n        if (square <= loss) return $\"участок {i + 1}, проехал {square / (2 * mu * g):0.0} м по нему\";\n        square -= loss;\n    }\n    return \"столовая\";\n}\n",
+  "explanation": "Считать квадрат скорости удобнее, чем саму скорость: он уменьшается ровно, метр за метром.",
+  "difficulty": "hard"
+}

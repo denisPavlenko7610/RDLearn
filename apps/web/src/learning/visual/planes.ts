@@ -582,6 +582,83 @@ export const planes: Readonly<Record<string, Plane>> = {
             };
         },
     },
+    slide: {
+        title: text.slide,
+        points: [{name: text.ball, at: {x: -3, y: 3}}],
+        sliders: [slider('tilt', text.tilt, [-60, 60, 15], 0, '°')],
+        draw: (points, {tilt}) => {
+            const [ball] = Object.values(points);
+            const wall = direction(tilt);
+            const normal = direction(tilt + 90);
+            const move = scale(ball, -1);
+            const into = dot(move, normal);
+            const out = into < 0 ? subtract(move, scale(normal, into)) : move;
+            return {
+                shapes: [
+                    line(scale(wall, -8), scale(wall, 8), 'plain'),
+                    arrow(zero, scale(normal, 1.5), 'done', 'n'),
+                    arrow(ball, zero, 'active', text.wanted),
+                    into < 0 ? arrow(zero, out, 'change', text.went) : line(zero, zero, 'muted'),
+                ],
+                facts: [
+                    {name: text.into, count: 'Dot(v, n)', value: show(into), tone: 'done'},
+                    into < 0
+                        ? {name: text.went, count: 'v − n · Dot(v, n)', value: pair(out), tone: 'change'}
+                        : {name: text.verdict, value: text.fromWall},
+                ],
+            };
+        },
+    },
+    balance: {
+        title: text.balance,
+        points: [
+            {name: 'A', at: {x: -1.5, y: 0}, axis: true},
+            {name: 'B', at: {x: 4, y: 0}, axis: true},
+        ],
+        sliders: [slider('ma', text.massOf('A'), [1, 10, 1], 4), slider('mb', text.massOf('B'), [1, 10, 1], 1)],
+        draw: ({A, B}, {ma, mb}) => {
+            const center = {x: (A.x * ma + B.x * mb) / (ma + mb), y: 0};
+            const [left, right] = [-2, 2];
+            const falls = center.x < left ? text.fallsLeft : center.x > right ? text.fallsRight : undefined;
+            const weight = (at: Point, mass: number): Shape => ({
+                kind: 'circle',
+                center: at,
+                radius: 0.3 + mass * 0.07,
+                tone: 'active',
+                filled: true,
+            });
+            return {
+                shapes: [
+                    line({x: -7, y: 0}, {x: 7, y: 0}, 'plain'),
+                    {
+                        kind: 'path',
+                        tone: falls ? 'muted' : 'done',
+                        closed: true,
+                        points: [
+                            {x: left, y: -0.1},
+                            {x: right, y: -0.1},
+                            {x: right, y: -3},
+                            {x: left, y: -3},
+                        ],
+                    },
+                    weight(A, ma),
+                    weight(B, mb),
+                    line(center, {x: center.x, y: -3.8}, 'change', {dashed: true, arrow: true}),
+                    {kind: 'dot', at: center, tone: 'change'},
+                ],
+                facts: [
+                    {
+                        name: text.center,
+                        count: `(${wrap(A.x)} · ${ma} + ${wrap(B.x)} · ${mb}) / ${ma + mb}`,
+                        value: show(center.x),
+                        tone: 'change',
+                    },
+                    {name: text.support, value: text.fromTo(show(left), show(right)), tone: 'done'},
+                    {name: text.verdict, value: falls ?? text.stands, tone: falls ? 'active' : 'done'},
+                ],
+            };
+        },
+    },
     throw: {
         title: text.throw,
         points: [{name: 'v', at: {x: -3.5, y: 1}}],

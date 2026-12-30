@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "gp-ex-007",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Прыжок по заказу",
+  "purpose": "Превратить высоту и время в числа для физики.",
+  "statement": "Верни притяжение `2h / t²` и скорость толчка `2h / t`.",
+  "starterCode": "var (gravity, jump) = Tune(2, 0.5);\nConsole.WriteLine($\"притяжение {gravity:0.0}, толчок {jump:0.0}\");\n\nstatic (double Gravity, double Jump) Tune(double height, double rise)\n{\n    return (9.8, height / rise);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "притяжение 16.0, толчок 8.0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "(2, 0.5)",
+          "to": "(3, 0.5)"
+        }
+      ],
+      "expectedStdout": "притяжение 24.0, толчок 12.0\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "(2, 0.5)",
+          "to": "(1, 0.2)"
+        }
+      ],
+      "expectedStdout": "притяжение 50.0, толчок 10.0\n"
+    }
+  ],
+  "hints": [
+    "Квадрат времени: `rise * rise`.",
+    "Скобки в знаменателе обязательны.",
+    "return (2 * height / (rise * rise), 2 * height / rise);"
+  ],
+  "solution": "var (gravity, jump) = Tune(2, 0.5);\nConsole.WriteLine($\"притяжение {gravity:0.0}, толчок {jump:0.0}\");\n\nstatic (double Gravity, double Jump) Tune(double height, double rise)\n{\n    return (2 * height / (rise * rise), 2 * height / rise);\n}\n",
+  "explanation": "Без скобок `2 * h / t * t` вернёт просто `2 * h`: делим и тут же умножаем обратно.",
+  "difficulty": "easy"
+}

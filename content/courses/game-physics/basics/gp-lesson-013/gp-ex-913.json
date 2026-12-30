@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "gp-ex-913",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Робот на входе в клуб",
+  "purpose": "Найти пары сортировкой и проходом.",
+  "request": {
+    "programId": "club-robot",
+    "speaker": "sam",
+    "mood": "laugh",
+    "text": "Очередь опять до порта! Робот проверяет всех со всеми, даже тех, кто ещё дома. Отсортируй гостей по левому локтю и проверяй только соседей. Мне нужен список, кто толкается, и сколько проверок ушло.",
+    "after": {
+      "mood": "happy",
+      "text": "Очередь прошла за минуту. Робот теперь обнимает только соседей."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Отсортируй по `Left`. Внутренний цикл обрывай, как только `Left` соседа больше нашего `Right`."
+    }
+  },
+  "statement": "Отсортируй `guests` по `Left`. Для каждого смотри следующих: увеличь `checks`, и если `Left` следующего больше `Right` текущего, прерви внутренний цикл. Иначе добавь в `pairs` строку `имя-имя`.",
+  "starterCode": "using System.Collections.Generic;\nusing System.Linq;\n\n(string Name, double Left, double Right)[] guests =\n{\n    (\"Рен\", 8, 9),\n    (\"Мира\", 0, 2),\n    (\"Кай\", 1, 3),\n    (\"Дельта\", 2.5, 4),\n    (\"Иона\", 8.5, 10),\n};\n\nList<string> pairs = new();\nint checks = 0;\nSweep();\nConsole.WriteLine(pairs.Count == 0 ? \"никто не толкается\" : string.Join(\", \", pairs));\nConsole.WriteLine($\"проверок {checks}\");\n\nvoid Sweep()\n{\n    for (int i = 1; i < guests.Length; i++) checks++;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Мира-Кай, Кай-Дельта, Рен-Иона\nпроверок 6\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "(\"Рен\", 8, 9),",
+          "to": "(\"Рен\", 2, 9),"
+        }
+      ],
+      "expectedStdout": "Мира-Кай, Мира-Рен, Кай-Рен, Кай-Дельта, Рен-Дельта, Рен-Иона\nпроверок 9\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "(\"Кай\", 1, 3),",
+          "to": "(\"Кай\", 20, 21),"
+        }
+      ],
+      "expectedStdout": "Рен-Иона\nпроверок 5\n"
+    }
+  ],
+  "hints": [
+    "`var line = guests.OrderBy(guest => guest.Left).ToArray();`",
+    "Счётчик увеличивай до сравнения.",
+    "if (line[j].Left > line[i].Right) break;"
+  ],
+  "solution": "using System.Collections.Generic;\nusing System.Linq;\n\n(string Name, double Left, double Right)[] guests =\n{\n    (\"Рен\", 8, 9),\n    (\"Мира\", 0, 2),\n    (\"Кай\", 1, 3),\n    (\"Дельта\", 2.5, 4),\n    (\"Иона\", 8.5, 10),\n};\n\nList<string> pairs = new();\nint checks = 0;\nSweep();\nConsole.WriteLine(pairs.Count == 0 ? \"никто не толкается\" : string.Join(\", \", pairs));\nConsole.WriteLine($\"проверок {checks}\");\n\nvoid Sweep()\n{\n    var line = guests.OrderBy(guest => guest.Left).ToArray();\n    for (int i = 0; i < line.Length; i++)\n    {\n        for (int j = i + 1; j < line.Length; j++)\n        {\n            checks++;\n            if (line[j].Left > line[i].Right) break;\n            pairs.Add($\"{line[i].Name}-{line[j].Name}\");\n        }\n    }\n}\n",
+  "explanation": "По такому же принципу устроена широкая фаза во многих движках. Для больших миров берут деревья коробок.",
+  "difficulty": "hard"
+}

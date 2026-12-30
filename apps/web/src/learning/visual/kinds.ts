@@ -10,5 +10,6 @@ export const visualKinds = [
     'prompt',
     'capacity',
     'lag',
+    'physics',
 ] as const;
 export type VisualKind = (typeof visualKinds)[number];

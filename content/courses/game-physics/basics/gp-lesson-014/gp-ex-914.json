@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "gp-ex-914",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Гараж стал беседкой",
+  "purpose": "Провести пулю по шагам и не пропустить щит.",
+  "request": {
+    "programId": "garage-gazebo",
+    "speaker": "ren",
+    "mood": "shy",
+    "text": "Щит опять целый, а в беседке теперь два выхода. Считай полёт по шагам, но проверяй весь путь между ними. Скажи, на каком шаге пуля встретит щит и какой у неё останется ход. Я принёс запасной гараж.",
+    "after": {
+      "mood": "laugh",
+      "text": "Щит пробит, беседка цела. Рен требует считать это мирным договором."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "На каждом шаге сравни старое и новое место со щитом. Первый щит на пути отнимает скорость."
+    }
+  },
+  "statement": "Пуля идёт шагами `speed * dt`. Каждый щит, который попал на путь шага (`before < щит <= after`), снижает скорость на `loss` (для следующего шага). Если скорость стала не больше нуля, верни `застряла в щите X`. Прошла `range`, верни `вылетела, скорость V`. Щиты идут по порядку.",
+  "starterCode": "const double dt = 0.02, range = 60, loss = 150;\ndouble[] shields = { 9.9, 10.1, 30 };\n\nConsole.WriteLine(Fly(400));\n\nstring Fly(double speed)\n{\n    double place = 0;\n    while (place < range)\n    {\n        double before = place, after = place + speed * dt;\n        foreach (double shield in shields)\n        {\n            if (Math.Abs(after - shield) < 0.1) return $\"застряла в щите {shield}\";\n        }\n        place = after;\n    }\n    return $\"вылетела, скорость {speed}\";\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "застряла в щите 30\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "loss = 150",
+          "to": "loss = 90"
+        }
+      ],
+      "expectedStdout": "вылетела, скорость 130\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "loss = 150",
+          "to": "loss = 400"
+        }
+      ],
+      "expectedStdout": "застряла в щите 9.9\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "{ 9.9, 10.1, 30 }",
+          "to": "{ 50 }"
+        }
+      ],
+      "expectedStdout": "вылетела, скорость 250\n"
+    }
+  ],
+  "hints": [
+    "`double before = place, after = place + speed * dt;`",
+    "Перебери щиты на пути этого шага.",
+    "speed -= loss; if (speed <= 0) return $\"застряла в щите {shield}\";"
+  ],
+  "solution": "const double dt = 0.02, range = 60, loss = 150;\ndouble[] shields = { 9.9, 10.1, 30 };\n\nConsole.WriteLine(Fly(400));\n\nstring Fly(double speed)\n{\n    double place = 0;\n    while (place < range)\n    {\n        double before = place, after = place + speed * dt;\n        foreach (double shield in shields)\n        {\n            if (shield <= before || shield > after) continue;\n            speed -= loss;\n            if (speed <= 0) return $\"застряла в щите {shield}\";\n        }\n        place = after;\n    }\n    return $\"вылетела, скорость {speed}\";\n}\n",
+  "explanation": "За один шаг пуля может встретить два щита сразу. Поэтому проверяют все, а не только первый.",
+  "difficulty": "hard"
+}

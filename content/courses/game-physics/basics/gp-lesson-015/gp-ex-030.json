@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "gp-ex-030",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Порог для курьера",
+  "purpose": "Решить: шагнуть, скользить или упереться.",
+  "statement": "Для препятствия известны `height` и угол `degrees` поверхности (90 это стена). Верни: `идёт`, если угол не больше `slope`; `шагает`, если угол больше, но высота не больше `step`; иначе `упёрся`.",
+  "starterCode": "const double slope = 45, step = 0.3;\n\nforeach (var (height, degrees) in new (double, double)[] { (0.2, 90), (3, 90), (5, 30) })\n{\n    Console.WriteLine($\"{height} м, {degrees}°: {Decide(height, degrees)}\");\n}\n\nstatic string Decide(double height, double degrees)\n{\n    return height <= step ? \"шагает\" : \"упёрся\";\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "0.2 м, 90°: шагает\n3 м, 90°: упёрся\n5 м, 30°: идёт\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "(0.2, 90), (3, 90), (5, 30)",
+          "to": "(0.4, 60), (0.3, 90)"
+        }
+      ],
+      "expectedStdout": "0.4 м, 60°: упёрся\n0.3 м, 90°: шагает\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "(0.2, 90), (3, 90), (5, 30)",
+          "to": "(0.1, 45), (9, 46)"
+        }
+      ],
+      "expectedStdout": "0.1 м, 45°: идёт\n9 м, 46°: упёрся\n"
+    }
+  ],
+  "hints": [
+    "Сначала проверь угол.",
+    "Потом высоту.",
+    "if (degrees <= slope) return \"идёт\";"
+  ],
+  "solution": "const double slope = 45, step = 0.3;\n\nforeach (var (height, degrees) in new (double, double)[] { (0.2, 90), (3, 90), (5, 30) })\n{\n    Console.WriteLine($\"{height} м, {degrees}°: {Decide(height, degrees)}\");\n}\n\nstatic string Decide(double height, double degrees)\n{\n    if (degrees <= slope) return \"идёт\";\n    return height <= step ? \"шагает\" : \"упёрся\";\n}\n",
+  "explanation": "Ступенька это маленькая стена. Без правила про высоту герой упирался бы в каждый бордюр.",
+  "difficulty": "medium"
+}

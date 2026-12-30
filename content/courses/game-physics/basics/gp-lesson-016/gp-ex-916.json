@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "gp-ex-916",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Лодка Кая",
+  "purpose": "Собрать плавание из силы воды, веса и сопротивления.",
+  "request": {
+    "programId": "kai-boat",
+    "speaker": "kai",
+    "mood": "laugh",
+    "text": "Лодка готова, жилет надет, чайник привязан. Спусти нас на воду по шагам: притяжение тянет, вода толкает, сопротивление успокаивает. Насколько мы осядем? В бортжурнале уже стоит «победа», стирать лень.",
+    "after": {
+      "mood": "proud",
+      "text": "Стоит на воде! В бортжурнале осталось слово «победа». Чайник подписал тоже."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Сила воды зависит от глубины: `1000 * g * area * погружение`, но погружение не меньше нуля и не больше высоты борта."
+    }
+  },
+  "statement": "`y` это место дна: ноль на поверхности, минус под водой. На каждом шаге: погружение `Math.Clamp(-y, 0, board)`, сила `1000 * g * area * погружение - mass * g - drag * speed`. Меняй скорость, потом место. Верни `утонула`, если дно ниже `-3`, иначе `осадка X м` после всех шагов.",
+  "starterCode": "const double g = 10, area = 2, board = 0.6, mass = 400, drag = 3000, dt = 0.01;\n\nConsole.WriteLine(Launch());\n\nstring Launch()\n{\n    double y = 0.5, speed = 0;\n    for (int step = 0; step < 3000; step++)\n    {\n        speed -= g * dt;\n        y += speed * dt;\n        if (y < -3) return \"утонула\";\n    }\n    return $\"осадка {-y:0.00} м\";\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "осадка 0.20 м\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "mass = 400",
+          "to": "mass = 900"
+        }
+      ],
+      "expectedStdout": "осадка 0.45 м\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "mass = 400",
+          "to": "mass = 2500"
+        }
+      ],
+      "expectedStdout": "утонула\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "area = 2",
+          "to": "area = 4"
+        }
+      ],
+      "expectedStdout": "осадка 0.10 м\n"
+    }
+  ],
+  "hints": [
+    "`double depth = Math.Clamp(-y, 0, board);`",
+    "Ускорение это сила, делённая на `mass`.",
+    "if (y < -3) return \"утонула\";"
+  ],
+  "solution": "const double g = 10, area = 2, board = 0.6, mass = 400, drag = 3000, dt = 0.01;\n\nConsole.WriteLine(Launch());\n\nstring Launch()\n{\n    double y = 0.5, speed = 0;\n    for (int step = 0; step < 3000; step++)\n    {\n        double depth = Math.Clamp(-y, 0, board);\n        double force = 1000 * g * area * depth - mass * g - drag * speed;\n        speed += force / mass * dt;\n        y += speed * dt;\n        if (y < -3) return \"утонула\";\n    }\n    return $\"осадка {-y:0.00} м\";\n}\n",
+  "explanation": "Притяжение, пружина воды, затухание: весь курс в трёх слагаемых. Дальше только добавлять.",
+  "difficulty": "hard"
+}

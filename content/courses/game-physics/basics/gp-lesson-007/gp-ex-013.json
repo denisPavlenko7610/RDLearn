@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "gp-ex-013",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Мяч из спортзала",
+  "purpose": "Найти число прыжков до заданной высоты.",
+  "statement": "Мяч падает с высоты `height`. После каждого удара высота умножается на `e * e`. Верни, сколько ударов будет, пока высота не станет меньше `low`.",
+  "starterCode": "Console.WriteLine($\"ударов: {CountHits(4, 0.7, 0.5)}\");\n\nstatic int CountHits(double height, double e, double low)\n{\n    int hits = 0;\n    if (height > low) hits++;\n    return hits;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "ударов: 3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "(4, 0.7, 0.5)",
+          "to": "(4, 0.5, 0.5)"
+        }
+      ],
+      "expectedStdout": "ударов: 2\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "(4, 0.7, 0.5)",
+          "to": "(0.2, 0.9, 0.5)"
+        }
+      ],
+      "expectedStdout": "ударов: 0\n"
+    }
+  ],
+  "hints": [
+    "Цикл `while (height >= low)`.",
+    "В теле измени высоту и прибавь удар.",
+    "height *= e * e; hits++;"
+  ],
+  "solution": "Console.WriteLine($\"ударов: {CountHits(4, 0.7, 0.5)}\");\n\nstatic int CountHits(double height, double e, double low)\n{\n    int hits = 0;\n    while (height >= low)\n    {\n        height *= e * e;\n        hits++;\n    }\n    return hits;\n}\n",
+  "explanation": "При `e = 1` такой цикл не закончится никогда. Крыша спортзала подтверждает.",
+  "difficulty": "easy"
+}

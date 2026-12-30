@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "gp-ex-032",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Занос по желанию",
+  "purpose": "Погасить скорость вбок.",
+  "statement": "Раздели скорость на часть вдоль машины и часть вбок. Верни `вдоль + вбок * (1 - grip)`. При `grip = 1` машина едет строго вперёд, при `0` скользит как по льду.",
+  "starterCode": "using System.Numerics;\n\nVector2 forward = new(0, 1);\nVector2 velocity = new(4, 10);\nforeach (float grip in new[] { 1f, 0.5f }) Console.WriteLine($\"{grip}: {Grip(velocity, forward, grip)}\");\n\nstatic Vector2 Grip(Vector2 velocity, Vector2 forward, float grip)\n{\n    return velocity * grip;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1: <0, 10>\n0.5: <2, 10>\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ 1f, 0.5f }",
+          "to": "{ 0f }"
+        }
+      ],
+      "expectedStdout": "0: <4, 10>\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ 1f, 0.5f }",
+          "to": "{ 0.25f }"
+        }
+      ],
+      "expectedStdout": "0.25: <3, 10>\n"
+    }
+  ],
+  "hints": [
+    "Вдоль: `forward * Vector2.Dot(velocity, forward)`.",
+    "Вбок это всё остальное: `velocity - along`.",
+    "return along + (velocity - along) * (1 - grip);"
+  ],
+  "solution": "using System.Numerics;\n\nVector2 forward = new(0, 1);\nVector2 velocity = new(4, 10);\nforeach (float grip in new[] { 1f, 0.5f }) Console.WriteLine($\"{grip}: {Grip(velocity, forward, grip)}\");\n\nstatic Vector2 Grip(Vector2 velocity, Vector2 forward, float grip)\n{\n    Vector2 along = forward * Vector2.Dot(velocity, forward);\n    return along + (velocity - along) * (1 - grip);\n}\n",
+  "explanation": "Дизайнер крутит одно число, и трасса становится асфальтом, гравием или катком.",
+  "difficulty": "medium"
+}

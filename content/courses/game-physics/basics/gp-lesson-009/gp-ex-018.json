@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "gp-ex-018",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Полка с книгами",
+  "purpose": "Проверить, удержится ли тело на краю.",
+  "statement": "Опора занимает по оси отрезок от `from` до `to`. Предметы заданы массой и местом. Верни `стоит`, если центр масс внутри отрезка (края подходят), иначе `падает влево` или `падает вправо`.",
+  "starterCode": "using System.Linq;\n\n(double Mass, double X)[] books = { (2, 0), (2, 1), (1, 5) };\nConsole.WriteLine(Check(books, -1, 2));\n\nstatic string Check((double Mass, double X)[] books, double from, double to)\n{\n    return books.All(book => book.X >= from && book.X <= to) ? \"стоит\" : \"падает вправо\";\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "стоит\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "(1, 5)",
+          "to": "(3, 5)"
+        }
+      ],
+      "expectedStdout": "падает вправо\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "(2, 0),",
+          "to": "(9, -2),"
+        }
+      ],
+      "expectedStdout": "стоит\n"
+    }
+  ],
+  "hints": [
+    "Сначала найди центр: взвешенное среднее.",
+    "Меньше `from`, влево. Больше `to`, вправо.",
+    "if (center < from) return \"падает влево\";"
+  ],
+  "solution": "using System.Linq;\n\n(double Mass, double X)[] books = { (2, 0), (2, 1), (1, 5) };\nConsole.WriteLine(Check(books, -1, 2));\n\nstatic string Check((double Mass, double X)[] books, double from, double to)\n{\n    double center = books.Sum(book => book.Mass * book.X) / books.Sum(book => book.Mass);\n    if (center < from) return \"падает влево\";\n    if (center > to) return \"падает вправо\";\n    return \"стоит\";\n}\n",
+  "explanation": "Книга может наполовину свисать со стола и стоять. Ровно до середины.",
+  "difficulty": "medium"
+}

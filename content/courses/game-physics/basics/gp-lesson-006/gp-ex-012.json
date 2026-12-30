@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "gp-ex-012",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Вагоны сцепились",
+  "purpose": "Сцепить несколько тел подряд.",
+  "statement": "Первый вагон едет со скоростью `speed`, остальные стоят на пути. Каждый следующий прицепляется к составу. Верни скорость состава после каждой сцепки: импульс прежний, масса растёт.",
+  "starterCode": "using System.Collections.Generic;\n\nConsole.WriteLine(string.Join(\" \", Couple(new double[] { 20, 20, 40 }, 8)));\n\nstatic List<double> Couple(double[] wagons, double speed)\n{\n    List<double> result = new();\n    for (int i = 1; i < wagons.Length; i++) result.Add(speed / (i + 1));\n    return result;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "4 2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ 20, 20, 40 }, 8",
+          "to": "{ 10, 30 }, 4"
+        }
+      ],
+      "expectedStdout": "1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ 20, 20, 40 }, 8",
+          "to": "{ 5, 5, 5, 5 }, 12"
+        }
+      ],
+      "expectedStdout": "6 4 3\n"
+    }
+  ],
+  "hints": [
+    "Посчитай импульс один раз, до цикла.",
+    "Масса состава начинается с `wagons[0]`.",
+    "mass += wagons[i]; result.Add(momentum / mass);"
+  ],
+  "solution": "using System.Collections.Generic;\n\nConsole.WriteLine(string.Join(\" \", Couple(new double[] { 20, 20, 40 }, 8)));\n\nstatic List<double> Couple(double[] wagons, double speed)\n{\n    List<double> result = new();\n    double momentum = wagons[0] * speed;\n    double mass = wagons[0];\n    for (int i = 1; i < wagons.Length; i++)\n    {\n        mass += wagons[i];\n        result.Add(momentum / mass);\n    }\n    return result;\n}\n",
+  "explanation": "Импульс не изменился ни разу. Состав всё тяжелее, поэтому всё медленнее.",
+  "difficulty": "medium"
+}

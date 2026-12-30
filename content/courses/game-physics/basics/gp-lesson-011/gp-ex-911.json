@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "gp-ex-911",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Верёвка из точек",
+  "purpose": "Собрать верёвку, которая держит длину.",
+  "request": {
+    "programId": "robot-swing",
+    "speaker": "vera",
+    "mood": "laugh",
+    "text": "Робот опять катается на маятнике. Дай ему свою верёвку. Точки есть, крюк есть. Подтяни соседние пары к длине звена. Один проход мало, проверь несколько. Робот согласен, он пристегнулся.",
+    "after": {
+      "mood": "happy",
+      "text": "Качается! Часы идут верно. Робот тоже, но в другом ритме."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Для пары найди лишнюю длину и подвинь обе точки на половину. Первую точку, крюк, не двигай."
+    }
+  },
+  "statement": "Допиши один проход: для каждой пары `(i, i + 1)` найди `delta = points[i + 1] - points[i]`, лишнее `extra = delta.Length() - link` и направление. Если `i == 0`, сдвинь только вторую точку назад на `extra`, иначе обе на половину навстречу.",
+  "starterCode": "using System.Numerics;\n\nconst int passes = 20;\nconst float link = 1;\nVector2[] points = { new(0, 0), new(2, 0), new(4, 0), new(6, 0) };\n\nfor (int pass = 0; pass < passes; pass++) Tighten();\nfor (int i = 1; i < points.Length; i++)\n{\n    Console.WriteLine($\"звено {i}: {Vector2.Distance(points[i - 1], points[i]):0.00}\");\n}\n\nvoid Tighten()\n{\n    for (int i = 0; i + 1 < points.Length; i++)\n    {\n        points[i + 1] = points[i];\n    }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "звено 1: 1.01\nзвено 2: 1.00\nзвено 3: 1.00\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "passes = 20",
+          "to": "passes = 1"
+        }
+      ],
+      "expectedStdout": "звено 1: 2.00\nзвено 2: 2.00\nзвено 3: 1.00\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "passes = 20",
+          "to": "passes = 3"
+        }
+      ],
+      "expectedStdout": "звено 1: 1.75\nзвено 2: 1.38\nзвено 3: 1.00\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "new(6, 0)",
+          "to": "new(1, -7)"
+        }
+      ],
+      "expectedStdout": "звено 1: 1.00\nзвено 2: 1.00\nзвено 3: 1.00\n"
+    }
+  ],
+  "hints": [
+    "Направление: `Vector2.Normalize(delta)`.",
+    "Крюк: `points[1] -= direction * extra;`",
+    "points[i] += direction * extra / 2; points[i + 1] -= direction * extra / 2;"
+  ],
+  "solution": "using System.Numerics;\n\nconst int passes = 20;\nconst float link = 1;\nVector2[] points = { new(0, 0), new(2, 0), new(4, 0), new(6, 0) };\n\nfor (int pass = 0; pass < passes; pass++) Tighten();\nfor (int i = 1; i < points.Length; i++)\n{\n    Console.WriteLine($\"звено {i}: {Vector2.Distance(points[i - 1], points[i]):0.00}\");\n}\n\nvoid Tighten()\n{\n    for (int i = 0; i + 1 < points.Length; i++)\n    {\n        Vector2 delta = points[i + 1] - points[i];\n        Vector2 direction = Vector2.Normalize(delta);\n        float extra = delta.Length() - link;\n        if (i == 0)\n        {\n            points[1] -= direction * extra;\n        }\n        else\n        {\n            points[i] += direction * extra / 2;\n            points[i + 1] -= direction * extra / 2;\n        }\n    }\n}\n",
+  "explanation": "Этот приём называют методом Верле с ограничениями. На нём делали верёвки, ткань и тряпичных кукол ещё в 2001 году.",
+  "difficulty": "hard"
+}

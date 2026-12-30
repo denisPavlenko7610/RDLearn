@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "gp-ex-903",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Инструкция летит неделю",
+  "purpose": "Раскрыть парашют вовремя.",
+  "request": {
+    "programId": "week-flight",
+    "speaker": "kai",
+    "mood": "laugh",
+    "text": "Следующую посылку сбрасываю с парашютом. Рано раскроешь, унесёт. Поздно, будет вмятина. Найди самую малую высоту, при которой скорость у земли безопасна. Инструкцию я приклеил.",
+    "after": {
+      "mood": "happy",
+      "text": "Посылка села мягко. В чужом районе расстроились: они уже привыкли читать наше."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Для каждой высоты раскрытия прогони падение целиком и посмотри на скорость у земли."
+    }
+  },
+  "statement": "`Land(openAt)` готов: возвращает скорость у земли, если парашют раскрыт на высоте `openAt`. Допиши `FindHeight()`: перебирай высоты от `0` до `top` с шагом `5` и верни первую, где скорость не больше `safe`. Если такой нет, верни `-1`.",
+  "starterCode": "const double g = 10, dt = 0.01, top = 200, safe = 6;\n\ndouble found = FindHeight();\nConsole.WriteLine(found < 0 ? \"не спасти\" : $\"раскрывать на {found} м, у земли {Land(found):0.0} м/с\");\n\nstatic double Land(double openAt)\n{\n    double height = top, speed = 0;\n    while (height > 0)\n    {\n        double drag = height <= openAt ? 0.4 : 0.004;\n        speed = Math.Max(0, speed + (g - drag * speed * speed) * dt);\n        height -= speed * dt;\n    }\n    return speed;\n}\n\nstatic double FindHeight()\n{\n    return top;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "раскрывать на 10 м, у земли 5.0 м/с\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "safe = 6",
+          "to": "safe = 8"
+        }
+      ],
+      "expectedStdout": "раскрывать на 5 м, у земли 7.3 м/с\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "safe = 6",
+          "to": "safe = 2"
+        }
+      ],
+      "expectedStdout": "не спасти\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "safe = 6",
+          "to": "safe = 60"
+        }
+      ],
+      "expectedStdout": "раскрывать на 0 м, у земли 44.7 м/с\n"
+    }
+  ],
+  "hints": [
+    "Обычный `for` с шагом 5, до `top` включительно.",
+    "Проверь `Land(height) <= safe`.",
+    "return -1 после цикла."
+  ],
+  "solution": "const double g = 10, dt = 0.01, top = 200, safe = 6;\n\ndouble found = FindHeight();\nConsole.WriteLine(found < 0 ? \"не спасти\" : $\"раскрывать на {found} м, у земли {Land(found):0.0} м/с\");\n\nstatic double Land(double openAt)\n{\n    double height = top, speed = 0;\n    while (height > 0)\n    {\n        double drag = height <= openAt ? 0.4 : 0.004;\n        speed = Math.Max(0, speed + (g - drag * speed * speed) * dt);\n        height -= speed * dt;\n    }\n    return speed;\n}\n\nstatic double FindHeight()\n{\n    for (double height = 0; height <= top; height += 5)\n    {\n        if (Land(height) <= safe) return height;\n    }\n    return -1;\n}\n",
+  "explanation": "Перебор плюс симуляция решают задачи, для которых формулу искать долго. Дизайнеры так подбирают половину чисел в игре.",
+  "difficulty": "hard"
+}

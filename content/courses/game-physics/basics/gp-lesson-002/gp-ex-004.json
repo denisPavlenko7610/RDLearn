@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "gp-ex-004",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Каменные тела не двигаются",
+  "purpose": "Не делить на нулевую массу.",
+  "statement": "Стена в движке это тело с массой `0`: её ничем не сдвинуть. Допиши `Push`: для массы `0` скорость не меняется, для остальных прибавь `force / mass * dt`. Верни новую скорость.",
+  "starterCode": "const double dt = 0.5;\n\nforeach (var (mass, force) in new (double, double)[] { (2, 10), (0, 10) })\n{\n    Console.WriteLine($\"{mass} кг: {Push(1, force, mass)}\");\n}\n\nstatic double Push(double speed, double force, double mass)\n{\n    return speed + force * dt;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2 кг: 3.5\n0 кг: 1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "(2, 10), (0, 10)",
+          "to": "(5, 10), (0, 500)"
+        }
+      ],
+      "expectedStdout": "5 кг: 2\n0 кг: 1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "(2, 10), (0, 10)",
+          "to": "(4, -8), (1, 0)"
+        }
+      ],
+      "expectedStdout": "4 кг: 0\n1 кг: 1\n"
+    }
+  ],
+  "hints": [
+    "Проверь массу до деления.",
+    "Для стены верни `speed` как есть.",
+    "return mass == 0 ? speed : speed + force / mass * dt;"
+  ],
+  "solution": "const double dt = 0.5;\n\nforeach (var (mass, force) in new (double, double)[] { (2, 10), (0, 10) })\n{\n    Console.WriteLine($\"{mass} кг: {Push(1, force, mass)}\");\n}\n\nstatic double Push(double speed, double force, double mass)\n{\n    return mass == 0 ? speed : speed + force / mass * dt;\n}\n",
+  "explanation": "Движки хранят не массу, а «один делить на массу». Для стены это ноль, и особый случай исчезает сам.",
+  "difficulty": "medium"
+}

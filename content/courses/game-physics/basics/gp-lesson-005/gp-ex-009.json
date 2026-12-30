@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "gp-ex-009",
+  "locale": "ru",
+  "revision": 2,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Где остановится чайник",
+  "purpose": "Посчитать тормозной путь.",
+  "statement": "Верни тормозной путь `v² / (2 · μ · g)`.",
+  "starterCode": "const double speed = 3;\nconst double g = 10;\n\nforeach (double mu in new[] { 0.05, 0.8 }) Console.WriteLine($\"μ {mu}: {GetStop(speed, mu):0.00} м\");\n\nstatic double GetStop(double speed, double mu)\n{\n    return speed / (mu * g);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "μ 0.05: 9.00 м\nμ 0.8: 0.56 м\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ 0.05, 0.8 }",
+          "to": "{ 0.4 }"
+        }
+      ],
+      "expectedStdout": "μ 0.4: 1.13 м\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "const double speed = 3;",
+          "to": "const double speed = 4;"
+        }
+      ],
+      "expectedStdout": "μ 0.05: 16.00 м\nμ 0.8: 1.00 м\n"
+    }
+  ],
+  "hints": [
+    "Квадрат скорости: `speed * speed`.",
+    "Знаменатель возьми в скобки.",
+    "return speed * speed / (2 * mu * g);"
+  ],
+  "solution": "const double speed = 3;\nconst double g = 10;\n\nforeach (double mu in new[] { 0.05, 0.8 }) Console.WriteLine($\"μ {mu}: {GetStop(speed, mu):0.00} м\");\n\nstatic double GetStop(double speed, double mu)\n{\n    return speed * speed / (2 * mu * g);\n}\n",
+  "explanation": "Чайник на воске проехал девять метров, а на сухом асфальте встал бы через полметра.",
+  "difficulty": "easy"
+}

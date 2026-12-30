@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "gp-ex-906",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Бухгалтерия вселенной",
+  "purpose": "Столкнуть два тела с любой упругостью.",
+  "request": {
+    "programId": "space-books",
+    "speaker": "aravind",
+    "mood": "happy",
+    "text": "Две тележки, лёд и я с тетрадью. Мне нужно знать скорости после удара, при любой упругости. И ещё раз импульс до и после: если не сойдётся, я буду искать, кто украл. В прошлый раз это был сквозняк.",
+    "after": {
+      "mood": "proud",
+      "text": "Сошлось. Сквозняк оправдан. Тетрадь закрыта до следующего понедельника."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Толчок один на двоих: левому с минусом, правому с плюсом."
+    }
+  },
+  "statement": "Скорость сближения `va - vb`. Толчок `J = (1 + e) * (va - vb) / (1/ma + 1/mb)`. Левое тело теряет `J / ma`, правое получает `J / mb`. Если тела не сближаются (`va <= vb`), скорости не меняются. Верни обе.",
+  "starterCode": "foreach (double e in new double[] { 0, 0.5, 1 })\n{\n    var (left, right) = Hit(2, 6, 1, 0, e);\n    Console.WriteLine($\"e {e}: {left:0.00} и {right:0.00}\");\n}\n\nstatic (double Left, double Right) Hit(double ma, double va, double mb, double vb, double e)\n{\n    return (vb, va);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "e 0: 4.00 и 4.00\ne 0.5: 3.00 и 6.00\ne 1: 2.00 и 8.00\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Hit(2, 6, 1, 0, e)",
+          "to": "Hit(5, 2, 5, -2, e)"
+        }
+      ],
+      "expectedStdout": "e 0: 0.00 и 0.00\ne 0.5: -1.00 и 1.00\ne 1: -2.00 и 2.00\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "Hit(2, 6, 1, 0, e)",
+          "to": "Hit(1, 1, 1, 3, e)"
+        }
+      ],
+      "expectedStdout": "e 0: 1.00 и 3.00\ne 0.5: 1.00 и 3.00\ne 1: 1.00 и 3.00\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "{ 0, 0.5, 1 }",
+          "to": "{ 0.25 }"
+        }
+      ],
+      "expectedStdout": "e 0.25: 3.50 и 5.00\n"
+    }
+  ],
+  "hints": [
+    "Проверь сближение в начале.",
+    "Скобки: `1 / ma + 1 / mb` это весь знаменатель.",
+    "return (va - impulse / ma, vb + impulse / mb);"
+  ],
+  "solution": "foreach (double e in new double[] { 0, 0.5, 1 })\n{\n    var (left, right) = Hit(2, 6, 1, 0, e);\n    Console.WriteLine($\"e {e}: {left:0.00} и {right:0.00}\");\n}\n\nstatic (double Left, double Right) Hit(double ma, double va, double mb, double vb, double e)\n{\n    if (va <= vb) return (va, vb);\n    double impulse = (1 + e) * (va - vb) / (1 / ma + 1 / mb);\n    return (va - impulse / ma, vb + impulse / mb);\n}\n",
+  "explanation": "Эта формула стоит в каждом физическом движке. Для трёх измерений в неё добавят направление удара.",
+  "difficulty": "hard"
+}

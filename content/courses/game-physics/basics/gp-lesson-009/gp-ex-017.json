@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "gp-ex-017",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Где у фургона середина",
+  "purpose": "Найти высоту центра масс груза.",
+  "statement": "В `load` ящики: масса и высота. Верни высоту центра масс: сумма `масса * высота`, делённая на общую массу.",
+  "starterCode": "using System.Linq;\n\n(double Mass, double Height)[] load = { (100, 0.5), (5, 2) };\nConsole.WriteLine($\"высота центра {GetCenter(load):0.00} м\");\n\nstatic double GetCenter((double Mass, double Height)[] load)\n{\n    return load.Average(box => box.Height);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "высота центра 0.57 м\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "(5, 2)",
+          "to": "(100, 2)"
+        }
+      ],
+      "expectedStdout": "высота центра 1.25 м\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "(100, 0.5),",
+          "to": "(20, 0.5), (15, 1),"
+        }
+      ],
+      "expectedStdout": "высота центра 0.88 м\n"
+    }
+  ],
+  "hints": [
+    "Две суммы: сверху и снизу дроби.",
+    "Общая масса: `load.Sum(box => box.Mass)`.",
+    "return load.Sum(box => box.Mass * box.Height) / load.Sum(box => box.Mass);"
+  ],
+  "solution": "using System.Linq;\n\n(double Mass, double Height)[] load = { (100, 0.5), (5, 2) };\nConsole.WriteLine($\"высота центра {GetCenter(load):0.00} м\");\n\nstatic double GetCenter((double Mass, double Height)[] load)\n{\n    return load.Sum(box => box.Mass * box.Height) / load.Sum(box => box.Mass);\n}\n",
+  "explanation": "Сейф внизу опускает центр, подушки наверху почти не поднимают.",
+  "difficulty": "easy"
+}

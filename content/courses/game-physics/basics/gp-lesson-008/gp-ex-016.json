@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "gp-ex-016",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Раскрутить колесо",
+  "purpose": "Посчитать вращение по шагам.",
+  "statement": "Момент инерции диска это `mass * radius² / 2`. Сила `force` приложена к ободу, значит, момент `force * radius`. За `steps` шагов по `dt` верни угловую скорость и угол (в радианах): сначала меняй скорость, потом угол.",
+  "starterCode": "const double dt = 0.1;\nconst int steps = 10;\n\nvar (speed, angle) = Spin(4, 0.5, 2);\nConsole.WriteLine($\"скорость {speed:0.00} рад/с, угол {angle:0.00} рад\");\n\nstatic (double Speed, double Angle) Spin(double mass, double radius, double force)\n{\n    double speed = 0, angle = 0;\n    speed = force * steps * dt;\n    angle = speed;\n    return (speed, angle);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "скорость 2.00 рад/с, угол 1.10 рад\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "(4, 0.5, 2)",
+          "to": "(4, 1, 2)"
+        }
+      ],
+      "expectedStdout": "скорость 1.00 рад/с, угол 0.55 рад\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "(4, 0.5, 2)",
+          "to": "(1, 0.5, 0)"
+        }
+      ],
+      "expectedStdout": "скорость 0.00 рад/с, угол 0.00 рад\n"
+    }
+  ],
+  "hints": [
+    "Угловое ускорение: момент разделить на `I`.",
+    "Дальше всё как у обычного движения.",
+    "speed += acceleration * dt; angle += speed * dt;"
+  ],
+  "solution": "const double dt = 0.1;\nconst int steps = 10;\n\nvar (speed, angle) = Spin(4, 0.5, 2);\nConsole.WriteLine($\"скорость {speed:0.00} рад/с, угол {angle:0.00} рад\");\n\nstatic (double Speed, double Angle) Spin(double mass, double radius, double force)\n{\n    double speed = 0, angle = 0;\n    double acceleration = force * radius / (mass * radius * radius / 2);\n    for (int i = 0; i < steps; i++)\n    {\n        speed += acceleration * dt;\n        angle += speed * dt;\n    }\n    return (speed, angle);\n}\n",
+  "explanation": "Тот же цикл, что в первом уроке. Поменялись только буквы.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "gp-ex-025",
+  "locale": "ru",
+  "revision": 2,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Кто стоит рядом",
+  "purpose": "Проверить пересечение двух коробок.",
+  "statement": "Верни `true`, если коробки пересекаются или касаются. Нужно перекрытие и по `x`, и по `y`.",
+  "starterCode": "Console.WriteLine(Overlap(new Box(0, 2, 0, 2), new Box(1, 3, 5, 6)));\n\nstatic bool Overlap(Box a, Box b)\n{\n    return a.Left <= b.Right && b.Left <= a.Right;\n}\n\nrecord Box(double Left, double Right, double Bottom, double Top);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "False\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "new Box(1, 3, 5, 6)",
+          "to": "new Box(1, 3, 1, 3)"
+        }
+      ],
+      "expectedStdout": "True\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "new Box(1, 3, 5, 6)",
+          "to": "new Box(4, 5, 1, 3)"
+        }
+      ],
+      "expectedStdout": "False\n"
+    }
+  ],
+  "hints": [
+    "По одной оси: `a.Left <= b.Right && b.Left <= a.Right`.",
+    "Для второй оси то же самое с `Bottom` и `Top`.",
+    "Соедини всё через `&&`."
+  ],
+  "solution": "Console.WriteLine(Overlap(new Box(0, 2, 0, 2), new Box(1, 3, 5, 6)));\n\nstatic bool Overlap(Box a, Box b)\n{\n    return a.Left <= b.Right && b.Left <= a.Right\n        && a.Bottom <= b.Top && b.Bottom <= a.Top;\n}\n\nrecord Box(double Left, double Right, double Bottom, double Top);\n",
+  "explanation": "Достаточно одной оси, где они разошлись, и дальше можно не считать.",
+  "difficulty": "easy"
+}

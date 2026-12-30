@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "gp-ex-006",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Парашют для инструкции",
+  "purpose": "Найти предельную скорость симуляцией.",
+  "statement": "Допиши цикл: на каждом шаге `speed += (g - drag * speed * speed) * dt`. Остановись, когда скорость за шаг изменилась меньше чем на `0.0001`. Верни её.",
+  "starterCode": "const double g = 10, dt = 0.01;\n\nforeach (double drag in new[] { 0.1, 2.5 }) Console.WriteLine($\"{drag}: {GetLimit(drag):0.00}\");\n\nstatic double GetLimit(double drag)\n{\n    double speed = 0;\n    speed = g / drag;\n    return speed;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "0.1: 10.00\n2.5: 2.00\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ 0.1, 2.5 }",
+          "to": "{ 0.4 }"
+        }
+      ],
+      "expectedStdout": "0.4: 5.00\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ 0.1, 2.5 }",
+          "to": "{ 10, 1.6 }"
+        }
+      ],
+      "expectedStdout": "10: 1.00\n1.6: 2.50\n"
+    }
+  ],
+  "hints": [
+    "Запомни прошлую скорость до изменения.",
+    "`do { … } while (Math.Abs(speed - before) >= 0.0001);`",
+    "before = speed; speed += (g - drag * speed * speed) * dt;"
+  ],
+  "solution": "const double g = 10, dt = 0.01;\n\nforeach (double drag in new[] { 0.1, 2.5 }) Console.WriteLine($\"{drag}: {GetLimit(drag):0.00}\");\n\nstatic double GetLimit(double drag)\n{\n    double speed = 0;\n    double before;\n    do\n    {\n        before = speed;\n        speed += (g - drag * speed * speed) * dt;\n    }\n    while (Math.Abs(speed - before) >= 0.0001);\n    return speed;\n}\n",
+  "explanation": "Симуляция сама нашла то же, что формула `√(g / drag)`. Так формулы и проверяют.",
+  "difficulty": "medium"
+}

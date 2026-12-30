@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "gp-ex-904",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Клавиша не сломана",
+  "purpose": "Простить игроку раннее и позднее нажатие.",
+  "request": {
+    "programId": "key-is-fine",
+    "speaker": "sam",
+    "mood": "worried",
+    "text": "Тренажёр говорит, что я опоздал на две сотых. Две сотых! Я моргаю дольше. Пусть прощает чуть раньше и чуть позже. Но прыгать по воздуху не давай, а то я никогда не остановлюсь.",
+    "after": {
+      "mood": "laugh",
+      "text": "Прыгаю! Сосед снизу спрашивает, скоро ли закончится тренировка. Нет."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Прыгай, когда и нажатие, и земля были не раньше чем `forgive` назад. После прыжка забудь оба."
+    }
+  },
+  "statement": "События идут по кадрам: в кадре известно, `onGround` и `pressed`. Допиши `Frame`: запомни время земли и нажатия, а если оба были не раньше чем `forgive` кадров назад, увеличь `jumps` и сбрось оба времени на `Never`.",
+  "starterCode": "const int forgive = 3, Never = -1000;\nint lastGround = Never, lastPress = Never, jumps = 0;\n\nstring ground = \"11000000\";\nstring press = \"00010000\";\nfor (int now = 0; now < ground.Length; now++) Frame(now, ground[now] == '1', press[now] == '1');\nConsole.WriteLine($\"прыжков: {jumps}\");\n\nvoid Frame(int now, bool onGround, bool pressed)\n{\n    if (onGround && pressed) jumps++;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "прыжков: 1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"11000000\"",
+          "to": "\"00000011\""
+        }
+      ],
+      "expectedStdout": "прыжков: 1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"00010000\"",
+          "to": "\"11111111\""
+        }
+      ],
+      "expectedStdout": "прыжков: 2\n"
+    }
+  ],
+  "hints": [
+    "`if (onGround) lastGround = now;` и так же для нажатия.",
+    "Условие: `now - lastGround <= forgive && now - lastPress <= forgive`.",
+    "Сброс: `lastGround = lastPress = Never;`"
+  ],
+  "solution": "const int forgive = 3, Never = -1000;\nint lastGround = Never, lastPress = Never, jumps = 0;\n\nstring ground = \"11000000\";\nstring press = \"00010000\";\nfor (int now = 0; now < ground.Length; now++) Frame(now, ground[now] == '1', press[now] == '1');\nConsole.WriteLine($\"прыжков: {jumps}\");\n\nvoid Frame(int now, bool onGround, bool pressed)\n{\n    if (onGround) lastGround = now;\n    if (pressed) lastPress = now;\n    if (now - lastGround > forgive || now - lastPress > forgive) return;\n    jumps++;\n    lastGround = lastPress = Never;\n}\n",
+  "explanation": "Считать кадрами или секундами, решай сам, но в секундах число не зависит от частоты кадров.",
+  "difficulty": "hard"
+}

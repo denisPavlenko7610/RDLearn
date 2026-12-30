@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "gp-ex-912",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Номерок для Земли",
+  "purpose": "Сравнить два метода и найти безопасный шаг.",
+  "request": {
+    "programId": "earth-ticket",
+    "speaker": "kai",
+    "mood": "laugh",
+    "text": "Земля опять в гардеробе! Там её уже кормят. Подбери самый крупный шаг, при котором она не уходит с орбиты дальше чем на 5%. Мельче считать дорого, крупнее опять гардероб.",
+    "after": {
+      "mood": "happy",
+      "text": "Земля в холле. Гардеробщица просит оставить хотя бы Луну."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Прогони каждый шаг из списка и посмотри, насколько далеко ушла планета."
+    }
+  },
+  "statement": "Допиши `GetFar(dt)`: `total / dt` шагов полуявным методом для `x = 1`, `v = 0`, `k = 1`, верни наибольшее `|x|`. И выбери из `options` наибольший шаг, где `GetFar(dt) <= limit`. Если нет, верни `0`.",
+  "starterCode": "using System.Linq;\n\nconst double total = 200, limit = 1.05;\ndouble[] options = { 0.1, 0.5, 1.0, 1.5, 2.1 };\n\nforeach (double dt in options) Console.WriteLine($\"{dt}: {(GetFar(dt) < 10 ? $\"{GetFar(dt):0.00}\" : \"в гардеробе\")}\");\nConsole.WriteLine($\"берём {Choose()}\");\n\ndouble Choose()\n{\n    return options[^1];\n}\n\nstatic double GetFar(double dt)\n{\n    double x = 1, v = 0, far = 1;\n    far = 1 + dt;\n    return far;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "0.1: 1.00\n0.5: 1.03\n1: 1.00\n1.5: 1.51\n2.1: в гардеробе\nберём 1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "limit = 1.05",
+          "to": "limit = 1.6"
+        }
+      ],
+      "expectedStdout": "0.1: 1.00\n0.5: 1.03\n1: 1.00\n1.5: 1.51\n2.1: в гардеробе\nберём 1.5\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "limit = 1.05",
+          "to": "limit = 0.5"
+        }
+      ],
+      "expectedStdout": "0.1: 1.00\n0.5: 1.03\n1: 1.00\n1.5: 1.51\n2.1: в гардеробе\nберём 0\n"
+    }
+  ],
+  "hints": [
+    "Число шагов: `(int)(total / dt)`.",
+    "Среди подходящих возьми `Max()`.",
+    "options.Where(dt => GetFar(dt) <= limit).DefaultIfEmpty(0).Max()"
+  ],
+  "solution": "using System.Linq;\n\nconst double total = 200, limit = 1.05;\ndouble[] options = { 0.1, 0.5, 1.0, 1.5, 2.1 };\n\nforeach (double dt in options) Console.WriteLine($\"{dt}: {(GetFar(dt) < 10 ? $\"{GetFar(dt):0.00}\" : \"в гардеробе\")}\");\nConsole.WriteLine($\"берём {Choose()}\");\n\ndouble Choose()\n{\n    return options.Where(dt => GetFar(dt) <= limit).DefaultIfEmpty(0).Max();\n}\n\nstatic double GetFar(double dt)\n{\n    double x = 1, v = 0, far = 1;\n    for (int step = 0; step < (int)(total / dt); step++)\n    {\n        v -= x * dt;\n        x += v * dt;\n        far = Math.Max(far, Math.Abs(x));\n    }\n    return far;\n}\n",
+  "explanation": "Так настраивают шаг в настоящих проектах: берут самый тяжёлый случай и ищут предел.",
+  "difficulty": "hard"
+}
