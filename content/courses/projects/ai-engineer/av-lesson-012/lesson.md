@@ -103,7 +103,8 @@ print([n for n in (5, 6, 7) if n in free])
 ```bug av-q-1203
 Ответы стали хуже после того, как в запрос добавили двадцать источников вместо пяти. Почему так бывает?
 ---
-sources = await gather(db, await find(db, models, question, count=20), limit=60_000) <-
+found = await find(db, models, question, count=20)
+sources = await gather(db, found, limit=60_000) <-
 > Нужный абзац утонул среди похожих. Модель внимательнее к началу и концу, а середину длинного текста читает хуже.
 ```
 
