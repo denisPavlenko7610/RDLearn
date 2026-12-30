@@ -632,6 +632,7 @@ test("publishes every course of the author preview", () => {
         "sql-basics",
         "postgresql",
         "backend-dotnet-project",
+        "ai-engineer-project",
     ]);
     assert.deepEqual(ids(generateAssets()), ids(generateAssets({includeDrafts: true})));
 });

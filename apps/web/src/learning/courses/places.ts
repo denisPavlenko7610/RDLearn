@@ -29,6 +29,15 @@ export const modulePlaces: Readonly<Record<string, PlaceId>> = {
     'bk-pages': 'signboard',
     'bk-release': 'spaceport',
     'bk-show': 'theatre',
+    // ai-engineer-project
+    'av-plan': 'bureau',
+    'av-docs': 'reception',
+    'av-search': 'library',
+    'av-answer': 'radioTower',
+    'av-agent': 'robotDock',
+    'av-safe': 'securityPost',
+    'av-quality': 'testRange',
+    'av-release': 'spaceport',
     // docker
     'dk-containers': 'port',
     'dk-images': 'factory',
