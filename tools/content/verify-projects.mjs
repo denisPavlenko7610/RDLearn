@@ -1,4 +1,4 @@
-// Builds the portfolio projects from their lessons and runs their tests: node verify-projects.mjs [course directory] [--each] [--into folder]
+// Builds the portfolio projects from their lessons and runs their tests: node verify-projects.mjs [course directory] [--each [--from lesson]] [--into folder]
 import {spawnSync} from "node:child_process";
 import {existsSync, mkdtempSync, readdirSync, rmSync} from "node:fs";
 import {tmpdir} from "node:os";
@@ -8,6 +8,7 @@ import {applyProjectBlock, readCourseLessons, readProjectBlocks, writeProject} f
 const root = resolve(import.meta.dirname, "../..");
 const args = process.argv.slice(2);
 const each = args.includes("--each");
+const from = args.includes("--from") ? args.splice(args.indexOf("--from"), 2)[1] : "";
 const into = args.includes("--into") ? args.splice(args.indexOf("--into"), 2)[1] : undefined;
 const directory = args.find((argument) => !argument.startsWith("--")) ?? "backend-dotnet";
 
@@ -30,7 +31,7 @@ try {
             if (error) throw new Error(`${id}: ${error}`);
         }
         writeProject(files, folder);
-        if (files.has("pyproject.toml") && each) console.log(id, run(pythonChecks));
+        if (files.has("pyproject.toml") && each && id >= from) console.log(id, run(pythonChecks));
         if (!files.has("Beacon.slnx")) continue;
         // The learner creates migrations with a command, and so does this check.
         const migrations = [...markdown.matchAll(/^dotnet ef migrations add (\w+).*$/gm)];
