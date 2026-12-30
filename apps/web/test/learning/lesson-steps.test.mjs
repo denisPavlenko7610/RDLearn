@@ -48,19 +48,22 @@ const longLesson = [
     'Now two boxes:',
     '- one\n- two',
     '```quiz\n? Which\n```',
-    words(50),
+    words(150),
     '### Names',
-    words(50) + ' like these:',
+    words(150) + ' like these:',
     '- first\n- second',
     words(30),
+    '```csharp run\nint b = 2;\n```',
+    'It explains the example.',
     '```pairs\na = b\n```',
+    '```quiz\n? Next\n```',
     'That is all.',
     '## Story',
     words(80),
     words(80),
 ].join('\n\n');
 
-test('a chapter comes in small steps that end with an activity', () => {
+test('a step holds a text, its example, the explanation and one question', () => {
     const {steps, chapters} = getLessonPlan(longLesson);
     assert.deepEqual(
         steps.map(({id}) => id),
@@ -69,7 +72,7 @@ test('a chapter comes in small steps that end with an activity', () => {
     assert.deepEqual(chapters.map(({first, last}) => [first, last]), [[0, 4], [5, 5], [6, 6]]);
     // The place saved before the chapter was divided is its heading.
     assert.equal(findStepIndex(steps, 'boxes'), 0);
-    assert.equal(findStepIndex(steps, 'names'), 3);
+    assert.equal(findStepIndex(steps, 'names'), 2);
     // The chapter had more steps when the place was saved.
     assert.equal(findStepIndex(steps, 'boxes~9'), 4);
 
@@ -85,9 +88,10 @@ test('rendered steps match the plan and keep every block', () => {
         pieces.map(match => match[1]),
         getLessonPlan(longLesson).steps.map(({id}) => id).filter(id => id.includes('~')),
     );
-    assert.match(pieces[0][2], /Now two boxes:[\s\S]*<li>one<\/li>[\s\S]*Which/);
-    assert.match(pieces[3][2], /a = b[\s\S]*That is all\./);
-    assert.ok(html.indexOf('A box keeps') < html.indexOf('data-piece'));
+    const [first] = html.split('data-piece');
+    assert.match(first, /A box keeps[\s\S]*Now two boxes:[\s\S]*<li>one<\/li>[\s\S]*Which/);
+    assert.match(pieces.at(-2)[2], /It explains the example\.[\s\S]*a = b/);
+    assert.match(pieces.at(-1)[2], /Next[\s\S]*That is all\./);
     assert.doesNotMatch(html, /data-piece="\d/);
     const plain = renderToStaticMarkup(React.createElement(SafeMarkdown, null, longLesson));
     assert.equal(html.replace(/<[^>]+>|\s/g, ''), plain.replace(/<[^>]+>|\s/g, ''));

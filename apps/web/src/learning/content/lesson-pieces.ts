@@ -1,6 +1,7 @@
 interface MarkdownNode {
     type: string;
     depth?: number;
+    lang?: string | null;
     ordered?: boolean | null;
     meta?: string | null;
     value?: string;
@@ -9,9 +10,11 @@ interface MarkdownNode {
 }
 
 /** Text of this length is enough for one step, even without an activity after it. */
-const enoughWords = 45;
+const enoughWords = 130;
 /** A shorter remark after the last activity of a chapter stays with that activity. */
 const fewWords = 18;
+/** A question checks the example above it, so it needs no text of its own. */
+const questions = new Set(['quiz', 'predict', 'fill', 'bug', 'order', 'pairs', 'talk', 'compare', 'work']);
 
 function countWords(node: MarkdownNode): number {
     if (node.value) return node.value.split(/\s+/).filter(word => /[\p{L}\p{N}]/u.test(word)).length;
@@ -30,15 +33,40 @@ interface Piece {
     active: boolean;
 }
 
-/** Splits one `##` chapter into small steps: a short text and the example, question or picture that follows it. */
+function isQuestion(node: MarkdownNode | undefined): boolean {
+    return node?.type === 'code' && questions.has(node.lang ?? '');
+}
+
+/** Text after an example explains that example, unless it leads to the next one. */
+function explainsPrevious(nodes: readonly MarkdownNode[], index: number, previous: Piece): boolean {
+    if (isQuestion(previous.nodes.at(-1)) || previous.words >= enoughWords) return false;
+    const rest = nodes.slice(index);
+    const next = rest.findIndex(({type, depth}) => type === 'code' || (type === 'heading' && depth! > 2));
+    const text = next < 0 ? rest : rest.slice(0, next);
+    if (text.length === 0 || endsWithColon(text.at(-1))) return false;
+    return next < 0 || rest[next].type === 'heading' || isQuestion(rest[next]);
+}
+
+/** One step holds one question, so the next one opens its own step. */
+function closesStep(node: MarkdownNode, previous: Piece): boolean {
+    return isQuestion(node) && !isQuestion(previous.nodes.at(-1));
+}
+
+/** Splits one `##` chapter into full steps: a text, its example or picture, the explanation and a question about it. */
 export function splitChapter(nodes: readonly MarkdownNode[]): MarkdownNode[][] {
     // A story or a summary reads as one page.
     if (!nodes.some(({type}) => type === 'code')) return [[...nodes]];
     const pieces: Piece[] = [];
-    for (const node of nodes) {
+    for (const [index, node] of nodes.entries()) {
         const last = pieces.at(-1);
+        if (last?.active && node.type !== 'code' && explainsPrevious(nodes, index, last)) {
+            last.nodes.push(node);
+            last.words += countWords(node);
+            continue;
+        }
         const active = node.type === 'code';
-        const continuesActive = last?.active && active && /\boutput\b/.test(node.meta ?? '');
+        const continuesActive =
+            last?.active && active && (/\boutput\b/.test(node.meta ?? '') || closesStep(node, last));
         const isLong = !!last && !active && last.words >= enoughWords && !endsWithColon(last.nodes.at(-1));
         const isSubheading = node.type === 'heading' && node.depth! > 2;
         const afterHeading = last?.nodes.at(-1)?.type === 'heading';
