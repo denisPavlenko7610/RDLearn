@@ -2,7 +2,7 @@ import {expect, test} from "@playwright/test";
 import {openDirection} from "./direction-card";
 
 test("a direction opens its road map and the locks can be removed", async ({page}) => {
-    const roadmap = await openDirection(page, "C# / .NET-разработчик");
+    const roadmap = await openDirection(page, "Fullstack .NET-разработчик");
     await expect(roadmap.getByText(/^Глубокое понимание · модул/)).toBeVisible();
     await expect(roadmap.getByText("Экспертный уровень", {exact: true}).first()).toBeVisible();
     const locked = roadmap.locator('[data-state="locked"]').filter({hasText: "C#:"}).first();

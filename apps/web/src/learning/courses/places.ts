@@ -326,7 +326,6 @@ export const modulePlaces: Readonly<Record<string, PlaceId>> = {
 export const directionPlaces: Readonly<Record<string, DrawingId>> = {
     'programming-start': 'laptop',
     'backend-dotnet': 'sharpServer',
-    'fullstack-dotnet': 'sharpBridge',
     'frontend-developer': 'page',
     'python-developer': 'snake',
     'unity-developer': 'cube',

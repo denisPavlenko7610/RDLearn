@@ -44,6 +44,7 @@ const redirects = `/api/v1/courses /content/courses.json 200
 /api/v1/exercises /content/exercises.json 200
 /api/v1/courses/:id /content/courses/:id.json 200
 /api/v1/lessons/:course/:lesson /content/lessons/:course/:lesson.json 200
+/directions/fullstack-dotnet /directions/backend-dotnet 301
 /practice/* /playground 200
 /check/* /playground 200
 `;

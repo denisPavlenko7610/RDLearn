@@ -14,7 +14,7 @@ test("verified module results open the next course without marking all lessons c
         if (!plan) throw new Error("Missing check for " + module.id);
         return {moduleId: module.id, exerciseId: plan.exercise.id, exerciseRevision: plan.exercise.revision};
     });
-    const dotnet = await openDirection(page, "C# / .NET-разработчик");
+    const dotnet = await openDirection(page, "Fullstack .NET-разработчик");
     await expect(nextLevel(dotnet).getByText(/Откроется после прохождения или зачёта: C#: основы/)).toBeVisible();
     await page.evaluate(async ({course, evidence}) => {
         const database = await new Promise<IDBDatabase>((resolve, reject) => {
@@ -52,7 +52,7 @@ test("verified module results open the next course without marking all lessons c
 test("self credit opens the shared next course in both pilot directions", async ({page}) => {
     await page.goto("/learn/csharp-intermediate");
     await expect(page.getByRole("heading", {name: "C#: глубокое понимание", exact: true})).toBeVisible();
-    const directions = ["C# / .NET-разработчик", "Unity-разработчик"];
+    const directions = ["Fullstack .NET-разработчик", "Unity-разработчик"];
     for (const title of directions) {
         const route = await openDirection(page, title);
         await expect(nextLevel(route).getByText(/Откроется после прохождения или зачёта: C#: основы/)).toBeVisible();
