@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-075",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Исправляй, но не вечно",
+  "purpose": "Собрать петлю «сделай, проверь, исправь» с пределом.",
+  "statement": "Допиши `improve(write, check)`. `write(problems)` возвращает текст (первый раз `problems` пуст), `check(text)` список проблем. Повторяй, пока проблем нет или не сделано `TRIES` попыток. Запомни **лучший** текст: с наименьшим числом проблем, при равенстве более ранний. Верни `(текст, сколько попыток, осталось проблем)`.",
+  "starterCode": "TRIES = 3\nDRAFTS = iter([\"рейс\", \"рейс 10:00 цена\", \"рейс 10:00 мест нет цена\"])\n\ndef write(problems):\n    print(\"исправляю:\", problems)\n    return next(DRAFTS)\n\ndef check(text):\n    return [word for word in (\"10:00\", \"цена\", \"собака\") if word not in text]\n\ndef improve(write, check):\n    return write([]), 1, []\n\nprint(improve(write, check))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "исправляю: []\nисправляю: ['10:00', 'цена', 'собака']\nисправляю: ['собака']\n('рейс 10:00 цена', 3, ['собака'])\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "TRIES = 3",
+          "to": "TRIES = 2"
+        }
+      ],
+      "expectedStdout": "исправляю: []\nисправляю: ['10:00', 'цена', 'собака']\n('рейс 10:00 цена', 2, ['собака'])\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"рейс 10:00 мест нет цена\"",
+          "to": "\"рейс 10:00 цена собака\""
+        }
+      ],
+      "expectedStdout": "исправляю: []\nисправляю: ['10:00', 'цена', 'собака']\nисправляю: ['собака']\n('рейс 10:00 цена собака', 3, [])\n"
+    }
+  ],
+  "hints": [
+    "Чистый результат сразу лучший, возвращай его.",
+    "Сравнивай строго: `len(problems) < len(best_problems)`.",
+    "problems = check(text); if best is None or len(problems) < len(best[1]): best = (text, problems)"
+  ],
+  "solution": "TRIES = 3\nDRAFTS = iter([\"рейс\", \"рейс 10:00 цена\", \"рейс 10:00 мест нет цена\"])\n\ndef write(problems):\n    print(\"исправляю:\", problems)\n    return next(DRAFTS)\n\ndef check(text):\n    return [word for word in (\"10:00\", \"цена\", \"собака\") if word not in text]\n\ndef improve(write, check):\n    best, problems = None, []\n    for attempt in range(1, TRIES + 1):\n        text = write(problems)\n        problems = check(text)\n        if best is None or len(problems) < len(best[1]):\n            best = (text, problems)\n        if not problems:\n            break\n    return best[0], attempt, best[1]\n\nprint(improve(write, check))\n",
+  "explanation": "Последняя попытка не обязательно лучшая: исправляя одно, модель ломает другое.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-073",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Что пора разрешить",
+  "purpose": "Решить по журналу, какие действия больше не требуют согласия.",
+  "statement": "Журнал: пары `(вид, ответ)`, ответ `\"да\"`, `\"правка\"` или `\"нет\"`, от старых к новым. Допиши `ready(log)`: верни отсортированный список видов, у которых последние `STREAK` ответов все `\"да\"`, и вида нет в `NEVER`.",
+  "starterCode": "STREAK = 3\nNEVER = {\"удаление\"}\nLOG = [\n    (\"возврат\", \"правка\"), (\"возврат\", \"да\"), (\"удаление\", \"да\"), (\"возврат\", \"да\"),\n    (\"письмо\", \"да\"), (\"удаление\", \"да\"), (\"возврат\", \"да\"), (\"письмо\", \"нет\"),\n    (\"удаление\", \"да\"), (\"письмо\", \"да\"), (\"письмо\", \"да\"),\n]\n\ndef ready(log):\n    return sorted({kind for kind, answer in log})\n\nprint(ready(LOG))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "['возврат']\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "STREAK = 3",
+          "to": "STREAK = 2"
+        }
+      ],
+      "expectedStdout": "['возврат', 'письмо']\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "NEVER = {\"удаление\"}",
+          "to": "NEVER = {\"возврат\"}"
+        }
+      ],
+      "expectedStdout": "['удаление']\n"
+    }
+  ],
+  "hints": [
+    "Собери ответы по видам в словарь списков.",
+    "Нужны последние `STREAK` ответов, и их должно хватать.",
+    "answers[-STREAK:] == [\"да\"] * STREAK"
+  ],
+  "solution": "STREAK = 3\nNEVER = {\"удаление\"}\nLOG = [\n    (\"возврат\", \"правка\"), (\"возврат\", \"да\"), (\"удаление\", \"да\"), (\"возврат\", \"да\"),\n    (\"письмо\", \"да\"), (\"удаление\", \"да\"), (\"возврат\", \"да\"), (\"письмо\", \"нет\"),\n    (\"удаление\", \"да\"), (\"письмо\", \"да\"), (\"письмо\", \"да\"),\n]\n\ndef ready(log):\n    kinds = {}\n    for kind, answer in log:\n        kinds.setdefault(kind, []).append(answer)\n    return sorted(kind for kind, answers in kinds.items() if kind not in NEVER and answers[-STREAK:] == [\"да\"] * STREAK)\n\nprint(ready(LOG))\n",
+  "explanation": "`NEVER` это решение людей. Никакая статистика его не отменяет.",
+  "difficulty": "medium"
+}

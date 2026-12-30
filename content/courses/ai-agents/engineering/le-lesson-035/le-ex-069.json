@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-069",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Свой движок",
+  "purpose": "Собрать маленький движок графа с правилами слияния и пределом.",
+  "statement": "Допиши `run(nodes, edges, merge, state)`. Начни с узла `\"старт\"`. Узел возвращает изменения: поля из `merge` соедини `merge[поле](старое, новое)`, остальные замени. Следующий узел: `edges[имя]`, это строка или функция от состояния. На `\"конец\"` остановись. После `LIMIT` узлов остановись тоже. Верни `(состояние, список имён)`. Исходное состояние не меняй.",
+  "starterCode": "LIMIT = 10\n\nNODES = {\n    \"старт\": lambda s: {\"notes\": [], \"answer\": \"думаю\"},\n    \"искать\": lambda s: {\"notes\": [f\"з{len(s['notes'])}\"]},\n    \"писать\": lambda s: {\"answer\": \"+\".join(s[\"notes\"])},\n}\nEDGES = {\n    \"старт\": \"искать\",\n    \"искать\": lambda s: \"писать\" if len(s[\"notes\"]) >= 3 else \"искать\",\n    \"писать\": \"конец\",\n}\n\ndef run(nodes, edges, merge, state):\n    return state | nodes[\"старт\"](state), [\"старт\"]\n\nbegin = {\"notes\": [], \"answer\": \"\"}\nstate, path = run(NODES, EDGES, {\"notes\": lambda old, new: old + new}, begin)\nprint(state)\nprint(path)\nprint(begin)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "{'notes': ['з0', 'з1', 'з2'], 'answer': 'з0+з1+з2'}\n['старт', 'искать', 'искать', 'искать', 'писать']\n{'notes': [], 'answer': ''}\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "LIMIT = 10",
+          "to": "LIMIT = 2"
+        }
+      ],
+      "expectedStdout": "{'notes': ['з0'], 'answer': 'думаю'}\n['старт', 'искать']\n{'notes': [], 'answer': ''}\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": ">= 3",
+          "to": ">= 1"
+        }
+      ],
+      "expectedStdout": "{'notes': ['з0'], 'answer': 'з0'}\n['старт', 'искать', 'писать']\n{'notes': [], 'answer': ''}\n"
+    }
+  ],
+  "hints": [
+    "Начни с копии: `state = dict(state)`.",
+    "Условие цикла: `while name != \"конец\" and len(path) < LIMIT`.",
+    "then = edges[name]; name = then(state) if callable(then) else then"
+  ],
+  "solution": "LIMIT = 10\n\nNODES = {\n    \"старт\": lambda s: {\"notes\": [], \"answer\": \"думаю\"},\n    \"искать\": lambda s: {\"notes\": [f\"з{len(s['notes'])}\"]},\n    \"писать\": lambda s: {\"answer\": \"+\".join(s[\"notes\"])},\n}\nEDGES = {\n    \"старт\": \"искать\",\n    \"искать\": lambda s: \"писать\" if len(s[\"notes\"]) >= 3 else \"искать\",\n    \"писать\": \"конец\",\n}\n\ndef run(nodes, edges, merge, state):\n    state, name, path = dict(state), \"старт\", []\n    while name != \"конец\" and len(path) < LIMIT:\n        path.append(name)\n        for key, value in nodes[name](state).items():\n            state[key] = merge[key](state[key], value) if key in merge else value\n        then = edges[name]\n        name = then(state) if callable(then) else then\n    return state, path\n\nbegin = {\"notes\": [], \"answer\": \"\"}\nstate, path = run(NODES, EDGES, {\"notes\": lambda old, new: old + new}, begin)\nprint(state)\nprint(path)\nprint(begin)\n",
+  "explanation": "Двадцать строк, и у тебя есть то, что в больших фреймворках называется «граф состояний».",
+  "difficulty": "hard"
+}

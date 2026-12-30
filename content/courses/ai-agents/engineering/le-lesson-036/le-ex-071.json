@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-071",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Прочитай правила из типа",
+  "purpose": "Понять, откуда LangGraph берёт правила слияния.",
+  "statement": "LangGraph достаёт правило из `Annotated`. Допиши `reducers(state_type)`: верни словарь `поле: функция` для полей с `Annotated`, где вторым указана вызываемая функция. Затем `apply(state_type, state, changes)`: новое состояние; неизвестное поле в `changes`: `KeyError` с его именем.",
+  "starterCode": "import operator\nfrom typing import Annotated, TypedDict, get_type_hints\n\nclass State(TypedDict):\n    question: str\n    notes: Annotated[list[str], operator.add]\n    money: Annotated[int, operator.add]\n\ndef reducers(state_type):\n    return {}\n\ndef apply(state_type, state, changes):\n    return {**state, **changes}\n\nprint(sorted(reducers(State)))\ntry:\n    print(apply(State, {\"question\": \"рейс\", \"notes\": [\"а\"], \"money\": 1}, {\"notes\": [\"б\"], \"money\": 2}))\nexcept KeyError as error:\n    print(\"нет поля\", error)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "['money', 'notes']\n{'question': 'рейс', 'notes': ['а', 'б'], 'money': 3}\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"money\": 2",
+          "to": "\"monye\": 2"
+        }
+      ],
+      "expectedStdout": "['money', 'notes']\nнет поля 'monye'\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "Annotated[int, operator.add]",
+          "to": "int"
+        }
+      ],
+      "expectedStdout": "['notes']\n{'question': 'рейс', 'notes': ['а', 'б'], 'money': 2}\n"
+    }
+  ],
+  "hints": [
+    "`get_type_hints(state_type, include_extras=True)` вернёт типы вместе с `Annotated`.",
+    "У `Annotated` есть `__metadata__`: кортеж того, что после типа.",
+    "if name not in hints: raise KeyError(name)"
+  ],
+  "solution": "import operator\nfrom typing import Annotated, TypedDict, get_type_hints\n\nclass State(TypedDict):\n    question: str\n    notes: Annotated[list[str], operator.add]\n    money: Annotated[int, operator.add]\n\ndef reducers(state_type):\n    hints = get_type_hints(state_type, include_extras=True)\n    return {\n        name: hint.__metadata__[0]\n        for name, hint in hints.items()\n        if hasattr(hint, \"__metadata__\") and callable(hint.__metadata__[0])\n    }\n\ndef apply(state_type, state, changes):\n    hints, rules, result = get_type_hints(state_type), reducers(state_type), dict(state)\n    for name, value in changes.items():\n        if name not in hints:\n            raise KeyError(name)\n        result[name] = rules[name](state[name], value) if name in rules else value\n    return result\n\nprint(sorted(reducers(State)))\ntry:\n    print(apply(State, {\"question\": \"рейс\", \"notes\": [\"а\"], \"money\": 1}, {\"notes\": [\"б\"], \"money\": 2}))\nexcept KeyError as error:\n    print(\"нет поля\", error)\n",
+  "explanation": "Опечатка в имени поля теперь видна сразу, а не через три узла.",
+  "difficulty": "medium"
+}

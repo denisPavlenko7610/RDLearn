@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-072",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Согласие на точное действие",
+  "purpose": "Не выполнить то, на что человек не соглашался.",
+  "statement": "Допиши класс `Gate`. `ask(action)` сохраняет копию действия и возвращает номер: `1`, `2`, … `answer(number, choice, change=None)`: неизвестный или уже закрытый номер: `\"закрыт\"`; `\"нет\"`: `\"отказ\"`; `\"да\"`: примени правки из `change`, но менять можно только поля из `EDITABLE`, иначе `\"нельзя менять: <поле>\"` (вопрос остаётся открытым); затем верни `run(действие)`.",
+  "starterCode": "EDITABLE = {\"amount\", \"comment\"}\n\ndef run(action):\n    return f\"{action['to']} получает {action['amount']}\"\n\nclass Gate:\n    def ask(self, action):\n        self.action = action\n        return 1\n\n    def answer(self, number, choice, change=None):\n        return run(self.action)\n\ngate = Gate()\naction = {\"to\": \"Лада\", \"amount\": 30}\nprint(gate.ask(action))\naction[\"amount\"] = 3000\nprint(gate.answer(1, \"да\", {\"amount\": 25}))\nprint(gate.answer(1, \"да\"))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1\nЛада получает 25\nзакрыт\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "gate.answer(1, \"да\", {\"amount\": 25})",
+          "to": "gate.answer(1, \"да\", {\"to\": \"Кай\"})"
+        }
+      ],
+      "expectedStdout": "1\nнельзя менять: to\nЛада получает 30\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "gate.answer(1, \"да\", {\"amount\": 25})",
+          "to": "gate.answer(1, \"нет\")"
+        }
+      ],
+      "expectedStdout": "1\nотказ\nзакрыт\n"
+    }
+  ],
+  "hints": [
+    "Копия нужна, потому что агент может поменять словарь после вопроса.",
+    "Сначала найди чужое поле, и только потом закрывай вопрос.",
+    "bad = next((name for name in change or {} if name not in EDITABLE), None)"
+  ],
+  "solution": "EDITABLE = {\"amount\", \"comment\"}\n\ndef run(action):\n    return f\"{action['to']} получает {action['amount']}\"\n\nclass Gate:\n    def __init__(self):\n        self.waiting, self.count = {}, 0\n\n    def ask(self, action):\n        self.count += 1\n        self.waiting[self.count] = dict(action)\n        return self.count\n\n    def answer(self, number, choice, change=None):\n        if number not in self.waiting:\n            return \"закрыт\"\n        bad = next((name for name in change or {} if name not in EDITABLE), None)\n        if choice == \"да\" and bad:\n            return f\"нельзя менять: {bad}\"\n        action = self.waiting.pop(number)\n        return run(action | (change or {})) if choice == \"да\" else \"отказ\"\n\ngate = Gate()\naction = {\"to\": \"Лада\", \"amount\": 30}\nprint(gate.ask(action))\naction[\"amount\"] = 3000\nprint(gate.answer(1, \"да\", {\"amount\": 25}))\nprint(gate.answer(1, \"да\"))\n",
+  "explanation": "Получателя менять нельзя намеренно: это уже другое действие, и спрашивать надо заново.",
+  "difficulty": "medium"
+}

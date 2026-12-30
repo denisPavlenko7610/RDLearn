@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-070",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Проверь схему до запуска",
+  "purpose": "Найти ошибки в графе, не запуская его.",
+  "statement": "Граф задан словарём `узел: список возможных следующих`. Допиши `check(graph)`: верни отсортированный список проблем. `\"нет узла X\"`: стрелка ведёт в неописанный узел (кроме `\"конец\"`). `\"не попасть в X\"`: узел недостижим из `\"старт\"`. `\"не выйти\"`: из `\"старт\"` нельзя дойти до `\"конец\"`.",
+  "starterCode": "GRAPH = {\n    \"старт\": [\"искать\"],\n    \"искать\": [\"искать\", \"писать\"],\n    \"писать\": [\"проверить\"],\n    \"проверить\": [\"конец\", \"писать\"],\n    \"архив\": [\"конец\"],\n}\n\ndef check(graph):\n    return []\n\nprint(check(GRAPH))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "['не попасть в архив']\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"писать\": [\"проверить\"]",
+          "to": "\"писать\": [\"искать\"]"
+        }
+      ],
+      "expectedStdout": "['не выйти', 'не попасть в архив', 'не попасть в проверить']\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"старт\": [\"искать\"]",
+          "to": "\"старт\": [\"искать\", \"отдых\"]"
+        }
+      ],
+      "expectedStdout": "['не попасть в архив', 'нет узла отдых']\n"
+    }
+  ],
+  "hints": [
+    "Обойди граф от «старт», собирая посещённые имена.",
+    "Для неописанных узлов бери `graph.get(name, [])`.",
+    "if \"конец\" not in seen: problems.add(\"не выйти\")"
+  ],
+  "solution": "GRAPH = {\n    \"старт\": [\"искать\"],\n    \"искать\": [\"искать\", \"писать\"],\n    \"писать\": [\"проверить\"],\n    \"проверить\": [\"конец\", \"писать\"],\n    \"архив\": [\"конец\"],\n}\n\ndef check(graph):\n    seen, queue = set(), [\"старт\"]\n    while queue:\n        name = queue.pop()\n        if name not in seen:\n            seen.add(name)\n            queue += graph.get(name, [])\n    problems = {f\"нет узла {other}\" for others in graph.values() for other in others if other not in graph and other != \"конец\"}\n    problems |= {f\"не попасть в {name}\" for name in graph if name not in seen}\n    if \"конец\" not in seen:\n        problems.add(\"не выйти\")\n    return sorted(problems)\n\nprint(check(GRAPH))\n",
+  "explanation": "Большие фреймворки делают такую же проверку при сборке графа, до первого запроса к модели.",
+  "difficulty": "medium"
+}

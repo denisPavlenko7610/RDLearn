@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-074",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Волны работы",
+  "purpose": "Разложить план на волны, в которых шаги идут одновременно.",
+  "statement": "Допиши `waves(needs, failed)`. `needs`: словарь `шаг: список зависимостей`. Верни список волн, в волне имена по алфавиту. Шаги из `failed` выполняются, но считаются неудачными: всё, что от них зависит (и дальше по цепочке), не запускается. Верни `(волны, пропущенные по алфавиту)`.",
+  "starterCode": "NEEDS = {\n    \"рейсы\": [],\n    \"собака\": [],\n    \"цена\": [\"рейсы\"],\n    \"письмо\": [\"рейсы\", \"собака\"],\n    \"отчёт\": [\"письмо\", \"цена\"],\n}\n\ndef waves(needs, failed):\n    return [sorted(needs)], []\n\nprint(waves(NEEDS, set()))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "([['рейсы', 'собака'], ['письмо', 'цена'], ['отчёт']], [])\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "waves(NEEDS, set())",
+          "to": "waves(NEEDS, {\"рейсы\"})"
+        }
+      ],
+      "expectedStdout": "([['рейсы', 'собака']], ['отчёт', 'письмо', 'цена'])\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"письмо\": [\"рейсы\", \"собака\"]",
+          "to": "\"письмо\": [\"отчёт\"]"
+        }
+      ],
+      "expectedStdout": "([['рейсы', 'собака'], ['цена']], ['отчёт', 'письмо'])\n"
+    }
+  ],
+  "hints": [
+    "В волну идут шаги, у которых все зависимости выполнены успешно.",
+    "После волны добавь её шаги в `started`, а в `done` только удачные.",
+    "wave = sorted(n for n in needs if n not in started and set(needs[n]) <= done)"
+  ],
+  "solution": "NEEDS = {\n    \"рейсы\": [],\n    \"собака\": [],\n    \"цена\": [\"рейсы\"],\n    \"письмо\": [\"рейсы\", \"собака\"],\n    \"отчёт\": [\"письмо\", \"цена\"],\n}\n\ndef waves(needs, failed):\n    result, started, done = [], set(), set()\n    while True:\n        wave = sorted(n for n in needs if n not in started and set(needs[n]) <= done)\n        if not wave:\n            return result, sorted(set(needs) - started)\n        result.append(wave)\n        started |= set(wave)\n        done |= set(wave) - failed\n\nprint(waves(NEEDS, set()))\n",
+  "explanation": "Письмо не отправится, если рейсы не нашлись. Но правила о собаке всё равно узнают, они пригодятся.",
+  "difficulty": "hard"
+}
