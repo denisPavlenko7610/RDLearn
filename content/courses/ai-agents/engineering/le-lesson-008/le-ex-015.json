@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-015",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Пачка с потерями",
+  "purpose": "Разобрать письма параллельно и не потерять годные из-за одного битого.",
+  "statement": "Допиши `run(letters)`: спроси `model` для каждого письма, не больше `LIMIT` одновременно. Верни пару: словарь `письмо: ответ` для удачных и список писем, которые упали, в исходном порядке.",
+  "starterCode": "import asyncio\n\nLIMIT = 2\n\nasync def model(letter):\n    await asyncio.sleep(0)\n    if not letter.isalpha():\n        raise ValueError(letter)\n    return len(letter)\n\nasync def run(letters):\n    return {letter: await model(letter) for letter in letters}, []\n\nprint(asyncio.run(run([\"да\", \"\", \"нет\", \"!\"])))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "({'да': 2, 'нет': 3}, ['', '!'])\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"да\", \"\", \"нет\", \"!\"]",
+          "to": "[\"один\", \"два\"]"
+        }
+      ],
+      "expectedStdout": "({'один': 4, 'два': 3}, [])\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[\"да\", \"\", \"нет\", \"!\"]",
+          "to": "[\"\", \"!\"]"
+        }
+      ],
+      "expectedStdout": "({}, ['', '!'])\n"
+    }
+  ],
+  "hints": [
+    "Внутри `run` создай `asyncio.Semaphore(LIMIT)` и функцию `one`.",
+    "`gather(..., return_exceptions=True)` вернёт ошибки вместе с ответами.",
+    "for letter, result in zip(letters, results): isinstance(result, Exception)"
+  ],
+  "solution": "import asyncio\n\nLIMIT = 2\n\nasync def model(letter):\n    await asyncio.sleep(0)\n    if not letter.isalpha():\n        raise ValueError(letter)\n    return len(letter)\n\nasync def run(letters):\n    limit = asyncio.Semaphore(LIMIT)\n\n    async def one(letter):\n        async with limit:\n            return await model(letter)\n\n    results = await asyncio.gather(*(one(letter) for letter in letters), return_exceptions=True)\n    good, bad = {}, []\n    for letter, result in zip(letters, results):\n        if isinstance(result, Exception):\n            bad.append(letter)\n        else:\n            good[letter] = result\n    return good, bad\n\nprint(asyncio.run(run([\"да\", \"\", \"нет\", \"!\"])))\n",
+  "explanation": "Упавшие письма вернулись списком: их можно отправить второй раз отдельной пачкой.",
+  "difficulty": "medium"
+}

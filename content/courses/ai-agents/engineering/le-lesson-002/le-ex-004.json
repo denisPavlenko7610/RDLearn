@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-004",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Модель из настроек",
+  "purpose": "Собрать модель по настройкам и заметить ошибку при запуске.",
+  "statement": "Допиши `make(settings)`: имя модели лежит в `LLM`, по умолчанию `\"fake\"`. Для моделей из `NEED_KEY` в настройках должен быть непустой `KEY`. Верни `\"готово: имя\"`. Неизвестное имя: `\"нет такой модели: имя\"`. Нет ключа: `\"нужен ключ: имя\"`.",
+  "starterCode": "KNOWN = {\"fake\", \"local\", \"cloud\"}\nNEED_KEY = {\"cloud\"}\n\ndef make(settings):\n    return \"готово: \" + settings[\"LLM\"]\n\nprint(make({\"LLM\": \"cloud\"}))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "нужен ключ: cloud\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{\"LLM\": \"cloud\"}",
+          "to": "{\"LLM\": \"cloud\", \"KEY\": \"abc\"}"
+        }
+      ],
+      "expectedStdout": "готово: cloud\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{\"LLM\": \"cloud\"}",
+          "to": "{}"
+        }
+      ],
+      "expectedStdout": "готово: fake\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "{\"LLM\": \"cloud\"}",
+          "to": "{\"LLM\": \"clod\", \"KEY\": \"abc\"}"
+        }
+      ],
+      "expectedStdout": "нет такой модели: clod\n"
+    }
+  ],
+  "hints": [
+    "`settings.get(\"LLM\", \"fake\")` даёт имя или значение по умолчанию.",
+    "Сначала проверь имя, потом ключ.",
+    "if name in NEED_KEY and not settings.get(\"KEY\")"
+  ],
+  "solution": "KNOWN = {\"fake\", \"local\", \"cloud\"}\nNEED_KEY = {\"cloud\"}\n\ndef make(settings):\n    name = settings.get(\"LLM\", \"fake\")\n    if name not in KNOWN:\n        return \"нет такой модели: \" + name\n    if name in NEED_KEY and not settings.get(\"KEY\"):\n        return \"нужен ключ: \" + name\n    return \"готово: \" + name\n\nprint(make({\"LLM\": \"cloud\"}))\n",
+  "explanation": "Сообщение называет, чего не хватает, но сам ключ никогда не печатает: журнал читают многие.",
+  "difficulty": "medium"
+}

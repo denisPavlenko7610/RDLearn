@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-002",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Коду своё, модели своё",
+  "purpose": "Решать точные вопросы кодом и отправлять в модель только остальные.",
+  "statement": "Допиши `route(text)`. Есть слово «билет» и цифры: верни «код: номер», где номер это все цифры текста подряд. Просят «человек»: верни «человек». Во всех остальных случаях верни «модель». Регистр букв не важен.",
+  "starterCode": "def route(text):\n    return \"модель\"\n\nprint(route(\"Где мой билет 1042?\"))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "код: 1042\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"Где мой билет 1042?\"",
+          "to": "\"Позовите ЧЕЛОВЕКА, билет 7 пропал\""
+        }
+      ],
+      "expectedStdout": "человек\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"Где мой билет 1042?\"",
+          "to": "\"Билет в театр, посоветуйте\""
+        }
+      ],
+      "expectedStdout": "модель\n"
+    }
+  ],
+  "hints": [
+    "`text.lower()` избавит от больших букв.",
+    "Цифры собирает `\"\".join(c for c in text if c.isdigit())`.",
+    "Просьбу позвать человека проверь первой: её нельзя пропустить."
+  ],
+  "solution": "def route(text):\n    text = text.lower()\n    if \"человек\" in text:\n        return \"человек\"\n    digits = \"\".join(c for c in text if c.isdigit())\n    if \"билет\" in text and digits:\n        return \"код: \" + digits\n    return \"модель\"\n\nprint(route(\"Где мой билет 1042?\"))\n",
+  "explanation": "Просьба позвать человека всегда сильнее остального. Помощник, который не отпускает к человеку, злит больше, чем полезен.",
+  "difficulty": "medium"
+}

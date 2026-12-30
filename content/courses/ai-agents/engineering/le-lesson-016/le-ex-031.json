@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-031",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Отчёт о правке",
+  "purpose": "Сравнить два прогона и решить, выпускать ли новый промпт.",
+  "statement": "Допиши `report(old, new)`: оба словаря `вопрос: верно ли`. Верни строку `\"+починок -поломок решение\"`. Решение: `\"стоп\"`, если сломался хоть один вопрос из `CRITICAL`; `\"выпускать\"`, если починок больше, чем поломок; иначе `\"подумать\"`.",
+  "starterCode": "CRITICAL = {\"аптека\"}\n\ndef report(old, new):\n    return f\"+{sum(new.values()) - sum(old.values())}\"\n\nold = {\"порт\": True, \"мэр\": False, \"собака\": True, \"аптека\": True}\nnew = old | {\"мэр\": True, \"собака\": False}\nprint(report(old, new))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "+1 -1 подумать\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"собака\": False",
+          "to": "\"собака\": True"
+        }
+      ],
+      "expectedStdout": "+1 -0 выпускать\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"собака\": False",
+          "to": "\"аптека\": False"
+        }
+      ],
+      "expectedStdout": "+1 -1 стоп\n"
+    }
+  ],
+  "hints": [
+    "Пройди по вопросам из `old`.",
+    "Сломался: был `True`, стал `False`.",
+    "any(q in CRITICAL for q in broken)"
+  ],
+  "solution": "CRITICAL = {\"аптека\"}\n\ndef report(old, new):\n    fixed = [q for q in old if not old[q] and new.get(q)]\n    broken = [q for q in old if old[q] and not new.get(q)]\n    if any(q in CRITICAL for q in broken):\n        verdict = \"стоп\"\n    elif len(fixed) > len(broken):\n        verdict = \"выпускать\"\n    else:\n        verdict = \"подумать\"\n    return f\"+{len(fixed)} -{len(broken)} {verdict}\"\n\nold = {\"порт\": True, \"мэр\": False, \"собака\": True, \"аптека\": True}\nnew = old | {\"мэр\": True, \"собака\": False}\nprint(report(old, new))\n",
+  "explanation": "Важные вопросы проверяются отдельно: никакой прирост не окупит сломанный ответ про лекарства.",
+  "difficulty": "medium"
+}

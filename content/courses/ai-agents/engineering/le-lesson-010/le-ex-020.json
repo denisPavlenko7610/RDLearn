@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-020",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Каскад с проверкой",
+  "purpose": "Звать сильную модель только тогда, когда слабая не прошла проверку.",
+  "statement": "Допиши `ask(question, facts)`. Сначала спроси `small`. Её ответ годен, если он есть среди `facts`. Иначе спроси `large` и проверь так же. Если не прошёл и он, верни «человек». Верни пару: ответ и сколько потрачено (`COST`).",
+  "starterCode": "COST = {\"small\": 1, \"large\": 10}\n\ndef small(question):\n    return \"открыт\"\n\ndef large(question):\n    return \"с 6 до 22\"\n\ndef ask(question, facts):\n    return small(question), 1\n\nprint(ask(\"порт?\", [\"с 6 до 22\"]))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "('с 6 до 22', 11)\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"с 6 до 22\"]",
+          "to": "[\"закрыт на ремонт\"]"
+        }
+      ],
+      "expectedStdout": "('человек', 11)\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[\"с 6 до 22\"]",
+          "to": "[\"открыт\"]"
+        }
+      ],
+      "expectedStdout": "('открыт', 1)\n"
+    }
+  ],
+  "hints": [
+    "Перебирай пары `(\"small\", small), (\"large\", large)` циклом.",
+    "Деньги прибавляй до проверки: неверный ответ тоже оплачен.",
+    "После цикла верни `\"человек\", spent`."
+  ],
+  "solution": "COST = {\"small\": 1, \"large\": 10}\n\ndef small(question):\n    return \"открыт\"\n\ndef large(question):\n    return \"с 6 до 22\"\n\ndef ask(question, facts):\n    spent = 0\n    for name, model in [(\"small\", small), (\"large\", large)]:\n        answer = model(question)\n        spent += COST[name]\n        if answer in facts:\n            return answer, spent\n    return \"человек\", spent\n\nprint(ask(\"порт?\", [\"с 6 до 22\"]))\n",
+  "explanation": "Уверенность модели мы не спрашивали. Решил внешний признак: ответ есть в документах.",
+  "difficulty": "hard"
+}

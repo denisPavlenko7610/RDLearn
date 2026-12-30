@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-009",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Собери поток",
+  "purpose": "Прочитать события потока и заметить обрыв.",
+  "statement": "Допиши `collect(events)`: склей текст событий `text`, пропусти незнакомые. Верни пару: текст и состояние. Состояние берётся из поля `stop` события `done`. Если `done` не пришло, состояние `\"обрыв\"`. Событие `error` сразу возвращает собранный текст и `\"ошибка\"`.",
+  "starterCode": "def collect(events):\n    return \"\", \"end\"\n\nevents = [{\"type\": \"text\", \"text\": \"Порт \"}, {\"type\": \"text\", \"text\": \"открыт\"}, {\"type\": \"done\", \"stop\": \"end\"}]\nprint(collect(events))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "('Порт открыт', 'end')\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{\"type\": \"done\", \"stop\": \"end\"}",
+          "to": "{\"type\": \"ping\"}"
+        }
+      ],
+      "expectedStdout": "('Порт открыт', 'обрыв')\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{\"type\": \"done\", \"stop\": \"end\"}",
+          "to": "{\"type\": \"error\"}"
+        }
+      ],
+      "expectedStdout": "('Порт открыт', 'ошибка')\n"
+    }
+  ],
+  "hints": [
+    "Начни с `text = \"\"` и состояния `\"обрыв\"`.",
+    "Событие `error` возвращает результат прямо из цикла.",
+    "elif event[\"type\"] == \"done\": state = event[\"stop\"]"
+  ],
+  "solution": "def collect(events):\n    text, state = \"\", \"обрыв\"\n    for event in events:\n        if event[\"type\"] == \"text\":\n            text += event[\"text\"]\n        elif event[\"type\"] == \"done\":\n            state = event[\"stop\"]\n        elif event[\"type\"] == \"error\":\n            return text, \"ошибка\"\n    return text, state\n\nevents = [{\"type\": \"text\", \"text\": \"Порт \"}, {\"type\": \"text\", \"text\": \"открыт\"}, {\"type\": \"done\", \"stop\": \"end\"}]\nprint(collect(events))\n",
+  "explanation": "Начальное значение «обрыв» честное: пока конца не видели, ответ не целый.",
+  "difficulty": "medium"
+}

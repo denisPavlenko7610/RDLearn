@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-008",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Предохранитель",
+  "purpose": "Перестать спрашивать упавший сервис и вернуться к нему позже.",
+  "statement": "Допиши метод `ask(now, works)`. Если предохранитель отдыхает (`now < self.until`), верни «запасной». Иначе спроси: `works` говорит, удался ли запрос. Удача обнуляет счёт и возвращает «ответ». Неудача увеличивает счёт, при счёте `LIMIT` и больше ставит отдых до `now + REST`, и возвращает «ошибка».",
+  "starterCode": "LIMIT, REST = 2, 10\n\nclass Breaker:\n    def __init__(self):\n        self.failures, self.until = 0, 0\n\n    def ask(self, now, works):\n        return \"ответ\" if works else \"ошибка\"\n\nbreaker = Breaker()\nfor now, works in [(0, False), (1, False), (2, True), (12, True)]:\n    print(now, breaker.ask(now, works))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "0 ошибка\n1 ошибка\n2 запасной\n12 ответ\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[(0, False), (1, False), (2, True), (12, True)]",
+          "to": "[(0, False), (1, True), (2, False), (3, True)]"
+        }
+      ],
+      "expectedStdout": "0 ошибка\n1 ответ\n2 ошибка\n3 ответ\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[(0, False), (1, False), (2, True), (12, True)]",
+          "to": "[(0, False), (1, False), (11, False), (12, True)]"
+        }
+      ],
+      "expectedStdout": "0 ошибка\n1 ошибка\n11 ошибка\n12 запасной\n"
+    }
+  ],
+  "hints": [
+    "Проверка отдыха идёт первой: в это время к сервису не ходят.",
+    "При удаче `self.failures = 0`.",
+    "После отдыха одна неудача снова включает отдых: счёт ведь не обнулялся."
+  ],
+  "solution": "LIMIT, REST = 2, 10\n\nclass Breaker:\n    def __init__(self):\n        self.failures, self.until = 0, 0\n\n    def ask(self, now, works):\n        if now < self.until:\n            return \"запасной\"\n        if works:\n            self.failures = 0\n            return \"ответ\"\n        self.failures += 1\n        if self.failures >= LIMIT:\n            self.until = now + REST\n        return \"ошибка\"\n\nbreaker = Breaker()\nfor now, works in [(0, False), (1, False), (2, True), (12, True)]:\n    print(now, breaker.ask(now, works))\n",
+  "explanation": "Пробный запрос после отдыха один. Если сервис ещё лежит, люди почти не заметят.",
+  "difficulty": "hard"
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-032",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Устойчивость",
+  "purpose": "Найти вопросы, на которые модель отвечает то верно, то нет.",
+  "statement": "Допиши `sort_cases(runs)`. `runs` это список прогонов, каждый прогон словарь `вопрос: верно ли`. Верни словарь из трёх списков в алфавитном порядке: `\"решены\"` (верно всегда), `\"шатаются\"`, `\"не умеет\"` (неверно всегда).",
+  "starterCode": "def sort_cases(runs):\n    return runs[0]\n\nprint(sort_cases([\n    {\"порт\": True, \"мэр\": False, \"собака\": True},\n    {\"порт\": True, \"мэр\": False, \"собака\": False},\n]))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "{'решены': ['порт'], 'шатаются': ['собака'], 'не умеет': ['мэр']}\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{\"порт\": True, \"мэр\": False, \"собака\": False}",
+          "to": "{\"порт\": True, \"мэр\": False, \"собака\": True}"
+        }
+      ],
+      "expectedStdout": "{'решены': ['порт', 'собака'], 'шатаются': [], 'не умеет': ['мэр']}\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{\"порт\": True, \"мэр\": False, \"собака\": False}",
+          "to": "{\"порт\": False, \"мэр\": True, \"собака\": False}"
+        }
+      ],
+      "expectedStdout": "{'решены': [], 'шатаются': ['мэр', 'порт', 'собака'], 'не умеет': []}\n"
+    }
+  ],
+  "hints": [
+    "Собери ответы на вопрос со всех прогонов: `[run[q] for run in runs]`.",
+    "`all(...)` значит всегда верно, `any(...)` хотя бы раз.",
+    "Перебирай вопросы через `sorted(runs[0])`."
+  ],
+  "solution": "def sort_cases(runs):\n    groups = {\"решены\": [], \"шатаются\": [], \"не умеет\": []}\n    for question in sorted(runs[0]):\n        answers = [run[question] for run in runs]\n        name = \"решены\" if all(answers) else \"шатаются\" if any(answers) else \"не умеет\"\n        groups[name].append(question)\n    return groups\n\nprint(sort_cases([\n    {\"порт\": True, \"мэр\": False, \"собака\": True},\n    {\"порт\": True, \"мэр\": False, \"собака\": False},\n]))\n",
+  "explanation": "Начинай чинить с шатающихся: модель уже умеет, ей мешает неясность.",
+  "difficulty": "hard"
+}

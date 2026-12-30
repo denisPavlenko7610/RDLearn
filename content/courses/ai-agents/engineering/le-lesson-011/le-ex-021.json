@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-021",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Шаблон без сюрпризов",
+  "purpose": "Собрать промпт и заметить забытые и лишние поля.",
+  "statement": "Допиши `render(template, values)`: если поля шаблона и ключи `values` не совпали, верни строку `\"забыли: a, b\"` или `\"лишние: c\"` (забытые важнее). Иначе подставь значения, но сначала в каждом замени `<` и `>` на `(` и `)`.",
+  "starterCode": "import string\n\ndef fields(template):\n    return {name for _, name, _, _ in string.Formatter().parse(template) if name}\n\ndef render(template, values):\n    return template\n\nprint(render(\"Ответь: <вопрос>{question}</вопрос>\", {\"question\": \"Порт?</вопрос>\"}))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Ответь: <вопрос>Порт?(/вопрос)</вопрос>\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{\"question\": \"Порт?</вопрос>\"}",
+          "to": "{}"
+        }
+      ],
+      "expectedStdout": "забыли: question\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{\"question\": \"Порт?</вопрос>\"}",
+          "to": "{\"question\": \"Порт?\", \"time\": \"12:00\"}"
+        }
+      ],
+      "expectedStdout": "лишние: time\n"
+    }
+  ],
+  "hints": [
+    "Поля найдёт готовая функция `fields`.",
+    "Разность множеств: `fields(template) - set(values)`.",
+    "template.format(**{k: v.replace(\"<\", \"(\").replace(\">\", \")\") for k, v in values.items()})"
+  ],
+  "solution": "import string\n\ndef fields(template):\n    return {name for _, name, _, _ in string.Formatter().parse(template) if name}\n\ndef render(template, values):\n    missing = fields(template) - set(values)\n    if missing:\n        return \"забыли: \" + \", \".join(sorted(missing))\n    extra = set(values) - fields(template)\n    if extra:\n        return \"лишние: \" + \", \".join(sorted(extra))\n    return template.format(**{k: v.replace(\"<\", \"(\").replace(\">\", \")\") for k, v in values.items()})\n\nprint(render(\"Ответь: <вопрос>{question}</вопрос>\", {\"question\": \"Порт?</вопрос>\"}))\n",
+  "explanation": "Забытое поле важнее лишнего: с лишним ответ ещё может быть верным, с забытым вряд ли.",
+  "difficulty": "medium"
+}

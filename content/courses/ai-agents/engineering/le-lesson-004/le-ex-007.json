@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-007",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Слушай сервер",
+  "purpose": "Повторять запрос с паузами и уважать Retry-After.",
+  "statement": "Допиши `plan(codes)`: на входе коды ответов по порядку, иногда парой `(429, пауза)`. Верни список пауз, которые сделает программа. Удача (200) или код не из `RETRY` прекращают повторы. Обычная пауза `2 ** номер`, номера с нуля. Попыток не больше `TRIES`, после последней паузы нет.",
+  "starterCode": "RETRY = {408, 429, 500, 502, 503, 504, 529}\nTRIES = 4\n\ndef plan(codes):\n    pauses = []\n    for attempt, step in enumerate(codes):\n        pauses.append(2 ** attempt)\n    return pauses\n\nprint(plan([503, (429, 9), 200]))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "[1, 9]\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[503, (429, 9), 200]",
+          "to": "[400, 503, 200]"
+        }
+      ],
+      "expectedStdout": "[]\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[503, (429, 9), 200]",
+          "to": "[500, 500, 500, 500, 500]"
+        }
+      ],
+      "expectedStdout": "[1, 2, 4]\n"
+    }
+  ],
+  "hints": [
+    "Перебирай `enumerate(codes[:TRIES])`.",
+    "Пара это кортеж: `isinstance(step, tuple)`.",
+    "Перед паузой проверь, что это не последняя попытка: `attempt == TRIES - 1`."
+  ],
+  "solution": "RETRY = {408, 429, 500, 502, 503, 504, 529}\nTRIES = 4\n\ndef plan(codes):\n    pauses = []\n    for attempt, step in enumerate(codes[:TRIES]):\n        code, wait = step if isinstance(step, tuple) else (step, 2 ** attempt)\n        if code not in RETRY or attempt == TRIES - 1:\n            break\n        pauses.append(wait)\n    return pauses\n\nprint(plan([503, (429, 9), 200]))\n",
+  "explanation": "План повторов удобно проверять отдельно от сети: функция получает коды и возвращает паузы.",
+  "difficulty": "medium"
+}

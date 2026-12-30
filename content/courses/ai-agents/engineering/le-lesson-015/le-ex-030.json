@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-030",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Голосование с порогом",
+  "purpose": "Оценить уверенность по разбросу ответов, а не по словам модели.",
+  "statement": "Допиши `vote(answers)`: ответы сравнивай без регистра и крайних пробелов, пустые выбрось. Победитель нужен с долей не меньше `NEED` от непустых. Верни победителя и долю, округлённую до двух знаков. Если победителя нет или все пустые, вместо ответа верни `None`.",
+  "starterCode": "from collections import Counter\n\nNEED = 0.6\n\ndef vote(answers):\n    return answers[0], 1.0\n\nprint(vote([\"Да\", \"да \", \"нет\", \"\", \"ДА\"]))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "('да', 0.75)\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"Да\", \"да \", \"нет\", \"\", \"ДА\"]",
+          "to": "[\"да\", \"нет\", \"может\"]"
+        }
+      ],
+      "expectedStdout": "(None, 0.33)\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[\"Да\", \"да \", \"нет\", \"\", \"ДА\"]",
+          "to": "[\"\", \" \"]"
+        }
+      ],
+      "expectedStdout": "(None, 0)\n"
+    }
+  ],
+  "hints": [
+    "Сначала почисти: `[a.strip().lower() for a in answers if a.strip()]`.",
+    "Для пустого списка верни `(None, 0)` сразу.",
+    "`Counter(clean).most_common(1)[0]` даёт пару «ответ, сколько раз»."
+  ],
+  "solution": "from collections import Counter\n\nNEED = 0.6\n\ndef vote(answers):\n    clean = [answer.strip().lower() for answer in answers if answer.strip()]\n    if not clean:\n        return None, 0\n    answer, count = Counter(clean).most_common(1)[0]\n    share = count / len(clean)\n    return (answer if share >= NEED else None), round(share, 2)\n\nprint(vote([\"Да\", \"да \", \"нет\", \"\", \"ДА\"]))\n",
+  "explanation": "Чистка до подсчёта важна: «Да» и «да » разделили бы голоса одного ответа.",
+  "difficulty": "medium"
+}

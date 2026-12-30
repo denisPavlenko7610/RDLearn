@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-018",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Кэш, который не выдаст чужое",
+  "purpose": "Хранить ответы так, чтобы личное и устаревшее не попало другому.",
+  "statement": "Допиши `ask(person, question, now)`. Личный вопрос содержит слово «мой» или «моя». Для личных ключ включает человека, для остальных нет. Сохранённый ответ годен, если ему меньше `LIFE`. Верни пару: ответ и `\"кэш\"` или `\"модель\"`.",
+  "starterCode": "LIFE = 10\ncache = {}\n\ndef model(person, question):\n    return f\"{person}: {question}\"\n\ndef ask(person, question, now):\n    if question not in cache:\n        cache[question] = model(person, question)\n        return cache[question], \"модель\"\n    return cache[question], \"кэш!\"\n\nfor person, question, now in [(\"Аня\", \"где порт\", 0), (\"Кай\", \"где порт\", 5)]:\n    print(ask(person, question, now))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "('Аня: где порт', 'модель')\n('Аня: где порт', 'кэш')\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "(\"Аня\", \"где порт\", 0), (\"Кай\", \"где порт\", 5)",
+          "to": "(\"Аня\", \"мой заказ\", 0), (\"Кай\", \"мой заказ\", 1), (\"Аня\", \"мой заказ\", 2)"
+        }
+      ],
+      "expectedStdout": "('Аня: мой заказ', 'модель')\n('Кай: мой заказ', 'модель')\n('Аня: мой заказ', 'кэш')\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "(\"Аня\", \"где порт\", 0), (\"Кай\", \"где порт\", 5)",
+          "to": "(\"Аня\", \"где порт\", 0), (\"Аня\", \"где порт\", 10)"
+        }
+      ],
+      "expectedStdout": "('Аня: где порт', 'модель')\n('Аня: где порт', 'модель')\n"
+    }
+  ],
+  "hints": [
+    "Ключ: `(person if personal else None, question)`.",
+    "Храни в кэше пару: ответ и время.",
+    "Годен, если `now - saved < LIFE`."
+  ],
+  "solution": "LIFE = 10\ncache = {}\n\ndef model(person, question):\n    return f\"{person}: {question}\"\n\ndef ask(person, question, now):\n    personal = \"мой\" in question or \"моя\" in question\n    key = (person if personal else None, question)\n    if key in cache and now - cache[key][1] < LIFE:\n        return cache[key][0], \"кэш\"\n    cache[key] = (model(person, question), now)\n    return cache[key][0], \"модель\"\n\nfor person, question, now in [(\"Аня\", \"где порт\", 0), (\"Кай\", \"где порт\", 5)]:\n    print(ask(person, question, now))\n",
+  "explanation": "Срок проверяют при чтении: устаревшая запись просто не подходит и перезаписывается новой.",
+  "difficulty": "hard"
+}

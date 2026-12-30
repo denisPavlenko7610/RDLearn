@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-012",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Цитата или не было",
+  "purpose": "Проверить смысл ответа по исходному тексту.",
+  "statement": "Модель вернула список фактов: у каждого есть `claim` и `quote`. Допиши `trusted(facts, letter)`: верни список `claim` только у тех фактов, чья цитата есть в письме и не короче `MIN` символов. Регистр не важен.",
+  "starterCode": "from pydantic import BaseModel\n\nMIN = 8\n\nclass Fact(BaseModel):\n    claim: str\n    quote: str\n\ndef trusted(facts, letter):\n    return [fact.claim for fact in facts]\n\nfacts = [\n    Fact(claim=\"день: пятница\", quote=\"приедем в пятницу\"),\n    Fact(claim=\"есть кошка\", quote=\"кошка большая\"),\n    Fact(claim=\"двое\", quote=\"двое\"),\n]\nprint(trusted(facts, \"Приедем в пятницу, нас двое. Собака маленькая.\"))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "['день: пятница']\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"Приедем в пятницу, нас двое. Собака маленькая.\"",
+          "to": "\"Приедем в субботу.\""
+        }
+      ],
+      "expectedStdout": "[]\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"Приедем в пятницу, нас двое. Собака маленькая.\"",
+          "to": "\"ПРИЕДЕМ В ПЯТНИЦУ. кошка большая\""
+        }
+      ],
+      "expectedStdout": "['день: пятница', 'есть кошка']\n"
+    }
+  ],
+  "hints": [
+    "Приведи к нижнему регистру и письмо, и цитату.",
+    "Короткая цитата вроде «да» найдётся где угодно, поэтому нужен `MIN`.",
+    "[f.claim for f in facts if len(f.quote) >= MIN and f.quote.lower() in letter.lower()]"
+  ],
+  "solution": "from pydantic import BaseModel\n\nMIN = 8\n\nclass Fact(BaseModel):\n    claim: str\n    quote: str\n\ndef trusted(facts, letter):\n    letter = letter.lower()\n    return [f.claim for f in facts if len(f.quote) >= MIN and f.quote.lower() in letter]\n\nfacts = [\n    Fact(claim=\"день: пятница\", quote=\"приедем в пятницу\"),\n    Fact(claim=\"есть кошка\", quote=\"кошка большая\"),\n    Fact(claim=\"двое\", quote=\"двое\"),\n]\nprint(trusted(facts, \"Приедем в пятницу, нас двое. Собака маленькая.\"))\n",
+  "explanation": "Проверка стоит одну строку и ловит самую неприятную ошибку: уверенную выдумку.",
+  "difficulty": "medium"
+}

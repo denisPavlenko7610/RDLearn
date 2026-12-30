@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-003",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Адаптер для чужого ответа",
+  "purpose": "Перевести ответ провайдера в свою форму.",
+  "statement": "Провайдер вернул словарь. Допиши `adapt(raw)`: верни словарь с ключами `text` (склеенные тексты частей с типом `text`), `tokens` (сумма входных и выходных) и `stop`: `stop` превращается в `end`, `max_output` в `length`, всё незнакомое в `other`.",
+  "starterCode": "STOPS = {\"stop\": \"end\", \"max_output\": \"length\"}\n\ndef adapt(raw):\n    return {\"text\": \"\", \"tokens\": 0, \"stop\": \"end\"}\n\nraw = {\n    \"parts\": [{\"type\": \"thinking\", \"text\": \"думаю\"}, {\"type\": \"text\", \"text\": \"Порт \"}, {\"type\": \"text\", \"text\": \"открыт.\"}],\n    \"usage\": {\"in\": 20, \"out\": 7},\n    \"reason\": \"stop\",\n}\nprint(adapt(raw))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "{'text': 'Порт открыт.', 'tokens': 27, 'stop': 'end'}\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"reason\": \"stop\"",
+          "to": "\"reason\": \"max_output\""
+        }
+      ],
+      "expectedStdout": "{'text': 'Порт открыт.', 'tokens': 27, 'stop': 'length'}\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"reason\": \"stop\"",
+          "to": "\"reason\": \"safety\""
+        }
+      ],
+      "expectedStdout": "{'text': 'Порт открыт.', 'tokens': 27, 'stop': 'other'}\n"
+    }
+  ],
+  "hints": [
+    "Части лежат в `raw[\"parts\"]`, у каждой есть `type`.",
+    "Незнакомое имя обработает `STOPS.get(raw[\"reason\"], \"other\")`.",
+    "\"\".join(p[\"text\"] for p in raw[\"parts\"] if p[\"type\"] == \"text\")"
+  ],
+  "solution": "STOPS = {\"stop\": \"end\", \"max_output\": \"length\"}\n\ndef adapt(raw):\n    text = \"\".join(p[\"text\"] for p in raw[\"parts\"] if p[\"type\"] == \"text\")\n    tokens = raw[\"usage\"][\"in\"] + raw[\"usage\"][\"out\"]\n    return {\"text\": text, \"tokens\": tokens, \"stop\": STOPS.get(raw[\"reason\"], \"other\")}\n\nraw = {\n    \"parts\": [{\"type\": \"thinking\", \"text\": \"думаю\"}, {\"type\": \"text\", \"text\": \"Порт \"}, {\"type\": \"text\", \"text\": \"открыт.\"}],\n    \"usage\": {\"in\": 20, \"out\": 7},\n    \"reason\": \"stop\",\n}\nprint(adapt(raw))\n",
+  "explanation": "Весь остальной код увидит только эти три поля. Провайдер переименует свои, поправишь одну функцию.",
+  "difficulty": "medium"
+}

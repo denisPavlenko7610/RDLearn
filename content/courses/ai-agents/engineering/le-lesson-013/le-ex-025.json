@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-025",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Собери рюкзак",
+  "purpose": "Заполнить окно по важности и ничего не разрезать.",
+  "statement": "Допиши `pack(items, window, answer)`. У предмета есть `name`, `size` и `rank` (меньше значит важнее, `0` обязателен). Место: окно минус ответ. Обязательные кладутся все. Если они не влезли, верни `None`. Остальные по возрастанию `rank`, при равенстве сначала меньшие, если влезают целиком. Верни имена в порядке укладки.",
+  "starterCode": "ITEMS = [\n    {\"name\": \"док Б\", \"size\": 500, \"rank\": 2},\n    {\"name\": \"правила\", \"size\": 150, \"rank\": 0},\n    {\"name\": \"док А\", \"size\": 300, \"rank\": 1},\n    {\"name\": \"история\", \"size\": 200, \"rank\": 2},\n    {\"name\": \"вопрос\", \"size\": 50, \"rank\": 0},\n]\n\ndef pack(items, window, answer):\n    return [item[\"name\"] for item in items]\n\nprint(pack(ITEMS, window=1000, answer=200))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "['вопрос', 'правила', 'док А', 'история']\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "window=1000, answer=200",
+          "to": "window=700, answer=200"
+        }
+      ],
+      "expectedStdout": "['вопрос', 'правила', 'док А']\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "window=1000, answer=200",
+          "to": "window=400, answer=300"
+        }
+      ],
+      "expectedStdout": "None\n"
+    }
+  ],
+  "hints": [
+    "Отсортируй по паре `(rank, size)`: обязательные окажутся первыми.",
+    "Не влез обязательный: `return None`, не влез обычный: пропусти.",
+    "if item[\"size\"] > room: ..."
+  ],
+  "solution": "ITEMS = [\n    {\"name\": \"док Б\", \"size\": 500, \"rank\": 2},\n    {\"name\": \"правила\", \"size\": 150, \"rank\": 0},\n    {\"name\": \"док А\", \"size\": 300, \"rank\": 1},\n    {\"name\": \"история\", \"size\": 200, \"rank\": 2},\n    {\"name\": \"вопрос\", \"size\": 50, \"rank\": 0},\n]\n\ndef pack(items, window, answer):\n    room, taken = window - answer, []\n    for item in sorted(items, key=lambda item: (item[\"rank\"], item[\"size\"])):\n        if item[\"size\"] <= room:\n            taken.append(item[\"name\"])\n            room -= item[\"size\"]\n        elif item[\"rank\"] == 0:\n            return None\n    return taken\n\nprint(pack(ITEMS, window=1000, answer=200))\n",
+  "explanation": "Одна сортировка заменила отдельную обработку обязательных: у них просто самый важный ранг.",
+  "difficulty": "medium"
+}

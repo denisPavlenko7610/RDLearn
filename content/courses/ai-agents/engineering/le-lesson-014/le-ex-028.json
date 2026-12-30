@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-028",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Сжатие по бюджету",
+  "purpose": "Сжимать историю редко, помногу и не трогать свежие реплики.",
+  "statement": "Допиши `add(state, size)`. В `state` есть `summary` (токены сводки) и `turns` (список размеров реплик). Добавь реплику. Если сумма сводки и реплик больше `LIMIT`, сожми: оставь последние `KEEP` реплик, остальное замени сводкой размера `SUMMARY`. Верни, было ли сжатие.",
+  "starterCode": "LIMIT, KEEP, SUMMARY = 1000, 2, 100\n\ndef add(state, size):\n    state[\"turns\"].append(size)\n    return False\n\nstate = {\"summary\": 0, \"turns\": []}\nfor size in [300, 300, 300, 300, 300]:\n    print(add(state, size), state[\"summary\"], state[\"turns\"])\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "False 0 [300]\nFalse 0 [300, 300]\nFalse 0 [300, 300, 300]\nTrue 100 [300, 300]\nFalse 100 [300, 300, 300]\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[300, 300, 300, 300, 300]",
+          "to": "[900, 200, 200, 100]"
+        }
+      ],
+      "expectedStdout": "False 0 [900]\nTrue 100 [900, 200]\nTrue 100 [200, 200]\nFalse 100 [200, 200, 100]\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[300, 300, 300, 300, 300]",
+          "to": "[100, 100, 100]"
+        }
+      ],
+      "expectedStdout": "False 0 [100]\nFalse 0 [100, 100]\nFalse 0 [100, 100, 100]\n"
+    }
+  ],
+  "hints": [
+    "Сначала добавь реплику, потом считай сумму.",
+    "Свежие реплики: `state[\"turns\"][-KEEP:]`.",
+    "Сводка всегда размера `SUMMARY`, сколько бы ни сжали."
+  ],
+  "solution": "LIMIT, KEEP, SUMMARY = 1000, 2, 100\n\ndef add(state, size):\n    state[\"turns\"].append(size)\n    if state[\"summary\"] + sum(state[\"turns\"]) <= LIMIT:\n        return False\n    state[\"turns\"] = state[\"turns\"][-KEEP:]\n    state[\"summary\"] = SUMMARY\n    return True\n\nstate = {\"summary\": 0, \"turns\": []}\nfor size in [300, 300, 300, 300, 300]:\n    print(add(state, size), state[\"summary\"], state[\"turns\"])\n",
+  "explanation": "Одно большое сжатие вместо десяти маленьких: меньше запросов, меньше потерь, кэш промпта живёт дольше.",
+  "difficulty": "hard"
+}

@@ -596,6 +596,7 @@ test("publishes every course of the author preview", () => {
         "python-web",
         "data-analysis",
         "ai-agents",
+        "llm-engineering",
         "programming-intro",
         "command-line",
         "git",

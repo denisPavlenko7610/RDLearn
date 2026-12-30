@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-014",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Лестница с журналом",
+  "purpose": "Пройти запасные пути по порядку и записать, что сработало.",
+  "statement": "Допиши `answer(steps, question, log)`. Каждая ступень это пара из имени и функции. Исключение: запиши `имя: ошибка`. Пустой ответ: запиши `имя: пусто`. Ответ есть: запиши `имя: ок` и верни его. Если никто не ответил, верни `\"Позвоните нам\"`.",
+  "starterCode": "def model(question):\n    raise TimeoutError\n\ndef saved(question):\n    return {\"порт\": \"С 6 до 22\"}.get(question)\n\ndef rules(question):\n    return \"Порт в конце улицы\" if \"порт\" in question else \"\"\n\ndef answer(steps, question, log):\n    return steps[0][1](question)\n\nlog = []\nprint(answer([(\"модель\", model), (\"кэш\", saved), (\"правила\", rules)], \"Где порт?\", log))\nprint(log)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Порт в конце улицы\n['модель: ошибка', 'кэш: пусто', 'правила: ок']\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"Где порт?\"",
+          "to": "\"порт\""
+        }
+      ],
+      "expectedStdout": "С 6 до 22\n['модель: ошибка', 'кэш: ок']\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"Где порт?\"",
+          "to": "\"Кто мэр?\""
+        }
+      ],
+      "expectedStdout": "Позвоните нам\n['модель: ошибка', 'кэш: пусто', 'правила: пусто']\n"
+    }
+  ],
+  "hints": [
+    "Вызов функции заверни в `try`, а `continue` перейдёт к следующей ступени.",
+    "Пустой ответ это `None` или `\"\"`: хватит `if not text`.",
+    "Удачную ступень тоже запиши, до `return`."
+  ],
+  "solution": "def model(question):\n    raise TimeoutError\n\ndef saved(question):\n    return {\"порт\": \"С 6 до 22\"}.get(question)\n\ndef rules(question):\n    return \"Порт в конце улицы\" if \"порт\" in question else \"\"\n\ndef answer(steps, question, log):\n    for name, step in steps:\n        try:\n            text = step(question)\n        except Exception:\n            log.append(name + \": ошибка\")\n            continue\n        if not text:\n            log.append(name + \": пусто\")\n            continue\n        log.append(name + \": ок\")\n        return text\n    return \"Позвоните нам\"\n\nlog = []\nprint(answer([(\"модель\", model), (\"кэш\", saved), (\"правила\", rules)], \"Где порт?\", log))\nprint(log)\n",
+  "explanation": "Журнал ступеней покажет, что основной путь сломан, раньше, чем позвонят люди.",
+  "difficulty": "hard"
+}

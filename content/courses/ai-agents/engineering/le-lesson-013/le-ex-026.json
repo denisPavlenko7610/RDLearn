@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-026",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Рентген запроса",
+  "purpose": "Показать, какая часть запроса выросла.",
+  "statement": "Допиши `grown(before, after)`: оба словаря это «часть: токены». Верни список строк `\"часть +N\"` для частей, которые выросли хотя бы на `STEP`, от самой выросшей. Новой части раньше не было, считай её нулём.",
+  "starterCode": "STEP = 100\n\ndef grown(before, after):\n    return [f\"всего +{sum(after.values()) - sum(before.values())}\"]\n\nbefore = {\"правила\": 600, \"документы\": 3000}\nafter = {\"правила\": 640, \"документы\": 3300, \"инструменты\": 2600}\nprint(grown(before, after))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "['инструменты +2600', 'документы +300']\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"инструменты\": 2600",
+          "to": "\"инструменты\": 420"
+        }
+      ],
+      "expectedStdout": "['инструменты +420', 'документы +300']\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"инструменты\": 2600",
+          "to": "\"картинки\": 900"
+        }
+      ],
+      "expectedStdout": "['картинки +900', 'документы +300']\n"
+    }
+  ],
+  "hints": [
+    "Перебирай ключи `after`, старое значение бери через `before.get(name, 0)`.",
+    "Отсортируй по росту от большего.",
+    "sorted(rows, reverse=True) для пар `(рост, имя)`"
+  ],
+  "solution": "STEP = 100\n\ndef grown(before, after):\n    rows = [(size - before.get(name, 0), name) for name, size in after.items()]\n    return [f\"{name} +{more}\" for more, name in sorted(rows, reverse=True) if more >= STEP]\n\nbefore = {\"правила\": 600, \"документы\": 3000}\nafter = {\"правила\": 640, \"документы\": 3300, \"инструменты\": 2600}\nprint(grown(before, after))\n",
+  "explanation": "Сравнение по частям находит причину сразу, а общий размер только говорит, что она есть.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-013",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Замечания для модели",
+  "purpose": "Собрать понятный список ошибок для второй попытки.",
+  "statement": "Допиши `notes(text)`: если `Trip` разобрался, верни пустой список. Иначе верни строки вида `поле: тип ошибки`, отсортированные по алфавиту. Поле это весь путь через точку, например `stops.1.minutes`.",
+  "starterCode": "from pydantic import BaseModel, Field, ValidationError\n\nclass Stop(BaseModel):\n    name: str\n    minutes: int = Field(ge=1)\n\nclass Trip(BaseModel):\n    city: str\n    stops: list[Stop]\n\ndef notes(text):\n    return [\"что-то не так\"]\n\nprint(notes('{\"city\": \"Север\", \"stops\": [{\"name\": \"Порт\", \"minutes\": 5}, {\"name\": \"Рынок\", \"minutes\": 0}]}'))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "['stops.1.minutes: greater_than_equal']\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"minutes\": 0",
+          "to": "\"minutes\": 7"
+        }
+      ],
+      "expectedStdout": "[]\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"minutes\": 0",
+          "to": "\"minutes\": \"семь\""
+        }
+      ],
+      "expectedStdout": "['stops.1.minutes: int_parsing']\n"
+    }
+  ],
+  "hints": [
+    "Путь лежит в `e[\"loc\"]`, это кортеж из строк и чисел.",
+    "Тип ошибки в `e[\"type\"]`.",
+    "sorted(\".\".join(map(str, e[\"loc\"])) + \": \" + e[\"type\"] for e in error.errors())"
+  ],
+  "solution": "from pydantic import BaseModel, Field, ValidationError\n\nclass Stop(BaseModel):\n    name: str\n    minutes: int = Field(ge=1)\n\nclass Trip(BaseModel):\n    city: str\n    stops: list[Stop]\n\ndef notes(text):\n    try:\n        Trip.model_validate_json(text)\n        return []\n    except ValidationError as error:\n        return sorted(\".\".join(map(str, e[\"loc\"])) + \": \" + e[\"type\"] for e in error.errors())\n\nprint(notes('{\"city\": \"Север\", \"stops\": [{\"name\": \"Порт\", \"minutes\": 5}, {\"name\": \"Рынок\", \"minutes\": 0}]}'))\n",
+  "explanation": "Номер внутри пути показывает, какой именно элемент списка сломан.",
+  "difficulty": "medium"
+}

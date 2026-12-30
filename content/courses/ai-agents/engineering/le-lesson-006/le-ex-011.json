@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-011",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Бланк для жалобы",
+  "purpose": "Описать ответ модели классом с ограничениями.",
+  "statement": "Опиши `Complaint`: `topic` одно из `\"еда\"`, `\"шум\"`, `\"другое\"`; `anger` целое от 1 до 5; `room` строка или `None`, по умолчанию `None`. Функция `read` уже готова.",
+  "starterCode": "from typing import Literal\n\nfrom pydantic import BaseModel, Field, ValidationError\n\nclass Complaint(BaseModel):\n    topic: str\n\ndef read(text):\n    try:\n        return Complaint.model_validate_json(text)\n    except ValidationError as error:\n        return \"ошибок: \" + str(error.error_count())\n\nprint(read('{\"topic\": \"шум\", \"anger\": 4, \"room\": \"12\"}'))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "topic='шум' anger=4 room='12'\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "'{\"topic\": \"шум\", \"anger\": 4, \"room\": \"12\"}'",
+          "to": "'{\"topic\": \"погода\", \"anger\": 9}'"
+        }
+      ],
+      "expectedStdout": "ошибок: 2\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "'{\"topic\": \"шум\", \"anger\": 4, \"room\": \"12\"}'",
+          "to": "'{\"topic\": \"другое\", \"anger\": 1}'"
+        }
+      ],
+      "expectedStdout": "topic='другое' anger=1 room=None\n"
+    }
+  ],
+  "hints": [
+    "Набор слов задаёт `Literal[\"еда\", \"шум\", \"другое\"]`.",
+    "Границы числа: `Field(ge=1, le=5)`.",
+    "room: str | None = None"
+  ],
+  "solution": "from typing import Literal\n\nfrom pydantic import BaseModel, Field, ValidationError\n\nclass Complaint(BaseModel):\n    topic: Literal[\"еда\", \"шум\", \"другое\"]\n    anger: int = Field(ge=1, le=5)\n    room: str | None = None\n\ndef read(text):\n    try:\n        return Complaint.model_validate_json(text)\n    except ValidationError as error:\n        return \"ошибок: \" + str(error.error_count())\n\nprint(read('{\"topic\": \"шум\", \"anger\": 4, \"room\": \"12\"}'))\n",
+  "explanation": "Значение «другое» обязательно: без него модель втиснет в «шум» жалобу на погоду.",
+  "difficulty": "easy"
+}

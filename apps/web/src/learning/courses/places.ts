@@ -138,6 +138,15 @@ export const modulePlaces: Readonly<Record<string, PlaceId>> = {
     'ai-gamedev': 'playground',
     'ai-safety': 'securityPost',
     'ai-projects': 'spaceport',
+    // llm-engineering
+    'le-service': 'switchboard',
+    'le-context': 'mapRoom',
+    'le-rag': 'archive',
+    'le-agents': 'robotDock',
+    'le-quality': 'testRange',
+    'le-safety': 'securityPost',
+    'le-release': 'spaceport',
+    'le-models': 'serverRoom',
     // javascript
     'js-first-steps': 'terminal',
     'js-types': 'scales',
@@ -358,6 +367,7 @@ export const coursePlaces: Readonly<Record<string, DrawingId>> = {
     'command-line': 'console',
     'programming-intro': 'laptop',
     'ai-agents': 'robot',
+    'llm-engineering': 'controlRoom',
     'godot-basics': 'platformer',
     'unity-core': 'cube',
     'html-css': 'page',

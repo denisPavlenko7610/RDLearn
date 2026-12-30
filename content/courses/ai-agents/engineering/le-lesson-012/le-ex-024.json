@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-024",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Проверь набор примеров",
+  "purpose": "Найти перекос и повторы в примерах до отправки.",
+  "statement": "Допиши `problems(examples, labels)`: верни список замечаний по порядку. Для каждой темы из `labels` без примеров: `\"нет: тема\"`. Если какой-то темы больше половины: `\"много: тема\"`. Если есть одинаковые тексты: `\"повторы\"`.",
+  "starterCode": "from collections import Counter\n\ndef problems(examples, labels):\n    return []\n\nprint(problems([(\"опоздал\", \"жалоба\"), (\"уехал рано\", \"жалоба\"), (\"где порт\", \"справка\")], [\"жалоба\", \"справка\", \"похвала\"]))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "['нет: похвала', 'много: жалоба']\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "(\"уехал рано\", \"жалоба\"), (\"где порт\", \"справка\")",
+          "to": "(\"спасибо\", \"похвала\"), (\"где порт\", \"справка\")"
+        }
+      ],
+      "expectedStdout": "[]\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "(\"уехал рано\", \"жалоба\"), (\"где порт\", \"справка\")",
+          "to": "(\"опоздал\", \"жалоба\"), (\"опоздал\", \"жалоба\")"
+        }
+      ],
+      "expectedStdout": "['нет: справка', 'нет: похвала', 'много: жалоба', 'повторы']\n"
+    }
+  ],
+  "hints": [
+    "`Counter(label for _, label in examples)` считает темы.",
+    "Больше половины: `count * 2 > len(examples)`.",
+    "Повторы: длина множества текстов меньше длины списка."
+  ],
+  "solution": "from collections import Counter\n\ndef problems(examples, labels):\n    count = Counter(label for _, label in examples)\n    found = [f\"нет: {label}\" for label in labels if not count[label]]\n    found += [f\"много: {label}\" for label in labels if count[label] * 2 > len(examples)]\n    if len({text for text, _ in examples}) < len(examples):\n        found.append(\"повторы\")\n    return found\n\nprint(problems([(\"опоздал\", \"жалоба\"), (\"уехал рано\", \"жалоба\"), (\"где порт\", \"справка\")], [\"жалоба\", \"справка\", \"похвала\"]))\n",
+  "explanation": "Такую проверку ставят в тесты: банк примеров пополняют люди, и перекос появляется незаметно.",
+  "difficulty": "easy"
+}

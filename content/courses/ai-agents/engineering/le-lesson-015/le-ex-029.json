@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-029",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Цепочка с проверкой",
+  "purpose": "Соединить шаги модели и кода и остановиться при сомнении.",
+  "statement": "Допиши `handle(letter)`. Шаг 1: `understand(letter)` даёт `(plan, days)`. Шаг 2: если плана нет в `PRICE` или дней меньше одного, верни `\"человек: \"` и причину: `\"план\"` или `\"дни\"` (сначала план). Шаг 3: посчитай `PRICE[plan] * days`, а при семи днях и больше скидка 10% (целочисленно). Верни `\"итого N\"`.",
+  "starterCode": "PRICE = {\"простой\": 10, \"семейный\": 30}\n\ndef understand(letter):\n    plan, _, days = letter.split()\n    return plan, int(days)\n\ndef handle(letter):\n    plan, days = understand(letter)\n    return f\"итого {PRICE[plan] * days}\"\n\nprint(handle(\"семейный на 7\"))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "итого 189\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"семейный на 7\"",
+          "to": "\"золотой на 3\""
+        }
+      ],
+      "expectedStdout": "человек: план\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"семейный на 7\"",
+          "to": "\"простой на 0\""
+        }
+      ],
+      "expectedStdout": "человек: дни\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "\"семейный на 7\"",
+          "to": "\"простой на 2\""
+        }
+      ],
+      "expectedStdout": "итого 20\n"
+    }
+  ],
+  "hints": [
+    "Проверка стоит сразу после шага модели.",
+    "Скидка: `total = total * 9 // 10`.",
+    "Причины проверяй по порядку: план, потом дни."
+  ],
+  "solution": "PRICE = {\"простой\": 10, \"семейный\": 30}\n\ndef understand(letter):\n    plan, _, days = letter.split()\n    return plan, int(days)\n\ndef handle(letter):\n    plan, days = understand(letter)\n    if plan not in PRICE:\n        return \"человек: план\"\n    if days < 1:\n        return \"человек: дни\"\n    total = PRICE[plan] * days\n    if days >= 7:\n        total = total * 9 // 10\n    return f\"итого {total}\"\n\nprint(handle(\"семейный на 7\"))\n",
+  "explanation": "Две строки проверки отделяют шаг, который может ошибиться, от шага, который считает деньги.",
+  "difficulty": "medium"
+}

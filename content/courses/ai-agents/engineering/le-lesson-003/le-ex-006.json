@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-006",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Кто ждал дольше всех",
+  "purpose": "Описать задержку перцентилями вместо среднего.",
+  "statement": "Допиши `report(times)`: верни строку вида `p50 1.0, p95 9.0, медленных 1`. Перцентиль считается так: отсортировать, взять элемент с номером `ceil(n * доля)`, считая с единицы. Медленные это те, кто ждал дольше `LIMIT`.",
+  "starterCode": "import math\n\nLIMIT = 3\n\ndef report(times):\n    return f\"p50 {sum(times) / len(times)}\"\n\nprint(report([1.0, 1.2, 0.8, 9.0]))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "p50 1.0, p95 9.0, медленных 1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[1.0, 1.2, 0.8, 9.0]",
+          "to": "[2.0, 2.0, 2.0, 2.0]"
+        }
+      ],
+      "expectedStdout": "p50 2.0, p95 2.0, медленных 0\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[1.0, 1.2, 0.8, 9.0]",
+          "to": "[5.0, 1.0, 4.0]"
+        }
+      ],
+      "expectedStdout": "p50 4.0, p95 5.0, медленных 2\n"
+    }
+  ],
+  "hints": [
+    "Номер с единицы, а индекс в списке с нуля: вычти один.",
+    "`math.ceil(len(ordered) * 0.95) - 1` это индекс p95.",
+    "sum(t > LIMIT for t in times)"
+  ],
+  "solution": "import math\n\nLIMIT = 3\n\ndef report(times):\n    ordered = sorted(times)\n    p50 = ordered[math.ceil(len(ordered) * 0.5) - 1]\n    p95 = ordered[math.ceil(len(ordered) * 0.95) - 1]\n    slow = sum(t > LIMIT for t in times)\n    return f\"p50 {p50}, p95 {p95}, медленных {slow}\"\n\nprint(report([1.0, 1.2, 0.8, 9.0]))\n",
+  "explanation": "На маленькой выборке p95 просто самый медленный. Чтобы ему верить, нужны сотни измерений.",
+  "difficulty": "medium"
+}

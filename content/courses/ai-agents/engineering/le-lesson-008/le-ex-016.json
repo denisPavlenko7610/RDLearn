@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-016",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Продолжи с места",
+  "purpose": "Повторный запуск не должен платить за уже готовое.",
+  "statement": "Допиши `work(letters, done)`. `done` это словарь готовых ответов по номеру письма, он переживает перезапуск. Спроси модель только для писем, которых там нет, и сразу сохрани ответ. Вернись после `STEP` новых запросов. Верни, сколько запросов сделал.",
+  "starterCode": "STEP = 2\n\ndef model(text):\n    return text + \"!\"\n\ndef work(letters, done):\n    asked = 0\n    for number, text in enumerate(letters):\n        done[number] = model(text)\n        asked += 1\n    return asked\n\ndone = {0: \"а!\"}\nprint(work([\"а\", \"б\", \"в\", \"г\"], done), sorted(done))\nprint(work([\"а\", \"б\", \"в\", \"г\"], done), sorted(done))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2 [0, 1, 2]\n1 [0, 1, 2, 3]\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{0: \"а!\"}",
+          "to": "{}"
+        }
+      ],
+      "expectedStdout": "2 [0, 1]\n2 [0, 1, 2, 3]\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{0: \"а!\"}",
+          "to": "{0: \"а!\", 1: \"б!\", 3: \"г!\"}"
+        }
+      ],
+      "expectedStdout": "1 [0, 1, 2, 3]\n0 [0, 1, 2, 3]\n"
+    }
+  ],
+  "hints": [
+    "Перебирай `enumerate(letters)`: номер это ключ.",
+    "Готовые пропускай через `continue`, они в счёт не идут.",
+    "Проверь предел до запроса: `if asked == STEP: break`."
+  ],
+  "solution": "STEP = 2\n\ndef model(text):\n    return text + \"!\"\n\ndef work(letters, done):\n    asked = 0\n    for number, text in enumerate(letters):\n        if number in done:\n            continue\n        if asked == STEP:\n            break\n        done[number] = model(text)\n        asked += 1\n    return asked\n\ndone = {0: \"а!\"}\nprint(work([\"а\", \"б\", \"в\", \"г\"], done), sorted(done))\nprint(work([\"а\", \"б\", \"в\", \"г\"], done), sorted(done))\n",
+  "explanation": "Ключом взят номер, а не текст: одинаковых писем бывает много, и каждому нужен ответ.",
+  "difficulty": "medium"
+}

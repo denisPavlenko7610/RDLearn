@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-001",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Не выпускай выдумку",
+  "purpose": "Проверять ответ модели по найденным фактам.",
+  "statement": "Допиши `check(answer, facts)`: если ответ есть среди фактов, верни его. Если фактов нет, верни «Ничего не нашёл». Если факты есть, а ответа среди них нет, верни первый факт.",
+  "starterCode": "def check(answer, facts):\n    return answer\n\nanswer = \"Порт закрыт.\"\nfacts = [\"Порт открыт с 6 до 22.\"]\nprint(check(answer, facts))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Порт открыт с 6 до 22.\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"Порт закрыт.\"",
+          "to": "\"Порт открыт с 6 до 22.\""
+        }
+      ],
+      "expectedStdout": "Порт открыт с 6 до 22.\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[\"Порт открыт с 6 до 22.\"]",
+          "to": "[]"
+        }
+      ],
+      "expectedStdout": "Ничего не нашёл\n"
+    }
+  ],
+  "hints": [
+    "Сначала разбери случай с пустым списком.",
+    "Есть ли ответ в списке, проверяет `in`.",
+    "return facts[0] в самом конце"
+  ],
+  "solution": "def check(answer, facts):\n    if not facts:\n        return \"Ничего не нашёл\"\n    if answer in facts:\n        return answer\n    return facts[0]\n\nanswer = \"Порт закрыт.\"\nfacts = [\"Порт открыт с 6 до 22.\"]\nprint(check(answer, facts))\n",
+  "explanation": "Проверка не спорит с моделью и не просит её исправиться. Она просто не пропускает то, чего нет в документах.",
+  "difficulty": "easy"
+}

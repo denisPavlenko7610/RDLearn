@@ -3,6 +3,7 @@ import type {CompanionName} from './companion-talk';
 const guides = new Map<string, CompanionName>([
     ['python-basics', 'vera'],
     ['ai-agents', 'mark'],
+    ['llm-engineering', 'mark'],
 ]);
 
 export function courseGuide(courseId?: string): CompanionName | undefined {

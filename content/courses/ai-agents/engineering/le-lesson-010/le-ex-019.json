@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-019",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Соревнование моделей",
+  "purpose": "Выбрать модель по замеру на своих вопросах.",
+  "statement": "Допиши `winner(runs, need)`. `runs` это словарь: имя модели и список пар «верно ли, цена». Доля верных должна быть не меньше `need`. Среди годных выбери самую дешёвую по средней цене, при равенстве первую по алфавиту. Нет годных: верни `None`.",
+  "starterCode": "RUNS = {\n    \"большая\": [(True, 9), (True, 9), (True, 9), (True, 9)],\n    \"средняя\": [(True, 2), (True, 2), (False, 2), (True, 2)],\n    \"малая\": [(True, 1), (False, 1), (False, 1), (True, 1)],\n}\n\ndef winner(runs, need):\n    return list(runs)[0]\n\nprint(winner(RUNS, need=0.75))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "средняя\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "need=0.75",
+          "to": "need=1.0"
+        }
+      ],
+      "expectedStdout": "большая\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "need=0.75",
+          "to": "need=0.5"
+        }
+      ],
+      "expectedStdout": "малая\n"
+    }
+  ],
+  "hints": [
+    "Доля верных: `sum(ok for ok, _ in answers) / len(answers)`.",
+    "Собери пары `(средняя цена, имя)` и возьми `min`.",
+    "return min(fit)[1] if fit else None"
+  ],
+  "solution": "RUNS = {\n    \"большая\": [(True, 9), (True, 9), (True, 9), (True, 9)],\n    \"средняя\": [(True, 2), (True, 2), (False, 2), (True, 2)],\n    \"малая\": [(True, 1), (False, 1), (False, 1), (True, 1)],\n}\n\ndef winner(runs, need):\n    fit = []\n    for name, answers in runs.items():\n        right = sum(ok for ok, _ in answers) / len(answers)\n        if right >= need:\n            fit.append((sum(price for _, price in answers) / len(answers), name))\n    return min(fit)[1] if fit else None\n\nprint(winner(RUNS, need=0.75))\n",
+  "explanation": "Пары сравниваются по порядку: сначала цена, потом имя. Отдельно разбирать равенство не пришлось.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-023",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Три похожих, но не одинаковых",
+  "purpose": "Подобрать примеры под вопрос без перекоса в одну тему.",
+  "statement": "Допиши `choose(question, bank, count)`: отсортируй примеры по похожести (готовая функция `score`), но бери не больше `PER_LABEL` на одну тему. Верни тексты выбранных. При равной похожести оставь порядок банка.",
+  "starterCode": "from collections import Counter\n\nPER_LABEL = 1\nBANK = [\n    (\"автобус опоздал на час\", \"жалоба\"),\n    (\"автобус опоздал снова\", \"жалоба\"),\n    (\"где автобус\", \"справка\"),\n    (\"где касса\", \"справка\"),\n    (\"водитель молодец\", \"похвала\"),\n]\n\ndef score(question, text):\n    a, b = set(question.split()), set(text.split())\n    return len(a & b) / len(a | b)\n\ndef choose(question, bank, count):\n    return [text for text, label in bank[:count]]\n\nprint(choose(\"автобус опоздал\", BANK, 3))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "['автобус опоздал снова', 'где автобус', 'водитель молодец']\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "choose(\"автобус опоздал\", BANK, 3)",
+          "to": "choose(\"автобус опоздал\", BANK, 1)"
+        }
+      ],
+      "expectedStdout": "['автобус опоздал снова']\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "choose(\"автобус опоздал\", BANK, 3)",
+          "to": "choose(\"где касса\", BANK, 2)"
+        }
+      ],
+      "expectedStdout": "['где касса', 'автобус опоздал на час']\n"
+    }
+  ],
+  "hints": [
+    "`sorted` не меняет порядок равных, для этого есть `reverse=True` и ключ.",
+    "Считай взятые темы в `Counter`.",
+    "Останавливайся, когда набралось `count`."
+  ],
+  "solution": "from collections import Counter\n\nPER_LABEL = 1\nBANK = [\n    (\"автобус опоздал на час\", \"жалоба\"),\n    (\"автобус опоздал снова\", \"жалоба\"),\n    (\"где автобус\", \"справка\"),\n    (\"где касса\", \"справка\"),\n    (\"водитель молодец\", \"похвала\"),\n]\n\ndef score(question, text):\n    a, b = set(question.split()), set(text.split())\n    return len(a & b) / len(a | b)\n\ndef choose(question, bank, count):\n    taken, labels = [], Counter()\n    for text, label in sorted(bank, key=lambda item: score(question, item[0]), reverse=True):\n        if len(taken) == count:\n            break\n        if labels[label] < PER_LABEL:\n            taken.append(text)\n            labels[label] += 1\n    return taken\n\nprint(choose(\"автобус опоздал\", BANK, 3))\n",
+  "explanation": "Ограничение на тему спасает от запроса, где все примеры одинаковые: модель перестаёт повторять одно слово.",
+  "difficulty": "medium"
+}

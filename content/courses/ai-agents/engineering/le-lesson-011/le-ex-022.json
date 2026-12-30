@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-022",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Полка с версиями",
+  "purpose": "Публиковать промпты с историей и откатом.",
+  "statement": "Допиши класс `Shelf`. `publish(text)` добавляет новую версию и делает её рабочей, но если текст совпал с рабочим, ничего не меняет. `rollback()` возвращает предыдущую версию, у первой возвращать нечего. `current` это пара: номер версии с единицы и текст.",
+  "starterCode": "class Shelf:\n    def __init__(self):\n        self.texts, self.active = [], 0\n\n    def publish(self, text):\n        self.texts = [text]\n\n    def rollback(self):\n        self.texts = []\n\n    @property\n    def current(self):\n        return self.texts\n\nshelf = Shelf()\nfor step in [\"а\", \"б\", \"<\", \"в\"]:\n    shelf.rollback() if step == \"<\" else shelf.publish(step)\n    print(shelf.current)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "(1, 'а')\n(2, 'б')\n(1, 'а')\n(3, 'в')\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"а\", \"б\", \"<\", \"в\"]",
+          "to": "[\"а\", \"а\", \"<\"]"
+        }
+      ],
+      "expectedStdout": "(1, 'а')\n(1, 'а')\n(1, 'а')\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[\"а\", \"б\", \"<\", \"в\"]",
+          "to": "[\"а\", \"б\", \"в\", \"<\", \"<\"]"
+        }
+      ],
+      "expectedStdout": "(1, 'а')\n(2, 'б')\n(3, 'в')\n(2, 'б')\n(1, 'а')\n"
+    }
+  ],
+  "hints": [
+    "Храни список `texts` и номер рабочей `active`.",
+    "После отката новая публикация всё равно получает следующий номер: `len(self.texts)`.",
+    "self.active = max(1, self.active - 1)"
+  ],
+  "solution": "class Shelf:\n    def __init__(self):\n        self.texts, self.active = [], 0\n\n    def publish(self, text):\n        if self.texts and self.texts[self.active - 1] == text:\n            return\n        self.texts.append(text)\n        self.active = len(self.texts)\n\n    def rollback(self):\n        self.active = max(1, self.active - 1)\n\n    @property\n    def current(self):\n        return self.active, self.texts[self.active - 1]\n\nshelf = Shelf()\nfor step in [\"а\", \"б\", \"<\", \"в\"]:\n    shelf.rollback() if step == \"<\" else shelf.publish(step)\n    print(shelf.current)\n",
+  "explanation": "Откат не стирает неудачную версию. Она останется в истории, и к ней можно вернуться с вопросом «что пошло не так».",
+  "difficulty": "medium"
+}

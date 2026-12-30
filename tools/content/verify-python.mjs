@@ -33,8 +33,8 @@ function validate(kind, value, name) {
 function addPrograms(lessonId, markdown) {
   const language = 'python';
   const blocks = readBlocks(markdown);
-  // A course may hold a lesson in SQL: test:content runs that one.
-  if (blocks.some((block) => block.language === 'sql' && block.flags.includes('run'))) return;
+  // A course may hold lessons in SQL, FastAPI or pandas: test:content runs those.
+  if (blocks.find((block) => block.flags.includes('run'))?.language !== language) return;
   blocks.forEach((block, index) => {
     const name = `${lessonId} block ${index + 1}`;
     if (block.language === language && block.flags.includes('run')) {

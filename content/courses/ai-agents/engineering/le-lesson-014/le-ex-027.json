@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-027",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Карточка фактов",
+  "purpose": "Вынуть из разговора то, что нельзя потерять при сжатии.",
+  "statement": "Допиши `facts(messages)`: пройди реплики человека по порядку и собери словарь. `билет` это `Г-` и цифры, `время` это `ЧЧ:ММ`, берётся последнее названное. Реплика с «забудь билет» удаляет поле `билет`. Реплики помощника не учитывай.",
+  "starterCode": "import re\n\ndef facts(messages):\n    card = {}\n    for who, text in messages:\n        card[\"билет\"] = text\n    return card\n\nprint(facts([\n    (\"человек\", \"Билет Г-15 на 12:00\"),\n    (\"помощник\", \"Может, Г-99 на 13:00?\"),\n    (\"человек\", \"Лучше на 18:30\"),\n]))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "{'билет': 'Г-15', 'время': '18:30'}\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "(\"человек\", \"Лучше на 18:30\")",
+          "to": "(\"человек\", \"забудь билет, я сам\")"
+        }
+      ],
+      "expectedStdout": "{'время': '12:00'}\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "(\"человек\", \"Лучше на 18:30\")",
+          "to": "(\"человек\", \"Не тот билет, Г-77\")"
+        }
+      ],
+      "expectedStdout": "{'билет': 'Г-77', 'время': '12:00'}\n"
+    }
+  ],
+  "hints": [
+    "`re.search(r\"Г-\\d+\", text)` вернёт совпадение или `None`.",
+    "Удалить ключ без ошибки: `card.pop(\"билет\", None)`.",
+    "Проверь автора: `if who != \"человек\": continue`."
+  ],
+  "solution": "import re\n\ndef facts(messages):\n    card = {}\n    for who, text in messages:\n        if who != \"человек\":\n            continue\n        if \"забудь билет\" in text:\n            card.pop(\"билет\", None)\n        if found := re.search(r\"Г-\\d+\", text):\n            card[\"билет\"] = found.group()\n        if found := re.search(r\"\\d\\d:\\d\\d\", text):\n            card[\"время\"] = found.group()\n    return card\n\nprint(facts([\n    (\"человек\", \"Билет Г-15 на 12:00\"),\n    (\"помощник\", \"Может, Г-99 на 13:00?\"),\n    (\"человек\", \"Лучше на 18:30\"),\n]))\n",
+  "explanation": "Реплики помощника не источник фактов: он мог ошибиться, и ошибка закрепилась бы в карточке.",
+  "difficulty": "medium"
+}
