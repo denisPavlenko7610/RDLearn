@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ue-ex-022",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Дверь ждёт последнего",
+  "purpose": "Посчитать, сколько персонажей стоит в зоне.",
+  "statement": "Дверь открывается, когда вошёл первый персонаж, и закрывается, когда вышел последний. Выводи `открыта` и `закрыта` только в эти моменты. Сейчас она закрывается, стоит выйти любому.",
+  "starterCode": "// Door.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"GameFramework/Character.h\"\n#include \"Components/BoxComponent.h\"\n#include \"Door.generated.h\"\n\nUCLASS()\nclass ADoor : public AActor {\n    GENERATED_BODY()\n\npublic:\n    ADoor() {\n        Box = CreateDefaultSubobject<UBoxComponent>(TEXT(\"Box\"));\n        Box->SetBoxExtent(FVector(100.f, 100.f, 100.f));\n        RootComponent = Box;\n    }\n\nprotected:\n    virtual void BeginPlay() override {\n        Super::BeginPlay();\n        Box->OnComponentBeginOverlap.AddDynamic(this, &ADoor::OnEnter);\n        Box->OnComponentEndOverlap.AddDynamic(this, &ADoor::OnLeave);\n    }\n\n    UFUNCTION()\n    void OnEnter(UPrimitiveComponent* Part, AActor* Other, UPrimitiveComponent* OtherPart, int32 Index, bool bFromSweep, const FHitResult& Hit) {\n        UE_LOG(LogTemp, Log, TEXT(\"открыта\"));\n    }\n\n    UFUNCTION()\n    void OnLeave(UPrimitiveComponent* Part, AActor* Other, UPrimitiveComponent* OtherPart, int32 Index) {\n        UE_LOG(LogTemp, Log, TEXT(\"закрыта\"));\n    }\n\n    int32 Inside = 0;\n\n    UPROPERTY(VisibleAnywhere)\n    TObjectPtr<UBoxComponent> Box;\n};\n\n// Level.cpp\n#include \"Door.h\"\n\nvoid PlayLevel(UWorld* World) {\n    World->SpawnActor<ADoor>();\n    ACharacter* First = World->SpawnActor<ACharacter>(FVector(900.f, 0.f, 0.f));\n    ACharacter* Second = World->SpawnActor<ACharacter>(FVector(900.f, 0.f, 0.f));\n    Play(World, 0.1f);\n    First->SetActorLocation(FVector(0.f, 0.f, 0.f));\n    Second->SetActorLocation(FVector(20.f, 0.f, 0.f));\n    First->SetActorLocation(FVector(900.f, 0.f, 0.f));\n    UE_LOG(LogTemp, Log, TEXT(\"первый ушёл\"));\n    Second->SetActorLocation(FVector(900.f, 0.f, 0.f));\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "LogTemp: открыта\nLogTemp: первый ушёл\nLogTemp: закрыта\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Second->SetActorLocation(FVector(20.f, 0.f, 0.f));",
+          "to": "Second->SetActorLocation(FVector(900.f, 0.f, 0.f));"
+        }
+      ],
+      "expectedStdout": "LogTemp: открыта\nLogTemp: закрыта\nLogTemp: первый ушёл\n"
+    }
+  ],
+  "hints": [
+    "Считай гостей в поле `Inside`.",
+    "Открыть, когда `++Inside == 1`, закрыть, когда `--Inside == 0`.",
+    "if (Cast<ACharacter>(Other) && --Inside == 0) UE_LOG(LogTemp, Log, TEXT(\"закрыта\"));"
+  ],
+  "solution": "// Door.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"GameFramework/Character.h\"\n#include \"Components/BoxComponent.h\"\n#include \"Door.generated.h\"\n\nUCLASS()\nclass ADoor : public AActor {\n    GENERATED_BODY()\n\npublic:\n    ADoor() {\n        Box = CreateDefaultSubobject<UBoxComponent>(TEXT(\"Box\"));\n        Box->SetBoxExtent(FVector(100.f, 100.f, 100.f));\n        RootComponent = Box;\n    }\n\nprotected:\n    virtual void BeginPlay() override {\n        Super::BeginPlay();\n        Box->OnComponentBeginOverlap.AddDynamic(this, &ADoor::OnEnter);\n        Box->OnComponentEndOverlap.AddDynamic(this, &ADoor::OnLeave);\n    }\n\n    UFUNCTION()\n    void OnEnter(UPrimitiveComponent* Part, AActor* Other, UPrimitiveComponent* OtherPart, int32 Index, bool bFromSweep, const FHitResult& Hit) {\n        if (Cast<ACharacter>(Other) && ++Inside == 1) UE_LOG(LogTemp, Log, TEXT(\"открыта\"));\n    }\n\n    UFUNCTION()\n    void OnLeave(UPrimitiveComponent* Part, AActor* Other, UPrimitiveComponent* OtherPart, int32 Index) {\n        if (Cast<ACharacter>(Other) && --Inside == 0) UE_LOG(LogTemp, Log, TEXT(\"закрыта\"));\n    }\n\n    int32 Inside = 0;\n\n    UPROPERTY(VisibleAnywhere)\n    TObjectPtr<UBoxComponent> Box;\n};\n\n// Level.cpp\n#include \"Door.h\"\n\nvoid PlayLevel(UWorld* World) {\n    World->SpawnActor<ADoor>();\n    ACharacter* First = World->SpawnActor<ACharacter>(FVector(900.f, 0.f, 0.f));\n    ACharacter* Second = World->SpawnActor<ACharacter>(FVector(900.f, 0.f, 0.f));\n    Play(World, 0.1f);\n    First->SetActorLocation(FVector(0.f, 0.f, 0.f));\n    Second->SetActorLocation(FVector(20.f, 0.f, 0.f));\n    First->SetActorLocation(FVector(900.f, 0.f, 0.f));\n    UE_LOG(LogTemp, Log, TEXT(\"первый ушёл\"));\n    Second->SetActorLocation(FVector(900.f, 0.f, 0.f));\n}\n",
+  "explanation": "Флага мало: он не знает, что внутри остался ещё кто-то. Счётчик знает.",
+  "difficulty": "medium"
+}

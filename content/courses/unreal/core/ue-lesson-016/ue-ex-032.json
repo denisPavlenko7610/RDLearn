@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ue-ex-032",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Лук",
+  "purpose": "Использовать начало и конец нажатия.",
+  "statement": "Лук натягивают, пока держат левую кнопку мыши. На `Started` выведи `тяну` и запомни время. На `Completed` выстрели: `выстрел, сила <секунды>` с одним знаком, но не больше `2.0`.",
+  "starterCode": "// Hero.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"EnhancedInputComponent.h\"\n#include \"EnhancedInputSubsystems.h\"\n#include \"GameFramework/Character.h\"\n#include \"GameFramework/GameModeBase.h\"\n#include \"Hero.generated.h\"\n\nUCLASS()\nclass AHero : public ACharacter {\n    GENERATED_BODY()\n\npublic:\n    AHero() {\n        BowAction = CreateDefaultSubobject<UInputAction>(TEXT(\"IA_Bow\"));\n        Keys = CreateDefaultSubobject<UInputMappingContext>(TEXT(\"IMC_Default\"));\n        Keys->MapKey(BowAction, EKeys::LeftMouseButton);\n    }\n\n    virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override {\n        const APlayerController* Player = GetController<APlayerController>();\n        ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(Player->GetLocalPlayer())->AddMappingContext(Keys, 0);\n        auto* Binder = CastChecked<UEnhancedInputComponent>(PlayerInputComponent);\n        Binder->BindAction(BowAction, ETriggerEvent::Started, this, &AHero::Pull);\n    }\n\n    UPROPERTY(EditAnywhere)\n    TObjectPtr<UInputAction> BowAction;\n\n    UPROPERTY(EditAnywhere)\n    TObjectPtr<UInputMappingContext> Keys;\n\nprivate:\n    void Pull() {\n        UE_LOG(LogTemp, Log, TEXT(\"тяну\"));\n    }\n    void Release() {\n        UE_LOG(LogTemp, Log, TEXT(\"выстрел\"));\n    }\n\n    float PulledAt = 0.f;\n};\n\nUCLASS()\nclass AHeroGame : public AGameModeBase {\n    GENERATED_BODY()\n\npublic:\n    AHeroGame() { DefaultPawnClass = AHero::StaticClass(); }\n};\n\n// Level.cpp\n#include \"Hero.h\"\n\nvoid PlayLevel(UWorld* World) {\n    const float Hold = 1.f;\n    SetGameMode(World, AHeroGame::StaticClass());\n    Play(World, 0.1f);\n    PressKey(World, EKeys::LeftMouseButton);\n    Play(World, Hold);\n    ReleaseKey(World, EKeys::LeftMouseButton);\n    Play(World, 0.2f);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "LogTemp: тяну\nLogTemp: выстрел, сила 1.0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Hold = 1.f",
+          "to": "Hold = 5.f"
+        }
+      ],
+      "expectedStdout": "LogTemp: тяну\nLogTemp: выстрел, сила 2.0\n"
+    }
+  ],
+  "hints": [
+    "Время: `GetWorld()->GetTimeSeconds()`.",
+    "Не больше двух: `FMath::Min(Held, 2.f)`.",
+    "Binder->BindAction(BowAction, ETriggerEvent::Completed, this, &AHero::Release);"
+  ],
+  "solution": "// Hero.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"EnhancedInputComponent.h\"\n#include \"EnhancedInputSubsystems.h\"\n#include \"GameFramework/Character.h\"\n#include \"GameFramework/GameModeBase.h\"\n#include \"Hero.generated.h\"\n\nUCLASS()\nclass AHero : public ACharacter {\n    GENERATED_BODY()\n\npublic:\n    AHero() {\n        BowAction = CreateDefaultSubobject<UInputAction>(TEXT(\"IA_Bow\"));\n        Keys = CreateDefaultSubobject<UInputMappingContext>(TEXT(\"IMC_Default\"));\n        Keys->MapKey(BowAction, EKeys::LeftMouseButton);\n    }\n\n    virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override {\n        const APlayerController* Player = GetController<APlayerController>();\n        ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(Player->GetLocalPlayer())->AddMappingContext(Keys, 0);\n        auto* Binder = CastChecked<UEnhancedInputComponent>(PlayerInputComponent);\n        Binder->BindAction(BowAction, ETriggerEvent::Started, this, &AHero::Pull);\n        Binder->BindAction(BowAction, ETriggerEvent::Completed, this, &AHero::Release);\n    }\n\n    UPROPERTY(EditAnywhere)\n    TObjectPtr<UInputAction> BowAction;\n\n    UPROPERTY(EditAnywhere)\n    TObjectPtr<UInputMappingContext> Keys;\n\nprivate:\n    void Pull() {\n        UE_LOG(LogTemp, Log, TEXT(\"тяну\"));\n        PulledAt = GetWorld()->GetTimeSeconds();\n    }\n    void Release() {\n        const float Held = GetWorld()->GetTimeSeconds() - PulledAt;\n        UE_LOG(LogTemp, Log, TEXT(\"выстрел, сила %.1f\"), FMath::Min(Held, 2.f));\n    }\n\n    float PulledAt = 0.f;\n};\n\nUCLASS()\nclass AHeroGame : public AGameModeBase {\n    GENERATED_BODY()\n\npublic:\n    AHeroGame() { DefaultPawnClass = AHero::StaticClass(); }\n};\n\n// Level.cpp\n#include \"Hero.h\"\n\nvoid PlayLevel(UWorld* World) {\n    const float Hold = 1.f;\n    SetGameMode(World, AHeroGame::StaticClass());\n    Play(World, 0.1f);\n    PressKey(World, EKeys::LeftMouseButton);\n    Play(World, Hold);\n    ReleaseKey(World, EKeys::LeftMouseButton);\n    Play(World, 0.2f);\n}\n",
+  "explanation": "Два события вместо счётчика в `Tick`. Между ними код просто спит.",
+  "difficulty": "medium"
+}

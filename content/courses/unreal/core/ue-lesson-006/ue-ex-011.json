@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ue-ex-011",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Афиша",
+  "purpose": "Собрать строку по образцу.",
+  "statement": "Функция `MakePoster` возвращает строку `<Имя>, день <N>, билет <цена> руб.` Цена с одним знаком после точки. Допиши её через `FString::Printf`.",
+  "starterCode": "#include \"CoreMinimal.h\"\n\nFString MakePoster(const FString& Name, int32 Day, float Price) {\n    return Name;\n}\n\nvoid PlayLevel(UWorld* World) {\n    UE_LOG(LogTemp, Log, TEXT(\"%s\"), *MakePoster(TEXT(\"Кот и самовар\"), 3, 12.5f));\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "LogTemp: Кот и самовар, день 3, билет 12.5 руб.\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "TEXT(\"Кот и самовар\"), 3, 12.5f",
+          "to": "TEXT(\"Рен один дома\"), 14, 7.25f"
+        }
+      ],
+      "expectedStdout": "LogTemp: Рен один дома, день 14, билет 7.2 руб.\n"
+    }
+  ],
+  "hints": [
+    "Имя со звёздочкой, день `%d`, цена `%.1f`.",
+    "Образец тоже в `TEXT(\"…\")`.",
+    "return FString::Printf(TEXT(\"%s, день %d, билет %.1f руб.\"), *Name, Day, Price);"
+  ],
+  "solution": "#include \"CoreMinimal.h\"\n\nFString MakePoster(const FString& Name, int32 Day, float Price) {\n    return FString::Printf(TEXT(\"%s, день %d, билет %.1f руб.\"), *Name, Day, Price);\n}\n\nvoid PlayLevel(UWorld* World) {\n    UE_LOG(LogTemp, Log, TEXT(\"%s\"), *MakePoster(TEXT(\"Кот и самовар\"), 3, 12.5f));\n}\n",
+  "explanation": "Порядок значений тот же, что порядок знаков `%`. Перепутаешь, и движок остановит программу.",
+  "difficulty": "easy"
+}

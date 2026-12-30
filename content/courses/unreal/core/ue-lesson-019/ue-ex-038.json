@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ue-ex-038",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Поведение по умолчанию",
+  "purpose": "Сделать событие, которое дизайнер может заменить.",
+  "statement": "Сделай `Greet` событием `BlueprintNativeEvent`. По умолчанию робот говорит `Привет`. Если дизайнер написал своё, звучит только его версия.",
+  "starterCode": "// Robot.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Robot.generated.h\"\n\nUCLASS(Blueprintable)\nclass ARobot : public AActor {\n    GENERATED_BODY()\n\npublic:\n    void Greet();\n};\n\n// Robot.cpp\n#include \"Robot.h\"\n\nvoid ARobot::Greet() { UE_LOG(LogTemp, Log, TEXT(\"Привет\")); }\n\n// Level.cpp\n#include \"Robot.h\"\n\nvoid PlayLevel(UWorld* World) {\n    int32 Designers = 1;\n    if (Designers) InBlueprint<ARobot>(TEXT(\"Greet\"), [](ARobot* Self) { UE_LOG(LogTemp, Log, TEXT(\"Салют, искры!\")); });\n    World->SpawnActor<ARobot>()->Greet();\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "LogTemp: Салют, искры!\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Designers = 1",
+          "to": "Designers = 0"
+        }
+      ],
+      "expectedStdout": "LogTemp: Привет\n"
+    }
+  ],
+  "hints": [
+    "В `.h` пометка и объявление `void Greet();`.",
+    "Тело в `.cpp` называется `Greet_Implementation`.",
+    "void ARobot::Greet_Implementation() { UE_LOG(LogTemp, Log, TEXT(\"Привет\")); }"
+  ],
+  "solution": "// Robot.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Robot.generated.h\"\n\nUCLASS(Blueprintable)\nclass ARobot : public AActor {\n    GENERATED_BODY()\n\npublic:\n    UFUNCTION(BlueprintNativeEvent)\n    void Greet();\n};\n\n// Robot.cpp\n#include \"Robot.h\"\n\nvoid ARobot::Greet_Implementation() { UE_LOG(LogTemp, Log, TEXT(\"Привет\")); }\n\n// Level.cpp\n#include \"Robot.h\"\n\nvoid PlayLevel(UWorld* World) {\n    int32 Designers = 1;\n    if (Designers) InBlueprint<ARobot>(TEXT(\"Greet\"), [](ARobot* Self) { UE_LOG(LogTemp, Log, TEXT(\"Салют, искры!\")); });\n    World->SpawnActor<ARobot>()->Greet();\n}\n",
+  "explanation": "Робот работает и без дизайнера, и с ним. Поэтому `NativeEvent` любят для основных классов.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ue-ex-036",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Подсистема настроений",
+  "purpose": "Написать подсистему, которая считает и сообщает об изменениях.",
+  "statement": "Допиши `UQuestLog`: `Complete(Name)` добавляет задание в список, если его там ещё нет, и сообщает через `OnCompleted` имя и сколько всего выполнено. Повтор не сообщает ничего.",
+  "starterCode": "// QuestLog.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"Subsystems/GameInstanceSubsystem.h\"\n#include \"QuestLog.generated.h\"\n\nDECLARE_MULTICAST_DELEGATE_TwoParams(FOnCompleted, const FName&, int32);\n\nUCLASS()\nclass UQuestLog : public UGameInstanceSubsystem {\n    GENERATED_BODY()\n\npublic:\n    FOnCompleted OnCompleted;\n\n    void Complete(const FName& Name) {\n        Done.Add(Name);\n    }\n\nprivate:\n    UPROPERTY()\n    TArray<FName> Done;\n};\n\n// Level.cpp\n#include \"QuestLog.h\"\n#include \"Engine/GameInstance.h\"\n#include \"GameFramework/GameModeBase.h\"\n\nvoid PlayLevel(UWorld* World) {\n    SetGameMode(World, AGameModeBase::StaticClass());\n    UQuestLog* Log = World->GetGameInstance()->GetSubsystem<UQuestLog>();\n    Log->OnCompleted.AddLambda([](const FName& Name, int32 Total) {\n        UE_LOG(LogTemp, Log, TEXT(\"%s готово, всего %d\"), *Name.ToString(), Total);\n    });\n    const TArray<FName> Names{TEXT(\"Tea\"), TEXT(\"Lamp\"), TEXT(\"Tea\")};\n    for (const FName& Name : Names) Log->Complete(Name);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "LogTemp: Tea готово, всего 1\nLogTemp: Lamp готово, всего 2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{TEXT(\"Tea\"), TEXT(\"Lamp\"), TEXT(\"Tea\")}",
+          "to": "{TEXT(\"Tea\"), TEXT(\"Tea\")}"
+        }
+      ],
+      "expectedStdout": "LogTemp: Tea готово, всего 1\n"
+    }
+  ],
+  "hints": [
+    "Есть ли в списке: `Done.Contains(Name)`.",
+    "Сообщить: `OnCompleted.Broadcast(Name, Done.Num())`.",
+    "if (Done.Contains(Name)) return;"
+  ],
+  "solution": "// QuestLog.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"Subsystems/GameInstanceSubsystem.h\"\n#include \"QuestLog.generated.h\"\n\nDECLARE_MULTICAST_DELEGATE_TwoParams(FOnCompleted, const FName&, int32);\n\nUCLASS()\nclass UQuestLog : public UGameInstanceSubsystem {\n    GENERATED_BODY()\n\npublic:\n    FOnCompleted OnCompleted;\n\n    void Complete(const FName& Name) {\n        if (Done.Contains(Name)) return;\n        Done.Add(Name);\n        OnCompleted.Broadcast(Name, Done.Num());\n    }\n\nprivate:\n    UPROPERTY()\n    TArray<FName> Done;\n};\n\n// Level.cpp\n#include \"QuestLog.h\"\n#include \"Engine/GameInstance.h\"\n#include \"GameFramework/GameModeBase.h\"\n\nvoid PlayLevel(UWorld* World) {\n    SetGameMode(World, AGameModeBase::StaticClass());\n    UQuestLog* Log = World->GetGameInstance()->GetSubsystem<UQuestLog>();\n    Log->OnCompleted.AddLambda([](const FName& Name, int32 Total) {\n        UE_LOG(LogTemp, Log, TEXT(\"%s готово, всего %d\"), *Name.ToString(), Total);\n    });\n    const TArray<FName> Names{TEXT(\"Tea\"), TEXT(\"Lamp\"), TEXT(\"Tea\")};\n    for (const FName& Name : Names) Log->Complete(Name);\n}\n",
+  "explanation": "Список живёт между уровнями, а экран заданий подпишется, когда появится. Подсистема и событие хорошо дружат.",
+  "difficulty": "medium"
+}

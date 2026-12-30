@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ue-ex-040",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Лазерная указка",
+  "purpose": "Нанести урон тому, в кого попал луч.",
+  "statement": "`Shoot()` пускает луч вперёд на `Range` см и наносит `25` урона через `ApplyDamage`. Выводит `попал, <расстояние>` или `мимо`. Себя не задевает.",
+  "starterCode": "// Laser.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Components/BoxComponent.h\"\n#include \"Kismet/GameplayStatics.h\"\n#include \"Laser.generated.h\"\n\nUCLASS()\nclass ASlime : public AActor {\n    GENERATED_BODY()\n\npublic:\n    ASlime() {\n        auto* Box = CreateDefaultSubobject<UBoxComponent>(TEXT(\"Box\"));\n        Box->SetBoxExtent(FVector(20.f, 20.f, 20.f));\n        Box->SetCollisionProfileName(TEXT(\"BlockAll\"));\n        RootComponent = Box;\n    }\n    virtual float TakeDamage(float Amount, const FDamageEvent& Event, AController* EventInstigator, AActor* Causer) override {\n        Health -= Amount;\n        UE_LOG(LogTemp, Log, TEXT(\"слизень: %.0f\"), Health);\n        return Amount;\n    }\n    float Health = 60.f;\n};\n\nUCLASS()\nclass ALaser : public AActor {\n    GENERATED_BODY()\n\npublic:\n    ALaser() {\n        auto* Box = CreateDefaultSubobject<UBoxComponent>(TEXT(\"Box\"));\n        Box->SetCollisionProfileName(TEXT(\"BlockAll\"));\n        RootComponent = Box;\n    }\n\n    float Range = 500.f;\n\n    void Shoot() {\n        const FVector Start = GetActorLocation();\n        const FVector End = Start + GetActorForwardVector();\n        FHitResult Hit;\n        GetWorld()->LineTraceSingleByChannel(Hit, Start, End, ECC_Visibility);\n    }\n};\n\n// Level.cpp\n#include \"Laser.h\"\n\nvoid PlayLevel(UWorld* World) {\n    World->SpawnActor<ASlime>(FVector(300.f, 0.f, 0.f));\n    ALaser* Laser = World->SpawnActor<ALaser>();\n    Laser->Shoot();\n    Laser->AddActorWorldRotation(FRotator(0.f, 90.f, 0.f));\n    Laser->Shoot();\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "LogTemp: попал, 280\nLogTemp: слизень: 35\nLogTemp: мимо\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Range = 500.f",
+          "to": "Range = 200.f"
+        }
+      ],
+      "expectedStdout": "LogTemp: мимо\nLogTemp: мимо\n"
+    }
+  ],
+  "hints": [
+    "Конец луча: место плюс `GetActorForwardVector() * Range`.",
+    "Урон: `UGameplayStatics::ApplyDamage(Hit.GetActor(), 25.f, nullptr, this, nullptr)`.",
+    "Params.AddIgnoredActor(this);"
+  ],
+  "solution": "// Laser.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Components/BoxComponent.h\"\n#include \"Kismet/GameplayStatics.h\"\n#include \"Laser.generated.h\"\n\nUCLASS()\nclass ASlime : public AActor {\n    GENERATED_BODY()\n\npublic:\n    ASlime() {\n        auto* Box = CreateDefaultSubobject<UBoxComponent>(TEXT(\"Box\"));\n        Box->SetBoxExtent(FVector(20.f, 20.f, 20.f));\n        Box->SetCollisionProfileName(TEXT(\"BlockAll\"));\n        RootComponent = Box;\n    }\n    virtual float TakeDamage(float Amount, const FDamageEvent& Event, AController* EventInstigator, AActor* Causer) override {\n        Health -= Amount;\n        UE_LOG(LogTemp, Log, TEXT(\"слизень: %.0f\"), Health);\n        return Amount;\n    }\n    float Health = 60.f;\n};\n\nUCLASS()\nclass ALaser : public AActor {\n    GENERATED_BODY()\n\npublic:\n    ALaser() {\n        auto* Box = CreateDefaultSubobject<UBoxComponent>(TEXT(\"Box\"));\n        Box->SetCollisionProfileName(TEXT(\"BlockAll\"));\n        RootComponent = Box;\n    }\n\n    float Range = 500.f;\n\n    void Shoot() {\n        const FVector Start = GetActorLocation();\n        const FVector End = Start + GetActorForwardVector() * Range;\n        FCollisionQueryParams Params;\n        Params.AddIgnoredActor(this);\n        FHitResult Hit;\n        if (!GetWorld()->LineTraceSingleByChannel(Hit, Start, End, ECC_Visibility, Params)) {\n            UE_LOG(LogTemp, Log, TEXT(\"мимо\"));\n            return;\n        }\n        UE_LOG(LogTemp, Log, TEXT(\"попал, %.0f\"), Hit.Distance);\n        UGameplayStatics::ApplyDamage(Hit.GetActor(), 25.f, nullptr, this, nullptr);\n    }\n};\n\n// Level.cpp\n#include \"Laser.h\"\n\nvoid PlayLevel(UWorld* World) {\n    World->SpawnActor<ASlime>(FVector(300.f, 0.f, 0.f));\n    ALaser* Laser = World->SpawnActor<ALaser>();\n    Laser->Shoot();\n    Laser->AddActorWorldRotation(FRotator(0.f, 90.f, 0.f));\n    Laser->Shoot();\n}\n",
+  "explanation": "Пушка не знает, кто перед ней. Слизень возьмёт урон сам, стена не заметит.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ue-ex-037",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Кнопка для дизайнера",
+  "purpose": "Открыть функцию и поле для Blueprint.",
+  "statement": "Открой для Blueprint функцию `Ring` (вызов) и поле `Volume` (менять у класса, читать в Blueprint). После звонка позови событие `OnRang`, которое напишет дизайнер.",
+  "starterCode": "// Bell.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Bell.generated.h\"\n\nUCLASS(Blueprintable)\nclass ABell : public AActor {\n    GENERATED_BODY()\n\npublic:\n    int32 Volume = 1;\n\n    void Ring() { UE_LOG(LogTemp, Log, TEXT(\"дзынь на %d\"), Volume); }\n\n    UFUNCTION(BlueprintImplementableEvent)\n    void OnRang();\n};\n\n// Level.cpp\n#include \"Bell.h\"\n\nvoid PlayLevel(UWorld* World) {\n    SetInDetails(ABell::StaticClass(), TEXT(\"Volume\"), TEXT(\"3\"));\n    InBlueprint<ABell>(TEXT(\"OnRang\"), [](ABell* Self) { UE_LOG(LogTemp, Log, TEXT(\"Blueprint: лампочка мигнула\")); });\n    World->SpawnActor<ABell>()->Ring();\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "LogTemp: дзынь на 3\nLogTemp: Blueprint: лампочка мигнула\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "TEXT(\"Volume\"), TEXT(\"3\")",
+          "to": "TEXT(\"Volume\"), TEXT(\"9\")"
+        }
+      ],
+      "expectedStdout": "LogTemp: дзынь на 9\nLogTemp: Blueprint: лампочка мигнула\n"
+    }
+  ],
+  "hints": [
+    "Событие: `UFUNCTION(BlueprintImplementableEvent)`, тела нет.",
+    "Поле: `UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)`.",
+    "UFUNCTION(BlueprintCallable)"
+  ],
+  "solution": "// Bell.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Bell.generated.h\"\n\nUCLASS(Blueprintable)\nclass ABell : public AActor {\n    GENERATED_BODY()\n\npublic:\n    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)\n    int32 Volume = 1;\n\n    UFUNCTION(BlueprintCallable)\n    void Ring() {\n        UE_LOG(LogTemp, Log, TEXT(\"дзынь на %d\"), Volume);\n        OnRang();\n    }\n\n    UFUNCTION(BlueprintImplementableEvent)\n    void OnRang();\n};\n\n// Level.cpp\n#include \"Bell.h\"\n\nvoid PlayLevel(UWorld* World) {\n    SetInDetails(ABell::StaticClass(), TEXT(\"Volume\"), TEXT(\"3\"));\n    InBlueprint<ABell>(TEXT(\"OnRang\"), [](ABell* Self) { UE_LOG(LogTemp, Log, TEXT(\"Blueprint: лампочка мигнула\")); });\n    World->SpawnActor<ABell>()->Ring();\n}\n",
+  "explanation": "Кай больше не нужен, чтобы поменять громкость. Он не против.",
+  "difficulty": "easy"
+}

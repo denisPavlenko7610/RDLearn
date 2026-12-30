@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ue-ex-015",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Велосипед Кая",
+  "purpose": "Удержать объект от сборщика мусора.",
+  "statement": "После уборки велосипед пропадает. Исправь поле так, чтобы сборщик его видел, и создай велосипед через `NewObject`.",
+  "starterCode": "// Bike.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"UObject/Object.h\"\n#include \"Bike.generated.h\"\n\nUCLASS()\nclass UBike : public UObject {\n    GENERATED_BODY()\n\npublic:\n    FString Color = TEXT(\"синий\");\n};\n\n// Garage.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Bike.h\"\n#include \"Garage.generated.h\"\n\nUCLASS()\nclass AGarage : public AActor {\n    GENERATED_BODY()\n\npublic:\n    TWeakObjectPtr<UBike> Bike;\n\n    void Park() {\n        Bike = NewObject<UBike>();\n    }\n};\n\n// Level.cpp\n#include \"Garage.h\"\n\nvoid PlayLevel(UWorld* World) {\n    AGarage* Garage = World->SpawnActor<AGarage>();\n    Garage->Park();\n    CollectGarbage(GARBAGE_COLLECTION_KEEPFLAGS);\n    if (IsValid(Garage->Bike.Get())) {\n        UE_LOG(LogTemp, Log, TEXT(\"%s велосипед на месте\"), *Garage->Bike->Color);\n    } else {\n        UE_LOG(LogTemp, Log, TEXT(\"пусто\"));\n    }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "LogTemp: синий велосипед на месте\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "TEXT(\"синий\")",
+          "to": "TEXT(\"красный\")"
+        }
+      ],
+      "expectedStdout": "LogTemp: красный велосипед на месте\n"
+    }
+  ],
+  "hints": [
+    "Поле: `UPROPERTY()` и `TObjectPtr<UBike>`.",
+    "Создать: `NewObject<UBike>(this)`.",
+    "Bike = NewObject<UBike>(this);"
+  ],
+  "solution": "// Bike.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"UObject/Object.h\"\n#include \"Bike.generated.h\"\n\nUCLASS()\nclass UBike : public UObject {\n    GENERATED_BODY()\n\npublic:\n    FString Color = TEXT(\"синий\");\n};\n\n// Garage.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Bike.h\"\n#include \"Garage.generated.h\"\n\nUCLASS()\nclass AGarage : public AActor {\n    GENERATED_BODY()\n\npublic:\n    UPROPERTY()\n    TObjectPtr<UBike> Bike;\n\n    void Park() {\n        Bike = NewObject<UBike>(this);\n    }\n};\n\n// Level.cpp\n#include \"Garage.h\"\n\nvoid PlayLevel(UWorld* World) {\n    AGarage* Garage = World->SpawnActor<AGarage>();\n    Garage->Park();\n    CollectGarbage(GARBAGE_COLLECTION_KEEPFLAGS);\n    if (IsValid(Garage->Bike.Get())) {\n        UE_LOG(LogTemp, Log, TEXT(\"%s велосипед на месте\"), *Garage->Bike->Color);\n    } else {\n        UE_LOG(LogTemp, Log, TEXT(\"пусто\"));\n    }\n}\n",
+  "explanation": "`this` в скобках это хозяин объекта, Outer. Но хозяин сам по себе не держит: держит только `UPROPERTY`.",
+  "difficulty": "easy"
+}

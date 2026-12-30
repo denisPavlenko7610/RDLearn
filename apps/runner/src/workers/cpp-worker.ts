@@ -8,20 +8,32 @@ import type {ConsoleOutputTest} from '../../../../packages/runner-protocol/proto
 
 /** Set by vite.config.ts. */
 declare const __CPP_URL__: string;
+declare const __UNREAL_URL__: string;
 
 /** The files are packed by the build, so that no server has to know how. */
-async function open(name: string, type = 'application/octet-stream'): Promise<Response> {
-    const response = await fetch(`${__CPP_URL__}${name}`);
-    if (!response.ok || !response.body) throw new Error(`${name}: ${response.status}`);
+async function open(address: string, type = 'application/octet-stream'): Promise<Response> {
+    const response = await fetch(address);
+    if (!response.ok || !response.body) throw new Error(`${address}: ${response.status}`);
     return new Response(response.body.pipeThrough(new DecompressionStream('gzip')), {headers: {'Content-Type': type}});
 }
 
-const openTree = async (name: string) => unpackTree(new Uint8Array(await (await open(name)).arrayBuffer()));
+const openTree = async (address: string) =>
+    unpackTree(new Uint8Array(await (await open(address)).arrayBuffer()));
+
+/** One load for everybody who asks; after a failure the next one tries again. */
+function once(load: () => Promise<Tree>): () => Promise<Tree> {
+    let result: Promise<Tree> | undefined;
+    return () =>
+        (result ??= load().catch(error => {
+            result = undefined;
+            throw error;
+        }));
+}
 
 async function initialize(dialect: Dialect) {
     const [compiler, system] = await Promise.all([
-        WebAssembly.compileStreaming(open(toolkitFiles.compiler, 'application/wasm')),
-        openTree(toolkitFiles.system) as Promise<SystemFiles>,
+        WebAssembly.compileStreaming(open(__CPP_URL__ + toolkitFiles.compiler, 'application/wasm')),
+        openTree(__CPP_URL__ + toolkitFiles.system) as Promise<SystemFiles>,
     ]);
     const small = await Promise.all(
         Object.entries(system.modules).map(async ([name, bytes]) => [name, await WebAssembly.compile(bytes)] as const),
@@ -29,13 +41,14 @@ async function initialize(dialect: Dialect) {
     clang.resources.modules = {[compilerModule]: compiler, ...Object.fromEntries(small)};
     clang.resources.usr = system.usr;
     let headers: Tree | undefined;
-    return {
-        run: createCpp({clang, readyHeaders: () => headers}, dialect),
-        // The first program can be built already, and the next ones will be built faster.
-        async loadHeaders() {
-            headers = await openTree(toolkitFiles.headers);
-        },
-    };
+    // The first program can be built already, and the next ones will be built faster.
+    const loadHeaders = once(async () => (headers = await openTree(__CPP_URL__ + toolkitFiles.headers)));
+    // Only the lessons about Unreal Engine need the model of the engine; it stands on the ready headers.
+    const openEngine = once(async () => {
+        const [engine, ready] = await Promise.all([openTree(__UNREAL_URL__), loadHeaders()]);
+        return {...engine, ...ready};
+    });
+    return {run: createCpp({clang, readyHeaders: () => headers}, dialect, openEngine), loadHeaders};
 }
 
 export function startCppWorker(dialect: Dialect) {

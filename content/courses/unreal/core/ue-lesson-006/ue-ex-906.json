@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ue-ex-906",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Дверь учит языки",
+  "purpose": "Развести ключ для кода и надпись для игрока.",
+  "request": {
+    "programId": "door-learns-languages",
+    "speaker": "zoya",
+    "mood": "worried",
+    "text": "Дверь ищут по надписи. Перевели надпись, и дверь пропала. Сделай ей имя, которое не переводят, и надпись, которую переводят. Дверь очень переживает.",
+    "after": {
+      "mood": "happy",
+      "text": "Дверь нашлась на всех языках. Говорит «бонжур» и открывается."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Теперь дверь на испанском. Скрипит с акцентом."
+    }
+  },
+  "statement": "Сейчас `FindDoor` сравнивает ключ с надписью. Добавь двери поле `Key` (`FName`), дай ключи `Kitchen` и `Attic` и ищи по ним. Надписи останутся для игрока.",
+  "starterCode": "// Door.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Door.generated.h\"\n\nUCLASS()\nclass ADoor : public AActor {\n    GENERATED_BODY()\n\npublic:\n\n    UPROPERTY(EditAnywhere)\n    FText Title;\n};\n\n// Level.cpp\n#include \"Door.h\"\n\nADoor* FindDoor(const TArray<ADoor*>& Doors, const FName& Key) {\n    for (ADoor* Door : Doors) {\n        if (Door->Title.ToString() == Key.ToString()) return Door;\n    }\n    return nullptr;\n}\n\nvoid PlayLevel(UWorld* World) {\n    ADoor* Kitchen = World->SpawnActor<ADoor>();\n    ADoor* Attic = World->SpawnActor<ADoor>();\n    Kitchen->Title = LOCTEXT(\"Kitchen\", \"Кухня\");\n    Attic->Title = LOCTEXT(\"Attic\", \"Чердак\");\n    const TArray<ADoor*> Doors{Kitchen, Attic};\n\n    const ADoor* Door = FindDoor(Doors, TEXT(\"attic\"));\n    if (Door) {\n        UE_LOG(LogTemp, Log, TEXT(\"%s: открыта\"), *Door->Title.ToString());\n    } else {\n        UE_LOG(LogTemp, Log, TEXT(\"нет такой двери\"));\n    }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "LogTemp: Чердак: открыта\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "FindDoor(Doors, TEXT(\"attic\"))",
+          "to": "FindDoor(Doors, TEXT(\"Чердак\"))"
+        }
+      ],
+      "expectedStdout": "LogTemp: нет такой двери\n"
+    }
+  ],
+  "hints": [
+    "Поле пишут рядом с `Title`, тоже с `UPROPERTY`.",
+    "Ключ задают как строку: `Attic->Key = TEXT(\"Attic\");`.",
+    "if (Door->Key == Key) return Door;"
+  ],
+  "solution": "// Door.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Door.generated.h\"\n\nUCLASS()\nclass ADoor : public AActor {\n    GENERATED_BODY()\n\npublic:\n    UPROPERTY(EditAnywhere)\n    FName Key;\n\n    UPROPERTY(EditAnywhere)\n    FText Title;\n};\n\n// Level.cpp\n#include \"Door.h\"\n\nADoor* FindDoor(const TArray<ADoor*>& Doors, const FName& Key) {\n    for (ADoor* Door : Doors) {\n        if (Door->Key == Key) return Door;\n    }\n    return nullptr;\n}\n\nvoid PlayLevel(UWorld* World) {\n    ADoor* Kitchen = World->SpawnActor<ADoor>();\n    ADoor* Attic = World->SpawnActor<ADoor>();\n    Kitchen->Key = TEXT(\"Kitchen\");\n    Kitchen->Title = LOCTEXT(\"Kitchen\", \"Кухня\");\n    Attic->Key = TEXT(\"Attic\");\n    Attic->Title = LOCTEXT(\"Attic\", \"Чердак\");\n    const TArray<ADoor*> Doors{Kitchen, Attic};\n\n    const ADoor* Door = FindDoor(Doors, TEXT(\"attic\"));\n    if (Door) {\n        UE_LOG(LogTemp, Log, TEXT(\"%s: открыта\"), *Door->Title.ToString());\n    } else {\n        UE_LOG(LogTemp, Log, TEXT(\"нет такой двери\"));\n    }\n}\n",
+  "explanation": "Ключ понимает код, надпись понимает игрок. Поменяй язык, и сломаться уже нечему.",
+  "difficulty": "hard"
+}

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ue-ex-910",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Робот из табуретки",
+  "purpose": "Собрать цепочку частей и умение, которое её двигает.",
+  "request": {
+    "programId": "robot-from-a-stool",
+    "speaker": "ren",
+    "mood": "happy",
+    "text": "Табуретка, на ней чайник, на чайнике метла. Метла должна крутиться и мести. Только сделай кручение отдельной штукой: я её потом прикручу ко всему.",
+    "after": {
+      "mood": "laugh",
+      "text": "Метёт. Чайник тоже теперь крутится, я прикрутил и к нему. И к Каю."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Крутится быстрее. Пол чистый, кот на люстре."
+    }
+  },
+  "statement": "Допиши `USpinComponent`: каждый кадр он поворачивает компонент `Target` на `Speed` градусов в секунду вокруг вертикали (`AddRelativeRotation`). Собери робота: `Stool` корень, `Kettle` на 50 выше на нём, `Broom` на 30 впереди чайника.",
+  "starterCode": "// SpinComponent.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"Components/ActorComponent.h\"\n#include \"Components/SceneComponent.h\"\n#include \"SpinComponent.generated.h\"\n\nUCLASS()\nclass USpinComponent : public UActorComponent {\n    GENERATED_BODY()\n\npublic:\n    USpinComponent() {}\n\n    UPROPERTY(EditAnywhere)\n    float Speed = 90.f;\n\n    UPROPERTY()\n    TObjectPtr<USceneComponent> Target;\n};\n\n// StoolRobot.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"SpinComponent.h\"\n#include \"StoolRobot.generated.h\"\n\nUCLASS()\nclass AStoolRobot : public AActor {\n    GENERATED_BODY()\n\npublic:\n    AStoolRobot() {\n        Stool = CreateDefaultSubobject<USceneComponent>(TEXT(\"Stool\"));\n        Kettle = CreateDefaultSubobject<USceneComponent>(TEXT(\"Kettle\"));\n        Broom = CreateDefaultSubobject<USceneComponent>(TEXT(\"Broom\"));\n        Spin = CreateDefaultSubobject<USpinComponent>(TEXT(\"Spin\"));\n        RootComponent = Stool;\n        Spin->Target = Kettle;\n    }\n\n    UPROPERTY(VisibleAnywhere)\n    TObjectPtr<USceneComponent> Stool;\n    UPROPERTY(VisibleAnywhere)\n    TObjectPtr<USceneComponent> Kettle;\n    UPROPERTY(VisibleAnywhere)\n    TObjectPtr<USceneComponent> Broom;\n    UPROPERTY(VisibleAnywhere)\n    TObjectPtr<USpinComponent> Spin;\n};\n\n// Level.cpp\n#include \"StoolRobot.h\"\n\nvoid PlayLevel(UWorld* World) {\n    AStoolRobot* Robot = World->SpawnActor<AStoolRobot>(FVector(100.f, 0.f, 0.f));\n    UE_LOG(LogTemp, Log, TEXT(\"метла: %s\"), *Robot->Broom->GetComponentLocation().ToString());\n    Play(World, 1.f);\n    const FVector Place = Robot->Broom->GetComponentLocation();\n    UE_LOG(LogTemp, Log, TEXT(\"метла: %d %d %d\"), FMath::RoundToInt(Place.X), FMath::RoundToInt(Place.Y), FMath::RoundToInt(Place.Z));\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "LogTemp: метла: X=130.000 Y=0.000 Z=50.000\nLogTemp: метла: 100 30 50\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Speed = 90.f",
+          "to": "Speed = 180.f"
+        }
+      ],
+      "expectedStdout": "LogTemp: метла: X=130.000 Y=0.000 Z=50.000\nLogTemp: метла: 70 0 50\n"
+    }
+  ],
+  "hints": [
+    "`Tick` компонента: `PrimaryComponentTick.bCanEverTick = true;` в конструкторе.",
+    "Поворот вокруг вертикали это Yaw, второй угол.",
+    "Target->AddRelativeRotation(FRotator(0.f, Speed * DeltaTime, 0.f));"
+  ],
+  "solution": "// SpinComponent.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"Components/ActorComponent.h\"\n#include \"Components/SceneComponent.h\"\n#include \"SpinComponent.generated.h\"\n\nUCLASS()\nclass USpinComponent : public UActorComponent {\n    GENERATED_BODY()\n\npublic:\n    USpinComponent() { PrimaryComponentTick.bCanEverTick = true; }\n\n    virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override {\n        Super::TickComponent(DeltaTime, TickType, ThisTickFunction);\n        if (Target) Target->AddRelativeRotation(FRotator(0.f, Speed * DeltaTime, 0.f));\n    }\n\n    UPROPERTY(EditAnywhere)\n    float Speed = 90.f;\n\n    UPROPERTY()\n    TObjectPtr<USceneComponent> Target;\n};\n\n// StoolRobot.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"SpinComponent.h\"\n#include \"StoolRobot.generated.h\"\n\nUCLASS()\nclass AStoolRobot : public AActor {\n    GENERATED_BODY()\n\npublic:\n    AStoolRobot() {\n        Stool = CreateDefaultSubobject<USceneComponent>(TEXT(\"Stool\"));\n        Kettle = CreateDefaultSubobject<USceneComponent>(TEXT(\"Kettle\"));\n        Broom = CreateDefaultSubobject<USceneComponent>(TEXT(\"Broom\"));\n        Spin = CreateDefaultSubobject<USpinComponent>(TEXT(\"Spin\"));\n        RootComponent = Stool;\n        Kettle->SetupAttachment(Stool);\n        Kettle->SetRelativeLocation(FVector(0.f, 0.f, 50.f));\n        Broom->SetupAttachment(Kettle);\n        Broom->SetRelativeLocation(FVector(30.f, 0.f, 0.f));\n        Spin->Target = Kettle;\n    }\n\n    UPROPERTY(VisibleAnywhere)\n    TObjectPtr<USceneComponent> Stool;\n    UPROPERTY(VisibleAnywhere)\n    TObjectPtr<USceneComponent> Kettle;\n    UPROPERTY(VisibleAnywhere)\n    TObjectPtr<USceneComponent> Broom;\n    UPROPERTY(VisibleAnywhere)\n    TObjectPtr<USpinComponent> Spin;\n};\n\n// Level.cpp\n#include \"StoolRobot.h\"\n\nvoid PlayLevel(UWorld* World) {\n    AStoolRobot* Robot = World->SpawnActor<AStoolRobot>(FVector(100.f, 0.f, 0.f));\n    UE_LOG(LogTemp, Log, TEXT(\"метла: %s\"), *Robot->Broom->GetComponentLocation().ToString());\n    Play(World, 1.f);\n    const FVector Place = Robot->Broom->GetComponentLocation();\n    UE_LOG(LogTemp, Log, TEXT(\"метла: %d %d %d\"), FMath::RoundToInt(Place.X), FMath::RoundToInt(Place.Y), FMath::RoundToInt(Place.Z));\n}\n",
+  "explanation": "Крутится чайник, а метла едет по кругу вместе с ним: она висит на нём, а не на табуретке. Компонент вращения не знает ни о том, ни о другом.",
+  "difficulty": "hard"
+}

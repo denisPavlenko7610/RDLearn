@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ue-ex-039",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Есть ли пол",
+  "purpose": "Пустить луч вниз и прочитать результат.",
+  "statement": "Функция `HasFloor` пускает луч из `Feet` вниз на `Depth` см по каналу `ECC_Visibility` и говорит, есть ли там опора.",
+  "starterCode": "// Floor.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Components/BoxComponent.h\"\n#include \"Floor.generated.h\"\n\nUCLASS()\nclass AFloor : public AActor {\n    GENERATED_BODY()\n\npublic:\n    AFloor() {\n        auto* Box = CreateDefaultSubobject<UBoxComponent>(TEXT(\"Box\"));\n        Box->SetBoxExtent(FVector(200.f, 200.f, 10.f));\n        Box->SetCollisionProfileName(TEXT(\"BlockAll\"));\n        RootComponent = Box;\n    }\n};\n\n// Level.cpp\n#include \"Floor.h\"\n\nbool HasFloor(const UWorld* World, const FVector& Feet, float Depth) {\n    return true;\n}\n\nvoid PlayLevel(UWorld* World) {\n    const float Depth = 100.f;\n    World->SpawnActor<AFloor>();\n    UE_LOG(LogTemp, Log, TEXT(\"над полом: %d\"), HasFloor(World, FVector(0.f, 0.f, 60.f), Depth));\n    UE_LOG(LogTemp, Log, TEXT(\"над пропастью: %d\"), HasFloor(World, FVector(900.f, 0.f, 60.f), Depth));\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "LogTemp: над полом: 1\nLogTemp: над пропастью: 0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Depth = 100.f",
+          "to": "Depth = 20.f"
+        }
+      ],
+      "expectedStdout": "LogTemp: над полом: 0\nLogTemp: над пропастью: 0\n"
+    }
+  ],
+  "hints": [
+    "Вниз: `Feet - FVector::UpVector * Depth`.",
+    "Луч сам возвращает `true` или `false`.",
+    "return World->LineTraceSingleByChannel(Hit, Feet, End, ECC_Visibility);"
+  ],
+  "solution": "// Floor.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Components/BoxComponent.h\"\n#include \"Floor.generated.h\"\n\nUCLASS()\nclass AFloor : public AActor {\n    GENERATED_BODY()\n\npublic:\n    AFloor() {\n        auto* Box = CreateDefaultSubobject<UBoxComponent>(TEXT(\"Box\"));\n        Box->SetBoxExtent(FVector(200.f, 200.f, 10.f));\n        Box->SetCollisionProfileName(TEXT(\"BlockAll\"));\n        RootComponent = Box;\n    }\n};\n\n// Level.cpp\n#include \"Floor.h\"\n\nbool HasFloor(const UWorld* World, const FVector& Feet, float Depth) {\n    const FVector End = Feet - FVector::UpVector * Depth;\n    FHitResult Hit;\n    return World->LineTraceSingleByChannel(Hit, Feet, End, ECC_Visibility);\n}\n\nvoid PlayLevel(UWorld* World) {\n    const float Depth = 100.f;\n    World->SpawnActor<AFloor>();\n    UE_LOG(LogTemp, Log, TEXT(\"над полом: %d\"), HasFloor(World, FVector(0.f, 0.f, 60.f), Depth));\n    UE_LOG(LogTemp, Log, TEXT(\"над пропастью: %d\"), HasFloor(World, FVector(900.f, 0.f, 60.f), Depth));\n}\n",
+  "explanation": "Так враги не падают с крыш: прежде чем шагнуть, смотрят вниз.",
+  "difficulty": "easy"
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "ue-ex-002",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Три уровня тревоги",
+  "purpose": "Выбрать важность записи в журнале.",
+  "statement": "Датчик в `BeginPlay` пишет температуру `Heat`. До 60 включительно пиши обычную запись (`Log`), от 61 до 90 предупреждение (`Warning`), выше ошибку (`Error`). Текст всегда `Тепло: <число>`.",
+  "starterCode": "// Sensor.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Sensor.generated.h\"\n\nUCLASS()\nclass ASensor : public AActor {\n    GENERATED_BODY()\n\npublic:\n    int32 Heat = 0;\n\nprotected:\n    virtual void BeginPlay() override;\n};\n\n// Sensor.cpp\n#include \"Sensor.h\"\n\nvoid ASensor::BeginPlay() {\n    Super::BeginPlay();\n    UE_LOG(LogTemp, Log, TEXT(\"Тепло: %d\"), Heat);\n}\n\n// Level.cpp\n#include \"Sensor.h\"\n\nvoid PlayLevel(UWorld* World) {\n    ASensor* Sensor = World->SpawnActor<ASensor>();\n    Sensor->Heat = 75;\n    Play(World, 1.f);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "LogTemp: Warning: Тепло: 75\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Heat = 75",
+          "to": "Heat = 95"
+        }
+      ],
+      "expectedStdout": "LogTemp: Error: Тепло: 95\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "Heat = 75",
+          "to": "Heat = 60"
+        }
+      ],
+      "expectedStdout": "LogTemp: Тепло: 60\n"
+    }
+  ],
+  "hints": [
+    "Второе слово в `UE_LOG` и есть важность.",
+    "Число печатает `%d`.",
+    "UE_LOG(LogTemp, Warning, TEXT(\"Тепло: %d\"), Heat);"
+  ],
+  "solution": "// Sensor.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Sensor.generated.h\"\n\nUCLASS()\nclass ASensor : public AActor {\n    GENERATED_BODY()\n\npublic:\n    int32 Heat = 0;\n\nprotected:\n    virtual void BeginPlay() override;\n};\n\n// Sensor.cpp\n#include \"Sensor.h\"\n\nvoid ASensor::BeginPlay() {\n    Super::BeginPlay();\n    if (Heat > 90) {\n        UE_LOG(LogTemp, Error, TEXT(\"Тепло: %d\"), Heat);\n    } else if (Heat > 60) {\n        UE_LOG(LogTemp, Warning, TEXT(\"Тепло: %d\"), Heat);\n    } else {\n        UE_LOG(LogTemp, Log, TEXT(\"Тепло: %d\"), Heat);\n    }\n}\n\n// Level.cpp\n#include \"Sensor.h\"\n\nvoid PlayLevel(UWorld* World) {\n    ASensor* Sensor = World->SpawnActor<ASensor>();\n    Sensor->Heat = 75;\n    Play(World, 1.f);\n}\n",
+  "explanation": "В окне Output Log предупреждения жёлтые, ошибки красные. По ним ищут беду среди тысяч строк.",
+  "difficulty": "medium"
+}

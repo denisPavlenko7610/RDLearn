@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ue-ex-016",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Пушка и пустота",
+  "purpose": "Проверить цель перед каждым обращением.",
+  "statement": "Пушка стреляет в цель каждый кадр. Когда цель уничтожили, игра падает. Храни цель слабой ссылкой и, если её нет, один раз выведи `Цели нет` и выключи `Tick`.",
+  "starterCode": "// Cannon.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Cannon.generated.h\"\n\nUCLASS()\nclass ACannon : public AActor {\n    GENERATED_BODY()\n\npublic:\n    ACannon() { PrimaryActorTick.bCanEverTick = true; }\n\n    AActor* Target = nullptr;\n\n    virtual void Tick(float DeltaTime) override {\n        Super::Tick(DeltaTime);\n        UE_LOG(LogTemp, Log, TEXT(\"Бах по %s\"), *Target->GetName());\n    }\n};\n\n// Level.cpp\n#include \"Cannon.h\"\n\nvoid PlayLevel(UWorld* World) {\n    int32 Shots = 2;\n    ACannon* Cannon = World->SpawnActor<ACannon>();\n    AActor* Barrel = World->SpawnActor<AActor>();\n    Cannon->Target = Barrel;\n    Play(World, 1.f, Shots);\n    Barrel->Destroy();\n    CollectGarbage(GARBAGE_COLLECTION_KEEPFLAGS);\n    Play(World, 1.f, 5);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "LogTemp: Бах по Actor_0\nLogTemp: Бах по Actor_0\nLogTemp: Цели нет\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Shots = 2",
+          "to": "Shots = 4"
+        }
+      ],
+      "expectedStdout": "LogTemp: Бах по Actor_0\nLogTemp: Бах по Actor_0\nLogTemp: Бах по Actor_0\nLogTemp: Бах по Actor_0\nLogTemp: Цели нет\n"
+    }
+  ],
+  "hints": [
+    "Поле: `TWeakObjectPtr<AActor> Target;`.",
+    "Проверка: `if (!Target.IsValid())`.",
+    "SetActorTickEnabled(false);"
+  ],
+  "solution": "// Cannon.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Cannon.generated.h\"\n\nUCLASS()\nclass ACannon : public AActor {\n    GENERATED_BODY()\n\npublic:\n    ACannon() { PrimaryActorTick.bCanEverTick = true; }\n\n    TWeakObjectPtr<AActor> Target;\n\n    virtual void Tick(float DeltaTime) override {\n        Super::Tick(DeltaTime);\n        if (!Target.IsValid()) {\n            UE_LOG(LogTemp, Log, TEXT(\"Цели нет\"));\n            SetActorTickEnabled(false);\n            return;\n        }\n        UE_LOG(LogTemp, Log, TEXT(\"Бах по %s\"), *Target->GetName());\n    }\n};\n\n// Level.cpp\n#include \"Cannon.h\"\n\nvoid PlayLevel(UWorld* World) {\n    int32 Shots = 2;\n    ACannon* Cannon = World->SpawnActor<ACannon>();\n    AActor* Barrel = World->SpawnActor<AActor>();\n    Cannon->Target = Barrel;\n    Play(World, 1.f, Shots);\n    Barrel->Destroy();\n    CollectGarbage(GARBAGE_COLLECTION_KEEPFLAGS);\n    Play(World, 1.f, 5);\n}\n",
+  "explanation": "Пушка не держит цель в живых и не стреляет в пустоту. Обе ошибки убрала одна строка типа.",
+  "difficulty": "medium"
+}

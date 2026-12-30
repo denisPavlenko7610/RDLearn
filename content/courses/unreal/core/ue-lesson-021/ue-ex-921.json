@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "ue-ex-921",
+  "locale": "ru",
+  "revision": 2,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Лавка без каменщика",
+  "purpose": "Посчитать покупку по таблице и отказать, если что-то не так.",
+  "request": {
+    "programId": "shop-without-a-stonemason",
+    "speaker": "zoya",
+    "mood": "happy",
+    "text": "Цены в таблице, каменщик на пенсии. Нужна касса: сложить корзину, не продать то, чего нет в таблице, и не отпустить без денег. Скидку на пирожки не предлагай, Рен услышит.",
+    "after": {
+      "mood": "laugh",
+      "text": "Касса работает. Рен купил всё, на что хватило. Хватило на один пирожок."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Другая корзина, та же касса. Таблицу правлю сама."
+    }
+  },
+  "statement": "`Buy(Table, Cart, Coins)`: сложи цены из корзины. Неизвестный товар: выведи `нет товара: <имя>` и верни `false`. Не хватает денег: `не хватает <сколько>` и `false`. Иначе уменьши `Coins`, выведи `куплено за <сумма>` и верни `true`.",
+  "starterCode": "// Item.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"Engine/DataTable.h\"\n#include \"Item.generated.h\"\n\nUSTRUCT(BlueprintType)\nstruct FItemRow : public FTableRowBase {\n    GENERATED_BODY()\n\n    UPROPERTY(EditAnywhere)\n    int32 Price = 0;\n};\n\n// Level.cpp\n#include \"Item.h\"\n\nvoid AddItem(UDataTable* Table, const FName& Name, int32 Price) {\n    FItemRow Row;\n    Row.Price = Price;\n    Table->AddRow(Name, Row);\n}\n\nbool Buy(const UDataTable* Table, const TArray<FName>& Cart, int32& Coins) {\n    for (const FName& Name : Cart) Coins -= Table->FindRow<FItemRow>(Name, TEXT(\"касса\"))->Price;\n    return true;\n}\n\nvoid PlayLevel(UWorld* World) {\n    UDataTable* Table = NewObject<UDataTable>();\n    AddItem(Table, TEXT(\"Tea\"), 20);\n    AddItem(Table, TEXT(\"Pie\"), 35);\n    AddItem(Table, TEXT(\"Lamp\"), 150);\n    int32 Coins = 100;\n    const TArray<FName> Cart{TEXT(\"Tea\"), TEXT(\"Pie\"), TEXT(\"Tea\")};\n    Buy(Table, Cart, Coins);\n    UE_LOG(LogTemp, Log, TEXT(\"монет %d\"), Coins);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "LogTemp: куплено за 75\nLogTemp: монет 25\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{TEXT(\"Tea\"), TEXT(\"Pie\"), TEXT(\"Tea\")}",
+          "to": "{TEXT(\"Tea\"), TEXT(\"Elephant\")}"
+        }
+      ],
+      "expectedStdout": "LogTemp: нет товара: Elephant\nLogTemp: монет 100\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{TEXT(\"Tea\"), TEXT(\"Pie\"), TEXT(\"Tea\")}",
+          "to": "{TEXT(\"Lamp\")}"
+        }
+      ],
+      "expectedStdout": "LogTemp: не хватает 50\nLogTemp: монет 100\n"
+    }
+  ],
+  "hints": [
+    "Деньги меняй только в самом конце.",
+    "`Coins` пришёл по ссылке: `int32& Coins`.",
+    "if (Total > Coins) {"
+  ],
+  "solution": "// Item.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"Engine/DataTable.h\"\n#include \"Item.generated.h\"\n\nUSTRUCT(BlueprintType)\nstruct FItemRow : public FTableRowBase {\n    GENERATED_BODY()\n\n    UPROPERTY(EditAnywhere)\n    int32 Price = 0;\n};\n\n// Level.cpp\n#include \"Item.h\"\n\nvoid AddItem(UDataTable* Table, const FName& Name, int32 Price) {\n    FItemRow Row;\n    Row.Price = Price;\n    Table->AddRow(Name, Row);\n}\n\nbool Buy(const UDataTable* Table, const TArray<FName>& Cart, int32& Coins) {\n    int32 Total = 0;\n    for (const FName& Name : Cart) {\n        const FItemRow* Row = Table->FindRow<FItemRow>(Name, TEXT(\"касса\"), false);\n        if (!Row) {\n            UE_LOG(LogTemp, Log, TEXT(\"нет товара: %s\"), *Name.ToString());\n            return false;\n        }\n        Total += Row->Price;\n    }\n    if (Total > Coins) {\n        UE_LOG(LogTemp, Log, TEXT(\"не хватает %d\"), Total - Coins);\n        return false;\n    }\n    Coins -= Total;\n    UE_LOG(LogTemp, Log, TEXT(\"куплено за %d\"), Total);\n    return true;\n}\n\nvoid PlayLevel(UWorld* World) {\n    UDataTable* Table = NewObject<UDataTable>();\n    AddItem(Table, TEXT(\"Tea\"), 20);\n    AddItem(Table, TEXT(\"Pie\"), 35);\n    AddItem(Table, TEXT(\"Lamp\"), 150);\n    int32 Coins = 100;\n    const TArray<FName> Cart{TEXT(\"Tea\"), TEXT(\"Pie\"), TEXT(\"Tea\")};\n    Buy(Table, Cart, Coins);\n    UE_LOG(LogTemp, Log, TEXT(\"монет %d\"), Coins);\n}\n",
+  "explanation": "Сначала все проверки, потом списание. Покупка либо прошла целиком, либо не случилась.",
+  "difficulty": "hard"
+}

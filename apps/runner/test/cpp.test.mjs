@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {openToolkit} from '../../../packages/cpp-kit/toolkit.ts';
 import {packTree, unpackTree} from '../../../packages/cpp-kit/resources.ts';
-import {createCpp, readDiagnostics, splitFiles} from '../src/workers/cpp.ts';
+import {createCpp, readDiagnostics} from '../src/workers/cpp.ts';
+import {splitFiles} from '../src/workers/source-files.ts';
 import {findMissingInclude} from '../src/workers/missing-include.ts';
 
 const compiler = await openToolkit();

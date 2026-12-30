@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "ue-ex-012",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Команда по рации",
+  "purpose": "Разобрать строку на команду и число.",
+  "statement": "По рации приходит `слово число`. Верни `true` и заполни `Command` и `Value`, если в строке ровно две части и вторая число. Иначе `false`. Лишние пробелы по краям не мешают.",
+  "starterCode": "#include \"CoreMinimal.h\"\n\nbool ParseCommand(const FString& Line, FName& Command, int32& Value) {\n    Command = FName(Line);\n    return true;\n}\n\nvoid PlayLevel(UWorld* World) {\n    FName Command;\n    int32 Value = 0;\n    if (ParseCommand(TEXT(\"  Open 3 \"), Command, Value)) {\n        UE_LOG(LogTemp, Log, TEXT(\"%s -> %d\"), *Command.ToString(), Value);\n    } else {\n        UE_LOG(LogTemp, Warning, TEXT(\"не понял\"));\n    }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "LogTemp: Open -> 3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "TEXT(\"  Open 3 \")",
+          "to": "TEXT(\"Open door\")"
+        }
+      ],
+      "expectedStdout": "LogTemp: Warning: не понял\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "TEXT(\"  Open 3 \")",
+          "to": "TEXT(\"Close\")"
+        }
+      ],
+      "expectedStdout": "LogTemp: Warning: не понял\n"
+    }
+  ],
+  "hints": [
+    "`ParseIntoArray` разрежет строку по пробелу.",
+    "Проверка числа: `Parts[1].IsNumeric()`.",
+    "Command = FName(Parts[0]);"
+  ],
+  "solution": "#include \"CoreMinimal.h\"\n\nbool ParseCommand(const FString& Line, FName& Command, int32& Value) {\n    TArray<FString> Parts;\n    Line.TrimStartAndEnd().ParseIntoArray(Parts, TEXT(\" \"));\n    if (Parts.Num() != 2 || !Parts[1].IsNumeric()) return false;\n    Command = FName(Parts[0]);\n    Value = FCString::Atoi(*Parts[1]);\n    return true;\n}\n\nvoid PlayLevel(UWorld* World) {\n    FName Command;\n    int32 Value = 0;\n    if (ParseCommand(TEXT(\"  Open 3 \"), Command, Value)) {\n        UE_LOG(LogTemp, Log, TEXT(\"%s -> %d\"), *Command.ToString(), Value);\n    } else {\n        UE_LOG(LogTemp, Warning, TEXT(\"не понял\"));\n    }\n}\n",
+  "explanation": "Команду положили в `FName`: дальше её будут сравнивать. А число проверили до превращения: `Atoi` из слова молча сделал бы ноль.",
+  "difficulty": "medium"
+}

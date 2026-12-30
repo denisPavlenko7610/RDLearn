@@ -21,9 +21,16 @@ const target = [
 ].flat();
 
 /** Undefined behavior ends the program with a message instead of a random answer. */
-const checks = [
-    `-fsanitize=${'alignment,array-bounds,bool,enum,float-cast-overflow,integer-divide-by-zero,null,pointer-overflow,return,shift-base,shift-exponent,signed-integer-overflow,unreachable,vla-bound'}`,
-];
+const sharedChecks =
+    'array-bounds,bool,enum,float-cast-overflow,integer-divide-by-zero,null,return,shift-base,shift-exponent,signed-integer-overflow,unreachable';
+const checks: Record<Dialect, string> = {
+    cpp: sharedChecks,
+    c: `${sharedChecks},alignment,pointer-overflow,vla-bound`,
+};
+
+/** Every check costs time, and the library is checked by its own means: only the learner's code gets them. */
+export const uncheckedFile = '/usr/unchecked.txt';
+export const uncheckedCode = ['/usr/include/*', 'unreal/*', '*/unreal/*'].map(path => `src:${path}\n`).join('');
 
 /** Arguments of the compiler itself, not of its driver: a call of the driver would start the program twice. */
 export function compileArguments(dialect: Dialect, {checked = true}: {checked?: boolean} = {}): string[] {
@@ -50,7 +57,7 @@ export function compileArguments(dialect: Dialect, {checked = true}: {checked?: 
             '_WASI_EMULATED_PROCESS_CLOCKS',
             '_WASI_EMULATED_SIGNAL',
         ].flatMap(name => ['-D', name]),
-        ...(checked ? checks : []),
+        ...(checked ? [`-fsanitize=${checks[dialect]}`, `-fsanitize-ignorelist=${uncheckedFile}`] : []),
     ];
 }
 

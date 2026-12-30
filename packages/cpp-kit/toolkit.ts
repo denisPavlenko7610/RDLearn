@@ -7,7 +7,7 @@ import {pathToFileURL} from 'node:url';
 import {promisify} from 'node:util';
 import {gunzip, gzip} from 'node:zlib';
 import type {Plugin} from 'vite';
-import {compileArguments, readyHeaders} from './arguments.ts';
+import {compileArguments, readyHeaders, uncheckedCode} from './arguments.ts';
 import {runTool, type ClangModule, type Compiler} from './clang.ts';
 import {compilerModule, toolkitFiles, type SystemFiles} from './files.ts';
 import {packTree, unpackTree, type Tree} from './resources.ts';
@@ -105,7 +105,7 @@ function useReadyFormat(usr: Tree): void {
     folder['format_functions.h'] = new TextEncoder().encode(replaceOnce(source, before, ready));
 }
 
-async function version(): Promise<string> {
+export async function toolkitVersion(): Promise<string> {
     const hash = createHash('sha256');
     const {version: compiler} = JSON.parse(await readFile(resolve(packageDirectory(), '../package.json'), 'utf8'));
     hash.update(compiler);
@@ -129,6 +129,7 @@ async function build(directory: string): Promise<void> {
     const small = await Promise.all(moduleNames.map(name => readFile(resolve(source, name))));
     const usr = trimSystem(readTar(await readFile(resolve(source, 'llvm-resources.tar'))));
     useReadyFormat(usr);
+    usr['unchecked.txt'] = new TextEncoder().encode(uncheckedCode);
     const lib = usr.lib as Tree;
     lib['libcxx.a'] = new Uint8Array(await decompress(await readFile(resolve(kit, 'library/libcxx.a.gz'))));
 
@@ -175,7 +176,7 @@ let ready: Promise<{directory: string; version: string}> | undefined;
 /** Builds the files once for every version of this folder: it takes a minute. */
 export function prepareToolkit(): Promise<{directory: string; version: string}> {
     ready ??= (async () => {
-        const name = await version();
+        const name = await toolkitVersion();
         const directory = resolve(root, 'obj/cpp-kit', name);
         if (!existsSync(directory)) {
             await mkdir(dirname(directory), {recursive: true});
@@ -226,7 +227,7 @@ export function cppKit(): Plugin {
         },
         async config(_, {command}) {
             isBuild = command === 'build';
-            return {define: {__CPP_URL__: JSON.stringify(`/cpp/${await version()}/`)}};
+            return {define: {__CPP_URL__: JSON.stringify(`/cpp/${await toolkitVersion()}/`)}};
         },
         async generateBundle() {
             if (!isBuild) return;

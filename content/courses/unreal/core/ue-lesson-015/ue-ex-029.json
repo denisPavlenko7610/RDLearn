@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ue-ex-029",
+  "locale": "ru",
+  "revision": 2,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Быстрые ноги",
+  "purpose": "Настроить движение персонажа в конструкторе.",
+  "statement": "Гонец должен бегать со скоростью `900` и прыгать со скоростью `700`. Настрой это в конструкторе и выведи скорость в `BeginPlay`: `Бегу: <скорость>`.",
+  "starterCode": "// Runner.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Character.h\"\n#include \"GameFramework/CharacterMovementComponent.h\"\n#include \"Runner.generated.h\"\n\nUCLASS()\nclass ARunner : public ACharacter {\n    GENERATED_BODY()\n\npublic:\n    ARunner() {\n        PrimaryActorTick.bCanEverTick = true;\n    }\n\n    virtual void Tick(float DeltaTime) override {\n        Super::Tick(DeltaTime);\n        AddMovementInput(FVector::ForwardVector);\n    }\n\nprotected:\n    virtual void BeginPlay() override {\n        Super::BeginPlay();\n    }\n};\n\n// Level.cpp\n#include \"Runner.h\"\n\nvoid PlayLevel(UWorld* World) {\n    const float Seconds = 1.f;\n    ARunner* Runner = World->SpawnActor<ARunner>(FVector(0.f, 0.f, 88.f));\n    Play(World, Seconds);\n    UE_LOG(LogTemp, Log, TEXT(\"прыжок: %.0f\"), Runner->GetCharacterMovement()->JumpZVelocity);\n    UE_LOG(LogTemp, Log, TEXT(\"пробежал метров: %d\"), FMath::RoundToInt(Runner->GetActorLocation().X / 100.f));\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "LogTemp: Бегу: 900\nLogTemp: прыжок: 700\nLogTemp: пробежал метров: 8\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Seconds = 1.f",
+          "to": "Seconds = 3.f"
+        }
+      ],
+      "expectedStdout": "LogTemp: Бегу: 900\nLogTemp: прыжок: 700\nLogTemp: пробежал метров: 26\n"
+    }
+  ],
+  "hints": [
+    "Компонент даёт `GetCharacterMovement()`.",
+    "Поля: `MaxWalkSpeed` и `JumpZVelocity`.",
+    "GetCharacterMovement()->MaxWalkSpeed = 900.f;"
+  ],
+  "solution": "// Runner.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Character.h\"\n#include \"GameFramework/CharacterMovementComponent.h\"\n#include \"Runner.generated.h\"\n\nUCLASS()\nclass ARunner : public ACharacter {\n    GENERATED_BODY()\n\npublic:\n    ARunner() {\n        PrimaryActorTick.bCanEverTick = true;\n        GetCharacterMovement()->MaxWalkSpeed = 900.f;\n        GetCharacterMovement()->JumpZVelocity = 700.f;\n    }\n\n    virtual void Tick(float DeltaTime) override {\n        Super::Tick(DeltaTime);\n        AddMovementInput(FVector::ForwardVector);\n    }\n\nprotected:\n    virtual void BeginPlay() override {\n        Super::BeginPlay();\n        UE_LOG(LogTemp, Log, TEXT(\"Бегу: %.0f\"), GetCharacterMovement()->MaxWalkSpeed);\n    }\n};\n\n// Level.cpp\n#include \"Runner.h\"\n\nvoid PlayLevel(UWorld* World) {\n    const float Seconds = 1.f;\n    ARunner* Runner = World->SpawnActor<ARunner>(FVector(0.f, 0.f, 88.f));\n    Play(World, Seconds);\n    UE_LOG(LogTemp, Log, TEXT(\"прыжок: %.0f\"), Runner->GetCharacterMovement()->JumpZVelocity);\n    UE_LOG(LogTemp, Log, TEXT(\"пробежал метров: %d\"), FMath::RoundToInt(Runner->GetActorLocation().X / 100.f));\n}\n",
+  "explanation": "Движение менять не пришлось, только числа. Чаще всего этого и хватает.",
+  "difficulty": "easy"
+}

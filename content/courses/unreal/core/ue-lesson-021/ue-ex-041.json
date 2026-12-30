@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ue-ex-041",
+  "locale": "ru",
+  "revision": 2,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Ценник",
+  "purpose": "Найти строку таблицы и обработать промах.",
+  "statement": "`PriceOf` возвращает цену предмета из таблицы или `-1`, если такого нет.",
+  "starterCode": "// Item.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"Engine/DataTable.h\"\n#include \"Item.generated.h\"\n\nUSTRUCT(BlueprintType)\nstruct FItemRow : public FTableRowBase {\n    GENERATED_BODY()\n\n    UPROPERTY(EditAnywhere)\n    int32 Price = 0;\n};\n\n// Level.cpp\n#include \"Item.h\"\n\nvoid AddItem(UDataTable* Table, const FName& Name, int32 Price) {\n    FItemRow Row;\n    Row.Price = Price;\n    Table->AddRow(Name, Row);\n}\n\nint32 PriceOf(const UDataTable* Table, const FName& Name) {\n    return Table->FindRow<FItemRow>(Name, TEXT(\"ценник\"))->Price;\n}\n\nvoid PlayLevel(UWorld* World) {\n    UDataTable* Table = NewObject<UDataTable>();\n    AddItem(Table, TEXT(\"Tea\"), 20);\n    AddItem(Table, TEXT(\"Lamp\"), 150);\n    UE_LOG(LogTemp, Log, TEXT(\"%d\"), PriceOf(Table, TEXT(\"Lamp\")));\n    UE_LOG(LogTemp, Log, TEXT(\"%d\"), PriceOf(Table, TEXT(\"Tea\")));\n    UE_LOG(LogTemp, Log, TEXT(\"%d\"), PriceOf(Table, TEXT(\"Moon\")));\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "LogTemp: 150\nLogTemp: 20\nLogDataTable: Warning: row 'Moon' not found. Context: ценник\nLogTemp: -1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "PriceOf(Table, TEXT(\"Tea\"))",
+          "to": "PriceOf(Table, TEXT(\"Elephant\"))"
+        }
+      ],
+      "expectedStdout": "LogTemp: 150\nLogDataTable: Warning: row 'Elephant' not found. Context: ценник\nLogTemp: -1\nLogDataTable: Warning: row 'Moon' not found. Context: ценник\nLogTemp: -1\n"
+    }
+  ],
+  "hints": [
+    "`Table->FindRow<FItemRow>(Name, TEXT(\"ценник\"))`.",
+    "Проверь указатель, прежде чем читать.",
+    "const FItemRow* Row = Table->FindRow<FItemRow>(Name, TEXT(\"ценник\"));"
+  ],
+  "solution": "// Item.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"Engine/DataTable.h\"\n#include \"Item.generated.h\"\n\nUSTRUCT(BlueprintType)\nstruct FItemRow : public FTableRowBase {\n    GENERATED_BODY()\n\n    UPROPERTY(EditAnywhere)\n    int32 Price = 0;\n};\n\n// Level.cpp\n#include \"Item.h\"\n\nvoid AddItem(UDataTable* Table, const FName& Name, int32 Price) {\n    FItemRow Row;\n    Row.Price = Price;\n    Table->AddRow(Name, Row);\n}\n\nint32 PriceOf(const UDataTable* Table, const FName& Name) {\n    const FItemRow* Row = Table->FindRow<FItemRow>(Name, TEXT(\"ценник\"));\n    return Row ? Row->Price : -1;\n}\n\nvoid PlayLevel(UWorld* World) {\n    UDataTable* Table = NewObject<UDataTable>();\n    AddItem(Table, TEXT(\"Tea\"), 20);\n    AddItem(Table, TEXT(\"Lamp\"), 150);\n    UE_LOG(LogTemp, Log, TEXT(\"%d\"), PriceOf(Table, TEXT(\"Lamp\")));\n    UE_LOG(LogTemp, Log, TEXT(\"%d\"), PriceOf(Table, TEXT(\"Tea\")));\n    UE_LOG(LogTemp, Log, TEXT(\"%d\"), PriceOf(Table, TEXT(\"Moon\")));\n}\n",
+  "explanation": "Минус один здесь договор: «не продаётся». Лучше записать его в комментарии, чем потом гадать.",
+  "difficulty": "easy"
+}

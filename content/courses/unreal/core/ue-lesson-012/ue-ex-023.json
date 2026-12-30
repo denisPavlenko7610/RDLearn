@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ue-ex-023",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Дверь закроется сама",
+  "purpose": "Завести таймер на одно срабатывание.",
+  "statement": "`Open` выводит `открыта` и через `Delay` секунд должна позвать `Close`. Если открыть ещё раз раньше, время считается заново.",
+  "starterCode": "// Door.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"TimerManager.h\"\n#include \"Door.generated.h\"\n\nUCLASS()\nclass ADoor : public AActor {\n    GENERATED_BODY()\n\npublic:\n    UPROPERTY(EditAnywhere)\n    float Delay = 3.f;\n\n    void Open() {\n        UE_LOG(LogTemp, Log, TEXT(\"%.1f открыта\"), GetWorld()->GetTimeSeconds());\n        Close();\n    }\n\nprivate:\n    void Close() { UE_LOG(LogTemp, Log, TEXT(\"%.1f закрыта\"), GetWorld()->GetTimeSeconds()); }\n\n    FTimerHandle Timer;\n};\n\n// Level.cpp\n#include \"Door.h\"\n\nvoid PlayLevel(UWorld* World) {\n    ADoor* Door = World->SpawnActor<ADoor>();\n    Door->Open();\n    Play(World, 2.f);\n    Door->Open();\n    Play(World, 5.f);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "LogTemp: 0.0 открыта\nLogTemp: 2.0 открыта\nLogTemp: 5.0 закрыта\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Delay = 3.f",
+          "to": "Delay = 1.f"
+        }
+      ],
+      "expectedStdout": "LogTemp: 0.0 открыта\nLogTemp: 1.0 закрыта\nLogTemp: 2.0 открыта\nLogTemp: 3.0 закрыта\n"
+    }
+  ],
+  "hints": [
+    "Повторять не нужно: последний параметр `false`.",
+    "Одна и та же ручка `Timer` сама заменит старый таймер.",
+    "GetWorldTimerManager().SetTimer(Timer, this, &ADoor::Close, Delay, false);"
+  ],
+  "solution": "// Door.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"TimerManager.h\"\n#include \"Door.generated.h\"\n\nUCLASS()\nclass ADoor : public AActor {\n    GENERATED_BODY()\n\npublic:\n    UPROPERTY(EditAnywhere)\n    float Delay = 3.f;\n\n    void Open() {\n        UE_LOG(LogTemp, Log, TEXT(\"%.1f открыта\"), GetWorld()->GetTimeSeconds());\n        GetWorldTimerManager().SetTimer(Timer, this, &ADoor::Close, Delay, false);\n    }\n\nprivate:\n    void Close() { UE_LOG(LogTemp, Log, TEXT(\"%.1f закрыта\"), GetWorld()->GetTimeSeconds()); }\n\n    FTimerHandle Timer;\n};\n\n// Level.cpp\n#include \"Door.h\"\n\nvoid PlayLevel(UWorld* World) {\n    ADoor* Door = World->SpawnActor<ADoor>();\n    Door->Open();\n    Play(World, 2.f);\n    Door->Open();\n    Play(World, 5.f);\n}\n",
+  "explanation": "Три шага вместо переменной времени, флага и `Tick`.",
+  "difficulty": "easy"
+}

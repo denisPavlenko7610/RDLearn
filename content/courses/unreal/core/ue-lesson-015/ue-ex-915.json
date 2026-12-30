@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ue-ex-915",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Вера ведёт Рена",
+  "purpose": "Пересадить голову в другое тело и сохранить счёт.",
+  "request": {
+    "programId": "vera-drives-ren",
+    "speaker": "ren",
+    "mood": "happy",
+    "text": "Вера обещала поводить меня до обеда, а потом тележку. Очки за целые чашки пусть остаются у неё, а не у меня. Я их всё равно потеряю.",
+    "after": {
+      "mood": "laugh",
+      "text": "Очки у Веры. Чашки целы. Я свободен. Тележка сказала «ой»."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Теперь сначала тележка, потом я. Очки не заметили."
+    }
+  },
+  "statement": "Голова `AVera` считает чашки в поле `Cups`. `Carry()` прибавляет одну и выводит `<имя тела>: чашек <Cups>`. Если тела нет, выводит `некем нести` и не считает. `SwitchTo(Body)` пересаживает голову.",
+  "starterCode": "// Vera.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Pawn.h\"\n#include \"GameFramework/PlayerController.h\"\n#include \"Vera.generated.h\"\n\nUCLASS()\nclass AVera : public APlayerController {\n    GENERATED_BODY()\n\npublic:\n    void SwitchTo(APawn* Body) {\n        UE_LOG(LogTemp, Log, TEXT(\"иду к %s\"), *Body->GetActorNameOrLabel());\n    }\n    void Carry() {\n        ++Cups;\n    }\n\nprivate:\n    int32 Cups = 0;\n};\n\n// Level.cpp\n#include \"Vera.h\"\n\nvoid PlayLevel(UWorld* World) {\n    APawn* Ren = World->SpawnActor<APawn>();\n    APawn* Cart = World->SpawnActor<APawn>();\n    Ren->SetActorLabel(TEXT(\"Рен\"));\n    Cart->SetActorLabel(TEXT(\"Тележка\"));\n    AVera* Vera = World->SpawnActor<AVera>();\n    Vera->Carry();\n    Vera->SwitchTo(Ren);\n    Vera->Carry();\n    Vera->Carry();\n    Vera->UnPossess();\n    Vera->SwitchTo(Cart);\n    Vera->Carry();\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "LogTemp: некем нести\nLogTemp: Рен: чашек 1\nLogTemp: Рен: чашек 2\nLogTemp: Тележка: чашек 3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Vera->SwitchTo(Ren);",
+          "to": "Vera->SwitchTo(Cart);"
+        }
+      ],
+      "expectedStdout": "LogTemp: некем нести\nLogTemp: Тележка: чашек 1\nLogTemp: Тележка: чашек 2\nLogTemp: Тележка: чашек 3\n"
+    }
+  ],
+  "hints": [
+    "Тело: `GetPawn()`, имя: `GetPawn()->GetActorNameOrLabel()`.",
+    "Пересадка: `Possess(Body)`.",
+    "if (!GetPawn()) {"
+  ],
+  "solution": "// Vera.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Pawn.h\"\n#include \"GameFramework/PlayerController.h\"\n#include \"Vera.generated.h\"\n\nUCLASS()\nclass AVera : public APlayerController {\n    GENERATED_BODY()\n\npublic:\n    void SwitchTo(APawn* Body) {\n        Possess(Body);\n    }\n    void Carry() {\n        if (!GetPawn()) {\n            UE_LOG(LogTemp, Log, TEXT(\"некем нести\"));\n            return;\n        }\n        UE_LOG(LogTemp, Log, TEXT(\"%s: чашек %d\"), *GetPawn()->GetActorNameOrLabel(), ++Cups);\n    }\n\nprivate:\n    int32 Cups = 0;\n};\n\n// Level.cpp\n#include \"Vera.h\"\n\nvoid PlayLevel(UWorld* World) {\n    APawn* Ren = World->SpawnActor<APawn>();\n    APawn* Cart = World->SpawnActor<APawn>();\n    Ren->SetActorLabel(TEXT(\"Рен\"));\n    Cart->SetActorLabel(TEXT(\"Тележка\"));\n    AVera* Vera = World->SpawnActor<AVera>();\n    Vera->Carry();\n    Vera->SwitchTo(Ren);\n    Vera->Carry();\n    Vera->Carry();\n    Vera->UnPossess();\n    Vera->SwitchTo(Cart);\n    Vera->Carry();\n}\n",
+  "explanation": "Всё, что принадлежит игроку, а не телу, хранят у головы. Для счёта в движке есть готовое место, `PlayerState`: он будет через урок.",
+  "difficulty": "hard"
+}

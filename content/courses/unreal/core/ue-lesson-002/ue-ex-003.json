@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "ue-ex-003",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Лифт едет ровно",
+  "purpose": "Перевести движение с кадров на секунды.",
+  "statement": "Лифт поднимается на `Speed` метров за кадр, а должен за секунду. Исправь `Tick`.",
+  "starterCode": "// Lift.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Lift.generated.h\"\n\nUCLASS()\nclass ALift : public AActor {\n    GENERATED_BODY()\n\npublic:\n    ALift() { PrimaryActorTick.bCanEverTick = true; }\n\n    virtual void Tick(float DeltaTime) override {\n        Super::Tick(DeltaTime);\n        Height += Speed;\n    }\n\n    float Speed = 3.f;\n    float Height = 0.f;\n};\n\n// Level.cpp\n#include \"Lift.h\"\n\nvoid PlayLevel(UWorld* World) {\n    ALift* Lift = World->SpawnActor<ALift>();\n    Play(World, 2.f, 10);\n    UE_LOG(LogTemp, Log, TEXT(\"Высота %.1f\"), Lift->Height);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "LogTemp: Высота 6.0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "World, 2.f, 10",
+          "to": "World, 2.f, 60"
+        }
+      ],
+      "expectedStdout": "LogTemp: Высота 6.0\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "Speed = 3.f",
+          "to": "Speed = 5.f"
+        }
+      ],
+      "expectedStdout": "LogTemp: Высота 10.0\n"
+    }
+  ],
+  "hints": [
+    "Доля секунды лежит в `DeltaTime`.",
+    "Умножь скорость на неё.",
+    "Height += Speed * DeltaTime;"
+  ],
+  "solution": "// Lift.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Lift.generated.h\"\n\nUCLASS()\nclass ALift : public AActor {\n    GENERATED_BODY()\n\npublic:\n    ALift() { PrimaryActorTick.bCanEverTick = true; }\n\n    virtual void Tick(float DeltaTime) override {\n        Super::Tick(DeltaTime);\n        Height += Speed * DeltaTime;\n    }\n\n    float Speed = 3.f;\n    float Height = 0.f;\n};\n\n// Level.cpp\n#include \"Lift.h\"\n\nvoid PlayLevel(UWorld* World) {\n    ALift* Lift = World->SpawnActor<ALift>();\n    Play(World, 2.f, 10);\n    UE_LOG(LogTemp, Log, TEXT(\"Высота %.1f\"), Lift->Height);\n}\n",
+  "explanation": "Теперь число кадров не важно: за две секунды лифт проедет одно и то же.",
+  "difficulty": "easy"
+}

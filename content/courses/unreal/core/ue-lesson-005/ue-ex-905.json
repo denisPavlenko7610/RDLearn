@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ue-ex-905",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Ящик на букву Щ",
+  "purpose": "Описать структуру движка и показать её поля.",
+  "request": {
+    "programId": "box-with-letter-shch",
+    "speaker": "vera",
+    "mood": "thinking",
+    "text": "Рен принёс ящик «Щ». Внутри всё вперемешку. Опиши вещь по правилам: имя, вес, хрупкая или нет. И посчитай ящик, чтобы полка выдержала.",
+    "after": {
+      "mood": "laugh",
+      "text": "В ящике была щётка. Одна. Рен был честен с самого начала."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Второй ящик тоже разобрали. Там была буква Ы. Просто буква."
+    }
+  },
+  "statement": "Опиши структуру `FItem` для движка (`USTRUCT`, `GENERATED_BODY`): `Name` (`FString`), `Weight` (`float`, 0), `bFragile` (`bool`, false), все поля `UPROPERTY(EditAnywhere)`. Допиши `Report()`: общий вес и число хрупких.",
+  "starterCode": "// Box.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Box.generated.h\"\n\nstruct FItem {\n    FString Name;\n    float Weight = 0.f;\n    bool bFragile = false;\n};\n\nUCLASS()\nclass ABox : public AActor {\n    GENERATED_BODY()\n\npublic:\n    UPROPERTY(EditAnywhere)\n    TArray<FItem> Items;\n\n    void Report() const {\n        UE_LOG(LogTemp, Log, TEXT(\"Вес %.1f, хрупких %d\"), Items[0].Weight, Items.Num());\n    }\n};\n\n// Level.cpp\n#include \"Box.h\"\n\nvoid PlayLevel(UWorld* World) {\n    ABox* Box = World->SpawnActor<ABox>();\n    Box->Items.Add(FItem{TEXT(\"Щётка\"), 0.3f, false});\n    Box->Items.Add(FItem{TEXT(\"Ваза\"), 12.5f, true});\n    Box->Items.Add(FItem{TEXT(\"Лампа\"), 2.2f, true});\n    Box->Report();\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "LogTemp: Вес 15.0, хрупких 2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "12.5f, true",
+          "to": "3.5f, false"
+        }
+      ],
+      "expectedStdout": "LogTemp: Вес 6.0, хрупких 1\n"
+    }
+  ],
+  "hints": [
+    "Структура для движка тоже начинается с `GENERATED_BODY()`.",
+    "Обойти список: `for (const FItem& Item : Items)`.",
+    "UE_LOG(LogTemp, Log, TEXT(\"Вес %.1f, хрупких %d\"), Total, Fragile);"
+  ],
+  "solution": "// Box.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Box.generated.h\"\n\nUSTRUCT(BlueprintType)\nstruct FItem {\n    GENERATED_BODY()\n\n    UPROPERTY(EditAnywhere)\n    FString Name;\n\n    UPROPERTY(EditAnywhere)\n    float Weight = 0.f;\n\n    UPROPERTY(EditAnywhere)\n    bool bFragile = false;\n};\n\nUCLASS()\nclass ABox : public AActor {\n    GENERATED_BODY()\n\npublic:\n    UPROPERTY(EditAnywhere)\n    TArray<FItem> Items;\n\n    void Report() const {\n        float Total = 0.f;\n        int32 Fragile = 0;\n        for (const FItem& Item : Items) {\n            Total += Item.Weight;\n            if (Item.bFragile) ++Fragile;\n        }\n        UE_LOG(LogTemp, Log, TEXT(\"Вес %.1f, хрупких %d\"), Total, Fragile);\n    }\n};\n\n// Level.cpp\n#include \"Box.h\"\n\nvoid PlayLevel(UWorld* World) {\n    ABox* Box = World->SpawnActor<ABox>();\n    Box->Items.Add(FItem{TEXT(\"Щётка\"), 0.3f, false});\n    Box->Items.Add(FItem{TEXT(\"Ваза\"), 12.5f, true});\n    Box->Items.Add(FItem{TEXT(\"Лампа\"), 2.2f, true});\n    Box->Report();\n}\n",
+  "explanation": "`USTRUCT` это набор полей без своей жизни: его не создают через `NewObject`, а просто кладут в список. В Details такой список можно заполнить мышкой.",
+  "difficulty": "hard"
+}

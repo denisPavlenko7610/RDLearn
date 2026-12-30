@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ue-ex-918",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Блокнот вместо мела",
+  "purpose": "Соединить подсистему с сохранением и старой версией файла.",
+  "request": {
+    "programId": "notebook-instead-of-chalk",
+    "speaker": "lada",
+    "mood": "worried",
+    "text": "Мел кончился. Перенеси рекорды в блокнот: загрузить, дописать, сохранить. И ещё: старые записи без имени. Подпиши их «кто-то», не выбрасывай.",
+    "after": {
+      "mood": "proud",
+      "text": "Рекорды в блокноте. Мел спрятала. Рен рисует им котов на потолке."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Ещё страница. «Кто-то» всё ещё лидирует. Кто же он."
+    }
+  },
+  "statement": "Допиши `Upgrade(Book)`: если `Version` меньше `2`, каждому имени из пробелов или пустому поставь `кто-то` и подними `Version` до `2`. Новые книги не трогай. Функция `Open` уже грузит и зовёт `Upgrade`.",
+  "starterCode": "// Notebook.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/SaveGame.h\"\n#include \"Notebook.generated.h\"\n\nUCLASS()\nclass UNotebook : public USaveGame {\n    GENERATED_BODY()\n\npublic:\n    UPROPERTY()\n    int32 Version = 2;\n\n    UPROPERTY()\n    TArray<FString> Names;\n};\n\n// Level.cpp\n#include \"Notebook.h\"\n#include \"Kismet/GameplayStatics.h\"\n\nvoid Upgrade(UNotebook* Book) {\n    Book->Version = 2;\n}\n\nUNotebook* Open() {\n    UNotebook* Book = Cast<UNotebook>(UGameplayStatics::LoadGameFromSlot(TEXT(\"Book\"), 0));\n    if (Book) Upgrade(Book);\n    return Book;\n}\n\nvoid PlayLevel(UWorld* World) {\n    UNotebook* Old = NewObject<UNotebook>();\n    Old->Version = 1;\n    Old->Names = {TEXT(\"Рен\"), TEXT(\"  \"), TEXT(\"\")};\n    UGameplayStatics::SaveGameToSlot(Old, TEXT(\"Book\"), 0);\n\n    const UNotebook* Book = Open();\n    for (const FString& Name : Book->Names) UE_LOG(LogTemp, Log, TEXT(\"[%s]\"), *Name);\n    UE_LOG(LogTemp, Log, TEXT(\"версия %d\"), Book->Version);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "LogTemp: [Рен]\nLogTemp: [кто-то]\nLogTemp: [кто-то]\nLogTemp: версия 2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Old->Version = 1;",
+          "to": "Old->Version = 2;"
+        }
+      ],
+      "expectedStdout": "LogTemp: [Рен]\nLogTemp: [  ]\nLogTemp: []\nLogTemp: версия 2\n"
+    }
+  ],
+  "hints": [
+    "Имена меняй по ссылке: `for (FString& Name : Book->Names)`.",
+    "Пусто ли: `Name.TrimStartAndEnd().IsEmpty()`.",
+    "if (Book->Version >= 2) return;"
+  ],
+  "solution": "// Notebook.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/SaveGame.h\"\n#include \"Notebook.generated.h\"\n\nUCLASS()\nclass UNotebook : public USaveGame {\n    GENERATED_BODY()\n\npublic:\n    UPROPERTY()\n    int32 Version = 2;\n\n    UPROPERTY()\n    TArray<FString> Names;\n};\n\n// Level.cpp\n#include \"Notebook.h\"\n#include \"Kismet/GameplayStatics.h\"\n\nvoid Upgrade(UNotebook* Book) {\n    if (Book->Version >= 2) return;\n    for (FString& Name : Book->Names) {\n        if (Name.TrimStartAndEnd().IsEmpty()) Name = TEXT(\"кто-то\");\n    }\n    Book->Version = 2;\n}\n\nUNotebook* Open() {\n    UNotebook* Book = Cast<UNotebook>(UGameplayStatics::LoadGameFromSlot(TEXT(\"Book\"), 0));\n    if (Book) Upgrade(Book);\n    return Book;\n}\n\nvoid PlayLevel(UWorld* World) {\n    UNotebook* Old = NewObject<UNotebook>();\n    Old->Version = 1;\n    Old->Names = {TEXT(\"Рен\"), TEXT(\"  \"), TEXT(\"\")};\n    UGameplayStatics::SaveGameToSlot(Old, TEXT(\"Book\"), 0);\n\n    const UNotebook* Book = Open();\n    for (const FString& Name : Book->Names) UE_LOG(LogTemp, Log, TEXT(\"[%s]\"), *Name);\n    UE_LOG(LogTemp, Log, TEXT(\"версия %d\"), Book->Version);\n}\n",
+  "explanation": "Проверка версии нужна не для скорости. Во второй версии пустое имя может быть уже нарочно.",
+  "difficulty": "hard"
+}

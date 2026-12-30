@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ue-ex-018",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Аптечка не для стульев",
+  "purpose": "Узнать тип актёра и обработать только нужный.",
+  "statement": "`Heal` лечит только робота: прибавляет `25`, но не больше `100`, и выводит `<имя>: <здоровье>`. Остальным пишет `<имя> не лечится`. Пустой указатель не должен ронять игру.",
+  "starterCode": "// Things.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Things.generated.h\"\n\nUCLASS()\nclass ARobot : public AActor {\n    GENERATED_BODY()\n\npublic:\n    int32 Health = 40;\n};\n\nUCLASS()\nclass AChair : public AActor {\n    GENERATED_BODY()\n};\n\n// Level.cpp\n#include \"Things.h\"\n\nvoid Heal(AActor* Actor) {\n    ARobot* Robot = static_cast<ARobot*>(Actor);\n    Robot->Health += 25;\n    UE_LOG(LogTemp, Log, TEXT(\"%s: %d\"), *Robot->GetName(), Robot->Health);\n}\n\nvoid PlayLevel(UWorld* World) {\n    Heal(World->SpawnActor<ARobot>());\n    Heal(World->SpawnActor<AChair>());\n    Heal(nullptr);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "LogTemp: Robot_0: 65\nLogTemp: Chair_0 не лечится\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Health = 40",
+          "to": "Health = 90"
+        }
+      ],
+      "expectedStdout": "LogTemp: Robot_0: 100\nLogTemp: Chair_0 не лечится\n"
+    }
+  ],
+  "hints": [
+    "Сначала `if (!IsValid(Actor)) return;`.",
+    "Ограничить: `FMath::Min(Robot->Health + 25, 100)`.",
+    "if (ARobot* Robot = Cast<ARobot>(Actor)) {"
+  ],
+  "solution": "// Things.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Things.generated.h\"\n\nUCLASS()\nclass ARobot : public AActor {\n    GENERATED_BODY()\n\npublic:\n    int32 Health = 40;\n};\n\nUCLASS()\nclass AChair : public AActor {\n    GENERATED_BODY()\n};\n\n// Level.cpp\n#include \"Things.h\"\n\nvoid Heal(AActor* Actor) {\n    if (!IsValid(Actor)) return;\n    if (ARobot* Robot = Cast<ARobot>(Actor)) {\n        Robot->Health = FMath::Min(Robot->Health + 25, 100);\n        UE_LOG(LogTemp, Log, TEXT(\"%s: %d\"), *Robot->GetName(), Robot->Health);\n    } else {\n        UE_LOG(LogTemp, Log, TEXT(\"%s не лечится\"), *Actor->GetName());\n    }\n}\n\nvoid PlayLevel(UWorld* World) {\n    Heal(World->SpawnActor<ARobot>());\n    Heal(World->SpawnActor<AChair>());\n    Heal(nullptr);\n}\n",
+  "explanation": "Стул остался стулом, а игра цела. `Cast` от пустого указателя вернул бы `nullptr`, но имя у пустоты спросить уже нельзя.",
+  "difficulty": "medium"
+}

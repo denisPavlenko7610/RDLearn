@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ue-ex-920",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Фонарь Ионы",
+  "purpose": "Соединить луч, интерфейс и подсказку на экране.",
+  "request": {
+    "programId": "ionas-flashlight",
+    "speaker": "iona",
+    "mood": "happy",
+    "text": "Свечу фонарём в подвал и хочу знать, что вижу: предмет, который можно взять, или просто стену. И далеко ли тянуться. Только не как в прошлый раз, когда фонарь нашёл меня.",
+    "after": {
+      "mood": "laugh",
+      "text": "Луч нашёл ключ. Потом стену. Потом Рена за стеной. Рен дышал громко."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Ещё полка, ещё предмет. Подвал почти изучен."
+    }
+  },
+  "statement": "`Look()` пускает луч на `300` см, себя не замечает. Если попали в `IPickable`, выведи `[E] <имя>` через `GetTitle()`. Если во что-то другое, `стена`. Если ни во что, `темно`.",
+  "starterCode": "// Basement.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Components/BoxComponent.h\"\n#include \"UObject/Interface.h\"\n#include \"Basement.generated.h\"\n\nUINTERFACE()\nclass UPickable : public UInterface {\n    GENERATED_BODY()\n};\n\nclass IPickable {\n    GENERATED_BODY()\n\npublic:\n    virtual FString GetTitle() const = 0;\n};\n\nUCLASS()\nclass ABlock : public AActor {\n    GENERATED_BODY()\n\npublic:\n    ABlock() {\n        auto* Box = CreateDefaultSubobject<UBoxComponent>(TEXT(\"Box\"));\n        Box->SetCollisionProfileName(TEXT(\"BlockAll\"));\n        RootComponent = Box;\n    }\n};\n\nUCLASS()\nclass AKey : public ABlock, public IPickable {\n    GENERATED_BODY()\n\npublic:\n    virtual FString GetTitle() const override { return TEXT(\"ключ\"); }\n};\n\nUCLASS()\nclass AFlashlight : public ABlock {\n    GENERATED_BODY()\n\npublic:\n    void Look() const {\n        const FVector Start = GetActorLocation();\n        FHitResult Hit;\n        GetWorld()->LineTraceSingleByChannel(Hit, Start, Start + GetActorForwardVector() * 300.f, ECC_Visibility);\n        UE_LOG(LogTemp, Log, TEXT(\"%s\"), *Hit.GetActor()->GetName());\n    }\n};\n\n// Level.cpp\n#include \"Basement.h\"\n\nvoid PlayLevel(UWorld* World) {\n    World->SpawnActor<AKey>(FVector(200.f, 0.f, 0.f));\n    World->SpawnActor<ABlock>(FVector(0.f, 250.f, 0.f));\n    AFlashlight* Light = World->SpawnActor<AFlashlight>();\n    for (int32 Turn = 0; Turn < 3; ++Turn) {\n        Light->Look();\n        Light->AddActorWorldRotation(FRotator(0.f, 90.f, 0.f));\n    }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "LogTemp: [E] ключ\nLogTemp: стена\nLogTemp: темно\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "FVector(200.f, 0.f, 0.f)",
+          "to": "FVector(500.f, 0.f, 0.f)"
+        }
+      ],
+      "expectedStdout": "LogTemp: темно\nLogTemp: стена\nLogTemp: темно\n"
+    }
+  ],
+  "hints": [
+    "Сначала три ветки: мимо, предмет, остальное.",
+    "Предмет: `Cast<IPickable>(Hit.GetActor())`.",
+    "if (const IPickable* Item = Cast<IPickable>(Hit.GetActor())) {"
+  ],
+  "solution": "// Basement.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Components/BoxComponent.h\"\n#include \"UObject/Interface.h\"\n#include \"Basement.generated.h\"\n\nUINTERFACE()\nclass UPickable : public UInterface {\n    GENERATED_BODY()\n};\n\nclass IPickable {\n    GENERATED_BODY()\n\npublic:\n    virtual FString GetTitle() const = 0;\n};\n\nUCLASS()\nclass ABlock : public AActor {\n    GENERATED_BODY()\n\npublic:\n    ABlock() {\n        auto* Box = CreateDefaultSubobject<UBoxComponent>(TEXT(\"Box\"));\n        Box->SetCollisionProfileName(TEXT(\"BlockAll\"));\n        RootComponent = Box;\n    }\n};\n\nUCLASS()\nclass AKey : public ABlock, public IPickable {\n    GENERATED_BODY()\n\npublic:\n    virtual FString GetTitle() const override { return TEXT(\"ключ\"); }\n};\n\nUCLASS()\nclass AFlashlight : public ABlock {\n    GENERATED_BODY()\n\npublic:\n    void Look() const {\n        const FVector Start = GetActorLocation();\n        FCollisionQueryParams Params;\n        Params.AddIgnoredActor(this);\n        FHitResult Hit;\n        if (!GetWorld()->LineTraceSingleByChannel(Hit, Start, Start + GetActorForwardVector() * 300.f, ECC_Visibility, Params)) {\n            UE_LOG(LogTemp, Log, TEXT(\"темно\"));\n        } else if (const IPickable* Item = Cast<IPickable>(Hit.GetActor())) {\n            UE_LOG(LogTemp, Log, TEXT(\"[E] %s\"), *Item->GetTitle());\n        } else {\n            UE_LOG(LogTemp, Log, TEXT(\"стена\"));\n        }\n    }\n};\n\n// Level.cpp\n#include \"Basement.h\"\n\nvoid PlayLevel(UWorld* World) {\n    World->SpawnActor<AKey>(FVector(200.f, 0.f, 0.f));\n    World->SpawnActor<ABlock>(FVector(0.f, 250.f, 0.f));\n    AFlashlight* Light = World->SpawnActor<AFlashlight>();\n    for (int32 Turn = 0; Turn < 3; ++Turn) {\n        Light->Look();\n        Light->AddActorWorldRotation(FRotator(0.f, 90.f, 0.f));\n    }\n}\n",
+  "explanation": "Луч, интерфейс, подсказка. Это и есть кнопка «взять» из любой игры, где что-нибудь берут.",
+  "difficulty": "hard"
+}

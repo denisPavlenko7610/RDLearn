@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ue-ex-026",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Развяжи узел",
+  "purpose": "Заменить прямые вызовы событием.",
+  "statement": "Сундук сам зовёт счёт и звук. Перепиши: сундук объявляет `OnOpened` с числом монет, а `AScore` и `ASound` подписываются снаружи, в `PlayLevel`. Сундук не должен знать их имён.",
+  "starterCode": "// Chest.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Chest.generated.h\"\n\n\nUCLASS()\nclass AScore : public AActor {\n    GENERATED_BODY()\n\npublic:\n    UFUNCTION()\n    void Add(int32 Coins) { UE_LOG(LogTemp, Log, TEXT(\"Счёт +%d\"), Coins); }\n};\n\nUCLASS()\nclass ASound : public AActor {\n    GENERATED_BODY()\n\npublic:\n    UFUNCTION()\n    void Ding(int32 Coins) { UE_LOG(LogTemp, Log, TEXT(\"%s\"), Coins > 10 ? TEXT(\"ДЗЫНЬ\") : TEXT(\"дзынь\")); }\n};\n\nUCLASS()\nclass AChest : public AActor {\n    GENERATED_BODY()\n\npublic:\n    int32 Coins = 50;\n\n    UPROPERTY()\n    TObjectPtr<AScore> Score;\n    UPROPERTY()\n    TObjectPtr<ASound> Sound;\n\n    void Open() {\n        Score->Add(Coins);\n        Sound->Ding(Coins);\n    }\n};\n\n// Level.cpp\n#include \"Chest.h\"\n\nvoid PlayLevel(UWorld* World) {\n    AChest* Chest = World->SpawnActor<AChest>();\n    AScore* Score = World->SpawnActor<AScore>();\n    ASound* Sound = World->SpawnActor<ASound>();\n    Chest->Score = Score;\n    Chest->Open();\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "LogTemp: Счёт +50\nLogTemp: ДЗЫНЬ\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Coins = 50",
+          "to": "Coins = 7"
+        }
+      ],
+      "expectedStdout": "LogTemp: Счёт +7\nLogTemp: дзынь\n"
+    }
+  ],
+  "hints": [
+    "Параметр: `int32, Coins`.",
+    "Подписка: `Chest->OnOpened.AddDynamic(Score, &AScore::Add);`.",
+    "OnOpened.Broadcast(Coins);"
+  ],
+  "solution": "// Chest.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Chest.generated.h\"\n\nDECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnOpened, int32, Coins);\n\nUCLASS()\nclass AScore : public AActor {\n    GENERATED_BODY()\n\npublic:\n    UFUNCTION()\n    void Add(int32 Coins) { UE_LOG(LogTemp, Log, TEXT(\"Счёт +%d\"), Coins); }\n};\n\nUCLASS()\nclass ASound : public AActor {\n    GENERATED_BODY()\n\npublic:\n    UFUNCTION()\n    void Ding(int32 Coins) { UE_LOG(LogTemp, Log, TEXT(\"%s\"), Coins > 10 ? TEXT(\"ДЗЫНЬ\") : TEXT(\"дзынь\")); }\n};\n\nUCLASS()\nclass AChest : public AActor {\n    GENERATED_BODY()\n\npublic:\n    int32 Coins = 50;\n\n    UPROPERTY(BlueprintAssignable)\n    FOnOpened OnOpened;\n\n    void Open() { OnOpened.Broadcast(Coins); }\n};\n\n// Level.cpp\n#include \"Chest.h\"\n\nvoid PlayLevel(UWorld* World) {\n    AChest* Chest = World->SpawnActor<AChest>();\n    AScore* Score = World->SpawnActor<AScore>();\n    ASound* Sound = World->SpawnActor<ASound>();\n    Chest->OnOpened.AddDynamic(Score, &AScore::Add);\n    Chest->OnOpened.AddDynamic(Sound, &ASound::Ding);\n    Chest->Open();\n}\n",
+  "explanation": "Теперь можно добавить фейерверк, не открывая файл сундука.",
+  "difficulty": "medium"
+}

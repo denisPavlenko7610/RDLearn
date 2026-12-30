@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ue-ex-922",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Игра для друга",
+  "purpose": "Собрать маленькую игру из всего курса.",
+  "request": {
+    "programId": "a-game-for-a-friend",
+    "speaker": "mark",
+    "mood": "happy",
+    "text": "Последнее дело. Маленькая игра: печенье появляется само, герой его ловит, времени мало. Когда всё закончится, пусть она честно скажет счёт. И без моего ноутбука, пожалуйста.",
+    "after": {
+      "mood": "proud",
+      "text": "Друг прошёл игру, попросил ещё. Мы молодцы. Все. Даже Рен."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Друг поставил рекорд. Арсен уже звонит разработчикам, то есть нам."
+    }
+  },
+  "statement": "Допиши `ACookieGame`. Каждую секунду таймер создаёт `ACookie` в точке `(100 * номер, 0, 0)`, номера с единицы. Через `Limit` секунд игра останавливает таймер и выводит `Счёт: <съедено> из <создано>`. Печенье, которого коснулся персонаж, сообщает `Eat()` и исчезает.",
+  "starterCode": "// CookieGame.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"Components/SphereComponent.h\"\n#include \"GameFramework/Character.h\"\n#include \"GameFramework/GameModeBase.h\"\n#include \"TimerManager.h\"\n#include \"CookieGame.generated.h\"\n\nUCLASS()\nclass ACookieGame : public AGameModeBase {\n    GENERATED_BODY()\n\npublic:\n    ACookieGame() { DefaultPawnClass = ACharacter::StaticClass(); }\n\n    UPROPERTY(EditDefaultsOnly)\n    float Limit = 5.f;\n\n    void Eat() { ++Eaten; }\n\nprotected:\n    virtual void BeginPlay() override {\n        Super::BeginPlay();\n    }\n\nprivate:\n    void Bake();\n    void Finish() {\n        UE_LOG(LogTemp, Log, TEXT(\"Счёт: %d из %d\"), Eaten, Made);\n    }\n\n    int32 Made = 0;\n    int32 Eaten = 0;\n    FTimerHandle BakeTimer;\n    FTimerHandle EndTimer;\n};\n\nUCLASS()\nclass ACookie : public AActor {\n    GENERATED_BODY()\n\npublic:\n    ACookie() {\n        Sphere = CreateDefaultSubobject<USphereComponent>(TEXT(\"Sphere\"));\n        Sphere->SetSphereRadius(30.f);\n        RootComponent = Sphere;\n    }\n\nprotected:\n    virtual void BeginPlay() override {\n        Super::BeginPlay();\n        Sphere->OnComponentBeginOverlap.AddDynamic(this, &ACookie::OnTouch);\n    }\n\n    UFUNCTION()\n    void OnTouch(UPrimitiveComponent* Part, AActor* Other, UPrimitiveComponent* OtherPart, int32 Index, bool bFromSweep, const FHitResult& Hit) {\n        Destroy();\n    }\n\n    UPROPERTY(VisibleAnywhere)\n    TObjectPtr<USphereComponent> Sphere;\n};\n\n// CookieGame.cpp\n#include \"CookieGame.h\"\n\nvoid ACookieGame::Bake() {\n    ++Made;\n}\n\n// Level.cpp\n#include \"CookieGame.h\"\n#include \"Kismet/GameplayStatics.h\"\n\nvoid PlayLevel(UWorld* World) {\n    SetGameMode(World, ACookieGame::StaticClass());\n    Play(World, 3.f, 20);\n    ACharacter* Hero = UGameplayStatics::GetPlayerCharacter(World, 0);\n    for (int32 Step = 0; Step < 3; ++Step) {\n        Hero->AddActorWorldOffset(FVector(100.f, 0.f, 0.f));\n        Play(World, 0.1f, 20);\n    }\n    Play(World, 5.f, 20);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "LogTemp: хрум\nLogTemp: хрум\nLogTemp: хрум\nLogTemp: Счёт: 3 из 5\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "World, 3.f, 20",
+          "to": "World, 1.f, 20"
+        }
+      ],
+      "expectedStdout": "LogTemp: хрум\nLogTemp: хрум\nLogTemp: Счёт: 2 из 5\n"
+    }
+  ],
+  "hints": [
+    "Два таймера: повторный и разовый. Повторный останови в `Finish`.",
+    "Счёт держи в полях `Made` и `Eaten`.",
+    "GetWorldTimerManager().SetTimer(BakeTimer, this, &ACookieGame::Bake, 1.f, true);"
+  ],
+  "solution": "// CookieGame.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"Components/SphereComponent.h\"\n#include \"GameFramework/Character.h\"\n#include \"GameFramework/GameModeBase.h\"\n#include \"TimerManager.h\"\n#include \"CookieGame.generated.h\"\n\nUCLASS()\nclass ACookieGame : public AGameModeBase {\n    GENERATED_BODY()\n\npublic:\n    ACookieGame() { DefaultPawnClass = ACharacter::StaticClass(); }\n\n    UPROPERTY(EditDefaultsOnly)\n    float Limit = 5.f;\n\n    void Eat() { ++Eaten; }\n\nprotected:\n    virtual void BeginPlay() override {\n        Super::BeginPlay();\n        GetWorldTimerManager().SetTimer(BakeTimer, this, &ACookieGame::Bake, 1.f, true);\n        GetWorldTimerManager().SetTimer(EndTimer, this, &ACookieGame::Finish, Limit + 0.5f, false);\n    }\n\nprivate:\n    void Bake();\n    void Finish() {\n        GetWorldTimerManager().ClearTimer(BakeTimer);\n        UE_LOG(LogTemp, Log, TEXT(\"Счёт: %d из %d\"), Eaten, Made);\n    }\n\n    int32 Made = 0;\n    int32 Eaten = 0;\n    FTimerHandle BakeTimer;\n    FTimerHandle EndTimer;\n};\n\nUCLASS()\nclass ACookie : public AActor {\n    GENERATED_BODY()\n\npublic:\n    ACookie() {\n        Sphere = CreateDefaultSubobject<USphereComponent>(TEXT(\"Sphere\"));\n        Sphere->SetSphereRadius(30.f);\n        RootComponent = Sphere;\n    }\n\nprotected:\n    virtual void BeginPlay() override {\n        Super::BeginPlay();\n        Sphere->OnComponentBeginOverlap.AddDynamic(this, &ACookie::OnTouch);\n    }\n\n    UFUNCTION()\n    void OnTouch(UPrimitiveComponent* Part, AActor* Other, UPrimitiveComponent* OtherPart, int32 Index, bool bFromSweep, const FHitResult& Hit) {\n        if (!Cast<ACharacter>(Other)) return;\n        if (ACookieGame* Game = GetWorld()->GetAuthGameMode<ACookieGame>()) Game->Eat();\n        UE_LOG(LogTemp, Log, TEXT(\"хрум\"));\n        Destroy();\n    }\n\n    UPROPERTY(VisibleAnywhere)\n    TObjectPtr<USphereComponent> Sphere;\n};\n\n// CookieGame.cpp\n#include \"CookieGame.h\"\n\nvoid ACookieGame::Bake() {\n    GetWorld()->SpawnActor<ACookie>(FVector(100.f * ++Made, 0.f, 0.f));\n}\n\n// Level.cpp\n#include \"CookieGame.h\"\n#include \"Kismet/GameplayStatics.h\"\n\nvoid PlayLevel(UWorld* World) {\n    SetGameMode(World, ACookieGame::StaticClass());\n    Play(World, 3.f, 20);\n    ACharacter* Hero = UGameplayStatics::GetPlayerCharacter(World, 0);\n    for (int32 Step = 0; Step < 3; ++Step) {\n        Hero->AddActorWorldOffset(FVector(100.f, 0.f, 0.f));\n        Play(World, 0.1f, 20);\n    }\n    Play(World, 5.f, 20);\n}\n",
+  "explanation": "Актёры, компоненты, касания, таймеры, правила. Весь курс в сорока строках. Дальше только твоя игра.",
+  "difficulty": "hard"
+}

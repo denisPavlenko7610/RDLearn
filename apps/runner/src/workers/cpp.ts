@@ -6,35 +6,15 @@ import {translateCompilerMessage, translateProgramErrors} from './cpp-messages.t
 import {findMissingInclude} from './missing-include.ts';
 import {capOutput, maxProducedLength, maxProducedLines, maxStderrLength, maxStdoutLength} from './output-cap.ts';
 import type {ScriptError} from './script-worker.ts';
+import {splitFiles, type SourceFile} from './source-files.ts';
+import {prepareUnreal, usesUnreal} from './unreal.ts';
 import {createWasi} from './wasi.ts';
 
-interface SourceFile {
-    name: string;
-    text: string;
-    /** Lines of the learner's text before this file. */
-    offset: number;
-}
 type Build = {program: WebAssembly.Module; warnings: ScriptError[]} | {errors: ScriptError[]};
 
 const overflowMessage = 'Слишком много строк или символов в выводе.';
 const recursionMessage = 'Программа исчерпала стек. Частая причина: функция вызывает саму себя и не останавливается.';
 const stoppedMessage = 'Программа остановилась с ошибкой.';
-
-/** `// robot.h` on its own line starts another file when the program includes its own headers. */
-export function splitFiles(source: string, extension: string): SourceFile[] {
-    const main = `main.${extension}`;
-    if (!/^[ \t]*#[ \t]*include[ \t]*"/m.test(source)) return [{name: main, text: source, offset: 0}];
-    const files: SourceFile[] = [];
-    source.split('\n').forEach((line, index) => {
-        const name = /^\/\/ ([\w-]+\.(?:h|hpp|c|cpp))\s*$/.exec(line)?.[1];
-        if (name) files.push({name, text: '', offset: index + 1});
-        else {
-            if (!files.length) files.push({name: main, text: '', offset: 0});
-            files[files.length - 1].text += line + '\n';
-        }
-    });
-    return files.filter(({text}) => text.trim());
-}
 
 /** Reads the messages of the compiler; a message about a template points to the learner's line that asked for it. */
 export function readDiagnostics(log: string, files: SourceFile[], severity: 'error' | 'warning'): ScriptError[] {
@@ -82,7 +62,9 @@ function readLinkErrors(log: string): ScriptError[] {
     const messages = [...names].map(name =>
         name === 'main' || name === '__main_void' || name === '__main_argc_argv'
             ? 'В программе нет функции main.'
-            : `Функция ${name} объявлена, но её тела нигде нет.`,
+            : name === 'PlayLevel(UWorld*)'
+              ? 'Нет функции PlayLevel(UWorld* World): с неё начинается уровень урока.'
+              : `Функция ${name} объявлена, но её тела нигде нет.`,
     );
     for (const [, name] of log.matchAll(/duplicate symbol: (.+)/g))
         messages.push(`${name} определено в двух файлах сразу.`);
@@ -90,52 +72,85 @@ function readLinkErrors(log: string): ScriptError[] {
     return messages.map(message => ({id: 'wasm-ld', line: 1, column: 1, message}));
 }
 
-export function createCpp({clang, readyHeaders}: Compiler, dialect: Dialect) {
-    async function build(source: string): Promise<Build> {
-        const files = splitFiles(source, dialect);
+/** The learner sees one text, so a line of `door.cpp` becomes a line of the whole text. */
+function useWholeLines(stderr: string, files: SourceFile[]): string {
+    const move = (match: string, name: string, middle: string, line: string) => {
+        const file = files.find(item => item.name === name);
+        return file ? `${name}${middle}${Number(line) + file.offset}` : match;
+    };
+    return stderr
+        .replace(/([\w-]+\.(?:hpp|h|cpp|c))(:)(\d+)(?=:\d+: runtime error)/g, move)
+        .replace(/([\w-]+\.(?:hpp|h|cpp|c))(\] \[Line: |: [^:\n]*: )(\d+)(?=[\])])/g, move);
+}
+
+export function createCpp({clang, readyHeaders}: Compiler, dialect: Dialect, openEngine?: () => Promise<Tree>) {
+    /** Compiles one file; the answer is its object file or the errors. */
+    async function compile(args: string[], name: string, disk: Tree, files: SourceFile[], warnings: ScriptError[]) {
+        const output = `${name}.o`;
+        const {files: result, log} = await runTool(
+            clang,
+            [
+                args[0],
+                ...['-cc1', '-Wall', '-Wextra', '-fno-caret-diagnostics', '-fno-diagnostics-show-option'],
+                ...args.slice(2),
+                ...['-emit-obj', '-main-file-name', name, '-o', output],
+                ...['-x', dialect === 'cpp' ? 'c++' : 'c', name],
+            ],
+            disk,
+        );
+        if (result) {
+            warnings.push(...readDiagnostics(log, files, 'warning'));
+            return {object: result[output] as Uint8Array};
+        }
+        const errors = readDiagnostics(log, files, 'error');
+        return {errors: errors.length ? errors : [{id: 'Clang', line: 1, column: 1, message: log.trim()}]};
+    }
+
+    async function link(args: string[], objects: Tree, warnings: ScriptError[]): Promise<Build> {
+        const {files, log} = await runTool(clang, args, objects);
+        if (!files) return {errors: readLinkErrors(log)};
+        return {program: await WebAssembly.compile(files['program.wasm'] as Uint8Array<ArrayBuffer>), warnings};
+    }
+
+    async function buildUnreal(files: SourceFile[], engine: Tree): Promise<Build> {
+        const name = 'all-files.cpp';
+        const unit = prepareUnreal(files, engine, name);
+        if (unit.errors.length) {
+            const errors = unit.errors.map(({file, line, message}) => {
+                const offset = files.find(({name}) => name === file)?.offset ?? 0;
+                return {id: 'UHT', line: line + offset, column: 1, message: `${file}: ${message}`};
+            });
+            return {errors};
+        }
+        const warnings: ScriptError[] = [];
+        const {object, errors} = await compile(unit.compile, name, unit.disk, files, warnings);
+        if (errors) return {errors};
+        return link(unit.link('lesson.o', 'program.wasm'), {...engine, 'lesson.o': object}, warnings);
+    }
+
+    async function build(source: string, files: SourceFile[]): Promise<Build> {
+        if (openEngine && dialect === 'cpp' && usesUnreal(source)) return buildUnreal(files, await openEngine());
         const disk: Tree = Object.fromEntries(files.map(({name, text}) => [name, new TextEncoder().encode(text)]));
-        const units = files.filter(({name}) => /\.(?:c|cpp)$/.test(name));
         const objects: Tree = {};
         const warnings: ScriptError[] = [];
         if (dialect === 'cpp' && files.length === 1) {
             const missing = findMissingInclude(source);
             if (missing) return {errors: [missing]};
         }
-        for (const {name} of units) {
+        for (const {name} of files.filter(({name}) => /\.(?:c|cpp)$/.test(name))) {
             const ready = dialect === 'cpp' ? readyHeaders() : undefined;
-            const output = `${name}.o`;
-            const args = [
-                ...compileArguments(dialect),
-                '-Wall',
-                '-Wextra',
-                '-fno-caret-diagnostics',
-                '-fno-diagnostics-show-option',
-                ...(ready ? ['-include-pch', 'ready.pch'] : []),
-                '-emit-obj',
-                '-main-file-name',
-                name,
-                '-o',
-                output,
-                '-x',
-                dialect === 'cpp' ? 'c++' : 'c',
-                name,
-            ];
-            const {files: result, log} = await runTool(clang, args, {...disk, ...ready});
-            if (!result) {
-                const errors = readDiagnostics(log, files, 'error');
-                return {errors: errors.length ? errors : [{id: 'Clang', line: 1, column: 1, message: log.trim()}]};
-            }
-            warnings.push(...readDiagnostics(log, files, 'warning'));
-            objects[output] = result[output];
+            const args = [...compileArguments(dialect), ...(ready ? ['-include-pch', 'ready.pch'] : [])];
+            const {object, errors} = await compile(args, name, {...disk, ...ready}, files, warnings);
+            if (errors) return {errors};
+            objects[`${name}.o`] = object;
         }
-        const {files: linked, log} = await runTool(clang, linkArguments(Object.keys(objects), 'program.wasm'), objects);
-        if (!linked) return {errors: readLinkErrors(log)};
-        return {program: await WebAssembly.compile(linked['program.wasm'] as Uint8Array<ArrayBuffer>), warnings};
+        return link(linkArguments(Object.keys(objects), 'program.wasm'), objects, warnings);
     }
 
     async function run(
         program: WebAssembly.Module,
         stdin: string,
+        files: SourceFile[],
     ): Promise<Pick<Execution, 'outcome' | 'fullStdout' | 'stderr'>> {
         let stdout = '';
         let stderr = '';
@@ -172,11 +187,12 @@ export function createCpp({clang, readyHeaders}: Compiler, dialect: Dialect) {
         }
         // A terminal starts the next line itself; a forgotten last end of line is not worth an error.
         const fullStdout = stdout && !stdout.endsWith('\n') ? `${stdout}\n` : stdout;
-        return {outcome, fullStdout, stderr: translateProgramErrors(stderr)};
+        return {outcome, fullStdout, stderr: translateProgramErrors(useWholeLines(stderr, files))};
     }
 
     return async (source: string, stdin = ''): Promise<Execution> => {
-        const built = await build(source);
+        const files = splitFiles(source, dialect);
+        const built = await build(source, files);
         if ('errors' in built) {
             const diagnostics = built.errors.map(error => ({
                 ...error,
@@ -185,7 +201,7 @@ export function createCpp({clang, readyHeaders}: Compiler, dialect: Dialect) {
             }));
             return {outcome: 'compile-error', stdout: '', fullStdout: '', stderr: '', diagnostics};
         }
-        const {outcome, fullStdout, stderr} = await run(built.program, stdin);
+        const {outcome, fullStdout, stderr} = await run(built.program, stdin, files);
         return {
             outcome,
             fullStdout,

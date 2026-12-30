@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ue-ex-013",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Рюкзак без повторов",
+  "purpose": "Добавить, проверить и убрать элемент списка.",
+  "statement": "Функция `TakeItem` кладёт вещь, если в рюкзаке меньше `Limit` вещей и такой ещё нет. Возвращает, удалось ли.",
+  "starterCode": "#include \"CoreMinimal.h\"\n\nbool TakeItem(TArray<FName>& Bag, const FName& Item, int32 Limit) {\n    Bag.Add(Item);\n    return true;\n}\n\nvoid PlayLevel(UWorld* World) {\n    int32 Limit = 2;\n    TArray<FName> Bag;\n    for (const TCHAR* Item : {TEXT(\"Lamp\"), TEXT(\"lamp\"), TEXT(\"Tea\"), TEXT(\"Key\")}) {\n        UE_LOG(LogTemp, Log, TEXT(\"%s: %s\"), Item, TakeItem(Bag, Item, Limit) ? TEXT(\"взято\") : TEXT(\"нет\"));\n    }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "LogTemp: Lamp: взято\nLogTemp: lamp: нет\nLogTemp: Tea: взято\nLogTemp: Key: нет\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Limit = 2",
+          "to": "Limit = 3"
+        }
+      ],
+      "expectedStdout": "LogTemp: Lamp: взято\nLogTemp: lamp: нет\nLogTemp: Tea: взято\nLogTemp: Key: взято\n"
+    }
+  ],
+  "hints": [
+    "Размер: `Bag.Num()`, проверка: `Bag.Contains(Item)`.",
+    "Обе причины отказа можно соединить через `||`.",
+    "if (Bag.Num() >= Limit || Bag.Contains(Item)) return false;"
+  ],
+  "solution": "#include \"CoreMinimal.h\"\n\nbool TakeItem(TArray<FName>& Bag, const FName& Item, int32 Limit) {\n    if (Bag.Num() >= Limit || Bag.Contains(Item)) return false;\n    Bag.Add(Item);\n    return true;\n}\n\nvoid PlayLevel(UWorld* World) {\n    int32 Limit = 2;\n    TArray<FName> Bag;\n    for (const TCHAR* Item : {TEXT(\"Lamp\"), TEXT(\"lamp\"), TEXT(\"Tea\"), TEXT(\"Key\")}) {\n        UE_LOG(LogTemp, Log, TEXT(\"%s: %s\"), Item, TakeItem(Bag, Item, Limit) ? TEXT(\"взято\") : TEXT(\"нет\"));\n    }\n}\n",
+  "explanation": "Две проверки, один отказ. Номера и размеры тут `int32`, поэтому сравнивать можно без предупреждений.",
+  "difficulty": "easy"
+}

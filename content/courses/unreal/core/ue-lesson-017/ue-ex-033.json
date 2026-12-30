@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ue-ex-033",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Сколько осталось",
+  "purpose": "Обратиться к правилам из актёра.",
+  "statement": "Мишень при попадании (`Hit`) сообщает правилам: зовёт `TargetDown()` и исчезает. Правила уже умеют считать.",
+  "starterCode": "// Range.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/GameModeBase.h\"\n#include \"Range.generated.h\"\n\nUCLASS()\nclass ARangeGame : public AGameModeBase {\n    GENERATED_BODY()\n\npublic:\n    int32 Left = 0;\n\n    void TargetDown() {\n        --Left;\n        UE_LOG(LogTemp, Log, TEXT(\"%s\"), Left ? *FString::Printf(TEXT(\"осталось %d\"), Left) : TEXT(\"чисто\"));\n    }\n};\n\nUCLASS()\nclass ATarget : public AActor {\n    GENERATED_BODY()\n\npublic:\n    void Hit() {\n        UE_LOG(LogTemp, Log, TEXT(\"попали\"));\n        Destroy();\n    }\n};\n\n// Level.cpp\n#include \"Range.h\"\n#include \"EngineUtils.h\"\n\nvoid PlayLevel(UWorld* World) {\n    const int32 Total = 3;\n    SetGameMode(World, ARangeGame::StaticClass());\n    for (int32 Index = 0; Index < Total; ++Index) World->SpawnActor<ATarget>();\n    World->GetAuthGameMode<ARangeGame>()->Left = Total;\n    Play(World, 0.1f);\n    for (TActorIterator<ATarget> It(World); It; ++It) It->Hit();\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "LogTemp: осталось 2\nLogTemp: осталось 1\nLogTemp: чисто\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Total = 3",
+          "to": "Total = 1"
+        }
+      ],
+      "expectedStdout": "LogTemp: чисто\n"
+    }
+  ],
+  "hints": [
+    "Правила найдёт `GetWorld()->GetAuthGameMode<ARangeGame>()`.",
+    "Проверь, что они нашлись, в том же `if`.",
+    "if (ARangeGame* Game = GetWorld()->GetAuthGameMode<ARangeGame>()) Game->TargetDown();"
+  ],
+  "solution": "// Range.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/GameModeBase.h\"\n#include \"Range.generated.h\"\n\nUCLASS()\nclass ARangeGame : public AGameModeBase {\n    GENERATED_BODY()\n\npublic:\n    int32 Left = 0;\n\n    void TargetDown() {\n        --Left;\n        UE_LOG(LogTemp, Log, TEXT(\"%s\"), Left ? *FString::Printf(TEXT(\"осталось %d\"), Left) : TEXT(\"чисто\"));\n    }\n};\n\nUCLASS()\nclass ATarget : public AActor {\n    GENERATED_BODY()\n\npublic:\n    void Hit() {\n        if (ARangeGame* Game = GetWorld()->GetAuthGameMode<ARangeGame>()) Game->TargetDown();\n        Destroy();\n    }\n};\n\n// Level.cpp\n#include \"Range.h\"\n#include \"EngineUtils.h\"\n\nvoid PlayLevel(UWorld* World) {\n    const int32 Total = 3;\n    SetGameMode(World, ARangeGame::StaticClass());\n    for (int32 Index = 0; Index < Total; ++Index) World->SpawnActor<ATarget>();\n    World->GetAuthGameMode<ARangeGame>()->Left = Total;\n    Play(World, 0.1f);\n    for (TActorIterator<ATarget> It(World); It; ++It) It->Hit();\n}\n",
+  "explanation": "Мишень не знает, сколько мишеней всего и что будет в конце. И не должна.",
+  "difficulty": "easy"
+}

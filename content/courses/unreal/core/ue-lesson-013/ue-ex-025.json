@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ue-ex-025",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Звонок для всех",
+  "purpose": "Объявить событие и сообщить подписчикам.",
+  "statement": "Объяви событие `FOnPressed` с одним параметром `int32 Times`. Кнопка при нажатии увеличивает счётчик и сообщает его всем.",
+  "starterCode": "// Button.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Button.generated.h\"\n\n\nUCLASS()\nclass AButton : public AActor {\n    GENERATED_BODY()\n\npublic:\n\n    void Press() {\n        ++Times;\n    }\n\nprivate:\n    int32 Times = 0;\n};\n\nUCLASS()\nclass ALamp : public AActor {\n    GENERATED_BODY()\n\npublic:\n    UFUNCTION()\n    void Blink(int32 Times) { UE_LOG(LogTemp, Log, TEXT(\"Лампа мигнула, нажатие %d\"), Times); }\n};\n\n// Level.cpp\n#include \"Button.h\"\n\nvoid PlayLevel(UWorld* World) {\n    int32 Presses = 2;\n    AButton* Button = World->SpawnActor<AButton>();\n    ALamp* Lamp = World->SpawnActor<ALamp>();\n    Button->OnPressed.AddDynamic(Lamp, &ALamp::Blink);\n    for (int32 Index = 0; Index < Presses; ++Index) Button->Press();\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "LogTemp: Лампа мигнула, нажатие 1\nLogTemp: Лампа мигнула, нажатие 2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Presses = 2",
+          "to": "Presses = 3"
+        }
+      ],
+      "expectedStdout": "LogTemp: Лампа мигнула, нажатие 1\nLogTemp: Лампа мигнула, нажатие 2\nLogTemp: Лампа мигнула, нажатие 3\n"
+    }
+  ],
+  "hints": [
+    "Макрос: `DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam`.",
+    "Тип и имя параметра через запятую.",
+    "DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnPressed, int32, Times);"
+  ],
+  "solution": "// Button.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Button.generated.h\"\n\nDECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnPressed, int32, Times);\n\nUCLASS()\nclass AButton : public AActor {\n    GENERATED_BODY()\n\npublic:\n    UPROPERTY(BlueprintAssignable)\n    FOnPressed OnPressed;\n\n    void Press() {\n        OnPressed.Broadcast(++Times);\n    }\n\nprivate:\n    int32 Times = 0;\n};\n\nUCLASS()\nclass ALamp : public AActor {\n    GENERATED_BODY()\n\npublic:\n    UFUNCTION()\n    void Blink(int32 Times) { UE_LOG(LogTemp, Log, TEXT(\"Лампа мигнула, нажатие %d\"), Times); }\n};\n\n// Level.cpp\n#include \"Button.h\"\n\nvoid PlayLevel(UWorld* World) {\n    int32 Presses = 2;\n    AButton* Button = World->SpawnActor<AButton>();\n    ALamp* Lamp = World->SpawnActor<ALamp>();\n    Button->OnPressed.AddDynamic(Lamp, &ALamp::Blink);\n    for (int32 Index = 0; Index < Presses; ++Index) Button->Press();\n}\n",
+  "explanation": "Кнопка не знает ни про лампу, ни про кофе. Подключай кого хочешь.",
+  "difficulty": "easy"
+}

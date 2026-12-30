@@ -2750,19 +2750,22 @@ Pages Function с D1 ([ADR-019](ADR-019-visit-counter.md)); облачные к�
   Решение: Windows, UE 5.7.4, локальный Blank Blueprint. [Образец UE-001](../content/courses/unreal/UE-001.md).
 - [x] `Sonnet / Sol` **CF-3369 · L** Unreal, модуль 1 «Редактор» (UE-001–005). Закрывает CF-1191–1195. Зависит от
   CF-3368. [Отчёт проверки](../content/courses/unreal/CF-3369-QA.md).
+- [x] **CF-3720 · XL** Unreal Engine: курс `unreal-core`. Модули 4–8 и данные из модуля 18 собраны в один курс на C++: 22 урока,
+  код запускается прямо в уроке на учебной модели движка ([ADR-033](ADR-033-unreal-model.md)). Дальше `unreal-blueprint` и модули
+  9–20.
 - [ ] `Sonnet / Sol` **CF-3370 · L** Unreal, модуль 2 «Blueprint» (UE-006–010). Закрывает CF-1196–1200. Зависит от
   CF-3369.
 - [ ] `Sonnet / Sol` **CF-3371 · L** Unreal, модуль 3 «Продвинутый Blueprint» (UE-011–015). Закрывает CF-1201–1205.
   Зависит от CF-3370.
-- [ ] `Sonnet / Sol` **CF-3372 · L** Unreal, модуль 4 «Unreal C++» (UE-016–020). Закрывает CF-1206–1210. Зависит от
+- [x] `Sonnet / Sol` **CF-3372 · L** Unreal, модуль 4 «Unreal C++» (UE-016–020). Закрывает CF-1206–1210. Зависит от
   CF-3371.
-- [ ] `Sonnet / Sol` **CF-3373 · L** Unreal, модуль 5 «UObject» (UE-021–025). Закрывает CF-1211–1215. Зависит от
+- [x] `Sonnet / Sol` **CF-3373 · L** Unreal, модуль 5 «UObject» (UE-021–025). Закрывает CF-1211–1215. Зависит от
   CF-3372.
-- [ ] `Sonnet / Sol` **CF-3374 · L** Unreal, модуль 6 «Gameplay Framework» (UE-026–030). Закрывает CF-1216–1220. Зависит
+- [x] `Sonnet / Sol` **CF-3374 · L** Unreal, модуль 6 «Gameplay Framework» (UE-026–030). Закрывает CF-1216–1220. Зависит
   от CF-3373.
-- [ ] `Sonnet / Sol` **CF-3375 · L** Unreal, модуль 7 «Управление» (UE-031–035). Закрывает CF-1221–1225. Зависит от
+- [x] `Sonnet / Sol` **CF-3375 · L** Unreal, модуль 7 «Управление» (UE-031–035). Закрывает CF-1221–1225. Зависит от
   CF-3374.
-- [ ] `Sonnet / Sol` **CF-3376 · L** Unreal, модуль 8 «Компоненты» (UE-036–040). Закрывает CF-1226–1230. Зависит от
+- [x] `Sonnet / Sol` **CF-3376 · L** Unreal, модуль 8 «Компоненты» (UE-036–040). Закрывает CF-1226–1230. Зависит от
   CF-3375.
 - [ ] `Sonnet / Sol` **CF-3377 · L** Unreal, модуль 9 «Материалы» (UE-041–045). Закрывает CF-1231–1235. Зависит от
   CF-3376.

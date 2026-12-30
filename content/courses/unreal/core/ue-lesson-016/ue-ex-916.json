@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "ue-ex-916",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Загадка подвала",
+  "purpose": "Собрать набор с двумя осями и вторым способом нажать.",
+  "request": {
+    "programId": "basement-mystery",
+    "speaker": "kai",
+    "mood": "worried",
+    "text": "В подвале прыгают только пробелом, и никто не помнит почему. Собери клавиши в одном месте: W и S вперёд и назад, A и D вбок, прыжок на пробел и на стрелку вверх.",
+    "after": {
+      "mood": "laugh",
+      "text": "Подвал починен. Загадки больше нет. Скучно, но ноги целы."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Другие кнопки, тот же подвал. Код я не трогал."
+    }
+  },
+  "statement": "Добавь в набор недостающее: `S` (назад), `A` (влево), `Up` (второй прыжок). `D` уже есть: `Swizzle` переставляет единицу с X на Y. Функция `Move` идёт вперёд на `X` и вправо на `Y`.",
+  "starterCode": "// Hero.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"EnhancedInputComponent.h\"\n#include \"EnhancedInputSubsystems.h\"\n#include \"InputActionValue.h\"\n#include \"GameFramework/Character.h\"\n#include \"GameFramework/GameModeBase.h\"\n#include \"Hero.generated.h\"\n\nUCLASS()\nclass AHero : public ACharacter {\n    GENERATED_BODY()\n\npublic:\n    AHero() {\n        MoveAction = CreateDefaultSubobject<UInputAction>(TEXT(\"IA_Move\"));\n        MoveAction->ValueType = EInputActionValueType::Axis2D;\n        JumpAction = CreateDefaultSubobject<UInputAction>(TEXT(\"IA_Jump\"));\n        Keys = CreateDefaultSubobject<UInputMappingContext>(TEXT(\"IMC_Default\"));\n        auto* Negate = CreateDefaultSubobject<UInputModifierNegate>(TEXT(\"Negate\"));\n        auto* Swizzle = CreateDefaultSubobject<UInputModifierSwizzleAxis>(TEXT(\"Swizzle\"));\n\n        Keys->MapKey(MoveAction, EKeys::W);\n        Keys->MapKey(MoveAction, EKeys::D).Modifiers.Add(Swizzle);\n        Keys->MapKey(JumpAction, EKeys::SpaceBar);\n        Keys->MapKey(MoveAction, EKeys::S);\n        (void)Negate;\n    }\n\n    virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override {\n        const APlayerController* Player = GetController<APlayerController>();\n        ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(Player->GetLocalPlayer())->AddMappingContext(Keys, 0);\n        auto* Binder = CastChecked<UEnhancedInputComponent>(PlayerInputComponent);\n        Binder->BindAction(MoveAction, ETriggerEvent::Triggered, this, &AHero::Move);\n        Binder->BindAction(JumpAction, ETriggerEvent::Started, this, &AHero::StartJump);\n    }\n\n    UPROPERTY(EditAnywhere)\n    TObjectPtr<UInputAction> MoveAction;\n    UPROPERTY(EditAnywhere)\n    TObjectPtr<UInputAction> JumpAction;\n    UPROPERTY(EditAnywhere)\n    TObjectPtr<UInputMappingContext> Keys;\n\nprivate:\n    void Move(const FInputActionValue& Value) {\n        AddMovementInput(GetActorForwardVector(), Value.Get<FVector2D>().X);\n    }\n    void StartJump() {\n        UE_LOG(LogTemp, Log, TEXT(\"прыг\"));\n        Jump();\n    }\n};\n\nUCLASS()\nclass AHeroGame : public AGameModeBase {\n    GENERATED_BODY()\n\npublic:\n    AHeroGame() { DefaultPawnClass = AHero::StaticClass(); }\n};\n\n// Level.cpp\n#include \"Hero.h\"\n#include \"Kismet/GameplayStatics.h\"\n\nvoid PlayLevel(UWorld* World) {\n    SetGameMode(World, AHeroGame::StaticClass());\n    Play(World, 0.1f);\n    PressKey(World, EKeys::A);\n    Play(World, 1.f);\n    const FVector Place = UGameplayStatics::GetPlayerPawn(World, 0)->GetActorLocation();\n    UE_LOG(LogTemp, Log, TEXT(\"X=%d Y=%d\"), FMath::RoundToInt(Place.X), FMath::RoundToInt(Place.Y));\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "LogTemp: X=0 Y=-600\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "PressKey(World, EKeys::A);",
+          "to": "PressKey(World, EKeys::S);"
+        }
+      ],
+      "expectedStdout": "LogTemp: X=-600 Y=0\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "PressKey(World, EKeys::A);",
+          "to": "PressKey(World, EKeys::Up);"
+        }
+      ],
+      "expectedStdout": "LogTemp: прыг\nLogTemp: X=0 Y=0\n"
+    }
+  ],
+  "hints": [
+    "`S` это `W` с `Negate`. `A` это `D` с обоими: `Swizzle` и `Negate`.",
+    "Одно действие можно привязать к двум клавишам.",
+    "Keys->MapKey(JumpAction, EKeys::Up);"
+  ],
+  "solution": "// Hero.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"EnhancedInputComponent.h\"\n#include \"EnhancedInputSubsystems.h\"\n#include \"InputActionValue.h\"\n#include \"GameFramework/Character.h\"\n#include \"GameFramework/GameModeBase.h\"\n#include \"Hero.generated.h\"\n\nUCLASS()\nclass AHero : public ACharacter {\n    GENERATED_BODY()\n\npublic:\n    AHero() {\n        MoveAction = CreateDefaultSubobject<UInputAction>(TEXT(\"IA_Move\"));\n        MoveAction->ValueType = EInputActionValueType::Axis2D;\n        JumpAction = CreateDefaultSubobject<UInputAction>(TEXT(\"IA_Jump\"));\n        Keys = CreateDefaultSubobject<UInputMappingContext>(TEXT(\"IMC_Default\"));\n        auto* Negate = CreateDefaultSubobject<UInputModifierNegate>(TEXT(\"Negate\"));\n        auto* Swizzle = CreateDefaultSubobject<UInputModifierSwizzleAxis>(TEXT(\"Swizzle\"));\n\n        Keys->MapKey(MoveAction, EKeys::W);\n        Keys->MapKey(MoveAction, EKeys::D).Modifiers.Add(Swizzle);\n        Keys->MapKey(JumpAction, EKeys::SpaceBar);\n        Keys->MapKey(MoveAction, EKeys::S).Modifiers.Add(Negate);\n        auto& Left = Keys->MapKey(MoveAction, EKeys::A);\n        Left.Modifiers.Add(Swizzle);\n        Left.Modifiers.Add(Negate);\n        Keys->MapKey(JumpAction, EKeys::Up);\n    }\n\n    virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override {\n        const APlayerController* Player = GetController<APlayerController>();\n        ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(Player->GetLocalPlayer())->AddMappingContext(Keys, 0);\n        auto* Binder = CastChecked<UEnhancedInputComponent>(PlayerInputComponent);\n        Binder->BindAction(MoveAction, ETriggerEvent::Triggered, this, &AHero::Move);\n        Binder->BindAction(JumpAction, ETriggerEvent::Started, this, &AHero::StartJump);\n    }\n\n    UPROPERTY(EditAnywhere)\n    TObjectPtr<UInputAction> MoveAction;\n    UPROPERTY(EditAnywhere)\n    TObjectPtr<UInputAction> JumpAction;\n    UPROPERTY(EditAnywhere)\n    TObjectPtr<UInputMappingContext> Keys;\n\nprivate:\n    void Move(const FInputActionValue& Value) {\n        const FVector2D Way = Value.Get<FVector2D>();\n        AddMovementInput(GetActorForwardVector(), Way.X);\n        AddMovementInput(GetActorRightVector(), Way.Y);\n    }\n    void StartJump() {\n        UE_LOG(LogTemp, Log, TEXT(\"прыг\"));\n        Jump();\n    }\n};\n\nUCLASS()\nclass AHeroGame : public AGameModeBase {\n    GENERATED_BODY()\n\npublic:\n    AHeroGame() { DefaultPawnClass = AHero::StaticClass(); }\n};\n\n// Level.cpp\n#include \"Hero.h\"\n#include \"Kismet/GameplayStatics.h\"\n\nvoid PlayLevel(UWorld* World) {\n    SetGameMode(World, AHeroGame::StaticClass());\n    Play(World, 0.1f);\n    PressKey(World, EKeys::A);\n    Play(World, 1.f);\n    const FVector Place = UGameplayStatics::GetPlayerPawn(World, 0)->GetActorLocation();\n    UE_LOG(LogTemp, Log, TEXT(\"X=%d Y=%d\"), FMath::RoundToInt(Place.X), FMath::RoundToInt(Place.Y));\n}\n",
+  "explanation": "Две оси, пять клавиш, одно действие. А стик геймпада добавится туда же одной строкой.",
+  "difficulty": "hard"
+}

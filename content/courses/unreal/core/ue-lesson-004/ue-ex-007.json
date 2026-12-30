@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ue-ex-007",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Подъёмник",
+  "purpose": "Двигать актёра вверх с постоянной скоростью.",
+  "statement": "Подъёмник едет вверх со скоростью `Speed` см в секунду. Допиши `Tick`.",
+  "starterCode": "// Platform.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Platform.generated.h\"\n\nUCLASS()\nclass APlatform : public AActor {\n    GENERATED_BODY()\n\npublic:\n    APlatform() {\n        PrimaryActorTick.bCanEverTick = true;\n        RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT(\"Root\"));\n    }\n    virtual void Tick(float DeltaTime) override {\n        Super::Tick(DeltaTime);\n        AddActorWorldOffset(FVector(Speed, 0.f, 0.f));\n    }\n    float Speed = 150.f;\n};\n\n// Level.cpp\n#include \"Platform.h\"\n\nvoid PlayLevel(UWorld* World) {\n    APlatform* Platform = World->SpawnActor<APlatform>(FVector(100.f, 100.f, 0.f));\n    Play(World, 2.f);\n    UE_LOG(LogTemp, Log, TEXT(\"%s\"), *Platform->GetActorLocation().ToString());\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "LogTemp: X=100.000 Y=100.000 Z=300.000\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Speed = 150.f",
+          "to": "Speed = 40.f"
+        }
+      ],
+      "expectedStdout": "LogTemp: X=100.000 Y=100.000 Z=80.000\n"
+    }
+  ],
+  "hints": [
+    "Вверх смотрит ось Z.",
+    "Готовая стрелка: `FVector::UpVector`.",
+    "AddActorWorldOffset(FVector::UpVector * Speed * DeltaTime);"
+  ],
+  "solution": "// Platform.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Platform.generated.h\"\n\nUCLASS()\nclass APlatform : public AActor {\n    GENERATED_BODY()\n\npublic:\n    APlatform() {\n        PrimaryActorTick.bCanEverTick = true;\n        RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT(\"Root\"));\n    }\n    virtual void Tick(float DeltaTime) override {\n        Super::Tick(DeltaTime);\n        AddActorWorldOffset(FVector::UpVector * Speed * DeltaTime);\n    }\n    float Speed = 150.f;\n};\n\n// Level.cpp\n#include \"Platform.h\"\n\nvoid PlayLevel(UWorld* World) {\n    APlatform* Platform = World->SpawnActor<APlatform>(FVector(100.f, 100.f, 0.f));\n    Play(World, 2.f);\n    UE_LOG(LogTemp, Log, TEXT(\"%s\"), *Platform->GetActorLocation().ToString());\n}\n",
+  "explanation": "`FVector(0, 0, 1)` и `FVector::UpVector` одно и то же, но второе читается само.",
+  "difficulty": "easy"
+}

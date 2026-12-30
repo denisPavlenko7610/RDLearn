@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ue-ex-044",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Не каждый кадр",
+  "purpose": "Убрать тяжёлый поиск из Tick.",
+  "statement": "Враг каждый кадр ищет игрока по всему уровню. Пусть найдёт его один раз в `BeginPlay` и запомнит слабой ссылкой. В `Tick` поиск нужен только тогда, когда ссылка опустела. Счётчик `Searches` покажет разницу.",
+  "starterCode": "// Enemy.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Kismet/GameplayStatics.h\"\n#include \"Enemy.generated.h\"\n\nUCLASS()\nclass AHero : public AActor {\n    GENERATED_BODY()\n};\n\nUCLASS()\nclass AEnemy : public AActor {\n    GENERATED_BODY()\n\npublic:\n    AEnemy() { PrimaryActorTick.bCanEverTick = true; }\n\n    virtual void Tick(float DeltaTime) override {\n        Super::Tick(DeltaTime);\n        AActor* Player = Find();\n        if (Player) ++Looks;\n    }\n\n    int32 Searches = 0;\n    int32 Looks = 0;\n\nprivate:\n    AActor* Find() {\n        ++Searches;\n        return UGameplayStatics::GetActorOfClass(this, AHero::StaticClass());\n    }\n};\n\n// Level.cpp\n#include \"Enemy.h\"\n\nvoid PlayLevel(UWorld* World) {\n    const int32 Frames = 20;\n    World->SpawnActor<AHero>();\n    AEnemy* Enemy = World->SpawnActor<AEnemy>();\n    Play(World, 1.f, Frames);\n    UE_LOG(LogTemp, Log, TEXT(\"посмотрел %d, искал %d\"), Enemy->Looks, Enemy->Searches);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "LogTemp: посмотрел 20, искал 1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Frames = 20",
+          "to": "Frames = 60"
+        }
+      ],
+      "expectedStdout": "LogTemp: посмотрел 60, искал 1\n"
+    }
+  ],
+  "hints": [
+    "Поле: `TWeakObjectPtr<AActor> Player;`.",
+    "Поиск уже в функции `Find()`.",
+    "if (!Player.IsValid()) Player = Find();"
+  ],
+  "solution": "// Enemy.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Kismet/GameplayStatics.h\"\n#include \"Enemy.generated.h\"\n\nUCLASS()\nclass AHero : public AActor {\n    GENERATED_BODY()\n};\n\nUCLASS()\nclass AEnemy : public AActor {\n    GENERATED_BODY()\n\npublic:\n    AEnemy() { PrimaryActorTick.bCanEverTick = true; }\n\n    virtual void Tick(float DeltaTime) override {\n        Super::Tick(DeltaTime);\n        if (!Player.IsValid()) Player = Find();\n        if (Player.IsValid()) ++Looks;\n    }\n\n    int32 Searches = 0;\n    int32 Looks = 0;\n\nprivate:\n    AActor* Find() {\n        ++Searches;\n        return UGameplayStatics::GetActorOfClass(this, AHero::StaticClass());\n    }\n\n    TWeakObjectPtr<AActor> Player;\n};\n\n// Level.cpp\n#include \"Enemy.h\"\n\nvoid PlayLevel(UWorld* World) {\n    const int32 Frames = 20;\n    World->SpawnActor<AHero>();\n    AEnemy* Enemy = World->SpawnActor<AEnemy>();\n    Play(World, 1.f, Frames);\n    UE_LOG(LogTemp, Log, TEXT(\"посмотрел %d, искал %d\"), Enemy->Looks, Enemy->Searches);\n}\n",
+  "explanation": "Было двадцать поисков, стал один. На уровне с тысячей актёров это разница между «играть» и «ждать».",
+  "difficulty": "medium"
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ue-ex-030",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Сторож ходит туда-сюда",
+  "purpose": "Написать голову, которая водит тело между двумя точками.",
+  "statement": "Контроллер ведёт сторожа вправо (ось Y), пока `Y` не станет `200` или больше. Тогда поворачивает назад и идёт до `0`. При каждом повороте выводит `кругом`.",
+  "starterCode": "// Guard.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"AIController.h\"\n#include \"GameFramework/Character.h\"\n#include \"GameFramework/CharacterMovementComponent.h\"\n#include \"Guard.generated.h\"\n\nUCLASS()\nclass AGuardMind : public AAIController {\n    GENERATED_BODY()\n\npublic:\n    AGuardMind() { PrimaryActorTick.bCanEverTick = true; }\n\n    virtual void Tick(float DeltaTime) override {\n        Super::Tick(DeltaTime);\n        APawn* Body = GetPawn();\n        if (!Body) return;\n        Body->AddMovementInput(FVector::RightVector, Side);\n    }\n\nprivate:\n    float Side = 1.f;\n};\n\nUCLASS()\nclass AGuard : public ACharacter {\n    GENERATED_BODY()\n\npublic:\n    AGuard() {\n        AIControllerClass = AGuardMind::StaticClass();\n        GetCharacterMovement()->MaxWalkSpeed = 200.f;\n    }\n};\n\n// Level.cpp\n#include \"Guard.h\"\n\nvoid PlayLevel(UWorld* World) {\n    const float Seconds = 2.f;\n    AGuard* Guard = World->SpawnActor<AGuard>(FVector(0.f, 0.f, 88.f));\n    Play(World, Seconds);\n    const double Y = Guard->GetActorLocation().Y;\n    UE_LOG(LogTemp, Log, TEXT(\"на посту: %d\"), Y > -50.0 && Y < 250.0);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "LogTemp: кругом\nLogTemp: на посту: 1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Seconds = 2.f",
+          "to": "Seconds = 4.f"
+        }
+      ],
+      "expectedStdout": "LogTemp: кругом\nLogTemp: кругом\nLogTemp: кругом\nLogTemp: на посту: 1\n"
+    }
+  ],
+  "hints": [
+    "Направление держи в поле `Side`: `1` или `-1`.",
+    "Место тела: `GetPawn()->GetActorLocation().Y`.",
+    "Body->AddMovementInput(FVector::RightVector, Side);"
+  ],
+  "solution": "// Guard.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"AIController.h\"\n#include \"GameFramework/Character.h\"\n#include \"GameFramework/CharacterMovementComponent.h\"\n#include \"Guard.generated.h\"\n\nUCLASS()\nclass AGuardMind : public AAIController {\n    GENERATED_BODY()\n\npublic:\n    AGuardMind() { PrimaryActorTick.bCanEverTick = true; }\n\n    virtual void Tick(float DeltaTime) override {\n        Super::Tick(DeltaTime);\n        APawn* Body = GetPawn();\n        if (!Body) return;\n        const double Y = Body->GetActorLocation().Y;\n        if ((Side > 0.f && Y >= 200.0) || (Side < 0.f && Y <= 0.0)) {\n            Side = -Side;\n            UE_LOG(LogTemp, Log, TEXT(\"кругом\"));\n        }\n        Body->AddMovementInput(FVector::RightVector, Side);\n    }\n\nprivate:\n    float Side = 1.f;\n};\n\nUCLASS()\nclass AGuard : public ACharacter {\n    GENERATED_BODY()\n\npublic:\n    AGuard() {\n        AIControllerClass = AGuardMind::StaticClass();\n        GetCharacterMovement()->MaxWalkSpeed = 200.f;\n    }\n};\n\n// Level.cpp\n#include \"Guard.h\"\n\nvoid PlayLevel(UWorld* World) {\n    const float Seconds = 2.f;\n    AGuard* Guard = World->SpawnActor<AGuard>(FVector(0.f, 0.f, 88.f));\n    Play(World, Seconds);\n    const double Y = Guard->GetActorLocation().Y;\n    UE_LOG(LogTemp, Log, TEXT(\"на посту: %d\"), Y > -50.0 && Y < 250.0);\n}\n",
+  "explanation": "Второй параметр `AddMovementInput` это сила и знак. Минус разворачивает направление.",
+  "difficulty": "medium"
+}

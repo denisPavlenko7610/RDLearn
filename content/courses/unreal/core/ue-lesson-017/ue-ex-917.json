@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ue-ex-917",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Правила на стене",
+  "purpose": "Разделить правила, общий счёт и личные очки.",
+  "request": {
+    "programId": "rules-on-the-wall",
+    "speaker": "vera",
+    "mood": "happy",
+    "text": "Рен съел правила, пишем заново. Собираем чашки. Общее число видят все, очки у каждого свои: простая чашка 1, фарфоровая 5. Собрали три, игра окончена. И никаких правил на фишках.",
+    "after": {
+      "mood": "proud",
+      "text": "Правила висят на стене. Рен смотрит на стену. Стена не из шоколада."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Чашки другие, правила те же. Наконец-то."
+    }
+  },
+  "statement": "Допиши `CollectCup(Player, bIsChina)`: увеличь `Cups` в `ACupState`, добавь игроку в `PlayerState` `5` очков за фарфор или `1`, выведи `чашка <Cups>, очки <очки>`. На третьей выведи `конец`, дальше чашки не считай.",
+  "starterCode": "// CupGame.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/GameModeBase.h\"\n#include \"GameFramework/GameStateBase.h\"\n#include \"GameFramework/PlayerController.h\"\n#include \"GameFramework/PlayerState.h\"\n#include \"CupGame.generated.h\"\n\nUCLASS()\nclass ACupState : public AGameStateBase {\n    GENERATED_BODY()\n\npublic:\n    int32 Cups = 0;\n};\n\nUCLASS()\nclass ACupGame : public AGameModeBase {\n    GENERATED_BODY()\n\npublic:\n    void CollectCup(APlayerController* Player, bool bIsChina) {\n        UE_LOG(LogTemp, Log, TEXT(\"чашка\"));\n    }\n\n    UPROPERTY(EditDefaultsOnly)\n    int32 Goal = 3;\n};\n\n// Level.cpp\n#include \"CupGame.h\"\n#include \"Kismet/GameplayStatics.h\"\n\nvoid PlayLevel(UWorld* World) {\n    SetGameMode(World, ACupGame::StaticClass());\n    Play(World, 0.1f);\n    for (const bool bIsChina : {false, true, false, true}) {\n        World->GetAuthGameMode<ACupGame>()->CollectCup(UGameplayStatics::GetPlayerController(World, 0), bIsChina);\n    }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "LogTemp: чашка 1, очки 1\nLogTemp: чашка 2, очки 6\nLogTemp: чашка 3, очки 7\nLogTemp: конец\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{false, true, false, true}",
+          "to": "{true, true, true}"
+        }
+      ],
+      "expectedStdout": "LogTemp: чашка 1, очки 5\nLogTemp: чашка 2, очки 10\nLogTemp: чашка 3, очки 15\nLogTemp: конец\n"
+    }
+  ],
+  "hints": [
+    "Общее: `GetGameState<ACupState>()`.",
+    "Личное: `Player->PlayerState->SetScore(…)`.",
+    "State->Cups == Goal"
+  ],
+  "solution": "// CupGame.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/GameModeBase.h\"\n#include \"GameFramework/GameStateBase.h\"\n#include \"GameFramework/PlayerController.h\"\n#include \"GameFramework/PlayerState.h\"\n#include \"CupGame.generated.h\"\n\nUCLASS()\nclass ACupState : public AGameStateBase {\n    GENERATED_BODY()\n\npublic:\n    int32 Cups = 0;\n};\n\nUCLASS()\nclass ACupGame : public AGameModeBase {\n    GENERATED_BODY()\n\npublic:\n    ACupGame() { GameStateClass = ACupState::StaticClass(); }\n\n    void CollectCup(APlayerController* Player, bool bIsChina) {\n        ACupState* State = GetGameState<ACupState>();\n        if (State->Cups == Goal) return;\n        ++State->Cups;\n        Player->PlayerState->SetScore(Player->PlayerState->GetScore() + (bIsChina ? 5.f : 1.f));\n        UE_LOG(LogTemp, Log, TEXT(\"чашка %d, очки %.0f\"), State->Cups, Player->PlayerState->GetScore());\n        if (State->Cups == Goal) UE_LOG(LogTemp, Log, TEXT(\"конец\"));\n    }\n\n    UPROPERTY(EditDefaultsOnly)\n    int32 Goal = 3;\n};\n\n// Level.cpp\n#include \"CupGame.h\"\n#include \"Kismet/GameplayStatics.h\"\n\nvoid PlayLevel(UWorld* World) {\n    SetGameMode(World, ACupGame::StaticClass());\n    Play(World, 0.1f);\n    for (const bool bIsChina : {false, true, false, true}) {\n        World->GetAuthGameMode<ACupGame>()->CollectCup(UGameplayStatics::GetPlayerController(World, 0), bIsChina);\n    }\n}\n",
+  "explanation": "Персонажа в этой игре вообще нет, и она работает. Правила не должны зависеть от того, у кого какие ноги.",
+  "difficulty": "hard"
+}

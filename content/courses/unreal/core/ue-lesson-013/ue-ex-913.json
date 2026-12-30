@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ue-ex-913",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Колокольчик без ниток",
+  "purpose": "Собрать цепочку событий с отпиской.",
+  "request": {
+    "programId": "bell-without-strings",
+    "speaker": "mira",
+    "mood": "happy",
+    "text": "У двери колокольчик. Кот прыгает на каждый звонок, а Рен роняет поднос только на первый: второго подноса у него нет. Ниток не вяжи, я их только выбросила.",
+    "after": {
+      "mood": "laugh",
+      "text": "Звонок, прыжок, грохот. Второй звонок, прыжок, тишина. Рен просто стоит."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Гостей больше, кот устал. Подноса всё ещё нет."
+    }
+  },
+  "statement": "`ABell` объявляет `OnRing` с именем гостя (`const FString&, Who`). Кот слушает всегда и выводит `Кот: <имя>`. Рен слушает один раз: выводит `Рен уронил поднос` и сам отписывается через `RemoveDynamic`.",
+  "starterCode": "// Bell.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Bell.generated.h\"\n\nDECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnRing);\n\nUCLASS()\nclass ABell : public AActor {\n    GENERATED_BODY()\n\npublic:\n    UPROPERTY(BlueprintAssignable)\n    FOnRing OnRing;\n\n    void Ring(const FString& Who) {\n        UE_LOG(LogTemp, Log, TEXT(\"Дзынь\"));\n        OnRing.Broadcast();\n    }\n};\n\nUCLASS()\nclass ACat : public AActor {\n    GENERATED_BODY()\n\npublic:\n    UFUNCTION()\n    void Jump(const FString& Who) { UE_LOG(LogTemp, Log, TEXT(\"Кот: %s\"), *Who); }\n};\n\nUCLASS()\nclass ARen : public AActor {\n    GENERATED_BODY()\n\npublic:\n    UPROPERTY()\n    TObjectPtr<ABell> Bell;\n\n    UFUNCTION()\n    void Drop(const FString& Who) {\n        UE_LOG(LogTemp, Log, TEXT(\"Рен уронил поднос\"));\n    }\n};\n\n// Level.cpp\n#include \"Bell.h\"\n\nvoid PlayLevel(UWorld* World) {\n    ABell* Bell = World->SpawnActor<ABell>();\n    ACat* Cat = World->SpawnActor<ACat>();\n    ARen* Ren = World->SpawnActor<ARen>();\n    Ren->Bell = Bell;\n    const TArray<FString> Guests{TEXT(\"Тимур\"), TEXT(\"Кай\")};\n    for (const FString& Guest : Guests) Bell->Ring(Guest);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "LogTemp: Дзынь\nLogTemp: Кот: Тимур\nLogTemp: Рен уронил поднос\nLogTemp: Дзынь\nLogTemp: Кот: Кай\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{TEXT(\"Тимур\"), TEXT(\"Кай\")}",
+          "to": "{TEXT(\"Вера\")}"
+        }
+      ],
+      "expectedStdout": "LogTemp: Дзынь\nLogTemp: Кот: Вера\nLogTemp: Рен уронил поднос\n"
+    }
+  ],
+  "hints": [
+    "Подписка обоих в `PlayLevel`, отписка внутри функции Рена.",
+    "Рену нужна ссылка на колокольчик: `Bell->OnRing.RemoveDynamic(this, &ARen::Drop)`.",
+    "DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRing, const FString&, Who);"
+  ],
+  "solution": "// Bell.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Bell.generated.h\"\n\nDECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRing, const FString&, Who);\n\nUCLASS()\nclass ABell : public AActor {\n    GENERATED_BODY()\n\npublic:\n    UPROPERTY(BlueprintAssignable)\n    FOnRing OnRing;\n\n    void Ring(const FString& Who) {\n        UE_LOG(LogTemp, Log, TEXT(\"Дзынь\"));\n        OnRing.Broadcast(Who);\n    }\n};\n\nUCLASS()\nclass ACat : public AActor {\n    GENERATED_BODY()\n\npublic:\n    UFUNCTION()\n    void Jump(const FString& Who) { UE_LOG(LogTemp, Log, TEXT(\"Кот: %s\"), *Who); }\n};\n\nUCLASS()\nclass ARen : public AActor {\n    GENERATED_BODY()\n\npublic:\n    UPROPERTY()\n    TObjectPtr<ABell> Bell;\n\n    UFUNCTION()\n    void Drop(const FString& Who) {\n        UE_LOG(LogTemp, Log, TEXT(\"Рен уронил поднос\"));\n        Bell->OnRing.RemoveDynamic(this, &ARen::Drop);\n    }\n};\n\n// Level.cpp\n#include \"Bell.h\"\n\nvoid PlayLevel(UWorld* World) {\n    ABell* Bell = World->SpawnActor<ABell>();\n    ACat* Cat = World->SpawnActor<ACat>();\n    ARen* Ren = World->SpawnActor<ARen>();\n    Ren->Bell = Bell;\n    Bell->OnRing.AddDynamic(Cat, &ACat::Jump);\n    Bell->OnRing.AddDynamic(Ren, &ARen::Drop);\n    const TArray<FString> Guests{TEXT(\"Тимур\"), TEXT(\"Кай\")};\n    for (const FString& Guest : Guests) Bell->Ring(Guest);\n}\n",
+  "explanation": "Отписаться прямо во время рассылки можно: событие проходит по копии списка. Рен тебе благодарен. Поднос нет.",
+  "difficulty": "hard"
+}

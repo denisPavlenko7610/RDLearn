@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "ue-ex-902",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Чайник для всех ноутбуков",
+  "purpose": "Собрать накопитель времени, который не теряет остаток.",
+  "request": {
+    "programId": "kettle-for-every-laptop",
+    "speaker": "kai",
+    "mood": "worried",
+    "text": "Чайник должен булькать раз в 0,4 секунды. На быстром компьютере он тарахтит как мотоцикл. На медленном молчит, а потом булькает один раз за всех. Сделай честно.",
+    "after": {
+      "mood": "happy",
+      "text": "Бульк, бульк, бульк. Ровно. Гости приняли его за часы."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Другой ноутбук, те же бульки. Я записал их как музыку."
+    }
+  },
+  "statement": "В `Tick` копи время в `Waited`. Пока накопилось не меньше `0.4` секунды, выводи `бульк` и вычитай `0.4`. Остаток не теряй: если кадр длинный, бульков за него может быть несколько.",
+  "starterCode": "// Kettle.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Kettle.generated.h\"\n\nUCLASS()\nclass AKettle : public AActor {\n    GENERATED_BODY()\n\npublic:\n    AKettle() { PrimaryActorTick.bCanEverTick = true; }\n\n    virtual void Tick(float DeltaTime) override {\n        Super::Tick(DeltaTime);\n        UE_LOG(LogTemp, Log, TEXT(\"бульк\"));\n    }\n\nprivate:\n    float Step = 0.4f;\n    float Waited = 0.f;\n};\n\n// Level.cpp\n#include \"Kettle.h\"\n\nvoid PlayLevel(UWorld* World) {\n    int32 Fps = 10;\n    World->SpawnActor<AKettle>();\n    Play(World, 3.f, Fps);\n    UE_LOG(LogTemp, Log, TEXT(\"чай готов\"));\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "LogTemp: бульк\nLogTemp: бульк\nLogTemp: бульк\nLogTemp: бульк\nLogTemp: бульк\nLogTemp: бульк\nLogTemp: бульк\nLogTemp: чай готов\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Fps = 10",
+          "to": "Fps = 1"
+        }
+      ],
+      "expectedStdout": "LogTemp: бульк\nLogTemp: бульк\nLogTemp: бульк\nLogTemp: бульк\nLogTemp: бульк\nLogTemp: бульк\nLogTemp: бульк\nLogTemp: чай готов\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "Fps = 10",
+          "to": "Fps = 50"
+        }
+      ],
+      "expectedStdout": "LogTemp: бульк\nLogTemp: бульк\nLogTemp: бульк\nLogTemp: бульк\nLogTemp: бульк\nLogTemp: бульк\nLogTemp: бульк\nLogTemp: чай готов\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "World, 3.f",
+          "to": "World, 1.f"
+        }
+      ],
+      "expectedStdout": "LogTemp: бульк\nLogTemp: бульк\nLogTemp: чай готов\n"
+    }
+  ],
+  "hints": [
+    "Нужен `while`, а не `if`.",
+    "Вычитай шаг, не обнуляй: `Waited -= Step;`.",
+    "while (Waited >= Step) {"
+  ],
+  "solution": "// Kettle.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Kettle.generated.h\"\n\nUCLASS()\nclass AKettle : public AActor {\n    GENERATED_BODY()\n\npublic:\n    AKettle() { PrimaryActorTick.bCanEverTick = true; }\n\n    virtual void Tick(float DeltaTime) override {\n        Super::Tick(DeltaTime);\n        Waited += DeltaTime;\n        while (Waited >= Step) {\n            Waited -= Step;\n            UE_LOG(LogTemp, Log, TEXT(\"бульк\"));\n        }\n    }\n\nprivate:\n    float Step = 0.4f;\n    float Waited = 0.f;\n};\n\n// Level.cpp\n#include \"Kettle.h\"\n\nvoid PlayLevel(UWorld* World) {\n    int32 Fps = 10;\n    World->SpawnActor<AKettle>();\n    Play(World, 3.f, Fps);\n    UE_LOG(LogTemp, Log, TEXT(\"чай готов\"));\n}\n",
+  "explanation": "С `Waited = 0` часть времени пропадала бы на каждом бульке, и чайник отставал бы. Так же устроены шаги физики.",
+  "difficulty": "hard"
+}

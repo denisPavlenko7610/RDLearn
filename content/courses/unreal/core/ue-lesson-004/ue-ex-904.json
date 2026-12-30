@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ue-ex-904",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Тележка возвращается домой",
+  "purpose": "Провести актёра по списку точек без рывков.",
+  "request": {
+    "programId": "cart-comes-home",
+    "speaker": "sam",
+    "mood": "worried",
+    "text": "Тележка развозит какао: кухня, мастерская, крыша. Потом должна остановиться. А она проскакивает столы, дёргается и поливает всех какао. Проведи её по точкам аккуратно.",
+    "after": {
+      "mood": "happy",
+      "text": "Объехала всех и встала. Какао в чашках, а не на Рене."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Маршрут короче, какао горячее. Тележка просит чаевые."
+    }
+  },
+  "statement": "В `Points` список мест. Каждый кадр веди тележку к текущей точке со скоростью `Speed`. Дойдя, ставь точно в неё, выводи `Точка <номер>` (с единицы) и переходи к следующей. После последней выведи `Стоп` и выключи `Tick`.",
+  "starterCode": "// Cart.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Cart.generated.h\"\n\nUCLASS()\nclass ACart : public AActor {\n    GENERATED_BODY()\n\npublic:\n    ACart() {\n        PrimaryActorTick.bCanEverTick = true;\n        RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT(\"Root\"));\n    }\n    virtual void Tick(float DeltaTime) override {\n        Super::Tick(DeltaTime);\n        AddActorWorldOffset((Points[0] - GetActorLocation()).GetSafeNormal() * Speed * DeltaTime);\n    }\n    TArray<FVector> Points;\n    float Speed = 200.f;\n\nprivate:\n    int32 Next = 0;\n};\n\n// Level.cpp\n#include \"Cart.h\"\n\nvoid PlayLevel(UWorld* World) {\n    ACart* Cart = World->SpawnActor<ACart>();\n    Cart->Points.Add(FVector(400.f, 0.f, 0.f));\n    Cart->Points.Add(FVector(0.f, 300.f, 0.f));\n    Play(World, 3.f);\n    UE_LOG(LogTemp, Log, TEXT(\"Через 3 с: %s\"), *Cart->GetActorLocation().ToString());\n    Play(World, 4.f);\n    UE_LOG(LogTemp, Log, TEXT(\"В конце: %s\"), *Cart->GetActorLocation().ToString());\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "LogTemp: Точка 1\nLogTemp: Через 3 с: X=240.000 Y=120.000 Z=0.000\nLogTemp: Точка 2\nLogTemp: Стоп\nLogTemp: В конце: X=0.000 Y=300.000 Z=0.000\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Points.Add(FVector(0.f, 300.f, 0.f));",
+          "to": "Points.Add(FVector(0.f, 20.f, 0.f));"
+        }
+      ],
+      "expectedStdout": "LogTemp: Точка 1\nLogTemp: Через 3 с: X=200.250 Y=9.988 Z=0.000\nLogTemp: Точка 2\nLogTemp: Стоп\nLogTemp: В конце: X=0.000 Y=20.000 Z=0.000\n"
+    }
+  ],
+  "hints": [
+    "Номер текущей точки держи в поле `Next`.",
+    "Проверка прихода: `Way.Size() <= Step`.",
+    "if (++Next == Points.Num()) {"
+  ],
+  "solution": "// Cart.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Cart.generated.h\"\n\nUCLASS()\nclass ACart : public AActor {\n    GENERATED_BODY()\n\npublic:\n    ACart() {\n        PrimaryActorTick.bCanEverTick = true;\n        RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT(\"Root\"));\n    }\n    virtual void Tick(float DeltaTime) override {\n        Super::Tick(DeltaTime);\n        const FVector Way = Points[Next] - GetActorLocation();\n        const float Step = Speed * DeltaTime;\n        if (Way.Size() > Step) {\n            AddActorWorldOffset(Way.GetSafeNormal() * Step);\n            return;\n        }\n        SetActorLocation(Points[Next]);\n        UE_LOG(LogTemp, Log, TEXT(\"Точка %d\"), Next + 1);\n        if (++Next == Points.Num()) {\n            UE_LOG(LogTemp, Log, TEXT(\"Стоп\"));\n            SetActorTickEnabled(false);\n        }\n    }\n    TArray<FVector> Points;\n    float Speed = 200.f;\n\nprivate:\n    int32 Next = 0;\n};\n\n// Level.cpp\n#include \"Cart.h\"\n\nvoid PlayLevel(UWorld* World) {\n    ACart* Cart = World->SpawnActor<ACart>();\n    Cart->Points.Add(FVector(400.f, 0.f, 0.f));\n    Cart->Points.Add(FVector(0.f, 300.f, 0.f));\n    Play(World, 3.f);\n    UE_LOG(LogTemp, Log, TEXT(\"Через 3 с: %s\"), *Cart->GetActorLocation().ToString());\n    Play(World, 4.f);\n    UE_LOG(LogTemp, Log, TEXT(\"В конце: %s\"), *Cart->GetActorLocation().ToString());\n}\n",
+  "explanation": "Так ходят охранники, лифты и облака. Осталось дать дизайнеру расставлять точки мышкой, и готов патруль.",
+  "difficulty": "hard"
+}

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ue-ex-914",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Что делать, если нажать Е",
+  "purpose": "Заменить список проверок одним интерфейсом с подсказкой.",
+  "request": {
+    "programId": "what-if-you-press-e",
+    "speaker": "arsen",
+    "mood": "worried",
+    "text": "У меня список на двести строк: дверь, кот, чайник. Принесли стул, и всё сломалось. Сделай так, чтобы каждая вещь сама знала, как её зовут на кнопке и что она делает.",
+    "after": {
+      "mood": "proud",
+      "text": "Список выброшен. Стул остался. На стуле сижу я."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Стул скрипнул, кот мяукнул. Всё по интерфейсу."
+    }
+  },
+  "statement": "Опиши интерфейс `IUsable` с двумя функциями: `FString GetHint() const` и `void Use()`. Сделай `AChair` (подсказка `Сесть`, действие `скрип`) и `AKettle` (подсказка `Включить`, действие `бульк`). `Press` выводит `[E] <подсказка>`, потом действие. Для остальных ничего.",
+  "starterCode": "// Usable.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"UObject/Interface.h\"\n#include \"Usable.generated.h\"\n\nUINTERFACE()\nclass UUsable : public UInterface {\n    GENERATED_BODY()\n};\n\nclass IUsable {\n    GENERATED_BODY()\n\npublic:\n};\n\nUCLASS()\nclass AChair : public AActor, public IUsable {\n    GENERATED_BODY()\n};\n\nUCLASS()\nclass AKettle : public AActor, public IUsable {\n    GENERATED_BODY()\n};\n\n// Level.cpp\n#include \"Usable.h\"\n\nvoid Press(AActor* Actor) {\n    if (Cast<AChair>(Actor)) UE_LOG(LogTemp, Log, TEXT(\"[E] стул?\"));\n}\n\nvoid PlayLevel(UWorld* World) {\n    Press(World->SpawnActor<AChair>());\n    Press(World->SpawnActor<AActor>());\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "LogTemp: [E] Сесть\nLogTemp: скрип\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Press(World->SpawnActor<AChair>());",
+          "to": "Press(World->SpawnActor<AKettle>());"
+        }
+      ],
+      "expectedStdout": "LogTemp: [E] Включить\nLogTemp: бульк\n"
+    }
+  ],
+  "hints": [
+    "Обе функции чисто виртуальные: `= 0`.",
+    "Проверка одна: `if (IUsable* Usable = Cast<IUsable>(Actor))`.",
+    "UE_LOG(LogTemp, Log, TEXT(\"[E] %s\"), *Usable->GetHint());"
+  ],
+  "solution": "// Usable.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"UObject/Interface.h\"\n#include \"Usable.generated.h\"\n\nUINTERFACE()\nclass UUsable : public UInterface {\n    GENERATED_BODY()\n};\n\nclass IUsable {\n    GENERATED_BODY()\n\npublic:\n    virtual FString GetHint() const = 0;\n    virtual void Use() = 0;\n};\n\nUCLASS()\nclass AChair : public AActor, public IUsable {\n    GENERATED_BODY()\n\npublic:\n    virtual FString GetHint() const override { return TEXT(\"Сесть\"); }\n    virtual void Use() override { UE_LOG(LogTemp, Log, TEXT(\"скрип\")); }\n};\n\nUCLASS()\nclass AKettle : public AActor, public IUsable {\n    GENERATED_BODY()\n\npublic:\n    virtual FString GetHint() const override { return TEXT(\"Включить\"); }\n    virtual void Use() override { UE_LOG(LogTemp, Log, TEXT(\"бульк\")); }\n};\n\n// Level.cpp\n#include \"Usable.h\"\n\nvoid Press(AActor* Actor) {\n    if (IUsable* Usable = Cast<IUsable>(Actor)) {\n        UE_LOG(LogTemp, Log, TEXT(\"[E] %s\"), *Usable->GetHint());\n        Usable->Use();\n    }\n}\n\nvoid PlayLevel(UWorld* World) {\n    Press(World->SpawnActor<AChair>());\n    Press(World->SpawnActor<AActor>());\n}\n",
+  "explanation": "Подсказка на экране и действие приходят из одного места. Забыть одно из двух компилятор не даст.",
+  "difficulty": "hard"
+}

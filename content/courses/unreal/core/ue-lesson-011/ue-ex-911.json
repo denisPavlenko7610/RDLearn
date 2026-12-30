@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ue-ex-911",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Батут для Дельты",
+  "purpose": "Найти зону, где касание двигает того, кто коснулся.",
+  "request": {
+    "programId": "trampoline-for-delta",
+    "speaker": "delta",
+    "mood": "happy",
+    "text": "ХОЧУ БАТУТ. КТО НАСТУПИЛ, ТОТ ЛЕТИТ. НО ЯЩИКИ НЕ ПОДБРАСЫВАТЬ, ОНИ ОБИЖАЮТСЯ. И НЕ ЧАЩЕ, ЧЕМ НАДО: ПОСЛЕ ТРЁХ ПРЫЖКОВ БАТУТ УСТАЁТ.",
+    "after": {
+      "mood": "laugh",
+      "text": "Я ВИДЕЛ КРЫШУ. СВЕРХУ. ТРИ РАЗА. КРЫША МЕНЯ ТОЖЕ ВИДЕЛА."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "БАТУТ ОТДОХНУЛ. Я ТОЖЕ. ПРОДОЛЖАЕМ."
+    }
+  },
+  "statement": "При касании персонажа батут поднимает его на `Power` см вверх (`AddActorWorldOffset`), выводит `прыжок <номер>` и после третьего выводит `устал` и больше не реагирует. Ящики не трогает.",
+  "starterCode": "// Trampoline.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"GameFramework/Character.h\"\n#include \"Components/BoxComponent.h\"\n#include \"Trampoline.generated.h\"\n\nUCLASS()\nclass ACrate : public AActor {\n    GENERATED_BODY()\n\npublic:\n    ACrate() { RootComponent = CreateDefaultSubobject<UBoxComponent>(TEXT(\"Box\")); }\n};\n\nUCLASS()\nclass ATrampoline : public AActor {\n    GENERATED_BODY()\n\npublic:\n    ATrampoline() {\n        Box = CreateDefaultSubobject<UBoxComponent>(TEXT(\"Box\"));\n        Box->SetBoxExtent(FVector(100.f, 100.f, 10.f));\n        RootComponent = Box;\n    }\n\n    UPROPERTY(EditAnywhere)\n    float Power = 400.f;\n\nprotected:\n    virtual void BeginPlay() override {\n        Super::BeginPlay();\n        Box->OnComponentBeginOverlap.AddDynamic(this, &ATrampoline::OnTouch);\n    }\n\n    UFUNCTION()\n    void OnTouch(UPrimitiveComponent* Part, AActor* Other, UPrimitiveComponent* OtherPart, int32 Index, bool bFromSweep, const FHitResult& Hit) {\n        Other->AddActorWorldOffset(FVector::UpVector * Power);\n    }\n\n    int32 Jumps = 0;\n\n    UPROPERTY(VisibleAnywhere)\n    TObjectPtr<UBoxComponent> Box;\n};\n\n// Level.cpp\n#include \"Trampoline.h\"\n\nvoid PlayLevel(UWorld* World) {\n    int32 Times = 5;\n    World->SpawnActor<ATrampoline>();\n    ACrate* Crate = World->SpawnActor<ACrate>(FVector(0.f, 0.f, 900.f));\n    ACharacter* Delta = World->SpawnActor<ACharacter>(FVector(0.f, 0.f, 900.f));\n    Play(World, 0.05f, 20);\n    Crate->SetActorLocation(FVector(50.f, 0.f, 0.f));\n    UE_LOG(LogTemp, Log, TEXT(\"ящик на высоте %.0f\"), Crate->GetActorLocation().Z);\n    for (int32 Index = 0; Index < Times; ++Index) {\n        Delta->SetActorLocation(FVector(0.f, 0.f, 0.f));\n        UE_LOG(LogTemp, Log, TEXT(\"высота %.0f\"), Delta->GetActorLocation().Z);\n    }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "LogTemp: ящик на высоте 0\nLogTemp: прыжок 1\nLogTemp: высота 400\nLogTemp: прыжок 2\nLogTemp: высота 400\nLogTemp: прыжок 3\nLogTemp: устал\nLogTemp: высота 400\nLogTemp: высота 0\nLogTemp: высота 0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Times = 5",
+          "to": "Times = 2"
+        }
+      ],
+      "expectedStdout": "LogTemp: ящик на высоте 0\nLogTemp: прыжок 1\nLogTemp: высота 400\nLogTemp: прыжок 2\nLogTemp: высота 400\n"
+    }
+  ],
+  "hints": [
+    "Счёт прыжков держи в поле `Jumps`.",
+    "Чтобы не реагировать: `Box->SetGenerateOverlapEvents(false);`.",
+    "Hero->AddActorWorldOffset(FVector::UpVector * Power);"
+  ],
+  "solution": "// Trampoline.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"GameFramework/Character.h\"\n#include \"Components/BoxComponent.h\"\n#include \"Trampoline.generated.h\"\n\nUCLASS()\nclass ACrate : public AActor {\n    GENERATED_BODY()\n\npublic:\n    ACrate() { RootComponent = CreateDefaultSubobject<UBoxComponent>(TEXT(\"Box\")); }\n};\n\nUCLASS()\nclass ATrampoline : public AActor {\n    GENERATED_BODY()\n\npublic:\n    ATrampoline() {\n        Box = CreateDefaultSubobject<UBoxComponent>(TEXT(\"Box\"));\n        Box->SetBoxExtent(FVector(100.f, 100.f, 10.f));\n        RootComponent = Box;\n    }\n\n    UPROPERTY(EditAnywhere)\n    float Power = 400.f;\n\nprotected:\n    virtual void BeginPlay() override {\n        Super::BeginPlay();\n        Box->OnComponentBeginOverlap.AddDynamic(this, &ATrampoline::OnTouch);\n    }\n\n    UFUNCTION()\n    void OnTouch(UPrimitiveComponent* Part, AActor* Other, UPrimitiveComponent* OtherPart, int32 Index, bool bFromSweep, const FHitResult& Hit) {\n        ACharacter* Hero = Cast<ACharacter>(Other);\n        if (!Hero) return;\n        UE_LOG(LogTemp, Log, TEXT(\"прыжок %d\"), ++Jumps);\n        if (Jumps == 3) {\n            UE_LOG(LogTemp, Log, TEXT(\"устал\"));\n            Box->SetGenerateOverlapEvents(false);\n        }\n        Hero->AddActorWorldOffset(FVector::UpVector * Power);\n    }\n\n    int32 Jumps = 0;\n\n    UPROPERTY(VisibleAnywhere)\n    TObjectPtr<UBoxComponent> Box;\n};\n\n// Level.cpp\n#include \"Trampoline.h\"\n\nvoid PlayLevel(UWorld* World) {\n    int32 Times = 5;\n    World->SpawnActor<ATrampoline>();\n    ACrate* Crate = World->SpawnActor<ACrate>(FVector(0.f, 0.f, 900.f));\n    ACharacter* Delta = World->SpawnActor<ACharacter>(FVector(0.f, 0.f, 900.f));\n    Play(World, 0.05f, 20);\n    Crate->SetActorLocation(FVector(50.f, 0.f, 0.f));\n    UE_LOG(LogTemp, Log, TEXT(\"ящик на высоте %.0f\"), Crate->GetActorLocation().Z);\n    for (int32 Index = 0; Index < Times; ++Index) {\n        Delta->SetActorLocation(FVector(0.f, 0.f, 0.f));\n        UE_LOG(LogTemp, Log, TEXT(\"высота %.0f\"), Delta->GetActorLocation().Z);\n    }\n}\n",
+  "explanation": "Выключить события дешевле, чем каждый раз проверять счётчик: движок просто перестаёт искать касания для этой коробки.",
+  "difficulty": "hard"
+}

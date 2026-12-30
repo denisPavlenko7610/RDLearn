@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ue-ex-908",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Уборка по правилам",
+  "purpose": "Собрать список объектов, который переживает уборку и чистится от пустых.",
+  "request": {
+    "programId": "cleaning-by-the-rules",
+    "speaker": "lada",
+    "mood": "worried",
+    "text": "Я убираю честно: не записано, значит, мусор. А роботы обижаются. Сделай полку: что на ней стоит, то живёт. А сломанное пусть полка выбрасывает сама.",
+    "after": {
+      "mood": "proud",
+      "text": "Полка держит нужное и отпускает сломанное. Мне бы так."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Вторая уборка, и опять все целы. Кай забрал велосипед и цепь к нему."
+    }
+  },
+  "statement": "Допиши `UShelf`: список `Items` держит вещи от сборщика. `Put(Name)` создаёт `UThing` с этим именем и кладёт на полку. `ThrowBroken()` убирает с полки вещи с `bIsBroken` и возвращает, сколько убрано.",
+  "starterCode": "// Thing.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"UObject/Object.h\"\n#include \"Thing.generated.h\"\n\nUCLASS()\nclass UThing : public UObject {\n    GENERATED_BODY()\n\npublic:\n    FString Title;\n    bool bIsBroken = false;\n\n    virtual void BeginDestroy() override {\n        UE_LOG(LogTemp, Log, TEXT(\"В мусор: %s\"), *Title);\n        Super::BeginDestroy();\n    }\n};\n\n// Shelf.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Thing.h\"\n#include \"Shelf.generated.h\"\n\nUCLASS()\nclass AShelf : public AActor {\n    GENERATED_BODY()\n\npublic:\n    TArray<UThing*> Items;\n\n    UThing* Put(const FString& Title) {\n        UThing* Thing = NewObject<UThing>(this);\n        Thing->Title = Title;\n        return Thing;\n    }\n\n    int32 ThrowBroken() {\n        return 0;\n    }\n};\n\n// Level.cpp\n#include \"Shelf.h\"\n\nvoid PlayLevel(UWorld* World) {\n    AShelf* Shelf = World->SpawnActor<AShelf>();\n    UThing* Lamp = Shelf->Put(TEXT(\"лампа\"));\n    Shelf->Put(TEXT(\"велосипед\"));\n    CollectGarbage(GARBAGE_COLLECTION_KEEPFLAGS);\n    UE_LOG(LogTemp, Log, TEXT(\"На полке %d\"), Shelf->Items.Num());\n\n    Lamp->bIsBroken = true;\n    UE_LOG(LogTemp, Log, TEXT(\"Выбросили %d\"), Shelf->ThrowBroken());\n    CollectGarbage(GARBAGE_COLLECTION_KEEPFLAGS);\n    UE_LOG(LogTemp, Log, TEXT(\"На полке %d\"), Shelf->Items.Num());\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "LogTemp: На полке 2\nLogTemp: Выбросили 1\nLogTemp: В мусор: лампа\nLogTemp: На полке 1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Lamp->bIsBroken = true;",
+          "to": "Lamp->bIsBroken = false;"
+        }
+      ],
+      "expectedStdout": "LogTemp: На полке 2\nLogTemp: Выбросили 0\nLogTemp: На полке 2\n"
+    }
+  ],
+  "hints": [
+    "Список тоже поле: `UPROPERTY() TArray<TObjectPtr<UThing>> Items;`.",
+    "Убрать по условию: `Items.RemoveAll(…)`.",
+    "return Items.RemoveAll([](const TObjectPtr<UThing>& Thing) { return Thing->bIsBroken; });"
+  ],
+  "solution": "// Thing.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"UObject/Object.h\"\n#include \"Thing.generated.h\"\n\nUCLASS()\nclass UThing : public UObject {\n    GENERATED_BODY()\n\npublic:\n    FString Title;\n    bool bIsBroken = false;\n\n    virtual void BeginDestroy() override {\n        UE_LOG(LogTemp, Log, TEXT(\"В мусор: %s\"), *Title);\n        Super::BeginDestroy();\n    }\n};\n\n// Shelf.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Thing.h\"\n#include \"Shelf.generated.h\"\n\nUCLASS()\nclass AShelf : public AActor {\n    GENERATED_BODY()\n\npublic:\n    UPROPERTY()\n    TArray<TObjectPtr<UThing>> Items;\n\n    UThing* Put(const FString& Title) {\n        UThing* Thing = NewObject<UThing>(this);\n        Thing->Title = Title;\n        Items.Add(Thing);\n        return Thing;\n    }\n\n    int32 ThrowBroken() {\n        return Items.RemoveAll([](const TObjectPtr<UThing>& Thing) { return Thing->bIsBroken; });\n    }\n};\n\n// Level.cpp\n#include \"Shelf.h\"\n\nvoid PlayLevel(UWorld* World) {\n    AShelf* Shelf = World->SpawnActor<AShelf>();\n    UThing* Lamp = Shelf->Put(TEXT(\"лампа\"));\n    Shelf->Put(TEXT(\"велосипед\"));\n    CollectGarbage(GARBAGE_COLLECTION_KEEPFLAGS);\n    UE_LOG(LogTemp, Log, TEXT(\"На полке %d\"), Shelf->Items.Num());\n\n    Lamp->bIsBroken = true;\n    UE_LOG(LogTemp, Log, TEXT(\"Выбросили %d\"), Shelf->ThrowBroken());\n    CollectGarbage(GARBAGE_COLLECTION_KEEPFLAGS);\n    UE_LOG(LogTemp, Log, TEXT(\"На полке %d\"), Shelf->Items.Num());\n}\n",
+  "explanation": "`UPROPERTY` на списке держит каждую вещь в нём. Убрал из списка, и при уборке она исчезнет сама.",
+  "difficulty": "hard"
+}

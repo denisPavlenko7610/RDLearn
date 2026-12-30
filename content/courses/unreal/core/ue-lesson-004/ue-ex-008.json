@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ue-ex-008",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Тележка квадратом",
+  "purpose": "Двигаться относительно себя, а не мира.",
+  "statement": "Допиши `DriveSquare(Side)`: четыре раза проехать вперёд на `Side` и повернуть направо на 90 градусов. После каждого поворота выводи место.",
+  "starterCode": "// Cart.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Cart.generated.h\"\n\nUCLASS()\nclass ACart : public AActor {\n    GENERATED_BODY()\n\npublic:\n    ACart() { RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT(\"Root\")); }\n\n    void DriveSquare(float Side) {\n        AddActorWorldOffset(FVector(Side, 0.f, 0.f));\n        UE_LOG(LogTemp, Log, TEXT(\"%s\"), *GetActorLocation().ToString());\n    }\n};\n\n// Level.cpp\n#include \"Cart.h\"\n\nvoid PlayLevel(UWorld* World) {\n    ACart* Cart = World->SpawnActor<ACart>();\n    Cart->DriveSquare(200.f);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "LogTemp: X=200.000 Y=0.000 Z=0.000\nLogTemp: X=200.000 Y=200.000 Z=0.000\nLogTemp: X=0.000 Y=200.000 Z=0.000\nLogTemp: X=0.000 Y=0.000 Z=0.000\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "DriveSquare(200.f)",
+          "to": "DriveSquare(50.f)"
+        }
+      ],
+      "expectedStdout": "LogTemp: X=50.000 Y=0.000 Z=0.000\nLogTemp: X=50.000 Y=50.000 Z=0.000\nLogTemp: X=0.000 Y=50.000 Z=0.000\nLogTemp: X=0.000 Y=0.000 Z=0.000\n"
+    }
+  ],
+  "hints": [
+    "Вперёд относительно себя: `GetActorForwardVector() * Side`.",
+    "Поворот: `AddActorWorldRotation(FRotator(0.f, 90.f, 0.f))`.",
+    "for (int32 Corner = 0; Corner < 4; ++Corner) {"
+  ],
+  "solution": "// Cart.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Cart.generated.h\"\n\nUCLASS()\nclass ACart : public AActor {\n    GENERATED_BODY()\n\npublic:\n    ACart() { RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT(\"Root\")); }\n\n    void DriveSquare(float Side) {\n        for (int32 Corner = 0; Corner < 4; ++Corner) {\n            AddActorWorldOffset(GetActorForwardVector() * Side);\n            AddActorWorldRotation(FRotator(0.f, 90.f, 0.f));\n            UE_LOG(LogTemp, Log, TEXT(\"%s\"), *GetActorLocation().ToString());\n        }\n    }\n};\n\n// Level.cpp\n#include \"Cart.h\"\n\nvoid PlayLevel(UWorld* World) {\n    ACart* Cart = World->SpawnActor<ACart>();\n    Cart->DriveSquare(200.f);\n}\n",
+  "explanation": "Тележка вернулась в начало. С `FVector(Side, 0, 0)` она уехала бы по прямой: мировая ось не поворачивается вместе с ней.",
+  "difficulty": "medium"
+}

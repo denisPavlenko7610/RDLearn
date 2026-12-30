@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ue-ex-019",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Флажок на башне",
+  "purpose": "Привязать часть к корню и поставить её выше.",
+  "statement": "Башне нужен флаг: `USceneComponent` с именем `Flag`, привязан к `Tower`, на `400` см выше корня.",
+  "starterCode": "// Tower.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Tower.generated.h\"\n\nUCLASS()\nclass ATower : public AActor {\n    GENERATED_BODY()\n\npublic:\n    ATower() {\n        Tower = CreateDefaultSubobject<USceneComponent>(TEXT(\"Tower\"));\n        RootComponent = Tower;\n        Flag = CreateDefaultSubobject<USceneComponent>(TEXT(\"Flag\"));\n    }\n\n    UPROPERTY(VisibleAnywhere)\n    TObjectPtr<USceneComponent> Tower;\n\n    UPROPERTY(VisibleAnywhere)\n    TObjectPtr<USceneComponent> Flag;\n};\n\n// Level.cpp\n#include \"Tower.h\"\n\nvoid PlayLevel(UWorld* World) {\n    ATower* Tower = World->SpawnActor<ATower>();\n    Tower->SetActorLocation(FVector(100.f, 200.f, 0.f));\n    UE_LOG(LogTemp, Log, TEXT(\"%s\"), *Tower->Flag->GetComponentLocation().ToString());\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "LogTemp: X=100.000 Y=200.000 Z=400.000\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "FVector(100.f, 200.f, 0.f)",
+          "to": "FVector(0.f, 0.f, 50.f)"
+        }
+      ],
+      "expectedStdout": "LogTemp: X=0.000 Y=0.000 Z=450.000\n"
+    }
+  ],
+  "hints": [
+    "Создай через `CreateDefaultSubobject<USceneComponent>(TEXT(\"Flag\"))`.",
+    "Привяжи: `Flag->SetupAttachment(Tower);`.",
+    "Flag->SetRelativeLocation(FVector(0.f, 0.f, 400.f));"
+  ],
+  "solution": "// Tower.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Tower.generated.h\"\n\nUCLASS()\nclass ATower : public AActor {\n    GENERATED_BODY()\n\npublic:\n    ATower() {\n        Tower = CreateDefaultSubobject<USceneComponent>(TEXT(\"Tower\"));\n        RootComponent = Tower;\n        Flag = CreateDefaultSubobject<USceneComponent>(TEXT(\"Flag\"));\n        Flag->SetupAttachment(Tower);\n        Flag->SetRelativeLocation(FVector(0.f, 0.f, 400.f));\n    }\n\n    UPROPERTY(VisibleAnywhere)\n    TObjectPtr<USceneComponent> Tower;\n\n    UPROPERTY(VisibleAnywhere)\n    TObjectPtr<USceneComponent> Flag;\n};\n\n// Level.cpp\n#include \"Tower.h\"\n\nvoid PlayLevel(UWorld* World) {\n    ATower* Tower = World->SpawnActor<ATower>();\n    Tower->SetActorLocation(FVector(100.f, 200.f, 0.f));\n    UE_LOG(LogTemp, Log, TEXT(\"%s\"), *Tower->Flag->GetComponentLocation().ToString());\n}\n",
+  "explanation": "Башню подвинут, и флаг поедет следом. Ни строчки в `Tick`.",
+  "difficulty": "easy"
+}

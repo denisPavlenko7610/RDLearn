@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ue-ex-919",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Дверь на четыре минуты",
+  "purpose": "Отдать дизайнеру впечатления и оставить себе правила.",
+  "request": {
+    "programId": "door-for-four-minutes",
+    "speaker": "dasha",
+    "mood": "laugh",
+    "text": "Дверь открывается четыре минуты, и Кай плачет. Договоримся: сколько она открыта и можно ли войти, решает код. А песни, искры и салют мои. И пусть дверь сама скажет мне, когда пора.",
+    "after": {
+      "mood": "happy",
+      "text": "Песня звучит, дверь не ждёт. Кай перестал плакать и подпевает."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Другая песня, те же правила. Мы отлично сработались."
+    }
+  },
+  "statement": "`Open()`: если `bIsLocked`, позови `OnRefused` и выйди. Иначе выведи `открыта на <OpenSeconds> с` и позови `OnOpened(OpenSeconds)`. Оба события пишет дизайнер. `OpenSeconds` правится в классе.",
+  "starterCode": "// Door.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Door.generated.h\"\n\nUCLASS(Blueprintable)\nclass ADoor : public AActor {\n    GENERATED_BODY()\n\npublic:\n    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = \"Дверь\")\n    bool bIsLocked = false;\n\n    UPROPERTY(EditDefaultsOnly)\n    float OpenSeconds = 3.f;\n\n    void Open() { UE_LOG(LogTemp, Log, TEXT(\"открыта\")); }\n};\n\n// Level.cpp\n#include \"Door.h\"\n\nvoid PlayLevel(UWorld* World) {\n    SetInDetails(ADoor::StaticClass(), TEXT(\"OpenSeconds\"), TEXT(\"5\"));\n    InBlueprint<ADoor>(TEXT(\"OnOpened\"), [](ADoor* Self) { UE_LOG(LogTemp, Log, TEXT(\"Blueprint: песня\")); });\n    InBlueprint<ADoor>(TEXT(\"OnRefused\"), [](ADoor* Self) { UE_LOG(LogTemp, Log, TEXT(\"Blueprint: бззз\")); });\n    ADoor* Door = World->SpawnActor<ADoor>();\n    Door->bIsLocked = false;\n    Door->Open();\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "LogTemp: открыта на 5.0 с\nLogTemp: Blueprint: песня\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Door->bIsLocked = false;",
+          "to": "Door->bIsLocked = true;"
+        }
+      ],
+      "expectedStdout": "LogTemp: Blueprint: бззз\n"
+    }
+  ],
+  "hints": [
+    "У события может быть параметр: `void OnOpened(float Seconds);`.",
+    "Оба события: `BlueprintImplementableEvent`.",
+    "OnOpened(OpenSeconds);"
+  ],
+  "solution": "// Door.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Door.generated.h\"\n\nUCLASS(Blueprintable)\nclass ADoor : public AActor {\n    GENERATED_BODY()\n\npublic:\n    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = \"Дверь\")\n    bool bIsLocked = false;\n\n    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = \"Дверь\")\n    float OpenSeconds = 3.f;\n\n    UFUNCTION(BlueprintCallable, Category = \"Дверь\")\n    void Open() {\n        if (bIsLocked) {\n            OnRefused();\n            return;\n        }\n        UE_LOG(LogTemp, Log, TEXT(\"открыта на %.1f с\"), OpenSeconds);\n        OnOpened(OpenSeconds);\n    }\n\n    UFUNCTION(BlueprintImplementableEvent, Category = \"Дверь\")\n    void OnOpened(float Seconds);\n\n    UFUNCTION(BlueprintImplementableEvent, Category = \"Дверь\")\n    void OnRefused();\n};\n\n// Level.cpp\n#include \"Door.h\"\n\nvoid PlayLevel(UWorld* World) {\n    SetInDetails(ADoor::StaticClass(), TEXT(\"OpenSeconds\"), TEXT(\"5\"));\n    InBlueprint<ADoor>(TEXT(\"OnOpened\"), [](ADoor* Self) { UE_LOG(LogTemp, Log, TEXT(\"Blueprint: песня\")); });\n    InBlueprint<ADoor>(TEXT(\"OnRefused\"), [](ADoor* Self) { UE_LOG(LogTemp, Log, TEXT(\"Blueprint: бззз\")); });\n    ADoor* Door = World->SpawnActor<ADoor>();\n    Door->bIsLocked = false;\n    Door->Open();\n}\n",
+  "explanation": "Код сообщил, сколько у дизайнера времени. Песню на четыре минуты он теперь обрежет сам.",
+  "difficulty": "hard"
+}

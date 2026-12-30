@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ue-ex-005",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Открой крутилки",
+  "purpose": "Выбрать пометку для каждого поля.",
+  "statement": "Открой поле `Speed` для правки, а `Passengers` только для просмотра. Обоим поставь категорию `Лифт`. `Secret` редактор видеть не должен.",
+  "starterCode": "// Lift.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Lift.generated.h\"\n\nUCLASS()\nclass ALift : public AActor {\n    GENERATED_BODY()\n\npublic:\n    float Speed = 200.f;\n\n    int32 Passengers = 0;\n\n    int32 Secret = 13;\n};\n\n// Level.cpp\n#include \"Lift.h\"\n\nvoid PlayLevel(UWorld* World) {\n    ALift* Lift = World->SpawnActor<ALift>();\n    ShowDetails(Lift);\n    SetInDetails(Lift, TEXT(\"Passengers\"), TEXT(\"99\"));\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Details: Lift_0\n  Лифт | Speed = 200.0\n  Лифт | Passengers = 0 (только смотреть)\nDetails: поле Passengers нельзя менять в редакторе\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Speed = 200.f",
+          "to": "Speed = 350.f"
+        }
+      ],
+      "expectedStdout": "Details: Lift_0\n  Лифт | Speed = 350.0\n  Лифт | Passengers = 0 (только смотреть)\nDetails: поле Passengers нельзя менять в редакторе\n"
+    }
+  ],
+  "hints": [
+    "Правка: `EditAnywhere`, просмотр: `VisibleAnywhere`.",
+    "Категория пишется там же: `Category = \"Лифт\"`.",
+    "UPROPERTY(EditAnywhere, Category = \"Лифт\")"
+  ],
+  "solution": "// Lift.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Lift.generated.h\"\n\nUCLASS()\nclass ALift : public AActor {\n    GENERATED_BODY()\n\npublic:\n    UPROPERTY(EditAnywhere, Category = \"Лифт\")\n    float Speed = 200.f;\n\n    UPROPERTY(VisibleAnywhere, Category = \"Лифт\")\n    int32 Passengers = 0;\n\n    int32 Secret = 13;\n};\n\n// Level.cpp\n#include \"Lift.h\"\n\nvoid PlayLevel(UWorld* World) {\n    ALift* Lift = World->SpawnActor<ALift>();\n    ShowDetails(Lift);\n    SetInDetails(Lift, TEXT(\"Passengers\"), TEXT(\"99\"));\n}\n",
+  "explanation": "Дизайнер покрутит скорость сам, а счётчик пассажиров случайно не испортит.",
+  "difficulty": "easy"
+}

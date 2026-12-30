@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ue-ex-035",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Рекорд",
+  "purpose": "Загрузить сохранение или создать новое.",
+  "statement": "`LoadOrCreate` возвращает сохранение из слота `Record`, а если его нет, создаёт новое. Сейчас первый запуск падает.",
+  "starterCode": "// Record.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/SaveGame.h\"\n#include \"Record.generated.h\"\n\nUCLASS()\nclass URecord : public USaveGame {\n    GENERATED_BODY()\n\npublic:\n    UPROPERTY()\n    int32 Best = 10;\n};\n\n// Level.cpp\n#include \"Record.h\"\n#include \"Kismet/GameplayStatics.h\"\n\nURecord* LoadOrCreate() {\n    return Cast<URecord>(UGameplayStatics::LoadGameFromSlot(TEXT(\"Record\"), 0));\n}\n\nvoid PlayLevel(UWorld* World) {\n    int32 Points = 50;\n    URecord* Record = LoadOrCreate();\n    Record->Best = FMath::Max(Record->Best, Points);\n    UGameplayStatics::SaveGameToSlot(Record, TEXT(\"Record\"), 0);\n    UE_LOG(LogTemp, Log, TEXT(\"рекорд %d\"), LoadOrCreate()->Best);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "LogTemp: рекорд 50\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Points = 50",
+          "to": "Points = 8"
+        }
+      ],
+      "expectedStdout": "LogTemp: рекорд 10\n"
+    }
+  ],
+  "hints": [
+    "Загрузка: `UGameplayStatics::LoadGameFromSlot(TEXT(\"Record\"), 0)`.",
+    "Создание: `CreateSaveGameObject(URecord::StaticClass())`.",
+    "if (URecord* Loaded = Cast<URecord>(UGameplayStatics::LoadGameFromSlot(TEXT(\"Record\"), 0))) return Loaded;"
+  ],
+  "solution": "// Record.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/SaveGame.h\"\n#include \"Record.generated.h\"\n\nUCLASS()\nclass URecord : public USaveGame {\n    GENERATED_BODY()\n\npublic:\n    UPROPERTY()\n    int32 Best = 10;\n};\n\n// Level.cpp\n#include \"Record.h\"\n#include \"Kismet/GameplayStatics.h\"\n\nURecord* LoadOrCreate() {\n    if (URecord* Loaded = Cast<URecord>(UGameplayStatics::LoadGameFromSlot(TEXT(\"Record\"), 0))) return Loaded;\n    return Cast<URecord>(UGameplayStatics::CreateSaveGameObject(URecord::StaticClass()));\n}\n\nvoid PlayLevel(UWorld* World) {\n    int32 Points = 50;\n    URecord* Record = LoadOrCreate();\n    Record->Best = FMath::Max(Record->Best, Points);\n    UGameplayStatics::SaveGameToSlot(Record, TEXT(\"Record\"), 0);\n    UE_LOG(LogTemp, Log, TEXT(\"рекорд %d\"), LoadOrCreate()->Best);\n}\n",
+  "explanation": "Первый запуск и сотый теперь идут одной дорогой.",
+  "difficulty": "easy"
+}

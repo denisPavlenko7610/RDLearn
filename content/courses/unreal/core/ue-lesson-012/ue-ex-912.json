@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ue-ex-912",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Аравинд не смотрит на чай",
+  "purpose": "Собрать перезарядку на таймере без Tick.",
+  "request": {
+    "programId": "aravind-is-not-looking-at-tea",
+    "speaker": "aravind",
+    "mood": "worried",
+    "text": "Мой автомат наливает чай по кнопке. Но если жать часто, он захлёбывается. Пусть между чашками будет пауза. И пусть честно говорит, сколько ещё ждать.",
+    "after": {
+      "mood": "happy",
+      "text": "Автомат спокоен, я тоже. Между чашками успеваю думать."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Чай другой, пауза другая. Рен всё равно жмёт кнопку."
+    }
+  },
+  "statement": "`Pour()` наливает (`чай №<номер>`) и заводит таймер на `Pause` секунд. Пока таймер идёт, вместо чая выведи `жди <сколько> с` с одним знаком после точки. Отдельный флаг не нужен.",
+  "starterCode": "// TeaMachine.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"TimerManager.h\"\n#include \"TeaMachine.generated.h\"\n\nUCLASS()\nclass ATeaMachine : public AActor {\n    GENERATED_BODY()\n\npublic:\n    UPROPERTY(EditAnywhere)\n    float Pause = 2.f;\n\n    void Pour() {\n        UE_LOG(LogTemp, Log, TEXT(\"чай №%d\"), ++Cups);\n    }\n\nprivate:\n    void Rest() { UE_LOG(LogTemp, Log, TEXT(\"готов\")); }\n\n    int32 Cups = 0;\n    FTimerHandle Timer;\n};\n\n// Level.cpp\n#include \"TeaMachine.h\"\n\nvoid PlayLevel(UWorld* World) {\n    ATeaMachine* Machine = World->SpawnActor<ATeaMachine>();\n    Machine->Pour();\n    Play(World, 1.f);\n    Machine->Pour();\n    Play(World, 1.5f);\n    Machine->Pour();\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "LogTemp: чай №1\nLogTemp: жди 1.0 с\nLogTemp: готов\nLogTemp: чай №2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Pause = 2.f",
+          "to": "Pause = 0.5f"
+        }
+      ],
+      "expectedStdout": "LogTemp: чай №1\nLogTemp: готов\nLogTemp: чай №2\nLogTemp: готов\nLogTemp: чай №3\n"
+    }
+  ],
+  "hints": [
+    "Идёт ли таймер: `GetWorldTimerManager().IsTimerActive(Timer)`.",
+    "Остаток: `GetTimerRemaining(Timer)`. А звать таймер будет метод `Rest`.",
+    "GetWorldTimerManager().SetTimer(Timer, this, &ATeaMachine::Rest, Pause, false);"
+  ],
+  "solution": "// TeaMachine.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"TimerManager.h\"\n#include \"TeaMachine.generated.h\"\n\nUCLASS()\nclass ATeaMachine : public AActor {\n    GENERATED_BODY()\n\npublic:\n    UPROPERTY(EditAnywhere)\n    float Pause = 2.f;\n\n    void Pour() {\n        if (GetWorldTimerManager().IsTimerActive(Timer)) {\n            UE_LOG(LogTemp, Log, TEXT(\"жди %.1f с\"), GetWorldTimerManager().GetTimerRemaining(Timer));\n            return;\n        }\n        UE_LOG(LogTemp, Log, TEXT(\"чай №%d\"), ++Cups);\n        GetWorldTimerManager().SetTimer(Timer, this, &ATeaMachine::Rest, Pause, false);\n    }\n\nprivate:\n    void Rest() { UE_LOG(LogTemp, Log, TEXT(\"готов\")); }\n\n    int32 Cups = 0;\n    FTimerHandle Timer;\n};\n\n// Level.cpp\n#include \"TeaMachine.h\"\n\nvoid PlayLevel(UWorld* World) {\n    ATeaMachine* Machine = World->SpawnActor<ATeaMachine>();\n    Machine->Pour();\n    Play(World, 1.f);\n    Machine->Pour();\n    Play(World, 1.5f);\n    Machine->Pour();\n}\n",
+  "explanation": "Таймер сам помнит, прошла пауза или нет. Чем меньше своих флагов, тем меньше забытых флагов.",
+  "difficulty": "hard"
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ue-ex-031",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Кнопка для фонаря",
+  "purpose": "Привязать действие к функции с правильным событием.",
+  "statement": "Фонарь переключается клавишей `F`. Сейчас он мигает каждый кадр, пока держат. Сделай, чтобы переключался один раз за нажатие.",
+  "starterCode": "// Hero.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"EnhancedInputComponent.h\"\n#include \"EnhancedInputSubsystems.h\"\n#include \"GameFramework/Character.h\"\n#include \"GameFramework/GameModeBase.h\"\n#include \"Hero.generated.h\"\n\nUCLASS()\nclass AHero : public ACharacter {\n    GENERATED_BODY()\n\npublic:\n    AHero() {\n        LightAction = CreateDefaultSubobject<UInputAction>(TEXT(\"IA_Light\"));\n        Keys = CreateDefaultSubobject<UInputMappingContext>(TEXT(\"IMC_Default\"));\n        Keys->MapKey(LightAction, EKeys::F);\n    }\n\n    virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override {\n        const APlayerController* Player = GetController<APlayerController>();\n        ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(Player->GetLocalPlayer())->AddMappingContext(Keys, 0);\n        auto* Binder = CastChecked<UEnhancedInputComponent>(PlayerInputComponent);\n        Binder->BindAction(LightAction, ETriggerEvent::Triggered, this, &AHero::ToggleLight);\n    }\n\n    UPROPERTY(EditAnywhere)\n    TObjectPtr<UInputAction> LightAction;\n\n    UPROPERTY(EditAnywhere)\n    TObjectPtr<UInputMappingContext> Keys;\n\nprivate:\n    void ToggleLight() {\n        bIsLightOn = !bIsLightOn;\n        UE_LOG(LogTemp, Log, TEXT(\"%s\"), bIsLightOn ? TEXT(\"светло\") : TEXT(\"темно\"));\n    }\n\n    bool bIsLightOn = false;\n};\n\nUCLASS()\nclass AHeroGame : public AGameModeBase {\n    GENERATED_BODY()\n\npublic:\n    AHeroGame() { DefaultPawnClass = AHero::StaticClass(); }\n};\n\n// Level.cpp\n#include \"Hero.h\"\n\nvoid PlayLevel(UWorld* World) {\n    int32 Presses = 1;\n    SetGameMode(World, AHeroGame::StaticClass());\n    Play(World, 0.1f);\n    for (int32 Index = 0; Index < Presses; ++Index) {\n        PressKey(World, EKeys::F);\n        Play(World, 0.5f);\n        ReleaseKey(World, EKeys::F);\n        Play(World, 0.2f);\n    }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "LogTemp: светло\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Presses = 1",
+          "to": "Presses = 2"
+        }
+      ],
+      "expectedStdout": "LogTemp: светло\nLogTemp: темно\n"
+    }
+  ],
+  "hints": [
+    "Каждый кадр зовёт `Triggered`.",
+    "Один раз при нажатии: `Started`.",
+    "Binder->BindAction(LightAction, ETriggerEvent::Started, this, &AHero::ToggleLight);"
+  ],
+  "solution": "// Hero.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"EnhancedInputComponent.h\"\n#include \"EnhancedInputSubsystems.h\"\n#include \"GameFramework/Character.h\"\n#include \"GameFramework/GameModeBase.h\"\n#include \"Hero.generated.h\"\n\nUCLASS()\nclass AHero : public ACharacter {\n    GENERATED_BODY()\n\npublic:\n    AHero() {\n        LightAction = CreateDefaultSubobject<UInputAction>(TEXT(\"IA_Light\"));\n        Keys = CreateDefaultSubobject<UInputMappingContext>(TEXT(\"IMC_Default\"));\n        Keys->MapKey(LightAction, EKeys::F);\n    }\n\n    virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override {\n        const APlayerController* Player = GetController<APlayerController>();\n        ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(Player->GetLocalPlayer())->AddMappingContext(Keys, 0);\n        auto* Binder = CastChecked<UEnhancedInputComponent>(PlayerInputComponent);\n        Binder->BindAction(LightAction, ETriggerEvent::Started, this, &AHero::ToggleLight);\n    }\n\n    UPROPERTY(EditAnywhere)\n    TObjectPtr<UInputAction> LightAction;\n\n    UPROPERTY(EditAnywhere)\n    TObjectPtr<UInputMappingContext> Keys;\n\nprivate:\n    void ToggleLight() {\n        bIsLightOn = !bIsLightOn;\n        UE_LOG(LogTemp, Log, TEXT(\"%s\"), bIsLightOn ? TEXT(\"светло\") : TEXT(\"темно\"));\n    }\n\n    bool bIsLightOn = false;\n};\n\nUCLASS()\nclass AHeroGame : public AGameModeBase {\n    GENERATED_BODY()\n\npublic:\n    AHeroGame() { DefaultPawnClass = AHero::StaticClass(); }\n};\n\n// Level.cpp\n#include \"Hero.h\"\n\nvoid PlayLevel(UWorld* World) {\n    int32 Presses = 1;\n    SetGameMode(World, AHeroGame::StaticClass());\n    Play(World, 0.1f);\n    for (int32 Index = 0; Index < Presses; ++Index) {\n        PressKey(World, EKeys::F);\n        Play(World, 0.5f);\n        ReleaseKey(World, EKeys::F);\n        Play(World, 0.2f);\n    }\n}\n",
+  "explanation": "Одно слово, а разница между фонарём и дискотекой.",
+  "difficulty": "easy"
+}

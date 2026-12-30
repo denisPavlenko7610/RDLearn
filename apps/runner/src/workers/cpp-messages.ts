@@ -44,6 +44,12 @@ const compilerPhrases: Phrase[] = [
         /^allocating an object of abstract class type '(.+?)'/,
         '$1 абстрактный: сначала определи все чисто виртуальные функции.',
     ],
+    [
+        /^static assertion failed.*passed with a star/,
+        'Строке в UE_LOG и Printf нужна звёздочка: *Name, а не Name.',
+    ],
+    [/^static assertion failed.*written as TEXT/, 'Строку для движка пишут в TEXT("...").'],
+    [/^static assertion failed.*created by World->SpawnActor/, 'Актёра создаёт World->SpawnActor, а не NewObject.'],
     [/^static assertion failed(?:: (.*))?/, 'Проверка static_assert не прошла.'],
     [/^non-void function does not return a value/, 'Функция обещает вернуть значение, но return нет.'],
     [
@@ -144,6 +150,15 @@ const programPhrases: Phrase[] = [
     [/^.*libc\+\+ Hardening assertion .*? failed: (.+)/, 'Библиотека заметила ошибку: $1'],
     [/^libc\+\+abi: terminating due to uncaught exception of type (.+?): (.*)/, 'Исключение $1 никто не поймал: $2'],
     [/^libc\+\+abi: terminating due to uncaught exception of type (.+)/, 'Исключение $1 никто не поймал.'],
+    [/^Assertion failed: (.+) \[File:(.+?)\] \[Line: (\d+)\]/, 'Строка $3: проверка check($1) не прошла.'],
+    [/^Array index out of bounds: (-?\d+) into an array of size (\d+)/, 'Индекс $1 за границей: в списке $2 элементов.'],
+    [/^Array has changed during ranged-for iteration!/, 'Список изменили прямо во время обхода.'],
+    [/^Objects of the engine are created by .*/, 'Объекты движка создают NewObject, SpawnActor или CreateDefaultSubobject, а не new.'],
+    [/^No object initializer found.*/, 'CreateDefaultSubobject работает только в конструкторе.'],
+    [/^GetWorldTimerManager: .*/, 'В конструкторе у актёра ещё нет мира. Таймер ставят в BeginPlay.'],
+    [/^Do not directly call Event functions in Interfaces\. Call (.+?) instead\./, 'Событие интерфейса зовут через $1.'],
+    [/^Format has more % than values: (.*)/, 'В строке знаков % больше, чем значений: $1'],
+    [/^Format expects another type for %(.): (.*)/, 'Знаку %$1 досталось значение другого типа: $2'],
     [/^Assertion failed: (.+?) \((.+?): .*?: (\d+)\)/, 'Строка $3: проверка assert($1) не прошла.'],
 ];
 

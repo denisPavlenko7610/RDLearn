@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ue-ex-907",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Самый щедрый адрес",
+  "purpose": "Посчитать по словарю и отсортировать результат.",
+  "request": {
+    "programId": "most-generous-address",
+    "speaker": "timur",
+    "mood": "happy",
+    "text": "За неделю я развёз кучу посылок. Хочу поздравить того, кому пишут чаще всех. Но список длинный, а ноги короткие. Посчитай и поставь самых любимых первыми.",
+    "after": {
+      "mood": "laugh",
+      "text": "Победил маяк. Там живёт один смотритель и восемь его кошек."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "На этой неделе первая мастерская. Поздравил Рена. Он думал, это суд."
+    }
+  },
+  "statement": "Посчитай посылки по адресам в `TMap<FName, int32>`, отсортируй по убыванию числа и выведи строки `<адрес>: <число>`. Затем строку `Первый: <адрес>`.",
+  "starterCode": "#include \"CoreMinimal.h\"\n\nvoid PlayLevel(UWorld* World) {\n    const TArray<FName> Parcels{TEXT(\"Bakery\"), TEXT(\"Lighthouse\"), TEXT(\"Workshop\"), TEXT(\"Lighthouse\"), TEXT(\"Lighthouse\"), TEXT(\"Bakery\")};\n    TMap<FName, int32> Counts;\n    for (const FName& Address : Parcels) Counts.Add(Address, 1);\n\n    FName First;\n    for (const TPair<FName, int32>& Pair : Counts) {\n        if (First.IsNone()) First = Pair.Key;\n        UE_LOG(LogTemp, Log, TEXT(\"%s: %d\"), *Pair.Key.ToString(), Pair.Value);\n    }\n    UE_LOG(LogTemp, Log, TEXT(\"Первый: %s\"), *First.ToString());\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "LogTemp: Lighthouse: 3\nLogTemp: Bakery: 2\nLogTemp: Workshop: 1\nLogTemp: Первый: Lighthouse\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "TEXT(\"Bakery\")};",
+          "to": "TEXT(\"Bakery\"), TEXT(\"Workshop\"), TEXT(\"Workshop\"), TEXT(\"Workshop\")};"
+        }
+      ],
+      "expectedStdout": "LogTemp: Workshop: 4\nLogTemp: Lighthouse: 3\nLogTemp: Bakery: 2\nLogTemp: Первый: Workshop\n"
+    }
+  ],
+  "hints": [
+    "Счётчик: `++Counts.FindOrAdd(Address);`.",
+    "Сортировка по значению: `Counts.ValueSort([](int32 A, int32 B) { return A > B; })`.",
+    "Counts.ValueSort([](int32 A, int32 B) { return A > B; });"
+  ],
+  "solution": "#include \"CoreMinimal.h\"\n\nvoid PlayLevel(UWorld* World) {\n    const TArray<FName> Parcels{TEXT(\"Bakery\"), TEXT(\"Lighthouse\"), TEXT(\"Workshop\"), TEXT(\"Lighthouse\"), TEXT(\"Lighthouse\"), TEXT(\"Bakery\")};\n    TMap<FName, int32> Counts;\n    for (const FName& Address : Parcels) ++Counts.FindOrAdd(Address);\n    Counts.ValueSort([](int32 A, int32 B) { return A > B; });\n\n    FName First;\n    for (const TPair<FName, int32>& Pair : Counts) {\n        if (First.IsNone()) First = Pair.Key;\n        UE_LOG(LogTemp, Log, TEXT(\"%s: %d\"), *Pair.Key.ToString(), Pair.Value);\n    }\n    UE_LOG(LogTemp, Log, TEXT(\"Первый: %s\"), *First.ToString());\n}\n",
+  "explanation": "`FindOrAdd` создаёт ноль при первой встрече, поэтому отдельный `if` не нужен. Самый короткий счётчик в движке.",
+  "difficulty": "hard"
+}

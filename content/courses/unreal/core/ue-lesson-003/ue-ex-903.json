@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ue-ex-903",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Лампа без Кая",
+  "purpose": "Спроектировать поля так, чтобы программист больше не понадобился.",
+  "request": {
+    "programId": "lamp-without-kai",
+    "speaker": "dasha",
+    "mood": "worried",
+    "text": "Кай пересобирает проект из-за двух сантиметров. Дай мне крутилки: высота, яркость и ночной режим. А расход пусть лампа считает сама и показывает, но трогать его не даёт.",
+    "after": {
+      "mood": "happy",
+      "text": "Лампа висит идеально. Кай снят с потолка и пьёт какао."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Ещё одна лампа, снова без Кая. Он спрашивает, нужен ли он вообще."
+    }
+  },
+  "statement": "Поля категории `Лампа`: `Height` (`float`, 200, правка), `Brightness` (`int32`, 100, правка), `bNightMode` (`bool`, false, правка), `Watts` (`int32`, 0, просмотр). В `BeginPlay` посчитай `Watts`: половина яркости, а в ночном режиме десятая часть.",
+  "starterCode": "// Lamp.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Lamp.generated.h\"\n\nUCLASS()\nclass ALamp : public AActor {\n    GENERATED_BODY()\n\npublic:\n    float Height = 200.f;\n\nprotected:\n    virtual void BeginPlay() override {\n        Super::BeginPlay();\n    }\n};\n\n// Level.cpp\n#include \"Lamp.h\"\n\nvoid PlayLevel(UWorld* World) {\n    ALamp* Lamp = World->SpawnActor<ALamp>();\n    SetInDetails(Lamp, TEXT(\"Height\"), TEXT(\"202\"));\n    SetInDetails(Lamp, TEXT(\"Brightness\"), TEXT(\"80\"));\n    SetInDetails(Lamp, TEXT(\"bNightMode\"), TEXT(\"True\"));\n    SetInDetails(Lamp, TEXT(\"Watts\"), TEXT(\"0\"));\n    Play(World, 1.f);\n    ShowDetails(Lamp);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Details: поле Watts нельзя менять в редакторе\nDetails: Lamp_0\n  Лампа | Height = 202.0\n  Лампа | Brightness = 80\n  Лампа | bNightMode = True\n  Лампа | Watts = 8 (только смотреть)\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"bNightMode\"), TEXT(\"True\")",
+          "to": "\"bNightMode\"), TEXT(\"False\")"
+        }
+      ],
+      "expectedStdout": "Details: поле Watts нельзя менять в редакторе\nDetails: Lamp_0\n  Лампа | Height = 202.0\n  Лампа | Brightness = 80\n  Лампа | bNightMode = False\n  Лампа | Watts = 40 (только смотреть)\n"
+    }
+  ],
+  "hints": [
+    "Деление целых хватит: `Brightness / 2`.",
+    "Выбор: `bNightMode ? … : …`.",
+    "Watts = bNightMode ? Brightness / 10 : Brightness / 2;"
+  ],
+  "solution": "// Lamp.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Lamp.generated.h\"\n\nUCLASS()\nclass ALamp : public AActor {\n    GENERATED_BODY()\n\npublic:\n    UPROPERTY(EditAnywhere, Category = \"Лампа\")\n    float Height = 200.f;\n\n    UPROPERTY(EditAnywhere, Category = \"Лампа\")\n    int32 Brightness = 100;\n\n    UPROPERTY(EditAnywhere, Category = \"Лампа\")\n    bool bNightMode = false;\n\n    UPROPERTY(VisibleAnywhere, Category = \"Лампа\")\n    int32 Watts = 0;\n\nprotected:\n    virtual void BeginPlay() override {\n        Super::BeginPlay();\n        Watts = bNightMode ? Brightness / 10 : Brightness / 2;\n    }\n};\n\n// Level.cpp\n#include \"Lamp.h\"\n\nvoid PlayLevel(UWorld* World) {\n    ALamp* Lamp = World->SpawnActor<ALamp>();\n    SetInDetails(Lamp, TEXT(\"Height\"), TEXT(\"202\"));\n    SetInDetails(Lamp, TEXT(\"Brightness\"), TEXT(\"80\"));\n    SetInDetails(Lamp, TEXT(\"bNightMode\"), TEXT(\"True\"));\n    SetInDetails(Lamp, TEXT(\"Watts\"), TEXT(\"0\"));\n    Play(World, 1.f);\n    ShowDetails(Lamp);\n}\n",
+  "explanation": "Каждое поле отвечает на вопрос дизайнера, а не программиста. Хороший класс это маленький пульт.",
+  "difficulty": "hard"
+}

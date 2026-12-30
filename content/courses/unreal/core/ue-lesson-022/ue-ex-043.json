@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ue-ex-043",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Странно, но живём",
+  "purpose": "Поймать свою ошибку и продолжить работу.",
+  "statement": "`Refill` заливает воду в чайник. Если `Cups` меньше нуля, это ошибка в чужом коде: сообщи через `ensure` и считай, что налили `0`. Потом выведи `налито <Cups>`.",
+  "starterCode": "#include \"CoreMinimal.h\"\n\nvoid Refill(int32 Cups) {\n    check(Cups >= 0);\n    UE_LOG(LogTemp, Log, TEXT(\"налито %d\"), Cups);\n}\n\nvoid PlayLevel(UWorld* World) {\n    Refill(3);\n    Refill(-2);\n    Refill(1);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "LogTemp: налито 3\nEnsure condition failed: Cups >= 0 [File:main.cpp] [Line: 4]\nLogTemp: налито 0\nLogTemp: налито 1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Refill(3)",
+          "to": "Refill(-4)"
+        }
+      ],
+      "expectedStdout": "Ensure condition failed: Cups >= 0 [File:main.cpp] [Line: 4]\nLogTemp: налито 0\nEnsure condition failed: Cups >= 0 [File:main.cpp] [Line: 4]\nLogTemp: налито 0\nLogTemp: налито 1\n"
+    }
+  ],
+  "hints": [
+    "`ensure` возвращает `true`, когда всё хорошо.",
+    "Удобно прямо в условии: `if (!ensure(…))`.",
+    "if (!ensure(Cups >= 0)) Cups = 0;"
+  ],
+  "solution": "#include \"CoreMinimal.h\"\n\nvoid Refill(int32 Cups) {\n    if (!ensure(Cups >= 0)) Cups = 0;\n    UE_LOG(LogTemp, Log, TEXT(\"налито %d\"), Cups);\n}\n\nvoid PlayLevel(UWorld* World) {\n    Refill(3);\n    Refill(-2);\n    Refill(1);\n}\n",
+  "explanation": "Игра продолжается, а в журнале остался след: файл, строка, условие.",
+  "difficulty": "easy"
+}

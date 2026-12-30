@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ue-ex-909",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Туман не понял вопроса",
+  "purpose": "Найти на уровне нужных актёров и выбрать ближайшего.",
+  "request": {
+    "programId": "fog-did-not-get-it",
+    "speaker": "mark",
+    "mood": "worried",
+    "text": "Прожектор должен светить на ближайшего человека. А он светит на туман, на стул и иногда на меня в душе. Научи его выбирать.",
+    "after": {
+      "mood": "proud",
+      "text": "Прожектор нашёл Кая. Кай махал. Туман обиделся и рассеялся."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Теперь ближе всех Рен. С лестницей. Хорошо, что светло."
+    }
+  },
+  "statement": "Напиши `FindNearest(World, From)`: вернуть ближайшего к точке `From` актёра `APerson` или `nullptr`, если людей нет. Туман не считается.",
+  "starterCode": "// Guests.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Guests.generated.h\"\n\nUCLASS()\nclass APerson : public AActor {\n    GENERATED_BODY()\n\npublic:\n    APerson() { RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT(\"Root\")); }\n    FString Who;\n};\n\nUCLASS()\nclass AFog : public AActor {\n    GENERATED_BODY()\n\npublic:\n    AFog() { RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT(\"Root\")); }\n};\n\n// Level.cpp\n#include \"Guests.h\"\n#include \"EngineUtils.h\"\n\nAPerson* FindNearest(UWorld* World, const FVector& From) {\n    for (TActorIterator<APerson> It(World); It; ++It) return *It;\n    return nullptr;\n}\n\nvoid PlayLevel(UWorld* World) {\n    UE_LOG(LogTemp, Log, TEXT(\"%s\"), FindNearest(World, FVector::ZeroVector) ? TEXT(\"кто-то есть\") : TEXT(\"пусто\"));\n\n    World->SpawnActor<AFog>(FVector(10.f, 0.f, 0.f));\n    APerson* Ren = World->SpawnActor<APerson>(FVector(0.f, 900.f, 0.f));\n    Ren->Who = TEXT(\"Рен\");\n    APerson* Kai = World->SpawnActor<APerson>();\n    Kai->Who = TEXT(\"Кай\");\n    Kai->SetActorLocation(FVector(300.f, 0.f, 0.f));\n\n    UE_LOG(LogTemp, Log, TEXT(\"Свет на: %s\"), *FindNearest(World, FVector::ZeroVector)->Who);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "LogTemp: пусто\nLogTemp: Свет на: Кай\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Kai->SetActorLocation(FVector(300.f, 0.f, 0.f));",
+          "to": "Kai->SetActorLocation(FVector(3000.f, 0.f, 0.f));"
+        }
+      ],
+      "expectedStdout": "LogTemp: пусто\nLogTemp: Свет на: Рен\n"
+    }
+  ],
+  "hints": [
+    "Обойти только людей: `TActorIterator<APerson> It(World)`.",
+    "Сравнивай `FVector::Dist(From, It->GetActorLocation())`.",
+    "double Best = TNumericLimits<double>::Max();"
+  ],
+  "solution": "// Guests.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Guests.generated.h\"\n\nUCLASS()\nclass APerson : public AActor {\n    GENERATED_BODY()\n\npublic:\n    APerson() { RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT(\"Root\")); }\n    FString Who;\n};\n\nUCLASS()\nclass AFog : public AActor {\n    GENERATED_BODY()\n\npublic:\n    AFog() { RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT(\"Root\")); }\n};\n\n// Level.cpp\n#include \"Guests.h\"\n#include \"EngineUtils.h\"\n\nAPerson* FindNearest(UWorld* World, const FVector& From) {\n    APerson* Nearest = nullptr;\n    double Best = TNumericLimits<double>::Max();\n    for (TActorIterator<APerson> It(World); It; ++It) {\n        const double Distance = FVector::Dist(From, It->GetActorLocation());\n        if (Distance >= Best) continue;\n        Best = Distance;\n        Nearest = *It;\n    }\n    return Nearest;\n}\n\nvoid PlayLevel(UWorld* World) {\n    UE_LOG(LogTemp, Log, TEXT(\"%s\"), FindNearest(World, FVector::ZeroVector) ? TEXT(\"кто-то есть\") : TEXT(\"пусто\"));\n\n    World->SpawnActor<AFog>(FVector(10.f, 0.f, 0.f));\n    APerson* Ren = World->SpawnActor<APerson>(FVector(0.f, 900.f, 0.f));\n    Ren->Who = TEXT(\"Рен\");\n    APerson* Kai = World->SpawnActor<APerson>();\n    Kai->Who = TEXT(\"Кай\");\n    Kai->SetActorLocation(FVector(300.f, 0.f, 0.f));\n\n    UE_LOG(LogTemp, Log, TEXT(\"Свет на: %s\"), *FindNearest(World, FVector::ZeroVector)->Who);\n}\n",
+  "explanation": "Лучший найденный и лучшее расстояние: этот приём ты встретишь в каждом втором игровом классе.",
+  "difficulty": "hard"
+}

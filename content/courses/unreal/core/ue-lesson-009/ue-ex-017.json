@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ue-ex-017",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Сундук с монетами",
+  "purpose": "Создать несколько актёров по выбранному классу.",
+  "statement": "`Open` создаёт `Count` предметов класса `LootClass`, каждый на `50` см правее прежнего, начиная от нуля, и выводит имя и место.",
+  "starterCode": "// Loot.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Loot.generated.h\"\n\nUCLASS()\nclass ALoot : public AActor {\n    GENERATED_BODY()\n\npublic:\n    ALoot() { RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT(\"Root\")); }\n};\n\nUCLASS()\nclass ACoin : public ALoot {\n    GENERATED_BODY()\n};\n\nUCLASS()\nclass ASpider : public ALoot {\n    GENERATED_BODY()\n};\n\nUCLASS()\nclass AChest : public AActor {\n    GENERATED_BODY()\n\npublic:\n    UPROPERTY(EditAnywhere)\n    TSubclassOf<ALoot> LootClass;\n\n    void Open(int32 Count) {\n        for (int32 Index = 0; Index < Count; ++Index) {\n            ALoot* Loot = GetWorld()->SpawnActor<ACoin>();\n            if (Loot) UE_LOG(LogTemp, Log, TEXT(\"%s %s\"), *Loot->GetName(), *Loot->GetActorLocation().ToString());\n        }\n    }\n};\n\n// Level.cpp\n#include \"Loot.h\"\n\nvoid PlayLevel(UWorld* World) {\n    AChest* Chest = World->SpawnActor<AChest>();\n    SetInDetails(Chest, TEXT(\"LootClass\"), TEXT(\"Coin\"));\n    Chest->Open(3);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "LogTemp: Coin_0 X=0.000 Y=0.000 Z=0.000\nLogTemp: Coin_1 X=0.000 Y=50.000 Z=0.000\nLogTemp: Coin_2 X=0.000 Y=100.000 Z=0.000\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "TEXT(\"Coin\")",
+          "to": "TEXT(\"Spider\")"
+        }
+      ],
+      "expectedStdout": "LogTemp: Spider_0 X=0.000 Y=0.000 Z=0.000\nLogTemp: Spider_1 X=0.000 Y=50.000 Z=0.000\nLogTemp: Spider_2 X=0.000 Y=100.000 Z=0.000\n"
+    }
+  ],
+  "hints": [
+    "Место: `FVector(0.f, 50.f * Index, 0.f)`.",
+    "Создаёт `GetWorld()->SpawnActor<ALoot>(LootClass, Place)`.",
+    "ALoot* Loot = GetWorld()->SpawnActor<ALoot>(LootClass, FVector(0.f, 50.f * Index, 0.f));"
+  ],
+  "solution": "// Loot.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Loot.generated.h\"\n\nUCLASS()\nclass ALoot : public AActor {\n    GENERATED_BODY()\n\npublic:\n    ALoot() { RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT(\"Root\")); }\n};\n\nUCLASS()\nclass ACoin : public ALoot {\n    GENERATED_BODY()\n};\n\nUCLASS()\nclass ASpider : public ALoot {\n    GENERATED_BODY()\n};\n\nUCLASS()\nclass AChest : public AActor {\n    GENERATED_BODY()\n\npublic:\n    UPROPERTY(EditAnywhere)\n    TSubclassOf<ALoot> LootClass;\n\n    void Open(int32 Count) {\n        for (int32 Index = 0; Index < Count; ++Index) {\n            ALoot* Loot = GetWorld()->SpawnActor<ALoot>(LootClass, FVector(0.f, 50.f * Index, 0.f));\n            if (Loot) UE_LOG(LogTemp, Log, TEXT(\"%s %s\"), *Loot->GetName(), *Loot->GetActorLocation().ToString());\n        }\n    }\n};\n\n// Level.cpp\n#include \"Loot.h\"\n\nvoid PlayLevel(UWorld* World) {\n    AChest* Chest = World->SpawnActor<AChest>();\n    SetInDetails(Chest, TEXT(\"LootClass\"), TEXT(\"Coin\"));\n    Chest->Open(3);\n}\n",
+  "explanation": "Сундук не знает, что внутри: монеты, пирожки или пауки. Решит тот, кто заполнит поле.",
+  "difficulty": "easy"
+}

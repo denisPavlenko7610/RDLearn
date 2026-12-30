@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ue-ex-006",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Цена зависит от редактора",
+  "purpose": "Посчитать производное значение тогда, когда поля уже заполнены.",
+  "statement": "Автомат считает `Total` в конструкторе и не видит числа из редактора. Перенеси расчёт туда, где поля уже настроены, и выведи `Итого: <Total>`.",
+  "starterCode": "// Vending.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Vending.generated.h\"\n\nUCLASS()\nclass AVending : public AActor {\n    GENERATED_BODY()\n\npublic:\n    AVending() { Total = Price * Count; }\n\n    UPROPERTY(EditAnywhere, Category = \"Автомат\")\n    int32 Price = 50;\n\n    UPROPERTY(EditAnywhere, Category = \"Автомат\")\n    int32 Count = 1;\n\n    UPROPERTY(VisibleAnywhere, Category = \"Автомат\")\n    int32 Total = 0;\n\nprotected:\n    virtual void BeginPlay() override {\n        Super::BeginPlay();\n        UE_LOG(LogTemp, Log, TEXT(\"Итого: %d\"), Total);\n    }\n};\n\n// Level.cpp\n#include \"Vending.h\"\n\nvoid PlayLevel(UWorld* World) {\n    AVending* Vending = World->SpawnActor<AVending>();\n    SetInDetails(Vending, TEXT(\"Count\"), TEXT(\"4\"));\n    Play(World, 1.f);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "LogTemp: Итого: 200\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "TEXT(\"Count\"), TEXT(\"4\")",
+          "to": "TEXT(\"Count\"), TEXT(\"10\")"
+        }
+      ],
+      "expectedStdout": "LogTemp: Итого: 500\n"
+    }
+  ],
+  "hints": [
+    "В конструкторе ещё стоят числа из кода.",
+    "Расчёт и вывод перенеси в `BeginPlay`.",
+    "Total = Price * Count;"
+  ],
+  "solution": "// Vending.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Vending.generated.h\"\n\nUCLASS()\nclass AVending : public AActor {\n    GENERATED_BODY()\n\npublic:\n\n    UPROPERTY(EditAnywhere, Category = \"Автомат\")\n    int32 Price = 50;\n\n    UPROPERTY(EditAnywhere, Category = \"Автомат\")\n    int32 Count = 1;\n\n    UPROPERTY(VisibleAnywhere, Category = \"Автомат\")\n    int32 Total = 0;\n\nprotected:\n    virtual void BeginPlay() override {\n        Super::BeginPlay();\n        Total = Price * Count;\n        UE_LOG(LogTemp, Log, TEXT(\"Итого: %d\"), Total);\n    }\n};\n\n// Level.cpp\n#include \"Vending.h\"\n\nvoid PlayLevel(UWorld* World) {\n    AVending* Vending = World->SpawnActor<AVending>();\n    SetInDetails(Vending, TEXT(\"Count\"), TEXT(\"4\"));\n    Play(World, 1.f);\n}\n",
+  "explanation": "Конструктор готовит образец класса задолго до игры. Всё, что зависит от настроек, считают в `BeginPlay`.",
+  "difficulty": "medium"
+}

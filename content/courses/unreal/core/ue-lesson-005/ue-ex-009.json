@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ue-ex-009",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Заголовок не по форме",
+  "purpose": "Поправить заголовок по сообщениям UHT.",
+  "statement": "В заголовке три ошибки. Запусти, прочитай сообщение и чини по одной, пока робот не заговорит.",
+  "starterCode": "// Robot.h\n#pragma once\n#include \"Robot.generated.h\"\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n\nUCLASS()\nclass URobot : public AActor {\npublic:\n    virtual void BeginPlay() override {\n        Super::BeginPlay();\n        UE_LOG(LogTemp, Log, TEXT(\"%s\"), TEXT(\"Готов\"));\n    }\n};\n\n// Level.cpp\n#include \"Robot.h\"\n\nvoid PlayLevel(UWorld* World) {\n    World->SpawnActor<URobot>();\n    Play(World, 1.f);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "LogTemp: Готов\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "TEXT(\"Готов\")",
+          "to": "TEXT(\"Собран\")"
+        }
+      ],
+      "expectedStdout": "LogTemp: Собран\n"
+    }
+  ],
+  "hints": [
+    "Имя актёра начинается с `A`.",
+    "`Robot.generated.h` последний, а внутри класса нужна ещё одна строка.",
+    "class ARobot : public AActor {"
+  ],
+  "solution": "// Robot.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Robot.generated.h\"\n\nUCLASS()\nclass ARobot : public AActor {\n    GENERATED_BODY()\n\npublic:\n    virtual void BeginPlay() override {\n        Super::BeginPlay();\n        UE_LOG(LogTemp, Log, TEXT(\"%s\"), TEXT(\"Готов\"));\n    }\n};\n\n// Level.cpp\n#include \"Robot.h\"\n\nvoid PlayLevel(UWorld* World) {\n    World->SpawnActor<ARobot>();\n    Play(World, 1.f);\n}\n",
+  "explanation": "Все три ошибки видно по сообщению. Гадать не нужно, нужно читать.",
+  "difficulty": "easy"
+}

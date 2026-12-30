@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ue-ex-901",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Перекличка мастерской",
+  "purpose": "Дать каждому актёру своё имя и свой ответ.",
+  "request": {
+    "programId": "workshop-roll-call",
+    "speaker": "iona",
+    "mood": "happy",
+    "text": "Я построила мастерскую в движке, а все в ней молчат. Пусть при запуске каждый скажет, кто он и на месте ли его инструмент. Кубический Рен тоже.",
+    "after": {
+      "mood": "laugh",
+      "text": "Все на месте, кроме отвёртки Рена. Даже в кубиках она потерялась."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Теперь отвёртка нашлась. Зато пропал Кай. Кубики, соберитесь!"
+    }
+  },
+  "statement": "У актёра `AWorker` есть поля `Who` (`FString`) и `bHasTool` (`bool`). В `BeginPlay` выведи `<Who>: на месте`, если инструмент есть. Иначе предупреждение `<Who>: где инструмент?`.",
+  "starterCode": "// Worker.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Worker.generated.h\"\n\nUCLASS()\nclass AWorker : public AActor {\n    GENERATED_BODY()\n\npublic:\n    FString Who;\n    bool bHasTool = true;\n\nprotected:\n    virtual void BeginPlay() override;\n};\n\n// Worker.cpp\n#include \"Worker.h\"\n\nvoid AWorker::BeginPlay() {\n    Super::BeginPlay();\n    UE_LOG(LogTemp, Log, TEXT(\"%s: на месте\"), *GetName());\n}\n\n// Level.cpp\n#include \"Worker.h\"\n\nvoid PlayLevel(UWorld* World) {\n    AWorker* Mira = World->SpawnActor<AWorker>();\n    Mira->Who = TEXT(\"Мира\");\n    AWorker* Ren = World->SpawnActor<AWorker>();\n    Ren->Who = TEXT(\"Рен\");\n    Ren->bHasTool = false;\n    Play(World, 1.f);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "LogTemp: Мира: на месте\nLogTemp: Warning: Рен: где инструмент?\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Ren->bHasTool = false",
+          "to": "Ren->bHasTool = true"
+        }
+      ],
+      "expectedStdout": "LogTemp: Мира: на месте\nLogTemp: Рен: на месте\n"
+    }
+  ],
+  "hints": [
+    "Поля строки тоже передают со звёздочкой: `*Who`.",
+    "Предупреждение: `UE_LOG(LogTemp, Warning, …)`.",
+    "if (bHasTool) {"
+  ],
+  "solution": "// Worker.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Worker.generated.h\"\n\nUCLASS()\nclass AWorker : public AActor {\n    GENERATED_BODY()\n\npublic:\n    FString Who;\n    bool bHasTool = true;\n\nprotected:\n    virtual void BeginPlay() override;\n};\n\n// Worker.cpp\n#include \"Worker.h\"\n\nvoid AWorker::BeginPlay() {\n    Super::BeginPlay();\n    if (bHasTool) {\n        UE_LOG(LogTemp, Log, TEXT(\"%s: на месте\"), *Who);\n    } else {\n        UE_LOG(LogTemp, Warning, TEXT(\"%s: где инструмент?\"), *Who);\n    }\n}\n\n// Level.cpp\n#include \"Worker.h\"\n\nvoid PlayLevel(UWorld* World) {\n    AWorker* Mira = World->SpawnActor<AWorker>();\n    Mira->Who = TEXT(\"Мира\");\n    AWorker* Ren = World->SpawnActor<AWorker>();\n    Ren->Who = TEXT(\"Рен\");\n    Ren->bHasTool = false;\n    Play(World, 1.f);\n}\n",
+  "explanation": "Поля заполнили после `SpawnActor`, но до `Play`. Поэтому в `BeginPlay` они уже готовы. Дальше ты увидишь случай, когда это не так.",
+  "difficulty": "hard"
+}

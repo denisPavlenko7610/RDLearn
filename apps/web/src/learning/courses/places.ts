@@ -247,6 +247,12 @@ export const modulePlaces: Readonly<Record<string, PlaceId>> = {
     'cpp-memory': 'memoryHall',
     'cpp-classes': 'factory',
     'cpp-project': 'hangar',
+    // unreal-core
+    'ue-start': 'cinema',
+    'ue-data': 'archive',
+    'ue-components': 'factory',
+    'ue-game': 'arena',
+    'ue-project': 'hangar',
     // sql-basics
     'sql-select': 'library',
     'sql-summary': 'scales',

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ue-ex-034",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Время вышло",
+  "purpose": "Написать правило с таймером и двумя исходами.",
+  "statement": "Игра длится `Limit` секунд. Собрали все `Goal` монет раньше: `победа`. Время вышло: `время вышло`. После конца игры монеты не считаются и второй исход не выводится.",
+  "starterCode": "// Rush.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/GameModeBase.h\"\n#include \"TimerManager.h\"\n#include \"Rush.generated.h\"\n\nUCLASS()\nclass ARush : public AGameModeBase {\n    GENERATED_BODY()\n\npublic:\n    UPROPERTY(EditDefaultsOnly)\n    float Limit = 5.f;\n\n    UPROPERTY(EditDefaultsOnly)\n    int32 Goal = 3;\n\n    void CollectCoin() {\n        if (++Coins == Goal) UE_LOG(LogTemp, Log, TEXT(\"победа\"));\n    }\n\nprotected:\n    virtual void BeginPlay() override {\n        Super::BeginPlay();\n    }\n\nprivate:\n    void TimeIsUp() { UE_LOG(LogTemp, Log, TEXT(\"время вышло\")); }\n    int32 Coins = 0;\n    FTimerHandle Timer;\n};\n\n// Level.cpp\n#include \"Rush.h\"\n\nvoid PlayLevel(UWorld* World) {\n    const float Pause = 1.f;\n    SetGameMode(World, ARush::StaticClass());\n    Play(World, 0.1f);\n    for (int32 Index = 0; Index < 3; ++Index) {\n        Play(World, Pause);\n        World->GetAuthGameMode<ARush>()->CollectCoin();\n    }\n    Play(World, 5.f);\n    UE_LOG(LogTemp, Log, TEXT(\"занавес\"));\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "LogTemp: победа, монет 3\nLogTemp: занавес\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Pause = 1.f",
+          "to": "Pause = 3.f"
+        }
+      ],
+      "expectedStdout": "LogTemp: время вышло, монет 1\nLogTemp: занавес\n"
+    }
+  ],
+  "hints": [
+    "Таймер заводят в `BeginPlay` правил.",
+    "Поле `bIsOver` закрывает оба пути.",
+    "GetWorldTimerManager().SetTimer(Timer, this, &ARush::TimeIsUp, Limit, false);"
+  ],
+  "solution": "// Rush.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/GameModeBase.h\"\n#include \"TimerManager.h\"\n#include \"Rush.generated.h\"\n\nUCLASS()\nclass ARush : public AGameModeBase {\n    GENERATED_BODY()\n\npublic:\n    UPROPERTY(EditDefaultsOnly)\n    float Limit = 5.f;\n\n    UPROPERTY(EditDefaultsOnly)\n    int32 Goal = 3;\n\n    void CollectCoin() {\n        if (bIsOver) return;\n        if (++Coins == Goal) End(TEXT(\"победа\"));\n    }\n\nprotected:\n    virtual void BeginPlay() override {\n        Super::BeginPlay();\n        GetWorldTimerManager().SetTimer(Timer, this, &ARush::TimeIsUp, Limit, false);\n    }\n\nprivate:\n    void TimeIsUp() {\n        if (!bIsOver) End(TEXT(\"время вышло\"));\n    }\n    void End(const TCHAR* Result) {\n        bIsOver = true;\n        UE_LOG(LogTemp, Log, TEXT(\"%s, монет %d\"), Result, Coins);\n    }\n\n    bool bIsOver = false;\n    int32 Coins = 0;\n    FTimerHandle Timer;\n};\n\n// Level.cpp\n#include \"Rush.h\"\n\nvoid PlayLevel(UWorld* World) {\n    const float Pause = 1.f;\n    SetGameMode(World, ARush::StaticClass());\n    Play(World, 0.1f);\n    for (int32 Index = 0; Index < 3; ++Index) {\n        Play(World, Pause);\n        World->GetAuthGameMode<ARush>()->CollectCoin();\n    }\n    Play(World, 5.f);\n    UE_LOG(LogTemp, Log, TEXT(\"занавес\"));\n}\n",
+  "explanation": "Один конец, один флаг. Без него победа и поражение могли бы прийти в одну секунду.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ue-ex-020",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Здоровье по отдельности",
+  "purpose": "Вынести общее поведение в компонент.",
+  "statement": "Напиши `UHealthComponent`: поле `Health` равно `100`, `Damage(Amount)` уменьшает его, но не ниже нуля. Когда стало `0`, выводит `<имя хозяина> сломан` и уничтожает хозяина. По сломанному ещё раз не бьют.",
+  "starterCode": "// HealthComponent.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"Components/ActorComponent.h\"\n#include \"HealthComponent.generated.h\"\n\nUCLASS()\nclass UHealthComponent : public UActorComponent {\n    GENERATED_BODY()\n\npublic:\n    UPROPERTY(EditAnywhere)\n    int32 Health = 100;\n\n    void Damage(int32 Amount) {\n        Health -= Amount;\n    }\n};\n\n// Crate.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"HealthComponent.h\"\n#include \"Crate.generated.h\"\n\nUCLASS()\nclass ACrate : public AActor {\n    GENERATED_BODY()\n\npublic:\n    ACrate() { Health = CreateDefaultSubobject<UHealthComponent>(TEXT(\"Health\")); }\n\n    UPROPERTY(VisibleAnywhere)\n    TObjectPtr<UHealthComponent> Health;\n};\n\n// Level.cpp\n#include \"Crate.h\"\n\nvoid PlayLevel(UWorld* World) {\n    int32 Amount = 60;\n    ACrate* Crate = World->SpawnActor<ACrate>();\n    UHealthComponent* Health = Crate->Health;\n    for (int32 Index = 0; Index < 3; ++Index) {\n        Health->Damage(Amount);\n        UE_LOG(LogTemp, Log, TEXT(\"%d, цел: %d\"), Health->Health, IsValid(Crate));\n    }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "LogTemp: 40, цел: 1\nLogTemp: Crate_0 сломан\nLogTemp: 0, цел: 0\nLogTemp: 0, цел: 0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Amount = 60",
+          "to": "Amount = 30"
+        }
+      ],
+      "expectedStdout": "LogTemp: 70, цел: 1\nLogTemp: 40, цел: 1\nLogTemp: 10, цел: 1\n"
+    }
+  ],
+  "hints": [
+    "Не ниже нуля: `FMath::Max(Health - Amount, 0)`.",
+    "Хозяин: `GetOwner()`, уничтожить: `GetOwner()->Destroy()`.",
+    "if (Health == 0) return;"
+  ],
+  "solution": "// HealthComponent.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"Components/ActorComponent.h\"\n#include \"HealthComponent.generated.h\"\n\nUCLASS()\nclass UHealthComponent : public UActorComponent {\n    GENERATED_BODY()\n\npublic:\n    UPROPERTY(EditAnywhere)\n    int32 Health = 100;\n\n    void Damage(int32 Amount) {\n        if (Health == 0) return;\n        Health = FMath::Max(Health - Amount, 0);\n        if (Health > 0) return;\n        UE_LOG(LogTemp, Log, TEXT(\"%s сломан\"), *GetOwner()->GetName());\n        GetOwner()->Destroy();\n    }\n};\n\n// Crate.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"HealthComponent.h\"\n#include \"Crate.generated.h\"\n\nUCLASS()\nclass ACrate : public AActor {\n    GENERATED_BODY()\n\npublic:\n    ACrate() { Health = CreateDefaultSubobject<UHealthComponent>(TEXT(\"Health\")); }\n\n    UPROPERTY(VisibleAnywhere)\n    TObjectPtr<UHealthComponent> Health;\n};\n\n// Level.cpp\n#include \"Crate.h\"\n\nvoid PlayLevel(UWorld* World) {\n    int32 Amount = 60;\n    ACrate* Crate = World->SpawnActor<ACrate>();\n    UHealthComponent* Health = Crate->Health;\n    for (int32 Index = 0; Index < 3; ++Index) {\n        Health->Damage(Amount);\n        UE_LOG(LogTemp, Log, TEXT(\"%d, цел: %d\"), Health->Health, IsValid(Crate));\n    }\n}\n",
+  "explanation": "Теперь ломается всё, чему дали этот компонент: ящик, робот, табуретка Рена.",
+  "difficulty": "medium"
+}

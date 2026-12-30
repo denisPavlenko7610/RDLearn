@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ue-ex-014",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Кто вышел за край",
+  "purpose": "Убрать элементы по условию, не ломая обход.",
+  "statement": "Удали из списка всех, кто ушёл дальше `Radius` от нуля, и выведи, сколько ушло и сколько осталось. Сейчас удаление идёт прямо в обходе, и движок сердится.",
+  "starterCode": "#include \"CoreMinimal.h\"\n\nvoid PlayLevel(UWorld* World) {\n    const float Radius = 100.f;\n    TArray<FVector> Places{FVector(50, 0, 0), FVector(300, 0, 0), FVector(0, 400, 0), FVector(60, 60, 0)};\n    int32 Gone = 0;\n    for (const FVector& Place : Places) {\n        if (Place.Size() > Radius) Gone += Places.Remove(Place);\n    }\n    UE_LOG(LogTemp, Log, TEXT(\"ушло %d, осталось %d\"), Gone, Places.Num());\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "LogTemp: ушло 2, осталось 2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Radius = 100.f",
+          "to": "Radius = 350.f"
+        }
+      ],
+      "expectedStdout": "LogTemp: ушло 1, осталось 3\n"
+    }
+  ],
+  "hints": [
+    "Нужен `RemoveAll` с условием.",
+    "Расстояние от нуля это длина вектора: `Place.Size()`.",
+    "const int32 Gone = Places.RemoveAll([Radius](const FVector& Place) { return Place.Size() > Radius; });"
+  ],
+  "solution": "#include \"CoreMinimal.h\"\n\nvoid PlayLevel(UWorld* World) {\n    const float Radius = 100.f;\n    TArray<FVector> Places{FVector(50, 0, 0), FVector(300, 0, 0), FVector(0, 400, 0), FVector(60, 60, 0)};\n    const int32 Gone = Places.RemoveAll([Radius](const FVector& Place) { return Place.Size() > Radius; });\n    UE_LOG(LogTemp, Log, TEXT(\"ушло %d, осталось %d\"), Gone, Places.Num());\n}\n",
+  "explanation": "`RemoveAll` проходит список один раз и сам возвращает, сколько убрал.",
+  "difficulty": "medium"
+}

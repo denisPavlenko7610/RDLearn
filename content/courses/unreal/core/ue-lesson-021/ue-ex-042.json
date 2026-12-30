@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ue-ex-042",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Один файл, два меча",
+  "purpose": "Отделить общие данные от личного состояния.",
+  "statement": "Меч ржавеет: каждый удар тупит **только его** на `2`, но не ниже `1`. Сейчас ржавеют все мечи сразу. Файл `Data` не меняй. Удар выводит `<имя меча>: <урон>` до затупления.",
+  "starterCode": "// Sword.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"Engine/DataAsset.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Sword.generated.h\"\n\nUCLASS()\nclass USwordData : public UPrimaryDataAsset {\n    GENERATED_BODY()\n\npublic:\n    UPROPERTY(EditDefaultsOnly)\n    int32 Damage = 10;\n};\n\nUCLASS()\nclass ASword : public AActor {\n    GENERATED_BODY()\n\npublic:\n    UPROPERTY(EditAnywhere)\n    TObjectPtr<USwordData> Data;\n\n    void Hit() {\n        UE_LOG(LogTemp, Log, TEXT(\"%s: %d\"), *GetName(), Data->Damage);\n        Data->Damage -= 2;\n    }\n};\n\n// Level.cpp\n#include \"Sword.h\"\n\nvoid PlayLevel(UWorld* World) {\n    USwordData* Data = NewObject<USwordData>();\n    ASword* First = World->SpawnActor<ASword>();\n    ASword* Second = World->SpawnActor<ASword>();\n    First->Data = Data;\n    Second->Data = Data;\n    First->Hit();\n    First->Hit();\n    Second->Hit();\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "LogTemp: Sword_0: 10\nLogTemp: Sword_0: 8\nLogTemp: Sword_1: 10\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Damage = 10",
+          "to": "Damage = 3"
+        }
+      ],
+      "expectedStdout": "LogTemp: Sword_0: 3\nLogTemp: Sword_0: 1\nLogTemp: Sword_1: 3\n"
+    }
+  ],
+  "hints": [
+    "Заведи поле `Rust` у меча.",
+    "Урон: `FMath::Max(Data->Damage - Rust, 1)`.",
+    "Rust += 2;"
+  ],
+  "solution": "// Sword.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"Engine/DataAsset.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Sword.generated.h\"\n\nUCLASS()\nclass USwordData : public UPrimaryDataAsset {\n    GENERATED_BODY()\n\npublic:\n    UPROPERTY(EditDefaultsOnly)\n    int32 Damage = 10;\n};\n\nUCLASS()\nclass ASword : public AActor {\n    GENERATED_BODY()\n\npublic:\n    UPROPERTY(EditAnywhere)\n    TObjectPtr<USwordData> Data;\n\n    void Hit() {\n        UE_LOG(LogTemp, Log, TEXT(\"%s: %d\"), *GetName(), FMath::Max(Data->Damage - Rust, 1));\n        Rust += 2;\n    }\n\nprivate:\n    int32 Rust = 0;\n};\n\n// Level.cpp\n#include \"Sword.h\"\n\nvoid PlayLevel(UWorld* World) {\n    USwordData* Data = NewObject<USwordData>();\n    ASword* First = World->SpawnActor<ASword>();\n    ASword* Second = World->SpawnActor<ASword>();\n    First->Data = Data;\n    Second->Data = Data;\n    First->Hit();\n    First->Hit();\n    Second->Hit();\n}\n",
+  "explanation": "Общее в файле, личное в актёре. Этот раздел спасает от самых странных ошибок баланса.",
+  "difficulty": "medium"
+}

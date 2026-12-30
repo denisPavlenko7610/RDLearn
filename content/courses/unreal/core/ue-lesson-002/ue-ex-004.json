@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ue-ex-004",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Свеча догорает",
+  "purpose": "Остановить Tick, когда работа закончена.",
+  "statement": "Свеча тает на `2` см в секунду. Когда `Length` дойдёт до нуля, поставь ровно `0`, выведи `Темно` и выключи `Tick` через `SetActorTickEnabled(false)`. Слово должно появиться один раз.",
+  "starterCode": "// Candle.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Candle.generated.h\"\n\nUCLASS()\nclass ACandle : public AActor {\n    GENERATED_BODY()\n\npublic:\n    virtual void Tick(float DeltaTime) override {\n        Super::Tick(DeltaTime);\n    }\n\n    float Length = 5.f;\n};\n\n// Level.cpp\n#include \"Candle.h\"\n\nvoid PlayLevel(UWorld* World) {\n    ACandle* Candle = World->SpawnActor<ACandle>();\n    Play(World, 1.f, 8);\n    UE_LOG(LogTemp, Log, TEXT(\"Осталось %.1f\"), Candle->Length);\n    Play(World, 4.f, 8);\n    UE_LOG(LogTemp, Log, TEXT(\"Осталось %.1f\"), Candle->Length);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "LogTemp: Осталось 3.0\nLogTemp: Темно\nLogTemp: Осталось 0.0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Length = 5.f",
+          "to": "Length = 9.f"
+        }
+      ],
+      "expectedStdout": "LogTemp: Осталось 7.0\nLogTemp: Темно\nLogTemp: Осталось 0.0\n"
+    }
+  ],
+  "hints": [
+    "Включи `Tick` в конструкторе.",
+    "Сначала уменьши, потом проверь: `if (Length <= 0.f)`.",
+    "SetActorTickEnabled(false);"
+  ],
+  "solution": "// Candle.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Candle.generated.h\"\n\nUCLASS()\nclass ACandle : public AActor {\n    GENERATED_BODY()\n\npublic:\n    ACandle() { PrimaryActorTick.bCanEverTick = true; }\n\n    virtual void Tick(float DeltaTime) override {\n        Super::Tick(DeltaTime);\n        Length -= 2.f * DeltaTime;\n        if (Length <= 0.f) {\n            Length = 0.f;\n            UE_LOG(LogTemp, Log, TEXT(\"Темно\"));\n            SetActorTickEnabled(false);\n        }\n    }\n\n    float Length = 5.f;\n};\n\n// Level.cpp\n#include \"Candle.h\"\n\nvoid PlayLevel(UWorld* World) {\n    ACandle* Candle = World->SpawnActor<ACandle>();\n    Play(World, 1.f, 8);\n    UE_LOG(LogTemp, Log, TEXT(\"Осталось %.1f\"), Candle->Length);\n    Play(World, 4.f, 8);\n    UE_LOG(LogTemp, Log, TEXT(\"Осталось %.1f\"), Candle->Length);\n}\n",
+  "explanation": "Свеча больше не занимает время движка. Мелочь, но из таких мелочей и складываются кадры.",
+  "difficulty": "medium"
+}

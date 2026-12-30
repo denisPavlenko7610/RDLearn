@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ue-ex-024",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Три, два, пуск",
+  "purpose": "Повторять действие и остановиться в нужный момент.",
+  "statement": "Ракета каждую секунду выводит число: `3`, `2`, `1`, потом `пуск` и останавливает таймер. Начало отсчёта в поле `Count`.",
+  "starterCode": "// Rocket.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"TimerManager.h\"\n#include \"Rocket.generated.h\"\n\nUCLASS()\nclass ARocket : public AActor {\n    GENERATED_BODY()\n\npublic:\n    int32 Count = 3;\n\nprotected:\n    virtual void BeginPlay() override {\n        Super::BeginPlay();\n        GetWorldTimerManager().SetTimer(Timer, this, &ARocket::Step, 1.f, true);\n    }\n\n    void Step() {\n        UE_LOG(LogTemp, Log, TEXT(\"%d\"), Count);\n    }\n\n    FTimerHandle Timer;\n};\n\n// Level.cpp\n#include \"Rocket.h\"\n\nvoid PlayLevel(UWorld* World) {\n    World->SpawnActor<ARocket>();\n    Play(World, 7.f);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "LogTemp: 3\nLogTemp: 2\nLogTemp: 1\nLogTemp: пуск\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Count = 3",
+          "to": "Count = 1"
+        }
+      ],
+      "expectedStdout": "LogTemp: 1\nLogTemp: пуск\n"
+    }
+  ],
+  "hints": [
+    "Повтор: последний параметр `true`.",
+    "Остановить: `GetWorldTimerManager().ClearTimer(Timer)`.",
+    "if (Count == 0) {"
+  ],
+  "solution": "// Rocket.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"TimerManager.h\"\n#include \"Rocket.generated.h\"\n\nUCLASS()\nclass ARocket : public AActor {\n    GENERATED_BODY()\n\npublic:\n    int32 Count = 3;\n\nprotected:\n    virtual void BeginPlay() override {\n        Super::BeginPlay();\n        GetWorldTimerManager().SetTimer(Timer, this, &ARocket::Step, 1.f, true);\n    }\n\n    void Step() {\n        if (Count == 0) {\n            UE_LOG(LogTemp, Log, TEXT(\"пуск\"));\n            GetWorldTimerManager().ClearTimer(Timer);\n            return;\n        }\n        UE_LOG(LogTemp, Log, TEXT(\"%d\"), Count--);\n    }\n\n    FTimerHandle Timer;\n};\n\n// Level.cpp\n#include \"Rocket.h\"\n\nvoid PlayLevel(UWorld* World) {\n    World->SpawnActor<ARocket>();\n    Play(World, 7.f);\n}\n",
+  "explanation": "Без `ClearTimer` ракета взлетала бы каждую секунду. Красиво, но дорого.",
+  "difficulty": "medium"
+}

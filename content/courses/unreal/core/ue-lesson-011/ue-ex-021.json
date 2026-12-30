@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ue-ex-021",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Монета",
+  "purpose": "Обработать касание и исчезнуть.",
+  "statement": "Монета при касании персонажа выводит `+1` и исчезает. Всех остальных она не замечает.",
+  "starterCode": "// Coin.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"GameFramework/Character.h\"\n#include \"Components/SphereComponent.h\"\n#include \"Coin.generated.h\"\n\nUCLASS()\nclass ACoin : public AActor {\n    GENERATED_BODY()\n\npublic:\n    ACoin() {\n        Sphere = CreateDefaultSubobject<USphereComponent>(TEXT(\"Sphere\"));\n        Sphere->SetSphereRadius(50.f);\n        RootComponent = Sphere;\n    }\n\nprotected:\n    virtual void BeginPlay() override {\n        Super::BeginPlay();\n        Sphere->OnComponentBeginOverlap.AddDynamic(this, &ACoin::OnTouch);\n    }\n\n    UFUNCTION()\n    void OnTouch(UPrimitiveComponent* Part, AActor* Other, UPrimitiveComponent* OtherPart, int32 Index, bool bFromSweep, const FHitResult& Hit) {\n        UE_LOG(LogTemp, Log, TEXT(\"коснулся %s\"), *Other->GetName());\n    }\n\n    UPROPERTY(VisibleAnywhere)\n    TObjectPtr<USphereComponent> Sphere;\n};\n\n// Level.cpp\n#include \"Coin.h\"\n\nvoid PlayLevel(UWorld* World) {\n    ACoin* Coin = World->SpawnActor<ACoin>();\n    Play(World, 0.1f);\n    World->SpawnActor<ACharacter>(FVector(5.f, 0.f, 0.f));\n    Play(World, 0.1f);\n    UE_LOG(LogTemp, Log, TEXT(\"монета цела: %d\"), IsValid(Coin));\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "LogTemp: +1\nLogTemp: монета цела: 0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "World->SpawnActor<ACharacter>(FVector(5.f, 0.f, 0.f));",
+          "to": "World->SpawnActor<ACoin>(FVector(5.f, 0.f, 0.f));"
+        }
+      ],
+      "expectedStdout": "LogTemp: монета цела: 1\n"
+    }
+  ],
+  "hints": [
+    "Проверь гостя: `if (!Cast<ACharacter>(Other)) return;`.",
+    "Исчезнуть: `Destroy()`.",
+    "UE_LOG(LogTemp, Log, TEXT(\"+1\"));"
+  ],
+  "solution": "// Coin.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"GameFramework/Character.h\"\n#include \"Components/SphereComponent.h\"\n#include \"Coin.generated.h\"\n\nUCLASS()\nclass ACoin : public AActor {\n    GENERATED_BODY()\n\npublic:\n    ACoin() {\n        Sphere = CreateDefaultSubobject<USphereComponent>(TEXT(\"Sphere\"));\n        Sphere->SetSphereRadius(50.f);\n        RootComponent = Sphere;\n    }\n\nprotected:\n    virtual void BeginPlay() override {\n        Super::BeginPlay();\n        Sphere->OnComponentBeginOverlap.AddDynamic(this, &ACoin::OnTouch);\n    }\n\n    UFUNCTION()\n    void OnTouch(UPrimitiveComponent* Part, AActor* Other, UPrimitiveComponent* OtherPart, int32 Index, bool bFromSweep, const FHitResult& Hit) {\n        if (!Cast<ACharacter>(Other)) return;\n        UE_LOG(LogTemp, Log, TEXT(\"+1\"));\n        Destroy();\n    }\n\n    UPROPERTY(VisibleAnywhere)\n    TObjectPtr<USphereComponent> Sphere;\n};\n\n// Level.cpp\n#include \"Coin.h\"\n\nvoid PlayLevel(UWorld* World) {\n    ACoin* Coin = World->SpawnActor<ACoin>();\n    Play(World, 0.1f);\n    World->SpawnActor<ACharacter>(FVector(5.f, 0.f, 0.f));\n    Play(World, 0.1f);\n    UE_LOG(LogTemp, Log, TEXT(\"монета цела: %d\"), IsValid(Coin));\n}\n",
+  "explanation": "Монеты больше нет, поэтому второе касание невозможно. Счётчик не удвоится.",
+  "difficulty": "easy"
+}
