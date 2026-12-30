@@ -27,6 +27,35 @@
 > Чем раньше сломалось, тем меньше сервер вообще знает о нас.
 ```
 
+На любой ступени можно ещё и **зависнуть**. Соединение открыто, а ответа нет и не будет. Поэтому у каждого ожидания должен быть предел. В .NET предел несёт `CancellationToken`: его передают в метод, и по сигналу ожидание прерывается.
+
+```csharp run
+using System.Threading;
+using System.Threading.Tasks;
+
+async Task<string> Ask(int answersIn, int patience)
+{
+    using var timeout = new CancellationTokenSource(patience);
+    try
+    {
+        await Task.Delay(answersIn, timeout.Token);
+        return "ответил";
+    }
+    catch (OperationCanceledException)
+    {
+        return "не дождались, идём дальше";
+    }
+}
+
+Console.WriteLine($"быстрый сайт: {await Ask(answersIn: 10, patience: 300)}");
+Console.WriteLine($"молчащий сайт: {await Ask(answersIn: 60_000, patience: 50)}");
+```
+
+```text output
+быстрый сайт: ответил
+молчащий сайт: не дождались, идём дальше
+```
+
 ```pairs bk-q-101
 На какой ступени поломка?
 Забыли продлить домен = имя

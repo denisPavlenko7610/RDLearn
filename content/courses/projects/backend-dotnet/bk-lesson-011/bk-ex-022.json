@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "bk-ex-022",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Не больше трёх сразу",
+  "purpose": "Ограничивать число одновременных дел",
+  "statement": "Двенадцать сайтов по очереди проверять долго, все сразу нельзя. Допиши `RunAll(count, limit)`: запусти `count` проверок так, чтобы одновременно шло не больше `limit`, и верни, сколько их было одновременно в пике.",
+  "starterCode": "using System.Linq;\nusing System.Threading;\nusing System.Threading.Tasks;\n\nint now = 0, peak = 0;\nConsole.WriteLine(await RunAll(12, 3));\n\nasync Task Visit(int site)\n{\n    int running = Interlocked.Increment(ref now);\n    peak = Math.Max(peak, running);\n    await Task.Delay(20);\n    Interlocked.Decrement(ref now);\n}\n\nasync Task<int> RunAll(int count, int limit)\n{\n    // Не больше limit одновременно\n    await Task.WhenAll(Enumerable.Range(1, count + 1).Select(Visit));\n    return peak;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "RunAll(12, 3)",
+          "to": "RunAll(12, 1)"
+        }
+      ],
+      "expectedStdout": "1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "RunAll(12, 3)",
+          "to": "RunAll(2, 5)"
+        }
+      ],
+      "expectedStdout": "2\n"
+    }
+  ],
+  "hints": [
+    "`Parallel.ForEachAsync` принимает `ParallelOptions` с `MaxDegreeOfParallelism`.",
+    "Или возьми `SemaphoreSlim(limit)`: `await gate.WaitAsync()` перед работой и `gate.Release()` в `finally`.",
+    "Метод `Visit` сам считает пик, тебе нужно только правильно его вызвать."
+  ],
+  "solution": "using System.Linq;\nusing System.Threading;\nusing System.Threading.Tasks;\n\nint now = 0, peak = 0;\nConsole.WriteLine(await RunAll(12, 3));\n\nasync Task Visit(int site)\n{\n    int running = Interlocked.Increment(ref now);\n    peak = Math.Max(peak, running);\n    await Task.Delay(20);\n    Interlocked.Decrement(ref now);\n}\n\nasync Task<int> RunAll(int count, int limit)\n{\n    using var gate = new SemaphoreSlim(limit);\n    await Task.WhenAll(Enumerable.Range(1, count).Select(async site =>\n    {\n        await gate.WaitAsync();\n        try\n        {\n            await Visit(site);\n        }\n        finally\n        {\n            gate.Release();\n        }\n    }));\n    return peak;\n}\n",
+  "explanation": "Ограничение защищает и тебя, и соседей: память, порты, базу. Число подбирают измерением, а начинают с десятков.",
+  "difficulty": "hard"
+}

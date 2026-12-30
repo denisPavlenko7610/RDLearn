@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "bk-ex-021",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Когда зайти снова",
+  "purpose": "Проверять чаще, когда это важно",
+  "statement": "Напиши `NextIn(interval, streak)`: если есть сомнения (`streak` больше нуля), вернись через 20 секунд, но не позже обычного интервала. Иначе через обычный интервал.",
+  "starterCode": "Console.WriteLine(NextIn(60, 0));\n\nstatic int NextIn(int interval, int streak)\n{\n    // Есть ли сомнения?\n    return 20;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "60\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "NextIn(60, 0)",
+          "to": "NextIn(60, 1)"
+        }
+      ],
+      "expectedStdout": "20\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "NextIn(60, 0)",
+          "to": "NextIn(15, 2)"
+        }
+      ],
+      "expectedStdout": "15\n"
+    }
+  ],
+  "hints": [
+    "Что меньше: двадцать секунд или интервал?",
+    "`Math.Min(20, interval)`",
+    "`return streak > 0 ? Math.Min(20, interval) : interval;`"
+  ],
+  "solution": "Console.WriteLine(NextIn(60, 0));\n\nstatic int NextIn(int interval, int streak)\n{\n    return streak > 0 ? Math.Min(20, interval) : interval;\n}\n",
+  "explanation": "Без `Min` сайт с проверкой раз в пятнадцать секунд в момент сомнения проверяли бы реже, а не чаще.",
+  "difficulty": "easy"
+}
