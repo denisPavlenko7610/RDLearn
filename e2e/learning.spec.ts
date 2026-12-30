@@ -531,17 +531,18 @@ async function runInPlayground(page: Page, source: string) {
     await runButton.click();
 }
 
-test("runner works again after endless recursion and endless output", async ({
-                                                                                 page,
-                                                                             }) => {
+test("runner works again after endless recursion", async ({page}) => {
     await page.goto("/playground");
     const output = page.locator("#practice-output");
-
     await runInPlayground(page, "void Again() { Again(); } Again();");
     await expect(output).toContainText("Программа остановила среду C#");
     await runInPlayground(page, 'Console.WriteLine("alive 1");');
     await expect(output.locator(".stdout")).toHaveText("alive 1");
+});
 
+test("runner works again after endless output", async ({page}) => {
+    await page.goto("/playground");
+    const output = page.locator("#practice-output");
     await runInPlayground(page, "while (true) { Console.WriteLine(1); }");
     await expect(output).toContainText("Программа вывела слишком много текста");
     await runInPlayground(page, 'Console.WriteLine("alive 2");');
