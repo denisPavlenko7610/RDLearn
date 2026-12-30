@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-082",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Пропуск на входе",
+  "purpose": "Проверить ключ и право перед вызовом инструмента.",
+  "statement": "Допиши `authorize(token, tool)`. Верни `(код, текст)`. `None` или срок `expires <= NOW`: `(401, \"войдите\")`. `audience` может быть строкой или списком, `ME` должен совпасть или быть в списке, иначе `(401, \"чужой ключ\")`. Инструмента нет в `NEED` **или** не хватает права: `(403, \"нельзя\")`. Иначе `(200, token[\"sub\"])`.",
+  "starterCode": "NOW, ME = 100, \"https://port.example/mcp\"\nNEED = {\"find_flight\": \"read\", \"refund\": \"refund\"}\nTOKEN = {\"sub\": \"лада\", \"audience\": ME, \"expires\": 200, \"scopes\": [\"read\"]}\n\ndef authorize(token, tool):\n    return 200, token[\"sub\"]\n\nfor tool in [\"find_flight\", \"refund\", \"drop_all\"]:\n    print(tool, authorize(TOKEN, tool))\nprint(authorize(TOKEN | {\"audience\": [\"https://x\", ME]}, \"find_flight\"))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "find_flight (200, 'лада')\nrefund (403, 'нельзя')\ndrop_all (403, 'нельзя')\n(200, 'лада')\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"audience\": ME,",
+          "to": "\"audience\": ME + \".evil\","
+        }
+      ],
+      "expectedStdout": "find_flight (401, 'чужой ключ')\nrefund (401, 'чужой ключ')\ndrop_all (401, 'чужой ключ')\n(200, 'лада')\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"expires\": 200",
+          "to": "\"expires\": 100"
+        }
+      ],
+      "expectedStdout": "find_flight (401, 'войдите')\nrefund (401, 'войдите')\ndrop_all (401, 'войдите')\n(401, 'войдите')\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "\"scopes\": [\"read\"]",
+          "to": "\"scopes\": [\"read\", \"refund\"]"
+        }
+      ],
+      "expectedStdout": "find_flight (200, 'лада')\nrefund (200, 'лада')\ndrop_all (403, 'нельзя')\n(200, 'лада')\n"
+    }
+  ],
+  "hints": [
+    "Приведи адресата к списку: `[a] if isinstance(a, str) else a`.",
+    "Неизвестный инструмент запрещён, а не разрешён.",
+    "if tool not in NEED or NEED[tool] not in token[\"scopes\"]"
+  ],
+  "solution": "NOW, ME = 100, \"https://port.example/mcp\"\nNEED = {\"find_flight\": \"read\", \"refund\": \"refund\"}\nTOKEN = {\"sub\": \"лада\", \"audience\": ME, \"expires\": 200, \"scopes\": [\"read\"]}\n\ndef authorize(token, tool):\n    if token is None or token[\"expires\"] <= NOW:\n        return 401, \"войдите\"\n    audience = token[\"audience\"]\n    if ME not in ([audience] if isinstance(audience, str) else audience):\n        return 401, \"чужой ключ\"\n    if tool not in NEED or NEED[tool] not in token[\"scopes\"]:\n        return 403, \"нельзя\"\n    return 200, token[\"sub\"]\n\nfor tool in [\"find_flight\", \"refund\", \"drop_all\"]:\n    print(tool, authorize(TOKEN, tool))\nprint(authorize(TOKEN | {\"audience\": [\"https://x\", ME]}, \"find_flight\"))\n",
+  "explanation": "Проверка `ME in \"строка\"` нашла бы и часть адреса: `https://port` внутри `https://port.evil`. Поэтому сначала список.",
+  "difficulty": "medium"
+}

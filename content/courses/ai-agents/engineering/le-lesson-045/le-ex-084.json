@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-084",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Прочитай навык",
+  "purpose": "Разобрать `SKILL.md` и показать агенту только то, что нужно.",
+  "statement": "Допиши `load(text)`. Файл начинается со строки `---`, затем строки `ключ: значение`, снова `---` и тело. Верни `(name, description, тело без пробелов по краям)`. Проверки: нет открывающей или закрывающей черты: `ValueError(\"нет заголовка\")`; нет `name` или `description`: `ValueError(\"нет name\")` или `ValueError(\"нет description\")`; имя не из строчных латинских букв, цифр и дефисов: `ValueError(\"плохое имя\")`. В значении может быть двоеточие.",
+  "starterCode": "import re\n\nSKILL = \"\"\"---\nname: release-notes\ndescription: Заметки к выпуску. Используй так: просят список изменений\n---\n1. Собери изменения.\n2. Раздели на части.\n\"\"\"\n\ndef load(text):\n    return \"\", \"\", text\n\ntry:\n    for part in load(SKILL):\n        print(part)\nexcept ValueError as error:\n    print(\"ошибка:\", error)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "release-notes\nЗаметки к выпуску. Используй так: просят список изменений\n1. Собери изменения.\n2. Раздели на части.\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "name: release-notes",
+          "to": "name: Release Notes"
+        }
+      ],
+      "expectedStdout": "ошибка: плохое имя\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "description: Заметки",
+          "to": "about: Заметки"
+        }
+      ],
+      "expectedStdout": "ошибка: нет description\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "SKILL = \"\"\"---",
+          "to": "SKILL = \"\"\"--"
+        }
+      ],
+      "expectedStdout": "ошибка: нет заголовка\n"
+    }
+  ],
+  "hints": [
+    "`text.split(\"---\\n\", 2)` даст три части, первая пустая.",
+    "`line.partition(\":\")` режет по первому двоеточию.",
+    "re.fullmatch(r\"[a-z0-9-]+\", name)"
+  ],
+  "solution": "import re\n\nSKILL = \"\"\"---\nname: release-notes\ndescription: Заметки к выпуску. Используй так: просят список изменений\n---\n1. Собери изменения.\n2. Раздели на части.\n\"\"\"\n\ndef load(text):\n    parts = text.split(\"---\\n\", 2)\n    if len(parts) != 3 or parts[0]:\n        raise ValueError(\"нет заголовка\")\n    fields = {}\n    for line in parts[1].splitlines():\n        key, _, value = line.partition(\":\")\n        fields[key.strip()] = value.strip()\n    for key in (\"name\", \"description\"):\n        if not fields.get(key):\n            raise ValueError(f\"нет {key}\")\n    if not re.fullmatch(r\"[a-z0-9-]+\", fields[\"name\"]):\n        raise ValueError(\"плохое имя\")\n    return fields[\"name\"], fields[\"description\"], parts[2].strip()\n\ntry:\n    for part in load(SKILL):\n        print(part)\nexcept ValueError as error:\n    print(\"ошибка:\", error)\n",
+  "explanation": "Агенту сначала показывают только имя и описание. Тело понадобится, когда он выберет навык.",
+  "difficulty": "medium"
+}

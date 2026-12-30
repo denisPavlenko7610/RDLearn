@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-081",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Маленький сервер",
+  "purpose": "Обработать сообщения протокола и различить два вида ошибок.",
+  "statement": "Допиши `handle(message)`. `tools/list`: `result` это `{\"tools\": [имена по алфавиту]}`. `tools/call`: вызови функцию из `TOOLS`; успех: `{\"text\": …, \"isError\": False}`; нет инструмента или `ValueError`: `{\"text\": …, \"isError\": True}` с текстом `\"нет инструмента X\"` или текстом ошибки. Другой метод: вместо `result` ключ `error` с `{\"code\": -32601}`. Нет `id` в сообщении: это уведомление, верни `None`. В ответе есть `id`.",
+  "starterCode": "def find(city):\n    if city != \"Север\":\n        raise ValueError(\"есть только Север\")\n    return \"10:00\"\n\nTOOLS = {\"rules\": lambda: \"в наморднике\", \"find\": find}\n\ndef handle(message):\n    return {\"id\": message.get(\"id\"), \"result\": {}}\n\nprint(handle({\"id\": 1, \"method\": \"ping\"}))\nprint(handle({\"id\": 2, \"method\": \"tools/call\", \"params\": {\"name\": \"find\", \"arguments\": {\"city\": \"Луна\"}}}))\nprint(handle({\"method\": \"notifications/cancelled\"}))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "{'id': 1, 'error': {'code': -32601}}\n{'id': 2, 'result': {'text': 'есть только Север', 'isError': True}}\nNone\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"city\": \"Луна\"",
+          "to": "\"city\": \"Север\""
+        }
+      ],
+      "expectedStdout": "{'id': 1, 'error': {'code': -32601}}\n{'id': 2, 'result': {'text': '10:00', 'isError': False}}\nNone\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"method\": \"tools/call\", \"params\": {\"name\": \"find\"",
+          "to": "\"method\": \"tools/call\", \"params\": {\"name\": \"fly\""
+        }
+      ],
+      "expectedStdout": "{'id': 1, 'error': {'code': -32601}}\n{'id': 2, 'result': {'text': 'нет инструмента fly', 'isError': True}}\nNone\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "\"method\": \"ping\"",
+          "to": "\"method\": \"tools/list\""
+        }
+      ],
+      "expectedStdout": "{'id': 1, 'result': {'tools': ['find', 'rules']}}\n{'id': 2, 'result': {'text': 'есть только Север', 'isError': True}}\nNone\n"
+    }
+  ],
+  "hints": [
+    "Проверь `\"id\" not in message` первым делом.",
+    "Собери `result` в ветках, а ответ в конце один.",
+    "return {\"id\": message[\"id\"], \"result\": result}"
+  ],
+  "solution": "def find(city):\n    if city != \"Север\":\n        raise ValueError(\"есть только Север\")\n    return \"10:00\"\n\nTOOLS = {\"rules\": lambda: \"в наморднике\", \"find\": find}\n\ndef handle(message):\n    if \"id\" not in message:\n        return None\n    method, params = message[\"method\"], message.get(\"params\", {})\n    if method == \"tools/list\":\n        result = {\"tools\": sorted(TOOLS)}\n    elif method == \"tools/call\":\n        name = params[\"name\"]\n        if name not in TOOLS:\n            result = {\"text\": f\"нет инструмента {name}\", \"isError\": True}\n        else:\n            try:\n                result = {\"text\": TOOLS[name](**params[\"arguments\"]), \"isError\": False}\n            except ValueError as error:\n                result = {\"text\": str(error), \"isError\": True}\n    else:\n        return {\"id\": message[\"id\"], \"error\": {\"code\": -32601}}\n    return {\"id\": message[\"id\"], \"result\": result}\n\nprint(handle({\"id\": 1, \"method\": \"ping\"}))\nprint(handle({\"id\": 2, \"method\": \"tools/call\", \"params\": {\"name\": \"find\", \"arguments\": {\"city\": \"Луна\"}}}))\nprint(handle({\"method\": \"notifications/cancelled\"}))\n",
+  "explanation": "Уведомлению не отвечают вовсе: у отправителя нет номера, по которому он узнал бы ответ.",
+  "difficulty": "hard"
+}
