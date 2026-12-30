@@ -271,6 +271,57 @@ run([test_usual, test_strong_armor, test_wrong_on_purpose])
 > Хочется видеть **все** поломки сразу, а не чинить по одной.
 ```
 
+## Настоящий pytest
+
+А вот то же самое с настоящим `pytest`. Он сам нашёл обе функции по имени `test_`.
+
+```fastapi run
+def damage(power, armor):
+    return max(0, power - armor)
+
+def test_usual():
+    assert damage(10, 3) == 7
+
+def test_strong_armor():
+    assert damage(2, 9) == 0
+```
+
+```text output
+..                                                                       [100%]
+2 passed
+```
+
+Каждая точка — прошедший тест. Сломаем функцию и посмотрим, что он скажет.
+
+```fastapi run
+def damage(power, armor):
+    return power - armor
+
+def test_usual():
+    assert damage(10, 3) == 7
+
+def test_strong_armor():
+    assert damage(2, 9) == 0
+```
+
+```text output
+.F                                                                       [100%]
+=================================== FAILURES ===================================
+______________________________ test_strong_armor _______________________________
+
+    def test_strong_armor():
+>       assert damage(2, 9) == 0
+E       assert -7 == 0
+E        +  where -7 = damage(2, 9)
+
+main.py:8: AssertionError
+=========================== short test summary info ============================
+FAILED main.py::test_strong_armor - assert -7 == 0
+1 failed, 1 passed
+```
+
+Буква `F` на месте второй точки, а ниже — причина: вышло −7, а ждали ноль.
+
 ## Проверить, что будет ошибка
 
 Плохие данные функция должна отвергнуть. Это тоже проверяют.

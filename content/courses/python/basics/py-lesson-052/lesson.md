@@ -80,6 +80,26 @@ def test_fare(distance, expected):
 > 7
 ```
 
+Запусти настоящий pytest: из одной функции получилось три теста.
+
+```fastapi run
+import pytest
+
+def fare(distance):
+    if distance <= 0:
+        return 0
+    return 30 if distance <= 5 else 30 + (distance - 5) * 4
+
+@pytest.mark.parametrize("distance, expected", [(0, 0), (5, 30), (6, 34)])
+def test_fare(distance, expected):
+    assert fare(distance) == expected
+```
+
+```text output
+...                                                                      [100%]
+3 passed
+```
+
 Запускатель с таблицей легко сделать и самому. В последнем случае ожидание нарочно неверное.
 
 ```python run
@@ -171,6 +191,27 @@ for text in ["12", "²", "٣", "1.5"]:
 = '٣' True
 = '1.5' False
 > Маленькая двойка и арабская тройка для `isdigit` тоже цифры. А `int("²")` упадёт. Тут надёжнее попробовать `int` и поймать ошибку.
+```
+
+В pytest обе идеи складываются: таблица плохих входов и `raises`.
+
+```fastapi run
+import pytest
+
+def parse_count(text):
+    if not text.isdigit():
+        raise ValueError(f"не число: {text!r}")
+    return int(text)
+
+@pytest.mark.parametrize("bad", ["", "-1", "два", " 5"])
+def test_rejects(bad):
+    with pytest.raises(ValueError, match="не число"):
+        parse_count(bad)
+```
+
+```text output
+....                                                                     [100%]
+4 passed
 ```
 
 ```order

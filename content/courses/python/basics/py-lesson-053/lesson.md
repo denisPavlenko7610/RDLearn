@@ -73,6 +73,28 @@ def test_first(inventory):
 > 7-8
 ```
 
+Проверим на настоящем pytest: оба теста проходят, хотя первый менял список.
+
+```fastapi run
+import pytest
+
+@pytest.fixture
+def inventory():
+    return ["карта"]
+
+def test_add(inventory):
+    inventory.append("ключ")
+    assert len(inventory) == 2
+
+def test_first(inventory):
+    assert inventory == ["карта"]
+```
+
+```text output
+..                                                                       [100%]
+2 passed
+```
+
 Чтобы увидеть механику, соберём её сами: посмотрим имена параметров и подставим готовое.
 
 ```python run
@@ -182,6 +204,27 @@ capsys = то, что напечатала программа
 monkeypatch = временную подмену, которая вернётся сама
 caplog = записи журнала
 > Ради них часто и берут pytest.
+```
+```fastapi run
+def save(path, level):
+    path.write_text(str(level), encoding="utf-8")
+
+def greet(name):
+    print("Привет,", name)
+
+def test_save(tmp_path):
+    path = tmp_path / "save.txt"
+    save(path, 7)
+    assert path.read_text(encoding="utf-8") == "7"
+
+def test_greet(capsys):
+    greet("Рен")
+    assert capsys.readouterr().out == "Привет, Рен\n"
+```
+
+```text output
+..                                                                       [100%]
+2 passed
 ```
 
 ## Найди ошибку
