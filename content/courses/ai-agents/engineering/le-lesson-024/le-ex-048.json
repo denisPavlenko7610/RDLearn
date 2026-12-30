@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-048",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "План поиска",
+  "purpose": "Проверить план, который составила модель, и собрать из него условия.",
+  "statement": "Модель вернула JSON: `queries` (список строк), `author`, `year`. Допиши `make_plan(answer)`. Верни словарь: `queries`: непустые, без повторов, в исходном порядке, не больше `LIMIT`; `where`: словарь только с проверенными условиями: `author`, если он есть в `AUTHORS`, и `year`, если это целое число от 2000 до 2026. Если ответ не JSON-объект или запросов не осталось, верни `None`.",
+  "starterCode": "import json\n\nAUTHORS = {\"Вера\", \"Арсен\"}\nLIMIT = 2\n\ndef make_plan(answer):\n    return json.loads(answer)\n\nprint(make_plan('{\"queries\": [\"склад\", \" \", \"склад\", \"ключи\", \"замки\"], \"author\": \"Вера\", \"year\": 2026}'))\nprint(make_plan('{\"queries\": [\"\"], \"author\": null}'))\nprint(make_plan(\"Вот план: склад\"))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "{'queries': ['склад', 'ключи'], 'where': {'author': 'Вера', 'year': 2026}}\nNone\nNone\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"year\": 2026",
+          "to": "\"year\": \"2026\""
+        }
+      ],
+      "expectedStdout": "{'queries': ['склад', 'ключи'], 'where': {'author': 'Вера'}}\nNone\nNone\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "LIMIT = 2",
+          "to": "LIMIT = 1"
+        }
+      ],
+      "expectedStdout": "{'queries': ['склад'], 'where': {'author': 'Вера', 'year': 2026}}\nNone\nNone\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "\"author\": \"Вера\"",
+          "to": "\"author\": \"Верочка\""
+        }
+      ],
+      "expectedStdout": "{'queries': ['склад', 'ключи'], 'where': {'year': 2026}}\nNone\nNone\n"
+    }
+  ],
+  "hints": [
+    "`json.loads` бросает `json.JSONDecodeError`.",
+    "Повторы без потери порядка убирает `dict.fromkeys`.",
+    "`isinstance(True, int)` истинно, поэтому проверяй `type(year) is int`."
+  ],
+  "solution": "import json\n\nAUTHORS = {\"Вера\", \"Арсен\"}\nLIMIT = 2\n\ndef make_plan(answer):\n    try:\n        plan = json.loads(answer)\n    except json.JSONDecodeError:\n        return None\n    if not isinstance(plan, dict):\n        return None\n    texts = [q.strip() for q in plan.get(\"queries\", []) if isinstance(q, str) and q.strip()]\n    queries = list(dict.fromkeys(texts))[:LIMIT]\n    if not queries:\n        return None\n    where = {}\n    if plan.get(\"author\") in AUTHORS:\n        where[\"author\"] = plan[\"author\"]\n    if type(plan.get(\"year\")) is int and 2000 <= plan[\"year\"] <= 2026:\n        where[\"year\"] = plan[\"year\"]\n    return {\"queries\": queries, \"where\": where}\n\nprint(make_plan('{\"queries\": [\"склад\", \" \", \"склад\", \"ключи\", \"замки\"], \"author\": \"Вера\", \"year\": 2026}'))\nprint(make_plan('{\"queries\": [\"\"], \"author\": null}'))\nprint(make_plan(\"Вот план: склад\"))\n",
+  "explanation": "Условие, которое модель придумала, хуже, чем никакого: поиск уверенно вернёт пустоту.",
+  "difficulty": "hard"
+}

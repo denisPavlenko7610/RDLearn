@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-053",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "План с предохранителем",
+  "purpose": "Составить план обновления, который не сотрёт архив из-за сбоя.",
+  "statement": "Допиши `plan(source, index)`: оба словаря `имя: отпечаток`. Верни `(записать, удалить)`: отсортированные списки. Записать: новые и изменённые. Удалить: исчезнувшие. Но если исчезло больше `LIMIT` от числа документов в индексе, верни пустой список удаления и напечатай `\"стоп: исчезло N из M\"`.",
+  "starterCode": "LIMIT = 0.5\n\ndef plan(source, index):\n    return sorted(source), []\n\nINDEX = {\"порт\": \"п1\", \"касса\": \"к1\", \"пирог\": \"я1\"}\nprint(plan({\"порт\": \"п2\", \"касса\": \"к1\", \"буфет\": \"б1\"}, INDEX))\nprint(plan({}, INDEX))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "(['буфет', 'порт'], ['пирог'])\nстоп: исчезло 3 из 3\n([], [])\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"касса\": \"к1\", \"буфет\"",
+          "to": "\"буфет\""
+        }
+      ],
+      "expectedStdout": "стоп: исчезло 2 из 3\n(['буфет', 'порт'], [])\nстоп: исчезло 3 из 3\n([], [])\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "LIMIT = 0.5",
+          "to": "LIMIT = 0.2"
+        }
+      ],
+      "expectedStdout": "стоп: исчезло 1 из 3\n(['буфет', 'порт'], [])\nстоп: исчезло 3 из 3\n([], [])\n"
+    }
+  ],
+  "hints": [
+    "Исчезнувшие: `index.keys() - source.keys()`.",
+    "Новые и изменённые можно найти одним условием: `index.get(name) != mark`.",
+    "if index and len(gone) / len(index) > LIMIT"
+  ],
+  "solution": "LIMIT = 0.5\n\ndef plan(source, index):\n    write = sorted(name for name, mark in source.items() if index.get(name) != mark)\n    gone = sorted(index.keys() - source.keys())\n    if index and len(gone) / len(index) > LIMIT:\n        print(f\"стоп: исчезло {len(gone)} из {len(index)}\")\n        gone = []\n    return write, gone\n\nINDEX = {\"порт\": \"п1\", \"касса\": \"к1\", \"пирог\": \"я1\"}\nprint(plan({\"порт\": \"п2\", \"касса\": \"к1\", \"буфет\": \"б1\"}, INDEX))\nprint(plan({}, INDEX))\n",
+  "explanation": "Новые документы при этом всё равно записаны: добавление безопасно, опасно только удаление.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-049",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Проверь ссылки в тексте",
+  "purpose": "Оставить в ответе только предложения с настоящими ссылками.",
+  "statement": "Допиши `check(answer, count)`. Ответ состоит из предложений через `\". \"`, ссылки вида `[2]` стоят внутри предложения. Верни пару: список предложений, у которых есть хотя бы одна ссылка и **все** номера от 1 до `count`, и отсортированный список чужих номеров без повторов. Точку в конце предложения убери.",
+  "starterCode": "import re\n\nANSWER = \"Собакам можно в намордниках [1]. Порт открыт до 22 [2]. Закрыто по средам [7]. Хорошей поездки.\"\n\ndef check(answer, count):\n    return answer.split(\". \"), []\n\nprint(check(ANSWER, 2))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "(['Собакам можно в намордниках [1]', 'Порт открыт до 22 [2]'], [7])\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "check(ANSWER, 2)",
+          "to": "check(ANSWER, 1)"
+        }
+      ],
+      "expectedStdout": "(['Собакам можно в намордниках [1]'], [2, 7])\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "Закрыто по средам [7]",
+          "to": "Закрыто по средам [1][7][9]"
+        }
+      ],
+      "expectedStdout": "(['Собакам можно в намордниках [1]', 'Порт открыт до 22 [2]'], [7, 9])\n"
+    }
+  ],
+  "hints": [
+    "Номера находит `re.findall(r\"\\[(\\d+)\\]\", sentence)`.",
+    "Перед разбором убери последнюю точку: `answer.rstrip(\".\")`.",
+    "if numbers and all(1 <= n <= count for n in numbers)"
+  ],
+  "solution": "import re\n\nANSWER = \"Собакам можно в намордниках [1]. Порт открыт до 22 [2]. Закрыто по средам [7]. Хорошей поездки.\"\n\ndef check(answer, count):\n    good, strange = [], set()\n    for sentence in answer.rstrip(\".\").split(\". \"):\n        numbers = [int(n) for n in re.findall(r\"\\[(\\d+)\\]\", sentence)]\n        strange.update(n for n in numbers if not 1 <= n <= count)\n        if numbers and all(1 <= n <= count for n in numbers):\n            good.append(sentence)\n    return good, sorted(strange)\n\nprint(check(ANSWER, 2))\n",
+  "explanation": "Предложение без ссылки тоже отброшено: читатель не сможет его проверить.",
+  "difficulty": "medium"
+}

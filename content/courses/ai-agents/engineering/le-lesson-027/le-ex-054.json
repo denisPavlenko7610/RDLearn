@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-054",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Обновление без лишних векторов",
+  "purpose": "Заменить куски документа, посчитав вектор только для новых.",
+  "statement": "Допиши метод `update(document, chunks)` класса `Store`. Векторы одинаковых текстов бери из `self.vectors`, новые считай через `self.embed(список новых текстов)` **одним** вызовом и без повторов в списке; если новых нет, не вызывай. Затем замени куски документа целиком. Верни, сколько векторов посчитано.",
+  "starterCode": "class Store:\n    def __init__(self, embed):\n        self.embed, self.vectors, self.documents = embed, {}, {}\n\n    def update(self, document, chunks):\n        self.documents[document] = chunks\n        return len(chunks)\n\ndef embed(texts):\n    print(\"считаем:\", texts)\n    return [[len(text)] for text in texts]\n\nstore = Store(embed)\nprint(store.update(\"порт\", [\"до 22\", \"собаки можно\"]))\nprint(store.update(\"порт\", [\"до 23\", \"собаки можно\", \"собаки можно\"]))\nprint(store.update(\"двор\", [\"собаки можно\", \"касса\"]))\nprint(store.documents)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "считаем: ['до 22', 'собаки можно']\n2\nсчитаем: ['до 23']\n1\nсчитаем: ['касса']\n1\n{'порт': ['до 23', 'собаки можно', 'собаки можно'], 'двор': ['собаки можно', 'касса']}\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"до 23\", \"собаки можно\", \"собаки можно\"]",
+          "to": "[\"до 22\", \"собаки можно\"]"
+        }
+      ],
+      "expectedStdout": "считаем: ['до 22', 'собаки можно']\n2\n0\nсчитаем: ['касса']\n1\n{'порт': ['до 22', 'собаки можно'], 'двор': ['собаки можно', 'касса']}\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[\"собаки можно\", \"касса\"]",
+          "to": "[\"касса\", \"касса\", \"двор\"]"
+        }
+      ],
+      "expectedStdout": "считаем: ['до 22', 'собаки можно']\n2\nсчитаем: ['до 23']\n1\nсчитаем: ['касса', 'двор']\n2\n{'порт': ['до 23', 'собаки можно', 'собаки можно'], 'двор': ['касса', 'касса', 'двор']}\n"
+    }
+  ],
+  "hints": [
+    "Новые тексты: `[c for c in dict.fromkeys(chunks) if c not in self.vectors]`.",
+    "`embed` возвращает векторы в том же порядке, соедини через `zip`.",
+    "self.vectors.update(zip(new, self.embed(new)))"
+  ],
+  "solution": "class Store:\n    def __init__(self, embed):\n        self.embed, self.vectors, self.documents = embed, {}, {}\n\n    def update(self, document, chunks):\n        new = [chunk for chunk in dict.fromkeys(chunks) if chunk not in self.vectors]\n        if new:\n            self.vectors.update(zip(new, self.embed(new)))\n        self.documents[document] = list(chunks)\n        return len(new)\n\ndef embed(texts):\n    print(\"считаем:\", texts)\n    return [[len(text)] for text in texts]\n\nstore = Store(embed)\nprint(store.update(\"порт\", [\"до 22\", \"собаки можно\"]))\nprint(store.update(\"порт\", [\"до 23\", \"собаки можно\", \"собаки можно\"]))\nprint(store.update(\"двор\", [\"собаки можно\", \"касса\"]))\nprint(store.documents)\n",
+  "explanation": "Документ меняется только в последней строке. Если `embed` упадёт, старые куски останутся на месте.",
+  "difficulty": "hard"
+}

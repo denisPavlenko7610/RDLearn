@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-047",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Береги номера",
+  "purpose": "Не дать переписанному вопросу потерять точные номера.",
+  "statement": "Допиши `safe_rewrite(question, rewrite)`. Вызови `rewrite(question)`. Верни исходный вопрос, если результат пустой (или из одних пробелов), если в нём нет хотя бы одного номера из исходного или если он длиннее исходного больше чем в три раза. Иначе верни результат без пробелов по краям. Номера находит готовая `codes(text)`.",
+  "starterCode": "import re\n\ndef codes(text):\n    return set(re.findall(r\"[А-Я]-\\d+\", text))\n\ndef safe_rewrite(question, rewrite):\n    return rewrite(question)\n\nprint(safe_rewrite(\"А мест на Г-1042 хватит?\", lambda q: \"  Сколько мест на рейсе Г-1042?  \"))\nprint(safe_rewrite(\"А мест на Г-1042 хватит?\", lambda q: \"Сколько мест на рейсе «Чайка» Г-1042?\"))\nprint(safe_rewrite(\"Где?\", lambda q: \"Где находится причал дирижаблей?\"))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Сколько мест на рейсе Г-1042?\nСколько мест на рейсе «Чайка» Г-1042?\nГде?\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "«Чайка» Г-1042",
+          "to": "«Чайка» Г-1043"
+        }
+      ],
+      "expectedStdout": "Сколько мест на рейсе Г-1042?\nА мест на Г-1042 хватит?\nГде?\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "lambda q: \"  Сколько мест на рейсе Г-1042?  \"",
+          "to": "lambda q: \"   \""
+        }
+      ],
+      "expectedStdout": "А мест на Г-1042 хватит?\nСколько мест на рейсе «Чайка» Г-1042?\nГде?\n"
+    }
+  ],
+  "hints": [
+    "Сначала `new = rewrite(question).strip()`.",
+    "`codes(question) <= codes(new)` проверяет, что все номера на месте.",
+    "if not new or not codes(question) <= codes(new) or len(new) > 3 * len(question): return question"
+  ],
+  "solution": "import re\n\ndef codes(text):\n    return set(re.findall(r\"[А-Я]-\\d+\", text))\n\ndef safe_rewrite(question, rewrite):\n    new = rewrite(question).strip()\n    if not new or not codes(question) <= codes(new) or len(new) > 3 * len(question):\n        return question\n    return new\n\nprint(safe_rewrite(\"А мест на Г-1042 хватит?\", lambda q: \"  Сколько мест на рейсе Г-1042?  \"))\nprint(safe_rewrite(\"А мест на Г-1042 хватит?\", lambda q: \"Сколько мест на рейсе «Чайка» Г-1042?\"))\nprint(safe_rewrite(\"Где?\", lambda q: \"Где находится причал дирижаблей?\"))\n",
+  "explanation": "Модель чаще всего портит именно то, что нельзя: номера и фамилии. Такая проверка стоит одну строку.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-050",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Ответ, которому можно верить",
+  "purpose": "Соединить порог поиска, проверку цитат и полезный отказ.",
+  "statement": "Допиши `reply(found, ask)`. `found`: список `(оценка, название, текст)`. Если нет кусков с оценкой не ниже `ENOUGH`, верни `\"Не знаю. Ближе всего: <название лучшего>\"`, а при пустом списке `\"Не знаю\"`; модель не вызывай. Иначе вызови `ask(тексты)` с текстами подходящих кусков, от лучшего. Она вернёт пары `(утверждение, цитата)`. Оставь те, чья цитата дословно есть хотя бы в одном тексте и не пуста, и верни строки `\"утверждение [название]\"` через перевод строки. Если не осталось ни одной, верни `\"Не знаю\"`.",
+  "starterCode": "ENOUGH = 0.5\n\ndef reply(found, ask):\n    return ask([text for _, _, text in found])[0][0]\n\nFOUND = [(0.2, \"Пирог\", \"Мука и яблоки\"), (0.8, \"Порт\", \"Собакам вход разрешён в намордниках\")]\nMODEL = lambda texts: [(\"Можно с собакой\", \"вход разрешён\"), (\"Билет бесплатный\", \"\")]\nprint(reply(FOUND, MODEL))\nprint(reply([], MODEL))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Можно с собакой [Порт]\nНе знаю\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "(0.8, \"Порт\"",
+          "to": "(0.3, \"Порт\""
+        }
+      ],
+      "expectedStdout": "Не знаю. Ближе всего: Порт\nНе знаю\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "(\"Можно с собакой\", \"вход разрешён\")",
+          "to": "(\"Можно с собакой\", \"вход свободный\")"
+        }
+      ],
+      "expectedStdout": "Не знаю\nНе знаю\n"
+    }
+  ],
+  "hints": [
+    "Отсортируй куски по убыванию оценки один раз в начале.",
+    "Название берут у первого текста, где нашлась цитата.",
+    "next((title for _, title, text in good if quote and quote in text), None)"
+  ],
+  "solution": "ENOUGH = 0.5\n\ndef reply(found, ask):\n    found = sorted(found, key=lambda chunk: -chunk[0])\n    good = [chunk for chunk in found if chunk[0] >= ENOUGH]\n    if not good:\n        return f\"Не знаю. Ближе всего: {found[0][1]}\" if found else \"Не знаю\"\n    lines = []\n    for claim, quote in ask([text for _, _, text in good]):\n        title = next((title for _, title, text in good if quote and quote in text), None)\n        if title:\n            lines.append(f\"{claim} [{title}]\")\n    return \"\\n\".join(lines) or \"Не знаю\"\n\nFOUND = [(0.2, \"Пирог\", \"Мука и яблоки\"), (0.8, \"Порт\", \"Собакам вход разрешён в намордниках\")]\nMODEL = lambda texts: [(\"Можно с собакой\", \"вход разрешён\"), (\"Билет бесплатный\", \"\")]\nprint(reply(FOUND, MODEL))\nprint(reply([], MODEL))\n",
+  "explanation": "Модель здесь может ошибиться как угодно: человек увидит только подтверждённое.",
+  "difficulty": "hard"
+}

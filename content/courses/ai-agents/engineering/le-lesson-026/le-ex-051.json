@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-051",
+  "locale": "ru",
+  "revision": 1,
+  "language": "postgres",
+  "kind": "ConsoleOutput",
+  "title": "Поиск с правами",
+  "purpose": "Найти только то, что человеку можно видеть.",
+  "statement": "Верни `document` и `body` кусков организации `port`, которые открыты хотя бы одной из групп `все` и `охрана`. Порядок: по `id`.",
+  "database": "CREATE TABLE chunks (\n    id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    tenant text NOT NULL,\n    document text NOT NULL,\n    body text NOT NULL,\n    groups text[] NOT NULL\n);\nINSERT INTO chunks (tenant, document, body, groups) VALUES\n    ('port', 'Правила', 'Собакам можно в намордниках', '{все}'),\n    ('port', 'Премии', 'Премия дежурных 40 монет', '{бухгалтерия}'),\n    ('port', 'Склад', 'Код ворот меняют в понедельник', '{склад,охрана}'),\n    ('depo', 'Правила', 'В депо с собаками нельзя', '{все}'),\n    ('depo', 'Планы', 'Новая линия к маяку', '{дирекция}');\nCREATE ROLE helper;\nGRANT SELECT, INSERT ON chunks TO helper;\n",
+  "starterCode": "SELECT document, body\nFROM chunks\nWHERE tenant = 'port'\nORDER BY id;\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "document | body\nПравила | Собакам можно в намордниках\nСклад | Код ворот меняют в понедельник\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "UPDATE chunks SET groups = '{охрана}' WHERE document = 'Премии';",
+      "expectedStdout": "document | body\nПравила | Собакам можно в намордниках\nПремии | Премия дежурных 40 монет\nСклад | Код ворот меняют в понедельник\n"
+    },
+    {
+      "id": "other-data-2",
+      "setup": "INSERT INTO chunks (tenant, document, body, groups) VALUES ('depo', 'Посты', 'Смена в 8', '{охрана}');",
+      "expectedStdout": "document | body\nПравила | Собакам можно в намордниках\nСклад | Код ворот меняют в понедельник\n"
+    }
+  ],
+  "hints": [
+    "Общий элемент массивов проверяет `&&`.",
+    "Нужны два условия через `AND`.",
+    "WHERE tenant = 'port' AND groups && ARRAY['все', 'охрана']"
+  ],
+  "solution": "SELECT document, body\nFROM chunks\nWHERE tenant = 'port' AND groups && ARRAY['все', 'охрана']\nORDER BY id;\n",
+  "explanation": "Если бы условие на организацию стояло через `OR`, порт увидел бы правила депо.",
+  "difficulty": "medium"
+}
