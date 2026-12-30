@@ -1,6 +1,6 @@
 import {createHash} from 'node:crypto';
 import {existsSync} from 'node:fs';
-import {mkdir, readFile, readdir, rename, rm, writeFile} from 'node:fs/promises';
+import {mkdir, mkdtemp, readFile, readdir, rename, rm, writeFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {dirname, resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
@@ -178,10 +178,10 @@ export function prepareToolkit(): Promise<{directory: string; version: string}> 
         const name = await version();
         const directory = resolve(root, 'obj/cpp-kit', name);
         if (!existsSync(directory)) {
-            const draft = `${directory}-${process.pid}`;
-            await mkdir(draft, {recursive: true});
+            await mkdir(dirname(directory), {recursive: true});
+            const draft = await mkdtemp(`${directory}-`);
             await build(draft);
-            // Another process could have finished first; its files are the same.
+            // Another process or thread could have finished first; its files are the same.
             await rename(draft, directory).catch(() => rm(draft, {recursive: true}));
         }
         return {directory, version: name};

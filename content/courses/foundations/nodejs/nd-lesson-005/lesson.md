@@ -11,7 +11,7 @@ Node.js держит тысячи соединений, а код выполня
 ```javascript run
 console.log('1. обычный код');
 
-setTimeout(() => console.log('5. таймер'), 20);
+setTimeout(() => console.log('5. таймер'), 200);
 setImmediate(() => console.log('4. setImmediate'));
 Promise.resolve().then(() => console.log('3. промис'));
 process.nextTick(() => console.log('2. nextTick'));
