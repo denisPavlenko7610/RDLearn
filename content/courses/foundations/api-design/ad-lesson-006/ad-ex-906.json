@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "ad-ex-906",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "История чайников",
+  "purpose": "Выгрузить весь список, пока он меняется.",
+  "request": {
+    "programId": "kettle-history",
+    "speaker": "vera",
+    "mood": "laugh",
+    "text": "Я снова выписала «Историю чайников». Пятый раз. Уже знаю её наизусть, спроси меня про носик. Дочитай каталог до конца, пока туда добавляют новинки, и чтобы каждая книга попалась один раз.",
+    "after": {
+      "mood": "happy",
+      "text": "Каталог прочитан! Чайники тоже, но всего раз. Скучаю по носику."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Каждый раз проси страницу после закладки, пока `nextCursor` не станет `null`."
+    }
+  },
+  "statement": "Допиши `readAll()`: начни с закладки `null`, вызывай `getPage(cursor)`, складывай `items` и бери `nextCursor`. Остановись на `null`. Верни все прочитанные номера по порядку. Пока читаешь, каталог сам пополняется.",
+  "starterCode": "let books = [5, 4, 3, 2, 1];\nconst size = 2;\nlet news = 100;\n\nfunction getPage(cursor) {\n    const rows = books.filter(id => cursor === null || id < cursor).slice(0, size + 1);\n    const items = rows.slice(0, size);\n    books = [news++, ...books];\n    return { items, nextCursor: rows.length > size ? items.at(-1) : null };\n}\n\nfunction readAll() {\n    const result = [];\n    result.push(...getPage(null).items);\n    return result;\n}\n\nconsole.log(readAll().join(\" \") || \"каталог пуст\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "5 4 3 2 1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "let books = [5, 4, 3, 2, 1]",
+          "to": "let books = [3, 2]"
+        }
+      ],
+      "expectedStdout": "3 2\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "const size = 2",
+          "to": "const size = 10"
+        }
+      ],
+      "expectedStdout": "5 4 3 2 1\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "let books = [5, 4, 3, 2, 1]",
+          "to": "let books = []"
+        }
+      ],
+      "expectedStdout": "каталог пуст\n"
+    }
+  ],
+  "hints": [
+    "Цикл `do … while (cursor !== null)`.",
+    "`result.push(...page.items)`.",
+    "cursor = page.nextCursor;"
+  ],
+  "solution": "let books = [5, 4, 3, 2, 1];\nconst size = 2;\nlet news = 100;\n\nfunction getPage(cursor) {\n    const rows = books.filter(id => cursor === null || id < cursor).slice(0, size + 1);\n    const items = rows.slice(0, size);\n    books = [news++, ...books];\n    return { items, nextCursor: rows.length > size ? items.at(-1) : null };\n}\n\nfunction readAll() {\n    const result = [];\n    let cursor = null;\n    do {\n        const page = getPage(cursor);\n        result.push(...page.items);\n        cursor = page.nextCursor;\n    } while (cursor !== null);\n    return result;\n}\n\nconsole.log(readAll().join(\" \") || \"каталог пуст\");\n",
+  "explanation": "Новинки, которые пришли во время чтения, в эту выгрузку не попали. За ними приходят следующим заходом, с начала.",
+  "difficulty": "hard"
+}

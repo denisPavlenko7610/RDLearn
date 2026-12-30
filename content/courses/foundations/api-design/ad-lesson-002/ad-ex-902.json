@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "ad-ex-902",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Сорок две пиццы",
+  "purpose": "Повторить только то, что можно, и не бесконечно.",
+  "request": {
+    "programId": "forty-two-pizzas",
+    "speaker": "ren",
+    "mood": "worried",
+    "text": "Сеть моргает, а я нажимаю. Мне сказали, руки надо чинить, но программу быстрее. Пусть она сама повторяет запрос, если это безопасно, и сама сдаётся, если нет. Пиццу ещё доедаем. Базилик не предлагать.",
+    "after": {
+      "mood": "happy",
+      "text": "Одна пицца! Курьер расстроился, но автограф сохранил."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Повторяй только идемпотентные методы и не больше `limit` попыток."
+    }
+  },
+  "statement": "`send(attempt)` возвращает код ответа или `null`, если ответа нет. Допиши `request(method, answers)`: пробуй до `limit` раз. Ответ пришёл, верни `код с попытки N`. Ответа нет, а метод повторять нельзя, верни `проверьте вручную`. Попытки кончились, верни `сервер молчит`.",
+  "starterCode": "const limit = 3;\nconst safe = [\"GET\", \"PUT\", \"DELETE\"];\n\nfunction request(method, answers) {\n    for (let attempt = 1; attempt <= limit; attempt++) {\n        const status = answers[attempt - 1] ?? null;\n        if (status === null) return \"сервер молчит\";\n        return `${status} с попытки 1`;\n    }\n    return \"сервер молчит\";\n}\n\nconsole.log(request(\"PUT\", [null, null, 200]));\nconsole.log(request(\"POST\", [null, 201]));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "200 с попытки 3\nпроверьте вручную\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "request(\"POST\", [null, 201])",
+          "to": "request(\"POST\", [201])"
+        }
+      ],
+      "expectedStdout": "200 с попытки 3\n201 с попытки 1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "request(\"PUT\", [null, null, 200])",
+          "to": "request(\"DELETE\", [null, null, null, 204])"
+        }
+      ],
+      "expectedStdout": "сервер молчит\nпроверьте вручную\n"
+    }
+  ],
+  "hints": [
+    "Попытка `attempt` получает `answers[attempt - 1]`.",
+    "Для непригодного метода выходи сразу после первого молчания.",
+    "if (status) return `${status} с попытки ${attempt}`;"
+  ],
+  "solution": "const limit = 3;\nconst safe = [\"GET\", \"PUT\", \"DELETE\"];\n\nfunction request(method, answers) {\n    for (let attempt = 1; attempt <= limit; attempt++) {\n        const status = answers[attempt - 1] ?? null;\n        if (status) return `${status} с попытки ${attempt}`;\n        if (!safe.includes(method)) return \"проверьте вручную\";\n    }\n    return \"сервер молчит\";\n}\n\nconsole.log(request(\"PUT\", [null, null, 200]));\nconsole.log(request(\"POST\", [null, 201]));\n",
+  "explanation": "«Проверьте вручную» звучит обидно, но честно: заказ мог и создаться. Сначала спроси `GET`, потом повторяй.",
+  "difficulty": "hard"
+}

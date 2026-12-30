@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "ad-ex-013",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "У тебя свежее",
+  "purpose": "Ответить 304, когда версия не менялась.",
+  "statement": "Допиши `respond(version, header)`: метка это `\"v` + номер + `\"` вместе с кавычками. Если `header` равен метке, верни `304`, иначе `200` и через пробел метку.",
+  "starterCode": "function respond(version, header) {\n    return `200 \"v${version}\"`;\n}\n\nconsole.log(respond(4, '\"v4\"'));\nconsole.log(respond(5, '\"v4\"'));\nconsole.log(respond(1, undefined));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "304\n200 \"v5\"\n200 \"v1\"\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "respond(4, '\"v4\"')",
+          "to": "respond(12, '\"v4\"')"
+        }
+      ],
+      "expectedStdout": "200 \"v12\"\n200 \"v5\"\n200 \"v1\"\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "respond(5, '\"v4\"')",
+          "to": "respond(7, \"v7\")"
+        }
+      ],
+      "expectedStdout": "304\n200 \"v7\"\n200 \"v1\"\n"
+    }
+  ],
+  "hints": [
+    "Метка: `` `\"v${version}\"` ``.",
+    "Кавычки входят в метку, это часть стандарта.",
+    "return header === etag ? \"304\" : `200 ${etag}`;"
+  ],
+  "solution": "function respond(version, header) {\n    const etag = `\"v${version}\"`;\n    return header === etag ? \"304\" : `200 ${etag}`;\n}\n\nconsole.log(respond(4, '\"v4\"'));\nconsole.log(respond(5, '\"v4\"'));\nconsole.log(respond(1, undefined));\n",
+  "explanation": "Клиенту всё равно, что внутри метки. Он просто хранит строку и возвращает её.",
+  "difficulty": "easy"
+}

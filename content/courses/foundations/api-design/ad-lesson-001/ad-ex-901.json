@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "ad-ex-901",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Дверь getStuff2",
+  "purpose": "Найти адреса, которые нарушают правила.",
+  "request": {
+    "programId": "door-get-stuff",
+    "speaker": "kai",
+    "mood": "shy",
+    "text": "Двери я назвал сам. Мне казалось, весело. Теперь половина станции ходит за чаем через пожарный шланг. Скажи, какие адреса переименовать и почему. Табличку «doIt» оставь мне на память.",
+    "after": {
+      "mood": "laugh",
+      "text": "Чай за дверью «чай». Народ не верит и на всякий случай берёт полотенце."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Первая часть адреса должна быть во множественном числе, то есть кончаться на s, и без глагола в начале."
+    }
+  },
+  "statement": "Для каждого адреса проверь **первую** часть. Начинается с одного из `verbs`, выведи `адрес: действие в адресе`. Иначе, если не кончается на `s`, выведи `адрес: единственное число`. Хорошие адреса не выводи. Если нарушений нет, выведи `таблички в порядке`.",
+  "starterCode": "const addresses = [\"/orders\", \"/getStuff2\", \"/guest/3\", \"/rooms/5/keys\", \"/createOrder\"];\nconst verbs = [\"get\", \"create\", \"update\", \"delete\", \"do\"];\n\nconst problems = [];\nfor (const address of addresses) {\n    if (address.length > 12) problems.push(`${address}: слишком длинный`);\n}\n\nconsole.log(problems.length ? problems.join(\"\\n\") : \"таблички в порядке\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "/getStuff2: действие в адресе\n/guest/3: единственное число\n/createOrder: действие в адресе\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"/orders\", \"/getStuff2\", \"/guest/3\", \"/rooms/5/keys\", \"/createOrder\"]",
+          "to": "[\"/orders\", \"/rooms/5\"]"
+        }
+      ],
+      "expectedStdout": "таблички в порядке\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[\"/orders\", \"/getStuff2\", \"/guest/3\", \"/rooms/5/keys\", \"/createOrder\"]",
+          "to": "[\"/key/1\", \"/deleteRoom/2\", \"/teas\"]"
+        }
+      ],
+      "expectedStdout": "/key/1: единственное число\n/deleteRoom/2: действие в адресе\n"
+    }
+  ],
+  "hints": [
+    "Первая часть: `address.split(\"/\")[1]`.",
+    "Глагол проверяй первым.",
+    "if (verbs.some(verb => name.startsWith(verb))) problems.push(`${address}: действие в адресе`);"
+  ],
+  "solution": "const addresses = [\"/orders\", \"/getStuff2\", \"/guest/3\", \"/rooms/5/keys\", \"/createOrder\"];\nconst verbs = [\"get\", \"create\", \"update\", \"delete\", \"do\"];\n\nconst problems = [];\nfor (const address of addresses) {\n    const name = address.split(\"/\")[1];\n    if (verbs.some(verb => name.startsWith(verb))) problems.push(`${address}: действие в адресе`);\n    else if (!name.endsWith(\"s\")) problems.push(`${address}: единственное число`);\n}\n\nconsole.log(problems.length ? problems.join(\"\\n\") : \"таблички в порядке\");\n",
+  "explanation": "Такую проверку ставят в CI: есть готовые линтеры для описаний API, например Spectral.",
+  "difficulty": "hard"
+}

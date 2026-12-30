@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "ad-ex-006",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Все ошибки сразу",
+  "purpose": "Собрать ответ с ошибками по всем полям.",
+  "statement": "Допиши `validate(form)`. Собери `errors`: пустое `name` даёт `имя: пусто`; `guests` меньше `1` даёт `гости: не меньше одного`; `phone` не из 10 цифр даёт `телефон: нужно 10 цифр`. Верни `{ status, errors }`: `422`, если ошибки есть, иначе `201`.",
+  "starterCode": "function validate(form) {\n    const errors = [];\n    if (!form.name) return { status: 422, errors: [\"имя: пусто\"] };\n    return { status: errors.length ? 422 : 201, errors };\n}\n\nconst { status, errors } = validate({ name: \"\", guests: 0, phone: \"123\" });\nconsole.log(status);\nfor (const error of errors) console.log(error);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "422\nимя: пусто\nгости: не меньше одного\nтелефон: нужно 10 цифр\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ name: \"\", guests: 0, phone: \"123\" }",
+          "to": "{ name: \"Кай\", guests: 2, phone: \"0501234567\" }"
+        }
+      ],
+      "expectedStdout": "201\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ name: \"\", guests: 0, phone: \"123\" }",
+          "to": "{ name: \"Мира\", guests: 1, phone: \"050-123-45\" }"
+        }
+      ],
+      "expectedStdout": "422\nтелефон: нужно 10 цифр\n"
+    }
+  ],
+  "hints": [
+    "Не останавливайся на первой ошибке.",
+    "Телефон: `/^\\d{10}$/.test(form.phone)`.",
+    "return { status: errors.length ? 422 : 201, errors };"
+  ],
+  "solution": "function validate(form) {\n    const errors = [];\n    if (!form.name) errors.push(\"имя: пусто\");\n    if (form.guests < 1) errors.push(\"гости: не меньше одного\");\n    if (!/^\\d{10}$/.test(form.phone)) errors.push(\"телефон: нужно 10 цифр\");\n    return { status: errors.length ? 422 : 201, errors };\n}\n\nconst { status, errors } = validate({ name: \"\", guests: 0, phone: \"123\" });\nconsole.log(status);\nfor (const error of errors) console.log(error);\n",
+  "explanation": "Когда ошибки приходят по одной, форму отправляют пять раз. И каждый раз немного больше тебя не любят.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "ad-ex-020",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Когда вернуться",
+  "purpose": "Посчитать Retry-After для ограничения в окне.",
+  "statement": "Разрешено `limit` запросов за последние `window` секунд. В `times` времена прошлых запросов по возрастанию. Допиши `ask(times, now)`: если место есть, верни `можно`. Иначе верни `429, через N с`, где `N` это время, когда самый старый запрос из окна из него выйдет.",
+  "starterCode": "const limit = 3;\nconst window = 60;\n\nfunction ask(times, now) {\n    return times.length < limit ? \"можно\" : `429, через ${window} с`;\n}\n\nconsole.log(ask([1, 40, 50], 55));\nconsole.log(ask([5], 55));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "429, через 6 с\nможно\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "ask([1, 40, 50], 55)",
+          "to": "ask([1, 40, 50], 70)"
+        }
+      ],
+      "expectedStdout": "можно\nможно\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "ask([1, 40, 50], 55)",
+          "to": "ask([10, 20, 30], 69)"
+        }
+      ],
+      "expectedStdout": "429, через 1 с\nможно\n"
+    }
+  ],
+  "hints": [
+    "Запросы в окне: `times.filter(time => time > now - window)`.",
+    "Место освободится в `recent[0] + window`.",
+    "return recent.length < limit ? \"можно\" : `429, через ${recent[0] + window - now} с`;"
+  ],
+  "solution": "const limit = 3;\nconst window = 60;\n\nfunction ask(times, now) {\n    const recent = times.filter(time => time > now - window);\n    return recent.length < limit ? \"можно\" : `429, через ${recent[0] + window - now} с`;\n}\n\nconsole.log(ask([1, 40, 50], 55));\nconsole.log(ask([5], 55));\n",
+  "explanation": "Клиент, который знает точное время, стучит один раз вместо тридцати.",
+  "difficulty": "medium"
+}

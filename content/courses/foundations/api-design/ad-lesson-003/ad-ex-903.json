@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "ad-ex-903",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Лифт говорит «ОК»",
+  "purpose": "Перевести внутренние ошибки в честные ответы.",
+  "request": {
+    "programId": "elevator-says-ok",
+    "speaker": "iona",
+    "mood": "laugh",
+    "text": "Лифт на всё отвечает «ОК». Я уже провела в нём два собеседования и один день рождения. Пусть на каждую беду будет свой честный ответ, а внутренности лифта наружу не показывай. Там грустно.",
+    "after": {
+      "mood": "happy",
+      "text": "Лифт сказал «этажа нет». Впервые за год мы друг друга поняли."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Известные ошибки ищи в таблице, для неизвестных верни 500 без подробностей."
+    }
+  },
+  "statement": "Допиши `toProblem(error)`. Если `error.code` есть в `known`, верни `{ status, title }` оттуда и добавь `detail: error.message`. Если нет, верни `{ status: 500, title: \"Что-то сломалось у нас\" }` и **не** добавляй `detail`. В обоих случаях добавь `traceId`.",
+  "starterCode": "const known = {\n    NO_FLOOR: { status: 404, title: \"Этаж не найден\" },\n    BUSY: { status: 409, title: \"Лифт занят\" },\n};\nconst traceId = \"a1b2\";\n\nfunction toProblem(error) {\n    return { status: 200, title: \"ОК\", detail: error.message };\n}\n\nconsole.log(JSON.stringify(toProblem({ code: \"NO_FLOOR\", message: \"этажа 99 нет\" })));\nconsole.log(JSON.stringify(toProblem({ message: \"db password=1234 refused\" })));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "{\"status\":404,\"title\":\"Этаж не найден\",\"detail\":\"этажа 99 нет\",\"traceId\":\"a1b2\"}\n{\"status\":500,\"title\":\"Что-то сломалось у нас\",\"traceId\":\"a1b2\"}\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ code: \"NO_FLOOR\", message: \"этажа 99 нет\" }",
+          "to": "{ code: \"BUSY\", message: \"везём пианино\" }"
+        }
+      ],
+      "expectedStdout": "{\"status\":409,\"title\":\"Лифт занят\",\"detail\":\"везём пианино\",\"traceId\":\"a1b2\"}\n{\"status\":500,\"title\":\"Что-то сломалось у нас\",\"traceId\":\"a1b2\"}\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ message: \"db password=1234 refused\" }",
+          "to": "{ code: \"CABLE\", message: \"трос порвался\" }"
+        }
+      ],
+      "expectedStdout": "{\"status\":404,\"title\":\"Этаж не найден\",\"detail\":\"этажа 99 нет\",\"traceId\":\"a1b2\"}\n{\"status\":500,\"title\":\"Что-то сломалось у нас\",\"traceId\":\"a1b2\"}\n"
+    }
+  ],
+  "hints": [
+    "`const found = known[error.code];`",
+    "Собирай объект через `...found`.",
+    "if (found) return { ...found, detail: error.message, traceId };"
+  ],
+  "solution": "const known = {\n    NO_FLOOR: { status: 404, title: \"Этаж не найден\" },\n    BUSY: { status: 409, title: \"Лифт занят\" },\n};\nconst traceId = \"a1b2\";\n\nfunction toProblem(error) {\n    const found = known[error.code];\n    if (found) return { ...found, detail: error.message, traceId };\n    return { status: 500, title: \"Что-то сломалось у нас\", traceId };\n}\n\nconsole.log(JSON.stringify(toProblem({ code: \"NO_FLOOR\", message: \"этажа 99 нет\" })));\nconsole.log(JSON.stringify(toProblem({ message: \"db password=1234 refused\" })));\n",
+  "explanation": "Текст неизвестной ошибки может содержать пароль от базы. Его пишут в журнал рядом с `traceId`.",
+  "difficulty": "hard"
+}

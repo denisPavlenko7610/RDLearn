@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "ad-ex-002",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Куда ведёт этот адрес",
+  "purpose": "Разобрать адрес с параметрами.",
+  "statement": "Допиши `parse(address)`: верни объект с полями `collection` (строка), `id` (число или `null`) и `filters` (объект из параметров после `?`). Значения параметров это строки.",
+  "starterCode": "function parse(address) {\n    return { collection: address.slice(1), id: null, filters: {} };\n}\n\nconsole.log(JSON.stringify(parse(\"/orders/7\")));\nconsole.log(JSON.stringify(parse(\"/orders?guest=3&status=paid\")));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "{\"collection\":\"orders\",\"id\":7,\"filters\":{}}\n{\"collection\":\"orders\",\"id\":null,\"filters\":{\"guest\":\"3\",\"status\":\"paid\"}}\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "parse(\"/orders?guest=3&status=paid\")",
+          "to": "parse(\"/rooms/5?full=yes\")"
+        }
+      ],
+      "expectedStdout": "{\"collection\":\"orders\",\"id\":7,\"filters\":{}}\n{\"collection\":\"rooms\",\"id\":5,\"filters\":{\"full\":\"yes\"}}\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "parse(\"/orders/7\")",
+          "to": "parse(\"/guests\")"
+        }
+      ],
+      "expectedStdout": "{\"collection\":\"guests\",\"id\":null,\"filters\":{}}\n{\"collection\":\"orders\",\"id\":null,\"filters\":{\"guest\":\"3\",\"status\":\"paid\"}}\n"
+    }
+  ],
+  "hints": [
+    "Сначала отдели часть после `?`.",
+    "Пары параметров делятся знаком `&`, внутри пары `=`.",
+    "const [path, query = \"\"] = address.split(\"?\");"
+  ],
+  "solution": "function parse(address) {\n    const [path, query = \"\"] = address.split(\"?\");\n    const [, collection, id] = path.split(\"/\");\n    const pairs = query.split(\"&\").filter(Boolean).map(pair => pair.split(\"=\"));\n    return { collection, id: id === undefined ? null : Number(id), filters: Object.fromEntries(pairs) };\n}\n\nconsole.log(JSON.stringify(parse(\"/orders/7\")));\nconsole.log(JSON.stringify(parse(\"/orders?guest=3&status=paid\")));\n",
+  "explanation": "В настоящем коде для этого есть `URL` и `URLSearchParams`. Внутри они делают то же самое.",
+  "difficulty": "medium"
+}

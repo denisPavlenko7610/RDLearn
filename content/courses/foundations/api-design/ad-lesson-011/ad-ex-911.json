@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "ad-ex-911",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Вид с крыши",
+  "purpose": "Сравнить описание с тем, что сервер отвечает на деле.",
+  "request": {
+    "programId": "roof-view",
+    "speaker": "vera",
+    "mood": "laugh",
+    "text": "Новенький опять на крыше. Ищет зелёную кнопку, фотографирует закаты. Сверь инструкцию с настоящим чайником: чего нет, что обещано зря, где не тот тип. Закаты повесим в читальном зале.",
+    "after": {
+      "mood": "happy",
+      "text": "Инструкция честная, чай горячий. Закаты висят у окна. Там им и место."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Пройди по полям описания, потом по полям ответа. Три вида расхождений, три сообщения."
+    }
+  },
+  "statement": "`spec` это имя поля и его тип, `answer` настоящий ответ. Выведи: `обещано зря: имя`, если поля нет в ответе; `не тот тип: имя`, если `typeof` другой; `нет в описании: имя`, если поле пришло, а в `spec` его нет. Сначала поля `spec` по порядку, потом лишние. Если всё сошлось, выведи `инструкция честная`.",
+  "starterCode": "const spec = { button: \"string\", water: \"number\", sound: \"string\" };\nconst answer = { button: \"красная\", water: \"1\", steam: true };\n\nconst result = [];\nif (Object.keys(spec).length !== Object.keys(answer).length) result.push(\"что-то не так\");\nconsole.log(result.join(\"\\n\") || \"инструкция честная\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "не тот тип: water\nобещано зря: sound\nнет в описании: steam\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ button: \"красная\", water: \"1\", steam: true }",
+          "to": "{ button: \"зелёная\", water: 1, sound: \"свист\" }"
+        }
+      ],
+      "expectedStdout": "инструкция честная\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ button: \"красная\", water: \"1\", steam: true }",
+          "to": "{ steam: true }"
+        }
+      ],
+      "expectedStdout": "обещано зря: button\nобещано зря: water\nобещано зря: sound\nнет в описании: steam\n"
+    }
+  ],
+  "hints": [
+    "Два цикла: по `Object.entries(spec)` и по `Object.keys(answer)`.",
+    "Проверяй наличие раньше типа.",
+    "if (!(name in answer)) result.push(`обещано зря: ${name}`);"
+  ],
+  "solution": "const spec = { button: \"string\", water: \"number\", sound: \"string\" };\nconst answer = { button: \"красная\", water: \"1\", steam: true };\n\nconst result = [];\nfor (const [name, type] of Object.entries(spec)) {\n    if (!(name in answer)) result.push(`обещано зря: ${name}`);\n    else if (typeof answer[name] !== type) result.push(`не тот тип: ${name}`);\n}\nfor (const name of Object.keys(answer)) {\n    if (!(name in spec)) result.push(`нет в описании: ${name}`);\n}\nconsole.log(result.join(\"\\n\") || \"инструкция честная\");\n",
+  "explanation": "Такой тест гоняют на каждом запросе в тестовой среде, и описание перестаёт врать.",
+  "difficulty": "hard"
+}

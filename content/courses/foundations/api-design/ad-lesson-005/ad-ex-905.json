@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "ad-ex-905",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Порядок полок всё выдал",
+  "purpose": "Проверить параметры по белому списку.",
+  "request": {
+    "programId": "shelf-order",
+    "speaker": "aravind",
+    "mood": "shy",
+    "text": "Я ничего не взламывал. Я просто отсортировал. А сейф сам рассказал, по полочкам. Пусть спрашивать можно только разрешённое, а на остальное склад отвечает «не понял». Код от сейфа я уже забыл. Почти.",
+    "after": {
+      "mood": "laugh",
+      "text": "Склад сказал «не понял: safeCode». Зато я понял. Пойду сортировать по цвету."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Собери все незнакомые имена: и параметры, и поля сортировки."
+    }
+  },
+  "statement": "Допиши `check(query)`: собери незнакомое. Имя параметра не из `params`, добавь его. Поле из `query.sort` (без минуса, через запятую) не из `sorts`, добавь его. Верни `не понял: a, b` или `можно`.",
+  "starterCode": "const params = [\"color\", \"sort\", \"cursor\"];\nconst sorts = [\"price\", \"color\"];\n\nfunction check(query) {\n    const unknown = [];\n    if (query.sort && !sorts.includes(query.sort)) unknown.push(\"sort\");\n    return unknown.length ? `не понял: ${unknown.join(\", \")}` : \"можно\";\n}\n\nconsole.log(check({ color: \"red\", sort: \"-safeCode\" }));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "не понял: safeCode\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ color: \"red\", sort: \"-safeCode\" }",
+          "to": "{ color: \"red\", sort: \"-price,color\" }"
+        }
+      ],
+      "expectedStdout": "можно\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ color: \"red\", sort: \"-safeCode\" }",
+          "to": "{ colour: \"red\", limit: \"5\" }"
+        }
+      ],
+      "expectedStdout": "не понял: colour, limit\n"
+    }
+  ],
+  "hints": [
+    "`Object.keys(query)` даст имена параметров.",
+    "`sort` может не быть: `(query.sort ?? \"\").split(\",\").filter(Boolean)`.",
+    "unknown.push(...fields.filter(field => !sorts.includes(field)));"
+  ],
+  "solution": "const params = [\"color\", \"sort\", \"cursor\"];\nconst sorts = [\"price\", \"color\"];\n\nfunction check(query) {\n    const unknown = [];\n    unknown.push(...Object.keys(query).filter(name => !params.includes(name)));\n    const fields = (query.sort ?? \"\").split(\",\").filter(Boolean).map(field => field.replace(\"-\", \"\"));\n    unknown.push(...fields.filter(field => !sorts.includes(field)));\n    return unknown.length ? `не понял: ${unknown.join(\", \")}` : \"можно\";\n}\n\nconsole.log(check({ color: \"red\", sort: \"-safeCode\" }));\n",
+  "explanation": "Сообщение с именем поля помогает честному клиенту с опечаткой. Нечестному оно ничего нового не скажет.",
+  "difficulty": "hard"
+}

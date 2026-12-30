@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "ad-ex-018",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Можно ли выпускать",
+  "purpose": "Найти ломающие изменения между двумя описаниями.",
+  "statement": "В `before` и `after` поля запроса: имя и `required`. Допиши `breaking(before, after)`: верни строки `убрано имя` для исчезнувших полей и `стало обязательным имя` для тех, что обязательны теперь, а раньше не были или их не было вовсе.",
+  "starterCode": "const before = { name: { required: true }, phone: { required: false } };\nconst after = { name: { required: true }, table: { required: true } };\n\nfunction breaking(before, after) {\n    const result = [];\n    if (Object.keys(before).length > Object.keys(after).length) result.push(\"полей стало меньше\");\n    return result;\n}\n\nconsole.log(breaking(before, after).join(\"\\n\") || \"можно выпускать\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "убрано phone\nстало обязательным table\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ name: { required: true }, table: { required: true } }",
+          "to": "{ name: { required: true }, phone: { required: false }, note: { required: false } }"
+        }
+      ],
+      "expectedStdout": "можно выпускать\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ name: { required: true }, table: { required: true } }",
+          "to": "{ phone: { required: true } }"
+        }
+      ],
+      "expectedStdout": "убрано name\nстало обязательным phone\n"
+    }
+  ],
+  "hints": [
+    "Сначала пройди по `before`, потом по `after`.",
+    "Поле из прошлого: `before[name]?.required`.",
+    "if (after[name].required && !before[name]?.required) result.push(`стало обязательным ${name}`);"
+  ],
+  "solution": "const before = { name: { required: true }, phone: { required: false } };\nconst after = { name: { required: true }, table: { required: true } };\n\nfunction breaking(before, after) {\n    const result = [];\n    for (const name of Object.keys(before)) {\n        if (!after[name]) result.push(`убрано ${name}`);\n    }\n    for (const name of Object.keys(after)) {\n        if (after[name].required && !before[name]?.required) result.push(`стало обязательным ${name}`);\n    }\n    return result;\n}\n\nconsole.log(breaking(before, after).join(\"\\n\") || \"можно выпускать\");\n",
+  "explanation": "Такую проверку ставят в CI: программа сравнивает описание API со вчерашним и не пускает случайную поломку.",
+  "difficulty": "medium"
+}

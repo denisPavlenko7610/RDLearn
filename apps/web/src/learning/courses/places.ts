@@ -205,6 +205,10 @@ export const modulePlaces: Readonly<Record<string, PlaceId>> = {
     'gp-contact': 'testRange',
     'gp-spin': 'bridge',
     'gp-engine': 'laboratory',
+    // api-design
+    'ad-words': 'reception',
+    'ad-lists': 'archive',
+    'ad-life': 'crossroads',
     // message-brokers
     'mb-basics': 'postOffice',
     'mb-log': 'sortingYard',

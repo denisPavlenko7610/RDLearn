@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "ad-ex-005",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Лифт, который говорит правду",
+  "purpose": "Подобрать код под ситуацию.",
+  "statement": "Допиши `answer(call)`: нет `user`, верни `401`; этажа нет в `floors`, верни `404`; этаж `closed` и пользователь не `admin`, верни `403`; иначе `200`.",
+  "starterCode": "const floors = { 1: { closed: false }, 3: { closed: true } };\n\nfunction answer(call) {\n    return floors[call.floor] ? 200 : 404;\n}\n\nconsole.log(answer({ user: \"гость\", floor: 3 }));\nconsole.log(answer({ user: \"гость\", floor: 9 }));\nconsole.log(answer({ floor: 1 }));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "403\n404\n401\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ user: \"гость\", floor: 9 }",
+          "to": "{ user: \"admin\", floor: 3 }"
+        }
+      ],
+      "expectedStdout": "403\n200\n401\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ user: \"гость\", floor: 9 }",
+          "to": "{ floor: 9 }"
+        }
+      ],
+      "expectedStdout": "403\n401\n401\n"
+    }
+  ],
+  "hints": [
+    "Проверяй в этом же порядке.",
+    "Этаж ищи через `floors[call.floor]`.",
+    "if (!call.user) return 401;"
+  ],
+  "solution": "const floors = { 1: { closed: false }, 3: { closed: true } };\n\nfunction answer(call) {\n    if (!call.user) return 401;\n    const floor = floors[call.floor];\n    if (!floor) return 404;\n    return floor.closed && call.user !== \"admin\" ? 403 : 200;\n}\n\nconsole.log(answer({ user: \"гость\", floor: 3 }));\nconsole.log(answer({ user: \"гость\", floor: 9 }));\nconsole.log(answer({ floor: 1 }));\n",
+  "explanation": "Порядок важен: сначала узнаём, кто пришёл, потом решаем, что ему можно.",
+  "difficulty": "easy"
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "ad-ex-011",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Есть ли продолжение",
+  "purpose": "Узнать о продолжении, не считая всё.",
+  "statement": "Допиши `page(rows, size)`: база вернула до `size + 1` строк. Верни `items` (не больше `size`) и `hasMore`: пришла ли лишняя.",
+  "starterCode": "function page(rows, size) {\n    return { items: rows, hasMore: true };\n}\n\nconsole.log(JSON.stringify(page([9, 8, 7], 2)));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "{\"items\":[9,8],\"hasMore\":true}\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "page([9, 8, 7], 2)",
+          "to": "page([9, 8], 2)"
+        }
+      ],
+      "expectedStdout": "{\"items\":[9,8],\"hasMore\":false}\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "page([9, 8, 7], 2)",
+          "to": "page([], 2)"
+        }
+      ],
+      "expectedStdout": "{\"items\":[],\"hasMore\":false}\n"
+    }
+  ],
+  "hints": [
+    "`rows.slice(0, size)` отрежет лишнюю.",
+    "Лишняя есть, если строк больше `size`.",
+    "return { items: rows.slice(0, size), hasMore: rows.length > size };"
+  ],
+  "solution": "function page(rows, size) {\n    return { items: rows.slice(0, size), hasMore: rows.length > size };\n}\n\nconsole.log(JSON.stringify(page([9, 8, 7], 2)));\n",
+  "explanation": "Одна лишняя строка вместо пересчёта миллиона. Отличный обмен.",
+  "difficulty": "easy"
+}

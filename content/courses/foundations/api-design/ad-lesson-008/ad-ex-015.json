@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "ad-ex-015",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Четыре ужина",
+  "purpose": "Не выполнить один запрос дважды.",
+  "statement": "Допиши `charge(key, amount)`: если ключ уже есть в `done`, верни сохранённый ответ и ничего не снимай. Иначе прибавь `amount` к `total`, сохрани ответ `чек N`, где `N` номер по порядку, и верни его.",
+  "starterCode": "const done = new Map();\nlet total = 0;\n\nfunction charge(key, amount) {\n    total += amount;\n    return \"чек 1\";\n}\n\nfor (const key of [\"a\", \"a\", \"b\"]) console.log(charge(key, 100));\nconsole.log(\"снято\", total);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "чек 1\nчек 1\nчек 2\nснято 200\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"a\", \"a\", \"b\"]",
+          "to": "[\"a\", \"b\", \"c\", \"b\"]"
+        }
+      ],
+      "expectedStdout": "чек 1\nчек 2\nчек 3\nчек 2\nснято 300\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[\"a\", \"a\", \"b\"]",
+          "to": "[\"x\"]"
+        }
+      ],
+      "expectedStdout": "чек 1\nснято 100\n"
+    }
+  ],
+  "hints": [
+    "`done.has(key)` и `done.get(key)`.",
+    "Номер чека: `done.size + 1`.",
+    "done.set(key, receipt);"
+  ],
+  "solution": "const done = new Map();\nlet total = 0;\n\nfunction charge(key, amount) {\n    if (done.has(key)) return done.get(key);\n    total += amount;\n    const receipt = `чек ${done.size + 1}`;\n    done.set(key, receipt);\n    return receipt;\n}\n\nfor (const key of [\"a\", \"a\", \"b\"]) console.log(charge(key, 100));\nconsole.log(\"снято\", total);\n",
+  "explanation": "Клиент получил тот же чек и даже не знает, что запрос был вторым.",
+  "difficulty": "easy"
+}

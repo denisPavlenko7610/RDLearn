@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "ad-ex-008",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Стереть или не трогать",
+  "purpose": "Отличить null от отсутствующего поля.",
+  "statement": "Допиши `mergePatch(guest, body)` по правилам: ключ со значением `null` **удаляет** поле, ключ со значением меняет его, даже если это `false`, `0` или пустая строка. Полей, которых нет в `body`, не трогай. Верни новый объект.",
+  "starterCode": "function mergePatch(guest, body) {\n    const result = { ...guest };\n    for (const [key, value] of Object.entries(body)) {\n        if (value) result[key] = value;\n    }\n    return result;\n}\n\nconst guest = { name: \"Кай\", phone: \"555\", notify: true, floor: 3 };\nconsole.log(JSON.stringify(mergePatch(guest, { notify: false, phone: null })));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "{\"name\":\"Кай\",\"notify\":false,\"floor\":3}\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ notify: false, phone: null }",
+          "to": "{ name: \"\", floor: 0 }"
+        }
+      ],
+      "expectedStdout": "{\"name\":\"\",\"phone\":\"555\",\"notify\":true,\"floor\":0}\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ notify: false, phone: null }",
+          "to": "{ email: \"kai@horizon.example\" }"
+        }
+      ],
+      "expectedStdout": "{\"name\":\"Кай\",\"phone\":\"555\",\"notify\":true,\"floor\":3,\"email\":\"kai@horizon.example\"}\n"
+    }
+  ],
+  "hints": [
+    "Обойди `Object.entries(body)`.",
+    "Удалить поле: `delete result[key]`.",
+    "if (value === null) delete result[key]; else result[key] = value;"
+  ],
+  "solution": "function mergePatch(guest, body) {\n    const result = { ...guest };\n    for (const [key, value] of Object.entries(body)) {\n        if (value === null) delete result[key];\n        else result[key] = value;\n    }\n    return result;\n}\n\nconst guest = { name: \"Кай\", phone: \"555\", notify: true, floor: 3 };\nconsole.log(JSON.stringify(mergePatch(guest, { notify: false, phone: null })));\n",
+  "explanation": "`===` здесь важно: с `==` под удаление попало бы и `undefined`.",
+  "difficulty": "medium"
+}

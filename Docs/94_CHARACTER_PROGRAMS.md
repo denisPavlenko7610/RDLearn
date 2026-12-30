@@ -1096,3 +1096,20 @@
 | Рен | garage-gazebo | gp-ex-914 |
 | Иона | rolling-courier | gp-ex-915 |
 | Кай | kai-boat | gp-ex-916 |
+
+### Проектирование API
+
+| Герой | Идентификатор программы | Задание |
+|---|---|---|
+| Кай | door-get-stuff | ad-ex-901 |
+| Рен | forty-two-pizzas | ad-ex-902 |
+| Иона | elevator-says-ok | ad-ex-903 |
+| Дельта | platform-wedding | ad-ex-904 |
+| Аравинд | shelf-order | ad-ex-905 |
+| Вера | kettle-history | ad-ex-906 |
+| Кай | soup-returns | ad-ex-907 |
+| Рен | ren-eats-on-principle | ad-ex-908 |
+| Иона | button-rise | ad-ex-909 |
+| Сэм | gardener-watered-server | ad-ex-910 |
+| Вера | roof-view | ad-ex-911 |
+| Аравинд | name-every-grain | ad-ex-912 |

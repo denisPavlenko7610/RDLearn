@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "ad-ex-909",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Кнопка «Подъём»",
+  "purpose": "Решить, можно ли выключать старую версию.",
+  "request": {
+    "programId": "button-rise",
+    "speaker": "iona",
+    "mood": "laugh",
+    "text": "Роботы до сих пор ищут кнопку «Вверх». Прежде чем убирать её насовсем, посмотри журнал: кто ещё на неё нажимает. Кому написать, кому позвонить, а кто давно в кафе с корицей и уже никуда не едет.",
+    "after": {
+      "mood": "happy",
+      "text": "Написала всем троим. Кафе ответило открыткой: «Нам и внизу хорошо»."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Возьми запросы к `/v1` не старше `days`, посчитай по клиентам и отсортируй от частых к редким."
+    }
+  },
+  "statement": "В `log` записи `{ client, path, daysAgo }`. Возьми запросы к адресам на `/v1/` не старше `days` дней. Для каждого клиента выведи `клиент: число`, от большего к меньшему. Если таких нет, выведи `можно выключать`.",
+  "starterCode": "const days = 30;\nconst log = [\n    { client: \"робот 7\", path: \"/v1/buttons\", daysAgo: 1 },\n    { client: \"мойка\", path: \"/v2/buttons\", daysAgo: 1 },\n    { client: \"робот 7\", path: \"/v1/buttons\", daysAgo: 3 },\n    { client: \"робот 12\", path: \"/v1/buttons\", daysAgo: 20 },\n    { client: \"кафе\", path: \"/v1/buttons\", daysAgo: 80 },\n];\n\nconst counts = new Map();\nfor (const { client } of log) counts.set(client, 1);\nconst lines = [...counts].sort((a, b) => b[1] - a[1]).map(([client, count]) => `${client}: ${count}`);\nconsole.log(lines.join(\"\\n\") || \"можно выключать\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "робот 7: 2\nробот 12: 1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "days = 30",
+          "to": "days = 90"
+        }
+      ],
+      "expectedStdout": "робот 7: 2\nробот 12: 1\nкафе: 1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "days = 30",
+          "to": "days = 0"
+        }
+      ],
+      "expectedStdout": "можно выключать\n"
+    }
+  ],
+  "hints": [
+    "Отбор: `path.startsWith(\"/v1/\") && daysAgo <= days`.",
+    "Счётчик удобно держать в `Map`.",
+    "counts.set(client, (counts.get(client) ?? 0) + 1);"
+  ],
+  "solution": "const days = 30;\nconst log = [\n    { client: \"робот 7\", path: \"/v1/buttons\", daysAgo: 1 },\n    { client: \"мойка\", path: \"/v2/buttons\", daysAgo: 1 },\n    { client: \"робот 7\", path: \"/v1/buttons\", daysAgo: 3 },\n    { client: \"робот 12\", path: \"/v1/buttons\", daysAgo: 20 },\n    { client: \"кафе\", path: \"/v1/buttons\", daysAgo: 80 },\n];\n\nconst counts = new Map();\nfor (const { client, path, daysAgo } of log) {\n    if (path.startsWith(\"/v1/\") && daysAgo <= days) counts.set(client, (counts.get(client) ?? 0) + 1);\n}\nconst lines = [...counts].sort((a, b) => b[1] - a[1]).map(([client, count]) => `${client}: ${count}`);\nconsole.log(lines.join(\"\\n\") || \"можно выключать\");\n",
+  "explanation": "Поэтому каждый клиент должен представляться: своим ключом или хотя бы заголовком `User-Agent`.",
+  "difficulty": "hard"
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "ad-ex-017",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Клиент из прошлого",
+  "purpose": "Не упасть на незнакомом значении.",
+  "statement": "Допиши `label(status)`: для статусов из `known` верни их подпись, для любого другого верни `в пути (` + сам статус + `)`.",
+  "starterCode": "const known = { new: \"новый\", paid: \"оплачен\", done: \"готов\" };\n\nfunction label(status) {\n    return known[status].toUpperCase();\n}\n\nfor (const status of [\"new\", \"paid\", \"robot_asked\"]) {\n    try {\n        console.log(label(status));\n    } catch {\n        console.log(\"приложение упало\");\n    }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "новый\nоплачен\nв пути (robot_asked)\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"new\", \"paid\", \"robot_asked\"]",
+          "to": "[\"done\", \"lost\"]"
+        }
+      ],
+      "expectedStdout": "готов\nв пути (lost)\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[\"new\", \"paid\", \"robot_asked\"]",
+          "to": "[\"paid\"]"
+        }
+      ],
+      "expectedStdout": "оплачен\n"
+    }
+  ],
+  "hints": [
+    "Поищи в объекте: `known[status]`.",
+    "Нет такого ключа, будет `undefined`.",
+    "return known[status] ?? `в пути (${status})`;"
+  ],
+  "solution": "const known = { new: \"новый\", paid: \"оплачен\", done: \"готов\" };\n\nfunction label(status) {\n    return known[status] ?? `в пути (${status})`;\n}\n\nfor (const status of [\"new\", \"paid\", \"robot_asked\"]) {\n    try {\n        console.log(label(status));\n    } catch {\n        console.log(\"приложение упало\");\n    }\n}\n",
+  "explanation": "Завтра сервер придумает новый статус, а приложение на телефоне обновят через полгода.",
+  "difficulty": "easy"
+}

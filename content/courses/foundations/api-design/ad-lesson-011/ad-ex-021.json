@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "ad-ex-021",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Кнопка покраснела",
+  "purpose": "Проверить обязательные поля по схеме.",
+  "statement": "Допиши `missing(schema, body)`: верни имена обязательных полей, которых нет в `body`. Поле со значением `null` считается присланным.",
+  "starterCode": "const schema = { required: [\"button\", \"color\"] };\n\nfunction missing(schema, body) {\n    return schema.required.filter(name => !body[name]);\n}\n\nconsole.log(missing(schema, { color: null }).join(\", \") || \"всё на месте\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "button\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ color: null }",
+          "to": "{ button: \"Пуск\", color: \"красный\" }"
+        }
+      ],
+      "expectedStdout": "всё на месте\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ color: null }",
+          "to": "{}"
+        }
+      ],
+      "expectedStdout": "button, color\n"
+    }
+  ],
+  "hints": [
+    "Список имён: `schema.required`.",
+    "Есть ли ключ: `name in body`.",
+    "return schema.required.filter(name => !(name in body));"
+  ],
+  "solution": "const schema = { required: [\"button\", \"color\"] };\n\nfunction missing(schema, body) {\n    return schema.required.filter(name => !(name in body));\n}\n\nconsole.log(missing(schema, { color: null }).join(\", \") || \"всё на месте\");\n",
+  "explanation": "«Нет ключа» и `null` разные вещи и здесь.",
+  "difficulty": "easy"
+}

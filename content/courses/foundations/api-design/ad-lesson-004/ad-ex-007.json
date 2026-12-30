@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "ad-ex-007",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Ценник без сюрпризов",
+  "purpose": "Показать деньги, которые пришли в копейках.",
+  "statement": "Допиши `price({ amount, currency })`: верни строку вида `19.99 UAH`. Две цифры после точки обязательны. Для `JPY` копеек не бывает: верни `1999 JPY`.",
+  "starterCode": "const whole = [\"JPY\", \"KRW\"];\n\nfunction price({ amount, currency }) {\n    return `${amount / 100} ${currency}`;\n}\n\nconsole.log(price({ amount: 1999, currency: \"UAH\" }));\nconsole.log(price({ amount: 2000, currency: \"UAH\" }));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "19.99 UAH\n20.00 UAH\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ amount: 1999, currency: \"UAH\" }",
+          "to": "{ amount: 5, currency: \"EUR\" }"
+        }
+      ],
+      "expectedStdout": "0.05 EUR\n20.00 UAH\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ amount: 1999, currency: \"UAH\" }",
+          "to": "{ amount: 1999, currency: \"JPY\" }"
+        }
+      ],
+      "expectedStdout": "1999 JPY\n20.00 UAH\n"
+    }
+  ],
+  "hints": [
+    "Подели на 100 и вызови `toFixed(2)`.",
+    "Для валюты из `whole` делить не нужно.",
+    "return whole.includes(currency) ? `${amount} ${currency}` : `${(amount / 100).toFixed(2)} ${currency}`;"
+  ],
+  "solution": "const whole = [\"JPY\", \"KRW\"];\n\nfunction price({ amount, currency }) {\n    return whole.includes(currency) ? `${amount} ${currency}` : `${(amount / 100).toFixed(2)} ${currency}`;\n}\n\nconsole.log(price({ amount: 1999, currency: \"UAH\" }));\nconsole.log(price({ amount: 2000, currency: \"UAH\" }));\n",
+  "explanation": "Считают всегда в целых, а делят один раз, на экране.",
+  "difficulty": "easy"
+}

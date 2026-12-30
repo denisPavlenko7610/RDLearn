@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "ad-ex-908",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Рен ест из принципа",
+  "purpose": "Защитить оплату ключом и отпечатком запроса.",
+  "request": {
+    "programId": "ren-eats-on-principle",
+    "speaker": "ren",
+    "mood": "laugh",
+    "text": "Четвёртый ужин был лишним, признаю. Сделай терминал умным: тот же ключ, тот же чек. А если с тем же ключом пришла другая сумма, пусть скажет вслух. Вдруг это я опять что-то нажал животом.",
+    "after": {
+      "mood": "happy",
+      "text": "Один ужин, один чек. Живот просит извинить его за прошлый раз."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Рядом с ответом храни сумму. Ключ тот же, сумма другая, это 422."
+    }
+  },
+  "statement": "Допиши `pay(key, amount)`. Нового ключа нет в `store`: прибавь к `total`, сохрани `{ amount, receipt }` и верни `201 чек N`. Ключ есть и сумма та же: верни `200 чек N` с прежним номером. Сумма другая: верни `422 ключ занят`.",
+  "starterCode": "const store = new Map();\nlet total = 0;\n\nfunction pay(key, amount) {\n    total += amount;\n    return `201 чек ${store.size + 1}`;\n}\n\nfor (const [key, amount] of [[\"ужин\", 300], [\"ужин\", 300], [\"ужин\", 900]]) console.log(pay(key, amount));\nconsole.log(\"снято\", total);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "201 чек 1\n200 чек 1\n422 ключ занят\nснято 300\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"ужин\", 900]",
+          "to": "[\"чай\", 50]"
+        }
+      ],
+      "expectedStdout": "201 чек 1\n200 чек 1\n201 чек 2\nснято 350\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[\"ужин\", 300], [\"ужин\", 300]",
+          "to": "[\"ужин\", 300], [\"чай\", 300]"
+        }
+      ],
+      "expectedStdout": "201 чек 1\n201 чек 2\n422 ключ занят\nснято 600\n"
+    }
+  ],
+  "hints": [
+    "`const known = store.get(key);`",
+    "Номер чека это `store.size + 1` до записи.",
+    "if (known) return known.amount === amount ? `200 чек ${known.receipt}` : \"422 ключ занят\";"
+  ],
+  "solution": "const store = new Map();\nlet total = 0;\n\nfunction pay(key, amount) {\n    const known = store.get(key);\n    if (known) return known.amount === amount ? `200 чек ${known.receipt}` : \"422 ключ занят\";\n    total += amount;\n    const receipt = store.size + 1;\n    store.set(key, { amount, receipt });\n    return `201 чек ${receipt}`;\n}\n\nfor (const [key, amount] of [[\"ужин\", 300], [\"ужин\", 300], [\"ужин\", 900]]) console.log(pay(key, amount));\nconsole.log(\"снято\", total);\n",
+  "explanation": "В настоящем API сравнивают не сумму, а отпечаток всего тела запроса.",
+  "difficulty": "hard"
+}

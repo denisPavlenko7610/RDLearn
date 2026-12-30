@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "ad-ex-004",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Заменить или подправить",
+  "purpose": "Сделать разницу между PUT и PATCH.",
+  "statement": "Допиши `update(method, guest, body)`: для `PUT` верни новую вещь только из `id` и полей `body`, для `PATCH` возьми старую и поменяй присланные поля. Номер `id` менять нельзя ни в том, ни в другом случае.",
+  "starterCode": "function update(method, guest, body) {\n    return { ...guest, ...body };\n}\n\nconst guest = { id: 3, name: \"Кай\", phone: \"555\" };\nconst body = { name: \"Кай Второй\" };\nfor (const method of [\"PUT\", \"PATCH\"]) {\n    const { id, name = \"нет\", phone = \"нет\" } = update(method, guest, body);\n    console.log(`${method}: ${id}, имя ${name}, телефон ${phone}`);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "PUT: 3, имя Кай Второй, телефон нет\nPATCH: 3, имя Кай Второй, телефон 555\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ name: \"Кай Второй\" }",
+          "to": "{ phone: \"777\", id: 99 }"
+        }
+      ],
+      "expectedStdout": "PUT: 3, имя нет, телефон 777\nPATCH: 3, имя Кай, телефон 777\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ name: \"Кай Второй\" }",
+          "to": "{}"
+        }
+      ],
+      "expectedStdout": "PUT: 3, имя нет, телефон нет\nPATCH: 3, имя Кай, телефон 555\n"
+    }
+  ],
+  "hints": [
+    "`PUT`: старые поля не берём.",
+    "`id` ставь последним, чтобы тело его не перебило.",
+    "return method === \"PUT\" ? { ...body, id: guest.id } : { ...guest, ...body, id: guest.id };"
+  ],
+  "solution": "function update(method, guest, body) {\n    return method === \"PUT\" ? { ...body, id: guest.id } : { ...guest, ...body, id: guest.id };\n}\n\nconst guest = { id: 3, name: \"Кай\", phone: \"555\" };\nconst body = { name: \"Кай Второй\" };\nfor (const method of [\"PUT\", \"PATCH\"]) {\n    const { id, name = \"нет\", phone = \"нет\" } = update(method, guest, body);\n    console.log(`${method}: ${id}, имя ${name}, телефон ${phone}`);\n}\n",
+  "explanation": "Если тело прислало чужой `id`, честнее ответить ошибкой. Но молча менять номер точно нельзя.",
+  "difficulty": "medium"
+}

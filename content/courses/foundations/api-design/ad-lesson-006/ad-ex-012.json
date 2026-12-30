@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "ad-ex-012",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Закладка из двух полей",
+  "purpose": "Не потерять вещи с одинаковым временем.",
+  "statement": "Заказы идут от новых к старым, при равном `time` от большего `id` к меньшему. Допиши `after(orders, cursor)`: верни те, что идут **после** закладки `{ time, id }`.",
+  "starterCode": "const orders = [\n    { id: 7, time: 100 },\n    { id: 6, time: 100 },\n    { id: 5, time: 100 },\n    { id: 4, time: 90 },\n    { id: 9, time: 80 },\n];\n\nfunction after(orders, cursor) {\n    return orders.filter(one => one.time < cursor.time);\n}\n\nconsole.log(after(orders, { time: 100, id: 6 }).map(one => one.id).join(\" \") || \"конец\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "5 4 9\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ time: 100, id: 6 }",
+          "to": "{ time: 100, id: 7 }"
+        }
+      ],
+      "expectedStdout": "6 5 4 9\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ time: 100, id: 6 }",
+          "to": "{ time: 90, id: 4 }"
+        }
+      ],
+      "expectedStdout": "9\n"
+    }
+  ],
+  "hints": [
+    "Подходит, если время меньше.",
+    "При равном времени подходит меньший `id`.",
+    "return orders.filter(one => one.time < cursor.time || (one.time === cursor.time && one.id < cursor.id));"
+  ],
+  "solution": "const orders = [\n    { id: 7, time: 100 },\n    { id: 6, time: 100 },\n    { id: 5, time: 100 },\n    { id: 4, time: 90 },\n    { id: 9, time: 80 },\n];\n\nfunction after(orders, cursor) {\n    return orders.filter(one => one.time < cursor.time || (one.time === cursor.time && one.id < cursor.id));\n}\n\nconsole.log(after(orders, { time: 100, id: 6 }).map(one => one.id).join(\" \") || \"конец\");\n",
+  "explanation": "Закладка по одному времени потеряла бы заказ 5: у него та же секунда.",
+  "difficulty": "medium"
+}

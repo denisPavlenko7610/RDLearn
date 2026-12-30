@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "ad-ex-001",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Таблички на двери",
+  "purpose": "Собрать адрес из частей по одному правилу.",
+  "statement": "Допиши `url(collection, id, child)`: верни `/collection`, `/collection/id` или `/collection/id/child`. Часть, которой нет (`undefined`), не выводи.",
+  "starterCode": "function url(collection, id, child) {\n    return \"/\" + collection + \"/\" + id;\n}\n\nconsole.log(url(\"orders\"));\nconsole.log(url(\"orders\", 7));\nconsole.log(url(\"orders\", 7, \"items\"));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "/orders\n/orders/7\n/orders/7/items\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "url(\"orders\", 7, \"items\")",
+          "to": "url(\"guests\", 0)"
+        }
+      ],
+      "expectedStdout": "/orders\n/orders/7\n/guests/0\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "url(\"orders\", 7, \"items\")",
+          "to": "url(\"rooms\", 12, \"keys\")"
+        }
+      ],
+      "expectedStdout": "/orders\n/orders/7\n/rooms/12/keys\n"
+    }
+  ],
+  "hints": [
+    "Сложи части в массив и выкинь лишние.",
+    "`filter(part => part !== undefined)`.",
+    "return \"/\" + [collection, id, child].filter(part => part !== undefined).join(\"/\");"
+  ],
+  "solution": "function url(collection, id, child) {\n    return \"/\" + [collection, id, child].filter(part => part !== undefined).join(\"/\");\n}\n\nconsole.log(url(\"orders\"));\nconsole.log(url(\"orders\", 7));\nconsole.log(url(\"orders\", 7, \"items\"));\n",
+  "explanation": "Одно правило на весь API, и документация нужна всё реже.",
+  "difficulty": "easy"
+}

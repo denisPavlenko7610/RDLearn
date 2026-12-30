@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "ad-ex-016",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Вебхук пришёл дважды",
+  "purpose": "Принять событие один раз и проверить подпись.",
+  "statement": "Допиши `receive(event)`: подпись неверная (`event.signature !== sign(event.id)`), верни `401`. Событие с таким `id` уже было, верни `200` и ничего не делай. Иначе добавь `event.text` в `log`, запомни `id` и верни `200`.",
+  "starterCode": "const seen = new Set();\nconst log = [];\nconst sign = id => `s${id}!`;\n\nfunction receive(event) {\n    log.push(event.text);\n    return 200;\n}\n\nconst events = [\n    { id: 1, text: \"оплачен\", signature: \"s1!\" },\n    { id: 1, text: \"оплачен\", signature: \"s1!\" },\n    { id: 2, text: \"отправлен\", signature: \"s2!\" },\n    { id: 3, text: \"взлом\", signature: \"нет\" },\n];\nconsole.log(events.map(receive).join(\" \"));\nconsole.log(log.join(\", \"));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "200 200 200 401\nоплачен, отправлен\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ id: 3, text: \"взлом\", signature: \"нет\" }",
+          "to": "{ id: 3, text: \"возврат\", signature: \"s3!\" }"
+        }
+      ],
+      "expectedStdout": "200 200 200 200\nоплачен, отправлен, возврат\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ id: 2, text: \"отправлен\", signature: \"s2!\" }",
+          "to": "{ id: 1, text: \"оплачен\", signature: \"s9!\" }"
+        }
+      ],
+      "expectedStdout": "200 200 401 401\nоплачен\n"
+    }
+  ],
+  "hints": [
+    "Подпись проверяй до всего остального.",
+    "Виденные номера держи в `seen`.",
+    "if (seen.has(event.id)) return 200;"
+  ],
+  "solution": "const seen = new Set();\nconst log = [];\nconst sign = id => `s${id}!`;\n\nfunction receive(event) {\n    if (event.signature !== sign(event.id)) return 401;\n    if (seen.has(event.id)) return 200;\n    seen.add(event.id);\n    log.push(event.text);\n    return 200;\n}\n\nconst events = [\n    { id: 1, text: \"оплачен\", signature: \"s1!\" },\n    { id: 1, text: \"оплачен\", signature: \"s1!\" },\n    { id: 2, text: \"отправлен\", signature: \"s2!\" },\n    { id: 3, text: \"взлом\", signature: \"нет\" },\n];\nconsole.log(events.map(receive).join(\" \"));\nconsole.log(log.join(\", \"));\n",
+  "explanation": "На повтор отвечают успехом. Ответишь ошибкой, и отправитель пришлёт его снова.",
+  "difficulty": "medium"
+}

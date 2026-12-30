@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "ad-ex-910",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Садовник полил сервер",
+  "purpose": "Собрать проверку входа, права и частоты.",
+  "request": {
+    "programId": "gardener-watered-server",
+    "speaker": "sam",
+    "mood": "laugh",
+    "text": "Садовник полил главный сервер. С любовью, из лейки. Сервер высох, а садовник плачет, что его не понимают. Дай ему ключ только от крана и научи не открывать его сто раз в минуту. Лейку он уже сдал.",
+    "after": {
+      "mood": "happy",
+      "text": "Кран открыт один раз. Сад цветёт, сервер тёплый, садовник улыбается."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Порядок такой: ключ, право, жетоны. Жетон тратит только разрешённый запрос."
+    }
+  },
+  "statement": "Допиши `call(key, need)`: ключа нет в `keys`, верни `401`; нет права `need`, верни `403`; `tokens` меньше `1`, верни `429`; иначе забери один жетон и верни `200`.",
+  "starterCode": "const keys = { garden: { scopes: [\"tap:open\"], tokens: 2 } };\n\nfunction call(key, need) {\n    return keys[key].scopes.includes(need) ? 200 : 401;\n}\n\nconst calls = [[\"garden\", \"tap:open\"], [\"garden\", \"server:water\"], [\"garden\", \"tap:open\"], [\"garden\", \"tap:open\"]];\nconsole.log(calls.map(([key, need]) => call(key, need)).join(\" \"));\nconsole.log(keys.stranger ? \"\" : \"осталось жетонов\", keys.garden.tokens);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "200 403 200 429\nосталось жетонов 0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"garden\", \"server:water\"]",
+          "to": "[\"garden\", \"tap:open\"]"
+        }
+      ],
+      "expectedStdout": "200 200 429 429\nосталось жетонов 0\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "tokens: 2",
+          "to": "tokens: 0"
+        }
+      ],
+      "expectedStdout": "429 403 429 429\nосталось жетонов 0\n"
+    }
+  ],
+  "hints": [
+    "Найди владельца: `const owner = keys[key];`",
+    "Жетон забирай последним действием.",
+    "owner.tokens -= 1;"
+  ],
+  "solution": "const keys = { garden: { scopes: [\"tap:open\"], tokens: 2 } };\n\nfunction call(key, need) {\n    const owner = keys[key];\n    if (!owner) return 401;\n    if (!owner.scopes.includes(need)) return 403;\n    if (owner.tokens < 1) return 429;\n    owner.tokens -= 1;\n    return 200;\n}\n\nconst calls = [[\"garden\", \"tap:open\"], [\"garden\", \"server:water\"], [\"garden\", \"tap:open\"], [\"garden\", \"tap:open\"]];\nconsole.log(calls.map(([key, need]) => call(key, need)).join(\" \"));\nconsole.log(keys.stranger ? \"\" : \"осталось жетонов\", keys.garden.tokens);\n",
+  "explanation": "В настоящей системе неудачные попытки входа тоже ограничивают: иначе ключ начнут подбирать.",
+  "difficulty": "hard"
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "ad-ex-023",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Поля по заказу",
+  "purpose": "Вернуть поля, которые попросил клиент.",
+  "statement": "Допиши `select(item, fields)`: верни объект только с перечисленными полями. Если поля в объекте нет, верни строку `нет поля имя` для первого такого.",
+  "starterCode": "const guest = { id: 3, name: \"Кай\", phone: \"555\", floor: 2 };\n\nfunction select(item, fields) {\n    return item;\n}\n\nconsole.log(JSON.stringify(select(guest, [\"name\", \"floor\"])));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "{\"name\":\"Кай\",\"floor\":2}\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"name\", \"floor\"]",
+          "to": "[\"name\", \"mood\"]"
+        }
+      ],
+      "expectedStdout": "\"нет поля mood\"\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[\"name\", \"floor\"]",
+          "to": "[\"phone\"]"
+        }
+      ],
+      "expectedStdout": "{\"phone\":\"555\"}\n"
+    }
+  ],
+  "hints": [
+    "Найди незнакомое поле через `find`.",
+    "Собери объект из пар: `Object.fromEntries`.",
+    "return Object.fromEntries(fields.map(field => [field, item[field]]));"
+  ],
+  "solution": "const guest = { id: 3, name: \"Кай\", phone: \"555\", floor: 2 };\n\nfunction select(item, fields) {\n    const unknown = fields.find(field => !(field in item));\n    if (unknown) return `нет поля ${unknown}`;\n    return Object.fromEntries(fields.map(field => [field, item[field]]));\n}\n\nconsole.log(JSON.stringify(select(guest, [\"name\", \"floor\"])));\n",
+  "explanation": "GraphQL проверяет поля по схеме ещё до выполнения: опечатку видно сразу.",
+  "difficulty": "easy"
+}

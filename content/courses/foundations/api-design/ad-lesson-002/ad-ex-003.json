@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "ad-ex-003",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Можно ли нажать ещё раз",
+  "purpose": "Решить, повторять ли запрос после обрыва.",
+  "statement": "Допиши `canRetry(method)`: верни `true` для методов, которые можно повторить без вреда: `GET`, `PUT`, `DELETE`, `HEAD`.",
+  "starterCode": "function canRetry(method) {\n    return method === \"GET\";\n}\n\nconsole.log([\"GET\", \"POST\", \"PUT\", \"PATCH\"].map(method => `${method} ${canRetry(method) ? \"да\" : \"нет\"}`).join(\", \"));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "GET да, POST нет, PUT да, PATCH нет\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"GET\", \"POST\", \"PUT\", \"PATCH\"]",
+          "to": "[\"DELETE\", \"HEAD\", \"POST\"]"
+        }
+      ],
+      "expectedStdout": "DELETE да, HEAD да, POST нет\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[\"GET\", \"POST\", \"PUT\", \"PATCH\"]",
+          "to": "[\"PATCH\", \"PATCH\"]"
+        }
+      ],
+      "expectedStdout": "PATCH нет, PATCH нет\n"
+    }
+  ],
+  "hints": [
+    "Список безопасных для повтора методов держи в массиве.",
+    "Регистр уже верхний.",
+    "return [\"GET\", \"PUT\", \"DELETE\", \"HEAD\"].includes(method);"
+  ],
+  "solution": "function canRetry(method) {\n    return [\"GET\", \"PUT\", \"DELETE\", \"HEAD\"].includes(method);\n}\n\nconsole.log([\"GET\", \"POST\", \"PUT\", \"PATCH\"].map(method => `${method} ${canRetry(method) ? \"да\" : \"нет\"}`).join(\", \"));\n",
+  "explanation": "`PATCH` сюда не входит: «прибавь один» через `PATCH` повторять тоже нельзя.",
+  "difficulty": "easy"
+}

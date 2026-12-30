@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "ad-ex-907",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Суп возвращается",
+  "purpose": "Не дать устаревшей правке затереть новую.",
+  "request": {
+    "programId": "soup-returns",
+    "speaker": "kai",
+    "mood": "worried",
+    "text": "Я убрал суп. Вера вернула суп. Я убрал. Она не нарочно, у неё старый лист! Сделай, чтобы меню принимало правку, только если человек видел последнюю версию. Повар просил передать: руки устали.",
+    "after": {
+      "mood": "happy",
+      "text": "Супа нет, компот есть, повар спит. Меню впервые нас помирило."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Нет метки, 428. Метка старая, 412. Совпала, записывай и увеличивай версию."
+    }
+  },
+  "statement": "Допиши `put(ifMatch, dishes)`: без метки верни `428`; метка не равна `\"v` + версия + `\"`, верни `412`; иначе запиши `dishes`, увеличь `version` на `1` и верни `200`.",
+  "starterCode": "const menu = { version: 4, dishes: [\"чай\", \"суп\"] };\n\nfunction put(ifMatch, dishes) {\n    menu.dishes = dishes;\n    return 200;\n}\n\nconsole.log(\"Кай:\", put('\"v4\"', [\"чай\"]));\nconsole.log(\"Вера:\", put('\"v4\"', [\"чай\", \"суп\", \"компот\"]));\nconsole.log(menu.dishes.join(\", \"), \"версия\", menu.version);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Кай: 200\nВера: 412\nчай версия 5\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "put('\"v4\"', [\"чай\", \"суп\", \"компот\"])",
+          "to": "put('\"v5\"', [\"чай\", \"компот\"])"
+        }
+      ],
+      "expectedStdout": "Кай: 200\nВера: 200\nчай, компот версия 6\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "put('\"v4\"', [\"чай\"])",
+          "to": "put(undefined, [\"чай\"])"
+        }
+      ],
+      "expectedStdout": "Кай: 428\nВера: 200\nчай, суп, компот версия 5\n"
+    }
+  ],
+  "hints": [
+    "Проверяй наличие метки первой.",
+    "Порядок: записать, увеличить, ответить.",
+    "if (ifMatch !== `\"v${menu.version}\"`) return 412;"
+  ],
+  "solution": "const menu = { version: 4, dishes: [\"чай\", \"суп\"] };\n\nfunction put(ifMatch, dishes) {\n    if (!ifMatch) return 428;\n    if (ifMatch !== `\"v${menu.version}\"`) return 412;\n    menu.dishes = dishes;\n    menu.version += 1;\n    return 200;\n}\n\nconsole.log(\"Кай:\", put('\"v4\"', [\"чай\"]));\nconsole.log(\"Вера:\", put('\"v4\"', [\"чай\", \"суп\", \"компот\"]));\nconsole.log(menu.dishes.join(\", \"), \"версия\", menu.version);\n",
+  "explanation": "Проверку и запись база должна сделать одним действием: `UPDATE … WHERE id = 1 AND version = 4`. Иначе двое проскочат вместе.",
+  "difficulty": "hard"
+}

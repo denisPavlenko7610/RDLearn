@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "ad-ex-014",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Сколько ещё свежее",
+  "purpose": "Прочитать Cache-Control и решить, спрашивать ли сервер.",
+  "statement": "Допиши `needsRequest(header, age)`: верни `true`, если пора идти на сервер. `no-store` и `no-cache` всегда `true`. Есть `max-age=N`, верни `age >= N`. Нет ничего, верни `true`.",
+  "starterCode": "function needsRequest(header, age) {\n    return age > 60;\n}\n\nfor (const [header, age] of [[\"max-age=60\", 30], [\"max-age=60\", 90], [\"no-cache\", 1]]) {\n    console.log(`${header || \"пусто\"}: ${needsRequest(header, age) ? \"спросить\" : \"взять своё\"}`);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "max-age=60: взять своё\nmax-age=60: спросить\nno-cache: спросить\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"max-age=60\", 30]",
+          "to": "[\"private, max-age=300\", 299]"
+        }
+      ],
+      "expectedStdout": "private, max-age=300: взять своё\nmax-age=60: спросить\nno-cache: спросить\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[\"no-cache\", 1]",
+          "to": "[\"public, max-age=10\", 10], [\"\", 0]"
+        }
+      ],
+      "expectedStdout": "max-age=60: взять своё\nmax-age=60: спросить\npublic, max-age=10: спросить\nпусто: спросить\n"
+    }
+  ],
+  "hints": [
+    "Проверь `header.includes(\"no-store\")` и `no-cache`.",
+    "Число достань так: `header.match(/max-age=(\\d+)/)`.",
+    "return !found || age >= Number(found[1]);"
+  ],
+  "solution": "function needsRequest(header, age) {\n    if (header.includes(\"no-store\") || header.includes(\"no-cache\")) return true;\n    const found = header.match(/max-age=(\\d+)/);\n    return !found || age >= Number(found[1]);\n}\n\nfor (const [header, age] of [[\"max-age=60\", 30], [\"max-age=60\", 90], [\"no-cache\", 1]]) {\n    console.log(`${header || \"пусто\"}: ${needsRequest(header, age) ? \"спросить\" : \"взять своё\"}`);\n}\n",
+  "explanation": "Между «можно не спрашивать» и «спроси, менялось ли» большая разница: первое не тратит вообще ничего.",
+  "difficulty": "medium"
+}

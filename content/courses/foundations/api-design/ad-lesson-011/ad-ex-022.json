@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "ad-ex-022",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Клиент из описания",
+  "purpose": "Собрать запрос по описанию операции.",
+  "statement": "Допиши `build(operation, args)`: в `operation.path` замени каждый `{имя}` на значение из `args`. Параметры из `operation.query`, которые есть в `args`, допиши после `?` как `имя=значение` через `&`. Верни `МЕТОД адрес`.",
+  "starterCode": "const operation = { method: \"GET\", path: \"/orders/{id}/items\", query: [\"limit\", \"sort\"] };\n\nfunction build(operation, args) {\n    return `${operation.method} ${operation.path}?${Object.keys(args).join(\"&\")}`;\n}\n\nconsole.log(build(operation, { id: 7, limit: 5 }));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "GET /orders/7/items?limit=5\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ id: 7, limit: 5 }",
+          "to": "{ id: 12 }"
+        }
+      ],
+      "expectedStdout": "GET /orders/12/items\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ id: 7, limit: 5 }",
+          "to": "{ id: 3, sort: \"-id\", limit: 1 }"
+        }
+      ],
+      "expectedStdout": "GET /orders/3/items?limit=1&sort=-id\n"
+    }
+  ],
+  "hints": [
+    "Замена: `path.replace(/{(\\w+)}/g, (_, name) => args[name])`.",
+    "Параметры без значения пропусти.",
+    "const query = operation.query.filter(name => name in args).map(name => `${name}=${args[name]}`).join(\"&\");"
+  ],
+  "solution": "const operation = { method: \"GET\", path: \"/orders/{id}/items\", query: [\"limit\", \"sort\"] };\n\nfunction build(operation, args) {\n    const path = operation.path.replace(/{(\\w+)}/g, (_, name) => args[name]);\n    const query = operation.query.filter(name => name in args).map(name => `${name}=${args[name]}`).join(\"&\");\n    return `${operation.method} ${path}${query ? `?${query}` : \"\"}`;\n}\n\nconsole.log(build(operation, { id: 7, limit: 5 }));\n",
+  "explanation": "Генераторы клиентов делают то же самое и ещё добавляют типы.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "ad-ex-904",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Свадьба на перроне",
+  "purpose": "Привести даты разных клиентов к одному виду.",
+  "request": {
+    "programId": "platform-wedding",
+    "speaker": "delta",
+    "mood": "laugh",
+    "text": "Расписание прислали четыре станции, и каждая пишет время по-своему. В прошлый раз из-за этого люди поженились, а поезд ушёл пустой. Приведи всё к одному виду, а непонятное отправь назад.",
+    "after": {
+      "mood": "happy",
+      "text": "Поезд полный. Молодожёны тоже едут. Говорят, повезло с расписанием."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Есть `Z` или сдвиг, время понятно. Нет, значит, его нельзя угадать."
+    }
+  },
+  "statement": "Допиши `normalize(text)`. Если строка вида `2027-04-03T07:00:00` кончается на `Z` или на сдвиг (`+03:00`, `-05:00`), верни её в UTC через `new Date(text).toISOString()`. Если пояса нет или форма другая, верни `непонятно: ` и саму строку.",
+  "starterCode": "const shape = /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(Z|[+-]\\d{2}:\\d{2})$/;\n\nfunction normalize(text) {\n    return text + \"Z\";\n}\n\nfor (const text of [\"2027-04-03T10:00:00+03:00\", \"03/04 7:00\"]) console.log(normalize(text));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2027-04-03T07:00:00.000Z\nнепонятно: 03/04 7:00\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"2027-04-03T10:00:00+03:00\", \"03/04 7:00\"",
+          "to": "\"2027-12-31T20:00:00-05:00\", \"2027-04-03T07:00:00\""
+        }
+      ],
+      "expectedStdout": "2028-01-01T01:00:00.000Z\nнепонятно: 2027-04-03T07:00:00\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"2027-04-03T10:00:00+03:00\", \"03/04 7:00\"",
+          "to": "\"2027-04-03\", \"завтра\""
+        }
+      ],
+      "expectedStdout": "непонятно: 2027-04-03\nнепонятно: завтра\n"
+    }
+  ],
+  "hints": [
+    "Проверь форму регулярным выражением `shape`.",
+    "`shape.test(text)` вернёт `true` или `false`.",
+    "return shape.test(text) ? new Date(text).toISOString() : `непонятно: ${text}`;"
+  ],
+  "solution": "const shape = /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(Z|[+-]\\d{2}:\\d{2})$/;\n\nfunction normalize(text) {\n    return shape.test(text) ? new Date(text).toISOString() : `непонятно: ${text}`;\n}\n\nfor (const text of [\"2027-04-03T10:00:00+03:00\", \"03/04 7:00\"]) console.log(normalize(text));\n",
+  "explanation": "«03/04» честнее вернуть, чем угадать. Угадает программа верно в половине случаев, а запомнят вторую.",
+  "difficulty": "hard"
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "ad-ex-024",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Насколько глубоко",
+  "purpose": "Отказать слишком глубокому запросу.",
+  "statement": "Запрос это вложенные объекты: `{ guest: { orders: { dish: true } } }`. Допиши `depth(query)`: для `true` верни `0`, для объекта `1 + наибольшая глубина внутри`. Программа откажет, если глубина больше `limit`.",
+  "starterCode": "const limit = 3;\n\nfunction depth(query) {\n    return Object.keys(query).length;\n}\n\nconst found = depth({ rice: { name: true } });\nconsole.log(`глубина ${found}: ${found > limit ? \"отказ\" : \"готовим\"}`);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "глубина 2: готовим\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ rice: { name: true } }",
+          "to": "{ rice: { near: { near: { name: true } } } }"
+        }
+      ],
+      "expectedStdout": "глубина 4: отказ\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ rice: { name: true } }",
+          "to": "{ tea: true, soup: { salt: { grams: true } } }"
+        }
+      ],
+      "expectedStdout": "глубина 3: готовим\n"
+    }
+  ],
+  "hints": [
+    "Функция вызывает саму себя.",
+    "`Object.values(query).map(depth)`.",
+    "return query === true ? 0 : 1 + Math.max(0, ...Object.values(query).map(depth));"
+  ],
+  "solution": "const limit = 3;\n\nfunction depth(query) {\n    return query === true ? 0 : 1 + Math.max(0, ...Object.values(query).map(depth));\n}\n\nconst found = depth({ rice: { name: true } });\nconsole.log(`глубина ${found}: ${found > limit ? \"отказ\" : \"готовим\"}`);\n",
+  "explanation": "Соседи соседей рисового зёрнышка: глубина растёт на два слова, а работы в сотни раз больше.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "ad-ex-019",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Один кран",
+  "purpose": "Проверить право и владельца.",
+  "statement": "Допиши `read(key, order)`: нет права `orders:read` в `key.scopes`, верни `403`. Заказ чужой (`order.shop !== key.shop`), верни `404`. Иначе `200`.",
+  "starterCode": "const key = { shop: 1, scopes: [\"orders:read\"] };\n\nfunction read(key, order) {\n    return key.scopes.length ? 200 : 403;\n}\n\nconsole.log(read(key, { shop: 2 }));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "404\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ shop: 2 }",
+          "to": "{ shop: 1 }"
+        }
+      ],
+      "expectedStdout": "200\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "scopes: [\"orders:read\"]",
+          "to": "scopes: [\"tap:open\"]"
+        }
+      ],
+      "expectedStdout": "403\n"
+    }
+  ],
+  "hints": [
+    "Сначала право, потом владелец.",
+    "Для чужого заказа отвечаем так, будто его нет.",
+    "if (!key.scopes.includes(\"orders:read\")) return 403;"
+  ],
+  "solution": "const key = { shop: 1, scopes: [\"orders:read\"] };\n\nfunction read(key, order) {\n    if (!key.scopes.includes(\"orders:read\")) return 403;\n    return order.shop === key.shop ? 200 : 404;\n}\n\nconsole.log(read(key, { shop: 2 }));\n",
+  "explanation": "Две проверки, и вторую забывают чаще. Держи их рядом.",
+  "difficulty": "easy"
+}

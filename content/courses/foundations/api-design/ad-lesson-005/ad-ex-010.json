@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "ad-ex-010",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Дорогие сверху",
+  "purpose": "Сортировать по нескольким полям с направлением.",
+  "statement": "`sort` это строка вроде `-total,id`. Допиши `order(items, sort)`: сравнивай по полям по очереди, минус значит «по убыванию». Если первое поле равно, смотри следующее. Верни новый массив.",
+  "starterCode": "const orders = [\n    { id: 3, total: 200 },\n    { id: 1, total: 500 },\n    { id: 2, total: 200 },\n];\n\nfunction order(items, sort) {\n    return [...items].sort((a, b) => a.total - b.total);\n}\n\nconsole.log(order(orders, \"-total,id\").map(one => one.id).join(\" \"));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1 2 3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"-total,id\"",
+          "to": "\"total,-id\""
+        }
+      ],
+      "expectedStdout": "3 2 1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"-total,id\"",
+          "to": "\"-id\""
+        }
+      ],
+      "expectedStdout": "3 2 1\n"
+    }
+  ],
+  "hints": [
+    "Разбери строку: `sort.split(\",\")`.",
+    "Для поля с минусом поменяй знак разницы.",
+    "if (difference) return down ? -difference : difference;"
+  ],
+  "solution": "const orders = [\n    { id: 3, total: 200 },\n    { id: 1, total: 500 },\n    { id: 2, total: 200 },\n];\n\nfunction order(items, sort) {\n    return [...items].sort((a, b) => {\n        for (const part of sort.split(\",\")) {\n            const down = part.startsWith(\"-\");\n            const field = down ? part.slice(1) : part;\n            const difference = a[field] - b[field];\n            if (difference) return down ? -difference : difference;\n        }\n        return 0;\n    });\n}\n\nconsole.log(order(orders, \"-total,id\").map(one => one.id).join(\" \"));\n",
+  "explanation": "Именно так устроена сортировка в базе: `ORDER BY total DESC, id`.",
+  "difficulty": "medium"
+}

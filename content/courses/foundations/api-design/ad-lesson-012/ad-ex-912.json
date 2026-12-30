@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "ad-ex-912",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Имя каждого зёрнышка",
+  "purpose": "Заменить много запросов одним.",
+  "request": {
+    "programId": "name-every-grain",
+    "speaker": "aravind",
+    "mood": "laugh",
+    "text": "Обед был в среду. Повар до сих пор помнит зёрнышко Петра. Мне стыдно, но рис был вкусный. Пусть повар сначала соберёт все вопросы, сходит на склад один раз и ответит всем сразу. Петру привет.",
+    "after": {
+      "mood": "happy",
+      "text": "Обед за минуту! Пётр передаёт привет в ответ. Повар говорит, он тоже скучал."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Собери номера без повторов, вызови `loadMany` один раз и разложи ответы в прежнем порядке."
+    }
+  },
+  "statement": "Допиши `loadNames(ids)`: собери уникальные номера, вызови `loadMany(unique)` **один** раз и верни имена в порядке исходного `ids`. Для ненайденного верни `без имени`. Если `ids` пуст, на склад не ходи.",
+  "starterCode": "const store = { 1: \"Пётр\", 2: \"Рисинка\", 3: \"Белла\" };\nlet trips = 0;\n\nfunction loadMany(ids) {\n    trips += 1;\n    return new Map(ids.filter(id => store[id]).map(id => [id, store[id]]));\n}\n\nfunction loadNames(ids) {\n    return ids.map(id => loadMany([id]).get(id) ?? \"без имени\");\n}\n\nconsole.log(loadNames([2, 1, 2, 9]).join(\", \") || \"тарелка пуста\");\nconsole.log(\"походов на склад:\", trips);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Рисинка, Пётр, Рисинка, без имени\nпоходов на склад: 1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[2, 1, 2, 9]",
+          "to": "[3, 3, 3]"
+        }
+      ],
+      "expectedStdout": "Белла, Белла, Белла\nпоходов на склад: 1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[2, 1, 2, 9]",
+          "to": "[]"
+        }
+      ],
+      "expectedStdout": "тарелка пуста\nпоходов на склад: 0\n"
+    }
+  ],
+  "hints": [
+    "Уникальные: `[...new Set(ids)]`.",
+    "Ответ склада это `Map`: `names.get(id)`.",
+    "return ids.map(id => names.get(id) ?? \"без имени\");"
+  ],
+  "solution": "const store = { 1: \"Пётр\", 2: \"Рисинка\", 3: \"Белла\" };\nlet trips = 0;\n\nfunction loadMany(ids) {\n    trips += 1;\n    return new Map(ids.filter(id => store[id]).map(id => [id, store[id]]));\n}\n\nfunction loadNames(ids) {\n    if (!ids.length) return [];\n    const names = loadMany([...new Set(ids)]);\n    return ids.map(id => names.get(id) ?? \"без имени\");\n}\n\nconsole.log(loadNames([2, 1, 2, 9]).join(\", \") || \"тарелка пуста\");\nconsole.log(\"походов на склад:\", trips);\n",
+  "explanation": "Так устроен DataLoader. Тот же приём спасает и REST, и обычный код с базой: сначала собери, потом спроси.",
+  "difficulty": "hard"
+}
