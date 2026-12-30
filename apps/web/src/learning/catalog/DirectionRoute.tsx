@@ -9,7 +9,6 @@ import type {CoursePreview, TrackCourse, TrackPreview} from '../content/preview-
 import {fetchCourse} from '../journey/useNextStep';
 import {moduleCheckPath} from '../review/module-check';
 import {coursePlaces} from '../courses/places.ts';
-import {UnlockRibbon} from '../courses/UnlockRibbon';
 import {assessCourse, directionStates, saveSelfCredit, selfCreditPrefix} from './direction-progress';
 import {LessonProgress} from './LessonProgress';
 import {allCourses, readUnlocked, saveUnlocked} from './unlocked';
@@ -151,10 +150,7 @@ export function DirectionRoute({
                     {free ? (
                         <Button onClick={() => unlock([])}>{text.lock}</Button>
                     ) : (
-                        <Button className="unlock-button" onClick={() => unlock([allCourses])}>
-                            {messages.levels.lock.unlock}
-                            <UnlockRibbon />
-                        </Button>
+                        <Button onClick={() => unlock([allCourses])}>{messages.levels.lock.unlock}</Button>
                     )}
                 </div>
             )}
@@ -278,7 +274,10 @@ export function DirectionRoute({
                                         )}
                                 </div>
                                 {coursePlaces[courseId] && (
-                                    <PlaceArt place={coursePlaces[courseId]} lit={state === 'open' || state === 'done'} />
+                                    <PlaceArt
+                                        place={coursePlaces[courseId]}
+                                        lit={state === 'open' || state === 'done'}
+                                    />
                                 )}
                             </li>
                         </Fragment>

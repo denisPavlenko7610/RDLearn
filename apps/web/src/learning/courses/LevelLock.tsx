@@ -1,5 +1,4 @@
 import {messages} from '../../locales/index.ts';
-import {UnlockRibbon} from './UnlockRibbon';
 import type {LevelView} from './levels';
 
 const text = messages.levels.lock;
@@ -14,9 +13,8 @@ export function LevelLock({previous}: {previous: LevelView & {courseId: string}}
                 <a className="button-primary" href={'/learn/' + previous.courseId}>
                     {text.openPrevious}
                 </a>
-                <a className="button-secondary unlock-button" href="?free=1">
+                <a className="button-secondary" href="?free=1">
                     {text.unlock}
-                    <UnlockRibbon />
                 </a>
             </div>
             <p>{text.free}</p>
