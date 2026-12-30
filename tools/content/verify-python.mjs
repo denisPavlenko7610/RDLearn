@@ -33,6 +33,8 @@ function validate(kind, value, name) {
 function addPrograms(lessonId, markdown) {
   const language = 'python';
   const blocks = readBlocks(markdown);
+  // A course may hold a lesson in SQL: test:content runs that one.
+  if (blocks.some((block) => block.language === 'sql' && block.flags.includes('run'))) return;
   blocks.forEach((block, index) => {
     const name = `${lessonId} block ${index + 1}`;
     if (block.language === language && block.flags.includes('run')) {
@@ -48,6 +50,7 @@ function addPrograms(lessonId, markdown) {
 }
 
 function addExercise(exercise) {
+  if (exercise.language !== 'python') return;
   for (const test of exercise.tests) {
     const source = replaceInputs(exercise.solution, test.replace ?? []);
     programs.push({ name: `${exercise.id}/${test.id}`, language: exercise.language, mode: 'run', source, expected: test.expectedStdout });
