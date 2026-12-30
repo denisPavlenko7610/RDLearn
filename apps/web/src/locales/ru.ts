@@ -987,6 +987,21 @@ export const ru = {
             },
         },
         talk: 'Что дальше?',
+        ask: {
+            label: (level: string) => `Вопрос на собеседовании · ${level}`,
+            levels: {intern: 'интерн', junior: 'джуниор', middle: 'мидл', senior: 'сеньор'},
+            draft: 'Ответь вслух или набросай пару строк. Они никуда не уйдут.',
+            compare: 'Сравнить с сильным ответом',
+            hide: 'Спрятать ответ',
+            strong: 'Сильный ответ',
+            points: 'Отметь, что прозвучало у тебя',
+            score: (said: number, all: number) =>
+                said === all ? 'Всё на месте.' : `Прозвучало ${said} из ${all}.`,
+            mistakes: 'Что портит ответ',
+            next: 'Что спросят дальше',
+            remembered: 'Ответ был готов',
+            repeat: 'Повторить завтра',
+        },
         contents: 'Содержание урока',
         steps: {
             progress: (current: number, total: number) => `Шаг ${current} из ${total}`,

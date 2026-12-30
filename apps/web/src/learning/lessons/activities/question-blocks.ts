@@ -2,12 +2,12 @@
 
 const questionIdPattern = /^[a-z]+-q-\d{3,}$/;
 
-const questionBlock = /^```(quiz|predict|fill)(?:[ \t]+([^\n]*))?\n([\s\S]*?)^```[ \t]*$/gm;
+const questionBlock = /^```(quiz|predict|fill|ask)(?:[ \t]+([^\n]*))?\n([\s\S]*?)^```[ \t]*$/gm;
 
 export interface QuestionBlock {
     /** Permanent ID after the block name, as in ```` ```quiz cs-q-001 ````; undefined when it is missing or wrong. */
     id: string | undefined;
-    kind: 'quiz' | 'predict' | 'fill';
+    kind: 'quiz' | 'predict' | 'fill' | 'ask';
     source: string;
 }
 

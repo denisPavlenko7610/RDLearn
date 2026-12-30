@@ -29,6 +29,8 @@ import {LessonBug} from './activities/LessonBug';
 import {LessonCompare} from './activities/LessonCompare';
 import {LessonFill} from './activities/LessonFill';
 import {LessonOrder} from './activities/LessonOrder';
+import {parseAsk} from './activities/ask.ts';
+import {LessonAsk} from './activities/LessonAsk';
 import {LessonPairs} from './activities/LessonPairs';
 import {LessonPredict} from './activities/LessonPredict';
 import {LessonQuiz} from './activities/LessonQuiz';
@@ -255,6 +257,10 @@ const lessonComponents: Components = {
         if (classNames.includes('language-predict')) {
             const predict = parsePredict(source);
             return predict && <LessonPredict predict={predict} />;
+        }
+        if (classNames.includes('language-ask')) {
+            const ask = parseAsk(source);
+            return ask && <LessonAsk ask={ask} />;
         }
         if (classNames.includes('language-order')) {
             const step = parseOrder(source);

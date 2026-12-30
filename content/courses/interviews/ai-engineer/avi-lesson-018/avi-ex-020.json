@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "avi-ex-020",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Лестница моделей",
+  "purpose": "Посчитать, когда выгодно сначала спросить маленькую модель",
+  "statement": "Напиши `ladder(requests, small, big, success)`. Все запросы идут в маленькую по цене `small`, доля `success` на ней заканчивается, остальные ещё раз платят `big`. Верни кортеж: цена, если всё сразу в большую, цена лестницы, и `\"лестница\"` или `\"сразу большая\"`. Суммы округли до 2 знаков, при равенстве выбирай `\"сразу большая\"`.",
+  "starterCode": "def ladder(requests, small, big, success):\n    return requests * big, 0, \"сразу большая\"\n\n\nsmall, big = 0.001, 0.01\nsuccess = 0.7\nprint(ladder(100_000, small, big, success))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "(1000.0, 400.0, 'лестница')\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "success = 0.7",
+          "to": "success = 0.05"
+        }
+      ],
+      "expectedStdout": "(1000.0, 1050.0, 'сразу большая')\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "small, big = 0.001, 0.01",
+          "to": "small, big = 0.006, 0.01"
+        }
+      ],
+      "expectedStdout": "(1000.0, 900.0, 'лестница')\n"
+    }
+  ],
+  "hints": [
+    "Наверх уходит `requests * (1 - success)`.",
+    "Маленькую оплачивают все запросы, даже неудачные."
+  ],
+  "solution": "def ladder(requests, small, big, success):\n    direct = requests * big\n    steps = requests * small + requests * (1 - success) * big\n    choice = \"лестница\" if steps < direct else \"сразу большая\"\n    return round(direct, 2), round(steps, 2), choice\n\n\nsmall, big = 0.001, 0.01\nsuccess = 0.7\nprint(ladder(100_000, small, big, success))\n",
+  "explanation": "Лестница выгодна, пока доля удач больше, чем `small / big`. На собеседовании назови и второе условие: кто-то должен понять, что ответ маленькой плох.",
+  "difficulty": "medium"
+}

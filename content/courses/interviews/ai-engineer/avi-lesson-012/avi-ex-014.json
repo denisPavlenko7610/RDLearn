@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "avi-ex-014",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Поиск по словам с индексом",
+  "purpose": "Собрать обратный индекс и найти документы с редкими словами",
+  "statement": "Допиши `Index`. `add(name, text)` запоминает документ, слова в нижнем регистре. `find(query, count)` возвращает имена лучших документов: балл документа это сумма по словам запроса `число повторов × редкость`, где редкость это `log(всего документов / документов со словом)`. Документы с баллом 0 не возвращай, при равенстве сортируй по имени.",
+  "starterCode": "from collections import Counter\nfrom math import log\n\n\nclass Index:\n    def __init__(self):\n        self.words = {}\n        self.size = 0\n\n    def add(self, name, text):\n        self.size += 1\n\n    def find(self, query, count):\n        return []\n\n\nDOCS = {\n    \"табло\": \"Поезд на путь 4\",\n    \"ждёт\": \"Поезд ждёт поезд на мосту\",\n    \"лифт\": \"Лифт на ремонт\",\n}\nquery = \"поезд на путь\"\nindex = Index()\nfor name, text in DOCS.items():\n    index.add(name, text)\nprint(index.find(query, 2))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "['табло', 'ждёт']\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "query = \"поезд на путь\"",
+          "to": "query = \"на метро\""
+        }
+      ],
+      "expectedStdout": "[]\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"ждёт\": \"Поезд ждёт поезд на мосту\",",
+          "to": "\"ждёт\": \"Лифт ждёт поезд на мосту\","
+        }
+      ],
+      "expectedStdout": "['табло', 'ждёт']\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "query = \"поезд на путь\"",
+          "to": "query = \"ремонт\""
+        }
+      ],
+      "expectedStdout": "['лифт']\n"
+    }
+  ],
+  "hints": [
+    "Храни `self.words[word][name] = количество` и общее число документов.",
+    "Слова запроса, которых нет в индексе, пропускай без создания записи.",
+    "`sorted(scores, key=lambda name: (-scores[name], name))`."
+  ],
+  "solution": "from collections import Counter\nfrom math import log\n\n\nclass Index:\n    def __init__(self):\n        self.words = {}\n        self.size = 0\n\n    def add(self, name, text):\n        self.size += 1\n        for word, count in Counter(text.lower().split()).items():\n            self.words.setdefault(word, {})[name] = count\n\n    def find(self, query, count):\n        scores = Counter()\n        for word in query.lower().split():\n            have = self.words.get(word, {})\n            for name, times in have.items():\n                scores[name] += times * log(self.size / len(have))\n        good = [name for name, score in scores.items() if score > 0]\n        return sorted(good, key=lambda name: (-scores[name], name))[:count]\n\n\nDOCS = {\n    \"табло\": \"Поезд на путь 4\",\n    \"ждёт\": \"Поезд ждёт поезд на мосту\",\n    \"лифт\": \"Лифт на ремонт\",\n}\nquery = \"поезд на путь\"\nindex = Index()\nfor name, text in DOCS.items():\n    index.add(name, text)\nprint(index.find(query, 2))\n",
+  "explanation": "Слово, которое есть во всех документах, получает редкость `log(1) = 0` и не влияет ни на что. Список стоп-слов не понадобился.",
+  "difficulty": "hard"
+}

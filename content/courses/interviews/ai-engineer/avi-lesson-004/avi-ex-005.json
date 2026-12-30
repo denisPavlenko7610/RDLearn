@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "avi-ex-005",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Копия истории",
+  "purpose": "Не испортить чужую историю диалога",
+  "statement": "Функция `trimmed(history, limit)` должна вернуть новую историю, где текст каждого сообщения обрезан до `limit` знаков. Исходную историю менять нельзя.",
+  "starterCode": "def trimmed(history, limit):\n    for message in history:\n        message[\"text\"] = message[\"text\"][:limit]\n    return history\n\n\nhistory = [{\"role\": \"user\", \"text\": \"Где мой поезд?\"}, {\"role\": \"assistant\", \"text\": \"На пути 4\"}]\nlimit = 6\nshort = trimmed(history, limit)\nprint([message[\"text\"] for message in short])\nprint([message[\"text\"] for message in history])\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "['Где мо', 'На пут']\n['Где мой поезд?', 'На пути 4']\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "history = [{\"role\": \"user\", \"text\": \"Где мой поезд?\"}, {\"role\": \"assistant\", \"text\": \"На пути 4\"}]",
+          "to": "history = [{\"role\": \"user\", \"text\": \"Да\"}]"
+        }
+      ],
+      "expectedStdout": "['Да']\n['Да']\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "limit = 6",
+          "to": "limit = 3"
+        }
+      ],
+      "expectedStdout": "['Где', 'На ']\n['Где мой поезд?', 'На пути 4']\n"
+    }
+  ],
+  "hints": [
+    "`{**message, \"text\": ...}` создаёт новый словарь с заменой одного поля.",
+    "Списковое включение создаёт новый список."
+  ],
+  "solution": "def trimmed(history, limit):\n    return [{**message, \"text\": message[\"text\"][:limit]} for message in history]\n\n\nhistory = [{\"role\": \"user\", \"text\": \"Где мой поезд?\"}, {\"role\": \"assistant\", \"text\": \"На пути 4\"}]\nlimit = 6\nshort = trimmed(history, limit)\nprint([message[\"text\"] for message in short])\nprint([message[\"text\"] for message in history])\n",
+  "explanation": "Новые словари вместо правки старых: исходная история цела, и думать о глубокой копии не нужно.",
+  "difficulty": "easy"
+}

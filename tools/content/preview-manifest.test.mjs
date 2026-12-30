@@ -584,56 +584,13 @@ test("estimates lesson time from text, examples, steps and required exercises", 
 test("publishes every course of the author preview", () => {
     const ids = (assets) =>
         parseAsset(assets, "content/courses.json").courses.map(({id}) => id);
+    // A folder that is missing from courses.ts would stay invisible on the site.
+    const courses = new URL("../../content/courses/", import.meta.url);
+    const written = readdirSync(courses, {recursive: true})
+        .filter((path) => path.endsWith("course.json"))
+        .map((path) => JSON.parse(readFileSync(new URL(path.replaceAll("\\", "/"), courses), "utf8")).id);
 
-    assert.deepEqual(ids(generateAssets({includeDrafts: true})), [
-        "csharp-basic",
-        "csharp-junior",
-        "csharp-intermediate",
-        "csharp-advanced",
-        "csharp-patterns",
-        "algorithms",
-        "python-basics",
-        "python-web",
-        "data-analysis",
-        "ai-agents",
-        "llm-engineering",
-        "programming-intro",
-        "command-line",
-        "git",
-        "network-basics",
-        "os-basics",
-        "docker",
-        "ai-coding",
-        "system-design",
-        "web-security",
-        "message-brokers",
-        "api-design",
-        "frontend-testing",
-        "api-integration",
-        "web-performance",
-        "testing-basics",
-        "nodejs",
-        "cpp-basics",
-        "cpp-advanced",
-        "unreal-core",
-        "computer-science-basic",
-        "game-math",
-        "game-physics",
-        "godot-basics",
-        "unity-core",
-        "lua-basics",
-        "html-css",
-        "javascript",
-        "typescript",
-        "react",
-        "vue",
-        "angular",
-        "aspnet-core",
-        "sql-basics",
-        "postgresql",
-        "backend-dotnet-project",
-        "ai-engineer-project",
-    ]);
+    assert.deepEqual(ids(generateAssets({includeDrafts: true})).toSorted(), written.toSorted());
     assert.deepEqual(ids(generateAssets()), ids(generateAssets({includeDrafts: true})));
 });
 

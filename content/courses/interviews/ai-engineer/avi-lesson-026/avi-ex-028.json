@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "avi-ex-028",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Где рвётся воронка",
+  "purpose": "По таблице откликов понять, какой этап готовить",
+  "statement": "Напиши `weakest(applications)`. Каждая запись это последний пройденный этап: `0` отклик, `1` звонок, `2` инженер, `3` код, `4` предложение. Для каждого перехода с этапа `n` на `n + 1` посчитай долю: сколько дошли до `n + 1` или дальше, из тех, кто дошёл до `n`. Верни кортеж: название этапа `STAGES[n + 1]`, где доля меньше всего, и сама доля, округлённая до 2 знаков. Переходы, до которых не дошёл никто, пропусти. При равенстве бери ранний.",
+  "starterCode": "STAGES = [\"отклик\", \"звонок\", \"инженер\", \"код\", \"предложение\"]\n\n\ndef weakest(applications):\n    return STAGES[0], 0.0\n\n\napplications = [0, 0, 1, 2, 2, 2, 3, 0, 2, 4]\nprint(*weakest(applications))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "код 0.33\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "applications = [0, 0, 1, 2, 2, 2, 3, 0, 2, 4]",
+          "to": "applications = [0, 0, 0, 0, 0, 0, 0, 1]"
+        }
+      ],
+      "expectedStdout": "инженер 0.0\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "applications = [0, 0, 1, 2, 2, 2, 3, 0, 2, 4]",
+          "to": "applications = [3, 3, 4, 3, 2]"
+        }
+      ],
+      "expectedStdout": "предложение 0.25\n"
+    }
+  ],
+  "hints": [
+    "`reached = [sum(a >= n for a in applications) for n in range(5)]`.",
+    "`min` по списку пар вернёт первую наименьшую, если сравнивать только долю через `key`."
+  ],
+  "solution": "STAGES = [\"отклик\", \"звонок\", \"инженер\", \"код\", \"предложение\"]\n\n\ndef weakest(applications):\n    reached = [sum(stage >= n for stage in applications) for n in range(5)]\n    steps = [(STAGES[n + 1], reached[n + 1] / reached[n]) for n in range(4) if reached[n]]\n    name, share = min(steps, key=lambda step: step[1])\n    return name, round(share, 2)\n\n\napplications = [0, 0, 1, 2, 2, 2, 3, 0, 2, 4]\nprint(*weakest(applications))\n",
+  "explanation": "Одно число показывает, что чинить: резюме, рассказ, код или последний разговор.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "avi-ex-004",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Перекрытие кусков",
+  "purpose": "Частая задача живого кода: нарезать текст с перекрытием",
+  "statement": "Напиши генератор `windows(words, size, overlap)`. Он отдаёт куски по `size` слов, соседние куски делят `overlap` слов. Последний кусок может быть короче, но кусок, который целиком повторяет хвост предыдущего, отдавать нельзя.",
+  "starterCode": "def windows(words, size, overlap):\n    yield words\n\n\nwords = \"раз два три четыре пять шесть семь\".split()\nsize, overlap = 3, 1\nfor window in windows(words, size, overlap):\n    print(\" \".join(window))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "раз два три\nтри четыре пять\nпять шесть семь\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "words = \"раз два три четыре пять шесть семь\".split()",
+          "to": "words = \"один два\".split()"
+        }
+      ],
+      "expectedStdout": "один два\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "size, overlap = 3, 1",
+          "to": "size, overlap = 4, 2"
+        }
+      ],
+      "expectedStdout": "раз два три четыре\nтри четыре пять шесть\nпять шесть семь\n"
+    }
+  ],
+  "hints": [
+    "Шаг между началами равен `size - overlap`.",
+    "Остановись, как только очередной кусок дошёл до конца списка."
+  ],
+  "solution": "def windows(words, size, overlap):\n    step = size - overlap\n    for start in range(0, len(words), step):\n        yield words[start:start + size]\n        if start + size >= len(words):\n            return\n\n\nwords = \"раз два три четыре пять шесть семь\".split()\nsize, overlap = 3, 1\nfor window in windows(words, size, overlap):\n    print(\" \".join(window))\n",
+  "explanation": "Проверка «дошли до конца» спасает от лишнего хвоста, в котором нет ни одного нового слова. Про этот хвост спрашивают всегда.",
+  "difficulty": "medium"
+}

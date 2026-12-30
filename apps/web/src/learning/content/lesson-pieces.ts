@@ -14,7 +14,7 @@ const enoughWords = 130;
 /** A shorter remark after the last activity of a chapter stays with that activity. */
 const fewWords = 18;
 /** A question checks the example above it, so it needs no text of its own. */
-const questions = new Set(['quiz', 'predict', 'fill', 'bug', 'order', 'pairs', 'talk', 'compare', 'work']);
+const questions = new Set(['quiz', 'predict', 'fill', 'bug', 'order', 'pairs', 'talk', 'ask', 'compare', 'work']);
 
 function countWords(node: MarkdownNode): number {
     if (node.value) return node.value.split(/\s+/).filter(word => /[\p{L}\p{N}]/u.test(word)).length;

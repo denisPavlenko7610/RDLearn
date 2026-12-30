@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "avi-ex-013",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Сводка причин",
+  "purpose": "Разложить плохие ответы по причинам и выбрать, что чинить первым",
+  "statement": "Напиши `summary(cases)`. Каждый случай это кортеж `(в документах, место, верный кусок устарел)`. Причины: нет в документах, `\"документы\"`; место `None`, `\"поиск\"`; место больше 5, `\"порядок\"`; устарел, `\"версии\"`; иначе `\"ответ\"`. Верни список пар «причина, количество» от частой к редкой, при равенстве по алфавиту.",
+  "starterCode": "from collections import Counter\n\n\ndef summary(cases):\n    return []\n\n\ncases = [(True, None, False), (True, 12, False), (False, None, False), (True, 1, True), (True, None, False), (True, 2, False)]\nfor name, count in summary(cases):\n    print(name, count)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "поиск 2\nверсии 1\nдокументы 1\nответ 1\nпорядок 1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "cases = [(True, None, False), (True, 12, False), (False, None, False), (True, 1, True), (True, None, False), (True, 2, False)]",
+          "to": "cases = [(True, 9, False), (True, 8, True), (True, 1, False)]"
+        }
+      ],
+      "expectedStdout": "порядок 2\nответ 1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "cases = [(True, None, False), (True, 12, False), (False, None, False), (True, 1, True), (True, None, False), (True, 2, False)]",
+          "to": "cases = [(False, 3, True), (True, 5, True)]"
+        }
+      ],
+      "expectedStdout": "версии 1\nдокументы 1\n"
+    }
+  ],
+  "hints": [
+    "Проверяй причины по порядку и возвращай первую подходящую.",
+    "`Counter` считает, а `sorted` с ключом `(-count, name)` сортирует."
+  ],
+  "solution": "from collections import Counter\n\n\ndef reason(case):\n    exists, place, old = case\n    if not exists:\n        return \"документы\"\n    if place is None:\n        return \"поиск\"\n    if place > 5:\n        return \"порядок\"\n    return \"версии\" if old else \"ответ\"\n\n\ndef summary(cases):\n    counted = Counter(reason(case) for case in cases)\n    return sorted(counted.items(), key=lambda pair: (-pair[1], pair[0]))\n\n\ncases = [(True, None, False), (True, 12, False), (False, None, False), (True, 1, True), (True, None, False), (True, 2, False)]\nfor name, count in summary(cases):\n    print(name, count)\n",
+  "explanation": "Первая строка сводки это ответ на вопрос «с чего начнёшь?». Не мнение, а счёт.",
+  "difficulty": "medium"
+}

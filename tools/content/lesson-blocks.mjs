@@ -1,5 +1,6 @@
 // Fenced blocks with a special meaning in lesson Markdown. See Docs/13_CONTENT_FORMAT.md.
 import { parseBug, parseFill, parseOrder, parsePairs, parsePredict, parseTalk } from '../../apps/web/src/learning/lessons/activities/light-steps.ts';
+import { parseAsk } from '../../apps/web/src/learning/lessons/activities/ask.ts';
 import { findMissingVersions, parseCompare } from '../../apps/web/src/learning/lessons/activities/compare.ts';
 import { splitRequests } from '../../apps/web/src/learning/lessons/activities/requests.ts';
 import { parseWork } from '../../apps/web/src/learning/lessons/activities/work.ts';
@@ -120,6 +121,9 @@ export function findLessonProblems(markdown, status, { runnable = true } = {}) {
     const mistake = findTerminalMistake(flags[0] ?? '', source);
     if (mistake) problems.push(`has a wrong terminal block: ${mistake}`);
   }
+  if (blocks.some((block) => block.language === 'ask' && !parseAsk(block.source))) {
+    problems.push('has an ask block without "level | speaker", a question, "---", an answer, two "+ " points or an answer after "=>"');
+  }
   if (blocks.some((block) => block.language === 'work' && !parseWork(block.source))) {
     problems.push('has a work block without a title and text up to 600 characters, or with an empty "--- language" code');
   }
@@ -132,7 +136,7 @@ export function findLessonProblems(markdown, status, { runnable = true } = {}) {
     }
   }
   if (readQuestionBlocks(text).some((block) => block.id === undefined)) {
-    problems.push('has a quiz, predict or fill block without a permanent ID such as "cs-q-001" after its name');
+    problems.push('has a quiz, predict, fill or ask block without a permanent ID such as "cs-q-001" after its name');
   }
   const examples = readExamples(text);
   if (examples.some((example) => example.mode === 'run' && example.expected === undefined && !isChart(example))) {

@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "id": "avi-ex-023",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Кому отдать обращение",
+  "purpose": "Собрать правила передачи человеку и дорожки в одном месте",
+  "statement": "Напиши `route(case)`. По порядку: если `case[\"wants_human\"]` или `case[\"angry\"]`, верни `\"человек\"`; если неудачных попыток `case[\"failed\"]` не меньше 2, `\"человек\"`; тема `\"заказ\"` и `case[\"signed_in\"]`, `\"база\"`; тема `\"заказ\"` без входа, `\"попросить войти\"`; тема `\"возврат\"`, `\"агент\"`; иначе `\"справка\"`.",
+  "starterCode": "def route(case):\n    return \"справка\"\n\n\ncases = [\n    {\"topic\": \"заказ\", \"signed_in\": True},\n    {\"topic\": \"заказ\"},\n    {\"topic\": \"возврат\", \"signed_in\": True},\n    {\"topic\": \"правила\", \"failed\": 2},\n]\nfor case in cases:\n    print(route(case))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "база\nпопросить войти\nагент\nчеловек\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{\"topic\": \"заказ\", \"signed_in\": True},",
+          "to": "{\"topic\": \"заказ\", \"signed_in\": True, \"angry\": True},"
+        }
+      ],
+      "expectedStdout": "человек\nпопросить войти\nагент\nчеловек\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{\"topic\": \"правила\", \"failed\": 2},",
+          "to": "{\"topic\": \"правила\", \"failed\": 1},"
+        }
+      ],
+      "expectedStdout": "база\nпопросить войти\nагент\nсправка\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "{\"topic\": \"заказ\"},",
+          "to": "{\"topic\": \"возврат\", \"wants_human\": True},"
+        }
+      ],
+      "expectedStdout": "база\nчеловек\nагент\nчеловек\n"
+    }
+  ],
+  "hints": [
+    "`case.get(\"angry\", False)` не упадёт, если поля нет.",
+    "Правила про человека стоят первыми."
+  ],
+  "solution": "def route(case):\n    if case.get(\"wants_human\") or case.get(\"angry\") or case.get(\"failed\", 0) >= 2:\n        return \"человек\"\n    if case[\"topic\"] == \"заказ\":\n        return \"база\" if case.get(\"signed_in\") else \"попросить войти\"\n    return \"агент\" if case[\"topic\"] == \"возврат\" else \"справка\"\n\n\ncases = [\n    {\"topic\": \"заказ\", \"signed_in\": True},\n    {\"topic\": \"заказ\"},\n    {\"topic\": \"возврат\", \"signed_in\": True},\n    {\"topic\": \"правила\", \"failed\": 2},\n]\nfor case in cases:\n    print(route(case))\n",
+  "explanation": "Порядок строк и есть правило: ни одна тема не важнее просьбы позвать человека.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "avi-ex-022",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Числа на доске",
+  "purpose": "Прикинуть размер векторного индекса и пиковую нагрузку",
+  "statement": "Напиши `estimate(system)`. Верни словарь: `\"кусков\"`, это документы × страницы × куски на страницу; `\"ГБ\"`, это куски × размерность × 4 байта / 1e9, округлить до 1 знака; `\"пик\"`, это люди × вопросы / 28800 × 10, округлить до 1 знака; `\"где\"`: `\"PostgreSQL\"`, если кусков не больше 5 миллионов, иначе `\"отдельная база\"`.",
+  "starterCode": "def estimate(system):\n    return {}\n\n\nsystem = {\n    \"documents\": 50_000,\n    \"pages\": 10,\n    \"per_page\": 3,\n    \"dimension\": 1_024,\n    \"people\": 2_000,\n    \"questions\": 10,\n}\nprint(estimate(system))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "{'кусков': 1500000, 'ГБ': 6.1, 'пик': 6.9, 'где': 'PostgreSQL'}\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"documents\": 50_000,",
+          "to": "\"documents\": 400_000,"
+        }
+      ],
+      "expectedStdout": "{'кусков': 12000000, 'ГБ': 49.2, 'пик': 6.9, 'где': 'отдельная база'}\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"people\": 2_000,",
+          "to": "\"people\": 90_000,"
+        }
+      ],
+      "expectedStdout": "{'кусков': 1500000, 'ГБ': 6.1, 'пик': 312.5, 'где': 'PostgreSQL'}\n"
+    }
+  ],
+  "hints": [
+    "28 800 секунд это восемь рабочих часов.",
+    "Сначала посчитай куски, остальное следует из них."
+  ],
+  "solution": "def estimate(system):\n    chunks = system[\"documents\"] * system[\"pages\"] * system[\"per_page\"]\n    return {\n        \"кусков\": chunks,\n        \"ГБ\": round(chunks * system[\"dimension\"] * 4 / 1e9, 1),\n        \"пик\": round(system[\"people\"] * system[\"questions\"] / 28_800 * 10, 1),\n        \"где\": \"PostgreSQL\" if chunks <= 5_000_000 else \"отдельная база\",\n    }\n\n\nsystem = {\n    \"documents\": 50_000,\n    \"pages\": 10,\n    \"per_page\": 3,\n    \"dimension\": 1_024,\n    \"people\": 2_000,\n    \"questions\": 10,\n}\nprint(estimate(system))\n",
+  "explanation": "Пик взят в десять раз больше среднего: это грубая прикидка, и на доске её называют вслух.",
+  "difficulty": "medium"
+}

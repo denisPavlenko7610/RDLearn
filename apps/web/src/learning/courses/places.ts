@@ -38,6 +38,15 @@ export const modulePlaces: Readonly<Record<string, PlaceId>> = {
     'av-safe': 'securityPost',
     'av-quality': 'testRange',
     'av-release': 'spaceport',
+    // ai-engineer-interview
+    'avi-start': 'reception',
+    'avi-python': 'workshop',
+    'avi-model': 'brainDome',
+    'avi-rag': 'library',
+    'avi-agents': 'robotDock',
+    'avi-prod': 'controlDesk',
+    'avi-design': 'bureau',
+    'avi-final': 'theatre',
     // docker
     'dk-containers': 'port',
     'dk-images': 'factory',

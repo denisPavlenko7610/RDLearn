@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "avi-ex-019",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Опасное сочетание",
+  "purpose": "Найти в списке помощников тех, кого можно ограбить письмом",
+  "statement": "Напиши `risky(agents)`. У каждого помощника есть список инструментов, а в `TOOLS` записано, что даёт каждый: `\"личное\"`, `\"чужое\"`, `\"наружу\"`. Помощник опасен, если его инструменты вместе дают все три. Верни строки `\"имя: убери X\"`, где X это первый по порядку инструмент, без которого опасность пропадает, или `\"имя: раздели\"`, если одного мало. Безопасных пропусти.",
+  "starterCode": "TOOLS = {\n    \"mail\": {\"личное\", \"чужое\"},\n    \"notes\": {\"личное\"},\n    \"web\": {\"чужое\", \"наружу\"},\n    \"send\": {\"наружу\"},\n    \"post\": {\"наружу\"},\n}\nALL = {\"личное\", \"чужое\", \"наружу\"}\n\n\ndef risky(agents):\n    result = []\n    return result\n\n\nagents = {\n    \"секретарь\": [\"mail\", \"send\", \"notes\"],\n    \"повар\": [\"web\", \"notes\"],\n}\nprint(*risky(agents) or [\"все спокойны\"], sep=\"\\n\")\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "секретарь: убери mail\nповар: убери web\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"секретарь\": [\"mail\", \"send\", \"notes\"],",
+          "to": "\"секретарь\": [\"mail\", \"notes\", \"send\", \"web\"],"
+        }
+      ],
+      "expectedStdout": "секретарь: раздели\nповар: убери web\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"повар\": [\"web\", \"notes\"],",
+          "to": "\"повар\": [\"mail\", \"notes\"],"
+        }
+      ],
+      "expectedStdout": "секретарь: убери mail\n"
+    }
+  ],
+  "hints": [
+    "Собери множество свойств со всех инструментов, `set().union(...)`.",
+    "Для каждого инструмента проверь множество без него."
+  ],
+  "solution": "TOOLS = {\n    \"mail\": {\"личное\", \"чужое\"},\n    \"notes\": {\"личное\"},\n    \"web\": {\"чужое\", \"наружу\"},\n    \"send\": {\"наружу\"},\n    \"post\": {\"наружу\"},\n}\nALL = {\"личное\", \"чужое\", \"наружу\"}\n\n\ndef risky(agents):\n    result = []\n    def gives(tools):\n        return set().union(*(TOOLS[tool] for tool in tools))\n\n    for name, tools in agents.items():\n        if gives(tools) != ALL:\n            continue\n        saves = [tool for tool in tools if gives(set(tools) - {tool}) != ALL]\n        result.append(f\"{name}: убери {saves[0]}\" if saves else f\"{name}: раздели\")\n    return result\n\n\nagents = {\n    \"секретарь\": [\"mail\", \"send\", \"notes\"],\n    \"повар\": [\"web\", \"notes\"],\n}\nprint(*risky(agents) or [\"все спокойны\"], sep=\"\\n\")\n",
+  "explanation": "Один и тот же инструмент может давать сразу два свойства, поэтому проверять нужно сочетание, а не список запрещённых имён.",
+  "difficulty": "medium"
+}

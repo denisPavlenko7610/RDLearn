@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "avi-ex-017",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Агент за сорок минут",
+  "purpose": "Собрать цикл агента целиком: предел, ошибки и согласие на действие",
+  "statement": "Напиши `run(model, tools, changes, max_steps)`. `model(history)` возвращает `(\"tool\", имя, аргумент)` или `(\"text\", ответ)`. На каждом шаге: если текст, верни `(\"ответ\", текст, history)`. Если инструмент из `changes`, верни `(\"согласие\", имя, history)`. Если инструмента нет, допиши в `history` пару `(имя, \"нет такого\")`. Иначе допиши `(имя, результат)`; при `ValueError` результат `\"ошибка: <текст>\"`. После `max_steps` шагов верни `(\"предел\", max_steps, history)`.",
+  "starterCode": "def wind(place):\n    if place == \"луна\":\n        raise ValueError(\"там нет ветра\")\n    return 7\n\n\ndef run(model, tools, changes, max_steps):\n    history = []\n    kind, *rest = model(history)\n    return \"ответ\", rest[-1], history\n\n\nscript = [(\"tool\", \"wind\", \"залив\"), (\"tool\", \"map\", \"порт\"), (\"text\", \"Лети\")]\nmax_steps = 5\ntools = {\"wind\": wind, \"send\": lambda text: \"ушло\"}\nstate, value, history = run(lambda history: script[len(history)], tools, {\"send\"}, max_steps)\nprint(state, value)\nprint(history)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "ответ Лети\n[('wind', 7), ('map', 'нет такого')]\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "script = [(\"tool\", \"wind\", \"залив\"), (\"tool\", \"map\", \"порт\"), (\"text\", \"Лети\")]",
+          "to": "script = [(\"tool\", \"wind\", \"луна\"), (\"tool\", \"send\", \"Лечу\"), (\"text\", \"Лети\")]"
+        }
+      ],
+      "expectedStdout": "согласие send\n[('wind', 'ошибка: там нет ветра')]\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "max_steps = 5",
+          "to": "max_steps = 2"
+        }
+      ],
+      "expectedStdout": "предел 2\n[('wind', 7), ('map', 'нет такого')]\n"
+    }
+  ],
+  "hints": [
+    "`for _ in range(max_steps)` и `return` после цикла.",
+    "Проверяй `changes` раньше, чем запускаешь инструмент."
+  ],
+  "solution": "def wind(place):\n    if place == \"луна\":\n        raise ValueError(\"там нет ветра\")\n    return 7\n\n\ndef run(model, tools, changes, max_steps):\n    history = []\n    for _ in range(max_steps):\n        kind, *rest = model(history)\n        if kind == \"text\":\n            return \"ответ\", rest[0], history\n        name, argument = rest\n        if name in changes:\n            return \"согласие\", name, history\n        if name not in tools:\n            history.append((name, \"нет такого\"))\n            continue\n        try:\n            history.append((name, tools[name](argument)))\n        except ValueError as error:\n            history.append((name, f\"ошибка: {error}\"))\n    return \"предел\", max_steps, history\n\n\nscript = [(\"tool\", \"wind\", \"залив\"), (\"tool\", \"map\", \"порт\"), (\"text\", \"Лети\")]\nmax_steps = 5\ntools = {\"wind\": wind, \"send\": lambda text: \"ушло\"}\nstate, value, history = run(lambda history: script[len(history)], tools, {\"send\"}, max_steps)\nprint(state, value)\nprint(history)\n",
+  "explanation": "В двадцати строках есть всё, что спрашивают: цикл, предел, ошибка как подсказка и остановка перед действием.",
+  "difficulty": "hard"
+}

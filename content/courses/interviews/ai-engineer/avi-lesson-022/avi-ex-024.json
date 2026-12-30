@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "avi-ex-024",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Что пересчитать",
+  "purpose": "Обновить документ, не трогая неизменённые куски",
+  "statement": "Напиши `diff(old, new)`. `old` это словарь «номер куска: хеш», `new` список текстов новых кусков. Посчитай хеш каждого нового функцией `digest`. Верни кортеж: номера кусков, чьи векторы надо посчитать (новый номер или другой хеш), и номера, которые надо удалить (были, но в `new` столько кусков уже нет).",
+  "starterCode": "from hashlib import sha256\n\n\ndef digest(text):\n    return sha256(text.encode()).hexdigest()[:12]\n\n\ndef diff(old, new):\n    return list(range(len(new))), []\n\n\nbefore = [\"Правила\", \"Срок 7 дней\", \"Обмен в кассе\"]\nnew = [\"Правила\", \"Срок 14 дней\"]\nold = {number: digest(text) for number, text in enumerate(before)}\nprint(diff(old, new))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "([1], [2])\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "new = [\"Правила\", \"Срок 14 дней\"]",
+          "to": "new = [\"Правила\", \"Срок 7 дней\", \"Обмен в кассе\", \"Доставка\"]"
+        }
+      ],
+      "expectedStdout": "([3], [])\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "before = [\"Правила\", \"Срок 7 дней\", \"Обмен в кассе\"]",
+          "to": "before = [\"Срок 14 дней\", \"Правила\"]"
+        }
+      ],
+      "expectedStdout": "([0, 1], [])\n"
+    }
+  ],
+  "hints": [
+    "`enumerate(new)` даёт номер и текст.",
+    "`old.get(number) != digest(text)` верно и для нового номера."
+  ],
+  "solution": "from hashlib import sha256\n\n\ndef digest(text):\n    return sha256(text.encode()).hexdigest()[:12]\n\n\ndef diff(old, new):\n    changed = [number for number, text in enumerate(new) if old.get(number) != digest(text)]\n    removed = [number for number in old if number >= len(new)]\n    return changed, removed\n\n\nbefore = [\"Правила\", \"Срок 7 дней\", \"Обмен в кассе\"]\nnew = [\"Правила\", \"Срок 14 дней\"]\nold = {number: digest(text) for number, text in enumerate(before)}\nprint(diff(old, new))\n",
+  "explanation": "Поправили второй абзац из ста, и пересчитан один вектор вместо ста. А лишний хвост удалён, иначе поиск находил бы то, чего в документе уже нет.",
+  "difficulty": "medium"
+}

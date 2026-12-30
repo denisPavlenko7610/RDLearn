@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "avi-ex-001",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "План по вакансии",
+  "purpose": "Увидеть, что учить первым, а что не учить совсем",
+  "statement": "Напиши `plan(asked, me)`. Верни список тем из `asked`, где твой уровень меньше 2, от самого слабого. При равном уровне сохрани порядок вакансии. Темы, которой нет в `me`, считай уровнем 0.",
+  "starterCode": "def plan(asked, me):\n    return asked\n\n\nasked = [\"RAG\", \"evals\", \"агенты\", \"Docker\"]\nme = {\"RAG\": 3, \"evals\": 1, \"агенты\": 0}\nprint(plan(asked, me))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "['агенты', 'Docker', 'evals']\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "asked = [\"RAG\", \"evals\", \"агенты\", \"Docker\"]",
+          "to": "asked = [\"LoRA\", \"Docker\", \"evals\"]"
+        }
+      ],
+      "expectedStdout": "['LoRA', 'Docker', 'evals']\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "me = {\"RAG\": 3, \"evals\": 1, \"агенты\": 0}",
+          "to": "me = {\"RAG\": 1, \"evals\": 1, \"Docker\": 1}"
+        }
+      ],
+      "expectedStdout": "['агенты', 'RAG', 'evals', 'Docker']\n"
+    }
+  ],
+  "hints": [
+    "`me.get(topic, 0)` вернёт ноль для неизвестной темы.",
+    "`sorted` с `key` не меняет порядок равных."
+  ],
+  "solution": "def plan(asked, me):\n    weak = [topic for topic in asked if me.get(topic, 0) < 2]\n    return sorted(weak, key=lambda topic: me.get(topic, 0))\n\n\nasked = [\"RAG\", \"evals\", \"агенты\", \"Docker\"]\nme = {\"RAG\": 3, \"evals\": 1, \"агенты\": 0}\nprint(plan(asked, me))\n",
+  "explanation": "Сортировка в Python устойчивая: темы с одинаковым уровнем остаются в порядке вакансии, а важное в ней пишут раньше.",
+  "difficulty": "easy"
+}

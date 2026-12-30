@@ -31,7 +31,7 @@ const fence = /^```([^\n]*)\n([\s\S]*?)^```[ \t]*$/gm;
 /** Steps with code of the lesson language; a quiz is usually about an idea. */
 const codeSteps = ["predict", "order", "fill", "bug"];
 /** Blocks that name classes and methods of the examples. */
-const namingBlocks = ["diagram", "pairs", "quiz", "walk", "work"];
+const namingBlocks = ["ask", "diagram", "pairs", "quiz", "walk", "work"];
 const exercisePart = /^(\S+-ex-\d+) /;
 
 export function readParts(source: string): Parts {

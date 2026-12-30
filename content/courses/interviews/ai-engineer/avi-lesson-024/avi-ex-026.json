@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "avi-ex-026",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Рассказ по времени",
+  "purpose": "Проверить, что рассказ о проекте укладывается в две минуты",
+  "statement": "Напиши `timing(parts, limit)`. `parts` это словарь «часть: текст». Человек говорит 130 слов в минуту. Верни кортеж: время в секундах, округлённое до целого, и `\"хорошо\"`, если оно не больше `limit`, иначе название самой длинной части.",
+  "starterCode": "def timing(parts, limit):\n    return 0, \"хорошо\"\n\n\nparts = {\n    \"боль\": \"Люди ищут ответ в сотнях документов\",\n    \"трудность\": \"Артикулы не находились по смыслу, а синонимы по словам\",\n    \"число\": \"Было 71 из 100, стало 88\",\n}\nlimit = 120\nprint(timing(parts, limit))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "(10, 'хорошо')\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "limit = 120",
+          "to": "limit = 5"
+        }
+      ],
+      "expectedStdout": "(10, 'трудность')\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"трудность\": \"Артикулы не находились по смыслу, а синонимы по словам\",",
+          "to": "\"трудность\": \"Поиск \" * 300,"
+        }
+      ],
+      "expectedStdout": "(144, 'трудность')\n"
+    }
+  ],
+  "hints": [
+    "Слова: `len(text.split())`.",
+    "`max(parts, key=lambda name: ...)` вернёт название, а не длину."
+  ],
+  "solution": "def timing(parts, limit):\n    seconds = round(sum(len(text.split()) for text in parts.values()) / 130 * 60)\n    if seconds <= limit:\n        return seconds, \"хорошо\"\n    return seconds, max(parts, key=lambda name: len(parts[name].split()))\n\n\nparts = {\n    \"боль\": \"Люди ищут ответ в сотнях документов\",\n    \"трудность\": \"Артикулы не находились по смыслу, а синонимы по словам\",\n    \"число\": \"Было 71 из 100, стало 88\",\n}\nlimit = 120\nprint(timing(parts, limit))\n",
+  "explanation": "Сокращают самую длинную часть, а не каждую понемногу. Обычно это рассказ о технологиях.",
+  "difficulty": "easy"
+}

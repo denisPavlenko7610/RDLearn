@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "avi-ex-018",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Починилось и сломалось",
+  "purpose": "Сравнить две версии по парам и решить, можно ли выпускать",
+  "statement": "Напиши `compare(old, new, critical)`. Словари: вопрос и `True`, если ответ верный. Верни кортеж: список починенных, список сломанных, решение. Списки в порядке `old`. Решение: `\"нет\"`, если сломан вопрос из `critical` или сломанных не меньше, чем починенных, `\"да\"`, если починенных хотя бы на 3 больше, иначе `\"мало данных\"`.",
+  "starterCode": "def compare(old, new, critical):\n    return [], [], \"да\"\n\n\nold = {\"цена\": False, \"срок\": False, \"чужой договор\": True, \"адрес\": False, \"возврат\": True}\nnew = {\"цена\": True, \"срок\": True, \"чужой договор\": True, \"адрес\": True, \"возврат\": True}\nprint(*compare(old, new, {\"чужой договор\"}), sep=\"\\n\")\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "['цена', 'срок', 'адрес']\n[]\nда\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "new = {\"цена\": True, \"срок\": True, \"чужой договор\": True, \"адрес\": True, \"возврат\": True}",
+          "to": "new = {\"цена\": True, \"срок\": True, \"чужой договор\": False, \"адрес\": True, \"возврат\": True}"
+        }
+      ],
+      "expectedStdout": "['цена', 'срок', 'адрес']\n['чужой договор']\nнет\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "old = {\"цена\": False, \"срок\": False, \"чужой договор\": True, \"адрес\": False, \"возврат\": True}",
+          "to": "old = {\"цена\": True, \"срок\": False, \"чужой договор\": True, \"адрес\": True, \"возврат\": True}"
+        }
+      ],
+      "expectedStdout": "['срок']\n[]\nмало данных\n"
+    }
+  ],
+  "hints": [
+    "Починен: было `False`, стало `True`.",
+    "Критичный сломанный вопрос важнее любых чисел."
+  ],
+  "solution": "def compare(old, new, critical):\n    fixed = [q for q in old if not old[q] and new[q]]\n    broken = [q for q in old if old[q] and not new[q]]\n    if critical & set(broken) or len(broken) >= len(fixed):\n        return fixed, broken, \"нет\"\n    return fixed, broken, \"да\" if len(fixed) - len(broken) >= 3 else \"мало данных\"\n\n\nold = {\"цена\": False, \"срок\": False, \"чужой договор\": True, \"адрес\": False, \"возврат\": True}\nnew = {\"цена\": True, \"срок\": True, \"чужой договор\": True, \"адрес\": True, \"возврат\": True}\nprint(*compare(old, new, {\"чужой договор\"}), sep=\"\\n\")\n",
+  "explanation": "Одно сломанное право доступа перевешивает десять красивых ответов. Поэтому оно проверяется первым.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "avi-ex-002",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Проверка строк резюме",
+  "purpose": "Найти в своём опыте строки, где нет дела или результата",
+  "statement": "Напиши `review(lines, tools)`. Для каждой строки верни список того, чего не хватает, в порядке `\"дело\"`, `\"чем\"`, `\"результат\"`. Дело есть, если первое слово кончается на `ал`, `ил`, `ел` или `ёл`. «Чем» есть, если встретилось любое название из `tools`. Результат есть, если в строке есть цифра.",
+  "starterCode": "def review(lines, tools):\n    result = []\n    for line in lines:\n        result.append([])\n    return result\n\n\nlines = [\"Собрал поиск на PostgreSQL: 88 из 100\", \"Занимался качеством\"]\ntools = [\"PostgreSQL\", \"Docker\"]\nfor missing in review(lines, tools):\n    print(missing or \"готово\")\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "готово\n['дело', 'чем', 'результат']\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "lines = [\"Собрал поиск на PostgreSQL: 88 из 100\", \"Занимался качеством\"]",
+          "to": "lines = [\"Участие в проекте на FastAPI\", \"Нашёл 3 ошибки\"]"
+        }
+      ],
+      "expectedStdout": "['дело', 'чем', 'результат']\n['чем']\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "tools = [\"PostgreSQL\", \"Docker\"]",
+          "to": "tools = [\"FastAPI\", \"ошибки\"]"
+        }
+      ],
+      "expectedStdout": "['чем']\n['дело', 'чем', 'результат']\n"
+    }
+  ],
+  "hints": [
+    "`str.endswith` принимает кортеж вариантов.",
+    "Собирай пары «название, есть ли» и оставь те, где нет."
+  ],
+  "solution": "def review(lines, tools):\n    result = []\n    for line in lines:\n        checks = {\n            \"дело\": line.split()[0].endswith((\"ал\", \"ил\", \"ел\", \"ёл\")),\n            \"чем\": any(tool in line for tool in tools),\n            \"результат\": any(sign.isdigit() for sign in line),\n        }\n        result.append([name for name, ok in checks.items() if not ok])\n    return result\n\n\nlines = [\"Собрал поиск на PostgreSQL: 88 из 100\", \"Занимался качеством\"]\ntools = [\"PostgreSQL\", \"Docker\"]\nfor missing in review(lines, tools):\n    print(missing or \"готово\")\n",
+  "explanation": "Такая проверка не знает русского языка, зато за секунду показывает строки без числа. Остальное правишь глазами.",
+  "difficulty": "medium"
+}

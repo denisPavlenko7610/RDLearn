@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "avi-ex-015",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Сторож повторов",
+  "purpose": "Поймать круги агента и вернуть готовый результат вместо второго вызова",
+  "statement": "Допиши `Guard.call(name, args)`. Если вызов с тем же именем и аргументами уже был, верни `(\"повтор\", прошлый результат)`, инструмент не запускай. Если вызовов инструментов уже `limit`, верни `(\"предел\", None)`. Иначе запусти `tools[name](**args)`, запомни и верни `(\"готово\", результат)`. Порядок ключей в `args` не важен.",
+  "starterCode": "class Guard:\n    def __init__(self, tools, limit):\n        self.tools, self.limit = tools, limit\n        self.done = {}\n\n    def call(self, name, args):\n        return \"готово\", self.tools[name](**args)\n\n\ntools = {\"route\": lambda start, to: f\"{start} → {to}\", \"time\": lambda: \"9:40\"}\nlimit = 2\nguard = Guard(tools, limit)\nfor name, args in [\n    (\"route\", {\"start\": \"порт\", \"to\": \"мост\"}),\n    (\"route\", {\"to\": \"мост\", \"start\": \"порт\"}),\n    (\"time\", {}),\n    (\"route\", {\"start\": \"порт\", \"to\": \"рынок\"}),\n]:\n    print(*guard.call(name, args))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "готово порт → мост\nповтор порт → мост\nготово 9:40\nпредел None\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "limit = 2",
+          "to": "limit = 1"
+        }
+      ],
+      "expectedStdout": "готово порт → мост\nповтор порт → мост\nпредел None\nпредел None\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "(\"route\", {\"to\": \"мост\", \"start\": \"порт\"}),",
+          "to": "(\"route\", {\"start\": \"мост\", \"to\": \"порт\"}),"
+        }
+      ],
+      "expectedStdout": "готово порт → мост\nготово мост → порт\nпредел None\nпредел None\n"
+    }
+  ],
+  "hints": [
+    "Ключ: имя и `tuple(sorted(args.items()))`.",
+    "Повтор проверяй раньше предела: он ничего не стоит."
+  ],
+  "solution": "class Guard:\n    def __init__(self, tools, limit):\n        self.tools, self.limit = tools, limit\n        self.done = {}\n\n    def call(self, name, args):\n        key = name, tuple(sorted(args.items()))\n        if key in self.done:\n            return \"повтор\", self.done[key]\n        if len(self.done) == self.limit:\n            return \"предел\", None\n        self.done[key] = self.tools[name](**args)\n        return \"готово\", self.done[key]\n\n\ntools = {\"route\": lambda start, to: f\"{start} → {to}\", \"time\": lambda: \"9:40\"}\nlimit = 2\nguard = Guard(tools, limit)\nfor name, args in [\n    (\"route\", {\"start\": \"порт\", \"to\": \"мост\"}),\n    (\"route\", {\"to\": \"мост\", \"start\": \"порт\"}),\n    (\"time\", {}),\n    (\"route\", {\"start\": \"порт\", \"to\": \"рынок\"}),\n]:\n    print(*guard.call(name, args))\n",
+  "explanation": "Повтор не тратит предел, а модель получает прошлый ответ и может идти дальше.",
+  "difficulty": "medium"
+}

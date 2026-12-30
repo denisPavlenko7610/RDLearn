@@ -4,6 +4,8 @@ const wordsPerMinute = 150;
 const exampleMinutes = 1;
 /** A question or another step without typing. */
 const stepMinutes = 0.5;
+/** Think, answer aloud and compare. */
+const askMinutes = 2;
 const exerciseMinutes: Record<string, number> = { easy: 4, medium: 7, hard: 12 };
 
 const fencedBlock = /^```([^\n]*)\n[\s\S]*?^```[ \t]*$/gm;
@@ -22,6 +24,7 @@ export function estimateLessonMinutes(
     text.replace(fencedBlock, "").match(/[\p{L}\p{N}]+/gu)?.length ?? 0;
   const examples = blocks.filter((info) => info.includes("run")).length;
   const steps = blocks.filter(([name]) => stepNames.includes(name)).length;
+  const asks = blocks.filter(([name]) => name === "ask").length;
   const practice = exercises
     .filter(({ optional }) => !optional)
     .reduce((sum, { difficulty }) => sum + exerciseMinutes[String(difficulty)], 0);
@@ -29,6 +32,7 @@ export function estimateLessonMinutes(
     words / wordsPerMinute +
     examples * exampleMinutes +
     steps * stepMinutes +
+    asks * askMinutes +
     practice;
   return Math.ceil(total / 5) * 5;
 }

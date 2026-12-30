@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "avi-ex-008",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Дубли в документах",
+  "purpose": "Задача с собеседования: найти почти одинаковые куски без модели",
+  "statement": "Напиши `duplicates(texts, limit)`. Сравни каждую пару текстов: доля общих слов это размер пересечения множеств слов, делённый на размер объединения. Верни пары номеров `(i, j)`, `i < j`, где доля не меньше `limit`. Слова сравнивай без учёта регистра.",
+  "starterCode": "from itertools import combinations\n\n\ndef duplicates(texts, limit):\n    return []\n\n\ntexts = [\"Поезд на путь 4\", \"поезд на путь 5\", \"Лифт закрыт\", \"Поезд на путь 4\"]\nlimit = 0.6\nprint(duplicates(texts, limit))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "[(0, 1), (0, 3), (1, 3)]\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "texts = [\"Поезд на путь 4\", \"поезд на путь 5\", \"Лифт закрыт\", \"Поезд на путь 4\"]",
+          "to": "texts = [\"а б в г\", \"а б в\", \"д\"]"
+        }
+      ],
+      "expectedStdout": "[(0, 1)]\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "limit = 0.6",
+          "to": "limit = 1.0"
+        }
+      ],
+      "expectedStdout": "[(0, 3)]\n"
+    }
+  ],
+  "hints": [
+    "`set(text.lower().split())` даёт множество слов.",
+    "`itertools.combinations(range(n), 2)` перебирает пары по порядку."
+  ],
+  "solution": "from itertools import combinations\n\n\ndef duplicates(texts, limit):\n    words = [set(text.lower().split()) for text in texts]\n    return [\n        (i, j)\n        for i, j in combinations(range(len(texts)), 2)\n        if len(words[i] & words[j]) / len(words[i] | words[j]) >= limit\n    ]\n\n\ntexts = [\"Поезд на путь 4\", \"поезд на путь 5\", \"Лифт закрыт\", \"Поезд на путь 4\"]\nlimit = 0.6\nprint(duplicates(texts, limit))\n",
+  "explanation": "Это мера Жаккара. Она сравнивает все пары, поэтому для ста тысяч текстов нужен другой способ, например MinHash. Скажи об этом, даже если не спросили.",
+  "difficulty": "medium"
+}

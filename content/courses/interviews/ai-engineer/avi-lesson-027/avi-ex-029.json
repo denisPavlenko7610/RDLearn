@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "avi-ex-029",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Что повторить",
+  "purpose": "Собрать план повторения после пробного собеседования",
+  "statement": "Напиши `plan(results, minutes)`. `results` это словарь «тема: (прозвучало, всего)». Возьми темы, где прозвучала не вся доля, от меньшей доли к большей, при равенстве по алфавиту. На каждую нужно 20 минут за каждый пропущенный пункт. Бери темы по порядку, пока хватает `minutes`; тему, которая не помещается, пропусти и смотри следующую. Верни список пар «тема, минуты».",
+  "starterCode": "def plan(results, minutes):\n    return []\n\n\nresults = {\n    \"о себе\": (3, 3),\n    \"поиск\": (1, 4),\n    \"агенты\": (2, 4),\n    \"деньги\": (3, 4),\n}\nminutes = 90\nprint(plan(results, minutes))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "[('поиск', 60), ('деньги', 20)]\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "minutes = 90",
+          "to": "minutes = 60"
+        }
+      ],
+      "expectedStdout": "[('поиск', 60)]\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"поиск\": (1, 4),",
+          "to": "\"поиск\": (4, 4),"
+        }
+      ],
+      "expectedStdout": "[('агенты', 40), ('деньги', 20)]\n"
+    }
+  ],
+  "hints": [
+    "Пропущено `total - said`, минут `20 * пропущено`.",
+    "После каждой взятой темы уменьшай остаток."
+  ],
+  "solution": "def plan(results, minutes):\n    weak = [topic for topic, (said, total) in results.items() if said < total]\n    weak.sort(key=lambda topic: (results[topic][0] / results[topic][1], topic))\n    chosen = []\n    for topic in weak:\n        said, total = results[topic]\n        need = 20 * (total - said)\n        if need <= minutes:\n            chosen.append((topic, need))\n            minutes -= need\n    return chosen\n\n\nresults = {\n    \"о себе\": (3, 3),\n    \"поиск\": (1, 4),\n    \"агенты\": (2, 4),\n    \"деньги\": (3, 4),\n}\nminutes = 90\nprint(plan(results, minutes))\n",
+  "explanation": "Самое слабое идёт первым, а короткая тема займёт остаток времени, в который длинная не помещается.",
+  "difficulty": "medium"
+}

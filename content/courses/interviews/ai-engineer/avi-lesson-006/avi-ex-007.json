@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "avi-ex-007",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Ведро с жетонами",
+  "purpose": "Второй способ ограничить частоту, о котором спрашивают после окна",
+  "statement": "Допиши `Bucket.allow()`. В ведре не больше `size` жетонов, в секунду капает `rate`. Перед каждым запросом долей накопленное с прошлого раза, не выше `size`. Есть хотя бы один жетон: забери его и верни `True`, иначе `False`.",
+  "starterCode": "class Bucket:\n    def __init__(self, size, rate):\n        self.size, self.rate = size, rate\n        self.tokens, self.last = size, 0\n\n    def allow(self, now):\n        return True\n\n\ntimes = [0, 0, 0, 0.5, 1, 5, 5, 5, 5]\nsize, rate = 3, 1\nbucket = Bucket(size, rate)\nprint(\"\".join(\"+\" if bucket.allow(now) else \"-\" for now in times))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "+++-++++-\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "times = [0, 0, 0, 0.5, 1, 5, 5, 5, 5]",
+          "to": "times = [0, 10, 10, 10, 10, 10.5]"
+        }
+      ],
+      "expectedStdout": "++++--\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "size, rate = 3, 1",
+          "to": "size, rate = 1, 2"
+        }
+      ],
+      "expectedStdout": "+--+++---\n"
+    }
+  ],
+  "hints": [
+    "Прошло `now - self.last` секунд, накапало в `rate` раз больше.",
+    "`min(self.size, ...)` не даёт переполнить ведро.",
+    "`self.last` обновляй при каждом вызове, даже при отказе."
+  ],
+  "solution": "class Bucket:\n    def __init__(self, size, rate):\n        self.size, self.rate = size, rate\n        self.tokens, self.last = size, 0\n\n    def allow(self, now):\n        self.tokens = min(self.size, self.tokens + (now - self.last) * self.rate)\n        self.last = now\n        if self.tokens < 1:\n            return False\n        self.tokens -= 1\n        return True\n\n\ntimes = [0, 0, 0, 0.5, 1, 5, 5, 5, 5]\nsize, rate = 3, 1\nbucket = Bucket(size, rate)\nprint(\"\".join(\"+\" if bucket.allow(now) else \"-\" for now in times))\n",
+  "explanation": "Ведро хранит два числа вместо списка времён. Размер отвечает за всплеск, скорость за долгую нагрузку.",
+  "difficulty": "medium"
+}

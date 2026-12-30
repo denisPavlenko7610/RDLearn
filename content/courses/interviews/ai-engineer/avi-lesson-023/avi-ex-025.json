@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "id": "avi-ex-025",
+  "locale": "ru",
+  "revision": 2,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Проверка счёта",
+  "purpose": "Поймать ошибку распознавания без второй модели",
+  "statement": "Напиши `problems(invoice, suppliers, seen)`. Верни список по порядку: `\"сумма\"`, если сумма `количество × цена` по строкам не равна `total` (сравнивай, округлив до 2 знаков); `\"поставщик\"`, если `tax_id` нет в `suppliers`; `\"повтор\"`, если пара `(tax_id, number)` уже есть в `seen`.",
+  "starterCode": "def problems(invoice, suppliers, seen):\n    found = []\n    return found\n\n\nsuppliers = {\"UA100\", \"UA200\"}\nseen = {(\"UA200\", \"17\")}\ninvoice = {\n    \"tax_id\": \"UA100\",\n    \"number\": \"17\",\n    \"lines\": [(2, 100.0), (1, 50.5)],\n    \"total\": 520.5,\n}\nprint(problems(invoice, suppliers, seen) or \"записать\")\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "['сумма']\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"total\": 520.5,",
+          "to": "\"total\": 250.5,"
+        }
+      ],
+      "expectedStdout": "записать\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"tax_id\": \"UA100\",",
+          "to": "\"tax_id\": \"UA10O\","
+        }
+      ],
+      "expectedStdout": "['сумма', 'поставщик']\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "seen = {(\"UA200\", \"17\")}",
+          "to": "seen = {(\"UA100\", \"17\")}"
+        }
+      ],
+      "expectedStdout": "['сумма', 'повтор']\n"
+    }
+  ],
+  "hints": [
+    "`sum(count * price for count, price in invoice[\"lines\"])`.",
+    "Дробные суммы сначала округли, потом сравнивай."
+  ],
+  "solution": "def problems(invoice, suppliers, seen):\n    found = []\n    lines = sum(count * price for count, price in invoice[\"lines\"])\n    if round(lines, 2) != round(invoice[\"total\"], 2):\n        found.append(\"сумма\")\n    if invoice[\"tax_id\"] not in suppliers:\n        found.append(\"поставщик\")\n    if (invoice[\"tax_id\"], invoice[\"number\"]) in seen:\n        found.append(\"повтор\")\n    return found\n\n\nsuppliers = {\"UA100\", \"UA200\"}\nseen = {(\"UA200\", \"17\")}\ninvoice = {\n    \"tax_id\": \"UA100\",\n    \"number\": \"17\",\n    \"lines\": [(2, 100.0), (1, 50.5)],\n    \"total\": 520.5,\n}\nprint(problems(invoice, suppliers, seen) or \"записать\")\n",
+  "explanation": "Три дешёвые проверки отпускают большинство счетов без человека и останавливают именно те, где цена ошибки велика. Деньги в настоящем коде считают через `Decimal`.",
+  "difficulty": "medium"
+}

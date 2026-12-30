@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "avi-ex-011",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Свой сервер или API",
+  "purpose": "Посчитать на собеседовании, с какого потока выгоднее своя карта",
+  "statement": "Напиши `cheaper(requests, tokens, api_price, gpu_hour, cards)`. Запросов в день `requests`, по `tokens` токенов, цена API за миллион токенов `api_price`. Карт `cards`, они работают круглые сутки по `gpu_hour` в час. Верни кортеж: цена API в день, цена карт в день, `\"api\"` или `\"карты\"`, что дешевле. Суммы округли до 2 знаков, при равенстве выбирай `\"api\"`.",
+  "starterCode": "def cheaper(requests, tokens, api_price, gpu_hour, cards):\n    return 0, 0, \"api\"\n\n\nrequests, tokens = 20_000, 3_000\ngpu_hour, cards = 2.0, 2\nprint(cheaper(requests, tokens, 0.5, gpu_hour, cards))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "(30.0, 96.0, 'api')\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "requests, tokens = 20_000, 3_000",
+          "to": "requests, tokens = 200_000, 3_000"
+        }
+      ],
+      "expectedStdout": "(300.0, 96.0, 'карты')\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "gpu_hour, cards = 2.0, 2",
+          "to": "gpu_hour, cards = 0.5, 1"
+        }
+      ],
+      "expectedStdout": "(30.0, 12.0, 'карты')\n"
+    }
+  ],
+  "hints": [
+    "API: запросы × токены / 1 000 000 × цена.",
+    "Карты платят 24 часа, даже когда ночью никто не спрашивает."
+  ],
+  "solution": "def cheaper(requests, tokens, api_price, gpu_hour, cards):\n    api = requests * tokens / 1_000_000 * api_price\n    own = gpu_hour * 24 * cards\n    return round(api, 2), round(own, 2), \"карты\" if own < api else \"api\"\n\n\nrequests, tokens = 20_000, 3_000\ngpu_hour, cards = 2.0, 2\nprint(cheaper(requests, tokens, 0.5, gpu_hour, cards))\n",
+  "explanation": "Точка перелома видна сразу. На собеседовании скажи вслух и то, чего в формуле нет: запас на пик и время инженера.",
+  "difficulty": "medium"
+}

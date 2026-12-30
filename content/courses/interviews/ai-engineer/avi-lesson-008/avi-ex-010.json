@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "avi-ex-010",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Матрица ошибок",
+  "purpose": "Посчитать метрики классификатора на доске и увидеть обман доли верных",
+  "statement": "Напиши `report(real, said, positive)`. Верни кортеж: доля верных, точность, полнота для класса `positive`, все округлены до 2 знаков. Если делить не на что, ставь 0.0.",
+  "starterCode": "def report(real, said, positive):\n    accuracy = sum(r == s for r, s in zip(real, said)) / len(real)\n    return round(accuracy, 2), 0.0, 0.0\n\n\nreal = [\"нет\", \"нет\", \"камень\", \"нет\", \"камень\"]\nsaid = [\"нет\", \"нет\", \"камень\", \"камень\", \"нет\"]\nprint(report(real, said, \"камень\"))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "(0.6, 0.5, 0.5)\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "real = [\"нет\", \"нет\", \"камень\", \"нет\", \"камень\"]",
+          "to": "real = [\"камень\", \"нет\", \"камень\", \"камень\", \"нет\"]"
+        }
+      ],
+      "expectedStdout": "(0.8, 1.0, 0.67)\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "said = [\"нет\", \"нет\", \"камень\", \"камень\", \"нет\"]",
+          "to": "said = [\"нет\", \"нет\", \"нет\", \"нет\", \"нет\"]"
+        }
+      ],
+      "expectedStdout": "(0.6, 0.0, 0.0)\n"
+    }
+  ],
+  "hints": [
+    "Верно найденные: и на самом деле `positive`, и ответ `positive`.",
+    "Точность делят на число ответов `positive`, полноту на число настоящих `positive`."
+  ],
+  "solution": "def report(real, said, positive):\n    accuracy = sum(r == s for r, s in zip(real, said)) / len(real)\n    hits = sum(r == s == positive for r, s in zip(real, said))\n    precision = hits / said.count(positive) if positive in said else 0.0\n    recall = hits / real.count(positive) if positive in real else 0.0\n    return round(accuracy, 2), round(precision, 2), round(recall, 2)\n\n\nreal = [\"нет\", \"нет\", \"камень\", \"нет\", \"камень\"]\nsaid = [\"нет\", \"нет\", \"камень\", \"камень\", \"нет\"]\nprint(report(real, said, \"камень\"))\n",
+  "explanation": "Доля верных высокая, а полнота ноль: это и есть датчик, который всегда говорит «камней нет».",
+  "difficulty": "medium"
+}

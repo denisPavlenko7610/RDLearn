@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "avi-ex-006",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Предел и порядок",
+  "purpose": "Написать на собеседовании обработку пачки, где ошибка одного не мешает остальным",
+  "statement": "Напиши `run_all(items, work, limit)`. Одновременно идёт не больше `limit` вызовов `work`. Верни список в порядке `items`: ответ или строку `\"ошибка: <текст>\"`, если `work` упал с `ValueError`.",
+  "starterCode": "import asyncio\n\nnow = peak = 0\n\n\nasync def work(number):\n    global now, peak\n    now += 1\n    peak = max(peak, now)\n    try:\n        await asyncio.sleep(0.01 * abs(number))\n        if number < 0:\n            raise ValueError(\"пустой документ\")\n        return f\"готов {number}\"\n    finally:\n        now -= 1\n\n\nasync def run_all(items, work, limit):\n    return [await work(item) for item in items]\n\n\nitems = [3, 1, -1, 2]\nlimit = 2\nprint(*asyncio.run(run_all(items, work, limit)), sep=\"\\n\")\nprint(\"вместе:\", peak)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "готов 3\nготов 1\nошибка: пустой документ\nготов 2\nвместе: 2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "items = [3, 1, -1, 2]",
+          "to": "items = [-5, 1]"
+        }
+      ],
+      "expectedStdout": "ошибка: пустой документ\nготов 1\nвместе: 2\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "limit = 2",
+          "to": "limit = 4"
+        }
+      ],
+      "expectedStdout": "готов 3\nготов 1\nошибка: пустой документ\nготов 2\nвместе: 4\n"
+    }
+  ],
+  "hints": [
+    "`asyncio.Semaphore(limit)` и `async with` внутри маленькой функции на один элемент.",
+    "`asyncio.gather` возвращает ответы в порядке переданных задач, а не в порядке готовности.",
+    "Лови `ValueError` внутри функции одного элемента."
+  ],
+  "solution": "import asyncio\n\nnow = peak = 0\n\n\nasync def work(number):\n    global now, peak\n    now += 1\n    peak = max(peak, now)\n    try:\n        await asyncio.sleep(0.01 * abs(number))\n        if number < 0:\n            raise ValueError(\"пустой документ\")\n        return f\"готов {number}\"\n    finally:\n        now -= 1\n\n\nasync def run_all(items, work, limit):\n    gate = asyncio.Semaphore(limit)\n\n    async def one(item):\n        async with gate:\n            try:\n                return await work(item)\n            except ValueError as error:\n                return f\"ошибка: {error}\"\n\n    return await asyncio.gather(*(one(item) for item in items))\n\n\nitems = [3, 1, -1, 2]\nlimit = 2\nprint(*asyncio.run(run_all(items, work, limit)), sep=\"\\n\")\nprint(\"вместе:\", peak)\n",
+  "explanation": "Порядок держит `gather`, предел держит семафор, а ошибка превращается в данные и не ломает остальных.",
+  "difficulty": "hard"
+}

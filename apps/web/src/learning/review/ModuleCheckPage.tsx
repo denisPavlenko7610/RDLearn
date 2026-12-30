@@ -6,6 +6,7 @@ import {LoadingState, Page, PageHeader, StateCard} from '../../components/Page';
 import {Button} from '../../components/ui';
 import {messages} from '../../locales/index.ts';
 import {useProgressDatabase} from '../../infrastructure/progress/progress-provider';
+import {LessonAsk} from '../lessons/activities/LessonAsk';
 import {LessonFill} from '../lessons/activities/LessonFill';
 import {LessonPredict} from '../lessons/activities/LessonPredict';
 import {LessonQuiz} from '../lessons/activities/LessonQuiz';
@@ -58,6 +59,7 @@ async function loadQuestions(courseId: string, plan: ModuleCheckPlan): Promise<C
 function QuestionStep({question, onAnswer}: { question: ReviewQuestion; onAnswer: (correct: boolean) => void }) {
     if (question.kind === 'quiz') return <LessonQuiz quiz={question.quiz} onAnswer={onAnswer}/>;
     if (question.kind === 'predict') return <LessonPredict predict={question.predict} onAnswer={onAnswer}/>;
+    if (question.kind === 'ask') return <LessonAsk ask={question.ask} onAnswer={onAnswer} />;
     return <LessonFill fill={question.fill} onAnswer={onAnswer}/>;
 }
 

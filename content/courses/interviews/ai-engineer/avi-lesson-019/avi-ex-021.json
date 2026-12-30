@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "avi-ex-021",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Предохранитель",
+  "purpose": "Перестать звонить лежащему провайдеру и вовремя попробовать снова",
+  "statement": "Допиши `Breaker`. `allow(now)`: если предохранитель закрыт, верни `True`; если открыт меньше `rest` секунд, `False`; если прошло `rest` или больше, пропусти один пробный запрос. `record(ok, now)`: удача закрывает и обнуляет счёт; неудача увеличивает счёт, и при `limit` неудач подряд предохранитель открывается в момент `now`. Неудачная проба открывает его заново.",
+  "starterCode": "class Breaker:\n    def __init__(self, limit, rest):\n        self.limit, self.rest = limit, rest\n        self.failures, self.opened = 0, None\n\n    def allow(self, now):\n        return True\n\n    def record(self, ok, now):\n        pass\n\n\ncalls = [(0, False), (1, False), (2, True), (5, True), (12, False), (15, True), (23, True), (24, True)]\nlimit, rest = 2, 10\nbreaker = Breaker(limit, rest)\nfor now, ok in calls:\n    if breaker.allow(now):\n        breaker.record(ok, now)\n        print(now, \"ответил\" if ok else \"ошибка\")\n    else:\n        print(now, \"запасной\")\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "0 ошибка\n1 ошибка\n2 запасной\n5 запасной\n12 ошибка\n15 запасной\n23 ответил\n24 ответил\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "calls = [(0, False), (1, False), (2, True), (5, True), (12, False), (15, True), (23, True), (24, True)]",
+          "to": "calls = [(0, False), (1, True), (2, False), (3, False), (4, True)]"
+        }
+      ],
+      "expectedStdout": "0 ошибка\n1 ответил\n2 ошибка\n3 ошибка\n4 запасной\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "limit, rest = 2, 10",
+          "to": "limit, rest = 3, 5"
+        }
+      ],
+      "expectedStdout": "0 ошибка\n1 ошибка\n2 ответил\n5 ответил\n12 ошибка\n15 ответил\n23 ответил\n24 ответил\n"
+    }
+  ],
+  "hints": [
+    "Храни `self.failures` и `self.opened`: время или `None`.",
+    "Удача: `self.failures = 0`, `self.opened = None`.",
+    "При неудачной пробе счёт уже не меньше `limit`, поэтому то же условие сработает само."
+  ],
+  "solution": "class Breaker:\n    def __init__(self, limit, rest):\n        self.limit, self.rest = limit, rest\n        self.failures, self.opened = 0, None\n\n    def allow(self, now):\n        return self.opened is None or now - self.opened >= self.rest\n\n    def record(self, ok, now):\n        if ok:\n            self.failures, self.opened = 0, None\n            return\n        self.failures += 1\n        if self.failures >= self.limit:\n            self.opened = now\n\n\ncalls = [(0, False), (1, False), (2, True), (5, True), (12, False), (15, True), (23, True), (24, True)]\nlimit, rest = 2, 10\nbreaker = Breaker(limit, rest)\nfor now, ok in calls:\n    if breaker.allow(now):\n        breaker.record(ok, now)\n        print(now, \"ответил\" if ok else \"ошибка\")\n    else:\n        print(now, \"запасной\")\n",
+  "explanation": "Пока провайдер лежит, люди сразу получают запасной ответ, а не ждут таймаут. Раз в `rest` секунд один запрос проверяет, не ожил ли он.",
+  "difficulty": "hard"
+}

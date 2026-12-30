@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "id": "avi-ex-009",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Температура руками",
+  "purpose": "Показать на доске, что делает температура с вероятностями",
+  "statement": "Напиши `chances(scores, temperature)`. Раздели каждую оценку на температуру, примени softmax и верни словарь «слово: вероятность», округлённая до 2 знаков.",
+  "starterCode": "from math import exp\n\n\ndef chances(scores, temperature):\n    return scores\n\n\nscores = {\"поезд\": 2.0, \"вагон\": 1.0, \"кот\": 0.0}\ntemperature = 1.0\nprint(chances(scores, temperature))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "{'поезд': 0.67, 'вагон': 0.24, 'кот': 0.09}\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "scores = {\"поезд\": 2.0, \"вагон\": 1.0, \"кот\": 0.0}",
+          "to": "scores = {\"да\": 1.0, \"нет\": 1.0}"
+        }
+      ],
+      "expectedStdout": "{'да': 0.5, 'нет': 0.5}\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "temperature = 1.0",
+          "to": "temperature = 0.5"
+        }
+      ],
+      "expectedStdout": "{'поезд': 0.87, 'вагон': 0.12, 'кот': 0.02}\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "temperature = 1.0",
+          "to": "temperature = 2.0"
+        }
+      ],
+      "expectedStdout": "{'поезд': 0.51, 'вагон': 0.31, 'кот': 0.19}\n"
+    }
+  ],
+  "hints": [
+    "Softmax: степень числа `e` для каждой оценки, делённая на сумму степеней.",
+    "Сначала дели оценку на температуру, потом возводи."
+  ],
+  "solution": "from math import exp\n\n\ndef chances(scores, temperature):\n    powers = {word: exp(score / temperature) for word, score in scores.items()}\n    total = sum(powers.values())\n    return {word: round(power / total, 2) for word, power in powers.items()}\n\n\nscores = {\"поезд\": 2.0, \"вагон\": 1.0, \"кот\": 0.0}\ntemperature = 1.0\nprint(chances(scores, temperature))\n",
+  "explanation": "Деление на 0.5 удваивает разницу между оценками, и первое слово забирает почти всё. Деление на 2 её сглаживает.",
+  "difficulty": "medium"
+}

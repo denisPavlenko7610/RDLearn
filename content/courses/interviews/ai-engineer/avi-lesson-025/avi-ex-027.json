@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "avi-ex-027",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Чего не хватает в истории",
+  "purpose": "Собрать истории на частые вопросы и увидеть пробелы заранее",
+  "statement": "Напиши `gaps(stories, topics)`. `stories` это список словарей с полями `topics` (список тем) и `change` (что изменилось навсегда, может быть пустой строкой). Верни темы из `topics` по порядку, для которых нет ни одной истории с непустым `change`.",
+  "starterCode": "def gaps(stories, topics):\n    return topics\n\n\nstories = [\n    {\"topics\": [\"ошибка\", \"срок\"], \"change\": \"проверки перед выпуском\"},\n    {\"topics\": [\"спор\"], \"change\": \"\"},\n]\ntopics = [\"ошибка\", \"спор\", \"срок\", \"помощь\"]\nprint(gaps(stories, topics))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "['спор', 'помощь']\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "topics = [\"ошибка\", \"спор\", \"срок\", \"помощь\"]",
+          "to": "topics = [\"спор\", \"неудача\"]"
+        }
+      ],
+      "expectedStdout": "['спор', 'неудача']\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{\"topics\": [\"спор\"], \"change\": \"\"},",
+          "to": "{\"topics\": [\"спор\"], \"change\": \"договариваемся о числе\"},"
+        }
+      ],
+      "expectedStdout": "['помощь']\n"
+    }
+  ],
+  "hints": [
+    "Собери множество закрытых тем из историй, где `change` не пустой.",
+    "Потом оставь темы, которых в нём нет."
+  ],
+  "solution": "def gaps(stories, topics):\n    closed = {topic for story in stories if story[\"change\"] for topic in story[\"topics\"]}\n    return [topic for topic in topics if topic not in closed]\n\n\nstories = [\n    {\"topics\": [\"ошибка\", \"срок\"], \"change\": \"проверки перед выпуском\"},\n    {\"topics\": [\"спор\"], \"change\": \"\"},\n]\ntopics = [\"ошибка\", \"спор\", \"срок\", \"помощь\"]\nprint(gaps(stories, topics))\n",
+  "explanation": "Одна история часто закрывает две-три темы. Шести хороших хватает почти на все вопросы.",
+  "difficulty": "easy"
+}

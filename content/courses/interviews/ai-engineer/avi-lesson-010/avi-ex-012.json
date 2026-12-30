@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "avi-ex-012",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Кого потерял поиск",
+  "purpose": "Понять по замеру, поможет ли переранжировщик",
+  "statement": "Напиши `advice(ranks)`. `ranks` это место нужного документа для каждого вопроса или `None`, если среди 50 его нет. Верни кортеж: доля вопросов с местом не больше 5, доля с местом не больше 50, совет. Доли округли до 2 знаков. Совет: если разница долей не меньше 0.2, `\"переранжировщик\"`, иначе если вторая доля меньше 0.8, `\"чинить поиск\"`, иначе `\"смотреть ответы\"`.",
+  "starterCode": "def advice(ranks):\n    return 0.0, 0.0, \"смотреть ответы\"\n\n\nranks = [1, 12, 3, 30, 2, None, 9, 1, 4, 25]\nprint(advice(ranks))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "(0.5, 0.9, 'переранжировщик')\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "ranks = [1, 12, 3, 30, 2, None, 9, 1, 4, 25]",
+          "to": "ranks = [1, 2, None, None, None, 3, 1, None, 4, 1]"
+        }
+      ],
+      "expectedStdout": "(0.6, 0.6, 'чинить поиск')\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "ranks = [1, 12, 3, 30, 2, None, 9, 1, 4, 25]",
+          "to": "ranks = [1, 2, 3, 1, 5]"
+        }
+      ],
+      "expectedStdout": "(1.0, 1.0, 'смотреть ответы')\n"
+    }
+  ],
+  "hints": [
+    "`None` не сравнивается с числом: сначала проверь `rank is not None`.",
+    "Разницу считай по неокруглённым долям."
+  ],
+  "solution": "def advice(ranks):\n    top5 = sum(rank is not None and rank <= 5 for rank in ranks) / len(ranks)\n    top50 = sum(rank is not None and rank <= 50 for rank in ranks) / len(ranks)\n    if top50 - top5 >= 0.2:\n        text = \"переранжировщик\"\n    elif top50 < 0.8:\n        text = \"чинить поиск\"\n    else:\n        text = \"смотреть ответы\"\n    return round(top5, 2), round(top50, 2), text\n\n\nranks = [1, 12, 3, 30, 2, None, 9, 1, 4, 25]\nprint(advice(ranks))\n",
+  "explanation": "Переранжировщик двигает документы внутри полусотни. Если их там нет, двигать нечего.",
+  "difficulty": "medium"
+}

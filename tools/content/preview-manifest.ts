@@ -589,7 +589,7 @@ export function generateAssets({
  * A note about real projects stays as text. */
 function withoutAnswers(markdown: string): string {
     return markdown.replace(
-        /^```(?:quiz|predict|order|fill|bug|pairs|talk|compare|steps|diagram|\S+ (?:file|change))(?:[ \t][^\n]*)?\r?\n[\s\S]*?^```[ \t]*$/gm,
+        /^```(?:quiz|predict|order|fill|bug|pairs|talk|ask|compare|steps|diagram|\S+ (?:file|change))(?:[ \t][^\n]*)?\r?\n[\s\S]*?^```[ \t]*$/gm,
         "",
     ).replace(/^```work[ \t]*\r?\n([\s\S]*?)^```[ \t]*$/gm, (_block, source: string) => source.split(/^--- /m)[0]);
 }
