@@ -1,0 +1,145 @@
+=== example 1
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> shifts = {8, 12, 16, 20, 0};
+    std::size_t position = 1;
+    for (std::size_t i = position; i < shifts.size() - 1; i++)
+        shifts[i + 1] = shifts[i];
+    shifts[position] = 10;
+    for (std::size_t i = 0; i < shifts.size(); i++)
+        std::cout << (i ? " " : "") << shifts[i];
+    std::cout << '\n';
+}
+
+=== alg-q-063
+Теперь сдвигаем с конца. Что напечатает программа?
+---
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> shifts = {8, 12, 16, 20, 0};
+    std::size_t position = 1;
+    for (std::size_t i = shifts.size() - 1; i > position; i--)
+        shifts[i] = shifts[i - 1];
+    shifts[position] = 10;
+    for (std::size_t i = 0; i < shifts.size(); i++)
+        std::cout << (i ? " " : "") << shifts[i];
+}
+= 8 10 12 16 20
+> Сначала копируется 20 в свободную ячейку, потом 16 на место 20. Каждое значение читают до того, как перезаписать.
+
+=== example 2
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> shifts = {8, 10, 12, 16, 20};
+    std::size_t count = shifts.size();
+    std::size_t position = 1;
+    for (std::size_t i = position; i < count - 1; i++)
+        shifts[i] = shifts[i + 1];
+    count--;
+    shifts[count] = 0;
+    for (std::size_t i = 0; i < count; i++)
+        std::cout << (i ? " " : "") << shifts[i];
+    std::cout << '\n';
+}
+
+=== example 3
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> active = {41, 42, 43, 44};
+    std::size_t position = 1;
+    active[position] = active.back();
+    active.pop_back();
+    for (std::size_t i = 0; i < active.size(); i++)
+        std::cout << (i ? " " : "") << active[i];
+    std::cout << '\n';
+}
+
+=== text `List<T>` внутри хранит такой же массив. `Insert` и `RemoveAt` сдвигают хвост за `O(n)`, а `Add` в среднем
+`std::vector` внутри хранит такой же массив. `insert` и `erase` сдвигают хвост за `O(n)`, а `push_back` в среднем
+
+=== text кончается редко, и тогда массив удваивают и копируют
+кончается редко, и тогда вектор берёт память побольше и переносит в неё элементы
+
+=== alg-ex-011 starter
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> data = {5, 8, 12, 16, 0};
+    std::size_t position = 2;
+    int value = 99;
+    data[position] = value;
+    for (std::size_t i = 0; i < data.size(); i++)
+        std::cout << (i ? " " : "") << data[i];
+    std::cout << '\n';
+}
+
+=== alg-ex-011 solution
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> data = {5, 8, 12, 16, 0};
+    std::size_t position = 2;
+    int value = 99;
+    for (std::size_t i = data.size() - 1; i > position; i--)
+        data[i] = data[i - 1];
+    data[position] = value;
+    for (std::size_t i = 0; i < data.size(); i++)
+        std::cout << (i ? " " : "") << data[i];
+    std::cout << '\n';
+}
+
+=== alg-ex-011 hint 3
+for (std::size_t i = data.size() - 1; i > position; i--) data[i] = data[i - 1];
+
+=== alg-ex-012 starter
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> data = {7, 3, 7, 7, 9};
+    int cancelled = 7;
+    std::size_t count = data.size();
+    for (std::size_t i = 0; i < count; i++)
+        if (data[i] == cancelled) {
+            for (std::size_t j = i; j < count - 1; j++) data[j] = data[j + 1];
+            count--;
+        }
+    std::cout << count << ": ";
+    for (std::size_t i = 0; i < count; i++)
+        std::cout << (i ? " " : "") << data[i];
+    std::cout << '\n';
+}
+
+=== alg-ex-012 solution
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> data = {7, 3, 7, 7, 9};
+    int cancelled = 7;
+    std::size_t count = 0;
+    for (int v : data)
+        if (v != cancelled)
+            data[count++] = v;
+    std::cout << count << ": ";
+    for (std::size_t i = 0; i < count; i++)
+        std::cout << (i ? " " : "") << data[i];
+    std::cout << '\n';
+}
+
+=== alg-ex-012 hint 3
+for (int v : data) if (v != cancelled) data[count++] = v;
+
+=== alg-ex-012 data
+{7, 3, 7, 7, 9} ==> {7, 7}
+{7, 3, 7, 7, 9} ==> {1, 2}

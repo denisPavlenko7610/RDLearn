@@ -1,0 +1,101 @@
+=== example 1
+light = [0] * 6
+diff = [0] * (len(light) + 1)
+
+diff[1] += 2
+diff[4] -= 2
+print("метки:", *diff)
+
+current = 0
+for i in range(len(light)):
+    current += diff[i]
+    light[i] = current
+print("свет: ", *light)
+
+=== alg-q-104
+Два приказа пересеклись. Что напечатает программа?
+---
+diff = [0] * (5 + 1)
+
+
+def add(left, right, value):
+    diff[left] += value
+    diff[right + 1] -= value
+
+
+add(0, 2, 5)
+add(2, 4, 1)
+
+light = []
+current = 0
+for i in range(5):
+    current += diff[i]
+    light.append(current)
+print(*light)
+= 5 5 6 1 1
+> В отсеке 2 действуют оба приказа: 5 + 1. Метки складываются, поэтому порядок приказов не важен.
+
+=== example 2
+n, orders = 100_000, 100_000
+print(f"обходить каждый отрезок: до {n * orders}")
+print(f"ставить метки: {2 * orders + n}")
+
+=== alg-ex-019 starter
+light = [1, 1, 1, 1, 1]
+orders = [(0, 2, 3), (3, 4, 7)]
+diff = [0] * (len(light) + 1)
+for left, right, value in orders:
+    diff[left] += value
+current = 0
+for i in range(len(light)):
+    current += diff[i]
+    light[i] += current
+print(*light)
+
+=== alg-ex-019 solution
+light = [1, 1, 1, 1, 1]
+orders = [(0, 2, 3), (3, 4, 7)]
+diff = [0] * (len(light) + 1)
+for left, right, value in orders:
+    diff[left] += value
+    diff[right + 1] -= value
+current = 0
+for i in range(len(light)):
+    current += diff[i]
+    light[i] += current
+print(*light)
+
+=== alg-ex-019 hint 3
+diff[left] += value и diff[right + 1] -= value
+
+=== alg-ex-020 starter
+guests = [(10, 13), (12, 15), (13, 14), (12, 13)]
+diff = [0] * 25
+best, hour = 0, 0
+for start, end in guests:
+    if end - start > best:
+        best, hour = end - start, start
+print(f"{best} гостей в {hour}")
+
+=== alg-ex-020 solution
+guests = [(10, 13), (12, 15), (13, 14), (12, 13)]
+diff = [0] * 25
+best, hour = 0, 0
+for start, end in guests:
+    diff[start] += 1
+    diff[end] -= 1
+current = 0
+for h in range(24):
+    current += diff[h]
+    if current > best:
+        best, hour = current, h
+print(f"{best} гостей в {hour}")
+
+=== alg-ex-020 statement
+Гости заданы часами `(start, end)`: в `start` гость уже за столом, в `end` место свободно. Выведи наибольшее число гостей и первый час, когда их столько. Часы от 0 до 23.
+
+=== alg-ex-020 hint 2
+Конец не включён, поэтому вычитай в самом `end`. Потом накапливай и ищи максимум.
+
+=== alg-ex-020 hint 3
+if current > best: best, hour = current, h

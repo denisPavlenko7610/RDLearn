@@ -1,0 +1,90 @@
+=== example 1
+readings = [4, 7, 2]
+total = 0
+print(f"до цикла: {total}")
+for i in range(len(readings)):
+    total += readings[i]
+    print(f"i={i}, показание {readings[i]}, сумма {total}")
+
+=== bug 1
+Программа должна сложить все показания, а печатает 9 вместо 13. Нажми на строку с ошибкой.
+---
+readings = [4, 7, 2]
+total = 0
+for i in range(1, len(readings)): <-
+    total += readings[i]
+print(total)
+> Индексы списка начинаются с нуля, поэтому показание 4 пропущено. Трассировка видит это сразу: в первой строке таблицы стоит 7.
+
+=== alg-q-013
+Что напечатает программа для пустого списка?
+---
+readings = []
+total = 0
+for value in readings:
+    total += value
+print(total)
+= 0
+> Тело цикла не выполнится ни разу, и останется начальное значение. Для суммы ноль — верный ответ. Для минимума или среднего он был бы неправдой.
+
+=== example 2
+readings = [4, 7, 2]
+total = 0
+for i in range(len(readings) + 1):
+    total += readings[i]
+print(total)
+
+=== text В массиве из трёх элементов последний индекс — 2, а `<=` пускает цикл и на `i = 3`. Допиши к таблице ещё одну строку, и лишний шаг станет виден до запуска. Верни `<`.
+В списке из трёх элементов последний индекс — 2, а `len(readings) + 1` пускает цикл и на `i = 3`. Допиши к таблице ещё одну строку, и лишний шаг станет виден до запуска. Убери `+ 1`.
+
+=== alg-ex-001 starter
+readings = [4, 7, 2]
+total = 0
+for i in range(len(readings)):
+    total += readings[i]
+print(total)
+
+=== alg-ex-001 solution
+readings = [4, 7, 2]
+total = 0
+for i in range(len(readings)):
+    total += readings[i]
+    print(f"{i + 1}: {readings[i]} -> {total}")
+
+=== alg-ex-001 hint 3
+print(f"{i + 1}: {readings[i]} -> {total}")
+
+=== alg-ex-001 data
+[4, 7, 2] ==> [10, -3]
+[4, 7, 2] ==> [5]
+
+=== alg-ex-002 starter
+data = [4, 6, 3, 5, 14]
+biggest = 0
+for i in range(len(data) - 2):
+    jump = abs(data[i + 1] - data[i])
+    if jump > biggest:
+        biggest = jump
+print(biggest)
+
+=== alg-ex-002 solution
+data = [4, 6, 3, 5, 14]
+biggest = 0
+for i in range(len(data) - 1):
+    jump = abs(data[i + 1] - data[i])
+    if jump > biggest:
+        biggest = jump
+print(biggest)
+
+=== alg-ex-002 hint 2
+Последняя пара — элементы с индексами `len(data) - 2` и `len(data) - 1`. А `range` свой конец не включает.
+
+=== alg-ex-002 hint 3
+i + 1 должно доходить до последнего индекса: range(len(data) - 1).
+
+=== alg-ex-002 explanation
+Когда тело цикла читает `data[i + 1]`, граница сдвигается ровно на единицу: на две — теряется последняя пара, без сдвига — выход за список.
+
+=== alg-ex-002 data
+[4, 6, 3, 5, 14] ==> [1, 100]
+[4, 6, 3, 5, 14] ==> [9, 2, 2, 3]

@@ -1,0 +1,251 @@
+=== example 1
+#include <iostream>
+#include <stack>
+#include <string>
+
+int main() {
+    std::stack<std::string> stack;
+    stack.push("шлюз");
+    stack.push("клапан");
+    stack.push("насос");
+    std::cout << stack.top() << '\n';
+    for (int i = 0; i < 2; i++) {
+        std::cout << stack.top() << '\n';
+        stack.pop();
+    }
+    std::cout << "осталось " << stack.size() << '\n';
+}
+
+=== example 2
+#include <iostream>
+#include <stack>
+#include <string>
+
+bool check(const std::string& text) {
+    std::stack<char> open;
+    for (char c : text) {
+        if (c == '(' || c == '[') open.push(c);
+        else if (c == ')' || c == ']') {
+            char pair = c == ')' ? '(' : '[';
+            if (open.empty() || open.top() != pair) return false;
+            open.pop();
+        }
+    }
+    return open.empty();
+}
+
+int main() {
+    std::cout << std::boolalpha;
+    std::cout << check("(open [gate])") << '\n';
+    std::cout << check("(open [gate)]") << '\n';
+    std::cout << check("(open") << '\n';
+    std::cout << check(")") << '\n';
+}
+
+=== output 2
+true
+false
+false
+false
+
+=== alg-q-131
+Зачем в конце проверять `open.empty()`?
+- [x] Иначе строка `((` считалась бы верной
+- [ ] Иначе строка `)(` считалась бы верной
+- [ ] Чтобы освободить память
+> В `((` ни одна закрывающая скобка не нарушила порядок, но две открытые так и не закрыты. А `)(` отсеет уже первый символ.
+
+=== alg-q-132
+Как стек вычислит `5 3 + 2 *`?
+1. положить 5, потом 3
+2. встретили +: снять 3 и 5, положить 8
+3. положить 2
+4. встретили *: снять 2 и 8, положить 16
+5. в стеке один ответ: 16
+> Каждая операция забирает два верхних числа и возвращает одно.
+
+=== alg-q-133
+Выражение `9 4 -` должно дать 5, а получается −5. Где ошибка?
+---
+std::stack<int> stack;
+stack.push(9);
+stack.push(4);
+int left = stack.top(); stack.pop(); <-
+int right = stack.top(); stack.pop();
+std::cout << left - right;
+> Первым снимается то, что положили последним, а это правый операнд. Сначала читают `right`, потом `left`.
+
+=== text `Push` кладёт наверх, `Pop` снимает верхний, `Peek` смотрит, не снимая.
+`push` кладёт наверх, `top` смотрит на верхний, `pop` снимает его, но ничего не возвращает.
+
+=== text `Pop` на пустом стеке выбрасывает исключение. Если пустота — обычное дело, берут `TryPop`.
+`top` и `pop` на пустом стеке — неопределённое поведение, исключения не будет. Поэтому сначала проверяют `empty()`.
+
+=== alg-ex-025 starter
+#include <iostream>
+#include <stack>
+#include <string>
+
+int main() {
+    std::string text = "(open [gate)]";
+    std::stack<char> open;
+    int error = -1;
+
+    for (int i = 0; i < static_cast<int>(text.size()); i++) {
+        char c = text[i];
+        if (c == '(' || c == '[' || c == '{') open.push(c);
+        else if (c == ')' || c == ']' || c == '}') {
+            char pair = c == ')' ? '(' : c == ']' ? '[' : '{';
+            if (!open.empty()) open.pop();
+        }
+    }
+
+    if (error >= 0) std::cout << "ошибка в символе " << error << '\n';
+    else if (!open.empty()) std::cout << "не закрыто: " << open.size() << '\n';
+    else std::cout << "верно\n";
+}
+
+=== alg-ex-025 solution
+#include <iostream>
+#include <stack>
+#include <string>
+
+int main() {
+    std::string text = "(open [gate)]";
+    std::stack<char> open;
+    int error = -1;
+
+    for (int i = 0; i < static_cast<int>(text.size()); i++) {
+        char c = text[i];
+        if (c == '(' || c == '[' || c == '{') open.push(c);
+        else if (c == ')' || c == ']' || c == '}') {
+            char pair = c == ')' ? '(' : c == ']' ? '[' : '{';
+            if (open.empty() || open.top() != pair) {
+                error = i;
+                break;
+            }
+            open.pop();
+        }
+    }
+
+    if (error >= 0) std::cout << "ошибка в символе " << error << '\n';
+    else if (!open.empty()) std::cout << "не закрыто: " << open.size() << '\n';
+    else std::cout << "верно\n";
+}
+
+=== alg-ex-025 hint 2
+Сравни вершину с парой и только потом снимай. Пустой стек — тоже ошибка.
+
+=== alg-ex-025 hint 3
+if (open.empty() || open.top() != pair) { error = i; break; } open.pop();
+
+=== alg-ex-026 starter
+#include <iostream>
+#include <sstream>
+#include <stack>
+#include <string>
+
+int main() {
+    std::istringstream expression("5 3 + 2 *");
+    std::stack<int> stack;
+    auto take = [&stack] {
+        int value = stack.top();
+        stack.pop();
+        return value;
+    };
+
+    std::string token;
+    while (expression >> token) {
+        if (token[0] >= '0' && token[0] <= '9') {
+            stack.push(std::stoi(token));
+            continue;
+        }
+        int left = take();
+        int right = take();
+        stack.push(left + right);
+    }
+
+    std::cout << take() << '\n';
+}
+
+=== alg-ex-026 solution
+#include <iostream>
+#include <sstream>
+#include <stack>
+#include <string>
+
+int main() {
+    std::istringstream expression("5 3 + 2 *");
+    std::stack<int> stack;
+    auto take = [&stack] {
+        int value = stack.top();
+        stack.pop();
+        return value;
+    };
+
+    std::string token;
+    while (expression >> token) {
+        if (token[0] >= '0' && token[0] <= '9') {
+            stack.push(std::stoi(token));
+            continue;
+        }
+        int right = take();
+        int left = take();
+        if (token == "+") stack.push(left + right);
+        else if (token == "-") stack.push(left - right);
+        else if (token == "*") stack.push(left * right);
+        else stack.push(left / right);
+    }
+
+    std::cout << take() << '\n';
+}
+
+=== alg-ex-026 hint 3
+int right = take(); int left = take(); затем push с нужной операцией.
+
+=== alg-ex-202 starter
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string keys = "bookk<<a<<oks";
+    std::string letters;
+
+    for (char key : keys) {
+        letters.push_back(key);
+    }
+
+    std::cout << '[' << letters << "]\n";
+}
+
+=== alg-ex-202 solution
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string keys = "bookk<<a<<oks";
+    std::string letters;
+
+    for (char key : keys) {
+        if (key != '<') letters.push_back(key);
+        else if (!letters.empty()) letters.pop_back();
+    }
+
+    std::cout << '[' << letters << "]\n";
+}
+
+=== alg-ex-202 statement
+Строка `keys` — нажатия: буква добавляется к подписи, а `<` отменяет последнюю букву. Отмена на пустой подписи ничего не делает. Выведи получившуюся подпись. Буквы латинские: русская буква в `std::string` занимает два `char`.
+
+=== alg-ex-202 output output
+[books]
+
+=== alg-ex-202 hint 2
+Стеком может быть сама строка: `push_back` кладёт букву, `pop_back` снимает верхнюю.
+
+=== alg-ex-202 hint 3
+if (key != '<') letters.push_back(key); else if (!letters.empty()) letters.pop_back();
+
+=== alg-ex-202 data
+"bookk<<a<<oks" ==> "<<ab<c"
+"bookk<<a<<oks" ==> "abc<<<"

@@ -1,0 +1,146 @@
+=== example 1
+#include <iostream>
+#include <vector>
+
+void print(const std::vector<int>& data) {
+    for (std::size_t i = 0; i < data.size(); i++)
+        std::cout << (i ? " " : "") << data[i];
+    std::cout << '\n';
+}
+
+int main() {
+    std::vector<int> source = {1, 2, 3, 4, 5};
+    std::vector<int> reversed(source.size());
+    for (std::size_t i = 0; i < source.size(); i++)
+        reversed[i] = source[source.size() - 1 - i];
+    print(reversed);
+    print(source);
+}
+
+=== example 2
+#include <iostream>
+#include <utility>
+#include <vector>
+
+void print(const std::vector<int>& data) {
+    for (std::size_t i = 0; i < data.size(); i++)
+        std::cout << (i ? " " : "") << data[i];
+    std::cout << '\n';
+}
+
+int main() {
+    std::vector<int> data = {1, 2, 3, 4, 5};
+    std::size_t left = 0, right = data.size() - 1;
+    while (left < right) {
+        std::swap(data[left], data[right]);
+        print(data);
+        left++;
+        right--;
+    }
+}
+
+=== example 3
+#include <algorithm>
+#include <iostream>
+
+int depth = 0, deepest = 0;
+
+int sum(int n) {
+    depth++;
+    deepest = std::max(deepest, depth);
+    int result = n == 0 ? 0 : n + sum(n - 1);
+    depth--;
+    return result;
+}
+
+int main() {
+    std::cout << sum(100) << '\n';
+    std::cout << "одновременно в стеке: " << deepest << '\n';
+}
+
+=== alg-q-044
+Какой разворот не создаёт второй массив?
+---
+std::vector<int> data = {1, 2, 3};
+[[std::ranges::reverse(data)|data = std::vector(data.rbegin(), data.rend())|auto copy = data; std::ranges::reverse(copy); data = copy]];
+> `std::ranges::reverse` меняет элементы местами внутри вектора. Остальные варианты сначала создают новый вектор.
+
+=== text Запись `(a, b) = (b, a)` меняет
+Вызов `std::swap(a, b)` меняет
+
+=== text `new` видно сразу. Рекурсия
+Новый вектор видно сразу. Рекурсия
+
+=== text Скрытые копии делают и другие привычные вызовы: `Substring`, `ToList`, склейка строк через `+`.
+Скрытые копии делают и другие привычные вещи: параметр `std::vector<int> data` без `&`, `substr`, склейка строк через `+`.
+
+=== alg-ex-007 starter
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> data = {0, 5, 0, 3, 8, 0};
+    std::size_t write = data.size();
+    while (write < data.size())
+        data[write++] = 0;
+    for (std::size_t i = 0; i < data.size(); i++)
+        std::cout << (i ? " " : "") << data[i];
+    std::cout << '\n';
+}
+
+=== alg-ex-007 solution
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> data = {0, 5, 0, 3, 8, 0};
+    std::size_t write = 0;
+    for (std::size_t read = 0; read < data.size(); read++)
+        if (data[read] != 0)
+            data[write++] = data[read];
+    while (write < data.size())
+        data[write++] = 0;
+    for (std::size_t i = 0; i < data.size(); i++)
+        std::cout << (i ? " " : "") << data[i];
+    std::cout << '\n';
+}
+
+=== alg-ex-007 data
+{0, 5, 0, 3, 8, 0} ==> {0, 0}
+{0, 5, 0, 3, 8, 0} ==> {7, 0, 7}
+
+=== alg-ex-008 starter
+#include <algorithm>
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> data = {1, 2, 3, 4, 5, 6};
+    int from = 1, to = 4;
+    std::ranges::reverse(data);
+    for (std::size_t i = 0; i < data.size(); i++)
+        std::cout << (i ? " " : "") << data[i];
+    std::cout << '\n';
+}
+
+=== alg-ex-008 solution
+#include <algorithm>
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> data = {1, 2, 3, 4, 5, 6};
+    int from = 1, to = 4;
+    int left = from, right = to;
+    while (left < right) {
+        std::swap(data[left], data[right]);
+        left++;
+        right--;
+    }
+    for (std::size_t i = 0; i < data.size(); i++)
+        std::cout << (i ? " " : "") << data[i];
+    std::cout << '\n';
+}
+
+=== alg-ex-008 hint 3
+while (left < right) { std::swap(data[left], data[right]); left++; right--; }

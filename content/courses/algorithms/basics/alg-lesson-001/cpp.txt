@@ -1,0 +1,127 @@
+=== example 1
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> readings = {4, 7, 2};
+    int sum = 0;
+    std::cout << "до цикла: " << sum << '\n';
+    for (std::size_t i = 0; i < readings.size(); i++) {
+        sum += readings[i];
+        std::cout << "i=" << i << ", показание " << readings[i] << ", сумма " << sum << '\n';
+    }
+}
+
+=== bug 1
+Программа должна сложить все показания, а печатает 9 вместо 13. Нажми на строку с ошибкой.
+---
+std::vector<int> readings = {4, 7, 2};
+int sum = 0;
+for (std::size_t i = 1; i < readings.size(); i++) <-
+    sum += readings[i];
+std::cout << sum << '\n';
+> Индексы массива начинаются с нуля, поэтому показание 4 пропущено. Трассировка видит это сразу: в первой строке таблицы стоит 7.
+
+=== alg-q-013
+Что напечатает программа для пустого массива?
+---
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> readings;
+    int sum = 0;
+    for (int value : readings)
+        sum += value;
+    std::cout << sum << '\n';
+}
+= 0
+> Тело цикла не выполнится ни разу, и останется начальное значение. Для суммы ноль — верный ответ. Для минимума или среднего он был бы неправдой.
+
+=== example 2
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> readings = {4, 7, 2};
+    int sum = 0;
+    for (std::size_t i = 0; i <= readings.size(); i++)
+        sum += readings.at(i);
+    std::cout << sum << '\n';
+}
+
+=== text Верни `<`.
+Верни `<`. Метод `at` проверяет индекс и останавливает программу, а `readings[i]` без проверки прочитал бы чужую память.
+
+=== alg-ex-001 starter
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> readings = {4, 7, 2};
+    int sum = 0;
+    for (std::size_t i = 0; i < readings.size(); i++) {
+        sum += readings[i];
+    }
+    std::cout << sum << '\n';
+}
+
+=== alg-ex-001 solution
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> readings = {4, 7, 2};
+    int sum = 0;
+    for (std::size_t i = 0; i < readings.size(); i++) {
+        sum += readings[i];
+        std::cout << i + 1 << ": " << readings[i] << " -> " << sum << '\n';
+    }
+}
+
+=== alg-ex-001 hint 3
+std::cout << i + 1 << ": " << readings[i] << " -> " << sum << '\n';
+
+=== alg-ex-001 data
+{4, 7, 2} ==> {10, -3}
+{4, 7, 2} ==> {5}
+
+=== alg-ex-002 starter
+#include <cstdlib>
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> data = {4, 6, 3, 5, 14};
+    int biggest = 0;
+    for (std::size_t i = 0; i + 2 < data.size(); i++) {
+        int jump = std::abs(data[i + 1] - data[i]);
+        if (jump > biggest) biggest = jump;
+    }
+    std::cout << biggest << '\n';
+}
+
+=== alg-ex-002 solution
+#include <cstdlib>
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> data = {4, 6, 3, 5, 14};
+    int biggest = 0;
+    for (std::size_t i = 0; i + 1 < data.size(); i++) {
+        int jump = std::abs(data[i + 1] - data[i]);
+        if (jump > biggest) biggest = jump;
+    }
+    std::cout << biggest << '\n';
+}
+
+=== alg-ex-002 hint 2
+Последняя пара — элементы с индексами `size() - 2` и `size() - 1`.
+
+=== alg-ex-002 hint 3
+i + 1 должно доходить до последнего индекса: i + 1 < data.size().
+
+=== alg-ex-002 data
+{4, 6, 3, 5, 14} ==> {1, 100}
+{4, 6, 3, 5, 14} ==> {9, 2, 2, 3}

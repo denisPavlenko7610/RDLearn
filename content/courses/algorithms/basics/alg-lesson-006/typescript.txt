@@ -1,0 +1,86 @@
+=== example 1
+const shifts = [8, 12, 16, 20, 0];
+const position = 1;
+for (let i = position; i < shifts.length - 1; i++) shifts[i + 1] = shifts[i];
+shifts[position] = 10;
+console.log(shifts.join(" "));
+
+=== alg-q-063
+Теперь сдвигаем с конца. Что напечатает программа?
+---
+const shifts = [8, 12, 16, 20, 0];
+const position = 1;
+for (let i = shifts.length - 1; i > position; i--) shifts[i] = shifts[i - 1];
+shifts[position] = 10;
+console.log(shifts.join(" "));
+= 8 10 12 16 20
+> Сначала копируется 20 в свободную ячейку, потом 16 на место 20. Каждое значение читают до того, как перезаписать.
+
+=== example 2
+const shifts = [8, 10, 12, 16, 20];
+let count = shifts.length;
+const position = 1;
+for (let i = position; i < count - 1; i++) shifts[i] = shifts[i + 1];
+count--;
+shifts[count] = 0;
+console.log(shifts.slice(0, count).join(" "));
+
+=== example 3
+const active = [41, 42, 43, 44];
+let count = active.length;
+const position = 1;
+active[position] = active[count - 1];
+count--;
+console.log(active.slice(0, count).join(" "));
+
+=== text `List<T>` внутри хранит такой же массив. `Insert` и `RemoveAt` сдвигают хвост за `O(n)`, а `Add` в среднем
+Обычный массив JavaScript растёт сам. `splice` и `unshift` сдвигают хвост за `O(n)`, а `push` в среднем
+
+=== text кончается редко, и тогда массив удваивают и копируют
+кончается редко, и тогда движок берёт кусок памяти побольше и копирует в него
+
+=== alg-ex-011 starter
+const data = [5, 8, 12, 16, 0];
+const position = 2;
+const value = 99;
+data[position] = value;
+console.log(data.join(" "));
+
+=== alg-ex-011 solution
+const data = [5, 8, 12, 16, 0];
+const position = 2;
+const value = 99;
+for (let i = data.length - 1; i > position; i--) data[i] = data[i - 1];
+data[position] = value;
+console.log(data.join(" "));
+
+=== alg-ex-011 hint 3
+for (let i = data.length - 1; i > position; i--) data[i] = data[i - 1];
+
+=== alg-ex-012 starter
+const data = [7, 3, 7, 7, 9];
+const cancelled = 7;
+let count = data.length;
+for (let i = 0; i < count; i++) {
+    if (data[i] === cancelled) {
+        for (let j = i; j < count - 1; j++) data[j] = data[j + 1];
+        count--;
+    }
+}
+console.log(`${count}: ${data.slice(0, count).join(" ")}`);
+
+=== alg-ex-012 solution
+const data = [7, 3, 7, 7, 9];
+const cancelled = 7;
+let count = 0;
+for (const v of data) {
+    if (v !== cancelled) data[count++] = v;
+}
+console.log(`${count}: ${data.slice(0, count).join(" ")}`);
+
+=== alg-ex-012 hint 3
+for (const v of data) if (v !== cancelled) data[count++] = v;
+
+=== alg-ex-012 data
+[7, 3, 7, 7, 9] ==> [7, 7]
+[7, 3, 7, 7, 9] ==> [1, 2]

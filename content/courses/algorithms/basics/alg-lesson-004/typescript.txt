@@ -1,0 +1,95 @@
+=== example 1
+const source = [1, 2, 3, 4, 5];
+const reversed: number[] = [];
+for (let i = 0; i < source.length; i++) reversed.push(source[source.length - 1 - i]);
+console.log(reversed.join(" "));
+console.log(source.join(" "));
+
+=== example 2
+const data = [1, 2, 3, 4, 5];
+let left = 0;
+let right = data.length - 1;
+while (left < right) {
+    [data[left], data[right]] = [data[right], data[left]];
+    console.log(data.join(" "));
+    left++;
+    right--;
+}
+
+=== example 3
+let depth = 0;
+let deepest = 0;
+
+function sum(n: number): number {
+    depth++;
+    deepest = Math.max(deepest, depth);
+    const result = n === 0 ? 0 : n + sum(n - 1);
+    depth--;
+    return result;
+}
+
+console.log(sum(100));
+console.log(`одновременно в стеке: ${deepest}`);
+
+=== alg-q-044
+Какой разворот не создаёт второй массив?
+---
+let data = [1, 2, 3];
+[[data.reverse()|data = data.toReversed()|data = [...data].reverse()]];
+> `reverse` меняет элементы местами внутри массива. `toReversed` всегда создаёт новый, а `[...data]` копирует исходный.
+
+=== text Запись `(a, b) = (b, a)` меняет
+Запись `[a, b] = [b, a]` меняет
+
+=== text `new` видно сразу. Рекурсия
+Новый массив видно сразу. Рекурсия
+
+=== text Скрытые копии делают и другие привычные вызовы: `Substring`, `ToList`, склейка строк через `+`.
+Скрытые копии делают и другие привычные вызовы: `slice`, `map`, `filter`, разворот `[...data]`.
+
+=== alg-ex-007 starter
+const data = [0, 5, 0, 3, 8, 0];
+let write = data.length;
+while (write < data.length) data[write++] = 0;
+console.log(data.join(" "));
+
+=== alg-ex-007 solution
+const data = [0, 5, 0, 3, 8, 0];
+let write = 0;
+for (let read = 0; read < data.length; read++) {
+    if (data[read] !== 0) data[write++] = data[read];
+}
+while (write < data.length) data[write++] = 0;
+console.log(data.join(" "));
+
+=== alg-ex-007 hint 3
+if (data[read] !== 0) data[write++] = data[read];
+
+=== alg-ex-007 data
+[0, 5, 0, 3, 8, 0] ==> [0, 0]
+[0, 5, 0, 3, 8, 0] ==> [7, 0, 7]
+
+=== alg-ex-008 starter
+const data = [1, 2, 3, 4, 5, 6];
+const [from, to] = [1, 4];
+data.reverse();
+console.log(data.join(" "));
+
+=== alg-ex-008 solution
+const data = [1, 2, 3, 4, 5, 6];
+const [from, to] = [1, 4];
+let left = from;
+let right = to;
+while (left < right) {
+    [data[left], data[right]] = [data[right], data[left]];
+    left++;
+    right--;
+}
+console.log(data.join(" "));
+
+=== alg-ex-008 hint 3
+while (left < right) { [data[left], data[right]] = [data[right], data[left]]; left++; right--; }
+
+=== alg-ex-008 data
+[1, 4] ==> [0, 5]
+[1, 4] ==> [2, 2]

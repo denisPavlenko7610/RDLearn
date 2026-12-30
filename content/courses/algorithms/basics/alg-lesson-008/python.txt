@@ -1,0 +1,120 @@
+=== example 1
+log = "gate gate pump gate lamp pump"
+counts = {}
+for word in log.split():
+    counts[word] = counts.get(word, 0) + 1
+for word, count in counts.items():
+    print(f"{word}: {count}")
+
+=== example 2
+def same_letters(a, b):
+    if len(a) != len(b):
+        return False
+    counts = [0] * 26
+    for c in a:
+        counts[ord(c) - ord("a")] += 1
+    for c in b:
+        counts[ord(c) - ord("a")] -= 1
+        if counts[ord(c) - ord("a")] < 0:
+            return False
+    return True
+
+
+print(same_letters("listen", "silent"))
+print(same_letters("aab", "abb"))
+
+=== alg-q-083
+Что напечатает программа?
+---
+a, b = "aab", "abb"
+counts = [0] * 26
+for c in a:
+    counts[ord(c) - ord("a")] += 1
+for c in b:
+    counts[ord(c) - ord("a")] -= 1
+print(counts[0], counts[1])
+= 1 -1
+> У `a` осталась одна лишняя буква, у `b` одной не хватило. У анаграмм все счётчики вернулись бы к нулю.
+
+=== alg-q-084
+Почему одного сравнения наборов уникальных букв (`set`) мало?
+- [x] `aab` и `abb` состоят из одних и тех же букв, но в разном количестве
+- [ ] `set` не умеет хранить символы
+- [ ] Набор помнит порядок, и `listen` не совпадёт с `silent`
+> Набор отвечает «есть или нет». Для состава строки важно, сколько раз.
+
+=== example 3
+code = "gate№"
+counts = [0] * 26
+for c in code:
+    counts[ord(c) - ord("a")] += 1
+
+=== example 4
+codes = ["gate", "lamp", "geat", "palm"]
+groups = {}
+for code in codes:
+    groups.setdefault("".join(sorted(code)), []).append(code)
+for key, words in groups.items():
+    print(f"{key}: {', '.join(words)}")
+
+=== text `GetValueOrDefault` возвращает 0, если ключа ещё нет, поэтому первое появление не нужно обрабатывать отдельно. Один проход, `O(n)`.
+`get(word, 0)` возвращает 0, если ключа ещё нет, поэтому первое появление не нужно обрабатывать отдельно. Один проход, `O(n)`. Готовый счётчик тоже есть: `collections.Counter`.
+
+=== text Символ `char` — это число, поэтому `c - 'a'` даёт номер буквы: 0 для `a`, 25 для `z`.
+`ord(c)` даёт код символа, поэтому `ord(c) - ord("a")` — это номер буквы: 0 для `a`, 25 для `z`.
+
+=== text Код цифры `7` меньше кода `a`, индекс получился отрицательным. Массив из 26 ячеек годится, только если в данных гарантированно строчные латинские буквы. Для любых символов берут `Dictionary<char, int>`
+Код знака `№` намного больше кода `z`, такой ячейки нет. С цифрой `7` вышло бы ещё хуже: её индекс отрицательный, и Python молча взял бы ячейку, считая с конца. Список из 26 ячеек годится, только если в данных гарантированно строчные латинские буквы. Для любых символов берут словарь
+
+=== alg-ex-015 starter
+stock = "palmtree"
+word = "lampp"
+counts = [0] * 26
+possible = True
+for c in word:
+    if c not in stock:
+        possible = False
+print("да" if possible else "нет")
+
+=== alg-ex-015 solution
+stock = "palmtree"
+word = "lampp"
+counts = [0] * 26
+possible = True
+for c in stock:
+    counts[ord(c) - ord("a")] += 1
+for c in word:
+    counts[ord(c) - ord("a")] -= 1
+    if counts[ord(c) - ord("a")] < 0:
+        possible = False
+print("да" if possible else "нет")
+
+=== alg-ex-015 hint 3
+counts[ord(c) - ord("a")] -= 1 и сразу проверь, не ушёл ли счётчик ниже нуля.
+
+=== alg-ex-016 starter
+signal = "7gate7gat"
+answer = "-"
+counts = {}
+for c in signal:
+    counts[c] = 1
+for c in signal:
+    if counts[c] == 1:
+        answer = c
+        break
+print(answer)
+
+=== alg-ex-016 solution
+signal = "7gate7gat"
+answer = "-"
+counts = {}
+for c in signal:
+    counts[c] = counts.get(c, 0) + 1
+for c in signal:
+    if counts[c] == 1:
+        answer = c
+        break
+print(answer)
+
+=== alg-ex-016 hint 3
+counts[c] = counts.get(c, 0) + 1

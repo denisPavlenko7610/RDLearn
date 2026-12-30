@@ -1,0 +1,91 @@
+=== example 1
+const readings = [4, 7, 2];
+let sum = 0;
+console.log(`до цикла: ${sum}`);
+for (let i = 0; i < readings.length; i++) {
+    sum += readings[i];
+    console.log(`i=${i}, показание ${readings[i]}, сумма ${sum}`);
+}
+
+=== bug 1
+Программа должна сложить все показания, а печатает 9 вместо 13. Нажми на строку с ошибкой.
+---
+const readings = [4, 7, 2];
+let sum = 0;
+for (let i = 1; i < readings.length; i++) <-
+    sum += readings[i];
+console.log(sum);
+> Индексы массива начинаются с нуля, поэтому показание 4 пропущено. Трассировка видит это сразу: в первой строке таблицы стоит 7.
+
+=== alg-q-013
+Что напечатает программа для пустого массива?
+---
+let sum = 0;
+for (const value of [])
+    sum += value;
+console.log(sum);
+= 0
+> Тело цикла не выполнится ни разу, и останется начальное значение. Для суммы ноль — верный ответ. Для минимума или среднего он был бы неправдой.
+
+=== example 2
+const readings = [4, 7, 2];
+let sum = 0;
+for (let i = 0; i <= readings.length; i++) {
+    if (readings[i] === undefined) throw new Error(`нет показания ${i}`);
+    sum += readings[i];
+}
+console.log(sum);
+
+=== text Верни `<`.
+Верни `<`. Без проверки на `undefined` программа не упала бы, а напечатала `NaN`: выход за массив здесь молчит.
+
+=== alg-ex-001 starter
+const readings = [4, 7, 2];
+let sum = 0;
+for (let i = 0; i < readings.length; i++) {
+    sum += readings[i];
+}
+console.log(sum);
+
+=== alg-ex-001 solution
+const readings = [4, 7, 2];
+let sum = 0;
+for (let i = 0; i < readings.length; i++) {
+    sum += readings[i];
+    console.log(`${i + 1}: ${readings[i]} -> ${sum}`);
+}
+
+=== alg-ex-001 hint 3
+console.log(`${i + 1}: ${readings[i]} -> ${sum}`);
+
+=== alg-ex-001 data
+[4, 7, 2] ==> [10, -3]
+[4, 7, 2] ==> [5]
+
+=== alg-ex-002 starter
+const data = [4, 6, 3, 5, 14];
+let biggest = 0;
+for (let i = 0; i < data.length - 2; i++) {
+    const jump = Math.abs(data[i + 1] - data[i]);
+    if (jump > biggest) biggest = jump;
+}
+console.log(biggest);
+
+=== alg-ex-002 solution
+const data = [4, 6, 3, 5, 14];
+let biggest = 0;
+for (let i = 0; i < data.length - 1; i++) {
+    const jump = Math.abs(data[i + 1] - data[i]);
+    if (jump > biggest) biggest = jump;
+}
+console.log(biggest);
+
+=== alg-ex-002 hint 2
+Последняя пара — элементы с индексами `length - 2` и `length - 1`.
+
+=== alg-ex-002 hint 3
+i + 1 должно доходить до последнего индекса: i < data.length - 1.
+
+=== alg-ex-002 data
+[4, 6, 3, 5, 14] ==> [1, 100]
+[4, 6, 3, 5, 14] ==> [9, 2, 2, 3]

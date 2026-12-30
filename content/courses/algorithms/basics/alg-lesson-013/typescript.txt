@@ -1,0 +1,185 @@
+=== example 1
+const stack: string[] = [];
+stack.push("шлюз");
+stack.push("клапан");
+stack.push("насос");
+console.log(stack.at(-1));
+console.log(stack.pop());
+console.log(stack.pop());
+console.log(`осталось ${stack.length}`);
+
+=== example 2
+function check(text: string): boolean {
+    const open: string[] = [];
+    for (const c of text) {
+        if (c === "(" || c === "[") open.push(c);
+        else if (c === ")" || c === "]") {
+            const pair = c === ")" ? "(" : "[";
+            if (open.pop() !== pair) return false;
+        }
+    }
+    return open.length === 0;
+}
+
+console.log(check("(open [gate])"));
+console.log(check("(open [gate)]"));
+console.log(check("(open"));
+console.log(check(")"));
+
+=== output 2
+true
+false
+false
+false
+
+=== alg-q-131
+Зачем в конце проверять `open.length === 0`?
+- [x] Иначе строка `((` считалась бы верной
+- [ ] Иначе строка `)(` считалась бы верной
+- [ ] Чтобы освободить память
+> В `((` ни одна закрывающая скобка не нарушила порядок, но две открытые так и не закрыты. А `)(` отсеет уже первый символ.
+
+=== alg-q-132
+Как стек вычислит `5 3 + 2 *`?
+1. положить 5, потом 3
+2. встретили +: снять 3 и 5, положить 8
+3. положить 2
+4. встретили *: снять 2 и 8, положить 16
+5. в стеке один ответ: 16
+> Каждая операция забирает два верхних числа и возвращает одно.
+
+=== alg-q-133
+Выражение `9 4 -` должно дать 5, а получается −5. Где ошибка?
+---
+const stack = [];
+stack.push(9);
+stack.push(4);
+const left = stack.pop(); <-
+const right = stack.pop();
+console.log(left - right);
+> Первым снимается то, что положили последним, а это правый операнд. Сначала читают `right`, потом `left`.
+
+=== text `Push` кладёт наверх, `Pop` снимает верхний, `Peek` смотрит, не снимая.
+Отдельный тип не нужен: стеком служит обычный массив. `push` кладёт наверх, `pop` снимает верхний, `at(-1)` смотрит, не снимая.
+
+=== text `Pop` на пустом стеке выбрасывает исключение. Если пустота — обычное дело, берут `TryPop`.
+`pop` на пустом стеке ошибки не даёт, а возвращает `undefined`. Поэтому пустоту проверяют сами, иначе ошибка всплывёт гораздо позже.
+
+=== alg-ex-025 starter
+const text = "(open [gate)]";
+const open: string[] = [];
+let error = -1;
+
+for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if ("([{".includes(c)) open.push(c);
+    else if (")]}".includes(c)) {
+        const pair = c === ")" ? "(" : c === "]" ? "[" : "{";
+        open.pop();
+    }
+}
+
+if (error >= 0) console.log(`ошибка в символе ${error}`);
+else if (open.length > 0) console.log(`не закрыто: ${open.length}`);
+else console.log("верно");
+
+=== alg-ex-025 solution
+const text = "(open [gate)]";
+const open: string[] = [];
+let error = -1;
+
+for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if ("([{".includes(c)) open.push(c);
+    else if (")]}".includes(c)) {
+        const pair = c === ")" ? "(" : c === "]" ? "[" : "{";
+        if (open.pop() !== pair) {
+            error = i;
+            break;
+        }
+    }
+}
+
+if (error >= 0) console.log(`ошибка в символе ${error}`);
+else if (open.length > 0) console.log(`не закрыто: ${open.length}`);
+else console.log("верно");
+
+=== alg-ex-025 hint 2
+Сними вершину и сравни с парой. На пустом стеке `pop` вернёт `undefined`, и это тоже ошибка.
+
+=== alg-ex-025 hint 3
+if (open.pop() !== pair) { error = i; break; }
+
+=== alg-ex-026 starter
+const expression = "5 3 + 2 *";
+const stack: number[] = [];
+
+function take(): number {
+    const value = stack.pop();
+    if (value === undefined) throw new Error("Стек пуст");
+    return value;
+}
+
+for (const token of expression.split(" ")) {
+    if (!Number.isNaN(Number(token))) {
+        stack.push(Number(token));
+        continue;
+    }
+    const left = take();
+    const right = take();
+    stack.push(left + right);
+}
+
+console.log(take());
+
+=== alg-ex-026 solution
+const expression = "5 3 + 2 *";
+const stack: number[] = [];
+
+function take(): number {
+    const value = stack.pop();
+    if (value === undefined) throw new Error("Стек пуст");
+    return value;
+}
+
+for (const token of expression.split(" ")) {
+    if (!Number.isNaN(Number(token))) {
+        stack.push(Number(token));
+        continue;
+    }
+    const right = take();
+    const left = take();
+    if (token === "+") stack.push(left + right);
+    else if (token === "-") stack.push(left - right);
+    else if (token === "*") stack.push(left * right);
+    else stack.push(Math.trunc(left / right));
+}
+
+console.log(take());
+
+=== alg-ex-026 hint 3
+const right = take(); const left = take(); затем push с нужной операцией; целое деление — Math.trunc(left / right)
+
+=== alg-ex-202 starter
+const keys = "книгн<а<<га";
+const letters: string[] = [];
+
+for (const key of keys) {
+    letters.push(key);
+}
+
+console.log(`[${letters.join("")}]`);
+
+=== alg-ex-202 solution
+const keys = "книгн<а<<га";
+const letters: string[] = [];
+
+for (const key of keys) {
+    if (key === "<") letters.pop();
+    else letters.push(key);
+}
+
+console.log(`[${letters.join("")}]`);
+
+=== alg-ex-202 hint 3
+if (key === "<") letters.pop(); else letters.push(key);

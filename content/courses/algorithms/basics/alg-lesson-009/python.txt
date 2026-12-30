@@ -1,0 +1,146 @@
+=== example 1
+grid = [
+    [1, 2, 3],
+    [4, 5, 6],
+]
+rows, cols = len(grid), len(grid[0])
+print(f"{rows} строки, {cols} столбца")
+for r in range(rows):
+    for c in range(cols):
+        print(grid[r][c], end=" ")
+    print()
+
+=== example 2
+grid = [[1, 2, 3], [4, 5, 6]]
+rows, cols = len(grid), len(grid[0])
+turned = [[0] * rows for _ in range(cols)]
+for r in range(rows):
+    for c in range(cols):
+        turned[c][rows - 1 - r] = grid[r][c]
+
+for line in turned:
+    for value in line:
+        print(value, end=" ")
+    print()
+
+=== alg-q-093
+Таблица 3 на 3, поворот по часовой. Куда попадёт значение из левого верхнего угла?
+- [x] В правый верхний
+- [ ] В левый нижний
+- [ ] Останется в левом верхнем
+> По формуле `turned[c][2 - r]` ячейка `[0][0]` переходит в `[0][2]`. Угол — самая быстрая проверка формулы.
+
+=== example 3
+grid = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+n = 3
+
+
+def show(title):
+    print(title)
+    for line in grid:
+        print(*line)
+
+
+for r in range(n):
+    for c in range(r + 1, n):
+        grid[r][c], grid[c][r] = grid[c][r], grid[r][c]
+show("после отражения")
+for line in grid:
+    line.reverse()
+show("после разворота строк")
+
+=== bug 1
+После отражения таблица осталась прежней. Какая строка виновата?
+---
+grid = [[1, 2], [3, 4]]
+for r in range(2):
+    for c in range(2): <-
+        grid[r][c], grid[c][r] = grid[c][r], grid[r][c]
+print(grid[0][1])
+> Каждая пара поменялась дважды и вернулась на место. Обмен нужен только выше диагонали: `range(r + 1, 2)`.
+
+=== alg-q-094
+Что напечатает программа?
+---
+grid = [[1, 2, 3], [4, 5, 6]]
+total = 0
+for c in range(len(grid[0])):
+    total += grid[1][c]
+print(total)
+= 15
+> Строка зафиксирована, меняется столбец: сложились 4, 5 и 6.
+
+=== text Матрица — прямоугольная таблица. Первый индекс — строка, второй — столбец. `GetLength(0)` даёт число строк, `GetLength(1)` — столбцов, а `Length` вернул бы 6, все ячейки сразу.
+Матрица — прямоугольная таблица. В Python это список строк, и каждая строка — свой список. Первый индекс — строка, второй — столбец. `len(grid)` даёт число строк, `len(grid[0])` — столбцов.
+
+=== text Копия нужна всегда, если таблица не квадратная: у результата другая форма.
+Пустую таблицу строят генератором: запись `[[0] * rows] * cols` повторила бы одну и ту же строку, и изменение в ней появилось бы везде. Копия нужна всегда, если таблица не квадратная: у результата другая форма.
+
+=== text `int[,]` хранится по строкам, поэтому идти по строкам быстрее, чем по столбцам, хотя число операций одинаково. Процессор читает соседние ячейки памяти сразу блоком.
+таблица лежит в памяти по строкам, поэтому идти по строкам быстрее, чем по столбцам, хотя число операций одинаково. Сильнее всего это видно в NumPy, где строка — один сплошной кусок памяти.
+
+=== text размеры дают `GetLength(0)` и `GetLength(1)`
+размеры дают `len(grid)` и `len(grid[0])`
+
+=== text `turned[c, rows - 1 - r] = map[r, c]`
+`turned[c][rows - 1 - r] = grid[r][c]`
+
+=== alg-ex-017 starter
+grid = [[1, 2, 3], [4, 5, 6]]
+rows, cols = len(grid), len(grid[0])
+turned = [[0] * rows for _ in range(cols)]
+for r in range(rows):
+    for c in range(cols):
+        turned[c][r] = grid[r][c]
+
+for line in turned:
+    print(*line)
+
+=== alg-ex-017 solution
+grid = [[1, 2, 3], [4, 5, 6]]
+rows, cols = len(grid), len(grid[0])
+turned = [[0] * rows for _ in range(cols)]
+for r in range(rows):
+    for c in range(cols):
+        turned[cols - 1 - c][r] = grid[r][c]
+
+for line in turned:
+    print(*line)
+
+=== alg-ex-017 hint 3
+turned[cols - 1 - c][r] = grid[r][c]
+
+=== alg-ex-017 data
+[[1, 2, 3], [4, 5, 6]] ==> [[7], [8], [9]]
+[[1, 2, 3], [4, 5, 6]] ==> [[1, 2], [3, 4]]
+
+=== alg-ex-018 starter
+grid = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+row, col = 1, 1
+rows, cols = len(grid), len(grid[0])
+steps = [(-1, 0), (1, 0), (0, -1), (0, 1)]
+total = 0
+total = grid[row][col]
+print(total)
+
+=== alg-ex-018 solution
+grid = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+row, col = 1, 1
+rows, cols = len(grid), len(grid[0])
+steps = [(-1, 0), (1, 0), (0, -1), (0, 1)]
+total = 0
+for dr, dc in steps:
+    r, c = row + dr, col + dc
+    if 0 <= r < rows and 0 <= c < cols:
+        total += grid[r][c]
+print(total)
+
+=== alg-ex-018 hint 1
+Что проверить до обращения к `grid[r][c]`? Отрицательный индекс ошибки не даст, а молча возьмёт другой край.
+
+=== alg-ex-018 hint 3
+if 0 <= r < rows and 0 <= c < cols: total += grid[r][c]
+
+=== alg-ex-018 data
+row, col = 1, 1 ==> row, col = 0, 0
+row, col = 1, 1 ==> row, col = 2, 2

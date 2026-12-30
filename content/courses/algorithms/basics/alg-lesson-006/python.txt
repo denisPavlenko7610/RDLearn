@@ -1,0 +1,93 @@
+=== example 1
+shifts = [8, 12, 16, 20, 0]
+position = 1
+for i in range(position, len(shifts) - 1):
+    shifts[i + 1] = shifts[i]
+shifts[position] = 10
+print(*shifts)
+
+=== alg-q-063
+Теперь сдвигаем с конца. Что напечатает программа?
+---
+shifts = [8, 12, 16, 20, 0]
+position = 1
+for i in range(len(shifts) - 1, position, -1):
+    shifts[i] = shifts[i - 1]
+shifts[position] = 10
+print(*shifts)
+= 8 10 12 16 20
+> Сначала копируется 20 в свободную ячейку, потом 16 на место 20. Каждое значение читают до того, как перезаписать.
+
+=== example 2
+shifts = [8, 10, 12, 16, 20]
+count = len(shifts)
+position = 1
+for i in range(position, count - 1):
+    shifts[i] = shifts[i + 1]
+count -= 1
+shifts[count] = 0
+print(*shifts[:count])
+
+=== example 3
+active = [41, 42, 43, 44]
+count = len(active)
+position = 1
+active[position] = active[count - 1]
+count -= 1
+print(*active[:count])
+
+=== text `List<T>` внутри хранит такой же массив. `Insert` и `RemoveAt` сдвигают хвост за `O(n)`, а `Add` в среднем
+Список Python внутри хранит такой же массив. `insert` и `pop(i)` сдвигают хвост за `O(n)`, а `append` в среднем
+
+=== text кончается редко, и тогда массив удваивают и копируют
+кончается редко, и тогда берут массив побольше и копируют в него
+
+=== alg-ex-011 starter
+data = [5, 8, 12, 16, 0]
+position = 2
+value = 99
+data[position] = value
+print(*data)
+
+=== alg-ex-011 solution
+data = [5, 8, 12, 16, 0]
+position = 2
+value = 99
+for i in range(len(data) - 1, position, -1):
+    data[i] = data[i - 1]
+data[position] = value
+print(*data)
+
+=== alg-ex-011 hint 3
+for i in range(len(data) - 1, position, -1): data[i] = data[i - 1]
+
+=== alg-ex-012 starter
+data = [7, 3, 7, 7, 9]
+cancelled = 7
+count = len(data)
+for i in range(len(data)):
+    if i < count and data[i] == cancelled:
+        for j in range(i, count - 1):
+            data[j] = data[j + 1]
+        count -= 1
+print(f"{count}: {' '.join(map(str, data[:count]))}")
+
+=== alg-ex-012 solution
+data = [7, 3, 7, 7, 9]
+cancelled = 7
+count = 0
+for v in data:
+    if v != cancelled:
+        data[count] = v
+        count += 1
+print(f"{count}: {' '.join(map(str, data[:count]))}")
+
+=== alg-ex-012 hint 2
+Заведи индекс записи: оставшиеся элементы копируются в `data[count]`, после чего `count` растёт.
+
+=== alg-ex-012 hint 3
+if v != cancelled: data[count] = v, затем count += 1
+
+=== alg-ex-012 data
+[7, 3, 7, 7, 9] ==> [7, 7]
+[7, 3, 7, 7, 9] ==> [1, 2]

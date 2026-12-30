@@ -1,0 +1,169 @@
+=== example 1
+stack = []
+stack.append("шлюз")
+stack.append("клапан")
+stack.append("насос")
+print(stack[-1])
+print(stack.pop())
+print(stack.pop())
+print(f"осталось {len(stack)}")
+
+=== example 2
+def check(text):
+    opened = []
+    for c in text:
+        if c in "([":
+            opened.append(c)
+        elif c in ")]":
+            pair = "(" if c == ")" else "["
+            if not opened or opened.pop() != pair:
+                return False
+    return not opened
+
+
+print(check("(open [gate])"))
+print(check("(open [gate)]"))
+print(check("(open"))
+print(check(")"))
+
+=== alg-q-131
+Зачем в конце возвращать `not opened`, а не просто `True`?
+- [x] Иначе строка `((` считалась бы верной
+- [ ] Иначе строка `)(` считалась бы верной
+- [ ] Чтобы освободить память
+> В `((` ни одна закрывающая скобка не нарушила порядок, но две открытые так и не закрыты. А `)(` отсеет уже первый символ.
+
+=== alg-q-132
+Как стек вычислит `5 3 + 2 *`?
+1. положить 5, потом 3
+2. встретили +: снять 3 и 5, положить 8
+3. положить 2
+4. встретили *: снять 2 и 8, положить 16
+5. в стеке один ответ: 16
+> Каждая операция забирает два верхних числа и возвращает одно.
+
+=== alg-q-133
+Выражение `9 4 -` должно дать 5, а получается −5. Где ошибка?
+---
+stack = []
+stack.append(9)
+stack.append(4)
+left = stack.pop() <-
+right = stack.pop()
+print(left - right)
+> Первым снимается то, что положили последним, а это правый операнд. Сначала читают `right`, потом `left`.
+
+=== text `Push` кладёт наверх, `Pop` снимает верхний, `Peek` смотрит, не снимая.
+Отдельный тип не нужен: стеком служит обычный список. `append` кладёт наверх, `pop()` снимает верхний, `stack[-1]` смотрит, не снимая.
+
+=== text `Pop` на пустом стеке выбрасывает исключение. Если пустота — обычное дело, берут `TryPop`.
+`pop()` на пустом стеке бросает `IndexError`. Если пустота — обычное дело, сначала проверяют `if stack:`.
+
+=== alg-ex-025 starter
+text = "(open [gate)]"
+opened = []
+error = -1
+pairs = {")": "(", "]": "[", "}": "{"}
+
+for i, c in enumerate(text):
+    if c in "([{":
+        opened.append(c)
+    elif c in pairs:
+        if opened:
+            opened.pop()
+
+if error >= 0:
+    print(f"ошибка в символе {error}")
+elif opened:
+    print(f"не закрыто: {len(opened)}")
+else:
+    print("верно")
+
+=== alg-ex-025 solution
+text = "(open [gate)]"
+opened = []
+error = -1
+pairs = {")": "(", "]": "[", "}": "{"}
+
+for i, c in enumerate(text):
+    if c in "([{":
+        opened.append(c)
+    elif c in pairs:
+        if not opened or opened.pop() != pairs[c]:
+            error = i
+            break
+
+if error >= 0:
+    print(f"ошибка в символе {error}")
+elif opened:
+    print(f"не закрыто: {len(opened)}")
+else:
+    print("верно")
+
+=== alg-ex-025 hint 2
+Сними вершину и сравни с парой из словаря. Пустой стек — тоже ошибка.
+
+=== alg-ex-025 hint 3
+if not opened or opened.pop() != pairs[c]: error = i, затем break
+
+=== alg-ex-026 starter
+expression = "5 3 + 2 *"
+stack = []
+
+for token in expression.split():
+    if token.isdigit():
+        stack.append(int(token))
+        continue
+    left = stack.pop()
+    right = stack.pop()
+    stack.append(left + right)
+
+print(stack.pop())
+
+=== alg-ex-026 solution
+expression = "5 3 + 2 *"
+stack = []
+
+for token in expression.split():
+    if token.isdigit():
+        stack.append(int(token))
+        continue
+    right = stack.pop()
+    left = stack.pop()
+    if token == "+":
+        stack.append(left + right)
+    elif token == "-":
+        stack.append(left - right)
+    elif token == "*":
+        stack.append(left * right)
+    else:
+        stack.append(left // right)
+
+print(stack.pop())
+
+=== alg-ex-026 hint 3
+right = stack.pop(), left = stack.pop(), затем stack.append с нужной операцией; целое деление — //
+
+=== alg-ex-202 starter
+keys = "книгн<а<<га"
+letters = []
+
+for key in keys:
+    letters.append(key)
+
+print(f"[{''.join(letters)}]")
+
+=== alg-ex-202 solution
+keys = "книгн<а<<га"
+letters = []
+
+for key in keys:
+    if key != "<":
+        letters.append(key)
+    elif letters:
+        letters.pop()
+
+print(f"[{''.join(letters)}]")
+
+=== alg-ex-202 hint 3
+if key != "<": letters.append(key), иначе letters.pop(), если список не пуст

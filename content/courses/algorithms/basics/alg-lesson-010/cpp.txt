@@ -1,0 +1,165 @@
+=== example 1
+#include <iostream>
+#include <string>
+#include <vector>
+
+void show(const std::string& title, const std::vector<int>& data) {
+    std::cout << title;
+    for (int value : data)
+        std::cout << ' ' << value;
+    std::cout << '\n';
+}
+
+int main() {
+    std::vector<int> light(6);
+    std::vector<int> diff(light.size() + 1);
+
+    diff[1] += 2;
+    diff[4] -= 2;
+    show("метки:", diff);
+
+    int current = 0;
+    for (std::size_t i = 0; i < light.size(); i++) {
+        current += diff[i];
+        light[i] = current;
+    }
+    show("свет: ", light);
+}
+
+=== alg-q-104
+Два приказа пересеклись. Что напечатает программа?
+---
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> diff(5 + 1);
+    auto add = [&](int left, int right, int value) {
+        diff[left] += value;
+        diff[right + 1] -= value;
+    };
+    add(0, 2, 5);
+    add(2, 4, 1);
+
+    int current = 0;
+    for (int i = 0; i < 5; i++) {
+        current += diff[i];
+        std::cout << (i ? " " : "") << current;
+    }
+}
+= 5 5 6 1 1
+> В отсеке 2 действуют оба приказа: 5 + 1. Метки складываются, поэтому порядок приказов не важен.
+
+=== example 2
+#include <iostream>
+
+int main() {
+    long long n = 100'000, orders = 100'000;
+    std::cout << "обходить каждый отрезок: до " << n * orders << '\n';
+    std::cout << "ставить метки: " << 2 * orders + n << '\n';
+}
+
+=== alg-ex-019 starter
+#include <iostream>
+#include <vector>
+
+struct Order {
+    int left, right, value;
+};
+
+int main() {
+    std::vector<int> light = {1, 1, 1, 1, 1};
+    std::vector<Order> orders = {{0, 2, 3}, {3, 4, 7}};
+    std::vector<int> diff(light.size() + 1);
+    for (auto [left, right, value] : orders) {
+        diff[left] += value;
+    }
+    int current = 0;
+    for (std::size_t i = 0; i < light.size(); i++) {
+        current += diff[i];
+        light[i] += current;
+        std::cout << (i ? " " : "") << light[i];
+    }
+    std::cout << '\n';
+}
+
+=== alg-ex-019 solution
+#include <iostream>
+#include <vector>
+
+struct Order {
+    int left, right, value;
+};
+
+int main() {
+    std::vector<int> light = {1, 1, 1, 1, 1};
+    std::vector<Order> orders = {{0, 2, 3}, {3, 4, 7}};
+    std::vector<int> diff(light.size() + 1);
+    for (auto [left, right, value] : orders) {
+        diff[left] += value;
+        diff[right + 1] -= value;
+    }
+    int current = 0;
+    for (std::size_t i = 0; i < light.size(); i++) {
+        current += diff[i];
+        light[i] += current;
+        std::cout << (i ? " " : "") << light[i];
+    }
+    std::cout << '\n';
+}
+
+=== alg-ex-019 statement
+Примени приказы `{left, right, value}`, обе границы включены, и выведи яркость всех отсеков. Для каждого приказа обходить отрезок нельзя: только две метки и один общий проход.
+
+=== alg-ex-019 data
+{3, 4, 7} ==> {0, 4, -1}
+{3, 4, 7} ==> {2, 2, 100}
+
+=== alg-ex-020 starter
+#include <iostream>
+#include <utility>
+#include <vector>
+
+int main() {
+    std::vector<std::pair<int, int>> guests = {{10, 13}, {12, 15}, {13, 14}, {12, 13}};
+    std::vector<int> diff(25);
+    int best = 0, hour = 0;
+    for (auto [from, to] : guests) {
+        if (to - from > best) {
+            best = to - from;
+            hour = from;
+        }
+    }
+    std::cout << best << " гостей в " << hour << '\n';
+}
+
+=== alg-ex-020 solution
+#include <iostream>
+#include <utility>
+#include <vector>
+
+int main() {
+    std::vector<std::pair<int, int>> guests = {{10, 13}, {12, 15}, {13, 14}, {12, 13}};
+    std::vector<int> diff(25);
+    int best = 0, hour = 0;
+    for (auto [from, to] : guests) {
+        diff[from]++;
+        diff[to]--;
+    }
+    int current = 0;
+    for (int h = 0; h < 24; h++) {
+        current += diff[h];
+        if (current > best) {
+            best = current;
+            hour = h;
+        }
+    }
+    std::cout << best << " гостей в " << hour << '\n';
+}
+
+=== alg-ex-020 statement
+Гости заданы часами `{from, to}`: в `from` гость уже за столом, в `to` место свободно. Выведи наибольшее число гостей и первый час, когда их столько. Часы от 0 до 23.
+
+=== alg-ex-020 data
+{12, 15} ==> {13, 15}
+{12, 15} ==> {0, 24}

@@ -1,0 +1,114 @@
+=== example 1
+const light = new Array(6).fill(0);
+const diff = new Array(light.length + 1).fill(0);
+
+diff[1] += 2;
+diff[4] -= 2;
+console.log("метки: " + diff.join(" "));
+
+let current = 0;
+for (let i = 0; i < light.length; i++) {
+    current += diff[i];
+    light[i] = current;
+}
+console.log("свет:  " + light.join(" "));
+
+=== alg-q-104
+Два приказа пересеклись. Что напечатает программа?
+---
+const diff = new Array(5 + 1).fill(0);
+for (const [left, right, value] of [[0, 2, 5], [2, 4, 1]]) {
+    diff[left] += value;
+    diff[right + 1] -= value;
+}
+
+const light = [];
+let current = 0;
+for (let i = 0; i < 5; i++) {
+    current += diff[i];
+    light.push(current);
+}
+console.log(light.join(" "));
+= 5 5 6 1 1
+> В отсеке 2 действуют оба приказа: 5 + 1. Метки складываются, поэтому порядок приказов не важен.
+
+=== example 2
+const n = 100_000;
+const orders = 100_000;
+console.log(`обходить каждый отрезок: до ${n * orders}`);
+console.log(`ставить метки: ${2 * orders + n}`);
+
+=== alg-ex-019 starter
+const light = [1, 1, 1, 1, 1];
+const orders = [[0, 2, 3], [3, 4, 7]];
+const diff = new Array(light.length + 1).fill(0);
+for (const [left, right, value] of orders) {
+    diff[left] += value;
+}
+let current = 0;
+for (let i = 0; i < light.length; i++) {
+    current += diff[i];
+    light[i] += current;
+}
+console.log(light.join(" "));
+
+=== alg-ex-019 solution
+const light = [1, 1, 1, 1, 1];
+const orders = [[0, 2, 3], [3, 4, 7]];
+const diff = new Array(light.length + 1).fill(0);
+for (const [left, right, value] of orders) {
+    diff[left] += value;
+    diff[right + 1] -= value;
+}
+let current = 0;
+for (let i = 0; i < light.length; i++) {
+    current += diff[i];
+    light[i] += current;
+}
+console.log(light.join(" "));
+
+=== alg-ex-019 statement
+Примени приказы `[left, right, value]`, обе границы включены, и выведи яркость всех отсеков. Для каждого приказа обходить отрезок нельзя: только две метки и один общий проход.
+
+=== alg-ex-019 data
+[3, 4, 7] ==> [0, 4, -1]
+[3, 4, 7] ==> [2, 2, 100]
+
+=== alg-ex-020 starter
+const guests = [[10, 13], [12, 15], [13, 14], [12, 13]];
+const diff = new Array(25).fill(0);
+let best = 0;
+let hour = 0;
+for (const [from, to] of guests) {
+    if (to - from > best) {
+        best = to - from;
+        hour = from;
+    }
+}
+console.log(`${best} гостей в ${hour}`);
+
+=== alg-ex-020 solution
+const guests = [[10, 13], [12, 15], [13, 14], [12, 13]];
+const diff = new Array(25).fill(0);
+let best = 0;
+let hour = 0;
+for (const [from, to] of guests) {
+    diff[from]++;
+    diff[to]--;
+}
+let current = 0;
+for (let h = 0; h < 24; h++) {
+    current += diff[h];
+    if (current > best) {
+        best = current;
+        hour = h;
+    }
+}
+console.log(`${best} гостей в ${hour}`);
+
+=== alg-ex-020 statement
+Гости заданы часами `[from, to]`: в `from` гость уже за столом, в `to` место свободно. Выведи наибольшее число гостей и первый час, когда их столько. Часы от 0 до 23.
+
+=== alg-ex-020 data
+[12, 15] ==> [13, 15]
+[12, 15] ==> [0, 24]

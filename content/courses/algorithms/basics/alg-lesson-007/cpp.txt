@@ -1,0 +1,133 @@
+=== example 1
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> energy = {4, 2, 7, 1, 3};
+    std::vector<int> prefix(energy.size() + 1);
+    for (std::size_t i = 0; i < energy.size(); i++)
+        prefix[i + 1] = prefix[i] + energy[i];
+    for (std::size_t i = 0; i < prefix.size(); i++)
+        std::cout << (i ? " " : "") << prefix[i];
+    std::cout << "\nчасы 1..3: " << prefix[4] - prefix[1] << '\n';
+}
+
+=== alg-q-073
+Как получить сумму часов с 2 по 4 включительно?
+---
+std::vector<int> energy = {4, 2, 7, 1, 3};
+std::vector<int> prefix = {0, 4, 6, 13, 14, 17};
+std::cout << [[prefix[5] - prefix[2]|prefix[4] - prefix[2]|prefix[5] - prefix[1]]];
+> Из суммы первых пяти убирают сумму первых двух: остаются элементы с индексами 2, 3 и 4.
+
+=== bug 1
+Запрос 0..1 должен дать 6, а программа пишет за границу вектора. Где ошибка?
+---
+std::vector<int> energy = {4, 2, 7};
+std::vector<int> prefix(energy.size()); <-
+for (std::size_t i = 0; i < energy.size(); i++)
+    prefix[i + 1] = prefix[i] + energy[i];
+std::cout << prefix[2] - prefix[0];
+> Префиксных сумм на одну больше, чем элементов: от нуля элементов до всех `n`.
+
+=== example 2
+#include <iostream>
+
+int main() {
+    long long n = 10'000, queries = 10'000;
+    long long direct = queries * n;
+    long long prepared = n + queries;
+    std::cout << "каждый раз заново: до " << direct << '\n';
+    std::cout << "с подготовкой: " << prepared << '\n';
+}
+
+=== text в `int` они не помещаются. Для префиксных сумм обычно берут `long`.
+в `int` они не помещаются. Для префиксных сумм обычно берут `long long`.
+
+=== alg-ex-013 starter
+#include <iostream>
+#include <utility>
+#include <vector>
+
+int main() {
+    std::vector<int> energy = {4, 2, 7, 1, 3};
+    std::vector<std::pair<int, int>> queries = {{0, 4}, {1, 3}, {2, 2}};
+    std::vector<long long> prefix(energy.size() + 1);
+    for (auto [left, right] : queries)
+        std::cout << energy[left] + energy[right] << '\n';
+}
+
+=== alg-ex-013 solution
+#include <iostream>
+#include <utility>
+#include <vector>
+
+int main() {
+    std::vector<int> energy = {4, 2, 7, 1, 3};
+    std::vector<std::pair<int, int>> queries = {{0, 4}, {1, 3}, {2, 2}};
+    std::vector<long long> prefix(energy.size() + 1);
+    for (std::size_t i = 0; i < energy.size(); i++)
+        prefix[i + 1] = prefix[i] + energy[i];
+    for (auto [left, right] : queries)
+        std::cout << prefix[right + 1] - prefix[left] << '\n';
+}
+
+=== alg-ex-013 hint 2
+Размер вектора — `energy.size() + 1`, первый элемент — ноль.
+
+=== alg-ex-013 hint 3
+std::cout << prefix[right + 1] - prefix[left] << '\n';
+
+=== alg-ex-013 data
+energy = {4, 2, 7, 1, 3} ==> energy = {-4, 2, -7, 1, 3}
+energy = {4, 2, 7, 1, 3} ==> energy = {2'000'000'000, 2'000'000'000, 0, 0, 1}
+
+=== alg-ex-014 starter
+#include <iostream>
+#include <unordered_map>
+#include <vector>
+
+int main() {
+    std::vector<int> data = {3, 4, -7, 7};
+    int target = 7;
+    int count = 0;
+    int checks = 0;
+    for (std::size_t left = 0; left < data.size(); left++) {
+        int sum = 0;
+        for (std::size_t right = left; right < data.size(); right++) {
+            checks++;
+            sum += data[right];
+            if (sum == target) count++;
+        }
+    }
+    std::cout << "отрезков " << count << ", шагов " << checks << '\n';
+}
+
+=== alg-ex-014 solution
+#include <iostream>
+#include <unordered_map>
+#include <vector>
+
+int main() {
+    std::vector<int> data = {3, 4, -7, 7};
+    int target = 7;
+    int count = 0;
+    int checks = 0;
+    std::unordered_map<int, int> seen = {{0, 1}};
+    int sum = 0;
+    for (int value : data) {
+        checks++;
+        sum += value;
+        if (auto it = seen.find(sum - target); it != seen.end())
+            count += it->second;
+        seen[sum]++;
+    }
+    std::cout << "отрезков " << count << ", шагов " << checks << '\n';
+}
+
+=== alg-ex-014 hint 3
+auto it = seen.find(sum - target); если нашёлся, count += it->second; затем seen[sum]++.
+
+=== alg-ex-014 data
+{3, 4, -7, 7} ==> {7, 0, 0}
+{3, 4, -7, 7} ==> {1, 2}

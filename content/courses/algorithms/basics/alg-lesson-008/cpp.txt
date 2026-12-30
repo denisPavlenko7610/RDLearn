@@ -1,0 +1,187 @@
+=== example 1
+#include <iostream>
+#include <sstream>
+#include <string>
+#include <unordered_map>
+#include <vector>
+
+int main() {
+    std::istringstream log("gate gate pump gate lamp pump");
+    std::unordered_map<std::string, int> counts;
+    std::vector<std::string> order;
+    std::string word;
+    while (log >> word)
+        if (counts[word]++ == 0) order.push_back(word);
+    for (const auto& name : order)
+        std::cout << name << ": " << counts[name] << '\n';
+}
+
+=== example 2
+#include <array>
+#include <iostream>
+#include <string>
+
+bool sameLetters(const std::string& a, const std::string& b) {
+    if (a.size() != b.size()) return false;
+    std::array<int, 26> counts{};
+    for (char c : a) counts[c - 'a']++;
+    for (char c : b)
+        if (--counts[c - 'a'] < 0) return false;
+    return true;
+}
+
+int main() {
+    std::cout << std::boolalpha;
+    std::cout << sameLetters("listen", "silent") << '\n';
+    std::cout << sameLetters("aab", "abb") << '\n';
+}
+
+=== output 2
+true
+false
+
+=== alg-q-083
+Что напечатает программа?
+---
+#include <array>
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string a = "aab", b = "abb";
+    std::array<int, 26> counts{};
+    for (char c : a) counts[c - 'a']++;
+    for (char c : b) counts[c - 'a']--;
+    std::cout << counts[0] << ' ' << counts[1];
+}
+= 1 -1
+> У `a` осталась одна лишняя буква, у `b` одной не хватило. У анаграмм все счётчики вернулись бы к нулю.
+
+=== alg-q-084
+Почему одного сравнения наборов уникальных букв (`std::set`) мало?
+- [x] `aab` и `abb` состоят из одних и тех же букв, но в разном количестве
+- [ ] `std::set` не умеет хранить `char`
+- [ ] Набор помнит порядок вставки, и `listen` не совпадёт с `silent`
+> Набор отвечает «есть или нет». Для состава строки важно, сколько раз.
+
+=== example 3
+#include <iostream>
+#include <string>
+#include <vector>
+
+int main() {
+    std::string code = "gate7";
+    std::vector<int> counts(26);
+    for (char c : code)
+        counts.at(c - 'a')++;
+}
+
+=== example 4
+#include <algorithm>
+#include <iostream>
+#include <map>
+#include <string>
+#include <vector>
+
+int main() {
+    std::vector<std::string> codes = {"gate", "lamp", "geat", "palm"};
+    std::map<std::string, std::vector<std::string>> groups;
+    for (const auto& code : codes) {
+        std::string key = code;
+        std::ranges::sort(key);
+        groups[key].push_back(code);
+    }
+    for (const auto& [key, words] : groups) {
+        std::cout << key << ": ";
+        for (std::size_t i = 0; i < words.size(); i++)
+            std::cout << (i ? ", " : "") << words[i];
+        std::cout << '\n';
+    }
+}
+
+=== text `GetValueOrDefault` возвращает 0, если ключа ещё нет, поэтому
+`counts[word]` сам создаёт ключ со значением 0, если его ещё нет, поэтому
+
+=== text Код цифры `7` меньше кода `a`, индекс получился отрицательным. Массив из 26 ячеек годится, только если в данных гарантированно строчные латинские буквы. Для любых символов берут `Dictionary<char, int>`
+Код цифры `7` меньше кода `a`, индекс получился отрицательным. Ошибку заметил метод `at`, а обычные скобки `counts[...]` молча испортили бы чужую память. Массив из 26 ячеек годится, только если в данных гарантированно строчные латинские буквы. Для любых символов берут `std::unordered_map<char, int>`
+
+=== alg-ex-015 starter
+#include <array>
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string stock = "palmtree";
+    std::string word = "lampp";
+    std::array<int, 26> counts{};
+    bool possible = true;
+    for (char c : word)
+        if (!stock.contains(c)) possible = false;
+    std::cout << (possible ? "да" : "нет") << '\n';
+}
+
+=== alg-ex-015 solution
+#include <array>
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string stock = "palmtree";
+    std::string word = "lampp";
+    std::array<int, 26> counts{};
+    bool possible = true;
+    for (char c : stock) counts[c - 'a']++;
+    for (char c : word)
+        if (--counts[c - 'a'] < 0) possible = false;
+    std::cout << (possible ? "да" : "нет") << '\n';
+}
+
+=== alg-ex-016 starter
+#include <iostream>
+#include <string>
+#include <unordered_map>
+
+int main() {
+    std::string signal = "7gate7gat";
+    std::string answer = "-";
+    std::unordered_map<char, int> counts;
+    for (char c : signal)
+        counts[c] = 1;
+    for (char c : signal) {
+        if (counts[c] == 1) {
+            answer = c;
+            break;
+        }
+    }
+    std::cout << answer << '\n';
+}
+
+=== alg-ex-016 solution
+#include <iostream>
+#include <string>
+#include <unordered_map>
+
+int main() {
+    std::string signal = "7gate7gat";
+    std::string answer = "-";
+    std::unordered_map<char, int> counts;
+    for (char c : signal)
+        counts[c]++;
+    for (char c : signal) {
+        if (counts[c] == 1) {
+            answer = c;
+            break;
+        }
+    }
+    std::cout << answer << '\n';
+}
+
+=== alg-ex-016 statement
+Выведи первый символ строки, который встречается ровно один раз, или `-`, если такого нет. В строке могут быть любые символы ASCII.
+
+=== alg-ex-016 hint 3
+counts[c]++;
+
+=== alg-ex-016 data
+"7gate7gat" ==> "abba"
+"7gate7gat" ==> "x"

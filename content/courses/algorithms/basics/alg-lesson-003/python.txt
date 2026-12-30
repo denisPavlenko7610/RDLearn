@@ -1,0 +1,140 @@
+=== example 1
+for n in [8, 16, 1000, 1_000_000]:
+    steps = 0
+    left = n
+    while left > 1:
+        left //= 2
+        steps += 1
+    print(f"{n}: {steps}")
+
+=== example 2
+journal = [3, 8, 15, 21, 34, 55, 89, 120]
+wanted = 55
+left, right = 0, len(journal) - 1
+while left <= right:
+    middle = (left + right) // 2
+    print(f"[{left}..{right}] смотрим {journal[middle]}")
+    if journal[middle] == wanted:
+        break
+    if journal[middle] < wanted:
+        left = middle + 1
+    else:
+        right = middle - 1
+
+=== order 1
+Собери цикл, который считает деления пополам.
+1. steps = 0
+2. while n > 1:
+3.     n //= 2
+4.     steps += 1
+> Условие `n > 1` останавливает цикл, когда делить больше нечего.
+
+=== example 3
+calls = 0
+
+
+def power(x, n):
+    global calls
+    calls += 1
+    if n == 0:
+        return 1
+    half = power(x, n // 2)
+    return half * half if n % 2 == 0 else half * half * x
+
+
+print(power(2, 30))
+print(f"вызовов: {calls}")
+
+=== alg-q-034
+Половину посчитали дважды вместо того, чтобы запомнить. Сколько будет вызовов?
+---
+calls = 0
+
+def power(x, n):
+    global calls
+    calls += 1
+    if n == 0:
+        return 1
+    if n == 1:
+        return x
+    return power(x, n // 2) * power(x, n // 2)
+
+power(2, 8)
+print(calls)
+= 15
+> Уровней по-прежнему мало, но на каждом вдвое больше вызовов: 1 + 2 + 4 + 8. Рост снова `O(n)`. Одна переменная `half` возвращает логарифм.
+
+=== text `left /= 2` каждый раз
+`left //= 2` каждый раз
+
+=== text Середину считают как `left + (right - left) / 2`: сумма `left + right` на огромных массивах может не поместиться в `int`.
+Середину считают целочисленным делением `//`. Числа в Python не переполняются, поэтому сумма `left + right` безопасна.
+
+=== alg-ex-005 starter
+records = 1000
+questions = 0
+left = records
+while left > 1:
+    left -= 1
+    questions += 1
+print(questions)
+
+=== alg-ex-005 solution
+records = 1000
+questions = 0
+left = records
+while left > 1:
+    left = (left + 1) // 2
+    questions += 1
+print(questions)
+
+=== alg-ex-005 hint 2
+Округление вверх для целых: (left + 1) // 2.
+
+=== alg-ex-005 hint 3
+while left > 1: left = (left + 1) // 2, затем questions += 1
+
+=== alg-ex-006 starter
+calls = 0
+
+
+def power(x, n):
+    global calls
+    calls += 1
+    if n == 0:
+        return 1
+    result = power(x, n // 2) * power(x, n // 2)
+    return result if n % 2 == 0 else result * x
+
+
+print(power(3, 13))
+print(f"вызовов: {calls}")
+
+=== alg-ex-006 solution
+calls = 0
+
+
+def power(x, n):
+    global calls
+    calls += 1
+    if n == 0:
+        return 1
+    half = power(x, n // 2)
+    return half * half if n % 2 == 0 else half * half * x
+
+
+print(power(3, 13))
+print(f"вызовов: {calls}")
+
+=== alg-ex-006 statement
+Функция `power` считает одну и ту же половину дважды. Сохрани её в переменной, чтобы вызовов стало как можно меньше. Результат не должен измениться.
+
+=== alg-ex-006 hint 1
+Что вычисляется в строке `result` два раза?
+
+=== alg-ex-006 hint 3
+half = power(x, n // 2)
+
+=== alg-ex-006 data
+power(3, 13) ==> power(2, 62)
+power(3, 13) ==> power(5, 0)

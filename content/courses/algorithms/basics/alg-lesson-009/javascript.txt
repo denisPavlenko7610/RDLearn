@@ -1,0 +1,178 @@
+=== example 1
+const map = [
+    [1, 2, 3],
+    [4, 5, 6],
+];
+const rows = map.length;
+const cols = map[0].length;
+console.log(`${rows} строки, ${cols} столбца`);
+for (let r = 0; r < rows; r++) {
+    let line = "";
+    for (let c = 0; c < cols; c++) line += map[r][c] + " ";
+    console.log(line);
+}
+
+=== example 2
+const map = [
+    [1, 2, 3],
+    [4, 5, 6],
+];
+const rows = map.length;
+const cols = map[0].length;
+const turned = Array.from({ length: cols }, () => new Array(rows).fill(0));
+for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) turned[c][rows - 1 - r] = map[r][c];
+}
+
+for (const line of turned) console.log(line.join(" "));
+
+=== output 2
+4 1
+5 2
+6 3
+
+=== alg-q-093
+Таблица 3 на 3, поворот по часовой. Куда попадёт значение из левого верхнего угла?
+- [x] В правый верхний
+- [ ] В левый нижний
+- [ ] Останется в левом верхнем
+> По формуле `turned[c][2 - r]` ячейка `[0][0]` переходит в `[0][2]`. Угол — самая быстрая проверка формулы.
+
+=== example 3
+const map = [
+    [1, 2, 3],
+    [4, 5, 6],
+    [7, 8, 9],
+];
+const n = 3;
+
+function print(title) {
+    console.log(title);
+    for (const line of map) console.log(line.join(" "));
+}
+
+for (let r = 0; r < n; r++) {
+    for (let c = r + 1; c < n; c++) [map[r][c], map[c][r]] = [map[c][r], map[r][c]];
+}
+print("после отражения");
+for (const line of map) line.reverse();
+print("после разворота строк");
+
+=== bug 1
+После отражения таблица осталась прежней. Какая строка виновата?
+---
+const map = [[1, 2], [3, 4]];
+for (let r = 0; r < 2; r++) {
+    for (let c = 0; c < 2; c++) { <-
+        [map[r][c], map[c][r]] = [map[c][r], map[r][c]];
+    }
+}
+console.log(map[0][1]);
+> Каждая пара поменялась дважды и вернулась на место. Обмен нужен только выше диагонали: `c = r + 1`.
+
+=== alg-q-094
+Что напечатает программа?
+---
+const map = [[1, 2, 3], [4, 5, 6]];
+let sum = 0;
+for (let c = 0; c < map[0].length; c++) sum += map[1][c];
+console.log(sum);
+= 15
+> Строка зафиксирована, меняется столбец: сложились 4, 5 и 6.
+
+=== text Матрица — прямоугольная таблица. Первый индекс — строка, второй — столбец. `GetLength(0)` даёт число строк, `GetLength(1)` — столбцов, а `Length` вернул бы 6, все ячейки сразу.
+Матрица — прямоугольная таблица. Здесь это массив строк, и каждая строка — свой массив. Первый индекс — строка, второй — столбец. `map.length` даёт число строк, `map[0].length` — столбцов.
+
+=== text Копия нужна всегда, если таблица не квадратная: у результата другая форма.
+Пустую таблицу строят через `Array.from`: запись `new Array(cols).fill(new Array(rows))` повторила бы одну и ту же строку, и изменение в ней появилось бы везде. Копия нужна всегда, если таблица не квадратная: у результата другая форма.
+
+=== text `int[,]` хранится по строкам, поэтому идти по строкам быстрее, чем по столбцам, хотя число операций одинаково. Процессор читает соседние ячейки памяти сразу блоком.
+каждая строка лежит в памяти отдельным куском, поэтому идти по строкам быстрее, чем по столбцам, хотя число операций одинаково. Процессор читает соседние ячейки памяти сразу блоком.
+
+=== text размеры дают `GetLength(0)` и `GetLength(1)`
+размеры дают `map.length` и `map[0].length`
+
+=== text `turned[c, rows - 1 - r] = map[r, c]`
+`turned[c][rows - 1 - r] = map[r][c]`
+
+=== alg-ex-017 starter
+const map = ["1 2 3", "4 5 6"].map(line => line.split(" ").map(Number));
+const rows = map.length;
+const cols = map[0].length;
+const turned = Array.from({ length: cols }, () => new Array(rows).fill(0));
+for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+        turned[c][r] = map[r][c];
+    }
+}
+
+for (const line of turned) console.log(line.join(" "));
+
+=== alg-ex-017 solution
+const map = ["1 2 3", "4 5 6"].map(line => line.split(" ").map(Number));
+const rows = map.length;
+const cols = map[0].length;
+const turned = Array.from({ length: cols }, () => new Array(rows).fill(0));
+for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+        turned[cols - 1 - c][r] = map[r][c];
+    }
+}
+
+for (const line of turned) console.log(line.join(" "));
+
+=== alg-ex-017 hint 3
+turned[cols - 1 - c][r] = map[r][c];
+
+=== alg-ex-017 data
+["1 2 3", "4 5 6"] ==> ["7", "8", "9"]
+["1 2 3", "4 5 6"] ==> ["1 2", "3 4"]
+
+=== alg-ex-018 starter
+const map = [
+    [1, 2, 3],
+    [4, 5, 6],
+    [7, 8, 9],
+];
+const [row, col] = [1, 1];
+const steps = [
+    [-1, 0],
+    [1, 0],
+    [0, -1],
+    [0, 1],
+];
+let sum = 0;
+sum = map[row][col];
+console.log(sum);
+
+=== alg-ex-018 solution
+const map = [
+    [1, 2, 3],
+    [4, 5, 6],
+    [7, 8, 9],
+];
+const [row, col] = [1, 1];
+const steps = [
+    [-1, 0],
+    [1, 0],
+    [0, -1],
+    [0, 1],
+];
+let sum = 0;
+for (const [dr, dc] of steps) {
+    const r = row + dr;
+    const c = col + dc;
+    if (r < 0 || r >= map.length || c < 0 || c >= map[0].length) continue;
+    sum += map[r][c];
+}
+console.log(sum);
+
+=== alg-ex-018 hint 1
+Что проверить до обращения к `map[r][c]`?
+
+=== alg-ex-018 hint 3
+if (r < 0 || r >= map.length || c < 0 || c >= map[0].length) continue;
+
+=== alg-ex-018 data
+[1, 1] ==> [0, 0]
+[1, 1] ==> [2, 2]

@@ -1,0 +1,131 @@
+=== example 1
+for (const n of [8, 16, 1000, 1_000_000]) {
+    let steps = 0;
+    for (let left = n; left > 1; left = Math.floor(left / 2)) steps++;
+    console.log(`${n}: ${steps}`);
+}
+
+=== example 2
+const journal = [3, 8, 15, 21, 34, 55, 89, 120];
+const wanted = 55;
+let left = 0;
+let right = journal.length - 1;
+while (left <= right) {
+    const middle = Math.floor((left + right) / 2);
+    console.log(`[${left}..${right}] смотрим ${journal[middle]}`);
+    if (journal[middle] === wanted) break;
+    if (journal[middle] < wanted) left = middle + 1;
+    else right = middle - 1;
+}
+
+=== order 1
+Собери цикл, который считает деления пополам.
+1. let steps = 0;
+2. while (n > 1) {
+3.     n = Math.floor(n / 2);
+4.     steps++;
+5. }
+> Условие `n > 1` останавливает цикл, когда делить больше нечего.
+
+=== example 3
+let calls = 0;
+
+function power(x, n) {
+    calls++;
+    if (n === 0) return 1;
+    const half = power(x, Math.floor(n / 2));
+    return n % 2 === 0 ? half * half : half * half * x;
+}
+
+console.log(power(2, 30));
+console.log(`вызовов: ${calls}`);
+
+=== alg-q-034
+Половину посчитали дважды вместо того, чтобы запомнить. Сколько будет вызовов?
+---
+let calls = 0;
+const power = (x = 0, n = 0) => {
+    calls++;
+    if (n === 0) return 1;
+    if (n === 1) return x;
+    const half = Math.floor(n / 2);
+    power(x, half);
+    power(x, half);
+};
+power(2, 8);
+console.log(calls);
+= 15
+> Уровней по-прежнему мало, но на каждом вдвое больше вызовов: 1 + 2 + 4 + 8. Рост снова `O(n)`. Одна переменная с готовой половиной возвращает логарифм.
+
+=== text `left /= 2` каждый раз отбрасывает остаток.
+`Math.floor` каждый раз отбрасывает остаток: обычное деление здесь даёт дробь.
+
+=== text Середину считают как `left + (right - left) / 2`: сумма `left + right` на огромных массивах может не поместиться в `int`.
+Середину округляют вниз через `Math.floor`: дробного индекса не бывает.
+
+=== alg-ex-005 starter
+const records = 1000;
+let questions = 0;
+let left = records;
+while (left > 1) {
+    left--;
+    questions++;
+}
+console.log(questions);
+
+=== alg-ex-005 solution
+const records = 1000;
+let questions = 0;
+let left = records;
+while (left > 1) {
+    left = Math.ceil(left / 2);
+    questions++;
+}
+console.log(questions);
+
+=== alg-ex-005 hint 2
+Округление вверх: Math.ceil(left / 2).
+
+=== alg-ex-005 hint 3
+while (left > 1) { left = Math.ceil(left / 2); questions++; }
+
+=== alg-ex-006 starter
+let calls = 0;
+
+// Буква n после числа означает bigint: он точен для любых целых.
+function power(x, n) {
+    calls++;
+    if (n === 0) return 1n;
+    const result = power(x, Math.floor(n / 2)) * power(x, Math.floor(n / 2));
+    return n % 2 === 0 ? result : result * x;
+}
+
+console.log(`${power(3n, 13)}`);
+console.log(`вызовов: ${calls}`);
+
+=== alg-ex-006 solution
+let calls = 0;
+
+// Буква n после числа означает bigint: он точен для любых целых.
+function power(x, n) {
+    calls++;
+    if (n === 0) return 1n;
+    const half = power(x, Math.floor(n / 2));
+    return n % 2 === 0 ? half * half : half * half * x;
+}
+
+console.log(`${power(3n, 13)}`);
+console.log(`вызовов: ${calls}`);
+
+=== alg-ex-006 statement
+Функция `power` считает одну и ту же половину дважды. Сохрани её в переменной, чтобы вызовов стало как можно меньше. Результат не должен измениться.
+
+=== alg-ex-006 hint 1
+Что вычисляется в строке `result` два раза?
+
+=== alg-ex-006 hint 3
+const half = power(x, Math.floor(n / 2));
+
+=== alg-ex-006 data
+power(3n, 13) ==> power(2n, 62)
+power(3n, 13) ==> power(5n, 0)

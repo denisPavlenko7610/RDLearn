@@ -1,0 +1,105 @@
+=== example 1
+source = [1, 2, 3, 4, 5]
+reversed_copy = [0] * len(source)
+for i in range(len(source)):
+    reversed_copy[i] = source[len(source) - 1 - i]
+print(*reversed_copy)
+print(*source)
+
+=== example 2
+data = [1, 2, 3, 4, 5]
+left, right = 0, len(data) - 1
+while left < right:
+    data[left], data[right] = data[right], data[left]
+    print(*data)
+    left += 1
+    right -= 1
+
+=== example 3
+depth = 0
+deepest = 0
+
+
+def total(n):
+    global depth, deepest
+    depth += 1
+    deepest = max(deepest, depth)
+    result = 0 if n == 0 else n + total(n - 1)
+    depth -= 1
+    return result
+
+
+print(total(100))
+print(f"одновременно в стеке: {deepest}")
+
+=== alg-q-044
+Какой разворот не создаёт второй список?
+---
+data = [1, 2, 3]
+[[data.reverse()|data = data[::-1]|data = list(reversed(data))]]
+> `reverse` меняет элементы местами внутри списка. Срез `[::-1]` и `list(...)` всегда создают новый.
+
+=== text Запись `(a, b) = (b, a)` меняет
+Запись `a, b = b, a` меняет
+
+=== text `new` видно сразу. Рекурсия
+Новый список видно сразу. Рекурсия
+
+=== text Скрытые копии делают и другие привычные вызовы: `Substring`, `ToList`, склейка строк через `+`.
+Скрытые копии делают и другие привычные действия: срез `data[1:]`, `list(...)`, `sorted`, склейка строк через `+`.
+
+=== alg-ex-007 starter
+data = [0, 5, 0, 3, 8, 0]
+write = len(data)
+while write < len(data):
+    data[write] = 0
+    write += 1
+print(*data)
+
+=== alg-ex-007 solution
+data = [0, 5, 0, 3, 8, 0]
+write = 0
+for value in data:
+    if value != 0:
+        data[write] = value
+        write += 1
+while write < len(data):
+    data[write] = 0
+    write += 1
+print(*data)
+
+=== alg-ex-007 hint 3
+if value != 0: data[write] = value, затем write += 1
+
+=== alg-ex-007 data
+[0, 5, 0, 3, 8, 0] ==> [0, 0]
+[0, 5, 0, 3, 8, 0] ==> [7, 0, 7]
+
+=== alg-ex-008 starter
+data = [1, 2, 3, 4, 5, 6]
+start, end = 1, 4
+data.reverse()
+print(*data)
+
+=== alg-ex-008 solution
+data = [1, 2, 3, 4, 5, 6]
+start, end = 1, 4
+left, right = start, end
+while left < right:
+    data[left], data[right] = data[right], data[left]
+    left += 1
+    right -= 1
+print(*data)
+
+=== alg-ex-008 statement
+Разверни на месте только участок от `start` до `end` включительно. Остальные элементы не трогай.
+
+=== alg-ex-008 hint 2
+Начни со start и end, двигай индексы навстречу.
+
+=== alg-ex-008 hint 3
+while left < right: data[left], data[right] = data[right], data[left]
+
+=== alg-ex-008 data
+start, end = 1, 4 ==> start, end = 0, 5
+start, end = 1, 4 ==> start, end = 2, 2

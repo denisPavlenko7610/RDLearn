@@ -1,0 +1,99 @@
+=== example 1
+energy = [4, 2, 7, 1, 3]
+prefix = [0] * (len(energy) + 1)
+for i in range(len(energy)):
+    prefix[i + 1] = prefix[i] + energy[i]
+print(*prefix)
+print(f"часы 1..3: {prefix[4] - prefix[1]}")
+
+=== alg-q-073
+Как получить сумму часов с 2 по 4 включительно?
+---
+energy = [4, 2, 7, 1, 3]
+prefix = [0, 4, 6, 13, 14, 17]
+print([[prefix[5] - prefix[2]|prefix[4] - prefix[2]|prefix[5] - prefix[1]]])
+> Из суммы первых пяти убирают сумму первых двух: остаются элементы с индексами 2, 3 и 4.
+
+=== bug 1
+Запрос 0..1 должен дать 6, а программа падает. Где ошибка?
+---
+energy = [4, 2, 7]
+prefix = [0] * len(energy) <-
+for i in range(len(energy)):
+    prefix[i + 1] = prefix[i] + energy[i]
+print(prefix[2] - prefix[0])
+> Префиксных сумм на одну больше, чем элементов: от нуля элементов до всех `n`.
+
+=== example 2
+n, queries = 10_000, 10_000
+direct = queries * n
+prepared = n + queries
+print(f"каждый раз заново: до {direct}")
+print(f"с подготовкой: {prepared}")
+
+=== text Миллион значений по 5000 — это 5 миллиардов, в `int` они не помещаются. Для префиксных сумм обычно берут `long`.
+Миллион значений по 5000 — это 5 миллиардов. Целые числа Python растут без предела, а вот в столбце `int32` из NumPy такая сумма уже не поместится.
+
+=== alg-ex-013 starter
+energy = [4, 2, 7, 1, 3]
+queries = [(0, 4), (1, 3), (2, 2)]
+prefix = [0] * (len(energy) + 1)
+for left, right in queries:
+    print(energy[left] + energy[right])
+
+=== alg-ex-013 solution
+energy = [4, 2, 7, 1, 3]
+queries = [(0, 4), (1, 3), (2, 2)]
+prefix = [0] * (len(energy) + 1)
+for i in range(len(energy)):
+    prefix[i + 1] = prefix[i] + energy[i]
+for left, right in queries:
+    print(prefix[right + 1] - prefix[left])
+
+=== alg-ex-013 hint 2
+Размер списка — `len(energy) + 1`, первый элемент — ноль.
+
+=== alg-ex-013 hint 3
+print(prefix[right + 1] - prefix[left])
+
+=== alg-ex-013 data
+[4, 2, 7, 1, 3] ==> [-4, 2, -7, 1, 3]
+[4, 2, 7, 1, 3] ==> [2_000_000_000, 2_000_000_000, 0, 0, 1]
+
+=== alg-ex-014 starter
+data = [3, 4, -7, 7]
+target = 7
+count = 0
+checks = 0
+for left in range(len(data)):
+    total = 0
+    for right in range(left, len(data)):
+        checks += 1
+        total += data[right]
+        if total == target:
+            count += 1
+print(f"отрезков {count}, шагов {checks}")
+
+=== alg-ex-014 solution
+data = [3, 4, -7, 7]
+target = 7
+count = 0
+checks = 0
+seen = {0: 1}
+total = 0
+for value in data:
+    checks += 1
+    total += value
+    count += seen.get(total - target, 0)
+    seen[total] = seen.get(total, 0) + 1
+print(f"отрезков {count}, шагов {checks}")
+
+=== alg-ex-014 hint 2
+Нужный ранний префикс — `total - target`. Считай, сколько раз каждый префикс встречался; пустой встречался один раз.
+
+=== alg-ex-014 hint 3
+count += seen.get(total - target, 0), затем увеличь seen[total].
+
+=== alg-ex-014 data
+[3, 4, -7, 7] ==> [7, 0, 0]
+[3, 4, -7, 7] ==> [1, 2]

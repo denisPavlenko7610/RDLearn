@@ -1,0 +1,100 @@
+=== example 1
+const energy = [4, 2, 7, 1, 3];
+const prefix = [0];
+for (let i = 0; i < energy.length; i++) prefix.push(prefix[i] + energy[i]);
+console.log(prefix.join(" "));
+console.log(`часы 1..3: ${prefix[4] - prefix[1]}`);
+
+=== alg-q-073
+Как получить сумму часов с 2 по 4 включительно?
+---
+const energy = [4, 2, 7, 1, 3];
+const prefix = [0, 4, 6, 13, 14, 17];
+console.log([[prefix[5] - prefix[2]|prefix[4] - prefix[2]|prefix[5] - prefix[1]]]);
+> Из суммы первых пяти убирают сумму первых двух: остаются элементы с индексами 2, 3 и 4.
+
+=== bug 1
+Запрос 0..1 должен дать 6, а программа печатает NaN. Где ошибка?
+---
+const energy = [4, 2, 7];
+const prefix = []; <-
+for (let i = 0; i < energy.length; i++) {
+    prefix[i + 1] = prefix[i] + energy[i];
+}
+console.log(prefix[2] - prefix[0]);
+> Не хватает нулевой суммы: `prefix[0]` равен `undefined`, и всё, что к нему прибавили, стало `NaN`. Начинать надо с `[0]`.
+
+=== example 2
+const n = 10_000;
+const queries = 10_000;
+const direct = queries * n;
+const prepared = n + queries;
+console.log(`каждый раз заново: до ${direct}`);
+console.log(`с подготовкой: ${prepared}`);
+
+=== text Миллион значений по 5000 — это 5 миллиардов, в `int` они не помещаются. Для префиксных сумм обычно берут `long`.
+Миллион значений по 5000 — это 5 миллиардов. Обычное число хранит такие суммы точно, до `Number.MAX_SAFE_INTEGER`, а вот в `Int32Array` они не поместятся.
+
+=== alg-ex-013 starter
+const energy = [4, 2, 7, 1, 3];
+const queries = [[0, 4], [1, 3], [2, 2]];
+const prefix = [0];
+for (const [left, right] of queries) {
+    console.log(energy[left] + energy[right]);
+}
+
+=== alg-ex-013 solution
+const energy = [4, 2, 7, 1, 3];
+const queries = [[0, 4], [1, 3], [2, 2]];
+const prefix = [0];
+for (let i = 0; i < energy.length; i++) prefix.push(prefix[i] + energy[i]);
+for (const [left, right] of queries) {
+    console.log(prefix[right + 1] - prefix[left]);
+}
+
+=== alg-ex-013 hint 2
+Сумм на одну больше, чем элементов, и первая из них — ноль.
+
+=== alg-ex-013 hint 3
+console.log(prefix[right + 1] - prefix[left]);
+
+=== alg-ex-013 data
+[4, 2, 7, 1, 3] ==> [-4, 2, -7, 1, 3]
+[4, 2, 7, 1, 3] ==> [2_000_000_000, 2_000_000_000, 0, 0, 1]
+
+=== alg-ex-014 starter
+const data = [3, 4, -7, 7];
+const target = 7;
+let count = 0;
+let checks = 0;
+for (let left = 0; left < data.length; left++) {
+    let sum = 0;
+    for (let right = left; right < data.length; right++) {
+        checks++;
+        sum += data[right];
+        if (sum === target) count++;
+    }
+}
+console.log(`отрезков ${count}, шагов ${checks}`);
+
+=== alg-ex-014 solution
+const data = [3, 4, -7, 7];
+const target = 7;
+let count = 0;
+let checks = 0;
+const seen = new Map([[0, 1]]);
+let sum = 0;
+for (const value of data) {
+    checks++;
+    sum += value;
+    count += seen.get(sum - target) ?? 0;
+    seen.set(sum, (seen.get(sum) ?? 0) + 1);
+}
+console.log(`отрезков ${count}, шагов ${checks}`);
+
+=== alg-ex-014 hint 3
+count += seen.get(sum - target) ?? 0; затем увеличь число для sum.
+
+=== alg-ex-014 data
+[3, 4, -7, 7] ==> [7, 0, 0]
+[3, 4, -7, 7] ==> [1, 2]

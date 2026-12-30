@@ -1,0 +1,126 @@
+=== example 1
+const log = "gate gate pump gate lamp pump";
+const counts = new Map();
+for (const word of log.split(" ")) counts.set(word, (counts.get(word) ?? 0) + 1);
+for (const [word, count] of counts) console.log(`${word}: ${count}`);
+
+=== example 2
+function sameLetters(a, b) {
+    if (a.length !== b.length) return false;
+    const counts = new Array(26).fill(0);
+    for (let i = 0; i < a.length; i++) counts[a.charCodeAt(i) - 97]++;
+    for (let i = 0; i < b.length; i++) {
+        if (--counts[b.charCodeAt(i) - 97] < 0) return false;
+    }
+    return true;
+}
+
+console.log(sameLetters("listen", "silent"));
+console.log(sameLetters("aab", "abb"));
+
+=== output 2
+true
+false
+
+=== alg-q-083
+Что напечатает программа?
+---
+const [a, b] = ["aab", "abb"];
+const counts = new Array(26).fill(0);
+for (let i = 0; i < a.length; i++) counts[a.charCodeAt(i) - 97]++;
+for (let i = 0; i < b.length; i++) counts[b.charCodeAt(i) - 97]--;
+console.log(`${counts[0]} ${counts[1]}`);
+= 1 -1
+> У `a` осталась одна лишняя буква, у `b` одной не хватило. У анаграмм все счётчики вернулись бы к нулю.
+
+=== alg-q-084
+Почему одного сравнения наборов уникальных букв (`Set`) мало?
+- [x] `aab` и `abb` состоят из одних и тех же букв, но в разном количестве
+- [ ] `Set` не умеет хранить строки
+- [ ] Набор помнит порядок, и `listen` не совпадёт с `silent`
+> Набор отвечает «есть или нет». Для состава строки важно, сколько раз.
+
+=== example 3
+const code = "gate7";
+const counts = new Uint8Array(26);
+for (let i = 0; i < code.length; i++) {
+    const cell = code.charCodeAt(i) - 97;
+    if (cell < 0 || cell >= counts.length) throw new RangeError(`нет ячейки ${cell}`);
+    counts[cell]++;
+}
+
+=== example 4
+const codes = ["gate", "lamp", "geat", "palm"];
+const groups = Map.groupBy(codes, code => [...code].sort().join(""));
+for (const [key, words] of groups) console.log(`${key}: ${words.join(", ")}`);
+
+=== text `GetValueOrDefault` возвращает 0, если ключа ещё нет, поэтому
+`counts.get(word) ?? 0` даёт 0, если ключа ещё нет, поэтому
+
+=== text Символ `char` — это число, поэтому `c - 'a'` даёт номер буквы: 0 для `a`, 25 для `z`.
+`charCodeAt(i)` даёт код символа, а у `a` он равен 97, поэтому разность — это номер буквы: 0 для `a`, 25 для `z`.
+
+=== text Код цифры `7` меньше кода `a`, индекс получился отрицательным. Массив из 26 ячеек годится, только если в данных гарантированно строчные латинские буквы. Для любых символов берут `Dictionary<char, int>`
+Код цифры `7` меньше кода `a`, индекс получился отрицательным. Без нашей проверки было бы тихо и хуже: запись в несуществующую ячейку ничего не ломает, а счётчик просто теряется. Массив из 26 ячеек годится, только если в данных гарантированно строчные латинские буквы. Для любых символов берут `Map`
+
+=== alg-ex-015 starter
+const stock = "palmtree";
+const word = "lampp";
+const counts = new Array(26).fill(0);
+let possible = true;
+for (let i = 0; i < word.length; i++) {
+    if (!stock.includes(word[i])) possible = false;
+}
+console.log(possible ? "да" : "нет");
+
+=== alg-ex-015 solution
+const stock = "palmtree";
+const word = "lampp";
+const counts = new Array(26).fill(0);
+let possible = true;
+for (let i = 0; i < stock.length; i++) counts[stock.charCodeAt(i) - 97]++;
+for (let i = 0; i < word.length; i++) {
+    if (--counts[word.charCodeAt(i) - 97] < 0) possible = false;
+}
+console.log(possible ? "да" : "нет");
+
+=== alg-ex-015 hint 3
+if (--counts[word.charCodeAt(i) - 97] < 0) possible = false;
+
+=== alg-ex-015 data
+"lampp" ==> "lamp"
+"lampp" ==> ""
+"palmtree" ==> "ppplamx"
+
+=== alg-ex-016 starter
+const signal = "7gate7gat";
+let answer = "-";
+const counts = new Map();
+for (const c of signal) {
+    counts.set(c, 1);
+}
+for (const c of signal) {
+    if (counts.get(c) === 1) {
+        answer = c;
+        break;
+    }
+}
+console.log(answer);
+
+=== alg-ex-016 solution
+const signal = "7gate7gat";
+let answer = "-";
+const counts = new Map();
+for (const c of signal) {
+    counts.set(c, (counts.get(c) ?? 0) + 1);
+}
+for (const c of signal) {
+    if (counts.get(c) === 1) {
+        answer = c;
+        break;
+    }
+}
+console.log(answer);
+
+=== alg-ex-016 hint 3
+counts.set(c, (counts.get(c) ?? 0) + 1);

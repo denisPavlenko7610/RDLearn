@@ -1,0 +1,151 @@
+=== example 1
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> temps = {-12, -5, -30};
+    int best = 0;
+    for (int t : temps)
+        if (t > best) best = t;
+    std::cout << best << '\n';
+}
+
+=== example 2
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> temps = {-12, -5, -30};
+    int best = temps[0];
+    for (std::size_t i = 1; i < temps.size(); i++) {
+        if (temps[i] > best) best = temps[i];
+        std::cout << "просмотрено " << i + 1 << ", наибольшее " << best << '\n';
+    }
+}
+
+=== order 1
+Расставь проверку алгоритма инвариантом.
+1. сформулировать, что означает каждая переменная
+2. проверить это до первого шага
+3. проверить, что тело цикла сохраняет смысл
+4. подставить условие выхода и получить ответ
+> Если на последнем шаге получился не тот ответ, инвариант выбран слабый или граница неверна.
+
+=== example 3
+#include <climits>
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> values = {9, 5, 7};
+    int first = INT_MIN, second = INT_MIN;
+    for (int v : values) {
+        if (v > first) {
+            second = first;
+            first = v;
+        }
+    }
+    std::cout << first << ' ' << second << '\n';
+}
+
+=== alg-q-054
+Ветка добавлена. Что напечатает программа?
+---
+#include <climits>
+#include <iostream>
+
+int main() {
+    int first = INT_MIN, second = INT_MIN;
+    for (int v : {9, 5, 7}) {
+        if (v > first) {
+            second = first;
+            first = v;
+        } else if (v > second) {
+            second = v;
+        }
+    }
+    std::cout << first << ' ' << second << '\n';
+}
+= 9 7
+> Пятёрка сначала занимает второе место, потом его забирает семёрка.
+
+=== text `i` растёт и дойдёт до `Length`.
+`i` растёт и дойдёт до `size()`.
+
+=== text У пустого массива нет максимума, и `temps[0]` упадёт. Начать с `int.MinValue` можно, но тогда для пустого входа метод вернёт число, похожее на настоящее. Поведение выбирают явно: исключение, `null` или отдельное сообщение. Для `double` есть ловушка: `double.MinValue` — это самое маленькое отрицательное число, а `double.Epsilon` — крошечное положительное, и для начала поиска максимума она не годится.
+У пустого вектора нет максимума, а `temps[0]` прочитает чужую память. Начать с `INT_MIN` можно, но тогда для пустого входа функция вернёт число, похожее на настоящее. Поведение выбирают явно: исключение, `std::optional` или отдельное сообщение. Для `double` есть ловушка: `std::numeric_limits<double>::min()` — это крошечное положительное число, а самое маленькое отрицательное называется `lowest()`.
+
+=== alg-ex-009 starter
+#include <climits>
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> results = {90, 40, 70, 90};
+    int first = INT_MIN, second = INT_MIN;
+    for (int v : results) {
+        if (v > first) {
+            second = first;
+            first = v;
+        }
+    }
+    std::cout << first << ' ' << second << '\n';
+}
+
+=== alg-ex-009 solution
+#include <climits>
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> results = {90, 40, 70, 90};
+    int first = INT_MIN, second = INT_MIN;
+    for (int v : results) {
+        if (v > first) {
+            second = first;
+            first = v;
+        } else if (v < first && v > second) {
+            second = v;
+        }
+    }
+    std::cout << first << ' ' << second << '\n';
+}
+
+=== alg-ex-009 data
+{90, 40, 70, 90} ==> {10, 20, 30}
+{90, 40, 70, 90} ==> {5, 5, 1}
+
+=== alg-ex-010 starter
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> temps = {-12, -5, -30, -5};
+    int best = 0;
+    for (int t : temps)
+        if (t > best) best = t;
+    std::cout << best << '\n';
+}
+
+=== alg-ex-010 solution
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> temps = {-12, -5, -30, -5};
+    if (temps.empty()) {
+        std::cout << "нет данных\n";
+    } else {
+        std::size_t best = 0;
+        for (std::size_t i = 1; i < temps.size(); i++)
+            if (temps[i] > temps[best]) best = i;
+        std::cout << temps[best] << ", показание " << best + 1 << '\n';
+    }
+}
+
+=== alg-ex-010 hint 2
+Проверь `empty()` до обращения к `temps[0]`. Строгое `>` сохранит первое вхождение.
+
+=== alg-ex-010 data
+{-12, -5, -30, -5} ==> { }
+{-12, -5, -30, -5} ==> {7}

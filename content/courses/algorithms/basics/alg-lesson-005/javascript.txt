@@ -1,0 +1,119 @@
+=== example 1
+const temps = [-12, -5, -30];
+let best = 0;
+for (const t of temps) {
+    if (t > best) best = t;
+}
+console.log(best);
+
+=== example 2
+const temps = [-12, -5, -30];
+let best = temps[0];
+for (let i = 1; i < temps.length; i++) {
+    if (temps[i] > best) best = temps[i];
+    console.log(`просмотрено ${i + 1}, наибольшее ${best}`);
+}
+
+=== order 1
+Расставь проверку алгоритма инвариантом.
+1. сформулировать, что означает каждая переменная
+2. проверить это до первого шага
+3. проверить, что тело цикла сохраняет смысл
+4. подставить условие выхода и получить ответ
+> Если на последнем шаге получился не тот ответ, инвариант выбран слабый или граница неверна.
+
+=== example 3
+const values = [9, 5, 7];
+let first = -Infinity;
+let second = -Infinity;
+for (const v of values) {
+    if (v > first) {
+        second = first;
+        first = v;
+    }
+}
+console.log(`${first} ${second}`);
+
+=== output 3
+9 -Infinity
+
+=== alg-q-054
+Ветка добавлена. Что напечатает программа?
+---
+const values = [9, 5, 7];
+let first = -Infinity;
+let second = -Infinity;
+for (const v of values) {
+    if (v > first) {
+        second = first;
+        first = v;
+    } else if (v > second) {
+        second = v;
+    }
+}
+console.log(`${first} ${second}`);
+= 9 7
+> Пятёрка сначала занимает второе место, потом его забирает семёрка.
+
+=== text `i` растёт и дойдёт до `Length`.
+`i` растёт и дойдёт до `length`.
+
+=== text У пустого массива нет максимума, и `temps[0]` упадёт. Начать с `int.MinValue` можно, но тогда для пустого входа метод вернёт число, похожее на настоящее. Поведение выбирают явно: исключение, `null` или отдельное сообщение. Для `double` есть ловушка: `double.MinValue` — это самое маленькое отрицательное число, а `double.Epsilon` — крошечное положительное, и для начала поиска максимума она не годится.
+У пустого массива нет максимума, и `temps[0]` вернёт `undefined`. Поведение для пустого входа выбирают явно: исключение, `null` или отдельное сообщение. Встроенная `Math.max()` без чисел возвращает `-Infinity`. И ещё одна ловушка: `Number.MIN_VALUE` — это крошечное положительное число, для начала поиска максимума оно не годится.
+
+=== alg-ex-009 starter
+const results = [90, 40, 70, 90];
+let first = -Infinity;
+let second = -Infinity;
+for (const v of results) {
+    if (v > first) {
+        second = first;
+        first = v;
+    }
+}
+console.log(`${first} ${second}`);
+
+=== alg-ex-009 solution
+const results = [90, 40, 70, 90];
+let first = -Infinity;
+let second = -Infinity;
+for (const v of results) {
+    if (v > first) {
+        second = first;
+        first = v;
+    } else if (v < first && v > second) {
+        second = v;
+    }
+}
+console.log(`${first} ${second}`);
+
+=== alg-ex-009 data
+[90, 40, 70, 90] ==> [10, 20, 30]
+[90, 40, 70, 90] ==> [5, 5, 1]
+
+=== alg-ex-010 starter
+const temps = [-12, -5, -30, -5];
+let best = 0;
+for (const t of temps) {
+    if (t > best) best = t;
+}
+console.log(best);
+
+=== alg-ex-010 solution
+const temps = [-12, -5, -30, -5];
+if (temps.length === 0) {
+    console.log("нет данных");
+} else {
+    let best = 0;
+    for (let i = 1; i < temps.length; i++) {
+        if (temps[i] > temps[best]) best = i;
+    }
+    console.log(`${temps[best]}, показание ${best + 1}`);
+}
+
+=== alg-ex-010 hint 2
+Проверь `length` до обращения к `temps[0]`. Строгое `>` сохранит первое вхождение.
+
+=== alg-ex-010 data
+[-12, -5, -30, -5] ==> []
+[-12, -5, -30, -5] ==> [7]

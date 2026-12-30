@@ -1,0 +1,115 @@
+=== example 1
+temps = [-12, -5, -30]
+best = 0
+for t in temps:
+    if t > best:
+        best = t
+print(best)
+
+=== example 2
+temps = [-12, -5, -30]
+best = temps[0]
+for i in range(1, len(temps)):
+    if temps[i] > best:
+        best = temps[i]
+    print(f"просмотрено {i + 1}, наибольшее {best}")
+
+=== order 1
+Расставь проверку алгоритма инвариантом.
+1. сформулировать, что означает каждая переменная
+2. проверить это до первого шага
+3. проверить, что тело цикла сохраняет смысл
+4. подставить условие выхода и получить ответ
+> Если на последнем шаге получился не тот ответ, инвариант выбран слабый или граница неверна.
+
+=== example 3
+values = [9, 5, 7]
+first = second = float("-inf")
+for v in values:
+    if v > first:
+        second = first
+        first = v
+print(first, second)
+
+=== output 3
+9 -inf
+
+=== alg-q-054
+Ветка добавлена. Что напечатает программа?
+---
+values = [9, 5, 7]
+first = second = float("-inf")
+for v in values:
+    if v > first:
+        second = first
+        first = v
+    elif v > second:
+        second = v
+print(first, second)
+= 9 7
+> Пятёрка сначала занимает второе место, потом его забирает семёрка.
+
+=== text `i` растёт и дойдёт до `Length`.
+`i` растёт и дойдёт до `len(temps)`.
+
+=== text У пустого массива нет максимума, и `temps[0]` упадёт. Начать с `int.MinValue` можно, но тогда для пустого входа метод вернёт число, похожее на настоящее. Поведение выбирают явно: исключение, `null` или отдельное сообщение. Для `double` есть ловушка: `double.MinValue` — это самое маленькое отрицательное число, а `double.Epsilon` — крошечное положительное, и для начала поиска максимума она не годится.
+У пустого списка нет максимума, и `temps[0]` упадёт. Начать с `float("-inf")` можно, но тогда для пустого входа функция вернёт минус бесконечность. Поведение выбирают явно: исключение, `None` или отдельное сообщение. Встроенная `max(temps)` для пустого списка падает с `ValueError`, а `max(temps, default=None)` вернёт `None`.
+
+=== alg-ex-009 starter
+results = [90, 40, 70, 90]
+first = second = float("-inf")
+for v in results:
+    if v > first:
+        second = first
+        first = v
+print(first, second)
+
+=== alg-ex-009 solution
+results = [90, 40, 70, 90]
+first = second = float("-inf")
+for v in results:
+    if v > first:
+        second = first
+        first = v
+    elif second < v < first:
+        second = v
+print(first, second)
+
+=== alg-ex-009 hint 2
+Добавь `elif` со сравнением с `second`; равное первому пропусти.
+
+=== alg-ex-009 hint 3
+elif second < v < first: second = v
+
+=== alg-ex-009 data
+[90, 40, 70, 90] ==> [10, 20, 30]
+[90, 40, 70, 90] ==> [5, 5, 1]
+
+=== alg-ex-010 starter
+temps = [-12, -5, -30, -5]
+best = 0
+for t in temps:
+    if t > best:
+        best = t
+print(best)
+
+=== alg-ex-010 solution
+temps = [-12, -5, -30, -5]
+if not temps:
+    print("нет данных")
+else:
+    best = 0
+    for i in range(1, len(temps)):
+        if temps[i] > temps[best]:
+            best = i
+    print(f"{temps[best]}, показание {best + 1}")
+
+=== alg-ex-010 hint 2
+Проверь `if not temps` до обращения к `temps[0]`. Строгое `>` сохранит первое вхождение.
+
+=== alg-ex-010 hint 3
+if temps[i] > temps[best]: best = i
+
+=== alg-ex-010 data
+[-12, -5, -30, -5] ==> []
+[-12, -5, -30, -5] ==> [7]

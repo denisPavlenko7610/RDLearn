@@ -1,0 +1,224 @@
+=== example 1
+#include <iostream>
+#include <memory>
+#include <string>
+#include <utility>
+
+struct Node {
+    std::string name;
+    std::unique_ptr<Node> next;
+};
+
+int main() {
+    auto port = std::make_unique<Node>("Порт", nullptr);
+    auto market = std::make_unique<Node>("Рынок", std::move(port));
+    auto route = std::make_unique<Node>("Депо", std::move(market));
+
+    for (const Node* node = route.get(); node != nullptr; node = node->next.get())
+        std::cout << node->name << '\n';
+}
+
+=== alg-q-121
+Вставь узел `X` между `A` и `B`, не потеряв хвост списка.
+1. найти узел A
+2. создать узел X
+3. x->next = a->next
+4. a->next = x
+> Если поменять местами третий и четвёртый шаги, указатель на `B` пропадёт: `X` станет указывать сам на себя.
+
+=== example 2
+#include <iostream>
+#include <string>
+
+struct Node {
+    int value;
+    Node* next;
+};
+
+std::string text(const Node* node) {
+    return node == nullptr ? "" : std::to_string(node->value) + " " + text(node->next);
+}
+
+int main() {
+    Node c{3, nullptr}, b{2, &c}, a{1, &b};
+    Node* head = &a;
+    Node* previous = nullptr;
+    while (head != nullptr) {
+        Node* next = head->next;
+        head->next = previous;
+        previous = head;
+        head = next;
+        std::cout << "готово: " << text(previous) << "| осталось: " << text(head) << '\n';
+    }
+}
+
+=== alg-q-122
+После разворота в списке остался один узел. Какая строка потеряла остальные?
+---
+while (head != nullptr) {
+    head->next = previous;
+    Node* next = head->next; <-
+    previous = head;
+    head = next;
+}
+> К этому моменту `head->next` уже указывает назад. Следующий узел запоминают до поворота указателя.
+
+=== alg-q-123
+Узлы 1 → 2 → 3 → 4 → снова 2. Где встретятся указатели?
+---
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> next = {0, 2, 3, 4, 2};
+    int slow = 1, fast = 1;
+    do {
+        slow = next[slow];
+        fast = next[next[fast]];
+        std::cout << slow << " и " << fast << '\n';
+    } while (slow != fast);
+}
+= 2 и 3
+= 3 и 2
+= 4 и 4
+> В цикле расстояние между указателями сокращается на один узел за шаг, поэтому быстрый не может перепрыгнуть медленного. Место встречи — не обязательно начало цикла.
+
+=== alg-q-124
+Пусть быстрый указатель делает не два шага, а три. Чем это хуже?
+- [x] Он сближается с медленным на два узла за ход и в некоторых циклах может его перепрыгивать
+- [ ] Он дойдёт до `nullptr` позже медленного
+- [ ] Понадобится память на пройденные узлы
+> При шагах 1 и 2 разница уменьшается ровно на один, поэтому ноль пропустить нельзя.
+
+=== text у последнего узла ссылка равна `null`
+у последнего узла ссылка равна `nullptr`
+
+=== text складывать пройденные узлы в `HashSet`,
+складывать пройденные узлы в `std::unordered_set`,
+
+=== text быстрый дойдёт до `null`
+быстрый дойдёт до `nullptr`
+
+=== text `LinkedList<T>` из .NET двусвязный: узел знает и следующего, и предыдущего. Поэтому `Remove(node)` не ищет соседа и стоит `O(1)`.
+`std::list` двусвязный: узел знает и следующего, и предыдущего. Поэтому `erase(iterator)` не ищет соседа и стоит `O(1)`. Односвязный список тоже есть, это `std::forward_list`.
+
+=== alg-ex-023 starter
+#include <iostream>
+#include <list>
+#include <string>
+#include <vector>
+
+struct Node {
+    std::string name;
+    Node* next;
+};
+
+int main() {
+    std::vector<std::string> names = {"Депо", "Рынок", "Порт"};
+    std::list<Node> storage;
+    Node* head = nullptr;
+    for (auto it = names.rbegin(); it != names.rend(); ++it)
+        head = &storage.emplace_front(*it, head);
+
+    Node* previous = nullptr;
+    previous = head;
+
+    for (Node* node = previous; node != nullptr; node = node->next)
+        std::cout << node->name << (node->next ? " → " : "\n");
+}
+
+=== alg-ex-023 solution
+#include <iostream>
+#include <list>
+#include <string>
+#include <vector>
+
+struct Node {
+    std::string name;
+    Node* next;
+};
+
+int main() {
+    std::vector<std::string> names = {"Депо", "Рынок", "Порт"};
+    std::list<Node> storage;
+    Node* head = nullptr;
+    for (auto it = names.rbegin(); it != names.rend(); ++it)
+        head = &storage.emplace_front(*it, head);
+
+    Node* previous = nullptr;
+    while (head != nullptr) {
+        Node* next = head->next;
+        head->next = previous;
+        previous = head;
+        head = next;
+    }
+
+    for (Node* node = previous; node != nullptr; node = node->next)
+        std::cout << node->name << (node->next ? " → " : "\n");
+}
+
+=== alg-ex-023 hint 1
+Что пропадёт, если сразу перезаписать `head->next`?
+
+=== alg-ex-023 hint 3
+Node* next = head->next; head->next = previous; previous = head; head = next;
+
+=== alg-ex-024 starter
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> next = {1, 2, 3, 4, 2};
+
+    int slow = 0, fast = 0;
+    bool met = false;
+    while (fast != -1 && next[fast] != -1) {
+        slow = next[slow];
+        fast = next[next[fast]];
+        if (slow == fast) {
+            met = true;
+            break;
+        }
+    }
+
+    if (!met) {
+        std::cout << "цикла нет\n";
+        return 0;
+    }
+    std::cout << "цикл с узла " << slow << '\n';
+}
+
+=== alg-ex-024 solution
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> next = {1, 2, 3, 4, 2};
+
+    int slow = 0, fast = 0;
+    bool met = false;
+    while (fast != -1 && next[fast] != -1) {
+        slow = next[slow];
+        fast = next[next[fast]];
+        if (slow == fast) {
+            met = true;
+            break;
+        }
+    }
+
+    if (!met) {
+        std::cout << "цикла нет\n";
+        return 0;
+    }
+    slow = 0;
+    while (slow != fast) {
+        slow = next[slow];
+        fast = next[fast];
+    }
+    std::cout << "цикл с узла " << slow << '\n';
+}
+
+=== alg-ex-024 data
+{1, 2, 3, 4, 2} ==> {1, 2, -1}
+{1, 2, 3, 4, 2} ==> {0}
+{1, 2, 3, 4, 2} ==> {1, 2, 0}

@@ -1,0 +1,193 @@
+=== example 1
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<std::vector<int>> map = {
+        {1, 2, 3},
+        {4, 5, 6},
+    };
+    std::size_t rows = map.size(), cols = map[0].size();
+    std::cout << rows << " строки, " << cols << " столбца\n";
+    for (std::size_t r = 0; r < rows; r++) {
+        for (std::size_t c = 0; c < cols; c++)
+            std::cout << map[r][c] << ' ';
+        std::cout << '\n';
+    }
+}
+
+=== example 2
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<std::vector<int>> map = {{1, 2, 3}, {4, 5, 6}};
+    std::size_t rows = map.size(), cols = map[0].size();
+    std::vector<std::vector<int>> turned(cols, std::vector<int>(rows));
+    for (std::size_t r = 0; r < rows; r++)
+        for (std::size_t c = 0; c < cols; c++)
+            turned[c][rows - 1 - r] = map[r][c];
+
+    for (const auto& line : turned) {
+        for (int value : line)
+            std::cout << value << ' ';
+        std::cout << '\n';
+    }
+}
+
+=== alg-q-093
+Таблица 3 на 3, поворот по часовой. Куда попадёт значение из левого верхнего угла?
+- [x] В правый верхний
+- [ ] В левый нижний
+- [ ] Останется в левом верхнем
+> По формуле `turned[c][2 - r]` ячейка `[0][0]` переходит в `[0][2]`. Угол — самая быстрая проверка формулы.
+
+=== example 3
+#include <algorithm>
+#include <iostream>
+#include <string>
+#include <utility>
+#include <vector>
+
+using Map = std::vector<std::vector<int>>;
+
+void show(const std::string& title, const Map& map) {
+    std::cout << title << '\n';
+    for (const auto& line : map)
+        std::cout << line[0] << ' ' << line[1] << ' ' << line[2] << '\n';
+}
+
+int main() {
+    Map map = {{1, 2, 3}, {4, 5, 6}, {7, 8, 9}};
+    for (std::size_t r = 0; r < map.size(); r++)
+        for (std::size_t c = r + 1; c < map.size(); c++)
+            std::swap(map[r][c], map[c][r]);
+    show("после отражения", map);
+    for (auto& line : map)
+        std::ranges::reverse(line);
+    show("после разворота строк", map);
+}
+
+=== bug 1
+После отражения таблица осталась прежней. Какая строка виновата?
+---
+std::vector<std::vector<int>> map = {{1, 2}, {3, 4}};
+for (int r = 0; r < 2; r++)
+    for (int c = 0; c < 2; c++) <-
+        std::swap(map[r][c], map[c][r]);
+std::cout << map[0][1];
+> Каждая пара поменялась дважды и вернулась на место. Обмен нужен только выше диагонали: `c = r + 1`.
+
+=== alg-q-094
+Что напечатает программа?
+---
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<std::vector<int>> map = {{1, 2, 3}, {4, 5, 6}};
+    int sum = 0;
+    for (std::size_t c = 0; c < map[0].size(); c++)
+        sum += map[1][c];
+    std::cout << sum;
+}
+= 15
+> Строка зафиксирована, меняется столбец: сложились 4, 5 и 6.
+
+=== text Матрица — прямоугольная таблица. Первый индекс — строка, второй — столбец. `GetLength(0)` даёт число строк, `GetLength(1)` — столбцов, а `Length` вернул бы 6, все ячейки сразу.
+Матрица — прямоугольная таблица. Здесь это вектор строк, и каждая строка — свой вектор. Первый индекс — строка, второй — столбец. `map.size()` даёт число строк, `map[0].size()` — столбцов.
+
+=== text `int[,]` хранится по строкам, поэтому идти по строкам быстрее, чем по столбцам, хотя число операций одинаково. Процессор читает соседние ячейки памяти сразу блоком.
+каждая строка лежит в памяти сплошным куском, поэтому идти по строкам быстрее, чем по столбцам, хотя число операций одинаково. Процессор читает соседние ячейки памяти сразу блоком. Для больших карт берут один вектор на `rows * cols` ячеек и считают место сами: `r * cols + c`.
+
+=== text размеры дают `GetLength(0)` и `GetLength(1)`
+размеры дают `map.size()` и `map[0].size()`
+
+=== text `turned[c, rows - 1 - r] = map[r, c]`
+`turned[c][rows - 1 - r] = map[r][c]`
+
+=== alg-ex-017 starter
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<std::vector<int>> map = {{1, 2, 3}, {4, 5, 6}};
+    std::size_t rows = map.size(), cols = map[0].size();
+    std::vector<std::vector<int>> turned(cols, std::vector<int>(rows));
+    for (std::size_t r = 0; r < rows; r++)
+        for (std::size_t c = 0; c < cols; c++)
+            turned[c][r] = map[r][c];
+
+    for (const auto& line : turned) {
+        for (std::size_t c = 0; c < line.size(); c++)
+            std::cout << (c ? " " : "") << line[c];
+        std::cout << '\n';
+    }
+}
+
+=== alg-ex-017 solution
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<std::vector<int>> map = {{1, 2, 3}, {4, 5, 6}};
+    std::size_t rows = map.size(), cols = map[0].size();
+    std::vector<std::vector<int>> turned(cols, std::vector<int>(rows));
+    for (std::size_t r = 0; r < rows; r++)
+        for (std::size_t c = 0; c < cols; c++)
+            turned[cols - 1 - c][r] = map[r][c];
+
+    for (const auto& line : turned) {
+        for (std::size_t c = 0; c < line.size(); c++)
+            std::cout << (c ? " " : "") << line[c];
+        std::cout << '\n';
+    }
+}
+
+=== alg-ex-017 hint 3
+turned[cols - 1 - c][r] = map[r][c];
+
+=== alg-ex-017 data
+{{1, 2, 3}, {4, 5, 6}} ==> {{7}, {8}, {9}}
+{{1, 2, 3}, {4, 5, 6}} ==> {{1, 2}, {3, 4}}
+
+=== alg-ex-018 starter
+#include <iostream>
+#include <utility>
+#include <vector>
+
+int main() {
+    std::vector<std::vector<int>> map = {{1, 2, 3}, {4, 5, 6}, {7, 8, 9}};
+    int row = 1, col = 1;
+    int rows = static_cast<int>(map.size()), cols = static_cast<int>(map[0].size());
+    std::vector<std::pair<int, int>> steps = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
+    int sum = 0;
+    sum = map[row][col];
+    std::cout << sum << '\n';
+}
+
+=== alg-ex-018 solution
+#include <iostream>
+#include <utility>
+#include <vector>
+
+int main() {
+    std::vector<std::vector<int>> map = {{1, 2, 3}, {4, 5, 6}, {7, 8, 9}};
+    int row = 1, col = 1;
+    int rows = static_cast<int>(map.size()), cols = static_cast<int>(map[0].size());
+    std::vector<std::pair<int, int>> steps = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
+    int sum = 0;
+    for (auto [dr, dc] : steps) {
+        int r = row + dr, c = col + dc;
+        if (r < 0 || r >= rows || c < 0 || c >= cols) continue;
+        sum += map[r][c];
+    }
+    std::cout << sum << '\n';
+}
+
+=== alg-ex-018 hint 1
+Что проверить до обращения к `map[r][c]`?
+
+=== alg-ex-018 data
+row = 1, col = 1 ==> row = 0, col = 0
+row = 1, col = 1 ==> row = 2, col = 2
