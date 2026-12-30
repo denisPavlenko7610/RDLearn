@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "bk-ex-009",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Тишина по ночам",
+  "purpose": "Отделять решение от времени и отправки",
+  "statement": "Владелец просит: ночью, с 23 до 7, сообщать только о тревогах с пометкой «важно», остальное копить до утра. Напиши `Decide(hour, important)`: верни «сейчас» или «утром».",
+  "starterCode": "Console.WriteLine(Decide(3, false));\n\nstatic string Decide(int hour, bool important)\n{\n    // Когда ночь? Что важнее неё?\n    return \"сейчас\";\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "утром\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Decide(3, false)",
+          "to": "Decide(3, true)"
+        }
+      ],
+      "expectedStdout": "сейчас\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "Decide(3, false)",
+          "to": "Decide(23, false)"
+        }
+      ],
+      "expectedStdout": "утром\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "Decide(3, false)",
+          "to": "Decide(7, false)"
+        }
+      ],
+      "expectedStdout": "сейчас\n"
+    }
+  ],
+  "hints": [
+    "Ночь переходит через полночь, поэтому это два куска.",
+    "`bool night = hour >= 23 || hour < 7;`",
+    "Сразу сообщаем, если не ночь или если важно."
+  ],
+  "solution": "Console.WriteLine(Decide(3, false));\n\nstatic string Decide(int hour, bool important)\n{\n    bool night = hour >= 23 || hour < 7;\n    return night && !important ? \"утром\" : \"сейчас\";\n}\n",
+  "explanation": "Правило — опять чистая функция: час и важность на входе, решение на выходе. Время она не спрашивает сама, поэтому проверить три часа ночи можно в полдень.",
+  "difficulty": "medium"
+}

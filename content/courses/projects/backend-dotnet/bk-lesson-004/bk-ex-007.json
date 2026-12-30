@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "bk-ex-007",
+  "locale": "ru",
+  "revision": 2,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Привести адрес в порядок",
+  "purpose": "Принимать адреса от людей в любом виде",
+  "statement": "Напиши `Clean(text)`: убери пробелы по краям, добавь `https://`, если схемы нет, имя сайта переведи в нижний регистр. Если схема не `http` и не `https` или имени нет, верни «нет». Путь после имени оставь как есть.",
+  "starterCode": "Console.WriteLine(Clean(\"  Station.Example \"));\n\nstatic string Clean(string text)\n{\n    // Пробелы, схема, имя и путь\n    return text;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "https://station.example\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Clean(\"  Station.Example \")",
+          "to": "Clean(\"http://A.example/Board\")"
+        }
+      ],
+      "expectedStdout": "http://a.example/Board\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "Clean(\"  Station.Example \")",
+          "to": "Clean(\"ftp://a.example\")"
+        }
+      ],
+      "expectedStdout": "нет\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "Clean(\"  Station.Example \")",
+          "to": "Clean(\"https://\")"
+        }
+      ],
+      "expectedStdout": "нет\n"
+    }
+  ],
+  "hints": [
+    "Как узнать, что схемы нет? Поищи `://`. Потом раздели: `text.Split(\"://\", 2)`.",
+    "Имя заканчивается на первой косой черте. Метод `IndexOf('/')` вернёт -1, если её нет.",
+    "`return $\"{scheme}://{host.ToLower()}{path}\";`"
+  ],
+  "solution": "Console.WriteLine(Clean(\"  Station.Example \"));\n\nstatic string Clean(string text)\n{\n    text = text.Trim();\n    if (!text.Contains(\"://\"))\n        text = \"https://\" + text;\n    var parts = text.Split(\"://\", 2);\n    int slash = parts[1].IndexOf('/');\n    string host = slash < 0 ? parts[1] : parts[1][..slash];\n    string path = slash < 0 ? \"\" : parts[1][slash..];\n    if (parts[0] is not (\"http\" or \"https\") || host == \"\")\n        return \"нет\";\n    return $\"{parts[0]}://{host.ToLower()}{path}\";\n}\n",
+  "explanation": "Имя сайта не различает большие и маленькие буквы, а путь различает. В самом проекте эту работу делает класс `Uri`: он знает ещё сотню тонкостей.",
+  "difficulty": "easy"
+}

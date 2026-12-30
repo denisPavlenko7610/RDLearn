@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "bk-ex-012",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Можно ли выпускать",
+  "purpose": "Решать о выпуске по числу, а не по настроению",
+  "statement": "Напиши `Advice(promised, usedMinutes)`: месяц — 30 дней. Если от бюджета ошибок осталась половина или больше — «смело», если осталось хоть что-то — «осторожно», иначе «стоп».",
+  "starterCode": "Console.WriteLine(Advice(99.9, 30));\n\nstatic string Advice(double promised, double usedMinutes)\n{\n    // Бюджет, остаток, решение\n    return \"смело\";\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "осторожно\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Advice(99.9, 30)",
+          "to": "Advice(99.9, 10)"
+        }
+      ],
+      "expectedStdout": "смело\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "Advice(99.9, 30)",
+          "to": "Advice(99.9, 50)"
+        }
+      ],
+      "expectedStdout": "стоп\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "Advice(99.9, 30)",
+          "to": "Advice(99, 200)"
+        }
+      ],
+      "expectedStdout": "смело\n"
+    }
+  ],
+  "hints": [
+    "Бюджет в минутах: `30 * 24 * 60 * (100 - promised) / 100`.",
+    "Сколько осталось? Сравни остаток с половиной бюджета.",
+    "Порядок условий: сначала половина, потом больше нуля, потом всё остальное."
+  ],
+  "solution": "Console.WriteLine(Advice(99.9, 30));\n\nstatic string Advice(double promised, double usedMinutes)\n{\n    double budget = 30 * 24 * 60 * (100 - promised) / 100;\n    double left = budget - usedMinutes;\n    return left >= budget / 2 ? \"смело\" : left > 0 ? \"осторожно\" : \"стоп\";\n}\n",
+  "explanation": "Правило видно всем заранее, и никому не приходится спорить в день выпуска.",
+  "difficulty": "medium"
+}

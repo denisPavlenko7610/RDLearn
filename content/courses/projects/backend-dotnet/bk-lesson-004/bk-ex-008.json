@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "bk-ex-008",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Свой ли это адрес",
+  "purpose": "Понять, как устроены диапазоны адресов",
+  "statement": "Напиши `InNetwork(address, network)`: входит ли IPv4-адрес в сеть вида `172.16.0.0/12`. Готовым `IPNetwork` не пользуйся: сравни первые биты сам.",
+  "starterCode": "using System.Linq;\n\nConsole.WriteLine(InNetwork(\"172.20.1.1\", \"172.16.0.0/12\"));\n\nstatic uint ToNumber(string address) =>\n    address.Split('.').Aggregate(0u, (number, part) => (number << 8) | uint.Parse(part));\n\nstatic bool InNetwork(string address, string network)\n{\n    var parts = network.Split('/');\n    int bits = int.Parse(parts[1]);\n    // Оставь только первые биты и сравни\n    return ToNumber(address) == ToNumber(parts[0]);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "True\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "InNetwork(\"172.20.1.1\", \"172.16.0.0/12\")",
+          "to": "InNetwork(\"172.32.0.1\", \"172.16.0.0/12\")"
+        }
+      ],
+      "expectedStdout": "False\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "InNetwork(\"172.20.1.1\", \"172.16.0.0/12\")",
+          "to": "InNetwork(\"10.255.0.1\", \"10.0.0.0/8\")"
+        }
+      ],
+      "expectedStdout": "True\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "InNetwork(\"172.20.1.1\", \"172.16.0.0/12\")",
+          "to": "InNetwork(\"8.8.8.8\", \"0.0.0.0/0\")"
+        }
+      ],
+      "expectedStdout": "True\n"
+    }
+  ],
+  "hints": [
+    "Преврати адрес в одно число: `(a << 24) | (b << 16) | (c << 8) | d`.",
+    "Маска из двенадцати единиц слева: `uint.MaxValue << (32 - 12)`. Для нуля сдвиг на 32 не сработает, обработай его отдельно.",
+    "Адрес в сети, если `(address & mask) == (network & mask)`."
+  ],
+  "solution": "using System.Linq;\n\nConsole.WriteLine(InNetwork(\"172.20.1.1\", \"172.16.0.0/12\"));\n\nstatic uint ToNumber(string address) =>\n    address.Split('.').Aggregate(0u, (number, part) => (number << 8) | uint.Parse(part));\n\nstatic bool InNetwork(string address, string network)\n{\n    var parts = network.Split('/');\n    int bits = int.Parse(parts[1]);\n    uint mask = bits == 0 ? 0 : uint.MaxValue << (32 - bits);\n    return (ToNumber(address) & mask) == (ToNumber(parts[0]) & mask);\n}\n",
+  "explanation": "Так это делает любой маршрутизатор, миллионы раз в секунду. На собеседовании задача проверяет, не боишься ли ты битов.",
+  "difficulty": "hard"
+}

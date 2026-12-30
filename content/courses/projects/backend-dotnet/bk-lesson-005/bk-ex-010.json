@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "bk-ex-010",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Автомат заказа",
+  "purpose": "Держать правила статусов в одном месте",
+  "statement": "У заказа состояния `new`, `paid`, `sent`, `cancelled` и команды `pay`, `send`, `cancel`. Оплатить можно только новый, отправить — оплаченный, отменить — новый или оплаченный. Напиши `Play(commands)`: начни с `new`, выполняй команды по очереди, недопустимую пропусти и поставь за ней `!`. Верни путь через пробел.",
+  "starterCode": "Console.WriteLine(Play(\"pay send\"));\n\nstatic string Play(string commands)\n{\n    string state = \"new\";\n    string path = state;\n    foreach (var command in commands.Split(' '))\n    {\n        // Какой переход разрешён из этого состояния?\n        path += \" ?\";\n    }\n    return path;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "new paid sent\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Play(\"pay send\")",
+          "to": "Play(\"send pay cancel\")"
+        }
+      ],
+      "expectedStdout": "new ! paid cancelled\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "Play(\"pay send\")",
+          "to": "Play(\"pay send cancel\")"
+        }
+      ],
+      "expectedStdout": "new paid sent !\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "Play(\"pay send\")",
+          "to": "Play(\"cancel pay\")"
+        }
+      ],
+      "expectedStdout": "new cancelled !\n"
+    }
+  ],
+  "hints": [
+    "Собери переходы в одно выражение `switch` по паре (состояние, команда).",
+    "`(state, command) switch { (\"new\", \"pay\") => \"paid\", ..., _ => null }`",
+    "Если переход вернул `null`, добавь к пути `!`, состояние не меняй."
+  ],
+  "solution": "Console.WriteLine(Play(\"pay send\"));\n\nstatic string Play(string commands)\n{\n    string state = \"new\";\n    string path = state;\n    foreach (var command in commands.Split(' '))\n    {\n        string? next = (state, command) switch\n        {\n            (\"new\", \"pay\") => \"paid\",\n            (\"paid\", \"send\") => \"sent\",\n            (\"new\" or \"paid\", \"cancel\") => \"cancelled\",\n            _ => null,\n        };\n        state = next ?? state;\n        path += next is null ? \" !\" : \" \" + next;\n    }\n    return path;\n}\n",
+  "explanation": "Все правила стоят в одной таблице из четырёх строк. Нового перехода не появится случайно, и прочитать их может даже менеджер.",
+  "difficulty": "hard"
+}
