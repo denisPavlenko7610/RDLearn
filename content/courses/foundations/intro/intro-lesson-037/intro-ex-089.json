@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "intro-ex-089",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Касса без если",
+  "purpose": "Добавить новый вид товара, не меняя старый код.",
+  "statement": "Допиши класс `Cake`: `price()` возвращает 40 за кусок, а от четырёх кусков скидка 20 на весь заказ. Касса внизу менять не должна.",
+  "starterCode": "class Tea:\n    def __init__(self, cups):\n        self.cups = cups\n\n    def price(self):\n        return self.cups * 15\n\nclass Cake:\n    def __init__(self, pieces):\n        self.pieces = pieces\n\n    def price(self):\n        return 0\n\norder = [Tea(2), Cake(2)]\nprint(sum(item.price() for item in order))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "110\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Cake(2)",
+          "to": "Cake(4)"
+        }
+      ],
+      "expectedStdout": "170\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "Cake(2)",
+          "to": "Cake(0)"
+        }
+      ],
+      "expectedStdout": "30\n"
+    }
+  ],
+  "hints": [
+    "Полная цена: `self.pieces * 40`.",
+    "Если кусков четыре и больше, отними 20.",
+    "Имя метода обязано быть `price`, как у остальных."
+  ],
+  "solution": "class Tea:\n    def __init__(self, cups):\n        self.cups = cups\n\n    def price(self):\n        return self.cups * 15\n\nclass Cake:\n    def __init__(self, pieces):\n        self.pieces = pieces\n\n    def price(self):\n        total = self.pieces * 40\n        if self.pieces >= 4:\n            total -= 20\n        return total\n\norder = [Tea(2), Cake(2)]\nprint(sum(item.price() for item in order))\n",
+  "explanation": "Касса не знает о торте ничего, кроме того, что у него можно спросить цену. Поэтому её не пришлось трогать.",
+  "difficulty": "hard"
+}

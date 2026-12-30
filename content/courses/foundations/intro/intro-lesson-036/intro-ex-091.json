@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "intro-ex-091",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Поиск по городу",
+  "purpose": "Добавить возможность в готовую программу.",
+  "statement": "Допиши метод `to_city(city, time)`: ближайший поезд в этот город не раньше `time`. Верни строку `Поезд 9 в 10:50`, учитывая опоздание, а если такого нет — `Поездов нет`.",
+  "starterCode": "def to_minutes(text):\n    hours, minutes = text.split(\":\")\n    return int(hours) * 60 + int(minutes)\n\ndef to_text(minutes):\n    return f\"{minutes // 60:02d}:{minutes % 60:02d}\"\n\nclass Station:\n    def __init__(self):\n        self._trains = [\n            {\"number\": 5, \"city\": \"Порт\", \"time\": to_minutes(\"10:05\"), \"delay\": 0},\n            {\"number\": 9, \"city\": \"Порт\", \"time\": to_minutes(\"10:20\"), \"delay\": 30},\n            {\"number\": 7, \"city\": \"Север\", \"time\": to_minutes(\"10:31\"), \"delay\": 0},\n        ]\n\n    def to_city(self, city, time):\n        return \"Поездов нет\"\n\nstation = Station()\nprint(station.to_city(\"Порт\", \"10:30\"))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Поезд 9 в 10:50\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "station.to_city(\"Порт\", \"10:30\")",
+          "to": "station.to_city(\"Порт\", \"10:55\")"
+        }
+      ],
+      "expectedStdout": "Поездов нет\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "station.to_city(\"Порт\", \"10:30\")",
+          "to": "station.to_city(\"Луна\", \"10:00\")"
+        }
+      ],
+      "expectedStdout": "Поездов нет\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "station.to_city(\"Порт\", \"10:30\")",
+          "to": "station.to_city(\"Порт\", \"09:00\")"
+        }
+      ],
+      "expectedStdout": "Поезд 5 в 10:05\n"
+    }
+  ],
+  "hints": [
+    "Отбери поезда нужного города, у которых время с опозданием не меньше `now`.",
+    "Пустой список — сразу `Поездов нет`.",
+    "Ближайший: `min(found, key=lambda t: t[\"time\"] + t[\"delay\"])`."
+  ],
+  "solution": "def to_minutes(text):\n    hours, minutes = text.split(\":\")\n    return int(hours) * 60 + int(minutes)\n\ndef to_text(minutes):\n    return f\"{minutes // 60:02d}:{minutes % 60:02d}\"\n\nclass Station:\n    def __init__(self):\n        self._trains = [\n            {\"number\": 5, \"city\": \"Порт\", \"time\": to_minutes(\"10:05\"), \"delay\": 0},\n            {\"number\": 9, \"city\": \"Порт\", \"time\": to_minutes(\"10:20\"), \"delay\": 30},\n            {\"number\": 7, \"city\": \"Север\", \"time\": to_minutes(\"10:31\"), \"delay\": 0},\n        ]\n\n    def to_city(self, city, time):\n        now = to_minutes(time)\n        found = []\n        for train in self._trains:\n            if train[\"city\"] == city and train[\"time\"] + train[\"delay\"] >= now:\n                found.append(train)\n        if len(found) == 0:\n            return \"Поездов нет\"\n        best = min(found, key=lambda t: t[\"time\"] + t[\"delay\"])\n        return f\"Поезд {best['number']} в {to_text(best['time'] + best['delay'])}\"\n\nstation = Station()\nprint(station.to_city(\"Порт\", \"10:30\"))\n",
+  "explanation": "Отобрать, проверить пустоту, выбрать лучший. Три узора из разных уроков сложились в одну возможность.",
+  "difficulty": "hard"
+}

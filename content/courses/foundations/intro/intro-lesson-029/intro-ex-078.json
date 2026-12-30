@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "intro-ex-078",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Замок после трёх ошибок",
+  "purpose": "Защитить код от перебора.",
+  "statement": "`door(attempts, code)` получает попытки по порядку. Верный код — `открыто`, неверный — `нет`. После трёх неверных **подряд** все следующие ответы `заперто`. Верни список ответов.",
+  "starterCode": "def door(attempts, code):\n    answers = []\n    for attempt in attempts:\n        answers.append(\"нет\")\n    return answers\n\nprint(door([\"1111\", \"4321\", \"0000\"], \"4321\"))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "['нет', 'открыто', 'нет']\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"1111\", \"4321\", \"0000\"]",
+          "to": "[\"1\", \"2\", \"3\", \"4321\"]"
+        }
+      ],
+      "expectedStdout": "['нет', 'нет', 'нет', 'заперто']\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[\"1111\", \"4321\", \"0000\"]",
+          "to": "[\"1\", \"2\", \"4321\", \"3\", \"4\"]"
+        }
+      ],
+      "expectedStdout": "['нет', 'нет', 'открыто', 'нет', 'нет']\n"
+    }
+  ],
+  "hints": [
+    "Держи счётчик ошибок подряд.",
+    "Сначала спроси, не заперто ли уже: `misses >= 3`.",
+    "Удачная попытка обнуляет счётчик."
+  ],
+  "solution": "def door(attempts, code):\n    answers = []\n    misses = 0\n    for attempt in attempts:\n        if misses >= 3:\n            answers.append(\"заперто\")\n        elif attempt == code:\n            answers.append(\"открыто\")\n            misses = 0\n        else:\n            answers.append(\"нет\")\n            misses += 1\n    return answers\n\nprint(door([\"1111\", \"4321\", \"0000\"], \"4321\"))\n",
+  "explanation": "Замок отвечает «заперто» даже на верный код, иначе перебор узнал бы, что угадал.",
+  "difficulty": "hard"
+}

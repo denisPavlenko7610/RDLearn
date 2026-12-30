@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "intro-ex-087",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Самая длинная цепочка",
+  "purpose": "Отследить текущее и лучшее значение.",
+  "statement": "По дням записано, занимался ли ты: `True` или `False`. Напиши `best_streak(days)`: самая длинная цепочка занятий подряд.",
+  "starterCode": "def best_streak(days):\n    return len(days)\n\nprint(best_streak([True, True, False, True]))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "best_streak([True, True, False, True])",
+          "to": "best_streak([False, True, True, True])"
+        }
+      ],
+      "expectedStdout": "3\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "best_streak([True, True, False, True])",
+          "to": "best_streak([False, False])"
+        }
+      ],
+      "expectedStdout": "0\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "best_streak([True, True, False, True])",
+          "to": "best_streak([])"
+        }
+      ],
+      "expectedStdout": "0\n"
+    }
+  ],
+  "hints": [
+    "Держи две переменные: текущая цепочка и лучшая.",
+    "Занимался — текущая растёт, нет — обнуляется.",
+    "После каждого роста сравни с лучшей."
+  ],
+  "solution": "def best_streak(days):\n    current = 0\n    best = 0\n    for studied in days:\n        if studied:\n            current += 1\n            if current > best:\n                best = current\n        else:\n            current = 0\n    return best\n\nprint(best_streak([True, True, False, True]))\n",
+  "explanation": "Лучшее обновляют сразу внутри цикла. Если делать это только на пропуске, потеряется цепочка в самом конце.",
+  "difficulty": "medium"
+}

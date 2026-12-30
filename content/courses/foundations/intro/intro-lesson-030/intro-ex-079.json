@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "intro-ex-079",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Чего не хватает",
+  "purpose": "Сравнить два списка и найти недостающее.",
+  "statement": "Напечатай названия пакетов, которые нужны проекту, но не установлены, по одному в строке. Если всё есть — `Всё готово`.",
+  "starterCode": "needed = [\"requests\", \"pillow\", \"rich\"]\ninstalled = [\"requests\"]\nfor name in needed:\n    print(name)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "pillow\nrich\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "installed = [\"requests\"]",
+          "to": "installed = [\"requests\", \"pillow\", \"rich\"]"
+        }
+      ],
+      "expectedStdout": "Всё готово\n"
+    }
+  ],
+  "hints": [
+    "Собери список `missing` через `if name not in installed`.",
+    "Проверь после цикла, пуст ли он.",
+    "Если нет, напечатай его в отдельном цикле."
+  ],
+  "solution": "needed = [\"requests\", \"pillow\", \"rich\"]\ninstalled = [\"requests\"]\nmissing = []\nfor name in needed:\n    if name not in installed:\n        missing.append(name)\nif len(missing) == 0:\n    print(\"Всё готово\")\nfor name in missing:\n    print(name)\n",
+  "explanation": "Так работает и менеджер пакетов: сравнивает список нужного с тем, что уже стоит.",
+  "difficulty": "easy"
+}

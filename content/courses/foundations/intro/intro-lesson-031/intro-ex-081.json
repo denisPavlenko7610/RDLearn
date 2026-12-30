@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "intro-ex-081",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Поисковый запрос из ошибки",
+  "purpose": "Собрать запрос из сообщения об ошибке.",
+  "statement": "Напиши `query(message)`: возьми вид ошибки (до первого двоеточия) и суть, но выкинь всё в одинарных кавычках. Впереди поставь `python`. Для `KeyError: 'порт'` ответ `python KeyError`.",
+  "starterCode": "def query(message):\n    return \"python \" + message\n\nprint(query(\"KeyError: 'порт'\"))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "python KeyError\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "query(\"KeyError: 'порт'\")",
+          "to": "query(\"TypeError: can only concatenate str\")"
+        }
+      ],
+      "expectedStdout": "python TypeError can only concatenate str\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "query(\"KeyError: 'порт'\")",
+          "to": "query(\"NameError: name 'pirce' is not defined\")"
+        }
+      ],
+      "expectedStdout": "python NameError name\n"
+    }
+  ],
+  "hints": [
+    "Раздели по `\": \"` один раз: `message.split(\": \", 1)`.",
+    "Текст до кавычки: `details.split(\"'\")[0]`.",
+    "`strip()` уберёт пробел в конце, даже если осталось пусто."
+  ],
+  "solution": "def query(message):\n    kind, details = message.split(\": \", 1)\n    details = details.split(\"'\")[0]\n    return (\"python \" + kind + \" \" + details).strip()\n\nprint(query(\"KeyError: 'порт'\"))\n",
+  "explanation": "Всё в кавычках — твоё личное: имена, пути, ключи. Поиску оно только мешает.",
+  "difficulty": "medium"
+}

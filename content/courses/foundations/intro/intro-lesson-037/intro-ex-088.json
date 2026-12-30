@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "intro-ex-088",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Копилка",
+  "purpose": "Собрать класс, который охраняет своё правило.",
+  "statement": "Допиши класс `Piggy`: `put(amount)` добавляет монеты, но только если число больше нуля, `total()` возвращает, сколько внутри. Отрицательное молча пропусти.",
+  "starterCode": "class Piggy:\n    def __init__(self):\n        self._coins = 0\n\n    def put(self, amount):\n        self._coins = amount\n\n    def total(self):\n        return self._coins\n\npig = Piggy()\nfor amount in [5, -3, 10]:\n    pig.put(amount)\nprint(pig.total())\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "15\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "for amount in [5, -3, 10]:",
+          "to": "for amount in [-1, -2]:"
+        }
+      ],
+      "expectedStdout": "0\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "for amount in [5, -3, 10]:",
+          "to": "for amount in [1, 0, 1]:"
+        }
+      ],
+      "expectedStdout": "2\n"
+    }
+  ],
+  "hints": [
+    "Данные лежат в `self._coins`.",
+    "В `put` сначала проверь `amount > 0`.",
+    "`total` просто возвращает поле."
+  ],
+  "solution": "class Piggy:\n    def __init__(self):\n        self._coins = 0\n\n    def put(self, amount):\n        if amount > 0:\n            self._coins += amount\n\n    def total(self):\n        return self._coins\n\npig = Piggy()\nfor amount in [5, -3, 10]:\n    pig.put(amount)\nprint(pig.total())\n",
+  "explanation": "Правило «меньше нуля не кладём» теперь нельзя забыть: оно живёт внутри копилки.",
+  "difficulty": "medium"
+}

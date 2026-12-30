@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "intro-ex-076",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Следующее слово",
+  "purpose": "Собрать самую маленькую языковую модель.",
+  "statement": "Напиши `predict(text, word)`: какое слово чаще всего идёт после `word`. Если слово не встречалось или стоит последним, верни `не знаю`. При равенстве победит то, что встретилось раньше.",
+  "starterCode": "text = \"утром поезд стоит утром поезд идёт вечером поезд стоит\"\n\ndef predict(text, word):\n    return \"не знаю\"\n\nprint(predict(text, \"поезд\"))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "стоит\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "predict(text, \"поезд\")",
+          "to": "predict(text, \"утром\")"
+        }
+      ],
+      "expectedStdout": "поезд\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "predict(text, \"поезд\")",
+          "to": "predict(text, \"самолёт\")"
+        }
+      ],
+      "expectedStdout": "не знаю\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "predict(text, \"поезд\")",
+          "to": "predict(text, \"стоит\")"
+        }
+      ],
+      "expectedStdout": "утром\n"
+    }
+  ],
+  "hints": [
+    "`words = text.split()`, соседей даёт `zip(words, words[1:])`.",
+    "Считай словарём, сколько раз встретилось каждое продолжение.",
+    "Самое частое: `max(counts, key=counts.get)`, но сначала проверь, не пуст ли словарь."
+  ],
+  "solution": "text = \"утром поезд стоит утром поезд идёт вечером поезд стоит\"\n\ndef predict(text, word):\n    words = text.split()\n    counts = {}\n    for first, second in zip(words, words[1:]):\n        if first == word:\n            counts[second] = counts.get(second, 0) + 1\n    if len(counts) == 0:\n        return \"не знаю\"\n    return max(counts, key=counts.get)\n\nprint(predict(text, \"поезд\"))\n",
+  "explanation": "Ты написал языковую модель. Очень маленькую, зато честную: она умеет говорить «не знаю».",
+  "difficulty": "hard"
+}

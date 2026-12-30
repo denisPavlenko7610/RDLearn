@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "intro-ex-084",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Можно ли вливать",
+  "purpose": "Описать правило команды кодом.",
+  "statement": "Напиши `can_merge(checks, approvals)`: `True`, если все проверки в словаре пройдены и есть хотя бы одно одобрение коллеги. Если проверок нет совсем, вливать нельзя.",
+  "starterCode": "def can_merge(checks, approvals):\n    return approvals >= 1\n\nprint(can_merge({\"сборка\": True, \"тесты\": False}, 2))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "False\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "can_merge({\"сборка\": True, \"тесты\": False}, 2)",
+          "to": "can_merge({\"сборка\": True, \"тесты\": True}, 1)"
+        }
+      ],
+      "expectedStdout": "True\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "can_merge({\"сборка\": True, \"тесты\": False}, 2)",
+          "to": "can_merge({}, 3)"
+        }
+      ],
+      "expectedStdout": "False\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "can_merge({\"сборка\": True, \"тесты\": False}, 2)",
+          "to": "can_merge({\"тесты\": True}, 0)"
+        }
+      ],
+      "expectedStdout": "False\n"
+    }
+  ],
+  "hints": [
+    "Пустой словарь: `len(checks) == 0`.",
+    "Нашёл `False` среди значений — сразу `return False`.",
+    "В конце осталось спросить `approvals >= 1`."
+  ],
+  "solution": "def can_merge(checks, approvals):\n    if len(checks) == 0:\n        return False\n    for is_ok in checks.values():\n        if not is_ok:\n            return False\n    return approvals >= 1\n\nprint(can_merge({\"сборка\": True, \"тесты\": False}, 2))\n",
+  "explanation": "Правило «нет проверок — нельзя» важно: иначе достаточно было бы их удалить.",
+  "difficulty": "medium"
+}

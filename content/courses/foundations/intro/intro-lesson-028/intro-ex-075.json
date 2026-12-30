@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "intro-ex-075",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Честная точность",
+  "purpose": "Измерить качество модели.",
+  "statement": "Модель проверили на незнакомых примерах. Напиши `accuracy(answers, truth)`: сколько процентов ответов совпало, целым числом через `//`. Для пустого списка верни `0`.",
+  "starterCode": "def accuracy(answers, truth):\n    return 100\n\nprint(accuracy([\"кот\", \"пёс\", \"кот\"], [\"кот\", \"кот\", \"кот\"]))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "66\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "accuracy([\"кот\", \"пёс\", \"кот\"], [\"кот\", \"кот\", \"кот\"])",
+          "to": "accuracy([\"кот\"], [\"кот\"])"
+        }
+      ],
+      "expectedStdout": "100\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "accuracy([\"кот\", \"пёс\", \"кот\"], [\"кот\", \"кот\", \"кот\"])",
+          "to": "accuracy([], [])"
+        }
+      ],
+      "expectedStdout": "0\n"
+    }
+  ],
+  "hints": [
+    "Сначала пустой случай.",
+    "Идти сразу по двум спискам помогает `zip(answers, truth)`.",
+    "`correct * 100 // len(truth)`: сначала умножить, потом делить."
+  ],
+  "solution": "def accuracy(answers, truth):\n    if len(truth) == 0:\n        return 0\n    correct = 0\n    for answer, expected in zip(answers, truth):\n        if answer == expected:\n            correct += 1\n    return correct * 100 // len(truth)\n\nprint(accuracy([\"кот\", \"пёс\", \"кот\"], [\"кот\", \"кот\", \"кот\"]))\n",
+  "explanation": "Если сначала разделить целочисленно, почти всегда выйдет ноль. Порядок действий важнее, чем кажется.",
+  "difficulty": "medium"
+}

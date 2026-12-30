@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "intro-ex-077",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Проверка пароля",
+  "purpose": "Проверять то, что действительно важно в пароле.",
+  "statement": "Напиши `check(password)`. Короче 12 знаков — `короткий`. Есть в списке `common` (без учёта регистра) — `слишком известный`. Иначе `подходит`. Сначала проверяй известность.",
+  "starterCode": "common = [\"password\", \"123456\", \"qwerty\", \"123456789012\"]\n\ndef check(password):\n    return \"подходит\"\n\nprint(check(\"Password\"))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "слишком известный\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "check(\"Password\")",
+          "to": "check(\"ложка-туман-гитара\")"
+        }
+      ],
+      "expectedStdout": "подходит\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "check(\"Password\")",
+          "to": "check(\"якорь\")"
+        }
+      ],
+      "expectedStdout": "короткий\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "check(\"Password\")",
+          "to": "check(\"123456789012\")"
+        }
+      ],
+      "expectedStdout": "слишком известный\n"
+    }
+  ],
+  "hints": [
+    "`password.lower() in common`.",
+    "Потом `len(password) < 12`.",
+    "Порядок важен: известный пароль опасен любой длины."
+  ],
+  "solution": "common = [\"password\", \"123456\", \"qwerty\", \"123456789012\"]\n\ndef check(password):\n    if password.lower() in common:\n        return \"слишком известный\"\n    if len(password) < 12:\n        return \"короткий\"\n    return \"подходит\"\n\nprint(check(\"Password\"))\n",
+  "explanation": "Требовать цифру и восклицательный знак мы не стали: это рождает `Password1!`, который первым и пробуют.",
+  "difficulty": "medium"
+}

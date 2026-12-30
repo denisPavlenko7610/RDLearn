@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "intro-ex-086",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Что общего у вакансий",
+  "purpose": "Найти повторяющиеся требования.",
+  "statement": "Из списка требований посчитай, в скольких вакансиях встречается каждое слово, и напечатай только те, что есть хотя бы в двух: `sql: 3`. По алфавиту.",
+  "starterCode": "jobs = [\n    [\"python\", \"sql\", \"git\"],\n    [\"c#\", \"sql\", \"git\"],\n    [\"go\", \"sql\", \"docker\"],\n]\ncounts = {}\nfor job in jobs:\n    for skill in job:\n        counts[skill] = 1\nfor skill in sorted(counts):\n    if counts[skill] >= 2:\n        print(f\"{skill}: {counts[skill]}\")\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "git: 2\nsql: 3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"go\", \"sql\", \"docker\"]",
+          "to": "[\"go\", \"kafka\"]"
+        }
+      ],
+      "expectedStdout": "git: 2\nsql: 2\n"
+    }
+  ],
+  "hints": [
+    "Два цикла: по вакансиям и по словам внутри каждой.",
+    "Счётчик в словаре, как раньше.",
+    "Печатай через `for skill in sorted(counts)`."
+  ],
+  "solution": "jobs = [\n    [\"python\", \"sql\", \"git\"],\n    [\"c#\", \"sql\", \"git\"],\n    [\"go\", \"sql\", \"docker\"],\n]\ncounts = {}\nfor job in jobs:\n    for skill in job:\n        counts[skill] = counts.get(skill, 0) + 1\nfor skill in sorted(counts):\n    if counts[skill] >= 2:\n        print(f\"{skill}: {counts[skill]}\")\n",
+  "explanation": "Так и читают вакансии: не по одной, а по повторяющимся словам. С них и начинают учиться.",
+  "difficulty": "medium"
+}

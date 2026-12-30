@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "intro-ex-083",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Спрятать личное",
+  "purpose": "Убирать личные данные перед отправкой.",
+  "statement": "Перед отправкой помощнику нужно скрыть телефоны. Напиши `hide(text)`: каждое слово, которое начинается с `+`, замени на `[телефон]`. Остальное не трогай.",
+  "starterCode": "def hide(text):\n    return text\n\nprint(hide(\"Мира +380501112233 ждёт поезд\"))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Мира [телефон] ждёт поезд\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "hide(\"Мира +380501112233 ждёт поезд\")",
+          "to": "hide(\"звонить +1 или +2\")"
+        }
+      ],
+      "expectedStdout": "звонить [телефон] или [телефон]\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "hide(\"Мира +380501112233 ждёт поезд\")",
+          "to": "hide(\"тут пусто\")"
+        }
+      ],
+      "expectedStdout": "тут пусто\n"
+    }
+  ],
+  "hints": [
+    "Разрежь по пробелам и собери новый список.",
+    "`word.startswith(\"+\")` отвечает, телефон ли это.",
+    "Склей через `\" \".join(result)`."
+  ],
+  "solution": "def hide(text):\n    result = []\n    for word in text.split(\" \"):\n        if word.startswith(\"+\"):\n            result.append(\"[телефон]\")\n        else:\n            result.append(word)\n    return \" \".join(result)\n\nprint(hide(\"Мира +380501112233 ждёт поезд\"))\n",
+  "explanation": "Настоящие программы прячут ещё почту, карты и имена, но мысль та же: сначала вычистить, потом отправить.",
+  "difficulty": "medium"
+}

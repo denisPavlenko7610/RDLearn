@@ -208,6 +208,12 @@ export const modulePlaces: Readonly<Record<string, PlaceId>> = {
     'git-tools': 'toolRoom',
     // programming-intro
     'intro-programming': 'classroom',
+    'intro-data': 'archive',
+    'intro-thinking': 'crossroads',
+    'intro-solving': 'workshop',
+    'intro-world': 'ringLine',
+    'intro-work': 'bureau',
+    'intro-first-program': 'controlDesk',
     // csharp-patterns
     'dp-principles': 'bureau',
     'dp-creational': 'factory',

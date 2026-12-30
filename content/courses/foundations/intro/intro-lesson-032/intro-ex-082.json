@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "intro-ex-082",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Проверь помощника",
+  "purpose": "Найти ошибки в готовом чужом решении.",
+  "statement": "Помощник написал `is_free(seats, number)`: свободно ли место. Места считаются с единицы, `None` — свободно. На номере ноль и за краем нужно возвращать `False`. Исправь его решение.",
+  "starterCode": "seats = [\"Кай\", None, \"Лада\"]\n\ndef is_free(seats, number):\n    return seats[number] is None\n\nprint(is_free(seats, 1))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "False\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "is_free(seats, 1)",
+          "to": "is_free(seats, 2)"
+        }
+      ],
+      "expectedStdout": "True\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "is_free(seats, 1)",
+          "to": "is_free(seats, 0)"
+        }
+      ],
+      "expectedStdout": "False\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "is_free(seats, 1)",
+          "to": "is_free(seats, 4)"
+        }
+      ],
+      "expectedStdout": "False\n"
+    }
+  ],
+  "hints": [
+    "Какое место проверяет код, если номер 1?",
+    "Перевод в номер списка: `number - 1`.",
+    "До обращения проверь границы: `1 <= number <= len(seats)`."
+  ],
+  "solution": "seats = [\"Кай\", None, \"Лада\"]\n\ndef is_free(seats, number):\n    if number < 1 or number > len(seats):\n        return False\n    return seats[number - 1] is None\n\nprint(is_free(seats, 1))\n",
+  "explanation": "Код выглядел уверенно и на одном примере работал. Ошибка пряталась в счёте с нуля и на краях.",
+  "difficulty": "medium"
+}

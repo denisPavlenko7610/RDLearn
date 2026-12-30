@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "intro-ex-074",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Собрать монеты",
+  "purpose": "Проверить пересечение и границы хитбокса.",
+  "statement": "Герой занимает клетки от `x` до `x + width - 1`. Верни, сколько монет из списка он задел. Герой шириной 3 на клетке 4 задевает монеты 4, 5 и 6.",
+  "starterCode": "def touched(x, width, coins):\n    return len(coins)\n\nprint(touched(4, 3, [3, 4, 6, 7]))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "touched(4, 3, [3, 4, 6, 7])",
+          "to": "touched(0, 1, [0, 1])"
+        }
+      ],
+      "expectedStdout": "1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "touched(4, 3, [3, 4, 6, 7])",
+          "to": "touched(10, 5, [])"
+        }
+      ],
+      "expectedStdout": "0\n"
+    }
+  ],
+  "hints": [
+    "Монета задета, если она не левее героя и не правее его края.",
+    "`x <= coin <= x + width - 1`, или `coin < x + width`.",
+    "Считай подходящие в цикле."
+  ],
+  "solution": "def touched(x, width, coins):\n    count = 0\n    for coin in coins:\n        if x <= coin < x + width:\n            count += 1\n    return count\n\nprint(touched(4, 3, [3, 4, 6, 7]))\n",
+  "explanation": "Это то же столкновение прямоугольников, только в одном измерении.",
+  "difficulty": "hard"
+}
