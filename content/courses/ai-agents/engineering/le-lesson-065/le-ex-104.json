@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-104",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Сверка с желаемым",
+  "purpose": "Обновить копии по одной, не теряя готовых.",
+  "statement": "Допиши `step(wanted, pods)`: одно действие за раз. Копия: `{\"name\", \"image\", \"ready\"}`. По порядку: 1) всего копий меньше `copies + 1` и новых (образ `wanted[\"image\"]`) меньше `copies`: верни `\"запустить\"`; 2) есть старая копия, и готовых всех не меньше `copies + 1`, либо эта старая не готова: верни `\"убрать <имя>\"` для первой такой; 3) есть старые: `\"ждать\"`; 4) новых меньше `copies` или какая-то не готова: `\"ждать\"`; иначе `\"готово\"`.",
+  "starterCode": "WANTED = {\"image\": \"v2\", \"copies\": 2}\nPODS = [\n    {\"name\": \"а\", \"image\": \"v1\", \"ready\": True},\n    {\"name\": \"б\", \"image\": \"v1\", \"ready\": True},\n    {\"name\": \"в\", \"image\": \"v2\", \"ready\": False}]\n\ndef step(wanted, pods):\n    old = [pod for pod in pods if pod[\"image\"] != wanted[\"image\"]]\n    return f\"убрать {old[0]['name']}\" if old else \"готово\"\n\nprint(step(WANTED, PODS))\nprint(step(WANTED, PODS[:2]))\nprint(step(WANTED, PODS[:1]))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "ждать\nзапустить\nзапустить\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"ready\": False}]",
+          "to": "\"ready\": True}]"
+        }
+      ],
+      "expectedStdout": "убрать а\nзапустить\nзапустить\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{\"image\": \"v2\", \"copies\": 2}",
+          "to": "{\"image\": \"v1\", \"copies\": 2}"
+        }
+      ],
+      "expectedStdout": "убрать в\nготово\nзапустить\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "{\"image\": \"v2\", \"copies\": 2}",
+          "to": "{\"image\": \"v2\", \"copies\": 3}"
+        }
+      ],
+      "expectedStdout": "запустить\nзапустить\nзапустить\n"
+    }
+  ],
+  "hints": [
+    "Посчитай `fresh`, `old` и `ready` в начале.",
+    "Не готовую старую копию убрать можно всегда: людей она не обслуживает.",
+    "if len(pods) < copies + 1 and len(fresh) < copies"
+  ],
+  "solution": "WANTED = {\"image\": \"v2\", \"copies\": 2}\nPODS = [\n    {\"name\": \"а\", \"image\": \"v1\", \"ready\": True},\n    {\"name\": \"б\", \"image\": \"v1\", \"ready\": True},\n    {\"name\": \"в\", \"image\": \"v2\", \"ready\": False}]\n\ndef step(wanted, pods):\n    copies = wanted[\"copies\"]\n    fresh = [pod for pod in pods if pod[\"image\"] == wanted[\"image\"]]\n    old = [pod for pod in pods if pod[\"image\"] != wanted[\"image\"]]\n    ready = sum(pod[\"ready\"] for pod in pods)\n    if len(pods) < copies + 1 and len(fresh) < copies:\n        return \"запустить\"\n    for pod in old:\n        if ready >= copies + 1 or not pod[\"ready\"]:\n            return f\"убрать {pod['name']}\"\n    if old or len(fresh) < copies or not all(pod[\"ready\"] for pod in fresh):\n        return \"ждать\"\n    return \"готово\"\n\nprint(step(WANTED, PODS))\nprint(step(WANTED, PODS[:2]))\nprint(step(WANTED, PODS[:1]))\n",
+  "explanation": "Поэтому при выкатке на минуту становится на одну копию больше: сначала новая, потом прощание.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-106",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Сводка аварии",
+  "purpose": "По журналу посчитать главное: когда заметили, когда стало лучше, кого задело.",
+  "statement": "Допиши `summary(events, answers)`. События: `(минута, вид)`, виды: `\"поломка\"`, `\"сигнал\"`, `\"решение\"`, могут идти вразнобой и повторяться, бери **первую** поломку, первый сигнал и **последнее** решение. Верни словарь: `noticed`: минут от поломки до сигнала; `fixed`: от сигнала до решения; `people`: по алфавиту люди, получившие ответ с `ok=False` в минуты от поломки до решения включительно; `share`: доля неверных среди всех ответов за это время, два знака (0, если ответов нет).",
+  "starterCode": "EVENTS = [(45, \"сигнал\"), (20, \"поломка\"), (60, \"решение\"), (48, \"сигнал\"), (50, \"решение\")]\nANSWERS = [\n    (10, \"Кай\", True), (21, \"Лада\", False), (30, \"Рен\", True), (55, \"Вера\", False), (58, \"Лада\", False), (70, \"Кай\", False),\n]\n\ndef summary(events, answers):\n    return {\"noticed\": 0, \"fixed\": 0, \"people\": [], \"share\": 0}\n\nprint(summary(EVENTS, ANSWERS))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "{'noticed': 25, 'fixed': 15, 'people': ['Вера', 'Лада'], 'share': 0.75}\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "(45, \"сигнал\")",
+          "to": "(25, \"сигнал\")"
+        }
+      ],
+      "expectedStdout": "{'noticed': 5, 'fixed': 35, 'people': ['Вера', 'Лада'], 'share': 0.75}\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "(60, \"решение\")",
+          "to": "(52, \"решение\")"
+        }
+      ],
+      "expectedStdout": "{'noticed': 25, 'fixed': 7, 'people': ['Лада'], 'share': 0.5}\n"
+    }
+  ],
+  "hints": [
+    "Удобно собрать минуты по видам: `min(...)` и `max(...)`.",
+    "Ответ: `(минута, человек, верный ли)`.",
+    "wrong = [person for minute, person, ok in inside if not ok]"
+  ],
+  "solution": "EVENTS = [(45, \"сигнал\"), (20, \"поломка\"), (60, \"решение\"), (48, \"сигнал\"), (50, \"решение\")]\nANSWERS = [\n    (10, \"Кай\", True), (21, \"Лада\", False), (30, \"Рен\", True), (55, \"Вера\", False), (58, \"Лада\", False), (70, \"Кай\", False),\n]\n\ndef summary(events, answers):\n    minutes = {kind: [minute for minute, name in events if name == kind] for _, kind in events}\n    broken, signal, fixed = min(minutes[\"поломка\"]), min(minutes[\"сигнал\"]), max(minutes[\"решение\"])\n    inside = [answer for answer in answers if broken <= answer[0] <= fixed]\n    wrong = [person for _, person, ok in inside if not ok]\n    return {\n        \"noticed\": signal - broken,\n        \"fixed\": fixed - signal,\n        \"people\": sorted(set(wrong)),\n        \"share\": round(len(wrong) / len(inside), 2) if inside else 0,\n    }\n\nprint(summary(EVENTS, ANSWERS))\n",
+  "explanation": "Время до сигнала часто больше времени починки. Тогда улучшать нужно не руки, а глаза.",
+  "difficulty": "medium"
+}

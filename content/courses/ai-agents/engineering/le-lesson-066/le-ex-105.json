@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-105",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Общее ведро",
+  "purpose": "Раздать предел поставщика между людьми и не пропустить лишнего.",
+  "statement": "Допиши класс `Limiter(size, per_second, per_person)`. `ask(person, need, now)`: общее ведро пополняется со временем, не выше `size`. Сначала предел человека: сумма токенов, уже **потраченных** им, вместе с `need` больше `per_person`: верни `\"предел человека\"`, ничего не тратя. Потом ведро: хватает, спиши у обоих и верни `\"ок\"`; не хватает: `\"через N с\"`, где N это секунды ожидания, округлённые вверх. Если `need` больше `size`, верни `\"слишком большой\"`.",
+  "starterCode": "import math\n\nASKS = [(\"Лада\", 800, 0), (\"Рен\", 600, 1), (\"Рен\", 600, 4), (\"Лада\", 800, 20), (\"Лада\", 400, 20)]\n\nclass Limiter:\n    def __init__(self, size, per_second, per_person):\n        self.size, self.per_second, self.per_person = size, per_second, per_person\n        self.tokens, self.at, self.spent = size, 0, {}\n\n    def ask(self, person, need, now):\n        return \"ок\"\n\nlimiter = Limiter(1000, 100, 1500)\nfor ask in ASKS:\n    print(ask, \"->\", limiter.ask(*ask))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "('Лада', 800, 0) -> ок\n('Рен', 600, 1) -> через 3 с\n('Рен', 600, 4) -> ок\n('Лада', 800, 20) -> предел человека\n('Лада', 400, 20) -> ок\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Limiter(1000, 100, 1500)",
+          "to": "Limiter(1000, 100, 900)"
+        }
+      ],
+      "expectedStdout": "('Лада', 800, 0) -> ок\n('Рен', 600, 1) -> через 3 с\n('Рен', 600, 4) -> ок\n('Лада', 800, 20) -> предел человека\n('Лада', 400, 20) -> предел человека\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "Limiter(1000, 100, 1500)",
+          "to": "Limiter(500, 50, 1500)"
+        }
+      ],
+      "expectedStdout": "('Лада', 800, 0) -> слишком большой\n('Рен', 600, 1) -> слишком большой\n('Рен', 600, 4) -> слишком большой\n('Лада', 800, 20) -> слишком большой\n('Лада', 400, 20) -> ок\n"
+    }
+  ],
+  "hints": [
+    "Пополнение: `(now - self.at) * per_second`, затем `min(size, …)`.",
+    "`math.ceil(не хватает / per_second)`.",
+    "self.spent[person] = self.spent.get(person, 0) + need"
+  ],
+  "solution": "import math\n\nASKS = [(\"Лада\", 800, 0), (\"Рен\", 600, 1), (\"Рен\", 600, 4), (\"Лада\", 800, 20), (\"Лада\", 400, 20)]\n\nclass Limiter:\n    def __init__(self, size, per_second, per_person):\n        self.size, self.per_second, self.per_person = size, per_second, per_person\n        self.tokens, self.at, self.spent = size, 0, {}\n\n    def ask(self, person, need, now):\n        self.tokens = min(self.size, self.tokens + (now - self.at) * self.per_second)\n        self.at = now\n        if need > self.size:\n            return \"слишком большой\"\n        if self.spent.get(person, 0) + need > self.per_person:\n            return \"предел человека\"\n        if self.tokens < need:\n            return f\"через {math.ceil((need - self.tokens) / self.per_second)} с\"\n        self.tokens -= need\n        self.spent[person] = self.spent.get(person, 0) + need\n        return \"ок\"\n\nlimiter = Limiter(1000, 100, 1500)\nfor ask in ASKS:\n    print(ask, \"->\", limiter.ask(*ask))\n",
+  "explanation": "Человеку засчитывают только настоящие траты: за ожидание предел не уменьшается.",
+  "difficulty": "hard"
+}

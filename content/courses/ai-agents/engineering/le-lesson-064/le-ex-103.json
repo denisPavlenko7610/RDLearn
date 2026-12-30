@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-103",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Рулевой выкатки",
+  "purpose": "Провести версию по ступеням или вернуть назад.",
+  "statement": "Допиши `rollout(steps, windows)`. На каждой ступени приходит одно окно `(запросов, ошибок у новой, ошибок у старой)`, где ошибки это доли. Если запросов меньше `MIN`, остаёмся на той же ступени и ждём следующего окна. Если ошибок у новой больше, чем `старая * 1.5 + 0.005`, верни историю и `\"назад\"`. Иначе идём на следующую ступень. Прошли последнюю: `\"у всех\"`. Кончились окна: `\"ждём\"`. История: список строк `\"5%: ждём\"`, `\"5%: ок\"`, `\"25%: плохо\"`.",
+  "starterCode": "MIN = 100\nSTEPS = [5, 25, 100]\nWINDOWS = [(40, 0.5, 0.01), (150, 0.01, 0.01), (400, 0.05, 0.01), (900, 0.01, 0.01)]\n\ndef rollout(steps, windows):\n    return [f\"{steps[-1]}%: ок\"], \"у всех\"\n\nprint(rollout(STEPS, WINDOWS))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "(['5%: ждём', '5%: ок', '25%: плохо'], 'назад')\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "(400, 0.05, 0.01)",
+          "to": "(400, 0.01, 0.01)"
+        }
+      ],
+      "expectedStdout": "(['5%: ждём', '5%: ок', '25%: ок', '100%: ок'], 'у всех')\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "MIN = 100",
+          "to": "MIN = 1000"
+        }
+      ],
+      "expectedStdout": "(['5%: ждём', '5%: ждём', '5%: ждём', '5%: ждём'], 'ждём')\n"
+    }
+  ],
+  "hints": [
+    "Держи номер ступени в переменной и меняй его только при «ок».",
+    "Добавка 0.005 нужна, когда у старой ошибок ноль.",
+    "if index == len(steps): return history, \"у всех\""
+  ],
+  "solution": "MIN = 100\nSTEPS = [5, 25, 100]\nWINDOWS = [(40, 0.5, 0.01), (150, 0.01, 0.01), (400, 0.05, 0.01), (900, 0.01, 0.01)]\n\ndef rollout(steps, windows):\n    history, index = [], 0\n    for requests, new, old in windows:\n        if requests < MIN:\n            history.append(f\"{steps[index]}%: ждём\")\n            continue\n        if new > old * 1.5 + 0.005:\n            history.append(f\"{steps[index]}%: плохо\")\n            return history, \"назад\"\n        history.append(f\"{steps[index]}%: ок\")\n        index += 1\n        if index == len(steps):\n            return history, \"у всех\"\n    return history, \"ждём\"\n\nprint(rollout(STEPS, WINDOWS))\n",
+  "explanation": "Без минимума запросов одна случайная ошибка из трёх остановила бы любую выкатку.",
+  "difficulty": "hard"
+}
