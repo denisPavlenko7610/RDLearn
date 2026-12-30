@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "cpp-ex-020",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Спросить и не создать",
+  "purpose": "Искать в словаре, не добавляя ключей.",
+  "statement": "Выведи цену напитка `order` или `такого нет`. Последняя строка печатает размер меню: он не должен измениться.",
+  "starterCode": "#include <iostream>\n#include <map>\n#include <string>\n\nint main() {\n    std::map<std::string, int> menu{{\"tea\", 50}, {\"cocoa\", 90}};\n    std::string order = \"coffee\";\n    std::cout << menu[order] << '\\n';\n    std::cout << \"в меню \" << menu.size() << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "такого нет\nв меню 2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"coffee\"",
+          "to": "\"tea\""
+        }
+      ],
+      "expectedStdout": "50\nв меню 2\n"
+    }
+  ],
+  "hints": [
+    "`menu.find(order)` вернёт место или `menu.end()`.",
+    "Значение лежит в `second`.",
+    "if (auto it = menu.find(order); it != menu.end()) {"
+  ],
+  "solution": "#include <iostream>\n#include <map>\n#include <string>\n\nint main() {\n    std::map<std::string, int> menu{{\"tea\", 50}, {\"cocoa\", 90}};\n    std::string order = \"coffee\";\n    if (auto it = menu.find(order); it != menu.end()) {\n        std::cout << it->second << '\\n';\n    } else {\n        std::cout << \"такого нет\\n\";\n    }\n    std::cout << \"в меню \" << menu.size() << '\\n';\n}\n",
+  "explanation": "Можно и `contains`, а потом `at`. Но это два поиска вместо одного.",
+  "difficulty": "medium"
+}

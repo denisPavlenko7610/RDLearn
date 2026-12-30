@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "cpp-ex-916",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Паяльник молчит",
+  "purpose": "Освободить связный список, не потеряв адрес следующего.",
+  "request": {
+    "programId": "silent-soldering-iron",
+    "speaker": "vera",
+    "mood": "worried",
+    "text": "Рен нанизал расписки на нитку: каждая держит следующую. Сними все и верни инструмент. Если выбросить расписку раньше, чем прочитать, остальные улетят.",
+    "after": {
+      "mood": "happy",
+      "text": "Нитка пустая, инструмент на полках. Паяльник тёплый. Очень тёплый."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Ещё одна нитка. На последней расписке бутерброд. Приняла."
+    }
+  },
+  "statement": "Пройди список от `head`, для каждой записи выведи `вернули <имя>` и освободи её. Утечек и чтения после `delete` быть не должно.",
+  "starterCode": "#include <iostream>\n#include <string>\n\nstruct Slip {\n    std::string tool;\n    Slip* next = nullptr;\n};\n\nint main() {\n    Slip* head = new Slip{\"паяльник\", new Slip{\"молоток\", new Slip{\"пила\"}}};\n    std::cout << \"вернули \" << head->tool << '\\n';\n    delete head;\n    std::cout << \"склад полон\\n\";\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "вернули паяльник\nвернули молоток\nвернули пила\nсклад полон\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"паяльник\"",
+          "to": "\"отвёртка\""
+        }
+      ],
+      "expectedStdout": "вернули отвёртка\nвернули молоток\nвернули пила\nсклад полон\n"
+    }
+  ],
+  "hints": [
+    "После `delete` спросить `next` уже нельзя.",
+    "Сначала запомни следующего: `Slip* next = head->next;`.",
+    "while (head) { Slip* next = head->next; … head = next; }"
+  ],
+  "solution": "#include <iostream>\n#include <string>\n\nstruct Slip {\n    std::string tool;\n    Slip* next = nullptr;\n};\n\nint main() {\n    Slip* head = new Slip{\"паяльник\", new Slip{\"молоток\", new Slip{\"пила\"}}};\n    while (head) {\n        Slip* next = head->next;\n        std::cout << \"вернули \" << head->tool << '\\n';\n        delete head;\n        head = next;\n    }\n    std::cout << \"склад полон\\n\";\n}\n",
+  "explanation": "Порядок «запомнил, удалил, перешёл» встречается в каждом списке и дереве, написанном руками.",
+  "difficulty": "hard"
+}

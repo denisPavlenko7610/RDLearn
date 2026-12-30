@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "cpp-ex-047",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Ни одного замечания",
+  "purpose": "Прочитать предупреждения и убрать их причины.",
+  "statement": "Программа собирается с тремя замечаниями, и одно из них настоящая ошибка: ответ неверный. Исправь её, а остальные почини по пути.",
+  "starterCode": "#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> parts{4, 8, 15, 8};\n    int target = 8;\n    int found = 0;\n    int spare = 3;\n    for (int i = 0; i < parts.size(); ++i) {\n        if (parts[i] = target) ++found;\n    }\n    std::cout << \"нашлось \" << found << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "нашлось 2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "target = 8",
+          "to": "target = 4"
+        }
+      ],
+      "expectedStdout": "нашлось 1\n"
+    }
+  ],
+  "hints": [
+    "Запусти и прочитай, что пишет компилятор.",
+    "В условии стоит `=`, счётчик сравнивают с размером без знака, одна переменная лишняя.",
+    "if (parts[i] == target) ++found;"
+  ],
+  "solution": "#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> parts{4, 8, 15, 8};\n    int target = 8;\n    int found = 0;\n    for (int part : parts) {\n        if (part == target) ++found;\n    }\n    std::cout << \"нашлось \" << found << '\\n';\n}\n",
+  "explanation": "Настоящая ошибка пряталась среди мелочи. Поэтому предупреждений держат ровно ноль.",
+  "difficulty": "easy"
+}

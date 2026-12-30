@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "cpp-ex-038",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Вернуть, как было",
+  "purpose": "Написать RAII-класс, который восстанавливает значение.",
+  "statement": "Напиши класс `VolumeGuard`: в конструкторе он берёт громкость по ссылке, запоминает её и ставит новую, а в деструкторе возвращает прежнюю.",
+  "starterCode": "#include <iostream>\n\nclass VolumeGuard {\npublic:\n    VolumeGuard(int& volume, int quiet) { volume = quiet; }\n};\n\nint main() {\n    int volume = 70;\n    {\n        VolumeGuard night(volume, 5);\n        std::cout << \"ночью \" << volume << '\\n';\n    }\n    std::cout << \"утром \" << volume << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "ночью 5\nутром 70\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "volume = 70",
+          "to": "volume = 15"
+        }
+      ],
+      "expectedStdout": "ночью 5\nутром 15\n"
+    }
+  ],
+  "hints": [
+    "Два поля: ссылка `int& volume_` и `int old_`.",
+    "Порядок в списке: сначала запомнить, потом менять в теле.",
+    "~VolumeGuard() { volume_ = old_; }"
+  ],
+  "solution": "#include <iostream>\n\nclass VolumeGuard {\npublic:\n    VolumeGuard(int& volume, int quiet) : volume_(volume), old_(volume) { volume_ = quiet; }\n    ~VolumeGuard() { volume_ = old_; }\n    VolumeGuard(const VolumeGuard&) = delete;\n    VolumeGuard& operator=(const VolumeGuard&) = delete;\n\nprivate:\n    int& volume_;\n    int old_;\n};\n\nint main() {\n    int volume = 70;\n    {\n        VolumeGuard night(volume, 5);\n        std::cout << \"ночью \" << volume << '\\n';\n    }\n    std::cout << \"утром \" << volume << '\\n';\n}\n",
+  "explanation": "Такие «сторожа» возвращают цвет, курсор, настройки печати. Забыть невозможно: возврат стоит на скобке.",
+  "difficulty": "medium"
+}

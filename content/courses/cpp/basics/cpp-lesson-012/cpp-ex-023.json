@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "cpp-ex-023",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "По росту, быстро",
+  "purpose": "Отсортировать структуры по полю.",
+  "statement": "Отсортируй коробки по весу, от лёгкой к тяжёлой, и выведи их названия через пробел.",
+  "starterCode": "#include <algorithm>\n#include <iostream>\n#include <string>\n#include <vector>\n\nstruct Box {\n    std::string title;\n    int weight;\n};\n\nint main() {\n    std::vector<Box> boxes{{\"piano\", 40}, {\"lamp\", 5}, {\"tea\", 1}};\n    std::ranges::sort(boxes, {}, &Box::title);\n    for (const auto& box : boxes) std::cout << box.title << ' ';\n    std::cout << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "tea lamp piano \n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{\"lamp\", 5}",
+          "to": "{\"lamp\", 50}"
+        }
+      ],
+      "expectedStdout": "tea piano lamp \n"
+    }
+  ],
+  "hints": [
+    "`std::ranges::sort` берёт список, правило и поле.",
+    "`{}` вместо правила это обычное сравнение.",
+    "std::ranges::sort(boxes, {}, &Box::weight);"
+  ],
+  "solution": "#include <algorithm>\n#include <iostream>\n#include <string>\n#include <vector>\n\nstruct Box {\n    std::string title;\n    int weight;\n};\n\nint main() {\n    std::vector<Box> boxes{{\"piano\", 40}, {\"lamp\", 5}, {\"tea\", 1}};\n    std::ranges::sort(boxes, {}, &Box::weight);\n    for (const auto& box : boxes) std::cout << box.title << ' ';\n    std::cout << '\\n';\n}\n",
+  "explanation": "Подойдёт и лямбда: `[](const Box& a, const Box& b) { return a.weight < b.weight; }`.",
+  "difficulty": "easy"
+}

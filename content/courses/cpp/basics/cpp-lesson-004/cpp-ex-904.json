@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "cpp-ex-904",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Долг перед морем",
+  "purpose": "Посчитать большое произведение без переполнения.",
+  "request": {
+    "programId": "debt-to-sea",
+    "speaker": "aravind",
+    "mood": "worried",
+    "text": "Пляж: столько-то шагов в длину, столько-то в ширину, на шаг тысяча песчинок. Счётчик говорит, что песка минус. Песок обиделся и хрустит.",
+    "after": {
+      "mood": "happy",
+      "text": "Песчинок много, и все в плюсе. Море прислало открытку без суммы."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Другой пляж тоже в плюсе. Море уже не знает, чем грозить."
+    }
+  },
+  "statement": "Посчитай `length * width * perStep` в `std::int64_t` и выведи `песчинок: <число>`. Само умножение тоже должно идти в 64 битах.",
+  "starterCode": "#include <cstdint>\n#include <iostream>\n\nint main() {\n    int length = 20'000;\n    int width = 3'000;\n    int perStep = 1'000;\n    std::int64_t sand = length * width * perStep;\n    std::cout << \"песчинок: \" << sand << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "песчинок: 60000000000\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "length = 20'000",
+          "to": "length = 90'000"
+        }
+      ],
+      "expectedStdout": "песчинок: 270000000000\n"
+    }
+  ],
+  "hints": [
+    "Мало положить результат в большой тип: расширь первый множитель.",
+    "`std::int64_t{length} * width * perStep`",
+    "std::int64_t sand = std::int64_t{length} * width * perStep;"
+  ],
+  "solution": "#include <cstdint>\n#include <iostream>\n\nint main() {\n    int length = 20'000;\n    int width = 3'000;\n    int perStep = 1'000;\n    std::int64_t sand = std::int64_t{length} * width * perStep;\n    std::cout << \"песчинок: \" << sand << '\\n';\n}\n",
+  "explanation": "Умножают слева направо. Первый множитель широкий, значит, и весь ряд широкий.",
+  "difficulty": "medium"
+}

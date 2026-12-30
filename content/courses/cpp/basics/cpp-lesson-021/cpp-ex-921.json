@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "cpp-ex-921",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Рен в списке устройств",
+  "purpose": "Собрать список разных типов и дать каждому своё поведение.",
+  "request": {
+    "programId": "ren-is-a-device",
+    "speaker": "delta",
+    "mood": "worried",
+    "text": "СЧИТАЮ СЧЁТ ЗА ЭЛЕКТРИЧЕСТВО. ЛИФТ ПЛАТИТ ЗА ЭТАЖИ, ЧАЙНИК ЗА ЛИТРЫ, РЕН ЗА ЧТО-ТО ЕЩЁ. КАЖДЫЙ ПУСТЬ СЧИТАЕТ СЕБЯ САМ.",
+    "after": {
+      "mood": "laugh",
+      "text": "РЕН ПОТРЕБИЛ НОЛЬ. ОН РАБОТАЕТ НА ПИРОЖКАХ. ПИРОЖКИ НЕ МОЙ ОТДЕЛ."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "ДРУГОЙ ДЕНЬ, ДРУГОЙ СЧЁТ. ЧАЙНИК ВИНОВАТ. ОН ЗНАЕТ."
+    }
+  },
+  "statement": "Опиши `Lift` (поле `floors`, расход `floors * 5`) и `Kettle` (поле `liters`, расход `liters * 100`). У `Person` расход `0`. Напиши `total`: сумма по списку.",
+  "starterCode": "#include <iostream>\n#include <memory>\n#include <vector>\n\nstruct Device {\n    virtual ~Device() = default;\n    virtual int power() const = 0;\n};\n\nstruct Lift : Device {\n    Lift(int) {}\n    int power() const override { return 0; }\n};\n\nstruct Kettle : Device {\n    Kettle(int) {}\n    int power() const override { return 0; }\n};\n\nstruct Person : Device {\n    int power() const override { return 0; }\n};\n\nint total(const std::vector<std::unique_ptr<Device>>& devices) {\n    return devices[0]->power();\n}\n\nint main() {\n    std::vector<std::unique_ptr<Device>> devices;\n    devices.push_back(std::make_unique<Lift>(12));\n    devices.push_back(std::make_unique<Kettle>(2));\n    devices.push_back(std::make_unique<Person>());\n    std::cout << \"всего \" << total(devices) << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "всего 260\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "std::make_unique<Lift>(12)",
+          "to": "std::make_unique<Lift>(3)"
+        }
+      ],
+      "expectedStdout": "всего 215\n"
+    }
+  ],
+  "hints": [
+    "У каждого типа своя `power() const override`.",
+    "`total` берёт `const std::vector<std::unique_ptr<Device>>&`.",
+    "for (const auto& device : devices) sum += device->power();"
+  ],
+  "solution": "#include <iostream>\n#include <memory>\n#include <vector>\n\nstruct Device {\n    virtual ~Device() = default;\n    virtual int power() const = 0;\n};\n\nstruct Lift : Device {\n    int floors;\n    Lift(int f) : floors(f) {}\n    int power() const override { return floors * 5; }\n};\n\nstruct Kettle : Device {\n    int liters;\n    Kettle(int l) : liters(l) {}\n    int power() const override { return liters * 100; }\n};\n\nstruct Person : Device {\n    int power() const override { return 0; }\n};\n\nint total(const std::vector<std::unique_ptr<Device>>& devices) {\n    int sum = 0;\n    for (const auto& device : devices) sum += device->power();\n    return sum;\n}\n\nint main() {\n    std::vector<std::unique_ptr<Device>> devices;\n    devices.push_back(std::make_unique<Lift>(12));\n    devices.push_back(std::make_unique<Kettle>(2));\n    devices.push_back(std::make_unique<Person>());\n    std::cout << \"всего \" << total(devices) << '\\n';\n}\n",
+  "explanation": "Новое устройство добавляет себя само, а `total` не меняется. Это и зовут открытым для расширения кодом.",
+  "difficulty": "hard"
+}

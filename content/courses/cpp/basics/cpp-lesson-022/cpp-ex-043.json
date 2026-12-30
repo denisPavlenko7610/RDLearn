@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "cpp-ex-043",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Без вертолёта",
+  "purpose": "Вернуть optional вместо особого числа.",
+  "statement": "`findSeat` возвращает `-1`, если гостя нет, и это число печатают как место. Верни `std::optional<int>` и выведи `места нет`, когда пусто.",
+  "starterCode": "#include <iostream>\n#include <optional>\n#include <string>\n#include <vector>\n\nint findSeat(const std::vector<std::string>& guests, const std::string& name) {\n    for (int i = 0; i < std::ssize(guests); ++i) {\n        if (guests[i] == name) return i + 1;\n    }\n    return -1;\n}\n\nint main() {\n    std::vector<std::string> guests{\"Mira\", \"Sam\"};\n    auto seat = findSeat(guests, \"Kai\");\n    std::cout << \"место \" << seat << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "места нет\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"Kai\"",
+          "to": "\"Sam\""
+        }
+      ],
+      "expectedStdout": "место 2\n"
+    }
+  ],
+  "hints": [
+    "Пустой ответ: `return std::nullopt;`.",
+    "Проверка и звёздочка: `if (seat) … *seat`.",
+    "std::optional<int> findSeat(const std::vector<std::string>& guests, const std::string& name) {"
+  ],
+  "solution": "#include <iostream>\n#include <optional>\n#include <string>\n#include <vector>\n\nstd::optional<int> findSeat(const std::vector<std::string>& guests, const std::string& name) {\n    for (int i = 0; i < std::ssize(guests); ++i) {\n        if (guests[i] == name) return i + 1;\n    }\n    return std::nullopt;\n}\n\nint main() {\n    std::vector<std::string> guests{\"Mira\", \"Sam\"};\n    auto seat = findSeat(guests, \"Kai\");\n    if (seat) std::cout << \"место \" << *seat << '\\n';\n    else std::cout << \"места нет\\n\";\n}\n",
+  "explanation": "Минус один легко принять за настоящий номер. Пустой `optional` за число не выдашь: сначала придётся проверить.",
+  "difficulty": "easy"
+}

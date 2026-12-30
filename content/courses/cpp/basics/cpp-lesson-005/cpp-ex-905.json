@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "id": "cpp-ex-905",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Все на свете Рены",
+  "purpose": "Собрать правило из нескольких условий.",
+  "request": {
+    "programId": "everyone-is-ren",
+    "speaker": "mark",
+    "mood": "thinking",
+    "text": "Правило двери: пропуск от 1 до 99. Ночью только дежурные. А директора пускать всегда, даже в пижаме. Рен просит дописать «и Рена». Не дописывай.",
+    "after": {
+      "mood": "proud",
+      "text": "Директор прошёл в пижаме. Рен прошёл под видом директора. Чиню дальше."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Рен принёс вторую пижаму. Замок спросил размер."
+    }
+  },
+  "statement": "Выведи `пускаю` или `нет`. Директор (`isDirector`) проходит всегда. Остальным нужен `badge` от 1 до 99, а ночью (`isNight`) ещё и дежурство (`isOnDuty`).",
+  "starterCode": "#include <iostream>\n\nint main() {\n    int badge = 42;\n    bool isNight = true;\n    bool isOnDuty = false;\n    bool isDirector = false;\n    bool canEnter = isDirector || isNight || isOnDuty || badge > 0;\n    std::cout << (canEnter ? \"пускаю\" : \"нет\") << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "нет\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "badge = 42",
+          "to": "badge = 100"
+        }
+      ],
+      "expectedStdout": "нет\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "isOnDuty = false",
+          "to": "isOnDuty = true"
+        }
+      ],
+      "expectedStdout": "пускаю\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "badge = 42",
+          "to": "badge = 0"
+        },
+        {
+          "from": "isDirector = false",
+          "to": "isDirector = true"
+        }
+      ],
+      "expectedStdout": "пускаю\n"
+    }
+  ],
+  "hints": [
+    "Сначала отдельное имя: `bool isValid = badge >= 1 && badge <= 99;`.",
+    "Ночное правило: `!isNight || isOnDuty`.",
+    "bool canEnter = isDirector || (isValid && (!isNight || isOnDuty));"
+  ],
+  "solution": "#include <iostream>\n\nint main() {\n    int badge = 42;\n    bool isNight = true;\n    bool isOnDuty = false;\n    bool isDirector = false;\n    bool isValid = badge >= 1 && badge <= 99;\n    bool canEnter = isDirector || (isValid && (!isNight || isOnDuty));\n    std::cout << (canEnter ? \"пускаю\" : \"нет\") << '\\n';\n}\n",
+  "explanation": "`1 <= badge <= 99` в C++ соберётся, но работает не так: сначала получится 0 или 1, а потом сравнится с 99. Нужны две проверки.",
+  "difficulty": "hard"
+}

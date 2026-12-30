@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "cpp-ex-924",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Байт идёт направо",
+  "purpose": "Собрать программу курса: класс, разбор команд и ошибки.",
+  "request": {
+    "programId": "byte-turns-right",
+    "speaker": "ren",
+    "mood": "worried",
+    "text": "Последнее дело. Байт ходит только налево, потому что три детали «запасные». Напиши ему нормальную голову: шаг, лево, право. И чтобы не ушёл за край. Второго Байта у нас нет.",
+    "after": {
+      "mood": "proud",
+      "text": "Байт повернул направо. Мы все кричали. Он дошёл до кухни и принёс чай. Тебе."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Другой маршрут, и снова дошёл. Запасных деталей больше нет. Проверено."
+    }
+  },
+  "statement": "Поле `5` на `5`, старт в `(0, 0)`, лицом на восток. Команды: `F` шаг вперёд, `L` и `R` поворот. Шаг за край не делается. Незнакомая команда: `throw std::invalid_argument`. Методы вызывает готовый `main`.",
+  "starterCode": "#include <iostream>\n#include <stdexcept>\n#include <string>\n\nclass Robot {\npublic:\n    void run(const std::string& commands) {\n        for (char command : commands) {\n            if (command == 'F') ++x_;\n        }\n    }\n    int x() const { return x_; }\n    int y() const { return y_; }\n\nprivate:\n    int x_ = 0;\n    int y_ = 0;\n};\n\nint main() {\n    Robot byte;\n    try {\n        byte.run(\"FFRFFLF\");\n    } catch (const std::invalid_argument& error) {\n        std::cout << error.what() << '\\n';\n    }\n    std::cout << \"Байт в (\" << byte.x() << \", \" << byte.y() << \")\\n\";\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Байт в (3, 2)\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"FFRFFLF\"",
+          "to": "\"RFFFFFFFLF\""
+        }
+      ],
+      "expectedStdout": "Байт в (1, 4)\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"FFRFFLF\"",
+          "to": "\"FFXFF\""
+        }
+      ],
+      "expectedStdout": "не знаю команду X\nБайт в (2, 0)\n"
+    }
+  ],
+  "hints": [
+    "Направления по кругу: восток, юг, запад, север. Поворот направо это `(dir_ + 1) % 4`.",
+    "Налево: `(dir_ + 3) % 4`, чтобы не уйти в минус.",
+    "constexpr int dx[] = {1, 0, -1, 0};"
+  ],
+  "solution": "#include <iostream>\n#include <stdexcept>\n#include <string>\n\nclass Robot {\npublic:\n    void run(const std::string& commands) {\n        for (char command : commands) {\n            switch (command) {\n            case 'F':\n                step();\n                break;\n            case 'L':\n                dir_ = (dir_ + 3) % 4;\n                break;\n            case 'R':\n                dir_ = (dir_ + 1) % 4;\n                break;\n            default:\n                throw std::invalid_argument(std::string(\"не знаю команду \") + command);\n            }\n        }\n    }\n    int x() const { return x_; }\n    int y() const { return y_; }\n\nprivate:\n    void step() {\n        constexpr int dx[] = {1, 0, -1, 0};\n        constexpr int dy[] = {0, 1, 0, -1};\n        int x = x_ + dx[dir_];\n        int y = y_ + dy[dir_];\n        if (x < 0 || y < 0 || x >= size || y >= size) return;\n        x_ = x;\n        y_ = y;\n    }\n\n    static constexpr int size = 5;\n    int dir_ = 0;\n    int x_ = 0;\n    int y_ = 0;\n};\n\nint main() {\n    Robot byte;\n    try {\n        byte.run(\"FFRFFLF\");\n    } catch (const std::invalid_argument& error) {\n        std::cout << error.what() << '\\n';\n    }\n    std::cout << \"Байт в (\" << byte.x() << \", \" << byte.y() << \")\\n\";\n}\n",
+  "explanation": "Здесь весь курс: класс бережёт правило, ошибка названа словом, а данные лежат рядом. Дальше шаблоны и свои контейнеры.",
+  "difficulty": "hard"
+}

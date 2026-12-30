@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "cpp-ex-914",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Спасибо за прогулку",
+  "purpose": "Пройти цепочку указателей до конца.",
+  "request": {
+    "programId": "thanks-for-the-walk",
+    "speaker": "timur",
+    "mood": "worried",
+    "text": "Каждая записка ведёт к следующей. Последняя никуда. Прочитай их все и скажи, сколько прошли. Я подожду тут, мне ноги нужны.",
+    "after": {
+      "mood": "laugh",
+      "text": "Пять записок, и последняя у меня в кармане. Кай, ну погоди."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Другая цепочка короче. Кай устал раньше меня."
+    }
+  },
+  "statement": "Начни с `first` и иди по `next`, пока не кончится. Выведи тексты через ` > ` и на новой строке `записок: <число>`.",
+  "starterCode": "#include <iostream>\n#include <string>\n\nstruct Note {\n    std::string text;\n    const Note* next = nullptr;\n};\n\nint main() {\n    Note roof{\"крыша\"};\n    Note kitchen{\"кухня\", &roof};\n    Note first{\"холл\", &kitchen};\n    int count = 0;\n    std::cout << first.text;\n    ++count;\n    std::cout << \"\\nзаписок: \" << count << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "холл > кухня > крыша\nзаписок: 3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "&roof",
+          "to": "nullptr"
+        }
+      ],
+      "expectedStdout": "холл > кухня\nзаписок: 2\n"
+    }
+  ],
+  "hints": [
+    "Цикл: `for (const Note* note = &first; note; note = note->next)`.",
+    "Разделитель нужен перед каждой, кроме первой.",
+    "if (count > 0) std::cout << \" > \";"
+  ],
+  "solution": "#include <iostream>\n#include <string>\n\nstruct Note {\n    std::string text;\n    const Note* next = nullptr;\n};\n\nint main() {\n    Note roof{\"крыша\"};\n    Note kitchen{\"кухня\", &roof};\n    Note first{\"холл\", &kitchen};\n    int count = 0;\n    for (const Note* note = &first; note; note = note->next) {\n        if (count > 0) std::cout << \" > \";\n        std::cout << note->text;\n        ++count;\n    }\n    std::cout << \"\\nзаписок: \" << count << '\\n';\n}\n",
+  "explanation": "Это связный список: каждый элемент знает только следующего. Так устроен `std::forward_list`.",
+  "difficulty": "hard"
+}

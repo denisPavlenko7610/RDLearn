@@ -1,0 +1,69 @@
+// Checks that every runnable program of the courses does what its lesson says. The caller gives the way to run each language.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import Ajv from 'ajv';
+import { checkOutput } from '../../apps/runner/src/workers/check.ts';
+import { parsePredict } from '../../apps/web/src/learning/lessons/activities/light-steps.ts';
+import { courseDirectories } from './courses.ts';
+import { findExerciseProblems } from './exercise-tests.mjs';
+import { readBlocks, readExamples } from './lesson-blocks.mjs';
+
+const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
+const readJson = (path) => JSON.parse(read(path));
+export const isValidExercise = new Ajv({ strict: true }).compile(readJson('../../content/schemas/exercise.schema.json'));
+
+/** Every lesson of the courses with the folder that holds it. */
+export function listLessons() {
+  return courseDirectories.flatMap((directory) => {
+    const root = `../../content/courses/${directory}/`;
+    return readJson(`${root}course.json`).modules
+      .flatMap((module) => module.lessonIds)
+      .map((id) => ({ id, folder: `${root}${id}/` }));
+  });
+}
+
+/** `executors` maps a language to `(source, {database, setup, query, stdin}) => Execution`. */
+export function createVerifier(executors) {
+  const isKnown = (language) => Object.hasOwn(executors, language ?? '');
+
+  async function check({ language, database, tests, stdin }, source) {
+    return checkOutput(source, tests.map(({ id, ...rest }) => ({ name: id, ...rest })), (code, { setup, query }) =>
+      executors[language](code, { database, setup, query, stdin }));
+  }
+
+  async function verifyExercise(exercise) {
+    assert.ok(isValidExercise(exercise), `${exercise.id}: ${JSON.stringify(isValidExercise.errors)}`);
+    assert.deepEqual(findExerciseProblems(exercise), [], exercise.id);
+    const solved = await check(exercise, exercise.solution);
+    assert.equal(solved.status, 'passed', `${exercise.id}: ${JSON.stringify(solved)}`);
+    assert.notEqual((await check(exercise, exercise.starterCode)).status, 'passed', `${exercise.id}: the starter code passes`);
+  }
+
+  async function verifyLesson(id, markdown) {
+    const blocks = readBlocks(markdown);
+    const language = blocks.find((block) => block.flags.includes('run'))?.language;
+    if (!isKnown(language)) return;
+    const database = blocks.find((block) => ['sql', 'postgres'].includes(block.language) && block.flags.includes('database'))?.source;
+    const run = (source) => executors[language](source, { database });
+    const outcomes = { run: 'completed', broken: 'compile-error', crash: 'runtime-error' };
+    for (const { source, mode, expected } of readExamples(markdown).filter((example) => example.mode !== 'endless')) {
+      const result = await run(source);
+      assert.equal(result.outcome, outcomes[mode], `${id}: ${source}\n${result.stderr}`);
+      if (expected !== undefined) assert.equal(result.fullStdout, expected, `${id}: ${source}`);
+    }
+    for (const block of blocks.filter((block) => block.language === 'predict')) {
+      const predict = parsePredict(block.source);
+      if (predict) assert.equal((await run(predict.code)).fullStdout, `${predict.answer}\n`, `${id}: ${predict.code}`);
+    }
+  }
+
+  async function verifyCourseLesson({ id, folder }) {
+    await verifyLesson(id, read(`${folder}lesson.md`));
+    for (const exerciseId of readJson(`${folder}lesson.json`).exerciseIds) {
+      const exercise = readJson(`${folder}${exerciseId}.json`);
+      if (isKnown(exercise.language)) await verifyExercise(exercise);
+    }
+  }
+
+  return { verifyExercise, verifyLesson, verifyCourseLesson };
+}

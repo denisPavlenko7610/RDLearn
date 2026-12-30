@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "cpp-ex-913",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Комната за спиной",
+  "purpose": "Предсказать порядок жизни и починить его блоками.",
+  "request": {
+    "programId": "room-behind-back",
+    "speaker": "iona",
+    "mood": "worried",
+    "text": "Рен снова в стене. Комнаты закрываются в неправильном порядке: кухня раньше, чем он допил. Пусть сначала закроется кладовка, потом он допьёт, потом кухня.",
+    "after": {
+      "mood": "happy",
+      "text": "Рен допил и вышел сам. Стена благодарна."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Ботинок нашёлся! Он был в кладовке, в третьей по счёту."
+    }
+  },
+  "statement": "Нужный порядок: `открыта кухня`, `открыта кладовка`, `закрыта кладовка`, `<guest> допил`, `закрыта кухня`, `конец`. Расставь блоки.",
+  "starterCode": "#include <iostream>\n#include <string>\n\nstruct Room {\n    std::string name;\n    Room(std::string n) : name(n) { std::cout << \"открыта \" << name << '\\n'; }\n    ~Room() { std::cout << \"закрыта \" << name << '\\n'; }\n};\n\nint main() {\n    std::string guest = \"Рен\";\n    Room kitchen(\"кухня\");\n    Room pantry(\"кладовка\");\n    std::cout << guest << \" допил\\n\";\n    std::cout << \"конец\\n\";\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "открыта кухня\nоткрыта кладовка\nзакрыта кладовка\nРен допил\nзакрыта кухня\nконец\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "guest = \"Рен\"",
+          "to": "guest = \"Марк\""
+        }
+      ],
+      "expectedStdout": "открыта кухня\nоткрыта кладовка\nзакрыта кладовка\nМарк допил\nзакрыта кухня\nконец\n"
+    }
+  ],
+  "hints": [
+    "Два блока: большой для кухни и маленький внутри для кладовки.",
+    "`конец` стоит снаружи обоих.",
+    "{ Room kitchen(\"кухня\"); { Room pantry(\"кладовка\"); } … }"
+  ],
+  "solution": "#include <iostream>\n#include <string>\n\nstruct Room {\n    std::string name;\n    Room(std::string n) : name(n) { std::cout << \"открыта \" << name << '\\n'; }\n    ~Room() { std::cout << \"закрыта \" << name << '\\n'; }\n};\n\nint main() {\n    std::string guest = \"Рен\";\n    {\n        Room kitchen(\"кухня\");\n        {\n            Room pantry(\"кладовка\");\n        }\n        std::cout << guest << \" допил\\n\";\n    }\n    std::cout << \"конец\\n\";\n}\n",
+  "explanation": "Порядок задают только скобки. Ни одного вызова «закрыть» в программе нет.",
+  "difficulty": "hard"
+}

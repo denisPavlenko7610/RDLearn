@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "cpp-ex-041",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Представься",
+  "purpose": "Заменить виртуальную функцию в наследнике.",
+  "statement": "Добавь классы `Kettle` и `Robot`: их `name()` возвращает `чайник` и `робот`. Функция `greet` уже написана.",
+  "starterCode": "#include <iostream>\n#include <string>\n\nstruct Device {\n    virtual ~Device() = default;\n    virtual std::string name() const { return \"устройство\"; }\n};\n\nstruct Lift : Device {\n    std::string name() const override { return \"лифт\"; }\n};\n\nstruct Kettle : Device {};\nstruct Robot : Device {};\n\nvoid greet(const Device& device) {\n    std::cout << \"я \" << device.name() << '\\n';\n}\n\nint main() {\n    greet(Kettle{});\n    greet(Robot{});\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "я чайник\nя робот\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "greet(Kettle{});",
+          "to": "greet(Lift{});"
+        }
+      ],
+      "expectedStdout": "я лифт\nя робот\n"
+    }
+  ],
+  "hints": [
+    "`struct Kettle : Device { … };`",
+    "Не забудь `const` и `override`.",
+    "std::string name() const override { return \"чайник\"; }"
+  ],
+  "solution": "#include <iostream>\n#include <string>\n\nstruct Device {\n    virtual ~Device() = default;\n    virtual std::string name() const { return \"устройство\"; }\n};\n\nstruct Lift : Device {\n    std::string name() const override { return \"лифт\"; }\n};\n\nstruct Kettle : Device {\n    std::string name() const override { return \"чайник\"; }\n};\n\nstruct Robot : Device {\n    std::string name() const override { return \"робот\"; }\n};\n\nvoid greet(const Device& device) {\n    std::cout << \"я \" << device.name() << '\\n';\n}\n\nint main() {\n    greet(Kettle{});\n    greet(Robot{});\n}\n",
+  "explanation": "`greet` не знает ни про чайник, ни про робота. Она спрашивает, а отвечает настоящий тип.",
+  "difficulty": "easy"
+}

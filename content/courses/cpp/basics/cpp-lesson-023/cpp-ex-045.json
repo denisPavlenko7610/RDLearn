@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "cpp-ex-045",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Каталог и склад",
+  "purpose": "Дописать тело функции в отдельном файле.",
+  "statement": "Заголовок `lift.h` обещает `ride`, а тела нигде нет. Напиши его в `lift.cpp`: функция возвращает, сколько этажей проедет лифт. Это число не бывает отрицательным.",
+  "starterCode": "// lift.h\n#pragma once\n\nint ride(int from, int to);\n\n// lift.cpp\n#include \"lift.h\"\n\n// main.cpp\n#include <iostream>\n#include \"lift.h\"\n\nint main() {\n    std::cout << \"этажей: \" << ride(7, 3) << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "этажей: 4\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "ride(7, 3)",
+          "to": "ride(2, 30)"
+        }
+      ],
+      "expectedStdout": "этажей: 28\n"
+    }
+  ],
+  "hints": [
+    "Подключи свой заголовок: `#include \"lift.h\"`.",
+    "Разницу без знака даёт `std::abs` из `<cstdlib>`.",
+    "return std::abs(to - from);"
+  ],
+  "solution": "// lift.h\n#pragma once\n\nint ride(int from, int to);\n\n// lift.cpp\n#include \"lift.h\"\n#include <cstdlib>\n\nint ride(int from, int to) {\n    return std::abs(to - from);\n}\n\n// main.cpp\n#include <iostream>\n#include \"lift.h\"\n\nint main() {\n    std::cout << \"этажей: \" << ride(7, 3) << '\\n';\n}\n",
+  "explanation": "`main.cpp` не изменился: ему хватало каталога. Теперь у компоновщика есть, чем закрыть дырку.",
+  "difficulty": "easy"
+}

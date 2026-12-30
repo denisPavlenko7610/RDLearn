@@ -614,7 +614,9 @@ export const ru = {
         },
         restoreExample: 'Вернуть как было',
         exampleLoading: (language: RunnerLanguage) =>
-            `Загружаем ${runnerLanguages[language].name} в браузер. Первый запуск дольше остальных…`,
+            language === 'cpp' || language === 'c'
+                ? `Загружаем компилятор ${runnerLanguages[language].name}: около 40 МБ, но только один раз…`
+                : `Загружаем ${runnerLanguages[language].name} в браузер. Первый запуск дольше остальных…`,
         exampleRunning: 'Выполняем…',
         databaseTables: 'Таблицы этого урока',
         exampleNoOutput: 'Программа выполнилась, но ничего не вывела.',
@@ -1102,6 +1104,8 @@ export const ru = {
         ariaLabel: 'Редактор кода',
         languages: {
             csharp: 'C#',
+            cpp: 'C++',
+            c: 'C',
             python: 'Python',
             javascript: 'JavaScript',
             typescript: 'TypeScript',

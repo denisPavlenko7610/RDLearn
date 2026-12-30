@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "cpp-ex-910",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Словарь обиделся",
+  "purpose": "Найти первый повтор с помощью set.",
+  "request": {
+    "programId": "offended-dictionary",
+    "speaker": "zoya",
+    "mood": "worried",
+    "text": "Кто-то берёт второй десерт. Есть список, кто подходил к прилавку. Назови первого, кто подошёл второй раз. Нет, я не думаю на Рена. Я знаю.",
+    "after": {
+      "mood": "laugh",
+      "text": "Второй раз подошла Мира! А Рен стоял с пятой ложкой и охал."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Список без повторов. Значит, кто-то переодевался."
+    }
+  },
+  "statement": "Выведи имя первого, кто встретился второй раз: `повтор: <имя>`. Если повторов нет, выведи `все по одному`.",
+  "starterCode": "#include <iostream>\n#include <set>\n#include <string>\n#include <vector>\n\nint main() {\n    std::vector<std::string> guests{\"Ren\", \"Mira\", \"Kai\", \"Mira\", \"Ren\"};\n    std::string answer = \"все по одному\";\n    answer = \"повтор: \" + guests[0];\n    std::cout << answer << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "повтор: Mira\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{\"Ren\", \"Mira\", \"Kai\", \"Mira\", \"Ren\"}",
+          "to": "{\"Ren\", \"Kai\"}"
+        }
+      ],
+      "expectedStdout": "все по одному\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{\"Ren\", \"Mira\", \"Kai\", \"Mira\", \"Ren\"}",
+          "to": "{\"Kai\", \"Kai\", \"Ren\", \"Ren\"}"
+        }
+      ],
+      "expectedStdout": "повтор: Kai\n"
+    }
+  ],
+  "hints": [
+    "Складывай имена в `std::set` и смотри, новое ли имя.",
+    "`insert` возвращает пару, второе в ней `true` для нового.",
+    "if (!seen.insert(name).second) {"
+  ],
+  "solution": "#include <iostream>\n#include <set>\n#include <string>\n#include <vector>\n\nint main() {\n    std::vector<std::string> guests{\"Ren\", \"Mira\", \"Kai\", \"Mira\", \"Ren\"};\n    std::string answer = \"все по одному\";\n    std::set<std::string> seen;\n    for (const auto& name : guests) {\n        if (!seen.insert(name).second) {\n            answer = \"повтор: \" + name;\n            break;\n        }\n    }\n    std::cout << answer << '\\n';\n}\n",
+  "explanation": "Хватает одного прохода: множество помнит всех, кто уже был.",
+  "difficulty": "hard"
+}

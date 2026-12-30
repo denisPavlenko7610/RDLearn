@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "cpp-ex-033",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Бейдж хозяина",
+  "purpose": "Заменить new и delete на unique_ptr.",
+  "statement": "Перепиши программу на `std::make_unique`. Слов `new` и `delete` остаться не должно, а утечки уйдут сами.",
+  "starterCode": "#include <iostream>\n#include <memory>\n\nstruct Lamp {\n    int watts;\n    Lamp(int w) : watts(w) {}\n    ~Lamp() { std::cout << \"погасили \" << watts << '\\n'; }\n};\n\nint main() {\n    int watts = 60;\n    Lamp* lamp = new Lamp(watts);\n    std::cout << \"светит \" << lamp->watts << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "светит 60\nпогасили 60\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "watts = 60",
+          "to": "watts = 100"
+        }
+      ],
+      "expectedStdout": "светит 100\nпогасили 100\n"
+    }
+  ],
+  "hints": [
+    "`auto lamp = std::make_unique<Lamp>(watts);`",
+    "Дальше всё работает как раньше: `lamp->watts`.",
+    "auto lamp = std::make_unique<Lamp>(watts);"
+  ],
+  "solution": "#include <iostream>\n#include <memory>\n\nstruct Lamp {\n    int watts;\n    Lamp(int w) : watts(w) {}\n    ~Lamp() { std::cout << \"погасили \" << watts << '\\n'; }\n};\n\nint main() {\n    int watts = 60;\n    auto lamp = std::make_unique<Lamp>(watts);\n    std::cout << \"светит \" << lamp->watts << '\\n';\n}\n",
+  "explanation": "Лампа гаснет на скобке `main`, поэтому «погасили» печатается последним.",
+  "difficulty": "easy"
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "cpp-ex-021",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Карточка посылки",
+  "purpose": "Описать структуру и создать её с именами полей.",
+  "statement": "Опиши `struct Parcel` с полями `title` (текст), `weight` (дробное, по умолчанию `1.0`) и `isFragile` (по умолчанию `false`).",
+  "starterCode": "#include <iostream>\n#include <string>\n\nstruct Parcel {\n    std::string title;\n    double weight = 0;\n    bool isFragile = true;\n};\n\nint main() {\n    Parcel vase{.title = \"ваза\", .isFragile = true};\n    Parcel bolts{\"болты\", 7.5};\n    std::cout << vase.title << ' ' << vase.weight << ' ' << vase.isFragile << '\\n';\n    std::cout << bolts.title << ' ' << bolts.weight << ' ' << bolts.isFragile << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "ваза 1 1\nболты 7.5 0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"ваза\"",
+          "to": "\"утюг\""
+        }
+      ],
+      "expectedStdout": "утюг 1 1\nболты 7.5 0\n"
+    }
+  ],
+  "hints": [
+    "Поля пишут внутри `{ }`, каждое с `;`.",
+    "После закрывающей скобки тоже `;`.",
+    "double weight = 1.0;"
+  ],
+  "solution": "#include <iostream>\n#include <string>\n\nstruct Parcel {\n    std::string title;\n    double weight = 1.0;\n    bool isFragile = false;\n};\n\nint main() {\n    Parcel vase{.title = \"ваза\", .isFragile = true};\n    Parcel bolts{\"болты\", 7.5};\n    std::cout << vase.title << ' ' << vase.weight << ' ' << vase.isFragile << '\\n';\n    std::cout << bolts.title << ' ' << bolts.weight << ' ' << bolts.isFragile << '\\n';\n}\n",
+  "explanation": "Порядок полей важен: `{.title = …, .isFragile = …}` перечисляет их в том же порядке.",
+  "difficulty": "easy"
+}

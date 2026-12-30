@@ -612,6 +612,7 @@ test("publishes every course of the author preview", () => {
         "api-design",
         "frontend-testing",
         "nodejs",
+        "cpp-basics",
         "computer-science-basic",
         "game-math",
         "game-physics",

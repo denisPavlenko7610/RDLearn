@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "cpp-ex-048",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Что сказал санитайзер",
+  "purpose": "Починить программу по отчёту проверки.",
+  "statement": "Функция `middle` должна вернуть средний элемент отсортированного списка, а для пустого `0`. Запусти, прочитай отчёт и исправь.",
+  "starterCode": "#include <algorithm>\n#include <iostream>\n#include <vector>\n\nint middle(std::vector<int> list) {\n    std::ranges::sort(list);\n    return list[list.size()];\n}\n\nint main() {\n    std::cout << middle({9, 1, 5}) << ' ' << middle({}) << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "5 0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{9, 1, 5}",
+          "to": "{7, 3}"
+        }
+      ],
+      "expectedStdout": "7 0\n"
+    }
+  ],
+  "hints": [
+    "Отчёт говорит про место за границей.",
+    "Средний элемент это `list[list.size() / 2]`.",
+    "if (list.empty()) return 0;"
+  ],
+  "solution": "#include <algorithm>\n#include <iostream>\n#include <vector>\n\nint middle(std::vector<int> list) {\n    if (list.empty()) return 0;\n    std::ranges::sort(list);\n    return list[list.size() / 2];\n}\n\nint main() {\n    std::cout << middle({9, 1, 5}) << ' ' << middle({}) << '\\n';\n}\n",
+  "explanation": "У пустого списка размер ноль, и место ноль уже за краем. Такие случаи и записывают в тесты.",
+  "difficulty": "medium"
+}

@@ -241,6 +241,12 @@ export const modulePlaces: Readonly<Record<string, PlaceId>> = {
     'pg-speed': 'testRange',
     'pg-safe': 'controlDesk',
     'pg-work': 'serverRoom',
+    // cpp-basics
+    'cpp-start': 'terminal',
+    'cpp-data': 'storehouse',
+    'cpp-memory': 'memoryHall',
+    'cpp-classes': 'factory',
+    'cpp-project': 'hangar',
     // sql-basics
     'sql-select': 'library',
     'sql-summary': 'scales',

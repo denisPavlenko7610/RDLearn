@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "cpp-ex-039",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Последний раз",
+  "purpose": "Отдать вещь вместо копии там, где она больше не нужна.",
+  "statement": "`box` кладут в грузовик и больше не трогают. Замени копию на перемещение: в выводе не должно быть слова `копия`.",
+  "starterCode": "#include <iostream>\n#include <string>\n#include <utility>\n#include <vector>\n\nstruct Box {\n    std::string title;\n    Box(std::string t) : title(std::move(t)) {}\n    Box(const Box& other) : title(other.title) { std::cout << \"копия\\n\"; }\n    Box(Box&& other) noexcept : title(std::move(other.title)) {}\n};\n\nint main() {\n    std::vector<Box> truck;\n    Box box(\"ваза\");\n    truck.push_back(box);\n    std::cout << \"едет \" << truck[0].title << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "едет ваза\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"ваза\"",
+          "to": "\"лампа\""
+        }
+      ],
+      "expectedStdout": "едет лампа\n"
+    }
+  ],
+  "hints": [
+    "Перемещение просят через `std::move`.",
+    "Он лежит в `<utility>`.",
+    "truck.push_back(std::move(box));"
+  ],
+  "solution": "#include <iostream>\n#include <string>\n#include <utility>\n#include <vector>\n\nstruct Box {\n    std::string title;\n    Box(std::string t) : title(std::move(t)) {}\n    Box(const Box& other) : title(other.title) { std::cout << \"копия\\n\"; }\n    Box(Box&& other) noexcept : title(std::move(other.title)) {}\n};\n\nint main() {\n    std::vector<Box> truck;\n    Box box(\"ваза\");\n    truck.push_back(std::move(box));\n    std::cout << \"едет \" << truck[0].title << '\\n';\n}\n",
+  "explanation": "После этого `box` пустой. Печатать его имя было бы ошибкой.",
+  "difficulty": "easy"
+}

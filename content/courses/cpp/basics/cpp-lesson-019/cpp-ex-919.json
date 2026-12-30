@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "cpp-ex-919",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Кот требует адвоката",
+  "purpose": "Сделать так, чтобы незаконченное отменялось само.",
+  "request": {
+    "programId": "cat-wants-lawyer",
+    "speaker": "mark",
+    "mood": "worried",
+    "text": "Деньги переносим из сейфа в кассу. Если на полпути ошибка, деньги должны вернуться в сейф. Сейчас они остаются на полу, и на них спит кот.",
+    "after": {
+      "mood": "proud",
+      "text": "Ошибка была, деньги в сейфе, кот на полу. Всё на своих местах."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Второй перенос дошёл до кассы. Кот проводил взглядом."
+    }
+  },
+  "statement": "Допиши класс `Transfer`: конструктор забирает `sum` из `from`, `commit()` кладёт её в `to`. Если `commit` не позвали, деструктор возвращает деньги в `from`.",
+  "starterCode": "#include <iostream>\n#include <stdexcept>\n\nclass Transfer {\npublic:\n    Transfer(int& from, int& to, int sum) : from_(from), to_(to), sum_(sum) {}\n    void commit() { from_ -= sum_; }\n    Transfer(const Transfer&) = delete;\n    Transfer& operator=(const Transfer&) = delete;\n\nprivate:\n    int& from_;\n    int& to_;\n    int sum_;\n    bool isDone_ = false;\n};\n\nint main() {\n    int safe = 100;\n    int desk = 0;\n    bool isBroken = true;\n    try {\n        Transfer transfer(safe, desk, 40);\n        std::cout << \"в пути, в сейфе \" << safe << '\\n';\n        if (isBroken) throw std::runtime_error(\"споткнулись о кота\");\n        transfer.commit();\n    } catch (const std::exception& error) {\n        std::cout << error.what() << '\\n';\n    }\n    std::cout << \"сейф \" << safe << \", касса \" << desk << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "в пути, в сейфе 60\nспоткнулись о кота\nсейф 100, касса 0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "isBroken = true",
+          "to": "isBroken = false"
+        }
+      ],
+      "expectedStdout": "в пути, в сейфе 60\nсейф 60, касса 40\n"
+    }
+  ],
+  "hints": [
+    "Поле `bool isDone_ = false;`, его меняет `commit`.",
+    "В деструкторе проверка: `if (!isDone_)`.",
+    "~Transfer() { if (!isDone_) from_ += sum_; }"
+  ],
+  "solution": "#include <iostream>\n#include <stdexcept>\n\nclass Transfer {\npublic:\n    Transfer(int& from, int& to, int sum) : from_(from), to_(to), sum_(sum) { from_ -= sum_; }\n    ~Transfer() {\n        if (!isDone_) from_ += sum_;\n    }\n    void commit() {\n        to_ += sum_;\n        isDone_ = true;\n    }\n    Transfer(const Transfer&) = delete;\n    Transfer& operator=(const Transfer&) = delete;\n\nprivate:\n    int& from_;\n    int& to_;\n    int sum_;\n    bool isDone_ = false;\n};\n\nint main() {\n    int safe = 100;\n    int desk = 0;\n    bool isBroken = true;\n    try {\n        Transfer transfer(safe, desk, 40);\n        std::cout << \"в пути, в сейфе \" << safe << '\\n';\n        if (isBroken) throw std::runtime_error(\"споткнулись о кота\");\n        transfer.commit();\n    } catch (const std::exception& error) {\n        std::cout << error.what() << '\\n';\n    }\n    std::cout << \"сейф \" << safe << \", касса \" << desk << '\\n';\n}\n",
+  "explanation": "Так устроены транзакции баз данных: не подтвердил, значит, откат. Ранний выход и исключение здесь одно и то же.",
+  "difficulty": "hard"
+}

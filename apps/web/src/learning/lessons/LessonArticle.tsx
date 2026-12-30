@@ -150,7 +150,14 @@ function RunnableExample({source, requests: initialRequests = '', broken, childr
                                 </pre>
                             ))}
                         {result.diagnostics.map((diagnostic, index) => (
-                            <p className="lesson-example-error" key={index}>
+                            <p
+                                className={
+                                    diagnostic.severity === 'Warning'
+                                        ? 'lesson-example-warning'
+                                        : 'lesson-example-error'
+                                }
+                                key={index}
+                            >
                                 {messages.lesson.exampleDiagnostic(diagnostic.line, diagnostic.message)}
                             </p>
                         ))}

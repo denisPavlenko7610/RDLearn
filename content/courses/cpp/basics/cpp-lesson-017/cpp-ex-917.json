@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "cpp-ex-917",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Стул вместе с Каем",
+  "purpose": "Удалить из списка вещи, у которых нет хозяина.",
+  "request": {
+    "programId": "chair-with-kai",
+    "speaker": "vera",
+    "mood": "thinking",
+    "text": "Кай просит, чтобы стул не уезжал, пока на нём сидят. Считай хозяев. Отдельно скажи, какие вещи держит только склад: их можно убирать.",
+    "after": {
+      "mood": "laugh",
+      "text": "Стул остался. Кай держится за него двумя руками. Счётчик показал двух."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Все вещи при людях. Склад пустой и гордый."
+    }
+  },
+  "statement": "Для каждой вещи склада, которую держит **только** склад (`use_count() == 1`), выведи `убрать <имя>`, а из списка её удали. Потом выведи `осталось <число>`.",
+  "starterCode": "#include <iostream>\n#include <memory>\n#include <string>\n#include <vector>\n\nstruct Item {\n    std::string name;\n};\n\nint main() {\n    std::vector<std::shared_ptr<Item>> store{\n        std::make_shared<Item>(\"стремянка\"),\n        std::make_shared<Item>(\"стул\"),\n        std::make_shared<Item>(\"паяльник\"),\n    };\n    auto kai = store[1];\n    store.clear();\n    std::cout << \"осталось \" << store.size() << \", у Кая \" << kai->name << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "убрать стремянка\nубрать паяльник\nосталось 1, у Кая стул\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "auto kai = store[1];",
+          "to": "auto kai = store[2];"
+        }
+      ],
+      "expectedStdout": "убрать стремянка\nубрать стул\nосталось 1, у Кая паяльник\n"
+    }
+  ],
+  "hints": [
+    "Удалить по правилу: `std::erase_if(store, правило)`.",
+    "Правило это лямбда: она печатает и возвращает `true` для лишних.",
+    "if (item.use_count() > 1) return false;"
+  ],
+  "solution": "#include <iostream>\n#include <memory>\n#include <string>\n#include <vector>\n\nstruct Item {\n    std::string name;\n};\n\nint main() {\n    std::vector<std::shared_ptr<Item>> store{\n        std::make_shared<Item>(\"стремянка\"),\n        std::make_shared<Item>(\"стул\"),\n        std::make_shared<Item>(\"паяльник\"),\n    };\n    auto kai = store[1];\n    std::erase_if(store, [](const auto& item) {\n        if (item.use_count() > 1) return false;\n        std::cout << \"убрать \" << item->name << '\\n';\n        return true;\n    });\n    std::cout << \"осталось \" << store.size() << \", у Кая \" << kai->name << '\\n';\n}\n",
+  "explanation": "В лямбду `item` приходит по ссылке, поэтому счётчик не растёт. Возьми копию, и хозяев станет на одного больше.",
+  "difficulty": "hard"
+}

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "cpp-ex-011",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Какао на смену",
+  "purpose": "Пройти по числам циклом for.",
+  "statement": "Выведи номера чашек от 1 до `crew` через пробел, но пропусти чашку `broken`: она треснула. В конце напиши `готово`.",
+  "starterCode": "#include <iostream>\n\nint main() {\n    int crew = 5;\n    int broken = 3;\n    std::cout << crew << ' ';\n    std::cout << \"готово\\n\";\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1 2 4 5 готово\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "crew = 5",
+          "to": "crew = 7"
+        },
+        {
+          "from": "broken = 3",
+          "to": "broken = 1"
+        }
+      ],
+      "expectedStdout": "2 3 4 5 6 7 готово\n"
+    }
+  ],
+  "hints": [
+    "Цикл `for (int cup = 1; cup <= crew; ++cup)`.",
+    "Пропустить круг помогает `continue`.",
+    "if (cup == broken) continue;"
+  ],
+  "solution": "#include <iostream>\n\nint main() {\n    int crew = 5;\n    int broken = 3;\n    for (int cup = 1; cup <= crew; ++cup) {\n        if (cup == broken) continue;\n        std::cout << cup << ' ';\n    }\n    std::cout << \"готово\\n\";\n}\n",
+  "explanation": "Можно и без `continue`: печатать внутри `if (cup != broken)`.",
+  "difficulty": "easy"
+}

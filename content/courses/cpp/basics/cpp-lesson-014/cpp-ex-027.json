@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "cpp-ex-027",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Доставка по адресу",
+  "purpose": "Изменить переменную через указатель.",
+  "statement": "Функция `deliver` получает адрес почтового ящика и число писем. Она должна добавить письма в настоящий ящик, а при пустом адресе ничего не делать.",
+  "starterCode": "#include <iostream>\n\nvoid deliver(int* mailbox, int letters) {\n    mailbox += letters;\n}\n\nint main() {\n    int box = 10;\n    int letters = 3;\n    deliver(&box, letters);\n    deliver(nullptr, letters);\n    std::cout << \"в ящике \" << box << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "в ящике 13\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "letters = 3",
+          "to": "letters = 8"
+        }
+      ],
+      "expectedStdout": "в ящике 18\n"
+    }
+  ],
+  "hints": [
+    "Адрес пишут типом `int*`.",
+    "Сначала проверка: `if (mailbox)`.",
+    "if (mailbox) *mailbox += letters;"
+  ],
+  "solution": "#include <iostream>\n\nvoid deliver(int* mailbox, int letters) {\n    if (mailbox) *mailbox += letters;\n}\n\nint main() {\n    int box = 10;\n    int letters = 3;\n    deliver(&box, letters);\n    deliver(nullptr, letters);\n    std::cout << \"в ящике \" << box << '\\n';\n}\n",
+  "explanation": "`mailbox += letters` без звёздочки сдвинуло бы сам адрес, а не число писем.",
+  "difficulty": "easy"
+}

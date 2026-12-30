@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "cpp-ex-908",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Девять журналов",
+  "purpose": "Вернуть из функции два ответа через ссылки.",
+  "request": {
+    "programId": "nine-journals",
+    "speaker": "iona",
+    "mood": "worried",
+    "text": "Журнал нашёлся! И ещё восемь его копий. Прочитай строку «дата: запись», раздели и скажи, получилось ли. Рену журнал больше не давать. Даже копию.",
+    "after": {
+      "mood": "happy",
+      "text": "Разобрала все девять. В семи написано «пирожок»."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Нашлась запись без даты. Зато с крошками."
+    }
+  },
+  "statement": "Напиши `bool parse(...)`: она берёт строку `line` только для чтения и две строки `date` и `note` для ответа. Делит по `\": \"`. Если разделителя нет, возвращает `false` и ничего не меняет.",
+  "starterCode": "#include <iostream>\n#include <string>\n\nbool parse(std::string line, std::string date, std::string note) {\n    date = line;\n    note = line;\n    return true;\n}\n\nint main() {\n    std::string date = \"без даты\";\n    std::string note = \"пусто\";\n    bool isRead = parse(\"12 марта: чай\", date, note);\n    std::cout << isRead << \" [\" << date << \"] [\" << note << \"]\\n\";\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1 [12 марта] [чай]\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"12 марта: чай\"",
+          "to": "\"просто крошки\""
+        }
+      ],
+      "expectedStdout": "0 [без даты] [пусто]\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"12 марта: чай\"",
+          "to": "\"13 марта: чай: зелёный\""
+        }
+      ],
+      "expectedStdout": "1 [13 марта] [чай: зелёный]\n"
+    }
+  ],
+  "hints": [
+    "Заголовок: `bool parse(const std::string& line, std::string& date, std::string& note)`.",
+    "`line.find(\": \")` это место, а длина разделителя 2.",
+    "note = line.substr(at + 2);"
+  ],
+  "solution": "#include <iostream>\n#include <string>\n\nbool parse(const std::string& line, std::string& date, std::string& note) {\n    auto at = line.find(\": \");\n    if (at == std::string::npos) return false;\n    date = line.substr(0, at);\n    note = line.substr(at + 2);\n    return true;\n}\n\nint main() {\n    std::string date = \"без даты\";\n    std::string note = \"пусто\";\n    bool isRead = parse(\"12 марта: чай\", date, note);\n    std::cout << isRead << \" [\" << date << \"] [\" << note << \"]\\n\";\n}\n",
+  "explanation": "Так раньше возвращали несколько значений. Сейчас чаще отдают структуру или `std::optional`: их увидишь дальше в курсе.",
+  "difficulty": "hard"
+}

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "cpp-ex-911",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Рука для кофеварки",
+  "purpose": "Сгруппировать структуры по полю и найти нужную.",
+  "request": {
+    "programId": "coffee-machine-hand",
+    "speaker": "lada",
+    "mood": "worried",
+    "text": "Детали и роботы наконец в одном списке. Скажи каждому роботу, какие детали ему нужны. И только ему! Кофеварка второй руки не просила.",
+    "after": {
+      "mood": "laugh",
+      "text": "Все при своих руках. Кофеварка попросила перчатку."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Новая партия разошлась по хозяевам. Одна деталь помахала мне сама."
+    }
+  },
+  "statement": "Для каждого робота, по алфавиту, выведи `<робот>: <деталь>, <деталь>` в порядке списка `parts`.",
+  "starterCode": "#include <iostream>\n#include <map>\n#include <string>\n#include <vector>\n\nstruct Part {\n    std::string title;\n    std::string owner;\n};\n\nint main() {\n    std::vector<Part> parts{{\"wheel\", \"Rusty\"}, {\"lamp\", \"Byte\"}, {\"hand\", \"Rusty\"}};\n    for (const auto& part : parts) {\n        std::cout << part.owner << \": \" << part.title << '\\n';\n    }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Byte: lamp\nRusty: wheel, hand\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{\"hand\", \"Rusty\"}",
+          "to": "{\"hand\", \"Atom\"}"
+        }
+      ],
+      "expectedStdout": "Atom: hand\nByte: lamp\nRusty: wheel\n"
+    }
+  ],
+  "hints": [
+    "Собери словарь: ключ это робот, значение это `std::vector<std::string>`.",
+    "`byOwner[part.owner].push_back(part.title);`",
+    "if (i > 0) std::cout << \", \";"
+  ],
+  "solution": "#include <iostream>\n#include <map>\n#include <string>\n#include <vector>\n\nstruct Part {\n    std::string title;\n    std::string owner;\n};\n\nint main() {\n    std::vector<Part> parts{{\"wheel\", \"Rusty\"}, {\"lamp\", \"Byte\"}, {\"hand\", \"Rusty\"}};\n    std::map<std::string, std::vector<std::string>> byOwner;\n    for (const auto& part : parts) {\n        byOwner[part.owner].push_back(part.title);\n    }\n    for (const auto& [owner, titles] : byOwner) {\n        std::cout << owner << \": \";\n        for (std::size_t i = 0; i < titles.size(); ++i) {\n            if (i > 0) std::cout << \", \";\n            std::cout << titles[i];\n        }\n        std::cout << '\\n';\n    }\n}\n",
+  "explanation": "Словарь создаёт пустой список для нового робота сам. Группировка всегда выглядит так.",
+  "difficulty": "hard"
+}

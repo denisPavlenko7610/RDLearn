@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "cpp-ex-022",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Два ответа сразу",
+  "purpose": "Вернуть несколько значений структурой.",
+  "statement": "Напиши функцию `range`: она берёт список чисел и возвращает структуру `Range` с наименьшим и наибольшим. Список не пустой.",
+  "starterCode": "#include <algorithm>\n#include <iostream>\n#include <vector>\n\nstruct Range {\n    int low = 0;\n    int high = 0;\n};\n\nRange range(const std::vector<int>& values) {\n    return {0, values[0]};\n}\n\nint main() {\n    std::vector<int> heat{5, 2, 9};\n    auto [low, high] = range(heat);\n    std::cout << \"от \" << low << \" до \" << high << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "от 2 до 9\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{5, 2, 9}",
+          "to": "{-3, -7}"
+        }
+      ],
+      "expectedStdout": "от -7 до -3\n"
+    }
+  ],
+  "hints": [
+    "Начни с первого числа в обоих полях: `Range result{values[0], values[0]};`.",
+    "Дальше `std::min` и `std::max`.",
+    "result.low = std::min(result.low, value);"
+  ],
+  "solution": "#include <algorithm>\n#include <iostream>\n#include <vector>\n\nstruct Range {\n    int low = 0;\n    int high = 0;\n};\n\nRange range(const std::vector<int>& values) {\n    Range result{values[0], values[0]};\n    for (int value : values) {\n        result.low = std::min(result.low, value);\n        result.high = std::max(result.high, value);\n    }\n    return result;\n}\n\nint main() {\n    std::vector<int> heat{5, 2, 9};\n    auto [low, high] = range(heat);\n    std::cout << \"от \" << low << \" до \" << high << '\\n';\n}\n",
+  "explanation": "Вызвавший пишет `auto [low, high] = range(list);`: сразу видно, где что.",
+  "difficulty": "medium"
+}

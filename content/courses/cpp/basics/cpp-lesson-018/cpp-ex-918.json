@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "cpp-ex-918",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Спортзал для роботов",
+  "purpose": "Удержать два связанных правила в одном классе.",
+  "request": {
+    "programId": "robot-gym",
+    "speaker": "lada",
+    "mood": "worried",
+    "text": "Робот открыл спортзал. Место занимают только с абонементом, а мест мало. Он считает на пальцах, а пальцев у него шесть. Напиши журнал, чтобы не сбивался.",
+    "after": {
+      "mood": "laugh",
+      "text": "Журнал не даёт зайти дважды. Рен вышел и зашёл с другой стороны. Не помогло."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "В зал влезло больше. Робот купил вторую гантель."
+    }
+  },
+  "statement": "Класс `Gym`: `enter(name)` возвращает `true`, если человека ещё нет внутри и есть место (`limit` мест). `leave(name)` освобождает место. `count()` говорит, сколько внутри.",
+  "starterCode": "#include <iostream>\n#include <set>\n#include <string>\n\nclass Gym {\npublic:\n    explicit Gym(int limit) : limit_(limit) {}\n    bool enter(const std::string&) { return ++count_ <= limit_; }\n    void leave(const std::string&) { --count_; }\n    int count() const { return count_; }\n\nprivate:\n    int limit_;\n    int count_ = 0;\n};\n\nint main() {\n    Gym gym(2);\n    std::cout << gym.enter(\"Ren\") << gym.enter(\"Ren\") << gym.enter(\"Kai\") << gym.enter(\"Mira\") << '\\n';\n    gym.leave(\"Sam\");\n    gym.leave(\"Kai\");\n    std::cout << gym.enter(\"Lada\") << \" внутри \" << gym.count() << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1010\n1 внутри 2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Gym gym(2)",
+          "to": "Gym gym(3)"
+        }
+      ],
+      "expectedStdout": "1011\n1 внутри 3\n"
+    }
+  ],
+  "hints": [
+    "Имена внутри удобно держать в `std::set<std::string>`.",
+    "`insert(name).second` скажет, новый ли человек.",
+    "if (std::ssize(inside_) >= limit_) return false;"
+  ],
+  "solution": "#include <iostream>\n#include <set>\n#include <string>\n\nclass Gym {\npublic:\n    explicit Gym(int limit) : limit_(limit) {}\n\n    bool enter(const std::string& name) {\n        if (std::ssize(inside_) >= limit_) return false;\n        return inside_.insert(name).second;\n    }\n    void leave(const std::string& name) { inside_.erase(name); }\n    int count() const { return static_cast<int>(inside_.size()); }\n\nprivate:\n    int limit_;\n    std::set<std::string> inside_;\n};\n\nint main() {\n    Gym gym(2);\n    std::cout << gym.enter(\"Ren\") << gym.enter(\"Ren\") << gym.enter(\"Kai\") << gym.enter(\"Mira\") << '\\n';\n    gym.leave(\"Sam\");\n    gym.leave(\"Kai\");\n    std::cout << gym.enter(\"Lada\") << \" внутри \" << gym.count() << '\\n';\n}\n",
+  "explanation": "Число людей отдельно хранить не надо: его знает само множество. Чем меньше полей, тем меньше способов рассинхронизировать их.",
+  "difficulty": "hard"
+}

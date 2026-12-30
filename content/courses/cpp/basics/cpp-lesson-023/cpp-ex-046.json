@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "cpp-ex-046",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Одно тело на всех",
+  "purpose": "Починить двойное определение.",
+  "statement": "Тело `wash` лежит в заголовке, и сборка жалуется на два одинаковых. Оставь в `sink.h` объявление, а тело перенеси в `sink.cpp`.",
+  "starterCode": "// sink.h\n#pragma once\n\nint wash(int cups) {\n    return cups * 2;\n}\nint use(int plates);\n\n// sink.cpp\n#include \"sink.h\"\n\nint use(int plates) {\n    return wash(plates) + 1;\n}\n\n// main.cpp\n#include <iostream>\n#include \"sink.h\"\n\nint main() {\n    int plates = 4;\n    std::cout << wash(3) << ' ' << use(plates) << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "6 9\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "plates = 4",
+          "to": "plates = 9"
+        }
+      ],
+      "expectedStdout": "6 19\n"
+    }
+  ],
+  "hints": [
+    "Объявление это заголовок функции с `;`.",
+    "В `sink.cpp` уже есть `use`, добавь `wash` рядом.",
+    "int wash(int cups);"
+  ],
+  "solution": "// sink.h\n#pragma once\n\nint wash(int cups);\nint use(int plates);\n\n// sink.cpp\n#include \"sink.h\"\n\nint wash(int cups) {\n    return cups * 2;\n}\n\nint use(int plates) {\n    return wash(plates) + 1;\n}\n\n// main.cpp\n#include <iostream>\n#include \"sink.h\"\n\nint main() {\n    int plates = 4;\n    std::cout << wash(3) << ' ' << use(plates) << '\\n';\n}\n",
+  "explanation": "Можно было и оставить тело в заголовке со словом `inline`. Так делают с функциями в одну строку.",
+  "difficulty": "medium"
+}

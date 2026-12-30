@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "id": "cpp-ex-901",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Робот здоровается",
+  "purpose": "Собрать вывод из текста, чисел и кавычек внутри текста.",
+  "request": {
+    "programId": "polite-robot",
+    "speaker": "ren",
+    "mood": "worried",
+    "text": "Робот здоровается одним словом: «пип». Гости обижаются. Научи его говорить номер и сколько он уже спит. Меня пусть не упоминает.",
+    "after": {
+      "mood": "laugh",
+      "text": "Он сказал: «Я Байт, сплю 9 часов». Гости решили, что это я."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Теперь он ещё и кавычки ставит. Воспитаннее меня."
+    }
+  },
+  "statement": "Выведи две строки: `Я \"Байт\", номер 7` и `Сплю 9 ч, это 540 мин`. Минуты посчитай.",
+  "starterCode": "#include <iostream>\n\nint main() {\n    int number = 7;\n    int hours = 9;\n    std::cout << \"пип\\n\";\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Я \"Байт\", номер 7\nСплю 9 ч, это 540 мин\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "number = 7",
+          "to": "number = 12"
+        },
+        {
+          "from": "hours = 9",
+          "to": "hours = 2"
+        }
+      ],
+      "expectedStdout": "Я \"Байт\", номер 12\nСплю 2 ч, это 120 мин\n"
+    }
+  ],
+  "hints": [
+    "Кавычка внутри текста пишется с чертой: `\\\"`.",
+    "Минуты это `hours * 60`.",
+    "std::cout << \"Я \\\"Байт\\\", номер \" << number << '\\n';"
+  ],
+  "solution": "#include <iostream>\n\nint main() {\n    int number = 7;\n    int hours = 9;\n    std::cout << \"Я \\\"Байт\\\", номер \" << number << '\\n';\n    std::cout << \"Сплю \" << hours << \" ч, это \" << hours * 60 << \" мин\\n\";\n}\n",
+  "explanation": "`\\\"` не заканчивает текст, а печатает кавычку. Так же работает `\\\\`, это одна черта.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "cpp-ex-035",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Бак не резиновый",
+  "purpose": "Сохранить инвариант внутри методов класса.",
+  "statement": "У бака объём `limit`. Допиши `pour`: топлива не может стать больше объёма. Функция возвращает, сколько литров не влезло.",
+  "starterCode": "#include <algorithm>\n#include <iostream>\n\nclass Tank {\npublic:\n    explicit Tank(int limit) : limit_(limit) {}\n\n    int pour(int liters) {\n        fuel_ += liters;\n        return 0;\n    }\n    int fuel() const { return fuel_; }\n\nprivate:\n    int limit_;\n    int fuel_ = 0;\n};\n\nint main() {\n    Tank tank(100);\n    tank.pour(30);\n    int extra = tank.pour(80);\n    std::cout << \"в баке \" << tank.fuel() << \", лишнее \" << extra << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "в баке 100, лишнее 10\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "tank.pour(30)",
+          "to": "tank.pour(75)"
+        }
+      ],
+      "expectedStdout": "в баке 100, лишнее 55\n"
+    }
+  ],
+  "hints": [
+    "Свободно: `limit_ - fuel_`.",
+    "Влезет меньшее из двух: `std::min(liters, limit_ - fuel_)`.",
+    "int fits = std::min(liters, limit_ - fuel_);"
+  ],
+  "solution": "#include <algorithm>\n#include <iostream>\n\nclass Tank {\npublic:\n    explicit Tank(int limit) : limit_(limit) {}\n\n    int pour(int liters) {\n        int fits = std::min(liters, limit_ - fuel_);\n        fuel_ += fits;\n        return liters - fits;\n    }\n    int fuel() const { return fuel_; }\n\nprivate:\n    int limit_;\n    int fuel_ = 0;\n};\n\nint main() {\n    Tank tank(100);\n    tank.pour(30);\n    int extra = tank.pour(80);\n    std::cout << \"в баке \" << tank.fuel() << \", лишнее \" << extra << '\\n';\n}\n",
+  "explanation": "Снаружи перелить невозможно, сколько ни проси. Проверка живёт в одном месте, а не у каждого, кто льёт.",
+  "difficulty": "easy"
+}

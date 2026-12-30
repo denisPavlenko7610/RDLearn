@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "cpp-ex-006",
+  "locale": "ru",
+  "revision": 2,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Число или слон",
+  "purpose": "Проверить, что из потока прочиталось число.",
+  "statement": "Прочитай из `in` количество. Если получилось и число больше нуля, выведи `беру <число>`. Иначе выведи `не понимаю`.",
+  "starterCode": "#include <iostream>\n#include <sstream>\n\nint main() {\n    std::istringstream in(\"слон\");\n    int count{};\n    in >> count;\n    std::cout << \"беру \" << count << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "не понимаю\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"слон\"",
+          "to": "\"4 чашки\""
+        }
+      ],
+      "expectedStdout": "беру 4\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"слон\"",
+          "to": "\"-2 чашки\""
+        }
+      ],
+      "expectedStdout": "не понимаю\n"
+    }
+  ],
+  "hints": [
+    "Условие `in >> count` истинно, когда число прочитано.",
+    "Оба условия соединяет `&&`.",
+    "if (in >> count && count > 0) {"
+  ],
+  "solution": "#include <iostream>\n#include <sstream>\n\nint main() {\n    std::istringstream in(\"слон\");\n    int count{};\n    if (in >> count && count > 0) {\n        std::cout << \"беру \" << count << '\\n';\n    } else {\n        std::cout << \"не понимаю\\n\";\n    }\n}\n",
+  "explanation": "Слева направо: сначала чтение, потом сравнение. Если чтение не вышло, до сравнения дело не дойдёт.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "cpp-ex-014",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Все пути с ответом",
+  "purpose": "Закрыть все ветки функции с return.",
+  "statement": "Функция `clamp` должна держать число в границах: меньше `low` вернуть `low`, больше `high` вернуть `high`, иначе само `value`. Сейчас ответ есть не всегда.",
+  "starterCode": "#include <iostream>\n\nint clamp(int value, int low, int high) {\n    if (value < low) return low;\n    if (value > high) return high;\n}\n\nint main() {\n    int heat = 70;\n    std::cout << \"градусов: \" << clamp(heat, 0, 100) << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "градусов: 70\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "heat = 70",
+          "to": "heat = 150"
+        }
+      ],
+      "expectedStdout": "градусов: 100\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "heat = 70",
+          "to": "heat = -20"
+        }
+      ],
+      "expectedStdout": "градусов: 0\n"
+    }
+  ],
+  "hints": [
+    "Две проверки и общий `return` в конце.",
+    "`if (value > high) return high;`",
+    "return value;"
+  ],
+  "solution": "#include <iostream>\n\nint clamp(int value, int low, int high) {\n    if (value < low) return low;\n    if (value > high) return high;\n    return value;\n}\n\nint main() {\n    int heat = 70;\n    std::cout << \"градусов: \" << clamp(heat, 0, 100) << '\\n';\n}\n",
+  "explanation": "После `return` код ниже не выполняется, поэтому `else` не нужен. Готовая `std::clamp` лежит в `<algorithm>`.",
+  "difficulty": "medium"
+}

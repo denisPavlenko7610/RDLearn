@@ -2,6 +2,7 @@ import {useEffect, useImperativeHandle, useRef, useState, type Ref} from 'react'
 import EditorWorker from 'monaco-editor/editor/editor.worker.js?worker';
 import * as monaco from 'monaco-editor/editor/editor.api.js';
 import 'monaco-editor/features/snippet/register.js';
+import 'monaco-editor/languages/definitions/cpp/register.js';
 import 'monaco-editor/languages/definitions/csharp/register.js';
 import 'monaco-editor/languages/definitions/python/register.js';
 import 'monaco-editor/languages/definitions/javascript/register.js';

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "cpp-ex-012",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Когда хватит на самовар",
+  "purpose": "Считать, пока сумма не дойдёт до цели.",
+  "statement": "Сэм откладывает `perDay` монет в день, а каждый седьмой день тратит 5 на печенье. Сколько дней нужно, чтобы накопить не меньше `price`? Выведи `дней: <число>`.",
+  "starterCode": "#include <iostream>\n\nint main() {\n    int price = 100;\n    int perDay = 9;\n    int saved{};\n    int day{};\n    saved += perDay;\n    ++day;\n    std::cout << \"дней: \" << day << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "дней: 12\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "price = 100",
+          "to": "price = 30"
+        },
+        {
+          "from": "perDay = 9",
+          "to": "perDay = 1"
+        }
+      ],
+      "expectedStdout": "дней: 90\n"
+    }
+  ],
+  "hints": [
+    "Повторов заранее не знаешь: бери `while (saved < price)`.",
+    "Седьмой день: `day % 7 == 0`.",
+    "if (day % 7 == 0) saved -= 5;"
+  ],
+  "solution": "#include <iostream>\n\nint main() {\n    int price = 100;\n    int perDay = 9;\n    int saved{};\n    int day{};\n    while (saved < price) {\n        ++day;\n        saved += perDay;\n        if (day % 7 == 0) saved -= 5;\n    }\n    std::cout << \"дней: \" << day << '\\n';\n}\n",
+  "explanation": "Если печенье дороже недели работы, цикл не закончится никогда. Здесь `perDay` не меньше единицы, и за неделю остаётся хотя бы две монеты.",
+  "difficulty": "medium"
+}

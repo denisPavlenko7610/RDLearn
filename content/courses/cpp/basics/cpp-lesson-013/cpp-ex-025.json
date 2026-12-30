@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "cpp-ex-025",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Свет только на время",
+  "purpose": "Ограничить жизнь переменной своим блоком.",
+  "statement": "Лампа `desk` должна погаснуть до строки `ужин`, а `hall` в самом конце. Порядок строк менять не надо, добавь блок.",
+  "starterCode": "#include <iostream>\n#include <string>\n\nstruct Lamp {\n    std::string name;\n    Lamp(std::string n) : name(n) { std::cout << \"+ \" << name << '\\n'; }\n    ~Lamp() { std::cout << \"- \" << name << '\\n'; }\n};\n\nint main() {\n    Lamp hall(\"холл\");\n    Lamp desk(\"стол\");\n    std::cout << \"работаем\\n\";\n    std::cout << \"ужин\\n\";\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "+ холл\n+ стол\nработаем\n- стол\nужин\n- холл\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"стол\"",
+          "to": "\"верстак\""
+        }
+      ],
+      "expectedStdout": "+ холл\n+ верстак\nработаем\n- верстак\nужин\n- холл\n"
+    }
+  ],
+  "hints": [
+    "Лишние `{ }` можно поставить где угодно.",
+    "Внутри блока окажутся `desk` и `работаем`.",
+    "{ Lamp desk(\"стол\"); std::cout << \"работаем\\n\"; }"
+  ],
+  "solution": "#include <iostream>\n#include <string>\n\nstruct Lamp {\n    std::string name;\n    Lamp(std::string n) : name(n) { std::cout << \"+ \" << name << '\\n'; }\n    ~Lamp() { std::cout << \"- \" << name << '\\n'; }\n};\n\nint main() {\n    Lamp hall(\"холл\");\n    {\n        Lamp desk(\"стол\");\n        std::cout << \"работаем\\n\";\n    }\n    std::cout << \"ужин\\n\";\n}\n",
+  "explanation": "Так же держат замок `std::lock_guard`: взяли, сделали, на скобке отпустили.",
+  "difficulty": "easy"
+}

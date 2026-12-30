@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "cpp-ex-008",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Осторожный кошелёк",
+  "purpose": "Проверить переполнение до сложения.",
+  "statement": "В кошельке `coins`, приходит `gift`. Если сумма не влезет в `int`, выведи `кошелёк полон`, иначе выведи новую сумму. Оба числа не отрицательные.",
+  "starterCode": "#include <iostream>\n#include <limits>\n\nint main() {\n    const int max = std::numeric_limits<int>::max();\n    int coins = 1'000'000'000;\n    int gift = 500;\n    std::cout << coins + max << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1000000500\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "gift = 500",
+          "to": "gift = 2'000'000'000"
+        }
+      ],
+      "expectedStdout": "кошелёк полон\n"
+    }
+  ],
+  "hints": [
+    "Предел это `std::numeric_limits<int>::max()`.",
+    "Сравни `gift` с тем, сколько ещё влезет: `max - coins`.",
+    "if (gift > max - coins) {"
+  ],
+  "solution": "#include <iostream>\n#include <limits>\n\nint main() {\n    const int max = std::numeric_limits<int>::max();\n    int coins = 1'000'000'000;\n    int gift = 500;\n    if (gift > max - coins) {\n        std::cout << \"кошелёк полон\\n\";\n    } else {\n        std::cout << coins + gift << '\\n';\n    }\n}\n",
+  "explanation": "Вычитание переполниться не может: оба числа не отрицательные. Поэтому такая проверка честная.",
+  "difficulty": "medium"
+}

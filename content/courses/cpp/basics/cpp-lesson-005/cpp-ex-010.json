@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "cpp-ex-010",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Светофор станции",
+  "purpose": "Развести варианты enum class через switch.",
+  "statement": "Для `light` выведи: `red` это `стой`, `yellow` это `жди`, `green` это `иди`. Напиши `switch` без `default`.",
+  "starterCode": "#include <iostream>\n\nenum class Light { red, yellow, green };\n\nint main() {\n    Light light = Light::yellow;\n    if (light == Light::red) {\n        std::cout << \"стой\\n\";\n    }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "жди\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Light light = Light::yellow",
+          "to": "Light light = Light::green"
+        }
+      ],
+      "expectedStdout": "иди\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "Light light = Light::yellow",
+          "to": "Light light = Light::red"
+        }
+      ],
+      "expectedStdout": "стой\n"
+    }
+  ],
+  "hints": [
+    "Каждый случай пишется с именем типа: `case Light::red:`.",
+    "Не забудь `break`.",
+    "case Light::yellow:"
+  ],
+  "solution": "#include <iostream>\n\nenum class Light { red, yellow, green };\n\nint main() {\n    Light light = Light::yellow;\n    switch (light) {\n    case Light::red:\n        std::cout << \"стой\\n\";\n        break;\n    case Light::yellow:\n        std::cout << \"жди\\n\";\n        break;\n    case Light::green:\n        std::cout << \"иди\\n\";\n        break;\n    }\n}\n",
+  "explanation": "Забыл бы `green`, компилятор сказал бы об этом сам.",
+  "difficulty": "medium"
+}

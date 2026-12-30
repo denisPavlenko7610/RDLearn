@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "cpp-ex-907",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Лифт понимает с полуслова",
+  "purpose": "Сделать две перегрузки и значение по умолчанию.",
+  "request": {
+    "programId": "elevator-half-word",
+    "speaker": "delta",
+    "mood": "worried",
+    "text": "ЛИФТ НЕ ПОНИМАЕТ «НА ТРЕТИЙ» И «В СТОЛОВУЮ» ОДНОВРЕМЕННО. НУЖНЫ ДВЕ ФУНКЦИИ С ОДНИМ ИМЕНЕМ. Я УЖЕ УСТАЛА ОБЪЯСНЯТЬ.",
+    "after": {
+      "mood": "happy",
+      "text": "ЛИФТ ЕДЕТ В СТОЛОВУЮ БЕЗ ПРОСЬБЫ. ПОДОЗРЕВАЮ РЕНА."
+    },
+    "again": {
+      "mood": "surprised",
+      "text": "ЛИФТ СПРОСИЛ, СКОЛЬКО НАС. Я ОДНА. ОН НЕ ПОВЕРИЛ."
+    }
+  },
+  "statement": "Напиши две функции `goTo`. С числом: `еду на <этаж>`. С текстом `std::string` и числом людей `people`, по умолчанию `1`: `<место>, людей: <people>`.",
+  "starterCode": "#include <iostream>\n#include <string>\n\nvoid goTo(int floor) {\n    std::cout << floor << '\\n';\n}\n\nvoid goTo(std::string place, int people = 0) {\n    std::cout << place << people << '\\n';\n}\n\nint main() {\n    int floor = 3;\n    goTo(floor);\n    goTo(\"столовая\");\n    goTo(\"крыша\", 4);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "еду на 3\nстоловая, людей: 1\nкрыша, людей: 4\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "floor = 3",
+          "to": "floor = 12"
+        }
+      ],
+      "expectedStdout": "еду на 12\nстоловая, людей: 1\nкрыша, людей: 4\n"
+    }
+  ],
+  "hints": [
+    "Перегрузка различает функции по типам параметров.",
+    "Значение по умолчанию: `int people = 1`.",
+    "void goTo(const std::string& place, int people = 1) {"
+  ],
+  "solution": "#include <iostream>\n#include <string>\n\nvoid goTo(int floor) {\n    std::cout << \"еду на \" << floor << '\\n';\n}\n\nvoid goTo(const std::string& place, int people = 1) {\n    std::cout << place << \", людей: \" << people << '\\n';\n}\n\nint main() {\n    int floor = 3;\n    goTo(floor);\n    goTo(\"столовая\");\n    goTo(\"крыша\", 4);\n}\n",
+  "explanation": "Компилятор смотрит на аргументы и сам выбирает версию. Для `\"столовая\"` он ещё и превратит текст в `std::string`.",
+  "difficulty": "medium"
+}

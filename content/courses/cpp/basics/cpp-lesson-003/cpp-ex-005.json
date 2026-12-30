@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "cpp-ex-005",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Бейдж без запятой",
+  "purpose": "Прочитать имя целиком и число с новой строки.",
+  "statement": "В потоке `in` две строки: имя (может быть из нескольких слов) и возраст. Прочитай их и выведи `<имя>, <возраст>`.",
+  "starterCode": "#include <iostream>\n#include <sstream>\n#include <string>\n\nint main() {\n    std::istringstream in(\"Капитан Кай\" \"\\n\" \"25\");\n    std::string name;\n    int age{};\n    in >> name >> age;\n    std::cout << name << \", \" << age << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Капитан Кай, 25\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"Капитан Кай\"",
+          "to": "\"Дельта\""
+        },
+        {
+          "from": "\"25\"",
+          "to": "\"3\""
+        }
+      ],
+      "expectedStdout": "Дельта, 3\n"
+    }
+  ],
+  "hints": [
+    "Имя с пробелами читает `std::getline`.",
+    "После него число можно взять через `>>`.",
+    "std::getline(in, name);"
+  ],
+  "solution": "#include <iostream>\n#include <sstream>\n#include <string>\n\nint main() {\n    std::istringstream in(\"Капитан Кай\" \"\\n\" \"25\");\n    std::string name;\n    int age{};\n    std::getline(in, name);\n    in >> age;\n    std::cout << name << \", \" << age << '\\n';\n}\n",
+  "explanation": "Порядок важен. Если сначала прочитать число через `>>`, перед `getline` останется конец строки, и он вернёт пустоту.",
+  "difficulty": "easy"
+}

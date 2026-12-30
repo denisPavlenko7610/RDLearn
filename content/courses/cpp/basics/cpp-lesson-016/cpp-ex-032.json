@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "cpp-ex-032",
+  "locale": "ru",
+  "revision": 2,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Ранний выход",
+  "purpose": "Закрыть утечку на пути с ошибкой.",
+  "statement": "`check` берёт память и при плохих данных выходит раньше. Сделай так, чтобы память возвращалась на обоих путях.",
+  "starterCode": "#include <iostream>\n#include <vector>\n\nbool check(int value, int size) {\n    int* copy = new int[size];\n    copy[0] = value;\n    if (copy[0] < 0) return false;\n    delete[] copy;\n    return true;\n}\n\nint main() {\n    int value = -5;\n    std::cout << \"данные \" << (check(value, 100) ? \"годятся\" : \"плохие\") << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "данные плохие\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "value = -5",
+          "to": "value = 5"
+        }
+      ],
+      "expectedStdout": "данные годятся\n"
+    }
+  ],
+  "hints": [
+    "Один путь: освободить перед `return false`.",
+    "Другой способ лучше: взять `std::vector<int> copy(size);`, и `delete` не нужен.",
+    "delete[] copy;"
+  ],
+  "solution": "#include <iostream>\n#include <vector>\n\nbool check(int value, int size) {\n    std::vector<int> copy(size);\n    copy[0] = value;\n    return copy[0] >= 0;\n}\n\nint main() {\n    int value = -5;\n    std::cout << \"данные \" << (check(value, 100) ? \"годятся\" : \"плохие\") << '\\n';\n}\n",
+  "explanation": "С `vector` забыть уже нечего: он вернёт память при любом выходе. Для этого он и нужен.",
+  "difficulty": "medium"
+}

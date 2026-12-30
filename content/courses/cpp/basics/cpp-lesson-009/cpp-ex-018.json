@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "cpp-ex-018",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Починить каждого",
+  "purpose": "Изменить элементы списка и убрать лишние.",
+  "statement": "Прибавь каждому роботу 10 здоровья, но не выше 100. Потом убери тех, у кого стало ровно 100: они идут на смену. Остальных выведи через пробел.",
+  "starterCode": "#include <algorithm>\n#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> robots{95, 40, 90, 10};\n    for (auto hp : robots) {\n        hp += 10;\n    }\n    for (int hp : robots) {\n        std::cout << hp << ' ';\n    }\n    std::cout << \"| в ремонте \" << robots.size() << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "50 20 | в ремонте 2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{95, 40, 90, 10}",
+          "to": "{1, 100, 2}"
+        }
+      ],
+      "expectedStdout": "11 12 | в ремонте 2\n"
+    }
+  ],
+  "hints": [
+    "Менять элементы можно только по ссылке: `for (auto& hp : robots)`.",
+    "`std::min(hp + 10, 100)` не даст перелить.",
+    "std::erase(robots, 100);"
+  ],
+  "solution": "#include <algorithm>\n#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> robots{95, 40, 90, 10};\n    for (auto& hp : robots) {\n        hp = std::min(hp + 10, 100);\n    }\n    std::erase(robots, 100);\n    for (int hp : robots) {\n        std::cout << hp << ' ';\n    }\n    std::cout << \"| в ремонте \" << robots.size() << '\\n';\n}\n",
+  "explanation": "`std::min` лежит в `<algorithm>`, а `std::erase` приходит вместе с `<vector>`.",
+  "difficulty": "medium"
+}

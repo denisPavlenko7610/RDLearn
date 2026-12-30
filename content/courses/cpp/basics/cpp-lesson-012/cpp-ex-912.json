@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "cpp-ex-912",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Сортировка сидя",
+  "purpose": "Отсортировать по двум правилам сразу.",
+  "request": {
+    "programId": "sorting-while-sitting",
+    "speaker": "arsen",
+    "mood": "happy",
+    "text": "Грузим хрупкое последним, а внутри от тяжёлого к лёгкому. Скажи коробкам один раз, и пусть сами разбираются. Я посижу.",
+    "after": {
+      "mood": "laugh",
+      "text": "Встали как надо. Одна хрупкая плачет. А, нет, это я на неё сел."
+    },
+    "again": {
+      "mood": "proud",
+      "text": "Вторая машина готова. Я даже не вставал."
+    }
+  },
+  "statement": "Отсортируй: сначала не хрупкие, потом хрупкие; внутри каждой группы от тяжёлых к лёгким. Выведи названия через пробел.",
+  "starterCode": "#include <algorithm>\n#include <iostream>\n#include <string>\n#include <vector>\n\nstruct Box {\n    std::string title;\n    int weight;\n    bool isFragile;\n};\n\nint main() {\n    std::vector<Box> boxes{{\"vase\", 3, true}, {\"bolts\", 20, false}, {\"mirror\", 9, true}, {\"tea\", 1, false}};\n    std::ranges::sort(boxes, {}, &Box::weight);\n    for (const auto& box : boxes) std::cout << box.title << ' ';\n    std::cout << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "bolts tea mirror vase \n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{\"vase\", 3, true}",
+          "to": "{\"vase\", 3, false}"
+        }
+      ],
+      "expectedStdout": "bolts vase tea mirror \n"
+    }
+  ],
+  "hints": [
+    "Лямбда отвечает на вопрос «`a` раньше `b`?».",
+    "Если хрупкость разная, решает она: раньше тот, кто не хрупкий.",
+    "if (a.isFragile != b.isFragile) return b.isFragile;"
+  ],
+  "solution": "#include <algorithm>\n#include <iostream>\n#include <string>\n#include <vector>\n\nstruct Box {\n    std::string title;\n    int weight;\n    bool isFragile;\n};\n\nint main() {\n    std::vector<Box> boxes{{\"vase\", 3, true}, {\"bolts\", 20, false}, {\"mirror\", 9, true}, {\"tea\", 1, false}};\n    std::ranges::sort(boxes, [](const Box& a, const Box& b) {\n        if (a.isFragile != b.isFragile) return b.isFragile;\n        return a.weight > b.weight;\n    });\n    for (const auto& box : boxes) std::cout << box.title << ' ';\n    std::cout << '\\n';\n}\n",
+  "explanation": "При равных лямбда должна отвечать `false`. Напишешь `>=` вместо `>`, и сортировка вправе сойти с ума: это UB.",
+  "difficulty": "hard"
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "cpp-ex-034",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Передай другому",
+  "purpose": "Передать владение в функцию и обратно.",
+  "statement": "`Robot` получает инструмент через `take` и отдаёт через `give`. Почини обе функции: копировать хозяина нельзя. Инструмент должен вернуться в `main`.",
+  "starterCode": "#include <iostream>\n#include <memory>\n#include <string>\n#include <utility>\n\nstruct Tool {\n    std::string name;\n};\n\nstruct Robot {\n    std::unique_ptr<Tool> tool;\n\n    void take(std::unique_ptr<Tool> item) { tool = item; }\n    std::unique_ptr<Tool> give() { return tool; }\n};\n\nint main() {\n    Robot robot;\n    robot.take(std::make_unique<Tool>(\"паяльник\"));\n    std::cout << \"у робота \" << robot.tool->name << '\\n';\n    auto back = robot.give();\n    std::cout << \"вернул \" << back->name << \", у робота \" << (robot.tool ? \"ещё один\" : \"пусто\") << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "у робота паяльник\nвернул паяльник, у робота пусто\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"паяльник\"",
+          "to": "\"пила\""
+        }
+      ],
+      "expectedStdout": "у робота пила\nвернул пила, у робота пусто\n"
+    }
+  ],
+  "hints": [
+    "В поле кладут через `std::move(item)`.",
+    "Вернуть своё поле тоже можно через `std::move(tool)`.",
+    "std::unique_ptr<Tool> give() { return std::move(tool); }"
+  ],
+  "solution": "#include <iostream>\n#include <memory>\n#include <string>\n#include <utility>\n\nstruct Tool {\n    std::string name;\n};\n\nstruct Robot {\n    std::unique_ptr<Tool> tool;\n\n    void take(std::unique_ptr<Tool> item) { tool = std::move(item); }\n    std::unique_ptr<Tool> give() { return std::move(tool); }\n};\n\nint main() {\n    Robot robot;\n    robot.take(std::make_unique<Tool>(\"паяльник\"));\n    std::cout << \"у робота \" << robot.tool->name << '\\n';\n    auto back = robot.give();\n    std::cout << \"вернул \" << back->name << \", у робота \" << (robot.tool ? \"ещё один\" : \"пусто\") << '\\n';\n}\n",
+  "explanation": "После `give` у робота пусто: `tool` стал `nullptr`. Два хозяина не появились ни на миг.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "cpp-ex-019",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Кто голосовал",
+  "purpose": "Посчитать повторы словарём.",
+  "statement": "Посчитай, сколько голосов у каждого напитка, и выведи строки `<напиток>: <голоса>` по алфавиту.",
+  "starterCode": "#include <iostream>\n#include <map>\n#include <string>\n#include <vector>\n\nint main() {\n    std::vector<std::string> ballots{\"tea\", \"cocoa\", \"tea\"};\n    std::map<std::string, int> votes;\n    votes[ballots[0]] = 1;\n    for (const auto& [drink, count] : votes) {\n        std::cout << drink << \": \" << count << '\\n';\n    }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "cocoa: 1\ntea: 2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{\"tea\", \"cocoa\", \"tea\"}",
+          "to": "{\"water\", \"cola\", \"cola\", \"cola\"}"
+        }
+      ],
+      "expectedStdout": "cola: 3\nwater: 1\n"
+    }
+  ],
+  "hints": [
+    "Счётчик в словаре: `++votes[drink]`.",
+    "`std::map` сам держит алфавит.",
+    "for (const auto& [drink, count] : votes) {"
+  ],
+  "solution": "#include <iostream>\n#include <map>\n#include <string>\n#include <vector>\n\nint main() {\n    std::vector<std::string> ballots{\"tea\", \"cocoa\", \"tea\"};\n    std::map<std::string, int> votes;\n    for (const auto& drink : ballots) {\n        ++votes[drink];\n    }\n    for (const auto& [drink, count] : votes) {\n        std::cout << drink << \": \" << count << '\\n';\n    }\n}\n",
+  "explanation": "Нового напитка в словаре ещё нет, `[]` создаёт его с нулём, и `++` делает единицу.",
+  "difficulty": "easy"
+}

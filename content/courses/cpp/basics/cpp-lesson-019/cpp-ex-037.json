@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "cpp-ex-037",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Сейф закроется сам",
+  "purpose": "Перенести уборку в деструктор.",
+  "statement": "Класс `Music` включает музыку, а выключить забывают при раннем выходе. Перенеси выключение в деструктор и убери ручные вызовы.",
+  "starterCode": "#include <iostream>\n\nclass Music {\npublic:\n    Music() { std::cout << \"музыка\\n\"; }\n    void stop() { std::cout << \"тишина\\n\"; }\n};\n\nvoid party(int guests) {\n    Music music;\n    if (guests == 0) {\n        std::cout << \"никого\\n\";\n        return;\n    }\n    std::cout << \"танцуют \" << guests << '\\n';\n    music.stop();\n}\n\nint main() {\n    int guests = 0;\n    party(guests);\n    std::cout << \"спим\\n\";\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "музыка\nникого\nтишина\nспим\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "guests = 0",
+          "to": "guests = 5"
+        }
+      ],
+      "expectedStdout": "музыка\nтанцуют 5\nтишина\nспим\n"
+    }
+  ],
+  "hints": [
+    "Деструктор пишется `~Music()`.",
+    "Ручной вызов `music.stop();` больше не нужен.",
+    "~Music() { std::cout << \"тишина\\n\"; }"
+  ],
+  "solution": "#include <iostream>\n\nclass Music {\npublic:\n    Music() { std::cout << \"музыка\\n\"; }\n    ~Music() { std::cout << \"тишина\\n\"; }\n};\n\nvoid party(int guests) {\n    Music music;\n    if (guests == 0) {\n        std::cout << \"никого\\n\";\n        return;\n    }\n    std::cout << \"танцуют \" << guests << '\\n';\n}\n\nint main() {\n    int guests = 0;\n    party(guests);\n    std::cout << \"спим\\n\";\n}\n",
+  "explanation": "`return` из середины тоже зовёт деструктор. Лишних строк в `party` не осталось.",
+  "difficulty": "easy"
+}

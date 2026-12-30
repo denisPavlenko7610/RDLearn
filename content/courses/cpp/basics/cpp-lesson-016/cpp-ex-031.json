@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "cpp-ex-031",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Верни на склад",
+  "purpose": "Освободить память ровно один раз.",
+  "statement": "Программа берёт два куска памяти и ни одного не возвращает. Добавь освобождение, чтобы проверка молчала.",
+  "starterCode": "#include <iostream>\n\nint main() {\n    int* tool = new int{7};\n    int* shelf = new int[3]{1, 2, 3};\n    std::cout << \"инструмент \" << *tool << \", на полке \" << shelf[0] + shelf[1] + shelf[2] << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "инструмент 7, на полке 6\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int{7}",
+          "to": "int{12}"
+        }
+      ],
+      "expectedStdout": "инструмент 12, на полке 6\n"
+    }
+  ],
+  "hints": [
+    "Одиночную вещь возвращает `delete`.",
+    "Массив возвращает `delete[]`.",
+    "delete[] shelf;"
+  ],
+  "solution": "#include <iostream>\n\nint main() {\n    int* tool = new int{7};\n    int* shelf = new int[3]{1, 2, 3};\n    std::cout << \"инструмент \" << *tool << \", на полке \" << shelf[0] + shelf[1] + shelf[2] << '\\n';\n    delete tool;\n    delete[] shelf;\n}\n",
+  "explanation": "Если перепутать `delete` и `delete[]`, проверка тоже это заметит. Попробуй.",
+  "difficulty": "easy"
+}

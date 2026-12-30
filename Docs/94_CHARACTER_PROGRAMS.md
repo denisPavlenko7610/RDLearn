@@ -1157,3 +1157,32 @@
 | Сэм | sam-round | nd-ex-918 |
 | Аравинд | detective-no-pages | nd-ex-919 |
 | Рен | ren-closes-canteen | nd-ex-920 |
+
+### C++: основы
+
+| Герой | Идентификатор программы | Задание |
+|---|---|---|
+| Рен | polite-robot | cpp-ex-901 |
+| Вера | flat-samovar | cpp-ex-902 |
+| Кай | badge-with-comma | cpp-ex-903 |
+| Аравинд | debt-to-sea | cpp-ex-904 |
+| Марк | everyone-is-ren | cpp-ex-905 |
+| Сэм | butter-instead-of-cocoa | cpp-ex-906 |
+| Дельта | elevator-half-word | cpp-ex-907 |
+| Иона | nine-journals | cpp-ex-908 |
+| Тимур | tenth-parcel | cpp-ex-909 |
+| Зоя | offended-dictionary | cpp-ex-910 |
+| Лада | coffee-machine-hand | cpp-ex-911 |
+| Арсен | sorting-while-sitting | cpp-ex-912 |
+| Иона | room-behind-back | cpp-ex-913 |
+| Тимур | thanks-for-the-walk | cpp-ex-914 |
+| Аравинд | eleventh-house | cpp-ex-915 |
+| Вера | silent-soldering-iron | cpp-ex-916 |
+| Вера | chair-with-kai | cpp-ex-917 |
+| Лада | robot-gym | cpp-ex-918 |
+| Марк | cat-wants-lawyer | cpp-ex-919 |
+| Арсен | second-piano | cpp-ex-920 |
+| Дельта | ren-is-a-device | cpp-ex-921 |
+| Мира | helicopter-for-lunch | cpp-ex-922 |
+| Вера | listed-but-missing | cpp-ex-923 |
+| Рен | byte-turns-right | cpp-ex-924 |

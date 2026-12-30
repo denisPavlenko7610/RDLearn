@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "cpp-ex-915",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Одиннадцатый домик",
+  "purpose": "Найти самый полный отрезок ряда, не выходя за край.",
+  "request": {
+    "programId": "eleventh-house",
+    "speaker": "aravind",
+    "mood": "thinking",
+    "text": "Ищу три домика подряд, где больше всего гостей: туда поставлю самовар. Смотри, не посчитай одиннадцатый. Он и так уже ужинал.",
+    "after": {
+      "mood": "happy",
+      "text": "Самовар стоит. Гостей прибавилось. Домик одиннадцать прислал ложку."
+    },
+    "again": {
+      "mood": "surprised",
+      "text": "Самовар переехал. Гости несли его сами, с песней."
+    }
+  },
+  "statement": "Найди три соседних домика с наибольшей суммой гостей. Выведи номер первого из них (с нуля) и сумму: `с <номер>: <сумма>`. При равенстве бери более раннюю тройку. Домиков не меньше трёх.",
+  "starterCode": "#include <iostream>\n#include <span>\n#include <vector>\n\nint sum(std::span<const int> part) {\n    int total = 0;\n    for (int people : part) total += people;\n    return total;\n}\n\nint main() {\n    std::vector<int> houses{1, 5, 2, 8, 3, 0, 4};\n    std::span<const int> row = houses;\n    std::size_t best = 0;\n    int most = sum(row);\n    std::cout << \"с \" << best << \": \" << most << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "с 1: 15\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{1, 5, 2, 8, 3, 0, 4}",
+          "to": "{9, 9, 0, 1, 1, 7}"
+        }
+      ],
+      "expectedStdout": "с 0: 18\n"
+    }
+  ],
+  "hints": [
+    "Последняя тройка начинается с `size() - 3`.",
+    "Кусок: `row.subspan(i, 3)`.",
+    "for (std::size_t i = 0; i + 3 <= row.size(); ++i) {"
+  ],
+  "solution": "#include <iostream>\n#include <span>\n#include <vector>\n\nint sum(std::span<const int> part) {\n    int total = 0;\n    for (int people : part) total += people;\n    return total;\n}\n\nint main() {\n    std::vector<int> houses{1, 5, 2, 8, 3, 0, 4};\n    std::span<const int> row = houses;\n    std::size_t best = 0;\n    int most = sum(row.first(3));\n    for (std::size_t i = 0; i + 3 <= row.size(); ++i) {\n        int people = sum(row.subspan(i, 3));\n        if (people > most) {\n            most = people;\n            best = i;\n        }\n    }\n    std::cout << \"с \" << best << \": \" << most << '\\n';\n}\n",
+  "explanation": "`i + 3 <= size` безопаснее, чем `i <= size - 3`: размер без знака, и для короткого ряда вычитание дало бы огромное число.",
+  "difficulty": "hard"
+}

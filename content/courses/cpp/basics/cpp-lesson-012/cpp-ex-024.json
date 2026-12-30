@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "cpp-ex-024",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Правило с порогом",
+  "purpose": "Захватить переменную в лямбду и передать её алгоритму.",
+  "statement": "Посчитай, сколько коробок тяжелее `limit`, и узнай, все ли легче 100. Выведи `тяжёлых: <число>, грузим: <1 или 0>`. Циклы не пиши.",
+  "starterCode": "#include <algorithm>\n#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> weights{40, 5, 12};\n    int limit = 10;\n    auto heavy = weights.size() + limit;\n    bool isSafe = false;\n    std::cout << \"тяжёлых: \" << heavy << \", грузим: \" << isSafe << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "тяжёлых: 2, грузим: 1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "limit = 10",
+          "to": "limit = 39"
+        }
+      ],
+      "expectedStdout": "тяжёлых: 1, грузим: 1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{40, 5, 12}",
+          "to": "{400, 1}"
+        }
+      ],
+      "expectedStdout": "тяжёлых: 1, грузим: 0\n"
+    }
+  ],
+  "hints": [
+    "Порог захватывают в скобках: `[limit]`.",
+    "«Все» это `std::ranges::all_of`.",
+    "std::ranges::count_if(weights, [limit](int w) { return w > limit; })"
+  ],
+  "solution": "#include <algorithm>\n#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> weights{40, 5, 12};\n    int limit = 10;\n    auto heavy = std::ranges::count_if(weights, [limit](int w) { return w > limit; });\n    bool isSafe = std::ranges::all_of(weights, [](int w) { return w < 100; });\n    std::cout << \"тяжёлых: \" << heavy << \", грузим: \" << isSafe << '\\n';\n}\n",
+  "explanation": "Без захвата лямбда не увидела бы `limit`: компилятор скажет, что переменная не захвачена.",
+  "difficulty": "medium"
+}

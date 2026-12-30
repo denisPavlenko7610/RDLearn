@@ -1,5 +1,7 @@
 import './frame/style.css';
 import AspNetWorker from './workers/aspnet.worker?worker';
+import CWorker from './workers/c.worker?worker';
+import CppWorker from './workers/cpp.worker?worker';
 import RuntimeWorker from './workers/runtime.worker?worker';
 import JavaScriptWorker from './workers/javascript.worker?worker';
 import LuaWorker from './workers/lua.worker?worker';
@@ -13,7 +15,7 @@ import {
     isRunnerRequest,
     runnerChannel,
     type RunnerLanguage,
-    type RunnerReply
+    type RunnerReply,
 } from '../../../packages/runner-protocol/protocol.ts';
 import {isWorkerLifecycleMessage, isWorkerResult} from './workers/protocol';
 
@@ -21,6 +23,8 @@ const appOrigin = import.meta.env.VITE_APP_ORIGIN || (import.meta.env.DEV ? 'htt
 const startupTimeoutMs = 120_000;
 
 const workers: Record<RunnerLanguage, new () => Worker> = {
+    c: CWorker,
+    cpp: CppWorker,
     csharp: RuntimeWorker,
     aspnet: AspNetWorker,
     python: PythonWorker,

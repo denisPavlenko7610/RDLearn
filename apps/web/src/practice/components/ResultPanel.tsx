@@ -294,7 +294,7 @@ export function ResultPanel({
                             <div key={i}>
                                 {explanation && <p className="compile-explanation">{explanation}</p>}
                                 <button
-                                    className="diagnostic"
+                                    className={diagnostic.severity === 'Warning' ? 'diagnostic is-warning' : 'diagnostic'}
                                     type="button"
                                     aria-label={messages.practice.diagnosticLocation(
                                         diagnostic.line,

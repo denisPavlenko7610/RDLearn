@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "cpp-ex-016",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Сколько копий",
+  "purpose": "Убрать лишние копии через const-ссылку.",
+  "statement": "Тип `Log` печатает `копия!`, когда его копируют. Сделай так, чтобы `countLines` прочитала журнал без копии и не могла его поменять.",
+  "starterCode": "#include <iostream>\n#include <string>\n\nstruct Log {\n    std::string first = \"старт\";\n    int lines = 3;\n    Log() = default;\n    Log(const Log& other) : first(other.first), lines(other.lines) { std::cout << \"копия!\\n\"; }\n};\n\nint countLines(Log log) {\n    return log.lines;\n}\n\nint main() {\n    Log log;\n    std::cout << log.first << \": \" << countLines(log) << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "старт: 3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"старт\"",
+          "to": "\"стоп\""
+        }
+      ],
+      "expectedStdout": "стоп: 3\n"
+    }
+  ],
+  "hints": [
+    "Меняется только параметр.",
+    "Обещание не менять пишется словом `const`.",
+    "int countLines(const Log& log) {"
+  ],
+  "solution": "#include <iostream>\n#include <string>\n\nstruct Log {\n    std::string first = \"старт\";\n    int lines = 3;\n    Log() = default;\n    Log(const Log& other) : first(other.first), lines(other.lines) { std::cout << \"копия!\\n\"; }\n};\n\nint countLines(const Log& log) {\n    return log.lines;\n}\n\nint main() {\n    Log log;\n    std::cout << log.first << \": \" << countLines(log) << '\\n';\n}\n",
+  "explanation": "Копия журнала это выделение памяти и перенос всех строк. В цикле игры на такие копии уходят кадры.",
+  "difficulty": "medium"
+}

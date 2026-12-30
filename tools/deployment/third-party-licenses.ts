@@ -23,11 +23,13 @@ export const components: readonly (readonly [title: string, file: string])[] = [
     ['Luau (MIT)', 'luau.txt'],
     ['CPython (PSF License)', 'cpython.txt'],
     ['Software incorporated into CPython', 'cpython-incorporated.rst'],
+    ['LLVM: Clang, LLD, libc++, libc++abi, libunwind (Apache 2.0 with LLVM exceptions)', 'llvm.txt'],
+    ['wasi-libc, the C library of C and C++ programs (Apache 2.0 with LLVM exceptions, MIT)', 'wasi-libc.txt'],
     ['Visual Studio Code Codicons, icons inside Monaco Editor (CC BY 4.0)', 'vscode-codicons.txt'],
 ];
 
 /** For packages published without a license file. */
-const sharedTexts: Record<string, string> = {'Apache-2.0': 'apache-2.0.txt', 'MPL-2.0': 'pyodide.txt'};
+const sharedTexts: Record<string, string> = {'Apache-2.0': 'apache-2.0.txt', 'MPL-2.0': 'pyodide.txt', ISC: 'isc-yowasp.txt'};
 
 export interface Package {
     name: string;

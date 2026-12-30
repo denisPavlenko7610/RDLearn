@@ -67,6 +67,22 @@ const languages = {
         runtime: 'PostgreSQL 19 · PGlite · WASM',
         highlighting: 'pgsql',
     },
+    cpp: {
+        name: 'C++',
+        icon: 'C++',
+        fileName: 'main.cpp',
+        version: 'C++26',
+        runtime: 'Clang 22 · WASM',
+        readsInputWith: 'std::cin',
+    },
+    c: {
+        name: 'C',
+        icon: 'C',
+        fileName: 'main.c',
+        version: 'C23',
+        runtime: 'Clang 22 · WASM',
+        readsInputWith: 'scanf()',
+    },
 } as const satisfies Record<string, LanguageInfo>;
 
 export type RunnerLanguage = keyof typeof languages;

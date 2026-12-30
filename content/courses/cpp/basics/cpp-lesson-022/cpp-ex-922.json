@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "cpp-ex-922",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Вертолёт на обед",
+  "purpose": "Разобрать строки и собрать причины отказов.",
+  "request": {
+    "programId": "helicopter-for-lunch",
+    "speaker": "mira",
+    "mood": "worried",
+    "text": "Роботу пишут просьбы: «чай 2». А иногда «чай два» или просто «чай». Пусть считает хорошие и объясняет, что не так с плохими. Без сирен.",
+    "after": {
+      "mood": "happy",
+      "text": "Тишина. Робот вежливо сказал: «чай два: не число». Пилот доедает."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Попросили ноль чая. Робот задумался и позвал философа."
+    }
+  },
+  "statement": "`parse` возвращает `std::expected<int, std::string>`. Ошибки: `нет числа` (в строке нет пробела), `не число` (не разобралось), `мало` (меньше единицы). Вывод уже написан.",
+  "starterCode": "#include <expected>\n#include <iostream>\n#include <sstream>\n#include <string>\n#include <vector>\n\nstd::expected<int, std::string> parse(const std::string& text) {\n    return static_cast<int>(text.size());\n}\n\nint main() {\n    std::vector<std::string> wishes{\"чай 2\", \"чай два\", \"чай\", \"какао 5\"};\n    int total = 0;\n    for (const auto& wish : wishes) {\n        if (auto count = parse(wish)) total += *count;\n        else std::cout << wish << \": \" << count.error() << '\\n';\n    }\n    std::cout << \"всего чашек \" << total << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "чай два: не число\nчай: нет числа\nвсего чашек 7\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"чай 2\"",
+          "to": "\"чай 0\""
+        }
+      ],
+      "expectedStdout": "чай 0: мало\nчай два: не число\nчай: нет числа\nвсего чашек 5\n"
+    }
+  ],
+  "hints": [
+    "Причину заворачивают в `std::unexpected(\"…\")`.",
+    "Число бери через `std::istringstream in(text.substr(space + 1)); if (!(in >> count))`.",
+    "if (space == std::string::npos) return std::unexpected(\"нет числа\");"
+  ],
+  "solution": "#include <expected>\n#include <iostream>\n#include <sstream>\n#include <string>\n#include <vector>\n\nstd::expected<int, std::string> parse(const std::string& text) {\n    auto space = text.find(' ');\n    if (space == std::string::npos) return std::unexpected(\"нет числа\");\n    std::istringstream in(text.substr(space + 1));\n    int count{};\n    if (!(in >> count)) return std::unexpected(\"не число\");\n    if (count < 1) return std::unexpected(\"мало\");\n    return count;\n}\n\nint main() {\n    std::vector<std::string> wishes{\"чай 2\", \"чай два\", \"чай\", \"какао 5\"};\n    int total = 0;\n    for (const auto& wish : wishes) {\n        if (auto count = parse(wish)) total += *count;\n        else std::cout << wish << \": \" << count.error() << '\\n';\n    }\n    std::cout << \"всего чашек \" << total << '\\n';\n}\n",
+  "explanation": "Все отказы названы словами и живут в типе функции. Забыть про них труднее, чем про исключение.",
+  "difficulty": "hard"
+}

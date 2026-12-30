@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "cpp-ex-004",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Нельзя трогать",
+  "purpose": "Защитить значение словом const и посчитать по нему новое.",
+  "statement": "В банке 1024 винтика, одному роботу нужно `perRobot`. Объяви `const int total = 1024`, посчитай `robots` (сколько роботов хватит собрать) и `left` (сколько винтиков останется).",
+  "starterCode": "#include <iostream>\n\nint main() {\n    int perRobot = 100;\n    int robots{};\n    int left{};\n    std::cout << \"роботов \" << robots << \", винтиков \" << left << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "роботов 10, винтиков 24\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "perRobot = 100",
+          "to": "perRobot = 60"
+        }
+      ],
+      "expectedStdout": "роботов 17, винтиков 4\n"
+    }
+  ],
+  "hints": [
+    "Целое деление `/` отбрасывает остаток, а `%` его возвращает.",
+    "`int robots = total / perRobot;`",
+    "int left = total % perRobot;"
+  ],
+  "solution": "#include <iostream>\n\nint main() {\n    int perRobot = 100;\n    const int total = 1024;\n    int robots = total / perRobot;\n    int left = total % perRobot;\n    std::cout << \"роботов \" << robots << \", винтиков \" << left << '\\n';\n}\n",
+  "explanation": "`const` здесь не для компилятора, а для человека: сразу видно, что `total` дальше не поменяется.",
+  "difficulty": "easy"
+}

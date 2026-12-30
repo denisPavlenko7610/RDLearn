@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "cpp-ex-044",
+  "locale": "ru",
+  "revision": 2,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Свой вид беды",
+  "purpose": "Описать своё исключение и поймать его раньше общего.",
+  "statement": "Опиши `NoTea`, наследника `std::runtime_error`. `brew` бросает его, когда ложек меньше, чем чашек. В `main` поймай сначала `NoTea` (выведи `сходи в лавку: <what>`), потом остальные (`ошибка: <what>`).",
+  "starterCode": "#include <iostream>\n#include <stdexcept>\n#include <string>\n\nstruct NoTea {};\n\nint brew(int cups, int spoons) {\n    if (cups < 0) throw std::invalid_argument(\"чашек меньше нуля\");\n    return spoons - cups;\n}\n\nint main() {\n    try {\n        int left = brew(4, 1);\n        std::cout << \"осталось ложек \" << left << '\\n';\n    } catch (const std::exception& error) {\n        std::cout << \"ошибка: \" << error.what() << '\\n';\n    }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "сходи в лавку: не хватает ложек: 3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "brew(4, 1)",
+          "to": "brew(4, 9)"
+        }
+      ],
+      "expectedStdout": "осталось ложек 5\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "brew(4, 1)",
+          "to": "brew(-2, 1)"
+        }
+      ],
+      "expectedStdout": "ошибка: чашек меньше нуля\n"
+    }
+  ],
+  "hints": [
+    "`struct NoTea : std::runtime_error { using std::runtime_error::runtime_error; };`",
+    "`using` берёт готовые конструкторы родителя.",
+    "catch (const NoTea& error) {"
+  ],
+  "solution": "#include <iostream>\n#include <stdexcept>\n#include <string>\n\nstruct NoTea : std::runtime_error {\n    using std::runtime_error::runtime_error;\n};\n\nint brew(int cups, int spoons) {\n    if (cups < 0) throw std::invalid_argument(\"чашек меньше нуля\");\n    if (spoons < cups) throw NoTea(\"не хватает ложек: \" + std::to_string(cups - spoons));\n    return spoons - cups;\n}\n\nint main() {\n    try {\n        int left = brew(4, 1);\n        std::cout << \"осталось ложек \" << left << '\\n';\n    } catch (const NoTea& error) {\n        std::cout << \"сходи в лавку: \" << error.what() << '\\n';\n    } catch (const std::exception& error) {\n        std::cout << \"ошибка: \" << error.what() << '\\n';\n    }\n}\n",
+  "explanation": "Если поменять `catch` местами, `NoTea` поймает общий, и лавка не понадобится. Компилятор об этом предупредит.",
+  "difficulty": "medium"
+}

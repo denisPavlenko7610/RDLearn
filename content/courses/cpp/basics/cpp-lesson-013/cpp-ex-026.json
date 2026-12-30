@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "cpp-ex-026",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Стопка без потолка",
+  "purpose": "Дать рекурсии конец.",
+  "statement": "`total(n)` складывает числа от 1 до `n`, вызывая саму себя, и не умеет останавливаться. Добавь условие выхода. Для `n` меньше единицы ответ `0`.",
+  "starterCode": "#include <iostream>\n\nint total(int n) {\n    return n + total(n - 1);\n}\n\nint main() {\n    int n = 4;\n    std::cout << total(n) << ' ' << total(-3) << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "10 0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "n = 4",
+          "to": "n = 100"
+        }
+      ],
+      "expectedStdout": "5050 0\n"
+    }
+  ],
+  "hints": [
+    "Рекурсии нужен случай, где она себя не зовёт.",
+    "Проверка стоит первой строкой.",
+    "if (n < 1) return 0;"
+  ],
+  "solution": "#include <iostream>\n\nint total(int n) {\n    if (n < 1) return 0;\n    return n + total(n - 1);\n}\n\nint main() {\n    int n = 4;\n    std::cout << total(n) << ' ' << total(-3) << '\\n';\n}\n",
+  "explanation": "Каждый вызов занимает место в стеке. Для миллиона чисел честнее обычный цикл.",
+  "difficulty": "medium"
+}

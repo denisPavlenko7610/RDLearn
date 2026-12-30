@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "cpp-ex-906",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Масло вместо какао",
+  "purpose": "Нарисовать фигуру вложенными циклами.",
+  "request": {
+    "programId": "butter-instead-of-cocoa",
+    "speaker": "sam",
+    "mood": "worried",
+    "text": "Нужна горка из чашек для праздника: сверху одна, ниже на две больше. Робот ставит их столбиком и падает вместе с ними. Нарисуй ему, как надо.",
+    "after": {
+      "mood": "happy",
+      "text": "Горка стоит! Робот гордится и не дышит. Он и так не дышал."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Горка выше робота. Он принёс стремянку и смотрит на меня."
+    }
+  },
+  "statement": "Нарисуй горку высотой `rows` из знаков `*`. В ряду `r` (считая с 1) стоит `2 * r - 1` чашек, а перед ними `rows - r` пробелов.",
+  "starterCode": "#include <iostream>\n#include <string>\n\nint main() {\n    int rows = 3;\n    for (int r = 1; r <= rows; ++r) {\n        std::cout << \"*\\n\";\n    }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "  *\n ***\n*****\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "rows = 3",
+          "to": "rows = 5"
+        }
+      ],
+      "expectedStdout": "    *\n   ***\n  *****\n *******\n*********\n"
+    }
+  ],
+  "hints": [
+    "Внешний цикл идёт по рядам, внутри два коротких цикла: пробелы и чашки.",
+    "Готовый ряд знаков даёт и `std::string(n, '*')`.",
+    "std::cout << std::string(rows - r, ' ') << std::string(2 * r - 1, '*') << '\\n';"
+  ],
+  "solution": "#include <iostream>\n#include <string>\n\nint main() {\n    int rows = 3;\n    for (int r = 1; r <= rows; ++r) {\n        std::cout << std::string(rows - r, ' ') << std::string(2 * r - 1, '*') << '\\n';\n    }\n}\n",
+  "explanation": "`std::string(5, '*')` это пять звёздочек. Круглые скобки важны: с фигурными получились бы два знака.",
+  "difficulty": "hard"
+}

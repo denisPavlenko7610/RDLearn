@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "cpp-ex-903",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Почтовый адрес",
+  "purpose": "Разделить строку по знаку через find и substr.",
+  "request": {
+    "programId": "badge-with-comma",
+    "speaker": "kai",
+    "mood": "thinking",
+    "text": "Письма приходят на «kai@horizon». Почтальон просит отдельно имя и отдельно корабль. А если собаки нет, пусть так и скажет. Собаку я люблю, но в адресе она одна.",
+    "after": {
+      "mood": "happy",
+      "text": "Письмо дошло! Там счёт за самовар."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Теперь почтальон хвалит адрес. И требует деньги."
+    }
+  },
+  "statement": "Раздели `address` по знаку `@`. Выведи `имя: <до знака>` и `корабль: <после знака>`. Если `@` нет, выведи `нет собаки`.",
+  "starterCode": "#include <iostream>\n#include <string>\n\nint main() {\n    std::string address = \"kai@horizon\";\n    std::cout << \"имя: \" << address << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "имя: kai\nкорабль: horizon\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"kai@horizon\"",
+          "to": "\"sam@kitchen\""
+        }
+      ],
+      "expectedStdout": "имя: sam\nкорабль: kitchen\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"kai@horizon\"",
+          "to": "\"horizon\""
+        }
+      ],
+      "expectedStdout": "нет собаки\n"
+    }
+  ],
+  "hints": [
+    "`address.find('@')` вернёт место или `std::string::npos`.",
+    "`substr(0, at)` это начало, `substr(at + 1)` это хвост.",
+    "auto at = address.find('@');"
+  ],
+  "solution": "#include <iostream>\n#include <string>\n\nint main() {\n    std::string address = \"kai@horizon\";\n    auto at = address.find('@');\n    if (at == std::string::npos) {\n        std::cout << \"нет собаки\\n\";\n    } else {\n        std::cout << \"имя: \" << address.substr(0, at) << '\\n';\n        std::cout << \"корабль: \" << address.substr(at + 1) << '\\n';\n    }\n}\n",
+  "explanation": "`substr` с одним числом берёт всё до конца строки.",
+  "difficulty": "hard"
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "cpp-ex-028",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Найти или честно сказать",
+  "purpose": "Вернуть адрес найденного или nullptr.",
+  "statement": "Напиши `heaviest`: она возвращает адрес самой тяжёлой посылки, а для пустого списка `nullptr`.",
+  "starterCode": "#include <iostream>\n#include <string>\n#include <vector>\n\nstruct Parcel {\n    std::string title;\n    int weight;\n};\n\nconst Parcel* heaviest(const std::vector<Parcel>& parcels) {\n    return parcels.empty() ? nullptr : &parcels[0];\n}\n\nint main() {\n    std::vector<Parcel> parcels{{\"vase\", 3}, {\"bolts\", 20}, {\"tea\", 1}};\n    if (const Parcel* parcel = heaviest(parcels)) {\n        std::cout << parcel->title << '\\n';\n    }\n    std::cout << (heaviest({}) == nullptr ? \"пусто\" : \"что-то есть\") << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "bolts\nпусто\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{\"vase\", 3}",
+          "to": "{\"vase\", 30}"
+        }
+      ],
+      "expectedStdout": "vase\nпусто\n"
+    }
+  ],
+  "hints": [
+    "Заведи `const Parcel* found = nullptr;`.",
+    "Обновляй, если ещё пусто или эта тяжелее.",
+    "if (!found || parcel.weight > found->weight) found = &parcel;"
+  ],
+  "solution": "#include <iostream>\n#include <string>\n#include <vector>\n\nstruct Parcel {\n    std::string title;\n    int weight;\n};\n\nconst Parcel* heaviest(const std::vector<Parcel>& parcels) {\n    const Parcel* found = nullptr;\n    for (const auto& parcel : parcels) {\n        if (!found || parcel.weight > found->weight) found = &parcel;\n    }\n    return found;\n}\n\nint main() {\n    std::vector<Parcel> parcels{{\"vase\", 3}, {\"bolts\", 20}, {\"tea\", 1}};\n    if (const Parcel* parcel = heaviest(parcels)) {\n        std::cout << parcel->title << '\\n';\n    }\n    std::cout << (heaviest({}) == nullptr ? \"пусто\" : \"что-то есть\") << '\\n';\n}\n",
+  "explanation": "Порядок важен: сначала `!found`. Если пусто, до `found->weight` дело не дойдёт.",
+  "difficulty": "medium"
+}

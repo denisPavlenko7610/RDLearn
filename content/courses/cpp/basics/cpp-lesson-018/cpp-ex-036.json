@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "cpp-ex-036",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Дверь с правилами",
+  "purpose": "Написать класс с закрытым полем и методами const.",
+  "statement": "Напиши класс `Door`: новая дверь закрыта. `open(int code)` открывает её, если код равен заданному в конструкторе. После трёх неверных кодов подряд дверь не открывается никакому. `isOpen()` отвечает, открыта ли.",
+  "starterCode": "#include <iostream>\n\nclass Door {\npublic:\n    explicit Door(int code) : code_(code) {}\n    void open(int code) { isOpen_ = code != code_; }\n    bool isOpen() const { return isOpen_; }\n\nprivate:\n    int code_;\n    bool isOpen_ = false;\n};\n\nint main() {\n    Door door(1234);\n    door.open(1);\n    door.open(2);\n    std::cout << door.isOpen();\n    door.open(1234);\n    std::cout << door.isOpen();\n\n    Door safe(7);\n    for (int guess : {1, 2, 3, 7}) safe.open(guess);\n    std::cout << safe.isOpen() << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "010\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "door.open(1234)",
+          "to": "door.open(9999)"
+        }
+      ],
+      "expectedStdout": "000\n"
+    }
+  ],
+  "hints": [
+    "Поля: `int code_;`, `int mistakes_ = 0;`, `bool isOpen_ = false;`.",
+    "Первой строкой `open`: если ошибок уже три, выйти.",
+    "if (mistakes_ >= 3) return;"
+  ],
+  "solution": "#include <iostream>\n\nclass Door {\npublic:\n    explicit Door(int code) : code_(code) {}\n\n    void open(int code) {\n        if (mistakes_ >= 3) return;\n        if (code == code_) {\n            isOpen_ = true;\n            mistakes_ = 0;\n        } else {\n            ++mistakes_;\n        }\n    }\n    bool isOpen() const { return isOpen_; }\n\nprivate:\n    int code_;\n    int mistakes_ = 0;\n    bool isOpen_ = false;\n};\n\nint main() {\n    Door door(1234);\n    door.open(1);\n    door.open(2);\n    std::cout << door.isOpen();\n    door.open(1234);\n    std::cout << door.isOpen();\n\n    Door safe(7);\n    for (int guess : {1, 2, 3, 7}) safe.open(guess);\n    std::cout << safe.isOpen() << '\\n';\n}\n",
+  "explanation": "Счётчик ошибок закрыт: снаружи его не обнулить. Поэтому правило «три попытки» нельзя обойти.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "cpp-ex-909",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Десятая посылка",
+  "purpose": "Безопасно достать элемент по месту и пройти список с шагом.",
+  "request": {
+    "programId": "tenth-parcel",
+    "speaker": "timur",
+    "mood": "thinking",
+    "text": "Мне дают номера посылок, а я отдаю названия. Иногда просят десятую, когда их три. Скажи «такой нет» и не заставляй Рена её нести.",
+    "after": {
+      "mood": "laugh",
+      "text": "Попросили минус первую. Рен уже пошёл искать."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Все посылки на месте. Рен ищет дальше, ему нравится."
+    }
+  },
+  "statement": "Для каждого номера из `orders` (люди считают с единицы) выведи `<номер>: <название>` или `<номер>: такой нет`. Номер может быть и нулём, и отрицательным.",
+  "starterCode": "#include <iostream>\n#include <string>\n#include <vector>\n\nint main() {\n    std::vector<std::string> parcels{\"чай\", \"болты\", \"гитара\"};\n    std::vector<int> orders{2, 10};\n    for (int order : orders) {\n        std::cout << order << \": \" << parcels.at(order) << '\\n';\n    }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2: болты\n10: такой нет\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{2, 10}",
+          "to": "{0, 3, -1}"
+        }
+      ],
+      "expectedStdout": "0: такой нет\n3: гитара\n-1: такой нет\n"
+    }
+  ],
+  "hints": [
+    "Место в списке на единицу меньше номера.",
+    "Размер удобно взять числом со знаком: `std::ssize(parcels)`.",
+    "if (order < 1 || order > std::ssize(parcels)) {"
+  ],
+  "solution": "#include <iostream>\n#include <string>\n#include <vector>\n\nint main() {\n    std::vector<std::string> parcels{\"чай\", \"болты\", \"гитара\"};\n    std::vector<int> orders{2, 10};\n    for (int order : orders) {\n        if (order < 1 || order > std::ssize(parcels)) {\n            std::cout << order << \": такой нет\\n\";\n        } else {\n            std::cout << order << \": \" << parcels[order - 1] << '\\n';\n        }\n    }\n}\n",
+  "explanation": "`size()` возвращает число без знака, и сравнение с отрицательным врёт: `-1` станет огромным. `std::ssize` отдаёт обычное число.",
+  "difficulty": "hard"
+}

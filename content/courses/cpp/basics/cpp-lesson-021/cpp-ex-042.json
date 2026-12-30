@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "cpp-ex-042",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Почему все молчат",
+  "purpose": "Найти ошибки, из-за которых работает чужая версия.",
+  "statement": "Все отвечают `...`. Найди причины: где-то нет `virtual`, где-то объект срезало. Исправь, чтобы каждый ответил по-своему.",
+  "starterCode": "#include <iostream>\n#include <string>\n\nstruct Device {\n    virtual ~Device() = default;\n    std::string answer() const { return \"...\"; }\n};\n\nstruct Lift : Device {\n    int floor;\n    Lift(int f) : floor(f) {}\n    std::string answer() const { return \"этаж \" + std::to_string(floor); }\n};\n\nvoid ask(Device device) {\n    std::cout << device.answer() << '\\n';\n}\n\nint main() {\n    Lift lift{3};\n    ask(lift);\n    ask(Device{});\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "этаж 3\n...\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Lift lift{3}",
+          "to": "Lift lift{8}"
+        }
+      ],
+      "expectedStdout": "этаж 8\n...\n"
+    }
+  ],
+  "hints": [
+    "`virtual` нужен в базовом классе.",
+    "Функция `ask` берёт устройство копией, и всё лишнее отрезает.",
+    "void ask(const Device& device) {"
+  ],
+  "solution": "#include <iostream>\n#include <string>\n\nstruct Device {\n    virtual ~Device() = default;\n    virtual std::string answer() const { return \"...\"; }\n};\n\nstruct Lift : Device {\n    int floor;\n    Lift(int f) : floor(f) {}\n    std::string answer() const override { return \"этаж \" + std::to_string(floor); }\n};\n\nvoid ask(const Device& device) {\n    std::cout << device.answer() << '\\n';\n}\n\nint main() {\n    Lift lift{3};\n    ask(lift);\n    ask(Device{});\n}\n",
+  "explanation": "Срезка не даёт даже предупреждения. Поэтому базовые классы с `virtual` передают только по ссылке.",
+  "difficulty": "medium"
+}

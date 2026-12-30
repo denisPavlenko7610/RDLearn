@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "cpp-ex-923",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "В каталоге есть",
+  "purpose": "Разнести класс на объявление и тела методов.",
+  "request": {
+    "programId": "listed-but-missing",
+    "speaker": "vera",
+    "mood": "thinking",
+    "text": "Склад надо разложить на два файла: что умеет, и как умеет. И пусть он не выдаёт того, чего нет. Рен уже идёт.",
+    "after": {
+      "mood": "laugh",
+      "text": "Рен попросил отвёртку. Склад сказал «нет». Рен попросил склад."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Второй склад такой же порядочный. Рен вздыхает у обоих."
+    }
+  },
+  "statement": "В `store.h` класс уже описан. Напиши в `store.cpp` тела: `put(name)` добавляет одну штуку, `take(name)` забирает одну и возвращает `true`, а если такого нет, возвращает `false`.",
+  "starterCode": "// store.h\n#pragma once\n#include <map>\n#include <string>\n\nclass Store {\npublic:\n    void put(const std::string& name);\n    bool take(const std::string& name);\n\nprivate:\n    std::map<std::string, int> count_;\n};\n\n// store.cpp\n#include \"store.h\"\n\nvoid Store::put(const std::string& name) {\n    count_[name] = 1;\n}\n\nbool Store::take(const std::string& name) {\n    return count_[name] > 0;\n}\n\n// main.cpp\n#include <iostream>\n#include \"store.h\"\n\nint main() {\n    Store store;\n    store.put(\"drill\");\n    store.put(\"saw\");\n    for (int i = 0; i < 3; ++i) {\n        std::cout << store.take(\"drill\") << ' ';\n    }\n    std::cout << store.take(\"lamp\") << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1 0 0 0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "store.put(\"saw\");",
+          "to": "store.put(\"drill\");"
+        }
+      ],
+      "expectedStdout": "1 1 0 0\n"
+    }
+  ],
+  "hints": [
+    "Метод снаружи класса пишется с именем: `void Store::put(…)`.",
+    "Проверь через `find`, чтобы не создать пустую запись.",
+    "bool Store::take(const std::string& name) {"
+  ],
+  "solution": "// store.h\n#pragma once\n#include <map>\n#include <string>\n\nclass Store {\npublic:\n    void put(const std::string& name);\n    bool take(const std::string& name);\n\nprivate:\n    std::map<std::string, int> count_;\n};\n\n// store.cpp\n#include \"store.h\"\n\nvoid Store::put(const std::string& name) {\n    ++count_[name];\n}\n\nbool Store::take(const std::string& name) {\n    auto it = count_.find(name);\n    if (it == count_.end() || it->second == 0) return false;\n    --it->second;\n    return true;\n}\n\n// main.cpp\n#include <iostream>\n#include \"store.h\"\n\nint main() {\n    Store store;\n    store.put(\"drill\");\n    store.put(\"saw\");\n    for (int i = 0; i < 3; ++i) {\n        std::cout << store.take(\"drill\") << ' ';\n    }\n    std::cout << store.take(\"lamp\") << '\\n';\n}\n",
+  "explanation": "Тем, кто пользуется складом, хватает заголовка. Внутри можно всё переписать, и их код не изменится.",
+  "difficulty": "hard"
+}

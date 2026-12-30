@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "cpp-ex-920",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Второе пианино",
+  "purpose": "Написать перемещение для класса со своим ресурсом.",
+  "request": {
+    "programId": "second-piano",
+    "speaker": "arsen",
+    "mood": "worried",
+    "text": "Ключ от подъезда один. Когда я отдаю его Ладе, у меня его быть не должно. Сейчас подъезд закрывают двое, и второй ломает замок.",
+    "after": {
+      "mood": "laugh",
+      "text": "Ключ у Лады, замок цел. Я стою на улице. Зато по правилам."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Второй подъезд, тот же фокус. Лада стоит на улице. Честно."
+    }
+  },
+  "statement": "Допиши перемещающий конструктор `Key`: новый ключ забирает `door_`, а у старого остаётся `0`. Деструктор закрывает дверь, только если `door_` не ноль. Каждую дверь закрывают ровно один раз.",
+  "starterCode": "#include <iostream>\n#include <utility>\n\nclass Key {\npublic:\n    explicit Key(int door) : door_(door) { std::cout << \"открыта \" << door_ << '\\n'; }\n    Key(Key&& other) noexcept : door_(other.door_) {}\n    ~Key() { std::cout << \"закрыта \" << door_ << '\\n'; }\n    int door() const { return door_; }\n\nprivate:\n    int door_;\n};\n\nint main() {\n    Key arsen(7);\n    {\n        Key lada = std::move(arsen);\n        std::cout << \"у Лады \" << lada.door() << '\\n';\n    }\n    std::cout << \"все ушли\\n\";\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "открыта 7\nу Лады 7\nзакрыта 7\nвсе ушли\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Key arsen(7)",
+          "to": "Key arsen(12)"
+        }
+      ],
+      "expectedStdout": "открыта 12\nу Лады 12\nзакрыта 12\nвсе ушли\n"
+    }
+  ],
+  "hints": [
+    "Забрать и обнулить помогает `std::exchange(other.door_, 0)`.",
+    "Не забудь `noexcept`.",
+    "Key(Key&& other) noexcept : door_(std::exchange(other.door_, 0)) {}"
+  ],
+  "solution": "#include <iostream>\n#include <utility>\n\nclass Key {\npublic:\n    explicit Key(int door) : door_(door) { std::cout << \"открыта \" << door_ << '\\n'; }\n    Key(Key&& other) noexcept : door_(std::exchange(other.door_, 0)) {}\n    ~Key() {\n        if (door_ != 0) std::cout << \"закрыта \" << door_ << '\\n';\n    }\n    int door() const { return door_; }\n\nprivate:\n    int door_;\n};\n\nint main() {\n    Key arsen(7);\n    {\n        Key lada = std::move(arsen);\n        std::cout << \"у Лады \" << lada.door() << '\\n';\n    }\n    std::cout << \"все ушли\\n\";\n}\n",
+  "explanation": "Объявлен перемещающий конструктор, значит, копия пропала сама. Именно этого и хотели.",
+  "difficulty": "hard"
+}

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "cpp-ex-902",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Коробки по росту",
+  "purpose": "Узнать размер типов и посчитать, сколько их влезет.",
+  "request": {
+    "programId": "flat-samovar",
+    "speaker": "vera",
+    "mood": "worried",
+    "text": "После самовара я всё мерю. Есть полка на столько-то байт. Сколько на неё встанет чисел `int`, а сколько `double`? Кай уже несёт чайник.",
+    "after": {
+      "mood": "proud",
+      "text": "Чисел `int` влезло вдвое больше. Чайник остался снаружи. Уже победа."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Полку взяли побольше. Чайник смотрит на неё с интересом."
+    }
+  },
+  "statement": "Для полки в `shelf` байт выведи строки `int: <сколько>`, `double: <сколько>` и `свободно: <байт>`, где свободно это остаток, если ставить только `double`. Размеры возьми через `sizeof`.",
+  "starterCode": "#include <iostream>\n\nint main() {\n    unsigned shelf = 100;\n    std::cout << \"int: \" << shelf << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "int: 25\ndouble: 12\nсвободно: 4\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "shelf = 100",
+          "to": "shelf = 64"
+        }
+      ],
+      "expectedStdout": "int: 16\ndouble: 8\nсвободно: 0\n"
+    }
+  ],
+  "hints": [
+    "`sizeof(int)` это размер одного числа в байтах.",
+    "Остаток: `shelf % sizeof(double)`.",
+    "std::cout << \"int: \" << shelf / sizeof(int) << '\\n';"
+  ],
+  "solution": "#include <iostream>\n\nint main() {\n    unsigned shelf = 100;\n    std::cout << \"int: \" << shelf / sizeof(int) << '\\n';\n    std::cout << \"double: \" << shelf / sizeof(double) << '\\n';\n    std::cout << \"свободно: \" << shelf % sizeof(double) << '\\n';\n}\n",
+  "explanation": "`sizeof` считает компилятор, в работающей программе остаётся готовое число.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "cpp-ex-040",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Забрать в поле",
+  "purpose": "Принять данные без лишних копий.",
+  "statement": "Класс `Truck` хранит список коробок. Сделай `load` так, чтобы переданный список переехал в поле, и допиши `unload`: он отдаёт список наружу, а в грузовике остаётся пусто.",
+  "starterCode": "#include <iostream>\n#include <string>\n#include <utility>\n#include <vector>\n\nusing Boxes = std::vector<std::string>;\n\nclass Truck {\npublic:\n    void load(Boxes boxes) { boxes.clear(); }\n    Boxes unload() { return boxes_; }\n    std::size_t count() const { return boxes_.size(); }\n\nprivate:\n    Boxes boxes_;\n};\n\nint main() {\n    Truck truck;\n    truck.load({\"чай\", \"самовар\"});\n    std::cout << \"в пути \" << truck.count() << '\\n';\n    Boxes home = truck.unload();\n    std::cout << \"дома \" << home.size() << \", в грузовике \" << truck.count() << \", первое \" << home[0] << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "в пути 2\nдома 2, в грузовике 0, первое чай\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{\"чай\", \"самовар\"}",
+          "to": "{\"гитара\"}"
+        }
+      ],
+      "expectedStdout": "в пути 1\nдома 1, в грузовике 0, первое гитара\n"
+    }
+  ],
+  "hints": [
+    "Параметр по значению уже свой: `boxes_ = std::move(boxes);`.",
+    "Забрать и оставить пусто: `std::exchange(boxes_, {})`.",
+    "return std::exchange(boxes_, {});"
+  ],
+  "solution": "#include <iostream>\n#include <string>\n#include <utility>\n#include <vector>\n\nusing Boxes = std::vector<std::string>;\n\nclass Truck {\npublic:\n    void load(Boxes boxes) { boxes_ = std::move(boxes); }\n    Boxes unload() { return std::exchange(boxes_, {}); }\n    std::size_t count() const { return boxes_.size(); }\n\nprivate:\n    Boxes boxes_;\n};\n\nint main() {\n    Truck truck;\n    truck.load({\"чай\", \"самовар\"});\n    std::cout << \"в пути \" << truck.count() << '\\n';\n    Boxes home = truck.unload();\n    std::cout << \"дома \" << home.size() << \", в грузовике \" << truck.count() << \", первое \" << home[0] << '\\n';\n}\n",
+  "explanation": "`std::exchange` кладёт новое значение и возвращает старое. После простого `std::move` пустота обещана не для каждого типа, а тут она точная.",
+  "difficulty": "medium"
+}

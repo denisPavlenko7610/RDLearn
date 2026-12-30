@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "cpp-ex-015",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Чашки меняются местами",
+  "purpose": "Изменить чужие переменные через ссылки.",
+  "statement": "Функция `swapCups` должна поменять значения двух чашек местами. Сейчас она меняет копии.",
+  "starterCode": "#include <iostream>\n\nvoid swapCups(int a, int b) {\n    int old = a;\n    a = b;\n    b = old;\n}\n\nint main() {\n    int tea = 1;\n    int coffee = 2;\n    swapCups(tea, coffee);\n    std::cout << \"чай \" << tea << \", кофе \" << coffee << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "чай 2, кофе 1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int tea = 1",
+          "to": "int tea = 5"
+        }
+      ],
+      "expectedStdout": "чай 2, кофе 5\n"
+    }
+  ],
+  "hints": [
+    "Не хватает двух знаков в заголовке.",
+    "Параметр-ссылка: `int& a`.",
+    "void swapCups(int& a, int& b) {"
+  ],
+  "solution": "#include <iostream>\n\nvoid swapCups(int& a, int& b) {\n    int old = a;\n    a = b;\n    b = old;\n}\n\nint main() {\n    int tea = 1;\n    int coffee = 2;\n    swapCups(tea, coffee);\n    std::cout << \"чай \" << tea << \", кофе \" << coffee << '\\n';\n}\n",
+  "explanation": "Готовая `std::swap` из `<utility>` работает так же и для любых типов.",
+  "difficulty": "easy"
+}
