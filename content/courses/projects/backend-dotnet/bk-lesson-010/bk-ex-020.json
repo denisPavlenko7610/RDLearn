@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "bk-ex-020",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Своя отмена или чужая",
+  "purpose": "Отличать остановку сервиса от медленного ответа",
+  "statement": "Метод `Work` ждёт дольше, чем ему разрешили. Допиши `Run(stopping, timeoutMs)`: если отменили снаружи — верни «закрываемся», если истекло время — «не дождались», если успел — «готово».",
+  "starterCode": "using System.Threading;\nusing System.Threading.Tasks;\n\nConsole.WriteLine(await Run(new CancellationToken(false), 20));\n\nstatic Task Work(CancellationToken cancel) => Task.Delay(200, cancel);\n\nstatic async Task<string> Run(CancellationToken stopping, int timeoutMs)\n{\n    // Два повода остановиться, и смысл у них разный\n    await Work(CancellationToken.None);\n    return \"готово\";\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "не дождались\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Run(new CancellationToken(false), 20)",
+          "to": "Run(new CancellationToken(true), 20)"
+        }
+      ],
+      "expectedStdout": "закрываемся\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "Run(new CancellationToken(false), 20)",
+          "to": "Run(new CancellationToken(false), 2000)"
+        }
+      ],
+      "expectedStdout": "готово\n"
+    }
+  ],
+  "hints": [
+    "Свяжи два источника: `CancellationTokenSource.CreateLinkedTokenSource(stopping, timeout.Token)`.",
+    "Лови `OperationCanceledException` и смотри, чей токен сработал.",
+    "`catch (OperationCanceledException) when (stopping.IsCancellationRequested)` стоит первым."
+  ],
+  "solution": "using System.Threading;\nusing System.Threading.Tasks;\n\nConsole.WriteLine(await Run(new CancellationToken(false), 20));\n\nstatic Task Work(CancellationToken cancel) => Task.Delay(200, cancel);\n\nstatic async Task<string> Run(CancellationToken stopping, int timeoutMs)\n{\n    using var timeout = new CancellationTokenSource(timeoutMs);\n    using var either = CancellationTokenSource.CreateLinkedTokenSource(stopping, timeout.Token);\n    try\n    {\n        await Work(either.Token);\n        return \"готово\";\n    }\n    catch (OperationCanceledException) when (stopping.IsCancellationRequested)\n    {\n        return \"закрываемся\";\n    }\n    catch (OperationCanceledException)\n    {\n        return \"не дождались\";\n    }\n}\n",
+  "explanation": "Два одинаковых исключения с разным смыслом различают по токену. Путаница здесь приводит к ложным тревогам при каждом перезапуске.",
+  "difficulty": "medium"
+}

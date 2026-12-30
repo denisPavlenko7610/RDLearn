@@ -169,6 +169,24 @@ public sealed class SiteTable : IEntityTypeConfiguration<Site>
 
 **`Guid.CreateVersion7()`.** Номер придумывает сама программа, не спрашивая базу, и по нему нельзя угадать соседний, как `/sites/17` → `/sites/18`. Обычный `Guid` случаен целиком, и новые строки ложатся в индекс вразброс. У седьмой версии в начале стоит время, поэтому свежие строки лежат рядом, а сортировка по номеру совпадает с порядком создания. Этим мы воспользуемся в следующем уроке.
 
+```csharp run
+using System.Collections.Generic;
+using System.Linq;
+
+var random = Enumerable.Range(0, 1000).Select(_ => Guid.NewGuid().ToString()).ToList();
+var version7 = new List<string>();
+for (int i = 0; i < 1000; i++)
+    version7.Add(Guid.CreateVersion7(DateTimeOffset.UnixEpoch.AddMilliseconds(i)).ToString());
+
+Console.WriteLine($"обычные идут по порядку: {random.SequenceEqual(random.Order(StringComparer.Ordinal))}");
+Console.WriteLine($"седьмая версия по порядку: {version7.SequenceEqual(version7.Order(StringComparer.Ordinal))}");
+```
+
+```text output
+обычные идут по порядку: False
+седьмая версия по порядку: True
+```
+
 **`NextCheckAt`.** Время следующей проверки лежит в базе, а не в таймере. Сервис перезапустился — и знает, что пропустил. Вспомни требование «перезапуск без пропуска проверок»: вот откуда взялось поле.
 
 **`IsDown` и `Streak`.** Это состояние автомата из пятого урока. Снаружи их можно поменять только вместе, через `Alert`, иначе однажды кто-нибудь обновит одно и забудет другое.

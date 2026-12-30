@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "id": "bk-ex-019",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Что сказать дежурному",
+  "purpose": "Переводить ответ сервера на человеческий язык",
+  "statement": "Напиши `Explain(status, milliseconds, limit)`: если времени ушло больше `limit` — «медленно», иначе для кодов 200–299 — «в порядке», 400–499 — «ошибка запроса», 500 и выше — «сломан сервер», остальное — «странный код».",
+  "starterCode": "Console.WriteLine(Explain(200, 120, 1000));\n\nstatic string Explain(int status, int milliseconds, int limit)\n{\n    // Время важнее кода\n    return \"странный код\";\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "в порядке\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Explain(200, 120, 1000)",
+          "to": "Explain(503, 90, 1000)"
+        }
+      ],
+      "expectedStdout": "сломан сервер\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "Explain(200, 120, 1000)",
+          "to": "Explain(200, 5000, 1000)"
+        }
+      ],
+      "expectedStdout": "медленно\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "Explain(200, 120, 1000)",
+          "to": "Explain(404, 10, 1000)"
+        }
+      ],
+      "expectedStdout": "ошибка запроса\n"
+    },
+    {
+      "id": "other-data-4",
+      "replace": [
+        {
+          "from": "Explain(200, 120, 1000)",
+          "to": "Explain(100, 10, 1000)"
+        }
+      ],
+      "expectedStdout": "странный код\n"
+    }
+  ],
+  "hints": [
+    "Какой вопрос задать первым: про время или про код?",
+    "`switch` умеет сравнивать: `>= 200 and < 300 => ...`.",
+    "Время проверь до `switch`."
+  ],
+  "solution": "Console.WriteLine(Explain(200, 120, 1000));\n\nstatic string Explain(int status, int milliseconds, int limit)\n{\n    if (milliseconds > limit)\n        return \"медленно\";\n    return status switch\n    {\n        >= 200 and < 300 => \"в порядке\",\n        >= 400 and < 500 => \"ошибка запроса\",\n        >= 500 => \"сломан сервер\",\n        _ => \"странный код\",\n    };\n}\n",
+  "explanation": "Порядок отвечает на вопрос, что важнее. Для человека страница, которая открывается минуту, не работает, какой бы код она ни вернула.",
+  "difficulty": "easy"
+}
