@@ -1,6 +1,6 @@
 import {readFileSync} from 'node:fs';
 import {expect, test, type Page} from '@playwright/test';
-import {replaceSource} from './monaco-helper';
+import {replaceSource} from './editor-helper';
 
 /** A sample exercise answers in place of a real one. */
 async function openSample(page: Page, name: string) {

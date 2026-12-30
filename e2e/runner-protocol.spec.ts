@@ -1,17 +1,6 @@
-import {expect, test, type Page} from "@playwright/test";
+import {expect, test} from "@playwright/test";
+import {replaceSource} from "./editor-helper";
 import {isRunnerMessage} from "../packages/runner-protocol/protocol.ts";
-
-async function replaceSource(page: Page, source: string) {
-    await expect(page.locator(".monaco-editor .view-lines")).toBeVisible();
-    await page.locator(".monaco-editor .view-lines").click();
-    await page.waitForFunction(() => Boolean((window as unknown as {monaco?: typeof import("monaco-editor")}).monaco?.editor.getEditors().length));
-    await page.evaluate((value) => {
-        const monaco = (window as unknown as {monaco: typeof import("monaco-editor")}).monaco;
-        const editor = monaco.editor.getEditors()[0];
-        if (!editor) throw new Error("Monaco editor not found");
-        editor.setValue(value);
-    }, source);
-}
 
 const exercises = [
     {
@@ -39,7 +28,6 @@ for (const {language, id, lesson, solution, output, loop} of exercises) {
             if (isRunnerMessage(value)) replies.push(value.type);
         });
         await page.addInitScript(() => {
-            Object.assign(window, {MonacoEnvironment: {globalAPI: true}});
             window.addEventListener("message", ({origin, source, data}) => {
                 const frame = document.querySelector<HTMLIFrameElement>('iframe[src^="http://127.0.0.1:5174"]');
                 if (origin === "http://127.0.0.1:5174" && source === frame?.contentWindow) {

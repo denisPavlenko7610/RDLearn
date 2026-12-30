@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {findOpenSnippets, placeSnippet} from '../../src/practice/editor/snippets.ts';
+import {findOpenSnippets, placeSnippet, toEditorTemplate} from '../../src/practice/editor/snippets.ts';
 
 const exercise = (id, extra = {}) => ({id, title: id, revision: 2, language: 'csharp', difficulty: 'easy', ...extra});
 const course = {
@@ -63,4 +63,8 @@ test('a block gets lines of its own', () => {
         template: '\n    if (${1:a})\n    {\n    }$0',
         atLineEnd: true,
     });
+});
+
+test('a repeated place keeps its text in the template of the editor', () => {
+    assert.equal(toEditorTemplate('for (int ${1:i} = 0; $1 < ${2:5}; $1++)$0'), 'for (int ${1:i} = 0; ${1:i} < ${2:5}; ${1:i}++)${}');
 });

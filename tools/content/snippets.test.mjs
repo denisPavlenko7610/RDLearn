@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { SnippetParser } from "../../node_modules/monaco-editor/esm/vs/editor/contrib/snippet/browser/snippetParser.js";
+import { snippet } from "@codemirror/autocomplete";
+import { EditorState } from "@codemirror/state";
+import { toEditorTemplate } from "../../apps/web/src/practice/editor/snippets.ts";
 import {
   expandSnippet,
   findSnippetProblems,
@@ -12,10 +14,18 @@ const snippets = readSnippets(
   new URL("../../content/courses/csharp/basic/", import.meta.url),
 );
 
-test("Monaco inserts exactly the text that the content tools compile", () => {
+/** What the editor of the site puts into an empty file. */
+function insert(code) {
+  let state = EditorState.create();
+  const editor = { state, dispatch: (transaction) => void (state = transaction.state) };
+  snippet(toEditorTemplate(code))(editor, null, 0, 0);
+  return state.doc.toString();
+}
+
+test("the editor inserts exactly the text that the content tools compile", () => {
   assert.ok(snippets.length > 0);
   for (const { id, code } of snippets) {
-    assert.equal(expandSnippet(code), new SnippetParser().parse(code).toString(), id);
+    assert.equal(expandSnippet(code), insert(code), id);
   }
 });
 

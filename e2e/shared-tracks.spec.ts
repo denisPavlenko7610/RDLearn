@@ -1,10 +1,10 @@
 import { expect, test } from "@playwright/test";
 import { openDirection } from "./direction-card";
-import { replaceSource } from "./monaco-helper";
+import { replaceSource } from "./editor-helper";
 import { readSolution } from "./solutions";
 
 test("one completed lesson counts in both pilot directions and is stored once", async ({ page }) => {
-  const directions = ["C# / .NET-разработчик", "Unity-разработчик"];
+  const directions = ["Fullstack .NET-разработчик", "Unity-разработчик"];
   const progress = page.getByRole("region", { name: "Прогресс направления" });
   for (const title of directions) {
     const route = await openDirection(page, title);
@@ -19,7 +19,7 @@ test("one completed lesson counts in both pilot directions and is stored once", 
   for (const [index, id] of ["cs-ex-001", "cs-ex-002"].entries()) {
     if (index > 0) await page.goto("/practice/" + id);
     // The runner loads only after the editor gets focus.
-    await page.locator(".monaco-editor .view-lines").click();
+    await page.locator(".cm-content").click();
     await expect(page.locator(".runtime-status.online")).toBeVisible();
     await replaceSource(page, readSolution(id));
     await page.getByRole("button", { name: /Проверить$/ }).click();

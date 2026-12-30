@@ -1,5 +1,5 @@
 import {isRunnerLanguage, type RunnerLanguage} from '../../../../../packages/runner-protocol/languages.ts';
-import {useCallback, useEffect, useMemo, useRef, useState, type ReactNode} from 'react';
+import {lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode} from 'react';
 import {draftId, exerciseInLanguage, useCourseLanguage} from '../../learning/content/course-language.ts';
 import {LanguageChoice} from '../../learning/content/LanguageChoice';
 import {takePauseOffer} from '../../learning/journey/study-pause';
@@ -38,8 +38,7 @@ import {EditorPanel} from '../components/EditorPanel';
 import {ResultPanel} from '../components/ResultPanel';
 import {PracticeTasks} from '../components/PracticeTasks';
 import {ReplayInput} from '../components/ReplayInput';
-import {TerminalPanel} from '../terminal/TerminalPanel';
-import {checkTerminal, type TerminalGoal} from '../terminal/check';
+import type {TerminalGoal} from '../terminal/check';
 import {checkPage} from '../web-page/check';
 import {describePageProblem} from '../web-page/describe';
 import type {PageGoal} from '../../../../../packages/live-page/goals.ts';
@@ -49,6 +48,9 @@ import {checkLivePage} from '../live-page/check-live-page';
 import {findLivePageKind} from '../live-page/live-page-kind';
 import {LivePreview} from '../live-page/LivePreview';
 import '../../styles/App.css';
+
+/** The pretend computer with Git and Docker is large: only the exercises about commands load it. */
+const TerminalPanel = lazy(() => import('../terminal/TerminalPanel').then(module => ({default: module.TerminalPanel})));
 
 const playgroundStarterCode = `string name = "RDLearn";
 Console.WriteLine($"Hello, {name}!");`;
@@ -268,7 +270,9 @@ function PracticePage({
     const checkGoals = () => {
         if (!terminal || !exercise) return;
         const goals = exercise.tests as unknown as TerminalGoal[];
-        handleRunnerResult(checkTerminal(crypto.randomUUID(), terminal, goals, draft.source));
+        void import('../terminal/check').then(({checkTerminal}) =>
+            handleRunnerResult(checkTerminal(crypto.randomUUID(), terminal, goals, draft.source)),
+        );
     };
     const webPage = exercise?.kind === 'WebPage';
     const pageLanguage = webPage && isLivePageKind(exercise.language) ? exercise.language : undefined;
@@ -459,16 +463,18 @@ function PracticePage({
                         />
                     )}
                     {terminal ? (
-                        <TerminalPanel
-                            key={draftExerciseId}
-                            setup={terminal}
-                            source={draft.source}
-                            saveStatus={draft.saveStatus}
-                            disabled={!draft.draftLoaded}
-                            onSourceChange={handleSourceChange}
-                            onCheck={checkGoals}
-                            menu={exercise && <BookmarkToggle targetType="exercise" targetId={exercise.id} />}
-                        />
+                        <Suspense fallback={<div className="editor-loading">{messages.practice.loadingEditor}</div>}>
+                            <TerminalPanel
+                                key={draftExerciseId}
+                                setup={terminal}
+                                source={draft.source}
+                                saveStatus={draft.saveStatus}
+                                disabled={!draft.draftLoaded}
+                                onSourceChange={handleSourceChange}
+                                onCheck={checkGoals}
+                                menu={exercise && <BookmarkToggle targetType="exercise" targetId={exercise.id} />}
+                            />
+                        </Suspense>
                     ) : (
                         <EditorPanel
                             source={draft.source}

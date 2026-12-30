@@ -1,40 +1,34 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
+import {EditorState} from '@codemirror/state';
 import {revealDiagnostic} from '../../src/practice/editor/editor-navigation.ts';
 
-test('reveals a validated diagnostic position and focuses the editor', () => {
-    const calls = [];
-    const position = {lineNumber: 4, column: 8};
+/** The part of the editor view that needs no page. */
+function createEditor(doc) {
     const editor = {
-        getModel: () => ({
-            validatePosition: value => {
-                calls.push(['validate', value]);
-                return position;
-            },
-        }),
-        revealPositionInCenter: value => calls.push(['reveal', value]),
-        setPosition: value => calls.push(['position', value]),
-        focus: () => calls.push(['focus']),
+        state: EditorState.create({doc}),
+        focused: false,
+        dispatch: spec => void (editor.state = editor.state.update(spec).state),
+        focus: () => void (editor.focused = true),
     };
+    return editor;
+}
 
-    assert.equal(revealDiagnostic(editor, {line: 40, column: 80}), true);
-    assert.deepEqual(calls, [
-        ['validate', {lineNumber: 40, column: 80}],
-        ['reveal', position],
-        ['position', position],
-        ['focus'],
-    ]);
+test('puts the cursor where the message points and focuses the editor', () => {
+    const editor = createEditor('int a;\nint b = ;\n');
+    revealDiagnostic(editor, {line: 2, column: 9});
+    assert.equal(editor.state.selection.main.head, 'int a;\nint b = '.length);
+    assert.equal(editor.focused, true);
 });
 
-test('does not navigate when the editor has no model', () => {
-    const calls = [];
-    const editor = {
-        getModel: () => null,
-        revealPositionInCenter: value => calls.push(['reveal', value]),
-        setPosition: value => calls.push(['position', value]),
-        focus: () => calls.push(['focus']),
-    };
-
-    assert.equal(revealDiagnostic(editor, {line: 1, column: 1}), false);
-    assert.deepEqual(calls, []);
+test('keeps the cursor inside the text when the code is already shorter', () => {
+    const editor = createEditor('ab\ncd');
+    for (const [place, expected] of [
+        [{line: 40, column: 80}, 5],
+        [{line: 1, column: 80}, 2],
+        [{line: 0, column: 0}, 0],
+    ]) {
+        revealDiagnostic(editor, place);
+        assert.equal(editor.state.selection.main.head, expected);
+    }
 });

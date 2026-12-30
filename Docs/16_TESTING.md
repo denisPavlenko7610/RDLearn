@@ -21,7 +21,7 @@
 | Эталоны и границы на .NET 10                                                            | `npm run content:verify-dotnet`                            |
 | Примеры, предсказания и эталоны Lua | `npm run content:verify-lua` |
 | Эталоны, неверные ответы, границы, stdin, координаты диагностики и лимиты вывода в WASM | `npm run content:verify-wasm`                              |
-| Monaco, C#-подсветка, ввод и lazy-load в production Edge                                | `npm run web:verify-editor`                                |
+| Редактор, C#-подсветка, ввод и lazy-load в production Edge                                | `npm run web:verify-editor`                                |
 | Адаптивность страниц, сохранение прогресса и переход по закладке в production Edge      | `npm run web:verify-responsive`                            |
 | Количество и максимальный размер статических файлов сайтов                              | `npm run verify:static-artifacts`                          |
 | Зависимости                                                                             | `npm audit`                                                |
@@ -37,7 +37,7 @@ GitHub Actions workflow `.github/workflows/web-tests.yml` запускается
 отчёты CF-202–205 в `Docs/`. Для ручного production smoke
 используй [инструкцию по размещению](17_DEPLOYMENT.md#локальная-проверка-production).
 `web:verify-editor` запускается после `npm run build --workspace apps/web`; требуется Microsoft Edge (или путь через
-`RDLEARN_EDGE_PATH`). Проверка подтверждает, что главная не загружает Monaco, а `/playground` отображает и принимает ввод.
+`RDLEARN_EDGE_PATH`). Проверка подтверждает, что главная не загружает редактор, а `/playground` отображает и принимает ввод.
 `web:verify-responsive` также запускается после production-сборки и в Edge проверяет отсутствие горизонтального overflow
 на основных маршрутах при viewport 360, 768, 1024, 1440 и 1920 px, а на практике и в песочнице — долю ширины редактора,
 видимость кнопок и панели каждой мобильной вкладки. Нужен запущенный API на 5180 (`npm run dev:api`). Затем проверяет сохранение прогресса и закладки в IndexedDB после

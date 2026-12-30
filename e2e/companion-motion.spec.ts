@@ -26,7 +26,7 @@ test("companion reactions move only while motion is allowed and the tab is visib
   await setReaction("neutral");
   await expect.poll(animationName).toBe("none");
 
-  const editor = page.locator(".monaco-editor .view-lines");
+  const editor = page.locator(".cm-content");
   await expect(editor).toBeVisible({ timeout: 360_000 });
   await setReaction("proud", "passed");
   await expect.poll(animationName).toBe("companion-success");

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { replaceSource } from "./monaco-helper";
+import { replaceSource } from "./editor-helper";
 import { readSolution } from "./solutions";
 
 test("a topic opens by direct link, without finishing other courses or topics", async ({

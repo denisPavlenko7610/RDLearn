@@ -1136,6 +1136,26 @@ export const ru = {
     sourceReset: 'Сбросить код до стартовой версии? Все текущие изменения будут потеряны.',
     editor: {
         ariaLabel: 'Редактор кода',
+        /** Words of the search panel, which opens with Ctrl+F. */
+        phrases: {
+            Find: 'Найти',
+            Replace: 'Заменить на',
+            next: 'дальше',
+            previous: 'назад',
+            all: 'все',
+            'match case': 'учитывать регистр',
+            regexp: 'регулярное выражение',
+            'by word': 'слово целиком',
+            replace: 'заменить',
+            'replace all': 'заменить все',
+            close: 'закрыть',
+            'current match': 'текущее совпадение',
+            'on line': 'в строке',
+            'replaced $ matches': 'заменено: $',
+            'replaced match on line $': 'заменено в строке $',
+            'Go to line': 'Перейти к строке',
+            go: 'перейти',
+        } as Record<string, string>,
         languages: {
             csharp: 'C#',
             cpp: 'C++',

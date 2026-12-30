@@ -56,13 +56,13 @@ test("learner completes the first C# exercise in the browser runtime", async ({
 
     const checkButton = page.getByRole("button", {name: /Проверить/});
     await expect(checkButton).toBeEnabled({timeout: 360_000});
-    const editor = page.locator(".monaco-editor .view-lines");
+    const editor = page.locator(".cm-content");
     await expect(editor).toBeVisible();
     await editor.click();
-    // Monaco follows the browser's user agent, and Playwright WebKit reports macOS.
+    // The editor follows the platform of the browser, and Playwright WebKit reports macOS.
     const isMac = await page.evaluate(() => navigator.userAgent.includes("Macintosh"));
     await page.keyboard.press(isMac ? "Meta+A" : "Control+A");
-    // insertText skips Monaco's suggestions, which can rewrite typed code.
+    // insertText skips the closing brackets that the editor adds to typed code.
     await page.keyboard.insertText('Console.WriteLine("WRONG");');
     await checkButton.click();
 
@@ -247,7 +247,7 @@ test("runner reports a network failure and recovers when runtime assets return",
     });
 
     await page.goto("/practice/cs-ex-001");
-    await page.locator(".monaco-editor .view-lines").click();
+    await page.locator(".cm-content").click();
     await expect(page.getByText("Не удалось загрузить среду C#.")).toBeVisible();
     await expect(
         page.getByRole("button", {name: "Повторить загрузку"}),
@@ -337,8 +337,8 @@ test("playground runs the starter and the learner's own program", async ({
     await runButton.click();
     await expect(page.locator(".stdout")).toHaveText("Hello, RDLearn!");
 
-    await page.locator(".monaco-editor .view-lines").click();
-    // Monaco follows the browser's user agent, and Playwright WebKit reports macOS.
+    await page.locator(".cm-content").click();
+    // The editor follows the platform of the browser, and Playwright WebKit reports macOS.
     const isMac = await page.evaluate(() => navigator.userAgent.includes("Macintosh"));
     await page.keyboard.press(isMac ? "Meta+A" : "Control+A");
     await page.keyboard.insertText(
@@ -510,7 +510,7 @@ test("a constant answer fails with other data and a changed data line is explain
 
     const isMac = await page.evaluate(() => navigator.userAgent.includes("Macintosh"));
     const check = async (source: string) => {
-        await page.locator(".monaco-editor .view-lines").click();
+        await page.locator(".cm-content").click();
         await page.keyboard.press(isMac ? "Meta+A" : "Control+A");
         await page.keyboard.insertText(source);
         await checkButton.click();
@@ -539,12 +539,12 @@ test("a constant answer fails with other data and a changed data line is explain
 
 // The runner is downloaded only after the learner starts working with code.
 async function loadRunner(page: Page) {
-    await page.locator(".monaco-editor .view-lines").click();
+    await page.locator(".cm-content").click();
     await expect(page.locator(".runtime-status.online")).toBeVisible({timeout: 360_000});
 }
 
 async function runInPlayground(page: Page, source: string) {
-    await page.locator(".monaco-editor .view-lines").click();
+    await page.locator(".cm-content").click();
     const isMac = await page.evaluate(() => navigator.userAgent.includes("Macintosh"));
     await page.keyboard.press(isMac ? "Meta+A" : "Control+A");
     await page.keyboard.insertText(source);
@@ -632,7 +632,7 @@ test("a runner with another protocol version is reported instead of loading fore
         }),
     );
     await page.goto("/practice/cs-ex-001");
-    await page.locator(".monaco-editor .view-lines").click();
+    await page.locator(".cm-content").click();
     await expect(page.getByText("Не удалось загрузить среду C#.")).toBeVisible({
         timeout: 30_000,
     });
@@ -733,7 +733,7 @@ test("a character stays beside the learner and reacts to the code", async ({page
 test("learned blocks open after their lesson and are inserted as one undo step", async ({page}) => {
     await page.goto("/practice/cs-ex-002");
     const blocks = page.getByRole("group", {name: "Мои блоки"});
-    await expect(page.locator(".monaco-editor .view-lines")).toBeVisible();
+    await expect(page.locator(".cm-content")).toBeVisible();
     await expect(blocks).toHaveCount(0);
 
     // Lessons 1 and 8 are finished, lesson 6 is only half done.
@@ -775,17 +775,11 @@ test("learned blocks open after their lesson and are inserted as one undo step",
     await page.goto("/playground");
     await expect(blocks.getByRole("button")).toHaveText(["Вывод", "for"]);
     const lines = () =>
-        page.locator(".monaco-editor .view-line").evaluateAll((elements) =>
-            elements
-                .map((element) => ({
-                    top: Number.parseFloat((element as HTMLElement).style.top),
-                    text: (element.textContent ?? "").replaceAll("\u00a0", " "),
-                }))
-                .sort((left, right) => left.top - right.top)
-                .map(({text}) => text),
+        page.locator(".cm-line").evaluateAll((elements) =>
+            elements.map((element) => (element.textContent ?? "").replaceAll("\u00a0", " ")),
         );
     const isMac = await page.evaluate(() => navigator.userAgent.includes("Macintosh"));
-    await page.locator(".monaco-editor .view-lines").click();
+    await page.locator(".cm-content").click();
     await page.keyboard.press(isMac ? "Meta+A" : "Control+A");
     await page.keyboard.insertText("int total = 0;");
 
@@ -1055,7 +1049,7 @@ test("a long sitting offers a break only under a solved exercise", async ({page}
         ),
     );
     const offer = page.getByRole("button", {name: "На сегодня хватит"});
-    const editor = page.locator(".monaco-editor .view-lines");
+    const editor = page.locator(".cm-content");
     await expect(editor).toBeVisible({timeout: 360_000});
     await editor.click();
     const isMac = await page.evaluate(() => navigator.userAgent.includes("Macintosh"));
@@ -1261,7 +1255,7 @@ test("practice keeps one main action, help in one place and rare actions in a me
     const output = page.locator("#practice-output");
     const code = 'Console.WriteLine("ONLINE"); Console.WriteLine("SYSTEM OK");';
     await page.getByRole("button", {name: "Код", exact: true}).click();
-    await page.locator(".monaco-editor .view-lines").click();
+    await page.locator(".cm-content").click();
     const isMac = await page.evaluate(() => navigator.userAgent.includes("Macintosh"));
     await page.keyboard.press(isMac ? "Meta+A" : "Control+A");
     await page.keyboard.press("Backspace");
@@ -1283,7 +1277,7 @@ test("practice keeps one main action, help in one place and rare actions in a me
     }
 
     await page.getByRole("button", {name: "Код", exact: true}).click();
-    await expect(page.locator(".monaco-editor .view-lines")).toContainText("SYSTEM");
+    await expect(page.locator(".cm-content")).toContainText("SYSTEM");
 });
 
 test("the course map shows the place, the way ahead and works without the story", async ({
@@ -1331,7 +1325,7 @@ test("the story line of a lesson is said once, when the lesson is completed", as
         await page.goto("/practice/" + id);
         const checkButton = page.getByRole("button", {name: /Проверить/});
         await expect(checkButton).toBeEnabled({timeout: 360_000});
-        const editor = page.locator(".monaco-editor .view-lines");
+        const editor = page.locator(".cm-content");
         await editor.click();
         const isMac = await page.evaluate(() => navigator.userAgent.includes("Macintosh"));
         await page.keyboard.press(isMac ? "Meta+A" : "Control+A");

@@ -49,7 +49,7 @@ test("navigation preserves an edited draft when leaving immediately", async ({
   page,
 }) => {
   await page.goto("/practice/cs-ex-001");
-  const editor = page.locator(".monaco-editor .view-lines");
+  const editor = page.locator(".cm-content");
   await editor.click();
   await page.keyboard.press("Control+A");
   await page.keyboard.insertText('Console.WriteLine("SAVED");');
@@ -59,7 +59,7 @@ test("navigation preserves an edited draft when leaving immediately", async ({
     .click();
   await expect(page).toHaveURL(/\/learn\/csharp-basic\/first-output$/);
   await page.goBack();
-  await expect(page.locator(".monaco-editor .view-lines")).toContainText(
+  await expect(page.locator(".cm-content")).toContainText(
     "SAVED",
   );
 });

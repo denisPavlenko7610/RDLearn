@@ -1,3 +1,4 @@
+import {lazy} from 'react';
 import {LessonCapacity} from './LessonCapacity';
 import {LessonDiagram} from './LessonDiagram';
 import {LessonLag} from './LessonLag';
@@ -6,7 +7,6 @@ import {LessonMotion} from './LessonMotion';
 import {LessonPlane} from './LessonPlane';
 import {LessonPrompt} from './LessonPrompt';
 import {LessonQuery} from './LessonQuery';
-import {LessonTerminal} from './LessonTerminal';
 import {LessonSteps} from './LessonSteps';
 import {LessonWalk} from './LessonWalk';
 import {parseCapacity} from './capacity.ts';
@@ -17,9 +17,11 @@ import {parseMotion} from './motions.ts';
 import {parsePlane} from './planes.ts';
 import {parsePrompt} from './prompt.ts';
 import {parseSteps} from './registry.ts';
-import {parseTerminal} from './terminal.ts';
 import {parseJoin, parseQuery} from './tables.ts';
 import {parseWalk} from './walk.ts';
+
+/** The pretend computer with Git and Docker is large, and few lessons have a terminal. */
+const LessonTerminal = lazy(() => import('./LessonTerminal'));
 
 /** Loaded on demand: most lessons have no picture. */
 export default function LessonVisual({kind, name, source}: {kind: VisualKind; name: string; source: string}) {
@@ -36,8 +38,7 @@ export default function LessonVisual({kind, name, source}: {kind: VisualKind; na
         return picture && <LessonQuery picture={picture} />;
     }
     if (kind === 'terminal') {
-        const picture = parseTerminal(name, source);
-        return picture && <LessonTerminal picture={picture} />;
+        return <LessonTerminal name={name} source={source} />;
     }
     if (kind === 'prompt') {
         const picture = parsePrompt(source);

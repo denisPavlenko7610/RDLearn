@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { replaceSource } from "./monaco-helper";
+import { replaceSource } from "./editor-helper";
 import { readSolution } from "./solutions";
 
 test("a character asks for a program and answers when it works", async ({

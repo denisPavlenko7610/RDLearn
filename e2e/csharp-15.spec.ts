@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { openHomeAfterIntroduction } from "./introduction";
-import { replaceSource } from "./monaco-helper";
+import { replaceSource } from "./editor-helper";
 
 test("the playground compiles C# 15 unions", async ({ page }) => {
   await openHomeAfterIntroduction(page);

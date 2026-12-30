@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("the frequency game replays previous guesses and resets for another round", async ({ page }) => {
   await page.goto("/practice/cs-ex-045");
-  const editor = page.locator(".monaco-editor .view-lines");
+  const editor = page.locator(".cm-content");
   await expect(editor).toBeVisible();
   page.on("dialog", dialog => dialog.accept());
   await page.getByRole("button", { name: "Ещё" }).click();

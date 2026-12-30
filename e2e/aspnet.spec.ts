@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { replaceSource } from "./monaco-helper";
+import { replaceSource } from "./editor-helper";
 import { readSolution } from "./solutions";
 
 const slow = { timeout: 360_000 };

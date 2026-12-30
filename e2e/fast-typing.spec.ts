@@ -5,7 +5,7 @@ test.use({trace: "off"});
 
 test("fast typing keeps every character in order", async ({page}) => {
     await page.goto("/playground");
-    const editor = page.locator(".monaco-editor .view-lines");
+    const editor = page.locator(".cm-content");
     await expect(page.locator("#runner-stdin")).toBeEnabled();
     await editor.click();
     const isMac = await page.evaluate(() => navigator.userAgent.includes("Macintosh"));

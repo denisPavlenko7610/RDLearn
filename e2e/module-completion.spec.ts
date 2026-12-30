@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { readFile } from "node:fs/promises";
-import { replaceSource } from "./monaco-helper";
+import { replaceSource } from "./editor-helper";
 import { readSolution } from "./solutions";
 
 test("shows module summary after the module is completed", async ({ page }) => {

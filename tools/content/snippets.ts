@@ -38,7 +38,7 @@ export function snippetProgram({
   return `${check.replace(blockMarker, () => expandSnippet(code))}\n`;
 }
 
-/** Problems the JSON schema cannot see. The syntax is a small part of Monaco snippets. */
+/** Problems the JSON schema cannot see. The syntax is a small part of the snippets of VS Code. */
 export function findSnippetProblems({
   code,
   check,

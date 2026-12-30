@@ -3,7 +3,7 @@ import { stripTypeScriptTypes } from "node:module";
 import { expect, test, type Page } from "@playwright/test";
 import { findLivePageKind } from "../apps/web/src/practice/live-page/live-page-kind.ts";
 import { livePageKinds } from "../packages/live-page/kinds.ts";
-import { replaceSource } from "./monaco-helper";
+import { replaceSource } from "./editor-helper";
 import { pageCourseDirectories } from "../tools/content/courses.ts";
 
 interface PageExercise {

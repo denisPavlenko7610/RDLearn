@@ -1,5 +1,5 @@
 import {expect, test} from "@playwright/test";
-import {replaceSource} from "./monaco-helper";
+import {replaceSource} from "./editor-helper";
 
 test("an algorithm is taught in the chosen language, and the choice stays for its exercises", async ({page}) => {
     await page.goto("/learn/algorithms/big-o-counting");
@@ -16,12 +16,12 @@ test("an algorithm is taught in the chosen language, and the choice stays for it
 
     await page.goto("/practice/alg-ex-003");
     await expect(choice.getByRole("radio", {name: "Python"})).toBeChecked();
-    await expect(page.locator(".monaco-editor .view-lines")).toContainText("closest = float");
+    await expect(page.locator(".cm-content")).toContainText("closest = float");
     await replaceSource(page, "print('5 6')");
 
     // Every language keeps its own code.
     await choice.getByRole("radio", {name: "JavaScript", exact: true}).check();
-    await expect(page.locator(".monaco-editor .view-lines")).toContainText("Infinity");
+    await expect(page.locator(".cm-content")).toContainText("Infinity");
     await choice.getByRole("radio", {name: "Python", exact: true}).check();
-    await expect(page.locator(".monaco-editor .view-lines")).toContainText("print('5 6')");
+    await expect(page.locator(".cm-content")).toContainText("print('5 6')");
 });

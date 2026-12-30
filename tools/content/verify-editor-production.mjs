@@ -190,34 +190,27 @@ try {
         hasApp: Boolean(document.querySelector('#root')?.children.length),
         editorResources: performance.getEntriesByType('resource')
             .map(resource => resource.name)
-            .filter(name => /CodeEditor|monaco|editor\\.api/i.test(name)),
+            .filter(name => /CodeEditor/i.test(name)),
     }))()`);
 
     await pageConnection.command('Page.navigate', {url: appUrl + '/playground'});
     await pageConnection.command('Emulation.setCPUThrottlingRate', {rate: 1});
     const playground = await waitForEvaluation(
         `(() => {
-            const editor = document.querySelector('.monaco-editor');
-            const tokens = editor?.querySelectorAll('.view-lines span[class*="mtk"]').length ?? 0;
-            const textareas = [...(editor?.querySelectorAll('textarea') ?? [])].map(input => ({
-                className: input.className,
-                ariaLabel: input.getAttribute('aria-label'),
-                role: input.getAttribute('role'),
-                readOnly: input.readOnly,
-            }));
+            const editor = document.querySelector('.cm-editor');
+            const tokens = editor?.querySelectorAll('.cm-line span[class]').length ?? 0;
             return {
                 ready: Boolean(editor && document.querySelector('#runner-stdin')),
                 editor: Boolean(editor),
                 editorClasses: editor?.className ?? null,
-                editorReadOnly: editor?.getAttribute('aria-readonly') ?? null,
+                editorReadOnly: editor?.querySelector('.cm-content')?.getAttribute('aria-readonly') ?? null,
                 tokenCount: tokens,
                 inputLabel: document.querySelector('label[for="runner-stdin"]')?.textContent?.trim() ?? null,
                 editorLabel: editor?.querySelector('[aria-label]')?.getAttribute('aria-label') ?? null,
-                textareas,
             };
         })()`,
         value => value?.ready && value.tokenCount > 0,
-        'Monaco editor, C# tokens, and stdin field',
+        'Code editor, C# tokens, and stdin field',
     );
     const databaseInfo = await evaluate(
         'indexedDB.databases ? indexedDB.databases().then(databases => databases.map(database => ({name: database.name, version: database.version}))) : "unsupported"',
@@ -229,11 +222,11 @@ try {
     const documentResult = await pageConnection.command('DOM.getDocument', {depth: -1});
     const inputArea = await pageConnection.command('DOM.querySelector', {
         nodeId: documentResult.root.nodeId,
-        selector: '.monaco-editor .view-lines',
+        selector: '.cm-content',
     });
-    if (!inputArea.nodeId) throw new Error('Monaco view lines were not found.');
+    if (!inputArea.nodeId) throw new Error('The text of the editor was not found.');
     const viewBounds = await evaluate(`(() => {
-        const bounds = document.querySelector('.monaco-editor .view-lines').getBoundingClientRect();
+        const bounds = document.querySelector('.cm-content').getBoundingClientRect();
         return {x: bounds.x + Math.min(bounds.width / 2, 80), y: bounds.y + 12};
     })()`);
     await pageConnection.command('Input.dispatchMouseEvent', {
@@ -262,9 +255,9 @@ try {
         await pageConnection.command('Input.dispatchKeyEvent', {...event, type: 'keyUp'});
     }
     const editable = await waitForEvaluation(
-        `document.querySelector('.monaco-editor .view-lines')?.textContent?.includes('${typedMarker}')`,
+        `document.querySelector('.cm-content')?.textContent?.includes('${typedMarker}')`,
         Boolean,
-        'Monaco text editing',
+        'text editing',
     );
 
     const draftSaved = await waitForEvaluation(
@@ -287,7 +280,7 @@ try {
     const previousTimeOrigin = await evaluate('performance.timeOrigin');
     await pageConnection.command('Page.navigate', {url: appUrl + '/playground'});
     const draftRestored = await waitForEvaluation(
-        `performance.timeOrigin !== ${previousTimeOrigin} && document.querySelector('.monaco-editor .view-lines')?.textContent?.includes('${typedMarker}')`,
+        `performance.timeOrigin !== ${previousTimeOrigin} && document.querySelector('.cm-content')?.textContent?.includes('${typedMarker}')`,
         Boolean,
         'playground draft restored after reload',
     );

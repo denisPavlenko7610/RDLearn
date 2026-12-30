@@ -1,7 +1,7 @@
 import {expect, test} from '@playwright/test';
 import {readFileSync} from 'node:fs';
 import {runnerChannel, type RunnerReply, type RunnerRequest} from '../packages/runner-protocol/protocol';
-import {replaceSource} from './monaco-helper';
+import {replaceSource} from './editor-helper';
 
 test('opens a Lua lesson and checks an exercise through the editor', async ({page}) => {
     await page.goto('/learn/lua-basics/lua-lesson-003');

@@ -28,3 +28,11 @@ export function placeSnippet(
     const lineBreak = (textBefore + textAfter).trimEnd().endsWith('{') ? '\n    ' : '\n';
     return {template: lineBreak + code.replaceAll('\n', lineBreak) + '$0', atLineEnd: true};
 }
+
+/** The blocks are written as `${1:name}`, `$1` and `$0`; the editor wants the text in every place and `${}` as the last. */
+export function toEditorTemplate(template: string): string {
+    const texts = new Map([...template.matchAll(/\$\{(\d+):([^{}]*)\}/g)].map(([, number, text]) => [number, text]));
+    return template.replace(/\$(\d+)/g, (_, number: string) =>
+        number === '0' ? '${}' : `\${${number}:${texts.get(number) ?? ''}}`,
+    );
+}

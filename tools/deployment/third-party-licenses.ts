@@ -26,7 +26,6 @@ export const components: readonly (readonly [title: string, file: string])[] = [
     ['Software incorporated into CPython', 'cpython-incorporated.rst'],
     ['LLVM: Clang, LLD, libc++, libc++abi, libunwind (Apache 2.0 with LLVM exceptions)', 'llvm.txt'],
     ['wasi-libc, the C library of C and C++ programs (Apache 2.0 with LLVM exceptions, MIT)', 'wasi-libc.txt'],
-    ['Visual Studio Code Codicons, icons inside Monaco Editor (CC BY 4.0)', 'vscode-codicons.txt'],
 ];
 
 /** For packages published without a license file. */

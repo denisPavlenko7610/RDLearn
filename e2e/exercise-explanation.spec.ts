@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { replaceSource } from "./monaco-helper";
+import { readSource, replaceSource } from "./editor-helper";
 import { readSolution } from "./solutions";
 
 test("shows exercise explanation only after success", async ({ page }) => {
@@ -66,13 +66,7 @@ test("shows exercise explanation only after success", async ({ page }) => {
     .click();
   await expect
     .poll(() =>
-      page.evaluate(() =>
-        (
-          window as unknown as { monaco: typeof import("monaco-editor") }
-        ).monaco.editor
-          .getEditors()[0]
-          ?.getValue(),
-      ),
+      readSource(page),
     )
     .toBe("");
 
@@ -112,13 +106,7 @@ test("shows exercise explanation only after success", async ({ page }) => {
   await rebuildButton.click();
   await expect
     .poll(() =>
-      page.evaluate(() =>
-        (
-          window as unknown as { monaco: typeof import("monaco-editor") }
-        ).monaco.editor
-          .getEditors()[0]
-          ?.getValue(),
-      ),
+      readSource(page),
     )
     .toBe("");
 });

@@ -7,13 +7,13 @@ import {InlineText} from '../lessons/LessonStepFrame';
 import {StepControls} from './StepControls';
 import {NetworkView} from './NetworkView';
 import {SystemView} from './SystemView';
-import {listFiles, listHosts, type TerminalPicture} from './terminal.ts';
+import {listFiles, listHosts, parseTerminal, type TerminalPicture} from './terminal.ts';
 import {useStepper} from './useStepper.ts';
 import {isTable} from '../../practice/terminal/table.ts';
 import './terminal.css';
 
 /** Commands one after another: the answer of the terminal and what became of the files or the history. */
-export function LessonTerminal({picture}: {picture: TerminalPicture}) {
+function TerminalSteps({picture}: {picture: TerminalPicture}) {
     const text = messages.lesson.visual;
     const {mode, moments, stateAfter} = picture;
     const stepper = useStepper(moments.length + 1);
@@ -90,4 +90,9 @@ export function LessonTerminal({picture}: {picture: TerminalPicture}) {
             )}
         </section>
     );
+}
+
+export default function LessonTerminal({name, source}: {name: string; source: string}) {
+    const picture = useMemo(() => parseTerminal(name, source), [name, source]);
+    return picture && <TerminalSteps picture={picture} />;
 }

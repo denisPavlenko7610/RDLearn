@@ -1,28 +1,26 @@
+import {closeBrackets, closeBracketsKeymap} from '@codemirror/autocomplete';
+import {defaultKeymap, history, historyKeymap, indentWithTab} from '@codemirror/commands';
+import {bracketMatching, indentOnInput, indentUnit} from '@codemirror/language';
+import {highlightSelectionMatches, searchKeymap} from '@codemirror/search';
+import {Annotation, Compartment, EditorState} from '@codemirror/state';
+import {
+    drawSelection,
+    EditorView,
+    highlightActiveLine,
+    highlightActiveLineGutter,
+    highlightSpecialChars,
+    keymap,
+    lineNumbers,
+} from '@codemirror/view';
 import {useEffect, useImperativeHandle, useRef, useState, type Ref} from 'react';
-import EditorWorker from 'monaco-editor/editor/editor.worker.js?worker';
-import * as monaco from 'monaco-editor/editor/editor.api.js';
-import 'monaco-editor/features/snippet/register.js';
-import 'monaco-editor/languages/definitions/cpp/register.js';
-import 'monaco-editor/languages/definitions/csharp/register.js';
-import 'monaco-editor/languages/definitions/python/register.js';
-import 'monaco-editor/languages/definitions/javascript/register.js';
-import 'monaco-editor/languages/definitions/sql/register.js';
-import 'monaco-editor/languages/definitions/pgsql/register.js';
-import 'monaco-editor/languages/definitions/lua/register.js';
-import 'monaco-editor/languages/definitions/html/register.js';
-import 'monaco-editor/languages/definitions/typescript/register.js';
-import 'monaco-editor/min/vs/editor/editor.main.css';
-import type {EditorFontSize} from './editor-font-size';
-import {shouldRejectEditorValue} from './editor-limits';
-import {createEditorSync} from './editor-sync';
-import {insertSnippet} from './editor-snippets';
-import {revealDiagnostic, type DiagnosticPosition} from './editor-navigation';
 import {messages} from '../../locales/index.ts';
-
-// Expose Monaco to E2E helpers; playwright.static.config.ts sets the flag for its production build.
-if (import.meta.env.DEV || import.meta.env.VITE_E2E === 'true') {
-  (window as unknown as { monaco: typeof monaco }).monaco = monaco;
-}
+import type {EditorFontSize} from './editor-font-size';
+import {loadLanguage} from './editor-languages';
+import {isTooLong} from './editor-limits';
+import {revealDiagnostic, type DiagnosticPosition} from './editor-navigation';
+import {insertSnippet} from './editor-snippets';
+import {createEditorSync} from './editor-sync';
+import {editorThemes} from './editor-theme';
 
 export type CodeEditorHandle = {
     insertSnippet: (code: string) => void;
@@ -39,38 +37,24 @@ type CodeEditorProps = {
     onChange: (value: string) => void;
 };
 
-globalThis.MonacoEnvironment = {
-    getWorker: () => new EditorWorker(),
-};
+/** The text comes from the application and not from the learner. */
+const external = Annotation.define<boolean>();
 
-monaco.editor.defineTheme('rdlearn-dark', {
-    base: 'vs-dark',
-    inherit: true,
-    rules: [],
-    colors: {
-        'editor.background': '#111925',
-        'editor.foreground': '#c9d6e8',
-        'editorLineNumber.foreground': '#556177',
-        'editorCursor.foreground': '#54c7df',
-        'editor.selectionBackground': '#264f78',
-    },
-});
+const tooLongFilter = EditorState.changeFilter.of(
+    transaction =>
+        transaction.annotation(external) === true ||
+        !isTooLong(transaction.newDoc.length, transaction.startState.doc.length),
+);
 
-monaco.editor.defineTheme('rdlearn-light', {
-    base: 'vs',
-    inherit: true,
-    rules: [],
-    colors: {
-        'editor.background': '#ffffff',
-        'editor.foreground': '#1e293b',
-        'editorLineNumber.foreground': '#64748b',
-        'editorCursor.foreground': '#0e7490',
-        'editor.selectionBackground': '#bfdbfe',
-    },
-});
+const describe = (language: string, disabled: boolean) => [
+    EditorView.contentAttributes.of({
+        'aria-label': [messages.editor.ariaLabel, messages.editor.languages[language]].filter(Boolean).join(' '),
+        'aria-readonly': String(disabled),
+    }),
+    EditorState.readOnly.of(disabled),
+];
 
-const editorLabel = (language: string) =>
-    [messages.editor.ariaLabel, messages.editor.languages[language]].filter(Boolean).join(' ');
+const sizeOf = (fontSize: EditorFontSize) => EditorView.theme({'&': {fontSize: `${fontSize}px`}});
 
 function CodeEditor({
     ref,
@@ -83,114 +67,118 @@ function CodeEditor({
     onChange,
 }: CodeEditorProps) {
     const hostRef = useRef<HTMLDivElement>(null);
-    const editorRef = useRef<monaco.editor.IStandaloneCodeEditor | null>(null);
-    const acceptedValueRef = useRef(value);
+    const editorRef = useRef<EditorView | null>(null);
     const onChangeRef = useRef(onChange);
-    const editorOptionsRef = useRef({value, language, disabled, theme, fontSize});
-    const suppressChangeRef = useRef(false);
     const cursorPlacedRef = useRef(false);
+    const optionsRef = useRef({value, language, disabled, theme, fontSize});
     const [sync] = useState(createEditorSync);
+    const [parts] = useState(() => ({
+        colors: new Compartment(),
+        description: new Compartment(),
+        theme: new Compartment(),
+        fontSize: new Compartment(),
+    }));
 
     useEffect(() => {
         onChangeRef.current = onChange;
-        editorOptionsRef.current = {value, language, disabled, theme, fontSize};
+        optionsRef.current = {value, language, disabled, theme, fontSize};
     }, [disabled, fontSize, language, onChange, theme, value]);
 
     useEffect(() => {
         if (!hostRef.current) return;
-
-        const options = editorOptionsRef.current;
-        const editor = monaco.editor.create(hostRef.current, {
-            value: options.value,
-            language: options.language,
-            theme: options.theme === 'light' ? 'rdlearn-light' : 'rdlearn-dark',
-            ariaLabel: editorLabel(options.language),
-            automaticLayout: true,
-            minimap: {enabled: false},
-            lineNumbers: 'on',
-            readOnly: options.disabled,
-            fontFamily: "'Cascadia Code', 'JetBrains Mono', Consolas, Menlo, monospace",
-            fontSize: options.fontSize,
-            lineHeight: 25,
-            tabSize: 4,
-            insertSpaces: true,
-            scrollBeyondLastLine: false,
-            wordWrap: 'off',
-            padding: {top: 14, bottom: 14},
+        const options = optionsRef.current;
+        const editor = new EditorView({
+            parent: hostRef.current,
+            state: EditorState.create({
+                doc: options.value,
+                extensions: [
+                    lineNumbers(),
+                    highlightActiveLine(),
+                    highlightActiveLineGutter(),
+                    highlightSpecialChars(),
+                    highlightSelectionMatches(),
+                    history(),
+                    drawSelection(),
+                    // A name repeated in an inserted block is typed in all its places at once.
+                    EditorState.allowMultipleSelections.of(true),
+                    indentOnInput(),
+                    indentUnit.of('    '),
+                    EditorState.tabSize.of(4),
+                    EditorState.phrases.of(messages.editor.phrases),
+                    bracketMatching(),
+                    closeBrackets(),
+                    keymap.of([
+                        ...closeBracketsKeymap,
+                        ...defaultKeymap,
+                        ...searchKeymap,
+                        ...historyKeymap,
+                        indentWithTab,
+                    ]),
+                    tooLongFilter,
+                    parts.colors.of([]),
+                    parts.description.of(describe(options.language, options.disabled)),
+                    parts.theme.of(editorThemes[options.theme]),
+                    parts.fontSize.of(sizeOf(options.fontSize)),
+                    EditorView.updateListener.of(({docChanged, transactions, state}) => {
+                        if (!docChanged || transactions.some(transaction => transaction.annotation(external))) return;
+                        const text = state.doc.toString();
+                        sync.typed(text);
+                        onChangeRef.current(text);
+                    }),
+                    EditorView.domEventHandlers({
+                        focus: () => {
+                            cursorPlacedRef.current = true;
+                        },
+                    }),
+                ],
+            }),
         });
         editorRef.current = editor;
         cursorPlacedRef.current = false;
-        const focusListener = editor.onDidFocusEditorText(() => {
-            cursorPlacedRef.current = true;
-        });
-
-        const changeListener = editor.onDidChangeModelContent(() => {
-            if (suppressChangeRef.current) return;
-
-            const nextValue = editor.getValue();
-            if (shouldRejectEditorValue(nextValue, acceptedValueRef.current)) {
-                const model = editor.getModel();
-                const selection = editor.getSelection();
-                const selectionOffsets =
-                    model && selection
-                        ? [
-                              model.getOffsetAt(selection.getStartPosition()),
-                              model.getOffsetAt(selection.getEndPosition()),
-                          ]
-                        : undefined;
-                const acceptedValue = acceptedValueRef.current;
-                suppressChangeRef.current = true;
-                editor.setValue(acceptedValue);
-                const restoredModel = editor.getModel();
-                if (restoredModel && selectionOffsets) {
-                    const start = restoredModel.getPositionAt(Math.min(selectionOffsets[0], acceptedValue.length));
-                    const end = restoredModel.getPositionAt(Math.min(selectionOffsets[1], acceptedValue.length));
-                    editor.setSelection(
-                        new monaco.Selection(start.lineNumber, start.column, end.lineNumber, end.column),
-                    );
-                }
-                suppressChangeRef.current = false;
-                return;
-            }
-
-            acceptedValueRef.current = nextValue;
-            sync.typed(nextValue);
-            onChangeRef.current(nextValue);
-        });
+        // The e2e helpers write the code at once; playwright.static.config.ts sets the flag for its production build.
+        if (import.meta.env.DEV || import.meta.env.VITE_E2E === 'true') {
+            (window as unknown as {codeEditor?: EditorView}).codeEditor = editor;
+        }
 
         return () => {
-            changeListener.dispose();
-            focusListener.dispose();
-            editor.dispose();
+            editor.destroy();
             editorRef.current = null;
         };
-    }, [sync]);
+    }, [parts, sync]);
 
     useEffect(() => {
         const editor = editorRef.current;
-        if (!editor || !sync.isExternal(value) || editor.getValue() === value) return;
-
-        acceptedValueRef.current = value;
-        suppressChangeRef.current = true;
-        editor.setValue(value);
-        suppressChangeRef.current = false;
+        if (!editor || !sync.isExternal(value) || editor.state.doc.eq(editor.state.toText(value))) return;
+        editor.dispatch({
+            changes: {from: 0, to: editor.state.doc.length, insert: value},
+            annotations: external.of(true),
+        });
     }, [sync, value]);
 
     useEffect(() => {
-        editorRef.current?.updateOptions({readOnly: disabled});
-    }, [disabled]);
+        let current = true;
+        void loadLanguage(language).then(colors => {
+            if (current) editorRef.current?.dispatch({effects: parts.colors.reconfigure(colors)});
+        });
+        return () => {
+            current = false;
+        };
+    }, [language, parts]);
 
     useEffect(() => {
-        editorRef.current?.updateOptions({fontSize});
-    }, [fontSize]);
+        editorRef.current?.dispatch({effects: parts.description.reconfigure(describe(language, disabled))});
+    }, [disabled, language, parts]);
 
     useEffect(() => {
-        monaco.editor.setTheme(theme === 'light' ? 'rdlearn-light' : 'rdlearn-dark');
-    }, [theme]);
+        editorRef.current?.dispatch({effects: parts.fontSize.reconfigure(sizeOf(fontSize))});
+    }, [fontSize, parts]);
 
     useEffect(() => {
-        const editor = editorRef.current;
-        if (diagnosticNavigation && editor) revealDiagnostic(editor, diagnosticNavigation);
+        editorRef.current?.dispatch({effects: parts.theme.reconfigure(editorThemes[theme])});
+    }, [parts, theme]);
+
+    useEffect(() => {
+        if (diagnosticNavigation && editorRef.current) revealDiagnostic(editorRef.current, diagnosticNavigation);
     }, [diagnosticNavigation]);
 
     useImperativeHandle(
@@ -200,8 +188,7 @@ function CodeEditor({
                 const editor = editorRef.current;
                 if (!editor) return;
                 // Before the first focus the learner has not chosen a place, so the block goes after the code.
-                const end = editor.getModel()?.getFullModelRange().getEndPosition();
-                insertSnippet(editor, code, cursorPlacedRef.current ? undefined : end);
+                insertSnippet(editor, code, cursorPlacedRef.current ? undefined : editor.state.doc.length);
             },
         }),
         [],
