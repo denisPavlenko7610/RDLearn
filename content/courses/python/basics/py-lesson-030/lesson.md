@@ -97,6 +97,94 @@ struct Part {
 > Вывод и сравнение подключают через derive.
 ```
 
+```predict py-q-593
+Что выведет программа?
+---
+from dataclasses import dataclass
+
+@dataclass
+class Point:
+    x: int
+    y: int = 0
+
+p = Point(3)
+p.x += 1
+print(p)
+print(Point(y=2, x=1))
+= Point(x=4, y=0)
+= Point(x=1, y=2)
+> Поля — обычные атрибуты, их можно менять. Создавать можно и по именам.
+```
+
+```pairs
+Соедини строку с тем, что за тебя написал dataclass.
+Part("болт", 3) = метод __init__
+print(part) = метод __repr__
+first == second = метод __eq__
+> Всё это ты мог бы написать сам. Просто больше не нужно.
+```
+
+```python run crash
+from dataclasses import dataclass
+
+@dataclass
+class Part:
+    count: int = 1
+    name: str
+```
+
+Поле без значения по умолчанию идёт раньше поля со значением, как у параметров функции.
+
+## Добавить свои методы
+
+`dataclass` — обычный класс. Методы, свойства и наследование работают как всегда.
+
+```python run
+from dataclasses import dataclass
+
+@dataclass
+class Part:
+    name: str
+    price: float
+    count: int = 1
+
+    @property
+    def total(self):
+        return self.price * self.count
+
+    def split(self, count):
+        self.count -= count
+        return Part(self.name, self.price, count)
+
+bolts = Part("болт", 0.5, 40)
+taken = bolts.split(10)
+print(bolts.total, taken)
+```
+
+```text output
+15.0 Part(name='болт', price=0.5, count=10)
+```
+
+```fill py-q-594
+Поле должно быть необязательным, с нулём по умолчанию. Что вставить?
+---
+from dataclasses import dataclass
+@dataclass
+class Tank:
+    name: str
+    level: [[int = 0|int 0|= int(0)]]
+print(Tank("A"))
+> Сначала тип после двоеточия, потом значение после знака «равно».
+```
+
+```quiz py-q-595
+Когда обычный класс лучше, чем dataclass?
+- [x] Когда главное в нём — поведение, а не набор полей
+- [ ] Никогда
+- [ ] Когда полей больше трёх
+> Dataclass для тех, кто в первую очередь хранит данные: карточка, точка, настройка.
+```
+
 ## Свой список у каждого объекта
 
 ```python run
@@ -117,6 +205,16 @@ print(a.items, b.items)
 ```
 
 Написать `items: list = []` нельзя: такой список был бы общим, и dataclass сразу останавливается с ошибкой. `default_factory` получает функцию, которую вызывают для каждого нового объекта. Здесь это `list`, без скобок.
+
+```python run crash
+from dataclasses import dataclass
+
+@dataclass
+class Crate:
+    items: list = []
+```
+
+Список по умолчанию dataclass запрещает. Помнишь ловушку с `items=[]` в функции? Здесь она поймана заранее.
 
 ## Настройки, которые нельзя изменить
 
@@ -168,8 +266,191 @@ Dataclass внутри, Pydantic на входе
 Для своих данных берут dataclass: он быстрый и уже в Python. А то, что прислал чужой, проверяют через Pydantic: он читает подсказки типов и отказывает неверному. В FastAPI эту пару встретишь в каждом проекте.
 ```
 
+## Проверка при создании
+
+Конструктор пишется сам. Если после него нужно что-то проверить или посчитать, добавь `__post_init__`.
+
+```python run crash
+from dataclasses import dataclass
+
+@dataclass
+class Part:
+    name: str
+    count: int
+
+    def __post_init__(self):
+        self.name = self.name.strip()
+        if self.count < 0:
+            raise ValueError(f"{self.name}: количество {self.count}")
+
+print(Part("  болт ", 3))
+Part("гайка", -1)
+```
+
+```quiz py-q-596
+Когда вызывается `__post_init__`?
+- [x] Сразу после того, как заполнены все поля
+- [ ] До заполнения
+- [ ] При каждом изменении поля
+> Для проверки каждого изменения нужно свойство.
+```
+
+## Сравнить и положить в множество
+
+`order=True` разрешает сравнивать больше и меньше: по полям слева направо. А `frozen=True` позволяет класть объект в множество и делать ключом словаря.
+
+```python run
+from dataclasses import dataclass
+
+@dataclass(frozen=True, order=True)
+class Cell:
+    row: int
+    col: int
+
+cells = [Cell(2, 1), Cell(1, 5), Cell(1, 2)]
+print(sorted(cells)[0])
+print(len({Cell(1, 2), Cell(1, 2), Cell(2, 1)}))
+
+cargo = {Cell(1, 2): "насос"}
+print(cargo[Cell(1, 2)])
+```
+
+```text output
+Cell(row=1, col=2)
+2
+насос
+```
+
+```predict py-q-597
+Что выведет программа?
+---
+from dataclasses import dataclass
+
+@dataclass(order=True)
+class Version:
+    major: int
+    minor: int
+
+print(Version(1, 9) < Version(1, 10), Version(2, 0) > Version(1, 99))
+= True True
+> Сравнивают сначала первое поле, при равенстве — второе. Числа, а не строки, поэтому 9 меньше 10.
+```
+
+```python run crash
+from dataclasses import dataclass
+
+@dataclass
+class Cell:
+    row: int
+
+print({Cell(1)})
+```
+
+Обычный, изменяемый dataclass в множество не кладут: изменись поле — множество его потеряет.
+
+```pairs
+Соедини настройку с тем, что она даёт.
+frozen=True = поля нельзя изменить
+order=True = можно сортировать без key
+slots=True = нельзя завести лишний атрибут
+kw_only=True = поля передают только по имени
+> Настройки перечисляют через запятую: `@dataclass(frozen=True, slots=True)`.
+```
+
+## В словарь и обратно
+
+Чтобы сохранить объект в JSON, его превращают в словарь. Обратно — две звёздочки.
+
+```python run
+import json
+from dataclasses import asdict, dataclass
+
+@dataclass
+class Part:
+    name: str
+    count: int = 1
+
+text = json.dumps(asdict(Part("болт", 40)), ensure_ascii=False)
+print(text)
+print(Part(**json.loads(text)))
+```
+
+```text output
+{"name": "болт", "count": 40}
+Part(name='болт', count=40)
+```
+
+```quiz py-q-598
+В файле появилось новое поле `colour`, которого нет в классе. Что будет?
+- [x] `TypeError`: конструктор не знает такого аргумента
+- [ ] Поле добавится само
+- [ ] Поле молча пропадёт
+> Чужие данные сначала проверяют и отбирают нужные поля.
+```
+
+## Склад Веры
+
+Одинаковые детали теперь узнают друг друга, и сложить их просто.
+
+```python run
+from dataclasses import dataclass, field
+
+@dataclass(frozen=True)
+class Part:
+    name: str
+    size: str
+
+@dataclass
+class Store:
+    title: str
+    counts: dict[Part, int] = field(default_factory=dict)
+
+    def add(self, part, count=1):
+        self.counts[part] = self.counts.get(part, 0) + count
+
+    @property
+    def total(self):
+        return sum(self.counts.values())
+
+store = Store("Мастерская")
+store.add(Part("болт", "M6"), 40)
+store.add(Part("болт", "M8"), 10)
+store.add(Part("болт", "M6"), 5)
+
+for part, count in store.counts.items():
+    print(f"{part.name} {part.size}: {count}")
+print(store.total)
+print(Part("болт", "M6"))
+```
+
+```text output
+болт M6: 45
+болт M8: 10
+55
+Part(name='болт', size='M6')
+```
+
+```quiz py-q-599
+Почему `Part` здесь заморожен, а `Store` нет?
+- [ ] Иначе не посчитать сумму
+- [x] Деталь — это описание и ключ словаря, а склад меняется всё время
+- [ ] Чтобы было разнообразие
+> Описания замораживай, состояние — нет.
+```
+
+```order
+Собери настройку, которую нельзя изменить, и её ночную версию.
+1. @dataclass(frozen=True)
+2. class Config:
+3.     limit: int = 10
+4. base = Config()
+5. night = replace(base, limit=3)
+> `replace` создал новый объект, прежний не тронут.
+```
+
 ## Что запомнить
 
-- `@dataclass` пишет конструктор, вывод и сравнение по полям.
-- Списки и словари по умолчанию задают через `default_factory`.
-- `frozen=True` запрещает присваивать поля.
+- Поля без значения по умолчанию идут первыми. Свои методы и свойства добавляй как обычно.
+- `__post_init__` проверяет поля сразу после создания.
+- `order=True` даёт сортировку, `frozen=True` — место в множестве и ключах словаря.
+- `asdict(obj)` превращает в словарь, `Class(**data)` — обратно.
