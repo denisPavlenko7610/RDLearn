@@ -148,6 +148,28 @@ class SetVolume(Player player, int value) : ICommand
 > Делегат тоже отделяет кнопку от насоса. Класс нужен, когда у действия есть своё состояние: отмена, имя для журнала, сохранение.
 ```
 
+```compare unity
+history.Push(new Move(unit, target));
+history.Peek().Do();
+=== unreal
+const FScopedTransaction Step(LOCTEXT("Move", "Move unit"));
+> В редакторе Unreal отмену ведёт сам движок: достаточно открыть шаг.
+=== godot
+undo_redo.create_action("Move")
+undo_redo.add_do_property(unit, "position", target)
+undo_redo.add_undo_property(unit, "position", unit.position)
+undo_redo.commit_action()
+> `UndoRedo` уже готов: обе стороны действия записывают парой.
+=== roblox
+local step = ChangeHistoryService:TryBeginRecording("Move")
+> Работает в плагинах студии, а в самой игре историю пишут руками.
+```
+
+```work
+Команды переживают отключение
+Действие, записанное объектом, можно сохранить и выполнить позже. Так работают игры с повтором боя, офлайн-режим в приложениях и очереди задач на сервере. Требование одно: команду могут выполнить дважды, и второй раз не должен навредить.
+```
+
 ## Что запомнить
 
 - Команда хранит всё, что нужно для выполнения и отмены.

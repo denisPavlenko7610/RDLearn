@@ -121,6 +121,24 @@ class Tree(Kind kind) { public Kind Kind => kind; }
 > Паттерн платит сложностью за память. Сначала измеряют, занимает ли повторяющееся хоть сколько-нибудь заметное место.
 ```
 
+```compare unity
+renderer.sharedMaterial = stone;
+=== unreal
+Mesh->SetMaterial(0, StoneMaterial);
+> Свой вариант создают явно: `CreateDynamicMaterialInstance`.
+=== godot
+$Mesh.material_override = STONE
+> Ресурсы общие сами по себе, отдельный делают через `duplicate()`.
+=== roblox
+stonePart:Clone().Parent = workspace
+> У всех копий одна сетка в памяти: они ссылаются на общий `MeshId`.
+```
+
+```work
+Тысяча материалов вместо одного
+В Unity обращение к `renderer.material` создаёт копию, а `sharedMaterial` даёт общий. Перепутали, и у леса из тысячи деревьев тысяча материалов, телефон греется. Находят это профайлером памяти: одинаковых объектов слишком много. Сначала замер, потом Flyweight.
+```
+
 ## Что запомнить
 
 - Общее и своё состояние хранят отдельно.

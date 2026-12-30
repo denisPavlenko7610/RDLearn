@@ -143,6 +143,27 @@ class Logging(IWeather inner) : IWeather
 
 Цена обёрток — длинная цепочка вызовов при отладке и методы-посредники, если интерфейс большой. Одну постоянную добавку проще дописать в сам класс.
 
+```compare aspnet
+app.Use(async (context, next) => { Start(); await next(context); Stop(); });
+=== express
+app.use((req, res, next) => { start(); res.on('finish', stop); next(); });
+> `next()` не ждёт ответа, поэтому конец ловят событием.
+=== django
+def timer(get_response):
+    def wrap(request): start(); answer = get_response(request); stop(); return answer
+    return wrap
+> Декоратор здесь часть самого языка.
+=== spring
+@Around("@annotation(Timed)")
+public Object time(ProceedingJoinPoint call) throws Throwable { … }
+> Обёртку вокруг метода Spring строит сам по метке.
+```
+
+```work
+Порядок обёрток решает
+Повтор снаружи кэша и повтор внутри кэша это две разные программы. Если сначала замер времени, а потом повтор, в отчёте одно долгое обращение. Если наоборот, три коротких. Поэтому обёртки собирают в одном месте и рядом пишут, почему порядок именно такой.
+```
+
 ## Что запомнить
 
 - Декоратор реализует тот же интерфейс и хранит его внутри.

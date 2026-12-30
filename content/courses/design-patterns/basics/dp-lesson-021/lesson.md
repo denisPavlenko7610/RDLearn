@@ -148,6 +148,25 @@ class NameCheck(Check? next) : Check(next)
 > Остановка — суть этого паттерна. Чтобы собрать все ошибки, выполняют все проверки и складывают ответы в список.
 ```
 
+```compare aspnet
+app.UseAuthentication();
+app.UseAuthorization();
+=== express
+app.use(authenticate, authorize);
+> Звено само решает, звать ли следующее.
+=== django
+MIDDLEWARE = ["…AuthenticationMiddleware", "app.AccessMiddleware"]
+> Порядок задаёт список в настройках.
+=== spring
+http.addFilterBefore(tokenFilter, UsernamePasswordAuthenticationFilter.class);
+> Место звена называют относительно другого.
+```
+
+```work
+Кто съел запрос
+Главная жалоба на цепочки: запрос вошёл и пропал. Поэтому каждое звено, которое решило остановиться, пишет об этом в журнал. И ещё одно правило: в конце цепочки всегда стоит тот, кто честно скажет «никто не взялся».
+```
+
 ## Что запомнить
 
 - Звено отвечает само или передаёт дальше.
