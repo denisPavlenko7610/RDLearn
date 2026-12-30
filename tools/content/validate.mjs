@@ -8,6 +8,7 @@ import {findExerciseProblems} from './exercise-tests.mjs';
 import {createIdRegistry} from './id-registry.mjs';
 import {readQuestionIds} from '../../apps/web/src/learning/lessons/activities/question-blocks.ts';
 import {findLessonProblems} from './lesson-blocks.mjs';
+import {assembleProject, readCourseLessons} from './project-files.mjs';
 import {applyToExercise, applyToLesson, findLanguageProblems, readLessonLanguages} from './lesson-languages.ts';
 import {findSnippetProblems} from './snippets.ts';
 
@@ -192,6 +193,10 @@ for (const {value: course, file: courseFile} of courses) {
             else if (lesson.value.moduleId !== module.id) errors.push(`${id} declares module ${lesson.value.moduleId}, expected ${module.id}`);
         }
     }
+}
+for (const {value: course, file} of courses) {
+    if (!course.id.endsWith('-project')) continue;
+    errors.push(...assembleProject(readCourseLessons(path.dirname(file))).errors);
 }
 for (const lesson of lessons) {
     const declaredCount = listedLessonIds.filter((id) => id === lesson.value.id).length;

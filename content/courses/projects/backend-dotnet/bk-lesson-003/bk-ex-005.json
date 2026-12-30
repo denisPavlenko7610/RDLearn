@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "bk-ex-005",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Что делать с копией сервиса",
+  "purpose": "Отличать «умер» от «ещё не готов»",
+  "statement": "Напиши `Decide(live, ready)`: если сервис не жив — «перезапустить», если жив, но не готов — «подождать», иначе «слать запросы».",
+  "starterCode": "Console.WriteLine(Decide(true, false));\n\nstatic string Decide(bool live, bool ready)\n{\n    // Сначала: жив ли?\n    return \"слать запросы\";\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "подождать\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Decide(true, false)",
+          "to": "Decide(false, true)"
+        }
+      ],
+      "expectedStdout": "перезапустить\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "Decide(true, false)",
+          "to": "Decide(true, true)"
+        }
+      ],
+      "expectedStdout": "слать запросы\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "Decide(true, false)",
+          "to": "Decide(false, false)"
+        }
+      ],
+      "expectedStdout": "перезапустить\n"
+    }
+  ],
+  "hints": [
+    "Какой из двух вопросов важнее?",
+    "Сначала проверь `live`: мёртвый не может быть готов.",
+    "`if (!live) return \"перезапустить\"; return ready ? \"слать запросы\" : \"подождать\";`"
+  ],
+  "solution": "Console.WriteLine(Decide(true, false));\n\nstatic string Decide(bool live, bool ready)\n{\n    if (!live)\n        return \"перезапустить\";\n    return ready ? \"слать запросы\" : \"подождать\";\n}\n",
+  "explanation": "Порядок проверок — это порядок важности. Ровно так поступает Kubernetes с ответами двух проб.",
+  "difficulty": "easy"
+}

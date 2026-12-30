@@ -1,4 +1,4 @@
-import {useEffect, useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import {LessonPlaceRepository} from '../../infrastructure/progress/lesson-place-repository';
 import {getProgressStorageErrorMessage} from '../../infrastructure/progress/storage-error';
 import {messages} from '../../locales/index.ts';
@@ -79,9 +79,14 @@ export function useLessonSteps(lessonId: string, plan: LessonPlan) {
     /** The last step that the learner sees: an opened chapter shows everything that was opened in it. */
     const shown = Math.min(Math.max(current, chapters[chapter].first), chapters[chapter].last);
 
+    const openedAt = useRef(-Infinity);
+
     function open(index: number) {
         setChapter(steps[index].chapter);
-        setTarget({id: steps[index].id, behavior: 'smooth', focus: true});
+        // A quick second press lands on the step at once: two smooth scrolls would stop half way.
+        const quick = performance.now() - openedAt.current < 700;
+        openedAt.current = performance.now();
+        setTarget({id: steps[index].id, behavior: quick ? 'instant' : 'smooth', focus: true});
         // An old section link would win over the saved place after a reload.
         if (window.location.hash) {
             window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);

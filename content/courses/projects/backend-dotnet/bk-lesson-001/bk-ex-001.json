@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "bk-ex-001",
+  "locale": "ru",
+  "revision": 2,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Сколько строк за год",
+  "purpose": "Прикидывать размер данных до выбора базы",
+  "statement": "Прикидывать объём придётся в каждом проекте. Напиши метод `RowsPerYear(sites, secondsBetween)`: сколько строк истории появится за 365 дней, если каждый адрес проверяют раз в `secondsBetween` секунд.",
+  "starterCode": "Console.WriteLine(RowsPerYear(500, 60));\n\nstatic long RowsPerYear(int sites, int secondsBetween)\n{\n    // Посчитай проверки всех адресов за 365 дней\n    return 0;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "262800000\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "RowsPerYear(500, 60)",
+          "to": "RowsPerYear(500, 10)"
+        }
+      ],
+      "expectedStdout": "1576800000\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "RowsPerYear(500, 60)",
+          "to": "RowsPerYear(20000, 30)"
+        }
+      ],
+      "expectedStdout": "21024000000\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "RowsPerYear(500, 60)",
+          "to": "RowsPerYear(1, 3600)"
+        }
+      ],
+      "expectedStdout": "8760\n"
+    }
+  ],
+  "hints": [
+    "Сколько секунд в году? Сколько из них проверок одного адреса?",
+    "`int` закончится на двух миллиардах, поэтому считай в `long`.",
+    "`return (long)sites * 365 * 24 * 3600 / secondsBetween;`"
+  ],
+  "solution": "Console.WriteLine(RowsPerYear(500, 60));\n\nstatic long RowsPerYear(int sites, int secondsBetween)\n{\n    return (long)sites * 365 * 24 * 3600 / secondsBetween;\n}\n",
+  "explanation": "Умножение стоит раньше деления, чтобы не потерять остаток, а `long` — раньше умножения, иначе переполнится ещё `int`.",
+  "difficulty": "easy"
+}

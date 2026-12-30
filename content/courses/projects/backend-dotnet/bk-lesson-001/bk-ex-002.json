@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "bk-ex-002",
+  "locale": "ru",
+  "revision": 2,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Что войдёт в первую версию",
+  "purpose": "Выбирать, что делать первым, по пользе и цене",
+  "statement": "У каждой идеи есть польза от 1 до 10 и цена в днях. Напиши `Pick(ideas, days)`: бери идеи по убыванию пользы на один день и складывай в план, пока они помещаются. Идею, которая не влезла, пропусти и смотри следующую. Верни названия через запятую.",
+  "starterCode": "using System.Collections.Generic;\nusing System.Linq;\n\nConsole.WriteLine(Pick(new[]\n{\n    new Idea(\"карта мира\", 4, 8),\n    new Idea(\"сообщение в Telegram\", 10, 2),\n    new Idea(\"страница состояния\", 9, 3),\n    new Idea(\"тёмная тема\", 2, 1),\n    new Idea(\"проверка раз в минуту\", 10, 4),\n}, 10));\n\nstatic string Pick(Idea[] ideas, int days)\n{\n    // Выгодные идеи вперёд, пока хватает дней\n    return \"\";\n}\n\nrecord Idea(string Name, int Value, int Days);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "сообщение в Telegram, страница состояния, проверка раз в минуту, тёмная тема\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "}, 10));",
+          "to": "}, 6));"
+        }
+      ],
+      "expectedStdout": "сообщение в Telegram, страница состояния, тёмная тема\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "}, 10));",
+          "to": "}, 3));"
+        }
+      ],
+      "expectedStdout": "сообщение в Telegram, тёмная тема\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "}, 10));",
+          "to": "}, 30));"
+        }
+      ],
+      "expectedStdout": "сообщение в Telegram, страница состояния, проверка раз в минуту, тёмная тема, карта мира\n"
+    }
+  ],
+  "hints": [
+    "Как сравнить идею на 8 пользы за 4 дня и на 3 пользы за 1 день?",
+    "Отсортируй по `(double)Value / Days`, потом пройди циклом и уменьшай остаток дней.",
+    "`foreach (var idea in ideas.OrderByDescending(i => (double)i.Value / i.Days)) if (idea.Days <= days) { ... }`"
+  ],
+  "solution": "using System.Collections.Generic;\nusing System.Linq;\n\nConsole.WriteLine(Pick(new[]\n{\n    new Idea(\"карта мира\", 4, 8),\n    new Idea(\"сообщение в Telegram\", 10, 2),\n    new Idea(\"страница состояния\", 9, 3),\n    new Idea(\"тёмная тема\", 2, 1),\n    new Idea(\"проверка раз в минуту\", 10, 4),\n}, 10));\n\nstatic string Pick(Idea[] ideas, int days)\n{\n    var plan = new List<string>();\n    foreach (var idea in ideas.OrderByDescending(i => (double)i.Value / i.Days))\n    {\n        if (idea.Days > days)\n            continue;\n        plan.Add(idea.Name);\n        days -= idea.Days;\n    }\n    return string.Join(\", \", plan);\n}\n\nrecord Idea(string Name, int Value, int Days);\n",
+  "explanation": "Польза на день честнее, чем просто польза: дешёвые важные вещи поднимаются наверх, а дорогая мечта ждёт. На работе так разбирают список задач, только цифры спорнее.",
+  "difficulty": "medium"
+}

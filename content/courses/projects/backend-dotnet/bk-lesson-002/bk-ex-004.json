@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "bk-ex-004",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "В каком порядке собирать",
+  "purpose": "Понять, как система сборки находит порядок",
+  "statement": "Сборка идёт от независимых к зависимым. Напиши `BuildOrder(projects)`: каждый раз бери проекты, все зависимости которых уже собраны, по алфавиту. Если собрать всё нельзя, верни «круг».",
+  "starterCode": "using System.Collections.Generic;\nusing System.Linq;\n\nvar projects = new Dictionary<string, string[]>\n{\n    [\"Tests\"] = [\"Beacon\", \"Core\"],\n    [\"Beacon\"] = [\"Core\"],\n    [\"Core\"] = [],\n};\nConsole.WriteLine(BuildOrder(projects));\n\nstatic string BuildOrder(Dictionary<string, string[]> projects)\n{\n    // Собирай тех, чьи зависимости уже готовы\n    return string.Join(\" > \", projects.Keys);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Core > Beacon > Tests\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"Core\"] = [],",
+          "to": "[\"Core\"] = [\"Tests\"],"
+        }
+      ],
+      "expectedStdout": "круг\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[\"Core\"] = [],",
+          "to": "[\"Core\"] = [\"Shared\"], [\"Shared\"] = [],"
+        }
+      ],
+      "expectedStdout": "Shared > Core > Beacon > Tests\n"
+    }
+  ],
+  "hints": [
+    "Заведи список готовых. Кто готов прямо сейчас?",
+    "Проект можно собрать, если все его зависимости уже в списке готовых: `needs.All(done.Contains)`.",
+    "Повторяй, пока остались проекты. Если за проход не нашлось ни одного — это круг."
+  ],
+  "solution": "using System.Collections.Generic;\nusing System.Linq;\n\nvar projects = new Dictionary<string, string[]>\n{\n    [\"Tests\"] = [\"Beacon\", \"Core\"],\n    [\"Beacon\"] = [\"Core\"],\n    [\"Core\"] = [],\n};\nConsole.WriteLine(BuildOrder(projects));\n\nstatic string BuildOrder(Dictionary<string, string[]> projects)\n{\n    var done = new List<string>();\n    while (done.Count < projects.Count)\n    {\n        var next = projects\n            .Where(p => !done.Contains(p.Key) && p.Value.All(done.Contains))\n            .Select(p => p.Key)\n            .Order()\n            .ToList();\n        if (next.Count == 0)\n            return \"круг\";\n        done.AddRange(next);\n    }\n    return string.Join(\" > \", done);\n}\n",
+  "explanation": "Так работает любая система сборки: MSBuild, npm, make. Алгоритм называется топологической сортировкой, а круг в зависимостях — единственный случай, когда порядка нет.",
+  "difficulty": "medium"
+}

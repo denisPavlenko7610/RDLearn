@@ -406,13 +406,13 @@ test("a lesson opens step by step and remembers the place", async ({page}) => {
 
     const position = page.locator(".lesson-steps");
     await expect(position).toContainText(/Глава 1 из \d+/);
-    await expect(heading("Коробка с подписью")).toBeHidden();
+    await expect(heading("Создать и положить")).toBeHidden();
     await expect(heading("Задания")).toBeHidden();
 
-    await openChapter(page, "Коробка с подписью");
-    await expect(heading("Коробка с подписью")).toBeInViewport();
+    await openChapter(page, "Создать и положить");
+    await expect(heading("Создать и положить")).toBeInViewport();
     // One chapter on the screen: the next one takes the place of the previous.
-    await expect(heading("Архив Горизонта")).toBeHidden();
+    await expect(heading("Коробка с подписью")).toBeHidden();
     // The steps of a chapter come one under another.
     const pieces = page.locator(".lesson-piece:visible");
     await expect(pieces).toHaveCount(0);
@@ -420,10 +420,10 @@ test("a lesson opens step by step and remembers the place", async ({page}) => {
     await expect(pieces).toHaveCount(1);
     await expect(pieces).toBeFocused();
     await expect(pieces).toBeInViewport();
-    await expect(heading("Коробка с подписью")).toBeVisible();
+    await expect(heading("Создать и положить")).toBeVisible();
     await page.getByRole("button", {name: "Назад"}).click();
-    await expect(heading("Архив Горизонта")).toBeVisible();
-    await expect(heading("Коробка с подписью")).toBeHidden();
+    await expect(heading("Коробка с подписью")).toBeVisible();
+    await expect(heading("Создать и положить")).toBeHidden();
     // What was opened stays open after a return.
     await nextButton.click();
     await expect(pieces).toHaveCount(1);

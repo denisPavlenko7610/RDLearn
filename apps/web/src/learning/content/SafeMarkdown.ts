@@ -7,6 +7,7 @@ import {gdscript} from './gdscript.ts';
 import {htmlWithServer} from './html-with-server.ts';
 import {visualKinds} from '../visual/kinds.ts';
 import {remarkLessonPieces} from './lesson-pieces.ts';
+import {remarkProjectFiles} from '../lessons/activities/project-files.ts';
 import {remarkRequests} from '../lessons/activities/requests.ts';
 import {rehypeHeadingAnchors, rehypeLessonSections} from './heading-anchors.ts';
 
@@ -27,6 +28,7 @@ export function SafeMarkdown({children, components, sections = false}: SafeMarkd
             remarkPlugins: [
                 [remarkGfm, {singleTilde: false}],
                 remarkRequests,
+                remarkProjectFiles,
                 ...(sections ? [remarkLessonPieces] : []),
             ],
             rehypePlugins: [

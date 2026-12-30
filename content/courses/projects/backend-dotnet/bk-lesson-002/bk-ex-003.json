@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "bk-ex-003",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Можно ли так зависеть",
+  "purpose": "Держать границы между частями программы",
+  "statement": "Правило каркаса: Core не зависит ни от кого, Beacon — только от Core, Tests — от обоих. Напиши `IsAllowed(from, to)`: разрешена ли ссылка между проектами.",
+  "starterCode": "Console.WriteLine(IsAllowed(\"Beacon\", \"Core\"));\n\nstatic bool IsAllowed(string from, string to)\n{\n    // Какие пары разрешены?\n    return false;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "True\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "IsAllowed(\"Beacon\", \"Core\")",
+          "to": "IsAllowed(\"Core\", \"Beacon\")"
+        }
+      ],
+      "expectedStdout": "False\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "IsAllowed(\"Beacon\", \"Core\")",
+          "to": "IsAllowed(\"Tests\", \"Core\")"
+        }
+      ],
+      "expectedStdout": "True\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "IsAllowed(\"Beacon\", \"Core\")",
+          "to": "IsAllowed(\"Beacon\", \"Tests\")"
+        }
+      ],
+      "expectedStdout": "False\n"
+    }
+  ],
+  "hints": [
+    "Перечисли разрешённые пары. Всё остальное запрещено.",
+    "Удобно сравнить пару сразу: `(from, to) is (\"Beacon\", \"Core\") or ...`.",
+    "`return (from, to) is (\"Beacon\", \"Core\") or (\"Tests\", \"Beacon\") or (\"Tests\", \"Core\");`"
+  ],
+  "solution": "Console.WriteLine(IsAllowed(\"Beacon\", \"Core\"));\n\nstatic bool IsAllowed(string from, string to)\n{\n    return (from, to) is (\"Beacon\", \"Core\") or (\"Tests\", \"Beacon\") or (\"Tests\", \"Core\");\n}\n",
+  "explanation": "Разрешённое перечисляют, а запрещённое — всё остальное. Так новая лишняя ссылка не проскочит. Похожую проверку пишут настоящим тестом, когда проектов становится много.",
+  "difficulty": "easy"
+}

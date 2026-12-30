@@ -6,7 +6,7 @@ import {LessonProgress} from './LessonProgress';
 import './technology.css';
 
 const text = messages.courseCatalog.technology;
-const categories = ['start', 'languages', 'web', 'games', 'data', 'foundation', 'tools'] as const;
+const categories = ['start', 'languages', 'web', 'games', 'data', 'foundation', 'tools', 'projects', 'interviews'] as const;
 
 /** Every level is a cell: a ready one fills with the finished lessons, a planned one is only outlined. */
 function LevelCells({levels, completed}: {levels: PreviewLevel[]; completed?: ReadonlySet<string>}) {

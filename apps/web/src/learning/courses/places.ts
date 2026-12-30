@@ -19,6 +19,16 @@ export const modulePlaces: Readonly<Record<string, PlaceId>> = {
     'aic-ask': 'reception',
     'aic-check': 'testRange',
     'aic-agents': 'robotDock',
+    // backend-dotnet-project
+    'bk-plan': 'bureau',
+    'bk-rules': 'scales',
+    'bk-store': 'storehouse',
+    'bk-checks': 'lighthouse',
+    'bk-notify': 'radioTower',
+    'bk-access': 'securityPost',
+    'bk-pages': 'signboard',
+    'bk-release': 'spaceport',
+    'bk-show': 'theatre',
     // docker
     'dk-containers': 'port',
     'dk-images': 'factory',

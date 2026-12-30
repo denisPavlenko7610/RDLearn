@@ -38,6 +38,7 @@ import {parseCompare} from './activities/compare.ts';
 import {LessonWork} from './activities/LessonWork';
 import {LiveExample} from './activities/LiveExample';
 import {PageExample} from './activities/PageExample';
+import {ProjectFile} from './activities/ProjectFile';
 import {livePageKinds} from '../../../../../packages/live-page/kinds.ts';
 import {findLivePageKind} from '../../practice/live-page/live-page-kind.ts';
 import {parseWork} from './activities/work.ts';
@@ -318,6 +319,13 @@ const lessonComponents: Components = {
         }
         if (classNames.some(name => /^language-(?:sql|postgres)$/.test(name)) && meta.includes('database')) {
             return <DatabaseTables source={source} title={messages.lesson.databaseTables} />;
+        }
+        if (meta[0] === 'file' || meta[0] === 'change') {
+            return (
+                <ProjectFile path={meta[1]} source={source} marks={code.properties.dataMarks?.toString()}>
+                    {children}
+                </ProjectFile>
+            );
         }
         if (meta.includes('output')) {
             return (

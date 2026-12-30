@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "bk-ex-006",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Слои настроек",
+  "purpose": "Понимать, откуда приложение взяло настройку",
+  "statement": "Напиши `Read(layers, key)`: значение настройки из последнего слоя, где она есть. Если её нет нигде, верни «не задано».",
+  "starterCode": "using System.Collections.Generic;\n\nDictionary<string, string>[] layers =\n[\n    new() { [\"Port\"] = \"5080\", [\"Level\"] = \"Information\", [\"Name\"] = \"Маяк\" },\n    new() { [\"Level\"] = \"Debug\" },\n    new() { [\"Port\"] = \"80\" },\n];\nConsole.WriteLine(Read(layers, \"Port\"));\n\nstatic string Read(Dictionary<string, string>[] layers, string key)\n{\n    // Последний сказавший прав\n    return layers[0][key];\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "80\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Read(layers, \"Port\")",
+          "to": "Read(layers, \"Level\")"
+        }
+      ],
+      "expectedStdout": "Debug\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "Read(layers, \"Port\")",
+          "to": "Read(layers, \"Color\")"
+        }
+      ],
+      "expectedStdout": "не задано\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "Read(layers, \"Port\")",
+          "to": "Read(layers, \"Name\")"
+        }
+      ],
+      "expectedStdout": "Маяк\n"
+    }
+  ],
+  "hints": [
+    "Кто прав, если ключ есть в двух слоях?",
+    "Пройди слои с начала и запоминай найденное: последнее останется.",
+    "`foreach (var layer in layers) if (layer.TryGetValue(key, out var value)) result = value;`"
+  ],
+  "solution": "using System.Collections.Generic;\n\nDictionary<string, string>[] layers =\n[\n    new() { [\"Port\"] = \"5080\", [\"Level\"] = \"Information\", [\"Name\"] = \"Маяк\" },\n    new() { [\"Level\"] = \"Debug\" },\n    new() { [\"Port\"] = \"80\" },\n];\nConsole.WriteLine(Read(layers, \"Port\"));\n\nstatic string Read(Dictionary<string, string>[] layers, string key)\n{\n    string result = \"не задано\";\n    foreach (var layer in layers)\n        if (layer.TryGetValue(key, out var value))\n            result = value;\n    return result;\n}\n",
+  "explanation": "Так устроен `IConfiguration`. Поэтому на сервере достаточно одной переменной окружения, чтобы перекрыть файл, и сам файл менять не нужно.",
+  "difficulty": "medium"
+}
