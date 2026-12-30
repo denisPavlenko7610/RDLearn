@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "intro-ex-067",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Маленький сервер",
+  "purpose": "Отвечать на запрос кодом и данными.",
+  "statement": "Допиши `handle(method, path)`: `GET /hello` → `(200, \"Привет\")`, `GET /time` → `(200, \"10:12\")`, любой другой адрес → `(404, \"нет такой страницы\")`, а любое действие кроме `GET` → `(405, \"так нельзя\")`.",
+  "starterCode": "def handle(method, path):\n    return 200, \"Привет\"\n\nprint(handle(\"GET\", \"/time\"))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "(200, '10:12')\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "handle(\"GET\", \"/time\")",
+          "to": "handle(\"GET\", \"/hello\")"
+        }
+      ],
+      "expectedStdout": "(200, 'Привет')\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "handle(\"GET\", \"/time\")",
+          "to": "handle(\"GET\", \"/secret\")"
+        }
+      ],
+      "expectedStdout": "(404, 'нет такой страницы')\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "handle(\"GET\", \"/time\")",
+          "to": "handle(\"POST\", \"/hello\")"
+        }
+      ],
+      "expectedStdout": "(405, 'так нельзя')\n"
+    }
+  ],
+  "hints": [
+    "Сначала проверь действие: `if method != \"GET\"`.",
+    "Потом два известных адреса.",
+    "В конце 404 для всех остальных."
+  ],
+  "solution": "def handle(method, path):\n    if method != \"GET\":\n        return 405, \"так нельзя\"\n    if path == \"/hello\":\n        return 200, \"Привет\"\n    if path == \"/time\":\n        return 200, \"10:12\"\n    return 404, \"нет такой страницы\"\n\nprint(handle(\"GET\", \"/time\"))\n",
+  "explanation": "Каждая причина отказа имеет свой код, и клиент понимает, что исправить.",
+  "difficulty": "medium"
+}

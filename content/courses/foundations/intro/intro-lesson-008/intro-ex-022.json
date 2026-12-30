@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "intro-ex-022",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Вес картинки",
+  "purpose": "Посчитать размер картинки по формуле.",
+  "statement": "Напечатай вес картинки без сжатия в килобайтах: `КБ: …` (делим на 1000, целая часть). Точка с прозрачностью занимает 4 байта, без неё 3. Заготовка всегда считает как без прозрачности.",
+  "starterCode": "width = 800\nheight = 500\ntransparent = True\nbytes_per_pixel = 3\nif transparent:\n    bytes_per_pixel = 3\nprint(\"КБ:\", width * height * bytes_per_pixel // 1000)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "КБ: 1600\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "transparent = True",
+          "to": "transparent = False"
+        }
+      ],
+      "expectedStdout": "КБ: 1200\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "width = 800",
+          "to": "width = 100"
+        }
+      ],
+      "expectedStdout": "КБ: 200\n"
+    }
+  ],
+  "hints": [
+    "Число байтов на точку зависит от `transparent`.",
+    "Пока `if` не разобран подробно, возьми готовый образец из заготовки и поправь число.",
+    "Для прозрачной картинки `bytes_per_pixel` должно стать 4."
+  ],
+  "solution": "width = 800\nheight = 500\ntransparent = True\nbytes_per_pixel = 3\nif transparent:\n    bytes_per_pixel = 4\nprint(\"КБ:\", width * height * bytes_per_pixel // 1000)\n",
+  "explanation": "Прозрачность стоит трети веса. Если фон не нужен прозрачным, не плати за него.",
+  "difficulty": "medium"
+}

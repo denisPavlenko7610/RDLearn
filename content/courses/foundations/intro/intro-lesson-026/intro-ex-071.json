@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "intro-ex-071",
+  "locale": "ru",
+  "revision": 1,
+  "language": "sql",
+  "kind": "ConsoleOutput",
+  "title": "Выручка по поездам",
+  "purpose": "Посчитать итог для каждой группы.",
+  "statement": "Для каждого поезда из `tickets` выведи `train_id` и `money` — сумму цен. Дорогие сверху.",
+  "database": "CREATE TABLE trains (\n    id INTEGER PRIMARY KEY,\n    city TEXT NOT NULL,\n    seats INTEGER NOT NULL\n);\nCREATE TABLE tickets (\n    id INTEGER PRIMARY KEY,\n    train_id INTEGER NOT NULL REFERENCES trains (id),\n    passenger TEXT NOT NULL,\n    price INTEGER NOT NULL\n);\nINSERT INTO trains VALUES (7, 'Север', 60), (9, 'Порт', 40), (12, 'Гавань', 80);\nINSERT INTO tickets VALUES\n    (1, 7, 'Мира', 90),\n    (2, 7, 'Рен', 90),\n    (3, 9, 'Кай', 45),\n    (4, 7, 'Лада', 45),\n    (5, 9, 'Вера', 90);\n",
+  "starterCode": "SELECT train_id, price AS money\nFROM tickets;\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "train_id | money\n7 | 225\n9 | 135\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "INSERT INTO tickets VALUES (20, 12, 'Аня', 500);",
+      "expectedStdout": "train_id | money\n12 | 500\n7 | 225\n9 | 135\n"
+    }
+  ],
+  "hints": [
+    "Нужна сумма: `SUM(price) AS money`.",
+    "Отдельно по каждому поезду: `GROUP BY train_id`.",
+    "`ORDER BY money DESC` ставит большие суммы первыми."
+  ],
+  "solution": "SELECT train_id, SUM(price) AS money\nFROM tickets\nGROUP BY train_id\nORDER BY money DESC;\n",
+  "explanation": "Это тот же словарь со счётчиками, только пишет его база.",
+  "difficulty": "medium"
+}

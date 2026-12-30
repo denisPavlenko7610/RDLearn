@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "intro-ex-060",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Пара на сдачу",
+  "purpose": "Заменить перебор пар одним проходом.",
+  "statement": "Есть ли в списке два билета, которые вместе стоят ровно `target`? Верни `True` или `False`. Обойди список **один раз**: для каждой цены спроси, встречалась ли уже недостающая.",
+  "starterCode": "def has_pair(prices, target):\n    return target in prices\n\nprint(has_pair([90, 45, 120, 30], 75))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "True\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "has_pair([90, 45, 120, 30], 75)",
+          "to": "has_pair([90, 45], 90)"
+        }
+      ],
+      "expectedStdout": "False\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "has_pair([90, 45, 120, 30], 75)",
+          "to": "has_pair([45, 45], 90)"
+        }
+      ],
+      "expectedStdout": "True\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "has_pair([90, 45, 120, 30], 75)",
+          "to": "has_pair([10, 20, 30], 100)"
+        }
+      ],
+      "expectedStdout": "False\n"
+    }
+  ],
+  "hints": [
+    "Недостающая цена: `target - price`.",
+    "Держи встреченные в множестве `seen`.",
+    "Сначала спроси, потом добавь: иначе билет составит пару сам с собой."
+  ],
+  "solution": "def has_pair(prices, target):\n    seen = set()\n    for price in prices:\n        if target - price in seen:\n            return True\n        seen.add(price)\n    return False\n\nprint(has_pair([90, 45, 120, 30], 75))\n",
+  "explanation": "Перебор пар занял бы n² шагов, а так хватает n. Эту задачу под именем Two Sum спрашивают на собеседованиях чаще всех остальных.",
+  "difficulty": "hard"
+}

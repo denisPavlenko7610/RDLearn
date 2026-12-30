@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "intro-ex-046",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Касса кафе",
+  "purpose": "Собрать решение из маленьких функций.",
+  "statement": "Собери кассу из частей. `line_total(price, count)` — стоимость строки. `order_total(lines)` — сумма заказа, а если она 500 и больше, скидка 10% (целой частью: `total * 90 // 100`). Каждая строка заказа — пара `(цена, количество)`.",
+  "starterCode": "def line_total(price, count):\n    return 0\n\ndef order_total(lines):\n    return 0\n\nprint(order_total([(200, 2), (50, 1)]))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "450\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "order_total([(200, 2), (50, 1)])",
+          "to": "order_total([(250, 2)])"
+        }
+      ],
+      "expectedStdout": "450\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "order_total([(200, 2), (50, 1)])",
+          "to": "order_total([])"
+        }
+      ],
+      "expectedStdout": "0\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "order_total([(200, 2), (50, 1)])",
+          "to": "order_total([(333, 1), (333, 1)])"
+        }
+      ],
+      "expectedStdout": "599\n"
+    }
+  ],
+  "hints": [
+    "Сначала сделай `line_total`: одна строка с умножением.",
+    "В `order_total` накопи сумму в цикле `for price, count in lines`.",
+    "Скидку примени после цикла, один раз."
+  ],
+  "solution": "def line_total(price, count):\n    return price * count\n\ndef order_total(lines):\n    total = 0\n    for price, count in lines:\n        total += line_total(price, count)\n    if total >= 500:\n        total = total * 90 // 100\n    return total\n\nprint(order_total([(200, 2), (50, 1)]))\n",
+  "explanation": "Две маленькие функции проще одной большой: ошибку в строке заказа и ошибку в скидке ты бы искал отдельно.",
+  "difficulty": "hard"
+}

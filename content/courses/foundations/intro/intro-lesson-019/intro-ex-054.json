@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "intro-ex-054",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Выдержать чепуху",
+  "purpose": "Защитить расчёт от плохих данных.",
+  "statement": "`average(values)` должна возвращать среднее по числам от 0 до 100. Остальные значения пропускай: это сбой датчика. Если хороших не осталось, верни `None`.",
+  "starterCode": "def average(values):\n    return sum(values) / len(values)\n\nprint(average([20, 999, 30, -5]))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "25.0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "average([20, 999, 30, -5])",
+          "to": "average([999, -1])"
+        }
+      ],
+      "expectedStdout": "None\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "average([20, 999, 30, -5])",
+          "to": "average([])"
+        }
+      ],
+      "expectedStdout": "None\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "average([20, 999, 30, -5])",
+          "to": "average([0, 100])"
+        }
+      ],
+      "expectedStdout": "50.0\n"
+    }
+  ],
+  "hints": [
+    "Собери отдельный список хороших.",
+    "Проверь, пуст ли он, до деления.",
+    "`return sum(good) / len(good)`."
+  ],
+  "solution": "def average(values):\n    good = []\n    for value in values:\n        if 0 <= value <= 100:\n            good.append(value)\n    if len(good) == 0:\n        return None\n    return sum(good) / len(good)\n\nprint(average([20, 999, 30, -5]))\n",
+  "explanation": "Проверь пустой список и список из одного мусора: это разные дороги к одному делению на ноль.",
+  "difficulty": "hard"
+}

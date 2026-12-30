@@ -3,7 +3,7 @@ import {messages} from '../../locales/index.ts';
 import {Button, TextInput} from '../../components/ui';
 import {SafeMarkdown} from '../content/SafeMarkdown';
 import {readCode, type Algorithm} from './frames.ts';
-import {readInput, type InputTexts} from './registry.ts';
+import {readInput, type InputTexts, type StepsBlock} from './registry.ts';
 import {countLevels} from './marks.ts';
 import {Scene} from './Scene';
 import {StepControls} from './StepControls';
@@ -29,7 +29,7 @@ function shuffle(algorithm: Algorithm, texts: InputTexts): InputTexts {
     return texts;
 }
 
-function Player({algorithm, texts}: {algorithm: Algorithm; texts: InputTexts}) {
+function Player({algorithm, texts, hasCode}: StepsBlock) {
     const frames = useMemo(() => {
         const result = readInput(algorithm, texts);
         return 'input' in result ? algorithm.run(result.input) : [];
@@ -64,16 +64,18 @@ function Player({algorithm, texts}: {algorithm: Algorithm; texts: InputTexts}) {
                     ))}
                 </div>
             )}
-            <div className="visual-code" style={{'--line': line} as React.CSSProperties}>
-                <span className="visual-code-line" aria-hidden="true" />
-                <SafeMarkdown>{'```csharp\n' + code.text + '\n```'}</SafeMarkdown>
-            </div>
+            {hasCode && (
+                <div className="visual-code" style={{'--line': line} as React.CSSProperties}>
+                    <span className="visual-code-line" aria-hidden="true" />
+                    <SafeMarkdown>{'```csharp\n' + code.text + '\n```'}</SafeMarkdown>
+                </div>
+            )}
         </>
     );
 }
 
 /** An algorithm that the learner plays forward and back, with the lesson data or with their own. */
-export function LessonSteps({algorithm, texts}: {algorithm: Algorithm; texts: InputTexts}) {
+export function LessonSteps({algorithm, texts, hasCode}: StepsBlock) {
     const text = messages.lesson.visual;
     const titleId = useId();
     const [current, setCurrent] = useState(texts);
@@ -139,7 +141,7 @@ export function LessonSteps({algorithm, texts}: {algorithm: Algorithm; texts: In
                     </p>
                 </form>
             )}
-            <Player key={run} algorithm={algorithm} texts={current} />
+            <Player key={run} algorithm={algorithm} texts={current} hasCode={hasCode} />
         </section>
     );
 }

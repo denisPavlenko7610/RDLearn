@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "intro-ex-061",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Кто грузит процессор",
+  "purpose": "Разобрать список процессов и найти виновника.",
+  "statement": "Из списка процессов напечатай имена тех, кто занимает больше 50%, а в конце `Занято: …%` — сумму.",
+  "starterCode": "processes = [\n    (\"табло\", 3),\n    (\"касса\", 71),\n    (\"камеры\", 12),\n]\ntotal = 0\nfor name, cpu in processes:\n    print(name)\nprint(f\"Занято: {total}%\")\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "касса\nЗанято: 86%\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "(\"касса\", 71)",
+          "to": "(\"касса\", 2)"
+        }
+      ],
+      "expectedStdout": "Занято: 17%\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "(\"табло\", 3)",
+          "to": "(\"табло\", 60)"
+        }
+      ],
+      "expectedStdout": "табло\nкасса\nЗанято: 143%\n"
+    }
+  ],
+  "hints": [
+    "Сумму копи для каждого процесса, без условия.",
+    "Имя печатай внутри условия.",
+    "`print(f\"Занято: {total}%\")` после цикла."
+  ],
+  "solution": "processes = [\n    (\"табло\", 3),\n    (\"касса\", 71),\n    (\"камеры\", 12),\n]\ntotal = 0\nfor name, cpu in processes:\n    total += cpu\n    if cpu > 50:\n        print(name)\nprint(f\"Занято: {total}%\")\n",
+  "explanation": "Счёт и отбор живут в одном цикле, но сумма касается всех, а имя — только подходящих.",
+  "difficulty": "easy"
+}

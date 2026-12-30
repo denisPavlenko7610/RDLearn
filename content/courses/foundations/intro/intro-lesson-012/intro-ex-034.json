@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "intro-ex-034",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Тревога на складе",
+  "purpose": "Собрать сложное правило из частей с именами.",
+  "statement": "Сирена нужна, если есть дым, **или** если температура выше 60, но склад при этом не в режиме просушки (`is_drying`). При дыме режим просушки не важен. Напечатай `Сирена` или `Тихо`. Дай частям имена.",
+  "starterCode": "has_smoke = False\ntemperature = 75\nis_drying = True\nif has_smoke or temperature > 60:\n    print(\"Сирена\")\nelse:\n    print(\"Тихо\")\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Тихо\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "is_drying = True",
+          "to": "is_drying = False"
+        }
+      ],
+      "expectedStdout": "Сирена\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "has_smoke = False",
+          "to": "has_smoke = True"
+        }
+      ],
+      "expectedStdout": "Сирена\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "temperature = 75",
+          "to": "temperature = 20"
+        },
+        {
+          "from": "is_drying = True",
+          "to": "is_drying = False"
+        }
+      ],
+      "expectedStdout": "Тихо\n"
+    }
+  ],
+  "hints": [
+    "Перегрев — это температура выше 60 **и** нет просушки.",
+    "`is_overheated = temperature > 60 and not is_drying`.",
+    "Итог: дым или перегрев."
+  ],
+  "solution": "has_smoke = False\ntemperature = 75\nis_drying = True\nis_overheated = temperature > 60 and not is_drying\nif has_smoke or is_overheated:\n    print(\"Сирена\")\nelse:\n    print(\"Тихо\")\n",
+  "explanation": "С именем условие звучит как правило. Проверь все сочетания: дым с просушкой, жара с просушкой, жара без неё.",
+  "difficulty": "hard"
+}

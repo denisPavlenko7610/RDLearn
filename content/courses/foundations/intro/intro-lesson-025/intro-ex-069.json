@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "intro-ex-069",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Не купить дважды",
+  "purpose": "Сделать повтор запроса безопасным.",
+  "statement": "Напиши `buy(request_id, seats_left)`: если номер уже был, верни прежний ответ и мест не трогай. Иначе, если места есть, уменьши и верни `куплено`, а если нет — `мест нет`. Состояние хранят `done` и `state`.",
+  "starterCode": "done = {}\nstate = {\"seats\": 2}\n\ndef buy(request_id):\n    state[\"seats\"] -= 1\n    return \"куплено\"\n\nrequests = [\"а\", \"а\", \"б\", \"в\"]\nfor request_id in requests:\n    print(request_id, buy(request_id))\nprint(\"Осталось:\", state[\"seats\"])\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "а куплено\nа куплено\nб куплено\nв мест нет\nОсталось: 0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "requests = [\"а\", \"а\", \"б\", \"в\"]",
+          "to": "requests = [\"а\", \"а\", \"а\"]"
+        }
+      ],
+      "expectedStdout": "а куплено\nа куплено\nа куплено\nОсталось: 1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"seats\": 2",
+          "to": "\"seats\": 0"
+        }
+      ],
+      "expectedStdout": "а мест нет\nа мест нет\nб мест нет\nв мест нет\nОсталось: 0\n"
+    }
+  ],
+  "hints": [
+    "Первым делом: `if request_id in done: return done[request_id]`.",
+    "Потом реши, какой ответ: по `state[\"seats\"]`.",
+    "Запомни ответ в `done` и верни его."
+  ],
+  "solution": "done = {}\nstate = {\"seats\": 2}\n\ndef buy(request_id):\n    if request_id in done:\n        return done[request_id]\n    if state[\"seats\"] > 0:\n        state[\"seats\"] -= 1\n        result = \"куплено\"\n    else:\n        result = \"мест нет\"\n    done[request_id] = result\n    return result\n\nrequests = [\"а\", \"а\", \"б\", \"в\"]\nfor request_id in requests:\n    print(request_id, buy(request_id))\nprint(\"Осталось:\", state[\"seats\"])\n",
+  "explanation": "Запоминают и отказ: иначе после повтора человек мог бы получить другой ответ на ту же просьбу.",
+  "difficulty": "hard"
+}

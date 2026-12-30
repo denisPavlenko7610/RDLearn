@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "intro-ex-066",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Класс для строки",
+  "purpose": "Менять вид через класс, а не через цвет в коде.",
+  "statement": "Напиши `row(name, delay)`: если опоздание больше нуля, верни `<p class=\"late\">Гавань: +5</p>`, иначе `<p>Гавань: вовремя</p>`.",
+  "starterCode": "def row(name, delay):\n    return f\"<p>{name}</p>\"\n\nprint(row(\"Гавань\", 5))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "<p class=\"late\">Гавань: +5</p>\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "row(\"Гавань\", 5)",
+          "to": "row(\"Гавань\", 0)"
+        }
+      ],
+      "expectedStdout": "<p>Гавань: вовремя</p>\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "row(\"Гавань\", 5)",
+          "to": "row(\"Север\", 12)"
+        }
+      ],
+      "expectedStdout": "<p class=\"late\">Север: +12</p>\n"
+    }
+  ],
+  "hints": [
+    "Внутри одинарных кавычек двойные можно писать свободно: `f'<p class=\"late\">…</p>'`.",
+    "Опоздание со знаком плюс: `+{delay}`.",
+    "Два `return`, каждый со своим текстом."
+  ],
+  "solution": "def row(name, delay):\n    if delay > 0:\n        return f'<p class=\"late\">{name}: +{delay}</p>'\n    return f\"<p>{name}: вовремя</p>\"\n\nprint(row(\"Гавань\", 5))\n",
+  "explanation": "Программа решает, какой ярлык повесить, а цвет для ярлыка живёт в CSS. Каждый занят своим.",
+  "difficulty": "medium"
+}

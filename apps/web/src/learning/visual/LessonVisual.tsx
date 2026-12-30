@@ -64,5 +64,5 @@ export default function LessonVisual({kind, name, source}: {kind: VisualKind; na
         return picture && <LessonPlane picture={picture} />;
     }
     const steps = parseSteps(name, source);
-    return steps && <LessonSteps algorithm={steps.algorithm} texts={steps.texts} />;
+    return steps && <LessonSteps {...steps} />;
 }

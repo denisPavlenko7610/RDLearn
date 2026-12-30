@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "intro-ex-068",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Прочитать ответ",
+  "purpose": "Разобрать JSON и выбрать нужное.",
+  "statement": "Сервер прислал JSON со списком поездов. Напечатай по строке на каждый опоздавший: `9: +12`. Если таких нет, напечатай `Все вовремя`.",
+  "starterCode": "import json\n\nanswer = '[{\"number\": 7, \"delay\": 0}, {\"number\": 9, \"delay\": 12}]'\ntrains = json.loads(answer)\nfor train in trains:\n    print(train)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "9: +12\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"delay\": 12",
+          "to": "\"delay\": 0"
+        }
+      ],
+      "expectedStdout": "Все вовремя\n"
+    }
+  ],
+  "hints": [
+    "`json.loads(answer)` даст список словарей.",
+    "Заведи переменную `late = 0` и считай напечатанных.",
+    "После цикла проверь, остался ли ноль."
+  ],
+  "solution": "import json\n\nanswer = '[{\"number\": 7, \"delay\": 0}, {\"number\": 9, \"delay\": 12}]'\ntrains = json.loads(answer)\nlate = 0\nfor train in trains:\n    if train[\"delay\"] > 0:\n        late += 1\n        print(f\"{train['number']}: +{train['delay']}\")\nif late == 0:\n    print(\"Все вовремя\")\n",
+  "explanation": "Ответ чужого сервера превратился в привычный список словарей, и дальше это обычная задача.",
+  "difficulty": "medium"
+}

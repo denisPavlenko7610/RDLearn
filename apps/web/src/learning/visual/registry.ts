@@ -41,17 +41,29 @@ export function readInput(algorithm: Algorithm, texts: InputTexts): {input: Visu
     return problem ? {problem} : {input};
 }
 
+export interface StepsBlock {
+    algorithm: Algorithm;
+    texts: InputTexts;
+    /** `code: none` leaves only the picture, for lessons where the learner cannot read C# yet. */
+    hasCode: boolean;
+}
+
 /** `name: value` lines of a `steps` block; null when a name is unknown or a value does not fit the algorithm. */
-export function parseSteps(name: string, source: string): {algorithm: Algorithm; texts: InputTexts} | null {
+export function parseSteps(name: string, source: string): StepsBlock | null {
     if (!Object.hasOwn(algorithms, name)) return null;
     const algorithm = algorithms[name];
     const texts: InputTexts = {};
+    let hasCode = true;
     for (const line of source.split(/\r?\n/)) {
         if (!line.trim()) continue;
+        if (line.trim() === 'code: none') {
+            hasCode = false;
+            continue;
+        }
         const match = /^(\w+): (.*\S)\s*$/.exec(line);
         const field = algorithm.fields.find(known => known.name === match?.[1]);
         if (!match || !field) return null;
         texts[field.name] = match[2];
     }
-    return 'input' in readInput(algorithm, texts) ? {algorithm, texts} : null;
+    return 'input' in readInput(algorithm, texts) ? {algorithm, texts, hasCode} : null;
 }

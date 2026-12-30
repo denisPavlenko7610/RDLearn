@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "intro-ex-017",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Счётчик в одном байте",
+  "purpose": "Увидеть переполнение и остаток от деления.",
+  "statement": "Табло считает пассажиров, но помнит только один байт. Прибавь `came` к `counter` так, чтобы после 255 шёл 0, и напечатай `На табло: …`.",
+  "starterCode": "counter = 250\ncame = 10\nprint(\"На табло:\", counter + came)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "На табло: 4\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "came = 10",
+          "to": "came = 3"
+        }
+      ],
+      "expectedStdout": "На табло: 253\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "came = 10",
+          "to": "came = 300"
+        }
+      ],
+      "expectedStdout": "На табло: 38\n"
+    }
+  ],
+  "hints": [
+    "Сначала сложи: `counter + came`.",
+    "Остаток от деления на 256 изображает байт.",
+    "`(counter + came) % 256`, скобки обязательны."
+  ],
+  "solution": "counter = 250\ncame = 10\nprint(\"На табло:\", (counter + came) % 256)\n",
+  "explanation": "Остаток от деления — способ ходить по кругу. Так же считают часы и дни недели.",
+  "difficulty": "medium"
+}

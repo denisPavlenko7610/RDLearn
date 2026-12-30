@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "intro-ex-040",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Ближайший поезд",
+  "purpose": "Искать лучшее среди подходящих, когда их может не быть.",
+  "statement": "Есть таблица поездов. Найди поезд в город `city` с самым маленьким временем `minutes`. Напечатай `Поезд 9 через 12 мин`, а если в этот город поездов нет, `Поездов нет`.",
+  "starterCode": "trains = [\n    {\"number\": 7, \"city\": \"Север\", \"minutes\": 5},\n    {\"number\": 4, \"city\": \"Порт\", \"minutes\": 40},\n    {\"number\": 9, \"city\": \"Порт\", \"minutes\": 12},\n    {\"number\": 2, \"city\": \"Север\", \"minutes\": 3},\n]\ncity = \"Порт\"\nbest = None\nfor train in trains:\n    best = train\nif best is None:\n    print(\"Поездов нет\")\nelse:\n    print(f\"Поезд {best['number']} через {best['minutes']} мин\")\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Поезд 9 через 12 мин\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "city = \"Порт\"",
+          "to": "city = \"Север\""
+        }
+      ],
+      "expectedStdout": "Поезд 2 через 3 мин\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "city = \"Порт\"",
+          "to": "city = \"Луна\""
+        }
+      ],
+      "expectedStdout": "Поездов нет\n"
+    }
+  ],
+  "hints": [
+    "Сначала неизвестно ничего: `best = None`, это слово значит «пусто».",
+    "Подходит поезд нужного города, если `best` ещё пуст или его время больше.",
+    "После цикла спроси, остался ли `best` равен `None`."
+  ],
+  "solution": "trains = [\n    {\"number\": 7, \"city\": \"Север\", \"minutes\": 5},\n    {\"number\": 4, \"city\": \"Порт\", \"minutes\": 40},\n    {\"number\": 9, \"city\": \"Порт\", \"minutes\": 12},\n    {\"number\": 2, \"city\": \"Север\", \"minutes\": 3},\n]\ncity = \"Порт\"\nbest = None\nfor train in trains:\n    if train[\"city\"] == city:\n        if best is None or train[\"minutes\"] < best[\"minutes\"]:\n            best = train\nif best is None:\n    print(\"Поездов нет\")\nelse:\n    print(f\"Поезд {best['number']} через {best['minutes']} мин\")\n",
+  "explanation": "Здесь нельзя начать с первого элемента: он может быть из другого города. Поэтому начинаем с пустоты и проверяем её.",
+  "difficulty": "hard"
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "intro-ex-062",
+  "locale": "ru",
+  "revision": 2,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Кому можно",
+  "purpose": "Проверить право, запрещая по умолчанию.",
+  "statement": "Права на файл хранятся словарём: кто и что может. Напиши `can(rights, person, action)`: `True`, если действие есть в списке этого человека. Незнакомым нельзя ничего.",
+  "starterCode": "rights = {\n    \"Рен\": [\"читать\", \"писать\"],\n    \"Кай\": [\"читать\"],\n}\n\ndef can(rights, person, action):\n    return True\n\nprint(can(rights, \"Кай\", \"писать\"))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "False\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "can(rights, \"Кай\", \"писать\")",
+          "to": "can(rights, \"Рен\", \"писать\")"
+        }
+      ],
+      "expectedStdout": "True\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "can(rights, \"Кай\", \"писать\")",
+          "to": "can(rights, \"Чужой\", \"читать\")"
+        }
+      ],
+      "expectedStdout": "False\n"
+    }
+  ],
+  "hints": [
+    "Незнакомого может не быть в словаре: `rights.get(person, [])`.",
+    "Пустой список — удобный запасной ответ.",
+    "Осталось спросить `action in …`."
+  ],
+  "solution": "rights = {\n    \"Рен\": [\"читать\", \"писать\"],\n    \"Кай\": [\"читать\"],\n}\n\ndef can(rights, person, action):\n    return action in rights.get(person, [])\n\nprint(can(rights, \"Кай\", \"писать\"))\n",
+  "explanation": "Запрет по умолчанию: чего нет в списке, то нельзя. Так устроены права в любой системе.",
+  "difficulty": "medium"
+}

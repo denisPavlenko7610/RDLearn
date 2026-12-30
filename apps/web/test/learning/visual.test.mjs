@@ -94,6 +94,8 @@ test('algorithms come to the right answer', () => {
 
 test('parses a steps block and rejects wrong names and data', () => {
     assert.deepEqual(parseSteps('bubble-sort', 'data: 5 1 4\n').texts, {data: '5 1 4'});
+    assert.equal(parseSteps('bubble-sort', 'data: 5 1 4').hasCode, true);
+    assert.equal(parseSteps('bubble-sort', 'data: 5 1 4\ncode: none').hasCode, false);
     assert.equal(parseSteps('no-such-sort', 'data: 5 1 4'), null);
     assert.equal(parseSteps('constructor', ''), null);
     assert.equal(parseSteps('bubble-sort', 'data: 5'), null);

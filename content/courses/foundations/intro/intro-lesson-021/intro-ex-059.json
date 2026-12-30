@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "intro-ex-059",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Без повторов",
+  "purpose": "Заменить медленную проверку множеством.",
+  "statement": "Верни список без повторов в порядке первого появления. Программа должна проверять «уже был?» через множество `seen`, а не через список.",
+  "starterCode": "def unique(items):\n    seen = set()\n    result = []\n    for item in items:\n        result.append(item)\n    return result\n\nprint(unique([\"б\", \"а\", \"б\", \"в\", \"а\"]))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "['б', 'а', 'в']\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"б\", \"а\", \"б\", \"в\", \"а\"]",
+          "to": "[\"а\", \"а\", \"а\"]"
+        }
+      ],
+      "expectedStdout": "['а']\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[\"б\", \"а\", \"б\", \"в\", \"а\"]",
+          "to": "[]"
+        }
+      ],
+      "expectedStdout": "[]\n"
+    }
+  ],
+  "hints": [
+    "`seen = set()`, пустое множество.",
+    "Нового ещё нет в `seen`: добавь его и туда, и в ответ.",
+    "В множество добавляют через `add`, в список через `append`."
+  ],
+  "solution": "def unique(items):\n    seen = set()\n    result = []\n    for item in items:\n        if item not in seen:\n            seen.add(item)\n            result.append(item)\n    return result\n\nprint(unique([\"б\", \"а\", \"б\", \"в\", \"а\"]))\n",
+  "explanation": "Два хранилища делают разное: множество быстро отвечает «был ли», список помнит порядок.",
+  "difficulty": "medium"
+}

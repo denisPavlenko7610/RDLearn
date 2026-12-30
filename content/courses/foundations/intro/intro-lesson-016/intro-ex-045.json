@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "intro-ex-045",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Свободное место",
+  "purpose": "Искать и честно отвечать «не нашли».",
+  "statement": "Напиши `find_seat(seats)`: верни номер первого свободного места, считая **с единицы**. Свободное — это `None`. Если мест нет, верни `0`.",
+  "starterCode": "def find_seat(seats):\n    return 0\n\nprint(find_seat([\"Кай\", None, None]))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "find_seat([\"Кай\", None, None])",
+          "to": "find_seat([\"Кай\", \"Лада\"])"
+        }
+      ],
+      "expectedStdout": "0\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "find_seat([\"Кай\", None, None])",
+          "to": "find_seat([None, \"Лада\"])"
+        }
+      ],
+      "expectedStdout": "1\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "find_seat([\"Кай\", None, None])",
+          "to": "find_seat([])"
+        }
+      ],
+      "expectedStdout": "0\n"
+    }
+  ],
+  "hints": [
+    "Пройди по номерам: `for index in range(len(seats))`.",
+    "Нашёл — сразу `return index + 1`.",
+    "Возврат нуля стоит после цикла, без сдвига."
+  ],
+  "solution": "def find_seat(seats):\n    for index in range(len(seats)):\n        if seats[index] is None:\n            return index + 1\n    return 0\n\nprint(find_seat([\"Кай\", None, None]))\n",
+  "explanation": "Человеку удобнее счёт с единицы, поэтому `+ 1` стоит на выходе. А ноль свободен и годится как «не нашли».",
+  "difficulty": "medium"
+}

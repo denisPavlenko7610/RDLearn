@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "intro-ex-064",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Собери письмо из пакетов",
+  "purpose": "Собрать данные по номерам и заметить пропажу.",
+  "statement": "Пакеты пришли вперемешку: пары «номер, текст». Напиши `assemble(packets, count)`: если пришли все `count` пакетов, верни собранный текст, иначе `Не хватает: …` с номером первого потерянного. Номера идут с нуля.",
+  "starterCode": "def assemble(packets, count):\n    result = \"\"\n    for number, part in packets:\n        result += part\n    return result\n\nprint(assemble([(1, \"езд 7\"), (0, \"По\"), (2, \" здесь\")], 3))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Поезд 7 здесь\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[(1, \"езд 7\"), (0, \"По\"), (2, \" здесь\")]",
+          "to": "[(1, \"езд 7\"), (0, \"По\")]"
+        }
+      ],
+      "expectedStdout": "Не хватает: 2\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[(1, \"езд 7\"), (0, \"По\"), (2, \" здесь\")]",
+          "to": "[(2, \"в\"), (1, \"б\"), (0, \"а\")]"
+        }
+      ],
+      "expectedStdout": "абв\n"
+    }
+  ],
+  "hints": [
+    "Положи пакеты в словарь: номер — ключ.",
+    "Иди по номерам `range(count)`: нет в словаре — сразу верни сообщение.",
+    "Иначе приклеивай текст к результату."
+  ],
+  "solution": "def assemble(packets, count):\n    parts = {}\n    for number, part in packets:\n        parts[number] = part\n    result = \"\"\n    for number in range(count):\n        if number not in parts:\n            return f\"Не хватает: {number}\"\n        result += parts[number]\n    return result\n\nprint(assemble([(1, \"езд 7\"), (0, \"По\"), (2, \" здесь\")], 3))\n",
+  "explanation": "Словарь здесь дважды полезен: порядок прихода не важен, а пропажу видно сразу.",
+  "difficulty": "medium"
+}

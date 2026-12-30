@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "intro-ex-050",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Табло помнит старое",
+  "purpose": "Найти значение, которое не обнулили вовремя.",
+  "statement": "Для каждого маршрута печатают число пассажиров, но второй маршрут получает лишних от первого. Должно быть `Север: 30`, `Порт: 12`. Найди причину.",
+  "starterCode": "routes = {\n    \"Север\": [10, 20],\n    \"Порт\": [5, 7],\n}\ntotal = 0\nfor name, stops in routes.items():\n    for people in stops:\n        total += people\n    print(f\"{name}: {total}\")\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Север: 30\nПорт: 12\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"Порт\": [5, 7]",
+          "to": "\"Порт\": []"
+        }
+      ],
+      "expectedStdout": "Север: 30\nПорт: 0\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"Север\": [10, 20]",
+          "to": "\"Север\": [1]"
+        }
+      ],
+      "expectedStdout": "Север: 1\nПорт: 12\n"
+    }
+  ],
+  "hints": [
+    "Что лежит в `total`, когда начинается второй маршрут?",
+    "Счёт должен начинаться заново для каждого маршрута.",
+    "Перенеси `total = 0` внутрь первого цикла."
+  ],
+  "solution": "routes = {\n    \"Север\": [10, 20],\n    \"Порт\": [5, 7],\n}\nfor name, stops in routes.items():\n    total = 0\n    for people in stops:\n        total += people\n    print(f\"{name}: {total}\")\n",
+  "explanation": "Значение, которое «помнит старое», почти всегда обнулили не в том месте. Спроси, **сколько раз** должна выполниться строка.",
+  "difficulty": "medium"
+}

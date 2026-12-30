@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "intro-ex-025",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Журнал не должен пропадать",
+  "purpose": "Отличать «записать заново» от «дописать».",
+  "statement": "Программа пишет в журнал две смены, но остаётся только вторая. Исправь одну букву, чтобы в конце напечатались обе строки.",
+  "starterCode": "with open(\"shifts.txt\", \"w\", encoding=\"utf-8\") as file:\n    file.write(\"Утро: Мира\\n\")\n\nwith open(\"shifts.txt\", \"w\", encoding=\"utf-8\") as file:\n    file.write(\"Вечер: Рен\\n\")\n\nwith open(\"shifts.txt\", encoding=\"utf-8\") as file:\n    print(file.read(), end=\"\")\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Утро: Мира\nВечер: Рен\n"
+    }
+  ],
+  "hints": [
+    "Первая запись создаёт файл, вторая должна дописать.",
+    "Режим `\"w\"` стирает всё, что было.",
+    "Второму `open` нужен режим `\"a\"`."
+  ],
+  "solution": "with open(\"shifts.txt\", \"w\", encoding=\"utf-8\") as file:\n    file.write(\"Утро: Мира\\n\")\n\nwith open(\"shifts.txt\", \"a\", encoding=\"utf-8\") as file:\n    file.write(\"Вечер: Рен\\n\")\n\nwith open(\"shifts.txt\", encoding=\"utf-8\") as file:\n    print(file.read(), end=\"\")\n",
+  "explanation": "Такая ошибка молчит: файл есть, программа не падает, просто данных меньше. Поэтому режим открытия проверяют особенно внимательно.",
+  "difficulty": "medium"
+}

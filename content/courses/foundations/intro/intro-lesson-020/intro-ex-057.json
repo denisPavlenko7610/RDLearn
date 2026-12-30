@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "intro-ex-057",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Следующий поезд",
+  "purpose": "Найти первое подходящее делением пополам.",
+  "statement": "Времена отправления стоят по порядку, в минутах от начала суток. Напиши `next_train(times, now)`: первое время **не меньше** `now`, а если такого нет, верни `-1`. Ищи пополам.",
+  "starterCode": "def next_train(times, now):\n    return times[0]\n\nprint(next_train([300, 480, 615, 900], 500))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "615\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "next_train([300, 480, 615, 900], 500)",
+          "to": "next_train([300, 480, 615, 900], 480)"
+        }
+      ],
+      "expectedStdout": "480\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "next_train([300, 480, 615, 900], 500)",
+          "to": "next_train([300, 480, 615, 900], 901)"
+        }
+      ],
+      "expectedStdout": "-1\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "next_train([300, 480, 615, 900], 500)",
+          "to": "next_train([], 10)"
+        }
+      ],
+      "expectedStdout": "-1\n"
+    }
+  ],
+  "hints": [
+    "Границы: `left = 0`, `right = len(times)`.",
+    "Если в середине меньше `now`, ответ правее: `left = middle + 1`. Иначе `right = middle`.",
+    "После цикла проверь `left == len(times)`."
+  ],
+  "solution": "def next_train(times, now):\n    left = 0\n    right = len(times)\n    while left < right:\n        middle = (left + right) // 2\n        if times[middle] < now:\n            left = middle + 1\n        else:\n            right = middle\n    if left == len(times):\n        return -1\n    return times[left]\n\nprint(next_train([300, 480, 615, 900], 500))\n",
+  "explanation": "Проверка края в конце обязательна: «после последнего» — законный ответ поиска, но поезда там нет.",
+  "difficulty": "hard"
+}

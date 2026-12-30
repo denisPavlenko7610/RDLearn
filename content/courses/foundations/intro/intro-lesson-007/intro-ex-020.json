@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "intro-ex-020",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Поместится ли сообщение",
+  "purpose": "Отличать длину в буквах от длины в байтах.",
+  "statement": "Старый передатчик принимает не больше 20 **байтов**. Напечатай `Букв: …`, `Байтов: …`, а затем `Отправлено` или `Слишком длинно`. Заготовка считает не то.",
+  "starterCode": "text = \"Поезд прибыл\"\nsize = len(text)\nprint(\"Букв:\", len(text))\nprint(\"Байтов:\", size)\nif size <= 20:\n    print(\"Отправлено\")\nelse:\n    print(\"Слишком длинно\")\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Букв: 12\nБайтов: 23\nСлишком длинно\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "text = \"Поезд прибыл\"",
+          "to": "text = \"Train arrived\""
+        }
+      ],
+      "expectedStdout": "Букв: 13\nБайтов: 13\nОтправлено\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "text = \"Поезд прибыл\"",
+          "to": "text = \"Ок\""
+        }
+      ],
+      "expectedStdout": "Букв: 2\nБайтов: 4\nОтправлено\n"
+    }
+  ],
+  "hints": [
+    "`len(text)` — это буквы.",
+    "Байты: `len(text.encode(\"utf-8\"))`.",
+    "Сравнивай с двадцатью именно байты."
+  ],
+  "solution": "text = \"Поезд прибыл\"\nsize = len(text.encode(\"utf-8\"))\nprint(\"Букв:\", len(text))\nprint(\"Байтов:\", size)\nif size <= 20:\n    print(\"Отправлено\")\nelse:\n    print(\"Слишком длинно\")\n",
+  "explanation": "Ограничения железа и баз данных часто в байтах, а человек думает буквами. Проверяй то, что ограничено на самом деле.",
+  "difficulty": "medium"
+}

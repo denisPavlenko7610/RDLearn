@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "intro-ex-051",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Две ошибки рядом",
+  "purpose": "Довести отладку до конца, когда ошибок несколько.",
+  "statement": "Функция ищет самое холодное место и должна вернуть его название. Для примера ответ `Порт` с −12, а функция отвечает неверно. В ней **две** ошибки.",
+  "starterCode": "def coldest(places):\n    best_name = \"\"\n    best = 0\n    for name, value in places:\n        if value < best:\n            best_name = name\n    return best_name\n\nprint(coldest([(\"Север\", -7), (\"Порт\", -12), (\"Музей\", -3)]))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Порт\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "(\"Север\", -7), (\"Порт\", -12), (\"Музей\", -3)",
+          "to": "(\"Север\", 7), (\"Порт\", 12), (\"Музей\", 3)"
+        }
+      ],
+      "expectedStdout": "Музей\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "(\"Север\", -7), (\"Порт\", -12), (\"Музей\", -3)",
+          "to": "(\"Музей\", 5)"
+        }
+      ],
+      "expectedStdout": "Музей\n"
+    }
+  ],
+  "hints": [
+    "Сравни начальное значение с данными: почему ноль опасен здесь?",
+    "Что запоминают, когда нашли более холодное место? Всё ли?",
+    "Начни с первого места: и температура, и название."
+  ],
+  "solution": "def coldest(places):\n    best_name, best = places[0]\n    for name, value in places:\n        if value < best:\n            best_name = name\n            best = value\n    return best_name\n\nprint(coldest([(\"Север\", -7), (\"Порт\", -12), (\"Музей\", -3)]))\n",
+  "explanation": "Первую ошибку закрывала вторая. Поэтому после каждой правки проверяют ответ ещё раз, а не считают дело сделанным.",
+  "difficulty": "hard"
+}

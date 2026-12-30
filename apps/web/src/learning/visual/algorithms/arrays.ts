@@ -49,6 +49,41 @@ Console.WriteLine(sum); //@print`,
     },
 };
 
+const linearSearch: Algorithm = {
+    title: 'Линейный поиск',
+    code: `
+int place = -1; //@start
+for (int i = 0; i < folders.Length; i++)
+{
+    if (folders[i] == wanted) //@look
+    {
+        place = i; //@found
+        break;
+    }
+}
+return place; //@missing`,
+    fields: [
+        {name: 'data', label: 'folders', kind: 'numbers', min: 1, max: 200, count: [1, 12]},
+        {name: 'target', label: 'wanted', kind: 'number', min: 1, max: 200},
+    ],
+    run({data, target}) {
+        const trace = new Trace();
+        const row = (seen: number, tones: Partial<Record<number, Tone>> = {}, marks: Record<string, number> = {}) => [
+            cells('folders', data, {...range(0, seen - 1, 'muted'), ...tones}, {marks}),
+        ];
+        trace.add('start', `Ищем ${target} с самого начала.`, row(0), {looks: 0});
+        for (let i = 0; i < data.length; i++) {
+            trace.add('look', `Смотрим место ${i}: там ${data[i]}.`, row(i, {[i]: 'active'}, {i}), {looks: i + 1});
+            if (data[i] === target) {
+                trace.add('found', `Нашли: ${target} на месте ${i}.`, row(i, {[i]: 'done'}, {i}), {looks: i + 1});
+                return trace.frames;
+            }
+        }
+        trace.add('missing', `Просмотрели всё: ${target} здесь нет.`, row(data.length), {looks: data.length});
+        return trace.frames;
+    },
+};
+
 const isSorted = (data: number[]) => data.every((value, index) => index === 0 || data[index - 1] <= value);
 
 const binarySearch: Algorithm = {
@@ -427,6 +462,7 @@ void Add(int item)
 
 export const arrays: Record<string, Algorithm> = {
     'running-sum': runningSum,
+    'linear-search': linearSearch,
     'binary-search': binarySearch,
     'reverse-array': reverseArray,
     'insert-shift': insertShift,

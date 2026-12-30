@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "intro-ex-070",
+  "locale": "ru",
+  "revision": 1,
+  "language": "sql",
+  "kind": "ConsoleOutput",
+  "title": "Недорогие билеты",
+  "purpose": "Выбрать строки по условию и поставить их по порядку.",
+  "statement": "Выведи колонку `passenger` для билетов дешевле 90, по алфавиту. Сейчас запрос показывает всех.",
+  "database": "CREATE TABLE trains (\n    id INTEGER PRIMARY KEY,\n    city TEXT NOT NULL,\n    seats INTEGER NOT NULL\n);\nCREATE TABLE tickets (\n    id INTEGER PRIMARY KEY,\n    train_id INTEGER NOT NULL REFERENCES trains (id),\n    passenger TEXT NOT NULL,\n    price INTEGER NOT NULL\n);\nINSERT INTO trains VALUES (7, 'Север', 60), (9, 'Порт', 40), (12, 'Гавань', 80);\nINSERT INTO tickets VALUES\n    (1, 7, 'Мира', 90),\n    (2, 7, 'Рен', 90),\n    (3, 9, 'Кай', 45),\n    (4, 7, 'Лада', 45),\n    (5, 9, 'Вера', 90);\n",
+  "starterCode": "SELECT passenger\nFROM tickets;\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "passenger\nКай\nЛада\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "INSERT INTO tickets VALUES (20, 12, 'Аня', 30);",
+      "expectedStdout": "passenger\nАня\nКай\nЛада\n"
+    }
+  ],
+  "hints": [
+    "Условие пишут после `WHERE`.",
+    "`WHERE price < 90`.",
+    "Порядок: `ORDER BY passenger` в самом конце."
+  ],
+  "solution": "SELECT passenger\nFROM tickets\nWHERE price < 90\nORDER BY passenger;\n",
+  "explanation": "Условие стоит до порядка: сначала отобрать, потом расставить.",
+  "difficulty": "easy"
+}

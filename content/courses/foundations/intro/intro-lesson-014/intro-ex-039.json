@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "intro-ex-039",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Что берут чаще",
+  "purpose": "Считать повторения словарём.",
+  "statement": "В `orders` заказы кафе. Посчитай, сколько раз встретилось каждое, и напечатай строки `название: число` в порядке первого появления.",
+  "starterCode": "orders = [\"чай\", \"кофе\", \"чай\", \"суп\", \"чай\"]\ncounts = {}\nfor item in orders:\n    counts[item] = 1\nfor item, count in counts.items():\n    print(f\"{item}: {count}\")\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "чай: 3\nкофе: 1\nсуп: 1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "orders = [\"чай\", \"кофе\", \"чай\", \"суп\", \"чай\"]",
+          "to": "orders = [\"суп\"]"
+        }
+      ],
+      "expectedStdout": "суп: 1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "orders = [\"чай\", \"кофе\", \"чай\", \"суп\", \"чай\"]",
+          "to": "orders = [\"кофе\", \"чай\", \"кофе\"]"
+        }
+      ],
+      "expectedStdout": "кофе: 2\nчай: 1\n"
+    }
+  ],
+  "hints": [
+    "Словарь начинается пустым.",
+    "`counts[item] = counts.get(item, 0) + 1`.",
+    "Печатай через `for item, count in counts.items()`."
+  ],
+  "solution": "orders = [\"чай\", \"кофе\", \"чай\", \"суп\", \"чай\"]\ncounts = {}\nfor item in orders:\n    counts[item] = counts.get(item, 0) + 1\nfor item, count in counts.items():\n    print(f\"{item}: {count}\")\n",
+  "explanation": "Словарь помнит порядок, в котором ключи появились. Поэтому отдельного списка названий не понадобилось.",
+  "difficulty": "medium"
+}

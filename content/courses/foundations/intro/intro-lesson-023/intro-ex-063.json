@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "intro-ex-063",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Что говорит код",
+  "purpose": "Читать коды ответа по первой цифре.",
+  "statement": "Напиши `explain(code)`: для 200–299 верни `ок`, для 400–499 `ошибка в запросе`, для 500 и больше `ошибка сервера`, для остальных `другое`.",
+  "starterCode": "def explain(code):\n    return \"другое\"\n\nprint(explain(404))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "ошибка в запросе\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "explain(404)",
+          "to": "explain(200)"
+        }
+      ],
+      "expectedStdout": "ок\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "explain(404)",
+          "to": "explain(503)"
+        }
+      ],
+      "expectedStdout": "ошибка сервера\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "explain(404)",
+          "to": "explain(301)"
+        }
+      ],
+      "expectedStdout": "другое\n"
+    }
+  ],
+  "hints": [
+    "Удобно начать с самых больших.",
+    "`if code >= 500`, потом `if code >= 400`.",
+    "Коды 300–399 и всё меньше 200 — это `другое`."
+  ],
+  "solution": "def explain(code):\n    if code >= 500:\n        return \"ошибка сервера\"\n    if code >= 400:\n        return \"ошибка в запросе\"\n    if 200 <= code < 300:\n        return \"ок\"\n    return \"другое\"\n\nprint(explain(404))\n",
+  "explanation": "Первая цифра кода — уже половина диагноза.",
+  "difficulty": "easy"
+}
