@@ -31,12 +31,20 @@ const headers: Record<string, string> = {
     'sort stable_sort partial_sort nth_element find_if find_if_not count_if all_of any_of none_of for_each transform copy_if remove_if replace_if unique reverse rotate shuffle max_element min_element minmax_element clamp binary_search lower_bound upper_bound equal_range partition is_sorted next_permutation':
         'algorithm',
     'accumulate iota reduce partial_sum inner_product gcd lcm midpoint': 'numeric',
-    'function bind hash plus multiplies less greater invoke reference_wrapper ref cref': 'functional',
+    'function bind plus multiplies less greater invoke reference_wrapper ref cref': 'functional',
     'runtime_error logic_error invalid_argument out_of_range domain_error length_error overflow_error': 'stdexcept',
     'stringstream istringstream ostringstream': 'sstream',
     'ifstream ofstream fstream': 'fstream',
     'setw setprecision setfill put_time get_time': 'iomanip',
-    'thread jthread': 'thread',
+    hash: 'functional string unordered_map unordered_set string_view memory optional',
+    'thread jthread this_thread': 'thread',
+    'condition_variable condition_variable_any cv_status': 'condition_variable',
+    'future shared_future promise async launch packaged_task': 'future',
+    'stop_token stop_source stop_callback': 'stop_token thread',
+    'counting_semaphore binary_semaphore': 'semaphore',
+    latch: 'latch',
+    barrier: 'barrier',
+    'shared_mutex shared_lock': 'shared_mutex',
     'mutex lock_guard scoped_lock unique_lock once_flag call_once': 'mutex',
     'atomic atomic_flag': 'atomic',
     'mt19937 random_device uniform_int_distribution uniform_real_distribution normal_distribution bernoulli_distribution':
@@ -58,7 +66,7 @@ const byName = new Map(
 );
 
 /** Comments and texts keep their length but lose their words. */
-function hideTexts(source: string): string {
+export function hideTexts(source: string): string {
     return source.replace(/\/\/.*|\/\*[\s\S]*?\*\/|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'/g, text =>
         text.replace(/[^\n]/g, ' '),
     );

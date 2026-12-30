@@ -146,3 +146,82 @@ int main(void) { int n; scanf("%d", &n); printf("%d %.1f\\n", n, 1.5); return 0;
     assert.equal((await c(source, '8')).stdout, '8 1.5\n');
     assert.equal((await c('int main(void) { std::cout << 1; }')).outcome, 'compile-error');
 });
+
+test('gives a thread its turn when another one waits', async () => {
+    const body = `
+    std::mutex door; std::condition_variable room, food; std::queue<int> table;
+    {
+        std::jthread cook([&] {
+            for (int i = 1; i <= 4; ++i) {
+                std::unique_lock lock(door);
+                room.wait(lock, [&] { return table.size() < 2; });
+                table.push(i); std::cout << '+' << i; food.notify_one();
+            }
+        });
+        std::jthread guest([&] {
+            for (int i = 1; i <= 4; ++i) {
+                std::unique_lock lock(door);
+                food.wait(lock, [&] { return !table.empty(); });
+                std::cout << '-' << table.front(); table.pop(); room.notify_one();
+            }
+        });
+    }
+    std::cout << '\\n';
+    std::barrier line(2, []() noexcept { std::cout << '|'; });
+    {
+        auto walk = [&](char name) { for (int i = 0; i < 2; ++i) { std::cout << name; line.arrive_and_wait(); } };
+        std::jthread first(walk, 'a'), second(walk, 'b');
+    }
+    std::cout << '\\n';
+    {
+        std::jthread clock([](std::stop_token stop) {
+            for (; !stop.stop_requested(); std::this_thread::sleep_for(10ms)) std::cout << "tick ";
+            std::cout << "stop\\n";
+        });
+        std::this_thread::sleep_for(35ms);
+    }
+    auto broken = std::async(std::launch::async, []() -> int { throw std::runtime_error("сбой"); });
+    try { broken.get(); } catch (const std::exception& error) { std::cout << error.what() << '\\n'; }
+    std::atomic<bool> ready = false; int data = 0;
+    std::jthread writer([&] { data = 7; ready.store(true, std::memory_order_release); });
+    while (!ready.load(std::memory_order_acquire)) {}
+    std::cout << data << '\\n';`;
+    const headers = 'atomic barrier chrono condition_variable future iostream mutex queue stdexcept stop_token thread';
+    const program = main(body, headers).replace('int main', 'using namespace std::chrono_literals;\nint main');
+    const {outcome, stdout, stderr} = await cpp(program);
+    assert.deepEqual([outcome, stderr], ['completed', '']);
+    assert.equal(stdout, '+1+2-1-2+3+4-3-4\nab|ba|\ntick tick tick tick stop\nсбой\n7\n');
+});
+
+test('finds the mistakes of threads', async () => {
+    const run = async (body, headers) => (await cpp(main(body, `${headers} thread`))).stderr;
+    const count = 'for (int i = 0; i < 9; ++i) ++total;';
+    assert.match(
+        await run(`int total = 0; std::jthread a([&] { ${count} }), b([&] { ${count} });`, 'iostream'),
+        /^Гонка данных: поток 1 и поток 2 .*байт: 4/,
+    );
+    assert.match(
+        await run('std::vector<int> v; std::jthread a([&] { v.push_back(1); }); v.push_back(2);', 'vector'),
+        /^Гонка данных: главный поток и поток 1|^Гонка данных: поток 1 и главный поток|^Гонка данных: главный/,
+    );
+    const nap = 'std::this_thread::sleep_for(std::chrono::milliseconds(1));';
+    const locks = (first, second, pause) =>
+        `([&] { std::lock_guard one(${first}); ${pause} std::lock_guard two(${second}); })`;
+    assert.equal(
+        await run(`std::mutex x, y; std::jthread a${locks('x', 'y', nap)}, b${locks('y', 'x', nap)};`, 'chrono mutex'),
+        'Программа зависла: все потоки ждут, и разбудить их некому.\nГлавный поток ждёт, когда закончит поток 2.\n' +
+            'Поток 1 ждёт мьютекс, который держит поток 2.\nПоток 2 ждёт мьютекс, который держит поток 1.\n',
+    );
+    assert.match(
+        await run(`std::mutex x, y; std::jthread a${locks('x', 'y', '')}, b${locks('y', 'x', '')};`, 'mutex'),
+        /^Опасный порядок: поток 1 и поток 2/,
+    );
+    assert.match(await run('std::thread lost([] {});', 'iostream'), /join\(\) для него не вызвали/);
+    assert.match(
+        await run('std::jthread a([] { throw std::runtime_error("беда"); });', 'stdexcept'),
+        /^Исключение std::runtime_error никто не поймал: беда/,
+    );
+    const {outcome, diagnostics} = await cpp(`#include <thread>\nthread_local int calls = 0;\n${main('++calls;')}`);
+    assert.equal(outcome, 'compile-error');
+    assert.equal(diagnostics[0].line, 2);
+});

@@ -10,6 +10,8 @@ extern "C" {
 extern unsigned char __global_base;
 extern unsigned char __heap_base;
 [[noreturn]] void __real_exit(int code);
+void __rdlearn_new_memory(void *data, std::size_t size);
+bool __rdlearn_has_unfinished_threads();
 }
 
 namespace {
@@ -55,6 +57,7 @@ void *allocate(std::size_t size, std::size_t alignment, bool array) noexcept {
     if (blocks) blocks->previous = block;
     blocks = block;
     std::memset(dataOf(block), 0xCD, size);
+    __rdlearn_new_memory(dataOf(block), size);
     std::memset(dataOf(block) + size, guardByte, guardSize);
     return dataOf(block);
 }
@@ -106,7 +109,7 @@ void markReachable(const unsigned char *from, const unsigned char *to) {
 /** The first global object of the program is the last to go. */
 struct Report {
     ~Report() {
-        if (exitCalled || !blocks) return;
+        if (exitCalled || !blocks || __rdlearn_has_unfinished_threads()) return;
         std::size_t scanned = 0;
         for (auto *block = blocks; block; block = block->next) ++scanned;
         if (scanned > 20'000) return;

@@ -326,10 +326,10 @@ export function createWasi({stdin, write}: Streams) {
             };
         },
         /** Returns the code that the program ended with. */
-        start(instance: WebAssembly.Instance): number {
+        async start(instance: WebAssembly.Instance, main: () => Promise<void>): Promise<number> {
             memory = instance.exports.memory as WebAssembly.Memory;
             try {
-                (instance.exports._start as () => void)();
+                await main();
                 return 0;
             } catch (error) {
                 if (error instanceof ProgramExit) return error.code;

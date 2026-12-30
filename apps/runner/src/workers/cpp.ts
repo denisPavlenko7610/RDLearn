@@ -1,8 +1,15 @@
-import {compileArguments, linkArguments, type Dialect} from '../../../../packages/cpp-kit/arguments.ts';
+import {
+    compileArguments,
+    linkArguments,
+    threadArguments,
+    usesThreads,
+    type Dialect,
+} from '../../../../packages/cpp-kit/arguments.ts';
 import {runTool, type Compiler} from '../../../../packages/cpp-kit/clang.ts';
 import type {Tree} from '../../../../packages/cpp-kit/resources.ts';
 import type {Execution} from './check.ts';
 import {translateCompilerMessage, translateProgramErrors} from './cpp-messages.ts';
+import {createThreads, findOwnVariable, OutdatedBrowser} from './cpp-threads.ts';
 import {findMissingInclude} from './missing-include.ts';
 import {capOutput, maxProducedLength, maxProducedLines, maxStderrLength, maxStdoutLength} from './output-cap.ts';
 import type {ScriptError} from './script-worker.ts';
@@ -137,9 +144,16 @@ export function createCpp({clang, readyHeaders}: Compiler, dialect: Dialect, ope
             const missing = findMissingInclude(source);
             if (missing) return {errors: [missing]};
         }
+        const isThreaded = usesThreads(source);
+        const shared = isThreaded && findOwnVariable(source);
+        if (shared) return {errors: [shared]};
         for (const {name} of files.filter(({name}) => /\.(?:c|cpp)$/.test(name))) {
             const ready = dialect === 'cpp' ? readyHeaders() : undefined;
-            const args = [...compileArguments(dialect), ...(ready ? ['-include-pch', 'ready.pch'] : [])];
+            const args = [
+                ...compileArguments(dialect),
+                ...(isThreaded ? threadArguments : []),
+                ...(ready ? ['-include-pch', 'ready.pch'] : []),
+            ];
             const {object, errors} = await compile(args, name, {...disk, ...ready}, files, warnings);
             if (errors) return {errors};
             objects[`${name}.o`] = object;
@@ -168,10 +182,12 @@ export function createCpp({clang, readyHeaders}: Compiler, dialect: Dialect, ope
                 }
             },
         });
-        const instance = await WebAssembly.instantiate(program, wasi.imports(program));
+        const threads = createThreads(program);
         let outcome: Execution['outcome'] = 'completed';
         try {
-            const code = wasi.start(instance);
+            const imports = {...wasi.imports(program), ...threads.imports()};
+            const instance = await WebAssembly.instantiate(program, imports);
+            const code = await wasi.start(instance, () => threads.start(instance));
             if (code) {
                 outcome = 'runtime-error';
                 stderr += `Программа завершилась с кодом ${code}.\n`;
@@ -182,6 +198,7 @@ export function createCpp({clang, readyHeaders}: Compiler, dialect: Dialect, ope
             const isDeep =
                 error instanceof RangeError || /memory access out of bounds|call stack|recursion/i.test(String(error));
             if (overflow) stderr += overflowMessage;
+            else if (error instanceof OutdatedBrowser) stderr += error.message;
             else if (isDeep) stderr += recursionMessage;
             else if (!stderr) stderr = stoppedMessage;
         }

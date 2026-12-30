@@ -144,7 +144,7 @@ async function build(directory: string): Promise<void> {
         if (!result.files) throw new Error(`Clang could not build ${output}:\n${result.log}`);
         return result.files[output] as Uint8Array;
     };
-    for (const name of ['program', 'memory', 'undefined', 'format']) {
+    for (const name of ['program', 'threads', 'memory', 'undefined', 'format']) {
         const code = new Uint8Array(await readFile(resolve(kit, `runtime/${name}.cpp`)));
         const args = [...compileArguments('cpp', {checked: false}), '-Os', '-emit-obj', '-x', 'c++', `${name}.cpp`];
         lib[`${name}.o`] = await compile(args, {[`${name}.cpp`]: code}, `${name}.o`);
