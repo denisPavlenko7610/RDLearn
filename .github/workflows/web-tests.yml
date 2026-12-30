@@ -189,7 +189,7 @@ jobs:
         id: candidate
         run: |
           git fetch --no-tags origin refs/heads/master
-          published=$(curl -fsS --retry 3 "https://rdlearn.pages.dev/release.json?check=$GITHUB_SHA" | jq -r .commit)
+          published=$(curl -fsS --retry 3 "https://rdlearn.pages.dev/release.json?check=$GITHUB_SHA" | jq -r .commit || true)
           if ! git merge-base --is-ancestor "$GITHUB_SHA" FETCH_HEAD; then
             echo 'Skipping: master no longer holds this commit.'
           elif [ "$published" != "$GITHUB_SHA" ] && git merge-base --is-ancestor "$GITHUB_SHA" "$published"; then

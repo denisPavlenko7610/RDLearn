@@ -45,9 +45,14 @@ function DirectionMap({track, courses}: {track: TrackPreview; courses: CoursePre
 export function DirectionPage({id, courses, tracks = []}: Pick<CourseManifest, 'courses' | 'tracks'> & {id: string}) {
     const track = tracks.find(candidate => candidate.id === id);
     if (!track) return <MissingContent />;
-    const {title, description} = track;
+    const {title, description, notice} = track;
     return (
         <Page className="direction-page" crumbs={[{label: text.title, href: '/learn'}, {label: title}]}>
+            {notice && (
+                <p className="direction-notice" role="note">
+                    {notice}
+                </p>
+            )}
             <PageHeader eyebrow={text.direction.eyebrow} title={title} description={description} character="mira" />
             <DirectionMap key={id} track={track} courses={courses} />
         </Page>

@@ -85,6 +85,8 @@ interface TrackManifest {
     id: string;
     title: string;
     description?: string;
+    /** Terms shown before the road map. */
+    notice?: string;
     /** Place in the catalog. */
     order?: number;
     /** For a person who has never written code. */
@@ -539,7 +541,7 @@ export function generateAssets({
         throw new Error("No course has lessons ready for publication.");
     }
     const courseTitles = new Map(packages.map(({course}) => [course.id, course.title as string]));
-    const tracks = readTracks().flatMap(({id, title, description, start, category, branches, courseIds, courses}) => {
+    const tracks = readTracks().flatMap(({id, title, description, notice, start, category, branches, courseIds, courses}) => {
         const visibleCourseIds = (courseIds ?? courses?.map(node => node.courseId) ?? []).filter((courseId) =>
             visibleLessonsByCourse.has(courseId),
         );
@@ -552,7 +554,7 @@ export function generateAssets({
             ),
         ];
         return [{
-            id, title, description, start, category, branches, courseIds: visibleCourseIds, lessonIds,
+            id, title, description, notice, start, category, branches, courseIds: visibleCourseIds, lessonIds,
             courses: courses?.map(node => ({
                 ...node,
                 title: courseTitles.get(node.courseId) ?? plannedCourses[node.courseId],
@@ -683,7 +685,7 @@ export function generateStaticPages(
     const courseIndex = readJsonAsset<{
         courses: { id: string; title: string; description: string }[];
         ladders: LevelLadder[];
-        tracks: { id: string; title: string; description?: string; courses?: { courseId: string; title: string; hasPackage: boolean }[] }[];
+        tracks: { id: string; title: string; description?: string; notice?: string; courses?: { courseId: string; title: string; hasPackage: boolean }[] }[];
     }>(assets, "content/courses.json");
     const pages = new Map<string, string>();
 
@@ -714,7 +716,7 @@ export function generateStaticPages(
                 indexHtml,
                 `${track.title} — дорожная карта | RDLearn`,
                 descriptionText(`Направление «${track.title}». ${track.description ?? ""}`),
-                `${paragraphs(track.description ?? "")}<ol>${courses.join("")}</ol>`,
+                `${paragraphs(track.notice ?? "")}${paragraphs(track.description ?? "")}<ol>${courses.join("")}</ol>`,
             ),
         );
     }

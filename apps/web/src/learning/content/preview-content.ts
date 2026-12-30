@@ -195,6 +195,8 @@ export interface TrackPreview {
     id: string;
     title: string;
     description?: string;
+    /** Terms shown before the road map. */
+    notice?: string;
     /** For a person who has never written code. */
     start?: boolean;
     category?: 'web' | 'games' | 'mobile' | 'data' | 'systems' | 'operations' | 'career';
