@@ -101,11 +101,6 @@ fetch(`/api/search?q=${[[encodeURIComponent(text)|text|JSON.stringify(text)]]}`)
 > Всё, что пришло в браузер, видно любому: достаточно открыть вкладку Network.
 ```
 
-```work
-Четыре состояния экрана
-Загрузка, данные, пусто, ошибка. Новички рисуют второе, а люди встречают все четыре. Поэтому в React, Vue и Angular берут готовые средства вроде TanStack Query: они сами хранят состояние, повторяют запрос после сбоя и не грузят одно и то же дважды.
-```
-
 ```compare javascript
 const response = await fetch("/api/tea");
 if (!response.ok) throw new Error(`${response.status}`);
@@ -148,6 +143,11 @@ let (data, response) = try await URLSession.shared.data(from: url)
 === rust
 let tea: Tea = reqwest::get(url).await?.error_for_status()?.json().await?;
 > `error_for_status` заменяет проверка `ok`, остальное похоже.
+```
+
+```work
+Четыре состояния экрана
+Загрузка, данные, пусто, ошибка. Новички рисуют второе, а люди встречают все четыре. Поэтому в React, Vue и Angular берут готовые средства вроде TanStack Query: они сами хранят состояние, повторяют запрос после сбоя и не грузят одно и то же дважды.
 ```
 
 ## Что запомнить

@@ -105,6 +105,41 @@ Console.WriteLine(string.Join(" ", active[..count]));
 > Если вставок в середину много, выбирают другую структуру данных или меняют сам подход.
 ```
 
+```compare csharp
+items[i] = items[count - 1];
+count--;
+=== python
+items[i] = items[-1]
+items.pop()
+> Последний элемент это `-1`, а `pop` сразу укорачивает список.
+=== javascript typescript
+items[i] = items.at(-1);
+items.pop();
+> Обычное удаление со сдвигом это `splice(i, 1)`.
+=== java kotlin
+list.set(i, list.getLast());
+list.removeLast();
+> `getLast` есть с Java 21. В Kotlin пишут `list[i] = list.last()`.
+=== c cpp
+items[i] = std::move(items.back());
+items.pop_back();
+> Приём зовут swap and pop. В C длину массива ведут сами, как здесь.
+=== php
+$items[$i] = array_pop($items);
+> Если удаляли последний, эта строка вернёт его назад, такой случай проверяют отдельно.
+=== go
+items[i] = items[len(items)-1]
+items = items[:len(items)-1]
+> Срез укорачивают сами. Со сдвигом есть `slices.Delete`.
+=== swift
+items.swapAt(i, items.count - 1)
+items.removeLast()
+> `remove(at:)` удаляет со сдвигом.
+=== rust
+items.swap_remove(i);
+> Готовый метод ровно для этого.
+```
+
 ```work
 Удалить врага из списка
 В играх врагов удаляют каждую секунду, и сдвигать сотню соседей жалко. Порядок не важен, поэтому на пустое место ставят последнего и укорачивают список. Удаляют при этом с конца, чтобы никого не перепрыгнуть.

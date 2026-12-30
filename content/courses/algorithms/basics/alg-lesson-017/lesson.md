@@ -111,6 +111,40 @@ Console.WriteLine(a.Overlaps(new[] { 9, 3 }));
 > Каждое действие проходит по данным один раз.
 ```
 
+```compare csharp
+if (!seen.Add(name))
+    Console.WriteLine("повтор");
+=== python
+if name in seen:
+    print("повтор")
+seen.add(name)
+> `add` ничего не возвращает, поэтому сначала спрашивают.
+=== javascript typescript
+if (seen.has(name)) console.log('повтор');
+seen.add(name);
+> `add` возвращает само множество. `union` и `intersection` появились в 2024 году.
+=== java kotlin
+if (!seen.add(name)) System.out.println("повтор");
+> Ответ тот же: `false`, если уже был.
+=== c cpp
+if (!seen.insert(name).second) std::cout << "повтор";
+> `insert` возвращает пару: где лежит и новый ли. В C множества нет.
+=== php
+if (isset($seen[$name])) echo "повтор";
+$seen[$name] = true;
+> Множеством служат ключи массива.
+=== go
+if seen[name] { fmt.Println("повтор") }
+seen[name] = true
+> Множеством служит `map[string]bool`.
+=== swift
+if !seen.insert(name).inserted { print("повтор") }
+> Ответ лежит в поле с именем.
+=== rust
+if !seen.insert(name) { println!("повтор"); }
+> Тоже `false`, если уже был.
+```
+
 ```work
 Уже обработали
 Сообщение из очереди может прийти дважды. Работник помнит номера, которые видел, и второе пропускает. Набор растёт, поэтому старые номера забывают через сутки. Когда их миллиарды, берут **фильтр Блума**: он занимает мало места и изредка ошибается.

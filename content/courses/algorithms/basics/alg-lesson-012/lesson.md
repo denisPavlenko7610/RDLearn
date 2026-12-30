@@ -138,6 +138,42 @@ target: 3
 
 `LinkedList<T>` из .NET двусвязный: узел знает и следующего, и предыдущего. Поэтому `Remove(node)` не ищет соседа и стоит `O(1)`. Из него вместе со словарём собирают кеш, который забывает давно не нужное.
 
+```compare csharp
+class Node { public int Value; public Node? Next; }
+=== python
+class Node:
+    def __init__(self, value, next=None):
+        self.value, self.next = value, next
+> Готового связного списка нет, для концов берут `deque`.
+=== javascript
+const node = { value: 1, next: null };
+> Хватает обычного объекта.
+=== typescript
+type Node = { value: number; next: Node | null };
+> Тип честно говорит, что дальше может быть пусто.
+=== java
+class Node { int value; Node next; }
+> Готовый `LinkedList` есть, но почти всегда берут `ArrayList` или `ArrayDeque`.
+=== kotlin
+class Node(val value: Int, var next: Node? = null)
+> Знак `?` тот же, что в C#.
+=== c cpp
+struct Node { int value; struct Node* next; };
+> Память под узел берут и освобождают сами. В C++ для этого есть `std::unique_ptr`.
+=== php
+class Node { public function __construct(public int $value, public ?Node $next = null) {} }
+> Поля объявлены прямо в конструкторе.
+=== go
+type Node struct { Value int; Next *Node }
+> Пустая ссылка это `nil`.
+=== swift
+final class Node { var value: Int; var next: Node?; init(_ v: Int) { value = v } }
+> Нужен именно `class`: структура не может содержать саму себя.
+=== rust
+struct Node { value: i32, next: Option<Box<Node>> }
+> У узла ровно один хозяин. Поэтому двусвязный список в Rust славится сложностью.
+```
+
 ```work
 Любимец собеседований
 В обычном коде связный список почти не берут: память у него разбросана, и процессору это не нравится. Но на собеседовании разворот списка спрашивают до сих пор. А в работе он прячется внутри кэша, который выбрасывает давно забытое.

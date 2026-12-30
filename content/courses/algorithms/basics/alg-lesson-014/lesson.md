@@ -126,6 +126,44 @@ void Enqueue(int value)
 > Последнюю структуру построим в модуле о кучах.
 ```
 
+```compare csharp
+queue.Enqueue("гость");
+string next = queue.Dequeue();
+=== python
+queue.append("гость")
+next_guest = queue.popleft()
+> Нужен `deque`. У списка `pop(0)` сдвигает всех и работает долго.
+=== javascript typescript
+queue.push('гость');
+const next = queue.shift();
+> Готовой очереди нет. `shift` на больших массивах может быть медленным, тогда двигают указатель.
+=== java kotlin
+queue.add("гость");
+String next = queue.remove();
+> Внутри `ArrayDeque`. Мягкая форма `poll` вернёт `null`, если пусто.
+=== c cpp
+queue.push("гость");
+auto next = queue.front(); queue.pop();
+> Прочитать и убрать это два действия. В C делают кольцевой буфер, как в этом уроке.
+=== php
+$queue->enqueue("гость");
+$next = $queue->dequeue();
+> Это `SplQueue`. У массива `array_shift` перенумеровывает всех.
+=== go
+queue = append(queue, "гость")
+next := queue[0]
+queue = queue[1:]
+> Между горутинами вместо этого берут канал.
+=== swift
+queue.append("гость")
+let next = queue.removeFirst()
+> У массива это сдвиг, поэтому берут `Deque` из пакета Swift Collections.
+=== rust
+queue.push_back("гость");
+let next = queue.pop_front();
+> `VecDeque` это тот самый кольцевой буфер.
+```
+
 ```work
 Последние сто ударов сердца
 Датчик шлёт данные без остановки, а нужны только свежие. Кольцевой буфер хранит последние сто и никогда не растёт. Так устроены звук в играх, запись последних минут боя и журналы внутри приборов.

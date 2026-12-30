@@ -115,17 +115,6 @@ const { x, ...rest } = point = всё, кроме x
 > Пароль ушёл в отдельную переменную, всё остальное собралось в `safe`, а `user` не изменился.
 ```
 
-```work
-Настройки по умолчанию одной строкой
-`{ ...defaults, ...options }` встречается почти в каждой библиотеке: сначала обычные значения, поверх то, что попросил человек. Но копия неглубокая: вложенный объект `options.headers` заменит старый целиком, а не дополнит. Поэтому вложенное раскладывают отдельно.
---- javascript
-const config = {
-    ...defaults,
-    ...options,
-    headers: { ...defaults.headers, ...options.headers },
-};
-```
-
 ```compare javascript
 const { model, power } = device;
 const updated = { ...device, power: 55 };
@@ -170,6 +159,17 @@ updated.power = 55
 let Device { model, power, .. } = &device;
 let updated = Device { power: 55, ..device.clone() };
 > Очень похоже, но точек три и стоят они первыми: побеждает то, что позже.
+```
+
+```work
+Настройки по умолчанию одной строкой
+`{ ...defaults, ...options }` встречается почти в каждой библиотеке: сначала обычные значения, поверх то, что попросил человек. Но копия неглубокая: вложенный объект `options.headers` заменит старый целиком, а не дополнит. Поэтому вложенное раскладывают отдельно.
+--- javascript
+const config = {
+    ...defaults,
+    ...options,
+    headers: { ...defaults.headers, ...options.headers },
+};
 ```
 
 ## Что запомнить

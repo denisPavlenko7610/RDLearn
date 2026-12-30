@@ -91,6 +91,38 @@ Console.WriteLine($"с подготовкой: {prepared}");
 
 И ещё одна ловушка: сумма растёт быстрее самих элементов. Миллион значений по 5000 — это 5 миллиардов, в `int` они не помещаются. Для префиксных сумм обычно берут `long`.
 
+```compare csharp
+for (int i = 0; i < a.Length; i++)
+    sum[i + 1] = sum[i] + a[i];
+=== python
+total = list(accumulate(a, initial=0))
+> `accumulate` лежит в `itertools`, а ноль впереди добавляет `initial`.
+=== javascript typescript
+const total = [0];
+for (const x of a) total.push(total.at(-1) + x);
+> Готовой функции нет, нужен цикл.
+=== java kotlin
+Arrays.parallelPrefix(a, Integer::sum);
+> Считает прямо в исходном массиве и без нуля впереди. В Kotlin есть `runningFold(0) { s, x -> s + x }`.
+=== c cpp
+std::partial_sum(a.begin(), a.end(), total.begin() + 1);
+> Функция из `<numeric>`. В C пишут такой же цикл, как здесь.
+=== php
+$total = [0];
+foreach ($a as $x) $total[] = end($total) + $x;
+> Пустые скобки `[]` добавляют в конец.
+=== go
+for i, x := range a { total[i+1] = total[i] + x }
+> `range` сразу отдаёт номер и значение.
+=== swift
+let total = a.reduce(into: [0]) { $0.append($0.last! + $1) }
+> Начинают с массива, в котором уже есть ноль.
+=== rust
+let total: Vec<i64> = std::iter::once(0)
+    .chain(a.iter().scan(0, |s, x| { *s += x; Some(*s) })).collect();
+> `scan` несёт с собой состояние.
+```
+
 ```work
 График за любой период
 На графике продаж двигают края, и сумма меняется мгновенно. Под ним лежат накопленные итоги: два числа и одно вычитание. Базы данных делают то же самое через `SUM() OVER`. Если прошлое иногда правят, итоги после этого дня пересчитывают.

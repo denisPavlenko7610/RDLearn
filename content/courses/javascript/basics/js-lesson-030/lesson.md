@@ -139,15 +139,6 @@ console.log(new Drone().fly());
 > Ограничения нет, а читать трудно. Обычно хватает одного уровня.
 ```
 
-```work
-Свои ошибки это самое частое наследование
-В обычном проекте `extends` чаще всего встречается у ошибок: `class NotFoundError extends Error`. Тогда по `instanceof` понятно, что случилось, и показать «такой страницы нет» вместо общего «что-то сломалось». Остальное обычно собирают из функций и частей.
---- javascript
-class NotFoundError extends Error {
-    name = "NotFoundError";
-}
-```
-
 ```compare javascript
 class StudentTicket extends Ticket {
     cost() { return super.cost() / 2; }
@@ -204,6 +195,15 @@ impl Cost for StudentTicket {
     fn cost(&self) -> u32 { self.price / 2 }
 }
 > Наследование есть, трейтов нет: общий код берут у основы.
+```
+
+```work
+Свои ошибки это самое частое наследование
+В обычном проекте `extends` чаще всего встречается у ошибок: `class NotFoundError extends Error`. Тогда по `instanceof` понятно, что случилось, и показать «такой страницы нет» вместо общего «что-то сломалось». Остальное обычно собирают из функций и частей.
+--- javascript
+class NotFoundError extends Error {
+    name = "NotFoundError";
+}
 ```
 
 ## Что запомнить

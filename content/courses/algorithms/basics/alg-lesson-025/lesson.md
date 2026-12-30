@@ -107,6 +107,47 @@ Console.WriteLine(string.Join(" ", numbers));
 > Свою сортировку пишут, чтобы понять принцип. В рабочем коде берут готовую: она проверена и быстрее.
 ```
 
+```compare csharp
+var heap = new PriorityQueue<string, int>();
+heap.Enqueue("пожар", 1);
+string first = heap.Dequeue();
+=== python
+heapq.heappush(heap, (1, "пожар"))
+priority, first = heapq.heappop(heap)
+> Куча живёт в обычном списке. Сверху меньший, как и здесь.
+=== javascript typescript
+queue.push({ name: 'пожар', priority: 1 });
+queue.sort((a, b) => b.priority - a.priority);
+const first = queue.pop();
+> Готовой кучи нет: пишут свою или берут пакет.
+=== java kotlin
+var heap = new PriorityQueue<Job>(Comparator.comparingInt(Job::priority));
+heap.add(new Job("пожар", 1));
+Job first = heap.poll();
+> Важность берут из самого элемента, а не отдельным числом.
+=== c cpp
+std::priority_queue<std::pair<int, std::string>> heap;
+heap.push({1, "пожар"});
+> Сверху больший! Чтобы сверху был меньший, задают `std::greater`. В C кучу пишут сами.
+=== php
+$heap = new SplPriorityQueue();
+$heap->insert("пожар", 1);
+$first = $heap->extract();
+> Сверху больший, наоборот к C#.
+=== go
+heap.Push(h, Job{"пожар", 1})
+first := heap.Pop(h).(Job)
+> Пакет `container/heap` просит написать пять маленьких методов.
+=== swift
+var heap = Heap([Job("пожар", 1)])
+let first = heap.popMin()
+> `Heap` живёт в пакете Swift Collections и отдаёт оба конца.
+=== rust
+heap.push(Reverse((1, "пожар")));
+let first = heap.pop();
+> `BinaryHeap` ставит сверху больший, `Reverse` переворачивает.
+```
+
 ```work
 Десять лучших из миллиона
 Ради десяти первых строк весь миллион сортировать не нужно. Держат кучу из десяти и выбрасывают худшего. `OrderBy(...).Take(10)` в .NET уже сам делает похожее. А равные элементы `Array.Sort` может поменять местами, `OrderBy` нет.

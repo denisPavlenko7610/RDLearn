@@ -89,13 +89,6 @@ console.log(result);
 > `filter` тоже нашёл бы заказ, но вернул бы массив из одного элемента.
 ```
 
-```work
-reduce берегут для сумм
-Через `reduce` можно собрать что угодно, и иногда так и делают: десять строк, которые никто не читает. Сумму, максимум и подсчёт он выражает хорошо. Для остального обычный цикл понятнее. А группировку теперь делает отдельный `Object.groupBy`.
---- javascript
-const byStatus = Object.groupBy(orders, order => order.status);
-```
-
 ```compare javascript
 const total = prices.reduce((sum, p) => sum + p, 0);
 === typescript
@@ -133,6 +126,13 @@ let total = prices.reduce(0) { $0 + $1 }
 === rust
 let total = prices.iter().fold(0, |sum, p| sum + p);
 > `fold` это `reduce`, а начальное значение стоит последним.
+```
+
+```work
+reduce берегут для сумм
+Через `reduce` можно собрать что угодно, и иногда так и делают: десять строк, которые никто не читает. Сумму, максимум и подсчёт он выражает хорошо. Для остального обычный цикл понятнее. А группировку теперь делает отдельный `Object.groupBy`.
+--- javascript
+const byStatus = Object.groupBy(orders, order => order.status);
 ```
 
 ## Что запомнить

@@ -117,6 +117,38 @@ aegt: gate, geat
 almp: lamp, palm
 ```
 
+```compare csharp
+foreach (char c in text)
+    count[c] = count.GetValueOrDefault(c) + 1;
+=== python
+count = Counter(text)
+> `Counter` из `collections` считает сам. Две анаграммы это `Counter(a) == Counter(b)`.
+=== javascript typescript
+for (const c of text) count.set(c, (count.get(c) ?? 0) + 1);
+> Здесь `count` это `Map`. Готовая группировка есть в `Map.groupBy`.
+=== java
+count.merge(c, 1, Integer::sum);
+> `merge` кладёт единицу или прибавляет её к старому.
+=== kotlin
+val count = text.groupingBy { it }.eachCount()
+> Одна строка на весь подсчёт.
+=== c cpp
+for (char c : text) ++count[c];
+> В `std::map` незнакомый ключ сам появляется с нулём. В C заводят массив на 256 чисел.
+=== php
+$count = array_count_values(mb_str_split($text));
+> `mb_str_split` нужен, чтобы русские буквы не разрезало.
+=== go
+for _, c := range text { count[c]++ }
+> Незнакомый ключ читается как ноль, поэтому хватает `++`.
+=== swift
+for c in text { count[c, default: 0] += 1 }
+> Значение по умолчанию пишут прямо в скобках.
+=== rust
+for c in text.chars() { *count.entry(c).or_insert(0) += 1; }
+> `entry` даёт место для ключа, а звёздочка меняет число в нём.
+```
+
 ```work
 Самые частые ошибки за ночь
 Дежурному не нужны сто тысяч строк, ему нужен список: эта ошибка была девять тысяч раз, эта два. Счётчик в словаре и сортировка дают его за секунду. С .NET 9 первую часть пишут одним словом: `CountBy`.

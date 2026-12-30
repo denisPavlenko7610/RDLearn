@@ -128,6 +128,48 @@ list.RemoveAll(условие) = O(n) за один проход
 > Вставка в начало в цикле — та же ловушка, что и `RemoveAt`: снаружи одна строка, внутри `O(n²)`.
 ```
 
+```compare csharp
+var items = new List<int>(1000);
+items.Add(7);
+=== python
+items = []
+items.append(7)
+> Размер заранее не задают. Обычный `list` и есть растущий массив.
+=== javascript typescript
+const items = [];
+items.push(7);
+> `Array(1000)` создаст тысячу пустых мест, а не запас.
+=== java
+var items = new ArrayList<Integer>(1000);
+items.add(7);
+> Числа внутри лежат в обёртках `Integer`.
+=== kotlin
+val items = ArrayList<Int>(1000)
+items += 7
+> Обычно пишут короче: `mutableListOf<Int>()`.
+=== c cpp
+std::vector<int> items;
+items.reserve(1000);
+items.push_back(7);
+> После роста старые указатели на элементы становятся неверными. В C память растят через `realloc`.
+=== php
+$items[] = 7;
+> Массив PHP это и список, и словарь сразу.
+=== go
+items := make([]int, 0, 1000)
+items = append(items, 7)
+> Результат `append` присваивают обратно: массив мог переехать.
+=== swift
+var items: [Int] = []
+items.reserveCapacity(1000)
+items.append(7)
+> Массив при передаче копируется, но по-настоящему только при первой правке.
+=== rust
+let mut items = Vec::with_capacity(1000);
+items.push(7);
+> Пока кто-то держит ссылку на элемент, добавить нельзя: не даст компилятор.
+```
+
 ```work
 Скажи сразу, сколько
 Если известно, что будет десять тысяч строк, пишут `new List<Row>(10_000)`. Список не переезжает четырнадцать раз, и мусора меньше. Для двадцати элементов разницы нет. А удаляют по условию через `RemoveAll`, а не по одному в цикле.

@@ -124,6 +124,44 @@ Console.WriteLine(left - right);
 > Список вызовов в сообщении об ошибке так и называется — трассировка стека.
 ```
 
+```compare csharp
+stack.Push(5);
+int top = stack.Pop();
+=== python
+stack.append(5)
+top = stack.pop()
+> Стеком служит обычный список.
+=== javascript typescript
+stack.push(5);
+const top = stack.pop();
+> Стеком служит массив. На пустом `pop` молча вернёт `undefined`.
+=== java
+stack.push(5);
+int top = stack.pop();
+> Берут `ArrayDeque`, а старый класс `Stack` обходят стороной.
+=== kotlin
+stack.addLast(5)
+val top = stack.removeLast()
+> Обычно это `ArrayDeque` из самого Kotlin.
+=== c cpp
+stack.push(5);
+int top = stack.top(); stack.pop();
+> `pop` ничего не возвращает, верхний сначала читают. В C стек пишут сами: массив и номер верха.
+=== php
+$stack[] = 5;
+$top = array_pop($stack);
+> На пустом вернётся `null`.
+=== go
+stack = append(stack, 5)
+top := stack[len(stack)-1]
+stack = stack[:len(stack)-1]
+> Готового типа нет, хватает среза.
+=== swift rust
+stack.append(5)
+let top = stack.popLast()
+> Вернётся значение, которого может не быть. В Rust это `push` и `pop` у `Vec`.
+```
+
 ```work
 Стек, который ты видишь каждый день
 Кнопка «назад», отмена в редакторе и след ошибки: всё это стек. Настоящий стек вызовов маленький, около мегабайта. Поэтому рекурсию по чужим данным переписывают на свой `Stack`: ему хватит места, а глубину можно ограничить.

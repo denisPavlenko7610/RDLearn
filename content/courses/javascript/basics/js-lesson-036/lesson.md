@@ -106,13 +106,6 @@ console.log(all.join(""), first);
 > Отправляют пачками по 10–20: следующая начинается, когда закончилась предыдущая.
 ```
 
-```work
-Таймаут нужен каждому запросу
-Сервер завис, и страница крутит кружок вечно. Поэтому запросу дают срок. Для `fetch` есть готовое: `AbortSignal.timeout(5000)` не только перестаёт ждать, но и отменяет сам запрос. `race` с таймером только перестаёт ждать, а запрос продолжает работать впустую.
---- javascript
-const response = await fetch("/api/news", { signal: AbortSignal.timeout(5000) });
-```
-
 ```compare javascript
 const [user, news] = await Promise.all([loadUser(), loadNews()]);
 === typescript
@@ -156,6 +149,13 @@ show(try await user, try await news)
 === rust
 let (user, news) = tokio::try_join!(load_user(), load_news())?;
 > `try_join!` это `Promise.all`, только остальные запросы не отменятся.
+```
+
+```work
+Таймаут нужен каждому запросу
+Сервер завис, и страница крутит кружок вечно. Поэтому запросу дают срок. Для `fetch` есть готовое: `AbortSignal.timeout(5000)` не только перестаёт ждать, но и отменяет сам запрос. `race` с таймером только перестаёт ждать, а запрос продолжает работать впустую.
+--- javascript
+const response = await fetch("/api/news", { signal: AbortSignal.timeout(5000) });
 ```
 
 ## Что запомнить

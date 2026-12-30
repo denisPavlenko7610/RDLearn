@@ -112,6 +112,37 @@ list.Add(parcel);
 > Во втором варианте список создан, но в словарь не попал: следующая посылка его не найдёт.
 ```
 
+```compare csharp
+if (seen.TryGetValue(need, out int index))
+    Console.WriteLine(index);
+=== python
+if need in seen:
+    print(seen[need])
+> Или `seen.get(need)`, он вернёт `None`.
+=== javascript typescript
+if (seen.has(need)) console.log(seen.get(need));
+> Берут `Map`: у обычного объекта все ключи превращаются в строки.
+=== java
+Integer index = seen.get(need);
+if (index != null) System.out.println(index);
+> Нет ключа, вернётся `null`.
+=== kotlin
+seen[need]?.let { println(it) }
+> Чтение по ключу даёт значение, которого может не быть.
+=== c cpp
+if (auto it = seen.find(need); it != seen.end()) std::cout << it->second;
+> `seen[need]` для чтения опасно: незнакомый ключ добавится сам. В C словаря в стандарте нет.
+=== php
+if (isset($seen[$need])) echo $seen[$need];
+> `isset` ответит «нет» и тогда, когда по ключу лежит `null`.
+=== go
+if index, ok := seen[need]; ok { fmt.Println(index) }
+> Второе значение говорит, был ли ключ.
+=== swift rust
+if let index = seen[need] { print(index) }
+> В Rust: `if let Some(index) = seen.get(&need)`.
+```
+
 ```work
 Первое ускорение, которое пробуют
 Медленный отчёт чаще всего чинят так: внутренний цикл поиска меняют на словарь, собранный заранее. Две строки кода, и вместо минуты секунда. На собеседованиях эта же идея решает добрую треть задач.

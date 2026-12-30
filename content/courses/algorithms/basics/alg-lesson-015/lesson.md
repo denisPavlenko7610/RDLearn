@@ -122,6 +122,39 @@ Console.WriteLine($"{removed} {candidates.Count}");
 > Дек хранит не только максимум, но и всех, кто займёт его место.
 ```
 
+```compare csharp
+window.AddLast(i);
+window.RemoveFirst();
+=== python
+window.append(i)
+window.popleft()
+> `deque(maxlen=3)` сам выбрасывает старых.
+=== javascript typescript
+window.push(i);
+window.shift();
+> Отдельного типа нет. На больших окнах ведут номер первого, а не вызывают `shift`.
+=== java kotlin
+window.addLast(i);
+window.removeFirst();
+> `ArrayDeque` на кольцевом буфере, без узлов и лишней памяти.
+=== c cpp
+window.push_back(i);
+window.pop_front();
+> `std::deque` ещё и даёт доступ по номеру.
+=== php
+$window->push($i);
+$window->shift();
+> Класс `SplDoublyLinkedList`.
+=== go
+window = append(window, i)
+window = window[1:]
+> Срез сдвигается за одно действие, а память освободится, когда он переедет.
+=== swift rust
+window.append(i)
+window.removeFirst()
+> В Rust это `VecDeque`: `push_back` и `pop_front`.
+```
+
 ```work
 Не чаще ста раз в минуту
 Серверу нужно знать, сколько запросов прислал человек за последнюю минуту. Новые входят справа, старые выходят слева. Это и есть окно. Чтобы не хранить каждый запрос, большие сайты делят минуту на куски и помнят шесть чисел.
