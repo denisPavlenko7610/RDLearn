@@ -22,17 +22,21 @@ export function LessonBug({step}: {step: Bug}) {
             }
         >
             <div className="lesson-bug-lines">
-                {step.lines.map((line, index) => (
-                    <button
-                        key={index}
-                        type="button"
-                        aria-pressed={selected === index}
-                        className={selected === index ? (solved ? 'correct' : 'wrong') : undefined}
-                        onClick={() => setSelected(index)}
-                    >
-                        <span className="lesson-bug-number">{index + 1}</span> <code>{line}</code>
-                    </button>
-                ))}
+                {step.lines.map((line, index) =>
+                    line.trim() ? (
+                        <button
+                            key={index}
+                            type="button"
+                            aria-pressed={selected === index}
+                            className={selected === index ? (solved ? 'correct' : 'wrong') : undefined}
+                            onClick={() => setSelected(index)}
+                        >
+                            <span className="lesson-bug-number">{index + 1}</span> <code>{line}</code>
+                        </button>
+                    ) : (
+                        <span key={index} className="lesson-bug-gap" />
+                    ),
+                )}
             </div>
         </LessonStepFrame>
     );
