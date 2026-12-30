@@ -4,7 +4,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { test } from 'node:test';
 import variant from '@jitl/quickjs-wasmfile-release-sync';
-import { PGlite } from '@electric-sql/pglite';
+import { startServer } from '../../apps/runner/src/workers/postgres-server.ts';
 import initSqlJs from 'sql.js';
 import ts from 'typescript-browser';
 import { bundleNodeModule } from '../../packages/node-kit/bundle.ts';
@@ -22,7 +22,6 @@ import { createVerifier, isValidExercise, listLessons } from './program-verifier
 const require = createRequire(import.meta.url);
 const wasm = readFileSync(require.resolve('@jitl/quickjs-wasmfile-release-sync/wasm'));
 const javascript = createJavaScript(variant, await WebAssembly.compile(wasm), { read: bundleNodeModule, sqlite: () => initSqlJs() });
-const startServer = () => PGlite.create();
 const interpreters = {
   javascript: (source, write) => javascript(source, write),
   typescript: createTypeScript(ts, readTypeScriptLib(), typeScriptLibName, javascript),

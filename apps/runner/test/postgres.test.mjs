@@ -1,11 +1,10 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {PGlite} from '@electric-sql/pglite';
+import {startServer} from '../src/workers/postgres-server.ts';
 import {createPostgres} from '../src/workers/postgres.ts';
 import {executeScript} from '../src/workers/script-worker.ts';
 import {splitStatements} from '../src/workers/statements.ts';
 
-const startServer = () => PGlite.create();
 const postgres = createPostgres(await startServer(), startServer);
 const run = (source, data) => executeScript('PostgreSQL', postgres, source, data);
 const crew = `CREATE TABLE crew (id int PRIMARY KEY, name text, tags text[]);
@@ -67,4 +66,17 @@ test('checks a change with a query and with other data', async () => {
         (await run('UPDATE crew SET name = upper(name) WHERE tags IS NULL', data)).stdout,
         'name\nМира\nРЕН\nКАЙ\n',
     );
+});
+
+test('searches by meaning after CREATE EXTENSION vector and forgets it in the next run', async () => {
+    const source = `CREATE EXTENSION vector;
+CREATE TABLE docs (title text, meaning vector(2));
+INSERT INTO docs VALUES ('порт', '[1, 0]'), ('театр', '[0, 1]');
+SELECT title, round((meaning <=> '[1, 1]')::numeric, 2) AS far FROM docs ORDER BY meaning <=> '[0.9, 0.1]';`;
+    for (let attempt = 0; attempt < 2; attempt++) {
+        const {outcome, fullStdout} = await run(source);
+        assert.equal(outcome, 'completed');
+        assert.equal(fullStdout, 'title | far\nпорт | 0.29\nтеатр | 0.29\n');
+    }
+    assert.equal((await run("SELECT '[1]'::vector;")).outcome, 'compile-error');
 });
