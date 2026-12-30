@@ -2,13 +2,13 @@
   "schemaVersion": 1,
   "id": "wp-ex-014",
   "locale": "ru",
-  "revision": 1,
+  "revision": 2,
   "language": "html",
   "kind": "WebPage",
   "title": "Лопата с кнопкой «Стоп»",
   "purpose": "Сделать долгую работу прерываемой.",
-  "statement": "Копаем сто метров. После каждого метра уступай через `await pause()` и проверяй `isStopped`. Нажали «Стоп», цикл заканчивается, в `#status` `Остановились`. Дошли до конца: `Готово`.",
-  "starterCode": "<button id=\"dig\">Копать</button> <button id=\"stop\">Стоп</button>\n<p>Метров: <b id=\"meters\">0</b></p>\n<p id=\"status\"></p>\n\n<script type=\"module\">\n    const meters = document.querySelector('#meters');\n    const show = text => {\n        document.querySelector('#status').textContent = text;\n    };\n    const pause = () => new Promise(done => setTimeout(done));\n    let isStopped = false;\n\n    document.querySelector('#stop').onclick = () => {\n        isStopped = true;\n    };\n    document.querySelector('#dig').onclick = async () => {\n        isStopped = false;\n        for (let meter = 1; meter <= 100; meter++) {\n            meters.textContent = meter;\n        }\n        show('Готово');\n    };\n</script>\n",
+  "statement": "Копаем двадцать метров. После каждого метра уступай через `await pause()` и проверяй `isStopped`. Нажали «Стоп», цикл заканчивается, в `#status` `Остановились`. Дошли до конца: `Готово`.",
+  "starterCode": "<button id=\"dig\">Копать</button> <button id=\"stop\">Стоп</button>\n<p>Метров: <b id=\"meters\">0</b></p>\n<p id=\"status\"></p>\n\n<script type=\"module\">\n    const meters = document.querySelector('#meters');\n    const show = text => {\n        document.querySelector('#status').textContent = text;\n    };\n    const pause = () => new Promise(done => setTimeout(done));\n    let isStopped = false;\n\n    document.querySelector('#stop').onclick = () => {\n        isStopped = true;\n    };\n    document.querySelector('#dig').onclick = async () => {\n        isStopped = false;\n        for (let meter = 1; meter <= 20; meter++) {\n            meters.textContent = meter;\n        }\n        show('Готово');\n    };\n</script>\n",
   "tests": [
     {
       "id": "goal-1",
@@ -17,17 +17,17 @@
       "text": "Готово",
       "steps": [
         "click #dig",
-        "wait 700"
+        "wait 900"
       ]
     },
     {
       "id": "goal-2",
-      "title": "Все сто метров",
+      "title": "Все двадцать метров",
       "select": "#meters",
-      "text": "100",
+      "text": "20",
       "steps": [
         "click #dig",
-        "wait 700"
+        "wait 900"
       ]
     },
     {
@@ -45,7 +45,7 @@
       "id": "goal-4",
       "title": "И копать перестали",
       "select": "#meters:not(:empty)",
-      "text": "100",
+      "text": "20",
       "count": 0,
       "steps": [
         "click #dig",
@@ -59,7 +59,7 @@
     "Проверка нужна внутри цикла.",
     "if (isStopped) return show('Остановились');"
   ],
-  "solution": "<button id=\"dig\">Копать</button> <button id=\"stop\">Стоп</button>\n<p>Метров: <b id=\"meters\">0</b></p>\n<p id=\"status\"></p>\n\n<script type=\"module\">\n    const meters = document.querySelector('#meters');\n    const show = text => {\n        document.querySelector('#status').textContent = text;\n    };\n    const pause = () => new Promise(done => setTimeout(done));\n    let isStopped = false;\n\n    document.querySelector('#stop').onclick = () => {\n        isStopped = true;\n    };\n    document.querySelector('#dig').onclick = async () => {\n        isStopped = false;\n        for (let meter = 1; meter <= 100; meter++) {\n            meters.textContent = meter;\n            await pause();\n            if (isStopped) return show('Остановились');\n        }\n        show('Готово');\n    };\n</script>\n",
+  "solution": "<button id=\"dig\">Копать</button> <button id=\"stop\">Стоп</button>\n<p>Метров: <b id=\"meters\">0</b></p>\n<p id=\"status\"></p>\n\n<script type=\"module\">\n    const meters = document.querySelector('#meters');\n    const show = text => {\n        document.querySelector('#status').textContent = text;\n    };\n    const pause = () => new Promise(done => setTimeout(done));\n    let isStopped = false;\n\n    document.querySelector('#stop').onclick = () => {\n        isStopped = true;\n    };\n    document.querySelector('#dig').onclick = async () => {\n        isStopped = false;\n        for (let meter = 1; meter <= 20; meter++) {\n            meters.textContent = meter;\n            await pause();\n            if (isStopped) return show('Остановились');\n        }\n        show('Готово');\n    };\n</script>\n",
   "explanation": "Кнопка «Стоп» работает только у того, кто умеет делать паузы. У людей так же.",
   "difficulty": "medium"
 }
