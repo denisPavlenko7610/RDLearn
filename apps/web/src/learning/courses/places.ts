@@ -367,7 +367,6 @@ export const coursePlaces: Readonly<Record<string, DrawingId>> = {
     'command-line': 'console',
     'programming-intro': 'laptop',
     'ai-agents': 'robot',
-    'llm-engineering': 'controlRoom',
     'godot-basics': 'platformer',
     'unity-core': 'cube',
     'html-css': 'page',
