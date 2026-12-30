@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-040",
+  "locale": "ru",
+  "revision": 1,
+  "language": "postgres",
+  "kind": "ConsoleOutput",
+  "title": "Не показывай лишнего",
+  "purpose": "Совместить права, порог расстояния и поиск по смыслу.",
+  "statement": "Для вопроса `[0.15, 0.9, 0.1]` верни `body` и `far` (расстояние, округлённое до двух знаков), но только куски для аудитории `все` и только ближе `0.2`. От ближайшего.",
+  "database": "CREATE EXTENSION vector;\nCREATE TABLE chunks (\n    id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    document text NOT NULL,\n    body text NOT NULL,\n    audience text NOT NULL DEFAULT 'все',\n    updated date NOT NULL,\n    meaning vector(3) NOT NULL\n);\nINSERT INTO chunks (document, body, audience, updated, meaning) VALUES\n    ('Порт', 'Собакам вход разрешён в намордниках', 'все', '2026-12-01', '[0.90, 0.10, 0.20]'),\n    ('Порт', 'Порт открыт с 6 до 22', 'все', '2026-12-20', '[0.20, 0.20, 0.90]'),\n    ('Касса', 'Билет на Север стоит 30 монет', 'все', '2026-11-05', '[0.10, 0.90, 0.10]'),\n    ('Касса', 'Скидка сотрудникам 50 процентов', 'сотрудники', '2026-11-05', '[0.20, 0.88, 0.12]'),\n    ('Порт', 'Старое расписание: с 8 до 20', 'все', '2024-01-10', '[0.21, 0.19, 0.91]');\n",
+  "starterCode": "SELECT body, 0 AS far\nFROM chunks\nWHERE audience <> 'все'\nORDER BY meaning <=> '[0.15, 0.9, 0.1]';\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "body | far\nБилет на Север стоит 30 монет | 0.00\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "UPDATE chunks SET audience = 'все';",
+      "expectedStdout": "body | far\nБилет на Север стоит 30 монет | 0.00\nСкидка сотрудникам 50 процентов | 0.00\n"
+    },
+    {
+      "id": "other-data-2",
+      "setup": "DELETE FROM chunks WHERE document = 'Касса';",
+      "expectedStdout": "body | far\n"
+    }
+  ],
+  "hints": [
+    "Расстояние повторяется трижды: в выводе, в условии и в сортировке.",
+    "Округление: `round((meaning <=> '[0.15, 0.9, 0.1]')::numeric, 2)`.",
+    "WHERE audience = 'все' AND meaning <=> '[0.15, 0.9, 0.1]' < 0.2"
+  ],
+  "solution": "SELECT body, round((meaning <=> '[0.15, 0.9, 0.1]')::numeric, 2) AS far\nFROM chunks\nWHERE audience = 'все' AND meaning <=> '[0.15, 0.9, 0.1]' < 0.2\nORDER BY meaning <=> '[0.15, 0.9, 0.1]';\n",
+  "explanation": "Пустой ответ здесь полезен: значит, в документах ничего похожего нет, и помощник честно скажет «не знаю».",
+  "difficulty": "hard"
+}

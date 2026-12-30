@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-044",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Полезные и разные",
+  "purpose": "Выбрать куски, которые отвечают на вопрос и не повторяют друг друга.",
+  "statement": "Допиши `mmr(scores, same, count)`. Каждый раз выбирай имя с наибольшим `scores[имя] - PENALTY * (наибольшая похожесть на уже выбранные)`. `same` это словарь `frozenset({а, б}): похожесть`, нет пары значит 0. При равенстве бери по алфавиту. Верни `count` имён.",
+  "starterCode": "PENALTY = 0.5\nSCORES = {\"часы\": 0.9, \"часы-копия\": 0.88, \"собаки\": 0.6}\nSAME = {frozenset({\"часы\", \"часы-копия\"}): 0.95}\n\ndef mmr(scores, same, count):\n    return sorted(scores)[:count]\n\nprint(mmr(SCORES, SAME, count=2))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "['часы', 'собаки']\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "PENALTY = 0.5",
+          "to": "PENALTY = 0"
+        }
+      ],
+      "expectedStdout": "['часы', 'часы-копия']\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "count=2",
+          "to": "count=3"
+        }
+      ],
+      "expectedStdout": "['часы', 'собаки', 'часы-копия']\n"
+    }
+  ],
+  "hints": [
+    "Для первого выбора похожесть равна нулю: `max(..., default=0)`.",
+    "Перебирай оставшиеся в алфавитном порядке: `max` вернёт первого из равных.",
+    "max((same.get(frozenset({name, t}), 0) for t in taken), default=0)"
+  ],
+  "solution": "PENALTY = 0.5\nSCORES = {\"часы\": 0.9, \"часы-копия\": 0.88, \"собаки\": 0.6}\nSAME = {frozenset({\"часы\", \"часы-копия\"}): 0.95}\n\ndef mmr(scores, same, count):\n    taken = []\n    while len(taken) < min(count, len(scores)):\n        left = sorted(set(scores) - set(taken))\n        def value(name):\n            return scores[name] - PENALTY * max((same.get(frozenset({name, t}), 0) for t in taken), default=0)\n        taken.append(max(left, key=value))\n    return taken\n\nprint(mmr(SCORES, SAME, count=2))\n",
+  "explanation": "Штраф решает, насколько важна новизна. Ноль превратит выбор в обычную сортировку.",
+  "difficulty": "hard"
+}

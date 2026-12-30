@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-041",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Редкость слова",
+  "purpose": "Посчитать, какие слова вопроса действительно помогают поиску.",
+  "statement": "Допиши `useful(question, docs)`: для слов вопроса (без повторов) посчитай IDF по формуле урока и верни слова с весом больше `MIN`, от самого весомого; при равенстве по алфавиту. Слова, которых нет ни в одном документе, не возвращай.",
+  "starterCode": "import math\n\nMIN = 0.3\nDOCS = [{\"порт\", \"и\", \"касса\"}, {\"порт\", \"и\", \"театр\"}, {\"рейс\", \"и\", \"билет\"}, {\"и\", \"сад\"}]\n\ndef useful(question, docs):\n    return sorted(set(question.split()))\n\nprint(useful(\"где порт и дирижабль\", DOCS))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "['порт']\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"где порт и дирижабль\"",
+          "to": "\"и где рейс\""
+        }
+      ],
+      "expectedStdout": "['рейс']\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"где порт и дирижабль\"",
+          "to": "\"порт рейс порт\""
+        }
+      ],
+      "expectedStdout": "['рейс', 'порт']\n"
+    }
+  ],
+  "hints": [
+    "Сколько документов со словом: `sum(word in doc for doc in docs)`.",
+    "Сортируй по паре `(-вес, слово)`.",
+    "math.log(1 + (len(docs) - have + 0.5) / (have + 0.5))"
+  ],
+  "solution": "import math\n\nMIN = 0.3\nDOCS = [{\"порт\", \"и\", \"касса\"}, {\"порт\", \"и\", \"театр\"}, {\"рейс\", \"и\", \"билет\"}, {\"и\", \"сад\"}]\n\ndef useful(question, docs):\n    found = []\n    for word in set(question.split()):\n        have = sum(word in doc for doc in docs)\n        weight = math.log(1 + (len(docs) - have + 0.5) / (have + 0.5))\n        if have and weight > MIN:\n            found.append((-weight, word))\n    return [word for _, word in sorted(found)]\n\nprint(useful(\"где порт и дирижабль\", DOCS))\n",
+  "explanation": "Слово, которого нигде нет, самое редкое, но искать по нему нечего.",
+  "difficulty": "medium"
+}

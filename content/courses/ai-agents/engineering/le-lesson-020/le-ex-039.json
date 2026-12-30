@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-039",
+  "locale": "ru",
+  "revision": 1,
+  "language": "postgres",
+  "kind": "ConsoleOutput",
+  "title": "Три ближайших свежих",
+  "purpose": "Найти похожие куски, не показывая старые.",
+  "statement": "Найди два куска, ближайших к вектору `[0.2, 0.2, 0.9]`, среди обновлённых с `2026-01-01`. Верни `body`. Порядок: от ближайшего.",
+  "database": "CREATE EXTENSION vector;\nCREATE TABLE chunks (\n    id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    document text NOT NULL,\n    body text NOT NULL,\n    audience text NOT NULL DEFAULT 'все',\n    updated date NOT NULL,\n    meaning vector(3) NOT NULL\n);\nINSERT INTO chunks (document, body, audience, updated, meaning) VALUES\n    ('Порт', 'Собакам вход разрешён в намордниках', 'все', '2026-12-01', '[0.90, 0.10, 0.20]'),\n    ('Порт', 'Порт открыт с 6 до 22', 'все', '2026-12-20', '[0.20, 0.20, 0.90]'),\n    ('Касса', 'Билет на Север стоит 30 монет', 'все', '2026-11-05', '[0.10, 0.90, 0.10]'),\n    ('Касса', 'Скидка сотрудникам 50 процентов', 'сотрудники', '2026-11-05', '[0.20, 0.88, 0.12]'),\n    ('Порт', 'Старое расписание: с 8 до 20', 'все', '2024-01-10', '[0.21, 0.19, 0.91]');\n",
+  "starterCode": "SELECT body\nFROM chunks\nORDER BY updated\nLIMIT 2;\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "body\nПорт открыт с 6 до 22\nСобакам вход разрешён в намордниках\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "UPDATE chunks SET updated = '2023-01-01' WHERE body LIKE 'Порт открыт%';",
+      "expectedStdout": "body\nСобакам вход разрешён в намордниках\nСкидка сотрудникам 50 процентов\n"
+    },
+    {
+      "id": "other-data-2",
+      "setup": "INSERT INTO chunks (document, body, updated, meaning) VALUES ('Порт', 'В праздники до 20', '2026-12-25', '[0.2, 0.2, 0.89]');",
+      "expectedStdout": "body\nПорт открыт с 6 до 22\nВ праздники до 20\n"
+    }
+  ],
+  "hints": [
+    "Расстояние считает оператор `<=>`.",
+    "Условие по дате стоит в `WHERE`, до сортировки.",
+    "ORDER BY meaning <=> '[0.2, 0.2, 0.9]' LIMIT 2;"
+  ],
+  "solution": "SELECT body\nFROM chunks\nWHERE updated >= '2026-01-01'\nORDER BY meaning <=> '[0.2, 0.2, 0.9]'\nLIMIT 2;\n",
+  "explanation": "Старое расписание похоже на вопрос не меньше нового. Отсеять его может только дата.",
+  "difficulty": "easy"
+}

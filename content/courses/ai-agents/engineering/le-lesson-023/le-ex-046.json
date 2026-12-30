@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-046",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Второй проход",
+  "purpose": "Переставить кандидатов по внимательной оценке и отбросить слабых.",
+  "statement": "Допиши `rerank(question, chunks, count)`: оцени каждый кусок функцией `judge`, оставь с оценкой не ниже `LIMIT`, отсортируй от лучшего (при равенстве сохрани порядок поиска) и верни `count` текстов. Для одинаковых текстов `judge` вызывай один раз.",
+  "starterCode": "LIMIT = 0.5\ncalls = []\n\ndef judge(question, text):\n    calls.append(text)\n    words = question.split()\n    return sum(word in text for word in words) / len(words)\n\ndef rerank(question, chunks, count):\n    return chunks[:count]\n\nchunks = [\"касса до 19\", \"порт до 22\", \"порт в праздник до 20\", \"порт до 22\"]\nprint(rerank(\"порт праздник\", chunks, 2), len(calls))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "['порт в праздник до 20', 'порт до 22'] 3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"порт праздник\"",
+          "to": "\"касса\""
+        }
+      ],
+      "expectedStdout": "['касса до 19'] 3\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"порт праздник\"",
+          "to": "\"театр\""
+        }
+      ],
+      "expectedStdout": "[] 3\n"
+    }
+  ],
+  "hints": [
+    "`list(dict.fromkeys(chunks))` уберёт повторы и сохранит порядок.",
+    "`sorted(..., key=..., reverse=True)` сохраняет порядок равных.",
+    "Держи пары `(оценка, текст)`."
+  ],
+  "solution": "LIMIT = 0.5\ncalls = []\n\ndef judge(question, text):\n    calls.append(text)\n    words = question.split()\n    return sum(word in text for word in words) / len(words)\n\ndef rerank(question, chunks, count):\n    scored = [(judge(question, text), text) for text in dict.fromkeys(chunks)]\n    good = [pair for pair in scored if pair[0] >= LIMIT]\n    return [text for _, text in sorted(good, key=lambda pair: pair[0], reverse=True)][:count]\n\nchunks = [\"касса до 19\", \"порт до 22\", \"порт в праздник до 20\", \"порт до 22\"]\nprint(rerank(\"порт праздник\", chunks, 2), len(calls))\n",
+  "explanation": "Каждый вызов оценщика стоит времени, поэтому повторы убирают до него.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-042",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Свой словарь синонимов",
+  "purpose": "Добавить в вопрос слова, которые есть в документах.",
+  "statement": "Допиши `expand(question)`: для каждого слова вопроса добавь синонимы из `SYNONYMS` с весом `HALF`, у самих слов вес 1. Верни словарь `слово: вес` в порядке появления. Если слово уже есть с большим весом, не понижай его.",
+  "starterCode": "HALF = 0.5\nSYNONYMS = {\"щенок\": [\"собака\", \"питомец\"], \"билет\": [\"талон\"], \"порт\": [\"гавань\"]}\n\ndef expand(question):\n    return {word: 1 for word in question.split()}\n\nprint(expand(\"щенок в порт\"))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "{'щенок': 1, 'собака': 0.5, 'питомец': 0.5, 'в': 1, 'порт': 1, 'гавань': 0.5}\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"щенок в порт\"",
+          "to": "\"билет талон\""
+        }
+      ],
+      "expectedStdout": "{'билет': 1, 'талон': 1}\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"щенок в порт\"",
+          "to": "\"привет\""
+        }
+      ],
+      "expectedStdout": "{'привет': 1}\n"
+    }
+  ],
+  "hints": [
+    "Сначала слово с весом 1, потом его синонимы.",
+    "`max(old, new)` не даст понизить вес.",
+    "weights[s] = max(weights.get(s, 0), HALF)"
+  ],
+  "solution": "HALF = 0.5\nSYNONYMS = {\"щенок\": [\"собака\", \"питомец\"], \"билет\": [\"талон\"], \"порт\": [\"гавань\"]}\n\ndef expand(question):\n    weights = {}\n    for word in question.split():\n        weights[word] = 1\n        for other in SYNONYMS.get(word, []):\n            weights[other] = max(weights.get(other, 0), HALF)\n    return weights\n\nprint(expand(\"щенок в порт\"))\n",
+  "explanation": "Половина веса держит порядок: точное совпадение с вопросом побеждает догадку.",
+  "difficulty": "hard"
+}

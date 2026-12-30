@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-043",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Слияние с весами",
+  "purpose": "Соединить два списка по местам и доверию.",
+  "statement": "Допиши `fuse(lists)`: на входе пары `(вес, список имён)`. Очки: `вес / (K + место)`, места с единицы. Если имя повторилось внутри одного списка, засчитывай только первое место. Верни имена от большего к меньшему, при равенстве по алфавиту.",
+  "starterCode": "K = 60\n\ndef fuse(lists):\n    return lists[0][1]\n\nprint(fuse([(1, [\"а\", \"б\"]), (1, [\"в\", \"б\"])]))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "['б', 'а', 'в']\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[(1, [\"а\", \"б\"]), (1, [\"в\", \"б\"])]",
+          "to": "[(3, [\"а\", \"б\"]), (1, [\"в\", \"б\"])]"
+        }
+      ],
+      "expectedStdout": "['б', 'а', 'в']\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[(1, [\"а\", \"б\"]), (1, [\"в\", \"б\"])]",
+          "to": "[(1, [\"а\", \"а\", \"а\"]), (1, [\"б\"]), (1, [\"б\"])]"
+        }
+      ],
+      "expectedStdout": "['б', 'а']\n"
+    }
+  ],
+  "hints": [
+    "Множество `seen` внутри каждого списка поможет не считать повтор.",
+    "Место повтора не сдвигай: `enumerate` считает сам.",
+    "sorted(total, key=lambda name: (-total[name], name))"
+  ],
+  "solution": "K = 60\n\ndef fuse(lists):\n    total = {}\n    for weight, names in lists:\n        seen = set()\n        for place, name in enumerate(names, 1):\n            if name in seen:\n                continue\n            seen.add(name)\n            total[name] = total.get(name, 0) + weight / (K + place)\n    return sorted(total, key=lambda name: (-total[name], name))\n\nprint(fuse([(1, [\"а\", \"б\"]), (1, [\"в\", \"б\"])]))\n",
+  "explanation": "Повтор внутри списка случается, когда из одного документа нашлось несколько кусков.",
+  "difficulty": "medium"
+}
