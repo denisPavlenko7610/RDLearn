@@ -1,6 +1,6 @@
 # CF-202 — .NET эталонные решения
 
-Проверено: 2026-12-29T23:24:16.977Z. Цель: .NET 10, отдельная консольная программа и процесс для каждого упражнения. Сравнение stdout точное, с нормализацией только CRLF/LF.
+Проверено: 2026-12-30T02:20:37.643Z. Цель: .NET 10, отдельная консольная программа и процесс для каждого упражнения. Сравнение stdout точное, с нормализацией только CRLF/LF.
 
 | ID | Результат | Ожидаемый stdout |
 |---|---|---|
@@ -1370,6 +1370,158 @@
 | gm-ex-924 | PASS | `30\n` |
 | gm-ex-924/other-data | PASS | `90\n` |
 | gm-ex-924/other-data-2 | PASS | `-175\n` |
+| gp-ex-001 | PASS | `скорость 2, место 7\n` |
+| gp-ex-001/other-data | PASS | `скорость 8, место 14.5\n` |
+| gp-ex-001/other-data-2 | PASS | `скорость 6, место 15\n` |
+| gp-ex-002 | PASS | `1.00\n5.00\n` |
+| gp-ex-002/other-data | PASS | `1.00\n` |
+| gp-ex-002/other-data-2 | PASS | `36.00\n0.00\n` |
+| gp-ex-003 | PASS | `ускорение 3\n` |
+| gp-ex-003/other-data | PASS | `ускорение 0\n` |
+| gp-ex-003/other-data-2 | PASS | `ускорение -6\n` |
+| gp-ex-004 | PASS | `2 кг: 3.5\n0 кг: 1\n` |
+| gp-ex-004/other-data | PASS | `5 кг: 2\n0 кг: 1\n` |
+| gp-ex-004/other-data-2 | PASS | `4 кг: 0\n1 кг: 1\n` |
+| gp-ex-005 | PASS | `5 м: 1.00 с, 10.0 м/с\n20 м: 2.00 с, 20.0 м/с\n` |
+| gp-ex-005/other-data | PASS | `10 м: 1.41 с, 14.1 м/с\n` |
+| gp-ex-005/other-data-2 | PASS | `45 м: 3.00 с, 30.0 м/с\n0 м: 0.00 с, 0.0 м/с\n` |
+| gp-ex-006 | PASS | `0.1: 10.00\n2.5: 2.00\n` |
+| gp-ex-006/other-data | PASS | `0.4: 5.00\n` |
+| gp-ex-006/other-data-2 | PASS | `10: 1.00\n1.6: 2.50\n` |
+| gp-ex-007 | PASS | `притяжение 16.0, толчок 8.0\n` |
+| gp-ex-007/other-data | PASS | `притяжение 24.0, толчок 12.0\n` |
+| gp-ex-007/other-data-2 | PASS | `притяжение 50.0, толчок 10.0\n` |
+| gp-ex-008 | PASS | `держал 0.05 с: высота 0.8 м\nдержал 1 с: высота 2.0 м\n` |
+| gp-ex-008/other-data | PASS | `держал 0.2 с: высота 1.6 м\n` |
+| gp-ex-008/other-data-2 | PASS | `держал 0 с: высота 0.5 м\nдержал 0.1 с: высота 1.2 м\n` |
+| gp-ex-009 | PASS | `μ 0.05: 9.00 м\nμ 0.8: 0.56 м\n` |
+| gp-ex-009/other-data | PASS | `μ 0.4: 1.13 м\n` |
+| gp-ex-009/other-data-2 | PASS | `μ 0.05: 16.00 м\nμ 0.8: 1.00 м\n` |
+| gp-ex-010 | PASS | `10°: 0.00 м/с²\n45°: 4.95 м/с²\n` |
+| gp-ex-010/other-data | PASS | `30°: 5.00 м/с²\n` |
+| gp-ex-010/other-data-2 | PASS | `60°: 3.66 м/с²\n0°: 0.00 м/с²\n` |
+| gp-ex-011 | PASS | `тележка: -1.00 м/с\n` |
+| gp-ex-011/other-data | PASS | `тележка: -1.00 м/с\n` |
+| gp-ex-011/other-data-2 | PASS | `тележка: -0.40 м/с\n` |
+| gp-ex-012 | PASS | `4 2\n` |
+| gp-ex-012/other-data | PASS | `1\n` |
+| gp-ex-012/other-data-2 | PASS | `6 4 3\n` |
+| gp-ex-013 | PASS | `ударов: 3\n` |
+| gp-ex-013/other-data | PASS | `ударов: 2\n` |
+| gp-ex-013/other-data-2 | PASS | `ударов: 0\n` |
+| gp-ex-014 | PASS | `-12 → 0: урон 20\n-6 → 0: урон 0\n` |
+| gp-ex-014/other-data | PASS | `-20 → -15: урон 0\n` |
+| gp-ex-014/other-data-2 | PASS | `-10 → 8: урон 50\n0 → 0: урон 0\n` |
+| gp-ex-015 | PASS | `сажать в 2 м от опоры\n` |
+| gp-ex-015/other-data | PASS | `сажать в 1 м от опоры\n` |
+| gp-ex-015/other-data-2 | PASS | `сажать в 1.5 м от опоры\n` |
+| gp-ex-016 | PASS | `скорость 2.00 рад/с, угол 1.10 рад\n` |
+| gp-ex-016/other-data | PASS | `скорость 1.00 рад/с, угол 0.55 рад\n` |
+| gp-ex-016/other-data-2 | PASS | `скорость 0.00 рад/с, угол 0.00 рад\n` |
+| gp-ex-017 | PASS | `высота центра 0.57 м\n` |
+| gp-ex-017/other-data | PASS | `высота центра 1.25 м\n` |
+| gp-ex-017/other-data-2 | PASS | `высота центра 0.88 м\n` |
+| gp-ex-018 | PASS | `стоит\n` |
+| gp-ex-018/other-data | PASS | `падает вправо\n` |
+| gp-ex-018/other-data-2 | PASS | `стоит\n` |
+| gp-ex-019 | PASS | `c = 40.0\n` |
+| gp-ex-019/other-data | PASS | `c = 40.0\n` |
+| gp-ex-019/other-data-2 | PASS | `c = 20.0\n` |
+| gp-ex-020 | PASS | `камера в 9.52\n` |
+| gp-ex-020/other-data | PASS | `камера в 3.29\n` |
+| gp-ex-020/other-data-2 | PASS | `камера в 0.18\n` |
+| gp-ex-021 | PASS | `1 с: 0.248 м\n2 с: 0.993 м\n` |
+| gp-ex-021/other-data | PASS | `3 с: 2.234 м\n` |
+| gp-ex-021/other-data-2 | PASS | `0.5 с: 0.062 м\n10 с: 24.824 м\n` |
+| gp-ex-022 | PASS | `место <3, 0>, скорость <0, 2>\n` |
+| gp-ex-022/other-data | PASS | `место <0, 3>, скорость <1, -2>\n` |
+| gp-ex-022/other-data-2 | PASS | `место <1, 1>, скорость <5, 5>\n` |
+| gp-ex-023 | PASS | `дальше всего была в 1.01\n` |
+| gp-ex-023/other-data | PASS | `дальше всего была в 1.00\n` |
+| gp-ex-023/other-data-2 | PASS | `дальше всего была в 1.01\n` |
+| gp-ex-024 | PASS | `0 5 2\n` |
+| gp-ex-024/other-data | PASS | `0 0 1\n` |
+| gp-ex-024/other-data-2 | PASS | `5 5 0\n` |
+| gp-ex-025 | PASS | `False\n` |
+| gp-ex-025/other-data | PASS | `True\n` |
+| gp-ex-025/other-data-2 | PASS | `False\n` |
+| gp-ex-026 | PASS | `пар: 5\n` |
+| gp-ex-026/other-data | PASS | `пар: 0\n` |
+| gp-ex-026/other-data-2 | PASS | `пар: 5\n` |
+| gp-ex-027 | PASS | `безопасно до 10.0 м/с\n` |
+| gp-ex-027/other-data | PASS | `безопасно до 3.0 м/с\n` |
+| gp-ex-027/other-data-2 | PASS | `безопасно до 120.0 м/с\n` |
+| gp-ex-028 | PASS | `остановилась в 10\n` |
+| gp-ex-028/other-data | PASS | `остановилась в 3\n` |
+| gp-ex-028/other-data-2 | PASS | `остановилась в 12\n` |
+| gp-ex-029 | PASS | `<0, 2>\n` |
+| gp-ex-029/other-data | PASS | `<-3, 2>\n` |
+| gp-ex-029/other-data-2 | PASS | `<0, 0>\n` |
+| gp-ex-030 | PASS | `0.2 м, 90°: шагает\n3 м, 90°: упёрся\n5 м, 30°: идёт\n` |
+| gp-ex-030/other-data | PASS | `0.4 м, 60°: упёрся\n0.3 м, 90°: шагает\n` |
+| gp-ex-030/other-data-2 | PASS | `0.1 м, 45°: идёт\n9 м, 46°: упёрся\n` |
+| gp-ex-031 | PASS | `осядет на 0.100 м\n` |
+| gp-ex-031/other-data | PASS | `осядет на 0.076 м\n` |
+| gp-ex-031/other-data-2 | PASS | `осядет на 0.600 м\n` |
+| gp-ex-032 | PASS | `1: <0, 10>\n0.5: <2, 10>\n` |
+| gp-ex-032/other-data | PASS | `0: <4, 10>\n` |
+| gp-ex-032/other-data-2 | PASS | `0.25: <3, 10>\n` |
+| gp-ex-901 | PASS | `тормозной путь 19.5 м\nтормозить с отметки 80.5 м\n` |
+| gp-ex-901/other-data | PASS | `тормозной путь 79.0 м\nтормозить с отметки 21.0 м\n` |
+| gp-ex-901/other-data-2 | PASS | `тормозной путь 39.5 м\nтормозить с отметки 60.5 м\n` |
+| gp-ex-902 | PASS | `проехал 24.0 м\nу двери\n` |
+| gp-ex-902/other-data | PASS | `проехал 80.0 м\nвстречайте Миру\n` |
+| gp-ex-902/other-data-2 | PASS | `проехал 96.0 м\nвстречайте Миру\n` |
+| gp-ex-903 | PASS | `раскрывать на 10 м, у земли 5.0 м/с\n` |
+| gp-ex-903/other-data | PASS | `раскрывать на 5 м, у земли 7.3 м/с\n` |
+| gp-ex-903/other-data-2 | PASS | `не спасти\n` |
+| gp-ex-903/other-data-3 | PASS | `раскрывать на 0 м, у земли 44.7 м/с\n` |
+| gp-ex-904 | PASS | `прыжков: 1\n` |
+| gp-ex-904/other-data | PASS | `прыжков: 1\n` |
+| gp-ex-904/other-data-2 | PASS | `прыжков: 2\n` |
+| gp-ex-905 | PASS | `участок 3, проехал 0.2 м по нему\n` |
+| gp-ex-905/other-data | PASS | `столовая\n` |
+| gp-ex-905/other-data-2 | PASS | `участок 1, проехал 2.0 м по нему\n` |
+| gp-ex-905/other-data-3 | PASS | `участок 3, проехал 2.4 м по нему\n` |
+| gp-ex-906 | PASS | `e 0: 4.00 и 4.00\ne 0.5: 3.00 и 6.00\ne 1: 2.00 и 8.00\n` |
+| gp-ex-906/other-data | PASS | `e 0: 0.00 и 0.00\ne 0.5: -1.00 и 1.00\ne 1: -2.00 и 2.00\n` |
+| gp-ex-906/other-data-2 | PASS | `e 0: 1.00 и 3.00\ne 0.5: 1.00 и 3.00\ne 1: 1.00 и 3.00\n` |
+| gp-ex-906/other-data-3 | PASS | `e 0.25: 3.50 и 5.00\n` |
+| gp-ex-907 | PASS | `энергия выросла в записи 4\n` |
+| gp-ex-907/other-data | PASS | `энергия выросла в записи 4\n` |
+| gp-ex-907/other-data-2 | PASS | `энергия выросла в записи 2\n` |
+| gp-ex-908 | PASS | `пересадить Кай\n` |
+| gp-ex-908/other-data | PASS | `откроем\n` |
+| gp-ex-908/other-data-2 | PASS | `зовите Тимура\n` |
+| gp-ex-908/other-data-3 | PASS | `пересадить Кай\n` |
+| gp-ex-909 | PASS | `как сложили: 7.4 м/с\nтяжёлое вниз: 12.4 м/с\n` |
+| gp-ex-909/other-data | PASS | `как сложили: 11.6 м/с\nтяжёлое вниз: 11.9 м/с\n` |
+| gp-ex-909/other-data-2 | PASS | `как сложили: 11.0 м/с\nтяжёлое вниз: 18.6 м/с\n` |
+| gp-ex-910 | PASS | `c 2: 276 шагов\nc 12: 79 шагов\nc 60: 496 шагов\nлучшее: 12\n` |
+| gp-ex-910/other-data | PASS | `c 0.5: 1158 шагов\nc 6: 86 шагов\nлучшее: 6\n` |
+| gp-ex-910/other-data-2 | PASS | `c 90: 747 шагов\nc 30: 243 шагов\nлучшее: 30\n` |
+| gp-ex-911 | PASS | `звено 1: 1.01\nзвено 2: 1.00\nзвено 3: 1.00\n` |
+| gp-ex-911/other-data | PASS | `звено 1: 2.00\nзвено 2: 2.00\nзвено 3: 1.00\n` |
+| gp-ex-911/other-data-2 | PASS | `звено 1: 1.75\nзвено 2: 1.38\nзвено 3: 1.00\n` |
+| gp-ex-911/other-data-3 | PASS | `звено 1: 1.00\nзвено 2: 1.00\nзвено 3: 1.00\n` |
+| gp-ex-912 | PASS | `0.1: 1.00\n0.5: 1.03\n1: 1.00\n1.5: 1.51\n2.1: в гардеробе\nберём 1\n` |
+| gp-ex-912/other-data | PASS | `0.1: 1.00\n0.5: 1.03\n1: 1.00\n1.5: 1.51\n2.1: в гардеробе\nберём 1.5\n` |
+| gp-ex-912/other-data-2 | PASS | `0.1: 1.00\n0.5: 1.03\n1: 1.00\n1.5: 1.51\n2.1: в гардеробе\nберём 0\n` |
+| gp-ex-913 | PASS | `Мира-Кай, Кай-Дельта, Рен-Иона\nпроверок 6\n` |
+| gp-ex-913/other-data | PASS | `Мира-Кай, Мира-Рен, Кай-Рен, Кай-Дельта, Рен-Дельта, Рен-Иона\nпроверок 9\n` |
+| gp-ex-913/other-data-2 | PASS | `Рен-Иона\nпроверок 5\n` |
+| gp-ex-914 | PASS | `застряла в щите 30\n` |
+| gp-ex-914/other-data | PASS | `вылетела, скорость 130\n` |
+| gp-ex-914/other-data-2 | PASS | `застряла в щите 9.9\n` |
+| gp-ex-914/other-data-3 | PASS | `вылетела, скорость 250\n` |
+| gp-ex-915 | PASS | `курьер в <6, 5>\n` |
+| gp-ex-915/other-data | PASS | `курьер в <5, 6>\n` |
+| gp-ex-915/other-data-2 | PASS | `курьер в <3, 1>\n` |
+| gp-ex-915/other-data-3 | PASS | `курьер в <10, 6>\n` |
+| gp-ex-916 | PASS | `осадка 0.20 м\n` |
+| gp-ex-916/other-data | PASS | `осадка 0.45 м\n` |
+| gp-ex-916/other-data-2 | PASS | `утонула\n` |
+| gp-ex-916/other-data-3 | PASS | `осадка 0.10 м\n` |
 | int-ex-001 | PASS | `4\n100\n` |
 | int-ex-001/other-data | PASS | `7\n100\n` |
 | int-ex-002 | PASS | `30\n45\n` |
@@ -1692,6 +1844,6 @@
 | jun-ex-058 | PASS | `LATE 8\nOK 8\nBAD\n` |
 | jun-ex-058/other-data | PASS | `OK 0\nBAD\nLATE 1\n` |
 
-Итог: **1687/1687**.
+Итог: **1839/1839**.
 
 Повторить: `npm run content:verify-dotnet`.
