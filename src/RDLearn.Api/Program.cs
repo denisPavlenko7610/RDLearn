@@ -147,6 +147,7 @@ if (support.Exists)
 	}
 }
 
+app.MapFallbackToFile("/practice/{exercise}", "index.html");
 app.MapFallbackToFile("/check/{course}/{module}", "index.html");
 
 // Unknown pages get the SPA shell with a 404; API paths and Vite assets keep their plain HTTP errors.

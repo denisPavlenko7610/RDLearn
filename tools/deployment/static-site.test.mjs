@@ -3,6 +3,7 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   rmSync,
   writeFileSync,
@@ -10,6 +11,7 @@ import {
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
+import { findPack } from "../../apps/web/src/learning/content/exercise-packs.ts";
 import { buildStaticSite, clientRoutes } from "./static-site.mjs";
 
 test("client routes match the ASP.NET host", () => {
@@ -27,32 +29,33 @@ test("client routes match the ASP.NET host", () => {
   );
 });
 
-test("redirects legacy lesson addresses to their readable slugs", (t) => {
+test("exercises share a fixed number of files that the pages know how to find", (t) => {
   const directory = mkdtempSync(path.join(os.tmpdir(), "rdlearn-static-"));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
   const source = path.join(directory, "source");
   const target = path.join(directory, "target");
-  mkdirSync(path.join(source, "content", "courses"), { recursive: true });
-  writeFileSync(path.join(source, "index.html"), "shell");
-  writeFileSync(
-    path.join(source, "content", "courses", "c1.json"),
-    JSON.stringify({
-      id: "c1",
-      modules: [
-        {
-          id: "m1",
-          lessons: [{ id: "cs-lesson-001", slug: "first-output" }],
-        },
-      ],
-    }),
-  );
+  mkdirSync(path.join(source, "content", "exercises"), { recursive: true });
+  writeFileSync(path.join(source, "index.html"), "<title>web</title>");
+  const ids = Array.from({ length: 1000 }, (_, index) => `cs-ex-${index}`);
+  for (const id of ids) {
+    writeFileSync(
+      path.join(source, "content", "exercises", `${id}.json`),
+      JSON.stringify({ id }),
+    );
+  }
 
   buildStaticSite(source, target);
 
-  assert.match(
-    readFileSync(path.join(target, "_redirects"), "utf8"),
-    /^\/learn\/c1\/cs-lesson-001 \/learn\/c1\/first-output 301$/m,
-  );
+  const packs = path.join(target, "content", "exercises");
+  const shell = readFileSync(path.join(target, "playground.html"), "utf8");
+  const count = Number(shell.match(/name="exercise-packs" content="(\d+)"/)[1]);
+  assert.ok(readdirSync(packs).length <= count);
+  for (const id of ids) {
+    const pack = JSON.parse(readFileSync(path.join(packs, `${findPack(id, count)}.json`), "utf8"));
+    assert.deepEqual(pack[id], { id });
+  }
+  const sizes = readdirSync(packs).map((name) => Object.keys(JSON.parse(readFileSync(path.join(packs, name), "utf8"))).length);
+  assert.ok(Math.max(...sizes) < 20, `the largest pack holds ${Math.max(...sizes)} exercises`);
 });
 
 test("nested pages become extensionless files and unknown paths get a 404 page", (t) => {
@@ -81,7 +84,8 @@ test("nested pages become extensionless files and unknown paths get a 404 page",
   assert.equal(read("learn/course/lesson.html"), "lesson");
   assert.equal(existsSync(path.join(target, "learn/index.html")), false);
   assert.equal(existsSync(path.join(target, "stale.html")), false);
-  assert.equal(read("check/c1/m1.html"), "shell");
+  assert.match(read("_redirects"), /^\/practice\/\* \/playground 200$/m);
+  assert.match(read("_redirects"), /^\/check\/\* \/playground 200$/m);
   for (const route of clientRoutes)
     assert.equal(read(`${route}.html`), "shell");
   assert.equal(read("404.html"), "shell");

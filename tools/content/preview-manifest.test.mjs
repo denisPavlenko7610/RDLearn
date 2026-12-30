@@ -31,6 +31,12 @@ function parseAsset(assets, path) {
     return JSON.parse(content);
 }
 
+function findLesson(assets, courseId, id) {
+    const lessons = parseAsset(assets, `content/courses/${courseId}.json`).modules.flatMap((module) => module.lessons);
+    const slug = lessons.find((lesson) => lesson.id === id)?.slug;
+    return slug && parseAsset(assets, `content/lessons/${courseId}/${slug}.json`);
+}
+
 test("lesson routes use readable slugs while progress keeps stable IDs", () => {
     const assets = generateAssets({includeDrafts: true});
     const course = parseAsset(assets, "content/courses/csharp-basic.json");
@@ -46,12 +52,8 @@ test("lesson routes use readable slugs while progress keeps stable IDs", () => {
     );
     assert.equal(lesson.id, "cs-lesson-001");
     assert.equal(lesson.slug, "first-output");
-    const legacyLesson = parseAsset(
-        assets,
-        `content/lessons/csharp-basic/${firstLesson.id}.json`,
-    );
-    assert.equal(legacyLesson.id, "cs-lesson-001");
-    assert.equal(legacyLesson.slug, "first-output");
+    // One file per lesson: Cloudflare Pages takes 20 000 files in all.
+    assert.equal(assets.has(`content/lessons/csharp-basic/${firstLesson.id}.json`), false);
     assert.equal(
         parseAsset(assets, "content/exercises/cs-ex-001.json").lessonSlug,
         "first-output",
@@ -65,7 +67,7 @@ test("publishes small course and exercise indexes separately from route content"
     const course = parseAsset(assets, "content/courses/csharp-basic.json");
     const lesson = parseAsset(
         assets,
-        "content/lessons/csharp-basic/cs-lesson-001.json",
+        "content/lessons/csharp-basic/first-output.json",
     );
     const replayExercise = parseAsset(assets, "content/exercises/cs-ex-045.json");
 
@@ -259,7 +261,7 @@ test("publishes drafts for authors only", () => {
             (module) => module.lessons.map(({id}) => id),
         );
     const statusOf = (assets, id) =>
-        parseAsset(assets, `content/lessons/csharp-basic/${id}.json`).status;
+        findLesson(assets, "csharp-basic", id).status;
 
     const published = generateAssets();
     for (const id of lessonIds(published)) {
@@ -299,10 +301,8 @@ test("links lessons to articles that name them, once article pages exist", () =>
     const lessonArticles = (options) => {
         const assets = generateAssets(options);
         return authoredLessonIds.flatMap((id) => {
-            const asset = assets.get(`content/lessons/csharp-basic/${id}.json`);
-            return asset
-                ? JSON.parse(asset).articles.map(({href}) => `${id} ${href}`)
-                : [];
+            const lesson = findLesson(assets, "csharp-basic", id);
+            return lesson?.articles.map(({href}) => `${id} ${href}`) ?? [];
         });
     };
 
@@ -369,11 +369,8 @@ test("pre-renders educational text for published course, lesson, and exercise ro
     assert.ok(lessonPage);
     assert.match(lessonPage, /Console\.WriteLine/);
 
-    const exercisePage = pages.get("practice/cs-ex-001/index.html");
-    assert.ok(exercisePage);
-    assert.match(exercisePage, /READY/);
-    assert.doesNotMatch(exercisePage, /solution|starterCode|expectedStdout/i);
-    assert.match(exercisePage, /<div id="root"><main/);
+    // Exercises open from the shell: a page for each would use up the files of the free hosting.
+    assert.equal([...pages.keys()].some((name) => name.startsWith("practice/")), false);
 });
 
 test("pre-renders an explicit message when a legacy course omits prerequisites", () => {
@@ -433,7 +430,6 @@ test("generates a sitemap and robots.txt for the public site origin", () => {
     assert.ok(
         urls.includes("https://rdlearn.example/learn/csharp-basic/first-output"),
     );
-    assert.ok(urls.includes("https://rdlearn.example/practice/cs-ex-001"));
     assert.doesNotMatch(sitemap, /index\.html/);
     assert.match(robots, /^User-agent: \*\nAllow: \/$/m);
     assert.match(robots, /Disallow: \/api\//);
@@ -519,7 +515,6 @@ test("emits pre-rendered routes as Vite build assets", () => {
         pages.get("learn/csharp-basic/first-output/index.html"),
         /Console\.WriteLine/,
     );
-    assert.match(pages.get("practice/cs-ex-001/index.html"), /READY/);
     assert.match(
         pages.get("learn/csharp-basic/first-output/index.html"),
         /src="\/assets\/app\.js"/,
@@ -642,7 +637,7 @@ test("publishes every course of the author preview", () => {
 test("leads from a lesson to a published topic and back", () => {
     const assets = generateAssets();
     const lesson = (path) => parseAsset(assets, `content/lessons/${path}.json`);
-    const source = lesson("csharp-basic/cs-lesson-013");
+    const source = findLesson(assets, "csharp-basic", "cs-lesson-013");
     const topic = lesson("computer-science-basic/hash-tables");
 
     assert.equal(
@@ -654,7 +649,7 @@ test("leads from a lesson to a published topic and back", () => {
         topic.sources.map(({id}) => id),
         ["cs-lesson-013", "int-lesson-019"],
     );
-    assert.equal(lesson("csharp-basic/cs-lesson-001").deeper, undefined);
+    assert.equal(lesson("csharp-basic/first-output").deeper, undefined);
 });
 
 test("shares existing course and lesson IDs in both pilot tracks", () => {

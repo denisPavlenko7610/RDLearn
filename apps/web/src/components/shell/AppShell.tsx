@@ -1,7 +1,13 @@
-import {Fragment, lazy, Suspense, useEffect, useReducer, useState, type ReactNode} from 'react';
+import {lazy, Suspense, useEffect, useReducer, useState, type ReactNode} from 'react';
 import {supportUrl} from '../../app/site-links.ts';
 import {trackActivity} from '../../learning/journey/study-pause';
-import {continueTalk, hasCompanion, readTalkPositions, startTalk, takeReturn} from '../../learning/story/companion-talk';
+import {
+    continueTalk,
+    hasCompanion,
+    readTalkPositions,
+    startTalk,
+    takeReturn,
+} from '../../learning/story/companion-talk';
 import {useActiveCoursePath} from '../../learning/courses/useActiveCoursePath';
 import {KnownOffer} from '../../learning/journey/KnownOffer';
 import {messages} from '../../locales/index.ts';
@@ -42,7 +48,9 @@ function getLearningItems(coursePath: string): NavItem[] {
             label: messages.shell.map,
             icon: 'map',
             matches: path =>
-                path === '/learn' || path.startsWith('/directions/') || (coursePagePath.test(path) && path !== coursePath),
+                path === '/learn' ||
+                path.startsWith('/directions/') ||
+                (coursePagePath.test(path) && path !== coursePath),
         },
         {href: '/playground', label: messages.shell.playground, icon: 'terminal'},
     ];
@@ -83,7 +91,14 @@ function NavGroup({title, items, path}: {title: string; items: NavItem[]; path: 
     );
 }
 
-export function AppShell({path, children}: {path: string; children: ReactNode}) {
+interface AppShellProps {
+    path: string;
+    /** The next page is on its way. */
+    moving: boolean;
+    children: ReactNode;
+}
+
+export function AppShell({path, moving, children}: AppShellProps) {
     const [talk, dispatchTalk] = useReducer(continueTalk, path, initialPath =>
         startTalk(initialPath, readTalkPositions()),
     );
@@ -125,10 +140,9 @@ export function AppShell({path, children}: {path: string; children: ReactNode}) 
                     </Suspense>
                 )}
             </aside>
-            <div className="shell-body">
-                <CompanionContext value={dispatchTalk}>
-                    <Fragment key={path}>{children}</Fragment>
-                </CompanionContext>
+            <div className="shell-body" aria-busy={moving || undefined}>
+                {moving && <div className="shell-progress" />}
+                <CompanionContext value={dispatchTalk}>{children}</CompanionContext>
                 <Footer />
             </div>
             <KnownOffer quiet={hasCompanion(path) || path.startsWith('/check/')} />

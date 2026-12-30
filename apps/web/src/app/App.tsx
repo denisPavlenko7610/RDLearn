@@ -1,8 +1,7 @@
-import {lazy, Suspense} from 'react';
+import {lazy} from 'react';
 import '../styles/App.css';
 import '../styles/pages.css';
-import {ContentRoute} from '../components/ContentRoute';
-import {LoadingState, Page} from '../components/Page';
+import {ContentRoute, MissingContent} from '../components/ContentRoute';
 import {Redirect} from './Redirect';
 import {supportUrl} from './site-links.ts';
 import {messages} from '../locales/index.ts';
@@ -38,13 +37,17 @@ const PrivacyPage = lazy(() => import('../learning/info/InfoPages').then(m => ({
 const LicensesPage = lazy(() => import('../learning/info/InfoPages').then(m => ({default: m.LicensesPage})));
 const SupportPage = lazy(() => import('../learning/info/InfoPages').then(m => ({default: m.SupportPage})));
 
-function withSuspense(node: React.ReactNode) {
-    const fallback = (
-        <Page loading>
-            <LoadingState label={messages.app.loadingMaterial} />
-        </Page>
+/** Lessons once had their ids in the address; saved links still open them. */
+function OldLessonAddress({courseId, lessonId}: {courseId: string; lessonId: string}) {
+    return (
+        <ContentRoute<CoursePackage>
+            url={'/api/v1/courses/' + courseId}
+            render={({modules}) => {
+                const lesson = modules.flatMap(({lessons}) => lessons).find(({id}) => id === lessonId);
+                return lesson ? <Redirect href={lessonPath(courseId, lesson.slug)} /> : <MissingContent />;
+            }}
+        />
     );
-    return <Suspense fallback={fallback}>{node}</Suspense>;
 }
 
 export default function resolveRoute(path: string) {
@@ -54,7 +57,7 @@ export default function resolveRoute(path: string) {
                 url="/api/v1/courses"
                 fallbackHref="/learn"
                 fallbackLabel={messages.app.courseCatalog}
-                render={({courses}) => withSuspense(<HomePage courses={courses} />)}
+                render={({courses}) => <HomePage courses={courses} />}
             />
         );
     }
@@ -62,34 +65,34 @@ export default function resolveRoute(path: string) {
         return (
             <ContentRoute<CoursePackage>
                 url="/api/v1/courses/csharp-basic"
-                render={course => withSuspense(<StartPage course={course} />)}
+                render={course => <StartPage course={course} />}
             />
         );
     }
-    if (path === '/playground') return withSuspense(<Practice />);
-    if (path === '/progress') return withSuspense(<ProgressPage />);
-    if (path === '/bookmarks') return withSuspense(<BookmarksPage />);
+    if (path === '/playground') return <Practice />;
+    if (path === '/progress') return <ProgressPage />;
+    if (path === '/bookmarks') return <BookmarksPage />;
     if (path === '/review') {
         return (
             <ContentRoute<CourseManifest>
                 url="/api/v1/courses"
-                render={({courses}) => withSuspense(<ReviewPage courses={courses} />)}
+                render={({courses}) => <ReviewPage courses={courses} />}
             />
         );
     }
-    if (path === '/settings') return withSuspense(<SettingsPage />);
-    if (path === '/projects') return withSuspense(<ProjectsPage />);
-    if (path === '/about') return withSuspense(<AboutPage />);
-    if (path === '/privacy') return withSuspense(<PrivacyPage />);
-    if (path === '/licenses') return withSuspense(<LicensesPage />);
-    if (path === '/support' && supportUrl) return withSuspense(<SupportPage />);
+    if (path === '/settings') return <SettingsPage />;
+    if (path === '/projects') return <ProjectsPage />;
+    if (path === '/about') return <AboutPage />;
+    if (path === '/privacy') return <PrivacyPage />;
+    if (path === '/licenses') return <LicensesPage />;
+    if (path === '/support' && supportUrl) return <SupportPage />;
     // The former practice catalog lives under the playground now.
     if (path === '/practice') return <Redirect href="/playground" />;
     if (path === '/learn') {
         return (
             <ContentRoute<CourseManifest>
                 url="/api/v1/courses"
-                render={({courses, tracks}) => withSuspense(<CourseCatalog courses={courses} tracks={tracks} />)}
+                render={({courses, tracks}) => <CourseCatalog courses={courses} tracks={tracks} />}
             />
         );
     }
@@ -99,9 +102,9 @@ export default function resolveRoute(path: string) {
         return (
             <ContentRoute<CourseManifest>
                 url="/api/v1/courses"
-                render={({courses, tracks}) =>
-                    withSuspense(<DirectionPage id={directionMatch[1]} courses={courses} tracks={tracks} />)
-                }
+                render={({courses, tracks}) => (
+                    <DirectionPage id={directionMatch[1]} courses={courses} tracks={tracks} />
+                )}
             />
         );
     }
@@ -111,7 +114,7 @@ export default function resolveRoute(path: string) {
         return (
             <ContentRoute<CoursePackage>
                 url={'/api/v1/courses/' + courseMatch[1]}
-                render={course => withSuspense(<CoursePage course={course} />)}
+                render={course => <CoursePage course={course} />}
             />
         );
     }
@@ -121,7 +124,7 @@ export default function resolveRoute(path: string) {
         return (
             <ContentRoute<CoursePackage>
                 url={'/api/v1/courses/' + checkMatch[1]}
-                render={course => withSuspense(<ModuleCheckPage course={course} moduleId={checkMatch[2]} />)}
+                render={course => <ModuleCheckPage course={course} moduleId={checkMatch[2]} />}
             />
         );
     }
@@ -129,35 +132,23 @@ export default function resolveRoute(path: string) {
     const lessonMatch = /^\/learn\/([a-z0-9-]+)\/([a-z0-9-]+)$/.exec(path);
     if (lessonMatch) {
         const [, courseId, requestedSlug] = lessonMatch;
-        const url = '/api/v1/lessons/' + courseId + '/' + requestedSlug;
         return (
             <ContentRoute<LessonPreview>
-                url={url}
-                render={content =>
-                    content.slug !== requestedSlug ? (
-                        <Redirect href={lessonPath(courseId, content.slug)} />
-                    ) : (
-                        withSuspense(<LessonPreviewPage content={content} />)
-                    )
-                }
+                url={'/api/v1/lessons/' + courseId + '/' + requestedSlug}
+                missing={<OldLessonAddress courseId={courseId} lessonId={requestedSlug} />}
+                render={content => <LessonPreviewPage content={content} />}
             />
         );
     }
 
     const exerciseMatch = /^\/practice\/([a-z0-9-]+)$/.exec(path);
     if (exerciseMatch) {
-        const url = '/api/v1/exercises/' + exerciseMatch[1];
         return (
             <ContentRoute<PreviewExercise>
-                url={url}
-                render={exercise =>
-                    withSuspense(
-                        <Practice
-                            exercise={exercise}
-                            lessonHref={lessonPath(exercise.courseId, exercise.lessonSlug)}
-                        />,
-                    )
-                }
+                url={'/api/v1/exercises/' + exerciseMatch[1]}
+                render={exercise => (
+                    <Practice exercise={exercise} lessonHref={lessonPath(exercise.courseId, exercise.lessonSlug)} />
+                )}
             />
         );
     }

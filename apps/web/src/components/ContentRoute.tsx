@@ -1,12 +1,8 @@
-import {useEffect, useState, type ReactNode} from 'react';
-import {LoadingState, Page, StateCard} from './Page';
+import {startTransition, use, useEffect, useState, type ReactNode} from 'react';
+import {Page, StateCard} from './Page';
 import {Button} from './ui';
+import {forgetContent, loadContent} from './content-cache.ts';
 import {messages} from '../locales/index.ts';
-
-type LoadState<T> = {status: 'loading' | 'missing' | 'error'} | {status: 'ready'; content: T};
-
-/** Content does not change while the tab is open, so a visited page opens without a loading screen. */
-const loaded = new Map<string, unknown>();
 
 export function MissingContent() {
     return (
@@ -23,63 +19,44 @@ export function MissingContent() {
 export interface ContentRouteProps<T> {
     url: string;
     render: (content: T) => ReactNode;
+    /** Shown when the address has no content. */
+    missing?: ReactNode;
     fallbackHref?: string;
     fallbackLabel?: string;
 }
 
+/** Waits for the content in the nearest Suspense: a move between pages keeps the old page until the new one is ready. */
 export function ContentRoute<T>({
     url,
     render,
+    missing = <MissingContent />,
     fallbackHref = '/',
     fallbackLabel = messages.app.home,
 }: ContentRouteProps<T>) {
-    const [state, setState] = useState<LoadState<T>>(() =>
-        loaded.has(url) ? {status: 'ready', content: loaded.get(url) as T} : {status: 'loading'},
-    );
-    const [retry, setRetry] = useState(0);
+    const [, setAttempt] = useState(0);
+    const loaded = use(loadContent<T>(url));
+    const failed = loaded.status === 'error';
 
     useEffect(() => {
-        if (loaded.has(url)) return;
-        const controller = new AbortController();
-        void fetch(url, {signal: controller.signal})
-            .then(async response => {
-                if (response.status === 404) {
-                    if (!controller.signal.aborted) setState({status: 'missing'});
-                    return;
-                }
-                if (!response.ok) throw new Error('Content request failed.');
-                const content = (await response.json()) as T;
-                loaded.set(url, content);
-                if (!controller.signal.aborted) setState({status: 'ready', content});
-            })
-            .catch(() => {
-                if (!controller.signal.aborted) setState({status: 'error'});
-            });
-        return () => controller.abort();
-    }, [url, retry]);
+        if (failed) return () => forgetContent(url);
+    }, [failed, url]);
 
-    if (state.status === 'ready') return render(state.content);
-    if (state.status === 'missing') return <MissingContent />;
-    if (state.status === 'error')
-        return (
-            <Page>
-                <StateCard icon="book" title={<p role="alert">{messages.app.loadMaterialError}</p>}>
-                    <Button
-                        variant="primary"
-                        onClick={() => {
-                            setState({status: 'loading'});
-                            setRetry(value => value + 1);
-                        }}
-                    >
-                        {messages.app.retry}
-                    </Button>
-                    <a href={fallbackHref}>{fallbackLabel}</a>
-                </StateCard>
-            </Page>
-        );
+    if (loaded.status === 'ready') return render(loaded.content);
+    if (loaded.status === 'missing') return missing;
     return (
-        <Page loading>
-            <LoadingState label={messages.app.loadingMaterial} />
+        <Page>
+            <StateCard icon="book" title={<p role="alert">{messages.app.loadMaterialError}</p>}>
+                <Button
+                    variant="primary"
+                    onClick={() => {
+                        forgetContent(url);
+                        startTransition(() => setAttempt(value => value + 1));
+                    }}
+                >
+                    {messages.app.retry}
+                </Button>
+                <a href={fallbackHref}>{fallbackLabel}</a>
+            </StateCard>
         </Page>
     );
 }

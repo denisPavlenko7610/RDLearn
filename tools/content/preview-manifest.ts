@@ -1,4 +1,4 @@
-import {isRunnerLanguage, runnerLanguages} from "../../packages/runner-protocol/languages.ts";
+import {isRunnerLanguage} from "../../packages/runner-protocol/languages.ts";
 import {isLivePageKind} from "../../packages/live-page/kinds.ts";
 import {existsSync, readdirSync, readFileSync} from "node:fs";
 import type {Plugin} from "vite";
@@ -145,12 +145,6 @@ function exerciseLink(exercise: Record<string, unknown>) {
         requestedBy: request?.speaker,
     };
 }
-
-const languageNames: Record<string, string> = {
-    ...Object.fromEntries(Object.entries(runnerLanguages).map(([language, {name}]) => [language, name])),
-    typescript: "TypeScript",
-    shell: "командной строке",
-};
 
 function requiredExercises<T extends { request?: unknown }>(exercises: T[]): T[] {
     return exercises.filter(({request}) => !request);
@@ -317,12 +311,6 @@ export function generateAssets({
                 `content/lessons/${course.id}/${lesson.slug}.json`,
                 lessonAsset,
             );
-            if (lesson.id !== lesson.slug) {
-                assets.set(
-                    `content/lessons/${course.id}/${lesson.id}.json`,
-                    lessonAsset,
-                );
-            }
             searchItems.push({
                 type: "lesson",
                 id: lesson.id,
@@ -650,9 +638,6 @@ export function generateStaticPages(
         courses: { id: string; title: string; description: string }[];
         tracks: { id: string; title: string; description?: string; courses?: { courseId: string; title: string; hasPackage: boolean }[] }[];
     }>(assets, "content/courses.json");
-    const exerciseIndex = readJsonAsset<{
-        exercises: { id: string; title: string; language: string }[];
-    }>(assets, "content/exercises.json");
     const pages = new Map<string, string>();
 
     pages.set(
@@ -776,28 +761,6 @@ export function generateStaticPages(
                 );
             }
         }
-    }
-
-    for (const exerciseLink of exerciseIndex.exercises) {
-        const exercise = readJsonAsset<{
-            id: string;
-            title: string;
-            statement: string;
-            language: string;
-            optional?: boolean;
-        }>(assets, `content/exercises/${exerciseLink.id}.json`);
-        pages.set(
-            `practice/${exercise.id}/index.html`,
-            staticPage(
-                indexHtml,
-                // A program for a character has the same name in every language.
-                `${exercise.title} — ${exercise.optional ? `программа на ${languageNames[exercise.language] ?? exercise.language}` : "практическое задание"} | RDLearn`,
-                descriptionText(
-                    `Задание «${exercise.title}» на языке ${exercise.language}: ${exercise.statement}`,
-                ),
-                paragraphs(exercise.statement),
-            ),
-        );
     }
 
     return pages;
