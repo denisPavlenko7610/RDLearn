@@ -24,7 +24,7 @@
 | `javascript`         | программа | [JS](../content/courses/javascript/81_JAVASCRIPT_COURSE.md) | CF-3281–CF-3295 |
 | `typescript`         | программа | [TS](../content/courses/typescript/84_TYPESCRIPT_COURSE.md) | CF-3296–CF-3307 |
 | `react`              | программа | [WEB-041–080](../content/courses/react/66_REACT_COURSE.md) | CF-3317–CF-3324 |
-| `api-integration`    | нет       | —                                       | CF-3447          |
+| `api-integration`    | есть      | `fs-lesson-001`…`016`                   | готово           |
 | `game-math`          | программа | [GM](../content/courses/game-math/39_GAME_MATH_COURSE.md) | CF-3247–CF-3258 |
 | `unity-core`         | программа | [unity-001–120](../content/courses/unity/33_UNITY_COURSE.md) | CF-3222–CF-3246 |
 | `game-physics`       | программа | [GP](../content/courses/game-physics/42_GAME_PHYSICS_COURSE.md) | CF-3259–CF-3268 |
@@ -63,8 +63,7 @@
 
 | Пробел | Что делать |
 |--------|------------|
-| Нет программы связки клиента и API для Fullstack .NET | CF-3447 |
-| ASP-086–087 требуют писать клиент React и Unity внутри обязательного курса Backend .NET | CF-3447: клиент в этих уроках даётся готовым |
+| ASP-086–087 требуют писать клиент React и Unity внутри обязательного курса Backend .NET | клиент в этих уроках даётся готовым, писать его учит `api-integration` |
 | Нет программы сетевых игр | CF-3448 |
 | Пять уроков Unity для MVP (CF-134–CF-138) и unity-001–120 нумеруют одни темы по-разному | CF-3222 связывает их до образца |
 | Git, SQL, ASP.NET, веб и Unity не имеют уровней выше основ | CF-3432 |

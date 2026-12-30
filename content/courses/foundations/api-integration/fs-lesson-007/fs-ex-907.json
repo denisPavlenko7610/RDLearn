@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "id": "fs-ex-907",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Мята и мясорубка",
+  "purpose": "Собрать живой поиск целиком.",
+  "request": {
+    "programId": "mint-and-grinder",
+    "speaker": "zoya",
+    "mood": "surprised",
+    "text": "Справочник снова подсунул мне мясорубку вместо мяты! Сделай поиск, который ждёт, пока я допишу, и не слушает опоздавших. А если ничего нет, пусть так и скажет, а не молчит с умным видом.",
+    "after": {
+      "mood": "laugh",
+      "text": "Нашла мяту с первого раза. Мясорубку отдали Сэму, он уже боится."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Пустую строку на сервер не шли. А прошлый запрос отменяй уже при вводе, не дожидаясь таймера."
+    }
+  },
+  "statement": "Поиск по `/api/plants?q=…` через 80 мс после последней буквы. Прошлый запрос отменяй сразу при вводе. Ответ это список строк: каждую в `<li>` внутри `#list`. Пусто: в `#hint` `Ничего не нашлось`. Меньше двух букв: список пуст, запроса нет, в `#hint` `Введи хотя бы две буквы`.",
+  "starterCode": "<input aria-label=\"Поиск растений\">\n<p id=\"hint\"></p>\n<ul id=\"list\"></ul>\n\n<script type=\"module\">\n    const input = document.querySelector('input');\n\n    function show(plants, hint) {\n        document.querySelector('#hint').textContent = hint;\n        document.querySelector('#list').replaceChildren(\n            ...plants.map(plant => Object.assign(document.createElement('li'), {textContent: plant})),\n        );\n    }\n\n    input.oninput = async () => {\n        const response = await fetch(`/api/plants?q=${encodeURIComponent(input.value)}`);\n        show(await response.json(), '');\n    };\n</script>\n<!-- server.js -->\nconst plants = ['мята', 'мясорубка', 'монстера'];\nconst wait = ms => new Promise(done => setTimeout(done, ms));\n\nexport default async function (request) {\n    const query = new URL(request.url).searchParams.get('q');\n    await wait(query.length === 2 ? 350 : 20);\n    return Response.json(plants.filter(plant => plant.startsWith(query)));\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Нашлась мята",
+      "select": "#list li",
+      "text": "мята",
+      "count": 1,
+      "steps": [
+        "type input = мят",
+        "wait 300"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Опоздавший не испортил список",
+      "select": "#list li",
+      "text": "мята",
+      "count": 1,
+      "steps": [
+        "type input = мя",
+        "wait 120",
+        "type input = мят",
+        "wait 600"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Одна буква без запроса",
+      "select": "#hint",
+      "text": "Введи хотя бы две буквы",
+      "steps": [
+        "type input = м",
+        "wait 200"
+      ]
+    },
+    {
+      "id": "goal-4",
+      "title": "Стёртый ввод очищает список",
+      "select": "#list li",
+      "count": 0,
+      "steps": [
+        "type input = мят",
+        "wait 300",
+        "type input = м",
+        "wait 200"
+      ]
+    },
+    {
+      "id": "goal-5",
+      "title": "Ничего не нашлось",
+      "select": "#hint",
+      "text": "Ничего не нашлось",
+      "steps": [
+        "type input = дракон",
+        "wait 300"
+      ]
+    },
+    {
+      "id": "goal-6",
+      "title": "Подсказка пропала",
+      "select": "#hint:empty",
+      "count": 1,
+      "steps": [
+        "type input = дракон",
+        "wait 300",
+        "type input = мят",
+        "wait 300"
+      ]
+    }
+  ],
+  "hints": [
+    "Короткий ввод обработай до таймера.",
+    "Отмену вызывай в обработчике ввода, а новый контроллер создавай в `search`.",
+    "show([], 'Введи хотя бы две буквы')"
+  ],
+  "solution": "<input aria-label=\"Поиск растений\">\n<p id=\"hint\"></p>\n<ul id=\"list\"></ul>\n\n<script type=\"module\">\n    const input = document.querySelector('input');\n\n    function show(plants, hint) {\n        document.querySelector('#hint').textContent = hint;\n        document.querySelector('#list').replaceChildren(\n            ...plants.map(plant => Object.assign(document.createElement('li'), {textContent: plant})),\n        );\n    }\n\n    let timer;\n    let last = new AbortController();\n\n    input.oninput = () => {\n        clearTimeout(timer);\n        last.abort();\n        const query = input.value.trim();\n        if (query.length < 2) return show([], 'Введи хотя бы две буквы');\n        timer = setTimeout(() => search(query), 80);\n    };\n\n    async function search(query) {\n        last = new AbortController();\n        try {\n            const response = await fetch(`/api/plants?q=${encodeURIComponent(query)}`, {signal: last.signal});\n            const plants = await response.json();\n            show(plants, plants.length ? '' : 'Ничего не нашлось');\n        } catch (error) {\n            if (error.name !== 'AbortError') show([], 'Справочник не отвечает');\n        }\n    }\n</script>\n<!-- server.js -->\nconst plants = ['мята', 'мясорубка', 'монстера'];\nconst wait = ms => new Promise(done => setTimeout(done, ms));\n\nexport default async function (request) {\n    const query = new URL(request.url).searchParams.get('q');\n    await wait(query.length === 2 ? 350 : 20);\n    return Response.json(plants.filter(plant => plant.startsWith(query)));\n}\n",
+  "explanation": "Три маленьких правила, и поиск уже не раздражает. Именно их и спрашивают на собеседованиях.",
+  "difficulty": "hard"
+}

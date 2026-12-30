@@ -1,9 +1,16 @@
 import {findPageProblem, type PageGoal, type PageProblem} from '../../../../packages/live-page/goals.ts';
 import {type LivePageKind} from '../../../../packages/live-page/kinds.ts';
-import {isLivePageRequest, livePageChannel, type LivePageReply} from '../../../../packages/live-page/protocol.ts';
+import {
+    isLivePageRequest,
+    livePageChannel,
+    type LivePageReply,
+    type NetworkEntry,
+} from '../../../../packages/live-page/protocol.ts';
 import {isSourceWithinLimit} from '../frame/source-limit';
+import {splitFiles, type SourceFile} from './files.ts';
 import {markFocus} from './focus-mark.ts';
 import {showHtml} from './html-page.ts';
+import {isServerFile} from './server-file.ts';
 import {SourceError} from './source-error.ts';
 import {doStep, settle} from './steps.ts';
 import {replaceStorage} from './storage.ts';
@@ -32,8 +39,11 @@ function fail(error: unknown) {
     report({type: 'error', id: current, message: failure, line: error instanceof SourceError ? error.line : undefined});
 }
 
-async function show(kind: LivePageKind, source: string) {
+async function show(kind: LivePageKind, text: string) {
     try {
+        const server = splitFiles(text, 'page').find(isServerFile);
+        const source = server ? withoutLines(text, server) : text;
+        if (server) (await import('./server.ts')).startServer(server, tellRequest);
         // Only the framework of the lesson is downloaded.
         if (kind === 'react') (await import('./react-page.ts')).showReact(source, fail);
         else if (kind === 'vue') (await import('./vue-page.ts')).showVue(source, fail);
@@ -42,6 +52,18 @@ async function show(kind: LivePageKind, source: string) {
     } catch (error) {
         fail(error);
     }
+}
+
+/** Empty lines take the place of the server, so the other lines keep their numbers. */
+function withoutLines(text: string, {source, firstLine}: SourceFile): string {
+    const lines = text.replaceAll('\r\n', '\n').split('\n');
+    const count = source.split('\n').length + 1;
+    return lines.fill('', firstLine - 1, firstLine - 1 + count).join('\n');
+}
+
+const maxPathText = 200;
+function tellRequest(entry: NetworkEntry) {
+    report({type: 'network', id: current, entry: {...entry, path: entry.path.slice(0, maxPathText)}});
 }
 
 const maxExtraWait = 2_000;

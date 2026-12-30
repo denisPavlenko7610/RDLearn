@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "fs-ex-008",
+  "locale": "ru",
+  "revision": 2,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Слова вместо чисел",
+  "purpose": "Сделать JSON понятным второй стороне.",
+  "statement": "Сейчас состояние тоннеля уходит числом. Настрой JSON так, чтобы `enum` уходил словом с маленькой буквы, а пустые поля не попадали в ответ.",
+  "starterCode": "using System.Text.Json;\nusing System.Text.Json.Serialization;\n\nvar builder = WebApplication.CreateBuilder(args);\nvar app = builder.Build();\napp.MapGet(\"/api/tunnels/{id:int}\", (int id) => new Tunnel(id, (State)(id % 3), id == 1 ? \"Марк\" : null));\napp.Run();\n\nenum State { Digging, Flooded, Open }\nrecord Tunnel(int Id, State State, string? Guard);\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /api/tunnels/1\n\nGET /api/tunnels/2",
+      "expectedStdout": "GET /api/tunnels/1\n200 OK\n{\"id\":1,\"state\":\"flooded\",\"guard\":\"Марк\"}\n\nGET /api/tunnels/2\n200 OK\n{\"id\":2,\"state\":\"open\"}\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "GET /api/tunnels/3",
+      "expectedStdout": "GET /api/tunnels/3\n200 OK\n{\"id\":3,\"state\":\"digging\"}\n"
+    }
+  ],
+  "hints": [
+    "Настройка: `builder.Services.ConfigureHttpJsonOptions(options => …)`.",
+    "Словами пишет `JsonStringEnumConverter`, ему можно передать `JsonNamingPolicy.CamelCase`.",
+    "options.SerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull;"
+  ],
+  "solution": "using System.Text.Json;\nusing System.Text.Json.Serialization;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.ConfigureHttpJsonOptions(options =>\n{\n    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase));\n    options.SerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull;\n});\n\nvar app = builder.Build();\napp.MapGet(\"/api/tunnels/{id:int}\", (int id) => new Tunnel(id, (State)(id % 3), id == 1 ? \"Марк\" : null));\napp.Run();\n\nenum State { Digging, Flooded, Open }\nrecord Tunnel(int Id, State State, string? Guard);\n",
+  "explanation": "Договор меняется вместе с ответом: в описании OpenAPI появится список разрешённых слов.",
+  "difficulty": "medium"
+}

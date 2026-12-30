@@ -41,12 +41,12 @@ export function createVerifier(executors) {
 
   async function verifyLesson(id, markdown) {
     const blocks = readBlocks(markdown);
-    const language = blocks.find((block) => block.flags.includes('run'))?.language;
-    if (!isKnown(language)) return;
+    const language = blocks.find((block) => block.flags.includes('run') && isKnown(block.language))?.language;
+    if (!language) return;
     const database = blocks.find((block) => ['sql', 'postgres'].includes(block.language) && block.flags.includes('database'))?.source;
     const run = (source, requests) => executors[language](source, { database, requests });
     const outcomes = { run: 'completed', broken: 'compile-error', crash: 'runtime-error' };
-    for (const { source, mode, expected, requests } of readExamples(markdown).filter((example) => example.mode !== 'endless')) {
+    for (const { source, mode, expected, requests } of readExamples(markdown).filter((example) => example.language === language && example.mode !== 'endless')) {
       const result = await run(source, requests);
       assert.equal(result.outcome, outcomes[mode], `${id}: ${source}\n${result.stderr}`);
       if (expected !== undefined) assert.equal(result.fullStdout, expected, `${id}: ${source}`);

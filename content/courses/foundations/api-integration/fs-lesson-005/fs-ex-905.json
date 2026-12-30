@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "id": "fs-ex-905",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Шесть чашек для Рена",
+  "purpose": "Собрать честную форму заказа.",
+  "request": {
+    "programId": "six-cups",
+    "speaker": "sam",
+    "mood": "worried",
+    "text": "Рен опять у стойки, палец уже над кнопкой! Сделай форму, которая берёт один заказ за раз, а при поломке кофемашины не забывает, что он хотел. Седьмую чашку его двигатели не переживут.",
+    "after": {
+      "mood": "laugh",
+      "text": "Одна чашка. Рен нажал ещё пять раз, кнопка его вежливо не заметила."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Поле очищай только после удачи. Поломка не повод забывать заказ."
+    }
+  },
+  "statement": "Отправь `POST /api/orders` с `{\"drink\": \"…\"}`. Пока ждём, кнопка выключена, на ней `Варю…`. Удача: в `#cups` добавь `<li>` с напитком и очисти поле. Ошибка: в `#problem` покажи `Кофемашина чихнула`, поле не трогай. В конце кнопка снова `Заказать`. Перед новой отправкой старую ошибку убери.",
+  "starterCode": "<ul id=\"cups\"></ul>\n<form>\n    <input name=\"drink\" placeholder=\"Что сварить?\" aria-label=\"Напиток\" required>\n    <button>Заказать</button>\n</form>\n<p id=\"problem\"></p>\n\n<script type=\"module\">\n    const form = document.querySelector('form');\n    const button = form.querySelector('button');\n    const problem = document.querySelector('#problem');\n    const cups = document.querySelector('#cups');\n\n    const send = drink => fetch('/api/orders', {\n        method: 'POST',\n        headers: {'Content-Type': 'application/json'},\n        body: JSON.stringify({drink}),\n    });\n\n    button.onclick = async () => {\n        await send(form.elements.drink.value);\n    };\n</script>\n<!-- server.js -->\nconst wait = ms => new Promise(done => setTimeout(done, ms));\n\nexport default async function (request) {\n    const {drink} = await request.json();\n    await wait(100);\n    if (drink === 'суп') return Response.json({title: 'Это не напиток'}, {status: 500});\n    return Response.json({drink}, {status: 201});\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Заказ принят один раз",
+      "select": "#cups li",
+      "count": 1,
+      "steps": [
+        "type input = какао",
+        "click button",
+        "click button",
+        "wait 300"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Поле очистилось",
+      "select": "#cups:has(li) ~ form input:placeholder-shown",
+      "count": 1,
+      "steps": [
+        "type input = какао",
+        "click button",
+        "wait 300"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "На кнопке видно, что варится",
+      "select": "button:disabled",
+      "text": "Варю…",
+      "steps": [
+        "type input = чай",
+        "click button"
+      ]
+    },
+    {
+      "id": "goal-4",
+      "title": "Ошибка видна, заказ не потерян",
+      "select": "#problem",
+      "text": "Кофемашина чихнула",
+      "steps": [
+        "type input = суп",
+        "click button",
+        "wait 300"
+      ]
+    },
+    {
+      "id": "goal-5",
+      "title": "Поле помнит заказ после ошибки",
+      "select": "form input:not(:placeholder-shown)",
+      "count": 1,
+      "steps": [
+        "type input = суп",
+        "click button",
+        "wait 300"
+      ]
+    },
+    {
+      "id": "goal-6",
+      "title": "После удачи ошибки больше нет",
+      "select": "#cups:has(li) ~ #problem:empty",
+      "count": 1,
+      "steps": [
+        "type input = суп",
+        "click button",
+        "wait 300",
+        "type input = чай",
+        "click button",
+        "wait 300"
+      ]
+    }
+  ],
+  "hints": [
+    "Начни с `submit` и `preventDefault`.",
+    "Очищает поле `form.reset()`, но оно вернёт начальное значение.",
+    "cups.append(Object.assign(document.createElement('li'), {textContent: drink}));"
+  ],
+  "solution": "<ul id=\"cups\"></ul>\n<form>\n    <input name=\"drink\" placeholder=\"Что сварить?\" aria-label=\"Напиток\" required>\n    <button>Заказать</button>\n</form>\n<p id=\"problem\"></p>\n\n<script type=\"module\">\n    const form = document.querySelector('form');\n    const button = form.querySelector('button');\n    const problem = document.querySelector('#problem');\n    const cups = document.querySelector('#cups');\n\n    const send = drink => fetch('/api/orders', {\n        method: 'POST',\n        headers: {'Content-Type': 'application/json'},\n        body: JSON.stringify({drink}),\n    });\n\n    form.addEventListener('submit', async event => {\n        event.preventDefault();\n        problem.textContent = '';\n        button.disabled = true;\n        button.textContent = 'Варю…';\n        const drink = form.elements.drink.value;\n        try {\n            const response = await send(drink);\n            if (!response.ok) throw new Error(`Код ${response.status}`);\n            cups.append(Object.assign(document.createElement('li'), {textContent: drink}));\n            form.reset();\n        } catch {\n            problem.textContent = 'Кофемашина чихнула';\n        } finally {\n            button.disabled = false;\n            button.textContent = 'Заказать';\n        }\n    });\n</script>\n<!-- server.js -->\nconst wait = ms => new Promise(done => setTimeout(done, ms));\n\nexport default async function (request) {\n    const {drink} = await request.json();\n    await wait(100);\n    if (drink === 'суп') return Response.json({title: 'Это не напиток'}, {status: 500});\n    return Response.json({drink}, {status: 201});\n}\n",
+  "explanation": "Рядом с живым списком такая форма уже похожа на настоящую: данные и ошибки живут отдельно.",
+  "difficulty": "hard"
+}

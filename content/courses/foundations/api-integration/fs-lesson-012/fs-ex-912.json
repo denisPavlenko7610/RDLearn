@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "id": "fs-ex-912",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Кот на диете",
+  "purpose": "Проверить файлы на странице и показать итог по каждому.",
+  "request": {
+    "programId": "cat-on-diet",
+    "speaker": "lada",
+    "mood": "laugh",
+    "text": "Среди фотографий кота затесалась бухгалтерия! Проверь каждый файл: не картинка или тяжёлый, не шлём. Остальных отправь и подпиши, что с каждым стало. Бухгалтерию коту не показывай.",
+    "after": {
+      "mood": "happy",
+      "text": "Коты долетели, бухгалтерия осталась дома. Кот просит переснять профиль."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Одна неудача не должна ронять остальных. Каждый файл живёт своей жизнью."
+    }
+  },
+  "statement": "В `upload(files)` для каждого файла добавь в `#list` строку `<li>`: `имя: не картинка`, если `type` не начинается с `image/`; `имя: больше 100 байт`, если тяжёлый; иначе отправь и напиши `имя: готово` или `имя: сервер отказал`. Порядок как у файлов.",
+  "starterCode": "<button>Отправить всех</button>\n<ul id=\"list\"></ul>\n<p>Отправлено файлов: <span id=\"trips\">0</span></p>\n\n<script type=\"module\">\n    const files = [\n        new File(['кот'], 'cat.png', {type: 'image/png'}),\n        new File(['1;2;3'], 'taxes.xlsx', {type: 'application/vnd.ms-excel'}),\n        new File(['кот'.repeat(50)], 'fat-cat.png', {type: 'image/png'}),\n        new File(['пёс'], 'dog.png', {type: 'image/png'}),\n    ];\n\n    async function send(file) {\n        document.querySelector('#trips').textContent++;\n        const form = new FormData();\n        form.append('photo', file);\n        return fetch('/api/photos', {method: 'POST', body: form});\n    }\n\n    async function upload(files) {\n        await send(files[0]);\n    }\n\n    document.querySelector('button').onclick = () => upload(files);\n</script>\n<!-- server.js -->\nexport default async function (request) {\n    const photo = (await request.formData()).get('photo');\n    return new Response(null, {status: photo.name.startsWith('cat') ? 201 : 422});\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Четыре итога",
+      "select": "#list li",
+      "count": 4,
+      "steps": [
+        "click button",
+        "wait 200"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Хороший кот долетел",
+      "select": "#list li:nth-child(1)",
+      "text": "cat.png: готово",
+      "steps": [
+        "click button",
+        "wait 200"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Бухгалтерия осталась",
+      "select": "#list li:nth-child(2)",
+      "text": "taxes.xlsx: не картинка",
+      "steps": [
+        "click button",
+        "wait 200"
+      ]
+    },
+    {
+      "id": "goal-4",
+      "title": "Тяжёлый кот на диете",
+      "select": "#list li:nth-child(3)",
+      "text": "fat-cat.png: больше 100 байт",
+      "steps": [
+        "click button",
+        "wait 200"
+      ]
+    },
+    {
+      "id": "goal-5",
+      "title": "Сервер отказал одному",
+      "select": "#list li:nth-child(4)",
+      "text": "dog.png: сервер отказал",
+      "steps": [
+        "click button",
+        "wait 200"
+      ]
+    },
+    {
+      "id": "goal-6",
+      "title": "На сервер ушли только двое",
+      "select": "#trips",
+      "text": "2",
+      "steps": [
+        "click button",
+        "wait 200"
+      ]
+    }
+  ],
+  "hints": [
+    "Напиши функцию `getResult(file)`, которая возвращает текст.",
+    "Все сразу: `Promise.all(files.map(getResult))`, порядок сохранится.",
+    "if (!file.type.startsWith('image/')) return 'не картинка';"
+  ],
+  "solution": "<button>Отправить всех</button>\n<ul id=\"list\"></ul>\n<p>Отправлено файлов: <span id=\"trips\">0</span></p>\n\n<script type=\"module\">\n    const files = [\n        new File(['кот'], 'cat.png', {type: 'image/png'}),\n        new File(['1;2;3'], 'taxes.xlsx', {type: 'application/vnd.ms-excel'}),\n        new File(['кот'.repeat(50)], 'fat-cat.png', {type: 'image/png'}),\n        new File(['пёс'], 'dog.png', {type: 'image/png'}),\n    ];\n\n    async function send(file) {\n        document.querySelector('#trips').textContent++;\n        const form = new FormData();\n        form.append('photo', file);\n        return fetch('/api/photos', {method: 'POST', body: form});\n    }\n\n    async function getResult(file) {\n        if (!file.type.startsWith('image/')) return 'не картинка';\n        if (file.size > 100) return 'больше 100 байт';\n        const response = await send(file);\n        return response.ok ? 'готово' : 'сервер отказал';\n    }\n\n    async function upload(files) {\n        const results = await Promise.all(files.map(getResult));\n        document.querySelector('#list').replaceChildren(...results.map((result, index) =>\n            Object.assign(document.createElement('li'), {textContent: `${files[index].name}: ${result}`})));\n    }\n\n    document.querySelector('button').onclick = () => upload(files);\n</script>\n<!-- server.js -->\nexport default async function (request) {\n    const photo = (await request.formData()).get('photo');\n    return new Response(null, {status: photo.name.startsWith('cat') ? 201 : 422});\n}\n",
+  "explanation": "`getResult` никогда не бросает исключение, поэтому `Promise.all` спокойно дождётся всех.",
+  "difficulty": "hard"
+}

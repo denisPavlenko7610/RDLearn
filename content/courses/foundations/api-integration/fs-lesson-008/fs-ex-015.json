@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "id": "fs-ex-015",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Ладонь Рена",
+  "purpose": "Запомнить ответ и не спрашивать снова.",
+  "statement": "`getPump(id)` каждый раз идёт на сервер. Пусть ответ хранится в `cache` и второй раз берётся оттуда.",
+  "starterCode": "<button id=\"a\">Насос a</button> <button id=\"b\">Насос b</button>\n<p><b id=\"name\"></b>. Запросов: <b id=\"trips\">0</b></p>\n\n<script type=\"module\">\n    const cache = new Map();\n    let trips = 0;\n\n    async function getPump(id) {\n        trips++;\n        return (await fetch(`/api/pumps/${id}`)).json();\n    }\n\n    document.querySelectorAll('button').forEach(button => {\n        button.onclick = async () => {\n            document.querySelector('#name').textContent = (await getPump(button.id)).name;\n            document.querySelector('#trips').textContent = trips;\n        };\n    });\n</script>\n<!-- server.js -->\nexport default request => Response.json({name: `Насос ${request.url.at(-1)}`});\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Три клика, один запрос",
+      "select": "#trips",
+      "text": "1",
+      "steps": [
+        "click #a",
+        "wait 60",
+        "click #a",
+        "wait 60",
+        "click #a",
+        "wait 60"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Другой насос спросили отдельно",
+      "select": "#trips",
+      "text": "2",
+      "steps": [
+        "click #a",
+        "wait 60",
+        "click #b",
+        "wait 60",
+        "click #a",
+        "wait 60"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "На экране нужный насос",
+      "select": "#name",
+      "text": "Насос a",
+      "steps": [
+        "click #b",
+        "wait 60",
+        "click #a",
+        "wait 60"
+      ]
+    }
+  ],
+  "hints": [
+    "Проверить ключ: `cache.has(id)`.",
+    "Положить: `cache.set(id, pump)`.",
+    "if (cache.has(id)) return cache.get(id);"
+  ],
+  "solution": "<button id=\"a\">Насос a</button> <button id=\"b\">Насос b</button>\n<p><b id=\"name\"></b>. Запросов: <b id=\"trips\">0</b></p>\n\n<script type=\"module\">\n    const cache = new Map();\n    let trips = 0;\n\n    async function getPump(id) {\n        if (cache.has(id)) return cache.get(id);\n        trips++;\n        const pump = await (await fetch(`/api/pumps/${id}`)).json();\n        cache.set(id, pump);\n        return pump;\n    }\n\n    document.querySelectorAll('button').forEach(button => {\n        button.onclick = async () => {\n            document.querySelector('#name').textContent = (await getPump(button.id)).name;\n            document.querySelector('#trips').textContent = trips;\n        };\n    });\n</script>\n<!-- server.js -->\nexport default request => Response.json({name: `Насос ${request.url.at(-1)}`});\n",
+  "explanation": "Ещё лучше хранить не ответ, а само обещание: тогда и два одновременных вопроса станут одним.",
+  "difficulty": "easy"
+}

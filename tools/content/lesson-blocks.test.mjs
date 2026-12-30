@@ -24,11 +24,11 @@ test('rejects service sections, relative links and invalid quizzes in any status
 test('pairs runnable examples with their output and reads modes', () => {
   const broken = '```csharp run broken\nConsole.WriteLine(READY);\n```\n';
   assert.deepEqual(readExamples(`${example}\n${broken}`), [
-    { source: 'Console.WriteLine(1);\n', mode: 'run', expected: '1\n' },
-    { source: 'Console.WriteLine(READY);\n', mode: 'broken', expected: undefined },
+    { language: 'csharp', source: 'Console.WriteLine(1);\n', mode: 'run', expected: '1\n' },
+    { language: 'csharp', source: 'Console.WriteLine(READY);\n', mode: 'broken', expected: undefined },
   ]);
   const crash = '```csharp run crash\nint.Parse("x");\n```\n';
-  assert.deepEqual(readExamples(crash), [{ source: 'int.Parse("x");\n', mode: 'crash', expected: undefined }]);
+  assert.deepEqual(readExamples(crash), [{ language: 'csharp', source: 'int.Parse("x");\n', mode: 'crash', expected: undefined }]);
   assert.deepEqual(findLessonProblems(crash, 'draft'), []);
   assert.match(findLessonProblems('```csharp run\nConsole.WriteLine(1);\n```\n', 'draft')[0], /output/);
 });

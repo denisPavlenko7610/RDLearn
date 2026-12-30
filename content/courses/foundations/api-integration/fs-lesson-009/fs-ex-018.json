@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "fs-ex-018",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Верни винтик",
+  "purpose": "Откатить удаление, если сервер отказал.",
+  "statement": "По клику на деталь она исчезает сразу, следом летит `DELETE`. Гайку сервер удалять не даёт. Верни её на прежнее место и напиши в `#note` `Гайку трогать нельзя`.",
+  "starterCode": "<ul id=\"parts\"></ul>\n<p id=\"note\"></p>\n\n<script type=\"module\">\n    let parts = ['болт', 'гайка', 'линза'];\n\n    function draw() {\n        document.querySelector('#parts').replaceChildren(...parts.map(part => {\n            const item = document.createElement('li');\n            item.textContent = part;\n            item.onclick = () => remove(part);\n            return item;\n        }));\n    }\n\n    async function remove(part) {\n        const response = await fetch(`/api/parts/${encodeURIComponent(part)}`, {method: 'DELETE'});\n        parts = parts.filter(item => item !== part);\n        draw();\n    }\n\n    draw();\n</script>\n<!-- server.js -->\nconst wait = ms => new Promise(done => setTimeout(done, ms));\n\nexport default async function (request) {\n    await wait(150);\n    const part = decodeURIComponent(request.url.split('/').at(-1));\n    return new Response(null, {status: part === 'гайка' ? 409 : 204});\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Болт пропал сразу",
+      "select": "#parts li",
+      "count": 2,
+      "steps": [
+        "click #parts li:nth-child(1)"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Болта нет и после ответа",
+      "select": "#parts li:nth-child(1)",
+      "text": "гайка",
+      "steps": [
+        "click #parts li:nth-child(1)",
+        "wait 300"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Гайка пропала до ответа",
+      "select": "#parts li",
+      "count": 2,
+      "steps": [
+        "click #parts li:nth-child(2)"
+      ]
+    },
+    {
+      "id": "goal-4",
+      "title": "Гайка вернулась на своё место",
+      "select": "#parts li:nth-child(2)",
+      "text": "гайка",
+      "steps": [
+        "click #parts li:nth-child(2)",
+        "wait 300"
+      ]
+    },
+    {
+      "id": "goal-5",
+      "title": "Человеку сказали почему",
+      "select": "#note",
+      "text": "Гайку трогать нельзя",
+      "steps": [
+        "click #parts li:nth-child(2)",
+        "wait 300"
+      ]
+    }
+  ],
+  "hints": [
+    "Сохрани прежний список до изменения.",
+    "Удаляй через `filter`, он создаёт новый список.",
+    "parts = before;"
+  ],
+  "solution": "<ul id=\"parts\"></ul>\n<p id=\"note\"></p>\n\n<script type=\"module\">\n    let parts = ['болт', 'гайка', 'линза'];\n\n    function draw() {\n        document.querySelector('#parts').replaceChildren(...parts.map(part => {\n            const item = document.createElement('li');\n            item.textContent = part;\n            item.onclick = () => remove(part);\n            return item;\n        }));\n    }\n\n    async function remove(part) {\n        const before = parts;\n        parts = parts.filter(item => item !== part);\n        draw();\n        const response = await fetch(`/api/parts/${encodeURIComponent(part)}`, {method: 'DELETE'});\n        if (response.ok) return;\n        parts = before;\n        draw();\n        document.querySelector('#note').textContent = 'Гайку трогать нельзя';\n    }\n\n    draw();\n</script>\n<!-- server.js -->\nconst wait = ms => new Promise(done => setTimeout(done, ms));\n\nexport default async function (request) {\n    await wait(150);\n    const part = decodeURIComponent(request.url.split('/').at(-1));\n    return new Response(null, {status: part === 'гайка' ? 409 : 204});\n}\n",
+  "explanation": "Раз список вернулся целиком, порядок деталей сохранился сам.",
+  "difficulty": "medium"
+}

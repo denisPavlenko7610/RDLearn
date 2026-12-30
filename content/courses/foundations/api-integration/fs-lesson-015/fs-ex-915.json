@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "id": "fs-ex-915",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Сторожа на мосту",
+  "purpose": "Написать маленький роутер для страницы.",
+  "request": {
+    "programId": "bridge-guards",
+    "speaker": "arsen",
+    "mood": "thinking",
+    "text": "Крыша общая, а комнаты кто раздаёт? Нужна табличка на входе: по адресу показать комнату, по номеру поезда показать поезд. Незнакомцу говорим, что такой комнаты нет. Сторожей наконец отпустим по домам.",
+    "after": {
+      "mood": "laugh",
+      "text": "Табличка справляется. Сторожа ушли, но мост проверяют по привычке."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Номер поезда достань из адреса. Данные приходят позже, чем человек нажал."
+    }
+  },
+  "statement": "Напиши `open(path)`. `/`: `Вокзал`. `/trains/<номер>`: запроси `/api/trains/<номер>` и покажи `Поезд 7: Порт`, а на код 404 `Поезда 9 нет`. Любой другой адрес: `Такой комнаты нет`. Адрес запиши в `#path`.",
+  "starterCode": "<nav>\n    <button id=\"home\" value=\"/\">Вокзал</button>\n    <button id=\"seven\" value=\"/trains/7\">Поезд 7</button>\n    <button id=\"nine\" value=\"/trains/9\">Поезд 9</button>\n    <button id=\"attic\" value=\"/attic\">Чердак</button>\n</nav>\n<p>Адрес: <code id=\"path\"></code></p>\n<h2 id=\"room\"></h2>\n\n<script type=\"module\">\n    const room = document.querySelector('#room');\n\n    async function open(path) {\n        room.textContent = 'Вокзал';\n    }\n\n    document.querySelectorAll('button').forEach(button => {\n        button.onclick = () => open(button.value);\n    });\n</script>\n<!-- server.js -->\nexport default request => request.url.endsWith('/7')\n    ? Response.json({city: 'Порт'})\n    : Response.json({title: 'Not Found'}, {status: 404});\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Вокзал",
+      "select": "#room",
+      "text": "Вокзал",
+      "steps": [
+        "click #home",
+        "wait 50"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Поезд по номеру",
+      "select": "#room",
+      "text": "Поезд 7: Порт",
+      "steps": [
+        "click #seven",
+        "wait 80"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Нет такого поезда",
+      "select": "#room",
+      "text": "Поезда 9 нет",
+      "steps": [
+        "click #nine",
+        "wait 80"
+      ]
+    },
+    {
+      "id": "goal-4",
+      "title": "Нет такой комнаты",
+      "select": "#room",
+      "text": "Такой комнаты нет",
+      "steps": [
+        "click #attic",
+        "wait 50"
+      ]
+    },
+    {
+      "id": "goal-5",
+      "title": "Адрес записан",
+      "select": "#path",
+      "text": "/trains/7",
+      "steps": [
+        "click #seven",
+        "wait 80"
+      ]
+    }
+  ],
+  "hints": [
+    "Номер вынет `/^\\/trains\\/(\\d+)$/.exec(path)`.",
+    "Сначала запиши адрес, потом грузи данные.",
+    "const [, number] = /^\\/trains\\/(\\d+)$/.exec(path) ?? [];"
+  ],
+  "solution": "<nav>\n    <button id=\"home\" value=\"/\">Вокзал</button>\n    <button id=\"seven\" value=\"/trains/7\">Поезд 7</button>\n    <button id=\"nine\" value=\"/trains/9\">Поезд 9</button>\n    <button id=\"attic\" value=\"/attic\">Чердак</button>\n</nav>\n<p>Адрес: <code id=\"path\"></code></p>\n<h2 id=\"room\"></h2>\n\n<script type=\"module\">\n    const room = document.querySelector('#room');\n\n    async function open(path) {\n        document.querySelector('#path').textContent = path;\n        const [, number] = /^\\/trains\\/(\\d+)$/.exec(path) ?? [];\n        if (path === '/') {\n            room.textContent = 'Вокзал';\n        } else if (number) {\n            const response = await fetch(`/api/trains/${number}`);\n            room.textContent = response.ok\n                ? `Поезд ${number}: ${(await response.json()).city}`\n                : `Поезда ${number} нет`;\n        } else {\n            room.textContent = 'Такой комнаты нет';\n        }\n    }\n\n    document.querySelectorAll('button').forEach(button => {\n        button.onclick = () => open(button.value);\n    });\n</script>\n<!-- server.js -->\nexport default request => request.url.endsWith('/7')\n    ? Response.json({city: 'Порт'})\n    : Response.json({title: 'Not Found'}, {status: 404});\n",
+  "explanation": "Настоящий роутер делает то же самое и ещё пишет адрес в историю браузера через `history.pushState`.",
+  "difficulty": "hard"
+}

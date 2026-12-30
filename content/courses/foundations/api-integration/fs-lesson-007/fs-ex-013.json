@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "fs-ex-013",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Дай договорить",
+  "purpose": "Искать только после паузы во вводе.",
+  "statement": "Сейчас запрос уходит на каждую букву. Сделай так, чтобы `search` вызывалась через 100 мс после последней.",
+  "starterCode": "<input aria-label=\"Поиск\">\n<p>Нашли: <b id=\"found\"></b>. Запросов: <b id=\"count\">0</b></p>\n\n<script type=\"module\">\n    const input = document.querySelector('input');\n\n    async function search(query) {\n        const response = await fetch(`/api/plants?q=${encodeURIComponent(query)}`);\n        const {found, count} = await response.json();\n        document.querySelector('#found').textContent = found;\n        document.querySelector('#count').textContent = count;\n    }\n\n    input.oninput = () => search(input.value);\n</script>\n<!-- server.js -->\nlet count = 0;\nexport default request => Response.json({found: new URL(request.url).searchParams.get('q'), count: ++count});\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Один запрос на всё слово",
+      "select": "#count",
+      "text": "1",
+      "steps": [
+        "type input = м",
+        "type input = мя",
+        "type input = мята",
+        "wait 250"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Ответ для полного слова",
+      "select": "#found",
+      "text": "мята",
+      "steps": [
+        "type input = м",
+        "type input = мя",
+        "type input = мята",
+        "wait 250"
+      ]
+    }
+  ],
+  "hints": [
+    "Храни номер таймера в переменной снаружи обработчика.",
+    "Перед новым таймером сними старый.",
+    "timer = setTimeout(() => search(input.value), 100);"
+  ],
+  "solution": "<input aria-label=\"Поиск\">\n<p>Нашли: <b id=\"found\"></b>. Запросов: <b id=\"count\">0</b></p>\n\n<script type=\"module\">\n    const input = document.querySelector('input');\n\n    async function search(query) {\n        const response = await fetch(`/api/plants?q=${encodeURIComponent(query)}`);\n        const {found, count} = await response.json();\n        document.querySelector('#found').textContent = found;\n        document.querySelector('#count').textContent = count;\n    }\n\n    let timer;\n    input.oninput = () => {\n        clearTimeout(timer);\n        timer = setTimeout(() => search(input.value), 100);\n    };\n</script>\n<!-- server.js -->\nlet count = 0;\nexport default request => Response.json({found: new URL(request.url).searchParams.get('q'), count: ++count});\n",
+  "explanation": "Сервер получил один вопрос вместо трёх, а человек ничего не заметил.",
+  "difficulty": "easy"
+}

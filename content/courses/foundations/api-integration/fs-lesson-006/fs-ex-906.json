@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "id": "fs-ex-906",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "31 февраля",
+  "purpose": "Соединить свою проверку и ошибки сервера.",
+  "request": {
+    "programId": "february-31",
+    "speaker": "vera",
+    "mood": "thinking",
+    "text": "Пустые анкеты гоняют в архив зря! Пустое поле лови на месте, без похода. Остальное решает архив, а ты разложи его ответ по полям. Слово «ошибка» без объяснений я не приму.",
+    "after": {
+      "mood": "happy",
+      "text": "Анкета объясняет сама. Очередь стала короче, а почерк почему-то лучше."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Сначала сотри старые ошибки. Пустое имя не должно попасть в архив."
+    }
+  },
+  "statement": "По отправке: сотри прошлые ошибки. Пустое имя: у `#name-error` `Напиши имя`, запрос не нужен. Иначе `POST /api/forms`. Код 400: разложи `errors` по `#<поле>-error`. Другая ошибка: общий `title` в `#summary`. Удача: в `#summary` `Анкета принята`.",
+  "starterCode": "<form>\n    <label>Имя <input name=\"name\"></label>\n    <p class=\"error\" id=\"name-error\"></p>\n    <label>Дата <input name=\"date\"></label>\n    <p class=\"error\" id=\"date-error\"></p>\n    <button>Сдать анкету</button>\n</form>\n<p id=\"summary\"></p>\n<p>Походов в архив: <b id=\"trips\">0</b></p>\n\n<script type=\"module\">\n    const form = document.querySelector('form');\n    const trips = document.querySelector('#trips');\n\n    async function send(person) {\n        trips.textContent = Number(trips.textContent) + 1;\n        const response = await fetch('/api/forms', {\n            method: 'POST',\n            headers: {'Content-Type': 'application/json'},\n            body: JSON.stringify(person),\n        });\n        return {status: response.status, answer: await response.json()};\n    }\n\n    const showError = (field, message) => {\n        document.querySelector(`#${field.toLowerCase()}-error`).textContent = message;\n    };\n\n    form.addEventListener('submit', async event => {\n        event.preventDefault();\n        const person = Object.fromEntries(new FormData(form));\n        const {status} = await send(person);\n        document.querySelector('#summary').textContent = status === 201 ? 'Анкета принята' : 'Ошибка';\n    });\n</script>\n<!-- server.js -->\nexport default async function (request) {\n    const {date} = await request.json();\n    if (date === '13.00') return Response.json({title: 'Архив на обеде'}, {status: 503});\n    if (date.startsWith('31.02')) {\n        return Response.json({title: 'Проверь поля', errors: {Date: ['Такого дня нет']}}, {status: 400});\n    }\n    return Response.json({id: 1}, {status: 201});\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Пустое имя не ушло на сервер",
+      "select": "#name-error",
+      "text": "Напиши имя",
+      "steps": [
+        "click button",
+        "wait 50"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Запросов не было",
+      "select": "#trips",
+      "text": "0",
+      "steps": [
+        "click button",
+        "wait 50"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Архив не верит в дату",
+      "select": "#date-error",
+      "text": "Такого дня нет",
+      "steps": [
+        "type [name=name] = Рен",
+        "type [name=date] = 31.02.2027",
+        "click button",
+        "wait 50"
+      ]
+    },
+    {
+      "id": "goal-4",
+      "title": "Архив закрыт",
+      "select": "#summary",
+      "text": "Архив на обеде",
+      "steps": [
+        "type [name=name] = Кай",
+        "type [name=date] = 13.00",
+        "click button",
+        "wait 50"
+      ]
+    },
+    {
+      "id": "goal-5",
+      "title": "Старая ошибка стёрлась",
+      "select": "#date-error:empty",
+      "count": 1,
+      "steps": [
+        "type [name=name] = Рен",
+        "type [name=date] = 31.02.2027",
+        "click button",
+        "wait 50",
+        "type [name=date] = 28.02.2027",
+        "click button",
+        "wait 50"
+      ]
+    },
+    {
+      "id": "goal-6",
+      "title": "Анкета принята",
+      "select": "#summary",
+      "text": "Анкета принята",
+      "steps": [
+        "type [name=name] = Рен",
+        "type [name=date] = 28.02.2027",
+        "click button",
+        "wait 50"
+      ]
+    }
+  ],
+  "hints": [
+    "Свою проверку поставь до `fetch` и выйди через `return`.",
+    "Код 400 и остальные ошибки разбирай по отдельности.",
+    "document.querySelectorAll('.error, #summary').forEach(item => { item.textContent = ''; });"
+  ],
+  "solution": "<form>\n    <label>Имя <input name=\"name\"></label>\n    <p class=\"error\" id=\"name-error\"></p>\n    <label>Дата <input name=\"date\"></label>\n    <p class=\"error\" id=\"date-error\"></p>\n    <button>Сдать анкету</button>\n</form>\n<p id=\"summary\"></p>\n<p>Походов в архив: <b id=\"trips\">0</b></p>\n\n<script type=\"module\">\n    const form = document.querySelector('form');\n    const trips = document.querySelector('#trips');\n\n    async function send(person) {\n        trips.textContent = Number(trips.textContent) + 1;\n        const response = await fetch('/api/forms', {\n            method: 'POST',\n            headers: {'Content-Type': 'application/json'},\n            body: JSON.stringify(person),\n        });\n        return {status: response.status, answer: await response.json()};\n    }\n\n    const showError = (field, message) => {\n        document.querySelector(`#${field.toLowerCase()}-error`).textContent = message;\n    };\n\n    form.addEventListener('submit', async event => {\n        event.preventDefault();\n        const person = Object.fromEntries(new FormData(form));\n        document.querySelectorAll('.error, #summary').forEach(item => {\n            item.textContent = '';\n        });\n        if (!person.name.trim()) return showError('name', 'Напиши имя');\n\n        const {status, answer} = await send(person);\n        if (status === 400) {\n            Object.entries(answer.errors).forEach(([field, list]) => showError(field, list[0]));\n        } else {\n            document.querySelector('#summary').textContent = status === 201 ? 'Анкета принята' : answer.title;\n        }\n    });\n</script>\n<!-- server.js -->\nexport default async function (request) {\n    const {date} = await request.json();\n    if (date === '13.00') return Response.json({title: 'Архив на обеде'}, {status: 503});\n    if (date.startsWith('31.02')) {\n        return Response.json({title: 'Проверь поля', errors: {Date: ['Такого дня нет']}}, {status: 400});\n    }\n    return Response.json({id: 1}, {status: 201});\n}\n",
+  "explanation": "Ключи у сервера с большой буквы, `Date`. Страница привела их к своему виду в одном месте.",
+  "difficulty": "hard"
+}

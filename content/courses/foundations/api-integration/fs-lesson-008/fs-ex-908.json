@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "id": "fs-ex-908",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Насос улетел",
+  "purpose": "Показать старое сразу и заменить его новым.",
+  "request": {
+    "programId": "pump-flew-away",
+    "speaker": "ren",
+    "mood": "worried",
+    "text": "На ладони давление 40, а насос уже на крыше! Сделай так: сначала показываем, что помним, тут же спрашиваем насос и меняем цифру. А если я сам покрутил вентиль, память стираем. Крышу чинить дорого.",
+    "after": {
+      "mood": "proud",
+      "text": "Цифра честная, крыша целая. Ладони наконец отмыл."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Память показывай до запроса, а ответ сервера показывай и записывай после."
+    }
+  },
+  "statement": "`openPump()`: если в `cache` что-то есть, сразу покажи это с пометкой: `40 (память)`. Затем спроси сервер, запомни и покажи: `40`. Кнопка `#turn` шлёт `POST`, после ответа память очищается. Сервер отвечает за 150 мс.",
+  "starterCode": "<button id=\"open\">Показать насос</button> <button id=\"turn\">Покрутить вентиль</button>\n<p id=\"screen\"></p>\n\n<script type=\"module\">\n    let cache = null;\n    const show = text => {\n        document.querySelector('#screen').textContent = text;\n    };\n\n    async function openPump() {\n        show('ждём');\n        const {pressure} = await (await fetch('/api/pump')).json();\n        show(pressure);\n    }\n\n    async function turn() {\n        await fetch('/api/pump', {method: 'POST'});\n    }\n\n    document.querySelector('#open').onclick = openPump;\n    document.querySelector('#turn').onclick = turn;\n</script>\n<!-- server.js -->\nlet pressure = 40;\nconst wait = ms => new Promise(done => setTimeout(done, ms));\n\nexport default async function (request) {\n    if (request.method === 'POST') {\n        pressure += 15;\n        return new Response(null, {status: 204});\n    }\n    await wait(150);\n    return Response.json({pressure});\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Первый раз помнить нечего",
+      "select": "#screen",
+      "text": "ждём",
+      "steps": [
+        "click #open"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Приходит правда",
+      "select": "#screen",
+      "text": "40",
+      "steps": [
+        "click #open",
+        "wait 300"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Второй раз сразу видно память",
+      "select": "#screen",
+      "text": "40 (память)",
+      "steps": [
+        "click #open",
+        "wait 300",
+        "click #open"
+      ]
+    },
+    {
+      "id": "goal-4",
+      "title": "Память сменилась правдой",
+      "select": "#screen",
+      "text": "40",
+      "steps": [
+        "click #open",
+        "wait 300",
+        "click #open",
+        "wait 300"
+      ]
+    },
+    {
+      "id": "goal-5",
+      "title": "После вентиля память пуста",
+      "select": "#screen",
+      "text": "ждём",
+      "steps": [
+        "click #open",
+        "wait 300",
+        "click #turn",
+        "wait 300",
+        "click #open"
+      ]
+    },
+    {
+      "id": "goal-6",
+      "title": "Новое давление",
+      "select": "#screen",
+      "text": "55",
+      "steps": [
+        "click #open",
+        "wait 300",
+        "click #turn",
+        "wait 300",
+        "click #open",
+        "wait 300"
+      ]
+    }
+  ],
+  "hints": [
+    "Память показывай только если `cache !== null`.",
+    "После `fetch` обнови и `cache`, и экран.",
+    "if (cache !== null) show(`${cache} (память)`);"
+  ],
+  "solution": "<button id=\"open\">Показать насос</button> <button id=\"turn\">Покрутить вентиль</button>\n<p id=\"screen\"></p>\n\n<script type=\"module\">\n    let cache = null;\n    const show = text => {\n        document.querySelector('#screen').textContent = text;\n    };\n\n    async function openPump() {\n        show(cache === null ? 'ждём' : `${cache} (память)`);\n        const {pressure} = await (await fetch('/api/pump')).json();\n        cache = pressure;\n        show(pressure);\n    }\n\n    async function turn() {\n        await fetch('/api/pump', {method: 'POST'});\n        cache = null;\n    }\n\n    document.querySelector('#open').onclick = openPump;\n    document.querySelector('#turn').onclick = turn;\n</script>\n<!-- server.js -->\nlet pressure = 40;\nconst wait = ms => new Promise(done => setTimeout(done, ms));\n\nexport default async function (request) {\n    if (request.method === 'POST') {\n        pressure += 15;\n        return new Response(null, {status: 204});\n    }\n    await wait(150);\n    return Response.json({pressure});\n}\n",
+  "explanation": "Так устроены почти все приложения, которые кажутся мгновенными.",
+  "difficulty": "hard"
+}

@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "fs-ex-011",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Куда падают ошибки",
+  "purpose": "Разложить словарь ошибок по местам.",
+  "statement": "Сервер вернул `errors`: ключ это имя поля, значение это список строк. Для каждого поля впиши первую ошибку в абзац `#<имя>-error`.",
+  "starterCode": "<label>Город <input value=\"Атлантида\"></label>\n<p id=\"city-error\"></p>\n<label>Дата <input value=\"31.02.2027\"></label>\n<p id=\"date-error\"></p>\n<button>Проверить анкету</button>\n\n<script type=\"module\">\n    document.querySelector('button').onclick = async () => {\n        const response = await fetch('/api/forms', {method: 'POST'});\n        const {errors} = await response.json();\n        document.querySelector('#city-error').textContent = JSON.stringify(errors);\n    };\n</script>\n<!-- server.js -->\nexport default () => Response.json({\n    title: 'Проверь поля',\n    status: 400,\n    errors: {city: ['Такого города нет'], date: ['31 февраля не бывает', 'Дата в прошлом']},\n}, {status: 400});\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Ошибка у города",
+      "select": "#city-error",
+      "text": "Такого города нет",
+      "steps": [
+        "click button",
+        "wait 50"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Ошибка у даты",
+      "select": "#date-error",
+      "text": "31 февраля не бывает",
+      "steps": [
+        "click button",
+        "wait 50"
+      ]
+    }
+  ],
+  "hints": [
+    "Пары ключ и значение даёт `Object.entries(errors)`.",
+    "Первая ошибка: `list[0]`.",
+    "document.querySelector(`#${name}-error`).textContent = list[0];"
+  ],
+  "solution": "<label>Город <input value=\"Атлантида\"></label>\n<p id=\"city-error\"></p>\n<label>Дата <input value=\"31.02.2027\"></label>\n<p id=\"date-error\"></p>\n<button>Проверить анкету</button>\n\n<script type=\"module\">\n    document.querySelector('button').onclick = async () => {\n        const response = await fetch('/api/forms', {method: 'POST'});\n        const {errors} = await response.json();\n        for (const [name, list] of Object.entries(errors)) {\n            document.querySelector(`#${name}-error`).textContent = list[0];\n        }\n    };\n</script>\n<!-- server.js -->\nexport default () => Response.json({\n    title: 'Проверь поля',\n    status: 400,\n    errors: {city: ['Такого города нет'], date: ['31 февраля не бывает', 'Дата в прошлом']},\n}, {status: 400});\n",
+  "explanation": "Один такой цикл обслуживает форму с любым числом полей.",
+  "difficulty": "easy"
+}

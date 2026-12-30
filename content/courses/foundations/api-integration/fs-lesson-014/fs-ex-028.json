@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "fs-ex-028",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Второй двигатель",
+  "purpose": "Узнать повтор по ключу и не создать дубль.",
+  "statement": "`POST /api/parcels` с заголовком `Idempotency-Key`. Ключ новый: создай посылку, `201`. Ключ уже был: верни сохранённую, `200`. Ключа нет: `400` без тела.",
+  "starterCode": "var app = WebApplication.CreateBuilder(args).Build();\nDictionary<string, Parcel> done = [];\nvar last = 0;\n\napp.MapPost(\"/api/parcels\", (NewParcel parcel, HttpRequest request) =>\n{\n    var created = new Parcel(++last, parcel.City);\n    return Results.Created($\"/api/parcels/{created.Id}\", created);\n});\napp.Run();\n\nrecord NewParcel(string City);\nrecord Parcel(int Id, string City);\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "POST /api/parcels\nIdempotency-Key: k1\n\n{\"city\":\"Порт\"}\n\nPOST /api/parcels\nIdempotency-Key: k1\n\n{\"city\":\"Порт\"}",
+      "expectedStdout": "POST /api/parcels\n201 Created\nLocation: /api/parcels/1\n{\"id\":1,\"city\":\"Порт\"}\n\nPOST /api/parcels\n200 OK\n{\"id\":1,\"city\":\"Порт\"}\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "POST /api/parcels\nIdempotency-Key: k1\n\n{\"city\":\"Порт\"}\n\nPOST /api/parcels\nIdempotency-Key: k2\n\n{\"city\":\"Порт\"}\n\nPOST /api/parcels\n{\"city\":\"Маяк\"}",
+      "expectedStdout": "POST /api/parcels\n201 Created\nLocation: /api/parcels/1\n{\"id\":1,\"city\":\"Порт\"}\n\nPOST /api/parcels\n201 Created\nLocation: /api/parcels/2\n{\"id\":2,\"city\":\"Порт\"}\n\nPOST /api/parcels\n400 Bad Request\n"
+    }
+  ],
+  "hints": [
+    "Сохранённые ответы держи в словаре по ключу.",
+    "`string? key = request.Headers[\"Idempotency-Key\"];`",
+    "if (done.TryGetValue(key, out var saved)) return Results.Ok(saved);"
+  ],
+  "solution": "var app = WebApplication.CreateBuilder(args).Build();\nDictionary<string, Parcel> done = [];\nvar last = 0;\n\napp.MapPost(\"/api/parcels\", (NewParcel parcel, HttpRequest request) =>\n{\n    string? key = request.Headers[\"Idempotency-Key\"];\n    if (string.IsNullOrEmpty(key)) return Results.BadRequest();\n    if (done.TryGetValue(key, out var saved)) return Results.Ok(saved);\n    var created = new Parcel(++last, parcel.City);\n    done[key] = created;\n    return Results.Created($\"/api/parcels/{created.Id}\", created);\n});\napp.Run();\n\nrecord NewParcel(string City);\nrecord Parcel(int Id, string City);\n",
+  "explanation": "Повтор отвечает тем же телом, что и первый раз. Страница даже не узнает, что это повтор.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "fs-ex-024",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Волк в овечьем png",
+  "purpose": "Проверить файл по содержимому и размеру.",
+  "statement": "`POST /api/raw` принимает картинку. Больше 40 байт: код `413`. Начинается не с `GIF8`: код `415`. Иначе `200` и `{\"bytes\": …}`.",
+  "starterCode": "var app = WebApplication.CreateBuilder(args).Build();\n\napp.MapPost(\"/api/raw\", async (HttpRequest request) =>\n{\n    using MemoryStream file = new();\n    await request.Body.CopyToAsync(file);\n    var bytes = file.ToArray();\n    return Results.Ok(new { bytes = bytes.Length });\n});\napp.Run();\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "POST /api/raw\nContent-Type: image/gif\n\nGIF89a cat\n\nPOST /api/raw\nContent-Type: image/gif\n\n<svg onload=\"steal()\">",
+      "expectedStdout": "POST /api/raw\n200 OK\n{\"bytes\":10}\n\nPOST /api/raw\n415 Unsupported Media Type\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "POST /api/raw\nContent-Type: image/gif\n\nGIF89a a very very very very very very long cat\n\nPOST /api/raw\nContent-Type: image/gif\n\nGIF87a old cat",
+      "expectedStdout": "POST /api/raw\n413 Payload Too Large\n\nPOST /api/raw\n200 OK\n{\"bytes\":14}\n"
+    }
+  ],
+  "hints": [
+    "Байты строки: `\"GIF8\"u8`.",
+    "Сравнивает `StartsWith` у `Span`.",
+    "if (!bytes.AsSpan().StartsWith(\"GIF8\"u8)) return Results.StatusCode(415);"
+  ],
+  "solution": "var app = WebApplication.CreateBuilder(args).Build();\n\napp.MapPost(\"/api/raw\", async (HttpRequest request) =>\n{\n    using MemoryStream file = new();\n    await request.Body.CopyToAsync(file);\n    var bytes = file.ToArray();\n    if (bytes.Length > 40) return Results.StatusCode(413);\n    if (!bytes.AsSpan().StartsWith(\"GIF8\"u8)) return Results.StatusCode(415);\n    return Results.Ok(new { bytes = bytes.Length });\n});\napp.Run();\n",
+  "explanation": "У каждого формата своя подпись. У PNG она начинается с байта 137, чтобы никто не принял файл за текст.",
+  "difficulty": "medium"
+}

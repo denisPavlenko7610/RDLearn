@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "fs-ex-017",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Галочка без паузы",
+  "purpose": "Показать изменение до ответа сервера.",
+  "statement": "Дело отмечают кликом. Сейчас надпись меняется только после ответа. Пусть `#task` сразу получает `✓ Полить мяту`, а запрос идёт следом.",
+  "starterCode": "<p id=\"task\">Полить мяту</p>\n<button>Сделано</button>\n<p id=\"saved\"></p>\n\n<script type=\"module\">\n    const task = document.querySelector('#task');\n\n    document.querySelector('button').onclick = async () => {\n        await fetch('/api/tasks/1', {method: 'PUT'});\n        task.textContent = '✓ Полить мяту';\n        document.querySelector('#saved').textContent = 'сохранено';\n    };\n</script>\n<!-- server.js -->\nconst wait = ms => new Promise(done => setTimeout(done, ms));\n\nexport default async function () {\n    await wait(400);\n    return new Response(null, {status: 204});\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Галочка видна сразу",
+      "select": "#task",
+      "text": "✓ Полить мяту",
+      "steps": [
+        "click button"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Сервер тоже узнал",
+      "select": "#saved",
+      "text": "сохранено",
+      "steps": [
+        "click button",
+        "wait 600"
+      ]
+    }
+  ],
+  "hints": [
+    "Перенеси строку, которая рисует, выше `await`.",
+    "Сервер в этом задании всегда соглашается.",
+    "task.textContent = '✓ Полить мяту';"
+  ],
+  "solution": "<p id=\"task\">Полить мяту</p>\n<button>Сделано</button>\n<p id=\"saved\"></p>\n\n<script type=\"module\">\n    const task = document.querySelector('#task');\n\n    document.querySelector('button').onclick = async () => {\n        task.textContent = '✓ Полить мяту';\n        await fetch('/api/tasks/1', {method: 'PUT'});\n        document.querySelector('#saved').textContent = 'сохранено';\n    };\n</script>\n<!-- server.js -->\nconst wait = ms => new Promise(done => setTimeout(done, ms));\n\nexport default async function () {\n    await wait(400);\n    return new Response(null, {status: 204});\n}\n",
+  "explanation": "Та же работа, другой порядок. Экран стал быстрее, хотя сервер остался прежним.",
+  "difficulty": "easy"
+}

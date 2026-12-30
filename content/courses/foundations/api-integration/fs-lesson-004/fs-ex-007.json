@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "fs-ex-007",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Метры и шаги",
+  "purpose": "Правильно показать данные, которые изменились по дороге.",
+  "statement": "Сервер прислал тоннель с датой `opensOn` в виде `2027-03-01` и полем `guard`, которое бывает `null`. Покажи в `#date` дату как `01.03.2027`, а в `#guard` имя сторожа или `пока никого`.",
+  "starterCode": "<p>Открытие: <b id=\"date\"></b></p>\n<p>Сторож: <b id=\"guard\"></b></p>\n\n<script type=\"module\">\n    const tunnel = await (await fetch('/api/tunnels/7')).json();\n    document.querySelector('#date').textContent = tunnel.opensOn;\n    document.querySelector('#guard').textContent = tunnel.guard;\n</script>\n<!-- server.js -->\nexport default () => Response.json({id: 7, opensOn: '2027-03-01', guard: null});\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Дата по-человечески",
+      "select": "#date",
+      "text": "01.03.2027"
+    },
+    {
+      "id": "goal-2",
+      "title": "Сторожа нет",
+      "select": "#guard",
+      "text": "пока никого"
+    }
+  ],
+  "hints": [
+    "Дату можно разрезать по чертам, перевернуть и склеить точками.",
+    "Пустоту заменяет `??`.",
+    "tunnel.opensOn.split('-').reverse().join('.')"
+  ],
+  "solution": "<p>Открытие: <b id=\"date\"></b></p>\n<p>Сторож: <b id=\"guard\"></b></p>\n\n<script type=\"module\">\n    const tunnel = await (await fetch('/api/tunnels/7')).json();\n    document.querySelector('#date').textContent = tunnel.opensOn.split('-').reverse().join('.');\n    document.querySelector('#guard').textContent = tunnel.guard ?? 'пока никого';\n</script>\n<!-- server.js -->\nexport default () => Response.json({id: 7, opensOn: '2027-03-01', guard: null});\n",
+  "explanation": "Через `new Date('2027-03-01')` можно получить 28 февраля: дата без времени считается по Гринвичу.",
+  "difficulty": "easy"
+}

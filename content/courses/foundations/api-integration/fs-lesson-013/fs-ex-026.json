@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "fs-ex-026",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Продолжи с третьей",
+  "purpose": "Отдать только пропущенные новости.",
+  "statement": "`GET /api/live` пишет новости в формате SSE: `id`, `data`, пустая строка. Если пришёл заголовок `Last-Event-ID`, начни со следующей. Без заголовка начни с первой.",
+  "starterCode": "var app = WebApplication.CreateBuilder(args).Build();\nNews[] news = [new(1, \"поезд вышел\"), new(2, \"поезд в тоннеле\"), new(3, \"поезд поёт\"), new(4, \"поезд приехал\")];\n\napp.MapGet(\"/api/live\", async (HttpRequest request, HttpResponse response, CancellationToken stop) =>\n{\n    response.ContentType = \"text/event-stream\";\n    await response.WriteAsync(string.Join(\", \", news.Select(item => item.Text)), stop);\n});\napp.Run();\n\nrecord News(int Id, string Text);\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /api/live",
+      "expectedStdout": "GET /api/live\n200 OK\nContent-Type: text/event-stream\nid: 1\ndata: поезд вышел\n\nid: 2\ndata: поезд в тоннеле\n\nid: 3\ndata: поезд поёт\n\nid: 4\ndata: поезд приехал\n\n\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "GET /api/live\nLast-Event-ID: 2\n\nGET /api/live\nLast-Event-ID: 4",
+      "expectedStdout": "GET /api/live\n200 OK\nContent-Type: text/event-stream\nid: 3\ndata: поезд поёт\n\nid: 4\ndata: поезд приехал\n\n\n\nGET /api/live\n200 OK\nContent-Type: text/event-stream\n"
+    }
+  ],
+  "hints": [
+    "Заголовок: `request.Headers[\"Last-Event-ID\"]`.",
+    "`int.TryParse` вернёт ноль, если заголовка нет.",
+    "foreach (var item in news.Where(item => item.Id > last))"
+  ],
+  "solution": "var app = WebApplication.CreateBuilder(args).Build();\nNews[] news = [new(1, \"поезд вышел\"), new(2, \"поезд в тоннеле\"), new(3, \"поезд поёт\"), new(4, \"поезд приехал\")];\n\napp.MapGet(\"/api/live\", async (HttpRequest request, HttpResponse response, CancellationToken stop) =>\n{\n    response.ContentType = \"text/event-stream\";\n    int.TryParse(request.Headers[\"Last-Event-ID\"], out var last);\n    foreach (var item in news.Where(item => item.Id > last))\n    {\n        await response.WriteAsync($\"id: {item.Id}\\ndata: {item.Text}\\n\\n\", stop);\n        await response.Body.FlushAsync(stop);\n    }\n});\napp.Run();\n\nrecord News(int Id, string Text);\n",
+  "explanation": "Номер новости выдаёт сервер. Если это номер строки в базе, продолжить можно и после перезапуска.",
+  "difficulty": "medium"
+}

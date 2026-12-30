@@ -170,6 +170,12 @@ export const modulePlaces: Readonly<Record<string, PlaceId>> = {
     'pw-auth': 'gates',
     'pw-live': 'radioTower',
     'pw-release': 'station',
+    // api-integration
+    'fs-start': 'bridge',
+    'fs-forms': 'printing',
+    'fs-data': 'storehouse',
+    'fs-live': 'radioTower',
+    'fs-release': 'station',
     // git
     'git-history': 'library',
     'git-branches': 'sortingYard',

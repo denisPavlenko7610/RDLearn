@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "id": "fs-ex-910",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Чайка дважды",
+  "purpose": "Собрать ленту без дублей и лишних запросов.",
+  "request": {
+    "programId": "seagull-twice",
+    "speaker": "iona",
+    "mood": "worried",
+    "text": "Чайка опять прочитана дважды и загордилась! Собери ленту: порции по одной, без повторов. А в конце напиши, что это конец. Я ночами листаю, мне важно знать.",
+    "after": {
+      "mood": "laugh",
+      "text": "Чайка одна. Она подала жалобу, но в очереди она тоже одна."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Порции могут перекрываться. Помни номера, которые уже показаны."
+    }
+  },
+  "statement": "Напиши `loadMore()`. Пока идёт загрузка или лента кончилась, вызов ничего не делает. Записи, чей `id` уже есть на экране, пропускай. Кончилась лента: в `#end` `Это всё`. Сервер иногда повторяет последнюю запись прошлой порции.",
+  "starterCode": "<ul id=\"feed\"></ul>\n<p id=\"end\"></p>\n<button>Листать</button>\n<p>Запросов: <span id=\"trips\">0</span></p>\n\n<script type=\"module\">\n    const feed = document.querySelector('#feed');\n    let next = '';\n\n    async function getPage() {\n        document.querySelector('#trips').textContent++;\n        return (await fetch(`/api/log?before=${next}`)).json();\n    }\n\n    const toItem = note => Object.assign(document.createElement('li'), {textContent: note.text});\n\n    async function loadMore() {\n        const page = await getPage();\n        feed.append(...page.items.map(toItem));\n        next = page.next;\n    }\n\n    document.querySelector('button').onclick = loadMore;\n</script>\n<!-- server.js -->\nconst wait = ms => new Promise(done => setTimeout(done, ms));\nconst pages = {\n    '': {items: [{id: 9, text: 'шторм'}, {id: 8, text: 'чайка'}], next: 8},\n    8: {items: [{id: 8, text: 'чайка'}, {id: 6, text: 'туман'}, {id: 5, text: 'корабль'}], next: 5},\n    5: {items: [{id: 2, text: 'тишина'}], next: null},\n};\n\nexport default async function (request) {\n    await wait(100);\n    return Response.json(pages[new URL(request.url).searchParams.get('before')]);\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Двойной клик, одна порция",
+      "select": "#feed li",
+      "count": 2,
+      "steps": [
+        "click button",
+        "click button",
+        "wait 250"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Чайка одна",
+      "select": "#feed li",
+      "text": "чайка",
+      "count": 1,
+      "steps": [
+        "click button",
+        "wait 250",
+        "click button",
+        "wait 250"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Вся лента",
+      "select": "#feed li",
+      "count": 5,
+      "steps": [
+        "click button",
+        "wait 250",
+        "click button",
+        "wait 250",
+        "click button",
+        "wait 250"
+      ]
+    },
+    {
+      "id": "goal-4",
+      "title": "Конец подписан",
+      "select": "#end",
+      "text": "Это всё",
+      "steps": [
+        "click button",
+        "wait 250",
+        "click button",
+        "wait 250",
+        "click button",
+        "wait 250"
+      ]
+    },
+    {
+      "id": "goal-5",
+      "title": "После конца запросов нет",
+      "select": "#trips",
+      "text": "3",
+      "steps": [
+        "click button",
+        "wait 250",
+        "click button",
+        "wait 250",
+        "click button",
+        "wait 250",
+        "click button",
+        "wait 250"
+      ]
+    }
+  ],
+  "hints": [
+    "Показанные номера храни в `Set`.",
+    "Флаг загрузки снимай после ответа.",
+    "const fresh = page.items.filter(note => !shown.has(note.id));"
+  ],
+  "solution": "<ul id=\"feed\"></ul>\n<p id=\"end\"></p>\n<button>Листать</button>\n<p>Запросов: <span id=\"trips\">0</span></p>\n\n<script type=\"module\">\n    const feed = document.querySelector('#feed');\n    let next = '';\n\n    async function getPage() {\n        document.querySelector('#trips').textContent++;\n        return (await fetch(`/api/log?before=${next}`)).json();\n    }\n\n    const toItem = note => Object.assign(document.createElement('li'), {textContent: note.text});\n\n    const shown = new Set();\n    let busy = false;\n\n    async function loadMore() {\n        if (busy || next === null) return;\n        busy = true;\n        const page = await getPage();\n        const fresh = page.items.filter(note => !shown.has(note.id));\n        fresh.forEach(note => shown.add(note.id));\n        feed.append(...fresh.map(toItem));\n        next = page.next;\n        busy = false;\n        if (next === null) document.querySelector('#end').textContent = 'Это всё';\n    }\n\n    document.querySelector('button').onclick = loadMore;\n</script>\n<!-- server.js -->\nconst wait = ms => new Promise(done => setTimeout(done, ms));\nconst pages = {\n    '': {items: [{id: 9, text: 'шторм'}, {id: 8, text: 'чайка'}], next: 8},\n    8: {items: [{id: 8, text: 'чайка'}, {id: 6, text: 'туман'}, {id: 5, text: 'корабль'}], next: 5},\n    5: {items: [{id: 2, text: 'тишина'}], next: null},\n};\n\nexport default async function (request) {\n    await wait(100);\n    return Response.json(pages[new URL(request.url).searchParams.get('before')]);\n}\n",
+  "explanation": "Повторы приходят и в жизни: запись изменилась, поднялась в ленте и попала в следующую порцию.",
+  "difficulty": "hard"
+}

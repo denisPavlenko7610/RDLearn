@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "fs-ex-030",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Крыша без дыр",
+  "purpose": "Развести адреса страницы и адреса API.",
+  "statement": "Любой незнакомый адрес должен отдавать страницу из переменной `page`. Но всё, что начинается с `/api/` и не найдено, отвечает `404`. `GET /api/health` отвечает `жив`.",
+  "starterCode": "var app = WebApplication.CreateBuilder(args).Build();\nconst string page = \"<div id=root></div>\";\n\napp.MapGet(\"/api/health\", () => \"жив\");\napp.MapGet(\"/\", () => Results.Content(page, \"text/html\"));\napp.Run();\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /\nGET /trains/7\nGET /api/health",
+      "expectedStdout": "GET /\n200 OK\nContent-Type: text/html\n<div id=root></div>\n\nGET /trains/7\n200 OK\nContent-Type: text/html\n<div id=root></div>\n\nGET /api/health\n200 OK\nжив\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "GET /api/helth\nPOST /api/health/deep\nGET /about",
+      "expectedStdout": "GET /api/helth\n404 Not Found\n\nPOST /api/health/deep\n404 Not Found\n\nGET /about\n200 OK\nContent-Type: text/html\n<div id=root></div>\n"
+    }
+  ],
+  "hints": [
+    "Остаток адреса ловит `{**rest}`.",
+    "Последним идёт `MapFallback`.",
+    "app.Map(\"/api/{**rest}\", () => Results.NotFound());"
+  ],
+  "solution": "var app = WebApplication.CreateBuilder(args).Build();\nconst string page = \"<div id=root></div>\";\n\napp.MapGet(\"/api/health\", () => \"жив\");\napp.Map(\"/api/{**rest}\", () => Results.NotFound());\napp.MapFallback(() => Results.Content(page, \"text/html\"));\napp.Run();\n",
+  "explanation": "Точный маршрут важнее общего, поэтому `/api/health` по-прежнему работает.",
+  "difficulty": "medium"
+}

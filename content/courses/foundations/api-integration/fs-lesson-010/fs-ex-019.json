@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "id": "fs-ex-019",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Показать ещё",
+  "purpose": "Дописать следующую порцию к списку.",
+  "statement": "Кнопка загружает следующую порцию: `/api/notes?before=<next>`. Добавь записи к уже показанным, запомни новый `next`. Когда он `null`, спрячь кнопку.",
+  "starterCode": "<ul id=\"feed\"></ul>\n<button>Показать ещё</button>\n\n<script type=\"module\">\n    const more = document.querySelector('button');\n    let next = '';\n\n    async function load() {\n        const page = await (await fetch(`/api/notes?before=${next}`)).json();\n        const items = page.items.map(id =>\n            Object.assign(document.createElement('li'), {textContent: `Запись ${id}`}));\n        document.querySelector('#feed').replaceChildren(...items);\n    }\n\n    more.onclick = load;\n    load();\n</script>\n<!-- server.js -->\nexport default function (request) {\n    const before = Number(new URL(request.url).searchParams.get('before')) || 6;\n    const items = [before - 1, before - 2].filter(id => id > 0);\n    return Response.json({items, next: items.at(-1) > 1 ? items.at(-1) : null});\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "После первой порции две записи",
+      "select": "#feed li",
+      "count": 2,
+      "steps": [
+        "wait 60"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Вторая порция дописалась",
+      "select": "#feed li",
+      "count": 4,
+      "steps": [
+        "wait 60",
+        "click button",
+        "wait 60"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Порядок сохранился",
+      "select": "#feed li:nth-child(3)",
+      "text": "Запись 3",
+      "steps": [
+        "wait 60",
+        "click button",
+        "wait 60"
+      ]
+    },
+    {
+      "id": "goal-4",
+      "title": "В конце кнопки нет",
+      "select": "button[hidden]",
+      "count": 1,
+      "steps": [
+        "wait 60",
+        "click button",
+        "wait 60",
+        "click button",
+        "wait 60"
+      ]
+    }
+  ],
+  "hints": [
+    "`append` дописывает, `replaceChildren` заменяет.",
+    "Прячет свойство `hidden`.",
+    "more.hidden = next === null;"
+  ],
+  "solution": "<ul id=\"feed\"></ul>\n<button>Показать ещё</button>\n\n<script type=\"module\">\n    const more = document.querySelector('button');\n    let next = '';\n\n    async function load() {\n        const page = await (await fetch(`/api/notes?before=${next}`)).json();\n        const items = page.items.map(id =>\n            Object.assign(document.createElement('li'), {textContent: `Запись ${id}`}));\n        document.querySelector('#feed').append(...items);\n        next = page.next;\n        more.hidden = next === null;\n    }\n\n    more.onclick = load;\n    load();\n</script>\n<!-- server.js -->\nexport default function (request) {\n    const before = Number(new URL(request.url).searchParams.get('before')) || 6;\n    const items = [before - 1, before - 2].filter(id => id > 0);\n    return Response.json({items, next: items.at(-1) > 1 ? items.at(-1) : null});\n}\n",
+  "explanation": "Страница ничего не считает сама: сервер прямо говорит, есть ли продолжение.",
+  "difficulty": "easy"
+}

@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "fs-ex-022",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Отказ вместо переезда",
+  "purpose": "Настроить вход куками для запросов со страницы.",
+  "statement": "Гость получает на `/api/cabinet` код `302` и чужой адрес. Верни `401`. Вошедший без роли `chief` на `/api/safe` тоже уезжает, верни `403`. Ничего другого не меняй.",
+  "starterCode": "using System.Security.Claims;\nusing Microsoft.AspNetCore.Authentication;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddAuthentication(\"Cookies\").AddCookie(\"Cookies\", options =>\n{\n});\nbuilder.Services.AddAuthorization();\nvar app = builder.Build();\n\napp.MapPost(\"/api/login/{name}\", (string name, HttpContext context) =>\n{\n    List<Claim> claims = [new(ClaimTypes.Name, name)];\n    if (name == \"vera\") claims.Add(new(ClaimTypes.Role, \"chief\"));\n    return context.SignInAsync(new ClaimsPrincipal(new ClaimsIdentity(claims, \"Cookies\")));\n});\napp.MapGet(\"/api/cabinet\", (ClaimsPrincipal user) => $\"Кабинет: {user.Identity!.Name}\").RequireAuthorization();\napp.MapGet(\"/api/safe\", () => \"Сейф открыт\").RequireAuthorization(policy => policy.RequireRole(\"chief\"));\napp.Run();\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /api/cabinet\n\nPOST /api/login/ren\n\nGET /api/cabinet\n\nGET /api/safe",
+      "expectedStdout": "GET /api/cabinet\n401 Unauthorized\n\nPOST /api/login/ren\n200 OK\nSet-Cookie: .AspNetCore.Cookies=L01pY3Jvc29m…; path=/; samesite=lax; httponly\n\nGET /api/cabinet\n200 OK\nКабинет: ren\n\nGET /api/safe\n403 Forbidden\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "GET /api/safe\n\nPOST /api/login/vera\n\nGET /api/safe",
+      "expectedStdout": "GET /api/safe\n401 Unauthorized\n\nPOST /api/login/vera\n200 OK\nSet-Cookie: .AspNetCore.Cookies=L01pY3Jvc29m…; path=/; samesite=lax; httponly\n\nGET /api/safe\n200 OK\nСейф открыт\n"
+    }
+  ],
+  "hints": [
+    "Событий два: `OnRedirectToLogin` и `OnRedirectToAccessDenied`.",
+    "Внутри поставь `context.Response.StatusCode` и верни `Task.CompletedTask`.",
+    "options.Events.OnRedirectToAccessDenied = context => { context.Response.StatusCode = 403; return Task.CompletedTask; };"
+  ],
+  "solution": "using System.Security.Claims;\nusing Microsoft.AspNetCore.Authentication;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddAuthentication(\"Cookies\").AddCookie(\"Cookies\", options =>\n{\n    options.Events.OnRedirectToLogin = context =>\n    {\n        context.Response.StatusCode = 401;\n        return Task.CompletedTask;\n    };\n    options.Events.OnRedirectToAccessDenied = context =>\n    {\n        context.Response.StatusCode = 403;\n        return Task.CompletedTask;\n    };\n});\nbuilder.Services.AddAuthorization();\nvar app = builder.Build();\n\napp.MapPost(\"/api/login/{name}\", (string name, HttpContext context) =>\n{\n    List<Claim> claims = [new(ClaimTypes.Name, name)];\n    if (name == \"vera\") claims.Add(new(ClaimTypes.Role, \"chief\"));\n    return context.SignInAsync(new ClaimsPrincipal(new ClaimsIdentity(claims, \"Cookies\")));\n});\napp.MapGet(\"/api/cabinet\", (ClaimsPrincipal user) => $\"Кабинет: {user.Identity!.Name}\").RequireAuthorization();\napp.MapGet(\"/api/safe\", () => \"Сейф открыт\").RequireAuthorization(policy => policy.RequireRole(\"chief\"));\napp.Run();\n",
+  "explanation": "Теперь страница сама решит, показать вход или извинение.",
+  "difficulty": "medium"
+}

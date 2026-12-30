@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "fs-ex-005",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Адрес до буквы",
+  "purpose": "Понять, свой это источник или чужой.",
+  "statement": "Напиши `isSame(page, api)`: правда, если у адресов один источник. Список проверок уже на странице.",
+  "starterCode": "<ol id=\"list\"></ol>\n\n<script type=\"module\">\n    const isSame = (page, api) => api.startsWith(page);\n\n    const checks = [\n        ['https://city.example/news', 'https://city.example/api'],\n        ['http://localhost:5173', 'http://localhost:5000/api'],\n        ['https://city.example', 'https://city.example:443/api'],\n        ['https://city.example', 'http://city.example/api'],\n    ];\n    document.querySelector('#list').innerHTML = checks\n        .map(([page, api], index) => `<li id=\"r${index}\">${isSame(page, api) ? 'свой' : 'чужой'}</li>`)\n        .join('');\n</script>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Путь не важен",
+      "select": "#r0",
+      "text": "свой"
+    },
+    {
+      "id": "goal-2",
+      "title": "Другой порт",
+      "select": "#r1",
+      "text": "чужой"
+    },
+    {
+      "id": "goal-3",
+      "title": "Порт по умолчанию",
+      "select": "#r2",
+      "text": "свой"
+    },
+    {
+      "id": "goal-4",
+      "title": "Другой протокол",
+      "select": "#r3",
+      "text": "чужой"
+    }
+  ],
+  "hints": [
+    "Адрес разбирает `new URL(…)`.",
+    "У разобранного адреса есть готовое свойство `origin`.",
+    "return new URL(page).origin === new URL(api).origin;"
+  ],
+  "solution": "<ol id=\"list\"></ol>\n\n<script type=\"module\">\n    const isSame = (page, api) => new URL(page).origin === new URL(api).origin;\n\n    const checks = [\n        ['https://city.example/news', 'https://city.example/api'],\n        ['http://localhost:5173', 'http://localhost:5000/api'],\n        ['https://city.example', 'https://city.example:443/api'],\n        ['https://city.example', 'http://city.example/api'],\n    ];\n    document.querySelector('#list').innerHTML = checks\n        .map(([page, api], index) => `<li id=\"r${index}\">${isSame(page, api) ? 'свой' : 'чужой'}</li>`)\n        .join('');\n</script>\n",
+  "explanation": "Порт 443 у https и 80 у http можно не писать: `origin` это знает.",
+  "difficulty": "easy"
+}

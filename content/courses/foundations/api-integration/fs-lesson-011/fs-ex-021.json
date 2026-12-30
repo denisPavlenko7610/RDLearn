@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "fs-ex-021",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Незваный гость",
+  "purpose": "Отличить «войди» от «сюда нельзя».",
+  "statement": "Запроси `/api/<имя кнопки>`. Код `401`: покажи в `#screen` `Войди, чтобы продолжить`. Код `403`: `Сюда нельзя даже с пропуском`. Удача: `Добро пожаловать`.",
+  "starterCode": "<button id=\"cabinet\">Кабинет</button> <button id=\"vault\">Хранилище</button> <button id=\"canteen\">Столовая</button>\n<p id=\"screen\"></p>\n\n<script type=\"module\">\n    const screen = document.querySelector('#screen');\n    document.querySelectorAll('button').forEach(button => {\n        button.onclick = async () => {\n            const response = await fetch(`/api/${button.id}`);\n            screen.textContent = `Код ${response.status}`;\n        };\n    });\n</script>\n<!-- server.js -->\nconst codes = {cabinet: 401, vault: 403, canteen: 200};\nexport default request => new Response(null, {status: codes[request.url.split('/').at(-1)]});\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Гостю предложили войти",
+      "select": "#screen",
+      "text": "Войди, чтобы продолжить",
+      "steps": [
+        "click #cabinet",
+        "wait 50"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "В хранилище нельзя",
+      "select": "#screen",
+      "text": "Сюда нельзя даже с пропуском",
+      "steps": [
+        "click #vault",
+        "wait 50"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "В столовую можно",
+      "select": "#screen",
+      "text": "Добро пожаловать",
+      "steps": [
+        "click #canteen",
+        "wait 50"
+      ]
+    }
+  ],
+  "hints": [
+    "Код лежит в `response.status`.",
+    "401 это «не знаю, кто ты», 403 это «знаю, но нельзя».",
+    "if (response.status === 401) screen.textContent = 'Войди, чтобы продолжить';"
+  ],
+  "solution": "<button id=\"cabinet\">Кабинет</button> <button id=\"vault\">Хранилище</button> <button id=\"canteen\">Столовая</button>\n<p id=\"screen\"></p>\n\n<script type=\"module\">\n    const screen = document.querySelector('#screen');\n    document.querySelectorAll('button').forEach(button => {\n        button.onclick = async () => {\n            const response = await fetch(`/api/${button.id}`);\n            if (response.status === 401) screen.textContent = 'Войди, чтобы продолжить';\n            else if (response.status === 403) screen.textContent = 'Сюда нельзя даже с пропуском';\n            else screen.textContent = 'Добро пожаловать';\n        };\n    });\n</script>\n<!-- server.js -->\nconst codes = {cabinet: 401, vault: 403, canteen: 200};\nexport default request => new Response(null, {status: codes[request.url.split('/').at(-1)]});\n",
+  "explanation": "При 401 помогает вход, при 403 вход не поможет. Кнопка «Войти» на ошибке 403 только злит.",
+  "difficulty": "easy"
+}

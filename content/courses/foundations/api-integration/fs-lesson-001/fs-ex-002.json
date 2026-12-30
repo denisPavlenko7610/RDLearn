@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "id": "fs-ex-002",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Поезд или пусто",
+  "purpose": "Различить удачный ответ и код ошибки.",
+  "statement": "По кнопке запроси `/api/trains/` и номер из поля `#number`. Код `200`: покажи в `#answer` `Едет в <city>`. Код `404`: `Такого поезда нет`. Любой другой: `Сервер устал, попробуй позже`.",
+  "starterCode": "<label>Поезд <input id=\"number\"></label>\n<button>Где он?</button>\n<p id=\"answer\"></p>\n\n<script type=\"module\">\n    const answer = document.querySelector('#answer');\n    document.querySelector('button').onclick = async () => {\n        const number = document.querySelector('#number').value;\n        const response = await fetch(`/api/trains/${encodeURIComponent(number)}`);\n        const train = await response.json();\n        answer.textContent = `Едет в ${train.city}`;\n    };\n</script>\n<!-- server.js -->\nexport default function (request) {\n    const number = new URL(request.url).pathname.split('/').at(-1);\n    if (number === '7') return Response.json({city: 'Маяк'});\n    if (number === '13') return Response.json({title: 'Ой'}, {status: 500});\n    return Response.json({title: 'Not Found'}, {status: 404});\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Поезд 7 едет",
+      "select": "#answer",
+      "text": "Едет в Маяк",
+      "steps": [
+        "type #number = 7",
+        "click button",
+        "wait 50"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Поезда 9 нет",
+      "select": "#answer",
+      "text": "Такого поезда нет",
+      "steps": [
+        "type #number = 9",
+        "click button",
+        "wait 50"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Сервер сломался на поезде 13",
+      "select": "#answer",
+      "text": "Сервер устал, попробуй позже",
+      "steps": [
+        "type #number = 13",
+        "click button",
+        "wait 50"
+      ]
+    }
+  ],
+  "hints": [
+    "Сначала смотри на `response.status`, потом читай тело.",
+    "`response.ok` верно для кодов от 200 до 299.",
+    "if (response.status === 404)"
+  ],
+  "solution": "<label>Поезд <input id=\"number\"></label>\n<button>Где он?</button>\n<p id=\"answer\"></p>\n\n<script type=\"module\">\n    const answer = document.querySelector('#answer');\n    document.querySelector('button').onclick = async () => {\n        const number = document.querySelector('#number').value;\n        const response = await fetch(`/api/trains/${encodeURIComponent(number)}`);\n        if (response.ok) {\n            const train = await response.json();\n            answer.textContent = `Едет в ${train.city}`;\n        } else if (response.status === 404) {\n            answer.textContent = 'Такого поезда нет';\n        } else {\n            answer.textContent = 'Сервер устал, попробуй позже';\n        }\n    };\n</script>\n<!-- server.js -->\nexport default function (request) {\n    const number = new URL(request.url).pathname.split('/').at(-1);\n    if (number === '7') return Response.json({city: 'Маяк'});\n    if (number === '13') return Response.json({title: 'Ой'}, {status: 500});\n    return Response.json({title: 'Not Found'}, {status: 404});\n}\n",
+  "explanation": "Человеку важно, чья беда: он ошибся номером или у нас сломалось.",
+  "difficulty": "medium"
+}

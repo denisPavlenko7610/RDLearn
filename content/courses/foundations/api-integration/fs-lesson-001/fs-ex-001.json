@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "fs-ex-001",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Часы на вокзале",
+  "purpose": "Запросить данные и показать их.",
+  "statement": "Страница открылась: запроси `/api/time`, сервер ответит `{\"time\": \"06:40\", \"city\": \"Порт\"}`. Покажи в абзаце `#clock` текст `Порт: 06:40`.",
+  "starterCode": "<p id=\"clock\">--:--</p>\n\n<script type=\"module\">\n    const response = fetch('/api/time');\n</script>\n<!-- server.js -->\nexport default () => Response.json({time: '06:40', city: 'Порт'});\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "На часах город и время",
+      "select": "#clock",
+      "text": "Порт: 06:40"
+    },
+    {
+      "id": "goal-2",
+      "title": "Время взято у сервера",
+      "select": "#clock",
+      "text": "Порт: 06:40",
+      "count": 1
+    }
+  ],
+  "hints": [
+    "Нужны два `await`: ответ и его тело.",
+    "Поля достаёт `const {time, city} = await response.json();`",
+    "document.querySelector('#clock').textContent = `${city}: ${time}`;"
+  ],
+  "solution": "<p id=\"clock\">--:--</p>\n\n<script type=\"module\">\n    const response = await fetch('/api/time');\n    const {time, city} = await response.json();\n    document.querySelector('#clock').textContent = `${city}: ${time}`;\n</script>\n<!-- server.js -->\nexport default () => Response.json({time: '06:40', city: 'Порт'});\n",
+  "explanation": "Сервер можно поменять, и страница покажет новое, ничего о нём не зная.",
+  "difficulty": "easy"
+}

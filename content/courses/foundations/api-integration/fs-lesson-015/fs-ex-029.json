@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "fs-ex-029",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Страница вместо JSON",
+  "purpose": "Понять, что пришёл не JSON, и сказать об этом ясно.",
+  "statement": "`load(url)` падает с непонятной ошибкой, когда вместо данных приходит страница. Проверь заголовок `Content-Type`: если в нём нет `application/json`, покажи `Это не данные, проверь адрес`. Иначе покажи поле `city`.",
+  "starterCode": "<button id=\"right\">/api/trains/7</button> <button id=\"wrong\">/api/trayns/7</button>\n<p id=\"out\"></p>\n\n<script type=\"module\">\n    async function load(url) {\n        const response = await fetch(url);\n        return (await response.json()).city;\n    }\n\n    document.querySelectorAll('button').forEach(button => {\n        button.onclick = async () => {\n            document.querySelector('#out').textContent = await load(button.textContent);\n        };\n    });\n</script>\n<!-- server.js -->\nexport default request => request.url.endsWith('/api/trains/7')\n    ? Response.json({city: 'Порт'})\n    : new Response('<!doctype html><div id=\"root\"></div>', {headers: {'Content-Type': 'text/html'}});\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Данные показаны",
+      "select": "#out",
+      "text": "Порт",
+      "steps": [
+        "click #right",
+        "wait 50"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Опечатка объяснена",
+      "select": "#out",
+      "text": "Это не данные, проверь адрес",
+      "steps": [
+        "click #wrong",
+        "wait 50"
+      ]
+    }
+  ],
+  "hints": [
+    "Заголовок: `response.headers.get('Content-Type')`.",
+    "Проверяй через `includes`, там бывает ещё и `charset`.",
+    "if (!response.headers.get('Content-Type')?.includes('application/json')) return 'Это не данные, проверь адрес';"
+  ],
+  "solution": "<button id=\"right\">/api/trains/7</button> <button id=\"wrong\">/api/trayns/7</button>\n<p id=\"out\"></p>\n\n<script type=\"module\">\n    async function load(url) {\n        const response = await fetch(url);\n        if (!response.headers.get('Content-Type')?.includes('application/json')) {\n            return 'Это не данные, проверь адрес';\n        }\n        return (await response.json()).city;\n    }\n\n    document.querySelectorAll('button').forEach(button => {\n        button.onclick = async () => {\n            document.querySelector('#out').textContent = await load(button.textContent);\n        };\n    });\n</script>\n<!-- server.js -->\nexport default request => request.url.endsWith('/api/trains/7')\n    ? Response.json({city: 'Порт'})\n    : new Response('<!doctype html><div id=\"root\"></div>', {headers: {'Content-Type': 'text/html'}});\n",
+  "explanation": "Код у такого ответа 200, поэтому `response.ok` здесь не спасает.",
+  "difficulty": "easy"
+}

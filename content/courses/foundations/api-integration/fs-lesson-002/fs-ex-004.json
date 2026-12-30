@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "id": "fs-ex-004",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Кнопка «Ещё раз»",
+  "purpose": "Дать человеку выход из ошибки.",
+  "statement": "Сервер ломается на первом запросе и работает со второго. При ошибке покажи в `#screen` текст `Не вышло` и кнопку `#retry`. По ней загрузи снова. При удаче покажи прогноз из поля `sky`, а кнопку спрячь.",
+  "starterCode": "<p id=\"screen\">Загружаю…</p>\n<button id=\"retry\" hidden>Ещё раз</button>\n\n<script type=\"module\">\n    const screen = document.querySelector('#screen');\n    const retry = document.querySelector('#retry');\n\n    async function load() {\n        retry.hidden = true;\n        screen.textContent = 'Загружаю…';\n        const response = await fetch('/api/weather');\n        screen.textContent = (await response.json()).sky;\n    }\n\n    retry.onclick = load;\n    await load();\n</script>\n<!-- server.js -->\nlet count = 0;\n\nexport default function () {\n    count++;\n    return count === 1 ? Response.json({title: 'Ой'}, {status: 503}) : Response.json({sky: 'ясно'});\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Ошибка видна",
+      "select": "#screen",
+      "text": "Не вышло",
+      "steps": [
+        "wait 100"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Кнопка появилась",
+      "select": "#retry:not([hidden])",
+      "count": 1,
+      "steps": [
+        "wait 100"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Повтор помог",
+      "select": "#screen",
+      "text": "ясно",
+      "steps": [
+        "wait 100",
+        "click #retry",
+        "wait 100"
+      ]
+    },
+    {
+      "id": "goal-4",
+      "title": "Кнопка спряталась",
+      "select": "#retry[hidden]",
+      "count": 1,
+      "steps": [
+        "wait 100",
+        "click #retry",
+        "wait 100"
+      ]
+    }
+  ],
+  "hints": [
+    "Код ошибки и пропавшую сеть лови одним `catch`.",
+    "Кнопку прячет свойство `hidden`.",
+    "retry.hidden = false;"
+  ],
+  "solution": "<p id=\"screen\">Загружаю…</p>\n<button id=\"retry\" hidden>Ещё раз</button>\n\n<script type=\"module\">\n    const screen = document.querySelector('#screen');\n    const retry = document.querySelector('#retry');\n\n    async function load() {\n        retry.hidden = true;\n        screen.textContent = 'Загружаю…';\n        try {\n            const response = await fetch('/api/weather');\n            if (!response.ok) throw new Error(`Код ${response.status}`);\n            screen.textContent = (await response.json()).sky;\n        } catch {\n            screen.textContent = 'Не вышло';\n            retry.hidden = false;\n        }\n    }\n\n    retry.onclick = load;\n    await load();\n</script>\n<!-- server.js -->\nlet count = 0;\n\nexport default function () {\n    count++;\n    return count === 1 ? Response.json({title: 'Ой'}, {status: 503}) : Response.json({sky: 'ясно'});\n}\n",
+  "explanation": "Повторить умеет и сам человек, обновив страницу. Но тогда он потеряет всё, что ввёл.",
+  "difficulty": "medium"
+}

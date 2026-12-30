@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "fs-ex-012",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Закон на сервере",
+  "purpose": "Проверить запрос и ответить ошибками по полям.",
+  "statement": "`POST /api/parcels` принимает вес и город. Вес от 1 до 50, иначе ошибка у `weight`: `Вес от 1 до 50 кг`. Город не пустой, иначе у `city`: `Укажи город`. Ошибки верни вместе, кодом 400. Всё хорошо: `201`.",
+  "starterCode": "var app = WebApplication.CreateBuilder(args).Build();\n\napp.MapPost(\"/api/parcels\", (Parcel parcel) =>\n{\n    return Results.Created(\"/api/parcels/1\", parcel);\n});\napp.Run();\n\nrecord Parcel(int Weight, string? City);\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "POST /api/parcels\nContent-Type: application/json\n\n{\"weight\":90,\"city\":\" \"}\n\nPOST /api/parcels\nContent-Type: application/json\n\n{\"weight\":5,\"city\":\"Маяк\"}",
+      "expectedStdout": "POST /api/parcels\n400 Bad Request\nContent-Type: application/problem+json\n{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\"title\":\"One or more validation errors occurred.\",\"status\":400,\"errors\":{\"weight\":[\"Вес от 1 до 50 кг\"],\"city\":[\"Укажи город\"]}}\n\nPOST /api/parcels\n201 Created\nLocation: /api/parcels/1\n{\"weight\":5,\"city\":\"Маяк\"}\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "POST /api/parcels\nContent-Type: application/json\n\n{\"weight\":0,\"city\":\"Порт\"}\n\nPOST /api/parcels\nContent-Type: application/json\n\n{\"weight\":50}",
+      "expectedStdout": "POST /api/parcels\n400 Bad Request\nContent-Type: application/problem+json\n{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\"title\":\"One or more validation errors occurred.\",\"status\":400,\"errors\":{\"weight\":[\"Вес от 1 до 50 кг\"]}}\n\nPOST /api/parcels\n400 Bad Request\nContent-Type: application/problem+json\n{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\"title\":\"One or more validation errors occurred.\",\"status\":400,\"errors\":{\"city\":[\"Укажи город\"]}}\n"
+    }
+  ],
+  "hints": [
+    "Собери `Dictionary<string, string[]>`.",
+    "Пустоту проверяет `string.IsNullOrWhiteSpace`.",
+    "if (errors.Count > 0) return Results.ValidationProblem(errors);"
+  ],
+  "solution": "var app = WebApplication.CreateBuilder(args).Build();\n\napp.MapPost(\"/api/parcels\", (Parcel parcel) =>\n{\n    var errors = new Dictionary<string, string[]>();\n    if (parcel.Weight is < 1 or > 50) errors[\"weight\"] = [\"Вес от 1 до 50 кг\"];\n    if (string.IsNullOrWhiteSpace(parcel.City)) errors[\"city\"] = [\"Укажи город\"];\n    if (errors.Count > 0) return Results.ValidationProblem(errors);\n\n    return Results.Created(\"/api/parcels/1\", parcel);\n});\napp.Run();\n\nrecord Parcel(int Weight, string? City);\n",
+  "explanation": "Все ошибки сразу, а не по одной: иначе человек отправит форму пять раз.",
+  "difficulty": "medium"
+}

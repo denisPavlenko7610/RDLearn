@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "fs-ex-903",
+  "locale": "ru",
+  "revision": 2,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Письмо в руках",
+  "purpose": "Дать разным адресам разные разрешения.",
+  "request": {
+    "programId": "letter-in-hands",
+    "speaker": "delta",
+    "mood": "worried",
+    "text": "ГОСТЕЙ ДВОЕ. САЙТУ ГОРОДА МОЖНО ВСЁ И С КУКАМИ. ТАБЛО НА ВОКЗАЛЕ ТОЛЬКО ЧИТАТЬ НОВОСТИ. ОСТАЛЬНЫМ НИЧЕГО. ПИСЬМА ИЗ РУК НЕ ВЫПУСКАТЬ.",
+    "after": {
+      "mood": "proud",
+      "text": "ГОРОД ЧИТАЕТ И ПИШЕТ. ТАБЛО ЧИТАЕТ. ОСТАЛЬНЫЕ ЧИТАЮТ ТАБЛО. ПОРЯДОК."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "ПОЛИТИК ДВЕ. ОДНА ОБЩАЯ, ДРУГАЯ С ИМЕНЕМ. НОВОСТЯМ НУЖНА ТА, ЧТО С ИМЕНЕМ."
+    }
+  },
+  "statement": "Политика по умолчанию: `https://city.example`, любые методы и заголовки, куки разрешены. Политика `board`: `https://city.example` и `https://board.example`, только `GET`. Маршрут `GET /api/news` работает по `board`, `POST /api/letters` по умолчанию.",
+  "starterCode": "var builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddCors(options =>\n{\n    options.AddDefaultPolicy(policy => policy.AllowAnyOrigin());\n});\n\nvar app = builder.Build();\napp.UseCors();\napp.MapGet(\"/api/news\", () => new[] { \"Письма целы\" });\napp.MapPost(\"/api/letters\", () => Results.Ok());\napp.Run();\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /api/news\nOrigin: https://board.example\n\nPOST /api/letters\nOrigin: https://board.example\n\nPOST /api/letters\nOrigin: https://city.example",
+      "expectedStdout": "GET /api/news\n200 OK\nAccess-Control-Allow-Origin: https://board.example\n[\"Письма целы\"]\n\nPOST /api/letters\n200 OK\n\nPOST /api/letters\n200 OK\nAccess-Control-Allow-Origin: https://city.example\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "GET /api/news\nOrigin: https://city.example\n\nGET /api/news\nOrigin: https://other.example",
+      "expectedStdout": "GET /api/news\n200 OK\nAccess-Control-Allow-Origin: https://city.example\n[\"Письма целы\"]\n\nGET /api/news\n200 OK\n[\"Письма целы\"]\n"
+    }
+  ],
+  "hints": [
+    "Именованную политику добавляет `AddPolicy(\"board\", …)`.",
+    "К маршруту её вешает `.RequireCors(\"board\")`.",
+    "policy.WithOrigins(\"https://city.example\").AllowAnyMethod().AllowAnyHeader().AllowCredentials()"
+  ],
+  "solution": "var builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddCors(options =>\n{\n    options.AddDefaultPolicy(policy => policy\n        .WithOrigins(\"https://city.example\")\n        .AllowAnyMethod()\n        .AllowAnyHeader()\n        .AllowCredentials());\n    options.AddPolicy(\"board\", policy => policy\n        .WithOrigins(\"https://city.example\", \"https://board.example\")\n        .WithMethods(\"GET\"));\n});\n\nvar app = builder.Build();\napp.UseCors();\napp.MapGet(\"/api/news\", () => new[] { \"Письма целы\" }).RequireCors(\"board\");\napp.MapPost(\"/api/letters\", () => Results.Ok());\napp.Run();\n",
+  "explanation": "Чем уже политика, тем меньше придётся вспоминать, кому и зачем её открыли.",
+  "difficulty": "hard"
+}

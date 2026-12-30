@@ -1,4 +1,4 @@
-import {aspnetCourseDirectories, csharpCourseDirectories} from './courses.ts';
+import {aspnetCourseDirectories, csharpCourseDirectories, dotnetLanguages} from './courses.ts';
 import {spawn} from 'node:child_process';
 import {copyFile, readFile, readdir, rm, writeFile} from 'node:fs/promises';
 import http from 'node:http';
@@ -44,7 +44,8 @@ async function collect(directory, exercises) {
         const file = path.join(directory, entry.name);
         if (entry.isDirectory()) await collect(file, exercises);
         else if (entry.isFile() && /-ex-\d+\.json$/.test(entry.name) && entry.name.endsWith('.json')) {
-            exercises.push(JSON.parse(await readFile(file, 'utf8')));
+            const exercise = JSON.parse(await readFile(file, 'utf8'));
+            if (dotnetLanguages.includes(exercise.language)) exercises.push(exercise);
         }
     }
 }
@@ -55,7 +56,7 @@ async function collectLessonExamples(directories) {
         const courseRoot = path.join(root, 'content', 'courses', directory);
         for (const lesson of (await readdir(courseRoot)).filter((name) => name.includes('-lesson-')).sort()) {
             const markdown = await readFile(path.join(courseRoot, lesson, 'lesson.md'), 'utf8');
-            readExamples(markdown).forEach((example, index) => examples.push({
+            readExamples(markdown).filter(({language}) => dotnetLanguages.includes(language)).forEach((example, index) => examples.push({
                 ...example,
                 name: lesson + '-' + (index + 1)
             }));

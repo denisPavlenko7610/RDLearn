@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "fs-ex-009",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Письмо в одну сторону",
+  "purpose": "Отправить данные формы на сервер в JSON.",
+  "statement": "По отправке формы пошли `POST /api/notes` с телом `{\"text\": \"…\"}`. Сервер вернёт `{\"id\": 1, \"text\": \"…\"}`. Покажи в `#answer` `Записка № 1: …`.",
+  "starterCode": "<form>\n    <input name=\"text\" aria-label=\"Текст записки\">\n    <button>Приклеить</button>\n</form>\n<p id=\"answer\"></p>\n\n<script type=\"module\">\n    const form = document.querySelector('form');\n    form.addEventListener('submit', async event => {\n        event.preventDefault();\n        const response = await fetch('/api/notes');\n        const note = await response.json();\n        document.querySelector('#answer').textContent = `Записка № ${note.id}: ${note.text}`;\n    });\n</script>\n<!-- server.js -->\nlet last = 0;\n\nexport default async function (request) {\n    if (request.method !== 'POST') return Response.json({title: 'Method Not Allowed'}, {status: 405});\n    if (!request.headers.get('Content-Type')?.startsWith('application/json')) {\n        return Response.json({title: 'Unsupported Media Type'}, {status: 415});\n    }\n    const {text} = await request.json();\n    return Response.json({id: ++last, text}, {status: 201});\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Записка дошла",
+      "select": "#answer",
+      "text": "Записка № 1: Полить мяту",
+      "steps": [
+        "type [name=text] = Полить мяту",
+        "click button",
+        "wait 50"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Работает и клавиша Enter",
+      "select": "#answer",
+      "text": "Записка № 1: Чай",
+      "steps": [
+        "type [name=text] = Чай",
+        "press [name=text] Enter",
+        "wait 50"
+      ]
+    }
+  ],
+  "hints": [
+    "Не забудь `method`, `headers` и `body`.",
+    "Заголовок: `'Content-Type': 'application/json'`.",
+    "body: JSON.stringify({text: form.elements.text.value})"
+  ],
+  "solution": "<form>\n    <input name=\"text\" aria-label=\"Текст записки\">\n    <button>Приклеить</button>\n</form>\n<p id=\"answer\"></p>\n\n<script type=\"module\">\n    const form = document.querySelector('form');\n    form.addEventListener('submit', async event => {\n        event.preventDefault();\n        const response = await fetch('/api/notes', {\n            method: 'POST',\n            headers: {'Content-Type': 'application/json'},\n            body: JSON.stringify({text: form.elements.text.value}),\n        });\n        const note = await response.json();\n        document.querySelector('#answer').textContent = `Записка № ${note.id}: ${note.text}`;\n    });\n</script>\n<!-- server.js -->\nlet last = 0;\n\nexport default async function (request) {\n    if (request.method !== 'POST') return Response.json({title: 'Method Not Allowed'}, {status: 405});\n    if (!request.headers.get('Content-Type')?.startsWith('application/json')) {\n        return Response.json({title: 'Unsupported Media Type'}, {status: 415});\n    }\n    const {text} = await request.json();\n    return Response.json({id: ++last, text}, {status: 201});\n}\n",
+  "explanation": "Сервер в этом задании строгий: без правильного заголовка он ответит 415, как и ASP.NET Core.",
+  "difficulty": "easy"
+}

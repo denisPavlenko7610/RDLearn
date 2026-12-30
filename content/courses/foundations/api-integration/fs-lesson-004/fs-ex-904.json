@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "id": "fs-ex-904",
+  "locale": "ru",
+  "revision": 2,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Два тупика",
+  "purpose": "Проверить чужой ответ до того, как его показать.",
+  "request": {
+    "programId": "two-dead-ends",
+    "speaker": "mark",
+    "mood": "laugh",
+    "text": "Аравинд снова прислал длину в шагах и словами. Поставь на входе проверку: не похоже на договор, не пускаем, а мне говорим, что именно не так. Коридор и так уже слишком длинный.",
+    "after": {
+      "mood": "happy",
+      "text": "Тоннели встретились! Оба удивились. Коридор отдали под кегельбан."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Проверяй поля по одному и собирай все беды, а не только первую."
+    }
+  },
+  "statement": "Напиши `findProblems(tunnel)`. Она возвращает список строк: `id: нужно целое число`, `meters: нужно число больше нуля`, `name: нужна строка`. Если список пуст, покажи в `#out` `<name>, <meters> м`, иначе беды через запятую. Порядок полей: `id`, `name`, `meters`.",
+  "starterCode": "<button id=\"good\">По договору</button> <button id=\"words\">Словами</button> <button id=\"chaos\">Как попало</button>\n<p id=\"out\"></p>\n\n<script type=\"module\">\n    const findProblems = tunnel => [];\n\n    document.querySelectorAll('button').forEach(button => {\n        button.onclick = async () => {\n            const tunnel = await (await fetch(`/api/${button.id}`)).json();\n            const problems = findProblems(tunnel);\n            document.querySelector('#out').textContent = problems.join(', ') || `${tunnel.name}, ${tunnel.meters} м`;\n        };\n    });\n</script>\n<!-- server.js -->\nconst answers = {\n    good: {id: 7, name: 'Северный', meters: 120.5},\n    words: {id: 7, name: 'Северный', meters: 'сто шагов'},\n    chaos: {id: '7', name: null, meters: -5},\n};\nexport default request => Response.json(answers[request.url.split('/').at(-1)]);\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Правильный тоннель",
+      "select": "#out",
+      "text": "Северный, 120.5 м",
+      "steps": [
+        "click #good",
+        "wait 50"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Метры словами",
+      "select": "#out",
+      "text": "meters: нужно число больше нуля",
+      "steps": [
+        "click #words",
+        "wait 50"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Всё не так",
+      "select": "#out",
+      "text": "id: нужно целое число, name: нужна строка, meters: нужно число больше нуля",
+      "steps": [
+        "click #chaos",
+        "wait 50"
+      ]
+    }
+  ],
+  "hints": [
+    "Целое число проверяет `Number.isInteger`.",
+    "Строку проверяет `typeof tunnel.name === 'string'`.",
+    "if (!(typeof tunnel.meters === 'number' && tunnel.meters > 0)) problems.push('meters: нужно число больше нуля');"
+  ],
+  "solution": "<button id=\"good\">По договору</button> <button id=\"words\">Словами</button> <button id=\"chaos\">Как попало</button>\n<p id=\"out\"></p>\n\n<script type=\"module\">\n    function findProblems(tunnel) {\n        const problems = [];\n        if (!Number.isInteger(tunnel.id)) problems.push('id: нужно целое число');\n        if (typeof tunnel.name !== 'string') problems.push('name: нужна строка');\n        if (!(typeof tunnel.meters === 'number' && tunnel.meters > 0)) {\n            problems.push('meters: нужно число больше нуля');\n        }\n        return problems;\n    }\n\n    document.querySelectorAll('button').forEach(button => {\n        button.onclick = async () => {\n            const tunnel = await (await fetch(`/api/${button.id}`)).json();\n            const problems = findProblems(tunnel);\n            document.querySelector('#out').textContent = problems.join(', ') || `${tunnel.name}, ${tunnel.meters} м`;\n        };\n    });\n</script>\n<!-- server.js -->\nconst answers = {\n    good: {id: 7, name: 'Северный', meters: 120.5},\n    words: {id: 7, name: 'Северный', meters: 'сто шагов'},\n    chaos: {id: '7', name: null, meters: -5},\n};\nexport default request => Response.json(answers[request.url.split('/').at(-1)]);\n",
+  "explanation": "Ровно это делает Zod, только правила там пишут схемой, а тип получают в подарок.",
+  "difficulty": "hard"
+}

@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "fs-ex-020",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Курсор маяка",
+  "purpose": "Отдать ленту по курсору вместо номера страницы.",
+  "statement": "`GET /api/log?before=<id>` отдаёт две записи старше `before`, новые сверху. Без `before` самые новые. В `next` номер последней отданной записи, а если дальше пусто, `null`.",
+  "starterCode": "var app = WebApplication.CreateBuilder(args).Build();\nList<Entry> log = [new(1, \"туман\"), new(2, \"чайка\"), new(4, \"шторм\"), new(7, \"тишина\"), new(8, \"чайка вернулась\")];\n\napp.MapPost(\"/api/log\", (Entry entry) => { log.Add(entry); });\napp.MapGet(\"/api/log\", (int? before) =>\n{\n    var items = log.Take(2);\n    return new { items, next = 0 };\n});\napp.Run();\n\nrecord Entry(int Id, string Text);\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /api/log\n\nGET /api/log?before=7",
+      "expectedStdout": "GET /api/log\n200 OK\n{\"items\":[{\"id\":8,\"text\":\"чайка вернулась\"},{\"id\":7,\"text\":\"тишина\"}],\"next\":7}\n\nGET /api/log?before=7\n200 OK\n{\"items\":[{\"id\":4,\"text\":\"шторм\"},{\"id\":2,\"text\":\"чайка\"}],\"next\":2}\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "GET /api/log?before=2\n\nPOST /api/log\n{\"id\":9,\"text\":\"ветер вклеил новую\"}\n\nGET /api/log?before=7\n\nGET /api/log",
+      "expectedStdout": "GET /api/log?before=2\n200 OK\n{\"items\":[{\"id\":1,\"text\":\"туман\"}],\"next\":null}\n\nPOST /api/log\n200 OK\n\nGET /api/log?before=7\n200 OK\n{\"items\":[{\"id\":4,\"text\":\"шторм\"},{\"id\":2,\"text\":\"чайка\"}],\"next\":2}\n\nGET /api/log\n200 OK\n{\"items\":[{\"id\":9,\"text\":\"ветер вклеил новую\"},{\"id\":8,\"text\":\"чайка вернулась\"}],\"next\":8}\n"
+    }
+  ],
+  "hints": [
+    "Условие: `before is null || entry.Id < before`.",
+    "Возьми три, отдай две: третья скажет, есть ли продолжение.",
+    "next = part.Count > 2 ? items[^1].Id : (int?)null"
+  ],
+  "solution": "var app = WebApplication.CreateBuilder(args).Build();\nList<Entry> log = [new(1, \"туман\"), new(2, \"чайка\"), new(4, \"шторм\"), new(7, \"тишина\"), new(8, \"чайка вернулась\")];\n\napp.MapPost(\"/api/log\", (Entry entry) => { log.Add(entry); });\napp.MapGet(\"/api/log\", (int? before) =>\n{\n    var part = log.Where(entry => before is null || entry.Id < before)\n        .OrderByDescending(entry => entry.Id)\n        .Take(3)\n        .ToList();\n    var items = part.Take(2).ToList();\n    return new { items, next = part.Count > 2 ? items[^1].Id : (int?)null };\n});\napp.Run();\n\nrecord Entry(int Id, string Text);\n",
+  "explanation": "В базе такой запрос идёт прямо по индексу. `Skip(90000)` пришлось бы честно пролистать.",
+  "difficulty": "medium"
+}

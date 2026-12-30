@@ -1,6 +1,6 @@
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { aspnetCourseDirectories, csharpCourseDirectories } from './courses.ts';
+import { aspnetCourseDirectories, csharpCourseDirectories, dotnetLanguages } from './courses.ts';
 import { runDotnetPrograms } from './dotnet-programs.mjs';
 import { webImports } from '../../apps/runner/src/workers/aspnet-imports.ts';
 import { replaceInputs } from '../../apps/runner/src/workers/test-inputs.ts';
@@ -14,7 +14,8 @@ async function collectExercises(directory) {
     if (entry.isDirectory()) {
       await collectExercises(fullPath);
     } else if (entry.isFile() && /-ex-\d+\.json$/.test(entry.name) && entry.name.endsWith('.json')) {
-      entries.push({ file: fullPath, value: JSON.parse(await readFile(fullPath, 'utf8')) });
+      const value = JSON.parse(await readFile(fullPath, 'utf8'));
+      if (dotnetLanguages.includes(value.language)) entries.push({ file: fullPath, value });
     }
   }
 }

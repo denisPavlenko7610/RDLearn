@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "id": "fs-ex-909",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Афиши и сердечки",
+  "purpose": "Сделать мгновенное сердечко, которое умеет извиняться.",
+  "request": {
+    "programId": "poster-hearts",
+    "speaker": "kai",
+    "mood": "happy",
+    "text": "Лада просит сердечки под афишами! Чтобы загоралось сразу, до сервера. А если сервер против, гасни и скажи об этом. Два быстрых клика не должны накрутить ей славу, она и так сияет.",
+    "after": {
+      "mood": "laugh",
+      "text": "Сердечки горят, слава честная. Лада требует ещё и звёздочки."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Пока запрос идёт, второй клик не принимай. Старое состояние держи отдельно."
+    }
+  },
+  "statement": "Кнопка у афиши: по клику `♡ 5` сразу становится `♥ 6`, летит `PUT /api/likes/<id>`. Второй клик во время запроса ничего не меняет. Отказ: вернуть `♡ 5` и написать в `#note` `Сердечко не сохранилось`. Афиша `2` всегда получает отказ. Повторный клик после удачи гасит сердечко через `DELETE`.",
+  "starterCode": "<p>Концерт на крыше <button id=\"p1\">♡ 5</button></p>\n<p>Ночь драконов <button id=\"p2\">♡ 8</button></p>\n<p id=\"note\"></p>\n\n<script type=\"module\">\n    const states = {p1: {liked: false, count: 5}, p2: {liked: false, count: 8}};\n\n    function draw(button) {\n        const {liked, count} = states[button.id];\n        button.textContent = `${liked ? '♥' : '♡'} ${count}`;\n    }\n\n    document.querySelectorAll('button').forEach(button => {\n        button.onclick = async () => {\n            const url = `/api/likes/${button.id.slice(1)}`;\n            await fetch(url, {method: 'PUT'});\n            states[button.id] = {liked: true, count: states[button.id].count + 1};\n            draw(button);\n        };\n    });\n</script>\n<!-- server.js -->\nconst wait = ms => new Promise(done => setTimeout(done, ms));\n\nexport default async function (request) {\n    await wait(150);\n    return new Response(null, {status: request.url.endsWith('/2') ? 503 : 204});\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Горит сразу",
+      "select": "#p1",
+      "text": "♥ 6",
+      "steps": [
+        "click #p1"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Два клика это одно сердечко",
+      "select": "#p1",
+      "text": "♥ 6",
+      "steps": [
+        "click #p1",
+        "click #p1",
+        "wait 300"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Гаснет по второму клику позже",
+      "select": "#p1",
+      "text": "♡ 5",
+      "steps": [
+        "click #p1",
+        "wait 300",
+        "click #p1",
+        "wait 300"
+      ]
+    },
+    {
+      "id": "goal-4",
+      "title": "Вторая афиша сначала загорелась",
+      "select": "#p2",
+      "text": "♥ 9",
+      "steps": [
+        "click #p2"
+      ]
+    },
+    {
+      "id": "goal-5",
+      "title": "А потом погасла",
+      "select": "#p2",
+      "text": "♡ 8",
+      "steps": [
+        "click #p2",
+        "wait 300"
+      ]
+    },
+    {
+      "id": "goal-6",
+      "title": "И объяснила",
+      "select": "#note",
+      "text": "Сердечко не сохранилось",
+      "steps": [
+        "click #p2",
+        "wait 300"
+      ]
+    }
+  ],
+  "hints": [
+    "Пока ждёшь, выключи кнопку.",
+    "Состояние каждой афиши: `{liked, count}`, его и запоминай.",
+    "const next = {liked: !before.liked, count: before.count + (before.liked ? -1 : 1)};"
+  ],
+  "solution": "<p>Концерт на крыше <button id=\"p1\">♡ 5</button></p>\n<p>Ночь драконов <button id=\"p2\">♡ 8</button></p>\n<p id=\"note\"></p>\n\n<script type=\"module\">\n    const states = {p1: {liked: false, count: 5}, p2: {liked: false, count: 8}};\n\n    function draw(button) {\n        const {liked, count} = states[button.id];\n        button.textContent = `${liked ? '♥' : '♡'} ${count}`;\n    }\n\n    document.querySelectorAll('button').forEach(button => {\n        button.onclick = async () => {\n            const url = `/api/likes/${button.id.slice(1)}`;\n            const before = states[button.id];\n            states[button.id] = {liked: !before.liked, count: before.count + (before.liked ? -1 : 1)};\n            draw(button);\n            button.disabled = true;\n            const response = await fetch(url, {method: before.liked ? 'DELETE' : 'PUT'});\n            if (!response.ok) {\n                states[button.id] = before;\n                draw(button);\n                document.querySelector('#note').textContent = 'Сердечко не сохранилось';\n            }\n            button.disabled = false;\n        };\n    });\n</script>\n<!-- server.js -->\nconst wait = ms => new Promise(done => setTimeout(done, ms));\n\nexport default async function (request) {\n    await wait(150);\n    return new Response(null, {status: request.url.endsWith('/2') ? 503 : 204});\n}\n",
+  "explanation": "Выключенная кнопка не получает кликов, поэтому накрутить славу уже нельзя.",
+  "difficulty": "hard"
+}

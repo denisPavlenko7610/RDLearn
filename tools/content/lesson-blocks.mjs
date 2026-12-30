@@ -39,6 +39,7 @@ export function readExamples(markdown) {
     if (!isRunnerLanguage(block.language) || !block.flags.includes('run')) return [];
     const following = blocks[index + 1];
     return {
+      language: block.language,
       ...(isServerLanguage(block.language) ? serverExample(block.source) : { source: block.source }),
       mode: ['broken', 'crash', 'endless'].find((flag) => block.flags.includes(flag)) ?? 'run',
       expected: following?.flags.includes('output') ? following.source : undefined,

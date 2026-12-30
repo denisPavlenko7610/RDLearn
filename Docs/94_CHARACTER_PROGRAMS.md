@@ -1242,3 +1242,24 @@
 | Лада | bridge-understood | pw-ex-922 |
 | Даша | laptop-server | pw-ex-923 |
 | Сэм | enter-by-window | pw-ex-924 |
+
+### Связка страницы и сервера
+
+| Герой | Идентификатор программы | Задание |
+|---|---|---|
+| Кай | dragon-menu | fs-ex-901 |
+| Даша | white-exhibition | fs-ex-902 |
+| Дельта | letter-in-hands | fs-ex-903 |
+| Марк | two-dead-ends | fs-ex-904 |
+| Сэм | six-cups | fs-ex-905 |
+| Вера | february-31 | fs-ex-906 |
+| Зоя | mint-and-grinder | fs-ex-907 |
+| Рен | pump-flew-away | fs-ex-908 |
+| Кай | poster-hearts | fs-ex-909 |
+| Иона | seagull-twice | fs-ex-910 |
+| Аравинд | seven-aravinds | fs-ex-911 |
+| Лада | cat-on-diet | fs-ex-912 |
+| Дельта | already-there | fs-ex-913 |
+| Рен | three-engines | fs-ex-914 |
+| Арсен | bridge-guards | fs-ex-915 |
+| Даша | new-shift-log | fs-ex-916 |

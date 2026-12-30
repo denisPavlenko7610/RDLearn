@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "fs-ex-031",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Провода перепутаны",
+  "purpose": "Найти место, где страница и сервер не договорились.",
+  "statement": "Сервер отдаёт `drinkName` и `cups`, а страница ждёт другое и показывает `undefined`. Поправь только страницу: в `#out` должно быть `какао, 2 шт.`.",
+  "starterCode": "<p id=\"out\"></p>\n\n<script type=\"module\">\n    const response = await fetch('/api/orders/1');\n    const {drink, count} = await response.json();\n    document.querySelector('#out').textContent = `${drink}, ${count} шт.`;\n</script>\n<!-- server.js -->\nexport default () => Response.json({id: 1, drinkName: 'какао', cups: 2});\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Имена совпали",
+      "select": "#out",
+      "text": "какао, 2 шт."
+    }
+  ],
+  "hints": [
+    "Посмотри на ответ сервера внизу кода.",
+    "Имена в скобках должны совпасть с именами в JSON.",
+    "const {drinkName, cups} = await response.json();"
+  ],
+  "solution": "<p id=\"out\"></p>\n\n<script type=\"module\">\n    const response = await fetch('/api/orders/1');\n    const {drinkName, cups} = await response.json();\n    document.querySelector('#out').textContent = `${drinkName}, ${cups} шт.`;\n</script>\n<!-- server.js -->\nexport default () => Response.json({id: 1, drinkName: 'какао', cups: 2});\n",
+  "explanation": "Типы из OpenAPI подчеркнули бы эту строку ещё в редакторе.",
+  "difficulty": "easy"
+}

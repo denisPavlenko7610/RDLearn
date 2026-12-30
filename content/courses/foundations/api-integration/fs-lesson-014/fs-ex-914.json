@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "id": "fs-ex-914",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Три двигателя",
+  "purpose": "Отправить заказ через плохую связь ровно один раз.",
+  "request": {
+    "programId": "three-engines",
+    "speaker": "ren",
+    "mood": "laugh",
+    "text": "Два двигателя я уже подарил Тимуру, третий храпит в ангаре. Сделай заказ, который сам пробует снова, если связь пропала. На складе он должен быть один! Нажму ещё раз, значит, второй.",
+    "after": {
+      "mood": "proud",
+      "text": "Один заказ, одна доставка. Тимур спрашивает, где его третий."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Ключ создай один раз на клик и отправляй его во всех попытках."
+    }
+  },
+  "statement": "Допиши `order()`: до четырёх попыток. `fetch` бросил исключение или код от 500: жди 30 мс и повтори. Во всех попытках одного клика один `Idempotency-Key`, у нового клика новый. Удача: в `#out` `Заказ № N`. Не вышло четыре раза: `Связи нет, заказ не потерян`.",
+  "starterCode": "<button id=\"order\">Заказать двигатель</button> <button id=\"tunnel\">Въехать в тоннель</button>\n<p id=\"out\"></p>\n<p>Попыток: <b id=\"trips\">0</b>. На складе: <b id=\"stock\">0</b></p>\n\n<script type=\"module\">\n    const out = document.querySelector('#out');\n    const pause = ms => new Promise(done => setTimeout(done, ms));\n\n    function send(key) {\n        document.querySelector('#trips').textContent++;\n        return fetch('/api/orders', {method: 'POST', headers: {'Idempotency-Key': key}});\n    }\n\n    async function order() {\n        const response = await send('один на всех');\n        out.textContent = `Заказ № ${(await response.json()).id}`;\n    }\n\n    document.querySelector('#order').onclick = async () => {\n        await order();\n        const stock = await fetch('/api/stock').catch(() => null);\n        if (stock) document.querySelector('#stock').textContent = await stock.text();\n    };\n    document.querySelector('#tunnel').onclick = () => fetch('/api/tunnel').catch(() => {});\n</script>\n<!-- server.js -->\nconst orders = new Map();\nconst attempts = new Map();\nlet isInTunnel = false;\n\nexport default function (request) {\n    if (request.url.endsWith('/tunnel')) isInTunnel = true;\n    if (isInTunnel) return Response.error();\n    if (request.url.endsWith('/stock')) return new Response(String(orders.size));\n    const key = request.headers.get('Idempotency-Key');\n    if (!orders.has(key)) orders.set(key, {id: orders.size + 1});\n    attempts.set(key, (attempts.get(key) ?? 0) + 1);\n    if (attempts.get(key) === 1) return Response.error();\n    if (attempts.get(key) === 2) return new Response(null, {status: 502});\n    return Response.json(orders.get(key), {status: 201});\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Заказ дошёл",
+      "select": "#out",
+      "text": "Заказ № 1",
+      "steps": [
+        "click #order",
+        "wait 400"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "На складе один двигатель",
+      "select": "#stock",
+      "text": "1",
+      "steps": [
+        "click #order",
+        "wait 400"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Второй клик это второй заказ",
+      "select": "#stock",
+      "text": "2",
+      "steps": [
+        "click #order",
+        "wait 400",
+        "click #order",
+        "wait 400"
+      ]
+    },
+    {
+      "id": "goal-4",
+      "title": "Без сети говорим честно",
+      "select": "#out",
+      "text": "Связи нет, заказ не потерян",
+      "steps": [
+        "click #tunnel",
+        "wait 50",
+        "click #order",
+        "wait 500"
+      ]
+    },
+    {
+      "id": "goal-5",
+      "title": "Ходили четыре раза",
+      "select": "#trips",
+      "text": "4",
+      "steps": [
+        "click #tunnel",
+        "wait 50",
+        "click #order",
+        "wait 500"
+      ]
+    }
+  ],
+  "hints": [
+    "Ключ: `crypto.randomUUID()` в начале `order()`.",
+    "Исключение лови внутри цикла, тогда он продолжится.",
+    "const response = await send(key);"
+  ],
+  "solution": "<button id=\"order\">Заказать двигатель</button> <button id=\"tunnel\">Въехать в тоннель</button>\n<p id=\"out\"></p>\n<p>Попыток: <b id=\"trips\">0</b>. На складе: <b id=\"stock\">0</b></p>\n\n<script type=\"module\">\n    const out = document.querySelector('#out');\n    const pause = ms => new Promise(done => setTimeout(done, ms));\n\n    function send(key) {\n        document.querySelector('#trips').textContent++;\n        return fetch('/api/orders', {method: 'POST', headers: {'Idempotency-Key': key}});\n    }\n\n    async function order() {\n        const key = crypto.randomUUID();\n        for (let attempt = 1; attempt <= 4; attempt++) {\n            try {\n                const response = await send(key);\n                if (response.status < 500) {\n                    out.textContent = `Заказ № ${(await response.json()).id}`;\n                    return;\n                }\n            } catch {\n                // Связь пропала: ниже пауза и новая попытка.\n            }\n            await pause(30);\n        }\n        out.textContent = 'Связи нет, заказ не потерян';\n    }\n\n    document.querySelector('#order').onclick = async () => {\n        await order();\n        const stock = await fetch('/api/stock').catch(() => null);\n        if (stock) document.querySelector('#stock').textContent = await stock.text();\n    };\n    document.querySelector('#tunnel').onclick = () => fetch('/api/tunnel').catch(() => {});\n</script>\n<!-- server.js -->\nconst orders = new Map();\nconst attempts = new Map();\nlet isInTunnel = false;\n\nexport default function (request) {\n    if (request.url.endsWith('/tunnel')) isInTunnel = true;\n    if (isInTunnel) return Response.error();\n    if (request.url.endsWith('/stock')) return new Response(String(orders.size));\n    const key = request.headers.get('Idempotency-Key');\n    if (!orders.has(key)) orders.set(key, {id: orders.size + 1});\n    attempts.set(key, (attempts.get(key) ?? 0) + 1);\n    if (attempts.get(key) === 1) return Response.error();\n    if (attempts.get(key) === 2) return new Response(null, {status: 502});\n    return Response.json(orders.get(key), {status: 201});\n}\n",
+  "explanation": "Сервер получил первый же запрос, терялись только ответы. Без ключа на складе лежало бы три.",
+  "difficulty": "hard"
+}

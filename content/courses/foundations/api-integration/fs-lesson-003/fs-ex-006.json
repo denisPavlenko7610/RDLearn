@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "fs-ex-006",
+  "locale": "ru",
+  "revision": 2,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Впусти соседа",
+  "purpose": "Разрешить чужой странице читать ответы.",
+  "statement": "Разреши странице `https://garden.example` запросы `GET` и `DELETE` к `/api/flowers`. Остальные источники разрешения получить не должны.",
+  "starterCode": "var builder = WebApplication.CreateBuilder(args);\nvar app = builder.Build();\napp.MapGet(\"/api/flowers\", () => new[] { \"мята\" });\napp.MapDelete(\"/api/flowers/{name}\", (string name) => Results.NoContent());\napp.Run();\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /api/flowers\nOrigin: https://garden.example\n\nOPTIONS /api/flowers/мята\nOrigin: https://garden.example\nAccess-Control-Request-Method: DELETE",
+      "expectedStdout": "GET /api/flowers\n200 OK\nAccess-Control-Allow-Origin: https://garden.example\n[\"мята\"]\n\nOPTIONS /api/flowers/мята\n204 No Content\nAccess-Control-Allow-Origin: https://garden.example\nAccess-Control-Allow-Methods: GET,DELETE\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "GET /api/flowers\nOrigin: https://weeds.example\n\nDELETE /api/flowers/мята\nOrigin: https://garden.example",
+      "expectedStdout": "GET /api/flowers\n200 OK\n[\"мята\"]\n\nDELETE /api/flowers/мята\n204 No Content\nAccess-Control-Allow-Origin: https://garden.example\n"
+    }
+  ],
+  "hints": [
+    "Политику добавляют в `AddCors`, включают через `UseCors`.",
+    "Методы перечисляет `WithMethods`.",
+    "policy.WithOrigins(\"https://garden.example\").WithMethods(\"GET\", \"DELETE\")"
+  ],
+  "solution": "var builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddCors(options => options.AddDefaultPolicy(policy =>\n    policy.WithOrigins(\"https://garden.example\").WithMethods(\"GET\", \"DELETE\")));\n\nvar app = builder.Build();\napp.UseCors();\napp.MapGet(\"/api/flowers\", () => new[] { \"мята\" });\napp.MapDelete(\"/api/flowers/{name}\", (string name) => Results.NoContent());\napp.Run();\n",
+  "explanation": "`GET`, `POST` и `HEAD` без особых заголовков браузер отправляет и так. А вот `DELETE` всегда ждёт разрешения.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "fs-ex-016",
+  "locale": "ru",
+  "revision": 1,
+  "language": "aspnet",
+  "kind": "ConsoleOutput",
+  "title": "Ничего нового",
+  "purpose": "Ответить 304, если версия у страницы свежая.",
+  "statement": "`GET /api/schedule` отдаёт расписание с заголовком `ETag`, где версия в кавычках, например `\"3\"`. Если в `If-None-Match` пришла та же версия, верни `304` без тела. `POST /api/schedule` увеличивает версию.",
+  "starterCode": "var app = WebApplication.CreateBuilder(args).Build();\nvar version = 3;\n\napp.MapGet(\"/api/schedule\", (HttpRequest request, HttpResponse response) =>\n{\n    return Results.Ok(new { version, trains = new[] { \"Порт\", \"Маяк\" } });\n});\napp.MapPost(\"/api/schedule\", () =>\n{\n    version++;\n    return Results.NoContent();\n});\napp.Run();\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /api/schedule\n\nGET /api/schedule\nIf-None-Match: \"3\"",
+      "expectedStdout": "GET /api/schedule\n200 OK\nETag: \"3\"\n{\"version\":3,\"trains\":[\"Порт\",\"Маяк\"]}\n\nGET /api/schedule\n304 Not Modified\nETag: \"3\"\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "POST /api/schedule\n\nGET /api/schedule\nIf-None-Match: \"3\"\n\nGET /api/schedule\nIf-None-Match: \"4\"",
+      "expectedStdout": "POST /api/schedule\n204 No Content\n\nGET /api/schedule\n200 OK\nETag: \"4\"\n{\"version\":4,\"trains\":[\"Порт\",\"Маяк\"]}\n\nGET /api/schedule\n304 Not Modified\nETag: \"4\"\n"
+    }
+  ],
+  "hints": [
+    "Заголовок запроса: `request.Headers.IfNoneMatch`.",
+    "Кавычки это часть ETag: `$\"\\\"{version}\\\"\"`.",
+    "if (request.Headers.IfNoneMatch == tag) return Results.StatusCode(304);"
+  ],
+  "solution": "var app = WebApplication.CreateBuilder(args).Build();\nvar version = 3;\n\napp.MapGet(\"/api/schedule\", (HttpRequest request, HttpResponse response) =>\n{\n    var tag = $\"\\\"{version}\\\"\";\n    response.Headers.ETag = tag;\n    if (request.Headers.IfNoneMatch == tag) return Results.StatusCode(304);\n    return Results.Ok(new { version, trains = new[] { \"Порт\", \"Маяк\" } });\n});\napp.MapPost(\"/api/schedule\", () =>\n{\n    version++;\n    return Results.NoContent();\n});\napp.Run();\n",
+  "explanation": "В базе версией служит поле, которое растёт при каждом сохранении. Например, `RowVersion`.",
+  "difficulty": "medium"
+}

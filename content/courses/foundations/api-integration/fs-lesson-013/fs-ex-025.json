@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "fs-ex-025",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Радио станции",
+  "purpose": "Подписаться на новости и показать последнюю.",
+  "statement": "Подпишись на `/api/radio`. Каждое сообщение это просто текст: показывай последнее в `#news`. На сообщении `конец эфира` закрой соединение.",
+  "starterCode": "<p id=\"news\">тишина</p>\n<p>Звонков: <b id=\"calls\">0</b></p>\n\n<script type=\"module\">\n    document.querySelector('#news').textContent = await (await fetch('/api/calls')).text();\n    setInterval(async () => {\n        document.querySelector('#calls').textContent = await (await fetch('/api/calls')).text();\n    }, 100);\n</script>\n<!-- server.js -->\nconst wait = ms => new Promise(done => setTimeout(done, ms));\nlet calls = 0;\n\nexport default function (request) {\n    if (request.url.endsWith('/calls')) return new Response(String(calls));\n    calls++;\n    const encoder = new TextEncoder();\n    const body = new ReadableStream({\n        async start(controller) {\n            for (const text of ['доброе утро', 'какао готово', 'конец эфира']) {\n                await wait(30);\n                controller.enqueue(encoder.encode(`data: ${text}\\n\\n`));\n            }\n            controller.close();\n        },\n    });\n    return new Response(body, {headers: {'Content-Type': 'text/event-stream'}});\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Дослушали до конца",
+      "select": "#news",
+      "text": "конец эфира",
+      "steps": [
+        "wait 300"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Перезвонов нет",
+      "select": "#calls",
+      "text": "1",
+      "steps": [
+        "wait 1500"
+      ]
+    }
+  ],
+  "hints": [
+    "Подписка: `new EventSource('/api/radio')`.",
+    "Текст лежит в `event.data`.",
+    "if (event.data === 'конец эфира') radio.close();"
+  ],
+  "solution": "<p id=\"news\">тишина</p>\n<p>Звонков: <b id=\"calls\">0</b></p>\n\n<script type=\"module\">\n    const radio = new EventSource('/api/radio');\n    radio.onmessage = event => {\n        document.querySelector('#news').textContent = event.data;\n        if (event.data === 'конец эфира') radio.close();\n    };\n    setInterval(async () => {\n        document.querySelector('#calls').textContent = await (await fetch('/api/calls')).text();\n    }, 100);\n</script>\n<!-- server.js -->\nconst wait = ms => new Promise(done => setTimeout(done, ms));\nlet calls = 0;\n\nexport default function (request) {\n    if (request.url.endsWith('/calls')) return new Response(String(calls));\n    calls++;\n    const encoder = new TextEncoder();\n    const body = new ReadableStream({\n        async start(controller) {\n            for (const text of ['доброе утро', 'какао готово', 'конец эфира']) {\n                await wait(30);\n                controller.enqueue(encoder.encode(`data: ${text}\\n\\n`));\n            }\n            controller.close();\n        },\n    });\n    return new Response(body, {headers: {'Content-Type': 'text/event-stream'}});\n}\n",
+  "explanation": "Без `close()` браузер вежливо звонил бы снова и снова, и эфир начался бы сначала.",
+  "difficulty": "easy"
+}

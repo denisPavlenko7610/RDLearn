@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "id": "fs-ex-916",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Журнал новой смены",
+  "purpose": "Собрать маленькое приложение целиком.",
+  "request": {
+    "programId": "new-shift-log",
+    "speaker": "dasha",
+    "mood": "happy",
+    "text": "Последняя проверка, и ты в команде! Сделай журнал смены: видно записи, можно добавить и вычеркнуть. Сервер иногда спорит. Если журнал выживет, я поставлю подпись. Золотыми чернилами.",
+    "after": {
+      "mood": "proud",
+      "text": "Подписано золотом! Чернила не сохнут, поэтому журнал пока не закрывай."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Собери по частям: сначала чтение, потом добавление, потом удаление с откатом."
+    }
+  },
+  "statement": "Функции `api`, `draw` и `say` готовы. Допиши три. `load`: записи с `/api/log`, ошибка: `say('Журнал не открылся')`. `add(text)`: кнопка выключена на время, удача дописывает запись. `remove(entry)`: строка исчезает сразу, при ошибке возвращается. В `add` и `remove` ошибку говорит `say(error.message)`.",
+  "starterCode": "<form><input name=\"text\" aria-label=\"Запись\"><button id=\"add\">Записать</button></form>\n<p id=\"note\"></p>\n<ul id=\"log\"></ul>\n\n<script type=\"module\">\n    const form = document.querySelector('form');\n    const button = document.querySelector('#add');\n    let entries = [];\n\n    const say = text => {\n        document.querySelector('#note').textContent = text;\n    };\n\n    function draw() {\n        document.querySelector('#log').replaceChildren(...entries.map(entry => {\n            const item = Object.assign(document.createElement('li'), {textContent: `${entry.text} `});\n            item.append(Object.assign(document.createElement('button'), {\n                textContent: '×',\n                onclick: () => remove(entry),\n            }));\n            return item;\n        }));\n    }\n\n    async function api(url, method = 'GET', body) {\n        const response = await fetch(url, {method, body: body && JSON.stringify(body)});\n        const answer = response.status === 204 ? null : await response.json();\n        if (!response.ok) throw new Error(answer.title);\n        return answer;\n    }\n\n    async function load() {\n        say('Здесь будет журнал');\n    }\n\n    async function add(text) {\n        say(`Не записано: ${text}`);\n    }\n\n    async function remove(entry) {\n        say(`Не вычеркнуто: ${entry.text}`);\n    }\n\n    form.addEventListener('submit', event => {\n        event.preventDefault();\n        add(form.elements.text.value);\n    });\n    load();\n</script>\n<!-- server.js -->\nconst wait = ms => new Promise(done => setTimeout(done, ms));\nconst log = [{id: 1, text: 'Какао кончилось'}, {id: 2, text: 'Реактор спит, не будить'}];\n\nexport default async function (request) {\n    await wait(40);\n    if (request.method === 'GET') return Response.json(log);\n    if (request.method === 'DELETE') {\n        return request.url.endsWith('/2')\n            ? Response.json({title: 'Эту запись вычёркивать нельзя'}, {status: 409})\n            : new Response(null, {status: 204});\n    }\n    const {text} = await request.json();\n    if (!text.trim()) return Response.json({title: 'Пустую запись не беру'}, {status: 400});\n    const entry = {id: log.length + 1, text};\n    log.push(entry);\n    return Response.json(entry, {status: 201});\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Журнал открылся",
+      "select": "#log li",
+      "count": 2,
+      "steps": [
+        "wait 100"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Запись добавилась один раз",
+      "select": "#log li",
+      "count": 3,
+      "steps": [
+        "wait 100",
+        "type input = Дракон накормлен",
+        "click #add",
+        "click #add",
+        "wait 200"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Пустую запись сервер не взял",
+      "select": "#note",
+      "text": "Пустую запись не беру",
+      "steps": [
+        "wait 100",
+        "click #add",
+        "wait 200"
+      ]
+    },
+    {
+      "id": "goal-4",
+      "title": "Кнопка после отказа живая",
+      "select": "#add:not(:disabled)",
+      "count": 1,
+      "steps": [
+        "wait 100",
+        "click #add",
+        "wait 200"
+      ]
+    },
+    {
+      "id": "goal-5",
+      "title": "Вычеркнули сразу",
+      "select": "#log li",
+      "count": 1,
+      "steps": [
+        "wait 100",
+        "click #log li:nth-child(1) button"
+      ]
+    },
+    {
+      "id": "goal-6",
+      "title": "Важную запись вернули на место",
+      "select": "#log li:nth-child(2)",
+      "text": "Реактор спит, не будить ×",
+      "steps": [
+        "wait 100",
+        "click #log li:nth-child(2) button",
+        "wait 200"
+      ]
+    },
+    {
+      "id": "goal-7",
+      "title": "И объяснили почему",
+      "select": "#note",
+      "text": "Эту запись вычёркивать нельзя",
+      "steps": [
+        "wait 100",
+        "click #log li:nth-child(2) button",
+        "wait 200"
+      ]
+    }
+  ],
+  "hints": [
+    "Во всех трёх нужен `try` и `catch`.",
+    "В `remove` запомни `before`, в `add` включи кнопку в `finally`.",
+    "entries = [...entries, await api('/api/log', 'POST', {text})];"
+  ],
+  "solution": "<form><input name=\"text\" aria-label=\"Запись\"><button id=\"add\">Записать</button></form>\n<p id=\"note\"></p>\n<ul id=\"log\"></ul>\n\n<script type=\"module\">\n    const form = document.querySelector('form');\n    const button = document.querySelector('#add');\n    let entries = [];\n\n    const say = text => {\n        document.querySelector('#note').textContent = text;\n    };\n\n    function draw() {\n        document.querySelector('#log').replaceChildren(...entries.map(entry => {\n            const item = Object.assign(document.createElement('li'), {textContent: `${entry.text} `});\n            item.append(Object.assign(document.createElement('button'), {\n                textContent: '×',\n                onclick: () => remove(entry),\n            }));\n            return item;\n        }));\n    }\n\n    async function api(url, method = 'GET', body) {\n        const response = await fetch(url, {method, body: body && JSON.stringify(body)});\n        const answer = response.status === 204 ? null : await response.json();\n        if (!response.ok) throw new Error(answer.title);\n        return answer;\n    }\n\n    async function load() {\n        try {\n            entries = await api('/api/log');\n            draw();\n        } catch {\n            say('Журнал не открылся');\n        }\n    }\n\n    async function add(text) {\n        button.disabled = true;\n        try {\n            entries = [...entries, await api('/api/log', 'POST', {text})];\n            draw();\n        } catch (error) {\n            say(error.message);\n        } finally {\n            button.disabled = false;\n        }\n    }\n\n    async function remove(entry) {\n        const before = entries;\n        entries = entries.filter(item => item !== entry);\n        draw();\n        try {\n            await api(`/api/log/${entry.id}`, 'DELETE');\n        } catch (error) {\n            entries = before;\n            draw();\n            say(error.message);\n        }\n    }\n\n    form.addEventListener('submit', event => {\n        event.preventDefault();\n        add(form.elements.text.value);\n    });\n    load();\n</script>\n<!-- server.js -->\nconst wait = ms => new Promise(done => setTimeout(done, ms));\nconst log = [{id: 1, text: 'Какао кончилось'}, {id: 2, text: 'Реактор спит, не будить'}];\n\nexport default async function (request) {\n    await wait(40);\n    if (request.method === 'GET') return Response.json(log);\n    if (request.method === 'DELETE') {\n        return request.url.endsWith('/2')\n            ? Response.json({title: 'Эту запись вычёркивать нельзя'}, {status: 409})\n            : new Response(null, {status: 204});\n    }\n    const {text} = await request.json();\n    if (!text.trim()) return Response.json({title: 'Пустую запись не беру'}, {status: 400});\n    const entry = {id: log.length + 1, text};\n    log.push(entry);\n    return Response.json(entry, {status: 201});\n}\n",
+  "explanation": "Чтение, отправка, откат, ошибки и защита от двойного клика. Из этих пяти кирпичей сложены почти все рабочие экраны.",
+  "difficulty": "hard"
+}

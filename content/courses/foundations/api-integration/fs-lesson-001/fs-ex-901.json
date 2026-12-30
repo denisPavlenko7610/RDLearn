@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "id": "fs-ex-901",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Дракон в меню",
+  "purpose": "Собрать страницу из двух запросов.",
+  "request": {
+    "programId": "dragon-menu",
+    "speaker": "kai",
+    "mood": "surprised",
+    "text": "Кухня сказала, драконов нет, а в меню на стене они есть! Сделай меню, которое само спрашивает и кухню, и кладовую. Чего нет в кладовой, то зачёркиваем. Дракона я дорисую мелом.",
+    "after": {
+      "mood": "laugh",
+      "text": "Меню честное. Дракон внизу мелом, цена договорная."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Два запроса друг друга не ждут. Собери оба и сравни имена."
+    }
+  },
+  "statement": "Запроси вместе `/api/dishes` (список строк) и `/api/stock` (список имён, которые есть). В `#menu` добавь `<li>` на каждое блюдо. Если блюда нет в наличии, у `<li>` должен быть класс `gone`. В `#count` напиши, сколько блюд доступно.",
+  "starterCode": "<style>.gone { text-decoration: line-through; }</style>\n<ul id=\"menu\"></ul>\n<p>Можно заказать: <b id=\"count\">?</b></p>\n\n<script type=\"module\">\n    const load = async url => (await fetch(url)).json();\n    const dishes = await load('/api/dishes');\n    document.querySelector('#menu').textContent = dishes;\n</script>\n<!-- server.js -->\nconst wait = ms => new Promise(done => setTimeout(done, ms));\n\nexport default async function (request) {\n    await wait(30);\n    const isStock = request.url.endsWith('/stock');\n    return Response.json(isStock ? ['Суп', 'Компот'] : ['Суп', 'Дракон', 'Компот']);\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Три блюда в меню",
+      "select": "#menu li",
+      "count": 3,
+      "steps": [
+        "wait 120"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Дракона нет",
+      "select": "#menu li.gone",
+      "text": "Дракон",
+      "count": 1,
+      "steps": [
+        "wait 120"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Доступно два",
+      "select": "#count",
+      "text": "2",
+      "steps": [
+        "wait 120"
+      ]
+    }
+  ],
+  "hints": [
+    "Два запроса сразу: `Promise.all`.",
+    "Наличие удобно проверять через `new Set(stock)`.",
+    "const [dishes, stock] = await Promise.all([load('/api/dishes'), load('/api/stock')]);"
+  ],
+  "solution": "<style>.gone { text-decoration: line-through; }</style>\n<ul id=\"menu\"></ul>\n<p>Можно заказать: <b id=\"count\">?</b></p>\n\n<script type=\"module\">\n    const load = async url => (await fetch(url)).json();\n    const [dishes, stock] = await Promise.all([load('/api/dishes'), load('/api/stock')]);\n    const available = new Set(stock);\n    const items = dishes.map(name => {\n        const item = document.createElement('li');\n        item.textContent = name;\n        item.classList.toggle('gone', !available.has(name));\n        return item;\n    });\n    document.querySelector('#menu').replaceChildren(...items);\n    document.querySelector('#count').textContent = dishes.filter(name => available.has(name)).length;\n</script>\n<!-- server.js -->\nconst wait = ms => new Promise(done => setTimeout(done, ms));\n\nexport default async function (request) {\n    await wait(30);\n    const isStock = request.url.endsWith('/stock');\n    return Response.json(isStock ? ['Суп', 'Компот'] : ['Суп', 'Дракон', 'Компот']);\n}\n",
+  "explanation": "Вместе запросы заняли столько, сколько самый медленный из них, а не сумму.",
+  "difficulty": "hard"
+}

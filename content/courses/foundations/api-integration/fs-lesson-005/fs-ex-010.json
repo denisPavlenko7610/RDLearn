@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "id": "fs-ex-010",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Нетерпеливый палец",
+  "purpose": "Не дать отправить одно и то же дважды.",
+  "statement": "Пока запрос идёт, кнопка должна быть выключена. После ответа, даже плохого, снова включена. Первый заказ удаётся, второй сервер не принимает. Текст в `#answer`: `Готово` или `Не вышло`.",
+  "starterCode": "<button>Купить билет</button>\n<p id=\"answer\"></p>\n<p>Продано: <b id=\"total\">0</b></p>\n\n<script type=\"module\">\n    const button = document.querySelector('button');\n    const answer = document.querySelector('#answer');\n\n    button.onclick = async () => {\n        const response = await fetch('/api/tickets', {method: 'POST'});\n        document.querySelector('#total').textContent = (await response.json()).total;\n        answer.textContent = 'Готово';\n    };\n</script>\n<!-- server.js -->\nlet count = 0;\nconst wait = ms => new Promise(done => setTimeout(done, ms));\n\nexport default async function () {\n    const total = ++count;\n    await wait(200);\n    if (total === 2) return Response.json({title: 'Билеты кончились'}, {status: 409});\n    return Response.json({total}, {status: 201});\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Во время запроса кнопка выключена",
+      "select": "button:disabled",
+      "count": 1,
+      "steps": [
+        "click button"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Два быстрых нажатия, один заказ",
+      "select": "#total",
+      "text": "1",
+      "steps": [
+        "click button",
+        "click button",
+        "wait 400"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "После ошибки кнопка живая",
+      "select": "button:not(:disabled)",
+      "count": 1,
+      "steps": [
+        "click button",
+        "wait 400",
+        "click button",
+        "wait 400"
+      ]
+    },
+    {
+      "id": "goal-4",
+      "title": "Ошибка видна",
+      "select": "#answer",
+      "text": "Не вышло",
+      "steps": [
+        "click button",
+        "wait 400",
+        "click button",
+        "wait 400"
+      ]
+    }
+  ],
+  "hints": [
+    "Выключи кнопку до `fetch`.",
+    "Включи её в `finally`.",
+    "button.disabled = true;"
+  ],
+  "solution": "<button>Купить билет</button>\n<p id=\"answer\"></p>\n<p>Продано: <b id=\"total\">0</b></p>\n\n<script type=\"module\">\n    const button = document.querySelector('button');\n    const answer = document.querySelector('#answer');\n\n    button.onclick = async () => {\n        button.disabled = true;\n        try {\n            const response = await fetch('/api/tickets', {method: 'POST'});\n            if (!response.ok) throw new Error(`Код ${response.status}`);\n            document.querySelector('#total').textContent = (await response.json()).total;\n            answer.textContent = 'Готово';\n        } catch {\n            answer.textContent = 'Не вышло';\n        } finally {\n            button.disabled = false;\n        }\n    };\n</script>\n<!-- server.js -->\nlet count = 0;\nconst wait = ms => new Promise(done => setTimeout(done, ms));\n\nexport default async function () {\n    const total = ++count;\n    await wait(200);\n    if (total === 2) return Response.json({title: 'Билеты кончились'}, {status: 409});\n    return Response.json({total}, {status: 201});\n}\n",
+  "explanation": "Сервер считает заказы сам. Если нажать дважды быстро, он всё равно увидит один.",
+  "difficulty": "medium"
+}

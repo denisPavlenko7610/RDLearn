@@ -4,7 +4,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { webImports } from '../../apps/runner/src/workers/aspnet-imports.ts';
-import { aspnetCourseDirectories, csharpCourseDirectories } from './courses.ts';
+import { aspnetCourseDirectories, csharpCourseDirectories, dotnetLanguages } from './courses.ts';
 import { runDotnetPrograms } from './dotnet-programs.mjs';
 import { readBlocks, readExamples } from './lesson-blocks.mjs';
 import { readSnippets, snippetProgram } from './snippets.ts';
@@ -24,7 +24,7 @@ for (const directory of [...csharpCourseDirectories, ...aspnetCourseDirectories]
   const root = path.join(process.cwd(), 'content', 'courses', directory);
   for (const lesson of (await readdir(root)).filter((name) => name.includes('-lesson-')).sort()) {
     const markdown = await readFile(path.join(root, lesson, 'lesson.md'), 'utf8');
-    readExamples(markdown).forEach((example, index) => examples.push({ ...example, name: `${lesson}-${index + 1}` }));
+    readExamples(markdown).filter(({ language }) => dotnetLanguages.includes(language)).forEach((example, index) => examples.push({ ...example, name: `${lesson}-${index + 1}` }));
     for (const { flags, source } of readBlocks(markdown).filter(({ language }) => language === 'predict')) {
       const predict = parsePredict(source);
       if (predict) examples.push({ name: `${lesson} ${flags[0]}`, mode: 'predict', source: predict.code, expected: `${predict.answer}\n` });

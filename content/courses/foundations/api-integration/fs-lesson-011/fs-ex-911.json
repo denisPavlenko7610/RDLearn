@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "id": "fs-ex-911",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Семь Аравиндов",
+  "purpose": "Обновить пропуск один раз, сколько бы запросов ни упало.",
+  "request": {
+    "programId": "seven-aravinds",
+    "speaker": "aravind",
+    "mood": "worried",
+    "text": "Семь меня одновременно пошли обновлять пропуск, и турникет заклинило! Пусть обновляет один, остальные ждут рядом. А если пропуск не обновился, всех отправляем ко входу. Без паники и без второго круга.",
+    "after": {
+      "mood": "happy",
+      "text": "Обновил один, прошли все. Остальные шестеро так и не признались, кто они."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Обещание обновления храни снаружи. Кто пришёл позже, ждёт то же самое."
+    }
+  },
+  "statement": "Допиши `api(url)`. Получен `401`: обнови через `POST /api/refresh` и повтори запрос один раз. Сколько бы запросов ни ждало, обновление одно. Если обновиться не вышло, верни первый ответ. Кнопки показывают коды в `#codes`, а число обновлений в `#refreshes`.",
+  "starterCode": "<button id=\"three\">Три запроса</button> <button id=\"expire\">Просрочить</button> <button id=\"block\">Отобрать пропуск</button>\n<p>Коды: <b id=\"codes\"></b></p>\n<p>Обновлений: <b id=\"refreshes\">0</b></p>\n\n<script type=\"module\">\n    async function refresh() {\n        document.querySelector('#refreshes').textContent++;\n        const response = await fetch('/api/refresh', {method: 'POST'});\n        return response.ok;\n    }\n\n    async function api(url) {\n        return fetch(url);\n    }\n\n    document.querySelector('#three').onclick = async () => {\n        const answers = await Promise.all(['/api/me', '/api/orders', '/api/news'].map(api));\n        document.querySelector('#codes').textContent = answers.map(({status}) => status).join(' ');\n    };\n    document.querySelector('#expire').onclick = () => fetch('/api/expire');\n    document.querySelector('#block').onclick = () => fetch('/api/block');\n</script>\n<!-- server.js -->\nconst wait = ms => new Promise(done => setTimeout(done, ms));\nlet isFresh = false;\nlet isBlocked = false;\n\nexport default async function (request) {\n    const name = request.url.split('/').at(-1);\n    await wait(30);\n    if (name === 'expire') isFresh = false;\n    if (name === 'block') isBlocked = true;\n    if (name === 'expire' || name === 'block') return new Response(null, {status: 204});\n    if (name === 'refresh') {\n        isFresh = !isBlocked;\n        return new Response(null, {status: isBlocked ? 401 : 204});\n    }\n    return new Response(null, {status: isFresh ? 200 : 401});\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Все три запроса прошли",
+      "select": "#codes",
+      "text": "200 200 200",
+      "steps": [
+        "click #three",
+        "wait 400"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Обновление было одно",
+      "select": "#refreshes",
+      "text": "1",
+      "steps": [
+        "click #three",
+        "wait 400"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Пропуск снова просрочен, снова обновили",
+      "select": "#refreshes",
+      "text": "2",
+      "steps": [
+        "click #three",
+        "wait 400",
+        "click #expire",
+        "wait 60",
+        "click #three",
+        "wait 400"
+      ]
+    },
+    {
+      "id": "goal-4",
+      "title": "Обновить нельзя, остаётся вход",
+      "select": "#codes",
+      "text": "401 401 401",
+      "steps": [
+        "click #block",
+        "wait 60",
+        "click #three",
+        "wait 400"
+      ]
+    }
+  ],
+  "hints": [
+    "Переменная снаружи: `let refreshing;`",
+    "`refreshing ??= …` создаёт обещание только первый раз.",
+    "Очисти переменную в `finally`, иначе через час обновления уже не будет."
+  ],
+  "solution": "<button id=\"three\">Три запроса</button> <button id=\"expire\">Просрочить</button> <button id=\"block\">Отобрать пропуск</button>\n<p>Коды: <b id=\"codes\"></b></p>\n<p>Обновлений: <b id=\"refreshes\">0</b></p>\n\n<script type=\"module\">\n    async function refresh() {\n        document.querySelector('#refreshes').textContent++;\n        const response = await fetch('/api/refresh', {method: 'POST'});\n        return response.ok;\n    }\n\n    let refreshing;\n\n    async function api(url) {\n        const response = await fetch(url);\n        if (response.status !== 401) return response;\n        refreshing ??= refresh().finally(() => {\n            refreshing = undefined;\n        });\n        return (await refreshing) ? fetch(url) : response;\n    }\n\n    document.querySelector('#three').onclick = async () => {\n        const answers = await Promise.all(['/api/me', '/api/orders', '/api/news'].map(api));\n        document.querySelector('#codes').textContent = answers.map(({status}) => status).join(' ');\n    };\n    document.querySelector('#expire').onclick = () => fetch('/api/expire');\n    document.querySelector('#block').onclick = () => fetch('/api/block');\n</script>\n<!-- server.js -->\nconst wait = ms => new Promise(done => setTimeout(done, ms));\nlet isFresh = false;\nlet isBlocked = false;\n\nexport default async function (request) {\n    const name = request.url.split('/').at(-1);\n    await wait(30);\n    if (name === 'expire') isFresh = false;\n    if (name === 'block') isBlocked = true;\n    if (name === 'expire' || name === 'block') return new Response(null, {status: 204});\n    if (name === 'refresh') {\n        isFresh = !isBlocked;\n        return new Response(null, {status: isBlocked ? 401 : 204});\n    }\n    return new Response(null, {status: isFresh ? 200 : 401});\n}\n",
+  "explanation": "Повтор всего один: иначе при сломанном сервере страница ходила бы по кругу вечно.",
+  "difficulty": "hard"
+}

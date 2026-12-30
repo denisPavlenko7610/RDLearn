@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "id": "fs-ex-902",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Выставка белого экрана",
+  "purpose": "Собрать экран, который всегда говорит правду.",
+  "request": {
+    "programId": "white-exhibition",
+    "speaker": "dasha",
+    "mood": "worried",
+    "text": "Люди снова несут цветы к пустому экрану! Сделай так, чтобы он сам объяснял: гружу, пусто, сломалось, нет связи или вот расписание. И не мигай загрузкой зря, люди и так на нервах.",
+    "after": {
+      "mood": "proud",
+      "text": "Экран говорит правду. Цветы отдали серверу, он это заслужил."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Надпись о загрузке поставь на таймер. Ответ пришёл раньше, таймер сними."
+    }
+  },
+  "statement": "Кнопки уже вызывают `load(имя)`. Состояние пиши в `data-state` и в текст `#board`: `loading` «Загружаю…» только если ответа нет дольше 100 мс; `empty` «Поездов нет»; `broken` «Сервер сломался» для кодов ошибок; `offline` «Нет связи», когда `fetch` бросил исключение; `ready` города через запятую.",
+  "starterCode": "<button id=\"fast\">Быстро</button> <button id=\"slow\">Медленно</button> <button id=\"empty\">Пусто</button>\n<button id=\"broken\">Поломка</button> <button id=\"lost\">Без сети</button>\n<p id=\"board\"></p>\n<p>Состояния: <span id=\"log\"></span></p>\n\n<script type=\"module\">\n    const board = document.querySelector('#board');\n    const log = document.querySelector('#log');\n\n    function show(state, text) {\n        board.dataset.state = state;\n        board.textContent = text;\n        log.textContent += ` ${state}`;\n    }\n\n    async function load(name) {\n        log.textContent = '';\n        show('loading', 'Загружаю…');\n        const response = await fetch(`/api/${name}`);\n        show('ready', (await response.json()).join(', '));\n    }\n\n    document.querySelectorAll('button').forEach(button => {\n        button.onclick = () => load(button.id);\n    });\n</script>\n<!-- server.js -->\nconst wait = ms => new Promise(done => setTimeout(done, ms));\n\nexport default async function (request) {\n    const name = request.url.split('/').at(-1);\n    if (name === 'slow') await wait(200);\n    if (name === 'lost') return Response.error();\n    if (name === 'broken') return Response.json({title: 'Ой'}, {status: 500});\n    return Response.json(name === 'empty' ? [] : ['Порт', 'Маяк']);\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Быстрый ответ",
+      "select": "#board[data-state=ready]",
+      "text": "Порт, Маяк",
+      "steps": [
+        "click #fast",
+        "wait 60"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Быстрый ответ не мигает загрузкой",
+      "select": "#log",
+      "text": "ready",
+      "steps": [
+        "click #fast",
+        "wait 250"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Медленный ответ показал загрузку",
+      "select": "#log",
+      "text": "loading ready",
+      "steps": [
+        "click #slow",
+        "wait 400"
+      ]
+    },
+    {
+      "id": "goal-4",
+      "title": "Пустое расписание",
+      "select": "#board[data-state=empty]",
+      "text": "Поездов нет",
+      "steps": [
+        "click #empty",
+        "wait 60"
+      ]
+    },
+    {
+      "id": "goal-5",
+      "title": "Сервер сломался",
+      "select": "#board[data-state=broken]",
+      "text": "Сервер сломался",
+      "steps": [
+        "click #broken",
+        "wait 60"
+      ]
+    },
+    {
+      "id": "goal-6",
+      "title": "Связь пропала",
+      "select": "#board[data-state=offline]",
+      "text": "Нет связи",
+      "steps": [
+        "click #lost",
+        "wait 60"
+      ]
+    }
+  ],
+  "hints": [
+    "Таймер: `const timer = setTimeout(() => show('loading', …), 100)`.",
+    "Снимай его в `finally`.",
+    "catch: сюда попадает только пропавшая сеть, если коды проверены раньше."
+  ],
+  "solution": "<button id=\"fast\">Быстро</button> <button id=\"slow\">Медленно</button> <button id=\"empty\">Пусто</button>\n<button id=\"broken\">Поломка</button> <button id=\"lost\">Без сети</button>\n<p id=\"board\"></p>\n<p>Состояния: <span id=\"log\"></span></p>\n\n<script type=\"module\">\n    const board = document.querySelector('#board');\n    const log = document.querySelector('#log');\n\n    function show(state, text) {\n        board.dataset.state = state;\n        board.textContent = text;\n        log.textContent += ` ${state}`;\n    }\n\n    async function load(name) {\n        log.textContent = '';\n        const timer = setTimeout(() => show('loading', 'Загружаю…'), 100);\n        try {\n            const response = await fetch(`/api/${name}`);\n            if (!response.ok) return show('broken', 'Сервер сломался');\n            const trains = await response.json();\n            if (trains.length) show('ready', trains.join(', '));\n            else show('empty', 'Поездов нет');\n        } catch {\n            show('offline', 'Нет связи');\n        } finally {\n            clearTimeout(timer);\n        }\n    }\n\n    document.querySelectorAll('button').forEach(button => {\n        button.onclick = () => load(button.id);\n    });\n</script>\n<!-- server.js -->\nconst wait = ms => new Promise(done => setTimeout(done, ms));\n\nexport default async function (request) {\n    const name = request.url.split('/').at(-1);\n    if (name === 'slow') await wait(200);\n    if (name === 'lost') return Response.error();\n    if (name === 'broken') return Response.json({title: 'Ой'}, {status: 500});\n    return Response.json(name === 'empty' ? [] : ['Порт', 'Маяк']);\n}\n",
+  "explanation": "Сервер сломался и пропала сеть это разные беды: во второй человеку поможет выйти из метро.",
+  "difficulty": "hard"
+}

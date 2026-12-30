@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "fs-ex-913",
+  "locale": "ru",
+  "revision": 2,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Уже?",
+  "purpose": "Собрать живое табло, которое переживает обрыв.",
+  "request": {
+    "programId": "already-there",
+    "speaker": "delta",
+    "mood": "worried",
+    "text": "ПАССАЖИР СНОВА СПРАШИВАЕТ «УЖЕ?». СДЕЛАЙ ТАБЛО. ОНО ГОВОРИТ САМО. ЛИНИЯ РВЁТСЯ, ТАБЛО НЕ ПАНИКУЕТ. ПОЕЗД ПРИБЫЛ, ТРУБКУ ПОЛОЖИТЬ. МНЕ НУЖНА ТИШИНА.",
+    "after": {
+      "mood": "happy",
+      "text": "ПОЕЗД ПРИБЫЛ. ТРУБКА ПОЛОЖЕНА. ПАССАЖИР СПРОСИЛ «А СЛЕДУЮЩИЙ?»."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "СОБЫТИЙ ДВА: MOVE И ARRIVED. ПОСЛЕ ВТОРОГО ЛИНИЮ ЗАКРЫТЬ."
+    }
+  },
+  "statement": "Подпишись на `/api/train`. Событие `move` несёт `{\"left\": минуты}`: в `#train` `Через 3 мин`. Событие `arrived`: `Прибыл`, и линию закрой. Обрыв связи: в `#line` `соединяюсь`. Соединились: `на связи`. После прибытия в `#line` `линия закрыта`.",
+  "starterCode": "<h2 id=\"train\">Ждём новостей</h2>\n<p>Связь: <span id=\"line\">соединяюсь</span></p>\n\n<script type=\"module\">\n    const train = document.querySelector('#train');\n    const line = document.querySelector('#line');\n    const {left} = await (await fetch('/api/train')).json();\n    train.textContent = `Через ${left} мин`;\n</script>\n<!-- server.js -->\nconst wait = ms => new Promise(done => setTimeout(done, ms));\n\nexport default function (request) {\n    const last = Number(request.headers.get('Last-Event-ID') ?? 0);\n    const news = last === 0\n        ? ['id: 1\\nevent: move\\ndata: {\"left\":3}', 'id: 2\\nevent: move\\ndata: {\"left\":2}']\n        : ['id: 3\\nevent: move\\ndata: {\"left\":1}', 'id: 4\\nevent: arrived\\ndata: {}'];\n    const encoder = new TextEncoder();\n    const body = new ReadableStream({\n        async start(controller) {\n            controller.enqueue(encoder.encode('retry: 800\\n\\n'));\n            for (const item of news) {\n                controller.enqueue(encoder.encode(`${item}\\n\\n`));\n                await wait(80);\n            }\n            controller.close();\n        },\n    });\n    return new Response(body, {headers: {'Content-Type': 'text/event-stream'}});\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Табло ожило",
+      "select": "#train",
+      "text": "Через 2 мин",
+      "steps": [
+        "wait 100"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Обрыв виден",
+      "select": "#line",
+      "text": "соединяюсь",
+      "steps": [
+        "wait 250"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Поезд прибыл после обрыва",
+      "select": "#train",
+      "text": "Прибыл",
+      "steps": [
+        "wait 1400"
+      ]
+    },
+    {
+      "id": "goal-4",
+      "title": "Линия закрыта",
+      "select": "#line",
+      "text": "линия закрыта",
+      "steps": [
+        "wait 1400"
+      ]
+    }
+  ],
+  "hints": [
+    "Свои события слушают через `addEventListener('move', …)`.",
+    "`onopen` и `onerror` это состояние линии.",
+    "const {left} = JSON.parse(event.data);"
+  ],
+  "solution": "<h2 id=\"train\">Ждём новостей</h2>\n<p>Связь: <span id=\"line\">соединяюсь</span></p>\n\n<script type=\"module\">\n    const train = document.querySelector('#train');\n    const line = document.querySelector('#line');\n    const news = new EventSource('/api/train');\n    news.onopen = () => {\n        line.textContent = 'на связи';\n    };\n    news.onerror = () => {\n        line.textContent = 'соединяюсь';\n    };\n    news.addEventListener('move', event => {\n        const {left} = JSON.parse(event.data);\n        train.textContent = `Через ${left} мин`;\n    });\n    news.addEventListener('arrived', () => {\n        train.textContent = 'Прибыл';\n        line.textContent = 'линия закрыта';\n        news.close();\n    });\n</script>\n<!-- server.js -->\nconst wait = ms => new Promise(done => setTimeout(done, ms));\n\nexport default function (request) {\n    const last = Number(request.headers.get('Last-Event-ID') ?? 0);\n    const news = last === 0\n        ? ['id: 1\\nevent: move\\ndata: {\"left\":3}', 'id: 2\\nevent: move\\ndata: {\"left\":2}']\n        : ['id: 3\\nevent: move\\ndata: {\"left\":1}', 'id: 4\\nevent: arrived\\ndata: {}'];\n    const encoder = new TextEncoder();\n    const body = new ReadableStream({\n        async start(controller) {\n            controller.enqueue(encoder.encode('retry: 800\\n\\n'));\n            for (const item of news) {\n                controller.enqueue(encoder.encode(`${item}\\n\\n`));\n                await wait(80);\n            }\n            controller.close();\n        },\n    });\n    return new Response(body, {headers: {'Content-Type': 'text/event-stream'}});\n}\n",
+  "explanation": "Обрыв случился посередине, но табло продолжило с того же места: браузер сам назвал последнюю новость.",
+  "difficulty": "hard"
+}

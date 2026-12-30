@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "fs-ex-023",
+  "locale": "ru",
+  "revision": 2,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Кот в конверте",
+  "purpose": "Собрать форму с файлом и подписью.",
+  "statement": "По кнопке готов файл `file`. Отправь `POST /api/photos` с полями `photo` (файл) и `title` (текст `Кот`). Сервер ответит строкой, покажи её в `#answer`.",
+  "starterCode": "<button>Отправить кота</button>\n<p id=\"answer\"></p>\n\n<script type=\"module\">\n    document.querySelector('button').onclick = async () => {\n        const file = new File(['meow!'], 'cat.png', {type: 'image/png'});\n        const response = await fetch('/api/photos', {method: 'POST', body: JSON.stringify({file})});\n        document.querySelector('#answer').textContent = await response.text();\n    };\n</script>\n<!-- server.js -->\nexport default async function (request) {\n    if (!request.headers.get('Content-Type')?.startsWith('multipart/form-data')) {\n        return new Response('Жду форму с файлом', {status: 415});\n    }\n    const form = await request.formData();\n    const photo = form.get('photo');\n    return new Response(`${form.get('title')}: ${photo?.name}, ${photo?.size} байт`);\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Сервер получил кота",
+      "select": "#answer",
+      "text": "Кот: cat.png, 5 байт",
+      "steps": [
+        "click button",
+        "wait 50"
+      ]
+    }
+  ],
+  "hints": [
+    "Создай `new FormData()` и добавь два поля.",
+    "Заголовки не нужны.",
+    "form.append('photo', file);"
+  ],
+  "solution": "<button>Отправить кота</button>\n<p id=\"answer\"></p>\n\n<script type=\"module\">\n    document.querySelector('button').onclick = async () => {\n        const file = new File(['meow!'], 'cat.png', {type: 'image/png'});\n        const form = new FormData();\n        form.append('photo', file);\n        form.append('title', 'Кот');\n        const response = await fetch('/api/photos', {method: 'POST', body: form});\n        document.querySelector('#answer').textContent = await response.text();\n    };\n</script>\n<!-- server.js -->\nexport default async function (request) {\n    if (!request.headers.get('Content-Type')?.startsWith('multipart/form-data')) {\n        return new Response('Жду форму с файлом', {status: 415});\n    }\n    const form = await request.formData();\n    const photo = form.get('photo');\n    return new Response(`${form.get('title')}: ${photo?.name}, ${photo?.size} байт`);\n}\n",
+  "explanation": "В одном запросе едут и файл, и обычные поля. С JSON так не выйдет.",
+  "difficulty": "easy"
+}

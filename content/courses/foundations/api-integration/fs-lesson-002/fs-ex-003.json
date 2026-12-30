@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "fs-ex-003",
+  "locale": "ru",
+  "revision": 3,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Белый прямоугольник",
+  "purpose": "Показать загрузку и пустой список.",
+  "statement": "Пока идёт запрос `/api/letters`, в `#screen` должно быть `Загружаю…`. Пришёл пустой список: `Писем нет`. Иначе: `Писем: <число>`. По кнопке письмо добавится и список загрузится снова.",
+  "starterCode": "<button>Прислать письмо</button>\n<p id=\"screen\"></p>\n\n<script type=\"module\">\n    const screen = document.querySelector('#screen');\n\n    async function load() {\n        const letters = await (await fetch('/api/letters')).json();\n        screen.textContent = letters;\n    }\n\n    document.querySelector('button').onclick = async () => {\n        await fetch('/api/letters', {method: 'POST'});\n        await load();\n    };\n    load();\n</script>\n<!-- server.js -->\nconst letters = [];\nconst wait = ms => new Promise(done => setTimeout(done, ms));\n\nexport default async function (request) {\n    await wait(300);\n    if (request.method === 'POST') letters.push('привет');\n    return Response.json(letters);\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Сразу видно загрузку",
+      "select": "#screen",
+      "text": "Загружаю…"
+    },
+    {
+      "id": "goal-2",
+      "title": "Пусто это тоже ответ",
+      "select": "#screen",
+      "text": "Писем нет",
+      "steps": [
+        "wait 400"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Письмо пришло",
+      "select": "#screen",
+      "text": "Писем: 1",
+      "steps": [
+        "wait 400",
+        "click button",
+        "wait 400"
+      ]
+    }
+  ],
+  "hints": [
+    "Текст загрузки ставь до `await`.",
+    "Пустоту видно по `letters.length`.",
+    "screen.textContent = letters.length ? `Писем: ${letters.length}` : 'Писем нет';"
+  ],
+  "solution": "<button>Прислать письмо</button>\n<p id=\"screen\"></p>\n\n<script type=\"module\">\n    const screen = document.querySelector('#screen');\n\n    async function load() {\n        screen.textContent = 'Загружаю…';\n        const letters = await (await fetch('/api/letters')).json();\n        screen.textContent = letters.length ? `Писем: ${letters.length}` : 'Писем нет';\n    }\n\n    document.querySelector('button').onclick = async () => {\n        await fetch('/api/letters', {method: 'POST'});\n        await load();\n    };\n    load();\n</script>\n<!-- server.js -->\nconst letters = [];\nconst wait = ms => new Promise(done => setTimeout(done, ms));\n\nexport default async function (request) {\n    await wait(300);\n    if (request.method === 'POST') letters.push('привет');\n    return Response.json(letters);\n}\n",
+  "explanation": "Порядок важен: сначала слово, потом ожидание.",
+  "difficulty": "easy"
+}

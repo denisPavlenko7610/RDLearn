@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "id": "fs-ex-014",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Ответ на позавчера",
+  "purpose": "Не показывать ответы на старые запросы.",
+  "statement": "Карточки открывают по клику, а первая грузится дольше второй. Нажали обе, и на экране оказалась первая. Отменяй прошлый запрос, когда начинается новый. Отмена не должна ничего писать в `#problem`.",
+  "starterCode": "<button id=\"slow\">Баобаб</button> <button id=\"fast\">Мята</button> <button id=\"lost\">Кактус</button>\n<p id=\"card\"></p>\n<p id=\"problem\"></p>\n\n<script type=\"module\">\n    const card = document.querySelector('#card');\n    const problem = document.querySelector('#problem');\n\n    async function open(name) {\n        try {\n            const response = await fetch(`/api/plants/${name}`);\n            card.textContent = (await response.json()).title;\n        } catch {\n            problem.textContent = 'Не вышло';\n        }\n    }\n\n    document.querySelectorAll('button').forEach(button => {\n        button.onclick = () => open(button.id);\n    });\n</script>\n<!-- server.js -->\nconst wait = ms => new Promise(done => setTimeout(done, ms));\n\nexport default async function (request) {\n    if (request.url.endsWith('lost')) return Response.error();\n    const isSlow = request.url.endsWith('slow');\n    if (isSlow) await wait(200);\n    return Response.json({title: isSlow ? 'Баобаб' : 'Мята'});\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Видна последняя карточка",
+      "select": "#card",
+      "text": "Мята",
+      "steps": [
+        "click #slow",
+        "click #fast",
+        "wait 400"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Отмена не похожа на ошибку",
+      "select": "#problem:empty",
+      "count": 1,
+      "steps": [
+        "click #slow",
+        "click #fast",
+        "wait 400"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Настоящая ошибка видна",
+      "select": "#problem",
+      "text": "Не вышло",
+      "steps": [
+        "click #lost",
+        "wait 100"
+      ]
+    }
+  ],
+  "hints": [
+    "Держи `AbortController` в переменной снаружи.",
+    "Передай `signal` в `fetch`.",
+    "if (error.name !== 'AbortError') problem.textContent = 'Не вышло';"
+  ],
+  "solution": "<button id=\"slow\">Баобаб</button> <button id=\"fast\">Мята</button> <button id=\"lost\">Кактус</button>\n<p id=\"card\"></p>\n<p id=\"problem\"></p>\n\n<script type=\"module\">\n    const card = document.querySelector('#card');\n    const problem = document.querySelector('#problem');\n    let last = new AbortController();\n\n    async function open(name) {\n        last.abort();\n        last = new AbortController();\n        try {\n            const response = await fetch(`/api/plants/${name}`, {signal: last.signal});\n            card.textContent = (await response.json()).title;\n        } catch (error) {\n            if (error.name !== 'AbortError') problem.textContent = 'Не вышло';\n        }\n    }\n\n    document.querySelectorAll('button').forEach(button => {\n        button.onclick = () => open(button.id);\n    });\n</script>\n<!-- server.js -->\nconst wait = ms => new Promise(done => setTimeout(done, ms));\n\nexport default async function (request) {\n    if (request.url.endsWith('lost')) return Response.error();\n    const isSlow = request.url.endsWith('slow');\n    if (isSlow) await wait(200);\n    return Response.json({title: isSlow ? 'Баобаб' : 'Мята'});\n}\n",
+  "explanation": "Отменять полезно и при уходе со страницы: ответ всё равно некому читать.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "id": "fs-ex-032",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Одна дверь для запросов",
+  "purpose": "Собрать общую функцию для всех запросов.",
+  "statement": "Напиши `api(url, method, body)`. С телом шли JSON и заголовок. Ответ `204`: верни `null`. Удача: верни JSON. Ошибка: брось `Error`, где текст это `title` из ответа. Кнопки уже пользуются твоей функцией.",
+  "starterCode": "<button id=\"read\">Прочитать</button> <button id=\"create\">Создать</button>\n<button id=\"delete\">Удалить</button> <button id=\"fail\">Заказать суп</button>\n<p id=\"out\"></p>\n\n<script type=\"module\">\n    async function api(url, method = 'GET', body) {\n        const response = await fetch(url, {method});\n        return response.json();\n    }\n\n    const out = document.querySelector('#out');\n    const actions = {\n        read: async () => (await api('/api/orders/1')).drink,\n        create: async () => (await api('/api/orders', 'POST', {drink: 'чай'})).message,\n        delete: async () => String(await api('/api/orders/1', 'DELETE')),\n        fail: async () => (await api('/api/orders', 'POST', {drink: 'суп'})).message,\n    };\n    document.querySelectorAll('button').forEach(button => {\n        button.onclick = async () => {\n            try {\n                out.textContent = await actions[button.id]();\n            } catch (error) {\n                out.textContent = `Беда: ${error.message}`;\n            }\n        };\n    });\n</script>\n<!-- server.js -->\nexport default async function (request) {\n    if (request.method === 'DELETE') return new Response(null, {status: 204});\n    if (request.method === 'GET') return Response.json({id: 1, drink: 'какао'});\n    if (request.headers.get('Content-Type') !== 'application/json') {\n        return Response.json({title: 'Нужен JSON'}, {status: 415});\n    }\n    const {drink} = await request.json();\n    return drink === 'суп'\n        ? Response.json({title: 'Суп это не напиток'}, {status: 400})\n        : Response.json({message: `записали: ${drink}`}, {status: 201});\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Чтение",
+      "select": "#out",
+      "text": "какао",
+      "steps": [
+        "click #read",
+        "wait 50"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Отправка",
+      "select": "#out",
+      "text": "записали: чай",
+      "steps": [
+        "click #create",
+        "wait 50"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Удаление без тела",
+      "select": "#out",
+      "text": "null",
+      "steps": [
+        "click #delete",
+        "wait 50"
+      ]
+    },
+    {
+      "id": "goal-4",
+      "title": "Ошибка с понятным текстом",
+      "select": "#out",
+      "text": "Беда: Суп это не напиток",
+      "steps": [
+        "click #fail",
+        "wait 50"
+      ]
+    }
+  ],
+  "hints": [
+    "Тело нужно, только если `body !== undefined`.",
+    "Сначала проверь `204`: читать там нечего.",
+    "throw new Error(answer.title);"
+  ],
+  "solution": "<button id=\"read\">Прочитать</button> <button id=\"create\">Создать</button>\n<button id=\"delete\">Удалить</button> <button id=\"fail\">Заказать суп</button>\n<p id=\"out\"></p>\n\n<script type=\"module\">\n    async function api(url, method = 'GET', body) {\n        const response = await fetch(url, body === undefined ? {method} : {\n            method,\n            headers: {'Content-Type': 'application/json'},\n            body: JSON.stringify(body),\n        });\n        if (response.status === 204) return null;\n        const answer = await response.json();\n        if (!response.ok) throw new Error(answer.title);\n        return answer;\n    }\n\n    const out = document.querySelector('#out');\n    const actions = {\n        read: async () => (await api('/api/orders/1')).drink,\n        create: async () => (await api('/api/orders', 'POST', {drink: 'чай'})).message,\n        delete: async () => String(await api('/api/orders/1', 'DELETE')),\n        fail: async () => (await api('/api/orders', 'POST', {drink: 'суп'})).message,\n    };\n    document.querySelectorAll('button').forEach(button => {\n        button.onclick = async () => {\n            try {\n                out.textContent = await actions[button.id]();\n            } catch (error) {\n                out.textContent = `Беда: ${error.message}`;\n            }\n        };\n    });\n</script>\n<!-- server.js -->\nexport default async function (request) {\n    if (request.method === 'DELETE') return new Response(null, {status: 204});\n    if (request.method === 'GET') return Response.json({id: 1, drink: 'какао'});\n    if (request.headers.get('Content-Type') !== 'application/json') {\n        return Response.json({title: 'Нужен JSON'}, {status: 415});\n    }\n    const {drink} = await request.json();\n    return drink === 'суп'\n        ? Response.json({title: 'Суп это не напиток'}, {status: 400})\n        : Response.json({message: `записали: ${drink}`}, {status: 201});\n}\n",
+  "explanation": "Вход, повторы и общий вид ошибок потом добавишь сюда же, и весь сайт получит их сразу.",
+  "difficulty": "medium"
+}
