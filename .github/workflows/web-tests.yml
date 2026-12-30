@@ -8,6 +8,11 @@ on:
 permissions:
   contents: read
 
+# One full check at a time: of the commits that wait, only the newest is checked.
+concurrency:
+  group: web-tests-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   web-quality:
     name: Web quality and artifact limits
@@ -15,8 +20,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-        with:
-          lfs: true
+      - uses: ./.github/actions/binary-files
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -61,8 +65,7 @@ jobs:
       VITE_VISIT_COUNTER: 'on'
     steps:
       - uses: actions/checkout@v4
-        with:
-          lfs: true
+      - uses: ./.github/actions/binary-files
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -109,8 +112,7 @@ jobs:
           - { browser: webkit, part: 3/3 }
     steps:
       - uses: actions/checkout@v4
-        with:
-          lfs: true
+      - uses: ./.github/actions/binary-files
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -149,8 +151,7 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-        with:
-          lfs: true
+      - uses: ./.github/actions/binary-files
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -181,8 +182,7 @@ jobs:
       BEACON_TEST_SERVER: Host=localhost;Username=beacon;Password=beacon
     steps:
       - uses: actions/checkout@v4
-        with:
-          lfs: true
+      - uses: ./.github/actions/binary-files
       - uses: actions/setup-node@v4
         with:
           node-version: 24

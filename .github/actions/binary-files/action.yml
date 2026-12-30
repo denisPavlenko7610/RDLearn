@@ -1,0 +1,16 @@
+name: Binary files
+description: Puts pictures, sounds, fonts and archives from Git LFS in place. The cache saves the monthly LFS traffic of the repository.
+
+runs:
+  using: composite
+  steps:
+    - id: list
+      shell: bash
+      run: echo "hash=$(git lfs ls-files --long | cut -d' ' -f1 | sort -u | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+    - uses: actions/cache@v4
+      with:
+        path: .git/lfs
+        key: lfs-${{ steps.list.outputs.hash }}
+        restore-keys: lfs-
+    - shell: bash
+      run: git lfs pull
