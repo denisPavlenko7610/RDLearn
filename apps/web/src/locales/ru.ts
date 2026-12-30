@@ -136,8 +136,17 @@ export const ru = {
         link: 'Сделать донат',
         report: 'Сообщить об ошибке на GitHub (нужен аккаунт)',
         visitors: (month: string, total: number) => `Посетителей за ${month} — ${total}.`,
-        frequency: (once: number, few: number, many: number, returned: number) =>
-            `Заходили 1 день: ${once}, 2–4 дня: ${few}, 5 дней и больше: ${many}. Из прошлых месяцев вернулись: ${returned}.`,
+        cloudUsageTitle: 'Бесплатный лимит Firebase',
+        cloudUsageKinds: {reads: 'Чтений', writes: 'Записей', deletes: 'Удалений'},
+        cloudUsageToday: (kind: string, used: number, limit: number, remaining: number) =>
+            `${kind} сегодня: ${used.toLocaleString('ru-RU')} из ${limit.toLocaleString('ru-RU')}, осталось ${remaining.toLocaleString('ru-RU')}.`,
+        cloudUsageStored: (used: number, limit: number, remaining: number) => {
+            const size = (bytes: number) =>
+                new Intl.NumberFormat('ru-RU', {maximumFractionDigits: 1}).format(bytes / (1024 * 1024));
+            return `Прогресс и настройки учеников занимают ${size(used)} МиБ из ${size(limit)}, осталось ${size(remaining)} МиБ.`;
+        },
+        cloudUsageNote:
+            'Google отдаёт эти числа с опозданием на несколько минут, а дневной счёт начинает заново в полночь по Калифорнии: в 10 утра по Киеву.',
         pagesUsageTitle: 'Состав публикации Cloudflare Pages',
         pagesUsageWeb: 'Сайт',
         pagesUsageRunner: 'Runner',
@@ -324,7 +333,9 @@ export const ru = {
         total: (subject: string) => `Общий прогресс: ${subject}`,
         name: (number: number, title: string) => `Уровень ${number}. ${title}`,
         position: (numbers: number[], total: number) =>
-            numbers.length > 1 ? `Уровни ${numbers[0]}–${numbers.at(-1)} из ${total}` : `Уровень ${numbers[0]} из ${total}`,
+            numbers.length > 1
+                ? `Уровни ${numbers[0]}–${numbers.at(-1)} из ${total}`
+                : `Уровень ${numbers[0]} из ${total}`,
         states: {
             done: 'Пройден',
             open: 'Открыт',

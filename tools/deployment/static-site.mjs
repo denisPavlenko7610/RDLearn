@@ -15,7 +15,7 @@ import { findPack, packsMetaName } from "../../apps/web/src/learning/content/exe
 const root = fileURLToPath(new URL("../../", import.meta.url));
 export const webDist = path.join(root, "apps/web/dist");
 export const staticSite = path.join(root, "dist/static-site");
-const visitsWorker = path.join(root, "tools/deployment/pages/visits-worker.js");
+const siteWorker = path.join(root, "tools/deployment/pages/site-worker.js");
 
 /** Pages without generated HTML of their own; must match the list in Program.cs. */
 export const clientRoutes = [
@@ -103,11 +103,11 @@ export function buildStaticSite(source = webDist, target = staticSite) {
     writeFileSync(path.join(target, `${route}.html`), shell);
   }
 
-  // The visit counter (ADR-019). Every other address stays a free static request.
-  cpSync(visitsWorker, path.join(target, "_worker.js"));
+  // The visit counter (ADR-019) and the free quota of Firestore (ADR-037). Every other address stays a free static request.
+  cpSync(siteWorker, path.join(target, "_worker.js"));
   writeFileSync(
     path.join(target, "_routes.json"),
-    JSON.stringify({ version: 1, include: ["/api/v1/visits"], exclude: [] }),
+    JSON.stringify({ version: 1, include: ["/api/v1/visits", "/api/v1/cloud-usage"], exclude: [] }),
   );
 
   // A root 404.html also turns off the Pages fallback that answers unknown paths with 200.

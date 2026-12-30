@@ -1,0 +1,174 @@
+// The code of the static site: the visit counter (ADR-019) and the free quota of Firestore (ADR-037).
+// static-site.mjs publishes this file as _worker.js, and _routes.json sends it only these two addresses.
+// Without the VISITS binding or the FIREBASE_USAGE_KEY secret the address answers 503.
+const visitsAddress = "/api/v1/visits";
+const quotaAddress = "/api/v1/cloud-usage";
+
+/** The browser says only which step it made this month; no identifier or date is received. */
+const steps = {
+  new: "once = once + 1",
+  back: "once = once + 1, returned = returned + 1",
+  few: "once = MAX(once - 1, 0), few = few + 1",
+  many: "few = MAX(few - 1, 0), many = many + 1",
+};
+
+const schema =
+  "CREATE TABLE IF NOT EXISTS months (month TEXT PRIMARY KEY, once INTEGER NOT NULL DEFAULT 0, " +
+  "few INTEGER NOT NULL DEFAULT 0, many INTEGER NOT NULL DEFAULT 0, returned INTEGER NOT NULL DEFAULT 0)";
+
+const reply = (status, body) =>
+  new Response(body === undefined ? null : JSON.stringify(body), {
+    status,
+    headers: {
+      "Cache-Control": "no-store",
+      "Content-Type": "application/json",
+      "X-Content-Type-Options": "nosniff",
+    },
+  });
+
+async function answerVisits(request, env, origin) {
+  if (!env.VISITS) return reply(503);
+  const database = env.VISITS;
+
+  if (request.method === "GET") {
+    await database.prepare(schema).run();
+    const { results } = await database
+      .prepare("SELECT month, once, few, many, returned FROM months ORDER BY month DESC LIMIT 2")
+      .all();
+    return reply(200, { months: results });
+  }
+
+  if (request.method !== "POST") return reply(405);
+  // Another site must not add numbers through its visitors' browsers.
+  if (request.headers.get("Origin") !== origin) return reply(403);
+  const step = await request.text();
+  if (!Object.hasOwn(steps, step)) return reply(400);
+
+  const month = new Date().toISOString().slice(0, 7);
+  await database.batch([
+    database.prepare(schema),
+    database.prepare("INSERT OR IGNORE INTO months (month) VALUES (?)").bind(month),
+    database.prepare(`UPDATE months SET ${steps[step]} WHERE month = ?`).bind(month),
+  ]);
+  return reply(204);
+}
+
+const quotaSeconds = 15 * 60;
+const metric = (name) => `metric.type="firestore.googleapis.com/${name}"`;
+
+const base64url = (bytes) =>
+  btoa(String.fromCharCode(...new Uint8Array(bytes)))
+    .replaceAll("+", "-")
+    .replaceAll("/", "_")
+    .replaceAll("=", "");
+
+/** A short-lived token that may only read statistics, whatever else the account is allowed. */
+async function getToken(key, now) {
+  const encode = (value) => base64url(new TextEncoder().encode(JSON.stringify(value)));
+  const issuedAt = Math.floor(now / 1000);
+  const unsigned = `${encode({ alg: "RS256", typ: "JWT" })}.${encode({
+    iss: key.client_email,
+    scope: "https://www.googleapis.com/auth/monitoring.read",
+    aud: "https://oauth2.googleapis.com/token",
+    iat: issuedAt,
+    exp: issuedAt + 600,
+  })}`;
+  const algorithm = { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" };
+  const pem = key.private_key.replace(/-----[^-]+-----|\s/g, "");
+  const bytes = Uint8Array.from(atob(pem), (character) => character.charCodeAt(0));
+  const privateKey = await crypto.subtle.importKey("pkcs8", bytes, algorithm, false, ["sign"]);
+  const signature = await crypto.subtle.sign(algorithm, privateKey, new TextEncoder().encode(unsigned));
+  const response = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    body: new URLSearchParams({
+      grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
+      assertion: `${unsigned}.${base64url(signature)}`,
+    }),
+  });
+  if (!response.ok) throw new Error(`Google token: ${response.status}`);
+  return (await response.json()).access_token;
+}
+
+/** Google starts a new day of the quota at midnight in California. */
+export function quotaDayStart(now) {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Los_Angeles",
+    hourCycle: "h23",
+    hour: "numeric",
+    minute: "numeric",
+    second: "numeric",
+  }).formatToParts(now);
+  const [hours, minutes, seconds] = ["hour", "minute", "second"].map((type) =>
+    Number(parts.find((part) => part.type === type).value),
+  );
+  return Math.floor(now / 1000) * 1000 - (hours * 3600 + minutes * 60 + seconds) * 1000;
+}
+
+const valueOf = ({ value }) => Number(value.int64Value ?? value.doubleValue ?? 0);
+
+async function readQuota(key, now) {
+  const token = await getToken(key, now);
+  const list = async (name, start, extra = {}) => {
+    const query = new URLSearchParams({
+      filter: metric(name),
+      "interval.startTime": new Date(start).toISOString(),
+      "interval.endTime": new Date(now).toISOString(),
+      ...extra,
+    });
+    const response = await fetch(
+      `https://monitoring.googleapis.com/v3/projects/${key.project_id}/timeSeries?${query}`,
+      { headers: { Authorization: `Bearer ${token}` } },
+    );
+    if (!response.ok) throw new Error(`Google monitoring: ${response.status}`);
+    return (await response.json()).timeSeries ?? [];
+  };
+  // Every series holds its own points; the newest one comes first.
+  const countToday = async (name) => {
+    const start = quotaDayStart(now);
+    const series = await list(name, start, {
+      "aggregation.alignmentPeriod": `${Math.max(60, Math.ceil((now - start) / 1000))}s`,
+      "aggregation.perSeriesAligner": "ALIGN_SUM",
+      "aggregation.crossSeriesReducer": "REDUCE_SUM",
+    });
+    return series.flatMap(({ points }) => points).reduce((sum, point) => sum + valueOf(point), 0);
+  };
+  const storedBytes = async () => {
+    const series = await list("storage/data_and_index_storage_bytes", now - 3 * 24 * 3600 * 1000);
+    return series.length ? series.reduce((sum, { points }) => sum + valueOf(points[0]), 0) : null;
+  };
+  const [reads, writes, deletes, bytes] = await Promise.all([
+    countToday("document/read_count"),
+    countToday("document/write_count"),
+    countToday("document/delete_count"),
+    storedBytes(),
+  ]);
+  return { reads, writes, deletes, bytes };
+}
+
+async function answerQuota(request, env, context) {
+  if (!env.FIREBASE_USAGE_KEY) return reply(503);
+  if (request.method !== "GET") return reply(405);
+  // One answer serves everybody for a quarter of an hour, so visitors cannot use up the limits of Google.
+  const cacheKey = new Request(new URL(quotaAddress, request.url));
+  const saved = await caches.default.match(cacheKey);
+  if (saved) return saved;
+  try {
+    const response = reply(200, await readQuota(JSON.parse(env.FIREBASE_USAGE_KEY), Date.now()));
+    response.headers.set("Cache-Control", `public, max-age=${quotaSeconds}`);
+    context.waitUntil(caches.default.put(cacheKey, response.clone()));
+    return response;
+  } catch (error) {
+    // The message has a status only: neither the key nor the answer of Google may reach the log.
+    console.error(error instanceof SyntaxError ? "FIREBASE_USAGE_KEY is not JSON" : error.message);
+    return reply(502);
+  }
+}
+
+export default {
+  async fetch(request, env, context) {
+    const { pathname, origin } = new URL(request.url);
+    if (pathname === visitsAddress) return answerVisits(request, env, origin);
+    if (pathname === quotaAddress) return answerQuota(request, env, context);
+    return env.ASSETS.fetch(request);
+  },
+};

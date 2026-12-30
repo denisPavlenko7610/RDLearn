@@ -10,7 +10,7 @@
 
 ## Решение
 
-Функция Pages `/api/v1/visits` и база D1 (`tools/deployment/pages/visits-worker.js`). Браузер хранит в localStorage
+Функция Pages `/api/v1/visits` и база D1 (`tools/deployment/pages/site-worker.js`). Браузер хранит в localStorage
 месяц, дату и число дней и отправляет один из шагов: `new`, `back`, `few` (2-й день месяца), `many` (5-й). В базе —
 только четыре числа на месяц. Cookie, идентификаторов и IP нет. Выключатель в настройках и Do Not Track отменяют счёт.
 
