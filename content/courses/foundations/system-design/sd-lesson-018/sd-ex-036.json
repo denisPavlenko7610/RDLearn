@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "sd-ex-036",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Что сломается первым",
+  "purpose": "Найти узкое место при росте нагрузки.",
+  "statement": "Для каждой части известно, сколько запросов приходит сейчас (`load`) и сколько она держит (`limit`). Нагрузка растёт одинаково для всех. Выведи имя части, которая сломается первой, и во сколько раз вырастет нагрузка к этому моменту, один знак после запятой.",
+  "starterCode": "const parts = [\n    { name: \"меню\", load: 9000, limit: 80_000 },\n    { name: \"заказы\", load: 120, limit: 2000 },\n    { name: \"положения\", load: 33_000, limit: 50_000 },\n];\n\nconst worst = parts.reduce((worst, part) => part.limit < worst.limit ? part : worst);\nconsole.log(worst.name);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "положения\n1.5\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ name: \"положения\", load: 33_000, limit: 50_000 }",
+          "to": "{ name: \"положения\", load: 33_000, limit: 500_000 }"
+        }
+      ],
+      "expectedStdout": "меню\n8.9\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ name: \"заказы\", load: 120, limit: 2000 }",
+          "to": "{ name: \"заказы\", load: 120, limit: 130 }"
+        }
+      ],
+      "expectedStdout": "заказы\n1.1\n"
+    }
+  ],
+  "hints": [
+    "Запас части: `limit / load`.",
+    "Первой ломается та, у которой запас меньше.",
+    "parts.reduce((worst, part) => part.limit / part.load < worst.limit / worst.load ? part : worst)"
+  ],
+  "solution": "const parts = [\n    { name: \"меню\", load: 9000, limit: 80_000 },\n    { name: \"заказы\", load: 120, limit: 2000 },\n    { name: \"положения\", load: 33_000, limit: 50_000 },\n];\n\nconst worst = parts.reduce((worst, part) =>\n    part.limit / part.load < worst.limit / worst.load ? part : worst);\nconsole.log(worst.name);\nconsole.log((worst.limit / worst.load).toFixed(1));\n",
+  "explanation": "С этого числа начинают разговор о росте: чинят не всё, а первое.",
+  "difficulty": "medium"
+}

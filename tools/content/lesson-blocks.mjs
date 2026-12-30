@@ -9,6 +9,7 @@ import { isRunnerLanguage } from '../../packages/runner-protocol/languages.ts';
 import { parseDiagram } from '../../apps/web/src/learning/visual/diagram.ts';
 import { parsePlane } from '../../apps/web/src/learning/visual/planes.ts';
 import { parseJoin, parseQuery } from '../../apps/web/src/learning/visual/tables.ts';
+import { parseCapacity } from '../../apps/web/src/learning/visual/capacity.ts';
 import { parsePrompt } from '../../apps/web/src/learning/visual/prompt.ts';
 import { parseWalk } from '../../apps/web/src/learning/visual/walk.ts';
 import { findTerminalMistake } from '../../apps/web/src/learning/visual/terminal.ts';
@@ -93,6 +94,9 @@ export function findLessonProblems(markdown, status, { runnable = true } = {}) {
   }
   if (blocks.some((block) => block.language === 'prompt' && !parsePrompt(block.source))) {
     problems.push('has a prompt block without a task, "---", 2-6 lines "name | text | without | with" or a ">" caption');
+  }
+  if (blocks.some((block) => block.language === 'capacity' && !parseCapacity(block.source))) {
+    problems.push('has a capacity block without a task, "load", "budget", lines "name | 1..5 | each | price | stops %" or a ">" caption, or its task cannot be solved');
   }
   if (blocks.some((block) => block.language === 'walk' && !parseWalk(block.source))) {
     problems.push('has a walk block without a text, "---" and pairs of a note and "> 1-3, 7", the lines it speaks of');

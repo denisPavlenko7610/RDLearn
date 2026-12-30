@@ -200,6 +200,11 @@ export const modulePlaces: Readonly<Record<string, PlaceId>> = {
     'ng-signals': 'radioTower',
     'ng-services': 'port',
     'ng-application': 'flightTower',
+    // system-design
+    'sd-size': 'scales',
+    'sd-data': 'storehouse',
+    'sd-failure': 'dam',
+    'sd-cases': 'bureau',
     // postgresql
     'pg-start': 'storehouse',
     'pg-query': 'archive',

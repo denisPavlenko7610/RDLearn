@@ -1,3 +1,4 @@
+import {LessonCapacity} from './LessonCapacity';
 import {LessonDiagram} from './LessonDiagram';
 import {LessonJoin} from './LessonJoin';
 import {LessonPlane} from './LessonPlane';
@@ -6,6 +7,7 @@ import {LessonQuery} from './LessonQuery';
 import {LessonTerminal} from './LessonTerminal';
 import {LessonSteps} from './LessonSteps';
 import {LessonWalk} from './LessonWalk';
+import {parseCapacity} from './capacity.ts';
 import {parseDiagram} from './diagram.ts';
 import type {VisualKind} from './kinds.ts';
 import {parsePlane} from './planes.ts';
@@ -36,6 +38,10 @@ export default function LessonVisual({kind, name, source}: {kind: VisualKind; na
     if (kind === 'prompt') {
         const picture = parsePrompt(source);
         return picture && <LessonPrompt picture={picture} />;
+    }
+    if (kind === 'capacity') {
+        const picture = parseCapacity(source);
+        return picture && <LessonCapacity picture={picture} />;
     }
     if (kind === 'walk') {
         const walk = parseWalk(source);

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "sd-ex-009",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Листок со временем",
+  "purpose": "Добавить срок жизни к записи в кэше.",
+  "statement": "Кэш хранит `{ value, until }`. Допиши `read(key, now)`: верни значение, если срок ещё не вышел (`now < until`), иначе `null`.",
+  "starterCode": "const cache = new Map([[\"чай\", { value: 80, until: 100 }]]);\n\nfunction read(key, now) {\n    const entry = cache.get(key);\n    return entry ? entry.value : null;\n}\n\nconsole.log([read(\"чай\", 50), read(\"чай\", 100), read(\"кофе\", 1)]);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "[ 80, null, null ]\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[read(\"чай\", 50), read(\"чай\", 100), read(\"кофе\", 1)]",
+          "to": "[read(\"чай\", 99), read(\"чай\", 101)]"
+        }
+      ],
+      "expectedStdout": "[ 80, null ]\n"
+    }
+  ],
+  "hints": [
+    "Запись может и не найтись.",
+    "Проверь `now < entry.until`.",
+    "return entry && now < entry.until ? entry.value : null;"
+  ],
+  "solution": "const cache = new Map([[\"чай\", { value: 80, until: 100 }]]);\n\nfunction read(key, now) {\n    const entry = cache.get(key);\n    return entry && now < entry.until ? entry.value : null;\n}\n\nconsole.log([read(\"чай\", 50), read(\"чай\", 100), read(\"кофе\", 1)]);\n",
+  "explanation": "Старую запись можно и удалить сразу, но и без этого она никому не покажется.",
+  "difficulty": "easy"
+}

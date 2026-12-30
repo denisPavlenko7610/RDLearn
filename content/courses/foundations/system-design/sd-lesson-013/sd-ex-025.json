@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "sd-ex-025",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Кто полез в чужое",
+  "purpose": "Найти нарушение границ между частями.",
+  "statement": "У каждой таблицы есть хозяин. Выведи нарушения: строки `кто -> таблица`, где сервис обращается к таблице, которой не владеет.",
+  "starterCode": "const owners = { orders: \"заказы\", stock: \"склад\", routes: \"доставка\" };\nconst queries = [[\"заказы\", \"orders\"], [\"доставка\", \"orders\"], [\"склад\", \"stock\"], [\"заказы\", \"routes\"]];\n\nfor (const [service, table] of queries) {\n    console.log(`${service} -> ${table}`);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "доставка -> orders\nзаказы -> routes\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "orders: \"заказы\"",
+          "to": "orders: \"доставка\""
+        }
+      ],
+      "expectedStdout": "заказы -> orders\nзаказы -> routes\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[\"заказы\", \"orders\"], [\"доставка\", \"orders\"]",
+          "to": "[\"заказы\", \"stock\"], [\"склад\", \"orders\"]"
+        }
+      ],
+      "expectedStdout": "заказы -> stock\nсклад -> orders\nзаказы -> routes\n"
+    }
+  ],
+  "hints": [
+    "Хозяин таблицы: `owners[table]`.",
+    "Нарушение, если `service !== owners[table]`.",
+    "if (owners[table] !== service) console.log(`${service} -> ${table}`);"
+  ],
+  "solution": "const owners = { orders: \"заказы\", stock: \"склад\", routes: \"доставка\" };\nconst queries = [[\"заказы\", \"orders\"], [\"доставка\", \"orders\"], [\"склад\", \"stock\"], [\"заказы\", \"routes\"]];\n\nfor (const [service, table] of queries) {\n    if (owners[table] !== service) console.log(`${service} -> ${table}`);\n}\n",
+  "explanation": "Такую проверку ставят в CI, и границы держатся сами.",
+  "difficulty": "easy"
+}

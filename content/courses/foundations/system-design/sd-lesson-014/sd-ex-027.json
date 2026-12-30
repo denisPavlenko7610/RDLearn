@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "sd-ex-027",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Код из номера",
+  "purpose": "Прочитать короткий код обратно в номер.",
+  "statement": "Допиши `decode(code)`: переведи код из 62 знаков обратно в число.",
+  "starterCode": "const alphabet = \"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz\";\n\nfunction decode(code) {\n    let id = 0;\n    for (const char of code) {\n        id += alphabet.indexOf(char);\n    }\n    return id;\n}\n\nconsole.log(decode(\"10\"));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "62\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "decode(\"10\")",
+          "to": "decode(\"Z\")"
+        }
+      ],
+      "expectedStdout": "35\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "decode(\"10\")",
+          "to": "decode(\"8M0kX\")"
+        }
+      ],
+      "expectedStdout": "123456789\n"
+    }
+  ],
+  "hints": [
+    "Место буквы: `alphabet.indexOf(char)`.",
+    "Для каждого знака умножь накопленное на 62 и прибавь место.",
+    "id = id * 62 + alphabet.indexOf(char);"
+  ],
+  "solution": "const alphabet = \"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz\";\n\nfunction decode(code) {\n    let id = 0;\n    for (const char of code) {\n        id = id * 62 + alphabet.indexOf(char);\n    }\n    return id;\n}\n\nconsole.log(decode(\"10\"));\n",
+  "explanation": "Та же идея, что у двоичных чисел, только цифр шестьдесят две.",
+  "difficulty": "easy"
+}

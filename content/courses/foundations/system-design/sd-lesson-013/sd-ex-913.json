@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "sd-ex-913",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Гвоздь за три дня",
+  "purpose": "Найти части, которые всегда меняют вместе.",
+  "request": {
+    "programId": "nail-three-days",
+    "speaker": "mark",
+    "mood": "thinking",
+    "text": "Двадцать отделов, а бумаги они всегда меняют парами. Подозреваю, что некоторых зря разделили. Посмотри, кто с кем чаще всего правит одно и то же, и посадим их вместе.",
+    "after": {
+      "mood": "laugh",
+      "text": "Заказы и цены. Посадил рядом. Они молча обменялись гвоздём."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Для каждого изменения перебери все пары внутри него. Имена в паре отсортируй, чтобы «А+Б» и «Б+А» были одной парой."
+    }
+  },
+  "statement": "В `changes` перечислены сервисы, которые меняли вместе. Найди пару, которая встречается чаще всех, и выведи `имя+имя: сколько раз`. Имена в паре по алфавиту.",
+  "starterCode": "const changes = [\n    [\"заказы\", \"цены\"],\n    [\"доставка\"],\n    [\"цены\", \"заказы\", \"склад\"],\n    [\"склад\", \"цены\"],\n    [\"цены\", \"заказы\"],\n];\n\nconst counts = {};\nfor (const change of changes) {\n    const pair = change.join(\"+\");\n    counts[pair] = (counts[pair] ?? 0) + 1;\n}\nconst [pair, times] = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];\nconsole.log(`${pair}: ${times}`);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "заказы+цены: 3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"склад\", \"цены\"]",
+          "to": "[\"склад\", \"доставка\"]"
+        },
+        {
+          "from": "[\"доставка\"]",
+          "to": "[\"доставка\", \"склад\"]"
+        },
+        {
+          "from": "[\"цены\", \"заказы\", \"склад\"]",
+          "to": "[\"доставка\", \"заказы\", \"склад\"]"
+        }
+      ],
+      "expectedStdout": "доставка+склад: 3\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[\"доставка\"]",
+          "to": "[\"цены\", \"склад\"]"
+        },
+        {
+          "from": "[\"заказы\", \"цены\"]",
+          "to": "[\"цены\", \"склад\"]"
+        }
+      ],
+      "expectedStdout": "склад+цены: 4\n"
+    }
+  ],
+  "hints": [
+    "Отсортируй копию списка: `[...change].sort()`.",
+    "Два цикла: `i` и `j = i + 1`.",
+    "counts[pair] = (counts[pair] ?? 0) + 1;"
+  ],
+  "solution": "const changes = [\n    [\"заказы\", \"цены\"],\n    [\"доставка\"],\n    [\"цены\", \"заказы\", \"склад\"],\n    [\"склад\", \"цены\"],\n    [\"цены\", \"заказы\"],\n];\n\nconst counts = {};\nfor (const change of changes) {\n    const names = [...change].sort();\n    for (let i = 0; i < names.length; i++)\n        for (let j = i + 1; j < names.length; j++) {\n            const pair = `${names[i]}+${names[j]}`;\n            counts[pair] = (counts[pair] ?? 0) + 1;\n        }\n}\nconst [pair, times] = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];\nconsole.log(`${pair}: ${times}`);\n",
+  "explanation": "Это change coupling, считают его по истории Git. Самый честный способ увидеть неверную границу.",
+  "difficulty": "hard"
+}

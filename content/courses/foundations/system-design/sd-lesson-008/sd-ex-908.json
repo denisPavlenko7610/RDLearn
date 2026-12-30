@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "sd-ex-908",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Счётчик без связи",
+  "purpose": "Посчитать общее число, когда площадки считали порознь.",
+  "request": {
+    "programId": "offline-counter",
+    "speaker": "delta",
+    "mood": "happy",
+    "text": "Две кассы считали гостей без связи. Если сложить их числа, кто-то посчитан дважды: до обрыва они уже знали друг о друге. Сделай счётчик, который не врёт. Я устала извиняться за чужую арифметику.",
+    "after": {
+      "mood": "laugh",
+      "text": "Гостей ровно тридцать. Одного я точно помню, он пел."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "У каждой кассы своё число в общем объекте. Объединяя, бери по каждой кассе большее, а потом сложи."
+    }
+  },
+  "statement": "Каждая площадка хранит, сколько гостей посчитала каждая касса, как она это знает. Объедини `north` и `south`: по каждой кассе возьми большее. Выведи сумму.",
+  "starterCode": "const north = { север: 20, юг: 5 };\nconst south = { север: 12, юг: 10 };\n\nconst sum = counts => Object.values(counts).reduce((total, count) => total + count, 0);\nconsole.log(sum(north) + sum(south));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "30\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ север: 20, юг: 5 }",
+          "to": "{ север: 7, юг: 5 }"
+        }
+      ],
+      "expectedStdout": "22\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ север: 12, юг: 10 }",
+          "to": "{ север: 12, юг: 30, порт: 4 }"
+        }
+      ],
+      "expectedStdout": "54\n"
+    }
+  ],
+  "hints": [
+    "Касса увеличивает только своё число, поэтому большее всегда новее.",
+    "Объединённые числа сложи.",
+    "Object.values(merged).reduce((sum, count) => sum + count, 0)"
+  ],
+  "solution": "const north = { север: 20, юг: 5 };\nconst south = { север: 12, юг: 10 };\n\nconst sum = counts => Object.values(counts).reduce((total, count) => total + count, 0);\nconst merged = { ...north };\nfor (const [name, count] of Object.entries(south)) merged[name] = Math.max(merged[name] ?? 0, count);\nconsole.log(sum(merged));\n",
+  "explanation": "Это G-Counter, простейший CRDT. Объединять можно сколько угодно раз и в любом порядке, ответ не изменится.",
+  "difficulty": "hard"
+}

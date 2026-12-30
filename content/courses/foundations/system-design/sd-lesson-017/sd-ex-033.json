@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "sd-ex-033",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Песок кончился",
+  "purpose": "Освободить места, за которые не заплатили.",
+  "statement": "Выведи номера мест, которые сейчас можно продать: не проданы, и срок `until` уже прошёл (`until <= now`).",
+  "starterCode": "const now = 100;\nconst seats = [\n    { id: 1, sold: true, until: 0 },\n    { id: 2, sold: false, until: 150 },\n    { id: 3, sold: false, until: 90 },\n    { id: 4, sold: false, until: 0 },\n];\n\nconst free = seats.filter(seat => !seat.sold);\nconsole.log(free.map(seat => seat.id).join(\" \"));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "3 4\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "now = 100",
+          "to": "now = 50"
+        }
+      ],
+      "expectedStdout": "4\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "now = 100",
+          "to": "now = 200"
+        }
+      ],
+      "expectedStdout": "2 3 4\n"
+    }
+  ],
+  "hints": [
+    "Два условия через `&&`.",
+    "`!seat.sold && seat.until <= now`.",
+    "seats.filter(seat => !seat.sold && seat.until <= now)"
+  ],
+  "solution": "const now = 100;\nconst seats = [\n    { id: 1, sold: true, until: 0 },\n    { id: 2, sold: false, until: 150 },\n    { id: 3, sold: false, until: 90 },\n    { id: 4, sold: false, until: 0 },\n];\n\nconst free = seats.filter(seat => !seat.sold && seat.until <= now);\nconsole.log(free.map(seat => seat.id).join(\" \"));\n",
+  "explanation": "Отдельный уборщик не обязателен: просроченное место свободно само, это видно из условия.",
+  "difficulty": "easy"
+}

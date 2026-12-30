@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "sd-ex-024",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Скользящее окно",
+  "purpose": "Закрыть дырку на границе минуты.",
+  "statement": "Допиши `allow(now)`: разрешай не больше `limit` запросов за последние `window` секунд. В `log` хранятся времена разрешённых запросов. Запрос, который был ровно `window` секунд назад, уже не считается.",
+  "starterCode": "const limit = 3;\nconst window = 60;\nconst log = [];\n\nfunction allow(now) {\n    log.push(now);\n    return log.length <= limit;\n}\n\nconsole.log([57, 58, 59, 60, 61, 118, 119].map(now => allow(now) ? \"да\" : \"нет\").join(\" \"));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "да да да нет нет да да\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "limit = 3",
+          "to": "limit = 2"
+        }
+      ],
+      "expectedStdout": "да да нет нет нет да да\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "window = 60",
+          "to": "window = 5"
+        }
+      ],
+      "expectedStdout": "да да да нет нет да да\n"
+    }
+  ],
+  "hints": [
+    "Сначала убери из `log` всё старое: `while (log[0] <= now - window) log.shift()`.",
+    "Если осталось `limit`, откажи.",
+    "Иначе добавь `now` и разреши."
+  ],
+  "solution": "const limit = 3;\nconst window = 60;\nconst log = [];\n\nfunction allow(now) {\n    while (log.length && log[0] <= now - window) log.shift();\n    if (log.length >= limit) return false;\n    log.push(now);\n    return true;\n}\n\nconsole.log([57, 58, 59, 60, 61, 118, 119].map(now => allow(now) ? \"да\" : \"нет\").join(\" \"));\n",
+  "explanation": "Точно и честно, но память растёт вместе с лимитом. Для тысячи в минуту на миллион гостей берут ведро.",
+  "difficulty": "medium"
+}

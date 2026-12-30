@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "sd-ex-021",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Страница без отзывов",
+  "purpose": "Пережить поломку необязательной части.",
+  "statement": "Если `loadReviews()` упал, страница падает вместе с ним. Сделай так, чтобы вместо отзывов был пустой список, а товар показался.",
+  "starterCode": "const works = false;\nconst loadProduct = async () => \"Лампа, 1200\";\nconst loadReviews = async () => {\n    if (!works) throw new Error(\"отзывы недоступны\");\n    return [\"светит\", \"греет\"];\n};\n\nconst product = await loadProduct();\nconst reviews = await loadReviews();\nconsole.log(product);\nconsole.log(`отзывов: ${reviews.length}`);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Лампа, 1200\nотзывов: 0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "works = false",
+          "to": "works = true"
+        }
+      ],
+      "expectedStdout": "Лампа, 1200\nотзывов: 2\n"
+    }
+  ],
+  "hints": [
+    "Ошибку промиса ловит `.catch(() => ...)`.",
+    "Верни пустой массив.",
+    "const reviews = await loadReviews().catch(() => []);"
+  ],
+  "solution": "const works = false;\nconst loadProduct = async () => \"Лампа, 1200\";\nconst loadReviews = async () => {\n    if (!works) throw new Error(\"отзывы недоступны\");\n    return [\"светит\", \"греет\"];\n};\n\nconst product = await loadProduct();\nconst reviews = await loadReviews().catch(() => []);\nconsole.log(product);\nconsole.log(`отзывов: ${reviews.length}`);\n",
+  "explanation": "`catch` стоит на одной части, а не на всей странице: поломку товара прятать нельзя.",
+  "difficulty": "easy"
+}

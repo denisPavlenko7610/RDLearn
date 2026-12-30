@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "sd-ex-917",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Любимая авария Веры",
+  "purpose": "Собрать сагу с отменой в обратном порядке.",
+  "request": {
+    "programId": "favourite-crash",
+    "speaker": "vera",
+    "mood": "worried",
+    "text": "Продаю билет в четыре шага. Если любой сорвался, всё назад, в обратном порядке! И если сама отмена сорвалась, не бросай остальные: запиши и иди дальше.",
+    "after": {
+      "mood": "happy",
+      "text": "Всё вернулось на места. Одну отмену записала в книгу, разберусь утром. С чаем."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Каждая отмена в своём `try`. Ошибку отмены добавь в журнал и продолжай цикл."
+    }
+  },
+  "statement": "Допиши `saga(steps)`. Выполняй шаги по порядку. Если шаг упал, добавь в `log` строку `сорвалось: имя` и вызови `undo` выполненных шагов в обратном порядке. Упала отмена, добавь `разобрать руками: имя` и продолжай. Верни `true`, если всё удалось.",
+  "starterCode": "const breaks = \"билет\";\nconst badUndo = \"оплата\";\nconst log = [];\n\nconst steps = [\"место\", \"оплата\", \"билет\", \"письмо\"].map(name => ({\n    name,\n    run() { if (name === breaks) throw new Error(name); log.push(`сделано: ${name}`); },\n    undo() { if (name === badUndo) throw new Error(name); log.push(`отменено: ${name}`); },\n}));\n\nfunction saga(steps) {\n    for (const step of steps) step.run();\n    return true;\n}\n\nconsole.log(saga(steps) ? \"продано\" : \"не продано\");\nconsole.log(log.join(\"\\n\"));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "не продано\nсделано: место\nсделано: оплата\nсорвалось: билет\nразобрать руками: оплата\nотменено: место\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "breaks = \"билет\"",
+          "to": "breaks = \"никто\""
+        }
+      ],
+      "expectedStdout": "продано\nсделано: место\nсделано: оплата\nсделано: билет\nсделано: письмо\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "badUndo = \"оплата\"",
+          "to": "badUndo = \"никто\""
+        }
+      ],
+      "expectedStdout": "не продано\nсделано: место\nсделано: оплата\nсорвалось: билет\nотменено: оплата\nотменено: место\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "breaks = \"билет\"",
+          "to": "breaks = \"место\""
+        }
+      ],
+      "expectedStdout": "не продано\nсорвалось: место\n"
+    }
+  ],
+  "hints": [
+    "Выполненные складывай в `done`.",
+    "Обратный порядок: `done.reverse()`.",
+    "У каждой отмены свой `try … catch`."
+  ],
+  "solution": "const breaks = \"билет\";\nconst badUndo = \"оплата\";\nconst log = [];\n\nconst steps = [\"место\", \"оплата\", \"билет\", \"письмо\"].map(name => ({\n    name,\n    run() { if (name === breaks) throw new Error(name); log.push(`сделано: ${name}`); },\n    undo() { if (name === badUndo) throw new Error(name); log.push(`отменено: ${name}`); },\n}));\n\nfunction saga(steps) {\n    const done = [];\n    for (const step of steps) {\n        try {\n            step.run();\n            done.push(step);\n        } catch {\n            log.push(`сорвалось: ${step.name}`);\n            for (const { name, undo } of done.reverse()) {\n                try {\n                    undo();\n                } catch {\n                    log.push(`разобрать руками: ${name}`);\n                }\n            }\n            return false;\n        }\n    }\n    return true;\n}\n\nconsole.log(saga(steps) ? \"продано\" : \"не продано\");\nconsole.log(log.join(\"\\n\"));\n",
+  "explanation": "Сорванную отмену нельзя проглотить: деньги зависли, и об этом должен узнать человек.",
+  "difficulty": "hard"
+}

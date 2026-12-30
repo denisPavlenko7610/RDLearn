@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "sd-ex-035",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Положение курьера",
+  "purpose": "Хранить только последнее положение.",
+  "statement": "Курьеры присылают положения, иногда с опозданием. Допиши `update`: сохрани положение, только если оно новее сохранённого (`time` больше).",
+  "starterCode": "const places = new Map();\n\nfunction update([name, time, x]) {\n    const old = places.get(name);\n    places.set(name, { time, x });\n}\n\nfor (const message of [[\"Рен\", 1, 10], [\"Кай\", 1, 7], [\"Рен\", 3, 30], [\"Рен\", 2, 20]]) update(message);\nfor (const [name, { x }] of places) console.log(name, x);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Рен 30\nКай 7\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"Рен\", 3, 30], [\"Рен\", 2, 20]",
+          "to": "[\"Рен\", 2, 20], [\"Рен\", 3, 30], [\"Рен\", 1, 5]"
+        }
+      ],
+      "expectedStdout": "Рен 30\nКай 7\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[\"Кай\", 1, 7]",
+          "to": "[\"Кай\", 1, 7], [\"Кай\", 9, 70], [\"Кай\", 8, 60]"
+        }
+      ],
+      "expectedStdout": "Рен 30\nКай 70\n"
+    }
+  ],
+  "hints": [
+    "Прежнее: `places.get(name)`.",
+    "Нет прежнего, сохраняй.",
+    "if (!old || time > old.time) places.set(name, { time, x });"
+  ],
+  "solution": "const places = new Map();\n\nfunction update([name, time, x]) {\n    const old = places.get(name);\n    if (!old || time > old.time) places.set(name, { time, x });\n}\n\nfor (const message of [[\"Рен\", 1, 10], [\"Кай\", 1, 7], [\"Рен\", 3, 30], [\"Рен\", 2, 20]]) update(message);\nfor (const [name, { x }] of places) console.log(name, x);\n",
+  "explanation": "Опоздавшее сообщение не должно отбрасывать курьера назад по карте.",
+  "difficulty": "easy"
+}

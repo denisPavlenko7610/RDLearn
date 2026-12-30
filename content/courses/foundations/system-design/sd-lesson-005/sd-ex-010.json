@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "sd-ex-010",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Место только для трёх",
+  "purpose": "Вытеснять то, чем давно не пользовались.",
+  "statement": "Допиши LRU: в кэше не больше `size` записей. Чтение делает запись самой свежей. Когда места нет, удаляй самую старую. `Map` помнит порядок добавления.",
+  "starterCode": "const size = 3;\nconst cache = new Map();\n\nfunction use(key) {\n    cache.set(key, true);\n}\n\nfor (const key of [\"а\", \"б\", \"в\", \"а\", \"г\"]) use(key);\nconsole.log([...cache.keys()].join(\" \"));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "в а г\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"а\", \"б\", \"в\", \"а\", \"г\"]",
+          "to": "[\"а\", \"б\", \"в\", \"г\", \"д\"]"
+        }
+      ],
+      "expectedStdout": "в г д\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "size = 3",
+          "to": "size = 2"
+        }
+      ],
+      "expectedStdout": "а г\n"
+    }
+  ],
+  "hints": [
+    "Чтобы сделать запись свежей, удали её и добавь снова.",
+    "Самый старый ключ: `cache.keys().next().value`.",
+    "if (cache.size > size) cache.delete(cache.keys().next().value);"
+  ],
+  "solution": "const size = 3;\nconst cache = new Map();\n\nfunction use(key) {\n    cache.delete(key);\n    cache.set(key, true);\n    if (cache.size > size) cache.delete(cache.keys().next().value);\n}\n\nfor (const key of [\"а\", \"б\", \"в\", \"а\", \"г\"]) use(key);\nconsole.log([...cache.keys()].join(\" \"));\n",
+  "explanation": "Любимая задача на собеседованиях. В языках без такой `Map` её решают словарём и двусвязным списком.",
+  "difficulty": "medium"
+}

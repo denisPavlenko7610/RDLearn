@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "sd-ex-007",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "По кругу",
+  "purpose": "Раздать запросы по очереди.",
+  "statement": "Допиши `route(index)`: запрос с номером `index` должен попасть к серверу по кругу: первый, второй, третий, снова первый.",
+  "starterCode": "const servers = [\"А\", \"Б\", \"В\"];\n\nfunction route(index) {\n    return servers[0];\n}\n\nconsole.log([0, 1, 2, 3, 4].map(route).join(\" \"));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "А Б В А Б\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"А\", \"Б\", \"В\"]",
+          "to": "[\"Север\", \"Юг\"]"
+        }
+      ],
+      "expectedStdout": "Север Юг Север Юг Север\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[\"А\", \"Б\", \"В\"]",
+          "to": "[\"Один\"]"
+        }
+      ],
+      "expectedStdout": "Один Один Один Один Один\n"
+    }
+  ],
+  "hints": [
+    "Остаток от деления не бывает больше числа серверов.",
+    "Длина списка: `servers.length`.",
+    "return servers[index % servers.length];"
+  ],
+  "solution": "const servers = [\"А\", \"Б\", \"В\"];\n\nfunction route(index) {\n    return servers[index % servers.length];\n}\n\nconsole.log([0, 1, 2, 3, 4].map(route).join(\" \"));\n",
+  "explanation": "Одна строка, и это правда весь алгоритм round robin.",
+  "difficulty": "easy"
+}

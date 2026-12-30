@@ -1015,3 +1015,26 @@
 | Дельта | own-key | pg-ex-919 |
 | Марк | floor-by-half | pg-ex-920 |
 | Марк | copy-at-mira | pg-ex-921 |
+
+### Проектирование систем
+
+| Герой | Идентификатор программы | Задание |
+|---|---|---|
+| Марк | spare-cook | sd-ex-901 |
+| Вера | napkin-for-vera | sd-ex-902 |
+| Кай | slowest-of-many | sd-ex-903 |
+| Дельта | three-counters | sd-ex-904 |
+| Мира | one-goes | sd-ex-905 |
+| Иона | three-logs | sd-ex-906 |
+| Рен | new-box | sd-ex-907 |
+| Дельта | offline-counter | sd-ex-908 |
+| Сэм | biting-belt | sd-ex-909 |
+| Сэм | twenty-fingers | sd-ex-910 |
+| Рен | kettle-breaker | sd-ex-911 |
+| Мира | ren-in-hat | sd-ex-912 |
+| Марк | nail-three-days | sd-ex-913 |
+| Кай | pack-of-numbers | sd-ex-914 |
+| Мира | missed-dance | sd-ex-915 |
+| Дельта | compote-day | sd-ex-916 |
+| Вера | favourite-crash | sd-ex-917 |
+| Марк | boat-not-bridge | sd-ex-918 |

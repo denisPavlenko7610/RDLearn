@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "sd-ex-014",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Спросить всех",
+  "purpose": "Собрать ответ из нескольких шардов.",
+  "statement": "Самые дорогие заказы лежат в разных шардах. Каждый шард отдаёт свои первые `limit` по убыванию цены. Собери из них общие первые `limit` и выведи цены через пробел.",
+  "starterCode": "const limit = 3;\nconst shards = [[500, 20, 90], [40, 310], [100, 95, 700]];\n\nconst top = prices => [...prices].sort((a, b) => b - a).slice(0, limit);\nconsole.log(top(shards[0]).join(\" \"));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "700 500 310\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "limit = 3",
+          "to": "limit = 1"
+        }
+      ],
+      "expectedStdout": "700\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[500, 20, 90]",
+          "to": "[5, 900, 800, 700, 600]"
+        }
+      ],
+      "expectedStdout": "900 800 700\n"
+    }
+  ],
+  "hints": [
+    "С каждого шарда нужно взять не больше `limit`.",
+    "Потом всё сложить, отсортировать и снова обрезать.",
+    "shards.flatMap(shard => top(shard)) и ещё раз top"
+  ],
+  "solution": "const limit = 3;\nconst shards = [[500, 20, 90], [40, 310], [100, 95, 700]];\n\nconst top = prices => [...prices].sort((a, b) => b - a).slice(0, limit);\nconsole.log(top(shards.flatMap(top)).join(\" \"));\n",
+  "explanation": "Это scatter-gather. Ответ ждёт самого медленного шарда, поэтому такие запросы держат редкими.",
+  "difficulty": "medium"
+}

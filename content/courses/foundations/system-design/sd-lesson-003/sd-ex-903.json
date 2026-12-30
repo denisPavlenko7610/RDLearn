@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "id": "sd-ex-903",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Самый медленный из двадцати",
+  "purpose": "Найти, какой вызов портит страницу чаще всего.",
+  "request": {
+    "programId": "slowest-of-many",
+    "speaker": "kai",
+    "mood": "worried",
+    "text": "Страница ждёт все сигналы сразу. Кто-то один тянет всех назад, но в среднем виноватых нет! Найди, кто чаще других приходит последним. Не выдам, просто поговорю.",
+    "after": {
+      "mood": "laugh",
+      "text": "Картинки. Девять раз из десяти. Поговорили. Теперь они приходят отдельно и с извинениями."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "В каждой странице найди самый долгий вызов и прибавь ему единицу. Победит тот, у кого больше."
+    }
+  },
+  "statement": "В `pages` времена вызовов каждой страницы. Для каждой страницы выведи общее время: вызовы идут одновременно, значит ждут самый долгий. Потом выведи имя вызова, который чаще всех был самым долгим.",
+  "starterCode": "const pages = [\n    { текст: 20, фото: 300, отзывы: 90 },\n    { текст: 25, фото: 180, отзывы: 60 },\n    { текст: 22, фото: 70, отзывы: 95 },\n];\n\nconst counts = {};\nfor (const page of pages) {\n    const total = Object.values(page).reduce((sum, time) => sum + time, 0);\n    console.log(total);\n}\nconsole.log(\"?\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "300\n180\n95\nфото\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ текст: 20, фото: 300, отзывы: 90 }",
+          "to": "{ текст: 400, фото: 30, отзывы: 90 }"
+        },
+        {
+          "from": "{ текст: 25, фото: 180, отзывы: 60 }",
+          "to": "{ текст: 250, фото: 18, отзывы: 60 }"
+        }
+      ],
+      "expectedStdout": "400\n250\n95\nтекст\n"
+    }
+  ],
+  "hints": [
+    "Пары имени и времени даёт `Object.entries(page)`.",
+    "Самый долгий: отсортируй пары по времени по убыванию и возьми первую.",
+    "counts[name] = (counts[name] ?? 0) + 1;"
+  ],
+  "solution": "const pages = [\n    { текст: 20, фото: 300, отзывы: 90 },\n    { текст: 25, фото: 180, отзывы: 60 },\n    { текст: 22, фото: 70, отзывы: 95 },\n];\n\nconst counts = {};\nfor (const page of pages) {\n    const [name, time] = Object.entries(page).sort((a, b) => b[1] - a[1])[0];\n    console.log(time);\n    counts[name] = (counts[name] ?? 0) + 1;\n}\nconsole.log(Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0]);\n",
+  "explanation": "Ускорять остальные вызовы бессмысленно: страница их даже не ждёт.",
+  "difficulty": "hard"
+}

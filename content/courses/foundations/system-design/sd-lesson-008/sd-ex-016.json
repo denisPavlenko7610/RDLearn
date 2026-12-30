@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "sd-ex-016",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Чай не должен пропасть",
+  "purpose": "Объединить две корзины после обрыва связи.",
+  "statement": "Две площадки сохранили разные корзины одного гостя: название и количество. Объедини их: для каждого товара возьми большее количество. Выведи строки `товар количество` по алфавиту.",
+  "starterCode": "const a = { чай: 2, пирог: 1 };\nconst b = { чай: 1, суп: 3 };\n\nconst merged = { ...a, ...b };\nfor (const name of Object.keys(merged).sort()) console.log(name, merged[name]);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "пирог 1\nсуп 3\nчай 2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ чай: 1, суп: 3 }",
+          "to": "{ чай: 5 }"
+        }
+      ],
+      "expectedStdout": "пирог 1\nчай 5\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ чай: 2, пирог: 1 }",
+          "to": "{ кофе: 1 }"
+        }
+      ],
+      "expectedStdout": "кофе 1\nсуп 3\nчай 1\n"
+    }
+  ],
+  "hints": [
+    "Все названия: `new Set([...Object.keys(a), ...Object.keys(b)])`.",
+    "Нет товара, значит ноль: `a[name] ?? 0`.",
+    "Math.max(a[name] ?? 0, b[name] ?? 0)"
+  ],
+  "solution": "const a = { чай: 2, пирог: 1 };\nconst b = { чай: 1, суп: 3 };\n\nconst merged = {};\nfor (const name of new Set([...Object.keys(a), ...Object.keys(b)]))\n    merged[name] = Math.max(a[name] ?? 0, b[name] ?? 0);\nfor (const name of Object.keys(merged).sort()) console.log(name, merged[name]);\n",
+  "explanation": "Большее, а не сумма: один и тот же чай мог дойти до обеих площадок.",
+  "difficulty": "medium"
+}

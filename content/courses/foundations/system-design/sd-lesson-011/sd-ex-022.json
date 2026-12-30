@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "sd-ex-022",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Не больше трёх сразу",
+  "purpose": "Ограничить число одновременных вызовов.",
+  "statement": "Допиши переборку: если сейчас занято `limit` мест, `run` сразу возвращает `занято`. Иначе занимает место, выполняет работу и освобождает место, даже если работа упала.",
+  "starterCode": "const limit = 3;\nlet active = 0;\n\nasync function run(work) {\n    return await work();\n}\n\nconst slow = async () => { await null; return \"готово\"; };\nconst answers = await Promise.all([1, 2, 3, 4, 5].map(() => run(slow)));\nconsole.log(answers.join(\" \"));\nconsole.log(await run(slow));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "готово готово готово занято занято\nготово\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "limit = 3",
+          "to": "limit = 1"
+        }
+      ],
+      "expectedStdout": "готово занято занято занято занято\nготово\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "limit = 3",
+          "to": "limit = 9"
+        }
+      ],
+      "expectedStdout": "готово готово готово готово готово\nготово\n"
+    }
+  ],
+  "hints": [
+    "Счётчик `active` увеличивают до `await`.",
+    "Освободить место поможет `finally`.",
+    "if (active >= limit) return \"занято\";"
+  ],
+  "solution": "const limit = 3;\nlet active = 0;\n\nasync function run(work) {\n    if (active >= limit) return \"занято\";\n    active++;\n    try {\n        return await work();\n    } finally {\n        active--;\n    }\n}\n\nconst slow = async () => { await null; return \"готово\"; };\nconst answers = await Promise.all([1, 2, 3, 4, 5].map(() => run(slow)));\nconsole.log(answers.join(\" \"));\nconsole.log(await run(slow));\n",
+  "explanation": "Быстрый отказ пяти лучше, чем долгое ожидание для всех.",
+  "difficulty": "medium"
+}

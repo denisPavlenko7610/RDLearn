@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "sd-ex-911",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Чайник на предохранителе",
+  "purpose": "Собрать предохранитель с пробным запросом.",
+  "request": {
+    "programId": "kettle-breaker",
+    "speaker": "ren",
+    "mood": "worried",
+    "text": "Чайник дымит, а я его всё включаю. Сделай мне предохранитель: две неудачи подряд, и минуту не трогаем. Потом один пробный раз. Не вышло, ещё минуту.",
+    "after": {
+      "mood": "laugh",
+      "text": "Чайник отдохнул и закипел с первого раза. Я тоже попробую отдохнуть минуту."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "После паузы неудач уже две, поэтому одна новая ошибка сразу откроет цепь снова. Обнуляй счётчик только при успехе."
+    }
+  },
+  "statement": "Допиши `call(now, works)`. Пока `now < openUntil`, верни `отдых`. Успех обнуляет `failures` и возвращает `кипит`. Неудача увеличивает `failures`; если стало `limit` или больше, `openUntil = now + 60`. Верни `дым`.",
+  "starterCode": "const limit = 2;\nlet failures = 0;\nlet openUntil = 0;\n\nfunction call(now, works) {\n    return works ? \"кипит\" : \"дым\";\n}\n\nconst times = [[0, false], [1, false], [2, true], [65, false], [70, true], [130, true]];\nfor (const [now, works] of times) console.log(now, call(now, works));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "0 дым\n1 дым\n2 отдых\n65 дым\n70 отдых\n130 кипит\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "limit = 2",
+          "to": "limit = 1"
+        }
+      ],
+      "expectedStdout": "0 дым\n1 отдых\n2 отдых\n65 дым\n70 отдых\n130 кипит\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[65, false], [70, true], [130, true]",
+          "to": "[65, true], [70, false], [130, true]"
+        }
+      ],
+      "expectedStdout": "0 дым\n1 дым\n2 отдых\n65 кипит\n70 дым\n130 кипит\n"
+    }
+  ],
+  "hints": [
+    "Счётчик не обнуляют, когда пауза кончилась.",
+    "Поэтому пробная неудача сразу снова размыкает цепь.",
+    "if (++failures >= limit) openUntil = now + 60;"
+  ],
+  "solution": "const limit = 2;\nlet failures = 0;\nlet openUntil = 0;\n\nfunction call(now, works) {\n    if (now < openUntil) return \"отдых\";\n    if (works) {\n        failures = 0;\n        return \"кипит\";\n    }\n    if (++failures >= limit) openUntil = now + 60;\n    return \"дым\";\n}\n\nconst times = [[0, false], [1, false], [2, true], [65, false], [70, true], [130, true]];\nfor (const [now, works] of times) console.log(now, call(now, works));\n",
+  "explanation": "Проба получилась сама собой: после паузы проходит запрос, и всё решает его исход.",
+  "difficulty": "hard"
+}

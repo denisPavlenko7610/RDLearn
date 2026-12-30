@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "sd-ex-028",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Такой код уже есть",
+  "purpose": "Обработать совпадение случайных кодов.",
+  "statement": "`makeCode()` иногда выдаёт код, который уже занят. Допиши `shorten(url)`: пробуй новый код, пока не найдётся свободный, сохрани адрес и верни код.",
+  "starterCode": "const codes = [\"aa1\", \"aa1\", \"bb2\", \"aa1\", \"cc3\"];\nconst makeCode = () => codes.shift();\nconst links = new Map();\n\nfunction shorten(url) {\n    const code = makeCode();\n    links.set(code, url);\n    return code;\n}\n\nconsole.log(shorten(\"чай\"), shorten(\"пирог\"), shorten(\"маяк\"));\nconsole.log([...links.values()].join(\" \"));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "aa1 bb2 cc3\nчай пирог маяк\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"aa1\", \"aa1\", \"bb2\", \"aa1\", \"cc3\"]",
+          "to": "[\"x\", \"y\", \"x\", \"y\", \"z\"]"
+        }
+      ],
+      "expectedStdout": "x y z\nчай пирог маяк\n"
+    }
+  ],
+  "hints": [
+    "Занят ли код: `links.has(code)`.",
+    "Цикл `do … while` повторит попытку.",
+    "do code = makeCode(); while (links.has(code));"
+  ],
+  "solution": "const codes = [\"aa1\", \"aa1\", \"bb2\", \"aa1\", \"cc3\"];\nconst makeCode = () => codes.shift();\nconst links = new Map();\n\nfunction shorten(url) {\n    let code;\n    do code = makeCode(); while (links.has(code));\n    links.set(code, url);\n    return code;\n}\n\nconsole.log(shorten(\"чай\"), shorten(\"пирог\"), shorten(\"маяк\"));\nconsole.log([...links.values()].join(\" \"));\n",
+  "explanation": "В базе это делает уникальный ключ и `ON CONFLICT DO NOTHING`: проверка и запись одной командой.",
+  "difficulty": "medium"
+}

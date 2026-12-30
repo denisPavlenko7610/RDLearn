@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "sd-ex-029",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Кому раздавать",
+  "purpose": "Выбрать способ раздачи по числу подписчиков.",
+  "statement": "Допиши `strategy(followers)`: если подписчиков меньше `limit`, верни `при записи`, иначе `при чтении`. Затем программа посчитает, сколько вставок придётся сделать.",
+  "starterCode": "const limit = 10_000;\nconst authors = [200, 9_999, 5_000_000];\n\nfunction strategy(followers) {\n    return \"при записи\";\n}\n\nlet inserts = 0;\nfor (const followers of authors) {\n    const chosen = strategy(followers);\n    console.log(followers, chosen);\n    if (chosen === \"при записи\") inserts += followers;\n}\nconsole.log(`вставок ${inserts}`);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "200 при записи\n9999 при записи\n5000000 при чтении\nвставок 10199\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "limit = 10_000",
+          "to": "limit = 100"
+        }
+      ],
+      "expectedStdout": "200 при чтении\n9999 при чтении\n5000000 при чтении\nвставок 0\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[200, 9_999, 5_000_000]",
+          "to": "[10_000, 10]"
+        }
+      ],
+      "expectedStdout": "10000 при чтении\n10 при записи\nвставок 10\n"
+    }
+  ],
+  "hints": [
+    "Сравни `followers` с `limit`.",
+    "Вставки считает готовый код ниже.",
+    "return followers < limit ? \"при записи\" : \"при чтении\";"
+  ],
+  "solution": "const limit = 10_000;\nconst authors = [200, 9_999, 5_000_000];\n\nfunction strategy(followers) {\n    return followers < limit ? \"при записи\" : \"при чтении\";\n}\n\nlet inserts = 0;\nfor (const followers of authors) {\n    const chosen = strategy(followers);\n    console.log(followers, chosen);\n    if (chosen === \"при записи\") inserts += followers;\n}\nconsole.log(`вставок ${inserts}`);\n",
+  "explanation": "Один порог убрал миллионы вставок.",
+  "difficulty": "easy"
+}

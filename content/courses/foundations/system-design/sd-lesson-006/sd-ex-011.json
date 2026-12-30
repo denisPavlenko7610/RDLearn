@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "sd-ex-011",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Своё и чужое",
+  "purpose": "Выбрать, откуда читать данные.",
+  "statement": "Гость, который только что писал, должен читать с главной, остальные с реплики. Допиши `source(now)`: если с последней записи `lastWrite` прошло меньше `lag` миллисекунд, верни `главная`, иначе `реплика`.",
+  "starterCode": "const lag = 1000;\nconst lastWrite = 5000;\n\nfunction source(now) {\n    return \"реплика\";\n}\n\nconsole.log([5100, 5999, 6000, 9000].map(source).join(\" \"));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "главная главная реплика реплика\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "lag = 1000",
+          "to": "lag = 200"
+        }
+      ],
+      "expectedStdout": "главная реплика реплика реплика\n"
+    }
+  ],
+  "hints": [
+    "Сколько прошло: `now - lastWrite`.",
+    "Сравни с `lag`.",
+    "return now - lastWrite < lag ? \"главная\" : \"реплика\";"
+  ],
+  "solution": "const lag = 1000;\nconst lastWrite = 5000;\n\nfunction source(now) {\n    return now - lastWrite < lag ? \"главная\" : \"реплика\";\n}\n\nconsole.log([5100, 5999, 6000, 9000].map(source).join(\" \"));\n",
+  "explanation": "Простое правило «секунду после записи читай с главной» лечит почти все жалобы.",
+  "difficulty": "easy"
+}

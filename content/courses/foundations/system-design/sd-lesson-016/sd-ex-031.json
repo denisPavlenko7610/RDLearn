@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "sd-ex-031",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Что было в лифте",
+  "purpose": "Дослать пропущенные сообщения.",
+  "statement": "Телефон прислал последний номер `lastSeen`. Выведи тексты сообщений, у которых номер больше, по порядку номеров.",
+  "starterCode": "const lastSeen = 2;\nconst messages = [\n    { number: 4, text: \"из душа идёт компот\" },\n    { number: 1, text: \"привет\" },\n    { number: 3, text: \"шучу\" },\n    { number: 2, text: \"не трогай рычаг\" },\n];\n\nconst missed = messages\n    .slice(lastSeen);\nfor (const { text } of missed) console.log(text);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "шучу\nиз душа идёт компот\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "lastSeen = 2",
+          "to": "lastSeen = 0"
+        }
+      ],
+      "expectedStdout": "привет\nне трогай рычаг\nшучу\nиз душа идёт компот\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "lastSeen = 2",
+          "to": "lastSeen = 3"
+        }
+      ],
+      "expectedStdout": "из душа идёт компот\n"
+    }
+  ],
+  "hints": [
+    "Сначала `filter`, потом `sort`.",
+    "Номер больше: `number > lastSeen`.",
+    ".filter(({ number }) => number > lastSeen).sort((a, b) => a.number - b.number)"
+  ],
+  "solution": "const lastSeen = 2;\nconst messages = [\n    { number: 4, text: \"из душа идёт компот\" },\n    { number: 1, text: \"привет\" },\n    { number: 3, text: \"шучу\" },\n    { number: 2, text: \"не трогай рычаг\" },\n];\n\nconst missed = messages\n    .filter(({ number }) => number > lastSeen)\n    .sort((a, b) => a.number - b.number);\nfor (const { text } of missed) console.log(text);\n",
+  "explanation": "Если ничего не пропущено, ответ пустой, и это дешёвый запрос.",
+  "difficulty": "easy"
+}

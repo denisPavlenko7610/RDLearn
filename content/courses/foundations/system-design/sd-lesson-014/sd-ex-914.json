@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "sd-ex-914",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Пачка номеров",
+  "purpose": "Раздать номера серверам, чтобы они не толкались у счётчика.",
+  "request": {
+    "programId": "pack-of-numbers",
+    "speaker": "kai",
+    "mood": "thinking",
+    "text": "Два передатчика раздают номера и бегают к одному журналу за каждым. Пусть берут сразу пачку. И чтобы номера не повторялись, даже если один передатчик уснёт!",
+    "after": {
+      "mood": "laugh",
+      "text": "Передатчик уснул с пачкой в кармане. Номера пропали, но повторов нет. Я и не такое терял."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Когда своя пачка кончилась, возьми новую: начало это текущее значение общего счётчика, а сам счётчик сдвинь на размер пачки."
+    }
+  },
+  "statement": "Допиши `createServer()`: он возвращает функцию, которая выдаёт следующий номер. Номера сервер берёт пачками по `size` из общего `counter`. К общему счётчику обращайся, только когда своя пачка кончилась; каждое обращение увеличивает `trips`.",
+  "starterCode": "const size = 3;\nlet counter = 0;\nlet trips = 0;\n\nfunction createServer() {\n    return () => {\n        trips++;\n        return counter++;\n    };\n}\n\nconst north = createServer();\nconst south = createServer();\nconsole.log(north(), north(), south(), north(), north(), south());\nconsole.log(`обращений ${trips}`);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "0 1 3 2 6 4\nобращений 3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "size = 3",
+          "to": "size = 1"
+        }
+      ],
+      "expectedStdout": "0 1 2 3 4 5\nобращений 6\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "size = 3",
+          "to": "size = 100"
+        }
+      ],
+      "expectedStdout": "0 1 100 2 3 101\nобращений 2\n"
+    }
+  ],
+  "hints": [
+    "Храни `next` и `end` своей пачки.",
+    "Пачка кончилась, когда `next === end`.",
+    "next = counter; counter += size; end = counter; trips++;"
+  ],
+  "solution": "const size = 3;\nlet counter = 0;\nlet trips = 0;\n\nfunction createServer() {\n    let next = 0;\n    let end = 0;\n    return () => {\n        if (next === end) {\n            next = counter;\n            counter += size;\n            end = counter;\n            trips++;\n        }\n        return next++;\n    };\n}\n\nconst north = createServer();\nconst south = createServer();\nconsole.log(north(), north(), south(), north(), north(), south());\nconsole.log(`обращений ${trips}`);\n",
+  "explanation": "Дырки в номерах никому не мешают, а повторы мешали бы всем.",
+  "difficulty": "hard"
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "sd-ex-002",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Цепочка обещаний",
+  "purpose": "Посчитать общую доступность цепочки сервисов.",
+  "statement": "Запрос проходит через все сервисы из `services`, и нужен каждый. Посчитай общую доступность в процентах, два знака после запятой.",
+  "starterCode": "const services = [99.9, 99.9, 99.5];\n\nlet total = 1;\nfor (const percent of services) {\n    total = Math.min(total, percent / 100);\n}\nconsole.log((total * 100).toFixed(2));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "99.30\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[99.9, 99.9, 99.5]",
+          "to": "[99, 99]"
+        }
+      ],
+      "expectedStdout": "98.01\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[99.9, 99.9, 99.5]",
+          "to": "[99.99, 99.99, 99.99, 99.99, 99.99]"
+        }
+      ],
+      "expectedStdout": "99.95\n"
+    }
+  ],
+  "hints": [
+    "Процент сначала переведи в долю: `99.9 / 100`.",
+    "Доли перемножают.",
+    "total *= percent / 100;"
+  ],
+  "solution": "const services = [99.9, 99.9, 99.5];\n\nlet total = 1;\nfor (const percent of services) {\n    total *= percent / 100;\n}\nconsole.log((total * 100).toFixed(2));\n",
+  "explanation": "Пять надёжных сервисов подряд уже хуже любого из них.",
+  "difficulty": "medium"
+}

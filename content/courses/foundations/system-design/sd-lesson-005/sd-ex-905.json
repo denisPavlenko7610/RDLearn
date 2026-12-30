@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "sd-ex-905",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Один сходит, остальные подождут",
+  "purpose": "Защитить базу от лавины одинаковых запросов.",
+  "request": {
+    "programId": "one-goes",
+    "speaker": "mira",
+    "mood": "worried",
+    "text": "Пирог на витрине кончился, и сразу сто человек побежали на кухню спрашивать! Повар спрятался. Пусть бежит один, а остальные ждут его ответа. Мой повар мне дорог.",
+    "after": {
+      "mood": "laugh",
+      "text": "Сбегал один. Повар вышел. Пирог, кстати, уже остывает."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Храни в `Map` само обещание, а не готовый ответ. Второй запрос получит то же обещание."
+    }
+  },
+  "statement": "Функция `get(key)` вызывается три раза подряд для одного ключа. Сделай так, чтобы `load` сработал один раз, а все три вызова получили один ответ. Когда загрузка закончилась, ключ из `waiting` нужно убрать.",
+  "starterCode": "let trips = 0;\nconst waiting = new Map();\n\nasync function load(key) {\n    trips++;\n    await null;\n    return `${key} готов`;\n}\n\nfunction get(key) {\n    return load(key);\n}\n\nconst answers = await Promise.all([\"пирог\", \"пирог\", \"пирог\"].map(get));\nconsole.log(answers.join(\", \"));\nconsole.log(`походов ${trips}, ждут ${waiting.size}`);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "пирог готов, пирог готов, пирог готов\nпоходов 1, ждут 0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"пирог\", \"пирог\", \"пирог\"]",
+          "to": "[\"пирог\", \"чай\", \"пирог\"]"
+        }
+      ],
+      "expectedStdout": "пирог готов, чай готов, пирог готов\nпоходов 2, ждут 0\n"
+    }
+  ],
+  "hints": [
+    "В `waiting` кладут промис сразу, до `await`.",
+    "Есть промис для ключа, верни его.",
+    "waiting.set(key, load(key).finally(() => waiting.delete(key)));"
+  ],
+  "solution": "let trips = 0;\nconst waiting = new Map();\n\nasync function load(key) {\n    trips++;\n    await null;\n    return `${key} готов`;\n}\n\nfunction get(key) {\n    if (!waiting.has(key)) waiting.set(key, load(key).finally(() => waiting.delete(key)));\n    return waiting.get(key);\n}\n\nconst answers = await Promise.all([\"пирог\", \"пирог\", \"пирог\"].map(get));\nconsole.log(answers.join(\", \"));\nconsole.log(`походов ${trips}, ждут ${waiting.size}`);\n",
+  "explanation": "Так устроен single flight: ждут не данных, а того, кто за ними уже пошёл.",
+  "difficulty": "hard"
+}

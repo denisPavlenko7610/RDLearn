@@ -1,0 +1,136 @@
+.lesson-article .capacity-layers {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-3);
+    padding: 0;
+    list-style: none;
+}
+
+.lesson-article .capacity-layers li {
+    --capacity-color: var(--color-success);
+
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    margin: 0;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: var(--space-3);
+    background: var(--color-background-code);
+}
+
+.capacity-layers li[data-state='tight'] {
+    --capacity-color: var(--color-warning);
+}
+
+.lesson-article .capacity-layers li[data-state='over'] {
+    --capacity-color: var(--color-error);
+
+    border-color: var(--color-error);
+}
+
+.capacity-layers li[data-state='absent'] {
+    --capacity-color: var(--color-text-secondary);
+}
+
+.lesson-article .capacity-layers p,
+.lesson-article .capacity-total p {
+    margin: 0;
+    font-size: 0.9375rem;
+}
+
+.capacity-name strong,
+.capacity-name span {
+    display: block;
+}
+
+.capacity-name span {
+    color: var(--color-text-secondary);
+    font-size: 0.8125rem;
+}
+
+.capacity-count {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.capacity-count span {
+    min-width: 1.75rem;
+    font-weight: 700;
+    text-align: center;
+}
+
+.capacity-count button,
+.capacity-total button {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    border: 1px solid var(--color-border-button-primary);
+    border-radius: var(--radius-md);
+    padding: 0 var(--space-3);
+    background: transparent;
+    color: var(--color-text-primary);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.capacity-count button:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.capacity-total button[aria-pressed='true'] {
+    border-color: var(--color-error);
+}
+
+.capacity-bar {
+    grid-column: 1 / -1;
+    height: 0.625rem;
+    border-radius: var(--radius-md);
+    background: color-mix(in srgb, var(--capacity-color) 18%, transparent);
+    overflow: hidden;
+}
+
+.capacity-bar i {
+    display: block;
+    height: 100%;
+    background: var(--capacity-color);
+    transition: width 200ms ease;
+}
+
+.lesson-article .capacity-layers .capacity-load {
+    display: flex;
+    grid-column: 1 / -1;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 var(--space-3);
+    font-size: 0.875rem;
+}
+
+.capacity-load b {
+    color: var(--capacity-color);
+}
+
+.capacity-total {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-bottom: var(--space-3);
+}
+
+.capacity-total p {
+    font-weight: 600;
+}
+
+.capacity-total p[data-over] {
+    color: var(--color-error);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .capacity-bar i {
+        transition: none;
+    }
+}

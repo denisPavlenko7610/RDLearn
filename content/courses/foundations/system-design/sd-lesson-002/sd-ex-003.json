@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "sd-ex-003",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Вечерний час",
+  "purpose": "Посчитать пиковую нагрузку.",
+  "statement": "Допиши `peak`: пользователей `users` в день, каждый делает `requests` запросов, пик в `times` раз выше среднего. Верни целое число запросов в секунду, округлив вверх.",
+  "starterCode": "function peak(users, requests, times) {\n    return users * requests * times;\n}\n\nconsole.log(peak(1_000_000, 10, 3));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "348\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "peak(1_000_000, 10, 3)",
+          "to": "peak(50_000_000, 4, 5)"
+        }
+      ],
+      "expectedStdout": "11575\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "peak(1_000_000, 10, 3)",
+          "to": "peak(100, 1, 2)"
+        }
+      ],
+      "expectedStdout": "1\n"
+    }
+  ],
+  "hints": [
+    "Среднее: `users * requests / 86_400`.",
+    "Вверх округляет `Math.ceil`.",
+    "return Math.ceil(users * requests / 86_400 * times);"
+  ],
+  "solution": "function peak(users, requests, times) {\n    return Math.ceil(users * requests / 86_400 * times);\n}\n\nconsole.log(peak(1_000_000, 10, 3));\n",
+  "explanation": "Вверх, потому что полсервера не бывает.",
+  "difficulty": "easy"
+}

@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "sd-ex-904",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Три раздачи",
+  "purpose": "Найти самый узкий участок и посчитать, сколько машин добавить.",
+  "request": {
+    "programId": "three-counters",
+    "speaker": "delta",
+    "mood": "happy",
+    "text": "Гости идут через вход, раздачу и кассу. Где-то затор, но все кивают друг на друга! Найди, кто держит меньше всех, и скажи, скольких туда добавить, чтобы хватило на всех.",
+    "after": {
+      "mood": "laugh",
+      "text": "Касса! Веру раздвоить нельзя, поставили вторую кассу. Вторая Вера появилась сама."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Сначала пропускная способность каждого: `count * each`. Самый узкий тот, где она меньше. Потом `ceil` от деления."
+    }
+  },
+  "statement": "Для каждого участка пропускная способность это `count * each`. Выведи имя самого узкого, затем сколько машин **добавить** туда, чтобы выдержать `load`. Если хватает, выведи `0`.",
+  "starterCode": "const load = 900;\nconst stages = [\n    { name: \"вход\", count: 2, each: 600 },\n    { name: \"раздача\", count: 3, each: 200 },\n    { name: \"касса\", count: 1, each: 250 },\n];\n\nconst worst = stages[0];\nconsole.log(worst.name);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "касса\n3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "load = 900",
+          "to": "load = 200"
+        }
+      ],
+      "expectedStdout": "касса\n0\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ name: \"касса\", count: 1, each: 250 }",
+          "to": "{ name: \"касса\", count: 4, each: 250 }"
+        }
+      ],
+      "expectedStdout": "раздача\n2\n"
+    }
+  ],
+  "hints": [
+    "Самый узкий: наименьшее `count * each`.",
+    "Всего нужно `Math.ceil(load / each)`.",
+    "Math.max(0, Math.ceil(load / worst.each) - worst.count)"
+  ],
+  "solution": "const load = 900;\nconst stages = [\n    { name: \"вход\", count: 2, each: 600 },\n    { name: \"раздача\", count: 3, each: 200 },\n    { name: \"касса\", count: 1, each: 250 },\n];\n\nconst worst = stages.reduce((worst, stage) =>\n    stage.count * stage.each < worst.count * worst.each ? stage : worst);\nconsole.log(worst.name);\nconsole.log(Math.max(0, Math.ceil(load / worst.each) - worst.count));\n",
+  "explanation": "После починки узким станет другой участок. Это нормально: ищут следующий.",
+  "difficulty": "hard"
+}

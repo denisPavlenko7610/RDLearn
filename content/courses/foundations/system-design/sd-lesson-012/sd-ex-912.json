@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "sd-ex-912",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Рен в шапке",
+  "purpose": "Держать отдельное ведро для каждого гостя.",
+  "request": {
+    "programId": "ren-in-hat",
+    "speaker": "mira",
+    "mood": "laugh",
+    "text": "Добавка: два раза подряд, потом по одной в десять секунд. Каждому гостю своё ведро! Рен в шапке и Рен без шапки это один Рен, я проверяю по имени.",
+    "after": {
+      "mood": "happy",
+      "text": "Всем хватило. Рен съел две и ушёл ждать. Шапку забыл."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Нет ведра для гостя, создай полное. Жетоны капают от времени прошлого запроса этого гостя, а не общего."
+    }
+  },
+  "statement": "Допиши `allow(guest, now)`. У каждого гостя своё ведро: размер `size`, скорость `rate` в секунду. Новый гость получает полное ведро. Запрос стоит один жетон.",
+  "starterCode": "const size = 2;\nconst rate = 0.1;\nconst buckets = new Map();\n\nfunction allow(guest, now) {\n    return true;\n}\n\nconst asks = [[\"Рен\", 0], [\"Рен\", 1], [\"Рен\", 2], [\"Кай\", 2], [\"Рен\", 12], [\"Рен\", 13]];\nfor (const [guest, now] of asks) console.log(guest, now, allow(guest, now) ? \"держи\" : \"подожди\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Рен 0 держи\nРен 1 держи\nРен 2 подожди\nКай 2 держи\nРен 12 держи\nРен 13 подожди\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "size = 2",
+          "to": "size = 1"
+        }
+      ],
+      "expectedStdout": "Рен 0 держи\nРен 1 подожди\nРен 2 подожди\nКай 2 держи\nРен 12 держи\nРен 13 подожди\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[\"Рен\", 12], [\"Рен\", 13]",
+          "to": "[\"Рен\", 30], [\"Рен\", 31]"
+        }
+      ],
+      "expectedStdout": "Рен 0 держи\nРен 1 держи\nРен 2 подожди\nКай 2 держи\nРен 30 держи\nРен 31 держи\n"
+    }
+  ],
+  "hints": [
+    "Ведра храни в `Map`: `{ tokens, last }`.",
+    "Пополнение: `Math.min(size, bucket.tokens + (now - bucket.last) * rate)`.",
+    "const bucket = buckets.get(guest) ?? { tokens: size, last: now };"
+  ],
+  "solution": "const size = 2;\nconst rate = 0.1;\nconst buckets = new Map();\n\nfunction allow(guest, now) {\n    const bucket = buckets.get(guest) ?? { tokens: size, last: now };\n    bucket.tokens = Math.min(size, bucket.tokens + (now - bucket.last) * rate);\n    bucket.last = now;\n    buckets.set(guest, bucket);\n    if (bucket.tokens < 1) return false;\n    bucket.tokens--;\n    return true;\n}\n\nconst asks = [[\"Рен\", 0], [\"Рен\", 1], [\"Рен\", 2], [\"Кай\", 2], [\"Рен\", 12], [\"Рен\", 13]];\nfor (const [guest, now] of asks) console.log(guest, now, allow(guest, now) ? \"держи\" : \"подожди\");\n",
+  "explanation": "Два числа на гостя. Миллион гостей поместится в памяти одного небольшого сервера.",
+  "difficulty": "hard"
+}

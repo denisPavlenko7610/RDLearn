@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "sd-ex-017",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Письмо не дважды",
+  "purpose": "Пропускать сообщения, которые уже обработаны.",
+  "statement": "Сообщения приходят с повторами. Обработай каждое `id` один раз: выведи `text` только при первой встрече.",
+  "starterCode": "const messages = [\n    { id: 1, text: \"чай готов\" }, { id: 2, text: \"лифт починен\" },\n    { id: 1, text: \"чай готов\" }, { id: 3, text: \"ужин\" },\n];\n\nconst seen = new Set();\nfor (const { id, text } of messages) {\n    console.log(text);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "чай готов\nлифт починен\nужин\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ id: 1, text: \"чай готов\" }, { id: 2, text: \"лифт починен\" }",
+          "to": "{ id: 2, text: \"лифт починен\" }, { id: 2, text: \"лифт починен\" }"
+        }
+      ],
+      "expectedStdout": "лифт починен\nчай готов\nужин\n"
+    }
+  ],
+  "hints": [
+    "Запоминай номера в `Set`.",
+    "Уже видели, значит `continue`.",
+    "if (seen.has(id)) continue; seen.add(id);"
+  ],
+  "solution": "const messages = [\n    { id: 1, text: \"чай готов\" }, { id: 2, text: \"лифт починен\" },\n    { id: 1, text: \"чай готов\" }, { id: 3, text: \"ужин\" },\n];\n\nconst seen = new Set();\nfor (const { id, text } of messages) {\n    if (seen.has(id)) continue;\n    seen.add(id);\n    console.log(text);\n}\n",
+  "explanation": "В настоящей системе `seen` живёт в базе и помнит номера несколько дней.",
+  "difficulty": "easy"
+}

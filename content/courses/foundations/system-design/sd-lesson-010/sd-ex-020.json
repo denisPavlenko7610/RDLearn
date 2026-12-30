@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "sd-ex-020",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Стоит ли пробовать ещё",
+  "purpose": "Решить, какие ошибки повторять.",
+  "statement": "Допиши `shouldRetry({ status, method, key })`. Повторяй, только если статус `429` или от `500` и выше. Но `POST` повторяй, только если есть `key`, номер операции.",
+  "starterCode": "const requests = [\n    { status: 500, method: \"GET\" },\n    { status: 404, method: \"GET\" },\n    { status: 503, method: \"POST\", key: \"a1\" },\n    { status: 400, method: \"POST\", key: \"a2\" },\n];\n\nfunction shouldRetry({ status, method, key }) {\n    return status !== 200;\n}\n\nfor (const request of requests) console.log(request.status, shouldRetry(request) ? \"ещё раз\" : \"хватит\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "500 ещё раз\n404 хватит\n503 ещё раз\n400 хватит\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ status: 503, method: \"POST\", key: \"a1\" }",
+          "to": "{ status: 503, method: \"POST\" }"
+        }
+      ],
+      "expectedStdout": "500 ещё раз\n404 хватит\n503 хватит\n400 хватит\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ status: 404, method: \"GET\" }",
+          "to": "{ status: 429, method: \"GET\" }"
+        }
+      ],
+      "expectedStdout": "500 ещё раз\n429 ещё раз\n503 ещё раз\n400 хватит\n"
+    }
+  ],
+  "hints": [
+    "Сначала отсей ошибки клиента: 400, 404 не повторяют.",
+    "`429` значит «слишком часто»: повторить можно, но позже.",
+    "const temporary = status === 429 || status >= 500;"
+  ],
+  "solution": "const requests = [\n    { status: 500, method: \"GET\" },\n    { status: 404, method: \"GET\" },\n    { status: 503, method: \"POST\", key: \"a1\" },\n    { status: 400, method: \"POST\", key: \"a2\" },\n];\n\nfunction shouldRetry({ status, method, key }) {\n    const temporary = status === 429 || status >= 500;\n    return temporary && (method !== \"POST\" || Boolean(key));\n}\n\nfor (const request of requests) console.log(request.status, shouldRetry(request) ? \"ещё раз\" : \"хватит\");\n",
+  "explanation": "`GET` ничего не меняет, поэтому его повторяют смело.",
+  "difficulty": "medium"
+}

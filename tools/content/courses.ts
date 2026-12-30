@@ -2,12 +2,12 @@
 const localPracticeCourseDirectories = ["godot/basics", "unity/basics"];
 export const luaCourseDirectories = ["lua/basics"];
 /** JavaScript, TypeScript and SQL: test:content runs their programs. */
-export const scriptCourseDirectories = ["javascript/basics", "typescript/basics", "sql/basics", "postgresql/basics", "foundations/ai-coding"];
+export const scriptCourseDirectories = ["javascript/basics", "typescript/basics", "sql/basics", "postgresql/basics", "foundations/ai-coding", "foundations/system-design"];
 /** HTML, CSS and frameworks: e2e/web-pages.spec.ts draws their pages in a browser. */
 export const pageCourseDirectories = ["html-css/basics", "react/basics", "vue/basics", "angular/basics"];
 /** Their programs are servers: every example and test sends requests to them. */
 export const aspnetCourseDirectories = ["aspnet/basics"];
-export const courseDirectories = ["csharp/basic", "csharp/junior", "csharp/intermediate", "csharp/advanced", "design-patterns/basics", "algorithms/basics", "python/basics", "ai-agents/basics", "foundations/intro", "foundations/command-line", "foundations/git", "foundations/networks", "foundations/systems", "foundations/docker", "foundations/ai-coding", "computer-science/basics", "game-math/basics", ...localPracticeCourseDirectories, ...luaCourseDirectories, "html-css/basics", "javascript/basics", "typescript/basics", "react/basics", "vue/basics", "angular/basics", ...aspnetCourseDirectories, "sql/basics", "postgresql/basics"];
+export const courseDirectories = ["csharp/basic", "csharp/junior", "csharp/intermediate", "csharp/advanced", "design-patterns/basics", "algorithms/basics", "python/basics", "ai-agents/basics", "foundations/intro", "foundations/command-line", "foundations/git", "foundations/networks", "foundations/systems", "foundations/docker", "foundations/ai-coding", "foundations/system-design", "computer-science/basics", "game-math/basics", ...localPracticeCourseDirectories, ...luaCourseDirectories, "html-css/basics", "javascript/basics", "typescript/basics", "react/basics", "vue/basics", "angular/basics", ...aspnetCourseDirectories, "sql/basics", "postgresql/basics"];
 export const csharpCourseDirectories = courseDirectories.filter((directory) => /^(csharp|computer-science|design-patterns|algorithms|game-math)\//.test(directory));
 /** Their exercises run in the pretend terminal and are checked by content:validate. */
 export const terminalCourseDirectories = ["foundations/command-line", "foundations/git", "foundations/networks", "foundations/systems", "foundations/docker"];

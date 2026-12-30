@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "sd-ex-015",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Отказать или ответить",
+  "purpose": "Выбрать поведение операции при обрыве связи.",
+  "statement": "Допиши `answer(operation, connected)`: если связь есть, верни `точно`. Если нет, для операций из списка `strict` верни `отказ`, для остальных `примерно`.",
+  "starterCode": "const strict = [\"оплата\", \"бронь\"];\nconst connected = false;\n\nfunction answer(operation, connected) {\n    return \"точно\";\n}\n\nconsole.log([\"оплата\", \"лайки\", \"бронь\"].map(name => answer(name, connected)).join(\" \"));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "отказ примерно отказ\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"оплата\", \"бронь\"]",
+          "to": "[\"оплата\"]"
+        }
+      ],
+      "expectedStdout": "отказ примерно примерно\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "connected = false",
+          "to": "connected = true"
+        }
+      ],
+      "expectedStdout": "точно точно точно\n"
+    }
+  ],
+  "hints": [
+    "Сначала проверь `connected`.",
+    "Строгие: `strict.includes(operation)`.",
+    "return strict.includes(operation) ? \"отказ\" : \"примерно\";"
+  ],
+  "solution": "const strict = [\"оплата\", \"бронь\"];\nconst connected = false;\n\nfunction answer(operation, connected) {\n    if (connected) return \"точно\";\n    return strict.includes(operation) ? \"отказ\" : \"примерно\";\n}\n\nconsole.log([\"оплата\", \"лайки\", \"бронь\"].map(name => answer(name, connected)).join(\" \"));\n",
+  "explanation": "Один сервис, разные обещания. Это нормально и правильно.",
+  "difficulty": "easy"
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "sd-ex-018",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Успеем ли к вечеру",
+  "purpose": "Посчитать, за сколько разберётся очередь.",
+  "statement": "В очереди `waiting` задач. Каждую минуту приходит `income`, а каждый из `workers` делает `speed` в минуту. Выведи, через сколько полных минут очередь опустеет (округли вверх), или `никогда`.",
+  "starterCode": "const waiting = 3000;\nconst income = 100;\nconst speed = 50;\nconst workers = 3;\n\nconsole.log(Math.ceil(waiting / (workers * speed)));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "60\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "workers = 3",
+          "to": "workers = 2"
+        }
+      ],
+      "expectedStdout": "никогда\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "workers = 3",
+          "to": "workers = 10"
+        }
+      ],
+      "expectedStdout": "8\n"
+    }
+  ],
+  "hints": [
+    "За минуту очередь уменьшается на `workers * speed - income`.",
+    "Если это число не больше нуля, очередь не кончится.",
+    "free <= 0 ? \"никогда\" : Math.ceil(waiting / free)"
+  ],
+  "solution": "const waiting = 3000;\nconst income = 100;\nconst speed = 50;\nconst workers = 3;\n\nconst free = workers * speed - income;\nconsole.log(free <= 0 ? \"никогда\" : Math.ceil(waiting / free));\n",
+  "explanation": "Одна и та же очередь: два работника не справятся никогда, трое разберут за час.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "sd-ex-915",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Мира не успела на танцы",
+  "purpose": "Собрать ленту из готового списка и записей знаменитостей.",
+  "request": {
+    "programId": "missed-dance",
+    "speaker": "mira",
+    "mood": "worried",
+    "text": "Новости соседей разношу сама, а Дельту пусть каждый слушает у доски. Собери человеку одну ленту: из его ящика и с доски тех, на кого он подписан. Повторов не надо, я и так всё слышала дважды.",
+    "after": {
+      "mood": "laugh",
+      "text": "Новости разнесены за минуту. На танцы успела. Рен наступил мне на ногу, это уже завтрашняя новость."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Сложи ящик и доски нужных авторов, убери повторы по `id`, отсортируй по времени, возьми первые `size`."
+    }
+  },
+  "statement": "Собери ленту: записи из `inbox` плюс записи авторов из `follows`, которые есть в `boards`. Убери повторы по `id`, отсортируй от новых к старым и выведи `id` первых `size`.",
+  "starterCode": "const size = 4;\nconst inbox = [{ id: \"р1\", time: 5 }, { id: \"к1\", time: 9 }, { id: \"д1\", time: 7 }];\nconst boards = {\n    Дельта: [{ id: \"д1\", time: 7 }, { id: \"д2\", time: 8 }],\n    Марк: [{ id: \"м1\", time: 1 }],\n    Вера: [{ id: \"в1\", time: 10 }],\n};\nconst follows = [\"Дельта\", \"Марк\"];\n\nconst posts = [...inbox];\nconst feed = posts;\nconsole.log(feed.map(post => post.id).join(\" \"));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "к1 д2 д1 р1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"Дельта\", \"Марк\"]",
+          "to": "[\"Марк\"]"
+        }
+      ],
+      "expectedStdout": "к1 д1 р1 м1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "size = 4",
+          "to": "size = 2"
+        }
+      ],
+      "expectedStdout": "к1 д2\n"
+    }
+  ],
+  "hints": [
+    "Доски подписок: `follows.flatMap(name => boards[name] ?? [])`.",
+    "Без повторов: `new Map(posts.map(post => [post.id, post])).values()`.",
+    "Сортировка: `(a, b) => b.time - a.time`."
+  ],
+  "solution": "const size = 4;\nconst inbox = [{ id: \"р1\", time: 5 }, { id: \"к1\", time: 9 }, { id: \"д1\", time: 7 }];\nconst boards = {\n    Дельта: [{ id: \"д1\", time: 7 }, { id: \"д2\", time: 8 }],\n    Марк: [{ id: \"м1\", time: 1 }],\n    Вера: [{ id: \"в1\", time: 10 }],\n};\nconst follows = [\"Дельта\", \"Марк\"];\n\nconst posts = [...inbox, ...follows.flatMap(name => boards[name] ?? [])];\nconst feed = [...new Map(posts.map(post => [post.id, post])).values()]\n    .sort((a, b) => b.time - a.time)\n    .slice(0, size);\nconsole.log(feed.map(post => post.id).join(\" \"));\n",
+  "explanation": "`Map` по `id` убирает повторы за один проход.",
+  "difficulty": "hard"
+}

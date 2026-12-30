@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "sd-ex-006",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Выполнено ли обещание",
+  "purpose": "Проверить SLO по журналу запросов.",
+  "statement": "Обещание: не меньше `goal` процентов запросов быстрее `limit` миллисекунд. Выведи долю быстрых в процентах с одним знаком, затем `выполнено` или `нарушено`.",
+  "starterCode": "const times = [120, 90, 310, 80, 140, 95, 700, 110, 130, 100];\nconst limit = 300;\nconst goal = 90;\n\nconst share = times.length;\nconsole.log(\"выполнено\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "80.0\nнарушено\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "goal = 90",
+          "to": "goal = 80"
+        }
+      ],
+      "expectedStdout": "80.0\nвыполнено\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "limit = 300",
+          "to": "limit = 1000"
+        }
+      ],
+      "expectedStdout": "100.0\nвыполнено\n"
+    }
+  ],
+  "hints": [
+    "Быстрые: `times.filter(time => time < limit).length`.",
+    "Доля в процентах: быстрые делить на все и умножить на 100.",
+    "share >= goal ? \"выполнено\" : \"нарушено\""
+  ],
+  "solution": "const times = [120, 90, 310, 80, 140, 95, 700, 110, 130, 100];\nconst limit = 300;\nconst goal = 90;\n\nconst share = times.filter(time => time < limit).length / times.length * 100;\nconsole.log(share.toFixed(1));\nconsole.log(share >= goal ? \"выполнено\" : \"нарушено\");\n",
+  "explanation": "Обещание с числом проверяет программа, а не настроение.",
+  "difficulty": "medium"
+}

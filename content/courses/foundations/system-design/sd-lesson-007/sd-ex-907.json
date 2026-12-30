@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "id": "sd-ex-907",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Новый ящик Рена",
+  "purpose": "Перевезти наименьшее число частей при добавлении сервера.",
+  "request": {
+    "programId": "new-box",
+    "speaker": "ren",
+    "mood": "worried",
+    "text": "Купил новый ящик. Теперь надо разложить поровну, но перекладывать всё заново я не переживу. Скажи, какие части перенести, чтобы стало ровно и чтобы переносить поменьше.",
+    "after": {
+      "mood": "laugh",
+      "text": "Перенёс две вместо восьми. Остаток дня лежал и смотрел на болты с любовью."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Доля каждого: частей поделить на серверы. У кого больше доли, отдаёт лишние новому."
+    }
+  },
+  "statement": "Части распределены в `owners`. Добавился сервер `Г`. Каждый должен держать `parts / servers` частей, делится ровно. Перенеси новому лишние части, идя по порядку, и выведи новый массив и число переездов.",
+  "starterCode": "const owners = [\"А\", \"А\", \"А\", \"А\", \"Б\", \"Б\", \"Б\", \"Б\", \"В\", \"В\", \"В\", \"В\"];\nconst share = 3;\n\nconst count = {};\nfor (const name of owners) count[name] = (count[name] ?? 0) + 1;\n\nlet moved = 0;\nconst next = owners.map(name => {\n    return \"Г\";\n});\nconsole.log(next.join(\" \"));\nconsole.log(`переездов ${moved}`);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Г А А А Г Б Б Б Г В В В\nпереездов 3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"А\", \"А\", \"А\", \"А\", \"Б\", \"Б\", \"Б\", \"Б\", \"В\", \"В\", \"В\", \"В\"]",
+          "to": "[\"А\", \"Б\", \"В\", \"А\", \"Б\", \"В\", \"А\", \"Б\", \"В\", \"А\", \"Б\", \"В\"]"
+        }
+      ],
+      "expectedStdout": "Г Г Г А Б В А Б В А Б В\nпереездов 3\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[\"А\", \"А\", \"А\", \"А\", \"Б\", \"Б\", \"Б\", \"Б\", \"В\", \"В\", \"В\", \"В\"]",
+          "to": "[\"А\", \"Б\", \"В\", \"А\", \"Б\", \"В\", \"А\", \"Б\"]"
+        },
+        {
+          "from": "share = 3",
+          "to": "share = 2"
+        }
+      ],
+      "expectedStdout": "Г Г В А Б В А Б\nпереездов 2\n"
+    }
+  ],
+  "hints": [
+    "Доля: `owners.length / servers.length`, где `servers` уже с новым.",
+    "Идёшь по частям: если у хозяина больше доли, отдай эту часть новому.",
+    "Счётчик частей у хозяина уменьшай после каждого переезда."
+  ],
+  "solution": "const owners = [\"А\", \"А\", \"А\", \"А\", \"Б\", \"Б\", \"Б\", \"Б\", \"В\", \"В\", \"В\", \"В\"];\nconst share = 3;\n\nconst count = {};\nfor (const name of owners) count[name] = (count[name] ?? 0) + 1;\n\nlet moved = 0;\nconst next = owners.map(name => {\n    if (count[name] <= share) return name;\n    count[name]--;\n    moved++;\n    return \"Г\";\n});\nconsole.log(next.join(\" \"));\nconsole.log(`переездов ${moved}`);\n",
+  "explanation": "Переехала ровно доля нового сервера. Меньше невозможно.",
+  "difficulty": "hard"
+}

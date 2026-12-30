@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "sd-ex-918",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Лодка вместо моста",
+  "purpose": "Выбрать самый дешёвый вариант, который проходит по требованиям.",
+  "request": {
+    "programId": "boat-not-bridge",
+    "speaker": "mark",
+    "mood": "happy",
+    "text": "Мне принесли четыре проекта, все красивые. Требования на листке. Выбери тот, что подходит и стоит меньше. Красоту не учитывай, я в прошлый раз уже учёл.",
+    "after": {
+      "mood": "laugh",
+      "text": "Лодка! Дёшево, надёжно, бабушка машет. Проект моста повешу в рамку."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Сначала оставь те, что проходят по всем трём требованиям. Потом выбери самый дешёвый. Если таких нет, скажи честно."
+    }
+  },
+  "statement": "Оставь варианты, у которых `load` не меньше нужного, `latency` не больше нужного и `uptime` не меньше нужного. Из них выведи имя самого дешёвого. Если таких нет, выведи `нужно менять требования`.",
+  "starterCode": "const need = { load: 50, latency: 300, uptime: 99 };\nconst options = [\n    { name: \"мост\", load: 10_000, latency: 50, uptime: 99.99, price: 900 },\n    { name: \"лодка\", load: 60, latency: 250, uptime: 99.5, price: 20 },\n    { name: \"плот\", load: 60, latency: 800, uptime: 90, price: 5 },\n    { name: \"паром\", load: 500, latency: 200, uptime: 99.9, price: 200 },\n];\n\nconst best = options.sort((a, b) => a.price - b.price)[0];\nconsole.log(best?.name ?? \"нужно менять требования\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "лодка\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "load: 50, latency",
+          "to": "load: 5000, latency"
+        }
+      ],
+      "expectedStdout": "мост\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "uptime: 99 }",
+          "to": "uptime: 99.99 }"
+        }
+      ],
+      "expectedStdout": "мост\n"
+    }
+  ],
+  "hints": [
+    "Три условия в одном `filter`.",
+    "Самый дешёвый: `sort((a, b) => a.price - b.price)[0]`.",
+    "best?.name ?? \"нужно менять требования\""
+  ],
+  "solution": "const need = { load: 50, latency: 300, uptime: 99 };\nconst options = [\n    { name: \"мост\", load: 10_000, latency: 50, uptime: 99.99, price: 900 },\n    { name: \"лодка\", load: 60, latency: 250, uptime: 99.5, price: 20 },\n    { name: \"плот\", load: 60, latency: 800, uptime: 90, price: 5 },\n    { name: \"паром\", load: 500, latency: 200, uptime: 99.9, price: 200 },\n];\n\nconst best = options\n    .filter(option => option.load >= need.load && option.latency <= need.latency && option.uptime >= need.uptime)\n    .sort((a, b) => a.price - b.price)[0];\nconsole.log(best?.name ?? \"нужно менять требования\");\n",
+  "explanation": "«Нужно менять требования» это тоже хороший ответ инженера. Иногда лучший.",
+  "difficulty": "hard"
+}

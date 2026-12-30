@@ -785,6 +785,29 @@ export const ru = {
             prompt: 'Собери запрос: добавляй части и смотри, что вернётся',
             promptAsk: 'Твой запрос',
             promptAnswer: 'Что сделает помощник',
+            capacity: {
+                title: 'Собери систему: добавляй и убирай машины',
+                machine: (each: number, price: number) =>
+                    `Одна держит ${each.toLocaleString('ru')} в секунду, цена ${price}`,
+                add: (name: string) => `${name}: добавить`,
+                remove: (name: string) => `${name}: убрать`,
+                left: (count: number, all: number) => `${count} из ${all}`,
+                load: (count: number) => `Приходит ${count.toLocaleString('ru')} в секунду`,
+                state: {
+                    absent: () => 'нет, запросы идут мимо',
+                    fine: (percent: number) => `занято ${percent}%`,
+                    tight: (percent: number) => `занято ${percent}%, на пределе`,
+                    over: () => 'не справляется',
+                },
+                cost: (cost: number, budget: number) => `Потрачено ${cost} из ${budget} монет`,
+                break: 'Сломать по одной машине',
+                repair: 'Починить',
+                goal: (survives: boolean) =>
+                    survives
+                        ? 'Цель: никто не занят больше чем на 80%, а если сломать по одной машине, никто не падает.'
+                        : 'Цель: никто не занят больше чем на 80%, и хватает монет.',
+                solved: 'Получилось!',
+            },
             diagramStart: 'Нажми «Пуск» или стрелку вправо: схема покажет, кто кого вызывает.',
             edge: {
                 uses: (from: string, to: string, label?: string) =>

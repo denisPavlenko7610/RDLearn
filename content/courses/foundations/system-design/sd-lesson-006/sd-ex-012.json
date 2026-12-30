@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "sd-ex-012",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Хватит ли голосов",
+  "purpose": "Проверить настройки кворума и запас по отказам.",
+  "statement": "Для настроек `n`, `w`, `r` выведи две строки: `свежее` или `старое`, если `r + w > n` не выполнено; и сколько копий может лежать, чтобы работала и запись, и чтение.",
+  "starterCode": "const { n, w, r } = { n: 3, w: 2, r: 2 };\n\nconsole.log(\"свежее\");\nconsole.log(n);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "свежее\n1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ n: 3, w: 2, r: 2 }",
+          "to": "{ n: 5, w: 3, r: 3 }"
+        }
+      ],
+      "expectedStdout": "свежее\n2\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ n: 3, w: 2, r: 2 }",
+          "to": "{ n: 3, w: 1, r: 1 }"
+        }
+      ],
+      "expectedStdout": "старое\n2\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "{ n: 3, w: 2, r: 2 }",
+          "to": "{ n: 3, w: 3, r: 1 }"
+        }
+      ],
+      "expectedStdout": "свежее\n0\n"
+    }
+  ],
+  "hints": [
+    "Запись переживает `n - w` упавших, чтение `n - r`.",
+    "Оба должны работать, значит бери меньшее.",
+    "Math.min(n - w, n - r)"
+  ],
+  "solution": "const { n, w, r } = { n: 3, w: 2, r: 2 };\n\nconsole.log(r + w > n ? \"свежее\" : \"старое\");\nconsole.log(Math.min(n - w, n - r));\n",
+  "explanation": "Три копии и кворум по две: свежие данные и одна копия в запасе. Самая частая настройка.",
+  "difficulty": "medium"
+}

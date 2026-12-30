@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "sd-ex-902",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Салфетка для Веры",
+  "purpose": "Сравнить две прикидки и сказать, где кончится место.",
+  "request": {
+    "programId": "napkin-for-vera",
+    "speaker": "vera",
+    "mood": "thinking",
+    "text": "Архив пишет каждый день одно и то же, а диск не растёт. Скажи, на сколько дней хватит. И не «примерно», мне в отчёт. Копии Иона делает сам, он не спрашивает.",
+    "after": {
+      "mood": "proud",
+      "text": "Дата в отчёте. Диск закажу заранее, Иону закажу второй стул."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Свободное место раздели на дневной расход вместе с копиями и отбрось дробь."
+    }
+  },
+  "statement": "Диск `diskTb` терабайт, занято `usedTb`. В день пишется `perDay` записей по `bytes` байт в `copies` копиях. Выведи, на сколько полных дней хватит места. Если места уже нет, выведи `0`.",
+  "starterCode": "const diskTb = 10;\nconst usedTb = 4;\nconst perDay = 2_000_000;\nconst bytes = 5000;\nconst copies = 2;\n\nconst free = (diskTb - usedTb) * 1e12;\nconsole.log(free / (perDay * bytes));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "300\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "usedTb = 4",
+          "to": "usedTb = 9.5"
+        }
+      ],
+      "expectedStdout": "25\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "usedTb = 4",
+          "to": "usedTb = 11"
+        }
+      ],
+      "expectedStdout": "0\n"
+    }
+  ],
+  "hints": [
+    "Свободно: `(diskTb - usedTb) * 1e12` байт.",
+    "Полные дни даёт `Math.floor`.",
+    "Math.max(0, Math.floor(free / (perDay * bytes * copies)))"
+  ],
+  "solution": "const diskTb = 10;\nconst usedTb = 4;\nconst perDay = 2_000_000;\nconst bytes = 5000;\nconst copies = 2;\n\nconst free = (diskTb - usedTb) * 1e12;\nconsole.log(Math.max(0, Math.floor(free / (perDay * bytes * copies))));\n",
+  "explanation": "Место кончается не «когда-нибудь», а в известный день. Его ставят в календарь и оповещение.",
+  "difficulty": "hard"
+}

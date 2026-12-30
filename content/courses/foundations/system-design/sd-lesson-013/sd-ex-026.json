@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "sd-ex-026",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Сколько стоит разговор",
+  "purpose": "Посчитать задержку цепочки и параллельных вызовов.",
+  "statement": "Страница вызывает сервисы. Посчитай время, если звать их по очереди, и если все сразу. На каждый вызов добавь `network` миллисекунд. Выведи два числа.",
+  "starterCode": "const times = [40, 120, 15];\nconst network = 5;\n\nconsole.log(times.reduce((sum, time) => sum + time, 0));\nconsole.log(Math.max(...times));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "190\n125\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[40, 120, 15]",
+          "to": "[40, 120, 15, 300, 5]"
+        }
+      ],
+      "expectedStdout": "505\n305\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "network = 5",
+          "to": "network = 50"
+        }
+      ],
+      "expectedStdout": "325\n170\n"
+    }
+  ],
+  "hints": [
+    "По очереди: сумма `time + network`.",
+    "Все сразу: самый долгий плюс одна сеть.",
+    "Math.max(...times) + network"
+  ],
+  "solution": "const times = [40, 120, 15];\nconst network = 5;\n\nconsole.log(times.reduce((sum, time) => sum + time + network, 0));\nconsole.log(Math.max(...times) + network);\n",
+  "explanation": "Поэтому независимые вызовы всегда запускают одновременно. Но дешевле всего вызов, которого нет.",
+  "difficulty": "medium"
+}

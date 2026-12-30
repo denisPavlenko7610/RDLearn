@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "sd-ex-008",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Больной сервер",
+  "purpose": "Не отправлять запросы серверу, который не отвечает.",
+  "statement": "Выбери среди **здоровых** серверов тот, у которого меньше всего соединений `active`. При равенстве бери первого. Если здоровых нет, выведи `503`.",
+  "starterCode": "const servers = [\n    { name: \"А\", active: 7, healthy: true },\n    { name: \"Б\", active: 1, healthy: false },\n    { name: \"В\", active: 3, healthy: true },\n];\n\nconst best = servers.reduce((best, server) => server.active < best.active ? server : best);\nconsole.log(best.name);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "В\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ name: \"Б\", active: 1, healthy: false }",
+          "to": "{ name: \"Б\", active: 1, healthy: true }"
+        }
+      ],
+      "expectedStdout": "Б\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ name: \"А\", active: 7, healthy: true }",
+          "to": "{ name: \"А\", active: 7, healthy: false }"
+        },
+        {
+          "from": "{ name: \"В\", active: 3, healthy: true }",
+          "to": "{ name: \"В\", active: 3, healthy: false }"
+        }
+      ],
+      "expectedStdout": "503\n"
+    }
+  ],
+  "hints": [
+    "Сначала `servers.filter(server => server.healthy)`.",
+    "Потом найди наименьшее `active`.",
+    "alive.reduce((best, server) => server.active < best.active ? server : best)"
+  ],
+  "solution": "const servers = [\n    { name: \"А\", active: 7, healthy: true },\n    { name: \"Б\", active: 1, healthy: false },\n    { name: \"В\", active: 3, healthy: true },\n];\n\nconst alive = servers.filter(server => server.healthy);\nconst best = alive.length\n    ? alive.reduce((best, server) => server.active < best.active ? server : best)\n    : null;\nconsole.log(best ? best.name : \"503\");\n",
+  "explanation": "Ответ 503 честнее, чем бесконечное ожидание: клиент знает, что надо прийти позже.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "sd-ex-906",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Три журнала Ионы",
+  "purpose": "Прочитать несколько копий и починить отставшие.",
+  "request": {
+    "programId": "three-logs",
+    "speaker": "iona",
+    "mood": "thinking",
+    "text": "Журналов три, а правда одна. Прочти все, верь тому, где запись новее, и допиши отставшие. Рен больше не должен праздновать день рождения дважды. Хотя торт был хорош.",
+    "after": {
+      "mood": "laugh",
+      "text": "Все три журнала согласны. Рен огорчился: он уже заказал третий торт."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Новее та запись, у которой больше `version`. Потом перепиши остальные этой записью."
+    }
+  },
+  "statement": "Из `copies` выбери запись с наибольшей `version` и выведи её `value`. Затем обнови отставшие копии и выведи, сколько пришлось чинить.",
+  "starterCode": "const copies = [\n    { version: 8, value: \"скоро праздник\" },\n    { version: 9, value: \"праздник уже был\" },\n    { version: 7, value: \"скоро праздник\" },\n];\n\nconst newest = copies[0];\nlet repaired = 0;\nconsole.log(newest.value);\nconsole.log(`починено ${repaired}, версии ${copies.map(copy => copy.version).join(\" \")}`);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "праздник уже был\nпочинено 2, версии 9 9 9\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ version: 9, value: \"праздник уже был\" }",
+          "to": "{ version: 7, value: \"скоро праздник\" }"
+        }
+      ],
+      "expectedStdout": "скоро праздник\nпочинено 2, версии 8 8 8\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ version: 8, value: \"скоро праздник\" }",
+          "to": "{ version: 12, value: \"праздник отменён\" }"
+        }
+      ],
+      "expectedStdout": "праздник отменён\nпочинено 2, версии 12 12 12\n"
+    }
+  ],
+  "hints": [
+    "Новейшая: `reduce` со сравнением `version`.",
+    "Отставшие: те, у кого `version` меньше.",
+    "Копию меняй через `Object.assign(copy, newest)`."
+  ],
+  "solution": "const copies = [\n    { version: 8, value: \"скоро праздник\" },\n    { version: 9, value: \"праздник уже был\" },\n    { version: 7, value: \"скоро праздник\" },\n];\n\nconst newest = { ...copies.reduce((best, copy) => copy.version > best.version ? copy : best) };\nlet repaired = 0;\nfor (const copy of copies) {\n    if (copy.version === newest.version) continue;\n    Object.assign(copy, newest);\n    repaired++;\n}\nconsole.log(newest.value);\nconsole.log(`починено ${repaired}, версии ${copies.map(copy => copy.version).join(\" \")}`);\n",
+  "explanation": "Это read repair: чтение само лечит копии, на которые запись не дошла.",
+  "difficulty": "hard"
+}

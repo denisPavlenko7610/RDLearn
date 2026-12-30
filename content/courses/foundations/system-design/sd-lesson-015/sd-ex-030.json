@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "sd-ex-030",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Лента не резиновая",
+  "purpose": "Ограничить длину готовой ленты и продолжить с нужного места.",
+  "statement": "Допиши две функции. `push(id)` добавляет номер в начало `feed` и оставляет не больше `max` номеров. `page(after)` возвращает до двух номеров, которые идут после `after`; если `after` равен `null`, первые два.",
+  "starterCode": "const max = 4;\nconst feed = [];\n\nfunction push(id) {\n    feed.push(id);\n}\n\nfunction page(after) {\n    return feed.slice(0, 2);\n}\n\nfor (const id of [1, 2, 3, 4, 5, 6]) push(id);\nconst first = page(null);\npush(7);\nconsole.log(first.join(\" \"));\nconsole.log(page(first[1]).join(\" \"));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "6 5\n4\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "max = 4",
+          "to": "max = 3"
+        }
+      ],
+      "expectedStdout": "6 5\n\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[1, 2, 3, 4, 5, 6]",
+          "to": "[1, 2]"
+        }
+      ],
+      "expectedStdout": "2 1\n\n"
+    }
+  ],
+  "hints": [
+    "В начало: `feed.unshift(id)`, обрезать: `feed.length = max`, если длиннее.",
+    "Начало страницы: `feed.indexOf(after) + 1`.",
+    "feed.slice(start, start + 2)"
+  ],
+  "solution": "const max = 4;\nconst feed = [];\n\nfunction push(id) {\n    feed.unshift(id);\n    if (feed.length > max) feed.length = max;\n}\n\nfunction page(after) {\n    const start = after === null ? 0 : feed.indexOf(after) + 1;\n    return feed.slice(start, start + 2);\n}\n\nfor (const id of [1, 2, 3, 4, 5, 6]) push(id);\nconst first = page(null);\npush(7);\nconsole.log(first.join(\" \"));\nconsole.log(page(first[1]).join(\" \"));\n",
+  "explanation": "Продолжение после номера не съезжает, когда сверху появляются новые записи.",
+  "difficulty": "medium"
+}

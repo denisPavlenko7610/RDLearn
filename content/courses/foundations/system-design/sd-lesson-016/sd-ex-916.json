@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "sd-ex-916",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "День компота",
+  "purpose": "Показывать сообщения по порядку, даже если они пришли вразнобой.",
+  "request": {
+    "programId": "compote-day",
+    "speaker": "delta",
+    "mood": "laugh",
+    "text": "Сообщения приходят как хотят. Покажи Рену только те, до которых нет пропусков. «Шучу» без «не трогай рычаг» показывать нельзя! Компот из душа мы уже проходили.",
+    "after": {
+      "mood": "laugh",
+      "text": "Рен прочёл всё по порядку. Рычаг не тронут. Душ скучает."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Держи ожидающие в `Map` по номеру. Пришло нужное, покажи его и проверь, не ждёт ли уже следующее."
+    }
+  },
+  "statement": "Допиши `receive(message)`: положи сообщение в `waiting`, затем показывай (добавляй в `shown`) по порядку номеров, пока следующий ожидаемый номер `next` есть в `waiting`. Повторы уже показанных пропускай.",
+  "starterCode": "const waiting = new Map();\nconst shown = [];\nlet next = 1;\n\nfunction receive([number, text]) {\n    shown.push(text);\n}\n\nconst arrived = [[2, \"шучу\"], [1, \"не трогай рычаг\"], [4, \"ау\"]];\nfor (const message of arrived) receive(message);\nconsole.log(shown.join(\" / \"));\nconsole.log(`ждут: ${waiting.size}`);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "не трогай рычаг / шучу\nждут: 1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[2, \"шучу\"], [1, \"не трогай рычаг\"], [4, \"ау\"]",
+          "to": "[1, \"не трогай рычаг\"], [1, \"не трогай рычаг\"], [3, \"ау\"]"
+        }
+      ],
+      "expectedStdout": "не трогай рычаг\nждут: 1\n"
+    }
+  ],
+  "hints": [
+    "Старое сообщение: `number < next`, выходи.",
+    "Цикл: `while (waiting.has(next))`.",
+    "shown.push(waiting.get(next)); waiting.delete(next); next++;"
+  ],
+  "solution": "const waiting = new Map();\nconst shown = [];\nlet next = 1;\n\nfunction receive([number, text]) {\n    if (number < next) return;\n    waiting.set(number, text);\n    while (waiting.has(next)) {\n        shown.push(waiting.get(next));\n        waiting.delete(next);\n        next++;\n    }\n}\n\nconst arrived = [[2, \"шучу\"], [1, \"не трогай рычаг\"], [4, \"ау\"]];\nfor (const message of arrived) receive(message);\nconsole.log(shown.join(\" / \"));\nconsole.log(`ждут: ${waiting.size}`);\n",
+  "explanation": "Так же работает TCP: держит то, что пришло раньше времени, пока не придёт недостающее.",
+  "difficulty": "hard"
+}

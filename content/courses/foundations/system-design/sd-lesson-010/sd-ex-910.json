@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "sd-ex-910",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Двадцать пальцев на кнопке",
+  "purpose": "Собрать повтор с пределом и растущей паузой.",
+  "request": {
+    "programId": "twenty-fingers",
+    "speaker": "sam",
+    "mood": "laugh",
+    "text": "Кнопку лифта снова нажимают все сразу. Научи её стучаться вежливо: попробовал, подождал, подождал подольше, сдался. И пусть запишет, сколько ждал. Лифт просил передать спасибо.",
+    "after": {
+      "mood": "happy",
+      "text": "Лифт приехал с третьего раза. Первый раз не из-за меня."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Цикл по попыткам, внутри `try`. Последнюю ошибку надо выбросить дальше, а не проглотить."
+    }
+  },
+  "statement": "Допиши `retry(work, attempts)`: вызывай `work`, пока не получится, всего не больше `attempts` раз. Перед каждым повтором вызови `await sleep(100 * 2 ** номер)`, номер неудачи с нуля. Если попытки кончились, выбрось последнюю ошибку.",
+  "starterCode": "let failures = 2;\nconst waited = [];\nconst sleep = async ms => { waited.push(ms); };\nconst callElevator = async () => {\n    if (failures-- > 0) throw new Error(\"лифт занят\");\n    return \"лифт приехал\";\n};\n\nasync function retry(work, attempts) {\n    return await work();\n}\n\ntry {\n    console.log(await retry(callElevator, 4));\n} catch (error) {\n    console.log(`сдались: ${error.message}`);\n}\nconsole.log(`паузы: ${waited.join(\" \")}`);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "лифт приехал\nпаузы: 100 200\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "failures = 2",
+          "to": "failures = 0"
+        }
+      ],
+      "expectedStdout": "лифт приехал\nпаузы: \n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "failures = 2",
+          "to": "failures = 5"
+        }
+      ],
+      "expectedStdout": "сдались: лифт занят\nпаузы: 100 200 400\n"
+    }
+  ],
+  "hints": [
+    "После последней неудачи спать не нужно.",
+    "`for (let attempt = 0; ; attempt++)` и `try` внутри.",
+    "if (attempt + 1 >= attempts) throw error;"
+  ],
+  "solution": "let failures = 2;\nconst waited = [];\nconst sleep = async ms => { waited.push(ms); };\nconst callElevator = async () => {\n    if (failures-- > 0) throw new Error(\"лифт занят\");\n    return \"лифт приехал\";\n};\n\nasync function retry(work, attempts) {\n    for (let attempt = 0; ; attempt++) {\n        try {\n            return await work();\n        } catch (error) {\n            if (attempt + 1 >= attempts) throw error;\n            await sleep(100 * 2 ** attempt);\n        }\n    }\n}\n\ntry {\n    console.log(await retry(callElevator, 4));\n} catch (error) {\n    console.log(`сдались: ${error.message}`);\n}\nconsole.log(`паузы: ${waited.join(\" \")}`);\n",
+  "explanation": "Проглоченная ошибка хуже упавшей программы: никто не узнает, что ничего не сделано.",
+  "difficulty": "hard"
+}

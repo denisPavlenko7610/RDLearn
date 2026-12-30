@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "sd-ex-023",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Приходи через",
+  "purpose": "Посчитать, сколько ждать следующего жетона.",
+  "statement": "В ведре `tokens` жетонов, капает `rate` в секунду. Допиши `retryAfter()`: сколько полных секунд ждать, пока наберётся один жетон. Если он уже есть, верни `0`.",
+  "starterCode": "const tokens = 0.5;\nconst rate = 0.1;\n\nfunction retryAfter() {\n    return 1;\n}\n\nconsole.log(retryAfter());\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "5\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "tokens = 0.5",
+          "to": "tokens = 2"
+        }
+      ],
+      "expectedStdout": "0\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "rate = 0.1",
+          "to": "rate = 1"
+        }
+      ],
+      "expectedStdout": "1\n"
+    }
+  ],
+  "hints": [
+    "Не хватает `1 - tokens`.",
+    "Время это нехватка, делённая на скорость, с округлением вверх.",
+    "return tokens >= 1 ? 0 : Math.ceil((1 - tokens) / rate);"
+  ],
+  "solution": "const tokens = 0.5;\nconst rate = 0.1;\n\nfunction retryAfter() {\n    return tokens >= 1 ? 0 : Math.ceil((1 - tokens) / rate);\n}\n\nconsole.log(retryAfter());\n",
+  "explanation": "Это число и уходит в заголовок `Retry-After`.",
+  "difficulty": "easy"
+}

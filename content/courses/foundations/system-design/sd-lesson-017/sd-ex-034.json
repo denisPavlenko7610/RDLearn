@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "sd-ex-034",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Кто кому должен",
+  "purpose": "Сверить свои записи с записями банка.",
+  "statement": "Сравни `ours` и `bank`: номер операции и сумма. Выведи расхождения: `нет у нас: id`, если операция есть только в банке; `нет в банке: id`, если только у нас; `сумма: id`, если суммы разные. Порядок: сначала по нашим записям, потом по банку.",
+  "starterCode": "const ours = { a1: 100, a2: 200, a3: 70 };\nconst bank = { a1: 100, a2: 250, a4: 80 };\n\nfor (const [id, sum] of Object.entries(ours)) {\n    if (sum !== bank[id]) console.log(`сумма: ${id}`);\n}\nconsole.log(\"сверка окончена\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "сумма: a2\nнет в банке: a3\nнет у нас: a4\nсверка окончена\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ a1: 100, a2: 250, a4: 80 }",
+          "to": "{ a1: 100, a2: 200, a3: 70, a4: 80 }"
+        }
+      ],
+      "expectedStdout": "нет у нас: a4\nсверка окончена\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ a1: 100, a2: 200, a3: 70 }",
+          "to": "{ a3: 70 }"
+        }
+      ],
+      "expectedStdout": "нет в банке: a3\nнет у нас: a1\nнет у нас: a2\nнет у нас: a4\nсверка окончена\n"
+    }
+  ],
+  "hints": [
+    "Идёшь по `ours`: нет в `bank`, или сумма другая.",
+    "Потом по `bank`: чего нет в `ours`.",
+    "for (const id of Object.keys(bank)) if (!(id in ours)) …"
+  ],
+  "solution": "const ours = { a1: 100, a2: 200, a3: 70 };\nconst bank = { a1: 100, a2: 250, a4: 80 };\n\nfor (const [id, sum] of Object.entries(ours)) {\n    if (!(id in bank)) console.log(`нет в банке: ${id}`);\n    else if (sum !== bank[id]) console.log(`сумма: ${id}`);\n}\nfor (const id of Object.keys(bank)) if (!(id in ours)) console.log(`нет у нас: ${id}`);\nconsole.log(\"сверка окончена\");\n",
+  "explanation": "Каждая строка здесь это чьи-то деньги. Поэтому сверку читает человек.",
+  "difficulty": "medium"
+}

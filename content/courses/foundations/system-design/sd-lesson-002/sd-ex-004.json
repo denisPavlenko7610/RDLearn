@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "sd-ex-004",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Диск на пять лет",
+  "purpose": "Прикинуть объём хранения с копиями.",
+  "statement": "Сервис пишет `perDay` записей по `bytes` байт. Каждую хранят в `copies` копиях. Выведи, сколько терабайт накопится за `years` лет, один знак после запятой. Год это 365 дней, терабайт это `1e12` байт.",
+  "starterCode": "const perDay = 10_000_000;\nconst bytes = 1000;\nconst copies = 3;\nconst years = 5;\n\nconst terabytes = perDay * bytes * years / 1e12;\nconsole.log(`${terabytes.toFixed(1)} ТБ`);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "54.8 ТБ\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "years = 5",
+          "to": "years = 1"
+        }
+      ],
+      "expectedStdout": "10.9 ТБ\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "copies = 3",
+          "to": "copies = 2"
+        },
+        {
+          "from": "bytes = 1000",
+          "to": "bytes = 20_000"
+        }
+      ],
+      "expectedStdout": "730.0 ТБ\n"
+    }
+  ],
+  "hints": [
+    "Сначала байты за день, потом за все дни.",
+    "Не забудь умножить на число копий.",
+    "perDay * bytes * copies * 365 * years / 1e12"
+  ],
+  "solution": "const perDay = 10_000_000;\nconst bytes = 1000;\nconst copies = 3;\nconst years = 5;\n\nconst terabytes = perDay * bytes * copies * 365 * years / 1e12;\nconsole.log(`${terabytes.toFixed(1)} ТБ`);\n",
+  "explanation": "Копии забывают чаще всего, а они утраивают счёт.",
+  "difficulty": "medium"
+}

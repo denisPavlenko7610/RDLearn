@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "sd-ex-019",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Паузы всё длиннее",
+  "purpose": "Посчитать растущую паузу с потолком.",
+  "statement": "Допиши `pause(attempt)`: первая пауза `base`, каждая следующая вдвое больше, но не длиннее `max`. Попытки считают с нуля.",
+  "starterCode": "const base = 100;\nconst max = 2000;\n\nfunction pause(attempt) {\n    return base;\n}\n\nconsole.log([0, 1, 2, 3, 4, 5, 6].map(pause).join(\" \"));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "100 200 400 800 1600 2000 2000\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "max = 2000",
+          "to": "max = 500"
+        }
+      ],
+      "expectedStdout": "100 200 400 500 500 500 500\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "base = 100",
+          "to": "base = 300"
+        }
+      ],
+      "expectedStdout": "300 600 1200 2000 2000 2000 2000\n"
+    }
+  ],
+  "hints": [
+    "Удвоение: `2 ** attempt`.",
+    "Потолок: `Math.min`.",
+    "return Math.min(max, base * 2 ** attempt);"
+  ],
+  "solution": "const base = 100;\nconst max = 2000;\n\nfunction pause(attempt) {\n    return Math.min(max, base * 2 ** attempt);\n}\n\nconsole.log([0, 1, 2, 3, 4, 5, 6].map(pause).join(\" \"));\n",
+  "explanation": "Без потолка десятая пауза длилась бы почти две минуты.",
+  "difficulty": "easy"
+}

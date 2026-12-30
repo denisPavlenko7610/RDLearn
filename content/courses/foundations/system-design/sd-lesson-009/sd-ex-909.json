@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "sd-ex-909",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Кусачая лента",
+  "purpose": "Повторять неудачные задачи, но не вечно.",
+  "request": {
+    "programId": "biting-belt",
+    "speaker": "sam",
+    "mood": "worried",
+    "text": "Лента глотает посылки и пробует снова. Одна посылка сломана, и лента жуёт её третий день, а остальные ждут. Дай ей три попытки, а потом пусть откладывает на полку «разобраться».",
+    "after": {
+      "mood": "laugh",
+      "text": "Сломанная лежит на полке. Внутри был будильник. Лента его боялась."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Неудача: прибавь попытку и верни в конец очереди. Попыток уже `limit`, значит на полку."
+    }
+  },
+  "statement": "Обработай очередь. Если `works(task)` вернул `false`, увеличь `tries` и верни задачу в конец, но не больше `limit` попыток всего. Исчерпала, положи имя в `dead`. Успешные имена складывай в `done`.",
+  "starterCode": "const limit = 3;\nconst queue = [\n    { name: \"будильник\", fails: 99, tries: 0 },\n    { name: \"ваза\", fails: 1, tries: 0 },\n    { name: \"книга\", fails: 0, tries: 0 },\n];\nconst works = task => task.tries >= task.fails;\nconst done = [];\nconst dead = [];\n\nwhile (queue.length) {\n    const task = queue.shift();\n    if (works(task)) done.push(task.name);\n    else dead.push(task.name);\n}\nconsole.log(`сделано: ${done.join(\", \")}`);\nconsole.log(`на полке: ${dead.join(\", \")}`);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "сделано: книга, ваза\nна полке: будильник\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "limit = 3",
+          "to": "limit = 1"
+        }
+      ],
+      "expectedStdout": "сделано: книга\nна полке: будильник, ваза\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ name: \"ваза\", fails: 1, tries: 0 }",
+          "to": "{ name: \"ваза\", fails: 5, tries: 0 }"
+        }
+      ],
+      "expectedStdout": "сделано: книга\nна полке: будильник, ваза\n"
+    }
+  ],
+  "hints": [
+    "Бери первую: `queue.shift()`.",
+    "После неудачи `task.tries++`, затем сравни с `limit`.",
+    "if (task.tries < limit) queue.push(task); else dead.push(task.name);"
+  ],
+  "solution": "const limit = 3;\nconst queue = [\n    { name: \"будильник\", fails: 99, tries: 0 },\n    { name: \"ваза\", fails: 1, tries: 0 },\n    { name: \"книга\", fails: 0, tries: 0 },\n];\nconst works = task => task.tries >= task.fails;\nconst done = [];\nconst dead = [];\n\nwhile (queue.length) {\n    const task = queue.shift();\n    if (works(task)) {\n        done.push(task.name);\n        continue;\n    }\n    task.tries++;\n    if (task.tries < limit) queue.push(task);\n    else dead.push(task.name);\n}\nconsole.log(`сделано: ${done.join(\", \")}`);\nconsole.log(`на полке: ${dead.join(\", \")}`);\n",
+  "explanation": "Возврат в конец важен: одна сломанная задача больше не держит остальных.",
+  "difficulty": "hard"
+}

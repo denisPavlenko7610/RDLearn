@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "sd-ex-032",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Сообщение моргнуло",
+  "purpose": "Не сохранять повтор, но ответить на него как в первый раз.",
+  "statement": "Допиши `save({ clientId, text })`. Новое сообщение получает следующий номер и попадает в `chat`. Повтор с тем же `clientId` ничего не добавляет и возвращает **прежний** номер.",
+  "starterCode": "const chat = [];\nconst known = new Map();\n\nfunction save({ clientId, text }) {\n    chat.push(text);\n    return chat.length;\n}\n\nconst incoming = [\n    { clientId: \"а\", text: \"привет\" }, { clientId: \"б\", text: \"ты где?\" },\n    { clientId: \"а\", text: \"привет\" }, { clientId: \"в\", text: \"ау\" },\n];\nconsole.log(incoming.map(save).join(\" \"));\nconsole.log(chat.join(\", \"));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1 2 1 3\nпривет, ты где?, ау\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ clientId: \"а\", text: \"привет\" }, { clientId: \"б\"",
+          "to": "{ clientId: \"б\", text: \"привет\" }, { clientId: \"б\""
+        }
+      ],
+      "expectedStdout": "1 1 2 3\nпривет, привет, ау\n"
+    }
+  ],
+  "hints": [
+    "Храни в `Map`: `clientId` и выданный номер.",
+    "Уже есть, верни сохранённый.",
+    "if (known.has(clientId)) return known.get(clientId);"
+  ],
+  "solution": "const chat = [];\nconst known = new Map();\n\nfunction save({ clientId, text }) {\n    if (known.has(clientId)) return known.get(clientId);\n    chat.push(text);\n    known.set(clientId, chat.length);\n    return chat.length;\n}\n\nconst incoming = [\n    { clientId: \"а\", text: \"привет\" }, { clientId: \"б\", text: \"ты где?\" },\n    { clientId: \"а\", text: \"привет\" }, { clientId: \"в\", text: \"ау\" },\n];\nconsole.log(incoming.map(save).join(\" \"));\nconsole.log(chat.join(\", \"));\n",
+  "explanation": "Телефону нужен тот же ответ, иначе он решит, что сообщения два.",
+  "difficulty": "medium"
+}

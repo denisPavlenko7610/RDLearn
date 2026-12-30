@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "sd-ex-901",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Запасной повар",
+  "purpose": "Посчитать, сколько даёт запасная копия.",
+  "request": {
+    "programId": "spare-cook",
+    "speaker": "mark",
+    "mood": "thinking",
+    "text": "Повар здоров девять дней из десяти. Говорят, если нанять второго такого же, обед будет почти всегда. Почти это сколько? Мне нужно число, я человек точный.",
+    "after": {
+      "mood": "laugh",
+      "text": "Два повара, 99 процентов обедов. Третьего не нанимаю: они начнут спорить о соли."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Обеда нет, только если болеют все сразу. Перемножь вероятности болезни, а не здоровья."
+    }
+  },
+  "statement": "Есть `count` одинаковых копий, каждая доступна `percent` процентов времени. Хватает одной живой. Выведи общую доступность в процентах, четыре знака.",
+  "starterCode": "const percent = 90;\nconst count = 2;\n\nconst down = (1 - percent / 100) * count;\nconsole.log(((1 - down) * 100).toFixed(4));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "99.0000\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "count = 2",
+          "to": "count = 3"
+        }
+      ],
+      "expectedStdout": "99.9000\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "percent = 90",
+          "to": "percent = 99.5"
+        }
+      ],
+      "expectedStdout": "99.9975\n"
+    }
+  ],
+  "hints": [
+    "Вероятность, что копия лежит: `1 - percent / 100`.",
+    "Все лежат разом: эта доля в степени `count`.",
+    "const down = (1 - percent / 100) ** count;"
+  ],
+  "solution": "const percent = 90;\nconst count = 2;\n\nconst down = (1 - percent / 100) ** count;\nconsole.log(((1 - down) * 100).toFixed(4));\n",
+  "explanation": "Обязательные части ухудшают доступность, запасные улучшают. Но только если они падают независимо: два сервера в одной розетке это один сервер.",
+  "difficulty": "hard"
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "sd-ex-005",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Кто ждал дольше всех",
+  "purpose": "Написать функцию перцентиля.",
+  "statement": "Допиши `percentile(times, share)`: отсортируй времена и верни то, что стоит на месте `ceil(длина * share)`, считая с единицы.",
+  "starterCode": "const times = [30, 200, 45, 50, 1000, 40, 35, 60, 55, 48];\n\nfunction percentile(times, share) {\n    const sorted = [...times].sort();\n    return sorted[Math.floor(sorted.length * share)];\n}\n\nconsole.log(percentile(times, 0.9));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "200\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[30, 200, 45, 50, 1000, 40, 35, 60, 55, 48]",
+          "to": "[100, 9, 25]"
+        }
+      ],
+      "expectedStdout": "100\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "percentile(times, 0.9)",
+          "to": "percentile(times, 0.5)"
+        }
+      ],
+      "expectedStdout": "48\n"
+    }
+  ],
+  "hints": [
+    "Числа сортирует `(a, b) => a - b`.",
+    "Индекс на единицу меньше места.",
+    "return sorted[Math.ceil(sorted.length * share) - 1];"
+  ],
+  "solution": "const times = [30, 200, 45, 50, 1000, 40, 35, 60, 55, 48];\n\nfunction percentile(times, share) {\n    const sorted = [...times].sort((a, b) => a - b);\n    return sorted[Math.ceil(sorted.length * share) - 1];\n}\n\nconsole.log(percentile(times, 0.9));\n",
+  "explanation": "Копия через `[...times]` нужна, чтобы не перемешать чужой массив.",
+  "difficulty": "easy"
+}
