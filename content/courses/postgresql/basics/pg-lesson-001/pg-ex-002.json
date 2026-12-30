@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "pg-ex-002",
+  "locale": "ru",
+  "revision": 2,
+  "language": "postgres",
+  "kind": "ConsoleOutput",
+  "title": "Сервер не пускает",
+  "purpose": "Прочитать ошибку типа и исправить запись.",
+  "statement": "Команда падает: дату записали словами. Кай пришёл заново `9 января 2093 года`. Запиши её так, как понимает сервер, и верни `name`, `role` и `hired`.",
+  "database": "CREATE TABLE crew (\n    id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    name text NOT NULL,\n    role text NOT NULL,\n    hired date NOT NULL\n);\nINSERT INTO crew (name, role, hired) VALUES\n    ('Мира', 'кафе', '2091-03-01'),\n    ('Рен', 'мастерская', '2090-11-15'),\n    ('Иона', 'архив', '2088-06-20'),\n    ('Кай', 'радио', '2092-01-09');\n",
+  "starterCode": "UPDATE crew\nSET hired = '9 января'\nWHERE name = 'Кай'\nRETURNING name, role, hired;\n",
+  "tests": [
+    {
+      "id": "output",
+      "anyOrder": true,
+      "expectedStdout": "name | role | hired\nКай | радио | 2093-01-09\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "UPDATE crew SET role = 'сад' WHERE name = 'Кай';",
+      "anyOrder": true,
+      "expectedStdout": "name | role | hired\nКай | сад | 2093-01-09\n"
+    }
+  ],
+  "hints": [
+    "Дату пишут от большего к меньшему: год, месяц, день.",
+    "'2093-01-09'",
+    "Условие `WHERE name = 'Кай'` уже на месте."
+  ],
+  "solution": "UPDATE crew\nSET hired = '2093-01-09'\nWHERE name = 'Кай'\nRETURNING name, role, hired;\n",
+  "explanation": "Формат `ГГГГ-ММ-ДД` понимают все базы и все языки. Другие зависят от настроек.",
+  "difficulty": "medium"
+}

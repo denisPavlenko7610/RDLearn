@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "pg-ex-033",
+  "locale": "ru",
+  "revision": 1,
+  "language": "postgres",
+  "kind": "ConsoleOutput",
+  "title": "Запрос под именем",
+  "purpose": "Создать представление и пользоваться им как таблицей.",
+  "statement": "Создай представление `menu`: `name` и `price` блюд дешевле 200, название колонки цены `coins`. Запрос ниже читает из него.",
+  "database": "CREATE TABLE dishes (\n    id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    name text NOT NULL,\n    price int NOT NULL,\n    updated_at timestamptz NOT NULL DEFAULT '2092-04-01 08:00+00'\n);\nCREATE TABLE sold (\n    dish_id int NOT NULL REFERENCES dishes (id),\n    amount int NOT NULL,\n    day date NOT NULL\n);\nCREATE TABLE price_log (\n    dish_id int NOT NULL,\n    was int NOT NULL,\n    now int NOT NULL\n);\nINSERT INTO dishes (name, price) VALUES ('Чай', 80), ('Суп', 210), ('Пирог', 150);\nINSERT INTO sold VALUES (1, 10, '2092-04-01'), (2, 3, '2092-04-01'), (1, 4, '2092-04-02');\n",
+  "starterCode": "CREATE VIEW menu AS\nSELECT name, price FROM dishes;\n\nSELECT name, coins FROM menu ORDER BY coins;\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "name | coins\nЧай | 80\nПирог | 150\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "INSERT INTO dishes (name, price) VALUES ('Кофе', 90), ('Торт', 200);",
+      "expectedStdout": "name | coins\nЧай | 80\nКофе | 90\nПирог | 150\n"
+    }
+  ],
+  "hints": [
+    "`CREATE VIEW menu AS SELECT …`.",
+    "Новое имя колонки даёт `AS coins`.",
+    "CREATE VIEW menu AS SELECT name, price AS coins FROM dishes WHERE price < 200;"
+  ],
+  "solution": "CREATE VIEW menu AS\nSELECT name, price AS coins FROM dishes WHERE price < 200;\n\nSELECT name, coins FROM menu ORDER BY coins;\n",
+  "explanation": "Программа читает `menu` и не знает, из чего оно собрано.",
+  "difficulty": "easy"
+}

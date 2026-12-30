@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "pg-ex-911",
+  "locale": "ru",
+  "revision": 1,
+  "language": "postgres",
+  "kind": "ConsoleOutput",
+  "title": "Индекс, которым не пользуются",
+  "purpose": "Понять по плану, почему индекс не сработал, и исправить условие.",
+  "request": {
+    "programId": "unused-index",
+    "speaker": "aravind",
+    "mood": "worried",
+    "text": "Поставил индекс на номер заказа, а робот всё равно обходит весь склад! Он говорит, что с номером сначала надо «кое-что посчитать». Помоги роботу не считать.",
+    "after": {
+      "mood": "laugh",
+      "text": "Робот взял банку с первой полки и растерялся: куда деть свободный час?"
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Колонка должна стоять в условии одна, без вычислений. Перенеси арифметику на другую сторону."
+    }
+  },
+  "statement": "Условие `id + 100 = 1100` заставляет считать каждую строку. Перепиши его так, чтобы сработал первичный ключ. Ответ запроса не меняй.",
+  "database": "CREATE TABLE sales (\n    id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    guest_id int NOT NULL,\n    email text NOT NULL,\n    status text NOT NULL,\n    price int NOT NULL,\n    day date NOT NULL\n);\nINSERT INTO sales (guest_id, email, status, price, day)\nSELECT n % 2000,\n       'Guest' || n % 2000 || '@horizon.city',\n       CASE WHEN n % 100 = 0 THEN 'waiting' ELSE 'paid' END,\n       n % 500,\n       date '2092-01-01' + n % 90\nFROM generate_series(1, 20000) AS n;\nANALYZE sales;\n",
+  "starterCode": "EXPLAIN (COSTS OFF)\nSELECT id, price FROM sales\nWHERE id + 100 = 1100;\n\nSELECT id, price FROM sales\nWHERE id + 100 = 1100;\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "QUERY PLAN\nIndex Scan using sales_pkey on sales\n  Index Cond: (id = 1000)\n\nid | price\n1000 | 0\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "UPDATE sales SET price = 7 WHERE id = 1000;",
+      "expectedStdout": "QUERY PLAN\nIndex Scan using sales_pkey on sales\n  Index Cond: (id = 1000)\n\nid | price\n1000 | 7\n"
+    }
+  ],
+  "hints": [
+    "База не решает уравнения: индекс хранит `id`, а не `id + 100`.",
+    "Перенеси `100` направо.",
+    "WHERE id = 1100 - 100"
+  ],
+  "solution": "EXPLAIN (COSTS OFF)\nSELECT id, price FROM sales\nWHERE id = 1100 - 100;\n\nSELECT id, price FROM sales\nWHERE id = 1100 - 100;\n",
+  "explanation": "Правило простое: колонка отдельно, вычисления отдельно.",
+  "difficulty": "hard"
+}

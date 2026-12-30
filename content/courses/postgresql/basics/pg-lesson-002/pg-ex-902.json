@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "pg-ex-902",
+  "locale": "ru",
+  "revision": 1,
+  "language": "postgres",
+  "kind": "ConsoleOutput",
+  "title": "Пропавшая копейка",
+  "purpose": "Разделить сумму так, чтобы копейки сошлись.",
+  "request": {
+    "programId": "lost-kopeck",
+    "speaker": "vera",
+    "mood": "worried",
+    "text": "Делим счёт на троих. Каждому поровну, до копейки. А то, что не разделилось, доплачу я. Только посчитай честно, у меня касса.",
+    "after": {
+      "mood": "laugh",
+      "text": "Сошлось! Моя доплата: одна копейка. Записала в расходы на великодушие."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Доля это сумма на 3 с округлением вниз до копеек. Округляет вниз `trunc(x, 2)`."
+    }
+  },
+  "statement": "Для каждого товара выведи `name`, `share`: треть цены, отрезанную до копеек, и `rest`: сколько осталось после трёх долей. По порядку `id`.",
+  "database": "CREATE TABLE products (\n    id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    name text NOT NULL,\n    price numeric(10, 2) NOT NULL,\n    added timestamptz NOT NULL\n);\nINSERT INTO products (name, price, added) VALUES\n    ('Чай', 80.10, '2092-04-01 09:00+00'),\n    ('Печенье', 45.20, '2092-04-01 21:30+00'),\n    ('Лампа', 1200.00, '2092-04-02 08:15+00');\n",
+  "starterCode": "SELECT name, round(price / 3, 2) AS share, 0 AS rest\nFROM products\nORDER BY id;\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "name | share | rest\nЧай | 26.70 | 0.00\nПеченье | 15.06 | 0.02\nЛампа | 400.00 | 0.00\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "INSERT INTO products (name, price, added) VALUES ('Спичка', 0.02, now()), ('Три спички', 0.06, now());",
+      "expectedStdout": "name | share | rest\nЧай | 26.70 | 0.00\nПеченье | 15.06 | 0.02\nЛампа | 400.00 | 0.00\nСпичка | 0.00 | 0.02\nТри спички | 0.02 | 0.00\n"
+    }
+  ],
+  "hints": [
+    "`trunc(price / 3, 2)` отрежет лишние знаки.",
+    "Остаток: `price - trunc(price / 3, 2) * 3`.",
+    "`numeric` делится точно, приводить типы не нужно."
+  ],
+  "solution": "SELECT name, trunc(price / 3, 2) AS share, price - trunc(price / 3, 2) * 3 AS rest\nFROM products\nORDER BY id;\n",
+  "explanation": "Три доли и остаток вместе дают ровно цену. С `float8` так не вышло бы.",
+  "difficulty": "hard"
+}

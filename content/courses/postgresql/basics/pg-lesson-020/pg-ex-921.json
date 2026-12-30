@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "pg-ex-921",
+  "locale": "ru",
+  "revision": 1,
+  "language": "postgres",
+  "kind": "ConsoleOutput",
+  "title": "Копия у Миры",
+  "purpose": "Вернуть из копии только потерянные строки.",
+  "request": {
+    "programId": "copy-at-mira",
+    "speaker": "mark",
+    "mood": "worried",
+    "text": "Кто-то удалил датчики. Я знаю кто, но это был я. Копия лежит у Миры. Верни пропавшие, но живые не трогай: пока я искал копию, на них накрутили новые значения.",
+    "after": {
+      "mood": "laugh",
+      "text": "Все пять тысяч на месте. Мира отдала копию вместе с пирогом. Восстановление прошло вкусно."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Вставь из копии и пропусти те, что уже есть: `ON CONFLICT (id) DO NOTHING`."
+    }
+  },
+  "statement": "Таблица `copy` это копия `sensors` до ошибки. Верни в `sensors` только пропавшие строки с их старыми `id`, а живые оставь как есть.",
+  "database": "CREATE TABLE sensors (\n    id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    name text NOT NULL,\n    value int NOT NULL\n);\nINSERT INTO sensors (name, value)\nSELECT 'датчик ' || n, n FROM generate_series(1, 5000) AS n;\n",
+  "starterCode": "CREATE TABLE copy AS SELECT * FROM sensors;\nDELETE FROM sensors WHERE id BETWEEN 10 AND 20;\nUPDATE sensors SET value = 1000 WHERE id = 1;\n\nDELETE FROM sensors;\nINSERT INTO sensors (name, value) SELECT name, value FROM copy;\n\nSELECT count(*), min(id), max(id), sum(value) FROM sensors;\nSELECT value FROM sensors WHERE id = 1;\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "count | min | max | sum\n5000 | 1 | 5000 | 12503499\n\nvalue\n1000\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "UPDATE sensors SET value = 7 WHERE id = 30;",
+      "expectedStdout": "count | min | max | sum\n5000 | 1 | 5000 | 12503476\n\nvalue\n1000\n"
+    }
+  ],
+  "hints": [
+    "Колонка `id` нумеруется сама. Чтобы вставить свой номер, пишут `OVERRIDING SYSTEM VALUE` перед `SELECT`.",
+    "Уже существующие пропустит `ON CONFLICT (id) DO NOTHING`.",
+    "INSERT INTO sensors (id, name, value) OVERRIDING SYSTEM VALUE SELECT id, name, value FROM copy ON CONFLICT (id) DO NOTHING;"
+  ],
+  "solution": "CREATE TABLE copy AS SELECT * FROM sensors;\nDELETE FROM sensors WHERE id BETWEEN 10 AND 20;\nUPDATE sensors SET value = 1000 WHERE id = 1;\n\nINSERT INTO sensors (id, name, value) OVERRIDING SYSTEM VALUE\nSELECT id, name, value FROM copy\nON CONFLICT (id) DO NOTHING;\n\nSELECT count(*), min(id), max(id), sum(value) FROM sensors;\nSELECT value FROM sensors WHERE id = 1;\n",
+  "explanation": "Восстановили потерянное и сохранили то, что люди сделали после ошибки.",
+  "difficulty": "hard"
+}

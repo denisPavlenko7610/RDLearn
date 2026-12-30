@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "pg-ex-001",
+  "locale": "ru",
+  "revision": 1,
+  "language": "postgres",
+  "kind": "ConsoleOutput",
+  "title": "Новый в экипаже",
+  "purpose": "Записать строку и сразу получить её номер.",
+  "statement": "Добавь в `crew` Веру: роль `охрана`, дата `2092-05-01`. Верни её `id` и `name` той же командой.",
+  "database": "CREATE TABLE crew (\n    id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    name text NOT NULL,\n    role text NOT NULL,\n    hired date NOT NULL\n);\nINSERT INTO crew (name, role, hired) VALUES\n    ('Мира', 'кафе', '2091-03-01'),\n    ('Рен', 'мастерская', '2090-11-15'),\n    ('Иона', 'архив', '2088-06-20'),\n    ('Кай', 'радио', '2092-01-09');\n",
+  "starterCode": "INSERT INTO crew (name, role, hired)\nVALUES ('Вера', 'охрана', '2092-05-01');\n",
+  "tests": [
+    {
+      "id": "output",
+      "anyOrder": true,
+      "expectedStdout": "id | name\n5 | Вера\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "INSERT INTO crew (name, role, hired) VALUES ('Лада', 'сад', '2091-01-01');",
+      "anyOrder": true,
+      "expectedStdout": "id | name\n6 | Вера\n"
+    }
+  ],
+  "hints": [
+    "Номер не указывай: его даст сервер.",
+    "В конце `INSERT` поставь `RETURNING id, name`.",
+    "INSERT INTO crew (name, role, hired) VALUES ('Вера', 'охрана', '2092-05-01') RETURNING id, name;"
+  ],
+  "solution": "INSERT INTO crew (name, role, hired)\nVALUES ('Вера', 'охрана', '2092-05-01')\nRETURNING id, name;\n",
+  "explanation": "Один запрос вместо двух, и номер точно свой.",
+  "difficulty": "easy"
+}

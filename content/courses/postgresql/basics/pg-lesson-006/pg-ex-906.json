@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "pg-ex-906",
+  "locale": "ru",
+  "revision": 1,
+  "language": "postgres",
+  "kind": "ConsoleOutput",
+  "title": "Когда маяк молчал",
+  "purpose": "Найти самые длинные промежутки между событиями.",
+  "request": {
+    "programId": "beacon-silence",
+    "speaker": "kai",
+    "mood": "worried",
+    "text": "Маяк иногда замолкает. Мне нужны все паузы дольше сорока минут: когда началась и сколько длилась. Чайник не считай, он молчит из вредности.",
+    "after": {
+      "mood": "proud",
+      "text": "Одна пауза, два часа сорок минут. Как раз тогда Рен «ничего не трогал»."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "`lead(at) OVER (ORDER BY at)` даст следующий сигнал. Разница двух времён это `interval`."
+    }
+  },
+  "statement": "Для источника `маяк` найди промежутки между соседними сигналами больше `45 минут`. Выведи `at` начала и `pause`: длину. По порядку времени.",
+  "database": "CREATE TABLE signals (\n    id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    source text NOT NULL,\n    at timestamp NOT NULL,\n    power int NOT NULL\n);\nINSERT INTO signals (source, at, power) VALUES\n    ('маяк', '2092-04-01 08:05', 40),\n    ('маяк', '2092-04-01 08:50', 60),\n    ('чайник', '2092-04-01 10:15', 5),\n    ('маяк', '2092-04-01 11:30', 70);\n",
+  "starterCode": "WITH steps AS (\n    SELECT at, at - at AS pause\n    FROM signals\n)\nSELECT at, pause\nFROM steps\nWHERE pause > interval '45 minutes'\nORDER BY at;\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "at | pause\n2092-04-01 08:50:00 | 02:40:00\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "INSERT INTO signals (source, at, power) VALUES ('маяк', '2092-04-01 09:40', 10), ('чайник', '2092-04-01 11:00', 100);",
+      "expectedStdout": "at | pause\n2092-04-01 08:50:00 | 00:50:00\n2092-04-01 09:40:00 | 01:50:00\n"
+    }
+  ],
+  "hints": [
+    "Следующий сигнал: `lead(at) OVER (ORDER BY at)`.",
+    "Посчитай паузу в `WITH`, а условие поставь снаружи.",
+    "WHERE pause > interval '45 minutes'"
+  ],
+  "solution": "WITH steps AS (\n    SELECT at, lead(at) OVER (ORDER BY at) - at AS pause\n    FROM signals\n    WHERE source = 'маяк'\n)\nSELECT at, pause\nFROM steps\nWHERE pause > interval '45 minutes'\nORDER BY at;\n",
+  "explanation": "Разница двух моментов это `interval`, его сравнивают с другим `interval`.",
+  "difficulty": "hard"
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "pg-ex-920",
+  "locale": "ru",
+  "revision": 1,
+  "language": "postgres",
+  "kind": "ConsoleOutput",
+  "title": "Пол по половине",
+  "purpose": "Разделить колонку на две, не ломая старую программу.",
+  "request": {
+    "programId": "floor-by-half",
+    "speaker": "mark",
+    "mood": "thinking",
+    "text": "Старая программа знает только полное имя, новая хочет имя и фамилию отдельно. Обе работают одновременно. Останавливать станцию нельзя, у меня обед по расписанию.",
+    "after": {
+      "mood": "happy",
+      "text": "Обе программы довольны, обед вовремя. Лучший ремонт в моей жизни."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Две новые колонки, заполнить через `split_part(full_name, ' ', 1)`. Старую колонку не удаляй."
+    }
+  },
+  "statement": "Добавь колонки `first_name` и `last_name` и заполни их из `full_name`: до пробела имя, после фамилия. Старая колонка должна остаться.",
+  "database": "CREATE TABLE crew (\n    id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    full_name text NOT NULL,\n    email text\n);\nINSERT INTO crew (full_name, email) VALUES\n    ('Мира Лесная', 'mira@horizon.city'),\n    ('Рен Кадо', NULL),\n    ('Кай Орлов', 'kai@horizon.city');\n",
+  "starterCode": "ALTER TABLE crew RENAME COLUMN full_name TO first_name;\nALTER TABLE crew ADD COLUMN last_name text;\n\nSELECT full_name, first_name, last_name FROM crew ORDER BY id;\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "full_name | first_name | last_name\nМира Лесная | Мира | Лесная\nРен Кадо | Рен | Кадо\nКай Орлов | Кай | Орлов\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "INSERT INTO crew (full_name) VALUES ('Вера Тихая'), ('Дельта Грей');",
+      "expectedStdout": "full_name | first_name | last_name\nМира Лесная | Мира | Лесная\nРен Кадо | Рен | Кадо\nКай Орлов | Кай | Орлов\nВера Тихая | Вера | Тихая\nДельта Грей | Дельта | Грей\n"
+    }
+  ],
+  "hints": [
+    "`ALTER TABLE crew ADD COLUMN first_name text, ADD COLUMN last_name text;`",
+    "Часть строки: `split_part(full_name, ' ', 1)` и `split_part(full_name, ' ', 2)`.",
+    "UPDATE crew SET first_name = …, last_name = …;"
+  ],
+  "solution": "ALTER TABLE crew ADD COLUMN first_name text, ADD COLUMN last_name text;\nUPDATE crew\nSET first_name = split_part(full_name, ' ', 1),\n    last_name = split_part(full_name, ' ', 2);\n\nSELECT full_name, first_name, last_name FROM crew ORDER BY id;\n",
+  "explanation": "Это шаги 1 и 3 из шести. Удалить старую колонку сейчас значит сломать старую программу.",
+  "difficulty": "hard"
+}

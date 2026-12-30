@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "pg-ex-918",
+  "locale": "ru",
+  "revision": 1,
+  "language": "postgres",
+  "kind": "ConsoleOutput",
+  "title": "Колокольчик на складе",
+  "purpose": "Записывать в журнал только настоящие изменения цены.",
+  "request": {
+    "programId": "warehouse-bell",
+    "speaker": "ren",
+    "mood": "happy",
+    "text": "Повесь колокольчик на цены! Поменяли цену, запиши старую и новую. Но если цену «поменяли» на такую же, не звони. Вчера звенело сорок раз, и все зря.",
+    "after": {
+      "mood": "laugh",
+      "text": "Один звонок, одна запись. Тишина на складе. Даже страшно."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Условие ставят в сам триггер: `WHEN (old.price IS DISTINCT FROM new.price)`."
+    }
+  },
+  "statement": "Функция `ring` готова. Создай триггер `bell` на `dishes`: после изменения, для каждой строки, только если цена стала другой.",
+  "database": "CREATE TABLE dishes (\n    id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    name text NOT NULL,\n    price int NOT NULL,\n    updated_at timestamptz NOT NULL DEFAULT '2092-04-01 08:00+00'\n);\nCREATE TABLE sold (\n    dish_id int NOT NULL REFERENCES dishes (id),\n    amount int NOT NULL,\n    day date NOT NULL\n);\nCREATE TABLE price_log (\n    dish_id int NOT NULL,\n    was int NOT NULL,\n    now int NOT NULL\n);\nINSERT INTO dishes (name, price) VALUES ('Чай', 80), ('Суп', 210), ('Пирог', 150);\nINSERT INTO sold VALUES (1, 10, '2092-04-01'), (2, 3, '2092-04-01'), (1, 4, '2092-04-02');\n",
+  "starterCode": "CREATE FUNCTION ring() RETURNS trigger LANGUAGE plpgsql AS $$\nBEGIN\n    INSERT INTO price_log VALUES (new.id, old.price, new.price);\n    RETURN new;\nEND;\n$$;\n\nCREATE TRIGGER bell AFTER UPDATE ON dishes\nFOR EACH ROW EXECUTE FUNCTION ring();\n\nUPDATE dishes SET price = greatest(price, 100);\nSELECT * FROM price_log ORDER BY dish_id;\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "dish_id | was | now\n1 | 80 | 100\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "INSERT INTO dishes (name, price) VALUES ('Кофе', 90), ('Торт', 100);",
+      "expectedStdout": "dish_id | was | now\n1 | 80 | 100\n4 | 90 | 100\n"
+    }
+  ],
+  "hints": [
+    "Порядок: `AFTER UPDATE ON dishes FOR EACH ROW WHEN (…) EXECUTE FUNCTION ring()`.",
+    "Сравнение: `old.price IS DISTINCT FROM new.price`.",
+    "CREATE TRIGGER bell AFTER UPDATE ON dishes FOR EACH ROW WHEN (…) EXECUTE FUNCTION ring();"
+  ],
+  "solution": "CREATE FUNCTION ring() RETURNS trigger LANGUAGE plpgsql AS $$\nBEGIN\n    INSERT INTO price_log VALUES (new.id, old.price, new.price);\n    RETURN new;\nEND;\n$$;\n\nCREATE TRIGGER bell AFTER UPDATE ON dishes\nFOR EACH ROW\nWHEN (old.price IS DISTINCT FROM new.price)\nEXECUTE FUNCTION ring();\n\nUPDATE dishes SET price = greatest(price, 100);\nSELECT * FROM price_log ORDER BY dish_id;\n",
+  "explanation": "Условие проверяет база, функция лишний раз даже не вызывается.",
+  "difficulty": "hard"
+}

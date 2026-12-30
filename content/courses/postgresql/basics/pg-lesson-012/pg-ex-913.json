@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "pg-ex-913",
+  "locale": "ru",
+  "revision": 2,
+  "language": "postgres",
+  "kind": "ConsoleOutput",
+  "title": "Подписать только нужное",
+  "purpose": "Поставить маленький частичный индекс под частый запрос.",
+  "request": {
+    "programId": "label-needed",
+    "speaker": "sam",
+    "mood": "happy",
+    "text": "Меня каждый час спрашивают про товары с `полка7` и цветом `цвет7`. Весь склад подписывать не буду, честное слово. Сделай маленький указатель только на эту полку.",
+    "after": {
+      "mood": "laugh",
+      "text": "Указатель на сто коробок вместо двадцати тысяч. Помещается на ладони. На моей."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Частичный индекс: колонка по `data ->> 'color'`, условие `WHERE tags @> '{полка7}'`."
+    }
+  },
+  "statement": "Создай индекс `shelf` по выражению `data ->> 'color'` только для строк, где `tags @> '{полка7}'`. Запрос проверит, что индекс маленький и частичный.",
+  "database": "CREATE TABLE products (\n    id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    name text NOT NULL,\n    tags text[] NOT NULL,\n    data jsonb NOT NULL\n);\nINSERT INTO products (name, tags, data)\nSELECT 'товар ' || n,\n       ARRAY['полка' || n % 200, CASE WHEN n % 2 = 0 THEN 'новое' ELSE 'старое' END],\n       jsonb_build_object('color', 'цвет' || n % 300, 'weight', n % 50)\nFROM generate_series(1, 20000) AS n;\nANALYZE products;\n",
+  "starterCode": "CREATE INDEX shelf ON products ((data ->> 'color'));\nANALYZE products;\n\nSELECT count(*) FROM products WHERE tags @> '{полка7}' AND data ->> 'color' = 'цвет7';\n\nSELECT pg_relation_size('shelf') < 20000 AS small, indpred IS NOT NULL AS partial\nFROM pg_index\nWHERE indexrelid = 'shelf'::regclass;\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "count\n34\n\nsmall | partial\nt | t\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "UPDATE products SET data = '{\"color\": \"цвет7\"}' WHERE tags @> '{полка7}' AND id < 1000;",
+      "expectedStdout": "count\n37\n\nsmall | partial\nt | t\n"
+    }
+  ],
+  "hints": [
+    "Выражение в индексе берут в двойные скобки: `((data ->> 'color'))`.",
+    "Условие `WHERE` в конце `CREATE INDEX` повторяет условие запроса.",
+    "CREATE INDEX shelf ON products ((data ->> 'color')) WHERE tags @> '{полка7}';"
+  ],
+  "solution": "CREATE INDEX shelf ON products ((data ->> 'color')) WHERE tags @> '{полка7}';\nANALYZE products;\n\nSELECT count(*) FROM products WHERE tags @> '{полка7}' AND data ->> 'color' = 'цвет7';\n\nSELECT pg_relation_size('shelf') < 20000 AS small, indpred IS NOT NULL AS partial\nFROM pg_index\nWHERE indexrelid = 'shelf'::regclass;\n",
+  "explanation": "Частичный индекс работает, только если запрос содержит его условие.",
+  "difficulty": "hard"
+}

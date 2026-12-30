@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "pg-ex-907",
+  "locale": "ru",
+  "revision": 1,
+  "language": "postgres",
+  "kind": "ConsoleOutput",
+  "title": "Коробка «Разное»",
+  "purpose": "Найти документы по содержимому и изменить поле внутри.",
+  "request": {
+    "programId": "misc-box",
+    "speaker": "iona",
+    "mood": "thinking",
+    "text": "В документах кто-то забыл отметить важных гостей. Кто заказал пирог, тот важный. Не я придумал, это Мира. Остальные поля не трогай, архив помнит всё.",
+    "after": {
+      "mood": "laugh",
+      "text": "Мира уже была важной. Теперь это записано дважды, как и положено."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Ищет `data -> 'items' ? 'пирог'`, меняет `jsonb_set(data, '{guest,vip}', 'true')`."
+    }
+  },
+  "statement": "Всем событиям, где в `items` есть `пирог`, поставь `guest.vip` в `true`. Верни `id` и `guest`: вложенный документ гостя.",
+  "database": "CREATE TABLE events (\n    id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    data jsonb NOT NULL\n);\nINSERT INTO events (data) VALUES\n    ('{\"type\": \"order\", \"guest\": {\"name\": \"Мира\", \"vip\": true}, \"items\": [\"чай\", \"пирог\"], \"total\": 230}'),\n    ('{\"type\": \"order\", \"guest\": {\"name\": \"Рен\"}, \"items\": [\"суп\"], \"total\": 210}'),\n    ('{\"type\": \"login\", \"guest\": {\"name\": \"Кай\"}, \"device\": \"радио\"}');\n",
+  "starterCode": "UPDATE events\nSET data = '{\"guest\": {\"vip\": true}}'\nWHERE data ->> 'items' = 'пирог'\nRETURNING id, data -> 'guest' AS guest;\n",
+  "tests": [
+    {
+      "id": "output",
+      "anyOrder": true,
+      "expectedStdout": "id | guest\n1 | {\"vip\": true, \"name\": \"Мира\"}\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "INSERT INTO events (data) VALUES ('{\"type\": \"order\", \"guest\": {\"name\": \"Вера\"}, \"items\": [\"пирог\"], \"total\": 150}');",
+      "anyOrder": true,
+      "expectedStdout": "id | guest\n1 | {\"vip\": true, \"name\": \"Мира\"}\n4 | {\"vip\": true, \"name\": \"Вера\"}\n"
+    }
+  ],
+  "hints": [
+    "Путь пишут в фигурных скобках: `'{guest,vip}'`.",
+    "Новое значение тоже JSON: `'true'`.",
+    "SET data = jsonb_set(data, '{guest,vip}', 'true')"
+  ],
+  "solution": "UPDATE events\nSET data = jsonb_set(data, '{guest,vip}', 'true')\nWHERE data -> 'items' ? 'пирог'\nRETURNING id, data -> 'guest' AS guest;\n",
+  "explanation": "Изменилось одно поле, остальной документ прежний.",
+  "difficulty": "hard"
+}

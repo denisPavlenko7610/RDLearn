@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "pg-ex-905",
+  "locale": "ru",
+  "revision": 1,
+  "language": "postgres",
+  "kind": "ConsoleOutput",
+  "title": "Как в прошлый раз",
+  "purpose": "Собрать последние записи каждого гостя, не потеряв тех, у кого их нет.",
+  "request": {
+    "programId": "as-last-time",
+    "speaker": "mira",
+    "mood": "happy",
+    "text": "Хочу встречать гостей их последним оплаченным блюдом! Отменённое не предлагай, это грустная история. И Дельту не забудь: ей предложу что-нибудь новое.",
+    "after": {
+      "mood": "laugh",
+      "text": "Рен получил чай и подозрительно прищурился. Дельта получила пирог и вопросов не задала."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "`LEFT JOIN LATERAL` с `LIMIT 1`, внутри условие про `paid`. Гость без заказов останется с `NULL`."
+    }
+  },
+  "statement": "Для каждого гостя выведи `name` и `dish` последнего оплаченного заказа. Гости без таких заказов тоже нужны. По порядку `id` гостя.",
+  "database": "CREATE TABLE guests (\n    id int PRIMARY KEY,\n    name text NOT NULL\n);\nCREATE TABLE orders (\n    id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    guest_id int NOT NULL REFERENCES guests (id),\n    dish text NOT NULL,\n    price int NOT NULL,\n    status text NOT NULL,\n    day date NOT NULL\n);\nINSERT INTO guests VALUES (1, 'Мира'), (2, 'Рен'), (3, 'Дельта');\nINSERT INTO orders (guest_id, dish, price, status, day) VALUES\n    (1, 'чай', 80, 'paid', '2092-04-01'),\n    (1, 'пирог', 150, 'paid', '2092-04-03'),\n    (2, 'суп', 210, 'cancelled', '2092-04-01'),\n    (2, 'чай', 80, 'paid', '2092-04-02'),\n    (1, 'суп', 210, 'paid', '2092-04-05');\n",
+  "starterCode": "SELECT g.name, o.dish\nFROM guests AS g\nJOIN orders AS o ON o.guest_id = g.id\nORDER BY g.id;\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "name | dish\nМира | суп\nРен | чай\nДельта | NULL\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "INSERT INTO orders (guest_id, dish, price, status, day) VALUES (2, 'торт', 300, 'cancelled', '2092-04-09'), (1, 'кофе', 90, 'paid', '2092-04-10');",
+      "expectedStdout": "name | dish\nМира | кофе\nРен | чай\nДельта | NULL\n"
+    }
+  ],
+  "hints": [
+    "Подзапросу нужно условие `guest_id = g.id AND status = 'paid'`.",
+    "`ORDER BY day DESC LIMIT 1` возьмёт последний.",
+    "LEFT JOIN LATERAL (...) AS o ON true"
+  ],
+  "solution": "SELECT g.name, o.dish\nFROM guests AS g\nLEFT JOIN LATERAL (\n    SELECT dish\n    FROM orders\n    WHERE guest_id = g.id AND status = 'paid'\n    ORDER BY day DESC\n    LIMIT 1\n) AS o ON true\nORDER BY g.id;\n",
+  "explanation": "Гость без заказов остался в списке: левое соединение никого не выгоняет.",
+  "difficulty": "hard"
+}

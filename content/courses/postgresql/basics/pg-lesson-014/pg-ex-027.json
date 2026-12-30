@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "pg-ex-027",
+  "locale": "ru",
+  "revision": 1,
+  "language": "postgres",
+  "kind": "ConsoleOutput",
+  "title": "Монеты для Кая",
+  "purpose": "Сделать два изменения неделимыми.",
+  "statement": "Переведи 30 монет от Миры Каю в одной транзакции.",
+  "database": "CREATE TABLE accounts (\n    name text PRIMARY KEY,\n    coins int NOT NULL CHECK (coins >= 0),\n    version int NOT NULL DEFAULT 1\n);\nINSERT INTO accounts (name, coins) VALUES ('Мира', 100), ('Рен', 50), ('Кай', 0);\n",
+  "starterCode": "UPDATE accounts SET coins = coins - 30 WHERE name = 'Мира';\n\nSELECT name, coins FROM accounts;\n",
+  "tests": [
+    {
+      "id": "output",
+      "anyOrder": true,
+      "expectedStdout": "name | coins\nРен | 50\nМира | 70\nКай | 30\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "UPDATE accounts SET coins = 30 WHERE name = 'Мира';",
+      "anyOrder": true,
+      "expectedStdout": "name | coins\nРен | 50\nМира | 0\nКай | 30\n"
+    }
+  ],
+  "hints": [
+    "Начало `BEGIN`, конец `COMMIT`.",
+    "Два `UPDATE`: у одного минус, у другого плюс.",
+    "UPDATE accounts SET coins = coins + 30 WHERE name = 'Кай';"
+  ],
+  "solution": "BEGIN;\nUPDATE accounts SET coins = coins - 30 WHERE name = 'Мира';\nUPDATE accounts SET coins = coins + 30 WHERE name = 'Кай';\nCOMMIT;\n\nSELECT name, coins FROM accounts;\n",
+  "explanation": "Между `BEGIN` и `COMMIT` чужие глаза видят старые счета.",
+  "difficulty": "easy"
+}

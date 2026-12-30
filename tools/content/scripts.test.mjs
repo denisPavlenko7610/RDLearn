@@ -1,14 +1,16 @@
-// Runs the JavaScript, TypeScript and SQL programs of the courses in the same interpreters as the browser does.
+// Runs the JavaScript, TypeScript, SQL and PostgreSQL programs of the courses in the same interpreters as the browser does.
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { test } from 'node:test';
 import variant from '@jitl/quickjs-wasmfile-release-sync';
+import { PGlite } from '@electric-sql/pglite';
 import Ajv from 'ajv';
 import initSqlJs from 'sql.js';
 import ts from 'typescript-browser';
 import { checkOutput } from '../../apps/runner/src/workers/check.ts';
 import { createJavaScript } from '../../apps/runner/src/workers/javascript.ts';
+import { createPostgres } from '../../apps/runner/src/workers/postgres.ts';
 import { executeScript } from '../../apps/runner/src/workers/script-worker.ts';
 import { createSql } from '../../apps/runner/src/workers/sqlite.ts';
 import { createTypeScript } from '../../apps/runner/src/workers/typescript.ts';
@@ -21,10 +23,12 @@ import { readBlocks, readExamples } from './lesson-blocks.mjs';
 const require = createRequire(import.meta.url);
 const wasm = readFileSync(require.resolve('@jitl/quickjs-wasmfile-release-sync/wasm'));
 const javascript = createJavaScript(variant, await WebAssembly.compile(wasm));
+const startServer = () => PGlite.create();
 const interpreters = {
   javascript: (source, write) => javascript(source, write),
   typescript: createTypeScript(ts, readTypeScriptLib(), typeScriptLibName, javascript),
   sql: createSql(await initSqlJs()),
+  postgres: createPostgres(await startServer(), startServer),
 };
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const readJson = (path) => JSON.parse(read(path));
@@ -46,7 +50,7 @@ async function verifyLesson(id, markdown) {
   const blocks = readBlocks(markdown);
   const language = blocks.find((block) => block.flags.includes('run'))?.language;
   if (!Object.hasOwn(interpreters, language ?? '')) return;
-  const database = blocks.find((block) => block.language === 'sql' && block.flags.includes('database'))?.source;
+  const database = blocks.find((block) => ['sql', 'postgres'].includes(block.language) && block.flags.includes('database'))?.source;
   const run = (source) => executeScript(language, interpreters[language], source, { database });
   const outcomes = { run: 'completed', broken: 'compile-error', crash: 'runtime-error' };
   for (const { source, mode, expected } of readExamples(markdown).filter((example) => example.mode !== 'endless')) {
@@ -79,7 +83,7 @@ test('an SQL lesson runs its examples over its own tables', async () => {
   await assert.rejects(verifyLesson('sample', lesson.replace('n\n1\n', 'n\n2\n')));
 });
 
-test('every JavaScript, TypeScript and SQL program of the courses works as written', async () => {
+test('every JavaScript, TypeScript, SQL and PostgreSQL program of the courses works as written', async () => {
   for (const directory of courseDirectories) {
     const root = `../../content/courses/${directory}/`;
     for (const lessonId of readJson(`${root}course.json`).modules.flatMap((module) => module.lessonIds)) {

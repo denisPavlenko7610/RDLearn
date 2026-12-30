@@ -2,7 +2,7 @@ import {readFileSync} from 'node:fs';
 import {expect, test, type Page} from '@playwright/test';
 import {replaceSource} from './monaco-helper';
 
-/** There are no JavaScript and SQL courses yet, so a sample exercise answers in place of a real one. */
+/** A sample exercise answers in place of a real one. */
 async function openSample(page: Page, name: string) {
     const sample = JSON.parse(readFileSync(`tools/content/samples/${name}.json`, 'utf8'));
     await page.route('**/api/v1/exercises/cs-ex-002', async route => {
@@ -91,6 +91,29 @@ test('SQL checks the state of the table after a change', async ({page}) => {
     await expect(output).toContainText('Мира | день');
     await submit(sample.solution);
     await expect(result).toHaveText('ПРОВЕРКА ПРОЙДЕНА');
+});
+
+test('PostgreSQL plans a query, explains an error and stops an endless one', async ({page}) => {
+    await page.goto('/practice/pg-ex-019');
+    const output = page.locator('#practice-output');
+    const result = output.locator('.result-state');
+    const submit = async (source: string) => {
+        await replaceSource(page, source);
+        await page.getByRole('button', {name: /Проверить/}).click();
+    };
+    const question = "SELECT * FROM sales WHERE email = 'Guest7@horizon.city';";
+    const count = "SELECT count(*) FROM sales WHERE email = 'Guest7@horizon.city';";
+    await submit(`EXPLAIN (COSTS OFF) ${question}\n${count}`);
+    await expect(result).toHaveText('ЕСТЬ РАСХОЖДЕНИЯ', {timeout: 60_000});
+    await expect(output).toContainText('Seq Scan on sales');
+    await submit('SELECT id\nFROM sales\nWHERE emal = 1;');
+    await expect(output.locator('.diagnostic')).toContainText('Строка 3');
+    await submit(`CREATE INDEX sales_email ON sales (email);\nEXPLAIN (COSTS OFF) ${question}\n${count}`);
+    await expect(result).toHaveText('ПРОВЕРКА ПРОЙДЕНА');
+    await submit('SELECT count(*) FROM generate_series(1, 100000000000);');
+    await expect(result).toHaveText('ВЫПОЛНЯЕТСЯ');
+    await page.getByRole('button', {name: 'Остановить'}).click();
+    await expect(result).toHaveText('ОСТАНОВЛЕНО');
 });
 
 test('TypeScript shows every type error before the run and checks the fixed program', async ({page}) => {

@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "pg-ex-025",
+  "locale": "ru",
+  "revision": 2,
+  "language": "postgres",
+  "kind": "ConsoleOutput",
+  "title": "Ещё десять",
+  "purpose": "Заменить OFFSET на продолжение после ключа.",
+  "statement": "Последняя показанная строка имеет `id` 12000. Перепиши запрос: следующие 5 строк, без `OFFSET`.",
+  "database": "CREATE TABLE sales (\n    id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    guest_id int NOT NULL,\n    email text NOT NULL,\n    status text NOT NULL,\n    price int NOT NULL,\n    day date NOT NULL\n);\nINSERT INTO sales (guest_id, email, status, price, day)\nSELECT n % 2000,\n       'Guest' || n % 2000 || '@horizon.city',\n       CASE WHEN n % 100 = 0 THEN 'waiting' ELSE 'paid' END,\n       n % 500,\n       date '2092-01-01' + n % 90\nFROM generate_series(1, 20000) AS n;\nANALYZE sales;\n",
+  "starterCode": "EXPLAIN (ANALYZE, COSTS OFF, TIMING OFF, SUMMARY OFF, BUFFERS OFF)\nSELECT id, price FROM sales\nORDER BY id LIMIT 5 OFFSET 12000;\n\nSELECT id, price FROM sales\nORDER BY id LIMIT 5 OFFSET 12000;\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "QUERY PLAN\nLimit (actual rows=5.00 loops=1)\n  ->  Index Scan using sales_pkey on sales (actual rows=5.00 loops=1)\n        Index Cond: (id > 12000)\n        Index Searches: 1\n\nid | price\n12001 | 1\n12002 | 2\n12003 | 3\n12004 | 4\n12005 | 5\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "DELETE FROM sales WHERE id IN (12001, 12003);",
+      "expectedStdout": "QUERY PLAN\nLimit (actual rows=5.00 loops=1)\n  ->  Index Scan using sales_pkey on sales (actual rows=5.00 loops=1)\n        Index Cond: (id > 12000)\n        Index Searches: 1\n\nid | price\n12002 | 2\n12004 | 4\n12005 | 5\n12006 | 6\n12007 | 7\n"
+    }
+  ],
+  "hints": [
+    "Условие: `id > 12000`.",
+    "Порядок и `LIMIT` остаются.",
+    "WHERE id > 12000 ORDER BY id LIMIT 5"
+  ],
+  "solution": "EXPLAIN (ANALYZE, COSTS OFF, TIMING OFF, SUMMARY OFF, BUFFERS OFF)\nSELECT id, price FROM sales\nWHERE id > 12000 ORDER BY id LIMIT 5;\n\nSELECT id, price FROM sales\nWHERE id > 12000 ORDER BY id LIMIT 5;\n",
+  "explanation": "План показывает пять прочитанных строк, а не двенадцать тысяч.",
+  "difficulty": "easy"
+}

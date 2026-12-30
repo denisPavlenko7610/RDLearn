@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "pg-ex-038",
+  "locale": "ru",
+  "revision": 1,
+  "language": "postgres",
+  "kind": "ConsoleOutput",
+  "title": "Новая колонка со старыми данными",
+  "purpose": "Добавить обязательную колонку в таблицу, где уже есть строки.",
+  "statement": "Добавь колонку `role` с типом `text`, обязательную, со значением по умолчанию `гость`. Команда ниже падает: у старых строк значения нет.",
+  "database": "CREATE TABLE crew (\n    id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    full_name text NOT NULL,\n    email text\n);\nINSERT INTO crew (full_name, email) VALUES\n    ('Мира Лесная', 'mira@horizon.city'),\n    ('Рен Кадо', NULL),\n    ('Кай Орлов', 'kai@horizon.city');\n",
+  "starterCode": "ALTER TABLE crew\n    ADD COLUMN role text NOT NULL;\n\nSELECT full_name, role FROM crew ORDER BY id;\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "full_name | role\nМира Лесная | гость\nРен Кадо | гость\nКай Орлов | гость\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "INSERT INTO crew (full_name) VALUES ('Вера Тихая');",
+      "expectedStdout": "full_name | role\nМира Лесная | гость\nРен Кадо | гость\nКай Орлов | гость\nВера Тихая | гость\n"
+    }
+  ],
+  "hints": [
+    "`NOT NULL` без значения для старых строк невозможен.",
+    "Значение для всех сразу даёт `DEFAULT 'гость'`.",
+    "ADD COLUMN role text NOT NULL DEFAULT 'гость'"
+  ],
+  "solution": "ALTER TABLE crew\n    ADD COLUMN role text NOT NULL DEFAULT 'гость';\n\nSELECT full_name, role FROM crew ORDER BY id;\n",
+  "explanation": "Постоянное значение по умолчанию база запоминает один раз и таблицу не переписывает.",
+  "difficulty": "medium"
+}

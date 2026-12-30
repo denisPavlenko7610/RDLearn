@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "pg-ex-013",
+  "locale": "ru",
+  "revision": 1,
+  "language": "postgres",
+  "kind": "ConsoleOutput",
+  "title": "Чек из документа",
+  "purpose": "Достать поля разной глубины и привести тип.",
+  "statement": "Для событий с типом `order` выведи `guest`: имя гостя, и `total` числом. По убыванию `total`.",
+  "database": "CREATE TABLE events (\n    id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    data jsonb NOT NULL\n);\nINSERT INTO events (data) VALUES\n    ('{\"type\": \"order\", \"guest\": {\"name\": \"Мира\", \"vip\": true}, \"items\": [\"чай\", \"пирог\"], \"total\": 230}'),\n    ('{\"type\": \"order\", \"guest\": {\"name\": \"Рен\"}, \"items\": [\"суп\"], \"total\": 210}'),\n    ('{\"type\": \"login\", \"guest\": {\"name\": \"Кай\"}, \"device\": \"радио\"}');\n",
+  "starterCode": "SELECT data ->> 'guest' AS guest, data ->> 'total' AS total\nFROM events\nWHERE data ->> 'type' = 'order'\nORDER BY total DESC;\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "guest | total\nМира | 230\nРен | 210\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "INSERT INTO events (data) VALUES ('{\"type\": \"order\", \"guest\": {\"name\": \"Вера\"}, \"items\": [], \"total\": 90}');",
+      "expectedStdout": "guest | total\nМира | 230\nРен | 210\nВера | 90\n"
+    }
+  ],
+  "hints": [
+    "Имя лежит глубже: `data -> 'guest' ->> 'name'`.",
+    "Число: `(data ->> 'total')::int`.",
+    "WHERE data ->> 'type' = 'order'"
+  ],
+  "solution": "SELECT data -> 'guest' ->> 'name' AS guest, (data ->> 'total')::int AS total\nFROM events\nWHERE data ->> 'type' = 'order'\nORDER BY total DESC;\n",
+  "explanation": "Без `::int` сортировка шла бы по буквам, и 90 стало бы больше 230.",
+  "difficulty": "easy"
+}

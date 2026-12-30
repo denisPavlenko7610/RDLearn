@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "pg-ex-022",
+  "locale": "ru",
+  "revision": 1,
+  "language": "postgres",
+  "kind": "ConsoleOutput",
+  "title": "Без похода в таблицу",
+  "purpose": "Получить Index Only Scan.",
+  "statement": "Отчёт считает сумму по гостю. Сделай так, чтобы план показал `Index Only Scan`: создай индекс `sales_sum` на `guest_id`, который хранит и `price`.",
+  "database": "CREATE TABLE sales (\n    id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    guest_id int NOT NULL,\n    email text NOT NULL,\n    status text NOT NULL,\n    price int NOT NULL,\n    day date NOT NULL\n);\nINSERT INTO sales (guest_id, email, status, price, day)\nSELECT n % 2000,\n       'Guest' || n % 2000 || '@horizon.city',\n       CASE WHEN n % 100 = 0 THEN 'waiting' ELSE 'paid' END,\n       n % 500,\n       date '2092-01-01' + n % 90\nFROM generate_series(1, 20000) AS n;\nANALYZE sales;\n",
+  "starterCode": "CREATE INDEX sales_sum ON sales (guest_id);\nVACUUM sales;\n\nEXPLAIN (COSTS OFF)\nSELECT sum(price) FROM sales WHERE guest_id = 42;\n\nSELECT sum(price) FROM sales WHERE guest_id = 42;\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "QUERY PLAN\nAggregate\n  ->  Index Only Scan using sales_sum on sales\n        Index Cond: (guest_id = 42)\n\nsum\n420\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "UPDATE sales SET price = 1000 WHERE id = 42;",
+      "expectedStdout": "QUERY PLAN\nAggregate\n  ->  Index Only Scan using sales_sum on sales\n        Index Cond: (guest_id = 42)\n\nsum\n1378\n"
+    }
+  ],
+  "hints": [
+    "Колонку для чтения кладут через `INCLUDE (price)`.",
+    "`VACUUM` уже стоит: он отмечает страницы, в которые можно не заглядывать.",
+    "CREATE INDEX sales_sum ON sales (guest_id) INCLUDE (price);"
+  ],
+  "solution": "CREATE INDEX sales_sum ON sales (guest_id) INCLUDE (price);\nVACUUM sales;\n\nEXPLAIN (COSTS OFF)\nSELECT sum(price) FROM sales WHERE guest_id = 42;\n\nSELECT sum(price) FROM sales WHERE guest_id = 42;\n",
+  "explanation": "Для частых отчётов это самый дешёвый способ ускорения.",
+  "difficulty": "medium"
+}

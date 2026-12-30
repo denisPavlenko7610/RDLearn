@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "pg-ex-030",
+  "locale": "ru",
+  "revision": 1,
+  "language": "postgres",
+  "kind": "ConsoleOutput",
+  "title": "Кто успел раньше",
+  "purpose": "Записать только поверх той версии, которую читал.",
+  "statement": "Сэм прочитал счёт Рена с версией `1` и хочет записать 45 монет. Обнови строку, только если версия всё ещё `1`, и увеличь версию на единицу. Верни `coins` и `version`.",
+  "database": "CREATE TABLE accounts (\n    name text PRIMARY KEY,\n    coins int NOT NULL CHECK (coins >= 0),\n    version int NOT NULL DEFAULT 1\n);\nINSERT INTO accounts (name, coins) VALUES ('Мира', 100), ('Рен', 50), ('Кай', 0);\n",
+  "starterCode": "UPDATE accounts\nSET coins = 45\nWHERE name = 'Рен'\nRETURNING coins, version;\n",
+  "tests": [
+    {
+      "id": "output",
+      "anyOrder": true,
+      "expectedStdout": "coins | version\n45 | 2\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "UPDATE accounts SET coins = 10, version = 2 WHERE name = 'Рен';",
+      "anyOrder": true,
+      "expectedStdout": "coins | version\n"
+    }
+  ],
+  "hints": [
+    "В `WHERE` добавь `version = 1`.",
+    "В `SET` добавь `version = version + 1`.",
+    "Если кто-то успел раньше, ответ будет пустым."
+  ],
+  "solution": "UPDATE accounts\nSET coins = 45, version = version + 1\nWHERE name = 'Рен' AND version = 1\nRETURNING coins, version;\n",
+  "explanation": "Пустой ответ это не ошибка, а сигнал: перечитай и реши заново.",
+  "difficulty": "medium"
+}

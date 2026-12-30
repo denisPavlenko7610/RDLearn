@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "pg-ex-014",
+  "locale": "ru",
+  "revision": 1,
+  "language": "postgres",
+  "kind": "ConsoleOutput",
+  "title": "Что заказывают чаще",
+  "purpose": "Превратить массив из документа в строки и посчитать.",
+  "statement": "Посчитай, сколько раз встречается каждое блюдо в `items` всех событий. Выведи `item` и `n`: сначала частые, при равенстве по алфавиту.",
+  "database": "CREATE TABLE events (\n    id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    data jsonb NOT NULL\n);\nINSERT INTO events (data) VALUES\n    ('{\"type\": \"order\", \"guest\": {\"name\": \"Мира\", \"vip\": true}, \"items\": [\"чай\", \"пирог\"], \"total\": 230}'),\n    ('{\"type\": \"order\", \"guest\": {\"name\": \"Рен\"}, \"items\": [\"суп\"], \"total\": 210}'),\n    ('{\"type\": \"login\", \"guest\": {\"name\": \"Кай\"}, \"device\": \"радио\"}');\n",
+  "starterCode": "SELECT data ->> 'items' AS item, count(*) AS n\nFROM events\nGROUP BY item\nORDER BY n DESC, item;\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "item | n\nпирог | 1\nсуп | 1\nчай | 1\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "INSERT INTO events (data) VALUES ('{\"type\": \"order\", \"items\": [\"суп\", \"чай\", \"суп\"]}');",
+      "expectedStdout": "item | n\nсуп | 3\nчай | 2\nпирог | 1\n"
+    }
+  ],
+  "hints": [
+    "Массив в строки превращает `jsonb_array_elements_text(data -> 'items')`.",
+    "Функцию ставят в `FROM` через запятую.",
+    "GROUP BY item ORDER BY n DESC, item"
+  ],
+  "solution": "SELECT item, count(*) AS n\nFROM events, jsonb_array_elements_text(data -> 'items') AS item\nGROUP BY item\nORDER BY n DESC, item;\n",
+  "explanation": "Событие входа без `items` не помешало: пустоту разворачивать не во что.",
+  "difficulty": "medium"
+}

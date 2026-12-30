@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "id": "pg-ex-915",
+  "locale": "ru",
+  "revision": 1,
+  "language": "postgres",
+  "kind": "ConsoleOutput",
+  "title": "Ни монетой меньше",
+  "purpose": "Перевести только то, что есть, и показать новые счета.",
+  "request": {
+    "programId": "not-a-coin-less",
+    "speaker": "ren",
+    "mood": "worried",
+    "text": "Хочу перевести Каю всё, что у меня есть, но оставить себе ровно десять монет. Сколько у меня, не помню. Посчитай в базе, а то я опять перепутаю.",
+    "after": {
+      "mood": "happy",
+      "text": "Себе десять, Каю остальное. Кай спросил, за что. Я тоже спросил."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "В одном запросе: `WITH` с `UPDATE … RETURNING old.coins - new.coins` даёт сумму перевода."
+    }
+  },
+  "statement": "Одной командой переведи Каю всё, что есть у Рена сверх 10 монет. Если у Рена 10 или меньше, ничего не меняй. Потом выведи счета.",
+  "database": "CREATE TABLE accounts (\n    name text PRIMARY KEY,\n    coins int NOT NULL CHECK (coins >= 0),\n    version int NOT NULL DEFAULT 1\n);\nINSERT INTO accounts (name, coins) VALUES ('Мира', 100), ('Рен', 50), ('Кай', 0);\n",
+  "starterCode": "UPDATE accounts SET coins = 10 WHERE name = 'Рен';\nUPDATE accounts SET coins = coins + 40 WHERE name = 'Кай';\n\nSELECT name, coins FROM accounts;\n",
+  "tests": [
+    {
+      "id": "output",
+      "anyOrder": true,
+      "expectedStdout": "name | coins\nМира | 100\nРен | 10\nКай | 40\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "UPDATE accounts SET coins = 7 WHERE name = 'Рен';",
+      "anyOrder": true,
+      "expectedStdout": "name | coins\nМира | 100\nКай | 0\nРен | 7\n"
+    },
+    {
+      "id": "other-data-2",
+      "setup": "UPDATE accounts SET coins = 310 WHERE name = 'Рен';",
+      "anyOrder": true,
+      "expectedStdout": "name | coins\nМира | 100\nРен | 10\nКай | 300\n"
+    }
+  ],
+  "hints": [
+    "`UPDATE` можно поставить внутрь `WITH` и вернуть сумму через `RETURNING old.coins - new.coins AS sum`.",
+    "Второй `UPDATE` берёт сумму: `FROM debit`.",
+    "WITH debit AS (UPDATE accounts SET coins = 10 WHERE name = 'Рен' AND coins > 10 RETURNING …) UPDATE accounts SET coins = coins + debit.sum FROM debit WHERE name = 'Кай';"
+  ],
+  "solution": "WITH debit AS (\n    UPDATE accounts\n    SET coins = 10\n    WHERE name = 'Рен' AND coins > 10\n    RETURNING old.coins - new.coins AS sum\n)\nUPDATE accounts\nSET coins = coins + debit.sum\nFROM debit\nWHERE name = 'Кай';\n\nSELECT name, coins FROM accounts;\n",
+  "explanation": "Одна команда это уже транзакция: либо оба счёта, либо ни одного.",
+  "difficulty": "hard"
+}

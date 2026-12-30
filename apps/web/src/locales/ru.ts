@@ -1223,6 +1223,7 @@ export const ru = {
             key: 'ключ',
             target: (table: string) => `ссылка на таблицу ${table}`,
             commands: 'Команды, которые их создают',
+            filled: (count: number) => `строк: ${count.toLocaleString('ru')}`,
         },
         checkQuery: 'После твоего кода проверка выполнит запрос:',
         otherInputs: 'Проверка запустит программу ещё раз с другими данными. Не меняй эти строки:',

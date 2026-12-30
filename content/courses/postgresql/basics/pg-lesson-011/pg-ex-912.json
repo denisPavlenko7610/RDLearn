@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "pg-ex-912",
+  "locale": "ru",
+  "revision": 1,
+  "language": "postgres",
+  "kind": "ConsoleOutput",
+  "title": "Сначала КТО",
+  "purpose": "Одним индексом закрыть условие, промежуток и сортировку.",
+  "request": {
+    "programId": "first-who",
+    "speaker": "vera",
+    "mood": "thinking",
+    "text": "Гости просят чеки за февраль, свои и по дням. Папок у меня много, рук две. Сделай одну папку, чтобы открыл и сразу читай. Лишние папки я потом найду и спрошу.",
+    "after": {
+      "mood": "proud",
+      "text": "Одна папка. Открыла, прочитала, закрыла. Рен даже не успел придумать шутку."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Равенство первым, промежуток вторым. Проверь, что в плане нет слов Sort и Filter."
+    }
+  },
+  "statement": "Создай индекс `sales_checks`, чтобы запрос за месяц по одному гостю шёл без `Sort` и без `Filter`. Лишних индексов не создавай.",
+  "database": "CREATE TABLE sales (\n    id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    guest_id int NOT NULL,\n    email text NOT NULL,\n    status text NOT NULL,\n    price int NOT NULL,\n    day date NOT NULL\n);\nINSERT INTO sales (guest_id, email, status, price, day)\nSELECT n % 2000,\n       'Guest' || n % 2000 || '@horizon.city',\n       CASE WHEN n % 100 = 0 THEN 'waiting' ELSE 'paid' END,\n       n % 500,\n       date '2092-01-01' + n % 90\nFROM generate_series(1, 20000) AS n;\nANALYZE sales;\n",
+  "starterCode": "CREATE INDEX sales_checks ON sales (day, guest_id);\nSET enable_bitmapscan = off;\n\nEXPLAIN (COSTS OFF)\nSELECT day, price FROM sales\nWHERE guest_id = 42 AND day >= '2092-02-01' AND day < '2092-03-01'\nORDER BY day;\n\nSELECT day, price FROM sales\nWHERE guest_id = 42 AND day >= '2092-02-01' AND day < '2092-03-01'\nORDER BY day;\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "QUERY PLAN\nIndex Scan using sales_checks on sales\n  Index Cond: ((guest_id = 42) AND (day >= '2092-02-01'::date) AND (day < '2092-03-01'::date))\n\nday | price\n2092-02-02 | 42\n2092-02-12 | 42\n2092-02-12 | 42\n2092-02-22 | 42\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "UPDATE sales SET day = '2092-02-29' WHERE id = 42;",
+      "expectedStdout": "QUERY PLAN\nIndex Scan using sales_checks on sales\n  Index Cond: ((guest_id = 42) AND (day >= '2092-02-01'::date) AND (day < '2092-03-01'::date))\n\nday | price\n2092-02-02 | 42\n2092-02-12 | 42\n2092-02-22 | 42\n2092-02-29 | 42\n"
+    }
+  ],
+  "hints": [
+    "Равенство: `guest_id`. Промежуток и порядок: `day`.",
+    "Колонки пишут именно в этом порядке.",
+    "CREATE INDEX sales_checks ON sales (guest_id, day);"
+  ],
+  "solution": "CREATE INDEX sales_checks ON sales (guest_id, day);\nSET enable_bitmapscan = off;\n\nEXPLAIN (COSTS OFF)\nSELECT day, price FROM sales\nWHERE guest_id = 42 AND day >= '2092-02-01' AND day < '2092-03-01'\nORDER BY day;\n\nSELECT day, price FROM sales\nWHERE guest_id = 42 AND day >= '2092-02-01' AND day < '2092-03-01'\nORDER BY day;\n",
+  "explanation": "Один индекс нашёл гостя, вырезал февраль и отдал строки по порядку.",
+  "difficulty": "hard"
+}

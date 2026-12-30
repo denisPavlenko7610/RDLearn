@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "pg-ex-005",
+  "locale": "ru",
+  "revision": 2,
+  "language": "postgres",
+  "kind": "ConsoleOutput",
+  "title": "Не больше зала",
+  "purpose": "Поставить ограничение, которое видно по имени.",
+  "statement": "Добавь в `rooms` ограничение `seats_limit`: мест не больше 100. Два запроса в конце уже написаны: они покажут правило и самый большой зал.",
+  "database": "CREATE TABLE rooms (\n    id int PRIMARY KEY,\n    name text NOT NULL UNIQUE,\n    seats int NOT NULL CHECK (seats > 0)\n);\nCREATE TABLE bookings (\n    id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    room_id int NOT NULL REFERENCES rooms (id),\n    guest text NOT NULL,\n    day date NOT NULL,\n    cancelled boolean NOT NULL DEFAULT false\n);\nINSERT INTO rooms VALUES (1, 'Сад', 12), (2, 'Кафе', 30);\nINSERT INTO bookings (room_id, guest, day) VALUES (1, 'Мира', '2092-04-10'), (2, 'Рен', '2092-04-10');\n",
+  "starterCode": "ALTER TABLE rooms ADD CHECK (seats <= 100);\n\nSELECT pg_get_constraintdef(oid) AS rule\nFROM pg_constraint\nWHERE conname = 'seats_limit';\n\nSELECT name, seats FROM rooms ORDER BY seats DESC LIMIT 1;\n",
+  "tests": [
+    {
+      "id": "output",
+      "anyOrder": true,
+      "expectedStdout": "rule\nCHECK ((seats <= 100))\n\nname | seats\nКафе | 30\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "UPDATE rooms SET seats = 100 WHERE id = 1;",
+      "anyOrder": true,
+      "expectedStdout": "rule\nCHECK ((seats <= 100))\n\nname | seats\nСад | 100\n"
+    }
+  ],
+  "hints": [
+    "Команда: `ALTER TABLE rooms ADD CONSTRAINT имя CHECK (...)`.",
+    "Условие: `seats <= 100`.",
+    "Первый запрос в конце читает правило из каталога базы."
+  ],
+  "solution": "ALTER TABLE rooms ADD CONSTRAINT seats_limit CHECK (seats <= 100);\n\nSELECT pg_get_constraintdef(oid) AS rule\nFROM pg_constraint\nWHERE conname = 'seats_limit';\n\nSELECT name, seats FROM rooms ORDER BY seats DESC LIMIT 1;\n",
+  "explanation": "`pg_get_constraintdef` показывает правило словами базы. Так смотрят на чужие таблицы.",
+  "difficulty": "easy"
+}

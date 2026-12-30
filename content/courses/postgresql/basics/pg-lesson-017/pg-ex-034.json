@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "pg-ex-034",
+  "locale": "ru",
+  "revision": 1,
+  "language": "postgres",
+  "kind": "ConsoleOutput",
+  "title": "Время само",
+  "purpose": "Обновлять отметку времени при любом изменении.",
+  "statement": "Триггер должен ставить `updated_at` перед каждым изменением строки. Допиши тело функции: поставь времени значение `'2092-05-01 12:00+00'` (в жизни здесь `now()`).",
+  "database": "CREATE TABLE dishes (\n    id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    name text NOT NULL,\n    price int NOT NULL,\n    updated_at timestamptz NOT NULL DEFAULT '2092-04-01 08:00+00'\n);\nCREATE TABLE sold (\n    dish_id int NOT NULL REFERENCES dishes (id),\n    amount int NOT NULL,\n    day date NOT NULL\n);\nCREATE TABLE price_log (\n    dish_id int NOT NULL,\n    was int NOT NULL,\n    now int NOT NULL\n);\nINSERT INTO dishes (name, price) VALUES ('Чай', 80), ('Суп', 210), ('Пирог', 150);\nINSERT INTO sold VALUES (1, 10, '2092-04-01'), (2, 3, '2092-04-01'), (1, 4, '2092-04-02');\n",
+  "starterCode": "CREATE FUNCTION touch() RETURNS trigger LANGUAGE plpgsql AS $$\nBEGIN\n    RETURN old;\nEND;\n$$;\n\nCREATE TRIGGER on_change BEFORE UPDATE ON dishes\nFOR EACH ROW EXECUTE FUNCTION touch();\n\nUPDATE dishes SET price = 85 WHERE id = 1;\nSELECT name, price, updated_at FROM dishes ORDER BY id;\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "name | price | updated_at\nЧай | 85 | 2092-05-01 12:00:00+00\nСуп | 210 | 2092-04-01 08:00:00+00\nПирог | 150 | 2092-04-01 08:00:00+00\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "UPDATE dishes SET name = 'Чай с мёдом' WHERE id = 1;",
+      "expectedStdout": "name | price | updated_at\nЧай с мёдом | 85 | 2092-05-01 12:00:00+00\nСуп | 210 | 2092-04-01 08:00:00+00\nПирог | 150 | 2092-04-01 08:00:00+00\n"
+    }
+  ],
+  "hints": [
+    "Менять строку можно только в триггере `BEFORE`.",
+    "Присваивание в PL/pgSQL: `new.updated_at := значение;`.",
+    "В конце `RETURN new;`: именно эта строка и запишется."
+  ],
+  "solution": "CREATE FUNCTION touch() RETURNS trigger LANGUAGE plpgsql AS $$\nBEGIN\n    new.updated_at := '2092-05-01 12:00+00';\n    RETURN new;\nEND;\n$$;\n\nCREATE TRIGGER on_change BEFORE UPDATE ON dishes\nFOR EACH ROW EXECUTE FUNCTION touch();\n\nUPDATE dishes SET price = 85 WHERE id = 1;\nSELECT name, price, updated_at FROM dishes ORDER BY id;\n",
+  "explanation": "`BEFORE` меняет строку до записи, поэтому второй `UPDATE` не нужен.",
+  "difficulty": "medium"
+}

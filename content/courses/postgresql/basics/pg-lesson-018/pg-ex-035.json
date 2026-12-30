@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "pg-ex-035",
+  "locale": "ru",
+  "revision": 1,
+  "language": "postgres",
+  "kind": "ConsoleOutput",
+  "title": "Роль для отчётов",
+  "purpose": "Выдать ровно то право, которое нужно.",
+  "statement": "Создай роль `reporter` и разреши ей только читать `diary`. Проверка ниже покажет её права.",
+  "database": "CREATE TABLE diary (\n    id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    owner text NOT NULL,\n    body text NOT NULL,\n    secret boolean NOT NULL DEFAULT false\n);\nINSERT INTO diary (owner, body, secret) VALUES\n    ('mira', 'Чай удался', false),\n    ('mira', 'Торт для Рена на пятницу', true),\n    ('ren', 'Болт нашёлся в кармане', false),\n    ('ren', 'Болт опять пропал', true);\nCREATE ROLE station;\nGRANT SELECT, INSERT ON diary TO station;\n",
+  "starterCode": "CREATE ROLE reporter;\nGRANT ALL ON diary TO reporter;\n\nSELECT r AS role,\n       has_table_privilege(r, 'diary', 'SELECT') AS can_read,\n       has_table_privilege(r, 'diary', 'DELETE') AS can_delete\nFROM unnest('{reporter,station}'::text[]) AS r;\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "role | can_read | can_delete\nreporter | t | f\nstation | t | f\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "GRANT DELETE ON diary TO station;",
+      "expectedStdout": "role | can_read | can_delete\nreporter | t | f\nstation | t | t\n"
+    }
+  ],
+  "hints": [
+    "`CREATE ROLE reporter;`",
+    "Право чтения называется `SELECT`.",
+    "GRANT SELECT ON diary TO reporter;"
+  ],
+  "solution": "CREATE ROLE reporter;\nGRANT SELECT ON diary TO reporter;\n\nSELECT r AS role,\n       has_table_privilege(r, 'diary', 'SELECT') AS can_read,\n       has_table_privilege(r, 'diary', 'DELETE') AS can_delete\nFROM unnest('{reporter,station}'::text[]) AS r;\n",
+  "explanation": "Лишнее право однажды кто-нибудь использует. Обычно случайно.",
+  "difficulty": "easy"
+}

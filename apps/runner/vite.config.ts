@@ -107,6 +107,8 @@ export default defineConfig(({mode}) => {
         },
         optimizeDeps: {
             noDiscovery: true,
+            // It finds its own files beside itself.
+            exclude: ['@electric-sql/pglite'],
             include: [
                 'wasmoon',
                 'sql.js',

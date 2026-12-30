@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "pg-ex-009",
+  "locale": "ru",
+  "revision": 1,
+  "language": "postgres",
+  "kind": "ConsoleOutput",
+  "title": "Самый дорогой выбор",
+  "purpose": "Взять по одной лучшей строке из каждой группы.",
+  "statement": "Для каждого гостя выведи `guest_id`, `dish` и `price` его самого дорогого заказа. При равной цене бери тот, что раньше по дню.",
+  "database": "CREATE TABLE guests (\n    id int PRIMARY KEY,\n    name text NOT NULL\n);\nCREATE TABLE orders (\n    id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    guest_id int NOT NULL REFERENCES guests (id),\n    dish text NOT NULL,\n    price int NOT NULL,\n    status text NOT NULL,\n    day date NOT NULL\n);\nINSERT INTO guests VALUES (1, 'Мира'), (2, 'Рен'), (3, 'Дельта');\nINSERT INTO orders (guest_id, dish, price, status, day) VALUES\n    (1, 'чай', 80, 'paid', '2092-04-01'),\n    (1, 'пирог', 150, 'paid', '2092-04-03'),\n    (2, 'суп', 210, 'cancelled', '2092-04-01'),\n    (2, 'чай', 80, 'paid', '2092-04-02'),\n    (1, 'суп', 210, 'paid', '2092-04-05');\n",
+  "starterCode": "SELECT DISTINCT ON (guest_id) guest_id, dish, price\nFROM orders\nORDER BY guest_id;\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "guest_id | dish | price\n1 | суп | 210\n2 | суп | 210\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "INSERT INTO orders (guest_id, dish, price, status, day) VALUES (3, 'торт', 300, 'paid', '2092-04-09'), (3, 'кофе', 300, 'paid', '2092-04-08');",
+      "expectedStdout": "guest_id | dish | price\n1 | суп | 210\n2 | суп | 210\n3 | кофе | 300\n"
+    }
+  ],
+  "hints": [
+    "Начни с `SELECT DISTINCT ON (guest_id)`.",
+    "Порядок: группа, цена по убыванию, день.",
+    "ORDER BY guest_id, price DESC, day"
+  ],
+  "solution": "SELECT DISTINCT ON (guest_id) guest_id, dish, price\nFROM orders\nORDER BY guest_id, price DESC, day;\n",
+  "explanation": "Весь выбор спрятан в порядке строк.",
+  "difficulty": "easy"
+}

@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "pg-ex-039",
+  "locale": "ru",
+  "revision": 1,
+  "language": "postgres",
+  "kind": "ConsoleOutput",
+  "title": "Сколько весит",
+  "purpose": "Измерить таблицу вместе с индексами.",
+  "statement": "Выведи `table_kb`: размер самой таблицы `sensors`, и `total_kb`: таблица вместе с индексами. Оба числа в килобайтах, целые.",
+  "database": "CREATE TABLE sensors (\n    id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    name text NOT NULL,\n    value int NOT NULL\n);\nINSERT INTO sensors (name, value)\nSELECT 'датчик ' || n, n FROM generate_series(1, 5000) AS n;\n",
+  "starterCode": "SELECT pg_relation_size('sensors') / 1024 AS table_kb,\n       pg_relation_size('sensors') / 1024 AS total_kb;\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "table_kb | total_kb\n296 | 456\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "CREATE INDEX extra ON sensors (name);",
+      "expectedStdout": "table_kb | total_kb\n296 | 672\n"
+    }
+  ],
+  "hints": [
+    "Только таблица: `pg_relation_size('sensors')`.",
+    "Всё вместе: `pg_total_relation_size('sensors')`.",
+    "Подели на 1024."
+  ],
+  "solution": "SELECT pg_relation_size('sensors') / 1024 AS table_kb,\n       pg_total_relation_size('sensors') / 1024 AS total_kb;\n",
+  "explanation": "Разница это индексы. Бывает, что они тяжелее самих данных.",
+  "difficulty": "easy"
+}

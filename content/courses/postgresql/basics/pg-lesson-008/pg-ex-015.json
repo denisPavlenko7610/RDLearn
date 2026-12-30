@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "pg-ex-015",
+  "locale": "ru",
+  "revision": 1,
+  "language": "postgres",
+  "kind": "ConsoleOutput",
+  "title": "Без метки",
+  "purpose": "Найти строки с пустым массивом.",
+  "statement": "Выведи `name` рецептов, у которых меток нет совсем или нет метки `быстро`. По алфавиту.",
+  "database": "CREATE TABLE recipes (\n    id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    name text NOT NULL,\n    tags text[] NOT NULL DEFAULT '{}'\n);\nINSERT INTO recipes (name, tags) VALUES\n    ('Чай с мятой', '{горячее,быстро}'),\n    ('Суп дня', '{горячее,сытно}'),\n    ('Салат', '{холодное,быстро}'),\n    ('Вода', '{}');\n",
+  "starterCode": "SELECT name\nFROM recipes\nWHERE 'быстро' <> ANY (tags)\nORDER BY name;\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "name\nВода\nСуп дня\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "INSERT INTO recipes (name, tags) VALUES ('Каша', '{быстро}'), ('Борщ', '{сытно,горячее}');",
+      "expectedStdout": "name\nБорщ\nВода\nСуп дня\n"
+    }
+  ],
+  "hints": [
+    "«Нет среди элементов» это `NOT ('быстро' = ANY (tags))`.",
+    "Для пустого массива `ANY` даёт ложь, значит `NOT` даст правду.",
+    "WHERE NOT ('быстро' = ANY (tags))"
+  ],
+  "solution": "SELECT name\nFROM recipes\nWHERE NOT ('быстро' = ANY (tags))\nORDER BY name;\n",
+  "explanation": "Осторожно с `<> ANY`: это «не равно хотя бы одному», почти всегда правда.",
+  "difficulty": "easy"
+}

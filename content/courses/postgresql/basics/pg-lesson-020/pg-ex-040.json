@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "pg-ex-040",
+  "locale": "ru",
+  "revision": 1,
+  "language": "postgres",
+  "kind": "ConsoleOutput",
+  "title": "Не дать разрастись",
+  "purpose": "Убрать мёртвые версии между большими обновлениями.",
+  "statement": "Данные обновляют трижды, и таблица растёт. Поставь `VACUUM sensors;` туда, где он не даст ей вырасти сильно. Запрос в конце сравнит размер с исходным.",
+  "database": "CREATE TABLE sensors (\n    id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    name text NOT NULL,\n    value int NOT NULL\n);\nINSERT INTO sensors (name, value)\nSELECT 'датчик ' || n, n FROM generate_series(1, 5000) AS n;\n",
+  "starterCode": "CREATE TABLE size_before AS SELECT pg_relation_size('sensors') AS bytes;\n\nUPDATE sensors SET value = value + 1;\n-- Место для уборки 1\nUPDATE sensors SET value = value + 1;\n-- Место для уборки 2\nUPDATE sensors SET value = value + 1;\n\nSELECT round(pg_relation_size('sensors')::numeric / bytes) AS times_bigger, (SELECT sum(value) FROM sensors) AS total\nFROM size_before;\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "times_bigger | total\n2 | 12517500\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "INSERT INTO sensors (name, value) SELECT 'новый ' || n, n FROM generate_series(1, 1000) AS n;",
+      "expectedStdout": "times_bigger | total\n2 | 13021000\n"
+    }
+  ],
+  "hints": [
+    "Мусор появляется после обновления.",
+    "Уборка перед следующим обновлением освободит ему место.",
+    "VACUUM sensors; после первого и после второго UPDATE"
+  ],
+  "solution": "CREATE TABLE size_before AS SELECT pg_relation_size('sensors') AS bytes;\n\nUPDATE sensors SET value = value + 1;\nVACUUM sensors;\nUPDATE sensors SET value = value + 1;\nVACUUM sensors;\nUPDATE sensors SET value = value + 1;\n\nSELECT round(pg_relation_size('sensors')::numeric / bytes) AS times_bigger, (SELECT sum(value) FROM sensors) AS total\nFROM size_before;\n",
+  "explanation": "Таблица выросла один раз, а не три: дальше обновления жили на освобождённом месте.",
+  "difficulty": "medium"
+}

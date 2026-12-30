@@ -20,7 +20,7 @@
 | HTML, CSS, DOM, React, Vue, Angular                    | iframe браузера, ADR-026 и ADR-027       | до 0,55 МБ   | работает         |
 | TypeScript                                             | компилятор 6.0, затем QuickJS            | 1,5 МБ       | работает         |
 | Git                                                    | терминал, возможно `isomorphic-git`      | до 0,07 МБ   | CF-3667          |
-| PostgreSQL                                             | PGlite                                   | 5,3 МБ       | CF-3668          |
+| PostgreSQL                                             | PGlite 0.6, PostgreSQL 19                | 5,4 МБ       | работает         |
 | C++                                                    | локально; clang в браузере — опыт        | около 27 МБ  | CF-3669          |
 | Unity, Unreal, Godot, шейдеры, UI Toolkit, Verse       | локальный редактор и чек-лист            | —            | в браузере нет   |
 | AI                                                     | Python с учебными данными, остальное локально | —  | без новой среды  |

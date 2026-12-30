@@ -4,7 +4,7 @@ const separator = ' | ';
 
 /** Pads the columns of SQL results so that they stand under each other. The lines keep their numbers. */
 export function alignOutput(output: string, language: RunnerLanguage): string {
-    if (language !== 'sql') return output;
+    if (language !== 'sql' && language !== 'postgres') return output;
     return output
         .split('\n\n')
         .map(table => {

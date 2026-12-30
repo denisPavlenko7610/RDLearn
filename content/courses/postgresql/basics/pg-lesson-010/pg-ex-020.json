@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "pg-ex-020",
+  "locale": "ru",
+  "revision": 1,
+  "language": "postgres",
+  "kind": "ConsoleOutput",
+  "title": "Работа впустую",
+  "purpose": "Найти, сколько строк прочитано зря, и убрать эту работу.",
+  "statement": "Запрос ищет заказы одного гостя за день и выбрасывает почти всё прочитанное. Создай один индекс `sales_guest_day` сразу на две колонки, чтобы строк «Rows Removed by Filter» в плане не осталось.",
+  "database": "CREATE TABLE sales (\n    id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    guest_id int NOT NULL,\n    email text NOT NULL,\n    status text NOT NULL,\n    price int NOT NULL,\n    day date NOT NULL\n);\nINSERT INTO sales (guest_id, email, status, price, day)\nSELECT n % 2000,\n       'Guest' || n % 2000 || '@horizon.city',\n       CASE WHEN n % 100 = 0 THEN 'waiting' ELSE 'paid' END,\n       n % 500,\n       date '2092-01-01' + n % 90\nFROM generate_series(1, 20000) AS n;\nANALYZE sales;\n",
+  "starterCode": "CREATE INDEX sales_day ON sales (day);\n\nEXPLAIN (ANALYZE, COSTS OFF, TIMING OFF, SUMMARY OFF, BUFFERS OFF)\nSELECT price FROM sales WHERE guest_id = 42 AND day = '2092-02-12';\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "QUERY PLAN\nIndex Scan using sales_guest_day on sales (actual rows=2.00 loops=1)\n  Index Cond: ((guest_id = 42) AND (day = '2092-02-12'::date))\n  Index Searches: 1\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "UPDATE sales SET day = '2092-02-12' WHERE id = 2042;",
+      "expectedStdout": "QUERY PLAN\nIndex Scan using sales_guest_day on sales (actual rows=3.00 loops=1)\n  Index Cond: ((guest_id = 42) AND (day = '2092-02-12'::date))\n  Index Searches: 1\n"
+    }
+  ],
+  "hints": [
+    "Индекс бывает на несколько колонок: `(guest_id, day)`.",
+    "Оба условия это равенство, порядок колонок здесь не важен.",
+    "CREATE INDEX sales_guest_day ON sales (guest_id, day);"
+  ],
+  "solution": "CREATE INDEX sales_guest_day ON sales (guest_id, day);\n\nEXPLAIN (ANALYZE, COSTS OFF, TIMING OFF, SUMMARY OFF, BUFFERS OFF)\nSELECT price FROM sales WHERE guest_id = 42 AND day = '2092-02-12';\n",
+  "explanation": "Оба условия ушли в `Index Cond`: база сразу пришла куда надо.",
+  "difficulty": "medium"
+}

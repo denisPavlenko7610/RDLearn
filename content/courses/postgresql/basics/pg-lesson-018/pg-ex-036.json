@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "pg-ex-036",
+  "locale": "ru",
+  "revision": 1,
+  "language": "postgres",
+  "kind": "ConsoleOutput",
+  "title": "Чужое не напишешь",
+  "purpose": "Закрыть не только чтение, но и запись.",
+  "statement": "Политика не даёт читать чужое, но в ней нет проверки записи для чужого имени: `WITH CHECK (true)` пускает всех. Исправь её. Дальше Мира пишет себе, а потом читает своё.",
+  "database": "CREATE TABLE diary (\n    id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    owner text NOT NULL,\n    body text NOT NULL,\n    secret boolean NOT NULL DEFAULT false\n);\nINSERT INTO diary (owner, body, secret) VALUES\n    ('mira', 'Чай удался', false),\n    ('mira', 'Торт для Рена на пятницу', true),\n    ('ren', 'Болт нашёлся в кармане', false),\n    ('ren', 'Болт опять пропал', true);\nCREATE ROLE station;\nGRANT SELECT, INSERT ON diary TO station;\n",
+  "starterCode": "ALTER TABLE diary ENABLE ROW LEVEL SECURITY;\n\nCREATE POLICY own_pages ON diary\nUSING (owner = current_setting('app.guest', true))\nWITH CHECK (true);\n\nSET ROLE station;\nSET app.guest = 'mira';\nINSERT INTO diary (owner, body) VALUES ('mira', 'Заварила ромашку');\nSELECT body FROM diary ORDER BY id;\n\nSELECT qual = with_check AS same_rule FROM pg_policies WHERE tablename = 'diary';\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "body\nЧай удался\nТорт для Рена на пятницу\nЗаварила ромашку\n\nsame_rule\nt\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "INSERT INTO diary (owner, body) VALUES ('mira', 'Пирог подгорел');",
+      "expectedStdout": "body\nЧай удался\nТорт для Рена на пятницу\nПирог подгорел\nЗаварила ромашку\n\nsame_rule\nt\n"
+    }
+  ],
+  "hints": [
+    "Условие записи такое же, как у чтения.",
+    "`WITH CHECK (owner = current_setting('app.guest', true))`.",
+    "Проверка в конце читает текст политики из `pg_policies`."
+  ],
+  "solution": "ALTER TABLE diary ENABLE ROW LEVEL SECURITY;\n\nCREATE POLICY own_pages ON diary\nUSING (owner = current_setting('app.guest', true))\nWITH CHECK (owner = current_setting('app.guest', true));\n\nSET ROLE station;\nSET app.guest = 'mira';\nINSERT INTO diary (owner, body) VALUES ('mira', 'Заварила ромашку');\nSELECT body FROM diary ORDER BY id;\n\nSELECT qual = with_check AS same_rule FROM pg_policies WHERE tablename = 'diary';\n",
+  "explanation": "`USING` смотрит на то, что уже лежит, `WITH CHECK` на то, что кладут.",
+  "difficulty": "medium"
+}

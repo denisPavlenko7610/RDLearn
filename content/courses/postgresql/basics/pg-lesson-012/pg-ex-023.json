@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "pg-ex-023",
+  "locale": "ru",
+  "revision": 1,
+  "language": "postgres",
+  "kind": "ConsoleOutput",
+  "title": "Метки по указателю",
+  "purpose": "Подобрать оператор, который понимает GIN.",
+  "statement": "Индекс GIN на `tags` уже есть, а план читает всю таблицу. Перепиши условие так, чтобы индекс сработал.",
+  "database": "CREATE TABLE products (\n    id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    name text NOT NULL,\n    tags text[] NOT NULL,\n    data jsonb NOT NULL\n);\nINSERT INTO products (name, tags, data)\nSELECT 'товар ' || n,\n       ARRAY['полка' || n % 200, CASE WHEN n % 2 = 0 THEN 'новое' ELSE 'старое' END],\n       jsonb_build_object('color', 'цвет' || n % 300, 'weight', n % 50)\nFROM generate_series(1, 20000) AS n;\nANALYZE products;\n",
+  "starterCode": "CREATE INDEX products_tags ON products USING gin (tags);\n\nEXPLAIN (COSTS OFF)\nSELECT id FROM products\nWHERE 'полка7' = ANY (tags);\n\nSELECT count(*) FROM products\nWHERE 'полка7' = ANY (tags);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "QUERY PLAN\nBitmap Heap Scan on products\n  Recheck Cond: (tags @> '{полка7}'::text[])\n  ->  Bitmap Index Scan on products_tags\n        Index Cond: (tags @> '{полка7}'::text[])\n\ncount\n100\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "UPDATE products SET tags = '{полка7}' WHERE id = 1;",
+      "expectedStdout": "QUERY PLAN\nBitmap Heap Scan on products\n  Recheck Cond: (tags @> '{полка7}'::text[])\n  ->  Bitmap Index Scan on products_tags\n        Index Cond: (tags @> '{полка7}'::text[])\n\ncount\n101\n"
+    }
+  ],
+  "hints": [
+    "`= ANY (tags)` индекс GIN не использует.",
+    "Нужен оператор «содержит».",
+    "WHERE tags @> '{полка7}'"
+  ],
+  "solution": "CREATE INDEX products_tags ON products USING gin (tags);\n\nEXPLAIN (COSTS OFF)\nSELECT id FROM products\nWHERE tags @> '{полка7}';\n\nSELECT count(*) FROM products\nWHERE tags @> '{полка7}';\n",
+  "explanation": "Смысл тот же, а работы в сто раз меньше.",
+  "difficulty": "easy"
+}

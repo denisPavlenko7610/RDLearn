@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "pg-ex-037",
+  "locale": "ru",
+  "revision": 1,
+  "language": "postgres",
+  "kind": "ConsoleOutput",
+  "title": "Правило в два шага",
+  "purpose": "Добавить ограничение, не читая таблицу под блокировкой.",
+  "statement": "Добавь ограничение `long_name`: имя длиннее трёх букв. Сначала `NOT VALID`, потом проверь старые строки отдельной командой.",
+  "database": "CREATE TABLE crew (\n    id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    full_name text NOT NULL,\n    email text\n);\nINSERT INTO crew (full_name, email) VALUES\n    ('Мира Лесная', 'mira@horizon.city'),\n    ('Рен Кадо', NULL),\n    ('Кай Орлов', 'kai@horizon.city');\n",
+  "starterCode": "ALTER TABLE crew ADD CONSTRAINT long_name CHECK (length(full_name) > 3) NOT VALID;\n\nSELECT conname, convalidated FROM pg_constraint WHERE conname = 'long_name';\nSELECT count(*) FROM crew;\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "conname | convalidated\nlong_name | t\n\ncount\n3\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "INSERT INTO crew (full_name) VALUES ('Вера Тихая');",
+      "expectedStdout": "conname | convalidated\nlong_name | t\n\ncount\n4\n"
+    }
+  ],
+  "hints": [
+    "Условие: `CHECK (length(full_name) > 3) NOT VALID`.",
+    "Вторая команда: `VALIDATE CONSTRAINT long_name`.",
+    "ALTER TABLE crew VALIDATE CONSTRAINT long_name;"
+  ],
+  "solution": "ALTER TABLE crew ADD CONSTRAINT long_name CHECK (length(full_name) > 3) NOT VALID;\nALTER TABLE crew VALIDATE CONSTRAINT long_name;\n\nSELECT conname, convalidated FROM pg_constraint WHERE conname = 'long_name';\nSELECT count(*) FROM crew;\n",
+  "explanation": "Первый шаг мгновенный, второй долгий, но читать и писать не мешает.",
+  "difficulty": "easy"
+}

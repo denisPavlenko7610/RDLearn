@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "pg-ex-010",
+  "locale": "ru",
+  "revision": 1,
+  "language": "postgres",
+  "kind": "ConsoleOutput",
+  "title": "Касса и отмены",
+  "purpose": "Посчитать два разных итога за один проход.",
+  "statement": "Для каждого дня выведи `day`, `paid`: сумму оплаченных заказов, и `lost`: сумму отменённых. Где отмен не было, должен стоять `0`. По порядку дней.",
+  "database": "CREATE TABLE guests (\n    id int PRIMARY KEY,\n    name text NOT NULL\n);\nCREATE TABLE orders (\n    id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    guest_id int NOT NULL REFERENCES guests (id),\n    dish text NOT NULL,\n    price int NOT NULL,\n    status text NOT NULL,\n    day date NOT NULL\n);\nINSERT INTO guests VALUES (1, 'Мира'), (2, 'Рен'), (3, 'Дельта');\nINSERT INTO orders (guest_id, dish, price, status, day) VALUES\n    (1, 'чай', 80, 'paid', '2092-04-01'),\n    (1, 'пирог', 150, 'paid', '2092-04-03'),\n    (2, 'суп', 210, 'cancelled', '2092-04-01'),\n    (2, 'чай', 80, 'paid', '2092-04-02'),\n    (1, 'суп', 210, 'paid', '2092-04-05');\n",
+  "starterCode": "SELECT day,\n       sum(price) AS paid,\n       sum(price) AS lost\nFROM orders\nGROUP BY day\nORDER BY day;\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "day | paid | lost\n2092-04-01 | 80 | 210\n2092-04-02 | 80 | 0\n2092-04-03 | 150 | 0\n2092-04-05 | 210 | 0\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "INSERT INTO orders (guest_id, dish, price, status, day) VALUES (3, 'торт', 300, 'cancelled', '2092-04-09');",
+      "expectedStdout": "day | paid | lost\n2092-04-01 | 80 | 210\n2092-04-02 | 80 | 0\n2092-04-03 | 150 | 0\n2092-04-05 | 210 | 0\n2092-04-09 | 0 | 300\n"
+    }
+  ],
+  "hints": [
+    "`sum(price) FILTER (WHERE status = 'paid')`.",
+    "Сумма пустого набора это `NULL`.",
+    "Ноль вместо `NULL` ставит `coalesce(..., 0)`."
+  ],
+  "solution": "SELECT day,\n       coalesce(sum(price) FILTER (WHERE status = 'paid'), 0) AS paid,\n       coalesce(sum(price) FILTER (WHERE status = 'cancelled'), 0) AS lost\nFROM orders\nGROUP BY day\nORDER BY day;\n",
+  "explanation": "Один проход по таблице вместо двух запросов.",
+  "difficulty": "medium"
+}

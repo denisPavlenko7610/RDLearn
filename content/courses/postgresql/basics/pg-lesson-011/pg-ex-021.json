@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "pg-ex-021",
+  "locale": "ru",
+  "revision": 1,
+  "language": "postgres",
+  "kind": "ConsoleOutput",
+  "title": "Порядок в папке",
+  "purpose": "Выбрать порядок колонок под запрос.",
+  "statement": "Запрос берёт последние заказы в статусе `waiting`. В плане есть `Sort`. Исправь порядок колонок в индексе так, чтобы сортировка исчезла.",
+  "database": "CREATE TABLE sales (\n    id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    guest_id int NOT NULL,\n    email text NOT NULL,\n    status text NOT NULL,\n    price int NOT NULL,\n    day date NOT NULL\n);\nINSERT INTO sales (guest_id, email, status, price, day)\nSELECT n % 2000,\n       'Guest' || n % 2000 || '@horizon.city',\n       CASE WHEN n % 100 = 0 THEN 'waiting' ELSE 'paid' END,\n       n % 500,\n       date '2092-01-01' + n % 90\nFROM generate_series(1, 20000) AS n;\nANALYZE sales;\n",
+  "starterCode": "CREATE INDEX sales_queue ON sales (price, status, day);\n\nEXPLAIN (COSTS OFF)\nSELECT day FROM sales WHERE status = 'waiting' ORDER BY day DESC LIMIT 3;\n\nSELECT day FROM sales WHERE status = 'waiting' ORDER BY day DESC LIMIT 1;\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "QUERY PLAN\nLimit\n  ->  Index Only Scan Backward using sales_queue on sales\n        Index Cond: (status = 'waiting'::text)\n\nday\n2092-03-21\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "UPDATE sales SET status = 'waiting' WHERE id = 89;",
+      "expectedStdout": "QUERY PLAN\nLimit\n  ->  Index Only Scan Backward using sales_queue on sales\n        Index Cond: (status = 'waiting'::text)\n\nday\n2092-03-30\n"
+    }
+  ],
+  "hints": [
+    "Равенство стоит на `status`.",
+    "Порядок нужен по `day`.",
+    "ON sales (status, day)"
+  ],
+  "solution": "CREATE INDEX sales_queue ON sales (status, day);\n\nEXPLAIN (COSTS OFF)\nSELECT day FROM sales WHERE status = 'waiting' ORDER BY day DESC LIMIT 3;\n\nSELECT day FROM sales WHERE status = 'waiting' ORDER BY day DESC LIMIT 1;\n",
+  "explanation": "Внутри `waiting` дни уже по порядку, сортировать нечего.",
+  "difficulty": "easy"
+}

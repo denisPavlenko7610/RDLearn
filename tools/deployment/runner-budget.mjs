@@ -6,9 +6,10 @@ import {runnerLanguages} from "../../packages/runner-protocol/languages.ts";
 const kib = 1024;
 /**
  * Gzipped limits of what a learner may download for one language. New languages get 3 MiB; more needs an ADR (CF-3661).
+ * PostgreSQL is the real server (ADR-030).
  * ASP.NET Core counts Entity Framework Core too, though only programs with a database download its 2 MiB (ADR-029).
  */
-const limits = {csharp: 9_700 * kib, aspnet: 16_600 * kib, python: 6_600 * kib, lua: 180 * kib, luau: 800 * kib};
+const limits = {csharp: 9_700 * kib, aspnet: 16_600 * kib, python: 6_600 * kib, lua: 180 * kib, luau: 800 * kib, postgres: 5_800 * kib};
 const newLanguageLimit = 3 * 1024 * kib;
 const directories = {csharp: "dotnet", aspnet: "dotnet-web", python: "pyodide"};
 

@@ -5,6 +5,7 @@ import JavaScriptWorker from './workers/javascript.worker?worker';
 import LuaWorker from './workers/lua.worker?worker';
 import LuauWorker from './workers/luau.worker?worker';
 import PythonWorker from './workers/python.worker?worker';
+import PostgresWorker from './workers/postgres.worker?worker';
 import SqlWorker from './workers/sql.worker?worker';
 import TypeScriptWorker from './workers/typescript.worker?worker';
 import {isSourceWithinLimit} from './frame/source-limit';
@@ -26,6 +27,7 @@ const workers: Record<RunnerLanguage, new () => Worker> = {
     lua: LuaWorker,
     luau: LuauWorker,
     javascript: JavaScriptWorker,
+    postgres: PostgresWorker,
     sql: SqlWorker,
     typescript: TypeScriptWorker,
 };

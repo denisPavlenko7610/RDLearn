@@ -990,3 +990,28 @@
 | Вера | forty-thousand-hello | aic-ex-913 |
 | Рен | thirteen-march | aic-ex-914 |
 | Мира | cups-and-guests | aic-ex-915 |
+
+### PostgreSQL
+
+| Герой | Идентификатор программы | Задание |
+|---|---|---|
+| Марк | window-closed | pg-ex-901 |
+| Вера | lost-kopeck | pg-ex-902 |
+| Дельта | sign-busy | pg-ex-903 |
+| Рен | two-teas | pg-ex-904 |
+| Мира | as-last-time | pg-ex-905 |
+| Кай | beacon-silence | pg-ex-906 |
+| Иона | misc-box | pg-ex-907 |
+| Мира | like-soup | pg-ex-908 |
+| Иона | archive-search | pg-ex-909 |
+| Аравинд | unused-index | pg-ex-911 |
+| Вера | first-who | pg-ex-912 |
+| Сэм | label-needed | pg-ex-913 |
+| Аравинд | feed | pg-ex-914 |
+| Рен | not-a-coin-less | pg-ex-915 |
+| Сэм | last-cookie | pg-ex-916 |
+| Дельта | own-box | pg-ex-917 |
+| Рен | warehouse-bell | pg-ex-918 |
+| Дельта | own-key | pg-ex-919 |
+| Марк | floor-by-half | pg-ex-920 |
+| Марк | copy-at-mira | pg-ex-921 |

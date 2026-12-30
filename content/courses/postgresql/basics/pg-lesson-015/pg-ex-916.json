@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "id": "pg-ex-916",
+  "locale": "ru",
+  "revision": 1,
+  "language": "postgres",
+  "kind": "ConsoleOutput",
+  "title": "Последнее печенье",
+  "purpose": "Списать у нескольких сразу, но только если хватает у всех.",
+  "request": {
+    "programId": "last-cookie",
+    "speaker": "sam",
+    "mood": "thinking",
+    "text": "Скидываемся на печенье: по 20 монет с Миры и с Рена. Если хоть у кого-то не хватает, не берём ни у кого. Иначе Рен полгода будет вспоминать.",
+    "after": {
+      "mood": "laugh",
+      "text": "Скинулись поровну. Печенье съел Тимур. Но это уже другая транзакция."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Посчитай, у скольких хватает, и списывай, только если таких ровно двое."
+    }
+  },
+  "statement": "Спиши по 20 монет с Миры и Рена одной командой, но только если у обоих есть хотя бы 20. Иначе не меняй ничего. Потом выведи счета.",
+  "database": "CREATE TABLE accounts (\n    name text PRIMARY KEY,\n    coins int NOT NULL CHECK (coins >= 0),\n    version int NOT NULL DEFAULT 1\n);\nINSERT INTO accounts (name, coins) VALUES ('Мира', 100), ('Рен', 50), ('Кай', 0);\n",
+  "starterCode": "UPDATE accounts\nSET coins = coins - 20\nWHERE name IN ('Мира', 'Рен')\n    AND coins >= 20;\n\nSELECT name, coins FROM accounts;\n",
+  "tests": [
+    {
+      "id": "output",
+      "anyOrder": true,
+      "expectedStdout": "name | coins\nКай | 0\nМира | 80\nРен | 30\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "UPDATE accounts SET coins = 19 WHERE name = 'Рен';",
+      "anyOrder": true,
+      "expectedStdout": "name | coins\nМира | 100\nКай | 0\nРен | 19\n"
+    },
+    {
+      "id": "other-data-2",
+      "setup": "UPDATE accounts SET coins = 20 WHERE name = 'Рен';",
+      "anyOrder": true,
+      "expectedStdout": "name | coins\nКай | 0\nМира | 80\nРен | 0\n"
+    }
+  ],
+  "hints": [
+    "Условие на всех: `(SELECT count(*) FROM accounts WHERE name IN (...) AND coins >= 20) = 2`.",
+    "Его добавляют в `WHERE` через `AND`.",
+    "Одного `coins >= 20` мало: оно спишет у того, у кого хватает."
+  ],
+  "solution": "UPDATE accounts\nSET coins = coins - 20\nWHERE name IN ('Мира', 'Рен')\n    AND (SELECT count(*) FROM accounts WHERE name IN ('Мира', 'Рен') AND coins >= 20) = 2;\n\nSELECT name, coins FROM accounts;\n",
+  "explanation": "Всё или ничего, и всё в одной команде.",
+  "difficulty": "hard"
+}

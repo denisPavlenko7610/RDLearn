@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "pg-ex-919",
+  "locale": "ru",
+  "revision": 1,
+  "language": "postgres",
+  "kind": "ConsoleOutput",
+  "title": "Свой ключ каждому",
+  "purpose": "Показать свои записи целиком, а чужие только несекретные.",
+  "request": {
+    "programId": "own-key",
+    "speaker": "delta",
+    "mood": "worried",
+    "text": "Дневники хотят читать все. Свой пусть видят весь. Чужой только без секретов: про торт Рену знать рано! И чтобы никакой программист не забыл условие.",
+    "after": {
+      "mood": "laugh",
+      "text": "Рен не нашёл ничего про торт. Ходит довольный и подозрительный."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "В `USING` два случая через `OR`: своё или несекретное."
+    }
+  },
+  "statement": "Включи RLS и создай политику `readable` для чтения (`FOR SELECT`): видно свои записи (`owner` равен `app.guest`) и все записи, где `secret` ложь.",
+  "database": "CREATE TABLE diary (\n    id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    owner text NOT NULL,\n    body text NOT NULL,\n    secret boolean NOT NULL DEFAULT false\n);\nINSERT INTO diary (owner, body, secret) VALUES\n    ('mira', 'Чай удался', false),\n    ('mira', 'Торт для Рена на пятницу', true),\n    ('ren', 'Болт нашёлся в кармане', false),\n    ('ren', 'Болт опять пропал', true);\nCREATE ROLE station;\nGRANT SELECT, INSERT ON diary TO station;\n",
+  "starterCode": "CREATE POLICY readable ON diary FOR SELECT\nUSING (NOT secret);\n\nSET ROLE station;\nSET app.guest = 'ren';\nSELECT owner, body FROM diary ORDER BY id;\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "owner | body\nmira | Чай удался\nren | Болт нашёлся в кармане\nren | Болт опять пропал\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "INSERT INTO diary (owner, body, secret) VALUES ('kai', 'Слышал странный сигнал', true), ('kai', 'Сигнал был чайником', false);",
+      "expectedStdout": "owner | body\nmira | Чай удался\nren | Болт нашёлся в кармане\nren | Болт опять пропал\nkai | Сигнал был чайником\n"
+    }
+  ],
+  "hints": [
+    "Условие: `owner = current_setting('app.guest', true) OR NOT secret`.",
+    "Порядок слов: `CREATE POLICY имя ON таблица FOR SELECT USING (…)`.",
+    "Без `ENABLE ROW LEVEL SECURITY` политика ни на что не влияет."
+  ],
+  "solution": "ALTER TABLE diary ENABLE ROW LEVEL SECURITY;\nCREATE POLICY readable ON diary FOR SELECT\nUSING (owner = current_setting('app.guest', true) OR NOT secret);\n\nSET ROLE station;\nSET app.guest = 'ren';\nSELECT owner, body FROM diary ORDER BY id;\n",
+  "explanation": "Условие живёт в одном месте, и забыть его уже нельзя.",
+  "difficulty": "hard"
+}

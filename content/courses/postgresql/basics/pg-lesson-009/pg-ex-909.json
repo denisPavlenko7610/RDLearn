@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "pg-ex-909",
+  "locale": "ru",
+  "revision": 1,
+  "language": "postgres",
+  "kind": "ConsoleOutput",
+  "title": "Строка поиска для архива",
+  "purpose": "Собрать поиск с весами и отсортировать по важности.",
+  "request": {
+    "programId": "archive-search",
+    "speaker": "iona",
+    "mood": "worried",
+    "text": "Дельта хочет строку поиска. Сделай такую, чтобы записка с нужным словом в заголовке шла первой. Иначе Дельта читает с конца и расстраивается.",
+    "after": {
+      "mood": "proud",
+      "text": "«Лампы» первыми, «Ремонт» вторым. Дельта нашла всё и потеряла только очки."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Два `setweight`: заголовок с `'A'`, текст с `'D'`, и сортировка по `ts_rank`."
+    }
+  },
+  "statement": "Найди записки со словом `архив` или `лампа`. Заголовку дай вес `A`, тексту вес `D`. Выведи только `title`, сначала с большей оценкой `ts_rank`, при равенстве по `id`.",
+  "database": "CREATE TABLE notes (\n    id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    title text NOT NULL,\n    body text NOT NULL\n);\nINSERT INTO notes (title, body) VALUES\n    ('Лампы', 'Рен починил старую лампу в архиве.'),\n    ('Ремонт', 'Лампы на складе горят, а в архиве опять темно.'),\n    ('Чай', 'Мира заварила чай с мятой для всей смены.'),\n    ('Радио', 'Кай услышал старый сигнал маяка.');\n",
+  "starterCode": "WITH indexed AS (\n    SELECT id, title,\n        to_tsvector('russian', body) AS search\n    FROM notes\n)\nSELECT title\nFROM indexed\nWHERE search @@ websearch_to_tsquery('russian', 'архив or лампа')\nORDER BY id;\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "title\nЛампы\nРемонт\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "INSERT INTO notes (title, body) VALUES ('Архив', 'Пусто.'), ('Письмо', 'Про архив ни слова.');",
+      "expectedStdout": "title\nЛампы\nАрхив\nРемонт\nПисьмо\n"
+    }
+  ],
+  "hints": [
+    "Вектор собирают в `WITH`, чтобы не писать его дважды.",
+    "Веса: `setweight(to_tsvector('russian', title), 'A')`, склеивают через `||`.",
+    "ORDER BY ts_rank(search, websearch_to_tsquery('russian', 'архив or лампа')) DESC, id"
+  ],
+  "solution": "WITH indexed AS (\n    SELECT id, title,\n        setweight(to_tsvector('russian', title), 'A') || setweight(to_tsvector('russian', body), 'D') AS search\n    FROM notes\n)\nSELECT title\nFROM indexed\nWHERE search @@ websearch_to_tsquery('russian', 'архив or лампа')\nORDER BY ts_rank(search, websearch_to_tsquery('russian', 'архив or лампа')) DESC, id;\n",
+  "explanation": "Одно слово в заголовке весит больше двух слов в тексте.",
+  "difficulty": "hard"
+}

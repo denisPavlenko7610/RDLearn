@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "pg-ex-006",
+  "locale": "ru",
+  "revision": 1,
+  "language": "postgres",
+  "kind": "ConsoleOutput",
+  "title": "Комната уходит с бронями",
+  "purpose": "Задать судьбу связанных строк при удалении.",
+  "statement": "Сейчас комнату с бронями не удалить. Замени связь так, чтобы брони удалялись вместе с комнатой. Старое ограничение называется `bookings_room_id_fkey`. В конце удали комнату 1 и выведи оставшихся гостей.",
+  "database": "CREATE TABLE rooms (\n    id int PRIMARY KEY,\n    name text NOT NULL UNIQUE,\n    seats int NOT NULL CHECK (seats > 0)\n);\nCREATE TABLE bookings (\n    id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    room_id int NOT NULL REFERENCES rooms (id),\n    guest text NOT NULL,\n    day date NOT NULL,\n    cancelled boolean NOT NULL DEFAULT false\n);\nINSERT INTO rooms VALUES (1, 'Сад', 12), (2, 'Кафе', 30);\nINSERT INTO bookings (room_id, guest, day) VALUES (1, 'Мира', '2092-04-10'), (2, 'Рен', '2092-04-10');\n",
+  "starterCode": "-- Твоя команда здесь\n\nDELETE FROM rooms WHERE id = 1;\nSELECT guest FROM bookings ORDER BY id;\n",
+  "tests": [
+    {
+      "id": "output",
+      "anyOrder": true,
+      "expectedStdout": "guest\nРен\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "INSERT INTO bookings (room_id, guest, day) VALUES (2, 'Кай', '2092-05-01'), (1, 'Иона', '2092-05-01');",
+      "anyOrder": true,
+      "expectedStdout": "guest\nРен\nКай\n"
+    }
+  ],
+  "hints": [
+    "Сначала `DROP CONSTRAINT bookings_room_id_fkey`.",
+    "Потом `ADD FOREIGN KEY (room_id) REFERENCES rooms (id) ON DELETE CASCADE`.",
+    "Обе части можно написать в одном `ALTER TABLE` через запятую."
+  ],
+  "solution": "ALTER TABLE bookings\n    DROP CONSTRAINT bookings_room_id_fkey,\n    ADD FOREIGN KEY (room_id) REFERENCES rooms (id) ON DELETE CASCADE;\n\nDELETE FROM rooms WHERE id = 1;\nSELECT guest FROM bookings ORDER BY id;\n",
+  "explanation": "Изменить связь на месте нельзя: её снимают и ставят новую.",
+  "difficulty": "medium"
+}

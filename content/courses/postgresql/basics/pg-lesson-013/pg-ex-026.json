@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "pg-ex-026",
+  "locale": "ru",
+  "revision": 1,
+  "language": "postgres",
+  "kind": "ConsoleOutput",
+  "title": "Один вместо пяти",
+  "purpose": "Собрать данные нескольких гостей одним запросом.",
+  "statement": "Программа пять раз спрашивала сумму заказов гостя. Получи всё одним запросом: для гостей из массива `{3,5,8,13,21}` выведи `guest_id` и `total`, по порядку `guest_id`.",
+  "database": "CREATE TABLE sales (\n    id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    guest_id int NOT NULL,\n    email text NOT NULL,\n    status text NOT NULL,\n    price int NOT NULL,\n    day date NOT NULL\n);\nINSERT INTO sales (guest_id, email, status, price, day)\nSELECT n % 2000,\n       'Guest' || n % 2000 || '@horizon.city',\n       CASE WHEN n % 100 = 0 THEN 'waiting' ELSE 'paid' END,\n       n % 500,\n       date '2092-01-01' + n % 90\nFROM generate_series(1, 20000) AS n;\nANALYZE sales;\n",
+  "starterCode": "SELECT guest_id, sum(price) AS total\nFROM sales\nWHERE guest_id = 3\nGROUP BY guest_id;\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "guest_id | total\n3 | 30\n5 | 50\n8 | 80\n13 | 130\n21 | 210\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "DELETE FROM sales WHERE guest_id = 5; UPDATE sales SET price = price + 1 WHERE guest_id = 8;",
+      "expectedStdout": "guest_id | total\n3 | 30\n8 | 90\n13 | 130\n21 | 210\n"
+    }
+  ],
+  "hints": [
+    "Условие: `guest_id = ANY ('{3,5,8,13,21}'::int[])`.",
+    "Сумма по каждому: `GROUP BY guest_id`.",
+    "SELECT guest_id, sum(price) AS total FROM sales WHERE … GROUP BY guest_id ORDER BY guest_id"
+  ],
+  "solution": "SELECT guest_id, sum(price) AS total\nFROM sales\nWHERE guest_id = ANY ('{3,5,8,13,21}'::int[])\nGROUP BY guest_id\nORDER BY guest_id;\n",
+  "explanation": "Один поход к базе вместо пяти. На пятистах гостях разница видна глазом.",
+  "difficulty": "medium"
+}

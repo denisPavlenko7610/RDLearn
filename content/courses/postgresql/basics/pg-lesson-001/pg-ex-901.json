@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "id": "pg-ex-901",
+  "locale": "ru",
+  "revision": 1,
+  "language": "postgres",
+  "kind": "ConsoleOutput",
+  "title": "Окошко закрыто",
+  "purpose": "Изменить строки и показать только то, что изменилось.",
+  "request": {
+    "programId": "window-closed",
+    "speaker": "mark",
+    "mood": "thinking",
+    "text": "Кладовщик требует точности. Всех, кто пришёл раньше 2091 года, запиши в роль «ветеран». И покажи мне список, кого записал. Слово «примерно» он не принимает.",
+    "after": {
+      "mood": "laugh",
+      "text": "Двое ветеранов, список на столе. Кладовщик впервые кивнул. Я запомнил дату."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "`UPDATE` с условием по дате, а в конце `RETURNING`. Порядок строк здесь не важен."
+    }
+  },
+  "statement": "Поменяй `role` на `ветеран` всем, у кого `hired` раньше `2091-01-01`. Верни `name` и `role` изменённых строк.",
+  "database": "CREATE TABLE crew (\n    id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    name text NOT NULL,\n    role text NOT NULL,\n    hired date NOT NULL\n);\nINSERT INTO crew (name, role, hired) VALUES\n    ('Мира', 'кафе', '2091-03-01'),\n    ('Рен', 'мастерская', '2090-11-15'),\n    ('Иона', 'архив', '2088-06-20'),\n    ('Кай', 'радио', '2092-01-09');\n",
+  "starterCode": "SELECT name, role FROM crew WHERE hired < '2091-01-01';\n",
+  "tests": [
+    {
+      "id": "output",
+      "anyOrder": true,
+      "expectedStdout": "name | role\nРен | ветеран\nИона | ветеран\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "INSERT INTO crew (name, role, hired) VALUES ('Аравинд', 'сад', '2085-01-01');",
+      "anyOrder": true,
+      "expectedStdout": "name | role\nРен | ветеран\nИона | ветеран\nАравинд | ветеран\n"
+    },
+    {
+      "id": "other-data-2",
+      "setup": "UPDATE crew SET hired = '2091-01-01' WHERE name = 'Рен';",
+      "anyOrder": true,
+      "expectedStdout": "name | role\nИона | ветеран\n"
+    }
+  ],
+  "hints": [
+    "Условие: `hired < '2091-01-01'`.",
+    "`RETURNING` работает и с `UPDATE`.",
+    "UPDATE crew SET role = 'ветеран' WHERE … RETURNING name, role;"
+  ],
+  "solution": "UPDATE crew\nSET role = 'ветеран'\nWHERE hired < '2091-01-01'\nRETURNING name, role;\n",
+  "explanation": "`RETURNING` показывает строки уже после изменения.",
+  "difficulty": "hard"
+}

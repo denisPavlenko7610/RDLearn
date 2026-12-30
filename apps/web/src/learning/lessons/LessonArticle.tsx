@@ -269,7 +269,7 @@ const lessonComponents: Components = {
                 </RunnableExample>
             );
         }
-        if (classNames.includes('language-sql') && meta.includes('database')) {
+        if (classNames.some(name => /^language-(?:sql|postgres)$/.test(name)) && meta.includes('database')) {
             return <DatabaseTables source={source} title={messages.lesson.databaseTables} />;
         }
         if (meta.includes('output')) {
@@ -291,7 +291,7 @@ function findExampleLanguage(markdown: string): RunnerLanguage {
 
 /** The tables that every SQL example of the lesson starts with. */
 function findDatabase(markdown: string): string | undefined {
-    return /^```sql database\r?\n([\s\S]*?)^```/m.exec(markdown)?.[1];
+    return /^```(?:sql|postgres) database\r?\n([\s\S]*?)^```/m.exec(markdown)?.[1];
 }
 
 export function LessonArticle({

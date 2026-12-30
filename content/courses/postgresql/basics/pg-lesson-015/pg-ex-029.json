@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "pg-ex-029",
+  "locale": "ru",
+  "revision": 1,
+  "language": "postgres",
+  "kind": "ConsoleOutput",
+  "title": "Считает база",
+  "purpose": "Перенести вычисление из программы в запрос.",
+  "statement": "Программа записала готовое число `85`, посчитанное по старому счёту. Перепиши: сними 15 монет от того, что есть сейчас, и только если хватает.",
+  "database": "CREATE TABLE accounts (\n    name text PRIMARY KEY,\n    coins int NOT NULL CHECK (coins >= 0),\n    version int NOT NULL DEFAULT 1\n);\nINSERT INTO accounts (name, coins) VALUES ('Мира', 100), ('Рен', 50), ('Кай', 0);\n",
+  "starterCode": "UPDATE accounts\nSET coins = 85\nWHERE name = 'Мира';\n\nSELECT name, coins FROM accounts;\n",
+  "tests": [
+    {
+      "id": "output",
+      "anyOrder": true,
+      "expectedStdout": "name | coins\nРен | 50\nКай | 0\nМира | 85\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "UPDATE accounts SET coins = 60 WHERE name = 'Мира';",
+      "anyOrder": true,
+      "expectedStdout": "name | coins\nРен | 50\nКай | 0\nМира | 45\n"
+    },
+    {
+      "id": "other-data-2",
+      "setup": "UPDATE accounts SET coins = 5 WHERE name = 'Мира';",
+      "anyOrder": true,
+      "expectedStdout": "name | coins\nРен | 50\nКай | 0\nМира | 5\n"
+    }
+  ],
+  "hints": [
+    "Справа от `=` может стоять сама колонка.",
+    "Условие: `coins >= 15`.",
+    "SET coins = coins - 15 WHERE name = 'Мира' AND coins >= 15"
+  ],
+  "solution": "UPDATE accounts\nSET coins = coins - 15\nWHERE name = 'Мира' AND coins >= 15;\n\nSELECT name, coins FROM accounts;\n",
+  "explanation": "Если монет мало, ни одна строка не изменится, и программа это увидит.",
+  "difficulty": "easy"
+}

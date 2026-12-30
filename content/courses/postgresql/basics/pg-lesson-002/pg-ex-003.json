@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "pg-ex-003",
+  "locale": "ru",
+  "revision": 1,
+  "language": "postgres",
+  "kind": "ConsoleOutput",
+  "title": "Точная скидка",
+  "purpose": "Посчитать цену со скидкой и округлить до копеек.",
+  "statement": "Выведи `name` и `sale`: цену со скидкой 15 процентов, округлённую до двух знаков. По порядку `id`.",
+  "database": "CREATE TABLE products (\n    id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    name text NOT NULL,\n    price numeric(10, 2) NOT NULL,\n    added timestamptz NOT NULL\n);\nINSERT INTO products (name, price, added) VALUES\n    ('Чай', 80.10, '2092-04-01 09:00+00'),\n    ('Печенье', 45.20, '2092-04-01 21:30+00'),\n    ('Лампа', 1200.00, '2092-04-02 08:15+00');\n",
+  "starterCode": "SELECT name, price * 0.85 AS sale\nFROM products\nORDER BY id;\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "name | sale\nЧай | 68.09\nПеченье | 38.42\nЛампа | 1020.00\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "INSERT INTO products (name, price, added) VALUES ('Нитка', 0.10, now());",
+      "expectedStdout": "name | sale\nЧай | 68.09\nПеченье | 38.42\nЛампа | 1020.00\nНитка | 0.09\n"
+    }
+  ],
+  "hints": [
+    "Скидка 15 процентов это умножить на `0.85`.",
+    "Округляет `round(значение, 2)`.",
+    "round(price * 0.85, 2) AS sale"
+  ],
+  "solution": "SELECT name, round(price * 0.85, 2) AS sale\nFROM products\nORDER BY id;\n",
+  "explanation": "`numeric` умножает точно, поэтому округление делаешь ты сам и ровно один раз.",
+  "difficulty": "easy"
+}

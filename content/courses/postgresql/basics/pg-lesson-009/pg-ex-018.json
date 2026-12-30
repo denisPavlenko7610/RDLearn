@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "pg-ex-018",
+  "locale": "ru",
+  "revision": 1,
+  "language": "postgres",
+  "kind": "ConsoleOutput",
+  "title": "Искать везде",
+  "purpose": "Объединить заголовок и текст в один поиск.",
+  "statement": "Найди записки, где слово `чай` или слово `лампа` встречается в заголовке **или** в тексте. Выведи `title` по порядку `id`.",
+  "database": "CREATE TABLE notes (\n    id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    title text NOT NULL,\n    body text NOT NULL\n);\nINSERT INTO notes (title, body) VALUES\n    ('Лампы', 'Рен починил старую лампу в архиве.'),\n    ('Ремонт', 'Лампы на складе горят, а в архиве опять темно.'),\n    ('Чай', 'Мира заварила чай с мятой для всей смены.'),\n    ('Радио', 'Кай услышал старый сигнал маяка.');\n",
+  "starterCode": "SELECT title\nFROM notes\nWHERE to_tsvector('russian', title) @@ websearch_to_tsquery('russian', 'чай лампа')\nORDER BY id;\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "title\nЛампы\nРемонт\nЧай\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "INSERT INTO notes (title, body) VALUES ('Чаю нет', 'Коробка пустая.'), ('Чайник', 'Рен унёс чайник.');",
+      "expectedStdout": "title\nЛампы\nРемонт\nЧай\nЧаю нет\n"
+    }
+  ],
+  "hints": [
+    "Склей текст: `title || ' ' || body`.",
+    "В `websearch_to_tsquery` слово «или» пишут как `or`.",
+    "websearch_to_tsquery('russian', 'чай or лампа')"
+  ],
+  "solution": "SELECT title\nFROM notes\nWHERE to_tsvector('russian', title || ' ' || body) @@ websearch_to_tsquery('russian', 'чай or лампа')\nORDER BY id;\n",
+  "explanation": "Склеенный текст ищется одним условием.",
+  "difficulty": "medium"
+}

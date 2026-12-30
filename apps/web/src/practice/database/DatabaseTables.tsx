@@ -24,10 +24,10 @@ export function DatabaseTables({source, title}: {source: string; title: string})
             {tables ? (
                 <>
                     <div className="database-tables-list">
-                        {tables.map(({name, columns, rows}) => (
+                        {tables.map(({name, columns, rows, filled}) => (
                             <DataTable
                                 key={name}
-                                title={name}
+                                title={filled ? `${name}: ${messages.practice.database.filled(filled)}` : name}
                                 heads={columns.map(column => (
                                     <ColumnHead key={column.name} column={column} />
                                 ))}

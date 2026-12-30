@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "pg-ex-017",
+  "locale": "ru",
+  "revision": 1,
+  "language": "postgres",
+  "kind": "ConsoleOutput",
+  "title": "Любая форма слова",
+  "purpose": "Заменить поиск по буквам поиском по словам.",
+  "statement": "Поиск по `LIKE` не находит «старую» и «старый». Найди записки, где в `body` есть слово `старый` в любой форме. Выведи `title` по алфавиту.",
+  "database": "CREATE TABLE notes (\n    id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    title text NOT NULL,\n    body text NOT NULL\n);\nINSERT INTO notes (title, body) VALUES\n    ('Лампы', 'Рен починил старую лампу в архиве.'),\n    ('Ремонт', 'Лампы на складе горят, а в архиве опять темно.'),\n    ('Чай', 'Мира заварила чай с мятой для всей смены.'),\n    ('Радио', 'Кай услышал старый сигнал маяка.');\n",
+  "starterCode": "SELECT title\nFROM notes\nWHERE body LIKE '%старый%'\nORDER BY title;\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "title\nЛампы\nРадио\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "INSERT INTO notes (title, body) VALUES ('Карта', 'На старой карте нет кафе.'), ('Старт', 'Первый запуск.');",
+      "expectedStdout": "title\nКарта\nЛампы\nРадио\n"
+    }
+  ],
+  "hints": [
+    "Слева: `to_tsvector('russian', body)`.",
+    "Между ними `@@`.",
+    "Справа: `websearch_to_tsquery('russian', 'старый')`."
+  ],
+  "solution": "SELECT title\nFROM notes\nWHERE to_tsvector('russian', body) @@ websearch_to_tsquery('russian', 'старый')\nORDER BY title;\n",
+  "explanation": "Обе формы превратились в основу «стар».",
+  "difficulty": "easy"
+}

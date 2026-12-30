@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "pg-ex-019",
+  "locale": "ru",
+  "revision": 1,
+  "language": "postgres",
+  "kind": "ConsoleOutput",
+  "title": "Робот больше не ходит",
+  "purpose": "Поставить индекс и увидеть его в плане.",
+  "statement": "План показывает `Seq Scan`. Создай индекс `sales_email` на колонку `email`, чтобы план изменился.",
+  "database": "CREATE TABLE sales (\n    id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    guest_id int NOT NULL,\n    email text NOT NULL,\n    status text NOT NULL,\n    price int NOT NULL,\n    day date NOT NULL\n);\nINSERT INTO sales (guest_id, email, status, price, day)\nSELECT n % 2000,\n       'Guest' || n % 2000 || '@horizon.city',\n       CASE WHEN n % 100 = 0 THEN 'waiting' ELSE 'paid' END,\n       n % 500,\n       date '2092-01-01' + n % 90\nFROM generate_series(1, 20000) AS n;\nANALYZE sales;\n",
+  "starterCode": "-- Твоя команда здесь\n\nEXPLAIN (COSTS OFF)\nSELECT * FROM sales WHERE email = 'Guest7@horizon.city';\n\nSELECT count(*) FROM sales WHERE email = 'Guest7@horizon.city';\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "QUERY PLAN\nBitmap Heap Scan on sales\n  Recheck Cond: (email = 'Guest7@horizon.city'::text)\n  ->  Bitmap Index Scan on sales_email\n        Index Cond: (email = 'Guest7@horizon.city'::text)\n\ncount\n10\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "DELETE FROM sales WHERE id > 15000;",
+      "expectedStdout": "QUERY PLAN\nBitmap Heap Scan on sales\n  Recheck Cond: (email = 'Guest7@horizon.city'::text)\n  ->  Bitmap Index Scan on sales_email\n        Index Cond: (email = 'Guest7@horizon.city'::text)\n\ncount\n8\n"
+    }
+  ],
+  "hints": [
+    "Команда: `CREATE INDEX имя ON таблица (колонка)`.",
+    "Индекс нужен на `email`.",
+    "CREATE INDEX sales_email ON sales (email);"
+  ],
+  "solution": "CREATE INDEX sales_email ON sales (email);\n\nEXPLAIN (COSTS OFF)\nSELECT * FROM sales WHERE email = 'Guest7@horizon.city';\n\nSELECT count(*) FROM sales WHERE email = 'Guest7@horizon.city';\n",
+  "explanation": "Вместо двадцати тысяч строк прочитано десять.",
+  "difficulty": "easy"
+}

@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "id": "pg-ex-917",
+  "locale": "ru",
+  "revision": 1,
+  "language": "postgres",
+  "kind": "ConsoleOutput",
+  "title": "Каждому своя коробка",
+  "purpose": "Взять пачку готовых задач, не мешая другим работникам.",
+  "request": {
+    "programId": "own-box",
+    "speaker": "delta",
+    "mood": "happy",
+    "text": "Два работника, три коробки. Пусть каждый берёт сразу две, самые старые. Занятые не ждать, а обходить! Те, чьё время ещё не пришло, не трогать. Стоять у двери вежливо больше никто не будет.",
+    "after": {
+      "mood": "laugh",
+      "text": "Первый унёс две, второй одну. У двери пусто. Скучаю немного."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "`LIMIT 2` и `FOR UPDATE SKIP LOCKED` внутри `WITH`. И проверь `run_after`."
+    }
+  },
+  "statement": "Возьми до двух самых старых задач в статусе `new`, у которых `run_after` не позже `2092-04-01 10:00+00`. Поставь им `taken` и увеличь `attempts`. Занятые строки пропускай. Верни `id` и `title`.",
+  "database": "CREATE TABLE jobs (\n    id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    title text NOT NULL,\n    status text NOT NULL DEFAULT 'new',\n    run_after timestamptz NOT NULL DEFAULT '2092-04-01 08:00+00',\n    attempts int NOT NULL DEFAULT 0\n);\nINSERT INTO jobs (title, status) VALUES\n    ('письмо Кая', 'done'),\n    ('чек Миры', 'new'),\n    ('отчёт Веры', 'new'),\n    ('карта Дельты', 'new');\n",
+  "starterCode": "WITH next AS (\n    SELECT id FROM jobs\n    WHERE status = 'new'\n    ORDER BY id\n    LIMIT 1\n)\nUPDATE jobs\nSET status = 'taken', attempts = attempts + 1\nFROM next\nWHERE jobs.id = next.id\nRETURNING jobs.id, jobs.title;\n",
+  "tests": [
+    {
+      "id": "output",
+      "anyOrder": true,
+      "expectedStdout": "id | title\n2 | чек Миры\n3 | отчёт Веры\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "UPDATE jobs SET run_after = '2092-04-02 08:00+00' WHERE id = 2;",
+      "anyOrder": true,
+      "expectedStdout": "id | title\n3 | отчёт Веры\n4 | карта Дельты\n"
+    },
+    {
+      "id": "other-data-2",
+      "setup": "UPDATE jobs SET status = 'done' WHERE id < 4;",
+      "anyOrder": true,
+      "expectedStdout": "id | title\n4 | карта Дельты\n"
+    }
+  ],
+  "hints": [
+    "Выборка в `WITH`: условие, `ORDER BY id LIMIT 2 FOR UPDATE SKIP LOCKED`.",
+    "Потом `UPDATE jobs … FROM next WHERE jobs.id = next.id`.",
+    "WHERE status = 'new' AND run_after <= '2092-04-01 10:00+00'"
+  ],
+  "solution": "WITH next AS (\n    SELECT id FROM jobs\n    WHERE status = 'new' AND run_after <= '2092-04-01 10:00+00'\n    ORDER BY id\n    LIMIT 2\n    FOR UPDATE SKIP LOCKED\n)\nUPDATE jobs\nSET status = 'taken', attempts = attempts + 1\nFROM next\nWHERE jobs.id = next.id\nRETURNING jobs.id, jobs.title;\n",
+  "explanation": "Пачка дешевле, чем по одной: один запрос на две задачи.",
+  "difficulty": "hard"
+}

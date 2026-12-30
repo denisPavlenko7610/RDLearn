@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "pg-ex-008",
+  "locale": "ru",
+  "revision": 1,
+  "language": "postgres",
+  "kind": "ConsoleOutput",
+  "title": "Поставка поверх остатка",
+  "purpose": "Прибавить к старому, а не заменить.",
+  "statement": "Прими поставку из таблицы `delivery`, но только положительные количества: новые товары добавь, к существующим прибавь. Верни `item` и `amount`.",
+  "database": "CREATE TABLE stock (\n    item text PRIMARY KEY,\n    amount int NOT NULL,\n    updated date NOT NULL DEFAULT '2092-04-01'\n);\nINSERT INTO stock (item, amount) VALUES ('чай', 10), ('печенье', 4);\nCREATE TABLE delivery (\n    item text PRIMARY KEY,\n    amount int NOT NULL\n);\nINSERT INTO delivery VALUES ('чай', 5), ('кофе', 7), ('печенье', -4);\n",
+  "starterCode": "INSERT INTO stock (item, amount)\nSELECT item, amount FROM delivery WHERE amount > 0\nON CONFLICT (item) DO UPDATE\nSET amount = EXCLUDED.amount\nRETURNING item, amount;\n",
+  "tests": [
+    {
+      "id": "output",
+      "anyOrder": true,
+      "expectedStdout": "item | amount\nчай | 15\nкофе | 7\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "INSERT INTO delivery VALUES ('мёд', 2);",
+      "anyOrder": true,
+      "expectedStdout": "item | amount\nчай | 15\nкофе | 7\nмёд | 2\n"
+    },
+    {
+      "id": "other-data-2",
+      "setup": "DELETE FROM delivery WHERE item = 'чай';",
+      "anyOrder": true,
+      "expectedStdout": "item | amount\nкофе | 7\n"
+    }
+  ],
+  "hints": [
+    "Вставлять можно из запроса: `INSERT INTO stock (item, amount) SELECT ...`.",
+    "Прибавление: `stock.amount + EXCLUDED.amount`.",
+    "Условие `WHERE amount > 0` стоит в `SELECT`."
+  ],
+  "solution": "INSERT INTO stock (item, amount)\nSELECT item, amount FROM delivery WHERE amount > 0\nON CONFLICT (item) DO UPDATE\nSET amount = stock.amount + EXCLUDED.amount\nRETURNING item, amount;\n",
+  "explanation": "`EXCLUDED.amount` без сложения стёр бы старый остаток.",
+  "difficulty": "medium"
+}

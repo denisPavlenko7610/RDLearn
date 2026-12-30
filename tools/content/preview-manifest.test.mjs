@@ -619,6 +619,7 @@ test("publishes every course of the author preview", () => {
         "angular",
         "aspnet-core",
         "sql-basics",
+        "postgresql",
     ]);
     assert.deepEqual(ids(generateAssets()), ids(generateAssets({includeDrafts: true})));
 });

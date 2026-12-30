@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "pg-ex-016",
+  "locale": "ru",
+  "revision": 1,
+  "language": "postgres",
+  "kind": "ConsoleOutput",
+  "title": "Меню по меткам",
+  "purpose": "Развернуть массив и собрать список имён.",
+  "statement": "Для каждой метки выведи `tag` и `names`: названия рецептов через запятую с пробелом, внутри по алфавиту. Метки тоже по алфавиту.",
+  "database": "CREATE TABLE recipes (\n    id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    name text NOT NULL,\n    tags text[] NOT NULL DEFAULT '{}'\n);\nINSERT INTO recipes (name, tags) VALUES\n    ('Чай с мятой', '{горячее,быстро}'),\n    ('Суп дня', '{горячее,сытно}'),\n    ('Салат', '{холодное,быстро}'),\n    ('Вода', '{}');\n",
+  "starterCode": "SELECT tags AS tag, string_agg(name, ', ') AS names\nFROM recipes\nGROUP BY tag\nORDER BY tag;\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "tag | names\nбыстро | Салат, Чай с мятой\nгорячее | Суп дня, Чай с мятой\nсытно | Суп дня\nхолодное | Салат\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "INSERT INTO recipes (name, tags) VALUES ('Борщ', '{сытно,горячее}');",
+      "expectedStdout": "tag | names\nбыстро | Салат, Чай с мятой\nгорячее | Борщ, Суп дня, Чай с мятой\nсытно | Борщ, Суп дня\nхолодное | Салат\n"
+    }
+  ],
+  "hints": [
+    "Развернёт `unnest(tags) AS tag` в `FROM`.",
+    "Соберёт `string_agg(name, ', ' ORDER BY name)`.",
+    "Порядок внутри списка пишут внутри функции."
+  ],
+  "solution": "SELECT tag, string_agg(name, ', ' ORDER BY name) AS names\nFROM recipes, unnest(tags) AS tag\nGROUP BY tag\nORDER BY tag;\n",
+  "explanation": "Общий `ORDER BY` порядок внутри склейки не задаёт.",
+  "difficulty": "medium"
+}

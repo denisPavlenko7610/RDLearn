@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "pg-ex-032",
+  "locale": "ru",
+  "revision": 1,
+  "language": "postgres",
+  "kind": "ConsoleOutput",
+  "title": "Вернуть забытое",
+  "purpose": "Вернуть в очередь задачи, которые бросили.",
+  "statement": "Задачи в статусе `taken`, у которых `run_after` раньше `2092-04-01 09:00+00`, считаются брошенными. Верни им статус `new`, а если попыток уже 3 или больше, поставь `failed`.",
+  "database": "CREATE TABLE jobs (\n    id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    title text NOT NULL,\n    status text NOT NULL,\n    run_after timestamptz NOT NULL,\n    attempts int NOT NULL\n);\nINSERT INTO jobs (title, status, run_after, attempts) VALUES\n    ('чек Миры', 'taken', '2092-04-01 08:00+00', 1),\n    ('отчёт Веры', 'taken', '2092-04-01 08:00+00', 3),\n    ('карта Дельты', 'taken', '2092-04-01 09:30+00', 1);\n",
+  "starterCode": "UPDATE jobs\nSET status = 'new'\nWHERE status = 'taken';\n",
+  "tests": [
+    {
+      "id": "output",
+      "query": "SELECT id, status, attempts FROM jobs ORDER BY id;",
+      "anyOrder": true,
+      "expectedStdout": "id | status | attempts\n1 | new | 1\n2 | failed | 3\n3 | taken | 1\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "UPDATE jobs SET attempts = 5 WHERE id = 1; UPDATE jobs SET attempts = 2 WHERE id = 2;",
+      "query": "SELECT id, status, attempts FROM jobs ORDER BY id;",
+      "anyOrder": true,
+      "expectedStdout": "id | status | attempts\n1 | failed | 5\n2 | new | 2\n3 | taken | 1\n"
+    },
+    {
+      "id": "other-data-2",
+      "setup": "UPDATE jobs SET run_after = '2092-04-01 09:00+00' WHERE id = 2;",
+      "query": "SELECT id, status, attempts FROM jobs ORDER BY id;",
+      "anyOrder": true,
+      "expectedStdout": "id | status | attempts\n1 | new | 1\n2 | taken | 3\n3 | taken | 1\n"
+    }
+  ],
+  "hints": [
+    "Разный статус по условию даёт `CASE WHEN … THEN … ELSE … END`.",
+    "Условие: `status = 'taken' AND run_after < '2092-04-01 09:00+00'`.",
+    "SET status = CASE WHEN attempts >= 3 THEN 'failed' ELSE 'new' END"
+  ],
+  "solution": "UPDATE jobs\nSET status = CASE WHEN attempts >= 3 THEN 'failed' ELSE 'new' END\nWHERE status = 'taken' AND run_after < '2092-04-01 09:00+00';\n",
+  "explanation": "Без предела попыток одна сломанная задача крутилась бы вечно.",
+  "difficulty": "medium"
+}

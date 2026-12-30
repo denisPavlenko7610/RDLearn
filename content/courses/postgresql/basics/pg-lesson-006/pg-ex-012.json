@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "pg-ex-012",
+  "locale": "ru",
+  "revision": 1,
+  "language": "postgres",
+  "kind": "ConsoleOutput",
+  "title": "Неделя подряд",
+  "purpose": "Показать все дни, даже без событий.",
+  "statement": "Выведи `day` и `n`: сколько сигналов было в каждый из дней с 1 по 4 апреля 2092 года. Дни без сигналов показывают `0`.",
+  "database": "CREATE TABLE signals (\n    id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    source text NOT NULL,\n    at timestamp NOT NULL,\n    power int NOT NULL\n);\nINSERT INTO signals (source, at, power) VALUES\n    ('маяк', '2092-04-01 08:05', 40),\n    ('маяк', '2092-04-01 08:50', 60),\n    ('чайник', '2092-04-01 10:15', 5),\n    ('маяк', '2092-04-01 11:30', 70);\n",
+  "starterCode": "SELECT d::date AS day, count(s.id) AS n\nFROM generate_series(date '2092-04-01', '2092-04-04', interval '1 day') AS d\nJOIN signals AS s ON s.at = d\nGROUP BY d\nORDER BY d;\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "day | n\n2092-04-01 | 4\n2092-04-02 | 0\n2092-04-03 | 0\n2092-04-04 | 0\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "INSERT INTO signals (source, at, power) VALUES ('маяк', '2092-04-03 00:00', 1), ('маяк', '2092-04-05 00:00', 1), ('маяк', '2092-04-02 23:59:59.5', 1);",
+      "expectedStdout": "day | n\n2092-04-01 | 4\n2092-04-02 | 1\n2092-04-03 | 1\n2092-04-04 | 0\n"
+    }
+  ],
+  "hints": [
+    "Ряд дней: `generate_series(date '2092-04-01', '2092-04-04', interval '1 day')`.",
+    "Соединение: `at >= d AND at < d + interval '1 day'`.",
+    "Считай `count(s.id)`."
+  ],
+  "solution": "SELECT d::date AS day, count(s.id) AS n\nFROM generate_series(date '2092-04-01', '2092-04-04', interval '1 day') AS d\nLEFT JOIN signals AS s ON s.at >= d AND s.at < d + interval '1 day'\nGROUP BY d\nORDER BY d;\n",
+  "explanation": "Три пустых дня на месте. Раньше их не было даже в виде нулей.",
+  "difficulty": "medium"
+}

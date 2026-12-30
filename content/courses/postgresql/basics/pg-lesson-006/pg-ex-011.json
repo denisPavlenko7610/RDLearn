@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "pg-ex-011",
+  "locale": "ru",
+  "revision": 1,
+  "language": "postgres",
+  "kind": "ConsoleOutput",
+  "title": "Сила по часам",
+  "purpose": "Сгруппировать записи по округлённому времени.",
+  "statement": "Для источника `маяк` выведи `hour`: час, округлённый через `date_trunc`, и `best`: самую большую силу за этот час. По порядку часов.",
+  "database": "CREATE TABLE signals (\n    id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    source text NOT NULL,\n    at timestamp NOT NULL,\n    power int NOT NULL\n);\nINSERT INTO signals (source, at, power) VALUES\n    ('маяк', '2092-04-01 08:05', 40),\n    ('маяк', '2092-04-01 08:50', 60),\n    ('чайник', '2092-04-01 10:15', 5),\n    ('маяк', '2092-04-01 11:30', 70);\n",
+  "starterCode": "SELECT at AS hour, max(power) AS best\nFROM signals\nWHERE source = 'маяк'\nGROUP BY hour\nORDER BY hour;\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "hour | best\n2092-04-01 08:00:00 | 60\n2092-04-01 11:00:00 | 70\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "INSERT INTO signals (source, at, power) VALUES ('маяк', '2092-04-01 11:59', 99), ('чайник', '2092-04-01 11:00', 100);",
+      "expectedStdout": "hour | best\n2092-04-01 08:00:00 | 60\n2092-04-01 11:00:00 | 99\n"
+    }
+  ],
+  "hints": [
+    "Условие: `WHERE source = 'маяк'`.",
+    "Группировать можно по имени колонки: `GROUP BY hour`.",
+    "date_trunc('hour', at) AS hour, max(power) AS best"
+  ],
+  "solution": "SELECT date_trunc('hour', at) AS hour, max(power) AS best\nFROM signals\nWHERE source = 'маяк'\nGROUP BY hour\nORDER BY hour;\n",
+  "explanation": "Без округления каждая минута стала бы отдельной группой.",
+  "difficulty": "easy"
+}

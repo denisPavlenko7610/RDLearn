@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "pg-ex-031",
+  "locale": "ru",
+  "revision": 1,
+  "language": "postgres",
+  "kind": "ConsoleOutput",
+  "title": "По порядку",
+  "purpose": "Занять строки в одном порядке, чтобы не поймать круг.",
+  "statement": "Транзакция меняет две задачи. Займи обе заранее одним `SELECT … FOR UPDATE` по возрастанию `id`.",
+  "database": "CREATE TABLE jobs (\n    id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    title text NOT NULL,\n    status text NOT NULL DEFAULT 'new',\n    run_after timestamptz NOT NULL DEFAULT '2092-04-01 08:00+00',\n    attempts int NOT NULL DEFAULT 0\n);\nINSERT INTO jobs (title, status) VALUES\n    ('письмо Кая', 'done'),\n    ('чек Миры', 'new'),\n    ('отчёт Веры', 'new'),\n    ('карта Дельты', 'new');\n",
+  "starterCode": "BEGIN;\nSELECT id, title FROM jobs WHERE id = 4 FOR UPDATE;\nSELECT id, title FROM jobs WHERE id = 2 FOR UPDATE;\nUPDATE jobs SET status = 'taken' WHERE id IN (4, 2);\nCOMMIT;\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "id | title\n2 | чек Миры\n4 | карта Дельты\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "UPDATE jobs SET title = 'срочная карта' WHERE id = 4;",
+      "expectedStdout": "id | title\n2 | чек Миры\n4 | срочная карта\n"
+    }
+  ],
+  "hints": [
+    "Условие: `WHERE id IN (4, 2)`.",
+    "Порядок задаёт `ORDER BY id`.",
+    "SELECT id, title FROM jobs WHERE id IN (4, 2) ORDER BY id FOR UPDATE;"
+  ],
+  "solution": "BEGIN;\nSELECT id, title FROM jobs WHERE id IN (4, 2) ORDER BY id FOR UPDATE;\nUPDATE jobs SET status = 'taken' WHERE id IN (4, 2);\nCOMMIT;\n",
+  "explanation": "Если так делают все, круг невозможен.",
+  "difficulty": "easy"
+}

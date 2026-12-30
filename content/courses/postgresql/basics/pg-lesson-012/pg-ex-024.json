@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "pg-ex-024",
+  "locale": "ru",
+  "revision": 1,
+  "language": "postgres",
+  "kind": "ConsoleOutput",
+  "title": "Регистр не важен",
+  "purpose": "Построить индекс по выражению.",
+  "statement": "Имя ищут без учёта регистра. Создай индекс `products_name` по выражению из запроса.",
+  "database": "CREATE TABLE products (\n    id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    name text NOT NULL,\n    tags text[] NOT NULL,\n    data jsonb NOT NULL\n);\nINSERT INTO products (name, tags, data)\nSELECT 'товар ' || n,\n       ARRAY['полка' || n % 200, CASE WHEN n % 2 = 0 THEN 'новое' ELSE 'старое' END],\n       jsonb_build_object('color', 'цвет' || n % 300, 'weight', n % 50)\nFROM generate_series(1, 20000) AS n;\nANALYZE products;\n",
+  "starterCode": "CREATE INDEX products_name ON products (name);\nANALYZE products;\n\nEXPLAIN (COSTS OFF)\nSELECT id FROM products WHERE upper(name) = 'ТОВАР 77';\n\nSELECT id FROM products WHERE upper(name) = 'ТОВАР 77' ORDER BY id;\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "QUERY PLAN\nIndex Scan using products_name on products\n  Index Cond: (upper(name) = 'ТОВАР 77'::text)\n\nid\n77\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "UPDATE products SET name = 'Товар 77' WHERE id IN (76, 77);",
+      "expectedStdout": "QUERY PLAN\nIndex Scan using products_name on products\n  Index Cond: (upper(name) = 'ТОВАР 77'::text)\n\nid\n76\n77\n"
+    }
+  ],
+  "hints": [
+    "Условие: `upper(name) = ...`.",
+    "Выражение пишут прямо в скобках индекса.",
+    "CREATE INDEX products_name ON products (upper(name));"
+  ],
+  "solution": "CREATE INDEX products_name ON products (upper(name));\nANALYZE products;\n\nEXPLAIN (COSTS OFF)\nSELECT id FROM products WHERE upper(name) = 'ТОВАР 77';\n\nSELECT id FROM products WHERE upper(name) = 'ТОВАР 77' ORDER BY id;\n",
+  "explanation": "`ANALYZE` после создания собирает статистику по новому выражению, и план выбирается точнее.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "pg-ex-908",
+  "locale": "ru",
+  "revision": 1,
+  "language": "postgres",
+  "kind": "ConsoleOutput",
+  "title": "Похожее на суп",
+  "purpose": "Найти записи с наибольшим числом общих меток.",
+  "request": {
+    "programId": "like-soup",
+    "speaker": "mira",
+    "mood": "thinking",
+    "text": "Гость любит суп дня, а суп кончился. Что ему предложить? То, у чего больше общих меток с супом. Воду не предлагай, она не обидится.",
+    "after": {
+      "mood": "happy",
+      "text": "Предложила чай. Гость сказал «почти суп» и попросил ложку."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Разверни метки, оставь те, что есть у супа, посчитай по рецептам. Сам суп исключи."
+    }
+  },
+  "statement": "Найди рецепты, у которых есть общие метки с рецептом `Суп дня`. Выведи `name` и `common`: сколько меток общих. Сам суп не показывай. Сначала самые похожие, потом по алфавиту.",
+  "database": "CREATE TABLE recipes (\n    id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    name text NOT NULL,\n    tags text[] NOT NULL DEFAULT '{}'\n);\nINSERT INTO recipes (name, tags) VALUES\n    ('Чай с мятой', '{горячее,быстро}'),\n    ('Суп дня', '{горячее,сытно}'),\n    ('Салат', '{холодное,быстро}'),\n    ('Вода', '{}');\n",
+  "starterCode": "SELECT r.name, count(*) AS common\nFROM recipes AS r, unnest(r.tags) AS tag\nWHERE r.name <> 'Суп дня'\nGROUP BY r.name\nORDER BY common DESC, r.name;\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "name | common\nЧай с мятой | 1\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "INSERT INTO recipes (name, tags) VALUES ('Борщ', '{сытно,горячее}'), ('Каша', '{сытно}');",
+      "expectedStdout": "name | common\nБорщ | 2\nКаша | 1\nЧай с мятой | 1\n"
+    }
+  ],
+  "hints": [
+    "Метки супа: `(SELECT tags FROM recipes WHERE name = 'Суп дня')`.",
+    "Условие: `tag = ANY (метки супа)`. С подзапросом нужен массив, а не строки, поэтому удобнее соединить таблицу саму с собой.",
+    "FROM recipes AS r, recipes AS soup, unnest(r.tags) AS tag WHERE soup.name = 'Суп дня' AND tag = ANY (soup.tags)"
+  ],
+  "solution": "SELECT r.name, count(*) AS common\nFROM recipes AS r, recipes AS soup, unnest(r.tags) AS tag\nWHERE soup.name = 'Суп дня' AND r.id <> soup.id AND tag = ANY (soup.tags)\nGROUP BY r.name\nORDER BY common DESC, r.name;\n",
+  "explanation": "Так и устроены простые рекомендации «похожее на это».",
+  "difficulty": "hard"
+}

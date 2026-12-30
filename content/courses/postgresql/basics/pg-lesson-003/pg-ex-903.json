@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "pg-ex-903",
+  "locale": "ru",
+  "revision": 1,
+  "language": "postgres",
+  "kind": "ConsoleOutput",
+  "title": "Табличка «Занят»",
+  "purpose": "Запретить двойную бронь, но не мешать после отмены.",
+  "request": {
+    "programId": "sign-busy",
+    "speaker": "delta",
+    "mood": "worried",
+    "text": "Два гостя, один стол, один день. Опять! Повесь табличку на сам стол. Только если бронь отменили, табличку надо снимать, а то стол грустит.",
+    "after": {
+      "mood": "happy",
+      "text": "Второго гостя база не пустила, а после отмены пустила сразу. Стол больше не грустит."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Нужен `CREATE UNIQUE INDEX … WHERE NOT cancelled` на комнату и день."
+    }
+  },
+  "statement": "Создай уникальный индекс `busy` на `room_id` и `day` только для неотменённых броней. Дальше программа пробует три записи и пропускает лишние.",
+  "database": "CREATE TABLE rooms (\n    id int PRIMARY KEY,\n    name text NOT NULL UNIQUE,\n    seats int NOT NULL CHECK (seats > 0)\n);\nCREATE TABLE bookings (\n    id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    room_id int NOT NULL REFERENCES rooms (id),\n    guest text NOT NULL,\n    day date NOT NULL,\n    cancelled boolean NOT NULL DEFAULT false\n);\nINSERT INTO rooms VALUES (1, 'Сад', 12), (2, 'Кафе', 30);\nINSERT INTO bookings (room_id, guest, day) VALUES (1, 'Мира', '2092-04-10'), (2, 'Рен', '2092-04-10');\n",
+  "starterCode": "CREATE INDEX busy ON bookings (room_id, day);\n\nINSERT INTO bookings (room_id, guest, day) VALUES (1, 'Кай', '2092-04-10') ON CONFLICT DO NOTHING;\nINSERT INTO bookings (room_id, guest, day) VALUES (1, 'Иона', '2092-04-10') ON CONFLICT DO NOTHING;\nINSERT INTO bookings (room_id, guest, day) VALUES (1, 'Вера', '2092-04-11') ON CONFLICT DO NOTHING;\nSELECT guest, day FROM bookings WHERE room_id = 1 AND NOT cancelled ORDER BY day, guest;\n",
+  "tests": [
+    {
+      "id": "output",
+      "anyOrder": true,
+      "expectedStdout": "guest | day\nМира | 2092-04-10\nВера | 2092-04-11\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "UPDATE bookings SET cancelled = true;",
+      "anyOrder": true,
+      "expectedStdout": "guest | day\nКай | 2092-04-10\nВера | 2092-04-11\n"
+    }
+  ],
+  "hints": [
+    "Порядок слов: `CREATE UNIQUE INDEX busy ON bookings (...) WHERE ...`.",
+    "Условие: `NOT cancelled`.",
+    "`ON CONFLICT DO NOTHING` в проверке пропустит запись, которую не пустил индекс."
+  ],
+  "solution": "CREATE UNIQUE INDEX busy ON bookings (room_id, day) WHERE NOT cancelled;\n\nINSERT INTO bookings (room_id, guest, day) VALUES (1, 'Кай', '2092-04-10') ON CONFLICT DO NOTHING;\nINSERT INTO bookings (room_id, guest, day) VALUES (1, 'Иона', '2092-04-10') ON CONFLICT DO NOTHING;\nINSERT INTO bookings (room_id, guest, day) VALUES (1, 'Вера', '2092-04-11') ON CONFLICT DO NOTHING;\nSELECT guest, day FROM bookings WHERE room_id = 1 AND NOT cancelled ORDER BY day, guest;\n",
+  "explanation": "Одно правило, и гонка двух гостей больше не страшна.",
+  "difficulty": "hard"
+}

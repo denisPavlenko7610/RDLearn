@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "pg-ex-007",
+  "locale": "ru",
+  "revision": 1,
+  "language": "postgres",
+  "kind": "ConsoleOutput",
+  "title": "Не создавай второй раз",
+  "purpose": "Пропустить повтор без ошибки.",
+  "statement": "Добавь в `stock` товары `чай` (1 штука) и `мёд` (3 штуки). Если товар уже есть, ничего не меняй и не падай. В конце выведи весь склад.",
+  "database": "CREATE TABLE stock (\n    item text PRIMARY KEY,\n    amount int NOT NULL,\n    updated date NOT NULL DEFAULT '2092-04-01'\n);\nINSERT INTO stock (item, amount) VALUES ('чай', 10), ('печенье', 4);\nCREATE TABLE delivery (\n    item text PRIMARY KEY,\n    amount int NOT NULL\n);\nINSERT INTO delivery VALUES ('чай', 5), ('кофе', 7), ('печенье', -4);\n",
+  "starterCode": "INSERT INTO stock (item, amount)\nVALUES ('чай', 1), ('мёд', 3)\n;\n\nSELECT item, amount FROM stock ORDER BY item;\n",
+  "tests": [
+    {
+      "id": "output",
+      "anyOrder": true,
+      "expectedStdout": "item | amount\nмёд | 3\nпеченье | 4\nчай | 10\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "DELETE FROM stock WHERE item = 'чай';",
+      "anyOrder": true,
+      "expectedStdout": "item | amount\nмёд | 3\nпеченье | 4\nчай | 1\n"
+    }
+  ],
+  "hints": [
+    "Повтор пропускает `ON CONFLICT ... DO NOTHING`.",
+    "Конфликт ищут по `item`.",
+    "ON CONFLICT (item) DO NOTHING;"
+  ],
+  "solution": "INSERT INTO stock (item, amount)\nVALUES ('чай', 1), ('мёд', 3)\nON CONFLICT (item) DO NOTHING;\n\nSELECT item, amount FROM stock ORDER BY item;\n",
+  "explanation": "Чай остался прежним, мёд появился, ошибки нет.",
+  "difficulty": "easy"
+}

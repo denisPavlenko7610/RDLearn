@@ -6,6 +6,7 @@ import 'monaco-editor/languages/definitions/csharp/register.js';
 import 'monaco-editor/languages/definitions/python/register.js';
 import 'monaco-editor/languages/definitions/javascript/register.js';
 import 'monaco-editor/languages/definitions/sql/register.js';
+import 'monaco-editor/languages/definitions/pgsql/register.js';
 import 'monaco-editor/languages/definitions/lua/register.js';
 import 'monaco-editor/languages/definitions/html/register.js';
 import 'monaco-editor/languages/definitions/typescript/register.js';

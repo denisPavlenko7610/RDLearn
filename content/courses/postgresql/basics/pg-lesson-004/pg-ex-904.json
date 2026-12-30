@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "id": "pg-ex-904",
+  "locale": "ru",
+  "revision": 1,
+  "language": "postgres",
+  "kind": "ConsoleOutput",
+  "title": "Два чая спорят",
+  "purpose": "Свести поставку одной командой и показать, что изменилось.",
+  "request": {
+    "programId": "two-teas",
+    "speaker": "ren",
+    "mood": "worried",
+    "text": "Поставка в таблице `delivery`. Прибавь, добавь новое, а что стало нулём, вычеркни. И скажи, что с чем сделал. Тимур стоит рядом и тоже хочет записать!",
+    "after": {
+      "mood": "laugh",
+      "text": "Одна команда, три строки, ни одного спора. Тимур ушёл считать облака."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Три правила `WHEN`, самое строгое сверху. А что сделано, скажет `merge_action()`."
+    }
+  },
+  "statement": "Напиши `MERGE` из `delivery` в `stock`: если сумма стала `<= 0`, удали строку; если товар есть, прибавь; если нет, добавь. Верни `action` через `merge_action()` и `item`. Для удалённых имя бери из `old`.",
+  "database": "CREATE TABLE stock (\n    item text PRIMARY KEY,\n    amount int NOT NULL,\n    updated date NOT NULL DEFAULT '2092-04-01'\n);\nINSERT INTO stock (item, amount) VALUES ('чай', 10), ('печенье', 4);\nCREATE TABLE delivery (\n    item text PRIMARY KEY,\n    amount int NOT NULL\n);\nINSERT INTO delivery VALUES ('чай', 5), ('кофе', 7), ('печенье', -4);\n",
+  "starterCode": "MERGE INTO stock AS s\nUSING delivery AS d ON d.item = s.item\nWHEN MATCHED THEN\n    UPDATE SET amount = d.amount\nRETURNING merge_action() AS action, coalesce(new.item, old.item) AS item;\n",
+  "tests": [
+    {
+      "id": "output",
+      "anyOrder": true,
+      "expectedStdout": "action | item\nUPDATE | чай\nINSERT | кофе\nDELETE | печенье\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "UPDATE delivery SET amount = 1 WHERE item = 'печенье';",
+      "anyOrder": true,
+      "expectedStdout": "action | item\nUPDATE | чай\nINSERT | кофе\nUPDATE | печенье\n"
+    },
+    {
+      "id": "other-data-2",
+      "setup": "INSERT INTO delivery VALUES ('мёд', 9); DELETE FROM stock WHERE item = 'чай';",
+      "anyOrder": true,
+      "expectedStdout": "action | item\nINSERT | чай\nINSERT | кофе\nDELETE | печенье\nINSERT | мёд\n"
+    }
+  ],
+  "hints": [
+    "Имя: `coalesce(new.item, old.item) AS item`.",
+    "Правило с `DELETE` стоит первым.",
+    "WHEN NOT MATCHED THEN INSERT (item, amount) VALUES (d.item, d.amount)"
+  ],
+  "solution": "MERGE INTO stock AS s\nUSING delivery AS d ON d.item = s.item\nWHEN MATCHED AND s.amount + d.amount <= 0 THEN\n    DELETE\nWHEN MATCHED THEN\n    UPDATE SET amount = s.amount + d.amount\nWHEN NOT MATCHED THEN\n    INSERT (item, amount) VALUES (d.item, d.amount)\nRETURNING merge_action() AS action, coalesce(new.item, old.item) AS item;\n",
+  "explanation": "Каждая строка поставки получила ровно одно действие.",
+  "difficulty": "hard"
+}

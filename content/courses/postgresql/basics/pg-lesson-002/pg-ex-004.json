@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "pg-ex-004",
+  "locale": "ru",
+  "revision": 1,
+  "language": "postgres",
+  "kind": "ConsoleOutput",
+  "title": "Чей это день",
+  "purpose": "Посчитать записи по дням в нужном часовом поясе.",
+  "statement": "Посчитай, сколько товаров добавили за каждый день по времени Киева (`Europe/Kyiv`). Колонки `day` и `n`, по порядку дней. В апреле Киев на три часа впереди UTC.",
+  "database": "CREATE TABLE products (\n    id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    name text NOT NULL,\n    price numeric(10, 2) NOT NULL,\n    added timestamptz NOT NULL\n);\nINSERT INTO products (name, price, added) VALUES\n    ('Чай', 80.10, '2092-04-01 09:00+00'),\n    ('Печенье', 45.20, '2092-04-01 21:30+00'),\n    ('Лампа', 1200.00, '2092-04-02 08:15+00');\n",
+  "starterCode": "SELECT added::date AS day, count(*) AS n\nFROM products\nGROUP BY day\nORDER BY day;\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "day | n\n2092-04-01 | 1\n2092-04-02 | 2\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "INSERT INTO products (name, price, added) VALUES ('Книга', 10, '2092-04-02 20:59+00'), ('Ручка', 5, '2092-04-02 21:00+00');",
+      "expectedStdout": "day | n\n2092-04-01 | 1\n2092-04-02 | 3\n2092-04-03 | 1\n"
+    }
+  ],
+  "hints": [
+    "Перевод: `added AT TIME ZONE 'Europe/Kyiv'`.",
+    "День из момента: `(...)::date`.",
+    "GROUP BY day ORDER BY day"
+  ],
+  "solution": "SELECT (added AT TIME ZONE 'Europe/Kyiv')::date AS day, count(*) AS n\nFROM products\nGROUP BY day\nORDER BY day;\n",
+  "explanation": "21:30 по UTC в Киеве уже следующий день.",
+  "difficulty": "medium"
+}

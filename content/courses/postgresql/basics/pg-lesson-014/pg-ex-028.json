@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "pg-ex-028",
+  "locale": "ru",
+  "revision": 1,
+  "language": "postgres",
+  "kind": "ConsoleOutput",
+  "title": "Вернуться к отметке",
+  "purpose": "Отменить один шаг, не теряя остальные.",
+  "statement": "Премия Рену лишняя, а перевод нужен. Поставь `SAVEPOINT` перед премией и вернись к нему, чтобы перевод сохранился.",
+  "database": "CREATE TABLE accounts (\n    name text PRIMARY KEY,\n    coins int NOT NULL CHECK (coins >= 0),\n    version int NOT NULL DEFAULT 1\n);\nINSERT INTO accounts (name, coins) VALUES ('Мира', 100), ('Рен', 50), ('Кай', 0);\n",
+  "starterCode": "BEGIN;\nUPDATE accounts SET coins = coins - 20 WHERE name = 'Мира';\nUPDATE accounts SET coins = coins + 20 WHERE name = 'Кай';\n\nUPDATE accounts SET coins = coins + 1000 WHERE name = 'Рен';\n\nCOMMIT;\n\nSELECT name, coins FROM accounts;\n",
+  "tests": [
+    {
+      "id": "output",
+      "anyOrder": true,
+      "expectedStdout": "name | coins\nРен | 50\nМира | 80\nКай | 20\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "UPDATE accounts SET coins = 500 WHERE name = 'Мира';",
+      "anyOrder": true,
+      "expectedStdout": "name | coins\nРен | 50\nМира | 480\nКай | 20\n"
+    }
+  ],
+  "hints": [
+    "Точка: `SAVEPOINT bonus;` перед премией.",
+    "Возврат: `ROLLBACK TO bonus;` после неё.",
+    "Обычный `ROLLBACK` отменил бы и перевод."
+  ],
+  "solution": "BEGIN;\nUPDATE accounts SET coins = coins - 20 WHERE name = 'Мира';\nUPDATE accounts SET coins = coins + 20 WHERE name = 'Кай';\n\nSAVEPOINT bonus;\nUPDATE accounts SET coins = coins + 1000 WHERE name = 'Рен';\nROLLBACK TO bonus;\n\nCOMMIT;\n\nSELECT name, coins FROM accounts;\n",
+  "explanation": "Отменилась только часть после отметки.",
+  "difficulty": "medium"
+}

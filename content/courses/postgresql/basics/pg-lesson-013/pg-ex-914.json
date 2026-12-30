@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "pg-ex-914",
+  "locale": "ru",
+  "revision": 1,
+  "language": "postgres",
+  "kind": "ConsoleOutput",
+  "title": "Лента без прыжков",
+  "purpose": "Продолжить ленту по двум колонкам и не потерять строки с одинаковым днём.",
+  "request": {
+    "programId": "feed",
+    "speaker": "aravind",
+    "mood": "thinking",
+    "text": "Лента заказов идёт от новых к старым. Дни повторяются, и на границе страниц строки то пропадают, то двоятся. Гости думают, что это магия. Это не магия.",
+    "after": {
+      "mood": "happy",
+      "text": "Ни одной потери и ни одного двойника. Гости немного разочарованы: магию они любили."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Сравни пару целиком: `(day, id) < (день, номер)`. Отдельно `day <` теряет строки того же дня."
+    }
+  },
+  "statement": "Последняя строка на экране: день `2092-03-29`, `id` 19888. Выведи `id` и `day` следующих четырёх строк ленты. Порядок: день по убыванию, внутри дня `id` по убыванию.",
+  "database": "CREATE TABLE sales (\n    id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    guest_id int NOT NULL,\n    email text NOT NULL,\n    status text NOT NULL,\n    price int NOT NULL,\n    day date NOT NULL\n);\nINSERT INTO sales (guest_id, email, status, price, day)\nSELECT n % 2000,\n       'Guest' || n % 2000 || '@horizon.city',\n       CASE WHEN n % 100 = 0 THEN 'waiting' ELSE 'paid' END,\n       n % 500,\n       date '2092-01-01' + n % 90\nFROM generate_series(1, 20000) AS n;\nANALYZE sales;\n",
+  "starterCode": "SELECT id, day\nFROM sales\nWHERE day < '2092-03-29'\nORDER BY day DESC, id DESC\nLIMIT 4;\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "id | day\n19798 | 2092-03-29\n19708 | 2092-03-29\n19618 | 2092-03-29\n19528 | 2092-03-29\n"
+    },
+    {
+      "id": "other-data",
+      "setup": "DELETE FROM sales WHERE day = '2092-03-29' AND id BETWEEN 200 AND 19800;",
+      "expectedStdout": "id | day\n178 | 2092-03-29\n88 | 2092-03-29\n19977 | 2092-03-28\n19887 | 2092-03-28\n"
+    }
+  ],
+  "hints": [
+    "Только `day < '2092-03-29'` пропустит остальные строки того же дня.",
+    "Пары сравнивают так: `(day, id) < ('2092-03-29', 19888)`.",
+    "ORDER BY day DESC, id DESC LIMIT 4"
+  ],
+  "solution": "SELECT id, day\nFROM sales\nWHERE (day, id) < ('2092-03-29', 19888)\nORDER BY day DESC, id DESC\nLIMIT 4;\n",
+  "explanation": "Пара колонок неповторима, поэтому граница страницы всегда одна.",
+  "difficulty": "hard"
+}

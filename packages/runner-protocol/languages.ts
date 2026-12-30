@@ -12,7 +12,7 @@ export interface LanguageInfo {
     /** What really runs the code. */
     runtime: string;
     /** Highlighting in the editor when it differs from the language itself. */
-    highlighting?: 'lua' | 'csharp';
+    highlighting?: 'lua' | 'csharp' | 'pgsql';
     /** The call that reads a line of input; without it the playground has no input field. */
     readsInputWith?: string;
 }
@@ -59,6 +59,14 @@ const languages = {
         runtime: 'tsc 6.0 · QuickJS · WASM',
     },
     sql: {name: 'SQL', icon: 'SQL', fileName: 'solution.sql', version: 'SQL · SQLite', runtime: 'SQLite · WASM'},
+    postgres: {
+        name: 'PostgreSQL',
+        icon: 'PG',
+        fileName: 'solution.sql',
+        version: 'PostgreSQL 19',
+        runtime: 'PostgreSQL 19 · PGlite · WASM',
+        highlighting: 'pgsql',
+    },
 } as const satisfies Record<string, LanguageInfo>;
 
 export type RunnerLanguage = keyof typeof languages;
