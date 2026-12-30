@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-920",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Вход и Дохв",
+  "purpose": "Записать число в байты одинаково на любой системе.",
+  "request": {
+    "programId": "port-sign",
+    "speaker": "arsen",
+    "mood": "worried",
+    "text": "Табличка с порта читается с другого конца. Число 1 приехало как 16 миллионов. Прошу писать байты по порядку, а не как получится.",
+    "after": {
+      "mood": "happy",
+      "text": "Число один приехало числом один. Порт удивился. Привык к миллионам."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Отправили число два. Порт просит миллионы обратно."
+    }
+  },
+  "statement": "`pack(number)` раскладывает `std::uint32_t` в четыре байта: **старший первый** (так принято в сети). `unpack(bytes)` собирает обратно. Без `memcpy` и `reinterpret_cast`: только сдвиги.",
+  "starterCode": "#include <array>\n#include <cstdint>\n#include <cstring>\n#include <iostream>\n\nusing Bytes = std::array<std::uint8_t, 4>;\n\nBytes pack(std::uint32_t number) {\n    Bytes bytes;\n    std::memcpy(bytes.data(), &number, 4);\n    return bytes;\n}\nstd::uint32_t unpack(const Bytes& bytes) {\n    std::uint32_t number = 0;\n    std::memcpy(&number, bytes.data(), 4);\n    return number;\n}\n\nint main() {\n    Bytes bytes = pack(1000);\n    for (int byte : bytes) std::cout << byte << ' ';\n    std::cout << unpack(bytes) << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "0 0 3 232 1000\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "pack(1000)",
+          "to": "pack(4'000'000'000)"
+        }
+      ],
+      "expectedStdout": "238 107 40 0 4000000000\n"
+    }
+  ],
+  "hints": [
+    "Старший байт: `number >> 24`.",
+    "Обрезать до байта помогает `& 0xFF`.",
+    "return bytes[0] << 24 | bytes[1] << 16 | bytes[2] << 8 | bytes[3];"
+  ],
+  "solution": "#include <array>\n#include <cstdint>\n#include <cstring>\n#include <iostream>\n\nusing Bytes = std::array<std::uint8_t, 4>;\n\nBytes pack(std::uint32_t number) {\n    Bytes bytes;\n    for (int i = 0; i < 4; ++i) bytes[i] = static_cast<std::uint8_t>(number >> (24 - 8 * i) & 0xFF);\n    return bytes;\n}\nstd::uint32_t unpack(const Bytes& bytes) {\n    std::uint32_t number = 0;\n    for (std::uint8_t byte : bytes) number = number << 8 | byte;\n    return number;\n}\n\nint main() {\n    Bytes bytes = pack(1000);\n    for (int byte : bytes) std::cout << byte << ' ';\n    std::cout << unpack(bytes) << '\\n';\n}\n",
+  "explanation": "Сдвиги говорят о значении, а не о памяти, поэтому порядок байтов в процессоре не важен. `bytes[0]` перед сдвигом приведи к `std::uint32_t`: иначе это знаковый `int`.",
+  "difficulty": "hard"
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-025",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Дверь на старте",
+  "purpose": "Дождаться флага через condition_variable.",
+  "statement": "Бегуны стартуют, когда судья поднимет флаг. Сейчас `wait` стоит без условия, а сигнал уходит раньше, чем кто-то уснул. Добавь условие и разбуди **всех**.",
+  "starterCode": "#include <condition_variable>\n#include <iostream>\n#include <mutex>\n#include <thread>\n#include <vector>\n\nint main() {\n    std::mutex door;\n    std::condition_variable signal;\n    bool isStarted = false;\n    std::vector<std::jthread> runners;\n    for (int runner = 1; runner <= 3; ++runner)\n        runners.emplace_back([&, runner] {\n            std::unique_lock lock(door);\n            signal.wait(lock);\n            std::cout << \"бежит \" << runner << '\\n';\n        });\n    {\n        std::scoped_lock lock(door);\n        isStarted = true;\n        std::cout << \"старт\\n\";\n    }\n    signal.notify_one();\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "старт\nбежит 1\nбежит 2\nбежит 3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "runner <= 3",
+          "to": "runner <= 2"
+        }
+      ],
+      "expectedStdout": "старт\nбежит 1\nбежит 2\n"
+    }
+  ],
+  "hints": [
+    "Условие: `isStarted` стал `true`.",
+    "Троих разбудит `notify_all`.",
+    "signal.wait(lock, [&] { return isStarted; });"
+  ],
+  "solution": "#include <condition_variable>\n#include <iostream>\n#include <mutex>\n#include <thread>\n#include <vector>\n\nint main() {\n    std::mutex door;\n    std::condition_variable signal;\n    bool isStarted = false;\n    std::vector<std::jthread> runners;\n    for (int runner = 1; runner <= 3; ++runner)\n        runners.emplace_back([&, runner] {\n            std::unique_lock lock(door);\n            signal.wait(lock, [&] { return isStarted; });\n            std::cout << \"бежит \" << runner << '\\n';\n        });\n    {\n        std::scoped_lock lock(door);\n        isStarted = true;\n        std::cout << \"старт\\n\";\n    }\n    signal.notify_all();\n}\n",
+  "explanation": "Неважно, кто пришёл раньше: опоздавший увидит поднятый флаг и не уснёт вовсе.",
+  "difficulty": "easy"
+}

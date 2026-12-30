@@ -62,7 +62,8 @@ export function parsePairs(source: string): Pairs | null {
             if (explanation.length > 0) return null;
             pairs.push({concept: pair[1].trim(), example: pair[2].trim()});
         } else if (line.trim()) {
-            if (pairs.length > 0) return null;
+            // Other steps separate the question with "---"; here it would become a part of the question.
+            if (pairs.length > 0 || line.trim() === '---') return null;
             question.push(line.trim());
         }
     }

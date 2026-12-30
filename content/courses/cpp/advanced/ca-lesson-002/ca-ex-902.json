@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-902",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Коробка с бирками",
+  "purpose": "Собрать свой шаблонный словарь с правилом замены.",
+  "request": {
+    "programId": "tagged-box",
+    "speaker": "ren",
+    "mood": "worried",
+    "text": "Я складываю вещи в коробку с бирками, а две одинаковые бирки ломают мне жизнь. Сделай коробку, которая помнит бирку, и вещь любую!",
+    "after": {
+      "mood": "happy",
+      "text": "Бирка «чай» теперь одна. Раньше их было четыре, и все врали."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Повесил бирку на себя. Коробка сказала, что я уже занят."
+    }
+  },
+  "statement": "Шаблон `TagBox<T>`: `put(tag, item)` кладёт вещь и возвращает `true`, если бирка новая. Занятая бирка: вещь заменить и вернуть `false`. `find(tag)` даёт `const T*` или `nullptr`.",
+  "starterCode": "#include <iostream>\n#include <map>\n#include <string>\n#include <utility>\n\ntemplate <typename T>\nclass TagBox {\npublic:\n    bool put(const std::string& tag, T item) { return items_.emplace(tag, std::move(item)).second; }\n    const T* find(const std::string&) const { return nullptr; }\n\nprivate:\n    std::map<std::string, T> items_;\n};\n\nint main() {\n    TagBox<int> box;\n    std::cout << box.put(\"чай\", 3) << box.put(\"чай\", 9) << ' ';\n    if (const int* tea = box.find(\"чай\")) std::cout << *tea;\n    std::cout << ' ' << (box.find(\"суп\") == nullptr) << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "10 9 1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "box.put(\"чай\", 9)",
+          "to": "box.put(\"кофе\", 9)"
+        }
+      ],
+      "expectedStdout": "11 3 1\n"
+    }
+  ],
+  "hints": [
+    "Внутри подойдёт `std::map<std::string, T>`.",
+    "`insert_or_assign` делает обе работы сразу и говорит, что вышло.",
+    "return items_.insert_or_assign(tag, std::move(item)).second;"
+  ],
+  "solution": "#include <iostream>\n#include <map>\n#include <string>\n#include <utility>\n\ntemplate <typename T>\nclass TagBox {\npublic:\n    bool put(const std::string& tag, T item) { return items_.insert_or_assign(tag, std::move(item)).second; }\n\n    const T* find(const std::string& tag) const {\n        auto found = items_.find(tag);\n        return found == items_.end() ? nullptr : &found->second;\n    }\n\nprivate:\n    std::map<std::string, T> items_;\n};\n\nint main() {\n    TagBox<int> box;\n    std::cout << box.put(\"чай\", 3) << box.put(\"чай\", 9) << ' ';\n    if (const int* tea = box.find(\"чай\")) std::cout << *tea;\n    std::cout << ' ' << (box.find(\"суп\") == nullptr) << '\\n';\n}\n",
+  "explanation": "`find` возвращает указатель: нет вещи, нет и адреса. Копию делать незачем, и пустой ответ не спутать с настоящим.",
+  "difficulty": "hard"
+}

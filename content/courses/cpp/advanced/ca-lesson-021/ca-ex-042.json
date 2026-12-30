@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-042",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Копилка времени",
+  "purpose": "Собрать постоянный шаг с защитой от долгих кадров.",
+  "statement": "Допиши `Loop::frame(ms)`: добавь время в копилку (не больше 100 мс за кадр) и верни, сколько шагов по 20 мс выполнено. Остаток сохрани.",
+  "starterCode": "#include <algorithm>\n#include <iostream>\n\nclass Loop {\npublic:\n    int frame(int ms) {\n        saved_ = ms;\n        return saved_ / step;\n    }\n\nprivate:\n    static constexpr int step = 20;\n    int saved_ = 0;\n};\n\nint main() {\n    Loop loop;\n    std::cout << loop.frame(16) << ' ';\n    std::cout << loop.frame(16) << ' ';\n    std::cout << loop.frame(5000) << ' ';\n    std::cout << loop.frame(10) << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "0 1 5 1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "loop.frame(5000)",
+          "to": "loop.frame(47)"
+        }
+      ],
+      "expectedStdout": "0 1 2 1\n"
+    }
+  ],
+  "hints": [
+    "Ограничь: `std::min(ms, 100)`.",
+    "Число шагов: `saved_ / 20`, остаток: `saved_ % 20`.",
+    "int steps = saved_ / step;"
+  ],
+  "solution": "#include <algorithm>\n#include <iostream>\n\nclass Loop {\npublic:\n    int frame(int ms) {\n        saved_ += std::min(ms, 100);\n        int steps = saved_ / step;\n        saved_ %= step;\n        return steps;\n    }\n\nprivate:\n    static constexpr int step = 20;\n    int saved_ = 0;\n};\n\nint main() {\n    Loop loop;\n    std::cout << loop.frame(16) << ' ';\n    std::cout << loop.frame(16) << ' ';\n    std::cout << loop.frame(5000) << ' ';\n    std::cout << loop.frame(10) << '\\n';\n}\n",
+  "explanation": "Целые миллисекунды удобны тем, что не накапливают ошибок дробей. Многие движки держат время именно так.",
+  "difficulty": "medium"
+}

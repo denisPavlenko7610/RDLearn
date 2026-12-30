@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-921",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Робот ушёл в город",
+  "purpose": "Соединить постоянный шаг, столкновение и сглаживание.",
+  "request": {
+    "programId": "robot-left",
+    "speaker": "ren",
+    "mood": "worried",
+    "text": "Робот опять прошёл сквозь стену! Шаг был большой, стена маленькая. Сделай шаги ровными, у стены остановка, а картинку плавной!",
+    "after": {
+      "mood": "laugh",
+      "text": "Робот упёрся в стену и стоит. Плавно стоит. Красавец."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Стену подвинули. Робот дошёл и до неё. Ходит теперь туда, как на работу."
+    }
+  },
+  "statement": "За шаг 0.1 с робот проходит `speed * 0.1`, но дальше стены `wall` не идёт. `simulate(frames)` копит время, делает шаги, запоминает прошлое место и возвращает место для рисования: между `previous` и `x` по остатку копилки.",
+  "starterCode": "#include <algorithm>\n#include <cmath>\n#include <iostream>\n#include <vector>\n\ndouble simulate(const std::vector<double>& frames) {\n    constexpr double step = 0.1;\n    constexpr double speed = 40;\n    constexpr double wall = 18;\n    double x = 0;\n    for (double frame : frames) x += speed * frame;\n    (void)step;\n    return std::min(x, wall);\n}\n\nint main() {\n    std::cout << std::round(simulate({0.25}) * 100) / 100 << ' ' << std::round(simulate({0.25, 0.25}) * 100) / 100 << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "6 16\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{0.25, 0.25}",
+          "to": "{0.25, 0.25, 0.625}"
+        }
+      ],
+      "expectedStdout": "6 18\n"
+    }
+  ],
+  "hints": [
+    "Перед шагом: `previous = x;`.",
+    "Стена: `x = std::min(x + speed * step, wall);`.",
+    "return std::lerp(previous, x, saved / step);"
+  ],
+  "solution": "#include <algorithm>\n#include <cmath>\n#include <iostream>\n#include <vector>\n\ndouble simulate(const std::vector<double>& frames) {\n    constexpr double step = 0.1;\n    constexpr double speed = 40;\n    constexpr double wall = 18;\n    double x = 0;\n    double previous = 0;\n    double saved = 0;\n    for (double frame : frames) {\n        saved += frame;\n        while (saved >= step) {\n            saved -= step;\n            previous = x;\n            x = std::min(x + speed * step, wall);\n        }\n    }\n    return std::lerp(previous, x, saved / step);\n}\n\nint main() {\n    std::cout << std::round(simulate({0.25}) * 100) / 100 << ' ' << std::round(simulate({0.25, 0.25}) * 100) / 100 << '\\n';\n}\n",
+  "explanation": "Сглаживание рисует чуть-чуть прошлое: картинка отстаёт меньше чем на шаг. Этого никто не видит, а рывки видят все.",
+  "difficulty": "hard"
+}

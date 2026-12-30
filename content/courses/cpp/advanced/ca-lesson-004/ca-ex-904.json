@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-904",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Только круглое",
+  "purpose": "Выбрать версию функции по требованиям к типу.",
+  "request": {
+    "programId": "round-only",
+    "speaker": "arsen",
+    "mood": "worried",
+    "text": "На склад пускаем круглое и квадратное, а считаем по-разному. Диван прошу не пускать. Второй раз я этого не вынесу.",
+    "after": {
+      "mood": "happy",
+      "text": "Площадь сошлась. Диван стоит у входа и смотрит с укором."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Кай принёс круглый диван. Формально всё верно."
+    }
+  },
+  "statement": "Концепт `Round`: есть поле `radius`. Концепт `Boxy`: есть поля `width` и `height`. Две версии `area`: круг считает `3 * r * r`, коробка `width * height`. Для типа, который не подходит, `area` не существует.",
+  "starterCode": "#include <iostream>\n\ntemplate <typename T>\nconcept Round = true;\n\nint area(const Round auto&) {\n    return 0;\n}\n\ntemplate <typename T>\nconcept Storable = requires(T shape) { area(shape); };\n\nstruct Barrel { int radius; };\nstruct Crate { int width; int height; };\nstruct Sofa {};\n\nint main() {\n    std::cout << area(Barrel{2}) << ' ' << area(Crate{3, 5}) << ' ' << Storable<Sofa> << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "12 15 0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Barrel{2}",
+          "to": "Barrel{3}"
+        }
+      ],
+      "expectedStdout": "27 15 0\n"
+    }
+  ],
+  "hints": [
+    "`requires(T shape) { shape.radius; }` проверяет поле.",
+    "Версии: `int area(const Round auto& shape)` и такая же с `Boxy`.",
+    "concept Boxy = requires(T shape) { shape.width; shape.height; };"
+  ],
+  "solution": "#include <iostream>\n\ntemplate <typename T>\nconcept Round = requires(T shape) { shape.radius; };\n\ntemplate <typename T>\nconcept Boxy = requires(T shape) {\n    shape.width;\n    shape.height;\n};\n\nint area(const Round auto& shape) {\n    return 3 * shape.radius * shape.radius;\n}\n\nint area(const Boxy auto& shape) {\n    return shape.width * shape.height;\n}\n\ntemplate <typename T>\nconcept Storable = requires(T shape) { area(shape); };\n\nstruct Barrel { int radius; };\nstruct Crate { int width; int height; };\nstruct Sofa {};\n\nint main() {\n    std::cout << area(Barrel{2}) << ' ' << area(Crate{3, 5}) << ' ' << Storable<Sofa> << '\\n';\n}\n",
+  "explanation": "Общего предка у фигур нет, а выбор всё равно точный. Так работает `std::ranges::sort`: пускает только то, что умеет произвольный доступ.",
+  "difficulty": "hard"
+}

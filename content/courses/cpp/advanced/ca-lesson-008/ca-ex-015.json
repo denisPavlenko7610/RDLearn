@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-015",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Граница скидки",
+  "purpose": "Найти ошибку на границе с помощью тестов.",
+  "statement": "Тест на семь лет красный: дети до 7 лет **включительно** едут бесплатно. Исправь функцию, а не тест.",
+  "starterCode": "#include <iostream>\n\nint ticket(int age) {\n    return age < 7 ? 0 : 30;\n}\n\nvoid test(int age, int expected) {\n    std::cout << age << (ticket(age) == expected ? \" ok\" : \" FAIL\") << '\\n';\n}\n\nint main() {\n    test(6, 0);\n    test(7, 0);\n    test(40, 30);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "6 ok\n7 ok\n40 ok\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "test(6, 0);",
+          "to": "test(8, 30);"
+        }
+      ],
+      "expectedStdout": "8 ok\n7 ok\n40 ok\n"
+    }
+  ],
+  "hints": [
+    "Что делает `<` с самой семёркой?",
+    "Нужен знак, который её пускает: `<=`."
+  ],
+  "solution": "#include <iostream>\n\nint ticket(int age) {\n    return age <= 7 ? 0 : 30;\n}\n\nvoid test(int age, int expected) {\n    std::cout << age << (ticket(age) == expected ? \" ok\" : \" FAIL\") << '\\n';\n}\n\nint main() {\n    test(6, 0);\n    test(7, 0);\n    test(40, 30);\n}\n",
+  "explanation": "Тест поймал разницу между `<` и `<=`. Глазами её не видно.",
+  "difficulty": "easy"
+}

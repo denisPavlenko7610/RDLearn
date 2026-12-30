@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-922",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Плотный склад деталей",
+  "purpose": "Реализовать sparse set для компонентов.",
+  "request": {
+    "programId": "dense-parts",
+    "speaker": "mira",
+    "mood": "worried",
+    "text": "Компоненты разбросаны по складу, и я бегаю за каждым. Уложи их вплотную, чтобы ни одной дыры, даже когда что-то забрали из середины!",
+    "after": {
+      "mood": "proud",
+      "text": "Ни одной дыры! Рен искал, куда лечь. Не нашёл."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Забрали ещё деталь. Соседка сама переехала на её место. Умная."
+    }
+  },
+  "statement": "Допиши `Storage<T>`: `add(entity, value)`, `remove(entity)` ставит на место удалённой записи последнюю, `find(entity)` отдаёт указатель или `nullptr`. Все значения лежат в `dense_` подряд.",
+  "starterCode": "#include <iostream>\n#include <utility>\n#include <vector>\n\ntemplate <typename T>\nclass Storage {\npublic:\n    explicit Storage(int limit) : sparse_(limit, -1) {}\n\n    void add(int entity, T value) {\n        sparse_[entity] = static_cast<int>(dense_.size());\n        dense_.push_back(std::move(value));\n        owners_.push_back(entity);\n    }\n    void remove(int entity) {\n        int place = sparse_[entity];\n        if (place < 0) return;\n        dense_.erase(dense_.begin() + place);\n        owners_.erase(owners_.begin() + place);\n        sparse_[entity] = -1;\n    }\n    const T* find(int entity) const { return sparse_[entity] < 0 ? nullptr : &dense_[sparse_[entity]]; }\n    const std::vector<T>& all() const { return dense_; }\n\nprivate:\n    std::vector<int> sparse_;\n    std::vector<T> dense_;\n    std::vector<int> owners_;\n};\n\nint main() {\n    Storage<int> parts(10);\n    parts.add(2, 20);\n    parts.add(5, 50);\n    parts.add(7, 70);\n    parts.add(9, 90);\n    parts.remove(2);\n    for (int part : parts.all()) std::cout << part << ' ';\n    std::cout << \"| \" << *parts.find(7) << ' ' << (parts.find(2) == nullptr) << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "90 50 70 | 70 1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "parts.remove(2)",
+          "to": "parts.remove(9)"
+        }
+      ],
+      "expectedStdout": "20 50 70 | 70 0\n"
+    }
+  ],
+  "hints": [
+    "`sparse_[entity]` хранит место в плотном массиве или -1.",
+    "После переезда поправь место **переехавшей** сущности: `sparse_[owners_[place]] = place;`.",
+    "Себя пометь пустым в самом конце: `sparse_[entity] = -1;`."
+  ],
+  "solution": "#include <iostream>\n#include <utility>\n#include <vector>\n\ntemplate <typename T>\nclass Storage {\npublic:\n    explicit Storage(int limit) : sparse_(limit, -1) {}\n\n    void add(int entity, T value) {\n        sparse_[entity] = static_cast<int>(dense_.size());\n        dense_.push_back(std::move(value));\n        owners_.push_back(entity);\n    }\n    void remove(int entity) {\n        int place = sparse_[entity];\n        if (place < 0) return;\n        dense_[place] = std::move(dense_.back());\n        owners_[place] = owners_.back();\n        sparse_[owners_[place]] = place;\n        dense_.pop_back();\n        owners_.pop_back();\n        sparse_[entity] = -1;\n    }\n    const T* find(int entity) const { return sparse_[entity] < 0 ? nullptr : &dense_[sparse_[entity]]; }\n    const std::vector<T>& all() const { return dense_; }\n\nprivate:\n    std::vector<int> sparse_;\n    std::vector<T> dense_;\n    std::vector<int> owners_;\n};\n\nint main() {\n    Storage<int> parts(10);\n    parts.add(2, 20);\n    parts.add(5, 50);\n    parts.add(7, 70);\n    parts.add(9, 90);\n    parts.remove(2);\n    for (int part : parts.all()) std::cout << part << ' ';\n    std::cout << \"| \" << *parts.find(7) << ' ' << (parts.find(2) == nullptr) << '\\n';\n}\n",
+  "explanation": "Система идёт по `dense_` подряд, как по обычному вектору. Порядок записей меняется, и на него нельзя рассчитывать.",
+  "difficulty": "hard"
+}

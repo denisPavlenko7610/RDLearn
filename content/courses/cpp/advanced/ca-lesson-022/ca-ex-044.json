@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-044",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Система тушения",
+  "purpose": "Написать систему, которой нужны два компонента сразу.",
+  "statement": "`burnSystem` каждый шаг отнимает у **горящих со здоровьем** `heat` единиц, а `heat` уменьшает на 1. Когда жар кончился, компонент `Fire` убрать. Горящий камень без здоровья просто остывает.",
+  "starterCode": "#include <iostream>\n#include <map>\n\nusing Entity = int;\nstruct Health { int points; };\nstruct Fire { int heat; };\nstruct World {\n    std::map<Entity, Health> healths;\n    std::map<Entity, Fire> fires;\n};\n\nvoid burnSystem(World& world) {\n    for (auto& [entity, fire] : world.fires) world.healths[entity].points -= fire.heat;\n}\n\nint main() {\n    constexpr Entity robot = 1;\n    constexpr Entity rock = 2;\n    World world;\n    world.healths.insert({robot, Health{100}});\n    world.fires.insert({robot, Fire{3}});\n    world.fires.insert({rock, Fire{9}});\n    for (int step = 0; step < 5; ++step) burnSystem(world);\n    std::cout << world.healths.at(robot).points << \", горит \" << world.fires.size() << \", здоровых \" << world.healths.size() << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "94, горит 1, здоровых 1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{robot, Fire{3}}",
+          "to": "{robot, Fire{1}}"
+        }
+      ],
+      "expectedStdout": "99, горит 1, здоровых 1\n"
+    }
+  ],
+  "hints": [
+    "Идти удобно по огню: `world.fires`.",
+    "Удалять во время обхода умеет `std::erase_if`.",
+    "return --fire.heat <= 0;"
+  ],
+  "solution": "#include <iostream>\n#include <map>\n\nusing Entity = int;\nstruct Health { int points; };\nstruct Fire { int heat; };\nstruct World {\n    std::map<Entity, Health> healths;\n    std::map<Entity, Fire> fires;\n};\n\nvoid burnSystem(World& world) {\n    std::erase_if(world.fires, [&](auto& item) {\n        auto& [entity, fire] = item;\n        if (auto found = world.healths.find(entity); found != world.healths.end()) found->second.points -= fire.heat;\n        return --fire.heat <= 0;\n    });\n}\n\nint main() {\n    constexpr Entity robot = 1;\n    constexpr Entity rock = 2;\n    World world;\n    world.healths.insert({robot, Health{100}});\n    world.fires.insert({robot, Fire{3}});\n    world.fires.insert({rock, Fire{9}});\n    for (int step = 0; step < 5; ++step) burnSystem(world);\n    std::cout << world.healths.at(robot).points << \", горит \" << world.fires.size() << \", здоровых \" << world.healths.size() << '\\n';\n}\n",
+  "explanation": "Убрать компонент и значит «потушить». Флага «горит ли» нигде нет, и забыть его сбросить нельзя.",
+  "difficulty": "medium"
+}

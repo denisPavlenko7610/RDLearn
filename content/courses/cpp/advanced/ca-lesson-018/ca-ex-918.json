@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-918",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Где лопата",
+  "purpose": "Построить отчёт выборочного профилировщика.",
+  "request": {
+    "programId": "lost-shovel",
+    "speaker": "timur",
+    "mood": "worried",
+    "text": "Целый день занят, а тоннель стоит! Мне сто раз крикнули «ты где?», и я сто раз ответил. Посчитай по ответам, на что ушёл день.",
+    "after": {
+      "mood": "laugh",
+      "text": "Семьдесят процентов дня я искал лопату. Она была в руке. В другой."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Теперь семьдесят процентов ищу руку. Прогресс."
+    }
+  },
+  "statement": "Каждый ответ это стек: от `day` до того, что делаю сейчас. Напиши `report(samples)`: для каждой функции процент ответов, где она **есть в стеке** (один раз на ответ, даже если встретилась дважды). Порядок: от большего к меньшему, при равенстве по алфавиту.",
+  "starterCode": "#include <algorithm>\n#include <iostream>\n#include <map>\n#include <set>\n#include <string>\n#include <vector>\n\nusing Stack = std::vector<std::string>;\n\nstd::vector<std::pair<std::string, int>> report(const std::vector<Stack>& samples) {\n    std::map<std::string, int> counts;\n    for (const Stack& stack : samples)\n        for (const auto& name : stack) ++counts[name];\n    return {counts.begin(), counts.end()};\n}\n\nint main() {\n    std::vector<Stack> samples{\n        {\"day\", \"search\", \"search\"},\n        {\"day\", \"search\", \"walk\"},\n        {\"day\", \"dig\"},\n        {\"day\", \"search\"},\n    };\n    for (const auto& [name, percent] : report(samples)) std::cout << name << ' ' << percent << \"%\\n\";\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "day 100%\nsearch 75%\ndig 25%\nwalk 25%\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{\"day\", \"dig\"}",
+          "to": "{\"day\", \"eat\", \"eat\"}"
+        }
+      ],
+      "expectedStdout": "day 100%\nsearch 75%\neat 25%\nwalk 25%\n"
+    }
+  ],
+  "hints": [
+    "Имена одного ответа сложи в `std::set`, повторы пропадут сами.",
+    "Процент целый: `100 * count / samples.size()`.",
+    "Сортировка пары: сравни проценты наоборот, потом имена."
+  ],
+  "solution": "#include <algorithm>\n#include <iostream>\n#include <map>\n#include <set>\n#include <string>\n#include <vector>\n\nusing Stack = std::vector<std::string>;\n\nstd::vector<std::pair<std::string, int>> report(const std::vector<Stack>& samples) {\n    std::map<std::string, int> counts;\n    for (const Stack& stack : samples)\n        for (const auto& name : std::set(stack.begin(), stack.end())) ++counts[name];\n    std::vector<std::pair<std::string, int>> lines;\n    for (const auto& [name, count] : counts) lines.emplace_back(name, 100 * count / static_cast<int>(samples.size()));\n    std::ranges::sort(lines, [](const auto& a, const auto& b) {\n        return a.second != b.second ? a.second > b.second : a.first < b.first;\n    });\n    return lines;\n}\n\nint main() {\n    std::vector<Stack> samples{\n        {\"day\", \"search\", \"search\"},\n        {\"day\", \"search\", \"walk\"},\n        {\"day\", \"dig\"},\n        {\"day\", \"search\"},\n    };\n    for (const auto& [name, percent] : report(samples)) std::cout << name << ' ' << percent << \"%\\n\";\n}\n",
+  "explanation": "Это «inclusive time»: полоса функции вместе со всеми, кого она позвала. Рекурсия без множества дала бы больше ста процентов.",
+  "difficulty": "hard"
+}

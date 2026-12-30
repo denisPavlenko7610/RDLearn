@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-923",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Тарелка с памятью",
+  "purpose": "Соединить пул, список свободных мест и поколения.",
+  "request": {
+    "programId": "plate-memory",
+    "speaker": "lada",
+    "mood": "worried",
+    "text": "Рен запомнил «моя тарелка третья» и ест из третьей. А третью помыли и отдали Мире! Сделай, чтобы старая память не работала.",
+    "after": {
+      "mood": "laugh",
+      "text": "Рен пришёл за третьей. Третья сказала: «Мы не знакомы». Ушёл мыть."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Память Рена проверили ещё раз. Не работает. Как и просили."
+    }
+  },
+  "statement": "Допиши `Pool`: `spawn(name)` берёт свободное место и отдаёт `Handle`, `kill(handle)` освобождает и старит место, `find(handle)` отдаёт имя или `nullptr`, если ссылка устарела. `kill` с устаревшей ссылкой ничего не делает.",
+  "starterCode": "#include <iostream>\n#include <string>\n#include <utility>\n#include <vector>\n\nstruct Handle {\n    int index;\n    int generation;\n};\n\nclass Pool {\npublic:\n    explicit Pool(int size) : slots_(size) {\n        for (int i = size - 1; i >= 0; --i) free_.push_back(i);\n    }\n    Handle spawn(std::string name) {\n        int index = free_.back();\n        free_.pop_back();\n        slots_[index].name = std::move(name);\n        return {index, slots_[index].generation};\n    }\n    void kill(Handle handle) { free_.push_back(handle.index); }\n    const std::string* find(Handle handle) const { return &slots_[handle.index].name; }\n\nprivate:\n    struct Slot {\n        std::string name;\n        int generation = 1;\n    };\n    std::vector<Slot> slots_;\n    std::vector<int> free_;\n};\n\nint main() {\n    Pool pool(3);\n    Handle ren = pool.spawn(\"Рен\");\n    pool.kill(ren);\n    Handle mira = pool.spawn(\"Мира\");\n    pool.kill(ren);\n    std::cout << ren.index << mira.index << ' ';\n    std::cout << (pool.find(ren) ? *pool.find(ren) : \"никого\") << ' ';\n    std::cout << (pool.find(mira) ? *pool.find(mira) : \"никого\") << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "00 никого Мира\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Handle mira = pool.spawn(\"Мира\");",
+          "to": "Handle mira = ren;"
+        }
+      ],
+      "expectedStdout": "00 никого никого\n"
+    }
+  ],
+  "hints": [
+    "Проверка одна на всех: `slots_[handle.index].generation == handle.generation`.",
+    "Поколение растёт в `kill`.",
+    "free_.push_back(handle.index);"
+  ],
+  "solution": "#include <iostream>\n#include <string>\n#include <utility>\n#include <vector>\n\nstruct Handle {\n    int index;\n    int generation;\n};\n\nclass Pool {\npublic:\n    explicit Pool(int size) : slots_(size) {\n        for (int i = size - 1; i >= 0; --i) free_.push_back(i);\n    }\n    Handle spawn(std::string name) {\n        int index = free_.back();\n        free_.pop_back();\n        slots_[index].name = std::move(name);\n        return {index, slots_[index].generation};\n    }\n    void kill(Handle handle) {\n        if (!find(handle)) return;\n        ++slots_[handle.index].generation;\n        free_.push_back(handle.index);\n    }\n    const std::string* find(Handle handle) const {\n        const Slot& slot = slots_[handle.index];\n        return slot.generation == handle.generation ? &slot.name : nullptr;\n    }\n\nprivate:\n    struct Slot {\n        std::string name;\n        int generation = 1;\n    };\n    std::vector<Slot> slots_;\n    std::vector<int> free_;\n};\n\nint main() {\n    Pool pool(3);\n    Handle ren = pool.spawn(\"Рен\");\n    pool.kill(ren);\n    Handle mira = pool.spawn(\"Мира\");\n    pool.kill(ren);\n    std::cout << ren.index << mira.index << ' ';\n    std::cout << (pool.find(ren) ? *pool.find(ren) : \"никого\") << ' ';\n    std::cout << (pool.find(mira) ? *pool.find(mira) : \"никого\") << '\\n';\n}\n",
+  "explanation": "Из трёх частей вышла основа любого движка: выдать мгновенно, вернуть мгновенно и никогда не спутать старое с новым.",
+  "difficulty": "hard"
+}

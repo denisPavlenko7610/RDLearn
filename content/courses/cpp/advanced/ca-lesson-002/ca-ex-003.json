@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-003",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Полка с подписью",
+  "purpose": "Написать простой шаблон класса с двумя параметрами.",
+  "statement": "Напиши `struct Labeled`: поле `label` любого типа и поле `value` любого другого. Метод `show()` печатает `label: value`.",
+  "starterCode": "#include <iostream>\n#include <string>\n\nstruct Labeled {\n    int label;\n    int value;\n    void show() const { std::cout << label << \": \" << value << '\\n'; }\n};\n\nint main() {\n    Labeled<std::string, int> shelf{\"болты\", 40};\n    shelf.show();\n    Labeled<int, double> sensor{7, 36.6};\n    sensor.show();\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "болты: 40\n7: 36.6\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{\"болты\", 40}",
+          "to": "{\"гайки\", 7}"
+        }
+      ],
+      "expectedStdout": "гайки: 7\n7: 36.6\n"
+    }
+  ],
+  "hints": [
+    "Перед структурой нужны два параметра типа.",
+    "template <typename Label, typename Value>",
+    "Внутри: `Label label; Value value;`"
+  ],
+  "solution": "#include <iostream>\n#include <string>\n\ntemplate <typename Label, typename Value>\nstruct Labeled {\n    Label label;\n    Value value;\n    void show() const { std::cout << label << \": \" << value << '\\n'; }\n};\n\nint main() {\n    Labeled<std::string, int> shelf{\"болты\", 40};\n    shelf.show();\n    Labeled<int, double> sensor{7, 36.6};\n    sensor.show();\n}\n",
+  "explanation": "У структуры без конструктора типы по фигурным скобкам выводятся начиная с C++20.",
+  "difficulty": "easy"
+}

@@ -63,6 +63,7 @@ test('rejects invalid pairs and talk steps in any status', () => {
   const talk = '```talk\nspeaker: ren\nЧто дальше?\n- чай => Идём.\n- код => Пишем.\n```\n';
   assert.deepEqual(findLessonProblems(`${pairs}\n${talk}`, 'draft'), []);
   assert.match(findLessonProblems(pairs.replace('c = 3\n', ''), 'draft')[0], /pairs/);
+  assert.match(findLessonProblems(pairs.replace('Соедини.\n', 'Соедини.\n---\n'), 'draft')[0], /pairs/);
   assert.match(findLessonProblems(talk.replace('ren', 'bob'), 'draft')[0], /talk/);
 });
 

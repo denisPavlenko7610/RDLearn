@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-033",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Кто новее",
+  "purpose": "Сравнить номера версий как числа.",
+  "statement": "`isNewer(a, b)` сравнивает версии вида `major.minor`. Сейчас сравнивается текст, и 1.10 оказывается старше 1.9. Исправь.",
+  "starterCode": "#include <iostream>\n#include <sstream>\n#include <string>\n#include <utility>\n\nbool isNewer(const std::string& a, const std::string& b) {\n    return a > b;\n}\n\nint main() {\n    std::cout << isNewer(\"1.10\", \"1.9\") << isNewer(\"2.0\", \"1.99\") << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "11\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "isNewer(\"1.10\", \"1.9\")",
+          "to": "isNewer(\"1.10\", \"2.0\")"
+        }
+      ],
+      "expectedStdout": "01\n"
+    }
+  ],
+  "hints": [
+    "Разбери строку через `std::istringstream`.",
+    "Пару чисел умеет сравнивать `std::pair`.",
+    "return parse(a) > parse(b);"
+  ],
+  "solution": "#include <iostream>\n#include <sstream>\n#include <string>\n#include <utility>\n\nstd::pair<int, int> parse(const std::string& text) {\n    int major = 0;\n    int minor = 0;\n    char dot = '.';\n    std::istringstream(text) >> major >> dot >> minor;\n    return {major, minor};\n}\n\nbool isNewer(const std::string& a, const std::string& b) {\n    return parse(a) > parse(b);\n}\n\nint main() {\n    std::cout << isNewer(\"1.10\", \"1.9\") << isNewer(\"2.0\", \"1.99\") << '\\n';\n}\n",
+  "explanation": "`std::pair` и `std::tuple` сравниваются слева направо, ровно так читают номер версии.",
+  "difficulty": "easy"
+}

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-925",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Чайник чемпион",
+  "purpose": "Собрать мир арены: движение, столкновение, выбывание и победитель.",
+  "request": {
+    "programId": "kettle-champion",
+    "speaker": "ren",
+    "mood": "happy",
+    "text": "Арена готова! Роботы идут навстречу, сталкиваются, слабый выбывает, сильный идёт дальше. Посчитай, кто останется. Я ставлю на чайник!",
+    "after": {
+      "mood": "laugh",
+      "text": "Чайник победил снова. Требует корону. Дали крышку."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Новый бой, новый чемпион. Чайник требует пересмотра. Кипит."
+    }
+  },
+  "statement": "Допиши `World::step()`: каждый робот делает шаг на `direction`. Если двое оказались на одной клетке, у обоих вычитается **меньшая** из двух сил, и у кого сила стала 0, тот выбывает. `run()` повторяет шаги, пока роботов больше одного, но не больше 100, и возвращает число шагов.",
+  "starterCode": "#include <algorithm>\n#include <iostream>\n#include <string>\n#include <vector>\n\nstruct Robot {\n    std::string name;\n    int x;\n    int direction;\n    int power;\n};\n\nstruct World {\n    std::vector<Robot> robots;\n\n    void step() {\n        for (Robot& robot : robots) robot.x += robot.direction;\n    }\n    int run() {\n        int steps = 0;\n        while (robots.size() > 1 && steps < 100) {\n            step();\n            ++steps;\n        }\n        return steps;\n    }\n};\n\nint main() {\n    World world{{{\"Байт\", 0, 1, 5}, {\"чайник\", 10, -1, 8}, {\"пылесос\", 2, 0, 2}}};\n    int steps = world.run();\n    std::cout << \"шагов \" << steps << \", \";\n    if (world.robots.empty()) std::cout << \"никого\\n\";\n    else std::cout << world.robots.front().name << ' ' << world.robots.front().power << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "шагов 5, чайник 5\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{\"чайник\", 10, -1, 8}",
+          "to": "{\"чайник\", 10, -1, 5}"
+        }
+      ],
+      "expectedStdout": "шагов 5, чайник 2\n"
+    }
+  ],
+  "hints": [
+    "Сначала подвинь всех, потом проверь пары, потом убери выбывших.",
+    "Пары без повторов: `for (std::size_t b = a + 1; …)`.",
+    "int damage = std::min(robots[a].power, robots[b].power);"
+  ],
+  "solution": "#include <algorithm>\n#include <iostream>\n#include <string>\n#include <vector>\n\nstruct Robot {\n    std::string name;\n    int x;\n    int direction;\n    int power;\n};\n\nstruct World {\n    std::vector<Robot> robots;\n\n    void step() {\n        for (Robot& robot : robots) robot.x += robot.direction;\n        for (std::size_t a = 0; a < robots.size(); ++a)\n            for (std::size_t b = a + 1; b < robots.size(); ++b) {\n                if (robots[a].x != robots[b].x) continue;\n                int damage = std::min(robots[a].power, robots[b].power);\n                robots[a].power -= damage;\n                robots[b].power -= damage;\n            }\n        std::erase_if(robots, [](const Robot& robot) { return robot.power <= 0; });\n    }\n    int run() {\n        int steps = 0;\n        while (robots.size() > 1 && steps < 100) {\n            step();\n            ++steps;\n        }\n        return steps;\n    }\n};\n\nint main() {\n    World world{{{\"Байт\", 0, 1, 5}, {\"чайник\", 10, -1, 8}, {\"пылесос\", 2, 0, 2}}};\n    int steps = world.run();\n    std::cout << \"шагов \" << steps << \", \";\n    if (world.robots.empty()) std::cout << \"никого\\n\";\n    else std::cout << world.robots.front().name << ' ' << world.robots.front().power << '\\n';\n}\n",
+  "explanation": "Подвинуть, столкнуть, убрать: три отдельных прохода. Смешай их, и ответ зависел бы от порядка роботов в списке.",
+  "difficulty": "hard"
+}

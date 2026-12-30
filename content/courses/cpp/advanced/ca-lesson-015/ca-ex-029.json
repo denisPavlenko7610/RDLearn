@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-029",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Сумма двух комнат",
+  "purpose": "Получить ответы из двух задач.",
+  "statement": "Запусти `measure` для двух комнат **одновременно** и напечатай сумму. Порядок в журнале: сначала «запущено», потом замеры.",
+  "starterCode": "#include <future>\n#include <iostream>\n\nint measure(int room) {\n    std::cout << \"меряю \" << room << '\\n';\n    return room * 10;\n}\n\nint main() {\n    int first = std::async(std::launch::async, measure, 3).get();\n    int second = std::async(std::launch::async, measure, 4).get();\n    std::cout << \"запущено\\n\";\n    std::cout << first + second << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "запущено\nмеряю 3\nмеряю 4\n70\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "measure, 3",
+          "to": "measure, 30"
+        }
+      ],
+      "expectedStdout": "запущено\nмеряю 30\nмеряю 4\n340\n"
+    }
+  ],
+  "hints": [
+    "Сначала обе `std::async` в переменные, потом два `get()`.",
+    "auto second = std::async(std::launch::async, measure, 4);"
+  ],
+  "solution": "#include <future>\n#include <iostream>\n\nint measure(int room) {\n    std::cout << \"меряю \" << room << '\\n';\n    return room * 10;\n}\n\nint main() {\n    auto first = std::async(std::launch::async, measure, 3);\n    auto second = std::async(std::launch::async, measure, 4);\n    std::cout << \"запущено\\n\";\n    std::cout << first.get() + second.get() << '\\n';\n}\n",
+  "explanation": "Если звать `get()` сразу после каждого `async`, вторая задача начнётся после первой, и вся польза пропадёт.",
+  "difficulty": "easy"
+}

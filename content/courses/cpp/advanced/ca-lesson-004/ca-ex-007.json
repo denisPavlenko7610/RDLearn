@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-007",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Только числа",
+  "purpose": "Ограничить шаблон готовым концептом.",
+  "statement": "Функция `half` делит на два. Для целых ответ должен быть целым, для дробных дробным. Ограничь шаблон так, чтобы проверка `canHalve<std::string>` дала `false`.",
+  "starterCode": "#include <concepts>\n#include <iostream>\n#include <string>\n\ntemplate <typename T>\nconcept Number = true;\n\ntemplate <Number T>\nT half(T value) {\n    return value / 2;\n}\n\ntemplate <typename T>\nconstexpr bool canHalve = Number<T>;\n\nint main() {\n    std::cout << half(9) << ' ' << half(9.0) << ' ' << canHalve<std::string> << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "4 4.5 0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "half(9)",
+          "to": "half(20)"
+        }
+      ],
+      "expectedStdout": "10 4.5 0\n"
+    }
+  ],
+  "hints": [
+    "Нужны два готовых концепта через `||`.",
+    "`std::integral<T> || std::floating_point<T>`",
+    "concept Number = std::integral<T> || std::floating_point<T>;"
+  ],
+  "solution": "#include <concepts>\n#include <iostream>\n#include <string>\n\ntemplate <typename T>\nconcept Number = std::integral<T> || std::floating_point<T>;\n\ntemplate <Number T>\nT half(T value) {\n    return value / 2;\n}\n\ntemplate <typename T>\nconstexpr bool canHalve = Number<T>;\n\nint main() {\n    std::cout << half(9) << ' ' << half(9.0) << ' ' << canHalve<std::string> << '\\n';\n}\n",
+  "explanation": "Концепт это логическое выражение. Его собирают из других через `&&` и `||`.",
+  "difficulty": "easy"
+}

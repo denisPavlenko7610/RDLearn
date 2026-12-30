@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-012",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Закрытый счёт пекарни",
+  "purpose": "Дать функции строгую гарантию.",
+  "statement": "`transfer` списывает деньги, а потом падает на закрытом счёте, и деньги пропадают. Переставь так, чтобы при ошибке оба счёта остались прежними.",
+  "starterCode": "#include <iostream>\n#include <stdexcept>\n\nstruct Account {\n    int coins;\n    bool isOpen;\n};\n\nvoid check(const Account& account) {\n    if (!account.isOpen) throw std::runtime_error(\"счёт закрыт\");\n}\n\nvoid transfer(Account& from, Account& to, int coins) {\n    check(from);\n    from.coins -= coins;\n    check(to);\n    to.coins += coins;\n}\n\nint main() {\n    Account station{100, true};\n    Account bakery{5, false};\n    try {\n        transfer(station, bakery, 40);\n    } catch (const std::runtime_error& error) {\n        std::cout << error.what() << \": \";\n    }\n    std::cout << station.coins << ' ' << bakery.coins << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "счёт закрыт: 100 5\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Account bakery{5, false}",
+          "to": "Account bakery{5, true}"
+        }
+      ],
+      "expectedStdout": "60 45\n"
+    }
+  ],
+  "hints": [
+    "Что здесь может бросить? Только `check`.",
+    "Сначала обе проверки, потом два изменения."
+  ],
+  "solution": "#include <iostream>\n#include <stdexcept>\n\nstruct Account {\n    int coins;\n    bool isOpen;\n};\n\nvoid check(const Account& account) {\n    if (!account.isOpen) throw std::runtime_error(\"счёт закрыт\");\n}\n\nvoid transfer(Account& from, Account& to, int coins) {\n    check(from);\n    check(to);\n    from.coins -= coins;\n    to.coins += coins;\n}\n\nint main() {\n    Account station{100, true};\n    Account bakery{5, false};\n    try {\n        transfer(station, bakery, 40);\n    } catch (const std::runtime_error& error) {\n        std::cout << error.what() << \": \";\n    }\n    std::cout << station.coins << ' ' << bakery.coins << '\\n';\n}\n",
+  "explanation": "Менять числа безопасно: сложение не бросает. Поэтому опасное вперёд, безопасное в конец.",
+  "difficulty": "medium"
+}

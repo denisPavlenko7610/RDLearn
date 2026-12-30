@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-036",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Поиск внутри цикла",
+  "purpose": "Заменить медленный поиск быстрым и увидеть разницу в шагах.",
+  "statement": "`countKnown(guests, list)` считает гостей из списка. Каждый поиск идёт по всему списку, и шагов выходит много. Положи список в `std::unordered_set` один раз, а вопрос задавай через `knows`, он считает шаги.",
+  "starterCode": "#include <iostream>\n#include <unordered_set>\n#include <vector>\n\nint steps = 0;\n\nbool knows(const std::vector<int>& list, int guest) {\n    for (int name : list) {\n        ++steps;\n        if (name == guest) return true;\n    }\n    return false;\n}\nbool knows(const std::unordered_set<int>& list, int guest) {\n    ++steps;\n    return list.contains(guest);\n}\n\nint countKnown(const std::vector<int>& guests, const std::vector<int>& list) {\n    int count = 0;\n    for (int guest : guests)\n        if (knows(list, guest)) ++count;\n    return count;\n}\n\nint main() {\n    std::vector<int> list;\n    for (int i = 0; i < 60; ++i) list.push_back(i);\n    std::vector<int> guests{3, 7, 50, 99};\n    std::cout << \"знакомых \" << countKnown(guests, list) << \", шагов \" << steps << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "знакомых 3, шагов 4\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "guests{3, 7, 50, 99}",
+          "to": "guests{3, 7, 50, 99, 1, 2}"
+        }
+      ],
+      "expectedStdout": "знакомых 5, шагов 6\n"
+    }
+  ],
+  "hints": [
+    "Множество строится до цикла: `std::unordered_set<int> known(list.begin(), list.end());`.",
+    "Функция `knows` принимает готовое множество.",
+    "if (knows(known, guest)) ++count;"
+  ],
+  "solution": "#include <iostream>\n#include <unordered_set>\n#include <vector>\n\nint steps = 0;\n\nbool knows(const std::vector<int>& list, int guest) {\n    for (int name : list) {\n        ++steps;\n        if (name == guest) return true;\n    }\n    return false;\n}\nbool knows(const std::unordered_set<int>& list, int guest) {\n    ++steps;\n    return list.contains(guest);\n}\n\nint countKnown(const std::vector<int>& guests, const std::vector<int>& list) {\n    int count = 0;\n    std::unordered_set<int> known(list.begin(), list.end());\n    for (int guest : guests)\n        if (knows(known, guest)) ++count;\n    return count;\n}\n\nint main() {\n    std::vector<int> list;\n    for (int i = 0; i < 60; ++i) list.push_back(i);\n    std::vector<int> guests{3, 7, 50, 99};\n    std::cout << \"знакомых \" << countKnown(guests, list) << \", шагов \" << steps << '\\n';\n}\n",
+  "explanation": "Было «гости × список» шагов, стало «гости». На сотне разницы не видно, на сотне тысяч это минуты.",
+  "difficulty": "medium"
+}

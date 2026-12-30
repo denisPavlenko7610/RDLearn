@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-022",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Каждому свой кусок",
+  "purpose": "Разделить данные между потоками без общей записи.",
+  "statement": "Напиши `sum(values, workers)`: раздели список на `workers` кусков, каждый поток складывает свой, потом сложи ответы. Кусков может быть больше, чем чисел.",
+  "starterCode": "#include <iostream>\n#include <numeric>\n#include <thread>\n#include <vector>\n\nint sum(const std::vector<int>& values, int workers) {\n    std::vector<int> parts(workers);\n    {\n        std::vector<std::jthread> crew;\n        int size = static_cast<int>(values.size()) / workers;\n        for (int n = 0; n < workers; ++n)\n            crew.emplace_back([&, n] {\n                parts[n] = std::accumulate(values.begin() + n * size, values.begin() + (n + 1) * size, 0);\n            });\n    }\n    return std::accumulate(parts.begin(), parts.end(), 0);\n}\n\nint main() {\n    std::cout << sum({1, 2, 3, 4, 5}, 2) << ' ' << sum({7}, 4) << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "15 7\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "sum({1, 2, 3, 4, 5}, 2)",
+          "to": "sum({1, 2, 3, 4, 50}, 3)"
+        }
+      ],
+      "expectedStdout": "60 7\n"
+    }
+  ],
+  "hints": [
+    "Границы куска `n`: от `size * n / workers` до `size * (n + 1) / workers`.",
+    "Каждый поток пишет в свою ячейку `parts[n]`.",
+    "parts[n] = std::accumulate(values.begin() + from, values.begin() + to, 0);"
+  ],
+  "solution": "#include <iostream>\n#include <numeric>\n#include <thread>\n#include <vector>\n\nint sum(const std::vector<int>& values, int workers) {\n    std::vector<int> parts(workers);\n    {\n        std::vector<std::jthread> crew;\n        int size = static_cast<int>(values.size());\n        for (int n = 0; n < workers; ++n)\n            crew.emplace_back([&, n] {\n                int from = size * n / workers;\n                int to = size * (n + 1) / workers;\n                parts[n] = std::accumulate(values.begin() + from, values.begin() + to, 0);\n            });\n    }\n    return std::accumulate(parts.begin(), parts.end(), 0);\n}\n\nint main() {\n    std::cout << sum({1, 2, 3, 4, 5}, 2) << ' ' << sum({7}, 4) << '\\n';\n}\n",
+  "explanation": "Такая формула границ не теряет ни одного числа и сама даёт пустые куски, когда потоков больше, чем работы.",
+  "difficulty": "medium"
+}

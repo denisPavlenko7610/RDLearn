@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-043",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Утка без родословной",
+  "purpose": "Обработать только те объекты, у которых есть нужная часть.",
+  "statement": "`charge` заряжает все предметы с батареей на 10, но не выше 100. Сейчас она лезет и к тем, у кого батареи нет. Исправь.",
+  "starterCode": "#include <algorithm>\n#include <iostream>\n#include <optional>\n#include <string>\n#include <vector>\n\nstruct Battery { int level; };\nstruct Thing {\n    std::string name;\n    std::optional<Battery> battery;\n};\n\nvoid charge(std::vector<Thing>& things) {\n    for (Thing& thing : things)\n        thing.battery->level += 10;\n}\n\nint main() {\n    std::vector<Thing> things{{\"дрон\", Battery{95}}, {\"утка\", {}}, {\"лампа\", Battery{30}}};\n    charge(things);\n    for (const Thing& thing : things)\n        if (thing.battery) std::cout << thing.name << ' ' << thing.battery->level << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "дрон 100\nлампа 40\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Battery{95}",
+          "to": "Battery{20}"
+        }
+      ],
+      "expectedStdout": "дрон 30\nлампа 40\n"
+    }
+  ],
+  "hints": [
+    "Проверь `if (thing.battery)`.",
+    "Верхняя граница: `std::min(…, 100)`.",
+    "thing.battery->level = std::min(thing.battery->level + 10, 100);"
+  ],
+  "solution": "#include <algorithm>\n#include <iostream>\n#include <optional>\n#include <string>\n#include <vector>\n\nstruct Battery { int level; };\nstruct Thing {\n    std::string name;\n    std::optional<Battery> battery;\n};\n\nvoid charge(std::vector<Thing>& things) {\n    for (Thing& thing : things)\n        if (thing.battery) thing.battery->level = std::min(thing.battery->level + 10, 100);\n}\n\nint main() {\n    std::vector<Thing> things{{\"дрон\", Battery{95}}, {\"утка\", {}}, {\"лампа\", Battery{30}}};\n    charge(things);\n    for (const Thing& thing : things)\n        if (thing.battery) std::cout << thing.name << ' ' << thing.battery->level << '\\n';\n}\n",
+  "explanation": "Нет части, нет и работы. Проверка вида «это робот?» не понадобилась.",
+  "difficulty": "easy"
+}

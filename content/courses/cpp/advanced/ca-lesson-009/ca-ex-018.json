@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-018",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Кто портит здоровье",
+  "purpose": "Сделать из класса ловушку на изменение значения.",
+  "statement": "Здоровье робота меняют из десяти мест. Допиши класс `Watched`: `set(value)` меняет значение и, если оно **изменилось**, печатает `старое -> новое (строка N)`. Строка того, кто звал.",
+  "starterCode": "#include <iostream>\n#include <source_location>\n\nclass Watched {\npublic:\n    explicit Watched(int value) : value_(value) {}\n\n    void set(int value) {\n        std::cout << value_ << \" -> \" << value << '\\n';\n        value_ = value;\n    }\n\nprivate:\n    int value_;\n};\n\n#line 1\nint main() {\n    Watched hp(100);\n    hp.set(100);\n    hp.set(70);\n    hp.set(-5);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "100 -> 70 (строка 4)\n70 -> -5 (строка 5)\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "hp.set(100);",
+          "to": "hp.set(90);"
+        }
+      ],
+      "expectedStdout": "100 -> 90 (строка 3)\n90 -> 70 (строка 4)\n70 -> -5 (строка 5)\n"
+    }
+  ],
+  "hints": [
+    "Аргумент по умолчанию: `std::source_location::current()`.",
+    "Если значение то же самое, молчим.",
+    "void set(int value, std::source_location place = std::source_location::current())"
+  ],
+  "solution": "#include <iostream>\n#include <source_location>\n\nclass Watched {\npublic:\n    explicit Watched(int value) : value_(value) {}\n\n    void set(int value, std::source_location place = std::source_location::current()) {\n        if (value == value_) return;\n        std::cout << value_ << \" -> \" << value << \" (строка \" << place.line() << \")\\n\";\n        value_ = value;\n    }\n\nprivate:\n    int value_;\n};\n\n#line 1\nint main() {\n    Watched hp(100);\n    hp.set(100);\n    hp.set(70);\n    hp.set(-5);\n}\n",
+  "explanation": "Это data breakpoint своими руками. Помогает там, куда отладчик не дотянется: на телефоне или консоли.",
+  "difficulty": "medium"
+}

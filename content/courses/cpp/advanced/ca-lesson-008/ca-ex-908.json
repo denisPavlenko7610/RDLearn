@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-908",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Проверь кофеварку",
+  "purpose": "Написать проверки, которые ловят чужие ошибки.",
+  "request": {
+    "programId": "coffee-checks",
+    "speaker": "zoya",
+    "mood": "worried",
+    "text": "Привезли три кофеварки. Одна хорошая, две с сюрпризом. Я боюсь пробовать! Напиши проверку, пусть она пробует за меня!",
+    "after": {
+      "mood": "laugh",
+      "text": "Хорошую нашли. Плохие отправили Каю. Он говорит, лучший кофе в жизни."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Проверка прошла снова! Кофеварка обиделась, что ей не верят."
+    }
+  },
+  "statement": "Шаблон `isGood(brew)` получает кофеварку: `brew(cups)` возвращает миллилитры. Правила: на чашку 200 мл, меньше нуля чашек считать нулём, больше 10 чашек считать десятью. Верни `true`, только если выполнены **все**.",
+  "starterCode": "#include <algorithm>\n#include <iostream>\n\ntemplate <typename Brew>\nbool isGood(Brew brew) {\n    return brew(3) == 600;\n}\n\nint main() {\n    auto good = [](int cups) { return std::clamp(cups, 0, 10) * 200; };\n    auto sad = [](int cups) { return std::min(cups, 10) * 200; };\n    auto greedy = [](int cups) { return std::max(cups, 0) * 200; };\n    std::cout << isGood(good) << isGood(sad) << isGood(greedy) << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "100\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "std::clamp(cups, 0, 10)",
+          "to": "std::clamp(cups, 0, 9)"
+        }
+      ],
+      "expectedStdout": "000\n"
+    }
+  ],
+  "hints": [
+    "Проверь обычный случай и обе границы.",
+    "10 и 11 чашек должны дать одно и то же.",
+    "return brew(3) == 600 && brew(-1) == 0 && brew(10) == 2000 && brew(11) == 2000;"
+  ],
+  "solution": "#include <algorithm>\n#include <iostream>\n\ntemplate <typename Brew>\nbool isGood(Brew brew) {\n    return brew(3) == 600 && brew(-1) == 0 && brew(10) == 2000 && brew(11) == 2000;\n}\n\nint main() {\n    auto good = [](int cups) { return std::clamp(cups, 0, 10) * 200; };\n    auto sad = [](int cups) { return std::min(cups, 10) * 200; };\n    auto greedy = [](int cups) { return std::max(cups, 0) * 200; };\n    std::cout << isGood(good) << isGood(sad) << isGood(greedy) << '\\n';\n}\n",
+  "explanation": "Первая плохая ломается на минус одной, вторая на одиннадцати. Проверка только на трёх чашках пропустила бы обеих.",
+  "difficulty": "hard"
+}

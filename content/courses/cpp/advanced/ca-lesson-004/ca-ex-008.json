@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-008",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Что умеет устройство",
+  "purpose": "Описать требования к типу через requires.",
+  "statement": "Напиши концепт `Switchable`: у типа есть `turnOn()` и метод `isOn()`, ответ которого превращается в `bool`. Лампа подходит, стул нет.",
+  "starterCode": "#include <concepts>\n#include <iostream>\n\ntemplate <typename T>\nconcept Switchable = sizeof(T) > 0;\n\nstruct Lamp {\n    void turnOn() { on = true; }\n    bool isOn() const { return on; }\n    bool on = false;\n};\nstruct Chair {};\n\nint main() {\n    std::cout << Switchable<Lamp> << Switchable<Chair> << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "10\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "struct Chair {};",
+          "to": "struct Chair { void turnOn() {} bool isOn() const { return false; } };"
+        }
+      ],
+      "expectedStdout": "11\n"
+    }
+  ],
+  "hints": [
+    "Внутри `requires(T device)` перечисли выражения через `;`.",
+    "Ответ проверяют фигурными скобками и стрелкой.",
+    "{ device.isOn() } -> std::convertible_to<bool>;"
+  ],
+  "solution": "#include <concepts>\n#include <iostream>\n\ntemplate <typename T>\nconcept Switchable = requires(T device) {\n    device.turnOn();\n    { device.isOn() } -> std::convertible_to<bool>;\n};\n\nstruct Lamp {\n    void turnOn() { on = true; }\n    bool isOn() const { return on; }\n    bool on = false;\n};\nstruct Chair {};\n\nint main() {\n    std::cout << Switchable<Lamp> << Switchable<Chair> << '\\n';\n}\n",
+  "explanation": "Лампа ничего не знает о концепте. Поэтому он подходит и типам из чужих библиотек.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-916",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Кольцо на схеме",
+  "purpose": "Построить порядок сборки целей и заметить кольцо.",
+  "request": {
+    "programId": "build-ring",
+    "speaker": "dasha",
+    "mood": "worried",
+    "text": "На схеме кухня зависит от Рена, Рен от чая, а чай от кухни. Сборка встала и смотрит на меня. Найди порядок или скажи, что его нет.",
+    "after": {
+      "mood": "laugh",
+      "text": "Кольцо нашли. Чай освободили первым. Рен всё ещё зависит от чая."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Порядок есть, стрелки ровные. Повешу схему в рамку."
+    }
+  },
+  "statement": "`order(needs)` получает для каждой цели список тех, кто нужен ей раньше. Верни порядок сборки (из готовых бери первую по алфавиту) или пустой список, если есть кольцо.",
+  "starterCode": "#include <algorithm>\n#include <iostream>\n#include <map>\n#include <string>\n#include <vector>\n\nusing Needs = std::map<std::string, std::vector<std::string>>;\n\nstd::vector<std::string> order(Needs needs) {\n    std::vector<std::string> done;\n    for (const auto& [target, list] : needs) done.push_back(target);\n    return done;\n}\n\nint main() {\n    auto steps = order({{\"кухня\", {\"чай\", \"робот\"}}, {\"робот\", {\"чай\"}}, {\"чай\", {}}});\n    for (const auto& step : steps) std::cout << step << ' ';\n    std::cout << steps.size() << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "чай робот кухня 3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{\"чай\", {}}",
+          "to": "{\"чай\", {\"робот\"}}"
+        }
+      ],
+      "expectedStdout": "0\n"
+    }
+  ],
+  "hints": [
+    "На каждом шаге ищи цель, у которой всё нужное уже собрано.",
+    "`std::map` сам идёт по алфавиту.",
+    "Не нашлось ни одной, а цели остались: кольцо, возвращай `{}`."
+  ],
+  "solution": "#include <algorithm>\n#include <iostream>\n#include <map>\n#include <string>\n#include <vector>\n\nusing Needs = std::map<std::string, std::vector<std::string>>;\n\nstd::vector<std::string> order(Needs needs) {\n    std::vector<std::string> done;\n    while (!needs.empty()) {\n        auto ready = std::ranges::find_if(needs, [&](const auto& item) {\n            return std::ranges::all_of(item.second, [&](const auto& name) { return std::ranges::contains(done, name); });\n        });\n        if (ready == needs.end()) return {};\n        done.push_back(ready->first);\n        needs.erase(ready);\n    }\n    return done;\n}\n\nint main() {\n    auto steps = order({{\"кухня\", {\"чай\", \"робот\"}}, {\"робот\", {\"чай\"}}, {\"чай\", {}}});\n    for (const auto& step : steps) std::cout << step << ' ';\n    std::cout << steps.size() << '\\n';\n}\n",
+  "explanation": "Это топологическая сортировка. Точно так же CMake и Ninja решают, что собирать первым, а что можно одновременно.",
+  "difficulty": "hard"
+}

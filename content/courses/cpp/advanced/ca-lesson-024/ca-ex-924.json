@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-924",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "FBread",
+  "purpose": "Написать шаблон с требованиями к типу в стиле Unreal.",
+  "request": {
+    "programId": "fbread",
+    "speaker": "iona",
+    "mood": "worried",
+    "text": "Прошу хлеб, а мне отвечают «какой именно, FBread или UBread?». Напиши поиск, который работает с любым товаром. Я очень хочу бутерброд.",
+    "after": {
+      "mood": "happy",
+      "text": "Нашла FBread! Мягкий. Съела до проверки типа."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Попросила самый дешёвый. Дали вчерашний. Тоже FBread."
+    }
+  },
+  "statement": "Напиши шаблон `FindCheapest`: принимает `TArray` любых товаров с полем `Price` и возвращает **указатель** на самый дешёвый или `nullptr` для пустого списка. Одинаковая цена: первый.",
+  "starterCode": "#include \"CoreMinimal.h\"\n\nstruct FBread {\n    FString Name;\n    int32 Price;\n};\n\ntemplate <typename T>\nconst T* FindCheapest(const TArray<T>& Items) {\n    return Items.Num() > 0 ? &Items[0] : nullptr;\n}\n\nvoid PlayLevel(UWorld* World) {\n    TArray<FBread> Shelf = {{TEXT(\"белый\"), 4}, {TEXT(\"чёрный\"), 3}, {TEXT(\"булка\"), 2}};\n    UE_LOG(LogTemp, Log, TEXT(\"беру %s\"), *FindCheapest(Shelf)->Name);\n    UE_LOG(LogTemp, Log, TEXT(\"пусто: %d\"), FindCheapest(TArray<FBread>()) == nullptr);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "LogTemp: беру булка\nLogTemp: пусто: 1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{TEXT(\"чёрный\"), 3}",
+          "to": "{TEXT(\"чёрный\"), 1}"
+        }
+      ],
+      "expectedStdout": "LogTemp: беру чёрный\nLogTemp: пусто: 1\n"
+    }
+  ],
+  "hints": [
+    "`template <typename T> const T* FindCheapest(const TArray<T>& Items)`",
+    "Начни с `nullptr` и обнови, если дешевле.",
+    "if (!Best || Item.Price < Best->Price) Best = &Item;"
+  ],
+  "solution": "#include \"CoreMinimal.h\"\n\nstruct FBread {\n    FString Name;\n    int32 Price;\n};\n\ntemplate <typename T>\nconst T* FindCheapest(const TArray<T>& Items) {\n    const T* Best = nullptr;\n    for (const T& Item : Items)\n        if (!Best || Item.Price < Best->Price) Best = &Item;\n    return Best;\n}\n\nvoid PlayLevel(UWorld* World) {\n    TArray<FBread> Shelf = {{TEXT(\"белый\"), 4}, {TEXT(\"чёрный\"), 3}, {TEXT(\"булка\"), 2}};\n    UE_LOG(LogTemp, Log, TEXT(\"беру %s\"), *FindCheapest(Shelf)->Name);\n    UE_LOG(LogTemp, Log, TEXT(\"пусто: %d\"), FindCheapest(TArray<FBread>()) == nullptr);\n}\n",
+  "explanation": "Шаблоны в Unreal те же самые. Приставка `T` у `TArray` как раз от слова template.",
+  "difficulty": "hard"
+}

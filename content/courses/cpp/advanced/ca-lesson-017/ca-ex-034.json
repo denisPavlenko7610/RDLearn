@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-034",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Подойдёт или сломает",
+  "purpose": "Применить правило номеров версий.",
+  "statement": "`canReplace(need, have)`: подойдёт ли версия `have` тому, кто просил `need`. Первое число обязано совпасть, а остальное быть не меньше.",
+  "starterCode": "#include <compare>\n#include <iostream>\n\nstruct Version {\n    int major;\n    int minor;\n    int patch;\n    auto operator<=>(const Version&) const = default;\n};\n\nbool canReplace(const Version& need, const Version& have) {\n    return have >= need;\n}\n\nint main() {\n    std::cout << canReplace({1, 4, 0}, {1, 9, 2}) << canReplace({1, 4, 0}, {2, 0, 0}) << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "10\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "canReplace({1, 4, 0}, {1, 9, 2})",
+          "to": "canReplace({1, 4, 0}, {1, 3, 9})"
+        }
+      ],
+      "expectedStdout": "00\n"
+    }
+  ],
+  "hints": [
+    "Структура `Version` уже сравнивается: у неё есть `<=>`.",
+    "return have.major == need.major && have >= need;"
+  ],
+  "solution": "#include <compare>\n#include <iostream>\n\nstruct Version {\n    int major;\n    int minor;\n    int patch;\n    auto operator<=>(const Version&) const = default;\n};\n\nbool canReplace(const Version& need, const Version& have) {\n    return have.major == need.major && have >= need;\n}\n\nint main() {\n    std::cout << canReplace({1, 4, 0}, {1, 9, 2}) << canReplace({1, 4, 0}, {2, 0, 0}) << '\\n';\n}\n",
+  "explanation": "Так же рассуждает `^1.4` в npm и Cargo: любая новее, но до двойки.",
+  "difficulty": "medium"
+}

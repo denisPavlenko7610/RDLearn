@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-017",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Самая холодная",
+  "purpose": "Исправить ошибку, которую показал отладчик.",
+  "statement": "Та самая функция из урока. Исправь начало так, чтобы она работала и для мороза, и для жары.",
+  "starterCode": "#include <iostream>\n#include <vector>\n\nint coldest(const std::vector<int>& rooms) {\n    int best = 0;\n    for (int room : rooms) {\n        if (room < best) best = room;\n    }\n    return best;\n}\n\nint main() {\n    std::cout << coldest({18, 21, 16}) << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "16\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{18, 21, 16}",
+          "to": "{30, 25, 28}"
+        }
+      ],
+      "expectedStdout": "25\n"
+    }
+  ],
+  "hints": [
+    "Начинать надо с того, что точно есть в списке.",
+    "int best = rooms.front();"
+  ],
+  "solution": "#include <iostream>\n#include <vector>\n\nint coldest(const std::vector<int>& rooms) {\n    int best = rooms.front();\n    for (int room : rooms) {\n        if (room < best) best = room;\n    }\n    return best;\n}\n\nint main() {\n    std::cout << coldest({18, 21, 16}) << '\\n';\n}\n",
+  "explanation": "Ноль это не «ничего», а обычное число. Начальное значение берут из данных.",
+  "difficulty": "easy"
+}

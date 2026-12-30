@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-917",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Винт с грузчиком",
+  "purpose": "Собрать все зависимости по одному разу и выбрать версии.",
+  "request": {
+    "programId": "screw-delivery",
+    "speaker": "kai",
+    "mood": "worried",
+    "text": "Заказал винт и чай. Оба просят коробку, но разную! Одному нужна третья версия, другому пятая. Привези одну, чтобы подошла обоим, и без второго грузчика!",
+    "after": {
+      "mood": "laugh",
+      "text": "Приехала одна коробка пятой версии. Грузчик один. Чай с ним."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Заказал ещё. Коробка та же. Грузчик тоже, он просто не уезжал."
+    }
+  },
+  "statement": "`resolve(shop, wanted)` проходит все зависимости и возвращает `имя → наибольшая нужная версия`. У товара список нужного: имя и **минимальная** версия. Кольца не бойся, но и не зациклись.",
+  "starterCode": "#include <iostream>\n#include <map>\n#include <string>\n#include <vector>\n\nstruct Need {\n    std::string name;\n    int version;\n};\nusing Shop = std::map<std::string, std::vector<Need>>;\n\nstd::map<std::string, int> resolve(const Shop& shop, std::vector<Need> wanted) {\n    std::map<std::string, int> result;\n    for (const Need& need : wanted) result[need.name] = need.version;\n    (void)shop;\n    return result;\n}\n\nint main() {\n    Shop shop{\n        {\"винт\", {{\"коробка\", 3}, {\"гайка\", 1}}},\n        {\"чай\", {{\"коробка\", 5}}},\n        {\"гайка\", {{\"винт\", 1}}},\n    };\n    for (const auto& [name, version] : resolve(shop, {{\"винт\", 2}, {\"чай\", 1}}))\n        std::cout << name << ' ' << version << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "винт 2\nгайка 1\nкоробка 5\nчай 1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{\"чай\", {{\"коробка\", 5}}}",
+          "to": "{\"чай\", {{\"коробка\", 9}, {\"сахар\", 1}}}"
+        }
+      ],
+      "expectedStdout": "винт 2\nгайка 1\nкоробка 9\nсахар 1\nчай 1\n"
+    }
+  ],
+  "hints": [
+    "Держи `std::map<std::string, int>` с ответом и список того, что ещё не прошёл.",
+    "Если версия в ответе уже не меньше, второй раз внутрь не ходи.",
+    "if (auto [place, isNew] = result.try_emplace(need.name, need.version); isNew || place->second < need.version)"
+  ],
+  "solution": "#include <iostream>\n#include <map>\n#include <string>\n#include <vector>\n\nstruct Need {\n    std::string name;\n    int version;\n};\nusing Shop = std::map<std::string, std::vector<Need>>;\n\nstd::map<std::string, int> resolve(const Shop& shop, std::vector<Need> wanted) {\n    std::map<std::string, int> result;\n    while (!wanted.empty()) {\n        Need need = wanted.back();\n        wanted.pop_back();\n        auto [place, isNew] = result.try_emplace(need.name, need.version);\n        if (!isNew && place->second >= need.version) continue;\n        place->second = need.version;\n        if (auto item = shop.find(need.name); item != shop.end())\n            wanted.insert(wanted.end(), item->second.begin(), item->second.end());\n    }\n    return result;\n}\n\nint main() {\n    Shop shop{\n        {\"винт\", {{\"коробка\", 3}, {\"гайка\", 1}}},\n        {\"чай\", {{\"коробка\", 5}}},\n        {\"гайка\", {{\"винт\", 1}}},\n    };\n    for (const auto& [name, version] : resolve(shop, {{\"винт\", 2}, {\"чай\", 1}}))\n        std::cout << name << ' ' << version << '\\n';\n}\n",
+  "explanation": "Одна библиотека, одна версия: C++ двух копий не терпит. Берут наибольшую из нужных, так делает и vcpkg.",
+  "difficulty": "hard"
+}

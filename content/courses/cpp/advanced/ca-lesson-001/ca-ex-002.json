@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-002",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Зажать в границы",
+  "purpose": "Написать шаблон, который работает с любым сравнимым типом.",
+  "statement": "Напиши `keepInside(value, low, high)`: вернуть значение, но не меньше `low` и не больше `high`. Одна функция для целых, дробных и строк. Готовый `std::clamp` не используй.",
+  "starterCode": "#include <iostream>\n#include <string>\n\ntemplate <typename T>\nT keepInside(T value, T low, T high) {\n    return low;\n}\n\nint main() {\n    std::cout << keepInside(150, 0, 100) << ' ' << keepInside(-0.5, 0.0, 1.0) << ' ';\n    std::cout << keepInside<std::string>(\"робот\", \"а\", \"к\") << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "100 0 к\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "keepInside(150, 0, 100)",
+          "to": "keepInside(50, 0, 100)"
+        }
+      ],
+      "expectedStdout": "50 0 к\n"
+    }
+  ],
+  "hints": [
+    "Все три аргумента одного типа `T`.",
+    "Хватит двух сравнений знаком `<`.",
+    "if (value < low) return low; if (high < value) return high;"
+  ],
+  "solution": "#include <iostream>\n#include <string>\n\ntemplate <typename T>\nT keepInside(T value, T low, T high) {\n    if (value < low) return low;\n    if (high < value) return high;\n    return value;\n}\n\nint main() {\n    std::cout << keepInside(150, 0, 100) << ' ' << keepInside(-0.5, 0.0, 1.0) << ' ';\n    std::cout << keepInside<std::string>(\"робот\", \"а\", \"к\") << '\\n';\n}\n",
+  "explanation": "Мы пользовались только `<`. Чем меньше шаблон требует от типа, тем больше типов ему подходит.",
+  "difficulty": "medium"
+}

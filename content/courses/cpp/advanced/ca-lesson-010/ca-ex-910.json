@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-910",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Прибор пищит на всё",
+  "purpose": "Починить три ошибки памяти по их признакам.",
+  "request": {
+    "programId": "gas-alarm",
+    "speaker": "iona",
+    "mood": "worried",
+    "text": "Прибор пищит трижды подряд. Одно значит «утечка», второе «за краем», третье «лишний раз». Почини программу, пожалуйста. Я пока подышу.",
+    "after": {
+      "mood": "happy",
+      "text": "Тихо. Слышно море. И Кая. Но это не лечится."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Прибор пискнул один раз. Поздоровался."
+    }
+  },
+  "statement": "В программе три беды: запись мимо массива, утечка и чтение лишнего элемента. Перепиши `smooth` на `std::vector` без `new` и без выхода за край: ответ хранит среднее каждой пары соседей.",
+  "starterCode": "#include <iostream>\n#include <vector>\n\nstd::vector<int> smooth(const std::vector<int>& values) {\n    int* buffer = new int[values.size()];\n    for (std::size_t i = 0; i <= values.size(); ++i) buffer[i] = (values[i] + values[i + 1]) / 2;\n    return std::vector<int>(buffer, buffer + values.size());\n}\n\nint main() {\n    for (int value : smooth({10, 20, 40})) std::cout << value << ' ';\n    std::cout << smooth({}).size() << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "15 30 0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{10, 20, 40}",
+          "to": "{10, 20, 40, 60}"
+        }
+      ],
+      "expectedStdout": "15 30 50 0\n"
+    }
+  ],
+  "hints": [
+    "Пар на одну меньше, чем чисел.",
+    "Для пустого списка ответ пустой: `i + 1 < size`.",
+    "for (std::size_t i = 0; i + 1 < values.size(); ++i) result.push_back((values[i] + values[i + 1]) / 2);"
+  ],
+  "solution": "#include <iostream>\n#include <vector>\n\nstd::vector<int> smooth(const std::vector<int>& values) {\n    std::vector<int> result;\n    for (std::size_t i = 0; i + 1 < values.size(); ++i) result.push_back((values[i] + values[i + 1]) / 2);\n    return result;\n}\n\nint main() {\n    for (int value : smooth({10, 20, 40})) std::cout << value << ' ';\n    std::cout << smooth({}).size() << '\\n';\n}\n",
+  "explanation": "`size() - 1` у пустого списка даёт огромное число: размер без знака. Поэтому единицу прибавляют слева, а не вычитают справа.",
+  "difficulty": "hard"
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-045",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Вернуть можно один раз",
+  "purpose": "Защитить пул от двойного возврата.",
+  "statement": "Тарелку номер 1 вернули дважды, и пул выдал её двоим. Пусть `give` молча пропускает номер, который и так свободен.",
+  "starterCode": "#include <iostream>\n#include <vector>\n\nclass Plates {\npublic:\n    explicit Plates(int count) : isTaken_(count) {\n        for (int i = count - 1; i >= 0; --i) free_.push_back(i);\n    }\n    int take() {\n        int index = free_.back();\n        free_.pop_back();\n        isTaken_[index] = true;\n        return index;\n    }\n    void give(int index) {\n        free_.push_back(index);\n    }\n    std::size_t left() const { return free_.size(); }\n\nprivate:\n    std::vector<int> free_;\n    std::vector<bool> isTaken_;\n};\n\nint main() {\n    Plates pool(3);\n    pool.take();\n    pool.take();\n    pool.give(1);\n    pool.give(1);\n    std::cout << pool.left() << ' ' << pool.take() << ' ' << pool.take() << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2 1 2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Plates pool(3)",
+          "to": "Plates pool(5)"
+        }
+      ],
+      "expectedStdout": "4 1 2\n"
+    }
+  ],
+  "hints": [
+    "У каждой тарелки есть `isTaken_[index]`.",
+    "if (!isTaken_[index]) return;",
+    "Не забудь снять отметку: `isTaken_[index] = false;`"
+  ],
+  "solution": "#include <iostream>\n#include <vector>\n\nclass Plates {\npublic:\n    explicit Plates(int count) : isTaken_(count) {\n        for (int i = count - 1; i >= 0; --i) free_.push_back(i);\n    }\n    int take() {\n        int index = free_.back();\n        free_.pop_back();\n        isTaken_[index] = true;\n        return index;\n    }\n    void give(int index) {\n        if (!isTaken_[index]) return;\n        isTaken_[index] = false;\n        free_.push_back(index);\n    }\n    std::size_t left() const { return free_.size(); }\n\nprivate:\n    std::vector<int> free_;\n    std::vector<bool> isTaken_;\n};\n\nint main() {\n    Plates pool(3);\n    pool.take();\n    pool.take();\n    pool.give(1);\n    pool.give(1);\n    std::cout << pool.left() << ' ' << pool.take() << ' ' << pool.take() << '\\n';\n}\n",
+  "explanation": "Двойной возврат это `double free` в мире пулов. Находить его так же неприятно, а проверка стоит одну строку.",
+  "difficulty": "easy"
+}

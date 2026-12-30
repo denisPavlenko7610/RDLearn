@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-040",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Таблица рекордов",
+  "purpose": "Задать порядок через оператор <=>.",
+  "statement": "У рекорда есть очки и время. Лучше тот, у кого очков больше, а при равных очках тот, кто **быстрее**. Напиши `operator<=>` так, чтобы лучший был «меньше» и оказался первым после сортировки.",
+  "starterCode": "#include <algorithm>\n#include <compare>\n#include <iostream>\n#include <string>\n#include <vector>\n\nstruct Score {\n    std::string name;\n    int points;\n    int seconds;\n\n    std::strong_ordering operator<=>(const Score& other) const {\n        return points <=> other.points;\n    }\n    bool operator==(const Score&) const = default;\n};\n\nint main() {\n    std::vector<Score> table{{\"Рен\", 90, 30}, {\"Кай\", 70, 5}, {\"Мира\", 90, 20}};\n    std::ranges::sort(table);\n    for (const auto& score : table) std::cout << score.name << ' ';\n    std::cout << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Мира Рен Кай \n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{\"Рен\", 90, 30}",
+          "to": "{\"Рен\", 90, 10}"
+        }
+      ],
+      "expectedStdout": "Рен Мира Кай \n"
+    }
+  ],
+  "hints": [
+    "Сравни очки наоборот: `other.points <=> points`.",
+    "Если получилось не «равно», это и есть ответ.",
+    "if (auto order = other.points <=> points; order != 0) return order;"
+  ],
+  "solution": "#include <algorithm>\n#include <compare>\n#include <iostream>\n#include <string>\n#include <vector>\n\nstruct Score {\n    std::string name;\n    int points;\n    int seconds;\n\n    std::strong_ordering operator<=>(const Score& other) const {\n        if (auto order = other.points <=> points; order != 0) return order;\n        return seconds <=> other.seconds;\n    }\n    bool operator==(const Score&) const = default;\n};\n\nint main() {\n    std::vector<Score> table{{\"Рен\", 90, 30}, {\"Кай\", 70, 5}, {\"Мира\", 90, 20}};\n    std::ranges::sort(table);\n    for (const auto& score : table) std::cout << score.name << ' ';\n    std::cout << '\\n';\n}\n",
+  "explanation": "Знак `<=>` возвращает «меньше, равно или больше» сразу. Дальше все четыре сравнения компилятор выведет сам.",
+  "difficulty": "medium"
+}

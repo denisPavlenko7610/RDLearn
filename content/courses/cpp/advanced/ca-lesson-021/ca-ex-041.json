@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-041",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Чайник против ракеты",
+  "purpose": "Умножить скорость на дельту.",
+  "statement": "Робот проходит 5 метров **за секунду**, а код двигает его на 5 метров за кадр. Исправь `update`.",
+  "starterCode": "#include <iostream>\n\nstruct Robot {\n    double x = 0;\n    double speed = 5;\n    void update(double seconds) {\n        x += speed;\n        (void)seconds;\n    }\n};\n\ndouble walk(int frames) {\n    Robot robot;\n    for (int i = 0; i < frames; ++i) robot.update(0.1);\n    return robot.x;\n}\n\nint main() {\n    std::cout << walk(60) << ' ' << walk(10) << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "30 5\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "walk(60)",
+          "to": "walk(20)"
+        }
+      ],
+      "expectedStdout": "10 5\n"
+    }
+  ],
+  "hints": [
+    "Путь это скорость, умноженная на время.",
+    "x += speed * seconds;"
+  ],
+  "solution": "#include <iostream>\n\nstruct Robot {\n    double x = 0;\n    double speed = 5;\n    void update(double seconds) {\n        x += speed * seconds;\n    }\n};\n\ndouble walk(int frames) {\n    Robot robot;\n    for (int i = 0; i < frames; ++i) robot.update(0.1);\n    return robot.x;\n}\n\nint main() {\n    std::cout << walk(60) << ' ' << walk(10) << '\\n';\n}\n",
+  "explanation": "Теперь тридцать медленных кадров и шестьдесят быстрых дают один и тот же путь.",
+  "difficulty": "easy"
+}

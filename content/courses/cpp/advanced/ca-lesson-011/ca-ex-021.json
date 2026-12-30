@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-021",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Дождаться бригаду",
+  "purpose": "Дождаться потоков перед чтением результата.",
+  "statement": "Программа печатает сумму раньше, чем бригада её посчитала. Сделай так, чтобы сначала закончили оба потока.",
+  "starterCode": "#include <iostream>\n#include <thread>\n#include <vector>\n\nint main() {\n    std::vector<int> parts(2);\n    std::jthread left([&] { parts[0] = 20; });\n    std::jthread right([&] { parts[1] = 30; });\n    std::cout << parts[0] + parts[1] << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "50\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "parts[1] = 30",
+          "to": "parts[1] = 50"
+        }
+      ],
+      "expectedStdout": "70\n"
+    }
+  ],
+  "hints": [
+    "`std::jthread` ждёт в деструкторе, а он сработает в конце области.",
+    "Заключи создание потоков в фигурные скобки или позови `join()`.",
+    "left.join(); right.join();"
+  ],
+  "solution": "#include <iostream>\n#include <thread>\n#include <vector>\n\nint main() {\n    std::vector<int> parts(2);\n    std::jthread left([&] { parts[0] = 20; });\n    std::jthread right([&] { parts[1] = 30; });\n    left.join();\n    right.join();\n    std::cout << parts[0] + parts[1] << '\\n';\n}\n",
+  "explanation": "До `join` результат принадлежит потоку. После `join` он твой, и гонки нет.",
+  "difficulty": "easy"
+}

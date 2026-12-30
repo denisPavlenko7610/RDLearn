@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-915",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Дышите, пожалуйста",
+  "purpose": "Остановить фонового работника через stop_token без потери работы.",
+  "request": {
+    "programId": "keep-breathing",
+    "speaker": "iona",
+    "mood": "worried",
+    "text": "Насос качает воздух в фоне. Скажешь «хватит», и он должен доделать вдох, а не бросить на половине. Полвдоха это очень неприятно.",
+    "after": {
+      "mood": "happy",
+      "text": "Остановился на полном вдохе. Выдохнули все вместе. Красиво."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Попросила остановиться дважды. Он остановился один раз. Умница."
+    }
+  },
+  "statement": "Допиши цикл насоса: пока не попросили остановиться, делай вдох (`++breaths`) и спи 10 мс. После цикла напечатай, сколько вдохов сделано, и слово «стоп».",
+  "starterCode": "#include <chrono>\n#include <iostream>\n#include <stop_token>\n#include <thread>\n\nusing namespace std::chrono_literals;\n\nint main() {\n    std::jthread pump([](std::stop_token stop) {\n        int breaths = 0;\n        ++breaths;\n        (void)stop;\n        std::cout << \"вдохов: \" << breaths << \", стоп\\n\";\n    });\n    std::this_thread::sleep_for(25ms);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "вдохов: 3, стоп\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "sleep_for(25ms)",
+          "to": "sleep_for(45ms)"
+        }
+      ],
+      "expectedStdout": "вдохов: 5, стоп\n"
+    }
+  ],
+  "hints": [
+    "Функция потока получает `std::stop_token` первым аргументом.",
+    "Проверка стоит в условии цикла, а не посреди вдоха.",
+    "while (!stop.stop_requested())"
+  ],
+  "solution": "#include <chrono>\n#include <iostream>\n#include <stop_token>\n#include <thread>\n\nusing namespace std::chrono_literals;\n\nint main() {\n    std::jthread pump([](std::stop_token stop) {\n        int breaths = 0;\n        while (!stop.stop_requested()) {\n            ++breaths;\n            std::this_thread::sleep_for(10ms);\n        }\n        std::cout << \"вдохов: \" << breaths << \", стоп\\n\";\n    });\n    std::this_thread::sleep_for(25ms);\n}\n",
+  "explanation": "Флаг проверяют там, где безопасно выйти. Поэтому вдох либо сделан целиком, либо не начат.",
+  "difficulty": "hard"
+}

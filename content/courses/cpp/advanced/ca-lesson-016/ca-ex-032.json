@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-032",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Видно через стенку",
+  "purpose": "Понять, как PUBLIC передаётся по цепочке целей.",
+  "statement": "`sees(targets, from, wanted)`: видит ли цель `from` заголовки цели `wanted`. Своя прямая связь видна всегда, а дальше путь идёт **только** по `PUBLIC`.",
+  "starterCode": "#include <iostream>\n#include <map>\n#include <string>\n#include <vector>\n\nstruct Link {\n    std::string to;\n    bool isPublic;\n};\nusing Targets = std::map<std::string, std::vector<Link>>;\n\nbool sees(const Targets& targets, const std::string& from, const std::string& wanted) {\n    for (const Link& link : targets.at(from))\n        if (link.to == wanted || sees(targets, link.to, wanted)) return true;\n    return false;\n}\n\nint main() {\n    Targets targets{\n        {\"robot\", {{\"core\", false}}},\n        {\"core\", {{\"math\", true}, {\"json\", false}}},\n        {\"math\", {}},\n        {\"json\", {}},\n    };\n    std::cout << sees(targets, \"robot\", \"math\") << sees(targets, \"robot\", \"json\") << sees(targets, \"core\", \"json\") << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "101\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{\"json\", false}",
+          "to": "{\"json\", true}"
+        }
+      ],
+      "expectedStdout": "111\n"
+    }
+  ],
+  "hints": [
+    "Прямые связи `from` проверяй все, и `PUBLIC`, и `PRIVATE`.",
+    "От соседа дальше уходят лишь его `PUBLIC` связи: пригодится помощник с рекурсией.",
+    "if (link.isPublic && reaches(targets, link.to, wanted)) return true;"
+  ],
+  "solution": "#include <iostream>\n#include <map>\n#include <string>\n#include <vector>\n\nstruct Link {\n    std::string to;\n    bool isPublic;\n};\nusing Targets = std::map<std::string, std::vector<Link>>;\n\nbool reaches(const Targets& targets, const std::string& from, const std::string& wanted) {\n    if (from == wanted) return true;\n    for (const Link& link : targets.at(from))\n        if (link.isPublic && reaches(targets, link.to, wanted)) return true;\n    return false;\n}\n\nbool sees(const Targets& targets, const std::string& from, const std::string& wanted) {\n    for (const Link& link : targets.at(from))\n        if (reaches(targets, link.to, wanted)) return true;\n    return false;\n}\n\nint main() {\n    Targets targets{\n        {\"robot\", {{\"core\", false}}},\n        {\"core\", {{\"math\", true}, {\"json\", false}}},\n        {\"math\", {}},\n        {\"json\", {}},\n    };\n    std::cout << sees(targets, \"robot\", \"math\") << sees(targets, \"robot\", \"json\") << sees(targets, \"core\", \"json\") << '\\n';\n}\n",
+  "explanation": "Поэтому лишний `PUBLIC` расползается по всему проекту: каждый сосед получает то, чего не просил.",
+  "difficulty": "medium"
+}

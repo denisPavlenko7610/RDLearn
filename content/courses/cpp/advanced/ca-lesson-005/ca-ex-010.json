@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-010",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Строка из всего",
+  "purpose": "Собрать текст из аргументов разных типов.",
+  "statement": "Напиши `join(separator, parts...)`: все части в одну строку через разделитель. После последней разделителя нет.",
+  "starterCode": "#include <iostream>\n#include <sstream>\n#include <string>\n#include <utility>\n\ntemplate <typename... Parts>\nstd::string join(const std::string& separator, const Parts&... parts) {\n    std::ostringstream out;\n    ((out << parts << separator), ...);\n    return out.str();\n}\n\nint main() {\n    std::cout << join(\", \", \"болт\", 12, 2.5) << '|' << join(\"-\", \"один\") << \"|\\n\";\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "болт, 12, 2.5|один|\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "join(\", \", \"болт\", 12, 2.5)",
+          "to": "join(\" + \", \"болт\", 12, 2.5)"
+        }
+      ],
+      "expectedStdout": "болт + 12 + 2.5|один|\n"
+    }
+  ],
+  "hints": [
+    "Печатай в `std::ostringstream`.",
+    "Флаг `isFirst` подскажет, нужен ли разделитель перед частью.",
+    "((out << (std::exchange(isFirst, false) ? \"\" : separator) << parts), ...);"
+  ],
+  "solution": "#include <iostream>\n#include <sstream>\n#include <string>\n#include <utility>\n\ntemplate <typename... Parts>\nstd::string join(const std::string& separator, const Parts&... parts) {\n    std::ostringstream out;\n    bool isFirst = true;\n    ((out << (std::exchange(isFirst, false) ? \"\" : separator) << parts), ...);\n    return out.str();\n}\n\nint main() {\n    std::cout << join(\", \", \"болт\", 12, 2.5) << '|' << join(\"-\", \"один\") << \"|\\n\";\n}\n",
+  "explanation": "`std::exchange` отдаёт старое значение и ставит новое. Свёртка идёт слева направо, поэтому первый и правда первый.",
+  "difficulty": "medium"
+}

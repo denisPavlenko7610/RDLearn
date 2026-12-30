@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-901",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Счётчик всего на свете",
+  "purpose": "Передать в шаблон и данные, и правило.",
+  "request": {
+    "programId": "count-anything",
+    "speaker": "kai",
+    "mood": "happy",
+    "text": "Я считаю всё: ступеньки, чаек, Ренов. Каждый раз пишу новую программу. Сделай одну, а что считать, я скажу лямбдой!",
+    "after": {
+      "mood": "laugh",
+      "text": "Посчитал всех Ренов на станции. Получился один. Но он двигался, поэтому семь."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Теперь считаю программы, которые считают. Одна!"
+    }
+  },
+  "statement": "Напиши шаблон `countIf(items, rule)`: сколько элементов подходит под правило. Контейнер и правило любые. `std::count_if` не бери.",
+  "starterCode": "#include <iostream>\n#include <string>\n#include <vector>\n\ntemplate <typename Items, typename Rule>\nint countIf(const Items& items, Rule rule) {\n    return static_cast<int>(items.size());\n}\n\nint main() {\n    std::vector<int> steps{12, 30, 18, 25};\n    std::cout << countIf(steps, [](int step) { return step > 20; }) << ' ';\n    std::vector<std::string> crew{\"Рен\", \"Кай\", \"Рен\"};\n    std::cout << countIf(crew, [](const std::string& name) { return name == \"Рен\"; }) << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2 2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "step > 20",
+          "to": "step > 5"
+        }
+      ],
+      "expectedStdout": "4 2\n"
+    }
+  ],
+  "hints": [
+    "Два параметра типа: для контейнера и для правила.",
+    "Правило зовут как функцию: `rule(item)`.",
+    "template <typename Items, typename Rule>"
+  ],
+  "solution": "#include <iostream>\n#include <string>\n#include <vector>\n\ntemplate <typename Items, typename Rule>\nint countIf(const Items& items, Rule rule) {\n    int count = 0;\n    for (const auto& item : items)\n        if (rule(item)) ++count;\n    return count;\n}\n\nint main() {\n    std::vector<int> steps{12, 30, 18, 25};\n    std::cout << countIf(steps, [](int step) { return step > 20; }) << ' ';\n    std::vector<std::string> crew{\"Рен\", \"Кай\", \"Рен\"};\n    std::cout << countIf(crew, [](const std::string& name) { return name == \"Рен\"; }) << '\\n';\n}\n",
+  "explanation": "Лямбда это объект безымянного типа. Шаблон принимает её без лишних обёрток, поэтому так работают все алгоритмы библиотеки.",
+  "difficulty": "medium"
+}

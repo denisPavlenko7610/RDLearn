@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-909",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Робот сворачивает не туда",
+  "purpose": "Записать путь вызовов и вывести его при ошибке.",
+  "request": {
+    "programId": "wrong-turn",
+    "speaker": "ren",
+    "mood": "worried",
+    "text": "Робот опять свернул не туда. Я хочу видеть, кто его туда послал. И кто послал того, кто послал!",
+    "after": {
+      "mood": "laugh",
+      "text": "Путь нашли. В конце пути я. В начале тоже я."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Теперь робот сам говорит, кто виноват. Всегда говорит «Рен»."
+    }
+  },
+  "statement": "Класс `Trace` записывает имя функции, пока она работает: конструктор добавляет имя в общий список, деструктор убирает. Функция `path()` возвращает текущий путь через ` > `.",
+  "starterCode": "#include <iostream>\n#include <string>\n#include <vector>\n\nclass Trace {\npublic:\n    explicit Trace(const std::string& name) { names.push_back(name); }\n    static std::string path() { return names.back(); }\n\nprivate:\n    static inline std::vector<std::string> names;\n};\n\nvoid turn(int left) {\n    Trace trace(\"turn\" + std::to_string(left));\n    if (left > 1) turn(left - 1);\n    else std::cout << Trace::path() << '\\n';\n}\n\nint main() {\n    Trace trace(\"main\");\n    turn(3);\n    std::cout << Trace::path() << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "main > turn3 > turn2 > turn1\nmain\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "turn(3)",
+          "to": "turn(1)"
+        }
+      ],
+      "expectedStdout": "main > turn1\nmain\n"
+    }
+  ],
+  "hints": [
+    "Общий список: `static inline std::vector<std::string> names;`.",
+    "Деструктор делает `names.pop_back()`.",
+    "for (const auto& name : names) text += (text.empty() ? \"\" : \" > \") + name;"
+  ],
+  "solution": "#include <iostream>\n#include <string>\n#include <vector>\n\nclass Trace {\npublic:\n    explicit Trace(const std::string& name) { names.push_back(name); }\n    ~Trace() { names.pop_back(); }\n    Trace(const Trace&) = delete;\n    Trace& operator=(const Trace&) = delete;\n\n    static std::string path() {\n        std::string text;\n        for (const auto& name : names) text += (text.empty() ? \"\" : \" > \") + name;\n        return text;\n    }\n\nprivate:\n    static inline std::vector<std::string> names;\n};\n\nvoid turn(int left) {\n    Trace trace(\"turn\" + std::to_string(left));\n    if (left > 1) turn(left - 1);\n    else std::cout << Trace::path() << '\\n';\n}\n\nint main() {\n    Trace trace(\"main\");\n    turn(3);\n    std::cout << Trace::path() << '\\n';\n}\n",
+  "explanation": "RAII снова в деле: из функции можно выйти `return` или исключением, имя всё равно уберётся.",
+  "difficulty": "hard"
+}

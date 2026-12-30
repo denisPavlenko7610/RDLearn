@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-912",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Пила и молоток",
+  "purpose": "Перевести между двумя счетами без взаимной блокировки.",
+  "request": {
+    "programId": "saw-hammer",
+    "speaker": "lada",
+    "mood": "worried",
+    "text": "Рен взял пилу и ждёт молоток. Кай взял молоток и ждёт пилу. Сидят третий час, смотрят друг на друга. Почини обмен, мне нужен стол.",
+    "after": {
+      "mood": "laugh",
+      "text": "Обменялись! Теперь у Рена молоток, у Кая пила, а стола всё равно нет."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Обмен работает в обе стороны. Стол стоит. Пока никто не обменивается."
+    }
+  },
+  "statement": "`move(from, to, count)` переносит инструменты между ящиками. Возьми **оба** замка сразу. Если `from` и `to` один и тот же ящик, ничего не делай: дважды взять один замок нельзя. Не хватает инструментов, не переноси.",
+  "starterCode": "#include <iostream>\n#include <mutex>\n#include <thread>\n\nstruct Box {\n    explicit Box(int tools) : tools(tools) {}\n    std::mutex door;\n    int tools;\n};\n\nvoid move(Box& from, Box& to, int count) {\n    std::scoped_lock first(from.door);\n    std::scoped_lock second(to.door);\n    from.tools -= count;\n    to.tools += count;\n}\n\nint main() {\n    Box ren(10);\n    Box kai(4);\n    {\n        std::jthread there([&] { move(ren, kai, 3); });\n        std::jthread back([&] { move(kai, ren, 100); });\n        std::jthread self([&] { move(kai, kai, 1); });\n    }\n    std::cout << ren.tools << ' ' << kai.tools << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "7 7\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "move(ren, kai, 3)",
+          "to": "move(ren, kai, 5)"
+        }
+      ],
+      "expectedStdout": "5 9\n"
+    }
+  ],
+  "hints": [
+    "Один ящик узнают по адресу: `&from == &to`.",
+    "std::scoped_lock lock(from.door, to.door);"
+  ],
+  "solution": "#include <iostream>\n#include <mutex>\n#include <thread>\n\nstruct Box {\n    explicit Box(int tools) : tools(tools) {}\n    std::mutex door;\n    int tools;\n};\n\nvoid move(Box& from, Box& to, int count) {\n    if (&from == &to) return;\n    std::scoped_lock lock(from.door, to.door);\n    if (from.tools < count) return;\n    from.tools -= count;\n    to.tools += count;\n}\n\nint main() {\n    Box ren(10);\n    Box kai(4);\n    {\n        std::jthread there([&] { move(ren, kai, 3); });\n        std::jthread back([&] { move(kai, ren, 100); });\n        std::jthread self([&] { move(kai, kai, 1); });\n    }\n    std::cout << ren.tools << ' ' << kai.tools << '\\n';\n}\n",
+  "explanation": "`scoped_lock` пробует взять второй замок и, если занят, отпускает первый. Поэтому застрять невозможно.",
+  "difficulty": "hard"
+}

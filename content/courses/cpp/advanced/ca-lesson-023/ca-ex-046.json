@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-046",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Искры по кругу",
+  "purpose": "Написать пул, который забирает самый старый объект.",
+  "statement": "Искр на экране не больше трёх. Напиши `Sparks::spawn(x)`: новая искра занимает место самой старой. Никаких поисков и `new`.",
+  "starterCode": "#include <array>\n#include <iostream>\n\nclass Sparks {\npublic:\n    void spawn(int x) {\n        if (next_ < 3) sparks_[next_++] = x;\n    }\n    void show() const {\n        for (int x : sparks_) std::cout << x << ' ';\n        std::cout << '\\n';\n    }\n\nprivate:\n    std::array<int, 3> sparks_{};\n    int next_ = 0;\n};\n\nint main() {\n    Sparks sparks;\n    for (int x : {10, 20, 30, 40, 50}) sparks.spawn(x);\n    sparks.show();\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "40 50 30 \n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{10, 20, 30, 40, 50}",
+          "to": "{10, 20, 30, 40}"
+        }
+      ],
+      "expectedStdout": "40 20 30 \n"
+    }
+  ],
+  "hints": [
+    "Хватит массива и номера следующего места.",
+    "Шаг по кругу: `next_ = (next_ + 1) % size`.",
+    "sparks_[next_] = x;"
+  ],
+  "solution": "#include <array>\n#include <iostream>\n\nclass Sparks {\npublic:\n    void spawn(int x) {\n        sparks_[next_] = x;\n        next_ = (next_ + 1) % 3;\n    }\n    void show() const {\n        for (int x : sparks_) std::cout << x << ' ';\n        std::cout << '\\n';\n    }\n\nprivate:\n    std::array<int, 3> sparks_{};\n    int next_ = 0;\n};\n\nint main() {\n    Sparks sparks;\n    for (int x : {10, 20, 30, 40, 50}) sparks.spawn(x);\n    sparks.show();\n}\n",
+  "explanation": "Кольцо само помнит, кто самый старый: тот, на кого сейчас показывает `next_`. Для следов и искр этого довольно.",
+  "difficulty": "medium"
+}

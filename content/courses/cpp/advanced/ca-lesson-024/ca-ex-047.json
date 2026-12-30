@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-047",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Перевести на язык движка",
+  "purpose": "Переписать обычный код на типы Unreal.",
+  "statement": "Функция `CountReady` считает, у скольких роботов заряд не меньше 50. Допиши цикл по `TArray`.",
+  "starterCode": "#include \"CoreMinimal.h\"\n\nint32 CountReady(const TArray<int32>& Charges) {\n    return Charges.Num();\n}\n\nvoid PlayLevel(UWorld* World) {\n    UE_LOG(LogTemp, Log, TEXT(\"готовы: %d\"), CountReady({80, 5, 50, 49}));\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "LogTemp: готовы: 2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{80, 5, 50, 49}",
+          "to": "{80, 5, 50, 90}"
+        }
+      ],
+      "expectedStdout": "LogTemp: готовы: 3\n"
+    }
+  ],
+  "hints": [
+    "Обход обычный: `for (int32 Charge : Charges)`.",
+    "if (Charge >= 50) ++Count;"
+  ],
+  "solution": "#include \"CoreMinimal.h\"\n\nint32 CountReady(const TArray<int32>& Charges) {\n    int32 Count = 0;\n    for (int32 Charge : Charges)\n        if (Charge >= 50) ++Count;\n    return Count;\n}\n\nvoid PlayLevel(UWorld* World) {\n    UE_LOG(LogTemp, Log, TEXT(\"готовы: %d\"), CountReady({80, 5, 50, 49}));\n}\n",
+  "explanation": "От `std::vector` отличается только имя. Поэтому хороший C++ в Unreal нужен не меньше, чем знание движка.",
+  "difficulty": "easy"
+}

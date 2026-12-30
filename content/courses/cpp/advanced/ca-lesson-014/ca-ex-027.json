@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-027",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Считаем у четырёх дверей",
+  "purpose": "Заменить обычный счётчик на атомарный.",
+  "statement": "Проверка находит гонку. Исправь её без мьютекса, поменяв только объявление счётчика.",
+  "starterCode": "#include <atomic>\n#include <iostream>\n#include <thread>\n\nint main() {\n    int total = 0;\n    {\n        auto count = [&] { for (int i = 0; i < 100; ++i) ++total; };\n        std::jthread north(count), south(count);\n    }\n    std::cout << total << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "200\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "i < 100",
+          "to": "i < 300"
+        }
+      ],
+      "expectedStdout": "600\n"
+    }
+  ],
+  "hints": [
+    "Нужен `std::atomic`.",
+    "std::atomic<int> total = 0;"
+  ],
+  "solution": "#include <atomic>\n#include <iostream>\n#include <thread>\n\nint main() {\n    std::atomic<int> total = 0;\n    {\n        auto count = [&] { for (int i = 0; i < 100; ++i) ++total; };\n        std::jthread north(count), south(count);\n    }\n    std::cout << total << '\\n';\n}\n",
+  "explanation": "`++` у атомика неделим, поэтому лямбды трогать не пришлось.",
+  "difficulty": "easy"
+}

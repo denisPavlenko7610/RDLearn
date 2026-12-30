@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-906",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Торт или деньги",
+  "purpose": "Собрать цепочку шагов, где каждый может отказать.",
+  "request": {
+    "programId": "cake-or-money",
+    "speaker": "delta",
+    "mood": "worried",
+    "text": "ТОРТ ИЛИ ДЕНЬГИ. ТРЕТЬЕГО НЕ ДАНО. В ПРОШЛЫЙ РАЗ БЫЛО ДАНО ТРЕТЬЕ: НИЧЕГО. НАПИШИ ЦЕПОЧКУ, КОТОРАЯ НАЗЫВАЕТ ПРИЧИНУ.",
+    "after": {
+      "mood": "happy",
+      "text": "ТОРТ ПОЛУЧЕН. ДЕНЬГИ СПИСАНЫ. ПРИЧИН НЕТ. СЧАСТЬЕ ЕСТЬ."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "ВТОРОЙ ТОРТ. СИСТЕМА НЕ УМЕЕТ ОСТАНАВЛИВАТЬСЯ. СИСТЕМА ДОВОЛЬНА."
+    }
+  },
+  "statement": "Заказ проходит три шага: `findPrice(name)`, `pay(price, wallet)`, `wrap(rest)`. Собери `order(name, wallet)` через `and_then` и `transform`: успех даёт строку от `wrap`, отказ проносит причину.",
+  "starterCode": "#include <expected>\n#include <iostream>\n#include <string>\n\ntemplate <typename T>\nusing Answer = std::expected<T, std::string>;\n\nAnswer<int> findPrice(const std::string& name) {\n    if (name == \"торт\") return 30;\n    return std::unexpected(\"не пекут: \" + name);\n}\nAnswer<int> pay(int price, int wallet) {\n    if (wallet < price) return std::unexpected(\"не хватает \" + std::to_string(price - wallet));\n    return wallet - price;\n}\nstd::string wrap(int rest) {\n    return \"в коробке, осталось \" + std::to_string(rest);\n}\n\nAnswer<std::string> order(const std::string& name, int wallet) {\n    return wrap(wallet - findPrice(name).value_or(0));\n}\n\nint main() {\n    for (const auto& answer : {order(\"торт\", 50), order(\"суп\", 50)})\n        std::cout << (answer ? *answer : answer.error()) << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "в коробке, осталось 20\nне пекут: суп\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "order(\"торт\", 50)",
+          "to": "order(\"торт\", 20)"
+        }
+      ],
+      "expectedStdout": "не хватает 10\nне пекут: суп\n"
+    }
+  ],
+  "hints": [
+    "`findPrice` начинает цепочку.",
+    "В лямбду нужен кошелёк: `[wallet](int price) { … }`.",
+    ".and_then([wallet](int price) { return pay(price, wallet); }).transform(wrap)"
+  ],
+  "solution": "#include <expected>\n#include <iostream>\n#include <string>\n\ntemplate <typename T>\nusing Answer = std::expected<T, std::string>;\n\nAnswer<int> findPrice(const std::string& name) {\n    if (name == \"торт\") return 30;\n    return std::unexpected(\"не пекут: \" + name);\n}\nAnswer<int> pay(int price, int wallet) {\n    if (wallet < price) return std::unexpected(\"не хватает \" + std::to_string(price - wallet));\n    return wallet - price;\n}\nstd::string wrap(int rest) {\n    return \"в коробке, осталось \" + std::to_string(rest);\n}\n\nAnswer<std::string> order(const std::string& name, int wallet) {\n    return findPrice(name).and_then([wallet](int price) { return pay(price, wallet); }).transform(wrap);\n}\n\nint main() {\n    for (const auto& answer : {order(\"торт\", 50), order(\"суп\", 50)})\n        std::cout << (answer ? *answer : answer.error()) << '\\n';\n}\n",
+  "explanation": "Ни одного `if`: дорога для ошибки уже проложена внутри `expected`.",
+  "difficulty": "hard"
+}

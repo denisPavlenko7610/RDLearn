@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-911",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Два тоннеля",
+  "purpose": "Найти лучший ответ в нескольких потоках без общей переменной.",
+  "request": {
+    "programId": "two-tunnels",
+    "speaker": "timur",
+    "mood": "worried",
+    "text": "Копаем в три стороны и ищем, где земля мягче. Каждый кричит свой ответ, и все разом! Сделай, чтобы каждый записал молча, а я потом выберу.",
+    "after": {
+      "mood": "laugh",
+      "text": "Самая мягкая земля нашлась в клумбе. Лада уже идёт. Бегу."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Нашли ещё место. Опять клумба. Другая. Лада одна."
+    }
+  },
+  "statement": "`softest(fields)` получает несколько участков (списки чисел) и запускает по потоку на участок. Каждый ищет **минимум** в своём. Верни самый маленький из всех. Пустой участок пропусти.",
+  "starterCode": "#include <algorithm>\n#include <iostream>\n#include <limits>\n#include <thread>\n#include <vector>\n\nint softest(const std::vector<std::vector<int>>& fields) {\n    int best = std::numeric_limits<int>::max();\n    {\n        std::vector<std::jthread> crew;\n        for (const auto& field : fields)\n            crew.emplace_back([&] {\n                for (int value : field) best = std::min(best, value);\n            });\n    }\n    return best;\n}\n\nint main() {\n    std::cout << softest({{9, 4}, {}, {7, 6}}) << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "4\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{{9, 4}, {}, {7, 6}}",
+          "to": "{{9, 4}, {}, {7, 1}}"
+        }
+      ],
+      "expectedStdout": "1\n"
+    }
+  ],
+  "hints": [
+    "Своей ячейкой пустого участка может быть очень большое число.",
+    "`std::numeric_limits<int>::max()`",
+    "if (!fields[n].empty()) best[n] = std::ranges::min(fields[n]);"
+  ],
+  "solution": "#include <algorithm>\n#include <iostream>\n#include <limits>\n#include <thread>\n#include <vector>\n\nint softest(const std::vector<std::vector<int>>& fields) {\n    std::vector<int> best(fields.size(), std::numeric_limits<int>::max());\n    {\n        std::vector<std::jthread> crew;\n        for (std::size_t n = 0; n < fields.size(); ++n)\n            crew.emplace_back([&, n] {\n                if (!fields[n].empty()) best[n] = std::ranges::min(fields[n]);\n            });\n    }\n    return std::ranges::min(best);\n}\n\nint main() {\n    std::cout << softest({{9, 4}, {}, {7, 6}}) << '\\n';\n}\n",
+  "explanation": "Общей переменной `best` нет, значит, нет ни гонки, ни мьютекса. Выбор делает один поток, когда остальные закончили.",
+  "difficulty": "hard"
+}

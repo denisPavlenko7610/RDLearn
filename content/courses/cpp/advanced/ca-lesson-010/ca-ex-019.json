@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-019",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Ссылка в никуда",
+  "purpose": "Исправить обращение к памяти, которой уже нет.",
+  "statement": "После добавления ссылка `best` смотрит в старую память. Исправь так, чтобы лучший результат печатался верно.",
+  "starterCode": "#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> scores{90, 40, 70};\n    int& best = scores[0];\n    scores.push_back(10);\n    scores[0] = 0;\n    std::cout << best << ' ' << scores.size() << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "90 4\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{90, 40, 70}",
+          "to": "{95, 40, 70}"
+        }
+      ],
+      "expectedStdout": "95 4\n"
+    }
+  ],
+  "hints": [
+    "Копия числа никуда не переедет.",
+    "int best = scores[0];"
+  ],
+  "solution": "#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> scores{90, 40, 70};\n    int best = scores[0];\n    scores.push_back(10);\n    scores[0] = 0;\n    std::cout << best << ' ' << scores.size() << '\\n';\n}\n",
+  "explanation": "Число дешевле ссылки на него. А для больших объектов запоминают номер, а не ссылку.",
+  "difficulty": "easy"
+}

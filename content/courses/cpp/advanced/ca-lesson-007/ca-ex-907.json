@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-907",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Бассейн минус два",
+  "purpose": "Удержать инвариант и отличить его от плохих данных.",
+  "request": {
+    "programId": "pool-depth",
+    "speaker": "mark",
+    "mood": "worried",
+    "text": "Бассейн вернули. Датчик шлёт что попало, а насос верит всему. Датчику верить нельзя, насосу можно. Разделите их, пожалуйста.",
+    "after": {
+      "mood": "proud",
+      "text": "Датчик прислал минус два. Насос не заметил. Табличку оставим, она красивая."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Датчик прислал слово «нет». Отвечаем ему тем же."
+    }
+  },
+  "statement": "Класс `Pool` на `limit` литров. `report(value)` принимает показания датчика: число вне `0…limit` отбросить и вернуть `false`. `pump(liters)` зовёт только наш код: предусловие «хватает воды» проверь через `assert`. После любого изменения зови `check()`.",
+  "starterCode": "#include <cassert>\n#include <iostream>\n\nclass Pool {\npublic:\n    explicit Pool(int limit) : limit_(limit) {}\n\n    bool report(int value) {\n        water_ = value;\n        return true;\n    }\n    void pump(int liters) { water_ -= liters; }\n    int water() const { return water_; }\n\nprivate:\n    void check() const { assert(water_ >= 0 && water_ <= limit_); }\n\n    int limit_;\n    int water_ = 0;\n};\n\nint main() {\n    Pool pool(100);\n    std::cout << pool.report(80) << pool.report(-2) << pool.report(900) << ' ';\n    pool.pump(30);\n    std::cout << pool.water() << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "100 50\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "pool.pump(30);",
+          "to": "pool.pump(5);"
+        }
+      ],
+      "expectedStdout": "100 75\n"
+    }
+  ],
+  "hints": [
+    "`report` это граница с внешним миром: там `if`.",
+    "`pump` это свои: там `assert(liters <= water_)`.",
+    "if (value < 0 || value > limit_) return false;"
+  ],
+  "solution": "#include <cassert>\n#include <iostream>\n\nclass Pool {\npublic:\n    explicit Pool(int limit) : limit_(limit) {}\n\n    bool report(int value) {\n        if (value < 0 || value > limit_) return false;\n        water_ = value;\n        check();\n        return true;\n    }\n    void pump(int liters) {\n        assert(liters <= water_);\n        water_ -= liters;\n        check();\n    }\n    int water() const { return water_; }\n\nprivate:\n    void check() const { assert(water_ >= 0 && water_ <= limit_); }\n\n    int limit_;\n    int water_ = 0;\n};\n\nint main() {\n    Pool pool(100);\n    std::cout << pool.report(80) << pool.report(-2) << pool.report(900) << ' ';\n    pool.pump(30);\n    std::cout << pool.water() << '\\n';\n}\n",
+  "explanation": "Одна и та же проверка числа бывает и `if`, и `assert`. Решает не число, а то, кто его принёс.",
+  "difficulty": "hard"
+}

@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-031",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Кого пересобрать",
+  "purpose": "Найти файлы, которых коснётся изменение заголовка.",
+  "statement": "Функция `affected(files, changed)` возвращает, сколько `.cpp` надо пересобрать: тех, кто сам изменился или включает изменённый заголовок. Сейчас она считает только первых.",
+  "starterCode": "#include <algorithm>\n#include <iostream>\n#include <string>\n#include <vector>\n\nstruct File {\n    std::string name;\n    std::vector<std::string> includes;\n};\n\nint affected(const std::vector<File>& files, const std::string& changed) {\n    int count = 0;\n    for (const File& file : files)\n        if (file.name == changed) ++count;\n    return count;\n}\n\nint main() {\n    std::vector<File> files{\n        {\"arm.cpp\", {\"arm.h\", \"bolt.h\"}},\n        {\"leg.cpp\", {\"leg.h\"}},\n        {\"main.cpp\", {\"arm.h\", \"bolt.h\"}},\n    };\n    std::cout << affected(files, \"bolt.h\") << ' ' << affected(files, \"leg.cpp\") << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2 1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "affected(files, \"bolt.h\")",
+          "to": "affected(files, \"leg.h\")"
+        }
+      ],
+      "expectedStdout": "1 1\n"
+    }
+  ],
+  "hints": [
+    "У каждого файла есть список `includes`.",
+    "`std::ranges::contains(file.includes, changed)`"
+  ],
+  "solution": "#include <algorithm>\n#include <iostream>\n#include <string>\n#include <vector>\n\nstruct File {\n    std::string name;\n    std::vector<std::string> includes;\n};\n\nint affected(const std::vector<File>& files, const std::string& changed) {\n    int count = 0;\n    for (const File& file : files)\n        if (file.name == changed || std::ranges::contains(file.includes, changed)) ++count;\n    return count;\n}\n\nint main() {\n    std::vector<File> files{\n        {\"arm.cpp\", {\"arm.h\", \"bolt.h\"}},\n        {\"leg.cpp\", {\"leg.h\"}},\n        {\"main.cpp\", {\"arm.h\", \"bolt.h\"}},\n    };\n    std::cout << affected(files, \"bolt.h\") << ' ' << affected(files, \"leg.cpp\") << '\\n';\n}\n",
+  "explanation": "Чем больше файлов видят заголовок, тем дороже его трогать. Поэтому в `.h` держат только нужное.",
+  "difficulty": "easy"
+}

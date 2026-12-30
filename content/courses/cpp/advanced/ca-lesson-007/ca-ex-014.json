@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-014",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Таблица опыта",
+  "purpose": "Проверить данные при сборке.",
+  "statement": "Напиши `constexpr` функцию `isValid(table)`: первый уровень стоит 0, а каждый следующий дороже прошлого **хотя бы вдвое**, начиная с третьего. Программа печатает ответ для двух таблиц.",
+  "starterCode": "#include <iostream>\n#include <vector>\n\nconstexpr bool isValid(const std::vector<int>& table) {\n    return !table.empty();\n}\n\nstatic_assert(isValid({0, 10, 20}));\n\nint main() {\n    std::cout << isValid({0, 100, 200, 500}) << isValid({5, 100, 200}) << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "10\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{0, 100, 200, 500}",
+          "to": "{0, 100, 150, 500}"
+        }
+      ],
+      "expectedStdout": "00\n"
+    }
+  ],
+  "hints": [
+    "Пустая таблица неверна.",
+    "Второй уровень просто больше нуля.",
+    "if (i > 1 && table[i] < table[i - 1] * 2) return false;"
+  ],
+  "solution": "#include <iostream>\n#include <vector>\n\nconstexpr bool isValid(const std::vector<int>& table) {\n    if (table.empty() || table[0] != 0) return false;\n    for (std::size_t i = 1; i < table.size(); ++i) {\n        if (table[i] <= table[i - 1]) return false;\n        if (i > 1 && table[i] < table[i - 1] * 2) return false;\n    }\n    return true;\n}\n\nstatic_assert(isValid({0, 10, 20}));\n\nint main() {\n    std::cout << isValid({0, 100, 200, 500}) << isValid({5, 100, 200}) << '\\n';\n}\n",
+  "explanation": "Та же функция годится и для `static_assert`, и во время работы. Отдельной проверки писать не надо.",
+  "difficulty": "medium"
+}

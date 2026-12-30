@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-004",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Среднее на кольце",
+  "purpose": "Использовать число в параметрах шаблона.",
+  "statement": "Допиши `Recent<T, Size>`: хранит последние `Size` значений. `add` добавляет, `average()` возвращает среднее по тем, что уже добавлены (их может быть меньше `Size`).",
+  "starterCode": "#include <algorithm>\n#include <array>\n#include <iostream>\n\ntemplate <typename T, int Size>\nclass Recent {\npublic:\n    void add(T value) { items_[0] = value; }\n    T average() const { return items_[0]; }\n\nprivate:\n    std::array<T, Size> items_{};\n    [[maybe_unused]] int total_ = 0;\n};\n\nint main() {\n    Recent<double, 3> heat;\n    for (double value : {10.0, 20.0, 30.0, 40.0}) heat.add(value);\n    std::cout << heat.average() << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "30\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{10.0, 20.0, 30.0, 40.0}",
+          "to": "{8.0, 4.0}"
+        }
+      ],
+      "expectedStdout": "6\n"
+    }
+  ],
+  "hints": [
+    "Держи счётчик, сколько мест занято: не больше `Size`.",
+    "Место для новой записи: `total_ % Size`, где `total_` растёт всегда.",
+    "int filled = std::min(total_, Size);"
+  ],
+  "solution": "#include <algorithm>\n#include <array>\n#include <iostream>\n\ntemplate <typename T, int Size>\nclass Recent {\npublic:\n    void add(T value) {\n        items_[total_ % Size] = value;\n        ++total_;\n    }\n\n    T average() const {\n        int filled = std::min(total_, Size);\n        T sum{};\n        for (int i = 0; i < filled; ++i) sum += items_[i];\n        return filled ? sum / filled : T{};\n    }\n\nprivate:\n    std::array<T, Size> items_{};\n    [[maybe_unused]] int total_ = 0;\n};\n\nint main() {\n    Recent<double, 3> heat;\n    for (double value : {10.0, 20.0, 30.0, 40.0}) heat.add(value);\n    std::cout << heat.average() << '\\n';\n}\n",
+  "explanation": "Одно поле `total_` отвечает сразу на два вопроса: куда писать и сколько уже занято.",
+  "difficulty": "medium"
+}

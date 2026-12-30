@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-048",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Ящик, которого нет",
+  "purpose": "Хранить ссылку на актёра, который может исчезнуть.",
+  "statement": "Робот помнит ящик обычным указателем, а ящик уничтожили. Поменяй тип поля на слабую ссылку и проверяй её перед работой: нет ящика, пиши `ящика нет`.",
+  "starterCode": "// Robot.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Robot.generated.h\"\n\nUCLASS()\nclass ACrate : public AActor {\n    GENERATED_BODY()\n\npublic:\n    int32 Weight = 5;\n};\n\nUCLASS()\nclass ARobot : public AActor {\n    GENERATED_BODY()\n\npublic:\n    void Lift();\n    ACrate* Target = nullptr;\n};\n\n// Robot.cpp\n#include \"Robot.h\"\n\nvoid ARobot::Lift() {\n    UE_LOG(LogTemp, Log, TEXT(\"поднял %d\"), Target->Weight);\n}\n\n// Level.cpp\n#include \"Robot.h\"\n\nvoid PlayLevel(UWorld* World) {\n    ACrate* Crate = World->SpawnActor<ACrate>();\n    ARobot* Robot = World->SpawnActor<ARobot>();\n    Robot->Target = Crate;\n    Robot->Lift();\n    Crate->Destroy();\n    Robot->Lift();\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "LogTemp: поднял 5\nLogTemp: ящика нет\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Crate->Destroy();",
+          "to": "Crate->Weight = 9;"
+        }
+      ],
+      "expectedStdout": "LogTemp: поднял 5\nLogTemp: поднял 9\n"
+    }
+  ],
+  "hints": [
+    "Тип поля: `TWeakObjectPtr<ACrate>`.",
+    "Проверка: `if (Target.IsValid())`.",
+    "else UE_LOG(LogTemp, Log, TEXT(\"ящика нет\"));"
+  ],
+  "solution": "// Robot.h\n#pragma once\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Robot.generated.h\"\n\nUCLASS()\nclass ACrate : public AActor {\n    GENERATED_BODY()\n\npublic:\n    int32 Weight = 5;\n};\n\nUCLASS()\nclass ARobot : public AActor {\n    GENERATED_BODY()\n\npublic:\n    void Lift();\n    TWeakObjectPtr<ACrate> Target;\n};\n\n// Robot.cpp\n#include \"Robot.h\"\n\nvoid ARobot::Lift() {\n    if (Target.IsValid()) UE_LOG(LogTemp, Log, TEXT(\"поднял %d\"), Target->Weight);\n    else UE_LOG(LogTemp, Log, TEXT(\"ящика нет\"));\n}\n\n// Level.cpp\n#include \"Robot.h\"\n\nvoid PlayLevel(UWorld* World) {\n    ACrate* Crate = World->SpawnActor<ACrate>();\n    ARobot* Robot = World->SpawnActor<ARobot>();\n    Robot->Target = Crate;\n    Robot->Lift();\n    Crate->Destroy();\n    Robot->Lift();\n}\n",
+  "explanation": "Слабая ссылка не держит ящик живым, зато честно отвечает, жив ли он.",
+  "difficulty": "medium"
+}

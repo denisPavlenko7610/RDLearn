@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-016",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Кубик под присмотром",
+  "purpose": "Отделить случайность, чтобы код можно было проверить.",
+  "statement": "`attack` бросает настоящий кубик, и тест каждый раз видит разное. Пусть функция получает кубик аргументом `roll`: любой вызываемый объект, который возвращает число. Урон: сила плюс бросок, а бросок 6 удваивает всё.",
+  "starterCode": "#include <iostream>\n#include <random>\n\ntemplate <typename Roll>\nint attack(int power, Roll roll) {\n    static std::mt19937 random{7};\n    (void)roll;\n    return power + std::uniform_int_distribution(1, 6)(random) * 10;\n}\n\nint main() {\n    std::cout << attack(10, [] { return 3; }) << ' ' << attack(10, [] { return 6; }) << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "13 32\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "attack(10, [] { return 3; })",
+          "to": "attack(10, [] { return 5; })"
+        }
+      ],
+      "expectedStdout": "15 32\n"
+    }
+  ],
+  "hints": [
+    "Кубик зовут один раз и запоминают ответ.",
+    "int dice = roll(); int damage = power + dice;"
+  ],
+  "solution": "#include <iostream>\n#include <random>\n\ntemplate <typename Roll>\nint attack(int power, Roll roll) {\n    int dice = roll();\n    int damage = power + dice;\n    return dice == 6 ? damage * 2 : damage;\n}\n\nint main() {\n    std::cout << attack(10, [] { return 3; }) << ' ' << attack(10, [] { return 6; }) << '\\n';\n}\n",
+  "explanation": "Настоящая игра передаст генератор, тест передаст лямбду с нужным числом. Правило одно и то же.",
+  "difficulty": "medium"
+}

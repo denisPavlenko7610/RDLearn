@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-020",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Сумма, которая не влезла",
+  "purpose": "Предупредить переполнение до того, как оно случилось.",
+  "statement": "`add(a, b)` складывает два `int`. Если сумма не помещается в `int`, верни `std::nullopt`. Само сложение не должно переполниться.",
+  "starterCode": "#include <iostream>\n#include <limits>\n#include <optional>\n\nstd::optional<int> add(int a, int b) {\n    int sum = a + b;\n    if (sum < a) return std::nullopt;\n    return sum;\n}\n\nint main() {\n    std::cout << add(2, 3).value_or(-1) << ' ';\n    std::cout << add(2'000'000'000, 2'000'000'000).value_or(-1) << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "5 -1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "add(2'000'000'000, 2'000'000'000)",
+          "to": "add(2'000'000'000, 7)"
+        }
+      ],
+      "expectedStdout": "5 2000000007\n"
+    }
+  ],
+  "hints": [
+    "Посчитай в `long long`, туда влезет любая такая сумма.",
+    "Потом сравни с `std::numeric_limits<int>`.",
+    "long long sum = static_cast<long long>(a) + b;"
+  ],
+  "solution": "#include <iostream>\n#include <limits>\n#include <optional>\n\nstd::optional<int> add(int a, int b) {\n    long long sum = static_cast<long long>(a) + b;\n    if (sum > std::numeric_limits<int>::max() || sum < std::numeric_limits<int>::min()) return std::nullopt;\n    return static_cast<int>(sum);\n}\n\nint main() {\n    std::cout << add(2, 3).value_or(-1) << ' ';\n    std::cout << add(2'000'000'000, 2'000'000'000).value_or(-1) << '\\n';\n}\n",
+  "explanation": "Проверять после `a + b` поздно: беда уже случилась, и компилятор вправе выкинуть такую проверку.",
+  "difficulty": "medium"
+}

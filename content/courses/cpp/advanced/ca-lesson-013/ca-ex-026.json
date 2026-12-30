@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-026",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Стол на два места",
+  "purpose": "Ограничить очередь, чтобы быстрый ждал медленного.",
+  "statement": "Повар не должен ставить третье блюдо, пока на столе два. Допиши `put`: ждать места, поставить, позвонить `food`. И в `take` после взятия позвони `room`.",
+  "starterCode": "#include <condition_variable>\n#include <iostream>\n#include <mutex>\n#include <queue>\n#include <thread>\n\nclass Table {\npublic:\n    void put(int dish) {\n        std::unique_lock lock(door_);\n        dishes_.push(dish);\n        std::cout << '+' << dish << ' ';\n        food_.notify_one();\n    }\n    void take() {\n        std::unique_lock lock(door_);\n        food_.wait(lock, [this] { return !dishes_.empty(); });\n        std::cout << '-' << dishes_.front() << ' ';\n        dishes_.pop();\n    }\n\nprivate:\n    std::mutex door_;\n    std::condition_variable food_;\n    std::condition_variable room_;\n    std::queue<int> dishes_;\n};\n\nint main() {\n    Table table;\n    {\n        std::jthread cook([&] { for (int dish = 1; dish <= 5; ++dish) table.put(dish); });\n        std::jthread waiter([&] { for (int i = 0; i < 4; ++i) table.take(); });\n    }\n    std::cout << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "+1 +2 -1 -2 +3 +4 -3 -4 +5 \n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "dish <= 5",
+          "to": "dish <= 4"
+        }
+      ],
+      "expectedStdout": "+1 +2 -1 -2 +3 +4 -3 -4 \n"
+    }
+  ],
+  "hints": [
+    "Условие для повара: `dishes_.size() < 2`.",
+    "Ждут через `unique_lock`.",
+    "room_.wait(lock, [this] { return dishes_.size() < 2; });"
+  ],
+  "solution": "#include <condition_variable>\n#include <iostream>\n#include <mutex>\n#include <queue>\n#include <thread>\n\nclass Table {\npublic:\n    void put(int dish) {\n        std::unique_lock lock(door_);\n        room_.wait(lock, [this] { return dishes_.size() < 2; });\n        dishes_.push(dish);\n        std::cout << '+' << dish << ' ';\n        food_.notify_one();\n    }\n    void take() {\n        std::unique_lock lock(door_);\n        food_.wait(lock, [this] { return !dishes_.empty(); });\n        std::cout << '-' << dishes_.front() << ' ';\n        dishes_.pop();\n        room_.notify_one();\n    }\n\nprivate:\n    std::mutex door_;\n    std::condition_variable food_;\n    std::condition_variable room_;\n    std::queue<int> dishes_;\n};\n\nint main() {\n    Table table;\n    {\n        std::jthread cook([&] { for (int dish = 1; dish <= 5; ++dish) table.put(dish); });\n        std::jthread waiter([&] { for (int i = 0; i < 4; ++i) table.take(); });\n    }\n    std::cout << '\\n';\n}\n",
+  "explanation": "Два колокольчика: «есть еда» и «есть место». С одним общим будились бы не те.",
+  "difficulty": "medium"
+}

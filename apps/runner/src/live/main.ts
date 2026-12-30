@@ -106,7 +106,11 @@ for (const name of ['log', 'info', 'warn', 'error'] as const) {
     };
 }
 
-window.addEventListener('error', event => fail(event.error ?? event.message));
+/** Notes of the browser itself, such as a late ResizeObserver. WebKit hides their text from a frame without an origin. */
+const isBrowserNote = ({error, message}: ErrorEvent) => !error && /^(?:Script error\.|ResizeObserver loop)/.test(message);
+window.addEventListener('error', event => {
+    if (!isBrowserNote(event)) fail(event.error ?? event.message);
+});
 window.addEventListener('unhandledrejection', event => fail(event.reason));
 // A link or a form would replace the lesson's page with an error of the browser.
 window.addEventListener('submit', event => event.preventDefault());

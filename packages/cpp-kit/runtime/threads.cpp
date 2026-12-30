@@ -235,7 +235,8 @@ struct Queue {
 };
 
 Queue ready;
-std::uint64_t skipped = 0;
+/** The time that threads slept. Alarms look only at it, so a slow computer gives the same answer as a fast one. */
+std::uint64_t skipped = 1;
 /** How many times in a row threads only looked whether something has changed. */
 unsigned idle = 0;
 
@@ -265,16 +266,15 @@ void wake(Thread *thread, bool isLate = false) {
     __builtin_trap();
 }
 
-/** Nobody sleeps for real: when everybody waits, the clock jumps to the first alarm. */
+/** Nobody sleeps for real: when everybody waits, the time jumps to the first alarm. */
 Thread *chooseNext() {
     Thread *sleeper = nullptr;
     for (int i = 0; i < threadCount; ++i)
         if (threads[i]->wakeAt && (!sleeper || threads[i]->wakeAt < sleeper->wakeAt)) sleeper = threads[i];
     if (sleeper) {
-        std::uint64_t time = now(CLOCK_MONOTONIC);
         bool isBored = !ready.first || idle > 1000;
-        if (isBored && sleeper->wakeAt > time) skipped += sleeper->wakeAt - time;
-        if (isBored || sleeper->wakeAt <= time) wake(sleeper, true);
+        if (isBored && sleeper->wakeAt > skipped) skipped = sleeper->wakeAt;
+        if (sleeper->wakeAt <= skipped) wake(sleeper, true);
     }
     if (Thread *next = ready.pop()) return next;
     reportStuck();
@@ -418,11 +418,10 @@ int release(pthread_mutex_t *mutex) {
 
 std::uint64_t nanoseconds(const timespec &time) { return std::uint64_t(time.tv_sec) * 1'000'000'000 + time.tv_nsec; }
 
-/** Alarms ring by one clock, whichever clock the program asked for. */
 std::uint64_t alarm(const timespec &until, clockid_t clock) {
     std::uint64_t moment = now(clock);
     std::uint64_t end = nanoseconds(until);
-    return now(CLOCK_MONOTONIC) + (end > moment ? end - moment : 0);
+    return skipped + (end > moment ? end - moment : 0);
 }
 
 int waitSignal(pthread_cond_t *condition, pthread_mutex_t *mutex, std::uint64_t until) {
@@ -529,13 +528,12 @@ int sched_yield() {
 
 int nanosleep(const timespec *time, timespec *) {
     if (threadCount == 1) skipped += nanoseconds(*time);
-    else wait(Thread::Sleep, nullptr, 0, now(CLOCK_MONOTONIC) + nanoseconds(*time));
+    else wait(Thread::Sleep, nullptr, 0, skipped + nanoseconds(*time));
     return 0;
 }
 int clock_nanosleep(clockid_t clock, int flags, const timespec *time, timespec *) {
     if (!flags) return nanosleep(time, nullptr);
-    std::uint64_t moment = now(CLOCK_MONOTONIC);
-    std::uint64_t rest = alarm(*time, clock) - moment;
+    std::uint64_t rest = alarm(*time, clock) - skipped;
     timespec left = {time_t(rest / 1'000'000'000), long(rest % 1'000'000'000)};
     return nanosleep(&left, nullptr);
 }

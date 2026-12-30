@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-037",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Похудеть без диеты",
+  "purpose": "Уменьшить структуру перестановкой полей.",
+  "statement": "Структура занимает 32 байта, хотя данных меньше двадцати. Переставь поля так, чтобы она стала 24. Сами поля не меняй.",
+  "starterCode": "#include <iostream>\n\nstruct Detail {\n    bool isNew;\n    double weight;\n    bool isSold;\n    double price;\n    int id;\n};\n\nint main() {\n    int details = 1000;\n    std::cout << sizeof(Detail) * details << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "24000\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "details = 1000",
+          "to": "details = 10"
+        }
+      ],
+      "expectedStdout": "240\n"
+    }
+  ],
+  "hints": [
+    "Два `double` рядом, мелочь в конец.",
+    "double weight; double price; int id; bool isNew; bool isSold;"
+  ],
+  "solution": "#include <iostream>\n\nstruct Detail {\n    double weight;\n    double price;\n    int id;\n    bool isNew;\n    bool isSold;\n};\n\nint main() {\n    int details = 1000;\n    std::cout << sizeof(Detail) * details << '\\n';\n}\n",
+  "explanation": "Восемь байтов на тысячах деталей это лишние строки кэша, за которыми не придётся ходить.",
+  "difficulty": "easy"
+}

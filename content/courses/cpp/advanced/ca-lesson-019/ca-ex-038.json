@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-038",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Повернуть обход",
+  "purpose": "Обойти таблицу по строкам и сократить походы в память.",
+  "statement": "`sum` обходит таблицу по столбцам, и модель кэша насчитывает 1024 похода. Перепиши обход, чтобы их стало 64. Сумма та же.",
+  "starterCode": "#include <algorithm>\n#include <iostream>\n#include <list>\n#include <vector>\n\nconstexpr int size = 32;\n\nstruct Table {\n    int read(int x, int y) {\n        int line = (y * size + x) / 16;\n        auto found = std::ranges::find(lines, line);\n        if (found == lines.end()) ++misses;\n        else lines.erase(found);\n        lines.push_front(line);\n        if (lines.size() > 8) lines.pop_back();\n        return y * 2 + x;\n    }\n    std::list<int> lines;\n    int misses = 0;\n};\n\nint sum(Table& table) {\n    int total = 0;\n    for (int x = 0; x < size; ++x)\n        for (int y = 0; y < size; ++y) total += table.read(x, y);\n    return total;\n}\n\nint main() {\n    Table table;\n    int total = sum(table);\n    std::cout << total << \", походов \" << table.misses << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "47616, походов 64\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "y * 2 + x",
+          "to": "y + x"
+        }
+      ],
+      "expectedStdout": "31744, походов 64\n"
+    }
+  ],
+  "hints": [
+    "Ячейки одной строки лежат рядом: внутренний цикл по `x`.",
+    "for (int y = 0; y < size; ++y) for (int x = 0; x < size; ++x)"
+  ],
+  "solution": "#include <algorithm>\n#include <iostream>\n#include <list>\n#include <vector>\n\nconstexpr int size = 32;\n\nstruct Table {\n    int read(int x, int y) {\n        int line = (y * size + x) / 16;\n        auto found = std::ranges::find(lines, line);\n        if (found == lines.end()) ++misses;\n        else lines.erase(found);\n        lines.push_front(line);\n        if (lines.size() > 8) lines.pop_back();\n        return y * 2 + x;\n    }\n    std::list<int> lines;\n    int misses = 0;\n};\n\nint sum(Table& table) {\n    int total = 0;\n    for (int y = 0; y < size; ++y)\n        for (int x = 0; x < size; ++x) total += table.read(x, y);\n    return total;\n}\n\nint main() {\n    Table table;\n    int total = sum(table);\n    std::cout << total << \", походов \" << table.misses << '\\n';\n}\n",
+  "explanation": "Ответ не изменился, изменился только порядок. Процессор благодарен молча.",
+  "difficulty": "medium"
+}

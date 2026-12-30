@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-030",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Датчики с характером",
+  "purpose": "Собрать ответы нескольких задач, часть которых падает.",
+  "statement": "`readAll(count)` опрашивает датчики в задачах. Каждый третий бросает исключение. Верни сумму хороших ответов и число упавших.",
+  "starterCode": "#include <future>\n#include <iostream>\n#include <stdexcept>\n#include <vector>\n\nstruct Result {\n    int sum = 0;\n    int failed = 0;\n};\n\nint readSensor(int number) {\n    if (number % 3 == 0) throw std::runtime_error(\"молчит\");\n    return number * 10;\n}\n\nResult readAll(int count) {\n    std::vector<std::future<int>> answers;\n    for (int number = 1; number <= count; ++number)\n        answers.push_back(std::async(std::launch::async, readSensor, number));\n    Result result;\n    try {\n        for (auto& answer : answers) result.sum += answer.get();\n    } catch (const std::runtime_error&) {\n        ++result.failed;\n    }\n    return result;\n}\n\nint main() {\n    auto [sum, failed] = readAll(6);\n    std::cout << \"сумма \" << sum << \", молчат \" << failed << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "сумма 120, молчат 2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "readAll(6)",
+          "to": "readAll(9)"
+        }
+      ],
+      "expectedStdout": "сумма 270, молчат 3\n"
+    }
+  ],
+  "hints": [
+    "Сложи `future` в вектор.",
+    "`get()` каждого оберни в `try`.",
+    "try { result.sum += answer.get(); } catch (const std::runtime_error&) { ++result.failed; }"
+  ],
+  "solution": "#include <future>\n#include <iostream>\n#include <stdexcept>\n#include <vector>\n\nstruct Result {\n    int sum = 0;\n    int failed = 0;\n};\n\nint readSensor(int number) {\n    if (number % 3 == 0) throw std::runtime_error(\"молчит\");\n    return number * 10;\n}\n\nResult readAll(int count) {\n    std::vector<std::future<int>> answers;\n    for (int number = 1; number <= count; ++number)\n        answers.push_back(std::async(std::launch::async, readSensor, number));\n    Result result;\n    for (auto& answer : answers) {\n        try {\n            result.sum += answer.get();\n        } catch (const std::runtime_error&) {\n            ++result.failed;\n        }\n    }\n    return result;\n}\n\nint main() {\n    auto [sum, failed] = readAll(6);\n    std::cout << \"сумма \" << sum << \", молчат \" << failed << '\\n';\n}\n",
+  "explanation": "Один упавший не мешает остальным: каждая ошибка сидит в своём `future`, пока её не спросят.",
+  "difficulty": "medium"
+}

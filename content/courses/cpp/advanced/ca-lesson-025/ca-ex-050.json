@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-050",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Повтор боя",
+  "purpose": "Сделать бой повторяемым через зерно случайности.",
+  "statement": "`fight(seed)` должна давать один и тот же бой для одного зерна и **не зависеть** от того, что было раньше. Сейчас генератор один на всю программу. Заведи свой на каждый бой.",
+  "starterCode": "#include <iostream>\n#include <random>\n#include <string>\n\nstd::string fight(unsigned seed) {\n    static std::mt19937 random(seed);\n    std::string log;\n    for (int hit = 0; hit < 12; ++hit) log += std::to_string(random() % 6 + 1);\n    return log;\n}\n\nint main() {\n    std::cout << (fight(7) == fight(7) ? \"повтор\" : \"разные\") << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "повтор\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "fight(7) == fight(7)",
+          "to": "fight(7) == fight(8)"
+        }
+      ],
+      "expectedStdout": "разные\n"
+    }
+  ],
+  "hints": [
+    "`std::mt19937 random(seed);` внутри функции.",
+    "Число от 1 до 6 возьми так: `random() % 6 + 1`."
+  ],
+  "solution": "#include <iostream>\n#include <random>\n#include <string>\n\nstd::string fight(unsigned seed) {\n    std::mt19937 random(seed);\n    std::string log;\n    for (int hit = 0; hit < 12; ++hit) log += std::to_string(random() % 6 + 1);\n    return log;\n}\n\nint main() {\n    std::cout << (fight(7) == fight(7) ? \"повтор\" : \"разные\") << '\\n';\n}\n",
+  "explanation": "`mt19937` обязан давать одни и те же числа на любой системе. А вот распределения вроде `uniform_int_distribution` везде свои, поэтому для повторов их не берут.",
+  "difficulty": "medium"
+}

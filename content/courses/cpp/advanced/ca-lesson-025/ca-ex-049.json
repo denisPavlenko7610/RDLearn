@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-049",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Помеченные уходят",
+  "purpose": "Убрать выбывших после обхода.",
+  "statement": "`clean` должна убрать роботов без здоровья, сохранив порядок остальных. Сейчас она просто считает их.",
+  "starterCode": "#include <algorithm>\n#include <iostream>\n#include <string>\n#include <vector>\n\nstruct Robot {\n    std::string name;\n    int health;\n};\n\nvoid clean(std::vector<Robot>& robots) {\n    auto lost = std::ranges::count_if(robots, [](const Robot& robot) { return robot.health <= 0; });\n    std::cout << \"выбыло \" << lost << '\\n';\n}\n\nint main() {\n    std::vector<Robot> robots{{\"Рен\", 2}, {\"Кай\", 0}, {\"Мира\", 5}, {\"Сэм\", -1}};\n    clean(robots);\n    for (const Robot& robot : robots) std::cout << robot.name << ' ';\n    std::cout << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Рен Мира \n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{\"Кай\", 0}",
+          "to": "{\"Кай\", 7}"
+        }
+      ],
+      "expectedStdout": "Рен Кай Мира \n"
+    }
+  ],
+  "hints": [
+    "Готовая функция: `std::erase_if(контейнер, правило)`.",
+    "std::erase_if(robots, [](const Robot& robot) { return robot.health <= 0; });"
+  ],
+  "solution": "#include <algorithm>\n#include <iostream>\n#include <string>\n#include <vector>\n\nstruct Robot {\n    std::string name;\n    int health;\n};\n\nvoid clean(std::vector<Robot>& robots) {\n    std::erase_if(robots, [](const Robot& robot) { return robot.health <= 0; });\n}\n\nint main() {\n    std::vector<Robot> robots{{\"Рен\", 2}, {\"Кай\", 0}, {\"Мира\", 5}, {\"Сэм\", -1}};\n    clean(robots);\n    for (const Robot& robot : robots) std::cout << robot.name << ' ';\n    std::cout << '\\n';\n}\n",
+  "explanation": "Одна строка вместо цикла с номерами, и порядок остальных не изменился.",
+  "difficulty": "easy"
+}

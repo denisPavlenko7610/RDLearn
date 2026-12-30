@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-023",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Табличка «занято»",
+  "purpose": "Защитить общий счётчик замком.",
+  "statement": "Два робота складывают детали на один склад, и проверка находит гонку. Поставь замок.",
+  "starterCode": "#include <iostream>\n#include <mutex>\n#include <thread>\n\nint main() {\n    int parts = 0;\n    std::mutex door;\n    auto carry = [&] {\n        for (int i = 0; i < 500; ++i) {\n            ++parts;\n        }\n    };\n    {\n        std::jthread first(carry), second(carry);\n    }\n    std::cout << parts << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1000\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "i < 500",
+          "to": "i < 800"
+        }
+      ],
+      "expectedStdout": "1600\n"
+    }
+  ],
+  "hints": [
+    "Замок уже есть: `door`.",
+    "Брать его надо внутри цикла.",
+    "std::scoped_lock lock(door);"
+  ],
+  "solution": "#include <iostream>\n#include <mutex>\n#include <thread>\n\nint main() {\n    int parts = 0;\n    std::mutex door;\n    auto carry = [&] {\n        for (int i = 0; i < 500; ++i) {\n            std::scoped_lock lock(door);\n            ++parts;\n        }\n    };\n    {\n        std::jthread first(carry), second(carry);\n    }\n    std::cout << parts << '\\n';\n}\n",
+  "explanation": "Одна строка, и порядок между потоками появился. Без неё ответ зависел бы от везения.",
+  "difficulty": "easy"
+}

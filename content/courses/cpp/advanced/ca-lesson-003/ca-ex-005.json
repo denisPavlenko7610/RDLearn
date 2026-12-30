@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-005",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Да, нет и числа",
+  "purpose": "Выбрать поведение по типу через if constexpr.",
+  "statement": "`answer(value)` для `bool` должна возвращать «да» или «нет», для чисел строку с числом. Сейчас она для всего печатает число.",
+  "starterCode": "#include <iostream>\n#include <string>\n#include <type_traits>\n\ntemplate <typename T>\nstd::string answer(T value) {\n    return std::to_string(value);\n}\n\nint main() {\n    std::cout << answer(true) << ' ' << answer(12) << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "да 12\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "answer(true)",
+          "to": "answer(false)"
+        }
+      ],
+      "expectedStdout": "нет 12\n"
+    }
+  ],
+  "hints": [
+    "Нужны `if constexpr` и `std::is_same_v`.",
+    "Не забудь `else`: иначе вторая ветка останется.",
+    "if constexpr (std::is_same_v<T, bool>)"
+  ],
+  "solution": "#include <iostream>\n#include <string>\n#include <type_traits>\n\ntemplate <typename T>\nstd::string answer(T value) {\n    if constexpr (std::is_same_v<T, bool>) {\n        return value ? \"да\" : \"нет\";\n    } else {\n        return std::to_string(value);\n    }\n}\n\nint main() {\n    std::cout << answer(true) << ' ' << answer(12) << '\\n';\n}\n",
+  "explanation": "`bool` тоже считается целым, поэтому точную проверку ставят раньше общей.",
+  "difficulty": "easy"
+}

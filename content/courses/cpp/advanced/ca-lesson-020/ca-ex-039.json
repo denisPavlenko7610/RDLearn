@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-039",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Двое заряженных",
+  "purpose": "Собрать цепочку views.",
+  "statement": "Напечатай имена **первых двух** роботов с зарядом меньше 30 через `std::views`. Без `if` и без нового вектора.",
+  "starterCode": "#include <iostream>\n#include <ranges>\n#include <string>\n#include <vector>\n\nstruct Robot {\n    std::string name;\n    int charge;\n};\n\nint main() {\n    std::vector<Robot> robots{{\"Байт\", 80}, {\"Бит\", 5}, {\"Герц\", 25}, {\"Вольт\", 10}};\n    auto tired = robots | std::views::transform(&Robot::name) | std::views::take(2);\n    for (const auto& name : tired) std::cout << name << ' ';\n    std::cout << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Бит Герц \n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{\"Герц\", 25}",
+          "to": "{\"Герц\", 90}"
+        }
+      ],
+      "expectedStdout": "Бит Вольт \n"
+    }
+  ],
+  "hints": [
+    "Три звена: `filter`, `transform`, `take`.",
+    "std::views::filter([](const Robot& robot) { return robot.charge < 30; })"
+  ],
+  "solution": "#include <iostream>\n#include <ranges>\n#include <string>\n#include <vector>\n\nstruct Robot {\n    std::string name;\n    int charge;\n};\n\nint main() {\n    std::vector<Robot> robots{{\"Байт\", 80}, {\"Бит\", 5}, {\"Герц\", 25}, {\"Вольт\", 10}};\n    auto tired = robots | std::views::filter([](const Robot& robot) { return robot.charge < 30; })\n                        | std::views::transform(&Robot::name) | std::views::take(2);\n    for (const auto& name : tired) std::cout << name << ' ';\n    std::cout << '\\n';\n}\n",
+  "explanation": "`take` стоит в конце, и цепочка остановится сама, как только наберёт двоих.",
+  "difficulty": "easy"
+}

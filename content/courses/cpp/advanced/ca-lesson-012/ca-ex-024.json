@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-024",
+  "locale": "ru",
+  "revision": 2,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Касса без минуса",
+  "purpose": "Сделать проверку и изменение одним действием.",
+  "statement": "`take(coins)` снимает деньги, если хватает, и возвращает, получилось ли. Замок закрывают дважды: на проверку и на списание. Между ними кассу обчистит другой. Сделай один заход.",
+  "starterCode": "#include <iostream>\n#include <mutex>\n#include <thread>\n#include <vector>\n\nclass Till {\npublic:\n    explicit Till(int coins) : coins_(coins) {}\n\n    bool take(int coins) {\n        bool isEnough = false;\n        {\n            std::scoped_lock lock(door_);\n            isEnough = coins_ >= coins;\n        }\n        std::this_thread::yield();\n        std::scoped_lock lock(door_);\n        coins_ -= coins;\n        return isEnough;\n    }\n    int left() const {\n        std::scoped_lock lock(door_);\n        return coins_;\n    }\n\nprivate:\n    mutable std::mutex door_;\n    int coins_;\n};\n\nint main() {\n    Till till(100);\n    std::vector<int> isPaid(3);\n    {\n        std::vector<std::jthread> crew;\n        for (int n = 0; n < 3; ++n) crew.emplace_back([&, n] { isPaid[n] = till.take(80); });\n    }\n    std::cout << \"оплат: \" << isPaid[0] + isPaid[1] + isPaid[2] << \", в кассе \" << till.left() << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "оплат: 1, в кассе 20\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Till till(100)",
+          "to": "Till till(250)"
+        }
+      ],
+      "expectedStdout": "оплат: 3, в кассе 10\n"
+    }
+  ],
+  "hints": [
+    "Один `scoped_lock` на всю функцию.",
+    "Возврат из середины ничего не ломает: замок откроется сам.",
+    "if (coins_ < coins) return false;"
+  ],
+  "solution": "#include <iostream>\n#include <mutex>\n#include <thread>\n#include <vector>\n\nclass Till {\npublic:\n    explicit Till(int coins) : coins_(coins) {}\n\n    bool take(int coins) {\n        std::scoped_lock lock(door_);\n        if (coins_ < coins) return false;\n        coins_ -= coins;\n        return true;\n    }\n    int left() const {\n        std::scoped_lock lock(door_);\n        return coins_;\n    }\n\nprivate:\n    mutable std::mutex door_;\n    int coins_;\n};\n\nint main() {\n    Till till(100);\n    std::vector<int> isPaid(3);\n    {\n        std::vector<std::jthread> crew;\n        for (int n = 0; n < 3; ++n) crew.emplace_back([&, n] { isPaid[n] = till.take(80); });\n    }\n    std::cout << \"оплат: \" << isPaid[0] + isPaid[1] + isPaid[2] << \", в кассе \" << till.left() << '\\n';\n}\n",
+  "explanation": "«Проверить и сделать» должно быть **одним** действием. Иначе проверка отвечает про прошлое.",
+  "difficulty": "medium"
+}

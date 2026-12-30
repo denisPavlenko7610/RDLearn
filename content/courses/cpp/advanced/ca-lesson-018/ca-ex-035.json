@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-035",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Без лишних копий",
+  "purpose": "Убрать копирование аргумента.",
+  "statement": "`findHeaviest` получает груз по значению и копирует его на каждый вызов. Счётчик показывает три копии. Убери их, не меняя `main`.",
+  "starterCode": "#include <algorithm>\n#include <iostream>\n#include <vector>\n\nstruct Cargo {\n    explicit Cargo(std::vector<int> boxes) : boxes(std::move(boxes)) {}\n    Cargo(const Cargo& other) : boxes(other.boxes) { ++copies; }\n    std::vector<int> boxes;\n    static inline int copies = 0;\n};\n\nint findHeaviest(Cargo cargo) {\n    return std::ranges::max(cargo.boxes);\n}\n\nint main() {\n    Cargo cargo({4, 9, 2});\n    int total = 0;\n    for (int day = 0; day < 3; ++day) total += findHeaviest(cargo);\n    std::cout << total << \", копий \" << Cargo::copies << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "27, копий 0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{4, 9, 2}",
+          "to": "{4, 9, 12}"
+        }
+      ],
+      "expectedStdout": "36, копий 0\n"
+    }
+  ],
+  "hints": [
+    "Функция только читает.",
+    "int findHeaviest(const Cargo& cargo)"
+  ],
+  "solution": "#include <algorithm>\n#include <iostream>\n#include <vector>\n\nstruct Cargo {\n    explicit Cargo(std::vector<int> boxes) : boxes(std::move(boxes)) {}\n    Cargo(const Cargo& other) : boxes(other.boxes) { ++copies; }\n    std::vector<int> boxes;\n    static inline int copies = 0;\n};\n\nint findHeaviest(const Cargo& cargo) {\n    return std::ranges::max(cargo.boxes);\n}\n\nint main() {\n    Cargo cargo({4, 9, 2});\n    int total = 0;\n    for (int day = 0; day < 3; ++day) total += findHeaviest(cargo);\n    std::cout << total << \", копий \" << Cargo::copies << '\\n';\n}\n",
+  "explanation": "Один знак `&`, и копии исчезли. Профилировщик показал бы их широкой полосой `vector::vector`.",
+  "difficulty": "easy"
+}

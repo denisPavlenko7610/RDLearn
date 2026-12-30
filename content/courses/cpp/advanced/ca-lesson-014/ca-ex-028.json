@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-028",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Рекорд на всех",
+  "purpose": "Обновить максимум через compare_exchange.",
+  "statement": "Игроки присылают очки из разных потоков. Напиши `offer(score)`: рекорд меняется, только если новый больше. Без замка и без потерь.",
+  "starterCode": "#include <atomic>\n#include <iostream>\n#include <thread>\n#include <vector>\n\nstd::atomic<int> record = 0;\n\nvoid offer(int score) {\n    if (record < score) {\n        std::this_thread::yield();\n        record = score;\n    }\n}\n\nint main() {\n    {\n        std::vector<std::jthread> players;\n        for (int score : {40, 95, 60, 10}) players.emplace_back([score] { offer(score); });\n    }\n    std::cout << record << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "95\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{40, 95, 60, 10}",
+          "to": "{40, 95, 120, 10}"
+        }
+      ],
+      "expectedStdout": "120\n"
+    }
+  ],
+  "hints": [
+    "Прочитай рекорд в `seen`.",
+    "Крути, пока `seen < score` и обмен не удался.",
+    "while (seen < score && !record.compare_exchange_weak(seen, score)) {}"
+  ],
+  "solution": "#include <atomic>\n#include <iostream>\n#include <thread>\n#include <vector>\n\nstd::atomic<int> record = 0;\n\nvoid offer(int score) {\n    int seen = record;\n    while (seen < score && !record.compare_exchange_weak(seen, score)) {\n    }\n}\n\nint main() {\n    {\n        std::vector<std::jthread> players;\n        for (int score : {40, 95, 60, 10}) players.emplace_back([score] { offer(score); });\n    }\n    std::cout << record << '\\n';\n}\n",
+  "explanation": "После неудачи в `seen` уже свежий рекорд. Если он выше, цикл закончится сам.",
+  "difficulty": "medium"
+}

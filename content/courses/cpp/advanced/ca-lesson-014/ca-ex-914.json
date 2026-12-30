@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-914",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Второй посетитель",
+  "purpose": "Опубликовать данные для другого потока без замка.",
+  "request": {
+    "programId": "lost-visitor",
+    "speaker": "aravind",
+    "mood": "worried",
+    "text": "Я оставляю записку и звоню. Гость слышит звонок, а записка ещё пуста. Он уходит голодный. Я ухожу грустный. Наладь порядок.",
+    "after": {
+      "mood": "happy",
+      "text": "Записка сначала, звонок потом. Гость пришёл вовремя. Чай тоже."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Записок стало больше, гость один. Читает вслух. Нам нравится."
+    }
+  },
+  "statement": "Класс `Note`: `write(text)` кладёт текст и объявляет готовность, `read()` ждёт готовности и отдаёт текст. Замков нет: один атомарный флаг с порядками `release` и `acquire`.",
+  "starterCode": "#include <atomic>\n#include <iostream>\n#include <string>\n#include <thread>\n#include <utility>\n\nclass Note {\npublic:\n    void write(std::string text) {\n        isReady_.store(true, std::memory_order_relaxed);\n        text_ = std::move(text);\n    }\n    std::string read() const {\n        while (!isReady_.load(std::memory_order_relaxed)) std::this_thread::yield();\n        return text_;\n    }\n\nprivate:\n    std::string text_;\n    std::atomic<bool> isReady_ = false;\n};\n\nint main() {\n    Note note;\n    std::jthread host([&] { note.write(\"чай в шесть\"); });\n    std::cout << note.read() << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "чай в шесть\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "note.write(\"чай в шесть\")",
+          "to": "note.write(\"чай в семь\")"
+        }
+      ],
+      "expectedStdout": "чай в семь\n"
+    }
+  ],
+  "hints": [
+    "Сначала текст, потом флаг.",
+    "Пока не готово, уступай: `std::this_thread::yield()`.",
+    "isReady_.store(true, std::memory_order_release);"
+  ],
+  "solution": "#include <atomic>\n#include <iostream>\n#include <string>\n#include <thread>\n#include <utility>\n\nclass Note {\npublic:\n    void write(std::string text) {\n        text_ = std::move(text);\n        isReady_.store(true, std::memory_order_release);\n    }\n    std::string read() const {\n        while (!isReady_.load(std::memory_order_acquire)) std::this_thread::yield();\n        return text_;\n    }\n\nprivate:\n    std::string text_;\n    std::atomic<bool> isReady_ = false;\n};\n\nint main() {\n    Note note;\n    std::jthread host([&] { note.write(\"чай в шесть\"); });\n    std::cout << note.read() << '\\n';\n}\n",
+  "explanation": "Флаг переносит не только себя, но и всё, что записано до него. В этом и есть смысл пары release и acquire.",
+  "difficulty": "hard"
+}

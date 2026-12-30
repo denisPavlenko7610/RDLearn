@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-009",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Сколько подошло",
+  "purpose": "Свернуть пачку аргументов знаком.",
+  "statement": "Напиши `countTrue(flags...)`: сколько аргументов равны `true`. Для пустого вызова ответ 0.",
+  "starterCode": "#include <iostream>\n\ntemplate <typename... Flags>\nint countTrue(Flags... flags) {\n    return sizeof...(flags);\n}\n\nint main() {\n    std::cout << countTrue(true, false, true) << ' ' << countTrue() << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2 0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "countTrue(true, false, true)",
+          "to": "countTrue(true, true, true)"
+        }
+      ],
+      "expectedStdout": "3 0\n"
+    }
+  ],
+  "hints": [
+    "`true` в сумме это единица.",
+    "Свёртка с нулём: `(... + что-то)` плюс запасной ноль.",
+    "return (0 + ... + static_cast<int>(flags));"
+  ],
+  "solution": "#include <iostream>\n\ntemplate <typename... Flags>\nint countTrue(Flags... flags) {\n    return (0 + ... + static_cast<int>(flags));\n}\n\nint main() {\n    std::cout << countTrue(true, false, true) << ' ' << countTrue() << '\\n';\n}\n",
+  "explanation": "Начальное значение стоит с той стороны, где многоточие ещё не дошло. Для суммы сторона не важна.",
+  "difficulty": "easy"
+}

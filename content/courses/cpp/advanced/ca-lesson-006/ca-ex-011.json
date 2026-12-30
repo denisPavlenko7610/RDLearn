@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-011",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Билет с причиной",
+  "purpose": "Вернуть ответ или причину отказа через expected.",
+  "statement": "`sell(age, coins)` продаёт билет за 10 монет. Верни сдачу. Причины отказа: «мало монет», если монет меньше 10, и «рано», если нет 6 лет. Возраст проверь первым.",
+  "starterCode": "#include <expected>\n#include <iostream>\n#include <string>\n\nstd::expected<int, std::string> sell(int age, int coins) {\n    (void)age;\n    return coins - 10;\n}\n\nint main() {\n    for (auto ticket : {sell(30, 4), sell(5, 99), sell(12, 15)}) {\n        if (ticket) std::cout << \"сдача \" << *ticket << '\\n';\n        else std::cout << ticket.error() << '\\n';\n    }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "мало монет\nрано\nсдача 5\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "sell(30, 4)",
+          "to": "sell(30, 11)"
+        }
+      ],
+      "expectedStdout": "сдача 1\nрано\nсдача 5\n"
+    }
+  ],
+  "hints": [
+    "Отказ возвращают через `std::unexpected`.",
+    "if (age < 6) return std::unexpected(\"рано\");"
+  ],
+  "solution": "#include <expected>\n#include <iostream>\n#include <string>\n\nstd::expected<int, std::string> sell(int age, int coins) {\n    if (age < 6) return std::unexpected(\"рано\");\n    if (coins < 10) return std::unexpected(\"мало монет\");\n    return coins - 10;\n}\n\nint main() {\n    for (auto ticket : {sell(30, 4), sell(5, 99), sell(12, 15)}) {\n        if (ticket) std::cout << \"сдача \" << *ticket << '\\n';\n        else std::cout << ticket.error() << '\\n';\n    }\n}\n",
+  "explanation": "Причина уезжает к тому, кто звал, и он решает: показать, повторить или промолчать.",
+  "difficulty": "easy"
+}

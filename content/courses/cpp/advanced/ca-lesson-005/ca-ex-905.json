@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-905",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Стол без копий",
+  "purpose": "Передать аргументы конструктору без лишних копий.",
+  "request": {
+    "programId": "wedding-table",
+    "speaker": "sam",
+    "mood": "worried",
+    "text": "Свадьба чаек! Гостей пересаживаю, а каждый пересаженный гость раздваивается. Сделай, чтобы временных переносили, а постоянных не трогали!",
+    "after": {
+      "mood": "laugh",
+      "text": "Никто не раздвоился. Одна чайка расстроилась. Хотела быть двумя."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Пересадил ещё раз. Гость один, торт один. Торт жалко."
+    }
+  },
+  "statement": "Допиши `Hall::seat(args...)`: создаёт гостя сразу внутри списка из любых аргументов конструктора `Guest`. Ни одной лишней копии: временный переезжает, а `ren` остаётся цел.",
+  "starterCode": "#include <iostream>\n#include <list>\n#include <string>\n#include <utility>\n\nstruct Guest {\n    Guest(std::string name, int cakes) : name(std::move(name)), cakes(cakes) {}\n    Guest(const Guest& other) : name(other.name), cakes(other.cakes) { ++copies; }\n    Guest(Guest&& other) noexcept : name(std::move(other.name)), cakes(other.cakes) {}\n    std::string name;\n    int cakes;\n    static inline int copies = 0;\n};\n\nclass Hall {\npublic:\n    template <typename... Args>\n    void seat(Args... args) {\n        Guest guest(args...);\n        guests_.push_back(guest);\n    }\n    std::size_t count() const { return guests_.size(); }\n\nprivate:\n    std::list<Guest> guests_;\n};\n\nint main() {\n    Hall hall;\n    Guest ren(\"Рен\", 3);\n    hall.seat(\"Кай\", 2);\n    hall.seat(Guest(\"Мира\", 1));\n    hall.seat(ren);\n    std::cout << hall.count() << \" гостя, копий \" << Guest::copies << \", \" << ren.name << \" цел\\n\";\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "3 гостя, копий 1, Рен цел\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "hall.seat(\"Кай\", 2);",
+          "to": "hall.seat(\"Кай\", 2); hall.seat(ren);"
+        }
+      ],
+      "expectedStdout": "4 гостя, копий 2, Рен цел\n"
+    }
+  ],
+  "hints": [
+    "Аргументы принимают как `Args&&...`.",
+    "Список умеет строить на месте: `emplace_back`.",
+    "guests_.emplace_back(std::forward<Args>(args)...);"
+  ],
+  "solution": "#include <iostream>\n#include <list>\n#include <string>\n#include <utility>\n\nstruct Guest {\n    Guest(std::string name, int cakes) : name(std::move(name)), cakes(cakes) {}\n    Guest(const Guest& other) : name(other.name), cakes(other.cakes) { ++copies; }\n    Guest(Guest&& other) noexcept : name(std::move(other.name)), cakes(other.cakes) {}\n    std::string name;\n    int cakes;\n    static inline int copies = 0;\n};\n\nclass Hall {\npublic:\n    template <typename... Args>\n    void seat(Args&&... args) {\n        guests_.emplace_back(std::forward<Args>(args)...);\n    }\n    std::size_t count() const { return guests_.size(); }\n\nprivate:\n    std::list<Guest> guests_;\n};\n\nint main() {\n    Hall hall;\n    Guest ren(\"Рен\", 3);\n    hall.seat(\"Кай\", 2);\n    hall.seat(Guest(\"Мира\", 1));\n    hall.seat(ren);\n    std::cout << hall.count() << \" гостя, копий \" << Guest::copies << \", \" << ren.name << \" цел\\n\";\n}\n",
+  "explanation": "С `std::move` вместо `forward` перенёсся бы и `ren`. С обычными ссылками копировалось бы всё. Счётчик копий это и показывает.",
+  "difficulty": "hard"
+}

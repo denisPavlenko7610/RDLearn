@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-001",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Формочка для суммы",
+  "purpose": "Превратить функцию одного типа в шаблон.",
+  "statement": "Функция `total` складывает только `int`, и цены теряют копейки. Сделай её шаблоном: тип элементов любой.",
+  "starterCode": "#include <iostream>\n#include <vector>\n\nint total(const std::vector<double>& items) {\n    int sum = 0;\n    for (int item : items) sum += item;\n    return sum;\n}\n\nint main() {\n    std::vector<double> prices{1.25, 2.5};\n    std::cout << total(prices) << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "3.75\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{1.25, 2.5}",
+          "to": "{1.25, 2.5, 0.5}"
+        }
+      ],
+      "expectedStdout": "4.25\n"
+    }
+  ],
+  "hints": [
+    "Перед функцией: `template <typename T>`.",
+    "И список, и сумма, и ответ должны быть из `T`.",
+    "T total(const std::vector<T>& items) { T sum{};"
+  ],
+  "solution": "#include <iostream>\n#include <vector>\n\ntemplate <typename T>\nT total(const std::vector<T>& items) {\n    T sum{};\n    for (const T& item : items) sum += item;\n    return sum;\n}\n\nint main() {\n    std::vector<double> prices{1.25, 2.5};\n    std::cout << total(prices) << '\\n';\n}\n",
+  "explanation": "`T sum{}` это ноль для любого числового типа. Для строки вышла бы пустая строка, и сложение тоже сработало бы.",
+  "difficulty": "easy"
+}

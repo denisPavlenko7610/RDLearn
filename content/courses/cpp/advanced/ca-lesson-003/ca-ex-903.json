@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-903",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Форма для кота",
+  "purpose": "Соединить if constexpr, вложенные типы и рекурсию шаблона.",
+  "request": {
+    "programId": "cat-own-form",
+    "speaker": "vera",
+    "mood": "worried",
+    "text": "Мне приносят то число, то список чисел, то список списков. А отчёт один: сумма. И кот. Кота не складывать.",
+    "after": {
+      "mood": "proud",
+      "text": "Сумма сошлась. Кот в отчёт не вошёл. Он вышел сам."
+    },
+    "again": {
+      "mood": "happy",
+      "text": "Принесли список списков котов. Приняла. Сумма: мяу."
+    }
+  },
+  "statement": "Напиши шаблон `sumAll(value)`: число возвращает само себя, а у вектора любой вложенности складывает всё, что внутри. Ответ `int`.",
+  "starterCode": "#include <iostream>\n#include <type_traits>\n#include <vector>\n\ntemplate <typename T>\nint sumAll(const T& value) {\n    if constexpr (std::is_arithmetic_v<T>) {\n        return value;\n    } else {\n        return static_cast<int>(value.size());\n    }\n}\n\nint main() {\n    std::vector<std::vector<int>> pages{{1, 2}, {3, 4}};\n    std::cout << sumAll(5) << ' ' << sumAll(std::vector{10, 20}) << ' ' << sumAll(pages) << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "5 30 10\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{{1, 2}, {3, 4}}",
+          "to": "{{1, 2}, {3, 40}}"
+        }
+      ],
+      "expectedStdout": "5 30 46\n"
+    }
+  ],
+  "hints": [
+    "Проверь число: `std::is_arithmetic_v<T>`.",
+    "В `else` пройди по элементам и позови `sumAll` для каждого.",
+    "for (const auto& item : value) sum += sumAll(item);"
+  ],
+  "solution": "#include <iostream>\n#include <type_traits>\n#include <vector>\n\ntemplate <typename T>\nint sumAll(const T& value) {\n    if constexpr (std::is_arithmetic_v<T>) {\n        return value;\n    } else {\n        int sum = 0;\n        for (const auto& item : value) sum += sumAll(item);\n        return sum;\n    }\n}\n\nint main() {\n    std::vector<std::vector<int>> pages{{1, 2}, {3, 4}};\n    std::cout << sumAll(5) << ' ' << sumAll(std::vector{10, 20}) << ' ' << sumAll(pages) << '\\n';\n}\n",
+  "explanation": "Функция зовёт не себя, а соседку по шаблону: `sumAll<vector<vector<int>>>` зовёт `sumAll<vector<int>>`. Всё решено при сборке.",
+  "difficulty": "hard"
+}

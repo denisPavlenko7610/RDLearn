@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-919",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Болты ящиком",
+  "purpose": "Перевести массив структур в структуру массивов.",
+  "request": {
+    "programId": "bolts-by-crate",
+    "speaker": "lada",
+    "mood": "worried",
+    "text": "Чтобы посчитать вес, я таскаю целые станки: вес, имя, паспорт, фото с отпуска. Разложи по ящикам, веса отдельно!",
+    "after": {
+      "mood": "happy",
+      "text": "Веса в одном ящике, посчитала на ходу. Фото с отпуска посмотрела потом. Красиво."
+    },
+    "again": {
+      "mood": "laugh",
+      "text": "Рен попросил ящик для бутербродов. Отказала. Дала полку."
+    }
+  },
+  "statement": "Допиши `Machines`: `add(name, weight)` возвращает номер, `totalWeight()` складывает веса, `remove(id)` убирает станок, поставив на его место **последний** во всех массивах. `name(id)` отдаёт имя.",
+  "starterCode": "#include <iostream>\n#include <string>\n#include <utility>\n#include <vector>\n\nclass Machines {\npublic:\n    int add(std::string name, int weight) {\n        names_.push_back(std::move(name));\n        weights_.push_back(weight);\n        return static_cast<int>(weights_.size()) - 1;\n    }\n    void remove(int id) { weights_[id] = 0; }\n    int totalWeight() const {\n        int total = 0;\n        for (int weight : weights_) total += weight;\n        return total;\n    }\n    const std::string& name(int id) const { return names_[id]; }\n    std::size_t count() const { return weights_.size(); }\n\nprivate:\n    std::vector<int> weights_;\n    std::vector<std::string> names_;\n};\n\nint main() {\n    Machines machines;\n    machines.add(\"пила\", 10);\n    machines.add(\"пресс\", 80);\n    machines.add(\"кран\", 300);\n    machines.remove(0);\n    std::cout << machines.count() << ' ' << machines.totalWeight() << ' ' << machines.name(0) << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2 380 кран\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "machines.remove(0)",
+          "to": "machines.remove(1)"
+        }
+      ],
+      "expectedStdout": "2 310 пила\n"
+    }
+  ],
+  "hints": [
+    "Массивы двигаются вместе: `weights_` и `names_`.",
+    "Последний на место удалённого: `weights_[id] = weights_.back(); weights_.pop_back();`.",
+    "names_[id] = std::move(names_.back()); names_.pop_back();"
+  ],
+  "solution": "#include <iostream>\n#include <string>\n#include <utility>\n#include <vector>\n\nclass Machines {\npublic:\n    int add(std::string name, int weight) {\n        names_.push_back(std::move(name));\n        weights_.push_back(weight);\n        return static_cast<int>(weights_.size()) - 1;\n    }\n    void remove(int id) {\n        if (id != static_cast<int>(weights_.size()) - 1) {\n            weights_[id] = weights_.back();\n            names_[id] = std::move(names_.back());\n        }\n        weights_.pop_back();\n        names_.pop_back();\n    }\n    int totalWeight() const {\n        int total = 0;\n        for (int weight : weights_) total += weight;\n        return total;\n    }\n    const std::string& name(int id) const { return names_[id]; }\n    std::size_t count() const { return weights_.size(); }\n\nprivate:\n    std::vector<int> weights_;\n    std::vector<std::string> names_;\n};\n\nint main() {\n    Machines machines;\n    machines.add(\"пила\", 10);\n    machines.add(\"пресс\", 80);\n    machines.add(\"кран\", 300);\n    machines.remove(0);\n    std::cout << machines.count() << ' ' << machines.totalWeight() << ' ' << machines.name(0) << '\\n';\n}\n",
+  "explanation": "Удаление с подстановкой последнего не двигает остальных и держит данные плотно. Порядок при этом меняется, и это надо помнить.",
+  "difficulty": "hard"
+}

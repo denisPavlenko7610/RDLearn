@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-013",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Полезная работа внутри assert",
+  "purpose": "Вынести действие из assert.",
+  "statement": "`NDEBUG` уже определён, как в готовой сборке. Батарея не заряжается: `charge` стоит внутри `assert`. Исправь, сохранив проверку.",
+  "starterCode": "#define NDEBUG\n#include <cassert>\n#include <iostream>\n\nstruct Battery {\n    int level = 10;\n    bool charge(int amount) {\n        level += amount;\n        return level <= 100;\n    }\n};\n\nint main() {\n    Battery battery;\n    assert(battery.charge(60));\n    std::cout << battery.level << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "70\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "battery.charge(60)",
+          "to": "battery.charge(75)"
+        }
+      ],
+      "expectedStdout": "85\n"
+    }
+  ],
+  "hints": [
+    "Ответ `charge` сохрани в переменную.",
+    "В готовой сборке переменная окажется лишней: пометь её `[[maybe_unused]]`.",
+    "[[maybe_unused]] bool isCharged = battery.charge(60);"
+  ],
+  "solution": "#define NDEBUG\n#include <cassert>\n#include <iostream>\n\nstruct Battery {\n    int level = 10;\n    bool charge(int amount) {\n        level += amount;\n        return level <= 100;\n    }\n};\n\nint main() {\n    Battery battery;\n    [[maybe_unused]] bool isCharged = battery.charge(60);\n    assert(isCharged);\n    std::cout << battery.level << '\\n';\n}\n",
+  "explanation": "Действие осталось, проверка исчезла вместе с `NDEBUG`. Так и должно быть.",
+  "difficulty": "easy"
+}

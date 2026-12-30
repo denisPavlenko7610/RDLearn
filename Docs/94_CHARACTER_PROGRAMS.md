@@ -1284,3 +1284,33 @@
 | Арсен | room-with-exit | wp-ex-914 |
 | Аравинд | ready-cake | wp-ex-915 |
 | Даша | honest-train | wp-ex-916 |
+
+### C++: шаблоны и потоки
+
+| Герой | Идентификатор программы | Задание |
+|---|---|---|
+| Кай | count-anything | ca-ex-901 |
+| Рен | tagged-box | ca-ex-902 |
+| Вера | cat-form | ca-ex-903 |
+| Арсен | round-only | ca-ex-904 |
+| Сэм | wedding-table | ca-ex-905 |
+| Дельта | cake-or-money | ca-ex-906 |
+| Марк | pool-depth | ca-ex-907 |
+| Зоя | coffee-checks | ca-ex-908 |
+| Рен | wrong-turn | ca-ex-909 |
+| Иона | gas-alarm | ca-ex-910 |
+| Тимур | two-tunnels | ca-ex-911 |
+| Лада | saw-hammer | ca-ex-912 |
+| Сэм | forty-gulls | ca-ex-913 |
+| Аравинд | lost-visitor | ca-ex-914 |
+| Иона | keep-breathing | ca-ex-915 |
+| Даша | build-ring | ca-ex-916 |
+| Кай | screw-delivery | ca-ex-917 |
+| Тимур | lost-shovel | ca-ex-918 |
+| Лада | bolts-by-crate | ca-ex-919 |
+| Арсен | port-sign | ca-ex-920 |
+| Рен | robot-left | ca-ex-921 |
+| Мира | dense-parts | ca-ex-922 |
+| Лада | plate-memory | ca-ex-923 |
+| Иона | fbread | ca-ex-924 |
+| Рен | kettle-champion | ca-ex-925 |

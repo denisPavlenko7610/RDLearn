@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ca-ex-006",
+  "locale": "ru",
+  "revision": 1,
+  "language": "cpp",
+  "kind": "ConsoleOutput",
+  "title": "Свой ключ в словаре",
+  "purpose": "Специализировать std::hash для своего типа.",
+  "statement": "Клетка поля `Cell` должна стать ключом `std::unordered_map`. Напиши специализацию `std::hash<Cell>` и сравнение `==`. Разные клетки должны различаться, даже `{1, 2}` и `{2, 1}`.",
+  "starterCode": "#include <iostream>\n#include <string>\n#include <unordered_map>\n\nstruct Cell {\n    int x;\n    int y;\n    bool operator==(const Cell& other) const { return x + y == other.x + other.y; }\n};\n\ntemplate <>\nstruct std::hash<Cell> {\n    std::size_t operator()(const Cell& cell) const { return cell.x + cell.y; }\n};\n\nint main() {\n    std::unordered_map<Cell, std::string> field;\n    field[{1, 2}] = \"робот\";\n    field[{2, 1}] = \"кот\";\n    std::cout << field.size() << ' ' << field[{1, 2}] << '\\n';\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2 робот\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "field[{2, 1}] = \"кот\"",
+          "to": "field[{1, 2}] = \"кот\""
+        }
+      ],
+      "expectedStdout": "1 кот\n"
+    }
+  ],
+  "hints": [
+    "Внутри структуры нужен `std::size_t operator()(const Cell& cell) const`.",
+    "Сравнение одной строкой: `bool operator==(const Cell&) const = default;`.",
+    "return std::hash<int>{}(cell.x) * 31 + std::hash<int>{}(cell.y);"
+  ],
+  "solution": "#include <iostream>\n#include <string>\n#include <unordered_map>\n\nstruct Cell {\n    int x;\n    int y;\n    bool operator==(const Cell&) const = default;\n};\n\ntemplate <>\nstruct std::hash<Cell> {\n    std::size_t operator()(const Cell& cell) const {\n        return std::hash<int>{}(cell.x) * 31 + std::hash<int>{}(cell.y);\n    }\n};\n\nint main() {\n    std::unordered_map<Cell, std::string> field;\n    field[{1, 2}] = \"робот\";\n    field[{2, 1}] = \"кот\";\n    std::cout << field.size() << ' ' << field[{1, 2}] << '\\n';\n}\n",
+  "explanation": "Хеш лишь подсказывает полку. Кто именно на ней лежит, решает `==`, поэтому нужны оба.",
+  "difficulty": "medium"
+}
