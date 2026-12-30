@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-036",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Куски с путём",
+  "purpose": "Приклеить к каждому куску заголовки, под которыми он стоит.",
+  "statement": "Допиши `split(text)`: строки `# …` это заголовок раздела, `## …` подраздела, остальные непустые строки это текст. Верни для каждой строки текста `\"раздел > подраздел: текст\"`. Без подраздела: `\"раздел: текст\"`. Новый раздел сбрасывает подраздел.",
+  "starterCode": "def split(text):\n    section, sub, result = \"\", \"\", []\n    for line in text.splitlines():\n        result.append(line)\n    return result\n\ntext = \"\"\"# Порт\nРаботает всегда\n## Часы\nС 6 до 22\n# Театр\nКасса до 19\nГардероб бесплатный\"\"\"\nprint(\"\\n\".join(split(text)))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Порт: Работает всегда\nПорт > Часы: С 6 до 22\nТеатр: Касса до 19\nТеатр: Гардероб бесплатный\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "## Часы",
+          "to": "## Вход"
+        }
+      ],
+      "expectedStdout": "Порт: Работает всегда\nПорт > Вход: С 6 до 22\nТеатр: Касса до 19\nТеатр: Гардероб бесплатный\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "Касса до 19",
+          "to": "## Касса"
+        }
+      ],
+      "expectedStdout": "Порт: Работает всегда\nПорт > Часы: С 6 до 22\nТеатр > Касса: Гардероб бесплатный\n"
+    }
+  ],
+  "hints": [
+    "Проверяй `## ` раньше, чем `# `: первое начинается со второго без пробела.",
+    "`line.removeprefix(\"## \")` уберёт решётки.",
+    "При новом разделе `sub = \"\"`."
+  ],
+  "solution": "def split(text):\n    section, sub, result = \"\", \"\", []\n    for line in text.splitlines():\n        if line.startswith(\"## \"):\n            sub = line.removeprefix(\"## \")\n        elif line.startswith(\"# \"):\n            section, sub = line.removeprefix(\"# \"), \"\"\n        elif line.strip():\n            path = f\"{section} > {sub}\" if sub else section\n            result.append(f\"{path}: {line}\")\n    return result\n\ntext = \"\"\"# Порт\nРаботает всегда\n## Часы\nС 6 до 22\n# Театр\nКасса до 19\nГардероб бесплатный\"\"\"\nprint(\"\\n\".join(split(text)))\n",
+  "explanation": "Сброс подраздела легко забыть, и тогда театральная касса окажется под «Порт > Животные».",
+  "difficulty": "hard"
+}

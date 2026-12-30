@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-033",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Убери колонтитулы",
+  "purpose": "Очистить страницы от строк, которые повторяются на каждой.",
+  "statement": "Допиши `clean(pages)`: строка лишняя, если она (с заменой всех цифр на `#`) встречается на **каждой** странице, а страниц больше одной. Верни оставшиеся строки одним текстом через пробел.",
+  "starterCode": "import re\n\ndef shape(line):\n    return re.sub(r\"\\d+\", \"#\", line.strip())\n\ndef clean(pages):\n    return \" \".join(line for page in pages for line in page.splitlines())\n\nprint(clean([\"Порт\\nВход свободный\\nстр. 1\", \"Порт\\nНочью закрыто\\nстр. 2\"]))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Вход свободный Ночью закрыто\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"Порт\\nВход свободный\\nстр. 1\", \"Порт\\nНочью закрыто\\nстр. 2\"]",
+          "to": "[\"Порт\\nВход свободный\\nстр. 1\"]"
+        }
+      ],
+      "expectedStdout": "Порт Вход свободный стр. 1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[\"Порт\\nВход свободный\\nстр. 1\", \"Порт\\nНочью закрыто\\nстр. 2\"]",
+          "to": "[\"Да\\nДа\\nНет\", \"Нет\\nМожет\"]"
+        }
+      ],
+      "expectedStdout": "Да Да Может\n"
+    }
+  ],
+  "hints": [
+    "Для каждой страницы собери множество форм строк: `{shape(l) for l in page.splitlines()}`.",
+    "Общие для всех: пересечение множеств, `set.intersection(*sets)`.",
+    "Для одной страницы убирать нечего: повторяться не с чем."
+  ],
+  "solution": "import re\n\ndef shape(line):\n    return re.sub(r\"\\d+\", \"#\", line.strip())\n\ndef clean(pages):\n    repeated = set()\n    if len(pages) > 1:\n        repeated = set.intersection(*({shape(line) for line in page.splitlines()} for page in pages))\n    return \" \".join(line for page in pages for line in page.splitlines() if shape(line) not in repeated)\n\nprint(clean([\"Порт\\nВход свободный\\nстр. 1\", \"Порт\\nНочью закрыто\\nстр. 2\"]))\n",
+  "explanation": "Множество на страницу важно: строка, дважды стоящая на одной странице, ещё не колонтитул.",
+  "difficulty": "medium"
+}

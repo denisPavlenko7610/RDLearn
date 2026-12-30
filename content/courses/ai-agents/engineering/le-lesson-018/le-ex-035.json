@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-035",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Собери абзацы в куски",
+  "purpose": "Склеивать соседние абзацы, пока они помещаются в предел.",
+  "statement": "Допиши `chunks(paragraphs, limit)`: склеивай соседние абзацы пробелом, пока длина не больше `limit`. Абзац длиннее предела кладётся отдельным куском как есть. Пустые абзацы пропускай.",
+  "starterCode": "def chunks(paragraphs, limit):\n    return paragraphs\n\nprint(chunks([\"Порт открыт.\", \"Вход\", \"\", \"свободный.\", \"Ночью порт закрыт совсем.\"], limit=20))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "['Порт открыт. Вход', 'свободный.', 'Ночью порт закрыт совсем.']\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "limit=20",
+          "to": "limit=100"
+        }
+      ],
+      "expectedStdout": "['Порт открыт. Вход свободный. Ночью порт закрыт совсем.']\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "limit=20",
+          "to": "limit=5"
+        }
+      ],
+      "expectedStdout": "['Порт открыт.', 'Вход', 'свободный.', 'Ночью порт закрыт совсем.']\n"
+    }
+  ],
+  "hints": [
+    "Держи `current` и проверяй длину `current + \" \" + paragraph`.",
+    "Не влезает: отложи `current`, начни новый с этого абзаца.",
+    "Не забудь последний кусок после цикла."
+  ],
+  "solution": "def chunks(paragraphs, limit):\n    result, current = [], \"\"\n    for paragraph in paragraphs:\n        if not paragraph:\n            continue\n        joined = f\"{current} {paragraph}\".strip()\n        if current and len(joined) > limit:\n            result.append(current)\n            joined = paragraph\n        current = joined\n    if current:\n        result.append(current)\n    return result\n\nprint(chunks([\"Порт открыт.\", \"Вход\", \"\", \"свободный.\", \"Ночью порт закрыт совсем.\"], limit=20))\n",
+  "explanation": "Длинный абзац не потерялся и не порезался посреди слова. Его можно отдельно разделить на предложения.",
+  "difficulty": "medium"
+}

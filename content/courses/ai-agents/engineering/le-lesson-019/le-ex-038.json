@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-038",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Подбери порог",
+  "purpose": "Выбрать порог похожести по примерам с ответом и без.",
+  "statement": "Допиши `best_limit(good, bad)`: перебери пороги из `LIMITS`. Цена порога: каждый потерянный хороший ответ (похожесть **меньше** порога) стоит 1, каждый пропущенный пустой (больше или равно) стоит `WRONG`. Верни порог с наименьшей ценой, при равенстве меньший, и его цену.",
+  "starterCode": "import numpy as np\n\nLIMITS = [0.5, 0.6, 0.7, 0.8]\nWRONG = 3\n\ndef best_limit(good, bad):\n    return LIMITS[0], 0\n\nprint(best_limit(np.array([0.72, 0.78, 0.81, 0.9]), np.array([0.6, 0.65, 0.7])))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "(0.8, 2)\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[0.6, 0.65, 0.7]",
+          "to": "[0.1, 0.2]"
+        }
+      ],
+      "expectedStdout": "(0.5, 0)\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[0.6, 0.65, 0.7]",
+          "to": "[0.85]"
+        }
+      ],
+      "expectedStdout": "(0.5, 3)\n"
+    }
+  ],
+  "hints": [
+    "`(good < limit).sum()` считает потерянные.",
+    "Пары `(цена, порог)` сами сравниваются как надо.",
+    "cost, limit = min((..., limit) for limit in LIMITS)"
+  ],
+  "solution": "import numpy as np\n\nLIMITS = [0.5, 0.6, 0.7, 0.8]\nWRONG = 3\n\ndef best_limit(good, bad):\n    cost, limit = min((int((good < limit).sum() + WRONG * (bad >= limit).sum()), limit) for limit in LIMITS)\n    return limit, cost\n\nprint(best_limit(np.array([0.72, 0.78, 0.81, 0.9]), np.array([0.6, 0.65, 0.7])))\n",
+  "explanation": "`WRONG` это решение не математика, а хозяина: насколько неверный ответ хуже молчания.",
+  "difficulty": "hard"
+}

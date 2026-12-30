@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-037",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Лучшие куски",
+  "purpose": "Найти самые похожие документы одним умножением матрицы.",
+  "statement": "Допиши `top(docs, question, count)`: нормализуй строки `docs` и `question`, посчитай похожесть и верни список пар `(номер, похожесть)` для лучших `count`, от большей. Похожесть округли до двух знаков.",
+  "starterCode": "import numpy as np\n\ndef top(docs, question, count):\n    scores = docs @ question\n    order = np.argsort(-scores, kind=\"stable\")[:count]\n    return [(int(i), round(float(scores[i]), 2)) for i in order]\n\ndocs = np.array([[1.0, 0.0], [3.0, 4.0], [0.0, 9.0]])\nprint(top(docs, np.array([1.0, 1.0]), 2))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "[(1, 0.99), (0, 0.71)]\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[1.0, 1.0]",
+          "to": "[0.0, 5.0]"
+        }
+      ],
+      "expectedStdout": "[(2, 1.0), (1, 0.8)]\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[1.0, 1.0]",
+          "to": "[3.0, -1.0]"
+        }
+      ],
+      "expectedStdout": "[(0, 0.95), (1, 0.32)]\n"
+    }
+  ],
+  "hints": [
+    "`np.linalg.norm(docs, axis=1, keepdims=True)` даёт длины строк.",
+    "`np.argsort(-scores)[:count]` даёт номера лучших.",
+    "[(int(i), round(float(scores[i]), 2)) for i in order]"
+  ],
+  "solution": "import numpy as np\n\ndef top(docs, question, count):\n    docs = docs / np.linalg.norm(docs, axis=1, keepdims=True)\n    question = question / np.linalg.norm(question)\n    scores = docs @ question\n    order = np.argsort(-scores, kind=\"stable\")[:count]\n    return [(int(i), round(float(scores[i]), 2)) for i in order]\n\ndocs = np.array([[1.0, 0.0], [3.0, 4.0], [0.0, 9.0]])\nprint(top(docs, np.array([1.0, 1.0]), 2))\n",
+  "explanation": "Второй документ вдвое длиннее первого, но направление у них одно, и похожесть равная.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-034",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Подпиши таблицу",
+  "purpose": "Превратить строки таблицы в фразы, понятные без самой таблицы.",
+  "statement": "Допиши `to_text(title, rows)`: первая строка это заголовки. Для каждой следующей верни `\"название. столбец: значение, столбец: значение\"`. Пустые значения пропускай.",
+  "starterCode": "def to_text(title, rows):\n    return [\" \".join(row) for row in rows]\n\nfor line in to_text(\"Рейсы\", [[\"Куда\", \"Вылет\", \"Цена\"], [\"Север\", \"10:00\", \"30\"], [\"Юг\", \"\", \"45\"]]):\n    print(line)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Рейсы. Куда: Север, Вылет: 10:00, Цена: 30\nРейсы. Куда: Юг, Цена: 45\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"Юг\", \"\", \"45\"]",
+          "to": "[\"Юг\", \"12:30\", \"45\"]"
+        }
+      ],
+      "expectedStdout": "Рейсы. Куда: Север, Вылет: 10:00, Цена: 30\nРейсы. Куда: Юг, Вылет: 12:30, Цена: 45\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[\"Юг\", \"\", \"45\"]",
+          "to": "[\"Восток\", \"\", \"\"]"
+        }
+      ],
+      "expectedStdout": "Рейсы. Куда: Север, Вылет: 10:00, Цена: 30\nРейсы. Куда: Восток\n"
+    }
+  ],
+  "hints": [
+    "Отдели заголовок: `head, *body = rows`.",
+    "Пары собирает `zip(head, row)`.",
+    "\", \".join(f\"{h}: {v}\" for h, v in zip(head, row) if v)"
+  ],
+  "solution": "def to_text(title, rows):\n    head, *body = rows\n    return [f\"{title}. \" + \", \".join(f\"{h}: {v}\" for h, v in zip(head, row) if v) for row in body]\n\nfor line in to_text(\"Рейсы\", [[\"Куда\", \"Вылет\", \"Цена\"], [\"Север\", \"10:00\", \"30\"], [\"Юг\", \"\", \"45\"]]):\n    print(line)\n",
+  "explanation": "Пропуск пустых полей короче и честнее, чем «цена: » без цены.",
+  "difficulty": "easy"
+}
