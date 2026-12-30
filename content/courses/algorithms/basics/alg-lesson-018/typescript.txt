@@ -1,0 +1,138 @@
+=== text корзина в Dictionary = GetHashCode, живёт до конца программы
+корзина в Map = хеш внутри движка, снаружи не виден
+
+=== example 1
+const keys = [12, 7, 25, 38, 41];
+const buckets = 5;
+for (const key of keys) console.log(`ключ ${key} → корзина ${key % buckets}`);
+
+=== example 2
+function sum(text: string): number {
+    let hash = 0;
+    for (let i = 0; i < text.length; i++) hash += text.charCodeAt(i);
+    return hash;
+}
+
+function poly(text: string): number {
+    let hash = 0;
+    for (let i = 0; i < text.length; i++) hash = (Math.imul(hash, 31) + text.charCodeAt(i)) >>> 0;
+    return hash;
+}
+
+for (const word of ["gate", "tage", "geta"]) {
+    console.log(`${word}: сумма ${sum(word) % 101}, с множителем ${poly(word) % 101}`);
+}
+
+=== alg-q-182
+Иногда вместо числа в корзине появляется `NaN`. Какая строка виновата?
+---
+let hash = 0;
+for (let i = 0; i < text.length; i++) hash = (hash * 31 + text.charCodeAt(i)) | 0;
+const bucket = hash % buckets.length; <-
+buckets[bucket]++;
+> `| 0` оставляет 32 бита со знаком, хеш бывает отрицательным, и остаток тоже. Ячейки `buckets[-3]` нет, а `undefined + 1` — это `NaN`. Помогает `>>> 0`: он читает те же биты как число без знака.
+
+=== alg-q-183
+Все ключи кратны десяти. Сколько корзин из десяти и из семи будет занято?
+---
+const keys = [10, 20, 30, 40, 50, 60, 70];
+const ten = new Set(keys.map(key => key % 10));
+const seven = new Set(keys.map(key => key % 7));
+console.log(`${ten.size} ${seven.size}`);
+= 1 7
+> При десяти корзинах всё легло в нулевую. Число 7 не имеет общих делителей с десятью, и ключи разошлись. Поэтому число корзин часто берут простым.
+
+=== text Переполнение `uint` здесь не ошибка: лишние разряды просто отбрасываются.
+`Math.imul` умножает как 32-битный процессор, а `>>> 0` читает результат без знака: лишние разряды просто отбрасываются.
+
+=== text Поэтому `string.GetHashCode()` в .NET при каждом запуске программы даёт разные числа. Отсюда правило: хеш из `GetHashCode` нельзя сохранять в файл или передавать другой программе.
+Поэтому движок JavaScript подмешивает в свои хеши случайное число, новое при каждом запуске, и вообще их не показывает. Если хеш нужен в файле или в другой программе, берут готовую функцию вроде SHA-256 из `crypto`.
+
+=== text бери `uint` или снимай знак.
+бери `>>> 0` или снимай знак.
+
+=== alg-ex-035 starter
+const keys = [12, 7, -7, 25, -1];
+const buckets = 5;
+const counts: number[] = new Array(buckets).fill(0);
+
+for (const key of keys) {
+    counts[Math.abs(key) % buckets]++;
+}
+
+console.log(counts.join(" "));
+console.log(`самая полная: ${Math.max(...counts)}`);
+
+=== alg-ex-035 solution
+const keys = [12, 7, -7, 25, -1];
+const buckets = 5;
+const counts: number[] = new Array(buckets).fill(0);
+
+for (const key of keys) {
+    counts[((key % buckets) + buckets) % buckets]++;
+}
+
+console.log(counts.join(" "));
+console.log(`самая полная: ${Math.max(...counts)}`);
+
+=== alg-ex-035 hint 1
+Чему равно `-7 % 5` в JavaScript?
+
+=== alg-ex-035 hint 3
+counts[((key % buckets) + buckets) % buckets]++;
+
+=== alg-ex-035 data
+[12, 7, -7, 25, -1] ==> [10, 20, 30, -5]
+[12, 7, -7, 25, -1] ==> [-3]
+
+=== alg-ex-036 starter
+const words = "gate tage geta eatg pump".split(" ");
+const buckets = 1009;
+const used = new Set<number>();
+let collisions = 0;
+
+function hashOf(text: string): number {
+    let hash = 0;
+    for (let i = 0; i < text.length; i++) {
+        hash = hash + text.charCodeAt(i);
+    }
+    return hash;
+}
+
+let line = "";
+for (const word of words) {
+    const bucket = hashOf(word) % buckets;
+    line += bucket + " ";
+    if (used.has(bucket)) collisions++;
+    used.add(bucket);
+}
+console.log(`${line}| коллизий ${collisions}`);
+
+=== alg-ex-036 solution
+const words = "gate tage geta eatg pump".split(" ");
+const buckets = 1009;
+const used = new Set<number>();
+let collisions = 0;
+
+function hashOf(text: string): number {
+    let hash = 0;
+    for (let i = 0; i < text.length; i++) {
+        hash = (Math.imul(hash, 31) + text.charCodeAt(i)) >>> 0;
+    }
+    return hash;
+}
+
+let line = "";
+for (const word of words) {
+    const bucket = hashOf(word) % buckets;
+    line += bucket + " ";
+    if (used.has(bucket)) collisions++;
+    used.add(bucket);
+}
+console.log(`${line}| коллизий ${collisions}`);
+
+=== alg-ex-036 hint 2
+Умножай прошлый результат до того, как прибавить новый символ. `Math.imul` и `>>> 0` держат число в 32 битах.
+
+=== alg-ex-036 hint 3
+hash = (Math.imul(hash, 31) + text.charCodeAt(i)) >>> 0;

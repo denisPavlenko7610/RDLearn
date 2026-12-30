@@ -1,0 +1,177 @@
+=== text корзина в Dictionary = GetHashCode, живёт до конца программы
+корзина в unordered_map = std::hash, наружу его не передают
+
+=== example 1
+#include <iostream>
+
+int main() {
+    int buckets = 5;
+    for (int key : {12, 7, 25, 38, 41})
+        std::cout << "ключ " << key << " → корзина " << key % buckets << '\n';
+}
+
+=== example 2
+#include <cstdint>
+#include <iostream>
+#include <string>
+
+std::uint32_t sum(const std::string& text) {
+    std::uint32_t hash = 0;
+    for (char c : text) hash += c;
+    return hash;
+}
+
+std::uint32_t poly(const std::string& text) {
+    std::uint32_t hash = 0;
+    for (char c : text) hash = hash * 31 + c;
+    return hash;
+}
+
+int main() {
+    for (std::string word : {"gate", "tage", "geta"})
+        std::cout << word << ": сумма " << sum(word) % 101 << ", с множителем " << poly(word) % 101 << '\n';
+}
+
+=== alg-q-182
+Иногда программа пишет за границу массива. Какая строка виновата?
+---
+std::int64_t hash = 0;
+for (signed char c : text) hash = hash * 31 % 1'000'003 + c;
+int bucket = hash % static_cast<int>(buckets.size()); <-
+buckets[bucket]++;
+> Коды русских букв в `signed char` отрицательные, и хеш короткой строки уходит ниже нуля. Берут `unsigned char` для символа и `std::uint32_t` для хеша: тогда остаток всегда попадает в массив.
+
+=== alg-q-183
+Все ключи кратны десяти. Сколько корзин из десяти и из семи будет занято?
+---
+#include <iostream>
+#include <set>
+
+int used(int buckets) {
+    std::set<int> cells;
+    for (int key : {10, 20, 30, 40, 50, 60, 70}) cells.insert(key % buckets);
+    return static_cast<int>(cells.size());
+}
+
+int main() {
+    std::cout << used(10) << ' ' << used(7);
+}
+= 1 7
+> При десяти корзинах всё легло в нулевую. Число 7 не имеет общих делителей с десятью, и ключи разошлись. Поэтому число корзин часто берут простым.
+
+=== text Переполнение `uint` здесь не ошибка: лишние разряды просто отбрасываются.
+Переполнение `std::uint32_t` здесь не ошибка: лишние разряды просто отбрасываются. А вот переполнение обычного `int` в C++ — неопределённое поведение, поэтому хеш считают в типе без знака.
+
+=== text Поэтому `string.GetHashCode()` в .NET при каждом запуске программы даёт разные числа. Отсюда правило: хеш из `GetHashCode` нельзя сохранять в файл или передавать другой программе.
+Поэтому многие языки подмешивают в хеш строки случайное число. `std::hash` этого не обещает, но и одинаковых чисел в разных компиляторах не обещает тоже. Отсюда правило: значение `std::hash` нельзя сохранять в файл или передавать другой программе.
+
+=== text бери `uint` или снимай знак.
+бери тип без знака или прибавляй число корзин.
+
+=== alg-ex-035 starter
+#include <algorithm>
+#include <cstdlib>
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> keys = {12, 7, -7, 25, -1};
+    int buckets = 5;
+    std::vector<int> counts(buckets);
+
+    for (int key : keys)
+        counts[std::abs(key) % buckets]++;
+
+    for (int i = 0; i < buckets; i++)
+        std::cout << (i ? " " : "") << counts[i];
+    std::cout << "\nсамая полная: " << std::ranges::max(counts) << '\n';
+}
+
+=== alg-ex-035 solution
+#include <algorithm>
+#include <cstdlib>
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> keys = {12, 7, -7, 25, -1};
+    int buckets = 5;
+    std::vector<int> counts(buckets);
+
+    for (int key : keys)
+        counts[(key % buckets + buckets) % buckets]++;
+
+    for (int i = 0; i < buckets; i++)
+        std::cout << (i ? " " : "") << counts[i];
+    std::cout << "\nсамая полная: " << std::ranges::max(counts) << '\n';
+}
+
+=== alg-ex-035 hint 1
+Чему равно `-7 % 5` в C++?
+
+=== alg-ex-035 data
+{12, 7, -7, 25, -1} ==> {10, 20, 30, -5}
+{12, 7, -7, 25, -1} ==> {-3}
+
+=== alg-ex-036 starter
+#include <cstdint>
+#include <iostream>
+#include <sstream>
+#include <string>
+#include <unordered_set>
+
+std::uint32_t hashOf(const std::string& text) {
+    std::uint32_t hash = 0;
+    for (char c : text) {
+        hash = hash + c;
+    }
+    return hash;
+}
+
+int main() {
+    std::istringstream words("gate tage geta eatg pump");
+    std::uint32_t buckets = 1009;
+    std::unordered_set<std::uint32_t> used;
+    int collisions = 0;
+
+    std::string word;
+    while (words >> word) {
+        std::uint32_t bucket = hashOf(word) % buckets;
+        std::cout << bucket << ' ';
+        if (!used.insert(bucket).second) collisions++;
+    }
+    std::cout << "| коллизий " << collisions << '\n';
+}
+
+=== alg-ex-036 solution
+#include <cstdint>
+#include <iostream>
+#include <sstream>
+#include <string>
+#include <unordered_set>
+
+std::uint32_t hashOf(const std::string& text) {
+    std::uint32_t hash = 0;
+    for (char c : text) {
+        hash = hash * 31 + c;
+    }
+    return hash;
+}
+
+int main() {
+    std::istringstream words("gate tage geta eatg pump");
+    std::uint32_t buckets = 1009;
+    std::unordered_set<std::uint32_t> used;
+    int collisions = 0;
+
+    std::string word;
+    while (words >> word) {
+        std::uint32_t bucket = hashOf(word) % buckets;
+        std::cout << bucket << ' ';
+        if (!used.insert(bucket).second) collisions++;
+    }
+    std::cout << "| коллизий " << collisions << '\n';
+}
+
+=== alg-ex-036 hint 2
+Умножай прошлый результат до того, как прибавить новый символ. Тип оставь `std::uint32_t`.

@@ -1,0 +1,249 @@
+=== text какой ключ самый маленький? = SortedDictionary или сортировка
+какой ключ самый маленький? = std::map или сортировка
+
+=== text встречалось ли это значение? = HashSet
+встречалось ли это значение? = std::unordered_set
+
+=== text какое значение у этого ключа? = Dictionary
+какое значение у этого ключа? = std::unordered_map
+
+=== example 1
+#include <iostream>
+#include <string>
+#include <unordered_map>
+
+int main() {
+    std::unordered_map<std::string, int> weights = {{"лампа", 3}, {"насос", 18}};
+
+    if (auto it = weights.find("насос"); it != weights.end())
+        std::cout << "насос: " << it->second << '\n';
+    std::cout << std::boolalpha << weights.contains("клапан") << '\n';
+    auto it = weights.find("клапан");
+    std::cout << (it == weights.end() ? 0 : it->second) << '\n';
+}
+
+=== output 1
+насос: 18
+false
+0
+
+=== alg-q-161
+Чем плоха пара `if (m.contains(k)) x = m[k];`?
+- [x] Ключ ищут дважды: сначала для проверки, потом для чтения
+- [ ] `contains` просматривает всю таблицу
+- [ ] Между строками таблица меняет порядок
+> Ошибки здесь нет, просто работа сделана дважды. `find` обходится одним поиском.
+
+=== example 2
+#include <iostream>
+#include <unordered_map>
+#include <vector>
+
+int main() {
+    std::vector<int> weights = {18, 25, 7, 32, 40};
+    int target = 50;
+    std::unordered_map<int, std::size_t> seen;
+
+    for (std::size_t i = 0; i < weights.size(); i++) {
+        int need = target - weights[i];
+        std::cout << "вес " << weights[i] << ", нужен " << need << '\n';
+        if (auto it = seen.find(need); it != seen.end()) {
+            std::cout << "пара: " << it->second << " и " << i << '\n';
+            break;
+        }
+        seen[weights[i]] = i;
+    }
+}
+
+=== alg-q-162
+Нужна сумма 50, в полке одна коробка весом 25. Программа отвечает «пара: 0 и 0». Какая строка стоит не на месте?
+---
+for (std::size_t i = 0; i < weights.size(); i++) {
+    seen[weights[i]] = i; <-
+    if (auto it = seen.find(target - weights[i]); it != seen.end())
+        std::cout << "пара: " << it->second << " и " << i << '\n';
+}
+> Коробку записали до поиска, и она нашла саму себя. Сначала ищут среди прошлых, потом добавляют текущую.
+
+=== alg-q-163
+Группируем посылки по районам. Как получить список района, создав его при первом обращении?
+---
+std::unordered_map<std::string, std::vector<std::string>> groups;
+[[groups[district]|groups.at(district)|groups.find(district)->second]].push_back(parcel);
+> Скобки сами создают пустой вектор, если ключа ещё нет. `at` бросит исключение, а `find` вернёт `end()`, и чтение через него — ошибка.
+
+=== text `weights["клапан"]` для отсутствующего ключа выбросит `KeyNotFoundException`. `TryGetValue` ищет один раз и сразу отвечает и «есть ли», и «какое значение».
+`weights["клапан"]` для отсутствующего ключа молча создаст его со значением 0, поэтому для проверки скобки не годятся. `find` ищет один раз и сразу отвечает и «есть ли», и «какое значение».
+
+=== alg-ex-031 starter
+#include <iostream>
+#include <sstream>
+#include <string>
+#include <unordered_map>
+#include <vector>
+
+int main() {
+    std::istringstream items("лампа насос лампа клапан насос лампа");
+    std::unordered_map<std::string, int> counts;
+    std::vector<std::string> order;
+
+    std::string item;
+    while (items >> item) {
+        counts[item] = 1;
+        order.push_back(item);
+    }
+
+    std::string best = order[0];
+    for (const auto& name : order) {
+        std::cout << name << ": " << counts[name] << '\n';
+        if (counts[name] > counts[best]) best = name;
+    }
+    std::cout << "больше всего: " << best << '\n';
+}
+
+=== alg-ex-031 solution
+#include <iostream>
+#include <sstream>
+#include <string>
+#include <unordered_map>
+#include <vector>
+
+int main() {
+    std::istringstream items("лампа насос лампа клапан насос лампа");
+    std::unordered_map<std::string, int> counts;
+    std::vector<std::string> order;
+
+    std::string item;
+    while (items >> item) {
+        if (counts[item]++ == 0) order.push_back(item);
+    }
+
+    std::string best = order[0];
+    for (const auto& name : order) {
+        std::cout << name << ": " << counts[name] << '\n';
+        if (counts[name] > counts[best]) best = name;
+    }
+    std::cout << "больше всего: " << best << '\n';
+}
+
+=== alg-ex-031 hint 1
+`std::unordered_map` не обещает порядок. Где запомнить, кто появился раньше?
+
+=== alg-ex-031 hint 3
+if (counts[item]++ == 0) order.push_back(item);
+
+=== alg-ex-032 starter
+#include <iostream>
+#include <string>
+#include <unordered_map>
+#include <vector>
+
+int main() {
+    std::vector<int> weights = {18, 25, 7, 32, 40};
+    int target = 50;
+    std::string answer = "нет";
+    std::unordered_map<int, std::size_t> seen;
+
+    for (std::size_t i = 0; i < weights.size(); i++) {
+        seen[weights[i]] = i;
+        if (auto it = seen.find(target - weights[i]); it != seen.end()) {
+            answer = std::to_string(it->second) + " " + std::to_string(i);
+            break;
+        }
+    }
+
+    std::cout << answer << '\n';
+}
+
+=== alg-ex-032 solution
+#include <iostream>
+#include <string>
+#include <unordered_map>
+#include <vector>
+
+int main() {
+    std::vector<int> weights = {18, 25, 7, 32, 40};
+    int target = 50;
+    std::string answer = "нет";
+    std::unordered_map<int, std::size_t> seen;
+
+    for (std::size_t i = 0; i < weights.size(); i++) {
+        if (auto it = seen.find(target - weights[i]); it != seen.end()) {
+            answer = std::to_string(it->second) + " " + std::to_string(i);
+            break;
+        }
+        seen[weights[i]] = i;
+    }
+
+    std::cout << answer << '\n';
+}
+
+=== alg-ex-032 hint 3
+Сначала поиск target - weights[i] через find, и только после него seen[weights[i]] = i;
+
+=== alg-ex-032 data
+{18, 25, 7, 32, 40} ==> {25, 10, 25}
+{18, 25, 7, 32, 40} ==> {25, 10, 41}
+{18, 25, 7, 32, 40} ==> {60, -10, 50}
+
+=== alg-ex-205 starter
+#include <iostream>
+#include <sstream>
+#include <string>
+#include <unordered_map>
+#include <vector>
+
+int main() {
+    std::istringstream records("Порт:A1 Рынок:B7 Порт:A2");
+    std::unordered_map<std::string, std::vector<std::string>> groups;
+    std::vector<std::string> order;
+
+    std::string record;
+    while (records >> record) {
+        std::size_t colon = record.find(':');
+        std::string district = record.substr(0, colon), parcel = record.substr(colon + 1);
+        groups[district] = {parcel};
+        order.push_back(district);
+    }
+
+    for (const auto& district : order) {
+        std::cout << district << " — ";
+        for (std::size_t i = 0; i < groups[district].size(); i++)
+            std::cout << (i ? ", " : "") << groups[district][i];
+        std::cout << '\n';
+    }
+}
+
+=== alg-ex-205 solution
+#include <iostream>
+#include <sstream>
+#include <string>
+#include <unordered_map>
+#include <vector>
+
+int main() {
+    std::istringstream records("Порт:A1 Рынок:B7 Порт:A2");
+    std::unordered_map<std::string, std::vector<std::string>> groups;
+    std::vector<std::string> order;
+
+    std::string record;
+    while (records >> record) {
+        std::size_t colon = record.find(':');
+        std::string district = record.substr(0, colon), parcel = record.substr(colon + 1);
+        if (!groups.contains(district)) order.push_back(district);
+        groups[district].push_back(parcel);
+    }
+
+    for (const auto& district : order) {
+        std::cout << district << " — ";
+        for (std::size_t i = 0; i < groups[district].size(); i++)
+            std::cout << (i ? ", " : "") << groups[district][i];
+        std::cout << '\n';
+    }
+}
+
+=== alg-ex-205 hint 2
+Таблица хранит для района вектор посылок, а отдельный вектор помнит порядок районов.
+
+=== alg-ex-205 hint 3
+if (!groups.contains(district)) order.push_back(district); groups[district].push_back(parcel);

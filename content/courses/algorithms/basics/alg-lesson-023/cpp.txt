@@ -1,0 +1,223 @@
+=== example 1
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> left = {2, 5, 9}, right = {1, 5, 7};
+    std::vector<int> merged;
+    std::size_t l = 0, r = 0;
+    while (merged.size() < left.size() + right.size()) {
+        bool takeLeft = r == right.size() || (l < left.size() && left[l] <= right[r]);
+        merged.push_back(takeLeft ? left[l++] : right[r++]);
+        std::cout << "из " << (takeLeft ? "левого" : "правого") << ": " << merged.back() << '\n';
+    }
+}
+
+=== example 2
+#include <algorithm>
+#include <iostream>
+#include <vector>
+
+void sort(std::vector<int>& items, int from, int to) {
+    if (to - from < 2) return;
+    int middle = from + (to - from) / 2;
+    sort(items, from, middle);
+    sort(items, middle, to);
+
+    std::vector<int> merged;
+    int l = from, r = middle;
+    while (static_cast<int>(merged.size()) < to - from) {
+        bool takeLeft = r == to || (l < middle && items[l] <= items[r]);
+        merged.push_back(takeLeft ? items[l++] : items[r++]);
+    }
+    std::ranges::copy(merged, items.begin() + from);
+
+    std::cout << "слили " << from << ".." << to - 1 << ':';
+    for (int value : merged) std::cout << ' ' << value;
+    std::cout << '\n';
+}
+
+int main() {
+    std::vector<int> data = {5, 2, 8, 1};
+    sort(data, 0, static_cast<int>(data.size()));
+    for (std::size_t i = 0; i < data.size(); i++)
+        std::cout << (i ? " " : "") << data[i];
+    std::cout << '\n';
+}
+
+=== alg-q-232
+В каком порядке работает `sort` для вектора из четырёх элементов?
+1. отсортировать первые два
+2. отсортировать последние два
+3. слить обе половины
+> Каждая из первых двух строк — та же функция, только на меньшем отрезке. Рекурсию подробнее разберёт модуль 7.
+
+=== alg-q-233
+Сколько уровней у вектора на миллион элементов?
+---
+#include <iostream>
+
+int main() {
+    int levels = 0;
+    for (int size = 1; size < 1'000'000; size *= 2) levels++;
+    std::cout << levels;
+}
+= 20
+> Двадцать проходов по миллиону — это 20 миллионов действий. У пузырька было бы 500 миллиардов.
+
+=== alg-ex-045 starter
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> left = {2, 5, 9};
+    std::vector<int> right = {1, 5, 7, 12, 15};
+    std::vector<int> merged;
+    std::size_t l = 0, r = 0;
+
+    while (l < left.size() && r < right.size())
+        merged.push_back(left[l] <= right[r] ? left[l++] : right[r++]);
+
+    for (std::size_t i = 0; i < merged.size(); i++)
+        std::cout << (i ? " " : "") << merged[i];
+    std::cout << '\n';
+}
+
+=== alg-ex-045 solution
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> left = {2, 5, 9};
+    std::vector<int> right = {1, 5, 7, 12, 15};
+    std::vector<int> merged;
+    std::size_t l = 0, r = 0;
+
+    while (l < left.size() && r < right.size())
+        merged.push_back(left[l] <= right[r] ? left[l++] : right[r++]);
+    while (l < left.size()) merged.push_back(left[l++]);
+    while (r < right.size()) merged.push_back(right[r++]);
+
+    for (std::size_t i = 0; i < merged.size(); i++)
+        std::cout << (i ? " " : "") << merged[i];
+    std::cout << '\n';
+}
+
+=== alg-ex-045 hint 3
+while (l < left.size()) merged.push_back(left[l++]); и так же для right.
+
+=== alg-ex-045 data
+{2, 5, 9} ==> {1}
+{2, 5, 9} ==> {10, 20}
+{2, 5, 9} ==> {-7, -7, 3}
+
+=== alg-ex-046 starter
+#include <algorithm>
+#include <iostream>
+#include <string>
+#include <vector>
+
+struct Record {
+    std::string name;
+    int year;
+};
+
+void sort(std::vector<Record>& items, int from, int to) {
+    if (to - from < 2) return;
+    int middle = from + (to - from) / 2;
+    sort(items, from, middle);
+    sort(items, middle, to);
+
+    std::vector<Record> merged;
+    int l = from, r = middle;
+    while (static_cast<int>(merged.size()) < to - from) {
+        bool takeLeft = r == to || (l < middle && items[l].year < items[r].year);
+        merged.push_back(takeLeft ? items[l++] : items[r++]);
+    }
+    std::ranges::copy(merged, items.begin() + from);
+}
+
+int main() {
+    std::vector<Record> items = {{"B", 2045}, {"A", 2031}, {"C", 2045}, {"D", 2031}};
+    sort(items, 0, static_cast<int>(items.size()));
+    for (std::size_t i = 0; i < items.size(); i++)
+        std::cout << (i ? " " : "") << items[i].name << items[i].year;
+    std::cout << '\n';
+}
+
+=== alg-ex-046 solution
+#include <algorithm>
+#include <iostream>
+#include <string>
+#include <vector>
+
+struct Record {
+    std::string name;
+    int year;
+};
+
+void sort(std::vector<Record>& items, int from, int to) {
+    if (to - from < 2) return;
+    int middle = from + (to - from) / 2;
+    sort(items, from, middle);
+    sort(items, middle, to);
+
+    std::vector<Record> merged;
+    int l = from, r = middle;
+    while (static_cast<int>(merged.size()) < to - from) {
+        bool takeLeft = r == to || (l < middle && items[l].year <= items[r].year);
+        merged.push_back(takeLeft ? items[l++] : items[r++]);
+    }
+    std::ranges::copy(merged, items.begin() + from);
+}
+
+int main() {
+    std::vector<Record> items = {{"B", 2045}, {"A", 2031}, {"C", 2045}, {"D", 2031}};
+    sort(items, 0, static_cast<int>(items.size()));
+    for (std::size_t i = 0; i < items.size(); i++)
+        std::cout << (i ? " " : "") << items[i].name << items[i].year;
+    std::cout << '\n';
+}
+
+=== alg-ex-046 data
+{"B", 2045}, {"A", 2031}, {"C", 2045}, {"D", 2031} ==> {"x", 1}, {"y", 1}, {"z", 1}
+{"B", 2045}, {"A", 2031}, {"C", 2045}, {"D", 2031} ==> {"a", 3}, {"b", 2}, {"c", 1}, {"d", 2}, {"e", 3}
+
+=== alg-ex-210 starter
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> pump = {3, 7, 7, 20};
+    std::vector<int> valve = {2, 7, 19};
+    std::size_t p = 0, v = 0;
+
+    while (p < pump.size() || v < valve.size()) {
+        bool takePump = p < pump.size();
+        if (takePump) std::cout << pump[p++] << " насос\n";
+        else std::cout << valve[v++] << " клапан\n";
+    }
+}
+
+=== alg-ex-210 solution
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> pump = {3, 7, 7, 20};
+    std::vector<int> valve = {2, 7, 19};
+    std::size_t p = 0, v = 0;
+
+    while (p < pump.size() || v < valve.size()) {
+        bool takePump = v == valve.size() || (p < pump.size() && pump[p] <= valve[v]);
+        if (takePump) std::cout << pump[p++] << " насос\n";
+        else std::cout << valve[v++] << " клапан\n";
+    }
+}
+
+=== alg-ex-210 hint 3
+bool takePump = v == valve.size() || (p < pump.size() && pump[p] <= valve[v]);
+
+=== alg-ex-210 data
+{3, 7, 7, 20} ==> {30}
+{3, 7, 7, 20} ==> {1, 2}

@@ -1,0 +1,301 @@
+=== example 1
+#include <deque>
+#include <iostream>
+
+int main() {
+    std::deque<int> line = {5, 8};
+    line.push_front(1);
+    for (std::size_t i = 0; i < line.size(); i++)
+        std::cout << (i ? " " : "") << line[i];
+    std::cout << '\n';
+    line.pop_front();
+    line.pop_back();
+    std::cout << line.front() << ' ' << line.back() << '\n';
+}
+
+=== alg-q-151
+Начало стоит в ячейке 0 буфера на 8 мест. Как отступить назад и не выйти за край?
+---
+int head = 0, capacity = 8;
+head = [[(head - 1 + capacity) % capacity|(head - 1) % capacity|head - 1]];
+std::cout << head;
+> Остаток от отрицательного числа в C++ отрицательный: `-1 % 8` — это `-1`. Поэтому сначала прибавляют ёмкость.
+
+=== example 2
+#include <deque>
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> data = {3, 1, 2, 5, 4, 1, 1};
+    int k = 3;
+    std::deque<int> window;
+    for (int i = 0; i < static_cast<int>(data.size()); i++) {
+        if (!window.empty() && window.front() <= i - k) window.pop_front();
+        while (!window.empty() && data[window.back()] <= data[i]) window.pop_back();
+        window.push_back(i);
+        std::cout << "пришло " << data[i] << ", кандидаты:";
+        for (int index : window) std::cout << ' ' << data[index];
+        std::cout << '\n';
+    }
+}
+
+=== output 2
+пришло 3, кандидаты: 3
+пришло 1, кандидаты: 3 1
+пришло 2, кандидаты: 3 2
+пришло 5, кандидаты: 5
+пришло 4, кандидаты: 5 4
+пришло 1, кандидаты: 5 4 1
+пришло 1, кандидаты: 4 1
+
+=== alg-q-152
+Что происходит с деком, когда приходит новое показание с индексом i?
+1. убрать из начала индекс, который вышел из окна
+2. убрать с конца все показания, которые не больше нового
+3. добавить i в конец
+4. если окно уже полное, ответ — показание с индексом из начала
+> В деке хранят индексы, а не значения: по индексу видно, не вышел ли кандидат из окна.
+
+=== alg-q-153
+Показания растут, потом падают. Сколько всего удалений с конца?
+---
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> candidates;
+    int removed = 0;
+    for (int value : {1, 2, 3, 2, 1}) {
+        while (!candidates.empty() && candidates.back() <= value) {
+            candidates.pop_back();
+            removed++;
+        }
+        candidates.push_back(value);
+    }
+    std::cout << removed << ' ' << candidates.size();
+}
+= 2 3
+> Единица и двойка ушли, когда пришло большее. Удалений не бывает больше, чем показаний.
+
+=== text В .NET отдельного типа для неё нет, но `LinkedList<T>` умеет всё нужное за `O(1)`:
+В C++ это `std::deque`, он умеет всё нужное за `O(1)`:
+
+=== alg-ex-029 starter
+#include <array>
+#include <iostream>
+#include <sstream>
+#include <string>
+
+struct Ring {
+    static constexpr int size = 4;
+    std::array<int, size> buffer{};
+    int head = 0, count = 0;
+
+    void addLast(int value) {
+        buffer[(head + count) % size] = value;
+        count++;
+    }
+
+    int removeFirst() {
+        int value = buffer[head];
+        head = (head + 1) % size;
+        count--;
+        return value;
+    }
+
+    void addFirst(int value) {
+        addLast(value);
+    }
+
+    int removeLast() {
+        return removeFirst();
+    }
+};
+
+int main() {
+    std::istringstream commands("l1 l2 f0 L F");
+    Ring ring;
+    std::string command;
+    while (commands >> command) {
+        char kind = command[0];
+        if (kind == 'l') ring.addLast(std::stoi(command.substr(1)));
+        else if (kind == 'f') ring.addFirst(std::stoi(command.substr(1)));
+        else std::cout << "забрали " << (kind == 'F' ? ring.removeFirst() : ring.removeLast()) << '\n';
+    }
+
+    std::cout << "осталось: ";
+    for (int i = 0; i < ring.count; i++)
+        std::cout << ring.buffer[(ring.head + i) % Ring::size] << ' ';
+    std::cout << '\n';
+}
+
+=== alg-ex-029 solution
+#include <array>
+#include <iostream>
+#include <sstream>
+#include <string>
+
+struct Ring {
+    static constexpr int size = 4;
+    std::array<int, size> buffer{};
+    int head = 0, count = 0;
+
+    void addLast(int value) {
+        buffer[(head + count) % size] = value;
+        count++;
+    }
+
+    int removeFirst() {
+        int value = buffer[head];
+        head = (head + 1) % size;
+        count--;
+        return value;
+    }
+
+    void addFirst(int value) {
+        head = (head - 1 + size) % size;
+        buffer[head] = value;
+        count++;
+    }
+
+    int removeLast() {
+        count--;
+        return buffer[(head + count) % size];
+    }
+};
+
+int main() {
+    std::istringstream commands("l1 l2 f0 L F");
+    Ring ring;
+    std::string command;
+    while (commands >> command) {
+        char kind = command[0];
+        if (kind == 'l') ring.addLast(std::stoi(command.substr(1)));
+        else if (kind == 'f') ring.addFirst(std::stoi(command.substr(1)));
+        else std::cout << "забрали " << (kind == 'F' ? ring.removeFirst() : ring.removeLast()) << '\n';
+    }
+
+    std::cout << "осталось: ";
+    for (int i = 0; i < ring.count; i++)
+        std::cout << ring.buffer[(ring.head + i) % Ring::size] << ' ';
+    std::cout << '\n';
+}
+
+=== alg-ex-029 statement
+Допиши операции дека на массиве: `addFirst` и `removeLast`. Команды читаются из строки: `f5` — добавить 5 в начало, `l5` — в конец, `F` — забрать первый, `L` — забрать последний. Места хватает всегда, из пустого дека не забирают.
+
+=== alg-ex-030 starter
+#include <deque>
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> data = {3, 1, 2, 5, 4, 1, 1, 0};
+    int k = 4;
+    int comparisons = 0;
+    int size = static_cast<int>(data.size());
+    std::vector<int> answer;
+    auto notGreater = [&](int a, int b) {
+        comparisons++;
+        return data[a] <= data[b];
+    };
+
+    for (int left = 0; left + k <= size; left++) {
+        int best = left;
+        for (int i = left + 1; i < left + k; i++)
+            if (notGreater(best, i)) best = i;
+        answer.push_back(data[best]);
+    }
+
+    for (std::size_t i = 0; i < answer.size(); i++)
+        std::cout << (i ? " " : "") << answer[i];
+    std::cout << "\nсравнений " << comparisons << '\n';
+}
+
+=== alg-ex-030 solution
+#include <deque>
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> data = {3, 1, 2, 5, 4, 1, 1, 0};
+    int k = 4;
+    int comparisons = 0;
+    int size = static_cast<int>(data.size());
+    std::vector<int> answer;
+    auto notGreater = [&](int a, int b) {
+        comparisons++;
+        return data[a] <= data[b];
+    };
+
+    std::deque<int> window;
+    for (int i = 0; i < size; i++) {
+        if (!window.empty() && window.front() <= i - k) window.pop_front();
+        while (!window.empty() && notGreater(window.back(), i)) window.pop_back();
+        window.push_back(i);
+        if (i >= k - 1) answer.push_back(data[window.front()]);
+    }
+
+    for (std::size_t i = 0; i < answer.size(); i++)
+        std::cout << (i ? " " : "") << answer[i];
+    std::cout << "\nсравнений " << comparisons << '\n';
+}
+
+=== alg-ex-030 hint 3
+while (!window.empty() && notGreater(window.back(), i)) window.pop_back();
+
+=== alg-ex-030 data
+{3, 1, 2, 5, 4, 1, 1, 0} ==> {9, 8, 7, 6, 5, 4, 3, 2}
+{3, 1, 2, 5, 4, 1, 1, 0} ==> {-5, -3, -4, -3}
+
+=== alg-ex-204 starter
+#include <algorithm>
+#include <climits>
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> noise = {40, 35, 60, 30, 28, 33, 50};
+    int best = INT_MAX;
+    std::size_t start = 0;
+
+    for (std::size_t i = 0; i + 2 < noise.size(); i++) {
+        int worst = noise[i];
+        if (worst < best) {
+            best = worst;
+            start = i + 1;
+        }
+    }
+
+    std::cout << "с ночи " << start << ", худшая " << best << '\n';
+}
+
+=== alg-ex-204 solution
+#include <algorithm>
+#include <climits>
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> noise = {40, 35, 60, 30, 28, 33, 50};
+    int best = INT_MAX;
+    std::size_t start = 0;
+
+    for (std::size_t i = 0; i + 2 < noise.size(); i++) {
+        int worst = std::max({noise[i], noise[i + 1], noise[i + 2]});
+        if (worst < best) {
+            best = worst;
+            start = i + 1;
+        }
+    }
+
+    std::cout << "с ночи " << start << ", худшая " << best << '\n';
+}
+
+=== alg-ex-204 hint 3
+int worst = std::max({noise[i], noise[i + 1], noise[i + 2]});
+
+=== alg-ex-204 data
+{40, 35, 60, 30, 28, 33, 50} ==> {10, 20, 30}
+{40, 35, 60, 30, 28, 33, 50} ==> {5, 5, 5, 5}

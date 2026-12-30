@@ -1,0 +1,145 @@
+=== text корзина в Dictionary = GetHashCode, живёт до конца программы
+корзина в dict = hash, у строк живёт до конца программы
+
+=== example 1
+keys = [12, 7, 25, 38, 41]
+buckets = 5
+for key in keys:
+    print(f"ключ {key} → корзина {key % buckets}")
+
+=== example 2
+def add_up(text):
+    return sum(ord(c) for c in text)
+
+
+def poly(text):
+    value = 0
+    for c in text:
+        value = (value * 31 + ord(c)) % 2**32
+    return value
+
+
+for word in ["gate", "tage", "geta"]:
+    print(f"{word}: сумма {add_up(word) % 101}, с множителем {poly(word) % 101}")
+
+=== alg-q-182
+Корзина для `-7` должна быть одинаковой во всех программах команды, а в C++ и на сервере C# вышло другое число. Какая строка ведёт себя не так, как там?
+---
+key = -7
+buckets = 5
+bucket = key % buckets <-
+print(bucket)
+> В Python остаток берёт знак делителя, и `-7 % 5` — это 3. В C++, C#, Java и JavaScript тот же остаток равен `-2`. Когда хеш считают в разных языках, правило для отрицательных чисел договаривают явно.
+
+=== alg-q-183
+Все ключи кратны десяти. Сколько корзин из десяти и из семи будет занято?
+---
+keys = [10, 20, 30, 40, 50, 60, 70]
+
+
+def used(buckets):
+    return len({key % buckets for key in keys})
+
+
+print(used(10), used(7))
+= 1 7
+> При десяти корзинах всё легло в нулевую. Число 7 не имеет общих делителей с десятью, и ключи разошлись. Поэтому число корзин часто берут простым.
+
+=== text Переполнение `uint` здесь не ошибка: лишние разряды просто отбрасываются.
+Числа Python растут без предела, поэтому лишние разряды отбрасываем сами: остаток от `2**32` оставляет 32 бита.
+
+=== text Поэтому `string.GetHashCode()` в .NET при каждом запуске программы даёт разные числа. Отсюда правило: хеш из `GetHashCode` нельзя сохранять в файл или передавать другой программе.
+Поэтому `hash("gate")` в Python при каждом запуске программы даёт разные числа. Отсюда правило: хеш строки из `hash` нельзя сохранять в файл или передавать другой программе. Для этого есть модуль `hashlib`.
+
+=== text - Остаток от отрицательного числа отрицательный: бери `uint` или снимай знак.
+- Остаток в Python не бывает отрицательным при положительном делителе, а в C++, C# и JavaScript бывает.
+
+=== alg-ex-035 starter
+keys = [12, 7, -7, 25, -1]
+buckets = 5
+counts = [0] * buckets
+
+for key in keys:
+    counts[abs(key) % buckets] += 1
+
+longest = max(counts)
+print(*counts)
+print(f"самая полная: {longest}")
+
+=== alg-ex-035 solution
+keys = [12, 7, -7, 25, -1]
+buckets = 5
+counts = [0] * buckets
+
+for key in keys:
+    counts[key % buckets] += 1
+
+longest = max(counts)
+print(*counts)
+print(f"самая полная: {longest}")
+
+=== alg-ex-035 statement
+Распредели ключи по `buckets` корзинам остатком от деления и выведи заполнение корзин и самую полную из них. Ключи бывают отрицательными: их корзина — остаток по правилам Python, число от 0 до `buckets - 1`. Сейчас знак теряется, и `-7` попадает туда же, куда 7.
+
+=== alg-ex-035 hint 1
+Чему равно `-7 % 5` в Python?
+
+=== alg-ex-035 hint 2
+Остаток в Python уже неотрицательный, когда делитель положительный. Снимать знак самому не нужно.
+
+=== alg-ex-035 hint 3
+counts[key % buckets] += 1
+
+=== alg-ex-035 data
+[12, 7, -7, 25, -1] ==> [10, 20, 30, -5]
+[12, 7, -7, 25, -1] ==> [-3]
+
+=== alg-ex-036 starter
+words = "gate tage geta eatg pump".split()
+buckets = 1009
+used = set()
+collisions = 0
+
+
+def hash_of(text):
+    value = 0
+    for c in text:
+        value = value + ord(c)
+    return value
+
+
+for word in words:
+    bucket = hash_of(word) % buckets
+    print(bucket, end=" ")
+    if bucket in used:
+        collisions += 1
+    used.add(bucket)
+print(f"| коллизий {collisions}")
+
+=== alg-ex-036 solution
+words = "gate tage geta eatg pump".split()
+buckets = 1009
+used = set()
+collisions = 0
+
+
+def hash_of(text):
+    value = 0
+    for c in text:
+        value = (value * 31 + ord(c)) % 2**32
+    return value
+
+
+for word in words:
+    bucket = hash_of(word) % buckets
+    print(bucket, end=" ")
+    if bucket in used:
+        collisions += 1
+    used.add(bucket)
+print(f"| коллизий {collisions}")
+
+=== alg-ex-036 hint 2
+Умножай прошлый результат до того, как прибавить новый символ. Остаток от `2**32` не даёт числу расти.
+
+=== alg-ex-036 hint 3
+value = (value * 31 + ord(c)) % 2**32

@@ -1,0 +1,150 @@
+=== example 1
+data = [5, 1, 4, 2]
+for i in range(len(data) - 1):
+    if data[i] > data[i + 1]:
+        data[i], data[i + 1] = data[i + 1], data[i]
+    print(*data)
+
+=== alg-q-211
+Каким станет список после двух проходов?
+---
+data = [4, 3, 2, 1]
+for done in range(2):
+    for i in range(len(data) - 1 - done):
+        if data[i] > data[i + 1]:
+            data[i], data[i + 1] = data[i + 1], data[i]
+print(*data)
+= 2 1 3 4
+> Первый проход увёл в конец четвёрку, второй — тройку. Два последних места заняты верно, начало ещё нет.
+
+=== example 2
+for n in [10, 1_000, 100_000]:
+    print(f"{n}: {n * (n - 1) // 2} сравнений")
+
+=== alg-q-213
+После первого же обмена ранний выход перестаёт работать. Какая строка не на месте?
+---
+swapped = False <-
+for done in range(n - 1):
+    for i in range(n - 1 - done):
+        if data[i] > data[i + 1]:
+            swap(i, i + 1)
+            swapped = True
+    if not swapped:
+        break
+> Флаг один на всю сортировку: после первого обмена он навсегда `True`. Его сбрасывают в начале каждого прохода.
+
+=== alg-ex-041 starter
+data = [5, 1, 4, 2]
+swaps = 0
+
+for done in range(len(data) - 1):
+    for i in range(len(data) - 1 - done):
+        pass  # сравни соседей и поменяй местами неверную пару
+    print(*data)
+
+print(f"обменов {swaps}")
+
+=== alg-ex-041 solution
+data = [5, 1, 4, 2]
+swaps = 0
+
+for done in range(len(data) - 1):
+    for i in range(len(data) - 1 - done):
+        if data[i] > data[i + 1]:
+            data[i], data[i + 1] = data[i + 1], data[i]
+            swaps += 1
+    print(*data)
+
+print(f"обменов {swaps}")
+
+=== alg-ex-041 hint 3
+if data[i] > data[i + 1]: data[i], data[i + 1] = data[i + 1], data[i] и swaps += 1
+
+=== alg-ex-041 data
+[5, 1, 4, 2] ==> [1, 2, 3]
+[5, 1, 4, 2] ==> [3, 3, -1]
+
+=== alg-ex-042 starter
+data = [1, 2, 5, 3, 4]
+passes = 0
+comparisons = 0
+
+for done in range(len(data) - 1):
+    passes += 1
+    for i in range(len(data) - 1 - done):
+        comparisons += 1
+        if data[i] > data[i + 1]:
+            data[i], data[i + 1] = data[i + 1], data[i]
+
+print(*data)
+print(f"проходов {passes}, сравнений {comparisons}")
+
+=== alg-ex-042 solution
+data = [1, 2, 5, 3, 4]
+passes = 0
+comparisons = 0
+
+for done in range(len(data) - 1):
+    passes += 1
+    swapped = False
+    for i in range(len(data) - 1 - done):
+        comparisons += 1
+        if data[i] > data[i + 1]:
+            data[i], data[i + 1] = data[i + 1], data[i]
+            swapped = True
+    if not swapped:
+        break
+
+print(*data)
+print(f"проходов {passes}, сравнений {comparisons}")
+
+=== alg-ex-042 hint 3
+swapped = False в начале прохода, swapped = True при обмене, в конце if not swapped: break
+
+=== alg-ex-042 data
+[1, 2, 5, 3, 4] ==> [1, 2, 3, 4, 5, 6]
+[1, 2, 5, 3, 4] ==> [2, 3, 4, 1]
+
+=== alg-ex-209 starter
+first = [2, 1, 4, 3]
+second = [5, 1, 2, 3]
+
+
+def inversions(shelf):
+    count = 0
+    for i in range(len(shelf) - 1):
+        if shelf[i] > shelf[i + 1]:
+            count += 1
+    return count
+
+
+a, b = inversions(first), inversions(second)
+print(f"{a} и {b}")
+print("первая" if a < b else "вторая" if a > b else "любая")
+
+=== alg-ex-209 solution
+first = [2, 1, 4, 3]
+second = [5, 1, 2, 3]
+
+
+def inversions(shelf):
+    count = 0
+    for i in range(len(shelf)):
+        for j in range(i + 1, len(shelf)):
+            if shelf[i] > shelf[j]:
+                count += 1
+    return count
+
+
+a, b = inversions(first), inversions(second)
+print(f"{a} и {b}")
+print("первая" if a < b else "вторая" if a > b else "любая")
+
+=== alg-ex-209 hint 3
+for j in range(i + 1, len(shelf)): if shelf[i] > shelf[j]: count += 1
+
+=== alg-ex-209 data
+[2, 1, 4, 3] ==> [4, 3, 2, 1]
+[2, 1, 4, 3] ==> [1, 2, 5]
+[2, 1, 4, 3] ==> [3, 1, 2, 9, 8]

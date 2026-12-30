@@ -1,0 +1,165 @@
+=== example 1
+const data = [5, 1, 4, 2];
+for (let i = 0; i + 1 < data.length; i++) {
+    if (data[i] > data[i + 1]) [data[i], data[i + 1]] = [data[i + 1], data[i]];
+    console.log(data.join(" "));
+}
+
+=== alg-q-211
+Каким станет массив после двух проходов?
+---
+const data = [4, 3, 2, 1];
+for (let pass = 0; pass < 2; pass++) {
+    for (let i = 0; i + 1 < data.length - pass; i++) {
+        if (data[i] > data[i + 1]) [data[i], data[i + 1]] = [data[i + 1], data[i]];
+    }
+}
+console.log(data.join(" "));
+= 2 1 3 4
+> Первый проход увёл в конец четвёрку, второй — тройку. Два последних места заняты верно, начало ещё нет.
+
+=== example 2
+for (const n of [10, 1_000, 100_000]) {
+    console.log(`${n}: ${(n * (n - 1)) / 2} сравнений`);
+}
+
+=== alg-q-213
+После первого же обмена ранний выход перестаёт работать. Какая строка не на месте?
+---
+let swapped = false; <-
+for (let pass = 0; pass < n - 1; pass++) {
+    for (let i = 0; i + 1 < n - pass; i++) {
+        if (data[i] > data[i + 1]) {
+            swap(i, i + 1);
+            swapped = true;
+        }
+    }
+    if (!swapped) break;
+}
+> Флаг один на всю сортировку: после первого обмена он навсегда `true`. Его сбрасывают в начале каждого прохода.
+
+=== alg-ex-041 starter
+const data = [5, 1, 4, 2];
+let swaps = 0;
+
+for (let pass = 0; pass < data.length - 1; pass++) {
+    for (let i = 0; i + 1 < data.length - pass; i++) {
+        // сравни соседей и поменяй местами неверную пару
+    }
+    console.log(data.join(" "));
+}
+
+console.log(`обменов ${swaps}`);
+
+=== alg-ex-041 solution
+const data = [5, 1, 4, 2];
+let swaps = 0;
+
+for (let pass = 0; pass < data.length - 1; pass++) {
+    for (let i = 0; i + 1 < data.length - pass; i++) {
+        if (data[i] > data[i + 1]) {
+            [data[i], data[i + 1]] = [data[i + 1], data[i]];
+            swaps++;
+        }
+    }
+    console.log(data.join(" "));
+}
+
+console.log(`обменов ${swaps}`);
+
+=== alg-ex-041 hint 3
+if (data[i] > data[i + 1]) { [data[i], data[i + 1]] = [data[i + 1], data[i]]; swaps++; }
+
+=== alg-ex-041 data
+[5, 1, 4, 2] ==> [1, 2, 3]
+[5, 1, 4, 2] ==> [3, 3, -1]
+
+=== alg-ex-042 starter
+const data = [1, 2, 5, 3, 4];
+let passes = 0;
+let comparisons = 0;
+
+for (let pass = 0; pass < data.length - 1; pass++) {
+    passes++;
+    for (let i = 0; i + 1 < data.length - pass; i++) {
+        comparisons++;
+        if (data[i] > data[i + 1]) {
+            [data[i], data[i + 1]] = [data[i + 1], data[i]];
+        }
+    }
+}
+
+console.log(data.join(" "));
+console.log(`проходов ${passes}, сравнений ${comparisons}`);
+
+=== alg-ex-042 solution
+const data = [1, 2, 5, 3, 4];
+let passes = 0;
+let comparisons = 0;
+
+for (let pass = 0; pass < data.length - 1; pass++) {
+    passes++;
+    let swapped = false;
+    for (let i = 0; i + 1 < data.length - pass; i++) {
+        comparisons++;
+        if (data[i] > data[i + 1]) {
+            [data[i], data[i + 1]] = [data[i + 1], data[i]];
+            swapped = true;
+        }
+    }
+    if (!swapped) break;
+}
+
+console.log(data.join(" "));
+console.log(`проходов ${passes}, сравнений ${comparisons}`);
+
+=== alg-ex-042 hint 3
+let swapped = false; ... if (!swapped) break;
+
+=== alg-ex-042 data
+[1, 2, 5, 3, 4] ==> [1, 2, 3, 4, 5, 6]
+[1, 2, 5, 3, 4] ==> [2, 3, 4, 1]
+
+=== alg-ex-209 starter
+const first = [2, 1, 4, 3];
+const second = [5, 1, 2, 3];
+
+function inversions(shelf: number[]): number {
+    let count = 0;
+    for (let i = 0; i + 1 < shelf.length; i++) {
+        if (shelf[i] > shelf[i + 1]) count++;
+    }
+    return count;
+}
+
+const a = inversions(first);
+const b = inversions(second);
+console.log(`${a} и ${b}`);
+console.log(a < b ? "первая" : a > b ? "вторая" : "любая");
+
+=== alg-ex-209 solution
+const first = [2, 1, 4, 3];
+const second = [5, 1, 2, 3];
+
+function inversions(shelf: number[]): number {
+    let count = 0;
+    for (let i = 0; i < shelf.length; i++) {
+        for (let j = i + 1; j < shelf.length; j++) {
+            if (shelf[i] > shelf[j]) count++;
+        }
+    }
+    return count;
+}
+
+const a = inversions(first);
+const b = inversions(second);
+console.log(`${a} и ${b}`);
+console.log(a < b ? "первая" : a > b ? "вторая" : "любая");
+
+=== alg-ex-209 hint 3
+for (let j = i + 1; j < shelf.length; j++) if (shelf[i] > shelf[j]) count++;
+
+=== alg-ex-209 data
+[2, 1, 4, 3] ==> [4, 3, 2, 1]
+[2, 1, 4, 3] ==> [1, 2, 5]
+[2, 1, 4, 3] ==> [3, 1, 2, 9, 8]

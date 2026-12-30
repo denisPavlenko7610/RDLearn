@@ -1,0 +1,221 @@
+=== example 1
+data = [7, 2, 9, 4, 5]
+pivot = data[-1]
+border = 0
+for i in range(len(data) - 1):
+    if data[i] < pivot:
+        data[i], data[border] = data[border], data[i]
+        border += 1
+    print(*data, f"  граница {border}")
+data[border], data[-1] = data[-1], data[border]
+print(*data, f"  опора на месте {border}")
+
+=== example 2
+data = [7, 2, 9, 4, 5]
+
+
+def sort(start, end):
+    if start >= end:
+        return
+    pivot, border = data[end], start
+    for i in range(start, end):
+        if data[i] < pivot:
+            data[i], data[border] = data[border], data[i]
+            border += 1
+    data[border], data[end] = data[end], data[border]
+    sort(start, border - 1)
+    sort(border + 1, end)
+
+
+sort(0, len(data) - 1)
+print(*data)
+
+=== alg-q-242
+Вызовы не заканчиваются, и программа падает с `RecursionError`. Какая строка виновата?
+---
+def sort(start, end):
+    if start >= end:
+        return
+    border = partition(start, end)
+    sort(start, border) <-
+    sort(border + 1, end)
+> Когда опора — наибольший элемент, `border == end`, и функция вызывает себя с тем же отрезком. Опору исключают: `border - 1`.
+
+=== alg-q-243
+Опора — последний элемент. Сколько сравнений уйдёт на упорядоченный список из 5 элементов?
+---
+comparisons = 0
+for size in range(5, 1, -1):
+    comparisons += size - 1
+print(comparisons)
+= 10
+> Уже упорядоченный список — худший случай для такой опоры: `n(n − 1) / 2`. Поэтому опору берут из середины, случайно или как медиану трёх.
+
+=== alg-ex-047 starter
+data = [7, 2, 9, 4, 5]
+pivot = data[-1]
+border = 0
+
+for i in range(len(data) - 1):
+    if data[i] < pivot:
+        border += 1
+data[border], data[-1] = data[-1], data[border]
+
+correct = (
+    data[border] == pivot
+    and all(value < pivot for value in data[:border])
+    and all(value >= pivot for value in data[border:])
+)
+print(f"опора {pivot} на месте {border}, верно: {correct}")
+
+=== alg-ex-047 solution
+data = [7, 2, 9, 4, 5]
+pivot = data[-1]
+border = 0
+
+for i in range(len(data) - 1):
+    if data[i] < pivot:
+        data[i], data[border] = data[border], data[i]
+        border += 1
+data[border], data[-1] = data[-1], data[border]
+
+correct = (
+    data[border] == pivot
+    and all(value < pivot for value in data[:border])
+    and all(value >= pivot for value in data[border:])
+)
+print(f"опора {pivot} на месте {border}, верно: {correct}")
+
+=== alg-ex-047 hint 3
+data[i], data[border] = data[border], data[i], затем border += 1
+
+=== alg-ex-047 data
+[7, 2, 9, 4, 5] ==> [1, 2, 3]
+[7, 2, 9, 4, 5] ==> [8, 6, 9, 3]
+[7, 2, 9, 4, 5] ==> [4, 4, 1, 4]
+
+=== alg-ex-048 starter
+from math import log2
+
+data = [0, 0, 0, 5, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0]
+steps = 0
+
+
+def swap(a, b):
+    data[a], data[b] = data[b], data[a]
+
+
+def sort(start, end):
+    global steps
+    if start >= end:
+        return
+    middle = (start + end) // 2
+    pivot = data[middle]
+    swap(middle, end)
+    border = start
+    for i in range(start, end):
+        steps += 1
+        if data[i] < pivot:
+            swap(i, border)
+            border += 1
+    swap(border, end)
+    sort(start, border - 1)
+    sort(border + 1, end)
+
+
+sort(0, len(data) - 1)
+print(*data)
+limit = len(data) * log2(len(data))
+print("в пределе" if steps <= limit else "слишком много шагов")
+
+=== alg-ex-048 solution
+from math import log2
+
+data = [0, 0, 0, 5, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0]
+steps = 0
+
+
+def swap(a, b):
+    data[a], data[b] = data[b], data[a]
+
+
+def sort(start, end):
+    global steps
+    if start >= end:
+        return
+    middle = (start + end) // 2
+    pivot = data[middle]
+    less, more, i = start, end, start
+    while i <= more:
+        steps += 1
+        if data[i] < pivot:
+            swap(i, less)
+            i += 1
+            less += 1
+        elif data[i] > pivot:
+            swap(i, more)
+            more -= 1
+        else:
+            i += 1
+    sort(start, less - 1)
+    sort(more + 1, end)
+
+
+sort(0, len(data) - 1)
+print(*data)
+limit = len(data) * log2(len(data))
+print("в пределе" if steps <= limit else "слишком много шагов")
+
+=== alg-ex-048 hint 3
+Меньше опоры: swap(i, less), i и less вперёд. Больше опоры: swap(i, more), more назад, i на месте. Равен: только i вперёд.
+
+=== alg-ex-211 starter
+data = [31, 58, 12, 44, 27, 58]
+k = 3
+target = len(data) - k
+start, end = 0, len(data) - 1
+
+while start < end:
+    pivot, border = data[end], start
+    for i in range(start, end):
+        if data[i] < pivot:
+            data[i], data[border] = data[border], data[i]
+            border += 1
+    data[border], data[end] = data[end], data[border]
+    break
+
+print(data[target])
+
+=== alg-ex-211 solution
+data = [31, 58, 12, 44, 27, 58]
+k = 3
+target = len(data) - k
+start, end = 0, len(data) - 1
+
+while start < end:
+    pivot, border = data[end], start
+    for i in range(start, end):
+        if data[i] < pivot:
+            data[i], data[border] = data[border], data[i]
+            border += 1
+    data[border], data[end] = data[end], data[border]
+    if border == target:
+        break
+    if border < target:
+        start = border + 1
+    else:
+        end = border - 1
+
+print(data[target])
+
+=== alg-ex-211 hint 2
+Нужный индекс — `len(data) - k`. Если опора встала правее, ищи слева, если левее — справа.
+
+=== alg-ex-211 hint 3
+if border == target: break; если border < target, то start = border + 1, иначе end = border - 1
+
+=== alg-ex-211 data
+[31, 58, 12, 44, 27, 58] ==> [5]
+k = 3 ==> k = 1
+k = 3 ==> k = 6
+k = 3 ==> k = 1

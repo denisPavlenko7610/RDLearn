@@ -1,0 +1,180 @@
+=== text убрать повторы = new HashSet<T>(list)
+убрать повторы = new Set(items)
+
+=== example 1
+const seen = new Set<string>();
+for (const book of ["атлас", "атлас"]) {
+    const isNew = !seen.has(book);
+    seen.add(book);
+    console.log(isNew);
+}
+console.log(`${seen.size} ${seen.has("роман")}`);
+
+=== output 1
+true
+false
+1 false
+
+=== alg-q-171
+Какое условие оставит только первые появления?
+---
+const seen = new Set();
+for (const id of ids) {
+    if ([[!seen.has(id)|seen.has(id)|seen.add(id)]]) unique.push(id);
+    seen.add(id);
+}
+> `seen.has(id)` оставило бы, наоборот, только повторы. А `add` возвращает само множество, и такое условие верно всегда.
+
+=== example 2
+const catalog = new Set([7, 3, 9, 3]);
+const found = new Set([3, 5, 7]);
+
+const text = (items: Set<number>) => [...items].sort((a, b) => a - b).join(" ");
+console.log(`в обоих: ${text(catalog.intersection(found))}`);
+console.log(`пропали: ${text(catalog.difference(found))}`);
+console.log(`всего: ${text(catalog.union(found))}`);
+
+=== alg-q-172
+Множества можно и сравнивать. Что ответит программа?
+---
+const a = new Set([1, 2, 2, 3]);
+console.log(a.size === 3 && a.isSubsetOf(new Set([3, 1, 2])));
+console.log(a.isSubsetOf(new Set([1, 2])));
+console.log(!a.isDisjointFrom(new Set([9, 3])));
+= true
+= false
+= true
+> Порядок и повторы не важны, сравнивается состав. Подмножеством `{1, 2}` набор не является: мешает тройка. `isDisjointFrom` проверяет, что общего нет.
+
+=== text `Add` возвращает `true`, только если такого элемента ещё не было. Поэтому отдельная проверка `Contains` перед `Add` лишняя.
+`add` возвращает само множество и на повтор не жалуется, поэтому новизну проверяют заранее через `has`. Обе операции стоят `O(1)` в среднем. Объекты `Set` сравнивает по ссылке: два одинаковых с виду объекта для него разные.
+
+=== text - `Add` сам сообщает, новый ли элемент.
+- `has` за `O(1)` отвечает, был ли такой элемент.
+
+=== alg-ex-033 starter
+const ids = [7, 3, 7, 9, 3, 7];
+const unique: number[] = [];
+const repeated: number[] = [];
+const seen = new Set<number>();
+const reported = new Set<number>();
+
+for (const id of ids) {
+    seen.add(id);
+    unique.push(id);
+}
+
+console.log(`опись: ${unique.join(" ")}`);
+console.log(`повторы: ${repeated.length === 0 ? "нет" : repeated.join(" ")}`);
+
+=== alg-ex-033 solution
+const ids = [7, 3, 7, 9, 3, 7];
+const unique: number[] = [];
+const repeated: number[] = [];
+const seen = new Set<number>();
+const reported = new Set<number>();
+
+for (const id of ids) {
+    if (!seen.has(id)) {
+        seen.add(id);
+        unique.push(id);
+    } else if (!reported.has(id)) {
+        reported.add(id);
+        repeated.push(id);
+    }
+}
+
+console.log(`опись: ${unique.join(" ")}`);
+console.log(`повторы: ${repeated.length === 0 ? "нет" : repeated.join(" ")}`);
+
+=== alg-ex-033 hint 1
+Как за одну проверку узнать, встречался ли номер раньше?
+
+=== alg-ex-033 hint 3
+if (!seen.has(id)) добавь в seen и unique; иначе, если его нет в reported, добавь в reported и repeated.
+
+=== alg-ex-033 data
+[7, 3, 7, 9, 3, 7] ==> [1, 2, 3]
+[7, 3, 7, 9, 3, 7] ==> [5, 5, 5, 5]
+
+=== alg-ex-034 starter
+const catalog = [7, 3, 9, 3];
+const found = [3, 5, 7, 3];
+const common: number[] = [];
+let checks = 0;
+
+for (const id of found) {
+    for (const other of catalog) {
+        checks++;
+        if (id === other) common.push(id);
+    }
+}
+
+console.log(`общие: ${common.join(" ")}`);
+console.log(`проверок ${checks}`);
+
+=== alg-ex-034 solution
+const catalog = [7, 3, 9, 3];
+const found = [3, 5, 7, 3];
+const common: number[] = [];
+let checks = 0;
+
+const left = new Set(catalog);
+for (const id of found) {
+    checks++;
+    if (left.delete(id)) common.push(id);
+}
+
+console.log(`общие: ${common.join(" ")}`);
+console.log(`проверок ${checks}`);
+
+=== alg-ex-034 hint 3
+for (const id of found) { checks++; if (left.delete(id)) common.push(id); }
+
+=== alg-ex-034 explanation
+`delete` заодно отвечает, был ли элемент. Второй раз тот же номер уже не найдётся.
+
+=== alg-ex-034 data
+[3, 5, 7, 3] ==> [9, 7, 3]
+[3, 5, 7, 3] ==> [1, 2]
+
+=== alg-ex-206 starter
+const hours = [14, 3, 5, 4, 13, 6, 3];
+const set = new Set(hours);
+let best = 0;
+let start = 0;
+
+for (const hour of set) {
+    let length = 1;
+    if (length > best || (length === best && hour < start)) {
+        best = length;
+        start = hour;
+    }
+}
+
+console.log(`с ${start}, подряд ${best}`);
+
+=== alg-ex-206 solution
+const hours = [14, 3, 5, 4, 13, 6, 3];
+const set = new Set(hours);
+let best = 0;
+let start = 0;
+
+for (const hour of set) {
+    if (set.has(hour - 1)) continue;
+    let length = 1;
+    while (set.has(hour + length)) length++;
+    if (length > best || (length === best && hour < start)) {
+        best = length;
+        start = hour;
+    }
+}
+
+console.log(`с ${start}, подряд ${best}`);
+
+=== alg-ex-206 hint 3
+if (set.has(hour - 1)) continue; let length = 1; while (set.has(hour + length)) length++;
+
+=== alg-ex-206 data
+[14, 3, 5, 4, 13, 6, 3] ==> [9, 1, 5]
+[14, 3, 5, 4, 13, 6, 3] ==> [2, 1, 8, 7]

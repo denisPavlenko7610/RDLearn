@@ -1,0 +1,255 @@
+=== example 1
+#include <iostream>
+#include <utility>
+#include <vector>
+
+void show(const std::vector<int>& data) {
+    for (int value : data) std::cout << value << ' ';
+}
+
+int main() {
+    std::vector<int> data = {7, 2, 9, 4, 5};
+    int pivot = data.back();
+    std::size_t border = 0;
+    for (std::size_t i = 0; i + 1 < data.size(); i++) {
+        if (data[i] < pivot) std::swap(data[i], data[border++]);
+        show(data);
+        std::cout << "  граница " << border << '\n';
+    }
+    std::swap(data[border], data.back());
+    show(data);
+    std::cout << "  опора на месте " << border << '\n';
+}
+
+=== example 2
+#include <iostream>
+#include <utility>
+#include <vector>
+
+void sort(std::vector<int>& data, int from, int to) {
+    if (from >= to) return;
+    int pivot = data[to], border = from;
+    for (int i = from; i < to; i++)
+        if (data[i] < pivot) std::swap(data[i], data[border++]);
+    std::swap(data[border], data[to]);
+    sort(data, from, border - 1);
+    sort(data, border + 1, to);
+}
+
+int main() {
+    std::vector<int> data = {7, 2, 9, 4, 5};
+    sort(data, 0, static_cast<int>(data.size()) - 1);
+    for (std::size_t i = 0; i < data.size(); i++)
+        std::cout << (i ? " " : "") << data[i];
+    std::cout << '\n';
+}
+
+=== alg-q-242
+Вызовы не заканчиваются, и программа падает от переполнения стека. Какая строка виновата?
+---
+void sort(std::vector<int>& data, int from, int to) {
+    if (from >= to) return;
+    int border = partition(data, from, to);
+    sort(data, from, border); <-
+    sort(data, border + 1, to);
+}
+> Когда опора — наибольший элемент, `border == to`, и функция вызывает себя с тем же отрезком. Опору исключают: `border - 1`.
+
+=== alg-q-243
+Опора — последний элемент. Сколько сравнений уйдёт на упорядоченный вектор из 5 элементов?
+---
+#include <iostream>
+
+int main() {
+    int comparisons = 0;
+    for (int size = 5; size > 1; size--) comparisons += size - 1;
+    std::cout << comparisons;
+}
+= 10
+> Уже упорядоченный вектор — худший случай для такой опоры: `n(n − 1) / 2`. Поэтому опору берут из середины, случайно или как медиану трёх.
+
+=== alg-ex-047 starter
+#include <iostream>
+#include <utility>
+#include <vector>
+
+int main() {
+    std::vector<int> data = {7, 2, 9, 4, 5};
+    int pivot = data.back();
+    std::size_t border = 0;
+
+    for (std::size_t i = 0; i + 1 < data.size(); i++) {
+        if (data[i] < pivot) border++;
+    }
+    std::swap(data[border], data.back());
+
+    bool correct = data[border] == pivot;
+    for (std::size_t i = 0; i < data.size(); i++)
+        if (i < border ? data[i] >= pivot : data[i] < pivot) correct = false;
+    std::cout << "опора " << pivot << " на месте " << border << ", верно: " << std::boolalpha << correct << '\n';
+}
+
+=== alg-ex-047 solution
+#include <iostream>
+#include <utility>
+#include <vector>
+
+int main() {
+    std::vector<int> data = {7, 2, 9, 4, 5};
+    int pivot = data.back();
+    std::size_t border = 0;
+
+    for (std::size_t i = 0; i + 1 < data.size(); i++) {
+        if (data[i] < pivot) std::swap(data[i], data[border++]);
+    }
+    std::swap(data[border], data.back());
+
+    bool correct = data[border] == pivot;
+    for (std::size_t i = 0; i < data.size(); i++)
+        if (i < border ? data[i] >= pivot : data[i] < pivot) correct = false;
+    std::cout << "опора " << pivot << " на месте " << border << ", верно: " << std::boolalpha << correct << '\n';
+}
+
+=== alg-ex-047 output output
+опора 5 на месте 2, верно: true
+
+=== alg-ex-047 output other-data
+опора 3 на месте 2, верно: true
+
+=== alg-ex-047 output other-data-2
+опора 3 на месте 0, верно: true
+
+=== alg-ex-047 output other-data-3
+опора 4 на месте 1, верно: true
+
+=== alg-ex-047 hint 3
+if (data[i] < pivot) std::swap(data[i], data[border++]);
+
+=== alg-ex-047 data
+{7, 2, 9, 4, 5} ==> {1, 2, 3}
+{7, 2, 9, 4, 5} ==> {8, 6, 9, 3}
+{7, 2, 9, 4, 5} ==> {4, 4, 1, 4}
+
+=== alg-ex-048 starter
+#include <cmath>
+#include <iostream>
+#include <utility>
+#include <vector>
+
+int steps = 0;
+
+void sort(std::vector<int>& data, int from, int to) {
+    if (from >= to) return;
+    int middle = from + (to - from) / 2;
+    int pivot = data[middle];
+    std::swap(data[middle], data[to]);
+    int border = from;
+    for (int i = from; i < to; i++) {
+        steps++;
+        if (data[i] < pivot) std::swap(data[i], data[border++]);
+    }
+    std::swap(data[border], data[to]);
+    sort(data, from, border - 1);
+    sort(data, border + 1, to);
+}
+
+int main() {
+    std::vector<int> data = {0, 0, 0, 5, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0};
+    sort(data, 0, static_cast<int>(data.size()) - 1);
+    for (std::size_t i = 0; i < data.size(); i++)
+        std::cout << (i ? " " : "") << data[i];
+    double limit = data.size() * std::log2(data.size());
+    std::cout << '\n' << (steps <= limit ? "в пределе" : "слишком много шагов") << '\n';
+}
+
+=== alg-ex-048 solution
+#include <cmath>
+#include <iostream>
+#include <utility>
+#include <vector>
+
+int steps = 0;
+
+void sort(std::vector<int>& data, int from, int to) {
+    if (from >= to) return;
+    int middle = from + (to - from) / 2;
+    int pivot = data[middle];
+    int less = from, more = to, i = from;
+    while (i <= more) {
+        steps++;
+        if (data[i] < pivot) std::swap(data[i++], data[less++]);
+        else if (data[i] > pivot) std::swap(data[i], data[more--]);
+        else i++;
+    }
+    sort(data, from, less - 1);
+    sort(data, more + 1, to);
+}
+
+int main() {
+    std::vector<int> data = {0, 0, 0, 5, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0};
+    sort(data, 0, static_cast<int>(data.size()) - 1);
+    for (std::size_t i = 0; i < data.size(); i++)
+        std::cout << (i ? " " : "") << data[i];
+    double limit = data.size() * std::log2(data.size());
+    std::cout << '\n' << (steps <= limit ? "в пределе" : "слишком много шагов") << '\n';
+}
+
+=== alg-ex-048 hint 3
+if (data[i] < pivot) std::swap(data[i++], data[less++]); else if (data[i] > pivot) std::swap(data[i], data[more--]); else i++;
+
+=== alg-ex-211 starter
+#include <iostream>
+#include <utility>
+#include <vector>
+
+int main() {
+    std::vector<int> data = {31, 58, 12, 44, 27, 58};
+    int k = 3;
+    int size = static_cast<int>(data.size());
+    int target = size - k;
+    int from = 0, to = size - 1;
+
+    while (from < to) {
+        int pivot = data[to], border = from;
+        for (int i = from; i < to; i++)
+            if (data[i] < pivot) std::swap(data[i], data[border++]);
+        std::swap(data[border], data[to]);
+        break;
+    }
+
+    std::cout << data[target] << '\n';
+}
+
+=== alg-ex-211 solution
+#include <iostream>
+#include <utility>
+#include <vector>
+
+int main() {
+    std::vector<int> data = {31, 58, 12, 44, 27, 58};
+    int k = 3;
+    int size = static_cast<int>(data.size());
+    int target = size - k;
+    int from = 0, to = size - 1;
+
+    while (from < to) {
+        int pivot = data[to], border = from;
+        for (int i = from; i < to; i++)
+            if (data[i] < pivot) std::swap(data[i], data[border++]);
+        std::swap(data[border], data[to]);
+        if (border == target) break;
+        if (border < target) from = border + 1;
+        else to = border - 1;
+    }
+
+    std::cout << data[target] << '\n';
+}
+
+=== alg-ex-211 hint 2
+Нужный индекс — `size - k`. Если опора встала правее, ищи слева, если левее — справа.
+
+=== alg-ex-211 data
+{31, 58, 12, 44, 27, 58} ==> {5}
+k = 3 ==> k = 1
+k = 3 ==> k = 6
+k = 3 ==> k = 1

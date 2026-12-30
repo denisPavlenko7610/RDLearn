@@ -1,0 +1,245 @@
+=== text убрать повторы = new HashSet<T>(list)
+убрать повторы = std::set, построенный из begin и end
+
+=== example 1
+#include <iostream>
+#include <string>
+#include <unordered_set>
+
+int main() {
+    std::unordered_set<std::string> seen;
+    std::cout << std::boolalpha;
+    std::cout << seen.insert("атлас").second << '\n';
+    std::cout << seen.insert("атлас").second << '\n';
+    std::cout << seen.size() << ' ' << seen.contains("роман") << '\n';
+}
+
+=== output 1
+true
+false
+1 false
+
+=== alg-q-171
+Какое условие оставит только первые появления?
+---
+std::unordered_set<int> seen;
+for (int id : ids)
+    if ([[seen.insert(id).second|!seen.insert(id).second|seen.contains(id)]])
+        unique.push_back(id);
+> `!seen.insert(id).second` оставило бы, наоборот, только повторы. А `contains` без добавления всегда отвечает `false`.
+
+=== example 2
+#include <algorithm>
+#include <iostream>
+#include <iterator>
+#include <set>
+#include <string>
+#include <vector>
+
+void show(const std::string& title, const std::vector<int>& items) {
+    std::cout << title;
+    for (int item : items) std::cout << ' ' << item;
+    std::cout << '\n';
+}
+
+int main() {
+    std::set<int> catalog = {7, 3, 9, 3};
+    std::set<int> found = {3, 5, 7};
+
+    std::vector<int> both, lost, all;
+    std::ranges::set_intersection(catalog, found, std::back_inserter(both));
+    std::ranges::set_difference(catalog, found, std::back_inserter(lost));
+    std::ranges::set_union(catalog, found, std::back_inserter(all));
+
+    show("в обоих:", both);
+    show("пропали:", lost);
+    show("всего:", all);
+}
+
+=== alg-q-172
+Множества можно и сравнивать. Что ответит программа?
+---
+#include <algorithm>
+#include <iostream>
+#include <set>
+
+int main() {
+    std::set<int> a = {1, 2, 2, 3};
+    std::set<int> b = {3, 1, 2};
+    std::set<int> c = {1, 2};
+    std::cout << std::boolalpha;
+    std::cout << (a == b) << '\n';
+    std::cout << std::ranges::includes(c, a) << '\n';
+    std::cout << std::ranges::includes(a, c) << '\n';
+}
+= true
+= false
+= true
+> Порядок и повторы не важны, сравнивается состав. В `c` нет тройки, поэтому `a` в него не помещается. А вот `c` целиком лежит в `a`.
+
+=== text `Add` возвращает `true`, только если такого элемента ещё не было. Поэтому отдельная проверка `Contains` перед `Add` лишняя.
+`insert` возвращает пару: место элемента и ответ, был ли он новым. Поэтому отдельная проверка `contains` перед `insert` лишняя. `std::set` хранит элементы по порядку и ищет за `O(log n)`, `std::unordered_set` порядка не обещает, зато ищет за `O(1)` в среднем.
+
+=== text - `Add` сам сообщает, новый ли элемент.
+- `insert(...).second` сам сообщает, новый ли элемент.
+
+=== alg-ex-033 starter
+#include <iostream>
+#include <unordered_set>
+#include <vector>
+
+int main() {
+    std::vector<int> ids = {7, 3, 7, 9, 3, 7};
+    std::vector<int> unique, repeated;
+    std::unordered_set<int> seen, reported;
+
+    for (int id : ids) {
+        seen.insert(id);
+        unique.push_back(id);
+    }
+
+    std::cout << "опись:";
+    for (int id : unique) std::cout << ' ' << id;
+    std::cout << "\nповторы:";
+    for (int id : repeated) std::cout << ' ' << id;
+    std::cout << (repeated.empty() ? " нет\n" : "\n");
+}
+
+=== alg-ex-033 solution
+#include <iostream>
+#include <unordered_set>
+#include <vector>
+
+int main() {
+    std::vector<int> ids = {7, 3, 7, 9, 3, 7};
+    std::vector<int> unique, repeated;
+    std::unordered_set<int> seen, reported;
+
+    for (int id : ids) {
+        if (seen.insert(id).second) unique.push_back(id);
+        else if (reported.insert(id).second) repeated.push_back(id);
+    }
+
+    std::cout << "опись:";
+    for (int id : unique) std::cout << ' ' << id;
+    std::cout << "\nповторы:";
+    for (int id : repeated) std::cout << ' ' << id;
+    std::cout << (repeated.empty() ? " нет\n" : "\n");
+}
+
+=== alg-ex-033 hint 1
+Что говорит `insert(...).second`, если элемент уже был?
+
+=== alg-ex-033 hint 3
+if (seen.insert(id).second) unique.push_back(id); else if (reported.insert(id).second) repeated.push_back(id);
+
+=== alg-ex-033 data
+{7, 3, 7, 9, 3, 7} ==> {1, 2, 3}
+{7, 3, 7, 9, 3, 7} ==> {5, 5, 5, 5}
+
+=== alg-ex-034 starter
+#include <iostream>
+#include <unordered_set>
+#include <vector>
+
+int main() {
+    std::vector<int> catalog = {7, 3, 9, 3};
+    std::vector<int> found = {3, 5, 7, 3};
+    std::vector<int> common;
+    int checks = 0;
+
+    for (int id : found) {
+        for (int other : catalog) {
+            checks++;
+            if (id == other) common.push_back(id);
+        }
+    }
+
+    std::cout << "общие: ";
+    for (std::size_t i = 0; i < common.size(); i++) std::cout << (i ? " " : "") << common[i];
+    std::cout << "\nпроверок " << checks << '\n';
+}
+
+=== alg-ex-034 solution
+#include <iostream>
+#include <unordered_set>
+#include <vector>
+
+int main() {
+    std::vector<int> catalog = {7, 3, 9, 3};
+    std::vector<int> found = {3, 5, 7, 3};
+    std::vector<int> common;
+    int checks = 0;
+
+    std::unordered_set<int> left(catalog.begin(), catalog.end());
+    for (int id : found) {
+        checks++;
+        if (left.erase(id) > 0) common.push_back(id);
+    }
+
+    std::cout << "общие: ";
+    for (std::size_t i = 0; i < common.size(); i++) std::cout << (i ? " " : "") << common[i];
+    std::cout << "\nпроверок " << checks << '\n';
+}
+
+=== alg-ex-034 hint 3
+for (int id : found) { checks++; if (left.erase(id) > 0) common.push_back(id); }
+
+=== alg-ex-034 explanation
+`erase` заодно отвечает, сколько элементов убрал. Второй раз тот же номер уже не найдётся.
+
+=== alg-ex-034 data
+{3, 5, 7, 3} ==> {9, 7, 3}
+{3, 5, 7, 3} ==> {1, 2}
+
+=== alg-ex-206 starter
+#include <iostream>
+#include <unordered_set>
+
+int main() {
+    std::unordered_set<int> hours = {14, 3, 5, 4, 13, 6, 3};
+    int best = 0;
+    int start = 0;
+
+    for (int hour : hours) {
+        int length = 1;
+        if (length > best || (length == best && hour < start)) {
+            best = length;
+            start = hour;
+        }
+    }
+
+    std::cout << "с " << start << ", подряд " << best << '\n';
+}
+
+=== alg-ex-206 solution
+#include <iostream>
+#include <unordered_set>
+
+int main() {
+    std::unordered_set<int> hours = {14, 3, 5, 4, 13, 6, 3};
+    int best = 0;
+    int start = 0;
+
+    for (int hour : hours) {
+        if (hours.contains(hour - 1)) continue;
+        int length = 1;
+        while (hours.contains(hour + length)) length++;
+        if (length > best || (length == best && hour < start)) {
+            best = length;
+            start = hour;
+        }
+    }
+
+    std::cout << "с " << start << ", подряд " << best << '\n';
+}
+
+=== alg-ex-206 statement
+В множестве `hours` — номера тихих часов, порядок не важен. Найди длину самой длинной цепочки идущих подряд часов и её первый час. При равенстве выбери цепочку с меньшим началом. Сортировать нельзя.
+
+=== alg-ex-206 hint 3
+if (hours.contains(hour - 1)) continue; int length = 1; while (hours.contains(hour + length)) length++;
+
+=== alg-ex-206 data
+{14, 3, 5, 4, 13, 6, 3} ==> {9, 1, 5}
+{14, 3, 5, 4, 13, 6, 3} ==> {2, 1, 8, 7}

@@ -1,0 +1,138 @@
+=== text Когда кусок меньше шестнадцати элементов, сортировка в .NET сама переходит на вставки.
+Когда упорядоченный кусок совсем короткий, сортировка Python дополняет его вставками, а потом уже сливает.
+
+=== example 1
+data = [7, 3, 9, 1]
+for i in range(len(data) - 1):
+    least = i
+    for j in range(i + 1, len(data)):
+        if data[j] < data[least]:
+            least = j
+    data[i], data[least] = data[least], data[i]
+    print(*data[: i + 1], "|", *data[i + 1 :])
+
+=== example 2
+data = [7, 3, 9, 1]
+for i in range(1, len(data)):
+    value = data[i]
+    j = i - 1
+    while j >= 0 and data[j] > value:
+        data[j + 1] = data[j]
+        j -= 1
+    data[j + 1] = value
+    print(*data[: i + 1], "|", *data[i + 1 :])
+
+=== output 2
+3 7 | 9 1
+3 7 9 | 1
+1 3 7 9 |
+
+=== alg-q-221
+Иногда последний элемент списка внезапно оказывается в начале. Какая строка проверяет условия не в том порядке?
+---
+value = data[i]
+j = i - 1
+while data[j] > value and j >= 0: <-
+    data[j + 1] = data[j]
+    j -= 1
+data[j + 1] = value
+> Когда новый элемент меньше всех, `j` становится −1. В Python `data[-1]` — это последний элемент, поэтому программа не падает, а делает лишнее сравнение с чужим значением. На пустом списке упала бы. Условие `j >= 0` ставят первым: тогда `and` не вычисляет вторую часть.
+
+=== alg-q-222
+Сколько сдвигов сделают вставки, если на своём месте не стоит только один элемент?
+---
+def shifts(data):
+    count = 0
+    for i in range(1, len(data)):
+        value, j = data[i], i - 1
+        while j >= 0 and data[j] > value:
+            data[j + 1] = data[j]
+            j -= 1
+            count += 1
+        data[j + 1] = value
+    return count
+
+
+print(shifts([1, 2, 3, 5, 4]))
+print(shifts([5, 4, 3, 2, 1]))
+= 1
+= 10
+> Сдвигов столько же, сколько инверсий. На почти упорядоченных данных вставки стоят почти `O(n)`, а на перевёрнутых — `O(n²)`.
+
+=== alg-ex-043 starter
+data = [29, 10, 14, 37, 13]
+swaps = 0
+
+for i in range(len(data) - 1):
+    least = i
+    if data[i + 1] < data[least]:
+        least = i + 1
+    if least != i:
+        data[i], data[least] = data[least], data[i]
+        swaps += 1
+
+print(*data)
+print(f"обменов {swaps}")
+
+=== alg-ex-043 solution
+data = [29, 10, 14, 37, 13]
+swaps = 0
+
+for i in range(len(data) - 1):
+    least = i
+    for j in range(i + 1, len(data)):
+        if data[j] < data[least]:
+            least = j
+    if least != i:
+        data[i], data[least] = data[least], data[i]
+        swaps += 1
+
+print(*data)
+print(f"обменов {swaps}")
+
+=== alg-ex-043 hint 3
+for j in range(i + 1, len(data)): if data[j] < data[least]: least = j
+
+=== alg-ex-043 data
+[29, 10, 14, 37, 13] ==> [1, 2, 3]
+[29, 10, 14, 37, 13] ==> [2, 2, 1]
+
+=== alg-ex-044 starter
+data = [1, 2, 4, 3, 5, 6]
+shifts = 0
+
+for i in range(1, len(data)):
+    value = data[i]
+    j = i - 1
+    while j >= 0:
+        data[j + 1] = data[j]
+        j -= 1
+        shifts += 1
+    data[j + 1] = value
+
+print(*data)
+print(f"сдвигов {shifts}")
+
+=== alg-ex-044 solution
+data = [1, 2, 4, 3, 5, 6]
+shifts = 0
+
+for i in range(1, len(data)):
+    value = data[i]
+    j = i - 1
+    while j >= 0 and data[j] > value:
+        data[j + 1] = data[j]
+        j -= 1
+        shifts += 1
+    data[j + 1] = value
+
+print(*data)
+print(f"сдвигов {shifts}")
+
+=== alg-ex-044 hint 3
+while j >= 0 and data[j] > value:
+
+=== alg-ex-044 data
+[1, 2, 4, 3, 5, 6] ==> [1, 2, 3]
+[1, 2, 4, 3, 5, 6] ==> [4, 3, 2, 1]
+[1, 2, 4, 3, 5, 6] ==> [5, 5, 5, 2]

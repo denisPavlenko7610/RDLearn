@@ -1,0 +1,255 @@
+=== example 1
+from collections import deque
+
+line = deque()
+line.append(5)
+line.append(8)
+line.appendleft(1)
+print(*line)
+line.popleft()
+line.pop()
+print(line[0], line[-1])
+
+=== alg-q-151
+Начало стоит в ячейке 0 буфера на 8 мест. Как отступить назад и не выйти за край?
+---
+head, capacity = 0, 8
+head = [[(head - 1) % capacity|head - 1 % capacity|abs(head - 1)]]
+print(head)
+> Остаток в Python всегда того же знака, что и делитель: `-1 % 8` — это 7. Без скобок остаток взяли бы только от единицы.
+
+=== example 2
+from collections import deque
+
+data = [3, 1, 2, 5, 4, 1, 1]
+k = 3
+window = deque()
+for i, value in enumerate(data):
+    if window and window[0] <= i - k:
+        window.popleft()
+    while window and data[window[-1]] <= value:
+        window.pop()
+    window.append(i)
+    print(f"пришло {value}, кандидаты:", *[data[index] for index in window])
+
+=== output 2
+пришло 3, кандидаты: 3
+пришло 1, кандидаты: 3 1
+пришло 2, кандидаты: 3 2
+пришло 5, кандидаты: 5
+пришло 4, кандидаты: 5 4
+пришло 1, кандидаты: 5 4 1
+пришло 1, кандидаты: 4 1
+
+=== alg-q-152
+Что происходит с деком, когда приходит новое показание с индексом i?
+1. убрать из начала индекс, который вышел из окна
+2. убрать с конца все показания, которые не больше нового
+3. добавить i в конец
+4. если окно уже полное, ответ — показание с индексом из начала
+> В деке хранят индексы, а не значения: по индексу видно, не вышел ли кандидат из окна.
+
+=== alg-q-153
+Показания растут, потом падают. Сколько всего удалений с конца?
+---
+candidates = []
+removed = 0
+for value in [1, 2, 3, 2, 1]:
+    while candidates and candidates[-1] <= value:
+        candidates.pop()
+        removed += 1
+    candidates.append(value)
+print(removed, len(candidates))
+= 2 3
+> Единица и двойка ушли, когда пришло большее. Удалений не бывает больше, чем показаний.
+
+=== text В .NET отдельного типа для неё нет, но `LinkedList<T>` умеет всё нужное за `O(1)`:
+В Python это `deque` из модуля `collections`, он умеет всё нужное за `O(1)`:
+
+=== alg-ex-029 starter
+commands = "l1 l2 f0 L F"
+SIZE = 4
+
+
+class Ring:
+    def __init__(self):
+        self.buffer = [0] * SIZE
+        self.head = 0
+        self.count = 0
+
+    def add_last(self, value):
+        self.buffer[(self.head + self.count) % SIZE] = value
+        self.count += 1
+
+    def remove_first(self):
+        value = self.buffer[self.head]
+        self.head = (self.head + 1) % SIZE
+        self.count -= 1
+        return value
+
+    def add_first(self, value):
+        self.add_last(value)
+
+    def remove_last(self):
+        return self.remove_first()
+
+
+ring = Ring()
+for command in commands.split():
+    kind = command[0]
+    if kind == "l":
+        ring.add_last(int(command[1:]))
+    elif kind == "f":
+        ring.add_first(int(command[1:]))
+    else:
+        print(f"забрали {ring.remove_first() if kind == 'F' else ring.remove_last()}")
+
+rest = ""
+for i in range(ring.count):
+    rest += f"{ring.buffer[(ring.head + i) % SIZE]} "
+print(f"осталось: {rest}")
+
+=== alg-ex-029 solution
+commands = "l1 l2 f0 L F"
+SIZE = 4
+
+
+class Ring:
+    def __init__(self):
+        self.buffer = [0] * SIZE
+        self.head = 0
+        self.count = 0
+
+    def add_last(self, value):
+        self.buffer[(self.head + self.count) % SIZE] = value
+        self.count += 1
+
+    def remove_first(self):
+        value = self.buffer[self.head]
+        self.head = (self.head + 1) % SIZE
+        self.count -= 1
+        return value
+
+    def add_first(self, value):
+        self.head = (self.head - 1) % SIZE
+        self.buffer[self.head] = value
+        self.count += 1
+
+    def remove_last(self):
+        self.count -= 1
+        return self.buffer[(self.head + self.count) % SIZE]
+
+
+ring = Ring()
+for command in commands.split():
+    kind = command[0]
+    if kind == "l":
+        ring.add_last(int(command[1:]))
+    elif kind == "f":
+        ring.add_first(int(command[1:]))
+    else:
+        print(f"забрали {ring.remove_first() if kind == 'F' else ring.remove_last()}")
+
+rest = ""
+for i in range(ring.count):
+    rest += f"{ring.buffer[(ring.head + i) % SIZE]} "
+print(f"осталось: {rest}")
+
+=== alg-ex-029 statement
+Допиши операции дека на массиве: `add_first` и `remove_last`. Команды читаются из строки: `f5` — добавить 5 в начало, `l5` — в конец, `F` — забрать первый, `L` — забрать последний. Места хватает всегда, из пустого дека не забирают.
+
+=== alg-ex-029 hint 3
+self.head = (self.head - 1) % SIZE, затем запись в self.head и self.count += 1
+
+=== alg-ex-030 starter
+from collections import deque
+
+data = [3, 1, 2, 5, 4, 1, 1, 0]
+k = 4
+comparisons = 0
+answer = []
+
+
+def not_greater(a, b):
+    global comparisons
+    comparisons += 1
+    return data[a] <= data[b]
+
+
+for left in range(len(data) - k + 1):
+    best = left
+    for i in range(left + 1, left + k):
+        if not_greater(best, i):
+            best = i
+    answer.append(data[best])
+
+print(*answer)
+print(f"сравнений {comparisons}")
+
+=== alg-ex-030 solution
+from collections import deque
+
+data = [3, 1, 2, 5, 4, 1, 1, 0]
+k = 4
+comparisons = 0
+answer = []
+
+
+def not_greater(a, b):
+    global comparisons
+    comparisons += 1
+    return data[a] <= data[b]
+
+
+window = deque()
+for i in range(len(data)):
+    if window and window[0] <= i - k:
+        window.popleft()
+    while window and not_greater(window[-1], i):
+        window.pop()
+    window.append(i)
+    if i >= k - 1:
+        answer.append(data[window[0]])
+
+print(*answer)
+print(f"сравнений {comparisons}")
+
+=== alg-ex-030 hint 3
+while window and not_greater(window[-1], i): window.pop()
+
+=== alg-ex-030 data
+[3, 1, 2, 5, 4, 1, 1, 0] ==> [9, 8, 7, 6, 5, 4, 3, 2]
+[3, 1, 2, 5, 4, 1, 1, 0] ==> [-5, -3, -4, -3]
+
+=== alg-ex-204 starter
+noise = [40, 35, 60, 30, 28, 33, 50]
+best = float("inf")
+start = 0
+
+for i in range(len(noise) - 2):
+    worst = noise[i]
+    if worst < best:
+        best = worst
+        start = i + 1
+
+print(f"с ночи {start}, худшая {best}")
+
+=== alg-ex-204 solution
+noise = [40, 35, 60, 30, 28, 33, 50]
+best = float("inf")
+start = 0
+
+for i in range(len(noise) - 2):
+    worst = max(noise[i : i + 3])
+    if worst < best:
+        best = worst
+        start = i + 1
+
+print(f"с ночи {start}, худшая {best}")
+
+=== alg-ex-204 hint 3
+worst = max(noise[i : i + 3])
+
+=== alg-ex-204 data
+[40, 35, 60, 30, 28, 33, 50] ==> [10, 20, 30]
+[40, 35, 60, 30, 28, 33, 50] ==> [5, 5, 5, 5]

@@ -1,0 +1,342 @@
+=== example 1
+#include <iostream>
+#include <string>
+#include <unordered_map>
+
+struct Cell {
+    int x, y;
+    bool operator==(const Cell&) const = default;
+};
+
+struct ByAddress {
+    std::size_t operator()(const Cell& cell) const { return reinterpret_cast<std::size_t>(&cell); }
+};
+
+struct ByValue {
+    std::size_t operator()(const Cell& cell) const { return cell.x * 31u + cell.y; }
+};
+
+int main() {
+    std::cout << std::boolalpha;
+    std::unordered_map<Cell, std::string, ByAddress> byAddress = {{{3, 5}, "погасла"}};
+    std::cout << byAddress.contains({3, 5}) << '\n';
+
+    std::unordered_map<Cell, std::string, ByValue> byValue = {{{3, 5}, "погасла"}};
+    std::cout << byValue.contains({3, 5}) << '\n';
+}
+
+=== output 1
+false
+true
+
+=== alg-q-191
+Что делает `std::unordered_map`, когда ищет ключ?
+1. вычисляет хеш ключа
+2. выбирает корзину по хешу
+3. идёт по записям этой корзины
+4. сравнивает ключи через ==
+5. возвращает место записи или end()
+> Когда хеши ведут в разные корзины, до `==` дело не доходит. Поэтому написать только `operator==` недостаточно.
+
+=== alg-q-192
+`operator==` написан, а клетка всё равно не находится. Какая строка нарушает договор?
+---
+struct Cell {
+    int x, y;
+    bool operator==(const Cell& other) const { return x == other.x && y == other.y; }
+};
+struct CellHash {
+    std::size_t operator()(const Cell& cell) const {
+        return reinterpret_cast<std::size_t>(&cell); <-
+    }
+};
+> Адрес свой у каждого объекта: равные клетки получают разные числа и попадают в разные корзины. Хеш считают из полей `x` и `y`.
+
+=== example 2
+#include <cctype>
+#include <iostream>
+#include <map>
+#include <string>
+
+struct NoCase {
+    static std::string lower(std::string text) {
+        for (char& c : text) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+        return text;
+    }
+    bool operator()(const std::string& a, const std::string& b) const { return lower(a) < lower(b); }
+};
+
+int main() {
+    std::map<std::string, int, NoCase> panels;
+    for (std::string label : {"A-7", "a-7", "B-1"}) panels[label]++;
+    for (const auto& [label, count] : panels) std::cout << label << ": " << count << '\n';
+}
+
+=== alg-q-193
+Сравнение считает равными числа с одинаковым остатком от деления на 10. Какой хеш верен?
+- [x] `x % 10`
+- [ ] `x`
+- [ ] `x / 10`
+> У 3 и 13 хеш обязан совпасть. Вариант `return 0` тоже верен по договору, но все ключи окажутся в одной корзине.
+
+=== alg-q-194
+Ключ собрали из координаты, а потом её поменяли. Найдётся ли запись?
+---
+#include <iostream>
+#include <string>
+#include <unordered_map>
+
+int main() {
+    int x = 1;
+    std::unordered_map<int, std::string> places = {{x, "мост"}};
+    x = 2;
+    std::cout << std::boolalpha << places.contains(x) << '\n';
+    std::cout << places.size() << '\n';
+}
+= false
+= 1
+> Таблица хранит копию ключа со старым значением. Поменять ключ внутри таблицы нельзя, он там `const`, и это защита: иначе запись осталась бы в чужой корзине.
+
+=== text Обычный класс сравнивается по ссылке: два объекта разные, даже если поля совпали. У `record` компилятор сам написал `Equals` и `GetHashCode` по всем полям. Для ключа из нескольких значений подойдёт и кортеж: `Dictionary<(int, int), string>`.
+Своему типу нужны две вещи: `operator==` и функция хеша. Сравнение по всем полям компилятор напишет сам, если попросить `= default`, а хеш пишут руками и передают третьим параметром шаблона. Если считать хеш от адреса, а не от полей, равные ключи расходятся по разным корзинам.
+
+=== text Для своего типа пишут класс с `IEqualityComparer<T>`: в нём те же два метода и тот же договор. Например, для правила «без учёта пробелов» и `Equals`, и `GetHashCode` должны работать с очищенной строкой.
+Такой же приём работает и в `std::unordered_map`: ему передают свой хеш и своё сравнение, и договор между ними тот же. Например, для правила «без учёта пробелов» обе функции должны работать с очищенной строкой.
+
+=== text - Для составного ключа бери `record struct` или кортеж.
+- Для составного ключа пиши структуру с `operator== = default` и хеш из тех же полей.
+
+=== alg-ex-037 starter
+#include <iostream>
+#include <sstream>
+#include <unordered_map>
+#include <vector>
+
+struct Cell {
+    int x, y;
+    bool operator==(const Cell&) const = default;
+};
+
+struct CellHash {
+    std::size_t operator()(const Cell& cell) const {
+        return reinterpret_cast<std::size_t>(&cell);
+    }
+};
+
+int main() {
+    std::istringstream log("3,5 1,2 3,5 3,5");
+    std::unordered_map<Cell, int, CellHash> counts;
+    std::vector<Cell> order;
+
+    Cell cell{};
+    char comma;
+    while (log >> cell.x >> comma >> cell.y) {
+        if (!counts.contains(cell)) order.push_back(cell);
+        counts[cell]++;
+    }
+
+    for (const Cell& c : order) {
+        auto it = counts.find(c);
+        std::cout << "(" << c.x << ", " << c.y << "): " << (it == counts.end() ? 0 : it->second) << '\n';
+    }
+}
+
+=== alg-ex-037 solution
+#include <iostream>
+#include <sstream>
+#include <unordered_map>
+#include <vector>
+
+struct Cell {
+    int x, y;
+    bool operator==(const Cell&) const = default;
+};
+
+struct CellHash {
+    std::size_t operator()(const Cell& cell) const {
+        return cell.x * 31u + cell.y;
+    }
+};
+
+int main() {
+    std::istringstream log("3,5 1,2 3,5 3,5");
+    std::unordered_map<Cell, int, CellHash> counts;
+    std::vector<Cell> order;
+
+    Cell cell{};
+    char comma;
+    while (log >> cell.x >> comma >> cell.y) {
+        if (!counts.contains(cell)) order.push_back(cell);
+        counts[cell]++;
+    }
+
+    for (const Cell& c : order) {
+        auto it = counts.find(c);
+        std::cout << "(" << c.x << ", " << c.y << "): " << (it == counts.end() ? 0 : it->second) << '\n';
+    }
+}
+
+=== alg-ex-037 statement
+Программа считает, сколько раз погасла каждая клетка, но не узнаёт повторы: хеш считается от адреса. Сделай так, чтобы у клеток с одинаковыми координатами был один хеш, и выведи клетки в порядке первого появления.
+
+=== alg-ex-037 hint 1
+Что общего у двух клеток с одинаковыми координатами, если адреса у них разные?
+
+=== alg-ex-037 hint 2
+Собери хеш из `x` и `y`: одно поле умножь на 31 и прибавь другое.
+
+=== alg-ex-037 hint 3
+return cell.x * 31u + cell.y;
+
+=== alg-ex-038 starter
+#include <cctype>
+#include <functional>
+#include <iostream>
+#include <sstream>
+#include <string>
+#include <unordered_map>
+#include <vector>
+
+std::string clean(const std::string& label) {
+    std::string result;
+    for (unsigned char c : label)
+        if (c != '-') result += static_cast<char>(std::toupper(c));
+    return result;
+}
+
+struct LabelEqual {
+    bool operator()(const std::string& a, const std::string& b) const { return clean(a) == clean(b); }
+};
+
+struct LabelHash {
+    std::size_t operator()(const std::string& label) const { return std::hash<std::string>{}(label); }
+};
+
+int main() {
+    std::istringstream labels("A-7 a7 A7 B-1");
+    std::unordered_map<std::string, int, LabelHash, LabelEqual> panels;
+    std::vector<std::string> order;
+
+    std::string label;
+    while (labels >> label) {
+        if (!panels.contains(label)) order.push_back(label);
+        panels[label]++;
+    }
+
+    std::cout << "панелей " << panels.size() << '\n';
+    for (const auto& name : order)
+        std::cout << name << ": " << panels[name] << '\n';
+}
+
+=== alg-ex-038 solution
+#include <cctype>
+#include <functional>
+#include <iostream>
+#include <sstream>
+#include <string>
+#include <unordered_map>
+#include <vector>
+
+std::string clean(const std::string& label) {
+    std::string result;
+    for (unsigned char c : label)
+        if (c != '-') result += static_cast<char>(std::toupper(c));
+    return result;
+}
+
+struct LabelEqual {
+    bool operator()(const std::string& a, const std::string& b) const { return clean(a) == clean(b); }
+};
+
+struct LabelHash {
+    std::size_t operator()(const std::string& label) const { return std::hash<std::string>{}(clean(label)); }
+};
+
+int main() {
+    std::istringstream labels("A-7 a7 A7 B-1");
+    std::unordered_map<std::string, int, LabelHash, LabelEqual> panels;
+    std::vector<std::string> order;
+
+    std::string label;
+    while (labels >> label) {
+        if (!panels.contains(label)) order.push_back(label);
+        panels[label]++;
+    }
+
+    std::cout << "панелей " << panels.size() << '\n';
+    for (const auto& name : order)
+        std::cout << name << ": " << panels[name] << '\n';
+}
+
+=== alg-ex-038 statement
+Подписи считаются одинаковыми, если совпадают без учёта регистра и дефисов. Исправь `LabelHash` так, чтобы он не нарушал договор, и выведи число разных панелей и число записей для каждой.
+
+=== alg-ex-038 hint 1
+Какие строки `LabelEqual` считает равными? Что у них общего?
+
+=== alg-ex-038 hint 2
+Хеш нужно считать от той же очищенной строки, которую сравнивает `LabelEqual`.
+
+=== alg-ex-038 hint 3
+return std::hash<std::string>{}(clean(label));
+
+=== alg-ex-207 starter
+#include <cctype>
+#include <iostream>
+#include <sstream>
+#include <string>
+#include <unordered_set>
+
+std::string lower(std::string text) {
+    for (char& c : text) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    return text;
+}
+
+int main() {
+    std::istringstream calls("Orion MAST orion Kai mast ORION");
+    std::unordered_set<std::string> heard;
+    int repeats = 0;
+
+    std::string call;
+    while (calls >> call) {
+        if (heard.insert(call).second) std::cout << call << '\n';
+        else repeats++;
+    }
+
+    std::cout << "повторов " << repeats << '\n';
+}
+
+=== alg-ex-207 solution
+#include <cctype>
+#include <iostream>
+#include <sstream>
+#include <string>
+#include <unordered_set>
+
+std::string lower(std::string text) {
+    for (char& c : text) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    return text;
+}
+
+int main() {
+    std::istringstream calls("Orion MAST orion Kai mast ORION");
+    std::unordered_set<std::string> heard;
+    int repeats = 0;
+
+    std::string call;
+    while (calls >> call) {
+        if (heard.insert(lower(call)).second) std::cout << call << '\n';
+        else repeats++;
+    }
+
+    std::cout << "повторов " << repeats << '\n';
+}
+
+=== alg-ex-207 hint 1
+Что положить в множество, чтобы `Kai` и `KAI` для него совпали?
+
+=== alg-ex-207 hint 2
+В множестве храни позывной в одном регистре, а печатай исходный. Функция `lower` уже готова.
+
+=== alg-ex-207 hint 3
+if (heard.insert(lower(call)).second)

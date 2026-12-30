@@ -1,0 +1,279 @@
+=== example 1
+class Node:
+    def __init__(self, key, next):
+        self.key = key
+        self.next = next
+
+
+buckets = [None] * 7
+for key in [14, 7, 9, 3, 21]:
+    b = key % len(buckets)
+    buckets[b] = Node(key, buckets[b])
+
+for b, node in enumerate(buckets):
+    chain = []
+    while node is not None:
+        chain.append(node.key)
+        node = node.next
+    if chain:
+        print(f"{b}:", *chain)
+
+=== output 1
+0: 21 7 14
+2: 9
+3: 3
+
+=== example 2
+for count in [8, 16, 160, 40_000]:
+    print(f"записей {count}: в корзине в среднем {count / 16:g}")
+
+=== alg-q-202
+Корзин стало 14 вместо 7. Где теперь ключи из нулевой корзины?
+---
+for key in [14, 7, 21]:
+    print(f"{key}: {key % 7} → {key % 14}")
+= 14: 0 → 0
+= 7: 0 → 7
+= 21: 0 → 7
+> Номер корзины зависит от их количества. Скопировать цепочки как есть нельзя: ключ 7 искали бы в корзине 7, а он лежал бы в нулевой.
+
+=== alg-q-203
+Как расширить таблицу?
+1. создать список корзин вдвое больше
+2. для каждого узла каждой старой цепочки запомнить следующий
+3. посчитать новый номер корзины узла
+4. поставить узел в начало новой цепочки
+5. заменить старый список новым
+> Одно расширение стоит `O(n)`, но случается всё реже. Как и у обычного списка, добавление остаётся `O(1)` амортизированно.
+
+=== alg-q-204
+После расширения часть ключей пропала. Какая строка теряет хвост цепочки?
+---
+for node in old:
+    while node is not None:
+        b = node.key % len(buckets)
+        node.next = buckets[b] <-
+        buckets[b] = node
+        node = node.next
+> Ссылку переписали до того, как запомнили следующий узел. Цикл уходит в новую цепочку. Это та же ошибка, что и при развороте списка.
+
+=== text ## Как это сделано в .NET
+## Как это сделано в Python
+
+=== text `Dictionary<TKey, TValue>` тоже хранит цепочки, но без отдельных объектов-узлов: записи лежат в одном массиве, а ссылками служат их индексы. Памяти нужно меньше, и процессор читает её быстрее. Если размер известен заранее, его передают в конструктор: `new Dictionary<int, string>(40_000)`, и расширений не будет совсем.
+`dict` обходится без цепочек: если ячейка занята, он проверяет другую по особому правилу. Сами записи лежат в одном массиве в порядке добавления, а таблица хранит только их номера. Поэтому словарь помнит порядок, а памяти уходит меньше. Место заранее не заказывают, таблица растёт сама.
+
+=== alg-ex-039 starter
+commands = "5=10 12=20 5=11 5? 12? 19?"
+
+
+class Node:
+    def __init__(self, key, value, next):
+        self.key = key
+        self.value = value
+        self.next = next
+
+
+class Table:
+    def __init__(self):
+        self.buckets = [None] * 7
+        self.count = 0
+
+    def set(self, key, value):
+        b = key % len(self.buckets)
+        # найди ключ в цепочке
+        self.buckets[b] = Node(key, value, self.buckets[b])
+        self.count += 1
+
+    def get(self, key):
+        node = self.buckets[key % len(self.buckets)]
+        while node is not None:
+            if node.key == key:
+                return node.value
+            node = node.next
+        return "нет"
+
+
+table = Table()
+for command in commands.split():
+    if command.endswith("?"):
+        print(table.get(int(command[:-1])))
+    else:
+        key, value = command.split("=")
+        table.set(int(key), int(value))
+print(f"записей {table.count}")
+
+=== alg-ex-039 solution
+commands = "5=10 12=20 5=11 5? 12? 19?"
+
+
+class Node:
+    def __init__(self, key, value, next):
+        self.key = key
+        self.value = value
+        self.next = next
+
+
+class Table:
+    def __init__(self):
+        self.buckets = [None] * 7
+        self.count = 0
+
+    def set(self, key, value):
+        b = key % len(self.buckets)
+        node = self.buckets[b]
+        while node is not None:
+            if node.key == key:
+                node.value = value
+                return
+            node = node.next
+        self.buckets[b] = Node(key, value, self.buckets[b])
+        self.count += 1
+
+    def get(self, key):
+        node = self.buckets[key % len(self.buckets)]
+        while node is not None:
+            if node.key == key:
+                return node.value
+            node = node.next
+        return "нет"
+
+
+table = Table()
+for command in commands.split():
+    if command.endswith("?"):
+        print(table.get(int(command[:-1])))
+    else:
+        key, value = command.split("=")
+        table.set(int(key), int(value))
+print(f"записей {table.count}")
+
+=== alg-ex-039 statement
+Допиши `set`: если ключ уже есть в цепочке, замени значение, иначе добавь узел в начало. Команды: `ключ=значение` записывает, `ключ?` выводит значение или `нет`. В конце выводится число записей.
+
+=== alg-ex-039 hint 2
+Пройди цепочку корзины. Нашёлся тот же ключ — меняй `value` и выходи.
+
+=== alg-ex-039 hint 3
+node = self.buckets[b], затем while node is not None: если node.key == key, замени value и сделай return, иначе node = node.next
+
+=== alg-ex-040 starter
+class Node:
+    def __init__(self, key, next):
+        self.key = key
+        self.next = next
+
+
+def chain(node):
+    while node is not None:
+        yield node.key
+        node = node.next
+
+
+def grow(buckets):
+    bigger = [None] * (len(buckets) * 2)
+    bigger[: len(buckets)] = buckets
+    return bigger
+
+
+keys = [3, 7, 11, 15, 2, 6]
+buckets = [None] * 4
+for count, key in enumerate(keys):
+    if count == len(buckets):
+        buckets = grow(buckets)
+    b = key % len(buckets)
+    buckets[b] = Node(key, buckets[b])
+
+longest = max(len(list(chain(head))) for head in buckets)
+found = sum(key in chain(buckets[key % len(buckets)]) for key in keys)
+print(f"корзин {len(buckets)}, самая длинная {longest}, найдено {found}")
+
+=== alg-ex-040 solution
+class Node:
+    def __init__(self, key, next):
+        self.key = key
+        self.next = next
+
+
+def chain(node):
+    while node is not None:
+        yield node.key
+        node = node.next
+
+
+def grow(buckets):
+    bigger = [None] * (len(buckets) * 2)
+    for node in buckets:
+        while node is not None:
+            following = node.next
+            b = node.key % len(bigger)
+            node.next = bigger[b]
+            bigger[b] = node
+            node = following
+    return bigger
+
+
+keys = [3, 7, 11, 15, 2, 6]
+buckets = [None] * 4
+for count, key in enumerate(keys):
+    if count == len(buckets):
+        buckets = grow(buckets)
+    b = key % len(buckets)
+    buckets[b] = Node(key, buckets[b])
+
+longest = max(len(list(chain(head))) for head in buckets)
+found = sum(key in chain(buckets[key % len(buckets)]) for key in keys)
+print(f"корзин {len(buckets)}, самая длинная {longest}, найдено {found}")
+
+=== alg-ex-040 statement
+Допиши `grow`: удвой число корзин и перенеси каждый узел в новую корзину. Новых узлов не создавай. Программа выводит число корзин, самую длинную цепочку и число найденных ключей.
+
+=== alg-ex-040 hint 1
+Почему нельзя просто скопировать начала цепочек в новый список?
+
+=== alg-ex-040 hint 2
+Запомни `node.next` до того, как менять ссылку. Номер корзины считай от нового размера.
+
+=== alg-ex-040 hint 3
+following = node.next; b = node.key % len(bigger); node.next = bigger[b]; bigger[b] = node; node = following
+
+=== alg-ex-040 data
+[3, 7, 11, 15, 2, 6] ==> [1, 2]
+[3, 7, 11, 15, 2, 6] ==> [0, 4, 8, 12, 16, 20, 24, 28, 32]
+
+=== alg-ex-208 starter
+badges = [12, 7, 17, 4]
+rooms = [0] * 5
+
+for badge in badges:
+    room = -1
+    room = badge % len(rooms)
+    rooms[room] = badge
+    print(f"{badge}: {room}" if room >= 0 else f"{badge}: нет места")
+
+=== alg-ex-208 solution
+badges = [12, 7, 17, 4]
+rooms = [0] * 5
+
+for badge in badges:
+    room = -1
+    for step in range(len(rooms)):
+        r = (badge + step) % len(rooms)
+        if rooms[r] == 0:
+            room = r
+            rooms[r] = badge
+            break
+    print(f"{badge}: {room}" if room >= 0 else f"{badge}: нет места")
+
+=== alg-ex-208 statement
+Комната для бейджа — `badge % len(rooms)`. Если она занята, бери следующую по кругу. Если свободных нет, выведи `бейдж: нет места`, иначе `бейдж: номер комнаты`. Пустая комната хранит `0`.
+
+=== alg-ex-208 hint 2
+Сделай не больше `len(rooms)` попыток, номер комнаты считай как `(badge + step) % len(rooms)`.
+
+=== alg-ex-208 hint 3
+for step in range(len(rooms)): r = (badge + step) % len(rooms), и если rooms[r] == 0, занимай её
+
+=== alg-ex-208 data
+[12, 7, 17, 4] ==> [5, 10, 15, 20, 25, 30]
+[12, 7, 17, 4] ==> [9]

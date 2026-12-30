@@ -1,0 +1,134 @@
+=== text Когда кусок меньше шестнадцати элементов, сортировка в .NET сама переходит на вставки.
+Когда упорядоченный кусок совсем короткий, сортировка в V8 дополняет его вставками, а потом уже сливает.
+
+=== example 1
+const data = [7, 3, 9, 1];
+for (let i = 0; i < data.length - 1; i++) {
+    let min = i;
+    for (let j = i + 1; j < data.length; j++) {
+        if (data[j] < data[min]) min = j;
+    }
+    [data[i], data[min]] = [data[min], data[i]];
+    console.log(`${data.slice(0, i + 1).join(" ")} | ${data.slice(i + 1).join(" ")}`);
+}
+
+=== example 2
+const data = [7, 3, 9, 1];
+for (let i = 1; i < data.length; i++) {
+    const value = data[i];
+    let j = i - 1;
+    while (j >= 0 && data[j] > value) {
+        data[j + 1] = data[j];
+        j--;
+    }
+    data[j + 1] = value;
+    console.log(`${data.slice(0, i + 1).join(" ")} | ${data.slice(i + 1).join(" ")}`);
+}
+
+=== alg-q-221
+Какая строка читает элемент за границей массива?
+---
+const value = data[i];
+let j = i - 1;
+while (data[j] > value && j >= 0) { <-
+    data[j + 1] = data[j];
+    j--;
+}
+data[j + 1] = value;
+> Когда новый элемент меньше всех, `j` становится −1, и `data[-1]` читают раньше проверки. JavaScript не падает: `undefined > value` — это `false`. Но полагаться на это не стоит, в другом языке программа упадёт. Условие `j >= 0` ставят первым: `&&` тогда не вычисляет вторую часть.
+
+=== alg-q-222
+Сколько сдвигов сделают вставки, если на своём месте не стоит только один элемент?
+---
+for (const data of [[1, 2, 3, 5, 4], [5, 4, 3, 2, 1]]) {
+    let shifts = 0;
+    for (let i = 1; i < data.length; i++) {
+        const value = data[i];
+        let j = i - 1;
+        for (; j >= 0 && data[j] > value; j--, shifts++) data[j + 1] = data[j];
+        data[j + 1] = value;
+    }
+    console.log(shifts);
+}
+= 1
+= 10
+> Сдвигов столько же, сколько инверсий. На почти упорядоченных данных вставки стоят почти `O(n)`, а на перевёрнутых — `O(n²)`.
+
+=== alg-ex-043 starter
+const data = [29, 10, 14, 37, 13];
+let swaps = 0;
+
+for (let i = 0; i < data.length - 1; i++) {
+    let min = i;
+    if (data[i + 1] < data[min]) min = i + 1;
+    if (min !== i) {
+        [data[i], data[min]] = [data[min], data[i]];
+        swaps++;
+    }
+}
+
+console.log(data.join(" "));
+console.log(`обменов ${swaps}`);
+
+=== alg-ex-043 solution
+const data = [29, 10, 14, 37, 13];
+let swaps = 0;
+
+for (let i = 0; i < data.length - 1; i++) {
+    let min = i;
+    for (let j = i + 1; j < data.length; j++) {
+        if (data[j] < data[min]) min = j;
+    }
+    if (min !== i) {
+        [data[i], data[min]] = [data[min], data[i]];
+        swaps++;
+    }
+}
+
+console.log(data.join(" "));
+console.log(`обменов ${swaps}`);
+
+=== alg-ex-043 data
+[29, 10, 14, 37, 13] ==> [1, 2, 3]
+[29, 10, 14, 37, 13] ==> [2, 2, 1]
+
+=== alg-ex-044 starter
+const data = [1, 2, 4, 3, 5, 6];
+let shifts = 0;
+
+for (let i = 1; i < data.length; i++) {
+    const value = data[i];
+    let j = i - 1;
+    while (j >= 0) {
+        data[j + 1] = data[j];
+        j--;
+        shifts++;
+    }
+    data[j + 1] = value;
+}
+
+console.log(data.join(" "));
+console.log(`сдвигов ${shifts}`);
+
+=== alg-ex-044 solution
+const data = [1, 2, 4, 3, 5, 6];
+let shifts = 0;
+
+for (let i = 1; i < data.length; i++) {
+    const value = data[i];
+    let j = i - 1;
+    while (j >= 0 && data[j] > value) {
+        data[j + 1] = data[j];
+        j--;
+        shifts++;
+    }
+    data[j + 1] = value;
+}
+
+console.log(data.join(" "));
+console.log(`сдвигов ${shifts}`);
+
+=== alg-ex-044 data
+[1, 2, 4, 3, 5, 6] ==> [1, 2, 3]
+[1, 2, 4, 3, 5, 6] ==> [4, 3, 2, 1]
+[1, 2, 4, 3, 5, 6] ==> [5, 5, 5, 2]

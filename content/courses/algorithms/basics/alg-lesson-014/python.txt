@@ -1,0 +1,189 @@
+=== example 1
+from collections import deque
+
+queue = deque()
+queue.append("Кай")
+queue.append("Вера")
+print(f"обслужен {queue.popleft()}")
+queue.append("Марк")
+print(f"следующий {queue[0]}, всего {len(queue)}")
+
+=== alg-q-141
+Очередь сделали на обычном списке: ставят через `append`, забирают через `pop(0)`. Сколько стоит обслужить всех n гостей?
+- [x] `O(n²)`: каждое удаление сдвигает хвост
+- [ ] `O(n)`: гостей n, операций тоже n
+- [ ] `O(1)`: индекс 0 известен
+> Строк кода n, а сдвигов внутри `pop(0)` — около `n² / 2`.
+
+=== example 2
+class Ring:
+    def __init__(self, capacity):
+        self.buffer = [0] * capacity
+        self.head = 0
+        self.count = 0
+
+    def enqueue(self, value):
+        self.buffer[(self.head + self.count) % len(self.buffer)] = value
+        self.count += 1
+
+    def dequeue(self):
+        value = self.buffer[self.head]
+        self.head = (self.head + 1) % len(self.buffer)
+        self.count -= 1
+        return value
+
+
+ring = Ring(4)
+for value in [1, 2, 3]:
+    ring.enqueue(value)
+print(ring.dequeue())
+print(ring.dequeue())
+ring.enqueue(4)
+ring.enqueue(5)
+print(f"массив: {' '.join(map(str, ring.buffer))}, начало {ring.head}, всего {ring.count}")
+
+=== alg-q-142
+Ёмкость 5, начало в ячейке 3, занято 4. Куда ляжет следующий элемент и где он окажется по счёту?
+---
+capacity, head, count = 5, 3, 4
+print((head + count) % capacity)
+for i in range(count):
+    print(f"{i + 1}-й в ячейке {(head + i) % capacity}")
+= 2
+= 1-й в ячейке 3
+= 2-й в ячейке 4
+= 3-й в ячейке 0
+= 4-й в ячейке 1
+> Занятые ячейки — 3, 4, 0 и 1. Свободной осталась только ячейка 2.
+
+=== alg-q-143
+Буфер полон, а новое значение стёрло самое старое. Какой строки должно касаться исправление?
+---
+def enqueue(self, value):
+    self.buffer[(self.head + self.count) % len(self.buffer)] = value <-
+    self.count += 1
+> Перед записью нужна проверка `self.count == len(self.buffer)`. Дальше решают по задаче: отказать, увеличить массив или осознанно затереть старое.
+
+=== text `Enqueue` ставит в конец, `Dequeue` забирает из начала, `Peek` смотрит на первого. Порядок называют **FIFO**. Все операции стоят `O(1)`, хотя внутри снова массив. Как это возможно, если удаление из начала массива сдвигает хвост?
+`append` ставит в конец, `popleft` забирает из начала, `queue[0]` смотрит на первого. Порядок называют **FIFO**. Все операции стоят `O(1)`, а обычный список так не умеет: удаление из начала сдвигает весь хвост. Сделаем такую же быструю очередь на массиве сами.
+
+=== text `Queue<T>` при нехватке места выделяет массив побольше и перекладывает элементы по порядку. Буфер постоянного размера, который сам забывает старое, тоже полезен: так хранят последние показания датчика или историю кадров.
+`deque` при нехватке места добавляет новый кусок памяти, а старые не трогает. Буфер постоянного размера, который сам забывает старое, тоже полезен: так хранят последние показания датчика или историю кадров. Готовый вариант — `deque(maxlen=3)`.
+
+=== alg-ex-027 starter
+from collections import deque
+
+players = [("Кай", 3), ("Вера", 1), ("Марк", 2)]
+queue = deque(players)
+finished = []
+
+while queue:
+    name, turns = queue.popleft()
+    finished.append(name)
+
+print(", ".join(finished))
+
+=== alg-ex-027 solution
+from collections import deque
+
+players = [("Кай", 3), ("Вера", 1), ("Марк", 2)]
+queue = deque(players)
+finished = []
+
+while queue:
+    name, turns = queue.popleft()
+    if turns > 1:
+        queue.append((name, turns - 1))
+    else:
+        finished.append(name)
+
+print(", ".join(finished))
+
+=== alg-ex-027 hint 2
+Забирай первого через `popleft`, уменьшай число ходов и возвращай через `append`, если они остались.
+
+=== alg-ex-027 hint 3
+if turns > 1: queue.append((name, turns - 1)), иначе finished.append(name)
+
+=== alg-ex-028 starter
+readings = [5, 8, 6, 9, 7]
+buffer = [0] * 3
+head = count = 0
+
+for value in readings:
+    if count == len(buffer):
+        break
+    buffer[count] = value
+    count += 1
+
+last = [buffer[(head + i) % len(buffer)] for i in range(count)]
+print(*last, "| сумма", sum(last))
+
+=== alg-ex-028 solution
+readings = [5, 8, 6, 9, 7]
+buffer = [0] * 3
+head = count = 0
+
+for value in readings:
+    if count == len(buffer):
+        buffer[head] = value
+        head = (head + 1) % len(buffer)
+    else:
+        buffer[(head + count) % len(buffer)] = value
+        count += 1
+
+last = [buffer[(head + i) % len(buffer)] for i in range(count)]
+print(*last, "| сумма", sum(last))
+
+=== alg-ex-028 statement
+Храни последние показания в списке `buffer` постоянного размера, без `deque`. Когда место кончилось, новое значение заменяет самое старое. В конце выведи показания от старого к новому и сумму.
+
+=== alg-ex-028 hint 2
+Полный буфер: запиши на место `head` и передвинь `head`. Неполный: запиши в `(head + count) % len(buffer)` и увеличь `count`.
+
+=== alg-ex-028 hint 3
+buffer[head] = value, затем head = (head + 1) % len(buffer)
+
+=== alg-ex-028 data
+[5, 8, 6, 9, 7] ==> [5, 8]
+[5, 8, 6, 9, 7] ==> [1, 2, 3, 4, 5, 6, 7]
+[5, 8, 6, 9, 7] ==> [-4, 4, 0]
+
+=== alg-ex-203 starter
+arrive = [0, 2, 3, 20]
+cook = [5, 7, 4, 3]
+promise = 5
+free = 0
+late = 0
+
+for came, minutes in zip(arrive, cook):
+    start = free
+    free = start + minutes
+    wait = start - came
+    if wait > promise:
+        late += 1
+    print(wait, end=" ")
+print(f"| долго ждали: {late}")
+
+=== alg-ex-203 solution
+arrive = [0, 2, 3, 20]
+cook = [5, 7, 4, 3]
+promise = 5
+free = 0
+late = 0
+
+for came, minutes in zip(arrive, cook):
+    start = max(free, came)
+    free = start + minutes
+    wait = start - came
+    if wait > promise:
+        late += 1
+    print(wait, end=" ")
+print(f"| долго ждали: {late}")
+
+=== alg-ex-203 hint 3
+start = max(free, came)
+
+=== alg-ex-203 data
+[0, 2, 3, 20] ==> [0, 10, 20, 30]
+[0, 2, 3, 20] ==> [0, 0, 0, 0]

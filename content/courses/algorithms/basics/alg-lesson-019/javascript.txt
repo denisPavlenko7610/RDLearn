@@ -1,0 +1,196 @@
+=== example 1
+const byObject = new Map();
+byObject.set({ x: 3, y: 5 }, "погасла");
+console.log(byObject.has({ x: 3, y: 5 }));
+
+const byText = new Map();
+byText.set("3,5", "погасла");
+console.log(byText.has(`${3},${5}`));
+
+=== output 1
+false
+true
+
+=== alg-q-191
+Что делает `Map`, когда ищет строковый ключ?
+1. вычисляет хеш строки
+2. выбирает корзину по хешу
+3. сравнивает хеши записей в корзине с хешем ключа
+4. для совпавших сравнивает сами строки
+5. возвращает значение или undefined
+> Когда хеши разные, до сравнения строк дело не доходит. А для объектов сравнивать нечего: ключ совпадает только сам с собой.
+
+=== alg-q-192
+Клетку записали, а потом не нашли, хотя координаты те же. Какая строка виновата?
+---
+const cells = new Map();
+const key = {x: 3, y: 5};
+cells.set(key, "погасла");
+const found = cells.get({x: 3, y: 5}); <-
+console.log(found);
+> Здесь создан новый объект, а `Map` сравнивает объекты по ссылке. Нужен либо тот же `key`, либо ключ-строка вида `"3,5"`.
+
+=== example 2
+const panels = new Map();
+for (const label of ["A-7", "a-7", "B-1"]) {
+    const key = label.toLowerCase();
+    const panel = panels.get(key);
+    if (panel) panel.count++;
+    else panels.set(key, { label, count: 1 });
+}
+for (const { label, count } of panels.values()) console.log(`${label}: ${count}`);
+
+=== alg-q-193
+Равными считаем числа с одинаковым остатком от деления на 10. Какой ключ для `Map` верен?
+- [x] `x % 10`
+- [ ] `x`
+- [ ] `Math.floor(x / 10)`
+> У 3 и 13 ключ обязан совпасть. Вариант «всегда 0» тоже склеит равные, но вместе с ними и все остальные.
+
+=== alg-q-194
+Ключ собрали из координат, а потом поле поменяли. Найдётся ли запись?
+---
+const cell = {x: 1};
+const places = new Map([[`x${cell.x}`, "мост"]]);
+cell.x = 2;
+console.log(places.has(`x${cell.x}`));
+console.log(places.size);
+= false
+= 1
+> Ключ посчитали при добавлении, по старому значению. Новый ключ другой, а запись осталась под прежним. Поэтому то, из чего собран ключ, не меняют.
+
+=== text Обычный класс сравнивается по ссылке: два объекта разные, даже если поля совпали. У `record` компилятор сам написал `Equals` и `GetHashCode` по всем полям. Для ключа из нескольких значений подойдёт и кортеж: `Dictionary<(int, int), string>`.
+`Map` и `Set` сравнивают объекты и массивы по ссылке: два объекта разные, даже если поля совпали. Научить их другому нельзя, методов `equals` и `hashCode` в языке нет. Поэтому ключ из нескольких значений собирают в строку: строки сравниваются по содержимому.
+
+=== text Для своего типа пишут класс с `IEqualityComparer<T>`: в нём те же два метода и тот же договор. Например, для правила «без учёта пробелов» и `Equals`, и `GetHashCode` должны работать с очищенной строкой.
+Своё правило равенства — это функция, которая приводит значение к ключу: `toLowerCase()` убирает разницу в регистре, `replaceAll(" ", "")` — пробелы. Вызывать её надо и при записи, и при поиске, иначе договор нарушится.
+
+=== text бери `record struct` или кортеж.
+собирай строку, например `x + "," + y`.
+
+=== alg-ex-037 starter
+const log = "3,5 1,2 3,5 3,5";
+const counts = new Map();
+
+for (const item of log.split(" ")) {
+    const [x, y] = item.split(",").map(Number);
+    const cell = { x, y };
+    counts.set(cell, (counts.get(cell) ?? 0) + 1);
+}
+
+for (const [cell, count] of counts) console.log(`${JSON.stringify(cell)}: ${count}`);
+
+=== alg-ex-037 solution
+const log = "3,5 1,2 3,5 3,5";
+const counts = new Map();
+
+for (const item of log.split(" ")) {
+    const [x, y] = item.split(",").map(Number);
+    const cell = `(${x}, ${y})`;
+    counts.set(cell, (counts.get(cell) ?? 0) + 1);
+}
+
+for (const [cell, count] of counts) console.log(`${cell}: ${count}`);
+
+=== alg-ex-037 statement
+Программа считает, сколько раз погасла каждая клетка, но не узнаёт повторы. Сделай так, чтобы клетки с одинаковыми координатами считались одним ключом, и выведи клетки в порядке первого появления: `(x, y): количество`.
+
+=== alg-ex-037 hint 1
+Чем `Map` сравнивает два объекта?
+
+=== alg-ex-037 hint 2
+Собери из координат строку: одинаковые строки `Map` считает одним ключом.
+
+=== alg-ex-037 hint 3
+Ключ — шаблонная строка из скобки, x, запятой с пробелом, y и скобки. Её же и печатай.
+
+=== alg-ex-038 starter
+const labels = "A-7 a7 A7 B-1".split(" ");
+const panels = new Map();
+
+function keyOf(label) {
+    return label.toUpperCase();
+}
+
+for (const label of labels) {
+    const key = keyOf(label);
+    const panel = panels.get(key);
+    if (panel) panel.count++;
+    else panels.set(key, { label, count: 1 });
+}
+
+console.log(`панелей ${panels.size}`);
+for (const { label, count } of panels.values()) console.log(`${label}: ${count}`);
+
+=== alg-ex-038 solution
+const labels = "A-7 a7 A7 B-1".split(" ");
+const panels = new Map();
+
+function keyOf(label) {
+    return label.replaceAll("-", "").toUpperCase();
+}
+
+for (const label of labels) {
+    const key = keyOf(label);
+    const panel = panels.get(key);
+    if (panel) panel.count++;
+    else panels.set(key, { label, count: 1 });
+}
+
+console.log(`панелей ${panels.size}`);
+for (const { label, count } of panels.values()) console.log(`${label}: ${count}`);
+
+=== alg-ex-038 statement
+Подписи считаются одинаковыми, если совпадают без учёта регистра и дефисов. Исправь `keyOf` так, чтобы у равных подписей ключ был один, и выведи число разных панелей и число записей для каждой.
+
+=== alg-ex-038 hint 1
+Какие подписи считаются равными? Что у них общего?
+
+=== alg-ex-038 hint 2
+Ключ должен получаться из строки, очищенной по всем правилам равенства сразу: и регистр, и дефисы.
+
+=== alg-ex-038 hint 3
+return label.replaceAll("-", "").toUpperCase();
+
+=== alg-ex-207 starter
+const calls = "Orion MAST orion Kai mast ORION".split(" ");
+const heard = new Set();
+let repeats = 0;
+
+for (const call of calls) {
+    const key = call;
+    if (heard.has(key)) {
+        repeats++;
+    } else {
+        heard.add(key);
+        console.log(call);
+    }
+}
+
+console.log(`повторов ${repeats}`);
+
+=== alg-ex-207 solution
+const calls = "Orion MAST orion Kai mast ORION".split(" ");
+const heard = new Set();
+let repeats = 0;
+
+for (const call of calls) {
+    const key = call.toLowerCase();
+    if (heard.has(key)) {
+        repeats++;
+    } else {
+        heard.add(key);
+        console.log(call);
+    }
+}
+
+console.log(`повторов ${repeats}`);
+
+=== alg-ex-207 hint 1
+Что положить в множество, чтобы `Kai` и `KAI` для него совпали?
+
+=== alg-ex-207 hint 2
+В множестве храни позывной в одном регистре, а печатай исходный.
+
+=== alg-ex-207 hint 3
+const key = call.toLowerCase();

@@ -1,0 +1,200 @@
+=== example 1
+left, right = [2, 5, 9], [1, 5, 7]
+merged = []
+l = r = 0
+while len(merged) < len(left) + len(right):
+    take_left = r == len(right) or (l < len(left) and left[l] <= right[r])
+    if take_left:
+        merged.append(left[l])
+        l += 1
+    else:
+        merged.append(right[r])
+        r += 1
+    print(f"из {'левого' if take_left else 'правого'}: {merged[-1]}")
+
+=== example 2
+def sort(items, start, end):
+    if end - start < 2:
+        return
+    middle = (start + end) // 2
+    sort(items, start, middle)
+    sort(items, middle, end)
+
+    merged = []
+    l, r = start, middle
+    while len(merged) < end - start:
+        if r == end or (l < middle and items[l] <= items[r]):
+            merged.append(items[l])
+            l += 1
+        else:
+            merged.append(items[r])
+            r += 1
+    items[start:end] = merged
+    print(f"слили {start}..{end - 1}:", *merged)
+
+
+data = [5, 2, 8, 1]
+sort(data, 0, len(data))
+print(*data)
+
+=== alg-q-232
+В каком порядке работает `sort` для списка из четырёх элементов?
+1. отсортировать первые два
+2. отсортировать последние два
+3. слить обе половины
+> Каждая из первых двух строк — та же функция, только на меньшем отрезке. Рекурсию подробнее разберёт модуль 7.
+
+=== alg-q-233
+Сколько уровней у списка на миллион элементов?
+---
+levels = 0
+size = 1
+while size < 1_000_000:
+    size *= 2
+    levels += 1
+print(levels)
+= 20
+> Двадцать проходов по миллиону — это 20 миллионов действий. У пузырька было бы 500 миллиардов.
+
+=== text Граница `to` в отрезок не входит. Так половины `[from, middle)` и `[middle, to)` стыкуются без «плюс один».
+Граница `end` в отрезок не входит, как и в срезах. Так половины `[start, middle)` и `[middle, end)` стыкуются без «плюс один».
+
+=== alg-ex-045 starter
+left = [2, 5, 9]
+right = [1, 5, 7, 12, 15]
+merged = []
+l = r = 0
+
+while l < len(left) and r < len(right):
+    if left[l] <= right[r]:
+        merged.append(left[l])
+        l += 1
+    else:
+        merged.append(right[r])
+        r += 1
+
+print(*merged)
+
+=== alg-ex-045 solution
+left = [2, 5, 9]
+right = [1, 5, 7, 12, 15]
+merged = []
+l = r = 0
+
+while l < len(left) and r < len(right):
+    if left[l] <= right[r]:
+        merged.append(left[l])
+        l += 1
+    else:
+        merged.append(right[r])
+        r += 1
+merged += left[l:]
+merged += right[r:]
+
+print(*merged)
+
+=== alg-ex-045 hint 2
+После цикла допиши остатки обоих списков: у того, который кончился, остаток пустой.
+
+=== alg-ex-045 hint 3
+merged += left[l:], затем merged += right[r:]
+
+=== alg-ex-045 explanation
+Один из двух остатков всегда пуст. Всего `n + m` шагов.
+
+=== alg-ex-045 data
+[2, 5, 9] ==> [1]
+[2, 5, 9] ==> [10, 20]
+[2, 5, 9] ==> [-7, -7, 3]
+
+=== alg-ex-046 starter
+items = [("B", 2045), ("A", 2031), ("C", 2045), ("D", 2031)]
+
+
+def sort(start, end):
+    if end - start < 2:
+        return
+    middle = (start + end) // 2
+    sort(start, middle)
+    sort(middle, end)
+
+    merged = []
+    l, r = start, middle
+    while len(merged) < end - start:
+        take_left = r == end or (l < middle and items[l][1] < items[r][1])
+        if take_left:
+            merged.append(items[l])
+            l += 1
+        else:
+            merged.append(items[r])
+            r += 1
+    items[start:end] = merged
+
+
+sort(0, len(items))
+print(*[f"{name}{year}" for name, year in items])
+
+=== alg-ex-046 solution
+items = [("B", 2045), ("A", 2031), ("C", 2045), ("D", 2031)]
+
+
+def sort(start, end):
+    if end - start < 2:
+        return
+    middle = (start + end) // 2
+    sort(start, middle)
+    sort(middle, end)
+
+    merged = []
+    l, r = start, middle
+    while len(merged) < end - start:
+        take_left = r == end or (l < middle and items[l][1] <= items[r][1])
+        if take_left:
+            merged.append(items[l])
+            l += 1
+        else:
+            merged.append(items[r])
+            r += 1
+    items[start:end] = merged
+
+
+sort(0, len(items))
+print(*[f"{name}{year}" for name, year in items])
+
+=== alg-ex-046 hint 3
+take_left = r == end or (l < middle and items[l][1] <= items[r][1])
+
+=== alg-ex-210 starter
+pump = [3, 7, 7, 20]
+valve = [2, 7, 19]
+p = v = 0
+
+while p < len(pump) or v < len(valve):
+    take_pump = p < len(pump)
+    if take_pump:
+        print(f"{pump[p]} насос")
+        p += 1
+    else:
+        print(f"{valve[v]} клапан")
+        v += 1
+
+=== alg-ex-210 solution
+pump = [3, 7, 7, 20]
+valve = [2, 7, 19]
+p = v = 0
+
+while p < len(pump) or v < len(valve):
+    take_pump = v == len(valve) or (p < len(pump) and pump[p] <= valve[v])
+    if take_pump:
+        print(f"{pump[p]} насос")
+        p += 1
+    else:
+        print(f"{valve[v]} клапан")
+        v += 1
+
+=== alg-ex-210 hint 3
+take_pump = v == len(valve) or (p < len(pump) and pump[p] <= valve[v])
+
+=== alg-ex-210 data
+[3, 7, 7, 20] ==> [30]
+[3, 7, 7, 20] ==> [1, 2]

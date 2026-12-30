@@ -1,0 +1,296 @@
+=== text `OrderBy(...).Take(10)` в .NET уже сам делает похожее. А равные элементы `Array.Sort` может поменять местами, `OrderBy` нет.
+Готовой кучи в JavaScript нет, поэтому берут пакет или пишут её сами, как в этом уроке. А равные элементы `sort` никогда не меняет местами.
+
+=== alg-q-251
+Как найти родителя элемента с индексом `i`?
+---
+const parent = [[Math.floor((i - 1) / 2)|Math.floor(i / 2)|Math.floor((i + 1) / 2)]];
+> Проверь на детях нуля: для 1 и 2 получается 0. Формула `i / 2` ошибётся уже на двойке.
+
+=== example 1
+const heap = [2, 7, 5, 3, 6];
+let i = 0;
+while (true) {
+    console.log(heap.join(" "));
+    let child = 2 * i + 1;
+    if (child >= heap.length) break;
+    if (child + 1 < heap.length && heap[child + 1] > heap[child]) child++;
+    if (heap[i] >= heap[child]) break;
+    [heap[i], heap[child]] = [heap[child], heap[i]];
+    i = child;
+}
+
+=== alg-q-253
+Расставь шаги сортировки кучей.
+1. просеять элементы от последнего родителя к корню: массив стал кучей
+2. поменять корень с последним элементом кучи
+3. уменьшить кучу на один элемент
+4. просеять новый корень
+5. повторять со второго шага, пока в куче больше одного элемента
+> Построение кучи стоит `O(n)`, а потом `n` раз просеивание по `O(log n)`. Всего `O(n log n)` в любом случае и `O(1)` лишней памяти.
+
+=== example 2
+const crew = [
+    { name: "Кай", shift: 2 },
+    { name: "Вера", shift: 1 },
+    { name: "Марк", shift: 2 },
+    { name: "Иона", shift: 1 },
+];
+
+const byShift = crew.toSorted((a, b) => a.shift - b.shift || (a.name < b.name ? -1 : 1));
+console.log(byShift.map(person => person.name).join(", "));
+
+const numbers = [5, 2, 8, 10];
+console.log(numbers.toSorted().join(" "));
+console.log(numbers.toSorted((a, b) => a - b).join(" "));
+
+=== output 2
+Вера, Иона, Кай, Марк
+10 2 5 8
+2 5 8 10
+
+=== text А после неё посмотрим, что уже лежит в .NET и чем оно отличается.
+А после неё посмотрим, что уже есть в JavaScript и где там ловушка.
+
+=== text ## Что уже есть в .NET
+## Что уже есть в JavaScript
+
+=== text `Array.Sort` и `List<T>.Sort` соединяют три алгоритма: быструю сортировку, вставки на коротких кусках и кучу, если деление пошло плохо. Худший случай — `O(n log n)`, порядок равных не обещан. `OrderBy` устойчив, зато создаёт новую последовательность.
+`sort` меняет массив на месте, `toSorted` создаёт новый. Обе сохраняют порядок равных и стоят `O(n log n)`. Ловушка видна в примере: без функции сравнения числа сортируются как строки, поэтому 10 оказалось раньше 2. Для чисел всегда передают `(a, b) => a - b`. Готовой кучи в языке нет.
+
+=== text - `Array.Sort` не обещает порядка равных, `OrderBy` обещает.
+- `sort` сохраняет порядок равных, а для чисел ему нужна функция сравнения.
+
+=== alg-ex-049 starter
+const heap = [3, 9, 2, 1, 4, 5];
+
+function siftDown(i) {
+    while (2 * i + 1 < heap.length) {
+        let child = 2 * i + 1;
+        [heap[i], heap[child]] = [heap[child], heap[i]];
+        i = child;
+    }
+}
+
+for (let i = Math.floor(heap.length / 2) - 1; i >= 0; i--) siftDown(i);
+
+const valid = heap.every((value, i) => i === 0 || heap[Math.floor((i - 1) / 2)] >= value);
+console.log(heap.join(" "));
+console.log(`куча: ${valid}`);
+
+=== alg-ex-049 solution
+const heap = [3, 9, 2, 1, 4, 5];
+
+function siftDown(i) {
+    while (2 * i + 1 < heap.length) {
+        let child = 2 * i + 1;
+        if (child + 1 < heap.length && heap[child + 1] > heap[child]) child++;
+        if (heap[i] >= heap[child]) break;
+        [heap[i], heap[child]] = [heap[child], heap[i]];
+        i = child;
+    }
+}
+
+for (let i = Math.floor(heap.length / 2) - 1; i >= 0; i--) siftDown(i);
+
+const valid = heap.every((value, i) => i === 0 || heap[Math.floor((i - 1) / 2)] >= value);
+console.log(heap.join(" "));
+console.log(`куча: ${valid}`);
+
+=== alg-ex-049 statement
+Допиши `siftDown`: опускай элемент, пока он меньше большего из детей. Программа построит кучу, выведет её и проверит, что каждый родитель не меньше детей.
+
+=== alg-ex-049 output output
+9 4 5 1 3 2
+куча: true
+
+=== alg-ex-049 output other-data
+7 5 6 4 2 1 3
+куча: true
+
+=== alg-ex-049 output other-data-2
+2 1
+куча: true
+
+=== alg-ex-049 hint 3
+if (child + 1 < heap.length && heap[child + 1] > heap[child]) child++;
+
+=== alg-ex-049 data
+[3, 9, 2, 1, 4, 5] ==> [1, 2, 3, 4, 5, 6, 7]
+[3, 9, 2, 1, 4, 5] ==> [1, 2]
+
+=== alg-ex-050 starter
+const n = 64;
+let comparisons = 0;
+
+function less(a, b) {
+    comparisons++;
+    return a < b;
+}
+
+function swap(data, a, b) {
+    [data[a], data[b]] = [data[b], data[a]];
+}
+
+function insertionSort(data) {
+    for (let i = 1; i < data.length; i++) {
+        for (let j = i; j > 0 && less(data[j], data[j - 1]); j--) swap(data, j, j - 1);
+    }
+}
+
+function siftDown(data, i, size) {
+    while (2 * i + 1 < size) {
+        let child = 2 * i + 1;
+        if (child + 1 < size && less(data[child], data[child + 1])) child++;
+        if (!less(data[i], data[child])) break;
+        swap(data, i, child);
+        i = child;
+    }
+}
+
+function heapSort(data) {
+    for (let i = Math.floor(data.length / 2) - 1; i >= 0; i--) siftDown(data, i, data.length);
+}
+
+function count(sort, data) {
+    const copy = [...data];
+    comparisons = 0;
+    sort(copy);
+    if (copy.some((value, i) => i > 0 && copy[i - 1] > value)) console.log("порядок неверный");
+    return comparisons;
+}
+
+function compare(name, data) {
+    console.log(`${name}: вставки ${count(insertionSort, data)}, куча ${count(heapSort, data)}`);
+}
+
+const indexes = Array.from({ length: n }, (_, i) => i);
+compare("готовый", indexes);
+compare("обратный", indexes.toReversed());
+compare(
+    "вперемешку",
+    indexes.map(i => (i * 7919) % 1009),
+);
+
+=== alg-ex-050 solution
+const n = 64;
+let comparisons = 0;
+
+function less(a, b) {
+    comparisons++;
+    return a < b;
+}
+
+function swap(data, a, b) {
+    [data[a], data[b]] = [data[b], data[a]];
+}
+
+function insertionSort(data) {
+    for (let i = 1; i < data.length; i++) {
+        for (let j = i; j > 0 && less(data[j], data[j - 1]); j--) swap(data, j, j - 1);
+    }
+}
+
+function siftDown(data, i, size) {
+    while (2 * i + 1 < size) {
+        let child = 2 * i + 1;
+        if (child + 1 < size && less(data[child], data[child + 1])) child++;
+        if (!less(data[i], data[child])) break;
+        swap(data, i, child);
+        i = child;
+    }
+}
+
+function heapSort(data) {
+    for (let i = Math.floor(data.length / 2) - 1; i >= 0; i--) siftDown(data, i, data.length);
+    for (let size = data.length - 1; size > 0; size--) {
+        swap(data, 0, size);
+        siftDown(data, 0, size);
+    }
+}
+
+function count(sort, data) {
+    const copy = [...data];
+    comparisons = 0;
+    sort(copy);
+    if (copy.some((value, i) => i > 0 && copy[i - 1] > value)) console.log("порядок неверный");
+    return comparisons;
+}
+
+function compare(name, data) {
+    console.log(`${name}: вставки ${count(insertionSort, data)}, куча ${count(heapSort, data)}`);
+}
+
+const indexes = Array.from({ length: n }, (_, i) => i);
+compare("готовый", indexes);
+compare("обратный", indexes.toReversed());
+compare(
+    "вперемешку",
+    indexes.map(i => (i * 7919) % 1009),
+);
+
+=== alg-ex-050 statement
+Сравни вставки и кучу на трёх наборах: упорядоченный, обратный и вперемешку. Допиши сортировку кучей, считая сравнения через `less`. Программа выведет число сравнений для каждого набора и предупредит, если порядок неверный.
+
+=== alg-ex-050 output output
+готовый: вставки 63, куча 593
+обратный: вставки 2016, куча 525
+вперемешку: вставки 1079, куча 576
+
+=== alg-ex-050 output other-data
+готовый: вставки 199, куча 2587
+обратный: вставки 19900, куча 2275
+вперемешку: вставки 10324, куча 2460
+
+=== alg-ex-050 output other-data-2
+готовый: вставки 2, куча 3
+обратный: вставки 3, куча 3
+вперемешку: вставки 3, куча 3
+
+=== alg-ex-050 hint 3
+for (let size = data.length - 1; size > 0; size--) { swap(data, 0, size); siftDown(data, 0, size); }
+
+=== alg-ex-050 data
+n = 64 ==> n = 200
+n = 64 ==> n = 3
+
+=== alg-ex-212 starter
+const list = "Kai 2 5, Zoya 1 3, Mark 1 9, Dasha 1 3";
+const crew = list.split(", ").map(person => {
+    const [name, shift, years] = person.split(" ");
+    return { name, shift: Number(shift), years: Number(years) };
+});
+
+crew.sort((a, b) => {
+    return a.shift - b.shift;
+});
+
+for (const { name, shift, years } of crew) console.log(`${shift} ${name} ${years}`);
+
+=== alg-ex-212 solution
+const list = "Kai 2 5, Zoya 1 3, Mark 1 9, Dasha 1 3";
+const crew = list.split(", ").map(person => {
+    const [name, shift, years] = person.split(" ");
+    return { name, shift: Number(shift), years: Number(years) };
+});
+
+crew.sort((a, b) => {
+    if (a.shift !== b.shift) return a.shift - b.shift;
+    if (a.years !== b.years) return b.years - a.years;
+    return a.name < b.name ? -1 : 1;
+});
+
+for (const { name, shift, years } of crew) console.log(`${shift} ${name} ${years}`);
+
+=== alg-ex-212 statement
+Отсортируй дежурных: по смене по возрастанию, внутри смены по стажу по убыванию, при равном стаже по имени. Выведи по одному в строке: `смена имя стаж`.
+
+=== alg-ex-212 hint 3
+if (a.shift !== b.shift) return a.shift - b.shift; if (a.years !== b.years) return b.years - a.years;
+
+=== alg-ex-212 explanation
+Для порядка по убыванию меняют местами `a` и `b`. Строки вычитать нельзя, их сравнивают через `<`.
+
+=== alg-ex-212 data
+"Kai 2 5, Zoya 1 3, Mark 1 9, Dasha 1 3" ==> "b 1 1, a 1 1"
+"Kai 2 5, Zoya 1 3, Mark 1 9, Dasha 1 3" ==> "x 3 1, y 2 1, z 2 7"

@@ -1,0 +1,169 @@
+=== text убрать повторы = new HashSet<T>(list)
+убрать повторы = set(items)
+
+=== example 1
+seen = set()
+for book in ["атлас", "атлас"]:
+    is_new = book not in seen
+    seen.add(book)
+    print(is_new)
+print(len(seen), "роман" in seen)
+
+=== alg-q-171
+Что поставить в условие и перед `append`, чтобы остались только первые появления?
+---
+seen = set()
+for id in ids:
+    if [[id not in seen|id in seen|id not in unique]]:
+        seen.add(id)
+        unique.append(id)
+> `id in seen` оставило бы только повторы. А `id not in unique` ответит верно, но каждый раз просматривает весь список, и вместо `O(n)` выйдет `O(n²)`.
+
+=== example 2
+catalog = {7, 3, 9, 3}
+found = {3, 5, 7}
+
+print("в обоих:", *sorted(catalog & found))
+print("пропали:", *sorted(catalog - found))
+print("всего:", *sorted(catalog | found))
+
+=== alg-q-172
+Множества можно и сравнивать. Что ответит программа?
+---
+a = {1, 2, 2, 3}
+print(a == {3, 1, 2})
+print(a <= {1, 2})
+print(not a.isdisjoint({9, 3}))
+= True
+= False
+= True
+> Порядок и повторы не важны, сравнивается состав. Подмножеством `{1, 2}` набор не является: мешает тройка. `isdisjoint` проверяет, что общего нет.
+
+=== text `Add` возвращает `true`, только если такого элемента ещё не было. Поэтому отдельная проверка `Contains` перед `Add` лишняя.
+`add` ничего не возвращает и на повтор не жалуется, поэтому новизну проверяют заранее, оператором `in`. Обе операции стоят `O(1)` в среднем. Пустое множество пишут `set()`: фигурные скобки `{}` — это пустой словарь.
+
+=== text - `Add` сам сообщает, новый ли элемент.
+- `in` за `O(1)` отвечает, был ли такой элемент.
+
+=== alg-ex-033 starter
+ids = [7, 3, 7, 9, 3, 7]
+unique = []
+repeated = []
+seen = set()
+reported = set()
+
+for id in ids:
+    seen.add(id)
+    unique.append(id)
+
+print("опись:", *unique)
+print("повторы:", *(repeated or ["нет"]))
+
+=== alg-ex-033 solution
+ids = [7, 3, 7, 9, 3, 7]
+unique = []
+repeated = []
+seen = set()
+reported = set()
+
+for id in ids:
+    if id not in seen:
+        seen.add(id)
+        unique.append(id)
+    elif id not in reported:
+        reported.add(id)
+        repeated.append(id)
+
+print("опись:", *unique)
+print("повторы:", *(repeated or ["нет"]))
+
+=== alg-ex-033 hint 1
+Как за одну проверку узнать, встречался ли номер раньше?
+
+=== alg-ex-033 hint 3
+if id not in seen: добавь в seen и unique; elif id not in reported: добавь в reported и repeated
+
+=== alg-ex-033 data
+[7, 3, 7, 9, 3, 7] ==> [1, 2, 3]
+[7, 3, 7, 9, 3, 7] ==> [5, 5, 5, 5]
+
+=== alg-ex-034 starter
+catalog = [7, 3, 9, 3]
+found = [3, 5, 7, 3]
+common = []
+checks = 0
+
+for id in found:
+    for other in catalog:
+        checks += 1
+        if id == other:
+            common.append(id)
+
+print(f"общие: {' '.join(map(str, common))}")
+print(f"проверок {checks}")
+
+=== alg-ex-034 solution
+catalog = [7, 3, 9, 3]
+found = [3, 5, 7, 3]
+common = []
+checks = 0
+
+left = set(catalog)
+for id in found:
+    checks += 1
+    if id in left:
+        left.remove(id)
+        common.append(id)
+
+print(f"общие: {' '.join(map(str, common))}")
+print(f"проверок {checks}")
+
+=== alg-ex-034 hint 3
+if id in left: left.remove(id), затем common.append(id)
+
+=== alg-ex-034 explanation
+После удаления второй раз тот же номер уже не найдётся.
+
+=== alg-ex-034 data
+[3, 5, 7, 3] ==> [9, 7, 3]
+[3, 5, 7, 3] ==> [1, 2]
+
+=== alg-ex-206 starter
+hours = {14, 3, 5, 4, 13, 6, 3}
+best = 0
+start = 0
+
+for hour in hours:
+    length = 1
+    if length > best or (length == best and hour < start):
+        best = length
+        start = hour
+
+print(f"с {start}, подряд {best}")
+
+=== alg-ex-206 solution
+hours = {14, 3, 5, 4, 13, 6, 3}
+best = 0
+start = 0
+
+for hour in hours:
+    if hour - 1 in hours:
+        continue
+    length = 1
+    while hour + length in hours:
+        length += 1
+    if length > best or (length == best and hour < start):
+        best = length
+        start = hour
+
+print(f"с {start}, подряд {best}")
+
+=== alg-ex-206 statement
+В множестве `hours` — номера тихих часов, порядок не важен. Найди длину самой длинной цепочки идущих подряд часов и её первый час. При равенстве выбери цепочку с меньшим началом. Сортировать нельзя.
+
+=== alg-ex-206 hint 3
+if hour - 1 in hours: continue, затем while hour + length in hours: length += 1
+
+=== alg-ex-206 data
+{14, 3, 5, 4, 13, 6, 3} ==> {9, 1, 5}
+{14, 3, 5, 4, 13, 6, 3} ==> {2, 1, 8, 7}

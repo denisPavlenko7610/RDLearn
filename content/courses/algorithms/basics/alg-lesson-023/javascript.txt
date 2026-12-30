@@ -1,0 +1,172 @@
+=== example 1
+const left = [2, 5, 9];
+const right = [1, 5, 7];
+const merged = [];
+let l = 0;
+let r = 0;
+while (merged.length < left.length + right.length) {
+    const takeLeft = r === right.length || (l < left.length && left[l] <= right[r]);
+    const value = takeLeft ? left[l++] : right[r++];
+    merged.push(value);
+    console.log(`из ${takeLeft ? "левого" : "правого"}: ${value}`);
+}
+
+=== example 2
+function sort(items, from, to) {
+    if (to - from < 2) return;
+    const middle = Math.floor((from + to) / 2);
+    sort(items, from, middle);
+    sort(items, middle, to);
+
+    const merged = [];
+    let l = from;
+    let r = middle;
+    while (merged.length < to - from) {
+        const takeLeft = r === to || (l < middle && items[l] <= items[r]);
+        merged.push(takeLeft ? items[l++] : items[r++]);
+    }
+    items.splice(from, merged.length, ...merged);
+    console.log(`слили ${from}..${to - 1}: ${merged.join(" ")}`);
+}
+
+const data = [5, 2, 8, 1];
+sort(data, 0, data.length);
+console.log(data.join(" "));
+
+=== alg-q-232
+В каком порядке работает `sort` для массива из четырёх элементов?
+1. отсортировать первые два
+2. отсортировать последние два
+3. слить обе половины
+> Каждая из первых двух строк — та же функция, только на меньшем отрезке. Рекурсию подробнее разберёт модуль 7.
+
+=== alg-q-233
+Сколько уровней у массива на миллион элементов?
+---
+let levels = 0;
+for (let size = 1; size < 1_000_000; size *= 2) levels++;
+console.log(levels);
+= 20
+> Двадцать проходов по миллиону — это 20 миллионов действий. У пузырька было бы 500 миллиардов.
+
+=== alg-ex-045 starter
+const left = [2, 5, 9];
+const right = [1, 5, 7, 12, 15];
+const merged = [];
+let l = 0;
+let r = 0;
+
+while (l < left.length && r < right.length)
+    merged.push(left[l] <= right[r] ? left[l++] : right[r++]);
+
+console.log(merged.join(" "));
+
+=== alg-ex-045 solution
+const left = [2, 5, 9];
+const right = [1, 5, 7, 12, 15];
+const merged = [];
+let l = 0;
+let r = 0;
+
+while (l < left.length && r < right.length)
+    merged.push(left[l] <= right[r] ? left[l++] : right[r++]);
+while (l < left.length) merged.push(left[l++]);
+while (r < right.length) merged.push(right[r++]);
+
+console.log(merged.join(" "));
+
+=== alg-ex-045 hint 3
+while (l < left.length) merged.push(left[l++]); и так же для right.
+
+=== alg-ex-045 data
+[2, 5, 9] ==> [1]
+[2, 5, 9] ==> [10, 20]
+[2, 5, 9] ==> [-7, -7, 3]
+
+=== alg-ex-046 starter
+const log = "B 2045, A 2031, C 2045, D 2031";
+const items = log.split(", ").map(record => {
+    const [name, year] = record.split(" ");
+    return { name, year: Number(year) };
+});
+
+function sort(from, to) {
+    if (to - from < 2) return;
+    const middle = Math.floor((from + to) / 2);
+    sort(from, middle);
+    sort(middle, to);
+
+    const merged = [];
+    let l = from;
+    let r = middle;
+    while (merged.length < to - from) {
+        const takeLeft = r === to || (l < middle && items[l].year < items[r].year);
+        merged.push(takeLeft ? items[l++] : items[r++]);
+    }
+    items.splice(from, merged.length, ...merged);
+}
+
+sort(0, items.length);
+console.log(items.map(({ name, year }) => name + year).join(" "));
+
+=== alg-ex-046 solution
+const log = "B 2045, A 2031, C 2045, D 2031";
+const items = log.split(", ").map(record => {
+    const [name, year] = record.split(" ");
+    return { name, year: Number(year) };
+});
+
+function sort(from, to) {
+    if (to - from < 2) return;
+    const middle = Math.floor((from + to) / 2);
+    sort(from, middle);
+    sort(middle, to);
+
+    const merged = [];
+    let l = from;
+    let r = middle;
+    while (merged.length < to - from) {
+        const takeLeft = r === to || (l < middle && items[l].year <= items[r].year);
+        merged.push(takeLeft ? items[l++] : items[r++]);
+    }
+    items.splice(from, merged.length, ...merged);
+}
+
+sort(0, items.length);
+console.log(items.map(({ name, year }) => name + year).join(" "));
+
+=== alg-ex-046 hint 3
+const takeLeft = r === to || (l < middle && items[l].year <= items[r].year);
+
+=== alg-ex-046 data
+"B 2045, A 2031, C 2045, D 2031" ==> "x 1, y 1, z 1"
+"B 2045, A 2031, C 2045, D 2031" ==> "a 3, b 2, c 1, d 2, e 3"
+
+=== alg-ex-210 starter
+const pump = [3, 7, 7, 20];
+const valve = [2, 7, 19];
+let p = 0;
+let v = 0;
+
+while (p < pump.length || v < valve.length) {
+    const takePump = p < pump.length;
+    console.log(takePump ? `${pump[p++]} насос` : `${valve[v++]} клапан`);
+}
+
+=== alg-ex-210 solution
+const pump = [3, 7, 7, 20];
+const valve = [2, 7, 19];
+let p = 0;
+let v = 0;
+
+while (p < pump.length || v < valve.length) {
+    const takePump = v === valve.length || (p < pump.length && pump[p] <= valve[v]);
+    console.log(takePump ? `${pump[p++]} насос` : `${valve[v++]} клапан`);
+}
+
+=== alg-ex-210 hint 3
+const takePump = v === valve.length || (p < pump.length && pump[p] <= valve[v]);
+
+=== alg-ex-210 data
+[3, 7, 7, 20] ==> [30]
+[3, 7, 7, 20] ==> [1, 2]

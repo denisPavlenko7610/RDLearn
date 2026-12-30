@@ -1,0 +1,261 @@
+=== example 1
+#include <iostream>
+#include <queue>
+#include <string>
+
+int main() {
+    std::queue<std::string> queue;
+    queue.push("Кай");
+    queue.push("Вера");
+    std::cout << "обслужен " << queue.front() << '\n';
+    queue.pop();
+    queue.push("Марк");
+    std::cout << "следующий " << queue.front() << ", всего " << queue.size() << '\n';
+}
+
+=== alg-q-141
+Очередь сделали на `std::vector`: ставят через `push_back`, забирают через `erase(begin())`. Сколько стоит обслужить всех n гостей?
+- [x] `O(n²)`: каждое удаление сдвигает хвост
+- [ ] `O(n)`: гостей n, операций тоже n
+- [ ] `O(1)`: начало известно
+> Строк кода n, а сдвигов внутри `erase` — около `n² / 2`.
+
+=== example 2
+#include <array>
+#include <iostream>
+
+struct Ring {
+    std::array<int, 4> buffer{};
+    std::size_t head = 0, count = 0;
+
+    void enqueue(int value) {
+        buffer[(head + count) % buffer.size()] = value;
+        count++;
+    }
+
+    int dequeue() {
+        int value = buffer[head];
+        head = (head + 1) % buffer.size();
+        count--;
+        return value;
+    }
+};
+
+int main() {
+    Ring ring;
+    for (int value : {1, 2, 3}) ring.enqueue(value);
+    std::cout << ring.dequeue() << '\n';
+    std::cout << ring.dequeue() << '\n';
+    ring.enqueue(4);
+    ring.enqueue(5);
+    std::cout << "массив:";
+    for (int value : ring.buffer) std::cout << ' ' << value;
+    std::cout << ", начало " << ring.head << ", всего " << ring.count << '\n';
+}
+
+=== alg-q-142
+Ёмкость 5, начало в ячейке 3, занято 4. Куда ляжет следующий элемент и где он окажется по счёту?
+---
+#include <iostream>
+
+int main() {
+    int capacity = 5, head = 3, count = 4;
+    std::cout << (head + count) % capacity << '\n';
+    for (int i = 0; i < count; i++)
+        std::cout << i + 1 << "-й в ячейке " << (head + i) % capacity << '\n';
+}
+= 2
+= 1-й в ячейке 3
+= 2-й в ячейке 4
+= 3-й в ячейке 0
+= 4-й в ячейке 1
+> Занятые ячейки — 3, 4, 0 и 1. Свободной осталась только ячейка 2.
+
+=== alg-q-143
+Буфер полон, а новое значение стёрло самое старое. Какой строки должно касаться исправление?
+---
+void enqueue(int value) {
+    buffer[(head + count) % buffer.size()] = value; <-
+    count++;
+}
+> Перед записью нужна проверка `count == buffer.size()`. Дальше решают по задаче: отказать, увеличить массив или осознанно затереть старое.
+
+=== text `Enqueue` ставит в конец, `Dequeue` забирает из начала, `Peek` смотрит на первого. Порядок называют **FIFO**. Все операции стоят `O(1)`, хотя внутри снова массив. Как это возможно, если удаление из начала массива сдвигает хвост?
+`push` ставит в конец, `front` смотрит на первого, `pop` убирает его, но ничего не возвращает. Порядок называют **FIFO**. Все операции стоят `O(1)`. Как сделать такую очередь на обычном массиве, если удаление из начала сдвигает хвост?
+
+=== text `Queue<T>` при нехватке места выделяет массив побольше и перекладывает элементы по порядку.
+`std::queue` внутри держит `std::deque`: он при нехватке места добавляет новый кусок памяти, а старые не трогает.
+
+=== alg-ex-027 starter
+#include <iostream>
+#include <queue>
+#include <string>
+#include <utility>
+#include <vector>
+
+int main() {
+    std::vector<std::pair<std::string, int>> players = {{"Кай", 3}, {"Вера", 1}, {"Марк", 2}};
+    std::queue<std::pair<std::string, int>> queue;
+    for (const auto& player : players) queue.push(player);
+    std::vector<std::string> finished;
+
+    while (!queue.empty()) {
+        auto [name, turns] = queue.front();
+        queue.pop();
+        finished.push_back(name);
+    }
+
+    for (std::size_t i = 0; i < finished.size(); i++)
+        std::cout << (i ? ", " : "") << finished[i];
+    std::cout << '\n';
+}
+
+=== alg-ex-027 solution
+#include <iostream>
+#include <queue>
+#include <string>
+#include <utility>
+#include <vector>
+
+int main() {
+    std::vector<std::pair<std::string, int>> players = {{"Кай", 3}, {"Вера", 1}, {"Марк", 2}};
+    std::queue<std::pair<std::string, int>> queue;
+    for (const auto& player : players) queue.push(player);
+    std::vector<std::string> finished;
+
+    while (!queue.empty()) {
+        auto [name, turns] = queue.front();
+        queue.pop();
+        if (turns > 1) queue.push({name, turns - 1});
+        else finished.push_back(name);
+    }
+
+    for (std::size_t i = 0; i < finished.size(); i++)
+        std::cout << (i ? ", " : "") << finished[i];
+    std::cout << '\n';
+}
+
+=== alg-ex-027 hint 2
+Забирай первого через `front` и `pop`, уменьшай число ходов и возвращай через `push`, если они остались.
+
+=== alg-ex-027 hint 3
+if (turns > 1) queue.push({name, turns - 1}); else finished.push_back(name);
+
+=== alg-ex-027 data
+{"Кай", 3}, {"Вера", 1}, {"Марк", 2} ==> {"Кай", 1}, {"Вера", 1}
+{"Кай", 3}, {"Вера", 1}, {"Марк", 2} ==> {"A", 2}, {"B", 4}, {"C", 3}
+
+=== alg-ex-028 starter
+#include <array>
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> readings = {5, 8, 6, 9, 7};
+    std::array<int, 3> buffer{};
+    std::size_t head = 0, count = 0;
+
+    for (int value : readings) {
+        if (count == buffer.size()) break;
+        buffer[count++] = value;
+    }
+
+    int sum = 0;
+    for (std::size_t i = 0; i < count; i++) {
+        int value = buffer[(head + i) % buffer.size()];
+        sum += value;
+        std::cout << value << ' ';
+    }
+    std::cout << "| сумма " << sum << '\n';
+}
+
+=== alg-ex-028 solution
+#include <array>
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> readings = {5, 8, 6, 9, 7};
+    std::array<int, 3> buffer{};
+    std::size_t head = 0, count = 0;
+
+    for (int value : readings) {
+        if (count == buffer.size()) {
+            buffer[head] = value;
+            head = (head + 1) % buffer.size();
+        } else {
+            buffer[(head + count) % buffer.size()] = value;
+            count++;
+        }
+    }
+
+    int sum = 0;
+    for (std::size_t i = 0; i < count; i++) {
+        int value = buffer[(head + i) % buffer.size()];
+        sum += value;
+        std::cout << value << ' ';
+    }
+    std::cout << "| сумма " << sum << '\n';
+}
+
+=== alg-ex-028 hint 2
+Полный буфер: запиши на место `head` и передвинь `head`. Неполный: запиши в `(head + count) % buffer.size()` и увеличь `count`.
+
+=== alg-ex-028 hint 3
+if (count == buffer.size()) { buffer[head] = value; head = (head + 1) % buffer.size(); }
+
+=== alg-ex-028 data
+{5, 8, 6, 9, 7} ==> {5, 8}
+{5, 8, 6, 9, 7} ==> {1, 2, 3, 4, 5, 6, 7}
+{5, 8, 6, 9, 7} ==> {-4, 4, 0}
+
+=== alg-ex-203 starter
+#include <algorithm>
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> arrive = {0, 2, 3, 20};
+    std::vector<int> cook = {5, 7, 4, 3};
+    int promise = 5;
+    int free = 0;
+    int late = 0;
+
+    for (std::size_t i = 0; i < arrive.size(); i++) {
+        int start = free;
+        free = start + cook[i];
+        int wait = start - arrive[i];
+        if (wait > promise) late++;
+        std::cout << wait << ' ';
+    }
+    std::cout << "| долго ждали: " << late << '\n';
+}
+
+=== alg-ex-203 solution
+#include <algorithm>
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> arrive = {0, 2, 3, 20};
+    std::vector<int> cook = {5, 7, 4, 3};
+    int promise = 5;
+    int free = 0;
+    int late = 0;
+
+    for (std::size_t i = 0; i < arrive.size(); i++) {
+        int start = std::max(free, arrive[i]);
+        free = start + cook[i];
+        int wait = start - arrive[i];
+        if (wait > promise) late++;
+        std::cout << wait << ' ';
+    }
+    std::cout << "| долго ждали: " << late << '\n';
+}
+
+=== alg-ex-203 hint 3
+int start = std::max(free, arrive[i]); free = start + cook[i];
+
+=== alg-ex-203 data
+{0, 2, 3, 20} ==> {0, 10, 20, 30}
+{0, 2, 3, 20} ==> {0, 0, 0, 0}

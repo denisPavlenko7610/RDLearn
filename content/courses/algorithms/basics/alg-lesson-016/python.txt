@@ -1,0 +1,161 @@
+=== text какой ключ самый маленький? = SortedDictionary или сортировка
+какой ключ самый маленький? = min(keys) или сортировка
+
+=== text встречалось ли это значение? = HashSet
+встречалось ли это значение? = set
+
+=== text какое значение у этого ключа? = Dictionary
+какое значение у этого ключа? = dict
+
+=== example 1
+weights = {"лампа": 3, "насос": 18}
+
+weight = weights.get("насос")
+if weight is not None:
+    print(f"насос: {weight}")
+print("клапан" in weights)
+print(weights.get("клапан", 0))
+
+=== alg-q-161
+Чем плоха пара `if k in d:` и `x = d[k]`?
+- [x] Ключ ищут дважды: сначала для проверки, потом для чтения
+- [ ] `in` просматривает весь словарь
+- [ ] Между строками словарь меняет порядок
+> Ошибки здесь нет, просто работа сделана дважды. `get` обходится одним поиском.
+
+=== example 2
+weights = [18, 25, 7, 32, 40]
+target = 50
+seen = {}
+
+for i, weight in enumerate(weights):
+    need = target - weight
+    print(f"вес {weight}, нужен {need}")
+    if need in seen:
+        print(f"пара: {seen[need]} и {i}")
+        break
+    seen[weight] = i
+
+=== alg-q-162
+Нужна сумма 50, в полке одна коробка весом 25. Программа отвечает «пара: 0 и 0». Какая строка стоит не на месте?
+---
+for i, weight in enumerate(weights):
+    seen[weight] = i <-
+    if target - weight in seen:
+        print(f"пара: {seen[target - weight]} и {i}")
+> Коробку записали до поиска, и она нашла саму себя. Сначала ищут среди прошлых, потом добавляют текущую.
+
+=== alg-q-163
+Группируем посылки по районам. Как получить список района, создав его при первом обращении?
+---
+groups = {}
+for district, parcel in parcels:
+    [[groups.setdefault(district, [])|groups.get(district, [])|groups[district]]].append(parcel)
+> `get` тоже вернёт новый список, но в словарь его не положит: следующая посылка его не найдёт. То же самое умеет `defaultdict(list)`.
+
+=== text `weights["клапан"]` для отсутствующего ключа выбросит `KeyNotFoundException`. `TryGetValue` ищет один раз и сразу отвечает и «есть ли», и «какое значение».
+`weights["клапан"]` для отсутствующего ключа бросит `KeyError`. `get` ищет один раз и возвращает либо значение, либо `None`, либо то, что передали вторым аргументом.
+
+=== text порядок ключей не обещан.
+ключи идут в порядке добавления.
+
+=== alg-ex-031 starter
+items = "лампа насос лампа клапан насос лампа".split()
+counts = {}
+
+for item in items:
+    counts[item] = 1
+
+best = items[0]
+for item, count in counts.items():
+    print(f"{item}: {count}")
+    if count > counts[best]:
+        best = item
+print(f"больше всего: {best}")
+
+=== alg-ex-031 solution
+items = "лампа насос лампа клапан насос лампа".split()
+counts = {}
+
+for item in items:
+    counts[item] = counts.get(item, 0) + 1
+
+best = items[0]
+for item, count in counts.items():
+    print(f"{item}: {count}")
+    if count > counts[best]:
+        best = item
+print(f"больше всего: {best}")
+
+=== alg-ex-031 hint 1
+Что должно лежать в словаре, когда предмет встретился второй раз?
+
+=== alg-ex-031 hint 2
+Словарь Python помнит порядок добавления, поэтому отдельный список имён не нужен. Осталось взять прошлое число или ноль и прибавить единицу.
+
+=== alg-ex-031 hint 3
+counts[item] = counts.get(item, 0) + 1
+
+=== alg-ex-032 starter
+weights = [18, 25, 7, 32, 40]
+target = 50
+answer = "нет"
+seen = {}
+
+for i, weight in enumerate(weights):
+    seen[weight] = i
+    if target - weight in seen:
+        answer = f"{seen[target - weight]} {i}"
+        break
+
+print(answer)
+
+=== alg-ex-032 solution
+weights = [18, 25, 7, 32, 40]
+target = 50
+answer = "нет"
+seen = {}
+
+for i, weight in enumerate(weights):
+    if target - weight in seen:
+        answer = f"{seen[target - weight]} {i}"
+        break
+    seen[weight] = i
+
+print(answer)
+
+=== alg-ex-032 hint 3
+Сначала if target - weight in seen, и только после него seen[weight] = i
+
+=== alg-ex-032 data
+[18, 25, 7, 32, 40] ==> [25, 10, 25]
+[18, 25, 7, 32, 40] ==> [25, 10, 41]
+[18, 25, 7, 32, 40] ==> [60, -10, 50]
+
+=== alg-ex-205 starter
+records = "Порт:A1 Рынок:B7 Порт:A2".split()
+groups = {}
+
+for record in records:
+    district, parcel = record.split(":")
+    groups[district] = [parcel]
+
+for district, parcels in groups.items():
+    print(f"{district} — {', '.join(parcels)}")
+
+=== alg-ex-205 solution
+records = "Порт:A1 Рынок:B7 Порт:A2".split()
+groups = {}
+
+for record in records:
+    district, parcel = record.split(":")
+    groups.setdefault(district, []).append(parcel)
+
+for district, parcels in groups.items():
+    print(f"{district} — {', '.join(parcels)}")
+
+=== alg-ex-205 hint 2
+Словарь хранит для района список посылок и помнит порядок добавления районов.
+
+=== alg-ex-205 hint 3
+groups.setdefault(district, []).append(parcel)

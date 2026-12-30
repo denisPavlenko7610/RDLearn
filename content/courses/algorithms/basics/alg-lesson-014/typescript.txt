@@ -1,0 +1,214 @@
+=== example 1
+const queue: string[] = [];
+queue.push("Кай");
+queue.push("Вера");
+console.log(`обслужен ${queue.shift()}`);
+queue.push("Марк");
+console.log(`следующий ${queue[0]}, всего ${queue.length}`);
+
+=== alg-q-141
+Очередь сделали на массиве: ставят через `push`, забирают через `shift`. Сколько стоит обслужить всех n гостей, если каждый `shift` двигает хвост?
+- [x] `O(n²)`: каждое удаление сдвигает хвост
+- [ ] `O(n)`: гостей n, операций тоже n
+- [ ] `O(1)`: индекс 0 известен
+> Строк кода n, а сдвигов внутри `shift` — около `n² / 2`. На коротких массивах движок сдвигает очень быстро, а на сотнях тысяч элементов разница становится заметной.
+
+=== example 2
+class Ring {
+    readonly buffer: number[];
+    head = 0;
+    count = 0;
+
+    constructor(capacity: number) {
+        this.buffer = new Array(capacity).fill(0);
+    }
+
+    enqueue(value: number): void {
+        this.buffer[(this.head + this.count) % this.buffer.length] = value;
+        this.count++;
+    }
+
+    dequeue(): number {
+        const value = this.buffer[this.head];
+        this.head = (this.head + 1) % this.buffer.length;
+        this.count--;
+        return value;
+    }
+}
+
+const ring = new Ring(4);
+for (const value of [1, 2, 3]) ring.enqueue(value);
+console.log(ring.dequeue());
+console.log(ring.dequeue());
+ring.enqueue(4);
+ring.enqueue(5);
+console.log(`массив: ${ring.buffer.join(" ")}, начало ${ring.head}, всего ${ring.count}`);
+
+=== alg-q-142
+Ёмкость 5, начало в ячейке 3, занято 4. Куда ляжет следующий элемент и где он окажется по счёту?
+---
+const [capacity, head, count] = [5, 3, 4];
+console.log((head + count) % capacity);
+for (let i = 0; i < count; i++) {
+    console.log(`${i + 1}-й в ячейке ${(head + i) % capacity}`);
+}
+= 2
+= 1-й в ячейке 3
+= 2-й в ячейке 4
+= 3-й в ячейке 0
+= 4-й в ячейке 1
+> Занятые ячейки — 3, 4, 0 и 1. Свободной осталась только ячейка 2.
+
+=== alg-q-143
+Буфер полон, а новое значение стёрло самое старое. Какой строки должно касаться исправление?
+---
+enqueue(value) {
+    this.buffer[(this.head + this.count) % this.buffer.length] = value; <-
+    this.count++;
+}
+> Перед записью нужна проверка `this.count === this.buffer.length`. Дальше решают по задаче: отказать, увеличить массив или осознанно затереть старое.
+
+=== text `Enqueue` ставит в конец, `Dequeue` забирает из начала, `Peek` смотрит на первого. Порядок называют **FIFO**. Все операции стоят `O(1)`, хотя внутри снова массив. Как это возможно, если удаление из начала массива сдвигает хвост?
+`push` ставит в конец, `shift` забирает из начала, `queue[0]` смотрит на первого. Порядок называют **FIFO**. Беда в том, что `shift` сдвигает весь хвост, и на длинной очереди это `O(n)`. Отдельного типа для очереди в языке нет, поэтому сделаем быструю сами.
+
+=== text `Queue<T>` при нехватке места выделяет массив побольше и перекладывает элементы по порядку. Буфер
+Если очередь должна расти, при нехватке места берут массив побольше и перекладывают элементы по порядку. Буфер
+
+=== alg-ex-027 starter
+const players = "Кай 3, Вера 1, Марк 2";
+const queue = players.split(", ").map(player => {
+    const [name, turns] = player.split(" ");
+    return {name, turns: Number(turns)};
+});
+const finished: string[] = [];
+
+for (const {name, turns} of queue) {
+    finished.push(name);
+}
+
+console.log(finished.join(", "));
+
+=== alg-ex-027 solution
+const players = "Кай 3, Вера 1, Марк 2";
+const queue = players.split(", ").map(player => {
+    const [name, turns] = player.split(" ");
+    return {name, turns: Number(turns)};
+});
+const finished: string[] = [];
+
+for (const {name, turns} of queue) {
+    if (turns > 1) queue.push({name, turns: turns - 1});
+    else finished.push(name);
+}
+
+console.log(finished.join(", "));
+
+=== alg-ex-027 statement
+Каждому игроку нужно `turns` ходов. Терминал даёт первому в очереди один ход; если ходы ещё нужны, игрок встаёт в конец. Выведи порядок, в котором игроки закончили. Цикл `for...of` идёт по очереди с начала и видит тех, кого добавили в конец.
+
+=== alg-ex-027 hint 2
+Уменьшай число ходов и возвращай игрока в конец через `push`, если ходы остались.
+
+=== alg-ex-027 hint 3
+if (turns > 1) queue.push({name, turns: turns - 1}); else finished.push(name);
+
+=== alg-ex-027 data
+"Кай 3, Вера 1, Марк 2" ==> "Кай 1, Вера 1"
+"Кай 3, Вера 1, Марк 2" ==> "A 2, B 4, C 3"
+
+=== alg-ex-028 starter
+const readings = [5, 8, 6, 9, 7];
+const buffer: number[] = new Array(3).fill(0);
+let head = 0;
+let count = 0;
+
+for (const value of readings) {
+    if (count === buffer.length) break;
+    buffer[count++] = value;
+}
+
+let sum = 0;
+let line = "";
+for (let i = 0; i < count; i++) {
+    const value = buffer[(head + i) % buffer.length];
+    sum += value;
+    line += value + " ";
+}
+console.log(`${line}| сумма ${sum}`);
+
+=== alg-ex-028 solution
+const readings = [5, 8, 6, 9, 7];
+const buffer: number[] = new Array(3).fill(0);
+let head = 0;
+let count = 0;
+
+for (const value of readings) {
+    if (count === buffer.length) {
+        buffer[head] = value;
+        head = (head + 1) % buffer.length;
+    } else {
+        buffer[(head + count) % buffer.length] = value;
+        count++;
+    }
+}
+
+let sum = 0;
+let line = "";
+for (let i = 0; i < count; i++) {
+    const value = buffer[(head + i) % buffer.length];
+    sum += value;
+    line += value + " ";
+}
+console.log(`${line}| сумма ${sum}`);
+
+=== alg-ex-028 hint 2
+Полный буфер: запиши на место `head` и передвинь `head`. Неполный: запиши в `(head + count) % buffer.length` и увеличь `count`.
+
+=== alg-ex-028 hint 3
+if (count === buffer.length) { buffer[head] = value; head = (head + 1) % buffer.length; }
+
+=== alg-ex-028 data
+[5, 8, 6, 9, 7] ==> [5, 8]
+[5, 8, 6, 9, 7] ==> [1, 2, 3, 4, 5, 6, 7]
+[5, 8, 6, 9, 7] ==> [-4, 4, 0]
+
+=== alg-ex-203 starter
+const arrive = [0, 2, 3, 20];
+const cook = [5, 7, 4, 3];
+const promise = 5;
+let free = 0;
+let late = 0;
+let waits = "";
+
+for (let i = 0; i < arrive.length; i++) {
+    const start = free;
+    free = start + cook[i];
+    const wait = start - arrive[i];
+    if (wait > promise) late++;
+    waits += wait + " ";
+}
+console.log(`${waits}| долго ждали: ${late}`);
+
+=== alg-ex-203 solution
+const arrive = [0, 2, 3, 20];
+const cook = [5, 7, 4, 3];
+const promise = 5;
+let free = 0;
+let late = 0;
+let waits = "";
+
+for (let i = 0; i < arrive.length; i++) {
+    const start = Math.max(free, arrive[i]);
+    free = start + cook[i];
+    const wait = start - arrive[i];
+    if (wait > promise) late++;
+    waits += wait + " ";
+}
+console.log(`${waits}| долго ждали: ${late}`);
+
+=== alg-ex-203 hint 3
+const start = Math.max(free, arrive[i]); free = start + cook[i];
+
+=== alg-ex-203 data
+[0, 2, 3, 20] ==> [0, 10, 20, 30]
+[0, 2, 3, 20] ==> [0, 0, 0, 0]

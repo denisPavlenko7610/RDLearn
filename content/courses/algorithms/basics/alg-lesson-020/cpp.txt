@@ -1,0 +1,347 @@
+=== example 1
+#include <array>
+#include <deque>
+#include <iostream>
+
+struct Node {
+    int key;
+    Node* next;
+};
+
+int main() {
+    std::deque<Node> storage;
+    std::array<Node*, 7> buckets{};
+    for (int key : {14, 7, 9, 3, 21}) {
+        std::size_t b = key % buckets.size();
+        buckets[b] = &storage.emplace_back(key, buckets[b]);
+    }
+
+    for (std::size_t b = 0; b < buckets.size(); b++) {
+        if (buckets[b] == nullptr) continue;
+        std::cout << b << ':';
+        for (Node* node = buckets[b]; node != nullptr; node = node->next)
+            std::cout << ' ' << node->key;
+        std::cout << '\n';
+    }
+}
+
+=== output 1
+0: 21 7 14
+2: 9
+3: 3
+
+=== example 2
+#include <iostream>
+
+int main() {
+    for (int count : {8, 16, 160, 40'000})
+        std::cout << "записей " << count << ": в корзине в среднем " << count / 16.0 << '\n';
+}
+
+=== alg-q-202
+Корзин стало 14 вместо 7. Где теперь ключи из нулевой корзины?
+---
+#include <iostream>
+
+int main() {
+    for (int key : {14, 7, 21})
+        std::cout << key << ": " << key % 7 << " → " << key % 14 << '\n';
+}
+= 14: 0 → 0
+= 7: 0 → 7
+= 21: 0 → 7
+> Номер корзины зависит от их количества. Скопировать цепочки как есть нельзя: ключ 7 искали бы в корзине 7, а он лежал бы в нулевой.
+
+=== alg-q-203
+Как расширить таблицу?
+1. создать массив корзин вдвое больше
+2. для каждого узла каждой старой цепочки запомнить следующий
+3. посчитать новый номер корзины узла
+4. поставить узел в начало новой цепочки
+5. заменить старый массив новым
+> Одно расширение стоит `O(n)`, но случается всё реже. Как и у `std::vector`, добавление остаётся `O(1)` амортизированно.
+
+=== alg-q-204
+После расширения часть ключей пропала. Какая строка теряет хвост цепочки?
+---
+for (Node* head : old)
+    for (Node* node = head; node != nullptr; node = node->next) {
+        std::size_t b = node->key % buckets.size();
+        node->next = buckets[b]; <-
+        buckets[b] = node;
+    }
+> Указатель переписали до того, как запомнили следующий узел. Цикл уходит в новую цепочку. Это та же ошибка, что и при развороте списка.
+
+=== text ## Как это сделано в .NET
+## Как это сделано в C++
+
+=== text `Dictionary<TKey, TValue>` тоже хранит цепочки, но без отдельных объектов-узлов: записи лежат в одном массиве, а ссылками служат их индексы. Памяти нужно меньше, и процессор читает её быстрее. Если размер известен заранее, его передают в конструктор: `new Dictionary<int, string>(40_000)`, и расширений не будет совсем.
+`std::unordered_map` хранит цепочки узлов, почти как мы. Поэтому указатель на значение остаётся верным даже после расширения. Платят скоростью: узлы разбросаны по памяти. `std::flat_map` из C++23 держит записи подряд, но ищет уже за `O(log n)`. Если размер известен заранее, вызывают `reserve(40'000)`, и расширений не будет совсем.
+
+=== alg-ex-039 starter
+#include <array>
+#include <deque>
+#include <iostream>
+#include <sstream>
+#include <string>
+
+struct Node {
+    int key;
+    int value;
+    Node* next;
+};
+
+class Table {
+public:
+    int count = 0;
+
+    void set(int key, int value) {
+        std::size_t b = key % buckets.size();
+        // найди ключ в цепочке
+        buckets[b] = &storage.emplace_back(key, value, buckets[b]);
+        count++;
+    }
+
+    std::string get(int key) const {
+        for (Node* node = buckets[key % buckets.size()]; node != nullptr; node = node->next)
+            if (node->key == key) return std::to_string(node->value);
+        return "нет";
+    }
+
+private:
+    std::deque<Node> storage;
+    std::array<Node*, 7> buckets{};
+};
+
+int main() {
+    std::istringstream commands("5=10 12=20 5=11 5? 12? 19?");
+    Table table;
+    std::string command;
+    while (commands >> command) {
+        int key = std::stoi(command);
+        if (command.back() == '?') std::cout << table.get(key) << '\n';
+        else table.set(key, std::stoi(command.substr(command.find('=') + 1)));
+    }
+    std::cout << "записей " << table.count << '\n';
+}
+
+=== alg-ex-039 solution
+#include <array>
+#include <deque>
+#include <iostream>
+#include <sstream>
+#include <string>
+
+struct Node {
+    int key;
+    int value;
+    Node* next;
+};
+
+class Table {
+public:
+    int count = 0;
+
+    void set(int key, int value) {
+        std::size_t b = key % buckets.size();
+        for (Node* node = buckets[b]; node != nullptr; node = node->next) {
+            if (node->key == key) {
+                node->value = value;
+                return;
+            }
+        }
+        buckets[b] = &storage.emplace_back(key, value, buckets[b]);
+        count++;
+    }
+
+    std::string get(int key) const {
+        for (Node* node = buckets[key % buckets.size()]; node != nullptr; node = node->next)
+            if (node->key == key) return std::to_string(node->value);
+        return "нет";
+    }
+
+private:
+    std::deque<Node> storage;
+    std::array<Node*, 7> buckets{};
+};
+
+int main() {
+    std::istringstream commands("5=10 12=20 5=11 5? 12? 19?");
+    Table table;
+    std::string command;
+    while (commands >> command) {
+        int key = std::stoi(command);
+        if (command.back() == '?') std::cout << table.get(key) << '\n';
+        else table.set(key, std::stoi(command.substr(command.find('=') + 1)));
+    }
+    std::cout << "записей " << table.count << '\n';
+}
+
+=== alg-ex-039 statement
+Допиши `set`: если ключ уже есть в цепочке, замени значение, иначе добавь узел в начало. Команды: `ключ=значение` записывает, `ключ?` выводит значение или `нет`. В конце выводится число записей.
+
+=== alg-ex-039 hint 2
+Пройди цепочку корзины. Нашёлся тот же ключ — меняй `value` и выходи.
+
+=== alg-ex-039 hint 3
+for (Node* node = buckets[b]; node != nullptr; node = node->next) if (node->key == key) { node->value = value; return; }
+
+=== alg-ex-040 starter
+#include <algorithm>
+#include <deque>
+#include <iostream>
+#include <vector>
+
+struct Node {
+    int key;
+    Node* next;
+};
+
+void grow(std::vector<Node*>& buckets) {
+    std::vector<Node*> bigger(buckets.size() * 2);
+    std::ranges::copy(buckets, bigger.begin());
+    buckets = bigger;
+}
+
+int main() {
+    std::vector<int> keys = {3, 7, 11, 15, 2, 6};
+    std::deque<Node> storage;
+    std::vector<Node*> buckets(4);
+
+    for (int key : keys) {
+        if (storage.size() == buckets.size()) grow(buckets);
+        std::size_t b = key % buckets.size();
+        buckets[b] = &storage.emplace_back(key, buckets[b]);
+    }
+
+    int longest = 0, found = 0;
+    for (Node* head : buckets) {
+        int length = 0;
+        for (Node* node = head; node != nullptr; node = node->next) length++;
+        longest = std::max(longest, length);
+    }
+    for (int key : keys)
+        for (Node* node = buckets[key % buckets.size()]; node != nullptr; node = node->next)
+            if (node->key == key) found++;
+    std::cout << "корзин " << buckets.size() << ", самая длинная " << longest << ", найдено " << found << '\n';
+}
+
+=== alg-ex-040 solution
+#include <algorithm>
+#include <deque>
+#include <iostream>
+#include <vector>
+
+struct Node {
+    int key;
+    Node* next;
+};
+
+void grow(std::vector<Node*>& buckets) {
+    std::vector<Node*> bigger(buckets.size() * 2);
+    for (Node* node : buckets) {
+        while (node != nullptr) {
+            Node* next = node->next;
+            std::size_t b = node->key % bigger.size();
+            node->next = bigger[b];
+            bigger[b] = node;
+            node = next;
+        }
+    }
+    buckets = bigger;
+}
+
+int main() {
+    std::vector<int> keys = {3, 7, 11, 15, 2, 6};
+    std::deque<Node> storage;
+    std::vector<Node*> buckets(4);
+
+    for (int key : keys) {
+        if (storage.size() == buckets.size()) grow(buckets);
+        std::size_t b = key % buckets.size();
+        buckets[b] = &storage.emplace_back(key, buckets[b]);
+    }
+
+    int longest = 0, found = 0;
+    for (Node* head : buckets) {
+        int length = 0;
+        for (Node* node = head; node != nullptr; node = node->next) length++;
+        longest = std::max(longest, length);
+    }
+    for (int key : keys)
+        for (Node* node = buckets[key % buckets.size()]; node != nullptr; node = node->next)
+            if (node->key == key) found++;
+    std::cout << "корзин " << buckets.size() << ", самая длинная " << longest << ", найдено " << found << '\n';
+}
+
+=== alg-ex-040 statement
+Допиши `grow`: удвой число корзин и перенеси каждый узел в новую корзину. Новых узлов не создавай. Программа выводит число корзин, самую длинную цепочку и число найденных ключей.
+
+=== alg-ex-040 hint 2
+Запомни `node->next` до того, как менять указатель. Номер корзины считай от нового размера.
+
+=== alg-ex-040 hint 3
+Node* next = node->next; std::size_t b = node->key % bigger.size(); node->next = bigger[b]; bigger[b] = node; node = next;
+
+=== alg-ex-040 data
+{3, 7, 11, 15, 2, 6} ==> {1, 2}
+{3, 7, 11, 15, 2, 6} ==> {0, 4, 8, 12, 16, 20, 24, 28, 32}
+
+=== alg-ex-208 starter
+#include <array>
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> badges = {12, 7, 17, 4};
+    std::array<int, 5> rooms{};
+
+    for (int badge : badges) {
+        int room = -1;
+        int size = static_cast<int>(rooms.size());
+        room = badge % size;
+        rooms[room] = badge;
+        std::cout << badge << ": ";
+        if (room >= 0) std::cout << room << '\n';
+        else std::cout << "нет места\n";
+    }
+}
+
+=== alg-ex-208 solution
+#include <array>
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> badges = {12, 7, 17, 4};
+    std::array<int, 5> rooms{};
+
+    for (int badge : badges) {
+        int room = -1;
+        int size = static_cast<int>(rooms.size());
+        for (int step = 0; step < size; step++) {
+            int r = (badge + step) % size;
+            if (rooms[r] == 0) {
+                room = r;
+                rooms[r] = badge;
+                break;
+            }
+        }
+        std::cout << badge << ": ";
+        if (room >= 0) std::cout << room << '\n';
+        else std::cout << "нет места\n";
+    }
+}
+
+=== alg-ex-208 statement
+Комната для бейджа — `badge % size`, где `size` — число комнат. Если она занята, бери следующую по кругу. Если свободных нет, выведи `бейдж: нет места`, иначе `бейдж: номер комнаты`. Пустая комната хранит `0`.
+
+=== alg-ex-208 hint 2
+Сделай не больше `size` попыток, номер комнаты считай как `(badge + step) % size`.
+
+=== alg-ex-208 hint 3
+for (int step = 0; step < size; step++) { int r = (badge + step) % size; if (rooms[r] == 0) ... }
+
+=== alg-ex-208 data
+{12, 7, 17, 4} ==> {5, 10, 15, 20, 25, 30}
+{12, 7, 17, 4} ==> {9}

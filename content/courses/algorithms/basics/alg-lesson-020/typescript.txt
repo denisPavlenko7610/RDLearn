@@ -1,0 +1,267 @@
+=== example 1
+type Entry = {key: number; next: Entry | null};
+
+const buckets: (Entry | null)[] = new Array(7).fill(null);
+for (const key of [14, 7, 9, 3, 21]) {
+    const b = key % buckets.length;
+    buckets[b] = {key, next: buckets[b]};
+}
+
+buckets.forEach((head, b) => {
+    const chain: number[] = [];
+    for (let node = head; node; node = node.next) chain.push(node.key);
+    if (chain.length > 0) console.log(`${b}: ${chain.join(" ")}`);
+});
+
+=== output 1
+0: 21 7 14
+2: 9
+3: 3
+
+=== example 2
+for (const count of [8, 16, 160, 40_000]) {
+    console.log(`записей ${count}: в корзине в среднем ${count / 16}`);
+}
+
+=== alg-q-202
+Корзин стало 14 вместо 7. Где теперь ключи из нулевой корзины?
+---
+for (const key of [14, 7, 21]) console.log(`${key}: ${key % 7} → ${key % 14}`);
+= 14: 0 → 0
+= 7: 0 → 7
+= 21: 0 → 7
+> Номер корзины зависит от их количества. Скопировать цепочки как есть нельзя: ключ 7 искали бы в корзине 7, а он лежал бы в нулевой.
+
+=== alg-q-203
+Как расширить таблицу?
+1. создать массив корзин вдвое больше
+2. для каждого узла каждой старой цепочки запомнить следующий
+3. посчитать новый номер корзины узла
+4. поставить узел в начало новой цепочки
+5. заменить старый массив новым
+> Одно расширение стоит `O(n)`, но случается всё реже. Как и у `push`, добавление остаётся `O(1)` амортизированно.
+
+=== alg-q-204
+После расширения часть ключей пропала. Какая строка теряет хвост цепочки?
+---
+for (const head of old) {
+    for (let node = head; node; node = node.next) {
+        const b = node.key % buckets.length;
+        node.next = buckets[b]; <-
+        buckets[b] = node;
+    }
+}
+> Ссылку переписали до того, как запомнили следующий узел. Цикл уходит в новую цепочку. Это та же ошибка, что и при развороте списка.
+
+=== text ## Как это сделано в .NET
+## Как это сделано в JavaScript
+
+=== text `Dictionary<TKey, TValue>` тоже хранит цепочки, но без отдельных объектов-узлов: записи лежат в одном массиве, а ссылками служат их индексы. Памяти нужно меньше, и процессор читает её быстрее. Если размер известен заранее, его передают в конструктор: `new Dictionary<int, string>(40_000)`, и расширений не будет совсем.
+`Map` в движке V8 тоже хранит цепочки, но без отдельных объектов-узлов: записи лежат в одном массиве в порядке добавления, а ссылками служат их номера. Поэтому `Map` помнит порядок, памяти нужно меньше, и процессор читает её быстрее. Место заранее не заказывают, таблица растёт сама.
+
+=== alg-ex-039 starter
+type Entry = {key: number; value: number; next: Entry | null};
+
+const commands = "5=10 12=20 5=11 5? 12? 19?";
+const buckets: (Entry | null)[] = new Array(7).fill(null);
+let count = 0;
+
+function set(key: number, value: number): void {
+    const b = key % buckets.length;
+    // найди ключ в цепочке
+    buckets[b] = {key, value, next: buckets[b]};
+    count++;
+}
+
+function get(key: number): number | string {
+    for (let node = buckets[key % buckets.length]; node; node = node.next) {
+        if (node.key === key) return node.value;
+    }
+    return "нет";
+}
+
+for (const command of commands.split(" ")) {
+    if (command.endsWith("?")) {
+        console.log(get(Number(command.slice(0, -1))));
+        continue;
+    }
+    const [key, value] = command.split("=").map(Number);
+    set(key, value);
+}
+console.log(`записей ${count}`);
+
+=== alg-ex-039 solution
+type Entry = {key: number; value: number; next: Entry | null};
+
+const commands = "5=10 12=20 5=11 5? 12? 19?";
+const buckets: (Entry | null)[] = new Array(7).fill(null);
+let count = 0;
+
+function set(key: number, value: number): void {
+    const b = key % buckets.length;
+    for (let node = buckets[b]; node; node = node.next) {
+        if (node.key === key) {
+            node.value = value;
+            return;
+        }
+    }
+    buckets[b] = {key, value, next: buckets[b]};
+    count++;
+}
+
+function get(key: number): number | string {
+    for (let node = buckets[key % buckets.length]; node; node = node.next) {
+        if (node.key === key) return node.value;
+    }
+    return "нет";
+}
+
+for (const command of commands.split(" ")) {
+    if (command.endsWith("?")) {
+        console.log(get(Number(command.slice(0, -1))));
+        continue;
+    }
+    const [key, value] = command.split("=").map(Number);
+    set(key, value);
+}
+console.log(`записей ${count}`);
+
+=== alg-ex-039 statement
+Допиши `set`: если ключ уже есть в цепочке, замени значение, иначе добавь узел в начало. Команды: `ключ=значение` записывает, `ключ?` выводит значение или `нет`. В конце выводится число записей.
+
+=== alg-ex-039 hint 2
+Пройди цепочку корзины. Нашёлся тот же ключ — меняй `value` и выходи.
+
+=== alg-ex-039 hint 3
+for (let node = buckets[b]; node; node = node.next) if (node.key === key) { node.value = value; return; }
+
+=== alg-ex-040 starter
+type Entry = {key: number; next: Entry | null};
+
+const keys = [3, 7, 11, 15, 2, 6];
+let buckets: (Entry | null)[] = new Array(4).fill(null);
+let count = 0;
+
+function grow(): void {
+    const bigger: (Entry | null)[] = new Array(buckets.length * 2).fill(null);
+    buckets.forEach((head, b) => (bigger[b] = head));
+    buckets = bigger;
+}
+
+for (const key of keys) {
+    if (count === buckets.length) grow();
+    const b = key % buckets.length;
+    buckets[b] = {key, next: buckets[b]};
+    count++;
+}
+
+let longest = 0;
+let found = 0;
+for (const head of buckets) {
+    let length = 0;
+    for (let node = head; node; node = node.next) length++;
+    longest = Math.max(longest, length);
+}
+for (const key of keys) {
+    for (let node = buckets[key % buckets.length]; node; node = node.next) {
+        if (node.key === key) found++;
+    }
+}
+console.log(`корзин ${buckets.length}, самая длинная ${longest}, найдено ${found}`);
+
+=== alg-ex-040 solution
+type Entry = {key: number; next: Entry | null};
+
+const keys = [3, 7, 11, 15, 2, 6];
+let buckets: (Entry | null)[] = new Array(4).fill(null);
+let count = 0;
+
+function grow(): void {
+    const bigger: (Entry | null)[] = new Array(buckets.length * 2).fill(null);
+    for (const head of buckets) {
+        let node = head;
+        while (node) {
+            const next: Entry | null = node.next;
+            const b = node.key % bigger.length;
+            node.next = bigger[b];
+            bigger[b] = node;
+            node = next;
+        }
+    }
+    buckets = bigger;
+}
+
+for (const key of keys) {
+    if (count === buckets.length) grow();
+    const b = key % buckets.length;
+    buckets[b] = {key, next: buckets[b]};
+    count++;
+}
+
+let longest = 0;
+let found = 0;
+for (const head of buckets) {
+    let length = 0;
+    for (let node = head; node; node = node.next) length++;
+    longest = Math.max(longest, length);
+}
+for (const key of keys) {
+    for (let node = buckets[key % buckets.length]; node; node = node.next) {
+        if (node.key === key) found++;
+    }
+}
+console.log(`корзин ${buckets.length}, самая длинная ${longest}, найдено ${found}`);
+
+=== alg-ex-040 statement
+Допиши `grow`: удвой число корзин и перенеси каждый узел в новую корзину. Новых узлов не создавай. Программа выводит число корзин, самую длинную цепочку и число найденных ключей.
+
+=== alg-ex-040 hint 2
+Запомни `node.next` до того, как менять ссылку. Номер корзины считай от нового размера.
+
+=== alg-ex-040 hint 3
+const next = node.next; const b = node.key % bigger.length; node.next = bigger[b]; bigger[b] = node; node = next;
+
+=== alg-ex-040 data
+[3, 7, 11, 15, 2, 6] ==> [1, 2]
+[3, 7, 11, 15, 2, 6] ==> [0, 4, 8, 12, 16, 20, 24, 28, 32]
+
+=== alg-ex-208 starter
+const badges = [12, 7, 17, 4];
+const rooms: number[] = new Array(5).fill(0);
+
+for (const badge of badges) {
+    let room = -1;
+    room = badge % rooms.length;
+    rooms[room] = badge;
+    console.log(room >= 0 ? `${badge}: ${room}` : `${badge}: нет места`);
+}
+
+=== alg-ex-208 solution
+const badges = [12, 7, 17, 4];
+const rooms: number[] = new Array(5).fill(0);
+
+for (const badge of badges) {
+    let room = -1;
+    for (let step = 0; step < rooms.length; step++) {
+        const r = (badge + step) % rooms.length;
+        if (rooms[r] === 0) {
+            room = r;
+            rooms[r] = badge;
+            break;
+        }
+    }
+    console.log(room >= 0 ? `${badge}: ${room}` : `${badge}: нет места`);
+}
+
+=== alg-ex-208 statement
+Комната для бейджа — `badge % rooms.length`. Если она занята, бери следующую по кругу. Если свободных нет, выведи `бейдж: нет места`, иначе `бейдж: номер комнаты`. Пустая комната хранит `0`.
+
+=== alg-ex-208 hint 2
+Сделай не больше `rooms.length` попыток, номер комнаты считай как `(badge + step) % rooms.length`.
+
+=== alg-ex-208 hint 3
+for (let step = 0; step < rooms.length; step++) { const r = (badge + step) % rooms.length; if (rooms[r] === 0) ... }
+
+=== alg-ex-208 data
+[12, 7, 17, 4] ==> [5, 10, 15, 20, 25, 30]
+[12, 7, 17, 4] ==> [9]

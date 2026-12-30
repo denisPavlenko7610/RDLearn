@@ -1,0 +1,235 @@
+=== example 1
+from dataclasses import dataclass
+
+
+class CellClass:
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
+
+
+@dataclass(frozen=True)
+class Cell:
+    x: int
+    y: int
+
+
+by_class = {CellClass(3, 5): "погасла"}
+print(CellClass(3, 5) in by_class)
+
+by_value = {Cell(3, 5): "погасла"}
+print(Cell(3, 5) in by_value)
+
+=== alg-q-191
+Что делает словарь, когда ищет ключ?
+1. вычисляет hash(ключ)
+2. выбирает корзину по хешу
+3. сравнивает хеши записей в корзине с хешем ключа
+4. для совпавших вызывает __eq__
+5. возвращает значение или говорит, что ключа нет
+> Когда хеши разные, до `__eq__` дело не доходит. Поэтому написать только `__eq__` недостаточно.
+
+=== alg-q-192
+`__eq__` написан, а клетка всё равно не находится. Какая строка нарушает договор?
+---
+class Cell:
+    def __init__(self, x, y):
+        self.x, self.y = x, y
+
+    def __eq__(self, other):
+        return (self.x, self.y) == (other.x, other.y)
+
+    def __hash__(self):
+        return id(self) <-
+> Такой хеш свой у каждого объекта: равные клетки получают разные числа и попадают в разные корзины. Нужно `hash((self.x, self.y))`.
+
+=== example 2
+panels = {}
+labels = {}
+for label in ["A-7", "a-7", "B-1"]:
+    key = label.casefold()
+    labels.setdefault(key, label)
+    panels[key] = panels.get(key, 0) + 1
+for key, count in panels.items():
+    print(f"{labels[key]}: {count}")
+
+=== alg-q-193
+Класс считает равными числа с одинаковым остатком от деления на 10. Какой хеш верен?
+- [x] `hash(self.x % 10)`
+- [ ] `hash(self.x)`
+- [ ] `hash(self.x // 10)`
+> У 3 и 13 хеш обязан совпасть. Вариант `return 0` тоже верен по договору, но все ключи окажутся в одной корзине.
+
+=== alg-q-194
+Ключ лежит в словаре, а потом у него поменяли поле. Найдётся ли он?
+---
+class Point:
+    def __init__(self, x):
+        self.x = x
+
+    def __eq__(self, other):
+        return self.x == other.x
+
+    def __hash__(self):
+        return hash(self.x)
+
+
+key = Point(1)
+places = {key: "мост"}
+key.x = 2
+print(key in places)
+print(len(places))
+= False
+= 1
+> Хеш посчитали при добавлении. Новый хеш ведёт в другое место, а запись осталась в старом. Поэтому ключи делают неизменяемыми, а список ключом быть не может вовсе.
+
+=== text Обычный класс сравнивается по ссылке: два объекта разные, даже если поля совпали. У `record` компилятор сам написал `Equals` и `GetHashCode` по всем полям. Для ключа из нескольких значений подойдёт и кортеж: `Dictionary<(int, int), string>`.
+Обычный класс сравнивается по ссылке: два объекта разные, даже если поля совпали. Декоратор `@dataclass(frozen=True)` сам пишет `__eq__` и `__hash__` по всем полям. Для ключа из нескольких значений чаще всего хватает кортежа: `cells[(3, 5)] = "погасла"`.
+
+=== text Для своего типа пишут класс с `IEqualityComparer<T>`: в нём те же два метода и тот же договор. Например, для правила «без учёта пробелов» и `Equals`, и `GetHashCode` должны работать с очищенной строкой.
+Передать словарю своё правило сравнения нельзя. Вместо этого ключ приводят к общему виду до обращения: `casefold()` убирает разницу в регистре, `replace(" ", "")` — пробелы. Очищать надо и при записи, и при поиске.
+
+=== text бери `record struct` или кортеж.
+бери кортеж или `@dataclass(frozen=True)`.
+
+=== alg-ex-037 starter
+log = "3,5 1,2 3,5 3,5"
+counts = {}
+
+
+class Cell:
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
+
+
+for item in log.split():
+    x, y = map(int, item.split(","))
+    cell = Cell(x, y)
+    counts[cell] = counts.get(cell, 0) + 1
+
+for cell, count in counts.items():
+    print(f"({cell.x}, {cell.y}): {count}")
+
+=== alg-ex-037 solution
+log = "3,5 1,2 3,5 3,5"
+counts = {}
+
+for item in log.split():
+    x, y = map(int, item.split(","))
+    cell = (x, y)
+    counts[cell] = counts.get(cell, 0) + 1
+
+for (x, y), count in counts.items():
+    print(f"({x}, {y}): {count}")
+
+=== alg-ex-037 hint 2
+Замени класс на тип с равенством по значению: кортеж `(x, y)` или `@dataclass(frozen=True)`. Либо допиши классу `__eq__` и `__hash__`.
+
+=== alg-ex-037 hint 3
+cell = (x, y), а в последнем цикле for (x, y), count in counts.items()
+
+=== alg-ex-038 starter
+labels = "A-7 a7 A7 B-1".split()
+panels = {}
+
+
+class Label:
+    def __init__(self, text):
+        self.text = text
+
+    def clean(self):
+        return self.text.replace("-", "").upper()
+
+    def __eq__(self, other):
+        return self.clean() == other.clean()
+
+    def __hash__(self):
+        return hash(self.text)
+
+
+for text in labels:
+    label = Label(text)
+    panels[label] = panels.get(label, 0) + 1
+
+print(f"панелей {len(panels)}")
+for label, count in panels.items():
+    print(f"{label.text}: {count}")
+
+=== alg-ex-038 solution
+labels = "A-7 a7 A7 B-1".split()
+panels = {}
+
+
+class Label:
+    def __init__(self, text):
+        self.text = text
+
+    def clean(self):
+        return self.text.replace("-", "").upper()
+
+    def __eq__(self, other):
+        return self.clean() == other.clean()
+
+    def __hash__(self):
+        return hash(self.clean())
+
+
+for text in labels:
+    label = Label(text)
+    panels[label] = panels.get(label, 0) + 1
+
+print(f"панелей {len(panels)}")
+for label, count in panels.items():
+    print(f"{label.text}: {count}")
+
+=== alg-ex-038 statement
+Подписи считаются одинаковыми, если совпадают без учёта регистра и дефисов. Исправь `__hash__` так, чтобы он не нарушал договор, и выведи число разных панелей и число записей для каждой.
+
+=== alg-ex-038 hint 1
+Какие подписи класс считает равными? Что у них общего?
+
+=== alg-ex-038 hint 2
+Хеш нужно считать от той же очищенной строки, которую сравнивает `__eq__`.
+
+=== alg-ex-038 hint 3
+return hash(self.clean())
+
+=== alg-ex-207 starter
+calls = "Orion MAST orion Kai mast ORION".split()
+heard = set()
+repeats = 0
+
+for call in calls:
+    key = call
+    if key in heard:
+        repeats += 1
+    else:
+        heard.add(key)
+        print(call)
+
+print(f"повторов {repeats}")
+
+=== alg-ex-207 solution
+calls = "Orion MAST orion Kai mast ORION".split()
+heard = set()
+repeats = 0
+
+for call in calls:
+    key = call.casefold()
+    if key in heard:
+        repeats += 1
+    else:
+        heard.add(key)
+        print(call)
+
+print(f"повторов {repeats}")
+
+=== alg-ex-207 hint 1
+Что положить в множество, чтобы `Kai` и `KAI` для него совпали?
+
+=== alg-ex-207 hint 2
+В множестве храни позывной в одном регистре, а печатай исходный.
+
+=== alg-ex-207 hint 3
+key = call.casefold()

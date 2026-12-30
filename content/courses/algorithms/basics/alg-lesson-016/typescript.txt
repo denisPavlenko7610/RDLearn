@@ -1,0 +1,190 @@
+=== text какой ключ самый маленький? = SortedDictionary или сортировка
+какой ключ самый маленький? = сортировка ключей
+
+=== text встречалось ли это значение? = HashSet
+встречалось ли это значение? = Set
+
+=== text какое значение у этого ключа? = Dictionary
+какое значение у этого ключа? = Map
+
+=== example 1
+const weights = new Map([
+    ["лампа", 3],
+    ["насос", 18],
+]);
+
+const weight = weights.get("насос");
+if (weight !== undefined) console.log(`насос: ${weight}`);
+console.log(weights.has("клапан"));
+console.log(weights.get("клапан") ?? 0);
+
+=== output 1
+насос: 18
+false
+0
+
+=== alg-q-161
+Чем плоха пара `if (map.has(k)) x = map.get(k);`?
+- [x] Ключ ищут дважды: сначала для проверки, потом для чтения
+- [ ] `has` просматривает весь `Map`
+- [ ] Между строками `Map` меняет порядок
+> Ошибки здесь нет, просто работа сделана дважды. Один `get` и сравнение с `undefined` обходятся одним поиском.
+
+=== example 2
+const weights = [18, 25, 7, 32, 40];
+const target = 50;
+const seen = new Map<number, number>();
+
+for (let i = 0; i < weights.length; i++) {
+    const need = target - weights[i];
+    console.log(`вес ${weights[i]}, нужен ${need}`);
+    const j = seen.get(need);
+    if (j !== undefined) {
+        console.log(`пара: ${j} и ${i}`);
+        break;
+    }
+    seen.set(weights[i], i);
+}
+
+=== alg-q-162
+Нужна сумма 50, в полке одна коробка весом 25. Программа отвечает «пара: 0 и 0». Какая строка стоит не на месте?
+---
+for (let i = 0; i < weights.length; i++) {
+    seen.set(weights[i], i); <-
+    const j = seen.get(target - weights[i]);
+    if (j !== undefined) console.log(`пара: ${j} и ${i}`);
+}
+> Коробку записали до поиска, и она нашла саму себя. Сначала ищут среди прошлых, потом добавляют текущую.
+
+=== alg-q-163
+Группируем посылки по районам. Как получить список района, создав его при первом обращении?
+---
+let list = groups.get(district);
+if (!list) [[groups.set(district, (list = []))|list = []|groups.set(district, undefined)]];
+list.push(parcel);
+> Во втором варианте список создан, но в `Map` не попал: следующая посылка его не найдёт.
+
+=== text `weights["клапан"]` для отсутствующего ключа выбросит `KeyNotFoundException`. `TryGetValue` ищет один раз и сразу отвечает и «есть ли», и «какое значение».
+`Map` для отсутствующего ключа ошибки не даёт, а возвращает `undefined`. Поэтому один `get` сразу отвечает и «есть ли», и «какое значение». Обычный объект `{}` тоже хранит пары, но у него есть чужие ключи вроде `toString`, и размер он не считает.
+
+=== text порядок ключей не обещан.
+`Map` помнит порядок добавления.
+
+=== alg-ex-031 starter
+const items = "лампа насос лампа клапан насос лампа".split(" ");
+const counts = new Map<string, number>();
+
+for (const item of items) {
+    counts.set(item, 1);
+}
+
+let best = "";
+let most = 0;
+for (const [item, count] of counts) {
+    console.log(`${item}: ${count}`);
+    if (count > most) {
+        best = item;
+        most = count;
+    }
+}
+console.log(`больше всего: ${best}`);
+
+=== alg-ex-031 solution
+const items = "лампа насос лампа клапан насос лампа".split(" ");
+const counts = new Map<string, number>();
+
+for (const item of items) {
+    counts.set(item, (counts.get(item) ?? 0) + 1);
+}
+
+let best = "";
+let most = 0;
+for (const [item, count] of counts) {
+    console.log(`${item}: ${count}`);
+    if (count > most) {
+        best = item;
+        most = count;
+    }
+}
+console.log(`больше всего: ${best}`);
+
+=== alg-ex-031 hint 1
+Что должно лежать в `Map`, когда предмет встретился второй раз?
+
+=== alg-ex-031 hint 2
+`Map` помнит порядок добавления, поэтому отдельный список имён не нужен. Осталось взять прошлое число или ноль и прибавить единицу.
+
+=== alg-ex-031 hint 3
+counts.set(item, (counts.get(item) ?? 0) + 1);
+
+=== alg-ex-032 starter
+const weights = [18, 25, 7, 32, 40];
+const target = 50;
+let answer = "нет";
+const seen = new Map<number, number>();
+
+for (let i = 0; i < weights.length; i++) {
+    seen.set(weights[i], i);
+    const j = seen.get(target - weights[i]);
+    if (j !== undefined) {
+        answer = `${j} ${i}`;
+        break;
+    }
+}
+
+console.log(answer);
+
+=== alg-ex-032 solution
+const weights = [18, 25, 7, 32, 40];
+const target = 50;
+let answer = "нет";
+const seen = new Map<number, number>();
+
+for (let i = 0; i < weights.length; i++) {
+    const j = seen.get(target - weights[i]);
+    if (j !== undefined) {
+        answer = `${j} ${i}`;
+        break;
+    }
+    seen.set(weights[i], i);
+}
+
+console.log(answer);
+
+=== alg-ex-032 hint 3
+Сначала const j = seen.get(target - weights[i]) и проверка, и только после них seen.set(weights[i], i);
+
+=== alg-ex-032 data
+[18, 25, 7, 32, 40] ==> [25, 10, 25]
+[18, 25, 7, 32, 40] ==> [25, 10, 41]
+[18, 25, 7, 32, 40] ==> [60, -10, 50]
+
+=== alg-ex-205 starter
+const records = "Порт:A1 Рынок:B7 Порт:A2".split(" ");
+const groups = new Map<string, string[]>();
+
+for (const record of records) {
+    const [district, parcel] = record.split(":");
+    groups.set(district, [parcel]);
+}
+
+for (const [district, parcels] of groups) console.log(`${district} — ${parcels.join(", ")}`);
+
+=== alg-ex-205 solution
+const records = "Порт:A1 Рынок:B7 Порт:A2".split(" ");
+const groups = new Map<string, string[]>();
+
+for (const record of records) {
+    const [district, parcel] = record.split(":");
+    const list = groups.get(district);
+    if (list) list.push(parcel);
+    else groups.set(district, [parcel]);
+}
+
+for (const [district, parcels] of groups) console.log(`${district} — ${parcels.join(", ")}`);
+
+=== alg-ex-205 hint 2
+`Map` хранит для района список посылок и помнит порядок добавления районов.
+
+=== alg-ex-205 hint 3
+const list = groups.get(district); if (list) list.push(parcel); else groups.set(district, [parcel]);

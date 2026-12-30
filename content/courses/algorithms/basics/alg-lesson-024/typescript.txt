@@ -1,0 +1,225 @@
+=== example 1
+const data = [7, 2, 9, 4, 5];
+const last = data.length - 1;
+const pivot = data[last];
+let border = 0;
+for (let i = 0; i < last; i++) {
+    if (data[i] < pivot) {
+        [data[i], data[border]] = [data[border], data[i]];
+        border++;
+    }
+    console.log(`${data.join(" ")}   граница ${border}`);
+}
+[data[border], data[last]] = [data[last], data[border]];
+console.log(`${data.join(" ")}   опора на месте ${border}`);
+
+=== example 2
+const data = [7, 2, 9, 4, 5];
+
+function sort(from: number, to: number): void {
+    if (from >= to) return;
+    const pivot = data[to];
+    let border = from;
+    for (let i = from; i < to; i++) {
+        if (data[i] < pivot) {
+            [data[i], data[border]] = [data[border], data[i]];
+            border++;
+        }
+    }
+    [data[border], data[to]] = [data[to], data[border]];
+    sort(from, border - 1);
+    sort(border + 1, to);
+}
+
+sort(0, data.length - 1);
+console.log(data.join(" "));
+
+=== alg-q-242
+Вызовы не заканчиваются, и программа падает от переполнения стека. Какая строка виновата?
+---
+function sort(from, to) {
+    if (from >= to) return;
+    const border = partition(from, to);
+    sort(from, border); <-
+    sort(border + 1, to);
+}
+> Когда опора — наибольший элемент, `border === to`, и функция вызывает себя с тем же отрезком. Опору исключают: `border - 1`.
+
+=== alg-q-243
+Опора — последний элемент. Сколько сравнений уйдёт на упорядоченный массив из 5 элементов?
+---
+let comparisons = 0;
+for (let size = 5; size > 1; size--) comparisons += size - 1;
+console.log(comparisons);
+= 10
+> Уже упорядоченный массив — худший случай для такой опоры: `n(n − 1) / 2`. Поэтому опору берут из середины, случайно или как медиану трёх.
+
+=== alg-ex-047 starter
+const data = [7, 2, 9, 4, 5];
+const last = data.length - 1;
+const pivot = data[last];
+let border = 0;
+
+for (let i = 0; i < last; i++) {
+    if (data[i] < pivot) border++;
+}
+[data[border], data[last]] = [data[last], data[border]];
+
+const correct = data[border] === pivot && data.every((value, i) => (i < border ? value < pivot : value >= pivot));
+console.log(`опора ${pivot} на месте ${border}, верно: ${correct}`);
+
+=== alg-ex-047 solution
+const data = [7, 2, 9, 4, 5];
+const last = data.length - 1;
+const pivot = data[last];
+let border = 0;
+
+for (let i = 0; i < last; i++) {
+    if (data[i] < pivot) {
+        [data[i], data[border]] = [data[border], data[i]];
+        border++;
+    }
+}
+[data[border], data[last]] = [data[last], data[border]];
+
+const correct = data[border] === pivot && data.every((value, i) => (i < border ? value < pivot : value >= pivot));
+console.log(`опора ${pivot} на месте ${border}, верно: ${correct}`);
+
+=== alg-ex-047 output output
+опора 5 на месте 2, верно: true
+
+=== alg-ex-047 output other-data
+опора 3 на месте 2, верно: true
+
+=== alg-ex-047 output other-data-2
+опора 3 на месте 0, верно: true
+
+=== alg-ex-047 output other-data-3
+опора 4 на месте 1, верно: true
+
+=== alg-ex-047 hint 3
+if (data[i] < pivot) { [data[i], data[border]] = [data[border], data[i]]; border++; }
+
+=== alg-ex-047 data
+[7, 2, 9, 4, 5] ==> [1, 2, 3]
+[7, 2, 9, 4, 5] ==> [8, 6, 9, 3]
+[7, 2, 9, 4, 5] ==> [4, 4, 1, 4]
+
+=== alg-ex-048 starter
+const data = [0, 0, 0, 5, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0];
+let steps = 0;
+
+function swap(a: number, b: number): void {
+    [data[a], data[b]] = [data[b], data[a]];
+}
+
+function sort(from: number, to: number): void {
+    if (from >= to) return;
+    const middle = Math.floor((from + to) / 2);
+    const pivot = data[middle];
+    swap(middle, to);
+    let border = from;
+    for (let i = from; i < to; i++) {
+        steps++;
+        if (data[i] < pivot) swap(i, border++);
+    }
+    swap(border, to);
+    sort(from, border - 1);
+    sort(border + 1, to);
+}
+
+sort(0, data.length - 1);
+console.log(data.join(" "));
+const limit = data.length * Math.log2(data.length);
+console.log(steps <= limit ? "в пределе" : "слишком много шагов");
+
+=== alg-ex-048 solution
+const data = [0, 0, 0, 5, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0];
+let steps = 0;
+
+function swap(a: number, b: number): void {
+    [data[a], data[b]] = [data[b], data[a]];
+}
+
+function sort(from: number, to: number): void {
+    if (from >= to) return;
+    const middle = Math.floor((from + to) / 2);
+    const pivot = data[middle];
+    let less = from;
+    let more = to;
+    let i = from;
+    while (i <= more) {
+        steps++;
+        if (data[i] < pivot) swap(i++, less++);
+        else if (data[i] > pivot) swap(i, more--);
+        else i++;
+    }
+    sort(from, less - 1);
+    sort(more + 1, to);
+}
+
+sort(0, data.length - 1);
+console.log(data.join(" "));
+const limit = data.length * Math.log2(data.length);
+console.log(steps <= limit ? "в пределе" : "слишком много шагов");
+
+=== alg-ex-048 hint 3
+if (data[i] < pivot) swap(i++, less++); else if (data[i] > pivot) swap(i, more--); else i++;
+
+=== alg-ex-211 starter
+const data = [31, 58, 12, 44, 27, 58];
+const k = 3;
+const target = data.length - k;
+let from = 0;
+let to = data.length - 1;
+
+while (from < to) {
+    const pivot = data[to];
+    let border = from;
+    for (let i = from; i < to; i++) {
+        if (data[i] < pivot) {
+            [data[i], data[border]] = [data[border], data[i]];
+            border++;
+        }
+    }
+    [data[border], data[to]] = [data[to], data[border]];
+    break;
+}
+
+console.log(data[target]);
+
+=== alg-ex-211 solution
+const data = [31, 58, 12, 44, 27, 58];
+const k = 3;
+const target = data.length - k;
+let from = 0;
+let to = data.length - 1;
+
+while (from < to) {
+    const pivot = data[to];
+    let border = from;
+    for (let i = from; i < to; i++) {
+        if (data[i] < pivot) {
+            [data[i], data[border]] = [data[border], data[i]];
+            border++;
+        }
+    }
+    [data[border], data[to]] = [data[to], data[border]];
+    if (border === target) break;
+    if (border < target) from = border + 1;
+    else to = border - 1;
+}
+
+console.log(data[target]);
+
+=== alg-ex-211 hint 2
+Нужный индекс — `data.length - k`. Если опора встала правее, ищи слева, если левее — справа.
+
+=== alg-ex-211 hint 3
+if (border === target) break; if (border < target) from = border + 1; else to = border - 1;
+
+=== alg-ex-211 data
+[31, 58, 12, 44, 27, 58] ==> [5]
+k = 3 ==> k = 1
+k = 3 ==> k = 6
+k = 3 ==> k = 1
