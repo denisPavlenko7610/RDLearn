@@ -1,6 +1,8 @@
 import builtins
 import io
+import os
 import sys
+import tempfile
 import traceback
 
 
@@ -73,6 +75,17 @@ def run_program(source, stdin, describe=describe_error):
     result["stdout"] = out.text()
     result["stderr"] = err.text()
     return result
+
+
+def run_in_new_folder(source, stdin):
+    """Files of one run must not appear in the next one: the same program gives the same answer again."""
+    before = os.getcwd()
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
+        os.chdir(folder)
+        try:
+            return run_program(source, stdin)
+        finally:
+            os.chdir(before)
 
 
 def run_web_program(source, requests):

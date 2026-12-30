@@ -10,7 +10,7 @@ function run(...programs) {
     const script = `${harness}
 import json
 max_length, max_lines = 1000, 20
-print(json.dumps([run_program(source, stdin) for source, stdin in json.loads(sys.stdin.read())]))`;
+print(json.dumps([run_in_new_folder(source, stdin) for source, stdin in json.loads(sys.stdin.read())]))`;
     const child = spawnSync('python', ['-I', '-X', 'utf8', '-c', script], {
         input: JSON.stringify(programs.map((program) => [program.source ?? program, program.stdin ?? ''])),
         encoding: 'utf8',
@@ -37,4 +37,9 @@ test('stops endless output and gives the next run clean builtins', () => {
     assert.equal(results[0].outcome, 'runtime-error');
     assert.equal(results[1].outcome, 'completed');
     assert.equal(results[2].stdout, 'False\n');
+});
+
+test('gives every run an empty folder', () => {
+    const program = 'open("log.txt", "a").write("x")\nprint(open("log.txt").read())';
+    assert.deepEqual(run(program, program).map(result => result.stdout), ['x\n', 'x\n']);
 });

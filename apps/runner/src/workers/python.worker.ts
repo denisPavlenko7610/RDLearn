@@ -20,7 +20,7 @@ async function initialize(): Promise<RunProgram> {
     const pyodide = await loadPyodide({indexURL: __PYODIDE_URL__});
     const globals = pyodide.toPy({max_length: maxProducedLength, max_lines: maxProducedLines});
     pyodide.runPython(harness, {globals});
-    return globals.get('run_program');
+    return globals.get('run_in_new_folder');
 }
 
 const runtimeReady = initialize();
