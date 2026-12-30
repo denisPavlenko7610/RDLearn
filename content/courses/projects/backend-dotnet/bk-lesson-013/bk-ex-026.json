@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "bk-ex-026",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Сколько запросов",
+  "purpose": "Узнавать проблему N+1",
+  "statement": "Страница показывает `rows` инцидентов, и у каждого нужно имя сайта. Напиши `Queries(rows, joined)`: сколько запросов уйдёт в базу, если имя берут в цикле (`joined` ложно) и если таблицы соединены.",
+  "starterCode": "Console.WriteLine(Queries(50, false));\n\nstatic int Queries(int rows, bool joined)\n{\n    // Один за списком, а сколько за именами?\n    return rows;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "51\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Queries(50, false)",
+          "to": "Queries(50, true)"
+        }
+      ],
+      "expectedStdout": "1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "Queries(50, false)",
+          "to": "Queries(3, false)"
+        }
+      ],
+      "expectedStdout": "4\n"
+    }
+  ],
+  "hints": [
+    "Один запрос за списком есть всегда.",
+    "В цикле к нему добавляется по одному на строку.",
+    "`return joined ? 1 : rows + 1;`"
+  ],
+  "solution": "Console.WriteLine(Queries(50, false));\n\nstatic int Queries(int rows, bool joined)\n{\n    return joined ? 1 : rows + 1;\n}\n",
+  "explanation": "На твоей машине 51 запрос занимает пятьдесят миллисекунд, и беды не видно. До настоящей базы каждый идёт по сети, и страница думает две секунды.",
+  "difficulty": "easy"
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "bk-ex-028",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Маленький BRIN",
+  "purpose": "Понять, когда помогает индекс BRIN",
+  "statement": "Таблица разбита на куски по `size` чисел. Напиши `BlocksToRead(rows, size, from)`: для каждого куска посмотри на самое большое число и посчитай, сколько кусков придётся прочитать, чтобы найти все числа не меньше `from`.",
+  "starterCode": "using System.Linq;\n\nint[] ordered = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];\nint[] mixed = [16, 3, 8, 1, 2, 14, 7, 5, 4, 9, 15, 6, 10, 13, 11, 12];\nConsole.WriteLine(BlocksToRead(ordered, 4, 14));\nConsole.WriteLine($\"всего кусков: {mixed.Length / 4}\");\n\nstatic int BlocksToRead(int[] rows, int size, int from)\n{\n    // Какой кусок можно пропустить не читая?\n    return rows.Length / size;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1\nвсего кусков: 4\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "BlocksToRead(ordered, 4, 14)",
+          "to": "BlocksToRead(mixed, 4, 14)"
+        }
+      ],
+      "expectedStdout": "3\nвсего кусков: 4\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "BlocksToRead(ordered, 4, 14)",
+          "to": "BlocksToRead(ordered, 4, 5)"
+        }
+      ],
+      "expectedStdout": "3\nвсего кусков: 4\n"
+    }
+  ],
+  "hints": [
+    "`rows.Chunk(size)` режет массив на куски.",
+    "Кусок нужен, если его максимум не меньше `from`.",
+    "`return rows.Chunk(size).Count(block => block.Max() >= from);`"
+  ],
+  "solution": "using System.Linq;\n\nint[] ordered = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];\nint[] mixed = [16, 3, 8, 1, 2, 14, 7, 5, 4, 9, 15, 6, 10, 13, 11, 12];\nConsole.WriteLine(BlocksToRead(ordered, 4, 14));\nConsole.WriteLine($\"всего кусков: {mixed.Length / 4}\");\n\nstatic int BlocksToRead(int[] rows, int size, int from)\n{\n    return rows.Chunk(size).Count(block => block.Max() >= from);\n}\n",
+  "explanation": "На упорядоченных данных читаем один кусок, на перемешанных — почти все. Вот почему BRIN хорош для журналов и бесполезен для случайных ключей.",
+  "difficulty": "hard"
+}

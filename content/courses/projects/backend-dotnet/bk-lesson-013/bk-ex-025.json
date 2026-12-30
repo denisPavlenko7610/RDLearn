@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "bk-ex-025",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Границы поломки",
+  "purpose": "Находить честные границы события в потоке данных",
+  "statement": "Проверки записаны строкой: `+` удача, `-` неудача, по одной в минуту с нулевой. Тревога открывается после трёх неудач подряд, закрывается после двух удач подряд. Напиши `Find(checks)`: верни первую поломку как `начало-конец` по честным границам. Если она не закончилась, верни `начало-…`, если её не было — `нет`.",
+  "starterCode": "Console.WriteLine(Find(\"++---+-++-\"));\n\nstatic string Find(string checks)\n{\n    // Где впервые три неудачи? Где после них две удачи?\n    return \"нет\";\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2-7\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Find(\"++---+-++-\")",
+          "to": "Find(\"--+--+\")"
+        }
+      ],
+      "expectedStdout": "нет\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "Find(\"++---+-++-\")",
+          "to": "Find(\"+----\")"
+        }
+      ],
+      "expectedStdout": "1-…\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "Find(\"++---+-++-\")",
+          "to": "Find(\"---++\")"
+        }
+      ],
+      "expectedStdout": "0-3\n"
+    }
+  ],
+  "hints": [
+    "Начало ищи по тексту: где впервые встречается `---`?",
+    "`checks.IndexOf(\"---\")` даёт минуту первой неудачи из трёх.",
+    "Конец: `checks.IndexOf(\"++\", start)`: минута первой удачи из двух."
+  ],
+  "solution": "Console.WriteLine(Find(\"++---+-++-\"));\n\nstatic string Find(string checks)\n{\n    int start = checks.IndexOf(\"---\");\n    if (start < 0)\n        return \"нет\";\n    int end = checks.IndexOf(\"++\", start);\n    return end < 0 ? $\"{start}-…\" : $\"{start}-{end}\";\n}\n",
+  "explanation": "Поиск подстроки заменил два счётчика. Когда история помещается в строку, строка — отличный инструмент для проверки идеи.",
+  "difficulty": "medium"
+}

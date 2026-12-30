@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "bk-ex-027",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Честное среднее дня",
+  "purpose": "Складывать итоги без обмана",
+  "statement": "Для каждого часа хранятся количество и сумма миллисекунд. Напиши `DayAverage(hours)`: верни средний ответ за день, округлённый до целого. Если проверок не было, верни 0.",
+  "starterCode": "using System.Linq;\n\nConsole.WriteLine(DayAverage([(10, 1000), (90, 27000)]));\n\nstatic int DayAverage((int Count, long Sum)[] hours)\n{\n    // Сначала сложи, потом дели\n    return (int)hours.Average(hour => hour.Sum);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "280\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "(10, 1000), (90, 27000)",
+          "to": "(1, 100), (3, 900)"
+        }
+      ],
+      "expectedStdout": "250\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "(10, 1000), (90, 27000)",
+          "to": "(0, 0), (0, 0)"
+        }
+      ],
+      "expectedStdout": "0\n"
+    }
+  ],
+  "hints": [
+    "Среднее из средних врёт. Что сложить сначала?",
+    "Сложи все суммы, сложи все количества.",
+    "`count == 0 ? 0 : (int)Math.Round((double)sum / count)`"
+  ],
+  "solution": "using System.Linq;\n\nConsole.WriteLine(DayAverage([(10, 1000), (90, 27000)]));\n\nstatic int DayAverage((int Count, long Sum)[] hours)\n{\n    long sum = hours.Sum(hour => hour.Sum);\n    int count = hours.Sum(hour => hour.Count);\n    return count == 0 ? 0 : (int)Math.Round((double)sum / count);\n}\n",
+  "explanation": "Храня сумму и количество, получаешь среднее за любой отрезок: день, неделю, месяц. Храня среднее, не получаешь ничего.",
+  "difficulty": "medium"
+}

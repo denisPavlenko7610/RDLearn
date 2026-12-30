@@ -17,7 +17,7 @@ const files = new Map();
 function run(command) {
     const started = Date.now();
     const {status, stdout, stderr} = spawnSync(command, {cwd: folder, shell: true, encoding: "utf8", env: {...process.env, DOTNET_NOLOGO: "1", DOTNET_CLI_TELEMETRY_OPTOUT: "1"}});
-    if (status !== 0) throw new Error(`${command}\n${(stdout + stderr).slice(-6000)}`);
+    if (status !== 0) throw new Error(`${command}\n${(stdout + stderr).slice(-200000)}`);
     return `${command}: ${((Date.now() - started) / 1000).toFixed(0)} s ${/total: \d+/.exec(stdout)?.[0] ?? ""}`;
 }
 
