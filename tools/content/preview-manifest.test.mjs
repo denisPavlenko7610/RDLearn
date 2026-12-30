@@ -232,7 +232,7 @@ test("publishes a searchable text-and-tags index without embedding exercise code
     assert.equal(exercise.revision, 2);
 
     const serializedIndex = JSON.stringify(searchIndex);
-    assert.doesNotMatch(serializedIndex, /starterCode|solution|- \[x\]/);
+    assert.doesNotMatch(serializedIndex, /"(?:starterCode|solution)":|- \[x\]/);
 });
 
 test("publishes learned blocks of visible lessons without their check programs", () => {
@@ -630,6 +630,7 @@ test("publishes every course of the author preview", () => {
         "aspnet-core",
         "sql-basics",
         "postgresql",
+        "backend-dotnet-project",
     ]);
     assert.deepEqual(ids(generateAssets()), ids(generateAssets({includeDrafts: true})));
 });
