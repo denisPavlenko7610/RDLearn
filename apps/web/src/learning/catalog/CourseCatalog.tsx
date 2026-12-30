@@ -5,21 +5,22 @@ import type {CourseManifest} from '../content/preview-content';
 import {PlaceArt} from '../../components/companions/PlaceArt';
 import {coursePlaces} from '../courses/places.ts';
 import {CourseTracks} from './CourseTracks';
+import {TechnologyCards} from './TechnologyCards';
 import {LessonProgress} from './LessonProgress';
 import {useCompletedLessons} from './useCompletedLessons';
 import './course-catalog.css';
 
 const text = messages.courseCatalog;
 
-export function CourseCatalog({courses, tracks = []}: Pick<CourseManifest, 'courses' | 'tracks'>) {
+type CatalogProps = Pick<CourseManifest, 'courses' | 'tracks' | 'ladders'>;
+
+export function CourseCatalog({courses, tracks = [], ladders = []}: CatalogProps) {
     const [query, setQuery] = useState('');
     const {completed, failed} = useCompletedLessons();
     const search = query.trim().toLocaleLowerCase('ru');
-    // Courses outside the directions have no other way in, so the whole list is visible before a search.
-    const matches = search
-        ? courses.filter(({id, title, description}) =>
-            `${title} ${description} ${id}`.toLocaleLowerCase('ru').includes(search))
-        : courses.filter(({availability}) => availability !== 'in-preparation');
+    const matches = courses.filter(({id, title, description}) =>
+        `${title} ${description} ${id}`.toLocaleLowerCase('ru').includes(search),
+    );
 
     useEffect(() => {
         document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
@@ -38,7 +39,9 @@ export function CourseCatalog({courses, tracks = []}: Pick<CourseManifest, 'cour
                         <input type="search" value={query} onChange={event => setQuery(event.target.value)} />
                     </label>
                 </div>
-                {matches.length > 0 ? (
+                {!search ? (
+                    <TechnologyCards ladders={ladders} completed={completed} />
+                ) : matches.length > 0 ? (
                     <ul className="course-cards">
                         {matches.map(({id, title, description, availability, lessonIds = []}) => (
                             <li className="card" key={id}>

@@ -11,6 +11,8 @@ import {buildCourseMap, type MapDistrict} from './course-map';
 import {CourseMap} from './CourseMap';
 import {CourseCity} from './CourseCity';
 import {LevelLadder} from './LevelLadder';
+import {useCourseLanguage} from '../content/course-language.ts';
+import {LanguageChoice} from '../content/LanguageChoice';
 import {LevelLock} from './LevelLock';
 import {findLock} from './levels';
 import {useLadders} from './useLadders';
@@ -60,15 +62,16 @@ export function CoursePage({course}: { course: CoursePackage }) {
         };
     }, [course, database, progressRevision]);
 
+    const [chosenLanguage, chooseLanguage] = useCourseLanguage();
     const [storyEnabled] = useState(readStoryEnabled);
     const completion = courseProgress?.percentage ?? null;
 
-    const levels = useLadders();
+    const levels = useLadders({courseId: course.id});
     const ladder =
         levels.status === 'ready'
             ? levels.ladders.find(({levels}) => levels.some(({courseId}) => courseId === course.id))
             : undefined;
-    const level = ladder?.levels.find(({courseId}) => courseId === course.id);
+    const numbers = ladder?.levels.filter(({courseId}) => courseId === course.id).map(({number}) => number) ?? [];
     const free = new URLSearchParams(window.location.search).get('free') === '1';
     const lockedBy = free ? undefined : findLock(ladder, course.id);
     // A closed level has no current place yet, all of it lies ahead.
@@ -83,10 +86,19 @@ export function CoursePage({course}: { course: CoursePackage }) {
         >
             <PageHeader
                 character={courseGuide(course.id) ?? 'ren'}
-                eyebrow={ladder && level && messages.levels.position(level.number, ladder.levels.length)}
+                eyebrow={ladder && messages.levels.position(numbers, ladder.levels.length)}
                 title={course.title}
                 description={course.description}
             />
+            {course.languages && (
+                <div className="card course-language">
+                    <LanguageChoice
+                        languages={course.languages}
+                        value={course.languages.find(id => id === chosenLanguage) ?? course.languages[0]}
+                        onChange={chooseLanguage}
+                    />
+                </div>
+            )}
             <div className="course-layout">
                 <div className="course-aside">
                     {lockedBy && <LevelLock previous={lockedBy}/>}

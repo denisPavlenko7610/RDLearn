@@ -84,3 +84,29 @@ test('the step after the last lesson leads to the next level', () => {
     });
     assert.equal(findNextStep(packages.get('middle'), progress('m1')).reason, 'course-complete');
 });
+
+test('modules of one course may be different levels, all open together', () => {
+    const module = (id, exerciseId) => ({...course(id, [exerciseId]).modules[0], id});
+    const long = {...course('long', []), modules: [module('first', 'l1'), module('second', 'l2')]};
+    const view = answers =>
+        buildLadder(
+            {
+                id: 'long',
+                title: 'Long',
+                levels: [
+                    {title: 'Основы', courseId: 'long', modules: ['first']},
+                    {title: 'Уверенный код', courseId: 'long', modules: ['second']},
+                    {title: 'Глубокое понимание'},
+                    {title: 'Инженерные решения', courseId: 'middle'},
+                ],
+            },
+            new Map([['long', long], ['middle', packages.get('middle')]]),
+            answers,
+        );
+    assert.deepEqual(states(view(progress())), ['open', 'open', 'soon', 'locked']);
+    assert.equal(view(progress()).levels[1].href, '/learn/long#second');
+    assert.equal(findLock(view(progress()), 'middle').number, 2);
+    assert.equal(findLock(view(progress()), 'long'), undefined);
+    // A planned level does not close the ready one after it.
+    assert.deepEqual(states(view(progress('l1', 'l2'))), ['done', 'done', 'soon', 'open']);
+});

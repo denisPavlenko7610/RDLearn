@@ -1,5 +1,7 @@
-import {isRunnerLanguage} from '../../../../../packages/runner-protocol/languages.ts';
-import {useCallback, useEffect, useRef, useState} from 'react';
+import {isRunnerLanguage, type RunnerLanguage} from '../../../../../packages/runner-protocol/languages.ts';
+import {useCallback, useEffect, useMemo, useRef, useState, type ReactNode} from 'react';
+import {draftId, exerciseInLanguage, useCourseLanguage} from '../../learning/content/course-language.ts';
+import {LanguageChoice} from '../../learning/content/LanguageChoice';
 import {takePauseOffer} from '../../learning/journey/study-pause';
 import {getExerciseAfter, getRequestOffer} from '../../learning/story/story-after';
 import {readStoryEnabled} from '../../learning/story/story-mode';
@@ -67,8 +69,47 @@ const companionEvents: Partial<Record<RunnerResult['status'], CompanionEvent>> =
     timeout: 'stuck',
 };
 
-function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHref?: string}) {
-    const draftExerciseId = exercise?.id ?? 'prototype-csharp-add';
+interface PracticeProps {
+    exercise?: PreviewExercise;
+    lessonHref?: string;
+}
+
+/** An exercise of a course with several languages opens in the chosen one; every language keeps its own code. */
+export default function Practice({exercise: ownExercise, lessonHref}: PracticeProps) {
+    const [chosenLanguage, chooseLanguage] = useCourseLanguage();
+    const exercise = useMemo(
+        () => ownExercise && exerciseInLanguage(ownExercise, chosenLanguage),
+        [ownExercise, chosenLanguage],
+    );
+    if (!exercise || !ownExercise?.languages) return <PracticePage exercise={exercise} lessonHref={lessonHref} />;
+    return (
+        <PracticePage
+            key={exercise.language}
+            exercise={exercise}
+            draftExerciseId={draftId(exercise, ownExercise.language)}
+            lessonHref={lessonHref}
+            languageChoice={
+                <LanguageChoice
+                    languages={[ownExercise.language, ...Object.keys(ownExercise.languages)] as RunnerLanguage[]}
+                    value={exercise.language}
+                    onChange={chooseLanguage}
+                />
+            }
+        />
+    );
+}
+
+interface PracticePageProps extends PracticeProps {
+    draftExerciseId?: string;
+    languageChoice?: ReactNode;
+}
+
+function PracticePage({
+    exercise,
+    lessonHref,
+    draftExerciseId = exercise?.id ?? 'prototype-csharp-add',
+    languageChoice,
+}: PracticePageProps) {
     const revision = exercise?.revision ?? 1;
     const language = isRunnerLanguage(exercise?.language) ? exercise.language : 'csharp';
     const initialCode = exercise?.starterCode ?? playgroundStarterCode;
@@ -345,6 +386,7 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
                 }
             >
                 <PracticeHeading exercise={exercise} lessonHref={lessonHref} />
+                {languageChoice}
                 {!exercise && draft.progressError && <p role="alert">{draft.progressError}</p>}
 
                 {soundOffer && (
@@ -557,5 +599,3 @@ function Practice({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHre
         </>
     );
 }
-
-export default Practice;

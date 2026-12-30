@@ -3,13 +3,14 @@
 // of them free WebAssembly code at the same time.
 import assert from 'node:assert/strict';
 import { fork } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { test } from 'node:test';
 import { prepareEngine } from '../../packages/unreal-kit/toolkit.ts';
 import { listLessons } from './program-verifier.mjs';
 
-const hasCpp = ({ folder }) => /^```(?:cpp|c) run/m.test(readFileSync(new URL(`${folder}lesson.md`, import.meta.url), 'utf8'));
+const hasCpp = ({ folder }) => existsSync(new URL(`${folder}cpp.txt`, import.meta.url))
+  || /^```(?:cpp|c) run/m.test(readFileSync(new URL(`${folder}lesson.md`, import.meta.url), 'utf8'));
 
 function verify(lessons) {
   return new Promise((resolve, reject) => {

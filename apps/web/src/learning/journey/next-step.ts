@@ -1,3 +1,4 @@
+import {exerciseOfDraft} from '../content/course-language.ts';
 import type {
     Draft,
     ExerciseProgress,
@@ -186,11 +187,21 @@ export function findLastLesson(course: CoursePackage, progress: NextStepProgress
     );
 }
 
+/** The last draft of every exercise, whatever its language. */
+function indexDrafts(drafts: NextStepProgress['drafts']): Map<string, number> {
+    const latest = new Map<string, number>();
+    for (const {exerciseId, updatedAt} of drafts) {
+        const id = exerciseOfDraft(exerciseId);
+        latest.set(id, Math.max(updatedAt, latest.get(id) ?? 0));
+    }
+    return latest;
+}
+
 export function indexProgress(progress: NextStepProgress) {
     return {
         lessons: new Map(progress.lessons.map(record => [record.lessonId, record])),
         exercises: new Map(progress.exercises.map(record => [record.exerciseId, record])),
-        drafts: new Map(progress.drafts.map(draft => [draft.exerciseId, draft.updatedAt])),
+        drafts: indexDrafts(progress.drafts),
     };
 }
 

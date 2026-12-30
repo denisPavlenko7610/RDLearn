@@ -49,7 +49,7 @@ function getLearningItems(coursePath: string): NavItem[] {
             icon: 'map',
             matches: path =>
                 path === '/learn' ||
-                path.startsWith('/directions/') ||
+                path.startsWith('/directions/') || path.startsWith('/courses/') ||
                 (coursePagePath.test(path) && path !== coursePath),
         },
         {href: '/playground', label: messages.shell.playground, icon: 'terminal'},

@@ -1,12 +1,14 @@
 import {existsSync} from 'node:fs';
 import {readFile, readdir, stat} from 'node:fs/promises';
 import path from 'node:path';
+import {pathToFileURL} from 'node:url';
 import Ajv from 'ajv';
 import {courseDirectories} from './courses.ts';
 import {findExerciseProblems} from './exercise-tests.mjs';
 import {createIdRegistry} from './id-registry.mjs';
 import {readQuestionIds} from '../../apps/web/src/learning/lessons/activities/question-blocks.ts';
 import {findLessonProblems} from './lesson-blocks.mjs';
+import {applyToExercise, applyToLesson, findLanguageProblems, readLessonLanguages} from './lesson-languages.ts';
 import {findSnippetProblems} from './snippets.ts';
 
 const root = process.cwd();
@@ -220,6 +222,24 @@ for (const exercise of exercises) {
     const owners = lessons.filter((lesson) => lesson.value.exerciseIds.includes(exercise.value.id));
     if (owners.length !== 1) errors.push(`${exercise.value.id} must belong to exactly one lesson (found ${owners.length})`);
 }
+for (const lesson of lessons) {
+    const folder = pathToFileURL(path.dirname(lesson.file) + path.sep);
+    const languages = readLessonLanguages(folder);
+    if (languages.size === 0) continue;
+    const linked = lesson.value.exerciseIds.map((id) => exerciseById.get(id)?.value).filter(Boolean);
+    const markdown = await readFile(new URL('lesson.md', folder), 'utf8');
+    for (const [language, parts] of languages) {
+        for (const problem of findLanguageProblems(markdown, linked[0].language, language, parts, linked)) {
+            errors.push(`${lesson.value.id}/${language}.txt ${problem}`);
+        }
+        for (const exercise of linked) {
+            for (const problem of findExerciseProblems(applyToExercise(exercise, language, parts))) errors.push(`${exercise.id} in ${language} ${problem}`);
+        }
+        for (const problem of findLessonProblems(applyToLesson(markdown, linked[0].language, language, parts), lesson.value.status)) {
+            errors.push(`${lesson.value.id} in ${language} ${problem}`);
+        }
+    }
+}
 const programSpeakers = new Map();
 for (const {value: {id, request}} of exercises) {
     if (!request) continue;
@@ -249,13 +269,27 @@ for (const {value, file} of snippets) {
         previousLesson = Math.max(previousLesson, lessonIndex);
     }
 }
-const levelledCourses = new Set();
+const levelledModules = new Map();
 for (const ladder of JSON.parse(await readFile(path.join(root, 'content', 'levels.json'), 'utf8').catch(() => '[]'))) {
-    for (const {title, courseId} of ladder.levels) {
+    for (const {title, courseId, modules} of ladder.levels) {
         if (courseId === undefined) continue;
-        if (!courseIds.has(courseId)) errors.push(`levels.json: ${ladder.id} / ${title} references unknown course ${courseId}`);
-        if (levelledCourses.has(courseId)) errors.push(`levels.json: course ${courseId} is a level twice`);
-        levelledCourses.add(courseId);
+        const course = courses.find(({value}) => value.id === courseId)?.value;
+        if (!course) {
+            errors.push(`levels.json: ${ladder.id} / ${title} references unknown course ${courseId}`);
+            continue;
+        }
+        const levelled = levelledModules.get(courseId) ?? new Set();
+        levelledModules.set(courseId, levelled);
+        for (const moduleId of modules ?? course.modules.map(({id}) => id)) {
+            if (!course.modules.some(({id}) => id === moduleId)) errors.push(`levels.json: ${courseId} has no module ${moduleId}`);
+            if (levelled.has(moduleId)) errors.push(`levels.json: module ${moduleId} of ${courseId} is in two levels`);
+            levelled.add(moduleId);
+        }
+    }
+}
+for (const {value: {id, modules}} of courses) {
+    for (const module of modules) {
+        if (levelledModules.size > 0 && !levelledModules.get(id)?.has(module.id)) errors.push(`levels.json: module ${module.id} of ${id} has no level`);
     }
 }
 const plannedCourses = JSON.parse(await readFile(path.join(root, 'content', 'planned-courses.json'), 'utf8'));

@@ -5,9 +5,12 @@ import './direction-card.css';
 export function LessonProgress({
     lessonIds,
     completed,
+    bar = true,
 }: {
     lessonIds: readonly string[];
     completed?: ReadonlySet<string>;
+    /** Without the bar only the number stays. */
+    bar?: boolean;
 }) {
     if (!completed || lessonIds.length === 0) return null;
     const unique = new Set(lessonIds);
@@ -15,7 +18,7 @@ export function LessonProgress({
     const label = messages.courseCatalog.trackProgress(done, unique.size);
     return (
         <>
-            <progress className="direction-bar" aria-label={label} max={unique.size} value={done} />
+            {bar && <progress className="direction-bar" aria-label={label} max={unique.size} value={done} />}
             <p className="direction-facts">{label}</p>
         </>
     );

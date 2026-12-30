@@ -59,9 +59,8 @@ export function ProgressPage() {
     const [storyEnabled] = useState(readStoryEnabled);
     const [state, setState] = useState<ProgressState>({status: 'loading'});
     const [retry, setRetry] = useState(0);
-    const levels = useLadders();
+    const levels = useLadders('started');
     const ladders = levels.status === 'ready' ? levels.ladders : [];
-    const started = ladders.filter(({percentage}) => percentage > 0);
 
     useEffect(() => {
         let active = true;
@@ -90,7 +89,7 @@ export function ProgressPage() {
                 </StateCard>
             ) : (
                 <>
-                    {(started.length > 0 ? started : ladders.slice(0, 1)).map(ladder => (
+                    {ladders.map(ladder => (
                         <LevelLadder key={ladder.id} ladder={ladder} />
                     ))}
 

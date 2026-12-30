@@ -18,6 +18,9 @@ import {readReturnLesson} from './lesson-return';
 import {exercisesStepId, findHidden, getLessonPlan} from './lesson-steps';
 import {IntroductionOffer} from '../journey/IntroductionOffer';
 import {exercisePath, type LessonPreview} from '../content/preview-content';
+import {lessonInLanguage, listLessonLanguages, useCourseLanguage} from '../content/course-language.ts';
+import {LanguageChoice} from '../content/LanguageChoice';
+import {runnerLanguages} from '../../../../../packages/runner-protocol/languages.ts';
 import {getVisibleLessonMarkdown} from './LessonBody';
 import {readStoryEnabled} from '../story/story-mode';
 import {useLessonSteps} from './useLessonSteps';
@@ -34,7 +37,9 @@ const introPortraits: Readonly<Partial<Record<string, CompanionName>>> = {
     'cs-lesson-005': 'kai',
 };
 
-export function LessonPreviewPage({content}: {content: LessonPreview}) {
+export function LessonPreviewPage({content: ownContent}: {content: LessonPreview}) {
+    const [chosenLanguage, chooseLanguage] = useCourseLanguage();
+    const content = useMemo(() => lessonInLanguage(ownContent, chosenLanguage), [ownContent, chosenLanguage]);
     const database = useProgressDatabase();
     const [progressError, setProgressError] = useState<string | null>(null);
     // The step depends on this lesson being the last opened one, so it waits for the record.
@@ -107,6 +112,16 @@ export function LessonPreviewPage({content}: {content: LessonPreview}) {
                     {whole ? messages.lesson.steps.showSteps : messages.lesson.steps.showWhole}
                 </Button>
             </div>
+            <LanguageChoice
+                languages={listLessonLanguages(ownContent)}
+                value={content.language ?? ''}
+                onChange={chooseLanguage}
+            />
+            {content.language && !ownContent.languages && chosenLanguage && chosenLanguage !== content.language && (
+                <p className="lesson-position">
+                    {messages.lesson.onlyInLanguage(runnerLanguages[content.language].name)}
+                </p>
+            )}
             {returnLink}
             {progressError && <p role="alert">{progressError}</p>}
             {content.number === '1.1' && <IntroductionOffer courseId={content.course.id} />}
@@ -115,6 +130,7 @@ export function LessonPreviewPage({content}: {content: LessonPreview}) {
                 <CourseOutline courseId={content.course.id} lessonId={content.id} />
             </div>
             <LessonArticle
+                key={content.language}
                 markdown={markdown}
                 hiddenSteps={hiddenSteps}
                 storyPortrait={storyEnabled ? introPortraits[content.id] : undefined}

@@ -81,6 +81,8 @@ export interface PreviewExercise extends PreviewExerciseLink {
     terminal?: TerminalSetup;
     hints: string[];
     explanation?: string;
+    /** The same exercise in other languages. */
+    languages?: Partial<Record<RunnerLanguage, ExerciseVersion>>;
     module: PreviewModule;
     lesson: {
         id: string;
@@ -92,6 +94,8 @@ export interface PreviewExercise extends PreviewExerciseLink {
     };
     next?: ContentLink & { kind: 'exercise' | 'lesson' | 'course' };
 }
+
+export type ExerciseVersion = Pick<PreviewExercise, 'statement' | 'starterCode' | 'tests' | 'hints' | 'explanation'>;
 
 export interface LessonPreview {
     schemaVersion: 1;
@@ -110,6 +114,10 @@ export interface LessonPreview {
     title: string;
     status: string;
     markdown: string;
+    /** Language of `markdown`; present only when the lesson has other languages. */
+    language?: RunnerLanguage;
+    /** The same lesson with the code of other languages. */
+    languages?: Partial<Record<RunnerLanguage, string>>;
     story?: LessonStory;
     exercises: PreviewExerciseLink[];
     relatedLessons?: ContentLink[];
@@ -141,6 +149,8 @@ export interface CoursePackage extends CoursePreview {
     schemaVersion: 1;
     creditRevision?: number;
     assessmentRevision?: number;
+    /** Languages of the examples and exercises, when there is a choice. */
+    languages?: RunnerLanguage[];
     /** What the learner is able to build in the end. */
     outcome?: string;
     prerequisites?: string[];
@@ -214,11 +224,24 @@ export interface CourseManifest {
 }
 
 /** One subject as levels of growing difficulty, see content/levels.json. */
+export interface PreviewLevel {
+    title: string;
+    description: string;
+    /** A level without a course is still being written. */
+    courseId?: string;
+    /** Only these modules of the course belong to the level; without them the whole course does. */
+    modules?: string[];
+    topics?: string[];
+    lessonIds?: string[];
+}
+
+/** One technology and its levels. */
 export interface LevelLadder {
     id: string;
     title: string;
-    /** A level without a course is still being written. */
-    levels: { title: string; description?: string; courseId?: string }[];
+    category: string;
+    description: string;
+    levels: PreviewLevel[];
 }
 
 export interface PracticeManifest {

@@ -7,6 +7,7 @@ import { parsePredict } from '../../apps/web/src/learning/lessons/activities/lig
 import { courseDirectories } from './courses.ts';
 import { findExerciseProblems } from './exercise-tests.mjs';
 import { readBlocks, readExamples } from './lesson-blocks.mjs';
+import { applyToExercise, applyToLesson, readLessonLanguages } from './lesson-languages.ts';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const readJson = (path) => JSON.parse(read(path));
@@ -58,10 +59,14 @@ export function createVerifier(executors) {
   }
 
   async function verifyCourseLesson({ id, folder }) {
-    await verifyLesson(id, read(`${folder}lesson.md`));
-    for (const exerciseId of readJson(`${folder}lesson.json`).exerciseIds) {
-      const exercise = readJson(`${folder}${exerciseId}.json`);
-      if (isKnown(exercise.language)) await verifyExercise(exercise);
+    const markdown = read(`${folder}lesson.md`);
+    const exercises = readJson(`${folder}lesson.json`).exerciseIds.map((exerciseId) => readJson(`${folder}${exerciseId}.json`));
+    await verifyLesson(id, markdown);
+    for (const exercise of exercises.filter(({ language }) => isKnown(language))) await verifyExercise(exercise);
+    for (const [language, parts] of readLessonLanguages(new URL(folder, import.meta.url))) {
+      if (!isKnown(language)) continue;
+      await verifyLesson(`${id} in ${language}`, applyToLesson(markdown, exercises[0].language, language, parts));
+      for (const exercise of exercises) await verifyExercise(applyToExercise(exercise, language, parts));
     }
   }
 

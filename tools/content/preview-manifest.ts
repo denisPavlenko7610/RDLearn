@@ -1,3 +1,4 @@
+import {applyToExercise, applyToLesson, lessonLanguages, readLessonLanguages} from "./lesson-languages.ts";
 import {isRunnerLanguage} from "../../packages/runner-protocol/languages.ts";
 import {isLivePageKind} from "../../packages/live-page/kinds.ts";
 import {existsSync, readdirSync, readFileSync} from "node:fs";
@@ -64,7 +65,20 @@ function readLesson(
         return exercise;
     });
     const markdown = readFileSync(new URL(lesson.body, root), "utf8");
-    return {module, lesson, exercises, markdown};
+    return {module, lesson, exercises, markdown, languages: readLessonLanguages(root)};
+}
+
+/** All languages of the course in the order of the picker; undefined when there is nothing to choose. */
+function findCourseLanguages(entries: ReturnType<typeof readLesson>[]): string[] | undefined {
+    const languages = new Set(entries.flatMap(({languages}) => [...languages.keys()] as string[]));
+    if (languages.size === 0) return undefined;
+    const own = entries.find(({exercises}) => exercises.length > 0)!.exercises;
+    return [ownLanguage(own), ...lessonLanguages.filter((language) => languages.has(language))];
+}
+
+/** The language of the code in the lesson as it is written. */
+function ownLanguage(exercises: {language: string}[]): string {
+    return exercises[0]?.language ?? "csharp";
 }
 
 interface TrackManifest {
@@ -92,11 +106,16 @@ const plannedCourses: Record<string, string> = JSON.parse(
     readFileSync(new URL("../../content/planned-courses.json", import.meta.url), "utf8"),
 );
 
-/** Levels of one subject: the same topics, harder each time. A level without a course is still planned. */
+/**
+ * Levels of one technology, harder each time. A level is a whole course or some modules of it; a level without a course
+ * is still planned.
+ */
 export interface LevelLadder {
     id: string;
     title: string;
-    levels: { title: string; courseId?: string; description?: string }[];
+    category: string;
+    description: string;
+    levels: { title: string; description: string; courseId?: string; modules?: string[] }[];
 }
 
 const levelLadders: LevelLadder[] = JSON.parse(
@@ -227,19 +246,27 @@ export function generateAssets({
     // Without a visible course a level is shown as planned.
     const ladders = levelLadders.map((ladder) => ({
         ...ladder,
-        levels: ladder.levels.map(({courseId, ...level}) => ({
-            ...level,
-            courseId:
-                courseId && visibleCourses.has(courseId) ? courseId : undefined,
-        })),
+        levels: ladder.levels.map(({courseId, modules, ...level}) => {
+            const coursePackage = courseId === undefined ? undefined : visibleCourses.get(courseId);
+            if (!coursePackage) return {...level, courseId: undefined};
+            const entries = coursePackage.entries.filter(({module}) => modules?.includes(module.id) ?? true);
+            return {
+                ...level,
+                courseId,
+                modules,
+                topics: [...new Set(entries.map(({module}) => module.title))],
+                lessonIds: entries.map(({lesson}) => lesson.id),
+            };
+        }),
     }));
 
     function findNextLevel(courseId: string) {
         const levels = ladders.find((ladder) =>
             ladder.levels.some((level) => level.courseId === courseId),
         )?.levels;
-        const index = levels?.findIndex((level) => level.courseId === courseId);
-        const next = levels && index !== undefined ? levels[index + 1] : undefined;
+        const index = levels?.findLastIndex((level) => level.courseId === courseId) ?? 0;
+        // A planned level does not stop the way to a ready one after it.
+        const next = levels?.slice(index + 1).find((level) => level.courseId);
         const first =
             next?.courseId && visibleCourses.get(next.courseId)?.entries[0];
         return first
@@ -278,7 +305,8 @@ export function generateAssets({
             url: `/learn/${course.id}`,
         });
 
-        entries.forEach(({module, lesson, exercises, markdown}, index) => {
+        const courseLanguages = findCourseLanguages(entries);
+        entries.forEach(({module, lesson, exercises, markdown, languages}, index) => {
             const nextLesson = lessonLink(entries[index + 1]);
             const lessonAsset = JSON.stringify({
                 schemaVersion: 1,
@@ -296,6 +324,15 @@ export function generateAssets({
                 previous: lessonLink(entries[index - 1]),
                 next: nextLesson,
                 markdown,
+                language: courseLanguages && ownLanguage(exercises),
+                languages: languages.size > 0
+                    ? Object.fromEntries(
+                        [...languages].map(([language, parts]) => [
+                            language,
+                            applyToLesson(markdown, ownLanguage(exercises), language, parts),
+                        ]),
+                    )
+                    : undefined,
                 minutes: estimateLessonMinutes(markdown, exercises.map(exerciseLink)),
                 exercises: exercises.map(exerciseLink),
                 relatedLessons: ((lesson.relatedLessonIds ?? []) as string[])
@@ -396,6 +433,14 @@ export function generateAssets({
                         tests,
                         hints,
                         explanation,
+                        languages: languages.size > 0
+                            ? Object.fromEntries(
+                                [...languages].map(([language, parts]) => {
+                                    const {statement, starterCode, tests, hints, explanation} = applyToExercise(exercise, language, parts);
+                                    return [language, {statement, starterCode, tests, hints, explanation}];
+                                }),
+                            )
+                            : undefined,
                         courseId: course.id,
                         lessonSlug: lesson.slug,
                         next,
@@ -482,6 +527,7 @@ export function generateAssets({
                 prerequisites: course.prerequisites,
                 creditRevision: course.creditRevision,
                 assessmentRevision: course.assessmentRevision,
+                languages: courseLanguages,
                 nextLevel: findNextLevel(course.id),
                 modules,
                 snippets,
@@ -636,6 +682,7 @@ export function generateStaticPages(
 ): Map<string, string> {
     const courseIndex = readJsonAsset<{
         courses: { id: string; title: string; description: string }[];
+        ladders: LevelLadder[];
         tracks: { id: string; title: string; description?: string; courses?: { courseId: string; title: string; hasPackage: boolean }[] }[];
     }>(assets, "content/courses.json");
     const pages = new Map<string, string>();
@@ -668,6 +715,23 @@ export function generateStaticPages(
                 `${track.title} — дорожная карта | RDLearn`,
                 descriptionText(`Направление «${track.title}». ${track.description ?? ""}`),
                 `${paragraphs(track.description ?? "")}<ol>${courses.join("")}</ol>`,
+            ),
+        );
+    }
+
+    for (const {id, title, description, levels} of courseIndex.ladders) {
+        const list = levels.map((level, index) => {
+            const name = `Уровень ${index + 1}. ${level.title}`;
+            const link = level.courseId ? `<a href="/learn/${escapeHtml(level.courseId)}">${escapeHtml(name)}</a>` : escapeHtml(name);
+            return `<li>${link}${paragraphs(level.description)}</li>`;
+        });
+        pages.set(
+            `courses/${id}/index.html`,
+            staticPage(
+                indexHtml,
+                `Курсы: ${title} | RDLearn`,
+                descriptionText(`${title}: все уровни курса. ${description}`),
+                `${paragraphs(description)}<ol>${list.join("")}</ol>`,
             ),
         );
     }

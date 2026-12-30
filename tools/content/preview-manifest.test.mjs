@@ -717,6 +717,16 @@ test("numbers the topics and links each level to the next one", () => {
         ["csharp-basic", "csharp-junior", "csharp-intermediate", "csharp-advanced"],
     );
 
+    const python = ladders.find(({id}) => id === "python");
+    const course = parseAsset(assets, "content/courses/python-basics.json");
+    const ready = python.levels.filter(({courseId}) => courseId);
+    assert.deepEqual(
+        ready.flatMap(({lessonIds}) => lessonIds).sort(),
+        course.modules.flatMap(({lessons}) => lessons.map(({id}) => id)).sort(),
+    );
+    assert.ok(ready.every(({topics}) => topics.length > 0));
+    assert.equal(python.levels.at(-1).courseId, undefined);
+
     const basic = parseAsset(assets, "content/courses/csharp-basic.json");
     const junior = parseAsset(assets, "content/courses/csharp-junior.json");
     assert.equal(basic.modules[1].lessons[2].number, "2.3");

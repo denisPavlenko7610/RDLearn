@@ -22,6 +22,9 @@ const LessonPreviewPage = lazy(() =>
 );
 const StartPage = lazy(() => import('../learning/journey/StartPage').then(m => ({default: m.StartPage})));
 const DirectionPage = lazy(() => import('../learning/catalog/DirectionPage').then(m => ({default: m.DirectionPage})));
+const TechnologyPage = lazy(() =>
+    import('../learning/catalog/TechnologyPage').then(m => ({default: m.TechnologyPage})),
+);
 const ProgressPage = lazy(() => import('../learning/progress/ProgressPage').then(m => ({default: m.ProgressPage})));
 const BookmarksPage = lazy(() => import('../learning/bookmarks/BookmarksPage').then(m => ({default: m.BookmarksPage})));
 const ReviewPage = lazy(() => import('../learning/review/ReviewPage').then(m => ({default: m.ReviewPage})));
@@ -90,9 +93,16 @@ export default function resolveRoute(path: string) {
     if (path === '/practice') return <Redirect href="/playground" />;
     if (path === '/learn') {
         return (
+            <ContentRoute<CourseManifest> url="/api/v1/courses" render={manifest => <CourseCatalog {...manifest} />} />
+        );
+    }
+
+    const technologyMatch = /^\/courses\/([a-z0-9-]+)$/.exec(path);
+    if (technologyMatch) {
+        return (
             <ContentRoute<CourseManifest>
                 url="/api/v1/courses"
-                render={({courses, tracks}) => <CourseCatalog courses={courses} tracks={tracks} />}
+                render={({ladders}) => <TechnologyPage id={technologyMatch[1]} ladders={ladders} />}
             />
         );
     }

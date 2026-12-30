@@ -1,3 +1,4 @@
+import {useEffect, useState} from 'react';
 import {PlaceArt} from '../../components/companions/PlaceArt';
 import {Icon} from '../../components/Icon';
 import {messages} from '../../locales/index.ts';
@@ -22,6 +23,16 @@ export interface CourseMapProps {
 
 /** The whole course as a way from top to bottom. */
 export function CourseMap({course, districts, storyEnabled, openFirst, locked}: CourseMapProps) {
+    // A link from a level leads to its first module.
+    const [linked, setLinked] = useState(() => window.location.hash.slice(1));
+    useEffect(() => {
+        const follow = () => setLinked(window.location.hash.slice(1));
+        window.addEventListener('hashchange', follow);
+        return () => window.removeEventListener('hashchange', follow);
+    }, []);
+    useEffect(() => {
+        document.getElementById(linked)?.scrollIntoView();
+    }, [linked]);
     return (
         <div className="course-modules" role="region" aria-label={text.title}>
             {districts.map((district, index) => (
@@ -32,7 +43,7 @@ export function CourseMap({course, districts, storyEnabled, openFirst, locked}: 
                     number={index + 1}
                     storyEnabled={storyEnabled}
                     locked={locked}
-                    open={district.state === 'now' || (openFirst && index === 0)}
+                    open={district.id === linked || (!linked && district.state === 'now') || (openFirst && index === 0)}
                 />
             ))}
         </div>
@@ -77,7 +88,7 @@ function District({courseId, district, number, storyEnabled, locked, open}: Dist
     );
 
     return (
-        <section className="card district" data-state={district.state}>
+        <section id={district.id} className="card district" data-state={district.state}>
             {district.lessons.length === 0 ? (
                 <div className="district-head">{heading}</div>
             ) : (

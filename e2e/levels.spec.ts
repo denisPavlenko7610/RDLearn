@@ -17,6 +17,27 @@ test("a direction opens its road map and the locks can be removed", async ({page
     await expect(page.getByRole("region", {name: "Карта курса"}).getByRole("link").first()).toBeVisible();
 });
 
+test("one card holds a technology and its page shows every level", async ({page}) => {
+    await page.goto("/learn");
+    const cards = page.locator(".technology-card");
+    await expect(cards.filter({has: page.locator('a[href="/courses/csharp"]')}).getByRole("listitem")).toHaveCount(4);
+    await cards.getByRole("link", {name: "Python", exact: true}).click();
+    await expect(page.getByRole("heading", {name: "Python", level: 1})).toBeVisible();
+    const levels = page.locator(".direction-route > li");
+    await expect(levels).toHaveCount(4);
+    await expect(levels.last()).toContainText("Уроки этого уровня готовятся");
+    await levels.nth(1).getByRole("link", {name: "Открыть уровень 2: Уверенный код"}).click();
+    // The level opens the course at its first module.
+    await expect(page).toHaveURL(/\/learn\/python-basics#py-strings-files$/);
+    await expect(page.locator("#py-strings-files")).toBeInViewport();
+    await expect(page.locator("#py-strings-files").getByRole("link").first()).toBeVisible();
+
+    await page.goto("/courses/csharp");
+    await expect(levels.nth(1)).toContainText("Откроется после предыдущего");
+    await levels.nth(1).getByRole("link", {name: "Unlock"}).click();
+    await expect(page.getByRole("region", {name: "Карта курса"}).getByRole("link").first()).toBeVisible();
+});
+
 test("the next level waits for the previous one and can be opened by the learner", async ({page}) => {
     await page.goto("/learn/csharp-junior");
     const lock = page.getByRole("region", {name: "Уровень пока закрыт"});

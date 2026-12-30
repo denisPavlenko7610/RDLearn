@@ -12,7 +12,9 @@ export function LevelLadder({ladder, currentCourseId}: {ladder: LadderView; curr
     return (
         <section className="card level-ladder" aria-labelledby={titleId}>
             <div className="level-ladder-head">
-                <h2 id={titleId}>{ladder.title}</h2>
+                <h2 id={titleId}>
+                    <a href={'/courses/' + ladder.id}>{ladder.title}</a>
+                </h2>
                 <span>{text.reached(reached, ladder.levels.length)}</span>
                 <strong>{ladder.percentage}%</strong>
             </div>
@@ -27,7 +29,7 @@ export function LevelLadder({ladder, currentCourseId}: {ladder: LadderView; curr
 }
 
 function Level({level, current}: {level: LevelView; current: boolean}) {
-    const {number, title, description, courseId, state, completedCount, totalCount} = level;
+    const {number, title, description, href, state, completedCount, totalCount} = level;
     return (
         <li data-state={state}>
             <span className="level-marker" aria-hidden="true">
@@ -40,8 +42,8 @@ function Level({level, current}: {level: LevelView; current: boolean}) {
                 )}
             </span>
             <div className="level-copy">
-                {courseId ? (
-                    <a href={'/learn/' + courseId} aria-current={current ? 'page' : undefined}>
+                {href ? (
+                    <a href={href} aria-current={current ? 'page' : undefined}>
                         {text.name(number, title)}
                     </a>
                 ) : (

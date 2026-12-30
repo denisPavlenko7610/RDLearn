@@ -1,0 +1,181 @@
+.technology-group {
+    margin-top: var(--space-6);
+}
+
+.technology-group > h3 {
+    margin: 0 0 var(--space-3);
+    color: var(--color-text-secondary);
+    font-size: 1.125rem;
+}
+
+.technology-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.card.technology-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-5);
+}
+
+.technology-card:hover {
+    border-color: var(--color-accent-cyan);
+}
+
+.technology-card > .place-art {
+    position: absolute;
+    top: var(--space-4);
+    right: var(--space-4);
+    width: 5.5rem;
+}
+
+.technology-card h4,
+.technology-card > p {
+    margin: 0;
+}
+
+.technology-card h4 {
+    max-width: calc(100% - 6rem);
+    min-height: 3.5rem;
+    font-size: 1.25rem;
+    line-height: 1.25;
+}
+
+.technology-card > p {
+    color: var(--color-text-description);
+    font-size: 0.9375rem;
+}
+
+/* The link covers the card, so the whole card is the target. */
+.technology-card a {
+    color: var(--color-text-title);
+    text-decoration: none;
+}
+
+.technology-card a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+}
+
+.technology-foot {
+    margin-top: auto;
+    padding-top: var(--space-2);
+}
+
+.technology-levels {
+    display: grid;
+    gap: var(--space-1-5);
+    margin: 0 0 var(--space-3);
+    padding: 0;
+    list-style: none;
+    counter-reset: level;
+}
+
+.technology-levels li {
+    display: grid;
+    grid-template-columns: 1.5rem minmax(0, 1fr) 4.5rem;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--color-text-secondary);
+    font-size: 0.875rem;
+    counter-increment: level;
+}
+
+.technology-levels li::before {
+    content: counter(level);
+    display: grid;
+    place-items: center;
+    height: 1.5rem;
+    border: 1px solid var(--color-accent-cyan);
+    border-radius: var(--radius-sm);
+    color: var(--color-accent-cyan);
+    font-size: 0.8125rem;
+    font-weight: 700;
+}
+
+.technology-levels li[data-soon] {
+    color: var(--color-text-description);
+}
+
+.technology-levels li[data-soon]::before {
+    border: 1px dashed var(--color-border-control);
+    color: inherit;
+}
+
+.technology-levels progress {
+    display: block;
+    width: 100%;
+    height: 0.375rem;
+    overflow: hidden;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: var(--color-background-result);
+    appearance: none;
+}
+
+.technology-levels progress::-webkit-progress-bar {
+    background: var(--color-background-result);
+}
+
+.technology-levels progress::-webkit-progress-value {
+    background: var(--color-accent-violet);
+}
+
+.technology-levels progress::-moz-progress-bar {
+    background: var(--color-accent-violet);
+}
+
+.technology-topics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1-5);
+    margin: var(--space-2) 0 var(--space-3);
+    padding: 0;
+    list-style: none;
+}
+
+.technology-topics li {
+    border: 1px solid var(--color-border-panel);
+    border-radius: var(--radius-pill);
+    padding: 0.125rem var(--space-3);
+    color: var(--color-text-secondary);
+    font-size: 0.8125rem;
+}
+
+.direction-route h2.direction-title {
+    margin: 0;
+    font-size: 1.1875rem;
+}
+
+/* On a phone the levels stand in one row: their names are on the page of the technology. */
+@media (max-width: 480px) {
+    .technology-card h4 {
+        min-height: 3rem;
+    }
+
+    .technology-levels {
+        grid-template-columns: repeat(4, 1fr);
+    }
+
+    .technology-levels li {
+        grid-template-columns: minmax(0, 1fr);
+        align-content: start;
+    }
+
+    .technology-levels li > span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+}

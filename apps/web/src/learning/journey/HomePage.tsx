@@ -105,11 +105,8 @@ export function HomePage({courses}: {courses: CoursePreview[]}) {
     const module = continueState.status === 'ready' ? continueState.module : null;
 
     const courseId = continueState.status === 'ready' ? continueState.courseId : undefined;
-    const levels = useLadders();
-    const ladder =
-        courseId !== undefined && levels.status === 'ready'
-            ? levels.ladders.find(ladder => ladder.levels.some(level => level.courseId === courseId))
-            : undefined;
+    const levels = useLadders({courseId});
+    const ladder = courseId !== undefined && levels.status === 'ready' ? levels.ladders[0] : undefined;
     const visit = continueState.status === 'ready' ? continueState.visit : null;
 
     return (
@@ -129,10 +126,7 @@ export function HomePage({courses}: {courses: CoursePreview[]}) {
                                 <p className="home-minutes">{messages.nextStep.minutes(destination.minutes)}</p>
                             )}
                             <div className="home-hero-action">
-                                <a
-                                    className="button-primary button-large"
-                                    href={destination.href}
-                                >
+                                <a className="button-primary button-large" href={destination.href}>
                                     {getActionLabel(destination)}
                                     <Icon name="arrow" size={18} />
                                 </a>

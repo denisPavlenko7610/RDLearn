@@ -6,7 +6,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import Ajv from 'ajv';
-import { pythonCourseDirectories } from './courses.ts';
+import { courseDirectories, pythonCourseDirectories } from './courses.ts';
+import { applyToExercise, applyToLesson, readLessonLanguages } from './lesson-languages.ts';
+import { pathToFileURL } from 'node:url';
 import { replaceInputs } from '../../apps/runner/src/workers/test-inputs.ts';
 import { readQuestionIds } from '../../apps/web/src/learning/lessons/activities/question-blocks.ts';
 import { parsePredict } from '../../apps/web/src/learning/lessons/activities/light-steps.ts';
@@ -28,6 +30,32 @@ function validate(kind, value, name) {
   if (!validators[kind](value)) errors.push(`${name} ${ajv.errorsText(validators[kind].errors)}`);
 }
 
+function addPrograms(lessonId, markdown) {
+  const language = 'python';
+  const blocks = readBlocks(markdown);
+  blocks.forEach((block, index) => {
+    const name = `${lessonId} block ${index + 1}`;
+    if (block.language === language && block.flags.includes('run')) {
+      const next = blocks[index + 1];
+      const mode = ['broken', 'crash'].find((flag) => block.flags.includes(flag)) ?? 'run';
+      programs.push({ name, language, mode, source: block.source, expected: next?.flags.includes('output') ? next.source : undefined });
+    }
+    if (block.language === 'predict') {
+      const predict = parsePredict(block.source);
+      if (predict) programs.push({ name, language, mode: 'run', source: predict.code, expected: `${predict.answer}\n` });
+    }
+  });
+}
+
+function addExercise(exercise) {
+  for (const test of exercise.tests) {
+    const source = replaceInputs(exercise.solution, test.replace ?? []);
+    programs.push({ name: `${exercise.id}/${test.id}`, language: exercise.language, mode: 'run', source, expected: test.expectedStdout });
+  }
+  // The starter code must not pass the check by itself.
+  programs.push({ name: `${exercise.id}/starter`, language: exercise.language, mode: 'starter', source: exercise.starterCode, expected: exercise.tests[0].expectedStdout });
+}
+
 for (const course of courses) {
   const root = path.join('content', 'courses', course);
   const manifest = await readJson(path.join(root, 'course.json'));
@@ -42,31 +70,27 @@ for (const course of courses) {
       if (questionIds.has(id)) errors.push(`duplicate question ${id}`);
       questionIds.add(id);
     }
-    const language = 'python';
-    const blocks = readBlocks(markdown);
-    blocks.forEach((block, index) => {
-      const name = `${lessonId} block ${index + 1}`;
-      if (block.language === language && block.flags.includes('run')) {
-        const next = blocks[index + 1];
-        const mode = ['broken', 'crash'].find((flag) => block.flags.includes(flag)) ?? 'run';
-        programs.push({ name, language, mode, source: block.source, expected: next?.flags.includes('output') ? next.source : undefined });
-      }
-      if (block.language === 'predict') {
-        const predict = parsePredict(block.source);
-        if (predict) programs.push({ name, language, mode: 'run', source: predict.code, expected: `${predict.answer}\n` });
-      }
-    });
+    addPrograms(lessonId, markdown);
     for (const exerciseId of lesson.exerciseIds) {
       const exercise = await readJson(path.join(directory, `${exerciseId}.json`));
       validate('exercise', exercise, exerciseId);
       for (const problem of findExerciseProblems(exercise)) errors.push(`${exerciseId} ${problem}`);
-      for (const test of exercise.tests) {
-        const source = replaceInputs(exercise.solution, test.replace ?? []);
-        programs.push({ name: `${exerciseId}/${test.id}`, language: exercise.language, mode: 'run', source, expected: test.expectedStdout });
-      }
-      // The starter code must not pass the check by itself.
-      programs.push({ name: `${exerciseId}/starter`, language: exercise.language, mode: 'starter', source: exercise.starterCode, expected: exercise.tests[0].expectedStdout });
+      addExercise(exercise);
     }
+  }
+}
+
+// Lessons of other languages that also have a Python version.
+for (const course of courseDirectories) {
+  const root = path.join('content', 'courses', course);
+  const manifest = await readJson(path.join(root, 'course.json'));
+  for (const lessonId of manifest.modules.flatMap((module) => module.lessonIds)) {
+    const directory = path.join(root, lessonId);
+    const parts = readLessonLanguages(pathToFileURL(directory + path.sep)).get('python');
+    if (!parts) continue;
+    const exercises = await Promise.all((await readJson(path.join(directory, 'lesson.json'))).exerciseIds.map((id) => readJson(path.join(directory, `${id}.json`))));
+    addPrograms(`${lessonId} in Python`, applyToLesson(await readFile(path.join(directory, 'lesson.md'), 'utf8'), exercises[0].language, 'python', parts));
+    exercises.forEach((exercise) => addExercise(applyToExercise(exercise, 'python', parts)));
   }
 }
 
