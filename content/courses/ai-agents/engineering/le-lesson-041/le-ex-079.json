@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-079",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Не гонять по кругу",
+  "purpose": "Передавать разговор по правилам и вовремя позвать человека.",
+  "statement": "Допиши `move(state, to)`. Переход разрешён, если `to` есть в `MAY[state[\"active\"]]`, иначе верни `\"нельзя\"`, ничего не меняя. Если передач уже `LIMIT` или помощник `to` **уже был** активным раньше, передай `\"человек\"` вместо `to`. Передача дописывает имя в `state[\"trail\"]` и меняет `active`. Верни имя нового активного. Из `\"человек\"` передач нет: `\"нельзя\"`.",
+  "starterCode": "LIMIT = 3\nMAY = {\"рейсы\": [\"возвраты\", \"багаж\"], \"возвраты\": [\"рейсы\", \"багаж\"], \"багаж\": [\"рейсы\"]}\n\ndef move(state, to):\n    state[\"active\"] = to\n    return to\n\nstate = {\"active\": \"рейсы\", \"trail\": [\"рейсы\"]}\nfor to in [\"возвраты\", \"багаж\", \"рейсы\"]:\n    print(to, \"->\", move(state, to))\nprint(state[\"trail\"])\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "возвраты -> возвраты\nбагаж -> багаж\nрейсы -> человек\n['рейсы', 'возвраты', 'багаж', 'человек']\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "LIMIT = 3",
+          "to": "LIMIT = 1"
+        }
+      ],
+      "expectedStdout": "возвраты -> возвраты\nбагаж -> человек\nрейсы -> нельзя\n['рейсы', 'возвраты', 'человек']\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[\"возвраты\", \"багаж\", \"рейсы\"]",
+          "to": "[\"возвраты\", \"рейсы\", \"багаж\"]"
+        }
+      ],
+      "expectedStdout": "возвраты -> возвраты\nрейсы -> человек\nбагаж -> нельзя\n['рейсы', 'возвраты', 'человек']\n"
+    }
+  ],
+  "hints": [
+    "`trail` хранит всех, кто был активен, начиная с первого.",
+    "Передач сделано `len(trail) - 1`.",
+    "if len(state[\"trail\"]) - 1 >= LIMIT or to in state[\"trail\"]: to = \"человек\""
+  ],
+  "solution": "LIMIT = 3\nMAY = {\"рейсы\": [\"возвраты\", \"багаж\"], \"возвраты\": [\"рейсы\", \"багаж\"], \"багаж\": [\"рейсы\"]}\n\ndef move(state, to):\n    if to not in MAY.get(state[\"active\"], []):\n        return \"нельзя\"\n    if len(state[\"trail\"]) - 1 >= LIMIT or to in state[\"trail\"]:\n        to = \"человек\"\n    state[\"trail\"].append(to)\n    state[\"active\"] = to\n    return to\n\nstate = {\"active\": \"рейсы\", \"trail\": [\"рейсы\"]}\nfor to in [\"возвраты\", \"багаж\", \"рейсы\"]:\n    print(to, \"->\", move(state, to))\nprint(state[\"trail\"])\n",
+  "explanation": "Повторное возвращение почти всегда значит, что помощники не понимают задачу. Тут нужен человек.",
+  "difficulty": "medium"
+}

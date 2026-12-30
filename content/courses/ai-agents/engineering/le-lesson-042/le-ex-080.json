@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-080",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Схема из функции",
+  "purpose": "Сделать то, что фреймворки делают с декоратором `@tool`.",
+  "statement": "Допиши `describe(function)`. Верни словарь: `name`; `description`: первая строка документации; `parameters`: словарь `имя: тип` словами из `NAMES`; `required`: список параметров без значения по умолчанию. Если нет документации или у параметра нет подсказки типа, брось `TypeError(\"<имя функции>: нет описания\")` или `TypeError(\"<имя функции>: нет типа у <параметр>\")`.",
+  "starterCode": "import inspect\n\nNAMES = {str: \"string\", int: \"integer\", float: \"number\", bool: \"boolean\"}\n\ndef book(city: str, seats: int = 1) -> str:\n    \"\"\"Забронировать места.\"\"\"\n    return f\"{city}: {seats}\"\n\ndef describe(function):\n    return {\"name\": function.__name__}\n\ntry:\n    print(describe(book))\nexcept TypeError as error:\n    print(\"ошибка:\", error)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "{'name': 'book', 'description': 'Забронировать места.', 'parameters': {'city': 'string', 'seats': 'integer'}, 'required': ['city']}\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "city: str, seats",
+          "to": "city, seats"
+        }
+      ],
+      "expectedStdout": "ошибка: book: нет типа у city\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"\"\"Забронировать места.\"\"\"",
+          "to": "\"\"\"\"\"\""
+        }
+      ],
+      "expectedStdout": "ошибка: book: нет описания\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "seats: int = 1",
+          "to": "seats: int"
+        }
+      ],
+      "expectedStdout": "{'name': 'book', 'description': 'Забронировать места.', 'parameters': {'city': 'string', 'seats': 'integer'}, 'required': ['city', 'seats']}\n"
+    }
+  ],
+  "hints": [
+    "`inspect.signature(function).parameters` даёт имя, `annotation` и `default`.",
+    "Пустые значения сравнивай с `inspect.Parameter.empty`.",
+    "required = [p.name for p in params if p.default is p.empty]"
+  ],
+  "solution": "import inspect\n\nNAMES = {str: \"string\", int: \"integer\", float: \"number\", bool: \"boolean\"}\n\ndef book(city: str, seats: int = 1) -> str:\n    \"\"\"Забронировать места.\"\"\"\n    return f\"{city}: {seats}\"\n\ndef describe(function):\n    if not function.__doc__:\n        raise TypeError(f\"{function.__name__}: нет описания\")\n    params = list(inspect.signature(function).parameters.values())\n    for param in params:\n        if param.annotation is param.empty:\n            raise TypeError(f\"{function.__name__}: нет типа у {param.name}\")\n    return {\n        \"name\": function.__name__,\n        \"description\": function.__doc__.strip().splitlines()[0],\n        \"parameters\": {p.name: NAMES[p.annotation] for p in params},\n        \"required\": [p.name for p in params if p.default is p.empty],\n    }\n\ntry:\n    print(describe(book))\nexcept TypeError as error:\n    print(\"ошибка:\", error)\n",
+  "explanation": "Строгость здесь на пользу: инструмент без описания модель всё равно не поймёт.",
+  "difficulty": "hard"
+}

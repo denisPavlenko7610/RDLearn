@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-078",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Куда уходят ошибки",
+  "purpose": "Найти пару направлений, которые диспетчер путает чаще всего.",
+  "statement": "Допиши `confusion(rows)`. Строки: `(правильно, выбрано)`. Верни `(точность в процентах, худшая пара)`: точность целым числом через `round`; пара это `(правильно, выбрано, сколько)` среди ошибок, самая частая; при равенстве первая по алфавиту. Без ошибок пара `None`.",
+  "starterCode": "from collections import Counter\n\nROWS = [\n    (\"рейсы\", \"рейсы\"), (\"рейсы\", \"рейсы\"),\n    (\"возвраты\", \"рейсы\"), (\"возвраты\", \"рейсы\"),\n    (\"потеряшки\", \"потеряшки\"), (\"потеряшки\", \"человек\"),\n]\n\ndef confusion(rows):\n    return 100, None\n\nprint(confusion(ROWS))\nprint(confusion([(\"рейсы\", \"рейсы\")]))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "(50, ('возвраты', 'рейсы', 2))\n(100, None)\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "(\"возвраты\", \"рейсы\"), (\"возвраты\", \"рейсы\")",
+          "to": "(\"возвраты\", \"возвраты\"), (\"возвраты\", \"рейсы\")"
+        }
+      ],
+      "expectedStdout": "(67, ('возвраты', 'рейсы', 1))\n(100, None)\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "(\"рейсы\", \"рейсы\"), (\"рейсы\", \"рейсы\")",
+          "to": "(\"рейсы\", \"возвраты\"), (\"рейсы\", \"возвраты\"), (\"рейсы\", \"возвраты\")"
+        }
+      ],
+      "expectedStdout": "(14, ('рейсы', 'возвраты', 3))\n(100, None)\n"
+    }
+  ],
+  "hints": [
+    "`Counter` от пар, где значения не равны.",
+    "`min(errors.items(), key=lambda item: (-item[1], item[0]))`.",
+    "accuracy = round(100 * right / len(rows))"
+  ],
+  "solution": "from collections import Counter\n\nROWS = [\n    (\"рейсы\", \"рейсы\"), (\"рейсы\", \"рейсы\"),\n    (\"возвраты\", \"рейсы\"), (\"возвраты\", \"рейсы\"),\n    (\"потеряшки\", \"потеряшки\"), (\"потеряшки\", \"человек\"),\n]\n\ndef confusion(rows):\n    errors = Counter(row for row in rows if row[0] != row[1])\n    accuracy = round(100 * (len(rows) - errors.total()) / len(rows))\n    if not errors:\n        return accuracy, None\n    (right, chosen), count = min(errors.items(), key=lambda item: (-item[1], item[0]))\n    return accuracy, (right, chosen, count)\n\nprint(confusion(ROWS))\nprint(confusion([(\"рейсы\", \"рейсы\")]))\n",
+  "explanation": "Одна строка с худшей парой подсказывает, чьё описание переписать.",
+  "difficulty": "medium"
+}

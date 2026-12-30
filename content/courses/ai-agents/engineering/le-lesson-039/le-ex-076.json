@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-076",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Память с заменой",
+  "purpose": "Записывать факты так, чтобы старое не побеждало новое.",
+  "statement": "Допиши класс `Memory`. `add(person, key, value, day, quote, talk)`: если цитаты нет в `talk` или она пуста: `\"нет цитаты\"`; если действующее значение то же: `\"уже знаю\"` (день обнови на больший); если действующее новее (`day` больше): `\"устарело\"`; иначе запиши и верни `\"записано\"` или, если было другое значение, `\"заменено: <старое>\"`. `recall(person, limit)`: до `limit` строк `\"ключ: значение\"` от самых свежих, при равных днях по ключу.",
+  "starterCode": "class Memory:\n    def __init__(self):\n        self.people = {}\n\n    def add(self, person, key, value, day, quote, talk):\n        self.people.setdefault(person, {})[key] = (value, day)\n        return \"записано\"\n\n    def recall(self, person, limit):\n        return []\n\nmemory = Memory()\nprint(memory.add(\"лада\", \"город\", \"Порт\", 5, \"я из Порта\", \"Привет, я из Порта\"))\nprint(memory.add(\"лада\", \"город\", \"Юг\", 20, \"живу на Юге\", \"Теперь живу на Юге с собакой\"))\nprint(memory.add(\"лада\", \"город\", \"Север\", 3, \"Севере\", \"Раньше жила на Севере\"))\nprint(memory.add(\"лада\", \"собака\", \"есть\", 20, \"с собакой\", \"Теперь живу на Юге с собакой\"))\nprint(memory.add(\"кай\", \"чай\", \"любит\", 1, \"\", \"Чай?\"))\nprint(memory.recall(\"лада\", 2))\nprint(memory.recall(\"кай\", 2))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "записано\nзаменено: Порт\nустарело\nзаписано\nнет цитаты\n['город: Юг', 'собака: есть']\n[]\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"живу на Юге\"",
+          "to": "\"живу в горах\""
+        }
+      ],
+      "expectedStdout": "записано\nнет цитаты\nустарело\nзаписано\nнет цитаты\n['собака: есть', 'город: Порт']\n[]\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "print(memory.recall(\"лада\", 2))",
+          "to": "print(memory.recall(\"лада\", 1))"
+        }
+      ],
+      "expectedStdout": "записано\nзаменено: Порт\nустарело\nзаписано\nнет цитаты\n['город: Юг']\n[]\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "\"Север\", 3",
+          "to": "\"Север\", 30"
+        }
+      ],
+      "expectedStdout": "записано\nзаменено: Порт\nзаменено: Юг\nзаписано\nнет цитаты\n['город: Север', 'собака: есть']\n[]\n"
+    }
+  ],
+  "hints": [
+    "Храни `self.people[person][key] = (value, day)`.",
+    "Равный день не считается устаревшим: заменяй.",
+    "sorted(facts.items(), key=lambda item: (-item[1][1], item[0]))"
+  ],
+  "solution": "class Memory:\n    def __init__(self):\n        self.people = {}\n\n    def add(self, person, key, value, day, quote, talk):\n        if not quote or quote not in talk:\n            return \"нет цитаты\"\n        facts = self.people.setdefault(person, {})\n        old = facts.get(key)\n        if old and old[0] == value:\n            facts[key] = (value, max(day, old[1]))\n            return \"уже знаю\"\n        if old and old[1] > day:\n            return \"устарело\"\n        facts[key] = (value, day)\n        return f\"заменено: {old[0]}\" if old else \"записано\"\n\n    def recall(self, person, limit):\n        facts = self.people.get(person, {})\n        fresh = sorted(facts.items(), key=lambda item: (-item[1][1], item[0]))\n        return [f\"{key}: {value}\" for key, (value, _) in fresh[:limit]]\n\nmemory = Memory()\nprint(memory.add(\"лада\", \"город\", \"Порт\", 5, \"я из Порта\", \"Привет, я из Порта\"))\nprint(memory.add(\"лада\", \"город\", \"Юг\", 20, \"живу на Юге\", \"Теперь живу на Юге с собакой\"))\nprint(memory.add(\"лада\", \"город\", \"Север\", 3, \"Севере\", \"Раньше жила на Севере\"))\nprint(memory.add(\"лада\", \"собака\", \"есть\", 20, \"с собакой\", \"Теперь живу на Юге с собакой\"))\nprint(memory.add(\"кай\", \"чай\", \"любит\", 1, \"\", \"Чай?\"))\nprint(memory.recall(\"лада\", 2))\nprint(memory.recall(\"кай\", 2))\n",
+  "explanation": "Порядок проверок важен: сначала доказательство, потом сравнение.",
+  "difficulty": "hard"
+}

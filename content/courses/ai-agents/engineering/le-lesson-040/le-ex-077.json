@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-077",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Раздать, собрать, не потерять",
+  "purpose": "Запустить работников с пределом и честно собрать результат.",
+  "statement": "Допиши `team(jobs, work, together)`. Запусти `work(job)` для всех, одновременно не больше `together`. Верни словарь: `found`: все находки без повторов в порядке заданий; `failed`: список `\"<задание>: <текст ошибки>\"`. Одна ошибка не должна ронять остальных.",
+  "starterCode": "import asyncio\n\nREPORTS = {\"а\": [\"лёд\", \"провод\"], \"б\": [\"птица\", \"лёд\"], \"в\": None, \"г\": []}\nrunning, most = 0, 0\n\nasync def work(job):\n    global running, most\n    running += 1\n    most = max(most, running)\n    await asyncio.sleep(0.01)\n    running -= 1\n    if REPORTS[job] is None:\n        raise ValueError(\"не открылся\")\n    return REPORTS[job]\n\nasync def team(jobs, work, together):\n    return {\"found\": await work(jobs[0]), \"failed\": []}\n\nprint(asyncio.run(team(list(REPORTS), work, together=2)))\nprint(\"одновременно:\", most)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "{'found': ['лёд', 'провод', 'птица'], 'failed': ['в: не открылся']}\nодновременно: 2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "together=2",
+          "to": "together=1"
+        }
+      ],
+      "expectedStdout": "{'found': ['лёд', 'провод', 'птица'], 'failed': ['в: не открылся']}\nодновременно: 1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"б\": [\"птица\", \"лёд\"]",
+          "to": "\"б\": [\"птица\", \"ветер\"]"
+        }
+      ],
+      "expectedStdout": "{'found': ['лёд', 'провод', 'птица', 'ветер'], 'failed': ['в: не открылся']}\nодновременно: 2\n"
+    }
+  ],
+  "hints": [
+    "Семафор создай внутри и бери его в обёртке `guarded`.",
+    "`gather(..., return_exceptions=True)` сохраняет порядок.",
+    "for job, result in zip(jobs, results): … isinstance(result, Exception)"
+  ],
+  "solution": "import asyncio\n\nREPORTS = {\"а\": [\"лёд\", \"провод\"], \"б\": [\"птица\", \"лёд\"], \"в\": None, \"г\": []}\nrunning, most = 0, 0\n\nasync def work(job):\n    global running, most\n    running += 1\n    most = max(most, running)\n    await asyncio.sleep(0.01)\n    running -= 1\n    if REPORTS[job] is None:\n        raise ValueError(\"не открылся\")\n    return REPORTS[job]\n\nasync def team(jobs, work, together):\n    gate = asyncio.Semaphore(together)\n\n    async def guarded(job):\n        async with gate:\n            return await work(job)\n\n    results = await asyncio.gather(*(guarded(job) for job in jobs), return_exceptions=True)\n    found, failed = [], []\n    for job, result in zip(jobs, results):\n        if isinstance(result, Exception):\n            failed.append(f\"{job}: {result}\")\n        else:\n            found += [item for item in result if item not in found]\n    return {\"found\": found, \"failed\": failed}\n\nprint(asyncio.run(team(list(REPORTS), work, together=2)))\nprint(\"одновременно:\", most)\n",
+  "explanation": "Наибольшее число одновременных печатается отдельно: предел действительно соблюдён.",
+  "difficulty": "hard"
+}
