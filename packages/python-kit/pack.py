@@ -2,9 +2,19 @@
 
 import io
 import py_compile
+import re
 import tempfile
 import zipfile
 from pathlib import Path
+
+# What a lesson never opens: tests, sources in C, windows and rare fonts. Half of NumPy and Matplotlib is like that.
+EXTRA = re.compile(
+    r"""(^|/)(tests|conftest\.py)(/|$) | \.(pyi|pyx|pxd|pxi|typed|exe|a|lib|h|c|js|css|tpl)$ | /\.agents/
+    | ^numpy/(f2py|_core/(include|lib)|random/_examples|_pyinstaller)/ | ^PIL/_(webp|imagingcms|avif|imagingtk)\b
+    | /mpl-data/(images|sample_data|kpsewhich\.lua) | /mpl-data/fonts/(afm|pdfcorefonts)/ | /web_backend/
+    | /mpl-data/fonts/ttf/(STIX|DejaVuSerif|DejaVuSans-BoldOblique|DejaVuSansMono-|cm|LICENSE_STIX)""",
+    re.VERBOSE,
+)
 
 
 def pack(wheels, keeps_text):
@@ -18,7 +28,7 @@ def pack(wheels, keeps_text):
         for path in sorted(folder.rglob("*")):
             name = path.relative_to(folder).as_posix()
             is_info = ".dist-info/" in name
-            if path.is_dir() or path.suffix in {".pyi", ".pyx", ".pxd", ".typed", ".exe"} or "/.agents/" in name:
+            if path.is_dir() or EXTRA.search(name):
                 continue
             if is_info and path.name not in {"METADATA", "entry_points.txt"}:
                 continue

@@ -26,6 +26,12 @@ export interface RunnerTestResult {
     input?: string;
 }
 
+/** A chart that a program has drawn: a PNG in base64 and the title of the chart for those who do not see it. */
+export interface RunnerPicture {
+    data: string;
+    title: string;
+}
+
 export interface RunnerResult {
     id: string;
     status: RunnerStatus;
@@ -35,6 +41,7 @@ export interface RunnerResult {
     tests: RunnerTestResult[];
     /** The line with data that the learner has to restore; set for input-changed. */
     changedInput?: string;
+    pictures?: RunnerPicture[];
     durationMs: number;
 }
 
@@ -205,6 +212,15 @@ function isRunnerTestResult(value: unknown): value is RunnerTestResult {
     );
 }
 
+function isRunnerPicture(value: unknown): value is RunnerPicture {
+    return (
+        isRecord(value) &&
+        typeof value.data === 'string' &&
+        /^[A-Za-z0-9+/]+={0,2}$/.test(value.data) &&
+        typeof value.title === 'string'
+    );
+}
+
 export function isRunnerResult(value: unknown): value is RunnerResult {
     return (
         isRecord(value) &&
@@ -218,6 +234,7 @@ export function isRunnerResult(value: unknown): value is RunnerResult {
         value.diagnostics.every(isRunnerDiagnostic) &&
         Array.isArray(value.tests) &&
         value.tests.every(isRunnerTestResult) &&
+        (value.pictures === undefined || (Array.isArray(value.pictures) && value.pictures.every(isRunnerPicture))) &&
         typeof value.durationMs === 'number' &&
         Number.isFinite(value.durationMs) &&
         value.durationMs >= 0

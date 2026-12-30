@@ -1334,6 +1334,8 @@ export const ru = {
         noOutput: '(пусто)',
         taskPassed: 'Все тесты пройдены. Задание завершено!',
         programOutput: 'Твоя программа вывела',
+        pictureTitle: (title: string) => (title ? `График: ${title}` : 'График, который нарисовала программа'),
+        pictureSize: 'Показать крупно или вписать в экран',
         explanation: 'Разбор',
         pause: {
             line: 'Сэм: Хорошее место для перерыва. Всё сохранено.',

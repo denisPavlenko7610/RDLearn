@@ -47,6 +47,9 @@ export function readExamples(markdown) {
   });
 }
 
+/** A program may answer with a picture alone. */
+const isChart = ({ language, source }) => language === 'pandas' && source.includes('plt.show()');
+
 const serviceHeadings = /^## (?:Цель|Перед началом|Ограничения проверки|Практика.*|Начальный код)$/m;
 
 /**
@@ -132,7 +135,7 @@ export function findLessonProblems(markdown, status, { runnable = true } = {}) {
     problems.push('has a quiz, predict or fill block without a permanent ID such as "cs-q-001" after its name');
   }
   const examples = readExamples(text);
-  if (examples.some((example) => example.mode === 'run' && example.expected === undefined)) {
+  if (examples.some((example) => example.mode === 'run' && example.expected === undefined && !isChart(example))) {
     problems.push('has a runnable example without a following "text output" block');
   }
   if (blocks.some((block) => block.language === 'aspnet' && block.flags.includes('run') && !splitRequests(block.source).requests && !block.flags.some((flag) => ['broken', 'crash', 'endless'].includes(flag)))) {

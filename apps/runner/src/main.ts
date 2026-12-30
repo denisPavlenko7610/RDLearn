@@ -7,6 +7,7 @@ import RuntimeWorker from './workers/runtime.worker?worker';
 import JavaScriptWorker from './workers/javascript.worker?worker';
 import LuaWorker from './workers/lua.worker?worker';
 import LuauWorker from './workers/luau.worker?worker';
+import PandasWorker from './workers/pandas.worker?worker';
 import PythonWorker from './workers/python.worker?worker';
 import PostgresWorker from './workers/postgres.worker?worker';
 import SqlWorker from './workers/sql.worker?worker';
@@ -30,6 +31,7 @@ const workers: Record<RunnerLanguage, new () => Worker> = {
     aspnet: AspNetWorker,
     python: PythonWorker,
     fastapi: FastApiWorker,
+    pandas: PandasWorker,
     lua: LuaWorker,
     luau: LuauWorker,
     javascript: JavaScriptWorker,

@@ -16,6 +16,7 @@ import {explainCompileError} from '../runtime/compile-error';
 import {getModuleCompletion} from '../module-completion';
 import {ModuleCompletionCard} from './ModuleCompletionCard';
 import {ModuleCompletionScene} from './ModuleCompletionScene';
+import {ProgramPictures} from './ProgramPictures';
 import {SamBreak} from './SamBreak';
 import {SupportOffer} from './SupportOffer';
 import type {ProgressDatabase} from '../../infrastructure/progress/database';
@@ -288,6 +289,7 @@ export function ResultPanel({
                             <pre className="stdout">{alignOutput(result.stdout, language)}</pre>
                         </>
                     )}
+                    <ProgramPictures pictures={result.pictures} />
                     {result.diagnostics.map((diagnostic, i) => {
                         const explanation = explainCompileError(diagnostic);
                         return (

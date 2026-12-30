@@ -4,6 +4,7 @@ import {CharacterArt} from '../../components/companions/CharacterArt';
 import type {CompanionName} from '../story/companion-talk';
 import type {Components, ExtraProps} from 'react-markdown';
 import {ProgramError} from '../../components/ProgramError';
+import {ProgramPictures} from '../../practice/components/ProgramPictures';
 import {Button} from '../../components/ui';
 import {alignOutput} from '../../practice/database/align-output';
 import {DatabaseTables} from '../../practice/database/DatabaseTables';
@@ -162,7 +163,8 @@ function RunnableExample({source, requests: initialRequests = '', broken, childr
                             </p>
                         ))}
                         <ProgramError result={result}/>
-                        {result.status === 'success' && !result.stdout && <p>{messages.lesson.exampleNoOutput}</p>}
+                        <ProgramPictures pictures={result.pictures} />
+                        {result.status === 'success' && !result.stdout && !result.pictures && <p>{messages.lesson.exampleNoOutput}</p>}
                     </>
                 )}
             </div>

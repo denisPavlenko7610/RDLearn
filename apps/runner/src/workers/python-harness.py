@@ -29,7 +29,12 @@ class Output(io.TextIOBase):
         return "".join(self.parts)
 
 
-def run_program(source, stdin):
+def describe_error(error):
+    # The first frame is this file; the learner needs only their own lines.
+    return "".join(traceback.format_exception(type(error), error, error.__traceback__.tb_next))
+
+
+def run_program(source, stdin, describe=describe_error):
     out, err = Output(), Output()
     result = {"outcome": "completed", "line": 0, "column": 0, "message": ""}
     namespace = builtins.__dict__
@@ -56,10 +61,8 @@ def run_program(source, stdin):
                 result["outcome"] = "runtime-error"
                 result["message"] = OutputLimit.lesson_message
             except BaseException as error:
-                # The first frame is this file; the learner needs only their own lines.
                 result["outcome"] = "runtime-error"
-                lines = traceback.format_exception(type(error), error, error.__traceback__.tb_next)
-                result["message"] = "".join(lines)
+                result["message"] = describe(error)
     finally:
         sys.stdin, sys.stdout, sys.stderr = saved[:3]
         # A program may replace print or input; the next run must get the real ones.
@@ -77,3 +80,10 @@ def run_web_program(source, requests):
     import lesson_server
 
     return lesson_server.run_program(source, requests, Output)
+
+
+def run_data_program(source, stdin):
+    """A program with NumPy, pandas and Matplotlib of packages/python-kit: it may draw charts."""
+    import lesson_data
+
+    return lesson_data.run_program(source, stdin, run_program)

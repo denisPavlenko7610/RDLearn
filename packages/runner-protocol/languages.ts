@@ -54,6 +54,14 @@ const languages = {
         highlighting: 'python',
         isServer: true,
     },
+    pandas: {
+        name: 'pandas',
+        icon: 'pd',
+        fileName: 'analysis.py',
+        version: 'pandas 3 · NumPy 2.6',
+        runtime: 'pandas · NumPy · CPython · Pyodide',
+        highlighting: 'python',
+    },
     lua: {name: 'Lua', icon: 'Lua', fileName: 'solution.lua', version: 'Lua 5.4', runtime: 'Lua 5.4'},
     luau: {name: 'Luau', icon: 'Luau', fileName: 'solution.luau', version: 'Luau', runtime: 'Luau', highlighting: 'lua'},
     javascript: {

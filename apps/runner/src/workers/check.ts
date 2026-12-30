@@ -4,7 +4,7 @@ import type {WorkerResult} from './protocol.ts';
 import {findUnusableInput, replaceInputs} from './test-inputs.ts';
 
 export type Request = {id: string; action: 'run' | 'check'; source: string; stdin?: string; database?: string; tests?: RunnerTest[]};
-export type Execution = Pick<WorkerResult, 'stdout' | 'stderr' | 'diagnostics'> & {
+export type Execution = Pick<WorkerResult, 'stdout' | 'stderr' | 'diagnostics' | 'pictures'> & {
     /** Output before it was shortened for display; comparisons need all of it. */
     fullStdout: string;
     outcome: 'completed' | 'compile-error' | 'runtime-error';
@@ -39,7 +39,7 @@ export async function checkOutput(
     for (const test of tests) {
         const {name, replace, setup, requests, anyOrder} = test;
         const execution = await execute(replaceInputs(source, replace ?? []), test);
-        const {outcome, stdout, fullStdout, stderr, diagnostics} = execution;
+        const {outcome, stdout, fullStdout, stderr, diagnostics, pictures} = execution;
         first ??= execution;
         // When the order does not matter, the learner compares sorted rows too: otherwise order would look like a mistake.
         const arrange = (output: string) => (anyOrder ? sortRows(normalizeNewlines(output)) : normalizeNewlines(output));
@@ -57,10 +57,17 @@ export async function checkOutput(
         }
         if (!passed) {
             const status = outcome === 'completed' ? 'failed-tests' : outcome;
-            return {status, stdout, stderr, diagnostics, tests: results};
+            return {status, stdout, stderr, diagnostics, tests: results, ...(pictures && {pictures})};
         }
     }
-    return {status: 'passed', stdout: first?.stdout ?? '', stderr: first?.stderr ?? '', diagnostics: [], tests: results};
+    return {
+        status: 'passed',
+        stdout: first?.stdout ?? '',
+        stderr: first?.stderr ?? '',
+        diagnostics: [],
+        tests: results,
+        ...(first?.pictures && {pictures: first.pictures}),
+    };
 }
 
 export function serve(handle: (request: Request) => Promise<Outcome>, logLabel: string, stoppedMessage: string) {

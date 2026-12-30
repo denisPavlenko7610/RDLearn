@@ -1,4 +1,4 @@
-// Packs FastAPI, SQLAlchemy and pytest for the Python of the browser and gives them to the runner and to the checks.
+// Packs FastAPI, SQLAlchemy, pytest, pandas and Matplotlib for the Python of the browser and gives them to the runner and to the checks.
 import {createHash} from 'node:crypto';
 import {existsSync} from 'node:fs';
 import {mkdir, mkdtemp, readFile, rename, rm, writeFile} from 'node:fs/promises';
@@ -26,7 +26,7 @@ async function readWheels(): Promise<Wheel[]> {
 
 const digest = (data: Uint8Array) => createHash('sha256').update(data).digest('hex');
 
-/** Wheels come from PyPI once and stay in obj/. A file with another content is refused. */
+/** Wheels come from PyPI and Pyodide once and stay in obj/. A file with another content is refused. */
 async function download({file, url, sha256}: Wheel): Promise<Uint8Array> {
     const path = resolve(store, 'wheels', file);
     if (existsSync(path)) {
@@ -45,7 +45,7 @@ async function download({file, url, sha256}: Wheel): Promise<Uint8Array> {
             await rename(draft, path);
             return data;
         } catch (error) {
-            if (attempt === 4) throw new Error(`Could not download ${file} from PyPI`, {cause: error});
+            if (attempt === 4) throw new Error(`Could not download ${file} from ${new URL(url).host}`, {cause: error});
             await new Promise(done => setTimeout(done, attempt * 2000));
         }
     }
