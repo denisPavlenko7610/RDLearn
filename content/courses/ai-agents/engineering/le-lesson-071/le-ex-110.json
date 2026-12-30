@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-110",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Подготовить набор",
+  "purpose": "Почистить примеры и разделить их так, чтобы проверка была честной.",
+  "statement": "Строка: `(человек, вопрос, тема)`. Допиши `prepare(rows)`. Ключ вопроса: нижний регистр, без знаков `?!.,`, пробелы по одному. 1) Вопросы с одним ключом и **разными** темами убери все, их ключи собери в `disputed` (по алфавиту). 2) Из одинаковых по ключу и теме оставь первый. 3) Не больше `LIMIT` на тему, первые по порядку. 4) Люди из `HOLDOUT` идут в `test`, остальные в `train`. Верни словарь `train`, `test` (списки вопросов как были) и `disputed`.",
+  "starterCode": "from collections import Counter\n\nLIMIT = 2\nHOLDOUT = {\"п3\"}\nROWS = [\n    (\"п1\", \"Когда рейс?\", \"расписание\"), (\"п4\", \"Когда рейс\", \"расписание\"),\n    (\"п2\", \"Где мой чемодан?!\", \"багаж\"), (\"п3\", \"где мой  чемодан\", \"жалоба\"),\n    (\"п3\", \"Пропала сумка\", \"багаж\"), (\"п1\", \"Сумка порвана\", \"багаж\"), (\"п2\", \"Зонт забыт\", \"багаж\"),\n]\n\ndef prepare(rows):\n    return {\"train\": [text for _, text, _ in rows], \"test\": [], \"disputed\": []}\n\nprint(prepare(ROWS))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "{'train': ['Когда рейс?', 'Сумка порвана'], 'test': ['Пропала сумка'], 'disputed': ['где мой чемодан']}\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "LIMIT = 2",
+          "to": "LIMIT = 1"
+        }
+      ],
+      "expectedStdout": "{'train': ['Когда рейс?'], 'test': ['Пропала сумка'], 'disputed': ['где мой чемодан']}\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "HOLDOUT = {\"п3\"}",
+          "to": "HOLDOUT = {\"п1\", \"п3\"}"
+        }
+      ],
+      "expectedStdout": "{'train': [], 'test': ['Когда рейс?', 'Пропала сумка', 'Сумка порвана'], 'disputed': ['где мой чемодан']}\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "(\"п4\", \"Когда рейс\", \"расписание\")",
+          "to": "(\"п4\", \"Когда рейс\", \"жалоба\")"
+        }
+      ],
+      "expectedStdout": "{'train': ['Сумка порвана'], 'test': ['Пропала сумка'], 'disputed': ['где мой чемодан', 'когда рейс']}\n"
+    }
+  ],
+  "hints": [
+    "Сначала один проход: `ключ → множество тем`.",
+    "`\" \".join(text.lower().translate(str.maketrans(\"\", \"\", \"?!.,\")).split())`.",
+    "if counts[topic] == LIMIT: continue"
+  ],
+  "solution": "from collections import Counter\n\nLIMIT = 2\nHOLDOUT = {\"п3\"}\nROWS = [\n    (\"п1\", \"Когда рейс?\", \"расписание\"), (\"п4\", \"Когда рейс\", \"расписание\"),\n    (\"п2\", \"Где мой чемодан?!\", \"багаж\"), (\"п3\", \"где мой  чемодан\", \"жалоба\"),\n    (\"п3\", \"Пропала сумка\", \"багаж\"), (\"п1\", \"Сумка порвана\", \"багаж\"), (\"п2\", \"Зонт забыт\", \"багаж\"),\n]\n\ndef prepare(rows):\n    marks = str.maketrans(\"\", \"\", \"?!.,\")\n    key = lambda text: \" \".join(text.lower().translate(marks).split())\n    topics = {}\n    for _, text, topic in rows:\n        topics.setdefault(key(text), set()).add(topic)\n    result = {\"train\": [], \"test\": [], \"disputed\": sorted(k for k, t in topics.items() if len(t) > 1)}\n    seen, counts = set(result[\"disputed\"]), Counter()\n    for person, text, topic in rows:\n        if key(text) in seen:\n            continue\n        seen.add(key(text))\n        if counts[topic] == LIMIT:\n            continue\n        counts[topic] += 1\n        result[\"test\" if person in HOLDOUT else \"train\"].append(text)\n    return result\n\nprint(prepare(ROWS))\n",
+  "explanation": "Ограничение на тему стоит после чистки: иначе места заняли бы повторы.",
+  "difficulty": "hard"
+}

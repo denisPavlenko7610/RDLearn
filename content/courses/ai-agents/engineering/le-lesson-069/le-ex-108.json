@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-108",
+  "locale": "ru",
+  "revision": 2,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Планировщик пачки",
+  "purpose": "Посчитать, кто когда получит ответ, если память ограничена.",
+  "statement": "Допиши `serve(requests, places, memory)`. Запрос: `(имя, вопрос, ответ)` в токенах. Он занимает в памяти `вопрос + ответ` всё время, пока работает (берём с запасом). Каждый шаг: сначала **по порядку очереди** бери новых, пока работает меньше `places` и хватает памяти; первый, кому не хватило, останавливает набор. Затем все в работе пишут по одному токену, закончившие выходят. Верни словарь `имя: шаг, на котором закончил` (шаги с 1).",
+  "starterCode": "REQUESTS = [(\"Лада\", 100, 3), (\"Рен\", 450, 5), (\"Кай\", 20, 2), (\"Вера\", 30, 1)]\n\ndef serve(requests, places, memory):\n    return {name: answer for name, _, answer in requests}\n\nprint(serve(REQUESTS, places=3, memory=500))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "{'Лада': 3, 'Кай': 5, 'Вера': 6, 'Рен': 8}\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "memory=500",
+          "to": "memory=2000"
+        }
+      ],
+      "expectedStdout": "{'Кай': 2, 'Лада': 3, 'Вера': 3, 'Рен': 5}\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "places=3",
+          "to": "places=1"
+        }
+      ],
+      "expectedStdout": "{'Лада': 3, 'Рен': 8, 'Кай': 10, 'Вера': 11}\n"
+    }
+  ],
+  "hints": [
+    "Держи список работающих `[имя, осталось, занимает]`.",
+    "Память: `sum(size for _, _, size in active)`.",
+    "while queue and len(active) < places and used + queue[0][1] + queue[0][2] <= memory:"
+  ],
+  "solution": "REQUESTS = [(\"Лада\", 100, 3), (\"Рен\", 450, 5), (\"Кай\", 20, 2), (\"Вера\", 30, 1)]\n\ndef serve(requests, places, memory):\n    queue, active, finished, step = list(requests), [], {}, 0\n    while queue or active:\n        while queue and len(active) < places:\n            name, question, answer = queue[0]\n            if sum(size for _, _, size in active) + question + answer > memory:\n                break\n            queue.pop(0)\n            active.append([name, answer, question + answer])\n        step += 1\n        for item in active:\n            item[1] -= 1\n            if item[1] == 0:\n                finished[item[0]] = step\n        active = [item for item in active if item[1] > 0]\n    return finished\n\nprint(serve(REQUESTS, places=3, memory=500))\n",
+  "explanation": "Один длинный в начале очереди задерживает коротких за ним. Поэтому длинные часто держат отдельно.",
+  "difficulty": "hard"
+}

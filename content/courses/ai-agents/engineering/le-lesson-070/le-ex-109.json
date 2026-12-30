@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-109",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Советник по выбору",
+  "purpose": "Посоветовать путь и посчитать, окупится ли обучение.",
+  "statement": "Допиши `advise(case)`. Проверяй по порядку: `case[\"need\"] == \"факты\"`: `\"поиск\"`; `case[\"tried_prompt\"]` ложно: `\"промпт\"`; `case[\"examples\"] < 200`: `\"собрать примеры: ещё N\"`. Дальше выгода в месяц: `per_day * 30 * (big - small) - CARE`. Не больше нуля: `\"остаться на большой\"`; иначе `\"обучить, окупится за N мес.\"`, где N это `ONCE / выгода`, округлённое **вверх** до целого.",
+  "starterCode": "import math\n\nONCE, CARE = 6000, 500\nCASE = {\"need\": \"привычка\", \"tried_prompt\": True, \"examples\": 350, \"per_day\": 20_000, \"big\": 0.008, \"small\": 0.001}\n\ndef advise(case):\n    return \"обучить\"\n\nprint(advise(CASE))\nprint(advise({**CASE, \"tried_prompt\": False}))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "обучить, окупится за 2 мес.\nпромпт\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"per_day\": 20_000",
+          "to": "\"per_day\": 100"
+        }
+      ],
+      "expectedStdout": "остаться на большой\nпромпт\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"examples\": 350",
+          "to": "\"examples\": 80"
+        }
+      ],
+      "expectedStdout": "собрать примеры: ещё 120\nпромпт\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "\"need\": \"привычка\"",
+          "to": "\"need\": \"факты\""
+        }
+      ],
+      "expectedStdout": "поиск\nпоиск\n"
+    }
+  ],
+  "hints": [
+    "`math.ceil` округляет вверх.",
+    "Копейки дают хвосты: выгоду сначала округли до 6 знаков.",
+    "profit = round(case[\"per_day\"] * 30 * (case[\"big\"] - case[\"small\"]) - CARE, 6)"
+  ],
+  "solution": "import math\n\nONCE, CARE = 6000, 500\nCASE = {\"need\": \"привычка\", \"tried_prompt\": True, \"examples\": 350, \"per_day\": 20_000, \"big\": 0.008, \"small\": 0.001}\n\ndef advise(case):\n    if case[\"need\"] == \"факты\":\n        return \"поиск\"\n    if not case[\"tried_prompt\"]:\n        return \"промпт\"\n    if case[\"examples\"] < 200:\n        return f\"собрать примеры: ещё {200 - case['examples']}\"\n    profit = round(case[\"per_day\"] * 30 * (case[\"big\"] - case[\"small\"]) - CARE, 6)\n    if profit <= 0:\n        return \"остаться на большой\"\n    return f\"обучить, окупится за {math.ceil(ONCE / profit)} мес.\"\n\nprint(advise(CASE))\nprint(advise({**CASE, \"tried_prompt\": False}))\n",
+  "explanation": "Порядок проверок и есть лестница: дешёвые средства впереди.",
+  "difficulty": "medium"
+}

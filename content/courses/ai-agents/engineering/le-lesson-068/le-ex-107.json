@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-107",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Поместится ли",
+  "purpose": "Выбрать лучшее сжатие, при котором хватит памяти на всех.",
+  "statement": "Допиши `choose(card, billions, config, tokens, people)`. Для каждого сжатия из `BITS` (от лучшего к худшему) посчитай: веса `billions * 1e9 * bits / 8`, кэш `2 * layers * kv_heads * head_size * 2` байт на токен, умножить на `tokens * people`, плюс `RESERVE` ГБ. Всё в ГБ по `2**30`. Верни `(название, сколько ГБ нужно с одним знаком)` для первого, которое помещается (`<= card`). Не помещается ни одно: `(\"не поместится\", N)`, где N это сколько людей войдёт с **самым сильным** сжатием (целое, не меньше 0).",
+  "starterCode": "BITS = {\"16 бит\": 16, \"8 бит\": 8.5, \"4 бита\": 4.5}\nRESERVE = 1\nCONFIG = {\"layers\": 32, \"kv_heads\": 8, \"head_size\": 128}\n\ndef choose(card, billions, config, tokens, people):\n    return \"16 бит\", 0\n\nprint(choose(24, 8, CONFIG, 8192, 4))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "('16 бит', 19.9)\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "choose(24, 8, CONFIG, 8192, 4)",
+          "to": "choose(12, 8, CONFIG, 8192, 4)"
+        }
+      ],
+      "expectedStdout": "('4 бита', 9.2)\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "choose(24, 8, CONFIG, 8192, 4)",
+          "to": "choose(8, 8, CONFIG, 8192, 10)"
+        }
+      ],
+      "expectedStdout": "('не поместится', 2)\n"
+    }
+  ],
+  "hints": [
+    "Кэш от сжатия весов не зависит, посчитай его один раз на человека.",
+    "Людей: свободное место, делённое на кэш одного, вниз.",
+    "max(0, int((card - RESERVE - weight) / one))"
+  ],
+  "solution": "BITS = {\"16 бит\": 16, \"8 бит\": 8.5, \"4 бита\": 4.5}\nRESERVE = 1\nCONFIG = {\"layers\": 32, \"kv_heads\": 8, \"head_size\": 128}\n\ndef choose(card, billions, config, tokens, people):\n    per_token = 2 * config[\"layers\"] * config[\"kv_heads\"] * config[\"head_size\"] * 2\n    one = per_token * tokens / 2**30\n    for name, bits in BITS.items():\n        weight = billions * 1e9 * bits / 8 / 2**30\n        need = weight + one * people + RESERVE\n        if need <= card:\n            return name, round(need, 1)\n    return \"не поместится\", max(0, int((card - RESERVE - weight) / one))\n\nprint(choose(24, 8, CONFIG, 8192, 4))\n",
+  "explanation": "Часто проще уменьшить контекст, чем искать карту побольше.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-111",
+  "locale": "ru",
+  "revision": 1,
+  "language": "pandas",
+  "kind": "ConsoleOutput",
+  "title": "Своя поправка",
+  "purpose": "Обучить поправку и убедиться, что основа не тронута.",
+  "statement": "Допиши `train(W, x, y, rank, steps, rate)`. `A = rng.normal(0, 0.1, (rank, W.shape[1]))` (`rng` уже создан внутри), `B` из нулей `(W.shape[0], rank)`, масштаб 1. `steps` раз: `error = x @ W.T + (x @ A.T) @ B.T - y`; посчитай **обе** правки по старым значениям: `grad_B = error.T @ (x @ A.T) / len(x)`, `grad_A = B.T @ error.T @ x / len(x)`; затем вычти их, умножив на `rate`. Верни `W + B @ A`, саму `W` не меняй.",
+  "starterCode": "import numpy as np\n\ndef train(W, x, y, rank, steps, rate):\n    rng = np.random.default_rng(0)\n    return W\n\ndata = np.random.default_rng(7)\nW = data.normal(size=(6, 6))\nchange = np.zeros((6, 6))\nchange[0, 1], change[3, 4] = 2, 2\nx = data.normal(size=(200, 6))\nbefore = W.copy()\nnew = train(W, x, x @ (W + change).T, rank=2, steps=800, rate=0.1)\nprint(np.round(np.abs(new - W - change).max(), 1))\nprint(np.round(new - W, 1)[0, 1], np.array_equal(W, before))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "0.0\n2.0 True\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "rank=2",
+          "to": "rank=1"
+        }
+      ],
+      "expectedStdout": "2.0\n2.0 True\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "steps=800",
+          "to": "steps=0"
+        }
+      ],
+      "expectedStdout": "2.0\n0.0 True\n"
+    }
+  ],
+  "hints": [
+    "Правку `A` считай до изменения `B`.",
+    "`W + B @ A` создаёт новую таблицу, поэтому исходная цела.",
+    "B = B - rate * grad_B"
+  ],
+  "solution": "import numpy as np\n\ndef train(W, x, y, rank, steps, rate):\n    rng = np.random.default_rng(0)\n    A, B = rng.normal(0, 0.1, (rank, W.shape[1])), np.zeros((W.shape[0], rank))\n    for _ in range(steps):\n        error = x @ W.T + (x @ A.T) @ B.T - y\n        grad_B = error.T @ (x @ A.T) / len(x)\n        grad_A = B.T @ error.T @ x / len(x)\n        B = B - rate * grad_B\n        A = A - rate * grad_A\n    return W + B @ A\n\ndata = np.random.default_rng(7)\nW = data.normal(size=(6, 6))\nchange = np.zeros((6, 6))\nchange[0, 1], change[3, 4] = 2, 2\nx = data.normal(size=(200, 6))\nbefore = W.copy()\nnew = train(W, x, x @ (W + change).T, rank=2, steps=800, rate=0.1)\nprint(np.round(np.abs(new - W - change).max(), 1))\nprint(np.round(new - W, 1)[0, 1], np.array_equal(W, before))\n",
+  "explanation": "Ранг 1 ловит только половину поправки, которая сложена из двух: дальше ошибка не падает.",
+  "difficulty": "hard"
+}
