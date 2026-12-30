@@ -46,6 +46,47 @@ Console.WriteLine(value);
 Console.WriteLine("Station is online");
 ```
 
+## Прочитай сообщение о падении
+
+Упавшая программа рассказывает о себе три вещи: **вид** ошибки, **описание** и **место**.
+
+```text
+Unhandled exception. System.FormatException:
+The input string '12a' was not in a correct format.
+   at System.Int32.Parse(String s)
+   at Program.Main() in Program.cs:line 2
+```
+
+Вид — `FormatException`: текст не того формата. Описание показывает сам текст. А внизу строка твоей программы, которая до этого довела.
+
+```pairs
+Соедини вид ошибки с причиной.
+FormatException = текст не похож на число
+DivideByZeroException = целое поделили на ноль
+IndexOutOfRangeException = такого номера в массиве нет
+KeyNotFoundException = такого ключа нет в словаре
+NullReferenceException = обратились к пустоте
+> Все пять ты уже встречал по дороге. Называются они **исключениями**.
+```
+
+```quiz cs-q-470
+В отчёте пять строк `at ...`, верхние три — из самого .NET. Куда смотреть?
+- [x] На первую сверху строку из твоего файла
+- [ ] Только на самую верхнюю
+- [ ] На самую нижнюю
+> Ошибка в .NET маловероятна. Скорее всего, ты передал туда что-то не то.
+```
+
+Важно отличать исключение от ошибки сборки. Ошибку сборки C# находит до запуска, исключение случается **во время** работы.
+
+```pairs
+Соедини проблему с моментом, когда её заметят.
+забыли точку с запятой = до запуска
+текст вместо числа в файле = во время работы
+опечатка в имени метода = ещё при сборке
+> Компилятор видит код, но не видит данных, которые придут завтра.
+```
+
 ## Поймай конкретную ошибку
 
 Блок `try` отмечает операцию, которая может упасть. `catch` указывает тип ошибки, на которую программа умеет ответить:
@@ -79,6 +120,339 @@ Station is online
 - [x] `A C`
 - [ ] `C`
 > После исключения оставшаяся часть `try` пропускается, но уже выведенная `A` остаётся.
+```
+
+## Куда пойдёт программа
+
+Пройдём оба пути: когда всё хорошо и когда случилась ошибка.
+
+```walk
+Console.WriteLine("A");
+try
+{
+    Console.WriteLine("B");
+    int n = int.Parse(text);
+    Console.WriteLine("C");
+}
+catch (FormatException)
+{
+    Console.WriteLine("D");
+}
+Console.WriteLine("E");
+---
+Текст "42": ошибки нет, `catch` пропускаем. Вывод A B C E
+> 1, 4-6, 12
+Текст "x": на пятой строке ошибка, `C` не печатается. Вывод A B D E
+> 1, 4, 5, 10, 12
+```
+
+```predict cs-q-471
+Что выведет программа?
+---
+try
+{
+    Console.WriteLine("one");
+    int[] a = { 1 };
+    Console.WriteLine(a[3]);
+    Console.WriteLine("two");
+}
+catch (IndexOutOfRangeException)
+{
+    Console.WriteLine("three");
+}
+Console.WriteLine("four");
+= one
+= three
+= four
+> На чтении `a[3]` прыгнули в `catch`, поэтому `two` пропущено.
+```
+
+Если вид ошибки не совпал, `catch` её не поймает, и программа упадёт как обычно.
+
+```csharp run crash
+try
+{
+    int[] a = { 1 };
+    Console.WriteLine(a[3]);
+}
+catch (FormatException)
+{
+    Console.WriteLine("caught");
+}
+```
+
+```order
+Собери защиту от деления на ноль.
+1. try
+2. {
+3. Console.WriteLine(100 / robots);
+4. }
+5. catch (DivideByZeroException)
+6. {
+7. Console.WriteLine("no robots");
+8. }
+> Сначала опасное действие, потом ответ на его ошибку.
+```
+
+```quiz cs-q-472
+Зачем в `try` кладут как можно меньше строк?
+- [x] Чтобы было ясно, какая из них могла упасть
+- [ ] `try` работает медленно
+- [ ] Больше трёх строк нельзя
+> Когда внутри тридцать строк, `catch` не знает, что именно спасать.
+```
+
+## Разные ошибки — разные ответы
+
+Блоков `catch` может быть несколько. Сработает **первый**, который подходит по виду.
+
+```csharp run
+using System.Collections.Generic;
+
+Dictionary<string, string> data = new() { ["a"] = "10", ["b"] = "ten" };
+
+foreach (string key in new[] { "a", "b", "c" })
+{
+    try
+    {
+        Console.WriteLine(int.Parse(data[key]) * 2);
+    }
+    catch (KeyNotFoundException)
+    {
+        Console.WriteLine($"{key}: no such sensor");
+    }
+    catch (FormatException)
+    {
+        Console.WriteLine($"{key}: damaged");
+    }
+}
+```
+
+```text output
+20
+b: damaged
+c: no such sensor
+```
+
+Все исключения произошли от одного общего вида, `Exception`. `catch (Exception)` ловит любое. Поэтому его ставят последним.
+
+```csharp run broken
+try
+{
+    int.Parse("x");
+}
+catch (Exception)
+{
+    Console.WriteLine("something");
+}
+catch (FormatException)
+{
+    Console.WriteLine("format");
+}
+```
+
+Общий блок забрал бы всё, и до второго дело не дошло бы никогда. C# замечает это сам.
+
+```quiz cs-q-473
+Когда `catch (Exception)` уместен?
+- [ ] Вокруг каждой строки
+- [ ] Никогда
+- [x] На самом верху программы: записать ошибку в журнал и закончить аккуратно
+> В середине программы он прячет и опечатки, и настоящие поломки. Лови то, с чем умеешь справиться.
+```
+
+Само исключение можно взять в руки: дай ему имя и спроси `Message`.
+
+```csharp run
+try
+{
+    int.Parse("12a");
+}
+catch (FormatException error)
+{
+    Console.WriteLine($"Problem: {error.Message}");
+    Console.WriteLine(error.GetType().Name);
+}
+```
+
+```text output
+Problem: The input string '12a' was not in a correct format.
+FormatException
+```
+
+```predict cs-q-474
+Что выведет программа?
+---
+try
+{
+    throw new InvalidOperationException("hatch is open");
+}
+catch (InvalidOperationException error)
+{
+    Console.WriteLine(error.Message);
+}
+= hatch is open
+> `throw` создал ошибку с нашим текстом, а `catch` его прочитал.
+```
+
+## Что бы ни случилось: finally
+
+Блок `finally` выполняется **всегда**: была ошибка или нет. Там закрывают, выключают и убирают за собой.
+
+```csharp run
+foreach (string text in new[] { "5", "x" })
+{
+    Console.WriteLine("open hatch");
+    try
+    {
+        Console.WriteLine(int.Parse(text));
+    }
+    catch (FormatException)
+    {
+        Console.WriteLine("damaged");
+    }
+    finally
+    {
+        Console.WriteLine("close hatch");
+    }
+}
+```
+
+```text output
+open hatch
+5
+close hatch
+open hatch
+damaged
+close hatch
+```
+
+```predict cs-q-475
+Что выведет программа?
+---
+int Read(string text)
+{
+    try
+    {
+        return int.Parse(text);
+    }
+    catch (FormatException)
+    {
+        return -1;
+    }
+    finally
+    {
+        Console.WriteLine("done");
+    }
+}
+
+Console.WriteLine(Read("x"));
+= done
+= -1
+> `finally` успевает выполниться даже после `return`, поэтому `done` появилось раньше ответа.
+```
+
+```quiz cs-q-476
+Что положить в `finally`?
+- [ ] Главное действие программы
+- [x] Закрытие файла или соединения
+- [ ] Обработку ошибки
+> Для закрытия есть ещё более удобное слово `using`: о нём расскажет следующий уровень.
+```
+
+## Сообщи об ошибке сам: throw
+
+Метод может обнаружить, что работать дальше нельзя. Тогда он **бросает** исключение: заканчивается сразу и передаёт решение тому, кто его вызвал.
+
+```csharp run
+try
+{
+    Launch(-5);
+}
+catch (ArgumentOutOfRangeException error)
+{
+    Console.WriteLine($"Launch cancelled: {error.ParamName}");
+}
+
+void Launch(int fuel)
+{
+    if (fuel < 0) throw new ArgumentOutOfRangeException(nameof(fuel));
+    Console.WriteLine($"Flying with {fuel}");
+}
+```
+
+```text output
+Launch cancelled: fuel
+```
+
+`nameof(fuel)` — это просто текст `"fuel"`, но с проверкой: переименуешь параметр, поменяется и он.
+
+```pairs
+Соедини ситуацию с исключением.
+передали неверный аргумент = ArgumentException
+передали null = ArgumentNullException
+число вне границ = ArgumentOutOfRangeException
+сейчас этого делать нельзя = InvalidOperationException
+> Готовых видов хватает почти всегда. Свой делают, когда его будут ловить отдельно.
+```
+
+Исключение летит вверх по стопке вызовов, пока его кто-нибудь не поймает.
+
+```csharp run
+try
+{
+    Morning();
+}
+catch (InvalidOperationException error)
+{
+    Console.WriteLine($"caught at the top: {error.Message}");
+}
+
+void Morning()
+{
+    Console.WriteLine("morning");
+    CheckPower();
+    Console.WriteLine("never printed");
+}
+
+void CheckPower()
+{
+    throw new InvalidOperationException("no power");
+}
+```
+
+```text output
+morning
+caught at the top: no power
+```
+
+```order
+Куда по порядку заглянет исключение из `CheckPower`?
+1. CheckPower: catch нет
+2. Morning: catch нет
+3. основная программа: catch подходит
+> Если бы не поймал никто, программа бы остановилась.
+```
+
+```bug
+Метод возвращает 0, если заряд узнать не удалось. Почему это опасно и какая строка виновата?
+---
+int ReadCharge(string text)
+{
+    if (int.TryParse(text, out int value)) return value;
+    return 0; <-
+}
+> Ноль — тоже настоящий заряд. Вызвавший решит, что робот разряжен. Честнее бросить исключение или вернуть `int?` с `null`.
+```
+
+Поймали, записали в журнал, а решать должен кто-то выше? Пиши просто `throw;`, без имени: так сохранится место, где всё началось.
+
+```quiz cs-q-477
+Чем `throw;` лучше, чем `throw error;`?
+- [ ] Ничем
+- [x] Он не стирает след: видно, где ошибка случилась на самом деле
+- [ ] Он короче
+> `throw error;` начинает след заново, с этой строки.
 ```
 
 ## Для ожидаемого неверного ввода спроси заранее
@@ -180,8 +554,128 @@ match "N/A".parse::<i32>() {
 `catch { }` без единой строки внутри программа переживёт молча, а искать пропавший заказ будут неделю. Поэтому ловят только то, с чем умеют справиться, а остальное пропускают выше. Там одно общее место запишет ошибку в журнал и вежливо ответит человеку.
 ```
 
+## Спросить или поймать
+
+Исключение — для **неожиданного**. Если плохие данные приходят каждый день, это не исключение, а обычная работа: спроси заранее.
+
+```pairs
+Соедини опасное действие с вопросом.
+int.Parse(s) = int.TryParse
+d[key] = d.TryGetValue
+a[i] = i < a.Length
+x / y = y != 0
+robot.Name = robot != null
+> Слева то, что может упасть. Справа проверка, после которой не упадёт.
+```
+
+```quiz cs-q-478
+Человек ввёл в поле возраста «двадцать». Исключение или проверка?
+- [ ] Ни то, ни другое
+- [x] Проверка: люди ошибаются постоянно
+- [ ] Исключение
+> Скажи человеку, что не так, и спроси ещё раз.
+```
+
+```quiz cs-q-479
+Файл настроек, без которого программа не работает, пропал. Что делать?
+- [ ] Молча продолжить
+- [ ] Вернуть пустые настройки
+- [x] Бросить исключение с понятным текстом
+> Продолжать нечем. Чем раньше и яснее это сказано, тем быстрее починят.
+```
+
+```predict cs-q-480
+Что выведет программа?
+---
+int bad = 0;
+foreach (string s in new[] { "4", "", "7", "x" })
+{
+    if (!int.TryParse(s, out _)) bad++;
+}
+Console.WriteLine(bad);
+= 2
+> Пустой текст и `x` — не числа. Знак `_` значит «само число мне не нужно».
+```
+
+## Телеметрия спутника
+
+Соберём разбор целиком: битые пакеты считаем и пропускаем, невозможные значения отмечаем, а пульт работает до конца.
+
+```csharp run
+using System.Collections.Generic;
+
+string[] packets = { "temp=21", "temp=1x", "charge=140", "oops", "charge=64" };
+int good = 0;
+List<string> problems = new();
+
+foreach (string packet in packets)
+{
+    try
+    {
+        var (name, value) = Parse(packet);
+        Console.WriteLine($"{name}: {value}");
+        good++;
+    }
+    catch (FormatException error)
+    {
+        problems.Add($"{packet} ({error.Message})");
+    }
+}
+
+Console.WriteLine($"good {good}, bad {problems.Count}");
+foreach (string problem in problems) Console.WriteLine(problem);
+
+(string, int) Parse(string packet)
+{
+    string[] parts = packet.Split("=");
+    if (parts.Length != 2) throw new FormatException("no value");
+    if (!int.TryParse(parts[1], out int value)) throw new FormatException("not a number");
+    if (value > 100) throw new FormatException("too big");
+    return (parts[0], value);
+}
+```
+
+```text output
+temp: 21
+charge: 64
+good 2, bad 3
+temp=1x (not a number)
+charge=140 (too big)
+oops (no value)
+```
+
+```quiz cs-q-481
+Почему `try` стоит **внутри** цикла, а не вокруг него?
+- [ ] Вокруг цикла `try` поставить нельзя
+- [x] Битый пакет прерывает только свой шаг, остальные обрабатываются
+- [ ] Так быстрее
+> Снаружи первая же ошибка закончила бы весь разбор.
+```
+
+```bug
+Пульт продолжает работать, но о битых пакетах никто не узнает. Какая строка прячет беду?
+---
+try
+{
+    Handle(packet);
+}
+catch (Exception) { } <-
+> Пустой `catch` проглатывает всё, даже опечатки. Запиши хотя бы, что и где случилось.
+```
+
+```quiz cs-q-482
+Чем полезно собрать проблемы в список, а не печатать сразу?
+- [x] Можно показать отчёт в конце, посчитать их или отправить дальше
+- [ ] Список быстрее печатает
+- [ ] Иначе исключение не поймается
+> Ошибки — тоже данные. С ними можно работать.
+```
+
 ## Что запомнить
 
-- `try` отмечает рискованную операцию, `catch` обрабатывает ошибку указанного типа.
-- `error.Message` показывает описание исключения; `throw` сообщает об ошибке вызывающему коду.
-- Для ожидаемого неверного числа используй `int.TryParse` и проверь его ответ.
+- `try` отмечает рискованную операцию, `catch` обрабатывает ошибку указанного вида, `finally` выполняется всегда.
+- После ошибки остаток `try` пропускается.
+- Лови только то, с чем умеешь справиться. Пустой `catch` прячет беду.
+- `throw` заканчивает метод и передаёт ошибку вызвавшему, `throw;` отправляет пойманную дальше.
+- `error.Message` показывает описание, а след `at ...` — место.
+- Обычные ошибки ввода проверяй заранее: `TryParse`, `TryGetValue`, сравнение с границей.

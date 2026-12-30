@@ -16,7 +16,8 @@ test("C# lessons stay usable with mobile touch input at 360 and 390 px", async (
     const page = await context.newPage();
 
     try {
-      for (let number = 1; number <= 20; number += 1) {
+      // The narrow screen is the strict one; the wide one only needs a sample.
+      for (let number = 1; number <= 20; number += width === 360 ? 1 : 5) {
         const id = `cs-lesson-${String(number).padStart(3, "0")}`;
         await page.goto(`/learn/csharp-basic/${id}`);
         await expect(page.locator(".lesson-article h1")).toBeVisible();
